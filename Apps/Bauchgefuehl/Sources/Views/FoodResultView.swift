@@ -84,6 +84,7 @@ struct FoodResultView: View {
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom) { actions }
         .background(Pass.background.ignoresSafeArea())
+        .coversStatusBar()
         .sheet(isPresented: $showCorrection) {
             CorrectionSheet(title: T("correct.title"), fields: correctionFields) { changes in
                 reanalyze?(changes)

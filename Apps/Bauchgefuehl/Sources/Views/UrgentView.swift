@@ -29,16 +29,6 @@ struct UrgentView: View {
                 Text(T("urgent.number.footer"))
             }
             Section {
-                ForEach(afterwards ? Warning.afterwards : Warning.callNow, id: \.self) { key in
-                    Text(T(afterwards ? "urgent.after.\(key)" : "urgent.call.\(key)")).font(Pass.body(17)).foregroundStyle(Pass.ink)
-                        .padding(.vertical, 4)
-                }
-            } header: {
-                heading(T("urgent.call.title"))
-            } footer: {
-                Text(T("urgent.call.footer"))
-            }
-            Section {
                 ForEach(Warning.emergency, id: \.self) { key in
                     Text(T("urgent.sos.\(key)")).font(Pass.body(17)).foregroundStyle(Pass.ink).padding(.vertical, 4)
                 }
@@ -49,7 +39,19 @@ struct UrgentView: View {
             } header: {
                 heading(T("urgent.sos.title"))
             } footer: {
-                Text((emergency == nil ? "" : T("urgent.sos.region", Warning.regionName(PhotoCore.AppLanguage.region)) + "\n\n") + T("urgent.source"))
+                if emergency != nil { Text(T("urgent.sos.region", Warning.regionName(PhotoCore.AppLanguage.region))) }
+            }
+            Section {
+                ForEach(afterwards ? Warning.afterwards : Warning.callNow, id: \.self) { key in
+                    Text(T(afterwards ? "urgent.after.\(key)" : "urgent.call.\(key)")).font(Pass.body(17)).foregroundStyle(Pass.ink)
+                        .padding(.vertical, 4)
+                }
+                // Gehört zu „Gedanken, dir etwas anzutun“, dem letzten Punkt der Liste.
+                if let line = Warning.talkLine(region: PhotoCore.AppLanguage.region) { TalkLineLink(line: line) }
+            } header: {
+                heading(T("urgent.call.title"))
+            } footer: {
+                Text(T("urgent.call.footer") + "\n\n" + T("urgent.source"))
             }
         }
         .passBackground()
@@ -65,6 +67,17 @@ struct UrgentView: View {
 
     private func heading(_ text: String) -> some View {
         Text(text).font(Pass.head(17, relativeTo: .headline)).foregroundStyle(Pass.ink).textCase(nil)
+    }
+}
+
+/// Nummer zum Reden („TelefonSeelsorge, 0800 1110111“).
+struct TalkLineLink: View {
+    let line: Warning.TalkLine
+
+    var body: some View {
+        if let url = Warning.telURL(line.number) {
+            Link("\(line.name) \(line.number)", destination: url).font(Pass.body(17, bold: true)).foregroundStyle(Pass.stamp)
+        }
     }
 }
 

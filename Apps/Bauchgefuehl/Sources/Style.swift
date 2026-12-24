@@ -20,10 +20,11 @@ enum Pass {
 
     // MARK: Schriften: SF Pro, Titel halbfett, große Zahlen leicht; wachsen mit der Systemschrift
     static func head(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
-        .system(size: scaled(size, style), weight: .semibold)
+        // Große Titel wachsen höchstens bis 40, sonst bricht „Schwangerschaft“ in der größten Schrift mitten im Wort um.
+        .system(size: size >= 24 ? min(scaled(size, style), max(size, 40)) : scaled(size, style), weight: .semibold)
     }
     static func number(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
-        .system(size: scaled(size, style), weight: .light)
+        .system(size: min(scaled(size, style), max(size, 96)), weight: .light)
     }
     static func body(_ size: CGFloat = 16, bold: Bool = false, relativeTo style: Font.TextStyle = .body) -> Font {
         .system(size: scaled(size, style), weight: bold ? .semibold : .regular)
@@ -96,10 +97,11 @@ struct PassButtonStyle: ButtonStyle {
         configuration.label
             .font(Pass.head(17, relativeTo: .headline))
             .multilineTextAlignment(.center)
-            .foregroundStyle(Color.white)
+            // Gesperrt: graue Fläche mit gut lesbarer Schrift statt blassem Weiß auf Rosa.
+            .foregroundStyle(isEnabled ? Color.white : Pass.mute)
             .padding(.horizontal, 18).padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: height)
-            .background(Pass.fill.opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.4), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(isEnabled ? Pass.fill.opacity(configuration.isPressed ? 0.85 : 1) : Pass.rule, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .contentShape(Rectangle())
     }
 }
@@ -170,5 +172,11 @@ extension View {
         scrollContentBackground(.hidden)
             .background(Pass.background.ignoresSafeArea())
             .toolbarBackground(Pass.background, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+    }
+
+    /// Für Seiten ohne Titelleiste: Beim Rollen läuft nichts unter Uhr und Akku durch.
+    func coversStatusBar() -> some View {
+        overlay(alignment: .top) { Color.clear.frame(height: 1).background(Pass.background, ignoresSafeAreaEdges: .top) }
     }
 }

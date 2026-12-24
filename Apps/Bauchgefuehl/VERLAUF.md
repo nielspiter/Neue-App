@@ -47,3 +47,11 @@ Zeit · Konto · Anweisung (wörtlich) · Ergebnis
   nur auf ausdrücklichen Wunsch mit Rückfrage. Nach „Alles löschen“ bleibt nur der Vermerk, nicht wieder zu fragen.
 - Glocke nur bei wirklich geplanter Mitteilung; Sprachwechsel schreibt geplante Mitteilungen neu.
 - Datenschutzseite nennt Schlüsselbund und Zwischenspeicher; „Alles löschen“ wird im Test wirklich ausgeführt. Offen: Name, Anschrift, E-Mail (Inhaber).
+
+## Fassung 3, Runde vom 24.12.2026
+- Österreich: Rettung 144 statt 112; Nummer zum Reden für DE, AT, CH auf der Warnseite und nach dem Ende. Notruf steht vor der langen Liste.
+- Vergessene Tritt-Runden enden beim letzten Tipp, vergessene Wehen zählen nur mit Beginn; die letzte Wehe lässt sich einzeln löschen.
+- Geburtsplan: Antworten je Frage. Blutzucker in einer Einheit im Verlauf. Stimmung im Bericht. Einzahl in Verlauf, Tritten und Bericht.
+- Liste: Fencheltee, Mohnkuchen neu; Heilbutt, Seeteufel, Algen, offene Oliven nach BfR und gesund.bund.de. Woche 35: Bewegungen werden nicht weniger.
+- Design: gesperrte Knöpfe lesbar, Titel brechen in großer Schrift nicht im Wort, nichts läuft unter die Uhr, Früchte auf der Begrüßung.
+- Nicht kompiliert (kein Swift in der Arbeitsumgebung); Beweis über den ersten Bau und Fotos.

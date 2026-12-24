@@ -156,7 +156,7 @@
 "lex.salmoncooked.d" = "Ben cotto, una o due volte a settimana è consigliato: porta omega-3 e iodio.";
 "lex.oysters" = "Ostriche, frutti di mare crudi";
 "lex.oysters.d" = "Crudi, meglio di no. Gamberi e cozze ben cotti vanno bene.";
-"lex.swordfish" = "Pesce spada, squalo, sgombro reale";
+"lex.swordfish" = "Pesce spada, squalo, halibut, rana pescatrice";
 "lex.swordfish.d" = "I grandi pesci predatori spesso contengono molto mercurio. In gravidanza evitali.";
 "lex.softegg" = "Uovo alla coque, uovo all'occhio di bue con tuorlo liquido";
 "lex.softegg.d" = "Può contenere salmonella. Cuoci o friggi le uova fino a che albume e tuorlo sono sodi.";
@@ -182,8 +182,8 @@
 "lex.energy.d" = "Molta caffeina e altre sostanze. In gravidanza non sono consigliati.";
 "lex.tonic" = "Acqua tonica, bitter lemon";
 "lex.tonic.d" = "Contengono chinino. In gravidanza evitali.";
-"lex.herbaltea" = "Tisana alle erbe (finocchio, salvia, menta)";
-"lex.herbaltea.d" = "In quantità normali va bene. Alterna le varietà e non berne litri della stessa.";
+"lex.herbaltea" = "Tisana alle erbe (menta, salvia, melissa)";
+"lex.herbaltea.d" = "In quantità normali va bene. Alterna le varietà. Tisana di foglie di lampone solo dopo averne parlato con l'ostetrica o il medico.";
 "lex.water" = "Acqua, succo diluito con acqua";
 "lex.water.d" = "Meglio bere distribuendo durante il giorno, almeno un litro e mezzo abbondante.";
 "lex.baggedsalad" = "Insalata confezionata e tagliata";
@@ -415,7 +415,7 @@
 "lex.smoothie" = "Frullato, spremuta fresca";
 "lex.smoothie.d" = "Fatto da te al momento con frutta lavata, va bene.";
 "lex.seaweed" = "Alghe";
-"lex.seaweed.d" = "Le alghe secche possono contenere moltissimo iodio. Solo un po', come l'alga nori nel sushi.";
+"lex.seaweed.d" = "Il contenuto di iodio varia molto e le alghe possono contenere arsenico. Meglio evitare insalata di alghe e alghe secche.";
 "lex.cinnamon" = "Cannella";
 "lex.cinnamon.d" = "La cannella cassia contiene cumarina. Come spezia in quantità normali va bene, non a cucchiaiate.";
 "lex.sweetener" = "Dolcificanti";
@@ -423,7 +423,7 @@
 "lex.mushrooms" = "Funghi (cotti)";
 "lex.mushrooms.d" = "Cotti, vanno bene. I funghi selvatici raccolti da te solo in piccole quantità.";
 "lex.avocado" = "Avocado, olive, pesto in vasetto";
-"lex.avocado.d" = "Va bene.";
+"lex.avocado.d" = "Va bene. Meglio evitare olive e antipasti sfusi dal banco.";
 "lex.seeds" = "Semi";
 "lex.seeds.d" = "Vanno bene e portano fibre.";
 "demo.s.salad" = "Insalata mista, lavata in casa";
@@ -448,7 +448,7 @@
 "wk.7.tip" = "Bevi abbastanza: acqua o tisana non zuccherata.";
 "wk.8.baby" = "Si intravedono dita di mani e piedi e il viso prende forma.";
 "wk.8.you" = "L'utero cresce e sono frequenti sensazioni di tiramento nel basso ventre.";
-"wk.8.tip" = "Evita ora formaggio da latte crudo, carne cruda e pesce crudo: nell'elenco degli alimenti trovi il perché.";
+"wk.8.tip" = "Evita fin dall'inizio formaggio da latte crudo, carne cruda e pesce crudo. Nell'elenco degli alimenti trovi il perché.";
 "wk.9.baby" = "Tutti gli organi importanti sono formati e continuano a crescere.";
 "wk.9.you" = "Molte hanno ora sbalzi d'umore.";
 "wk.9.tip" = "La prima ecografia di solito è tra 8+0 e 11+6.";
@@ -527,7 +527,7 @@
 "wk.34.baby" = "I polmoni sono già abbastanza sviluppati.";
 "wk.34.you" = "In Germania il congedo di maternità di solito inizia sei settimane prima della data presunta.";
 "wk.34.tip" = "Chiarisci per tempo congedo di maternità ed Elterngeld con il datore di lavoro e l'assicurazione sanitaria.";
-"wk.35.baby" = "Non resta molto spazio per girarsi e i movimenti sono più spinte che calci.";
+"wk.35.baby" = "Lo spazio si fa stretto. I movimenti forse si sentono in modo diverso, ma non diminuiscono. Se ne senti meno, chiama subito.";
 "wk.35.you" = "Torna il bisogno frequente di fare pipì.";
 "wk.35.tip" = "Prepara ora del tutto la borsa per l'ospedale.";
 "wk.36.baby" = "Molti bambini ora sono a testa in giù.";
@@ -543,7 +543,7 @@
 "wk.39.you" = "Aspettare fa parte del gioco.";
 "wk.39.tip" = "Pochi bambini nascono proprio alla data presunta: due settimane prima o dopo è frequente.";
 "wk.40.baby" = "È arrivata la data presunta del parto.";
-"wk.40.you" = "Da ora di solito si fa un controllo ogni due o tre giorni.";
+"wk.40.you" = "Da ora i controlli sono più frequenti. Ogni quanto, lo decide il tuo studio.";
 "wk.40.tip" = "Se il bambino si muove meno o in modo diverso dal solito, chiama subito.";
 "wk.41.baby" = "Il bambino cresce ancora un poco.";
 "wk.41.you" = "I controlli ora sono ravvicinati.";
@@ -918,3 +918,18 @@
 "closing.restart.q" = "Registrare una nuova gravidanza?";
 "closing.restart.what" = "Poi l'app ti chiederà la data presunta e mostrerà di nuovo settimane e testi sul bambino.";
 "closing.restart.yes" = "Sì, registra";
+
+/* Runde 24.12.2026 */
+"support.phone.other" = "%@: giorno e notte, senza dire il tuo nome.";
+"lex.fenneltea" = "Tisana al finocchio";
+"lex.fenneltea.d" = "Il finocchio contiene estragolo, che può arrivare al bambino. Meglio farne a meno in gravidanza e allattamento.";
+"lex.poppy" = "Torta ai semi di papavero, dolci con molto papavero";
+"lex.poppy.d" = "I semi di papavero possono contenere tracce di morfina. Meglio evitare grandi quantità. Pochi semi su un panino vanno bene.";
+"source.vz" = "Verbraucherzentrale (centro consumatori tedesco), edizione dicembre 2026, da verificare entro fine 2027";
+"source.bund" = "gesund.bund.de (Ministero federale tedesco della Salute), da verificare entro fine 2027";
+"history.week.one" = "1 controllo negli ultimi 7 giorni";
+"kick.row.one" = "1 calcio · %@";
+"report.more.one" = "… e un'altra voce nell'app";
+"plan.answer" = "La tua risposta";
+"ctr.clear.last" = "Elimina l'ultima contrazione";
+"ctr.forgotten" = "Se una misurazione viene fermata dopo più di 10 minuti, conta solo l'inizio. Alla durata compare allora un trattino.";

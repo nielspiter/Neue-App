@@ -38,6 +38,9 @@ enum AppRecipe {
         )
         // Ruhige Kern-Bausteine: einfarbige Tasten, kein Leuchten, keine Schatten.
         theme.system = .premium
+        // Begrüßung und Bezahlseite auf demselben Grund wie der Rest der App; Akzentschrift auch im Dunkeln lesbar.
+        theme.page = Pass.background
+        theme.accentInk = Pass.stamp
         return theme
     }()
 

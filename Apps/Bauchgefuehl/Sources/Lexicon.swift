@@ -28,6 +28,10 @@ struct LexiconEntry: Identifiable, Hashable {
         case efsa
         /// BfR: Fragen und Antworten zu Cumarin in Zimt und anderen Lebensmitteln.
         case bfr
+        /// Verbraucherzentrale: Fencheltee (Stand 14. Dezember 2026).
+        case vz
+        /// gesund.bund.de, Bundesministerium für Gesundheit: Ernährung in der Schwangerschaft.
+        case bund
     }
 
     init(_ id: String, _ verdict: Verdict, _ category: Category, _ keywords: [String],
@@ -80,7 +84,8 @@ enum Lexicon {
         LexiconEntry("tuna", .caution, .fish, ["thunfisch", "tuna"]),
         LexiconEntry("salmoncooked", .ok, .fish, ["lachsfilet gebraten", "hering", "seelachs", "fischstäbchen", "fish fingers"]),
         LexiconEntry("oysters", .avoid, .fish, ["austern", "auster", "oyster", "oysters"]),
-        LexiconEntry("swordfish", .avoid, .fish, ["schwertfisch", "swordfish", "haifisch", "shark", "königsmakrele", "king mackerel"]),
+        LexiconEntry("swordfish", .avoid, .fish, ["schwertfisch", "swordfish", "haifisch", "shark", "königsmakrele", "king mackerel",
+                                              "heilbutt", "halibut", "seeteufel", "monkfish"], source: .bfr),
         // Eier und Süßes
         LexiconEntry("softegg", .avoid, .eggs, ["weiches ei", "wachsweich", "soft-boiled", "runny yolk", "spiegelei flüssig"]),
         LexiconEntry("hardegg", .ok, .eggs, ["hartgekocht", "hart gekocht", "hard-boiled", "rührei"]),
@@ -95,7 +100,8 @@ enum Lexicon {
         LexiconEntry("coffee", .caution, .drinks, ["kaffee", "coffee", "espresso", "cappuccino", "latte macchiato", "schwarztee", "black tea"], source: .efsa),
         LexiconEntry("energy", .avoid, .drinks, ["energydrink", "energy drink", "energy-drink"], source: .efsa),
         LexiconEntry("tonic", .avoid, .drinks, ["tonic", "bitter lemon"]),
-        LexiconEntry("herbaltea", .caution, .drinks, ["salbeitee", "pfefferminztee", "himbeerblättertee", "fencheltee", "herbal tea"]),
+        LexiconEntry("herbaltea", .caution, .drinks, ["salbeitee", "pfefferminztee", "himbeerblättertee", "kräutertee", "herbal tea"]),
+        LexiconEntry("fenneltea", .avoid, .drinks, ["fencheltee", "fenchel-anis", "fennel tea"], source: .vz),
         LexiconEntry("water", .ok, .drinks, ["wasser", "water", "saftschorle"]),
         // Obst, Gemüse, Sonstiges
         LexiconEntry("baggedsalad", .avoid, .plants, ["abgepackter salat", "salatmischung", "bagged salad", "pre-cut salad"]),
@@ -144,13 +150,15 @@ enum Lexicon {
         LexiconEntry("alcfreewine", .caution, .drinks, ["alkoholfreier wein", "alkoholfreier sekt", "alcohol-free wine", "non-alcoholic wine"], yes: .ok, no: .avoid),
         LexiconEntry("cocoa", .ok, .drinks, ["kakao", "heiße schokolade", "hot chocolate", "cocoa"]),
         LexiconEntry("smoothie", .ok, .drinks, ["smoothie", "frisch gepresster saft", "fresh juice"]),
-        LexiconEntry("seaweed", .caution, .plants, ["algen", "seetang", "algensalat", "kombu", "wakame", "seaweed"]),
+        LexiconEntry("seaweed", .caution, .plants, ["algen", "seetang", "algensalat", "kombu", "wakame", "seaweed"], source: .bund),
+        // Bereich „Pflanzen“, damit auch der vegane Mohnkuchen den Hinweis behält.
+        LexiconEntry("poppy", .caution, .plants, ["mohnkuchen", "mohnstrudel", "mohnstriezel", "mohnschnecke", "poppy seed cake", "poppy seed roll"], source: .bund),
         // Als Gewürz in üblicher Menge passt Zimt; Kapseln enthalten oft viel davon (BfR).
         LexiconEntry("cinnamon", .ok, .plants, ["zimt", "zimtschnecke", "cinnamon"]),
         LexiconEntry("cinnamoncaps", .caution, .plants, ["zimtkapsel", "zimt-kapsel", "zimtpräparat", "cinnamon capsule", "cinnamon supplement"], source: .bfr),
         LexiconEntry("sweetener", .caution, .plants, ["süßstoff", "aspartam", "sucralose", "saccharin", "sweetener"]),
         LexiconEntry("mushrooms", .ok, .plants, ["champignons", "pilze gebraten", "pfifferlinge", "mushrooms"]),
-        LexiconEntry("avocado", .ok, .plants, ["avocado", "guacamole", "oliven", "olives", "pesto aus dem glas"]),
+        LexiconEntry("avocado", .ok, .plants, ["avocado", "guacamole", "oliven", "olives", "pesto aus dem glas"], source: .bfr),
         LexiconEntry("seeds", .ok, .plants, ["leinsamen", "chiasamen", "sonnenblumenkerne", "kürbiskerne", "flaxseed", "chia seeds"])
     ]
 

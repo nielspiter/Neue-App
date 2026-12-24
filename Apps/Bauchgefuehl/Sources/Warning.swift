@@ -20,11 +20,24 @@ enum Warning {
         case "NZ": return "111"
         case "BR": return "192"
         case "GB": return "999"
-        case "CH", "LI": return "144"
+        case "CH", "LI", "AT": return "144"
+        // 112 landet in Österreich bei der Polizei, die erst weitergibt.
         // 112 ist in Norwegen die Polizei und wird erst weitergeleitet.
         case "NO": return "113"
-        case "DE", "AT", "BE", "BG", "CY", "CZ", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT", "NL",
+        case "DE", "BE", "BG", "CY", "CZ", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT", "NL",
              "PL", "PT", "RO", "SE", "SI", "SK", "IS": return "112"
+        default: return nil
+        }
+    }
+
+    /// Jemand zum Reden, Tag und Nacht. Nur Länder, für die eine Quelle vorliegt (`QUELLEN.md`).
+    struct TalkLine: Equatable { let name: String; let number: String }
+
+    static func talkLine(region: String) -> TalkLine? {
+        switch region.uppercased() {
+        case "DE": return TalkLine(name: "TelefonSeelsorge", number: "0800 1110111")
+        case "AT": return TalkLine(name: "Telefonseelsorge", number: "142")
+        case "CH", "LI": return TalkLine(name: "Die Dargebotene Hand", number: "143")
         default: return nil
         }
     }
@@ -50,6 +63,16 @@ enum MeasureRules {
         case .weight: return (30...250).contains(value)
         case .bloodPressure: return (60...260).contains(value) && (30...160).contains(value2) && value > value2
         case .glucose: return unit == "mmol/l" ? (1...33).contains(value) : (20...600).contains(value)
+        }
+    }
+
+    /// Blutzucker in einer gemeinsamen Einheit, sonst stünden 90 mg/dl und 5,0 mmol/l in einer Kurve.
+    static func plotted(_ value: Double, unit: String, as target: String) -> Double {
+        guard unit != target else { return value }
+        switch (unit, target) {
+        case ("mg/dl", "mmol/l"): return value / 18.016
+        case ("mmol/l", "mg/dl"): return value * 18.016
+        default: return value
         }
     }
 

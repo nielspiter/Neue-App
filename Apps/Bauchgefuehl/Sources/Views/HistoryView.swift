@@ -16,6 +16,8 @@ struct HistoryView: View {
         canScan ? ("history.empty.body", "home.scan.button") : ("closing.entries.none", nil)
     }
 
+    static func weekText(_ count: Int) -> String { count == 1 ? T("history.week.one") : T("history.week", count) }
+
     private var filtered: [FoodCheck] {
         guard let filter else { return checks }
         return checks.filter { $0.verdict == filter || (filter == .avoid && $0.verdict == .unclear) }
@@ -81,7 +83,7 @@ struct HistoryView: View {
                 Text(Verdict.avoid.short).tag(Verdict?.some(.avoid))
             }
             .pickerStyle(.segmented)
-            Text(T("history.week", checks.filter { $0.date > Date.now.addingTimeInterval(-7 * 86_400) }.count))
+            Text(Self.weekText(checks.filter { $0.date > Date.now.addingTimeInterval(-7 * 86_400) }.count))
                 .font(Pass.caption).foregroundStyle(Pass.mute)
         }
         .padding(.vertical, 6)

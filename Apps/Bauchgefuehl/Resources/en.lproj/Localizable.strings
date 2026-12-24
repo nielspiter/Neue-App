@@ -156,7 +156,7 @@
 "lex.salmoncooked.d" = "Well cooked once or twice a week is recommended: provides omega-3 and iodine.";
 "lex.oysters" = "Oysters, raw seafood";
 "lex.oysters.d" = "Better not raw. Prawns and mussels cooked through are fine.";
-"lex.swordfish" = "Swordfish, shark, king mackerel";
+"lex.swordfish" = "Swordfish, shark, halibut, monkfish";
 "lex.swordfish.d" = "Large predatory fish often contain a lot of mercury. Avoid during pregnancy.";
 "lex.softegg" = "Soft-boiled or runny eggs";
 "lex.softegg.d" = "Can contain salmonella. Cook or fry eggs until white and yolk are firm.";
@@ -182,8 +182,8 @@
 "lex.energy.d" = "A lot of caffeine and other active substances. Not recommended in pregnancy.";
 "lex.tonic" = "Tonic water, bitter lemon";
 "lex.tonic.d" = "Contain quinine. Avoid during pregnancy.";
-"lex.herbaltea" = "Herbal tea (fennel, sage, peppermint)";
-"lex.herbaltea.d" = "Fine in usual amounts. Vary the kinds rather than drinking litres of one.";
+"lex.herbaltea" = "Herbal tea (peppermint, sage, lemon balm)";
+"lex.herbaltea.d" = "Fine in usual amounts. Vary the kinds. Raspberry leaf tea only after talking to your midwife or doctor.";
 "lex.water" = "Water, juice spritzer";
 "lex.water.d" = "Best spread over the day, a good 1.5 litres.";
 "lex.baggedsalad" = "Bagged, pre-cut salad";
@@ -415,7 +415,7 @@
 "lex.smoothie" = "Smoothie, freshly squeezed juice";
 "lex.smoothie.d" = "Fine when freshly made at home from washed fruit.";
 "lex.seaweed" = "Seaweed";
-"lex.seaweed.d" = "Dried seaweed can contain very high iodine. Only a little, like the nori in sushi.";
+"lex.seaweed.d" = "The iodine content varies widely, and seaweed can contain arsenic. Better leave out seaweed salad and dried seaweed.";
 "lex.cinnamon" = "Cinnamon";
 "lex.cinnamon.d" = "Cassia cinnamon contains coumarin. Fine as a spice in normal amounts, not by the spoonful.";
 "lex.sweetener" = "Sweeteners";
@@ -423,7 +423,7 @@
 "lex.mushrooms" = "Mushrooms (cooked)";
 "lex.mushrooms.d" = "Fine when cooked. Wild-picked mushrooms only in small amounts.";
 "lex.avocado" = "Avocado, olives, jarred pesto";
-"lex.avocado.d" = "Fine.";
+"lex.avocado.d" = "Fine. Better skip olives and antipasti from open tubs at the counter.";
 "lex.seeds" = "Seeds";
 "lex.seeds.d" = "Fine and provides fibre.";
 "demo.s.salad" = "Mixed salad, washed at home";
@@ -448,7 +448,7 @@
 "wk.7.tip" = "Drink enough: water or unsweetened tea.";
 "wk.8.baby" = "Fingers and toes start to show, and the face takes shape.";
 "wk.8.you" = "The womb is growing, and a pulling feeling low in your tummy is common.";
-"wk.8.tip" = "Avoid raw-milk cheese, raw meat and raw fish now. The food list explains why.";
+"wk.8.tip" = "Avoid raw-milk cheese, raw meat and raw fish from the very start. The food list explains why.";
 "wk.9.baby" = "All the important organs are in place and keep growing.";
 "wk.9.you" = "Many people have mood swings now.";
 "wk.9.tip" = "The first main ultrasound is usually between 8+0 and 11+6.";
@@ -527,7 +527,7 @@
 "wk.34.baby" = "The lungs are already fairly well developed.";
 "wk.34.you" = "In Germany, maternity leave usually starts six weeks before the due date.";
 "wk.34.tip" = "Sort out maternity leave and parental allowance in good time with your employer and insurer.";
-"wk.35.baby" = "There is not much room left to turn. Movements are more pushing than kicking.";
+"wk.35.baby" = "It is getting tight in there. Movements may feel different, but there should not be fewer of them. If you feel fewer, call straight away.";
 "wk.35.you" = "Needing the loo often is back.";
 "wk.35.tip" = "Finish packing your hospital bag now.";
 "wk.36.baby" = "Many babies now lie head down.";
@@ -543,7 +543,7 @@
 "wk.39.you" = "Waiting is part of it now.";
 "wk.39.tip" = "Only a few babies arrive exactly on the due date. Two weeks before or after is usual.";
 "wk.40.baby" = "The due date has arrived.";
-"wk.40.you" = "From now on you are usually checked every two to three days.";
+"wk.40.you" = "From now on you will be checked more often. Your practice decides how often.";
 "wk.40.tip" = "If your baby moves less or differently than usual, call right away.";
 "wk.41.baby" = "Your baby is still growing a little.";
 "wk.41.you" = "Check-ups are now close together.";
@@ -875,7 +875,7 @@
 "closing.restart" = "Enter a new pregnancy";
 "closing.restart.footer" = "Only if you want to. Also if you ended tracking by mistake.";
 "support.midwife" = "In many countries midwives also support you after a miscarriage or stillbirth. Ask your practice or hospital about it.";
-"support.practice" = "Your practice or hospital can answer questions about bleeding, follow-up and sick leave. You do not need a reason to call.";
+"support.practice" = "Your practice or hospital can answer questions about bleeding, follow-up and sick leave. You can call without a particular reason.";
 "support.talk" = "Talking can help, with people you trust or with a pregnancy and bereavement counselling service.";
 "support.postnatal" = "A midwife can help in the first weeks with healing, feeding and all questions about the baby. Call about small things too.";
 "support.mood" = "If sadness or emptiness lasts longer than two weeks, please talk to your doctor or midwife. It is common and can be treated.";
@@ -918,3 +918,18 @@
 "closing.restart.q" = "Enter a new pregnancy?";
 "closing.restart.what" = "The app will then ask for your due date and show weeks and texts about the baby again.";
 "closing.restart.yes" = "Yes, enter it";
+
+/* Runde 24.12.2026 */
+"support.phone.other" = "%@: day and night, without giving your name.";
+"lex.fenneltea" = "Fennel tea";
+"lex.fenneltea.d" = "Fennel contains estragole, which can reach the baby. Best left out during pregnancy and breastfeeding.";
+"lex.poppy" = "Poppy seed cake, pastries with lots of poppy seeds";
+"lex.poppy.d" = "Poppy seeds can contain traces of morphine. Better avoid large amounts. A few on a bread roll are fine.";
+"source.vz" = "Verbraucherzentrale (German consumer advice centre), as of December 2026, to be reviewed by end of 2027";
+"source.bund" = "gesund.bund.de (German Federal Ministry of Health), to be reviewed by end of 2027";
+"history.week.one" = "1 check in the last 7 days";
+"kick.row.one" = "1 kick · %@";
+"report.more.one" = "… and 1 more entry in the app";
+"plan.answer" = "Your answer";
+"ctr.clear.last" = "Delete last contraction";
+"ctr.forgotten" = "If a timing is stopped only after more than 10 minutes, just the start counts. The duration then shows a dash.";

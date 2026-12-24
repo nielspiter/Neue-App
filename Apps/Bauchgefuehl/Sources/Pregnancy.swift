@@ -441,7 +441,7 @@ enum ResultHeadline {
         "leberkaese": "hot", "sausage": "hot", "bacon": "hot",
         "shrimp": "cook", "mussels": "cook", "sprouts": "cook", "frozenberries": "cook",
         "tiramisu": "egg", "hollandaise": "egg", "cutfruit": "fresh", "delisalad": "fresh", "softice": "packed",
-        "tuna": "little", "liquorice": "little", "herbaltea": "little", "seaweed": "little", "sweetener": "little",
+        "tuna": "little", "liquorice": "little", "herbaltea": "little", "seaweed": "little", "poppy": "little", "sweetener": "little",
         "coffee": "caffeine", "greentea": "caffeine", "alcfreebeer": "zero", "alcfreewine": "zero"
     ]
     /// Je Risiko, wenn die Frage von der KI kommt. Listerien haben viele Ursachen: dann nur „Erst kurz prüfen“.
@@ -552,7 +552,11 @@ enum ShareSummary {
             let date = check.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale))
             let week = check.week > 0 ? " · " + T("history.export.week", check.week) : ""
             lines.append("\(date)\(week) · \(check.dishName): \(check.verdict.short)")
-            if let reason = check.analysis?.verdictReason, !reason.isEmpty { lines.append("  \(reason)") }
+            // Der Grund zur gezeigten Stufe, nicht der Satz der KI: Der kann milder sein („Passt gut“ unter Rot).
+            if let analysis = check.analysis {
+                let reason = SafetyRules.reason(analysis, verdict: check.verdict, answers: check.answers)
+                if !reason.isEmpty { lines.append("  \(reason)") }
+            }
         }
         lines.append("")
         lines.append(T("share.footer"))

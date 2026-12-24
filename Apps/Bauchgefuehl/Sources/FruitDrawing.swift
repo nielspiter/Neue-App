@@ -80,6 +80,18 @@ struct FruitDrawing: View {
     }
 }
 
+/// Bild der Begrüßung: drei Früchte aus drei Wochen, so wächst es.
+struct WelcomeFruits: View {
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 18) {
+            FruitDrawing(key: "raspberry", lineWidth: 2).frame(width: 40, height: 40)
+            FruitDrawing(key: "lemon", lineWidth: 2).frame(width: 72, height: 72)
+            FruitDrawing(key: "grapefruit", lineWidth: 2).frame(width: 116, height: 116)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 /// Senkrechte Messlinie mit der echten Länge.
 struct MeasureLine: View {
     let text: String

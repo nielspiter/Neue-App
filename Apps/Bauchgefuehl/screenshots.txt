@@ -80,3 +80,21 @@ verlust-einstellungen -shotStage 2 -seedDemo YES -bauch.phase loss -shotClosedSe
 g-verlust-einstellungen -shotStage 2 -seedDemo YES -bauch.phase loss -shotClosedSettings YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 verlust-neubeginn -shotStage 2 -seedDemo YES -bauch.phase loss -shotClosedSettings YES -shotRestartAsk YES
 geloescht -shotStage 2 -bauch.phase cleared
+
+# Geburtsplan mit Antworten, Hilfe nach dem Ende, größte Schrift
+6k-geburtsplan -shotStage 2 -seedDemo YES -startTab tools -shotTool plan
+6l-beschwerden -shotStage 2 -seedDemo YES -startTab tools -shotTool symptoms
+9e-hilfe-verlust -shotStage 2 -seedDemo YES -bauch.phase loss -shotClosedSupport YES
+xxl-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+xxl-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+xxl-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+xxl-tritte -shotStage 2 -seedDemo YES -startTab tools -shotTool kicks -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+xxl-beschwerden -shotStage 2 -seedDemo YES -startTab tools -shotTool symptoms -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+xxl-warnzeichen -shotStage 2 -seedDemo YES -shotSheet urgent -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+xxl-abschluss-verlust -shotStage 2 -seedDemo YES -bauch.phase loss -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+xxl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+d-begruessung -shotStage 0
+d-warnzeichen -shotStage 2 -seedDemo YES -shotSheet urgent
+d-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+light

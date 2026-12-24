@@ -20,6 +20,8 @@ struct BauchgefuehlApp: App {
     }
 
     @MainActor private static func services() -> CoreServices {
+        // Auch Datum und Zahlen des Kerns (Bezahlseite) folgen der Sprache der App.
+        CoreText.apply(language: AppLanguage.selected == .system ? nil : AppLanguage.code)
         let demo = Bundle.main.url(forResource: "DemoCheck", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo)
     }
@@ -44,6 +46,7 @@ struct BauchgefuehlApp: App {
             .environment(dayClock)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.onboardingHero, AnyView(WelcomeFruits()))
             .environment(\.locale, AppLanguage.locale)
             // Sprachwechsel wirkt sofort: Die Dienste entstehen neu, weil der Kern seine Texte beim Anlegen bekommt.
             .id(ObjectIdentifier(core))

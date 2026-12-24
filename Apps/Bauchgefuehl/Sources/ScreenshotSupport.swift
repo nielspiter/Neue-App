@@ -21,6 +21,9 @@ enum ScreenshotSupport {
     /// `-bauch.phase loss -shotClosedSettings YES` öffnet die Einstellungen nach dem Ende.
     static var showsClosedSettings: Bool { UserDefaults.standard.bool(forKey: "shotClosedSettings") }
 
+    /// `-bauch.phase loss -shotClosedSupport YES` öffnet „Wer dir hilft“ nach dem Ende.
+    static var showsClosedSupport: Bool { UserDefaults.standard.bool(forKey: "shotClosedSupport") }
+
     /// Gemeinfreies Beispielfoto aus `Resources/DemoPhotos` (Herkunft in LIZENZEN.md). Nur für Beispielbilder.
     static func photo(_ name: String) -> UIImage? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
@@ -38,7 +41,7 @@ enum ScreenshotSupport {
         let calendar = CalendarDay.calendar
         let week = defaults.integer(forKey: "shotWeek")
         if let due = DueInput.week(week > 0 ? week : 23, defaults.object(forKey: "shotDay") == nil ? 4 : defaults.integer(forKey: "shotDay")).due() { Pregnancy.setDue(due) }
-        defaults.set("vegetarian", forKey: Pregnancy.dietKey)
+        defaults.set("mixed", forKey: Pregnancy.dietKey)
         defaults.set("us1,us2", forKey: CareStep.doneKey)
         defaults.set("measure,kicks", forKey: RecentTools.key)
         if SupplementLog.days(defaults).isEmpty {
@@ -117,6 +120,12 @@ enum ScreenshotSupport {
         context.insert(SymptomLog(date: ago(1, hour: 20), symptoms: ["back", "heartburn"], mood: 4, note: ""))
         try? context.save()
         Checklists.seedIfNeeded(context: context)
+        // Eine beantwortete Frage im Geburtsplan.
+        if let question = (try? context.fetch(FetchDescriptor<ListItem>()))?.first(where: { $0.key == "plan.1" }) {
+            question.custom = "Jonas"
+            question.done = true
+            try? context.save()
+        }
         Achievements.evaluate(context: context, badges: badges)
         badges.justUnlocked = nil
     }

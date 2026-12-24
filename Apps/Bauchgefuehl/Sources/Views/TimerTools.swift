@@ -5,6 +5,7 @@ import PhotoCore
 // MARK: - Tritte zählen (wie Leitbild: Start, je Tritt ein Tipp, Fertig; zusätzlich nachtragen)
 
 struct KickCounterView: View {
+    @Environment(DayClock.self) private var day
     @Environment(\.modelContext) private var context
     @Query(sort: \KickSession.start, order: .reverse) private var sessions: [KickSession]
     @State private var showManual = false
@@ -27,6 +28,8 @@ struct KickCounterView: View {
             }
         }
         .sheet(isPresented: $showManual) { ManualKickSheet() }
+        .onAppear(perform: closeForgotten)
+        .onChange(of: day.now) { _, _ in closeForgotten() }
     }
 
     @ViewBuilder
@@ -77,7 +80,7 @@ struct KickCounterView: View {
                         if session.manual { Text(T("kick.manual.tag")).font(Pass.caption).foregroundStyle(Pass.mute) }
                     }
                     Spacer()
-                    Text(T("kick.row", session.count, DurationText.clock(session.duration)))
+                    Text(KickRules.text(session))
                         .monospacedDigit()
                         .foregroundStyle(Pass.mute)
                 }
@@ -90,11 +93,19 @@ struct KickCounterView: View {
         }
     }
 
+    private func closeForgotten() {
+        if KickRules.closeForgotten(sessions) { try? context.save() }
+    }
+
     private func kick() {
+        KickRules.closeForgotten(sessions)
         if let running {
             running.count += 1
+            running.last = .now
         } else {
-            context.insert(KickSession(count: 1))
+            let session = KickSession(count: 1)
+            session.last = session.start
+            context.insert(session)
         }
         try? context.save()
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -133,7 +144,7 @@ private struct ManualKickSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
     }
 }
 
@@ -164,7 +175,10 @@ struct ContractionTimerView: View {
                 let hour = ContractionMath.lastHour(all)
                 if !hour.isEmpty { hourFields(hour) }
                 table
-                if !closed { Text(T("ctr.rule")).font(Pass.caption).foregroundStyle(Pass.mute) }
+                if !closed {
+                    Text(T("ctr.rule")).font(Pass.caption).foregroundStyle(Pass.mute)
+                    Text(T("ctr.forgotten")).font(Pass.caption).foregroundStyle(Pass.mute)
+                }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 12)
@@ -176,9 +190,17 @@ struct ContractionTimerView: View {
         .navigationTitle(T("tool.contractions"))
         .toolbar {
             if !all.isEmpty {
-                Button(T("ctr.clear"), role: .destructive) { confirmClear = true }
+                Menu {
+                    // Der häufigste Fehler ist ein Tipp zu viel; dafür muss nicht alles weg.
+                    Button(T("ctr.clear.last"), systemImage: "arrow.uturn.backward") { deleteLast() }
+                    Button(T("ctr.clear"), systemImage: "trash", role: .destructive) { confirmClear = true }
+                } label: {
+                    Label(T("common.delete"), systemImage: "trash")
+                }
             }
         }
+        .onAppear(perform: closeForgotten)
+        .onChange(of: day.now) { _, _ in closeForgotten() }
         .confirmationDialog(T("ctr.clear.q"), isPresented: $confirmClear, titleVisibility: .visible) {
             Button(T("ctr.clear"), role: .destructive) {
                 all.forEach { context.delete($0) }
@@ -243,7 +265,7 @@ struct ContractionTimerView: View {
             ForEach(Array(done.prefix(30).enumerated()), id: \.element.id) { index, item in
                 HStack {
                     Text(item.start.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguage.locale))).frame(maxWidth: .infinity, alignment: .leading)
-                    Text(DurationText.clock(item.duration ?? 0)).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(item.duration.map(DurationText.clock) ?? "–").frame(maxWidth: .infinity, alignment: .leading)
                     Text(ContractionMath.interval(done, at: index).map(DurationText.clock) ?? "–").frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .font(Pass.body(15))
@@ -276,9 +298,19 @@ struct ContractionTimerView: View {
         .background(Pass.background)
     }
 
+    private func closeForgotten() {
+        if ContractionMath.closeForgotten(all) { try? context.save() }
+    }
+
+    private func deleteLast() {
+        guard let last = all.first else { return }
+        context.delete(last)
+        try? context.save()
+    }
+
     private func toggle() {
         if let running {
-            running.end = .now
+            ContractionMath.finish(running)
         } else {
             context.insert(Contraction())
         }

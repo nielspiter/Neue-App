@@ -68,6 +68,7 @@ struct ClosingView: View {
     @Environment(\.modelContext) private var context
     let phase: PregnancyPhase
     @State private var showsSettings = false
+    @State private var showsSupport = false
 
     var body: some View {
         NavigationStack {
@@ -102,6 +103,7 @@ struct ClosingView: View {
             .passBackground()
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(isPresented: $showsSettings) { ClosedSettingsView(phase: phase) }
+            .navigationDestination(isPresented: $showsSupport) { SupportView(phase: phase) }
         }
         .onAppear {
             // Ein noch offenes Angebot verfällt mit dem Ende.
@@ -109,28 +111,34 @@ struct ClosingView: View {
             core.wantsImmediateScan = false
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             showsSettings = ScreenshotSupport.showsClosedSettings
+            showsSupport = ScreenshotSupport.showsClosedSupport
         }
     }
 }
 
-/// Wer jetzt hilft. Rechte und Nummern nur für Deutschland, sonst allgemein.
+/// Wer jetzt hilft. Rechte nur für Deutschland, Nummern nur mit Quelle, sonst allgemein.
 struct SupportView: View {
     let phase: PregnancyPhase
 
     private var keys: [String] {
         let base = phase == .loss ? ["midwife", "practice", "talk"] : ["postnatal", "mood"]
-        guard PhotoCore.AppLanguage.region == "DE" else { return base }
-        return base + (phase == .loss ? ["leave.de", "phone.de"] : ["phone.de"])
+        return phase == .loss && region == "DE" ? base + ["leave.de"] : base
     }
+
+    private let region = PhotoCore.AppLanguage.region
 
     var body: some View {
         List {
             ForEach(keys, id: \.self) { key in
                 Section {
                     Text(T("support.\(key)")).font(Pass.body(17)).lineSpacing(3).foregroundStyle(Pass.ink).padding(.vertical, 4)
-                    if key == "phone.de", let url = Warning.telURL("0800 1110111") {
-                        Link("0800 1110111", destination: url).font(Pass.body(17, bold: true)).foregroundStyle(Pass.stamp)
-                    }
+                }
+            }
+            if let line = Warning.talkLine(region: region) {
+                Section {
+                    Text(region == "DE" ? T("support.phone.de") : T("support.phone.other", line.name))
+                        .font(Pass.body(17)).lineSpacing(3).foregroundStyle(Pass.ink).padding(.vertical, 4)
+                    TalkLineLink(line: line)
                 }
             }
         }

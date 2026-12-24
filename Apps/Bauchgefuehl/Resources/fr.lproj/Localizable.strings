@@ -156,7 +156,7 @@
 "lex.salmoncooked.d" = "Bien cuit, une à deux fois par semaine est conseillé : il apporte des oméga-3 et de l'iode.";
 "lex.oysters" = "Huîtres, fruits de mer crus";
 "lex.oysters.d" = "Crus, mieux vaut éviter. Crevettes et moules bien cuites à cœur, c'est bon.";
-"lex.swordfish" = "Espadon, requin, thazard";
+"lex.swordfish" = "Espadon, requin, flétan, lotte";
 "lex.swordfish.d" = "Les grands poissons prédateurs contiennent souvent beaucoup de mercure. À éviter pendant la grossesse.";
 "lex.softegg" = "Œuf à la coque, œuf au plat au jaune coulant";
 "lex.softegg.d" = "Peut contenir des salmonelles. Fais cuire les œufs jusqu'à ce que le blanc et le jaune soient fermes.";
@@ -182,8 +182,8 @@
 "lex.energy.d" = "Beaucoup de caféine et d'autres substances actives. Déconseillées pendant la grossesse.";
 "lex.tonic" = "Tonic, bitter lemon";
 "lex.tonic.d" = "Contiennent de la quinine. À éviter pendant la grossesse.";
-"lex.herbaltea" = "Tisane (fenouil, sauge, menthe poivrée)";
-"lex.herbaltea.d" = "En quantités habituelles, c'est bon. Varie les sortes, ne bois pas des litres d'une seule.";
+"lex.herbaltea" = "Tisane (menthe poivrée, sauge, mélisse)";
+"lex.herbaltea.d" = "En quantités habituelles, c'est bon. Varie les sortes. Tisane de feuilles de framboisier : seulement après avis de ta sage-femme ou de ton médecin.";
 "lex.water" = "Eau, jus allongé d'eau";
 "lex.water.d" = "À boire de préférence tout au long de la journée, un bon 1,5 litre.";
 "lex.baggedsalad" = "Salade coupée en sachet";
@@ -415,7 +415,7 @@
 "lex.smoothie" = "Smoothie, jus fraîchement pressé";
 "lex.smoothie.d" = "Fait frais par toi-même avec des fruits lavés, il convient.";
 "lex.seaweed" = "Algues, varech";
-"lex.seaweed.d" = "Les algues séchées peuvent contenir énormément d'iode. Seulement un peu, comme la feuille de nori des sushis.";
+"lex.seaweed.d" = "La teneur en iode varie beaucoup et les algues peuvent contenir de l'arsenic. Mieux vaut éviter la salade d'algues et les algues séchées.";
 "lex.cinnamon" = "Cannelle";
 "lex.cinnamon.d" = "La cannelle cassia contient de la coumarine. Comme épice, en quantités habituelles, c'est bon ; pas à la cuillère.";
 "lex.sweetener" = "Édulcorant";
@@ -423,7 +423,7 @@
 "lex.mushrooms" = "Champignons (cuits)";
 "lex.mushrooms.d" = "Cuits, ils conviennent. Les champignons sauvages cueillis toi-même, seulement en petites quantités.";
 "lex.avocado" = "Avocat, olives, pesto en pot";
-"lex.avocado.d" = "Conviennent.";
+"lex.avocado.d" = "Conviennent. Évite plutôt les olives et antipasti en vrac au rayon traiteur.";
 "lex.seeds" = "Graines et pépins";
 "lex.seeds.d" = "Conviennent et apportent des fibres.";
 "demo.s.salad" = "Salade colorée, lavée par toi-même";
@@ -448,7 +448,7 @@
 "wk.7.tip" = "Bois assez : de l'eau ou du thé non sucré.";
 "wk.8.baby" = "Les doigts et les orteils se dessinent, le visage prend forme.";
 "wk.8.you" = "L'utérus grandit, les tiraillements dans le bas-ventre sont fréquents.";
-"wk.8.tip" = "Évite maintenant le fromage au lait cru, la viande crue et le poisson cru. La liste d'aliments explique pourquoi.";
+"wk.8.tip" = "Évite dès le début le fromage au lait cru, la viande crue et le poisson cru. La liste d'aliments explique pourquoi.";
 "wk.9.baby" = "Tous les organes importants sont en place et continuent de grandir.";
 "wk.9.you" = "Beaucoup de femmes ont des sautes d'humeur en ce moment.";
 "wk.9.tip" = "La première échographie a lieu en général entre 8+0 et 11+6.";
@@ -527,7 +527,7 @@
 "wk.34.baby" = "Les poumons sont déjà assez bien développés.";
 "wk.34.you" = "En Allemagne, le congé maternité commence en général six semaines avant le terme.";
 "wk.34.tip" = "Clarifie à temps le congé maternité et l'allocation parentale (Elterngeld) avec ton employeur et ta caisse d'assurance maladie.";
-"wk.35.baby" = "Il ne reste plus beaucoup de place pour se retourner, les mouvements sont plus des poussées que des coups de pied.";
+"wk.35.baby" = "La place se fait rare. Les mouvements changent peut-être, mais ils ne diminuent pas. Si tu en sens moins, appelle tout de suite.";
 "wk.35.you" = "Les envies fréquentes d'uriner sont de retour.";
 "wk.35.tip" = "Finis maintenant de préparer ta valise de maternité.";
 "wk.36.baby" = "Beaucoup de bébés sont maintenant la tête en bas.";
@@ -543,7 +543,7 @@
 "wk.39.you" = "Attendre fait maintenant partie du jeu.";
 "wk.39.tip" = "Peu de bébés naissent exactement au terme : deux semaines avant ou après, c'est courant.";
 "wk.40.baby" = "Le terme prévu est arrivé.";
-"wk.40.you" = "À partir de maintenant, on te surveille en général tous les deux à trois jours.";
+"wk.40.you" = "À partir de maintenant, les contrôles sont plus fréquents. Ton cabinet fixe le rythme.";
 "wk.40.tip" = "Si ton bébé bouge moins ou autrement que d'habitude, appelle tout de suite.";
 "wk.41.baby" = "Le bébé grandit encore un peu.";
 "wk.41.you" = "Les contrôles sont maintenant rapprochés.";
@@ -918,3 +918,18 @@
 "closing.restart.q" = "Saisir une nouvelle grossesse ?";
 "closing.restart.what" = "L'appli te demandera ensuite le terme et affichera de nouveau les semaines et des textes sur le bébé.";
 "closing.restart.yes" = "Oui, saisir";
+
+/* Runde 24.12.2026 */
+"support.phone.other" = "%@ : jour et nuit, sans donner ton nom.";
+"lex.fenneltea" = "Tisane de fenouil";
+"lex.fenneltea.d" = "Le fenouil contient de l'estragole, qui peut atteindre le bébé. Mieux vaut s'en passer pendant la grossesse et l'allaitement.";
+"lex.poppy" = "Gâteau au pavot, pâtisseries très riches en pavot";
+"lex.poppy.d" = "Les graines de pavot peuvent contenir des traces de morphine. Mieux vaut éviter les grandes quantités. Quelques graines sur un petit pain, c'est bon.";
+"source.vz" = "Verbraucherzentrale (association allemande de consommateurs), état décembre 2026, à vérifier d'ici fin 2027";
+"source.bund" = "gesund.bund.de (ministère fédéral allemand de la Santé), à vérifier d'ici fin 2027";
+"history.week.one" = "1 vérification ces 7 derniers jours";
+"kick.row.one" = "1 coup de pied · %@";
+"report.more.one" = "… et 1 autre entrée dans l'appli";
+"plan.answer" = "Ta réponse";
+"ctr.clear.last" = "Supprimer la dernière contraction";
+"ctr.forgotten" = "Si une mesure n'est arrêtée qu'après plus de 10 minutes, seul le début compte. La durée affiche alors un tiret.";

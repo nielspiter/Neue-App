@@ -156,6 +156,7 @@ struct DueDateSetupPage: View {
             .padding(20)
         }
         .background(Pass.background.ignoresSafeArea())
+        .coversStatusBar()
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 4) {
                 Button(T("due.save")) {

@@ -41,7 +41,15 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         return "en"
     }
 
-    static var locale: Locale { Locale(identifier: code) }
+    static var locale: Locale { locale(code: code, region: Locale.current.region?.identifier) }
+
+    /// Sprache der App mit dem Land des iPhones: So stehen Datum und Uhrzeit, wie sie dort üblich sind
+    /// (nicht „12/24“ und „3 PM“ für eine Frau in Wien mit englischer App).
+    static func locale(code: String, region: String?) -> Locale {
+        let standard = ["en": "GB", "pt": "PT"][code] ?? ""
+        let land = region.flatMap { $0.isEmpty ? nil : $0 } ?? standard
+        return Locale(identifier: land.isEmpty ? code : "\(code)_\(land)")
+    }
 
     private static var cache: (code: String, bundle: Bundle)?
 

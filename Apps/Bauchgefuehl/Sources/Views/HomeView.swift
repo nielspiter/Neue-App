@@ -11,6 +11,7 @@ struct HomeView: View {
     @Environment(DayClock.self) private var day
     @State private var editsDue = false
     @State private var asksEnd = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     let onScan: () -> Void
     let onOpenCheck: (FoodCheck) -> Void
@@ -77,7 +78,8 @@ struct HomeView: View {
             .accessibilityHint(T("home.editdue"))
             Spacer(minLength: 0)
             // Vor Woche 4 gibt es noch nichts zu vergleichen.
-            if progress.week >= WeekInfo.first {
+            // In den größten Schriften braucht der Text die ganze Breite.
+            if progress.week >= WeekInfo.first, !typeSize.isAccessibilitySize {
                 FruitDrawing(key: WeekInfo.info(for: progress.week).sizeKey, lineWidth: 2).frame(width: 88, height: 88)
             }
         }
@@ -101,22 +103,24 @@ struct HomeView: View {
 
     // MARK: Nächster Termin
 
+    private func appointmentDays(_ next: Appointment) -> some View {
+        Text(AppointmentText.days(until: next.date, now: day.now)).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
+    }
+
     private var appointmentRow: some View {
         let next = appointments.first { $0.date >= max(day.now, .now) }
         return HStack(spacing: 14) {
             Image(systemName: "calendar").font(.system(size: 20)).foregroundStyle(Pass.stamp).frame(width: 28).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(next?.title ?? T("home.next.none")).font(Pass.body(17)).foregroundStyle(Pass.ink)
+                if let next, typeSize.isAccessibilitySize { appointmentDays(next) }
                 if let next {
                     Text(next.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute().locale(AppLanguage.locale)))
                         .font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
                 }
             }
             Spacer(minLength: 8)
-            if let next {
-                Text(AppointmentText.days(until: next.date, now: day.now)).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
-                    .multilineTextAlignment(.trailing)
-            }
+            if let next, !typeSize.isAccessibilitySize { appointmentDays(next).multilineTextAlignment(.trailing) }
             Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Pass.mute).accessibilityHidden(true)
         }
         .padding(.vertical, 8)

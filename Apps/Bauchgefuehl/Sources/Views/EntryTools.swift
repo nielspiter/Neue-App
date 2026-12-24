@@ -24,9 +24,9 @@ struct MeasureView: View {
             if shown.count >= 2 {
                 Section {
                     Chart(shown.reversed()) { value in
-                        LineMark(x: .value(T("measure.date"), value.date), y: .value(kind.title, value.value), series: .value("s", "upper"))
+                        LineMark(x: .value(T("measure.date"), value.date), y: .value(kind.title, plotted(value)), series: .value("s", "upper"))
                             .foregroundStyle(Pass.stamp)
-                        PointMark(x: .value(T("measure.date"), value.date), y: .value(kind.title, value.value))
+                        PointMark(x: .value(T("measure.date"), value.date), y: .value(kind.title, plotted(value)))
                             .foregroundStyle(Pass.stamp)
                         if kind == .bloodPressure {
                             LineMark(x: .value(T("measure.date"), value.date), y: .value(T("measure.lower"), value.value2), series: .value("s", "lower"))
@@ -66,6 +66,11 @@ struct MeasureView: View {
         .navigationTitle(T("tool.measure"))
         .toolbar { Button { showAdd = true } label: { Label(T("common.add"), systemImage: "plus") } }
         .sheet(isPresented: $showAdd) { AddMeasureSheet(kind: kind, last: shown.first) }
+    }
+
+    /// Alle Punkte in der Einheit des neuesten Werts.
+    private func plotted(_ value: HealthValue) -> Double {
+        MeasureRules.plotted(value.value, unit: value.unit, as: shown.first?.unit ?? value.unit)
     }
 
     /// `nonisolated`: wird auch vom Bericht (`ReportBuilder`, außerhalb der Hauptwarteschlange) aufgerufen.
@@ -121,7 +126,7 @@ private struct AddMeasureSheet: View {
                 if let last, kind == .glucose, !last.unit.isEmpty { unit = last.unit }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
     }
 
     private var first: Double? { MeasureRules.number(value) }
@@ -167,13 +172,16 @@ struct SymptomsView: View {
             }
             Section { UrgentLink() }
             Section(T("sym.history")) {
-                if logs.isEmpty { Text(T("sym.empty")).foregroundStyle(.secondary) }
+                if logs.isEmpty { Text(T("sym.empty")).foregroundStyle(Pass.mute) }
                 ForEach(logs) { log in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(log.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale))).font(.caption).foregroundStyle(.secondary)
-                        Text(Symptoms.text(log))
-                        if log.mood > 0 { Text(T("mood.\(log.mood)")).font(.caption) }
-                        if !log.note.isEmpty { Text(log.note).font(.caption).foregroundStyle(.secondary) }
+                        Text(log.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))
+                            .font(Pass.caption).foregroundStyle(Pass.mute)
+                        if !log.symptoms.isEmpty { Text(Symptoms.text(log)).font(Pass.body(17)).foregroundStyle(Pass.ink) }
+                        if log.mood > 0 {
+                            Text(T("sym.mood") + ": " + T("mood.\(log.mood)")).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.ink)
+                        }
+                        if !log.note.isEmpty { Text(log.note).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute) }
                     }
                 }
                 .onDelete { offsets in
@@ -200,9 +208,11 @@ struct FlowChips: View {
     let items: [String]
     let title: (String) -> String
     @Binding var picked: Set<String>
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 8)], spacing: 8) {
+        // Große Schrift: eine Spalte, damit „Schlecht geschlafen“ nicht mitten im Wort umbricht.
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 260 : 130), spacing: 8)], spacing: 8) {
             ForEach(items, id: \.self) { item in
                 let on = picked.contains(item)
                 Button {
@@ -390,19 +400,11 @@ struct ChecklistView: View {
         List {
             Section {
                 ForEach(items) { item in
-                    Button {
-                        item.done.toggle()
-                        try? context.save()
-                    } label: {
-                        HStack {
-                            Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(Pass.stamp)
-                                .font(.title3)
-                            Text(item.title).foregroundStyle(Pass.ink).strikethrough(item.done && list == "bag")
-                        }
-                        .frame(minHeight: 44)
+                    if Checklists.isQuestion(item) {
+                        PlanQuestionRow(item: item, editable: canAdd)
+                    } else {
+                        checkRow(item)
                     }
-                    .accessibilityAddTraits(item.done ? .isSelected : [])
                 }
                 .onDelete { offsets in
                     offsets.map { items[$0] }.forEach { context.delete($0) }
@@ -423,6 +425,7 @@ struct ChecklistView: View {
         .passBackground()
         .navigationTitle(T("tool.\(list)"))
         .onAppear { if !closed { Checklists.seedIfNeeded(context: context) } }
+        .onDisappear { try? context.save() }
         .toolbar {
             if list != "names" {
                 ShareLink(item: shareText) { Label(T("common.share"), systemImage: "square.and.arrow.up") }
@@ -430,8 +433,24 @@ struct ChecklistView: View {
         }
     }
 
+    private func checkRow(_ item: ListItem) -> some View {
+        Button {
+            item.done.toggle()
+            try? context.save()
+        } label: {
+            HStack {
+                Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(Pass.stamp)
+                    .font(.title3)
+                Text(item.title).foregroundStyle(Pass.ink).strikethrough(item.done && list == "bag")
+            }
+            .frame(minHeight: 44)
+        }
+        .accessibilityAddTraits(item.done ? .isSelected : [])
+    }
+
     private var shareText: String {
-        ([T("tool.\(list)")] + items.map { ($0.done ? "✓ " : "○ ") + $0.title }).joined(separator: "\n")
+        ([T("tool.\(list)")] + items.map(Checklists.shareLine)).joined(separator: list == "plan" ? "\n\n" : "\n")
     }
 
     private func add() {
@@ -440,6 +459,25 @@ struct ChecklistView: View {
         context.insert(ListItem(list: list, custom: text, order: (items.map(\.order).max() ?? 0) + 1))
         try? context.save()
         newText = ""
+    }
+}
+
+/// Frage aus dem Geburtsplan mit eigener Antwort. Beantwortet zählt als erledigt.
+private struct PlanQuestionRow: View {
+    @Bindable var item: ListItem
+    let editable: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(item.title).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
+            if editable {
+                TextField(T("plan.answer"), text: $item.custom, axis: .vertical).font(Pass.body(17)).accessibilityLabel(item.title)
+                    .onChange(of: item.custom) { _, text in item.done = Checklists.isAnswered(text) }
+            } else if !item.custom.isEmpty {
+                Text(item.custom).font(Pass.body(17)).foregroundStyle(Pass.ink)
+            }
+        }
+        .padding(.vertical, 6)
     }
 }
 
@@ -460,14 +498,15 @@ struct BumpPhotosView: View {
                     .padding()
             }
             if photos.isEmpty {
-                Text(T("bump.empty")).foregroundStyle(.secondary).padding()
+                Text(T("bump.empty")).font(Pass.body(16)).foregroundStyle(Pass.mute).padding()
             }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
                 ForEach(photos) { item in
                     VStack(spacing: 6) {
                         if let data = item.photo, let image = UIImage(data: data) {
-                            Image(uiImage: image).resizable().scaledToFill()
-                                .frame(height: 200).clipped()
+                            // Als Überlagerung: So bestimmt ein breites Foto nie die Breite der Spalte.
+                            Color.clear.frame(height: 200)
+                                .overlay { Image(uiImage: image).resizable().scaledToFill() }
                                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                                 .accessibilityLabel(T("bump.a11y", item.week))
                         }
@@ -483,7 +522,7 @@ struct BumpPhotosView: View {
                 }
             }
             .padding(.horizontal)
-            Text(T("bump.footer")).font(.footnote).foregroundStyle(.secondary).padding()
+            Text(T("bump.footer")).font(Pass.caption).foregroundStyle(Pass.mute).padding()
         }
         .passBackground()
         .navigationTitle(T("tool.bump"))

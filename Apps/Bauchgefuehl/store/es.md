@@ -2,7 +2,7 @@
 
 Name (max. 30): Trinota: Embarazo
 Untertitel (max. 30): Semana a semana, sin cuenta
-Werbetext (max. 170): Tu embarazo semana a semana: tamaño del bebé, patadas, cronómetro de contracciones, citas – y comprueba con una foto si un alimento te conviene. Sin cuenta, sin anuncios.
+Werbetext (max. 170): Tu embarazo semana a semana: tamaño del bebé, patadas, cronómetro de contracciones, citas, y comprueba con una foto si un alimento te conviene. Sin cuenta, sin anuncios.
 Stichwörter (max. 100, Komma ohne Leerzeichen): matrona,contracciones,patadas,revisiones,maleta,hospital,parto,comida,cafeína,ácido fólico,fecha
 Neu in dieser Version: Novedades: semana a semana, contador de patadas, cronómetro de contracciones, peso y valores, citas con recordatorio, maleta del hospital, informe para la matrona y 8 idiomas.
 
@@ -15,7 +15,7 @@ TU SEMANA
 • Cada semana, un resumen breve: qué ocurre en el bebé, en ti y un consejo
 • Cronología de la semana 4 a la 42 con las citas de control habituales
 
-HERRAMIENTAS – GRATIS
+HERRAMIENTAS (GRATIS)
 • Contar patadas, también añadirlas después
 • Cronómetro de contracciones con duración e intervalo y una indicación de cuándo llamar según la regla habitual
 • Anotar peso, tensión y glucosa, sin valoración y sin valores objetivo
@@ -25,7 +25,7 @@ HERRAMIENTAS – GRATIS
 • Contador de cafeína y control de ácido fólico y yodo
 
 COMPRUEBA LA COMIDA
-Haz una foto de un plato, un envase o una carta: Trinota muestra por ingrediente «Va bien», «Depende» o «Mejor no», con el motivo y una alternativa mejor, según las recomendaciones alemanas (Gesund ins Leben). Si la foto no permite saberlo, la app pregunta en lugar de adivinar. Además, una lista de alimentos que funciona sin internet.
+Haz una foto de un plato, un envase o una carta: Trinota muestra por ingrediente «Va bien», «Depende» o «Mejor no», con el motivo y una alternativa mejor, según las recomendaciones alemanas (Gesund ins Leben). Si la foto no permite saberlo, la app pregunta en lugar de adivinar. Además, una lista de alimentos que funciona sin internet. Tres comprobaciones con foto son gratis.
 
 TRINOTA PLUS
 Comprobaciones de comida ilimitadas, informe en PDF para tu matrona o tu médico, plan de parto, lista de nombres y fotos de la barriga semana a semana. 7 días gratis, después el precio anual o mensual que muestra el App Store en tu moneda, cancelable en cualquier momento. Sin suscripción semanal.

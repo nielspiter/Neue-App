@@ -11,6 +11,8 @@ final class KickSession {
     var end: Date?
     var count: Int = 0
     var manual: Bool = false
+    /// Letzter Tipp. Daran endet eine Runde, die niemand beendet hat.
+    var last: Date?
 
     init(start: Date = .now, end: Date? = nil, count: Int = 0, manual: Bool = false) {
         self.id = UUID()
@@ -21,6 +23,24 @@ final class KickSession {
     }
 
     var duration: TimeInterval { (end ?? .now).timeIntervalSince(start) }
+}
+
+enum KickRules {
+    /// Nach so langer Pause gehört ein Tritt zu einer neuen Runde, nicht mehr zur Runde vom Vortag.
+    static let pause: TimeInterval = 2 * 3600
+
+    /// Schließt vergessene Runden beim letzten Tipp. `true`, wenn etwas geändert wurde.
+    @discardableResult
+    static func closeForgotten(_ sessions: [KickSession], now: Date = .now) -> Bool {
+        let forgotten = sessions.filter { $0.end == nil && now.timeIntervalSince($0.last ?? $0.start) > pause }
+        for session in forgotten { session.end = session.last ?? session.start }
+        return !forgotten.isEmpty
+    }
+
+    static func text(_ session: KickSession) -> String {
+        let time = DurationText.clock(session.duration)
+        return session.count == 1 ? T("kick.row.one", time) : T("kick.row", session.count, time)
+    }
 }
 
 /// Eine Wehe (Beginn bis Ende).
@@ -36,7 +56,8 @@ final class Contraction {
         self.end = end
     }
 
-    var duration: TimeInterval? { end.map { $0.timeIntervalSince(start) } }
+    /// `nil`, solange sie läuft oder wenn das Ende nicht gemessen wurde (`end == start`, siehe `ContractionMath.finish`).
+    var duration: TimeInterval? { end.flatMap { $0 > start ? $0.timeIntervalSince(start) : nil } }
 }
 
 /// Messwert: Gewicht (kg), Blutdruck (oben/unten) oder Blutzucker (mg/dl bzw. mmol/l, wie eingegeben).
@@ -135,6 +156,7 @@ final class ListItem {
     var id: UUID = UUID()
     var list: String = "bag"
     var key: String = ""
+    /// Eigener Eintrag; bei einer Frage aus dem Geburtsplan die Antwort.
     var custom: String = ""
     var done: Bool = false
     var order: Int = 0
@@ -171,6 +193,21 @@ final class BumpPhoto {
 // MARK: - Rechnungen
 
 enum ContractionMath {
+    /// Länger dauert keine Messung: Dann wurde „Wehe endet“ vergessen.
+    static let forgottenAfter: TimeInterval = 10 * 60
+
+    /// Beendet eine Messung. Kam der Tipp viel zu spät, zählt nur der Beginn; eine Dauer von zwei Stunden verfälschte sonst den Mittelwert.
+    static func finish(_ item: Contraction, now: Date = .now) {
+        item.end = now.timeIntervalSince(item.start) > forgottenAfter ? item.start : now
+    }
+
+    @discardableResult
+    static func closeForgotten(_ all: [Contraction], now: Date = .now) -> Bool {
+        let forgotten = all.filter { $0.end == nil && now.timeIntervalSince($0.start) > forgottenAfter }
+        for item in forgotten { finish(item, now: now) }
+        return !forgotten.isEmpty
+    }
+
     /// Abstand von Beginn zu Beginn der vorigen Wehe.
     static func interval(_ sorted: [Contraction], at index: Int) -> TimeInterval? {
         guard index + 1 < sorted.count else { return nil }
@@ -243,12 +280,25 @@ enum Checklists {
 
     /// Hat sie in einer Liste schon etwas Eigenes (abgehakt oder ergänzt)? Das bleibt auch ohne Abo offen.
     static func hasOwnEntries(_ items: [ListItem], list: String) -> Bool {
-        items.contains { $0.list == list && ($0.done || $0.key.isEmpty) }
+        items.contains { $0.list == list && isOwn($0) }
     }
 
     /// Nach dem Ende nur, was sie selbst abgehakt oder geschrieben hat. Die Vorschläge handeln vom Baby.
     static func shown(_ items: [ListItem], list: String, closed: Bool) -> [ListItem] {
-        items.filter { $0.list == list && (!closed || $0.done || $0.key.isEmpty) }
+        items.filter { $0.list == list && (!closed || isOwn($0)) }
+    }
+
+    /// Abgehakt, beantwortet oder selbst geschrieben.
+    private static func isOwn(_ item: ListItem) -> Bool { item.done || item.key.isEmpty || !item.custom.isEmpty }
+
+    /// Frage aus dem Geburtsplan: Sie bekommt eine Antwort, keinen Haken.
+    static func isQuestion(_ item: ListItem) -> Bool { item.list == "plan" && !item.key.isEmpty }
+
+    static func isAnswered(_ text: String) -> Bool { !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    static func shareLine(_ item: ListItem) -> String {
+        if isQuestion(item) { return item.title + "\n" + (isAnswered(item.custom) ? item.custom : "–") }
+        return (item.done ? "✓ " : "○ ") + item.title
     }
 
     /// Legt die Vorschläge einmal an.

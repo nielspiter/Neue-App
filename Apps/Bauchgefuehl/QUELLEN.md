@@ -1,6 +1,6 @@
 # Quellen für Grenzwerte und Nummern (Trinota)
 
-Stand: 22. Dezember 2026. „Suchtreffer“ heißt: Die Aussage stand im Auszug der Suchmaschine, die Seite selbst war aus der
+Stand: 24. Dezember 2026. „Suchtreffer“ heißt: Die Aussage stand im Auszug der Suchmaschine, die Seite selbst war aus der
 Arbeitsumgebung nicht abrufbar. Vor dem Einreichen einmal am echten Rechner öffnen.
 
 | Aussage in der App | Quelle | Geprüft |
@@ -12,12 +12,26 @@ Arbeitsumgebung nicht abrufbar. Vor dem Einreichen einmal am echten Rechner öff
 | „Alkoholfrei“ bis 0,5 %; auch 0,0 % kann Spuren enthalten | https://www.aponet.de/artikel/schwangerschaft-warum-alkoholfrei-riskant-sein-kann-33801 und https://lsjv.rlp.de/fileadmin/lsjv/Themen/Gesundheit/Suchtpraevention/2025_LSJV_Alkoholfrei_schwanger.pdf | Suchtreffer. Eine Bundesbehörde mit fester Aussage zu 0,0 % wurde nicht gefunden |
 | Zimt als Gewürz maßvoll, Kapseln können viel Cumarin enthalten | BfR, https://www.bfr.bund.de/fragen-und-antworten/thema/fragen-und-antworten-zu-cumarin-in-zimt-und-anderen-lebensmitteln/ | Suchtreffer |
 | Mutterschutz nach Fehlgeburt ab der 13. Schwangerschaftswoche (seit 1. Juni 2025) | https://familienportal.de/familienportal/familienleistungen/mutterschutz/welche-regelungen-gelten-bei-fehl-und-totgeburten--125128 | Suchtreffer |
+| Fencheltee meiden (Estragol) | Verbraucherzentrale, https://www.verbraucherzentrale.de/wissen/lebensmittel/gesund-ernaehren/fencheltee-gesund-oder-gefaehrlich-was-verbraucherinnen-wissen-sollten-113652 (Stand 14. Dezember 2026) | gelesen |
+| Himbeerblättertee nur nach Rücksprache | AOK, https://www.aok.de/pk/magazin/familie/schwangerschaft/himbeerblaettertee-vor-der-geburt-was-sagt-die-medizin/ | gelesen |
+| Heilbutt und Seeteufel meiden, Oliven und Antipasti nicht aus offenen Behältern | BfR, https://www.bfr.bund.de/ueber-uns/risikobewertung-durch-das-bfr/schwangere/ | gelesen |
+| Algen und größere Mengen Mohn meiden | https://gesund.bund.de/schwangerschaft-ernaehrung | gelesen |
+| Kindsbewegungen werden gegen Ende nicht weniger; bei weniger sofort anrufen | Tommy's, https://www.tommys.org/pregnancy/symptom-checker/baby-fetal-movements | gelesen |
+
+## Nummern zum Reden (`Warning.talkLine`)
+
+| Land | Nummer | Quelle | Geprüft |
+|---|---|---|---|
+| Deutschland | TelefonSeelsorge 0800 1110111 | https://www.telefonseelsorge.de | vor dem Einreichen einmal öffnen |
+| Österreich | Telefonseelsorge 142 | https://www.gesundheit.gv.at/service/notruf/notrufnummern.html | gelesen |
+| Schweiz, Liechtenstein | Die Dargebotene Hand 143 | https://www.143.ch und Seite des Kantons Zürich | Schweiz gelesen; Liechtenstein und Kosten offen |
 
 ## Notrufnummern
 
 | Land | Nummer | Quelle | Geprüft |
 |---|---|---|---|
 | EU-Länder | 112 | https://digital-strategy.ec.europa.eu/en/policies/112 | Suchtreffer |
+| Österreich | 144 (112 landet bei der Polizei) | https://www.gesundheit.gv.at/service/notruf/notrufnummern.html | gelesen |
 | Norwegen | 113 (112 ist die Polizei) | https://helsenorge.no/en/foreigners-in-norway/refugees-and-asylum-seekers/where-to-get-help | Suchtreffer |
 | Schweiz, Liechtenstein | 144 | https://peers.universityofgalway.ie/EuropeanEmergencyContacts/EuropeanEmergencyContacts.htm | Suchtreffer |
 | Island | 112 | wie Schweiz | Suchtreffer |

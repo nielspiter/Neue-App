@@ -19,7 +19,8 @@ enum ReportBuilder {
         var out: [(title: Bool, text: String)] = []
         // Gekürztes wird genannt, nie still weggelassen.
         func more(_ count: Int) {
-            if count > limit { out.append((false, T("report.more", count - limit))) }
+            let rest = count - limit
+            if rest > 0 { out.append((false, rest == 1 ? T("report.more.one") : T("report.more", rest))) }
         }
         out.append((true, T("report.title")))
         out.append((false, T("report.created", now.formatted(Date.FormatStyle(date: .long, time: .shortened, locale: AppLanguage.locale)))))
@@ -38,14 +39,14 @@ enum ReportBuilder {
         let kicks = input.kicks.filter { $0.end != nil && $0.start >= since }.sorted { $0.start > $1.start }
         if !kicks.isEmpty {
             out.append((true, T("tool.kicks")))
-            kicks.prefix(limit).forEach { out.append((false, "\($0.start.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))   " + T("kick.row", $0.count, DurationText.clock($0.duration)))) }
+            kicks.prefix(limit).forEach { out.append((false, "\($0.start.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))   " + KickRules.text($0))) }
             more(kicks.count)
         }
         let wehen = input.contractions.filter { $0.end != nil && $0.start >= since }.sorted { $0.start > $1.start }
         if !wehen.isEmpty {
             out.append((true, T("tool.contractions")))
             for (i, c) in wehen.prefix(limit).enumerated() {
-                var row = "\(c.start.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))   " + T("ctr.row.duration", DurationText.clock(c.duration ?? 0))
+                var row = "\(c.start.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))   " + T("ctr.row.duration", c.duration.map(DurationText.clock) ?? "–")
                 if let gap = ContractionMath.interval(wehen, at: i) { row += "   " + T("ctr.row.interval", DurationText.clock(gap)) }
                 out.append((false, row))
             }
@@ -55,7 +56,7 @@ enum ReportBuilder {
         if !sym.isEmpty {
             out.append((true, T("tool.symptoms")))
             sym.prefix(limit).forEach { log in
-                var row = log.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: AppLanguage.locale)) + "   " + Symptoms.text(log)
+                var row = log.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: AppLanguage.locale)) + "   " + symptomText(log)
                 if !log.note.isEmpty { row += " – " + log.note }
                 out.append((false, row))
             }
@@ -69,6 +70,15 @@ enum ReportBuilder {
         out.append((false, ""))
         out.append((false, T("report.note")))
         return out
+    }
+
+    /// Beschwerden und Stimmung („Rücken, Sodbrennen, Stimmung: Gut“).
+    private static func symptomText(_ log: SymptomLog) -> String {
+        var parts: [String] = []
+        let symptoms = Symptoms.text(log)
+        if !symptoms.isEmpty { parts.append(symptoms) }
+        if (1...5).contains(log.mood) { parts.append(T("sym.mood") + ": " + T("mood.\(log.mood)")) }
+        return parts.joined(separator: ", ")
     }
 
     /// Eigener Unterordner, damit sich alle geteilten Berichte auf einmal löschen lassen.
