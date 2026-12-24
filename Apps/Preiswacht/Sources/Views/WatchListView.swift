@@ -366,7 +366,8 @@ struct NextHitHero: View {
             Text(below).font(Typo.label).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
         }
         // Bei wem es diesen Preis gibt, steht hier ohne Tippen.
-        let place = [shopText, shippingText].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ")
+        // Umbrochen wird nur zwischen Laden und Versand.
+        let place = [shopText, shippingText.replacingOccurrences(of: " ", with: "\u{00A0}")].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ")
         if !place.isEmpty {
             Text(place).font(Typo.label).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
         }

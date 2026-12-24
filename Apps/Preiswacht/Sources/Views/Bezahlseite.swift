@@ -249,6 +249,8 @@ struct Bezahlseite: View {
         .font(s.klein)
         .foregroundStyle(s.leise)
         .fixedSize(horizontal: false, vertical: true)
+        // Der Satz steht bei größter Schrift ganz über dem Knopf.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     /// Gratis gegen Plus, ohne Symbole.

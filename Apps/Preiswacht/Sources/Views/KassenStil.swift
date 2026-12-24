@@ -33,7 +33,8 @@ struct WillkommensBild: View {
     var body: some View {
         RingingStairs(steps: Beispieltreppe.stufen(Date(timeIntervalSinceReferenceDate: 0), bisZiel: true), target: Beispieltreppe.ziel,
                       key: PlayedHits.welcome, start: 0)
-            .frame(height: (Screen.isSmall || typeSize.isAccessibilitySize ? 200 : 292) + StringGeometry.below)
+            // Bei sehr großer Schrift flacher, damit der Satz darunter ganz zu lesen ist.
+            .frame(height: (typeSize.isAccessibilitySize ? 140 : Screen.isSmall ? 200 : 292) + StringGeometry.below)
             .padding(.horizontal, -20)
     }
 }

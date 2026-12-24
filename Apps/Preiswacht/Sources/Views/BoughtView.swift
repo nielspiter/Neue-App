@@ -255,6 +255,8 @@ struct ReceiptCard: View {
                 .foregroundStyle(Palette.ink)
                 .lineLimit(big ? nil : 1).minimumScaleFactor(big ? 1 : 0.6)
                 .fixedSize(horizontal: false, vertical: true)
+                // Dieselbe Kante wie der Text darüber.
+                .padding(.leading, -(text.first.flatMap { NumberEdge.bearing[$0] } ?? 0) / 1000 * 40)
         }
     }
 

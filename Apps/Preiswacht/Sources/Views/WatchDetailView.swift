@@ -35,7 +35,7 @@ struct WatchDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     head
-                    if big { mainAction.padding(.top, 16) }
+                    if big { mainAction.padding(.top, 12) }
                     if !watch.marks.isEmpty { stairsBlock.padding(.top, watch.isPurchased ? 0 : 12) }
                     shopsBlock.padding(.top, big ? 28 : 0)
                     if !big { mainAction.padding(.top, 8) }
@@ -102,7 +102,7 @@ struct WatchDetailView: View {
                 GoldLine(steps: PriceRules.marks(watch.sortedMarks, since: range.start(now: now)).map {
                     StairGeometry.Step(date: $0.date, price: $0.price + max(0, watch.shipping ?? 0))
                 }, target: Binding(get: { shotTarget ?? watch.targetPrice }, set: { setTarget($0) }), currency: watch.currency, now: now,
-                         lineAt: Screen.isSmall ? 78 : 136, before: ShotDemo.dragged ? watch.targetPrice : nil, showsHint: true) {
+                         lineAt: Screen.isSmall ? 78 : big ? 100 : 136, before: ShotDemo.dragged ? watch.targetPrice : nil, showsHint: true) {
                     input = watch.targetPrice.map(\.editable) ?? ""
                     editing = .target
                 }

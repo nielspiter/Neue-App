@@ -38,7 +38,13 @@ struct RootView: View {
         .onAppear {
             ShotDemo.seedIfNeeded(context)
             if let t = ShotDemo.tab { nav.tab = t }
-            if ShotDemo.openAdd { nav.showAdd = true }
+            if ShotDemo.openAdd {
+                // Erst wenn die Seite steht: Ein Blatt, das schon beim Erscheinen aufgehen soll, verschluckt iOS manchmal.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(700))
+                    nav.showAdd = true
+                }
+            }
             refresh()
         }
         .onChange(of: phase) { _, now in if now == .active { refresh() } }

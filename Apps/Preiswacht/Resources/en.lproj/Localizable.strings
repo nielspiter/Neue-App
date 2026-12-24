@@ -150,7 +150,7 @@
 "pay.privacy" = "Privacy";
 "pay.line.trial" = "First charge %1$@: %2$@ per %3$@";
 "pay.line" = "%1$@ per %2$@, cancel anytime";
-"onb.price.trial" = "Free to use. Plus is optional: %1$d days free, then %2$@ per %3$@.";
+"onb.price.trial" = "Free to use. Plus is optional: %1$d days free, then %2$@ per %3$@.";
 "onb.price" = "Free to use. Plus is optional: %1$@ per %2$@.";
 "onb.price.none" = "Free to use. Plus is optional.";
 "ich.plusActive" = "Plus is active";

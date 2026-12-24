@@ -150,7 +150,7 @@
 "pay.privacy" = "Confidentialité";
 "pay.line.trial" = "Premier prélèvement %1$@ : %2$@ par %3$@";
 "pay.line" = "%1$@ par %2$@, résiliable à tout moment";
-"onb.price.trial" = "Utilisation gratuite. Plus est facultatif : %1$d jours gratuits, puis %2$@ par %3$@.";
+"onb.price.trial" = "Utilisation gratuite. Plus est facultatif : %1$d jours gratuits, puis %2$@ par %3$@.";
 "onb.price" = "Utilisation gratuite. Plus est facultatif : %1$@ par %2$@.";
 "onb.price.none" = "Utilisation gratuite. Plus est facultatif.";
 "ich.plusActive" = "Plus est actif";
