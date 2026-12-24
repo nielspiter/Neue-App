@@ -290,3 +290,4 @@
 "report.chain.ok" = "Cadena de sumas de verificación comprobada: sin cambios. Suma de verificación de cabecera %@";
 "report.chain.broken" = "Cadena de sumas de verificación comprobada: modificada o dañada a partir de la línea %d.";
 "due.many" = "%d plazos";
+"paywall.restore.unreachable" = "Ahora no se puede acceder al App Store, así que aún no sabemos si hay una compra. Inténtalo más tarde.";
