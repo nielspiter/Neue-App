@@ -10,6 +10,7 @@ struct RecipeDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var entries: [PlanEntry]
     @Query private var listed: [ShoppingRecipe]
@@ -25,13 +26,15 @@ struct RecipeDetailView: View {
     @State private var pickBooks = false
     @State private var confirmDelete = false
     @State private var deleted = false
+    @State private var saveFailed = false
     @State private var showToList = false
     /// Abgehakte Zutaten (nur solange die Seite offen ist, nicht gespeichert).
     @State private var ticked: Set<Int> = []
 
-    init(recipe: SavedRecipe) {
+    /// `servings`: Portionen aus dem Plan; sonst die des Rezepts.
+    init(recipe: SavedRecipe, servings: Int? = nil) {
         _recipe = Bindable(wrappedValue: recipe)
-        _servings = State(initialValue: recipe.servings)
+        _servings = State(initialValue: max(1, servings ?? recipe.servings))
     }
 
     private var factor: Double { Double(servings) / Double(max(1, recipe.servings)) }
@@ -41,7 +44,7 @@ struct RecipeDetailView: View {
 
     /// Steht das Rezept (ohne Plan) auf der Einkaufsliste dieser Woche?
     private var onList: Bool {
-        ShoppingBuilder.extras(listed, weekStart: Week.start(of: .now)).contains { $0.recipeID == recipe.id }
+        ShoppingBuilder.extras(listed, weekStart: nav.thisWeek).contains { $0.recipeID == recipe.id }
     }
 
     private var bookSelection: Binding<Set<UUID>> {
@@ -70,7 +73,7 @@ struct RecipeDetailView: View {
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 ShareLink(item: RecipeText.text(recipe, servings: servings, units: units)) {
-                    RoundIcon(symbol: "square.and.arrow.up", size: 36)
+                    toolbarIcon("square.and.arrow.up")
                 }
                 .accessibilityLabel(T("detail.share"))
                 menu
@@ -86,7 +89,7 @@ struct RecipeDetailView: View {
                 .presentationDetents([.medium, .large])
         }
         .fullScreenCover(isPresented: $cooking) {
-            CookModeView(recipe: recipe, servings: servings)
+            CookModeView(recipe: recipe, servings: servings, units: units)
         }
         .sheet(isPresented: $editing) {
             NavigationStack {
@@ -96,6 +99,9 @@ struct RecipeDetailView: View {
                                  onSave: saveEdit)
             }
             .tint(Palette.ink)
+            // Änderungen nicht durch Wischen verlieren.
+            .interactiveDismissDisabled(editDraft != recipe.draft || editBooks != Set(recipe.cookbookIDs))
+            .saveFailedAlert(isPresented: $saveFailed)
         }
         .sheet(isPresented: $pickBooks) {
             CookbookPicker(selection: bookSelection)
@@ -106,6 +112,15 @@ struct RecipeDetailView: View {
         } message: {
             Text(T("detail.delete.message"))
         }
+    }
+
+    /// Symbol in der Navigationsleiste: ohne eigenen Kreis, den setzt iOS 26 selbst.
+    private func toolbarIcon(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundStyle(Palette.ink)
+            .frame(minWidth: 40, minHeight: 44)
+            .contentShape(Rectangle())
     }
 
     private static let stepsAnchor = "steps"
@@ -198,31 +213,34 @@ struct RecipeDetailView: View {
     /// Portionen als Kapsel „− 2 Portionen +“ neben „Zutaten“ (große Tasten für die Küche).
     private var servingsCapsule: some View {
         HStack(spacing: 2) {
-            RoundIconButton(symbol: "minus", label: T("detail.servings.less"), size: 40) {
+            RoundIconButton(symbol: "minus", label: T("detail.servings.less")) {
                 if servings > 1 { servings -= 1; Haptics.tick() }
             }
-            Text(T("common.servings", servings))
+            Text(TN("common.servings", servings))
                 .font(Typo.note().weight(.semibold).monospacedDigit())
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .padding(.horizontal, 6)
-            RoundIconButton(symbol: "plus", label: T("detail.servings.more"), size: 40) {
+            RoundIconButton(symbol: "plus", label: T("detail.servings.more")) {
                 if servings < 50 { servings += 1; Haptics.tick() }
             }
         }
         .padding(3)
         .background(Capsule().fill(Palette.soft))
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private var ingredients: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Adaptive(spacing: 8) {
                 Text(T("detail.ingredients"))
                     .font(Typo.section())
                     .foregroundStyle(Palette.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 4)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
                 servingsCapsule
             }
             .padding(.bottom, 6)
@@ -247,21 +265,14 @@ struct RecipeDetailView: View {
             Haptics.tick()
             if done { ticked.remove(index) } else { ticked.insert(index) }
         } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(IngredientFormat.amount(line))
-                    .font(.system(.headline, design: .default, weight: .semibold).monospacedDigit())
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .frame(width: 78, alignment: .leading)
+            AmountColumn(amount: IngredientFormat.amount(line)) {
                 Text(IngredientFormat.name(line))
                     .font(Typo.body())
                     .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(Palette.ink)
+            .foregroundStyle(done ? Palette.sub : Palette.ink)
             .strikethrough(done, color: Palette.sub)
-            .opacity(done ? 0.45 : 1)
             .padding(.vertical, 12)
             .contentShape(Rectangle())
         }
@@ -273,16 +284,16 @@ struct RecipeDetailView: View {
 
     /// Unter den Zutaten: „Zum Einkauf ›“ links, „Alle 5 Schritte ›“ rechts (springt zur Zubereitung).
     private func links(_ proxy: ScrollViewProxy) -> some View {
-        HStack(alignment: .center, spacing: 8) {
+        Adaptive(spacing: 8) {
             toListButton
-            Spacer(minLength: 8)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
             if !recipe.steps.isEmpty {
                 Button {
                     Haptics.tick()
                     withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(Self.stepsAnchor, anchor: .top) }
                 } label: {
                     HStack(spacing: 4) {
-                        Text(T("detail.steps.all", recipe.steps.count))
+                        Text(TN("detail.steps.all", recipe.steps.count))
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                         Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
@@ -326,17 +337,23 @@ struct RecipeDetailView: View {
 
     private var steps: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Adaptive(spacing: 8, alignment: .firstTextBaseline) {
                 Text(T("detail.steps"))
                     .font(Typo.section())
                     .foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 4)
-                Text(T("detail.steps.count", recipe.steps.count))
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
+                Text(TN("detail.steps.count", recipe.steps.count))
                     .font(Typo.note())
                     .foregroundStyle(Palette.sub)
             }
             .padding(.top, 6)
+            if servings != recipe.servings, recipe.steps.contains(where: { StepAmounts.contains($0) }) {
+                Text(TN("cook.textAmounts", recipe.servings))
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text("\(index + 1)")
@@ -363,6 +380,7 @@ struct RecipeDetailView: View {
                 .font(Typo.body())
                 .lineLimit(2...8)
                 .inputField(padding: 14)
+                .onDisappear { if !deleted { try? context.save() } }
         }
     }
 
@@ -391,6 +409,7 @@ struct RecipeDetailView: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
         .background(Palette.bg)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     private var menu: some View {
@@ -417,7 +436,7 @@ struct RecipeDetailView: View {
                 Label(T("detail.menu.delete"), systemImage: "trash")
             }
         } label: {
-            RoundIcon(symbol: "ellipsis", size: 36)
+            toolbarIcon("ellipsis")
         }
         .accessibilityLabel(T("detail.menu"))
     }
@@ -426,7 +445,12 @@ struct RecipeDetailView: View {
         recipe.apply(editDraft)
         recipe.cookbookIDs = Array(editBooks)
         servings = recipe.servings
-        try? context.save()
+        do {
+            try context.save()
+        } catch {
+            saveFailed = true
+            return
+        }
         Haptics.success()
         editing = false
     }
@@ -439,6 +463,8 @@ struct RecipeDetailView: View {
         let planned = entries.filter { $0.recipeID == id }
         let onLists = listed.filter { $0.recipeID == id }
         let context = context
+        CookProgress.clear(id)
+        CookTimers.shared.stopAll(recipeID: id)
         // Erst zurück zur Liste, dann löschen: die Seite greift so nie auf ein gelöschtes Rezept zu.
         dismiss()
         Task { @MainActor in
@@ -456,13 +482,14 @@ struct PlanRecipeSheet: View {
     let recipe: SavedRecipe
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var day: Date = Calendar.current.startOfDay(for: .now)
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var day: Date = Calendar.current.startOfDay(for: CoreClock.now)
     @State private var meal: Meal = Prefs.meals.contains(.dinner) ? .dinner : (Prefs.meals.first ?? .dinner)
     @State private var servings = Prefs.household
     @State private var saved = false
 
     private var days: [Date] {
-        let start = Calendar.current.startOfDay(for: .now)
+        let start = Calendar.current.startOfDay(for: CoreClock.now)
         return (0..<14).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: start) }
     }
 
@@ -488,7 +515,8 @@ struct PlanRecipeSheet: View {
                                             .font(.system(.title3, design: .default, weight: on ? .semibold : .regular).monospacedDigit())
                                     }
                                     .foregroundStyle(on ? Palette.onAccent : Palette.ink)
-                                    .frame(width: 52, height: 64)
+                                    .padding(.horizontal, 6)
+                                    .frame(minWidth: 52, minHeight: 64)
                                     .background(RoundedRectangle(cornerRadius: Look.smallRadius, style: .continuous)
                                         .fill(on ? Palette.accent : Palette.card))
                                     .overlay(RoundedRectangle(cornerRadius: Look.smallRadius, style: .continuous)
@@ -502,11 +530,11 @@ struct PlanRecipeSheet: View {
                     }
                     Kicker(T("plan.pick.meal"))
                     Picker(T("plan.pick.meal"), selection: $meal) {
-                        ForEach(Meal.allCases) { Text($0.title).tag($0) }
+                        ForEach(Prefs.meals) { Text($0.title).tag($0) }
                     }
-                    .pickerStyle(.segmented)
+                    .modifier(MealPickerStyle(large: typeSize.isAccessibilitySize))
                     Stepper(value: $servings, in: 1...50) {
-                        Label(T("common.servings", servings), systemImage: "person.2")
+                        Label(TN("common.servings", servings), systemImage: "person.2")
                     }
                     .panel(padding: 12)
                     Button {
@@ -538,6 +566,15 @@ struct PlanRecipeSheet: View {
         try? context.save()
         Haptics.success()
         dismiss()
+    }
+}
+
+/// Mahlzeiten als Segmente; bei sehr großer Schrift als Menü (Segmente schneiden den Text ab).
+struct MealPickerStyle: ViewModifier {
+    let large: Bool
+
+    func body(content: Content) -> some View {
+        if large { content.pickerStyle(.menu) } else { content.pickerStyle(.segmented) }
     }
 }
 

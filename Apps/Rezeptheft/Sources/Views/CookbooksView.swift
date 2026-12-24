@@ -8,6 +8,7 @@ import PhotoCore
 struct CookbooksView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \SavedRecipe.createdAt, order: .reverse) private var recipes: [SavedRecipe]
     @Query(sort: \Cookbook.sortIndex) private var cookbooks: [Cookbook]
     @State private var query = ""
@@ -117,13 +118,20 @@ struct CookbooksView: View {
         }
     }
 
-    /// Stapel eines Kochbuchs: die zwei zuletzt gespeicherten Gerichte (verschieden gefärbt); leer: Zeichnung aus dem Buch selbst.
-    private func stackStyles(_ book: Cookbook, list: [SavedRecipe]) -> [DishStyle] {
+    /// Stapel eines Kochbuchs: die zwei zuletzt gespeicherten Gerichte (verschieden gefärbt); leer: das Zeichen des Buchs.
+    @ViewBuilder
+    private func stack(_ book: Cookbook, list: [SavedRecipe]) -> some View {
         let newest = Array(list.sorted { $0.createdAt > $1.createdAt }.prefix(2))
         if newest.isEmpty {
-            return [DishArt.style(key: book.id.uuidString, title: book.name)]
+            Image(systemName: book.symbol)
+                .font(.system(size: 20, weight: .regular))
+                .foregroundStyle(Palette.sub)
+                .frame(width: 48, height: 48)
+                .background(Circle().fill(Palette.soft))
+                .accessibilityHidden(true)
+        } else {
+            DishStack(styles: DishArt.avoidingRepeats(newest.map(\.dishStyle)))
         }
-        return DishArt.avoidingRepeats(newest.map(\.dishStyle))
     }
 
     /// Ein Kochbuch: Kopfzeile (aufklappen) und aufgeklappt bis zu drei Rezepte + „Alle öffnen“.
@@ -138,8 +146,10 @@ struct CookbooksView: View {
             }
         } label: {
             HStack(spacing: 14) {
-                DishStack(styles: stackStyles(book, list: list))
-                    .frame(width: 74, alignment: .leading)
+                if !typeSize.isAccessibilitySize {
+                    stack(book, list: list)
+                        .frame(width: 74, alignment: .leading)
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(book.name)
                         .font(Typo.rowTitle())
@@ -148,7 +158,8 @@ struct CookbooksView: View {
                     Text(bookLine(list))
                         .font(Typo.small())
                         .foregroundStyle(Palette.sub)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: open ? "chevron.up" : "chevron.down")
@@ -207,17 +218,17 @@ struct CookbooksView: View {
                                 .foregroundStyle(Palette.sub)
                         }
                     }
-                    .frame(minHeight: 40)
+                    .frame(minHeight: 44)
                 }
                 .softRow(top: index == 0, bottom: false)
             }
             NavigationLink {
                 RecipeListView(bookID: book.id, title: book.name)
             } label: {
-                Text(list.isEmpty ? T("books.empty") : T("books.openAll", list.count))
+                Text(list.isEmpty ? T("books.empty") : TN("books.openAll", list.count))
                     .font(Typo.note().weight(.semibold))
                     .foregroundStyle(list.isEmpty ? Palette.sub : Palette.ink)
-                    .frame(minHeight: 40)
+                    .frame(minHeight: 44)
             }
             .softRow(top: shown.isEmpty, bottom: true)
         }
@@ -225,8 +236,8 @@ struct CookbooksView: View {
 
     /// „12 Rezepte · Zuletzt: Shakshuka“.
     private func bookLine(_ list: [SavedRecipe]) -> String {
-        guard let latest = list.max(by: { $0.createdAt < $1.createdAt }) else { return T("books.count", 0) }
-        return T("books.count", list.count) + " · " + T("books.latest", latest.title)
+        guard let latest = list.max(by: { $0.createdAt < $1.createdAt }) else { return TN("books.count", 0) }
+        return TN("books.count", list.count) + " · " + T("books.latest", latest.title)
     }
 
     private var recentSection: some View {

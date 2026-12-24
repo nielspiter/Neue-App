@@ -133,6 +133,16 @@ extension View {
         background(Palette.bg.ignoresSafeArea())
     }
 
+    /// Beim Rollen läuft nichts unter die Uhr (Seiten ohne Navigationsleiste).
+    func clearStatusBar(_ color: Color = Palette.bg) -> some View {
+        overlay(alignment: .top) {
+            Color.clear
+                .frame(height: 1)
+                .background(color, ignoresSafeAreaEdges: .top)
+                .accessibilityHidden(true)
+        }
+    }
+
     /// Seiten- und Rezepttitel mit leicht enger Laufweite.
     func titleStyle(_ font: Font = Typo.screenTitle()) -> some View {
         self
@@ -140,6 +150,51 @@ extension View {
             .tracking(Typo.titleTracking)
             .foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Mengen-Spalte (78 pt) mit Text daneben. Bei sehr großer Schrift steht die Menge darüber, damit nichts gequetscht wird.
+struct AmountColumn<Content: View>: View {
+    let amount: String
+    var font: Font = .system(.headline, design: .default, weight: .semibold).monospacedDigit()
+    @ViewBuilder let content: () -> Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 2) {
+                if !amount.isEmpty {
+                    Text(amount).font(font).lineLimit(1).minimumScaleFactor(0.6)
+                }
+                content()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(amount)
+                    .font(font)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(width: 78, alignment: .leading)
+                content()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+}
+
+/// Waagerecht, solange es passt; bei sehr großer Schrift untereinander.
+struct Adaptive<Content: View>: View {
+    var spacing: CGFloat = 10
+    var alignment: VerticalAlignment = .center
+    @ViewBuilder let content: () -> Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing))
+            : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
+        layout { content() }
     }
 }
 
@@ -344,7 +399,7 @@ struct OriginBranch: View {
 
     private func label(_ part: ShoppingPart) -> String {
         guard let q = part.quantity, q > 0 else { return part.recipe }
-        let amount = [Quantity.format(q), unit?.label(for: q)].compactMap { $0 }.joined(separator: " ")
+        let amount = IngredientFormat.amount(q, unit)
         return amount + " · " + part.recipe
     }
 }
@@ -386,12 +441,15 @@ struct FilledButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Typo.button())
-            .foregroundStyle(Palette.onPrimary)
+            .foregroundStyle(isEnabled ? Palette.onPrimary : Palette.disabledInk)
             .multilineTextAlignment(.center)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: height)
             .padding(.horizontal, 16)
-            .background(Capsule().fill(Palette.primary))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
+            .background(Capsule().fill(isEnabled ? Palette.primary : Palette.soft))
+            .overlay(Capsule().strokeBorder(isEnabled ? Color.clear : Palette.line2, lineWidth: Look.line))
+            .opacity(configuration.isPressed ? 0.8 : 1)
             .contentShape(Capsule())
     }
 }
@@ -410,13 +468,15 @@ struct SoftButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Typo.button())
-            .foregroundStyle(Palette.ink)
+            .foregroundStyle(isEnabled ? Palette.ink : Palette.disabledInk)
             .multilineTextAlignment(.center)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .padding(.vertical, 6)
             .frame(minHeight: height)
             .padding(.horizontal, 18)
             .background(Capsule().fill(outlined ? Palette.card : Palette.soft))
             .overlay(Capsule().strokeBorder(outlined ? Palette.line2 : Color.clear, lineWidth: Look.line))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
+            .opacity(configuration.isPressed ? 0.7 : 1)
             .contentShape(Capsule())
     }
 }

@@ -30,41 +30,49 @@ struct HomeView: View {
     }
 
     private var calendar: Calendar { .current }
-    private var weekStart: Date { Week.start(of: .now) }
+    private var weekStart: Date { nav.thisWeek }
     private var byID: [UUID: SavedRecipe] {
         Dictionary(recipes.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
     }
 
     private var weekEntries: [PlanEntry] {
-        let days = Set(Week.days(from: weekStart).map { calendar.startOfDay(for: $0) })
-        return entries.filter { days.contains(calendar.startOfDay(for: $0.day)) }
+        let days = DayKey.week(from: weekStart)
+        return entries.filter { days.contains($0.key) }
     }
 
     /// Heute geplantes Rezept (Abend zuerst, sonst die nächste Mahlzeit).
     private var today: (PlanEntry, SavedRecipe)? {
-        let todays = entries.filter { calendar.isDateInToday($0.day) }
-        let order: [Meal] = [.dinner, .lunch, .breakfast, .snack]
-        for meal in order {
-            if let e = todays.first(where: { $0.mealKind == meal }), let id = e.recipeID, let r = byID[id] { return (e, r) }
+        let todays = entries.filter { $0.isOn(nav.now) }
+        for meal in Self.mealOrder {
+            if let e = todays.first(where: { $0.mealKind == meal && $0.recipeID.flatMap { byID[$0] } != nil }),
+               let id = e.recipeID, let r = byID[id] { return (e, r) }
         }
         return nil
     }
 
-    /// Offene, zusammengezählte Zeilen der Einkaufsliste dieser Woche.
-    private var openLines: [ShoppingLine] {
-        let lines = ShoppingBuilder.lines(entries: weekEntries, recipes: recipes, staples: Set(staples.map(\.key)),
-                                          extras: ShoppingBuilder.extras(listedRecipes, weekStart: weekStart))
-        let checked = Set(checks.filter { calendar.isDate($0.weekStart, inSameDayAs: weekStart) }.map(\.key))
-        return lines.filter { !checked.contains($0.id) }
+    private static let mealOrder: [Meal] = [.dinner, .lunch, .breakfast, .snack]
+
+    /// Heute steht nur etwas Freies im Plan („Reste“, „Essen gehen“).
+    private var todayFree: PlanEntry? {
+        entries.filter { $0.isOn(nav.now) && $0.recipeID == nil && !$0.text.isEmpty }
+            .min { (Self.mealOrder.firstIndex(of: $0.mealKind) ?? 9) < (Self.mealOrder.firstIndex(of: $1.mealKind) ?? 9) }
     }
 
+    /// Offene, zusammengezählte Zeilen der Einkaufsliste dieser Woche.
+    private var openLines: [ShoppingLine] {
+        ShoppingBuilder.week(weekStart, entries: entries, recipes: recipes, staples: staples, listed: listedRecipes, checks: checks)
+            .filter { $0.state == .open }.map(\.line)
+    }
+
+    private var openExtras: [ShoppingExtra] { extras.filter { !$0.checked } }
+
     private var openShoppingCount: Int {
-        openLines.count + extras.filter { !$0.checked }.count
+        openLines.count + openExtras.count
     }
 
     private var dateLine: String {
-        let date = Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale))
-        return T("home.dateline", date, WeekLabel.isoWeek(of: .now))
+        let date = nav.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale))
+        return T("home.dateline", date, WeekLabel.isoWeek(of: nav.now))
     }
 
     var body: some View {
@@ -85,6 +93,7 @@ struct HomeView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
             }
+            .clearStatusBar()
             .screenBg()
             .navigationTitle(T("tab.home"))
             .toolbar(.hidden, for: .navigationBar)
@@ -139,7 +148,7 @@ struct HomeView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("add.link.found") + ", " + T("home.clip.title"))
             .accessibilityAddTraits(.isButton)
-            RoundIconButton(symbol: "xmark", label: T("home.clip.hide"), size: 36) {
+            RoundIconButton(symbol: "xmark", label: T("home.clip.hide")) {
                 Haptics.tick()
                 handledClipboard = UIPasteboard.general.changeCount
                 clipboardHasLink = false
@@ -187,13 +196,15 @@ struct HomeView: View {
             }
             Hairline()
         }
+        // Sieben Spalten: Ziffern wachsen mit, aber nur so weit, wie sie in den Kreis passen.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(dateLine)
     }
 
     private func dayColumn(_ day: Date) -> some View {
-        let isToday = calendar.isDateInToday(day)
-        let planned = weekEntries.filter { calendar.isDate($0.day, inSameDayAs: day) }
+        let isToday = nav.isToday(day)
+        let planned = weekEntries.filter { $0.isOn(day) }
         let weekday = day.formatted(.dateTime.weekday(.abbreviated).locale(AppLanguage.locale))
             .replacingOccurrences(of: ".", with: "")
         let titles = planned.map { entry in
@@ -278,9 +289,40 @@ struct HomeView: View {
         if let pair = today {
             todayHero(recipe: pair.1, servings: pair.0.servings, kicker: T("home.today.stamp", pair.0.mealKind.title),
                       planLink: false)
+        } else if let free = todayFree {
+            freeToday(free)
         } else if let latest = recipes.first {
             todayHero(recipe: latest, servings: latest.servings, kicker: T("home.today.latest"), planLink: true)
         }
+    }
+
+    /// Heute nur ein freier Eintrag: Text groß, Tipp führt zum Plan.
+    private func freeToday(_ entry: PlanEntry) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("home.today.stamp", entry.mealKind.title))
+                .font(Typo.note())
+                .foregroundStyle(Palette.sub)
+            Text(entry.text)
+                .titleStyle()
+                .accessibilityAddTraits(.isHeader)
+            Button {
+                Haptics.tick()
+                nav.weekStart = weekStart
+                nav.tab = .plan
+            } label: {
+                HStack(spacing: 4) {
+                    Text(T("shop.empty.button"))
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
+                }
+                .font(Typo.bodyBold())
+                .foregroundStyle(Palette.ink)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.top, 18)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func todayHero(recipe: SavedRecipe, servings: Int, kicker: String, planLink: Bool) -> some View {
@@ -315,7 +357,7 @@ struct HomeView: View {
                 }
                 .frame(minHeight: Self.heroSize, alignment: .topLeading)
             }
-            HStack(spacing: 18) {
+            Adaptive(spacing: 18) {
                 Button {
                     Haptics.tap()
                     cooking = CookTarget(recipe: recipe, servings: servings)
@@ -339,11 +381,11 @@ struct HomeView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                Spacer(minLength: 0)
             }
             if planLink {
                 Button {
                     Haptics.tick()
+                    nav.weekStart = weekStart
                     nav.tab = .plan
                 } label: {
                     HStack(spacing: 4) {
@@ -369,7 +411,7 @@ struct HomeView: View {
     private func metaLine(recipe: SavedRecipe, servings: Int) -> String {
         var parts: [String] = []
         if let m = recipe.minutes { parts.append(T("common.minutes", m)) }
-        parts.append(T("common.servings", servings))
+        parts.append(TN("common.servings", servings))
         return parts.joined(separator: " · ")
     }
 
@@ -378,24 +420,27 @@ struct HomeView: View {
     /// Einkauf der Woche als Liste ohne Karte: Mengen-Spalte (78 pt), Artikel, darunter die Herkunft als Verzweigung.
     private var shoppingSection: some View {
         let lines = Array(openLines.prefix(3))
-        let recipeCount = Set(weekEntries.compactMap(\.recipeID)
-                              + ShoppingBuilder.extras(listedRecipes, weekStart: weekStart).map(\.recipeID)).count
+        let own = Array(openExtras.prefix(max(0, 3 - lines.count)))
+        let ids = byID
+        let recipeCount = Set((weekEntries.compactMap(\.recipeID)
+                               + ShoppingBuilder.extras(listedRecipes, weekStart: weekStart).map(\.recipeID)).filter { ids[$0] != nil }).count
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Adaptive(spacing: 8, alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("home.shop.title"))
                         .font(Typo.section())
                         .foregroundStyle(Palette.ink)
                         .accessibilityAddTraits(.isHeader)
                     if recipeCount > 0 {
-                        Text(T("home.shop.sub", recipeCount))
+                        Text(TN("home.shop.sub", recipeCount))
                             .font(Typo.small())
                             .foregroundStyle(Palette.sub)
                     }
                 }
-                Spacer(minLength: 4)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
                 Button {
                     Haptics.tick()
+                    nav.weekStart = weekStart
                     nav.tab = .shopping
                 } label: {
                     HStack(spacing: 4) {
@@ -410,9 +455,9 @@ struct HomeView: View {
                 .buttonStyle(.plain)
             }
             .padding(.bottom, 6)
-            if lines.isEmpty {
+            if lines.isEmpty && own.isEmpty {
                 Hairline()
-                Text(T("home.tile.shopping.empty"))
+                Text(recipeCount > 0 ? T("shop.allDone") : T("home.tile.shopping.empty"))
                     .font(Typo.note())
                     .foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
@@ -420,35 +465,32 @@ struct HomeView: View {
             }
             ForEach(lines) { line in
                 Hairline()
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(amountText(line))
-                        .font(.system(.headline, design: .default, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .frame(width: 78, alignment: .leading)
+                AmountColumn(amount: IngredientFormat.amount(line.quantity, line.unit)) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(line.name)
                             .font(Typo.body())
-                            .foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true)
                         if !line.parts.isEmpty {
                             OriginBranch(parts: line.parts, unit: line.unit)
                         }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .foregroundStyle(Palette.ink)
                 .padding(.vertical, 12)
                 .accessibilityElement(children: .combine)
             }
+            ForEach(own) { extra in
+                Hairline()
+                AmountColumn(amount: "") {
+                    Text(extra.text)
+                        .font(Typo.body())
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(Palette.ink)
+                .padding(.vertical, 12)
+            }
         }
         .padding(.top, 8)
-    }
-
-    private func amountText(_ line: ShoppingLine) -> String {
-        guard let q = line.quantity else { return "" }
-        let parts: [String?] = [Quantity.format(q), line.unit?.label(for: q)]
-        return parts.compactMap { $0 }.joined(separator: " ")
     }
 
     // MARK: Zuletzt gespeichert
@@ -457,7 +499,7 @@ struct HomeView: View {
     /// Ohne Plan für heute steht das neueste Rezept schon oben im Heute-Bereich und wird hier nicht wiederholt.
     @ViewBuilder
     private var recentSection: some View {
-        let shown = Array((today == nil ? Array(recipes.dropFirst()) : recipes).prefix(3))
+        let shown = Array((today == nil && todayFree == nil ? Array(recipes.dropFirst()) : recipes).prefix(3))
         let styles = shown.dishStyles
         if !shown.isEmpty {
             recentList(shown, styles: styles)

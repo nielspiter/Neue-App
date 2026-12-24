@@ -10,6 +10,7 @@ struct ProfileView: View {
     @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var recipes: [SavedRecipe]
     @Query private var cookbooks: [Cookbook]
     @Query private var entries: [PlanEntry]
@@ -18,14 +19,20 @@ struct ProfileView: View {
     @AppStorage(Prefs.unitsKey) private var units = UnitSystem.metric.rawValue
     @AppStorage(Prefs.householdKey) private var household = 2
     @AppStorage(Prefs.mealsKey) private var mealsRaw = "breakfast,lunch,dinner"
+    @AppStorage(AppReset.generationKey) private var generation = 0
     @State private var confirmDelete = false
     @State private var restoring = false
+    @State private var restoreNote: String?
+    @State private var showManage = false
+    @State private var deleteFailed = false
 
-    private var weeksPlanned: Int { Set(entries.map { Week.start(of: $0.day) }).count }
+    private var weeksPlanned: Int { Set(entries.compactMap { DayKey.date($0.key) }.map { Week.start(of: $0) }).count }
 
-    private var yearlyPrice: String {
-        core.purchases.yearly?.displayPrice
-            ?? core.config.subscriptions.sampleYearlyPrice.formatted(.currency(code: "EUR").locale(AppLanguage.locale))
+    /// Preis nur, wenn der App Store ihn genannt hat.
+    private var plusLine: String {
+        if core.purchases.hasAccess { return T("profile.plus.active") }
+        guard let price = core.purchases.yearly?.displayPrice else { return T("profile.plus.noPrice") }
+        return T("profile.plus.price", price)
     }
 
     var body: some View {
@@ -54,7 +61,7 @@ struct ProfileView: View {
                     Label(T("settings.units"), systemImage: "ruler")
                 }
                 Stepper(value: $household, in: 1...12) {
-                    Label(T("settings.household", household), systemImage: "person.2")
+                    Label(TN("settings.household", household), systemImage: "person.2")
                 }
             } header: {
                 Text(T("profile.general"))
@@ -70,7 +77,7 @@ struct ProfileView: View {
                 NavigationLink {
                     StaplesEditor()
                 } label: {
-                    row(T("shop.staples.title"), symbol: "archivebox", value: T("settings.staples.value", staples.count))
+                    row(T("shop.staples.title"), symbol: "archivebox", value: TN("settings.staples.value", staples.count))
                 }
                 if core.purchases.hasAccess {
                     NavigationLink {
@@ -99,16 +106,19 @@ struct ProfileView: View {
                 Button {
                     guard !restoring else { return }
                     restoring = true
-                    Task {
-                        _ = await core.purchases.restore()
-                        restoring = false
-                    }
+                    Task { await restore() }
                 } label: {
-                    Label(T("profile.restore"), systemImage: "arrow.clockwise")
+                    HStack {
+                        Label(T("profile.restore"), systemImage: "arrow.clockwise")
+                        if restoring {
+                            Spacer(minLength: 8)
+                            ProgressView()
+                        }
+                    }
                 }
                 .disabled(restoring)
                 Button {
-                    if let url = URL(string: "https://apps.apple.com/account/subscriptions") { openURL(url) }
+                    showManage = true
                 } label: {
                     Label(T("profile.manage"), systemImage: "creditcard")
                 }
@@ -165,6 +175,13 @@ struct ProfileView: View {
         .screenBg()
         .navigationBarTitleDisplayMode(.inline)
         .tint(Palette.ink)
+        .manageSubscriptionsSheet(isPresented: $showManage)
+        .alert(T("profile.restore"), isPresented: Binding(get: { restoreNote != nil }, set: { if !$0 { restoreNote = nil } })) {
+            Button(T("common.close"), role: .cancel) { restoreNote = nil }
+        } message: {
+            Text(restoreNote ?? "")
+        }
+        .saveFailedAlert(isPresented: $deleteFailed)
         .confirmationDialog(T("profile.deleteAll.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("profile.deleteAll.confirm"), role: .destructive) { deleteAll() }
             Button(T("common.cancel"), role: .cancel) {}
@@ -182,14 +199,19 @@ struct ProfileView: View {
     }
 
     private var stats: some View {
-        HStack(spacing: 0) {
+        Adaptive(spacing: 0) {
             stat(recipes.count, T("profile.stat.recipes"))
-            Rectangle().fill(Palette.line).frame(width: 1, height: 44)
+            statRule
             stat(cookbooks.count, T("profile.stat.books"))
-            Rectangle().fill(Palette.line).frame(width: 1, height: 44)
+            statRule
             stat(weeksPlanned, T("profile.stat.weeks"))
         }
         .padding(.vertical, 8)
+    }
+
+    @ViewBuilder
+    private var statRule: some View {
+        if !typeSize.isAccessibilitySize { Rectangle().fill(Palette.line).frame(width: 1, height: 44) }
     }
 
     private func stat(_ n: Int, _ label: String) -> some View {
@@ -208,10 +230,10 @@ struct ProfileView: View {
     }
 
     private func row(_ title: String, symbol: String, value: String?) -> some View {
-        HStack {
+        Adaptive(spacing: 4) {
             Label(title, systemImage: symbol)
                 .foregroundStyle(Palette.ink)
-            Spacer(minLength: 8)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
             if let value {
                 Text(value).foregroundStyle(Palette.sub)
             }
@@ -219,17 +241,17 @@ struct ProfileView: View {
     }
 
     private var plusCard: some View {
-        HStack(alignment: .center, spacing: 12) {
+        Adaptive(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(T("paywall.headline"))
                     .font(Typo.section())
                     .foregroundStyle(Palette.ink)
-                Text(core.purchases.hasAccess ? T("profile.plus.active") : T("profile.plus.price", yearlyPrice))
+                Text(plusLine)
                     .font(Typo.note())
                     .foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 8)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
             if core.purchases.hasAccess {
                 Image(systemName: "checkmark.seal.fill")
                     .font(.title2)
@@ -242,16 +264,44 @@ struct ProfileView: View {
         .padding(.vertical, 6)
     }
 
+    @MainActor
+    private func restore() async {
+        let outcome = await core.purchases.restorePurchases()
+        restoring = false
+        switch outcome {
+        case .restored: restoreNote = T("profile.restore.ok")
+        case .notFound: restoreNote = T("profile.restore.none")
+        case .unreachable: restoreNote = T("profile.restore.offline")
+        case .cancelled: restoreNote = nil
+        }
+    }
+
+    /// Löscht alles, was die App auf dem iPhone abgelegt hat, und beginnt wieder beim Fragebogen.
     private func deleteAll() {
-        try? context.delete(model: PlanEntry.self)
-        try? context.delete(model: ShoppingCheck.self)
-        try? context.delete(model: ShoppingExtra.self)
-        try? context.delete(model: ShoppingRecipe.self)
-        try? context.delete(model: PantryStaple.self)
-        try? context.delete(model: SavedRecipe.self)
-        try? context.delete(model: Cookbook.self)
-        try? context.save()
+        wipe(PlanEntry.self)
+        wipe(ShoppingCheck.self)
+        wipe(ShoppingExtra.self)
+        wipe(ShoppingRecipe.self)
+        wipe(PantryStaple.self)
+        wipe(SavedRecipe.self)
+        wipe(Cookbook.self)
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            deleteFailed = true
+            return
+        }
+        CookTimers.shared.stopAll()
+        AppReset.clearDefaults()
+        URLCache.shared.removeAllCachedResponses()
         Haptics.success()
+        core.resetOnboarding()
+        generation += 1
+    }
+
+    private func wipe<Item: PersistentModel>(_ type: Item.Type) {
+        for item in (try? context.fetch(FetchDescriptor<Item>())) ?? [] { context.delete(item) }
     }
 }
 

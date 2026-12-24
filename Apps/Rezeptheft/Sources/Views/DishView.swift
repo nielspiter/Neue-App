@@ -207,7 +207,41 @@ enum DishPainter {
             bowlVessel(&c, contour: contour)
             var food = rotated(c, rng: &rng)
             bowlFood(&food, v: v, rng: &rng)
+        case .plain:
+            plate(&c, contour: contour)
+            cutlery(&c, v: v)
         }
+    }
+
+    /// Neutraler Teller: Gabel und Messer liegen gekreuzt, nichts wird als Gericht vorgetäuscht.
+    private static func cutlery(_ c: inout GraphicsContext, v: Int) {
+        let metal = hex(0xB4BAC4)
+        let line = StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)
+        var fork = c
+        fork.translateBy(x: 50, y: 50)
+        fork.rotate(by: .degrees(-32 - Double(v) * 6))
+        var f = Path()
+        f.move(to: CGPoint(x: 0, y: 24))
+        f.addLine(to: CGPoint(x: 0, y: -6))
+        f.move(to: CGPoint(x: -6, y: -22))
+        f.addLine(to: CGPoint(x: -6, y: -12))
+        f.addQuadCurve(to: CGPoint(x: 6, y: -12), control: CGPoint(x: 0, y: -2))
+        f.addLine(to: CGPoint(x: 6, y: -22))
+        f.move(to: CGPoint(x: 0, y: -22))
+        f.addLine(to: CGPoint(x: 0, y: -8))
+        fork.stroke(f, with: .color(metal), style: line)
+        var knife = c
+        knife.translateBy(x: 50, y: 50)
+        knife.rotate(by: .degrees(32 + Double(v) * 6))
+        var k = Path()
+        k.move(to: CGPoint(x: 0, y: 24))
+        k.addLine(to: CGPoint(x: 0, y: -22))
+        knife.stroke(k, with: .color(metal), style: line)
+        var blade = Path()
+        blade.move(to: CGPoint(x: 0, y: -22))
+        blade.addQuadCurve(to: CGPoint(x: 0, y: 2), control: CGPoint(x: 9, y: -10))
+        blade.closeSubpath()
+        knife.fill(blade, with: .color(metal))
     }
 
     /// Kopie des Zeichenfelds, um die Mitte gedreht (jedes Gericht liegt etwas anders).
@@ -342,12 +376,22 @@ enum DishPainter {
 
     private static func risottoFood(_ c: inout GraphicsContext, v: Int, rng: inout SplitMix64) {
         let base = [risotto, hex(0xF5D27A), mushroom][v]
-        c.fill(blob(50, 52, 31, jitter: 0.08, points: 10, rng: &rng), with: .color(base))
-        for _ in 0..<16 {
-            let a = rng.between(0, 6.28)
-            let r = rng.between(4, 24)
-            c.fill(piece(50 + cos(a) * r, 52 + sin(a) * r, w: 4.2, h: 1.9, corner: 0.95, angle: rng.between(0, 3.14)),
-                   with: .color(grain))
+        c.fill(blob(50, 51, 32, jitter: 0.07, points: 11, rng: &rng), with: .color(base))
+        // Cremiger Rand: ein zweiter, hellerer Fleck in der Mitte.
+        c.fill(blob(49, 51, 23, jitter: 0.12, points: 9, rng: &rng), with: .color(grain.opacity(0.45)))
+        // Körner auf vier Ringen, dicht und in alle Richtungen: als Reis erkennbar, nicht als Klecks.
+        for ring in 0..<4 {
+            let radius = 5.0 + Double(ring) * 7.2
+            let count = 5 + ring * 6
+            for i in 0..<count {
+                let (x, y) = around(i, of: count, radius: radius + rng.between(-1.8, 1.8), offset: rng.between(-0.12, 0.12))
+                c.fill(piece(x, y, w: 5.0, h: 2.1, corner: 1.05, angle: rng.between(0, 3.14)), with: .color(grain))
+            }
+        }
+        // Parmesanspäne
+        for i in 0..<3 {
+            let (x, y) = around(i, of: 3, radius: 15, offset: 1.2 + rng.between(-0.3, 0.3))
+            c.fill(leaf(x, y, length: 9, width: 2.6, angle: rng.between(0, 3.14)), with: .color(doughLight))
         }
         if v == 2 {
             for i in 0..<3 {
@@ -512,5 +556,25 @@ enum DishPainter {
             c.fill(blob(ex, ey, 8, jitter: 0.08, points: 9, rng: &rng), with: .color(white))
             c.fill(circle(ex, ey, 4), with: .color(yolk))
         }
+    }
+}
+
+/// Willkommen: drei Gerichte nebeneinander, das mittlere vorn. Zeigt sofort, worum es geht.
+struct WelcomeDishes: View {
+    var body: some View {
+        ZStack {
+            DishDrawing(style: DishStyle(motif: .skillet, variant: 0, seed: 11))
+                .frame(width: 118, height: 118)
+                .offset(x: -92, y: 14)
+            DishDrawing(style: DishStyle(motif: .salad, variant: 0, seed: 23))
+                .frame(width: 118, height: 118)
+                .offset(x: 92, y: 14)
+            DishDrawing(style: DishStyle(motif: .risotto, variant: 0, seed: 5))
+                .frame(width: 164, height: 164)
+                .background(Circle().fill(Palette.bg).padding(-5))
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 176)
+        .accessibilityHidden(true)
     }
 }

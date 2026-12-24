@@ -9,6 +9,9 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var nav = AppNav()
     @State private var addFlow = AddFlow()
+    @State private var timers = CookTimers.shared
+    @State private var shot: ShotScreen?
+    @Environment(\.scenePhase) private var scenePhase
     @MainActor private static var didSeed = false
 
     private struct TabItem: Identifiable {
@@ -37,6 +40,7 @@ struct RootView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if !timers.items.isEmpty { TimerStrip() }
             bar
         }
         .environment(nav)
@@ -47,8 +51,24 @@ struct RootView: View {
                 .environment(nav)
                 .environment(core)
         }
+        .fullScreenCover(item: $nav.cookTarget) { target in
+            if let recipe = recipe(target.recipeID) {
+                CookModeView(recipe: recipe, servings: target.servings)
+            }
+        }
+        .fullScreenCover(item: $shot) { ShotView(screen: $0).environment(nav).environment(core) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { nav.refreshDay() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in
+            nav.refreshDay()
+        }
         .reviewPrompt(core: core, isBusy: nav.showAdd)
         .onAppear(perform: seedForScreenshots)
+    }
+
+    private func recipe(_ id: UUID) -> SavedRecipe? {
+        (try? context.fetch(FetchDescriptor<SavedRecipe>()))?.first { $0.id == id }
     }
 
     /// Menüleiste: weiß mit feiner Linie oben, vier Reiter links (aktiver Reiter mit Kapsel in Safran-Tönung),
@@ -74,6 +94,7 @@ struct RootView: View {
             .padding(.bottom, 2)
         }
         .background(Palette.card.ignoresSafeArea(edges: .bottom))
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private func tabButton(_ item: TabItem, stretch: Bool) -> some View {
@@ -139,9 +160,62 @@ struct RootView: View {
                 nav.tab = tab
             }
         }
-        guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
-        Self.didSeed = true
-        DemoData.seed(into: context)
+        if defaults.bool(forKey: "seedDemo"), !Self.didSeed {
+            Self.didSeed = true
+            DemoData.seed(into: context)
+        }
+        #if DEBUG
+        if let name = defaults.string(forKey: "shotOpen") { shot = ShotScreen(rawValue: name) }
+        #endif
+    }
+}
+
+/// Einzelne Seiten für automatische Bildschirmfotos (`-shotOpen recipe`), siehe `screenshots.txt`.
+enum ShotScreen: String, Identifiable {
+    case recipe, plain, cook, timer, review, link, profile, toList, planSheet, store, emptyBook, meals
+
+    var id: String { rawValue }
+}
+
+struct ShotView: View {
+    let screen: ShotScreen
+    @Query(sort: \SavedRecipe.createdAt, order: .reverse) private var recipes: [SavedRecipe]
+    @State private var draft = RecipeReader.parseText(T("demo.review.text"))
+    @State private var books: Set<UUID> = []
+    @State private var flow = AddFlow()
+
+    var body: some View {
+        if let recipe = recipes.first {
+            content(recipe)
+        }
+    }
+
+    @ViewBuilder
+    private func content(_ recipe: SavedRecipe) -> some View {
+        switch screen {
+        case .recipe: NavigationStack { RecipeDetailView(recipe: recipe) }
+        case .plain: NavigationStack { RecipeDetailView(recipe: recipes.first { $0.origin == "text" } ?? recipe) }
+        case .cook: CookModeView(recipe: recipe, servings: 4, startStep: 2)
+        case .timer:
+            CookModeView(recipe: recipe, servings: 4, startStep: 2)
+                .onAppear {
+                    if CookTimers.shared.items.isEmpty, let time = StepTimes.find(in: recipe.steps.joined(separator: " ")).first {
+                        CookTimers.shared.start(time, recipe: recipe, servings: 4, notify: false)
+                    }
+                }
+        case .review:
+            NavigationStack {
+                ReviewRecipeView(draft: $draft, books: $books, dishKey: "shot", isNew: true, isSaving: false, onCancel: {}, onSave: {})
+            }
+        case .link:
+            AddRecipeSheet(flow: flow).onAppear { flow.screen = .link }
+        case .profile: NavigationStack { ProfileView() }
+        case .toList: AddToShoppingSheet(recipe: recipe, servings: 4, preSkipped: [1])
+        case .planSheet: PlanRecipeSheet(recipe: recipe)
+        case .store: ShoppingView(inStore: true)
+        case .emptyBook: NavigationStack { RecipeListView(bookID: UUID(), title: T("demo.book.baking")) }
+        case .meals: NavigationStack { MealsEditor() }
+        }
     }
 }
 
@@ -181,8 +255,13 @@ enum DemoData {
         let risotto = recipe("risotto", servings: 4, minutes: 40, origin: "web", source: "kochtagebuch.de", books: [quick.id, sunday.id], daysAgo: 1)
         let shakshuka = recipe("shakshuka", servings: 2, minutes: 25, origin: "social", source: "instagram.com", books: [quick.id], daysAgo: 0)
         veg.notes = T("demo.veg.note")
+        // Eingefügter Text ohne passendes Motiv: neutraler Teller.
+        var pasted = RecipeReader.parseText(T("demo.review.text"))
+        pasted.origin = "text"
+        let earlier = Calendar.current.date(byAdding: .day, value: -9, to: .now) ?? .now
+        context.insert(SavedRecipe(draft: pasted, cookbookIDs: [quick.id], now: earlier))
 
-        let days = Week.days(from: Week.start(of: .now))
+        let days = Week.days(from: Week.start(of: CoreClock.now))
         let household = Prefs.household
         let plan: [(Int, Meal, SavedRecipe)] = [(0, .dinner, veg), (1, .dinner, shakshuka), (3, .dinner, risotto), (5, .lunch, apple)]
         for (index, meal, r) in plan where index < days.count {

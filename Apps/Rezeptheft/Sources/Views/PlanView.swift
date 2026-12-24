@@ -17,6 +17,8 @@ struct PlanView: View {
     @Query private var checks: [ShoppingCheck]
     @Query private var listedRecipes: [ShoppingRecipe]
     @State private var addingDay: AddTarget?
+    /// Eintrag, der gerade verschoben oder angepasst wird.
+    @State private var editing: PlanEntry?
 
     struct AddTarget: Identifiable {
         let id = UUID()
@@ -30,14 +32,14 @@ struct PlanView: View {
     }
 
     private var weekEntries: [PlanEntry] {
-        let set = Set(days.map { calendar.startOfDay(for: $0) })
-        return entries.filter { set.contains(calendar.startOfDay(for: $0.day)) }
+        let week = DayKey.week(from: nav.weekStart)
+        return entries.filter { week.contains($0.key) }
     }
 
     private func entries(on day: Date) -> [PlanEntry] {
         let order = Meal.allCases
         return weekEntries
-            .filter { calendar.isDate($0.day, inSameDayAs: day) }
+            .filter { $0.isOn(day) }
             .sorted { (order.firstIndex(of: $0.mealKind) ?? 0, $0.createdAt) < (order.firstIndex(of: $1.mealKind) ?? 0, $1.createdAt) }
     }
 
@@ -51,10 +53,8 @@ struct PlanView: View {
     private var shopSummary: (open: Int, recipes: Int) {
         let ids = Set(recipes.map(\.id))
         let listed = ShoppingBuilder.extras(listedRecipes, weekStart: nav.weekStart).filter { ids.contains($0.recipeID) }
-        let lines = ShoppingBuilder.lines(entries: weekEntries, recipes: recipes, staples: Set(staples.map(\.key)),
-                                          extras: listed)
-        let done = Set(checks.filter { calendar.isDate($0.weekStart, inSameDayAs: nav.weekStart) }.map(\.key))
-        let open = lines.filter { !done.contains($0.id) }.count
+        let open = ShoppingBuilder.week(nav.weekStart, entries: entries, recipes: recipes, staples: staples,
+                                        listed: listedRecipes, checks: checks).filter { $0.state == .open }.count
         let recipeIDs = Set(weekEntries.compactMap(\.recipeID).filter { ids.contains($0) } + listed.map(\.recipeID))
         return (open: open, recipes: recipeIDs.count)
     }
@@ -65,10 +65,10 @@ struct PlanView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     header
-                    if !calendar.isDate(nav.weekStart, inSameDayAs: Week.start(of: .now)) {
+                    if !calendar.isDate(nav.weekStart, inSameDayAs: nav.thisWeek) {
                         Button {
                             Haptics.tick()
-                            nav.weekStart = Week.start(of: .now)
+                            nav.weekStart = nav.thisWeek
                         } label: {
                             Text(T("plan.week.today"))
                                 .font(Typo.note().weight(.semibold))
@@ -90,6 +90,7 @@ struct PlanView: View {
                 .padding(.top, 12)
                 .padding(.bottom, 16)
             }
+            .clearStatusBar()
             .screenBg()
             .safeAreaInset(edge: .bottom) {
                 if summary.recipes > 0 {
@@ -101,12 +102,16 @@ struct PlanView: View {
             .sheet(item: $addingDay) { target in
                 PlanAddSheet(day: target.day)
             }
+            .sheet(item: $editing) { entry in
+                PlanEntrySheet(entry: entry, title: title(entry), days: days)
+                    .presentationDetents([.medium, .large])
+            }
         }
     }
 
     /// Kopf: „KW 51 · 6 Mahlzeiten aus 5 Rezepten“ (ISO 8601), Titel „14.–20. Dezember“, rechts ‹ › und Teilen.
     private var header: some View {
-        HStack(alignment: .bottom, spacing: 8) {
+        Adaptive(spacing: 8, alignment: .bottom) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(headLine)
                     .font(Typo.note())
@@ -118,20 +123,22 @@ struct PlanView: View {
                     .minimumScaleFactor(0.8)
                     .accessibilityAddTraits(.isHeader)
             }
-            Spacer(minLength: 6)
-            RoundIconButton(symbol: "chevron.left", label: T("plan.week.prev"), size: 40) {
+            .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 8) {
+            RoundIconButton(symbol: "chevron.left", label: T("plan.week.prev"), size: 44) {
                 Haptics.tick()
                 nav.weekStart = calendar.date(byAdding: .day, value: -7, to: nav.weekStart) ?? nav.weekStart
             }
-            RoundIconButton(symbol: "chevron.right", label: T("plan.week.next"), size: 40) {
+            RoundIconButton(symbol: "chevron.right", label: T("plan.week.next"), size: 44) {
                 Haptics.tick()
                 nav.weekStart = calendar.date(byAdding: .day, value: 7, to: nav.weekStart) ?? nav.weekStart
             }
             ShareLink(item: planText) {
-                RoundIcon(symbol: "square.and.arrow.up", size: 40)
+                RoundIcon(symbol: "square.and.arrow.up")
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("plan.share"))
+            }
         }
         .padding(.top, 8)
         .padding(.bottom, 6)
@@ -143,7 +150,7 @@ struct PlanView: View {
         let week = T("plan.week.title", WeekLabel.isoWeek(weekStart: nav.weekStart))
         let meals = weekEntries.count
         guard meals > 0 else { return week }
-        var line = week + " · " + (meals == 1 ? T("plan.meal.one") : T("plan.meals.count", meals))
+        var line = week + " · " + TN("plan.meals.count", meals)
         let count = plannedRecipes
         if count > 1 { line += " " + T("plan.meals.recipes", count) }
         return line
@@ -151,14 +158,7 @@ struct PlanView: View {
 
     /// Schwebende helle Kapsel über der Menüleiste: „Einkauf · 14 Posten aus 4 Rezepten“ und schwarze Kapsel „Ansehen“.
     private func shoppingCapsule(open: Int, recipes: Int) -> some View {
-        let detail: String
-        if open == 0 {
-            detail = T("plan.shop.done")
-        } else if recipes == 1 {
-            detail = T("plan.shop.items.one", open)
-        } else {
-            detail = T("plan.shop.items", open, recipes)
-        }
+        let detail = open == 0 ? T("plan.shop.done") : TN("count.items", open) + " " + TN("plan.meals.recipes", recipes)
         let title = Text(T("plan.shop.title"))
             .font(Typo.rowTitle())
             .foregroundStyle(Palette.ink)
@@ -212,6 +212,7 @@ struct PlanView: View {
         .accessibilityLabel(T("plan.shop.title") + ", " + detail)
         .accessibilityHint(T("plan.shop.view"))
         .accessibilityAddTraits(.isButton)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, 16)
         .padding(.top, 4)
         .padding(.bottom, 10)
@@ -219,7 +220,7 @@ struct PlanView: View {
 
     /// Ein Tag: links die Datumsachse (Kürzel, Zahl; heute im Safran-Kreis 32 pt), rechts die Mahlzeiten oder „+ Einplanen“.
     private func dayRow(_ day: Date) -> some View {
-        let isToday = calendar.isDateInToday(day)
+        let isToday = nav.isToday(day)
         let list = entries(on: day)
         let weekday = day.formatted(.dateTime.weekday(.abbreviated).locale(AppLanguage.locale))
             .replacingOccurrences(of: ".", with: "")
@@ -245,6 +246,7 @@ struct PlanView: View {
                         .background(Circle().fill(isToday ? Palette.accent : Color.clear))
                 }
                 .frame(width: 44)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -262,7 +264,7 @@ struct PlanView: View {
     }
 
     /// Mahlzeit: Gericht 40 pt (freier Eintrag wie „Reste“: leere Kachel), Name und „Abend · 35 Min · 2 Port.“.
-    /// Gedrückt halten: Portionen ändern oder entfernen.
+    /// „…“ öffnet Verschieben, Portionen, Entfernen.
     @ViewBuilder
     private func entryRow(_ entry: PlanEntry) -> some View {
         let recipe = entry.recipeID.flatMap { byID[$0] }
@@ -270,16 +272,18 @@ struct PlanView: View {
             if let recipe {
                 DishThumb(style: recipe.dishStyle, photo: recipe.imageData, size: 40, radius: 12)
             } else {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Palette.soft)
+                Image(systemName: entry.mealKind.symbol)
+                    .font(.system(size: 16, weight: .regular))
+                    .foregroundStyle(Palette.sub)
                     .frame(width: 40, height: 40)
+                    .softFill(Palette.soft, radius: 12)
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(recipe?.title ?? (entry.text.isEmpty ? T("plan.entry.missing") : entry.text))
+                Text(title(entry))
                     .font(Typo.rowTitle())
                     .foregroundStyle(Palette.ink)
-                    .lineLimit(2)
+                    .lineLimit(3)
                     .multilineTextAlignment(.leading)
                 Text(entryMeta(entry, recipe: recipe))
                     .font(Typo.small())
@@ -292,32 +296,34 @@ struct PlanView: View {
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .contextMenu {
-            Button {
-                entry.servings += 1
-                try? context.save()
-            } label: {
-                Label(T("plan.entry.more"), systemImage: "plus")
-            }
-            Button {
-                entry.servings = max(1, entry.servings - 1)
-                try? context.save()
-            } label: {
-                Label(T("plan.entry.less"), systemImage: "minus")
-            }
-            Button(role: .destructive) {
-                remove(entry)
-            } label: {
-                Label(T("plan.entry.remove"), systemImage: "trash")
-            }
-        }
 
-        if let recipe {
-            NavigationLink { RecipeDetailView(recipe: recipe) } label: { row }
-                .buttonStyle(.plain)
-        } else {
-            row
+        HStack(spacing: 4) {
+            if let recipe {
+                NavigationLink { RecipeDetailView(recipe: recipe, servings: entry.servings) } label: { row }
+                    .buttonStyle(.plain)
+            } else {
+                Button { editing = entry } label: { row }
+                    .buttonStyle(.plain)
+            }
+            // Sichtbarer Weg zum Verschieben, Ändern und Entfernen (nicht nur langes Drücken).
+            Button {
+                Haptics.tick()
+                editing = entry
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(Palette.sub)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("plan.entry.edit", title(entry)))
         }
+    }
+
+    private func title(_ entry: PlanEntry) -> String {
+        if let id = entry.recipeID, let recipe = byID[id] { return recipe.title }
+        return entry.text.isEmpty ? T("plan.entry.missing") : entry.text
     }
 
     /// „Abend · 35 Min · 2 Port.“ (freier Eintrag: nur die Mahlzeit).
@@ -350,12 +356,6 @@ struct PlanView: View {
         .accessibilityLabel(T("plan.add.a11y", dayName))
     }
 
-    private func remove(_ entry: PlanEntry) {
-        context.delete(entry)
-        try? context.save()
-        Haptics.tick()
-    }
-
     private var planText: String {
         var out = [T("plan.share.title", WeekLabel.range(nav.weekStart))]
         for day in days {
@@ -364,11 +364,89 @@ struct PlanView: View {
             out.append("")
             out.append(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale)))
             for e in list {
-                let title = e.recipeID.flatMap { byID[$0]?.title } ?? e.text
-                out.append("• \(e.mealKind.title): \(title)")
+                out.append("• \(e.mealKind.title): \(title(e))")
             }
         }
         return out.joined(separator: "\n")
+    }
+}
+
+/// Eingeplante Mahlzeit ändern: anderer Tag dieser Woche, andere Mahlzeit, Portionen, oder entfernen.
+struct PlanEntrySheet: View {
+    let entry: PlanEntry
+    let title: String
+    let days: [Date]
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var day: Date
+    @State private var meal: Meal
+    @State private var servings: Int
+    @State private var done = false
+
+    init(entry: PlanEntry, title: String, days: [Date]) {
+        self.entry = entry
+        self.title = title
+        self.days = days
+        _day = State(initialValue: days.first { entry.isOn($0) } ?? days.first ?? .now)
+        _meal = State(initialValue: entry.mealKind)
+        _servings = State(initialValue: entry.servings)
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Picker(T("plan.pick.day"), selection: $day) {
+                        ForEach(days, id: \.self) { d in
+                            Text(d.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale))).tag(d)
+                        }
+                    }
+                    Picker(T("plan.pick.meal"), selection: $meal) {
+                        ForEach(Meal.allCases) { Text($0.title).tag($0) }
+                    }
+                    if entry.recipeID != nil {
+                        Stepper(value: $servings, in: 1...50) { Text(TN("common.servings", servings)) }
+                    }
+                }
+                .listRowBackground(Palette.card)
+                Section {
+                    Button(role: .destructive) {
+                        guard !done else { return }
+                        done = true
+                        context.delete(entry)
+                        try? context.save()
+                        Haptics.tick()
+                        dismiss()
+                    } label: {
+                        Label(T("plan.entry.remove"), systemImage: "trash")
+                    }
+                }
+                .listRowBackground(Palette.card)
+            }
+            .scrollContentBackground(.hidden)
+            .screenBg()
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.cancel")) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.save")) {
+                        guard !done else { return }
+                        done = true
+                        entry.move(to: day)
+                        entry.meal = meal.rawValue
+                        entry.servings = servings
+                        try? context.save()
+                        Haptics.success()
+                        dismiss()
+                    }
+                    .fontWeight(.semibold)
+                }
+            }
+        }
+        .tint(Palette.ink)
     }
 }
 
@@ -442,7 +520,7 @@ struct PlanAddSheet: View {
 
     /// Erste noch freie Mahlzeit dieses Tages vorschlagen (sonst Abend).
     private func chooseMeal() {
-        let taken = Set(entries.filter { Calendar.current.isDate($0.day, inSameDayAs: day) }.map(\.mealKind))
+        let taken = Set(entries.filter { $0.isOn(day) }.map(\.mealKind))
         if meals.contains(.dinner) && !taken.contains(.dinner) {
             meal = .dinner
         } else if let free = meals.first(where: { !taken.contains($0) }) {

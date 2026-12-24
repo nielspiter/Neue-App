@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprache der App (Inhaber 14.12.2026: Auswahl im Profil, „Wie das iPhone“ + 8 Sprachen, sofort wirksam).
 /// Gespeichert nur lokal (UserDefaults). Leer = Sprache des iPhones.
@@ -32,6 +33,30 @@ enum AppLanguage {
         return name.prefix(1).uppercased() + name.dropFirst()
     }
 
+    /// Die Kern-Seiten (Fragebogen, Bezahlseite) folgen der Sprachwahl und sprechen von Importen statt Auswertungen.
+    /// Vor dem Zeichnen aufrufen (App-Start und Sprachwechsel).
+    static func syncCore() {
+        var texts = [
+            "onboarding.price.nofree": T("core.price"),
+            "onboarding.price.nofree.trial": T("core.price.trial"),
+            "onboarding.price.nofree.unknown": T("core.price.unknown"),
+            "paywall.pending.message": T("core.pending"),
+            "paywall.col.premium": "Plus"
+        ]
+        if current == "de" { texts.merge(formalGerman) { _, own in own } }
+        CoreText.apply(language: current, overrides: texts)
+    }
+
+    /// Der Kern sagt „du“, CookTab auf Deutsch „Sie“.
+    private static let formalGerman = [
+        "paywall.unavailable": "Die Abos konnten gerade nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung.",
+        "trial.reminder.detail": "Wir erinnern Sie per Mitteilung, dass der Test bald endet.",
+        "trial.reminder.detail.ask": "Wenn Sie Mitteilungen erlauben, erinnern wir Sie, dass der Test bald endet.",
+        "trial.notification": "Ihr Gratis-Test endet bald. Wenn Sie nicht weitermachen möchten, kündigen Sie spätestens 24 Stunden vor dem Ende: iPhone-Einstellungen, Ihr Name, Abonnements.",
+        "paywall.trialNote": "Wir erinnern Sie an Tag %d per Mitteilung, bevor der Gratis-Test endet.",
+        "paywall.trialNote.ask": "Wenn Sie Mitteilungen erlauben, erinnern wir Sie an Tag %d, bevor der Gratis-Test endet."
+    ]
+
     static var bundle: Bundle {
         if let path = Bundle.main.path(forResource: current, ofType: "lproj"), let b = Bundle(path: path) { return b }
         return .main
@@ -45,6 +70,16 @@ func T(_ key: String) -> String {
 
 func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: AppLanguage.locale, arguments: args)
+}
+
+/// Text mit einer Anzahl als erstem Platzhalter: bei genau 1 die Einzahl (`<key>.one`), sonst der Text selbst.
+/// Die polnischen Texte nennen die Zahl hinter einem Doppelpunkt („Porcje: 5“) und brauchen keine weiteren Formen.
+func TN(_ key: String, _ count: Int) -> String {
+    if count == 1 {
+        let one = T(key + ".one")
+        if one != key + ".one" { return one }
+    }
+    return T(key, count)
 }
 
 extension Double {

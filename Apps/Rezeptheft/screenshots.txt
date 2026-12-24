@@ -1,0 +1,81 @@
+# Name und Startargumente je Bildschirmfoto (Store-Reihenfolge; "dark"/"light" schaltet das Aussehen um).
+# -seedDemo YES = Beispielrezepte und Plan dieser Woche, ohne = leere App. -startTab home|cookbooks|plan|shopping|add,
+# -shotOpen recipe|plain|cook|timer|review|link|profile|toList|planSheet|store|emptyBook|meals = einzelne Seite.
+1-start -shotStage 2 -seedDemo YES
+2-einkauf -shotStage 2 -seedDemo YES -startTab shopping
+3-wochenplan -shotStage 2 -seedDemo YES -startTab plan
+4-rezept -shotStage 2 -seedDemo YES -shotOpen recipe
+5-kochmodus -shotStage 2 -seedDemo YES -shotOpen cook
+6-pruefen -shotStage 2 -seedDemo YES -shotOpen review
+7-kochbuecher -shotStage 2 -seedDemo YES -startTab cookbooks
+8-im-laden -shotStage 2 -seedDemo YES -startTab shopping -shotOpen store
+9-rezept-holen -shotStage 2 -seedDemo YES -startTab add
+10-link-einfuegen -shotStage 2 -seedDemo YES -shotOpen link
+11-timer -shotStage 2 -seedDemo YES -shotOpen timer
+12-rezept-neutraler-teller -shotStage 2 -seedDemo YES -shotOpen plain
+13-zur-einkaufsliste -shotStage 2 -seedDemo YES -shotOpen toList
+14-einplanen -shotStage 2 -seedDemo YES -shotOpen planSheet
+15-profil -shotStage 2 -seedDemo YES -shotOpen profile
+16-mahlzeiten -shotStage 2 -seedDemo YES -shotOpen meals
+17-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+18-fragebogen-start -shotStage 0
+19-fragebogen-frage -shotStage 0 -shotQuestion 2
+20-bereit -shotStage 1
+
+# Leere App
+21-leer-start -shotStage 2
+22-leer-kochbuecher -shotStage 2 -startTab cookbooks
+23-leer-plan -shotStage 2 -startTab plan
+24-leer-einkauf -shotStage 2 -startTab shopping
+25-leer-kochbuch -shotStage 2 -seedDemo YES -shotOpen emptyBook
+
+# Größte Schrift
+gross-start -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-einkauf -shotStage 2 -seedDemo YES -startTab shopping -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-wochenplan -shotStage 2 -seedDemo YES -startTab plan -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-kochbuecher -shotStage 2 -seedDemo YES -startTab cookbooks -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-rezept -shotStage 2 -seedDemo YES -shotOpen recipe -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-kochmodus -shotStage 2 -seedDemo YES -shotOpen timer -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-im-laden -shotStage 2 -seedDemo YES -shotOpen store -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-pruefen -shotStage 2 -seedDemo YES -shotOpen review -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-rezept-holen -shotStage 2 -seedDemo YES -startTab add -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-zur-einkaufsliste -shotStage 2 -seedDemo YES -shotOpen toList -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-einplanen -shotStage 2 -seedDemo YES -shotOpen planSheet -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-profil -shotStage 2 -seedDemo YES -shotOpen profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-bereit -shotStage 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+
+# Dunkel
+dark
+dunkel-start -shotStage 2 -seedDemo YES
+dunkel-einkauf -shotStage 2 -seedDemo YES -startTab shopping
+dunkel-wochenplan -shotStage 2 -seedDemo YES -startTab plan
+dunkel-kochbuecher -shotStage 2 -seedDemo YES -startTab cookbooks
+dunkel-rezept -shotStage 2 -seedDemo YES -shotOpen recipe
+dunkel-kochmodus -shotStage 2 -seedDemo YES -shotOpen timer
+dunkel-im-laden -shotStage 2 -seedDemo YES -shotOpen store
+dunkel-pruefen -shotStage 2 -seedDemo YES -shotOpen review
+dunkel-rezept-holen -shotStage 2 -seedDemo YES -startTab add
+dunkel-profil -shotStage 2 -seedDemo YES -shotOpen profile
+dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+light
+
+# Zwei Fremdsprachen: Englisch und Polnisch (lange Wörter, andere Mehrzahl)
+en-start -shotStage 2 -seedDemo YES -app.language en
+en-einkauf -shotStage 2 -seedDemo YES -startTab shopping -app.language en
+en-wochenplan -shotStage 2 -seedDemo YES -startTab plan -app.language en
+en-rezept -shotStage 2 -seedDemo YES -shotOpen recipe -app.language en
+en-kochmodus -shotStage 2 -seedDemo YES -shotOpen timer -app.language en
+en-pruefen -shotStage 2 -seedDemo YES -shotOpen review -app.language en
+en-rezept-holen -shotStage 2 -seedDemo YES -startTab add -app.language en
+en-profil -shotStage 2 -seedDemo YES -shotOpen profile -app.language en
+en-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language en
+pl-start -shotStage 2 -seedDemo YES -app.language pl
+pl-einkauf -shotStage 2 -seedDemo YES -startTab shopping -app.language pl
+pl-wochenplan -shotStage 2 -seedDemo YES -startTab plan -app.language pl
+pl-rezept -shotStage 2 -seedDemo YES -shotOpen recipe -app.language pl
+pl-kochmodus -shotStage 2 -seedDemo YES -shotOpen timer -app.language pl
+pl-pruefen -shotStage 2 -seedDemo YES -shotOpen review -app.language pl
+pl-rezept-holen -shotStage 2 -seedDemo YES -startTab add -app.language pl
+pl-profil -shotStage 2 -seedDemo YES -shotOpen profile -app.language pl
+pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl

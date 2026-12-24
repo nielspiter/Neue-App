@@ -1,6 +1,6 @@
-# Rezeptheft (Arbeitsname)
+# CookTab (Ordner und Bundle-ID: Rezeptheft)
 
-**Zweck:** Rezepte aus Instagram, TikTok, YouTube, Webseiten, Kochbüchern und Notizen an einem Ort sammeln, die Woche
+**Zweck:** Rezepte von Webseiten, aus Kochbüchern, Notizen und Beiträgen (wenn das Rezept als Text dabeisteht) sammeln, die Woche
 planen und daraus eine Einkaufsliste bekommen, die gleiche Zutaten zusammenzählt. Alles auf dem iPhone, ohne Konto.
 
 **Zielgruppe:** Menschen, die zu Hause kochen und Rezepte online sammeln (DACH, GB/IE, FR, ES, IT, PT, NL, PL).
@@ -14,31 +14,43 @@ planen und daraus eine Einkaufsliste bekommen, die gleiche Zutaten zusammenzähl
 | Abos | `rezeptheft.premium.yearly` 35,99 € (7 Tage Test), `rezeptheft.premium.monthly` 5,49 € (kein Wochenabo) |
 | Gratis | 5 Importe pro Woche (nur gelungene zählen); von Hand schreiben, Kochbücher, Plan, Einkaufsliste, Kochmodus unbegrenzt |
 | Plus | unbegrenzte Importe, Foto/Kochbuch-Seite und Bildschirmfoto lesen, Widget (später), eigene Gänge-Reihenfolge |
-| Aufbau | Leiste mit Plus-Knopf in der Mitte, Fragebogen in Abschnitten, Kacheln, mittig, Fragen → App, Bezahlseite „ruhig“, Ring beim Lesen, runder Rahmen, Punkte-Leiste, umrandete Karten, runde Knöpfe mit Verlauf, gruppierter Hintergrund, Serifenschrift sehr fett (`SOLL.md` §10) |
-| Farben | Tomate `#C2553A`, Basilikum `#3F6B4A`, Papier `#FBF7F0` |
-| Bereiche | Start · Kochbücher · (+) · Plan · Einkauf; Profil oben rechts |
+| Aufbau | Grundstil „Safranfaden“ (`entwuerfe/v3/`, `Sources/Views/Style.swift`): vier Reiter plus Kapsel „+ Rezept“, Listen statt Karten-Raster, Mengen-Spalte links, gezeichnete Gerichte, Herkunft als Safran-Verzweigung, schwarze Kapsel als Hauptknopf |
+| Farben | Grund `#F6F7F9`, Karten weiß, Schrift fast schwarz, Akzent Safran `#F59614` (nie als Schriftfarbe); dunkel eigene Werte |
+| Schrift | iOS-Systemschrift, Mengen mit gleich breiten Ziffern |
+| Bereiche | Start · Kochbücher · Plan · Einkauf · „+ Rezept“; Profil oben rechts |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Auswahl im Profil („Wie das iPhone“ + 8) |
 
 ## Eigener Nutzen (Apple 4.3)
 - Einkaufsliste zählt gleiche Zutaten über Rezepte zusammen und rechnet Einheiten um (g/kg, ml/l, EL/TL, Tassen).
 - „Habe ich immer“-Vorrat: Grundzutaten erscheinen nie wieder auf der Liste.
 - Rezepte lesen ohne Server: Rezept-Daten der Webseite und Apple-Texterkennung auf dem iPhone.
-- Abgrenzung zu Restlos (ruht, Reste-Rezepte aus Vorrat per Foto-KI) und GainPlate (Kalorien): keine KI, kein Kalorienzählen;
-  Rezeptsammlung + Wochenplan + Einkauf.
+- Einkauf merkt sich, was besorgt ist: Kommt nach dem Abhaken ein Rezept dazu, steht nur der fehlende Rest auf der Liste.
+- Küchentimer aus dem Schritttext, mehrere zugleich, laufen weiter, wenn die App zu ist.
+
+**Abgrenzung im eigenen Bestand** (CookTab ist die Sammlung eigener Rezepte mit Wochenplan und Einkauf, ohne KI und ohne Nährwerte):
+
+| App | Ausgangspunkt dort | Nicht in CookTab |
+|---|---|---|
+| Restlos | Foto vom Kühlschrank, Ideen für Reste | Rezepte erfinden, Vorrat per Foto |
+| Menuewahl | Speisekarte im Lokal, Gericht auswählen | Lokal, Speisekarte, Empfehlung |
+| Gruenteller | vegane Ernährung, Nährstoffe | Nährstoffe, Ernährungsform |
+| Ketoblick | Kohlenhydrate je Mahlzeit | Kohlenhydrate, Teller-Foto |
+| GainPlate | Kalorien und Eiweiß für den Aufbau | Kalorien, Ziele, Verlauf |
 
 ## Datenblatt
 Gespeichert nur auf dem iPhone. An uns oder eine KI geht **nichts**. Beim Import eines Links lädt das iPhone nur diese eine
-Webseite und ihr Rezeptbild (wie ein Browser). Texterkennung mit Apple Vision auf dem Gerät. Käufe über Apple.
+Webseite und ihr Rezeptbild (wie ein Browser). Texterkennung mit Apple Vision auf dem Gerät. Timer-Mitteilungen plant das iPhone selbst (kein Server). Käufe über Apple.
 Datenschutz-Angabe im App Store: „Keine Daten erfasst“.
 
 ## Offene Punkte (Niels)
-- Name „Rezeptheft“ ist ein Arbeitsname: vor dem Start prüfen, ob er frei ist.
+- Name „CookTab“: amtliche Markenprüfung vor dem Start.
+- Kontaktangaben in Datenschutz und Hilfe (`docs/rezeptheft/`).
 - App-ID, App in App Store Connect und die zwei Abos anlegen (`docs/EINRICHTUNG.md`), erst bei der Einreichung.
 
 ## Standardabfrage (koordination/INNOVATIONS_CHECKLISTE.md, beantwortet 17.12.2026)
 
 ### A. Fragen des Inhabers
-1. **Worum geht es?** CookTab sammelt Rezepte aus Instagram, TikTok, Webseiten, Kochbüchern und Notizen an einem Ort, plant damit die Woche und macht daraus eine Einkaufsliste.
+1. **Worum geht es?** CookTab sammelt Rezepte von Webseiten, aus Kochbüchern, Notizen und Beiträgen an einem Ort, plant damit die Woche und macht daraus eine Einkaufsliste.
 2. **Problem:** Rezepte liegen verstreut (Bildschirmfotos, Lesezeichen, Kochbücher). Wer die Woche planen will, schreibt Einkaufslisten von Hand und vergisst Zutaten oder kauft doppelt.
 3. **Schwierigkeiten:** Rezepte stehen in jeder Quelle anders; Mengen und Einheiten sind uneinheitlich („1 Zitrone“, „2 Zitronen“, „200 g“, „0,5 kg“); Videos haben oft keinen Text.
 4. **Wen betrifft es?** Menschen, die zu Hause regelmäßig kochen, besonders Familien und Paare, die online Rezepte sammeln.

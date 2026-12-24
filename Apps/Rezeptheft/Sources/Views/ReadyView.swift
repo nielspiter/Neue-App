@@ -6,6 +6,16 @@ struct ReadyView: View {
     let onContinue: () -> Void
     @State private var tapped = false
 
+    /// Weg passend zur Antwort „Woher kommen Ihre Rezepte?“.
+    private var fast: (symbol: String, text: String) {
+        switch Prefs.source {
+        case "books": return ("camera", T("ready.fast.books"))
+        case "head": return ("pencil", T("ready.fast.head"))
+        case "social": return ("square.and.arrow.up", T("ready.fast.social"))
+        default: return ("square.and.arrow.up", T("ready.fast.text"))
+        }
+    }
+
     private var steps: [(String, String, String)] {
         [
             ("square.and.arrow.down", T("ready.step1.title"), T("ready.step1.text")),
@@ -33,12 +43,13 @@ struct ReadyView: View {
                         let step = steps[i]
                         HStack(alignment: .top, spacing: 14) {
                             Text("\(i + 1)")
+                                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                                 .font(Typo.bodyBold().monospacedDigit())
                                 .foregroundStyle(i == 0 ? Palette.onAccent : Palette.ink)
                                 .frame(width: 34, height: 34)
                                 .background(Circle().fill(i == 0 ? Palette.accent : Palette.soft))
                             VStack(alignment: .leading, spacing: 3) {
-                                Label(step.1, systemImage: step.0)
+                                Text(step.1)
                                     .font(Typo.rowTitle())
                                     .foregroundStyle(Palette.ink)
                                 Text(step.2)
@@ -58,14 +69,14 @@ struct ReadyView: View {
                 .panel(padding: 18)
 
                 HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "square.and.arrow.up")
+                    Image(systemName: fast.symbol)
                         .font(.system(size: 18, weight: .regular))
                         .foregroundStyle(Palette.ink)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(T("ready.fast.title"))
                             .font(Typo.bodyBold())
                             .foregroundStyle(Palette.ink)
-                        Text(T("ready.fast.text"))
+                        Text(fast.text)
                             .font(Typo.note())
                             .foregroundStyle(Palette.sub)
                             .fixedSize(horizontal: false, vertical: true)
@@ -93,6 +104,7 @@ struct ReadyView: View {
             .padding(.vertical, 12)
             .background(Palette.bg)
         }
+        .clearStatusBar()
         .screenBg()
     }
 }

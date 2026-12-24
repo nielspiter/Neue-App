@@ -5,7 +5,7 @@ import Vision
 /// Holt Rezepte auf dem iPhone: Webseite laden und lesen, Text aus Fotos erkennen. Kein Server, keine KI.
 enum Importer {
     enum Failure: Error, Equatable {
-        case invalidLink, network, noRecipe, noText
+        case invalidLink, network, blocked, noRecipe, noText
     }
 
     /// Erster Link in einem Text (z. B. aus der Zwischenablage oder einer geteilten Bildunterschrift).
@@ -13,8 +13,43 @@ enum Importer {
         guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else { return nil }
         let range = NSRange(text.startIndex..., in: text)
         return detector.matches(in: text, options: [], range: range).compactMap(\.url)
-            .first { $0.scheme == "https" || $0.scheme == "http" }
+            .first { $0.scheme == "https" || $0.scheme == "http" }.map(secure)
     }
+
+    /// Dieselbe Seite? Ohne „www.“, Schrägstrich am Ende und Anhänge zur Verfolgung; Video-Kennungen (`v=`) und Seiten-Nummern zählen.
+    static func samePage(_ a: String, _ b: String) -> Bool {
+        guard let first = pageKey(a), let second = pageKey(b) else { return false }
+        return first == second
+    }
+
+    static func pageKey(_ link: String) -> String? {
+        guard let parts = URLComponents(string: link), let rawHost = parts.host?.lowercased() else { return nil }
+        let host = rawHost.hasPrefix("www.") ? String(rawHost.dropFirst(4)) : rawHost
+        var path = parts.path
+        while path.hasSuffix("/") { path.removeLast() }
+        let ignored = ["fbclid", "gclid", "igsh", "igshid", "si", "feature", "ref", "is_from_webapp", "sender_device", "_r", "_t"]
+        let query = (parts.queryItems ?? [])
+            .filter { !$0.name.hasPrefix("utm_") && !ignored.contains($0.name) }
+            .map { $0.name + "=" + ($0.value ?? "") }
+            .sorted()
+            .joined(separator: "&")
+        return host + path + "?" + query
+    }
+
+    /// „http://“ (auch aus „kochseite.de“ ohne Vorsatz) auf „https://“ heben: iOS lädt nur gesicherte Seiten.
+    static func secure(_ url: URL) -> URL {
+        guard url.scheme?.lowercased() == "http", var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return url }
+        parts.scheme = "https"
+        return parts.url ?? url
+    }
+
+    /// Eigene Sitzung ohne Speicher: keine Cookies und kein Zwischenspeicher bleiben auf dem iPhone.
+    private static let session: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = 20
+        configuration.timeoutIntervalForResource = 45
+        return URLSession(configuration: configuration)
+    }()
 
     /// Ergebnis eines Imports. Bei `noRecipe` steht in `partial`, was trotzdem gelesen wurde (Titel, Text),
     /// damit „Trotzdem prüfen“ damit in die Prüfansicht führen kann.
@@ -30,16 +65,19 @@ enum Importer {
 
     /// Wie `fromLink`, liefert bei einer Seite ohne vollständiges Rezept zusätzlich das Gelesene.
     static func readLink(_ raw: String) async -> Outcome {
-        guard let url = firstURL(in: raw) ?? URL(string: raw.trimmingCharacters(in: .whitespacesAndNewlines)),
-              url.scheme?.hasPrefix("http") == true else { return Outcome(result: .failure(.invalidLink)) }
+        guard let url = firstURL(in: raw) ?? URL(string: raw.trimmingCharacters(in: .whitespacesAndNewlines)).map(secure),
+              url.scheme == "https", url.host != nil else { return Outcome(result: .failure(.invalidLink)) }
         var request = URLRequest(url: url, timeoutInterval: 20)
         request.setValue("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
                          forHTTPHeaderField: "User-Agent")
         request.setValue("text/html,application/xhtml+xml", forHTTPHeaderField: "Accept")
-        guard let loaded = try? await URLSession.shared.data(for: request) else { return Outcome(result: .failure(.network)) }
+        guard let loaded = try? await session.data(for: request) else { return Outcome(result: .failure(.network)) }
         let data = loaded.0
         let finalURL = loaded.1.url ?? url
-        let html = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) ?? ""
+        if let status = (loaded.1 as? HTTPURLResponse)?.statusCode, status >= 400 {
+            return Outcome(result: .failure(.blocked))
+        }
+        let html = text(data, charset: loaded.1.textEncodingName)
         guard var draft = RecipeReader.parseHTML(html, url: finalURL) else {
             var partial = RecipeReader.partialHTML(html, url: finalURL)
             if let imageURL = partial.imageURL.flatMap({ URL(string: $0, relativeTo: finalURL) }) {
@@ -53,9 +91,22 @@ enum Importer {
         return Outcome(result: .success(draft))
     }
 
+    /// Seitentext in der angegebenen Kodierung; ohne Angabe UTF-8, sonst Westeuropa (Windows).
+    static func text(_ data: Data, charset: String?) -> String {
+        if let name = charset {
+            let encoding = CFStringConvertIANACharSetNameToEncoding(name as CFString)
+            if encoding != kCFStringEncodingInvalidId {
+                let value = String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(encoding))
+                if let text = String(data: data, encoding: value) { return text }
+            }
+        }
+        return String(data: data, encoding: .utf8) ?? String(data: data, encoding: .windowsCP1252)
+            ?? String(data: data, encoding: .isoLatin1) ?? ""
+    }
+
     /// Bild laden und verkleinern (spart Platz auf dem iPhone).
     static func loadImage(_ url: URL) async -> Data? {
-        guard let loaded = try? await URLSession.shared.data(from: url), let image = UIImage(data: loaded.0) else { return nil }
+        guard let loaded = try? await session.data(from: url), let image = UIImage(data: loaded.0) else { return nil }
         return shrink(image)
     }
 
@@ -83,7 +134,7 @@ enum Importer {
             if !page.isEmpty { text += page + "\n" }
         }
         guard text.trimmingCharacters(in: .whitespacesAndNewlines).count > 10 else { return Outcome(result: .failure(.noText)) }
-        var draft = RecipeReader.parseText(text)
+        var draft = RecipeReader.parseText(text, wrapped: true)
         draft.origin = origin
         if origin == "photo", let first = images.first { draft.imageData = shrink(first) }
         if draft.isUsable { return Outcome(result: .success(draft)) }
@@ -97,12 +148,15 @@ enum Importer {
     static func recognize(_ image: UIImage) async -> String {
         guard let cg = image.cgImage else { return "" }
         let orientation = image.cgOrientation
+        let first = AppLanguage.current
         // Synchron im Hintergrund ausführen, Ergebnis danach lesen (kein Rückruf, der doppelt kommen könnte).
         return await Task.detached(priority: .userInitiated) {
             let request = VNRecognizeTextRequest()
             request.recognitionLevel = .accurate
             request.usesLanguageCorrection = true
-            request.recognitionLanguages = ["de-DE", "en-US", "fr-FR", "es-ES", "it-IT", "pt-BR", "nl-NL", "pl-PL"]
+            // Nur Sprachen, die dieses iOS wirklich lesen kann: eine unbekannte ließe die ganze Erkennung scheitern.
+            let supported = (try? request.supportedRecognitionLanguages()) ?? ["en-US"]
+            request.recognitionLanguages = languages(first: first, supported: supported)
             let handler = VNImageRequestHandler(cgImage: cg, orientation: orientation)
             guard (try? handler.perform([request])) != nil else { return "" }
             let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
@@ -110,10 +164,18 @@ enum Importer {
         }.value
     }
 
+    /// Erkennungssprachen: die der App zuerst, dann die übrigen; nur, was `supported` enthält.
+    static func languages(first: String, supported: [String]) -> [String] {
+        let order = [first] + AppLanguage.codes.filter { $0 != first }
+        let list = order.compactMap { code in supported.first { $0.lowercased().hasPrefix(code) } }
+        return list.isEmpty ? ["en-US"] : list
+    }
+
     static func message(_ failure: Failure) -> String {
         switch failure {
         case .invalidLink: return T("import.error.link")
         case .network: return T("import.error.network")
+        case .blocked: return T("import.error.blocked")
         case .noRecipe: return T("import.error.norecipe")
         case .noText: return T("import.error.notext")
         }

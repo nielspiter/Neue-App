@@ -38,8 +38,6 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
-        ProxyBaseURL: $(PROXY_BASE_URL)
-        AppSharedSecret: $(APP_SHARED_SECRET)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.rezeptheft

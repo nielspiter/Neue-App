@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 @main
@@ -7,8 +8,12 @@ struct RezeptheftApp: App {
     @State private var core: CoreServices
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLanguage.key) private var language = ""
+    /// Zählt „Alle Daten löschen“: danach beginnt die Oberfläche frisch.
+    @AppStorage(AppReset.generationKey) private var generation = 0
 
     init() {
+        AppLanguage.syncCore()
+        UNUserNotificationCenter.current().delegate = NotificationPresenter.shared
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall))
     }
 
@@ -23,9 +28,11 @@ struct RezeptheftApp: App {
             )
             .environment(core)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.onboardingHero, AnyView(WelcomeDishes()))
             .environment(\.locale, AppLanguage.locale)
-            .id(language)
-            .onChange(of: language) { _, _ in
+            .id("\(language)-\(generation)")
+            .onChange(of: language, initial: true) { _, _ in
+                AppLanguage.syncCore()
                 core.paywall = AppRecipe.paywall
             }
         }

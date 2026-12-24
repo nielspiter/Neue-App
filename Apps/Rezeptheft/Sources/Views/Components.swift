@@ -13,8 +13,37 @@ final class AppNav {
     var tab: Tab = .home
     /// Plus-Blatt „Rezept speichern“ offen.
     var showAdd = false
+    /// Jetziger Zeitpunkt für alle Ansichten. Wird beim Zurückkehren in die App und um Mitternacht erneuert (`refreshDay`).
+    private(set) var now: Date
     /// Woche, die Plan und Einkauf zeigen (Wochenbeginn).
-    var weekStart: Date = Week.start(of: .now)
+    var weekStart: Date
+    /// Rezept, dessen Kochmodus über der App aufgehen soll (Tipp auf einen laufenden Timer).
+    var cookTarget: CookTarget?
+
+    struct CookTarget: Identifiable, Equatable {
+        let id = UUID()
+        let recipeID: UUID
+        let servings: Int
+    }
+
+    init(now: Date = CoreClock.now) {
+        self.now = now
+        weekStart = Week.start(of: now)
+    }
+
+    /// Wochenbeginn der laufenden Woche.
+    var thisWeek: Date { Week.start(of: now) }
+
+    func isToday(_ day: Date) -> Bool { Calendar.current.isDate(day, inSameDayAs: now) }
+
+    /// Neuer Tag: „heute“ rückt weiter. Zeigten Plan und Einkauf die laufende Woche, folgen sie in die neue.
+    func refreshDay(now fresh: Date = CoreClock.now) {
+        guard DayKey.string(fresh) != DayKey.string(now) || Week.start(of: fresh) != Week.start(of: now) else { return }
+        let followed = Calendar.current.isDate(weekStart, inSameDayAs: thisWeek)
+        now = fresh
+        if followed { weekStart = thisWeek }
+    }
+
     /// Tipp auf den Link-Karte der Startseite: Das Plus-Blatt liest beim Öffnen die Zwischenablage und holt das Rezept.
     var pasteLinkOnOpen = false
 
@@ -48,6 +77,10 @@ final class AddFlow {
     var error: String?
     /// Was beim gescheiterten Import gelesen wurde (Titel, Text). Damit geht „Trotzdem prüfen“.
     var partial: RecipeDraft?
+    /// Zählt dieser Entwurf beim Speichern als Import? Nur, wenn das Einlesen geklappt hat.
+    var countsAsImport = false
+    /// Derselbe Link ist schon gespeichert (Hinweis beim Prüfen).
+    var duplicateTitle: String?
     /// Kennung des Entwurfs: wird beim Speichern zur Kennung des Rezepts (gleiche Zeichnung beim Prüfen und danach).
     var draftID = UUID()
 
@@ -61,6 +94,8 @@ final class AddFlow {
         busy = false
         error = nil
         partial = nil
+        countsAsImport = false
+        duplicateTitle = nil
     }
 }
 
@@ -73,6 +108,11 @@ enum IngredientFormat {
     static func amount(_ line: IngredientLine) -> String {
         guard let q = line.quantity else { return "" }
         return [Quantity.format(q), line.unit?.label(for: q)].compactMap { $0 }.joined(separator: " ")
+    }
+
+    /// Menge mit Einheit in den gewählten Maßen (Einkaufsliste, Start, Herkunft je Rezept).
+    static func amount(_ quantity: Double?, _ unit: MeasureUnit?, units: UnitSystem = Prefs.units) -> String {
+        amount(UnitSystem.convert(IngredientLine(quantity: quantity, unit: unit, name: "", raw: "", confident: true), to: units))
     }
 
     static func name(_ line: IngredientLine) -> String {
@@ -89,7 +129,7 @@ enum IngredientFormat {
 enum RecipeText {
     static func text(_ recipe: SavedRecipe, servings: Int, units: UnitSystem) -> String {
         let factor = Double(servings) / Double(max(1, recipe.servings))
-        var out: [String] = [recipe.title, T("share.servings", servings)]
+        var out: [String] = [recipe.title, TN("share.servings", servings)]
         if let m = recipe.minutes { out.append(T("common.minutes", m)) }
         out.append("")
         out.append(T("detail.ingredients"))
@@ -303,14 +343,17 @@ struct LinesEditor: View {
     let title: String
     let hint: String
     @Binding var lines: [String]
+    private let initial: String
     @State private var text: String
+    @State private var confirmDiscard = false
     @Environment(\.dismiss) private var dismiss
 
     init(title: String, hint: String, lines: Binding<[String]>) {
         self.title = title
         self.hint = hint
         self._lines = lines
-        self._text = State(initialValue: lines.wrappedValue.joined(separator: "\n"))
+        self.initial = lines.wrappedValue.joined(separator: "\n")
+        self._text = State(initialValue: initial)
     }
 
     var body: some View {
@@ -330,7 +373,9 @@ struct LinesEditor: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { dismiss() }
+                    Button(T("common.cancel")) {
+                        if text == initial { dismiss() } else { confirmDiscard = true }
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.done")) {
@@ -343,5 +388,84 @@ struct LinesEditor: View {
             }
         }
         .tint(Palette.ink)
+        // Getipptes nicht durch Wischen verlieren.
+        .interactiveDismissDisabled(text != initial)
+        .discardDialog(isPresented: $confirmDiscard) { dismiss() }
+    }
+}
+
+extension View {
+    /// „Änderungen verwerfen?“ vor dem Schließen mit ungesicherten Eingaben.
+    func discardDialog(isPresented: Binding<Bool>, onDiscard: @escaping () -> Void) -> some View {
+        confirmationDialog(T("common.discard.title"), isPresented: isPresented, titleVisibility: .visible) {
+            Button(T("common.discard"), role: .destructive, action: onDiscard)
+            Button(T("common.keepEditing"), role: .cancel) {}
+        }
+    }
+
+    /// Hinweis, wenn das Speichern auf dem iPhone scheitert (z. B. Speicher voll).
+    func saveFailedAlert(isPresented: Binding<Bool>) -> some View {
+        alert(T("save.failed.title"), isPresented: isPresented) {
+            Button(T("common.close"), role: .cancel) {}
+        } message: {
+            Text(T("save.failed.text"))
+        }
+    }
+}
+
+/// Laufende Timer über der Menüleiste, solange der Kochmodus zu ist: antippen öffnet das Rezept wieder.
+struct TimerStrip: View {
+    @Environment(AppNav.self) private var nav
+    @State private var timers = CookTimers.shared
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(timers.items) { item in
+                let left = item.remaining(at: timers.now)
+                let finished = item.isFinished(at: timers.now)
+                HStack(spacing: 10) {
+                    Button {
+                        Haptics.tap()
+                        nav.cookTarget = AppNav.CookTarget(recipeID: item.recipeID, servings: item.servings)
+                    } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: finished ? "bell.fill" : "timer")
+                                .font(.system(size: 16, weight: .medium))
+                            Text(finished ? T("cook.timer.done") : StepTimes.clock(left))
+                                .font(Typo.bodyBold().monospacedDigit())
+                                .lineLimit(1)
+                                .fixedSize()
+                            Text(item.recipeTitle)
+                                .font(Typo.note())
+                                .lineLimit(1)
+                            Spacer(minLength: 0)
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityLabel(finished ? T("cook.timer.done") + ", " + item.recipeTitle
+                                        : T("cook.timer.left", item.recipeTitle, StepTimes.clock(left)))
+                    Button {
+                        Haptics.tick()
+                        timers.stop(item.id)
+                    } label: {
+                        Image(systemName: finished ? "checkmark" : "xmark")
+                            .font(.system(size: 15, weight: .semibold))
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("cook.timer.stop"))
+                }
+                .foregroundStyle(Palette.onTint)
+                .padding(.leading, 20)
+                .padding(.trailing, 8)
+            }
+        }
+        .background(Palette.tint)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }

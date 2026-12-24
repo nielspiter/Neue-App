@@ -4,23 +4,23 @@ import PhotoCore
 
 /// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen.
 /// Aufbau-Variante laut `SOLL.md` §10 (dock · segments · tiles · mittig · planThenMain · calm · rings · rounded · stepper ·
-/// outlined · rounded/gradient · grouped). Farben und Schriften: Grundstil „Safranfaden“ (`Palette`, `Typo`, `Look`).
+/// outlined · capsule/solid · grouped). Farben und Schriften: Grundstil „Safranfaden“ (`Palette`, `Typo`, `Look`).
 enum AppRecipe {
     /// Keine KI, kein Proxy-Rezept: die Kennung dient nur dem Kern (Speicher-Schlüssel, Bezahlseite).
     static let appID = "rezeptheft"
 
     static let theme: Theme = {
         var theme = Theme(
-            accent: Palette.accent,
-            // Gleiche Farbe zweimal: der Verlauf des Kerns wird so zur ruhigen Fläche (keine Verläufe).
-            accentSecondary: Palette.accent,
-            onAccent: Palette.onAccent,
+            // Hauptknopf der Kern-Seiten wie in der App: schwarze Kapsel (im Dunkeln hell), kein Verlauf.
+            accent: Palette.primary,
+            accentSecondary: Palette.primary,
+            onAccent: Palette.onPrimary,
             fontDesign: .default,
             cornerRadius: 20,
             scanSymbol: "book.pages",
             surface: .outlined,
-            buttonShape: .rounded,
-            buttonFill: .gradient,
+            buttonShape: .capsule,
+            buttonFill: .solid,
             backdrop: .grouped,
             headingWeight: .semibold,
             layout: LayoutVariants(
@@ -38,6 +38,8 @@ enum AppRecipe {
             )
         )
         theme.system = .premium
+        theme.page = Palette.bg
+        theme.accentInk = Palette.ink
         return theme
     }()
 
@@ -57,7 +59,8 @@ enum AppRecipe {
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/rezeptheft/privacy.html")!,
             terms: LegalLinks.appleStandardTerms,
             support: URL(string: "https://nielspiter.github.io/Neue-App/rezeptheft/support.html")
-        )
+        ),
+        usesAI: false
     )
 
     static var paywall: PaywallContent {
@@ -129,7 +132,10 @@ enum Prefs {
     static var household: Int { max(1, UserDefaults.standard.object(forKey: householdKey) as? Int ?? 2) }
     static var units: UnitSystem { UnitSystem(rawValue: UserDefaults.standard.string(forKey: unitsKey) ?? "") ?? .metric }
 
-    /// Mahlzeiten, die der Plan zeigt (Standard: Frühstück, Mittag, Abend).
+    /// Woher die Rezepte meistens kommen (Fragebogen): bestimmt den Weg auf der Bereit-Seite.
+    static var source: String { UserDefaults.standard.string(forKey: sourceKey) ?? "" }
+
+    /// Mahlzeiten, die beim Einplanen zur Wahl stehen (Standard: Frühstück, Mittag, Abend).
     static var meals: [Meal] {
         let raw = UserDefaults.standard.string(forKey: mealsKey) ?? "breakfast,lunch,dinner"
         let list = raw.split(separator: ",").compactMap { Meal(rawValue: String($0)) }
@@ -170,6 +176,8 @@ enum Palette {
     /// Hauptknopf (schwarze Kapsel, im Dunkelmodus hell).
     static let primary = dynamic(0x111318, 0xF2F3F5)
     static let onPrimary = dynamic(0xFFFFFF, 0x0B0B0F)
+    /// Schrift auf gesperrten Knöpfen: ruhig, aber lesbar (über 4,5:1 auf `soft`).
+    static let disabledInk = dynamic(0x5B626E, 0xA6ADB8)
     /// Selten: echte Fehler (Einlesen fehlgeschlagen).
     static let error = dynamic(0xD92D45, 0xFF6B7D)
     /// Selten: gespeichert.

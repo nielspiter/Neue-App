@@ -4,9 +4,9 @@ import PhotoCore
 
 /// Einkaufsliste (Safranfaden): große leichte Zahl offener Posten, aus dem Plan der gewählten Woche berechnet, gleiche Zutaten
 /// zusammengezählt, eigene Einträge getrennt; nach Gang oder nach Rezept; „Habe ich immer“ ausgeblendet.
-/// Mengen-Spalte (78 pt), Herkunft je Zeile als Verzweigung mit Teilmengen je Rezept („3 Zitronen → 2 · Pasta / 1 · Ofenfeta“),
+/// Mengen-Spalte (78 pt); Herkunft kompakt („2 Rezepte ⌄“), aufgeklappt als Verzweigung mit Teilmengen je Rezept,
 /// Zutaten ohne Menge im eigenen Abschnitt „Ohne feste Menge“ (nie zu einer Zahl zusammengezählt), Abhaken (Feld 34 pt rechts,
-/// ganze Zeile tippbar) mit heller „Rückgängig“-Kapsel (ca. 5 s) und „Im Laden“: eine Zutat groß, „Im Wagen“, die nächsten drei.
+/// ganze Zeile tippbar) mit heller „Rückgängig“-Kapsel (ca. 5 s) und „Im Laden“: eine Zutat groß, „Im Wagen“ oder „Später“, die nächsten drei.
 struct ShoppingView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppNav.self) private var nav
@@ -20,9 +20,21 @@ struct ShoppingView: View {
     @State private var showAdd = false
     @State private var showStaples = false
     /// Einzelansicht „Im Laden“ (ersetzt die Liste, bis „‹ Liste“ getippt wird).
-    @State private var inStore = false
+    @State private var inStore: Bool
+    /// Im Laden zurückgestellte Zeilen („Später“), kommen am Ende wieder dran.
+    @State private var later: [String] = []
+    /// Zeilen mit aufgeklappter Herkunft.
+    @State private var opened: Set<String> = []
+    /// Neu zeichnen, wenn eine Zutat in einen anderen Gang gelegt wurde.
+    @State private var aisleChange = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     /// Zuletzt abgehakt (für „Rückgängig“).
     @State private var undo: UndoItem?
+
+    init(inStore: Bool = false) {
+        _inStore = State(initialValue: inStore)
+    }
 
     struct UndoItem: Equatable {
         let token = UUID()
@@ -35,7 +47,7 @@ struct ShoppingView: View {
     /// Eine Zeile der Anzeige: berechnet (aus dem Plan) oder eigener Eintrag.
     struct Item: Identifiable {
         enum Source {
-            case line(ShoppingLine)
+            case line(ShoppingProgress.Row)
             case extra(ShoppingExtra)
         }
 
@@ -50,10 +62,12 @@ struct ShoppingView: View {
         /// Teilmengen je Rezept (für die Verzweigung).
         var parts: [ShoppingPart] = []
         var unit: MeasureUnit?
+        /// Schon besorgte Menge, wenn nur noch ein Rest fehlt („2 schon besorgt“).
+        var had: String?
 
         /// Berechnete Zeile ohne Menge („etwas Feta nach Geschmack“): eigener Abschnitt „Ohne feste Menge“.
         var withoutAmount: Bool {
-            if case .line(let line) = source { return line.quantity == nil }
+            if case .line(let row) = source { return row.line.quantity == nil }
             return false
         }
     }
@@ -62,8 +76,8 @@ struct ShoppingView: View {
     private var weekStart: Date { nav.weekStart }
 
     private var weekEntries: [PlanEntry] {
-        let set = Set(Week.days(from: weekStart).map { calendar.startOfDay(for: $0) })
-        return entries.filter { set.contains(calendar.startOfDay(for: $0.day)) }
+        let days = DayKey.week(from: weekStart)
+        return entries.filter { days.contains($0.key) }
     }
 
     /// Rezepte ohne Plan auf der Liste dieser Woche (nur solche, die es noch gibt).
@@ -72,36 +86,35 @@ struct ShoppingView: View {
         return ShoppingBuilder.extras(listedRecipes, weekStart: weekStart).filter { ids.contains($0.recipeID) }
     }
 
-    private var checkedKeys: Set<String> {
-        Set(checks.filter { calendar.isDate($0.weekStart, inSameDayAs: weekStart) }.map(\.key))
+    private var rows: [ShoppingProgress.Row] {
+        _ = aisleChange
+        return ShoppingBuilder.week(weekStart, entries: entries, recipes: recipes, staples: staples, listed: listedRecipes, checks: checks)
     }
 
-    private var items: [Item] {
-        let lines = ShoppingBuilder.lines(entries: weekEntries, recipes: recipes, staples: Set(staples.map(\.key)),
-                                          extras: weekListed)
-        let done = checkedKeys
-        var result: [Item] = lines.map { line in
-            Item(id: "line:" + line.id, source: .line(line),
-                 amount: Self.amountText(line),
-                 name: line.name, recipes: line.recipes, unmerged: line.unmerged, aisle: line.aisle,
-                 checked: done.contains(line.id), parts: line.parts, unit: line.unit)
+    private func items(_ rows: [ShoppingProgress.Row]) -> [Item] {
+        var result: [Item] = rows.filter { $0.state != .cleared }.map { row in
+            let line = row.line
+            var item = Item(id: "line:" + line.id, source: .line(row), amount: IngredientFormat.amount(line.quantity, line.unit),
+                            name: line.name, recipes: line.recipes, unmerged: line.unmerged, aisle: line.aisle,
+                            checked: row.state == .checked, parts: line.parts, unit: line.unit)
+            item.had = row.had.map { IngredientFormat.amount($0, line.unit) }
+            return item
         }
         result += extras.map { extra in
-            Item(id: "extra:" + extra.id.uuidString, source: .extra(extra), amount: "", name: extra.text, recipes: [],
-                 unmerged: [], aisle: Aisle(rawValue: extra.aisle) ?? .other, checked: extra.checked)
+            // „2 Zitronen“ steht wie die übrigen Zeilen: Menge links, Name daneben.
+            let parsed = IngredientParser.parse(extra.text)
+            let split = parsed.quantity != nil && parsed.name != parsed.raw
+            return Item(id: "extra:" + extra.id.uuidString, source: .extra(extra),
+                        amount: split ? IngredientFormat.amount(parsed.quantity, parsed.unit) : "", name: split ? parsed.name : extra.text,
+                        recipes: [], unmerged: [], aisle: Aisle(rawValue: extra.aisle) ?? .other, checked: extra.checked)
         }
         return result
     }
 
-    /// Menge mit Einheit, z. B. „1,2 kg“; ohne Menge leer.
-    private static func amountText(_ line: ShoppingLine) -> String {
-        guard let q = line.quantity else { return "" }
-        let parts: [String?] = [Quantity.format(q), line.unit?.label(for: q)]
-        return parts.compactMap { $0 }.joined(separator: " ")
-    }
-
     var body: some View {
-        let all = items
+        let rows = rows
+        let hidden = rows.filter { $0.state == .cleared }.count
+        let all = items(rows)
         let open = all.filter { !$0.checked }
         let done = all.filter(\.checked)
         let shareBody = Self.shareText(open: open, week: WeekLabel.range(weekStart))
@@ -114,11 +127,12 @@ struct ShoppingView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             header(open: open.count, done: done.count, share: shareBody)
                             weekRow
-                            if all.isEmpty {
+                            if all.isEmpty && hidden == 0 {
                                 emptyState
                             } else {
                                 receipt(open: open, done: done)
                             }
+                            if hidden > 0 { hiddenLine(hidden) }
                             if !weekListed.isEmpty { listedSection }
                             staplesLine
                         }
@@ -127,6 +141,7 @@ struct ShoppingView: View {
                     }
                 }
             }
+            .clearStatusBar()
             .screenBg()
             .safeAreaInset(edge: .bottom) {
                 if let undo, !inStore { undoBar(undo, all: all) }
@@ -141,33 +156,37 @@ struct ShoppingView: View {
     }
 
     private func header(open: Int, done: Int, share: String) -> some View {
-        HStack(alignment: .center, spacing: 10) {
+        Adaptive(spacing: 10) {
             Text(T("tab.shopping"))
                 .titleStyle()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 6)
-            if open > 0 {
-                ShareLink(item: share) {
-                    RoundIcon(symbol: "square.and.arrow.up", size: 40)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 14) {
+                if open > 0 {
+                    ShareLink(item: share) {
+                        RoundIcon(symbol: "square.and.arrow.up")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("shop.share"))
+                }
+                Button {
+                    showAdd = true
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "plus").font(.system(size: 15, weight: .medium))
+                        Text(T("shop.add"))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .font(Typo.bodyBold())
+                    .foregroundStyle(Palette.ink)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(T("shop.share"))
             }
-            Button {
-                showAdd = true
-            } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "plus").font(.system(size: 15, weight: .medium))
-                    Text(T("shop.add"))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
-                .font(Typo.bodyBold())
-                .foregroundStyle(Palette.ink)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
         }
         .padding(.top, 8)
     }
@@ -175,16 +194,17 @@ struct ShoppingView: View {
     /// Woche der Liste (folgt dem Plan): vor und zurück.
     private var weekRow: some View {
         HStack(spacing: 10) {
-            RoundIconButton(symbol: "chevron.left", label: T("plan.week.prev"), size: 36) {
+            RoundIconButton(symbol: "chevron.left", label: T("plan.week.prev"), size: 44) {
                 nav.weekStart = calendar.date(byAdding: .day, value: -7, to: weekStart) ?? weekStart
             }
             Text(T("shop.week", WeekLabel.range(weekStart)))
                 .font(Typo.note())
                 .foregroundStyle(Palette.sub)
-                .lineLimit(2)
+                .lineLimit(3)
                 .minimumScaleFactor(0.8)
+                .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
-            RoundIconButton(symbol: "chevron.right", label: T("plan.week.next"), size: 36) {
+            RoundIconButton(symbol: "chevron.right", label: T("plan.week.next"), size: 44) {
                 nav.weekStart = calendar.date(byAdding: .day, value: 7, to: weekStart) ?? weekStart
             }
         }
@@ -205,26 +225,44 @@ struct ShoppingView: View {
         .panel(padding: 20)
     }
 
+    /// „3 erledigte Zeilen ausgeblendet · Wieder zeigen“
+    private func hiddenLine(_ count: Int) -> some View {
+        Button {
+            Haptics.tick()
+            showHidden()
+        } label: {
+            (Text(TN("shop.hidden", count) + " · ").foregroundColor(Palette.sub)
+                + Text(T("shop.hidden.show")).fontWeight(.semibold).foregroundColor(Palette.ink))
+                .font(Typo.note())
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     /// Liste ohne Kasten: große Zahl offener Posten, Ordnung („Nach Gängen ⌄“), „Im Laden“, Gang-Abschnitte,
     /// „Ohne feste Menge“, Erledigtes am Ende.
     private func receipt(open: [Item], done: [Item]) -> some View {
         let byRecipe = grouping == Grouping.recipe.rawValue
-        let recipeCount = Set(weekEntries.compactMap(\.recipeID) + weekListed.map(\.recipeID)).count
+        let known = Set(recipes.map(\.id))
+        let recipeCount = Set(weekEntries.compactMap(\.recipeID) + weekListed.map(\.recipeID)).intersection(known).count
         let current = byRecipe ? T("shop.byRecipe") : T("shop.byAisle")
         let counted = open.filter { !$0.withoutAmount }
         let vague = open.filter(\.withoutAmount)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 BigNumber("\(open.count)", size: 56)
-                Text(T("shop.summary", recipeCount))
+                Text(recipeCount == 0 ? T("shop.open") : TN("shop.summary", recipeCount))
                     .font(Typo.note())
                     .foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("shop.bon.sum", open.count + done.count, recipeCount, done.count))
-            HStack(spacing: 10) {
+            .accessibilityLabel(TN("count.items", open.count + done.count)
+                                + (recipeCount == 0 ? "" : " " + TN("plan.meals.recipes", recipeCount)) + " · " + T("count.done", done.count))
+            Adaptive(spacing: 10) {
                 Button {
                     Haptics.tick()
                     grouping = byRecipe ? Grouping.aisle.rawValue : Grouping.recipe.rawValue
@@ -233,7 +271,7 @@ struct ShoppingView: View {
                         Text(current)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
-                        Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold))
+                        Image(systemName: "arrow.up.arrow.down").font(.system(size: 12, weight: .semibold))
                     }
                     .font(Typo.note().weight(.semibold))
                     .foregroundStyle(Palette.ink)
@@ -242,7 +280,7 @@ struct ShoppingView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("shop.sort.a11y", current))
-                Spacer(minLength: 4)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
                 if !open.isEmpty {
                     Button {
                         Haptics.tap()
@@ -256,7 +294,7 @@ struct ShoppingView: View {
                         }
                         .font(Typo.note().weight(.semibold))
                     }
-                    .buttonStyle(SoftButtonStyle(height: 40, outlined: true))
+                    .buttonStyle(SoftButtonStyle(height: 44, outlined: true))
                     .accessibilityHint(T("shop.store.hint"))
                 }
             }
@@ -322,67 +360,51 @@ struct ShoppingView: View {
         }
     }
 
-    /// Zeile: Mengen-Spalte (halbfett, gleich breite Ziffern), Zutat, darunter die Herkunft (mehrere Rezepte als Verzweigung),
-    /// rechts das Abhakfeld (34 pt); die ganze Zeile ist tippbar. Ohne Menge steht der Originaltext darunter.
+    /// Zeile: Menge und Zutat als Einheit, rechts das Abhakfeld (34 pt); die ganze Zeile ist tippbar. Darunter kompakt die Herkunft:
+    /// ein Rezept als Name, mehrere als „2 Rezepte ⌄“ (aufgeklappt mit Teilmengen). Ohne Menge steht der Originaltext darunter.
     private func row(_ item: Item) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Button {
                 toggle(item)
             } label: {
-                HStack(alignment: .top, spacing: 12) {
-                    Text(item.withoutAmount ? "" : item.amount)
-                        .font(.system(.headline, design: .default, weight: .semibold).monospacedDigit())
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                        .frame(width: Self.amountWidth, alignment: .leading)
-                        .padding(.top, 3)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(item.name)
-                            .font(.system(.body, design: .default, weight: .medium))
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if !item.checked && !item.unmerged.isEmpty {
-                            if item.withoutAmount {
-                                Text(item.unmerged.map { "„" + $0 + "“" }.joined(separator: " · "))
-                                    .font(Typo.small())
-                                    .foregroundStyle(Palette.sub)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            } else {
-                                Text(T("shop.check", item.unmerged.joined(separator: ", ")))
-                                    .font(Typo.small())
-                                    .foregroundStyle(Palette.sub)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        if showsOrigin(item) {
-                            origin(item)
-                                .padding(.top, 3)
+                HStack(alignment: .center, spacing: 12) {
+                    AmountColumn(amount: item.withoutAmount ? "" : item.amount) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.name)
+                                .font(.system(.body, design: .default, weight: .medium))
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                            if !item.checked { hints(item) }
                         }
                     }
-                    .padding(.top, 3)
-                    Spacer(minLength: 0)
                     CheckBox(checked: item.checked)
                 }
-                .foregroundStyle(Palette.ink)
+                .foregroundStyle(item.checked ? Palette.sub : Palette.ink)
                 .strikethrough(item.checked, color: Palette.sub)
-                .opacity(item.checked ? 0.5 : 1)
-                .padding(.vertical, 12)
-                .frame(minHeight: 56)
+                .padding(.top, 9)
+                .padding(.bottom, showsBranch(item) ? 2 : 9)
+                .frame(minHeight: 48)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(item.checked ? .isSelected : [])
+            if showsBranch(item) { branch(item) }
         }
         .contextMenu {
             switch item.source {
-            case .line(let line):
+            case .line(let row):
+                aisleMenu(item) { moveLine(row.line, to: $0) }
                 Button {
-                    addStaple(line.name)
+                    addStaple(row.line.name)
                 } label: {
                     Label(T("shop.staple"), systemImage: "archivebox")
                 }
             case .extra(let extra):
+                aisleMenu(item) { aisle in
+                    extra.aisle = aisle.rawValue
+                    try? context.save()
+                }
                 Button {
                     addStaple(IngredientParser.parse(extra.text).name)
                     context.delete(extra)
@@ -400,7 +422,81 @@ struct ShoppingView: View {
         }
     }
 
-    private static let amountWidth: CGFloat = 78
+    /// „Anderer Gang“: Zutat von Hand zuordnen (gilt auch für spätere Listen).
+    private func aisleMenu(_ item: Item, move: @escaping (Aisle) -> Void) -> some View {
+        Menu {
+            ForEach(Aisle.ordered) { aisle in
+                Button {
+                    Haptics.tick()
+                    move(aisle)
+                } label: {
+                    if aisle == item.aisle { Label(aisle.title, systemImage: "checkmark") } else { Text(aisle.title) }
+                }
+            }
+        } label: {
+            Label(T("shop.aisle.move"), systemImage: "arrow.left.arrow.right")
+        }
+    }
+
+    private func moveLine(_ line: ShoppingLine, to aisle: Aisle) {
+        Aisle.assign(line.name, to: aisle)
+        aisleChange += 1
+    }
+
+    /// Kleine Zeilen unter dem Namen: schon Besorgtes, Unklares, Herkunft aus einem Rezept.
+    @ViewBuilder
+    private func hints(_ item: Item) -> some View {
+        Group {
+            if let had = item.had { Text(T("shop.had", had)) }
+            if !item.unmerged.isEmpty {
+                Text(item.withoutAmount ? item.unmerged.map { "„" + $0 + "“" }.joined(separator: " · ")
+                     : T("shop.check", item.unmerged.joined(separator: ", ")))
+            }
+            if showsOrigin(item), item.recipes.count == 1 { Text(item.recipes[0]) }
+        }
+        .font(Typo.small())
+        .foregroundStyle(Palette.sub)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func showsBranch(_ item: Item) -> Bool { showsOrigin(item) && item.recipes.count > 1 }
+
+    /// „●● 2 Rezepte ⌄“, aufgeklappt die Verzweigung mit Teilmengen.
+    private func branch(_ item: Item) -> some View {
+        let open = opened.contains(item.id)
+        return VStack(alignment: .leading, spacing: 4) {
+            Button {
+                Haptics.tick()
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    if open { opened.remove(item.id) } else { opened.insert(item.id) }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    ForEach(0..<min(item.recipes.count, 3), id: \.self) { _ in
+                        Circle().fill(Palette.accent).frame(width: 7, height: 7)
+                    }
+                    Text(TN("books.count", item.recipes.count))
+                        .padding(.leading, 2)
+                    Image(systemName: open ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .semibold))
+                }
+                .font(Typo.small())
+                .foregroundStyle(Palette.sub)
+                .frame(minHeight: 44, alignment: .top)
+                .padding(.trailing, 24)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(item.recipes.joined(separator: ", "))
+            if open {
+                origin(item)
+                    .padding(.top, -20)
+                    .padding(.bottom, 12)
+            }
+        }
+        .padding(.leading, typeSize.isAccessibilitySize ? 0 : 90)
+        .padding(.bottom, open ? 0 : -14)
+    }
 
     /// Herkunft zeigen: nach Gang immer, nach Rezept nur bei mehreren Rezepten; nie bei Erledigtem.
     private func showsOrigin(_ item: Item) -> Bool {
@@ -447,6 +543,7 @@ struct ShoppingView: View {
     /// Rezepte, die ohne Plan auf der Liste stehen („Zur Einkaufsliste“ auf der Rezeptseite), mit Entfernen.
     private var listedSection: some View {
         let byID = Dictionary(recipes.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let planned = Set(weekEntries.compactMap(\.recipeID))
         return VStack(alignment: .leading, spacing: 0) {
             Kicker(T("shop.listed"))
                 .padding(.bottom, 6)
@@ -459,14 +556,20 @@ struct ShoppingView: View {
                             .foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(entry.skipped.isEmpty
-                             ? T("common.servings", entry.servings)
-                             : T("common.servings", entry.servings) + " · " + T("shop.listed.skipped", entry.skipped.count))
+                             ? TN("common.servings", entry.servings)
+                             : TN("common.servings", entry.servings) + " · " + TN("shop.listed.skipped", entry.skipped.count))
                             .font(Typo.note())
                             .foregroundStyle(Palette.sub)
                             .fixedSize(horizontal: false, vertical: true)
+                        if planned.contains(entry.recipeID) {
+                            Text(T("shop.listed.double"))
+                                .font(Typo.note())
+                                .foregroundStyle(Palette.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     Spacer(minLength: 6)
-                    RoundIconButton(symbol: "xmark", label: T("shop.listed.remove"), size: 36) {
+                    RoundIconButton(symbol: "xmark", label: T("shop.listed.remove")) {
                         Haptics.tick()
                         context.delete(entry)
                         try? context.save()
@@ -523,9 +626,10 @@ struct ShoppingView: View {
         let queue = storeOrder(open)
         return ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .center, spacing: 10) {
+                Adaptive(spacing: 10) {
                     Button {
                         Haptics.tick()
+                        later = []
                         withAnimation(.easeInOut(duration: 0.2)) { inStore = false }
                     } label: {
                         HStack(spacing: 6) {
@@ -534,7 +638,7 @@ struct ShoppingView: View {
                         }
                     }
                     .buttonStyle(SoftButtonStyle(height: Look.icon))
-                    Spacer(minLength: 6)
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: 6) }
                     Text(T("shop.store.left", queue.count))
                         .font(Typo.note())
                         .foregroundStyle(Palette.ink)
@@ -577,6 +681,18 @@ struct ShoppingView: View {
                     }
                     .buttonStyle(FilledButtonStyle(height: 76))
                     .accessibilityHint(current.name)
+                    if queue.count > 1 {
+                        // Nicht gefunden oder anderer Gang: ans Ende stellen, nicht abhaken.
+                        Button {
+                            Haptics.tick()
+                            later.removeAll { $0 == current.id }
+                            later.append(current.id)
+                        } label: {
+                            Text(T("shop.store.later")).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(SoftButtonStyle(height: 52))
+                        .accessibilityHint(T("shop.store.later.hint"))
+                    }
                     let next = Array(queue.dropFirst().prefix(3))
                     if !next.isEmpty {
                         VStack(alignment: .leading, spacing: 0) {
@@ -584,16 +700,10 @@ struct ShoppingView: View {
                                 .padding(.bottom, 6)
                             ForEach(next) { item in
                                 Hairline()
-                                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                    Text(item.amount)
-                                        .font(Typo.quantity())
-                                        .lineLimit(1)
-                                        .minimumScaleFactor(0.5)
-                                        .frame(width: Self.amountWidth, alignment: .leading)
+                                AmountColumn(amount: item.amount) {
                                     Text(item.name)
                                         .font(Typo.body())
                                         .fixedSize(horizontal: false, vertical: true)
-                                    Spacer(minLength: 0)
                                 }
                                 .foregroundStyle(Palette.ink)
                                 .padding(.vertical, 10)
@@ -646,7 +756,9 @@ struct ShoppingView: View {
         // Was keinem bekannten Gang zugeordnet ist, nicht verlieren.
         let seen = Set(result.map(\.id))
         result += open.filter { !seen.contains($0.id) }
-        return result
+        // „Später“ gewählte ans Ende, in der Reihenfolge des Zurückstellens.
+        let postponed = later.compactMap { id in result.first { $0.id == id } }
+        return result.filter { !later.contains($0.id) } + postponed
     }
 
     // MARK: Rückgängig
@@ -674,6 +786,7 @@ struct ShoppingView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(T("shop.undo.a11y", undo.name))
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, 20)
         .frame(minHeight: 52)
         .background(
@@ -717,12 +830,15 @@ struct ShoppingView: View {
         Haptics.tick()
         if recordUndo { noteUndo(item) }
         switch item.source {
-        case .line(let line):
-            let matching = checks.filter { $0.key == line.id && calendar.isDate($0.weekStart, inSameDayAs: weekStart) }
-            if matching.isEmpty {
-                context.insert(ShoppingCheck(key: line.id, weekStart: weekStart))
-            } else {
+        case .line(let row):
+            let matching = weekChecks.filter { $0.key == row.full.id }
+            if item.checked {
                 matching.forEach { context.delete($0) }
+            } else if let check = matching.first {
+                // Ein Rest wird nachgekauft: ab jetzt gilt die ganze Menge als besorgt.
+                check.note(row.full)
+            } else {
+                context.insert(ShoppingCheck(line: row.full, weekStart: weekStart))
             }
         case .extra(let extra):
             extra.checked.toggle()
@@ -738,9 +854,22 @@ struct ShoppingView: View {
         Haptics.success()
     }
 
+    private var weekChecks: [ShoppingCheck] {
+        let days = DayKey.week(from: weekStart)
+        return checks.filter { $0.isIn(days) }
+    }
+
+    /// Erledigte Zeilen ausblenden. Der Haken bleibt gemerkt: Sonst stünden berechnete Zeilen gleich wieder offen auf der Liste.
     private func clearDone() {
-        for check in checks where calendar.isDate(check.weekStart, inSameDayAs: weekStart) { context.delete(check) }
+        let done = Set(rows.filter { $0.state == .checked }.map(\.full.id))
+        for check in weekChecks where done.contains(check.key) { check.cleared = true }
         for extra in extras where extra.checked { context.delete(extra) }
+        undo = nil
+        try? context.save()
+    }
+
+    private func showHidden() {
+        for check in weekChecks where check.cleared { check.cleared = false }
         try? context.save()
     }
 }
@@ -781,6 +910,7 @@ struct ShoppingAddSheet: View {
             .onAppear { focused = true }
         }
         .tint(Palette.ink)
+        .interactiveDismissDisabled(!text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         .presentationDetents([.medium, .large])
     }
 

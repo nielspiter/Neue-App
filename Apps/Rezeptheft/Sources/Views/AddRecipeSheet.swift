@@ -13,12 +13,14 @@ struct AddRecipeSheet: View {
     @Environment(CoreServices.self) private var core
     @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Bindable var flow: AddFlow
     @Query private var allRecipes: [SavedRecipe]
     @State private var showScanner = false
     @State private var showPicker = false
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var clipboardHasLink = false
+    @State private var saveFailed = false
     @FocusState private var fieldFocused: Bool
 
     var body: some View {
@@ -30,7 +32,7 @@ struct AddRecipeSheet: View {
                 case .text: textScreen
                 case .review:
                     ReviewRecipeView(draft: $flow.draft, books: $flow.books, dishKey: flow.draftID.uuidString,
-                                     isNew: true, isSaving: flow.busy, onCancel: cancelDraft, onSave: save)
+                                     isNew: true, isSaving: flow.busy, duplicateTitle: flow.duplicateTitle, onCancel: cancelDraft, onSave: save)
                 }
             }
             .screenBg()
@@ -41,6 +43,7 @@ struct AddRecipeSheet: View {
         .tint(Palette.ink)
         .interactiveDismissDisabled(flow.busy)
         .presentationDragIndicator(.visible)
+        .saveFailedAlert(isPresented: $saveFailed)
         .fullScreenCover(isPresented: $showScanner) {
             DocumentScanner { images in
                 showScanner = false
@@ -76,7 +79,7 @@ struct AddRecipeSheet: View {
                         .titleStyle(Typo.dishTitle())
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
-                    RoundIconButton(symbol: "xmark", label: T("common.close"), size: 36) { nav.showAdd = false }
+                    RoundIconButton(symbol: "xmark", label: T("common.close")) { nav.showAdd = false }
                 }
                 .padding(.top, 24)
                 .padding(.bottom, 8)
@@ -234,24 +237,27 @@ struct AddRecipeSheet: View {
             Haptics.tap()
             action()
         } label: {
-            HStack(spacing: 14) {
+            HStack(spacing: typeSize.isAccessibilitySize ? 10 : 14) {
                 Image(systemName: symbol)
                     .font(.system(size: 19, weight: .regular))
                     .foregroundStyle(Palette.ink)
                     .frame(width: 26)
-                Text(title)
-                    .font(Typo.body())
-                    .foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                if let detail {
-                    Text(detail)
-                        .font(Typo.small())
-                        .foregroundStyle(Palette.sub)
-                        .multilineTextAlignment(.trailing)
-                        .lineLimit(2)
+                Adaptive(spacing: 4) {
+                    Text(title)
+                        .font(Typo.body())
+                        .foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                    if let detail {
+                        Text(detail)
+                            .font(Typo.small())
+                            .foregroundStyle(Palette.sub)
+                            .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Palette.sub)
@@ -475,6 +481,8 @@ struct AddRecipeSheet: View {
         flow.books = []
         flow.partial = nil
         flow.error = nil
+        flow.countsAsImport = false
+        flow.duplicateTitle = duplicate(of: draft)
         flow.screen = .review
         Haptics.tap()
     }
@@ -505,7 +513,16 @@ struct AddRecipeSheet: View {
         flow.draft = d
         flow.books = []
         flow.error = nil
+        flow.partial = nil
+        flow.countsAsImport = false
+        flow.duplicateTitle = nil
         flow.screen = .review
+    }
+
+    /// Titel des Rezepts, das schon mit demselben Link gespeichert ist.
+    private func duplicate(of draft: RecipeDraft) -> String? {
+        guard let link = draft.sourceURL else { return nil }
+        return allRecipes.first { recipe in recipe.sourceURL.map { Importer.samePage($0, link) } ?? false }?.title
     }
 
     private func importLink() async {
@@ -568,6 +585,8 @@ struct AddRecipeSheet: View {
             flow.books = []
             flow.error = nil
             flow.partial = nil
+            flow.countsAsImport = true
+            flow.duplicateTitle = duplicate(of: draft)
             flow.screen = .review
             Haptics.success()
         case .failure(let failure):
@@ -590,8 +609,16 @@ struct AddRecipeSheet: View {
         let recipe = SavedRecipe(draft: draft, cookbookIDs: Array(flow.books), id: flow.draftID)
         recipe.apply(draft)
         context.insert(recipe)
-        try? context.save()
-        if draft.origin != "manual" { ImportAllowance.record() }
+        do {
+            try context.save()
+        } catch {
+            // Entwurf bleibt offen, nichts geht verloren.
+            context.delete(recipe)
+            flow.busy = false
+            saveFailed = true
+            return
+        }
+        if flow.countsAsImport { ImportAllowance.record() }
         core.notePositiveMoment()
         Haptics.success()
         flow.reset()

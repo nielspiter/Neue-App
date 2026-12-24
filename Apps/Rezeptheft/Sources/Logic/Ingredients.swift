@@ -52,37 +52,51 @@ enum MeasureUnit: String, Codable, CaseIterable, Sendable {
 
     private static let phraseList: [(String, MeasureUnit)] = [
         ("colheres de sopa", .tbsp), ("colheres de chá", .tsp), ("colher de sopa", .tbsp), ("colher de chá", .tsp),
+        ("colheres (sopa)", .tbsp), ("colheres (chá)", .tsp), ("colher (sopa)", .tbsp), ("colher (chá)", .tsp),
+        ("xícaras de chá", .cup), ("xícara de chá", .cup), ("xícaras (chá)", .cup), ("xícara (chá)", .cup),
         ("cuillères à soupe", .tbsp), ("cuillères à café", .tsp), ("cuillère à soupe", .tbsp), ("cuillère à café", .tsp),
-        ("c. à s.", .tbsp), ("c. à c.", .tsp), ("c. sopa", .tbsp), ("c. chá", .tsp), ("c.s.", .tbsp), ("c.c.", .tsp),
-        ("fl. oz", .floz), ("fl oz", .floz)
+        ("cuillerées à soupe", .tbsp), ("cuillerées à café", .tsp), ("cuillerée à soupe", .tbsp), ("cuillerée à café", .tsp),
+        ("cuil. à soupe", .tbsp), ("cuil. à café", .tsp), ("cuil à soupe", .tbsp), ("cuil à café", .tsp),
+        ("c. à soupe", .tbsp), ("c. à café", .tsp), ("c à soupe", .tbsp), ("c à café", .tsp),
+        ("c. à s.", .tbsp), ("c. à c.", .tsp), ("c.à.s.", .tbsp), ("c.à.c.", .tsp), ("c.à.s", .tbsp), ("c.à.c", .tsp),
+        ("c à s", .tbsp), ("c à c", .tsp),
+        ("cucharadas soperas", .tbsp), ("cucharada sopera", .tbsp), ("cucharaditas de té", .tsp), ("cucharadita de té", .tsp),
+        ("cucchiai da tavola", .tbsp), ("cucchiaio da tavola", .tbsp), ("cucchiaini da tè", .tsp), ("cucchiaino da tè", .tsp),
+        ("c. sopa", .tbsp), ("c. chá", .tsp), ("c.s.", .tbsp), ("c.c.", .tsp),
+        ("fl. oz", .floz), ("fl oz", .floz), ("fluid ounces", .floz), ("fluid ounce", .floz)
+    ]
+
+    /// Maße, die es als eigene Einheit nicht gibt, mit Umrechnung („10 dag“ → 100 g, „1 Pfund“ → 500 g).
+    static let converted: [String: (unit: MeasureUnit, factor: Double)] = [
+        "dag": (.g, 10), "deka": (.g, 10), "dkg": (.g, 10), "pfund": (.g, 500)
     ]
 
     /// Wörter, die als Einheit erkannt werden (klein geschrieben, ohne Punkt). Mehrsprachig, häufigste Formen.
     static let words: [String: MeasureUnit] = {
         var map: [String: MeasureUnit] = [:]
         func add(_ unit: MeasureUnit, _ list: [String]) { for w in list { map[w] = unit } }
-        add(.g, ["g", "gr", "gramm", "gram", "grams", "gramme", "grammes", "gramos", "grammi", "grammen"])
-        add(.kg, ["kg", "kilo", "kilogramm", "kilogram", "kilograms", "kilogramme", "kilos"])
+        add(.g, ["g", "gr", "gramm", "gram", "grams", "gramme", "grammes", "gramos", "grammi", "grammen", "gramy", "gramów", "gramas", "grama"])
+        add(.kg, ["kg", "kilo", "kilogramm", "kilogram", "kilograms", "kilogramme", "kilos", "kilogramy", "kilogramów", "kilogramos", "kilogrammi", "quilo", "quilos"])
         add(.mg, ["mg"])
-        add(.ml, ["ml", "milliliter", "millilitre", "millilitres", "milliliters", "mililitros", "millilitri"])
-        add(.l, ["l", "liter", "litre", "litres", "liters", "litro", "litros", "litri", "litr", "litry"])
+        add(.ml, ["ml", "milliliter", "millilitre", "millilitres", "milliliters", "mililitros", "millilitri", "mililitro", "mililitry", "mililitrów", "millilitro"])
+        add(.l, ["l", "liter", "litre", "litres", "liters", "litro", "litros", "litri", "litr", "litry", "litrów"])
         add(.cl, ["cl"])
         add(.dl, ["dl"])
-        add(.tsp, ["tl", "teelöffel", "tsp", "teaspoon", "teaspoons", "cc", "càc", "cdta", "cucchiaino", "cucchiaini", "theelepel", "tl.", "łyżeczka", "łyżeczki"])
-        add(.tbsp, ["el", "esslöffel", "tbsp", "tbs", "tablespoon", "tablespoons", "cs", "càs", "cda", "cucchiaio", "cucchiai", "eetlepel", "eetlepels", "łyżka", "łyżki", "colher", "colheres"])
-        add(.cup, ["cup", "cups", "tasse", "tassen", "taza", "tazas", "tazza", "kopje", "szklanka", "szklanki", "chávena"])
+        add(.tsp, ["tl", "teelöffel", "tsp", "teaspoon", "teaspoons", "cc", "càc", "cdta", "cucchiaino", "cucchiaini", "theelepel", "tl.", "łyżeczka", "łyżeczki", "cdtas", "cucharadita", "cucharaditas", "theelepels", "theel", "theel.", "łyżeczek", "teel"])
+        add(.tbsp, ["el", "esslöffel", "tbsp", "tbs", "tablespoon", "tablespoons", "cs", "càs", "cda", "cucchiaio", "cucchiai", "eetlepel", "eetlepels", "łyżka", "łyżki", "colher", "colheres", "cdas", "cucharada", "cucharadas", "łyżek", "eetl", "eetl."])
+        add(.cup, ["cup", "cups", "tasse", "tassen", "taza", "tazas", "tazza", "kopje", "szklanka", "szklanki", "chávena", "tasses", "tazze", "kopjes", "szklanek", "chávenas", "xícara", "xícaras"])
         add(.oz, ["oz", "ounce", "ounces"])
         add(.lb, ["lb", "lbs", "pound", "pounds"])
         add(.floz, ["fl oz", "floz"])
-        add(.pinch, ["prise", "prisen", "pinch", "pinches", "pincée", "pizca", "pizzico", "snufje", "szczypta"])
-        add(.clove, ["zehe", "zehen", "clove", "cloves", "gousse", "gousses", "diente", "dientes", "spicchio", "spicchi", "teen", "teentjes", "ząbek", "ząbki", "dente", "dentes"])
-        add(.can, ["dose", "dosen", "can", "cans", "tin", "tins", "boîte", "lata", "latas", "scatola", "blik", "puszka"])
-        add(.bunch, ["bund", "bunch", "bunches", "botte", "manojo", "mazzo", "bos", "pęczek"])
-        add(.pack, ["packung", "packungen", "päckchen", "pck", "pkg", "pack", "packet", "packets", "package", "sachet", "paquete", "sobre", "bustina", "pakje", "zakje", "opakowanie", "paczka", "pacote"])
-        add(.slice, ["scheibe", "scheiben", "slice", "slices", "tranche", "tranches", "rebanada", "fetta", "fette", "plak", "plakken", "plaster", "plastry", "fatia", "fatias"])
-        add(.piece, ["stück", "stk", "stck", "piece", "pieces", "pc", "pcs", "pièce", "pièces", "pieza", "piezas", "pezzo", "pezzi", "stuk", "stuks", "sztuka", "sztuki", "peça"])
-        add(.handful, ["handvoll", "handful", "handfuls", "poignée", "puñado", "manciata", "handje", "garść"])
-        add(.jar, ["glas", "jar", "jars", "bocal", "tarro", "barattolo", "pot", "słoik", "frasco"])
+        add(.pinch, ["prise", "prisen", "pinch", "pinches", "pincée", "pizca", "pizzico", "snufje", "szczypta", "pincées", "pizcas", "pizzichi", "snufjes", "szczypty", "szczypt", "pitada", "pitadas", "msp"])
+        add(.clove, ["zehe", "zehen", "clove", "cloves", "gousse", "gousses", "diente", "dientes", "spicchio", "spicchi", "teen", "teentjes", "ząbek", "ząbki", "dente", "dentes", "teentje", "tenen", "ząbków"])
+        add(.can, ["dose", "dosen", "can", "cans", "tin", "tins", "boîte", "lata", "latas", "scatola", "blik", "puszka", "boîtes", "scatole", "blikken", "blikje", "blikjes", "puszki", "puszek", "bote", "botes"])
+        add(.bunch, ["bund", "bunch", "bunches", "botte", "manojo", "mazzo", "bos", "pęczek", "bottes", "bouquet", "manojos", "mazzi", "mazzetto", "bosje", "bosjes", "pęczki", "pęczków", "maço", "maços"])
+        add(.pack, ["packung", "packungen", "päckchen", "pck", "pkg", "pack", "packet", "packets", "package", "sachet", "paquete", "sobre", "bustina", "pakje", "zakje", "opakowanie", "paczka", "pacote", "pck.", "päckli", "packerl", "packages", "sachets", "paquet", "paquets", "paquetes", "sobres", "bustine", "confezione", "confezioni", "pakjes", "zakjes", "opakowania", "opakowań", "paczki", "paczek", "pacotes", "beutel", "tüte", "tüten"])
+        add(.slice, ["scheibe", "scheiben", "slice", "slices", "tranche", "tranches", "rebanada", "fetta", "fette", "plak", "plakken", "plaster", "plastry", "fatia", "fatias", "rebanadas", "rodaja", "rodajas", "loncha", "lonchas", "plakje", "plakjes", "plastrów", "kromka", "kromki", "kromek"])
+        add(.piece, ["stück", "stk", "stck", "piece", "pieces", "pc", "pcs", "pièce", "pièces", "pieza", "piezas", "pezzo", "pezzi", "stuk", "stuks", "sztuka", "sztuki", "peça", "stücke", "sztuk", "szt", "peças"])
+        add(.handful, ["handvoll", "handful", "handfuls", "poignée", "puñado", "manciata", "handje", "garść", "poignées", "puñados", "manciate", "handjes", "garści", "punhado", "punhados"])
+        add(.jar, ["glas", "jar", "jars", "bocal", "tarro", "barattolo", "pot", "słoik", "frasco", "gläser", "bocaux", "tarros", "barattoli", "vasetto", "vasetti", "pots", "potje", "potjes", "słoika", "słoiki", "słoików", "frascos"])
         return map
     }()
 }
@@ -109,12 +123,38 @@ struct IngredientLine: Equatable, Sendable {
 }
 
 enum IngredientParser {
-    /// Wörter, die eine Menge vage machen („etwas Feta nach Geschmack“).
+    /// Wörter, die eine Menge vage machen („etwas Feta nach Geschmack“). Nur als ganze Wörter.
     static let vagueWords = [
-        "etwas", "nach geschmack", "nach belieben", "optional", "evtl", "eventuell", "einige", "ein paar", "wenig",
-        "to taste", "some", "a few", "as needed", "optional", "à volonté", "un peu", "selon", "al gusto", "un poco",
-        "q.b.", "qb", "naar smaak", "beetje", "do smaku", "trochę", "a gosto", "q.b"
+        "etwas", "nach geschmack", "nach belieben", "nach bedarf", "optional", "evtl", "eventuell", "einige", "ein paar",
+        "ein wenig", "ein bisschen", "wenig",
+        "to taste", "some", "a few", "a little", "as needed", "à volonté", "un peu", "quelques", "selon", "au goût",
+        "al gusto", "un poco", "algunas", "algunos", "un po'", "un po’", "q.b.", "q.b", "qb",
+        "naar smaak", "een beetje", "beetje", "enkele", "do smaku", "trochę", "kilka", "a gosto", "um pouco"
     ]
+
+    private static let vagueRegex: NSRegularExpression? = {
+        let words = vagueWords.sorted { $0.count > $1.count }.map { NSRegularExpression.escapedPattern(for: $0) }
+        let pattern = "(?<![\\p{L}])(?:" + words.joined(separator: "|") + ")(?![\\p{L}])\\.?"
+        return try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive])
+    }()
+
+    /// Beginnt die Zeile mit einem vagen Wort („ein paar Zweige Thymian“)? Dann ist „ein“ keine Eins.
+    static func startsVague(_ text: String) -> Bool {
+        guard let regex = vagueRegex else { return false }
+        let whole = NSRange(text.startIndex..., in: text)
+        return regex.firstMatch(in: text, options: [.anchored], range: whole) != nil
+    }
+
+    static func isVague(_ text: String) -> Bool {
+        guard let regex = vagueRegex else { return false }
+        return regex.firstMatch(in: text, options: [], range: NSRange(text.startIndex..., in: text)) != nil
+    }
+
+    static func removingVague(_ text: String) -> String {
+        guard let regex = vagueRegex else { return text }
+        let whole = NSRange(text.startIndex..., in: text)
+        return regex.stringByReplacingMatches(in: text, options: [], range: whole, withTemplate: " ")
+    }
 
     static let unicodeFractions: [Character: Double] = [
         "½": 0.5, "⅓": 1.0 / 3, "⅔": 2.0 / 3, "¼": 0.25, "¾": 0.75, "⅕": 0.2, "⅛": 0.125, "⅜": 0.375, "⅝": 0.625, "⅞": 0.875, "⅙": 1.0 / 6
@@ -125,46 +165,48 @@ enum IngredientParser {
         "ein": 1, "eine": 1, "einen": 1, "einem": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "halbe": 0.5, "halber": 0.5,
         "a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "half": 0.5,
         "un": 1, "une": 1, "deux": 2, "trois": 3, "uno": 1, "una": 1, "dos": 2, "tres": 3, "due": 2, "tre": 3,
+        "demi": 0.5, "demie": 0.5, "media": 0.5, "medio": 0.5, "mezza": 0.5, "mezzo": 0.5, "meia": 0.5, "meio": 0.5,
+        "halve": 0.5, "pół": 0.5, "anderthalb": 1.5, "eineinhalb": 1.5,
         "een": 1, "twee": 2, "drie": 3, "jeden": 1, "jedna": 1, "dwa": 2, "dwie": 2, "trzy": 3, "um": 1, "uma": 1, "duas": 2
+    ]
+
+    /// „halb“ als zweites Wort: „eine halbe Zwiebel“, „une demi-pomme“, „half an onion“.
+    private static let halfWords: Set<String> = [
+        "halbe", "halber", "halben", "halbes", "half", "demi", "demie", "media", "medio", "mezza", "mezzo", "meia", "meio", "halve", "pół"
     ]
 
     /// Zerlegt eine Zeile. Was nicht erkannt wird, bleibt als Name stehen (nichts geht verloren).
     static func parse(_ input: String) -> IngredientLine {
         let raw = cleanLine(input)
+        let vagueStart = startsVague(raw)
         var rest = Substring(raw)
-        var quantity = readQuantity(&rest)
+        var quantity: Double?
         var unit: MeasureUnit?
 
-        if quantity == nil {
-            // Zahlwort am Anfang („eine Zwiebel“)
-            let (word, after) = firstWord(rest)
-            if let w = word, let n = numberWords[w.lowercased()] {
-                quantity = n
-                rest = after
+        if !vagueStart {
+            quantity = readQuantity(&rest)
+            if let count = quantity, let times = afterTimes(rest) {
+                // „2 x 400 g Tomaten“ → 800 g
+                var second = times
+                if let each = readQuantity(&second) {
+                    quantity = count * each
+                    rest = second
+                }
             }
+            if quantity == nil { quantity = readNumberWords(&rest) }
         }
         // Einheit direkt nach der Zahl („400g“, „400 g“, „2 EL“, „1 fl oz“)
         if quantity != nil {
-            let trimmed = rest.drop(while: { $0 == " " })
-            let lower = trimmed.lowercased()
-            if let match = MeasureUnit.phrases.first(where: { lower.hasPrefix($0.0 + " ") || lower == $0.0 }) {
-                unit = match.1
-                rest = trimmed.dropFirst(match.0.count)
-            } else {
-                let (word, after) = firstWord(trimmed)
-                if let w = word {
-                    let token = w.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".,"))
-                    if let u = MeasureUnit.words[token] {
-                        // „1 l“ ist Liter, aber „a“ allein nicht; Einzelbuchstaben nur g/l.
-                        unit = u
-                        rest = after
-                    }
+            let found = readUnit(&rest)
+            unit = found?.unit
+            if let factor = found?.factor, let q = quantity { quantity = q * factor }
+            if let u = unit {
+                // „2 Dosen à 400 g Tomaten“ → 800 g
+                if u.kind == .count, let q = quantity, let each = readEach(&rest) {
+                    quantity = q * each.quantity
+                    unit = each.unit
                 }
-            }
-            // „von“/„of“ nach der Einheit („2 EL von dem Öl“ selten, „1 cup of flour“ häufig)
-            let (next, afterNext) = firstWord(rest)
-            if unit != nil, let n = next?.lowercased(), ["of", "de", "d'", "di", "van", "do"].contains(n) {
-                rest = afterNext
+                rest = dropConnector(rest)
             }
         }
 
@@ -172,18 +214,88 @@ enum IngredientParser {
         name = name.trimmingCharacters(in: CharacterSet(charactersIn: ",;:-–—•*· "))
         if name.isEmpty { name = raw }
 
-        let lower = raw.lowercased()
-        let vague = vagueWords.contains { lower.contains($0) }
-        // Sicher: Menge erkannt und nicht vage; oder ganz kurze Zutat ohne Menge („Salz“, „Pfeffer“).
-        let shortPlain = quantity == nil && name.split(separator: " ").count <= 3 && !vague
-        let confident = (quantity != nil && !vague) || shortPlain
+        // Sicher: feste Menge erkannt; oder kurze Zutat ohne Menge („Salz“, „Öl zum Braten“).
+        let shortPlain = quantity == nil && !isVague(raw) && name.count <= 45 && name.split(separator: " ").count <= 5
+        let confident = quantity != nil || shortPlain
         return IngredientLine(quantity: quantity, unit: unit, name: name, raw: raw, confident: confident)
+    }
+
+    /// Nach „x“ bzw. „×“ zwischen zwei Zahlen („2 x 400 g“, „2x400g“); sonst nil.
+    private static func afterTimes(_ s: Substring) -> Substring? {
+        let t = s.drop(while: { $0 == " " })
+        guard let sign = t.first, "xX×".contains(sign) else { return nil }
+        let after = t.dropFirst().drop(while: { $0 == " " })
+        guard let digit = after.first, digit.isNumber else { return nil }
+        return after
+    }
+
+    /// Zahlwort am Anfang („eine Zwiebel“, „eine halbe Zwiebel“, „half an onion“).
+    private static func readNumberWords(_ s: inout Substring) -> Double? {
+        let (word, after) = firstWord(s)
+        guard let first = word?.lowercased(), let value = numberWords[first] else { return nil }
+        let (second, afterSecond) = firstWord(after)
+        guard let next = second?.lowercased() else { s = after; return value }
+        if value == 1, halfWords.contains(next) {
+            s = afterSecond
+            return 0.5
+        }
+        s = first == "half" && (next == "a" || next == "an") ? afterSecond : after
+        return value
+    }
+
+    /// Einheit am Anfang des Rests; bei Maßen wie „dag“ mit Umrechnung.
+    private static func readUnit(_ s: inout Substring) -> (unit: MeasureUnit, factor: Double)? {
+        let trimmed = s.drop(while: { $0 == " " })
+        let lower = trimmed.lowercased()
+        if let match = MeasureUnit.phrases.first(where: { lower.hasPrefix($0.0 + " ") || lower == $0.0 }) {
+            s = trimmed.dropFirst(match.0.count)
+            return (match.1, 1)
+        }
+        let (word, after) = firstWord(trimmed)
+        guard let w = word else { return nil }
+        let token = w.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".,"))
+        if let u = MeasureUnit.words[token] {
+            s = after
+            return (u, 1)
+        }
+        if let special = MeasureUnit.converted[token] {
+            s = after
+            return (special.unit, special.factor)
+        }
+        return nil
+    }
+
+    /// „à 400 g“ / „je 400 g“ nach einem Gebinde.
+    private static func readEach(_ s: inout Substring) -> (quantity: Double, unit: MeasureUnit)? {
+        let (word, after) = firstWord(s)
+        guard let w = word?.lowercased(), ["à", "a", "á", "je", "da", "de", "van", "po"].contains(w) else { return nil }
+        var rest = after
+        guard let q = readQuantity(&rest), let found = readUnit(&rest), found.unit.kind != .count else { return nil }
+        s = rest
+        return (q * found.factor, found.unit)
+    }
+
+    /// Bindewörter nach der Einheit („1 cup of flour“, „2 c. à s. d’huile“, „1 colher de sal“).
+    private static let connectors = [
+        "of the ", "of ", "de la ", "de l'", "de l’", "du ", "des ", "de ", "d'", "d’", "di ", "del ", "della ", "dell'", "dell’",
+        "van ", "do ", "da ", "von ", "vom "
+    ]
+
+    private static func dropConnector(_ s: Substring) -> Substring {
+        let t = s.drop(while: { $0 == " " })
+        let lower = t.lowercased()
+        for word in connectors where lower.hasPrefix(word) {
+            let after = t.dropFirst(word.count)
+            if after.contains(where: { $0.isLetter }) { return after }
+        }
+        return t
     }
 
     /// Entfernt Aufzählungszeichen und doppelte Leerzeichen.
     static func cleanLine(_ s: String) -> String {
         var t = s.replacingOccurrences(of: "\u{00A0}", with: " ").trimmingCharacters(in: .whitespacesAndNewlines)
-        while let first = t.first, "-–—•*·▢□☐◦‣⁃".contains(first) {
+        while let first = t.first, "-–—•*·▢□☐◦‣⁃✔✓".contains(first)
+                || (first.unicodeScalars.first?.properties.isEmojiPresentation ?? false) {
             t = String(t.dropFirst()).trimmingCharacters(in: .whitespaces)
         }
         while t.contains("  ") { t = t.replacingOccurrences(of: "  ", with: " ") }
@@ -210,7 +322,9 @@ enum IngredientParser {
                 idx = s.index(after: idx)
             }
             guard sawDigit else { idx = start; return nil }
-            let text = String(s[start..<idx]).replacingOccurrences(of: ",", with: ".")
+            let written = String(s[start..<idx])
+            if let grouped = thousands(written, before: s[idx...]) { return grouped }
+            let text = written.replacingOccurrences(of: ",", with: ".")
             // Bruch „1/2“
             if idx < s.endIndex, s[idx] == "/" {
                 let slash = idx
@@ -234,7 +348,11 @@ enum IngredientParser {
             total = n
             let afterWhole = idx
             skipSpaces()
-            if let f = readFraction() {
+            if let grouped = spacedThousands(n, s[idx...]) {
+                // „1 500 g“ (Frankreich, Polen)
+                total = grouped
+                idx = s.index(idx, offsetBy: 3)
+            } else if let f = readFraction() {
                 total = n + f
             } else if n == n.rounded(), let frac = readNumber(), frac < 1 {
                 total = n + frac // „1 1/2“
@@ -267,6 +385,28 @@ enum IngredientParser {
         return value
     }
 
+    /// „1.500 g“ / „1,500 ml“ sind 1500, „1.500 kg“ und „0.125 l“ bleiben Kommazahlen. Nur bei genau drei Ziffern nach dem Trenner
+    /// und bei Einheiten, bei denen Tausender üblich sind (g, ml, mg, ohne Einheit).
+    static func thousands(_ written: String, before rest: Substring) -> Double? {
+        let parts = written.split(whereSeparator: { $0 == "." || $0 == "," }).map(String.init)
+        guard parts.count == 2, parts[1].count == 3, (1...3).contains(parts[0].count), !parts[0].hasPrefix("0"),
+              let value = Double(parts[0] + parts[1]) else { return nil }
+        var after = rest
+        guard let found = readUnit(&after) else { return value }
+        return [.g, .ml, .mg].contains(found.unit) && found.factor == 1 ? value : nil
+    }
+
+    private static func spacedThousands(_ whole: Double, _ rest: Substring) -> Double? {
+        guard whole >= 1, whole < 100, whole == whole.rounded() else { return nil }
+        let digits = rest.prefix(while: { $0.isASCII && $0.isNumber })
+        guard digits.count == 3, let tail = Double(digits) else { return nil }
+        var after = rest.dropFirst(3)
+        guard let found = readUnit(&after), [.g, .ml].contains(found.unit) else { return nil }
+        // „2 400 g cans tomatoes“ sind zwei Dosen, keine 2400 g.
+        if let next = firstWord(after).0?.lowercased(), MeasureUnit.words[next]?.kind == .count { return nil }
+        return whole * 1000 + tail
+    }
+
     static func firstWord(_ s: Substring) -> (String?, Substring) {
         let t = s.drop(while: { $0 == " " })
         guard !t.isEmpty else { return (nil, t) }
@@ -276,11 +416,8 @@ enum IngredientParser {
 
     /// Schlüssel zum Zusammenzählen: klein, ohne Klammern und Zusätze nach Komma, einfache Einzahl.
     static func key(for name: String) -> String {
-        var t = name.lowercased()
         // Vage Zusätze gehören nicht zum Namen („etwas Feta nach Geschmack“ → „feta“).
-        for phrase in vagueWords.sorted(by: { $0.count > $1.count }) {
-            t = t.replacingOccurrences(of: phrase, with: " ")
-        }
+        var t = removingVague(name.lowercased())
         if let r = t.range(of: "(") { t = String(t[..<r.lowerBound]) }
         if let r = t.range(of: ",") { t = String(t[..<r.lowerBound]) }
         t = t.trimmingCharacters(in: .whitespaces)
@@ -292,7 +429,31 @@ enum IngredientParser {
 
     static let irregular: [String: String] = [
         "eier": "ei", "eggs": "egg", "tomatoes": "tomato", "potatoes": "potato", "leaves": "leaf", "œufs": "œuf",
-        "knives": "knife", "cherries": "cherry", "berries": "berry", "chilies": "chili", "chillies": "chili"
+        "knives": "knife", "cherries": "cherry", "berries": "berry", "chilies": "chili", "chillies": "chili",
+        // Deutsch: Mehrzahl mit Umlaut
+        "äpfel": "apfel", "nüsse": "nuss", "walnüsse": "walnuss", "haselnüsse": "haselnuss", "erdnüsse": "erdnuss",
+        "zehen": "zehe", "knollen": "knolle", "stängel": "stängel",
+        // Italienisch
+        "limoni": "limone", "pomodori": "pomodoro", "cipolle": "cipolla", "carote": "carota", "patate": "patata",
+        "zucchine": "zucchina", "uova": "uovo", "peperoni": "peperone", "melanzane": "melanzana", "mele": "mela",
+        "funghi": "fungo", "arance": "arancia", "scalogni": "scalogno", "finocchi": "finocchio", "porri": "porro",
+        // Polnisch
+        "cytryny": "cytryna", "cytryn": "cytryna", "jajka": "jajko", "jajek": "jajko", "cebule": "cebula", "cebul": "cebula",
+        "pomidory": "pomidor", "pomidorów": "pomidor", "ziemniaki": "ziemniak", "ziemniaków": "ziemniak",
+        "marchewki": "marchewka", "marchewek": "marchewka", "jabłka": "jabłko", "jabłek": "jabłko", "papryki": "papryka",
+        "papryk": "papryka", "ogórki": "ogórek", "ogórków": "ogórek", "cukinie": "cukinia", "cukinii": "cukinia",
+        "pieczarki": "pieczarka", "pieczarek": "pieczarka", "limonki": "limonka", "limonek": "limonka", "banany": "banan",
+        "bananów": "banan", "pomarańcze": "pomarańcza", "czosnku": "czosnek",
+        // Spanisch, Portugiesisch, Französisch, Niederländisch
+        "limones": "limón", "pimientos": "pimiento", "limões": "limão", "feijões": "feijão", "choux": "chou",
+        "poireaux": "poireau", "uien": "ui", "eieren": "ei", "citroenen": "citroen", "citroen": "citroen", "limoenen": "limoen", "limoen": "limoen", "aardappelen": "aardappel",
+        "tomaat": "tomate", "wortelen": "wortel", "bananen": "banane", "banaan": "banane"
+    ]
+
+    /// Knoblauch in einem Wort („3 Knoblauchzehen“, „garlic cloves“): zählt mit „3 Zehen Knoblauch“ zusammen.
+    static let garlicCloves: [String: String] = [
+        "knoblauchzehe": "Knoblauch", "garlic clove": "garlic", "knoflookteentje": "knoflook", "knoflooktee": "knoflook",
+        "knoflooktene": "knoflook"
     ]
 
     /// Sehr einfache Einzahl für DE/EN/FR/ES/IT/NL (genug für „Zitronen“/„Zitrone“, „onions“/„onion“).
@@ -346,6 +507,8 @@ enum ShoppingMerger {
         var groups: [String: [Item]] = [:]
         var order: [String] = []
         for item in items {
+            var item = item
+            item.line = normalized(item.line)
             let k = item.line.key
             if groups[k] == nil { order.append(k) }
             groups[k, default: []].append(item)
@@ -356,6 +519,15 @@ enum ShoppingMerger {
             result.append(contentsOf: mergeGroup(key: k, group))
         }
         return result
+    }
+
+    /// „3 Knoblauchzehen“ → 3 Zehen Knoblauch, damit gleiche Zutaten zusammenfinden.
+    static func normalized(_ line: IngredientLine) -> IngredientLine {
+        guard line.unit == nil, line.quantity != nil, let name = IngredientParser.garlicCloves[line.key] else { return line }
+        var out = line
+        out.unit = .clove
+        out.name = name
+        return out
     }
 
     private static func mergeGroup(key: String, _ group: [Item]) -> [ShoppingLine] {
@@ -471,11 +643,19 @@ enum ShoppingMerger {
 
     /// Mehrzahl bevorzugen, wenn sie vorkommt und die Summe größer als 1 ist („3 Zitronen“).
     private static func displayName(_ lines: [IngredientLine], total: Double?) -> String {
-        let names = lines.map(\.name)
+        let names = lines.map { shoppingName($0.name) }
         if let t = total, t > 1 {
             return names.max { $0.count < $1.count } ?? names[0]
         }
         return names.min { $0.count < $1.count } ?? names[0]
+    }
+
+    /// Name für den Einkauf ohne Zubereitung nach dem Komma („Zwiebel, fein gewürfelt“ → „Zwiebel“). Zusätze mit Zahlen bleiben.
+    static func shoppingName(_ name: String) -> String {
+        guard let comma = name.firstIndex(of: ",") else { return name }
+        let head = name[..<comma].trimmingCharacters(in: .whitespaces)
+        let tail = name[comma...]
+        return head.isEmpty || tail.contains(where: { $0.isNumber }) ? name : head
     }
 
     private static func unique(_ list: [String]) -> [String] {

@@ -31,6 +31,8 @@ struct AddToShoppingSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Query private var staples: [PantryStaple]
     @Query private var listed: [ShoppingRecipe]
+    @Environment(AppNav.self) private var nav
+    @Query private var entries: [PlanEntry]
     @State private var servings: Int
     /// Abgewählte Zeilen (Index in `recipe.ingredients`).
     @State private var off: Set<Int>
@@ -44,7 +46,13 @@ struct AddToShoppingSheet: View {
         _off = State(initialValue: preSkipped)
     }
 
-    private var weekStart: Date { Week.start(of: .now) }
+    private var weekStart: Date { nav.thisWeek }
+
+    /// Steht das Rezept diese Woche auch im Plan? Dann zählen seine Zutaten zweimal.
+    private var planned: Bool {
+        let days = DayKey.week(from: weekStart)
+        return entries.contains { $0.recipeID == recipe.id && days.contains($0.key) }
+    }
 
     private var existing: ShoppingRecipe? {
         ShoppingBuilder.extras(listed, weekStart: weekStart).first { $0.recipeID == recipe.id }
@@ -89,6 +97,15 @@ struct AddToShoppingSheet: View {
                             .foregroundStyle(Palette.sub)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    if planned {
+                        Text(T("tolist.planned"))
+                            .font(Typo.note())
+                            .foregroundStyle(Palette.onTint)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(14)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .softFill(Palette.tint)
+                    }
                     servingsRow
                     ingredientCard
                     if existing != nil {
@@ -109,7 +126,7 @@ struct AddToShoppingSheet: View {
                 Button {
                     save()
                 } label: {
-                    Text(chosenCount == 0 ? T("tolist.none") : T("tolist.add", chosenCount))
+                    Text(chosenCount == 0 ? T("tolist.none") : TN("tolist.add", chosenCount))
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
                 }
@@ -140,7 +157,7 @@ struct AddToShoppingSheet: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Spacer(minLength: 6)
-            RoundIconButton(symbol: "minus", label: T("detail.servings.less"), size: 36) {
+            RoundIconButton(symbol: "minus", label: T("detail.servings.less"), size: 44) {
                 if servings > 1 { servings -= 1; Haptics.tick() }
             }
             Text("\(servings)")
@@ -150,15 +167,16 @@ struct AddToShoppingSheet: View {
                 .minimumScaleFactor(0.6)
                 .frame(width: 40, height: 40)
                 .background(Circle().fill(Palette.accent))
-                .accessibilityLabel(T("common.servings", servings))
-            RoundIconButton(symbol: "plus", label: T("detail.servings.more"), size: 36) {
+                .accessibilityLabel(TN("common.servings", servings))
+            RoundIconButton(symbol: "plus", label: T("detail.servings.more"), size: 44) {
                 if servings < 50 { servings += 1; Haptics.tick() }
             }
         }
         .padding(.leading, 18)
         .padding(.trailing, 8)
         .padding(.vertical, 8)
-        .background(Capsule().fill(Palette.soft))
+        .background(RoundedRectangle(cornerRadius: 30, style: .continuous).fill(Palette.soft))
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private var ingredientCard: some View {
@@ -206,8 +224,7 @@ struct AddToShoppingSheet: View {
                     .minimumScaleFactor(0.6)
                 CheckBox(checked: on, size: 30)
             }
-            .foregroundStyle(Palette.ink)
-            .opacity(on ? 1 : 0.5)
+            .foregroundStyle(on ? Palette.ink : Palette.sub)
             .padding(.vertical, 8)
             .frame(minHeight: 48)
             .contentShape(Rectangle())

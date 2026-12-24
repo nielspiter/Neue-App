@@ -6,6 +6,8 @@ struct RecipeDraft: Equatable, Sendable {
     var sourceURL: String?
     var sourceName: String?
     var servings: Int = 2
+    /// false = die Portionen standen nicht in der Quelle (Prüfansicht bittet um einen Blick darauf).
+    var servingsKnown: Bool = true
     var minutes: Int?
     var ingredients: [String] = []
     var steps: [String] = []
@@ -32,8 +34,8 @@ enum RecipeReader {
         let host = url?.host?.replacingOccurrences(of: "www.", with: "")
         for block in jsonLDBlocks(html) {
             guard let data = block.data(using: .utf8),
-                  let json = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]),
-                  let recipe = findRecipe(json) else { continue }
+                  let parsed = readJSON(data, text: block),
+                  let recipe = findRecipe(parsed) else { continue }
             var draft = Self.draft(from: recipe)
             draft.sourceURL = url?.absoluteString
             draft.sourceName = host
@@ -43,17 +45,9 @@ enum RecipeReader {
             if draft.isUsable { return draft }
         }
         // Kein Rezept-Block: Beschreibung (Bildunterschrift) als Text lesen.
-        let description = metaContent(html, property: "og:description") ?? metaContent(html, name: "description")
-        let title = metaContent(html, property: "og:title") ?? tagContent(html, tag: "title")
-        if let text = description, text.count > 40 {
-            var draft = parseText((title.map { $0 + "\n" } ?? "") + text)
-            draft.sourceURL = url?.absoluteString
-            draft.sourceName = host
-            draft.imageURL = metaContent(html, property: "og:image")
-            draft.origin = isSocial(host) ? "social" : "web"
-            if let t = title, !t.isEmpty { draft.title = cleanTitle(t) }
-            if draft.isUsable { return draft }
-        }
+        guard let text = pageText(html, host: host), text.count > 40 else { return nil }
+        let draft = pageDraft(html, text: text, url: url, host: host)
+        if draft.isUsable && !draft.ingredients.isEmpty { return draft }
         return nil
     }
 
@@ -61,21 +55,76 @@ enum RecipeReader {
     /// (als Zutaten/Schritte gelesen; sonst jede Zeile als Schritt). Für „Trotzdem prüfen“.
     static func partialHTML(_ html: String, url: URL?) -> RecipeDraft {
         let host = url?.host?.replacingOccurrences(of: "www.", with: "")
-        let title = metaContent(html, property: "og:title") ?? tagContent(html, tag: "title")
-        let description = metaContent(html, property: "og:description") ?? metaContent(html, name: "description")
+        let text = pageText(html, host: host) ?? ""
+        var draft = pageDraft(html, text: text, url: url, host: host)
+        if draft.ingredients.isEmpty && draft.steps.isEmpty { draft.steps = textLines(text) }
+        return draft
+    }
+
+    /// Entwurf aus dem Fließtext einer Seite. Bei Beiträgen (Instagram, TikTok, YouTube) steht der Titel in der Bildunterschrift.
+    private static func pageDraft(_ html: String, text: String, url: URL?, host: String?) -> RecipeDraft {
+        let social = isSocial(host)
+        let pageTitle = metaContent(html, property: "og:title") ?? tagContent(html, tag: "title")
+        let useTitle = !social || (host ?? "").contains("youtu")
+        let title = useTitle ? pageTitle.map { cleanPageTitle($0) } : nil
         var draft = RecipeDraft()
-        if let text = description, !text.isEmpty {
-            draft = parseText((title.map { $0 + "\n" } ?? "") + text)
-            if draft.ingredients.isEmpty && draft.steps.isEmpty {
-                draft.steps = textLines(text)
-            }
-        }
-        draft.title = title.map { cleanTitle($0) } ?? ""
+        if !text.isEmpty { draft = parseText((title.map { $0 + "\n" } ?? "") + text) }
+        if let title, !title.isEmpty { draft.title = title }
         draft.sourceURL = url?.absoluteString
         draft.sourceName = host
         draft.imageURL = metaContent(html, property: "og:image")
-        draft.origin = isSocial(host) ? "social" : "web"
+        draft.origin = social ? "social" : "web"
         return draft
+    }
+
+    /// Text einer Seite: bei YouTube und TikTok die vollständige Beschreibung aus den Seitendaten, sonst die Kurzbeschreibung;
+    /// bei Instagram ohne den Vorsatz „123 likes, 4 comments - name on …:“.
+    static func pageText(_ html: String, host: String?) -> String? {
+        let h = host ?? ""
+        let meta = metaContent(html, property: "og:description") ?? metaContent(html, name: "description")
+        if h.contains("youtu"), let full = jsonString(html, key: "shortDescription"), full.count > (meta?.count ?? 0) { return full }
+        if h.contains("tiktok"), let full = jsonString(html, key: "desc"), full.count > (meta?.count ?? 0) { return full }
+        guard let text = meta else { return nil }
+        return isSocial(host) ? caption(text) : text
+    }
+
+    /// „1.234 likes, 5 comments - name on May 1, 2026: "Zitronenpasta …"“ → nur die Bildunterschrift.
+    static func caption(_ text: String) -> String {
+        guard let open = text.range(of: #":\s*["“„]"#, options: .regularExpression),
+              text.distance(from: text.startIndex, to: open.lowerBound) < 160 else { return text }
+        var inner = String(text[open.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
+        if inner.hasSuffix(".") , let last = inner.dropLast().last, "\"”“".contains(last) { inner = String(inner.dropLast()) }
+        if let last = inner.last, "\"”“".contains(last) { inner = String(inner.dropLast()) }
+        return inner.isEmpty ? text : inner
+    }
+
+    /// Textwert aus eingebetteten Seitendaten, z. B. "shortDescription":"…" (mit den üblichen Umschreibungen \n, \").
+    static func jsonString(_ html: String, key: String) -> String? {
+        guard let start = html.range(of: "\"\(key)\":\"") else { return nil }
+        var raw = ""
+        var escaped = false
+        for ch in html[start.upperBound...].prefix(20_000) {
+            if escaped { raw.append(ch); escaped = false; continue }
+            if ch == "\\" { raw.append(ch); escaped = true; continue }
+            if ch == "\"" {
+                guard let data = "\"\(raw)\"".data(using: .utf8),
+                      let value = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) as? String else { return nil }
+                return value.isEmpty ? nil : value
+            }
+            raw.append(ch)
+        }
+        return nil
+    }
+
+    /// Liest einen Datenblock; manche Seiten schreiben echte Zeilenumbrüche in die Texte, dann noch einmal ohne Steuerzeichen.
+    private static func readJSON(_ data: Data, text: String) -> Any? {
+        if let json = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) { return json }
+        let plain = String(text.map { ch -> Character in
+            guard let first = ch.unicodeScalars.first, first.value < 0x20 else { return ch }
+            return " "
+        })
+        guard let cleaned = plain.data(using: .utf8) else { return nil }
+        return try? JSONSerialization.jsonObject(with: cleaned, options: [.fragmentsAllowed])
     }
 
     /// Nicht leere Zeilen eines Textes (höchstens 40), z. B. als Schritte zum Nachbearbeiten.
@@ -100,7 +149,11 @@ enum RecipeReader {
         while let open = html.range(of: "application/ld+json", options: .caseInsensitive, range: search..<html.endIndex),
               let tagEnd = html.range(of: ">", range: open.upperBound..<html.endIndex),
               let close = html.range(of: "</script>", options: .caseInsensitive, range: tagEnd.upperBound..<html.endIndex) {
-            out.append(String(html[tagEnd.upperBound..<close.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines))
+            var block = String(html[tagEnd.upperBound..<close.lowerBound])
+            for wrapper in ["//<![CDATA[", "<![CDATA[", "//]]>", "]]>", "<!--", "-->"] {
+                block = block.replacingOccurrences(of: wrapper, with: "")
+            }
+            out.append(block.trimmingCharacters(in: .whitespacesAndNewlines))
             search = close.upperBound
         }
         return out
@@ -127,15 +180,23 @@ enum RecipeReader {
 
     static func draft(from r: [String: Any]) -> RecipeDraft {
         var d = RecipeDraft()
-        d.title = cleanTitle(decodeEntities(string(r["name"]) ?? string(r["headline"]) ?? ""))
-        d.ingredients = strings(r["recipeIngredient"] ?? r["ingredients"]).map { decodeEntities(stripTags($0)) }
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
-        d.steps = instructions(r["recipeInstructions"]).map { decodeEntities(stripTags($0)) }
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
-        d.servings = servings(r["recipeYield"] ?? r["yield"]) ?? 2
+        d.title = shortTitle(decodeEntities(string(r["name"]) ?? string(r["headline"]) ?? ""))
+        d.ingredients = strings(r["recipeIngredient"] ?? r["ingredients"]).map { plainLine($0) }
+            .filter { !$0.isEmpty }
+        d.steps = instructions(r["recipeInstructions"]).map { plainLine($0) }
+            .filter { !$0.isEmpty }
+        let yield = servings(r["recipeYield"] ?? r["yield"])
+        d.servings = yield ?? 2
+        d.servingsKnown = yield != nil
         d.minutes = minutes(string(r["totalTime"])) ?? sumMinutes(string(r["prepTime"]), string(r["cookTime"]))
         d.imageURL = image(r["image"])
         return d
+    }
+
+    /// Text ohne Auszeichnung in einer Zeile.
+    private static func plainLine(_ s: String) -> String {
+        let text = stripTags(decodeEntities(s)).replacingOccurrences(of: "\n", with: " ")
+        return IngredientParser.cleanLine(text)
     }
 
     static func string(_ v: Any?) -> String? {
@@ -182,7 +243,13 @@ enum RecipeReader {
 
     /// ISO-8601-Dauer „PT1H15M“ → 75.
     static func minutes(_ iso: String?) -> Int? {
-        guard let s = iso?.uppercased(), s.hasPrefix("P") else { return nil }
+        guard let raw = iso, !raw.isEmpty else { return nil }
+        let s = raw.uppercased()
+        guard s.hasPrefix("P") else {
+            // Manche Seiten schreiben „30 Minuten“ statt der genormten Form.
+            let seconds = StepTimes.find(in: raw).map(\.seconds).reduce(0, +)
+            return seconds >= 60 ? seconds / 60 : nil
+        }
         var total = 0
         var number = ""
         var inTime = false
@@ -215,17 +282,55 @@ enum RecipeReader {
     }
 
     static func metaContent(_ html: String, property: String? = nil, name: String? = nil) -> String? {
-        let attr = property != nil ? "property=\"\(property!)\"" : "name=\"\(name!)\""
-        guard let r = html.range(of: attr, options: .caseInsensitive) else { return nil }
-        // Ganzes <meta …>-Tag um den Treffer suchen, dann content="…" lesen.
-        let start = html[..<r.lowerBound].range(of: "<meta", options: [.caseInsensitive, .backwards])?.lowerBound ?? r.lowerBound
-        guard let end = html.range(of: ">", range: r.upperBound..<html.endIndex)?.upperBound else { return nil }
-        let tag = String(html[start..<end])
-        guard let c = tag.range(of: "content=\"") else { return nil }
-        let rest = tag[c.upperBound...]
-        guard let q = rest.firstIndex(of: "\"") else { return nil }
-        let value = decodeEntities(String(rest[..<q])).trimmingCharacters(in: .whitespacesAndNewlines)
-        return value.isEmpty ? nil : value
+        guard let wanted = (property ?? name)?.lowercased() else { return nil }
+        var search = html.startIndex
+        while let open = html.range(of: "<meta", options: .caseInsensitive, range: search..<html.endIndex) {
+            let tag = tagBody(html, from: open.upperBound)
+            search = tag.end
+            let attributes = tagAttributes(tag.text)
+            guard attributes["property"]?.lowercased() == wanted || attributes["name"]?.lowercased() == wanted,
+                  let content = attributes["content"] else { continue }
+            let value = decodeEntities(content).trimmingCharacters(in: .whitespacesAndNewlines)
+            if !value.isEmpty { return value }
+        }
+        return nil
+    }
+
+    /// Text eines Tags bis zum schließenden „>“ (ein „>“ in Anführungszeichen zählt nicht).
+    private static func tagBody(_ html: String, from start: String.Index) -> (text: String, end: String.Index) {
+        var quote: Character?
+        var idx = start
+        while idx < html.endIndex {
+            let ch = html[idx]
+            if let q = quote {
+                if ch == q { quote = nil }
+            } else if ch == "\"" || ch == "'" {
+                quote = ch
+            } else if ch == ">" {
+                return (String(html[start..<idx]), html.index(after: idx))
+            }
+            idx = html.index(after: idx)
+        }
+        // Kein sauberes Ende (kaputtes Anführungszeichen): beim nächsten Tag weitersuchen.
+        return ("", start)
+    }
+
+    private static let attributeRegex = try? NSRegularExpression(
+        pattern: "([A-Za-z:_-]+)\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s\"'>]+))", options: [])
+
+    private static func tagAttributes(_ tag: String) -> [String: String] {
+        guard let regex = attributeRegex, !tag.isEmpty else { return [:] }
+        var out: [String: String] = [:]
+        for match in regex.matches(in: tag, options: [], range: NSRange(tag.startIndex..., in: tag)) {
+            guard let nameRange = Range(match.range(at: 1), in: tag) else { continue }
+            for group in 2...4 {
+                if let valueRange = Range(match.range(at: group), in: tag) {
+                    out[tag[nameRange].lowercased()] = String(tag[valueRange])
+                    break
+                }
+            }
+        }
+        return out
     }
 
     static func tagContent(_ html: String, tag: String) -> String? {
@@ -236,120 +341,351 @@ enum RecipeReader {
         return value.isEmpty ? nil : value
     }
 
+    /// Entfernt Tags. Ein einzelnes „<“ („< 5 Minuten“) ist kein Tag und bleibt stehen.
     static func stripTags(_ s: String) -> String {
+        guard s.contains("<") else { return s }
         var out = ""
-        var inTag = false
-        for ch in s {
-            if ch == "<" { inTag = true; continue }
-            if ch == ">" { inTag = false; continue }
-            if !inTag { out.append(ch) }
+        var idx = s.startIndex
+        while idx < s.endIndex {
+            let ch = s[idx]
+            let next = s.index(after: idx)
+            if ch == "<", next < s.endIndex, s[next].isLetter || s[next] == "/" || s[next] == "!",
+               let close = s[next...].firstIndex(of: ">") {
+                let name = s[next..<close].drop(while: { $0 == "/" }).prefix(while: { $0.isLetter || $0.isNumber }).lowercased()
+                if ["br", "p", "li", "ul", "ol", "div", "td", "tr"].contains(name) { out.append(" ") }
+                idx = s.index(after: close)
+                continue
+            }
+            out.append(ch)
+            idx = next
         }
         return out
     }
 
+    private static let named: [String: String] = [
+        "amp": "&", "quot": "\"", "apos": "'", "lt": "<", "gt": ">", "nbsp": " ", "shy": "", "bull": "•", "middot": "·",
+        "frac12": "½", "frac14": "¼", "frac34": "¾", "frac13": "⅓", "frac23": "⅔", "deg": "°", "times": "×", "frasl": "/",
+        "ndash": "–", "mdash": "—", "hellip": "…", "rsquo": "’", "lsquo": "‘", "rdquo": "”", "ldquo": "“", "bdquo": "„",
+        "sbquo": "‚", "laquo": "«", "raquo": "»", "euro": "€",
+        "auml": "ä", "ouml": "ö", "uuml": "ü", "Auml": "Ä", "Ouml": "Ö", "Uuml": "Ü", "szlig": "ß",
+        "eacute": "é", "egrave": "è", "ecirc": "ê", "euml": "ë", "agrave": "à", "aacute": "á", "acirc": "â", "atilde": "ã",
+        "aring": "å", "aelig": "æ", "oelig": "œ", "ccedil": "ç", "ntilde": "ñ", "iacute": "í", "igrave": "ì", "icirc": "î",
+        "iuml": "ï", "oacute": "ó", "ograve": "ò", "ocirc": "ô", "otilde": "õ", "uacute": "ú", "ugrave": "ù", "ucirc": "û",
+        "Eacute": "É", "Egrave": "È", "Agrave": "À", "Ccedil": "Ç"
+    ]
+
+    private static let entityRegex = try? NSRegularExpression(pattern: "&(#[xX]?[0-9a-fA-F]{1,7}|[A-Za-z]{2,8}[0-9]{0,2});", options: [])
+
+    /// Wandelt Umschreibungen wie „&auml;“ um; doppelt umgeschriebene Texte („&amp;frac12;“) brauchen einen zweiten Durchgang.
     static func decodeEntities(_ s: String) -> String {
-        guard s.contains("&") else { return s }
-        var t = s
-        let named = ["&amp;": "&", "&quot;": "\"", "&#39;": "'", "&apos;": "'", "&lt;": "<", "&gt;": ">", "&nbsp;": " ",
-                     "&frac12;": "½", "&frac14;": "¼", "&frac34;": "¾", "&deg;": "°", "&ndash;": "–", "&mdash;": "—", "&hellip;": "…",
-                     "&auml;": "ä", "&ouml;": "ö", "&uuml;": "ü", "&Auml;": "Ä", "&Ouml;": "Ö", "&Uuml;": "Ü", "&szlig;": "ß",
-                     "&eacute;": "é", "&egrave;": "è", "&agrave;": "à", "&ccedil;": "ç", "&ntilde;": "ñ", "&rsquo;": "’", "&lsquo;": "‘",
-                     "&rdquo;": "”", "&ldquo;": "“"]
-        for (k, v) in named { t = t.replacingOccurrences(of: k, with: v) }
-        // Zahlen-Entities &#8217; und &#x2019;
-        while let r = t.range(of: "&#") {
-            guard let semi = t[r.upperBound...].firstIndex(of: ";"), t.distance(from: r.upperBound, to: semi) <= 7 else { break }
-            let body = t[r.upperBound..<semi]
-            let code: UInt32? = body.hasPrefix("x") || body.hasPrefix("X") ? UInt32(body.dropFirst(), radix: 16) : UInt32(body)
-            let replacement = code.flatMap(Unicode.Scalar.init).map { String(Character($0)) } ?? ""
-            t.replaceSubrange(r.lowerBound...semi, with: replacement)
-        }
-        return t
+        let once = decodeOnce(s)
+        return once == s ? s : decodeOnce(once)
     }
 
-    /// Entfernt Zusätze wie „ | Seitenname“ oder „ - Rezept“ am Titelende.
-    static func cleanTitle(_ s: String) -> String {
+    private static func decodeOnce(_ s: String) -> String {
+        guard s.contains("&"), let regex = entityRegex else { return s }
+        var out = ""
+        var last = s.startIndex
+        for match in regex.matches(in: s, options: [], range: NSRange(s.startIndex..., in: s)) {
+            guard let whole = Range(match.range, in: s), let bodyRange = Range(match.range(at: 1), in: s) else { continue }
+            let body = String(s[bodyRange])
+            var replacement: String?
+            if body.hasPrefix("#") {
+                let digits = body.dropFirst()
+                let code: UInt32?
+                if digits.hasPrefix("x") || digits.hasPrefix("X") {
+                    code = UInt32(digits.dropFirst(), radix: 16)
+                } else {
+                    code = UInt32(digits)
+                }
+                replacement = code.flatMap { Unicode.Scalar($0) }.map { String(Character($0)) }
+            } else {
+                replacement = named[body]
+            }
+            guard let text = replacement else { continue }
+            out += s[last..<whole.lowerBound]
+            out += text
+            last = whole.upperBound
+        }
+        out += s[last...]
+        return out
+    }
+
+    /// Seitentitel ohne Zusätze wie „ | Seitenname“ oder „ - Rezept“ am Ende (nur für Titel ganzer Webseiten).
+    static func cleanPageTitle(_ s: String) -> String {
         var t = s.trimmingCharacters(in: .whitespacesAndNewlines)
         for sep in [" | ", " – ", " - ", " — "] {
             if let r = t.range(of: sep, options: .backwards), t.distance(from: t.startIndex, to: r.lowerBound) >= 6 {
                 t = String(t[..<r.lowerBound])
             }
         }
-        if t.count > 90 { t = String(t.prefix(90)).trimmingCharacters(in: .whitespaces) + "…" }
-        return t
+        return shortTitle(t)
+    }
+
+    /// Rezeptname wie geschrieben, nur auf eine brauchbare Länge gekürzt.
+    static func shortTitle(_ s: String) -> String {
+        let t = IngredientParser.cleanLine(s.replacingOccurrences(of: "\n", with: " "))
+        return t.count > 90 ? String(t.prefix(90)).trimmingCharacters(in: .whitespaces) + "…" : t
     }
 
     // MARK: Text (eingefügt, Bildunterschrift, Texterkennung)
 
-    static let ingredientHeaders = ["zutaten", "ingredients", "ingrédients", "ingredientes", "ingredienti", "ingrediënten", "składniki", "für den teig", "für die soße"]
-    static let stepHeaders = ["zubereitung", "anleitung", "so geht's", "so gehts", "instructions", "method", "directions", "steps", "préparation",
-                              "preparación", "elaboración", "preparazione", "procedimento", "bereiding", "werkwijze", "przygotowanie", "modo de preparo",
-                              "modo de preparação"]
+    static let ingredientHeaders = [
+        "zutaten", "zutatenliste", "ingredients", "ingrédients", "ingredientes", "ingredienti", "ingrediënten", "składniki",
+        "du brauchst", "sie brauchen", "you need", "you will need"
+    ]
+    static let stepHeaders = [
+        "zubereitung", "anleitung", "so geht's", "so gehts", "so geht’s", "so wird's gemacht", "so wird’s gemacht", "schritte",
+        "instructions", "method", "directions", "steps", "preparation", "how to make it",
+        "préparation", "étapes", "instructions de préparation", "réalisation", "preparación", "elaboración", "instrucciones", "pasos",
+        "preparazione", "procedimento", "istruzioni", "bereiding", "bereidingswijze", "werkwijze", "przygotowanie",
+        "sposób przygotowania", "wykonanie", "modo de preparo", "modo de preparação", "preparação", "instruções"
+    ]
 
-    /// Liest Titel, Zutaten und Schritte aus freiem Text. Mit Überschriften („Zutaten“, „Zubereitung“) genau,
-    /// sonst nach Form: kurze Zeilen mit Menge → Zutat, längere Sätze → Schritt.
-    static func parseText(_ text: String) -> RecipeDraft {
+    private enum Section { case none, ingredients, steps }
+
+    /// Überschrift „Zutaten …“ bzw. „Zubereitung …“ und der Text, der in derselben Zeile nach dem Doppelpunkt folgt.
+    private static func header(_ line: String) -> (section: Section, rest: String)? {
+        let lower = line.lowercased()
+        for (section, words) in [(Section.ingredients, ingredientHeaders), (Section.steps, stepHeaders)] {
+            for word in words where lower.hasPrefix(word) {
+                let after = String(line.dropFirst(word.count))
+                let plain = after.trimmingCharacters(in: CharacterSet(charactersIn: ":.! "))
+                if plain.isEmpty { return (section, "") }
+                if after.trimmingCharacters(in: .whitespaces).hasPrefix(":") { return (section, plain) }
+                if after.hasPrefix(" "), line.count < 40 || line.hasSuffix(":") { return (section, "") }
+            }
+        }
+        return nil
+    }
+
+    /// Liest Titel, Zutaten und Schritte aus freiem Text. Mit Überschriften („Zutaten“, „Zubereitung“) genau, sonst nach Form.
+    /// Nichts geht still verloren: was nicht erkannt wird, steht vor dem ersten Schritt bei den Zutaten, danach bei den Schritten.
+    /// `wrapped`: Text aus einem Bild; umbrochene Zeilen eines Schritts werden wieder zusammengefügt.
+    static func parseText(_ text: String, wrapped: Bool = false) -> RecipeDraft {
         var d = RecipeDraft()
         d.origin = "text"
-        var lines = text.replacingOccurrences(of: "\r", with: "\n").components(separatedBy: "\n")
+        d.servingsKnown = false
+        var lines = text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+            .replacingOccurrences(of: "\u{2028}", with: "\n").components(separatedBy: "\n")
             .map { IngredientParser.cleanLine($0) }
-        // Bildunterschriften trennen Zutaten oft mit „•“ oder „-“ in einer Zeile: aufteilen.
+        // Bildunterschriften trennen Zutaten oft mit „•“ in einer Zeile: aufteilen.
         lines = lines.flatMap { line -> [String] in
             let parts = line.components(separatedBy: " • ")
             return parts.count > 2 ? parts.map { IngredientParser.cleanLine($0) } : [line]
         }
-        lines = lines.filter { !$0.isEmpty && !$0.hasPrefix("#") }
-        guard !lines.isEmpty else { return d }
+        // „… Zutaten: 200 g Mehl … Zubereitung: …“ in einer Zeile: vor jeder Überschrift umbrechen.
+        lines = lines.flatMap { splitAtHeaders($0) }.filter { !$0.isEmpty && !$0.hasPrefix("#") }
 
-        enum Section { case none, ingredients, steps }
+        let hasStepHeader = lines.contains { header($0)?.section == .steps }
         var section = Section.none
-        var sawHeaders = false
-        var titleSet = false
+        var minutesParts = 0
+        /// Zwischenüberschrift in der Zubereitung („Für die Soße:“) steht vor dem nächsten Schritt.
+        var pendingHead: String?
+
+        func addStep(_ line: String) {
+            let step = stripStepNumber(line)
+            guard !step.isEmpty else { return }
+            if let head = pendingHead {
+                d.steps.append(head + " " + step)
+                pendingHead = nil
+            } else if wrapped, !startsNumbered(line), let last = d.steps.last, let joined = joinWrapped(last, step) {
+                d.steps[d.steps.count - 1] = joined
+            } else {
+                d.steps.append(step)
+            }
+        }
+
         for line in lines {
-            let lower = line.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ":.! "))
-            if ingredientHeaders.contains(where: { lower == $0 || lower.hasPrefix($0 + " ") && lower.count < 40 }) {
-                section = .ingredients; sawHeaders = true; continue
-            }
-            if stepHeaders.contains(where: { lower == $0 || lower.hasPrefix($0 + " ") && lower.count < 40 }) {
-                section = .steps; sawHeaders = true; continue
-            }
-            if let servings = servingsHint(lower) {
-                d.servings = servings
-                if section == .none { continue }
-            }
-            if !titleSet, section == .none {
-                d.title = cleanTitle(line)
-                titleSet = true
+            if section != .steps, let time = timeHint(line) {
+                if time.total { d.minutes = time.minutes; minutesParts = -1 }
+                else if minutesParts >= 0 { minutesParts += time.minutes; d.minutes = minutesParts }
                 continue
             }
+            if section != .steps, let n = servingsHint(line.lowercased()), saysServings(line) {
+                d.servings = n
+                d.servingsKnown = true
+                if isOnlyServings(line), header(line) == nil { continue }
+            }
+            if let head = header(line) {
+                section = head.section
+                pendingHead = nil
+                if !head.rest.isEmpty {
+                    if section == .steps { addStep(head.rest) }
+                    else if !isOnlyServings(head.rest) { d.ingredients += splitInline(head.rest) }
+                }
+                continue
+            }
+            if d.title.isEmpty, section == .none, IngredientParser.parse(line).unit == nil {
+                d.title = shortTitle(line)
+                if line.count <= 90 { continue } // sonst steht im Titel nur der Anfang: ganze Zeile unten behalten
+            }
+            let isHead = line.count < 40 && (line.hasSuffix(":") || isSubhead(line))
             switch section {
-            case .ingredients: d.ingredients.append(line)
-            case .steps: d.steps.append(stripStepNumber(line))
-            case .none:
-                if looksLikeIngredient(line) { d.ingredients.append(line) }
-                else if line.count > 25 { d.steps.append(stripStepNumber(line)) }
+            case .ingredients, .none:
+                if startsNumbered(line) {
+                    let rest = stripStepNumber(line)
+                    if IngredientParser.parse(rest).unit != nil {
+                        d.ingredients.append(rest)
+                    } else {
+                        if section == .ingredients || !d.ingredients.isEmpty { section = .steps }
+                        addStep(line)
+                    }
+                } else if isHead {
+                    continue // „Für den Teig:“ gliedert nur
+                } else if isSentence(line, loose: section == .none && !d.ingredients.isEmpty) {
+                    if !d.ingredients.isEmpty { section = .steps }
+                    addStep(line)
+                } else if wrapped, let last = d.ingredients.last, continuesIngredient(last, line) {
+                    d.ingredients[d.ingredients.count - 1] = last + " " + line
+                } else {
+                    d.ingredients.append(line)
+                }
+            case .steps:
+                if isHead { pendingHead = line } else if looksLikeIngredient(line) && !hasStepHeader {
+                    d.ingredients.append(line)
+                } else {
+                    addStep(line)
+                }
             }
         }
-        if !sawHeaders {
-            // Ohne Überschriften: Zeilen nach dem ersten Schritt, die wie Zutaten aussehen, bleiben Zutaten.
-            d.steps = d.steps.filter { !$0.isEmpty }
-        }
+        if let head = pendingHead { d.steps.append(head) }
         if d.title.isEmpty { d.title = T("draft.untitled") }
         return d
     }
 
-    /// „für 4 Personen“, „4 Portionen“, „serves 4“, „4 servings“ → 4
-    static func servingsHint(_ lower: String) -> Int? {
-        let markers = ["portion", "personen", "person", "serves", "servings", "serving", "personnes", "raciones", "porzioni", "persone", "personas", "porcje", "porções", "personen"]
-        guard markers.contains(where: { lower.contains($0) }), lower.count < 40 else { return nil }
-        let n = lower.split(whereSeparator: { !$0.isNumber }).first.flatMap { Int($0) }
-        return n.map { min(max($0, 1), 50) }
+    /// „Für den Teig“, „For the sauce“ ohne Doppelpunkt.
+    private static func isSubhead(_ line: String) -> Bool {
+        let lower = line.lowercased()
+        let starts = ["für den ", "für die ", "für das ", "for the ", "pour la ", "pour le ", "per la ", "per il ", "para la ", "para el ",
+                      "para o ", "para a ", "voor de ", "voor het "]
+        return starts.contains { lower.hasPrefix($0) } && line.split(separator: " ").count <= 4
+            && !line.contains(where: { $0.isNumber || $0 == "." })
     }
 
-    static func looksLikeIngredient(_ line: String) -> Bool {
-        guard line.count <= 60 else { return false }
+    private static let headerBreak: NSRegularExpression? = {
+        let words = (ingredientHeaders + stepHeaders).sorted { $0.count > $1.count }
+            .map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
+        return try? NSRegularExpression(pattern: "\\s+(?=(?:" + words + ")\\s*:)", options: [.caseInsensitive])
+    }()
+
+    private static func splitAtHeaders(_ line: String) -> [String] {
+        guard line.contains(":"), let regex = headerBreak else { return [line] }
+        let whole = NSRange(line.startIndex..., in: line)
+        return regex.stringByReplacingMatches(in: line, options: [], range: whole, withTemplate: "\n")
+            .components(separatedBy: "\n")
+    }
+
+    /// „200 g Mehl, 3 Eier, 1 Prise Salz“ in einer Zeile → drei Zutaten (nur an Kommas, nach denen eine neue Menge beginnt).
+    static func splitInline(_ text: String) -> [String] {
+        let marked = text.replacingOccurrences(of: #"[,;]\s+(?=[\d½¼¾⅓⅔])"#, with: "\n", options: .regularExpression)
+        return marked.components(separatedBy: "\n").map { IngredientParser.cleanLine($0) }.filter { !$0.isEmpty }
+    }
+
+    /// „1.“, „2)“, „Schritt 3“ am Zeilenanfang.
+    static func startsNumbered(_ line: String) -> Bool {
+        line.range(of: #"^(?:(?:schritt|step|étape|paso|passo|stap|krok)\s+)?\d{1,2}\s?[.):](?:\s|$)"#,
+                   options: [.regularExpression, .caseInsensitive]) != nil
+            || line.range(of: #"^(?:schritt|step|étape|paso|passo|stap|krok)\s+\d{1,2}\b"#,
+                          options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
+    /// Ein ganzer Satz (Schritt) statt einer Zutat. `loose`: ohne Überschriften, nach den Zutaten, reicht schon ein längerer Satz.
+    static func isSentence(_ line: String, loose: Bool = false) -> Bool {
         let parsed = IngredientParser.parse(line)
-        return parsed.quantity != nil && !line.hasSuffix(".")
+        guard parsed.unit == nil, parsed.quantity == nil else { return line.count > 110 }
+        let words = line.split(separator: " ").count
+        if let last = line.last, ".!".contains(last), words > 3, line.count > 25 { return true }
+        return line.count > 60 || (loose && line.count > 25 && words > 5)
+    }
+
+    /// Umbrochene Zeile an den vorigen Schritt hängen; nil, wenn dort schon ein Satz zu Ende ist.
+    static func joinWrapped(_ last: String, _ next: String) -> String? {
+        guard let end = last.last, !".!?:".contains(end) else { return nil }
+        if end == "-", let first = next.first, first.isLowercase { return String(last.dropLast()) + next }
+        return last + " " + next
+    }
+
+    private static func continuesIngredient(_ last: String, _ line: String) -> Bool {
+        guard let first = line.first, IngredientParser.parse(line).quantity == nil else { return false }
+        let openBracket = last.filter { $0 == "(" }.count > last.filter { $0 == ")" }.count
+        return openBracket || last.hasSuffix(",") || (first.isLowercase && last.count > 18)
+    }
+
+    private static let servingWords: Set<String> = [
+        "portion", "portionen", "port", "personen", "person", "pers", "leute", "serves", "servings", "serving", "people", "persons", "portions",
+        "personnes", "personne", "parts", "raciones", "ración", "porciones", "personas", "comensales", "porzioni", "porzione", "persone",
+        "porcje", "porcji", "porcja", "osób", "osoby", "osoba", "porções", "porção", "doses", "pessoas", "porties", "portie"
+    ]
+
+    private static let servingFillers: Set<String> = [
+        "für", "for", "pour", "para", "per", "voor", "dla", "na", "ergibt", "reicht", "macht", "makes", "yield", "yields", "rende", "rend",
+        "ca", "etwa", "about", "circa", "environ", "bis", "to", "à", "a", "das", "rezept", "ist", "recipe", "dosi", "zutaten", "o", "or",
+        "oder", "ingredients"
+    ]
+
+    /// „für 4 Personen“, „4 Portionen“, „serves 4“, „Zutaten für 4 Personen“ → 4
+    static func servingsHint(_ lower: String) -> Int? {
+        guard lower.count < 60 else { return nil }
+        let words = lower.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
+        guard words.contains(where: { servingWords.contains($0) }) else { return nil }
+        // Die Zahl steht direkt bei der Angabe („4 Portionen“, „4-6 Personen“, „serves 4“), nicht irgendwo im Satz.
+        for (i, word) in words.enumerated() where servingWords.contains(word) {
+            var j = i - 1
+            var found: Int?
+            while j >= 0, i - j <= 3, let n = Int(words[j]) ?? (["bis", "to", "à", "a", "o", "oder", "or"].contains(words[j]) ? -1 : nil) {
+                if n > 0 { found = n }
+                j -= 1
+            }
+            if found == nil, i + 1 < words.count { found = Int(words[i + 1]) }
+            if let n = found { return min(max(n, 1), 50) }
+        }
+        return nil
+    }
+
+    /// „1 Portion Reis“ ist eine Zutat, „Kuchen für 4 Personen“ eine Angabe zur Menge.
+    private static func saysServings(_ line: String) -> Bool {
+        if isOnlyServings(line) { return true }
+        let words = Set(line.lowercased().split(whereSeparator: { !$0.isLetter }).map(String.init))
+        return !words.isDisjoint(with: ["für", "for", "pour", "para", "per", "voor", "dla", "serves", "ergibt", "makes"])
+    }
+
+    /// Die Zeile sagt nur, für wie viele das Rezept ist (dann ist sie keine Zutat).
+    static func isOnlyServings(_ line: String) -> Bool {
+        let words = line.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
+        return words.allSatisfy { Int($0) != nil || servingWords.contains($0) || servingFillers.contains($0) }
+    }
+
+    /// „Zubereitungszeit: 30 Minuten“, „Prep time 10 min“, „Gesamt: 1 Std.“ → Minuten.
+    static func timeHint(_ line: String) -> (minutes: Int, total: Bool)? {
+        guard line.count < 60 else { return nil }
+        let times = StepTimes.find(in: line)
+        let seconds = times.map(\.seconds).reduce(0, +)
+        guard seconds >= 60 else { return nil }
+        var rest = line.lowercased()
+        for time in times { rest = rest.replacingOccurrences(of: time.text.lowercased(), with: " ") }
+        let words = rest.split(whereSeparator: { !$0.isLetter }).map(String.init)
+        let marked = words.filter { word in timeMarks.contains { word.contains($0) } }
+        // Bleibt mehr als ein unbekanntes Wort übrig, ist es ein Satz und keine Zeitangabe.
+        let unknown = words.filter { word in !marked.contains(word) && !timeFillers.contains(word) }
+        guard !marked.isEmpty, unknown.count <= 1 else { return nil }
+        return (seconds / 60, words.contains { $0.hasPrefix("gesamt") || $0.hasPrefix("total") || $0.hasPrefix("totaal") })
+    }
+
+    private static let timeMarks = [
+        "zeit", "time", "temps", "tiempo", "tempo", "tijd", "czas", "gesamt", "total", "totaal", "dauer", "duur", "durée", "durata",
+        "zubereitung", "vorbereitung", "préparation", "preparación", "preparazione", "preparação", "przygotowan", "bereiding",
+        "cuisson", "cocción", "cottura"
+    ]
+    private static let timeFillers: Set<String> = [
+        "ca", "etwa", "about", "circa", "environ", "de", "di", "do", "of", "prep", "cook", "cooking", "und", "and", "plus", "pieczenia",
+        "gotowania", "preparo"
+    ]
+
+    static func looksLikeIngredient(_ line: String) -> Bool {
+        guard line.count <= 80, !line.hasSuffix(".") else { return false }
+        let parsed = IngredientParser.parse(line)
+        return parsed.unit != nil || (parsed.quantity != nil && line.split(separator: " ").count <= 3)
     }
 
     static func stripStepNumber(_ line: String) -> String {

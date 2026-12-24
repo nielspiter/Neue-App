@@ -87,6 +87,33 @@ final class Cookbook {
     }
 }
 
+/// Kalendertag als Text „2026-12-24“. Anders als ein Zeitpunkt verschiebt er sich auf Reisen und bei der Zeitumstellung nicht.
+enum DayKey {
+    static func calendar(_ base: Calendar = .current) -> Calendar {
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = base.timeZone
+        return gregorian
+    }
+
+    static func string(_ date: Date, calendar base: Calendar = .current) -> String {
+        let parts = calendar(base).dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
+    static func date(_ key: String, calendar base: Calendar = .current) -> Date? {
+        let parts = key.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        let gregorian = calendar(base)
+        return gregorian.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+            .map { gregorian.startOfDay(for: $0) }
+    }
+
+    /// Die sieben Tage einer Woche.
+    static func week(from start: Date, calendar: Calendar = .current) -> Set<String> {
+        Set(Week.days(from: start, calendar: calendar).map { string($0, calendar: calendar) })
+    }
+}
+
 /// Mahlzeit im Wochenplan.
 enum Meal: String, CaseIterable, Codable, Identifiable, Sendable {
     case breakfast, lunch, dinner, snack
@@ -106,8 +133,10 @@ enum Meal: String, CaseIterable, Codable, Identifiable, Sendable {
 @Model
 final class PlanEntry {
     var id: UUID = UUID()
-    /// Tagesbeginn (Kalender des Geräts).
+    /// Tagesbeginn beim Eintragen (nur für ältere Einträge ohne `dayKey`).
     var day: Date = Date()
+    /// Kalendertag „2026-12-24“, unabhängig von der Zeitzone. Neues Feld mit Standardwert.
+    var dayKey: String = ""
     var meal: String = Meal.dinner.rawValue
     var recipeID: UUID?
     var text: String = ""
@@ -116,6 +145,7 @@ final class PlanEntry {
 
     init(day: Date, meal: Meal, recipeID: UUID?, servings: Int, text: String = "", calendar: Calendar = .current) {
         self.day = calendar.startOfDay(for: day)
+        self.dayKey = DayKey.string(day, calendar: calendar)
         self.meal = meal.rawValue
         self.recipeID = recipeID
         self.servings = max(1, servings)
@@ -123,6 +153,17 @@ final class PlanEntry {
     }
 
     var mealKind: Meal { Meal(rawValue: meal) ?? .dinner }
+
+    /// Tag des Eintrags als Schlüssel.
+    var key: String { dayKey.isEmpty ? DayKey.string(day) : dayKey }
+
+    func isOn(_ date: Date) -> Bool { key == DayKey.string(date) }
+
+    /// Auf einen anderen Tag legen.
+    func move(to date: Date, calendar: Calendar = .current) {
+        day = calendar.startOfDay(for: date)
+        dayKey = DayKey.string(date, calendar: calendar)
+    }
 }
 
 /// Eigener Eintrag auf der Einkaufsliste (nicht aus dem Plan).
@@ -147,6 +188,8 @@ final class ShoppingRecipe {
     var id: UUID = UUID()
     /// Wochenbeginn der Liste, auf der das Rezept steht.
     var weekStart: Date = Date()
+    /// Wochenbeginn als Kalendertag. Neues Feld mit Standardwert.
+    var weekKey: String = ""
     var recipeID: UUID = UUID()
     var servings: Int = 2
     /// Zutatenzeilen des Rezepts (unverändert), die abgewählt wurden („habe ich schon“).
@@ -156,9 +199,13 @@ final class ShoppingRecipe {
     init(recipeID: UUID, weekStart: Date, servings: Int, skipped: [String]) {
         self.recipeID = recipeID
         self.weekStart = weekStart
+        self.weekKey = DayKey.string(weekStart)
         self.servings = max(1, servings)
         self.skipped = skipped
     }
+
+    /// Gehört zur Woche mit diesen Tagen.
+    func isIn(_ week: Set<String>) -> Bool { week.contains(weekKey.isEmpty ? DayKey.string(weekStart) : weekKey) }
 }
 
 /// Abgehakte Zeile der berechneten Liste (Schlüssel aus `ShoppingLine.id` und Wochenbeginn).
@@ -167,10 +214,33 @@ final class ShoppingCheck {
     var key: String = ""
     var weekStart: Date = Date()
     var checkedAt: Date = Date()
+    /// Wochenbeginn als Kalendertag. Neue Felder mit Standardwerten.
+    var weekKey: String = ""
+    /// Menge und Einheit beim Abhaken: Kommt später mehr dazu, ist nur der Rest wieder offen.
+    var quantity: Double?
+    var unit: String = ""
+    /// Mit „Erledigte leeren“ ausgeblendet.
+    var cleared: Bool = false
 
-    init(key: String, weekStart: Date) {
-        self.key = key
+    init(line: ShoppingLine, weekStart: Date) {
+        self.key = line.id
         self.weekStart = weekStart
+        self.weekKey = DayKey.string(weekStart)
+        note(line)
+    }
+
+    /// Merkt die ganze Menge der Zeile als besorgt.
+    func note(_ line: ShoppingLine) {
+        quantity = line.quantity
+        unit = line.unit?.rawValue ?? ""
+        cleared = false
+        checkedAt = Date()
+    }
+
+    func isIn(_ week: Set<String>) -> Bool { week.contains(weekKey.isEmpty ? DayKey.string(weekStart) : weekKey) }
+
+    var record: ShoppingProgress.Check {
+        ShoppingProgress.Check(key: key, quantity: quantity, unit: MeasureUnit(rawValue: unit), cleared: cleared)
     }
 }
 
@@ -234,7 +304,7 @@ enum ShoppingBuilder {
                       extras: [ShoppingRecipe] = []) -> [ShoppingLine] {
         let byID = Dictionary(recipes.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         var items: [ShoppingMerger.Item] = []
-        for entry in entries.sorted(by: { ($0.day, $0.meal) < ($1.day, $1.meal) }) {
+        for entry in entries.sorted(by: { ($0.key, $0.meal) < ($1.key, $1.meal) }) {
             guard let id = entry.recipeID, let recipe = byID[id] else { continue }
             let factor = Double(entry.servings) / Double(max(1, recipe.servings))
             for line in recipe.parsedIngredients where !staples.contains(line.key) {
@@ -256,6 +326,57 @@ enum ShoppingBuilder {
 
     /// Rezepte ohne Plan, die in der Woche ab `weekStart` auf der Liste stehen.
     static func extras(_ all: [ShoppingRecipe], weekStart: Date, calendar: Calendar = .current) -> [ShoppingRecipe] {
-        all.filter { calendar.isDate($0.weekStart, inSameDayAs: weekStart) }
+        let week = DayKey.week(from: weekStart, calendar: calendar)
+        return all.filter { $0.isIn(week) }
+    }
+
+    /// Zeilen einer Woche mit ihrem Stand (offen, abgehakt, ausgeblendet).
+    static func week(_ weekStart: Date, entries: [PlanEntry], recipes: [SavedRecipe], staples: [PantryStaple],
+                     listed: [ShoppingRecipe], checks: [ShoppingCheck]) -> [ShoppingProgress.Row] {
+        let days = DayKey.week(from: weekStart)
+        let merged = Self.lines(entries: entries.filter { days.contains($0.key) }, recipes: recipes, staples: Set(staples.map(\.key)),
+                          extras: listed.filter { $0.isIn(days) })
+        return ShoppingProgress.rows(merged, checks: checks.filter { $0.isIn(days) }.map(\.record))
+    }
+}
+
+/// Stand der berechneten Einkaufsliste: was abgehakt ist und was durch neue Pläne wieder dazukommt.
+enum ShoppingProgress {
+    struct Check: Equatable, Sendable {
+        var key: String
+        var quantity: Double?
+        var unit: MeasureUnit?
+        var cleared: Bool = false
+    }
+
+    struct Row: Equatable, Sendable {
+        enum State: Equatable, Sendable { case open, checked, cleared }
+
+        /// Zeile wie anzuzeigen (bei Nachkauf nur mit der fehlenden Menge).
+        var line: ShoppingLine
+        /// Zeile mit der ganzen Menge der Woche (wird beim Abhaken gemerkt).
+        var full: ShoppingLine
+        var state: State
+        /// Schon besorgte Menge in der Einheit von `line`, wenn nur noch der Rest fehlt.
+        var had: Double?
+    }
+
+    static func rows(_ lines: [ShoppingLine], checks: [Check]) -> [Row] {
+        let byKey = Dictionary(checks.map { ($0.key, $0) }, uniquingKeysWith: { _, b in b })
+        return lines.map { line in
+            guard let check = byKey[line.id] else { return Row(line: line, full: line, state: .open, had: nil) }
+            let state: Row.State = check.cleared ? .cleared : .checked
+            guard let need = line.quantity, let bought = check.quantity else {
+                return Row(line: line, full: line, state: state, had: nil)
+            }
+            let had = ShoppingMerger.convert(bought, from: check.unit, to: line.unit)
+            // Kleine Rundungsreste zählen nicht als Nachkauf.
+            guard need > had * 1.01 + 0.001 else { return Row(line: line, full: line, state: state, had: nil) }
+            var rest = line
+            rest.quantity = need - had
+            // Teilmengen je Rezept passen nicht mehr zum Rest: nur die Rezeptnamen zeigen.
+            rest.parts = line.parts.map { ShoppingPart(recipe: $0.recipe, quantity: nil) }
+            return Row(line: rest, full: line, state: .open, had: had)
+        }
     }
 }

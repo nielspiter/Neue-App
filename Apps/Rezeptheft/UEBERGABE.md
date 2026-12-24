@@ -8,6 +8,12 @@ Arbeitszweig `claude/rezepte-leitbild` (von `claude/project-thread-hebc7k`). Com
 ändern; Kern nicht ändern; kein Wochenabo. Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 Entscheidungen: `koordination/entscheidungen/rezepte.md` (cznay1).
 
+## Stand 24.12.2026 (Durchsicht vor dem Einreichen, noch nicht gebaut)
+- Funktionen und Gestaltung an `entwuerfe/v3` und `LEITBILD.md` geprüft und nachgebessert: Zutaten lesen, Einkauf mit Rest-Mengen, Tageswechsel und Zeitzonen
+  (`DayKey`), mehrere Timer mit Mitteilung (`Logic/CookTimers.swift`), Zutaten je Schritt (`Logic/StepIngredients.swift`), vollständiges Löschen (`AppReset`),
+  neutraler Teller, Rückfragen vor dem Verwerfen, größte Schrift, Einzahl (`TN`). Fotos: `screenshots.txt`.
+- Fassung 2: Teilen-Erweiterung, Widget. Rezepte, die nur im Video gesprochen werden, liest die App nicht (Texte sagen das).
+
 ## Stand
 - 14.12.: `LEITBILD.md` (ReciMe; Recherche nur über Websuche, Apple- und ReciMe-Seiten hier gesperrt). Video-Auftrag mit 7 Links
   (cznay1 `docs/leitbild/videos/auftraege.md`), Auswertung steht aus (`docs/leitbild/videos/Rezeptheft/`).

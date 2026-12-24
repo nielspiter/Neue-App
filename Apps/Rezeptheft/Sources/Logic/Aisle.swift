@@ -102,7 +102,20 @@ enum Aisle: String, CaseIterable, Codable, Sendable, Identifiable {
                    "échalote", "chalota", "scalogn", "sjalot", "szalotk", "chalota"]
     ]
 
-    static func classify(_ name: String) -> Aisle {
+    static let overridesKey = "aisle.overrides"
+
+    /// Zutat von Hand einem Gang zuordnen; gilt ab jetzt für alle Listen.
+    static func assign(_ name: String, to aisle: Aisle, defaults: UserDefaults = .standard) {
+        let key = IngredientParser.key(for: name)
+        guard !key.isEmpty else { return }
+        var all = defaults.dictionary(forKey: overridesKey) as? [String: String] ?? [:]
+        all[key] = aisle.rawValue
+        defaults.set(all, forKey: overridesKey)
+    }
+
+    static func classify(_ name: String, defaults: UserDefaults = .standard) -> Aisle {
+        if let all = defaults.dictionary(forKey: overridesKey) as? [String: String], !all.isEmpty,
+           let own = all[IngredientParser.key(for: name)].flatMap({ Aisle(rawValue: $0) }) { return own }
         let lower = " " + name.lowercased() + " "
         for aisle in checkOrder {
             guard let words = keywords[aisle] else { continue }

@@ -385,10 +385,11 @@ final class DishArtTests: XCTestCase {
         XCTAssertNotEqual(DishArt.stableHash("abc"), DishArt.stableHash("abd"))
     }
 
-    func testTitleBeatsIdButIdChoosesWithoutMatch() {
+    /// Passt kein Motiv, erscheint der neutrale Teller statt einer erfundenen Speise.
+    func testUnknownDishGetsPlainPlate() {
         XCTAssertEqual(DishArt.style(key: "x", title: "Tomatensuppe").motif, .soup)
         let motifs = Set((0..<40).map { DishArt.style(key: "id-\($0)", title: "Etwas Feines").motif })
-        XCTAssertGreaterThan(motifs.count, 3)
+        XCTAssertEqual(motifs, [.plain])
     }
 
     /// Beim Prüfen festgelegtes Motiv bleibt, auch wenn sich der Titel danach ändert; Farbe und Ränder aus der Kennung.
@@ -449,5 +450,293 @@ final class UnitPluralTests: XCTestCase {
         XCTAssertNotEqual(MeasureUnit.cup.label(for: 2), MeasureUnit.cup.label)
         XCTAssertEqual(MeasureUnit.g.label(for: 500), MeasureUnit.g.label)
         XCTAssertEqual(MeasureUnit.clove.label(for: nil), MeasureUnit.clove.label)
+    }
+}
+
+// MARK: Durchsicht 24.12.2026
+
+private func freshDefaults() -> UserDefaults { UserDefaults(suiteName: "rezeptheft.tests.\(UUID().uuidString)")! }
+
+final class IngredientDetailTests: XCTestCase {
+    func testThousands() {
+        XCTAssertEqual(IngredientParser.parse("1.500 g Kartoffeln").quantity, 1500)
+        XCTAssertEqual(IngredientParser.parse("1 500 g de farine").quantity, 1500)
+        XCTAssertEqual(IngredientParser.parse("1.500 kg Kartoffeln").quantity, 1.5)
+        XCTAssertEqual(IngredientParser.parse("0.125 l Milch").quantity, 0.125)
+    }
+
+    func testCountTimesSize() {
+        let a = IngredientParser.parse("2 x 400 g Tomaten")
+        XCTAssertEqual(a.quantity, 800)
+        XCTAssertEqual(a.unit, .g)
+        XCTAssertEqual(a.name, "Tomaten")
+        let b = IngredientParser.parse("2 Dosen à 400 g Tomaten")
+        XCTAssertEqual(b.quantity, 800)
+        XCTAssertEqual(b.unit, .g)
+    }
+
+    func testHalves() {
+        XCTAssertEqual(IngredientParser.parse("eine halbe Zwiebel").quantity, 0.5)
+        XCTAssertEqual(IngredientParser.parse("eine halbe Zwiebel").name, "Zwiebel")
+        XCTAssertEqual(IngredientParser.parse("half an onion").quantity, 0.5)
+        XCTAssertEqual(IngredientParser.parse("half an onion").name, "onion")
+    }
+
+    func testAFewIsNotOne() {
+        XCTAssertNil(IngredientParser.parse("ein paar Zweige Thymian").quantity)
+    }
+
+    func testVagueOnlyAsWholeWord() {
+        XCTAssertFalse(IngredientParser.isVague("Awesome sauce"))
+        XCTAssertTrue(IngredientParser.isVague("some butter"))
+    }
+
+    func testDecagrams() {
+        let l = IngredientParser.parse("20 dag Mehl")
+        XCTAssertEqual(l.quantity ?? 0, 200, accuracy: 0.001)
+        XCTAssertEqual(l.unit, .g)
+    }
+
+    func testGarlicAddsUpAcrossSpellings() {
+        let items = ["3 Knoblauchzehen", "2 Zehen Knoblauch"].map { ShoppingMerger.Item(line: IngredientParser.parse($0), recipe: "A") }
+        let lines = ShoppingMerger.merge(items)
+        XCTAssertEqual(lines.count, 1)
+        XCTAssertEqual(lines[0].quantity, 5)
+        XCTAssertEqual(lines[0].unit, .clove)
+    }
+
+    func testShoppingNameWithoutPreparation() {
+        XCTAssertEqual(ShoppingMerger.shoppingName("Zwiebel, fein gewürfelt"), "Zwiebel")
+        XCTAssertEqual(ShoppingMerger.shoppingName("Tomaten, 400 g"), "Tomaten, 400 g")
+    }
+
+    func testSmallSachetNeedsNoSize() {
+        XCTAssertNil(ReviewQuestion.make(for: IngredientParser.parse("1 Pck. Backpulver")))
+        XCTAssertNotNil(ReviewQuestion.make(for: IngredientParser.parse("1 Pck. Tomaten")))
+    }
+}
+
+final class ShoppingProgressTests: XCTestCase {
+    private func lines(_ text: String) -> [ShoppingLine] {
+        ShoppingMerger.merge([.init(line: IngredientParser.parse(text), recipe: "A")])
+    }
+
+    func testCheckedStaysChecked() {
+        let line = lines("2 Zitronen")[0]
+        let rows = ShoppingProgress.rows([line], checks: [.init(key: line.id, quantity: 2, unit: nil)])
+        XCTAssertEqual(rows[0].state, .checked)
+        XCTAssertNil(rows[0].had)
+    }
+
+    /// Kommt nach dem Abhaken ein Rezept dazu, ist nur der Rest offen.
+    func testMoreNeededReopensOnlyTheRest() {
+        let line = lines("5 Zitronen")[0]
+        let rows = ShoppingProgress.rows([line], checks: [.init(key: line.id, quantity: 2, unit: nil)])
+        XCTAssertEqual(rows[0].state, .open)
+        XCTAssertEqual(rows[0].line.quantity, 3)
+        XCTAssertEqual(rows[0].had, 2)
+        XCTAssertEqual(rows[0].full.quantity, 5)
+    }
+
+    func testRestAcrossUnits() {
+        let line = lines("1,2 kg Mehl")[0]
+        let rows = ShoppingProgress.rows([line], checks: [.init(key: line.id, quantity: 700, unit: .g)])
+        XCTAssertEqual(rows[0].line.quantity ?? 0, 0.5, accuracy: 0.0001)
+    }
+
+    func testClearedIsHidden() {
+        let line = lines("2 Zitronen")[0]
+        let rows = ShoppingProgress.rows([line], checks: [.init(key: line.id, quantity: 2, unit: nil, cleared: true)])
+        XCTAssertEqual(rows[0].state, .cleared)
+    }
+
+    func testCheckRemembersWholeAmount() {
+        let check = ShoppingCheck(line: lines("5 Zitronen")[0], weekStart: Date())
+        XCTAssertEqual(check.record.quantity, 5)
+        check.cleared = true
+        check.note(lines("6 Zitronen")[0])
+        XCTAssertEqual(check.record.quantity, 6)
+        XCTAssertFalse(check.cleared)
+    }
+}
+
+final class DayKeyTests: XCTestCase {
+    private func calendar(_ zone: String) -> Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: zone)!
+        c.firstWeekday = 2
+        return c
+    }
+
+    /// Ein Eintrag bleibt auf seinem Tag, auch wenn das iPhone in eine andere Zeitzone reist.
+    func testKeySurvivesTimeZoneChange() {
+        let vienna = calendar("Europe/Vienna")
+        let newYork = calendar("America/New_York")
+        let day = vienna.date(from: DateComponents(year: 2026, month: 12, day: 24))!
+        let key = DayKey.string(day, calendar: vienna)
+        XCTAssertEqual(key, "2026-12-24")
+        let there = DayKey.date(key, calendar: newYork)!
+        XCTAssertEqual(DayKey.string(there, calendar: newYork), "2026-12-24")
+    }
+
+    func testWeekHasSevenDaysAcrossClockChange() {
+        let vienna = calendar("Europe/Vienna")
+        let monday = vienna.date(from: DateComponents(year: 2026, month: 10, day: 19))!
+        let week = DayKey.week(from: monday, calendar: vienna)
+        XCTAssertEqual(week.count, 7)
+        XCTAssertTrue(week.contains("2026-10-25"))
+    }
+
+    func testMoveEntry() {
+        let entry = PlanEntry(day: Date(), meal: .dinner, recipeID: UUID(), servings: 2)
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date())!
+        entry.move(to: tomorrow)
+        XCTAssertTrue(entry.isOn(tomorrow))
+        XCTAssertFalse(entry.isOn(Date()))
+    }
+
+    func testNavFollowsIntoNewWeek() {
+        let now = Date()
+        let nav = AppNav(now: now)
+        let later = Calendar.current.date(byAdding: .day, value: 7, to: now)!
+        nav.refreshDay(now: later)
+        XCTAssertTrue(nav.isToday(later))
+        XCTAssertEqual(nav.weekStart, Week.start(of: later))
+    }
+}
+
+final class CookTimerItemTests: XCTestCase {
+    private let start = Date(timeIntervalSince1970: 1_800_000_000)
+    private func item() -> CookTimers.Item {
+        CookTimers.Item(label: "10 Min", recipeID: UUID(), recipeTitle: "Risotto", servings: 2, end: start.addingTimeInterval(600),
+                        paused: 600, total: 600)
+    }
+
+    func testPauseAndResume() {
+        var t = item()
+        t.toggle(at: start.addingTimeInterval(100))
+        XCTAssertNil(t.end)
+        XCTAssertEqual(t.remaining(at: start.addingTimeInterval(9_999)), 500)
+        t.toggle(at: start.addingTimeInterval(1_000))
+        XCTAssertEqual(t.remaining(at: start.addingTimeInterval(1_000)), 500)
+    }
+
+    func testAddMinuteAfterEnd() {
+        var t = item()
+        let late = start.addingTimeInterval(700)
+        XCTAssertTrue(t.isFinished(at: late))
+        t.addMinute(at: late)
+        XCTAssertEqual(t.remaining(at: late), 60)
+        XCTAssertFalse(t.alerted)
+    }
+
+    /// Timer überstehen den Neustart; seit über einer Stunde abgelaufene verschwinden.
+    func testStoredTimers() throws {
+        let defaults = freshDefaults()
+        defaults.set(try JSONEncoder().encode([item()]), forKey: CookTimers.storageKey)
+        XCTAssertEqual(CookTimers.load(defaults: defaults, now: start).count, 1)
+        XCTAssertEqual(CookTimers.load(defaults: defaults, now: start.addingTimeInterval(600 + 3_700)).count, 0)
+    }
+}
+
+final class AppResetTests: XCTestCase {
+    func testClearsSettingsButKeepsFreeCounter() {
+        let defaults = freshDefaults()
+        defaults.set(5, forKey: Prefs.householdKey)
+        defaults.set(["mehl": "other"], forKey: Aisle.overridesKey)
+        ImportAllowance.record(defaults: defaults)
+        AppReset.clearDefaults(defaults)
+        XCTAssertNil(defaults.object(forKey: Prefs.householdKey))
+        XCTAssertNil(defaults.object(forKey: Aisle.overridesKey))
+        XCTAssertEqual(ImportAllowance.used(defaults: defaults), 1)
+    }
+}
+
+final class AisleOverrideTests: XCTestCase {
+    func testOwnAisleWins() {
+        let defaults = freshDefaults()
+        XCTAssertEqual(Aisle.classify("Feta", defaults: defaults), .dairy)
+        Aisle.assign("Feta", to: .other, defaults: defaults)
+        XCTAssertEqual(Aisle.classify("Feta", defaults: defaults), .other)
+    }
+}
+
+final class StepIngredientsTests: XCTestCase {
+    private func found(_ step: String, _ lines: [String]) -> [String] {
+        StepIngredients.find(lines.map { IngredientParser.parse($0) }, in: step).map(\.name)
+    }
+
+    func testShortWordsAndPlurals() {
+        XCTAssertEqual(found("Vier Mulden formen, die Eier hineinschlagen.", ["4 Eier", "1 Zwiebel"]), ["Eier"])
+        XCTAssertEqual(found("Mit einem Löffel umrühren.", ["1 Ei"]), [])
+        XCTAssertEqual(found("Im Kreis rühren.", ["200 g Reis"]), [])
+    }
+
+    func testPackagingDoesNotCount() {
+        XCTAssertEqual(found("Tomaten zugeben.", ["400 g Tomaten aus der Dose"]), ["Tomaten aus der Dose"])
+        XCTAssertEqual(found("Die Dose öffnen.", ["400 g Tomaten aus der Dose"]), [])
+    }
+
+    func testCompoundIngredient() {
+        XCTAssertEqual(found("Heiße Brühe angießen.", ["1 l Gemüsebrühe", "1 Zwiebel"]), ["Gemüsebrühe"])
+        XCTAssertEqual(found("Butter schmelzen.", ["50 g Butter", "2 EL Erdnussbutter"]), ["Butter"])
+    }
+
+    func testAmountsInText() {
+        XCTAssertTrue(StepAmounts.contains("In 10 g Butter anbraten."))
+        XCTAssertFalse(StepAmounts.contains("18 Minuten bei 180 °C backen."))
+    }
+}
+
+final class ImporterLinkTests: XCTestCase {
+    func testHttpBecomesHttps() {
+        XCTAssertEqual(Importer.secure(URL(string: "http://kochseite.de/a")!).absoluteString, "https://kochseite.de/a")
+    }
+
+    func testSamePage() {
+        XCTAssertTrue(Importer.samePage("https://www.kochseite.de/risotto/?utm_source=x", "https://kochseite.de/risotto"))
+        XCTAssertFalse(Importer.samePage("https://youtube.com/watch?v=1", "https://youtube.com/watch?v=2"))
+        XCTAssertFalse(Importer.samePage("https://kochseite.de/a", "https://kochseite.de/b"))
+    }
+}
+
+final class RecipeReaderDetailTests: XCTestCase {
+    func testUnknownServingsAreFlagged() {
+        XCTAssertFalse(RecipeReader.parseText("Pfannkuchen\n250 g Mehl\n3 Eier").servingsKnown)
+        XCTAssertTrue(RecipeReader.parseText("Pfannkuchen\nFür 4 Personen\n250 g Mehl").servingsKnown)
+    }
+
+    func testWrappedLinesFromPhotoAreJoined() {
+        let text = "Risotto\nZutaten\n300 g Reis\nZubereitung\nDen Reis mit der Brühe\naufgießen und rühren.\nServieren."
+        let d = RecipeReader.parseText(text, wrapped: true)
+        XCTAssertEqual(d.steps, ["Den Reis mit der Brühe aufgießen und rühren.", "Servieren."])
+    }
+
+    func testInlineIngredients() {
+        XCTAssertEqual(RecipeReader.splitInline("200 g Mehl, 3 Eier, 1 Prise Salz"), ["200 g Mehl", "3 Eier", "1 Prise Salz"])
+    }
+
+    /// Der Beispieltext der Bildschirmfotos wird in jeder Sprache ganz gelesen und zeigt eine Rückfrage zum Glas.
+    func testDemoText() {
+        let d = RecipeReader.parseText(T("demo.review.text"))
+        XCTAssertEqual(d.servings, 4)
+        XCTAssertEqual(d.ingredients.count, 5)
+        XCTAssertEqual(d.steps.count, 3)
+        XCTAssertEqual(d.parsedIngredients.compactMap { ReviewQuestion.make(for: $0) }.count, 1)
+    }
+}
+
+final class CountTextTests: XCTestCase {
+    /// Einzahl und Mehrzahl sind verschieden, der Schlüssel selbst erscheint nie.
+    func testOneAndMany() {
+        XCTAssertNotEqual(TN("books.count", 1), TN("books.count", 2))
+        XCTAssertFalse(TN("books.count", 1).contains("books."))
+        XCTAssertTrue(TN("common.servings", 3).contains("3"))
+    }
+
+    func testAmountFollowsUnits() {
+        XCTAssertEqual(IngredientFormat.amount(200, .g, units: .metric), "200 " + MeasureUnit.g.label)
+        XCTAssertTrue(IngredientFormat.amount(500, .g, units: .us).contains(MeasureUnit.lb.label))
+        XCTAssertEqual(IngredientFormat.amount(nil, nil, units: .metric), "")
     }
 }

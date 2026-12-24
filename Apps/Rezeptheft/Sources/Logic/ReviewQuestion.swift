@@ -31,7 +31,8 @@ struct ReviewQuestion: Equatable, Sendable {
 
     /// Rückfrage zu einer Zeile, oder nil, wenn die Zeile klar ist.
     static func make(for line: IngredientLine) -> ReviewQuestion? {
-        if let q = line.quantity, q > 0, let unit = line.unit, let list = sizes[unit], !hasSize(line.name) {
+        if let q = line.quantity, q > 0, let unit = line.unit, let list = sizes[unit], !hasSize(line.name),
+           !(unit == .pack && isSmallSachet(line.name)) {
             let options = list.map { grams -> Option in
                 let total = Int((q * Double(grams)).rounded())
                 return Option(label: "\(grams) g", replacement: "\(total) g \(line.name)")
@@ -42,6 +43,16 @@ struct ReviewQuestion: Equatable, Sendable {
             return ReviewQuestion(kind: .amount, options: [])
         }
         return nil
+    }
+
+    /// Kleine Tütchen (Backpulver, Vanillezucker, Trockenhefe …): „1 Pck.“ ist dort schon die genaue Menge.
+    static func isSmallSachet(_ name: String) -> Bool {
+        let words = ["backpulver", "vanill", "hefe", "natron", "puddingpulver", "sahnesteif", "gelatine", "tortenguss", "zitronensäure", "safran",
+                     "yeast", "baking", "pudding", "gelatin", "saffron", "custard", "levure", "sucre vanillé", "gélatine", "levadura", "gelatina",
+                     "azafrán", "lievito", "vanigl", "zafferano", "fermento", "açafrão", "gist", "bakpoeder", "saffraan", "drożdż", "drozdz",
+                     "proszek do pieczenia", "żelatyn", "budyń", "cukier wanil"]
+        let lower = name.lowercased()
+        return words.contains { lower.contains($0) }
     }
 
     /// Steht die Größe schon im Namen („(400 g) Tomaten“, „Tomaten, 14 oz“)?

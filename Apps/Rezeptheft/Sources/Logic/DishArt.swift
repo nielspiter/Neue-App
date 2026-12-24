@@ -24,6 +24,8 @@ enum DishMotif: String, CaseIterable, Sendable {
     case bread
     /// Bowl, Porridge, Müsli.
     case bowl
+    /// Leerer Teller mit Besteck: Rezepte, zu denen kein Motiv passt (keine erfundene Speise).
+    case plain
 }
 
 /// Wie ein Gericht gezeichnet wird: Motiv, Farbvariante und fester Zufallswert (gleich bei jedem Start).
@@ -99,11 +101,10 @@ enum DishArt {
         return bestMatch(in: text, table: ingredientWords)
     }
 
-    /// Stil eines Gerichts: Motiv aus Titel/Zutaten, sonst fest aus der Kennung gewählt; Farbe und Ränder aus der Kennung.
+    /// Stil eines Gerichts: Motiv aus Titel/Zutaten, sonst der neutrale Teller; Farbe und Ränder aus der Kennung.
     static func style(key: String, title: String, ingredients: [String] = []) -> DishStyle {
         let seed = stableHash(key)
-        let all = DishMotif.allCases
-        let chosen = motif(title: title, ingredients: ingredients) ?? all[Int(seed % UInt64(all.count))]
+        let chosen = motif(title: title, ingredients: ingredients) ?? .plain
         return DishStyle(motif: chosen, variant: Int((seed >> 8) % UInt64(variantCount)), seed: seed)
     }
 
