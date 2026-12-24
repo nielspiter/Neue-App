@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import UIKit
 
 /// Nur für automatische Bildschirmfotos im Testbau (`-shotStage`): fester Tag, damit alle Bilder dieselben Zahlen und Daten zeigen.
 enum Foto {
@@ -31,6 +32,41 @@ enum Beispielbeleg {
 
     /// Text der Abrechnung, wie ihn die Texterkennung liefert.
     static var text: String { "Wertpapierabrechnung Kauf\nWertpapier " + name + "\n" + DemoDaten.zeilen(daten) }
+
+    /// Nur für Bildschirmfotos und Tests: derselbe Beleg als gezeichnete Seite mit der Lage jeder Zeile, wie sie die Texterkennung liefert.
+    /// `ungelesen`: Zeilen, die auf dem Papier stehen, aber nicht erkannt wurden.
+    @MainActor
+    static func seite(ungelesen: [String] = []) -> DokumentLeser.GelesenesDokument {
+        let groesse = CGSize(width: 1060, height: 1500)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        var zeilen: [DokumentLeser.GeleseneZeile] = []
+        let bild = UIGraphicsImageRenderer(size: groesse, format: format).image { kontext in
+            UIColor.white.setFill()
+            kontext.fill(CGRect(origin: .zero, size: groesse))
+            func schreibe(_ links: String, _ rechts: String, y: CGFloat, schrift: UIFont) {
+                let art: [NSAttributedString.Key: Any] = [.font: schrift, .foregroundColor: UIColor(white: 0.12, alpha: 1)]
+                let a = links as NSString, b = rechts as NSString
+                let breite = b.size(withAttributes: art).width, hoehe = a.size(withAttributes: art).height
+                a.draw(at: CGPoint(x: 110, y: y), withAttributes: art)
+                b.draw(at: CGPoint(x: 950 - breite, y: y), withAttributes: art)
+                let weite: CGFloat = rechts.isEmpty ? a.size(withAttributes: art).width : 840
+                // Wie Vision: normiert, Ursprung unten links.
+                let unten: CGFloat = groesse.height - y - hoehe
+                let rahmen = CGRect(x: 110 / groesse.width, y: unten / groesse.height, width: weite / groesse.width, height: hoehe / groesse.height)
+                zeilen.append(DokumentLeser.GeleseneZeile(text: rechts.isEmpty ? links : links + "   " + rechts, rahmen: rahmen, seite: 0))
+            }
+            schreibe("Musterbank AG", "", y: 110, schrift: .boldSystemFont(ofSize: 40))
+            schreibe("Wertpapierabrechnung Kauf", "", y: 230, schrift: .boldSystemFont(ofSize: 32))
+            schreibe("Wertpapier", name, y: 300, schrift: .systemFont(ofSize: 28))
+            for (i, zeile) in DemoDaten.zeilen(daten).components(separatedBy: "\n").enumerated() {
+                let teile = Herkunft.teile(zeile)
+                schreibe(teile.links, teile.rechts, y: 356 + CGFloat(i) * 56, schrift: .systemFont(ofSize: 28))
+            }
+        }
+        let gelesen = zeilen.filter { z in !ungelesen.contains { z.text.hasPrefix($0) } }
+        return DokumentLeser.GelesenesDokument(text: gelesen.map(\.text).joined(separator: "\n"), zeilen: gelesen, seiten: [bild])
+    }
 }
 
 /// Beispiel-Depot mit echten Wertpapieren für die leere Ansicht, Vorschauen und Bildschirmfotos (`-seedDemo YES`).
@@ -93,12 +129,13 @@ enum DemoDaten {
         return tag
     }
 
-    /// Einbehaltene Steuer der Beispiel-Ausschüttungen: Deutschland mit Freistellungsauftrag keine, sonst nach dem Satz des Landes.
+    /// Einbehaltene Steuer der Beispiel-Ausschüttungen: Deutschland mit Freistellungsauftrag keine, Österreich KESt. Die Schweizer
+    /// Verrechnungssteuer fällt nur auf Schweizer Erträge an, und im Beispiel ist kein Schweizer Papier.
     static func steuersatz(_ land: Steuerland) -> Double {
         switch land {
         case .de: return 0
         case .at: return Rechner.kestAT
-        case .ch: return Rechner.verrechnungssteuerCH
+        case .ch: return 0
         }
     }
 
@@ -116,7 +153,7 @@ enum DemoDaten {
             liste += ["Schlusstag " + tag, "Stück " + zahl(b.stueck, 0...4), "Kurs \(waehrung) " + zahl(b.kurs, 2...4),
                       "Kurswert \(waehrung) " + zahl(b.betrag), "Ordergebühr \(waehrung) " + zahl(b.gebuehren)]
         }
-        let ende = b.art == .ausschuettung ? Rechner.netto(b) : b.betrag + b.gebuehren
+        let ende = b.art == .ausschuettung ? Rechner.netto(b) : b.art == .verkauf ? b.betrag - b.gebuehren - b.steuern : b.betrag + b.gebuehren
         liste.append("Ausmachender Betrag \(waehrung) " + zahl(ende))
         return liste.joined(separator: "\n")
     }
@@ -140,6 +177,14 @@ enum DemoDaten {
     static func ersterBeleg(in context: ModelContext) {
         Verbuchung.speichere(Beispielbeleg.daten, name: Beispielbeleg.name, papierArt: .etf, quelle: .dokument,
                              belegZeilen: zeilen(Beispielbeleg.daten), darfNeuePosition: true, in: context)
+    }
+
+    /// Nur für Bildschirmfotos (`-seedSale YES`): zehn Stück der größten Position verkauft.
+    @MainActor
+    static func teilverkauf(in context: ModelContext, heute: Date) {
+        let e = positionen[0]
+        let verkauf = BuchungsDaten(datum: handelstag(vor: 20, heute), art: .verkauf, isin: e.isin, stueck: 10, kurs: 127.20, betrag: 1272, gebuehren: 4.90)
+        Verbuchung.speichere(verkauf, name: e.name, papierArt: e.art, quelle: .dokument, belegZeilen: zeilen(verkauf), darfNeuePosition: true, in: context)
     }
 
     /// `alsBeispiel: false` nur für automatische Bildschirmfotos.

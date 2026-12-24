@@ -7,7 +7,7 @@ import VisionKit
 import PhotoCore
 
 /// Erfassen: Dokument fotografieren, aus Fotos oder als PDF wählen (auch mehrere auf einmal, die Bank wird nie vorher gewählt),
-/// oder von Hand eingeben. Die erkannten Felder stehen als bearbeitbare Zeilen da; gespeichert wird erst nach Prüfung.
+/// oder von Hand eingeben. Die erkannten Angaben prüft `EntwurfFormular`; gespeichert wird erst danach.
 struct ErfassenView: View {
     /// Datei, die aus einer anderen App an Belego geteilt wurde: wird sofort gelesen.
     var geteilt: GeteilteDatei? = nil
@@ -52,7 +52,7 @@ struct ErfassenView: View {
                 }
             }
             .grundFlaeche()
-            .navigationTitle(entwurf == nil ? "" : T("capture.title"))
+            .navigationTitle(Text(verbatim: ""))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -82,10 +82,7 @@ struct ErfassenView: View {
             })
         }
         .task {
-            // Nur für Bildschirmfotos: `-shotOpen pruefen` zeigt die Prüfmaske mit dem Beispielbeleg.
-            if Foto.an, UserDefaults.standard.string(forKey: "shotOpen") == "pruefen" {
-                entwurf = Entwurf(erkannt: DokumentLeser.parse(text: Beispielbeleg.text), quelltext: Beispielbeleg.text)
-            }
+            fotoEntwurf()
             if let geteilt, pruefeZugang() { lies([{ await geteilt.lies() }]) }
         }
         .alert(T("capture.duplicate.title"), isPresented: Binding(get: { dublette != nil }, set: { if !$0 { dublette = nil } }),
@@ -96,9 +93,9 @@ struct ErfassenView: View {
             Text(T("capture.duplicate.text"))
         }
         .alert(T("capture.ter.title"), isPresented: Binding(get: { terFuer != nil }, set: { if !$0 { terFuer = nil } }), presenting: terFuer) { isin in
-            TextField("0,20", text: $terText).keyboardType(.decimalPad)
+            TextField(0.2.feld(), text: $terText).keyboardType(.decimalPad)
             Button(T("common.save")) {
-                if let ter = DokumentLeser.zahl(terText), ter > 0 {
+                if let ter = Eingabe.zahl(terText), ter > 0 {
                     positionen.first { $0.isin.uppercased() == isin }?.laufendeKostenProzent = ter
                     try? context.save()
                 }
@@ -113,6 +110,18 @@ struct ErfassenView: View {
         .fullScreenCover(isPresented: $zeigePaywall) {
             Bezahlseite { zeigePaywall = false }
                 .environment(core)
+        }
+    }
+
+    /// Nur für Bildschirmfotos: `-shotOpen pruefen|pruefen-unsicher|hand` zeigt die Prüfung mit dem Beispielbeleg oder die Handeingabe.
+    private func fotoEntwurf() {
+        guard Foto.an, let ziel = UserDefaults.standard.string(forKey: "shotOpen") else { return }
+        switch ziel {
+        case "pruefen", "pruefen-unsicher":
+            let gelesen = Beispielbeleg.seite(ungelesen: ziel == "pruefen" ? [] : ["Kurs ", "Schlusstag"])
+            entwurf = Entwurf(erkannt: DokumentLeser.parse(text: gelesen.text), quelltext: gelesen.text, zeilen: gelesen.zeilen, seiten: gelesen.seiten)
+        case "hand": entwurf = Entwurf(quelle: .hand)
+        default: break
         }
     }
 
@@ -264,6 +273,7 @@ struct ErfassenView: View {
             var unlesbar = 0
             var ohneZugang = 0
             var auszuege = 0
+            var lueckenhaft = 0
             for quelle in quellen {
                 guard core.gate.canScan else { ohneZugang += 1; continue }
                 let gelesen = await quelle()
@@ -276,7 +286,8 @@ struct ErfassenView: View {
                     unlesbar += 1
                     continue
                 }
-                core.gate.recordSuccessfulScan()
+                // Nur eine brauchbare Lesung kostet eine Gratis-Auslesung; ein fremdsprachiger Beleg gibt oft nur Kennung und Name her.
+                if erkannt.brauchbar { core.gate.recordSuccessfulScan() } else { lueckenhaft += 1 }
                 erkannte.append(Entwurf(erkannt: erkannt, quelltext: gelesen.text, zeilen: gelesen.zeilen, seiten: gelesen.seiten))
             }
             liest = false
@@ -284,6 +295,7 @@ struct ErfassenView: View {
             if unlesbar > 0 {
                 meldungen.append(quellen.count == 1 ? T("capture.failed") : T("capture.failed.some", String(unlesbar)))
             }
+            if lueckenhaft > 0 { meldungen.append(T("capture.partly")) }
             if auszuege > 0 { meldungen.append(T("capture.statement")) }
             if ohneZugang > 0 { meldungen.append(T("capture.limit.some", String(ohneZugang))) }
             guard !erkannte.isEmpty else {
@@ -420,6 +432,8 @@ struct Entwurf {
     var betrag = ""
     var gebuehren = ""
     var steuern = ""
+    /// Der Betrag unter „Steuern“ wurde gutgeschrieben (Verlustausgleich), nicht einbehalten.
+    var steuerGutgeschrieben = false
     var quellensteuer = ""
     /// Fremde Währung auf dem Beleg und ob ihr Kurs dort stand.
     var fremdwaehrung: String?
@@ -434,6 +448,8 @@ struct Entwurf {
     /// Felder, deren Lesung unsicher ist (fehlt, errechnet oder Rechenprobe passt nicht). Jedes wird einzeln bestätigt.
     var unsicher: Set<PruefFeld> = []
     var bestaetigt: Set<PruefFeld> = []
+    /// Felder, die beim Öffnen einen Wert hatten: Sie bleiben im Blatt stehen, auch wenn man sie gerade leert.
+    var gelesen: Set<PruefFeld> = []
     /// Uhrzeit vom Nutzer gesetzt (nur dann zählt sie für die Reihenfolge am selben Tag).
     var mitUhrzeit = false
     /// Der Umrechnungskurs passt nicht sicher zum ausmachenden Betrag.
@@ -458,11 +474,13 @@ struct Entwurf {
         name = buchung.name
         self.papierArt = papierArt
         stueck = buchung.stueck > 0 ? buchung.stueck.genau : ""
-        kurs = buchung.kurs > 0 ? buchung.kurs.genau : ""
-        betrag = buchung.betrag > 0 ? buchung.betrag.genau : ""
-        gebuehren = buchung.gebuehren > 0 ? buchung.gebuehren.genau : ""
-        steuern = buchung.steuern > 0 ? buchung.steuern.genau : ""
-        quellensteuer = buchung.quellensteuer > 0 ? buchung.quellensteuer.genau : ""
+        kurs = buchung.kurs > 0 ? buchung.kurs.feld(2...8) : ""
+        betrag = buchung.betrag != 0 ? abs(buchung.betrag).feld(2...8) : ""
+        gebuehren = buchung.gebuehren > 0 ? buchung.gebuehren.feld(2...8) : ""
+        steuern = buchung.steuern != 0 ? abs(buchung.steuern).feld(2...8) : ""
+        steuerGutgeschrieben = buchung.steuern < 0 || buchung.betrag < 0
+        quellensteuer = buchung.quellensteuer > 0 ? buchung.quellensteuer.feld(2...8) : ""
+        gelesen = mitWert
     }
 
     init(erkannt: ErkannteAbrechnung, quelltext: String = "", zeilen: [DokumentLeser.GeleseneZeile] = [], seiten: [UIImage] = []) {
@@ -476,12 +494,14 @@ struct Entwurf {
         name = erkannt.name ?? ""
         papierArt = erkannt.papierArt
         stueck = erkannt.stueck?.genau ?? ""
-        kurs = erkannt.kurs?.eingabe ?? ""
-        betrag = erkannt.betrag?.eingabe ?? ""
-        gebuehren = erkannt.gebuehren?.eingabe ?? ""
+        kurs = erkannt.kurs?.feld(2...4) ?? ""
+        betrag = erkannt.betrag?.feld() ?? ""
+        gebuehren = erkannt.gebuehren?.feld() ?? ""
         // Fehlt für eine der Steuern der Kurs, bleibt das Feld leer statt zu klein.
-        steuern = erkannt.steuern > 0 && !erkannt.ohneKurs.contains(.steuern) ? erkannt.steuern.eingabe : ""
-        quellensteuer = erkannt.quellensteuer?.eingabe ?? ""
+        steuern = erkannt.steuern != 0 && !erkannt.ohneKurs.contains(.steuern) ? abs(erkannt.steuern).feld() : ""
+        steuerGutgeschrieben = !steuern.isEmpty && erkannt.steuern < 0
+        quellensteuer = erkannt.quellensteuer?.feld() ?? ""
+        gelesen = mitWert
         fremdwaehrung = erkannt.fremdwaehrung
         umrechnung = erkannt.umrechnung
         umrechnungUnsicher = erkannt.umrechnungUnsicher
@@ -512,7 +532,7 @@ struct Entwurf {
         if e.umrechnungUnsicher {
             felder.formUnion([.betrag, .kurs])
             if e.gebuehren != nil { felder.insert(.gebuehren) }
-            if e.steuern > 0 { felder.insert(.steuern) }
+            if e.steuern != 0 { felder.insert(.steuern) }
             if e.quellensteuer != nil { felder.insert(.quellensteuer) }
         }
         return felder
@@ -527,6 +547,15 @@ struct Entwurf {
         switch feld {
         case .art: return bestaetigt.contains(.art) ? art.titel : ""
         case .datum: return bestaetigt.contains(.datum) ? datum.local(date: .numeric, time: .omitted) : ""
+        default: return text(feld)
+        }
+    }
+
+    /// Inhalt eines Textfelds.
+    func text(_ feld: PruefFeld) -> String {
+        switch feld {
+        case .art, .datum: return ""
+        case .name: return name
         case .isin: return isin
         case .stueck: return stueck
         case .kurs: return kurs
@@ -537,14 +566,112 @@ struct Entwurf {
         }
     }
 
+    /// Eine Eingabe in ein unsicheres Feld gilt als Bestätigung, ein geleertes Feld ist wieder offen.
+    mutating func setze(_ feld: PruefFeld, _ neu: String) {
+        guard neu != text(feld) else { return }
+        switch feld {
+        case .art, .datum: return
+        case .name: name = neu
+        case .isin: isin = neu
+        case .stueck: stueck = neu
+        case .kurs: kurs = neu
+        case .betrag: betrag = neu
+        case .gebuehren: gebuehren = neu
+        case .steuern: steuern = neu
+        case .quellensteuer: quellensteuer = neu
+        }
+        guard unsicher.contains(feld) else { return }
+        if neu.trimmingCharacters(in: .whitespaces).isEmpty { bestaetigt.remove(feld) } else { bestaetigt.insert(feld) }
+    }
+
+    private var mitWert: Set<PruefFeld> { Set(PruefFeld.allCases.filter { !text($0).isEmpty }) }
+
+    // MARK: Aufteilung der Prüfseite
+
+    /// Zuoberst alles, was beim Lesen unsicher war. Die Zeilen bleiben auch nach dem Bestätigen dort, damit nichts springt.
+    var unsichereFelder: [PruefFeld] { PruefFeld.allCases.filter { unsicher.contains($0) } }
+
+    /// Was zu dieser Art der Buchung gehört.
+    private var moeglich: [PruefFeld] {
+        switch art {
+        case .kauf, .verkauf: return [.name, .isin, .datum, .stueck, .kurs, .betrag, .gebuehren, .steuern]
+        case .ausschuettung: return [.name, .isin, .datum, .stueck, .kurs, .betrag, .gebuehren, .steuern, .quellensteuer]
+        case .kapitalmassnahme: return [.name, .isin, .datum, .stueck, .kurs, .betrag, .gebuehren, .steuern]
+        case .gebuehr, .steuer: return [.name, .isin, .datum, .betrag]
+        }
+    }
+
+    /// Das Blatt: bei einem Beleg das, was auf ihm steht; von Hand auch Buchung und Kennung, ohne die sich nichts speichern lässt.
+    var hauptfelder: [PruefFeld] {
+        let hand = quelle == .hand
+        let felder = moeglich.filter { feld in
+            switch feld {
+            case .isin: return hand
+            case .gebuehren: return art == .kauf || art == .verkauf || gelesen.contains(feld)
+            case .steuern: return art == .verkauf || art == .ausschuettung || gelesen.contains(feld)
+            case .quellensteuer: return gelesen.contains(feld)
+            default: return true
+            }
+        }
+        return ((hand ? [.art] : []) + felder).filter { !unsicher.contains($0) }
+    }
+
+    var weitereFelder: [PruefFeld] {
+        let oben = Set(hauptfelder).union(unsicher)
+        return ([.art] + moeglich).filter { !oben.contains($0) }
+    }
+
+    /// Gutgeschrieben wird Steuer beim Verkauf mit Verlust oder als eigene Steuerbuchung.
+    var kannGutschriftSein: Bool { art == .verkauf || art == .steuer }
+
+    /// Rechenprobe bei Kauf/Verkauf: Stück × Kurs gegen den Betrag der Abrechnung (mit oder ohne Gebühren).
+    var rechenprobe: (passt: Bool, text: String)? {
+        guard quelle == .dokument, art == .kauf || art == .verkauf, let st = Eingabe.zahl(stueck), let k = Eingabe.zahl(kurs),
+              let b = Eingabe.zahl(betrag), st > 0, k > 0, b > 0 else { return nil }
+        let kurswert = Rechner.runde(st * k), g = Eingabe.zahl(gebuehren) ?? 0
+        let passt = [b, b - g, b + g].contains { abs($0 - kurswert) <= 0.05 }
+        return (passt, passt ? st.eingabe + " × " + k.kursGenau + " = " + kurswert.geldImmer : T("check.math.off", kurswert.geldImmer, b.geldImmer))
+    }
+
+    func unlesbar(_ feld: PruefFeld) -> Bool { feld.istZahl && !Eingabe.inOrdnung(text(feld)) }
+
+    /// Pflichtangaben, die noch fehlen, und Zahlen, die sich nicht lesen lassen.
+    var fehlend: [PruefFeld] {
+        let b = buchung, ohneName = name.trimmingCharacters(in: .whitespaces).isEmpty
+        var felder: [PruefFeld] = []
+        if art.bewegtStuecke {
+            if b.isin.isEmpty { felder.append(.isin) }
+            // Kapitalmaßnahme: Bestand danach darf 0 sein (Ausbuchung), muss aber eingetragen sein.
+            if art == .kapitalmassnahme ? Eingabe.zahl(stueck) == nil : b.stueck <= 0 { felder.append(.stueck) }
+        } else {
+            if b.isin.isEmpty, ohneName { felder.append(.name) }
+            if b.betrag == 0 { felder.append(.betrag) }
+        }
+        return felder + moeglich.filter { unlesbar($0) && !felder.contains($0) }
+    }
+
+    /// Satz über „Speichern“, solange es noch nicht geht.
+    var wasFehlt: String? {
+        let offen = offenePruefung
+        if !offen.isEmpty { return T("confirm.left", offen.map { titel($0) }.joined(separator: ", ")) }
+        return fehlend.isEmpty ? nil : T("capture.needed", fehlend.map { titel($0) }.joined(separator: ", "))
+    }
+
     func titel(_ feld: PruefFeld) -> String {
         switch feld {
         case .art: return T("field.kind")
         case .datum: return T("field.date")
+        case .name: return T("field.security")
         case .isin: return T("field.isin")
         case .stueck: return art == .kapitalmassnahme ? T("field.pieces.after") : T("field.pieces")
-        case .kurs: return art == .ausschuettung ? T("field.pershare") : T("field.price")
-        case .betrag: return art == .ausschuettung ? T("field.gross") : T("field.amount")
+        case .kurs: return art == .ausschuettung ? T("field.pershare") : art == .kapitalmassnahme ? T("field.price.optional") : T("field.price")
+        case .betrag:
+            switch art {
+            case .ausschuettung: return T("field.gross")
+            case .kapitalmassnahme: return T("field.cost.in")
+            case .gebuehr, .steuer: return T("field.sum")
+            case .kauf, .verkauf: return T("field.amount")
+            }
         case .gebuehren: return T("field.fees")
         case .steuern: return T("field.taxes")
         case .quellensteuer: return T("field.withholding")
@@ -565,310 +692,71 @@ struct Entwurf {
         return DokumentLeser.ausschnitt(zeilen[index], seiten: seiten)
     }
 
-    /// Index der Zeile, aus der ein Wert stammt: erst der Wert selbst, sonst ein Stichwort des Feldes. Leere Zeilen passen nie.
-    private func zeilenIndex(_ feld: PruefFeld, in zeilen: [String]) -> Int? {
+    /// Die Zeile auf der Seite, aus der ein Wert stammt. Nil bei Handeingabe, ohne Texterkennung oder wenn sie nicht gefunden wurde.
+    func belegStelle(_ feld: PruefFeld) -> DokumentLeser.GeleseneZeile? {
+        zeilenIndex(feld, in: zeilen.map { $0.text.trimmingCharacters(in: .whitespaces) }).map { zeilen[$0] }
+    }
+
+    /// Der Bereich, in dem die gelesenen Angaben stehen (normiert wie die Zeilen); sonst der ganze Text der Seite.
+    func belegBereich(seite: Int) -> CGRect {
+        let stellen = PruefFeld.allCases.compactMap { belegStelle($0) }.filter { $0.seite == seite }
+        let rahmen = (stellen.isEmpty ? zeilen.filter { $0.seite == seite } : stellen).map(\.rahmen)
+        return rahmen.dropFirst().reduce(rahmen.first ?? CGRect(x: 0, y: 0, width: 1, height: 1)) { $0.union($1) }
+    }
+
+    /// Index der Zeile, aus der ein Wert stammt: am liebsten Stichwort und Wert, sonst der Wert, sonst das Stichwort. Leere Zeilen passen nie.
+    private func zeilenIndex(_ feld: PruefFeld, in roh: [String]) -> Int? {
+        let zeilen = DokumentLeser.einheitlich(zeilen: roh)
         let inhalt = wert(feld).trimmingCharacters(in: .whitespaces)
         if feld == .isin, !inhalt.isEmpty,
            let index = zeilen.firstIndex(where: { !$0.isEmpty && $0.uppercased().contains(inhalt.uppercased()) }) {
             return index
         }
-        if feld != .isin, feld != .art, feld != .datum, let zahl = DokumentLeser.zahl(inhalt), zahl > 0,
-           let index = zeilen.firstIndex(where: { DokumentLeser.zahlen(in: $0).contains { abs($0 - zahl) < 0.005 } }) {
-            return index
+        if feld == .name {
+            let anfang = inhalt.prefix(12).lowercased()
+            return anfang.count < 3 ? nil : zeilen.firstIndex { $0.lowercased().contains(anfang) }
         }
-        let stichworte: [String]
+        let stichwort: String
         switch feld {
-        case .art: stichworte = ["abrechnung", "gutschrift", "kauf"]
-        case .datum: stichworte = ["schlusstag", "handelstag", "zahltag", "valuta", "datum"]
-        case .isin: stichworte = ["isin", "wkn"]
-        case .stueck: stichworte = ["stück", "stk", "anteile", "nominale"]
-        case .kurs: stichworte = ["kurs", "preis", "pro stück", "je stück"]
-        case .betrag: stichworte = ["kurswert", "brutto", "betrag"]
-        case .gebuehren: stichworte = ["provision", "gebühr", "entgelt", "spesen", "courtage"]
-        case .steuern: stichworte = ["kapitalertrag", "kest", "solidarit", "kirchensteuer", "verrechnungssteuer"]
-        case .quellensteuer: stichworte = ["quellensteuer"]
+        case .art: stichwort = "abrechnung|gutschrift|kauf"
+        case .datum: stichwort = "schlusstag|handelstag|zahltag|valuta|datum"
+        case .isin, .name: stichwort = "isin|wkn"
+        case .stueck: stichwort = "stück|stk|anteile|nominale|anzahl"
+        case .kurs: stichwort = "kurs\\b|preis|(?:pro|je) stück"
+        case .betrag: stichwort = "kurswert|brutto|betrag"
+        case .gebuehren: stichwort = "provision|gebühr|entgelt|spesen|courtage"
+        case .steuern: stichwort = "kapitalertrag|kest|solidarit|kirchensteuer|verrechnungssteuer|steuer"
+        case .quellensteuer: stichwort = "quellensteuer"
         }
-        return zeilen.firstIndex { zeile in stichworte.contains { zeile.lowercased().contains($0) } }
+        func passt(_ zeile: String) -> Bool { zeile.lowercased().range(of: stichwort, options: .regularExpression) != nil }
+        if feld.istZahl, let zahl = Eingabe.zahl(inhalt), zahl > 0 {
+            let treffer = zeilen.indices.filter { DokumentLeser.zahlen(in: zeilen[$0]).contains { abs($0 - zahl) < 0.005 } }
+            if let index = treffer.first(where: { passt(zeilen[$0]) }) ?? treffer.first { return index }
+        }
+        return zeilen.firstIndex(where: passt)
     }
 
     var buchung: BuchungsDaten {
-        let st = DokumentLeser.zahl(stueck) ?? 0
-        let k = DokumentLeser.zahl(kurs) ?? 0
-        let b = DokumentLeser.zahl(betrag) ?? Rechner.runde(st * k)
+        let st = Eingabe.zahl(stueck) ?? 0
+        let k = Eingabe.zahl(kurs) ?? 0
+        let b = Eingabe.zahl(betrag) ?? (betrag.isEmpty ? Rechner.runde(st * k) : 0)
+        let vorzeichen: Double = steuerGutgeschrieben && kannGutschriftSein ? -1 : 1
         return BuchungsDaten(datum: datum, art: art, isin: isin.trimmingCharacters(in: .whitespaces).uppercased(), stueck: st, kurs: k,
-                             betrag: b, gebuehren: DokumentLeser.zahl(gebuehren) ?? 0, steuern: DokumentLeser.zahl(steuern) ?? 0,
-                             quellensteuer: DokumentLeser.zahl(quellensteuer) ?? 0, mitUhrzeit: mitUhrzeit)
+                             betrag: art == .steuer ? vorzeichen * b : b, gebuehren: Eingabe.zahl(gebuehren) ?? 0,
+                             steuern: art == .steuer ? 0 : vorzeichen * (Eingabe.zahl(steuern) ?? 0),
+                             quellensteuer: Eingabe.zahl(quellensteuer) ?? 0, mitUhrzeit: mitUhrzeit)
     }
 
-    var kannSpeichern: Bool {
-        let b = buchung
-        let kennung = !b.isin.isEmpty || !name.trimmingCharacters(in: .whitespaces).isEmpty
-        // Kapitalmaßnahme: Bestand danach darf 0 sein (Ausbuchung), muss aber eingetragen sein.
-        if art == .kapitalmassnahme { return !b.isin.isEmpty && DokumentLeser.zahl(stueck) != nil }
-        if art.bewegtStuecke { return kennung && !b.isin.isEmpty && b.stueck > 0 }
-        return kennung && b.betrag > 0
-    }
+    var kannSpeichern: Bool { fehlend.isEmpty }
 }
 
 /// Felder, die einzeln bestätigt werden können.
 enum PruefFeld: String, CaseIterable, Hashable {
-    case art, datum, isin, stueck, kurs, betrag, gebuehren, steuern, quellensteuer
-}
+    case art, name, datum, isin, stueck, kurs, betrag, gebuehren, steuern, quellensteuer
 
-/// Erkannte Felder als Zeilen zum Prüfen und Korrigieren.
-struct EntwurfFormular: View {
-    @Binding var entwurf: Entwurf
-    var fortschritt: String? = nil
-    var nochOffen = 0
-    var bestaetigung: String? = nil
-    /// Gespeicherte Buchung wird korrigiert: nur „Speichern“ und „Abbrechen“.
-    var korrektur = false
-    let onSpeichern: (Entwurf, Bool) -> Void
-    let onVerwerfen: () -> Void
-
-    /// Gebühren, Steuern und Uhrzeit sind bei der Handeingabe eingeklappt; bei erkannten Werten offen.
-    @State private var mehrOffen = false
-    @Environment(\.dynamicTypeSize) private var schriftgroesse
-
-    private var zusatzOffen: Binding<Bool> {
-        Binding(get: { mehrOffen || !entwurf.unsicher.isDisjoint(with: [.gebuehren, .steuern, .quellensteuer])
-                          || (entwurf.quelle == .dokument && !(entwurf.gebuehren.isEmpty && entwurf.steuern.isEmpty && entwurf.quellensteuer.isEmpty)) },
-                set: { mehrOffen = $0 })
-    }
-
-    private var massnahme: Bool { entwurf.art == .kapitalmassnahme }
-
-    var body: some View {
-        Form {
-            if fortschritt != nil || bestaetigung != nil {
-                Section {
-                    if let fortschritt {
-                        Text(fortschritt).font(stil.textStark).foregroundStyle(stil.tinte)
-                    }
-                    if let bestaetigung {
-                        Label(bestaetigung, systemImage: "checkmark").font(stil.notiz).foregroundStyle(stil.gedaempft)
-                    }
-                }
-            }
-            if let feld = entwurf.offenePruefung.first {
-                pruefKarte(feld)
-            }
-            Section {
-                artWahl
-                datumWahl
-            } header: {
-                Text(entwurf.quelle == .dokument ? T("capture.check") : T("capture.manual"))
-            } footer: {
-                if entwurf.quelle == .dokument { Text(T("capture.check.footer")) }
-            }
-            Section {
-                feld(T("field.isin"), text: $entwurf.isin, tastatur: .asciiCapable, pruef: .isin)
-                feld(T("field.name"), text: $entwurf.name, tastatur: .default)
-                Picker(T("position.type"), selection: $entwurf.papierArt) {
-                    ForEach(PapierArt.allCases) { art in
-                        Text(art.titel).tag(art)
-                    }
-                }
-            }
-            Section {
-                if massnahme {
-                    feld(T("field.pieces.after"), text: $entwurf.stueck, tastatur: .decimalPad, pruef: .stueck)
-                    feld(T("field.price.optional"), text: $entwurf.kurs, tastatur: .decimalPad, pruef: .kurs)
-                    feld(T("field.cost.in"), text: $entwurf.betrag, tastatur: .decimalPad, pruef: .betrag)
-                } else {
-                    feld(T("field.pieces"), text: $entwurf.stueck, tastatur: .decimalPad, pruef: .stueck)
-                    feld(entwurf.art == .ausschuettung ? T("field.pershare") : T("field.price"), text: $entwurf.kurs, tastatur: .decimalPad, pruef: .kurs)
-                    feld(entwurf.art == .ausschuettung ? T("field.gross") : T("field.amount"), text: $entwurf.betrag, tastatur: .decimalPad, pruef: .betrag)
-                }
-                DisclosureGroup(T("capture.more"), isExpanded: zusatzOffen) {
-                    feld(T("field.fees"), text: $entwurf.gebuehren, tastatur: .decimalPad, pruef: .gebuehren)
-                    feld(T("field.taxes"), text: $entwurf.steuern, tastatur: .decimalPad, pruef: .steuern)
-                    if entwurf.art == .ausschuettung || entwurf.unsicher.contains(.quellensteuer) {
-                        feld(T("field.withholding"), text: $entwurf.quellensteuer, tastatur: .decimalPad, pruef: .quellensteuer)
-                    }
-                    DatePicker(T("field.time"), selection: Binding(get: { entwurf.datum }, set: { entwurf.datum = $0; entwurf.mitUhrzeit = true }), displayedComponents: .hourAndMinute)
-                }
-            } footer: {
-                if massnahme { Text(T("capture.corporate.footer")) }
-            }
-            if let fremd = entwurf.fremdwaehrung {
-                Section {
-                    Label(entwurf.umrechnung.map { T("capture.foreign.converted", fremd, $0.eingabe, Steuerland.aktuell.waehrung) }
-                          ?? T("capture.foreign.missing", fremd, Steuerland.aktuell.waehrung), systemImage: "arrow.left.arrow.right")
-                        .font(stil.notiz)
-                        .foregroundStyle(entwurf.umrechnung == nil ? stil.pruefen : stil.gedaempft)
-                    if entwurf.umrechnungUnsicher {
-                        Text(T("capture.foreign.doubt")).font(stil.notiz).foregroundStyle(stil.pruefen)
-                    }
-                }
-            }
-            if let probe = rechenprobe {
-                Section {
-                    Label(probe.text, systemImage: probe.passt ? "checkmark.circle" : "exclamationmark.circle")
-                        .font(stil.notiz)
-                        .foregroundStyle(probe.passt ? stil.akzent : stil.pruefen)
-                } header: {
-                    Text(T("check.math.title"))
-                }
-            }
-            Section {
-                if nochOffen > 0 {
-                    Button(T("capture.save.continue", String(nochOffen))) { onSpeichern(entwurf, true) }
-                        .disabled(!darfSpeichern)
-                } else {
-                    Button(T("common.save")) { onSpeichern(entwurf, false) }
-                        .disabled(!darfSpeichern)
-                    if entwurf.quelle == .hand && !korrektur {
-                        Button(T("capture.save.next")) { onSpeichern(entwurf, true) }
-                            .disabled(!darfSpeichern)
-                    }
-                }
-                if korrektur {
-                    Button(T("common.cancel"), action: onVerwerfen)
-                } else {
-                    Button(nochOffen > 0 ? T("capture.skip") : T("capture.discard"), role: .destructive, action: onVerwerfen)
-                }
-            } footer: {
-                if !entwurf.offenePruefung.isEmpty {
-                    Text(T("confirm.left", String(entwurf.offenePruefung.count)))
-                }
-            }
-        }
-        .scrollContentBackground(.hidden)
-    }
-
-    /// Eine Auswahl gilt als Bestätigung, wie beim Tippen in ein Feld.
-    private var artWahl: some View {
-        Picker(T("field.kind"), selection: Binding(get: { entwurf.art }, set: { entwurf.art = $0; entwurf.bestaetigt.insert(.art) })) {
-            ForEach(BuchungsArt.allCases) { art in
-                Text(art.titel).tag(art)
-            }
-        }
-    }
-
-    private var datumWahl: some View {
-        DatePicker(T("field.date"), selection: Binding(get: { entwurf.datum }, set: { entwurf.datum = $0; entwurf.bestaetigt.insert(.datum) }),
-                   displayedComponents: .date)
-    }
-
-    /// Rechenprobe bei Kauf/Verkauf: Stück × Kurs gegen den Betrag der Abrechnung (mit oder ohne Gebühren).
-    private var rechenprobe: (passt: Bool, text: String)? {
-        guard entwurf.quelle == .dokument, entwurf.art == .kauf || entwurf.art == .verkauf,
-              let st = DokumentLeser.zahl(entwurf.stueck), let k = DokumentLeser.zahl(entwurf.kurs),
-              let b = DokumentLeser.zahl(entwurf.betrag), st > 0, k > 0, b > 0 else { return nil }
-        let kurswert = Rechner.runde(st * k)
-        let g = DokumentLeser.zahl(entwurf.gebuehren) ?? 0
-        let passt = [b, b - g, b + g].contains { abs($0 - kurswert) <= 0.05 }
-        return (passt, passt ? T("check.math.ok", kurswert.geld) : T("check.math.off", kurswert.geld, b.geld))
-    }
-
-    /// Speichern erst, wenn alle Pflichtangaben da sind und jedes unsichere Feld einzeln bestätigt ist.
-    private var darfSpeichern: Bool { entwurf.kannSpeichern && entwurf.offenePruefung.isEmpty }
-
-    /// Ein unsicheres Feld groß zum Bestätigen, mit der Zeile aus dem Original-Dokument.
-    private func pruefKarte(_ feld: PruefFeld) -> some View {
-        let wert = entwurf.wert(feld).trimmingCharacters(in: .whitespaces)
-        let gesamt = entwurf.unsicher.count
-        let nummer = gesamt - entwurf.offenePruefung.count + 1
-        return Section {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(entwurf.titel(feld))
-                    .font(stil.textStark)
-                    .foregroundStyle(stil.tinte)
-                Text(wert.isEmpty ? T("confirm.missing") : wert)
-                    .font(stil.gesamtwert)
-                    .minimumScaleFactor(0.6)
-                    .foregroundStyle(wert.isEmpty ? stil.pruefen : stil.tinte)
-                if let zeile = entwurf.originalZeile(feld) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(T("confirm.original"))
-                            .font(stil.notiz)
-                            .foregroundStyle(stil.gedaempft)
-                        // Ausschnitt aus dem Original-Foto/PDF (nur im Speicher, wird nie gespeichert oder übertragen).
-                        if let ausschnitt = entwurf.originalAusschnitt(feld) {
-                            Image(uiImage: ausschnitt)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(maxHeight: 70)
-                                .clipShape(RoundedRectangle(cornerRadius: stil.radiusKlein, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: stil.radiusKlein, style: .continuous)
-                                    .stroke(stil.linie, lineWidth: stil.linieFein))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .accessibilityLabel(T("confirm.original"))
-                        }
-                        Text(zeile)
-                            .font(.system(.footnote, design: .monospaced))
-                            .foregroundStyle(stil.tinte)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(10)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(stil.karte, in: RoundedRectangle(cornerRadius: stil.radiusKlein, style: .continuous))
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-                // Art und Datum haben immer einen Vorgabewert: hier wählen und ausdrücklich bestätigen.
-                if feld == .art { artWahl }
-                if feld == .datum { datumWahl }
-                Text(feld == .art || feld == .datum ? T("confirm.pick") : wert.isEmpty ? T("confirm.enter") : T("confirm.hint"))
-                    .font(stil.notiz)
-                    .foregroundStyle(stil.gedaempft)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !wert.isEmpty || feld == .art || feld == .datum {
-                    Button {
-                        entwurf.bestaetigt.insert(feld)
-                    } label: {
-                        Text(T("confirm.ok"))
-                    }
-                    .buttonStyle(HauptTaste())
-                }
-            }
-            .padding(.vertical, 6)
-        } header: {
-            HStack(spacing: 6) {
-                Circle().fill(stil.pruefen).frame(width: 6, height: 6)
-                Text(gesamt > 1 ? T("confirm.title.n", String(nummer), String(gesamt)) : T("check.field"))
-            }
-            .foregroundStyle(stil.pruefen)
-        }
-    }
-
-    /// Eine Eingabe in ein unsicheres Feld gilt als Bestätigung dieses Felds.
-    private func bestaetigend(_ text: Binding<String>, _ pruef: PruefFeld?) -> Binding<String> {
-        guard let pruef else { return text }
-        return Binding(get: { text.wrappedValue }, set: { neu in
-            text.wrappedValue = neu
-            if entwurf.unsicher.contains(pruef) { entwurf.bestaetigt.insert(pruef) }
-        })
-    }
-
-    private func feld(_ titel: String, text: Binding<String>, tastatur: UIKeyboardType, pruef: PruefFeld? = nil) -> some View {
-        let offen = pruef.map { entwurf.offenePruefung.contains($0) } ?? false
-        return FlexZeile(ausrichtung: .center) {
-            HStack(spacing: 8) {
-            Text(titel).foregroundStyle(stil.gedaempft)
-            if entwurf.quelle == .dokument {
-                if offen || text.wrappedValue.trimmingCharacters(in: .whitespaces).isEmpty {
-                    Label(T("check.field"), systemImage: "circle.fill")
-                        .labelStyle(PruefMarke())
-                        .font(stil.notiz)
-                        .foregroundStyle(stil.pruefen)
-                } else {
-                    Image(systemName: "checkmark")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(stil.akzent)
-                        .accessibilityLabel(T("check.read"))
-                }
-            }
-            }
-            FlexLuecke()
-            TextField(titel, text: bestaetigend(text, pruef), prompt: Text(verbatim: "–").foregroundStyle(stil.gedaempft))
-                .keyboardType(tastatur)
-                .multilineTextAlignment(schriftgroesse.isAccessibilitySize ? .leading : .trailing)
-                .autocorrectionDisabled()
-                .font(stil.zahl)
-                .foregroundStyle(stil.tinte)
-        }
-    }
+    var istZahl: Bool { self == .stueck || istGeld }
+    /// Trägt im Blatt ein Währungszeichen.
+    var istGeld: Bool { [.kurs, .betrag, .gebuehren, .steuern, .quellensteuer].contains(self) }
 }
 
 /// Apples Dokument-Kamera (erkennt Seitenränder, mehrere Seiten). Bilder bleiben auf dem Gerät.
@@ -906,16 +794,6 @@ struct DokumentKamera: UIViewControllerRepresentable {
 
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
             onFertig([])
-        }
-    }
-}
-
-/// „bitte prüfen“: kleiner Punkt + Wort, keine Fläche.
-struct PruefMarke: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 4) {
-            configuration.icon.font(.system(size: 6))
-            configuration.title
         }
     }
 }

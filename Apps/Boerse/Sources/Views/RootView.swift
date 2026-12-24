@@ -62,7 +62,7 @@ struct RootView: View {
             .toolbar(.hidden, for: .tabBar)
     }
 
-    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES`, `-seedOne YES`, `-startTab ausschuettungen`, `-shotOpen erfassen`).
+    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES`, `-seedOne YES`, `-startTab ausschuettungen`, `-shotOpen erfassen|pruefen|pruefen-unsicher|hand`).
     private func vorbereiten() {
         let defaults = UserDefaults.standard
         if let start = defaults.string(forKey: "startTab").flatMap({ Reiter(rawValue: $0) }) { tab = start }
@@ -70,6 +70,7 @@ struct RootView: View {
            ((try? context.fetchCount(FetchDescriptor<Position>())) ?? 0) == 0 {
             Self.didSeed = true
             DemoDaten.insert(into: context, heute: Foto.heute ?? .now, alsBeispiel: false)
+            if Foto.an, defaults.bool(forKey: "seedSale") { DemoDaten.teilverkauf(in: context, heute: Foto.heute ?? .now) }
         }
         if Foto.an, defaults.bool(forKey: "seedOne"), !Self.didSeed {
             Self.didSeed = true
@@ -79,7 +80,7 @@ struct RootView: View {
             defaults.removeObject(forKey: StartplanView.gleichErfassenKey)
             zeigeErfassen = true
         }
-        if ["erfassen", "pruefen"].contains(defaults.string(forKey: "shotOpen") ?? "") { zeigeErfassen = true }
+        if ["erfassen", "pruefen", "pruefen-unsicher", "hand"].contains(defaults.string(forKey: "shotOpen") ?? "") { zeigeErfassen = true }
     }
 }
 

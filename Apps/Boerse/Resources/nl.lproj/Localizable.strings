@@ -100,15 +100,12 @@
 "position.bookings.none" = "Nog geen transacties.";
 "position.delete" = "Positie verwijderen";
 "position.delete.confirm" = "Deze positie met alle transacties verwijderen?";
-"capture.title" = "Invoeren";
 "capture.photos" = "Kiezen uit Foto’s";
 "capture.pdf" = "Pdf of afbeelding uit Bestanden";
 "capture.manual" = "Met de hand invoeren";
 "capture.reading" = "Document wordt gelezen …";
-"capture.failed" = "Op dit document was te weinig leesbaar. Probeer een scherpere foto of voer het met de hand in.";
+"capture.failed" = "Op dit document was te weinig leesbaar. Probeer een scherpere foto of voer het met de hand in. Belego leest afrekeningen in het Duits.";
 "capture.tip3" = "De tekst wordt op deze iPhone gelezen. Alleen de regels met uw bedragen worden bewaard, niet naam, adres of IBAN.";
-"capture.check" = "Herkend – controleer a.u.b.";
-"capture.check.footer" = "Tik op een regel om die te verbeteren. De gegevens worden pas opgeslagen als u op ‘Bewaren’ tikt.";
 "capture.discard" = "Weggooien";
 "field.kind" = "Transactie";
 "field.date" = "Datum";
@@ -148,8 +145,8 @@
 "profile.privacy" = "Privacyverklaring";
 "profile.terms" = "Gebruiksvoorwaarden";
 "profile.help" = "Hulp en contact";
-"profile.delete" = "Alle portefeuillegegevens wissen";
-"profile.delete.confirm" = "Alle posities en transacties op deze iPhone wissen?";
+"profile.delete" = "Alle gegevens wissen";
+"profile.delete.confirm" = "Alle posities, transacties en instellingen op deze iPhone wissen? Belego begint dan opnieuw. Een abonnement blijft lopen.";
 
 "lock.reason" = "Belego ontgrendelen";
 "lock.title" = "Belego is vergrendeld";
@@ -167,7 +164,6 @@
 "field.price.optional" = "Koers daarna (indien bekend)";
 "field.cost.in" = "Aankoopwaarde nieuwe stukken";
 "field.time" = "Tijd";
-"capture.more" = "Kosten, belasting, tijd";
 "capture.save.next" = "Bewaren en doorgaan";
 "capture.save.continue" = "Bewaren · resterend: %@";
 "capture.skip" = "Dit document overslaan";
@@ -184,10 +180,7 @@
 "sold.note" = "Resultaat: verkoopopbrengst na kosten min de aankoopwaarde van de verkochte effecten, berekend op basis van de gemiddelde aankoopprijs. Verkopen zonder vastgelegde aankoop tellen niet mee. Dit is geen belastingberekening.";
 
 /* Prüfmaske: Haken, bitte prüfen, Rechenprobe */
-"check.field" = "controleren";
-"check.read" = "gelezen";
 "check.math.title" = "Rekencontrole";
-"check.math.ok" = "Aantal × koers = %@ – klopt met de afrekening.";
 "check.math.off" = "Aantal × koers = %@, de afrekening noemt %@. Controleer dit.";
 
 /* Start: Kopf in einem Satz, Summenzeile */
@@ -201,7 +194,7 @@
 "analysis.hundred.open.note" = "Uw documenten vermelden dit voor dit deel niet. U kunt het aanvullen bij de positie.";
 "analysis.costs.sum" = "Samen %@ lopende kosten per jaar: bewaarloon %@, fondskosten %@.";
 "analysis.costs.once" = "Transactiekosten komen er eenmalig bij (laatste 12 maanden: %@).";
-"analysis.source" = "Volgens uw nota’s en overzichten, stand %@. Geen actuele koersen.";
+"analysis.source" = "Volgens uw documenten en uw invoer, stand %@. Geen actuele koersen.";
 "glossary.search" = "Begrip opzoeken";
 "glossary.none" = "Geen begrip gevonden.";
 "glossary.own.position" = "Uit uw positie %@";
@@ -211,13 +204,10 @@
 "glossary.own.ter.q" = "Wat betekent %@ voor u?";
 "glossary.own.ter.x" = "Dit zijn de geschatte jaarlijkse fondskosten volgens de TER. Ze worden uit het fondsvermogen betaald, niet apart in rekening gebracht.";
 "glossary.own.ter.example" = "Bij uw huidige bezit per jaar ongeveer";
-"confirm.title.n" = "Controleren · %@ van %@";
 "confirm.missing" = "niet gelezen";
 "confirm.original" = "Op uw document staat:";
-"confirm.hint" = "Klopt de waarde met uw document? Zo niet, tik hieronder op de regel en wijzig hem.";
-"confirm.enter" = "Vul de waarde hieronder in de regel in.";
 "confirm.ok" = "Klopt";
-"confirm.left" = "Bevestig nog %@ onzekere gegevens, daarna kunt u opslaan.";
+"confirm.left" = "Nog controleren: %@.";
 
 /* Teil 5: Runde 3 */
 "depot.value.title" = "Waarde van de portefeuille";
@@ -291,7 +281,7 @@
 "onb.price.trial" = "Gratis te gebruiken. Plus is optioneel: %1$d dagen gratis, daarna %2$@ per %3$@.";
 "onb.price" = "Gratis te gebruiken. Plus is optioneel: %1$@ per %2$@.";
 "onb.price.none" = "Gratis te gebruiken. Plus is optioneel.";
-"q.welcome.line" = "Foto erin, Belego legt elke regel uit.";
+"q.welcome.line" = "Foto erin, elke regel uitgelegd.";
 "capture.foreign.doubt" = "De wisselkoers past niet duidelijk bij het eindbedrag. Vergelijk elke waarde met het document.";
 "holding.missing" = "Er ontbreekt een aankoop: van ‘%1$@’ zijn %2$@ stuks meer verkocht dan vastgelegd.";
 "source.hint" = "Toont uit welk document het bedrag komt";
@@ -360,7 +350,7 @@
 "cluster.single" = "%@ is %@ van uw portefeuille.";
 "depot.fees.short" = "Orderkosten, 12 maanden";
 "capture.head" = "Afschrift laten lezen";
-"capture.line" = "Belego leest de getallen. U controleert elk getal voordat iets wordt opgeslagen.";
+"capture.line" = "Leest afrekeningen in het Duits (Duitsland, Oostenrijk, Zwitserland). U controleert elk getal voor het bewaren.";
 "capture.camera" = "Afschrift fotograferen";
 "capture.free.left" = "Nog %@ gratis";
 "capture.free.none" = "Gratis scans opgebruikt";
@@ -368,7 +358,7 @@
 "paywall.b.documents" = "Afschriften lezen";
 "paywall.b.taxes" = "Belasting en kosten";
 "paywall.b.extra" = "Kalender en CSV-export";
-"paywall.free" = "Handmatig invoeren en Begrippen zijn altijd gratis.";
+"paywall.free" = "Handmatig invoeren (tot 10 posities) en Begrippen zijn altijd gratis.";
 "plan.depot" = "Uw portefeuille";
 "plan.line" = "U bevestigt elk getal.";
 "glossary.more" = "Meer begrippen";
@@ -382,3 +372,19 @@
 "profile.exemption" = "Vrijstelling (Duitsland)";
 "glossary.own.from" = "Uit uw nota ‘%@’ · %@";
 "pay.notification" = "Uw gratis proefperiode loopt over twee dagen af. Wilt u niet doorgaan, zeg dan uiterlijk 24 uur voor het einde op: in Belego onder ‘Ik’, ‘Abonnement beheren of opzeggen’.";
+
+/* Runde 7 */
+"capture.right" = "Klopt dit?";
+"capture.further" = "Meer gegevens";
+"capture.needed" = "Nodig om te bewaren: %@.";
+"capture.partly" = "Belego kon hier maar weinig lezen. De app leest afrekeningen in het Duits. Deze scan telt niet mee.";
+"check.named" = "Controleren: %@";
+"field.security" = "Effect";
+"field.sum" = "Bedrag";
+"field.taxcredit" = "Belasting is teruggestort";
+"position.sum" = "= %@ stuks";
+"position.result.title" = "Wat is ervan geworden?";
+"depot.next" = "Volgende afrekening invoeren";
+"q.welcome.answer" = "Uw bank rekent dit voor het uitvoeren van de aankoop.";
+"allowance.at.credit" = "Ingehouden volgens uw documenten: %1$@. Daarvan teruggestort door verliesverrekening: %2$@.";
+"allowance.note.de" = "Schatting op basis van vastgelegde uitkeringen, winsten en verliezen. De gedeeltelijke vrijstelling voor fondsen (30% bij aandelenfondsen) en het fictieve fondsinkomen (Vorabpauschale) zijn niet meegerekend. Geen belastingadvies.";

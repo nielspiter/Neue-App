@@ -259,14 +259,14 @@ struct AuswertungView: View {
         let gebuehren = jahreskosten.ordergebuehren
         return VStack(spacing: 0) {
             Button { herkunft = Herkunft(titel: T("depot.fees.title"), kopf: gebuehren.geld, fuss: T("depot.fees.period")) } label: {
-                DepotZeile(titel: T("depot.fees.short"), wert: gebuehren.geld, leise: true)
+                DepotZeile(titel: T("depot.fees.short"), wert: gebuehren.geld, leise: true, hinweis: T("depot.explain"))
             }
             .buttonStyle(.plain)
             if land != .de {
                 let jahr = Calendar.current.component(.year, from: jetzt)
                 let steuer = SteuerErklaerung(freibetrag: Rechner.freibetrag(land: land, gemeinsam: false, buchungen: buchungen.map(\.daten), jahr: jahr),
-                                              jahr: jahr, bis: SteuerErklaerung.erfasstBis(buchungen, jahr: jahr, jetzt: jetzt))
-                Button { herkunft = steuer.herkunft } label: { DepotZeile(titel: steuer.titel, wert: steuer.wert, leise: true) }
+                                              jahr: jahr, bis: SteuerErklaerung.erfasstBis(buchungen, jahr: jahr, jetzt: jetzt, land: land))
+                Button { herkunft = steuer.herkunft } label: { DepotZeile(titel: steuer.titel, wert: steuer.wert, leise: true, hinweis: T("depot.explain")) }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("steuer")
             }

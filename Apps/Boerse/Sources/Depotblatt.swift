@@ -40,6 +40,27 @@ enum Depotblatt {
         }
     }
 
+    /// Was unter den Schritten eines Bestands stehen darf.
+    struct Bestandsweg: Equatable {
+        /// „= 85 Stück“ mit dem Marker-Weg von der Stückzahl oben.
+        var summe = false
+        /// Anschaffungswert neben der Summe; `nil`, wenn die Beträge darüber ihn nicht ergeben.
+        var betrag: Double?
+    }
+
+    /// Regel für den Weg: Er steht nur, wenn mindestens zwei Schritte da sind, alle sichtbar, und ihre Stückzahlen genau den Bestand ergeben.
+    /// Mit Verkäufen stimmt die Stückzahl noch, die Beträge ergeben den Anschaffungswert aber nicht mehr: Dann steht er weiter in seiner
+    /// eigenen Zeile. Ist die Liste gekürzt oder fehlt ein Beleg, gibt es weder Summe noch Weg.
+    static func bestandsweg(_ schritte: [Rechner.BestandsSchritt], sichtbar: Int, stueck: Double, einstand: Double) -> Bestandsweg {
+        guard schritte.count > 1, sichtbar == schritte.count, abs(schritte.reduce(0) { $0 + $1.aenderung } - stueck) < 0.000_1 else { return Bestandsweg() }
+        let bezahlt = schritte.reduce(0) { $0 + $1.betrag }
+        let passt = schritte.allSatisfy { $0.art == .kauf } && abs(bezahlt - einstand) < 0.005 * Double(schritte.count + 1)
+        return Bestandsweg(summe: true, betrag: passt ? einstand : nil)
+    }
+
+    /// „Nächsten Beleg erfassen“ steht auf dem Depot, bis drei Belege oder Eingaben da sind.
+    static func zeigtNaechsten(bewegungen: Int, beispiel: Bool) -> Bool { !beispiel && bewegungen < 3 }
+
     /// Kurze Namen je ISIN. Zwei Anteilsklassen desselben Fonds behalten ihren Zusatz, sonst stünde derselbe Name zweimal da.
     static func namen(_ positionen: [Position], _ buchungen: [Buchung] = []) -> [String: String] {
         var voll: [String: String] = [:]

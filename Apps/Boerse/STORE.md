@@ -1,9 +1,9 @@
-# Belego: App-Store-Texte in 8 Sprachen (Entwurf, Stand 15.12.2026)
+# Belego: App-Store-Texte in 8 Sprachen (Entwurf, Stand 24.12.2026)
 
 Name überall **Belego**. Apples Grenzen: Name 30, Untertitel 30, Werbetext 170, Stichwörter 100 Bytes, Beschreibung 4000 Zeichen.
 Zahlen in Klammern nachgezählt (Stichwörter in Bytes). Regeln: keine Anlage-/Steuerberatung, keine Kurse, keine Erfolgsversprechen,
 keine fremden Marken in den Stichwörtern (2.3.7), nur gebaute Funktionen, Datenschutz konkret („auf dem iPhone gelesen, nicht hochgeladen“ –
-DokumentLeser mit Apple Vision, keine Übertragung), Abo-Angaben wie Bezahlseite (Monat/Jahr, 7 Tage Test, kein Wochenabo).
+DokumentLeser mit Apple Vision, keine Übertragung), Abo-Angaben wie Bezahlseite (Jahr mit 7 Tagen Test, Monat ohne Test, kein Wochenabo).
 Begriffe und Anrede an die App-Texte nach dem Gegenlesen durch Astra angeglichen (frage-uebersetzung-boerse-1, siehe `marke/uebersetzung-astra-1.md`):
 Steuerübersicht statt Freibetrag-Zählwerk (gilt auch für AT/CH), Kostenübersicht statt Kosten-Beleg, „mögliche Ausschüttung nach dem Vorjahr“ statt „erwartet“,
 IT Lei-Form, PL neutrale Form, NL portefeuille, ES distribuciones, PT „a Belego“ wie in der App.
@@ -14,14 +14,14 @@ IT Lei-Form, PL neutrale Form, NL portefeuille, ES distribuciones, PT „a Beleg
 
 **Untertitel (28):** Depot aus Ihren Abrechnungen
 
-**Werbetext (149):** Fotografieren Sie Ihre Wertpapierabrechnung – Belego liest sie auf dem iPhone und zeigt Kosten, Steuern und Ausschüttungen Ihres Depots im Überblick.
+**Werbetext (153):** Fotografieren Sie Ihre deutschsprachige Wertpapierabrechnung – Belego liest sie auf dem iPhone und zeigt Kosten, Steuern und Ausschüttungen im Überblick.
 
 **Stichwörter (97 Bytes):** Depot,Wertpapier,Abrechnung,Freibetrag,ETF,Dividende,Ausschüttung,Kosten,TER,Steuer,Beleg,Aktien
 
-**Beschreibung (2015):**
+**Beschreibung (2094):**
 
 ```
-Belego macht aus Ihren Bank-Unterlagen ein klares Bild Ihres Depots. Sie fotografieren eine Wertpapierabrechnung, eine Ausschüttungs-Gutschrift oder laden ein PDF – Belego liest Wertpapier, Stückzahl, Kurs, Gebühren und Steuern direkt auf dem iPhone aus. Sie prüfen jede Zeile, bevor etwas gespeichert wird.
+Belego macht aus Ihren Bank-Unterlagen ein klares Bild Ihres Depots. Sie fotografieren eine Wertpapierabrechnung, eine Ausschüttungs-Gutschrift oder laden ein PDF – Belego liest Wertpapier, Stückzahl, Kurs, Gebühren und Steuern direkt auf dem iPhone aus. Gelesen werden Abrechnungen in deutscher Sprache (Deutschland, Österreich, Schweiz). Sie prüfen jede Zeile, bevor etwas gespeichert wird.
 
 WAS SIE SEHEN
 • Ihr Depotwert als eine große Zahl: was es laut Ihren erfassten Belegen wert ist und was Sie bezahlt haben – immer mit Datum
@@ -40,7 +40,7 @@ WIE BELEGO ARBEITET
 • In 8 Sprachen.
 
 BELEGO PLUS
-Kostenlos: manuelle Eingabe, Wissen, bis zu 10 Positionen und insgesamt 3 Dokumentauslesungen. Mit Plus (monatlich oder jährlich, 7 Tage kostenlos testen): unbegrenzt Dokumente auslesen, Kostenübersicht, Steuerübersicht, Ausschüttungskalender und Export als CSV. Das Abo verlängert sich automatisch und ist in den Einstellungen Ihrer Apple-ID jederzeit kündbar.
+Kostenlos: manuelle Eingabe, Wissen, bis zu 10 Positionen und insgesamt 3 Dokumentauslesungen. Mit Plus (jährlich mit 7 Tagen gratis oder monatlich): unbegrenzt Dokumente auslesen, Kostenübersicht, Steuerübersicht, Ausschüttungskalender und Export als CSV. Das Abo verlängert sich automatisch und ist in den Einstellungen Ihrer Apple-ID jederzeit kündbar.
 
 Belego ist keine Anlage- oder Steuerberatung und zeigt keine laufenden Kurse. Es erklärt, was in Ihren Unterlagen steht.
 ```
@@ -51,14 +51,14 @@ Belego ist keine Anlage- oder Steuerberatung und zeigt keine laufenden Kurse. Es
 
 **Untertitel (30):** Your portfolio from statements
 
-**Werbetext (126):** Snap your trade confirmation – Belego reads it on your iPhone and shows your portfolio’s costs, taxes and payouts at a glance.
+**Werbetext (125):** Snap your German-language trade confirmation – Belego reads it on your iPhone and shows costs, taxes and payouts at a glance.
 
 **Stichwörter (89 Bytes):** portfolio,broker,statement,dividend,ETF,fund,fees,TER,allowance,tax,stocks,shares,receipt
 
-**Beschreibung (1770):**
+**Beschreibung (1832):**
 
 ```
-Belego turns your bank paperwork into a clear picture of your portfolio. Photograph a trade confirmation or dividend statement, or open a PDF – Belego reads the security, quantity, price, fees and taxes right on your iPhone. You check every line before anything is saved.
+Belego turns your bank paperwork into a clear picture of your portfolio. Photograph a trade confirmation or dividend statement, or open a PDF – Belego reads the security, quantity, price, fees and taxes right on your iPhone. It reads documents in German (Germany, Austria, Switzerland). You check every line before anything is saved.
 
 WHAT YOU SEE
 • Your portfolio value as one big figure: what it is worth according to your recorded documents and what you paid – always with its date
@@ -77,7 +77,7 @@ HOW BELEGO WORKS
 • In 8 languages.
 
 BELEGO PLUS
-Free: manual entry, glossary, up to 10 holdings and 3 document scans in total. With Plus (monthly or yearly, 7-day free trial): unlimited document scanning, cost overview, tax overview, payout calendar and CSV export. The subscription renews automatically and can be cancelled at any time in your Apple ID settings.
+Free: manual entry, glossary, up to 10 holdings and 3 document scans in total. With Plus (yearly with 7 days free, or monthly): unlimited document scanning, cost overview, tax overview, payout calendar and CSV export. The subscription renews automatically and can be cancelled at any time in your Apple ID settings.
 
 Belego is not investment or tax advice and shows no live prices. It explains what your documents say.
 ```
@@ -88,14 +88,14 @@ Belego is not investment or tax advice and shows no live prices. It explains wha
 
 **Untertitel (28):** Votre portefeuille, vos avis
 
-**Werbetext (139):** Photographiez votre avis d’opéré – Belego le lit sur l’iPhone et présente les frais, les impôts et les distributions de votre portefeuille.
+**Werbetext (133):** Photographiez votre avis d’opération en allemand – Belego le lit sur l’iPhone et présente les frais, les impôts et les distributions.
 
 **Stichwörter (91 Bytes):** portefeuille,bourse,avis,dividende,ETF,fonds,frais,impôt,actions,titres,relevé,abattement
 
-**Beschreibung (1918):**
+**Beschreibung (1993):**
 
 ```
-Belego transforme vos documents bancaires en une image claire de votre portefeuille. Photographiez un avis d’opéré ou un avis de dividende, ou ouvrez un PDF : Belego lit le titre, la quantité, le cours, les frais et les impôts directement sur l’iPhone. Vous vérifiez chaque ligne avant l’enregistrement.
+Belego transforme vos documents bancaires en une image claire de votre portefeuille. Photographiez un avis d’achat, de vente ou de dividende, ou ouvrez un PDF : Belego lit le titre, la quantité, le cours, les frais et les impôts directement sur l’iPhone. L’app lit les documents rédigés en allemand (Allemagne, Autriche, Suisse). Vous vérifiez chaque ligne avant l’enregistrement.
 
 CE QUE VOUS VOYEZ
 • La valeur de votre portefeuille en un seul grand chiffre : sa valeur selon vos documents saisis et ce que vous avez payé, toujours datée
@@ -114,7 +114,7 @@ COMMENT BELEGO FONCTIONNE
 • En 8 langues.
 
 BELEGO PLUS
-Gratuit : saisie manuelle, lexique, jusqu’à 10 positions et 3 lectures de documents au total. Avec Plus (mensuel ou annuel, 7 jours d’essai gratuit) : lectures illimitées, relevé des frais, aperçu fiscal, calendrier des distributions et export CSV. L’abonnement se renouvelle automatiquement et peut être résilié à tout moment dans les réglages de votre identifiant Apple.
+Gratuit : saisie manuelle, lexique, jusqu’à 10 positions et 3 lectures de documents au total. Avec Plus (annuel avec 7 jours gratuits, ou mensuel) : lectures illimitées, relevé des frais, aperçu fiscal, calendrier des distributions et export CSV. L’abonnement se renouvelle automatiquement et peut être résilié à tout moment dans les réglages de votre identifiant Apple.
 
 Belego n’est pas un conseil en placement ni en fiscalité et n’affiche pas de cours en direct.
 ```
@@ -125,14 +125,14 @@ Belego n’est pas un conseil en placement ni en fiscalité et n’affiche pas d
 
 **Untertitel (28):** Su cartera, de sus extractos
 
-**Werbetext (128):** Fotografíe su liquidación de valores: Belego la lee en el iPhone y muestra los costes, impuestos y distribuciones de su cartera.
+**Werbetext (120):** Fotografíe su liquidación de valores en alemán: Belego la lee en el iPhone y muestra costes, impuestos y distribuciones.
 
 **Stichwörter (92 Bytes):** cartera,bolsa,dividendo,ETF,fondos,comisiones,impuestos,acciones,valores,extracto,inversión
 
-**Beschreibung (1830):**
+**Beschreibung (1877):**
 
 ```
-Belego convierte sus documentos bancarios en una imagen clara de su cartera. Fotografíe una liquidación de compraventa o un aviso de dividendo, o abra un PDF: Belego lee el valor, la cantidad, el precio, las comisiones y los impuestos directamente en el iPhone. Usted revisa cada línea antes de guardar.
+Belego convierte sus documentos bancarios en una imagen clara de su cartera. Fotografíe una liquidación de compraventa o un aviso de dividendo, o abra un PDF: Belego lee el valor, la cantidad, el precio, las comisiones y los impuestos directamente en el iPhone. Lee documentos en alemán (Alemania, Austria, Suiza). Usted revisa cada línea antes de guardar.
 
 LO QUE VE
 • El valor de su cartera en una sola cifra grande: lo que vale según sus documentos registrados y lo que pagó, siempre con fecha
@@ -151,7 +151,7 @@ CÓMO FUNCIONA
 • En 8 idiomas.
 
 BELEGO PLUS
-Gratis: entrada manual, glosario, hasta 10 posiciones y 3 lecturas de documentos en total. Con Plus (mensual o anual, 7 días de prueba gratis): lecturas ilimitadas, desglose de costes, resumen fiscal, calendario de distribuciones y exportación CSV. La suscripción se renueva automáticamente y puede cancelarse en cualquier momento en los ajustes de su ID de Apple.
+Gratis: entrada manual, glosario, hasta 10 posiciones y 3 lecturas de documentos en total. Con Plus (anual con 7 días gratis, o mensual): lecturas ilimitadas, desglose de costes, resumen fiscal, calendario de distribuciones y exportación CSV. La suscripción se renueva automáticamente y puede cancelarse en cualquier momento en los ajustes de su ID de Apple.
 
 Belego no constituye asesoramiento de inversión ni fiscal y no muestra cotizaciones en directo.
 ```
@@ -162,14 +162,14 @@ Belego no constituye asesoramiento de inversión ni fiscal y no muestra cotizaci
 
 **Untertitel (28):** Il portafoglio dai documenti
 
-**Werbetext (127):** Fotografi la conferma dell’operazione: Belego la legge sull’iPhone e mostra costi, imposte e distribuzioni del suo portafoglio.
+**Werbetext (118):** Fotografi la conferma dell’operazione in tedesco: Belego la legge sull’iPhone e mostra costi, imposte e distribuzioni.
 
 **Stichwörter (93 Bytes):** portafoglio,borsa,dividendo,ETF,fondi,commissioni,imposte,azioni,titoli,estratto,investimenti
 
-**Beschreibung (1861):**
+**Beschreibung (1912):**
 
 ```
-Belego trasforma i documenti della banca in un quadro chiaro del suo portafoglio. Fotografi una conferma dell’operazione o un avviso di dividendo, oppure apra un PDF: Belego legge titolo, quantità, prezzo, commissioni e imposte direttamente sull’iPhone. Lei verifica ogni riga prima del salvataggio.
+Belego trasforma i documenti della banca in un quadro chiaro del suo portafoglio. Fotografi una conferma dell’operazione o un avviso di dividendo, oppure apra un PDF: Belego legge titolo, quantità, prezzo, commissioni e imposte direttamente sull’iPhone. Legge documenti in tedesco (Germania, Austria, Svizzera). Lei verifica ogni riga prima del salvataggio.
 
 COSA VEDE
 • Il valore del portafoglio in un’unica grande cifra: quanto vale secondo i documenti registrati e quanto ha pagato, sempre con la data
@@ -188,7 +188,7 @@ COME FUNZIONA
 • In 8 lingue.
 
 BELEGO PLUS
-Gratis: inserimento manuale, glossario, fino a 10 posizioni e 3 letture di documenti in totale. Con Plus (mensile o annuale, 7 giorni di prova gratuita): letture illimitate, prospetto dei costi, riepilogo fiscale, calendario delle distribuzioni ed esportazione CSV. L’abbonamento si rinnova automaticamente e si può disdire in qualsiasi momento nelle impostazioni dell’ID Apple.
+Gratis: inserimento manuale, glossario, fino a 10 posizioni e 3 letture di documenti in totale. Con Plus (annuale con 7 giorni gratis, o mensile): letture illimitate, prospetto dei costi, riepilogo fiscale, calendario delle distribuzioni ed esportazione CSV. L’abbonamento si rinnova automaticamente e si può disdire in qualsiasi momento nelle impostazioni dell’ID Apple.
 
 Belego non è consulenza finanziaria o fiscale e non mostra quotazioni in tempo reale.
 ```
@@ -199,14 +199,14 @@ Belego non è consulenza finanziaria o fiscale e non mostra quotazioni in tempo 
 
 **Untertitel (29):** A carteira a partir das notas
 
-**Werbetext (115):** Fotografe a nota de execução: a Belego lê-a no iPhone e mostra os custos, impostos e distribuições da sua carteira.
+**Werbetext (106):** Fotografe a nota de execução em alemão: a Belego lê-a no iPhone e mostra custos, impostos e distribuições.
 
 **Stichwörter (93 Bytes):** carteira,bolsa,dividendo,ETF,fundos,comissões,impostos,ações,títulos,extrato,investimento
 
-**Beschreibung (1800):**
+**Beschreibung (1847):**
 
 ```
-A Belego transforma os documentos do banco numa imagem clara da sua carteira. Fotografe uma nota de execução ou um aviso de dividendo, ou abra um PDF: a Belego lê o título, a quantidade, a cotação, as comissões e os impostos diretamente no iPhone. Verifique cada linha antes de guardar.
+A Belego transforma os documentos do banco numa imagem clara da sua carteira. Fotografe uma nota de execução ou um aviso de dividendo, ou abra um PDF: a Belego lê o título, a quantidade, a cotação, as comissões e os impostos diretamente no iPhone. Lê documentos em alemão (Alemanha, Áustria, Suíça). Verifique cada linha antes de guardar.
 
 O QUE VÊ
 • O valor da carteira num único número grande: quanto vale segundo os documentos registados e quanto pagou, sempre com data
@@ -225,7 +225,7 @@ COMO FUNCIONA
 • Em 8 idiomas.
 
 BELEGO PLUS
-Grátis: introdução manual, glossário, até 10 posições e 3 leituras de documentos no total. Com Plus (mensal ou anual, 7 dias de teste grátis): leituras ilimitadas, resumo de custos, resumo fiscal, calendário de distribuições e exportação CSV. A subscrição renova-se automaticamente e pode ser cancelada a qualquer momento nas definições do seu ID Apple.
+Grátis: introdução manual, glossário, até 10 posições e 3 leituras de documentos no total. Com Plus (anual com 7 dias grátis, ou mensal): leituras ilimitadas, resumo de custos, resumo fiscal, calendário de distribuições e exportação CSV. A subscrição renova-se automaticamente e pode ser cancelada a qualquer momento nas definições do seu ID Apple.
 
 A Belego não constitui aconselhamento de investimento nem fiscal e não mostra cotações em tempo real.
 ```
@@ -236,14 +236,14 @@ A Belego não constitui aconselhamento de investimento nem fiscal e não mostra 
 
 **Untertitel (30):** Uw portefeuille uit afrekening
 
-**Werbetext (127):** Fotografeer uw transactienota – Belego leest die op de iPhone en toont de kosten, belasting en uitkeringen van uw portefeuille.
+**Werbetext (116):** Fotografeer uw Duitstalige transactienota – Belego leest die op de iPhone en toont kosten, belasting en uitkeringen.
 
 **Stichwörter (92 Bytes):** portefeuille,beleggen,effecten,dividend,ETF,fondsen,kosten,belasting,aandelen,nota,overzicht
 
-**Beschreibung (1777):**
+**Beschreibung (1849):**
 
 ```
-Belego maakt van uw bankdocumenten een helder beeld van uw portefeuille. Fotografeer een transactienota of dividendnota, of open een pdf: Belego leest effect, aantal, koers, kosten en belasting direct op de iPhone. U controleert elke regel voordat iets wordt opgeslagen.
+Belego maakt van uw bankdocumenten een helder beeld van uw portefeuille. Fotografeer een transactienota of dividendnota, of open een pdf: Belego leest effect, aantal, koers, kosten en belasting direct op de iPhone. Gelezen worden documenten in het Duits (Duitsland, Oostenrijk, Zwitserland). U controleert elke regel voordat iets wordt opgeslagen.
 
 WAT U ZIET
 • De waarde van uw portefeuille als één groot getal: wat hij volgens uw vastgelegde documenten waard is en wat u betaalde – altijd met datum
@@ -262,7 +262,7 @@ HOE BELEGO WERKT
 • In 8 talen.
 
 BELEGO PLUS
-Gratis: handmatige invoer, begrippen, maximaal 10 posities en in totaal 3 documentscans. Met Plus (maandelijks of jaarlijks, 7 dagen gratis proberen): onbeperkt scannen, kostenoverzicht, belastingoverzicht, uitkeringskalender en CSV-export. Het abonnement wordt automatisch verlengd en is altijd op te zeggen in de instellingen van uw Apple ID.
+Gratis: handmatige invoer, begrippen, maximaal 10 posities en in totaal 3 documentscans. Met Plus (jaarlijks met 7 dagen gratis, of maandelijks): onbeperkt scannen, kostenoverzicht, belastingoverzicht, uitkeringskalender en CSV-export. Het abonnement wordt automatisch verlengd en is altijd op te zeggen in de instellingen van uw Apple ID.
 
 Belego is geen beleggings- of belastingadvies en toont geen actuele koersen.
 ```
@@ -273,14 +273,14 @@ Belego is geen beleggings- of belastingadvies en toont geen actuele koersen.
 
 **Untertitel (29):** Portfel z rozliczeń bankowych
 
-**Werbetext (123):** Wystarczy zdjęcie potwierdzenia transakcji – Belego odczyta je na iPhonie i pokaże koszty, podatki oraz wypłaty z portfela.
+**Werbetext (119):** Wystarczy zdjęcie rozliczenia w języku niemieckim – Belego odczyta je na iPhonie i pokaże koszty, podatki oraz wypłaty.
 
 **Stichwörter (91 Bytes):** portfel,giełda,dywidenda,ETF,fundusze,opłaty,podatek,akcje,papiery,rozliczenie,inwestycje
 
-**Beschreibung (1780):**
+**Beschreibung (1852):**
 
 ```
-Belego zamienia dokumenty z banku w czytelny obraz portfela. Wystarczy sfotografować potwierdzenie transakcji lub dywidendy albo otworzyć PDF – Belego odczyta papier wartościowy, liczbę sztuk, kurs, opłaty i podatki bezpośrednio na iPhonie. Każdy wiersz można sprawdzić przed zapisaniem.
+Belego zamienia dokumenty z banku w czytelny obraz portfela. Wystarczy sfotografować potwierdzenie transakcji lub dywidendy albo otworzyć PDF – Belego odczyta papier wartościowy, liczbę sztuk, kurs, opłaty i podatki bezpośrednio na iPhonie. Czyta dokumenty w języku niemieckim (Niemcy, Austria, Szwajcaria). Każdy wiersz można sprawdzić przed zapisaniem.
 
 CO POKAZUJE BELEGO
 • Wartość portfela jako jedna duża liczba: ile jest wart według zapisanych dokumentów i ile zapłacono – zawsze z datą
@@ -299,7 +299,7 @@ JAK DZIAŁA BELEGO
 • W 8 językach.
 
 BELEGO PLUS
-Za darmo: ręczne wprowadzanie danych, słowniczek, do 10 pozycji i łącznie 3 odczyty dokumentów. Z Plus (miesięcznie lub rocznie, 7 dni za darmo): nieograniczone odczyty, zestawienie kosztów, podsumowanie podatkowe, kalendarz wypłat i eksport CSV. Subskrypcja odnawia się automatycznie i można ją anulować w każdej chwili w ustawieniach Apple ID.
+Za darmo: ręczne wprowadzanie danych, słowniczek, do 10 pozycji i łącznie 3 odczyty dokumentów. Z Plus (rocznie z 7 dniami za darmo albo miesięcznie): nieograniczone odczyty, zestawienie kosztów, podsumowanie podatkowe, kalendarz wypłat i eksport CSV. Subskrypcja odnawia się automatycznie i można ją anulować w każdej chwili w ustawieniach Apple ID.
 
 Belego nie jest doradztwem inwestycyjnym ani podatkowym i nie pokazuje bieżących kursów.
 ```
@@ -309,9 +309,9 @@ Belego nie jest doradztwem inwestycyjnym ani podatkowym i nie pokazuje bieżący
 | Zusage | Stelle |
 |---|---|
 | liest auf dem iPhone, nichts hochgeladen | `DokumentLeser.swift` (`erkenneStuecke`, Apple Vision; kein Netzaufruf) |
-| jede Zeile prüfen, dann speichern | `Views/ErfassenView.swift` (`EntwurfFormular`, `darfSpeichern`) |
+| jede Zeile prüfen, dann speichern | `Views/PruefBlatt.swift` (`EntwurfFormular`, `darfSpeichern`) |
 | Depotwert mit Datum | `Views/DepotView.swift` (`kopf`), `Rechner.stand` |
-| Steuerübersicht DE/AT/CH | `Views/DepotView.swift` (`SteuerUndGebuehren`), `Rechner.freibetrag` |
+| Steuerübersicht DE/AT/CH | `Views/DepotView.swift` (`SteuerErklaerung`), `Rechner.freibetrag` |
 | Kosten laufend und einmalig getrennt | `Views/AuswertungView.swift` (`kosten`), `Rechner.kostenImJahr` |
 | Ausschüttungen nach Monaten, Annahme beschriftet | `Views/AusschuettungenView.swift` (`moeglich`), `Rechner.erwartetProMonat` |
 | „von je 100 €“ nach Land, Branche, Anbieter | `Views/AuswertungView.swift` (`hundert`) |

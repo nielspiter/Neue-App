@@ -10,6 +10,7 @@ struct DepotlupeApp: App {
 
     init() {
         Stil.richteLeisteEin()
+        DepotEinstellung.berichtigeFreistellung()
     }
 
     var body: some Scene {

@@ -21,7 +21,7 @@ enum Geraet {
     static var klein: Bool { UIScreen.main.bounds.height < 700 }
 }
 
-/// Erste Seite: der Beispielbeleg mit fünf Zeilen, die gesuchte mit dem Marker.
+/// Erste Seite: der Beispielbeleg mit fünf Zeilen, die erklärte mit dem Marker.
 struct WillkommensBild: View {
     var body: some View { MusterBeleg() }
 }

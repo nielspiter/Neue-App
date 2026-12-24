@@ -54,8 +54,9 @@ struct StartplanView: View {
 
 /// Das Band von „Kurswert“ um die Blätter herum bis unter die Zahl: eine einzige gefüllte Form ohne Naht und Überdeckung.
 struct Belegband: Shape {
-    static let oben = (64.5, 70.5), senkrecht = (340.0, 350.0), unten = (193.0, 207.0), links = 10.0
-    static let aussen = 16.0, innen = 8.0
+    /// Oben liegt es hinter der ganzen Zeile „Kurswert“ (22 hoch), ab der Kurve ist es so breit wie der Strich unter der großen Zahl.
+    static let oben = (53.0, 75.0), senkrecht = (339.0, 353.0), unten = (193.0, 207.0), links = 10.0
+    static let aussen = 24.0, innen = 10.0
 
     func path(in rect: CGRect) -> Path {
         let (o1, o2) = Self.oben, (s1, s2) = Self.senkrecht, (u1, u2) = Self.unten
@@ -80,7 +81,7 @@ private struct BandWeg: Shape {
     func path(in rect: CGRect) -> Path {
         func punkt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x, y: rect.minY + y) }
         var p = Path()
-        p.addLines([punkt(4, 67.5), punkt(345, 67.5), punkt(345, 200), punkt(4, 200)])
+        p.addLines([punkt(4, 64), punkt(346, 64), punkt(346, 200), punkt(4, 200)])
         return p
     }
 }
@@ -90,14 +91,14 @@ struct BelegWirdDepot: View {
     @State private var gezogen: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var ruhig
 
-    private static let breite: CGFloat = 335, beleg: CGFloat = 92, depotOben: CGFloat = 128, depot: CGFloat = 100
+    private static let breite: CGFloat = 331, beleg: CGFloat = 92, depotOben: CGFloat = 128, depot: CGFloat = 100
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             flaeche(Self.beleg)
             flaeche(Self.depot).offset(y: Self.depotOben)
             Belegband().fill(stil.markeFlaeche)
-                .mask { BandWeg().trim(from: 0, to: gezogen).stroke(style: StrokeStyle(lineWidth: 24, lineJoin: .miter)) }
+                .mask { BandWeg().trim(from: 0, to: gezogen).stroke(style: StrokeStyle(lineWidth: 30, lineJoin: .miter)) }
             rand(Self.beleg)
             rand(Self.depot).offset(y: Self.depotOben)
             zeile(T("booking.buy"), Beispielbeleg.tag, stark: false).offset(y: 17)
@@ -141,15 +142,15 @@ struct BelegWirdDepot: View {
     }
 }
 
-/// Der Beispielbeleg mit fünf Zeilen: zeigt, welche Zeile Belego sucht.
+/// Der Beispielbeleg mit fünf Zeilen; markiert ist die, deren Erklärung darunter steht.
 struct MusterBeleg: View {
     var body: some View {
         VStack(spacing: 0) {
             PapierZeile(links: T("booking.buy"), rechts: Beispielbeleg.tag, blass: true)
             PapierZeile(links: T("field.pieces"), rechts: Beispielbeleg.stueck.eingabe, blass: true)
             PapierZeile(links: T("field.price"), rechts: Beispielbeleg.kurs.geldImmer, blass: true)
-            PapierZeile(links: T("field.amount"), rechts: Beispielbeleg.kurswert.geldImmer, markiert: true)
-            PapierZeile(links: T("glossary.orderfee.t"), rechts: Beispielbeleg.gebuehr.geldImmer, blass: true)
+            PapierZeile(links: T("field.amount"), rechts: Beispielbeleg.kurswert.geldImmer, blass: true)
+            PapierZeile(links: T("glossary.orderfee.t"), rechts: Beispielbeleg.gebuehr.geldImmer, markiert: true)
         }
         .padding(.vertical, 14)
         .papier()

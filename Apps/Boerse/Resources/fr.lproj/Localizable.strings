@@ -16,7 +16,7 @@
 "plan.tax.at" = "Autriche : aperçu de l’impôt retenu sur les revenus du capital (KESt).";
 "plan.tax.ch" = "Suisse : aperçu de l’impôt anticipé retenu.";
 "plan.start" = "Voir le portefeuille";
-"depot.empty.capture" = "Ajouter un avis d’opéré";
+"depot.empty.capture" = "Ajouter un avis d’opération";
 "depot.empty.demo" = "Voir un exemple";
 "plus.show" = "Voir Plus";
 "allowance.title" = "Abattement %@";
@@ -58,7 +58,7 @@
 "glossary.exemption.t" = "Demande de dispense fiscale (Freistellungsauftrag)";
 "glossary.exemption.x" = "Cette demande indique à la banque la part de l’abattement allemand à appliquer. En principe, elle ne retient pas l’impôt allemand sur les revenus concernés.";
 "glossary.orderfee.t" = "Frais de courtage";
-"glossary.orderfee.x" = "Ce que la banque facture pour un achat ou une vente, souvent avec des frais de bourse et des frais de tiers. Ces frais peuvent figurer sur l’avis d’opéré.";
+"glossary.orderfee.x" = "Ce que la banque facture pour un achat ou une vente, souvent avec des frais de bourse et des frais de tiers. Ces frais peuvent figurer sur l’avis d’opération.";
 "glossary.isin.t" = "ISIN";
 "glossary.isin.x" = "Le code unique au monde d’un titre, en 12 caractères, par exemple IE00BK5BQT80. Les deux premières lettres indiquent généralement le pays d’attribution, et non les pays où le fonds investit.";
 "glossary.spread.t" = "Diversification";
@@ -100,15 +100,12 @@
 "position.bookings.none" = "Aucune opération pour l’instant.";
 "position.delete" = "Supprimer la position";
 "position.delete.confirm" = "Supprimer cette position et toutes ses opérations ?";
-"capture.title" = "Saisir";
 "capture.photos" = "Choisir dans Photos";
 "capture.pdf" = "PDF ou image depuis Fichiers";
 "capture.manual" = "Saisir à la main";
 "capture.reading" = "Lecture du document …";
-"capture.failed" = "Trop peu d’informations lisibles sur ce document. Essayez une photo plus nette ou saisissez à la main.";
+"capture.failed" = "Trop peu d’informations lisibles sur ce document. Essayez une photo plus nette ou saisissez à la main. Belego lit les avis rédigés en allemand.";
 "capture.tip3" = "La lecture se fait sur cet iPhone. Seules les lignes avec vos chiffres sont enregistrées, pas le nom, l’adresse ni l’IBAN.";
-"capture.check" = "Reconnu – veuillez vérifier";
-"capture.check.footer" = "Touchez une ligne pour la corriger. Rien n’est enregistré avant « Enregistrer ».";
 "capture.discard" = "Abandonner";
 "field.kind" = "Opération";
 "field.date" = "Date";
@@ -148,8 +145,8 @@
 "profile.privacy" = "Politique de confidentialité";
 "profile.terms" = "Conditions d’utilisation";
 "profile.help" = "Aide et contact";
-"profile.delete" = "Supprimer les données du portefeuille";
-"profile.delete.confirm" = "Supprimer toutes les positions et opérations sur cet iPhone ?";
+"profile.delete" = "Supprimer toutes les données";
+"profile.delete.confirm" = "Supprimer toutes les positions, opérations et réglages sur cet iPhone ? Belego repart alors de zéro. Un abonnement reste actif.";
 
 "lock.reason" = "Déverrouiller Belego";
 "lock.title" = "Belego est verrouillée";
@@ -167,7 +164,6 @@
 "field.price.optional" = "Cours après (si connu)";
 "field.cost.in" = "Coût des nouveaux titres";
 "field.time" = "Heure";
-"capture.more" = "Frais, impôts, heure";
 "capture.save.next" = "Enregistrer et continuer";
 "capture.save.continue" = "Enregistrer · reste : %@";
 "capture.skip" = "Ignorer ce document";
@@ -184,10 +180,7 @@
 "sold.note" = "Résultat : produit de la vente après frais, moins le coût des titres vendus, calculé d’après le prix d’achat moyen. Les ventes sans achat enregistré sont exclues. Ce n’est pas un calcul fiscal.";
 
 /* Prüfmaske: Haken, bitte prüfen, Rechenprobe */
-"check.field" = "à vérifier";
-"check.read" = "lu";
 "check.math.title" = "Contrôle de calcul";
-"check.math.ok" = "Quantité × cours = %@ – conforme à l’avis.";
 "check.math.off" = "Quantité × cours = %@, l’avis indique %@. Veuillez vérifier.";
 
 /* Start: Kopf in einem Satz, Summenzeile */
@@ -201,7 +194,7 @@
 "analysis.hundred.open.note" = "Vos documents n’indiquent rien pour cette part. Vous pouvez le compléter dans la position.";
 "analysis.costs.sum" = "Au total %@ de frais courants par an : droits de garde %@, frais des fonds %@.";
 "analysis.costs.once" = "Les frais de courtage s’y ajoutent une seule fois (12 derniers mois : %@).";
-"analysis.source" = "D’après vos avis d’opéré et relevés, état au %@. Pas de cours en direct.";
+"analysis.source" = "D’après vos documents et vos saisies, état au %@. Pas de cours en direct.";
 "glossary.search" = "Chercher un terme";
 "glossary.none" = "Aucun terme trouvé.";
 "glossary.own.position" = "De votre position %@";
@@ -211,13 +204,10 @@
 "glossary.own.ter.q" = "Que signifient %@ pour vous ?";
 "glossary.own.ter.x" = "Ce sont les frais annuels estimés du fonds selon le TER. Ils sont prélevés sur l’actif du fonds, et non facturés à part.";
 "glossary.own.ter.example" = "Pour votre position actuelle, par an environ";
-"confirm.title.n" = "À vérifier · %@ sur %@";
 "confirm.missing" = "non lu";
 "confirm.original" = "Votre document indique :";
-"confirm.hint" = "La valeur correspond-elle à votre document ? Sinon, touchez la ligne ci-dessous et modifiez-la.";
-"confirm.enter" = "Veuillez saisir la valeur dans la ligne ci-dessous.";
 "confirm.ok" = "C’est exact";
-"confirm.left" = "Confirmez encore %@ valeurs incertaines, puis vous pourrez enregistrer.";
+"confirm.left" = "Encore à vérifier : %@.";
 
 /* Teil 5: Runde 3 */
 "depot.value.title" = "Valeur du portefeuille";
@@ -225,7 +215,7 @@
 "depot.period" = "%@ · d’après vos justificatifs jusqu’au %@";
 "depot.order.left" = "%@ de la demande de dispense encore inutilisés";
 "depot.fees.title" = "Frais payés directement";
-"depot.fees.period" = "Frais de courtage des 12 derniers mois, d’après vos avis d’opéré";
+"depot.fees.period" = "Frais de courtage des 12 derniers mois, d’après vos avis d’opération";
 "position.what.title" = "Qu’est-ce que c’est ?";
 "position.distributing" = "Distribuant : d’après vos documents, ce titre verse des revenus.";
 "position.history.title" = "Comment votre position s’est constituée";
@@ -245,7 +235,7 @@
 "capture.duplicate.title" = "Déjà saisi ?";
 "capture.foreign.converted" = "Document en %1$@. Converti : 1 %1$@ = %2$@ %3$@ selon le document.";
 "capture.foreign.missing" = "Document en %1$@ sans taux de change. Veuillez saisir les montants en %2$@.";
-"capture.statement" = "C'est un relevé de portefeuille avec plusieurs titres. Belego lit des avis d'opéré et de crédit individuels ; ajoutez-les ou saisissez vos positions à la main.";
+"capture.statement" = "C’est un relevé de portefeuille avec plusieurs titres. Belego lit des avis d’achat, de vente et de crédit individuels ; ajoutez-les ou saisissez vos positions à la main.";
 "capture.ter.later" = "Plus tard";
 "capture.ter.text" = "En pourcentage par an, p. ex. 0,20. La valeur figure dans le document d'informations clés du fonds, pas sur l'avis.";
 "capture.ter.title" = "Frais courants du fonds (TER) ?";
@@ -291,7 +281,7 @@
 "onb.price.trial" = "Utilisation gratuite. Plus est facultatif : %1$d jours gratuits, puis %2$@ par %3$@.";
 "onb.price" = "Utilisation gratuite. Plus est facultatif : %1$@ par %2$@.";
 "onb.price.none" = "Utilisation gratuite. Plus est facultatif.";
-"q.welcome.line" = "Une photo, et Belego explique chaque ligne.";
+"q.welcome.line" = "Une photo, chaque ligne expliquée.";
 "capture.foreign.doubt" = "Le taux de change ne correspond pas clairement au montant réglé. Veuillez comparer chaque valeur avec le document.";
 "holding.missing" = "Il manque un achat : %2$@ titres « %1$@ » de plus ont été vendus qu’enregistrés.";
 "source.hint" = "Montre de quel document vient le montant";
@@ -360,7 +350,7 @@
 "cluster.single" = "%@ représente %@ de votre portefeuille.";
 "depot.fees.short" = "Frais de courtage, 12 mois";
 "capture.head" = "Faire lire un relevé";
-"capture.line" = "Belego lit les chiffres. Vous vérifiez chacun avant tout enregistrement.";
+"capture.line" = "Lit les avis rédigés en allemand (Allemagne, Autriche, Suisse). Vous vérifiez chaque chiffre avant l’enregistrement.";
 "capture.camera" = "Photographier le relevé";
 "capture.free.left" = "Encore %@ gratuits";
 "capture.free.none" = "Lectures gratuites épuisées";
@@ -368,7 +358,7 @@
 "paywall.b.documents" = "Lecture des relevés";
 "paywall.b.taxes" = "Impôts et frais";
 "paywall.b.extra" = "Calendrier et export CSV";
-"paywall.free" = "La saisie manuelle et le lexique sont toujours gratuits.";
+"paywall.free" = "La saisie manuelle (jusqu’à 10 positions) et le lexique sont toujours gratuits.";
 "plan.depot" = "Votre portefeuille";
 "plan.line" = "Vous confirmez chaque chiffre.";
 "glossary.more" = "Autres termes";
@@ -380,5 +370,21 @@
 "count.payouts.few" = "%@ versements";
 "count.payouts.many" = "%@ versements";
 "profile.exemption" = "Exonération (Allemagne)";
-"glossary.own.from" = "De votre avis d’opéré « %@ » · %@";
+"glossary.own.from" = "De votre avis d’opération « %@ » · %@";
 "pay.notification" = "Votre essai gratuit se termine dans deux jours. Si vous ne souhaitez pas continuer, résiliez au moins 24 heures avant la fin : dans Belego, « Moi », « Gérer ou résilier l’abonnement ».";
+
+/* Runde 7 */
+"capture.right" = "Est-ce exact ?";
+"capture.further" = "Autres informations";
+"capture.needed" = "Il manque pour enregistrer : %@.";
+"capture.partly" = "Belego n’a presque rien pu lire ici. L’app lit les avis rédigés en allemand. Cette lecture n’est pas décomptée.";
+"check.named" = "À vérifier : %@";
+"field.security" = "Titre";
+"field.sum" = "Montant";
+"field.taxcredit" = "Impôt recrédité";
+"position.sum" = "= %@ titres";
+"position.result.title" = "Qu’est-ce que cela a donné ?";
+"depot.next" = "Saisir le document suivant";
+"q.welcome.answer" = "Votre banque les facture pour l’exécution de l’achat.";
+"allowance.at.credit" = "Retenu selon vos documents : %1$@. Dont recrédité par compensation des pertes : %2$@.";
+"allowance.note.de" = "Estimation fondée sur les distributions, gains et pertes enregistrés. L’exonération partielle des fonds (30 % pour les fonds en actions) et le revenu forfaitaire (Vorabpauschale) ne sont pas pris en compte. Aucun conseil fiscal.";

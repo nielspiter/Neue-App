@@ -134,14 +134,24 @@ extension Double {
     }
 
     /// Volle Genauigkeit zum Bearbeiten (Bruchstücke wie 0,587312).
-    var genau: String {
-        formatted(.number.precision(.fractionLength(0...8)).grouping(.never).locale(AppSprache.locale))
+    var genau: String { genau() }
+
+    func genau(locale: Locale = AppSprache.locale) -> String {
+        formatted(.number.precision(.fractionLength(0...8)).grouping(.never).locale(locale))
     }
 
-    /// Betrag im Eingabefeld mit Tausenderpunkt, ohne Währung, z. B. „1.000“.
-    var betragsEingabe: String {
-        Tausender.trenne(formatted(.number.precision(.fractionLength(0...2)).locale(AppSprache.locale)))
+    /// Geldbetrag oder Kurs im Eingabefeld, ohne Währung, z. B. „2.960,50“. Getrennt werden nur die Tausender vor dem Komma.
+    func feld(_ stellen: ClosedRange<Int> = 2...2, locale: Locale = AppSprache.locale) -> String {
+        let text = formatted(.number.precision(.fractionLength(stellen)).locale(locale)), komma = locale.decimalSeparator ?? ","
+        let teile = text.components(separatedBy: komma)
+        return teile.count == 2 ? Tausender.trenne(teile[0], locale: locale) + komma + teile[1] : Tausender.trenne(text, locale: locale)
     }
+
+    /// Kurs mit Währung und allen Stellen, die er hat, z. B. „466,7333 €“.
+    var kursGenau: String { formatted(.currency(code: Steuerland.aktuell.waehrung).precision(.fractionLength(2...4)).locale(AppSprache.locale)) }
+
+    /// Betrag im Eingabefeld mit Tausenderpunkt, ohne Währung, z. B. „1.000“.
+    var betragsEingabe: String { feld(0...2) }
 
     /// Zahl zum Bearbeiten in einem Eingabefeld (ohne Tausenderpunkt), z. B. "118,42".
     var eingabe: String {

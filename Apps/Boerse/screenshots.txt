@@ -10,9 +10,12 @@
 3b-belegzeile -shotStage 2 -seedDemo YES -shotOpen belegzeile
 3c-depotwert -shotStage 2 -seedDemo YES -shotOpen summe
 3e-position -shotStage 2 -seedDemo YES -shotOpen position
+3e-position-teilverkauf -shotStage 2 -seedDemo YES -seedSale YES -shotOpen position
 3d-auswertung -shotStage 2 -seedDemo YES -shotOpen auswertung
 4-erfassen -shotStage 2 -shotOpen erfassen
 4b-pruefen -shotStage 2 -shotOpen pruefen
+4c-pruefen-unsicher -shotStage 2 -shotOpen pruefen-unsicher
+4d-von-hand -shotStage 2 -shotOpen hand
 5-ausschuettungen -shotStage 2 -seedDemo YES -startTab ausschuettungen
 6-wissen -shotStage 2 -seedDemo YES -startTab wissen
 7-ich -shotStage 2 -seedDemo YES -startTab ich
@@ -24,10 +27,15 @@
 9-fr-depot -shotStage 2 -seedDemo YES -app.language fr
 9-pl-depot -shotStage 2 -seedDemo YES -app.language pl
 9-pl-erfassen -shotStage 2 -seedDemo YES -shotOpen erfassen -app.language pl
+9-en-begruessung -shotStage 0 -app.language en
+9-en-pruefen -shotStage 2 -shotOpen pruefen -app.language en
+9-fr-position -shotStage 2 -seedDemo YES -shotOpen position -app.language fr
 9-pl-ich -shotStage 2 -seedDemo YES -startTab ich -app.language pl
 7-ich-franzoesisch -shotStage 2 -seedDemo YES -startTab ich -app.language fr
 10-depot-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-position-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen position -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-pruefen-groesste-schrift -shotStage 2 -shotOpen pruefen-unsicher -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-begruessung-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-ertraege-groesste-schrift -shotStage 2 -seedDemo YES -startTab ausschuettungen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-depotwert-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen summe -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab ich -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -39,8 +47,12 @@ dark
 3c-depotwert-dunkel -shotStage 2 -seedDemo YES -shotOpen summe
 3e-position-dunkel -shotStage 2 -seedDemo YES -shotOpen position
 2-startplan-dunkel -shotStage 1
+4b-pruefen-dunkel -shotStage 2 -shotOpen pruefen
 light
 # Kleines iPhone (375 × 667)
 klein
 11-depot -shotStage 2 -seedDemo YES
 11-begruessung -shotStage 0
+11-pruefen -shotStage 2 -shotOpen pruefen
+11-position -shotStage 2 -seedDemo YES -shotOpen position
+11-startplan -shotStage 1

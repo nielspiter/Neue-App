@@ -654,14 +654,14 @@ final class WirkungTests: XCTestCase {
             let ort = Locale(identifier: kennung)
             let text = Tausender.trenne(1000.0.formatted(.number.locale(ort)), locale: ort)
             XCTAssertEqual(text, soll, kennung)
-            XCTAssertEqual(ProfilView.betrag(text, locale: ort), 1000, kennung)
+            XCTAssertEqual(Eingabe.zahl(text, stellen: 2, locale: ort), 1000, kennung)
             XCTAssertEqual(Tausender.trenne(27_380.5.formatted(.number.precision(.fractionLength(2)).locale(ort)), locale: ort).filter(\.isNumber), "2738050", kennung)
         }
         let polnisch = Tausender.trenne(1000.0.formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(Locale(identifier: "pl"))), locale: Locale(identifier: "pl"))
         XCTAssertTrue(polnisch.hasPrefix("1\u{00A0}000"), polnisch)
         XCTAssertEqual(Tausender.trenne("630,50 €", locale: Locale(identifier: "pl")), "630,50 €")
-        XCTAssertEqual(ProfilView.betrag("1000,50", locale: Locale(identifier: "de")), 1000.5)
-        XCTAssertEqual(ProfilView.betrag("801.5", locale: Locale(identifier: "en")), 801.5)
+        XCTAssertEqual(Eingabe.zahl("1000,50", stellen: 2, locale: Locale(identifier: "de")), 1000.5)
+        XCTAssertEqual(Eingabe.zahl("801.5", stellen: 2, locale: Locale(identifier: "en")), 801.5)
     }
 
     func testMarkerStaysUnderHalfTheDigits() {
@@ -675,12 +675,15 @@ final class WirkungTests: XCTestCase {
     /// Das Band ist eine einzige Form: durchgehend von „Kurswert“ um die Blätter bis unter die Zahl.
     func testBandHasNoGap() {
         let band = Belegband().path(in: CGRect(x: 0, y: 0, width: 353, height: 230))
-        for x in stride(from: 14.0, through: 338, by: 6) { XCTAssertTrue(band.contains(CGPoint(x: x, y: 67.5)), "oben \(x)") }
-        for y in stride(from: 80.0, through: 188, by: 6) { XCTAssertTrue(band.contains(CGPoint(x: 345, y: y)), "rechts \(y)") }
+        for x in stride(from: 14.0, through: 328, by: 6) { XCTAssertTrue(band.contains(CGPoint(x: x, y: 64)), "oben \(x)") }
+        for y in stride(from: 80.0, through: 188, by: 6) { XCTAssertTrue(band.contains(CGPoint(x: 346, y: y)), "rechts \(y)") }
         for x in stride(from: 14.0, through: 340, by: 6) { XCTAssertTrue(band.contains(CGPoint(x: x, y: 200)), "unten \(x)") }
         XCTAssertFalse(band.contains(CGPoint(x: 100, y: 120)))
-        XCTAssertEqual(band.boundingRect.maxX, 350, accuracy: 0.01)
+        XCTAssertEqual(band.boundingRect.maxX, 353, accuracy: 0.01)
         XCTAssertEqual(band.boundingRect.maxY, 207, accuracy: 0.01)
+        // Hinter „Kurswert“ so hoch wie die ganze Zeile: kein Strich durch die Schrift.
+        XCTAssertTrue(band.contains(CGPoint(x: 100, y: 54)))
+        XCTAssertTrue(band.contains(CGPoint(x: 100, y: 74)))
     }
 
     func testSlipsAreGroupedByYear() throws {
@@ -769,6 +772,354 @@ final class WirkungTests: XCTestCase {
             XCTAssertEqual(uhr.jetzt, stand, name.rawValue)
             XCTAssertEqual(verbraucht(), 0, name.rawValue)
         }
+    }
+}
+
+// MARK: Runde 7
+
+@MainActor
+final class RundeSiebenTests: XCTestCase {
+    private var container: ModelContainer!
+    private var context: ModelContext { container.mainContext }
+    private let isin = "IE00BK5BQT80"
+
+    override func setUp() async throws {
+        container = try ModelContainer(for: Position.self, Buchung.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    }
+
+    private func tag(_ monat: Int, _ t: Int, jahr: Int = 2026) -> Date {
+        DokumentLeser.kalender.date(from: DateComponents(year: jahr, month: monat, day: t, hour: 12))!
+    }
+
+    private func positionen() throws -> [Position] { try context.fetch(FetchDescriptor<Position>()) }
+    private func buchungen() throws -> [Buchung] { try context.fetch(FetchDescriptor<Buchung>()) }
+
+    private let sprachen = AppSprache.supported + ["de_CH", "en_IE", "de_AT", "pt_PT", "en_DE", "fr_CH"]
+
+    // B1: Was die App selbst ins Feld schreibt, liest sie genau so wieder, in jeder Sprache und mit jeder Tastatur.
+    func testEveryPrefilledNumberSurvivesTheRoundTrip() {
+        for kennung in sprachen {
+            let ort = Locale(identifier: kennung)
+            for tastatur in [ort, Locale(identifier: "de_DE"), Locale(identifier: "de_CH"), Locale(identifier: "en_US")] {
+                for wert in [0.587, 10.125, 92.344, 0.5873, 118.42, 248.6733, 1000, 1234.5, 2960.5, 12_345.678, 0.21, 85, 1_234_567.89] {
+                    let zahl = Eingabe.zahl(wert.genau(locale: ort), locale: ort, tastatur: tastatur)
+                    XCTAssertEqual(zahl ?? -1, wert, accuracy: 0.000_000_1, "\(kennung) genau \(wert.genau(locale: ort))")
+                    let feld = Eingabe.zahl(wert.feld(2...8, locale: ort), locale: ort, tastatur: tastatur)
+                    XCTAssertEqual(feld ?? -1, wert, accuracy: 0.000_000_1, "\(kennung) feld \(wert.feld(2...8, locale: ort))")
+                }
+                for betrag in [1, 1000, 2000, 24.5, 801.55] {
+                    let text = betrag.feld(0...2, locale: ort)
+                    XCTAssertEqual(Eingabe.zahl(text, stellen: 2, locale: ort, tastatur: tastatur) ?? -1, betrag, accuracy: 0.001, "\(kennung) \(text)")
+                }
+            }
+        }
+    }
+
+    // B1: Getippt wird mit dem Zeichen der Tastatur, das nicht zur Sprache der App passen muss.
+    func testTypedNumbersFollowLanguageAndKeyboard() {
+        func zahl(_ text: String, _ app: String, _ tastatur: String, stellen: Int = 8) -> Double? {
+            Eingabe.zahl(text, stellen: stellen, locale: Locale(identifier: app), tastatur: Locale(identifier: tastatur))
+        }
+        XCTAssertEqual(zahl("0.587", "en", "en_US"), 0.587)
+        XCTAssertEqual(zahl("92.344", "de_CH", "de_CH"), 92.344)
+        XCTAssertEqual(zahl("102.345", "de", "de_CH"), 102.345, "App auf Deutsch, iPhone mit Region Schweiz")
+        XCTAssertEqual(zahl("10,125", "en", "de_DE"), 10.125, "App auf Englisch, iPhone mit Region Deutschland")
+        XCTAssertEqual(zahl("2.960", "de", "de_DE"), 2960)
+        XCTAssertEqual(zahl("2,960", "en_IE", "en_IE"), 2960)
+        XCTAssertEqual(zahl("1.234,56", "de", "de_DE"), 1234.56)
+        XCTAssertEqual(zahl("1,234.56", "de", "de_DE"), 1234.56, "englisch eingefügt")
+        XCTAssertEqual(zahl("1’234.50", "de_CH", "de_CH"), 1234.5)
+        XCTAssertEqual(zahl("1\u{202F}234,5 €", "fr", "fr_FR"), 1234.5)
+        XCTAssertEqual(zahl("1.234.567", "de", "de_DE"), 1_234_567)
+        XCTAssertEqual(zahl("1,000", "en", "de_DE", stellen: 2), 1000, "Geldbeträge haben keine drei Nachkommastellen")
+        XCTAssertEqual(zahl("1.00", "de", "de_DE", stellen: 2), 100, "aus „1.000“ eine Null gelöscht")
+        XCTAssertEqual(zahl("118.42", "de", "de_DE"), 118.42)
+        XCTAssertEqual(zahl("630,", "de", "de_DE"), 630)
+        XCTAssertEqual(zahl(",5", "de", "de_DE"), 0.5)
+        for unlesbar in ["", " ", "abc", "1,2,3", "-5", "1.2.3,4,5", ","] { XCTAssertNil(zahl(unlesbar, "de", "de_DE"), unlesbar) }
+    }
+
+    // B1: „Speichern“ ohne Änderung lässt Kurs, Datum und Herkunft in Ruhe.
+    func testUntouchedPriceIsNeverChanged() {
+        let en = Locale(identifier: "en")
+        let text = 92.344.feld(2...8, locale: en)
+        XCTAssertNil(PositionAngabenView.neuerKurs(text, vorher: text, locale: en))
+        XCTAssertEqual(PositionAngabenView.neuerKurs("92.345", vorher: text, locale: en), 92.345)
+        XCTAssertNil(PositionAngabenView.neuerKurs("", vorher: text, locale: en))
+        XCTAssertNil(PositionAngabenView.neuerKurs("0", vorher: text, locale: en))
+    }
+
+    // B1: Eine Korrektur, bei der nichts geändert wurde, speichert genau dieselben Werte.
+    func testCorrectionWithoutChangeKeepsEveryValue() {
+        let b = Buchung(datum: tag(1, 5), art: .kauf, isin: isin, name: "ETF", stueck: 0.587, kurs: 92.344, betrag: 1054.206, gebuehren: 1.505, steuern: 0, quelle: .dokument)
+        let e = Entwurf(buchung: b, papierArt: .etf).buchung
+        XCTAssertEqual(e.stueck, 0.587, accuracy: 0.000_000_1)
+        XCTAssertEqual(e.kurs, 92.344, accuracy: 0.000_000_1)
+        XCTAssertEqual(e.betrag, 1054.206, accuracy: 0.000_000_1)
+        XCTAssertEqual(e.gebuehren, 1.505, accuracy: 0.000_000_1)
+    }
+
+    func testUnreadableNumberBlocksSaving() {
+        var e = Entwurf(quelle: .hand)
+        XCTAssertEqual(e.fehlend, [.isin, .stueck])
+        e.isin = isin
+        e.stueck = "5"
+        e.kurs = "100"
+        XCTAssertTrue(e.kannSpeichern)
+        e.gebuehren = "1,5,2"
+        XCTAssertFalse(e.kannSpeichern, "aus einem Tippfehler darf keine Null werden")
+        XCTAssertEqual(e.fehlend, [.gebuehren])
+    }
+
+    // B1: Schweizer Belege schreiben den Punkt als Komma.
+    func testSwissSlipReadsThreeDecimals() {
+        let beleg = "Börsenabrechnung - Kauf\nNestlé SA Namenaktien\nISIN CH0038863350\nAnzahl 1'250\nKurs CHF 102.345\nKurswert CHF 127'931.25\n"
+            + "Courtage CHF 25.50\nHandelstag 04.11.2026\nTotal CHF 127'956.75"
+        let r = DokumentLeser.parse(text: beleg, heim: "CHF")
+        XCTAssertEqual(r.stueck, 1250)
+        XCTAssertEqual(r.kurs ?? 0, 102.345, accuracy: 0.000_01)
+        XCTAssertEqual(r.kurswert ?? 0, 127_931.25, accuracy: 0.001)
+        XCTAssertEqual(r.gebuehren ?? 0, 25.5, accuracy: 0.001)
+        XCTAssertEqual(DokumentLeser.kalender.component(.day, from: r.datum ?? .distantPast), 4)
+        XCTAssertFalse(Entwurf(erkannt: r, quelltext: beleg).unsicher.contains(.kurs))
+        // Deutscher Beleg über ein Schweizer Papier: Kommas entscheiden, der Punkt trennt weiter Tausender.
+        XCTAssertFalse(DokumentLeser.punktIstKomma("Kurs CHF 102,34\nKurswert CHF 2.960,00"))
+        XCTAssertEqual(DokumentLeser.einheitlich("Kurswert EUR 2.960"), "Kurswert EUR 2.960")
+        XCTAssertEqual(DokumentLeser.einheitlich("Valuta 22.04.2026\nTotal CHF 1'189.50"), "Valuta 22.04.2026\nTotal CHF 1189,50")
+    }
+
+    // B2: Österreich zählt auch die KESt aus Verkäufen, eigene Steuerbuchungen und Gutschriften aus dem Verlustausgleich.
+    func testAustrianTaxIncludesSalesAndCredits() {
+        let k = DokumentLeser.kalender
+        var liste = [
+            BuchungsDaten(datum: tag(1, 5), art: .kauf, isin: isin, stueck: 10, kurs: 100, betrag: 1000),
+            BuchungsDaten(datum: tag(3, 2), art: .verkauf, isin: isin, stueck: 5, kurs: 172.73, betrag: 863.64, steuern: 100),
+            BuchungsDaten(datum: tag(5, 4), art: .ausschuettung, isin: isin, stueck: 5, betrag: 100, steuern: 27.50),
+            BuchungsDaten(datum: tag(5, 4, jahr: 2025), art: .ausschuettung, isin: isin, betrag: 100, steuern: 27.50)
+        ]
+        func at() -> Rechner.Freibetrag { Rechner.freibetrag(land: .at, gemeinsam: false, buchungen: liste, jahr: 2026, calendar: k) }
+        XCTAssertEqual(at().einbehalten, 127.50, accuracy: 0.001)
+        XCTAssertEqual(at().zaehlerWert, 127.50, accuracy: 0.001)
+        XCTAssertEqual(at().gutgeschrieben, 0)
+        // Deutschland und die Schweiz bleiben, wie sie waren.
+        for land in [Steuerland.de, .ch] {
+            XCTAssertEqual(Rechner.freibetrag(land: land, gemeinsam: false, buchungen: liste, jahr: 2026, calendar: k).einbehalten, 27.50, accuracy: 0.001)
+        }
+        // Verlust verkauft: Die Bank schreibt 41,25 € gut.
+        liste.append(BuchungsDaten(datum: tag(9, 1), art: .verkauf, isin: isin, stueck: 1, kurs: 50, betrag: 50, steuern: -41.25))
+        XCTAssertEqual(at().einbehalten, 86.25, accuracy: 0.001)
+        XCTAssertEqual(at().gutgeschrieben, 41.25, accuracy: 0.001)
+        // KESt auf thesaurierende Fonds kommt als eigene Steuerbuchung.
+        liste.append(BuchungsDaten(datum: tag(10, 1), art: .steuer, isin: isin, betrag: 10))
+        XCTAssertEqual(at().einbehalten, 96.25, accuracy: 0.001)
+        let text = SteuerErklaerung(freibetrag: at(), jahr: 2026, bis: tag(10, 1)).herkunft.fuss
+        XCTAssertTrue(text.contains(T("allowance.at.credit", 137.50.geld, 41.25.geld)), text)
+        // Ohne die Belege der einbehaltenen Steuer nie unter null.
+        liste = [BuchungsDaten(datum: tag(9, 1), art: .steuer, isin: isin, betrag: -5)]
+        XCTAssertEqual(at().einbehalten, 0)
+        XCTAssertEqual(at().gutgeschrieben, 5)
+    }
+
+    // B2: Die Gutschrift wird vom Beleg gelesen, zählt mit Vorzeichen und bleibt beim Korrigieren erhalten.
+    func testTaxCreditOnASaleIsRead() {
+        let beleg = "Wertpapier-Abrechnung Verkauf\nWertpapier: OMV AG Aktien o.N.\nISIN AT0000743059\nHandelstag 04.11.2026\nStück 50\nKurs 30,00 EUR\n"
+            + "Kurswert EUR 1.500,00\nEigene Spesen EUR 10,00\nKESt-Gutschrift aus Verlustausgleich EUR 41,25\nZu Ihren Gunsten EUR 1.531,25"
+        let r = DokumentLeser.parse(text: beleg, heim: "EUR")
+        XCTAssertEqual(r.art, .verkauf)
+        XCTAssertNil(r.kapitalertragsteuer)
+        XCTAssertEqual(r.steuern, -41.25, accuracy: 0.001)
+        XCTAssertEqual(DokumentLeser.probe(r), true)
+        let e = Entwurf(erkannt: r, quelltext: beleg)
+        XCTAssertTrue(e.steuerGutgeschrieben)
+        XCTAssertEqual(e.buchung.steuern, -41.25, accuracy: 0.001)
+        let gebucht = Buchung(datum: e.datum, art: .verkauf, isin: e.isin, name: e.name, stueck: 50, kurs: 30, betrag: 1500, gebuehren: 10, steuern: e.buchung.steuern)
+        XCTAssertEqual(Depotblatt.ausmachend(gebucht), 1531.25, accuracy: 0.001)
+        XCTAssertEqual(Entwurf(buchung: gebucht, papierArt: .aktie).buchung.steuern, -41.25, accuracy: 0.001)
+        // Einbehaltene KESt und ein gewöhnlicher Satz mit „Gutschrift nach Steuern“ sind keine Gutschrift.
+        let gewinn = beleg.replacingOccurrences(of: "KESt-Gutschrift aus Verlustausgleich EUR 41,25", with: "KESt 27,5 % EUR 41,25\nGutschrift nach Steuern EUR 1.448,75")
+        XCTAssertEqual(DokumentLeser.parse(text: gewinn, heim: "EUR").steuern, 41.25, accuracy: 0.001)
+    }
+
+    // B3: Ein französischer Beleg gibt nur Kennung und Namen her; das ist keine brauchbare Auslesung.
+    func testForeignLanguageSlipIsNotAUsableScan() {
+        let fremd = DokumentLeser.parse(text: "Avis d’opéré\nLVMH Moët Hennessy\nISIN FR0000121014\nAchat au comptant\nQuantité 3\nCours 612,40 EUR\nMontant net 1 842,10 EUR", heim: "EUR")
+        XCTAssertNotNil(fremd.isin)
+        XCTAssertFalse(fremd.brauchbar)
+        XCTAssertTrue(DokumentLeser.parse(text: Beispielbeleg.text, heim: "EUR").brauchbar)
+        XCTAssertFalse(ErkannteAbrechnung(art: .kauf, isin: isin).brauchbar)
+    }
+
+    // B4
+    func testGermanNoteNamesWhatIsNotCounted() {
+        func fuss(_ land: Steuerland) -> String {
+            SteuerErklaerung(freibetrag: Rechner.freibetrag(land: land, gemeinsam: false, buchungen: [], jahr: 2026), jahr: 2026, bis: tag(1, 1), freistellung: 1000).herkunft.fuss
+        }
+        XCTAssertTrue(fuss(.de).hasSuffix(T("allowance.note.de")))
+        XCTAssertTrue(fuss(.at).hasSuffix(T("allowance.note")))
+    }
+
+    // B5: Aus 1 wird einmal 1.000, aus 2 einmal 2.000; alles andere und jede spätere Eingabe bleibt.
+    func testWronglyStoredAllowanceIsRepairedOnce() throws {
+        for (alt, neu) in [(1.0, 1000.0), (2, 2000), (801, 801), (0, 0)] {
+            let name = "bo7-" + UUID().uuidString
+            let d = try XCTUnwrap(UserDefaults(suiteName: name))
+            defer { d.removePersistentDomain(forName: name) }
+            d.set(alt, forKey: DepotEinstellung.freistellungKey)
+            DepotEinstellung.berichtigeFreistellung(d)
+            XCTAssertEqual(d.double(forKey: DepotEinstellung.freistellungKey), neu)
+            d.set(1.0, forKey: DepotEinstellung.freistellungKey)
+            DepotEinstellung.berichtigeFreistellung(d)
+            XCTAssertEqual(d.double(forKey: DepotEinstellung.freistellungKey), 1, "nur einmal")
+        }
+    }
+
+    // B8: „Alle Daten löschen“ nimmt auch die Einstellungen mit.
+    func testDeletingEverythingIncludesSettings() throws {
+        let name = "bo7-" + UUID().uuidString
+        let d = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { d.removePersistentDomain(forName: name) }
+        for key in DepotEinstellung.alleKeys { d.set("x", forKey: key) }
+        DepotEinstellung.loesche(d)
+        for key in [Steuerland.key, DepotEinstellung.freistellungKey, DepotEinstellung.gemeinsamKey, DepotEinstellung.depotgebuehrKey, AppSprache.key] {
+            XCTAssertNil(d.object(forKey: key), key)
+        }
+    }
+
+    // B9: Die Schweizer Verrechnungssteuer fällt nur auf Schweizer Erträge an; im Beispieldepot ist keiner.
+    func testSwissDemoHasNoWithholdingOnForeignIncome() {
+        XCTAssertEqual(DemoDaten.steuersatz(.ch), 0)
+        XCTAssertEqual(DemoDaten.steuersatz(.at), 0.275)
+        XCTAssertFalse(DemoDaten.positionen.contains { $0.isin.hasPrefix("CH") })
+    }
+
+    // D1: Beträge mit zwei Stellen, Zeilen am richtigen Ort, nichts springt beim Bestätigen.
+    func testCheckPageShowsFullAmountsAndPutsUncertainFieldsFirst() {
+        let gelesen = Beispielbeleg.seite()
+        var e = Entwurf(erkannt: DokumentLeser.parse(text: gelesen.text, heim: "EUR"), quelltext: gelesen.text, zeilen: gelesen.zeilen, seiten: gelesen.seiten)
+        XCTAssertTrue(e.unsicher.isEmpty)
+        XCTAssertEqual(e.kurs, 126.10.feld())
+        XCTAssertEqual(e.betrag, 630.50.feld())
+        XCTAssertEqual(e.gebuehren, 1.50.feld())
+        XCTAssertEqual(e.name, Beispielbeleg.name)
+        XCTAssertEqual(e.hauptfelder, [.name, .datum, .stueck, .kurs, .betrag, .gebuehren])
+        XCTAssertEqual(e.weitereFelder, [.art, .isin, .steuern])
+        XCTAssertEqual(e.rechenprobe?.passt, true)
+        for (feld, anfang) in [(PruefFeld.name, "Wertpapier "), (.datum, "Schlusstag"), (.stueck, "Stück"), (.kurs, "Kurs "), (.betrag, "Kurswert"), (.gebuehren, "Ordergebühr"), (.isin, "ISIN")] {
+            XCTAssertEqual(e.belegStelle(feld)?.text.hasPrefix(anfang), true, "\(feld): \(e.belegStelle(feld)?.text ?? "–")")
+        }
+        // Kurs und Tag nicht gelesen: stehen oben, der Marker behauptet keine falsche Zeile.
+        let luecke = Beispielbeleg.seite(ungelesen: ["Kurs ", "Schlusstag"])
+        e = Entwurf(erkannt: DokumentLeser.parse(text: luecke.text, heim: "EUR"), quelltext: luecke.text, zeilen: luecke.zeilen, seiten: luecke.seiten)
+        XCTAssertEqual(e.unsichereFelder, [.datum, .kurs])
+        XCTAssertNil(e.belegStelle(.kurs))
+        XCTAssertFalse(e.hauptfelder.contains(.kurs))
+        XCTAssertNotNil(e.wasFehlt)
+        e.setze(.kurs, "126,10")
+        XCTAssertEqual(e.offenePruefung, [.datum])
+        XCTAssertEqual(e.unsichereFelder, [.datum, .kurs], "die Zeile bleibt beim Tippen, wo sie ist")
+        e.setze(.kurs, "")
+        XCTAssertEqual(e.offenePruefung, [.datum, .kurs], "geleert ist wieder offen")
+        // Von Hand: kein Beleg, dafür Buchung und Kennung im Blatt.
+        let hand = Entwurf(quelle: .hand)
+        XCTAssertNil(hand.belegStelle(.betrag))
+        XCTAssertTrue(hand.seiten.isEmpty)
+        XCTAssertEqual(hand.hauptfelder.prefix(3), [.art, .name, .datum])
+        XCTAssertTrue(hand.hauptfelder.contains(.isin))
+        // Jedes Feld steht genau einmal.
+        for art in BuchungsArt.allCases {
+            e.art = art
+            let alle = e.unsichereFelder + e.hauptfelder + e.weitereFelder
+            XCTAssertEqual(alle.count, Set(alle).count, art.rawValue)
+        }
+    }
+
+    // D1: Die gewählte Zeile liegt im Fenster, die Seite füllt es ohne leere Ränder.
+    func testCropKeepsTheChosenLineVisible() {
+        let seite = CGSize(width: 1060, height: 1500), fenster = CGSize(width: 353, height: 140)
+        let text = CGRect(x: 110, y: 300, width: 840, height: 480)
+        for y in [0.0, 300, 700, 1460] {
+            let zeile = CGRect(x: 110, y: y, width: 840, height: 34)
+            let lage = Ausschnittlage.rechne(seite: seite, text: text, zeile: zeile, fenster: fenster)
+            XCTAssertLessThanOrEqual(lage.seite.minX, 0.01)
+            XCTAssertLessThanOrEqual(lage.seite.minY, 0.01)
+            XCTAssertGreaterThanOrEqual(lage.seite.maxX, fenster.width - 0.01)
+            XCTAssertGreaterThanOrEqual(lage.seite.maxY, fenster.height - 0.01)
+            let marker = lage.marker ?? .zero
+            XCTAssertGreaterThan(marker.height, 8, "\(y)")
+            XCTAssertTrue(CGRect(origin: .zero, size: fenster).contains(marker), "\(y) \(marker)")
+        }
+        XCTAssertNil(Ausschnittlage.rechne(seite: seite, text: text, zeile: nil, fenster: fenster).marker)
+        // Ein schmaler Streifen steht mittig.
+        XCTAssertEqual(Ausschnittlage.rechne(seite: CGSize(width: 1000, height: 100), text: CGRect(x: 0, y: 0, width: 1000, height: 100), zeile: nil, fenster: fenster).seite.midY, 70, accuracy: 0.01)
+    }
+
+    // D3
+    func testSinglePositionShowsItsCalculation() throws {
+        DemoDaten.ersterBeleg(in: context)
+        let p = try XCTUnwrap(try positionen().first)
+        XCTAssertEqual(DepotView.zeilenWert(p, einzige: true), 5.0.eingabe + " × " + 126.10.geld)
+        XCTAssertEqual(DepotView.zeilenWert(p, einzige: false), 630.50.geld)
+        XCTAssertEqual([0, 1, 2, 3, 9].map { Depotblatt.zeigtNaechsten(bewegungen: $0, beispiel: false) }, [true, true, true, false, false])
+        XCTAssertFalse(Depotblatt.zeigtNaechsten(bewegungen: 1, beispiel: true))
+    }
+
+    // D5: Der Weg steht nur, wenn die sichtbaren Zeilen die Stückzahl wirklich ergeben.
+    func testHoldingPathOnlyWhenTheRowsAddUp() {
+        func kauf(_ monat: Int, _ st: Double) -> BuchungsDaten { BuchungsDaten(datum: tag(monat, 5), art: .kauf, isin: isin, stueck: st, kurs: 100, betrag: st * 100, gebuehren: 1) }
+        func weg(_ liste: [BuchungsDaten], sichtbar: Int? = nil, stueck: Double? = nil) -> Depotblatt.Bestandsweg {
+            let schritte = Rechner.bestandsEntstehung(liste, isin: isin).schritte
+            let p = Rechner.position(aus: liste, isin: isin, name: "", art: .etf)
+            return Depotblatt.bestandsweg(schritte, sichtbar: sichtbar ?? schritte.count, stueck: stueck ?? p?.stueck ?? 0, einstand: p?.einstand ?? 0)
+        }
+        let drei = [kauf(1, 60), kauf(2, 20), kauf(3, 5)]
+        XCTAssertEqual(weg(drei), Depotblatt.Bestandsweg(summe: true, betrag: 8503))
+        XCTAssertEqual(weg([kauf(1, 60)]), Depotblatt.Bestandsweg(), "ein Kauf braucht keine Summe")
+        XCTAssertEqual(weg(drei, sichtbar: 2), Depotblatt.Bestandsweg(), "gekürzte Liste")
+        XCTAssertEqual(weg(drei, stueck: 90), Depotblatt.Bestandsweg(), "ein Beleg fehlt")
+        // Teilverkauf: Die Stückzahlen gehen auf, die Beträge ergeben den Anschaffungswert nicht mehr.
+        let verkauf = BuchungsDaten(datum: tag(4, 5), art: .verkauf, isin: isin, stueck: 10, kurs: 120, betrag: 1200)
+        XCTAssertEqual(weg(drei + [verkauf]), Depotblatt.Bestandsweg(summe: true, betrag: nil))
+        // Mehr verkauft als gekauft: nichts behaupten.
+        XCTAssertFalse(weg([kauf(1, 5), BuchungsDaten(datum: tag(2, 5), art: .verkauf, isin: isin, stueck: 10, betrag: 1000), kauf(3, 4)]).summe)
+        // Split: Die Änderung steht als eigene Zeile da und zählt mit.
+        XCTAssertEqual(weg([kauf(1, 10), BuchungsDaten(datum: tag(2, 5), art: .kapitalmassnahme, isin: isin, stueck: 30)]), Depotblatt.Bestandsweg(summe: true, betrag: nil))
+        // Viele Käufe: gekürzt ohne, aufgeklappt mit Summe.
+        let viele = (1...12).map { kauf($0, 1) }
+        XCTAssertFalse(weg(viele, sichtbar: PositionView.zuerst(Array(1...12)).count).summe)
+        XCTAssertEqual(weg(viele).betrag ?? 0, 1212, accuracy: 0.001)
+    }
+
+    // D5: Der Weg läuft neben den Zeilen und verdeckt keinen Betrag.
+    func testPathRunsBesideTheRows() {
+        let start = CGRect(x: 300, y: 100, width: 53, height: 18), summe = CGRect(x: 0, y: 400, width: 331, height: 21)
+        let form = Bandform(start: start, summe: summe).path(in: .zero)
+        XCTAssertTrue(form.contains(CGPoint(x: 320, y: 109)))
+        XCTAssertTrue(form.contains(CGPoint(x: 100, y: 410)))
+        for y in stride(from: 130.0, through: 380, by: 10) {
+            XCTAssertTrue(form.contains(CGPoint(x: 363, y: y)), "\(y)")
+            XCTAssertFalse(form.contains(CGPoint(x: 353, y: y)), "\(y): Zeile verdeckt")
+        }
+        XCTAssertLessThanOrEqual(form.boundingRect.maxX, 353 + stil.rand, "nicht aus dem Bild")
+        XCTAssertEqual(Bandform.strich(start).height, 22, accuracy: 0.01)
+    }
+
+    // B6: Derselbe Verkauf nennt überall denselben Betrag.
+    func testPartialSaleKeepsDepotConsistent() throws {
+        let heute = tag(12, 23)
+        DemoDaten.insert(into: context, heute: heute, alsBeispiel: false)
+        DemoDaten.teilverkauf(in: context, heute: heute)
+        let p = try XCTUnwrap(try positionen().first { $0.isin == isin })
+        XCTAssertEqual(p.stueck, 75, accuracy: 0.0001)
+        let verkauf = try XCTUnwrap(try buchungen().first { $0.art == .verkauf })
+        XCTAssertEqual(Depotblatt.ausmachend(verkauf), 1267.10, accuracy: 0.001)
+        XCTAssertNotNil(Herkunft.index(von: Depotblatt.ausmachend(verkauf), in: verkauf.belegZeilen.components(separatedBy: "\n")))
+    }
+
+    // D2: Der Marker einer kleinen Zeile deckt sie ganz, seine schräge Kante schneidet keinen Buchstaben.
+    func testRowMarkerCoversTheWholeLine() {
+        let hoehe = 18 + 2 * Markerlage.zeile.height
+        XCTAssertEqual(hoehe, 22)
+        XCTAssertLessThan(2 * hoehe * Markerstrich.neigung, Markerlage.zeile.width + 1)
     }
 }
 

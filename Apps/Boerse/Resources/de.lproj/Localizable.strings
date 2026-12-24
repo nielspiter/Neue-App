@@ -100,15 +100,12 @@
 "position.bookings.none" = "Noch keine Buchungen.";
 "position.delete" = "Position löschen";
 "position.delete.confirm" = "Diese Position mit allen ihren Buchungen löschen?";
-"capture.title" = "Erfassen";
 "capture.photos" = "Aus Fotos wählen";
 "capture.pdf" = "PDF oder Bild aus Dateien";
 "capture.manual" = "Von Hand eingeben";
 "capture.reading" = "Dokument wird gelesen …";
-"capture.failed" = "Das Dokument war nicht gut lesbar. Versuchen Sie ein schärferes Foto oder geben Sie die Daten von Hand ein.";
+"capture.failed" = "Das Dokument war nicht gut lesbar. Versuchen Sie ein schärferes Foto oder geben Sie die Daten von Hand ein. Gelesen werden Abrechnungen in deutscher Sprache.";
 "capture.tip3" = "Die Texterkennung läuft auf diesem iPhone. Gespeichert werden nur die Zeilen mit Ihren Zahlen, nicht Name, Adresse oder IBAN.";
-"capture.check" = "Erkannt – bitte prüfen";
-"capture.check.footer" = "Tippen Sie auf eine Zeile, um sie zu korrigieren. Gespeichert wird erst mit „Speichern“.";
 "capture.discard" = "Verwerfen";
 "field.kind" = "Buchung";
 "field.date" = "Datum";
@@ -148,8 +145,8 @@
 "profile.privacy" = "Datenschutzerklärung";
 "profile.terms" = "Nutzungsbedingungen";
 "profile.help" = "Hilfe und Kontakt";
-"profile.delete" = "Alle Depotdaten löschen";
-"profile.delete.confirm" = "Alle Positionen und Buchungen auf diesem iPhone löschen?";
+"profile.delete" = "Alle Daten löschen";
+"profile.delete.confirm" = "Alle Positionen, Buchungen und Einstellungen auf diesem iPhone löschen? Belego beginnt dann wieder von vorn. Ein Abo bleibt bestehen.";
 
 "lock.reason" = "Belego entsperren";
 "lock.title" = "Belego ist gesperrt";
@@ -167,7 +164,6 @@
 "field.price.optional" = "Kurs danach (falls bekannt)";
 "field.cost.in" = "Anschaffungswert neuer Wertpapiere";
 "field.time" = "Uhrzeit";
-"capture.more" = "Gebühren, Steuern, Uhrzeit";
 "capture.save.next" = "Speichern und weiter";
 "capture.save.continue" = "Speichern · verbleibend: %@";
 "capture.skip" = "Dieses Dokument überspringen";
@@ -184,10 +180,7 @@
 "sold.note" = "Ergebnis: Verkaufserlös nach Gebühren abzüglich der anteiligen Anschaffungskosten. Grundlage ist der durchschnittliche Kaufpreis der berücksichtigten Käufe. Verkäufe ohne erfassten Kauf fehlen. Keine Steuerberechnung.";
 
 /* Prüfmaske: Haken, bitte prüfen, Rechenprobe */
-"check.field" = "bitte prüfen";
-"check.read" = "gelesen";
 "check.math.title" = "Rechenprobe";
-"check.math.ok" = "Stück × Kurs = %@ – passt zur Abrechnung.";
 "check.math.off" = "Stück × Kurs = %@, die Abrechnung nennt %@. Bitte prüfen.";
 
 /* Start: Kopf in einem Satz, Summenzeile */
@@ -201,7 +194,7 @@
 "analysis.hundred.open.note" = "Für diesen Teil fehlt in Ihren Unterlagen eine Angabe. Sie können sie in der Position ergänzen.";
 "analysis.costs.sum" = "Zusammen %@ laufende Kosten im Jahr: Depotgebühr %@, Fondskosten %@.";
 "analysis.costs.once" = "Ordergebühren kommen einmalig hinzu (letzte 12 Monate: %@).";
-"analysis.source" = "Laut Ihren Abrechnungen und Auszügen, Stand %@. Keine laufenden Kurse.";
+"analysis.source" = "Laut Ihren Belegen und Eingaben, Stand %@. Keine laufenden Kurse.";
 "glossary.search" = "Begriff nachschlagen";
 "glossary.none" = "Kein Begriff gefunden.";
 "glossary.own.position" = "Aus Ihrer Position %@";
@@ -211,13 +204,10 @@
 "glossary.own.ter.q" = "Was bedeuten %@ für Sie?";
 "glossary.own.ter.x" = "Das sind die geschätzten jährlichen Fondskosten laut TER. Sie werden dem Fondsvermögen entnommen und nicht gesondert abgebucht.";
 "glossary.own.ter.example" = "Bei Ihrem heutigen Bestand im Jahr etwa";
-"confirm.title.n" = "Bitte prüfen · %@ von %@";
 "confirm.missing" = "nicht gelesen";
 "confirm.original" = "Auf Ihrem Dokument steht:";
-"confirm.hint" = "Stimmt der Wert mit Ihrem Dokument überein? Sonst tippen Sie unten auf die Zeile und ändern ihn.";
-"confirm.enter" = "Bitte tragen Sie den Wert unten in der Zeile ein.";
 "confirm.ok" = "Stimmt so";
-"confirm.left" = "Noch %@ unsichere Angaben bestätigen, dann können Sie speichern.";
+"confirm.left" = "Bitte noch prüfen: %@.";
 
 /* Teil 5: Runde 3 */
 "depot.value.title" = "Depotwert";
@@ -291,7 +281,7 @@
 "onb.price.trial" = "Kostenlos nutzbar. Plus ist freiwillig: %1$d Tage gratis, danach %2$@ pro %3$@.";
 "onb.price" = "Kostenlos nutzbar. Plus ist freiwillig: %1$@ pro %2$@.";
 "onb.price.none" = "Kostenlos nutzbar. Plus ist freiwillig.";
-"q.welcome.line" = "Foto rein, Belego erklärt jede Zeile.";
+"q.welcome.line" = "Foto rein, jede Zeile erklärt.";
 "capture.foreign.doubt" = "Der Umrechnungskurs passt nicht eindeutig zum ausmachenden Betrag. Bitte jeden Wert mit dem Beleg vergleichen.";
 "holding.missing" = "Hier fehlt ein Kauf: Von „%1$@“ sind %2$@ Stück mehr verkauft als erfasst.";
 "source.hint" = "Zeigt, aus welchem Beleg der Betrag stammt";
@@ -360,7 +350,7 @@
 "cluster.single" = "%@ macht %@ Ihres Depots aus.";
 "depot.fees.short" = "Ordergebühren, 12 Monate";
 "capture.head" = "Abrechnung lesen lassen";
-"capture.line" = "Belego liest die Zahlen. Sie prüfen jede, bevor etwas gespeichert wird.";
+"capture.line" = "Liest Abrechnungen in deutscher Sprache (Deutschland, Österreich, Schweiz). Sie prüfen jede Zahl vor dem Speichern.";
 "capture.camera" = "Abrechnung fotografieren";
 "capture.free.left" = "Noch %@ gratis";
 "capture.free.none" = "Gratis-Auslesungen aufgebraucht";
@@ -368,7 +358,7 @@
 "paywall.b.documents" = "Belege auslesen";
 "paywall.b.taxes" = "Steuern und Kosten";
 "paywall.b.extra" = "Kalender und CSV-Export";
-"paywall.free" = "Von Hand eingeben und Wissen sind immer frei.";
+"paywall.free" = "Von Hand eingeben (bis 10 Positionen) und Wissen sind immer frei.";
 "plan.depot" = "Ihr Depot";
 "plan.line" = "Sie bestätigen jede Zahl.";
 "glossary.more" = "Weitere Begriffe";
@@ -382,3 +372,19 @@
 "profile.exemption" = "Freistellungs­auftrag";
 "glossary.own.from" = "Aus Ihrer Abrechnung „%@“ vom %@";
 "pay.notification" = "Ihr Gratis-Test endet in zwei Tagen. Wenn Sie nicht weitermachen möchten, kündigen Sie spätestens 24 Stunden vor dem Ende: in Belego unter „Ich“, „Abo verwalten oder kündigen“.";
+
+/* Runde 7 */
+"capture.right" = "Stimmt das so?";
+"capture.further" = "Weitere Angaben";
+"capture.needed" = "Zum Speichern fehlt: %@.";
+"capture.partly" = "Belego konnte hier nur wenig lesen. Gelesen werden Abrechnungen in deutscher Sprache. Diese Auslesung kostet Sie nichts.";
+"check.named" = "%@ prüfen";
+"field.security" = "Wertpapier";
+"field.sum" = "Betrag";
+"field.taxcredit" = "Steuer wurde gutgeschrieben";
+"position.sum" = "= %@ Stück";
+"position.result.title" = "Was ist daraus geworden?";
+"depot.next" = "Nächsten Beleg erfassen";
+"q.welcome.answer" = "Ihre Bank berechnet sie für die Ausführung des Kaufs.";
+"allowance.at.credit" = "Einbehalten laut Belegen: %1$@. Davon durch Verlustausgleich gutgeschrieben: %2$@.";
+"allowance.note.de" = "Schätzung aus erfassten Ausschüttungen, Verkaufsgewinnen und Verlusten. Die Teilfreistellung für Fonds (bei Aktienfonds 30 %) und die Vorabpauschale sind nicht berücksichtigt. Keine Steuerberatung.";

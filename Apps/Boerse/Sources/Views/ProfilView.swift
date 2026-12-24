@@ -247,7 +247,7 @@ struct ProfilView: View {
                     .fixedSize(horizontal: schriftgroesse.isAccessibilitySize, vertical: false)
                     .accessibilityLabel(titel)
                     .onChange(of: text.wrappedValue) { _, neu in
-                        if let wert = Self.betrag(neu), wert >= 0 { speichern(wert) }
+                        if let wert = Eingabe.zahl(neu, stellen: 2) { speichern(wert) }
                     }
                 Text(Steuerland.aktuell.waehrung == "CHF" ? "CHF" : "€").foregroundStyle(stil.gedaempft)
             }
@@ -255,16 +255,6 @@ struct ProfilView: View {
             .monospacedDigit()
             .foregroundStyle(stil.tinte)
         }
-    }
-
-    /// Eingabe eines Betrags in der Schreibweise der App: „1,000“ heißt im Englischen tausend, nicht eins.
-    static func betrag(_ text: String, locale: Locale = AppSprache.locale) -> Double? {
-        let trenner = locale.groupingSeparator ?? "."
-        let eng = text.filter { !$0.isWhitespace }
-        let muster = "^\\d{1,3}(?:" + NSRegularExpression.escapedPattern(for: trenner) + "\\d{3})+(?!\\d)"
-        guard eng.range(of: muster, options: .regularExpression) != nil else { return DokumentLeser.zahl(eng) }
-        let ohne = eng.replacingOccurrences(of: trenner, with: "")
-        return DokumentLeser.zahl(ohne)
     }
 
     private func exportErstellen() {
@@ -293,5 +283,13 @@ struct ProfilView: View {
         try? context.save()
         exportURL = nil
         Eingang.app.leere()
+        // Land, Freistellungsauftrag, Gebühr, Sprache und Sperre gehören auch dazu. Danach beginnt die App wieder bei der Begrüßung;
+        // kurz warten, damit sich die Nachfrage erst schließt.
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            DepotEinstellung.loesche()
+            OnboardingStore.save(OnboardingAnswers())
+            UserDefaults.standard.set(0, forKey: "core.stage")
+        }
     }
 }

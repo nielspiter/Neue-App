@@ -196,6 +196,8 @@ final class BoerseTests: XCTestCase {
         XCTAssertEqual(DokumentLeser.zahl("0,22"), 0.22)
         XCTAssertEqual(DokumentLeser.zahl("2.960"), 2960)
         XCTAssertEqual(DokumentLeser.zahl("118.42"), 118.42)
+        // Eine führende Null trennt nie Tausender. „2.960“ bleibt auf deutschem Belegtext 2960; Schweizer Belege: testSwissSlipReadsThreeDecimals.
+        XCTAssertEqual(DokumentLeser.zahl("0.587"), 0.587)
         XCTAssertNil(DokumentLeser.zahl(""))
         for isin in ["IE00BK5BQT80", "IE00B4L5Y983", "DE0008404005", "DE0007236101", "DE0008430026"] {
             XCTAssertTrue(DokumentLeser.istGueltigeISIN(isin), isin)

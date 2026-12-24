@@ -100,15 +100,12 @@
 "position.bookings.none" = "Ainda sem movimentos.";
 "position.delete" = "Eliminar posição";
 "position.delete.confirm" = "Eliminar esta posição e todos os seus movimentos?";
-"capture.title" = "Registar";
 "capture.photos" = "Escolher das Fotos";
 "capture.pdf" = "PDF ou imagem de Ficheiros";
 "capture.manual" = "Introduzir à mão";
 "capture.reading" = "A ler o documento …";
-"capture.failed" = "Não foi possível ler o suficiente neste documento. Tente uma foto mais nítida ou introduza à mão.";
+"capture.failed" = "Não foi possível ler o suficiente neste documento. Tente uma foto mais nítida ou introduza à mão. A Belego lê documentos em alemão.";
 "capture.tip3" = "O texto é lido neste iPhone. Só ficam guardadas as linhas com os seus valores, não o nome, a morada nem o IBAN.";
-"capture.check" = "Reconhecido – verifique";
-"capture.check.footer" = "Toque numa linha para a corrigir. Só fica guardado ao tocar em Guardar.";
 "capture.discard" = "Descartar";
 "field.kind" = "Movimento";
 "field.date" = "Data";
@@ -148,8 +145,8 @@
 "profile.privacy" = "Política de privacidade";
 "profile.terms" = "Termos de utilização";
 "profile.help" = "Ajuda e contacto";
-"profile.delete" = "Apagar os dados da carteira";
-"profile.delete.confirm" = "Apagar todas as posições e movimentos deste iPhone?";
+"profile.delete" = "Apagar todos os dados";
+"profile.delete.confirm" = "Apagar todas as posições, movimentos e definições deste iPhone? A Belego recomeça do início. A subscrição mantém-se ativa.";
 
 "lock.reason" = "Desbloquear Belego";
 "lock.title" = "Belego está bloqueada";
@@ -167,7 +164,6 @@
 "field.price.optional" = "Cotação após a operação (se conhecida)";
 "field.cost.in" = "Custo dos novos títulos";
 "field.time" = "Hora";
-"capture.more" = "Comissões, impostos, hora";
 "capture.save.next" = "Guardar e continuar";
 "capture.save.continue" = "Guardar · restantes: %@";
 "capture.skip" = "Ignorar este documento";
@@ -184,10 +180,7 @@
 "sold.note" = "Resultado: valor da venda após comissões menos o custo dos títulos vendidos, calculado com base no preço médio de aquisição. Excluem-se as vendas sem compra registada. Não é um cálculo fiscal.";
 
 /* Prüfmaske: Haken, bitte prüfen, Rechenprobe */
-"check.field" = "verificar";
-"check.read" = "lido";
 "check.math.title" = "Verificação";
-"check.math.ok" = "Quantidade × preço = %@ – confere com a nota.";
 "check.math.off" = "Quantidade × preço = %@, a nota indica %@. Verifique.";
 
 /* Start: Kopf in einem Satz, Summenzeile */
@@ -201,7 +194,7 @@
 "analysis.hundred.open.note" = "Os seus documentos não indicam este dado para esta parte. Pode completá-lo na posição.";
 "analysis.costs.sum" = "No total %@ de custos correntes por ano: custódia %@, custos dos fundos %@.";
 "analysis.costs.once" = "As comissões de negociação somam-se uma única vez (últimos 12 meses: %@).";
-"analysis.source" = "Segundo as suas notas de execução e extratos, à data de %@. Sem cotações em tempo real.";
+"analysis.source" = "Segundo os seus documentos e os dados introduzidos, à data de %@. Sem cotações em tempo real.";
 "glossary.search" = "Procurar um termo";
 "glossary.none" = "Nenhum termo encontrado.";
 "glossary.own.position" = "Da sua posição %@";
@@ -211,13 +204,10 @@
 "glossary.own.ter.q" = "O que significam %@ para si?";
 "glossary.own.ter.x" = "São os custos anuais estimados do fundo com base no TER. São deduzidos do património do fundo, não cobrados à parte.";
 "glossary.own.ter.example" = "Com a sua posição atual, por ano cerca de";
-"confirm.title.n" = "Verificar · %@ de %@";
 "confirm.missing" = "não lido";
 "confirm.original" = "O seu documento indica:";
-"confirm.hint" = "O valor corresponde ao documento? Se não, toque na linha abaixo e altere-o.";
-"confirm.enter" = "Introduza o valor na linha abaixo.";
 "confirm.ok" = "Está certo";
-"confirm.left" = "Confirme ainda %@ dados incertos e poderá guardar.";
+"confirm.left" = "Falta verificar: %@.";
 
 /* Teil 5: Runde 3 */
 "depot.value.title" = "Valor da carteira";
@@ -291,7 +281,7 @@
 "onb.price.trial" = "Utilização gratuita. O Plus é opcional: %1$d dias grátis, depois %2$@ por %3$@.";
 "onb.price" = "Utilização gratuita. O Plus é opcional: %1$@ por %2$@.";
 "onb.price.none" = "Utilização gratuita. O Plus é opcional.";
-"q.welcome.line" = "Uma foto e a Belego explica cada linha.";
+"q.welcome.line" = "Uma foto, cada linha explicada.";
 "capture.foreign.doubt" = "A taxa de câmbio não corresponde claramente ao montante final. Compare cada valor com o documento.";
 "holding.missing" = "Falta uma compra: foram vendidos mais %2$@ títulos de «%1$@» do que os registados.";
 "source.hint" = "Mostra de que documento vem o valor";
@@ -360,7 +350,7 @@
 "cluster.single" = "%@ representa %@ da sua carteira.";
 "depot.fees.short" = "Comissões, 12 meses";
 "capture.head" = "Ler um documento";
-"capture.line" = "A Belego lê os números. Confirma cada um antes de guardar.";
+"capture.line" = "Lê documentos em alemão (Alemanha, Áustria, Suíça). Confirma cada número antes de guardar.";
 "capture.camera" = "Fotografar documento";
 "capture.free.left" = "Restam %@ grátis";
 "capture.free.none" = "Leituras gratuitas esgotadas";
@@ -368,7 +358,7 @@
 "paywall.b.documents" = "Leitura de documentos";
 "paywall.b.taxes" = "Impostos e custos";
 "paywall.b.extra" = "Calendário e exportação CSV";
-"paywall.free" = "A introdução manual e o glossário são sempre gratuitos.";
+"paywall.free" = "A introdução manual (até 10 posições) e o glossário são sempre gratuitos.";
 "plan.depot" = "A sua carteira";
 "plan.line" = "Confirma cada número.";
 "glossary.more" = "Mais termos";
@@ -382,3 +372,19 @@
 "profile.exemption" = "Isenção (Alemanha)";
 "glossary.own.from" = "Da sua nota de execução «%@» · %@";
 "pay.notification" = "O seu teste grátis termina em dois dias. Se não quiser continuar, cancele pelo menos 24 horas antes do fim: na Belego, «Eu», «Gerir ou cancelar a subscrição».";
+
+/* Runde 7 */
+"capture.right" = "Está certo?";
+"capture.further" = "Mais dados";
+"capture.needed" = "Para guardar falta: %@.";
+"capture.partly" = "A Belego conseguiu ler muito pouco aqui. Lê documentos em alemão. Esta leitura não é contada.";
+"check.named" = "Verificar: %@";
+"field.security" = "Título";
+"field.sum" = "Montante";
+"field.taxcredit" = "Imposto creditado";
+"position.sum" = "= %@ unid.";
+"position.result.title" = "No que se tornou?";
+"depot.next" = "Registar o próximo documento";
+"q.welcome.answer" = "O seu banco cobra-os pela execução da compra.";
+"allowance.at.credit" = "Retido segundo os documentos: %1$@. Desse valor, creditado por compensação de perdas: %2$@.";
+"allowance.note.de" = "Estimativa baseada nas distribuições, ganhos e perdas registados. Não são considerados a isenção parcial dos fundos (30 % nos fundos de ações) nem o rendimento presumido (Vorabpauschale). Não constitui aconselhamento fiscal.";

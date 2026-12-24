@@ -70,6 +70,22 @@ enum DepotEinstellung {
     }
     /// Depotgebühr im Jahr.
     static let depotgebuehrKey = "depot.depotgebuehr"
+    static let berichtigtKey = "depot.freistellung.berichtigt"
+
+    /// Frühere Fassungen lasen auf Englisch „1,000“ als 1 € und speicherten das. Einmal beim Start: genau 1 wird 1.000, genau 2 wird 2.000.
+    static func berichtigeFreistellung(_ defaults: UserDefaults = .standard) {
+        guard !defaults.bool(forKey: berichtigtKey) else { return }
+        defaults.set(true, forKey: berichtigtKey)
+        let bisher = defaults.double(forKey: freistellungKey)
+        if bisher == 1 || bisher == 2 { defaults.set(bisher * 1000, forKey: freistellungKey) }
+    }
+
+    /// Alle Einstellungen, die „Alle Daten löschen“ mit entfernt. Der Zähler der Gratis-Auslesungen bleibt.
+    static let alleKeys = [Steuerland.key, gemeinsamKey, freistellungKey, depotgebuehrKey, AppSprache.key, AppSperre.key, BetraegeAusblenden.key]
+
+    static func loesche(_ defaults: UserDefaults = .standard) {
+        for key in alleKeys { defaults.removeObject(forKey: key) }
+    }
 }
 
 /// Alle Rechnungen der App. Rein und ohne Seiteneffekte. Ergebnisse sind Feststellungen, keine Empfehlungen.
@@ -164,6 +180,9 @@ enum Rechner {
         /// Davon: Ausschüttungen und realisierte Gewinne (nach Verrechnung mit Verlusten, nicht unter 0).
         var ausAusschuettungen: Double = 0
         var ausVerkaeufen: Double = 0
+        /// Nur AT: alle einbehaltene KESt und davon durch Verlustausgleich gutgeschriebene; `einbehalten` ist der Rest, nie unter null.
+        var einbehaltenVorGutschrift: Double = 0
+        var gutgeschrieben: Double = 0
 
         var rest: Double? { grenze.map { max(0, $0 - verbraucht) } }
 
@@ -244,10 +263,27 @@ enum Rechner {
                            calendar: Calendar = .current) -> Freibetrag {
         let ausschuettungen = steuerpflichtigeErtraege(buchungen, jahr: jahr, calendar: calendar)
         let gewinne = max(0, realisierteGewinne(buchungen, jahr: jahr, calendar: calendar))
-        let einbehalten = Rechner.runde(steuernAufAusschuettungen(buchungen, jahr: jahr, calendar: calendar))
+        // Österreich: KESt fällt auch beim Verkauf an und wird bei Verlusten gutgeschrieben. Deutschland und die Schweiz unverändert.
+        let steuer = kest(buchungen, jahr: jahr, calendar: calendar)
+        let einbehalten = land == .at ? max(0, runde(steuer.einbehalten - steuer.gutgeschrieben))
+                                      : runde(steuernAufAusschuettungen(buchungen, jahr: jahr, calendar: calendar))
         let grenze: Double? = land == .de ? (gemeinsam ? pauschbetragDEGemeinsam : pauschbetragDE) : nil
         return Freibetrag(land: land, grenze: grenze, verbraucht: runde(ausschuettungen + gewinne), einbehalten: einbehalten,
-                          ausAusschuettungen: ausschuettungen, ausVerkaeufen: gewinne)
+                          ausAusschuettungen: ausschuettungen, ausVerkaeufen: gewinne, einbehaltenVorGutschrift: land == .at ? steuer.einbehalten : einbehalten,
+                          gutgeschrieben: land == .at ? steuer.gutgeschrieben : 0)
+    }
+
+    /// Was die Belege eines Jahres an KESt nennen: einbehalten bei Ausschüttungen und Verkäufen und als eigene Steuerbuchung
+    /// (etwa für thesaurierende Fonds), gutgeschrieben beim Verlustausgleich. Gerechnet wird nichts, nur zusammengezählt.
+    static func kest(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .current) -> (einbehalten: Double, gutgeschrieben: Double) {
+        let betraege = buchungen.filter { calendar.component(.year, from: $0.datum) == jahr }.map { b -> Double in
+            switch b.art {
+            case .ausschuettung, .verkauf: return b.steuern
+            case .steuer: return b.betrag
+            case .kauf, .gebuehr, .kapitalmassnahme: return 0
+            }
+        }
+        return (runde(betraege.filter { $0 > 0 }.reduce(0, +)), runde(-betraege.filter { $0 < 0 }.reduce(0, +)))
     }
 
     // MARK: Streuung und Klumpen

@@ -18,12 +18,40 @@ struct PositionView: View {
 
     private var buchungsDaten: [BuchungsDaten] { alleBuchungen.map(\.daten) }
 
+    /// Schritte des Bestands, neueste oben, und was darunter stehen darf.
+    private struct Entstehung {
+        let verlauf: Rechner.BestandsEntstehung
+        let schritte, sichtbar: [Rechner.BestandsSchritt]
+        let fehlt: Double?
+        let weg: Depotblatt.Bestandsweg
+    }
+
+    private var geschichte: Entstehung {
+        let verlauf = Rechner.bestandsEntstehung(buchungsDaten, isin: position.isin)
+        let schritte = Array(verlauf.schritte.reversed())
+        let sichtbar = alleBelege ? schritte : Self.zuerst(schritte)
+        let fehlt = Rechner.fehlendeKaeufe(buchungsDaten)[position.isin.uppercased()]
+        let weg = fehlt == nil ? Depotblatt.bestandsweg(schritte, sichtbar: sichtbar.count, stueck: position.stueck, einstand: position.einstand)
+                               : Depotblatt.Bestandsweg()
+        return Entstehung(verlauf: verlauf, schritte: schritte, sichtbar: sichtbar, fehlt: fehlt, weg: weg)
+    }
+
     var body: some View {
-        ScrollView {
+        let g = geschichte
+        return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                kopf
-                entstehung.padding(.top, 24)
-                wasHabeIchBezahlt.padding(.top, 24)
+                VStack(alignment: .leading, spacing: 0) {
+                    kopf(markiert: g.weg.summe)
+                    entstehung(g).padding(.top, 24)
+                }
+                .backgroundPreferenceValue(Bandanker.self) { anker in
+                    GeometryReader { geo in
+                        if let start = anker[.start], let summe = anker[.summe] {
+                            Bestandsband(start: geo[start], summe: geo[summe], mitWeg: !schriftgroesse.isAccessibilitySize)
+                        }
+                    }
+                }
+                wasHabeIchBezahlt(g).padding(.top, 24)
                 wasIstDas.padding(.top, stil.abstandAbschnitt)
                 VStack(alignment: .leading, spacing: 0) {
                     NavigationLink {
@@ -63,7 +91,7 @@ struct PositionView: View {
 
     // MARK: Teile
 
-    private var kopf: some View {
+    private func kopf(markiert: Bool) -> some View {
         let kurz = Kurzname.teile(position.name).name
         let gesamt = Rechner.depotwert(positionen.map(\.daten))
         return VStack(alignment: .leading, spacing: 0) {
@@ -88,10 +116,14 @@ struct PositionView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
                     .markerStreifen(da: herkunft == nil)
-                FlexZeile(abstand: 6) {
-                    Text(T("position.pieces", position.stueck.eingabe) + " × " + position.letzterKurs.geld)
+                // Die Stückzahl steht rechts, weil dort der Marker zu den Belegen hinunterläuft.
+                FlexZeile(abstand: 8) {
+                    Text(T("field.price") + " " + position.letzterKurs.geld + "\u{00A0}· " + T("depot.asof", position.kursStand.local(date: .numeric, time: .omitted)))
+                        .fixedSize(horizontal: false, vertical: true)
                     FlexLuecke()
-                    Text(T("depot.asof", position.kursStand.local(date: .numeric, time: .omitted)))
+                    Text(T("position.pieces", position.stueck.eingabe))
+                        .font(stil.zeileStark).foregroundStyle(stil.tinte).fixedSize()
+                        .anchorPreference(key: Bandanker.self, value: .bounds) { markiert ? [.start: $0] : [:] }
                 }
                 .font(stil.zeile)
                 .monospacedDigit()
@@ -107,6 +139,7 @@ struct PositionView: View {
                     .monospacedDigit()
                     .foregroundStyle(stil.gedaempft)
                     .nebenbei()
+                    .padding(.top, 4)
             }
         }
     }
@@ -132,30 +165,28 @@ struct PositionView: View {
     }
 
     /// Käufe, Verkäufe und Kapitalmaßnahmen als Belegliste, neueste oben. Kurs und Gebühr stehen im Beleg dahinter.
-    private var entstehung: some View {
-        let verlauf = Rechner.bestandsEntstehung(buchungsDaten, isin: position.isin)
-        let schritte = Array(verlauf.schritte.reversed())
-        let sichtbar = alleBelege ? schritte : Self.zuerst(schritte)
-        return VStack(alignment: .leading, spacing: 0) {
+    private func entstehung(_ g: Entstehung) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             Marke(T("position.history.title")).padding(.bottom, 12)
-            if let fehlt = Rechner.fehlendeKaeufe(buchungsDaten)[position.isin.uppercased()] {
+            if let fehlt = g.fehlt {
                 Label(T("holding.missing", position.name, fehlt.eingabe), systemImage: "exclamationmark.circle")
                     .font(stil.text)
                     .foregroundStyle(stil.pruefen)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 10)
             }
-            if schritte.isEmpty {
+            if g.schritte.isEmpty {
                 Text(T("position.history.none")).font(stil.notiz).foregroundStyle(stil.gedaempft)
             }
-            ForEach(Array(sichtbar.enumerated()), id: \.offset) { eintrag in
+            ForEach(Array(g.sichtbar.enumerated()), id: \.offset) { eintrag in
                 schrittZeile(eintrag.element)
             }
-            if sichtbar.count < schritte.count {
+            if g.weg.summe { summenZeile(g) }
+            if g.sichtbar.count < g.schritte.count {
                 Linie(farbe: stil.papierRand)
                 Button { alleBelege = true } label: {
                     HStack(spacing: 8) {
-                        Text(T("slips.all", String(schritte.count))).font(stil.reiheStark).foregroundStyle(stil.akzent)
+                        Text(T("slips.all", String(g.schritte.count))).font(stil.reiheStark).foregroundStyle(stil.akzent)
                         Spacer(minLength: 0)
                         Pfeil(nach: "chevron.down", farbe: stil.akzent)
                     }
@@ -164,8 +195,8 @@ struct PositionView: View {
                 }
                 .buttonStyle(.plain)
             }
-            if abs(position.stueck - verlauf.bestand) > 0.000_1, !schritte.isEmpty {
-                Text(T("position.history.gap", verlauf.bestand.eingabe))
+            if abs(position.stueck - g.verlauf.bestand) > 0.000_1, !g.schritte.isEmpty {
+                Text(T("position.history.gap", g.verlauf.bestand.eingabe))
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
                     .fixedSize(horizontal: false, vertical: true)
@@ -177,11 +208,44 @@ struct PositionView: View {
     /// Bis vier Schritte alle, sonst die neuesten drei.
     static func zuerst<Schritt>(_ schritte: [Schritt]) -> [Schritt] { schritte.count > 4 ? Array(schritte.prefix(3)) : schritte }
 
+    /// „= 85 Stück · 9.180,00 €“ unter den Schritten, mit demselben Marker wie die Stückzahl oben.
+    private func summenZeile(_ g: Entstehung) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Linie(farbe: stil.papierRand)
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 4) {
+                    FlexZeile {
+                        Text(T("position.sum", position.stueck.eingabe)).fixedSize(horizontal: false, vertical: true)
+                        FlexLuecke()
+                        if let betrag = g.weg.betrag { Text(betrag.geld).fixedSize() }
+                    }
+                    .font(stil.reiheStark)
+                    .monospacedDigit()
+                    .foregroundStyle(stil.tinte)
+                    .anchorPreference(key: Bandanker.self, value: .bounds) { [.summe: $0] }
+                    if g.weg.betrag != nil, g.verlauf.gebuehrenImEinstand > 0 {
+                        Text(T("position.paid.fees", g.verlauf.gebuehrenImEinstand.geld))
+                            .font(stil.notiz).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true).nebenbei()
+                    }
+                }
+                // Hält den Betrag genau unter den Beträgen der Belege; der Pfeil selbst fehlt, hier öffnet sich nichts.
+                Pfeil().hidden()
+            }
+            .padding(.top, 12)
+            .padding(.bottom, 4)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([T("position.sum", position.stueck.eingabe), g.weg.betrag.map { T("position.cost") + " " + $0.geld },
+                             g.weg.betrag == nil ? nil : T("position.paid.fees", g.verlauf.gebuehrenImEinstand.geld)].compactMap { $0 }.joined(separator: ", "))
+    }
+
     private func schrittZeile(_ schritt: Rechner.BestandsSchritt) -> some View {
         let stueck = T("position.pieces", (schritt.aenderung >= 0 ? "+ " : "− ") + abs(schritt.aenderung).eingabe)
         let tag = schritt.datum.local(date: .numeric, time: .omitted)
         let art = Self.art(schritt)
-        let betrag = schritt.betrag > 0 ? schritt.betrag.geld : nil
+        // Derselbe Betrag wie unter „Belege“: was laut Beleg abging oder gutgeschrieben wurde, beim Verkauf also nach Steuern.
+        let wert = buchung(zu: schritt).map(Depotblatt.ausmachend) ?? schritt.betrag
+        let betrag = wert > 0 ? wert.geld : nil
         return BelegListenZeile(titel: stueck, zusatz: [tag, art].compactMap { $0 }.joined(separator: "\u{00A0}· "), betrag: betrag)
             .herkunftAntippbar { zeige(schritt) }
             .accessibilityElement(children: .ignore)
@@ -201,26 +265,31 @@ struct PositionView: View {
     }
 
     /// „Was habe ich bezahlt?“: Anschaffungswert mit Gebühren, Unterschied zu heute, Ausschüttungen.
-    private var wasHabeIchBezahlt: some View {
-        let verlauf = Rechner.bestandsEntstehung(buchungsDaten, isin: position.isin)
+    /// Steht der Anschaffungswert schon als Summe unter den Belegen, geht es hier nur noch darum, was daraus wurde.
+    private func wasHabeIchBezahlt(_ g: Entstehung) -> some View {
         let erhalten = Rechner.erhalteneAusschuettungen(buchungsDaten, isin: position.isin)
         return VStack(alignment: .leading, spacing: 0) {
-            Marke(T("position.paid.title")).padding(.bottom, 8)
-            betragsZeile(T("position.cost"),
-                         verlauf.gebuehrenImEinstand > 0 ? T("position.paid.fees", verlauf.gebuehrenImEinstand.geld) : nil,
-                         position.einstand.geld)
+            Marke(T(g.weg.betrag == nil ? "position.paid.title" : "position.result.title")).padding(.bottom, 8)
+            if g.weg.betrag == nil {
+                betragsZeile(T("position.cost"),
+                             g.verlauf.gebuehrenImEinstand > 0 ? T("position.paid.fees", g.verlauf.gebuehrenImEinstand.geld) : nil,
+                             position.einstand.geld)
+            }
             betragsZeile(T("position.diff"), T("position.diff.note"), VerkaufteView.mitVorzeichen(position.wert - position.einstand), leicht: true)
             if erhalten.anzahl > 0 { betragsZeile(T("position.payouts.received"), nil, erhalten.netto.geld) }
         }
     }
 
     /// Buchung zu einem Schritt der Entstehung.
-    private func zeige(_ schritt: Rechner.BestandsSchritt) {
-        guard let buchung = alleBuchungen.first(where: {
+    private func buchung(zu schritt: Rechner.BestandsSchritt) -> Buchung? {
+        alleBuchungen.first {
             $0.isin.uppercased() == position.isin.uppercased() && $0.art == schritt.art && $0.datum == schritt.datum
                 && (schritt.art == .kapitalmassnahme || abs($0.stueck - abs(schritt.aenderung)) < 0.000_01)
-        }) else { return }
-        herkunft = .von(buchung, wert: buchung.betrag)
+        }
+    }
+
+    private func zeige(_ schritt: Rechner.BestandsSchritt) {
+        if let b = buchung(zu: schritt) { herkunft = .von(b, wert: b.betrag) }
     }
 
     /// Der Wert ist Stück × Kurs: gezeigt wird, woher der Kurs stammt.
@@ -252,6 +321,90 @@ struct PositionView: View {
     }
 }
 
+/// Lage der zwei markierten Stellen: „85 Stück“ oben und die Summe unter den Belegen.
+enum Bandstelle: Hashable { case start, summe }
+
+struct Bandanker: PreferenceKey {
+    static let defaultValue: [Bandstelle: Anchor<CGRect>] = [:]
+    static func reduce(value: inout [Bandstelle: Anchor<CGRect>], nextValue: () -> [Bandstelle: Anchor<CGRect>]) {
+        value.merge(nextValue()) { $1 }
+    }
+}
+
+/// Der Marker von der Stückzahl am rechten Rand hinunter zur Summe: 6 neben den Zeilen, 8 breit, er verdeckt nichts.
+struct Bandform: Shape {
+    static let abstand: CGFloat = 6, breite: CGFloat = 8
+
+    let start: CGRect
+    let summe: CGRect
+
+    /// Marker hinter der ganzen Zeile an einer Stelle, mindestens 22 hoch.
+    static func strich(_ r: CGRect) -> CGRect {
+        let hoehe = max(22, r.height + 2 * Markerlage.zeile.height)
+        return CGRect(x: r.minX - Markerlage.zeile.width, y: r.midY - hoehe / 2, width: r.width + 2 * Markerlage.zeile.width, height: hoehe)
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let a = Self.strich(start), b = Self.strich(summe)
+        let innen = max(start.maxX, summe.maxX) + Self.abstand, aussen = innen + Self.breite
+        var p = Path()
+        p.move(to: CGPoint(x: a.minX + a.height * Markerstrich.neigung, y: a.minY))
+        p.addArc(tangent1End: CGPoint(x: aussen, y: a.minY), tangent2End: CGPoint(x: aussen, y: b.maxY), radius: 14)
+        p.addArc(tangent1End: CGPoint(x: aussen, y: b.maxY), tangent2End: CGPoint(x: b.minX, y: b.maxY), radius: 14)
+        p.addLine(to: CGPoint(x: b.minX, y: b.maxY))
+        p.addLine(to: CGPoint(x: b.minX + b.height * Markerstrich.neigung, y: b.minY))
+        p.addArc(tangent1End: CGPoint(x: innen, y: b.minY), tangent2End: CGPoint(x: innen, y: a.maxY), radius: 6)
+        p.addArc(tangent1End: CGPoint(x: innen, y: a.maxY), tangent2End: CGPoint(x: a.minX, y: a.maxY), radius: 6)
+        p.addLine(to: CGPoint(x: a.minX, y: a.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Mittellinie, an der sich das Band einmal entlangzieht.
+private struct Bandlinie: Shape {
+    let start: CGRect
+    let summe: CGRect
+
+    func path(in rect: CGRect) -> Path {
+        let a = Bandform.strich(start), b = Bandform.strich(summe)
+        let x = max(start.maxX, summe.maxX) + Bandform.abstand + Bandform.breite / 2
+        var p = Path()
+        p.addLines([CGPoint(x: a.minX - 2, y: a.midY), CGPoint(x: x, y: a.midY), CGPoint(x: x, y: b.midY), CGPoint(x: b.minX - 2, y: b.midY)])
+        return p
+    }
+}
+
+/// Zeichnet den Weg beim Öffnen einmal in 0,6 Sekunden. Bei größter Schrift bleiben nur die zwei Markierungen.
+struct Bestandsband: View {
+    let start: CGRect
+    let summe: CGRect
+    let mitWeg: Bool
+    @State private var gezogen: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var ruhig
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            if mitWeg {
+                Bandform(start: start, summe: summe).fill(stil.markeFlaeche)
+                    .mask { Bandlinie(start: start, summe: summe).trim(from: 0, to: gezogen).stroke(style: StrokeStyle(lineWidth: 44, lineJoin: .miter)) }
+            } else {
+                strich(Bandform.strich(start))
+                strich(Bandform.strich(summe))
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear {
+            if ruhig || Foto.an { gezogen = 1 } else { withAnimation(.easeInOut(duration: 0.6).delay(0.15)) { gezogen = 1 } }
+        }
+    }
+
+    private func strich(_ r: CGRect) -> some View {
+        Markerstrich().fill(stil.markeFlaeche).frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
+    }
+}
+
 /// Angaben zum Nachtragen (Kurs, Art, TER, Land, Branche, Anbieter) und alle Buchungen dieser Position (löschbar).
 struct PositionAngabenView: View {
     @Bindable var position: Position
@@ -262,6 +415,9 @@ struct PositionAngabenView: View {
     @State private var korrektur: Buchung?
     @Environment(\.dynamicTypeSize) private var schriftgroesse
     @State private var kursText = ""
+    /// Wie Kurs und TER beim Öffnen dastanden: Nur wer den Text ändert, ändert den Wert.
+    @State private var kursVorher = ""
+    @State private var terVorher = ""
     @State private var nameText = ""
     @State private var terText = ""
 
@@ -298,7 +454,7 @@ struct PositionAngabenView: View {
                 FlexZeile {
                     Text(T("position.ter"))
                     FlexLuecke()
-                    TextField("0,20", text: $terText, prompt: blass("0,20"))
+                    TextField(0.2.feld(), text: $terText, prompt: blass(0.2.feld()))
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(schriftgroesse.isAccessibilitySize ? .leading : .trailing)
                         .font(stil.zahl)
@@ -328,6 +484,7 @@ struct PositionAngabenView: View {
                         .autocorrectionDisabled()
                 }
                 Button(T("common.save"), action: speichern)
+                    .disabled(!Eingabe.inOrdnung(kursText) || !Eingabe.inOrdnung(terText))
             } header: {
                 Text(T("position.edit"))
             } footer: {
@@ -360,9 +517,8 @@ struct PositionAngabenView: View {
             BuchungKorrektur(buchung: buchung, isin: position.isin, papierArt: position.art, onLeer: onLeer)
         }
         .onAppear {
-            kursText = position.letzterKurs.eingabe
             nameText = position.name
-            terText = position.laufendeKostenProzent?.eingabe ?? ""
+            merkeStand()
         }
     }
 
@@ -382,18 +538,34 @@ struct PositionAngabenView: View {
     }
 
     private func kursUebernehmen() {
-        if let kurs = DokumentLeser.zahl(kursText), kurs > 0, kurs != position.letzterKurs {
-            position.letzterKurs = kurs
-            position.kursStand = .now
-            position.kursVonHand = true
-        }
+        guard let kurs = Self.neuerKurs(kursText, vorher: kursVorher) else { return }
+        position.letzterKurs = kurs
+        position.kursStand = .now
+        position.kursVonHand = true
+        merkeStand()
+    }
+
+    /// `nil`, wenn am Text nichts geändert wurde oder kein Kurs dasteht: „Speichern“ allein darf nie einen Kurs verändern.
+    static func neuerKurs(_ text: String, vorher: String, locale: Locale = AppSprache.locale) -> Double? {
+        guard text != vorher, let kurs = Eingabe.zahl(text, locale: locale), kurs > 0 else { return nil }
+        return kurs
+    }
+
+    private func merkeStand() {
+        kursVorher = position.letzterKurs.feld(2...8)
+        kursText = kursVorher
+        terVorher = position.laufendeKostenProzent?.feld(2...8) ?? ""
+        terText = terVorher
     }
 
     private func speichern() {
+        if terText != terVorher {
+            let ter = Eingabe.zahl(terText) ?? 0
+            position.laufendeKostenProzent = ter > 0 ? ter : nil
+        }
         kursUebernehmen()
         if nameText.trimmingCharacters(in: .whitespaces) != position.name { Verbuchung.benenne(position, nameText, in: context) }
-        let ter = DokumentLeser.zahl(terText)
-        position.laufendeKostenProzent = (ter ?? 0) > 0 ? ter : nil
+        merkeStand()
         try? context.save()
     }
 }
@@ -432,8 +604,9 @@ struct BuchungKorrektur: View {
                 }
             }, onVerwerfen: { dismiss() })
             .grundFlaeche()
-            .navigationTitle(T("position.booking.edit"))
+            .navigationTitle(Text(verbatim: ""))
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } } }
         }
     }
 }
@@ -461,7 +634,7 @@ struct BuchungsZeile: View {
                     .font(stil.zahl)
                     .monospacedDigit()
                     .foregroundStyle(stil.tinte)
-                if buchung.gebuehren > 0 || buchung.steuern + buchung.quellensteuer > 0 {
+                if buchung.gebuehren > 0 || buchung.steuern + buchung.quellensteuer != 0 {
                     Text(T("booking.fees.taxes", buchung.gebuehren.geld, (buchung.steuern + buchung.quellensteuer).geld))
                         .font(stil.notiz)
                         .foregroundStyle(stil.gedaempft)

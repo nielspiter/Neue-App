@@ -18,6 +18,8 @@ struct ErkannteAbrechnung: Equatable {
     var kapitalertragsteuer: Double?
     var solidaritaetszuschlag: Double?
     var kirchensteuer: Double?
+    /// Beim Verkauf gutgeschriebene Steuer (Verlustausgleich), als positiver Betrag.
+    var steuergutschrift: Double?
     var bruttobetrag: Double?
     var ausmachenderBetrag: Double?
     var datum: Date?
@@ -34,9 +36,13 @@ struct ErkannteAbrechnung: Equatable {
     /// Der ausmachende Betrag steht ohne Umrechnung in Heimatwährung da.
     var ausmachendInHeim = false
 
+    /// Einbehaltene minus gutgeschriebene Steuer; unter null, wenn die Bank mehr gutschreibt, als sie einbehält.
     var steuern: Double {
-        (kapitalertragsteuer ?? 0) + (solidaritaetszuschlag ?? 0) + (kirchensteuer ?? 0)
+        (kapitalertragsteuer ?? 0) + (solidaritaetszuschlag ?? 0) + (kirchensteuer ?? 0) - (steuergutschrift ?? 0)
     }
+
+    /// Brauchbar ist eine Lesung erst mit Art und Stück oder Betrag. Nur dann zählt sie als eine der Gratis-Auslesungen.
+    var brauchbar: Bool { art != nil && (stueck != nil || betrag != nil) }
 
     /// Betrag für die Buchung: Kurswert bei Kauf/Verkauf, Bruttobetrag bei Ausschüttungen.
     var betrag: Double? {
@@ -99,7 +105,7 @@ enum DokumentLeser {
     }
 
     /// Längste Seite der Seitenbilder für den Ausschnitt (spart Speicher).
-    static let maxSeitenPixel: CGFloat = 1200
+    static let maxSeitenPixel: CGFloat = 1500
 
     /// Text aus mehreren Fotos (Seiten) einer Abrechnung.
     static func text(aus bilder: [UIImage]) async -> String {
@@ -308,16 +314,17 @@ enum DokumentLeser {
     }
 
     private static func parse(text: String, heim: String, kurs vorgabe: Double?) -> ErkannteAbrechnung {
-        let zeilen = text
-            .components(separatedBy: .newlines)
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-            .filter { !$0.isEmpty }
+        func saubereZeilen(_ roh: String) -> [String] {
+            roh.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        }
+        // Ab hier steht jede Zahl in deutscher Schreibweise da, auch auf Schweizer Belegen.
+        let zeilen = saubereZeilen(einheitlich(text))
         let klein = text.lowercased()
         var ergebnis = ErkannteAbrechnung()
 
         ergebnis.art = art(klein)
         ergebnis.isin = isin(in: text)
-        ergebnis.name = name(zeilen: zeilen, isin: ergebnis.isin)
+        ergebnis.name = name(zeilen: saubereZeilen(text), isin: ergebnis.isin)
         // Neobroker-Tabellen: „0,5873 Stk. 102,16 EUR 60,00 EUR“ (Zahl vor „Stk.“, danach Kurs und Betrag).
         var fremd: String?
         var kursDevise: Double?
@@ -349,10 +356,13 @@ enum DokumentLeser {
                                           "fremdspesen", "börsengebühr", "handelsplatzgebühr", "maklercourtage", "xetra-entgelt",
                                           "abwicklungsentgelt", "fremdkostenzuschlag", "fremdkosten", "spesen", "courtage",
                                           "umsatzabgabe", "handelsentgelt", "transaktionsgebühr"], in: zeilen), .gebuehren)
+        // Beim Verkauf kann die Bank Steuer aus dem Verlustausgleich gutschreiben: Das ist keine einbehaltene Steuer.
+        if ergebnis.art == .verkauf { ergebnis.steuergutschrift = summeInHeim(steuergutschriften(zeilen), .steuern) }
         let ohneBemessung = ["bemessung", "grundlage"]
-        ergebnis.kapitalertragsteuer = inHeimGerundet(betrag(nach: ["kapitalertrags?steuer", "kapest", "\\bkest\\b", "verrechnungssteuer"], in: zeilen, letzte: true, ausser: ohneBemessung), .steuern)
-        ergebnis.solidaritaetszuschlag = inHeimGerundet(betrag(nach: ["solidarit", "\\bsoli\\b"], in: zeilen, letzte: true, ausser: ohneBemessung), .steuern)
-        ergebnis.kirchensteuer = inHeimGerundet(betrag(nach: ["kirchensteuer"], in: zeilen, letzte: true, ausser: ohneBemessung), .steuern)
+        let steuerZeilen = ergebnis.art == .verkauf ? zeilen.filter { !istSteuergutschrift($0) } : zeilen
+        ergebnis.kapitalertragsteuer = inHeimGerundet(betrag(nach: ["kapitalertrags?steuer", "kapest", "\\bkest\\b", "verrechnungssteuer"], in: steuerZeilen, letzte: true, ausser: ohneBemessung), .steuern)
+        ergebnis.solidaritaetszuschlag = inHeimGerundet(betrag(nach: ["solidarit", "\\bsoli\\b"], in: steuerZeilen, letzte: true, ausser: ohneBemessung), .steuern)
+        ergebnis.kirchensteuer = inHeimGerundet(betrag(nach: ["kirchensteuer"], in: steuerZeilen, letzte: true, ausser: ohneBemessung), .steuern)
         ergebnis.bruttobetrag = inHeimGerundet(betrag(nach: ["bruttobetrag", "\\bbrutto\\b", "ausschüttungsbetrag", "dividendenbetrag"], in: zeilen, letzte: true))
         let ausmachend = betrag(nach: ["ausmachender betrag", "endbetrag", "gutschriftsbetrag", "zu ihren lasten",
                                                       "zu ihren gunsten", "^gesamt\\b", "gesamtbetrag", "^total\\b", "^gutschrift\\b"],
@@ -378,6 +388,25 @@ enum DokumentLeser {
         }
         ergebnis.datum = datum(klein)
         return ergebnis
+    }
+
+    /// Zeile, die eine Steuer nennt und sagt, dass sie gutgeschrieben wird. „Gutschrift nach Steuern“ gehört nicht dazu.
+    private static func istSteuergutschrift(_ zeile: String) -> Bool {
+        let steuer = "(?:kest|kapest|kapitalertrags?steuer|solidarit\\S*|soli|kirchensteuer)"
+        let muster = steuer + ".{0,30}(?:gutschrift|gutgeschrieben|erstatt|vergütung)|steuer-?(?:gutschrift|erstattung|rück)"
+            + "|(?:gutschrift|gutgeschriebene|erstattung|erstattete|vergütung)\\s+(?:der |von |aus )?" + steuer
+        return !treffer(muster, in: zeile.lowercased()).isEmpty
+    }
+
+    /// Beträge dieser Zeilen; steht die Zahl erst in der nächsten Zeile, gilt die.
+    private static func steuergutschriften(_ zeilen: [String]) -> [Betrag] {
+        zeilen.indices.compactMap { i in
+            guard istSteuergutschrift(zeilen[i]) else { return nil }
+            let hier = !zahlen(in: zeilen[i]).isEmpty
+            guard hier || (i + 1 < zeilen.count && istBetragszeile(zeilen[i + 1])) else { return nil }
+            let quelle = hier ? zeilen[i] : zeilen[i + 1]
+            return zahlen(in: quelle).last.map { Betrag(wert: $0, waehrung: waehrungen(in: quelle).last) }
+        }
     }
 
     private static let proStueck = ["pro stück", "je stück", "pro stueck", "je stueck"]
@@ -516,7 +545,25 @@ enum DokumentLeser {
 
     // MARK: Zahlen
 
-    /// Deutsche Zahl in Double: "1.234,56" → 1234.56, "0,22" → 0.22, "2.960" → 2960, "118.42" → 118.42.
+    /// Manche Belege schreiben den Punkt als Komma („CHF 102.345“, „1'023.45“): Ist das so, bekommt der ganze Text die deutsche
+    /// Schreibweise. Datumsangaben bleiben, die Zahl der Zeilen auch.
+    static func einheitlich(_ text: String) -> String {
+        guard punktIstKomma(text) else { return text }
+        let ohneStrich = ersetze("(?<=\\d)['’](?=\\d{3})", in: text, mit: "")
+        return ersetze("(?<![\\d.,])(\\d+)\\.(\\d{1,8})(?!\\d|\\.\\d)", in: ohneStrich, mit: "$1,$2")
+    }
+
+    static func einheitlich(zeilen: [String]) -> [String] {
+        einheitlich(zeilen.joined(separator: "\n")).components(separatedBy: "\n")
+    }
+
+    /// Schweizer Schreibweise: Der Beleg nennt Franken oder trennt Tausender mit Strich, und nirgends steht ein Komma vor Nachkommastellen.
+    static func punktIstKomma(_ text: String) -> Bool {
+        !treffer("\\bCHF\\b|\\d['’]\\d{3}", in: text).isEmpty && treffer("\\d,\\d{1,8}(?![\\d.])", in: text).isEmpty
+    }
+
+    /// Zahl aus Belegtext in deutscher Schreibweise: "1.234,56" → 1234.56, "0,22" → 0.22, "2.960" → 2960, "118.42" → 118.42,
+    /// "0.587" → 0.587. Getipptes liest `Eingabe.zahl`.
     static func zahl(_ text: String) -> Double? {
         // Auch schmale und geschützte Leerzeichen (französische Tausender-Trennung „1 000“).
         var t = text.filter { !$0.isWhitespace }
@@ -526,7 +573,7 @@ enum DokumentLeser {
             t = t.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
         } else if let punkt = t.lastIndex(of: ".") {
             let nachkomma = t.distance(from: t.index(after: punkt), to: t.endIndex)
-            if nachkomma == 3 { t = t.replacingOccurrences(of: ".", with: "") }
+            if nachkomma == 3, !t.hasPrefix("0") { t = t.replacingOccurrences(of: ".", with: "") }
         }
         return Double(t)
     }

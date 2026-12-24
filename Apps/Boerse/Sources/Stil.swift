@@ -7,7 +7,7 @@ import CoreText
 ///
 /// Grundstil „Lagune“ (SOLL §12, leicht und modern; blinde Abstimmung entwuerfe/abstimmung.md):
 /// reines Weiß #FFFFFF, Karten zart wassergrün #F1F7F8 ohne Rahmen, Tinte #0C1A1E, ein Akzent Petrol #005C6F
-/// (für „gegenüber dem Kaufpreis“ bei Gewinn und Verlust derselbe), Magenta #9C2C63 nur für „bitte prüfen“. Zahlen und Titel in Sora (Strichstärke 300),
+/// (für „gegenüber dem Kaufpreis“ bei Gewinn und Verlust derselbe), Magenta #A3195B nur für „bitte prüfen“. Zahlen und Titel in Sora (Strichstärke 300),
 /// Text in Figtree, 26-pt-Rundung. Kein Beige, keine Buch-Serifen, keine Versal-Etiketten.
 /// Jede Farbe hat eine Fassung für den dunklen Modus.
 struct Stil {
@@ -24,7 +24,7 @@ struct Stil {
     /// Zarte Akzent-Fläche (aktiver Reiter, Auswahl).
     var akzentHell: Color = Stil.farbe(0xDDEFF2, 0x15343B)
     /// Nur für „bitte prüfen“ (unsichere gelesene Werte).
-    var pruefen: Color = Stil.farbe(0x9C2C63, 0xF08DBC)
+    var pruefen: Color = Stil.farbe(0xA3195B, 0xF08DBC)
     /// Fenster der Zählwerk-Ziffern.
     var zifferFlaeche: Color = Stil.farbe(0xE6F0F2, 0x203034)
     /// Nebentext (mindestens 7:1 auf Weiß).
@@ -60,6 +60,8 @@ struct Stil {
 
     /// Der Textmarker, das Markenzeichen von Belego: ein Strich hinter einer belegten Zahl, nie ein Kasten.
     var markeFlaeche: Color = Stil.farbe(0xCFEAF2, 0x164A57)
+    /// Derselbe Marker hinter einer ganzen Zeile in kleiner Schrift, etwas heller.
+    var markeZeile: Color = Stil.farbe(0xDDF0F6, 0x164650)
     /// Leeres Formular: Wörter ohne Werte, nur Zier.
     var leerWort: Color = Stil.farbe(0x7C8994, 0x7E9096)
     /// Papier: Fläche der Blätter und ihr Rand, zugleich die Linie über jedem Beleg einer Liste.
@@ -316,6 +318,7 @@ struct HauptTaste: ButtonStyle {
     private struct Flaeche: View {
         let label: ButtonStyleConfiguration.Label
         let gedrueckt: Bool
+        @Environment(\.isEnabled) private var aktiv
         @Environment(\.dynamicTypeSize) private var schriftgroesse
 
         var body: some View {
@@ -326,9 +329,9 @@ struct HauptTaste: ButtonStyle {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.vertical, 8)
                 .padding(.horizontal, stil.rand)
-                .frame(maxWidth: .infinity, minHeight: schriftgroesse.isAccessibilitySize ? 84 : 56)
+                .frame(maxWidth: .infinity, minHeight: schriftgroesse.isAccessibilitySize ? 84 : 58)
                 .background(stil.taste, in: RoundedRectangle(cornerRadius: stil.radiusTaste, style: .continuous))
-                .opacity(gedrueckt ? 0.8 : 1)
+                .opacity(!aktiv ? 0.4 : gedrueckt ? 0.8 : 1)
         }
     }
 }
@@ -367,6 +370,8 @@ struct Markerstrich: Shape {
 /// 45 % der Ziffern hoch, Unterkante 1 unter der Grundlinie, je Seite 5 länger als der Text.
 enum Markerlage {
     static let ueberstand: CGFloat = 5
+    /// Zeilen in kleiner Schrift sind ganz hinterlegt: je Seite 6, oben und unten 2 mehr als der Text, also rund 22 hoch.
+    static let zeile = CGSize(width: 6, height: 2)
 
     static func rahmen(zeile hoehe: CGFloat, breite: CGFloat) -> CGRect {
         let schrift = hoehe / 1.26, dicke = schrift * 0.73 * 0.45, unten = hoehe - schrift * 0.29 + 1
@@ -461,7 +466,7 @@ struct Linie: View {
     var body: some View { Rectangle().fill(farbe).frame(height: stil.linieFein) }
 }
 
-/// Eine Zeile der Belegliste: genau eine Linie darüber, links Name und Zusatz, rechts der Betrag.
+/// Eine Zeile der Belegliste: genau eine Linie darüber, links Name und Zusatz, rechts der Betrag und der Pfeil zum Beleg.
 struct BelegListenZeile: View {
     let titel: String
     let zusatz: String
@@ -470,13 +475,16 @@ struct BelegListenZeile: View {
     var body: some View {
         VStack(spacing: 0) {
             Linie(farbe: stil.papierRand)
-            FlexZeile(ausrichtung: .center) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(titel).font(stil.reihe).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
-                    Text(zusatz).font(stil.notiz).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true).nebenbei()
+            HStack(spacing: 10) {
+                FlexZeile(ausrichtung: .center) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(titel).font(stil.reihe).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
+                        Text(zusatz).font(stil.notiz).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true).nebenbei()
+                    }
+                    FlexLuecke()
+                    if let betrag { Text(betrag).font(stil.reiheStark).foregroundStyle(stil.tinte).fixedSize() }
                 }
-                FlexLuecke()
-                if let betrag { Text(betrag).font(stil.reiheStark).foregroundStyle(stil.tinte).fixedSize() }
+                Pfeil()
             }
             .monospacedDigit()
             .multilineTextAlignment(.leading)

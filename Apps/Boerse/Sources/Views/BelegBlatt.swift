@@ -61,7 +61,7 @@ struct Herkunft: Identifiable {
 
     /// Zeile, in der die Zahl selbst steht. Umgerechnete Beträge stehen nicht wörtlich da: dann die Betragszeile.
     static func index(von wert: Double, in zeilen: [String]) -> Int? {
-        if wert > 0, let genau = zeilen.lastIndex(where: { DokumentLeser.zahlen(in: $0).contains { abs($0 - wert) < 0.005 } }) { return genau }
+        if wert > 0, let genau = DokumentLeser.einheitlich(zeilen: zeilen).lastIndex(where: { DokumentLeser.zahlen(in: $0).contains { abs($0 - wert) < 0.005 } }) { return genau }
         for wort in ["ausmachender", "brutto", "kurswert"] {
             if let treffer = zeilen.firstIndex(where: { $0.lowercased().contains(wort) }) { return treffer }
         }
@@ -106,12 +106,8 @@ struct PapierZeile: View {
             }
         }
         .foregroundStyle(leer ? stil.leerWort : blass ? stil.gedaempft : stil.tinte)
-        // Der Strich liegt an der Grundlinie auf dem Papier, je Seite 5 länger als der Text.
-        .background(alignment: Alignment(horizontal: .center, vertical: .lastTextBaseline)) {
-            if markiert {
-                MarkenZug().padding(.horizontal, -Markerlage.ueberstand).alignmentGuide(.lastTextBaseline) { $0[.bottom] - 1 }
-            }
-        }
+        // Der Marker liegt hinter der ganzen Zeile, auch wenn sie umbricht: Keine Farbkante schneidet einen Buchstaben.
+        .background { if markiert { MarkenZug() } }
         .padding(.horizontal, 16)
         .padding(.vertical, 9)
     }
@@ -128,15 +124,14 @@ struct PapierZeile: View {
     private var betrag: some View { Text(rechts).font(markiert ? stil.zeileStark : stil.zeile).monospacedDigit() }
 }
 
-/// Der Marker einer Zeile wird von links nach rechts gezogen, 6 hoch. „Bewegung reduzieren“: nur einblenden.
+/// Der Marker einer Zeile, etwas größer als ihr Text, von links nach rechts gezogen. „Bewegung reduzieren“: nur einblenden.
 struct MarkenZug: View {
     @State private var da = false
-    @ScaledMetric(relativeTo: .subheadline) private var dicke: CGFloat = 6
     @Environment(\.accessibilityReduceMotion) private var ruhig
 
     var body: some View {
-        Markerstrich().fill(stil.markeFlaeche)
-            .frame(height: dicke)
+        Markerstrich().fill(stil.markeZeile)
+            .padding(.horizontal, -Markerlage.zeile.width).padding(.vertical, -Markerlage.zeile.height)
             .scaleEffect(x: da || ruhig ? 1 : 0.02, anchor: .leading)
             .opacity(da ? 1 : 0)
             .onAppear { withAnimation(ruhig ? .easeOut(duration: 0.2) : .easeOut(duration: 0.45).delay(0.15)) { da = true } }

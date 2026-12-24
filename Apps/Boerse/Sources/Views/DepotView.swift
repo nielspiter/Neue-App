@@ -195,10 +195,15 @@ struct DepotView: View {
         let gross = schriftgroesse.isAccessibilitySize
         return VStack(alignment: .leading, spacing: 0) {
             wertTaste
-            DepotBand(teile: Self.teile(sortiert.map(\.wert)), hoehe: gross ? 12 : 8)
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-                .padding(.bottom, 8)
+            // Ein Balken mit nur einem Teil sagt nichts.
+            if sortiert.count > 1 {
+                DepotBand(teile: Self.teile(sortiert.map(\.wert)), hoehe: gross ? 12 : 8)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 16)
+                    .padding(.bottom, 8)
+            } else {
+                Linie().padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 4)
+            }
             positionsListe(sortiert)
         }
         .padding(.top, 16)
@@ -263,7 +268,7 @@ struct DepotView: View {
                 NavigationLink {
                     PositionView(position: position)
                 } label: {
-                    PositionsZeile(name: namen[position.isin.uppercased()] ?? position.name, betrag: position.wert.geld,
+                    PositionsZeile(name: namen[position.isin.uppercased()] ?? position.name, betrag: Self.zeilenWert(position, einzige: sortiert.count == 1),
                                    prozent: gesamt > 0 ? position.wert * 100 / gesamt : 0)
                 }
                 .buttonStyle(.plain)
@@ -282,6 +287,11 @@ struct DepotView: View {
                 .buttonStyle(.plain)
             }
         }
+    }
+
+    /// Bei einer einzigen Position steht ihr Wert schon groß darüber: Die Zeile zeigt, woraus er entsteht.
+    static func zeilenWert(_ position: Position, einzige: Bool) -> String {
+        einzige && !BetraegeAusblenden.aktiv ? position.stueck.eingabe + " × " + position.letzterKurs.geld : position.wert.geld
     }
 
     /// Abschnitte des Balkens in der Reihenfolge der Zeilen; ab der sechsten Position ein gemeinsamer in Linienfarbe.
@@ -317,6 +327,12 @@ struct DepotView: View {
             }
             steuerZeile
             verkauft
+            if Depotblatt.zeigtNaechsten(bewegungen: Depotblatt.bewegungen(positionen: positionen, buchungen: buchungen).count, beispiel: beispiel) {
+                Button(T("depot.next"), action: onErfassen)
+                    .buttonStyle(HauptTaste())
+                    .accessibilityIdentifier("naechsterBeleg")
+                    .padding(.top, 28)
+            }
         }
     }
 
@@ -325,9 +341,9 @@ struct DepotView: View {
     private var steuerZeile: some View {
         if Self.zeigtSteuer(land) {
             let steuer = SteuerErklaerung(freibetrag: Rechner.freibetrag(land: land, gemeinsam: gemeinsam, buchungen: buchungsDaten, jahr: jahr),
-                                          jahr: jahr, bis: SteuerErklaerung.erfasstBis(buchungen, jahr: jahr, jetzt: jetzt), freistellung: freistellung)
+                                          jahr: jahr, bis: SteuerErklaerung.erfasstBis(buchungen, jahr: jahr, jetzt: jetzt, land: land), freistellung: freistellung)
             Button { if mitPlus { herkunft = steuer.herkunft } else { Kasse.shared.offen = true } } label: {
-                DepotZeile(titel: steuer.titel, wert: mitPlus ? steuer.wert : T("depot.plus"), leise: true)
+                DepotZeile(titel: steuer.titel, wert: mitPlus ? steuer.wert : T("depot.plus"), leise: true, hinweis: mitPlus ? T("depot.explain") : "")
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("steuer")
@@ -531,6 +547,8 @@ struct DepotZeile: View {
     let titel: String
     var wert: String? = nil
     var leise = false
+    /// Nur wo sich eine Erklärung öffnet; Zeilen zu einer Unterseite brauchen keinen Hinweis.
+    var hinweis = ""
 
     var body: some View {
         VStack(spacing: 0) {
@@ -549,7 +567,7 @@ struct DepotZeile: View {
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityHint(T("depot.explain"))
+        .accessibilityHint(hinweis)
     }
 }
 
@@ -563,9 +581,9 @@ struct SteuerErklaerung {
     var freistellung: Double = 0
 
     /// Datum der letzten erfassten Gutschrift oder des letzten Verkaufs im Jahr (sonst heute). `buchungen`: neueste zuerst.
-    static func erfasstBis(_ buchungen: [Buchung], jahr: Int, jetzt: Date) -> Date {
+    static func erfasstBis(_ buchungen: [Buchung], jahr: Int, jetzt: Date, land: Steuerland) -> Date {
         buchungen.first {
-            ($0.art == .ausschuettung || $0.art == .verkauf) && Calendar.current.component(.year, from: $0.datum) == jahr
+            ($0.art == .ausschuettung || $0.art == .verkauf || (land == .at && $0.art == .steuer)) && Calendar.current.component(.year, from: $0.datum) == jahr
         }?.datum ?? jetzt
     }
 
@@ -584,6 +602,10 @@ struct SteuerErklaerung {
         freibetrag.land == .de ? freibetrag.verbraucht.geldGanz + " / " + grenze.geldGanz : freibetrag.einbehalten.geld
     }
 
+    private var teile: String? {
+        freibetrag.ausVerkaeufen > 0 ? T("allowance.split", freibetrag.ausAusschuettungen.geld, freibetrag.ausVerkaeufen.geld) : nil
+    }
+
     var herkunft: Herkunft {
         var saetze: [String] = []
         switch freibetrag.land {
@@ -591,13 +613,16 @@ struct SteuerErklaerung {
             let rest = max(0, grenze - freibetrag.verbraucht)
             saetze.append(mitAuftrag ? T("depot.order.left", rest.geld) : T("allowance.left", rest.geld))
             if mitAuftrag, freibetrag.verbraucht > freistellung { saetze.append(T("allowance.order.over", freistellung.geld)) }
-            if freibetrag.ausVerkaeufen > 0 {
-                saetze.append(T("allowance.split", freibetrag.ausAusschuettungen.geld, freibetrag.ausVerkaeufen.geld))
+            if let teile { saetze.append(teile) }
+        case .at:
+            saetze.append(T("allowance.at.text", freibetrag.verbraucht.geld))
+            if let teile { saetze.append(teile) }
+            if freibetrag.gutgeschrieben > 0 {
+                saetze.append(T("allowance.at.credit", (freibetrag.einbehaltenVorGutschrift).geld, freibetrag.gutgeschrieben.geld))
             }
-        case .at: saetze.append(T("allowance.at.text", freibetrag.verbraucht.geld))
         case .ch: saetze.append(T("allowance.ch.text", freibetrag.verbraucht.geld))
         }
-        saetze.append(T("allowance.note"))
+        saetze.append(T(freibetrag.land == .de ? "allowance.note.de" : "allowance.note"))
         return Herkunft(titel: titel, kopf: wert + "\n" + T("depot.period", String(jahr), bis.local(date: .abbreviated, time: .omitted)),
                         fuss: saetze.joined(separator: "\n\n"))
     }
