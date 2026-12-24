@@ -233,7 +233,7 @@ public struct PaywallView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if let subheadline = content.subheadline {
                 Text(subheadline)
-                    .font(theme.font(theme.text(.body)))
+                    .font(theme.font(.body))
                     .foregroundStyle(Color.readableSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -266,7 +266,7 @@ public struct PaywallView: View {
                         .foregroundStyle(theme.accent)
                         .frame(width: 30)
                     Text(benefit.text)
-                        .font(theme.font(theme.text(.body)))
+                        .font(theme.font(.body))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
@@ -302,7 +302,7 @@ public struct PaywallView: View {
                 .foregroundStyle(Color.readableSecondary)
                 .frame(width: 20)
             Text(text)
-                .font(theme.font(theme.text(.footnote)))
+                .font(theme.font(.footnote))
                 .foregroundStyle(Color.readableSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -357,7 +357,7 @@ public struct PaywallView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if let subheadline = content.subheadline {
                 Text(subheadline)
-                    .font(theme.font(theme.text(.body)))
+                    .font(theme.font(.body))
                     .foregroundStyle(Color.readableSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -399,7 +399,7 @@ public struct PaywallView: View {
                         .foregroundStyle(theme.accent)
                         .frame(width: 34, height: 34)
                         .background(theme.accent.opacity(0.12), in: Circle())
-                    Text(benefit.text).font(theme.font(theme.text(.body)))
+                    Text(benefit.text).font(theme.font(.body))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
@@ -450,7 +450,7 @@ public struct PaywallView: View {
                             .foregroundStyle(theme.accent)
                             .frame(width: 24)
                         Text(benefit.text)
-                            .font(theme.font(theme.text(.subheadline)))
+                            .font(theme.font(.subheadline))
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 4)
                         Group {
@@ -483,7 +483,7 @@ public struct PaywallView: View {
     @ViewBuilder private var trialNote: some View {
         if let reminderText {
             Label(reminderText, systemImage: "bell.badge")
-                .font(theme.font(theme.text(.footnote)))
+                .font(theme.font(.footnote))
                 .foregroundStyle(Color.readableSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -499,7 +499,7 @@ public struct PaywallView: View {
                     ProgressView().padding()
                 } else {
                     Text(L("paywall.unavailable"))
-                        .font(theme.font(theme.text(.subheadline)))
+                        .font(theme.font(.subheadline))
                         .foregroundStyle(Color.readableSecondary)
                         .multilineTextAlignment(.center)
                     Button(L("common.retry")) { Task { await purchases.reloadProducts() } }
@@ -1008,7 +1008,7 @@ struct TrialTimeline: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(theme.font(.subheadline, weight: .bold))
-                Text(detail).font(theme.font(theme.text(.footnote))).foregroundStyle(Color.readableSecondary)
+                Text(detail).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.bottom, isLast ? 0 : 12)
