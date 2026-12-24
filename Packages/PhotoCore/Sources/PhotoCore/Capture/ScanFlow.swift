@@ -81,6 +81,9 @@ public struct ScanFlowConfig {
     /// Wird aufgerufen, wenn die Foto-Prüfung auf dem iPhone die Seite „zu dunkel / unscharf“ zeigt (mit dem Grund).
     /// Die App kann so z. B. einen Entwurf behalten oder mitzählen. `nil` (Standard) = keine Meldung.
     public var onPhotoIssue: ((PhotoIssue) -> Void)?
+    /// Eigene Seite der App für eine gescheiterte Auswertung oder ein abgelehntes Foto, in der Gestaltung der App. Sie bekommt Fotos,
+    /// Grund und die Wege weiter; ansagen (VoiceOver) muss sie sich selbst. `nil` (Standard) = die Seiten des Kerns wie bisher.
+    public var failurePage: ((ScanFailurePage) -> AnyView)?
 
     public init(
         title: String,
@@ -105,7 +108,8 @@ public struct ScanFlowConfig {
         context: @escaping () -> [String: String] = { [:] },
         analyzingContent: ((PartialAnalysis) -> AnyView)? = nil,
         capturePrivacyLine: String? = nil,
-        onPhotoIssue: ((PhotoIssue) -> Void)? = nil
+        onPhotoIssue: ((PhotoIssue) -> Void)? = nil,
+        failurePage: ((ScanFailurePage) -> AnyView)? = nil
     ) {
         self.title = title
         self.tips = tips
@@ -130,6 +134,7 @@ public struct ScanFlowConfig {
         self.analyzingContent = analyzingContent
         self.capturePrivacyLine = capturePrivacyLine
         self.onPhotoIssue = onPhotoIssue
+        self.failurePage = failurePage
     }
 }
 
@@ -215,6 +220,24 @@ public struct ScanFailure {
     public var canRetrySamePhotos: Bool {
         if case .analysis(let error) = reason { return error != .notConfigured }
         return false
+    }
+}
+
+/// Was eine eigene Fehlerseite der App (`ScanFlowConfig.failurePage`) zeigen und anbieten kann.
+public struct ScanFailurePage {
+    public let failure: ScanFailure
+    /// Dieselben Fotos noch einmal auswerten; `nil`, wenn das nichts bringt (abgelehntes Foto, Dienst nicht eingerichtet).
+    public let retry: (() -> Void)?
+    /// Zurück zur Kamera.
+    public let retake: () -> Void
+    /// Ablauf schließen.
+    public let close: () -> Void
+
+    public init(failure: ScanFailure, retry: @escaping () -> Void, retake: @escaping () -> Void, close: @escaping () -> Void) {
+        self.failure = failure
+        self.retry = failure.canRetrySamePhotos ? retry : nil
+        self.retake = retake
+        self.close = close
     }
 }
 
@@ -455,6 +478,10 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         depth: depth
                     ))
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                case .rejected(let images, let rejection) where config.failurePage != nil:
+                    appFailurePage(images, .rejected(rejection))
+                case .failed(let images, let error) where config.failurePage != nil:
+                    appFailurePage(images, .analysis(error))
                 case .rejected(let images, let rejection):
                     PhotoProblemView(
                         image: images[0], title: rejection.title ?? L("rejection.title"), message: rejection.tip,
@@ -533,6 +560,13 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     private func failure(_ images: [UIImage], _ reason: ScanFailure.Reason) -> ScanFailure {
         ScanFailure(captureID: captureID, images: images, reason: reason,
                     userDescription: userDescription.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    /// Seite der App statt der des Kerns (`config.failurePage`).
+    private func appFailurePage(_ images: [UIImage], _ reason: ScanFailure.Reason) -> some View {
+        let page = ScanFailurePage(failure: failure(images, reason), retry: { start(images, reanalysis: isReanalysis) },
+                                   retake: { withAnimation { phase = .capture } }, close: close)
+        return config.failurePage?(page).transition(.opacity)
     }
 
     private func fallbackAction(_ images: [UIImage], _ reason: ScanFailure.Reason) -> (() -> Void)? {
