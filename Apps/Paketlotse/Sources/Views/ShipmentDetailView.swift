@@ -269,7 +269,9 @@ struct ShipmentDetailView: View {
 
     /// Tippen kopiert die Nummer, ohne Leerzeichen.
     private var nummer: some View {
-        Button {
+        // Zwanzig Ziffern passen auf dem schmalen iPhone nur etwas kleiner in eine Zeile.
+        let eng = !gross && Mass.textBreite < 340 && shipment.number.count > 18
+        return Button {
             UIPasteboard.general.string = shipment.number
             Haptics.tick()
             copied = true
@@ -278,7 +280,7 @@ struct ShipmentDetailView: View {
                 Text(T("detail.numberShort"))
                 FlexGap()
                 HStack(spacing: 8) {
-                    Text(copied ? T("detail.copied") : Carriers.grouped(shipment.number))
+                    Text(copied ? T("detail.copied") : Carriers.grouped(shipment.number)).schrift(eng ? .neben : .zeile)
                         .multilineTextAlignment(gross ? .leading : .trailing)
                         .fixedSize(horizontal: false, vertical: true)
                     Image(systemName: copied ? "checkmark" : "square.on.square").font(.system(size: 15)).foregroundStyle(Palette.neben)

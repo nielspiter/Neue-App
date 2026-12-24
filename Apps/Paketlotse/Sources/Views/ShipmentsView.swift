@@ -130,8 +130,15 @@ struct ShipmentsView: View {
         } else {
             // Aufgeklappt stehen die Pakete in ihren Zeilen, dann entfällt die große Reihe: Jedes ist genau einmal da.
             Button(action: klappen) {
-                KopfTitel(bilder: heuteOffen ? [] : liste, titel: T("start.today.many", liste.count), raum: ruhig ? nil : raum, pfeil: pfeil) {
-                    if !heuteOffen {
+                KopfTitel(bilder: heuteOffen ? [] : liste, titel: T("start.today.many", liste.count), raum: ruhig ? nil : raum,
+                          pfeil: gross ? nil : heuteOffen ? "chevron.up" : "chevron.down") {
+                    if heuteOffen {
+                        // Bei sehr großer Schrift ist die Zeile mit dem Titel schon voll: Der Pfeil steht darunter.
+                        if gross {
+                            Image(systemName: "chevron.up").font(.system(size: 24, weight: .medium)).foregroundStyle(Palette.neben)
+                                .frame(minHeight: 32).accessibilityHidden(true)
+                        }
+                    } else {
                         Text(liste.map(\.displayTitle).joined(separator: ", ")).schrift(.unterzeile).foregroundStyle(Palette.neben)
                             .lineLimit(gross ? nil : 2)
                     }
@@ -150,12 +157,6 @@ struct ShipmentsView: View {
                 .padding(.top, 8)
             }
         }
-    }
-
-    /// Bei sehr großer Schrift nur aufgeklappt: Zu ist die Zeile mit dem Titel schon voll.
-    private var pfeil: String? {
-        if heuteOffen { return "chevron.up" }
-        return gross ? nil : "chevron.down"
     }
 
     private func klappen() {
