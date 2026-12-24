@@ -332,7 +332,8 @@ enum Numbering {
             hits.append(VerseRef(book: book, chapter: e.chapter, verse: e.verse))
         }
         let same = VerseRef(book: book, chapter: chapter, verse: verse)
-        if local(same, in: t) == typed { hits.append(same) }
+        // Nur, wenn es den Vers in der gemeinsamen Zählung auch gibt: Hiob 40 hat dort 24 Verse, „Hiob 40,25“ ist also Hiob 41,1.
+        if local(same, in: t) == typed, hits.isEmpty || Bible.text(t)?.text(same) != nil { hits.append(same) }
         // Wo die Ausgabe zwei Verse unter einer Nummer druckt, gilt der erste.
         return hits.min()
     }

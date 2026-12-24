@@ -219,9 +219,9 @@ final class BibelGlaubeTests: XCTestCase {
         // Zwei Verse unter einer gedruckten Nummer: nur der erste trägt sie.
         XCTAssertTrue(Numbering.continuesPrevious(VerseRef(book: "2CO", chapter: 13, verse: 13), in: .luther1912))
         XCTAssertFalse(Numbering.continuesPrevious(VerseRef(book: "2CO", chapter: 13, verse: 12), in: .luther1912))
-        // Wie viele Verse je Ausgabe unter der Nummer des vorigen stehen (gezählt mit tools/bibel, nicht geschätzt).
-        let expected: [Translation: Int] = [.luther1912: 60, .bsb: 0, .segond1910: 28, .rv1909: 8, .riveduta1927: 1, .arc1911: 0,
-                                            .statenvertaling: 16, .gdanska1881: 20]
+        // Wie viele Verse je Ausgabe unter der Nummer des vorigen stehen (gezählt direkt aus den Bibeltexten und `stellen.txt`).
+        let expected: [Translation: Int] = [.luther1912: 3, .bsb: 0, .segond1910: 4, .rv1909: 3, .riveduta1927: 1, .arc1911: 0,
+                                            .statenvertaling: 2, .gdanska1881: 8]
         for t in Translation.allCases {
             var merged = 0
             var previous: Numbering.Place?
