@@ -309,3 +309,86 @@ Noten: leicht/modern 8 · menschlich 9 · eigenständig 8 · Klarheit 8 · Handw
 - Abnahme: Jedes Balkenstück ist einer Zeile zuzuordnen; das hellste hebt sich in beiden Fassungen klar vom Grund ab.
 
 **Kleinigkeit, keine Aufgabe:** 9-fr-position mischt „Quantité : + 5“ mit „= 85 titres“; besser „+ 5 titres“. **Prüfen:** 8-bezahlseite nennt den 30.12.2026 als erste Abbuchung, 4c zeigt als heutigen Tag den 24.12.; stammen beide vom selben Tag, wäre nach 7 Tagen der 31.12. richtig.
+
+
+# Boerse (Belego): Funktionsprüfung Runde 9
+24.12. · `d6c20b4a1` gegen `b9c00453b` · Pfade ab `Apps/Boerse/`, V = `Sources/Views/`. Quelltext, Tests, Protokoll und Fotos gelesen, Leser für 10 eigene Mustertexte in Python nachgebaut (`leser10.py` daneben); nichts bedient.
+
+**Urteil: NICHT BESTANDEN, wegen eines Punkts.** C1 bis C9 sind behoben, der Marker zeigt in allen Mustern die Zeile, aus der gelesen wurde, oder nichts. Offen ist ein mittlerer Punkt: Der Leser kennt „Ausführungstag“ nicht und nimmt dann ohne Rückfrage die Valuta (D1). Nichts Schweres.
+
+## C1 bis C9
+| ID | Stand | Beleg |
+|---|---|---|
+| C1 | behoben | `Sources/DokumentLeser.swift:48,342`, V`ErfassenView.swift:817`. Briefdatum über Schlusstag: 18. gelesen und markiert. Gleicher Betrag mehrfach: Kurs-, Kurswert- und beide Gebührenzeilen richtig. Summe Gebühren und KapESt + Soli: genau diese Zeilen, nie die Berechnungsgrundlage. Wert in der nächsten Zeile: diese markiert. PDF: Marker nur, wenn Text und Bild denselben Wert ergeben. Fotos 4b-datum, 4b-summe stimmen |
+| C2 | behoben | `docs/belego/privacy.html:22,27` (DE, EN), Löschfrage in 8 Sprachen |
+| C3 | behoben | V`ErfassenView.swift:657-675,907`, `Sources/Eingabe.swift:36,46` |
+| C4 | behoben | V`PositionView.swift:284`, Kennung aus `Sources/Models.swift:207` |
+| C5 | behoben | V`PruefBlatt.swift:216-223,329`, V`ProfilView.swift:236`. Neue Stelle: D4 |
+| C6 | behoben | Sicherung, Merker, Erinnerung genannt; Bewertungs-Merker gelöscht (`Sources/Rechner.swift:88`). Rest: Der Kern hält den alten Zähler bis zum Neustart im Speicher, unerheblich |
+| C7 | behoben | `Resources/PrivacyInfo.xcprivacy:21-28`, Test liest die Datei aus der App |
+| C8 | behoben | `Sources/Rechner.swift:92`, V`ProfilView.swift:252` |
+| C9 | behoben | V`ErfassenView.swift:578,693,884` |
+
+## Offene Punkte
+| ID | Schwere | Befund und Beleg | Lösung |
+|---|---|---|---|
+| D1 | **mittel** (älter, jetzt erst gefunden) | **Falscher Tag ohne Rückfrage.** `Sources/DokumentLeser.swift:600` kennt nur Schlusstag, Handelstag, Zahltag, Valuta, Ex-Tag. Steht auf dem Beleg „Ausführungstag / -zeit 18.11.2026“ und „Valuta 20.11.2026“, speichert die App den 20. und nennt ihn eindeutig; es kommt keine Rückfrage, obwohl es sie seit dieser Runde gibt. Verkauf am 30.12.2026 mit Valuta 04.01.2027: Er zählt in Steuerübersicht und „Ergebnis im Jahr“ für 2027 statt 2026 (`Sources/Rechner.swift:269,289`). Der Marker liegt ehrlich auf „Valuta“, das Feld heißt aber nur „Datum“. Dass Banken so schreiben (nach meiner Kenntnis die ING), konnte ich hier nicht mit einer Quelle belegen; der Ablauf im Code ist sicher | „ausführungstag“, „ausführungsdatum“, „ausführung“ und „handelsdatum“ gleich nach „handelstag“ aufnehmen, auch in `belegZeilen` (`:743`) und `beschrifteteZeile` (V`ErfassenView.swift:864`). Gilt bei Kauf oder Verkauf nur die Valuta und nennt der Beleg noch einen anderen Tag: `eindeutig = false`. Tests: beide Fälle, dazu Jahreswechsel |
+| D2 | klein (älter) | **Gebühren still falsch.** Steht die Zahl erst in der Zeile unter „Provision“, liest `betraege` (`Sources/DokumentLeser.swift:729`) nichts; das Feld zeigt „optional“, gespeichert wird 0. Steht dieselbe Gebühr auf zwei Seiten, zählt sie doppelt (9,80 statt 4,90). Der ausmachende Betrag steht daneben und würde beides verraten, geprüft wird er nur bei Fremdwährung (`:300`) | Nächste Zeile lesen wie in `betrag(nach:)`. `probe` für jeden Beleg nutzen; geht sie nicht auf, Gebühren und Steuern als „prüfen“ zeigen. Zwei Tests |
+| D3 | klein (neu durch „nächste Zeile“) | **Spaltenkopf „Valuta   Schlusstag“** und darunter „20.11.2026   18.11.2026“: gelesen wird der 20. und gilt als eindeutig (`:601`). Vorher kam derselbe Tag heraus, richtig markiert ist die Zeile | Stehen in der Folgezeile mehrere Tage, nachfragen |
+| D4 | klein | **Rückfrage „Welche Zahl ist gemeint?“ unter „Angaben“:** Die 44 Punkte liegen außen am Knopf und vergrößern die Tippfläche nicht (V`PositionView.swift:490`) | Wie `kurzTaste`: Höhe und `contentShape` in die Beschriftung |
+| D5 | klein (älter) | **Buchung korrigieren:** Ändert man nur die Stückzahl, bleibt der alte Kurswert ohne jeden Hinweis stehen; `rechenprobe` gibt dort nichts zurück (V`ErfassenView.swift:748`). Dasselbe gilt, wenn von Hand ein unpassender Kurswert eingetragen wird | Auch dort „Stück × Kurs = …, eingetragen sind …“ zeigen, ohne zu sperren |
+
+## Durchgesehen, in Ordnung
+- **Rückfrage zur Zahl:** nur bei Stück und Kurs, nur wenn eine in der App gewählte Sprache und die Region des iPhones verschieden schreiben, und nur bei genau drei Stellen nach dem Zeichen („1.234“). Ein Tipp löst sie, danach ist die Zahl eindeutig. Beträge, Gebühren und Steuern fragen zu Recht nicht: dort heißt es immer tausend. „0.587“, „1.23“, „1.234,50“ gehen ohne Frage durch.
+- **Datum:** leer statt heute, von Hand und beim Lesen Pflicht; „Speichern und weiter“ behält den Tag; gespeicherte Buchungen haben immer einen.
+- **„übernehmen“:** nur mit sicherem Kurswert und Stück und wenn es auf den Cent aufgeht.
+- **Rechnen, Bestand, Daten:** Teilverkauf, Fremdwährung, zwei gleiche Käufe, Löschen unverändert oder richtig; gespeicherte Felder gleich, alte Buchungen behalten jede Angabe. Keine Funktion verloren, kein toter Knopf.
+- **Gratisgrenze:** gezählt wird erst mit Art und Stück oder Betrag (V`ErfassenView.swift:295`).
+- **Beratung, Bezahlseite, Laden:** keine Empfehlung oder Zusage, Stand und Quelle stehen dabei. 19,99 € / 2,99 €, Test nur beim Jahresabo, Tag der ersten Abbuchung, Erinnerung an Tag 5 nur bei erlaubten Mitteilungen, Kündigung ehrlich. `STORE.md` verspricht nichts Fehlendes.
+- **Netz:** Bestätigt: Foto und Kennung verlassen das iPhone nicht. Die Kennung entsteht nur in `AnalysisClient.swift:136`, und die App ruft ihn nie auf. „Keine Daten erfasst“ stimmt.
+- **Bedienung:** 8 Sprachen vollständig (`check_strings.py`), „Bewegung reduzieren“ beachtet; Fotos kleines iPhone und größte Schrift lesbar, nichts abgeschnitten.
+
+## Tests und Lauf
+- 106 Namen vorher, 127 jetzt, keiner weg, 21 neu, echte Regeln. Die vier geänderten sind berechtigt angepasst: zwei strenger (Datum Pflicht, bestätigt reicht nicht), eine neue Reihenfolge, einmal nur das jetzt freiwillige Datum ausgepackt. Lücke: kein Beleg mit „Ausführungstag“, darum fiel D1 nicht auf.
+- **Lauf 51587940027 selbst gelesen:** grün, 127 Tests, 0 Fehler. Prüfstand `44e19acbd`: App-Ordner (`478eec334`) und `Packages` (`c7631cc2e`) gleich `d6c20b4a1`. Kern-Tests liefen nicht. Das Protokoll zeigt nur einen Teil der Testnamen.
+
+**Nur am iPhone prüfbar:** echte Belege und PDFs, Kamera, Tippen mit Region Schweiz samt Rückfrage, Band in Bewegung, VoiceOver, Kauf, Mitteilung, Neustart nach „Alle Daten löschen“.
+**Braucht den Inhaber:** anonymisierte echte Abrechnungen mehrerer Banken (klärt D1 bis D3), Name, Anschrift und E-Mail auf den Webseiten, Rechtsprüfung, Test nur beim Jahresabo in App Store Connect.
+
+## Design Runde 8
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+**Eindruck:** Weißer Grund, feine Linien, eine Farbe. Das Textmarker-Band vom Beleg zur Zahl gibt es in keiner anderen App des Hauses und es erklärt wirklich etwas. Abzüge: Die Spur vom Betrag zum Beleg endet einmal auf der falschen Zeile, zwei Zahlen stehen ohne Erklärung da, und die Begrüßung verliert bei größter Schrift ihre Aussage.
+
+**Muss bleiben:** Band in 4b-pruefen (auch zwei Zeilen zu einer Summe, 4b-pruefen-summe) und 3e-position; Depot als Blatt mit Papierstapel (3-depot, hell und dunkel); dünne große Zahl mit Markerstrich; Rechenweg im Klartext („5 × 126,10 € = 630,50 €“, 3c-depotwert); 100 Punkte für 100 € (3d-auswertung); Linien statt Karten in 5-ausschuettungen und 7-ich; ehrliche Abbuchungszeile (8-bezahlseite); heller Beleg im Dunkelmodus (4b-pruefen-dunkel).
+
+## Aufgaben nach Wirkung (Maße in pt, gemessen am Bild ungefähr)
+
+**Boerse-D1 · 3b-belegzeile, 3b-belegzeile-dunkel · Marker auf der falschen Zeile**
+Stört: Die Liste zeigt 632,00 €, der geöffnete Beleg markiert aber „Kurswert 630,50“. Der gesuchte Betrag steht grau und unmarkiert ganz unten; die Rechnung darunter endet ebenfalls bei 630,50 €.
+Lösung: Beim Öffnen aus Belegliste oder Position „Ausmachender Betrag“ markieren (hell #DDEFF4, dunkel wie jetzt; Text halbfett wie bisher beim Kurswert). „Kurswert“ wird normale Zeile. Darunter zwei Rechenzeilen in jetziger Größe, 6 Abstand: „5 × 126,10 € = 630,50 €“ und „630,50 € + 1,50 € = 632,00 €“. Beim Verkauf Gebühren und Steuern mit richtigem Vorzeichen; ohne Abzüge nur die erste Zeile.
+Abnahme: Der Betrag der angetippten Zeile ist im Blatt genau einmal markiert und das Ergebnis der letzten Rechenzeile.
+
+**Boerse-D2 · 1-begruessung, 9-en-begruessung, 11-begruessung · MARKENZEICHEN ab der ersten Sekunde**
+Stört: Das Beste der App, das Band, erscheint erst nach dem Fragebogen (2-startplan). Die Begrüßung zeigt nur eine markierte Tabellenzeile; dass die Frage darunter dazu gehört, muss man selbst verbinden.
+Lösung: Vorhandenes Band-Bauteil aus 2-startplan verwenden. Belegkarte rechts um 32 schmaler; Band #CFE8F1, 14 breit, Außenradius 20, von „Ordergebühr 1,50 €“ rechts hinaus, abwärts und als Markerstrich unter die Zeile „Wofür sind die 1,50 €?“ zurück. Abstand Karte zu Frage von etwa 24 auf 40. Einmal in 0,6 s von oben nach unten zeichnen, bei „Bewegung reduzieren“ sofort fertig. Kein neuer Text, kein weiteres Element.
+Abnahme: Auf dem Standbild verbindet ein durchgehendes Band die Gebühr mit der Frage, ohne Text zu überdecken; auf dem kleinen Gerät bleibt der Knopf ohne Scrollen sichtbar.
+
+**Boerse-D3 · 10-begruessung-groesste-schrift · Aussage verschwindet**
+Stört: Sichtbar sind nur Kauf, Stück, Kurs und Kurswert. Die markierte Gebühr und die Erklärung, also das ganze Versprechen, liegen unter der Fußleiste.
+Lösung: Ab den Bedienungshilfen-Schriftgrößen nur „Kurswert“ und „Ordergebühr“ (markiert) in der Karte zeigen, Zeilenabstand 12; Frage direkt darunter. Ohne Band, nur Marker. Antworttext darf gescrollt werden; Fußleiste unverändert.
+Abnahme: „Ordergebühr 1,50 €“ markiert und „Wofür sind die 1,50 €?“ stehen ohne Scrollen vollständig über der Fußleiste.
+
+**Boerse-D4 · 4c-pruefen-unsicher, 10-pruefen-groesste-schrift · Vorschlag ohne Herkunft**
+Stört: Unter „Auf dem Beleg nicht erkannt“ steht „126,10 € übernehmen“. Woher die Zahl kommt, sagt niemand; das widerspricht dem Versprechen „Sie bestätigen jede Zahl“.
+Lösung: Links in dieselbe Zeile „630,50 € ÷ 5“, 15 regulär, #4A5A60 (dunkel: vorhandenes Sekundärgrau), rechts „126,10 € übernehmen“ wie jetzt. Bei größter Schrift Rechnung als eigene Zeile direkt über dem Knopf.
+Abnahme: Rechnung und Vorschlag stehen nebeneinander (groß: untereinander), nichts umbricht in 4c.
+
+**Boerse-D5 · 3e-position, 3e-position-dunkel, 9-fr-position, 11-position · 9.180 € ohne Bedeutung**
+Stört: Oben 10.914,00 € für 85 Stück, unten im gleichen Band „= 85 Stück 9.180,00 €“. Dass der zweite Betrag der bezahlte ist, steht nirgends; 3e-position-teilverkauf beantwortet genau das mit „Was habe ich bezahlt?“.
+Lösung: Kleine Zeile unter dem Band von „mit 11,30 € Gebühren“ auf „bezahlt, mit 11,30 € Gebühren“ ändern und rechtsbündig unter 9.180,00 € setzen (Größe und Grau wie jetzt), alle Sprachen. Teilverkauf unverändert.
+Abnahme: „bezahlt“ steht direkt unter 9.180,00 €, einzeilig auch auf Französisch und auf dem kleinen Gerät.
+
+**Keine sechste Aufgabe.** Freier Raum in 1-fragebogen-land, 2c-leer und 3a-ein-beleg stört nicht; Fragebogen, Erträge, Wissen, Ich und Bezahlseite nicht umbauen.
