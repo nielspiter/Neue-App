@@ -1,5 +1,6 @@
 {
- "updated": "2026-12-21",
+ "updated": "2026-12-24",
+ "note": "Angaben am 24.12.2026 mit dem Verbandsklageregister (Klageart, Gericht, Aktenzeichen, Bekanntmachung) und den Verfahrensseiten des vzbv verglichen (gespeicherte Fassungen vom 22. bis 24.12.2026). verified = steht so im Register.",
  "proceedings": [
   {
    "id": "vzbv-1und1-preiserhoehung",
@@ -12,11 +13,12 @@
    "court": null,
    "caseNumber": null,
    "registration": "soon",
-   "asOf": "2026-12-21",
-   "register": "https://www.bundesjustizamt.de/DE/Themen/Buergerdienste/Verbandsklageregister/Verbandsklageregister_node.html",
-   "source": "https://www.vzbv.de/pressemitteilungen/verbraucherzentrale-startet-sammelklage-gegen-11",
-   "verified": false,
+   "asOf": "2026-12-24",
+   "procedure": "unknown",
    "remedy": true,
+   "verified": false,
+   "register": "https://www.bundesjustizamt.de/DE/Themen/Verbraucherrechte/VerbandsklageregisterMusterfeststellungsklagenregister/Verbandsklagenregister/Verbandsklagen/Verbandsklagen_node.html",
+   "source": "https://www.vzbv.de/pressemitteilungen/verbraucherzentrale-startet-sammelklage-gegen-11",
    "i18n": {
     "en": {
      "title": "1&1 internet price increase",
@@ -59,11 +61,13 @@
    "court": "Oberlandesgericht Rostock",
    "caseNumber": "3 VKl 1/25",
    "registration": "open",
-   "asOf": "2026-12-21",
-   "register": "https://www.bundesjustizamt.de/DE/Themen/Buergerdienste/Verbandsklageregister/Verbandsklageregister_node.html",
+   "openSince": "2026-01-22",
+   "asOf": "2026-12-24",
+   "procedure": "muster",
+   "remedy": false,
+   "verified": true,
+   "register": "https://www.bundesjustizamt.de/DE/Themen/Verbraucherrechte/VerbandsklageregisterMusterfeststellungsklagenregister/Verbandsklagenregister/Verbandsklagen/Klagen/202603/VRUG_3_2026_node.html",
    "source": "https://www.verbraucherzentrale.de/verbandsklagen/sammelklage-gegen-stadtwerke-neubrandenburg-114139",
-   "verified": false,
-   "remedy": true,
    "i18n": {
     "en": {
      "title": "District heating Neubrandenburg",
@@ -107,11 +111,12 @@
    "caseNumber": "13 VKl 1/25",
    "registration": "open",
    "openSince": "2026-01-09",
-   "asOf": "2026-12-21",
-   "register": "https://www.bundesjustizamt.de/DE/Themen/Buergerdienste/Verbandsklageregister/Verbandsklageregister_node.html",
+   "asOf": "2026-12-24",
+   "procedure": "muster",
+   "remedy": false,
+   "verified": true,
+   "register": "https://www.bundesjustizamt.de/DE/Themen/Verbraucherrechte/VerbandsklageregisterMusterfeststellungsklagenregister/Verbandsklagenregister/Verbandsklagen/Klagen/202601/VRUG_1_2026_node.html",
    "source": "https://www.verbraucherzentrale.de/verfahren/avacon",
-   "verified": false,
-   "remedy": true,
    "i18n": {
     "en": {
      "title": "District heating Avacon",
@@ -153,12 +158,17 @@
    "affected": "Fernwärme-Kundinnen und -Kunden von HanseWerk Natur mit Preiserhöhungen ab 2022.",
    "court": "Schleswig-Holsteinisches Oberlandesgericht",
    "caseNumber": "5 VKl 1/23",
-   "registration": "unknown",
-   "asOf": "2026-12-21",
-   "register": "https://www.bundesjustizamt.de/DE/Themen/Buergerdienste/Verbandsklageregister/Verbandsklageregister_node.html",
-   "source": "https://www.vzbv.de/sammelklagen",
-   "verified": false,
+   "registration": "open",
+   "openSince": "2023-12-20",
+   "registrationUntil": "2027-01-07",
+   "nextEvent": "judgment",
+   "nextDate": "2027-02-18",
+   "asOf": "2026-12-24",
+   "procedure": "muster",
    "remedy": false,
+   "verified": true,
+   "register": "https://www.bundesjustizamt.de/DE/Themen/Verbraucherrechte/VerbandsklageregisterMusterfeststellungsklagenregister/Verbandsklagenregister/Verbandsklagen/Klagen/202303/VRUG_3_2023_node.html",
+   "source": "https://www.verbraucherzentrale.de/verfahren/hansewerk",
    "i18n": {
     "en": {
      "title": "District heating HanseWerk",
@@ -197,44 +207,45 @@
    "title": "Stornoabzug Debeka",
    "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
    "defendant": "Debeka Lebensversicherungsverein a. G.",
-   "affected": "Kundinnen und Kunden der Debeka-Lebensversicherung, denen bei Kündigung ein Stornoabzug berechnet wurde.",
+   "affected": "Wer nach 2007 eine Lebensversicherung bei der Debeka abgeschlossen hat und bei der Kündigung einen Stornoabzug hinnehmen musste.",
    "court": "Oberlandesgericht Koblenz",
    "caseNumber": "2 VKl 1/25",
    "registration": "open",
-   "openSince": "2026-01-29",
-   "asOf": "2026-12-21",
-   "register": "https://www.bundesjustizamt.de/DE/Themen/Buergerdienste/Verbandsklageregister/Verbandsklageregister_node.html",
-   "source": "https://www.vzbv.de/sammelklagen",
-   "verified": false,
-   "remedy": true,
+   "openSince": "2026-01-26",
+   "asOf": "2026-12-24",
+   "procedure": "muster",
+   "remedy": false,
+   "verified": true,
+   "register": "https://www.bundesjustizamt.de/DE/Themen/Verbraucherrechte/VerbandsklageregisterMusterfeststellungsklagenregister/Verbandsklagenregister/Verbandsklagen/Klagen/202604/VRUG_4_2026_node.html",
+   "source": "https://www.verbraucherzentrale.de/verfahren/debeka",
    "i18n": {
     "en": {
      "title": "Debeka cancellation deduction",
-     "affected": "Debeka life insurance customers who were charged a cancellation deduction when they cancelled."
+     "affected": "People who took out a Debeka life insurance policy after 2007 and had a deduction taken when they cancelled it."
     },
     "fr": {
      "title": "Retenue de résiliation Debeka",
-     "affected": "Clients de l’assurance vie Debeka à qui une retenue a été facturée lors de la résiliation."
+     "affected": "Personnes ayant souscrit après 2007 une assurance vie Debeka et subi une retenue lors de la résiliation."
     },
     "es": {
      "title": "Descuento por rescisión Debeka",
-     "affected": "Clientes del seguro de vida Debeka a quienes se cobró un descuento al rescindir el contrato."
+     "affected": "Personas que contrataron después de 2007 un seguro de vida de Debeka y sufrieron una deducción al cancelarlo."
     },
     "it": {
      "title": "Penale di riscatto Debeka",
-     "affected": "Clienti dell’assicurazione vita Debeka a cui è stata addebitata una penale alla disdetta."
+     "affected": "Chi ha stipulato dopo il 2007 un’assicurazione sulla vita Debeka e ha subito una trattenuta alla disdetta."
     },
     "pt": {
      "title": "Dedução por resgate Debeka",
-     "affected": "Clientes do seguro de vida Debeka a quem foi cobrada uma dedução ao cancelar o contrato."
+     "affected": "Quem contratou depois de 2007 um seguro de vida da Debeka e sofreu uma dedução ao cancelá-lo."
     },
     "nl": {
      "title": "Afkoopkorting Debeka",
-     "affected": "Klanten van de Debeka-levensverzekering bij wie bij opzegging een afkoopkorting is ingehouden."
+     "affected": "Mensen die na 2007 een levensverzekering bij Debeka afsloten en bij opzegging een inhouding kregen."
     },
     "pl": {
      "title": "Potrącenie przy wypowiedzeniu Debeka",
-     "affected": "Klienci ubezpieczenia na życie Debeka, którym przy wypowiedzeniu naliczono potrącenie."
+     "affected": "Osoby, które po 2007 r. zawarły ubezpieczenie na życie w Debeka i przy wypowiedzeniu poniosły potrącenie."
     }
    }
   },
@@ -245,43 +256,46 @@
    "title": "Datenleck Facebook 2021",
    "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
    "defendant": "Meta Platforms Ireland Ltd.",
-   "affected": "Facebook-Nutzerinnen und -Nutzer, deren Telefonnummer 2021 im veröffentlichten Datensatz stand.",
+   "affected": "Wer in Deutschland lebt und 2018 oder 2019 ein privates Facebook-Profil mit hinterlegter Telefonnummer hatte.",
    "court": "Hanseatisches Oberlandesgericht Hamburg",
    "caseNumber": "11 VKl 1/24",
-   "registration": "unknown",
-   "asOf": "2026-12-21",
-   "register": "https://www.bundesjustizamt.de/DE/Themen/Buergerdienste/Verbandsklageregister/Verbandsklageregister_node.html",
-   "source": "https://www.verbraucherzentrale.de/node/102433",
-   "verified": false,
+   "registration": "open",
+   "openSince": "2025-05-05",
+   "nextEvent": "eugh",
+   "asOf": "2026-12-24",
+   "procedure": "muster",
    "remedy": false,
+   "verified": true,
+   "register": "https://www.bundesjustizamt.de/DE/Themen/Verbraucherrechte/VerbandsklageregisterMusterfeststellungsklagenregister/Verbandsklagenregister/Verbandsklagen/Klagen/202502/VRUG_2_2025_node.html",
+   "source": "https://www.verbraucherzentrale.de/verfahren/facebook",
    "i18n": {
     "en": {
      "title": "Facebook data leak 2021",
-     "affected": "Facebook users whose phone number was in the data set published in 2021."
+     "affected": "People living in Germany who had a private Facebook profile with a phone number in 2018 or 2019."
     },
     "fr": {
      "title": "Fuite de données Facebook 2021",
-     "affected": "Utilisateurs de Facebook dont le numéro de téléphone figurait dans les données publiées en 2021."
+     "affected": "Personnes vivant en Allemagne qui avaient en 2018 ou 2019 un profil Facebook privé avec un numéro de téléphone."
     },
     "es": {
      "title": "Filtración de datos Facebook 2021",
-     "affected": "Usuarios de Facebook cuyo número de teléfono figuraba en los datos publicados en 2021."
+     "affected": "Personas que viven en Alemania y tenían en 2018 o 2019 un perfil privado de Facebook con número de teléfono."
     },
     "it": {
      "title": "Fuga di dati Facebook 2021",
-     "affected": "Utenti di Facebook il cui numero di telefono era nei dati pubblicati nel 2021."
+     "affected": "Chi vive in Germania e nel 2018 o 2019 aveva un profilo Facebook privato con numero di telefono."
     },
     "pt": {
      "title": "Fuga de dados Facebook 2021",
-     "affected": "Utilizadores do Facebook cujo número de telefone estava nos dados publicados em 2021."
+     "affected": "Quem vive na Alemanha e tinha em 2018 ou 2019 um perfil privado do Facebook com número de telefone."
     },
     "nl": {
      "title": "Datalek Facebook 2021",
-     "affected": "Facebook-gebruikers van wie het telefoonnummer in 2021 in de gepubliceerde gegevens stond."
+     "affected": "Mensen die in Duitsland wonen en in 2018 of 2019 een privéprofiel op Facebook met telefoonnummer hadden."
     },
     "pl": {
      "title": "Wyciek danych Facebook 2021",
-     "affected": "Użytkownicy Facebooka, których numer telefonu znalazł się w danych opublikowanych w 2021 r."
+     "affected": "Osoby mieszkające w Niemczech, które w 2018 lub 2019 r. miały prywatny profil na Facebooku z numerem telefonu."
     }
    }
   },
@@ -291,44 +305,48 @@
    "country": "DE",
    "title": "Preiserhöhung Vodafone Kabel",
    "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
-   "defendant": "Vodafone Deutschland GmbH",
-   "affected": "Vodafone-Kundinnen und -Kunden mit Kabel-Internet und der Preiserhöhung 2023.",
+   "defendant": "Vodafone GmbH, Vodafone Deutschland GmbH, Vodafone West GmbH",
+   "affected": "Kundinnen und Kunden mit Internet oder Telefon über Festnetz oder Kabel (Vertrag von vor August 2023), deren Preis Vodafone 2023 einseitig erhöht hat.",
    "court": "Oberlandesgericht Hamm",
    "caseNumber": "I-12 VKl 1/23",
-   "registration": "unknown",
-   "asOf": "2026-12-21",
-   "register": "https://www.bundesjustizamt.de/DE/Themen/Buergerdienste/Verbandsklageregister/Verbandsklageregister_node.html",
-   "source": "https://www.verbraucherzentrale.de/verfahren/vodafone",
-   "verified": false,
+   "registration": "open",
+   "openSince": "2024-04-23",
+   "nextEvent": "hearing",
+   "nextDate": "2027-11-03",
+   "asOf": "2026-12-24",
+   "procedure": "both",
    "remedy": true,
+   "verified": true,
+   "register": "https://www.bundesjustizamt.de/DE/Themen/Verbraucherrechte/VerbandsklageregisterMusterfeststellungsklagenregister/Verbandsklagenregister/Verbandsklagen/Klagen/202403/VRUG_3_2024_node.html",
+   "source": "https://www.verbraucherzentrale.de/verfahren/vodafone",
    "i18n": {
     "en": {
      "title": "Vodafone cable price increase",
-     "affected": "Vodafone cable internet customers with the 2023 price increase."
+     "affected": "Customers with landline or cable internet or phone (contract from before August 2023) whose price Vodafone raised on its own in 2023."
     },
     "fr": {
      "title": "Hausse de prix Vodafone câble",
-     "affected": "Clients internet par câble de Vodafone touchés par la hausse de prix de 2023."
+     "affected": "Clients internet ou téléphone fixe ou câble (contrat d’avant août 2023) dont Vodafone a augmenté le prix de façon unilatérale en 2023."
     },
     "es": {
      "title": "Subida de precio Vodafone cable",
-     "affected": "Clientes de internet por cable de Vodafone con la subida de precio de 2023."
+     "affected": "Clientes de internet o teléfono fijo o por cable (contrato anterior a agosto de 2023) a los que Vodafone subió el precio de forma unilateral en 2023."
     },
     "it": {
      "title": "Aumento prezzi Vodafone cavo",
-     "affected": "Clienti internet via cavo di Vodafone con l’aumento di prezzo del 2023."
+     "affected": "Clienti internet o telefono fisso o via cavo (contratto precedente ad agosto 2023) ai quali Vodafone ha aumentato il prezzo unilateralmente nel 2023."
     },
     "pt": {
      "title": "Aumento de preço Vodafone cabo",
-     "affected": "Clientes de internet por cabo da Vodafone com o aumento de preço de 2023."
+     "affected": "Clientes de internet ou telefone fixo ou por cabo (contrato anterior a agosto de 2023) a quem a Vodafone aumentou o preço unilateralmente em 2023."
     },
     "nl": {
      "title": "Prijsverhoging Vodafone kabel",
-     "affected": "Klanten van Vodafone-kabelinternet met de prijsverhoging van 2023."
+     "affected": "Klanten met internet of telefoon via vaste lijn of kabel (contract van vóór augustus 2023) bij wie Vodafone de prijs in 2023 eenzijdig verhoogde."
     },
     "pl": {
      "title": "Podwyżka cen Vodafone kablowy",
-     "affected": "Klienci internetu kablowego Vodafone objęci podwyżką cen z 2023 r."
+     "affected": "Klienci internetu lub telefonu stacjonarnego albo kablowego (umowa sprzed sierpnia 2023 r.), którym Vodafone jednostronnie podniósł cenę w 2023 r."
     }
    }
   }

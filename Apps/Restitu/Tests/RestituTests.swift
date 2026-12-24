@@ -75,6 +75,8 @@ final class RestituTests: XCTestCase {
         input.from = "XXX"; input.to = "YYY"; input.carrier = "LH"; input.delayMinutes = 240
         XCTAssertNil(input.assess())
         input.distanceKm = 1000
+        XCTAssertNil(input.assess(), "die Lage in der EU wird gefragt, nicht angenommen")
+        input.departsEU = .yes; input.arrivesEU = .yes
         XCTAssertEqual(input.assess()?.high, 250)
     }
 
@@ -203,7 +205,8 @@ final class RestituTests: XCTestCase {
         for p in list {
             let link = try XCTUnwrap(p.register, p.id)
             XCTAssertEqual(link.host, "www.bundesjustizamt.de", p.id)
-            XCTAssertFalse(p.verified, "\(p.id): niemand hat das Register selbst geprüft")
+            // Mit dem Register verglichen sind alle außer 1&1 (steht dort noch nicht), Stand 24.12.2026.
+            XCTAssertEqual(p.verified, p.id != "vzbv-1und1-preiserhoehung", p.id)
         }
         func entry(_ id: String) throws -> Proceeding { try XCTUnwrap(list.first { $0.id == id }, id) }
         let hanse = try entry("vzbv-hansewerk-fernwaerme")
@@ -219,6 +222,13 @@ final class RestituTests: XCTestCase {
         let vodafone = try entry("vzbv-vodafone-preiserhoehung")
         XCTAssertNotEqual(vodafone.registrationState, .closed)
         XCTAssertEqual(vodafone.caseNumber, "I-12 VKl 1/23")
+        XCTAssertEqual(vodafone.procedureKind, .both)
+        for id in ["vzbv-neusw-fernwaerme", "vzbv-avacon-fernwaerme", "vzbv-hansewerk-fernwaerme", "vzbv-debeka-stornoabzug", "vzbv-meta-datenleck-2021"] {
+            XCTAssertEqual(try entry(id).procedureKind, .muster, id)
+            XCTAssertFalse(try entry(id).remedy, "\(id): Musterfeststellung verspricht keinen direkten Ausgleich")
+        }
+        // Jede Quelle führt zur Seite genau dieser Klage, nicht zur Übersicht.
+        for p in list { XCTAssertNotEqual(p.source.absoluteString, "https://www.vzbv.de/sammelklagen", p.id) }
     }
 
     /// Sammelklagen-P6: Klagentexte in allen 8 Sprachen.
@@ -255,13 +265,13 @@ final class RestituTests: XCTestCase {
         XCTAssertFalse(ProceedingCatalog.isStale(updated, now: updated.addingTimeInterval(29 * 86_400)))
         XCTAssertTrue(ProceedingCatalog.isStale(updated, now: updated.addingTimeInterval(31 * 86_400)))
         XCTAssertTrue(ProceedingCatalog.isStale(nil))
-        XCTAssertEqual(ProceedingCatalog.remoteURL.host, "raw.githubusercontent.com")
+        XCTAssertEqual(ProceedingCatalog.remoteURL.host, "nielspiter.github.io", "feste Adresse, kein Arbeitszweig")
         XCTAssertNil(ProceedingCatalog.remoteURL.query, "keine Angaben über den Nutzer in der Adresse")
     }
 
     func testBundledCatalogHasDate() throws {
         let snapshot = try XCTUnwrap(ProceedingCatalog.loadSnapshot(bundle: Bundle(for: CaseFile.self)))
-        XCTAssertEqual(snapshot.updated, ProceedingCatalog.day("2026-12-21"))
+        XCTAssertEqual(snapshot.updated, ProceedingCatalog.day("2026-12-24"))
     }
 
     // MARK: Verbandsklage-Akte (Sammelklagen-P1)
@@ -534,8 +544,7 @@ final class RestituTests: XCTestCase {
         XCTAssertEqual(ReasonKind.of("why.cause.unknown"), .limit)
         XCTAssertEqual(ReasonKind.of("why.flight.outOfScope"), .limit)
         var input = CheckInput()
-        input.carrier = "EK"; input.from = "JFK"; input.to = "DXB"; input.distanceKm = 11000
-        input.departsEU = false; input.arrivesEU = false; input.delayMinutes = 300
+        input.carrier = "EK"; input.from = "JFK"; input.to = "DXB"; input.delayMinutes = 300
         let r = input.assess()
         XCTAssertEqual(r?.reasonKeys, ["why.flight.outOfScope"])
         XCTAssertFalse(r?.reasonKeys.contains("why.flight.scope") ?? true)

@@ -1,15 +1,20 @@
 import SwiftUI
+import Combine
 import SwiftData
 import PhotoCore
 
 /// Hauptbereich: eigene flache Leiste Fristen · Prüfen · Verfahren · Akten · Ich (Entwurf v2, Platz 1).
 /// Eigene Leiste, weil `TabShell` des Kerns einen Kamera-Knopf mit Foto-Auswertung startet.
+@MainActor
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Query private var cases: [CaseFile]
     @State private var nav = AppNav()
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var today = Calendar.current.startOfDay(for: .now)
+    @State private var catalog = CatalogStore.shared
     @MainActor private static var didSeed = false
 
     var body: some View {
@@ -33,12 +38,26 @@ struct RootView: View {
             NavigationStack { CaseDetailView(file: c) }
         }
         .environment(nav)
+        .environment(\.today, today)
+        // Mitternacht, Zeitzonenwechsel, Rückkehr in die App: „noch 4 Tage“ neu rechnen.
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in newDay() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification).receive(on: RunLoop.main)) { _ in newDay() }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { newDay() } }
         .reviewPrompt(core: core, isBusy: nav.openCase != nil)
         .onAppear(perform: start)
         .onChange(of: core.wantsImmediateScan) { _, want in
             if want { core.wantsImmediateScan = false; nav.tab = .check }
         }
-        .onChange(of: cases.map { "\($0.stageRaw)\($0.sentAt?.description ?? "")\($0.remindedAt?.description ?? "")" }) { _, _ in replan() }
+        .onChange(of: cases.map { "\($0.stageRaw)\($0.sentAt?.description ?? "")\($0.remindedAt?.description ?? "")\($0.travelDay)" }) { _, _ in replan() }
+        // Neue Liste: Anmeldefristen vorbereiteter Klagen können sich geändert haben.
+        .onChange(of: catalog.updated) { _, _ in replan() }
+        // Klagen-Akten haben eine Frist aus der Liste: Darum die Liste einmal je Start nachladen, wenn es solche Akten gibt.
+        .task { if cases.contains(where: { $0.kind == .proceeding && $0.isOpen }) { await catalog.refreshIfNeeded() } }
+    }
+
+    private func newDay() {
+        let now = Calendar.current.startOfDay(for: .now)
+        if now != today { today = now }
     }
 
     private var bar: some View {
@@ -64,7 +83,7 @@ struct RootView: View {
         } label: {
             VStack(spacing: 3) {
                 Image(systemName: symbol).font(.system(size: 19, weight: on ? .semibold : .regular)).frame(height: 24)
-                Text(T(key)).font(Typo.text(12, on ? .semibold : .regular, .caption2)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(T(key)).font(Typo.fixed(12, on ? .semibold : .regular, max: 15)).lineLimit(1).minimumScaleFactor(0.7)
             }
             .foregroundStyle(on ? Palette.accent : Palette.muted)
             .frame(maxWidth: .infinity, minHeight: 50)
@@ -120,19 +139,21 @@ enum DemoData {
         func day(_ n: Int) -> Date { cal.date(byAdding: .day, value: n, to: now) ?? now }
 
         let lh = CaseFile(kind: .flight, counterparty: "Lufthansa", reference: "LH 1172", createdAt: day(-27))
-        lh.origin = "FRA"; lh.destination = "LIS"; lh.travelDate = travelDate(now: now)
-        lh.amountLow = 400; lh.amountHigh = 400; lh.sourceKey = "src.eu261.art7"
+        lh.origin = "FRA"; lh.destination = "LIS"; lh.travel = travelDate(now: now)
+        lh.disruptionRaw = Disruption.delay.rawValue; lh.delayMinutes = 220
+        lh.amountLow = 400; lh.amountHigh = 400; lh.sourceKey = "src.eu261"
         lh.reasonKeys = ["why.flight.scope", "why.flight.band400", "why.flight.over3h", "why.cause.unknown"]
         lh.passengerName = "Erika Mustermann"; lh.bookingCode = "X7KQ2P"
+        lh.address = "Musterweg 1, 60311 Frankfurt am Main"
         lh.markSent(day(-26))
 
         let db = CaseFile(kind: .rail, counterparty: "Deutsche Bahn", reference: "ICE 597", createdAt: day(-60))
-        db.travelDate = day(-62); db.amountLow = 22.48; db.amountHigh = 22.48; db.sourceKey = "src.rail2021"
+        db.travel = day(-62); db.amountLow = 22.48; db.amountHigh = 22.48; db.sourceKey = "src.rail2021"
         db.markSent(day(-58)); db.markPaid(amount: 22.48, day(-30))
 
         let fr = CaseFile(kind: .flight, counterparty: "Ryanair", reference: "FR 1234", createdAt: day(-200))
-        fr.origin = "BER"; fr.destination = "BCN"; fr.travelDate = day(-210)
-        fr.amountLow = 400; fr.amountHigh = 400; fr.sourceKey = "src.eu261.art7"
+        fr.origin = "BER"; fr.destination = "BCN"; fr.travel = day(-210)
+        fr.amountLow = 400; fr.amountHigh = 400; fr.sourceKey = "src.eu261"
         fr.markSent(day(-199)); fr.markPaid(amount: 400, day(-150))
 
         let fwID = "vzbv-hansewerk-fernwaerme"
@@ -141,6 +162,7 @@ enum DemoData {
         fw.proceedingID = fwID
 
         [lh, db, fr, fw].forEach { context.insert($0) }
+        lh.letterText = LetterBuilder.full(lh, now: day(-26))
         try? context.save()
     }
 }

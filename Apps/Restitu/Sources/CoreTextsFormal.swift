@@ -1,16 +1,17 @@
 import Foundation
+import PhotoCore
 
 /// Förmliche Fassungen („Sie“, „vous“, „usted“, „Lei“, „u“, „Pan/Pani“) von Kern-Texten, die im Kern in Du-Form stehen,
-/// dazu der Datenschutz-Satz im Profil (der Kern nennt dort Foto und KI, Restitu nutzt beides nicht). Packages/ bleibt unverändert;
-/// die App gibt diese Texte über `AppConfig.texts` an den Kern (Nachprüfung Lauf 3, Befund 3).
+/// dazu der Datenschutz-Satz im Profil (der Kern nennt dort Foto und KI, Restitu nutzt beides nicht). die App gibt
+/// diese Texte an den Kern (Nachprüfung Lauf 3, Befund 3).
 enum CoreTextsFormal {
-    /// Sprache, in der der Kern seine Texte zeigt (bevorzugte Lokalisierung des iPhones unter den 8 Sprachen der App).
-    static var coreLanguage: String {
-        let code = Bundle.main.preferredLocalizations.first.map { String($0.prefix(2)).lowercased() } ?? "en"
-        return table[code] == nil ? "en" : code
-    }
+    static func texts(for language: String = AppLang.current) -> [String: String] { table[language] ?? table["en"] ?? [:] }
 
-    static func texts(for language: String = coreLanguage) -> [String: String] { table[language] ?? [:] }
+    /// Der Kern zeigt dieselbe Sprache wie die App (Auswahl im Profil), nicht nur die des iPhones.
+    static func apply() {
+        let language = AppLang.current
+        CoreText.apply(language: language, overrides: texts(for: language))
+    }
 
     static let table: [String: [String: String]] = [
         "de": [
@@ -26,7 +27,7 @@ enum CoreTextsFormal {
             "disclaimer.medical": "Alle Werte sind Schätzungen und keine medizinische Beratung. Bei gesundheitlichen Fragen wenden Sie sich an eine Ärztin oder einen Arzt.",
             "paywall.unavailable": "Die Abos konnten gerade nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung.",
             "trial.reminder.detail": "Wir erinnern Sie per Mitteilung, dass der Test bald endet.",
-            "trial.notification": "Ihr Gratis-Test endet morgen. Wenn Sie weitermachen möchten, müssen Sie nichts tun.",
+            "trial.notification": "Ihr Gratis-Test endet bald. Wenn Sie nicht weitermachen möchten, kündigen Sie spätestens 24 Stunden vor dem Ende: iPhone-Einstellungen, Ihr Name, Abonnements.",
             "settings.delete.message": "Akten, Fortschritt und Einstellungen werden von diesem iPhone gelöscht. Ihr Abo bleibt bestehen.",
             "capture.loadFailed": "Dieses Foto konnte nicht geladen werden. Bitte wählen Sie ein anderes.",
             "paywall.trialNote.ask": "Wenn Sie Mitteilungen erlauben, erinnern wir Sie an Tag %d, bevor der Gratis-Test endet.",
@@ -46,7 +47,7 @@ enum CoreTextsFormal {
             "settings.cancel.helpFree": "Sie haben gerade kein Abo, Ihnen wird nichts abgebucht. Abos schließen und kündigen Sie immer direkt bei Apple: iPhone-Einstellungen, Ihr Name, Abonnements.",
             "settings.consent.none": "Keine Zustimmung zur Auswertung durch %@. Vor dem nächsten Foto werden Sie gefragt.",
             "capture.private": "Das Foto wird nur zur Auswertung übertragen und von uns nicht gespeichert. Der KI-Dienst nutzt es nach seinen Bedingungen nicht zum Training und kann es kurz vorhalten.",
-            "onboarding.price.free": "Gratis-Auswertungen zum Start: %d. Den Preis für Premium sehen Sie, bevor irgendetwas abgebucht wird.",
+            "onboarding.price.free": "Gratis-Auswertungen zum Start: %d. Den Preis für Plus sehen Sie, bevor irgendetwas abgebucht wird.",
             "error.paused": "Die Auswertung macht gerade eine kurze Pause, weil wir etwas verbessern. Bitte versuchen Sie es später noch einmal. Dieser Versuch zählt nicht.",
             "error.consentMissing": "Ohne Ihre Zustimmung wird kein Foto verschickt. Stimmen Sie der Auswertung zu, dann geht es weiter.",
             "consent.keep.detail": "Wir speichern Ihr Foto nicht. Der KI-Dienst nutzt Anfragen nach seinen Bedingungen nicht zum Training und kann sie kurz vorhalten, um Missbrauch zu erkennen.",
@@ -62,17 +63,41 @@ enum CoreTextsFormal {
             "redact.hint": "Namen und persönliche Angaben sind schon überdeckt, wo wir sie gefunden haben. Ziehen Sie mit dem Finger über weitere Stellen. Tippen Sie einen Balken an, um ihn zu entfernen.",
             "redact.private": "Geschwärzt wird auf Ihrem iPhone. Gesendet und gespeichert wird nur das geschwärzte Foto.",
             "redact.outgoing.hint": "Genau dieses Bild verlässt Ihr iPhone: geschwärzt, verkleinert und ohne Ortsangaben oder Kameradaten.",
-            "onboarding.price.nofree": "Auswertungen gehören zu Premium: %1$@ pro %2$@, jederzeit kündbar. Den Preis sehen Sie, bevor etwas abgebucht wird.",
-            "onboarding.price.nofree.unknown": "Auswertungen gehören zu Premium. Den Preis sehen Sie, bevor irgendetwas abgebucht wird.",
+            "onboarding.price.nofree": "Auswertungen gehören zu Plus: %1$@ pro %2$@, jederzeit kündbar. Den Preis sehen Sie, bevor etwas abgebucht wird.",
+            "onboarding.price.nofree.unknown": "Auswertungen gehören zu Plus. Den Preis sehen Sie, bevor irgendetwas abgebucht wird.",
+            "settings.privacy.title": "Ihre Akten bleiben hier",
+            "settings.premiumActive": "Plus ist aktiv",
+            "settings.getPremium": "Plus freischalten",
+            "settings.getPremium.card": "Mehr Akten mit Plus",
+            "settings.noFree": "Gratis: eine offene Akte",
+            "paywall.pending.message": "Sobald der Kauf freigegeben ist, wird Plus automatisch aktiv.",
+            "paywall.col.premium": "Plus",
             "settings.privacy.body": "Kein Konto, keine KI, keine Fotos auf Servern. Ihre Akten bleiben nur auf diesem iPhone. Die App lädt nur die öffentliche Liste der Verbandsklagen herunter; dabei wird nichts über Sie gesendet.",
         ],
         "en": [
+            "settings.privacy.title": "Your files stay here",
+            "settings.premiumActive": "Plus is active",
+            "settings.getPremium": "Unlock Plus",
+            "settings.getPremium.card": "More files with Plus",
+            "settings.noFree": "Free: one open file",
+            "paywall.pending.message": "As soon as the purchase is approved, Plus becomes active automatically.",
+            "paywall.col.premium": "Plus",
+            "settings.cancel.help": "You can cancel anytime directly with Apple. The button opens the right page. Another way: iPhone Settings, your name, Subscriptions. After cancelling, Plus stays active until the end of the paid period.",
             "settings.privacy.body": "No account, no AI, no photos on servers. Your files stay only on this iPhone. The app only downloads the public list of collective actions; nothing about you is sent.",
         ],
         "fr": [
+            "settings.privacy.title": "Vos dossiers restent ici",
+            "settings.premiumActive": "Plus est actif",
+            "settings.getPremium": "Débloquer Plus",
+            "settings.getPremium.card": "Plus de dossiers avec Plus",
+            "settings.noFree": "Gratuit : un dossier ouvert",
+            "paywall.pending.message": "Dès que l'achat est approuvé, Plus s'active automatiquement.",
+            "paywall.col.premium": "Plus",
+            "settings.cancel.help": "Vous pouvez résilier à tout moment directement auprès d'Apple. Le bouton ouvre la bonne page. Autre chemin : Réglages de l'iPhone, votre nom, Abonnements. Après la résiliation, Plus reste actif jusqu'à la fin de la période payée.",
             "settings.privacy.body": "Pas de compte, pas d'IA, pas de photos sur des serveurs. Vos dossiers restent uniquement sur cet iPhone. L'app télécharge seulement la liste publique des actions de groupe ; rien vous concernant n'est envoyé.",
         ],
         "es": [
+            "paywall.restore.unreachable": "Ahora no se puede acceder al App Store, así que aún no sabemos si hay una compra. Inténtelo más tarde.",
             "error.offline": "Sin conexión a internet. Compruebe el Wi-Fi o los datos móviles e inténtelo de nuevo.",
             "paywall.calm.cancel": "Puede cancelar en cualquier momento directamente con Apple, también durante los días gratuitos.",
             "paywall.calm.free": "Sin suscripción le quedan %d análisis gratis.",
@@ -86,12 +111,20 @@ enum CoreTextsFormal {
             "settings.cancel.helpFree": "Ahora mismo no tiene ninguna suscripción y no se le cobrará nada. Las suscripciones siempre se contratan y se cancelan directamente con Apple: Ajustes del iPhone, su nombre, Suscripciones.",
             "settings.consent.none": "Sin consentimiento para el análisis por %@. Se le preguntará antes de la próxima foto.",
             "settings.delete.message": "Los expedientes, el progreso y los ajustes se borrarán de este iPhone. Su suscripción se mantiene.",
-            "trial.notification": "Su prueba gratuita termina mañana. Si desea continuar, no tiene que hacer nada.",
+            "trial.notification": "Su prueba gratuita termina pronto. Si no desea continuar, cancele al menos 24 horas antes del final: Ajustes del iPhone, su nombre, Suscripciones.",
             "trial.reminder.detail": "Le avisaremos con una notificación de que la prueba termina pronto.",
             "trial.reminder.detail.ask": "Si permite las notificaciones, le avisaremos de que la prueba termina pronto.",
+            "settings.privacy.title": "Sus expedientes se quedan aquí",
+            "settings.premiumActive": "Plus está activo",
+            "settings.getPremium": "Desbloquear Plus",
+            "settings.getPremium.card": "Más expedientes con Plus",
+            "settings.noFree": "Gratis: un expediente abierto",
+            "paywall.pending.message": "En cuanto se apruebe la compra, Plus se activará automáticamente.",
+            "paywall.col.premium": "Plus",
             "settings.privacy.body": "Sin cuenta, sin IA, sin fotos en servidores. Sus expedientes se quedan solo en este iPhone. La app solo descarga la lista pública de demandas colectivas; no se envía nada sobre usted.",
         ],
         "it": [
+            "paywall.restore.unreachable": "L’App Store non è raggiungibile al momento: non possiamo ancora sapere se esiste un acquisto. Riprovi più tardi.",
             "common.retry": "Riprovi",
             "error.offline": "Nessuna connessione a internet. Controlli il Wi-Fi o i dati mobili e riprovi.",
             "error.server": "Il servizio ha un problema in questo momento. Non dipende da Lei, riprovi tra poco.",
@@ -105,12 +138,27 @@ enum CoreTextsFormal {
             "settings.cancel.helpFree": "Al momento non ha nessun abbonamento e non Le verrà addebitato nulla. Gli abbonamenti si sottoscrivono e si annullano sempre direttamente presso Apple: Impostazioni dell'iPhone, il Suo nome, Abbonamenti.",
             "settings.consent.none": "Nessun consenso all'analisi da parte di %@. Le verrà chiesto prima della prossima foto.",
             "settings.delete.message": "Pratiche, progressi e impostazioni verranno eliminati da questo iPhone. Il Suo abbonamento resta attivo.",
-            "trial.notification": "La Sua prova gratuita termina domani. Se desidera continuare, non deve fare nulla.",
+            "trial.notification": "La Sua prova gratuita termina presto. Se non desidera continuare, annulli almeno 24 ore prima della fine: Impostazioni iPhone, il Suo nome, Abbonamenti.",
             "trial.reminder.detail": "La avviseremo con una notifica che la prova sta per terminare.",
             "trial.reminder.detail.ask": "Se consente le notifiche, La avviseremo che la prova sta per terminare.",
+            "settings.privacy.title": "Le Sue pratiche restano qui",
+            "settings.premiumActive": "Plus è attivo",
+            "settings.getPremium": "Sblocca Plus",
+            "settings.getPremium.card": "Più pratiche con Plus",
+            "settings.noFree": "Gratis: una pratica aperta",
+            "paywall.pending.message": "Non appena l'acquisto sarà approvato, Plus si attiverà automaticamente.",
+            "paywall.col.premium": "Plus",
             "settings.privacy.body": "Nessun account, nessuna IA, nessuna foto su server. Le Sue pratiche restano solo su questo iPhone. L'app scarica soltanto l'elenco pubblico delle azioni collettive; non viene inviato nulla su di Lei.",
         ],
         "pt": [
+            "settings.privacy.title": "Os seus processos ficam aqui",
+            "settings.premiumActive": "O Plus está ativo",
+            "settings.getPremium": "Desbloquear Plus",
+            "settings.getPremium.card": "Mais processos com o Plus",
+            "settings.noFree": "Grátis: um processo aberto",
+            "paywall.pending.message": "Assim que a compra for aprovada, o Plus fica ativo automaticamente.",
+            "paywall.col.premium": "Plus",
+            "settings.cancel.help": "Pode cancelar a qualquer momento diretamente na Apple. O botão abre a página certa. Outra forma: Definições do iPhone, o seu nome, Subscrições. Depois de cancelar, o Plus mantém-se até ao fim do período pago.",
             "settings.privacy.body": "Sem conta, sem IA, sem fotos em servidores. Os seus processos ficam apenas neste iPhone. A app só descarrega a lista pública de ações coletivas; nada sobre si é enviado.",
         ],
         "nl": [
@@ -123,12 +171,20 @@ enum CoreTextsFormal {
             "settings.cancel.helpFree": "U hebt op dit moment geen abonnement, er wordt niets afgeschreven. Een abonnement sluit u altijd rechtstreeks bij Apple af en zegt u daar ook op: iPhone-instellingen, uw naam, Abonnementen.",
             "settings.consent.none": "Geen toestemming voor analyse door %@. Voor de volgende foto wordt het u gevraagd.",
             "settings.delete.message": "Dossiers, voortgang en instellingen worden van deze iPhone verwijderd. Uw abonnement blijft bestaan.",
-            "trial.notification": "Uw gratis proefperiode loopt morgen af. Als u wilt doorgaan, hoeft u niets te doen.",
+            "trial.notification": "Uw gratis proefperiode loopt binnenkort af. Wilt u niet doorgaan, zeg dan uiterlijk 24 uur voor het einde op: iPhone-instellingen, uw naam, Abonnementen.",
             "trial.reminder.detail": "We herinneren u met een melding eraan dat de proefperiode bijna afloopt.",
             "trial.reminder.detail.ask": "Als u meldingen toestaat, herinneren we u eraan dat de proefperiode bijna afloopt.",
+            "settings.privacy.title": "Uw dossiers blijven hier",
+            "settings.premiumActive": "Plus is actief",
+            "settings.getPremium": "Plus ontgrendelen",
+            "settings.getPremium.card": "Meer dossiers met Plus",
+            "settings.noFree": "Gratis: één open dossier",
+            "paywall.pending.message": "Zodra de aankoop is goedgekeurd, wordt Plus automatisch actief.",
+            "paywall.col.premium": "Plus",
             "settings.privacy.body": "Geen account, geen AI, geen foto's op servers. Uw dossiers blijven alleen op deze iPhone. De app downloadt alleen de openbare lijst met collectieve acties; er wordt niets over u verstuurd.",
         ],
         "pl": [
+            "paywall.restore.unreachable": "App Store jest teraz niedostępny, więc nie wiadomo jeszcze, czy istnieje zakup. Proszę spróbować ponownie później.",
             "common.retry": "Ponów próbę",
             "error.offline": "Brak połączenia z internetem. Proszę sprawdzić Wi-Fi lub dane komórkowe i spróbować ponownie.",
             "error.server": "Usługa ma teraz awarię. To nie jest Pana/Pani wina, proszę spróbować za chwilę jeszcze raz.",
@@ -141,13 +197,20 @@ enum CoreTextsFormal {
             "settings.cancel.helpFree": "Obecnie nie ma aktywnej subskrypcji, więc nic nie zostanie pobrane. Subskrypcje zawiera się i anuluje zawsze bezpośrednio w Apple: Ustawienia iPhone'a, imię i nazwisko, Subskrypcje.",
             "settings.consent.none": "Brak zgody na analizę przez %@. Przed następnym zdjęciem zapytamy o nią.",
             "settings.delete.message": "Sprawy, postępy i ustawienia zostaną usunięte z tego iPhone'a. Subskrypcja pozostaje aktywna.",
-            "trial.notification": "Bezpłatny okres próbny kończy się jutro. Aby kontynuować, nie trzeba nic robić.",
+            "trial.notification": "Bezpłatny okres próbny wkrótce się kończy. Aby nie kontynuować, należy zrezygnować najpóźniej 24 godziny przed końcem: Ustawienia iPhone’a, imię i nazwisko, Subskrypcje.",
             "trial.reminder.detail": "Wyślemy powiadomienie, że okres próbny wkrótce się kończy.",
             "trial.reminder.detail.ask": "Po zezwoleniu na powiadomienia przypomnimy, że okres próbny wkrótce się kończy.",
             "paywall.trialNote": "W dniu %d wyślemy powiadomienie, zanim skończy się bezpłatny okres próbny.",
             "paywall.trialNote.ask": "Po zezwoleniu na powiadomienia przypomnimy w dniu %d, zanim skończy się bezpłatny okres próbny.",
             "plan.lifetime.detail": "Jednorazowa płatność, bez subskrypcji",
             "paywall.calm.free": "Bez subskrypcji pozostaje bezpłatnych analiz: %d.",
+            "settings.privacy.title": "Sprawy zostają tutaj",
+            "settings.premiumActive": "Plus jest aktywny",
+            "settings.getPremium": "Odblokuj Plus",
+            "settings.getPremium.card": "Więcej spraw z Plus",
+            "settings.noFree": "Bezpłatnie: jedna otwarta sprawa",
+            "paywall.pending.message": "Gdy tylko zakup zostanie zatwierdzony, Plus włączy się automatycznie.",
+            "paywall.col.premium": "Plus",
             "settings.privacy.body": "Bez konta, bez AI, bez zdjęć na serwerach. Sprawy zostają tylko na tym iPhonie. Aplikacja pobiera jedynie publiczną listę pozwów zbiorowych; nic o Panu/Pani nie jest wysyłane.",
         ],
     ]

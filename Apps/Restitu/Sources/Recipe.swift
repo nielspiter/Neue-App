@@ -52,26 +52,35 @@ enum AppRecipe {
             terms: LegalLinks.appleStandardTerms,
             support: URL(string: "https://nielspiter.github.io/Neue-App/restitu/support.html")
         ),
-        // Kern-Texte in Du-Form förmlich („Sie“ usw.) in der Sprache, in der der Kern zeigt (Nachprüfung Lauf 3).
-        texts: CoreTextsFormal.texts()
+        // Kern-Texte in Du-Form förmlich („Sie“ usw.); `CoreTextsFormal.apply` hält sie bei einem Sprachwechsel aktuell.
+        texts: CoreTextsFormal.texts(),
+        // Restitu rechnet ohne KI: keine Zeilen zu einem KI-Dienst im Profil.
+        usesAI: false
     )
 
-    /// Bezahlseite V2 „Gratis zuerst“: Prüfen und eine Akte bleiben gratis; Plus ohne Provision auf das Geld.
-    /// Restitu-D5: kein Symbol oben, stattdessen der Vergleich „400 € – Portal behielte 120 €, Restitu 0 €“ (der Kern bietet
-    /// keinen eigenen Kopf-Baustein; die Balken stehen deshalb als Satz, siehe VERLAUF).
-    static var paywall: PaywallContent { PaywallContent(
-        headline: T("paywall.headline"),
-        subheadline: T("paywall.compare", Double(400).money(), Commission.saved(on: 400).money(), Double(0).money()) + "\n" + T("paywall.sub"),
-        benefits: [
-            PaywallBenefit(systemImage: "checkmark.seal", text: T("paywall.b.check"), freeValue: "✓", premiumValue: "✓"),
-            PaywallBenefit(systemImage: "folder", text: T("paywall.b.cases"),
-                           freeValue: "\(Ledger.freeOpenCases)", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "bell", text: T("paywall.b.reminders")),
-            PaywallBenefit(systemImage: "percent", text: T("paywall.b.nocommission"))
-        ],
-        symbol: "",
-        freeNote: T("paywall.free")
-    ) }
+    /// Bezahlseite „Gratis zuerst“. Jeder Punkt hat eine Stelle im Code: beliebig viele Akten (`Ledger.canAdd`), Brief und Fristen
+    /// je Akte (LetterBuilder, ReminderPlanner). Prüfen und eine offene Akte samt Erinnerungen bleiben gratis.
+    /// Restitu-D5: statt eines Symbols zwei Balken: was von 400 € bei 30 % Provision bliebe und was ohne Provision bleibt.
+    static var paywall: PaywallContent {
+        let example = 400.0
+        let kept = example - Commission.saved(on: example)
+        var content = PaywallContent(
+            headline: T("paywall.headline"),
+            subheadline: T("paywall.sub"),
+            benefits: [
+                PaywallBenefit(systemImage: "folder", text: T("paywall.b.cases"), freeValue: "\(Ledger.freeOpenCases)", premiumValue: "∞"),
+                PaywallBenefit(systemImage: "envelope", text: T("paywall.b.letters")),
+                PaywallBenefit(systemImage: "person.3", text: T("paywall.b.lists"))
+            ],
+            symbol: "",
+            freeNote: T("paywall.free") + " " + T("paywall.source")
+        )
+        content.bars = [
+            PaywallBar(label: T("paywall.bar.portal"), value: kept.money(), fraction: kept / example),
+            PaywallBar(label: T("paywall.bar.self"), value: example.money(), fraction: 1, highlighted: true)
+        ]
+        return content
+    }
 
     static var questions: [OnboardingQuestion] {
         [

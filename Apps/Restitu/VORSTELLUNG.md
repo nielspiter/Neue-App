@@ -1,17 +1,17 @@
 # Restitu – Vorstellung (Projekt-id sammelklagen)
 
-Stand 18.12.2026 · Testversion: siehe unten „TestFlight“ · Begründung je Bildschirm mit Alternativen: [`BEGRUENDUNG.md`](BEGRUENDUNG.md) ·
+Stand 24.12.2026 · Testversion: siehe unten „TestFlight“ · Begründung je Bildschirm mit Alternativen: [`BEGRUENDUNG.md`](BEGRUENDUNG.md) ·
 Entscheidungsweg: `koordination/entscheidungen/sammelklagen.md` (Zweig `claude/project-thread-cznay1`).
 
 ## Was die App kann
 - **Prüfen nach Gesetz:** Flug (EU-Verordnung 261/2004), Bahn (2021/782) und Fernbus (181/2011). Bordkarte mit der Kamera lesen – der Strichcode
   wird auf dem iPhone erkannt – oder alles eintippen. Ergebnis mit Betrag, Rechenweg und Quelle; dazu, welche Voraussetzungen erfüllt sind und wovon es noch abhängt.
 - **Eigener Brief:** fertiger Brief an Fluggesellschaft oder Bahn in der gewählten Sprache, zum Kopieren, Teilen oder Mailen. Sie schicken ihn selbst –
-  das Geld kommt direkt zu Ihnen, **ohne 20–35 % Provision** wie bei Flightright oder AirHelp.
+  das Geld kommt direkt zu Ihnen, **ohne die 20–50 % Provision**, die Inkasso-Portale behalten (Europäisches Verbraucherzentrum).
 - **Fristen-Wache:** das „Fristband“ zeigt jeden Tag der Frist (verstrichene gefüllt, „heute“ markiert) mit Brief-Tag und Fristende; danach Erinnerung → kostenlose Schlichtung (Schlichtungsstelle Reise & Verkehr); Erinnerung am Morgen nach
-  Fristende und 60 Tage vor der Verjährung.
+  Fristende und rechtzeitig vor der Verjährung, dazu 7 Tage und 1 Tag vor dem letzten Anmeldetag einer Klage.
 - **Sammelklagen in Deutschland:** eine Liste von Verbandsklagen (z. B. 1&1, Vodafone, Meta, Fernwärme) mit Gericht, Aktenzeichen und Stand der
-  Anmeldung laut Verbraucherzentrale. Die Angaben sind noch nicht im Register des Bundesamts für Justiz nachgesehen, deshalb steht bei jeder „Angaben prüfen“.
+  Anmeldung. Sechs von sieben sind mit dem Register des Bundesamts für Justiz verglichen (24.12.2026); 1&1 steht dort noch nicht und ist so gekennzeichnet.
   Die Liste lädt sich selbst neu; ist sie älter als 30 Tage, sagt die App das deutlich. Für die Anmeldung zeigt die App die Angaben zum Abschreiben und den Weg ins Register.
 - **Akten:** alle Fälle mit Stand; „Treppe übers Jahr“ zeigt, was schon zurückgeholt ist.
 - **8 Sprachen** (DE, EN, FR, ES, IT, PT, NL, PL) mit Sprachwahl unter „Ich“.
@@ -35,5 +35,5 @@ App Information“: Apple kennt die App noch nicht. Die App-ID `com.nielspiter.r
 Danach den Lauf „TestFlight“ mit App „Restitu“ auf Zweig `claude/sammelklagen-leitbild` erneut starten.
 
 ## Was noch bei Ihnen liegt (`koordination/FUER_NIELS_AM_ENDE.md`, Abschnitt sammelklagen)
-Anwalts-Prüfung (Rechtsdienstleistung, Brief-Vorlagen, Haftung), Abgleich der Klagen-Liste mit dem BfJ-Register, Abos anlegen, Markenprüfung „Restitu“,
+Anwalts-Prüfung (Rechtsdienstleistung, Brief-Vorlagen, Haftung), Abos anlegen, Markenprüfung „Restitu“,
 Anschrift/E-Mail auf der Datenschutzseite, Muttersprachler-Prüfung der Store-Texte, Einreichen bei Apple.

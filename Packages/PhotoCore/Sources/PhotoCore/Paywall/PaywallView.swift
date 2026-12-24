@@ -19,6 +19,24 @@ public struct PaywallBenefit: Identifiable, Sendable {
     }
 }
 
+/// Ein Balken im Vergleich der ruhigen Bezahlseite, z. B. „Portal behielte 120 €“.
+public struct PaywallBar: Identifiable, Sendable {
+    public var id: String { label }
+    public let label: String
+    public let value: String
+    /// Länge 0…1.
+    public let fraction: Double
+    /// In der Akzentfarbe hervorgehoben.
+    public let highlighted: Bool
+
+    public init(label: String, value: String, fraction: Double, highlighted: Bool = false) {
+        self.label = label
+        self.value = value
+        self.fraction = min(max(fraction, 0), 1)
+        self.highlighted = highlighted
+    }
+}
+
 /// Was auf der Bezahlseite einer App steht.
 public struct PaywallContent: Sendable {
     public var headline: String
@@ -29,6 +47,8 @@ public struct PaywallContent: Sendable {
     /// Ein Satz, was ohne Abo gratis bleibt (z. B. „Dein Verlauf und der Export bleiben immer frei.").
     /// `nil` = der Kern nennt die Zahl der Gratis-Auswertungen.
     public var freeNote: String?
+    /// Vergleichsbalken unter der Überschrift (nur im ruhigen Aufbau). Leer = keine.
+    public var bars: [PaywallBar] = []
 
     public init(headline: String, subheadline: String? = nil, benefits: [PaywallBenefit], symbol: String = "sparkles", freeNote: String? = nil) {
         self.headline = headline
@@ -246,13 +266,39 @@ public struct PaywallView: View {
     /// Kleines Zeichen in der Akzentfarbe, Überschrift, sonst nichts.
     private var calmTop: some View {
         VStack(spacing: 16) {
-            Image(systemName: content.symbol)
-                .font(.system(size: 32, weight: .semibold))
-                .foregroundStyle(theme.accent)
-                .accessibilityHidden(true)
+            if !content.symbol.isEmpty {
+                Image(systemName: content.symbol)
+                    .font(.system(size: 32, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+                    .accessibilityHidden(true)
+            }
             headlineTexts
+            if !content.bars.isEmpty { comparisonBars }
         }
         .padding(.top, -12)
+    }
+
+    /// Zwei oder mehr Balken (12 pt) mit Beschriftung und Betrag.
+    private var comparisonBars: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(content.bars) { bar in
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(bar.label).font(theme.font(.subheadline)).foregroundStyle(Color.readableSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Text(bar.value).font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
+                    }
+                    GeometryReader { geo in
+                        Capsule().fill(bar.highlighted ? theme.accent : Color.readableSecondary.opacity(0.35))
+                            .frame(width: max(geo.size.width * CGFloat(bar.fraction), 12), height: 12)
+                    }
+                    .frame(height: 12)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Vorteile als schlichte Zeilen mit Trennlinien, wie eine Liste in den iPhone-Einstellungen.
@@ -282,7 +328,7 @@ public struct PaywallView: View {
     private var calmFacts: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let selected, selected.trialDays > 0, !selected.isOneTime {
-                calmFact("calendar", L("paywall.calm.charge", selected.trialDays, chargeDay(for: selected).formatted(date: .long, time: .omitted)))
+                calmFact("calendar", L("paywall.calm.charge", selected.trialDays, CoreText.longDate(chargeDay(for: selected))))
                 if let reminderText { calmFact("bell", reminderText) }
             }
             if let freeNote = content.freeNote {
@@ -644,7 +690,7 @@ public struct PaywallView: View {
         if offer.trialDays > 0 {
             let today = CoreClock.now
             let chargeDay = Calendar.current.date(byAdding: .day, value: offer.trialDays, to: today) ?? today
-            return L("paywall.fine.trialDate", offer.trialDays, chargeDay.formatted(date: .long, time: .omitted),
+            return L("paywall.fine.trialDate", offer.trialDays, CoreText.longDate(chargeDay),
                      offer.price, offer.period)
         }
         return L("paywall.fine.plain", offer.price, offer.period)

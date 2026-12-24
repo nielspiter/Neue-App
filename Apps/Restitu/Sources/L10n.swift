@@ -88,6 +88,14 @@ extension Date {
         formatted(.dateTime.weekday(.abbreviated).day().month(.wide).locale(AppLang.locale))
     }
 
+    /// Mittag desselben Tages: Ein gewählter Tag bleibt derselbe, auch wenn das iPhone die Zeitzone wechselt.
+    var noon: Date { Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: self) ?? self }
+
+    /// „14. November 2026“ in der gewählten Sprache.
+    var longDay: String {
+        formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale))
+    }
+
     var dayAndTime: String {
         formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(AppLang.locale))
     }

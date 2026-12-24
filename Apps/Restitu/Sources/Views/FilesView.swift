@@ -2,20 +2,29 @@ import SwiftUI
 import SwiftData
 
 /// „Akten“ (Platz 1 = V3 „Treppe übers Jahr“): zurückgeholtes Geld als Stufenlinie, darunter offene und erledigte Akten mit Linien.
+@MainActor
 struct FilesView: View {
     @Environment(AppNav.self) private var nav
     @Query(sort: \CaseFile.createdAt, order: .reverse) private var cases: [CaseFile]
 
-    private var year: Int { Calendar.current.component(.year, from: .now) }
+    @Environment(\.today) private var today
+    @State private var catalog = CatalogStore.shared
+    /// Gewähltes Jahr; nil = laufendes Jahr.
+    @State private var chosenYear: Int?
+
+    private var currentYear: Int { Calendar.current.component(.year, from: today) }
+    private var year: Int { chosenYear ?? currentYear }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 ScreenHeader(title: T("tab.files"))
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(T("files.recovered", String(year))).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted)
+                    yearLine
                     Text(Ledger.recovered(cases, year: year).money()).font(Typo.value(44, .largeTitle)).foregroundStyle(Palette.ink)
-                    Staircase(values: Ledger.staircase(cases, year: year)).padding(.top, 8)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    Staircase(values: Ledger.staircase(cases, year: year),
+                              month: year == currentYear ? Calendar.current.component(.month, from: today) : 12).padding(.top, 8)
                 }
                 section(T("files.open"), cases.filter(\.isOpen))
                 section(T("files.done"), cases.filter { !$0.isOpen })
@@ -27,6 +36,29 @@ struct FilesView: View {
             .padding(.bottom, 24)
         }
         .background(Palette.paper)
+        .statusBarShield(Palette.paper)
+    }
+
+    /// „2026 zurückgeholt“; gibt es Auszahlungen aus mehreren Jahren, ist das Jahr wählbar.
+    @ViewBuilder private var yearLine: some View {
+        let years = Ledger.years(cases, now: today)
+        let label = Text(T("files.recovered", String(year))).font(Typo.text(14, .regular, .footnote))
+        if years.count > 1 {
+            Menu {
+                ForEach(years, id: \.self) { y in Button(String(y)) { chosenYear = y } }
+            } label: {
+                HStack(spacing: 4) {
+                    label
+                    Image(systemName: "chevron.down").font(.caption2)
+                }
+                .foregroundStyle(Palette.accent)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .accessibilityIdentifier("yearMenu")
+        } else {
+            label.foregroundStyle(Palette.muted)
+        }
     }
 
     @ViewBuilder private func section(_ title: String, _ list: [CaseFile]) -> some View {
@@ -36,7 +68,7 @@ struct FilesView: View {
                 Rectangle().fill(Palette.line).frame(height: 1)
                 ForEach(list) { c in
                     Button { nav.openCase = c } label: {
-                        LineRow(title: c.shortTitle, subtitle: line(c), accessory: mini(c)) {
+                        LineRow(title: c.shortTitle, subtitle: CaseStatus.text(c, catalog.proceeding(id: c.proceedingID), now: today), accessory: mini(c)) {
                             Image(systemName: c.kind.symbol).font(.body).foregroundStyle(Palette.muted)
                         }
                     }
@@ -48,18 +80,7 @@ struct FilesView: View {
 
     /// Kleines Fristband (72 × 4 pt) für offene Akten mit laufender Frist (Lauf 5 D1).
     private func mini(_ c: CaseFile) -> AnyView? {
-        guard c.isOpen, let d = Fristband.days(c) else { return nil }
+        guard c.isOpen, let d = Fristband.days(c, now: today) else { return nil }
         return AnyView(MiniFristband(fraction: Fristband.fraction(total: d.total, elapsed: d.elapsed)))
-    }
-
-    private func line(_ c: CaseFile) -> String {
-        switch c.stage {
-        case .paid: return T("files.line.paid", c.paidAmount.money())
-        case .rejected: return T("stage.rejected")
-        case .registered: return T("stage.registered")
-        default:
-            if let d = c.activeDeadline { return T("files.line.deadline", d.shortDay) }
-            return T(c.stage == .conciliation ? "stage.conciliation" : (c.kind == .proceeding ? "stage.draft.proceeding" : "stage.draft"))
-        }
     }
 }

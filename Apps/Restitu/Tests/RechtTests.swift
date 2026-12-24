@@ -1,0 +1,489 @@
+import XCTest
+import SwiftData
+@testable import Restitu
+
+/// Prüfbericht 24.12.2026 (M1–M25): je geänderter Funktion ein Test.
+@MainActor
+final class RechtTests: XCTestCase {
+    private var cal: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        return c
+    }
+    private func day(_ y: Int, _ m: Int, _ d: Int) -> Date { cal.date(from: DateComponents(year: y, month: m, day: d, hour: 12))! }
+    private func local(_ y: Int, _ m: Int, _ d: Int) -> Date { Calendar.current.date(from: DateComponents(year: y, month: m, day: d, hour: 12))! }
+    private func pad(_ s: String, _ n: Int) -> String { s.padding(toLength: n, withPad: " ", startingAt: 0) }
+
+    private func inLanguage(_ lang: String, _ body: () throws -> Void) rethrows {
+        let defaults = UserDefaults.standard
+        let previous = defaults.string(forKey: AppLang.key)
+        defaults.set(lang, forKey: AppLang.key)
+        defer { defaults.set(previous, forKey: AppLang.key) }
+        try body()
+    }
+
+    /// Ein Flugabschnitt (37 Zeichen) mit freien Angaben der Länge `extra`.
+    private func leg(_ from: String, _ to: String, _ carrier: String, _ number: String, day: String = "318", extra: String = "") -> String {
+        pad("X7KQ2P", 7) + from + to + pad(carrier, 3) + pad(number, 5) + day + "Y" + "012A" + pad("0042", 5) + "1"
+            + String(format: "%02X", extra.count) + extra
+    }
+
+    private func pass(_ legs: [String]) -> String { "M\(legs.count)" + pad("MUSTERMANN/ERIKA MS", 20) + "E" + legs.joined() }
+
+    private func flight(_ d: Disruption, notice: Int? = nil, reroute: Reroute = .notOffered, cause: Cause = .airlineFault,
+                        km: Double = 1880, delay: Int = 0, law: FlightLaw = .eu2004) -> Assessment {
+        FlightRules.assess(FlightCase(distanceKm: km, departsInScope: true, arrivesInScope: true, carrierInScope: true, disruption: d,
+                                      arrivalDelayMinutes: delay, noticeDays: notice, cause: cause, reroute: reroute, law: law))
+    }
+
+    // MARK: M1, M5 Bordkarte
+
+    func testNoVerdictRightAfterScan() throws {
+        var input = CheckInput()
+        input.delayMinutes = 10; input.cause = .extraordinary
+        input.apply(try XCTUnwrap(BoardingPassParser.parse(pass([leg("FRA", "LIS", "LH", "01172")]))), now: day(2026, 12, 14))
+        XCTAssertNil(input.assess())
+        XCTAssertEqual(input.missing, [.delay])
+        XCTAssertEqual(input.cause, .unknown, "Angaben des vorigen Falls sind weg")
+        input.delayMinutes = 220
+        XCTAssertEqual(input.assess(now: day(2026, 12, 14))?.high, 400)
+    }
+
+    func testConnectingFlightUsesFinalDestination() throws {
+        let p = try XCTUnwrap(BoardingPassParser.parse(pass([leg("FRA", "MUC", "LH", "00100", extra: ">318 MORE DATA"), leg("MUC", "JFK", "LH", "00410")])))
+        XCTAssertEqual(p.from, "FRA"); XCTAssertEqual(p.to, "JFK"); XCTAssertEqual(p.via, ["MUC"])
+        var input = CheckInput()
+        input.apply(p, now: day(2026, 12, 14))
+        input.delayMinutes = 300
+        XCTAssertEqual(input.assess(now: day(2026, 12, 14))?.high, 600)
+    }
+
+    func testReturnTripOnOnePassIsNotJoined() throws {
+        let p = try XCTUnwrap(BoardingPassParser.parse(pass([leg("FRA", "LIS", "LH", "01172"), leg("LIS", "FRA", "LH", "01173", day: "325")])))
+        XCTAssertEqual(p.to, "LIS"); XCTAssertTrue(p.via.isEmpty)
+    }
+
+    // MARK: M2 Klagen
+
+    private func proceeding(until: String?) throws -> Proceeding {
+        let field = until.map { ",\"registrationUntil\":\"\($0)\"" } ?? ""
+        let json = "[{\"id\":\"h\",\"kind\":\"energy\",\"title\":\"T\",\"plaintiff\":\"vzbv\",\"defendant\":\"X\",\"affected\":\"…\",\"source\":\"https://www.vzbv.de\",\"verified\":true,\"remedy\":false,\"registration\":\"open\"\(field)}]"
+        return try XCTUnwrap(ProceedingCatalog.decode(Data(json.utf8)).first)
+    }
+
+    func testRegistrationEndsAfterLastDay() throws {
+        let p = try proceeding(until: "2027-01-07")
+        XCTAssertEqual(p.daysLeft(now: day(2026, 12, 24)), 14)
+        XCTAssertEqual(p.state(now: day(2027, 1, 7)), .open)
+        XCTAssertEqual(p.state(now: day(2027, 1, 8)), .closed)
+        XCTAssertTrue(p.endsSoon(now: day(2026, 12, 24)))
+        XCTAssertFalse(p.endsSoon(now: day(2026, 11, 1)))
+        XCTAssertFalse(p.endsSoon(now: day(2027, 1, 8)))
+        XCTAssertNil(try proceeding(until: nil).daysLeft())
+        XCTAssertEqual(ProceedingCatalog.endingSoon([p], now: day(2026, 12, 24)).count, 1)
+    }
+
+    func testBundledHanseWerkShowsItsLastDay() throws {
+        let list = ProceedingCatalog.load(bundle: Bundle(for: CaseFile.self))
+        let p = try XCTUnwrap(list.first { $0.id == "vzbv-hansewerk-fernwaerme" })
+        XCTAssertEqual(p.registrationUntil, "2027-01-07")
+        inLanguage("de") {
+            let c = CaseFile(kind: .proceeding, counterparty: "HanseWerk")
+            c.proceedingID = p.id
+            XCTAssertTrue(CaseStatus.text(c, p, now: day(2026, 12, 24)).contains("7. Januar 2027"))
+            XCTAssertTrue(RegistrationFields.stepText(c, p, now: day(2026, 12, 24)).contains("7. Januar 2027"))
+            XCTAssertEqual(CaseStatus.text(c, p, now: day(2027, 1, 9)), T("proc.reg.closed"))
+            XCTAssertEqual(RegistrationFields.stepText(c, p, now: day(2027, 1, 9)), T("reg.step.closed"))
+        }
+    }
+
+    func testRegistrationReminders() {
+        let c = CaseFile(kind: .proceeding, counterparty: "HanseWerk")
+        c.proceedingID = "h"
+        let plans = ReminderPlanner.plans(cases: [c], calendar: cal, deadlines: ["h": "2027-01-07"])
+        XCTAssertEqual(plans.map { DayKey.string($0.date, calendar: cal) }, ["2026-12-31", "2027-01-06"])
+        c.markRegistered(day(2026, 12, 28))
+        XCTAssertTrue(ReminderPlanner.plans(cases: [c], calendar: cal, deadlines: ["h": "2027-01-07"]).isEmpty)
+    }
+
+    func testRegistrationDaysText() {
+        inLanguage("de") {
+            XCTAssertEqual(RegistrationDeadline.daysText(0), "heute ist der letzte Tag")
+            XCTAssertEqual(RegistrationDeadline.daysText(1), "noch bis morgen")
+            XCTAssertTrue(RegistrationDeadline.daysText(14).contains("14"))
+        }
+    }
+
+    // MARK: M3 Fristen
+
+    func testLimitsPerTransport() throws {
+        let bus = CaseFile(kind: .bus, counterparty: "FlixBus"); bus.travel = local(2026, 12, 1)
+        XCTAssertEqual(DayKey.string(try XCTUnwrap(bus.limit()).date), "2027-03-01")
+        let rail = CaseFile(kind: .rail, counterparty: "Deutsche Bahn"); rail.travel = local(2026, 12, 1)
+        XCTAssertEqual(try XCTUnwrap(rail.limit()).kind, .rail)
+        XCTAssertEqual(DayKey.string(try XCTUnwrap(rail.limit()).date), "2027-03-01")
+        let de = CaseFile(kind: .flight, counterparty: "Ryanair"); de.origin = "BER"; de.destination = "BCN"; de.travel = local(2026, 11, 8)
+        XCTAssertEqual(try XCTUnwrap(de.limit()).kind, .german)
+        XCTAssertEqual(DayKey.string(try XCTUnwrap(de.limit()).date), "2029-12-31")
+        let pl = CaseFile(kind: .flight, counterparty: "LOT"); pl.origin = "WAW"; pl.destination = "LIS"; pl.travel = local(2026, 11, 8)
+        let abroad = try XCTUnwrap(pl.limit())
+        XCTAssertEqual(abroad.kind, .abroad)
+        XCTAssertLessThan(abroad.remindAt, local(2027, 11, 8), "Erinnerung vor Ablauf eines Jahres")
+        let new = CaseFile(kind: .flight, counterparty: "Lufthansa"); new.travel = local(2027, 10, 23)
+        XCTAssertEqual(try XCTUnwrap(new.limit()).kind, .ninemonths)
+        XCTAssertEqual(DayKey.string(try XCTUnwrap(new.limit()).date), "2028-07-23")
+        XCTAssertNil(CaseFile(kind: .proceeding, counterparty: "X").limit())
+    }
+
+    func testOldFlightIsMarkedAsProbablyExpired() throws {
+        var input = CheckInput()
+        input.carrier = "LH"; input.from = "FRA"; input.to = "LIS"; input.date = day(2020, 6, 1); input.delayMinutes = 300; input.cause = .airlineFault
+        let r = try XCTUnwrap(input.assess(now: day(2026, 12, 24), calendar: cal))
+        XCTAssertEqual(r.verdict, .uncertain)
+        XCTAssertEqual(r.reasonKeys.first, "why.flight.expired")
+        input.date = day(2026, 6, 1)
+        XCTAssertEqual(input.assess(now: day(2026, 12, 24), calendar: cal)?.verdict, .likely)
+    }
+
+    func testLimitationReminderAlsoAfterLetterWasSent() {
+        let c = CaseFile(kind: .flight, counterparty: "Lufthansa"); c.origin = "FRA"; c.destination = "LIS"
+        c.travel = day(2026, 11, 8)
+        c.markSent(day(2026, 11, 14))
+        XCTAssertTrue(ReminderPlanner.plans(cases: [c], calendar: cal).contains { $0.id.hasPrefix("restitu.lim.") })
+        let rail = CaseFile(kind: .rail, counterparty: "DB"); rail.travel = day(2026, 11, 8)
+        XCTAssertEqual(ReminderPlanner.plans(cases: [rail], calendar: cal).count, 1)
+        rail.markSent(day(2026, 11, 10))
+        XCTAssertFalse(ReminderPlanner.plans(cases: [rail], calendar: cal).contains { $0.id.hasPrefix("restitu.lim.") })
+    }
+
+    // MARK: M4 Annullierung und Nichtbeförderung
+
+    func testReroutedCancellation() {
+        XCTAssertEqual(flight(.cancellation, notice: 0, reroute: .offered(earlier: 0, later: 60)).reasonKeys, ["why.flight.rerouteClose"])
+        // Unter 7 Tagen, 2:30 h später: Anspruch, aber halbiert (bis 3 Stunden bei 400 €).
+        XCTAssertEqual(flight(.cancellation, notice: 0, reroute: .offered(earlier: 0, later: 150)).high, 200)
+        XCTAssertEqual(flight(.cancellation, notice: 0, reroute: .offered(earlier: 0, later: 300)).high, 400)
+        XCTAssertEqual(flight(.cancellation, notice: 7, reroute: .offered(earlier: 120, later: 239)).verdict, .unlikely)
+        XCTAssertEqual(flight(.cancellation, notice: 7, reroute: .offered(earlier: 121, later: 60)).verdict, .likely)
+        XCTAssertEqual(flight(.cancellation, notice: 7).high, 400)
+        XCTAssertEqual(flight(.cancellation, notice: 14, reroute: .offered(earlier: 0, later: 600)).verdict, .unlikely)
+        let open = flight(.cancellation, notice: 0, reroute: .unknown)
+        XCTAssertEqual(open.verdict, .uncertain); XCTAssertEqual(open.high, 400)
+    }
+
+    func testDeniedBoardingIgnoresCause() {
+        for cause in Cause.allCases {
+            let r = flight(.deniedBoarding, cause: cause)
+            XCTAssertEqual(r.verdict, .likely, cause.rawValue); XCTAssertEqual(r.low, 400, cause.rawValue)
+        }
+    }
+
+    func testCertaintyTextNeverSaysMetForUnlikely() {
+        XCTAssertEqual(flight(.delay, delay: 60).certaintyKey, "certainty.notMet")
+        XCTAssertEqual(flight(.delay, delay: 220).certaintyKey, "certainty.high")
+    }
+
+    // MARK: M18 Neues Recht
+
+    func testLawChangesOnTravelDay() throws {
+        XCTAssertEqual(FlightLaw.on("2027-10-22"), .eu2004)
+        XCTAssertEqual(FlightLaw.on("2027-10-23"), .eu2026)
+        var input = CheckInput()
+        input.carrier = "LH"; input.from = "FRA"; input.to = "LIS"; input.delayMinutes = 220; input.cause = .airlineFault
+        input.date = day(2027, 10, 22)
+        let old = try XCTUnwrap(input.assess(now: day(2027, 11, 1), calendar: cal))
+        XCTAssertEqual(old.high, 400); XCTAssertEqual(old.sourceKey, "src.eu261")
+        input.date = day(2027, 10, 23)
+        let new = try XCTUnwrap(input.assess(now: day(2027, 11, 1), calendar: cal))
+        XCTAssertEqual(new.high, 200); XCTAssertEqual(new.sourceKey, "src.eu2026")
+        XCTAssertEqual(flight(.delay, delay: 180, law: .eu2026).verdict, .unlikely, "neu: mehr als drei Stunden")
+    }
+
+    // MARK: M6 Flughäfen und Gesellschaften
+
+    func testAirportListIsComplete() throws {
+        XCTAssertGreaterThan(Airports.all.count, 3500)
+        for code in ["SIN", "EWR", "DTM", "FMM", "IBZ", "KGS"] { XCTAssertNotNil(Airports.find(code), code) }
+        XCTAssertFalse(try XCTUnwrap(Airports.find("LHR")).inScope)
+        XCTAssertTrue(try XCTUnwrap(Airports.find("ZRH")).inScope)
+        XCTAssertTrue(try XCTUnwrap(Airports.find("RUN")).inScope)
+        XCTAssertEqual(Airports.search("münchen").first?.code, "MUC")
+        XCTAssertEqual(Airports.search("Munich").first?.code, "MUC")
+        XCTAssertEqual(Airports.search("sin").first?.code, "SIN")
+        XCTAssertTrue(Airports.search("x").isEmpty)
+        var input = CheckInput()
+        input.carrier = "SQ"; input.from = "FRA"; input.to = "SIN"; input.delayMinutes = 300
+        XCTAssertEqual(input.assess()?.high, 600)
+    }
+
+    func testUnknownCarrierIsAskedNotRejected() throws {
+        XCTAssertEqual(Carriers.scope("QS"), true)
+        XCTAssertEqual(Carriers.scope("Transavia"), true)
+        XCTAssertEqual(Carriers.scope("Volotea"), true)
+        XCTAssertEqual(Carriers.scope("RK"), false)
+        XCTAssertNil(Carriers.scope("JU"))
+        XCTAssertNil(Carriers.scope("easyJet"))
+        var input = CheckInput()
+        input.carrier = "Unbekannt Air"; input.from = "HRG"; input.to = "PRG"; input.delayMinutes = 300
+        XCTAssertEqual(input.missing, [.carrierEU])
+        input.carrierEU = .unknown
+        let open = try XCTUnwrap(input.assess())
+        XCTAssertEqual(open.verdict, .uncertain); XCTAssertEqual(open.high, 400)
+        input.carrierEU = .yes
+        XCTAssertEqual(input.assess()?.verdict, .likely)
+        input.carrierEU = .no
+        XCTAssertEqual(input.assess()?.reasonKeys, ["why.flight.outOfScope"])
+    }
+
+    func testUnknownPlaceGivesRange() {
+        let r = FlightRules.assess(FlightCase(distanceKm: 5000, departsInScope: true, arrivesInScope: nil, carrierInScope: true, disruption: .delay,
+                                              arrivalDelayMinutes: 300, noticeDays: nil, cause: .airlineFault))
+        XCTAssertEqual(r.low, 400); XCTAssertEqual(r.high, 600)
+    }
+
+    // MARK: M7, M20 Bahn und Bus
+
+    func testRailTicketKinds() {
+        let back = RailRules.assess(RailCase(ticketPrice: 100, arrivalDelayMinutes: 70, ticket: .returnTrip))
+        XCTAssertEqual(back.high, 12.5)
+        XCTAssertTrue(back.reasonKeys.contains("why.rail.return"))
+        let season = RailRules.assess(RailCase(ticketPrice: 63, arrivalDelayMinutes: 70, ticket: .season))
+        XCTAssertEqual(season.high, 1.5)
+        XCTAssertTrue(season.reasonKeys.contains("why.rail.collect"))
+        XCTAssertFalse(season.canClaim, "unter 4 € erst sammeln")
+        XCTAssertTrue(RailRules.assess(RailCase(ticketPrice: 0, arrivalDelayMinutes: 70, ticket: .season, seasonRate: .long2)).canClaim)
+        XCTAssertEqual(RailRules.assess(RailCase(ticketPrice: 0, arrivalDelayMinutes: 30, ticket: .season)).verdict, .uncertain)
+        let cancelled = RailRules.assess(RailCase(ticketPrice: 50, arrivalDelayMinutes: 0, cancelled: true))
+        XCTAssertNotEqual(cancelled.verdict, .unlikely)
+        XCTAssertTrue(cancelled.reasonKeys.contains("why.rail.refund"))
+    }
+
+    func testBusOverbookingAndOpenAnswers() throws {
+        var input = CheckInput()
+        input.mode = .bus; input.ticketPrice = 40; input.disruption = .deniedBoarding
+        XCTAssertEqual(input.missing, [.busLong, .choice])
+        input.busLong = .yes; input.choiceOffered = .no
+        XCTAssertEqual(input.assess()?.low, 20)
+        input.choiceOffered = .unknown
+        XCTAssertEqual(input.assess()?.verdict, .uncertain)
+        input.busLong = .no
+        XCTAssertEqual(input.assess()?.reasonKeys, ["why.bus.under250"])
+        XCTAssertEqual(CheckInput.disruptions(for: .rail), [.delay, .cancellation])
+    }
+
+    func testLateGroundClaimStaysOpen() {
+        var input = CheckInput()
+        input.mode = .rail; input.ticketPrice = 80; input.delayMinutes = 130; input.date = day(2026, 6, 1)
+        XCTAssertEqual(input.assess(now: day(2026, 12, 24), calendar: cal)?.reasonKeys.first, "why.ground.late")
+    }
+
+    // MARK: M8 Brief
+
+    private func completeCase(_ kind: CaseKind) -> CaseFile {
+        let c = CaseFile(kind: kind, counterparty: kind == .flight ? "Lufthansa" : "FlixBus", reference: kind == .flight ? "LH 1172" : "N42")
+        c.origin = kind == .flight ? "FRA" : "Berlin"; c.destination = kind == .flight ? "LIS" : "Prag"
+        c.travel = local(2026, 11, 14); c.amountHigh = 400; c.amountLow = 400
+        c.passengerName = "Erika Mustermann"; c.address = "Musterweg 1\n60311 Frankfurt"; c.iban = "DE89370400440532013000"
+        c.disruptionRaw = Disruption.delay.rawValue; c.delayMinutes = 220
+        return c
+    }
+
+    func testCompleteLetterHasNoPlaceholdersInAnyLanguage() {
+        for lang in AppLang.codes {
+            inLanguage(lang) {
+                for kind in [CaseKind.flight, .rail, .bus] {
+                    let c = completeCase(kind)
+                    XCTAssertTrue(LetterBuilder.gaps(c).isEmpty)
+                    let text = LetterBuilder.full(c)
+                    for bad in ["[", "%@", "$@", "letter.", "src."] { XCTAssertFalse(text.contains(bad), "\(lang) \(kind): \(text)") }
+                    XCTAssertTrue(text.contains("DE89 3704 0044 0532 0130 00"), lang)
+                    XCTAssertTrue(text.contains("Erika Mustermann"), lang)
+                }
+            }
+        }
+    }
+
+    func testLetterGaps() {
+        let c = CaseFile(kind: .flight, counterparty: "Lufthansa", reference: "LH")
+        XCTAssertEqual(LetterBuilder.gaps(c), [.name, .address, .number, .date, .route, .what])
+        let full = completeCase(.flight)
+        full.iban = "DE00123"
+        XCTAssertEqual(LetterBuilder.gaps(full), [.iban])
+        full.iban = ""
+        XCTAssertTrue(LetterBuilder.gaps(full).isEmpty, "ohne IBAN geht es auch")
+        full.persons = 2
+        XCTAssertEqual(LetterBuilder.gaps(full), [.companions])
+    }
+
+    func testBusLetterNamesWhatHappened() {
+        inLanguage("de") {
+            let c = completeCase(.bus)
+            c.disruptionRaw = Disruption.cancellation.rawValue
+            XCTAssertTrue(LetterBuilder.full(c).contains("Die Fahrt fiel aus."))
+            XCTAssertFalse(LetterBuilder.full(c).contains("Ankunft"))
+            c.disruptionRaw = Disruption.deniedBoarding.rawValue
+            XCTAssertTrue(LetterBuilder.full(c).contains("überbucht"))
+        }
+    }
+
+    func testAmountCountsAllTravellers() {
+        let c = completeCase(.flight)
+        c.persons = 3; c.coTravellers = "Max Mustermann\nMia Mustermann"
+        XCTAssertEqual(c.claimAmount, 1200)
+        XCTAssertTrue(LetterBuilder.full(c).contains("Max Mustermann, Mia Mustermann"))
+        let rail = completeCase(.rail); rail.persons = 3
+        XCTAssertEqual(rail.claimAmount, 400, "bei der Bahn zählt der Fahrpreis")
+    }
+
+    func testIBANChecksum() {
+        XCTAssertTrue(IBAN.isValid("de89 3704 0044 0532 0130 00"))
+        XCTAssertFalse(IBAN.isValid("DE89370400440532013001"))
+        XCTAssertFalse(IBAN.isValid("DE8937040044053201300"))
+        XCTAssertTrue(IBAN.isValid("NL91ABNA0417164300"))
+        XCTAssertEqual(IBAN.grouped("NL91ABNA0417164300"), "NL91 ABNA 0417 1643 00")
+    }
+
+    func testSentLetterIsKept() {
+        let c = completeCase(.flight)
+        StepDateSheet.apply(.markSent, to: c, on: local(2026, 12, 1))
+        XCTAssertEqual(c.stage, .waitingFirst)
+        let sent = c.letterText
+        XCTAssertTrue(sent.contains("Erika Mustermann"))
+        c.passengerName = "Anders"
+        XCTAssertEqual(c.letterText, sent)
+    }
+
+    func testPrefillOnlyForTheSamePerson() {
+        let old = completeCase(.flight)
+        let empty = CaseFile(kind: .rail, counterparty: "DB")
+        Ledger.prefill(empty, from: [old])
+        XCTAssertEqual(empty.passengerName, "Erika Mustermann"); XCTAssertEqual(empty.iban, old.iban)
+        let other = CaseFile(kind: .flight, counterparty: "LH"); other.passengerName = "Max Muster"
+        Ledger.prefill(other, from: [old])
+        XCTAssertTrue(other.iban.isEmpty); XCTAssertTrue(other.address.isEmpty)
+    }
+
+    // MARK: M9 Schlichtung
+
+    func testConciliationOnlyAfterTwoMonths() {
+        XCTAssertEqual(DayKey.string(Deadlines.conciliationEarliest(sent: day(2026, 12, 24), calendar: cal), calendar: cal), "2027-02-25")
+        let c = CaseFile(kind: .flight, counterparty: "Lufthansa")
+        c.markSent(local(2026, 12, 24)); c.markReminded(local(2027, 1, 24))
+        XCTAssertEqual(CaseFlow.actions(c, now: local(2027, 2, 24)), [.paid, .rejected])
+        XCTAssertEqual(CaseFlow.actions(c, now: local(2027, 2, 25)).first, .conciliation)
+        c.markRejected(local(2027, 1, 28))
+        XCTAssertTrue(CaseFlow.canConciliate(c, now: local(2027, 1, 28)), "nach einer Absage sofort")
+        XCTAssertEqual(CaseFlow.actions(c), [.conciliation, .conciliationLink, .paid])
+        let abroad = CaseFile(kind: .flight, counterparty: "LOT"); abroad.origin = "WAW"; abroad.destination = "LIS"
+        abroad.markRejected()
+        XCTAssertTrue(CaseFlow.actions(abroad).contains(.conciliationAbroad))
+    }
+
+    func testSecondReminderWaitsForConciliation() throws {
+        let c = CaseFile(kind: .flight, counterparty: "Lufthansa")
+        c.markSent(day(2026, 12, 24)); c.markReminded(day(2027, 1, 24))
+        let plan = try XCTUnwrap(ReminderPlanner.plans(cases: [c], calendar: cal).first { $0.id.hasPrefix("restitu.due.") })
+        XCTAssertEqual(DayKey.string(plan.date, calendar: cal), "2027-02-25")
+    }
+
+    // MARK: M10 Löschen
+
+    func testDeleteRemovesOwnNotificationsAndSettings() throws {
+        XCTAssertEqual(ReminderPlanner.own(["restitu.due.1", "core.trial", "restitu.lim.2"]), ["restitu.due.1", "restitu.lim.2"])
+        let suite = try XCTUnwrap(UserDefaults(suiteName: "restitu.test.reset"))
+        for key in [Prefs.focusKey, Prefs.remindersKey, Prefs.appearanceKey, AppLang.key] { suite.set("x", forKey: key) }
+        Prefs.reset(suite)
+        for key in [Prefs.focusKey, Prefs.remindersKey, Prefs.appearanceKey, AppLang.key] { XCTAssertNil(suite.object(forKey: key), key) }
+    }
+
+    // MARK: M11, M12, M25, M26
+
+    func testTravelDayIsTheSameInEveryTimeZone() {
+        var ny = Calendar(identifier: .gregorian); ny.timeZone = TimeZone(identifier: "America/New_York")!
+        let berlinDay = DayKey.string(cal.date(from: DateComponents(year: 2027, month: 1, day: 1))!, calendar: cal)
+        XCTAssertEqual(berlinDay, "2027-01-01")
+        let there = DayKey.date(berlinDay, calendar: ny)!
+        XCTAssertEqual(ny.component(.year, from: there), 2027)
+        XCTAssertEqual(ny.component(.year, from: Deadlines.limitation(travel: there, calendar: ny)), 2030)
+        XCTAssertNil(DayKey.date(""))
+    }
+
+    func testEveryStepCanBeUndone() {
+        let c = CaseFile(kind: .flight, counterparty: "Lufthansa")
+        XCTAssertNil(c.previousStage)
+        c.markSent(); c.markReminded(); c.markConciliation(); c.markPaid(amount: 400)
+        for expected in [Deadlines.Stage.conciliation, .waitingSecond, .waitingFirst, .draft] {
+            c.stepBack()
+            XCTAssertEqual(c.stage, expected)
+        }
+        XCTAssertNil(c.paidAt); XCTAssertNil(c.sentAt); XCTAssertEqual(c.paidAmount, 0)
+        c.markSent(); c.markRejected(); c.stepBack()
+        XCTAssertEqual(c.stage, .waitingFirst); XCTAssertNil(c.rejectedAt)
+        let p = CaseFile(kind: .proceeding, counterparty: "X")
+        p.markRegistered(); p.markRejected(); p.stepBack()
+        XCTAssertEqual(p.stage, .registered)
+        p.stepBack()
+        XCTAssertEqual(p.stage, .draft)
+    }
+
+    func testBackupRoundTrip() throws {
+        let c = completeCase(.flight)
+        c.markSent(local(2026, 12, 1)); c.letterText = "Text"
+        let records = try XCTUnwrap(BackupDocument.read(BackupDocument(cases: [c]).data))
+        let copy = try XCTUnwrap(records.first).makeCase()
+        XCTAssertEqual(copy.uuid, c.uuid); XCTAssertEqual(copy.stage, .waitingFirst); XCTAssertEqual(copy.travelDay, "2026-11-14")
+        XCTAssertEqual(copy.iban, c.iban); XCTAssertEqual(copy.letterText, "Text"); XCTAssertEqual(copy.delayMinutes, 220)
+        XCTAssertNil(BackupDocument.read(Data("{\"app\":\"Andere\",\"version\":1,\"cases\":[]}".utf8)))
+    }
+
+    func testYearsForTheFilesScreen() {
+        let a = CaseFile(kind: .rail, counterparty: "DB"); a.markPaid(amount: 20, day(2025, 6, 1))
+        XCTAssertEqual(Ledger.years([a], now: day(2027, 1, 2), calendar: cal), [2027, 2025])
+    }
+
+    // MARK: Eingabe, Texte, Bezahlseite
+
+    func testAmountAndDurationParsing() {
+        let de = Locale(identifier: "de"), en = Locale(identifier: "en")
+        XCTAssertEqual(AmountField.parse("89,90 €", locale: de), 89.9, accuracy: 0.001)
+        XCTAssertEqual(AmountField.parse("1.250,50", locale: de), 1250.5, accuracy: 0.001)
+        XCTAssertEqual(AmountField.parse("1.250", locale: de), 1250, accuracy: 0.001)
+        XCTAssertEqual(AmountField.parse("89.90", locale: en), 89.9, accuracy: 0.001)
+        XCTAssertEqual(AmountField.parse("", locale: de), 0)
+        XCTAssertEqual(DurationField.total(hours: "2", minutes: "59"), 179)
+        XCTAssertEqual(DurationField.total(hours: "", minutes: "75"), 75)
+        XCTAssertNil(DurationField.total(hours: "", minutes: ""))
+    }
+
+    func testTurnLineFollowsTheDeadline() {
+        let c = CaseFile(kind: .flight, counterparty: "Lufthansa")
+        XCTAssertTrue(TurnLine.isYours(c))
+        c.markSent(local(2026, 12, 1))
+        XCTAssertFalse(TurnLine.isYours(c, now: local(2026, 12, 10)))
+        XCTAssertTrue(TurnLine.isYours(c, now: local(2027, 1, 5)))
+    }
+
+    func testTrialNotificationNamesTheWayOut() {
+        for lang in ["de", "es", "it", "nl", "pl"] {
+            let text = CoreTextsFormal.texts(for: lang)["trial.notification"] ?? ""
+            XCTAssertTrue(text.contains("24") && text.contains("iPhone"), "\(lang): \(text)")
+            for word in ["morgen", "mañana", "domani", "jutro"] { XCTAssertFalse(text.contains(word), "\(lang): \(text)") }
+        }
+    }
+
+    func testPaywallShowsOnlyRealBenefits() {
+        inLanguage("de") {
+            let content = AppRecipe.paywall
+            XCTAssertEqual(content.bars.count, 2)
+            XCTAssertEqual(content.bars[0].fraction, 0.7, accuracy: 0.001)
+            XCTAssertFalse(content.benefits.contains { $0.text.contains("Erinnerung") }, "Erinnerungen sind gratis")
+            XCTAssertTrue((content.freeNote ?? "").contains("Erinnerungen"))
+        }
+        XCTAssertFalse(AppRecipe.config.usesAI)
+    }
+
+    func testProceedingsNameGermanyInAllLanguages() {
+        let names = ["de": "Deutschland", "en": "German", "fr": "Allemagne", "es": "Alemania", "it": "Germania", "pt": "Alemanha", "nl": "Duitsland", "pl": "Niemiec"]
+        for (lang, name) in names { inLanguage(lang) { XCTAssertTrue(T("proc.intro").contains(name), lang) } }
+    }
+}

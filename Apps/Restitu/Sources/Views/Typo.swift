@@ -24,10 +24,19 @@ enum Typo {
         make(size, .light, style, rounded: true).monospacedDigit()
     }
 
+    /// Für Leiste, Fristband und Monatsnamen: wächst nur wenig mit, der Platz ist fest.
+    static func fixed(_ size: CGFloat, _ weight: Font.Weight = .regular, max: CGFloat) -> Font {
+        let font = UIFont.systemFont(ofSize: size, weight: uiWeight(weight))
+        return Font(UIFontMetrics(forTextStyle: .caption1).scaledFont(for: font, maximumPointSize: max))
+    }
+
     private static func make(_ size: CGFloat, _ weight: Font.Weight, _ style: Font.TextStyle, rounded: Bool) -> Font {
         var font = UIFont.systemFont(ofSize: size, weight: uiWeight(weight))
         if rounded, let d = font.fontDescriptor.withDesign(.rounded) { font = UIFont(descriptor: d, size: size) }
-        return Font(UIFontMetrics(forTextStyle: uiStyle(style)).scaledFont(for: font))
+        // Große Titel und Beträge wachsen nur bis zu einer Grenze: Bei größter Schrift bliebe sonst ein Wort je Zeile.
+        // Fließtext wächst bis zum 2,6-Fachen, also mit jeder Stufe der Bedienungshilfen.
+        let limit = size >= 26 ? max(size * 1.5, 52) : size * 2.6
+        return Font(UIFontMetrics(forTextStyle: uiStyle(style)).scaledFont(for: font, maximumPointSize: limit))
     }
 
     private static func uiWeight(_ w: Font.Weight) -> UIFont.Weight {

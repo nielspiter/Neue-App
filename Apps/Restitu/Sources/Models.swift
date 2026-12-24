@@ -51,6 +51,22 @@ final class CaseFile {
     /// Bei Verbandsverfahren: Tag der Anmeldung im Register (vom Nutzer bestätigt).
     var registeredAt: Date?
     var notes: String = ""
+    // Seit 24.12.2026, alle mit Vorgabe (ältere Akten bleiben lesbar):
+    /// Reisetag als „JJJJ-MM-TT“: derselbe Tag in jeder Zeitzone.
+    var travelDay: String = ""
+    /// Umsteigen über, z. B. „MUC“.
+    var via: String = ""
+    var disruptionRaw: String = ""
+    var delayMinutes: Int?
+    var ticketPrice: Double = 0
+    var ticketKindRaw: String = ""
+    /// Reisende einschließlich der eigenen Person (nur Flug: der Betrag gilt je Person) und Namen der übrigen.
+    var persons: Int = 1
+    var coTravellers: String = ""
+    var iban: String = ""
+    /// Wortlaut, wie er verschickt wurde.
+    var letterText: String = ""
+    var reminderText: String = ""
 
     init(kind: CaseKind, counterparty: String, reference: String = "", createdAt: Date = .now) {
         self.kindRaw = kind.rawValue
@@ -74,8 +90,40 @@ final class CaseFile {
         set { reasonKeysRaw = newValue.joined(separator: "|") }
     }
 
-    /// Betrag, um den es geht (obere Grenze der Spanne; bei festem Betrag dieser).
-    var claimAmount: Double { amountHigh }
+    /// Betrag, um den es geht (obere Grenze der Spanne; bei festem Betrag dieser), beim Flug für alle Reisenden zusammen.
+    var claimAmount: Double { kind == .flight ? amountHigh * Double(max(persons, 1)) : amountHigh }
+
+    /// Reisetag (Mittag). Neue Akten speichern den Tag als Text; ältere nur den Zeitpunkt.
+    var travel: Date? {
+        get { DayKey.date(travelDay) ?? travelDate }
+        set {
+            travelDate = newValue
+            travelDay = newValue.map { DayKey.string($0) } ?? ""
+        }
+    }
+
+    /// Was passiert ist; bei älteren Akten aus den Gründen der Prüfung.
+    var disruption: Disruption? {
+        if let d = Disruption(rawValue: disruptionRaw) { return d }
+        if reasonKeys.contains("why.flight.denied") { return .deniedBoarding }
+        if reasonKeys.contains(where: { $0.hasPrefix("why.flight.cancel") || $0 == "why.flight.notice14" }) { return .cancellation }
+        if reasonKeys.contains("why.flight.over3h") || (kind == .rail && !reasonKeys.isEmpty) { return .delay }
+        return nil
+    }
+
+    var ticketKind: TicketKind { TicketKind(rawValue: ticketKindRaw) ?? .single }
+
+    /// Bezug zu Deutschland: Flug von oder nach Deutschland oder deutsche Gesellschaft; Bahn/Bus mit bekanntem deutschem Unternehmen.
+    var isGerman: Bool {
+        switch kind {
+        case .proceeding: return true
+        case .flight:
+            return Airports.find(origin)?.country == "DE" || Airports.find(destination)?.country == "DE" || Carriers.isGerman(counterparty)
+        case .rail, .bus:
+            let name = Airports.fold(counterparty)
+            return name == "db" || ["deutsche bahn", "db ", "flix"].contains { name.hasPrefix($0) }
+        }
+    }
 
     var isOpen: Bool { stage != .paid && stage != .rejected }
 
@@ -99,8 +147,38 @@ final class CaseFile {
         kind == .proceeding && !reference.isEmpty ? reference : title
     }
 
-    /// Spätester Tag, an dem der Anspruch noch geltend gemacht werden kann.
-    var limitation: Date? { travelDate.map { Deadlines.limitation(travel: $0) } }
+    /// Wie lange man fordern kann, je nach Verkehrsmittel und Reisetag.
+    struct Limit: Equatable {
+        /// `case.limit.<key>` und `remind.limit.<key>`.
+        enum Kind: String { case german, abroad, ninemonths, rail, bus }
+        let kind: Kind
+        let date: Date
+        /// Tag der Erinnerung.
+        let remindAt: Date
+    }
+
+    func limit(calendar: Calendar = .current) -> Limit? {
+        guard kind != .proceeding, let travel = DayKey.date(travelDay, calendar: calendar) ?? travelDate else { return nil }
+        func before(_ date: Date, _ days: Int) -> Date { calendar.date(byAdding: .day, value: -days, to: date) ?? date }
+        if kind != .flight {
+            let date = Deadlines.groundLimit(travel: travel, calendar: calendar)
+            return Limit(kind: kind == .rail ? .rail : .bus, date: date, remindAt: before(date, 14))
+        }
+        if FlightLaw.on(DayKey.string(travel, calendar: calendar)) == .eu2026 {
+            let date = Deadlines.newFlightLimit(travel: travel, calendar: calendar)
+            return Limit(kind: .ninemonths, date: date, remindAt: before(date, 30))
+        }
+        let date = Deadlines.limitation(travel: travel, calendar: calendar)
+        if isGerman { return Limit(kind: .german, date: date, remindAt: before(date, 60)) }
+        // Anderes Land: In manchen Staaten verfällt der Anspruch schon nach etwa einem Jahr. Darum nach 300 Tagen erinnern.
+        return Limit(kind: .abroad, date: date, remindAt: calendar.date(byAdding: .day, value: 300, to: travel) ?? date)
+    }
+
+    /// Ab wann die Schlichtung möglich ist: nach einer Absage sofort, ohne Antwort nach mehr als zwei Monaten.
+    var conciliationFrom: Date? {
+        if rejectedAt != nil { return rejectedAt }
+        return sentAt.map { Deadlines.conciliationEarliest(sent: $0) }
+    }
 
     // MARK: Schritte (eine Stelle für alle Bildschirme)
 
@@ -150,11 +228,43 @@ final class CaseFile {
         rejectedAt = date
         stage = .rejected
     }
+
+    /// Welcher Stand vor dem jetzigen lag (nil = nichts zurückzunehmen).
+    var previousStage: Deadlines.Stage? {
+        func open() -> Deadlines.Stage {
+            if kind == .proceeding { return registeredAt == nil ? .draft : .registered }
+            if conciliationAt != nil { return .conciliation }
+            if remindedAt != nil { return .waitingSecond }
+            return sentAt == nil ? .draft : .waitingFirst
+        }
+        switch stage {
+        case .draft: return nil
+        case .waitingFirst, .registered: return .draft
+        case .waitingSecond: return .waitingFirst
+        case .conciliation: return rejectedAt != nil ? .rejected : remindedAt != nil ? .waitingSecond : sentAt != nil ? .waitingFirst : .draft
+        case .rejected, .paid: return stage == .paid && rejectedAt != nil && conciliationAt == nil ? .rejected : open()
+        }
+    }
+
+    /// Nimmt den letzten Schritt zurück (vertippt, zu früh, doch noch offen). Der Brieftext bleibt erhalten.
+    func stepBack() {
+        guard let previous = previousStage else { return }
+        switch stage {
+        case .draft: return
+        case .waitingFirst: sentAt = nil
+        case .registered: registeredAt = nil; sentAt = nil
+        case .waitingSecond: remindedAt = nil
+        case .conciliation: conciliationAt = nil
+        case .rejected: rejectedAt = nil
+        case .paid: paidAt = nil; paidAmount = 0
+        }
+        stage = previous
+    }
 }
 
 /// Was man in einer Akte als Nächstes tun kann (eine Stelle für Bildschirm und Tests). Das erste Element ist der Hauptknopf.
 enum CaseAction: String, Equatable {
-    case letter, markSent, remind, markReminded, paid, rejected, conciliation, conciliationLink
+    case letter, markSent, remind, markReminded, paid, rejected, conciliation, conciliationLink, conciliationAbroad
     case openRegister, markRegistered, proceedingEnded
 }
 
@@ -164,6 +274,15 @@ enum CaseFlow {
         guard let d = c.activeDeadline else { return false }
         return Deadlines.daysLeft(until: d, now: now) < 0
     }
+
+    /// Ohne Antwort erst nach mehr als zwei Monaten (§ 57b Abs. 2 LuftVG).
+    static func canConciliate(_ c: CaseFile, now: Date = .now) -> Bool {
+        guard let from = c.conciliationFrom else { return false }
+        return Deadlines.daysLeft(until: from, now: now) <= 0
+    }
+
+    /// Deutsche Schlichtungsstelle nur bei Bezug zu Deutschland, sonst die Übersicht der EU.
+    private static func link(_ c: CaseFile) -> CaseAction { c.isGerman ? .conciliationLink : .conciliationAbroad }
 
     static func actions(_ c: CaseFile, now: Date = .now) -> [CaseAction] {
         if c.kind == .proceeding {
@@ -178,9 +297,9 @@ enum CaseFlow {
         case .draft: return [.letter, .markSent]
         // Auch nach Fristende kann das Geld noch kommen oder eine Absage: Akte bleibt abschließbar.
         case .waitingFirst: return overdue ? [.remind, .markReminded, .paid, .rejected] : [.paid, .rejected]
-        case .waitingSecond: return overdue ? [.conciliation, .conciliationLink, .paid, .rejected] : [.paid, .rejected]
-        case .conciliation: return [.paid, .conciliationLink]
-        case .rejected: return [.conciliation]
+        case .waitingSecond: return overdue && canConciliate(c, now: now) ? [.conciliation, link(c), .paid, .rejected] : [.paid, .rejected]
+        case .conciliation: return [.paid, link(c), .rejected]
+        case .rejected: return [.conciliation, link(c), .paid]
         case .registered: return [.paid, .rejected]
         case .paid: return []
         }
@@ -202,6 +321,24 @@ enum Ledger {
             guard c.stage == .paid, let d = c.paidAt else { return false }
             return calendar.component(.year, from: d) == year
         }.reduce(0) { $0 + $1.paidAmount }
+    }
+
+    /// Jahre mit Auszahlungen und das laufende Jahr, neuestes zuerst.
+    static func years(_ cases: [CaseFile], now: Date = .now, calendar: Calendar = .current) -> [Int] {
+        let paid = cases.filter { $0.stage == .paid }.compactMap(\.paidAt).map { calendar.component(.year, from: $0) }
+        return Array(Set(paid + [calendar.component(.year, from: now)])).sorted(by: >)
+    }
+
+    /// Eigene Angaben aus der letzten Akte (Name, Anschrift, IBAN), damit man sie nur einmal eintippt.
+    static func prefill(_ c: CaseFile, from cases: [CaseFile]) {
+        let earlier = cases.filter { $0 !== c }.sorted { $0.createdAt > $1.createdAt }
+        guard let own = earlier.first(where: { !$0.address.isEmpty && !$0.passengerName.isEmpty }) else { return }
+        // Bordkarte einer anderen Person: deren Name bleibt, fremde Kontodaten kommen nicht dazu.
+        let same = c.passengerName.isEmpty || Airports.fold(c.passengerName) == Airports.fold(own.passengerName)
+        guard same else { return }
+        if c.passengerName.isEmpty { c.passengerName = own.passengerName }
+        if c.address.isEmpty { c.address = own.address }
+        if c.iban.isEmpty { c.iban = earlier.first(where: { $0.passengerName == own.passengerName && !$0.iban.isEmpty })?.iban ?? "" }
     }
 
     /// Offene Akten mit laufender Frist, die früheste zuerst.

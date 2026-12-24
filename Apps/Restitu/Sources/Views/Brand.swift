@@ -1,5 +1,87 @@
 import SwiftUI
 
+/// Der heutige Tag (0 Uhr). RootView setzt ihn neu um Mitternacht und bei der Rückkehr in die App; alle Bildschirme, die ihn
+/// lesen, zeichnen sich dann neu („noch 4 Tage“ bleibt nicht über Nacht stehen).
+private struct TodayKey: EnvironmentKey {
+    static var defaultValue: Date { .now }
+}
+
+extension EnvironmentValues {
+    var today: Date {
+        get { self[TodayKey.self] }
+        set { self[TodayKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// Deckt den Streifen unter der Uhr ab, damit gescrollter Text dort nicht durchläuft.
+    func statusBarShield(_ color: Color) -> some View {
+        overlay(alignment: .top) { Color.clear.frame(height: 1).background(color, ignoresSafeAreaEdges: .top) }
+    }
+}
+
+/// „Am Zug“ (Restitu-D1): links „Sie“, rechts die Gegenseite, der Punkt liegt bei dem, der gerade handeln muss.
+struct TurnLine: View {
+    let party: String
+    /// true = Sie sind am Zug.
+    let yours: Bool
+
+    /// Läuft die Frist noch, ist die Gegenseite am Zug; danach (und im Entwurf) Sie.
+    static func isYours(_ c: CaseFile, now: Date = .now) -> Bool {
+        switch c.stage {
+        case .waitingFirst, .waitingSecond: return CaseFlow.isOverdue(c, now: now)
+        case .conciliation, .registered: return false
+        case .draft, .rejected, .paid: return true
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            name(T("turn.you"), on: yours)
+            ZStack(alignment: yours ? .leading : .trailing) {
+                Capsule().fill(Palette.bandOpen).frame(height: 2)
+                Circle().fill(Palette.accent).frame(width: 18, height: 18)
+            }
+            .frame(minWidth: 60)
+            name(party, on: !yours)
+        }
+        .animation(.easeInOut(duration: 0.4), value: yours)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(yours ? T("turn.a11y.you") : T("turn.a11y.party", party))
+        .accessibilityIdentifier("turnLine")
+    }
+
+    private func name(_ text: String, on: Bool) -> some View {
+        Text(text).font(Typo.text(15, on ? .semibold : .regular, .subheadline))
+            .foregroundStyle(on ? Palette.accent : Palette.muted)
+            .lineLimit(2).minimumScaleFactor(0.8)
+    }
+}
+
+/// Bezeichnung und Wert: nebeneinander, bei langen Wörtern oder großer Schrift untereinander.
+struct PairRow: View {
+    let label: String
+    let value: String
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                labelText.lineLimit(1)
+                Spacer(minLength: 0)
+                valueText.lineLimit(1)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                labelText.fixedSize(horizontal: false, vertical: true)
+                valueText.fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var labelText: Text { Text(label).font(Typo.text(15, .regular, .subheadline)).foregroundColor(Palette.muted) }
+    private var valueText: Text { Text(value).font(Typo.text(16, .medium, .body)).foregroundColor(Palette.ink) }
+}
+
 /// Markenzeichen „Fristband“ (Lauf 5 D1): ein Stück je Fristtag (30 bei Frist 1, 14 bei Frist 2), 6 pt hoch, 2 pt Abstand,
 /// Radius 3. Verstrichene Tage dunkel, offene hell; „heute“ als weißer Kreis (12 pt, 2 pt Ring) genau an der Grenze.
 /// Darunter links der Tag des Briefs, rechts das Fristende. Verhältnisgleich: 26 von 30 Tagen = 26 von 30 Stücken.
@@ -57,9 +139,9 @@ struct Fristband: View {
                 let segment = max((w - gap * CGFloat(total - 1)) / CGFloat(total), 1)
                 let cx = min(max(CGFloat(x) * w, 6), w - 6)
                 ZStack(alignment: .topLeading) {
-                    Text(T("band.today")).font(Typo.text(12, .medium, .caption)).foregroundStyle(Palette.subtle)
+                    Text(T("band.today")).font(Typo.fixed(12, .medium, max: 14)).foregroundStyle(Palette.subtle)
                         .fixedSize()
-                        .position(x: min(max(cx, 20), w - 20), y: 7)
+                        .position(x: min(max(cx, 26), w - 26), y: 7)
                     HStack(spacing: gap) {
                         ForEach(0..<total, id: \.self) { i in
                             RoundedRectangle(cornerRadius: 3, style: .continuous)
@@ -75,15 +157,26 @@ struct Fristband: View {
                 }
             }
             .frame(height: 34)
-            HStack {
-                Text(T(isReminder ? "band.reminder" : "band.sent", day(start))).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.subtle)
-                Spacer(minLength: 8)
-                Text(T("band.deadline", day(end))).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.subtle)
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    startLabel.lineLimit(1)
+                    Spacer(minLength: 8)
+                    endLabel.lineLimit(1)
+                }
+                VStack(alignment: .leading, spacing: 2) { startLabel; endLabel }
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Self.a11y(total: total, elapsed: elapsed, end: end, isReminder: isReminder, overdue: overdue))
         .accessibilityIdentifier("fristband")
+    }
+
+    private var startLabel: Text {
+        Text(T(isReminder ? "band.reminder" : "band.sent", day(start))).font(Typo.text(13, .regular, .footnote)).foregroundColor(Palette.subtle)
+    }
+    private var endLabel: Text {
+        Text(T("band.deadline", day(end))).font(Typo.text(13, .regular, .footnote)).foregroundColor(Palette.subtle)
     }
 
     private func day(_ d: Date) -> String {
@@ -112,6 +205,13 @@ struct Staircase: View {
     let values: [Double]
     var month: Int = Calendar.current.component(.month, from: .now)
 
+    /// Monatsname in der Sprache der App (nicht der des iPhones).
+    static func monthName(_ index: Int) -> String {
+        var cal = Calendar(identifier: .gregorian)
+        cal.locale = AppLang.locale
+        return cal.shortStandaloneMonthSymbols[index]
+    }
+
     var body: some View {
         let top = max(values.max() ?? 0, 1)
         GeometryReader { geo in
@@ -128,7 +228,7 @@ struct Staircase: View {
                 .stroke(Palette.accent, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                 Rectangle().fill(Palette.line).frame(height: 1).offset(y: h)
                 ForEach([0, 3, 6, 9], id: \.self) { m in
-                    Text(Calendar.current.shortMonthSymbols[m]).font(Typo.text(12, .regular, .caption))
+                    Text(Self.monthName(m)).font(Typo.fixed(12, max: 15))
                         .foregroundStyle(Palette.muted).offset(x: CGFloat(m) * step, y: h + 3)
                 }
             }
@@ -171,8 +271,9 @@ struct MainButton: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 if let symbol { Image(systemName: symbol) }
-                Text(title)
+                Text(title).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.horizontal, 20).padding(.vertical, 10)
             .font(Typo.text(17, .semibold, .headline))
             .foregroundStyle(Palette.onAccent)
             .frame(maxWidth: .infinity, minHeight: 54)
@@ -190,7 +291,10 @@ struct TextLink: View {
     var body: some View {
         Button(action: action) {
             Text(title).font(Typo.text(16, .semibold, .callout)).foregroundStyle(Palette.accent)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
@@ -231,14 +335,16 @@ struct LineRow<Leading: View>: View {
 /// Kopf eines Reiters: Titel links, Datum klein rechts.
 struct ScreenHeader: View {
     let title: String
-    var now: Date = .now
+    @Environment(\.today) private var today
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title).font(Typo.head(32)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-            Spacer()
-            Text(now.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLang.locale)))
-                .font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            Spacer(minLength: 8)
+            Text(today.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLang.locale)))
+                .font(Typo.fixed(14, max: 18)).foregroundStyle(Palette.muted)
+                .lineLimit(1)
         }
         .padding(.top, 8)
     }

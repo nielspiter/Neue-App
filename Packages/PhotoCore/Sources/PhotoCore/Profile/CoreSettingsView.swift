@@ -142,7 +142,7 @@ public struct CoreSettingsView<AppSection: View>: View {
                 }
             }
             if let until = core.purchases.passExpires {
-                Label(L("settings.passUntil", until.formatted(date: .long, time: .omitted)), systemImage: "calendar")
+                Label(L("settings.passUntil", CoreText.longDate(until)), systemImage: "calendar")
                     .font(theme.font(.footnote))
                     .foregroundStyle(.secondary)
             }
@@ -251,21 +251,23 @@ public struct CoreSettingsView<AppSection: View>: View {
             } icon: {
                 Image(systemName: "lock.iphone").foregroundStyle(theme.accent)
             }
-            if core.hasAIConsent {
-                Button {
-                    core.withdrawAIConsent()
-                } label: {
-                    Label(L("settings.consent.withdraw", core.config.aiService.name), systemImage: "hand.raised")
+            if core.config.usesAI {
+                if core.hasAIConsent {
+                    Button {
+                        core.withdrawAIConsent()
+                    } label: {
+                        Label(L("settings.consent.withdraw", core.config.aiService.name), systemImage: "hand.raised")
+                    }
+                } else {
+                    Label(L("settings.consent.none", core.config.aiService.name), systemImage: "hand.raised")
+                        .font(theme.font(.footnote))
+                        .foregroundStyle(.secondary)
                 }
-            } else {
-                Label(L("settings.consent.none", core.config.aiService.name), systemImage: "hand.raised")
-                    .font(theme.font(.footnote))
-                    .foregroundStyle(.secondary)
-            }
-            Button {
-                openURL(core.config.aiService.privacy)
-            } label: {
-                Label(L("consent.privacyOf", core.config.aiService.name), systemImage: "arrow.up.right.square")
+                Button {
+                    openURL(core.config.aiService.privacy)
+                } label: {
+                    Label(L("consent.privacyOf", core.config.aiService.name), systemImage: "arrow.up.right.square")
+                }
             }
             Button(role: .destructive) {
                 confirmDelete = true
