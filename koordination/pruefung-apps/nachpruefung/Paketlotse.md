@@ -346,3 +346,75 @@ In App Store Connect 7 Tage Test nur beim Jahresabo (die allgemeine `docs/EINRIC
 - Abnahme: Jedes Paket ist genau einmal zu sehen, „Bücher für Lena“ steht ganz über der Menüleiste.
 
 **Kleine Beobachtungen ohne Aufgabe:** 5-retouren beginnt mit rund 60 pt Leerraum über dem Betrag, stört aber nicht beim Lesen. 13-klein-start ist blasser als 13-klein-start-fuenf, offenbar mitten in der Einblendung aufgenommen: nur neu fotografieren. Die graue Fläche in 6-kamera ist vermutlich das fehlende Kamerabild des Testgeräts und nicht gewertet.
+
+
+# Paketlotse (Pakuno): Funktionsprüfung Runde 8
+24.12. · `1323db613` gegen `243612e04` · Pfade ab `Apps/Paketlotse/`, V = `Sources/Views/`. Nur Quelltext, Tests, Protokoll und 16 Fotos gelesen, nichts bedient.
+
+**Urteil: BESTANDEN.** Nichts Schweres, nichts Mittleres offen. S2 bis S5 behoben, S1 bis auf einen Randfall. Fünf kleine Punkte (T1 bis T5); **T1 muss vor dem ersten Hochladen erledigt sein.**
+
+## Alte Punkte
+| ID | Stand | Beleg |
+|---|---|---|
+| S1 | im Kern behoben, Randfall offen (T2) | `waehleStand` (`Sources/PaketlotseApp.swift:164-180`) leert Code und Frist, aufgerufen in V`ShipmentDetailView.swift:182`. Rest: aus „Zugestellt“ heraus greift es nicht |
+| S2 | behoben | `platzSatz` (`Sources/Models.swift:233`), direkt unter der Sendungszeile (V`ProfileView.swift:62-67`), Bild 9e |
+| S3 | behoben | `STORE.md:56,92,126,162,198,234,270,306`, `docs/paketlotse/support.html:12` |
+| S4 | behoben | `abholLeer` (`Sources/Models.swift:238`), V`PickupView.swift:69-82` |
+| S5 | behoben | `fieldText` (`Sources/Carriers.swift:192`), V`AddShipmentView.swift:260-267`, Bild 6f. Danach liest der Scanner weiter (`:377`) |
+
+## Offene Punkte
+| ID | Schwere | Befund und Beleg | Lösung |
+|---|---|---|---|
+| T1 | klein, aber Pflicht vor dem Hochladen | **`Resources/PrivacyInfo.xcprivacy:11-21` nennt nur die Einstellungen.** Der Kern liest Datei-Zeitstempel (`Packages/PhotoCore/…/AI/ResultCache.swift:40-41,62-65`) und ist in der App enthalten, auch wenn sie ihn nicht nutzt. Apple kann das beim Hochladen bemängeln (ITMS-91053). War schon vorher so, in Runde 7 nicht genannt; kein Nutzer merkt es | `NSPrivacyAccessedAPICategoryFileTimestamp` mit Grund `C617.1` ergänzen, wie `Apps/GainPlate/Resources/PrivacyInfo.xcprivacy:40-43` |
+| T2 | klein | **Rest von S1:** Eine zugestellte Sendung mit altem Code auf „Unterwegs“ oder „In Zustellung“ gestellt, erscheint wieder unter „Abholen“. `needsPickup` ist bei Zugestelltem immer falsch (`Models.swift:131`), also bleibt der Code stehen (`PaketlotseApp.swift:166`). Nach „Wiederherstellen“ (`:183`) steht der Stand schon auf „Unterwegs“, ihn noch einmal zu wählen tut nichts (V`ShipmentDetailView.swift:168`). Ausweg: „In Zustellung“ wählen oder Code löschen | In `waehleStand` die Bedingung `s.needsPickup \|\| !s.pickupCode.isEmpty`. „Wiederherstellen“: den letzten Stand vor „Zugestellt“ eintragen statt immer „Unterwegs“. Test mit zugestellter Sendung |
+| T3 | klein | **Betrag wird still zu nichts:** „49,95,“ oder „49,,95“ speichert 0 (V`ReturnsView.swift:250`, `Models.swift:256`), das Geld fehlt dann in der Summe. „1,299“ (englische Schreibweise, etwa eingefügt) wird 1,30 (`Models.swift:251-252`). Alt | Lässt sich eine Eingabe nicht lesen: Hinweis unter dem Feld, „Speichern“ gesperrt. Einzelnes Komma mit drei Ziffern dahinter wie beim Punkt als Tausender lesen |
+| T4 | klein | **„Alle Daten löschen“** lässt schon zugestellte Mitteilungen mit Paketnamen in der Mitteilungszentrale stehen (`PaketlotseApp.swift:231-234` entfernt nur geplante). Alt | Zusätzlich `removeDeliveredNotifications` für Kennungen mit `paket.` |
+| T5 | klein | **„Nur auf diesem iPhone gespeichert“** (`me.datasheet.footer`, `docs/paketlotse/privacy.html:7`, `STORE.md:52`): Mit eingeschalteter iCloud-Sicherung liegen die Daten auch dort; im Code ist nichts davon ausgenommen | Ein Satz auf der Datenschutzseite und unter „Was gespeichert wird“, 8 Sprachen |
+
+## Unterschied durchgesehen, in Ordnung
+- **Rückgängig:** Stand, Verlauf, Code und Frist kommen genau zurück. Danach geänderte Namen, Notizen oder Termine bleiben. Ein neuer Eintrag derselben Sendung lässt das Angebot verfallen, das einer anderen bleibt; gelöscht oder „alles gelöscht“: nichts kommt zurück. Mit VoiceOver 20 statt 5 Sekunden.
+- **Band und Fristen:** Band bis 14 Felder (heute mitgezählt), sonst nur der Satz; abgelaufen ebenso. Alle drei Stellen rechnen mit demselben „heute“, neu um Mitternacht, beim Zurückkommen und bei neuer Zeitzone. Ausnahme Neuseeland, Samoa, Tonga wie bekannt.
+- **„Angaben ändern“:** im Menü „…“ nur bei Abholungen, dazu Tippen auf Code oder Band; ohne Code öffnet es gleich das Codefeld. Auf „Abholen“ steht der Knopf weiter sichtbar.
+- **„Heute: n Pakete“:** aufgeklappt jedes Paket genau einmal; bei einem Paket führt der Kopf zur Sendung. Alle Knöpfe haben ein Ziel.
+- **Vorher und nachher verglichen:** keine Funktion verloren. „Bei … ansehen“ ist bei Abholung, zweitem Zustelltag und Zugestelltem jetzt eine Zeile. Datenfelder unverändert, alte Daten lesbar. Gratisgrenze 5 und 2 unverändert, Vorhandenes bleibt nutzbar.
+- **Datenschutz:** kein Aufruf ins Netz in `Sources`, weder Auswertung noch Gerätekennung des Kerns. Hinaus geht nur die Nummer, auf Tippen, im Browser. „Weder gespeichert noch übertragen“ stimmt für die Kamera. Beim Löschen bleibt nur ein innerer Merker (`paket.deadlinesChecked`) ohne Nutzerdaten; die Erinnerung vor Testende bleibt, wie das Abo auch: richtig.
+- **Abo:** „ohne Abo“ steht nirgends im Ladentext, nur „Kein Wochenabo“, das stimmt. Test je Abo aus Apples Angebot (V`Bezahlseite.swift:44,48`), Muster nur beim Jahresabo.
+- **Bedienhilfen:** Code Ziffer für Ziffer, Frist und Resttage werden vorgelesen; Tippflächen mindestens 44; „Bewegung reduzieren“ blendet über. 4 neue Texte in allen 8 Sprachen mit gleichen Platzhaltern. Größte Schrift und SE auf den Bildern ohne Abgeschnittenes.
+
+## Tests und Lauf
+- Testdatei: 168 Zeilen dazu, **keine gelöscht oder geändert**. Alle 80 alten Namen da, 8 neue, zusammen 88. Sie prüfen echte Regeln (Rückgängig samt Verlauf, echte Gratisgrenze, gemessene Bandhöhe). Nicht geprüft: T2, Auf- und Zuklappen, Tastendrücke.
+- **Lauf 51520770028 selbst gelesen:** grün, 88 Tests, 0 Fehler (Auftrag 159224343655), Prüfstand `17729f47d`. App-Ordner `c5d3d992c` und `Packages` `c7631cc2e` sind mit `1323db613` gleich. 42 Testnamen fehlen im gekürzten Protokoll, die Summe passt. Kern-Tests übersprungen (Kern unverändert).
+
+## Nur am iPhone prüfbar
+Gleiten und Überblenden, Bandabriss, VoiceOver nach dem Aufklappen, Menü „…“, „Rückgängig“, Kamera, Einfügen ohne Rückfrage, Mitteilungen, Kauf und Ablauf.
+## Braucht den Inhaber
+In App Store Connect 7 Tage Test nur beim Jahresabo (`docs/EINRICHTUNG.md:68` nennt 3). Wie zuvor: Ja zum App-Symbol, Name, Anschrift und E-Mail auf den Webseiten, P3 echte Etiketten, P5 automatische Abfrage.
+
+## Design Runde 8
+Geprüft: Übersicht aller 94 Bilder, rund 60 davon einzeln (hell, dunkel, klein, größte Schrift, FR/ES/PL). Maße in pt, abgelesen am 414 breiten Bild.
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+**Muss bleiben:** Riesiger Abholcode als Hauptfigur (3-abholen, 2b-start-abholung). Rotes Klebeband als Frist, links abgerissen, ein Stück je Tag, wird kürzer (3-abholen → 3i → 3d). Gezeichnete blaue Kartons in verschiedenen Formen; Karton ohne Band = nur hinzugefügt, offener Karton = Retoure (2-start, 5-retouren). Weißer Grund ohne Karten, nur ein schwarzer Knopf, Leiste nur aus Wörtern. Ehrliche Bezahlseite (7-bezahlseite). Dunkel (12-start-abholung-dunkel) und klein (13-klein-start-abholung) sind sauber: nichts ändern.
+
+## Aufgaben nach Wirkung
+**Paketlotse-D1 – Markenzeichen auch bei Retouren** (5-retouren, 12-retouren-dunkel, 13-klein-retouren)
+Stört: Das Klebeband ist das Beste an der App, fehlt aber bei der zweiten echten Frist. „Zurückschicken bis Do. 31. Dez.“ ist nur eine fette Zeile; wie knapp es ist, sieht man nicht.
+Lösung: Nur bei der nächsten noch nicht abgeschickten Retoure 8 pt unter der Fristzeile das vorhandene Band zeigen: ab Textkante (x 99) bis zum rechten Rand (290 breit), 12 hoch, #FF6B4A, links gezackt, 1 pt Fuge je Tag. Gleiche Regel wie bei „Abholen“: ab 7 Tagen volle Breite, darunter 1/7 je Tag. Keine Tageszahlen darunter. Ab 3 Tagen Fristzeile im selben Rot wie auf 3i. Bei größter Schrift weglassen, wie auf „Abholen“. **Abnahme:** Auf 5-retouren hat „Kleid, Größe 38“ genau ein Band, „Stiefel“ (schon abgeschickt) keines; in einem Bild mit 2 Resttagen ist es sichtbar kurz.
+**Paketlotse-D2 – Überfälliges Paket braucht einen Knopf** (2d-start-probleme, 11-start-lange-namen-groesste-schrift)
+Stört: Die App fordert „Stand prüfen“, aber als graue 16-pt-Zeile hinter „Überfällig“. Das wichtigste Paket des Tages hat keine erkennbare Handlung, darunter bleibt ein Drittel leer.
+Lösung: Zeile kürzen auf „DHL · Überfällig“. 20 pt darunter der vorhandene schwarze Knopf (volle Breite, 57 hoch, #10141D, Text weiß 17 halbfett) „Bei DHL ansehen“; er öffnet dieselbe Seite wie in der Sendung. Liste beginnt 28 pt darunter. Nur wenn das Paket oben überfällig ist oder ein Problem hat, sonst kein Knopf auf dem Start. **Abnahme:** 2d zeigt genau einen schwarzen Knopf unter der Überschrift; 2-start, 2e und 2i bleiben ohne.
+**Paketlotse-D3 – „Abgeholt / Rückgängig“ sagt nicht, welches Paket** (3d-abholen-letzter-tag)
+Stört: Unten steht „Abgeholt“, oben steht „Winterjacke“ weiter mit Code und Knopf „Abgeholt“. Das liest sich, als hätte der Tipp nicht gewirkt oder das falsche Paket getroffen.
+Lösung: Links den Namen nennen: „Kaffeebohnen abgeholt“ (17, #10141D, eine Zeile, Name bei Platzmangel mit … kürzen, „abgeholt“ nie). „Rückgängig“ rechts unverändert. **Abnahme:** In der Zeile über der Leiste steht der Name des gerade erledigten Pakets, nicht der des oben gezeigten.
+**Paketlotse-D4 – Leere Seiten ohne Karton, Seitenanfang springt** (3e-abholen-leer, 3k, 5c-retouren-leer, 5-retouren)
+Stört: „Nichts unterwegs“ (2h-leer) hat den schönen gestrichelten Karton; „Nichts abzuholen“ und „Keine Retoure offen“ sind nur Text und Knopf auf leerem Weiß. Zudem beginnt „Abholen“ bei 78, „Retouren“ erst bei rund 125 mit leerem Streifen darüber.
+Lösung: Gleicher Strich wie 2h, 96 hoch, linksbündig, Oberkante 78: bei Abholen hoher Karton mit gestricheltem Etikett, bei Retouren offener Karton. Überschrift 28 pt darunter, Rest unverändert. In 5-retouren den Betrag auf Oberkante 78 hochziehen. **Abnahme:** 2h, 3e und 5c wirken als Dreiergruppe; beim Wechsel Abholen/Retouren beginnt der Inhalt auf derselben Höhe.
+**Paketlotse-D5 – Verwaister Pfeil bei größter Schrift** (11-start-heute-offen-groesste-schrift)
+Stört: Der Auf-/Zuklapp-Pfeil fällt allein in eine eigene Zeile unter „Heute: 3 Pakete“ und wirkt wie ein Fehler; daneben sind Kopierzeichen und Auswahlpfeile (11-sendung-groesste-schrift) winzig gegen 40-pt-Text.
+Lösung: Bei Bedienungshilfen-Größen den Pfeil durch die Textzeile „Einklappen“ / „Alle zeigen“ ersetzen (Nebentext-Größe, #5B6172, mindestens 44 hoch). Kopierzeichen und Auswahlpfeile dort mit der Schrift bis 28 pt mitwachsen lassen. **Abnahme:** Kein Zeichen steht allein in einer Zeile; Kopierzeichen ist mindestens halb so hoch wie die Ziffern daneben.
+**Paketlotse-D6 – Zugestelltes Paket nennt den Zustelltag nicht** (4d-sendung-zugestellt, 8-archiv)
+Stört: Die Liste zeigt „Mi. 23. Dez.“, die Einzelseite nur „Hinzugefügt So. 20. Dez.“. Gerade das gesuchte Datum fehlt.
+Lösung: Über „Hinzugefügt“ eine Zeile „Zugestellt“ mit Tag rechts, gleiche Schrift wie die Nachbarzeile, Tag in #10141D. **Abnahme:** 4d zeigt „Zugestellt · Mi. 23. Dez.“, gleich wie 8-archiv.
