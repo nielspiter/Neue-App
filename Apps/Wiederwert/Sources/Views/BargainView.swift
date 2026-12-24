@@ -284,6 +284,8 @@ struct BargainResultView: View {
             Text(label).font(.subheadline).foregroundStyle(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)
+                // Auch bei sehr großer Schrift bleibt die Zahl größer als ihr Name.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             // Das Zeichen steht direkt an der Zahl.
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 TextField(text: text, prompt: Text(verbatim: "0")) { Text(label) }
@@ -294,7 +296,7 @@ struct BargainResultView: View {
                 Text(Selling.symbol(for: estimate.currency)).accessibilityHidden(true)
                 Spacer(minLength: 0)
             }
-            .font(.system(size: 32, weight: .light))
+            .font(.system(size: typeSize.isAccessibilitySize ? 44 : 32, weight: .light))
             .foregroundStyle(text.wrappedValue.isEmpty ? style.secondaryText.color : style.primaryText.color)
             .frame(minHeight: 44)
         }
