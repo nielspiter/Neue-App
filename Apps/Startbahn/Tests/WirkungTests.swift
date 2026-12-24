@@ -232,6 +232,16 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(RouteTrace.enRoute(departure: now, arrival: now.addingTimeInterval(60), now: now.addingTimeInterval(90)), 1)
     }
 
+    /// Auf beiden Ausführungen der Bahn kommt das Flugzeug sichtbar voran: 20 und 3 Stunden vorher steht es an klar verschiedenen Stellen.
+    func testRunwayProgress() {
+        for look in [RunwayLook.line, .wide, .wideSmall] {
+            func nose(_ rest: Double) -> CGFloat { RunwayTrack(rest: rest, stops: [], width: 357, look: look).nose }
+            XCTAssertEqual(nose(3 * 1440), look.plane, "über einen Tag vorher: am Bahnanfang")
+            XCTAssertEqual(nose(720), (nose(1440) + nose(0)) / 2, accuracy: 0.01, "zwölf Stunden: genau die Hälfte")
+            XCTAssertGreaterThan(nose(180) - nose(1200), 150)
+        }
+    }
+
     // N1: Der Flugtag gilt am Abflugort. JFK 14.12.2026 18:40 ist in Wien schon der 15.12.
     func testDateIsTheOneAtTheDepartureAirport() throws {
         var ny = Calendar(identifier: .gregorian)
@@ -781,9 +791,9 @@ final class WirkungTests: XCTestCase {
         let f = gelandet("FRA", "JFK", "LH400", late: 200)
         XCTAssertTrue(f.rights.reduced)
         XCTAssertEqual(f.rights.amount, 300)
-        XCTAssertEqual(RightsView.reducedKey(f.rightsInput.disruption), "rights.reducedDelay")
-        XCTAssertEqual(RightsView.reducedKey(.cancellation), "rights.reduced")
-        XCTAssertEqual(RightsView.reducedKey(.deniedBoarding), "rights.reduced")
+        XCTAssertEqual(RightsDetailView.reducedKey(f.rightsInput.disruption), "rights.reducedDelay")
+        XCTAssertEqual(RightsDetailView.reducedKey(.cancellation), "rights.reduced")
+        XCTAssertEqual(RightsDetailView.reducedKey(.deniedBoarding), "rights.reduced")
     }
 
     /// O9: Das Flugjahr zählt am Abflugort. Silvester 23:30 in New York ist in Wien schon das neue Jahr.
