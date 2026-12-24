@@ -260,6 +260,7 @@ final class ClassifierTests: XCTestCase {
     }
 
     func testTitleParts() {
+        XCTAssertEqual(Classifier.issuer(in: "→Nordstern Versicherung AG"), "Nordstern Versicherung AG")
         let parts = Classifier.titleParts(text: "Nordstern Versicherung AG\nHausratversicherung\nBeginn 01.01.2026", kind: .contents)
         XCTAssertEqual(parts.first, DocKind.contents.title)
         XCTAssertTrue(parts.contains("Nordstern Versicherung AG"))

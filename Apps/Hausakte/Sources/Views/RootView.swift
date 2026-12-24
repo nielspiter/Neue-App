@@ -273,6 +273,8 @@ struct RootView: View {
         if defaults.bool(forKey: "seedDemo") {
             if !Self.didSeed {
                 Self.didSeed = true
+                // Fotos mit und ohne abgelaufene Frist brauchen je eine frische Beispiel-Akte.
+                if defaults.bool(forKey: "shotOverdue") == store.overdue().isEmpty { store.wipe() }
                 if defaults.string(forKey: "shotScreen") == "leer" { store.wipe() } else { DemoData.seed(into: store) }
                 showForPhoto(defaults.string(forKey: "shotScreen"))
             }

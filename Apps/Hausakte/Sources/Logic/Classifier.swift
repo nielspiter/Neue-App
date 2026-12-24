@@ -139,7 +139,8 @@ enum Classifier {
     static func issuer(in text: String) -> String? {
         guard let regex = issuerRegex else { return nil }
         for raw in text.components(separatedBy: .newlines).prefix(40) {
-            let line = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            // Ein Firmenzeichen vor dem Namen liest die Texterkennung oft als Pfeil oder Punkt: weglassen.
+            let line = String(raw.drop { !$0.isLetter && !$0.isNumber }).trimmingCharacters(in: .whitespacesAndNewlines)
             guard (3...42).contains(line.count) else { continue }
             let folded = TextFold.fold(line)
             if regex.firstMatch(in: folded, range: NSRange(location: 0, length: (folded as NSString).length)) != nil {

@@ -321,7 +321,8 @@ struct DocumentView: View {
         Button(action: action) {
             Text(title).font(Typo.text(15, .semibold))
                 .foregroundStyle(on ? Palette.onInk : Palette.ink)
-                .lineLimit(1).minimumScaleFactor(0.7)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .padding(.horizontal, 12)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(on ? Palette.ink : Color.clear, in: Capsule())
                 .contentShape(Capsule())
