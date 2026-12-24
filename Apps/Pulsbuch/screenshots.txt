@@ -4,10 +4,47 @@
 1-fragebogen-zielbereich -shotStage 0 -shotQuestion 2
 2-plan -shotStage 1 -seedDemo YES
 3-heute -shotStage 2 -seedDemo YES
+3b-heute-leer -shotStage 2
+3c-heute-personen -shotStage 2 -seedDemo YES -shotPeople YES
 4-eintragen -shotStage 2 -seedDemo YES -shotOpen entry
+4b-richtig-messen -shotStage 2 -seedDemo YES -shotOpen guide
 5-verlauf -shotStage 2 -seedDemo YES -startTab history
 6-bericht -shotStage 2 -seedDemo YES -startTab report
-7-ich -shotStage 2 -seedDemo YES -startTab me
+7-einstellungen -shotStage 2 -seedDemo YES -startTab me
+7b-einstellungen-unten -shotStage 2 -seedDemo YES -startTab me -shotScroll bottom
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+# Zwei Fremdsprachen
+fr-1-begruessung -shotStage 0 -pb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+fr-3-heute -shotStage 2 -seedDemo YES -pb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+fr-4-eintragen -shotStage 2 -seedDemo YES -shotOpen entry -pb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+fr-5-verlauf -shotStage 2 -seedDemo YES -startTab history -pb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+fr-6-bericht -shotStage 2 -seedDemo YES -startTab report -pb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+fr-7-einstellungen -shotStage 2 -seedDemo YES -startTab me -pb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+fr-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -pb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+pl-1-begruessung -shotStage 0 -pb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+pl-3-heute -shotStage 2 -seedDemo YES -pb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+pl-4-eintragen -shotStage 2 -seedDemo YES -shotOpen entry -pb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+pl-5-verlauf -shotStage 2 -seedDemo YES -startTab history -pb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+pl-6-bericht -shotStage 2 -seedDemo YES -startTab report -pb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+pl-7-einstellungen -shotStage 2 -seedDemo YES -startTab me -pb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+pl-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -pb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+# Größte Schrift
+gross-1-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-2-plan -shotStage 1 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-3-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-4-eintragen -shotStage 2 -seedDemo YES -shotOpen entry -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-4b-richtig-messen -shotStage 2 -seedDemo YES -shotOpen guide -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-5-verlauf -shotStage 2 -seedDemo YES -startTab history -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-6-bericht -shotStage 2 -seedDemo YES -startTab report -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-7-einstellungen -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
+9-begruessung-dunkel -shotStage 0
+9-plan-dunkel -shotStage 1 -seedDemo YES
 9-heute-dunkel -shotStage 2 -seedDemo YES
+9-eintragen-dunkel -shotStage 2 -seedDemo YES -shotOpen entry
+9-richtig-messen-dunkel -shotStage 2 -seedDemo YES -shotOpen guide
+9-verlauf-dunkel -shotStage 2 -seedDemo YES -startTab history
+9-bericht-dunkel -shotStage 2 -seedDemo YES -startTab report
+9-einstellungen-dunkel -shotStage 2 -seedDemo YES -startTab me
+9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "TensiNote";
-"NSCameraUsageDescription" = "TensiNote nie korzysta z aparatu. Wszystkie wartości wpisuje się samodzielnie.";
+"NSCameraUsageDescription" = "TensiNote nie korzysta z aparatu. Nie są robione żadne zdjęcia.";
+"NSHealthShareUsageDescription" = "TensiNote pobiera ciśnienie i tętno z Apple Health do historii, jeśli włączono to w ustawieniach. Wyniki pozostają w aplikacji na tym iPhonie.";
+"NSHealthUpdateUsageDescription" = "TensiNote zapisuje w Apple Health wpisane tu ciśnienie i tętno, jeśli włączono to w ustawieniach.";

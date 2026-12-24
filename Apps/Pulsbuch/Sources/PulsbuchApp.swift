@@ -6,9 +6,12 @@ import PhotoCore
 struct PulsbuchApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    @State private var people = People()
     @AppStorage(LanguageChoice.storageKey) private var language = ""
 
     init() {
+        // Vor dem ersten Zeichnen: Auch die Kern-Seiten (Fragebogen, Bezahlseite) sprechen die gewählte Sprache.
+        AppRecipe.applyLanguage()
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall))
     }
 
@@ -17,15 +20,24 @@ struct PulsbuchApp: App {
             CoreRoot(
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
-                onAnswers: { AppRecipe.apply($0) },
+                onAnswers: { AppRecipe.apply($0, people: people) },
                 plan: { _, next in PlanView(onContinue: next) },
                 main: { RootView() }
             )
             .environment(core)
             .environment(badges)
+            .environment(people)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, LanguageChoice.locale)
+            .environment(\.onboardingHero, AnyView(WelcomeColumn()))
             .id(language)
+            .onChange(of: language) { _, _ in
+                AppRecipe.applyLanguage()
+                core.paywall = AppRecipe.paywall
+                badges = BadgeStore(badges: AppRecipe.badges)
+                // Die Mitteilungen tragen ihren Text fest in sich: in der neuen Sprache neu einplanen.
+                ReminderScheduler.apply(ask: false)
+            }
         }
         .modelContainer(for: Reading.self)
     }

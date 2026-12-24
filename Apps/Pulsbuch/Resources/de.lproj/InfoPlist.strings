@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "TensiNote";
-"NSCameraUsageDescription" = "TensiNote nutzt die Kamera nicht. Alle Werte tragen Sie selbst ein.";
+"NSCameraUsageDescription" = "TensiNote nutzt die Kamera nicht. Es werden keine Fotos aufgenommen.";
+"NSHealthShareUsageDescription" = "TensiNote übernimmt Blutdruck und Puls aus Apple Health in Ihren Verlauf, wenn Sie das in den Einstellungen einschalten. Die Werte bleiben in der App auf diesem iPhone.";
+"NSHealthUpdateUsageDescription" = "TensiNote legt Blutdruck und Puls, die Sie hier eintragen, in Apple Health ab, wenn Sie das in den Einstellungen einschalten.";

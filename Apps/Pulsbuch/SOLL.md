@@ -35,8 +35,8 @@ Blood Pressure Log (Custom Arts). Apple Health selbst speichert Werte, hat aber 
 - Ich: Mess-Erinnerungen morgens/abends (lokale Mitteilungen), Apple Health schreiben (lesen später), Einheiten
   (mmHg, kg/lb), Zielbereich, Export, Hinweis „misst nicht, ersetzt keinen Arzt“, Datenschutz, Abo verwalten.
 - Hinweis „misst nicht, ersetzt keinen Arzt“ sichtbar im Fragebogen und im PDF-Bericht. Bei sehr hohen Werten
-  (oberer ≥ 180 oder unterer ≥ 120) nur der neutrale Satz „Sehr hoher Wert. Bei Beschwerden 112 anrufen, sonst mit
-  Ihrem Arzt besprechen.“ – keine Deutung.
+  (oberer ≥ 180 oder unterer ≥ 110) nur, was zu tun ist, nach dem Patientenblatt der Nationalen VersorgungsLeitlinie
+  Hypertonie (leitlinien.de): ruhig bleiben, nach etwa 30 Minuten erneut messen, sonst Praxis, bei Warnzeichen 112.
 
 ## 6. Vorsprung
 1. Keine Werbung, kein Konto, keine Cloud, keine Kaufaufforderung beim Start (Hauptkritik am Leitbild).
@@ -64,6 +64,8 @@ Meldung an Zugang 1 zum Eintragen.
 
 ## 11. Verlauf der Runden
 - 14.12.2026: Soll angelegt (Konto 2).
+- 24.12.2026: Funktionsprüfung. Neu: Apple Health lesen und schreiben, mehrere Personen, Vergleich mit dem Zeitraum davor,
+  Messwoche und zweite Messung, Anleitung „So messen Sie richtig“. Der Bereich „Ich“ heißt „Einstellungen“.
 
 ## Kein KI-Look (Inhaber 14.12.2026, SOLL-Nachtrag 18:15 B, feste Anforderung)
 - Verbotene KI-Standardmuster meiden (höchstens eines, begründet). Heute noch vorhanden und umzubauen: gleich runde Karten mit

@@ -1,10 +1,11 @@
 import SwiftUI
 import UIKit
+import PhotoCore
 
 /// Zentrale Stil-Werte nach Projektstandard Design (koordination/DESIGN_STANDARD.md, Inhaber 14.12. 23:25): kühl-heller Grund,
-/// weiße Karten mit feiner Linie, SF Pro (Zahlen SF Pro Rounded), Pillen-Knopf, EIN Akzent „Himbeere“ (vorläufig, Abstimmung mit
-/// Astra Runde 3 läuft: `entwuerfe/c3/`). Aufbau aus der Abstimmung Runde 1/2 bleibt. Alle Bildschirme holen Farben, Schriften und
-/// Linien nur von hier; ein Wechsel des Akzents oder Grundstils ist eine Änderung nur dieser Datei.
+/// weiße Karten mit feiner Linie, SF Pro (Zahlen SF Pro Rounded), Pillen-Knopf, EIN Akzent „Himbeere“ (abgestimmt mit Astra,
+/// Runde 3). Gefüllt in Himbeere ist je Seite nur der eine Hauptknopf (Blindprüfung D3, D4). Alle Bildschirme holen Farben,
+/// Schriften und Linien nur von hier.
 enum Praxis {
     // MARK: Farben (hell / dunkel)
     static let ink = dyn(0x111827, 0xF3F4F6)          // Schrift
@@ -12,23 +13,27 @@ enum Praxis {
     static let accent = dyn(0xC2255C, 0xFF6B9B)       // Himbeere = Bedienung und Auswahl (Astra Runde 3, Änderung 1)
     static let action = dyn(0xC2255C, 0xFF6B9B)       // Hauptknopf (Pille) in Himbeere
     static let onAction = dyn(0xFFFFFF, 0x1A0710)
-    /// Aufgezeichnete Daten (Säule, Balken, Eingabefokus): neutral, nie Akzent – keine Befund-Anmutung.
-    static let data = dyn(0x374151, 0xD1D5DB)
-    static let line = dyn(0xECEDF0, 0x2A2B31)         // feine Linien
-    static let soft = dyn(0xECEEF1, 0x26272D)         // neutrales Hellgrau (Säulenhintergrund, Flächen)
+    /// Aufgezeichnete Daten im Diagramm: neutral, nie Akzent, damit nichts nach Befund aussieht.
+    static let data = dyn(0x374151, 0xD1D5DB)         // morgens
+    static let dusk = dyn(0x93A4BC, 0x6F8098)         // abends
+    static let faint = dyn(0xC9D1DB, 0x3C424D)        // andere Zeiten, frühere Messungen auf der Säule
+    static let zone = dyn(0xEAF1F7, 0x1B2430)         // Zielbereich
+    static let line = dyn(0xE3E6EB, 0x2A2B31)         // feine Linien
+    static let soft = dyn(0xE9EDF2, 0x26272D)         // neutrales Hellgrau (Auswahl, Flächen)
     static let paper = dyn(0xF6F7F9, 0x0B0B0F)        // Grund
     static let card = dyn(0xFFFFFF, 0x16171C)         // Karten
+    static let chosen = dyn(0xFFFFFF, 0x3A3C45)       // gewählte Antwort in einer Auswahlreihe
 
-    // MARK: Schriften (iOS-Systemschrift, wächst mit der eingestellten Textgröße)
-    static func text(_ size: CGFloat, _ weight: Weight = .regular, relativeTo style: Font.TextStyle = .body) -> Font {
-        .system(size: scaled(size, style), weight: weight.system)
+    // MARK: Schriften (iOS-Systemschrift, wächst mit der eingestellten Textgröße, `max` hält einzelne Wörter ganz)
+    static func text(_ size: CGFloat, _ weight: Weight = .regular, relativeTo style: Font.TextStyle = .body, max: CGFloat = .infinity) -> Font {
+        .system(size: min(scaled(size, style), max), weight: weight.system)
     }
     static func title(_ size: CGFloat = 34) -> Font {
-        .system(size: scaled(size, .largeTitle), weight: .semibold)
+        .system(size: min(scaled(size, .largeTitle), 44), weight: .semibold)
     }
     /// Messwerte: SF Pro Rounded, gleich breite Ziffern.
-    static func number(_ size: CGFloat, _ weight: Weight = .semibold, relativeTo style: Font.TextStyle = .title) -> Font {
-        .system(size: scaled(size, style), weight: weight.system, design: .rounded).monospacedDigit()
+    static func number(_ size: CGFloat, _ weight: Weight = .semibold, relativeTo style: Font.TextStyle = .title, max: CGFloat = .infinity) -> Font {
+        .system(size: min(scaled(size, style), max), weight: weight.system, design: .rounded).monospacedDigit()
     }
 
     enum Weight {
@@ -96,19 +101,65 @@ struct PraxisTitle: View {
     }
 }
 
-/// Der eine Handlungsknopf je Bildschirm (Pille im Akzent).
+/// Der eine Handlungsknopf je Bildschirm (Pille im Akzent). Gesperrt: graue Fläche, das Wort bleibt gut lesbar.
 struct ActionButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Praxis.text(20, .bold, relativeTo: .headline))
-            .foregroundStyle(Praxis.onAction)
-            .frame(maxWidth: .infinity, minHeight: 58)
-            .background(Praxis.action, in: Capsule())
+            .font(Praxis.text(19, .semibold, relativeTo: .headline, max: 32))
+            .multilineTextAlignment(.center)
+            .foregroundStyle(isEnabled ? Praxis.onAction : Praxis.mute)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(isEnabled ? Praxis.action : Praxis.soft, in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
 
-/// Zeile mit Beschriftung links und Wert rechts, Linie darunter (Protokollblatt).
+/// Leiser Textknopf in der Akzentfarbe mit ausreichend großer Tippfläche.
+struct QuietButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Praxis.text(17, .semibold))
+            .multilineTextAlignment(.leading)
+            .foregroundStyle(Praxis.accent)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+/// Auswahl als Wörter in einer Reihe, das gewählte mit Unterstrich. Passt die Reihe nicht, bricht sie um.
+struct UnderlineTabs<Item: Hashable>: View {
+    let items: [Item]
+    let title: (Item) -> String
+    @Binding var selection: Item
+
+    var body: some View {
+        FlowLayout(spacing: 20) {
+            ForEach(items, id: \.self) { item in
+                let on = item == selection
+                Button { selection = item } label: {
+                    Text(title(item))
+                        .font(Praxis.text(17, on ? .semibold : .regular))
+                        .foregroundStyle(on ? Praxis.ink : Praxis.mute)
+                        .frame(minHeight: 42)
+                        .overlay(alignment: .bottom) {
+                            Rectangle().fill(on ? Praxis.accent : Color.clear).frame(height: 2)
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+    }
+}
+
+/// Zeile mit Beschriftung links und Wert rechts, Linie darunter. Passt beides nicht nebeneinander, steht der Wert darunter.
 struct LedgerRow<Trailing: View>: View {
     let label: String
     @ViewBuilder var trailing: Trailing
@@ -124,56 +175,130 @@ struct LedgerRow<Trailing: View>: View {
                 Text(label).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
                 trailing
             }
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(minHeight: 50)
-        .overlay(alignment: .bottom) { Rectangle().fill(Praxis.soft).frame(height: 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(Praxis.line).frame(height: 1) }
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Senkrechte mm-Hg-Skala mit eingetragenem Ziel und letztem Wert (Markenzeichen „Messsäule“).
+/// Senkrechte mmHg-Skala: Zielbereich als Fläche, frühere Messungen als blasse Striche, die neueste farbig (Markenzeichen).
+/// Eine neue Messung wächst einmal von unten nach oben.
 struct MeasureColumn: View {
-    let systolic: Int
-    let diastolic: Int
+    struct Stroke: Equatable {
+        var systolic: Int
+        var diastolic: Int
+    }
+
+    /// Älteste zuerst, die letzte ist die aktuelle.
+    let strokes: [Stroke]
     let target: TargetRange?
-    var low = 60
-    var high = 180
+    /// Wechselt dieser Wert, wächst der letzte Strich neu.
+    var trigger: Date?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var grown: CGFloat = 1
+
+    /// Skala mindestens 60 bis 180, bei höheren oder tieferen Werten weiter, damit kein Strich am Rand abgeschnitten wird.
+    static func scale(_ strokes: [Stroke]) -> ClosedRange<Int> {
+        let top = strokes.map(\.systolic).max() ?? 180
+        let bottom = strokes.map(\.diastolic).min() ?? 60
+        let high = max(180, (top + 19) / 20 * 20)
+        let low = min(60, bottom / 20 * 20)
+        return low...high
+    }
 
     var body: some View {
         GeometryReader { geo in
-            let h = geo.size.height
-            let y: (Int) -> CGFloat = { v in h - CGFloat(min(max(v, low), high) - low) / CGFloat(high - low) * h }
+            let scale = Self.scale(strokes)
             ZStack(alignment: .topLeading) {
-                ForEach(Array(stride(from: low, through: high, by: 20)), id: \.self) { v in
-                    Text("\(v)").font(Praxis.number(15, .regular, relativeTo: .footnote))
-                        .foregroundStyle(Praxis.mute)
-                        .frame(width: 34, alignment: .trailing)
-                        .position(x: 17, y: y(v))
-                }
-                Path { p in
-                    for v in stride(from: low, through: high, by: 5) {
-                        let len: CGFloat = v % 20 == 0 ? 14 : 8
-                        p.move(to: CGPoint(x: 40, y: y(v))); p.addLine(to: CGPoint(x: 40 + len, y: y(v)))
-                    }
-                    p.move(to: CGPoint(x: 40, y: 0)); p.addLine(to: CGPoint(x: 40, y: h))
-                }
-                .stroke(Praxis.ink, lineWidth: 1)
-                if let target {
-                    ForEach([target.systolicBelow, target.diastolicBelow], id: \.self) { v in
-                        Path { p in p.move(to: CGPoint(x: 56, y: y(v))); p.addLine(to: CGPoint(x: 86, y: y(v))) }
-                            .stroke(Praxis.ink, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
-                    }
-                }
-                Rectangle().fill(Praxis.data)
-                    .frame(width: 10, height: max(4, y(diastolic) - y(systolic)))
-                    .position(x: 66, y: (y(systolic) + y(diastolic)) / 2)
-                ForEach([systolic, diastolic], id: \.self) { v in
-                    Rectangle().fill(Praxis.data).frame(width: 34, height: 4).position(x: 66, y: y(v))
-                }
+                if let target { zone(target, scale, geo.size) }
+                axis(scale, geo.size.height)
+                marks(scale, geo.size)
             }
         }
-        .frame(width: 90)
         .accessibilityHidden(true)
+        .onChange(of: trigger) { old, new in
+            guard !reduceMotion, old != nil, new != nil else { return }
+            grown = 0
+            withAnimation(.easeOut(duration: 0.6).delay(0.35)) { grown = 1 }
+        }
+    }
+
+    private func y(_ value: Int, _ scale: ClosedRange<Int>, _ height: CGFloat) -> CGFloat {
+        let share = CGFloat(value - scale.lowerBound) / CGFloat(scale.upperBound - scale.lowerBound)
+        return height - share * height
+    }
+
+    private func zone(_ target: TargetRange, _ scale: ClosedRange<Int>, _ size: CGSize) -> some View {
+        let top = y(min(target.systolicBelow, scale.upperBound), scale, size.height)
+        let lower = y(max(target.diastolicBelow, scale.lowerBound), scale, size.height)
+        return ZStack(alignment: .topLeading) {
+            Rectangle().fill(Praxis.zone)
+                .frame(width: max(size.width - 40, 0), height: size.height - top)
+                .offset(x: 40, y: top)
+            ForEach([top, lower], id: \.self) { line in
+                Path { path in
+                    path.move(to: CGPoint(x: 40, y: line))
+                    path.addLine(to: CGPoint(x: size.width, y: line))
+                }
+                .stroke(Praxis.mute, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+            }
+        }
+    }
+
+    private func axis(_ scale: ClosedRange<Int>, _ height: CGFloat) -> some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(Array(stride(from: scale.lowerBound, through: scale.upperBound, by: 20)), id: \.self) { value in
+                Text(verbatim: "\(value)")
+                    .font(Praxis.number(13, .regular, relativeTo: .footnote, max: 15))
+                    .foregroundStyle(Praxis.mute)
+                    .frame(width: 32, alignment: .trailing)
+                    .position(x: 16, y: y(value, scale, height))
+            }
+            Path { path in
+                path.move(to: CGPoint(x: 40, y: 0))
+                path.addLine(to: CGPoint(x: 40, y: height))
+                for value in stride(from: scale.lowerBound, through: scale.upperBound, by: 10) {
+                    let length: CGFloat = value % 20 == 0 ? 8 : 5
+                    path.move(to: CGPoint(x: 40, y: y(value, scale, height)))
+                    path.addLine(to: CGPoint(x: 40 + length, y: y(value, scale, height)))
+                }
+            }
+            .stroke(Praxis.faint, lineWidth: 1)
+        }
+    }
+
+    private func marks(_ scale: ClosedRange<Int>, _ size: CGSize) -> some View {
+        let left: CGFloat = 56
+        let step = strokes.count > 1 ? (size.width - left - 12) / CGFloat(strokes.count - 1) : 0
+        return ZStack(alignment: .topLeading) {
+            ForEach(strokes.indices, id: \.self) { index in
+                let isLast = index == strokes.count - 1
+                let top = y(strokes[index].systolic, scale, size.height)
+                let bottom = y(strokes[index].diastolic, scale, size.height)
+                let width: CGFloat = isLast ? 14 : 6
+                Capsule()
+                    .fill(isLast ? Praxis.accent : Praxis.faint)
+                    .frame(width: width, height: max(width, bottom - top))
+                    .scaleEffect(x: 1, y: isLast ? grown : 1, anchor: .bottom)
+                    .position(x: strokes.count > 1 ? left + step * CGFloat(index) : size.width / 2 + 20, y: (top + bottom) / 2)
+            }
+        }
+    }
+}
+
+/// Bild der Begrüßung: die Säule mit erfundenen Beispielwerten.
+struct WelcomeColumn: View {
+    var body: some View {
+        MeasureColumn(strokes: [
+            .init(systolic: 141, diastolic: 89), .init(systolic: 136, diastolic: 86), .init(systolic: 138, diastolic: 84),
+            .init(systolic: 133, diastolic: 85), .init(systolic: 135, diastolic: 82), .init(systolic: 129, diastolic: 80),
+            .init(systolic: 132, diastolic: 83)
+        ], target: nil)
+        .frame(width: 240, height: 190)
     }
 }
 

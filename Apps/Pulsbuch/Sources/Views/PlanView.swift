@@ -1,42 +1,75 @@
 import SwiftUI
 import PhotoCore
 
-/// Seite nach dem Fragebogen: so läuft es (Fahrplan als Punkte-Leiste), Erinnerungen werden hier eingeplant.
+/// Seite nach dem Fragebogen: So läuft der Tag, als vier Zeilen mit der Uhrzeit links. Die Erinnerungen werden beim Tipp auf den
+/// Knopf eingeplant (erst dann fragt iOS nach der Erlaubnis).
 struct PlanView: View {
     let onContinue: () -> Void
+    @Environment(People.self) private var people
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let plan = ReminderPlan.load()
-    private let target = TargetRange.load()
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                Text(T("plan.title")).textRole(.title)
-                RoadmapView(steps: [
-                    RoadmapStep(id: "measure", title: T("plan.s1"), detail: reminderText, state: .current, systemImage: "bell"),
-                    RoadmapStep(id: "enter", title: T("plan.s2"), detail: T("plan.s2.d"), state: .upcoming, systemImage: "plus"),
-                    RoadmapStep(id: "week", title: T("plan.s3"), detail: target.map { T("plan.s3.d", $0.text) } ?? T("plan.s3.none"),
-                                state: .upcoming, systemImage: "calendar"),
-                    RoadmapStep(id: "doctor", title: T("plan.s4"), detail: T("plan.s4.d"), state: .upcoming, systemImage: "doc.text")
-                ])
-                NotADoctorLine()
-                Button(T("plan.go")) {
-                    Task { await plan.schedule() }
-                    onContinue()
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    PraxisTitle(text: T("plan.title"), sub: plan.isOn ? nil : T("plan.none"))
+                    VStack(spacing: 0) {
+                        Rectangle().fill(Praxis.line).frame(height: 1)
+                        row(plan.timeText(.morning) ?? Daypart.morning.title, T("plan.morning"))
+                        row(plan.timeText(.evening) ?? Daypart.evening.title, T("plan.evening"))
+                        row(T("plan.week.when"), T("plan.week"))
+                        row(T("plan.visit.when"), T("plan.visit"))
+                    }
+                    if let target = people.active.target {
+                        Text(T("today.goal", target.text)).font(Praxis.text(16)).foregroundStyle(Praxis.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    NotADoctorLine()
                 }
-                .buttonStyle(ApricotButtonStyle())
+                .padding(.horizontal, 24)
+                .padding(.top, 72)
+                .padding(.bottom, 16)
+                .readableWidth()
             }
-            .padding(PremiumMetrics.outer)
+            Button(T("plan.go")) {
+                ReminderScheduler.apply(ask: true)
+                onContinue()
+            }
+            .buttonStyle(ActionButtonStyle())
+            .accessibilityIdentifier("plan.go")
+            .padding(.horizontal, 24)
+            .padding(.bottom, 16)
+            .readableWidth()
         }
-        .screenBackground()
+        .background(Praxis.paper)
+        // Beim Rollen läuft kein Text unter die Uhr.
+        .overlay(alignment: .top) { Color.clear.frame(height: 1).background(Praxis.paper, ignoresSafeAreaEdges: .top) }
     }
 
-    private var reminderText: String {
-        func time(_ h: Int, _ m: Int) -> String { String(format: "%02d:%02d", h, m) }
-        switch (plan.morningOn, plan.eveningOn) {
-        case (true, true): return T("plan.s1.both", time(plan.morningHour, plan.morningMinute), time(plan.eveningHour, plan.eveningMinute))
-        case (true, false): return T("plan.s1.one", time(plan.morningHour, plan.morningMinute))
-        case (false, true): return T("plan.s1.one", time(plan.eveningHour, plan.eveningMinute))
-        default: return T("plan.s1.none")
+    @ViewBuilder
+    private func row(_ when: String, _ text: String) -> some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) { time(when); what(text) }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 16) {
+                    time(when).frame(width: 96, alignment: .leading)
+                    what(text)
+                }
+            }
         }
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+        .overlay(alignment: .bottom) { Rectangle().fill(Praxis.line).frame(height: 1) }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func time(_ text: String) -> some View {
+        Text(text).font(Praxis.number(17)).foregroundStyle(Praxis.ink).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func what(_ text: String) -> some View {
+        Text(text).font(Praxis.text(17)).foregroundStyle(Praxis.ink).fixedSize(horizontal: false, vertical: true)
     }
 }

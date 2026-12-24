@@ -4,13 +4,14 @@ import Foundation
 struct Average: Equatable, Sendable {
     var systolic: Int
     var diastolic: Int
+    /// 0 = zu keiner Messung wurde ein Puls eingetragen.
     var pulse: Int
     var count: Int
 
     var text: String { "\(systolic)/\(diastolic)" }
 }
 
-/// Eigener Zielbereich, den der Arzt genannt hat (z. B. „unter 135/85“). Ab Werk leer.
+/// Eigener Zielbereich, den der Arzt genannt hat (z. B. „unter 135/85“). Ab Werk leer. Gespeichert je Person (`People`).
 struct TargetRange: Equatable, Codable, Sendable {
     var systolicBelow: Int
     var diastolicBelow: Int
@@ -21,19 +22,12 @@ struct TargetRange: Equatable, Codable, Sendable {
 
     var text: String { T("target.below", "\(systolicBelow)/\(diastolicBelow)") }
 
-    static let storageKey = "pulsbuch.target"
+    /// Frühere Ablage aus der Zeit vor mehreren Personen; wird beim ersten Start übernommen.
+    static let legacyKey = "pulsbuch.target"
 
-    static func load(_ defaults: UserDefaults = .standard) -> TargetRange? {
-        guard let data = defaults.data(forKey: storageKey) else { return nil }
+    static func loadLegacy(_ defaults: UserDefaults) -> TargetRange? {
+        guard let data = defaults.data(forKey: legacyKey) else { return nil }
         return try? JSONDecoder().decode(TargetRange.self, from: data)
-    }
-
-    static func save(_ range: TargetRange?, _ defaults: UserDefaults = .standard) {
-        if let range, let data = try? JSONEncoder().encode(range) {
-            defaults.set(data, forKey: storageKey)
-        } else {
-            defaults.removeObject(forKey: storageKey)
-        }
     }
 }
 
@@ -51,7 +45,7 @@ enum Period: String, CaseIterable, Identifiable, Sendable {
         }
     }
     var title: String { T("period.\(rawValue)") }
-    /// Gratis: 7 und 30 Tage im Diagramm; 90 Tage und alles mit Abo (Liste und Bericht immer vollständig).
+    /// Gratis: 7 und 30 Tage im Diagramm; 90 Tage und alles mit Premium (Liste, PDF und Tabelle immer vollständig).
     var needsPremiumForChart: Bool { self == .quarter || self == .all }
 }
 
@@ -63,61 +57,122 @@ enum EntryCheck: Equatable, Sendable {
     case implausible
 }
 
+/// Ein Tag der Messwoche: wie viele Werte morgens und abends eingetragen sind.
+struct WeekDay: Equatable, Identifiable, Sendable {
+    var day: Date
+    var morning: Int
+    var evening: Int
+    var id: Date { day }
+}
+
+/// Mittel eines Zeitraums neben dem gleich langen Zeitraum davor.
+struct PeriodComparison: Equatable, Sendable {
+    var current: Average
+    var previous: Average
+    var systolicChange: Int { current.systolic - previous.systolic }
+    var diastolicChange: Int { current.diastolic - previous.diastolic }
+}
+
 enum Insights {
     static let systolicRange = 50...300
     static let diastolicRange = 30...200
     static let pulseRange = 30...250
     static let weightRange = 20.0...400.0
 
+    /// Messwoche der Deutschen Hochdruckliga: 7 Tage, je 2 Werte morgens und abends, mindestens 1 Minute Abstand.
+    /// Quelle: hochdruckliga.de, Ausstellung 2026, Poster 3; gleich in der ESC-Leitlinie 2024 (1–2 Minuten, 3 bis 7 Tage).
+    static let readingsPerSitting = 2
+    static let secondReadingPause: TimeInterval = 60
+    /// Danach ist es keine zweite Messung derselben Sitzung mehr.
+    static let sittingLength: TimeInterval = 10 * 60
+
     static func check(systolic: Int?, diastolic: Int?, pulse: Int?) -> EntryCheck {
-        guard let systolic, let diastolic, let pulse else { return .missing }
-        guard systolicRange.contains(systolic), diastolicRange.contains(diastolic), pulseRange.contains(pulse),
-              systolic > diastolic else { return .implausible }
+        guard let systolic, let diastolic else { return .missing }
+        guard systolicRange.contains(systolic), diastolicRange.contains(diastolic), systolic > diastolic else { return .implausible }
+        // Der Puls ist freiwillig. Steht einer da, muss er möglich sein.
+        if let pulse, !pulseRange.contains(pulse) { return .implausible }
         return .ok
     }
 
-    /// Sehr hoher Wert: nur ein neutraler Hinweis (112 bei Beschwerden), keine Deutung.
-    static func isVeryHigh(_ reading: ReadingValue) -> Bool {
-        reading.systolic >= 180 || reading.diastolic >= 120
+    /// Gewicht aus der Eingabe: `nil` = leer, `.failure` = steht da, ist aber nicht brauchbar.
+    static func weight(_ text: String) -> Result<Double?, WeightError> {
+        let clean = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        if clean.isEmpty { return .success(nil) }
+        guard let value = Double(clean), weightRange.contains(value) else { return .failure(WeightError()) }
+        return .success(value)
+    }
+
+    struct WeightError: Error, Equatable {}
+
+    /// Sehr hoher Wert: nur ein neutraler Hinweis, was zu tun ist. Schwelle 180 oder 110 nach dem Patientenblatt der
+    /// Nationalen VersorgungsLeitlinie Hypertonie (leitlinien.de, „Bluthochdruck: Verhalten im Notfall“).
+    static func isVeryHigh(systolic: Int, diastolic: Int) -> Bool {
+        systolic >= 180 || diastolic >= 110
     }
 
     static func average(_ readings: [ReadingValue]) -> Average? {
         guard !readings.isEmpty else { return nil }
-        let n = Double(readings.count)
-        func mean(_ key: KeyPath<ReadingValue, Int>) -> Int {
-            Int((Double(readings.reduce(0) { $0 + $1[keyPath: key] }) / n).rounded())
+        func mean(_ values: [Int]) -> Int {
+            guard !values.isEmpty else { return 0 }
+            return Int((Double(values.reduce(0, +)) / Double(values.count)).rounded())
         }
-        return Average(systolic: mean(\.systolic), diastolic: mean(\.diastolic), pulse: mean(\.pulse), count: readings.count)
+        return Average(systolic: mean(readings.map(\.systolic)), diastolic: mean(readings.map(\.diastolic)),
+                       pulse: mean(readings.filter(\.hasPulse).map(\.pulse)), count: readings.count)
+    }
+
+    /// Erster Tag eines Zeitraums von `days` Tagen, heute eingeschlossen.
+    static func start(days: Int, now: Date = .now, calendar: Calendar = .current) -> Date {
+        calendar.date(byAdding: .day, value: -(days - 1), to: calendar.startOfDay(for: now)) ?? now
     }
 
     /// Messungen der letzten `days` Tage (heute eingeschlossen). `nil` = alle.
+    /// Keine Obergrenze: Nach einem Flug nach Westen liegt die Uhrzeit einer frischen Messung scheinbar in der Zukunft.
     static func within(_ readings: [ReadingValue], days: Int?, now: Date = .now, calendar: Calendar = .current) -> [ReadingValue] {
         guard let days else { return readings }
-        let start = calendar.date(byAdding: .day, value: -(days - 1), to: calendar.startOfDay(for: now)) ?? now
-        return readings.filter { $0.date >= start && $0.date <= now }
+        let first = start(days: days, now: now, calendar: calendar)
+        return readings.filter { $0.date >= first }
     }
 
-    static func filter(_ readings: [ReadingValue], period: Period, daypart: Daypart? = nil, tag: ReadingTag? = nil,
-                       now: Date = .now, calendar: Calendar = .current) -> [ReadingValue] {
-        within(readings, days: period.days, now: now, calendar: calendar).filter { reading in
-            (daypart == nil || reading.daypart == daypart) && (tag == nil || reading.tags.contains(tag!))
+    /// Mittel getrennt nach Tageszeit der Messung.
+    static func average(_ readings: [ReadingValue], _ daypart: Daypart) -> Average? {
+        average(readings.filter { $0.daypart == daypart })
+    }
+
+    /// Dieselbe Zahl von Tagen direkt vor dem Zeitraum (für den Vergleich). `nil` = „Alles“ hat kein Davor.
+    static func comparison(_ readings: [ReadingValue], days: Int?, daypart: Daypart? = nil,
+                           now: Date = .now, calendar: Calendar = .current) -> PeriodComparison? {
+        guard let days else { return nil }
+        let end = start(days: days, now: now, calendar: calendar)
+        guard let begin = calendar.date(byAdding: .day, value: -days, to: end) else { return nil }
+        let matching = readings.filter { daypart == nil || $0.daypart == daypart }
+        guard let current = average(matching.filter { $0.date >= end }),
+              let previous = average(matching.filter { $0.date >= begin && $0.date < end }) else { return nil }
+        return PeriodComparison(current: current, previous: previous)
+    }
+
+    /// „+4“, „−3“ (echtes Minuszeichen) oder „±0“.
+    static func signed(_ value: Int) -> String {
+        if value == 0 { return "±0" }
+        return value > 0 ? "+\(value)" : "−\(-value)"
+    }
+
+    /// Die letzten sieben Tage, ältester zuerst.
+    static func week(_ readings: [ReadingValue], now: Date = .now, calendar: Calendar = .current) -> [WeekDay] {
+        let first = start(days: 7, now: now, calendar: calendar)
+        return (0..<7).compactMap { offset in
+            guard let day = calendar.date(byAdding: .day, value: offset, to: first) else { return nil }
+            let that = readings.filter { calendar.isDate($0.date, inSameDayAs: day) }
+            return WeekDay(day: day, morning: that.filter { $0.daypart == .morning }.count,
+                           evening: that.filter { $0.daypart == .evening }.count)
         }
     }
 
-    /// 7-Tage-Mittel getrennt nach morgens und abends (wie beim Arzt üblich: zwei Messreihen).
-    static func morningEvening(_ readings: [ReadingValue], days: Int = 7, now: Date = .now,
-                               calendar: Calendar = .current) -> (morning: Average?, evening: Average?) {
-        let recent = within(readings, days: days, now: now, calendar: calendar)
-        return (average(recent.filter { $0.daypart == .morning }),
-                average(recent.filter { $0.daypart == .evening }))
-    }
-
-    /// Nach Tagen gruppiert, neuester Tag zuerst, innerhalb des Tages neueste Messung zuerst.
-    static func byDay(_ readings: [ReadingValue], calendar: Calendar = .current) -> [(day: Date, readings: [ReadingValue])] {
-        let groups = Dictionary(grouping: readings) { calendar.startOfDay(for: $0.date) }
-        return groups.keys.sorted(by: >).map { day in
-            (day, groups[day]!.sorted { $0.date > $1.date })
-        }
+    /// Ab wann die zweite Messung derselben Sitzung möglich ist. `nil`, wenn keine offen ist. Echte Zeitpunkte, keine Ortszeit.
+    static func secondReadingDue(dates: [Date], now: Date = .now) -> Date? {
+        guard let last = dates.max(), now >= last.addingTimeInterval(-60), now < last.addingTimeInterval(sittingLength) else { return nil }
+        let sitting = dates.filter { last.timeIntervalSince($0) < sittingLength }
+        guard sitting.count < readingsPerSitting else { return nil }
+        return last.addingTimeInterval(secondReadingPause)
     }
 
     /// Anteil der Messungen im eigenen Zielbereich (0…1), `nil` ohne Zielbereich oder ohne Messungen.
@@ -126,26 +181,56 @@ enum Insights {
         return Double(readings.filter(target.contains).count) / Double(readings.count)
     }
 
-    /// Tabelle zum Teilen (CSV, Semikolon wegen deutscher Tabellenprogramme, Datum ISO).
-    static func csv(_ readings: [ReadingValue], calendar: Calendar = .current) -> String {
-        var lines = [T("csv.header")]
-        let day = DateFormatter()
-        day.calendar = calendar
-        day.locale = Locale(identifier: "en_US_POSIX")
-        day.timeZone = calendar.timeZone
-        day.dateFormat = "yyyy-MM-dd"
-        let time = DateFormatter()
-        time.calendar = calendar
-        time.locale = Locale(identifier: "en_US_POSIX")
-        time.timeZone = calendar.timeZone
-        time.dateFormat = "HH:mm"
-        for r in readings.sorted(by: { $0.date < $1.date }) {
-            let weight = r.weightKg.map { String(format: "%.1f", locale: Locale(identifier: "de_DE"), $0) } ?? ""
-            let tags = ReadingTag.allCases.filter(r.tags.contains).map(\.title).joined(separator: ", ")
-            let note = r.note.replacingOccurrences(of: ";", with: ",").replacingOccurrences(of: "\n", with: " ")
-            lines.append([day.string(from: r.date), time.string(from: r.date), "\(r.systolic)", "\(r.diastolic)",
-                          "\(r.pulse)", weight, tags, note].joined(separator: ";"))
+    /// Stichworte, Gewicht und Notiz in einer Zeile.
+    static func details(_ reading: ReadingValue) -> String {
+        var parts = ReadingTag.allCases.filter(reading.tags.contains).map(\.title)
+        if let weight = reading.weightKg { parts.append("\(weight.oneDecimal) kg") }
+        if !reading.note.isEmpty { parts.append(reading.note) }
+        return parts.joined(separator: " · ")
+    }
+
+    // MARK: Tabelle
+
+    /// Messungen einer Person für die Tabelle.
+    struct ExportGroup {
+        var name: String
+        var readings: [ReadingValue]
+    }
+
+    /// Tabelle zum Teilen (CSV mit Semikolon, Datum ISO). Bei mehreren Personen steht der Name in der ersten Spalte.
+    static func csv(_ groups: [ExportGroup], calendar: Calendar = .current) -> String {
+        let withName = groups.count > 1
+        let day = formatter("yyyy-MM-dd", calendar)
+        let time = formatter("HH:mm", calendar)
+        var lines = [(withName ? T("report.name") + ";" : "") + T("csv.header")]
+        for group in groups {
+            for r in group.readings.sorted(by: { $0.date < $1.date }) {
+                let tags = ReadingTag.allCases.filter(r.tags.contains).map(\.title).joined(separator: ", ")
+                var cells = [day.string(from: r.date), time.string(from: r.date), "\(r.systolic)", "\(r.diastolic)",
+                             r.hasPulse ? "\(r.pulse)" : "", r.weightKg?.oneDecimal ?? "", field(tags), field(r.note)]
+                if withName { cells.insert(field(group.name), at: 0) }
+                lines.append(cells.joined(separator: ";"))
+            }
         }
-        return lines.joined(separator: "\n") + "\n"
+        // Kennung am Anfang: Ohne sie zeigt Excel Umlaute falsch an.
+        return "\u{FEFF}" + lines.joined(separator: "\n") + "\n"
+    }
+
+    /// Freier Text für eine Tabellenzelle: Trennzeichen und Umbrüche in Anführungszeichen; Text, der wie eine Formel beginnt,
+    /// bekommt ein Hochkomma davor, damit Tabellenprogramme ihn nicht ausrechnen.
+    static func field(_ text: String) -> String {
+        var value = text
+        if let first = value.first, "=+-@\t\r".contains(first) { value = "'" + value }
+        guard value.contains(where: { $0 == ";" || $0 == "\"" || $0.isNewline }) else { return value }
+        return "\"" + value.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+    }
+
+    private static func formatter(_ format: String, _ calendar: Calendar) -> DateFormatter {
+        let result = DateFormatter()
+        result.calendar = calendar
+        result.locale = Locale(identifier: "en_US_POSIX")
+        result.timeZone = calendar.timeZone
+        result.dateFormat = format
+        return result
     }
 }

@@ -1,4 +1,4 @@
-# TensiNote: Store-Paket (Entwurf, Stand 14.12.2026)
+# TensiNote: Store-Paket (Entwurf, Stand 24.12.2026)
 
 Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
 Längen: Name und Untertitel höchstens 30, Werbetext höchstens 170, Stichwörter höchstens 100 Zeichen (nachgezählt mit
@@ -6,9 +6,9 @@ Längen: Name und Untertitel höchstens 30, Werbetext höchstens 170, Stichwört
 
 Regeln für alle Sprachen:
 - Nur Tagebuch: „misst nicht“, keine Diagnose, keine Behandlungs-Empfehlung, keine Aussage „gesund/krank“ (kein Medizinprodukt).
-- Nur beschreiben, was die Fassung kann. Apple Health, mehrere Personen und Morgen/Abend-Muster erst nennen, wenn gebaut.
+- Nur beschreiben, was die Fassung kann. Apple Health, mehrere Personen und der Zeitraum-Vergleich sind gebaut (24.12.2026).
 - Kein Konkurrent, keine fremden Marken in Text und Stichwörtern (Richtlinie 2.3.7).
-- Datenschutz genau: Werte werden nur auf dem iPhone gespeichert; ein Bericht verlässt das iPhone nur, wenn man ihn selbst teilt.
+- Datenschutz genau: Werte liegen auf dem iPhone (Apple Health nur, wenn eingeschaltet); ein Bericht verlässt das iPhone nur, wenn man ihn selbst teilt.
 - Keine festen Preise im Text, solange sie nicht in App Store Connect angelegt sind.
 
 ## Deutsch
@@ -22,13 +22,13 @@ Regeln für alle Sprachen:
 **Stichwörter (100):** blutdruck,puls,tagebuch,messwerte,hypertonie,arzt,bericht,pdf,gewicht,erinnerung,morgens,abends,mmhg
 
 **Beschreibung:**
-TensiNote ist Ihr Blutdruck-Tagebuch: schnell eingetragen, übersichtlich, und Ihre Werte bleiben auf Ihrem iPhone.
+TensiNote ist Ihr Blutdruck-Tagebuch: schnell eingetragen, übersichtlich, und ohne Konto.
 
 EINTRAGEN IN SEKUNDEN
 Oberer Wert, unterer Wert, Puls – das Feld springt nach jeder Zahl selbst weiter. Auf Wunsch Gewicht, Notiz und Stichworte wie „sitzend“, „linker Arm“ oder „Medikament genommen“.
 
 ÜBERBLICK
-Die Startseite zeigt Ihren letzten Wert und das Mittel der letzten 7 Tage, getrennt nach morgens und abends. Im Verlauf filtern Sie nach Zeitraum und Stichwort und sehen das Mittel genau dieser Auswahl.
+Die Startseite zeigt Ihre letzten Messungen auf einer Skala und für 7 Tage, wann morgens und abends gemessen wurde. Im Verlauf filtern Sie nach Zeitraum, Tageszeit und Stichwort und sehen das Mittel genau dieser Auswahl. Eine kurze Anleitung zeigt, wie man zu Hause richtig misst, mit Quellen.
 
 BERICHT FÜR DEN ARZT – GRATIS
 Diagramm über 7 oder 30 Tage und ein PDF mit Zusammenfassung und allen Messungen für Ihren nächsten Termin. Dazu eine Tabelle (CSV).
@@ -39,11 +39,14 @@ Hat Ihr Arzt Ihnen einen Zielbereich genannt, tragen Sie ihn ein. TensiNote verg
 ERINNERUNGEN
 Morgens und abends zur gewählten Uhrzeit.
 
+APPLE HEALTH
+Auf Wunsch übernimmt TensiNote Blutdruck und Puls aus Apple Health und legt eigene Einträge dort ab. Beides ist ab Werk aus.
+
 DATENSCHUTZ
-Kein Konto, keine Cloud, keine Werbung. Ihre Messungen werden nur auf diesem iPhone gespeichert. Ein Bericht verlässt das iPhone nur, wenn Sie ihn selbst teilen.
+Kein Konto, keine Werbung, kein Server von uns. Ihre Messungen liegen auf diesem iPhone. Ein Bericht geht nur hinaus, wenn Sie ihn selbst teilen. Apple Health wird nur genutzt, wenn Sie es einschalten.
 
 PREMIUM (Abo, jederzeit kündbar)
-Diagramm über 90 Tage und den ganzen Zeitraum. Eintragen, Verlauf, Diagramm über 30 Tage und der Arzt-Bericht bleiben gratis.
+Diagramm über 90 Tage und die ganze Zeit, Vergleich mit dem Zeitraum davor und mehrere Personen mit eigenem Ziel und Bericht. Eintragen, Verlauf, Diagramm über 30 Tage, Arzt-Bericht, Erinnerungen und Apple Health bleiben gratis.
 
 8 Sprachen, in der App umschaltbar: Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
@@ -60,13 +63,13 @@ Wichtig: TensiNote misst keinen Blutdruck, stellt keine Diagnose und empfiehlt k
 **Keywords (93):** blood pressure,bp,pulse,diary,log,tracker,hypertension,doctor,report,pdf,weight,reminder,mmhg
 
 **Description:**
-TensiNote is your blood pressure diary: quick to fill in, easy to read, and your readings stay on your iPhone.
+TensiNote is your blood pressure diary: quick to fill in, easy to read, no account needed.
 
 LOG IN SECONDS
 Upper value, lower value, pulse – the field moves on by itself after each number. Add weight, a note and tags such as “sitting”, “left arm” or “took medication” if you like.
 
 OVERVIEW
-The home screen shows your last reading and the 7-day average, split into morning and evening. In your history you filter by period and tag and see the average of exactly that selection.
+The home screen shows your latest readings on a scale and, for the last 7 days, when you measured in the morning and evening. In your history you filter by period, time of day and tag and see the average of exactly that selection. A short guide shows how to measure correctly at home, with sources.
 
 REPORT FOR YOUR DOCTOR – FREE
 A chart over 7 or 30 days and a PDF with a summary and every reading for your next appointment, plus a spreadsheet (CSV).
@@ -77,11 +80,14 @@ If your doctor has given you a target range, enter it. TensiNote only compares a
 REMINDERS
 Morning and evening at the time you choose.
 
+APPLE HEALTH
+If you wish, TensiNote imports blood pressure and pulse from Apple Health and saves your own entries there. Both are off by default.
+
 PRIVACY
-No account, no cloud, no ads. Your readings are stored only on this iPhone. A report leaves the iPhone only when you share it yourself.
+No account, no ads, no server of ours. Your readings are kept on this iPhone. A report goes out only when you share it yourself. Apple Health is used only if you turn it on.
 
 PREMIUM (subscription, cancel any time)
-Charts over 90 days and your whole history. Logging, history, the 30-day chart and the doctor report stay free.
+Charts over 90 days and all time, comparison with the period before, and several people, each with their own target and report. Logging, history, the 30-day chart, the doctor’s report, reminders and Apple Health stay free.
 
 8 languages, switchable in the app.
 
@@ -98,13 +104,13 @@ Important: TensiNote does not measure blood pressure, does not diagnose and does
 **Mots-clés (96):** tension,artérielle,pouls,carnet,journal,suivi,hypertension,médecin,rapport,pdf,poids,rappel,mmhg
 
 **Description :**
-TensiNote est votre carnet de tension artérielle : rapide à remplir, facile à lire, et vos valeurs restent sur votre iPhone.
+TensiNote est votre carnet de tension artérielle : rapide à remplir, facile à lire, et sans compte.
 
 SAISIE EN QUELQUES SECONDES
 Valeur haute, valeur basse, pouls : le champ passe tout seul au suivant après chaque nombre. Si vous le souhaitez, ajoutez votre poids, une note et des mots-clés comme « Assis », « Bras gauche » ou « Médicament pris ».
 
 VUE D’ENSEMBLE
-L’écran Aujourd’hui affiche votre dernière valeur et la moyenne des 7 derniers jours, séparément pour le matin et le soir. Dans l’Historique, vous filtrez par période et par mot-clé et voyez la moyenne de cette sélection précise.
+L’écran Aujourd’hui montre vos dernières mesures sur une échelle et, pour les 7 derniers jours, quand vous avez mesuré le matin et le soir. Dans l’Historique, vous filtrez par période, moment de la journée et mot-clé et voyez la moyenne de cette sélection précise. Un court guide explique comment bien mesurer à la maison, avec les sources.
 
 RAPPORT POUR LE MÉDECIN – GRATUIT
 Un graphique sur 7 ou 30 jours et un PDF avec un résumé et toutes vos mesures pour votre prochain rendez-vous, ainsi qu’un tableau (CSV).
@@ -115,11 +121,14 @@ Si votre médecin vous a indiqué une plage cible, saisissez-la. TensiNote se co
 RAPPELS
 Le matin et le soir, à l’heure de votre choix.
 
+APPLE HEALTH
+Si vous le souhaitez, TensiNote importe la tension et le pouls d’Apple Health et y enregistre vos saisies. Les deux sont désactivés au départ.
+
 CONFIDENTIALITÉ
-Pas de compte, pas de cloud, pas de publicité. Vos mesures sont enregistrées uniquement sur cet iPhone. Un rapport ne quitte l’iPhone que si vous le partagez vous-même.
+Pas de compte, pas de publicité, pas de serveur à nous. Vos mesures se trouvent sur cet iPhone. Un rapport ne sort que si vous le partagez vous-même. Apple Health n’est utilisé que si vous l’activez.
 
 PREMIUM (abonnement, résiliable à tout moment)
-Graphique sur 90 jours et sur toute la période. La saisie, l’historique, le graphique sur 30 jours et le rapport pour le médecin restent gratuits.
+Graphique sur 90 jours et toute la durée, comparaison avec la période précédente et plusieurs personnes, chacune avec son objectif et son rapport. La saisie, l’historique, le graphique sur 30 jours, le rapport médical, les rappels et Apple Health restent gratuits.
 
 8 langues au choix dans l’app : Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
@@ -136,13 +145,13 @@ Important : TensiNote ne mesure pas la tension, ne pose aucun diagnostic et ne r
 **Palabras clave (95):** tensión,presión,arterial,diario,registro,hipertensión,médico,informe,pdf,peso,recordatorio,mmhg
 
 **Descripción:**
-TensiNote es su diario de tensión arterial: rápido de rellenar, fácil de leer, y sus valores se quedan en su iPhone.
+TensiNote es su diario de tensión arterial: rápido de rellenar, fácil de leer, y sin cuenta.
 
 ANOTE EN SEGUNDOS
 Valor superior, valor inferior, pulso: el campo pasa solo al siguiente después de cada número. Si lo desea, añada su peso, una nota y etiquetas como «Sentado», «Brazo izquierdo» o «Medicación tomada».
 
 VISIÓN GENERAL
-La pantalla Hoy muestra su último valor y la media de los últimos 7 días, por separado para la mañana y la noche. En el Historial puede filtrar por periodo y etiqueta y ver la media exacta de esa selección.
+La pantalla Hoy muestra sus últimas mediciones en una escala y, para los últimos 7 días, cuándo midió por la mañana y por la noche. En el Historial puede filtrar por periodo, hora del día y etiqueta y ver la media exacta de esa selección. Una breve guía explica cómo medir correctamente en casa, con sus fuentes.
 
 INFORME PARA EL MÉDICO – GRATIS
 Un gráfico de 7 o 30 días y un PDF con un resumen y todas sus mediciones para su próxima consulta, además de una tabla (CSV).
@@ -153,11 +162,14 @@ Si su médico le ha indicado un rango objetivo, introdúzcalo. TensiNote solo co
 RECORDATORIOS
 Por la mañana y por la noche, a la hora que usted elija.
 
+APPLE HEALTH
+Si lo desea, TensiNote importa la tensión y el pulso de Apple Health y guarda allí sus anotaciones. Ambas opciones vienen desactivadas.
+
 PRIVACIDAD
-Sin cuenta, sin nube, sin publicidad. Sus mediciones se guardan solo en este iPhone. Un informe solo sale del iPhone si usted mismo lo comparte.
+Sin cuenta, sin publicidad, sin servidor nuestro. Sus mediciones están en este iPhone. Un informe solo sale si usted lo comparte. Apple Health solo se usa si usted lo activa.
 
 PREMIUM (suscripción, cancelable en cualquier momento)
-Gráfico de 90 días y de todo el periodo. Anotar, el historial, el gráfico de 30 días y el informe para el médico siguen siendo gratis.
+Gráfico de 90 días y de todo el tiempo, comparación con el periodo anterior y varias personas, cada una con su objetivo y su informe. Anotar, el historial, el gráfico de 30 días, el informe médico, los recordatorios y Apple Health siguen siendo gratis.
 
 8 idiomas a elegir en la app: Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
@@ -174,13 +186,13 @@ Importante: TensiNote no mide la tensión, no diagnostica y no recomienda ningú
 **Parole chiave (97):** pressione,arteriosa,frequenza,cardiaca,diario,ipertensione,medico,misure,pdf,peso,promemoria,mmhg
 
 **Descrizione:**
-TensiNote è il Suo diario della pressione: si compila in un attimo, si legge facilmente e i Suoi valori restano sul Suo iPhone.
+TensiNote è il Suo diario della pressione: si compila in un attimo, si legge facilmente e funziona senza account.
 
 INSERIMENTO IN POCHI SECONDI
 Massima, minima, battiti: dopo ogni numero il campo passa da solo al successivo. Se vuole, aggiunga peso, una nota ed etichette come «Seduto», «Braccio sinistro» o «Farmaco preso».
 
 PANORAMICA
-La schermata Oggi mostra il Suo ultimo valore e la media degli ultimi 7 giorni, separata per mattino e sera. Nella Cronologia può filtrare per periodo ed etichetta e vedere la media proprio di quella selezione.
+La schermata Oggi mostra le Sue ultime misurazioni su una scala e, per gli ultimi 7 giorni, quando ha misurato al mattino e alla sera. Nella Cronologia può filtrare per periodo, momento della giornata ed etichetta e vedere la media proprio di quella selezione. Una breve guida spiega come misurare correttamente a casa, con le fonti.
 
 RESOCONTO PER IL MEDICO – GRATIS
 Un grafico di 7 o 30 giorni e un PDF con riepilogo e tutte le misurazioni per la Sua prossima visita, più una tabella (CSV).
@@ -191,11 +203,14 @@ Se il Suo medico Le ha indicato un intervallo obiettivo, lo inserisca. TensiNote
 PROMEMORIA
 Al mattino e alla sera, all’ora che preferisce.
 
+APPLE HEALTH
+Se lo desidera, TensiNote importa pressione e battito da Apple Health e vi salva i Suoi inserimenti. Entrambe le opzioni sono inizialmente disattivate.
+
 PRIVACY
-Nessun account, nessun cloud, nessuna pubblicità. Le Sue misurazioni vengono salvate solo su questo iPhone. Un resoconto lascia l’iPhone solo se è Lei a condividerlo.
+Nessun account, nessuna pubblicità, nessun nostro server. Le misurazioni si trovano su questo iPhone. Un resoconto esce solo se è Lei a condividerlo. Apple Health viene usato solo se lo attiva.
 
 PREMIUM (abbonamento, disdicibile in qualsiasi momento)
-Grafico di 90 giorni e dell’intero periodo. Inserimento, cronologia, grafico di 30 giorni e resoconto per il medico restano gratuiti.
+Grafico su 90 giorni e sull’intero periodo, confronto con il periodo precedente e più persone, ognuna con obiettivo e resoconto propri. Inserimento, cronologia, grafico di 30 giorni, resoconto per il medico, promemoria e Apple Health restano gratuiti.
 
 8 lingue, selezionabili nell’app: Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
@@ -212,13 +227,13 @@ Importante: TensiNote non misura la pressione, non fa diagnosi e non consiglia t
 **Palavras-chave (96):** tensão,arterial,pressão,pulso,diário,registo,hipertensão,médico,relatório,pdf,peso,lembrete,mmhg
 
 **Descrição:**
-O TensiNote é o seu diário da tensão arterial: rápido de preencher, fácil de ler, e os seus valores ficam no seu iPhone.
+O TensiNote é o seu diário da tensão arterial: rápido de preencher, fácil de ler, e sem conta.
 
 REGISTO EM SEGUNDOS
 Valor superior, valor inferior, pulso: o campo avança sozinho depois de cada número. Se quiser, acrescente o peso, uma nota e etiquetas como «Posição sentada», «Braço esquerdo» ou «Medicação tomada».
 
 VISÃO GERAL
-O ecrã Hoje mostra o seu último valor e a média dos últimos 7 dias, separada por manhã e noite. No Histórico, pode filtrar por período e etiqueta e ver a média exata dessa seleção.
+O ecrã Hoje mostra as suas últimas medições numa escala e, para os últimos 7 dias, quando mediu de manhã e à noite. No Histórico, pode filtrar por período, hora do dia e etiqueta e ver a média exata dessa seleção. Um guia curto explica como medir corretamente em casa, com as fontes.
 
 RELATÓRIO PARA O MÉDICO – GRÁTIS
 Um gráfico de 7 ou 30 dias e um PDF com um resumo e todas as medições para a sua próxima consulta, além de uma tabela (CSV).
@@ -229,11 +244,14 @@ Se o seu médico lhe indicou um intervalo-alvo, introduza-o. O TensiNote apenas 
 LEMBRETES
 De manhã e à noite, à hora que escolher.
 
+APPLE HEALTH
+Se quiser, o TensiNote importa a tensão e o pulso do Apple Health e guarda lá os seus registos. Ambas as opções vêm desligadas.
+
 PRIVACIDADE
-Sem conta, sem nuvem, sem publicidade. As suas medições são guardadas apenas neste iPhone. Um relatório só sai do iPhone se for você a partilhá-lo.
+Sem conta, sem publicidade, sem servidor nosso. As suas medições estão neste iPhone. Um relatório só sai se for você a partilhá-lo. O Apple Health só é usado se o ligar.
 
 PREMIUM (subscrição, pode cancelar a qualquer momento)
-Gráfico de 90 dias e de todo o período. O registo, o histórico, o gráfico de 30 dias e o relatório para o médico continuam grátis.
+Gráfico de 90 dias e de todo o período, comparação com o período anterior e várias pessoas, cada uma com o seu objetivo e relatório. O registo, o histórico, o gráfico de 30 dias, o relatório para o médico, os lembretes e o Apple Health continuam grátis.
 
 8 idiomas à escolha na app: Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
@@ -250,13 +268,13 @@ Importante: o TensiNote não mede a tensão, não faz diagnósticos e não recom
 **Trefwoorden (94):** bloeddruk,pols,dagboek,logboek,hartslag,hypertensie,arts,huisarts,pdf,gewicht,herinnering,mmhg
 
 **Beschrijving:**
-TensiNote is uw bloeddrukdagboek: snel ingevuld, overzichtelijk, en uw waarden blijven op uw iPhone.
+TensiNote is uw bloeddrukdagboek: snel ingevuld, overzichtelijk, en zonder account.
 
 INVOEREN IN SECONDEN
 Bovenwaarde, onderwaarde, pols: na elk getal springt het veld vanzelf door. Voeg desgewenst uw gewicht, een notitie en kenmerken toe, zoals ‘Zittend’, ‘Linkerarm’ of ‘Medicijn ingenomen’.
 
 OVERZICHT
-Het scherm Vandaag toont uw laatste waarde en het gemiddelde van de afgelopen 7 dagen, apart voor de ochtend en de avond. In Verloop filtert u op periode en kenmerk en ziet u het gemiddelde van precies die selectie.
+Het scherm Vandaag toont uw laatste metingen op een schaal en voor de laatste 7 dagen wanneer u ’s ochtends en ’s avonds hebt gemeten. In Verloop filtert u op periode, tijdstip en kenmerk en ziet u het gemiddelde van precies die selectie. Een korte uitleg laat zien hoe u thuis goed meet, met bronnen.
 
 RAPPORT VOOR DE ARTS – GRATIS
 Een grafiek over 7 of 30 dagen en een PDF met een samenvatting en al uw metingen voor uw volgende afspraak, plus een tabel (CSV).
@@ -267,11 +285,14 @@ Heeft uw arts u een streefbereik gegeven, vul het dan in. TensiNote vergelijkt a
 HERINNERINGEN
 ’s Ochtends en ’s avonds op het tijdstip dat u kiest.
 
+APPLE HEALTH
+Als u wilt, neemt TensiNote bloeddruk en pols uit Apple Health over en slaat het uw eigen invoer daar op. Beide staan standaard uit.
+
 PRIVACY
-Geen account, geen cloud, geen reclame. Uw metingen worden alleen op deze iPhone bewaard. Een rapport verlaat de iPhone alleen als u het zelf deelt.
+Geen account, geen reclame, geen server van ons. Uw metingen staan op deze iPhone. Een rapport gaat er alleen uit als u het zelf deelt. Apple Health wordt alleen gebruikt als u het inschakelt.
 
 PREMIUM (abonnement, altijd opzegbaar)
-Grafiek over 90 dagen en over de hele periode. Invoeren, verloop, de grafiek over 30 dagen en het rapport voor de arts blijven gratis.
+Grafiek over 90 dagen en de hele periode, vergelijking met de periode ervoor en meerdere personen, ieder met een eigen doel en rapport. Invoeren, verloop, de grafiek over 30 dagen, het rapport voor de arts, herinneringen en Apple Health blijven gratis.
 
 8 talen, in de app te kiezen: Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
@@ -288,13 +309,13 @@ Belangrijk: TensiNote meet geen bloeddruk, stelt geen diagnose en raadt geen beh
 **Słowa kluczowe (97):** ciśnienie,krwi,tętno,puls,dziennik,pomiary,nadciśnienie,lekarz,raport,pdf,waga,przypomnienie,mmhg
 
 **Opis:**
-TensiNote to dziennik ciśnienia krwi: szybkie wpisywanie, przejrzysty widok, a wyniki zostają na iPhonie.
+TensiNote to dziennik ciśnienia krwi: szybkie wpisywanie, przejrzysty widok, bez zakładania konta.
 
 WPISYWANIE W KILKA SEKUND
 Wartość górna, wartość dolna, tętno – po każdej liczbie pole samo przechodzi dalej. W razie potrzeby można dodać wagę, notatkę i znaczniki, np. „Na siedząco”, „Lewe ramię” lub „Lek przyjęty”.
 
 PRZEGLĄD
-Ekran Dziś pokazuje ostatni wynik i średnią z ostatnich 7 dni, osobno dla pomiarów porannych i wieczornych. W Historii można filtrować według okresu i znacznika oraz zobaczyć średnią dokładnie z tego wyboru.
+Ekran Dziś pokazuje ostatnie pomiary na skali oraz to, kiedy w ostatnich 7 dniach mierzono ciśnienie rano i wieczorem. W Historii można filtrować według okresu, pory dnia i znacznika oraz zobaczyć średnią dokładnie z tego wyboru. Krótki poradnik wyjaśnia, jak prawidłowo mierzyć w domu, wraz ze źródłami.
 
 RAPORT DLA LEKARZA – BEZPŁATNIE
 Wykres z 7 lub 30 dni oraz PDF z podsumowaniem i wszystkimi pomiarami na najbliższą wizytę, a do tego tabela (CSV).
@@ -305,11 +326,14 @@ Jeśli lekarz podał zakres docelowy, można go wpisać. TensiNote jedynie poró
 PRZYPOMNIENIA
 Rano i wieczorem o wybranej godzinie.
 
+APPLE HEALTH
+Na życzenie TensiNote pobiera ciśnienie i tętno z Apple Health i zapisuje tam wpisy. Obie opcje są domyślnie wyłączone.
+
 PRYWATNOŚĆ
-Bez konta, bez chmury, bez reklam. Pomiary są zapisywane wyłącznie na tym iPhonie. Raport opuszcza iPhone’a tylko wtedy, gdy zostanie samodzielnie udostępniony.
+Bez konta, bez reklam, bez naszego serwera. Pomiary znajdują się na tym iPhonie. Raport wychodzi tylko po samodzielnym udostępnieniu. Apple Health jest używane tylko po włączeniu.
 
 PREMIUM (subskrypcja, można zrezygnować w każdej chwili)
-Wykres z 90 dni i z całego okresu. Wpisywanie, historia, wykres z 30 dni i raport dla lekarza pozostają bezpłatne.
+Wykres z 90 dni i całego okresu, porównanie z poprzednim okresem i kilka osób, każda z własnym celem i raportem. Wpisywanie, historia, wykres z 30 dni, raport dla lekarza, przypomnienia i Apple Health pozostają bezpłatne.
 
 8 języków do wyboru w aplikacji: Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 

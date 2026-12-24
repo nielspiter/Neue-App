@@ -28,7 +28,15 @@ enum LanguageChoice {
         return "en"
     }
 
-    static var locale: Locale { stored.isEmpty ? .autoupdatingCurrent : Locale(identifier: effective) }
+    /// Für Datum und Zahlen: Sprache wie angezeigt, Land und 12- oder 24-Stunden-Uhr wie im iPhone eingestellt.
+    static var locale: Locale { locale(code: effective, device: .current) }
+
+    static func locale(code: String, device: Locale) -> Locale {
+        if device.language.languageCode?.identifier == code { return device }
+        var parts = Locale.Components(languageCode: Locale.LanguageCode(code), languageRegion: device.region)
+        parts.hourCycle = device.hourCycle
+        return Locale(components: parts)
+    }
 
     private static var cache: (code: String, bundle: Bundle)?
     static var bundle: Bundle {
@@ -51,9 +59,29 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: LanguageChoice.locale, arguments: args)
 }
 
+/// Zählwort in der richtigen Form: „1 Messung“, „2 Messungen“, polnisch „2 pomiary“, „5 pomiarów“.
+enum Plural: String {
+    case one, few, other
+
+    init(_ n: Int, language: String = LanguageChoice.effective) {
+        switch language {
+        case "fr": self = n < 2 ? .one : .other
+        case "pl":
+            if n == 1 { self = .one } else {
+                let small = (2...4).contains(n % 10) && !(12...14).contains(n % 100)
+                self = small ? .few : .other
+            }
+        default: self = n == 1 ? .one : .other
+        }
+    }
+}
+
+/// „12 Messungen“. Schlüssel: `<key>.one`, `<key>.few`, `<key>.other`.
+func TN(_ key: String, _ n: Int) -> String {
+    T("\(key).\(Plural(n).rawValue)", n)
+}
+
 extension Double {
-    /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
-    var whole: String { formatted(.number.precision(.fractionLength(0)).locale(LanguageChoice.locale)) }
     /// Eine Nachkommastelle, z. B. "72,5".
     var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(LanguageChoice.locale)) }
 }
@@ -62,6 +90,16 @@ extension Date {
     /// Datum/Uhrzeit in der gewählten App-Sprache (nicht nur der des iPhones).
     func shown(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
         formatted(Date.FormatStyle(date: date, time: time, locale: LanguageChoice.locale))
+    }
+
+    /// „Mo. 14. Dez.“
+    var weekdayDay: String {
+        formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(LanguageChoice.locale))
+    }
+
+    /// Ein Buchstabe für den Wochentag.
+    var weekdayLetter: String {
+        formatted(.dateTime.weekday(.narrow).locale(LanguageChoice.locale))
     }
 }
 

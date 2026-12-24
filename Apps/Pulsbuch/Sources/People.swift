@@ -1,0 +1,93 @@
+import Foundation
+import Observation
+
+/// Eine Person, für die Werte geführt werden. Die Hauptperson hat die leere Kennung und lässt sich nicht entfernen.
+struct Person: Codable, Equatable, Identifiable, Sendable {
+    var id: String
+    var name: String
+    /// Zielbereich gilt je Person: Was für die Mutter vereinbart ist, gilt nicht für die Tochter.
+    var target: TargetRange?
+
+    static let mainID = ""
+    var isMain: Bool { id == Self.mainID }
+    var title: String { name.isEmpty ? T("people.me") : name }
+}
+
+/// Alle Personen und wer gerade angezeigt wird. Nur auf dem iPhone gespeichert.
+@MainActor
+@Observable
+final class People {
+    private(set) var list: [Person]
+    private(set) var activeID: String
+    private let defaults: UserDefaults
+
+    static let listKey = "pulsbuch.people"
+    static let activeKey = "pulsbuch.people.active"
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        var stored: [Person] = []
+        if let data = defaults.data(forKey: Self.listKey), let people = try? JSONDecoder().decode([Person].self, from: data) {
+            stored = people
+        }
+        if !stored.contains(where: \.isMain) {
+            stored.insert(Person(id: Person.mainID, name: "", target: TargetRange.loadLegacy(defaults)), at: 0)
+        }
+        list = stored
+        let wanted = defaults.string(forKey: Self.activeKey) ?? Person.mainID
+        activeID = stored.contains { $0.id == wanted } ? wanted : Person.mainID
+    }
+
+    var active: Person { list.first { $0.id == activeID } ?? list[0] }
+    var hasSeveral: Bool { list.count > 1 }
+
+    func select(_ id: String) {
+        guard list.contains(where: { $0.id == id }) else { return }
+        activeID = id
+        save()
+    }
+
+    /// Fügt eine Person hinzu und zeigt sie an. Ohne Namen geschieht nichts.
+    @discardableResult
+    func add(name: String) -> Person? {
+        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty else { return nil }
+        let person = Person(id: UUID().uuidString, name: clean, target: nil)
+        list.append(person)
+        activeID = person.id
+        save()
+        return person
+    }
+
+    func rename(_ id: String, to name: String) {
+        guard let index = list.firstIndex(where: { $0.id == id }) else { return }
+        list[index].name = name
+        save()
+    }
+
+    func setTarget(_ target: TargetRange?, for id: String) {
+        guard let index = list.firstIndex(where: { $0.id == id }) else { return }
+        list[index].target = target
+        save()
+    }
+
+    /// Entfernt eine weitere Person. Ihre Messungen löscht der Aufrufer.
+    func remove(_ id: String) {
+        guard id != Person.mainID else { return }
+        list.removeAll { $0.id == id }
+        if activeID == id { activeID = Person.mainID }
+        save()
+    }
+
+    /// Alles auf Anfang („Alle Daten löschen“).
+    func reset() {
+        list = [Person(id: Person.mainID, name: "", target: nil)]
+        activeID = Person.mainID
+        for key in [Self.listKey, Self.activeKey, TargetRange.legacyKey] { defaults.removeObject(forKey: key) }
+    }
+
+    private func save() {
+        if let data = try? JSONEncoder().encode(list) { defaults.set(data, forKey: Self.listKey) }
+        defaults.set(activeID, forKey: Self.activeKey)
+    }
+}

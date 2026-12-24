@@ -12,9 +12,9 @@ Bericht (PDF/CSV) mitgeben. Nur Tagebuch: misst nicht, deutet nicht, ersetzt kei
 | Proxy-ID | keine (keine KI-Auswertung) |
 | Abos | `pulsbuch.premium.yearly` 39,99 € (7 Tage gratis), `pulsbuch.premium.monthly` 6,99 €; **kein Wochenabo** |
 | Gratis | eintragen ohne Grenze, Verlauf, Filter, Diagramm 30 Tage, Arzt-Bericht PDF/CSV, Erinnerungen, Apple Health |
-| Abo | mehrere Personen, Morgen/Abend-Muster und Zeitraum-Vergleich, 90 Tage/alles im Diagramm, weitere Werte (Blutzucker) |
-| Aufbau | Leiste mit Mittelknopf: Heute · Verlauf · [+] · Bericht · Ich; Fragebogen mit Abschnitten, Zeilen, links; Fragen → Plan → App; Bezahlseite „ruhig“; Fahrplan Punkte-Leiste; Karten gefüllt; Knöpfe eckig mit Verlauf; Hintergrund gruppiert; Schrift rund/halbfett |
-| Farben | siehe Entwurfsseite (Platz 1 „Gesamtbild“) |
+| Abo | mehrere Personen, Vergleich mit dem Zeitraum davor (morgens/abends), 90 Tage/alles im Diagramm |
+| Aufbau | Wort-Leiste Heute · Verlauf · Bericht, Einstellungen oben rechts; Eintragen als ein Knopf unten; Fragen → Plan → App; Bezahlseite „ruhig“ |
+| Farben | kühl-heller Grund, Akzent Himbeere, Messwerte neutral (`Sources/Views/Style.swift`) |
 
 ## Eigener Nutzen (Apple 4.3)
 Schnellster Eintrage-Ablauf (3 Zahlen + 1 Tipp), Arzt-Bericht gratis, eigener Zielbereich statt fremder Ampel, keine Werbung,
@@ -26,4 +26,5 @@ Satz „Orientierung, keine Diagnose“. Damit kein Medizinprodukt (MDR) – ble
 
 ## Offene Punkte
 - Name/Marke prüfen (Niels). Datenschutz/Impressum: Name und Anschrift (Niels).
-- Fragen: Leitlinien-Farben; Foto-Ablesen des Messgeräts (Daten verlassen das Handy).
+- Apple Health: Fähigkeit HealthKit für die App-ID einschalten (vor dem ersten signierten Bau). Leitlinien-Farben: rechtliche Einschätzung offen, nicht gebaut.
+- Nicht gebaut: Foto-Ablesen (Entscheidung), Medikamenten-Erinnerung, CSV-Einlesen, Widget/Watch, iCloud-Abgleich.

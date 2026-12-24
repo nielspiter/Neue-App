@@ -1,0 +1,209 @@
+import Foundation
+import HealthKit
+import SwiftData
+
+/// Reine Regeln für den Abgleich mit Apple Health, ohne HealthKit (für Tests).
+enum HealthMerge {
+    /// Eine Blutdruckmessung aus Apple Health.
+    struct Candidate: Equatable, Sendable {
+        var id: String
+        var date: Date
+        var systolic: Int
+        var diastolic: Int
+        var pulse: Int
+        var utcOffset: Int?
+    }
+
+    /// Schon vorhandene Messung, gegen die geprüft wird.
+    struct Known: Equatable, Sendable {
+        var healthID: String
+        var date: Date
+        var systolic: Int
+        var diastolic: Int
+    }
+
+    /// Was neu übernommen wird: mögliche Werte, noch nicht vorhanden, nicht vom Nutzer gelöscht und nicht dieselbe Messung,
+    /// die er schon von Hand eingetragen hat (gleiche Werte, höchstens 10 Minuten Unterschied).
+    static func toImport(_ candidates: [Candidate], known: [Known], ignored: Set<String>) -> [Candidate] {
+        let knownIDs = Set(known.map(\.healthID))
+        var seen = Set<String>()
+        return candidates.filter { item in
+            guard !knownIDs.contains(item.id), !ignored.contains(item.id), seen.insert(item.id).inserted else { return false }
+            let pulse = item.pulse > 0 ? item.pulse : nil
+            guard Insights.check(systolic: item.systolic, diastolic: item.diastolic, pulse: pulse) == .ok else { return false }
+            return !known.contains { other in
+                other.systolic == item.systolic && other.diastolic == item.diastolic
+                    && abs(other.date.timeIntervalSince(item.date)) < 600
+            }
+        }
+    }
+}
+
+/// Apple Health in beide Richtungen, beides ab Werk aus und einzeln schaltbar. Alles geschieht auf dem iPhone.
+///
+/// - Lesen: Blutdruck (und der Puls derselben Quelle dazu) des letzten Jahres, z. B. von einem Messgerät mit eigener App.
+/// - Schreiben: Messungen, die in TensiNote eingetragen wurden; Ändern und Löschen ziehen mit.
+/// - Nur für die Hauptperson: Apple Health gehört dem Menschen, dem das iPhone gehört.
+/// - Was TensiNote selbst geschrieben hat, wird nie zurückgelesen.
+@MainActor
+enum HealthSync {
+    static let readKey = "pulsbuch.health.read"
+    static let writeKey = "pulsbuch.health.write"
+    /// Gelöschte übernommene Messungen, damit sie nicht wiederkommen.
+    static let ignoredKey = "pulsbuch.health.ignored"
+
+    private static let store = HKHealthStore()
+    private static var isImporting = false
+
+    static var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
+    static var reads: Bool { UserDefaults.standard.bool(forKey: readKey) }
+    static var writes: Bool { UserDefaults.standard.bool(forKey: writeKey) }
+
+    private static let systolicType = HKQuantityType(.bloodPressureSystolic)
+    private static let diastolicType = HKQuantityType(.bloodPressureDiastolic)
+    private static let pulseType = HKQuantityType(.heartRate)
+    private static let pressureType = HKCorrelationType(.bloodPressure)
+    private static var beats: HKUnit { HKUnit.count().unitDivided(by: .minute()) }
+    private static var parts: [HKSampleType] { [systolicType, diastolicType, pulseType] }
+
+    /// Fragt die Lese-Erlaubnis ab. Apple verrät nicht, ob sie erteilt wurde.
+    static func askToRead() async -> Bool {
+        guard isAvailable else { return false }
+        do {
+            try await store.requestAuthorization(toShare: [], read: Set(parts.map { $0 as HKObjectType }))
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// Fragt die Schreib-Erlaubnis ab und sagt, ob Blutdruck geschrieben werden darf.
+    static func askToWrite() async -> Bool {
+        guard isAvailable else { return false }
+        do {
+            try await store.requestAuthorization(toShare: Set(parts), read: [])
+        } catch {
+            return false
+        }
+        return store.authorizationStatus(for: systolicType) == .sharingAuthorized
+            && store.authorizationStatus(for: diastolicType) == .sharingAuthorized
+    }
+
+    /// Alle Schalter und gemerkten Kennungen löschen.
+    static func reset() {
+        for key in [readKey, writeKey, ignoredKey] { UserDefaults.standard.removeObject(forKey: key) }
+    }
+
+    // MARK: Lesen
+
+    /// Übernimmt neue Messungen. Gibt die Anzahl zurück.
+    @discardableResult
+    static func importNew(into context: ModelContext, now: Date = .now) async -> Int {
+        guard reads, isAvailable, !isImporting else { return 0 }
+        isImporting = true
+        defer { isImporting = false }
+        let since = Calendar.current.date(byAdding: .year, value: -1, to: now) ?? now
+        let candidates = await readPressure(since: since, until: now)
+        // Während des Lesens ausgeschaltet oder alles gelöscht: nichts mehr anlegen.
+        guard reads, !candidates.isEmpty else { return 0 }
+        let main = Person.mainID
+        let stored = (try? context.fetch(FetchDescriptor<Reading>(predicate: #Predicate<Reading> { $0.person == main }))) ?? []
+        let known = stored.map { HealthMerge.Known(healthID: $0.healthID, date: $0.date, systolic: $0.systolic, diastolic: $0.diastolic) }
+        let ignored = Set(UserDefaults.standard.stringArray(forKey: ignoredKey) ?? [])
+        let fresh = HealthMerge.toImport(candidates, known: known, ignored: ignored)
+        for item in fresh {
+            context.insert(Reading(date: item.date, systolic: item.systolic, diastolic: item.diastolic, pulse: item.pulse,
+                                   utcOffset: item.utcOffset, healthID: item.id))
+        }
+        guard !fresh.isEmpty else { return 0 }
+        do { try context.save() } catch { context.rollback(); return 0 }
+        return fresh.count
+    }
+
+    /// Merkt sich eine gelöschte übernommene Messung.
+    static func ignore(_ healthID: String) {
+        guard !healthID.isEmpty else { return }
+        var ids = UserDefaults.standard.stringArray(forKey: ignoredKey) ?? []
+        ids.append(healthID)
+        UserDefaults.standard.set(ids, forKey: ignoredKey)
+    }
+
+    private static func readPressure(since: Date, until: Date) async -> [HealthMerge.Candidate] {
+        let period = HKQuery.predicateForSamples(withStart: since, end: until, options: .strictStartDate)
+        let samples = await query(pressureType, predicate: period, limit: 2000)
+        var result: [HealthMerge.Candidate] = []
+        for sample in samples {
+            guard let pair = sample as? HKCorrelation, pair.sourceRevision.source != HKSource.default(),
+                  let upper = pair.objects(for: systolicType).first as? HKQuantitySample,
+                  let lower = pair.objects(for: diastolicType).first as? HKQuantitySample else { continue }
+            let unit = HKUnit.millimeterOfMercury()
+            let zone = (pair.metadata?[HKMetadataKeyTimeZone] as? String).flatMap(TimeZone.init(identifier:))
+            let beats = await pulse(near: pair)
+            result.append(HealthMerge.Candidate(
+                id: pair.uuid.uuidString, date: pair.startDate,
+                systolic: Int(upper.quantity.doubleValue(for: unit).rounded()),
+                diastolic: Int(lower.quantity.doubleValue(for: unit).rounded()),
+                pulse: beats, utcOffset: zone?.secondsFromGMT(for: pair.startDate)))
+        }
+        return result
+    }
+
+    /// Puls desselben Geräts bis zwei Minuten vor oder nach der Messung, sonst 0.
+    private static func pulse(near pair: HKCorrelation) async -> Int {
+        let time = HKQuery.predicateForSamples(withStart: pair.startDate.addingTimeInterval(-120),
+                                               end: pair.startDate.addingTimeInterval(120), options: [])
+        let source = HKQuery.predicateForObjects(from: pair.sourceRevision.source)
+        let both = NSCompoundPredicate(andPredicateWithSubpredicates: [time, source])
+        guard let sample = await query(pulseType, predicate: both, limit: 1).first as? HKQuantitySample else { return 0 }
+        let value = Int(sample.quantity.doubleValue(for: beats).rounded())
+        return Insights.pulseRange.contains(value) ? value : 0
+    }
+
+    private static func query(_ type: HKSampleType, predicate: NSPredicate, limit: Int) async -> [HKSample] {
+        await withCheckedContinuation { (continuation: CheckedContinuation<[HKSample], Never>) in
+            let newestFirst = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)
+            let query = HKSampleQuery(sampleType: type, predicate: predicate, limit: limit, sortDescriptors: [newestFirst]) { @Sendable _, samples, _ in
+                continuation.resume(returning: samples ?? [])
+            }
+            store.execute(query)
+        }
+    }
+
+    // MARK: Schreiben
+
+    /// Was in Apple Health landen soll (unabhängig vom Datenbank-Objekt, das inzwischen gelöscht sein kann).
+    struct Export: Sendable {
+        var id: String
+        var date: Date
+        var systolic: Int
+        var diastolic: Int
+        var pulse: Int
+    }
+
+    /// Nach dem Speichern in der App: legt die Messung in Apple Health ab und ersetzt eine frühere Fassung.
+    static func write(_ item: Export) async {
+        guard writes, isAvailable else { return }
+        await remove(item.id)
+        let mark: [String: Any] = [HKMetadataKeyExternalUUID: item.id, HKMetadataKeyWasUserEntered: true]
+        let mmHg = HKUnit.millimeterOfMercury()
+        let upper = HKQuantitySample(type: systolicType, quantity: HKQuantity(unit: mmHg, doubleValue: Double(item.systolic)),
+                                     start: item.date, end: item.date, metadata: mark)
+        let lower = HKQuantitySample(type: diastolicType, quantity: HKQuantity(unit: mmHg, doubleValue: Double(item.diastolic)),
+                                     start: item.date, end: item.date, metadata: mark)
+        let pair = HKCorrelation(type: pressureType, start: item.date, end: item.date, objects: [upper, lower], metadata: mark)
+        try? await store.save(pair)
+        guard item.pulse > 0 else { return }
+        let pulse = HKQuantitySample(type: pulseType, quantity: HKQuantity(unit: beats, doubleValue: Double(item.pulse)),
+                                     start: item.date, end: item.date, metadata: mark)
+        try? await store.save(pulse)
+    }
+
+    /// Nimmt eine Messung, die TensiNote abgelegt hat, wieder aus Apple Health.
+    static func remove(_ exportID: String) async {
+        guard !exportID.isEmpty, isAvailable else { return }
+        let own = HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeyExternalUUID, allowedValues: [exportID])
+        // Paar und Einzelwerte sind für Apple Health getrennte Einträge.
+        let types: [HKObjectType] = [pressureType, systolicType, diastolicType, pulseType]
+        for type in types { _ = try? await store.deleteObjects(of: type, predicate: own) }
+    }
+}

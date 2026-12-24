@@ -2,23 +2,18 @@ import SwiftUI
 import PhotoCore
 
 /// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
-/// Pulsbuch ist ein reines Tagebuch: keine Foto-Auswertung, keine KI, nichts verlässt das iPhone.
+/// Ein reines Tagebuch: keine Foto-Auswertung, keine KI, kein Server.
 enum AppRecipe {
     static let appID = "pulsbuch"
 
     /// Projektstandard Design 23:25, Akzent „Himbeere“ (Abstimmung mit Astra Runde 3, `entwuerfe/abstimmung.md`): gilt für die
     /// Kern-Bausteine (Fragebogen, Bezahlseite, Abzeichen). Die eigenen Bildschirme nutzen `Praxis` in `Views/Style.swift`.
-    /// Aufbau-Variante (SOLL.md Nr. 10): dock · segments · rows · links · planThenMain · calm · calm · rounded · stepper ·
-    /// filled · block, gradient · grouped · rounded, semibold.
+    /// Aufbau-Variante: SOLL.md Nr. 10. Die Bezahlseite steht auf `.calm`.
     static let theme: Theme = {
         var theme = Theme(
-            accent: Color(uiColor: UIColor { traits in
-                traits.userInterfaceStyle == .dark
-                    ? UIColor(red: 0xFF / 255, green: 0x6B / 255, blue: 0x9B / 255, alpha: 1)
-                    : UIColor(red: 0xC2 / 255, green: 0x25 / 255, blue: 0x5C / 255, alpha: 1)
-            }),
-            accentSecondary: Color(hex: 0xA11D4C),
-            onAccent: .white,
+            accent: Praxis.accent,
+            accentSecondary: Praxis.accent,
+            onAccent: Praxis.onAction,
             fontDesign: .default,
             cornerRadius: 20,
             scanSymbol: "plus",
@@ -40,14 +35,25 @@ enum AppRecipe {
             )
         )
         theme.system = .premium
+        theme.page = Praxis.paper
         return theme
     }()
 
-    /// Frühere Honig-Farbe; heute = Hauptknopf-Farbe des Projektstandards (Himbeere), damit alte Stellen mitziehen.
-    static var apricot: Color { Praxis.action }
-    static var apricotDeep: Color { Praxis.action }
+    /// Texte des Kerns in der gewählten Sprache und im Wortlaut dieser App (Sie-Form, keine Rede von „Auswertungen“).
+    static let coreKeys = ["paywall.calm.cancel", "paywall.calm.charge", "paywall.fine.plain", "paywall.fine.trialDate",
+                           "paywall.pending.message", "paywall.trialNote", "paywall.trialNote.ask", "paywall.unavailable",
+                           "trial.notification", "onboarding.price.nofree", "onboarding.price.nofree.trial",
+                           "onboarding.price.nofree.unknown"]
 
-    static let config = AppConfig(
+    static var coreTexts: [String: String] {
+        Dictionary(uniqueKeysWithValues: coreKeys.map { ($0, T("core.\($0)")) })
+    }
+
+    static func applyLanguage() {
+        CoreText.apply(language: LanguageChoice.effective, overrides: coreTexts)
+    }
+
+    static var config: AppConfig { AppConfig(
         id: appID,
         displayName: "TensiNote",
         theme: theme,
@@ -70,30 +76,30 @@ enum AppRecipe {
         minimumAge: nil,
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: true,
-        texts: [
-            "paywall.calm.cancel": T("paywall.cancel")
-        ]
-    )
+        texts: coreTexts,
+        usesAI: false
+    ) }
 
-    static let paywall = PaywallContent(
-        headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
-        benefits: [
-            PaywallBenefit(systemImage: "plus.circle", text: T("paywall.b.entry"), freeValue: "✓", premiumValue: "✓"),
-            PaywallBenefit(systemImage: "doc.text", text: T("paywall.b.report"), freeValue: "✓", premiumValue: "✓"),
-            PaywallBenefit(systemImage: "chart.xyaxis.line", text: T("paywall.b.long"), premiumValue: "✓"),
-            PaywallBenefit(systemImage: "sun.and.horizon", text: T("paywall.b.pattern"), premiumValue: "✓"),
-            PaywallBenefit(systemImage: "person.2", text: T("paywall.b.people"), premiumValue: "✓")
-        ],
-        symbol: "heart.text.square",
-        freeNote: T("paywall.free")
-    )
+    /// Nur was Premium wirklich freischaltet. Was gratis bleibt, sagt der eigene Satz darunter.
+    static var paywall: PaywallContent {
+        PaywallContent(
+            headline: T("paywall.headline"),
+            subheadline: T("paywall.sub"),
+            benefits: [
+                PaywallBenefit(systemImage: "chart.bar.xaxis", text: T("paywall.b.long")),
+                PaywallBenefit(systemImage: "arrow.left.arrow.right", text: T("paywall.b.compare")),
+                PaywallBenefit(systemImage: "person.2", text: T("paywall.b.people"))
+            ],
+            symbol: "",
+            freeNote: T("paywall.free")
+        )
+    }
 
-    static let badges: [Badge] = [
+    static var badges: [Badge] { [
         Badge(id: "first", title: T("badge.first"), detail: T("badge.first.d"), systemImage: "heart.fill"),
         Badge(id: "week", title: T("badge.week"), detail: T("badge.week.d"), systemImage: "calendar"),
         Badge(id: "report", title: T("badge.report"), detail: T("badge.report.d"), systemImage: "doc.text.fill")
-    ]
+    ] }
 
     /// Fragebogen kurz: Begrüßung mit Hinweis, wann gemessen wird (Erinnerungen), Zielbereich vom Arzt.
     static var questions: [OnboardingQuestion] {
@@ -114,8 +120,8 @@ enum AppRecipe {
             OnboardingQuestion(
                 id: "target", title: T("q.target.title"), subtitle: T("q.target.sub"),
                 kind: .choice([
-                    OnboardingOption("135_85", title: T("target.below", "135/85"), subtitle: T("q.target.home")),
                     OnboardingOption("130_80", title: T("target.below", "130/80")),
+                    OnboardingOption("135_85", title: T("target.below", "135/85")),
                     OnboardingOption("140_90", title: T("target.below", "140/90")),
                     OnboardingOption("unknown", title: T("q.target.unknown"), subtitle: T("q.target.unknown.sub"))
                 ])
@@ -123,23 +129,26 @@ enum AppRecipe {
         ]
     }
 
-    /// Antworten des Fragebogens übernehmen: Zielbereich und Erinnerungszeiten.
-    static func apply(_ answers: OnboardingAnswers) {
-        let target: TargetRange?
-        switch answers.values["target"] {
-        case "135_85": target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
-        case "130_80": target = TargetRange(systolicBelow: 130, diastolicBelow: 80)
-        case "140_90": target = TargetRange(systolicBelow: 140, diastolicBelow: 90)
-        default: target = nil
+    /// Antworten des Fragebogens übernehmen: Zielbereich der Hauptperson und Erinnerungszeiten.
+    @MainActor
+    static func apply(_ answers: OnboardingAnswers, people: People) {
+        people.setTarget(target(for: answers["target"]), for: Person.mainID)
+        reminders(for: answers["times"]).save()
+    }
+
+    static func target(for answer: String?) -> TargetRange? {
+        switch answer {
+        case "135_85": return TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        case "130_80": return TargetRange(systolicBelow: 130, diastolicBelow: 80)
+        case "140_90": return TargetRange(systolicBelow: 140, diastolicBelow: 90)
+        default: return nil
         }
-        TargetRange.save(target)
-        var plan = ReminderPlan.load()
-        switch answers.values["times"] {
-        case "morning": plan.morningOn = true; plan.eveningOn = false
-        case "evening": plan.morningOn = false; plan.eveningOn = true
-        case "none": plan.morningOn = false; plan.eveningOn = false
-        default: plan.morningOn = true; plan.eveningOn = true
-        }
-        plan.save()
+    }
+
+    static func reminders(for answer: String?) -> ReminderPlan {
+        var plan = ReminderPlan.off
+        plan.morningOn = answer == "both" || answer == "morning"
+        plan.eveningOn = answer == "both" || answer == "evening"
+        return plan
     }
 }

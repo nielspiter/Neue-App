@@ -26,6 +26,12 @@ targets:
       - Resources
     dependencies:
       - package: PhotoCore
+    # Apple Health (HealthSync.swift): beides ab Werk aus, einzeln in den Einstellungen schaltbar.
+    entitlements:
+      path: Config/Pulsbuch.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
     info:
       path: Generated/Info.plist
       properties:
@@ -37,7 +43,9 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
-        NSCameraUsageDescription: "TensiNote nutzt die Kamera nicht. Alle Werte tragen Sie selbst ein."
+        NSCameraUsageDescription: "TensiNote nutzt die Kamera nicht. Es werden keine Fotos aufgenommen."
+        NSHealthShareUsageDescription: "TensiNote übernimmt Blutdruck und Puls aus Apple Health in Ihren Verlauf, wenn Sie das in den Einstellungen einschalten. Die Werte bleiben in der App auf diesem iPhone."
+        NSHealthUpdateUsageDescription: "TensiNote legt Blutdruck und Puls, die Sie hier eintragen, in Apple Health ab, wenn Sie das in den Einstellungen einschalten."
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.pulsbuch

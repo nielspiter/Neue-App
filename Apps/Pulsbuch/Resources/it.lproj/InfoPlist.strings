@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "TensiNote";
-"NSCameraUsageDescription" = "TensiNote non usa la fotocamera. Tutti i valori li inserisce Lei.";
+"NSCameraUsageDescription" = "TensiNote non usa la fotocamera. Non vengono scattate foto.";
+"NSHealthShareUsageDescription" = "TensiNote importa pressione e battito da Apple Health nella Sua cronologia, se lo attiva nelle impostazioni. I valori restano nell’app su questo iPhone.";
+"NSHealthUpdateUsageDescription" = "TensiNote salva in Apple Health la pressione e il battito che inserisce qui, se lo attiva nelle impostazioni.";

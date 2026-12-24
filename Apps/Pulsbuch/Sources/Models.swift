@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Eine Messung: oberer und unterer Wert (mmHg), Puls, optional Gewicht, Stichworte und Notiz.
+/// Eine Messung: oberer und unterer Wert (mmHg), optional Puls (0 = nicht angegeben), Gewicht, Stichworte und Notiz.
 /// Gespeichert nur auf dem iPhone (SwiftData).
 @Model
 final class Reading {
@@ -15,9 +15,16 @@ final class Reading {
     var note: String = ""
     /// Für wen gemessen wurde (Abo: mehrere Personen). Leer = Hauptperson.
     var person: String = ""
+    /// Abstand zur Weltzeit in Sekunden am Ort der Messung. So bleibt „7:30 morgens“ auch nach einer Reise 7:30.
+    var utcOffset: Int?
+    /// Kennung der Messung in Apple Health, wenn sie von dort übernommen wurde.
+    var healthID: String = ""
+    /// Eigene Kennung, unter der TensiNote die Messung in Apple Health ablegt (leer = nie abgelegt).
+    var exportID: String = ""
 
     init(date: Date = .now, systolic: Int, diastolic: Int, pulse: Int, weightKg: Double? = nil,
-         tags: Set<ReadingTag> = [], note: String = "", person: String = "") {
+         tags: Set<ReadingTag> = [], note: String = "", person: String = "",
+         utcOffset: Int? = nil, healthID: String = "") {
         self.date = date
         self.systolic = systolic
         self.diastolic = diastolic
@@ -26,6 +33,16 @@ final class Reading {
         self.tagsRaw = ReadingTag.encode(tags)
         self.note = note
         self.person = person
+        self.utcOffset = utcOffset ?? TimeZone.current.secondsFromGMT(for: date)
+        self.healthID = healthID
+    }
+
+    /// Datum und Uhrzeit, wie sie am Ort der Messung auf der Uhr standen.
+    var wallDate: Date { Self.wall(date, offset: utcOffset) }
+
+    static func wall(_ date: Date, offset: Int?, zone: TimeZone = .current) -> Date {
+        guard let offset else { return date }
+        return date.addingTimeInterval(TimeInterval(offset - zone.secondsFromGMT(for: date)))
     }
 
     var tags: Set<ReadingTag> {
@@ -34,7 +51,7 @@ final class Reading {
     }
 
     var value: ReadingValue {
-        ReadingValue(date: date, systolic: systolic, diastolic: diastolic, pulse: pulse, weightKg: weightKg, tags: tags, note: note)
+        ReadingValue(date: wallDate, systolic: systolic, diastolic: diastolic, pulse: pulse, weightKg: weightKg, tags: tags, note: note)
     }
 }
 
@@ -49,10 +66,12 @@ struct ReadingValue: Equatable, Sendable {
     var note: String = ""
 
     var daypart: Daypart { Daypart(date: date) }
+    /// „132/84“
+    var pressure: String { "\(systolic)/\(diastolic)" }
+    /// 0 steht für „nicht angegeben“ (manche Geräte und Apple Health liefern keinen Puls).
+    var hasPulse: Bool { pulse > 0 }
     /// Pulsdruck = oberer minus unterer Wert.
     var pulsePressure: Int { systolic - diastolic }
-    /// Mittlerer arterieller Druck (Näherung: unterer Wert + ein Drittel des Pulsdrucks).
-    var meanArterialPressure: Double { Double(diastolic) + Double(pulsePressure) / 3 }
 }
 
 /// Stichworte zur Messung (wie beim Leitbild: Arm, Körperlage, Medikament).
@@ -62,6 +81,10 @@ enum ReadingTag: String, CaseIterable, Identifiable, Sendable, Codable {
     var id: String { rawValue }
 
     var title: String { T("tag.\(rawValue)") }
+
+    static let arms: [ReadingTag] = [.leftArm, .rightArm]
+    static let postures: [ReadingTag] = [.sitting, .lying, .standing]
+    static let circumstances: [ReadingTag] = [.medication, .afterActivity, .stressed]
 
     /// Stichworte, die sich gegenseitig ausschließen (nur ein Arm, nur eine Körperlage).
     var group: Int? {

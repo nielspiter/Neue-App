@@ -4,177 +4,308 @@ import Charts
 import PhotoCore
 import PDFKit
 
-/// Bericht nach Design-Abstimmung (Astra Runde 1/2): je Messung eine Spanne vom unteren bis zum oberen Wert (voll = morgens,
-/// hell = abends), zwei beschriftete Ziellinien (oberer und unterer Wert getrennt, nur wenn ein Ziel eingetragen ist), Achse in
-/// mmHg, Durchschnitte je Tageszeit mit Anzahl, dann „PDF für die Praxis“ mit Vorschau vor dem Teilen; CSV gratis.
+/// Bericht: je Messung ein Balken vom unteren bis zum oberen Wert, das eigene Ziel als zwei gestrichelte Linien mit der Zahl am
+/// rechten Rand, Mittel morgens und abends, Vergleich mit dem Zeitraum davor (Premium), dann das PDF mit Vorschau und die Tabelle.
 struct ReportView: View {
+    let readings: [Reading]
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
-    @Query(sort: \Reading.date) private var readings: [Reading]
+    @Environment(People.self) private var people
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var period: Period = .week
-    @State private var target = TargetRange.load()
-    @State private var showPreview = false
-    @AppStorage("pulsbuch.reportName") private var name = ""
+    @State private var preview: SharedFile?
+    @State private var table: SharedFile?
+    @State private var fileFailed = false
 
-    private var values: [ReadingValue] { Insights.within(readings.map(\.value), days: period.days) }
+    private var target: TargetRange? { people.active.target }
 
     var body: some View {
-        VStack(spacing: 0) {
+        let everything = readings.map(\.value)
+        let values = Insights.within(everything, days: period.days)
+        return VStack(spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    PraxisTitle(text: T("tab.report"), sub: T("report.count", values.count))
-                    HStack(spacing: 8) {
-                        ForEach([Period.week, .month, .quarter]) { p in
-                            Button { period = p } label: {
-                                Text(p.title).font(Praxis.text(16, .semibold))
-                                    .padding(.horizontal, 12).frame(minHeight: 44)
-                                    .foregroundStyle(period == p ? Color.white : Praxis.ink)
-                                    .background(period == p ? Praxis.accent : Praxis.paper, in: RoundedRectangle(cornerRadius: Praxis.radius))
-                                    .overlay(RoundedRectangle(cornerRadius: Praxis.radius).strokeBorder(period == p ? Praxis.accent : Praxis.line, lineWidth: Praxis.border))
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(period == p ? .isSelected : [])
-                        }
-                    }
-                    if period.needsPremiumForChart && !core.purchases.hasAccess {
-                        lockedChart
+                VStack(alignment: .leading, spacing: 20) {
+                    PraxisTitle(text: T("tab.report"), sub: TN("count.readings", values.count))
+                    UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
+                    if values.isEmpty {
+                        Text(T("history.empty.message")).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
+                            .fixedSize(horizontal: false, vertical: true)
                     } else {
-                        chart
+                        if period.needsPremiumForChart && !core.purchases.hasAccess {
+                            locked(T("report.locked"))
+                        } else {
+                            chart(values)
+                        }
+                        averages(values)
+                        comparison(everything)
                     }
-                    averages
-                    ShareLink(item: csvURL) {
-                        Text(T("report.csv")).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.accent)
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(T("report.name.field")).font(Praxis.text(15, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
+                        TextField(T("report.name"), text: name)
+                            .font(Praxis.text(17))
+                            .textContentType(.name)
+                            .padding(12)
+                            .background(Praxis.card, in: RoundedRectangle(cornerRadius: 14))
+                            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Praxis.line, lineWidth: Praxis.border))
                     }
-                    .disabled(values.isEmpty)
-                    TextField(T("report.name.field"), text: $name)
-                        .font(Praxis.text(17))
-                        .padding(12)
-                        .overlay(RoundedRectangle(cornerRadius: Praxis.radius).strokeBorder(Praxis.line, lineWidth: Praxis.border))
+                    Button(T("report.csv"), action: shareTable)
+                        .buttonStyle(QuietButtonStyle())
+                        .disabled(values.isEmpty)
+                        .opacity(values.isEmpty ? 0.5 : 1)
                     NotADoctorLine()
                 }
-                .padding(.bottom, 16)
                 .padding(.horizontal, Praxis.gutter)
-                .padding(.vertical, 8)
+                .padding(.top, 8)
+                .padding(.bottom, 16)
             }
-            Button { showPreview = true } label: { Text(T("report.preview")) }
+            .scrollDismissesKeyboard(.interactively)
+            Button(action: openPreview) { Text(T("report.preview")) }
                 .buttonStyle(ActionButtonStyle())
                 .disabled(values.isEmpty)
                 .padding(.horizontal, Praxis.gutter)
                 .padding(.vertical, 10)
         }
         .background(Praxis.paper)
-        .onAppear { target = TargetRange.load() }
-        .sheet(isPresented: $showPreview) { preview }
+        .sheet(item: $preview, onDismiss: ShareFiles.clear) { file in
+            ReportPreview(url: file.url, onShared: noteShared)
+        }
+        .sheet(item: $table, onDismiss: ShareFiles.clear) { file in
+            ShareSheet(url: file.url) { completed in
+                if completed { noteShared() }
+                table = nil
+            }
+            .presentationDetents([.medium, .large])
+        }
+        .alert(T("report.failed"), isPresented: $fileFailed) {
+            Button(T("common.ok"), role: .cancel) {}
+        }
+    }
+
+    /// Name auf dem Bericht = Name der angezeigten Person.
+    private var name: Binding<String> {
+        Binding(get: { people.active.name }, set: { people.rename(people.activeID, to: $0) })
     }
 
     // MARK: Diagramm
 
-    private var chart: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 14) {
-                legendSwatch(filled: true)
-                Text(T("daypart.morning")).font(Praxis.text(15))
-                legendSwatch(filled: false)
-                Text(T("daypart.evening")).font(Praxis.text(15))
+    private func color(_ part: Daypart) -> Color {
+        switch part {
+        case .morning: return Praxis.data
+        case .evening: return Praxis.dusk
+        case .daytime, .night: return Praxis.faint
+        }
+    }
+
+    private var barWidth: CGFloat {
+        switch period {
+        case .week: return 10
+        case .month: return 4
+        case .quarter, .all: return 2
+        }
+    }
+
+    /// Von heute zurück über den ganzen Zeitraum, damit auch Lücken zu sehen sind.
+    private func span(_ values: [ReadingValue]) -> ClosedRange<Date> {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+        let end = calendar.date(byAdding: .day, value: 1, to: today) ?? .now
+        let first = period.days.map { Insights.start(days: $0) } ?? calendar.startOfDay(for: values.map(\.date).min() ?? today)
+        let last = max(end, values.map(\.date).max() ?? end)
+        return min(first, today)...last
+    }
+
+    /// Vier Tage gleichmäßig über den Zeitraum. Der letzte liegt mit Abstand vor dem Rand, damit kein Datum abgeschnitten wird.
+    private func labelDays(_ values: [ReadingValue]) -> [Date] {
+        let range = span(values)
+        let step = range.upperBound.timeIntervalSince(range.lowerBound) / 4
+        let days = (0..<4).map { Calendar.current.startOfDay(for: range.lowerBound.addingTimeInterval(step * Double($0))) }
+        return Array(Set(days.filter { range.contains($0) })).sorted()
+    }
+
+    private func chart(_ values: [ReadingValue]) -> some View {
+        let goals = target.map { [$0.systolicBelow, $0.diastolicBelow] } ?? []
+        let highest = max(values.map(\.systolic).max() ?? 160, goals.max() ?? 0)
+        let lowest = min(values.map(\.diastolic).min() ?? 60, goals.min() ?? 60)
+        let scale = min(50, lowest - 5)...max(160, highest + 10)
+        return VStack(alignment: .leading, spacing: 10) {
+            legend(values)
+            Chart {
+                ForEach(Array(values.enumerated()), id: \.offset) { _, item in
+                    BarMark(x: .value(T("report.col.date"), item.date),
+                            yStart: .value("mmHg", item.diastolic), yEnd: .value("mmHg", item.systolic),
+                            width: .fixed(barWidth))
+                        .foregroundStyle(color(item.daypart))
+                        .cornerRadius(barWidth / 2)
+                }
+                ForEach(goals, id: \.self) { goal in
+                    RuleMark(y: .value("mmHg", goal))
+                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                        .foregroundStyle(Praxis.ink)
+                }
             }
-            .foregroundStyle(Praxis.ink)
-            Text(T("report.chart.span")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-            if values.isEmpty {
-                Text(T("history.empty.message")).font(Praxis.text(17)).foregroundStyle(Praxis.mute).frame(height: 160)
+            .chartXScale(domain: span(values))
+            .chartYScale(domain: scale)
+            .chartXAxis {
+                AxisMarks(values: labelDays(values)) { _ in
+                    AxisGridLine().foregroundStyle(Praxis.line)
+                    AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(LanguageChoice.locale))
+                        .font(Praxis.text(12, relativeTo: .caption, max: 16))
+                        .foregroundStyle(Praxis.mute)
+                }
+            }
+            .chartYAxis {
+                AxisMarks(position: .leading, values: .stride(by: 20)) { _ in
+                    AxisGridLine().foregroundStyle(Praxis.line)
+                    AxisValueLabel().font(Praxis.number(12, .regular, relativeTo: .caption, max: 16)).foregroundStyle(Praxis.mute)
+                }
+                // Das eigene Ziel steht nur als Zahl am rechten Rand, nie auf den Balken.
+                AxisMarks(position: .trailing, values: goals) { _ in
+                    AxisValueLabel().font(Praxis.number(13, .semibold, relativeTo: .caption, max: 17)).foregroundStyle(Praxis.ink)
+                }
+            }
+            .frame(height: 250)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("report.chart.title"))
+            .accessibilityValue(spokenAverages(values))
+            Text(target.map { T("report.chart.goal", $0.text) } ?? T("report.chart.span"))
+                .font(Praxis.text(14, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func legend(_ values: [ReadingValue]) -> some View {
+        let hasOther = values.contains { $0.daypart == .daytime || $0.daypart == .night }
+        return FlowLayout(spacing: 16) {
+            swatch(Praxis.data, Daypart.morning.title)
+            swatch(Praxis.dusk, Daypart.evening.title)
+            if hasOther { swatch(Praxis.faint, T("daypart.other")) }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func swatch(_ color: Color, _ title: String) -> some View {
+        HStack(spacing: 6) {
+            Capsule().fill(color).frame(width: 6, height: 16)
+            Text(title).font(Praxis.text(14, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+        }
+    }
+
+    private func spokenAverages(_ values: [ReadingValue]) -> String {
+        [Daypart.morning, .evening].compactMap { part in
+            Insights.average(values, part).map { "\(part.title) \($0.text)" }
+        }.joined(separator: ", ")
+    }
+
+    // MARK: Mittel
+
+    @ViewBuilder
+    private func averages(_ values: [ReadingValue]) -> some View {
+        let morning = Insights.average(values, .morning)
+        let evening = Insights.average(values, .evening)
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T("report.averages")).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
+                .accessibilityAddTraits(.isHeader)
+            if dynamicTypeSize.isAccessibilitySize {
+                averageColumn(Daypart.morning.title, morning)
+                averageColumn(Daypart.evening.title, evening)
             } else {
-                Chart {
-                    ForEach(Array(values.enumerated()), id: \.offset) { _, r in
-                        BarMark(x: .value(T("report.col.date"), r.date, unit: .hour),
-                                yStart: .value("mmHg", r.diastolic), yEnd: .value("mmHg", r.systolic), width: .fixed(period == .week ? 10 : 4))
-                            .foregroundStyle(r.daypart == .evening ? Praxis.data.opacity(0.3) : Praxis.data)
-                    }
-                    if let target {
-                        RuleMark(y: .value("mmHg", target.systolicBelow))
-                            .lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4])).foregroundStyle(Praxis.ink)
-                        RuleMark(y: .value("mmHg", target.diastolicBelow))
-                            .lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4])).foregroundStyle(Praxis.ink)
-                    }
-                }
-                .chartYScale(domain: 50...max(170, (values.map(\.systolic).max() ?? 160) + 10))
-                .chartYAxis {
-                    AxisMarks(position: .leading, values: .stride(by: 20)) { _ in
-                        AxisGridLine().foregroundStyle(Praxis.soft)
-                        AxisValueLabel().font(Praxis.number(14, .regular, relativeTo: .footnote))
-                    }
-                }
-                .chartYAxisLabel("mmHg", position: .topLeading)
-                .frame(height: 260)
-                .accessibilityLabel(T("report.chart.title"))
-                if let target {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("- - -  " + T("report.target.top", target.systolicBelow))
-                        Text("- - -  " + T("report.target.bottom", target.diastolicBelow))
-                    }
-                    .font(Praxis.text(15, .semibold)).foregroundStyle(Praxis.ink)
+                HStack(alignment: .top, spacing: 16) {
+                    averageColumn(Daypart.morning.title, morning)
+                    averageColumn(Daypart.evening.title, evening)
                 }
             }
         }
     }
 
-    private func legendSwatch(filled: Bool) -> some View {
-        Rectangle().fill(filled ? Praxis.data : Praxis.data.opacity(0.3)).frame(width: 12, height: 16)
-            .accessibilityHidden(true)
-    }
-
-    private var averages: some View {
-        let me = Insights.morningEvening(values, days: period.days ?? 100_000)
-        return VStack(spacing: 0) {
-            Rectangle().fill(Praxis.line).frame(height: 1)
-            averageRow(T("daypart.morning"), me.morning)
-            averageRow(T("daypart.evening"), me.evening)
+    private func averageColumn(_ title: String, _ average: Average?) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(Praxis.text(14, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+            Text(average?.text ?? "–").font(Praxis.number(28, .regular, max: 60)).foregroundStyle(Praxis.ink)
+            if let average, average.pulse > 0 {
+                Text(T("today.pulse", average.pulse)).font(Praxis.text(14, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+            }
+            Text(TN("count.readings", average?.count ?? 0)).font(Praxis.text(14, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
-    private func averageRow(_ title: String, _ avg: Average?) -> some View {
-        LedgerRow(label: T("report.avg.row", title, avg?.count ?? 0)) {
-            Text(avg?.text ?? "–").font(Praxis.number(22)).foregroundStyle(Praxis.ink)
-        }
-    }
+    // MARK: Vergleich (Premium)
 
-    private var lockedChart: some View {
-        PraxisSheet {
+    @ViewBuilder
+    private func comparison(_ everything: [ReadingValue]) -> some View {
+        // Ist schon das Diagramm gesperrt, steht der Hinweis auf Premium nur einmal da.
+        if period != .all, core.purchases.hasAccess || !period.needsPremiumForChart {
             VStack(alignment: .leading, spacing: 10) {
-                Text(T("report.locked")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
-                Button(T("report.unlock")) { core.isPaywallPresented = true }
-                    .font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.accent).frame(minHeight: 44)
+                Text(T("compare.title")).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
+                    .accessibilityAddTraits(.isHeader)
+                if core.purchases.hasAccess {
+                    let rows = [Daypart.morning, .evening].compactMap { part in
+                        Insights.comparison(everything, days: period.days, daypart: part).map { ComparisonRow(part: part, result: $0) }
+                    }
+                    if rows.isEmpty {
+                        Text(T("compare.empty")).font(Praxis.text(16)).foregroundStyle(Praxis.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        ForEach(rows) { comparisonRow($0) }
+                        Text(T("compare.note")).font(Praxis.text(14, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                } else {
+                    locked(T("compare.locked"))
+                }
             }
         }
     }
 
-    // MARK: Vorschau vor dem Teilen
+    private struct ComparisonRow: Identifiable {
+        let part: Daypart
+        let result: PeriodComparison
+        var id: String { part.rawValue }
+    }
 
-    private var preview: some View {
-        let url = pdfURL
-        return NavigationStack {
-            PDFPreview(url: url)
-                .ignoresSafeArea(edges: .bottom)
-                .navigationTitle(T("report.pdf"))
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { showPreview = false } }
-                    ToolbarItem(placement: .confirmationAction) {
-                        ShareLink(item: url, preview: SharePreview(T("report.title"), image: Image(systemName: "doc.text"))) {
-                            Text(T("report.share"))
-                        }
-                        .simultaneousGesture(TapGesture().onEnded { noteShared() })
-                    }
-                }
+    private func comparisonRow(_ row: ComparisonRow) -> some View {
+        let upper = Insights.signed(row.result.systolicChange)
+        let lower = Insights.signed(row.result.diastolicChange)
+        return LedgerRow(label: row.part.title) {
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(verbatim: "\(upper) / \(lower) mmHg").font(Praxis.number(18, max: 36)).foregroundStyle(Praxis.ink)
+                Text(T("compare.values", row.result.previous.text, row.result.current.text))
+                    .font(Praxis.text(14, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+            }
+            .padding(.vertical, 6)
         }
     }
 
-    private var pdfURL: URL {
-        DoctorReport.file(DoctorReport.pdf(readings: readings.map(\.value), period: period, target: target, name: name),
-                          name: T("report.file.pdf"))
+    private func locked(_ text: String) -> some View {
+        PraxisSheet {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(text).font(Praxis.text(16)).foregroundStyle(Praxis.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(T("report.unlock")) { core.isPaywallPresented = true }.buttonStyle(QuietButtonStyle())
+            }
+        }
     }
 
-    private var csvURL: URL {
-        DoctorReport.file(Data(Insights.csv(values).utf8), name: T("report.file.csv"))
+    // MARK: Teilen
+
+    private func openPreview() {
+        let data = DoctorReport.pdf(readings: readings.map(\.value), period: period, target: target, name: people.active.name)
+        do {
+            preview = SharedFile(url: try ShareFiles.write(data, name: T("report.file.pdf")))
+        } catch {
+            fileFailed = true
+        }
+    }
+
+    private func shareTable() {
+        let values = Insights.within(readings.map(\.value), days: period.days)
+        let text = Insights.csv([Insights.ExportGroup(name: people.active.name, readings: values)])
+        do {
+            table = SharedFile(url: try ShareFiles.write(Data(text.utf8), name: T("report.file.csv")))
+        } catch {
+            fileFailed = true
+        }
     }
 
     private func noteShared() {
@@ -182,7 +313,36 @@ struct ReportView: View {
     }
 }
 
-/// Zeigt das PDF so, wie die Praxis es bekommt.
+/// Das PDF so, wie die Praxis es bekommt, mit „Teilen“ oben rechts.
+struct ReportPreview: View {
+    let url: URL
+    let onShared: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var sharing: SharedFile?
+
+    var body: some View {
+        NavigationStack {
+            PDFPreview(url: url)
+                .ignoresSafeArea(edges: .bottom)
+                .navigationTitle(T("report.pdf"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(T("report.share")) { sharing = SharedFile(url: url) }
+                    }
+                }
+                .sheet(item: $sharing) { file in
+                    ShareSheet(url: file.url) { completed in
+                        if completed { onShared() }
+                        sharing = nil
+                    }
+                    .presentationDetents([.medium, .large])
+                }
+        }
+    }
+}
+
 struct PDFPreview: UIViewRepresentable {
     let url: URL
 
