@@ -142,8 +142,8 @@ struct SignsView: View {
         Button { detail = s } label: {
             VStack(spacing: 10) {
                 SignView(number: s.number, size: 68)
-                Text(s.name).font(AppFont.small).foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.center).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                Text(SignCatalog.hyphenated(s.name)).font(AppFont.small).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .top).contentShape(Rectangle())
         }

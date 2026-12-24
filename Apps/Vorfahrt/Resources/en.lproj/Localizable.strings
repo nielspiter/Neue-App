@@ -9,6 +9,7 @@
 "buy.restored" = "Your purchase is unlocked again.";
 "buy.terms" = "pay once, no subscription";
 "buy.title" = "Until your exam";
+"buy.unreachable" = "The App Store can’t be reached right now, so we can’t tell yet whether there is a purchase. Please try again later.";
 "buy.what" = "Practise without a daily limit, as many practice exams and sign photos as you like.";
 "certainty.0" = "low";
 "certainty.1" = "medium";
@@ -81,7 +82,7 @@
 "kern.paywall.unavailable" = "The purchase could not be loaded. Please check your internet connection.";
 "kern.plan.lifetime" = "Until your exam";
 "kern.plan.lifetime.detail" = "pay once, no subscription";
-"legal.practice" = "Practice questions based on the exam syllabus – not the official question catalogue.";
+"legal.practice" = "Practice questions based on the exam syllabus – not the official question catalogue. German law applies, not that of other countries.";
 "limit.button" = "Practise without limit";
 "limit.left" = "%ld free questions left today";
 "limit.text" = "Tomorrow you get %ld free questions again. “Until your exam” lifts the limit.";
@@ -116,12 +117,12 @@
 "paywall.free" = "Stays free: %ld practice questions and %ld practice exam a day, the sign overview and %ld sign photos in total.";
 "paywall.headline" = "Until your exam – pay once";
 "paywall.sub" = "No subscription. Lasts until you pass – even if your exam date moves.";
-"plan.covers" = "This way all %ld questions come up at least once before your exam.";
+"plan.covers" = "With one stage a day, all %ld questions come up at least once before your exam.";
 "plan.free" = "You can practise up to %ld questions a day for free.";
 "plan.go" = "See first stage";
 "plan.kicker" = "Your plan";
 "plan.noDate" = "Without a date we plan for 4 weeks. Add your date under “Me”.";
-"plan.partial" = "In this time about %ld of %ld questions will come up, at %ld questions a day.";
+"plan.partial" = "In this time at most %ld of %ld questions will come up, at %ld questions a day. Mistakes come back and take up space.";
 "plan.title" = "Today: %ld questions.";
 "q.finish" = "Let’s go";
 "q.kind.ext" = "Class B in addition, for example to AM or A1";
@@ -131,7 +132,7 @@
 "q.welcome.b1" = "A stage every day, worked out from your exam date.";
 "q.welcome.b2" = "Mistakes come back until they stick.";
 "q.welcome.b3" = "Our own practice questions based on the syllabus, not the official catalogue.";
-"q.welcome.sub" = "For the class B driving licence.";
+"q.welcome.sub" = "For the class B driving licence in Germany.";
 "q.welcome.title" = "Theory in stages";
 "q.when.1m" = "In about a month";
 "q.when.2m" = "In two months or later";
@@ -163,7 +164,7 @@
 "remind.push.title" = "Your stage is waiting";
 "remind.time" = "Time";
 "remind.title" = "Daily reminder";
-"result.back" = "These questions are now “shaky” and return in your next stage.";
+"result.back" = "What you answered wrongly is now “shaky” and returns in your next stage.";
 "result.cost" = "What cost points";
 "result.failed" = "Not passed.";
 "result.kicker" = "Practice exam of %@ · %ld questions";
@@ -244,6 +245,7 @@
 "today.certainty" = "Certainty: %@";
 "today.continue" = "Continue with question %ld";
 "today.dayLine" = "Stage %ld · %@";
+"today.dueText" = "Still due: %ld. Today’s mistakes count too.";
 "today.estimateNote" = "Estimate from your answers, not a guarantee.";
 "today.examInstead" = "Take a practice exam";
 "today.free" = "Day off";
@@ -254,12 +256,15 @@
 "today.newTopic" = "New: %@";
 "today.noEstimate" = "No estimate yet";
 "today.noEstimateText" = "After your first practice exam you’ll see your readiness here – honestly, as a range.";
+"today.practiceDue" = "Practise due ones (%ld)";
+"today.practiceNew" = "Practise new ones (%ld)";
 "today.range.a11y" = "Estimated readiness between %ld and %ld percent";
 "today.reason" = "Why: %@ still shaky (%ld questions), %ld of %ld practice exams passed.";
 "today.reason.none" = "No answers yet – so the range is wide.";
 "today.remaining" = "**%ld questions** to go, then this stage is done.";
 "today.review" = "Review";
 "today.reviewSub" = "%ld questions are due again today";
+"today.unseenText" = "Never seen yet: %ld. Carry on if you like.";
 "topic.behaviour" = "Behaviour in traffic";
 "topic.danger" = "Hazard awareness";
 "topic.environment" = "Environment";

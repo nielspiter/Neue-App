@@ -9,6 +9,7 @@
 "buy.restored" = "Ihr Kauf ist wieder freigeschaltet.";
 "buy.terms" = "einmal zahlen, kein Abo";
 "buy.title" = "Bis zur Prüfung";
+"buy.unreachable" = "Der App Store ist gerade nicht erreichbar. Ob es einen Kauf gibt, lässt sich darum noch nicht sagen. Bitte versuchen Sie es später noch einmal.";
 "buy.what" = "Üben ohne Tagesgrenze, beliebig viele Übungsprüfungen und Schild-Fotos.";
 "certainty.0" = "gering";
 "certainty.1" = "mittel";
@@ -81,7 +82,7 @@
 "kern.paywall.unavailable" = "Der Kauf konnte gerade nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung.";
 "kern.plan.lifetime" = "Bis zur Prüfung";
 "kern.plan.lifetime.detail" = "einmal zahlen, kein Abo";
-"legal.practice" = "Übungsfragen nach dem Prüfungsstoff – nicht der amtliche Fragenkatalog.";
+"legal.practice" = "Übungsfragen nach dem Prüfungsstoff – nicht der amtliche Fragenkatalog. Es gilt deutsches Recht, nicht das anderer Länder.";
 "limit.button" = "Ohne Grenze üben";
 "limit.left" = "Heute noch %ld Gratis-Fragen";
 "limit.text" = "Morgen geht es mit %ld neuen Gratis-Fragen weiter. Ohne Grenze üben Sie mit „Bis zur Prüfung“.";
@@ -116,12 +117,12 @@
 "paywall.free" = "Gratis bleiben: %ld Übungsfragen und %ld Übungsprüfung am Tag, die Schilder-Übersicht und insgesamt %ld Schild-Fotos.";
 "paywall.headline" = "Bis zur Prüfung – einmal zahlen";
 "paywall.sub" = "Kein Abo. Gilt, bis Sie bestanden haben, auch wenn sich Ihr Termin verschiebt.";
-"plan.covers" = "So kommen bis zu Ihrer Prüfung alle %ld Fragen mindestens einmal dran.";
+"plan.covers" = "Mit einer Etappe am Tag kommen bis zu Ihrer Prüfung alle %ld Fragen mindestens einmal dran.";
 "plan.free" = "Gratis üben Sie bis zu %ld Fragen am Tag.";
 "plan.go" = "Erste Etappe ansehen";
 "plan.kicker" = "Ihr Plan";
 "plan.noDate" = "Ohne Termin planen wir mit 4 Wochen. Den Termin tragen Sie unter „Ich“ ein.";
-"plan.partial" = "In dieser Zeit kommen etwa %ld von %ld Fragen dran, gerechnet mit %ld Fragen am Tag.";
+"plan.partial" = "In dieser Zeit kommen höchstens %ld von %ld Fragen dran, gerechnet mit %ld Fragen am Tag. Fehler kommen wieder und brauchen Platz.";
 "plan.title" = "Heute: %ld Fragen.";
 "q.finish" = "Los geht’s";
 "q.kind.ext" = "Klasse B zusätzlich, zum Beispiel zu AM oder A1";
@@ -131,7 +132,7 @@
 "q.welcome.b1" = "Jeden Tag eine Etappe, gerechnet aus Ihrem Prüfungstermin.";
 "q.welcome.b2" = "Fehler kommen wieder, bis sie sitzen.";
 "q.welcome.b3" = "Eigene Übungsfragen nach dem Prüfungsstoff, nicht der amtliche Fragenkatalog.";
-"q.welcome.sub" = "Für den Führerschein Klasse B.";
+"q.welcome.sub" = "Für den Führerschein Klasse B in Deutschland.";
 "q.welcome.title" = "Theorie in Etappen";
 "q.when.1m" = "In etwa einem Monat";
 "q.when.2m" = "In zwei Monaten oder später";
@@ -163,7 +164,7 @@
 "remind.push.title" = "Ihre Etappe wartet";
 "remind.time" = "Uhrzeit";
 "remind.title" = "Tägliche Erinnerung";
-"result.back" = "Diese Fragen liegen jetzt auf „unsicher“ und kommen in Ihrer nächsten Etappe wieder.";
+"result.back" = "Was Sie falsch beantwortet haben, liegt jetzt auf „unsicher“ und kommt in Ihrer nächsten Etappe wieder.";
 "result.cost" = "Was Punkte gekostet hat";
 "result.failed" = "Nicht bestanden.";
 "result.kicker" = "Übungsprüfung vom %@ · %ld Fragen";
@@ -244,6 +245,7 @@
 "today.certainty" = "Sicherheit: %@";
 "today.continue" = "Weiter mit Frage %ld";
 "today.dayLine" = "Etappe %ld · %@";
+"today.dueText" = "Noch fällig: %ld. Auch Fehler von heute zählen dazu.";
 "today.estimateNote" = "Schätzung aus Ihren Antworten, keine Garantie.";
 "today.examInstead" = "Übungsprüfung machen";
 "today.free" = "Heute frei";
@@ -254,12 +256,15 @@
 "today.newTopic" = "Neu: %@";
 "today.noEstimate" = "Noch keine Schätzung";
 "today.noEstimateText" = "Nach Ihrer ersten Übungsprüfung zeigen wir hier Ihre Prüfungsreife, ehrlich als Spanne.";
+"today.practiceDue" = "Fällige üben (%ld)";
+"today.practiceNew" = "Neue Fragen üben (%ld)";
 "today.range.a11y" = "Geschätzte Prüfungsreife zwischen %ld und %ld Prozent";
 "today.reason" = "Warum: %@ noch wackelig (%ld unsicher), %ld von %ld Übungsprüfungen bestanden.";
 "today.reason.none" = "Noch keine Antworten – die Spanne ist darum breit.";
 "today.remaining" = "Noch **%ld Fragen**, dann ist die Etappe geschafft.";
 "today.review" = "Wiederholen";
 "today.reviewSub" = "%ld Fragen sind heute wieder dran";
+"today.unseenText" = "Noch nie gesehen: %ld. Wenn Sie mögen, machen Sie weiter.";
 "topic.behaviour" = "Verhalten im Verkehr";
 "topic.danger" = "Gefahrenlehre";
 "topic.environment" = "Umweltschutz";

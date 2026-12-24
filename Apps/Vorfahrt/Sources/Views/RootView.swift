@@ -7,6 +7,8 @@ struct Session: Identifiable {
     let id = UUID()
     let kind: Kind
     let questions: [Question]
+    /// Beginn der Runde (eine Etappe über Mitternacht zählt für diesen Tag).
+    let started = Date.now
 }
 
 @MainActor @Observable
@@ -42,6 +44,8 @@ struct RootView: View {
     @Environment(AppNav.self) private var nav
     @Environment(\.scenePhase) private var phase
     @State private var showDamaged = false
+    /// Kalendertag, für den die Seiten gezeichnet sind; ein neuer Tag zeichnet „Heute“ neu.
+    @State private var today = Calendar.current.startOfDay(for: .now)
 
     private struct TabItem: Identifiable {
         let id: String
@@ -68,9 +72,12 @@ struct RootView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .id(today)
             bar
         }
         .asphalt()
+        // Beim Scrollen verschwindet der Inhalt unter Uhr und Kamera, statt hindurchzuscheinen.
+        .overlay(alignment: .top) { Color.clear.frame(height: 1).background(Palette.bg, ignoresSafeAreaEdges: .top) }
         .fullScreenCover(item: $nav.session, onDismiss: {
             if let s = nav.next { nav.next = nil; nav.session = s }
             if nav.paywallNext { nav.paywallNext = false; core.isPaywallPresented = true }
@@ -87,16 +94,22 @@ struct RootView: View {
         .onAppear { refresh(); showDamaged = store.wasDamaged; openShotIfRequested() }
         .onChange(of: phase) { _, p in if p == .active { refresh() } }
         .onChange(of: core.purchases.hasAccess) { _, _ in store.setAccess(core.purchases.hasAccess) }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in refresh() }
+        .onChange(of: store.data.doneDays.count) { _, _ in Task { await StageReminder.refresh(store) } }
+        .onChange(of: store.data.examDate) { _, _ in Task { await StageReminder.refresh(store) } }
     }
 
     /// Beim Öffnen: Kaufstand übernehmen, abgelaufene Prüfung abgeben, Erinnerung nach der Prüfung beenden.
     private func refresh() {
+        store.loadIfLocked()
+        today = Calendar.current.startOfDay(for: .now)
         store.setAccess(core.purchases.hasAccess)
         if nav.session == nil, let r = store.submitExpiredExam() { nav.finished = r }
         if store.examDay() == .past, store.data.reminderMinutes != nil {
             StageReminder.disable()
             store.setReminder(minutes: nil)
         }
+        Task { await StageReminder.refresh(store) }
     }
 
     /// Nur für automatische Bildschirmfotos: `-shotOpen quiz|legdone|exam|overview|result`, `-shotID <Frage>`.
@@ -183,8 +196,8 @@ struct SessionView: View {
             } else if let wrong {
                 LegDoneView(session: session, wrong: wrong, roadBefore: roadBefore) { dismiss() }
             } else {
-                QuizView(questions: session.questions, countsForLeg: session.kind == .leg) { w in
-                    store.finishLeg()
+                QuizView(questions: session.questions, countsForLeg: session.kind == .leg, started: session.started) { w in
+                    if session.kind == .leg { store.finishLeg(now: session.started) }
                     wrong = w
                 }
             }
@@ -207,7 +220,7 @@ struct LegDoneView: View {
 
     var body: some View {
         let count = session.questions.count
-        let legDone = session.kind == .leg && store.isLegDone()
+        let legDone = session.kind == .leg && store.isLegDone(now: session.started)
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {

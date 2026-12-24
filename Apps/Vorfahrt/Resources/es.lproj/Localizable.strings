@@ -9,6 +9,7 @@
 "buy.restored" = "Tu compra vuelve a estar activa.";
 "buy.terms" = "pago único, sin suscripción";
 "buy.title" = "Hasta el examen";
+"buy.unreachable" = "Ahora no se puede acceder al App Store, así que aún no sabemos si hay una compra. Inténtalo más tarde.";
 "buy.what" = "Practica sin límite diario, con todos los exámenes de prueba y fotos que quieras.";
 "certainty.0" = "baja";
 "certainty.1" = "media";
@@ -81,7 +82,7 @@
 "kern.paywall.unavailable" = "No se pudo cargar la compra. Comprueba tu conexión a internet.";
 "kern.plan.lifetime" = "Hasta el examen";
 "kern.plan.lifetime.detail" = "pago único, sin suscripción";
-"legal.practice" = "Preguntas de práctica según el temario, no el catálogo oficial.";
+"legal.practice" = "Preguntas de práctica según el temario, no el catálogo oficial. Según la ley alemana, no la de otros países.";
 "limit.button" = "Practicar sin límite";
 "limit.left" = "Hoy te quedan %ld preguntas gratis";
 "limit.text" = "Mañana tendrás otras %ld preguntas gratis. «Hasta el examen» quita el límite.";
@@ -116,12 +117,12 @@
 "paywall.free" = "Sigue gratis: %ld preguntas y %ld examen de prueba al día, la lista de señales y %ld fotos en total.";
 "paywall.headline" = "Hasta el examen: un solo pago";
 "paywall.sub" = "Sin suscripción. Hasta que apruebes, aunque cambie tu fecha.";
-"plan.covers" = "Así, las %ld preguntas saldrán al menos una vez antes de tu examen.";
+"plan.covers" = "Con una etapa al día, las %ld preguntas saldrán al menos una vez antes de tu examen.";
 "plan.free" = "Gratis puedes practicar hasta %ld preguntas al día.";
 "plan.go" = "Ver la primera etapa";
 "plan.kicker" = "Tu plan";
 "plan.noDate" = "Sin fecha planeamos 4 semanas. Añádela en «Yo».";
-"plan.partial" = "En este tiempo saldrán unas %ld de %ld preguntas, con %ld al día.";
+"plan.partial" = "En este tiempo saldrán como máximo %ld de %ld preguntas, con %ld al día. Los errores vuelven y ocupan sitio.";
 "plan.title" = "Hoy: %ld preguntas.";
 "q.finish" = "Vamos";
 "q.kind.ext" = "Clase B adicional, por ejemplo a AM o A1";
@@ -131,7 +132,7 @@
 "q.welcome.b1" = "Una etapa al día, calculada según la fecha de tu examen.";
 "q.welcome.b2" = "Los errores vuelven hasta que se fijan.";
 "q.welcome.b3" = "Preguntas propias según el temario, no el catálogo oficial.";
-"q.welcome.sub" = "Para el carné de clase B.";
+"q.welcome.sub" = "Para el carné de clase B en Alemania.";
 "q.welcome.title" = "La teoría por etapas";
 "q.when.1m" = "En aproximadamente un mes";
 "q.when.2m" = "En dos meses o más";
@@ -163,7 +164,7 @@
 "remind.push.title" = "Tu etapa te espera";
 "remind.time" = "Hora";
 "remind.title" = "Recordatorio diario";
-"result.back" = "Estas preguntas están ahora en «inseguras» y vuelven en tu próxima etapa.";
+"result.back" = "Lo que respondiste mal está ahora en «inseguras» y vuelve en tu próxima etapa.";
 "result.cost" = "Lo que costó puntos";
 "result.failed" = "No aprobado.";
 "result.kicker" = "Examen de prueba del %@ · %ld preguntas";
@@ -244,6 +245,7 @@
 "today.certainty" = "Fiabilidad: %@";
 "today.continue" = "Seguir con la pregunta %ld";
 "today.dayLine" = "Etapa %ld · %@";
+"today.dueText" = "Aún pendientes: %ld, incluidos los errores de hoy.";
 "today.estimateNote" = "Estimación según tus respuestas, sin garantía.";
 "today.examInstead" = "Hacer un examen de prueba";
 "today.free" = "Hoy libre";
@@ -254,12 +256,15 @@
 "today.newTopic" = "Nuevo: %@";
 "today.noEstimate" = "Aún sin estimación";
 "today.noEstimateText" = "Tras tu primer examen de prueba verás aquí tu preparación, con honestidad, como rango.";
+"today.practiceDue" = "Repasar pendientes (%ld)";
+"today.practiceNew" = "Preguntas nuevas (%ld)";
 "today.range.a11y" = "Preparación estimada entre %ld y %ld por ciento";
 "today.reason" = "Por qué: %@ aún por afianzar (%ld inseguras), %ld de %ld exámenes de prueba aprobados.";
 "today.reason.none" = "Aún sin respuestas: por eso el rango es amplio.";
 "today.remaining" = "Faltan **%ld preguntas** y la etapa está hecha.";
 "today.review" = "Repasar";
 "today.reviewSub" = "Hoy tocan otra vez %ld preguntas";
+"today.unseenText" = "Nunca vistas: %ld. Sigue si quieres.";
 "topic.behaviour" = "Comportamiento en el tráfico";
 "topic.danger" = "Percepción del peligro";
 "topic.environment" = "Medio ambiente";

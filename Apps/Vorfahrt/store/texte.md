@@ -49,7 +49,7 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
   • Follow a daily study plan based on your test date and progress.
   • Work through four learning stages and revisit questions you got wrong.
   • Practise multiple-choice and numerical questions, with short explanations and references to German traffic law.
-  • Take 30-question mock tests and review your results by topic.
+  • Take 30-question mock tests and review every mistake with your answer, the right one and its topic.
   • See how prepared you are, with an explanation of your estimated level.
   • Take a photo of a road sign to find out what it means. The photo is sent for analysis.
   • Search for questions, save difficult ones and practise numerical questions separately.
@@ -122,7 +122,7 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
   • Seguire un piano di studio personalizzato in base alla data dell’esame e ai tuoi progressi.
   • Avanzare in quattro fasi e ripassare le domande a cui hai risposto in modo errato.
   • Esercitarti con domande a scelta multipla e a risposta numerica, con brevi spiegazioni e riferimenti alle norme tedesche.
-  • Fare simulazioni d’esame da 30 domande e consultare i risultati per argomento.
+  • Fare simulazioni d’esame da 30 domande e rivedere ogni errore con la tua risposta, quella giusta e l’argomento.
   • Vedere una stima del tuo livello di preparazione e capire su cosa si basa.
   • Fotografare un segnale stradale per scoprirne il significato. La foto viene inviata per l’analisi.
 
@@ -166,7 +166,7 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
 
   Etavo gebruikt zelfgemaakte oefenvragen op basis van de Duitse examenstof, waaronder de StVO en de FeV. De app bevat niet de officiële vragenbank.
 
-  Je kunt in het Nederlands oefenen. Dat betekent niet dat je het examen in het Nederlands kunt afleggen.
+  De app is in het Nederlands, de oefenvragen zijn in het Duits en Engels. Het examen zelf kun je niet in het Nederlands afleggen.
 - Beschreibung – Funktionen:
   Met Etavo kun je:
   • Een dagelijks leerplan volgen dat past bij je examendatum en je voortgang.
@@ -196,7 +196,7 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
   • Uczyć się według planu dopasowanego do terminu egzaminu i Twoich postępów.
   • Przechodzić przez cztery etapy nauki i wracać do pytań, które sprawiły Ci trudność.
   • Rozwiązywać pytania wielokrotnego wyboru i zadania wymagające wpisania liczby. Krótkie wyjaśnienia pomogą Ci zrozumieć błędy.
-  • Rozwiązywać egzaminy próbne składające się z 30 pytań i sprawdzać wyniki według tematów.
+  • Rozwiązywać egzaminy próbne składające się z 30 pytań i przeglądać każdy błąd: swoją odpowiedź, poprawną i temat.
   • Sprawdzić swój poziom przygotowania i dowiedzieć się, na czym opiera się ta ocena.
   • Zrobić zdjęcie znaku drogowego i poznać jego znaczenie. Zdjęcie jest przesyłane do analizy.
 

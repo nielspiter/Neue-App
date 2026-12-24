@@ -63,7 +63,11 @@ struct ProfileView: View {
         .alert(T("buy.title"), isPresented: Binding { message != nil } set: { if !$0 { message = nil } }) {
             Button(T("common.close"), role: .cancel) {}
         } message: { Text(message ?? "") }
-        .task(id: phase) { reminder = await StageReminder.current(wanted: store.data.reminderMinutes) }
+        .task(id: phase) {
+            // Mitteilungen eben in den iPhone-Einstellungen erlaubt? Dann jetzt vormerken, nicht nur anzeigen.
+            if phase == .active { await StageReminder.refresh(store) }
+            reminder = await StageReminder.current(store)
+        }
     }
 
     // MARK: Bausteine
@@ -153,9 +157,9 @@ struct ProfileView: View {
 
     private func setReminder(_ minutes: Int?) {
         store.setReminder(minutes: minutes)
-        guard let minutes else { StageReminder.disable(); reminder = .off; return }
+        guard minutes != nil else { StageReminder.disable(); reminder = .off; return }
         reminder = .active
-        Task { reminder = await StageReminder.enable(minutes: minutes) }
+        Task { reminder = await StageReminder.enable(store) }
     }
 
     // MARK: Kauf
@@ -210,7 +214,14 @@ struct ProfileView: View {
     }
 
     private func restore() {
-        Task { message = await core.purchases.restore() ? T("buy.restored") : T("buy.notFound") }
+        Task {
+            switch await core.purchases.restorePurchases() {
+            case .restored: message = T("buy.restored")
+            case .notFound: message = T("buy.notFound")
+            case .unreachable: message = T("buy.unreachable")
+            case .cancelled: break
+            }
+        }
     }
 
     // MARK: Datenschutz

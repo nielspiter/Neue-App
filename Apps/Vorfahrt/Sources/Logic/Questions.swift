@@ -153,6 +153,18 @@ enum SignCatalog {
         return list
     }
 
+    /// Trennstellen für lange deutsche Schildnamen (weiches Trennzeichen), sonst bricht iOS sie an beliebiger Stelle um.
+    static func hyphenated(_ name: String) -> String {
+        syllables.reduce(name) { $0.replacingOccurrences(of: $1.replacingOccurrences(of: "|", with: ""), with: $1.replacingOccurrences(of: "|", with: "\u{00AD}")) }
+    }
+
+    private static let syllables = [
+        "Andreas|kreuz", "Bahn|übergang", "Bus|sonder|fahr|streifen", "Einbahn|straße", "Einge|schränktes", "Fahrrad|straße",
+        "Fahrt|richtung", "Fußgänger|zone", "Fußgänger|überweg", "Gefahr|stelle", "Gegen|verkehr", "Gemein|samer", "Halte|stelle",
+        "Höchst|geschwin|dig|keit", "Kraft|fahr|straße", "Kraft|fahr|zeuge", "Kreis|verkehr", "Rutsch|gefahr", "Strecken|verbote",
+        "Tat|sächliche", "Vorfahrt|straße", "Vorge|schriebene", "verkehrs|beruhigten", "Überhol|verbot"
+    ]
+
     /// Nummer ohne Wert-Zusatz, z. B. "274" für "274-30".
     static func base(_ number: String) -> String {
         number.split(separator: "-").first.map(String.init) ?? number

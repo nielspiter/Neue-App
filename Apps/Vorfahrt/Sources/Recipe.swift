@@ -41,6 +41,9 @@ enum AppRecipe {
             )
         )
         theme.system = .premium
+        theme.typeface = Theme.Typeface(regular: "NataSans-Regular", strong: "NataSans-SemiBold")
+        theme.page = Palette.bg
+        theme.buttonArrow = true
         return theme
     }()
 

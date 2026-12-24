@@ -9,6 +9,7 @@
 "buy.restored" = "Votre achat est de nouveau débloqué.";
 "buy.terms" = "paiement unique, sans abonnement";
 "buy.title" = "Jusqu’à l’examen";
+"buy.unreachable" = "L’App Store est injoignable pour le moment. Impossible de savoir s’il existe un achat. Réessayez plus tard.";
 "buy.what" = "Entraînement sans limite quotidienne, autant d’examens blancs et de photos que vous voulez.";
 "certainty.0" = "faible";
 "certainty.1" = "moyenne";
@@ -81,7 +82,7 @@
 "kern.paywall.unavailable" = "L’achat n’a pas pu être chargé. Vérifiez votre connexion Internet.";
 "kern.plan.lifetime" = "Jusqu’à l’examen";
 "kern.plan.lifetime.detail" = "paiement unique, sans abonnement";
-"legal.practice" = "Questions d’entraînement selon le programme – pas le catalogue officiel.";
+"legal.practice" = "Questions d’entraînement selon le programme – pas le catalogue officiel. Selon le droit allemand, pas celui d’autres pays.";
 "limit.button" = "S’entraîner sans limite";
 "limit.left" = "Encore %ld questions gratuites aujourd’hui";
 "limit.text" = "Demain, %ld nouvelles questions gratuites. « Jusqu’à l’examen » supprime la limite.";
@@ -116,12 +117,12 @@
 "paywall.free" = "Reste gratuit : %ld questions et %ld examen blanc par jour, l’aperçu des panneaux et %ld photos au total.";
 "paywall.headline" = "Jusqu’à l’examen – un seul paiement";
 "paywall.sub" = "Sans abonnement. Valable jusqu’à la réussite, même si votre date change.";
-"plan.covers" = "Ainsi, les %ld questions passeront toutes au moins une fois avant votre examen.";
+"plan.covers" = "Avec une étape par jour, les %ld questions passeront toutes au moins une fois avant votre examen.";
 "plan.free" = "Vous pouvez vous entraîner gratuitement sur %ld questions par jour.";
 "plan.go" = "Voir la première étape";
 "plan.kicker" = "Votre plan";
 "plan.noDate" = "Sans date, nous prévoyons 4 semaines. Ajoutez votre date dans « Moi ».";
-"plan.partial" = "Pendant ce temps, environ %ld questions sur %ld passeront, à raison de %ld par jour.";
+"plan.partial" = "Pendant ce temps, au plus %ld questions sur %ld passeront, à raison de %ld par jour. Les erreurs reviennent et prennent de la place.";
 "plan.title" = "Aujourd’hui : %ld questions.";
 "q.finish" = "C’est parti";
 "q.kind.ext" = "Permis B en plus, par exemple d’AM ou A1";
@@ -131,7 +132,7 @@
 "q.welcome.b1" = "Une étape par jour, calculée à partir de votre date d’examen.";
 "q.welcome.b2" = "Les erreurs reviennent jusqu’à ce qu’elles soient acquises.";
 "q.welcome.b3" = "Nos propres questions selon le programme, pas le catalogue officiel.";
-"q.welcome.sub" = "Pour le permis B.";
+"q.welcome.sub" = "Pour le permis B en Allemagne.";
 "q.welcome.title" = "La théorie par étapes";
 "q.when.1m" = "Dans un mois environ";
 "q.when.2m" = "Dans deux mois ou plus";
@@ -163,7 +164,7 @@
 "remind.push.title" = "Votre étape vous attend";
 "remind.time" = "Heure";
 "remind.title" = "Rappel quotidien";
-"result.back" = "Ces questions sont maintenant « incertaines » et reviennent à votre prochaine étape.";
+"result.back" = "Vos réponses fausses sont maintenant « incertaines » et reviennent à votre prochaine étape.";
 "result.cost" = "Ce qui a coûté des points";
 "result.failed" = "Non réussi.";
 "result.kicker" = "Examen blanc du %@ · %ld questions";
@@ -244,6 +245,7 @@
 "today.certainty" = "Fiabilité : %@";
 "today.continue" = "Continuer à la question %ld";
 "today.dayLine" = "Étape %ld · %@";
+"today.dueText" = "Encore à réviser : %ld, erreurs du jour comprises.";
 "today.estimateNote" = "Estimation d’après vos réponses, sans garantie.";
 "today.examInstead" = "Faire un examen blanc";
 "today.free" = "Journée libre";
@@ -254,12 +256,15 @@
 "today.newTopic" = "Nouveau : %@";
 "today.noEstimate" = "Pas encore d’estimation";
 "today.noEstimateText" = "Après votre premier examen blanc, vous verrez ici votre préparation, honnêtement, en fourchette.";
+"today.practiceDue" = "Réviser (%ld)";
+"today.practiceNew" = "Nouvelles questions (%ld)";
 "today.range.a11y" = "Préparation estimée entre %ld et %ld pour cent";
 "today.reason" = "Pourquoi : %@ encore fragile (%ld incertaines), %ld examens blancs réussis sur %ld.";
 "today.reason.none" = "Pas encore de réponses – la fourchette est donc large.";
 "today.remaining" = "Encore **%ld questions** et l’étape est bouclée.";
 "today.review" = "Réviser";
 "today.reviewSub" = "%ld questions reviennent aujourd’hui";
+"today.unseenText" = "Jamais vues : %ld. Continuez si vous voulez.";
 "topic.behaviour" = "Comportement";
 "topic.danger" = "Perception des dangers";
 "topic.environment" = "Environnement";

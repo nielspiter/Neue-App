@@ -20,7 +20,9 @@ struct RoadView: View {
             let rect = CGRect(origin: .zero, size: geo.size)
             ZStack {
                 shape.stroke(Palette.asphalt, style: StrokeStyle(lineWidth: Self.band, lineCap: .round, lineJoin: .round))
-                shape.stroke(Color.white.opacity(0.9), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [13, 12]))
+                // Die Strichlinie endet vor der Zielflagge.
+                shape.trim(from: 0, to: Self.dashEnd(length: axis == .vertical ? geo.size.height : geo.size.width))
+                    .stroke(Color.white.opacity(0.9), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [13, 12]))
                 milestones(in: rect)
                 goalFlag.position(shape.point(1, in: rect))
                 CarDot(number: stage)
@@ -65,8 +67,16 @@ struct RoadView: View {
             Text(goal).font(.custom("NataSans-SemiBold", fixedSize: 12)).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: Self.band - 8)
         }
         .foregroundStyle(.white)
-        .padding(.vertical, 4)
-        .background(Palette.asphalt)
+    }
+
+    /// Anteil des Wegs mit Strichlinie: 40 pt vor dem Mittelpunkt der Flagge ist Schluss.
+    static func dashEnd(length: CGFloat) -> CGFloat { max(0, 1 - 40 / max(41, length - band)) }
+}
+
+/// Bild der Begrüßungsseite: dieselbe Straße wie überall, am ersten Tag.
+struct WelcomeRoad: View {
+    var body: some View {
+        RoadView(stage: 1, total: 28, progress: 0, goal: T("tab.exam")).accessibilityHidden(true)
     }
 }
 

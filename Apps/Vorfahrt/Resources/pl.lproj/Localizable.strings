@@ -9,6 +9,7 @@
 "buy.restored" = "Twój zakup jest znów aktywny.";
 "buy.terms" = "płacisz raz, bez subskrypcji";
 "buy.title" = "Do egzaminu";
+"buy.unreachable" = "App Store jest teraz niedostępny, więc nie wiadomo jeszcze, czy istnieje zakup. Spróbuj ponownie później.";
 "buy.what" = "Ćwiczenia bez dziennego limitu, dowolna liczba egzaminów próbnych i zdjęć znaków.";
 "certainty.0" = "niska";
 "certainty.1" = "średnia";
@@ -81,7 +82,7 @@
 "kern.paywall.unavailable" = "Nie udało się wczytać zakupu. Sprawdź połączenie z internetem.";
 "kern.plan.lifetime" = "Do egzaminu";
 "kern.plan.lifetime.detail" = "płacisz raz, bez subskrypcji";
-"legal.practice" = "Pytania ćwiczeniowe wg materiału egzaminu – nie oficjalny katalog.";
+"legal.practice" = "Pytania ćwiczeniowe wg materiału egzaminu – nie oficjalny katalog. Według prawa niemieckiego, a nie innych krajów.";
 "limit.button" = "Ćwicz bez limitu";
 "limit.left" = "Darmowe pytania na dziś: %ld";
 "limit.text" = "Jutro znowu %ld darmowych pytań. „Do egzaminu” znosi limit.";
@@ -116,12 +117,12 @@
 "paywall.free" = "Za darmo dziennie: pytania: %ld, egzaminy próbne: %ld, do tego przegląd znaków i łącznie zdjęcia znaków: %ld.";
 "paywall.headline" = "Do egzaminu – płacisz raz";
 "paywall.sub" = "Bez subskrypcji. Do zdania, nawet jeśli termin się zmieni.";
-"plan.covers" = "W ten sposób każde z pytań (%ld) pojawi się przed egzaminem przynajmniej raz.";
+"plan.covers" = "Przy jednym etapie dziennie każde z pytań (%ld) pojawi się przed egzaminem przynajmniej raz.";
 "plan.free" = "Za darmo ćwiczysz do %ld pytań dziennie.";
 "plan.go" = "Zobacz pierwszy etap";
 "plan.kicker" = "Twój plan";
 "plan.noDate" = "Bez terminu planujemy 4 tygodnie. Dodaj go w „Ja”.";
-"plan.partial" = "W tym czasie pojawi się około %ld z %ld pytań, przy %ld dziennie.";
+"plan.partial" = "W tym czasie pojawi się najwyżej %ld z %ld pytań, przy %ld dziennie. Błędy wracają i zajmują miejsce.";
 "plan.title" = "Dziś: %ld pytań.";
 "q.finish" = "Zaczynamy";
 "q.kind.ext" = "Kategoria B dodatkowo, na przykład do AM lub A1";
@@ -131,7 +132,7 @@
 "q.welcome.b1" = "Codziennie etap obliczony na podstawie terminu egzaminu.";
 "q.welcome.b2" = "Błędy wracają, aż je opanujesz.";
 "q.welcome.b3" = "Własne pytania według materiału, nie oficjalny katalog.";
-"q.welcome.sub" = "Na prawo jazdy kat. B.";
+"q.welcome.sub" = "Na prawo jazdy kat. B w Niemczech.";
 "q.welcome.title" = "Teoria w etapach";
 "q.when.1m" = "Za około miesiąc";
 "q.when.2m" = "Za dwa miesiące lub później";
@@ -163,7 +164,7 @@
 "remind.push.title" = "Twój etap czeka";
 "remind.time" = "Godzina";
 "remind.title" = "Codzienne przypomnienie";
-"result.back" = "Te pytania są teraz „niepewne” i wrócą w następnym etapie.";
+"result.back" = "Błędne odpowiedzi są teraz „niepewne” i wrócą w następnym etapie.";
 "result.cost" = "Co kosztowało punkty";
 "result.failed" = "Niezdany.";
 "result.kicker" = "Egzamin próbny z %@ · pytania: %ld";
@@ -244,6 +245,7 @@
 "today.certainty" = "Pewność: %@";
 "today.continue" = "Dalej od pytania %ld";
 "today.dayLine" = "Etap %ld · %@";
+"today.dueText" = "Do powtórki: %ld, także dzisiejsze błędy.";
 "today.estimateNote" = "Szacunek na podstawie odpowiedzi, bez gwarancji.";
 "today.examInstead" = "Zrób egzamin próbny";
 "today.free" = "Dziś wolne";
@@ -254,12 +256,15 @@
 "today.newTopic" = "Nowe: %@";
 "today.noEstimate" = "Jeszcze bez oszacowania";
 "today.noEstimateText" = "Po pierwszym egzaminie próbnym zobaczysz tu swoją gotowość – uczciwie, jako przedział.";
+"today.practiceDue" = "Powtórz zaległe (%ld)";
+"today.practiceNew" = "Nowe pytania (%ld)";
 "today.range.a11y" = "Szacowana gotowość między %ld a %ld procent";
 "today.reason" = "Dlaczego: %@: jeszcze słabo (%ld niepewnych), zdane %ld z %ld egzaminów próbnych.";
 "today.reason.none" = "Brak odpowiedzi – dlatego przedział jest szeroki.";
 "today.remaining" = "Jeszcze **%ld pytań** i etap zaliczony.";
 "today.review" = "Powtórka";
 "today.reviewSub" = "%ld pytań wraca dziś do powtórki";
+"today.unseenText" = "Jeszcze niewidziane: %ld. Jeśli chcesz, ćwicz dalej.";
 "topic.behaviour" = "Zachowanie w ruchu";
 "topic.danger" = "Rozpoznawanie zagrożeń";
 "topic.environment" = "Ochrona środowiska";

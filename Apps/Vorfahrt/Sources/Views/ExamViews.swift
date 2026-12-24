@@ -409,7 +409,7 @@ struct ExamResultView: View {
         } else {
             Text(T("result.cost")).font(AppFont.section).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader).padding(.top, 32)
-            if isLatest {
+            if isLatest, wrong.contains(where: { !(record.answers?[$0.id] ?? ExamAnswer()).isEmpty }) {
                 Text(T("result.back")).font(AppFont.small).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
             }

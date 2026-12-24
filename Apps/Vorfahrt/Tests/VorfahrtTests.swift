@@ -197,12 +197,19 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertTrue(Leitner.isDue(s, now: now))
         s = Leitner.answer(s, correct: true, now: now)
         XCTAssertEqual(s.stage, .almost)
-        s = Leitner.answer(s, correct: true, now: now)
+        // Noch zweimal am selben Tag richtig: zählt als Treffer, macht aber nicht „sicher“.
+        let due = s.due
+        s = Leitner.answer(Leitner.answer(s, correct: true, now: now), correct: true, now: now)
         XCTAssertEqual(s.stage, .almost)
-        s = Leitner.answer(s, correct: true, now: now)
+        XCTAssertEqual(s.streak, 0)
+        XCTAssertEqual(s.due, due)
+        XCTAssertEqual(s.right, 3)
+        s = Leitner.answer(s, correct: true, now: day(1, from: now))
+        XCTAssertEqual(s.stage, .almost)
+        s = Leitner.answer(s, correct: true, now: day(4, from: now))
         XCTAssertEqual(s.stage, .solid)
-        XCTAssertFalse(Leitner.isDue(s, now: now))
-        s = Leitner.answer(s, correct: false, now: now)
+        XCTAssertFalse(Leitner.isDue(s, now: day(4, from: now)))
+        s = Leitner.answer(s, correct: false, now: day(4, from: now))
         XCTAssertEqual(s.stage, .shaky)
         XCTAssertEqual(s.wrong, 2)
     }
@@ -253,6 +260,10 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertEqual(p.fresh, 20)
         XCTAssertEqual(p.review, 12)
         XCTAssertEqual(DailyPlan.today(newLeft: 400, due: 50, daysLeft: 2).fresh, 0)
+        // Kurz vor der Prüfung nie „Heute frei“, solange Fragen ungesehen sind; am Prüfungstag nichts Neues.
+        for d in 1...3 { XCTAssertEqual(DailyPlan.today(newLeft: 253, due: 0, daysLeft: d), DailyPlan.Leg(fresh: 20, review: 0)) }
+        XCTAssertEqual(DailyPlan.today(newLeft: 253, due: 12, daysLeft: 2), DailyPlan.Leg(fresh: 8, review: 12))
+        XCTAssertEqual(DailyPlan.today(newLeft: 253, due: 0, daysLeft: 0).total, 0)
         XCTAssertEqual(DailyPlan.today(newLeft: 5, due: 0, daysLeft: nil).fresh, 5)
         XCTAssertEqual(DailyPlan.today(newLeft: 0, due: 0, daysLeft: 10).total, 0)
         let capped = DailyPlan.today(newLeft: 400, due: 12, daysLeft: 23).capped(to: 15)
@@ -287,6 +298,39 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertFalse(store.isLegDone(now: noon), "Erst fertig, wenn alle Fragen beantwortet sind")
     }
 
+    /// Wer nach der letzten Antwort schließt, statt „Abschließen“ zu tippen, hat die Etappe trotzdem geschafft (auch nach Neustart).
+    @MainActor func testLegCountsWithoutFinishButton() {
+        let url = tempURL()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let store = LearningStore(bank: bank("de"), url: url)
+        for q in store.todayQuestions(now: noon) { store.record(q, correct: true, leg: true, now: noon) }
+        XCTAssertTrue(store.isLegDone(now: noon))
+        XCTAssertEqual(LearningStore(bank: bank("de"), url: url).streak(now: noon), 1)
+    }
+
+    /// Eine Etappe über Mitternacht zählt für den Tag, an dem sie begann; der neue Tag hat seine eigene.
+    @MainActor func testLegAcrossMidnight() {
+        let store = LearningStore(bank: bank("de"), url: nil)
+        let midnight = Calendar.current.startOfDay(for: day(1))
+        let started = midnight.addingTimeInterval(-600), after = midnight.addingTimeInterval(600)
+        let qs = store.todayQuestions(now: started)
+        for (i, q) in qs.enumerated() { store.record(q, correct: true, leg: true, started: started, now: i < 3 ? started : after) }
+        XCTAssertTrue(store.isLegDone(now: started))
+        XCTAssertFalse(store.isLegDone(now: after))
+        XCTAssertEqual(store.legProgress(now: after).done, 0)
+        XCTAssertGreaterThan(store.legProgress(now: after).total, 0)
+    }
+
+    /// Eine Prüfung von 23:50 bis nach Mitternacht verbraucht nicht die Gratis-Prüfung des neuen Tages.
+    @MainActor func testExamCountsForItsStart() {
+        let store = LearningStore(bank: bank("de"), url: nil)
+        let midnight = Calendar.current.startOfDay(for: day(1))
+        let draft = store.startExam(now: midnight.addingTimeInterval(-600))
+        store.submitExam(draft, now: midnight.addingTimeInterval(900))
+        XCTAssertEqual(store.examsToday(now: midnight.addingTimeInterval(1000)), 0)
+        XCTAssertEqual(store.examsToday(now: noon), 1)
+    }
+
     @MainActor func testFreeLimitIsEnforced() {
         let store = LearningStore(bank: bank("de"), url: nil)
         store.setAccess(false, now: noon)
@@ -315,7 +359,8 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertTrue(store.isLegDone(now: noon))
         XCTAssertEqual(store.streak(now: noon), 1)
         store.setAccess(true, now: noon)
-        XCTAssertGreaterThan(store.legProgress(now: noon).total, 15)
+        // 253 Fragen, 12 Tage bis zur Prüfung, davon 9 mit neuen Fragen: 29, nicht 15 + 27.
+        XCTAssertEqual(store.legProgress(now: noon).total, 29)
         XCTAssertFalse(store.todayQuestions(now: noon).isEmpty)
     }
 
@@ -460,6 +505,36 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertEqual(StageReminder.status(wanted: 1080, authorized: false, scheduled: true), .blocked)
         XCTAssertEqual(StageReminder.status(wanted: 1080, authorized: true, scheduled: false), .blocked)
         XCTAssertEqual(ProfileView.minutes(ProfileView.time(7 * 60 + 25)), 445)
+    }
+
+    /// Keine Erinnerung nach geschaffter Etappe, keine ab dem Prüfungstag, keine in der Vergangenheit.
+    func testReminderDays() {
+        let at18 = StageReminder.dates(minutes: 18 * 60, examDate: nil, doneToday: false, now: noon)
+        XCTAssertEqual(at18.count, StageReminder.daysAhead)
+        XCTAssertTrue(Calendar.current.isDate(at18[0], inSameDayAs: noon))
+        let done = StageReminder.dates(minutes: 18 * 60, examDate: nil, doneToday: true, now: noon)
+        XCTAssertTrue(Calendar.current.isDate(done[0], inSameDayAs: day(1)))
+        let early = StageReminder.dates(minutes: 9 * 60, examDate: nil, doneToday: false, now: noon)
+        XCTAssertTrue(Calendar.current.isDate(early[0], inSameDayAs: day(1)))
+        XCTAssertEqual(StageReminder.dates(minutes: 18 * 60, examDate: day(3), doneToday: false, now: noon).count, 3)
+        XCTAssertTrue(StageReminder.dates(minutes: 18 * 60, examDate: noon, doneToday: false, now: noon).isEmpty)
+        XCTAssertEqual(Set(StageReminder.ids).count, StageReminder.daysAhead + 1)
+    }
+
+    /// Lange Schildnamen haben Trennstellen, der Name selbst bleibt gleich.
+    func testSignNamesCanBreak() {
+        let soft = "\u{00AD}"
+        for s in SignCatalog.load(language: "de") {
+            let h = SignCatalog.hyphenated(s.name)
+            XCTAssertEqual(h.replacingOccurrences(of: soft, with: ""), s.name)
+            for word in h.components(separatedBy: CharacterSet(charactersIn: " -\u{00AD}")) { XCTAssertLessThanOrEqual(word.count, 12, s.name) }
+        }
+    }
+
+    func testRoadDashesEndBeforeFlag() {
+        XCTAssertLessThan(RoadView.dashEnd(length: 345), 0.9)
+        XCTAssertGreaterThan(RoadView.dashEnd(length: 345), RoadView.shown(1))
+        XCTAssertGreaterThanOrEqual(RoadView.dashEnd(length: 10), 0)
     }
 
     func testContentLanguage() {

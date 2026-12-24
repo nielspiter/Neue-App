@@ -18,6 +18,8 @@ struct LearningData: Codable, Equatable {
     var legDone: Int?
     /// Etappe wurde auf die Gratis-Grenze gekürzt.
     var legCapped: Bool?
+    /// Voller Umfang der Etappe ohne Gratis-Grenze, festgehalten bei der ersten Antwort (für den Kauf mitten am Tag).
+    var legFull: Int?
     /// Übungsantworten heute (für die Gratis-Grenze).
     var practiceDay: Date?
     var practiceCount: Int?
@@ -32,6 +34,8 @@ struct LearningData: Codable, Equatable {
 struct ExamRecord: Codable, Equatable, Identifiable {
     var id = UUID()
     let date: Date
+    /// Beginn der Prüfung; zählt für „eine Prüfung am Tag gratis“, auch wenn sie nach Mitternacht endet.
+    var started: Date?
     let errorPoints: Int
     let passed: Bool
     /// Fehlerpunkte je Thema.
@@ -67,12 +71,18 @@ final class LearningStore {
     /// Der Lernstand war beim Start nicht lesbar; eine Kopie der Datei liegt daneben.
     private(set) var wasDamaged = false
     private let url: URL?
+    /// Datei ist da, aber gerade gesperrt (iPhone nach dem Einschalten noch nicht entsperrt): erst lesen, dann schreiben.
+    @ObservationIgnored private var isLocked = false
     @ObservationIgnored private var readinessCache: (key: String, value: Readiness.Estimate)?
 
     init(bank: [Question], url: URL? = LearningStore.defaultURL) {
         self.bank = bank
         self.url = url
-        guard let url, let raw = try? Data(contentsOf: url) else { data = LearningData(); return }
+        guard let url, let raw = try? Data(contentsOf: url) else {
+            data = LearningData()
+            isLocked = url.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+            return
+        }
         if let d = try? JSONDecoder().decode(LearningData.self, from: raw) {
             data = d
         } else {
@@ -83,6 +93,13 @@ final class LearningStore {
             try? FileManager.default.removeItem(at: copy)
             try? FileManager.default.moveItem(at: url, to: copy)
         }
+    }
+
+    /// Beim Öffnen der App: War die Datei beim Start gesperrt, jetzt lesen. Nie einen leeren Stand darüber schreiben.
+    func loadIfLocked() {
+        guard isLocked, let url, let raw = try? Data(contentsOf: url) else { return }
+        isLocked = false
+        if let d = try? JSONDecoder().decode(LearningData.self, from: raw) { data = d }
     }
 
     nonisolated static var defaultURL: URL? {
@@ -100,21 +117,27 @@ final class LearningStore {
     // MARK: Antworten
 
     /// Eine Übungsantwort (Etappe, Thema, gemerkte Fragen …). Zählt für die Tagesgrenze.
-    func record(_ q: Question, correct: Bool, leg: Bool = false, now: Date = .now) {
+    /// `started` = Beginn der Runde: Eine Etappe, die über Mitternacht geht, zählt für den Tag, an dem sie begann.
+    func record(_ q: Question, correct: Bool, leg: Bool = false, started: Date? = nil, now: Date = .now) {
         let day = Calendar.current.startOfDay(for: now)
+        let legTime = started ?? now
         if leg {
-            if data.legDay != day {
+            let legDay = Calendar.current.startOfDay(for: legTime)
+            if data.legDay != legDay {
                 // Erste Antwort des Tages: Umfang der Etappe festhalten, damit „noch N Fragen“ gleichmäßig sinkt.
-                let plan = todayPlan(now: now)
-                data.legCapped = plan.total < fullPlan(now: now).total ? true : nil
+                let plan = todayPlan(now: legTime), full = fullPlan(now: legTime).total
+                data.legCapped = plan.total < full ? true : nil
+                data.legFull = full
                 data.legTotal = plan.total
-                data.legDay = day; data.legDone = 0
+                data.legDay = legDay; data.legDone = 0
             }
             data.legDone = (data.legDone ?? 0) + 1
         }
         if data.practiceDay != day { data.practiceDay = day; data.practiceCount = 0 }
         data.practiceCount = (data.practiceCount ?? 0) + 1
         apply(q, correct: correct, now: now)
+        // Gleich hier und nicht erst auf der Schlussseite: Wer nach der letzten Antwort schließt, hat die Etappe trotzdem geschafft.
+        if leg { finishLeg(now: legTime) }
         save()
     }
 
@@ -188,7 +211,7 @@ final class LearningStore {
     func setAccess(_ unlimited: Bool, now: Date = .now) {
         practiceLimit = unlimited ? nil : FreeLimits.legQuestions
         guard unlimited, data.legCapped == true, let d = data.legDay, Calendar.current.isDate(d, inSameDayAs: now) else { return }
-        data.legTotal = max(data.legTotal ?? 0, (data.legDone ?? 0) + fullPlan(now: now).total)
+        data.legTotal = max(data.legTotal ?? 0, data.legFull ?? (data.legDone ?? 0) + fullPlan(now: now).total)
         data.legCapped = nil
         save()
     }
@@ -241,7 +264,7 @@ final class LearningStore {
         let r = draft.rules.evaluate(wrong: wrong)
         var by: [String: Int] = [:]
         for q in wrong { by[q.topic.rawValue, default: 0] += q.points }
-        let rec = ExamRecord(date: now, errorPoints: r.errorPoints, passed: r.passed, byTopic: by, kind: draft.kind,
+        let rec = ExamRecord(date: now, started: draft.start, errorPoints: r.errorPoints, passed: r.passed, byTopic: by, kind: draft.kind,
                              questionIDs: draft.questionIDs, answers: draft.answers, timeUp: timeUp ? true : nil)
         data.exams.append(rec)
         let wrongIDs = Set(wrong.map(\.id))
@@ -263,7 +286,7 @@ final class LearningStore {
     }
 
     func examsToday(now: Date = .now) -> Int {
-        data.exams.filter { Calendar.current.isDate($0.date, inSameDayAs: now) }.count
+        data.exams.filter { Calendar.current.isDate($0.started ?? $0.date, inSameDayAs: now) }.count
     }
 
     // MARK: Einstellungen
@@ -405,7 +428,7 @@ final class LearningStore {
     }
 
     private func save() {
-        guard let url else { return }
+        guard let url, !isLocked else { return }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         if let raw = try? JSONEncoder().encode(data) { try? raw.write(to: url, options: .atomic) }
     }

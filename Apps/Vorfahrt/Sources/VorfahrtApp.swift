@@ -36,6 +36,7 @@ struct VorfahrtApp: App {
             .environment(core)
             .environment(store)
             .environment(nav)
+            .environment(\.onboardingHero, AnyView(WelcomeRoad()))
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)
             .id(language)
@@ -46,7 +47,7 @@ struct VorfahrtApp: App {
                 // Der Kern liest seine Texte nur beim Anlegen: Dienste mit den Texten der neuen Sprache neu erzeugen.
                 core = AppRecipe.services()
                 store.reload(bank: QuestionBank.load(language: ContentLang.current))
-                Task { await StageReminder.refresh(minutes: store.data.reminderMinutes) }
+                Task { await StageReminder.refresh(store) }
             }
             .onChange(of: contentLanguage) { _, _ in
                 store.reload(bank: QuestionBank.load(language: ContentLang.current))
@@ -73,6 +74,7 @@ struct FirstPlanView: View {
                     Text(planLine(count: count)).font(AppFont.text(18)).foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true).padding(.top, 14)
                     RoadBlock().padding(.top, 36)
+                    LegParts().padding(.top, 16)
                     if let limit = store.practiceLimit {
                         Text(T("plan.free", limit)).font(AppFont.body).foregroundStyle(Palette.muted)
                             .fixedSize(horizontal: false, vertical: true).padding(.top, 28)

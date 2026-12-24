@@ -9,19 +9,10 @@ struct TodayView: View {
     @Environment(AppNav.self) private var nav
     @AppStorage("content.hintSeen") private var hintSeen = false
 
-    /// Ein Teil der Etappe (eine Zeile der Liste).
-    private struct Part: Identifiable {
-        let id: String
-        let title: String
-        let detail: String
-        let count: Int
-    }
-
     var body: some View {
         let progress = store.legProgress()
         let remaining = max(0, progress.total - progress.done)
         let blocked = store.practiceLeft() == 0
-        let parts = blocked ? [] : self.parts()
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text(dayLine).font(AppFont.body).foregroundStyle(Palette.muted).padding(.top, 12)
@@ -32,15 +23,7 @@ struct TodayView: View {
                     Text(T("limit.left", left)).font(AppFont.small).foregroundStyle(Palette.muted).padding(.top, 10)
                 }
                 if !hintSeen, !["de", "en"].contains(AppLang.current) { ContentHint { hintSeen = true }.padding(.top, 24) }
-                if !parts.isEmpty {
-                    VStack(spacing: 0) {
-                        ForEach(Array(parts.enumerated()), id: \.element.id) { i, p in
-                            partRow(p, first: i == 0)
-                            if i < parts.count - 1 { StopLine() }
-                        }
-                    }
-                    .padding(.top, 20)
-                }
+                if !blocked { LegParts().padding(.top, 20) }
             }
             .padding(.horizontal, 24).padding(.bottom, 32)
         }
@@ -66,13 +49,66 @@ struct TodayView: View {
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
             if blocked || remaining == 0 {
-                Text(blocked ? T("limit.text", FreeLimits.legQuestions) : T("today.freeText"))
+                Text(blocked ? T("limit.text", FreeLimits.legQuestions) : restLine)
                     .font(AppFont.body).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
-    // MARK: Teile der Etappe
+    /// Etappe zu Ende: sagt ehrlich, was noch offen ist. „Nichts fällig“ steht nur da, wenn es stimmt.
+    private var restLine: String {
+        let due = store.dueQuestions().count, unseen = store.newQuestions.count
+        if due > 0 { return T("today.dueText", due) }
+        return unseen > 0 ? T("today.unseenText", unseen) : T("today.freeText")
+    }
+
+    // MARK: Knopf
+
+    @ViewBuilder private func button(remaining: Int, done: Int, blocked: Bool) -> some View {
+        if blocked {
+            LaneButton(title: T("limit.button")) { core.isPaywallPresented = true }
+            UnderlineButton(title: T("today.examInstead")) { nav.tab = "exam" }.padding(.top, 8)
+        } else if remaining > 0 {
+            LaneButton(title: done > 0 ? T("today.continue", done + 1) : T("today.go")) {
+                nav.practice(store.todayQuestions(), kind: .leg, store: store, core: core)
+            }
+        } else if let more = more {
+            LaneButton(title: more.title) { nav.practice(more.questions, store: store, core: core) }
+            UnderlineButton(title: T("today.examInstead")) { nav.tab = "exam" }.padding(.top, 8)
+        } else {
+            LaneButton(title: T("today.examInstead")) { nav.tab = "exam" }
+        }
+    }
+
+    /// Freiwillige Runde nach der Etappe: erst Fälliges (auch Fehler von heute), dann nie Gesehenes, höchstens 20 Fragen.
+    private var more: (title: String, questions: [Question])? {
+        let due = store.dueQuestions()
+        if !due.isEmpty { return (T("today.practiceDue", min(20, due.count)), Array(due.shuffled().prefix(20))) }
+        let unseen = store.newQuestions
+        return unseen.isEmpty ? nil : (T("today.practiceNew", min(20, unseen.count)), Array(unseen.shuffled().prefix(20)))
+    }
+}
+
+/// Woraus die heutige Etappe besteht: zuerst Wiederholungen, dann neue Fragen nach Thema. Auf „Heute“ und im Plan.
+struct LegParts: View {
+    @Environment(LearningStore.self) private var store
+
+    private struct Part: Identifiable {
+        let id: String
+        let title: String
+        let detail: String
+        let count: Int
+    }
+
+    var body: some View {
+        let parts = self.parts()
+        VStack(spacing: 0) {
+            ForEach(Array(parts.enumerated()), id: \.element.id) { i, p in
+                partRow(p, first: i == 0)
+                if i < parts.count - 1 { StopLine() }
+            }
+        }
+    }
 
     /// Restliche Fragen der Etappe: zuerst Wiederholungen, dann neue nach Thema (die zwei größten einzeln, Rest gemischt).
     private func parts() -> [Part] {
@@ -109,21 +145,6 @@ struct TodayView: View {
         }
         .padding(.vertical, 15)
         .accessibilityElement(children: .combine)
-    }
-
-    // MARK: Knopf
-
-    @ViewBuilder private func button(remaining: Int, done: Int, blocked: Bool) -> some View {
-        if blocked {
-            LaneButton(title: T("limit.button")) { core.isPaywallPresented = true }
-            UnderlineButton(title: T("today.examInstead")) { nav.tab = "exam" }.padding(.top, 8)
-        } else if remaining > 0 {
-            LaneButton(title: done > 0 ? T("today.continue", done + 1) : T("today.go")) {
-                nav.practice(store.todayQuestions(), kind: .leg, store: store, core: core)
-            }
-        } else {
-            LaneButton(title: T("today.examInstead")) { nav.tab = "exam" }
-        }
     }
 }
 

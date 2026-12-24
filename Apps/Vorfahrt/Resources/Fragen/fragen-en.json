@@ -935,7 +935,7 @@
   "points": 3,
   "text": "Car with trailer outside towns: what is your maximum speed (km/h)?",
   "answers": [],
-  "explanation": "With a trailer outside towns and on motorways at most 80 km/h (StVO § 3), more with a 100 km/h approval.",
+  "explanation": "With a trailer outside towns and on motorways at most 80 km/h (StVO § 3), with a 100 km/h approval up to 100 km/h on motorways and expressways only.",
   "number": 80,
   "unit": "km/h"
  },
@@ -1828,7 +1828,7 @@
     "correct": false
    }
   ],
-  "explanation": "After a serious offence the authority orders a remedial course; probation is extended by 2 to 4 years (StVG § 2a)."
+  "explanation": "After a serious offence the authority orders a remedial course; probation is extended by 2 years to 4 years (StVG § 2a)."
  },
  {
   "id": "t09",
@@ -2080,7 +2080,7 @@
   "text": "A child is cycling on the pavement. What is true?",
   "answers": [
    {
-    "text": "Children under 8 must cycle on the pavement",
+    "text": "Children under 8 may not cycle on the road",
     "correct": true
    },
    {
@@ -2092,7 +2092,7 @@
     "correct": false
    }
   ],
-  "explanation": "Children up to 8 must, up to 10 may use the pavement (StVO § 2)."
+  "explanation": "Children under 8 must use the pavement or a physically separate cycle path, children under 10 may do so (StVO § 2 (5))."
  },
  {
   "id": "g20",
@@ -2352,7 +2352,7 @@
   "topic": "behaviour",
   "basis": "B",
   "points": 3,
-  "text": "Car with a trailer on the motorway (without 100 km/h approval). What applies?",
+  "text": "Car with a trailer, together longer than 7 m, on the motorway (without 100 km/h approval). What applies?",
   "answers": [
    {
     "text": "No more than 80 km/h",
@@ -2367,7 +2367,7 @@
     "correct": true
    }
   ],
-  "explanation": "Cars with trailers max. 80 km/h; on motorways with three or more lanes not in the left lane (StVO §§ 3, 18)."
+  "explanation": "Cars with trailers max. 80 km/h; combinations longer than 7 m may not use the far-left lane where there are three or more lanes in one direction (StVO § 3, § 7 (3c))."
  },
  {
   "id": "u06",
@@ -2881,7 +2881,7 @@
   "text": "You are over 21 and no longer on probation. What applies to cannabis at the wheel?",
   "answers": [
    {
-    "text": "From 3.5 ng/ml THC in the blood, a fine and driving ban apply",
+    "text": "From 3.5 ng/ml THC in blood serum, a fine and driving ban apply",
     "correct": true
    },
    {
@@ -2893,7 +2893,7 @@
     "correct": false
    }
   ],
-  "explanation": "For experienced drivers the limit is 3.5 ng/ml THC in the blood. New drivers and under-21s face a total ban (StVG §§ 24a, 24c)."
+  "explanation": "For experienced drivers the limit is 3.5 ng/ml THC in blood serum. New drivers and under-21s face a total ban (StVG §§ 24a, 24c)."
  },
  {
   "id": "t15",

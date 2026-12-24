@@ -935,7 +935,7 @@
   "points": 3,
   "text": "Pkw mit Anhänger außerorts: Wie schnell dürfen Sie höchstens fahren (km/h)?",
   "answers": [],
-  "explanation": "Mit Anhänger außerorts und auf der Autobahn höchstens 80 km/h (StVO § 3), mit Tempo-100-Plakette mehr.",
+  "explanation": "Mit Anhänger außerorts und auf der Autobahn höchstens 80 km/h (StVO § 3), mit Tempo-100-Plakette auf Autobahnen und Kraftfahrstraßen bis 100 km/h.",
   "number": 80,
   "unit": "km/h"
  },
@@ -2080,7 +2080,7 @@
   "text": "Ein Kind fährt mit dem Fahrrad auf dem Gehweg. Was stimmt?",
   "answers": [
    {
-    "text": "Kinder unter 8 Jahren müssen mit dem Rad auf dem Gehweg fahren",
+    "text": "Kinder unter 8 Jahren dürfen mit dem Rad nicht auf der Fahrbahn fahren",
     "correct": true
    },
    {
@@ -2092,7 +2092,7 @@
     "correct": false
    }
   ],
-  "explanation": "Kinder bis 8 Jahre müssen, bis 10 Jahre dürfen den Gehweg benutzen (StVO § 2)."
+  "explanation": "Kinder unter 8 Jahren müssen den Gehweg nehmen oder einen baulich getrennten Radweg, Kinder unter 10 dürfen es (StVO § 2 Abs. 5)."
  },
  {
   "id": "g20",
@@ -2352,7 +2352,7 @@
   "topic": "behaviour",
   "basis": "B",
   "points": 3,
-  "text": "Pkw mit Anhänger auf der Autobahn (ohne Tempo-100-Zulassung). Was gilt?",
+  "text": "Pkw mit Anhänger, zusammen länger als 7 m, auf der Autobahn (ohne Tempo-100-Zulassung). Was gilt?",
   "answers": [
    {
     "text": "Höchstens 80 km/h",
@@ -2367,7 +2367,7 @@
     "correct": true
    }
   ],
-  "explanation": "Pkw mit Anhänger höchstens 80 km/h; auf Autobahnen mit drei oder mehr Streifen nicht auf dem linken (StVO §§ 3, 18)."
+  "explanation": "Pkw mit Anhänger höchstens 80 km/h; Züge über 7 m Länge dürfen bei drei oder mehr Streifen in eine Richtung nicht ganz links fahren (StVO § 3, § 7 Abs. 3c)."
  },
  {
   "id": "u06",
@@ -2881,7 +2881,7 @@
   "text": "Sie sind über 21 und nicht mehr in der Probezeit. Was gilt für Cannabis am Steuer?",
   "answers": [
    {
-    "text": "Ab 3,5 ng/ml THC im Blut drohen Bußgeld und Fahrverbot",
+    "text": "Ab 3,5 ng/ml THC im Blutserum drohen Bußgeld und Fahrverbot",
     "correct": true
    },
    {
@@ -2893,7 +2893,7 @@
     "correct": false
    }
   ],
-  "explanation": "Für erfahrene Fahrer liegt die Grenze bei 3,5 ng/ml THC im Blut. Für Fahranfänger und unter 21 gilt sogar ein absolutes Verbot (StVG §§ 24a, 24c)."
+  "explanation": "Für erfahrene Fahrer liegt die Grenze bei 3,5 ng/ml THC im Blutserum. Für Fahranfänger und unter 21 gilt sogar ein absolutes Verbot (StVG §§ 24a, 24c)."
  },
  {
   "id": "t15",

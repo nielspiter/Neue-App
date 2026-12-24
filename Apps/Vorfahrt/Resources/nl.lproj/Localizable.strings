@@ -9,6 +9,7 @@
 "buy.restored" = "Je aankoop is weer actief.";
 "buy.terms" = "één keer betalen, geen abonnement";
 "buy.title" = "Tot je examen";
+"buy.unreachable" = "De App Store is nu niet bereikbaar, dus we weten nog niet of er een aankoop is. Probeer het later opnieuw.";
 "buy.what" = "Oefenen zonder daglimiet, zoveel proefexamens en bordfoto’s als je wilt.";
 "certainty.0" = "laag";
 "certainty.1" = "middel";
@@ -81,7 +82,7 @@
 "kern.paywall.unavailable" = "De aankoop kon niet worden geladen. Controleer je internetverbinding.";
 "kern.plan.lifetime" = "Tot je examen";
 "kern.plan.lifetime.detail" = "één keer betalen, geen abonnement";
-"legal.practice" = "Oefenvragen op basis van de examenstof – niet de officiële vragencatalogus.";
+"legal.practice" = "Oefenvragen op basis van de examenstof – niet de officiële vragencatalogus. Volgens Duits recht, niet dat van andere landen.";
 "limit.button" = "Oefenen zonder limiet";
 "limit.left" = "Vandaag nog %ld gratis vragen";
 "limit.text" = "Morgen krijg je weer %ld gratis vragen. ‘Tot je examen’ heft de limiet op.";
@@ -116,12 +117,12 @@
 "paywall.free" = "Gratis blijft: %ld oefenvragen en %ld proefexamen per dag, het bordenoverzicht en in totaal %ld bordfoto’s.";
 "paywall.headline" = "Tot je examen – één keer betalen";
 "paywall.sub" = "Geen abonnement. Tot je slaagt, ook als je datum verschuift.";
-"plan.covers" = "Zo komen alle %ld vragen minstens één keer langs voor je examen.";
+"plan.covers" = "Met één etappe per dag komen alle %ld vragen minstens één keer langs voor je examen.";
 "plan.free" = "Gratis oefen je tot %ld vragen per dag.";
 "plan.go" = "Eerste etappe bekijken";
 "plan.kicker" = "Jouw plan";
 "plan.noDate" = "Zonder datum plannen we 4 weken. Vul je datum in bij ‘Ik’.";
-"plan.partial" = "In deze tijd komen ongeveer %ld van %ld vragen langs, met %ld per dag.";
+"plan.partial" = "In deze tijd komen hoogstens %ld van %ld vragen langs, met %ld per dag. Fouten komen terug en nemen ruimte in.";
 "plan.title" = "Vandaag: %ld vragen.";
 "q.finish" = "Aan de slag";
 "q.kind.ext" = "Rijbewijs B erbij, bijvoorbeeld naast AM of A1";
@@ -131,7 +132,7 @@
 "q.welcome.b1" = "Elke dag een etappe, berekend vanaf je examendatum.";
 "q.welcome.b2" = "Fouten komen terug tot ze erin zitten.";
 "q.welcome.b3" = "Eigen oefenvragen op basis van de examenstof, niet de officiële catalogus.";
-"q.welcome.sub" = "Voor rijbewijs B.";
+"q.welcome.sub" = "Voor rijbewijs B in Duitsland.";
 "q.welcome.title" = "Theorie in etappes";
 "q.when.1m" = "Over ongeveer een maand";
 "q.when.2m" = "Over twee maanden of later";
@@ -163,7 +164,7 @@
 "remind.push.title" = "Je etappe wacht";
 "remind.time" = "Tijd";
 "remind.title" = "Dagelijkse herinnering";
-"result.back" = "Deze vragen staan nu op ‘onzeker’ en komen terug in je volgende etappe.";
+"result.back" = "Wat je fout beantwoordde staat nu op ‘onzeker’ en komt terug in je volgende etappe.";
 "result.cost" = "Wat punten kostte";
 "result.failed" = "Niet geslaagd.";
 "result.kicker" = "Proefexamen van %@ · %ld vragen";
@@ -244,6 +245,7 @@
 "today.certainty" = "Zekerheid: %@";
 "today.continue" = "Verder met vraag %ld";
 "today.dayLine" = "Etappe %ld · %@";
+"today.dueText" = "Nog te herhalen: %ld, ook de fouten van vandaag.";
 "today.estimateNote" = "Schatting op basis van je antwoorden, geen garantie.";
 "today.examInstead" = "Proefexamen doen";
 "today.free" = "Vandaag vrij";
@@ -254,12 +256,15 @@
 "today.newTopic" = "Nieuw: %@";
 "today.noEstimate" = "Nog geen schatting";
 "today.noEstimateText" = "Na je eerste proefexamen zie je hier je examenrijpheid – eerlijk, als marge.";
+"today.practiceDue" = "Herhalen (%ld)";
+"today.practiceNew" = "Nieuwe vragen (%ld)";
 "today.range.a11y" = "Geschatte examenrijpheid tussen %ld en %ld procent";
 "today.reason" = "Waarom: %@ nog wankel (%ld onzeker), %ld van %ld proefexamens gehaald.";
 "today.reason.none" = "Nog geen antwoorden – daarom is de marge breed.";
 "today.remaining" = "Nog **%ld vragen**, dan is de etappe klaar.";
 "today.review" = "Herhalen";
 "today.reviewSub" = "%ld vragen zijn vandaag weer aan de beurt";
+"today.unseenText" = "Nog nooit gezien: %ld. Ga gerust verder.";
 "topic.behaviour" = "Gedrag in het verkeer";
 "topic.danger" = "Gevaarherkenning";
 "topic.environment" = "Milieu";

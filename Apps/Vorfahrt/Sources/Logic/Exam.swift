@@ -147,17 +147,20 @@ enum DailyPlan {
         }
     }
 
+    /// Umfang einer Etappe in den letzten 3 Tagen, wenn wenig zu wiederholen ist.
+    static let lastDaysTotal = 20
+
     /// - Parameters:
     ///   - newLeft: Fragen, die noch nie beantwortet wurden.
     ///   - due: heute fällige Wiederholungen.
     ///   - daysLeft: Tage bis zur Prüfung (nil = kein Termin, dann 28 Tage angenommen).
     static func today(newLeft: Int, due: Int, daysLeft: Int?) -> Leg {
-        // Die letzten 3 Tage vor der Prüfung nur noch wiederholen.
+        // Die letzten 3 Tage vor der Prüfung zuerst wiederholen; Neues füllt nur auf 20 Fragen auf. Am Prüfungstag nichts Neues.
         let days = max(1, (daysLeft ?? 28) - 3)
         var fresh = newLeft == 0 ? 0 : Int((Double(newLeft) / Double(days)).rounded(.up))
         fresh = min(max(fresh, min(10, newLeft)), 40)
-        if let d = daysLeft, d <= 3 { fresh = 0 }
         let review = min(due, 30)
+        if let d = daysLeft, d <= 3 { fresh = d <= 0 ? 0 : min(newLeft, max(0, lastDaysTotal - review)) }
         return Leg(fresh: fresh, review: review)
     }
 

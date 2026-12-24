@@ -25,6 +25,8 @@ enum Leitner {
         let day = calendar.startOfDay(for: now)
         if correct {
             n.right += 1
+            // Vor der Fälligkeit richtig (z. B. dreimal am selben Tag): zählt als Treffer, beweist aber kein Behalten.
+            if s.stage >= .almost, !isDue(s, now: now) { return n }
             switch s.stage {
             case .new:
                 // Beim ersten Mal gleich richtig: direkt nach „fast“ (nicht jede bekannte Frage soll lange kreisen).
