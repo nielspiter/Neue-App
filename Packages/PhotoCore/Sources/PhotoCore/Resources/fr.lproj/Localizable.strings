@@ -77,7 +77,7 @@
 "trial.reminder.detail" = "Nous vous enverrons une notification pour vous prévenir que l'essai se termine bientôt.";
 "trial.start.title" = "Jour %d";
 "trial.start.detail" = "L'abonnement démarre. Résilier avant ne coûte rien.";
-"trial.notification" = "Votre essai gratuit se termine demain. Si vous souhaitez continuer, vous n'avez rien à faire.";
+"trial.notification" = "Votre essai gratuit se termine bientôt. Si vous ne souhaitez pas continuer, annulez au moins 24 heures avant la fin : Réglages de l'iPhone, votre nom, Abonnements.";
 
 /* Fahrplan */
 "roadmap.progress" = "%d %% accompli";

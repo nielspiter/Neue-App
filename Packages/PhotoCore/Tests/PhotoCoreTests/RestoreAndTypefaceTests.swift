@@ -21,4 +21,19 @@ final class RestoreAndTypefaceTests: XCTestCase {
         XCTAssertEqual(theme.text(.body), .custom("A", size: 17, relativeTo: .body))
         XCTAssertEqual(theme.font(.title, weight: .bold), .custom("B", size: 28, relativeTo: .title))
     }
+
+    /// Variable Schrift (ein Name für alles): Das Gewicht darf nicht verloren gehen.
+    func testVariableTypefaceKeepsTheWeight() {
+        var theme = Theme.default
+        theme.typeface = Theme.Typeface(regular: "V", strong: "V")
+        XCTAssertEqual(theme.font(.title, weight: .bold), Font.custom("V", size: 28, relativeTo: .title).weight(.bold))
+    }
+
+    /// „Käufe laden“ in den Einstellungen sagt immer, was herauskam; nur beim eigenen Abbruch bleibt es still.
+    func testRestoreFeedbackInSettings() {
+        XCTAssertEqual(RestoreFeedback.keys(for: .notFound)?.message, "paywall.restore.none.message")
+        XCTAssertEqual(RestoreFeedback.keys(for: .unreachable)?.message, "paywall.restore.unreachable")
+        XCTAssertNil(RestoreFeedback.keys(for: .cancelled))
+        XCTAssertNil(RestoreFeedback.keys(for: .restored), "Zeile „aktiv“ und Haptik sind die Rückmeldung")
+    }
 }

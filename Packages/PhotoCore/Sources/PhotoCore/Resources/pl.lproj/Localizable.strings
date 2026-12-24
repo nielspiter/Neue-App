@@ -77,7 +77,7 @@
 "trial.reminder.detail" = "Wyślemy Ci powiadomienie, że okres próbny wkrótce się kończy.";
 "trial.start.title" = "Dzień %d";
 "trial.start.detail" = "Subskrypcja się zaczyna. Wcześniejsza rezygnacja nic nie kosztuje.";
-"trial.notification" = "Twój bezpłatny okres próbny kończy się jutro. Jeśli chcesz kontynuować, nie musisz nic robić.";
+"trial.notification" = "Twój bezpłatny okres próbny wkrótce się kończy. Jeśli nie chcesz kontynuować, anuluj najpóźniej 24 godziny przed końcem: Ustawienia iPhone’a, Twoje imię i nazwisko, Subskrypcje.";
 
 /* Plan działania */
 "roadmap.progress" = "Ukończono: %d %%";

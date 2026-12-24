@@ -13,6 +13,8 @@ public struct CoreSettingsView<AppSection: View>: View {
     @State private var showManage = false
     @State private var confirmDelete = false
     @State private var versionTaps = 0
+    @State private var isRestoring = false
+    @State private var restoreFeedback: RestoreFeedback?
 
     let appSectionFirst: Bool?
     let layout: CoreSettingsLayout?
@@ -144,8 +146,22 @@ public struct CoreSettingsView<AppSection: View>: View {
                     .font(theme.font(.footnote))
                     .foregroundStyle(.secondary)
             }
-            Button(L("paywall.restore")) { Task { await core.purchases.restore() } }
-                .id(Self.subscriptionID)
+            Button {
+                Task { @MainActor in await restore() }
+            } label: {
+                HStack {
+                    Text(L("paywall.restore"))
+                    if isRestoring {
+                        Spacer(minLength: 8)
+                        ProgressView()
+                    }
+                }
+            }
+            .disabled(isRestoring)
+            .id(Self.subscriptionID)
+            .alert(item: $restoreFeedback) { info in
+                Alert(title: Text(info.title), message: Text(info.message), dismissButton: .cancel(Text(L("common.ok"))))
+            }
             // Kündigen ist immer erklärt und einen Fingertipp entfernt (Messlatte A6).
             Button {
                 showManage = true
@@ -157,6 +173,16 @@ public struct CoreSettingsView<AppSection: View>: View {
         } footer: {
             Text(core.purchases.isPremium ? L("settings.cancel.help") : L("settings.cancel.helpFree"))
         }
+    }
+
+    /// „Käufe laden“ mit Rückmeldung wie auf der Bezahlseite.
+    private func restore() async {
+        guard !isRestoring else { return }
+        isRestoring = true
+        let outcome = await core.purchases.restorePurchases()
+        isRestoring = false
+        if outcome == .restored { Haptics.success() }
+        restoreFeedback = RestoreFeedback.keys(for: outcome).map { RestoreFeedback(title: L($0.title), message: L($0.message)) }
     }
 
     /// Karte: große Zahl der freien Auswertungen, Balken, Knopf.
@@ -316,6 +342,22 @@ public struct CoreSettingsView<AppSection: View>: View {
                 }
             }
             .listRowBackground(Color.clear)
+        }
+    }
+}
+
+/// Hinweis nach „Käufe laden“ in den Einstellungen.
+struct RestoreFeedback: Identifiable {
+    let id = UUID()
+    let title: String
+    let message: String
+
+    /// Text-Schlüssel je Ausgang. `nil` = kein Hinweis: Gefundene Käufe zeigt die Zeile „aktiv“, Abbrechen war Absicht.
+    static func keys(for outcome: Purchases.RestoreOutcome) -> (title: String, message: String)? {
+        switch outcome {
+        case .restored, .cancelled: return nil
+        case .notFound: return ("paywall.restore.none.title", "paywall.restore.none.message")
+        case .unreachable: return ("paywall.error.title", "paywall.restore.unreachable")
         }
     }
 }
