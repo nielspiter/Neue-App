@@ -70,3 +70,70 @@ Abnahme: Der ganze Fahrplan passt auf einen Bildschirm, das Wort „Takte“ ste
 Stört: Klein ist der Monatspreis halb vom Fuß verdeckt, groß sieht man keinen Tarif, in 10 ist die Zeile „… bleiben immer gratis“ durchgeschnitten.
 Lösung: Treppe auf 72 pt Höhe (klein 48 pt, größte Schrift weg), Abstand zum Titel 16 pt; dritter Vorteil kurz „Aufnahmen vergleichen“; Tarifkarten 60 pt; bei größter Schrift Tarife vor die Vorteile.
 Abnahme: Beide Preise auf dem kleinen Gerät ganz sichtbar; in 10 keine angeschnittene Zeile; in 30-gross der Jahrespreis lesbar.
+
+
+# Notenpult (NotaVolta): unabhängige Funktionsprüfung 10
+24.12. · Programmstand `90fb02731` (danach nur Fotos) gegen `1508376ce` · Pfade ab `Apps/Notenpult/`, V = `Sources/Views/`. Quelltext, Tests, Protokoll und Fotos gelesen, Blatterkennung in Python nachgebaut; nichts bedient.
+
+**Urteil: BESTANDEN. Nichts Schweres, nichts Mittleres offen, 8 kleine Punkte.** Auflagen: K1 vor dem Hochladen zu Apple; der Proxy muss vor oder mit der App veröffentlicht sein, sonst klickt ein fotografiertes 6/8-Stück weiter sechsmal je Takt, bis man „Klick auf“ von Hand ändert.
+
+## Klein
+- **K1** `Resources/PrivacyInfo.xcprivacy` nennt nur UserDefaults (CA92.1). Der Kern liest Datei-Zeitstempel (`Packages/PhotoCore/…/AI/ResultCache.swift:40-41,62-65`): `NSPrivacyAccessedAPICategoryFileTimestamp` mit Grund `C617.1` ergänzen.
+- **K2 Das Original des Fotos bleibt nicht.** Gespeichert wird nur das gerichtete Blatt (V`SheetResultView.swift:189`, `Sources/PagePhotos.swift:37`), ohne Weg zurück. Normal fehlen 0,7 % je Seite, also nur Rand. Nachgebaut: Ein gerader, tiefer Schatten auf den rechten 8 bis 10 % gilt als Tisch und wird abgeschnitten, das kann Noten am Zeilenende kosten; leichter oder breiterer Schatten lässt das Foto unberührt. Selten, aber still, und erneutes Hinzufügen schneidet wieder. Lösung: Original mitspeichern und „Original zeigen“ anbieten; oder nicht schneiden, wenn im wegfallenden Streifen Papier mit Druck liegt.
+- **K3** „Alle Daten löschen“ sagt, die Einstellungen würden gelöscht, die gewählte Sprache bleibt aber (V`ProfileScreen.swift:245-246`, `AppSprache.key` fehlt). Auch die Kennung im Schlüsselbund und die geplante Test-Erinnerung (`core.trial`, V`Bezahlseite.swift:255`) bleiben; `delete.message` nennt beides nicht. Lösung: Sprache mit zurücksetzen (`AppSprache.applyToSystem("")`), Satz ergänzen.
+- **K4** „Nochmal/Sauber“ erscheinen erst nach „Start“ des Metronoms (V`PracticeView.swift:267-276`). Wer ohne Klick übt oder nur aufnimmt, muss es einmal starten und wieder anhalten; früher ging das Urteil sofort. Lösung: nach einer Aufnahme auch zeigen, dazu „Ohne Metronom“ als Textknopf.
+- **K5** „Klick auf“ ändert nur den Notenwert, nicht die Zahl (V`PieceEditor.swift:83`): punktierte Viertel 60 → Achtel 60 ist ein Drittel des Tempos. Dieselbe Taktart bei einem alten 6/8-Stück noch einmal zu wählen stellt still auf punktierte Viertel um (`Models.swift:248-251`), dreimal so schnell. Lösung: Zahl umrechnen (60 → 180, Grenzen 30 bis 240) oder darunter sagen; gleiche Taktart ohne Wirkung.
+- **K6** Seite entfernen: „Das Foto wird von diesem iPhone gelöscht“ stimmt nicht für Bilder aus der Mediathek, dort bleiben sie. Lösung: „Die Seite wird aus NotaVolta gelöscht.“
+- **K7** Beim Hinzufügen rechnet das Geraderichten auf dem Hauptfaden (`PagePhotos.swift:33-37`); bei mehreren großen Fotos kann die Anzeige kurz stehen. Lösung: wie im Ergebnis in den Hintergrund.
+- **K8** „Seite entfernen“ und Tauschen sind auf keinem Foto bestätigt (5c fehlt). Größte Schrift: Der Satz der Begrüßung liegt halb unter dem Knopf (rollbar). In `privacy.html` fehlt vor „dazu die Sprache“ ein Komma.
+
+## Offene Punkte aus Prüfung 9
+- **N1 behoben:** Mikrofon aus bei „App nach hinten“ (`Tuner.swift:161-166`), kein Neustart dort, auch nicht nach Anruf oder später Erlaubnis (`:220`); zurück hört die offene Seite wieder (V`ToolsView.swift:220`). Metronom und bewusste Aufnahme laufen weiter; die Aufnahme zeigt Punkt und Zeit im Kopf (V`PracticeView.swift:131-141`). `APPREVIEW.md` stimmt.
+- **N2 behoben:** Kamera, Profil, `STORE.md`, Webseite nennen Angaben, Sprache, Land, Kennung und kurzes Vorhalten. · **N3 behoben in der App** (`Models.swift:234-251,445-504`), für Fotos erst mit dem neuen Proxy.
+- **K1 behoben** (`:296-303`) · **K2 behoben** (Stimmgabel oben) · **K3 behoben** · **K4 behoben** (V`PracticeView.swift:266`) · **K5 behoben im Quelltext**, Klammern und Dateien wandern mit, Test dazu, Foto fehlt · **K6 behoben** (Menü, 44 pt) · **K7 behoben** (`PracticeClock.swift:22-25`) · **K8 behoben** (V`PieceEditor.swift:216-221`) · **K9 behoben**.
+
+## Nachgerechnet, ohne Befund
+- **Klicks je Takt:** 6/8 = 2 (Achtel 6), 9/8 = 3, 12/8 = 4, 2/2 = 2 (Viertel 4), 3/8 = 3 oder 1, 5/8 = 5 (nur Achtel), 4/4 = 4, 5/4 = 5, 7/8 = 7. Passt die Note nicht in den Takt, wird sie nicht angeboten.
+- **Alte Stücke:** Feld fehlt → gleiche Klicks wie bisher, alte Fotonamen bleiben gültig, neue überschreiben nichts.
+- **Proxy:** alte App übergeht `tempo_unit`, alle bisherigen Felder und Typen bleiben; neue App mit altem Proxy fällt auf das frühere Verhalten zurück. 96 Proxy-Tests nicht selbst gestartet.
+- **Klammern:** Umrechnung hin und zurück stimmt; heller Tisch, zu schief oder Blatt am Bildrand → Foto bleibt. Ausgewertet wird immer das ungerichtete Foto.
+- **`RootView.prepare`:** Die 1,2 s laufen nur mit Startargument `shotOpen` (V`RootView.swift:196-198`); die App schreibt diesen Schlüssel nie. Trifft keine Nutzer.
+- 8 Sprachen: Schlüssel und Platzhalter gleich. Bewegung reduzieren, Tippflächen, kleines iPhone ohne Befund.
+- **Bezahlseite:** Preis und erste Abbuchung am Knopf, Test nur bei Anspruch, Erinnerung Tag 5 von 7, Kündigung ehrlich. „Ohne Abo übst du 1 eigenes Stück“ passt zu Bezahlseite und `STORE.md`.
+
+## Tests und Lauf
+87 → 108, keiner verschwunden, von den alten keiner geändert. `testEdgesMoveIntoTheWhiteSpace` ist neu in dieser Runde, die angepasste Erwartung (knapp an die Noten, ohne sie zu berühren) prüft weiter die Regel. Schwach: Der Mikrofon-Test benutzt die Beispiel-Anzeige, nicht das echte Mikrofon. Lauf 51569902063 selbst gelesen: grün, 108 Tests, 0 Fehler; App-Ordner `ea1d03fdd` und Kern `844cfbdbd` gleich dem Stand. Kern-Tests übersprungen; mit genau diesem Kern liefen sie in Lauf 51381189771 im Schritt „App bauen (Paketlotse)“: 106 Tests, 0 Fehler (der eigene Schritt „Kern-Tests“ war auch dort übersprungen).
+
+**Nur am iPhone:** oranger Punkt weg nach dem Verlassen, Ton bei Sperre, Anruf, Aufnahme, echte Notenfotos, Kauf, VoiceOver. **Inhaber:** Ja zum Proxy, Guthaben für echte Noten, Mithören, Preise, Test nur fürs Jahresabo, Kontaktangaben.
+
+## Design Runde 2
+Noten: leicht/modern 9 · menschlich statt KI 9 · eigenständig 9 · Klarheit 8 · Handwerk 8
+
+**Muss bleiben:** Tempotreppe mit der blauen Note (1-begruessung, 3-pult, 10-bezahlseite); Klammern links an den echten Noten (4-ergebnis, 7b-stueck); ein Blau auf Weiß; „Nochmal/Sauber“ als eigenes Urteil (5e); Fahrplan als schlichte Tabelle (7c); ehrliche Bezahlseite.
+**Kein Handlungsbedarf:** Begrüßung, Einrichten, Stücke, Tagebuch, Fahrplan, Ändern, Bezahlseite. 5c fehlt und ist nicht gewertet.
+
+## Aufgaben nach Wirkung
+**Notenpult-D1 · Markenzeichen: Die Note springt im Takt** (6-metronom, 40-dunkel-metronom, 50-klein-metronom; ebenso 5-ueben)
+- Stört: Das Metronom ist Zahl, vier graue Punkte, Regler: austauschbar. Die eigene Figur der App fehlt genau dort, wo Rhythmus sichtbar sein müsste. Die Punkte (etwa 12 pt, blassgrau) sind vom Instrument aus nicht zu sehen, unten bleibt leere Fläche.
+- Lösung: Punkte ersetzen durch so viele Stufen wie Schläge pro Takt: Striche 44 × 4 pt, Abstand 12 pt, jede 6 pt höher, #D3DAE5 (dunkel #3A4352), erste Stufe #1E293B (dunkel #F2F5FA). Die blaue Note (#2563EB, dunkel #7AA2FF, 56 pt hoch) steht auf Schlag 1 und springt bei jedem Schlag im Ton eine Stufe weiter, danach zurück. Mehr als 6 Schläge: Striche schmaler, eine Reihe. „Bewegung reduzieren“: Note wechselt ohne Sprung. In 5-ueben ersetzt eine 28 pt hohe Fassung nur die vier Punkte; die Tempotreppe bleibt, ihre Note ruht.
+- Abnahme: 6-metronom zeigt vier Stufen mit Note; ein Bild bei laufendem Schlag 3 zeigt sie auf der dritten; keine grauen Punkte mehr.
+
+**Notenpult-D2 · Urteil: Folge gehört auf den Knopf** (5e-ueben-urteil, 50-klein-urteil, 30-gross-urteil)
+- Stört: Was „Sauber“ bewirkt, steht klein am Seitenende und ist in 5e durchgeschnitten, auf klein und groß gar nicht zu sehen. Die Tempozeile wirkt durch das dritte runde Feld rechts schief.
+- Lösung: Beide Knöpfe 60 pt hoch, zweizeilig: „Sauber“ 17 pt, darunter 13 pt „weiter mit 80“; „Nochmal“, darunter „bleibt bei 76“, beim zweiten Mal „zurück auf 72“. Erklärsatz unten in diesem Zustand streichen. Abspielen als Zeile „▶ Noch einmal spielen“ (15 pt, #2563EB, Trefferfläche 44 pt) mittig unter der Tempozeile; − 76 + bleibt mittig wie in 5-ueben. „Du entscheidest, ob es sauber war.“ einzeilig, der Rest entfällt.
+- Abnahme: 5e zeigt beide Folgetempi, keinen angeschnittenen Text, 76 genau mittig.
+
+**Notenpult-D3 · Pult: Zahl ohne Einheit, Knopf ohne Ziel** (3-pult, 50-klein-pult, 40-dunkel-pult)
+- Stört: „76“ ist das Größte, aber nirgends steht, dass es Schläge pro Minute sind. „Läufe“ heißt der Abschnitt überall sonst, nur hier nicht.
+- Lösung: Unter der Zahl zwei Zeilen: „Läufe · Takte 9–15“ (17 pt, #1E293B), „Schläge/Min. · Ziel 120“ (15 pt, #5B6472). Knopf: „Takte 9–15 üben“. Auf dem kleinen iPhone Treppe 20 pt flacher.
+- Abnahme: Wer 3-pult zum ersten Mal sieht, liest Abschnitt, Tempo mit Einheit und Ziel, ohne zu raten.
+
+**Notenpult-D4 · Notenblatt als graubeiger Block, nachts grell** (5-ueben, 4-ergebnis, 7b-stueck, 40-dunkel-ueben, 40-dunkel-stueck)
+- Stört: Papierton (etwa #F1EDEA) ist hell die einzige schmutzige Fläche; dunkel ist das Blatt eine Lampe neben der Zahl.
+- Lösung: Nur in der Anzeige Papier auf Weiß ziehen (Weißpunkt aus dem hellsten Rand, Noten bis #111827). Dunkel umkehren: Grund #0D1117, Noten #E8ECF3. In der Vollansicht bleibt das Originalfoto; gelingt der Weißabgleich nicht, Original zeigen, dunkel auf 85 % Helligkeit.
+- Abnahme: 5-ueben ohne sichtbare Blattkante; 40-dunkel-ueben ohne helle Fläche, Notenlinien vollständig.
+
+**Notenpult-D5 · Stimmgerät widerspricht sich** (6b-stimmgeraet)
+- Stört: „Stimmt.“, aber der Punkt sitzt sichtbar neben der Linie.
+- Lösung: Innerhalb ±5 Cent rastet der Punkt auf der Mitte ein; Linie 4 pt breit, 56 pt hoch, #2563EB; der Rest steht nur in „441,0 Hz“. Außerhalb Punkt #1E293B und Wort „etwas zu hoch“ oder „etwas zu tief“.
+- Abnahme: Bei „Stimmt.“ liegen Punkt und Linie genau übereinander.
