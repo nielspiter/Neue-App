@@ -26,7 +26,7 @@
 "q.finish" = "Naar de eerste auto";
 "paywall.headline" = "Controleer elke auto die je bekijkt";
 "paywall.sub" = "Zoek je maar kort, dan is één maand vaak genoeg.";
-"paywall.b.walks" = "Rondgangen met foto-analyse";
+"paywall.b.walks" = "Rondgangen met foto-analyse, tot %ld analyses per dag";
 "paywall.b.vin" = "Chassisnummer ontcijferen";
 "paywall.b.lists" = "Checklists";
 "paywall.b.compare" = "Auto's vergelijken";
@@ -84,14 +84,14 @@
 "tip.rear.3" = "Uitlaat: roet, roest, sporen van olie?";
 "tip.engine.1" = "Olie en koelvloeistof: peil, kleur, schuim onder de dop?";
 "tip.engine.2" = "Vochtige, olieachtige plekken op of onder de motor?";
-"tip.engine.3" = "Bouten van spatborden: gereedschapssporen wijzen op vervanging.";
-"tip.interior.1" = "Motor buiten laten draaien: welke waarschuwingslampjes blijven aan?";
+"tip.engine.3" = "Bouten van spatborden: gereedschaps\U00ADsporen wijzen op vervanging.";
+"tip.interior.1" = "Motor buiten laten draaien: welke waarschuwings\U00ADlampjes blijven aan?";
 "tip.interior.2" = "Kilometerstand fotograferen, slijtage van stuur, pedalen, stoel.";
 "tip.interior.3" = "Vochtige vloerbedekking of schimmelgeur?";
 "tip.tires.1" = "Profieldiepte voor en achter, gelijkmatig versleten?";
 "tip.tires.2" = "DOT-code: banden ouder dan 6 jaar?";
 "tip.tires.3" = "Remschijven: diepe groeven, hoge rand?";
-"tip.trunk.1" = "Reservewielkuip: water, roest, lasnaden?";
+"tip.trunk.1" = "Reserve\U00ADwielkuip: water, roest, lasnaden?";
 "tip.trunk.2" = "Bodemplaat achter: recht, geen plooien?";
 "tip.trunk.3" = "Rubber van de klep: gescheurd of vochtig?";
 "walk.station" = "Punt %ld van 12";
@@ -106,7 +106,7 @@
 "scan.title" = "Punt %ld · %@";
 "scan.step.1" = "Lak, naden en randen bekijken …";
 "scan.step.2" = "Zoeken naar roest, deuken en slijtage …";
-"scan.step.3" = "Vragen en onderhandelruimte bepalen …";
+"scan.step.3" = "Vragen en onderhandel\U00ADruimte bepalen …";
 "scan.extra.1" = "Nog een foto: dichterbij";
 "scan.extra.2" = "Nog een foto: andere hoek";
 "scan.extra.3" = "Nog een foto: detail";
@@ -118,7 +118,7 @@
 "result.dismiss" = "Klopt niet – niet meetellen";
 "result.undismiss" = "Toch meetellen";
 "result.odometer" = "Kilometerstand afgelezen";
-"result.warnings" = "Waarschuwingslampje aan";
+"result.warnings" = "Waarschuwings\U00ADlampje aan";
 "result.next" = "Verder: %@";
 "result.retake" = "Nieuwe foto";
 "result.correct" = "Aanvullen";
@@ -140,7 +140,7 @@
 "report.tread.none" = "niet afgelezen";
 "report.km.usual" = "gebruikelijk %@ tot %@";
 "report.km.ok" = "past bij de leeftijd";
-"report.km.low" = "weinig gereden – bekijk het onderhoudsboekje";
+"report.km.low" = "weinig gereden – bekijk het onderhouds\U00ADboekje";
 "report.km.high" = "veel gereden – rekening houden met slijtage";
 "report.km.source" = "Vuistregel voor Duitsland: %@ tot %@ per jaar.";
 "report.open" = "%ld punten nog open";
@@ -149,7 +149,7 @@
 "report.delete" = "Rapport verwijderen";
 "report.delete.confirm" = "Rapport en foto's verwijderen? Dit kan niet ongedaan worden.";
 "report.missing" = "Dit rapport bestaat niet meer.";
-"report.pdf.title" = "Keuringsrapport %@";
+"report.pdf.title" = "Keurings\U00ADrapport %@";
 "report.pdf.footer" = "Rondaro · Inschatting uit foto's, geen expertise";
 "report.findings" = "Bevindingen";
 "report.col.station" = "Punt";
@@ -171,7 +171,7 @@
 "reports.discarded" = "afgewezen";
 "form.title.new" = "Wat staat er in de advertentie?";
 "form.title.edit" = "Autogegevens";
-"form.hint" = "Alles is optioneel. Met prijs en kilometers berekent het rapport ruimte en aannemelijkheid.";
+"form.hint" = "Alles is optioneel. Met prijs en kilometers berekent het rapport ruimte en aannemelijk\U00ADheid.";
 "form.name" = "Auto";
 "form.price" = "Prijs (€)";
 "form.km" = "Kilometers";
@@ -214,11 +214,11 @@
 "vin.notInListing" = "staat niet in de advertentie";
 "vin.counter.title" = "Tegencontrole:";
 "vin.counter.text" = "Vergelijk het nummer op de voorruit, de B-stijl en het kentekenbewijs (veld E).";
-"vin.counter.more" = "Wijken de nummers van elkaar af, koop dan pas als een keuringsstation of garage de reden kent.";
-"vin.recall.kba" = "Terugroepacties zoeken bij het KBA";
-"vin.recall.nhtsa" = "Terugroepacties zoeken bij de NHTSA";
-"vin.recall.eu" = "Terugroepacties zoeken in Safety Gate (EU)";
-"vin.noHistory" = "Rondaro koopt geen ongeval- of kilometerhistorie in – de rondgang controleert de auto zelf.";
+"vin.counter.more" = "Wijken de nummers van elkaar af, koop dan pas als een keurings\U00ADstation of garage de reden kent.";
+"vin.recall.kba" = "Terugroep\U00ADacties zoeken bij het KBA";
+"vin.recall.nhtsa" = "Terugroep\U00ADacties zoeken bij de NHTSA";
+"vin.recall.eu" = "Terugroep\U00ADacties zoeken in Safety Gate (EU)";
+"vin.noHistory" = "Rondaro koopt geen ongeval- of kilometer\U00ADhistorie in – de rondgang controleert de auto zelf.";
 "vin.startWalk" = "Rondgang starten · 12 punten";
 "vin.saveOnly" = "Alleen in de garage zetten";
 "lists.general" = "algemeen";
@@ -244,12 +244,12 @@
 "cl.papers.1.d" = "Kentekenbewijs: VIN komt overeen met de auto";
 "cl.papers.2" = "Naam op de papieren";
 "cl.papers.2.d" = "Naam op de papieren = verkoper (anders volmacht)";
-"cl.papers.3" = "Onderhoudsboekje en facturen";
-"cl.papers.3.d" = "Onderhoudsboekje of facturen passen bij de kilometerstand";
+"cl.papers.3" = "Onderhouds\U00ADboekje en facturen";
+"cl.papers.3.d" = "Onderhouds\U00ADboekje of facturen passen bij de kilometerstand";
 "cl.papers.4" = "APK geldig";
 "cl.papers.4.d" = "APK geldig, laatste rapport zonder ernstige gebreken";
-"cl.papers.5" = "Distributieriem en olie aangetoond";
-"cl.papers.5.d" = "Distributieriem en olieverversingen aangetoond";
+"cl.papers.5" = "Distributie\U00ADriem en olie aangetoond";
+"cl.papers.5.d" = "Distributie\U00ADriem en olie\U00ADverversingen aangetoond";
 "cl.papers.6" = "Beide sleutels testen";
 "cl.papers.6.d" = "Beide sleutels aanwezig en werkend";
 "cl.contract" = "Koopcontract";
@@ -290,7 +290,7 @@
 "profile.data.error" = "Laatst opslaan mislukt: %@";
 "vin.scan" = "Scannen met de camera";
 "vin.scan.title" = "Chassisnummer scannen";
-"vin.scan.hint" = "Richt de camera op de streepjescode in de bestuurdersdeur, het plaatje onderaan de voorruit of veld E van het kentekenbewijs.";
+"vin.scan.hint" = "Richt de camera op de streepjescode in de bestuurders\U00ADdeur, het plaatje onderaan de voorruit of veld E van het kentekenbewijs.";
 
 /* Beispiel-Bestand für Bildschirmfotos */
 "demo.1.t" = "Lak van het spatbord wijkt af";
@@ -342,7 +342,7 @@
 "walk.unclear" = "De laatste foto was niet genoeg: %@";
 "report.basis" = "Inschatting van de AI op basis van je foto's, geen expertise. Bedragen zijn ruwe richtwaarden.";
 "report.odometer.conflict" = "Teller %@, advertentie %@";
-"report.odometer.hint" = "Dat klopt niet met elkaar. Vraag facturen en keuringen met kilometerstanden.";
+"report.odometer.hint" = "Dat klopt niet met elkaar. Vraag facturen en keuringen met kilometer\U00ADstanden.";
 "report.open.one" = "%ld punt nog open";
 "report.share" = "Rapport als PDF delen";
 "pdf.km.listing" = "Kilometers in de advertentie";
@@ -373,13 +373,13 @@
 "core.onboarding.price.nofree.unknown" = "De eerste keuring is gratis. De prijs voor meer zie je voordat er iets wordt afgeschreven.";
 "core.settings.noFree" = "De eerste keuring is gratis, meer met een abonnement.";
 "core.settings.getPremium" = "Abonnement bekijken";
-"core.settings.delete.message" = "Verwijderd worden auto's, rapporten, foto's, vinkjes, onafgemaakte invoer, tijdelijk bewaarde analyses, je antwoord bij de start en je toestemming voor AI-analyse. Taal, eenheid en of de gratis keuring is gebruikt blijven staan, plus een willekeurige apparaatcode in de sleutelhanger tegen misbruik. Je abonnement loopt door bij Apple.";
+"core.settings.delete.message" = "Verwijderd worden auto's, rapporten, foto's, vinkjes, onafgemaakte invoer, tijdelijk bewaarde analyses, je antwoord bij de start en je toestemming voor AI-analyse. Taal, eenheid en of de gratis keuring is gebruikt blijven staan, plus een willekeurige apparaatcode in de sleutelhanger tegen misbruik. Je abonnement loopt door bij Apple, dus ook een geplande herinnering voor het einde van de proefperiode blijft.";
 "core.settings.language" = "iPhone-taal wijzigen";
 "core.paywall.restore" = "Herstellen";
 "core.paywall.terms" = "Voorwaarden";
 
 /* Vorprüfung Teil B, 22.12.2026 */
-"issue.lights" = "Waarschuwingslampje aan: %@";
+"issue.lights" = "Waarschuwings\U00ADlampje aan: %@";
 "issue.tread" = "Bandenprofiel %@, verboden onder 1,6 mm";
 "result.warnings.off" = "Gaat uit bij draaiende motor";
 "result.warnings.on" = "Blijft toch aan";
@@ -391,3 +391,7 @@
 "vin.other.fix" = "Nummer verbeteren: %@";
 "vin.other.new" = "Nieuwe auto toevoegen";
 "form.firstReg.hint" = "De eerste registratie konden we niet lezen. Schrijf het zo: 03/2016";
+"form.leave.title" = "Wijzigingen weggooien?";
+"form.leave.discard" = "Weggooien";
+"form.leave.stay" = "Verder bewerken";
+"profile.data.locked" = "Je gegevens zijn nog vergrendeld. Ontgrendel de iPhone en open de app opnieuw.";

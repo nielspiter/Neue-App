@@ -123,8 +123,29 @@ struct FinLegend: View {
 struct InspectionTimeline: View {
     let car: Car
     @Environment(GarageStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        // Fünf Spalten sind für sehr große Schrift zu schmal: dann eine Liste.
+        if typeSize.isAccessibilitySize { list } else { columns }
+    }
+
+    private var list: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(Milestone.allCases, id: \.self) { milestone in
+                let done = store.isDone(milestone, car: car)
+                HStack(spacing: 12) {
+                    Capsule().fill(done ? Lupe.btn : Lupe.line).frame(width: 4, height: 32)
+                    Text(T(milestone.titleKey)).lupe(.note).foregroundStyle(done ? Lupe.fg : Lupe.mute)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T(milestone.titleKey) + ", " + T(done ? "state.done" : "state.open"))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var columns: some View {
         HStack(alignment: .top, spacing: 4) {
             ForEach(Milestone.allCases, id: \.self) { milestone in
                 let done = store.isDone(milestone, car: car)
@@ -183,13 +204,13 @@ struct TreadScale: View {
             .frame(height: 22)
             HStack {
                 ForEach([0, 2, 4, 6, 8], id: \.self) { mm in
-                    Text("\(mm)").lupe(.monoSmall).foregroundStyle(Lupe.mute)
+                    Text("\(mm)").lupe(.monoSmall).foregroundStyle(Lupe.mute).lineLimit(1).fixedSize()
                     if mm < 8 { Spacer() }
                 }
             }
-            HStack(alignment: .firstTextBaseline) {
+            LupeStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(T("report.tread.legal")).lupe(.note).foregroundStyle(Lupe.mute)
-                Spacer(minLength: 8)
+                LupeSpacer()
                 Text(treadText).lupe(.noteStrong).foregroundStyle(isIllegal ? Lupe.warn : Lupe.fg)
             }
         }
@@ -262,19 +283,16 @@ extension String {
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 }
 
-/// Zahl aus einem Eingabefeld („12.900“, „12 900 €“, „12900,50“).
+/// Zahl aus einem Eingabefeld („12.900“, „12 900 €“, „12900,50“, „12,900.50“).
 enum NumberInput {
     static func parse(_ text: String) -> Double? {
         let digits = text.filter { $0.isNumber || $0 == "," || $0 == "." }
         guard !digits.isEmpty else { return nil }
-        // Tausenderpunkte entfernen; ein Komma mit 1–2 Stellen dahinter gilt als Dezimalkomma.
-        var cleaned = digits
-        if let comma = cleaned.lastIndex(of: ","), cleaned.distance(from: comma, to: cleaned.endIndex) <= 3 {
-            cleaned = cleaned.replacingOccurrences(of: ".", with: "")
-            cleaned = cleaned.replacingOccurrences(of: ",", with: ".")
-        } else {
-            cleaned = cleaned.replacingOccurrences(of: ",", with: "").replacingOccurrences(of: ".", with: "")
-        }
-        return Double(cleaned)
+        let plain = digits.filter(\.isNumber)
+        // Das letzte Zeichen mit 1–2 Stellen dahinter trennt die Nachkommastellen, alle anderen sind Tausenderzeichen.
+        guard let last = digits.lastIndex(where: { $0 == "," || $0 == "." }) else { return Double(plain) }
+        let decimals = digits.distance(from: last, to: digits.endIndex) - 1
+        guard decimals == 1 || decimals == 2 else { return Double(plain) }
+        return Double(String(plain.dropLast(decimals)) + "." + String(plain.suffix(decimals)))
     }
 }

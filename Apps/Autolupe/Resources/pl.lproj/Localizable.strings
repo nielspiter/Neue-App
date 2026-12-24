@@ -26,7 +26,7 @@
 "q.finish" = "Do pierwszego auta";
 "paywall.headline" = "Sprawdzaj każde oglądane auto";
 "paywall.sub" = "Przy krótkich poszukiwaniach często wystarczy miesiąc.";
-"paywall.b.walks" = "Obchody z analizą zdjęć";
+"paywall.b.walks" = "Obchody z analizą zdjęć, do %ld analiz dziennie";
 "paywall.b.vin" = "Odczyt numeru VIN";
 "paywall.b.lists" = "Listy kontrolne";
 "paywall.b.compare" = "Porównanie aut";
@@ -373,7 +373,7 @@
 "core.onboarding.price.nofree.unknown" = "Pierwsze oględziny są za darmo. Cenę kolejnych zobaczysz, zanim cokolwiek zostanie pobrane.";
 "core.settings.noFree" = "Pierwsze oględziny za darmo, kolejne z subskrypcją.";
 "core.settings.getPremium" = "Zobacz subskrypcję";
-"core.settings.delete.message" = "Usunięte zostaną auta, raporty, zdjęcia, zaznaczenia, niedokończone wpisy, analizy w pamięci podręcznej, twoja odpowiedź ze startu i zgoda na analizę AI. Zostają język, jednostka i informacja, czy darmowe oględziny są wykorzystane, a w pęku kluczy losowy identyfikator urządzenia przeciw nadużyciom. Subskrypcja trwa dalej w Apple.";
+"core.settings.delete.message" = "Usunięte zostaną auta, raporty, zdjęcia, zaznaczenia, niedokończone wpisy, analizy w pamięci podręcznej, twoja odpowiedź ze startu i zgoda na analizę AI. Zostają język, jednostka i informacja, czy darmowe oględziny są wykorzystane, a w pęku kluczy losowy identyfikator urządzenia przeciw nadużyciom. Subskrypcja trwa dalej w Apple, dlatego zostaje też zaplanowane przypomnienie przed końcem okresu próbnego.";
 "core.settings.language" = "Zmień język iPhone'a";
 "core.paywall.restore" = "Przywróć";
 "core.paywall.terms" = "Warunki";
@@ -391,3 +391,7 @@
 "vin.other.fix" = "Popraw numer: %@";
 "vin.other.new" = "Dodaj nowe auto";
 "form.firstReg.hint" = "Nie udało się odczytać pierwszej rejestracji. Wpisz ją tak: 03/2016";
+"form.leave.title" = "Odrzucić zmiany?";
+"form.leave.discard" = "Odrzuć";
+"form.leave.stay" = "Edytuj dalej";
+"profile.data.locked" = "Twoje dane są jeszcze zablokowane. Odblokuj iPhone'a i otwórz aplikację ponownie.";

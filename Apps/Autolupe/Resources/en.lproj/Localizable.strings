@@ -26,7 +26,7 @@
 "q.finish" = "To the first car";
 "paywall.headline" = "Check every car you look at";
 "paywall.sub" = "If your search is short, one month is often enough.";
-"paywall.b.walks" = "Walk-rounds with photo analysis";
+"paywall.b.walks" = "Walk-rounds with photo analysis, up to %ld analyses a day";
 "paywall.b.vin" = "Decode the VIN";
 "paywall.b.lists" = "Checklists";
 "paywall.b.compare" = "Compare cars";
@@ -373,7 +373,7 @@
 "core.onboarding.price.nofree.unknown" = "The first inspection is free. You will see the price for more before anything is charged.";
 "core.settings.noFree" = "The first inspection is free, more with a subscription.";
 "core.settings.getPremium" = "See subscription";
-"core.settings.delete.message" = "This deletes cars, reports, photos, ticks, unfinished entries, cached analyses, your answer from the start and your consent to AI analysis. Language, unit and the note whether the free inspection was used stay, and in the keychain a random device ID against abuse. Your subscription continues with Apple.";
+"core.settings.delete.message" = "This deletes cars, reports, photos, ticks, unfinished entries, cached analyses, your answer from the start and your consent to AI analysis. Language, unit and the note whether the free inspection was used stay, and in the keychain a random device ID against abuse. Your subscription continues with Apple, so a planned reminder before the trial ends stays too.";
 "core.settings.language" = "Change iPhone language";
 "core.paywall.restore" = "Restore";
 "core.paywall.terms" = "Terms";
@@ -391,3 +391,7 @@
 "vin.other.fix" = "Correct the number: %@";
 "vin.other.new" = "Add a new car";
 "form.firstReg.hint" = "We could not read the first registration. Write it like this: 03/2016";
+"form.leave.title" = "Discard changes?";
+"form.leave.discard" = "Discard";
+"form.leave.stay" = "Keep editing";
+"profile.data.locked" = "Your data is still locked. Unlock the iPhone and open the app again.";

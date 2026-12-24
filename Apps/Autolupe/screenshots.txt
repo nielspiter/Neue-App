@@ -1,27 +1,51 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 1-fragebogen -shotStage 0
 1b-leere-garage -shotStage 2 -startTab garage
+1c-leere-berichte -shotStage 2 -startTab reports
+1d-leere-checklisten -shotStage 2 -startTab lists
 2-garage -shotStage 2 -seedDemo YES
 2b-garage-angefangen -shotStage 2 -seedDemo YES -shotPartial YES
 2c-rundgang -shotStage 2 -seedDemo YES -shotPartial YES -shotOpen walk
 3-berichte-vergleich -shotStage 2 -seedDemo YES -startTab reports
 3b-pruefbericht -shotStage 2 -seedDemo YES -startTab reports -shotOpen report
 3d-pruefbericht-offen -shotStage 2 -seedDemo YES -startTab reports -shotOpen report -shotOpenFinding YES
+3e-auto-angaben -shotStage 2 -seedDemo YES -shotOpen form
 3c-fahrgestellnummer -shotStage 2 -seedDemo YES -shotOpen vin
 4-checklisten -shotStage 2 -seedDemo YES -startTab lists -shotOpenFinding YES
 5-profil -shotStage 2 -seedDemo YES -startTab profile
 5b-profil-unten -shotStage 2 -seedDemo YES -startTab profile -shotProfileEnd YES
 5c-alles-loeschen -shotStage 2 -seedDemo YES -startTab profile -shotDeleteAsk YES
 6-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+6b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 f1-garage-franzoesisch -shotStage 2 -seedDemo YES -al.language fr
 f2-bezahlseite-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -al.language fr
-9-garage-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
-9b-pruefbericht-gross -shotStage 2 -seedDemo YES -startTab reports -shotOpen report -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
-9c-checklisten-gross -shotStage 2 -seedDemo YES -startTab lists -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+f3-pruefbericht-franzoesisch -shotStage 2 -seedDemo YES -startTab reports -shotOpen report -al.language fr
+n1-garage-niederlaendisch -shotStage 2 -seedDemo YES -al.language nl
+n2-vergleich-niederlaendisch -shotStage 2 -seedDemo YES -startTab reports -al.language nl
+n3-bezahlseite-niederlaendisch -shotStage 2 -seedDemo YES -showPaywall YES -al.language nl
+n4-profil-niederlaendisch -shotStage 2 -seedDemo YES -startTab profile -al.language nl
+# Größte Schrift, die iOS anbietet.
+9i-fragebogen-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-garage-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9d-vergleich-gross -shotStage 2 -seedDemo YES -startTab reports -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9b-pruefbericht-gross -shotStage 2 -seedDemo YES -startTab reports -shotOpen report -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9c-checklisten-gross -shotStage 2 -seedDemo YES -startTab lists -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9e-rundgang-gross -shotStage 2 -seedDemo YES -shotPartial YES -shotOpen walk -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9f-fahrgestellnummer-gross -shotStage 2 -seedDemo YES -shotOpen vin -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9g-auto-angaben-gross -shotStage 2 -seedDemo YES -shotOpen form -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9h-profil-gross -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9j-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9k-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 8-garage-dunkel -shotStage 2 -seedDemo YES
 8b-pruefbericht-dunkel -shotStage 2 -seedDemo YES -startTab reports -shotOpen report
 8c-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
 8d-checklisten-dunkel -shotStage 2 -seedDemo YES -startTab lists
 8e-profil-dunkel -shotStage 2 -seedDemo YES -startTab profile
+8f-fragebogen-dunkel -shotStage 0
+8g-rundgang-dunkel -shotStage 2 -seedDemo YES -shotPartial YES -shotOpen walk
+8h-vergleich-dunkel -shotStage 2 -seedDemo YES -startTab reports
+8i-auto-angaben-dunkel -shotStage 2 -seedDemo YES -shotOpen form
+8j-fahrgestellnummer-dunkel -shotStage 2 -seedDemo YES -shotOpen vin
+8k-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

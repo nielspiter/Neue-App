@@ -60,6 +60,7 @@ struct StationResultView: View {
             .padding(.bottom, 20)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { buttons }
+        .lupeTopBar()
         .lupeScreen()
         .task(id: ApplyKey(capture: scan.captureID, output: scan.output)) { apply() }
         .sheet(isPresented: $showCorrection) {
@@ -164,9 +165,9 @@ struct StationResultView: View {
             .padding(.top, Lupe.groupGap)
         }
         if let km = output.odometer {
-            HStack {
+            LupeStack(spacing: 4) {
                 Text(T("result.odometer")).font(.body).foregroundStyle(Lupe.fg)
-                Spacer()
+                LupeSpacer()
                 Text(Fmt.distance(km: km)).font(.body.monospacedDigit()).foregroundStyle(Lupe.fg)
             }
             .frame(minHeight: 52)
@@ -195,7 +196,7 @@ struct StationResultView: View {
                     onNext()
                 } label: { Text(nextTitle) }
                     .buttonStyle(LupeButtonStyle(kind: .accent))
-                HStack(spacing: 10) {
+                LupeStack(spacing: 4, stacked: .center) {
                     Button { scan.retake() } label: { Text(T("result.retake")) }.buttonStyle(QuietButtonStyle())
                     if scan.canReanalyze, !scan.isDemo {
                         Button { showCorrection = true } label: { Text(T("result.correct")) }.buttonStyle(QuietButtonStyle())

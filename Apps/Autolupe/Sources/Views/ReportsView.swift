@@ -9,6 +9,7 @@ struct ReportsView: View {
     @Binding var path: [UUID]
     let resumeWalk: (UUID, StationID?) -> Void
     @State private var mode = "compare"
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var canCompare: Bool { store.compared.count > 1 }
 
@@ -32,6 +33,7 @@ struct ReportsView: View {
                 .padding(.top, 12)
                 .padding(.bottom, Lupe.groupGap)
             }
+            .lupeTopBar()
             .lupeScreen()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { id in
@@ -76,6 +78,52 @@ struct ReportsView: View {
         let cols = columns
         let best = Rules.bestInspection(cols.map { (inspection: $0.inspection, price: $0.realistic?.high) })
         return VStack(alignment: .leading, spacing: 0) {
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 12) {
+                    ForEach(cols) { stackedCar($0, isBest: $0.id == best) }
+                }
+            } else {
+                columnTable(cols, best)
+            }
+            Text(T(best == nil ? "reports.best.none" : "reports.best.note")).lupe(.note).foregroundStyle(Lupe.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
+            otherReports(excluding: Set(cols.map(\.id)))
+        }
+    }
+
+    /// Sehr große Schrift: jedes Auto als eigener Block statt drei schmaler Spalten.
+    private func stackedCar(_ col: Column, isBest: Bool) -> some View {
+        Button { path.append(col.inspection.id) } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(col.car.displayName).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                    .multilineTextAlignment(.leading)
+                if col.inspection.hasSample { SampleTag() }
+                stackedLine("reports.row.findings", "\(col.inspection.remarkCount)", warn: col.inspection.isAlarming)
+                stackedLine("reports.row.price", col.car.askingPrice.map { Fmt.euro($0) } ?? "–")
+                stackedLine("reports.row.realistic", col.realistic.map { Fmt.euro($0.high) } ?? "–")
+                if !col.inspection.isComplete {
+                    stackedLine("reports.row.stations", T("lists.count", col.inspection.doneCount, StationID.allCases.count))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(isBest ? Lupe.soft : Lupe.card, in: RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func stackedLine(_ key: String, _ value: String, warn: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T(key)).lupe(.note).foregroundStyle(Lupe.mute).multilineTextAlignment(.leading)
+            Text(value).font(.body.weight(.semibold).monospacedDigit()).foregroundStyle(warn ? Lupe.warn : Lupe.fg)
+        }
+    }
+
+    private func columnTable(_ cols: [Column], _ best: UUID?) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 6) {
                 ForEach(cols) { col in
                     Button { path.append(col.inspection.id) } label: {
@@ -101,10 +149,6 @@ struct ReportsView: View {
             if cols.contains(where: { !$0.inspection.isComplete }) {
                 row(T("reports.row.stations"), cols, best) { T("lists.count", $0.inspection.doneCount, StationID.allCases.count) }
             }
-            Text(T(best == nil ? "reports.best.none" : "reports.best.note")).lupe(.note).foregroundStyle(Lupe.mute)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 14)
-            otherReports(excluding: Set(cols.map(\.id)))
         }
     }
 
@@ -159,14 +203,17 @@ struct ReportsView: View {
         return VStack(spacing: 0) {
             Button { path.append(inspection.id) } label: {
                 HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(car?.displayName ?? T("car.unnamed")).lupe(.rowTitle).foregroundStyle(Lupe.fg)
-                            .multilineTextAlignment(.leading)
-                        Text(detail).lupe(.note).foregroundStyle(Lupe.mute)
+                    LupeStack(spacing: 6) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(car?.displayName ?? T("car.unnamed")).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                                .multilineTextAlignment(.leading)
+                            Text(detail).lupe(.note).foregroundStyle(Lupe.mute)
+                                .multilineTextAlignment(.leading)
+                        }
+                        LupeSpacer()
+                        Text(Fmt.findings(inspection.remarkCount)).lupe(.body)
+                            .foregroundStyle(inspection.isAlarming ? Lupe.warn : Lupe.mute)
                     }
-                    Spacer(minLength: 8)
-                    Text(Fmt.findings(inspection.remarkCount)).lupe(.body)
-                        .foregroundStyle(inspection.isAlarming ? Lupe.warn : Lupe.mute)
                     Glyph(kind: .chevron, size: 12).foregroundStyle(Lupe.mute)
                 }
                 .frame(minHeight: 64)

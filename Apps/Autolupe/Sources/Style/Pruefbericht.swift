@@ -133,6 +133,17 @@ enum LupeType: Sendable {
         }
     }
 
+    /// Größte Stufe der iPhone-Schriftgröße, bis zu der diese Schrift mitwächst. Titel sind schon groß; ohne Grenze
+    /// brächen lange Wörter mitten im Wort um.
+    var largestSize: DynamicTypeSize {
+        switch self {
+        case .hero, .title, .figure, .monoBig: return .xxxLarge
+        case .head, .button: return .accessibility1
+        case .rowTitle: return .accessibility2
+        default: return .accessibility3
+        }
+    }
+
     /// Versalien: Titel und Feldbeschriftungen; Zahlen und Fließtext nie.
     var isCaps: Bool {
         switch self {
@@ -221,6 +232,9 @@ struct LupeStyle: Sendable {
     var dot: Color { (dotHex ?? lineHex).color }
     var ring: Color { (ringHex ?? muteHex).color }
     var thumb: Color { (thumbHex ?? cardHex).color }
+    /// Grund von Profil, Fragebogen und Bezahlseite: hell wie bisher die Kartenfarbe, dunkel der Bildschirmgrund, damit sich
+    /// die Karten des Kerns in beiden abheben.
+    var profileBg: Color { light ? LupeHex(cardHex.light, bgHex.dark).color : card }
     /// Fester Abstand zwischen zwei Gruppen auf einem Bildschirm.
     let groupGap: CGFloat = 28
 
@@ -306,14 +320,15 @@ struct LupeStyle: Sendable {
             return LupeStyle(
                 stil: stil,
                 bgHex: LupeHex(0xFFFFFF, 0x0C1214), fgHex: LupeHex(0x101820, 0xEEF3F5), muteHex: LupeHex(0x55636B, 0xA3B0B7),
-                // Textgrün #007A64 (5,3:1 auf Weiß), Knopfgrün #008F75 (Designprüfung 22.12.2026, Autolupe-D5).
+                // Textgrün #007A64 (5,3:1 auf Weiß), Knopfgrün #00846C (weiße Schrift 4,65:1;
+                // das hellere #008F75 aus Autolupe-D5 käme nur auf 4,05:1).
                 acHex: LupeHex(0x007A64, 0x2FD1B5), onAcHex: LupeHex(0xFFFFFF, 0x0C1214), cardHex: LupeHex(0xF5F8F9, 0x161E21),
                 lineHex: LupeHex(0xE1E7EA, 0x2A363B), softHex: LupeHex(0xEEF3F5, 0x1E282C), camHex: LupeHex(0x0E1116, 0x000000),
                 onCamHex: LupeHex(0xFFFFFF),
                 bodyFont: nil, headFont: nil, monoFont: nil, caps: false, labelTrackingEm: 0.01, radius: 16, border: 1,
                 light: true, drawHex: LupeHex(0x20303A, 0xB4C4CB), inkHex: LupeHex(0xE3F6F2, 0x123A33), onInkHex: LupeHex(0x006B5A, 0x9FE8DA),
-                warnHex: LupeHex(0xD92D20, 0xFF7468), btnHex: LupeHex(0x008F75, 0x2FD1B5), pinHex: LupeHex(0xD92D20, 0xDB3B2F),
-                dotHex: LupeHex(0xC5D0D6, 0x5B6C74), ringHex: LupeHex(0x8A9AA3, 0x7C8C95), thumbHex: LupeHex(0xFFFFFF, 0x3A484E),
+                warnHex: LupeHex(0xD92D20, 0xFF7468), btnHex: LupeHex(0x00846C, 0x2FD1B5), pinHex: LupeHex(0xD92D20, 0xD63226),
+                dotHex: LupeHex(0x84949D, 0x5B6C74), ringHex: LupeHex(0x7C8C95, 0x7C8C95), thumbHex: LupeHex(0xFFFFFF, 0x3A484E),
                 warnSoftHex: LupeHex(0xFFE9E7, 0x3A1C1A)
             )
         case .pruefbericht:
@@ -379,6 +394,35 @@ struct LupeTextModifier: ViewModifier {
             .font(Lupe.font(type))
             .textCase(Lupe.uppercased(type) ? .uppercase : nil)
             .tracking(Lupe.tracking(type))
+            .dynamicTypeSize(...type.largestSize)
+    }
+}
+
+/// Zwei Dinge nebeneinander; bei sehr großer Schrift untereinander, damit keine Wörter zerbrechen.
+struct LupeStack<Content: View>: View {
+    var alignment: VerticalAlignment = .center
+    var spacing: CGFloat = 8
+    /// Ausrichtung, wenn untereinander.
+    var stacked: HorizontalAlignment = .leading
+    @ViewBuilder var content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: stacked, spacing: spacing) { content }
+                .frame(maxWidth: .infinity, alignment: stacked == .center ? .center : .leading)
+        } else {
+            HStack(alignment: alignment, spacing: spacing) { content }
+        }
+    }
+}
+
+/// Abstand zwischen links und rechts in einer `LupeStack`-Zeile; untereinander fällt er weg.
+struct LupeSpacer: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
     }
 }
 
@@ -389,6 +433,11 @@ extension View {
     /// Fläche des Bildschirms (Hintergrund bis unter die Leisten).
     func lupeScreen() -> some View {
         background(Lupe.bg.ignoresSafeArea())
+    }
+
+    /// Deckender Streifen hinter Uhr und Batterie: Seiten ohne Kopfleiste rollen sonst sichtbar darunter durch.
+    func lupeTopBar(_ color: Color = Lupe.bg) -> some View {
+        overlay(alignment: .top) { Color.clear.frame(height: 1).background(color, ignoresSafeAreaEdges: .top) }
     }
 
     /// Feldkasten: Fläche mit Rahmen, ohne Schatten.
@@ -437,23 +486,40 @@ struct LupeButtonStyle: ButtonStyle {
     var compact = false
 
     func makeBody(configuration: Configuration) -> some View {
+        LupeButtonBody(configuration: configuration, kind: kind, compact: compact)
+    }
+}
+
+private struct LupeButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    let kind: LupeButtonKind
+    let compact: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    private var fill: Color {
+        guard isEnabled else { return Lupe.soft }
+        switch kind {
+        case .accent: return Lupe.btn
+        case .block: return Lupe.ink
+        case .frame: return Lupe.soft
+        }
+    }
+
+    /// Gesperrt: ruhiger Grund, Schrift bleibt gut lesbar (über 5:1) statt durchsichtig zu werden.
+    private var text: Color {
+        guard isEnabled else { return Lupe.mute }
+        switch kind {
+        case .accent: return Lupe.onAc
+        case .block: return Lupe.onInk
+        case .frame: return Lupe.fg
+        }
+    }
+
+    var body: some View {
         // DESIGN_STANDARD §1: im leichten Stil Pillenform (halbe Knopfhöhe als Radius).
         let shape = RoundedRectangle(cornerRadius: Lupe.light ? (compact ? 22 : 26) : Lupe.radius, style: .continuous)
-        let fill: Color
-        let text: Color
-        switch kind {
-        case .accent:
-            fill = Lupe.btn
-            text = Lupe.onAc
-        case .block:
-            fill = Lupe.ink
-            text = Lupe.onInk
-        case .frame:
-            fill = Lupe.soft
-            text = Lupe.fg
-        }
-        return configuration.label
-            .font(Lupe.font(.button))
+        configuration.label
+            .lupe(.button)
             .foregroundStyle(text)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 14)

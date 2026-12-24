@@ -27,24 +27,16 @@ enum LupeLanguage {
         current.isEmpty ? .current : Locale(identifier: current)
     }
 
-    /// Sprachcode für die Auswertung (Antwort der KI in der gewählten Sprache).
-    static var answerCode: String {
-        if !current.isEmpty { return current }
-        let first = Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "de"
-        return codes.contains(first) ? first : "en"
+    /// Bei „Wie das iPhone“ die Sprache, in der iOS die App wirklich zeigt: Sie kann von der ersten iPhone-Sprache abweichen
+    /// (iPhone auf Dänisch, dann Deutsch: Die App ist deutsch, also antwortet auch die Auswertung deutsch).
+    static func shownCode(_ localization: String?) -> String {
+        let code = String((localization ?? "en").prefix(2)).lowercased()
+        return codes.contains(code) && !code.isEmpty ? code : "en"
     }
-}
 
-/// Texte des Kerns in einer bestimmten Sprache. Der Kern richtet sich sonst nach der Sprache des iPhones; stellt man die App
-/// im Profil um, blieben Bezahlseite und Zustimmung in der alten Sprache stehen.
-enum CoreStrings {
-    /// Leeres Ergebnis bei „Wie das iPhone“ oder wenn das Paket nicht gefunden wird: Dann gilt der Kern selbst.
-    static func table(language: String) -> [String: String] {
-        guard !language.isEmpty,
-              let core = Bundle.main.url(forResource: "PhotoCore_PhotoCore", withExtension: "bundle").flatMap(Bundle.init(url:)),
-              let file = core.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language),
-              let table = NSDictionary(contentsOf: file) as? [String: String] else { return [:] }
-        return table
+    /// Sprachcode für die Auswertung (Antwort der KI in der gezeigten Sprache).
+    static var answerCode: String {
+        current.isEmpty ? shownCode(Bundle.main.preferredLocalizations.first) : current
     }
 }
 
@@ -88,7 +80,7 @@ enum Fmt {
 
     /// Entfernung in der gewählten Einheit („118.400 km“ oder „73.570 mi“).
     static func distance(km: Double) -> String {
-        Units.current == .miles ? int(km / Units.kmPerMile) + " mi" : int(km) + " km"
+        int(Units.fromKm(km)) + (Units.current == .miles ? " mi" : " km")
     }
 
     /// „3 Befunde“, „1 Befund“, „ohne Befund“.
@@ -120,6 +112,12 @@ enum Units: String {
 
     static let key = "al.units"
     static let kmPerMile = 1.609344
+
+    /// Eingabe in der gewählten Einheit → Kilometer.
+    static func toKm(_ value: Double?) -> Double? { value.map { current == .miles ? $0 * kmPerMile : $0 } }
+
+    /// Kilometer → Zahl in der gewählten Einheit.
+    static func fromKm(_ km: Double) -> Double { current == .miles ? km / kmPerMile : km }
 
     static var current: Units { Units(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? .km }
 }

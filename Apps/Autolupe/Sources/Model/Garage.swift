@@ -107,6 +107,10 @@ final class GarageStore {
     private let directory: URL
     /// Letzter Fehler beim Speichern (wird im Profil gezeigt).
     private(set) var lastError: String?
+    /// Fotos, die sich nicht ablegen ließen: Die Meldung soll das nächste gelungene Speichern überstehen.
+    private var photoError: String?
+    /// Die Datei ist da, lässt sich aber gerade nicht lesen (z. B. iPhone noch gesperrt). Dann wird nichts darüber geschrieben.
+    private(set) var isLocked = false
 
     init(directory: URL? = nil) {
         if let directory {
@@ -307,7 +311,7 @@ final class GarageStore {
         let old = before?.photos ?? []
         change(inspectionID) { inspection in
             inspection.findings.removeAll { $0.station == station }
-            let photos = files.isEmpty ? old : files
+            let photos = images.isEmpty ? old : files
             inspection.findings.append(contentsOf: analysis.findings(for: station, photoCount: photos.count))
             inspection.update(station) { record in
                 record.done = !unclear
@@ -327,7 +331,7 @@ final class GarageStore {
                 record.isDemo = isDemo
             }
         }
-        if !files.isEmpty { removePhotos(old.filter { !files.contains($0) }, inspectionID: inspectionID) }
+        if !images.isEmpty { removePhotos(old.filter { !files.contains($0) }, inspectionID: inspectionID) }
         return !unclear
     }
 
@@ -365,10 +369,13 @@ final class GarageStore {
     /// Alles löschen (Profil): Autos, Berichte, Fotos, Häkchen, angefangene Eingaben, geteilte PDF-Dateien und beiseitegelegte
     /// Sicherungen. Es bleibt nur, dass die Gratis-Besichtigung verbraucht ist.
     func deleteAll() {
+        reloadIfLocked()
         let free = data.freeInspectionID
         data = GarageData()
         data.freeInspectionID = free
         try? FileManager.default.removeItem(at: directory)
+        isLocked = false
+        photoError = nil
         CarDraft.clear()
         ReportExport.cleanUp()
         persist()
@@ -413,6 +420,7 @@ final class GarageStore {
 
     private func storePhotos(_ images: [UIImage], inspectionID: UUID, station: StationID) -> [String] {
         guard !images.isEmpty else { return [] }
+        photoError = nil
         let folder = photoRoot.appendingPathComponent(inspectionID.uuidString, isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let stamp = Int(Date().timeIntervalSince1970)
@@ -424,7 +432,7 @@ final class GarageStore {
                 try jpeg.write(to: folder.appendingPathComponent(name), options: [.atomic, .completeFileProtection])
                 names.append(name)
             } catch {
-                lastError = error.localizedDescription
+                photoError = error.localizedDescription
             }
         }
         return names
@@ -445,17 +453,52 @@ final class GarageStore {
         return UIGraphicsImageRenderer(size: size, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
     }
 
+    /// Noch einmal lesen, wenn die Datei beim Start gesperrt war (App im Vordergrund, vor dem Speichern).
+    func reloadIfLocked() {
+        guard isLocked else { return }
+        load()
+        // Was inzwischen dazugekommen ist, war bis hierhin nur im Arbeitsspeicher.
+        if !isLocked { persist() }
+    }
+
     private func load() {
-        guard let raw = try? Data(contentsOf: fileURL) else { return }
+        guard FileManager.default.fileExists(atPath: fileURL.path) else {
+            isLocked = false
+            return
+        }
+        let raw: Data
         do {
-            data = try JSONDecoder().decode(GarageData.self, from: raw)
+            raw = try Data(contentsOf: fileURL)
+        } catch {
+            // Da, aber gerade nicht lesbar: weder leer überschreiben noch beiseitelegen, sondern später erneut lesen.
+            isLocked = true
+            lastError = error.localizedDescription
+            return
+        }
+        isLocked = false
+        do {
+            let stored = try JSONDecoder().decode(GarageData.self, from: raw)
+            data = Self.merged(stored: stored, unsaved: data)
             syncListedKm()
+            lastError = nil
         } catch {
             // Unlesbare Datei nicht überschreiben: beiseitelegen, leer weitermachen.
             let backup = directory.appendingPathComponent("garage-unlesbar-\(Int(Date().timeIntervalSince1970)).json")
             try? FileManager.default.moveItem(at: fileURL, to: backup)
             lastError = error.localizedDescription
         }
+    }
+
+    /// Gelesener Stand plus alles, was bei gesperrter Datei schon angelegt wurde. Reine Rechnung (getestet).
+    nonisolated static func merged(stored: GarageData, unsaved: GarageData) -> GarageData {
+        var all = stored
+        all.cars += unsaved.cars.filter { car in !stored.cars.contains { $0.id == car.id } }
+        all.inspections += unsaved.inspections.filter { inspection in !stored.inspections.contains { $0.id == inspection.id } }
+        all.checked.formUnion(unsaved.checked)
+        all.currentCarID = unsaved.currentCarID ?? stored.currentCarID
+        all.freeInspectionID = stored.freeInspectionID ?? unsaved.freeInspectionID
+        all.dailyAnalyses.merge(unsaved.dailyAnalyses) { $0 + $1 }
+        return all
     }
 
     /// Kilometer laut Inserat an jeden Rundgang heften, damit Station, Karte, Bericht und Vergleich dasselbe sagen.
@@ -467,12 +510,16 @@ final class GarageStore {
     }
 
     private func persist() {
+        if isLocked {
+            load()
+            guard !isLocked else { return }
+        }
         syncListedKm()
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             let raw = try JSONEncoder().encode(data)
             try raw.write(to: fileURL, options: [.atomic, .completeFileProtection])
-            lastError = nil
+            lastError = photoError
         } catch {
             lastError = error.localizedDescription
         }

@@ -7,6 +7,7 @@ struct VinView: View {
     @Environment(GarageStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Aktuelles Auto: Ohne eigene Nummer bekommt es die eingetippte; sonst fragt das Speichern, wem sie gehört.
     let car: Car?
     /// Fertig; mit Auto = Rundgang starten.
@@ -33,6 +34,7 @@ struct VinView: View {
                     TextField("WVWZZZAUZGW123456", text: $text)
                         .font(.title3.monospaced())
                         .minimumScaleFactor(0.7)
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                         .foregroundStyle(Lupe.fg)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
@@ -179,9 +181,9 @@ struct VinView: View {
         let known = all.filter { $0.match != .unknown }
         let matching = known.filter { $0.match == .match }
         return VStack(alignment: .leading, spacing: 0) {
-            HStack {
+            LupeStack(spacing: 4) {
                 Text(T("vin.compare")).lupe(.rowTitle).foregroundStyle(Lupe.fg)
-                Spacer()
+                LupeSpacer()
                 if !known.isEmpty {
                     Text(T("vin.compare.count", matching.count, known.count)).lupe(.noteStrong).foregroundStyle(Lupe.fg)
                 }
@@ -197,12 +199,14 @@ struct VinView: View {
                         }
                     }
                     .frame(width: 18)
-                    Text(row.field).lupe(.body).foregroundStyle(Lupe.mute).frame(minWidth: 70, alignment: .leading)
-                    Text(row.decoded).lupe(.rowTitle).foregroundStyle(Lupe.fg)
-                    Spacer(minLength: 6)
-                    Text(note(row))
-                        .lupe(.note).foregroundStyle(row.match == .mismatch ? Lupe.warn : Lupe.mute)
-                        .multilineTextAlignment(.trailing)
+                    LupeStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(row.field).lupe(.body).foregroundStyle(Lupe.mute).frame(minWidth: 70, alignment: .leading)
+                        Text(row.decoded).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                        LupeSpacer()
+                        Text(note(row))
+                            .lupe(.note).foregroundStyle(row.match == .mismatch ? Lupe.warn : Lupe.mute)
+                            .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                    }
                 }
                 .padding(.vertical, 9)
                 .accessibilityElement(children: .combine)
@@ -300,9 +304,9 @@ enum RecallLink {
 
     static var url: URL {
         switch region {
-        case "DE", "AT", "CH": return URL(string: "https://www.kba-online.de/gpsg/startseite.html")!
+        case "DE", "AT", "CH": return URL(string: "https://www.kba.de/DE/Themen/Marktueberwachung/Rueckrufe/rueckrufe_node.html")!
         case "US": return URL(string: "https://www.nhtsa.gov/recalls")!
-        default: return URL(string: "https://ec.europa.eu/safety-gate-alerts/screen/webReport")!
+        default: return URL(string: "https://ec.europa.eu/safety-gate-alerts/screen/search")!
         }
     }
 

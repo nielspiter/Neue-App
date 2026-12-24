@@ -5,6 +5,17 @@ Autolupe; nach jedem Fix `git checkout claude/fahrzeugcheck-lauf && git merge --
 `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/ci.yml/dispatches -f ref=claude/fahrzeugcheck-lauf`; höchstens 3 echte Bau-Läufe am Tag).
 Projektseite: `koordination/projektseite/projekte/fahrzeugcheck.json` (cznay1, Listen vollständig überschreiben). Entscheidungen/Annahmen: `koordination/entscheidungen/fahrzeugcheck.md`.
 
+## Stand 24.12.2026 (Prüfung mit frischem Blick)
+- Datenverlust: Ist `garage.json` beim Start da, aber gesperrt, schreibt `GarageStore` nichts darüber, liest beim Öffnen erneut und führt beides zusammen
+  (`isLocked`, `reloadIfLocked`, `merged`).
+- Sprache des Kerns über `CoreText.apply` (statt `CoreStrings`); die Auswertung antwortet in der Sprache, die iOS für die App zeigt (`LupeLanguage.shownCode`).
+- Bezahlseite nennt die Tagesgrenze (`paywall.b.walks`, `Rules.dailyAnalysisCap`); kein „∞“ mehr.
+- Größte Schrift: `LupeStack`/`LupeSpacer` stellen Zeilen untereinander, `LupeType.largestSize` begrenzt Titel, die App insgesamt endet bei der Stufe
+  „accessibility3“. Lange Wörter tragen weiche Trennstriche (`\U00AD` in den .strings); beim Vergleichen von Texten daran denken.
+- Farben: Knopfgrün #00846C (D5 nannte #008F75, das liegt mit weißer Schrift unter 4,5:1), Punkt „ohne Befund“ dunkler (über 3:1).
+- `scripts/aktive_apps.txt` nennt auf diesem Zweig jetzt nur Autolupe (Regel im BAUHANDBUCH); der Wegwerf-Lauf-Zweig ist dafür nicht mehr nötig.
+- Offen: Beispielbild ist weiter selbst gerechnet (D4). Ein echtes, frei nutzbares Foto braucht Quelle und Lizenz in `qa/beispielfotos/Autolupe/LIZENZEN.md`.
+
 ## Stand 22.12.2026 abends (Vorprüfung Teil B, N1–N8 behoben)
 - Sätze zu Station und Bericht nur über `Model/StationText.swift`; Messwert-Auffälligkeiten (Warnleuchte, Profil, Tacho) über `Inspection.issues`.
   So sagen Station, Karte, Bericht, PDF und Vergleich dasselbe. `Inspection.listedKm` füllt der Speicher aus dem Auto.

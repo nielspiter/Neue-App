@@ -73,19 +73,21 @@ struct VinScannerView: View {
 extension VinScannerView {
     /// Ohne Kamera: sagen, woran es liegt, und direkt zur Einstellung führen. Eintippen geht weiter.
     private var denied: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(T("vin.scan.denied.title")).lupe(.title).foregroundStyle(Lupe.fg)
-            Text(T("vin.scan.denied.text")).font(.body).foregroundStyle(Lupe.mute)
-            Button {
-                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-            } label: { Text(T("vin.scan.denied.settings")) }
-                .buttonStyle(LupeButtonStyle(kind: .accent))
-                .padding(.top, 8)
-            Button { dismiss() } label: { Text(T("vin.scan.denied.type")) }.buttonStyle(QuietButtonStyle())
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("vin.scan.denied.title")).lupe(.title).foregroundStyle(Lupe.fg)
+                Text(T("vin.scan.denied.text")).font(.body).foregroundStyle(Lupe.mute)
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                } label: { Text(T("vin.scan.denied.settings")) }
+                    .buttonStyle(LupeButtonStyle(kind: .accent))
+                    .padding(.top, 8)
+                Button { dismiss() } label: { Text(T("vin.scan.denied.type")) }.buttonStyle(QuietButtonStyle())
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(Lupe.margin)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(Lupe.margin)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 

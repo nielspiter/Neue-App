@@ -165,6 +165,14 @@ struct CarMap: View {
     }
 }
 
+/// Das Auto mit der ersten Station: Bild der Begrüßungsseite statt eines Systemsymbols.
+struct WelcomeCar: View {
+    var body: some View {
+        CarMap(inspection: nil, height: 200, current: .front)
+            .accessibilityHidden(true)
+    }
+}
+
 extension StationState {
     var title: String {
         switch self {

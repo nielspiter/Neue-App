@@ -26,7 +26,7 @@
 "q.finish" = "Alla prima auto";
 "paywall.headline" = "Controlla ogni auto che vedi";
 "paywall.sub" = "Se cerchi per poco tempo, spesso basta un mese.";
-"paywall.b.walks" = "Giri con analisi delle foto";
+"paywall.b.walks" = "Giri con analisi delle foto, fino a %ld analisi al giorno";
 "paywall.b.vin" = "Decodificare il numero di telaio";
 "paywall.b.lists" = "Checklist";
 "paywall.b.compare" = "Confrontare auto";
@@ -86,7 +86,7 @@
 "tip.engine.2" = "Zone umide o oleose sul motore o sotto?";
 "tip.engine.3" = "Viti dei parafanghi: segni di attrezzi indicano una sostituzione.";
 "tip.interior.1" = "Motore acceso, all'aperto: quali spie restano accese?";
-"tip.interior.2" = "Fotografa il contachilometri, usura di volante, pedali, sedile.";
+"tip.interior.2" = "Fotografa il conta\U00ADchilometri, usura di volante, pedali, sedile.";
 "tip.interior.3" = "Tappetino umido o odore di muffa?";
 "tip.tires.1" = "Profondità del battistrada davanti e dietro, usura uniforme?";
 "tip.tires.2" = "Codice DOT: pneumatici più vecchi di 6 anni?";
@@ -176,7 +176,7 @@
 "form.price" = "Prezzo (€)";
 "form.km" = "Chilometri";
 "form.miles" = "Miglia";
-"form.firstReg" = "Prima immatricolazione";
+"form.firstReg" = "Prima immatrico\U00ADlazione";
 "form.place" = "Luogo";
 "form.vin" = "Numero di telaio";
 "form.listing" = "Dall'annuncio, per il confronto";
@@ -205,7 +205,7 @@
 "vin.sentence.name" = "%@.";
 "vin.compare" = "Confronto con l'annuncio";
 "vin.compare.count" = "%ld di %ld corrispondono";
-"vin.compare.hint" = "Inserisci marca, modello e prima immatricolazione e Rondaro li confronta con il numero.";
+"vin.compare.hint" = "Inserisci marca, modello e prima immatrico\U00ADlazione e Rondaro li confronta con il numero.";
 "vin.row.make" = "Costruttore";
 "vin.row.model" = "Modello";
 "vin.row.year" = "Anno modello";
@@ -341,7 +341,7 @@
 "walk.again" = "Nuova foto";
 "walk.unclear" = "L'ultima foto non bastava: %@";
 "report.basis" = "Valutazione dell'IA dalle tue foto, non una perizia. Importi indicativi.";
-"report.odometer.conflict" = "Contachilometri %@, annuncio %@";
+"report.odometer.conflict" = "Conta\U00ADchilometri %@, annuncio %@";
 "report.odometer.hint" = "Non coincidono. Chiedi fatture e revisioni con i chilometri.";
 "report.open.one" = "%ld punto ancora da fare";
 "report.share" = "Condividi il rapporto in PDF";
@@ -373,7 +373,7 @@
 "core.onboarding.price.nofree.unknown" = "La prima ispezione è gratis. Vedrai il prezzo delle successive prima di qualsiasi addebito.";
 "core.settings.noFree" = "La prima ispezione è gratis, le altre con l'abbonamento.";
 "core.settings.getPremium" = "Vedi l'abbonamento";
-"core.settings.delete.message" = "Vengono eliminati auto, rapporti, foto, spunte, dati non finiti, analisi in cache, la tua risposta iniziale e il consenso all'analisi con IA. Restano lingua, unità e se l'ispezione gratuita è stata usata e, nel portachiavi, un identificativo casuale del dispositivo contro gli abusi. L'abbonamento prosegue con Apple.";
+"core.settings.delete.message" = "Vengono eliminati auto, rapporti, foto, spunte, dati non finiti, analisi in cache, la tua risposta iniziale e il consenso all'analisi con IA. Restano lingua, unità e se l'ispezione gratuita è stata usata e, nel portachiavi, un identificativo casuale del dispositivo contro gli abusi. L'abbonamento prosegue con Apple, quindi resta anche il promemoria previsto prima della fine della prova.";
 "core.settings.language" = "Cambia la lingua dell'iPhone";
 "core.paywall.restore" = "Ripristina";
 "core.paywall.terms" = "Condizioni";
@@ -390,4 +390,8 @@
 "vin.other.title" = "Quest'auto ha già un altro numero. Che cosa vuoi fare?";
 "vin.other.fix" = "Correggi il numero: %@";
 "vin.other.new" = "Aggiungi un'auto nuova";
-"form.firstReg.hint" = "Non siamo riusciti a leggere la prima immatricolazione. Scrivila così: 03/2016";
+"form.firstReg.hint" = "Non siamo riusciti a leggere la prima immatrico\U00ADlazione. Scrivila così: 03/2016";
+"form.leave.title" = "Scartare le modifiche?";
+"form.leave.discard" = "Scarta";
+"form.leave.stay" = "Continua a modificare";
+"profile.data.locked" = "I tuoi dati sono ancora bloccati. Sblocca l'iPhone e riapri l'app.";

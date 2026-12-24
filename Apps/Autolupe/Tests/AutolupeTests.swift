@@ -208,6 +208,10 @@ final class AutolupeTests: XCTestCase {
         XCTAssertEqual(NumberInput.parse("118,400"), 118_400)
         XCTAssertEqual(NumberInput.parse("12900,50"), 12_900.5)
         XCTAssertNil(NumberInput.parse("abc"))
+        XCTAssertEqual(NumberInput.parse("12900.50"), 12_900.5, "Punkt als Dezimalzeichen")
+        XCTAssertEqual(NumberInput.parse("12,900.50"), 12_900.5)
+        XCTAssertEqual(NumberInput.parse("12.900,5"), 12_900.5)
+        XCTAssertEqual(NumberInput.parse("1.250.000"), 1_250_000)
     }
 
     // MARK: Auswertung lesen
@@ -593,18 +597,31 @@ final class AutolupeTests: XCTestCase {
         return try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
     }
 
+    /// Der Kern zeigt seine Texte in der im Profil gewählten Sprache; diese App ersetzt nur einzelne Wortlaute.
     func testCoreTextsFollowTheChosenLanguage() throws {
+        defer {
+            let current = LupeLanguage.current
+            CoreText.apply(language: current.isEmpty ? nil : current, overrides: AppRecipe.coreTexts)
+        }
+        var cancel: Set<String> = []
         for language in LupeLanguage.codes where !language.isEmpty {
-            let core = CoreStrings.table(language: language)
-            XCTAssertGreaterThan(core.count, 100, "Kern-Texte \(language) gefunden")
+            CoreText.apply(language: language, overrides: [:])
+            cancel.insert(CoreText.current("paywall.calm.cancel"))
             let own = try table(language)
             for key in AppRecipe.ownCoreKeys {
-                XCTAssertNotNil(core[key], "\(key) gibt es im Kern")
+                XCTAssertNotEqual(CoreText.current(key), key, "\(language) \(key) gibt es im Kern")
                 XCTAssertFalse((own["core." + key] ?? "").isEmpty, "\(language) \(key)")
             }
         }
-        XCTAssertNotEqual(CoreStrings.table(language: "fr")["paywall.privacy"], CoreStrings.table(language: "de")["paywall.privacy"])
-        XCTAssertTrue(CoreStrings.table(language: "").isEmpty)
+        XCTAssertGreaterThan(cancel.count, 7, "je Sprache ein eigener Kern-Text")
+    }
+
+    func testAnswerLanguageIsTheShownOne() {
+        XCTAssertEqual(LupeLanguage.shownCode("de"), "de")
+        XCTAssertEqual(LupeLanguage.shownCode("pt-PT"), "pt")
+        XCTAssertEqual(LupeLanguage.shownCode("Base"), "en")
+        XCTAssertEqual(LupeLanguage.shownCode(nil), "en")
+        XCTAssertEqual(LupeLanguage.shownCode(""), "en")
     }
 
     func testChecklistLinesAreShortAndKeepTheDetail() throws {
@@ -1006,5 +1023,97 @@ final class AutolupeTests: XCTestCase {
         let outline = CarShape(steps: CarDrawing.outline).path(in: CGRect(x: 0, y: 0, width: 200, height: 300)).boundingRect
         XCTAssertEqual(outline.height, 300, accuracy: 1)
         XCTAssertEqual(outline.midX, 100, accuracy: 1)
+    }
+
+    // MARK: Datenverlust, Formular, Bezahlseite, Lesbarkeit (24.12.2026)
+
+    /// Ist die Datei da, aber gerade nicht lesbar (iPhone gesperrt), darf nichts darüber geschrieben werden.
+    @MainActor
+    func testLockedFileIsNeverOverwritten() throws {
+        let dir = tempDir()
+        let file = dir.appendingPathComponent("garage.json")
+        let first = GarageStore(directory: dir)
+        first.save(Car(name: "Alt"))
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: file.path)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try XCTSkipIf((try? Data(contentsOf: file)) != nil, "Rechte greifen hier nicht")
+
+        let second = GarageStore(directory: dir)
+        XCTAssertTrue(second.isLocked)
+        second.save(Car(name: "Neu"))
+        XCTAssertTrue(second.isLocked)
+        XCTAssertNotNil(second.lastError)
+
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+        second.reloadIfLocked()
+        XCTAssertFalse(second.isLocked)
+        XCTAssertNil(second.lastError)
+        XCTAssertEqual(Set(second.cars.map(\.name)), ["Alt", "Neu"])
+        XCTAssertEqual(Set(GarageStore(directory: dir).cars.map(\.name)), ["Alt", "Neu"], "auch gespeichert")
+    }
+
+    func testMergeKeepsBothSidesOnce() {
+        let old = Car(name: "Alt"), new = Car(name: "Neu")
+        let free = UUID()
+        let stored = GarageData(cars: [old], currentCarID: old.id, freeInspectionID: free, checked: ["a"], dailyAnalyses: ["2026-12-24": 2])
+        let unsaved = GarageData(cars: [old, new], currentCarID: new.id, checked: ["b"], dailyAnalyses: ["2026-12-24": 1])
+        let all = GarageStore.merged(stored: stored, unsaved: unsaved)
+        XCTAssertEqual(all.cars.map(\.name), ["Alt", "Neu"])
+        XCTAssertEqual(all.currentCarID, new.id)
+        XCTAssertEqual(all.freeInspectionID, free, "die Gratis-Besichtigung bleibt vergeben")
+        XCTAssertEqual(all.checked, ["a", "b"])
+        XCTAssertEqual(all.dailyAnalyses["2026-12-24"], 3)
+    }
+
+    func testUntouchedFieldsKeepTheExactValue() {
+        let defaults = UserDefaults.standard
+        let before = defaults.string(forKey: Units.key)
+        defer { defaults.set(before, forKey: Units.key) }
+        defaults.set(Units.miles.rawValue, forKey: Units.key)
+        let car = Car(name: " Golf ", mileageKm: 118_400, askingPrice: 12_900.5)
+        let opened = CarDraft(car: car, price: "12.901", km: Fmt.int(Units.fromKm(118_400)))
+        let untouched = opened.finished(since: opened)
+        XCTAssertEqual(untouched.mileageKm, 118_400)
+        XCTAssertEqual(untouched.askingPrice, 12_900.5)
+        XCTAssertEqual(untouched.name, "Golf")
+        var edited = opened
+        edited.km = "1000"
+        edited.price = ""
+        XCTAssertEqual(edited.finished(since: opened).mileageKm ?? 0, 1_609.344, accuracy: 0.001)
+        XCTAssertNil(edited.finished(since: opened).askingPrice)
+    }
+
+    /// Die Tagesgrenze steht vor dem Kauf auf der Bezahlseite, und nichts verspricht „unbegrenzt“.
+    func testPaywallNamesTheDailyLimit() throws {
+        let walks = try XCTUnwrap(AppRecipe.paywall.benefits.first)
+        XCTAssertTrue(walks.text.contains(String(Rules.dailyAnalysisCap)))
+        XCTAssertNotEqual(walks.premiumValue, "∞")
+        for language in LupeLanguage.codes where !language.isEmpty {
+            XCTAssertTrue(try table(language)["paywall.b.walks"]?.contains("%ld") ?? false, language)
+        }
+    }
+
+    /// Weiße Schrift auf Knopf und Befund-Punkt mindestens 4,5:1.
+    func testButtonAndPinTextIsReadable() {
+        func luminance(_ hex: UInt32) -> Double {
+            let parts = [16, 8, 0].map { shift -> Double in
+                let v = Double((hex >> UInt32(shift)) & 0xFF) / 255
+                return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+        }
+        func contrast(_ a: UInt32, _ b: UInt32) -> Double {
+            let la = luminance(a), lb = luminance(b)
+            return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+        }
+        let style = LupeStyle.make(.frischluft)
+        let button = style.btnHex ?? style.acHex
+        let pin = style.pinHex ?? style.acHex
+        XCTAssertGreaterThanOrEqual(contrast(style.onAcHex.light, button.light), 4.5)
+        XCTAssertGreaterThanOrEqual(contrast(style.onAcHex.dark, button.dark), 4.5)
+        XCTAssertGreaterThanOrEqual(contrast(0xFFFFFF, pin.light), 4.5)
+        XCTAssertGreaterThanOrEqual(contrast(0xFFFFFF, pin.dark), 4.5)
+        XCTAssertGreaterThanOrEqual(contrast(style.muteHex.light, style.softHex.light), 4.5, "gesperrter Knopf")
+        XCTAssertGreaterThanOrEqual(contrast(style.muteHex.dark, style.softHex.dark), 4.5, "gesperrter Knopf")
     }
 }

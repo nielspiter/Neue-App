@@ -26,7 +26,7 @@
 "q.finish" = "Al primer coche";
 "paywall.headline" = "Revisa cada coche que veas";
 "paywall.sub" = "Si buscas poco tiempo, a menudo basta un mes.";
-"paywall.b.walks" = "Vueltas con análisis de fotos";
+"paywall.b.walks" = "Vueltas con análisis de fotos, hasta %ld análisis al día";
 "paywall.b.vin" = "Descifrar el número de bastidor";
 "paywall.b.lists" = "Listas de control";
 "paywall.b.compare" = "Comparar coches";
@@ -86,7 +86,7 @@
 "tip.engine.2" = "¿Zonas húmedas o aceitosas en el motor o debajo?";
 "tip.engine.3" = "Tornillos de las aletas: marcas de herramienta indican cambio.";
 "tip.interior.1" = "Motor en marcha, al aire libre: ¿qué testigos siguen encendidos?";
-"tip.interior.2" = "Fotografía el cuentakilómetros, desgaste de volante, pedales y asiento.";
+"tip.interior.2" = "Fotografía el cuenta\U00ADkilómetros, desgaste de volante, pedales y asiento.";
 "tip.interior.3" = "¿Moqueta húmeda u olor a moho?";
 "tip.tires.1" = "Profundidad del dibujo delante y detrás, ¿desgaste uniforme?";
 "tip.tires.2" = "Código DOT: ¿neumáticos de más de 6 años?";
@@ -341,7 +341,7 @@
 "walk.again" = "Nueva foto";
 "walk.unclear" = "La última foto no bastó: %@";
 "report.basis" = "Valoración de la IA a partir de tus fotos, no un peritaje. Importes orientativos.";
-"report.odometer.conflict" = "Cuentakilómetros %@, anuncio %@";
+"report.odometer.conflict" = "Cuenta\U00ADkilómetros %@, anuncio %@";
 "report.odometer.hint" = "No coinciden. Pide facturas e informes de inspección con el kilometraje.";
 "report.open.one" = "%ld punto pendiente";
 "report.share" = "Compartir el informe en PDF";
@@ -373,7 +373,7 @@
 "core.onboarding.price.nofree.unknown" = "La primera inspección es gratis. Verás el precio de las siguientes antes de que se cobre nada.";
 "core.settings.noFree" = "La primera inspección es gratis; las demás, con suscripción.";
 "core.settings.getPremium" = "Ver la suscripción";
-"core.settings.delete.message" = "Se eliminan coches, informes, fotos, marcas, entradas sin terminar, análisis en caché, tu respuesta del inicio y tu consentimiento para el análisis con IA. Quedan el idioma, la unidad y si ya usaste la inspección gratis, y en el llavero un identificador aleatorio del dispositivo contra abusos. Tu suscripción sigue con Apple.";
+"core.settings.delete.message" = "Se eliminan coches, informes, fotos, marcas, entradas sin terminar, análisis en caché, tu respuesta del inicio y tu consentimiento para el análisis con IA. Quedan el idioma, la unidad y si ya usaste la inspección gratis, y en el llavero un identificador aleatorio del dispositivo contra abusos. Tu suscripción sigue con Apple, así que también queda el aviso previsto antes de que acabe la prueba.";
 "core.settings.language" = "Cambiar el idioma del iPhone";
 "core.paywall.restore" = "Restaurar";
 "core.paywall.terms" = "Condiciones";
@@ -391,3 +391,7 @@
 "vin.other.fix" = "Corregir el número: %@";
 "vin.other.new" = "Añadir un coche nuevo";
 "form.firstReg.hint" = "No pudimos leer la primera matriculación. Escríbela así: 03/2016";
+"form.leave.title" = "¿Descartar los cambios?";
+"form.leave.discard" = "Descartar";
+"form.leave.stay" = "Seguir editando";
+"profile.data.locked" = "Tus datos siguen bloqueados. Desbloquea el iPhone y vuelve a abrir la app.";

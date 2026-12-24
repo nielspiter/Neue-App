@@ -25,6 +25,7 @@ extension View {
     /// Systemschrift in genauer Größe (Urteil 32, Betrag 44), wächst mit der eingestellten Schriftgröße.
     func lupeSize(_ size: CGFloat, _ weight: Font.Weight, relativeTo style: Font.TextStyle = .title) -> some View {
         modifier(ScaledSize(size: size, weight: weight, relativeTo: style))
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 
@@ -74,9 +75,13 @@ struct LupeSwitch: View {
 
     let items: [Item]
     @Binding var selection: String
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 0) {
+        // Bei sehr großer Schrift untereinander: Nebeneinander wären die Wörter abgeschnitten.
+        let isTall = typeSize.isAccessibilitySize
+        let frame = RoundedRectangle(cornerRadius: isTall ? 20 : 18, style: .continuous)
+        LupeStack(spacing: 0, stacked: .center) {
             ForEach(items) { item in
                 let on = selection == item.id
                 Button {
@@ -92,9 +97,9 @@ struct LupeSwitch: View {
                         .padding(.horizontal, 14)
                         .frame(maxWidth: .infinity, minHeight: 30)
                         .background {
-                            if on { Capsule().fill(Lupe.thumb).shadow(color: .black.opacity(0.10), radius: 2, y: 1) }
+                            if on { RoundedRectangle(cornerRadius: isTall ? 17 : 15, style: .continuous).fill(Lupe.thumb).shadow(color: .black.opacity(0.10), radius: 2, y: 1) }
                         }
-                        .contentShape(Capsule())
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
@@ -102,7 +107,7 @@ struct LupeSwitch: View {
         }
         .padding(3)
         .frame(minHeight: 36)
-        .background(Lupe.soft, in: Capsule())
+        .background(Lupe.soft, in: frame)
     }
 }
 
@@ -118,12 +123,14 @@ struct LinkRow: View {
             action()
         } label: {
             HStack(spacing: 10) {
-                Text(title).font(.body).foregroundStyle(Lupe.fg)
-                    .multilineTextAlignment(.leading)
-                Spacer(minLength: 8)
-                if let value {
-                    Text(value).lupe(.mono).foregroundStyle(Lupe.mute)
-                        .lineLimit(1).minimumScaleFactor(0.8)
+                LupeStack(spacing: 4) {
+                    Text(title).font(.body).foregroundStyle(Lupe.fg)
+                        .multilineTextAlignment(.leading)
+                    LupeSpacer()
+                    if let value {
+                        Text(value).lupe(.mono).foregroundStyle(Lupe.mute)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                    }
                 }
                 Glyph(kind: .chevron, size: 12).foregroundStyle(Lupe.mute)
             }
@@ -184,6 +191,7 @@ struct QuietButtonStyle: ButtonStyle {
             .font(.body.weight(.medium))
             .foregroundStyle(Lupe.ac)
             .multilineTextAlignment(.center)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.6 : 1)

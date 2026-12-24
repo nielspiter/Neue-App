@@ -26,7 +26,7 @@
 "q.finish" = "Para o primeiro carro";
 "paywall.headline" = "Verifique cada carro que vê";
 "paywall.sub" = "Para uma procura curta, muitas vezes basta um mês.";
-"paywall.b.walks" = "Voltas com análise de fotos";
+"paywall.b.walks" = "Voltas com análise de fotos, até %ld análises por dia";
 "paywall.b.vin" = "Descodificar o VIN";
 "paywall.b.lists" = "Listas de verificação";
 "paywall.b.compare" = "Comparar carros";
@@ -373,7 +373,7 @@
 "core.onboarding.price.nofree.unknown" = "A primeira inspeção é grátis. O preço das seguintes é-lhe mostrado antes de qualquer cobrança.";
 "core.settings.noFree" = "A primeira inspeção é grátis, as seguintes com subscrição.";
 "core.settings.getPremium" = "Ver a subscrição";
-"core.settings.delete.message" = "São eliminados carros, relatórios, fotos, marcas, entradas por acabar, análises em cache, a sua resposta inicial e o consentimento para a análise por IA. Ficam o idioma, a unidade e se a inspeção grátis já foi usada e, no porta-chaves, um identificador aleatório do aparelho contra abusos. A subscrição continua na Apple.";
+"core.settings.delete.message" = "São eliminados carros, relatórios, fotos, marcas, entradas por acabar, análises em cache, a sua resposta inicial e o consentimento para a análise por IA. Ficam o idioma, a unidade e se a inspeção grátis já foi usada e, no porta-chaves, um identificador aleatório do aparelho contra abusos. A subscrição continua na Apple, por isso fica também o lembrete previsto antes do fim do período experimental.";
 "core.settings.language" = "Mudar o idioma do iPhone";
 "core.paywall.restore" = "Restaurar";
 "core.paywall.terms" = "Termos";
@@ -391,3 +391,7 @@
 "vin.other.fix" = "Corrigir o número: %@";
 "vin.other.new" = "Adicionar um carro novo";
 "form.firstReg.hint" = "Não conseguimos ler a primeira matrícula. Escreva assim: 03/2016";
+"form.leave.title" = "Descartar as alterações?";
+"form.leave.discard" = "Descartar";
+"form.leave.stay" = "Continuar a editar";
+"profile.data.locked" = "Os seus dados ainda estão bloqueados. Desbloqueie o iPhone e abra a app de novo.";

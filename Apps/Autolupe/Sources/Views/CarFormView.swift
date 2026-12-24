@@ -18,6 +18,18 @@ struct CarDraft: Codable, Equatable {
         if let raw = try? JSONEncoder().encode(self) { UserDefaults.standard.set(raw, forKey: Self.key) }
     }
 
+    /// Fertiges Auto aus den Eingaben. Unberührte Felder behalten den genauen gespeicherten Wert: Angezeigt wird gerundet,
+    /// in Meilen verschöbe sich sonst der Kilometerstand bei jedem Speichern.
+    func finished(since opened: CarDraft?) -> Car {
+        var result = car
+        result.name = result.name.trimmed
+        result.vin = VIN.clean(result.vin)
+        if price != opened?.price { result.askingPrice = NumberInput.parse(price) }
+        if km != opened?.km { result.mileageKm = Units.toKm(NumberInput.parse(km)) }
+        if result.name.isEmpty, let name = VIN(result.vin).suggestedName { result.name = name }
+        return result
+    }
+
     static func clear() { UserDefaults.standard.removeObject(forKey: key) }
 }
 
@@ -42,6 +54,14 @@ struct CarFormView: View {
     @State private var loaded = false
     @State private var showScanner = false
     @State private var confirmDelete = false
+    @State private var askLeave = false
+    /// Stand beim Öffnen, um ungesicherte Änderungen zu erkennen.
+    @State private var opened: CarDraft?
+
+    private var hasUnsavedChanges: Bool {
+        guard !isNew, !isSaving, let opened else { return false }
+        return opened != CarDraft(car: car, price: price, km: km)
+    }
 
     private var isNew: Bool {
         if case .new = mode { return true }
@@ -58,11 +78,11 @@ struct CarFormView: View {
                     Text(T("form.hint")).lupe(.body).foregroundStyle(Lupe.mute)
                         .fixedSize(horizontal: false, vertical: true)
                     field(T("form.name"), text: $car.name, prompt: "VW Golf VII 1.4 TSI")
-                    HStack(alignment: .top, spacing: 10) {
+                    LupeStack(alignment: .top, spacing: 14) {
                         field(T("form.price"), text: $price, prompt: "12.900", keyboard: .numberPad)
                         field(Units.current == .miles ? T("form.miles") : T("form.km"), text: $km, prompt: "118.400", keyboard: .numberPad)
                     }
-                    HStack(alignment: .top, spacing: 10) {
+                    LupeStack(alignment: .top, spacing: 14) {
                         field(T("form.firstReg"), text: $car.firstRegistration, prompt: "03/2016", keyboard: .numbersAndPunctuation)
                         field(T("form.place"), text: $car.place, prompt: "Leipzig")
                     }
@@ -83,7 +103,7 @@ struct CarFormView: View {
                     Text(T("form.listing")).lupe(.rowTitle).foregroundStyle(Lupe.fg)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 14)
-                    HStack(alignment: .top, spacing: 10) {
+                    LupeStack(alignment: .top, spacing: 14) {
                         field(T("form.make"), text: $car.listingMake, prompt: "VW")
                         field(T("form.model"), text: $car.listingModel, prompt: "Golf")
                     }
@@ -95,12 +115,18 @@ struct CarFormView: View {
                 .padding(Lupe.margin)
             }
             .lupeScreen()
+            .confirmationDialog(T("form.leave.title"), isPresented: $askLeave, titleVisibility: .visible) {
+                Button(T("form.leave.discard"), role: .destructive) { dismiss() }
+                Button(T("form.leave.stay"), role: .cancel) {}
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { dismiss() }
+                    Button(T("common.close")) { if hasUnsavedChanges { askLeave = true } else { dismiss() } }
                 }
             }
         }
+        // Ein neues Auto bleibt als Entwurf erhalten; beim Ändern ginge die Eingabe durch Wegwischen verloren.
+        .interactiveDismissDisabled(hasUnsavedChanges)
         .sheet(isPresented: $showScanner) {
             VinScannerView { found in car.vin = found.text }
         }
@@ -183,7 +209,8 @@ struct CarFormView: View {
         case .edit(let original):
             car = original
             price = original.askingPrice.map { Fmt.int($0) } ?? ""
-            km = original.mileageKm.map { Fmt.int(Units.current == .miles ? $0 / Units.kmPerMile : $0) } ?? ""
+            km = original.mileageKm.map { Fmt.int(Units.fromKm($0)) } ?? ""
+            opened = CarDraft(car: car, price: price, km: km)
         case .new:
             if let draft = CarDraft.load() {
                 car = draft.car
@@ -201,17 +228,7 @@ struct CarFormView: View {
     private func save(walk: Bool) {
         guard !isSaving else { return }
         isSaving = true
-        var result = car
-        result.name = result.name.trimmed
-        result.vin = VIN.clean(result.vin)
-        result.askingPrice = NumberInput.parse(price)
-        if let value = NumberInput.parse(km) {
-            result.mileageKm = Units.current == .miles ? value * Units.kmPerMile : value
-        } else {
-            result.mileageKm = nil
-        }
-        if result.name.isEmpty, let name = VIN(result.vin).suggestedName { result.name = name }
-        let saved = store.save(result)
+        let saved = store.save(CarDraft(car: car, price: price, km: km).finished(since: opened))
         if isNew { CarDraft.clear() }
         Haptics.success()
         onDone(saved, walk)

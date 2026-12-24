@@ -105,6 +105,7 @@ struct WalkView: View {
             }
             ProgressLine(done: inspection.doneCount, total: StationID.allCases.count)
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(.horizontal, Lupe.margin)
         .padding(.top, 6)
     }

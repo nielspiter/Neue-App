@@ -36,6 +36,9 @@ enum AppRecipe {
             )
         )
         theme.system = .premium
+        // Fragebogen und Bezahlseite auf demselben kühlen Grund wie das Profil; die weißen Karten heben sich davon ab.
+        theme.page = Lupe.profileBg
+        theme.accentInk = Lupe.ac
         return theme
     }()
 
@@ -61,10 +64,10 @@ enum AppRecipe {
         texts: coreTexts
     ) }
 
-    /// Wortlaute für Texte des Kerns: zuerst die des Kerns in der gewählten Sprache (der Kern selbst kennt nur die des
-    /// iPhones), darüber die eigenen dieser App (`core.<Schlüssel>`).
+    /// Eigene Wortlaute dieser App für Texte des Kerns (`core.<Schlüssel>`). Alle übrigen zeigt der Kern selbst in der
+    /// gewählten Sprache (`CoreText.apply` in `AutolupeApp`).
     static var coreTexts: [String: String] {
-        var texts = CoreStrings.table(language: LupeLanguage.current)
+        var texts: [String: String] = [:]
         for key in ownCoreKeys {
             let own = "core." + key
             texts[key] = T(own)
@@ -83,13 +86,14 @@ enum AppRecipe {
             headline: T("paywall.headline"),
             subheadline: T("paywall.sub"),
             benefits: [
-                PaywallBenefit(systemImage: "car.side", text: T("paywall.b.walks"), freeValue: "1", premiumValue: "∞"),
+                PaywallBenefit(systemImage: "car.side", text: T("paywall.b.walks", Rules.dailyAnalysisCap), freeValue: "1", premiumValue: "✓"),
                 PaywallBenefit(systemImage: "barcode", text: T("paywall.b.vin"), freeValue: "✓", premiumValue: "✓"),
                 PaywallBenefit(systemImage: "list.bullet.clipboard", text: T("paywall.b.lists"), freeValue: "✓", premiumValue: "✓"),
                 PaywallBenefit(systemImage: "rectangle.split.3x1", text: T("paywall.b.compare"), freeValue: "✓", premiumValue: "✓"),
                 PaywallBenefit(systemImage: "doc.text", text: T("paywall.b.reports"), freeValue: "✓", premiumValue: "✓")
             ],
-            symbol: "car.side",
+            // Kein großes Zeichen über der Überschrift: Der Satz steht für sich.
+            symbol: "",
             freeNote: T("paywall.free")
         )
     }

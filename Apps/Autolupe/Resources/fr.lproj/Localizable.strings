@@ -26,7 +26,7 @@
 "q.finish" = "Vers la première voiture";
 "paywall.headline" = "Vérifiez chaque voiture que vous visitez";
 "paywall.sub" = "Pour une recherche courte, un mois suffit souvent.";
-"paywall.b.walks" = "Tours avec analyse des photos";
+"paywall.b.walks" = "Tours avec analyse des photos, jusqu'à %ld analyses par jour";
 "paywall.b.vin" = "Décoder le VIN";
 "paywall.b.lists" = "Listes de contrôle";
 "paywall.b.compare" = "Comparer des voitures";
@@ -82,7 +82,7 @@
 "tip.rear.1" = "Pare-chocs arrière : chocs de parking, fissures aux coins ?";
 "tip.rear.2" = "Hayon : jeux réguliers, se ferme-t-il bien ?";
 "tip.rear.3" = "Échappement : suie, rouille, traces d'huile ?";
-"tip.engine.1" = "Huile et liquide de refroidissement : niveau, couleur, mousse sous le bouchon ?";
+"tip.engine.1" = "Huile et liquide de refroidis\U00ADsement : niveau, couleur, mousse sous le bouchon ?";
 "tip.engine.2" = "Zones humides ou huileuses sur ou sous le moteur ?";
 "tip.engine.3" = "Vis des ailes : des traces d'outil indiquent un remplacement.";
 "tip.interior.1" = "Moteur en marche, à l'air libre : quels voyants restent allumés ?";
@@ -176,7 +176,7 @@
 "form.price" = "Prix (€)";
 "form.km" = "Kilomètres";
 "form.miles" = "Miles";
-"form.firstReg" = "1re immatriculation";
+"form.firstReg" = "1re immatri\U00ADculation";
 "form.place" = "Lieu";
 "form.vin" = "Numéro VIN";
 "form.listing" = "De l'annonce, pour comparer";
@@ -205,7 +205,7 @@
 "vin.sentence.name" = "%@.";
 "vin.compare" = "Comparaison avec l'annonce";
 "vin.compare.count" = "%ld sur %ld concordent";
-"vin.compare.hint" = "Saisissez marque, modèle et 1re immatriculation et Rondaro les compare au numéro.";
+"vin.compare.hint" = "Saisissez marque, modèle et 1re immatri\U00ADculation et Rondaro les compare au numéro.";
 "vin.row.make" = "Marque";
 "vin.row.model" = "Modèle";
 "vin.row.year" = "Année modèle";
@@ -373,7 +373,7 @@
 "core.onboarding.price.nofree.unknown" = "La première inspection est gratuite. Vous verrez le prix des suivantes avant tout prélèvement.";
 "core.settings.noFree" = "La première inspection est gratuite, les suivantes avec abonnement.";
 "core.settings.getPremium" = "Voir l'abonnement";
-"core.settings.delete.message" = "Seront supprimés : voitures, rapports, photos, coches, saisies inachevées, analyses en cache, votre réponse du départ et votre accord pour l'analyse par IA. Restent la langue, l'unité et la mention de l'inspection gratuite utilisée, ainsi qu'un identifiant aléatoire de l'appareil contre les abus, dans le trousseau. Votre abonnement continue chez Apple.";
+"core.settings.delete.message" = "Seront supprimés : voitures, rapports, photos, coches, saisies inachevées, analyses en cache, votre réponse du départ et votre accord pour l'analyse par IA. Restent la langue, l'unité et la mention de l'inspection gratuite utilisée, ainsi qu'un identifiant aléatoire de l'appareil contre les abus, dans le trousseau. Votre abonnement continue chez Apple ; un rappel prévu avant la fin de l'essai est donc conservé.";
 "core.settings.language" = "Changer la langue de l'iPhone";
 "core.paywall.restore" = "Restaurer";
 "core.paywall.terms" = "Conditions";
@@ -390,4 +390,8 @@
 "vin.other.title" = "Cette voiture a déjà un autre numéro. Que voulez-vous faire ?";
 "vin.other.fix" = "Corriger le numéro : %@";
 "vin.other.new" = "Ajouter une nouvelle voiture";
-"form.firstReg.hint" = "Première immatriculation illisible. Écrivez-la ainsi : 03/2016";
+"form.firstReg.hint" = "Première immatri\U00ADculation illisible. Écrivez-la ainsi : 03/2016";
+"form.leave.title" = "Abandonner les modifications ?";
+"form.leave.discard" = "Abandonner";
+"form.leave.stay" = "Continuer";
+"profile.data.locked" = "Vos données sont encore verrouillées. Déverrouillez l'iPhone et rouvrez l'app.";

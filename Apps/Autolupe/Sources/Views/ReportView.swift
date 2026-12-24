@@ -15,6 +15,7 @@ struct ReportView: View {
     @State private var showQuestions = false
     @State private var confirmDelete = false
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Group {
@@ -44,7 +45,7 @@ struct ReportView: View {
         let counted = inspection.counted
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 8) {
+                LupeStack(spacing: 8) {
                     Text(car.displayName + " · " + Fmt.dayMonth(inspection.started)).lupe(.body).foregroundStyle(Lupe.mute)
                         .fixedSize(horizontal: false, vertical: true)
                     if inspection.hasSample { SampleTag() }
@@ -105,9 +106,9 @@ struct ReportView: View {
     @ViewBuilder
     private func facts(_ inspection: Inspection, _ car: Car, _ range: (low: Double, high: Double)) -> some View {
         if range.high > 0, let after = Rules.realisticPrice(askingPrice: car.askingPrice, range: range) {
-            HStack(alignment: .firstTextBaseline) {
+            LupeStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(T("report.realistic")).font(.body).foregroundStyle(Lupe.fg)
-                Spacer(minLength: 8)
+                LupeSpacer()
                 Text(Fmt.euroRange(after.low, after.high)).font(.body.weight(.semibold).monospacedDigit()).foregroundStyle(Lupe.fg)
             }
             .frame(minHeight: 52)
@@ -177,11 +178,11 @@ struct ReportView: View {
         let km = inspection.odometer ?? car.mileageKm
         if let km, let usual = Rules.usualMileage(firstRegistration: car.firstRegistrationDate, now: inspection.started) {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline) {
+                LupeStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(Fmt.distance(km: km)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
-                    Spacer(minLength: 8)
+                    LupeSpacer()
                     Text(T(mileageKey(Rules.mileageCheck(km, usual: usual)))).lupe(.body).foregroundStyle(Lupe.mute)
-                        .multilineTextAlignment(.trailing)
+                        .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
                 }
                 MileageStrip(km: km, usual: usual)
                 Text(T("report.km.source", Fmt.distance(km: Rules.kmPerYear.lowerBound), Fmt.distance(km: Rules.kmPerYear.upperBound)))

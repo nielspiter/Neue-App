@@ -27,6 +27,7 @@ struct ChecklistsView: View {
                 .padding(.top, 12)
                 .padding(.bottom, Lupe.groupGap)
             }
+            .lupeTopBar()
             .lupeScreen()
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -39,10 +40,10 @@ struct ChecklistsView: View {
         let carID = store.currentCar?.id
         let done = store.checkedCount(list, car: carID)
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
+            LupeStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(T(list.titleKey)).lupe(.head).foregroundStyle(Lupe.fg)
                     .accessibilityAddTraits(.isHeader)
-                Spacer()
+                LupeSpacer()
                 Text(T("lists.count", done, list.itemKeys.count)).lupe(.mono)
                     .foregroundStyle(done == list.itemKeys.count ? Lupe.ac : Lupe.mute)
             }

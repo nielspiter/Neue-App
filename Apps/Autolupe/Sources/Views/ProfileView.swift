@@ -8,6 +8,7 @@ struct ProfileView: View {
     @Environment(GarageStore.self) private var store
     @AppStorage(LupeLanguage.key) private var language = ""
     @AppStorage(Units.key) private var units = Units.km.rawValue
+    @Environment(\.dynamicTypeSize) private var typeSize
     #if DEBUG
     @State private var showsDeleteAsk = false
     #endif
@@ -25,12 +26,12 @@ struct ProfileView: View {
                             .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
                     }
                     Section {
-                        HStack(spacing: 12) {
+                        LupeStack(spacing: 12) {
                             Text(T("profile.units")).font(.body).foregroundStyle(Lupe.fg)
-                            Spacer(minLength: 8)
+                            LupeSpacer()
                             LupeSwitch(items: [.init(id: Units.km.rawValue, title: T("profile.units.km")),
                                                .init(id: Units.miles.rawValue, title: T("profile.units.miles"))], selection: $units)
-                                .fixedSize(horizontal: true, vertical: false)
+                                .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
                         }
                         Picker(selection: $language) {
                             ForEach(LupeLanguage.codes, id: \.self) { Text(LupeLanguage.name($0)).tag($0) }
@@ -41,7 +42,9 @@ struct ProfileView: View {
                     } footer: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(T("profile.data", store.reports.count, store.photoCount))
-                            if let error = store.lastError {
+                            if store.isLocked {
+                                Text(T("profile.data.locked")).foregroundStyle(Lupe.warn)
+                            } else if let error = store.lastError {
                                 Text(T("profile.data.error", error)).foregroundStyle(Lupe.warn)
                             }
                         }
@@ -49,7 +52,8 @@ struct ProfileView: View {
                 }
                 .listSectionSpacing(Lupe.groupGap)
                 .scrollContentBackground(.hidden)
-                .background(Lupe.card.ignoresSafeArea())
+                .lupeTopBar(Lupe.profileBg)
+                .background(Lupe.profileBg.ignoresSafeArea())
                 .toolbar(.hidden, for: .navigationBar)
                 .task {
                     // Nur Bildschirmfoto: der untere Teil samt KI-Hinweis (der Abo-Block rückt nach oben).

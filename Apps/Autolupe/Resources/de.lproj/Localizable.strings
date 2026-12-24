@@ -16,8 +16,8 @@
 "q.welcome.title" = "Ein Auto prüfen, bevor du kaufst";
 "q.welcome.sub" = "Station für Station ums Auto, sachlich und in Ruhe.";
 "q.welcome.b1" = "12 Stationen ums Auto fotografieren, je bis zu 4 Fotos";
-"q.welcome.b2" = "Prüfbericht mit Sicherheitsstufe, Begründung und Fragen an den Verkäufer";
-"q.welcome.b3" = "Fahrgestellnummer offline entschlüsselt, ohne Konto";
+"q.welcome.b2" = "Prüfbericht mit Sicherheits\U00ADstufe, Begründung und Fragen an den Verkäufer";
+"q.welcome.b3" = "Fahrgestell\U00ADnummer offline entschlüsselt, ohne Konto";
 "q.seller.title" = "Bei wem kaufst du?";
 "q.seller.sub" = "Danach richten sich die Fragen an den Verkäufer.";
 "q.seller.private" = "Privat";
@@ -26,15 +26,15 @@
 "q.finish" = "Zum ersten Auto";
 "paywall.headline" = "Jedes Auto prüfen, das du dir ansiehst";
 "paywall.sub" = "Wer nur kurz sucht, dem reicht oft ein Monat.";
-"paywall.b.walks" = "Rundgänge mit Foto-Auswertung";
-"paywall.b.vin" = "Fahrgestellnummer entschlüsseln";
+"paywall.b.walks" = "Rundgänge mit Foto-Auswertung, bis zu %ld Auswertungen am Tag";
+"paywall.b.vin" = "Fahrgestell\U00ADnummer entschlüsseln";
 "paywall.b.lists" = "Checklisten";
 "paywall.b.compare" = "Autos vergleichen";
 "paywall.b.reports" = "Gespeicherte Berichte und PDF";
-"paywall.free" = "Immer gratis: eine vollständige Besichtigung, Fahrgestellnummer, Checklisten, gespeicherte Berichte.";
+"paywall.free" = "Immer gratis: eine vollständige Besichtigung, Fahrgestell\U00ADnummer, Checklisten, gespeicherte Berichte.";
 "garage.label" = "Garage";
 "garage.label.count" = "Garage · %ld von %ld";
-"garage.vin" = "Fahrgestellnummer prüfen";
+"garage.vin" = "Fahrgestell\U00ADnummer prüfen";
 "garage.edit" = "Angaben zum Auto ändern";
 "garage.continue" = "Rundgang fortsetzen · %ld/12";
 "garage.noWalk.text" = "12 Stationen, etwa 10 Minuten. Überspringen geht jederzeit.";
@@ -54,7 +54,7 @@
 "state.open" = "offen";
 "state.done" = "erledigt";
 "a11y.station" = "Station %ld, %@: %@";
-"a11y.vin" = "Fahrgestellnummer %@";
+"a11y.vin" = "Fahrgestell\U00ADnummer %@";
 "station.front" = "Front und Stoßfänger";
 "station.fenderFR" = "Kotflügel vorn rechts";
 "station.sideR" = "Seite rechts";
@@ -72,11 +72,11 @@
 "tip.front.3" = "Scheinwerfer: beide gleich alt, kein Wasser innen?";
 "tip.fender.1" = "Lack im Gegenlicht – Wellen, anderer Farbton als die Tür?";
 "tip.fender.2" = "Spalt Haube – Kotflügel überall gleich breit?";
-"tip.fender.3" = "Radlauf innen – Rostblasen, frischer Unterbodenschutz?";
+"tip.fender.3" = "Radlauf innen – Rostblasen, frischer Unterboden\U00ADschutz?";
 "tip.side.1" = "Türen: gleicher Farbton, Spalten gleich breit?";
 "tip.side.2" = "Schweller unten: Rost, Dellen, Aufsetzspuren?";
 "tip.side.3" = "Lichtreflex entlang der Seite: knickt er ab, ist eine Delle da.";
-"tip.quarter.1" = "Seitenteil: Spachtel, Farbunterschied, Schleifspuren?";
+"tip.quarter.1" = "Seitenteil: Spachtel, Farb\U00ADunterschied, Schleifspuren?";
 "tip.quarter.2" = "Radlauf hinten: Rost an der Kante?";
 "tip.quarter.3" = "Tankdeckel und Rückleuchte: passen sie sauber?";
 "tip.rear.1" = "Stoßfänger hinten: Parkrempler, Risse an den Ecken?";
@@ -91,7 +91,7 @@
 "tip.tires.1" = "Profiltiefe vorn und hinten, Reifen gleichmäßig abgefahren?";
 "tip.tires.2" = "DOT-Nummer: Reifen älter als 6 Jahre?";
 "tip.tires.3" = "Bremsscheiben: tiefe Riefen, hoher Rand?";
-"tip.trunk.1" = "Reserveradmulde: Wasser, Rost, Schweißnähte?";
+"tip.trunk.1" = "Reserverad\U00ADmulde: Wasser, Rost, Schweißnähte?";
 "tip.trunk.2" = "Bodenblech hinten: gerade, keine Falten?";
 "tip.trunk.3" = "Dichtung der Klappe: rissig oder feucht?";
 "walk.station" = "Station %ld von 12";
@@ -110,7 +110,7 @@
 "scan.extra.1" = "Noch ein Foto: näher ran";
 "scan.extra.2" = "Noch ein Foto: anderer Winkel";
 "scan.extra.3" = "Noch ein Foto: Detail";
-"scan.extra.hint" = "Freiwillig. Schräglicht zeigt Dellen und Lackunterschiede am besten.";
+"scan.extra.hint" = "Freiwillig. Schräglicht zeigt Dellen und Lack\U00ADunterschiede am besten.";
 "scan.consent" = "Kennzeichen und Personen auf den Fotos werden nicht ausgewertet.";
 "scan.privacy" = "Die Fotos dieser Station gehen zur Auswertung an den KI-Dienst. Wir speichern sie nicht.";
 "scan.reject" = "Auf dem Foto ist kein Auto zu erkennen. Geh etwas zurück und fotografiere die Stelle der Station.";
@@ -178,7 +178,7 @@
 "form.miles" = "Meilen";
 "form.firstReg" = "Erstzulassung";
 "form.place" = "Ort";
-"form.vin" = "Fahrgestellnummer (FIN)";
+"form.vin" = "Fahrgestell\U00ADnummer (FIN)";
 "form.listing" = "Aus dem Inserat, für den Abgleich";
 "form.make" = "Marke";
 "form.model" = "Modell";
@@ -186,10 +186,10 @@
 "form.saveOnly" = "Nur in die Garage legen";
 "form.discard" = "Auto verwerfen";
 "form.restore" = "Wieder in die Garage";
-"vin.title" = "Fahrgestellnummer eintippen";
+"vin.title" = "Fahrgestell\U00ADnummer eintippen";
 "vin.where" = "17 Zeichen, zu finden unten an der Frontscheibe, an der B-Säule und im Fahrzeugschein (Feld E). Ohne Netz, ohne KI, gratis.";
 "vin.count" = "%ld von 17 Zeichen";
-"vin.invalid" = "Stelle %@: I, O und Q gibt es in Fahrgestellnummern nicht. Meist ist 1 oder 0 gemeint.";
+"vin.invalid" = "Stelle %@: I, O und Q gibt es in Fahrgestell\U00ADnummern nicht. Meist ist 1 oder 0 gemeint.";
 "vin.check.valid" = "Prüfziffer (Stelle 9) stimmt.";
 "vin.check.invalid" = "Prüfziffer passt nicht (erwartet %@). Tippfehler? Sonst Nummer am Auto und in den Papieren vergleichen.";
 "vin.check.notUsed" = "In Europa ist die Prüfziffer freiwillig; hier wird sie nicht genutzt. Keine Aussage.";
@@ -240,14 +240,14 @@
 "cl.drive.7" = "Danach unter das Auto sehen";
 "cl.drive.7.d" = "Nach der Fahrt: unter dem Auto keine Tropfen";
 "cl.papers" = "Unterlagen";
-"cl.papers.1" = "Fahrgestellnummer vergleichen";
+"cl.papers.1" = "Fahrgestell\U00ADnummer vergleichen";
 "cl.papers.1.d" = "Fahrzeugbrief und -schein: FIN stimmt mit dem Auto überein";
 "cl.papers.2" = "Name im Fahrzeugbrief";
 "cl.papers.2.d" = "Name im Fahrzeugbrief = Verkäufer (sonst Vollmacht)";
 "cl.papers.3" = "Serviceheft und Rechnungen";
 "cl.papers.3.d" = "Serviceheft oder Rechnungen passen zum Kilometerstand";
-"cl.papers.4" = "Hauptuntersuchung gültig";
-"cl.papers.4.d" = "Hauptuntersuchung gültig, letzter Bericht ohne erhebliche Mängel";
+"cl.papers.4" = "Haupt\U00ADuntersuchung gültig";
+"cl.papers.4.d" = "Haupt\U00ADuntersuchung gültig, letzter Bericht ohne erhebliche Mängel";
 "cl.papers.5" = "Zahnriemen und Öl belegt";
 "cl.papers.5.d" = "Zahnriemen- und Ölwechsel belegt";
 "cl.papers.6" = "Beide Schlüssel testen";
@@ -262,7 +262,7 @@
 "cl.contract.4" = "Uhrzeit der Übergabe";
 "cl.contract.4.d" = "Übergabe mit Uhrzeit (Haftung bis dahin beim Verkäufer)";
 "cl.contract.5" = "Zahlung mit Nachweis";
-"cl.contract.5.d" = "Bezahlung nachvollziehbar (Überweisung oder Quittung)";
+"cl.contract.5.d" = "Bezahlung nachvoll\U00ADziehbar (Überweisung oder Quittung)";
 "cl.contract.6" = "Ausweis des Verkäufers";
 "cl.contract.6.d" = "Ausweis des Verkäufers gesehen, Adresse notiert";
 "cl.questions" = "Fragen an den Verkäufer";
@@ -289,7 +289,7 @@
 "profile.data" = "Auf diesem iPhone: %ld Berichte, %ld Fotos";
 "profile.data.error" = "Speichern zuletzt fehlgeschlagen: %@";
 "vin.scan" = "Mit der Kamera scannen";
-"vin.scan.title" = "Fahrgestellnummer scannen";
+"vin.scan.title" = "Fahrgestell\U00ADnummer scannen";
 "vin.scan.hint" = "Kamera auf den Strichcode in der Fahrertür, das Schild unten an der Frontscheibe oder Feld E im Fahrzeugschein halten.";
 
 /* Beispiel-Bestand für Bildschirmfotos */
@@ -342,7 +342,7 @@
 "walk.unclear" = "Das letzte Foto reichte nicht: %@";
 "report.basis" = "Einschätzung der KI aus deinen Fotos, kein Gutachten. Beträge sind grobe Erfahrungswerte.";
 "report.odometer.conflict" = "Tacho %@, im Inserat %@";
-"report.odometer.hint" = "Das passt nicht zusammen. Lass dir Rechnungen und Prüfberichte mit Kilometerständen zeigen.";
+"report.odometer.hint" = "Das passt nicht zusammen. Lass dir Rechnungen und Prüfberichte mit Kilometer\U00ADständen zeigen.";
 "report.open.one" = "%ld Station noch offen";
 "report.share" = "Prüfbericht als PDF teilen";
 "pdf.km.listing" = "Kilometer laut Inserat";
@@ -373,7 +373,7 @@
 "core.onboarding.price.nofree.unknown" = "Die erste Besichtigung ist gratis. Den Preis für weitere siehst du, bevor irgendetwas abgebucht wird.";
 "core.settings.noFree" = "Die erste Besichtigung ist gratis, weitere mit Abo.";
 "core.settings.getPremium" = "Abo ansehen";
-"core.settings.delete.message" = "Gelöscht werden Autos, Berichte, Fotos, Häkchen, angefangene Eingaben, zwischengespeicherte Auswertungen, deine Antwort vom Start und die Zustimmung zur KI-Auswertung. Es bleiben Sprache, Einheit und der Vermerk, ob die Gratis-Besichtigung genutzt ist, dazu im Schlüsselbund eine zufällige Gerätekennung gegen Missbrauch. Dein Abo läuft bei Apple weiter.";
+"core.settings.delete.message" = "Gelöscht werden Autos, Berichte, Fotos, Häkchen, angefangene Eingaben, zwischengespeicherte Auswertungen, deine Antwort vom Start und die Zustimmung zur KI-Auswertung. Es bleiben Sprache, Einheit und der Vermerk, ob die Gratis-Besichtigung genutzt ist, dazu im Schlüsselbund eine zufällige Gerätekennung gegen Missbrauch. Dein Abo läuft bei Apple weiter; darum bleibt auch eine geplante Erinnerung vor Ende der Testphase.";
 "core.settings.language" = "iPhone-Sprache ändern";
 "core.paywall.restore" = "Wiederherstellen";
 "core.paywall.terms" = "Bedingungen";
@@ -391,3 +391,7 @@
 "vin.other.fix" = "Nummer berichtigen: %@";
 "vin.other.new" = "Neues Auto anlegen";
 "form.firstReg.hint" = "Die Erstzulassung konnten wir nicht lesen. Schreib sie so: 03/2016";
+"form.leave.title" = "Änderungen verwerfen?";
+"form.leave.discard" = "Verwerfen";
+"form.leave.stay" = "Weiter bearbeiten";
+"profile.data.locked" = "Deine Daten sind noch gesperrt. Entsperr das iPhone und öffne die App erneut.";

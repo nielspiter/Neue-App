@@ -130,7 +130,7 @@ Gebaut ist immer die bevorzugte Fassung (Zweig `claude/fahrzeugcheck-leitbild`, 
 ### 8 · Bezahlseite
 ![gewählt](../../docs/screenshots/Autolupe-7-bezahlseite.jpg)
 - **Nutzerziel:** ehrlich sehen, was gratis bleibt und was das Abo bringt.
-- **Warum so:** Ausführung „calm“ des Kerns: Vergleich gratis/Abo Zeile für Zeile (Besichtigungen 1 gegen ∞, alles andere in beiden), Testzeit 3 Tage klar genannt, kein Zeitdruck, kein vorausgewählter teurer Plan. Messlatte „ehrliche Bezahlseite“.
+- **Warum so:** Ausführung „calm“ des Kerns: Vergleich gratis/Abo Zeile für Zeile (Besichtigungen: eine gratis, mit Abo weitere bis zu 60 Auswertungen am Tag; alles andere in beiden), Testzeit 3 Tage klar genannt, kein Zeitdruck, kein vorausgewählter teurer Plan. Messlatte „ehrliche Bezahlseite“.
 - **Alternativen:** Kern-Ausführungen der Bezahlseite (`LayoutVariants`): besser, wenn mehr Abschlüsse nötig werden (nur nach Messung).
 - **Vorbereitet:** eine Zeile `paywall: .calm` in `Recipe.swift`.
 

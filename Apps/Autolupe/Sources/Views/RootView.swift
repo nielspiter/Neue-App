@@ -137,11 +137,16 @@ struct RootView: View {
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
         Self.didSeed = true
         DemoData.seed(into: store, partial: defaults.bool(forKey: "shotPartial"))
-        // Nur für Bildschirmfotos: `-shotOpen vin` Fahrgestellnummer, `-shotOpen walk` Rundgang des ersten Autos.
+        // Nur für Bildschirmfotos: `-shotOpen vin` Fahrgestellnummer, `-shotOpen walk` Rundgang des ersten Autos,
+        // `-shotOpen form` Angaben zum Auto.
         let open = defaults.string(forKey: "shotOpen")
-        guard open == "vin" || open == "walk" else { return }
+        guard let open, ["vin", "walk", "form"].contains(open) else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            if open == "vin" { sheet = .vin } else if let car = store.currentCar { openWalk(car.id, nil) }
+            if open == "vin" {
+                sheet = .vin
+            } else if let car = store.currentCar {
+                if open == "form" { sheet = .editCar(car) } else { openWalk(car.id, nil) }
+            }
         }
     }
 }
@@ -169,7 +174,7 @@ struct LupeTabBar: View {
                 } label: {
                     HStack(spacing: 8) {
                         Glyph(kind: .walk, size: 16)
-                        Text(startTitle).font(Lupe.font(.noteStrong)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(startTitle).lupe(.noteStrong).lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.8)
                         Spacer(minLength: 4)
                         Glyph(kind: .chevron, size: 12)
                     }
@@ -271,5 +276,10 @@ struct LupeTabBar: View {
         .buttonStyle(.plain)
         .accessibilityLabel(title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        // Bei sehr großer Schrift zeigt die Leiste nur Zeichen; gedrückt halten zeigt das Wort groß.
+        .accessibilityShowsLargeContentViewer {
+            Glyph(kind: glyph, size: 60)
+            Text(title)
+        }
     }
 }

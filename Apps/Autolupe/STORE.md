@@ -1,4 +1,4 @@
-# Rondaro (intern Autolupe): Store-Paket (Entwurf, Stand 18.12.2026)
+# Rondaro (intern Autolupe): Store-Paket (Entwurf, Stand 24.12.2026)
 
 Inhalt: Regeln, Store-Text in acht Sprachen (Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski),
 Abo-Angaben (Vorschlag), App-Datenschutz (Vorschlag), Store-Bilder, Hinweise für die Apple-Prüfung, offene Punkte.
@@ -12,7 +12,7 @@ Regeln für diesen Text:
   durch eine Werkstatt oder einen Sachverständigen ersetzt (DE wörtlich: „ersetzt keine Prüfung durch eine Werkstatt oder einen
   Sachverständigen“). Nie „Gutachten“, „zertifiziert“, „garantiert unfallfrei“ o. ä. als Zusage.
 - KI-Ergebnisse sind **Schätzungen**: Sicherheitsstufe, Begründung, „geschätzte“ Verhandlungsspanne. Keine Preis- oder Wertzusage.
-- Datenschutz nie pauschal („alles bleibt auf dem iPhone“): Autos, Berichte und Notizen werden nur auf dem iPhone gespeichert.
+- Datenschutz nie pauschal („alles bleibt auf dem iPhone“): Autos und Berichte werden nur auf dem iPhone gespeichert.
   Zur Auswertung gehen die Fotos der Stationen (dazu, falls eingetragen, Modell, Erstzulassung, Kilometerstand und Verkäufertyp)
   über einen Vermittlungsserver an einen KI-Dienst. Wir speichern sie nicht; der Dienst kann Anfragen kurz vorhalten. Kein Konto.
 - Keine Konkurrenten- oder Markennamen (Richtlinie 2.3.7), **keine Automarken in Stichwörtern**, keine festen Euro-Beträge im
@@ -40,7 +40,7 @@ Den Store-Namen legt der Inhaber in App Store Connect fest (Markenprüfung „Ro
 
 **Stichwörter (100):** fin,fahrgestellnummer,vin,besichtigung,probefahrt,kaufvertrag,checkliste,unfall,rost,lack,verhandeln
 
-**Beschreibung (2184):**
+**Beschreibung (2209):**
 
 Rondaro begleitet dich bei der Besichtigung eines Gebrauchtwagens: Du gehst einmal ums Auto, fotografierst zwölf Stationen und bekommst einen sachlichen Prüfbericht – bevor du kaufst.
 
@@ -68,10 +68,10 @@ WICHTIG
 Der Prüfbericht ist eine Einschätzung aus Fotos, kein Gutachten und keine Garantie. Er ersetzt keine Prüfung durch eine Werkstatt oder einen Sachverständigen. Verborgene Schäden sieht nur eine Werkstatt auf der Hebebühne. Alle KI-Ergebnisse sind Schätzungen.
 
 DEINE DATEN
-Kein Konto nötig. Autos, Berichte und Notizen werden nur auf deinem iPhone gespeichert. Zur Auswertung gehen nur die Fotos der Stationen (und, falls eingetragen, Modell, Erstzulassung, Kilometerstand und Verkäufertyp) über einen Vermittlungsserver an einen KI-Dienst. Wir speichern sie nicht; der Dienst kann Anfragen kurz vorhalten. Kennzeichen und Personen auf den Fotos werden nicht ausgewertet.
+Kein Konto nötig. Autos und Berichte werden nur auf deinem iPhone gespeichert. Zur Auswertung gehen nur die Fotos der Stationen (und, falls eingetragen, Modell, Erstzulassung, Kilometerstand und Verkäufertyp) über einen Vermittlungsserver an einen KI-Dienst. Wir speichern sie nicht; der Dienst kann Anfragen kurz vorhalten. Kennzeichen und Personen auf den Fotos werden nicht ausgewertet.
 
 GRATIS UND ABO
-Immer gratis: eine vollständige Besichtigung, Fahrgestellnummer entschlüsseln, Checklisten, Vergleich und gespeicherte Berichte. Weitere Rundgänge mit Foto-Auswertung gibt es im Monats- oder Jahresabo, mit 3 Tagen Testzeit. Das Abo verlängert sich automatisch, wenn du es nicht mindestens 24 Stunden vor Ablauf in den Einstellungen deines Apple-Kontos kündigst.
+Immer gratis: eine vollständige Besichtigung, Fahrgestellnummer entschlüsseln, Checklisten, Vergleich und gespeicherte Berichte. Weitere Rundgänge mit Foto-Auswertung gibt es im Monats- oder Jahresabo, mit 3 Tagen Testzeit und bis zu 60 Auswertungen am Tag. Das Abo verlängert sich automatisch, wenn du es nicht mindestens 24 Stunden vor Ablauf in den Einstellungen deines Apple-Kontos kündigst.
 
 **Neu in dieser Version (193):** Erste Version: Rundgang mit 12 Stationen, Prüfbericht mit Sicherheitsstufe und Begründung, Fahrgestellnummer offline entschlüsseln, Vergleich von bis zu 3 Autos, Checklisten und PDF zum Teilen.
 
@@ -85,7 +85,7 @@ Immer gratis: eine vollständige Besichtigung, Fahrgestellnummer entschlüsseln,
 
 **Keywords (96):** vin,decoder,pre-purchase,checklist,testdrive,vehicle,rust,dent,paint,bodywork,negotiate,mechanic
 
-**Description (2071):**
+**Description (2092):**
 
 Rondaro is at your side when you look at a used car: walk once around it, photograph twelve stations and get a factual inspection report – before you buy.
 
@@ -113,10 +113,10 @@ IMPORTANT
 The report is an assessment from photos – not an expert appraisal and no guarantee. It does not replace an inspection by a workshop or a qualified expert. Hidden damage can only be seen by a workshop on a lift. All AI results are estimates.
 
 YOUR DATA
-No account needed. Cars, reports and notes are stored only on your iPhone. For the analysis, only the station photos (and, if entered, model, first registration, mileage and seller type) are sent through a relay server to an AI service. We do not store them; the service may keep requests briefly. Number plates and people in the photos are not analysed.
+No account needed. Cars and reports are stored only on your iPhone. For the analysis, only the station photos (and, if entered, model, first registration, mileage and seller type) are sent through a relay server to an AI service. We do not store them; the service may keep requests briefly. Number plates and people in the photos are not analysed.
 
 FREE AND SUBSCRIPTION
-Always free: one complete inspection, VIN decoding, checklists, comparison and saved reports. More inspections with photo analysis are available with a monthly or yearly subscription, with a 3-day free trial. The subscription renews automatically unless you cancel it in your Apple account settings at least 24 hours before the end of the current period.
+Always free: one complete inspection, VIN decoding, checklists, comparison and saved reports. More inspections with photo analysis are available with a monthly or yearly subscription, with a 3-day free trial and up to 60 analyses a day. The subscription renews automatically unless you cancel it in your Apple account settings at least 24 hours before the end of the current period.
 
 **What's New (158):** First release: walk-around with 12 stations, report with confidence level and reasons, offline VIN decoding, compare up to 3 cars, checklists and PDF sharing.
 
@@ -130,7 +130,7 @@ Always free: one complete inspection, VIN decoding, checklists, comparison and s
 
 **Mots-clés (100) :** vin,décodeur,essai,checklist,contrat,achat,auto,rouille,carrosserie,peinture,négocier,garage,vendeur
 
-**Description (2348) :**
+**Description (2373) :**
 
 Rondaro vous accompagne lors de la visite d’une voiture d’occasion : faites une fois le tour, photographiez douze postes et obtenez un rapport d’inspection factuel – avant d’acheter.
 
@@ -158,10 +158,10 @@ IMPORTANT
 Le rapport est une estimation à partir de photos, pas une expertise ni une garantie. Il ne remplace pas le contrôle par un garage ou un expert automobile. Seul un garage sur pont voit les dégâts cachés. Tous les résultats de l’IA sont des estimations.
 
 VOS DONNÉES
-Aucun compte nécessaire. Voitures, rapports et notes sont enregistrés uniquement sur votre iPhone. Pour l’analyse, seules les photos des postes (et, si vous les avez saisis, modèle, première immatriculation, kilométrage et type de vendeur) passent par un serveur relais vers un service d’IA. Nous ne les conservons pas ; le service peut garder brièvement les demandes. Les plaques et les personnes sur les photos ne sont pas analysées.
+Aucun compte nécessaire. Voitures et rapports sont enregistrés uniquement sur votre iPhone. Pour l’analyse, seules les photos des postes (et, si vous les avez saisis, modèle, première immatriculation, kilométrage et type de vendeur) passent par un serveur relais vers un service d’IA. Nous ne les conservons pas ; le service peut garder brièvement les demandes. Les plaques et les personnes sur les photos ne sont pas analysées.
 
 GRATUIT ET ABONNEMENT
-Toujours gratuit : une inspection complète, le décodage du VIN, les listes, la comparaison et les rapports enregistrés. Pour d’autres inspections avec analyse photo : abonnement mensuel ou annuel, avec 3 jours d’essai gratuit. L’abonnement se renouvelle automatiquement, sauf résiliation dans les réglages de votre compte Apple au moins 24 heures avant la fin de la période en cours.
+Toujours gratuit : une inspection complète, le décodage du VIN, les listes, la comparaison et les rapports enregistrés. Pour d’autres inspections avec analyse photo : abonnement mensuel ou annuel, avec 3 jours d’essai gratuit et jusqu’à 60 analyses par jour. L’abonnement se renouvelle automatiquement, sauf résiliation dans les réglages de votre compte Apple au moins 24 heures avant la fin de la période en cours.
 
 **Nouveautés (164) :** Première version : tour de 12 postes, rapport avec niveau de certitude et justification, VIN décodé hors ligne, comparaison de 3 voitures, listes et partage en PDF.
 
@@ -175,7 +175,7 @@ Toujours gratuit : une inspection complète, le décodage du VIN, les listes, la
 
 **Palabras clave (100):** vin,bastidor,segunda,mano,ocasión,prueba,checklist,contrato,compraventa,óxido,chapa,pintura,negociar
 
-**Descripción (2240):**
+**Descripción (2268):**
 
 Rondaro te acompaña cuando vas a ver un coche de segunda mano: das una vuelta alrededor, fotografías doce puntos y recibes un informe objetivo – antes de comprar.
 
@@ -203,10 +203,10 @@ IMPORTANTE
 El informe es una valoración a partir de fotos, no es un peritaje ni una garantía. No sustituye la revisión de un taller o de un perito. Los daños ocultos solo los ve un taller con elevador. Todos los resultados de la IA son estimaciones.
 
 TUS DATOS
-No necesitas cuenta. Coches, informes y notas se guardan solo en tu iPhone. Para el análisis solo se envían las fotos de los puntos (y, si los has introducido, modelo, primera matriculación, kilometraje y tipo de vendedor) a través de un servidor intermediario a un servicio de IA. Nosotros no las guardamos; el servicio puede conservar las solicitudes por poco tiempo. Las matrículas y las personas de las fotos no se analizan.
+No necesitas cuenta. Los coches y los informes se guardan solo en tu iPhone. Para el análisis solo se envían las fotos de los puntos (y, si los has introducido, modelo, primera matriculación, kilometraje y tipo de vendedor) a través de un servidor intermediario a un servicio de IA. Nosotros no las guardamos; el servicio puede conservar las solicitudes por poco tiempo. Las matrículas y las personas de las fotos no se analizan.
 
 GRATIS Y SUSCRIPCIÓN
-Siempre gratis: una inspección completa, el VIN, las listas, la comparación y los informes guardados. Para más inspecciones con análisis de fotos hay una suscripción mensual o anual, con 3 días de prueba gratis. La suscripción se renueva automáticamente, salvo que la canceles en los ajustes de tu cuenta de Apple al menos 24 horas antes del final del periodo en curso.
+Siempre gratis: una inspección completa, el VIN, las listas, la comparación y los informes guardados. Para más inspecciones con análisis de fotos hay una suscripción mensual o anual, con 3 días de prueba gratis y hasta 60 análisis al día. La suscripción se renueva automáticamente, salvo que la canceles en los ajustes de tu cuenta de Apple al menos 24 horas antes del final del periodo en curso.
 
 **Novedades (159):** Primera versión: vuelta de 12 puntos, informe con nivel de certeza y motivo, VIN descifrado sin conexión, comparar hasta 3 coches, listas y PDF para compartir.
 
@@ -220,7 +220,7 @@ Siempre gratis: una inspección completa, el VIN, las listas, la comparación y 
 
 **Parole chiave (99):** telaio,vin,decodifica,ispezione,prova,checklist,contratto,compravendita,ruggine,carrozzeria,vernice
 
-**Descrizione (2224):**
+**Descrizione (2248):**
 
 Rondaro ti accompagna quando vai a vedere un'auto usata: fai un giro intorno, fotografi dodici punti e ricevi un rapporto concreto – prima di comprare.
 
@@ -248,10 +248,10 @@ IMPORTANTE
 Il rapporto è una valutazione da foto, non è una perizia né una garanzia. Non sostituisce il controllo di un'officina o di un perito. I danni nascosti li vede solo un'officina sul ponte. Tutti i risultati dell'IA sono stime.
 
 I TUOI DATI
-Nessun account necessario. Auto, rapporti e note vengono salvati solo sul tuo iPhone. Per l'analisi vengono inviate solo le foto dei punti (e, se inseriti, modello, prima immatricolazione, chilometraggio e tipo di venditore) tramite un server intermedio a un servizio di IA. Noi non le salviamo; il servizio può conservare le richieste per breve tempo. Targhe e persone nelle foto non vengono analizzate.
+Nessun account necessario. Auto e rapporti vengono salvati solo sul tuo iPhone. Per l'analisi vengono inviate solo le foto dei punti (e, se inseriti, modello, prima immatricolazione, chilometraggio e tipo di venditore) tramite un server intermedio a un servizio di IA. Noi non le salviamo; il servizio può conservare le richieste per breve tempo. Targhe e persone nelle foto non vengono analizzate.
 
 GRATIS E ABBONAMENTO
-Sempre gratis: un'ispezione completa, il numero di telaio, le checklist, il confronto e i rapporti salvati. Per altre ispezioni con analisi delle foto c'è l'abbonamento mensile o annuale, con 3 giorni di prova gratuita. L'abbonamento si rinnova automaticamente, salvo disdetta nelle impostazioni del tuo account Apple almeno 24 ore prima della fine del periodo in corso.
+Sempre gratis: un'ispezione completa, il numero di telaio, le checklist, il confronto e i rapporti salvati. Per altre ispezioni con analisi delle foto c'è l'abbonamento mensile o annuale, con 3 giorni di prova gratuita e fino a 60 analisi al giorno. L'abbonamento si rinnova automaticamente, salvo disdetta nelle impostazioni del tuo account Apple almeno 24 ore prima della fine del periodo in corso.
 
 **Novità (177):** Prima versione: giro di 12 punti, rapporto con livello di certezza e motivazione, numero di telaio decodificato offline, confronto fino a 3 auto, checklist e PDF da condividere.
 
@@ -265,7 +265,7 @@ Sempre gratis: un'ispezione completa, il numero di telaio, le checklist, il conf
 
 **Palavras-chave (94):** vin,chassi,descodificar,segunda,mão,checklist,contrato,ferrugem,chapa,pintura,negociar,oficina
 
-**Descrição (2166):**
+**Descrição (2185):**
 
 O Rondaro acompanha-o quando vai ver um carro em segunda mão: dá uma volta ao carro, fotografa doze pontos e recebe um relatório de inspeção objetivo – antes de comprar.
 
@@ -293,10 +293,10 @@ IMPORTANTE
 O relatório é uma avaliação a partir de fotos, não é uma peritagem nem uma garantia. Não substitui a verificação por uma oficina ou um perito. Danos ocultos só uma oficina com elevador vê. Todos os resultados da IA são estimativas.
 
 OS SEUS DADOS
-Não é preciso conta. Carros, relatórios e notas ficam guardados apenas no seu iPhone. Para a análise, só as fotos dos pontos (e, se os indicou, modelo, primeira matrícula, quilometragem e tipo de vendedor) são enviadas através de um servidor intermediário para um serviço de IA. Nós não as guardamos; o serviço pode conservar os pedidos por pouco tempo. Matrículas e pessoas nas fotos não são analisadas.
+Não é preciso conta. Carros e relatórios ficam guardados apenas no seu iPhone. Para a análise, só as fotos dos pontos (e, se os indicou, modelo, primeira matrícula, quilometragem e tipo de vendedor) são enviadas através de um servidor intermediário para um serviço de IA. Nós não as guardamos; o serviço pode conservar os pedidos por pouco tempo. Matrículas e pessoas nas fotos não são analisadas.
 
 GRÁTIS E SUBSCRIÇÃO
-Sempre grátis: uma inspeção completa, o VIN, as listas, a comparação e os relatórios guardados. Para mais inspeções com análise de fotos existe a subscrição mensal ou anual, com 3 dias de avaliação gratuita. A subscrição renova-se automaticamente, salvo cancelamento nas definições da sua conta Apple pelo menos 24 horas antes do fim do período em curso.
+Sempre grátis: uma inspeção completa, o VIN, as listas, a comparação e os relatórios guardados. Para mais inspeções com análise de fotos existe a subscrição mensal ou anual, com 3 dias de avaliação gratuita e até 60 análises por dia. A subscrição renova-se automaticamente, salvo cancelamento nas definições da sua conta Apple pelo menos 24 horas antes do fim do período em curso.
 
 **Novidades (164):** Primeira versão: volta de 12 pontos, relatório com nível de certeza e justificação, VIN descodificado offline, comparação até 3 carros, listas e PDF para partilhar.
 
@@ -310,7 +310,7 @@ Sempre grátis: uma inspeção completa, o VIN, as listas, a comparação e os r
 
 **Trefwoorden (100):** chassisnummer,vin,tweedehands,proefrit,checklist,koopcontract,aankoop,roest,lak,schade,onderhandelen
 
-**Beschrijving (2154):**
+**Beschrijving (2171):**
 
 Rondaro staat naast je als je een tweedehands auto gaat bekijken: loop één keer rond de auto, fotografeer twaalf punten en krijg een zakelijk keuringsrapport – voordat je koopt.
 
@@ -338,10 +338,10 @@ BELANGRIJK
 Het rapport is een inschatting uit foto's, geen expertise en geen garantie. Het vervangt geen controle door een garage of een erkend expert. Verborgen schade ziet alleen een garage op de brug. Alle AI-resultaten zijn schattingen.
 
 JOUW GEGEVENS
-Geen account nodig. Auto's, rapporten en notities worden alleen op je iPhone opgeslagen. Voor de analyse gaan alleen de foto's van de punten (en, als je ze hebt ingevuld, model, eerste toelating, kilometerstand en type verkoper) via een tussenserver naar een AI-dienst. Wij bewaren ze niet; de dienst kan aanvragen kort bewaren. Kentekens en personen op de foto's worden niet geanalyseerd.
+Geen account nodig. Auto's en rapporten worden alleen op je iPhone opgeslagen. Voor de analyse gaan alleen de foto's van de punten (en, als je ze hebt ingevuld, model, eerste toelating, kilometerstand en type verkoper) via een tussenserver naar een AI-dienst. Wij bewaren ze niet; de dienst kan aanvragen kort bewaren. Kentekens en personen op de foto's worden niet geanalyseerd.
 
 GRATIS EN ABONNEMENT
-Altijd gratis: één volledige keuring, chassisnummer ontcijferen, checklists, vergelijken en opgeslagen rapporten. Voor meer keuringen met foto-analyse is er een maand- of jaarabonnement, met 3 dagen gratis proberen. Het abonnement wordt automatisch verlengd, tenzij je het ten minste 24 uur voor het einde van de periode opzegt in de instellingen van je Apple-account.
+Altijd gratis: één volledige keuring, chassisnummer ontcijferen, checklists, vergelijken en opgeslagen rapporten. Voor meer keuringen met foto-analyse is er een maand- of jaarabonnement, met 3 dagen gratis proberen en tot 60 analyses per dag. Het abonnement wordt automatisch verlengd, tenzij je het ten minste 24 uur voor het einde van de periode opzegt in de instellingen van je Apple-account.
 
 **Nieuw in deze versie (160):** Eerste versie: ronde langs 12 punten, rapport met zekerheid en reden, chassisnummer offline ontcijferd, tot 3 auto's vergelijken, checklists en pdf om te delen.
 
@@ -355,7 +355,7 @@ Altijd gratis: één volledige keuring, chassisnummer ontcijferen, checklists, v
 
 **Słowa kluczowe (99):** vin,dekoder,samochód,oględziny,jazda,próbna,checklista,umowa,kupna,rdza,lakier,blacharka,negocjacje
 
-**Opis (2077):**
+**Opis (2092):**
 
 Rondaro towarzyszy ci przy oglądaniu używanego samochodu: obchodzisz auto dookoła, fotografujesz dwanaście punktów i dostajesz rzeczowy raport z oględzin – zanim kupisz.
 
@@ -383,10 +383,10 @@ WAŻNE
 Raport to ocena na podstawie zdjęć, a nie ekspertyza ani gwarancja. Nie zastępuje kontroli w warsztacie ani przez rzeczoznawcę. Ukryte uszkodzenia zobaczy tylko warsztat na podnośniku. Wszystkie wyniki AI są szacunkami.
 
 TWOJE DANE
-Konto nie jest potrzebne. Auta, raporty i notatki są zapisywane tylko na twoim iPhonie. Do analizy trafiają wyłącznie zdjęcia punktów (oraz, jeśli je wpiszesz, model, data pierwszej rejestracji, przebieg i typ sprzedawcy) przez serwer pośredniczący do usługi AI. My ich nie przechowujemy; usługa może krótko przechowywać zapytania. Tablice rejestracyjne i osoby na zdjęciach nie są analizowane.
+Konto nie jest potrzebne. Auta i raporty są zapisywane tylko na twoim iPhonie. Do analizy trafiają wyłącznie zdjęcia punktów (oraz, jeśli je wpiszesz, model, data pierwszej rejestracji, przebieg i typ sprzedawcy) przez serwer pośredniczący do usługi AI. My ich nie przechowujemy; usługa może krótko przechowywać zapytania. Tablice rejestracyjne i osoby na zdjęciach nie są analizowane.
 
 ZA DARMO I SUBSKRYPCJA
-Zawsze za darmo: jedne pełne oględziny, odczyt VIN, listy kontrolne, porównanie i zapisane raporty. Kolejne oględziny z analizą zdjęć w subskrypcji miesięcznej lub rocznej, z 3-dniowym bezpłatnym okresem próbnym. Subskrypcja odnawia się automatycznie, jeśli nie anulujesz jej co najmniej 24 godziny przed końcem okresu w ustawieniach konta Apple.
+Zawsze za darmo: jedne pełne oględziny, odczyt VIN, listy kontrolne, porównanie i zapisane raporty. Kolejne oględziny z analizą zdjęć w subskrypcji miesięcznej lub rocznej, z 3-dniowym bezpłatnym okresem próbnym i do 60 analiz dziennie. Subskrypcja odnawia się automatycznie, jeśli nie anulujesz jej co najmniej 24 godziny przed końcem okresu w ustawieniach konta Apple.
 
 **Co nowego (160):** Pierwsza wersja: obchód 12 punktów, raport z poziomem pewności i uzasadnieniem, odczyt VIN offline, porównanie do 3 aut, listy kontrolne i PDF do udostępnienia.
 
@@ -410,7 +410,7 @@ Passt zu `Resources/PrivacyInfo.xcprivacy` (dort nur Fotos, nicht verknüpft, ke
     **Nicht mit der Identität verknüpft.** **Nicht für Tracking.** Werden vom Vermittlungsserver (`proxy/`) nur durchgereicht
     und dort nicht gespeichert; der KI-Dienst kann Anfragen kurz vorhalten (Missbrauchserkennung).
 - **Nicht erhoben:** Kontaktdaten, Kennungen, Standort, Kaufhistorie, Nutzungsdaten, Diagnose. Kein Konto.
-  Autos, Berichte, Notizen, Checklisten und die Fahrgestellnummer bleiben auf dem Gerät (die Fahrgestellnummer wird offline
+  Autos, Berichte, Checklisten und die Fahrgestellnummer bleiben auf dem Gerät (die Fahrgestellnummer wird offline
   entschlüsselt und nicht gesendet).
 - Prüffrage (siehe Offene Punkte 3): Mit den Fotos gehen, falls eingetragen, Modell, Erstzulassungsjahr, Kilometerstand und
   Verkäufertyp mit (`scanConfig` → `context`). Vorschlag: zusätzlich *Andere Nutzerinhalte* – App-Funktionalität, nicht
@@ -445,7 +445,7 @@ the report, in the PDF footer and in the store text, and recommends a workshop i
 
 Privacy: only the station photos (plus model, first registration year, mileage and seller type if
 entered) go through our relay server to an AI service for analysis. We store nothing; the service may keep requests briefly.
-Number plates and people are not analysed. Cars, reports and notes stay on the device.
+Number plates and people are not analysed. Cars and reports stay on the device.
 
 Subscription (monthly / yearly, 3-day free trial) unlocks further inspections with photo analysis.
 Always free: one complete inspection, VIN decoding, checklists, comparison, saved reports.
