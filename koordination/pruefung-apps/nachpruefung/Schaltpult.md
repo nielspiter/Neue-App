@@ -353,3 +353,79 @@ Lösung: sechste Zeile „Google TV“, darunter 15 pt #5C6080 „z. B. TCL, His
 **D6 – Umbrüche bei großer Schrift (55, 58)**
 Stört: „LG ·“ und „· 2023“ mit Trennpunkt am Zeilenrand; „Zapuno / Voll ansehen“ reißt den Namen auseinander.
 Lösung: ab der ersten Bedienungshilfe-Größe Marke, Modell und Jahr je eigene Zeile ohne Punkt; „Zapuno Voll“ mit festem Leerzeichen. Abnahme: 55 ohne Punkt am Zeilenrand; 58 bricht nach „Voll“.
+
+
+# Schaltpult (Zapuno) – Funktionsprüfung Runde 7, 24.12.
+**Urteil: bestanden. Nichts Mittleres oder Schwereres offen.** Q1–Q7 sind behoben. Neu: 8 niedrige Punkte; R1 und R2 müssen vor dem Einreichen weg.
+
+**Stand:** 3091107f7; danach in App, Kern, Proxy und Netzseiten kein Unterschied. Lauf 51457986318 selbst nachgesehen: grün, 134 Tests, 0 Fehler. Prüfstand a08088416: App-Ordner, Kern und Proxy gleich 3091107f7; anders nur `ci.yml`, `screenshots.yml`, `aktive_apps.txt`. Geprüft an Quelltext, Tests, Protokoll und 14 Fotos. Pfade ab `Apps/Schaltpult/Sources/`.
+
+## Q1–Q7
+- **Q1 behoben:** `ai.1`, `label.privacy`, Kamera-Abfrage und `ds.sent.1` nennen in 8 Sprachen Foto, Sprache, Land und Kennung; `STORE.md` ebenso, Netzseite in de/en. Alle sagen, dass der KI-Dienst das Foto kurz vorhalten kann. Fotos 30, 30a.
+- **Q2 behoben** (`TV/Store.swift:308-312`: „Einen Moment“). **Q3 behoben** (`TV/Clients.swift:119-122,325,333`, `AndroidTV.swift:639,648`, `Store.swift:344`), Rest siehe R3.
+- **Q4 behoben** (`Store.swift:173-174,205,215`). **Q5 behoben** (`Store.swift:701,707`, `CheckView.swift:16`). **Q7 behoben** (Fotos 44, 85).
+- **Q6 behoben** (`MeView.swift:177-206`, `AndroidTV.swift:304`, `ds.device.1-5`), kleiner Rest siehe R4 und R5.
+
+## Offen, alles niedrig
+- **R1 Ladentext: Der Untertitel sagt „ohne Abo“, es gibt aber ein Jahresabo** (`STORE.md:30`, ebenso FR, ES, IT, PT, NL, PL in `:80-85`; Englisch stimmt: „no weekly fee“). Älter als diese Runde, noch nicht veröffentlicht. · Lösung: „Ehrlich, ohne Wochenabo“ in allen sieben Sprachen, höchstens 30 Zeichen.
+- **R2 Apples Datenschutz-Datei nennt keine gesammelten Daten** (`Resources/PrivacyInfo.xcprivacy:9-10` ist leer), obwohl Foto und Kennung hinausgehen und der KI-Dienst das Foto vorhalten kann. · Lösung: Foto und Geräte-Kennung eintragen (Zweck App-Funktion, kein Tracking), im App Store dieselben Angaben machen.
+- **R3 Roku, Sony: Doppelsenden bei Abriss ist nicht ausgeschlossen.** Zapuno wiederholt „Ein / Aus“ nicht. Ob iOS die Anfrage selbst wiederholt, ist offen: `testAbrissNachDemSenden` verlangt nur „mindestens eine“ Power-Taste, nicht genau eine. · Lösung: im Test genau 1 fordern; schlägt er fehl, für diese Taste eine frische Verbindung nehmen.
+- **R4 Nach „Alle Daten löschen“ bleibt eine alte Trefferliste stehen.** Steht die Suche auf „Gefunden“ oder „Nichts gefunden“ und man löscht über „Ich“, zeigt die Suche nach der Begrüßung den alten Stand und sucht nicht von selbst (`MeView.swift:177-186`, `SearchView.swift:47`). „Nochmal suchen“ hilft. · Lösung: in `deleteAll()` `connector.cancel()` und `connector.stopSearch()` aufrufen.
+- **R5 Löschen ist nicht ganz vollständig.** Kopplungs-Schlüssel aus einer früheren Installation bleiben im Schlüsselbund, weil nur die der heutigen Liste gelöscht werden (`Clients.swift:86`, `MeView.swift:178`). Auch interne Zähler des Kerns bleiben (gelungene Fotos, Bewertungsfrage; `CoreServices.swift:55,106`). · Lösung: in `LocalData.erase` alle Einträge des Dienstes `schaltpult.pairing` und die Schlüssel `core.positiveMoments`, `core.reviewAskedVersion`, `core.firstOfferShown` löschen.
+- **R6 LG, Philips: neue Adresse nach „Aus“.** Die 10-s-Frage sucht nicht unter neuer Adresse (`Store.swift:216`), „Prüfen“ auch nicht (`:670`). Dann bleibt „Keine Verbindung“, bis man eine Taste drückt oder in die App zurückkehrt; beides sucht. Keine tote Taste. · Lösung: in `check()` bei „nicht erreichbar“ einmal `lookAgain(d)` aufrufen und neu prüfen.
+- **R7 Tastatur-Seite bei ausgeschaltetem LG:** Flächen grau, aber kein Satz dazu (`KeyboardView.swift:73-78`). Nimmt der LG im Bereitschafts-WLAN den Text an, steht dort „Gesendet“ (`Store.swift:471`). · Lösung: bei `store.needsTurnOn` „Am Fernseher einschalten“ zeigen und nach dem Senden wie bei Apps nachfragen.
+- **R8 Sprachwechsel:** Elf Sätze des Kerns (Kamera-Hinweise, zwei Fehler) bleiben bis zum Neustart in der alten Sprache, auch nach dem Löschen (`Recipe.swift:36,53`, `SchaltpultApp.swift:41`; am Quelltext). Älter als diese Runde. · Lösung: `config` als berechneten Wert, beim Wechsel `CoreServices` neu anlegen.
+
+## Ein/Aus: Tabelle Zeile für Zeile gegen den Code
+- **LG, Philips:** Alle 11 Zeilen stimmen. Vor jedem „Aus“ wird gefragt, ein zweites „Aus“ geht nie hinaus. Zurück kommt das Pult durch Auskunft, durch fehlende Auskunft (spätestens nach 10 s und der Antwortzeit), durch jede andere Taste, durch einen Fehler oder die Rückkehr. Das gilt auch nach WLAN-Ausfall; Ausnahme neue Adresse: R6.
+- **Samsung, Sony, Roku, Google TV:** stimmt. „Nie eine Verbindung“ gilt nicht bei Zeitablauf: Dann sind es 3 s Pause (vom Erbauer genannt). **Beispiel:** stimmt.
+- **Restrisiko, vom Erbauer genannt:** Gibt er keine Auskunft und ist aus, wird das Pult wieder farbig; ein Druck auf „Aus“ könnte ihn dann einschalten.
+- **Hintergrund:** Die Abfrage endet (`Store.swift:215`) und beginnt nach der Rückkehr neu.
+
+## Durchgesehen, ohne Befund
+- **App-Start:** Der Name steht erst nach Annahme da, sonst der Fehlersatz; sagt der Fernseher „aus“, kein Name. **Google TV** in der Markenwahl, Tastatur beim Daumen, Adresse (Komma, falsche Zahlen, Einfügen).
+- **Löschen:** Google TV koppelt danach neu, der Ausweis entsteht neu. Die Gratis-Zahl steht ehrlich in Rückfrage, „Was Zapuno speichert“ und Netzseite.
+- **Bezahlseite:** Es gibt keinen Gratis-Test und keiner wird behauptet. Preis mit Zeitraum, automatische Verlängerung und Kündigung stehen da. **Gratisgrenze:** 1 Fernseher, 3 Schilder.
+- Ansagen, Tippflächen ab 44 pt, „Bewegung reduzieren“, größte Schrift und 320 pt: am Quelltext und auf den Fotos in Ordnung. 288 Texte in jeder der 8 Sprachen, Prüfskript ohne Fehler.
+
+## Tests
+123 → 134: 11 neue, kein Name verschwunden. Wegen des entfallenen Blatts umgeschrieben: `testAusWirktImmerWieder`, `testDruck`, `testDoppeltipp`, `testGemeldetesAusBleibtBisErWiederAnIst`, `testKeinZweitesAusInBereitschaft`. Sie prüfen weiter, dass kein zweites „Aus“ hinausgeht: berechtigt. Strenger oder erweitert: `testLangsameLeitungSendetNurEinmal`, `testBeispielGehtAusUndAn`, `testZeilenImFernseher`, `testAlleSaetzeSindDa`. `testUmschaltendeMarkeGehtNichtVersehentlichWiederAn` wartet jetzt auf die Anzeige: berechtigt, weil vorher „Einen Moment“ steht. Schwach: R3; `testAllesLoeschen` überspringt ohne Schlüsselbund still die Hauptsache.
+
+**Nur am Gerät:** LG nach „Aus“ (Auskunft, hält die Frage ihn wach?), Philips-Antwort, Löschen im Schlüsselbund mit neuer Google-TV-Kopplung, Abriss beim Roku, VoiceOver, Tastgefühl, Gleiten des Namens, echter Kauf.
+**Inhaber:** je ein echter LG, Samsung, Roku, Google TV; Name, Anschrift und E-Mail für beide Netzseiten. Rechtlich prüfen lassen: Rechtsgrundlage, Speicherdauer, Übermittlung in die USA. Danach sein Ja zum Einreichen.
+
+## Design Runde 7
+Geprüft: Übersicht aller 129 Bilder, 74 davon einzeln in voller Größe (hell, dunkel, klein, 320 pt, größte Schrift, PL/FR). Maße in pt, vom Bild abgelesen.
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+**Begründung**
+- Leicht 9: weißer Grund, drei Farben mit fester Bedeutung, keine Kartenstapel (01, 13, 33). Abzug: dunkel wirken Rosa und Gelb wie Braun und Oliv (90, 92, 93b).
+- Menschlich 9: der gezeichnete Fernseher antwortet auf jeden Druck (01, 21, 34, 35a). Schwächer ist die Bezahlseite, die zu jeder App gehören könnte (07).
+- Eigenständig 9: mit keiner anderen App des Hauses zu verwechseln; Form und Farbe sind das Zeichen.
+- Klarheit 9: Pult und Große Tasten in 2 Sekunden verstanden. Unklar nur der leere Balken bei „Aus“ (22f).
+- Handwerk 8: leere Tastenfläche (22f, 82c), verdeckte Zeile bei der Marke (68b, 60a), gestapelte Schilder in der Kamera (30a), doppelte Angabe „LG webOS · LG“ (39).
+
+**Muss bleiben:** Dreiklang Rosa/Blau/Gelb mit geraden Innenkanten (01); Fernseher als Antwortfläche samt Stumm, Lautstand und Ausgeh-Linie (21, 35a, 22a); „Prüfen“ an der Stelle von OK (06); graues Pult ohne Verbindung; Ziffernblock im selben Umriss (33); Beschriftung unter jedem Zeichen; Pult mit größter Schrift auf 320 pt (81a, 82a); ruhige Prüfliste (12, 32); „Akzeptieren“ im Fernseher (09).
+
+## Aufgaben nach Wirkung
+### Schaltpult-D1 – Leerer Balken bei ausgeschaltetem Fernseher (22f, 22d, 22e, 50b, 82c; Pult 22c, 50a, 82b, 93a)
+Stört: Unten steht ein 381 × 94 großer grauer Balken ohne Inhalt, wie ein Ladefehler. Der wichtige Satz steht klein oben. Im Pult fehlt OK, der Kreis hat ein Loch. Lösung: Balken bleibt gleich groß, ohne Füllung, Rand 1 pt #C9CCDD, nicht tippbar; darin mittig „Am Fernseher einschalten“, 20 pt halbfett, #14172E (dunkel #F2F3FA), höchstens 2 Zeilen. Oben neben dem Fernseher steht wieder „Wohnzimmer“; auf 320 pt entfällt die Zeile unter dem Kopf. Im Pult bleibt der OK-Kreis in voller Größe stehen: #DFE2EE mit „OK“ in #5B6080 (dunkel #2A2D45 / #A5A8CC), nicht tippbar.
+Abnahme: Auf 22f und 82c keine Fläche ohne Inhalt, der Satz genau einmal im Bild; auf 22c ist OK grau sichtbar.
+### Schaltpult-D2 – Dunkel: Braun und Oliv statt Rosa und Gelb (90, 90a, 91, 92, 93b)
+Stört: Die Flächen lesen sich als Erdtöne, die Frische der hellen Fassung ist weg. Lösung: Senderfläche #4A2233, Tonfläche #3D3500; Schrift und Zeichen darauf #FFB3A8 und #FFDC4A. Blau #1F2A52 und Grund bleiben. Fernseher bei „ARD“: Fläche voll #FF9F93, Schrift #14172E, damit er als einziger leuchtet; bei Stumm entsprechend #FFD43B.
+Abnahme: Auf 90 ist links klar Beere, rechts klar Gelb zu sehen, der Fernseher ist die hellste Farbfläche nach OK. Kontrast aller Beschriftungen mindestens 4,5 : 1.
+### Schaltpult-D3 – Markenzeichen in die Geräteliste: jeder Fernseher ist ein Fernseher (04, 27, 27a, 55, 96)
+Stört: Ausgerechnet dort, wo es um Fernseher geht, fehlt der gezeichnete Fernseher; übrig ist eine gewöhnliche Liste mit Haken. Lösung: Links in jeder Zeile der Fernseher, 64 × 48, Strich 2 pt, Füße wie im Pult. Gewählt: Inhalt live wie im Pult („ARD“, „Aus“, Stumm). Nicht gewählt: Umriss #5B6080 mit grauem Dreiklang, keine behauptete Verbindung. Text beginnt 16 pt daneben; „…“ und hellblaue Fläche bleiben. Haken 16 pt rechts vor „…“. Beim Wechsel wandert die hellblaue Fläche in 0,25 s zur neuen Zeile, deren Fernseher wird farbig (bei „Bewegung reduzieren“ ohne Fahrt). „Fernseher hinzufügen“: gleicher Umriss gestrichelt mit blauem Plus. Größte Schrift: Fernseher über dem Text.
+Abnahme: Auf 04 zwei Fernseher, genau einer farbig, darunter der gestrichelte; kein Text abgeschnitten auf 55.
+### Schaltpult-D4 – Bezahlseite ohne eigenes Gesicht (07, 69, 73, 77, 97)
+Stört: Nur Text und zwei Kapseln; die beiden Nutzenzeilen stehen lose untereinander, der Hauptnutzen „mehrere Fernseher“ wird nicht gezeigt. Lösung: Zwischen Schließen und Titel drei Fernseher in einer Reihe, linksbündig bei 25 pt, je 72 × 54, Abstand 12, Schirme voll Rosa #FFB3A8, Blau #2F55F0, Gelb #FFDC64, ohne Text. Vor beide Nutzenzeilen ein blauer Haken 16 pt, Textabstand 12, Zeilenabstand 12. Preise, Hinweise und Knopf bleiben unverändert. Bei größter Schrift und auf 320 pt entfällt die Reihe.
+Abnahme: Auf 07 erkennt man ohne Lesen „mehrere Fernseher“; beide Preise und der Knopf ohne Scrollen sichtbar, auch auf 69.
+### Schaltpult-D5 – „Weiß ich nicht“ verschwindet (68b, 60a; 29)
+Stört: Der Rettungsweg ist auf dem kleinen Gerät halb ausgeblendet, bei größter Schrift ganz weg, weil der Preishinweis fest unten steht (dort vier Zeilen). Auf 29 klebt zudem der Zusatz bei „Google TV“ an der Trennlinie. Lösung: Preishinweis ans Ende der scrollenden Liste, 24 pt unter der letzten Zeile, nicht mehr fest. Auf kleinen Geräten Zeilenhöhe 54 statt 62. Bei größter Schrift „Weiß ich nicht“ als erste Zeile. „Google TV“: 10 pt Luft oben und unten.
+Abnahme: Auf 68b ist „Typenschild fotografieren“ voll lesbar; auf 60a ist „Weiß ich nicht“ ohne Scrollen zu sehen.
+### Schaltpult-D6 – Kamera: vier Schilder, aber kein Ziel (30a)
+Stört: Drei schwarze Schilder übereinander und eins unten decken das Bild zu; nirgends sieht man, wie das Typenschild liegen soll. Lösung: Oben nur Schließen und „Noch 3 gratis“. Titelschild entfällt. In der Mitte ein Rahmen in Fernseher-Form (342 × 210, Ecken 32, Strich 3 pt Weiß, zwei Füße), außen 35 % Schwarz. Darunter ein Schild: „Typenschild in den Rahmen, leicht schräg halten“, 15 pt. Datenschutzhinweis unten bleibt.
+Abnahme: Auf 30a genau ein Anleitungsschild, der Rahmen ist als Fernseher erkennbar und das Schild darin vollständig frei.
