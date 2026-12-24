@@ -109,6 +109,8 @@ struct AIConsentView: View {
                 Image(systemName: "xmark")
                     .font(.body.weight(.bold))
                     .foregroundStyle(Color.readableSecondary)
+                    // Das Kreuz wächst nur so weit, wie es in den Kreis passt.
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .frame(width: 44, height: 44)
                     .background(.thinMaterial, in: Circle())
             }
