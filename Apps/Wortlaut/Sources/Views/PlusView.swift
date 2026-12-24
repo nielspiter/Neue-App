@@ -134,6 +134,7 @@ struct PlusView: View {
             Image(systemName: "xmark")
                 .font(.body.weight(.semibold))
                 .foregroundStyle(P.ink)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .frame(width: 44, height: 44, alignment: .leading)
                 .contentShape(Rectangle())
         }
@@ -158,7 +159,9 @@ struct PlusView: View {
             Image(systemName: symbol)
                 .font(.body.weight(.medium))
                 .foregroundStyle(P.brick)
-                .frame(width: 26, alignment: .leading)
+                // Das Zeichen ist Schmuck: Es wächst nur so weit, dass es nie auf dem Text liegt.
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                .frame(width: 30, alignment: .leading)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(AppRecipe.Typo.gantari(18, .semibold, relativeTo: .headline)).foregroundStyle(P.ink)
@@ -211,6 +214,7 @@ struct PlusView: View {
                     Text(plan.priceLine).font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(P.ink)
                     if let perMonth = plan.perMonth {
                         Text(T("plus.equals", perMonth)).font(.footnote).monospacedDigit().foregroundStyle(P.muted)
+                            .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
                     }
                 }
             }

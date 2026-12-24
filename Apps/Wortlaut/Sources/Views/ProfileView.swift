@@ -60,12 +60,11 @@ struct ProfileView: View {
                             }
                         } else {
                             HStack(spacing: 8) {
-                                Label(T("me.language"), systemImage: "mic").minimumScaleFactor(0.7)
+                                Label(T("me.language"), systemImage: "mic")
                                 Spacer(minLength: 0)
                                 Text(Self.shortLanguageName(languageBinding.wrappedValue)).foregroundStyle(P.muted)
-                                    .fixedSize()
+                                    .lineLimit(1).fixedSize()
                             }
-                            .lineLimit(1)
                         }
                     }
                     NavigationLink {

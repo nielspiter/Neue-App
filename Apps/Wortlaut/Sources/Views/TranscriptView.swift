@@ -123,7 +123,9 @@ struct TranscriptView: View {
             SpeakerPicker(segment: segment, known: knownSpeakers) { name, scope in
                 save(SpeakerScope.assign(name, to: segment.id, scope: scope, in: segments))
             }
-            .presentationDetents([.medium])
+            // Hoch genug für alle Zeilen, undurchsichtig, damit der Aufnahmeknopf nicht durchscheint.
+            .presentationDetents([.fraction(0.65), .large])
+            .presentationBackground(P.paper)
         }
         .sheet(item: $editing) { segment in
             EditSegmentView(text: segment.text) { text in correct(segment, text: text) } onDelete: { remove(segment) }
