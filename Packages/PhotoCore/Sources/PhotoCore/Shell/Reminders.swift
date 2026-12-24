@@ -63,9 +63,14 @@ public enum Reminders {
         content.title = title
         content.body = body
         content.sound = .default
-        let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
-        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: onceComponents(date), repeats: false)
         try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+    }
+
+    /// Mit Sekunden: Ohne sie rutscht „in 2 Sekunden“ auf den Anfang der laufenden Minute, also in die Vergangenheit,
+    /// und die Mitteilung kommt nie.
+    static func onceComponents(_ date: Date, calendar: Calendar = .current) -> DateComponents {
+        calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
     }
 
     /// Einmalig in einigen Tagen zur angegebenen Stunde (z. B. Kontrollfoto in 3 Tagen um 18 Uhr).
@@ -80,13 +85,17 @@ public enum Reminders {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
     }
 
-    /// Erinnerung einen Tag vor Ende des Gratis-Tests (so wie auf der Bezahlseite versprochen).
+    /// An welchem Tag des Gratis-Tests die Erinnerung kommt: zwei Tage vor dem Ende. Apple verlangt die Kündigung
+    /// spätestens 24 Stunden vorher; einen Tag vorher wäre die Mitteilung zu spät gekommen. Bei zwei Tagen Test bleibt Tag 1.
+    public static func trialReminderDay(trialDays: Int) -> Int { max(trialDays - 2, 1) }
+
+    /// Erinnerung vor Ende des Gratis-Tests (an dem Tag, den die Bezahlseite nennt).
     static func scheduleTrialReminder(trialDays: Int, appName: String) async {
         guard trialDays > 1, await requestPermission() else { return }
         let content = UNMutableNotificationContent()
         content.title = appName
         content.body = L("trial.notification")
-        let seconds = TimeInterval(trialDays - 1) * 86_400
+        let seconds = TimeInterval(trialReminderDay(trialDays: trialDays)) * 86_400
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
         try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "core.trial", content: content, trigger: trigger))
     }

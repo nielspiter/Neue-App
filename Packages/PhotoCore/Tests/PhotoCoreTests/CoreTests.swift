@@ -412,6 +412,17 @@ final class PlanBadgeTests: XCTestCase {
         let yearlyOnly = PlanOffer.samples(for: SubscriptionConfig(yearlyID: "y"))
         XCTAssertNil(yearlyOnly.first?.badge)
     }
+
+    /// Monatspreis in Zahlen nur, wenn die App einen Satz dafür mitgibt; sonst bleibt der bisherige Text.
+    func testYearlyBadgeCanNameTheMonthlyPrice() {
+        XCTAssertEqual(PlanOffer.yearlyBadge(perMonth: "2,58 €", format: "%@ im Monat"), "2,58 € im Monat")
+        XCTAssertEqual(PlanOffer.yearlyBadge(perMonth: "2,58 €", format: nil), L("plan.cheaperPerMonth"))
+        XCTAssertEqual(PlanOffer.yearlyBadge(perMonth: "2,58 €", format: "ohne Platz"), L("plan.cheaperPerMonth"))
+        let config = SubscriptionConfig(yearlyID: "y", monthlyID: "m")
+        let named = PlanOffer.samples(for: config, monthlyPriceFormat: "%@ im Monat").first { $0.isYearly }?.badge ?? ""
+        XCTAssertTrue(named.hasSuffix(" im Monat"), named)
+        XCTAssertNil(PaywallContent(headline: "H", benefits: []).monthlyPriceFormat)
+    }
 }
 
 final class ProceedsTests: XCTestCase {
@@ -859,6 +870,35 @@ final class ReportPDFTests: XCTestCase {
         XCTAssertEqual(table.rows.first?[2], "1")
         XCTAssertEqual(table.rows.first?[3], "Tippfehler")
         XCTAssertEqual(ReportPDF.changeLog(for: SealedChain()).count, 3)
+    }
+}
+
+final class CoreLanguageAndReminderTests: XCTestCase {
+    func testOnceReminderKeepsSeconds() throws {
+        let soon = Date().addingTimeInterval(2)
+        let planned = try XCTUnwrap(Calendar.current.date(from: Reminders.onceComponents(soon)))
+        XCTAssertEqual(planned.timeIntervalSince(soon), 0, accuracy: 1)
+    }
+
+    /// Die Erinnerung muss kommen, solange man noch kündigen kann (Apple: spätestens 24 Stunden vor dem Ende).
+    func testTrialReminderLeavesTimeToCancel() {
+        for days in [3, 7, 14, 30] {
+            let day = Reminders.trialReminderDay(trialDays: days)
+            XCTAssertGreaterThanOrEqual(day, 1)
+            XCTAssertGreaterThan(days - day, 1, "\(days) Tage Test")
+        }
+        XCTAssertEqual(Reminders.trialReminderDay(trialDays: 7), 5)
+        XCTAssertEqual(Reminders.trialReminderDay(trialDays: 2), 1)
+    }
+
+    func testCoreTextsExistInAllEightLanguages() throws {
+        func keys(_ language: String) throws -> Set<String> {
+            let url = try XCTUnwrap(CoreText.bundle.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language), language)
+            return Set(try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String], language).keys)
+        }
+        let german = try keys("de")
+        XCTAssertGreaterThan(german.count, 100)
+        for language in ["en", "fr", "es", "it", "pt", "nl", "pl"] { XCTAssertEqual(try keys(language), german, language) }
     }
 }
 
