@@ -429,3 +429,76 @@ Abnahme: Auf 68b ist „Typenschild fotografieren“ voll lesbar; auf 60a ist �
 ### Schaltpult-D6 – Kamera: vier Schilder, aber kein Ziel (30a)
 Stört: Drei schwarze Schilder übereinander und eins unten decken das Bild zu; nirgends sieht man, wie das Typenschild liegen soll. Lösung: Oben nur Schließen und „Noch 3 gratis“. Titelschild entfällt. In der Mitte ein Rahmen in Fernseher-Form (342 × 210, Ecken 32, Strich 3 pt Weiß, zwei Füße), außen 35 % Schwarz. Darunter ein Schild: „Typenschild in den Rahmen, leicht schräg halten“, 15 pt. Datenschutzhinweis unten bleibt.
 Abnahme: Auf 30a genau ein Anleitungsschild, der Rahmen ist als Fernseher erkennbar und das Schild darin vollständig frei.
+
+
+# Schaltpult (Zapuno) – Funktionsprüfung Runde 8, 24.12.
+**Urteil: bestanden. Nichts Mittleres oder Schwereres offen.** R1–R5, R7, R8 sind behoben, R6 im Kern behoben mit zwei kleinen Resten. Neu: 5 niedrige Punkte; S1 sollte vor dem Einreichen weg.
+
+**Stand:** Programmstand c0056d0a5; der Kopf 99fd0f200 ändert nur Bilder. Lauf 51614537582 selbst nachgesehen: dritter Anlauf grün, 145 Tests, 0 Fehler, 1 übersprungen. Prüfstand 5d5ff2567: App-Ordner, Kern und Proxy gleich c0056d0a5; anders nur `ci.yml`, `screenshots.yml`, `aktive_apps.txt`. Geprüft an Quelltext, Tests, Protokoll und 35 Fotos. Pfade ab `Apps/Schaltpult/Sources/`.
+
+## R1–R8
+- **R1 behoben:** `STORE.md:30`, `:80-85`; alle sieben Untertitel ohne „ohne Abo“, höchstens 30 Zeichen (nachgezählt).
+- **R2 behoben:** `Resources/PrivacyInfo.xcprivacy:9-35` nennt Foto und Geräte-Kennung, kein Tracking. Deckt sich mit Code, Proxy (`X-Device-Id` nur für die Begrenzung) und Netzseite. Sprache und Land fehlen dort mit Begründung (`STORE.md`, Abschnitt App-Datenschutz): vertretbar, rechtlich bestätigen lassen.
+- **R3 behoben:** `testAbrissNachDemSenden` und `testEinAusGehtGenauEinmalHinaus` verlangen genau 1, für Roku und Sony, auch über eine offene Leitung.
+- **R4 behoben:** `Views/MeView.swift:211-219` beendet Suche, Kopplung und Rückfrage; danach sucht die App neu.
+- **R5 behoben, am Quelltext:** `TV/Clients.swift:92-94` löscht alle Einträge des Dienstes, `MeView.swift:194` die drei Zähler. Den Schlüsselbund hat noch kein Lauf geprüft (Test übersprungen).
+- **R6 behoben mit Rest:** `TV/Store.swift:674-680`. „Prüfen“ findet die neue Adresse. Reste: S2, S3.
+- **R7 behoben:** `Store.swift:471-481`, `Views/KeyboardView.swift:75`, Foto 13a. Der Text bleibt stehen.
+- **R8 behoben:** `Recipe.swift:37,59,67`, `SchaltpultApp.swift:40-54`. Die neuen Dienste kennen Kauf und Gratis-Zahl, bevor sie übernehmen. In der laufenden App ist der Wechsel nicht getestet.
+
+## Offen, alles niedrig
+- **S1 Nirgends steht mehr, wo das Typenschild ist.** Mit den drei Tipps entfielen „hinten am Fernseher“ und „Die alte Fernbedienung geht auch“ (`Recipe.swift:98`; in den Texten kommt „hinten“ nicht mehr vor). Es trifft gerade, wer „Weiß ich nicht“ wählt oder den Fernseher an der Wand hat. Die Funktion selbst ist da: Der Proxy liest auch die Fernbedienung (`proxy/src/recipes/schaltpult.ts:4,14`). · Lösung: ein Satz in 8 Sprachen: „Das Schild ist hinten am Fernseher. Kommen Sie nicht dran, fotografieren Sie die alte Fernbedienung.“ Dauerhaft unter dem Kameratitel (`tips` mit genau einem Eintrag). Nur auf der Zustimmungsseite reicht nicht, sie kommt einmal.
+- **S2 „Prüfen“ fragt nicht, ob der Fernseher an ist (LG, Philips).** `check()` ruft nie `askPower` auf (`Store.swift:685-689`). a) Neue Adresse und in Bereitschaft: `move` vergisst „aus“ (`:36`), das Pult wird farbig, und niemand fragt nach, bis man „Aus“ drückt oder in die App zurückkehrt. Neu durch R6. b) Bekannt aus: Die Prüfung sagt „Alles in Ordnung – das Pult ist bereit“, dahinter ist es grau. Älter als diese Runde. Kein doppeltes „Aus“, weil davor gefragt wird. · Lösung: in `check()` bei `answer == .ok` `await askPower(d)`; ist er aus, statt „Alles in Ordnung“ den Satz „Am Fernseher einschalten“ zeigen.
+- **S3 „Prüfen“ sucht oft gerade nicht.** Die Grenze von einer Suche je Minute gilt auch hier (`Store.swift:592`) und wird schon beim Öffnen der App verbraucht, auch ganz ohne WLAN (`:593`; `Discovery.swift:140` sucht dann nichts). Wer das WLAN einschaltet und gleich noch einmal prüft, liest bis zu 60 s „Er antwortet nicht“, obwohl nur die Adresse neu ist. · Lösung: ohne WLAN-Adresse `searchedAt` nicht setzen; beim Druck auf „Prüfen“ immer suchen, wenn keine Suche läuft.
+- **S4 Ladentexte wechseln die Anrede:** Italienisch „sul tuo iPhone“ neben „che vuole“, Niederländisch „uw tv“ im Werbetext, „je iPhone“ in der Beschreibung (`STORE.md`). Älter als diese Runde. · Lösung: überall die Höflichkeitsform, wie in der App.
+- **S5 `testAbrissNachDemSenden` meldet einen Hänger viermal:** Nach der ersten abgelaufenen Zeit läuft er weiter. · Lösung: `continueAfterFailure = false`, damit nur die Ursache dasteht.
+
+## Der rote Test im zweiten Anlauf
+**Kein Hinweis auf einen Fehler im Programm, sehr wahrscheinlich stockte der Mac.** Anlauf 1 ist kein Testfehler („runner lost communication“, Protokoll nicht mehr abrufbar).
+- „Genau eine Power-Taste“ (Zeile 1116) und „kein zweiter Druck“ (1121) waren auch im roten Anlauf erfüllt; rot waren nur 1113, 1124, 1131 und als Folge 1134.
+- Die App bricht Netzanfragen nach 4 s ab (`Clients.swift:102`). Hier kam 8 s lang nichts, auch nicht von einem geschlossenen Anschluss, der sonst sofort ablehnt.
+- Im selben Lauf brauchte `testPfeileStehenGleichHoch`, reine Rechnung ohne Netz, 4,95 s statt 0,014 s; alle Tests 181 s statt 123 s. Spätere Netztests liefen wieder.
+- Sende- und Netzcode sind seit 3091107f7 unverändert, im Programm wartet nirgends etwas blockierend. Ganz bewiesen ist es nicht: Das Protokoll zeigt aus der fraglichen Minute nur die Fehlerzeilen.
+
+## Durchgesehen, ohne Befund
+- **Zustände:** Liste, Pult und Tafel hängen am selben Stand; der nicht gewählte Fernseher bleibt grau (`Views/ListTV.swift:15-20`; Fotos 04–04d, 96a). OK ist bei „aus“ gesperrt, auf der Tafel steht der Satz statt der Taste (22c, 22f, 50b, 82c, 82g). Keine tote Taste gefunden. **Alte Daten:** Speicherformat unverändert. **Gratisgrenze:** unverändert 1 Fernseher, 3 Schilder; Löschen setzt sie nicht zurück.
+- **Bezahlseite:** Einmalkauf „Kein Abo“, Jahresabo „Jederzeit kündbar“; Zeitraum und Verlängerung stehen da, auch auf 320 pt (82f, 82h, 82i). Kein Widerspruch zu `STORE.md`. **Mitteilungen:** Die App nutzt keine.
+- **Bedienung:** Tippflächen ab 44 pt (kleinste neue Zeile 46), größte Schrift, 320 pt, dunkel in Ordnung; „Bewegung reduzieren“ überspringt das Wandern der Fläche. 285 Texte je Sprache, Prüfskript „Übersetzungen OK“.
+- **Tests:** 134 → 145: 11 neue, kein Name verschwunden; sie prüfen echte Regeln. `testZeichenAufFlaechen`: Änderung berechtigt. Sie folgt der Farbvorgabe, der Kontrast bleibt überall mindestens 4,5 : 1, und „hell“ wird jetzt ausdrücklich verlangt. Lücken: S2, Tausch der Kern-Dienste.
+
+**Nur am Gerät:** Schlüsselbund nach dem Löschen, LG/Philips in Bereitschaft (Text, Prüfen), Abriss beim Roku, VoiceOver, Wandern der Fläche, Sprachwechsel in der laufenden App, echter Kauf, Kamerarahmen.
+**Inhaber:** je ein echter LG, Samsung, Roku, Google TV; Name, Anschrift und E-Mail für beide Netzseiten; Datenschutz-Angaben rechtlich prüfen lassen; danach sein Ja zum Einreichen.
+
+## Design Runde 8
+Noten: leicht/modern 9 · menschlich 9 · eigenständig 9 · Klarheit 8 · Handwerk 9
+(Alle 145 Bilder auf der Übersicht gesehen, rund 80 in voller Größe geöffnet, darunter dunkel, 320 und größte Schrift.)
+- Leicht 9: weißer Grund, drei zarte Farben, ein kräftiger Punkt (OK). Keine Karten, keine Verläufe (01, 03, 07).
+- Menschlich 9: Der gezeichnete Fernseher trägt jeden Zustand: ARD, stumm, 18, Aus, Code, „Akzeptieren“ (01, 21, 35a, 09, 10).
+- Eigenständig 9: Bild und Bedienform kommen in keiner anderen App des Hauses vor.
+- Klarheit 8: Das Pult ist sofort verständlich. Gerade die Tafel für Ältere lässt in zwei Lagen im Stich: 22f (Hinweis sieht aus wie eine Taste) und 21a (stumm, ohne Weg zurück).
+- Handwerk 9: Größte Schrift, 320 und Dunkel sind sauber umgebaut, keine abgeschnittene Beschriftung (50, 52, 69b, 82a, 84, 90). Auslaufende Zeilen in 53, 56, 58, 87 sind Rollstellen, kein Mangel.
+
+## Aufgaben nach Wirkung
+**Schaltpult-D1 · Tafel ausgeschaltet** (22f, auch 22d, 22e, 50b, 70b, 82c, 82g, 93d)
+Stört: „Am Fernseher einschalten“ steht im selben Rahmen und am selben Platz wie eben noch die Taste „Aus“. Es ist das dunkelste Wort der Seite, wer es antippt, wartet vergeblich. Auf 22h ist derselbe Platz eine echte Taste („Ein“).
+Lösung: Rahmen und Fläche ganz weg, nur Text, mittig in derselben Höhe (nichts springt): „Bitte am Fernseher einschalten“, 20 pt halbfett, #12162E, dunkel #FFFFFF, bei größter Schrift zweizeilig. Nicht antippbar. „Ein“ in 22h bleibt blau gefüllt.
+Abnahme: Auf 22f, 50b, 82c und 93d steht der Satz frei auf dem Grund, ohne Linie darum.
+
+**Schaltpult-D2 · Tafel stumm** (21a)
+Stört: Nur ein kleines Zeichen im Fernseher zeigt „stumm“. Die Tafel hat keine Stumm-Taste, nichts sagt, wie der Ton zurückkommt. Das Pult löst es mit „Ton einschalten“ (21).
+Lösung: Solange stumm ist, ersetzt rechts neben dem Fernseher eine Taste „Ton einschalten“ den Raumnamen. Gleicher Platz und gleiche Größe wie „Prüfen“ in 24 (rund 228 × 58 pt), Fläche #FFD95A, Schrift #12162E 18 pt halbfett, dunkel dieselben Farben. Auf kleinen Geräten in der Zeile von „Prüfen“ (66, 84). Danach steht wieder der Raumname dort. Auch bei Gesperrt nutzbar.
+Abnahme: 21a zeigt rechts oben die gelbe Taste mit Text; alle anderen Tasten liegen unverändert wie in 02.
+
+**Schaltpult-D3 · Markenzeichen: Das Zeichen wird zum Pult** (25 nach 20)
+Chance, kein Fehler: Lachs, Blau und Gelb im Fernseher sind genau Sender, Steuerkreuz und Ton. Aus den Bildern wird das nirgends ausgesprochen. Falls es den Übergang schon gibt, entfällt die Aufgabe.
+Lösung: Nach der ersten gelungenen Verbindung (und am Ende der Begrüßung mit Beispiel) wandert der Fernseher aus der Mitte an seinen Platz im Pult. Die drei Formen treten aus dem Bildschirm und wachsen zu ihren Tasten: Lachs links, Gelb rechts, Blau zum Steuerkreuz. Danach erscheinen die Beschriftungen, im Fernseher steht wieder das kleine Zeichen. 0,7 s, ein leichter Tipp in der Hand am Ende, nur einmal je Fernseher, nie beim normalen Öffnen. Bei „Bewegung reduzieren“ nur überblenden.
+Abnahme: Zwei Zwischenbilder (30 % und 70 %): Formen außerhalb des Bildschirms auf dem Weg zu ihren Tasten; das Endbild ist gleich 20.
+
+**Schaltpult-D4 · Geräte, Suche läuft** (27a)
+Stört: Direkt unter „Wir suchen im WLAN …“ steht „Nochmal suchen“. Beides zugleich widerspricht sich.
+Lösung: Eine einzige Zeile: während der Suche Rädchen und „Wir suchen im WLAN …“, danach an derselben Stelle „Nochmal suchen“ (Zeilenhöhe 58 pt, nichts springt).
+Abnahme: 27a zeigt kein „Nochmal suchen“, 27 zeigt kein Rädchen.
+Mehr Aufgaben gibt es nicht; der Rest wäre Geschmack.
+
+## Muss unbedingt bleiben
+Aufbau des Pults mit Fernseher in der Mitte (01) · feste Farben je Aufgabe, auch dunkel (90) · Ausgehen als Linie, Punkt, „Aus“ (22a–c) · „Prüfen“/„Koppeln“ an der Stelle von OK (06, 23) · große, beschriftete Tasten der Tafel samt Sperre (02) · kleine Fernseher als Geräteliste (04) · ruhige, ehrliche Bezahlseite (07) · eigener Umbau für größte Schrift und 320.
