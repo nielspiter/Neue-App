@@ -18,6 +18,28 @@ struct Schrift: Equatable {
 
     var font: Font { .custom(face.rawValue, size: size, relativeTo: style) }
 
+    /// Größte Schrift: feste Maße statt der Hochrechnung von iOS, die etwas kleiner ausfällt.
+    private var largest: (size: CGFloat, line: CGFloat)? {
+        guard face == .text || face == .bold else { return nil }
+        switch size {
+        case 17: return (33, 40)
+        case 15: return (30, 37)
+        case 13: return (27, 34)
+        default: return nil
+        }
+    }
+
+    func font(at typeSize: DynamicTypeSize) -> Font {
+        guard typeSize >= .accessibility2, let largest else { return font }
+        return .custom(face.rawValue, fixedSize: largest.size)
+    }
+
+    /// Luft zwischen den Zeilen; `percent` ist das Wachstum durch die Textgröße.
+    func leading(at typeSize: DynamicTypeSize, percent: CGFloat) -> CGFloat {
+        guard typeSize >= .accessibility2, let largest else { return (line - size * face.natural) * percent / 100 }
+        return largest.line - largest.size * face.natural
+    }
+
     static let title = Schrift(face: .head, size: 28, line: 34, style: .largeTitle)
     static let event = Schrift(face: .head, size: 22, line: 28, style: .title2)
     static let t17 = Schrift(face: .text, size: 17, line: 22, style: .body)
@@ -35,6 +57,7 @@ struct Schrift: Equatable {
 private struct Satz: ViewModifier {
     let schrift: Schrift
     @ScaledMetric private var percent: CGFloat
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(schrift: Schrift) {
         self.schrift = schrift
@@ -42,8 +65,8 @@ private struct Satz: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        let extra = (schrift.line - schrift.size * schrift.face.natural) * percent / 100
-        content.font(schrift.font).lineSpacing(max(0, extra)).padding(.vertical, extra / 2)
+        let extra = schrift.leading(at: typeSize, percent: percent)
+        content.font(schrift.font(at: typeSize)).lineSpacing(max(0, extra)).padding(.vertical, extra / 2)
     }
 }
 
@@ -88,6 +111,21 @@ private struct TitlePlace: ViewModifier {
 extension View {
     /// Seiten ohne Zurück: Titel bei 66, auf kleinen iPhones bei 28.
     func titlePlace() -> some View { modifier(TitlePlace()) }
+}
+
+/// Deckt die Statusleiste, damit Inhalt beim Rollen nicht hinter der Uhr steht.
+private struct StatusGround: ViewModifier {
+    @Environment(\.safeTop) private var safeTop
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .top) {
+            Palette.paper.frame(height: safeTop).offset(y: -safeTop).allowsHitTesting(false).accessibilityHidden(true)
+        }
+    }
+}
+
+extension View {
+    /// Für Seiten, die ohne festen Kopf rollen.
+    func statusGround() -> some View { modifier(StatusGround()) }
 }
 
 /// Bricht den Titel ausgewogen um: so schmal, wie es ohne eine weitere Zeile geht. Die übrigen Ansichten sind die einzelnen Wörter,
@@ -240,6 +278,28 @@ struct SheetHead: View {
         }
         .padding(.top, 20)
     }
+}
+
+/// Der Kopf eines Blatts bleibt beim Rollen stehen. Bei größter Schrift rollt er mit (`HeadInScroll`), sonst bliebe zu wenig Platz.
+private struct PinnedHead: ViewModifier {
+    let head: SheetHead
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .top, spacing: 0) {
+            if !typeSize.isAccessibilitySize { head.rand().frame(maxWidth: .infinity).background(Palette.sheet) }
+        }
+    }
+}
+
+struct HeadInScroll: View {
+    let head: SheetHead
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var body: some View { if typeSize.isAccessibilitySize { head } }
+}
+
+extension View {
+    func pinnedHead(_ head: SheetHead) -> some View { modifier(PinnedHead(head: head)) }
 }
 
 private struct SheetLook: ViewModifier {

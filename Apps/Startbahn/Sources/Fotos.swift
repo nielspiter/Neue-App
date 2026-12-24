@@ -49,7 +49,7 @@ extension View {
 #if DEBUG
 extension DemoData {
     /// `-seedDemo YES` die Reise und drei vergangene Flüge, `-shotTrip <Name>` eine andere Reise, `-shotSample YES` als Beispiele,
-    /// `-shotCase <Nummer>` ein Rechte-Fall, `-shotDelay 60` verspäteter erster Flug, `-shotCancel YES` annulliert, `-shotClaimed letter|plain` gefordert.
+    /// `-shotCase <Nummer>` ein Rechte-Fall, `-shotDelay 60` verspäteter erster Flug, `-shotArrived 195` so viel später gelandet, `-shotCancel YES` annulliert, `-shotClaimed letter|plain` gefordert.
     @MainActor
     static func seedShot(into context: ModelContext) {
         let d = UserDefaults.standard
@@ -62,6 +62,7 @@ extension DemoData {
         if let first = all.filter({ $0.scheduledArrival > .now }).min(by: { $0.scheduledDeparture < $1.scheduledDeparture }) {
             let delay = d.integer(forKey: "shotDelay")
             if delay > 0 { first.setNewDeparture(first.scheduledDeparture.addingTimeInterval(TimeInterval(delay * 60))) }
+            if d.object(forKey: "shotArrived") != nil { first.setArrival(first.scheduledArrival.addingTimeInterval(TimeInterval(d.integer(forKey: "shotArrived") * 60))) }
             if d.bool(forKey: "shotCancel") { first.disruption = .cancellation }
         }
         if let claimed = d.string(forKey: "shotClaimed"), let f = all.first(where: { $0.number == "EW9581" }) {
@@ -91,7 +92,7 @@ extension DemoData {
             return [make("LH2323", "VIE", "MUC", at(1, 6, 55), 65, seat: "9C", gate: "G 12", terminal: "3", leave: 150, boarding: 40),
                     make("LH1816", "MUC", "BCN", at(1, 8, 45), 125), make("OS392", "BCN", "VIE", at(10, 16, 20), 145)]
         case "long":
-            return [make("EW9583", "PMI", "DUS", at(1, 11, 25), 155, seat: "31F", gate: "C 104", terminal: "A", leave: 135, boarding: 20),
+            return [make("EW9583", "PMI", "DUS", at(1, 11, 25), 155, seat: "31F", gate: "C 104", terminal: "A", leave: 135),
                     make("EW1122", "DUS", "EWR", at(1, 17, 5), 510), make("LH403", "EWR", "FRA", at(17, 21, 35, ny), 460)]
         case "longcity":
             let f = make("EW9583", "PMI", "FRA", at(1, 11, 25), 145, seat: "31F", gate: "C 104", terminal: "A", leave: 135, boarding: 20)

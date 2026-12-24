@@ -45,14 +45,16 @@ struct FlightDetailView: View {
             WidePass(flight: flight).padding(.top, 16)
             way
             if flight.crossesDateLine { Note(text: T("detail.localTime"), top: 24) }
-            VStack(spacing: 0) {
-                ForEach(facts, id: \.0) { fact in
-                    Row(fact.0, muted: true, stacks: true) { RowText(text: fact.1) }.accessibilityElement(children: .combine)
+            if !facts.isEmpty || FlightRightsRow.entry(flight, now: now) != nil {
+                VStack(spacing: 0) {
+                    ForEach(facts, id: \.0) { fact in
+                        Row(fact.0, muted: true, stacks: true) { RowText(text: fact.1) }.accessibilityElement(children: .combine)
+                    }
+                    FlightRightsRow(flight: flight)
+                    Line()
                 }
-                FlightRightsRow(flight: flight)
-                Line()
+                .padding(.top, 24)
             }
-            .padding(.top, 24)
             Note(text: sourceText)
             // Bei sehr großer Schrift hat das Zeichen oben zu wenig Platz: Teilen als Textknopf am Ende.
             if big {
@@ -71,7 +73,7 @@ struct FlightDetailView: View {
         let mark = Self.mark(flight, flights: flights, now: now)
         let first: Text = Text(mark.text.isEmpty ? day : day + " · ").foregroundColor(Palette.muted)
         let color: Color = mark.tone == .bad ? Palette.danger : mark.tone == .strong ? Palette.ink : Palette.muted
-        let last: Text = Text(mark.text).font(mark.tone == .plain ? Schrift.t15.font : Schrift.t15b.font).foregroundColor(color)
+        let last: Text = Text(mark.text).font((mark.tone == .plain ? Schrift.t15 : Schrift.t15b).font(at: typeSize)).foregroundColor(color)
         return (first + last).schrift(.t15).fixedSize(horizontal: false, vertical: true)
     }
 
@@ -201,6 +203,7 @@ struct FlightEditView: View {
     @State private var base: Flight.DayBase?
     @State private var draft: FlightDraft?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var zone: TimeZone? { flight.originAirport?.timeZone }
 
@@ -214,6 +217,7 @@ struct FlightEditView: View {
                     scroll.scrollTo(start, anchor: .center)
                 }
         }
+        .pinnedHead(head)
         .sheetLook()
         .sheet(item: $draft) { d in
             ManualFlightView(draft: d, step: nil, showsNumber: true) { new in
@@ -228,12 +232,7 @@ struct FlightEditView: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SheetHead(title: flight.displayNumber,
-                      sub: flight.origin + " → " + flight.destination + " · " + flight.scheduledDeparture.shortDay(in: zone), button: T("action.done")) {
-                touched = true
-                keepArrival()
-                dismiss()
-            }
+            HeadInScroll(head: head)
             newDeparture.padding(.top, 16)
             mine
             travelDay
@@ -242,6 +241,15 @@ struct FlightEditView: View {
         }
         .rand().padding(.bottom, 24)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    private var head: SheetHead {
+        SheetHead(title: flight.displayNumber,
+                  sub: flight.origin + " → " + flight.destination + " · " + flight.scheduledDeparture.shortDay(in: zone), button: T("action.done")) {
+            touched = true
+            keepArrival()
+            dismiss()
+        }
     }
 
     // MARK: Abschnitte
@@ -266,7 +274,7 @@ struct FlightEditView: View {
     /// „1 h später. Ankunft geschätzt 09:15. …“: nur was sich wirklich verschiebt.
     private var shift: some View {
         let texts = Self.shift(flight, base: base)
-        let strong: Text = Text(texts.first ?? "").font(Schrift.t15b.font)
+        let strong: Text = Text(texts.first ?? "").font(Schrift.t15b.font(at: typeSize))
         let rest: Text = Text(texts.dropFirst().map { " " + $0 }.joined())
         return (strong + rest).schrift(.t15).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
     }
@@ -468,6 +476,7 @@ struct MomentPart: View {
     var earliest = Date.distantPast
     let what: DatePickerComponents
     var color = Palette.accent
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Text(text).schrift(.t17).foregroundStyle(color)
@@ -484,6 +493,7 @@ struct MomentPart: View {
                     .opacity(0.015)
             }
             .clipped()
-            .padding(.vertical, -11)
+            // Bei größter Schrift steht sie unter der Bezeichnung und braucht ihre volle Höhe.
+            .padding(.vertical, typeSize.isAccessibilitySize ? 0 : -11)
     }
 }

@@ -18,6 +18,8 @@ struct Airport: Hashable, Identifiable, Sendable {
     var city: String { cityName(in: AppLang.current) }
 
     func cityName(in language: String) -> String { CityNames.byCode[iata]?.name(in: language) ?? baseCity }
+    /// Nur die Stadt, ohne den Namen des Flughafens dahinter („New York“ statt „New York JFK“).
+    var town: String { CityNames.byCode[iata]?.town(in: AppLang.current) ?? baseCity }
     var timeZone: TimeZone { TimeZone(identifier: timeZoneID) ?? .gmt }
     /// Gilt die EU-Verordnung 261/2004 bei Abflug hier? (EU, Island, Norwegen, Liechtenstein, Schweiz)
     var inEU261Area: Bool { Airports.eu261Countries.contains(country) }
@@ -32,9 +34,10 @@ struct CityNames: Sendable {
     static let languages = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
 
     func name(in language: String) -> String {
-        let name = names[Self.languages.firstIndex(of: language) ?? 1]
-        return suffix.isEmpty ? name : name + " " + suffix
+        suffix.isEmpty ? town(in: language) : town(in: language) + " " + suffix
     }
+
+    func town(in language: String) -> String { names[Self.languages.firstIndex(of: language) ?? 1] }
 
     static let byCode: [String: CityNames] = {
         guard let url = Bundle.main.url(forResource: "citynames", withExtension: "tsv"),

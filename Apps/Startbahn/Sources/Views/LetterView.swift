@@ -30,8 +30,7 @@ struct LetterView: View {
         ScrollViewReader { scroll in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    SheetHead(title: T("letter.title"), sub: ClaimLetter.airline(flight) + " · " + Double(amount).money() + " " + T("rights.perPerson"),
-                              button: T("action.done")) { if gap == nil { dismiss() } else { gap = nil } }
+                    HeadInScroll(head: head)
                     paper.padding(.top, 16)
                     if gap != nil { Note(text: T("letter.onlyHere")).id("note") }
                 }
@@ -48,6 +47,7 @@ struct LetterView: View {
                 }
             }
         }
+        .pinnedHead(head)
         .safeAreaInset(edge: .bottom, spacing: 0) { if gap == nil { foot } }
         .sheetLook()
         .onAppear { nav.sheetSeen = true }
@@ -58,6 +58,11 @@ struct LetterView: View {
         #if DEBUG
         .task { await openShot() }
         #endif
+    }
+
+    private var head: SheetHead {
+        SheetHead(title: T("letter.title"), sub: ClaimLetter.airline(flight) + " · " + Double(amount).money() + " " + T("rights.perPerson"),
+                  button: T("action.done")) { if gap == nil { dismiss() } else { gap = nil } }
     }
 
     private var paper: some View {

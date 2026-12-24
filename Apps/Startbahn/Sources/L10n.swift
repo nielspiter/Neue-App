@@ -72,7 +72,11 @@ extension Date {
     /// Uhrzeit mit Wochentag davor („Fr. 22:25“), wenn sie auf einen anderen Kalendertag fällt als `day`.
     func clock(in tz: TimeZone?, unless day: Date) -> String { daysAhead(of: day, in: tz) == 0 ? clock(in: tz) : weekdayClock(in: tz) }
 
-    func weekdayClock(in tz: TimeZone?) -> String { day(.dateTime.weekday(.abbreviated), in: tz) + "\u{00A0}" + clock(in: tz) }
+    /// Deutsch mit Punkt („Fr.“) wie in den Daten daneben; allein schreibt iOS ihn nicht.
+    func weekdayClock(in tz: TimeZone?) -> String {
+        let name = day(.dateTime.weekday(.abbreviated), in: tz)
+        return name + (AppLang.current == "de" && !name.hasSuffix(".") ? "." : "") + "\u{00A0}" + clock(in: tz)
+    }
 
     /// Mit Jahr, für das Schreiben an die Airline.
     func fullDay(in tz: TimeZone?) -> String { day(.dateTime.day().month(.wide).year(), in: tz) }

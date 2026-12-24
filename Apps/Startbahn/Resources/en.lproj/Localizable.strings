@@ -173,7 +173,7 @@
 "pay.fine.plain" = "%1$@ per %2$@. Renews automatically, cancel anytime in Settings.";
 "pay.reminder" = "We will remind you on day %d with a notification before the free trial ends.";
 "pay.reminder.ask" = "If you allow notifications, we will remind you on day %d before the free trial ends.";
-"pay.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
+"pay.unavailable" = "Subscriptions couldn’t be loaded right now. Check your internet connection.";
 "pay.retry" = "Try again";
 "pay.dev" = "Unlock test access (TestFlight only)";
 "pay.pending.title" = "Purchase awaiting approval";
@@ -364,7 +364,7 @@
 "scan.photoOK" = "A photo or screenshot of the boarding pass is enough.";
 "rights.possible" = "Possible from %d flights, per person";
 "rights.possible.one" = "Possible from 1 flight, per person";
-"rights.causeOpen" = "Reason still open";
+"rights.causeOpen" = "reason still open";
 "rights.byCause" = "depending on the reason, per person";
 "rights.none.title" = "Nothing open right now";
 "rights.none.sub" = "Your rights under EU 261, always free";

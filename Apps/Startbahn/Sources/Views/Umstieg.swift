@@ -128,7 +128,7 @@ struct ConnectionStrip: View {
     private var verdict: some View {
         let words = Self.words(connection)
         let color: Color = connection.buffer == .good ? Palette.accent : connection.buffer.isAlarm ? Palette.danger : Palette.ink
-        let strong: Text = Text(words.strong).font(Schrift.t15b.font).foregroundColor(color)
+        let strong: Text = Text(words.strong).font(Schrift.t15b.font(at: typeSize)).foregroundColor(color)
         let rest: Text = Text(words.rest).foregroundColor(Palette.ink)
         return (strong + rest).schrift(.t15).fixedSize(horizontal: false, vertical: true)
     }
@@ -222,7 +222,7 @@ struct ConnectionStrip: View {
     }
 
     private func pair(_ word: String, _ clock: String, _ color: Color) -> some View {
-        let strong: Text = Text(clock).font(Schrift.t15b.font)
+        let strong: Text = Text(clock).font(Schrift.t15b.font(at: typeSize))
         return (Text(word + " ") + strong).schrift(.t15).foregroundStyle(color)
     }
 

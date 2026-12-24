@@ -42,6 +42,7 @@ struct LogbookView: View {
                 .titlePlace().rand().padding(.bottom, 16)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
+            .statusGround()
             .background(Palette.paper)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { id in
@@ -49,6 +50,9 @@ struct LogbookView: View {
             }
         }
     }
+
+    /// Ohne einen einzigen geflogenen Flug gibt es kein Jahr zu wählen.
+    private var hasFlown: Bool { flights.contains { !$0.isSample && $0.isFlown(now: now) } }
 
     private var years: [Int] {
         let ys = Set(flights.filter { !$0.isSample }.map { Calendar.current.component(.year, from: $0.scheduledDeparture) })
@@ -62,13 +66,15 @@ struct LogbookView: View {
         return VStack(alignment: .leading, spacing: 2) {
             layout {
                 PageTitle(text: allYears ? T("log.titleAll") : T("log.title", String(year)))
-                Menu {
-                    Button(T("log.all")) { allYears = true }
-                    ForEach(years, id: \.self) { y in Button(String(y)) { allYears = false; year = y } }
-                } label: {
-                    ChoiceLabel(text: T("log.change"), schrift: .t17b).frame(minHeight: 44).contentShape(Rectangle()).padding(.vertical, -5)
+                if hasFlown {
+                    Menu {
+                        Button(T("log.all")) { allYears = true }
+                        ForEach(years, id: \.self) { y in Button(String(y)) { allYears = false; year = y } }
+                    } label: {
+                        ChoiceLabel(text: T("log.change"), schrift: .t17b).frame(minHeight: 44).contentShape(Rectangle()).padding(.vertical, -5)
+                    }
+                    .accessibilityIdentifier("logYear")
                 }
-                .accessibilityIdentifier("logYear")
             }
             Text(flown.isEmpty ? T("log.empty.sub") : T("log.summary", stats.flights, "\(stats.minutes / 60)\u{00A0}h")).schrift(.t15).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)

@@ -32,6 +32,7 @@ struct RightsView: View {
                 .titlePlace().rand().padding(.bottom, 16)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
+            .statusGround()
             .background(Palette.paper)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { id in
@@ -102,7 +103,7 @@ struct RightsView: View {
 
     /// Ein Satz, „Mehr“ direkt dahinter; die ganze Zeile klappt auf.
     private var legal: some View {
-        let word: Text = Text(T(more ? "action.less" : "action.more")).font(Schrift.t13b.font).foregroundColor(Palette.accent)
+        let word: Text = Text(T(more ? "action.less" : "action.more")).font(Schrift.t13b.font(at: typeSize)).foregroundColor(Palette.accent)
         return VStack(alignment: .leading, spacing: 0) {
             Button { more.toggle() } label: {
                 (Text(T("rights.short") + " ") + word).schrift(.t13).foregroundStyle(Palette.muted)
@@ -186,11 +187,15 @@ struct RightsView: View {
     }
 }
 
-/// Der volle Hinweis hinter „Mehr“.
+/// Der volle Hinweis hinter „Mehr“: die Regel, was die Frist und was ein offener Grund bedeuten.
 struct RightsExplained: View {
     var body: some View {
-        Text(T("rights.intro") + " " + T("rights.disclaimer")).schrift(.t13).foregroundStyle(Palette.muted)
-            .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("rights.intro") + " " + T("rights.disclaimer"))
+            Text(T("rights.deadline") + ": " + T("rights.deadlineNote"))
+            Text(T("rights.causeOpenText"))
+        }
+        .schrift(.t13).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -261,8 +266,7 @@ struct RightsInfo: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                SheetHead(title: flight.asksCarrier && flight.carrier == nil ? T("rights.carrierQuestion") : T("rights.yours"), sub: Self.outcome(flight) ?? "",
-                          button: T("action.done")) { dismiss() }
+                HeadInScroll(head: head)
                 if flight.asksCarrier { carrier.padding(.top, 12) }
                 Text(T("rights.intro")).schrift(.t17).foregroundStyle(Palette.ink).padding(.top, 16)
                 Text(T("rights.disclaimer")).schrift(.t15).foregroundStyle(Palette.muted).padding(.top, 12)
@@ -271,8 +275,14 @@ struct RightsInfo: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .rand().padding(.bottom, 24)
         }
+        .pinnedHead(head)
         .sheetLook()
         .presentationDetents(flight.asksCarrier ? [.large] : [.medium, .large])
+    }
+
+    private var head: SheetHead {
+        SheetHead(title: flight.asksCarrier && flight.carrier == nil ? T("rights.carrierQuestion") : T("rights.yours"), sub: Self.outcome(flight) ?? "",
+                  button: T("action.done")) { dismiss() }
     }
 
     @ViewBuilder private var carrier: some View {
@@ -336,7 +346,7 @@ struct RightsDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     head(c)
-                    if let late = c.delay, !(typeSize.isAccessibilitySize && c.question != nil) {
+                    if let late = c.delay, !typeSize.isAccessibilitySize {
                         DelayLine(minutes: late, counts: flight.delayOnRunway != nil).padding(.top, 12)
                     }
                     if let next = c.missed { missedNote(next).padding(.top, 16) }
@@ -350,7 +360,7 @@ struct RightsDetailView: View {
                         // Unter einem Textknopf schließt die Liste direkt an.
                         .padding(.top, c.action == .letter || flight.claimedAt != nil && c.amount > 0 ? 0 : 24)
                     }
-                    notes(c)
+                    Note(text: T("rights.disclaimer"))
                 }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .rand().padding(.bottom, 16)
@@ -377,9 +387,11 @@ struct RightsDetailView: View {
 
     @ViewBuilder private func head(_ c: RightsCase) -> some View {
         let zone = flight.originAirport?.timeZone
+        // Bei größter Schrift ohne Bahn: Die Verspätung steht dann in der Unterzeile.
+        let late = typeSize.isAccessibilitySize ? c.delay.map { T("rights.later", $0.hoursMinutes) } ?? "" : ""
         VStack(alignment: .leading, spacing: 0) {
             PageTitle(text: c.title)
-            DotText([flight.displayNumber.unbroken, flight.route, flight.scheduledDeparture.shortDay(in: zone), flight.sampleMark])
+            DotText([flight.displayNumber.unbroken, flight.townRoute, flight.scheduledDeparture.shortDay(in: zone), late, flight.sampleMark])
                 .schrift(.t15).foregroundStyle(Palette.muted).padding(.top, 2)
             if c.amount > 0 {
                 VStack(alignment: .leading, spacing: 2) {
@@ -398,7 +410,7 @@ struct RightsDetailView: View {
     /// Bei einer gemeinsamen Buchung zählt der letzte Flug. Ob es eine war, weiß die App nicht, darum steht die Bedingung da.
     private func missedNote(_ next: Flight) -> some View {
         let number = next.displayNumber.unbroken
-        let strong: Text = Text(T("rights.missed", number)).font(Schrift.t17b.font)
+        let strong: Text = Text(T("rights.missed", number)).font(Schrift.t17b.font(at: typeSize))
         return (strong + Text(" " + T("rights.missedText", number))).schrift(.t17).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
     }
 
@@ -493,16 +505,6 @@ struct RightsDetailView: View {
     /// „danach“ ist noch keine Antwort und steht darum im Nebentext.
     private func factValue(_ line: RightsCase.Line, _ value: String) -> some View {
         RowText(text: value, color: line == .fact(T("rights.carrierQuestion"), T("rights.later.step")) ? Palette.muted : Palette.ink)
-    }
-
-    /// Der Rechtshinweis zuerst, danach, was Frist und offener Grund bedeuten.
-    private func notes(_ c: RightsCase) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T("rights.disclaimer"))
-            if c.lines.contains(.deadline) { Text(T("rights.deadlineNote")) }
-            if RightsView.dependsOnCause(flight), c.amount > 0 { Text(T("rights.causeOpenText")) }
-        }
-        .schrift(.t13).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
     }
 
     #if DEBUG

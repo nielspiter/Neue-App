@@ -37,7 +37,7 @@ struct ManualFlightView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                SheetHead(title: title, sub: step.map { T("manual.step", $0.0, $0.1) } ?? day, button: T("action.cancel")) { dismiss() }
+                HeadInScroll(head: head)
                 if draft.fromPass {
                     Text(T("manual.fromPass")).schrift(.t15).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
                 }
@@ -48,6 +48,7 @@ struct ManualFlightView: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
         .scrollDismissesKeyboard(.interactively)
+        .pinnedHead(head)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Foot(ground: Palette.sheet) {
                 if let blocked = draft.blocked {
@@ -78,6 +79,10 @@ struct ManualFlightView: View {
         .sheet(item: $picking) { side in
             AirportPicker(title: T(side == .from ? "manual.from" : "manual.to"), code: side == .from ? $draft.from : $draft.to)
         }
+    }
+
+    private var head: SheetHead {
+        SheetHead(title: title, sub: step.map { T("manual.step", $0.0, $0.1) } ?? day, button: T("action.cancel")) { dismiss() }
     }
 
     private var route: some View {

@@ -906,6 +906,9 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(ends.to.clock, f.arrival.day(.dateTime.weekday(.abbreviated), in: tz) + "\u{00A0}09:25", "am Folgetag mit Wochentag")
         // Seit Mitternacht in New York ist der Abflug gestern.
         XCTAssertTrue(FlightsView.ends(f, now: dep.addingTimeInterval(6 * 3600)).from.clock.hasSuffix("\u{00A0}18:40"))
+        // Gelandet steht der Tag schon unter dem Titel.
+        let after = FlightsView.ends(f, now: f.arrival.addingTimeInterval(900))
+        XCTAssertEqual([after.from.clock, after.to.clock], ["18:40", "09:25"])
     }
 
     // MARK: Runde 8
@@ -1275,7 +1278,7 @@ final class WirkungTests: XCTestCase {
         let (spaet, danach) = umstieg(45, late: 15)
         XCTAssertEqual(Plan.connection(from: spaet, to: danach)?.buffer, .short)
         XCTAssertEqual(HeadLine.of(spaet, link: Plan.connection(from: spaet, to: danach), flights: [], now: now),
-                       HeadLine(day: T("flights.tomorrow"), text: T("flights.delayed", nb("15 min")), flag: T("state.short"), tone: .bad))
+                       HeadLine(day: T("flights.tomorrow"), text: T("flights.delayed", nb("15 min")), flag: T("state.short"), tone: .bad, place: T("hero.tomorrow", spaet.originAirport?.city ?? "")))
         let (weg, fort) = umstieg(45, late: 45)
         XCTAssertEqual(Plan.connection(from: weg, to: fort)?.buffer, .gone)
         // Reserve: ab 30 Minuten gut, darunter knapp, und knapp laut Plan bleibt ohne Farbe in der Unterzeile.
@@ -1295,17 +1298,29 @@ final class WirkungTests: XCTestCase {
             if late != 0 { a.setNewDeparture(a.scheduledDeparture.addingTimeInterval(TimeInterval(late * 60))) }
             return HeadLine.of(a, link: Plan.connection(from: a, to: b), flights: flights((a, b)), now: now)
         }
-        XCTAssertEqual(line(0), HeadLine(text: T("hero.today", "Wien"), date: wien(24, 6, 50).shortDay(in: TimeZone(identifier: "Europe/Vienna"))))
-        XCTAssertEqual(line(15), HeadLine(text: T("hero.today", "Wien"), flag: T("flights.delayed", nb("15 min")), tone: .strong))
+        let wienHier = Airports.find("VIE")?.city ?? ""
+        XCTAssertEqual(line(0), HeadLine(text: T("hero.today", wienHier), date: wien(24, 6, 50).shortDay(in: TimeZone(identifier: "Europe/Vienna"))))
+        XCTAssertEqual(line(15), HeadLine(text: T("hero.today", wienHier), flag: T("flights.delayed", nb("15 min")), tone: .strong))
         XCTAssertEqual(line(-35).flag, T("flights.earlier", nb("35 min")))
         XCTAssertEqual([line(35).flag, line(60).flag, line(240).flag], [T("state.tight"), T("state.short"), T("state.gone")])
         XCTAssertEqual([line(35).tone, line(60).tone, line(240).tone], [.strong, .bad, .bad])
         XCTAssertEqual(line(240).text, T("flights.delayed", nb("4 h")))
+        XCTAssertEqual([line(0).place, line(240).place], ["", T("hero.today", wienHier)], "die eigene Zeile bei größter Schrift")
         // Am Umsteigeort: laut Plan gelandet, bis die echte Ankunft eingetragen ist.
         let (a, b) = reise()
         XCTAssertEqual(HeadLine.of(b, link: nil, flights: [a, b], now: wien(24, 8, 20)).text, T("flights.connecting", b.originAirport?.city ?? ""))
         a.setArrival(wien(24, 8, 18))
         XCTAssertEqual(HeadLine.of(b, link: nil, flights: [a, b], now: wien(24, 8, 20)).text, T("hero.today", b.originAirport?.city ?? ""))
+    }
+
+    /// Im Fall steht nur die Stadt, auf dem Start auch der Flughafen, in jeder Sprache.
+    func testRouteNamesTheTownWhereTheAirportIsKnown() {
+        let f = Flight(number: "LH401", origin: "JFK", destination: "LHR", scheduledDeparture: wien(24, 6, 0), scheduledArrival: wien(24, 14, 0))
+        XCTAssertTrue(f.route.contains(" JFK") && f.route.hasSuffix(" Heathrow"))
+        XCTAssertFalse(f.townRoute.contains("JFK") || f.townRoute.contains("Heathrow"))
+        XCTAssertTrue(f.townRoute.contains(" → "))
+        XCTAssertEqual(CityNames.byCode["JFK"]?.town(in: "de"), "New York")
+        XCTAssertEqual(CityNames.byCode["LHR"]?.town(in: "fr"), "Londres")
     }
 
     /// Der Start hat genau ein Thema: annulliert, gelandet, der nächste Flug oder nichts.
@@ -1330,6 +1345,12 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(name(StartPage.of([a, b, davor], now: wien(24, 5, 10))), "nächster OS1")
         let ersatz = Flight(number: "OS113", origin: "VIE", destination: "FRA", scheduledDeparture: wien(24, 7, 30), scheduledArrival: wien(24, 8, 55))
         XCTAssertEqual(name(StartPage.of([a, b, ersatz], now: wien(24, 5, 10))), "nächster OS113")
+        // Vier Stunden verspätet, der Anschluss geht vorher: Das Thema bleibt der Flug, auf den man wartet, bis er gelandet ist.
+        let (spaet, weg) = reise()
+        spaet.setNewDeparture(spaet.scheduledDeparture.addingTimeInterval(240 * 60))
+        XCTAssertGreaterThan(spaet.departure, weg.departure)
+        XCTAssertEqual(name(StartPage.of([weg, spaet], now: wien(24, 9, 0))), "nächster OS111")
+        XCTAssertEqual(name(StartPage.of([weg, spaet], now: wien(24, 10, 30))), "nächster OS111")
         // Am Ziel: höchstens zwölf Stunden, nicht wenn bald ein anderer Flug kommt, nicht mehr nach der Eingabe.
         let ziel = reise().0
         XCTAssertEqual(name(StartPage.of([ziel], now: wien(24, 8, 15))), "gelandet OS111")

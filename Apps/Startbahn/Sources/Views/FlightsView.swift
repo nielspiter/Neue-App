@@ -42,6 +42,7 @@ struct FlightsView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .shotBottom()
+            .statusGround()
             .background(Palette.paper)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { id in
@@ -108,7 +109,7 @@ struct FlightsView: View {
         // Bei größter Schrift kommt zuerst, was jetzt zu tun ist.
         if big, let link, let second, link.buffer == .gone { strip(link, f, second).padding(.top, 24) }
         if big { bigTimes(f, day: day, next: next).padding(.top, 12) }
-        flightLine(f, connected: link != nil, delay: delayTitle(f, inAir: inAir)).padding(.top, 16)
+        flightLine(f, connected: link != nil || inAir, delay: delayTitle(f, inAir: inAir)).padding(.top, 16)
         if f.seat.isEmpty, f.leaveAt == nil, f.boardingAt == nil, !f.isSample, !inAir {
             Button(T("flights.complete")) { editing = Edit(flight: f, start: .top) }
                 .buttonStyle(LinkStyle()).accessibilityIdentifier("completeFlight")
@@ -199,15 +200,19 @@ struct FlightsView: View {
     /// Beide Enden der Strecke mit ihrer Ortszeit; der Tag steht dabei, wo er sonst fehlt.
     static func ends(_ f: Flight, now: Date) -> (from: DepartureRunway.End, to: DepartureRunway.End) {
         let a = f.originAirport?.timeZone, b = f.destinationAirport?.timeZone
-        return (from: DepartureRunway.End(code: f.origin, clock: f.departure.clock(in: a, unless: now)),
-                to: DepartureRunway.End(code: f.destination, clock: f.arrivalNeedsDay ? f.arrival.weekdayClock(in: b) : f.arrival.clock(in: b)))
+        // Gelandet: Der Tag steht schon unter dem Titel.
+        let flying = now < f.arrival
+        return (from: DepartureRunway.End(code: f.origin, clock: flying ? f.departure.clock(in: a, unless: now) : f.departure.clock(in: a)),
+                to: DepartureRunway.End(code: f.destination, clock: flying && f.arrivalNeedsDay ? f.arrival.weekdayClock(in: b) : f.arrival.clock(in: b)))
     }
 
     /// „VIE → FRA“ öffnet den Flug, rechts die eine Handlung; darunter Sitz, Nummer und Dauer, ohne Umstieg auch die Ankunft.
     private func flightLine(_ f: Flight, connected: Bool, delay: String?) -> some View {
         let parts = (f.seat.isEmpty ? [] : [T("seat.value", f.seat.unbroken)]) + Self.detailParts(f, connected: connected)
+        // Bei größter Schrift je Angabe eine Zeile; „geplant“ steht dort schon bei den Zeiten.
+        let lines = big ? parts.filter { $0 != Self.planned(f) } : []
         let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
-        let detail = DotText(parts, strong: !f.seat.isEmpty && !big).schrift(.t15).foregroundStyle(Palette.muted)
+        let detail = DotText(parts, strong: !f.seat.isEmpty).schrift(.t15).foregroundStyle(Palette.muted)
         return VStack(alignment: .leading, spacing: 0) {
             layout {
                 NavigationLink(value: f.uuid) {
@@ -221,7 +226,10 @@ struct FlightsView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("nextFlight")
-                if big { detail.accessibilityHidden(true) } else { Spacer(minLength: 0) }
+                if big {
+                    VStack(alignment: .leading, spacing: 0) { ForEach(lines, id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) } }
+                        .schrift(.t15).foregroundStyle(Palette.muted).accessibilityHidden(true)
+                } else { Spacer(minLength: 0) }
                 if let delay {
                     Button(delay) { editing = Edit(flight: f, start: .delay) }
                         .buttonStyle(LinkStyle(schrift: .t15b)).accessibilityIdentifier("enterDelay")
@@ -380,7 +388,7 @@ struct FlightsView: View {
     }
 
     private func cancelledLine(_ text: String) -> some View {
-        let bad: Text = Text(T("state.cancelled")).font(Schrift.t15b.font).foregroundColor(Palette.danger)
+        let bad: Text = Text(T("state.cancelled")).font(Schrift.t15b.font(at: typeSize)).foregroundColor(Palette.danger)
         return (Text(text + " · ") + bad).schrift(.t15).foregroundStyle(Palette.muted)
     }
 
@@ -415,7 +423,7 @@ struct FlightsView: View {
         for _ in 0..<14 where !nav.sheetSeen {
             try? await Task.sleep(for: .milliseconds(500))
             if let number = d.string(forKey: "shotFlight"), path.isEmpty, let f = flights.first(where: { $0.number == number }) { path = [f.uuid] }
-            if let place = d.string(forKey: "shotEdit"), let f = upcoming.first { editing = Edit(flight: f, start: FlightEditView.Start(rawValue: place) ?? .top) }
+            if let place = d.string(forKey: "shotEdit"), let f = d.object(forKey: "shotArrived") == nil ? upcoming.first : flights.first(where: { $0.number == "OS111" }) { editing = Edit(flight: f, start: FlightEditView.Start(rawValue: place) ?? .top) }
             if d.bool(forKey: "shotSteps") { openShotSteps() }
             guard d.string(forKey: "shotEdit") != nil || d.bool(forKey: "shotSteps") else { continue }
             try? await Task.sleep(for: .milliseconds(1200))
@@ -441,10 +449,11 @@ struct HeadLineText: View {
         Group {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(line.text).foregroundStyle(Palette.muted)
-                    if !line.flag.isEmpty { Text(line.flag).font(Schrift.t15b.font).foregroundStyle(color) }
+                    if !line.place.isEmpty { Text(line.place).schrift(.t15) }
+                    Text(line.text).schrift(.t15)
+                    if !line.flag.isEmpty { Text(line.flag).schrift(.t15b).foregroundStyle(color) }
                 }
-                .schrift(.t15).fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
             } else {
                 ViewThatFits(in: .horizontal) {
                     if !line.day.isEmpty { text(line.day + ", " + line.text, 15) }

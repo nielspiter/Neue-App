@@ -24,9 +24,9 @@
 22-flug-verspaetet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -shotFlight OS111
 23-flug-annulliert -shotStage 2 -seedDemo YES -startTab flights -shotCancel YES -shotDay 1 -shotClock 5:10 -shotFlight OS111
 24-flug-gelandet -shotStage 2 -seedDemo YES -startTab flights -shotFlight OS111 -shotDay 1 -shotClock 11:20
-25-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit top
-26-aendern-neue-abflugzeit -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 60
-27-aendern-gerollt -shotStage 2 -seedDemo YES -startTab flights -shotEdit what
+25-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDay 0 -shotClock 9:41
+26-aendern-neue-abflugzeit -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 60 -shotDay 1 -shotClock 6:20
+27-aendern-gerollt -shotStage 2 -seedDemo YES -startTab flights -shotEdit what -shotArrived 195 -shotDay 1 -shotClock 11:40
 28-flug-eintragen -shotStage 2 -seedDemo YES -startTab add
 29-flugnummer-eingetippt -shotStage 2 -seedDemo YES -startTab add -shotNumber OS111
 30-bordkarte-scannen -shotStage 2 -seedDemo YES -startTab add -shotScan live
@@ -76,10 +76,10 @@ p26-lange-namen-start -shotStage 2 -startTab flights -shotTrip long -shotDay 1 -
 p27-lange-namen-flug -shotStage 2 -startTab flights -shotTrip longcity -shotFlight EW9583 -shotDay 0 -shotClock 15:25
 p28-lange-namen-rechte -shotStage 2 -startTab rights -shotTrip longrights
 p29-ueber-mitternacht-morgen -shotStage 2 -startTab flights -shotTrip bangkok -shotDay 1 -shotClock 3:25
-p30-verspaetung-ueber-mitternacht -shotStage 2 -startTab flights -shotTrip bangkok -shotDelay 90 -shotDay 2 -shotClock 0:10
+p30-verspaetung-ueber-mitternacht -shotStage 2 -startTab flights -shotTrip bangkok -shotDelay 90 -shotDay 2 -shotClock 00:10
 p31-datumsgrenze-flug -shotStage 2 -startTab flights -shotTrip pacific -shotFlight NZ10 -shotDay 1 -shotClock 13:55
 p32-datumsgrenze-im-flug -shotStage 2 -startTab flights -shotTrip pacific -shotDay 2 -shotClock 16:20
-p33-umstieg-ueber-nacht -shotStage 2 -startTab flights -shotTrip night -shotDay 1 -shotClock 0:10
+p33-umstieg-ueber-nacht -shotStage 2 -startTab flights -shotTrip night -shotDay 1 -shotClock 00:10
 p34-franzoesisch-willkommen -shotStage 0 -app.language fr
 p35-franzoesisch-verspaetet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -app.language fr
 p36-franzoesisch-geplatzt -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 10:05 -app.language fr
@@ -97,7 +97,7 @@ p46-groesste-schrift-verspaetet -shotStage 2 -seedDemo YES -startTab flights -sh
 p47-groesste-schrift-geplatzt -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 10:05 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p48-groesste-schrift-umstieg-gerollt -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -shotBottom YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p49-groesste-schrift-flug -shotStage 2 -seedDemo YES -startTab flights -shotDay 0 -shotClock 10:50 -shotFlight OS111 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-p50-groesste-schrift-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 60 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p50-groesste-schrift-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 60 -shotDay 1 -shotClock 6:20 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p51-groesste-schrift-flugnummer -shotStage 2 -seedDemo YES -startTab add -shotNumber OS111 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p52-groesste-schrift-rechte -shotStage 2 -seedDemo YES -startTab rights -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p53-groesste-schrift-wer-flog -shotStage 2 -seedDemo YES -startTab rights -shotCase LH401 -shotLate 250 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -111,7 +111,7 @@ p03-dunkel-umstieg-geplatzt -shotStage 2 -seedDemo YES -startTab flights -shotDe
 p04-dunkel-naechste-schritte -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 10:05 -shotSteps YES
 p05-dunkel-annulliert -shotStage 2 -seedDemo YES -startTab flights -shotCancel YES -shotDay 1 -shotClock 5:10
 p06-dunkel-flug -shotStage 2 -seedDemo YES -startTab flights -shotDay 0 -shotClock 10:50 -shotFlight OS111
-p07-dunkel-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 60
+p07-dunkel-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 60 -shotDay 1 -shotClock 6:20
 p08-dunkel-flugnummer -shotStage 2 -seedDemo YES -startTab add -shotNumber OS111
 p09-dunkel-rechte -shotStage 2 -seedDemo YES -startTab rights
 p10-dunkel-fall -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581
@@ -129,7 +129,7 @@ p17-klein-umstieg-geplatzt -shotStage 2 -seedDemo YES -startTab flights -shotDel
 p18-klein-annulliert -shotStage 2 -seedDemo YES -startTab flights -shotCancel YES -shotDay 1 -shotClock 5:10
 p19-klein-flug-eintragen -shotStage 2 -seedDemo YES -startTab add
 p20-klein-flugnummer -shotStage 2 -seedDemo YES -startTab add -shotNumber OS111
-p21-klein-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 60
+p21-klein-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 60 -shotDay 1 -shotClock 6:20
 p22-klein-rechte -shotStage 2 -seedDemo YES -startTab rights
 p23-klein-fall -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581
 p24-klein-wer-flog -shotStage 2 -seedDemo YES -startTab rights -shotCase LH401 -shotLate 250

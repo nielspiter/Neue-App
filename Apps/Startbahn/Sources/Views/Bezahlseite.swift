@@ -141,6 +141,7 @@ struct Bezahlseite: View {
         }
         .scrollIndicatorsFlash(onAppear: true)
         .shotBottom()
+        .statusGround()
         .safeAreaInset(edge: .bottom, spacing: 0) { fuss(wahl) }
         .background(Palette.paper.ignoresSafeArea())
         .task { await core.purchases.loadProducts() }
@@ -366,7 +367,7 @@ struct Bezahlseite: View {
             }
         }
         // Der Fuß bleibt flach, damit bei größter Schrift beide Preise darüber Platz haben.
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     // MARK: Kauf

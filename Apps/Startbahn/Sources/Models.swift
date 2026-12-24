@@ -118,6 +118,9 @@ final class Flight {
     /// „Wien → Frankfurt“.
     var route: String { (originAirport?.city ?? origin) + " → " + (destinationAirport?.city ?? destination) }
 
+    /// Dieselbe Strecke kurz, wo der Flughafen schon feststeht: „New York → Frankfurt“.
+    var townRoute: String { (originAirport?.town ?? origin) + " → " + (destinationAirport?.town ?? destination) }
+
     var departure: Date { estimatedDeparture ?? scheduledDeparture }
     var arrival: Date { actualArrival ?? estimatedArrival ?? scheduledArrival }
 

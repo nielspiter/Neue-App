@@ -57,6 +57,7 @@ struct AddFlightView: View {
                 // Bei offener Tastatur rückt die Karte hoch, bis „Weiter“ ganz über ihr steht.
                 .onChange(of: focused && ready) { _, both in if both { reveal(scroll) } }
             }
+            .statusGround()
             .background(Palette.paper)
             .toolbar(.hidden, for: .navigationBar)
             .onAppear {
@@ -180,11 +181,14 @@ struct AddFlightView: View {
     static func months(_ days: [Date]) -> String {
         guard let first = days.first, let last = days.last else { return "" }
         if Calendar.current.isDate(first, equalTo: last, toGranularity: .month) {
-            return first.formatted(.dateTime.month(.wide).year().locale(AppLang.locale))
+            return capital(first.formatted(.dateTime.month(.wide).year().locale(AppLang.locale)))
         }
         let style = Date.FormatStyle.dateTime.month(.wide).locale(AppLang.locale)
-        return first.formatted(style) + " / " + last.formatted(style)
+        return capital(first.formatted(style)) + " / " + last.formatted(style)
     }
+
+    /// Am Zeilenanfang groß, auch wo Monate klein geschrieben werden („Décembre 2026“).
+    private static func capital(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
 
     /// Vier Tage und „Datum“, ohne Abstand; das erste Feld beginnt an der Textkante.
     @ViewBuilder private var dayRow: some View {

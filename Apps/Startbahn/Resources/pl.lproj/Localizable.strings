@@ -116,7 +116,7 @@
 "sheet.local.1" = "Twoje loty, miejsce, kod rezerwacji, notatki i dziennik.";
 "sheet.local.2" = "Sprawdzanie praw liczy na iPhonie (wbudowana tabela lotnisk).";
 "sheet.local.3" = "Przypomnienia planowane są na iPhonie.";
-"sheet.out.title" = "Opuszcza iPhone'a";
+"sheet.out.title" = "Opuszcza iPhone’a";
 "sheet.out.1" = "Nic. Avinota nie pobiera danych lotów; wszystkie godziny wpisujesz samodzielnie.";
 "sheet.never.title" = "Nigdy";
 "sheet.never.1" = "Bez konta i logowania.";
@@ -364,7 +364,7 @@
 "scan.photoOK" = "Wystarczy zdjęcie lub zrzut ekranu karty pokładowej.";
 "rights.possible" = "Możliwe, loty: %d, na osobę";
 "rights.possible.one" = "Możliwe, 1 lot, na osobę";
-"rights.causeOpen" = "Przyczyna nieznana";
+"rights.causeOpen" = "przyczyna nieznana";
 "rights.byCause" = "zależnie od przyczyny, na osobę";
 "rights.none.title" = "Nic do odzyskania";
 "rights.none.sub" = "Twoje prawa według UE 261, zawsze za darmo";

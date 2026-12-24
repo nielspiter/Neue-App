@@ -9,23 +9,22 @@ struct Einstieg: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        GeometryReader { geo in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: big ? 12 : 8) {
                     PageTitle(text: T("q.welcome.title"))
                     Text(T("q.welcome.b1")).schrift(.t17).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: big ? .infinity : 320, alignment: .leading).padding(.top, big ? 12 : 8)
-                    // Das Bild steht mittig im freien Raum, einen Hauch darüber.
-                    if !big { Spacer(minLength: 24) }
-                    WillkommensBild().padding(.top, big ? 24 : 0).padding(.bottom, big ? 0 : Screen.isSmall ? 54 : 20)
-                    if !big { Spacer(minLength: 0) }
+                        .frame(maxWidth: big ? .infinity : 320, alignment: .leading)
                 }
-                .titlePlace().rand().padding(.bottom, big ? 24 : 0)
-                .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .topLeading)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .padding(.bottom, 24)
+                .frame(minHeight: big ? nil : Self.textHeight, alignment: .topLeading)
+                WillkommensBild()
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .titlePlace().rand().padding(.bottom, 24)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
+        .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Foot(line: false) {
                 Text(preisHinweis).schrift(.t13).foregroundStyle(Palette.muted)
@@ -37,6 +36,9 @@ struct Einstieg: View {
     }
 
     private var big: Bool { typeSize.isAccessibilitySize }
+
+    /// Titel und Satz füllen den Raum bis zum Bild: Es steht mittig im freien Raum, bei 852 pt Höhe ab 292, auf kleinen iPhones ab 190.
+    private static var textHeight: CGFloat { Screen.isSmall ? 162 : 226 + (UIScreen.main.bounds.height - 852) / 2 }
 
     /// Der Preis steht schon hier, nicht erst auf der Bezahlseite.
     private var preisHinweis: String {

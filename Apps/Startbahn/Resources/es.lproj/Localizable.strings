@@ -364,7 +364,7 @@
 "scan.photoOK" = "Basta una foto o captura de la tarjeta de embarque.";
 "rights.possible" = "Posible por %d vuelos, por persona";
 "rights.possible.one" = "Posible por 1 vuelo, por persona";
-"rights.causeOpen" = "Motivo pendiente";
+"rights.causeOpen" = "motivo pendiente";
 "rights.byCause" = "según el motivo, por persona";
 "rights.none.title" = "Nada pendiente ahora";
 "rights.none.sub" = "Sus derechos según UE 261, siempre gratis";

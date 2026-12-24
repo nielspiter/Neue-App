@@ -16,7 +16,12 @@ enum StartPage {
         let soon = now.addingTimeInterval(86_400)
         if !coming.contains(where: { $0.departure < soon }), let l = lastLanded(flights, now: now) { return .landed(l) }
         guard let first = coming.first else { return .empty }
-        return .next(first)
+        return .next(delayedFeeder(of: first, in: coming) ?? first)
+    }
+
+    /// Ein Zubringer, der jetzt erst nach seinem Anschluss abfliegt, bleibt das Thema: In ihm sitzt man, nicht im Anschluss.
+    private static func delayedFeeder(of first: Flight, in coming: [Flight]) -> Flight? {
+        coming.filter { Plan.belongs($0, before: first) }.min { $0.scheduledDeparture < $1.scheduledDeparture }
     }
 
     static func upcoming(_ flights: [Flight], now: Date) -> [Flight] {
@@ -66,6 +71,8 @@ struct HeadLine: Equatable {
     var date = ""
     var flag = ""
     var tone = Tone.plain
+    /// Tag und Ort, wenn `text` schon die Verspätung nennt: bei größter Schrift eine eigene Zeile darüber.
+    var place = ""
 
     var spoken: String { [day, text, date, flag].filter { !$0.isEmpty }.joined(separator: ", ") }
 
@@ -84,11 +91,11 @@ struct HeadLine: Equatable {
         let zone = f.originAirport?.timeZone, city = f.originAirport?.city ?? f.origin
         let days = f.departure.daysAhead(of: now, in: zone), late = f.departureDelayMinutes
         if TravelDay(f).inAir(now) { return HeadLine(text: T("hero.to", f.destinationAirport?.city ?? f.destination) + " · " + T("flights.underway")) }
+        let title = f.departure.departureTitle(from: now, city: city, in: zone)
         if let state = connection(f, link) {
             return HeadLine(day: days <= 0 ? T("flights.today") : days == 1 ? T("flights.tomorrow") : "", text: T("flights.delayed", late.hoursMinutes),
-                            flag: T(state.key), tone: state.tone)
+                            flag: T(state.key), tone: state.tone, place: title)
         }
-        let title = f.departure.departureTitle(from: now, city: city, in: zone)
         if abs(late) >= 15 { return HeadLine(text: title, flag: T(late > 0 ? "flights.delayed" : "flights.earlier", abs(late).hoursMinutes), tone: .strong) }
         // „Laut Plan gelandet“ nur, solange niemand die echte Ankunft eingetragen hat.
         if let feeder = StartPage.feeder(of: f, in: flights, now: now), feeder.actualArrival == nil { return HeadLine(text: T("flights.connecting", city)) }

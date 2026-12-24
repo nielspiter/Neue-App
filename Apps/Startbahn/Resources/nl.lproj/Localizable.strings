@@ -364,7 +364,7 @@
 "scan.photoOK" = "Een foto of schermafbeelding van de instapkaart is genoeg.";
 "rights.possible" = "Mogelijk voor %d vluchten, per persoon";
 "rights.possible.one" = "Mogelijk voor 1 vlucht, per persoon";
-"rights.causeOpen" = "Reden nog open";
+"rights.causeOpen" = "reden nog open";
 "rights.byCause" = "afhankelijk van de reden, per persoon";
 "rights.none.title" = "Nu niets open";
 "rights.none.sub" = "Uw rechten volgens EU 261, altijd gratis";

@@ -41,6 +41,7 @@ struct ProfileView: View {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
             .shotBottom()
+            .statusGround()
             .background(Palette.paper)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showsSheet) { DataSheetView().onAppear { nav.sheetSeen = true } }
