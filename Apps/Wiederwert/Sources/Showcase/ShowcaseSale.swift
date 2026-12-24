@@ -3,35 +3,56 @@ import PhotoCore
 
 // Design „Schaufenster“, Verkauf: der kurze Augenblick beim Eintragen und die Schritte bis verkauft.
 
-/// Der Verkauf passiert in der Preis-Ecke: Dort zählt der verlangte Preis zum erzielten, die Ecke wächst, darunter steht
-/// „Verkauft“. Danach geht das Foto weg und der Fahrplan steht wieder da. Mit „Bewegung reduzieren“ nur das Endbild.
+/// Die Monatssumme im Augenblick des Verkaufs: vorher und nachher (reine Rechnung, testbar). Dieselbe Regel wie „im Dezember
+/// verkauft“ über der Liste (`Selling.periodEarnings`), für den Monat, in dem das Teil verkauft wurde.
+struct SaleTotal: Equatable {
+    let before: Double
+    let after: Double
+    let currency: String
+    /// Ein Tag des Monats, um den es geht.
+    let month: Date
+
+    /// `items`: alle Teile, `item` schon als verkauft eingetragen. Ein Verkauf ohne Betrag (verschenkt) ändert die Summe nicht.
+    static func of(_ items: [ClosetItem], sold item: ClosetItem, now: Date = .now, calendar: Calendar = .current) -> SaleTotal {
+        let month = item.soldAt ?? now
+        let all = items.contains { $0.id == item.id } ? items : items + [item]
+        let after = Selling.periodEarnings(all, period: .month, now: month, calendar: calendar).revenue
+        let before = Selling.periodEarnings(all.filter { $0.id != item.id }, period: .month, now: month, calendar: calendar).revenue
+        return SaleTotal(before: before, after: after, currency: EarningsOne.currency(of: all).code, month: month)
+    }
+
+    var caption: String { SoldHeader.caption(.month, now: month) }
+}
+
+/// Der Augenblick des Verkaufs, Regel „Ecke“: Offen heißt, im Teil steckt noch Geld; verkauft schließt sie sich. Der Preis löst sich
+/// aus der Ecke und gleitet hinunter, das Foto wächst zur vollen Form zusammen, darunter zählt die Summe des Monats hoch. Mit
+/// „Bewegung reduzieren“ sofort das Endbild.
 struct SoldMoment: View {
     let photo: Data?
     let title: String
     /// Börse des Verkaufs; leer = nicht angegeben.
     let market: String
-    /// Verlangter Preis; `nil` = keiner, dann steht gleich der Erlös da.
-    let asked: Double?
     let sold: Double
     let currency: String
+    let total: SaleTotal
     var shape: ItemShape = .wearable
     let onEnd: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var shown: Double?
-    @State private var grown = false
+    @State private var closed = false
     @State private var leaving = false
 
-    /// Zählen in 0,6 Sekunden, danach steht das Endbild lange genug zum Lesen.
+    /// Schließen und Zählen je 0,6 Sekunden, danach steht das Endbild lange genug zum Lesen.
     static let count: Double = 0.6
-    static let hold: Double = 1.4
+    static let hold: Double = 1.6
     static let steps = 12
 
-    /// Zwischenstände vom verlangten zum erzielten Preis, der letzte ist genau der Erlös (reine Rechnung, testbar).
-    static func values(from asked: Double, to sold: Double, steps: Int = SoldMoment.steps) -> [Double] {
-        guard steps > 1, asked != sold else { return [sold] }
+    /// Zwischenstände von einem Betrag zum anderen, der letzte ist genau das Ziel (reine Rechnung, testbar).
+    static func values(from start: Double, to end: Double, steps: Int = SoldMoment.steps) -> [Double] {
+        guard steps > 1, start != end else { return [end] }
         return (1...steps).map { step in
-            step == steps ? sold : (asked + (sold - asked) * Double(step) / Double(steps)).rounded()
+            step == steps ? end : (start + (end - start) * Double(step) / Double(steps)).rounded()
         }
     }
 
@@ -40,30 +61,38 @@ struct SoldMoment: View {
         market.isEmpty ? title : T("show.sold.at", title, market)
     }
 
-    private func text(_ value: Double) -> String { Money.format(value, currency: currency, cents: value != value.rounded()) }
+    private func text(_ value: Double, _ currency: String) -> String { Money.format(value, currency: currency, cents: value != value.rounded()) }
 
     var body: some View {
         let style = SurfaceStyle.current
+        let large = typeSize.isAccessibilitySize
         GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    PhotoCorner(data: photo, label: text(shown ?? asked ?? sold), kind: grown ? .price : .draft,
-                                height: min(395, proxy.size.height * (typeSize.isAccessibilitySize ? 0.44 : 0.6)), shape: shape)
+                    PhotoCorner(data: photo, label: text(sold, currency), kind: .draft,
+                                height: large ? LargePhoto.height(in: proxy.size.height) : min(395, proxy.size.height * 0.52), shape: shape, closes: closed)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(T("stack.filter.sold")).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
                         Text(Self.caption(title: title, market: market)).font(.subheadline).foregroundStyle(style.secondaryText.color)
+                            .lineLimit(2)
                     }
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 10)
                     .padding(.top, 20)
+                    .padding(.horizontal, 10)
+                    VStack(alignment: .leading, spacing: 0) {
+                        BigNumber(text: text(shown ?? total.before, total.currency), size: 56)
+                        Text(total.caption).font(.subheadline).foregroundStyle(style.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.top, large ? 16 : 40)
+                    .padding(.horizontal, 10)
                 }
                 .padding(.horizontal, 12)
                 .padding(.top, 4)
-                .scaleEffect(leaving && !reduceMotion ? 0.22 : 1, anchor: .topLeading)
-                .opacity(leaving ? 0 : 1)
             }
             .scrollDisabled(true)
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         .background(style.background.color.ignoresSafeArea())
         .opacity(leaving ? 0 : 1)
         .accessibilityHidden(true)
@@ -72,22 +101,23 @@ struct SoldMoment: View {
 
     private func play() async {
         let still = UserDefaults.standard.bool(forKey: "shotSoldMoment")
-        guard !reduceMotion, !still, let asked else {
-            shown = sold
-            grown = true
+        guard !reduceMotion, !still else {
+            shown = total.after
+            closed = true
             if !still { await finish() }
             return
         }
-        try? await Task.sleep(for: .milliseconds(350))
-        withAnimation(.easeInOut(duration: Self.count)) { grown = true }
-        for value in Self.values(from: asked, to: sold) {
+        try? await Task.sleep(for: .milliseconds(450))
+        withAnimation(.easeInOut(duration: Self.count)) { closed = true }
+        // Die Summe beginnt zu zählen, wenn der Preis unten ankommt.
+        try? await Task.sleep(for: .seconds(Self.count * 0.7))
+        for value in Self.values(from: total.before, to: total.after) {
             shown = value
             try? await Task.sleep(for: .seconds(Self.count / Double(Self.steps)))
         }
         await finish()
     }
 
-    /// Das Foto geht nach oben weg, dorthin, wo im Fahrplan das verkaufte Teil steht.
     private func finish() async {
         try? await Task.sleep(for: .seconds(Self.hold))
         withAnimation(.easeInOut(duration: reduceMotion ? 0.2 : 0.4)) { leaving = true }

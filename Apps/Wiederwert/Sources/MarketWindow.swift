@@ -225,18 +225,26 @@ enum MarketWindow {
       }
       /* Vom Nutzer getippt oder geleert: nicht noch einmal von selbst. Von der Seite geleert: höchstens dreimal nachfüllen. */
       function mine(e){ return !p.again && (!!e.getAttribute('data-ww-nutzer') || count(e, 'data-ww') > REFILLS); }
+      /* Sicher unser Preis, von der Seite verstümmelt (12,50 → 1250 oder 12); nie etwas, das der Nutzer angefasst hat. */
+      function garbled(name, e, now, v){
+        if (name !== 'price' || !now || !e.getAttribute('data-ww') || e.getAttribute('data-ww-nutzer') || fits(name, now, v)) return false;
+        return now.replace(/\D/g, '') === v.replace(/\D/g, '') || number(now) === Math.floor(number(v));
+      }
       function put(name, e, v){
         used.push(e);
         /* Was der Nutzer selbst angefasst hat, bleibt, auch wenn das Programm der Seite später startet. */
-        var now = plain(get(e)), blank = empty(name, now), ours = !blank && fits(name, now, v);
+        var now = plain(get(e));
+        var broken = garbled(name, e, now, v);
+        if (broken && !p.check) { set(e, ''); e.setAttribute('data-ww-nein', '1'); now = ''; }
+        var blank = broken || empty(name, now), ours = !blank && fits(name, now, v);
         var lost = ours && missed(e) && !e.getAttribute('data-ww-nutzer');
-        if (blank && !e.getAttribute('data-ww-nutzer')) {
+        if (blank && !broken && !e.getAttribute('data-ww-nein') && !e.getAttribute('data-ww-nutzer')) {
           if (e.getAttribute('data-ww')) wiped = true;
           else if ((name === 'title' || name === 'description') && (html.getAttribute('data-ww-felder') || '').split(' ').indexOf(name) >= 0) fresh = true;
         }
         if (p.check) { done.push((ours && !lost ? '' : (blank || ours ? '!' : '?')) + name); return; }
         if (!blank && !ours) return;
-        if ((blank || lost) && !mine(e)) {
+        if ((blank || lost) && !mine(e) && !(e.getAttribute('data-ww-nein') && !p.again)) {
           var limit = e.maxLength > 0 ? e.maxLength : 0;
           var out = limit && v.length > limit ? v.slice(0, limit) : v;
           if (name === 'price' && e.type === 'number') out = v.replace(',', '.');
@@ -244,6 +252,12 @@ enum MarketWindow {
           /* Erst leeren, sonst merkt das Programm der Seite keine Änderung. */
           if (lost) set(e, '');
           set(e, out);
+          /* Nimmt das Feld den Betrag so nicht an, die andere Schreibweise; geht auch die nicht, leeren statt falsch stehen lassen. */
+          if (name === 'price') {
+            if (!fits(name, get(e), v)) set(e, out.indexOf(',') < 0 ? out.replace('.', ',') : out.replace(',', '.'));
+            if (fits(name, get(e), v)) e.removeAttribute('data-ww-nein');
+            else if (!empty(name, plain(get(e)))) { set(e, ''); e.setAttribute('data-ww-nein', '1'); }
+          }
           mark(e);
         }
         if (fits(name, get(e), v)) {
@@ -315,7 +329,8 @@ enum MarketWindow {
       }
       if (here || p.started) choose('condition', /zustand|condition|état|estado|condizione|staat|stan/, p.condition);
       if (here || p.started) choose('priceKind', /preisart|preistyp|price.?type/, p.priceKind);
-      /* Fotos je Formular nur einmal: Viele Seiten tauschen das Foto-Feld nach dem Hochladen aus, sonst kämen sie doppelt.
+      /* Fotos je Formular nur einmal: Viele Seiten tauschen das Foto-Feld nach dem Hochladen aus, sonst kämen sie doppelt. Auch der
+         Knopf schickt sie nur noch einmal, wenn sie nachweislich weg sind; während des Hochladens zeigt manche Seite noch nichts.
          Als eingetragen gelten sie nur, wenn sie im Feld stehen oder die Seite seitdem mehr Bilder zeigt. */
       if (p.photos && p.photos.length) {
         var places = picks.map(function(f){ var n = f; for (var i = 0; i < 4 && n.parentElement && n.parentElement.tagName !== 'BODY'; i++) n = n.parentElement; return n; });
@@ -329,7 +344,7 @@ enum MarketWindow {
         var gone = given > 0 && !seen && (fresh || wiped || (!!old && missed(old)));
         if (given && (seen || held)) { done.push('photos'); if (p.check) done.push('#' + count(html, 'data-ww-fotozahl')); }
         else if (p.check) { if (given || picks.length) done.push('!photos'); }
-        else if (picks.length && (!given || p.again || (gone && given <= REFILLS))) try {
+        else if (picks.length && (!given || (gone && (p.again || given <= REFILLS)))) try {
           var file = picks[0], dt = new DataTransfer();
           (file.multiple ? p.photos : p.photos.slice(0, 1)).forEach(function(b, i){
             var bin = atob(b), arr = new Uint8Array(bin.length);
@@ -659,10 +674,10 @@ final class MarketWebHolder: NSObject, ObservableObject {
         googleSignIn = false
     }
 
-    /// „Seite neu laden“: von vorn, auch die gemerkten Schritte.
+    /// „Seite neu laden“: von vorn, auch die gemerkten Schritte. Ob beim Schließen gefragt wird, bleibt (G7): Vielleicht hat der
+    /// Nutzer gerade abgeschickt.
     func restart() {
         forgetPage()
-        worthAsking = false
         crashes = 0
         if let url = MarketWindow.startURL(boerse.id) { open(url) }
     }
@@ -1071,14 +1086,17 @@ private struct MarketPopupView: UIViewRepresentable {
 
 struct MarketWindowView: View {
     let boerse: Boerse
+    /// Zum ersten Mal steht etwas im Formular (ausgefüllt oder selbst eingetragen).
+    let onFilled: () -> Void
     /// Beim Schließen, nur wenn etwas ausgefüllt oder selbst eingetragen wurde: `true` = abgeschickt, `false` = noch nicht.
     let onFinish: (Bool) -> Void
     @Environment(\.dismiss) private var dismiss
     @StateObject private var holder: MarketWebHolder
     @State private var asksSent = false
 
-    init(boerse: Boerse, payload: MarketWindow.Payload, onFinish: @escaping (Bool) -> Void) {
+    init(boerse: Boerse, payload: MarketWindow.Payload, onFilled: @escaping () -> Void = {}, onFinish: @escaping (Bool) -> Void) {
         self.boerse = boerse
+        self.onFilled = onFilled
         self.onFinish = onFinish
         _holder = StateObject(wrappedValue: MarketWebHolder(boerse: boerse, payload: payload))
     }
@@ -1117,6 +1135,7 @@ struct MarketWindowView: View {
                     .barInk()
                 }
             }
+            .onChange(of: holder.worthAsking) { _, worth in if worth { onFilled() } }
             .confirmationDialog(T("ww.window.sent.title", boerse.name), isPresented: $asksSent, titleVisibility: .visible) {
                 Button(T("ww.window.sent.yes")) { finish(sent: true) }
                 Button(T("ww.window.sent.no")) { finish(sent: false) }
@@ -1156,7 +1175,7 @@ struct MarketWindowView: View {
                 Haptics.tick()
                 Task { await holder.fillAgain() }
             } label: {
-                Text(T("ww.window.fill"))
+                ButtonText(T("ww.window.fill"))
             }
             .buttonStyle(SurfaceSecondaryButtonStyle())
             .padding(.horizontal, 20)
@@ -1215,7 +1234,7 @@ struct MarketProblemView: View {
         .background(style.background.color)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomArea {
-                Button(action: onRetry) { Text(T("ww.window.loadAgain")) }
+                Button(action: onRetry) { ButtonText(T("ww.window.loadAgain")) }
                     .buttonStyle(SurfacePrimaryButtonStyle())
                     .accessibilityIdentifier("marketWindowReload")
             }

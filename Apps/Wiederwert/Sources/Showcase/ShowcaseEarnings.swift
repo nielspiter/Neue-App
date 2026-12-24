@@ -9,13 +9,13 @@ struct ShowcaseEarnings: View {
     let items: [ClosetItem]
     let months: [MonthEarning]
     let accuracy: OrientationAccuracy?
-    let curve: [EarningPoint]
     /// Ziel je Monat; 0 = keines gespeichert.
     let goal: Double
     let onScan: () -> Void
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @State private var period: EarningsPeriod = .month
     @State private var showSellable = false
+    @State private var showNotes = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Verkäufe des Zeitraums, neueste zuerst (dieselbe Regel wie `Selling.periodEarnings`).
@@ -61,11 +61,12 @@ struct ShowcaseEarnings: View {
                             .font(.body).foregroundStyle(style.secondaryText.color)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    more.padding(.top, 32)
+                    more.padding(.top, 28)
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
-                .padding(.bottom, 24)
+                // Freiraum, damit unten nichts halb unter dem Knopf endet.
+                .padding(.bottom, 88)
             }
             .onAppear {
                 // Nur für Belegbilder (`-shotScrollTo accuracy | months`).
@@ -77,9 +78,9 @@ struct ShowcaseEarnings: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomArea {
                 if EarningsOne.sellable(items).isEmpty {
-                    Button(action: onScan) { Text(NewSurface.isOn ? T("scan.button.new") : T("scan.button")) }.buttonStyle(SurfaceSecondaryButtonStyle())
+                    Button(action: onScan) { ButtonText(NewSurface.isOn ? T("scan.button.new") : T("scan.button")) }.buttonStyle(SurfaceSecondaryButtonStyle())
                 } else {
-                    Button { showSellable = true } label: { Text(T("earn3.sell")) }
+                    Button { showSellable = true } label: { ButtonText(T("earn3.sell"), short: T("ads.fill")) }
                         .buttonStyle(SurfacePrimaryButtonStyle())
                         .accessibilityIdentifier("enterSale")
                 }
@@ -108,53 +109,109 @@ struct ShowcaseEarnings: View {
         }
     }
 
-    /// Monate, Orientierung und Verlauf: ruhig darunter, ohne Kästen.
+    /// Darunter höchstens ein Satz zur Schätzung (Einzelheiten nach dem Antippen) und, sobald es genug Verkäufe gibt, die Monate.
     private var more: some View {
-        let style = SurfaceStyle.current
-        let sold = months.filter { $0.sold > 0 }
         let result = Selling.periodEarnings(items, period: period)
         return VStack(alignment: .leading, spacing: 28) {
-            if sold.count >= 2 { monthRows(months).id("months") }
-            if showPrice, let accuracy { AccuracyCard(accuracy: accuracy).id("accuracy") }
-            if curve.count >= 2 { EarningsCurveCard(points: curve) }
-            if result.soldCount > 0 {
-                Text(result.hasProfit ? T("earn.period.profit.note", result.profitCount, result.soldCount) : T("earn.period.noCost"))
-                    .font(.footnote).foregroundStyle(style.secondaryText.color)
-                    .fixedSize(horizontal: false, vertical: true)
+            if let line = Self.noteLine(accuracy: showPrice ? accuracy : nil, soldCount: result.soldCount) {
+                DisclosureGroup(isExpanded: $showNotes) {
+                    notes(result).padding(.top, 4)
+                } label: {
+                    Text(line).font(.body).foregroundStyle(SurfaceStyle.current.primaryText.color)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .quietDisclosure()
+                .id("accuracy")
             }
+            if MonthChart.shows(months) { MonthChart(months: months, currency: EarningsOne.currency(of: items).code).id("months") }
         }
-        .environment(\.plainCards, true)
     }
 
-    /// Je Monat Name, schmaler Balken und Betrag; ein Monat ohne Verkauf bleibt als Lücke sichtbar.
-    private func monthRows(_ months: [MonthEarning]) -> some View {
+    /// „2 von 2 Verkäufen lagen in der Spanne“; ohne Schätzung nur, wie der Gewinn zustande kommt.
+    static func noteLine(accuracy: OrientationAccuracy?, soldCount: Int) -> String? {
+        if let accuracy {
+            return accuracy.total == 1 ? T(accuracy.inRange == 1 ? "accuracy.one.in" : "accuracy.one.out")
+                : T("accuracy.short", accuracy.inRange, accuracy.total)
+        }
+        return soldCount > 0 ? T("earn.period.profit") : nil
+    }
+
+    private func notes(_ result: PeriodEarnings) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if showPrice, let accuracy {
+                Text(Selling.accuracyText(accuracy).detail)
+                Text(T("accuracy.source"))
+            }
+            if result.soldCount > 0 {
+                Text(result.hasProfit ? T("earn.period.profit.note", result.profitCount, result.soldCount) : T("earn.period.noCost"))
+            }
+        }
+        .font(.subheadline).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Erlös je Monat als schmale Säulen; der laufende Monat in Orchidee. Erst ab fünf Verkäufen in mindestens zwei Monaten, vorher
+/// sagt ein Diagramm nichts. Sehr große Schrift: Zeilen mit Monat und Betrag.
+struct MonthChart: View {
+    let months: [MonthEarning]
+    let currency: String
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    static func shows(_ months: [MonthEarning]) -> Bool {
+        months.reduce(0) { $0 + $1.sold } >= 5 && months.filter { $0.sold > 0 }.count >= 2
+    }
+
+    private func amount(_ month: MonthEarning) -> String { month.earned > 0 ? Money.format(month.earned, currency: currency) : T("months.none") }
+    private func name(_ month: MonthEarning, _ width: Date.FormatStyle.Symbol.Month) -> String {
+        month.month.formatted(.dateTime.month(width).locale(AppLanguage.locale))
+    }
+
+    var body: some View {
         let style = SurfaceStyle.current
-        let currency = EarningsOne.currency(of: items).code
-        let top = max(months.map(\.earned).max() ?? 1, 1)
-        return VStack(alignment: .leading, spacing: 14) {
-            Text(T("months.title")).font(.title3.weight(.semibold)).foregroundStyle(style.primaryText.color)
+        VStack(alignment: .leading, spacing: 16) {
+            Text(T("months.title")).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+            if typeSize.isAccessibilitySize { rows } else { columns }
+        }
+    }
+
+    private var columns: some View {
+        let style = SurfaceStyle.current
+        let top = max(months.map(\.earned).max() ?? 1, 1)
+        return HStack(alignment: .bottom, spacing: 0) {
             ForEach(months) { month in
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(month.month.formatted(.dateTime.month(.wide).locale(AppLanguage.locale))).foregroundStyle(style.primaryText.color)
-                        Spacer(minLength: 8)
-                        Text(month.earned > 0 ? Money.format(month.earned, currency: currency) : T("months.none"))
-                            .foregroundStyle(month.earned > 0 ? style.primaryText.color : style.secondaryText.color)
-                    }
-                    .font(.body)
-                    .fixedSize(horizontal: false, vertical: true)
-                    Capsule().fill(style.cardBorder.color).frame(height: 4)
-                        .overlay(alignment: .leading) {
-                            GeometryReader { proxy in
-                                Capsule().fill(style.accent.color).frame(width: proxy.size.width * month.earned / top)
-                            }
-                        }
-                        .accessibilityHidden(true)
+                let current = month.id == months.last?.id
+                VStack(spacing: 6) {
+                    Text(verbatim: month.earned > 0 ? Money.format(month.earned, currency: currency) : " ")
+                        .font(.footnote).foregroundStyle(current ? style.primaryText.color : style.secondaryText.color)
+                        .fixedSize()
+                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                        .fill(current ? style.accent.color : style.cardBorder.color)
+                        .frame(width: 22, height: max(4, 96 * month.earned / top))
+                    Text(verbatim: name(month, .abbreviated)).font(.footnote).foregroundStyle(style.secondaryText.color)
+                        .fixedSize()
                 }
-                .accessibilityElement(children: .combine)
+                .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(name(month, .wide))
+                .accessibilityValue(amount(month))
             }
+        }
+    }
+
+    private var rows: some View {
+        let style = SurfaceStyle.current
+        return ForEach(months) { month in
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: name(month, .wide)).foregroundStyle(style.secondaryText.color)
+                Text(verbatim: amount(month)).foregroundStyle(style.primaryText.color)
+            }
+            .font(.body)
+            .accessibilityElement(children: .combine)
         }
     }
 }
@@ -190,7 +247,7 @@ struct ShowcaseBargains: View {
         .pageGround()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomArea {
-                Button(action: onCheck) { Text(T("bargain.scan")) }
+                Button(action: onCheck) { ButtonText(T("bargain.scan"), short: T("bargain.scan.short")) }
                     .buttonStyle(SurfacePrimaryButtonStyle())
                     .accessibilityIdentifier("checkOffer")
             }

@@ -11,7 +11,7 @@ enum StartLayout {
     static let tileHeight: CGFloat = 180
     static let heroHeight: CGFloat = 290
     /// Sehr große Schrift: etwas niedriger, damit auch der Preis unter dem Foto ohne Scrollen zu sehen ist.
-    static func photoHeight(large: Bool) -> CGFloat { large ? 200 : heroHeight }
+    static func photoHeight(large: Bool) -> CGFloat { large ? LargePhoto.limit : heroHeight }
 
     /// Zwei Spalten bis 11 Teile, ab 12 Zeilen; bei der Suche immer Zeilen, bei „Verkauft“ immer zwei Spalten.
     static func style(count: Int, searching: Bool, sold: Bool) -> Style {
@@ -52,12 +52,23 @@ struct WareLine: Equatable {
         }.map { Boerse.find($0).name }
     }
 
-    /// „Vinted, 12. Dezember“.
-    static func soldText(_ item: ClosetItem) -> String {
+    /// „Vinted, 12. Dezember“ (Seite des Teils, VoiceOver).
+    static func soldText(_ item: ClosetItem) -> String { soldParts(item, month: .wide).joined(separator: ", ") }
+
+    /// „Vinted · 12. Dez.“: passt unter eine Kachel in eine Zeile.
+    static func soldShort(_ item: ClosetItem) -> String { soldParts(item, month: .abbreviated).joined(separator: " · ") }
+
+    /// „Vinted · 12.12.“, wo auch das nicht passt (kleines iPhone).
+    static func soldTiny(_ item: ClosetItem) -> String { soldParts(item, month: .twoDigits).joined(separator: " · ") }
+
+    private static func soldParts(_ item: ClosetItem, month: Date.FormatStyle.Symbol.Month) -> [String] {
         let place = Boerse.ID(rawValue: item.soldPlatformRaw).map { Boerse.find($0).name }
-        let day = item.soldAt?.formatted(.dateTime.day().month(.wide).locale(AppLanguage.locale))
-        return [place, day].compactMap { $0 }.joined(separator: ", ")
+        let day = item.soldAt?.formatted(.dateTime.day().month(month).locale(AppLanguage.locale))
+        return [place, day].compactMap { $0 }
     }
+
+    /// Was zu sehen ist; VoiceOver sagt immer `text`.
+    func shown(_ item: ClosetItem) -> String { item.stage.isSold ? Self.soldShort(item) : text }
 }
 
 /// Die vier Zahlen als Textzeile: kurze Wörter, seitlich schiebbar, Tippfläche 44 pt. Der volle Wortlaut des Inhabers steht als
@@ -160,15 +171,19 @@ struct WareTile: View {
         item.stage.isSold ? nil : weakness.map { $0.text + " · " + T("show.photo.retake") }
     }
 
+    /// Regel „Ecke“: offen, solange im Teil noch Geld steckt; verkauft schließt sie sich, das Foto ist ganz.
+    static func cornerLabel(_ item: ClosetItem, price: String?) -> String? { item.stage.isSold ? nil : price }
+
     var body: some View {
         let line = WareLine.make(content, item: item)
         let price = content.priceOpen ? nil : content.price
         VStack(alignment: .leading, spacing: 6) {
-            PhotoCorner(data: hero ? (item.showcasePhoto ?? content.photo) : content.photo, label: price, kind: hero ? .hero : .tile,
+            PhotoCorner(data: hero ? (item.showcasePhoto ?? content.photo) : content.photo, label: Self.cornerLabel(item, price: price), kind: hero ? .hero : .tile,
                         height: hero ? StartLayout.photoHeight(large: typeSize.isAccessibilitySize) : StartLayout.tileHeight, shape: ItemShape.of(item.analysis),
                         onWeakness: { weakness = $0 })
-            WareCaption(title: content.title, line: line, weakLine: weakLine)
-                .padding(.horizontal, 10)
+            WareCaption(title: content.title, line: WareLine(text: line.shown(item), open: line.open), weakLine: weakLine,
+                        price: item.stage.isSold ? price : nil, tinyLine: item.stage.isSold ? WareLine.soldTiny(item) : nil)
+                .padding(.horizontal, item.stage.isSold ? 6 : 10)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
@@ -181,14 +196,32 @@ struct WareCaption: View {
     let title: String
     let line: WareLine
     var weakLine: String? = nil
+    /// Erlös eines verkauften Teils, rechts neben dem Namen.
+    var price: String? = nil
+    /// Kürzere Fassung der Zeile, damit sie einzeilig bleibt.
+    var tinyLine: String? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let style = SurfaceStyle.current
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 1))
+                                                  : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
         VStack(alignment: .leading, spacing: 1) {
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(style.primaryText.color)
-                .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
-            if !line.text.isEmpty {
+            layout {
+                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                if let price {
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                    Text(price).font(.title3).foregroundStyle(style.primaryText.color).lineLimit(1).layoutPriority(1)
+                }
+            }
+            if let tinyLine, !typeSize.isAccessibilitySize, !line.text.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    Text(line.text).lineLimit(1)
+                    Text(tinyLine).lineLimit(1)
+                }
+                .font(.subheadline).foregroundStyle(style.secondaryText.color)
+            } else if !line.text.isEmpty {
                 Text(line.text).font(.subheadline.weight(line.open ? .medium : .regular))
                     .foregroundStyle(line.open ? style.accentText.color : style.secondaryText.color)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
@@ -219,7 +252,7 @@ struct WareRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(content.title).font(.body).foregroundStyle(style.primaryText.color)
                     .lineLimit(large ? nil : 2)
-                Text(line.text).font(.subheadline.weight(line.open ? .medium : .regular))
+                Text(line.shown(item)).font(.subheadline.weight(line.open ? .medium : .regular))
                     .foregroundStyle(line.open ? style.accentText.color : style.secondaryText.color)
                     .lineLimit(large ? nil : 2)
             }
@@ -319,7 +352,7 @@ struct StartBar: View {
         let style = SurfaceStyle.current
         HStack(spacing: 12) {
             if let onSell, search.isEmpty, !focused {
-                Button(action: onSell) { Text(T("earn3.sell")) }
+                Button(action: onSell) { ButtonText(T("earn3.sell"), short: T("ads.fill")) }
                     .buttonStyle(SurfacePrimaryButtonStyle())
                     .accessibilityIdentifier("enterSale")
             } else if searches {
@@ -435,11 +468,15 @@ struct HeaderCaption: View {
         let style = SurfaceStyle.current
         Group {
             if typeSize.isAccessibilitySize {
+                let words = LargeType.words(text)
                 FlowLayout(spacing: 8) {
-                    ForEach(Array(LargeType.words(text).enumerated()), id: \.offset) { _, word in
-                        Text(verbatim: word).lineLimit(1).minimumScaleFactor(0.5)
+                    ForEach(Array(words.enumerated()), id: \.offset) { index, word in
+                        // Der Pfeil gehört zum letzten Wort und steht auf dessen Grundlinie, nie allein zwischen zwei Zeilen.
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(verbatim: word).lineLimit(1)
+                            if let symbol, index == words.count - 1 { Image(systemName: symbol).font(.footnote.weight(.semibold)) }
+                        }
                     }
-                    if let symbol { Image(systemName: symbol).font(.footnote.weight(.semibold)) }
                 }
             } else if let symbol {
                 (Text(text) + Text(verbatim: " ") + Text(Image(systemName: symbol)).font(.footnote.weight(.semibold)))

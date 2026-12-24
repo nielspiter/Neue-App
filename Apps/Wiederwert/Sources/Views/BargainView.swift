@@ -179,6 +179,156 @@ struct BargainResultView: View {
     private var comparison: Double? { Selling.parsePrice(comparisonText) }
 
     var body: some View {
+        if NewSurface.isOn { showcase } else { oldPage }
+    }
+
+    // MARK: „Schaufenster“ (D2): zwei Preise, dann erst das Ergebnis
+
+    @State private var showsSold = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var showcase: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 28) {
+                    showcaseHead
+                    if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
+                        FakeChecklist()
+                    }
+                    showcasePrices
+                    if let asking, let comparison {
+                        ShowcaseVerdict(asking: asking, comparison: comparison, currency: estimate.currency, flaws: analysis.condition.flaws)
+                        if isDemo { DemoPill() }
+                        Text(NewSurface.isOn ? T("bargain.disclaimer.new") : T("bargain.disclaimer")).font(.footnote).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text(T(comparison == nil ? "bargain.hint.compare" : "bargain.hint.asking"))
+                            .font(.subheadline).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
+                .padding(.bottom, 32)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .pageGround()
+            .navigationTitle(T("bargain.result.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close"), action: onDone) }.barInk() }
+                // Ohne Vergleichspreis bleibt das Merken möglich, nur nicht als Hauptknopf.
+                if asking != nil, comparison == nil, !saved {
+                    ToolbarItem(placement: .primaryAction) {
+                        Group {
+                            Menu { Button { save() } label: { Label(T("bargain.keepWithout"), systemImage: "bookmark") } } label: {
+                                Image(systemName: "ellipsis")
+                            }
+                            .accessibilityLabel(T("result.more"))
+                        }
+                        .barInk()
+                    }
+                }
+                ToolbarItem(placement: .keyboard) { Group { Button(T("common.done")) { focused = false } }.barInk() }
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) { showcaseButtons }
+            .onAppear(perform: fillKnownPrices)
+            // Andere Zahlen sind eine andere Prüfung.
+            .onChange(of: askingText) { _, _ in saved = false }
+            .onChange(of: comparisonText) { _, _ in saved = false }
+            .sheet(isPresented: $showsSold) {
+                if let soldURL { SafariView(url: soldURL).ignoresSafeArea() }
+            }
+        }
+    }
+
+    private var soldURL: URL? { Marketplaces.ebay.searchURL(for: Selling.soldSearchQuery(analysis)) }
+
+    private var showcaseHead: some View {
+        let style = SurfaceStyle.current
+        return HStack(alignment: .top, spacing: 16) {
+            Image(uiImage: image).resizable().scaledToFill()
+                .frame(width: 88, height: 88 * ItemPhoto.aspect)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(Selling.safeTitle(analysis)).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                Text(analysis.condition.title).font(.subheadline).foregroundStyle(style.secondaryText.color)
+                // Grobe Orientierung nur klein und nur mit eingeschaltetem Schalter: Sie ist kein Vergleich.
+                if showPrice {
+                    Text(T("bargain.value", EstimateRange.text(low: estimate.low, high: estimate.high, format: { Money.format($0, currency: estimate.currency) })))
+                        .font(.subheadline).foregroundStyle(style.secondaryText.color)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var showcasePrices: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+        return layout {
+            showcasePrice(T("bargain.asking"), text: $askingText, hint: T("bargain.asking.placeholder"))
+            showcasePrice(T("bargain.compare"), text: $comparisonText, hint: T("bargain.compare.placeholder"))
+        }
+    }
+
+    private func showcasePrice(_ label: String, text: Binding<String>, hint: String) -> some View {
+        let style = SurfaceStyle.current
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(label).font(.subheadline).foregroundStyle(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityHidden(true)
+            // Das Zeichen steht direkt an der Zahl.
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                TextField(text: text, prompt: Text(verbatim: "0")) { Text(label) }
+                    .keyboardType(.decimalPad)
+                    .fixedSize()
+                    .focused($focused)
+                    .accessibilityHint(hint)
+                Text(Selling.symbol(for: estimate.currency)).accessibilityHidden(true)
+                Spacer(minLength: 0)
+            }
+            .font(.system(size: 32, weight: .light))
+            .foregroundStyle(text.wrappedValue.isEmpty ? style.secondaryText.color : style.primaryText.color)
+            .frame(minHeight: 44)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
+    private var showcaseButtons: some View {
+        BottomArea {
+            if saved {
+                Button { save(); onRetake() } label: { ButtonText(T("bargain.next"), short: T("bargain.next.short")) }
+                    .buttonStyle(SurfacePrimaryButtonStyle())
+                    .accessibilityIdentifier("nextBargain")
+            } else if comparison == nil, soldURL != nil {
+                Button { focused = false; showsSold = true } label: { ButtonText(T("result.soldProof"), short: T("bargain.sold.short")) }
+                    .buttonStyle(SurfacePrimaryButtonStyle())
+                    .accessibilityIdentifier("soldArticles")
+            } else {
+                Button { save() } label: { ButtonText(T("bargain.keep")) }
+                    .buttonStyle(SurfacePrimaryButtonStyle())
+                    .disabled(asking == nil)
+                    .accessibilityIdentifier("keepBargain")
+            }
+        }
+    }
+
+    private func fillKnownPrices() {
+        let shotAsking = UserDefaults.standard.double(forKey: "shotAsking")
+        if shotAsking > 0, askingText.isEmpty { askingText = shotAsking.formatted(.number.precision(.fractionLength(0))) }
+        let shotCompare = UserDefaults.standard.double(forKey: "shotCompare")
+        if shotCompare > 0, comparisonText.isEmpty { comparisonText = shotCompare.formatted(.number.precision(.fractionLength(0))) }
+        if let seen = analysis.askingPriceSeen, seen > 0, askingText.isEmpty {
+            askingText = seen.formatted(.number.precision(.fractionLength(0...2)))
+        }
+    }
+
+    // MARK: Bisherige Oberfläche
+
+    private var oldPage: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: look.spacing) {
@@ -306,15 +456,7 @@ struct BargainResultView: View {
                 .background(Color(uiColor: .systemBackground).ignoresSafeArea(edges: .bottom))
                 .overlay(alignment: .top) { Divider() }
             }
-            .onAppear {
-                let shotAsking = UserDefaults.standard.double(forKey: "shotAsking")
-                if shotAsking > 0, askingText.isEmpty { askingText = shotAsking.formatted(.number.precision(.fractionLength(0))) }
-                let shotCompare = UserDefaults.standard.double(forKey: "shotCompare")
-                if shotCompare > 0, comparisonText.isEmpty { comparisonText = shotCompare.formatted(.number.precision(.fractionLength(0))) }
-                if let seen = analysis.askingPriceSeen, seen > 0, askingText.isEmpty {
-                    askingText = seen.formatted(.number.precision(.fractionLength(0...2)))
-                }
-            }
+            .onAppear(perform: fillKnownPrices)
         }
     }
 
@@ -339,11 +481,100 @@ struct BargainResultView: View {
     private func save() {
         guard !saved, let asking else { return }
         saved = true
+        if NewSurface.isOn { Haptics.success(); Announce.say(T("bargain.kept")) }
         Selling.saveBargain(BargainCheck(
             title: Selling.safeTitle(analysis), asking: asking, estimate: estimate,
             verdict: Selling.bargainVerdict(asking: asking, comparison: comparison),
             offer: Selling.counterOffer(asking: asking, comparison: comparison), date: .now, comparison: comparison
         ))
+    }
+}
+
+/// „Schaufenster“, Ergebnis der Prüfung: Skala wie auf der Preisseite (Band um den Vergleich, Marke beim verlangten Preis), der Abstand
+/// in Worten, der Vorschlag fürs Gegenangebot. Nur mit beiden Preisen.
+struct ShowcaseVerdict: View {
+    let asking: Double
+    let comparison: Double
+    let currency: String
+    var flaws: [String] = []
+    @State private var copiedQuestion: String?
+
+    /// Band von 90 bis 110 % des Vergleichspreises: „ungefähr so viel“.
+    static func scale(asking: Double, comparison: Double) -> PriceScale? {
+        PriceScale(low: comparison * 0.9, high: comparison * 1.1, value: asking)
+    }
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        VStack(alignment: .leading, spacing: 20) {
+            if let scale = Self.scale(asking: asking, comparison: comparison) {
+                VStack(spacing: 6) {
+                    PriceRuler(value: .constant(asking), scale: scale, currency: currency, fixed: true)
+                    HStack {
+                        Text(T("bargain.scale.low"))
+                        Spacer(minLength: 12)
+                        Text(T("bargain.scale.high"))
+                    }
+                    .font(.subheadline).foregroundStyle(style.secondaryText.color)
+                }
+                // Der Satz darunter sagt dasselbe in Worten.
+                .accessibilityHidden(true)
+            }
+            Text(Selling.bargainDelta(asking: asking, comparison: comparison, currency: currency))
+                .font(.title3.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                row(T("bargain.offer"), Money.format(Selling.counterOffer(asking: asking, comparison: comparison), currency: currency))
+                if let margin = Selling.resaleMargin(asking: asking, comparison: comparison) {
+                    RowLine()
+                    row(T("bargain.margin"), (margin >= 0 ? "+" : "−") + Money.format(abs(margin), currency: currency))
+                }
+            }
+            if !flaws.isEmpty { questions }
+        }
+    }
+
+    private func row(_ label: String, _ value: String) -> some View {
+        let style = SurfaceStyle.current
+        return HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(label).font(.body).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Text(value).font(.title3).lineLimit(1).layoutPriority(1)
+        }
+        .foregroundStyle(style.primaryText.color)
+        .frame(minHeight: 52)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Kopierbare Fragen an den Verkäufer, zum Einfügen in den Chat der Plattform.
+    private var questions: some View {
+        let style = SurfaceStyle.current
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(T("bargain.ask.seller")).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(flaws, id: \.self) { flaw in
+                Button {
+                    // W-12: Als eigener Text vermerkt, damit er nicht im nächsten Inseratsentwurf landet.
+                    HandoverClipboard.copy(T("bargain.ask.prefix", flaw), owner: "bargain")
+                    Haptics.tick()
+                    copiedQuestion = flaw
+                } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(T("bargain.ask.prefix", flaw)).font(.subheadline).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 4)
+                        Image(systemName: copiedQuestion == flaw ? "checkmark" : "doc.on.doc").font(.footnote).accessibilityHidden(true)
+                    }
+                    .foregroundStyle(style.secondaryText.color)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(T("bargain.ask.copy"))
+            }
+        }
     }
 }
 
@@ -421,7 +652,9 @@ struct BargainCard: View {
     var body: some View {
         let offer = Selling.counterOffer(asking: asking, comparison: comparison)
         BargainBox(padding: 16) {
-            if let comparison, let verdict = Selling.bargainVerdict(asking: asking, comparison: comparison) {
+            if NewSurface.isOn, let comparison, comparison > 0 {
+                ShowcaseVerdict(asking: asking, comparison: comparison, currency: currency)
+            } else if let comparison, let verdict = Selling.bargainVerdict(asking: asking, comparison: comparison) {
                 VStack(alignment: .leading, spacing: 12) {
                     Label(Selling.bargainDelta(asking: asking, comparison: comparison, currency: currency), systemImage: verdict.systemImage)
                         .font(theme.font(.body, weight: .semibold))
@@ -439,9 +672,13 @@ struct BargainCard: View {
                 .accessibilityElement(children: .combine)
             } else {
                 VStack(alignment: .leading, spacing: 12) {
-                    Label(T("bargain.noVerdict"), systemImage: "scalemass")
-                        .font(theme.font(.body, weight: .semibold))
-                        .fixedSize(horizontal: false, vertical: true)
+                    if NewSurface.isOn {
+                        Text(T("bargain.noVerdict")).font(.body).fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Label(T("bargain.noVerdict"), systemImage: "scalemass")
+                            .font(theme.font(.body, weight: .semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     Divider()
                     // Kein „Vorschlag“ und keine Zahl, die wie ein Urteil wirkt: die Rechnung steht nur aufgeklappt da.
                     DisclosureGroup(isExpanded: $showExample) {
@@ -456,7 +693,8 @@ struct BargainCard: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
                     }
-                    .tint(NewSurface.isOn ? SurfaceStyle.current.secondaryText.color : theme.link)
+                    .tint(theme.link)
+                    .quietDisclosure()
                 }
             }
         }

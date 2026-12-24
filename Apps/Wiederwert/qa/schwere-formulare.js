@@ -85,6 +85,24 @@ const T={
  const sieh=g=>g.evaluate('('+fn+')('+JSON.stringify({...P,price:'',priceOpen:true,check:true})+')');
  g=await seite(F,{...P,price:'',priceOpen:true});await g.waitForTimeout(1500);const offen=await sieh(g),leerPreis=(await werte(g))[2];await g.click('#c');await g.keyboard.type('19');
  pruef(leerPreis===''&&offen.split(',').includes('!price')&&(await sieh(g)).split(',').includes('?price'),'Preis fehlt: erst offen, nach eigener Eingabe nicht mehr',offen+' / '+await sieh(g));await g.close();
+ // Runde 5 (24.12.2026), G4: Felder, die den Betrag anders schreiben oder das Komma verschlucken. Nie bleibt ein falscher Betrag stehen.
+ const nochmal=(g,x={})=>g.evaluate('('+fn+')('+JSON.stringify({...P,...x})+')');
+ const preis=(nur,ms)=>`<label>Titel<input></label><label>Preis<input id=c></label><script>c.addEventListener('input',()=>{const f=()=>{c.value=c.value.replace(${nur},'')};${ms?'setTimeout(f,'+ms+')':'f()'}})</script>`;
+ g=await seite(preis('/\\D/g',0));await g.waitForTimeout(1500);await nochmal(g);
+ pruef((await werte(g))[1]===''&&(await schau(g)).split(',').includes('!price'),'Preisfeld nur mit Ziffern: leer statt 2850, als offen genannt',JSON.stringify(await werte(g))+' '+await schau(g));
+ await nochmal(g,{again:true});pruef((await werte(g))[1]==='','… auch nach dem Knopf');await g.close();
+ g=await seite(preis('/\\D/g',80));await g.waitForTimeout(1500);const spaetFalsch=await schau(g);await nochmal(g);await g.waitForTimeout(400);await nochmal(g);await g.waitForTimeout(400);
+ pruef(spaetFalsch.split(',').includes('!price')&&(await werte(g))[1]==='','Preisfeld kürzt verzögert auf Ziffern: erkannt und geleert',spaetFalsch+' '+JSON.stringify(await werte(g)));await g.close();
+ g=await seite(preis('/[^\\d.]/g',0));await g.waitForTimeout(1500);
+ pruef((await werte(g))[1]==='28.50'&&(await schau(g)).split(',').includes('price'),'Preisfeld nur mit Punkt: 28.50',JSON.stringify(await werte(g)));await g.close();
+ g=await seite(preis('/\\D/g',0));await g.waitForTimeout(1500);await g.click('#c');await g.keyboard.type('2850');await nochmal(g);await nochmal(g,{again:true});await g.waitForTimeout(1500);
+ pruef((await werte(g))[1]==='2850'&&(await schau(g)).split(',').includes('?price'),'Selbst getippter Betrag bleibt, auch wenn er wie der verstümmelte aussieht',JSON.stringify(await werte(g)));await g.close();
+ // G5: Hochladen ohne Vorschau; der Knopf schickt die Fotos nicht noch einmal. Sind sie nachweislich weg, kommen sie wieder.
+ g=await seite(`<div id=r></div><script>window.n=0;window.neu=()=>{r.innerHTML='<label>Titel<input></label><div id=f><input type=file multiple></div>';const h=document.getElementById('f');h.addEventListener('change',e=>{n+=e.target.files.length;h.innerHTML='<input type=file multiple>'})};neu()</script>`);
+ await g.waitForTimeout(1500);await nochmal(g,{again:true});await nochmal(g,{again:true});
+ pruef(await g.evaluate(()=>window.n)===2,'Hochladen ohne Vorschau, dann der Knopf: Fotos nur einmal','Fotos: '+await g.evaluate(()=>window.n));
+ await g.evaluate(()=>{window.n=0;window.neu()});await nochmal(g,{again:true});await g.waitForTimeout(1500);
+ pruef(await g.evaluate(()=>window.n)===2,'… nach einem neuen leeren Formular kommen sie wieder, einmal','Fotos: '+await g.evaluate(()=>window.n));await g.close();
  // M2: Felder, die nicht zum Inserat gehören.
  const nur={...P,price:'1299',location:'1010'};
  for(const[n,h,soll2]of[

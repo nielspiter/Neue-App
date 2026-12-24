@@ -326,7 +326,7 @@ enum Video12Offer {
     enum Step: Hashable { case window, continueWindow, online, handOver, next }
 
     /// Knöpfe je Stand, der erste ist der Hauptknopf. Wer das Fenster mit „Noch nicht“ schließt, kommt immer wieder hinein.
-    /// `viaApp`: eben an die App der Börse übergeben; dann ist „Ist online“ der nächste Schritt.
+    /// `viaApp`: vielleicht schon online (`mayBeOnline`), z. B. an die App der Börse übergeben; dann ist „Ist online“ der nächste Schritt.
     static func publishSteps(status: BoerseListing.Status?, window: Bool, direct: Bool, viaApp: Bool) -> [Step] {
         if direct || status == .listed || status == .sold || status == .removed { return [.next] }
         if status == .handedOver {
@@ -341,14 +341,49 @@ enum Video12Offer {
         cells(items: [item]).filter { item.listing(on: $0.boerse)?.status == .handedOver }
     }
 
-    /// N2: nach dem Fenster festhalten, was der Nutzer sagt: abgeschickt = „online“, noch nicht = „übergeben“ (mit den
-    /// Werten, wie bei `handOver`). Zählt für die Tagesgrenze und gegen doppelte Anzeigen (`BoerseSafety`).
-    static func finishWindow(_ item: ClosetItem, boerse id: Boerse.ID, sent: Bool, steps: [BoerseStep], now: Date,
-                             defaults: UserDefaults = .standard) {
+    /// G1, die eine Regel gegen doppelte Anzeigen: Steht dieses Teil bei dieser Börse vielleicht schon? Dann öffnet kein Weg ein
+    /// Formular ohne Warnung. Sicher „nein“ heißt es nur vor der ersten Übergabe und nach „Noch nicht“ im Fenster.
+    static func mayBeOnline(_ item: ClosetItem, on id: Boerse.ID, defaults: UserDefaults = .standard) -> Bool {
+        let listing = item.listing(on: id)
+        if item.isListed(on: id) || listing?.status == .listed || listing?.mayBeOnline == true { return true }
+        return listing?.status != .handedOver && BoerseSafety.handedOverItems(id, defaults: defaults).contains(item.id)
+    }
+
+    /// Genau ein übergebenes Inserat wartet: Dann gilt „Ja, ist online“ unten auf der Seite für diese Börse. Bei mehreren sagt
+    /// nur die Zeile der Börse, welches gemeint ist (G2).
+    static func onlineTarget(_ item: ClosetItem) -> Boerse.ID? {
+        let waiting = resumable(item)
+        return waiting.count == 1 ? waiting[0].boerse : nil
+    }
+
+    /// Satz zum Stand „übergeben“: abgeschickt oder nicht, je nachdem, was Etikami wirklich weiß.
+    static func handedKey(mayBeOnline: Bool) -> String { mayBeOnline ? "show.publish.handed" : "show.publish.unsent" }
+
+    /// Im Fenster steht jetzt etwas im Formular. Beendet iOS die App, bevor der Nutzer antwortet, fragt sie später nach, statt ein
+    /// zweites leeres Formular zu öffnen.
+    static func windowFilled(_ item: ClosetItem, boerse id: Boerse.ID, steps: [BoerseStep], now: Date, defaults: UserDefaults = .standard) {
+        handedToApp(item, boerse: id, steps: steps, now: now, defaults: defaults)
+    }
+
+    /// An App oder Webseite der Börse übergeben: Dort kann der Nutzer jetzt abschicken, ohne dass Etikami es erfährt.
+    static func handedToApp(_ item: ClosetItem, boerse id: Boerse.ID, steps: [BoerseStep], now: Date, defaults: UserDefaults = .standard) {
+        record(item, boerse: id, steps: steps, via: .app, now: now)
+        BoerseSafety.record(id, itemID: item.id, now: now, counts: false, defaults: defaults)
+    }
+
+    private static func record(_ item: ClosetItem, boerse id: Boerse.ID, steps: [BoerseStep], via: BoerseListing.Via, now: Date) {
         var values = BoerseChanges.snapshot(steps)
         values[BoerseChanges.photosKey] = item.photoFingerprint
-        item.recordHandedOver(id, now: now, values: values)
+        item.recordHandedOver(id, now: now, values: values, via: via)
         if item.listingReadyAt == nil { item.listingReadyAt = now }
+    }
+
+    /// N2: nach dem Fenster festhalten, was der Nutzer sagt: abgeschickt = „online“, noch nicht = „übergeben“ (mit den
+    /// Werten, wie bei `handOver`). Zählt für die Tagesgrenze und gegen doppelte Anzeigen (`BoerseSafety`).
+    /// `doubt`: Schon vor dem Öffnen war offen, ob dort eine Anzeige steht; „Noch nicht“ gilt dann nur für dieses Fenster.
+    static func finishWindow(_ item: ClosetItem, boerse id: Boerse.ID, sent: Bool, steps: [BoerseStep], now: Date, doubt: Bool = false,
+                             defaults: UserDefaults = .standard) {
+        record(item, boerse: id, steps: steps, via: doubt ? .app : .window, now: now)
         if sent {
             item.listedBoersenRaw = BoerseListed.setting(item.listedBoersenRaw, id, listed: true)
             item.recordListed(id, listed: true, now: now)

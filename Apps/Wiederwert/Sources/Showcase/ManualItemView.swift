@@ -211,7 +211,7 @@ struct ManualItemView: View {
                     .padding(.bottom, 4)
                     .accessibilityIdentifier("manualMissing")
             }
-            Button(action: save) { Text(T("manual.save")) }
+            Button(action: save) { ButtonText(T("manual.save")) }
                 .buttonStyle(SurfacePrimaryButtonStyle())
                 .disabled(!missing.isEmpty)
                 .accessibilityIdentifier("manualSave")

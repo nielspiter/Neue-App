@@ -48,6 +48,8 @@ struct PriceRuler: View {
     @Binding var value: Double
     let scale: PriceScale
     let currency: String
+    /// Nur zeigen, nicht verstellen („Angebot prüfen“).
+    var fixed = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -75,6 +77,7 @@ struct PriceRuler: View {
                 }
                 .frame(width: width, height: 68)
                 .contentShape(Rectangle())
+                .allowsHitTesting(!fixed)
                 .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
                     let new = scale.value(at: Double((drag.location.x - 16) / max(width - 32, 1)))
                     if new != value { Haptics.tick(); value = new }
@@ -177,7 +180,8 @@ struct PricePage: View {
             ScrollView {
                 VStack(spacing: 0) {
                     PhotoCorner(data: input.photo, label: value > 0 ? amount : nil, kind: .price,
-                                height: min(372, max(220, proxy.size.height * (typeSize.isAccessibilitySize ? 0.36 : 0.5))), shape: input.shape,
+                                height: typeSize.isAccessibilitySize ? LargePhoto.height(in: proxy.size.height)
+                                    : min(372, max(220, proxy.size.height * 0.5)), shape: input.shape,
                                 onLabel: { startTyping() }, spokenLabel: amount + ", " + T("show.price.type"))
                         .padding(.horizontal, 12)
                     VStack(spacing: 20) {
@@ -206,7 +210,7 @@ struct PricePage: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomArea {
                 Button { onTake(value, Self.origin(of: value, suggestion: input.suggestion, lastSale: input.lastSale), kind); dismiss() } label: {
-                    Text(T("show.price.take"))
+                    ButtonText(T("show.price.take"), short: T("result.ownPrice.take"))
                 }
                 .buttonStyle(SurfacePrimaryButtonStyle())
                 .disabled(value <= 0)

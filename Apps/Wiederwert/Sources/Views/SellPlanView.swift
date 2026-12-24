@@ -66,8 +66,8 @@ struct SellPlanView: View {
             if let soldMoment {
                 SoldMoment(photo: item.showcasePhoto, title: Selling.safeTitle(of: item),
                            market: Boerse.ID(rawValue: item.soldPlatformRaw).map { Boerse.find($0).name } ?? "",
-                           asked: Selling.stackPrice(of: item)?.price, sold: soldMoment,
-                           currency: item.analysis?.price.normalized.currency ?? "EUR", shape: ItemShape.of(item.analysis)) { self.soldMoment = nil }
+                           sold: soldMoment.price, currency: item.analysis?.price.normalized.currency ?? "EUR", total: soldMoment.total,
+                           shape: ItemShape.of(item.analysis)) { self.soldMoment = nil }
             }
         }
         .pageGround()
@@ -80,7 +80,11 @@ struct SellPlanView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showSoldSheet = true }
             }
             // Nur für Belegbilder (`-shotSoldMoment YES`): der Augenblick nach dem Eintragen bleibt stehen.
-            if UserDefaults.standard.bool(forKey: "shotSoldMoment") { soldMoment = TaskScene.soldPrice }
+            if UserDefaults.standard.bool(forKey: "shotSoldMoment") {
+                let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
+                let before = Selling.periodEarnings(all, period: .month).revenue
+                soldMoment = SaleMoment(price: TaskScene.soldPrice, total: SaleTotal(before: before, after: before + TaskScene.soldPrice, currency: "EUR", month: .now))
+            }
             // Gleiches Blatt wie der Knopf im Schritt „Warten“, mit demselben vorbelegten Preis.
             if asksSold, !askedSold, item.stage == .listed, !showSoldSheet {
                 askedSold = true
@@ -170,21 +174,36 @@ struct SellPlanView: View {
 
     // MARK: Kopf
 
-    /// Erlös, der nach dem Eintragen kurz groß steht.
-    @State private var soldMoment: Double?
+    /// Der eben eingetragene Erlös und die Monatssumme mit ihm.
+    private struct SaleMoment {
+        let price: Double
+        let total: SaleTotal
+    }
+    @State private var soldMoment: SaleMoment?
 
     /// „Schaufenster“: großes Foto mit Preis bzw. Erlös in der Ecke, darunter Name und Stand.
     private func showcaseHeader(_ analysis: ResaleAnalysis) -> some View {
         let currency = analysis.price.normalized.currency
         let amount: Double? = item.stage.isSold ? (item.soldPrice > 0 ? item.soldPrice : nil) : Selling.stackPrice(of: item)?.price
+        let price = amount.map { Money.format($0, currency: currency) }
+        let large = dynamicTypeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
         return VStack(alignment: .leading, spacing: 4) {
-            PhotoCorner(data: item.showcasePhoto, label: amount.map { Money.format($0, currency: currency) }, kind: .hero, height: 260,
+            // Verkauft: ganzes Foto, der Erlös neben dem Namen (Regel „Ecke“ wie auf der Startseite).
+            PhotoCorner(data: item.showcasePhoto, label: WareTile.cornerLabel(item, price: price), kind: .hero, height: large ? LargePhoto.limit : 260,
                         shape: ItemShape.of(analysis))
                 .padding(.horizontal, -4)
-            Text(Selling.safeTitle(of: item)).font(.title2.weight(.semibold))
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, 10).padding(.horizontal, 6)
+            layout {
+                Text(Selling.safeTitle(of: item)).font(.title2.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                if item.stage.isSold, let price {
+                    if !large { Spacer(minLength: 0) }
+                    // Der Satz darunter nennt den Betrag schon.
+                    Text(price).font(.title2.weight(.light)).lineLimit(1).layoutPriority(1).accessibilityHidden(true)
+                }
+            }
+            .padding(.top, 10).padding(.horizontal, 6)
             Text(headerDetail(analysis)).font(.subheadline).foregroundStyle(Color.quietText)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 6)
@@ -273,7 +292,8 @@ struct SellPlanView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomArea {
                 Button { markSold() } label: {
-                    Text(parsedSoldPrice.map { T("show.sold.button", Money.format($0, currency: currency, cents: $0 != $0.rounded())) } ?? T("sold.confirm"))
+                    ButtonText(parsedSoldPrice.map { T("show.sold.button", Money.format($0, currency: currency, cents: $0 != $0.rounded())) } ?? T("sold.confirm"),
+                               short: T("ads.fill"))
                 }
                 .buttonStyle(SurfacePrimaryButtonStyle())
                 .disabled(parsedSoldPrice == nil)
@@ -547,7 +567,7 @@ struct SellPlanView: View {
                 soldPriceText = Selling.stackPrice(of: item).map { Selling.editablePrice($0.price) } ?? ""  // WW-0256: mit Cent
                 showSoldSheet = true
             } label: {
-                Label(T("plan.s3.action"), systemImage: "banknote")
+                if NewSurface.isOn { ButtonText(T("plan.s3.action"), short: T("ads.fill")) } else { Label(T("plan.s3.action"), systemImage: "banknote") }
             }
             .planPrimaryButton()
             // Dieses Teil wartet jetzt auf einen Käufer: gleich weiter zum nächsten offenen Teil oder zur Kamera.
@@ -899,7 +919,8 @@ struct SellPlanView: View {
         core.notePositiveMoment()
         save()
         if NewSurface.isOn, price > 0 {
-            soldMoment = price
+            let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
+            soldMoment = SaleMoment(price: price, total: SaleTotal.of(all, sold: item))
         }
         if SaleHonest.isGiveaway(soldPrice: price, on: PreviewFlag.after.isOn) {
             Announce.sayAfterTransition(T("a11y.given"))  // WW-0258 (N-2, nur Vorschau): 0 € heißt „verschenkt“
@@ -936,7 +957,7 @@ struct SellPlanView: View {
                 save()
                 Announce.say(T("a11y.shipped"))  // WW-0153
             } label: {
-                Label(T("plan.s4.action"), systemImage: "shippingbox.fill")
+                if NewSurface.isOn { ButtonText(T("plan.s4.action"), short: T("stack.task.ship")) } else { Label(T("plan.s4.action"), systemImage: "shippingbox.fill") }
             }
             .planPrimaryButton()
         }

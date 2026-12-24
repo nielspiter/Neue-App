@@ -1263,9 +1263,11 @@ struct StackItemView: View {
 
     // MARK: Design „Schaufenster“ (Inhaber-Wahl B, 23.12.2026)
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var route: DraftRoute?
     @State private var deselected: Set<BoardCell> = []
     @State private var publishing: [BoardCell]?
+    @State private var completing: MissingRun?
     @State private var showsRetake = false
     @State private var confirmDelete = false
     @State private var toPlan: PlanTarget?
@@ -1298,11 +1300,12 @@ struct StackItemView: View {
         rows.append((.facts, T("show.row.facts"), item.confirmedFacts.isEmpty ? T("check.proofs.open") : analysis.condition.title, item.confirmedFacts.isEmpty && item.stage < .listed))
         if item.stage < .sold { rows.append((.shipping, T("boerse.field.shipping"), item.shippingSelection.size == .unset ? "" : item.shippingSelection.size.title, false)) }
         rows.append((.photos, T("boerse.field.photos"), String(max(item.scanPhotos.count, item.photo == nil ? 0 : 1)), false))
+        let large = typeSize.isAccessibilitySize
         return DraftPage(
             photo: item.showcasePhoto, photos: item.scanPhotos.isEmpty ? [item.photo].compactMap { $0 } : item.scanPhotos,
             title: Selling.safeTitle(of: item), subtitle: DraftText.subtitle(analysis), price: amount,
             spokenPrice: amount.map { T("boerse.field.price") + " " + $0 + (suggested == nil ? "" : ", " + T("result.tag.suggested")) },
-            priceOpen: showPrice && item.stage < .listed,
+            priceOpen: showPrice && item.stage < .listed, suggested: suggested != nil, sold: item.stage.isSold,
             shape: ItemShape.of(analysis),
             missing: item.stage < .listed ? MissingField.of(analysis, facts: item.confirmedFacts, dimensions: ItemDimensions.line(of: item)) : nil,
             rows: rows, closes: false, onClose: { dismiss() },
@@ -1323,8 +1326,8 @@ struct StackItemView: View {
                             checkedRaw = Video12Offer.raw(Video12Offer.toggled(checkedMarkets, id))
                         }
                         OfferRows(item: item, showPrice: showPrice, deselected: $deselected,
-                                  onOnline: { markListed(item, on: $0, context: context) }, onResume: { publishing = [$0] },
-                                  onPrice: { route = .price })
+                                  onOnline: { markListed(item, on: $0, context: context) }, onResume: { publishing = [$0] })
+                        if large { AnywayButton(action: offerAction) { publishOffers() } }
                     } else {
                         Text(WareLine.soldText(item)).font(.subheadline).foregroundStyle(Color.quietText)
                     }
@@ -1341,6 +1344,7 @@ struct StackItemView: View {
         .sheet(isPresented: Binding(get: { publishing != nil }, set: { if !$0 { publishing = nil } })) {
             OfferPublishSheet(queue: publishing ?? [], items: [item])
         }
+        .sheet(item: $completing, onDismiss: { confirmed = item.confirmedFacts }) { MissingSheet(items: [item], run: $0) }
         .fullScreenCover(isPresented: $showsRetake) {
             RetakeCamera { image in replaceMainPhoto(image) }.ignoresSafeArea()
         }
@@ -1370,41 +1374,58 @@ struct StackItemView: View {
     @ViewBuilder
     private var showcaseButton: some View {
         let create = newMarkets.filter { checkedMarkets.contains($0) }
-        let open = OfferRows.chosen(item, deselected: deselected)
-        let waiting = Video12Offer.resumable(item)
         if item.stage == .sold {
-            Button { toPlan = .plan } label: { Text(T("stack.task.ship")) }.buttonStyle(SurfacePrimaryButtonStyle())
+            Button { toPlan = .plan } label: { ButtonText(T("stack.task.ship")) }.buttonStyle(SurfacePrimaryButtonStyle())
         } else if item.stage == .done {
-            Button { core.wantsImmediateScan = true } label: { Text(T("stack.keepScanning")) }.buttonStyle(SurfaceSecondaryButtonStyle())
-        } else if !open.isEmpty {
-            // Alte Inserate ohne übernommenen Preis: erst zeigen, dann übernimmt derselbe Tipp den genannten Betrag.
-            if priceBeforeOffer { PriceBeforeOffer(suggested: suggestedAmount) { route = .price } }
-            Button {
-                Video12Offer.takeSuggestedPrice(item, showPrice: showPrice)
-                try? context.save()
-                publishing = Video12Offer.publishOrder(open)
-            } label: { Text(suggestedAmount.map { T("show.offer.publishFor", $0) } ?? T("ww277.offer.publish", open.count)) }
-                .buttonStyle(SurfacePrimaryButtonStyle())
-                .accessibilityIdentifier("publishOffers")
+            Button { core.wantsImmediateScan = true } label: { ButtonText(T("stack.keepScanning")) }.buttonStyle(SurfaceSecondaryButtonStyle())
+        } else if !openOffers.isEmpty {
+            // Ein nur vorgeschlagener Preis zählt als fehlend; „Fehlendes ergänzen“ zeigt ihn vorbelegt.
+            OfferButtons(action: offerAction, onComplete: { completing = MissingRun(cells: openOffers) }, onPublish: { publishOffers() })
             if !create.isEmpty {
-                Button { createOffers(create) } label: { Text(T("ww277.offer.create")) }.buttonStyle(QuietTextButtonStyle())
+                Button { createOffers(create) } label: { ButtonText(T("ww277.offer.create"), short: T("show.offer.create.short")) }
+                    .buttonStyle(QuietTextButtonStyle())
             }
         } else if item.stage == .listed {
-            Button { toPlan = .sell } label: { Text(T("plan.s3.action")) }.buttonStyle(SurfacePrimaryButtonStyle())
-        } else if create.isEmpty, !waiting.isEmpty {
-            // Übergeben, aber nicht abgeschickt: Der Weg zurück ist der nächste Schritt.
-            ResumeButton(cells: waiting) { publishing = waiting }
-            Button { markOnline(item, context: context) } label: { Text(T("online.yes")) }.buttonStyle(QuietTextButtonStyle())
+            Button { toPlan = .sell } label: { ButtonText(T("plan.s3.action"), short: T("ads.fill")) }.buttonStyle(SurfacePrimaryButtonStyle())
+        } else if create.isEmpty, !Video12Offer.resumable(item).isEmpty {
+            waitingButtons
         } else if create.isEmpty, item.listingReadyAt != nil {
-            Button { markOnline(item, context: context) } label: { Text(T("online.yes")) }.buttonStyle(SurfacePrimaryButtonStyle())
+            Button { markOnline(item, context: context) } label: { ButtonText(T("online.yes")) }.buttonStyle(SurfacePrimaryButtonStyle())
         } else {
-            if priceBeforeOffer { PriceBeforeOffer(suggested: suggestedAmount) { route = .price } }
-            Button { createOffers(create) } label: { Text(Video12Offer.createTitle(price: suggestedAmount, next: false)) }
-                .buttonStyle(SurfacePrimaryButtonStyle())
-                .disabled(create.isEmpty)
-                .accessibilityIdentifier("createOffers")
+            // Sehr große Schrift: Der Hinweis scrollt unter dem Preis mit (`DraftPage`), unten bleibt nur der Knopf.
+            if priceBeforeOffer, !typeSize.isAccessibilitySize { PriceBeforeOffer(suggested: suggestedAmount) { route = .price } }
+            Button { createOffers(create) } label: {
+                ButtonText(Video12Offer.createTitle(price: suggestedAmount, next: false), short: T("show.offer.create.short"))
+            }
+            .buttonStyle(SurfacePrimaryButtonStyle())
+            .disabled(create.isEmpty)
+            .accessibilityIdentifier("createOffers")
         }
     }
+
+    /// Übergeben, aber noch nicht als online bestätigt. „Ist online“ gilt immer für eine bestimmte Börse (G2); bei mehreren steht es
+    /// nur in deren Zeilen. Vielleicht schon abgeschickt (App der Börse): Dann ist „Ist online“ der nächste Schritt, nicht das Formular.
+    @ViewBuilder
+    private var waitingButtons: some View {
+        let waiting = Video12Offer.resumable(item)
+        if let id = Video12Offer.onlineTarget(item) {
+            let first = Video12Offer.mayBeOnline(item, on: id)
+            let online = Button { markListed(item, on: id, context: context) } label: {
+                ButtonText(T("ww277.offer.online", Boerse.find(id).name), short: T("show.publish.online.short"))
+            }
+            .accessibilityIdentifier("itemOnline")
+            if first { online.buttonStyle(SurfacePrimaryButtonStyle()) }
+            ResumeButton(cells: waiting, main: !first) { publishing = waiting }
+            if !first { online.buttonStyle(QuietTextButtonStyle()) }
+        } else {
+            ResumeButton(cells: waiting) { publishing = waiting }
+        }
+    }
+
+    /// Angehakte, noch offene Inserate und was der Hauptknopf mit ihnen tut.
+    private var openOffers: [BoardCell] { OfferRows.chosen(item, deselected: deselected) }
+    private var offerAction: OfferAction { OfferAction.of(openOffers, items: [item], showPrice: showPrice) }
+    private func publishOffers() { publishing = Video12Offer.publishOrder(openOffers) }
 
     /// Vorschlag, den „Angebot für … erstellen“ übernimmt; steht bis dahin mit dem Wort „Vorschlag“ da.
     private var suggestedAmount: String? {
@@ -1434,8 +1455,8 @@ struct StackItemView: View {
         } label: { Label(T("repeat.button"), systemImage: "plus.square.on.square") }
         Button { core.wantsImmediateScan = true } label: { Label(T("stack.keepScanning"), systemImage: "camera") }
             .accessibilityIdentifier("keepScanning")
-        // Selten: außerhalb von Etikami eingestellt.
-        if item.stage < .listed {
+        // Selten: außerhalb von Etikami eingestellt. Wartet ein übergebenes Inserat, gibt es dafür „Ist bei … online“ (G2).
+        if item.stage < .listed, Video12Offer.resumable(item).isEmpty {
             Button { markOnline(item, context: context) } label: { Label(T("show.menu.online"), systemImage: "megaphone") }
                 .accessibilityIdentifier("alreadyOnline")
         }

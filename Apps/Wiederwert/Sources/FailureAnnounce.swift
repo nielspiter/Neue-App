@@ -5,6 +5,7 @@ import PhotoCore
 /// Ablehnungsseite zeigt. Die Fehlerseite des Kerns sagt selbst nichts an; die App spricht einmal, wie sichtbar.
 /// WW-0174: Die Ablehnungsseite (`PhotoProblemView`) sagt sich seit Kern-PR 532 selbst an; die App schweigt dort,
 /// sonst hörte man Titel und Tipp doppelt (Bewertung 02:15, neuer Fehler 1).
+/// Seit 24.12.2026 zeigt Etikami eine eigene Seite, die sich selbst ansagt (`ScanFailedPage`); diese Regel gilt für die Seite des Kerns.
 enum FailureAnnounce {
     /// `nil`: nichts sagen (z. B. fehlende Zustimmung, dort erscheint keine Fehlerseite).
     static func text(reason: PhotoCore.ScanFailure.Reason, coreText: (String) -> String = CoreText.current) -> String? {

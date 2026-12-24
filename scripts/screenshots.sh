@@ -20,8 +20,19 @@ if [ -z "$APP_PATH" ]; then
   APP_PATH="$RUNNER_TEMP/dd-$APP/Build/Products/Debug-iphonesimulator/$APP.app"
 fi
 xcrun simctl bootstatus "$SIM" -b >/dev/null
-xcrun simctl install "$SIM" "$APP_PATH"
-xcrun simctl status_bar "$SIM" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
+# App auf den Simulator $SIM, Statusleiste fest, Einführungen der Tastatur („Speed up your typing …“) als schon gesehen.
+vorbereiten() {
+  xcrun simctl install "$SIM" "$APP_PATH"
+  xcrun simctl status_bar "$SIM" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
+  local bereich
+  for bereich in com.apple.keyboard.preferences com.apple.Preferences; do
+    xcrun simctl spawn "$SIM" defaults write "$bereich" DidShowContinuousPathIntroduction -bool true || true
+    xcrun simctl spawn "$SIM" defaults write "$bereich" DidShowGestureKeyboardIntroduction -bool true || true
+    xcrun simctl spawn "$SIM" defaults write "$bereich" KeyboardDidShowProductivityTutorial -bool true || true
+    xcrun simctl spawn "$SIM" defaults write "$bereich" KeyboardContinuousPathEnabled -bool false || true
+  done
+}
+vorbereiten
 
 # Einmal starten und wieder beenden: Sonst zeigt das erste Foto oben links "◀ andere App",
 # weil der Simulator die App aus einer anderen heraus geöffnet hat.
@@ -32,10 +43,11 @@ xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
 # Abwarten, bis sie gekommen und wieder verschwunden ist, damit sie auf keinem Foto den oberen Rand verdeckt.
 sleep "${SHOT_SETTLE_SECONDS:-25}"
 
-# Leer = PNG unter 60 KB oder, mit sichtbarer Statusleiste, als JPG (wie in der CI: Qualität 60, 900 px) unter 12 KB.
+# Leer = PNG unter LEER_UNTER Byte oder, mit sichtbarer Statusleiste, als JPG (wie in der CI: Qualität 60, 900 px) unter 12 KB.
 # Leere Fotos mit Statusleiste waren als JPG genau 8838 Byte, echte Ansichten deutlich größer.
+LEER_UNTER=60000  # kleines iPhone: weniger Bildpunkte, darum dort 20000 (siehe klein_an)
 leer() {
-  [ "$(wc -c < "$1")" -lt 60000 ] && return 0
+  [ "$(wc -c < "$1")" -lt "$LEER_UNTER" ] && return 0
   local t; t=$(mktemp -t leer).jpg
   sips -s format jpeg -s formatOptions 60 -Z 900 "$1" --out "$t" >/dev/null 2>&1 || { rm -f "$t"; return 1; }
   local n; n=$(wc -c < "$t"); rm -f "$t"
@@ -54,7 +66,7 @@ ruhig() {
   local max=$1 prev="" same=0 start=$SECONDS h
   sleep 2
   while [ $((SECONDS - start)) -lt "$max" ]; do
-    if xcrun simctl io "$SIM" screenshot "$RUHIG_TMP" >/dev/null 2>&1 && [ "$(wc -c < "$RUHIG_TMP")" -ge 60000 ]; then
+    if xcrun simctl io "$SIM" screenshot "$RUHIG_TMP" >/dev/null 2>&1 && [ "$(wc -c < "$RUHIG_TMP")" -ge "$LEER_UNTER" ]; then
       h=$(md5 -q "$RUHIG_TMP" 2>/dev/null || md5sum "$RUHIG_TMP" | cut -d' ' -f1)
       if [ "$h" = "$prev" ]; then same=$((same + 1)); [ "$same" -ge 2 ] && return 0; else same=0; fi
       prev=$h
@@ -113,6 +125,25 @@ shot() {
     if leer "$OUT/$APP-$name.png"; then
       if xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | grep -q "$BUNDLE"; then state="App läuft, Ansicht bleibt leer"; else state="App läuft nicht mehr (Absturz beim Start mit diesen Argumenten?)"; fi
       echo "::warning::Leeres Bildschirmfoto $APP-$name ($*): $state"
+      # Ursache messen: Rechnet die App ununterbrochen (Endlosschleife in der Ansicht) oder ruht sie (Aussetzer des Simulators)?
+      # Danach einmal frisch starten und neu aufnehmen. Die Warnung oben bleibt stehen, auch wenn der zweite Versuch gelingt.
+      local pid; pid=$(xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | grep "$BUNDLE" | awk '{print $1}' | head -1 || true)
+      case "$pid" in
+        ''|*[!0-9]*) ;;
+        *)
+          echo "Leeres Foto $APP-$name: Rechenlast der App (Prozent, Laufzeit): $(ps -o %cpu=,time= -p "$pid" 2>/dev/null || true)"
+          local probe; probe=$(mktemp -t probe)
+          sample "$pid" 2 -mayDie -file "$probe" >/dev/null 2>&1 || true
+          echo "::group::Leeres Foto $APP-$name: Was die App gerade tut"
+          head -n 90 "$probe" 2>/dev/null | cut -c1-200 || true
+          echo "::endgroup::"
+          rm -f "$probe" ;;
+      esac
+      xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
+      xcrun simctl launch "$SIM" "$BUNDLE" -AppleLanguages "(de)" -AppleLocale de_DE "$@" >/dev/null || true
+      sleep 10
+      xcrun simctl io "$SIM" screenshot "$OUT/$APP-$name.png" >/dev/null
+      if leer "$OUT/$APP-$name.png"; then echo "::warning::$APP-$name bleibt auch nach frischem Start leer"; else echo "$APP-$name: nach frischem Start gefüllt"; fi
     fi
   fi
   if [ -n "$BANNER_CHECK" ]; then
@@ -148,13 +179,41 @@ gewaehlt() {  # $1 = Fotoname; zählt mit und sagt, ob dieses Foto in diesem Lau
   [ $(( (NR - 1) % PART_N + 1 )) -eq "$PART_K" ]
 }
 
+# Zeile „klein“ in der Liste: Die Fotos danach entstehen auf dem kleinsten iPhone, das dieser Mac kennt (375 pt breit).
+# Gestartet wird es erst beim ersten solchen Foto. Klappt das nicht, entfallen diese Fotos mit einer Warnung, der Lauf geht weiter.
+KLEIN=""
+klein_an() {
+  local typ neu="" laufzeit
+  laufzeit=$(xcrun simctl list runtimes available -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if "iOS" in x["identifier"]]; print(sorted(r, key=lambda x: [int(t) for t in x["version"].split(".")])[-1]["identifier"])') || return 1
+  for typ in iPhone-SE-3rd-generation iPhone-SE--2nd-generation- iPhone-13-mini; do
+    neu=$(xcrun simctl create "Klein" "com.apple.CoreSimulator.SimDeviceType.$typ" "$laufzeit" 2>/dev/null) && break
+    neu=""
+  done
+  [ -n "$neu" ] || return 1
+  echo "Kleines iPhone: $typ"
+  xcrun simctl shutdown "$SIM" 2>/dev/null || true
+  xcrun simctl boot "$neu" || return 1
+  xcrun simctl bootstatus "$neu" -b >/dev/null || return 1
+  SIM=$neu; LEER_UNTER=20000
+  vorbereiten || return 1
+  xcrun simctl launch "$SIM" "$BUNDLE" >/dev/null 2>&1 || true
+  sleep 3
+  xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
+  sleep "${SHOT_SETTLE_SECONDS:-25}"
+}
+
 # Liste über Kanal 3 lesen: ein simctl-Aufruf, der die Standardeingabe liest, kann sonst Zeilen verschlucken.
 while read -r name args <&3; do
   case "$name" in
     ""|\#*) continue ;;
     dark|light) xcrun simctl ui "$SIM" appearance "$name"; continue ;;
+    klein) KLEIN=bald; continue ;;
   esac
   gewaehlt "$name" || continue
+  if [ "$KLEIN" = bald ]; then
+    if klein_an; then KLEIN=an; else KLEIN=fehlt; echo "::warning::Kein kleines iPhone verfügbar, Fotos ab $name entfallen."; fi
+  fi
+  if [ "$KLEIN" = fehlt ]; then continue; fi
   echo "$(date +%H:%M:%S) Foto $name"  # Zeitzeile: zeigt, wo ein Lauf hängen bleibt
   # shellcheck disable=SC2086
   shot "$name" $args
@@ -166,4 +225,4 @@ if ! grep -q "showPaywall.*ContentSizeCategory" "$LIST" && gewaehlt "bezahlseite
   shot "bezahlseite-groesste-schrift" -shotStage 2 -seedDemo YES -showPaywall YES \
     -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 fi
-xcrun simctl ui "$SIM" appearance light
+xcrun simctl ui "$SIM" appearance light || true

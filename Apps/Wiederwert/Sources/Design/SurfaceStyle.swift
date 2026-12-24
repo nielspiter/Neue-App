@@ -318,6 +318,15 @@ extension View {
     func surfaceCard() -> some View { modifier(SurfaceCardModifier()) }
 }
 
+/// Knöpfe bei Bedienungshilfen-Schrift: Die Aufschrift wächst bis 28 pt, der Knopf bis 64 pt. So bleibt Platz für die Auswahl
+/// darüber; lange Aufschriften haben eine kurze Fassung (`ButtonText`).
+enum ButtonLargeType {
+    static let size: CGFloat = 28
+    static let height: CGFloat = 64
+    static func font(_ type: DynamicTypeSize) -> Font { type.isAccessibilitySize ? .system(size: size, weight: .semibold) : .headline }
+    static func height(_ type: DynamicTypeSize, normal: CGFloat) -> CGFloat { type.isAccessibilitySize ? height : normal }
+}
+
 /// Hauptknopf der nahen Fassung: breit, violett gefüllt.
 /// WW-0106 (Nr. 40): eigenes Aussehen für „gesperrt“ und Innenabstand, damit lange Texte bei großer Schrift nicht anstoßen.
 struct SurfacePrimaryButtonStyle: ButtonStyle {
@@ -337,18 +346,18 @@ private struct SurfacePrimaryButtonBody: View {
     let configuration: ButtonStyleConfiguration
 
     private func shape(_ style: SurfaceStyle) -> AnyShape {
-        typeSize.isAccessibilitySize ? AnyShape(RoundedRectangle(cornerRadius: 30, style: .continuous)) : AnyShape(style.buttonClipShape)
+        typeSize.isAccessibilitySize ? AnyShape(RoundedRectangle(cornerRadius: 32, style: .continuous)) : AnyShape(style.buttonClipShape)
     }
 
     var body: some View {
         let style = SurfaceStyle.current
         let colors = SurfacePrimaryButtonStyle.colors(enabled: isEnabled, style: style)
         configuration.label
-            .font(.headline)
+            .font(ButtonLargeType.font(typeSize))
             .multilineTextAlignment(.center)
             .foregroundColor(colors.text.color)
             .padding(.horizontal, style.spacing.m)
-            .frame(maxWidth: .infinity, minHeight: style.effectiveButtonHeight)
+            .frame(maxWidth: .infinity, minHeight: ButtonLargeType.height(typeSize, normal: style.effectiveButtonHeight))
             .background(colors.fill.color, in: shape(style))
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
@@ -356,12 +365,19 @@ private struct SurfacePrimaryButtonBody: View {
 
 /// Nebenknopf der nahen Fassung: helle Fläche, violette Schrift, gleiche Form.
 struct SurfaceSecondaryButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
+    func makeBody(configuration: Configuration) -> some View { SurfaceSecondaryButtonBody(configuration: configuration) }
+}
+
+private struct SurfaceSecondaryButtonBody: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let configuration: ButtonStyleConfiguration
+
+    var body: some View {
         let style = SurfaceStyle.current
         configuration.label
-            .font(.headline)
+            .font(ButtonLargeType.font(typeSize))
             .foregroundColor(style.secondaryButtonText.color)
-            .frame(maxWidth: .infinity, minHeight: style.effectiveButtonHeight)
+            .frame(maxWidth: .infinity, minHeight: ButtonLargeType.height(typeSize, normal: style.effectiveButtonHeight))
             .background(style.secondaryButtonFill.color, in: style.buttonClipShape)
             .overlay(style.buttonClipShape.stroke(style.lineColor.color, lineWidth: style.cardStyle.border ? style.lineWidth : 0))
             .multilineTextAlignment(.center)

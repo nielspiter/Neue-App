@@ -171,7 +171,8 @@ der App; sie lädt direkt von dort. Die Anmeldung macht der Nutzer selbst auf di
 Ist ein Formular da, kommen Titel, Beschreibung, Preis, Preisart, Zustand, Postleitzahl (falls eingetragen) und bis zu 6 Fotos dieses
 Teils von selbst hinein, nur auf Adressen dieser Börse (`MarketWindow.hosts`); abgeschickt wird nur vom Nutzer. Diese Angaben gehen also
 an die Börse, nichts an uns. Eigene Eingaben werden nie überschrieben. Anmeldung, Cookies und Zwischenspeicher der Börse bleiben in der
-App auf diesem iPhone; „Alle Daten löschen“ entfernt sie (`MarketWebData.clear`) und sagt das vorher. Belegt in
+App auf diesem iPhone; „Alle Daten löschen“ entfernt sie (`MarketWebData.clear`) und sagt das vorher. Danach löscht es jeden übrigen eigenen Wert
+in den Einstellungen (`DataReset.clearStored`, Test über alle Schlüssel); nur die Zähler der Gratis- und Tagesgrenze bleiben, auch das steht in der Rückfrage. Belegt in
 `Tests/MarketWindowRealDataTests.swift` und `Tests/WWRound4Tests.swift` an nachgebauten Formularen, nicht an den echten Seiten.
 
 „Selbst ausfüllen“ (`ManualItem`, neue Oberfläche): Foto, Titel, Text, Zustand und Preis trägt der Nutzer ein. Nichts wird dafür gesendet

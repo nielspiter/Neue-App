@@ -1,3 +1,4 @@
+import Foundation
 import UserNotifications
 
 /// WW-0265 (Ehrlichkeit und Datenschutz, ab Werk): „Alle Daten löschen“ entfernt auch die Mitteilungen der App,
@@ -19,5 +20,29 @@ enum DataReset {
         center.removeAllDeliveredNotifications()
     }) {
         clear()
+    }
+
+    // MARK: G3 (24.12.2026): gespeicherte Werte
+
+    /// Alle eigenen Schlüssel beginnen so. Neue müssen es auch (Test `WWRound5Tests` über den ganzen Quelltext), dann löscht
+    /// „Alle Daten löschen“ sie von selbst mit.
+    static let prefix = "wiederwert."
+
+    /// Bleibt: die Zähler der Obergrenze und der Testwoche. Sonst ließe sich die Grenze durch Löschen umgehen; die Rückfrage sagt es.
+    /// Der Zähler der Gratis-Teile liegt im Schlüsselbund (Kern) und bleibt ebenso.
+    static let keptPrefix = "wiederwert.cap."
+
+    /// Eigene Schlüssel ohne den Anfang `wiederwert.`, die eine Einstellung des Nutzers sind.
+    static let alsoErased: Set<String> = ["appLanguage"]
+
+    /// Schalter der Test-Fassungen (Vorschau, neue Oberfläche): Angaben zur Fassung, nicht zum Nutzer. Sie bleiben, damit nach dem
+    /// Löschen nicht plötzlich eine andere Oberfläche erscheint.
+    static let testSwitches: Set<String> = ["newSurface", "newFlow", "areaNameChoice", "profileOrder", "earningsRingChoice", "photoChangeReanalyzeChoice",
+                                            "priceRecommendationChoice"]
+
+    static func isErased(_ key: String) -> Bool { alsoErased.contains(key) || (key.hasPrefix(prefix) && !key.hasPrefix(keptPrefix)) }
+
+    static func clearStored(_ defaults: UserDefaults = .standard) {
+        for key in defaults.dictionaryRepresentation().keys where isErased(key) { defaults.removeObject(forKey: key) }
     }
 }

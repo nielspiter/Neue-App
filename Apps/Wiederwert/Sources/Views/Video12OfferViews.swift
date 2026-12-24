@@ -295,6 +295,8 @@ struct OfferListSheet: View {
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @State private var deselected: Set<BoardCell> = []
     @State private var publishing: [BoardCell]?
+    @State private var completing: MissingRun?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var shown: [ClosetItem] { items.filter { !Video12Offer.cells(items: [$0]).isEmpty } }
 
@@ -315,6 +317,9 @@ struct OfferListSheet: View {
                                       onResume: { publishing = [$0] })
                         }
                     }
+                    if typeSize.isAccessibilitySize {
+                        AnywayButton(action: OfferAction.of(chosen, items: shown, showPrice: showPrice)) { publish(chosen) }
+                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
@@ -327,10 +332,8 @@ struct OfferListSheet: View {
                         if chosen.isEmpty, !waiting.isEmpty {
                             ResumeButton(cells: waiting) { publishing = waiting }
                         } else {
-                            Button { publishing = Video12Offer.publishOrder(chosen) } label: { Text(T("ww277.offer.publish", chosen.count)) }
-                                .buttonStyle(SurfacePrimaryButtonStyle())
-                                .disabled(chosen.isEmpty)
-                                .accessibilityIdentifier("publishOffers")
+                            OfferButtons(action: OfferAction.of(chosen, items: shown, showPrice: showPrice),
+                                         onComplete: { completing = MissingRun(cells: chosen) }, onPublish: { publish(chosen) })
                         }
                     }
                 }
@@ -343,13 +346,17 @@ struct OfferListSheet: View {
             .sheet(isPresented: Binding(get: { publishing != nil }, set: { if !$0 { publishing = nil } })) {
                 OfferPublishSheet(queue: publishing ?? [], items: items)
             }
+            .sheet(item: $completing) { MissingSheet(items: items, run: $0) }
             .task {
                 guard let shot = TaskShots.offers, shot != "list", publishing == nil else { return }
                 try? await Task.sleep(for: .milliseconds(300))
+                if shot == "missing" { return completing = MissingRun(cells: chosen) }
                 publishing = Video12Offer.publishOrder(chosen.isEmpty ? shown.flatMap { Video12Offer.resumable($0) } : chosen)
             }
         }
     }
+
+    private func publish(_ cells: [BoardCell]) { publishing = Video12Offer.publishOrder(cells) }
 }
 
 /// Ein Teil über seinen Inseraten: Foto 72 × 72, Name, Preis.
@@ -397,6 +404,8 @@ struct OfferPublishSheet: View {
     /// WW-0084: vor dem ersten Mal je Börse der ehrliche Hinweis, danach Warnung vor Doppelten und Tagesgrenze.
     @State private var consentFor: Boerse?
     @State private var blocked: BoerseSafety.Decision?
+    /// Wohin „Trotzdem öffnen“ nach der Warnung führt: ins Fenster oder in die App der Börse.
+    @State private var blockedApp = false
 
     @State private var reviews = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -419,7 +428,7 @@ struct OfferPublishSheet: View {
                     VStack(spacing: 24) {
                         Text(T("ww277.publish.done")).font(.title2.weight(.semibold)).multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
-                        SurfacePrimaryButton(action: { dismiss() }) { Text(T("ww277.publish.finish")) }
+                        SurfacePrimaryButton(action: { dismiss() }) { ButtonText(T("ww277.publish.finish")) }
                     }
                     .padding(24)
                     .frame(maxHeight: .infinity)
@@ -428,9 +437,9 @@ struct OfferPublishSheet: View {
             .pageGround()
             .toolbar(.hidden, for: .navigationBar)
             .fullScreenCover(item: $window) { request in
-                MarketWindowView(boerse: request.boerse, payload: request.payload) { sent in
+                MarketWindowView(boerse: request.boerse, payload: request.payload, onFilled: { windowFilled(request) }, onFinish: { sent in
                     finishWindow(request, sent: sent)
-                }
+                })
             }
         }
         .solidSheet()
@@ -488,12 +497,12 @@ struct OfferPublishSheet: View {
                                      exchangeAvailable: EbayProxyExchange().isAvailable, now: .now)
         let route = Video12Offer.route(boerse.id, ebay: ebay)
         let next = Video12Offer.publishSteps(status: status, window: MarketWindow.available && MarketWindow.supports(boerse.id),
-                                             direct: route == .ebayDirect, viaApp: opened != nil && opened != .failed)
+                                             direct: route == .ebayDirect, viaApp: Video12Offer.mayBeOnline(item, on: boerse.id))
         return GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     PhotoCorner(data: item.showcasePhoto, label: boerse.name, kind: .market,
-                                height: typeSize.isAccessibilitySize ? min(260, max(150, proxy.size.height * 0.36))
+                                height: typeSize.isAccessibilitySize ? LargePhoto.height(in: proxy.size.height)
                                     : min(510, max(200, proxy.size.height - 120)),
                                 shape: ItemShape.of(item.analysis))
                         .accessibilityHidden(true)
@@ -501,7 +510,7 @@ struct OfferPublishSheet: View {
                     VStack(alignment: .leading, spacing: 8) {
                         titleRow(item: item, steps: steps)
                         missingPrice(item: item, steps: steps, done: status == .listed)
-                        note(boerse: boerse, steps: steps, status: status, route: route)
+                        note(item: item, boerse: boerse, steps: steps, status: status)
                         if route == .ebayDirect {
                             Text(T("ww277.publish.ebay")).fixedSize(horizontal: false, vertical: true)
                             EbayConnectCard(item: item)
@@ -555,7 +564,11 @@ struct OfferPublishSheet: View {
         }
         .alert(boerse.name, isPresented: Binding(get: { blocked != nil }, set: { if !$0 { blocked = nil } }), presenting: blocked) { decision in
             if decision == .alreadyListed {
-                Button(T("ww.window.again")) { openWindow(item, boerse: boerse, steps: steps, again: true) }
+                Button(T("ww.window.again")) {
+                    if blockedApp { Task { await handOver(item, boerse: boerse, steps: steps) } } else {
+                        openWindow(item, boerse: boerse, steps: steps, again: true)
+                    }
+                }
                 Button(T("common.cancel"), role: .cancel) {}
             } else {
                 Button(T("ww.window.ok"), role: .cancel) {}
@@ -615,11 +628,10 @@ struct OfferPublishSheet: View {
     }
 
     /// Ein Satz zum jetzigen Stand.
-    private func note(boerse: Boerse, steps: [BoerseStep], status: BoerseListing.Status?, route: Video12Offer.Route) -> some View {
+    private func note(item: ClosetItem, boerse: Boerse, steps: [BoerseStep], status: BoerseListing.Status?) -> some View {
         let text: String
-        if let opened { text = openedText(opened, boerse: boerse) } else if status == .handedOver, MarketWindow.available,
-                                                                             MarketWindow.supports(boerse.id) {
-            text = T("show.publish.unsent", boerse.name)
+        if let opened { text = openedText(opened, boerse: boerse) } else if status == .handedOver {
+            text = T(Video12Offer.handedKey(mayBeOnline: Video12Offer.mayBeOnline(item, on: boerse.id)), boerse.name)
         } else if !Video12Offer.isOpen(status) {
             text = T(Video12Offer.stateKey(status))
         } else if MarketWindow.available, MarketWindow.supports(boerse.id) {
@@ -643,23 +655,23 @@ struct OfferPublishSheet: View {
         case .window:
             // Sehr große Schrift: Der Name der Börse steht schon unter dem Foto.
             Button { openWindow(item, boerse: boerse, steps: steps) } label: {
-                Text(typeSize.isAccessibilitySize ? T("show.publish.open.short") : T("show.publish.open", boerse.name))
+                ButtonText(T("show.publish.open", boerse.name), short: T("show.publish.open.short"))
             }
             .buttonStyle(MainOrQuietButtonStyle(main: main))
             .disabled(steps.isEmpty)
-            .accessibilityLabel(T("show.publish.open", boerse.name))
             .accessibilityIdentifier("marketWindow." + boerse.id.rawValue)
         case .continueWindow:
-            // Der Nutzer war schon einmal drin; die Warnung vor einer doppelten Anzeige gilt hier nicht.
-            Button { openWindow(item, boerse: boerse, steps: steps, again: true) } label: {
-                Text(typeSize.isAccessibilitySize ? T("show.publish.continue.short") : T("show.publish.continue", boerse.name))
+            // Ob gewarnt wird, entscheidet `openWindow`: nicht nach „Noch nicht“ im Fenster, aber nach der Übergabe an die App (G1).
+            Button { openWindow(item, boerse: boerse, steps: steps) } label: {
+                ButtonText(T("show.publish.continue", boerse.name), short: T("show.publish.continue.short"))
             }
             .buttonStyle(MainOrQuietButtonStyle(main: main))
             .disabled(steps.isEmpty)
-            .accessibilityLabel(T("show.publish.continue", boerse.name))
             .accessibilityIdentifier("marketWindowAgain." + boerse.id.rawValue)
         case .online:
-            Button { opened = nil; markListed(item, on: boerse.id, context: context) } label: { Text(T("ww277.offer.online", boerse.name)) }
+            Button { opened = nil; markListed(item, on: boerse.id, context: context) } label: {
+                ButtonText(T("ww277.offer.online", boerse.name), short: T("show.publish.online.short"))
+            }
                 .buttonStyle(MainOrQuietButtonStyle(main: main))
                 .accessibilityIdentifier("publishOnline." + boerse.id.rawValue)
         case .handOver:
@@ -671,9 +683,15 @@ struct OfferPublishSheet: View {
 
     private func handOverButton(item: ClosetItem, boerse: Boerse, steps: [BoerseStep], main: Bool) -> some View {
         Button {
-            Task { await handOver(item, boerse: boerse, steps: steps) }
+            // Auch die App der Börse öffnet ein leeres Formular: Steht das Teil dort vielleicht schon, kommt erst die Warnung.
+            if Video12Offer.mayBeOnline(item, on: boerse.id) {
+                blockedApp = true
+                blocked = .alreadyListed
+            } else {
+                Task { await handOver(item, boerse: boerse, steps: steps) }
+            }
         } label: {
-            Text(T("ww277.publish.handOver", boerse.name)).frame(maxWidth: .infinity)
+            ButtonText(T("ww277.publish.handOver", boerse.name), short: T("show.publish.app.short"))
         }
         .buttonStyle(MainOrQuietButtonStyle(main: main))
         .disabled(working || steps.isEmpty)
@@ -682,7 +700,7 @@ struct OfferPublishSheet: View {
 
     private func nextButton(main: Bool) -> some View {
         Button { advance() } label: {
-            Text(position + 1 < queue.count ? T("ww277.publish.next") : T("ww277.publish.finish")).frame(maxWidth: .infinity)
+            ButtonText(position + 1 < queue.count ? T("ww277.publish.next") : T("ww277.publish.finish"))
         }
         .buttonStyle(MainOrQuietButtonStyle(main: main))
         .accessibilityIdentifier("publishNext")
@@ -708,23 +726,33 @@ struct OfferPublishSheet: View {
     /// Fenster der Börse öffnen, wenn die Regeln es erlauben (Zustimmung, keine Doppelten, Tagesgrenze, Schalter im Profil).
     @MainActor
     private func openWindow(_ item: ClosetItem, boerse: Boerse, steps: [BoerseStep], again: Bool = false) {
-        switch BoerseSafety.check(boerse.id, itemID: item.id, listed: item.isListed(on: boerse.id), now: .now, again: again) {
+        let doubt = Video12Offer.mayBeOnline(item, on: boerse.id)
+        switch BoerseSafety.check(boerse.id, itemID: item.id, listed: doubt, now: .now, again: again || !doubt) {
         case .allowed:
             window = MarketWindowRequest(
-                boerse: boerse, itemID: item.id, steps: steps,
+                boerse: boerse, itemID: item.id, steps: steps, doubt: doubt,
                 payload: Video12Offer.windowPayload(for: item, boerse: boerse.id, showPrice: showPrice, photos: item.boersePhotos(fresh: [])))
         case .needsConsent:
             consentFor = boerse
         case let decision:
+            blockedApp = false
             blocked = decision
         }
+    }
+
+    /// Ab jetzt kann abgeschickt werden: sofort festhalten, falls die App beendet wird, bevor der Nutzer antwortet.
+    @MainActor
+    private func windowFilled(_ request: MarketWindowRequest) {
+        guard let item = items.first(where: { $0.id == request.itemID }) else { return }
+        Video12Offer.windowFilled(item, boerse: request.boerse.id, steps: request.steps, now: .now)
+        try? context.save()
     }
 
     /// Fenster geschlossen: Der Nutzer hat gesagt, ob er abgeschickt hat.
     @MainActor
     private func finishWindow(_ request: MarketWindowRequest, sent: Bool) {
         guard let item = items.first(where: { $0.id == request.itemID }) else { return }
-        Video12Offer.finishWindow(item, boerse: request.boerse.id, sent: sent, steps: request.steps, now: .now)
+        Video12Offer.finishWindow(item, boerse: request.boerse.id, sent: sent, steps: request.steps, now: .now, doubt: request.doubt)
         guard sent else { try? context.save(); return }
         markOnline(item, context: context)
         // Eingestellt: weiter zur nächsten Börse, sobald das Fenster zu ist.
@@ -743,16 +771,13 @@ struct OfferPublishSheet: View {
         defer { working = false }
         Haptics.tick()
         BoerseClipboard.copy(Video12Offer.clipboardText(steps), owner: boerse.clipboardOwner(itemID: item.id))
-        var snapshot = BoerseChanges.snapshot(steps)
-        snapshot[BoerseChanges.photosKey] = item.photoFingerprint
         let outcome = await BoersePhotoHook.prepare(item: item)
         photoNotice = outcome.notice()
         let result = await PlatformOpening.openOnDevice(boerse: boerse)
         opened = result
         if result != .failed {
-            item.recordHandedOver(boerse.id, now: .now, values: snapshot)
             // Wie „Inserat weitergeben“ (`markReady`/`handOver` im Teil): ab jetzt „Inserat fertig“, die Kachel „Übergeben“ zählt es.
-            if item.listingReadyAt == nil { item.listingReadyAt = .now }
+            Video12Offer.handedToApp(item, boerse: boerse.id, steps: steps, now: .now)
             try? context.save()
         } else {
             Announce.say(openedText(result, boerse: boerse))
@@ -766,6 +791,8 @@ struct MarketWindowRequest: Identifiable {
     let boerse: Boerse
     let itemID: UUID
     let steps: [BoerseStep]
+    /// Schon vor dem Öffnen war offen, ob dort eine Anzeige steht (`Video12Offer.mayBeOnline`).
+    let doubt: Bool
     let payload: MarketWindow.Payload
 }
 

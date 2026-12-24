@@ -46,6 +46,19 @@ struct BoerseListing: Codable, Equatable, Identifiable {
         case boerse
     }
 
+    /// Weg der Übergabe (nur bei „übergeben“ von Bedeutung).
+    enum Via: String, Codable {
+        /// Fenster der Börse in Etikami, vom Nutzer mit „Noch nicht“ geschlossen: Dort steht sicher noch nichts.
+        case window
+        /// App oder Webseite der Börse: Ob dort abgeschickt wurde, weiß Etikami nicht.
+        case app
+    }
+    /// G1 (24.12.2026): `nil` = keine Angabe (ältere Daten); das zählt wie `app`, also mit Warnung vor einer doppelten Anzeige.
+    var via: Via?
+
+    /// Übergeben, und niemand hat gesagt, dass dort noch nichts steht.
+    var mayBeOnline: Bool { status == .handedOver && via != .window }
+
     /// WW-0197: Werte der Felder bei der letzten Übergabe an diese Börse (Feld → Text, nur auf diesem iPhone), damit
     /// „Änderung übernehmen“ nur anbietet, was sich seither geändert hat. `nil` = unbekannt (ältere Daten).
     var handedOverValues: [String: String]?
@@ -107,6 +120,7 @@ enum BoerseListings {
         listing.status = status
         listing.updatedAt = now
         listing.origin = origin
+        if status != .handedOver { listing.via = nil }
         if let externalID { listing.externalID = externalID }
         if let url { listing.url = url }
         list.append(listing)
@@ -115,9 +129,11 @@ enum BoerseListings {
 
     /// WW-0194: „An die Börse übergeben“ nur festhalten, wenn noch nichts Weiteres bekannt ist (nie zurückstufen:
     /// „online“ oder „verkauft“ bleiben, wenn die Einstell-Hilfe ein weiteres Mal öffnet).
-    static func handingOver(_ listings: [BoerseListing], _ id: Boerse.ID, now: Date) -> [BoerseListing] {
-        if let current = listings.first(where: { $0.boerse == id }), current.status != .prepared { return listings }
-        return setting(listings, id, status: .handedOver, now: now)
+    static func handingOver(_ listings: [BoerseListing], _ id: Boerse.ID, now: Date, via: BoerseListing.Via = .app) -> [BoerseListing] {
+        let current = listings.first { $0.boerse == id }?.status
+        var list = current == nil || current == .prepared ? setting(listings, id, status: .handedOver, now: now) : listings
+        if let index = list.firstIndex(where: { $0.boerse == id }), list[index].status == .handedOver { list[index].via = via }
+        return list
     }
 
     /// Anzeige entfernen (Häkchen „eingestellt“ zurückgenommen, solange nichts Weiteres bekannt ist).
@@ -196,8 +212,8 @@ extension ClosetItem {
     /// WW-0194: Erstes Feld kopiert und Börse geöffnet → „An <Börse> übergeben“ (nur wenn noch nichts Weiteres bekannt ist).
     /// WW-0197: Mit `values` merkt sich die Anzeige die übergebenen Feldwerte (bei jeder Übergabe neu, auch wenn sie schon
     /// online ist: dann war es eine Änderung).
-    func recordHandedOver(_ id: Boerse.ID, now: Date, values: [String: String]? = nil) {
-        var list = BoerseListings.handingOver(listings, id, now: now)
+    func recordHandedOver(_ id: Boerse.ID, now: Date, values: [String: String]? = nil, via: BoerseListing.Via = .app) {
+        var list = BoerseListings.handingOver(listings, id, now: now, via: via)
         if let values, let index = list.firstIndex(where: { $0.boerse == id }) { list[index].handedOverValues = values }
         listings = list
     }

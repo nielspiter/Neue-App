@@ -676,6 +676,7 @@ struct ItemResultView: View {
     @State private var route: DraftRoute?
     @State private var deselected: Set<BoardCell> = []
     @State private var publishing: [BoardCell]?
+    @State private var completing: MissingRun?
     /// Hauptfoto als Datei für die Anzeige (einmal gerechnet, neu bei „Freigestellt“).
     @State private var showcaseData: Data?
     @State private var showcaseExtras: [Data] = []
@@ -713,7 +714,7 @@ struct ItemResultView: View {
             photo: showcaseData, photos: [showcaseData].compactMap { $0 } + showcaseExtras,
             title: Selling.safeTitle(current, confirmed: confirmed), subtitle: DraftText.subtitle(current), price: amount,
             spokenPrice: amount.map { T("boerse.field.price") + " " + $0 + (suggested ? ", " + T("result.tag.suggested") : "") },
-            priceOpen: showPrice, shape: ItemShape.of(current),
+            priceOpen: showPrice, suggested: suggested && savedItem == nil, shape: ItemShape.of(current),
             missing: sizeSkipped ? nil : MissingField.of(current, facts: confirmed, dimensions: savedItem.flatMap(ItemDimensions.line(of:))),
             rows: rows, closes: true,
             onClose: {
@@ -741,6 +742,9 @@ struct ItemResultView: View {
         }
         .sheet(isPresented: Binding(get: { publishing != nil }, set: { if !$0 { publishing = nil } })) {
             if let savedItem { OfferPublishSheet(queue: publishing ?? [], items: [savedItem]) }
+        }
+        .sheet(item: $completing, onDismiss: adoptSavedItem) { run in
+            if let savedItem { MissingSheet(items: [savedItem], run: run) }
         }
         .sheet(isPresented: $showStudio) {
             PhotoStudioView(image: image) { cleaned in
@@ -778,8 +782,8 @@ struct ItemResultView: View {
             }
             if let savedItem {
                 OfferRows(item: savedItem, showPrice: showPrice, deselected: $deselected,
-                          onOnline: { markListed(savedItem, on: $0, context: context) }, onResume: { publishing = [$0] },
-                          onPrice: { route = .price })
+                          onOnline: { markListed(savedItem, on: $0, context: context) }, onResume: { publishing = [$0] })
+                if dynamicTypeSize.isAccessibilitySize { AnywayButton(action: offerAction) { publishOffers() } }
             }
             if showFillList { fillListCard }
             if isDemo { DemoPill() }
@@ -790,27 +794,46 @@ struct ItemResultView: View {
     @ViewBuilder
     private var showcaseButton: some View {
         let create = newMarkets.filter { checkedMarkets.contains($0) }
-        let open = savedItem.map { OfferRows.chosen($0, deselected: deselected) } ?? []
-        if !open.isEmpty {
-            Button { publishing = Video12Offer.publishOrder(open) } label: { Text(T("ww277.offer.publish", open.count)) }
-                .buttonStyle(SurfacePrimaryButtonStyle())
-                .accessibilityIdentifier("publishOffers")
+        if !openOffers.isEmpty {
+            OfferButtons(action: offerAction, onComplete: { completing = MissingRun(cells: openOffers) }, onPublish: { publishOffers() })
             if !create.isEmpty {
-                Button { createOffers(create) } label: { Text(T("ww277.offer.create")) }.buttonStyle(QuietTextButtonStyle())
+                Button { createOffers(create) } label: { createLabel }.buttonStyle(QuietTextButtonStyle())
             }
         } else if create.isEmpty, let savedItem {
             let waiting = Video12Offer.resumable(savedItem)
             if !waiting.isEmpty { ResumeButton(cells: waiting) { publishing = waiting } }
-            Button { (onPutAway ?? onRetake)() } label: { Text(T("result.next.only")) }
+            Button { (onPutAway ?? onRetake)() } label: { ButtonText(T("result.next.only")) }
                 .buttonStyle(MainOrQuietButtonStyle(main: waiting.isEmpty))
         } else {
-            if priceBeforeOffer { PriceBeforeOffer(suggested: suggestedAmount) { route = .price } }
-            Button { createOffers(create) } label: { Text(Video12Offer.createTitle(price: suggestedAmount, next: onPutAway != nil)) }
+            // Sehr große Schrift: Der Hinweis scrollt unter dem Preis mit (`DraftPage`), unten bleibt nur der Knopf.
+            if priceBeforeOffer, !dynamicTypeSize.isAccessibilitySize { PriceBeforeOffer(suggested: suggestedAmount) { route = .price } }
+            Button { createOffers(create) } label: {
+                ButtonText(Video12Offer.createTitle(price: suggestedAmount, next: onPutAway != nil), short: T("show.offer.create.short"))
+            }
                 .buttonStyle(SurfacePrimaryButtonStyle())
                 .disabled(create.isEmpty)
                 .accessibilityIdentifier("createOffers")
         }
     }
+
+    /// Nach „Fehlendes ergänzen“ gelten hier dieselben Angaben wie am abgelegten Teil.
+    private func adoptSavedItem() {
+        guard let savedItem, let stored = savedItem.analysis else { return }
+        confirmed = savedItem.confirmedFacts
+        shipping = savedItem.shippingSelection
+        if stored.item.size != current.item.size { typedSize = stored.item.size }
+        if stored.condition.grade != current.condition.grade { conditionGrade = stored.condition.grade }
+        guard let own = Selling.stackPrice(of: savedItem)?.price else { return }
+        pricePreselected = false
+        decision = PriceDecision(askingPrice: own, origin: savedItem.origin, kind: savedItem.priceKind)
+    }
+
+    private var createLabel: some View { ButtonText(T("ww277.offer.create"), short: T("show.offer.create.short")) }
+
+    /// Angehakte, noch offene Inserate und was der Hauptknopf mit ihnen tut.
+    private var openOffers: [BoardCell] { savedItem.map { OfferRows.chosen($0, deselected: deselected) } ?? [] }
+    private var offerAction: OfferAction { OfferAction.of(openOffers, items: [savedItem].compactMap { $0 }, showPrice: showPrice) }
+    private func publishOffers() { publishing = Video12Offer.publishOrder(openOffers) }
 
     /// Nur vorgeschlagener Preis: „Angebot für 30 € erstellen“ nennt ihn, der Tipp übernimmt ihn.
     private var suggestedAmount: String? {
@@ -1960,6 +1983,7 @@ struct ItemResultView: View {
                     .multilineTextAlignment(.leading)
             }
             .tint(theme.link)
+            .quietDisclosure()
         }
     }
 
@@ -1984,6 +2008,7 @@ struct ItemResultView: View {
             }
         }
         .tint(newSurface ? Color.quietText : theme.accent)
+        .quietDisclosure()
     }
 
     /// WW-0158: Ausfüll-Liste als leise Karte; einmal gesehen, kommt sie nicht wieder.
@@ -2023,6 +2048,7 @@ struct ItemResultView: View {
                 .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
         }
         .tint(Color.quietText)
+        .quietDisclosure()
     }
 
     /// Was der Nutzer am Ergebnis ändern kann (Soll P3, P6).
@@ -2139,6 +2165,7 @@ struct FakeChecklist: View {
                 Text(T("fakes.check.title")).font(theme.font(.footnote)).frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
             }
             .tint(theme.link)
+            .quietDisclosure()
         }
         .padding(12)
         .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))

@@ -25,9 +25,13 @@ enum MissingField: Equatable {
         case .device: return .works(ItemFunction.read(facts))
         case .wearable, .other:
             guard Selling.needsSize(analysis), !Selling.backing(analysis, confirmed: facts).size, !facts.contains("size.none") else { return nil }
-            let words = (analysis.itemGroup ?? "") + " " + (analysis.item.category + " " + analysis.item.title).lowercased()
-            return .size(shoes: ["shoes", "boots", "schuh", "sneaker", "stiefel", "boot"].contains { words.contains($0) })
+            return .size(shoes: isShoe(analysis))
         }
+    }
+
+    static func isShoe(_ analysis: ResaleAnalysis) -> Bool {
+        let words = (analysis.itemGroup ?? "") + " " + (analysis.item.category + " " + analysis.item.title).lowercased()
+        return ["shoes", "boots", "schuh", "sneaker", "stiefel", "boot"].contains { words.contains($0) }
     }
 
     static let letterSizes = ["XS", "S", "M", "L", "XL", "XXL"]
@@ -42,6 +46,11 @@ struct DraftPage<Menu: View, Notes: View, Destination: View, Bottom: View>: View
     let price: String?
     let spokenPrice: String?
     let priceOpen: Bool
+    /// Der Betrag ist nur ein Vorschlag. Bei sehr großer Schrift steht das direkt unter ihm und führt zur Preisseite; sonst sagt es die
+    /// Zeile über dem Knopf (`PriceBeforeOffer`).
+    var suggested = false
+    /// Verkauft: Das Foto ist ganz, der Erlös steht neben dem Namen.
+    var sold = false
     let shape: ItemShape
     let missing: MissingField?
     let rows: [(route: DraftRoute, title: String, value: String, open: Bool)]
@@ -69,18 +78,14 @@ struct DraftPage<Menu: View, Notes: View, Destination: View, Bottom: View>: View
         GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    PhotoCorner(data: photo, label: price, kind: .draft, height: photoHeight(proxy.size), shape: shape,
+                    PhotoCorner(data: photo, label: sold ? nil : price, kind: .draft, height: photoHeight(proxy.size), shape: shape,
                                 onPhoto: photos.isEmpty ? nil : { enlarged = true }, onLabel: { route = .price },
                                 spokenLabel: spokenPrice, onWeakness: { weakness = $0 })
                         .padding(.horizontal, 12)
                     VStack(alignment: .leading, spacing: 0) {
-                        if let weakness { WeakPhotoLine(weakness: weakness, onRetake: onRetake) }
-                        Text(title)
-                            .font(.title.weight(.semibold))
-                            .foregroundStyle(style.primaryText.color)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAddTraits(.isHeader)
-                            .padding(.top, weakness == nil ? 20 : 4)
+                        if suggested, price != nil, typeSize.isAccessibilitySize { suggestionLine }
+                        if let weakness, !sold { WeakPhotoLine(weakness: weakness, onRetake: onRetake) }
+                        headline.padding(.top, weakness == nil || sold ? 20 : 4)
                         if !subtitle.isEmpty {
                             Text(subtitle).font(.subheadline).foregroundStyle(style.secondaryText.color)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -127,7 +132,40 @@ struct DraftPage<Menu: View, Notes: View, Destination: View, Bottom: View>: View
 
     /// Hoch genug zum Beurteilen, mit Platz für Name und Fehlendes darunter.
     private func photoHeight(_ size: CGSize) -> CGFloat {
-        min(414, max(240, size.height * (typeSize.isAccessibilitySize ? 0.42 : 0.56)))
+        typeSize.isAccessibilitySize ? LargePhoto.height(in: size.height) : min(414, max(220, size.height * 0.56))
+    }
+
+    /// Name; nach dem Verkauf rechts daneben der Erlös.
+    private var headline: some View {
+        let style = SurfaceStyle.current
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                                                  : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        return layout {
+            Text(title)
+                .font(.title.weight(.semibold))
+                .foregroundStyle(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if sold, let price {
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                Text(price).font(.title.weight(.light)).foregroundStyle(style.primaryText.color).lineLimit(1).layoutPriority(1)
+                    .accessibilityLabel(spokenPrice ?? price)
+            }
+        }
+    }
+
+    private var suggestionLine: some View {
+        Button { route = .price } label: {
+            Text(T("show.offer.suggested")).font(.subheadline.weight(.medium)).underline()
+                .foregroundStyle(SurfaceStyle.current.secondaryText.color)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .accessibilityIdentifier("suggestedPrice")
     }
 
     private var floating: some View {
@@ -149,10 +187,7 @@ struct DraftPage<Menu: View, Notes: View, Destination: View, Bottom: View>: View
         switch missing {
         case .size(let shoes)?:
             choiceRow(T("show.size.choose"), needed: true) {
-                ForEach(shoes ? MissingField.shoeSizes : MissingField.letterSizes, id: \.self) { size in
-                    ChoiceChip(label: size) { onSize(size) }
-                        .accessibilityLabel(T("result.size", size))
-                }
+                SizeChips(sizes: shoes ? MissingField.shoeSizes : MissingField.letterSizes, selected: nil, onPick: { onSize($0) })
                 ChoiceChip(label: T("show.size.other")) { typesSize = true }
                 ChoiceChip(label: T("size.question.skip")) { onSize(nil) }
             }
@@ -187,6 +222,30 @@ struct DraftPage<Menu: View, Notes: View, Destination: View, Bottom: View>: View
                 }
                 .padding(.horizontal, -22)
             }
+        }
+    }
+}
+
+/// Größen als Knöpfe: in der Zeile nebeneinander, bei sehr großer Schrift in drei Spalten, damit mehrere zugleich zu sehen sind.
+struct SizeChips: View {
+    let sizes: [String]
+    let selected: String?
+    let onPick: (String) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) { chips(wide: true) }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        } else {
+            chips(wide: false)
+        }
+    }
+
+    private func chips(wide: Bool) -> some View {
+        ForEach(sizes, id: \.self) { size in
+            ChoiceChip(label: size, on: size == selected, wide: wide) { onPick(size) }
+                .accessibilityLabel(T("result.size", size))
         }
     }
 }
@@ -233,156 +292,18 @@ struct MarketTiles: View {
     }
 }
 
-/// Zeichen links an einem Inserat. Ein Haken heißt fertig: nichts fehlt, oder es ist schon online.
-enum OfferMark: Equatable {
-    case ready, incomplete, off, handedOver
-
-    static func of(_ status: BoerseListing.Status?, selected: Bool, missing: Int) -> OfferMark {
-        if Video12Offer.isOpen(status) { return selected ? (missing == 0 ? .ready : .incomplete) : .off }
-        return status == .handedOver ? .handedOver : .ready
-    }
-
-    var symbol: String {
-        switch self {
-        case .ready: return "checkmark.circle.fill"
-        case .incomplete: return "circle.fill"
-        case .off, .handedOver: return "circle"
-        }
-    }
-}
-
-/// Inserate eines Teils je Börse: links die Auswahl, daneben Name und was fehlt; die ganze Zeile öffnet die Angaben. Nach der
-/// Übergabe führt sie zurück ins Fenster der Börse, rechts steht „Ja, ist online“.
-struct OfferRows: View {
-    let item: ClosetItem
-    let showPrice: Bool
-    @Binding var deselected: Set<BoardCell>
-    let onOnline: (Boerse.ID) -> Void
-    /// Übergeben, aber noch nicht online: dort weitermachen.
-    let onResume: (BoardCell) -> Void
-    /// Der Preis fehlt: zur Preisseite des Teils (`nil` = dort eintragen, wo die übrigen Angaben stehen).
-    var onPrice: (() -> Void)? = nil
-
-    /// Angehakte, noch offene Inserate dieses Teils.
-    static func chosen(_ item: ClosetItem, deselected: Set<BoardCell>) -> [BoardCell] {
-        Video12Offer.cells(items: [item]).filter { !deselected.contains($0) && Video12Offer.isOpen(item.listing(on: $0.boerse)?.status) }
-    }
-
-    /// „Kategorie, Versand, Postleitzahl fehlen“.
-    static func missingText(_ fields: [BoerseField]) -> String {
-        T(fields.count == 1 ? "show.offer.missing.one" : "show.offer.missing.many",
-          fields.map { BoerseAssistant.fieldName($0) }.joined(separator: ", "))
-    }
-
-    var body: some View {
-        let cells = Video12Offer.cells(items: [item])
-        VStack(spacing: 0) {
-            ForEach(cells, id: \.self) { cell in
-                row(cell)
-                if cell != cells.last { RowLine() }
-            }
-        }
-    }
-
-    private func missing(_ cell: BoardCell) -> [BoerseField] {
-        BoerseDrafts.missing(Video12Offer.steps(for: item, boerse: cell.boerse, showPrice: showPrice), boerse: Boerse.find(cell.boerse))
-    }
-
-    private func row(_ cell: BoardCell) -> some View {
-        let state = item.listing(on: cell.boerse)?.status
-        let fields = missing(cell)
-        let mark = OfferMark.of(state, selected: !deselected.contains(cell), missing: fields.count)
-        return HStack(spacing: 4) {
-            select(cell, mark: mark, open: Video12Offer.isOpen(state))
-            if Video12Offer.isOpen(state) {
-                if fields.contains(.price), let onPrice {
-                    Button(action: onPrice) { label(cell, state: state, missing: fields, arrow: true) }
-                        .accessibilityIdentifier("offerDetails." + cell.boerse.rawValue)
-                } else {
-                    NavigationLink { AdReviewView(item: item, start: cell.boerse, only: true) } label: {
-                        label(cell, state: state, missing: fields, arrow: true)
-                    }
-                    .accessibilityIdentifier("offerDetails." + cell.boerse.rawValue)
-                }
-            } else if state == .handedOver {
-                Button { onResume(cell) } label: { label(cell, state: state, missing: [], arrow: false) }
-                    .accessibilityHint(T("show.publish.continue", Boerse.find(cell.boerse).name))
-                    .accessibilityIdentifier("offerResume." + cell.boerse.rawValue)
-                online(cell.boerse)
-            } else {
-                label(cell, state: state, missing: [], arrow: false)
-            }
-        }
-        .buttonStyle(.plain)
-    }
-
-    /// Auswahl als Kreis, Tippfläche 44 pt.
-    private func select(_ cell: BoardCell, mark: OfferMark, open: Bool) -> some View {
-        let style = SurfaceStyle.current
-        return Button {
-            Haptics.tick()
-            if deselected.contains(cell) { deselected.remove(cell) } else { deselected.insert(cell) }
-        } label: {
-            Image(systemName: mark.symbol)
-                .font(.title3)
-                .foregroundStyle(mark == .ready || mark == .incomplete ? style.accentText.color : style.secondaryText.color)
-                .frame(minWidth: 40, minHeight: 64, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .disabled(!open)
-        .accessibilityLabel(Boerse.find(cell.boerse).name)
-        .accessibilityValue(mark == .off ? T("ww277.offer.off") : T("ww277.offer.on"))
-        .accessibilityHidden(!open)
-        .accessibilityIdentifier("offerRow." + cell.boerse.rawValue)
-    }
-
-    private func label(_ cell: BoardCell, state: BoerseListing.Status?, missing: [BoerseField], arrow: Bool) -> some View {
-        let style = SurfaceStyle.current
-        let text: String
-        if !missing.isEmpty { text = Self.missingText(missing) } else if state == .handedOver { text = T("show.offer.unsent") } else {
-            text = T(Video12Offer.stateKey(state))
-        }
-        return HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: Boerse.find(cell.boerse).name).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color)
-                Text(text).font(.subheadline)
-                    .foregroundStyle(missing.isEmpty && state != .handedOver ? style.secondaryText.color : style.accentText.color)
-            }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            if arrow {
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(style.secondaryText.color)
-                    .accessibilityHidden(true)
-            }
-        }
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-
-    /// „Online“ setzt nur dieser Tipp des Nutzers, nie die App von selbst.
-    private func online(_ id: Boerse.ID) -> some View {
-        Button { onOnline(id) } label: {
-            Text(T("online.yes")).font(.subheadline.weight(.semibold)).foregroundStyle(SurfaceStyle.current.primaryText.color)
-                .frame(minHeight: 44).contentShape(Rectangle())
-        }
-        .accessibilityLabel(T("ww277.offer.online", Boerse.find(id).name))
-        .accessibilityIdentifier("isOnline." + id.rawValue)
-    }
-}
-
 /// „Bei Vinted weitermachen“: zurück zum Veröffentlichen der übergebenen, noch nicht abgeschickten Inserate.
 struct ResumeButton: View {
     let cells: [BoardCell]
+    var main = true
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text(cells.count == 1 ? T("show.publish.continue", Boerse.find(cells[0].boerse).name) : T("show.publish.continue.many", cells.count))
+            ButtonText(cells.count == 1 ? T("show.publish.continue", Boerse.find(cells[0].boerse).name) : T("show.publish.continue.many", cells.count),
+                       short: cells.count == 1 ? T("show.publish.continue.short") : nil)
         }
-        .buttonStyle(SurfacePrimaryButtonStyle())
+        .buttonStyle(MainOrQuietButtonStyle(main: main))
         .accessibilityIdentifier("resumeOffers")
     }
 }
@@ -392,16 +313,13 @@ struct PriceBeforeOffer: View {
     /// Betrag, den der Knopf darunter übernimmt; `nil` = es gibt noch keinen.
     let suggested: String?
     let onChange: () -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let style = SurfaceStyle.current
-        let large = typeSize.isAccessibilitySize
         Button(action: onChange) {
             Text(suggested == nil ? T("show.offer.missing.one", BoerseAssistant.fieldName(.price)) + " · " + T("price.step.title")
-                 : T(large ? "result.tag.suggested" : "show.offer.suggested"))
+                 : T("show.offer.suggested"))
                 .font(.subheadline.weight(.medium))
-                .underline(large && suggested != nil)
                 .foregroundStyle(suggested == nil ? style.accentText.color : style.secondaryText.color)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

@@ -90,6 +90,77 @@ extension View {
     }
 }
 
+/// Aufschrift eines Knopfs. Bei Bedienungshilfen-Schrift die kurze Fassung in einer Zeile, bis 28 pt und eher kleiner als umbrochen;
+/// VoiceOver sagt immer den ganzen Satz.
+struct ButtonText: View {
+    let text: String
+    let short: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    init(_ text: String, short: String? = nil) {
+        self.text = text
+        self.short = short
+    }
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            // Feste Größen zur Wahl, keine mitschrumpfende Schrift.
+            ViewThatFits(in: .horizontal) {
+                line(ButtonLargeType.size)
+                line(24)
+                line(20)
+                line(17)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(text)
+        } else {
+            Text(text)
+        }
+    }
+
+    private func line(_ size: CGFloat) -> some View {
+        Text(short ?? text).font(.system(size: size, weight: .semibold)).lineLimit(1)
+    }
+}
+
+/// Höhe des großen Fotos bei Bedienungshilfen-Schrift: höchstens 190 pt, damit darunter Name und Auswahl ohne Scrollen stehen.
+enum LargePhoto {
+    static let limit: CGFloat = 190
+    static func height(in available: CGFloat) -> CGFloat { min(limit, max(120, available * 0.3)) }
+}
+
+/// Aufklappen in der Sprache der Seiten: ganze Zeile antippbar, Pfeil in Nebenschrift-Grau (iOS zeichnet ihn sonst schwarz).
+struct QuietDisclosureStyle: DisclosureGroupStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                WWMotion.change { configuration.isExpanded.toggle() }
+            } label: {
+                HStack(spacing: 12) {
+                    configuration.label.frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold))
+                        .foregroundStyle(SurfaceStyle.current.secondaryText.color)
+                        .rotationEffect(.degrees(configuration.isExpanded ? 180 : 0))
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T(configuration.isExpanded ? "show.collapse" : "show.expand"))
+            if configuration.isExpanded { configuration.content }
+        }
+    }
+}
+
+extension View {
+    /// Aufklapp-Zeile: neue Oberfläche mit grauem Pfeil, sonst wie bisher.
+    @ViewBuilder
+    func quietDisclosure() -> some View {
+        if NewSurface.isOn { disclosureGroupStyle(QuietDisclosureStyle()) } else { self }
+    }
+}
+
 /// Runder Knopf, 44 pt, deckend: über dem Foto weiß, auf dem Seitengrund (`onPage`) grau.
 struct RoundIcon: View {
     let systemImage: String
@@ -203,6 +274,8 @@ struct SegmentSwitch<Value: Hashable>: View {
 struct ChoiceChip: View {
     let label: String
     var on = false
+    /// Füllt die Breite der Spalte (Größen in drei Spalten).
+    var wide = false
     let action: () -> Void
 
     var body: some View {
@@ -211,8 +284,8 @@ struct ChoiceChip: View {
             Text(label)
                 .font(.subheadline.weight(on ? .semibold : .medium))
                 .foregroundStyle(style.primaryText.color)
-                .padding(.horizontal, 14)
-                .frame(minWidth: 46, minHeight: 44)
+                .padding(.horizontal, wide ? 4 : 14)
+                .frame(minWidth: 46, maxWidth: wide ? .infinity : nil, minHeight: 44)
                 .background(on ? style.secondaryButtonFill.color : Color.clear, in: Capsule())
                 .overlay(Capsule().strokeBorder(on ? style.primaryText.color : style.cardBorder.color, lineWidth: on ? 2 : 1))
                 .contentShape(Capsule())
@@ -257,12 +330,13 @@ struct QuietTextButtonStyle: ButtonStyle {
 
 private struct QuietTextButtonBody: View {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var typeSize
     let configuration: ButtonStyleConfiguration
 
     var body: some View {
         let style = SurfaceStyle.current
         configuration.label
-            .font(.body.weight(.medium))
+            .font(typeSize.isAccessibilitySize ? ButtonLargeType.font(typeSize) : .body.weight(.medium))
             .foregroundStyle(isEnabled ? style.primaryText.color : style.secondaryText.color)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: 44)

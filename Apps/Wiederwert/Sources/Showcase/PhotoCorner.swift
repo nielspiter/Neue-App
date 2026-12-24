@@ -198,6 +198,10 @@ struct PhotoCorner: View {
     var shape: ItemShape = .wearable
     var onPhoto: (() -> Void)? = nil
     var onLabel: (() -> Void)? = nil
+    /// Verkauf: Die Angabe löst sich aus der Ecke und gleitet hinunter, das Foto wächst zur vollen Form zusammen.
+    var closes = false
+    /// Angabe in Nebenschrift-Grau (z. B. „– €“, solange nichts erkannt ist).
+    var quiet = false
     /// Was VoiceOver zur Angabe sagt (z. B. „Preis 30 €, Vorschlag“).
     var spokenLabel: String? = nil
     /// Meldet ein zu dunkles oder unscharfes Foto (für die Zeile darunter).
@@ -214,7 +218,7 @@ struct PhotoCorner: View {
         let frame = CGSize(width: width, height: height)
         let place = PhotoCornerRule.place(label, kind: kind, frame: frame, photo: look?.image.size, map: look?.map,
                                           whole: shape.showsWhole, largeType: typeSize.isAccessibilitySize)
-        let outline = PhotoCornerShape(cut: place.cut ?? .zero, outer: kind.outerRadius, inner: kind.innerRadius)
+        let outline = PhotoCornerShape(cut: closes ? .zero : place.cut ?? .zero, outer: kind.outerRadius, inner: kind.innerRadius)
         VStack(alignment: .leading, spacing: 4) {
             Color.clear
                 .frame(maxWidth: .infinity).frame(height: height)
@@ -228,6 +232,8 @@ struct PhotoCorner: View {
                             .padding(.leading, kind.padding.leading).padding(.trailing, kind.padding.trailing)
                             .padding(.top, kind.padding.top * 0.6)
                             .frame(width: cut.width, height: cut.height))
+                            .offset(y: closes ? 150 : 0)
+                            .opacity(closes ? 0 : 1)
                     }
                 }
                 .background {
@@ -238,6 +244,7 @@ struct PhotoCorner: View {
                 }
             if let label, place.cut == nil, width > 0 {
                 button(text(label, size: place.fontSize).frame(minHeight: 44, alignment: .leading)).padding(.leading, 10)
+                    .opacity(closes ? 0 : 1)
             }
         }
         .task(id: data.map { ThumbCache.key($0, pixels: kind.points) }) {
@@ -281,7 +288,7 @@ struct PhotoCorner: View {
         return Text(verbatim: label)
             .font(font)
             .tracking(large ? 0 : -0.035 * size)
-            .foregroundStyle(SurfaceStyle.current.primaryText.color)
+            .foregroundStyle(quiet ? SurfaceStyle.current.secondaryText.color : SurfaceStyle.current.primaryText.color)
             .lineLimit(1)
             .minimumScaleFactor(large ? 0.5 : 0.6)
     }

@@ -120,7 +120,7 @@ struct RootView: View {
         .task(id: core.purchases.hasAccess) { await WiederwertTrial.refresh() }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<ResaleAnalysis, ItemResultView>(
-                config: withLibraryEntry(AppRecipe.scanConfig(answers: OnboardingStore.load())),
+                config: withFailurePage(withLibraryEntry(AppRecipe.scanConfig(answers: OnboardingStore.load())), manual: true),
                 // WW-0111: Fotos eines sortierten Artikels aus dem Fotostapel statt der Kamera (sonst leer wie bisher).
                 presetImages: scanPreset,
                 // W-14: Als Gratis-Teil zählt nur ein brauchbares, echtes Ergebnis. Bei Netz-, Guthaben- oder Dienstfehlern
@@ -164,7 +164,7 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showBargain) {
             ScanFlowView<ResaleAnalysis, BargainResultView>(
-                config: AppRecipe.scanConfig(answers: OnboardingStore.load(), checkingOffer: true),
+                config: withFailurePage(AppRecipe.scanConfig(answers: OnboardingStore.load(), checkingOffer: true), manual: false),
                 countsAsScan: { FairCap.noteResult($0, isDemo: core.analysis.isDemo, inTrial: WiederwertTrial.isInTrial) },
                 rejection: { ScanFailure.rejection($0, noItemBody: T("bargain.none.body")) },
                 onClose: { showBargain = false }
@@ -328,9 +328,7 @@ struct RootView: View {
                 failureNotice = QuietNotice.failure(error)
                 failedPhotos = info.images
             }
-            // WW-0166/0170/0174 (A19): Die Fehlerseite des Kerns sagt nichts an; die App sagt sie einmal an, wie sichtbar.
-            // Die Ablehnungsseite sagt sich seit Kern-PR 532 selbst an (`FailureAnnounce` liefert dort nichts).
-            if let text = FailureAnnounce.text(reason: info.reason) { Announce.sayAfterTransition(text) }
+            // A19: Was los ist, sagt die eigene Fehlerseite selbst an, genau wie sichtbar (`ScanFailedPage`).
         }
     }
 
@@ -374,12 +372,24 @@ struct RootView: View {
     /// WW-0019: Ausweg auf der Fehlerseite des Kerns: mit denselben Fotos von Hand weiter. Zurück zum Start führt „Schließen“.
     private var stackFallback: ScanFallback? {
         guard NewSurface.isOn else { return nil }
-        return ScanFallback(title: T("manual.title")) { info in
-            failedPhotos = info.images
-            pendingManual = true
-            showScan = false
-            tab = "home"
+        return ScanFallback(title: T("manual.title")) { fillManually($0) }
+    }
+
+    private func fillManually(_ info: PhotoCore.ScanFailure) {
+        failedPhotos = info.images
+        pendingManual = true
+        showScan = false
+        tab = "home"
+    }
+
+    /// D4: gescheiterte Auswertung in der Gestaltung von Etikami (nur neue Oberfläche; sonst die Seiten des Kerns).
+    private func withFailurePage(_ base: ScanFlowConfig, manual: Bool) -> ScanFlowConfig {
+        guard NewSurface.isOn else { return base }
+        var config = base
+        config.failurePage = { page in
+            AnyView(ScanFailedPage(page: page, onManual: manual ? { fillManually(page.failure) } : nil))
         }
+        return config
     }
 
     /// „Selbst ausfüllen“ vom Start aus; nach einer gescheiterten Auswertung mit deren Fotos.

@@ -169,7 +169,26 @@ enum TaskShots {
         try? context.save()
     }
 
-    /// `-shotOffers list | publish | fields | window | offline` (mit `-seedDemo YES`, neue Oberfläche): Inserate je Börse für zwei Teile, das
+    /// `-shotSales YES` (mit `-seedDemo YES`): genug Verkäufe für die Monatssäulen (sieben in vier Monaten).
+    private static func addSalesIfRequested(context: ModelContext) {
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: "seedDemo"), defaults.bool(forKey: "shotSales") else { return }
+        defaults.set(true, forKey: taskShotDirtyKey)
+        let all: [ClosetItem] = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
+        guard let pattern = all.first(where: { $0.stage.isSold }), let analysis = pattern.analysis else { return }
+        for (back, price) in [(4, 35.0), (2, 48), (2, 22), (1, 64), (1, 18)] {
+            let item = ClosetItem(analysis: analysis, photo: pattern.photo, strategy: .fair)
+            item.soldAt = Calendar.current.date(byAdding: .month, value: -back, to: .now)
+            item.createdAt = item.soldAt ?? .now
+            item.soldPrice = price
+            item.soldPlatformRaw = Boerse.ID.vinted.rawValue
+            item.stage = .done
+            context.insert(item)
+        }
+        try? context.save()
+    }
+
+    /// `-shotOffers list | missing | publish | fields | window | offline` (mit `-seedDemo YES`, neue Oberfläche): Inserate je Börse für zwei Teile, das
     /// Blatt „Veröffentlichen“ oder das Fenster der Börse mit einem nachgebauten Formular.
     nonisolated static var offers: String? {
         let defaults = UserDefaults.standard
@@ -202,8 +221,26 @@ enum TaskShots {
             if UserDefaults.standard.integer(forKey: "shotPosition") > 0 { item.recordListed(.kleinanzeigen, listed: true, now: .now) }
             // `-shotHanded YES`: Fenster von Vinted mit „Noch nicht“ geschlossen.
             if UserDefaults.standard.bool(forKey: "shotHanded") {
-                for id in [Boerse.ID.kleinanzeigen, .vinted, .ebay] { item.recordHandedOver(id, now: .now, values: [:]) }
+                for id in [Boerse.ID.kleinanzeigen, .vinted, .ebay] { item.recordHandedOver(id, now: .now, values: [:], via: .window) }
                 item.listingReadyAt = .now
+            }
+            // `-shotHandedApp YES`: an die App von Vinted übergeben, sonst nirgends.
+            if UserDefaults.standard.bool(forKey: "shotHandedApp") {
+                item.listings = item.listings.filter { $0.boerse == .vinted }
+                item.recordHandedOver(.vinted, now: .now, values: [:], via: .app)
+                item.listingReadyAt = .now
+            }
+            // `-shotComplete YES`: Nichts fehlt mehr, der Knopf heißt „Veröffentlichen (3)“.
+            if UserDefaults.standard.bool(forKey: "shotComplete") {
+                let boersen: [Boerse.ID] = [.kleinanzeigen, .vinted, .ebay]
+                let answers: [(BoerseField, MissingAnswer)] = [
+                    (.category, .category(.knit, .men)), (.brand, .without), (.size, .size("M")), (.shipping, .shipping(.both, remember: false)),
+                    (.parcelSize, .parcel(.medium)), (.location, .zip("10115", remember: false)),
+                ]
+                for (field, answer) in answers {
+                    MissingFlow.save(answer, for: MissingQuestion(itemID: item.id, field: field, boersen: boersen.filter { Boerse.find($0).fields.contains(field) }),
+                                     item: item, showPrice: true)
+                }
             }
         }
         try? context.save()
@@ -334,6 +371,7 @@ enum TaskShots {
         fillStockIfRequested(context: context)
         createOffersIfRequested(context: context)
         spreadSalesIfRequested(context: context)
+        addSalesIfRequested(context: context)
         guard let scene = Self.scene else { return }
         let all: [ClosetItem] = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
         // Das eine Teil, das im Beispielbestand online ist (der Pullover): Ziel der Aufgabe c.

@@ -164,7 +164,9 @@ struct AdReviewView: View {
         let draft = item.draft(on: id)
         let shown = BoerseDrafts.applying(base, draft: draft, boerse: Boerse.find(id))
         let checked = BoerseDrafts.isChecked(shown, draft: draft)
-        let missing = BoerseDrafts.missing(shown, boerse: Boerse.find(id))
+        // Dieselbe Regel wie in der Liste „Inserate“ (ohne Marke, ohne Größe, Abholung zählen nicht als fehlend).
+        let missing = NewSurface.isOn && only ? Video12Offer.missing(item, boerse: id, showPrice: showPrice)
+            : BoerseDrafts.missing(shown, boerse: Boerse.find(id))
         Group {
         if NewSurface.isOn, only, onConfirmed == nil {
             AdFieldList(boerse: Boerse.find(id), shown: shown, missing: missing) { field, value in
@@ -268,6 +270,11 @@ struct AdReviewView: View {
             NavigationStack {
                 Form {
                     TextField(BoerseAssistant.fieldName(field), text: $editText, axis: .vertical).lineLimit(1...8)
+                        .keyboardType(field == .price ? .decimalPad : field == .location ? .numberPad : .default)
+                    if field == .price, !editText.isEmpty, !AdEdit.canSave(.price, text: editText, hasOwn: false) {
+                        Text(T("sold.reason.notNumber")).font(.footnote).foregroundStyle(Color.openText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     // WW-0230: auch beim Prüfen der Reihe nach (dort ist nur eine Börse sichtbar) alle Anzeigen der Sache.
                     if editTargets.count > 1 {
                         Toggle(isOn: $editAll) {
@@ -302,7 +309,7 @@ struct AdReviewView: View {
                                         BoersePreferences.save(prefs, for: target)
                                     }
                                     let value = field == .location && rememberAsDefault && !BoerseSetup.cleanZip(editText).isEmpty
-                                        ? BoerseSetup.cleanZip(editText) : editText
+                                        ? BoerseSetup.cleanZip(editText) : AdEdit.value(field, text: editText)
                                     let changed = BoerseDrafts.overriding(item.draft(on: target), field: field, value: value,
                                                                           proposal: proposal(target))
                                     item.setDraft(changed, on: target, now: .now)
@@ -311,6 +318,7 @@ struct AdReviewView: View {
                                 editing = nil
                                 tick += 1
                             }
+                            .disabled(!AdEdit.canSave(field, text: editText, hasOwn: draft?.overrides[field.rawValue] != nil))
                         }
                         .barInk()
                     }

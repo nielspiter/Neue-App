@@ -168,8 +168,8 @@ final class WWRound4Tests: XCTestCase {
         XCTAssertEqual(OfferMark.of(.prepared, selected: false, missing: 0), .off)
         XCTAssertEqual(OfferMark.of(.handedOver, selected: true, missing: 0), .handedOver)
         XCTAssertEqual(OfferMark.of(.listed, selected: false, missing: 0), .ready)
-        XCTAssertFalse(OfferMark.incomplete.symbol.contains("checkmark"))
-        XCTAssertFalse(OfferMark.handedOver.symbol.contains("checkmark"))
+        XCTAssertEqual(OfferMark.ready.symbol, "checkmark")
+        for mark in [OfferMark.incomplete, .off, .handedOver] { XCTAssertNil(mark.symbol, "\(mark): kein Zeichen, das wie fertig aussieht") }
     }
 
     func testSoldMomentCountsToTheExactAmount() {

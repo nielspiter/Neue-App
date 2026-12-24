@@ -76,7 +76,7 @@ struct EarningsView: View {
         NavigationStack {
             if usesShowcase {
                 ShowcaseEarnings(items: items, months: digestCache.current.months, accuracy: digestCache.current.accuracy,
-                                 curve: digestCache.current.curve, goal: goal, onScan: onScan)
+                                 goal: goal, onScan: onScan)
                     .backHome()
                     .toolbarBackground(.visible, for: .navigationBar)
                     .solidTopEdge()
@@ -509,6 +509,8 @@ struct ProfileScreen: View {
         // WW-0117: Warteschlange von „Fotos sortieren“. WW-0150: auch die offene Liste, ältere Schreibaufträge verfallen.
         PhotoStackStore.clearAll()
         HandoverClipboard.clearIfOwn()
+        // G3, zuletzt: alles Übrige, was die App in den Einstellungen ablegt, auch künftige Schlüssel (`DataReset.isErased`).
+        DataReset.clearStored()
     }
 }
 
