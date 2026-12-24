@@ -24,6 +24,11 @@ struct WeekView: View {
         return grouped.keys.sorted().map { DayGroup(day: $0, plans: grouped[$0] ?? []) }
     }
 
+    private var filterHidesAll: Bool {
+        !dating.weekPlans(now: now, cityID: city.id).contains { $0.status == .open }
+            && dating.weekPlans(now: now, cityID: city.id, filtered: false).contains { $0.status == .open }
+    }
+
     var body: some View {
         @Bindable var nav = nav
         let days = self.days
@@ -40,6 +45,8 @@ struct WeekView: View {
                         ForEach(days) { entry in
                             dayBlock(entry.day, entry.plans)
                         }
+                        // Die eigene Verabredung bleibt immer stehen; passt sonst kein Plan zum Filter, steht das hier.
+                        if filterHidesAll { empty }
                     }
                 }
                 .padding(.horizontal, 20)
@@ -68,6 +75,7 @@ struct WeekView: View {
                 Button { nav.showFilter = true } label: {
                     Label(active > 0 ? T("filter.active", active) : T("filter.title"), systemImage: "line.3.horizontal.decrease")
                         .font(Typo.text(15, .semibold, .subheadline))
+                        .lineLimit(1).fixedSize()
                         .foregroundStyle(Palette.accent)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())

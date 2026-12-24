@@ -40,15 +40,19 @@ public struct CoreSettingsView<AppSection: View>: View {
         ScrollViewReader { proxy in
             settingsList
                 .task {
-                    // Nur für Bildschirmfotos (`-shotScrollTo subscription`): direkt zum Abo-Block mit „Abo kündigen“.
-                    guard UserDefaults.standard.string(forKey: "shotScrollTo") == "subscription" else { return }
+                    // Nur für Bildschirmfotos: `-shotScrollTo subscription` direkt zum Abo-Block mit „Abo kündigen“,
+                    // `-shotScrollEnd YES` ans Ende der Liste.
+                    let toEnd = UserDefaults.standard.bool(forKey: "shotScrollEnd")
+                    guard toEnd || UserDefaults.standard.string(forKey: "shotScrollTo") == "subscription" else { return }
                     try? await Task.sleep(nanoseconds: 400_000_000)
+                    if toEnd { proxy.scrollTo(Self.footerID, anchor: .bottom); return }
                     proxy.scrollTo(Self.subscriptionID, anchor: .center)
                 }
         }
     }
 
     static var subscriptionID: String { "core.settings.subscription" }
+    static var footerID: String { "core.settings.footer" }
 
     private var settingsList: some View {
         List {
@@ -332,6 +336,7 @@ public struct CoreSettingsView<AppSection: View>: View {
             }
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity)
+            .id(Self.footerID)
             .contentShape(Rectangle())
             .onTapGesture {
                 versionTaps += 1

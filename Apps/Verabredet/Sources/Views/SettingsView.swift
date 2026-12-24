@@ -12,7 +12,7 @@ struct SettingsView: View {
     var body: some View {
         CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]),
                          onDeleteAllData: deleteAll) {
-            Section(T("me.settings")) {
+            Section {
                 Picker(selection: $appearance) {
                     Text(T("settings.appearance.system")).tag(0)
                     Text(T("settings.appearance.light")).tag(1)
@@ -40,7 +40,6 @@ struct SettingsView: View {
             }
         }
         .paperList()
-        .atBottomForScreenshots()
         .navigationTitle(T("me.settings"))
         .navigationBarTitleDisplayMode(.inline)
     }

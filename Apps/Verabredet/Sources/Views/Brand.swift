@@ -203,16 +203,20 @@ struct SectionLine: View {
 /// Großer, weich gerundeter Knopf (Jade), optional mit Zusatz rechts („noch 4 diese Woche“).
 struct BlockButtonStyle: ButtonStyle {
     var filled = true
+    @Environment(\.isEnabled) private var enabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Typo.text(17, .semibold, .headline))
-            .foregroundStyle(filled ? Palette.onAccent : Palette.ink)
+            // Gesperrt: ruhige Fläche mit lesbarer Schrift statt eines durchscheinenden Knopfs.
+            .foregroundStyle(!enabled ? Palette.sub : filled ? Palette.onAccent : Palette.ink)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(filled ? Palette.accent : Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(filled ? Color.clear : Palette.hair, lineWidth: 1))
+            .background(!enabled ? Palette.tint : filled ? Palette.accent : Palette.card,
+                        in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)
+                .stroke(filled && enabled ? Color.clear : Palette.hair, lineWidth: 1))
             .opacity(configuration.isPressed ? 0.8 : 1)
             .contentShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
     }

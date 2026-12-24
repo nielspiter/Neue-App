@@ -216,9 +216,9 @@ struct PlanDetailView: View {
         return VStack(alignment: .leading, spacing: 8) {
             Group {
                 if left > 0 {
-                    Button(T("apply.send")) { send(plan) }.disabled(!ready).opacity(ready ? 1 : 0.5)
+                    Button(T("apply.send")) { send(plan) }.disabled(!ready)
                 } else if plus {
-                    Button(T("apply.none")) {}.disabled(true).opacity(0.5)
+                    Button(T("apply.none")) {}.disabled(true)
                 } else {
                     Button(T("apply.morePlus")) { showPaywall = true }
                 }

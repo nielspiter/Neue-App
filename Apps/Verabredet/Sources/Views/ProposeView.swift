@@ -232,7 +232,6 @@ struct ProposeView: View {
             }
             Button(T("propose.post")) { post() }.buttonStyle(.block)
                 .disabled(what.isEmpty)
-                .opacity(what.isEmpty ? 0.5 : 1)
             NoteLine(text: T("propose.privacy"))
         }
         .padding(.horizontal, 20)
