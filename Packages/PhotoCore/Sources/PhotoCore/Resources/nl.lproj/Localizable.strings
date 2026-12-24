@@ -77,7 +77,7 @@
 "trial.reminder.detail" = "We herinneren je met een melding eraan dat de proefperiode bijna afloopt.";
 "trial.start.title" = "Dag %d";
 "trial.start.detail" = "Het abonnement gaat in. Eerder opzeggen kost niets.";
-"trial.notification" = "Je gratis proefperiode loopt morgen af. Als je wilt doorgaan, hoef je niets te doen.";
+"trial.notification" = "Je gratis proefperiode loopt binnenkort af. Wil je niet doorgaan, zeg dan uiterlijk 24 uur voor het einde op: iPhone-instellingen, je naam, Abonnementen.";
 
 /* Stappenplan */
 "roadmap.progress" = "%d %% gedaan";
@@ -290,3 +290,4 @@
 "report.chain.ok" = "Controlesomketen gecontroleerd: ongewijzigd. Kopcontrolesom %@";
 "report.chain.broken" = "Controlesomketen gecontroleerd: vanaf regel %d gewijzigd of beschadigd.";
 "due.many" = "%d termijnen";
+"paywall.restore.unreachable" = "De App Store is nu niet bereikbaar, dus we weten nog niet of er een aankoop is. Probeer het later opnieuw.";
