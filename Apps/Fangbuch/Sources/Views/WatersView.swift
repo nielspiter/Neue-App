@@ -54,13 +54,12 @@ struct WatersView: View {
     }
 
     private func row(_ stat: WaterStat) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        FangStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .center, spacing: 8) {
+                FangStack(alignment: .center, spacing: 8) {
                     Text(stat.name)
                         .font(FangStyle.display(28, relativeTo: .title2))
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.7)
+                        .wholeWords(stat.name)
                     if CatchInsights.speciesKey(stat.name) == CatchInsights.speciesKey(currentWater) {
                         Text(T("waters.today"))
                             .font(FangStyle.label(13))
@@ -130,6 +129,8 @@ struct WaterCatchesView: View {
         .navigationTitle(stat.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+        // Der Name steht groß auf der Seite, in der Leiste stünde er doppelt.
+        .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "") } }
         .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
     }
 }

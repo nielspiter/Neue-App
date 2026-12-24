@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Finmetra";
 "NSCameraUsageDescription" = "Finmetra takes a photo of your catch to identify the species and its size.";
+"NSLocationWhenInUseUsageDescription" = "Finmetra adds the weather when you save a catch. For this, your approximate location is sent once to Apple's weather service; it is stored only on your iPhone.";

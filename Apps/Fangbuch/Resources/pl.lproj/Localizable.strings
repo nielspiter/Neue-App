@@ -54,7 +54,7 @@
 "plan.how.3" = "Wypuść lub zatrzymaj, potem wpisz łowisko i przynętę.";
 "plan.cta" = "Otwórz mój dziennik";
 "paywall.headline" = "Gatunek i długość ze zdjęcia";
-"paywall.sub" = "Bez subskrypcji rozpoznajesz 3 połowy za darmo, bez terminu ważności. Z subskrypcją rozpoznajesz ze zdjęcia do %d połowów dziennie i do %d miesięcznie. Zapis bez zdjęcia i tabela przepisów są bez limitu.";
+"paywall.sub" = "Bez subskrypcji rozpoznajesz 3 połowy za darmo, bez terminu ważności. Z subskrypcją rozpoznajesz ze zdjęcia do %d połowów dziennie i do %d miesięcznie.";
 "paywall.b.scans" = "Rozpoznawanie gatunków";
 "paywall.b.rules" = "Wymiar i okres ochronny według tabeli";
 "paywall.b.log" = "Dziennik z łowiskiem i przynętą";
@@ -526,7 +526,12 @@
 "season.today.none.all" = "Dziś żaden gatunek z tabeli nie ma okresu ochronnego.";
 "bite.tooFew" = "Połowy do tej pory: %d. Najlepszą porę podajemy od %d połowów, wcześniej byłby to przypadek.";
 "band.area" = "Linia przerywana: tylko w określonych wodach.";
-"settings.language.hint" = "Strona subskrypcji, zgoda i ustawienia zmienią się przy następnym otwarciu aplikacji.";
+"demo.feature.1" = "Pysk jak kaczy dziób";
+"demo.feature.2" = "Zielone boki z jasnymi plamami";
+"demo.feature.3" = "Płetwa grzbietowa daleko z tyłu";
+"demo.basis" = "Odczytane z miarki na macie.";
+"demo.handling" = "Wyjmij haczyk szczypcami i nie chwytaj szczupaka za skrzela. Przy wypuszczaniu trzymaj go w wodzie, aż sam odpłynie.";
+"demo.tip" = "Połóż miarkę tuż obok ryby, wtedy szacunek będzie dokładniejszy.";
 "area.he.carp" = "Rozporządzenie Hesji wymienia tylko dziką formę karpia. Zapytaj koło lub urząd rybacki, czy Twój karp się do niej zalicza.";
 
 /* Belegte Regeln, eigene Messung, Löschen (22.12.2026) */

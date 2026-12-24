@@ -16,7 +16,12 @@ enum FishSpecies: String, CaseIterable, Identifiable, Codable {
                                          .bream, .roach, .catfish, .grayling, .asp, .chub]
 
     /// Arten zum Auswählen beim Berichtigen (ohne "andere").
-    static var selectable: [FishSpecies] { allCases.filter { $0 != .other }.sorted { $0.title < $1.title } }
+    static var selectable: [FishSpecies] { allCases.filter { $0 != .other }.sorted(by: byTitle) }
+
+    /// Alphabetisch in der Sprache der App: „Äsche“ steht bei A, nicht hinter Z.
+    static func byTitle(_ a: FishSpecies, _ b: FishSpecies) -> Bool {
+        a.title.compare(b.title, options: [.caseInsensitive], range: nil, locale: FangLanguage.locale) == .orderedAscending
+    }
 }
 
 /// Tag im Jahr, z. B. 15. Februar.
@@ -31,7 +36,7 @@ struct MonthDay: Equatable, Comparable {
         self.month = month
     }
 
-    init(date: Date, calendar: Calendar = .current) {
+    init(date: Date, calendar: Calendar = RuleCheck.calendar) {
         month = calendar.component(.month, from: date)
         day = calendar.component(.day, from: date)
     }

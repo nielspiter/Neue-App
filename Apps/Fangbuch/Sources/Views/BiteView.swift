@@ -6,6 +6,7 @@ import PhotoCore
 /// als 24-Stunden-Bild (je Kästchen ein Fang), die zwei besten Zeitfenster groß und darunter das Schonzeit-Band des Bundeslands.
 struct BiteView: View {
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
+    @State private var now = Date.now
     let onScan: () -> Void
 
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
@@ -20,7 +21,7 @@ struct BiteView: View {
                                        actionTitle: T("scan.button"), action: onScan)
                     } else {
                         let hours = CatchInsights.hourCounts(catches)
-                        BiteClock(counts: hours, now: .now)
+                        BiteClock(counts: hours, now: now)
                         if let best = CatchInsights.ownBestWindows(catches) {
                             windows(best)
                         } else {
@@ -29,9 +30,9 @@ struct BiteView: View {
                                 .foregroundStyle(FangStyle.ink)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        DayLine(today: CatchInsights.today(catches), best: CatchInsights.ownBestWindows(catches)?.first)
+                        DayLine(today: CatchInsights.today(catches, now: now), best: CatchInsights.ownBestWindows(catches)?.first, now: now)
                     }
-                    SeasonBandTable(region: profile.region, targets: profile.targets)
+                    SeasonBandTable(region: profile.region, targets: profile.targets, now: now)
                     if !catches.isEmpty {
                         BiteSection(catches: catches, showsClock: false)
                     }
@@ -45,13 +46,14 @@ struct BiteView: View {
             .fangTopBar(line: false)
             .navigationTitle(T("tab.bite"))
             .toolbar(.hidden, for: .navigationBar)
+            .keepsFresh($now)
         }
     }
 
     @ViewBuilder
     private func windows(_ windows: [CatchInsights.BiteWindow]) -> some View {
         if !windows.isEmpty {
-            HStack(alignment: .firstTextBaseline, spacing: 28) {
+            FangStack(alignment: .firstTextBaseline, spacing: 28) {
                 ForEach(Array(windows.enumerated()), id: \.offset) { index, window in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("result.range.short", window.startLabel, window.endLabel))
@@ -117,7 +119,7 @@ struct BiteSection: View {
                             .fill(months[index] > 0 ? FangStyle.petrol : FangStyle.hairline)
                             .frame(height: months[index] > 0 ? max(40 * CGFloat(months[index]) / CGFloat(maxMonth), 3) : 1)
                         Text(index < initials.count ? initials[index] : "")
-                            .font(FangStyle.label(12))
+                            .font(FangStyle.axis(12))
                             .foregroundStyle(FangStyle.ink)
                     }
                     .frame(maxWidth: .infinity)
@@ -126,7 +128,7 @@ struct BiteSection: View {
             .frame(height: 58, alignment: .bottom)
             .accessibilityHidden(true)
             FangLabel(T("bite.moon"))
-            HStack(alignment: .top, spacing: 8) {
+            FangStack(alignment: .top, spacing: 8) {
                 ForEach(CatchInsights.biteMoons(catches)) { entry in
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 4) {
@@ -196,7 +198,7 @@ struct BiteClock: View {
                     let major = hour % 6 == 0
                     context.fill(Path(CGRect(x: hx - 0.5, y: axisY, width: 1, height: major ? 7 : 4)), with: .color(FangStyle.ink))
                     if major {
-                        context.draw(Text(verbatim: String(hour)).font(FangStyle.label(12)).foregroundColor(FangStyle.ink),
+                        context.draw(Text(verbatim: String(hour)).font(FangStyle.axis(12)).foregroundColor(FangStyle.ink),
                                      at: CGPoint(x: min(max(hx, 6), size.width - 8), y: axisY + 13))
                     }
                 }
@@ -216,7 +218,7 @@ struct BiteClock: View {
     }
 
     private var legend: some View {
-        HStack(spacing: 14) {
+        FangStack(spacing: 14) {
             HStack(spacing: 5) {
                 Rectangle().fill(FangStyle.shade).frame(width: 14, height: 10)
                 Text(T("bite.legend.night"))
@@ -228,7 +230,7 @@ struct BiteClock: View {
                 }
             }
             HStack(spacing: 5) {
-                Rectangle().fill(FangStyle.ink).frame(width: 7, height: 7)
+                Rectangle().fill(FangStyle.petrol).frame(width: 7, height: 7)
                 Text(T("bite.legend.box"))
             }
         }
@@ -262,6 +264,12 @@ struct SeasonBandTable: View {
     static let sizeWidth: CGFloat = 42
     static let spacing: CGFloat = 8
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Sehr große Schrift: Der Name steht über dem Band statt daneben.
+    private var stacked: Bool { typeSize.isAccessibilitySize }
+    /// Breite links vom Band.
+    private var lead: CGFloat { stacked ? 0 : Self.nameWidth + Self.spacing }
+
     private var table: RegionTable? { RulesTables.table(for: region, now: now) }
 
     /// Zeilen: die Zielfische (steht einer nicht in der Tabelle, heißt es dort „nicht geprüft“), sonst die Arten mit Schonzeit nach Name, höchstens `limit`.
@@ -270,7 +278,7 @@ struct SeasonBandTable: View {
         let chosen = targets.filter { $0 != .other }
         if !chosen.isEmpty { return chosen }
         let withSeason = table.rules.filter { !$0.value.seasons.isEmpty }.map(\.key)
-        return Array(withSeason.sorted { $0.title < $1.title }.prefix(limit))
+        return Array(withSeason.sorted(by: FishSpecies.byTitle).prefix(limit))
     }
 
     var body: some View {
@@ -279,10 +287,10 @@ struct SeasonBandTable: View {
             if let table {
                 let today = SeasonBandMath.middle(MonthDay(date: now))
                 HStack(spacing: Self.spacing) {
-                    Color.clear.frame(width: Self.nameWidth, height: 1)
+                    if !stacked { Color.clear.frame(width: Self.nameWidth, height: 1) }
                     MonthInitialsRow()
                     Text(T("bite.seasons.size"))
-                        .font(FangStyle.label(12))
+                        .font(FangStyle.axis(12))
                         .foregroundStyle(FangStyle.ink)
                         .frame(width: Self.sizeWidth, alignment: .trailing)
                 }
@@ -295,20 +303,20 @@ struct SeasonBandTable: View {
                 .padding(.vertical, 4)
                 .overlay {
                     GeometryReader { geo in
-                        let band = max(geo.size.width - Self.nameWidth - Self.sizeWidth - 2 * Self.spacing, 1)
+                        let band = max(geo.size.width - lead - Self.sizeWidth - Self.spacing, 1)
                         Rectangle()
                             .fill(FangStyle.petrol)
                             .frame(width: FangStyle.rule, height: geo.size.height)
-                            .position(x: Self.nameWidth + Self.spacing + band * CGFloat(today / 12), y: geo.size.height / 2)
+                            .position(x: lead + band * CGFloat(today / 12), y: geo.size.height / 2)
                     }
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
                 }
                 GeometryReader { geo in
-                    let band = max(geo.size.width - Self.nameWidth - Self.sizeWidth - 2 * Self.spacing, 1)
-                    let x = Self.nameWidth + Self.spacing + band * CGFloat(today / 12)
+                    let band = max(geo.size.width - lead - Self.sizeWidth - Self.spacing, 1)
+                    let x = lead + band * CGFloat(today / 12)
                     Text(T("bite.seasons.today", now.formatted(.dateTime.day().month(.defaultDigits).locale(FangLanguage.locale))))
-                        .font(FangStyle.label(12))
+                        .font(FangStyle.axis(12))
                         .foregroundStyle(FangStyle.ink)
                         .fixedSize()
                         .position(x: min(max(x, 40), geo.size.width - 40), y: 8)
@@ -345,12 +353,11 @@ struct SeasonBandTable: View {
         let segments = SeasonBandMath.segments(seasons)
         let area = SeasonBandMath.areaSegments(seasons)
         let empty: String? = rule == nil ? T("plan.status.unknown") : (seasons.isEmpty ? T(proven ? "calendar.noSeason" : "calendar.noSeason.table") : nil)
-        return HStack(spacing: Self.spacing) {
-            Text(species.title)
-                .font(FangStyle.text(.subheadline, bold: true))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(width: Self.nameWidth, alignment: .leading)
+        let name = Text(species.title).font(FangStyle.text(.subheadline, bold: true)).lineLimit(1).minimumScaleFactor(0.6)
+        return VStack(alignment: .leading, spacing: 4) {
+          if stacked { name.padding(.top, 6) }
+          HStack(spacing: Self.spacing) {
+            if !stacked { name.frame(width: Self.nameWidth, alignment: .leading) }
             SeasonBand(segments: segments, areaSegments: area, height: 24, emptyText: empty)
             Text(sizeText(rule, marked: !proven && tableHasProofs))
                 .font(FangStyle.display(17, relativeTo: .body))
@@ -358,6 +365,7 @@ struct SeasonBandTable: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .frame(width: Self.sizeWidth, alignment: .trailing)
+          }
         }
         .foregroundStyle(FangStyle.ink)
         .accessibilityElement(children: .ignore)

@@ -54,7 +54,7 @@
 "plan.how.3" = "Relâche ou garde, puis note le plan d'eau et l'appât.";
 "plan.cta" = "Ouvrir mon carnet";
 "paywall.headline" = "Espèce et longueur d'après la photo";
-"paywall.sub" = "Sans abonnement, tu identifies 3 prises gratuitement, sans date limite. Avec l'abonnement, tu identifies jusqu'à %d prises par jour et %d par mois par photo. La saisie sans photo et le tableau des règles restent sans limite.";
+"paywall.sub" = "Sans abonnement, tu identifies 3 prises gratuitement, sans date limite. Avec l'abonnement, tu identifies jusqu'à %d prises par jour et %d par mois par photo.";
 "paywall.b.scans" = "Identifier l'espèce";
 "paywall.b.rules" = "Taille et fermeture selon le tableau";
 "paywall.b.log" = "Carnet avec plan d'eau et appât";
@@ -526,7 +526,12 @@
 "season.today.none.all" = "Aucune espèce du tableau n'est en fermeture aujourd'hui.";
 "bite.tooFew" = "Prises jusqu'ici : %d. Nous indiquons ton meilleur moment à partir de %d prises ; avant, ce serait le hasard.";
 "band.area" = "Pointillé : ne vaut que dans certains plans d'eau.";
-"settings.language.hint" = "La page d'abonnement, le consentement et les réglages changent à la prochaine ouverture de l'app.";
+"demo.feature.1" = "Bouche en bec de canard";
+"demo.feature.2" = "Flancs verts à taches claires";
+"demo.feature.3" = "Nageoire dorsale très en arrière";
+"demo.basis" = "Lu sur le mètre ruban posé sur le tapis de réception.";
+"demo.handling" = "Décroche le brochet avec une pince et ne le tiens pas par les branchies. Pour le relâcher, garde-le dans l'eau jusqu'à ce qu'il reparte seul.";
+"demo.tip" = "Pose le mètre ruban juste à côté du poisson : l'estimation sera plus précise.";
 "area.he.carp" = "Le règlement de Hesse ne mentionne que la forme sauvage de la carpe. Demande à ton club ou à l'autorité de pêche si ta carpe en fait partie.";
 
 /* Belegte Regeln, eigene Messung, Löschen (22.12.2026) */

@@ -417,15 +417,23 @@ struct RuleOutcome: Equatable {
 }
 
 enum RuleCheck {
+    /// Schonzeiten gelten nach deutschem Kalendertag. Darum zählt die deutsche Zeit, auch wenn das iPhone gerade in einer anderen
+    /// Zeitzone ist: Sonst bekäme ein Fang vom letzten Schontag im Urlaub plötzlich ein anderes Urteil.
+    static let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin") ?? .current
+        return calendar
+    }()
+
     /// Einordnung mit eigener Vereins- oder Gewässerregel: Die strengere Einordnung zählt.
     static func evaluate(species: FishSpecies, region: FishingRegion, date: Date, length: LengthInfo,
-                         water: String = "", club: ClubRule?, calendar: Calendar = .current) -> RuleOutcome {
+                         water: String = "", club: ClubRule?, calendar: Calendar = RuleCheck.calendar) -> RuleOutcome {
         let primary = evaluate(species: species, region: region, date: date, length: length, water: water, calendar: calendar)
         return applying(club, to: primary, date: date, length: length, calendar: calendar)
     }
 
     static func applying(_ club: ClubRule?, to primary: RuleOutcome, date: Date, length: LengthInfo,
-                         calendar: Calendar = .current) -> RuleOutcome {
+                         calendar: Calendar = RuleCheck.calendar) -> RuleOutcome {
         guard let club, !club.isEmpty else { return primary }
         var verdict = Verdict.legal
         if let season = club.season, season.contains(MonthDay(date: date, calendar: calendar)) {
@@ -440,7 +448,7 @@ enum RuleCheck {
     /// Einordnung einer Art an einem Tag in einer Region. Grün nur aus einem am amtlichen Text belegten Eintrag, der am Fangtag
     /// galt, und nie an einem Gewässer mit eigener Verordnung. Strenge Urteile bleiben auch ohne Beleg stehen, mit Hinweis.
     static func evaluate(species: FishSpecies, region: FishingRegion, date: Date, length: LengthInfo,
-                         water: String = "", calendar: Calendar = .current) -> RuleOutcome {
+                         water: String = "", calendar: Calendar = RuleCheck.calendar) -> RuleOutcome {
         guard let table = RulesTables.table(for: region) else {
             return RuleOutcome(verdict: .notVerified, rule: nil, tableFound: false, areaNote: nil)
         }
@@ -462,7 +470,7 @@ enum RuleCheck {
     }
 
     /// Was ein Tabelleneintrag rechnerisch ergibt, ohne Blick auf Beleg, Fassung und Gewässer. Nie direkt anzeigen.
-    static func computed(_ rule: FishRule, date: Date, length: LengthInfo, calendar: Calendar = .current) -> RuleOutcome {
+    static func computed(_ rule: FishRule, date: Date, length: LengthInfo, calendar: Calendar = RuleCheck.calendar) -> RuleOutcome {
         let day = MonthDay(date: date, calendar: calendar)
         var areaNote: String?
         for season in rule.seasons where season.contains(day) {
@@ -531,7 +539,7 @@ enum RuleCheck {
     /// sondern "Art bestätigen" (oder die strengere Einordnung). `alternatives` bleibt für die Anzeige.
     static func evaluate(species: FishSpecies, confidence: String, alternatives: [FishSpecies], region: FishingRegion,
                          date: Date, length: LengthInfo, water: String = "", club: ClubRule? = nil,
-                         calendar: Calendar = .current) -> RuleOutcome {
+                         calendar: Calendar = RuleCheck.calendar) -> RuleOutcome {
         let primary = evaluate(species: species, region: region, date: date, length: length, water: water, club: club,
                                calendar: calendar)
         // Unbestätigte Art: Hat eine Verwechslungsart eine strengere Regel (zurücksetzen), gilt bis zur Bestätigung diese.

@@ -54,7 +54,7 @@
 "plan.how.3" = "Zurücksetzen oder entnehmen, Gewässer und Köder ins Fangbuch.";
 "plan.cta" = "Zum Fangbuch";
 "paywall.headline" = "Fischart und Länge aus dem Foto";
-"paywall.sub" = "Ohne Abo bestimmst du 3 Fänge gratis, ohne Ablaufdatum. Mit Abo bestimmst du bis zu %d Fänge am Tag und %d im Monat per Foto. Eintragen ohne Foto und die Regel-Tabelle gehen ohne Grenze.";
+"paywall.sub" = "Ohne Abo bestimmst du 3 Fänge gratis, ohne Ablaufdatum. Mit Abo bestimmst du bis zu %d Fänge am Tag und %d im Monat per Foto.";
 "paywall.b.scans" = "Fischart bestimmen";
 "paywall.b.rules" = "Schonmaß und Schonzeit laut Tabelle";
 "paywall.b.log" = "Fangbuch mit Gewässer und Köder";
@@ -526,7 +526,12 @@
 "season.today.none.all" = "Heute hat keine Art der Tabelle Schonzeit.";
 "bite.tooFew" = "Fänge bisher: %d. Deine beste Zeit nennen wir ab %d Fängen, vorher wäre es Zufall.";
 "band.area" = "Gestrichelt: gilt nur in bestimmten Gewässern.";
-"settings.language.hint" = "Bezahlseite, Zustimmung und Einstellungen wechseln, wenn du die App das nächste Mal neu öffnest.";
+"demo.feature.1" = "Maul wie ein Entenschnabel";
+"demo.feature.2" = "Grüne Flanken mit hellen Flecken";
+"demo.feature.3" = "Rückenflosse weit hinten";
+"demo.basis" = "Am Maßband auf der Abhakmatte abgelesen.";
+"demo.handling" = "Mit einer Lösezange abhaken und den Hecht nicht an den Kiemen greifen. Zum Zurücksetzen im Wasser halten, bis er selbst wegschwimmt.";
+"demo.tip" = "Lege das Maßband direkt neben den Fisch, dann passt die Schätzung besser.";
 "area.he.carp" = "Die hessische Verordnung nennt den Karpfen nur als Wildform. Ob dein Karpfen dazu zählt, sagt dir dein Verein oder die Fischereibehörde.";
 
 /* Belegte Regeln, eigene Messung, Löschen (22.12.2026) */

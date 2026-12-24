@@ -7,7 +7,6 @@ import PhotoCore
 /// Die Regel-Tabelle liegt auf dem iPhone, deshalb gibt es die Ampel auch hier. Gratis, ohne Abo.
 /// Nichts wird erfunden: Die Art muss gewählt sein, die Länge zählt nur, wenn sie eingetragen ist.
 struct ManualEntryView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(BadgeStore.self) private var badges
@@ -50,7 +49,7 @@ struct ManualEntryView: View {
                 Section {
                     if let current {
                         VerdictBanner(verdict: current.verdict, areaNote: current.areaNote, unproven: current.unproven)
-                            .listRowInsets(EdgeInsets())
+                            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                             .listRowBackground(Color.clear)
                     } else {
                         Text(T("manual.pickSpecies"))
@@ -75,6 +74,8 @@ struct ManualEntryView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+            .scrollContentBackground(.hidden)
+            .fangBackground()
             .navigationTitle(T("manual.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -110,10 +111,16 @@ struct ManualEntryView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
                         ForEach(profile.targets) { target in
-                            Button(target.title) { species = target }
-                                .buttonStyle(.bordered)
-                                .tint(target == species ? theme.accent : .secondary)
-                                .font(theme.font(.footnote))
+                            Button { species = target } label: {
+                                Text(target.title)
+                                    .font(FangStyle.text(.subheadline, bold: target == species))
+                                    .foregroundStyle(target == species ? FangStyle.onChartreuse : FangStyle.ink)
+                                    .padding(.horizontal, 14)
+                                    .frame(minHeight: 44)
+                                    .background(Capsule().fill(target == species ? FangStyle.chartreuse : FangStyle.shade))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(target == species ? .isSelected : [])
                         }
                     }
                 }

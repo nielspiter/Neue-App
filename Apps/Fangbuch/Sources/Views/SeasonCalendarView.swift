@@ -3,9 +3,8 @@ import PhotoCore
 
 /// Schonzeiten-Kalender: alle Arten der Regel-Tabelle des eigenen Bundeslands, mit Stand heute.
 struct SeasonCalendarView: View {
-    @Environment(\.theme) private var theme
     let region: FishingRegion
-    var now: Date = .now
+    @State private var now = Date.now
 
     private var table: RegionTable? { RulesTables.table(for: region) }
 
@@ -21,7 +20,7 @@ struct SeasonCalendarView: View {
 
     private var rows: [Row] {
         guard let table else { return [] }
-        return table.rules.keys.sorted { $0.title < $1.title }.compactMap { species in
+        return table.rules.keys.sorted(by: FishSpecies.byTitle).compactMap { species in
             guard let rule = table.rule(for: species) else { return nil }
             let verdict = Self.status(species: species, region: region, now: now)
             let proven = table.proof(for: species) != nil
@@ -32,7 +31,7 @@ struct SeasonCalendarView: View {
     /// Stand einer Art heute für den Kalender. Schonzeit, die nur in bestimmten Gewässern gilt und heute läuft:
     /// „je nach Gewässer“ (`.checkArea`), nicht „offen“. Ohne Länge liefert die Prüfung oft „nachmessen“;
     /// für den Kalender zählt nur die Schonzeit.
-    static func status(species: FishSpecies, region: FishingRegion, now: Date, calendar: Calendar = .current) -> Verdict {
+    static func status(species: FishSpecies, region: FishingRegion, now: Date, calendar: Calendar = RuleCheck.calendar) -> Verdict {
         let verdict = RuleCheck.evaluate(species: species, region: region, date: now, length: .unknown, calendar: calendar).verdict
         guard verdict != .protected, verdict != .closedSeason,
               let rule = RulesTables.table(for: region, now: now)?.rule(for: species) else { return verdict }
@@ -41,74 +40,89 @@ struct SeasonCalendarView: View {
     }
 
     var body: some View {
-        List {
-            if let table {
-                Section {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                FangTitle(text: T("calendar.title"), subtitle: T("calendar.today", todayText), size: 40)
+                if let table {
                     Link(destination: table.sourceURL) {
-                        Label(table.coverageText, systemImage: "doc.text")
-                            .font(theme.font(.subheadline))
+                        Text(table.coverageText)
+                            .font(FangStyle.text(.subheadline, bold: true))
+                            .multilineTextAlignment(.leading)
                     }
-                }
-                Section {
-                    ForEach(rows) { row in
-                        HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: symbol(row))
-                                .foregroundStyle(tint(row))
-                                .frame(width: 22)
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(row.species.title).font(theme.font(.body, weight: .semibold))
-                                Text(seasonText(row.rule, proven: row.proven)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                                if let min = row.rule.minSizeCm {
-                                    Text(row.rule.maxSizeCm.map { T("rules.window", min.whole, CatchInsights.cm($0)) } ?? T("calendar.min", CatchInsights.cm(min)))
-                                        .font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                                }
-                                if row.marked {
-                                    Text(T("plan.status.unproven")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                                }
-                            }
-                            Spacer()
-                            Text(statusText(row.verdict, proven: row.proven)).font(theme.font(.caption, weight: .semibold))
-                                .foregroundStyle(isCaution(row.verdict) ? tint(row) : Color.secondary)
-                        }
-                        .accessibilityElement(children: .combine)
+                    .tint(FangStyle.chartreuse)
+                    LazyVStack(spacing: 0) {
+                        ForEach(rows) { line($0) }
                     }
-                } header: {
-                    Text(T("calendar.today", now.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: FangLanguage.locale))))
-                } footer: {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(T("calendar.unlisted"))
-                        if let scope = table.scopeNote { Text(T(scope)) }
-                        Text(T("rules.stricter"))
-                    }
-                }
-            } else {
-                Section {
-                    Label(T("rules.notVerified", region.phrase), systemImage: "doc.text.magnifyingglass")
+                    footer(table)
+                } else {
+                    Text(T("rules.notVerified", region.phrase)).font(FangStyle.text(.body))
                 }
             }
+            .foregroundStyle(FangStyle.ink)
+            .padding(.horizontal, FangStyle.gutter)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
         }
+        .fangBackground()
         .navigationTitle(T("calendar.title"))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .fangTopBar()
+        // Der Name steht groß auf der Seite, in der Leiste stünde er doppelt.
+        .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "") } }
+        .keepsFresh($now)
     }
 
-    private func isCaution(_ verdict: Verdict) -> Bool {
-        verdict == .protected || verdict == .closedSeason || verdict == .checkArea
+    private var todayText: String {
+        now.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: FangLanguage.locale))
     }
 
-    private func symbol(_ row: Row) -> String {
-        switch row.verdict {
-        case .protected, .closedSeason: return "calendar.badge.exclamationmark"
-        case .checkArea: return "map"
-        default: return row.proven ? "checkmark.circle" : "calendar"
+    /// Eine Art: Name, Schonzeit und Mindestmaß, rechts der Stand heute. Farbe nur, wenn heute etwas zu beachten ist.
+    private func line(_ row: Row) -> some View {
+        let status = statusText(row.verdict, proven: row.proven)
+        return FangStack(alignment: .firstTextBaseline, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(row.species.title).font(FangStyle.text(.body, bold: true)).wholeWords(row.species.title)
+                Text(seasonText(row.rule, proven: row.proven)).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
+                if let size = sizeText(row.rule) {
+                    Text(size).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
+                }
+                if row.marked {
+                    Text(T("plan.status.unproven")).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
+                }
+            }
+            Spacer(minLength: 0)
+            if !status.isEmpty {
+                Text(status).font(FangStyle.text(.footnote, bold: true)).foregroundStyle(tint(row))
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 12)
+        .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func footer(_ table: RegionTable) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("calendar.unlisted"))
+            if let scope = table.scopeNote { Text(T(scope)) }
+            Text(T("rules.stricter"))
+        }
+        .font(FangStyle.text(.footnote))
+        .foregroundStyle(FangStyle.sub)
+    }
+
+    private func sizeText(_ rule: FishRule) -> String? {
+        guard let min = rule.minSizeCm else { return nil }
+        if let max = rule.maxSizeCm { return T("rules.window", min.whole, CatchInsights.cm(max)) }
+        return T("calendar.min", CatchInsights.cm(min))
     }
 
     private func tint(_ row: Row) -> Color {
         switch row.verdict {
-        case .protected, .closedSeason: return .red
-        case .checkArea: return .orange
-        default: return row.proven ? theme.accent : .secondary
+        case .protected, .closedSeason: return FangStyle.bad
+        case .checkArea: return FangStyle.warn
+        default: return FangStyle.sub
         }
     }
 

@@ -54,7 +54,7 @@
 "plan.how.3" = "Devuélvelo o quédatelo, y anota el agua y el cebo.";
 "plan.cta" = "Abrir mi cuaderno";
 "paywall.headline" = "Especie y longitud a partir de la foto";
-"paywall.sub" = "Sin suscripción identificas 3 capturas gratis, sin caducidad. Con la suscripción identificas por foto hasta %d capturas al día y %d al mes. Registrar sin foto y la tabla de normas no tienen límite.";
+"paywall.sub" = "Sin suscripción identificas 3 capturas gratis, sin caducidad. Con la suscripción identificas por foto hasta %d capturas al día y %d al mes.";
 "paywall.b.scans" = "Identificar especies";
 "paywall.b.rules" = "Talla mínima y veda según la tabla";
 "paywall.b.log" = "Cuaderno con agua y cebo";
@@ -526,7 +526,12 @@
 "season.today.none.all" = "Hoy ninguna especie de la tabla está en veda.";
 "bite.tooFew" = "Capturas hasta ahora: %d. Indicamos tu mejor hora a partir de %d capturas; antes sería casualidad.";
 "band.area" = "Discontinuo: solo en determinadas aguas.";
-"settings.language.hint" = "La página de suscripción, el consentimiento y los ajustes cambian la próxima vez que abras la app.";
+"demo.feature.1" = "Boca como un pico de pato";
+"demo.feature.2" = "Flancos verdes con manchas claras";
+"demo.feature.3" = "Aleta dorsal muy atrás";
+"demo.basis" = "Leído en la cinta métrica sobre la moqueta.";
+"demo.handling" = "Desanzuela con alicates y no sujetes el lucio por las branquias. Para soltarlo, mantenlo en el agua hasta que se vaya nadando solo.";
+"demo.tip" = "Pon la cinta métrica justo al lado del pez y la estimación será más precisa.";
 "area.he.carp" = "El reglamento de Hesse solo nombra la forma salvaje de la carpa. Pregunta a tu club o a la autoridad de pesca si la tuya cuenta.";
 
 /* Belegte Regeln, eigene Messung, Löschen (22.12.2026) */

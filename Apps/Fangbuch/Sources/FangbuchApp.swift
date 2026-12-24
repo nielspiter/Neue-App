@@ -13,12 +13,14 @@ struct FangbuchApp: App {
 
     init() {
         FangLanguage.syncSystem()
-        let demo = Bundle.main.url(forResource: "DemoCatch", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: AppRecipe.demoResult()))
+        FangLanguage.syncCore()
     }
 
     var body: some Scene {
         WindowGroup {
+            // Vor dem Zeichnen: Nach einem Sprachwechsel sprechen auch die Kern-Seiten sofort die neue Sprache.
+            let _ = FangLanguage.syncCore()
             CoreRoot(
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
@@ -32,6 +34,8 @@ struct FangbuchApp: App {
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, FangLanguage.locale)
+            // Über dieser Größe passen lange Fischnamen in keine Zeile mehr und brächen mitten im Wort um.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .id(language)
             .alert(T("delete.failed.title"), isPresented: $deleteFailed) {
                 Button(T("common.close"), role: .cancel) {}

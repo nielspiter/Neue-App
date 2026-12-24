@@ -513,8 +513,7 @@ Regeln für die Bilder:
 - Keine Überschrift nennt einen Betrag, eine fremde App oder vergleicht mit „anderen Apps“.
 - Die Beispieldaten (`-seedDemo YES`) sind erfunden; Bild 3, 4 und 6 klein mit „Beispieldaten“ / „Sample data“ (je Sprache)
   kennzeichnen.
-- `screenshots.txt` hat bisher nur deutsche Zeilen (und zwei dunkle). Für die sieben anderen Sprachen fehlen Zeilen mit
-  `-AppleLanguages (xx) -AppleLocale xx_XX`; ein Werkzeug, das Überschrift und Rahmen setzt, gibt es im Repo nicht (siehe
+- `screenshots.txt` hat für jede Sprache „Heute“ und die Fangkarte, dazu dunkle Bilder und größte Schrift; ein Werkzeug, das Überschrift und Rahmen setzt, gibt es im Repo nicht (siehe
   Wiederwert `STORE.md`, Abschnitt „Werkzeug“).
 
 ## Hinweise für die Apple-Prüfung (App Review Notes)
@@ -590,8 +589,8 @@ Faire Obergrenze (steht auf der Bezahlseite und in der Beschreibung): mit Abo bi
    Bezahlseite („bis 25/Tag“, „ohne Grenze“ für die Regel-Tabelle, ehrlicher `paywall.sub`) und Store-Text in allen acht Sprachen angeglichen.
    Offen bleibt nur die endgültige Zahl: Die Werte sind vorläufig und stehen an einer Stelle (`FairCap`); der Inhaber kann sie ändern,
    dann den Absatz PREMIUM in allen acht Sprachen mitändern.
-7. **Store-Bilder je Sprache fehlen:** `screenshots.txt` hat nur deutsche Zeilen. Für EN, FR, ES, IT, PT, NL, PL Zeilen anlegen,
-   aufnehmen, ansehen (Texte abgeschnitten?) und Überschriften setzen. Ein Werkzeug dafür gibt es im Repo nicht.
+7. **Store-Bilder je Sprache fehlen:** Die Zeilen in `screenshots.txt` gibt es für alle acht Sprachen. Offen: aufnehmen,
+   ansehen (Texte abgeschnitten?) und Überschriften setzen. Ein Werkzeug dafür gibt es im Repo nicht.
 8. **Farben:** `APP.md` nennt Schilfoliv und Blinker-Gold, `Recipe.swift` setzt seit 14.12. Seeblau und Signalorange. Für
    Symbol und Bild-Hintergründe die Farben aus dem Code nehmen; `APP.md` nachziehen.
 9. **Märkte:** Für Länder außerhalb Deutschlands ist der Nutzen kleiner (keine Regel-Tabelle). Ob Fangbuch zum Start in allen

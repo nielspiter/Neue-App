@@ -11,6 +11,8 @@ struct RecordsView: View {
     /// `true`: im Bereich „Ich“ geöffnet (dort gibt es schon einen Navigationsstapel).
     var embedded = false
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     private var records: [SpeciesRecord] { CatchInsights.records(catches) }
     private var baits: [BaitStat] { CatchInsights.baitStats(catches) }
 
@@ -94,7 +96,7 @@ struct RecordsView: View {
         VStack(alignment: .leading, spacing: 10) {
             FangLabel(T("stats.records.label"))
             HStack(spacing: 8) {
-                Color.clear.frame(width: RecordBar.nameWidth, height: 1)
+                if !typeSize.isAccessibilitySize { Color.clear.frame(width: RecordBar.nameWidth, height: 1) }
                 VStack(spacing: 2) {
                     FangRuler(spacing: 6, height: 8)
                     HStack {
@@ -104,7 +106,7 @@ struct RecordsView: View {
                         Spacer()
                         Text(scale.whole)
                     }
-                    .font(FangStyle.label(12))
+                    .font(FangStyle.axis(12))
                     .foregroundStyle(FangStyle.ink)
                 }
                 Color.clear.frame(width: RecordBar.valueWidth, height: 1)
@@ -122,12 +124,12 @@ struct RecordsView: View {
         VStack(alignment: .leading, spacing: 8) {
             FangLabel(T("stats.baits.label"))
             ForEach(baits) { stat in
-                HStack(spacing: 10) {
+                FangStack(spacing: 10) {
                     Text(stat.bait.title)
                         .font(FangStyle.text(.subheadline))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .frame(width: RecordBar.nameWidth, alignment: .leading)
+                        .frame(width: typeSize.isAccessibilitySize ? nil : RecordBar.nameWidth, alignment: .leading)
                     TallyMarks(count: stat.count)
                     Spacer(minLength: 4)
                     Text(verbatim: String(stat.count))
@@ -155,13 +157,15 @@ struct RecordBar: View {
     static let nameWidth: CGFloat = 92
     static let valueWidth: CGFloat = 64
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(spacing: 8) {
-            Text(record.name)
-                .font(FangStyle.text(.subheadline, bold: true))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(width: Self.nameWidth, alignment: .leading)
+        let stacked = typeSize.isAccessibilitySize
+        let name = Text(record.name).font(FangStyle.text(.subheadline, bold: true)).lineLimit(1).minimumScaleFactor(0.6)
+        return VStack(alignment: .leading, spacing: 4) {
+          if stacked { name }
+          HStack(spacing: 8) {
+            if !stacked { name.frame(width: Self.nameWidth, alignment: .leading) }
             GeometryReader { geo in
                 let width = geo.size.width
                 let measured = record.longestMeasured ? record.longestCm : 0
@@ -192,6 +196,7 @@ struct RecordBar: View {
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .frame(width: Self.valueWidth, alignment: .leading)
+          }
         }
         .foregroundStyle(FangStyle.ink)
         .accessibilityElement(children: .ignore)

@@ -54,7 +54,7 @@
 "plan.how.3" = "Devolve ou guarda e depois regista o local e o isco.";
 "plan.cta" = "Abrir o meu diário";
 "paywall.headline" = "Espécie e comprimento a partir da foto";
-"paywall.sub" = "Sem subscrição identificas 3 capturas grátis, sem prazo. Com a subscrição identificas por foto até %d capturas por dia e %d por mês. Registar sem foto e a tabela de regras não têm limite.";
+"paywall.sub" = "Sem subscrição identificas 3 capturas grátis, sem prazo. Com a subscrição identificas por foto até %d capturas por dia e %d por mês.";
 "paywall.b.scans" = "Identificar espécies";
 "paywall.b.rules" = "Tamanho mínimo e defeso pela tabela";
 "paywall.b.log" = "Diário com local e isco";
@@ -526,7 +526,12 @@
 "season.today.none.all" = "Hoje nenhuma espécie da tabela está em defeso.";
 "bite.tooFew" = "Capturas até agora: %d. Indicamos a tua melhor hora a partir de %d capturas; antes seria acaso.";
 "band.area" = "Tracejado: só em determinadas águas.";
-"settings.language.hint" = "A página de subscrição, o consentimento e as definições mudam quando voltares a abrir a app.";
+"demo.feature.1" = "Boca como um bico de pato";
+"demo.feature.2" = "Flancos verdes com manchas claras";
+"demo.feature.3" = "Barbatana dorsal muito atrás";
+"demo.basis" = "Lido na fita métrica em cima do tapete.";
+"demo.handling" = "Tira o anzol com um alicate e não segures o lúcio pelas guelras. Para o soltar, mantém-no na água até ele nadar sozinho.";
+"demo.tip" = "Põe a fita métrica mesmo ao lado do peixe e a estimativa fica mais certa.";
 "area.he.carp" = "O regulamento de Hesse só refere a forma selvagem da carpa. Pergunta ao clube ou à autoridade de pesca se a tua conta.";
 
 /* Belegte Regeln, eigene Messung, Löschen (22.12.2026) */

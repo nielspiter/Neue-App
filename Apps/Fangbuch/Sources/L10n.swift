@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprache der App (Inhaber 14.12.2026: Auswahl im Profil, „Wie das iPhone“ + 8 Sprachen, sofort wirksam).
 /// Gespeichert nur lokal (UserDefaults). Leer = Sprache des iPhones.
@@ -39,6 +40,12 @@ enum FangLanguage {
             defaults.removeObject(forKey: "AppleLanguages")
             defaults.removeObject(forKey: systemKey)
         }
+    }
+
+    /// Sprache auch für die Seiten des Kerns (Bezahlseite, Zustimmung, Einstellungen), sofort und ohne Neustart.
+    /// Vor dem Zeichnen aufrufen.
+    static func syncCore() {
+        CoreText.apply(language: codes.contains(choice) ? choice : nil, overrides: AppRecipe.coreTexts)
     }
 
     /// Name der Sprache in ihrer eigenen Sprache, z. B. „Français“.

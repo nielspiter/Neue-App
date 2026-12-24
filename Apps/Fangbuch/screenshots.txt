@@ -37,9 +37,28 @@
 11-nl-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -app.language nl -AppleLanguages (nl)
 11-pl-am-wasser -shotStage 2 -seedDemo YES -app.language pl -AppleLanguages (pl)
 11-pl-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -app.language pl -AppleLanguages (pl)
+11-en-fang-detail -shotStage 2 -seedDemo YES -startTab log -shotOpen detail -app.language en -AppleLanguages (en)
+11-pl-fang-detail -shotStage 2 -seedDemo YES -startTab log -shotOpen detail -app.language pl -AppleLanguages (pl)
+11-en-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language en -AppleLanguages (en)
+11-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl -AppleLanguages (pl)
+# Größte Schrift der Bedienungshilfen
+13-gross-am-wasser -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-gross-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-gross-fangbuch -shotStage 2 -seedDemo YES -startTab log -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-gross-fang-detail -shotStage 2 -seedDemo YES -startTab log -shotOpen detail -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-gross-gewaesser -shotStage 2 -seedDemo YES -startTab waters -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-gross-beisszeit -shotStage 2 -seedDemo YES -startTab bite -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-gross-rekorde -shotStage 2 -seedDemo YES -startTab records -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-gross-schonzeiten -shotStage 2 -seedDemo YES -shotOpen calendar -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-gross-fragebogen -shotStage 0 -shotQuestion 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 9-plan-dunkel -shotStage 1 -seedDemo YES
 9-am-wasser-dunkel -shotStage 2 -seedDemo YES
 9-beisszeit-dunkel -shotStage 2 -seedDemo YES -startTab bite
 9-fangkarte-dunkel -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg
 9-fangbuch-dunkel -shotStage 2 -seedDemo YES -startTab log
+9-fang-detail-dunkel -shotStage 2 -seedDemo YES -startTab log -shotOpen detail
+9-schonzeiten-dunkel -shotStage 2 -seedDemo YES -shotOpen calendar
+9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+9-profil-dunkel -shotStage 2 -seedDemo YES -startTab profile

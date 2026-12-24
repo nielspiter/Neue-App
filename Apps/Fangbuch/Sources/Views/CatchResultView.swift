@@ -6,7 +6,6 @@ import PhotoCore
 /// Regel aus der Regel-Tabelle mit Quelle und Stand, und unten der Eintrag ins Fangbuch.
 /// Die Einordnung rechnet das Gerät aus Tabelle, Datum und Länge. Die KI liefert nur Art und Länge.
 struct CatchResultView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
@@ -38,7 +37,8 @@ struct CatchResultView: View {
     @State private var region: FishingRegion = .other
     @State private var pickingSpecies = false
     @State private var shareCard: Image?
-    private let now = Date.now
+    /// Zeitpunkt des Fangs: bleibt stehen, auch wenn die Karte über Mitternacht offen ist.
+    @State private var now = Date.now
 
     private var species: FishSpecies { chosenSpecies ?? analysis.fishSpecies }
     private var speciesName: String {
@@ -132,22 +132,16 @@ struct CatchResultView: View {
 
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .center, spacing: 10) {
-                Text(speciesName)
-                    .font(FangStyle.display(54, relativeTo: .largeTitle))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.5)
-                    .accessibilityAddTraits(.isHeader)
-                Text(chosenSpecies == nil ? T("confidence.\(analysis.species.confidence)") : T("confidence.confirmed"))
-                    .font(FangStyle.label(13))
-                    .lineLimit(2)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 3)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: FangStyle.cornerSmall, style: .continuous)
-                            .strokeBorder(FangStyle.hairline, lineWidth: 1)
-                    )
-                    .fixedSize(horizontal: false, vertical: true)
+            // Passt der Name mit der Sicherheit in eine Zeile, stehen sie nebeneinander, sonst untereinander.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .center, spacing: 10) {
+                    speciesTitle.lineLimit(1)
+                    confidenceMark
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    speciesTitle.wholeWords(speciesName)
+                    confidenceMark
+                }
             }
             if chosenSpecies == nil, !analysis.species.latinName.isEmpty {
                 Text(analysis.species.latinName).font(FangStyle.text(.subheadline)).italic().foregroundStyle(FangStyle.sub)
@@ -160,11 +154,28 @@ struct CatchResultView: View {
         .foregroundStyle(FangStyle.ink)
     }
 
+    private var speciesTitle: some View {
+        Text(speciesName)
+            .font(FangStyle.display(54, relativeTo: .largeTitle))
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var confidenceMark: some View {
+        Text(chosenSpecies == nil ? T("confidence.\(analysis.species.confidence)") : T("confidence.confirmed"))
+            .font(FangStyle.label(13))
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .overlay(
+                RoundedRectangle(cornerRadius: FangStyle.cornerSmall, style: .continuous)
+                    .strokeBorder(FangStyle.hairline, lineWidth: 1)
+            )
+    }
+
     // MARK: Länge und Messbrett
 
     private var lengthBlock: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            FangStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(lengthNumbers)
                     .font(FangStyle.display(54, relativeTo: .largeTitle))
                     .monospacedDigit()
@@ -213,7 +224,7 @@ struct CatchResultView: View {
     // MARK: Nachmessen / Art ändern
 
     private var actionRow: some View {
-        HStack(spacing: 12) {
+        FangStack(spacing: 12) {
             Button {
                 withAnimation { measure.isOn.toggle() }
             } label: {
@@ -275,7 +286,7 @@ struct CatchResultView: View {
                 Label(T("result.species.confirm"), systemImage: chosenSpecies == analysis.fishSpecies ? "checkmark.square" : "square")
             }
             .buttonStyle(FangOutlineButtonStyle())
-            .disabled(saved || analysis.fishSpecies == .other)
+            .disabled(saved)
         }
     }
 
@@ -379,7 +390,7 @@ struct CatchResultView: View {
                     .foregroundStyle(FangStyle.ink)
                 Button(action: onRetake) { Label(T("result.next"), systemImage: "camera") }
                     .buttonStyle(FangPrimaryButtonStyle())
-                HStack(spacing: 10) {
+                FangStack(spacing: 10) {
                     if let card = shareCard {
                         ShareLink(item: card, preview: SharePreview(speciesName, image: card)) {
                             Label(T("result.shareCard"), systemImage: "square.and.arrow.up")
@@ -446,7 +457,7 @@ struct CatchResultView: View {
     private func renderShareCard(_ item: Catch) -> Image? {
         let renderer = ImageRenderer(content: ShareCardView(photo: image, species: item.displaySpecies,
                                                             length: item.displayLength, verdict: item.verdict,
-                                                            date: item.date, theme: theme))
+                                                            date: item.date))
         renderer.scale = 3
         guard let picture = renderer.uiImage else { return nil }
         return Image(uiImage: picture)
@@ -467,7 +478,8 @@ struct CatchResultView: View {
     }
 
     private func setSpecies(_ new: FishSpecies) {
-        guard !saved, new != .other else { return }
+        // „Art stimmt“ gilt auch für Arten außerhalb unserer Liste (z. B. Dorsch): Der Name bleibt, eine Regel gibt es dann nicht.
+        guard !saved, new != .other || analysis.fishSpecies == .other else { return }
         Haptics.tick()
         withAnimation { chosenSpecies = new }
     }
@@ -639,6 +651,8 @@ struct ClubRuleEditor: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .fangBackground()
             .navigationTitle(species.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -756,7 +770,6 @@ struct ShareCardView: View {
     let length: String
     let verdict: Verdict
     let date: Date
-    let theme: Theme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -765,15 +778,15 @@ struct ShareCardView: View {
                 .frame(width: 360, height: 270)
                 .clipped()
             VStack(alignment: .leading, spacing: 6) {
-                Text(species).font(FangStyle.display(30))
+                Text(species).font(.system(size: 30, weight: .semibold)).foregroundStyle(FangStyle.ink)
                 HStack {
-                    Text(length).font(FangStyle.display(24)).monospacedDigit()
+                    Text(length).font(.system(size: 24, weight: .semibold)).monospacedDigit().foregroundStyle(FangStyle.ink)
                     Spacer()
                     Label(verdict.decision, systemImage: verdict.symbol)
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(VerdictBanner.tint(verdict, theme: theme))
+                        .foregroundStyle(VerdictBanner.color(verdict))
                 }
-                Text(date.formatted(date: .long, time: .omitted) + " · " + T("share.footer"))
+                Text(date.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: FangLanguage.locale)) + " · " + T("share.footer"))
                     .font(.system(size: 12)).foregroundStyle(.secondary)
             }
             .padding(16)

@@ -147,7 +147,8 @@ struct MeasureTape: View, Animatable {
     }
 }
 
-/// Kopf der Fangkarte (Markenzeichen): Foto über die volle Breite, darunter das Maßband, darauf der Fisch in seiner Länge.
+/// Kopf der Fangkarte (Markenzeichen): Foto über die volle Breite, darunter das Maßband mit dem Fisch in seiner Länge. Der Umriss
+/// liegt in einem eigenen Streifen auf dem Band und verdeckt nie das Foto.
 /// Beim Öffnen fährt das Band von 0 bis zur Länge aus; beim Überschreiten der Schonmaß-Kerbe tippt das iPhone kurz.
 struct CatchTapeHeader: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -157,6 +158,9 @@ struct CatchTapeHeader: View {
     let length: Double?
     let range: ClosedRange<Double>?
     let minSize: Double
+
+    /// Höhe des Streifens zwischen Foto und Band.
+    static let stripHeight: CGFloat = 60
 
     @State private var progress = 0.0
 
@@ -170,12 +174,19 @@ struct CatchTapeHeader: View {
                     }
                 }
                 .clipped()
-                .overlay(alignment: .bottomLeading) { fish }
+                .overlay(alignment: .bottomLeading) {
+                    if image == nil { fish(limit: 140) }
+                }
                 .overlay(alignment: .topTrailing) {
                     VerdictStamp(verdict: verdict)
                         .padding(12)
                 }
                 .accessibilityElement(children: .contain)
+            if image != nil, let length, length > 0 {
+                FangStyle.paper
+                    .frame(height: Self.stripHeight)
+                    .overlay(alignment: .bottomLeading) { fish(limit: Self.stripHeight - 10) }
+            }
             MeasureTape(length: length, range: range, minSize: minSize, progress: progress)
         }
         .task {
@@ -194,17 +205,16 @@ struct CatchTapeHeader: View {
         }
     }
 
-    @ViewBuilder private var fish: some View {
+    @ViewBuilder private func fish(limit: CGFloat) -> some View {
         if let length, length > 0 {
             let top = TapeMath.scaleMax(length: length, range: range, minSize: minSize)
             GeometryReader { geo in
                 let width = geo.size.width * CGFloat(TapeMath.position(length, max: top))
-                let height = Swift.max(width * species.bodyDepth, 10)
+                let height = Swift.min(Swift.max(width * species.bodyDepth, 10), limit)
                 FishShape()
-                    .fill(image == nil ? FangStyle.petrol : FangStyle.paper)
-                    .overlay(FishShape().stroke(FangStyle.ink.opacity(0.55), lineWidth: 1))
+                    .fill(FangStyle.petrol)
                     .overlay(alignment: .topLeading) {
-                        Circle().fill(image == nil ? FangStyle.paper : FangStyle.ink)
+                        Circle().fill(FangStyle.paper)
                             .frame(width: Swift.max(height * 0.09, 3), height: Swift.max(height * 0.09, 3))
                             .offset(x: width * 0.09, y: height * 0.36)
                     }
@@ -243,7 +253,7 @@ struct LengthEntry: View {
                     .focused($focused)
                     .font(FangStyle.display(28, relativeTo: .title2))
                     .monospacedDigit()
-                    .frame(width: 84)
+                    .frame(width: 100)
                     .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.sub).frame(height: 1) }
                     .accessibilityLabel(T("result.length.measured"))
                 Text(T("table.cm")).font(FangStyle.text(.body))

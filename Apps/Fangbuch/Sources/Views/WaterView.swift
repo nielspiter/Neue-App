@@ -15,10 +15,12 @@ struct WaterView: View {
     @State private var showManual = false
     @State private var editingSession = false
     @State private var opened: Catch?
+    /// Heute: stellt sich um Mitternacht und beim Zurückkehren neu.
+    @State private var now = Date.now
     let onShowLog: () -> Void
 
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
-    private var today: [Catch] { CatchInsights.today(catches) }
+    private var today: [Catch] { CatchInsights.today(catches, now: now) }
     private var bait: Bait { Bait(rawValue: baitRaw) ?? .other }
     private var baitText: String { T("today.bait", bait == .other ? T("water.at.bait.none") : bait.title) }
 
@@ -45,6 +47,7 @@ struct WaterView: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
             .sheet(isPresented: $showManual) { ManualEntryView() }
+            .keepsFresh($now)
         }
     }
 
@@ -52,9 +55,9 @@ struct WaterView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(Date.now.formatted(.dateTime.weekday(.wide).locale(FangLanguage.locale)))
+            Text(now.formatted(.dateTime.weekday(.wide).locale(FangLanguage.locale)))
                 .font(FangStyle.label(13))
-            Text(Date.now.formatted(.dateTime.day().month(.wide).locale(FangLanguage.locale)))
+            Text(now.formatted(.dateTime.day().month(.wide).locale(FangLanguage.locale)))
                 .font(FangStyle.display(60, relativeTo: .largeTitle))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -68,7 +71,7 @@ struct WaterView: View {
 
     private var sessionRow: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            FangStack(alignment: .firstTextBaseline, spacing: 8) {
                 (Text(water.isEmpty ? T("water.at.none") : water).font(FangStyle.text(.body, bold: true)) + Text(" · " + baitText).font(FangStyle.text(.body)))
                 .foregroundStyle(FangStyle.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -104,8 +107,8 @@ struct WaterView: View {
         // Am Bodensee und an der Küste sagt die Landestabelle nichts: dann kein Band, sondern der Hinweis.
         let excluded = WaterScope.exclusion(water: water, region: region)
         let table = excluded == nil ? RulesTables.table(for: region) : nil
-        let closed = SeasonToday.closed(targets: profile.targets, region: region)
-        let extra = SeasonToday.hints(targets: profile.targets, region: region)
+        let closed = SeasonToday.closed(targets: profile.targets, region: region, now: now)
+        let extra = SeasonToday.hints(targets: profile.targets, region: region, now: now)
         let shown = closed.isEmpty ? profile.targets : closed
         let segments = SeasonToday.segments(for: shown, region: region)
         return NavigationLink {
@@ -117,7 +120,7 @@ struct WaterView: View {
                         HatchBox()
                             .frame(width: 22, height: 14)
                     }
-                    Text(table == nil ? T("calendar.title") : SeasonToday.headline(closed, targets: profile.targets, region: region))
+                    Text(table == nil ? T("calendar.title") : SeasonToday.headline(closed, targets: profile.targets, region: region, now: now))
                         .font(FangStyle.text(.body, bold: true))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
@@ -127,7 +130,7 @@ struct WaterView: View {
                     // Ohne Zielfische und ohne laufende Schonzeit gibt es nichts einzuzeichnen: Ein leeres Band sähe nach „frei“ aus.
                     if !shown.isEmpty {
                         MonthInitialsRow()
-                        SeasonBand(segments: segments, areaSegments: SeasonToday.areaSegments(for: shown, region: region), today: SeasonBandMath.middle(MonthDay(date: .now)), height: 22)
+                        SeasonBand(segments: segments, areaSegments: SeasonToday.areaSegments(for: shown, region: region), today: SeasonBandMath.middle(MonthDay(date: now)), height: 22)
                             .accessibilityHidden(true)
                     }
                     ForEach(extra, id: \.self) { line in
@@ -157,7 +160,7 @@ struct WaterView: View {
         let rows = today.sorted { $0.date < $1.date }
         let empty = max(TodayPage.minimumRows - rows.count, 0)
         return VStack(alignment: .leading, spacing: 0) {
-            FangLabel(T("today.page"), trailing: T("today.sheet", TodayPage.sheetNumber(catches)))
+            FangLabel(T("today.page"), trailing: T("today.sheet", TodayPage.sheetNumber(catches, now: now)))
                 .padding(.bottom, 6)
             CatchTableHeader()
             ForEach(rows) { item in
@@ -257,7 +260,7 @@ struct DayLine: View {
                     if hour < 24 { Spacer(minLength: 0) }
                 }
             }
-            .font(FangStyle.label(12))
+            .font(FangStyle.axis(12))
             .foregroundStyle(FangStyle.sub)
             .monospacedDigit()
             Text(best.map { T("today.line.best", $0.startLabel, $0.endLabel) } ?? T("today.line.none"))
@@ -296,7 +299,7 @@ enum TodayPage {
 enum SeasonToday {
     /// Was die Aussage „keiner ist geschont“ einschränkt: Zielfische, deren Schonzeit heute nur in bestimmten Gewässern gilt,
     /// und Zielfische, die gar nicht in der Regel-Tabelle stehen. Nie weglassen, sonst wirkt der Satz zu günstig.
-    static func hints(targets: [FishSpecies], region: FishingRegion, now: Date = .now, calendar: Calendar = .current) -> [String] {
+    static func hints(targets: [FishSpecies], region: FishingRegion, now: Date = .now, calendar: Calendar = RuleCheck.calendar) -> [String] {
         guard let table = RulesTables.table(for: region, now: now) else { return [] }
         let area = targets.filter { SeasonCalendarView.status(species: $0, region: region, now: now, calendar: calendar) == .checkArea }
         let unknown = targets.filter { $0 != .other && table.rule(for: $0) == nil }
@@ -340,7 +343,7 @@ enum SeasonToday {
     }
 
     static func names(_ species: [FishSpecies]) -> String {
-        species.map(\.title).sorted().joined(separator: ", ")
+        species.sorted(by: FishSpecies.byTitle).map(\.title).joined(separator: ", ")
     }
 
     static func areaSegments(for species: [FishSpecies], region: FishingRegion, now: Date = .now) -> [ClosedRange<Double>] {
@@ -351,14 +354,14 @@ enum SeasonToday {
     /// Arten, die heute laut Tabelle in Schonzeit sind. Mit Zielfischen nur diese (dann auch ganzjährig geschonte),
     /// sonst alle Arten der Tabelle mit laufender Schonzeit. Ohne Tabelle leer.
     static func closed(targets: [FishSpecies], region: FishingRegion, now: Date = .now,
-                       calendar: Calendar = .current) -> [FishSpecies] {
+                       calendar: Calendar = RuleCheck.calendar) -> [FishSpecies] {
         guard let table = RulesTables.table(for: region, now: now) else { return [] }
         let pool = targets.isEmpty ? Array(table.rules.keys) : targets
         return pool.filter {
             let status = SeasonCalendarView.status(species: $0, region: region, now: now, calendar: calendar)
             return status == .closedSeason || (!targets.isEmpty && status == .protected)
         }
-        .sorted { $0.title < $1.title }
+        .sorted(by: FishSpecies.byTitle)
     }
 
     static func sentence(_ species: [FishSpecies], targets: [FishSpecies]? = nil) -> String {

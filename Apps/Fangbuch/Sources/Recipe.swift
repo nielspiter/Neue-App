@@ -8,7 +8,14 @@ enum AppRecipe {
     /// Grundstil „Messbrett“ (Entwürfe v4, Stil A). Werte stehen zentral in `FangStyle`.
     /// Im Kern ist die Akzentfarbe Petrol-Türkis (`FangStyle.chartreuse`, hell #0A7F8A, damit weiße Schrift lesbar bleibt):
     /// aktiver Reiter, Mittelknopf und Knöpfe des Kerns (Bezahlseite, Fragebogen) als Pille.
-    static let theme = Theme(
+    static let theme: Theme = {
+        var theme = base
+        // Fragebogen und Bezahlseite auf demselben weißen Grund wie die übrige App.
+        theme.page = FangStyle.paper
+        return theme
+    }()
+
+    private static let base = Theme(
         accent: FangStyle.chartreuse,
         accentSecondary: FangStyle.petrol,
         onAccent: FangStyle.onChartreuse,
@@ -61,11 +68,29 @@ enum AppRecipe {
         minimumAge: nil,
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: false,
-        texts: [
+        texts: coreTexts
+    )
+
+    /// Eigene Wortlaute für Texte des Kerns, in der gewählten Sprache.
+    static var coreTexts: [String: String] {
+        [
             "paywall.terms": T("core.terms"),
             "settings.delete.message": T("core.delete.message")
         ]
-    )
+    }
+
+    /// Beispiel-Ergebnis (nur Testbau und Bildschirmfotos) mit Texten in der gewählten Sprache.
+    static func demoResult() -> Data? {
+        guard let url = Bundle.main.url(forResource: "DemoCatch", withExtension: "json"), let data = try? Data(contentsOf: url),
+              var demo = try? JSONDecoder().decode(CatchAnalysis.self, from: data) else { return nil }
+        demo.species.commonName = FishSpecies.pike.title
+        demo.features = [T("demo.feature.1"), T("demo.feature.2"), T("demo.feature.3")]
+        demo.sizeBasis = T("demo.basis")
+        demo.handling = T("demo.handling")
+        demo.funFact = ""
+        demo.tip = T("demo.tip")
+        return (try? JSONEncoder().encode(demo)) ?? data
+    }
 
     static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),

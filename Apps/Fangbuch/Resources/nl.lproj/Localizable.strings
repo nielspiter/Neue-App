@@ -54,7 +54,7 @@
 "plan.how.3" = "Terugzetten of houden, noteer daarna water en aas.";
 "plan.cta" = "Mijn logboek openen";
 "paywall.headline" = "Soort en lengte uit de foto";
-"paywall.sub" = "Zonder abonnement laat je 3 vangsten gratis herkennen, zonder einddatum. Met een abonnement laat je per foto tot %d vangsten per dag en %d per maand herkennen. Noteren zonder foto en de regeltabel hebben geen grens.";
+"paywall.sub" = "Zonder abonnement laat je 3 vangsten gratis herkennen, zonder einddatum. Met een abonnement laat je per foto tot %d vangsten per dag en %d per maand herkennen.";
 "paywall.b.scans" = "Soort herkennen";
 "paywall.b.rules" = "Minimummaat en gesloten tijd volgens tabel";
 "paywall.b.log" = "Logboek met water en aas";
@@ -526,7 +526,12 @@
 "season.today.none.all" = "Vandaag heeft geen soort in de tabel gesloten tijd.";
 "bite.tooFew" = "Vangsten tot nu toe: %d. Je beste tijd noemen we vanaf %d vangsten; daarvoor is het toeval.";
 "band.area" = "Gestippeld: geldt alleen in bepaalde wateren.";
-"settings.language.hint" = "De abonnementspagina, toestemming en instellingen wisselen als je de app de volgende keer opent.";
+"demo.feature.1" = "Bek als een eendensnavel";
+"demo.feature.2" = "Groene flanken met lichte vlekken";
+"demo.feature.3" = "Rugvin ver naar achteren";
+"demo.basis" = "Afgelezen van het meetlint op de onthaakmat.";
+"demo.handling" = "Onthaak met een tang en pak de snoek niet bij de kieuwen vast. Houd hem bij het terugzetten in het water tot hij zelf wegzwemt.";
+"demo.tip" = "Leg het meetlint vlak naast de vis, dan klopt de schatting beter.";
 "area.he.carp" = "De verordening van Hessen noemt alleen de wilde vorm van de karper. Vraag je vereniging of de visserijdienst of jouw karper meetelt.";
 
 /* Belegte Regeln, eigene Messung, Löschen (22.12.2026) */

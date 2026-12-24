@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Finmetra";
 "NSCameraUsageDescription" = "Finmetra robi zdjęcie Twojego połowu, aby rozpoznać gatunek i rozmiar ryby.";
+"NSLocationWhenInUseUsageDescription" = "Finmetra dodaje pogodę przy zapisywaniu połowu. W tym celu przybliżona lokalizacja jest raz wysyłana do usługi pogodowej Apple; zapisuje się tylko na Twoim iPhonie.";

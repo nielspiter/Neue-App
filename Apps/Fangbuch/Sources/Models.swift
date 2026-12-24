@@ -352,6 +352,24 @@ final class Catch {
                            region: region, date: date, length: lengthInfo, water: water, club: ClubRules.rule(for: fishSpecies))
     }
 
+    /// „Art stimmt“: den Vorschlag bestätigen, auch bei Arten außerhalb unserer Liste (z. B. Dorsch).
+    func confirmSpecies() {
+        confidence = "confirmed"
+        alternativesRaw = ""
+        refreshVerdict()
+    }
+
+    /// Fangtag oder Bundesland berichtigen: Die Einordnung folgt sofort.
+    func correct(date new: Date) {
+        date = new
+        refreshVerdict()
+    }
+
+    func correct(region new: FishingRegion) {
+        regionRaw = new.rawValue
+        refreshVerdict()
+    }
+
     /// Nach einer Änderung (Länge, Art) die Einordnung neu berechnen und merken.
     func refreshVerdict() {
         let result = outcome

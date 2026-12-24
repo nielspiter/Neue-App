@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Finmetra";
 "NSCameraUsageDescription" = "Finmetra maakt een foto van je vangst om de soort en de grootte te herkennen.";
+"NSLocationWhenInUseUsageDescription" = "Finmetra zet het weer bij je vangst als je die bewaart. Daarvoor gaat je locatie bij benadering één keer naar de weerdienst van Apple; bewaard wordt die alleen op je iPhone.";

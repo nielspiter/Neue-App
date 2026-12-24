@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Finmetra";
 "NSCameraUsageDescription" = "Finmetra fotografiert deinen Fang, um Fischart und Größe zu bestimmen.";
+"NSLocationWhenInUseUsageDescription" = "Finmetra schreibt beim Speichern das Wetter zum Fang dazu. Dafür wird der ungefähre Ort einmal an Apples Wetterdienst gesendet; gespeichert wird er nur auf deinem iPhone.";

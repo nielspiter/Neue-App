@@ -3,9 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Ein Fang im Fangbuch: Ampel, Messbrett, Regel aus der Tabelle, Angaben nachträglich ändern, löschen.
-/// Jede Änderung (Art, Länge) rechnet die Einordnung sofort neu, ohne neue KI-Anfrage.
+/// Jede Änderung (Art, Länge, Tag, Region) rechnet die Einordnung sofort neu, ohne neue KI-Anfrage.
 struct CatchDetailView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(BadgeStore.self) private var badges
@@ -29,100 +28,52 @@ struct CatchDetailView: View {
     }
 
     var body: some View {
+        // Nach dem Löschen baut SwiftUI die Seite beim Zurückgehen noch einmal: Ein gelöschter Fang darf dann nicht mehr gelesen werden.
+        if item.isDeleted || item.modelContext == nil {
+            FangStyle.paper.ignoresSafeArea()
+        } else {
+            page
+        }
+    }
+
+    private var page: some View {
         ScrollView {
-          VStack(spacing: 0) {
-            CatchTapeHeader(image: item.photo.flatMap(UIImage.init(data:)), verdict: item.verdict, species: item.fishSpecies,
-                            length: item.lengthInfo.best, range: range, minSize: item.minSizeCm)
-            VStack(alignment: .leading, spacing: 16) {
-                VerdictBanner(verdict: item.verdict, areaNote: item.outcome.areaNote, lookalike: item.outcome.lookalike,
-                              unproven: item.outcome.unproven)
-                header
-                Card {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(item.measured ? T("result.length.measured") : T("result.length.estimated"))
-                            .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                        if item.lengthCm > 0 {
-                            if MeasureBoard.isClose(length: item.lengthCm, range: range, minSize: item.minSizeCm) {
-                                MeasureBoard(length: item.lengthCm, range: range, minSize: item.minSizeCm)
+            VStack(spacing: 0) {
+                CatchTapeHeader(image: item.photo.flatMap(UIImage.init(data:)), verdict: item.verdict, species: item.fishSpecies,
+                                length: item.lengthInfo.best, range: range, minSize: item.minSizeCm)
+                VStack(alignment: .leading, spacing: 28) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        header
+                        VerdictBanner(verdict: item.verdict, areaNote: item.outcome.areaNote, lookalike: item.outcome.lookalike,
+                                      unproven: item.outcome.unproven)
+                        if !item.speciesConfirmed {
+                            Button { item.confirmSpecies() } label: {
+                                Label(T("result.species.confirm"), systemImage: "square")
                             }
-                        } else {
-                            Label(T("result.length.noReference"), systemImage: "ruler").foregroundStyle(.orange)
+                            .buttonStyle(FangOutlineButtonStyle())
                         }
-                        if item.lengthMeasured {
-                            LengthEntry(value: Binding(get: { item.lengthCm }, set: { _ = item.changeLength(to: $0) }))
-                        } else {
-                            if let estimate = MeasureDraft.estimateText(item.lengthInfo) {
-                                Text(T("measure.estimate", estimate)).font(theme.font(.footnote, weight: .semibold))
-                            }
-                            LengthEntry(value: $typedLength)
-                            Button(T("measure.apply")) { pendingLength = typedLength }
-                                .buttonStyle(FangOutlineButtonStyle())
-                                .disabled(typedLength <= 0)
-                        }
-                        Text(item.lengthMeasured ? T("result.measure.hint") : T("detail.measure.hint"))
-                            .font(theme.font(.caption)).foregroundStyle(.secondary)
                     }
-                }
-                Card {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(T("result.log")).font(theme.heading(.headline))
-                        Button { pickingSpecies = true } label: {
-                            HStack(spacing: 10) {
-                                Image(systemName: "fish").foregroundStyle(theme.accent)
-                                Text(item.speciesName).foregroundStyle(.primary)
-                                Spacer()
-                                Text(T("result.species.edit")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                            }
-                        }
-                        .accessibilityLabel(T("detail.species"))
-                        HStack(spacing: 10) {
-                            Image(systemName: "mappin.and.ellipse").foregroundStyle(theme.accent)
-                            TextField(T("result.log.water.placeholder"), text: $item.water)
-                                .textInputAutocapitalization(.words)
-                        }
-                        BaitPicker(selection: Binding(get: { item.bait }, set: { item.bait = $0 }), baits: profile.orderedBaits)
-                        HStack(spacing: 10) {
-                            Image(systemName: "link").foregroundStyle(theme.accent)
-                            TextField(T("log.rig.placeholder"), text: $item.rig)
-                        }
-                        HStack(spacing: 10) {
-                            Image(systemName: "square.and.pencil").foregroundStyle(theme.accent)
-                            TextField(T("catch.note"), text: $item.note, axis: .vertical)
-                        }
-                        Picker(T("result.log.fate"), selection: $item.released) {
-                            Text(T("result.log.released")).tag(true)
-                            Text(T("result.log.kept")).tag(false)
-                        }
-                        .pickerStyle(.segmented)
-                        KeyValueRow(T("detail.date"), value: item.date.formatted(Date.FormatStyle(date: .long, time: .shortened, locale: FangLanguage.locale)), systemImage: "calendar")
-                        let moon = CatchInsights.MoonPhase.of(item.date)
-                        KeyValueRow(T("detail.moon"), value: moon.title, systemImage: moon.symbol)
+                    lengthBlock
+                    entryBlock
+                    weatherBlock
+                    rulesBlock
+                    if let tip = item.analysis?.tip, !tip.isEmpty {
+                        Text(tip).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
                     }
-                }
-                weatherCard
-                Card {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text(T("result.rules")).font(theme.heading(.headline))
-                            Spacer()
-                            InfoPill(item.region.title, systemImage: "mappin", tint: .secondary)
-                        }
-                        RulesSummary(species: item.fishSpecies, region: item.region, water: item.water)
-                        Text(T("rules.stricter")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Button(role: .destructive) { deletion.ask(item) } label: {
+                        Text(T("detail.delete"))
+                            .font(FangStyle.text(.body, bold: true))
+                            .foregroundStyle(FangStyle.bad)
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                 }
-                if let tip = item.analysis?.tip, !tip.isEmpty {
-                    Label(tip, systemImage: "lightbulb.fill").font(theme.font(.footnote)).foregroundStyle(.secondary)
-                }
-                Button(role: .destructive) { deletion.ask(item) } label: {
-                    Label(T("detail.delete"), systemImage: "trash")
-                }
-                .buttonStyle(.secondary)
+                .foregroundStyle(FangStyle.ink)
+                .padding(.horizontal, FangStyle.gutter)
+                .padding(.top, 20)
+                .padding(.bottom, 24)
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 16)
-            .padding(.bottom, 24)
-          }
         }
         .scrollDismissesKeyboard(.interactively)
         .fangBackground()
@@ -137,7 +88,9 @@ struct CatchDetailView: View {
             if ScreenshotSupport.shotOpen == "confirm", !item.measured, item.lengthCm > 0 { pendingLength = item.lengthCm + 1 }
         }
         .navigationBarTitleDisplayMode(.inline)
+        // Der Name steht groß auf der Seite, in der Leiste stünde er doppelt.
         .toolbar {
+            ToolbarItem(placement: .principal) { Text(verbatim: "") }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { sharing = true } label: { Label(T("detail.share"), systemImage: "square.and.arrow.up") }
             }
@@ -224,63 +177,149 @@ struct CatchDetailView: View {
         .presentationDetents([.medium, .large])
     }
 
-    private var weatherCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text(T("weather.title")).font(theme.heading(.headline))
-                    Spacer()
-                    if let sky = item.sky {
-                        Image(systemName: sky.symbol).symbolRenderingMode(.multicolor).font(.title3)
-                            .accessibilityHidden(true)
-                    }
+    // MARK: Abschnitte
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(item.displaySpecies)
+                .font(FangStyle.display(40, relativeTo: .largeTitle))
+                .wholeWords(item.displaySpecies)
+                .accessibilityAddTraits(.isHeader)
+            if !item.latinName.isEmpty {
+                Text(item.latinName).font(FangStyle.text(.subheadline)).italic().foregroundStyle(FangStyle.sub)
+            }
+            Text(item.displayWater).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var lengthBlock: some View {
+        FangBlock(title: item.measured ? T("result.length.measured") : T("result.length.estimated")) {
+            if item.lengthCm > 0 {
+                if MeasureBoard.isClose(length: item.lengthCm, range: range, minSize: item.minSizeCm) {
+                    MeasureBoard(length: item.lengthCm, range: range, minSize: item.minSizeCm)
                 }
-                Picker(selection: $item.skyRaw) {
+            } else {
+                Text(T("result.length.noReference"))
+                    .font(FangStyle.text(.subheadline, bold: true))
+                    .foregroundStyle(FangStyle.warn)
+            }
+            if item.lengthMeasured {
+                LengthEntry(value: Binding(get: { item.lengthCm }, set: { _ = item.changeLength(to: $0) }))
+            } else {
+                if let estimate = MeasureDraft.estimateText(item.lengthInfo) {
+                    Text(T("measure.estimate", estimate)).font(FangStyle.text(.footnote, bold: true))
+                }
+                LengthEntry(value: $typedLength)
+                Button(T("measure.apply")) { pendingLength = typedLength }
+                    .buttonStyle(FangOutlineButtonStyle())
+                    .disabled(typedLength <= 0)
+            }
+            Text(item.lengthMeasured ? T("result.measure.hint") : T("detail.measure.hint"))
+                .font(FangStyle.text(.footnote))
+                .foregroundStyle(FangStyle.sub)
+        }
+    }
+
+    private var entryBlock: some View {
+        FangBlock(title: T("result.log")) {
+            Button { pickingSpecies = true } label: {
+                FangStack(spacing: 10) {
+                    Text(item.speciesName).font(FangStyle.text(.body))
+                    Spacer(minLength: 0)
+                    Text(T("result.species.edit")).font(FangStyle.text(.footnote, bold: true)).foregroundStyle(FangStyle.chartreuse)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("detail.species") + ", " + item.speciesName)
+            line(T("result.log.water.placeholder"), text: $item.water)
+                .textInputAutocapitalization(.words)
+            BaitPicker(selection: Binding(get: { item.bait }, set: { item.bait = $0 }), baits: profile.orderedBaits)
+            line(T("log.rig.placeholder"), text: $item.rig)
+            line(T("catch.note"), text: $item.note)
+            Picker(T("result.log.fate"), selection: $item.released) {
+                Text(T("result.log.released")).tag(true)
+                Text(T("result.log.kept")).tag(false)
+            }
+            .pickerStyle(.segmented)
+            // Der Tag entscheidet über die Schonzeit, deshalb rechnet eine Korrektur die Einordnung neu.
+            DatePicker(T("detail.date"), selection: Binding(get: { item.date }, set: { item.correct(date: $0) }),
+                       in: ...max(Date.now, item.date))
+                .font(FangStyle.text(.body))
+                .tint(FangStyle.chartreuse)
+            let moon = CatchInsights.MoonPhase.of(item.date)
+            KeyValueRow(T("detail.moon"), value: moon.title, systemImage: moon.symbol)
+        }
+    }
+
+    /// Eingabezeile mit Haarlinie, wie auf der Fangkarte.
+    private func line(_ title: String, text: Binding<String>) -> some View {
+        TextField(title, text: text, axis: .vertical)
+            .font(FangStyle.text(.body))
+            .padding(.vertical, 8)
+            .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
+    }
+
+    private var weatherBlock: some View {
+        FangBlock(title: T("weather.title")) {
+            FangStack(spacing: 8) {
+                Text(T("weather.sky")).font(FangStyle.text(.body))
+                Spacer(minLength: 0)
+                Picker(T("weather.sky"), selection: $item.skyRaw) {
                     Text(T("weather.sky.none")).tag("")
                     ForEach(CatchWeather.Sky.allCases) { sky in
                         Label(sky.title, systemImage: sky.symbol).tag(sky.rawValue)
                     }
-                } label: {
-                    Label(T("weather.sky"), systemImage: "cloud.sun").foregroundStyle(.primary)
                 }
-                HStack(spacing: 10) {
-                    Image(systemName: "thermometer.medium").foregroundStyle(theme.accent).frame(width: 22)
-                    TextField(T("weather.temp.placeholder"), value: $item.weatherTempC, format: .number.precision(.fractionLength(0...1)))
-                        .keyboardType(.numbersAndPunctuation)
-                    Text("°C").foregroundStyle(.secondary)
+                .labelsHidden()
+                .tint(FangStyle.chartreuse)
+            }
+            HStack(spacing: 8) {
+                TextField(T("weather.temp.placeholder"), value: $item.weatherTempC,
+                          format: .number.precision(.fractionLength(0...1)).locale(FangLanguage.locale))
+                    .keyboardType(.numbersAndPunctuation)
+                Text(verbatim: "°C").foregroundStyle(FangStyle.sub)
+            }
+            .font(FangStyle.text(.body))
+            HStack(spacing: 8) {
+                TextField(T("weather.pressure.placeholder"), value: $item.pressureHPa,
+                          format: .number.precision(.fractionLength(0)).locale(FangLanguage.locale))
+                    .keyboardType(.numberPad)
+                Text(verbatim: "hPa").foregroundStyle(FangStyle.sub)
+            }
+            .font(FangStyle.text(.body))
+            if let trend = item.pressureTrend {
+                Label(trend.title, systemImage: trend.symbol).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
+            }
+            if item.weatherAuto {
+                FangStack(spacing: 8) {
+                    Text(verbatim: "\u{F8FF} Weather").font(FangStyle.text(.footnote, bold: true))
+                    Link(T("weather.legal"), destination: CatchWeather.legalURL)
+                        .font(FangStyle.text(.footnote))
+                        .tint(FangStyle.chartreuse)
                 }
-                HStack(spacing: 10) {
-                    Image(systemName: "gauge.with.dots.needle.50percent").foregroundStyle(theme.accent).frame(width: 22)
-                    TextField(T("weather.pressure.placeholder"), value: $item.pressureHPa, format: .number.precision(.fractionLength(0)))
-                        .keyboardType(.numberPad)
-                    if let trend = item.pressureTrend {
-                        Label(trend.title, systemImage: trend.symbol).font(theme.font(.caption)).foregroundStyle(.secondary)
-                    }
-                    Text("hPa").foregroundStyle(.secondary)
-                }
-                if item.weatherAuto {
-                    HStack(spacing: 6) {
-                        Text("\u{F8FF} Weather").font(theme.font(.caption, weight: .semibold))
-                        Link(T("weather.legal"), destination: CatchWeather.legalURL).font(theme.font(.caption))
-                    }
-                    .foregroundStyle(.secondary)
-                } else {
-                    Text(T("weather.manual.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                }
+                .foregroundStyle(FangStyle.sub)
+            } else {
+                Text(T("weather.manual.hint")).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
             }
         }
     }
 
-    private var header: some View {
-        HStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(item.displaySpecies).font(FangStyle.display(34, relativeTo: .title)).lineLimit(2).minimumScaleFactor(0.6)
-                if !item.latinName.isEmpty {
-                    Text(item.latinName).font(theme.font(.subheadline)).italic().foregroundStyle(.secondary)
+    private var rulesBlock: some View {
+        FangBlock(title: T("result.rules")) {
+            FangStack(spacing: 8) {
+                Text(T("profile.region")).font(FangStyle.text(.body))
+                Spacer(minLength: 0)
+                Picker(T("profile.region"), selection: Binding(get: { item.region }, set: { item.correct(region: $0) })) {
+                    ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
                 }
-                Text(item.displayWater).font(theme.font(.caption)).foregroundStyle(.secondary)
+                .labelsHidden()
+                .tint(FangStyle.chartreuse)
             }
-            Spacer(minLength: 0)
+            RulesSummary(species: item.fishSpecies, region: item.region, water: item.water)
+            Text(T("rules.stricter")).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
         }
     }
 }

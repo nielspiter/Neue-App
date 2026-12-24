@@ -8,7 +8,6 @@ struct ProfileScreen: View {
     enum MeLink: Hashable { case log, records, backup }
 
     @Environment(\.modelContext) private var context
-    @Environment(\.theme) private var theme
     @Query private var catches: [Catch]
     @State private var path: [MeLink] = []
     @Environment(BadgeStore.self) private var badges
@@ -25,7 +24,7 @@ struct ProfileScreen: View {
     private var summaryHeader: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(T("me.head.kicker"))
-                .font(FangStyle.label(12))
+                .font(FangStyle.label(13))
             if let head = Self.headline(catches) {
                 Text(head.count)
                     .font(FangStyle.display(56, relativeTo: .largeTitle))
@@ -55,7 +54,7 @@ struct ProfileScreen: View {
     /// „41 Fänge · 9 Arten · seit Mai 2026“; ohne Fänge ein Satz zum Anfangen.
     static func summary(_ catches: [Catch]) -> String {
         guard let first = catches.map(\.date).min() else { return T("me.summary.empty") }
-        let since = first.formatted(.dateTime.month(.wide).year())
+        let since = first.formatted(.dateTime.month(.wide).year().locale(FangLanguage.locale))
         return T("me.summary", catches.count, CatchInsights.speciesCount(catches), since)
     }
 
@@ -75,8 +74,6 @@ struct ProfileScreen: View {
                     } label: {
                         Label(T("settings.language"), systemImage: "character.bubble")
                     }
-                } footer: {
-                    Text(T("settings.language.hint"))
                 }
                 Section {
                     Picker(T("profile.region"), selection: $profile.region) {
@@ -154,6 +151,8 @@ struct ProfileScreen: View {
             .navigationTitle(T("tab.me"))
             .toolbar(.hidden, for: .navigationBar)
             .onAppear {
+                // Nach dem Einlesen einer Sicherung stehen Bundesland, Zielfische und Köder neu im Speicher.
+                profile = AnglerProfile(answers: OnboardingStore.load())
                 if let link = ScreenshotSupport.startLink, path.isEmpty { path = [link] }
             }
             .navigationDestination(for: MeLink.self) { link in

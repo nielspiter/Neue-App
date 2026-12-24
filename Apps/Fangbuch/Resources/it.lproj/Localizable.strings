@@ -54,7 +54,7 @@
 "plan.how.3" = "Rilascialo o tienilo, poi annota acqua ed esca.";
 "plan.cta" = "Apri il mio diario";
 "paywall.headline" = "Specie e lunghezza dalla foto";
-"paywall.sub" = "Senza abbonamento riconosci 3 catture gratis, senza scadenza. Con l'abbonamento riconosci con la foto fino a %d catture al giorno e %d al mese. La registrazione senza foto e la tabella delle regole non hanno limiti.";
+"paywall.sub" = "Senza abbonamento riconosci 3 catture gratis, senza scadenza. Con l'abbonamento riconosci con la foto fino a %d catture al giorno e %d al mese.";
 "paywall.b.scans" = "Riconoscere le specie";
 "paywall.b.rules" = "Misura minima e divieto secondo la tabella";
 "paywall.b.log" = "Diario con acqua ed esca";
@@ -526,7 +526,12 @@
 "season.today.none.all" = "Oggi nessuna specie della tabella è in divieto.";
 "bite.tooFew" = "Catture finora: %d. Indichiamo il tuo momento migliore da %d catture in poi; prima sarebbe un caso.";
 "band.area" = "Tratteggiato: vale solo in determinate acque.";
-"settings.language.hint" = "La pagina dell'abbonamento, il consenso e le impostazioni cambiano alla prossima apertura dell'app.";
+"demo.feature.1" = "Bocca a becco d'anatra";
+"demo.feature.2" = "Fianchi verdi con macchie chiare";
+"demo.feature.3" = "Pinna dorsale molto arretrata";
+"demo.basis" = "Letto sul metro steso sul materassino.";
+"demo.handling" = "Slama il luccio con le pinze e non tenerlo per le branchie. Per rilasciarlo, tienilo in acqua finché non riparte da solo.";
+"demo.tip" = "Metti il metro proprio accanto al pesce: la stima sarà più precisa.";
 "area.he.carp" = "Il regolamento dell'Assia cita solo la forma selvatica della carpa. Chiedi al club o all'autorità di pesca se la tua ne fa parte.";
 
 /* Belegte Regeln, eigene Messung, Löschen (22.12.2026) */

@@ -54,7 +54,7 @@
 "plan.how.3" = "Release or keep, then log water and bait.";
 "plan.cta" = "Open my logbook";
 "paywall.headline" = "Species and length from the photo";
-"paywall.sub" = "Without a subscription you identify 3 catches for free, with no expiry. With a subscription you identify up to %d catches a day and %d a month by photo. Logging without a photo and the rule table have no limit.";
+"paywall.sub" = "Without a subscription you identify 3 catches for free, with no expiry. With a subscription you identify up to %d catches a day and %d a month by photo.";
 "paywall.b.scans" = "Identify species";
 "paywall.b.rules" = "Minimum size and closed season per table";
 "paywall.b.log" = "Logbook with water and bait";
@@ -526,7 +526,12 @@
 "season.today.none.all" = "No species in the table has a closed season today.";
 "bite.tooFew" = "Catches so far: %d. We name your best time from %d catches on; before that it would be chance.";
 "band.area" = "Dashed: applies only in certain waters.";
-"settings.language.hint" = "The subscription page, consent and settings switch the next time you reopen the app.";
+"demo.feature.1" = "Mouth like a duck's bill";
+"demo.feature.2" = "Green sides with pale spots";
+"demo.feature.3" = "Dorsal fin far back";
+"demo.basis" = "Read from the tape on the unhooking mat.";
+"demo.handling" = "Unhook with pliers and don't hold the pike by its gills. To release it, support it in the water until it swims off by itself.";
+"demo.tip" = "Lay the tape right next to the fish and the estimate gets closer.";
 "area.he.carp" = "The Hessian regulation only names the wild form of carp. Ask your club or the fishing authority whether your carp counts.";
 
 /* Belegte Regeln, eigene Messung, Löschen (22.12.2026) */

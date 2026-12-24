@@ -65,7 +65,7 @@ struct MeasureBoard: View {
                 let tx = min(max(x(cm), board.minX), board.maxX - 1)
                 context.fill(Path(CGRect(x: tx - 0.5, y: boardTop, width: isFive ? 1.5 : 1, height: tick)), with: .color(FangStyle.ink))
                 if isTen {
-                    context.draw(Text(cm.whole).font(FangStyle.label(12)).foregroundColor(FangStyle.ink),
+                    context.draw(Text(cm.whole).font(FangStyle.axis(12)).foregroundColor(FangStyle.ink),
                                  at: CGPoint(x: min(max(x(cm), 8), width - 8), y: boardTop + boardHeight + 10))
                 }
                 cm += step
@@ -88,7 +88,7 @@ struct MeasureBoard: View {
             if minSize > 0 {
                 let mx = x(minSize)
                 context.fill(Path(CGRect(x: mx - 1.25, y: 12, width: 2.5, height: boardTop + boardHeight - 8)), with: .color(FangStyle.bad))
-                let label = context.resolve(Text(minLabel).font(FangStyle.label(12)).foregroundColor(FangStyle.bad))
+                let label = context.resolve(Text(minLabel).font(FangStyle.axis(12)).foregroundColor(FangStyle.bad))
                 let labelSize = label.measure(in: size)
                 let lx = min(max(mx, labelSize.width / 2), width - labelSize.width / 2)
                 context.draw(label, at: CGPoint(x: lx, y: 6))
@@ -109,7 +109,6 @@ struct MeasureBoard: View {
 
 /// Urteil als Zeile: Ampel-Balken links, Urteil fett in Ampelfarbe, darunter die Begründung. Keine Fläche, kein Schatten.
 struct VerdictBanner: View {
-    @Environment(\.theme) private var theme
     let verdict: Verdict
     /// Gebiets-Hinweis (Schlüssel für `T`), z. B. "nur im Rheinhauptstrom".
     var areaNote: String? = nil
@@ -132,14 +131,12 @@ struct VerdictBanner: View {
         }
     }
 
-    static func tint(_ verdict: Verdict, theme: Theme) -> Color { color(verdict) }
-
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Rectangle().fill(tint).frame(width: 4)
             VStack(alignment: .leading, spacing: 4) {
                 Text(verdict.decision)
-                    .font(FangStyle.label(12)).foregroundStyle(tint)
+                    .font(FangStyle.label(13)).foregroundStyle(tint)
                 Text(tableOnly ? T("verdict.tableOnly") : verdict.title).font(FangStyle.text(.headline, bold: true)).foregroundStyle(tint)
                 Text(tableOnly ? T("verdict.tableOnly.d") : verdict.detail).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.ink)
                 if let lookalike {

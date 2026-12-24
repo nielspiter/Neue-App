@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Finmetra";
 "NSCameraUsageDescription" = "Finmetra scatta una foto della tua cattura per riconoscere la specie e le dimensioni.";
+"NSLocationWhenInUseUsageDescription" = "Finmetra aggiunge il meteo quando salvi una cattura. Per questo la tua posizione approssimativa viene inviata una volta al servizio meteo di Apple; viene salvata solo sul tuo iPhone.";

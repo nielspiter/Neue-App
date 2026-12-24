@@ -70,6 +70,9 @@ nicht schafft. `onDeleteAllData` sollte einen Fehler zurückgeben und den Kern d
 
 ## Besonderheiten
 - Schonmaß und Schonzeit immer als Hinweis „ohne Gewähr, bitte selbst prüfen“; Gewässerordnung geht vor.
+- Für Schonzeiten zählt der deutsche Kalendertag (`RuleCheck.calendar`), auch wenn das iPhone in einer anderen Zeitzone ist.
+- Art, Länge, Tag und Region eines Fangs lassen sich im Detail berichtigen; die Einordnung folgt sofort.
+- Der Fisch-Umriss auf der Fangkarte liegt in einem eigenen Streifen zwischen Foto und Maßband und verdeckt das Foto nie.
 - Umgang mit dem Fisch: schonend zurücksetzen oder nach Tierschutz versorgen (sachlich, kurz).
 - Länge, Gewicht und Art als Schätzung gekennzeichnet. Kein Mindestalter, kein Gesundheitsthema.
 - Standort nur „beim Benutzen“ und nur für das Wetter zum Fang (WeatherKit, ungefährer Ort an Apple, gespeichert nur im Fang auf dem iPhone); ohne Erlaubnis Wetter von Hand. Das Gewässer wird als Name eingetragen, die Fotoauswertung bekommt keinen Standort.
@@ -99,8 +102,7 @@ herauslösen.
 ## Wünsche an den Kern / Apple-Einrichtung
 - **Apple-Einrichtung (erledigt 28.11.2026):** Die App-ID `com.nielspiter.fangbuch` hat die Fähigkeit **WeatherKit**.
   `project.yml` setzt `FANGBUCH_WEATHERKIT: "YES"` und `CODE_SIGN_ENTITLEMENTS: Config/WeatherKit.entitlements`.
-- Kern-Texte (Bezahlseite, Zustimmung, Einstellungen) sollen der Sprachwahl in der App sofort folgen; jetzt erst ab dem nächsten Öffnen
-  (`FangLanguage.syncSystem`, Hinweis steht unter der Sprachwahl).
+- **Erledigt:** Kern-Texte (Bezahlseite, Zustimmung, Einstellungen) folgen der Sprachwahl sofort (`FangLanguage.syncCore`, `CoreText.apply`).
 - Verweise unten auf der Bezahlseite sollen in allen 8 Sprachen in eine Zeile passen (hier: kürzeres Wort für die AGB).
 - Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (Messlatte A21).
 - Tägliche Gratis-Auswertung statt fester Gesamtzahl (Messlatte B6.4).

@@ -54,8 +54,7 @@ struct FangTitle: View {
             Text(text)
                 .font(FangStyle.display(size, relativeTo: .largeTitle))
                 .foregroundStyle(FangStyle.ink)
-                .lineLimit(2)
-                .minimumScaleFactor(0.5)
+                .wholeWords(text)
                 .accessibilityAddTraits(.isHeader)
             if let subtitle {
                 Text(subtitle)
@@ -107,14 +106,18 @@ struct FangPrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(FangStyle.text(.headline, bold: true))
-            .lineLimit(1)
+            .lineLimit(2)
             .minimumScaleFactor(0.7)
-            .foregroundStyle(FangStyle.onChartreuse)
+            .multilineTextAlignment(.center)
+            // Gesperrt: graue Fläche mit gut lesbarer Schrift statt eines verblassten Knopfs.
+            .foregroundStyle(isEnabled ? FangStyle.onChartreuse : FangStyle.sub)
             .padding(.horizontal, 20)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(Capsule().fill(FangStyle.chartreuse))
-            .opacity(configuration.isPressed ? 0.85 : (isEnabled ? 1 : 0.45))
+            .background(Capsule().fill(isEnabled ? FangStyle.chartreuse : FangStyle.shade))
+            .opacity(configuration.isPressed ? 0.85 : 1)
             .contentShape(Capsule())
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 
@@ -125,15 +128,17 @@ struct FangOutlineButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(FangStyle.text(.body, bold: true))
-            .lineLimit(1)
+            .lineLimit(2)
             .minimumScaleFactor(0.7)
-            .foregroundStyle(FangStyle.ink)
+            .multilineTextAlignment(.center)
+            .foregroundStyle(isEnabled ? FangStyle.ink : FangStyle.sub)
             .padding(.horizontal, 16)
+            .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: 50)
             .background(Capsule().fill(configuration.isPressed ? FangStyle.shade : FangStyle.paper))
             .overlay(Capsule().strokeBorder(FangStyle.hairline, lineWidth: FangStyle.hair))
-            .opacity(isEnabled ? 1 : 0.45)
             .contentShape(Capsule())
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 
@@ -179,6 +184,7 @@ struct VerdictStamp: View {
         .padding(.vertical, 8)
         .background(Capsule().fill(FangStyle.paper))
         .overlay(Capsule().strokeBorder(FangStyle.hairline, lineWidth: FangStyle.hair))
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(verdict.title)
     }
@@ -350,7 +356,7 @@ struct MonthInitialsRow: View {
         HStack(spacing: 0) {
             ForEach(Array(SeasonBandMath.monthInitials.enumerated()), id: \.offset) { _, initial in
                 Text(initial)
-                    .font(FangStyle.label(12))
+                    .font(FangStyle.axis(12))
                     .foregroundStyle(FangStyle.sub)
                     .frame(maxWidth: .infinity)
             }
@@ -433,7 +439,14 @@ enum CatchTable {
 
 /// Kopfzeile der Fangliste.
 struct CatchTableHeader: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
+        // Bei sehr großer Schrift stehen die Angaben untereinander, dann gibt es keine Spalten zu beschriften.
+        if !typeSize.isAccessibilitySize { header }
+    }
+
+    private var header: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 Text(T("table.time")).frame(width: CatchTable.time, alignment: .leading)
@@ -455,8 +468,48 @@ struct CatchTableHeader: View {
 struct CatchTableRow: View {
     let item: Catch?
     var placeholder: String? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        Group {
+            if typeSize.isAccessibilitySize { stacked } else { columns }
+        }
+        .foregroundStyle(FangStyle.ink)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair)
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Sehr große Schrift: Art, dann Länge und Uhrzeit, darunter Köder und Urteil über die ganze Breite.
+    private var stacked: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let item {
+                Text(item.displaySpecies)
+                    .font(FangStyle.text(.body, bold: true))
+                    .wholeWords(item.displaySpecies, lines: 3)
+                Text(item.displayLength + " · " + CatchTable.timeText(item.date))
+                    .font(FangStyle.text(.subheadline))
+                let sub = CatchTable.subline(bait: item.bait, released: item.released)
+                if !sub.isEmpty {
+                    Text(sub).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
+                }
+                if item.lengthCm > 0 {
+                    LengthBar(lengthCm: item.lengthCm, minCm: item.minSizeCm, measured: item.measured)
+                }
+                if let note = CatchTable.note(item.verdict) {
+                    Text(note).font(FangStyle.label(13)).foregroundStyle(VerdictBanner.color(item.verdict))
+                }
+            } else if let placeholder {
+                Text(placeholder).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
+            }
+        }
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+    }
+
+    private var columns: some View {
         HStack(spacing: 0) {
             Text(item.map { CatchTable.timeText($0.date) } ?? "")
                 .font(FangStyle.text(.subheadline))
@@ -508,14 +561,7 @@ struct CatchTableRow: View {
         }
         .frame(minHeight: 48)
         .fixedSize(horizontal: false, vertical: true)
-        .foregroundStyle(FangStyle.ink)
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair)
-        }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
     }
-
 }
 
 /// Längenbalken einer Fangzeile im Maßstab des Maßbands: Die Spaltenbreite sind bei jedem Fang 100 cm, damit ein Hecht deutlich
