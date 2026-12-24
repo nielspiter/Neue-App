@@ -72,7 +72,9 @@ public struct Theme: Sendable {
         public init(regular: String, strong: String) { self.regular = regular; self.strong = strong }
 
         func font(_ style: Font.TextStyle, weight: Font.Weight) -> Font {
-            .custom(Self.isStrong(weight) ? strong : regular, size: Self.size(style), relativeTo: style)
+            let font = Font.custom(Self.isStrong(weight) ? strong : regular, size: Self.size(style), relativeTo: style)
+            // Eine einzige variable Schriftdatei (gleicher Name für beide Schnitte): Das Gewicht stellt iOS darin ein.
+            return regular == strong ? font.weight(weight) : font
         }
 
         static func isStrong(_ weight: Font.Weight) -> Bool { [.semibold, .bold, .heavy, .black].contains(weight) }
