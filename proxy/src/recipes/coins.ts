@@ -56,7 +56,7 @@ What to return:
 - grade_prices: one entry for each of these grades that makes sense for this coin, from worst to best, with a low and high sold-price range. Empty list if the coin is only worth face value.
 - authenticity: concerns true if anything looks off (weight, edge, lettering, colour, casting marks); note explains what to check. Never claim a coin is genuine for certain.
 - search_query: 3 to 7 words to find exactly this coin on a marketplace (country, denomination, year, mint mark).
-- note: one short sentence on what made the estimate uncertain (e.g. missing reverse photo), or an empty string.
+- note: one short sentence on what made the estimate uncertain (e.g. missing reverse photo), or an empty string. Never mention an amount of money in note, condition texts or authenticity.
 
 ${PRICE_RULES}
 - Never give investment advice and never compute a melt value in money.

@@ -1,312 +1,237 @@
 import Foundation
 import PhotoCore
 
+/// Was in die Summe einer Sammlung eingeht: Karten und Münzen gleich.
+protocol Priced {
+    var pieces: Int { get }
+    var currencyCode: String { get }
+    var priceBasis: Valuation.PriceBasis { get }
+    /// Bezahlt je Stück (0 = nicht angegeben).
+    var paidPerPiece: Double { get }
+    var isOffered: Bool { get }
+}
+
+extension CollectedCard: Priced {
+    var pieces: Int { max(quantity, 1) }
+    var priceBasis: Valuation.PriceBasis { Valuation.basis(of: self) }
+    var paidPerPiece: Double { purchasePrice }
+    var isOffered: Bool { forTrade }
+}
+
 /// Rechenlogik rund um Wert, Sammlung und Grading (ohne Oberfläche, damit sie sich gut testen lässt).
 enum Valuation {
     /// Ab wie vielen Tagen ein Marktpreis als veraltet gilt.
     static let staleAfterDays = 14
-
-    /// Anteil vom Near-Mint-Marktpreis, den eine Karte im jeweiligen Zustand üblicherweise erzielt (Richtwerte).
-    static func conditionFactor(_ grade: String) -> Double {
-        switch grade {
-        case "mint", "near_mint": return 1.0
-        case "excellent": return 0.85
-        case "good": return 0.7
-        case "light_played": return 0.6
-        case "played": return 0.45
-        case "poor": return 0.3
-        default: return 1.0
-        }
-    }
-
-    /// Wert eines Exemplars: Live-Marktpreis angepasst an den Zustand, sonst die Schätzung der KI.
-    static func unitValue(analysis: CardAnalysis, live: LiveQuote?) -> Double {
-        let estimate = analysis.price.normalized
-        if let live, live.currency == estimate.currency, live.trend > 0 {
-            return live.trend * conditionFactor(analysis.condition.safeGrade)
-        }
-        return estimate.typical
-    }
-
-    static func currency(of card: CollectedCard) -> String {
-        card.analysis?.price.normalized.currency ?? "EUR"
-    }
 
     static func isStale(_ checkedAt: Date?, now: Date = .now) -> Bool {
         guard let checkedAt else { return true }
         return now.timeIntervalSince(checkedAt) > Double(staleAfterDays) * 86_400
     }
 
-    // MARK: Herkunft je Preis (Messlatte Nr. 37 und 38)
+    // MARK: Herkunft je Preis
 
-    /// Woher der Preis einer Karte stammt. Nur Marktpreis und eigene Angabe sind belegt;
-    /// Schätzungen erscheinen nur als Spanne mit „etwa“, wertvolle Karten ohne Beleg und offene Karten ohne Zahl.
+    /// Es gibt nur zwei Arten von Preisen: aus einer Datenbank (mit Quelle, Datum und Link) oder selbst eingetragen (mit
+    /// Datum). Alles andere ist „unbekannt“. Eine Schätzung der KI wird nie als Betrag gezeigt und nie mitgerechnet.
     enum PriceBasis: Equatable {
-        /// Marktpreis aus einer Karten-Datenbank, an den Zustand angepasst (Wert je Exemplar).
         case market(unit: Double, quote: LiveQuote)
-        /// Vom Nutzer eingetragen, z. B. aus verkauften Artikeln.
         case own(unit: Double, date: Date)
-        /// KI-Schätzung für eine günstige Karte: nur als Spanne.
-        case estimate(low: Double, high: Double)
-        /// Wertvoll laut KI, aber kein belegter Preis: keine Zahl, nicht in der Summe, Link zu verkauften Artikeln.
-        case unverified
-        /// Erkennung unsicher und noch nicht bestätigt: kein Preis, nicht in der Summe.
+        case unknown
+        /// Erkennung unsicher und noch nicht bestätigt.
         case open
 
-        /// Belegt (Marktpreis oder eigene Angabe).
-        var isProven: Bool {
+        /// Preis je Stück, `nil` = kein Preis.
+        var unit: Double? {
             switch self {
-            case .market, .own: return true
-            default: return false
+            case .market(let unit, _), .own(let unit, _): return unit
+            case .unknown, .open: return nil
             }
         }
 
-        var isEstimate: Bool {
-            if case .estimate = self { return true }
-            return false
-        }
-
-        /// Geht in die Summe ein (belegt oder als Spanne geschätzt).
-        var countsInSum: Bool {
-            switch self {
-            case .market, .own, .estimate: return true
-            case .unverified, .open: return false
-            }
-        }
-
-        /// Spanne je Exemplar (bei belegten Preisen ein Wert), `nil` = kein Preis.
-        var range: (low: Double, high: Double)? {
-            switch self {
-            case .market(let unit, _), .own(let unit, _): return (unit, unit)
-            case .estimate(let low, let high): return (low, high)
-            case .unverified, .open: return nil
-            }
-        }
+        var isProven: Bool { unit != nil }
 
         /// Kurzer Name der Herkunft, z. B. für die Tabelle.
         var kindTitle: String {
             switch self {
             case .market: return T("basis.market")
             case .own: return T("basis.own")
-            case .estimate: return T("basis.estimate")
-            case .unverified: return T("basis.unverified")
+            case .unknown: return T("basis.unknown")
             case .open: return T("basis.open")
+            }
+        }
+
+        /// Woher und von wann, als ein Satz; leer ohne Preis.
+        var stamp: String {
+            switch self {
+            case .market(_, let quote): return quote.stamp
+            case .own(_, let date): return T("price.own.detail", dateText(date))
+            case .unknown, .open: return ""
             }
         }
     }
 
-    /// Ab diesem geschätzten Wert zeigt die App ohne Beleg keine Zahl mehr (Gutachten Kartenwert 1, Nr. 2).
-    static let proofNeededFrom: Double = 20
-
-    static func basis(analysis: CardAnalysis, live: LiveQuote?, ownPrice: Double = 0, ownPriceAt: Date? = nil, confirmed: Bool = true) -> PriceBasis {
+    /// Der eigene Preis geht vor: Wer ihn einträgt, hat die Karte in der Hand und Verkäufe verglichen.
+    static func basis(live: LiveQuote?, currency: String, ownPrice: Double = 0, ownPriceAt: Date? = nil, confirmed: Bool = true) -> PriceBasis {
         guard confirmed else { return .open }
-        let estimate = analysis.price.normalized
-        if let live, live.currency == estimate.currency, live.trend > 0 {
-            return .market(unit: live.trend * conditionFactor(analysis.condition.safeGrade), quote: live)
-        }
         if ownPrice > 0, let ownPriceAt { return .own(unit: ownPrice, date: ownPriceAt) }
-        if estimate.high <= 0 || estimate.typical >= proofNeededFrom { return .unverified }
-        return .estimate(low: max(estimate.low, 0), high: max(estimate.high, estimate.low))
+        if let live, live.currency == currency, live.trend > 0 { return .market(unit: live.trend, quote: live) }
+        return .unknown
     }
 
     static func basis(of card: CollectedCard) -> PriceBasis {
-        guard let analysis = card.analysis else { return .open }
-        return basis(analysis: analysis, live: card.liveQuote, ownPrice: card.ownPrice, ownPriceAt: card.ownPriceAt, confirmed: card.identityConfirmed)
+        basis(live: card.liveQuote, currency: card.currencyCode, ownPrice: card.ownPrice, ownPriceAt: card.ownPriceAt, confirmed: card.identityConfirmed)
     }
 
-    /// Wert nur zum Sortieren und Einstufen (nie als Zahl anzeigen): belegt, sonst die Mitte der Schätzung.
-    static func rankValue(of card: CollectedCard) -> Double {
-        switch basis(of: card) {
-        case .market(let unit, _), .own(let unit, _): return unit
-        case .estimate(let low, let high): return (low + high) / 2
-        case .unverified: return card.analysis?.price.normalized.typical ?? 0
-        case .open: return 0
-        }
-    }
-
-    /// Einstufung für Laien: belegt oder geschätzt; offene Karten bekommen keine.
-    static func tier(of basis: PriceBasis, analysis: CardAnalysis) -> Tier? {
-        switch basis {
-        case .market(let unit, _), .own(let unit, _): return tier(unit)
-        case .estimate(let low, let high): return tier((low + high) / 2)
-        case .unverified: return tier(analysis.price.normalized.typical)
-        case .open: return nil
-        }
-    }
-
-    /// Preistext: „96 €“ (belegt), „etwa 1,20–2 €“ (geschätzt) oder „kein belegter Preis“ / „offen“.
+    /// Preistext: „96 €“, „unbekannt“ oder „offen“.
     static func priceText(_ basis: PriceBasis, currency: String, quantity: Int = 1) -> String {
-        let count = Double(max(quantity, 1))
         switch basis {
-        case .market(let unit, _), .own(let unit, _): return valueText(unit * count, currency: currency)
-        case .estimate(let low, let high): return T("approx.range", rangeText(low * count, high * count, currency: currency))
-        case .unverified: return T("basis.unverified")
-        case .open: return T("basis.open")
+        case .market(let unit, _), .own(let unit, _): return valueText(unit * Double(max(quantity, 1)), currency: currency)
+        case .unknown: return T("tag.unknown")
+        case .open: return T("tag.open")
         }
     }
 
-    /// Preis für Listen und Fächer, eine Regel überall (Blindtest Claude Runde 6, Start Nr. 4): eine Spanne steht ohne „ca.“
-    /// (sie zeigt die Unsicherheit selbst, wie die großen Zahlen), eine Schätzung mit nur einem Wert bekommt „ca.“ davor,
-    /// ein belegter Einzelwert steht ohne Zusatz. VoiceOver und Inserate nutzen weiter `priceText` mit „etwa“.
-    static func listPriceText(_ basis: PriceBasis, currency: String, quantity: Int = 1) -> String {
-        let count = Double(max(quantity, 1))
-        switch basis {
-        case .estimate(let low, let high):
-            let lower = low * count, upper = high * count
-            let text = rangeText(lower, upper, currency: currency)
-            return text == valueText(upper, currency: currency) ? T("approx.short", text) : text
-        default: return priceText(basis, currency: currency, quantity: quantity)
-        }
+    /// Lohnt ein Blick auf echte Verkäufe? Einziger Einsatz der KI-Einschätzung: ein Hinweis in Worten, nie ein Betrag.
+    static func deservesLook(_ analysis: CardAnalysis?) -> Bool {
+        (analysis?.price.normalized.typical ?? 0) >= valuableFrom
     }
 
-    /// Summe in Listen (Ordner-Zeilen, Seiten, Wert je Art), gleiche Regel wie `listPriceText`: genau „186 €“, eine Spanne
-    /// „180–196 €“ ohne „ca.“, eine geschätzte Summe, die auf einen Wert zusammenfällt, „ca. 186 €“.
-    static func listSumText(low: Double, high: Double, currency: String = "EUR") -> String {
-        if abs(high - low) < 0.005 { return valueText(low, currency: currency) }
-        let text = coarseRangeText(low, high, currency: currency)
-        let single = Money.format(max(high.rounded(), max(low.rounded(), 1)), currency: currency, cents: false)
-        return text == single ? T("approx.short", text) : text
+    /// Freier Satz der KI. Nennt er einen Betrag, erscheint er nicht: Beträge kommen nur aus belegten Preisen.
+    static func remark(_ text: String) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let amount = #"\d\s*(€|euro|eur\b|\$|usd|£|gbp|zł|pln|chf)|(€|\$|£|eur|usd|chf)\s*\d"#
+        return trimmed.range(of: amount, options: [.regularExpression, .caseInsensitive]) == nil ? trimmed : ""
     }
 
-    /// Summe für große Zahlen (Blindtest Claude Runde 4 Nr. 4): „186 €“ oder „180–196 €“, ohne „etwa“ vor der Spanne.
-    static func sumRangeText(low: Double, high: Double, currency: String = "EUR") -> String {
-        if abs(high - low) < 0.005 { return valueText(low, currency: currency) }
-        return coarseRangeText(low, high, currency: currency)
-    }
-
-    /// Geschätzte Summen ohne Scheingenauigkeit (Messlatte Nr. 38): auf ganze Euro gerundet, unter 50 Cent „unter 1 €“.
-    static func coarseRangeText(_ low: Double, _ high: Double, currency: String = "EUR") -> String {
-        if high < 0.5 { return T("approx.belowOne", Money.format(1, currency: currency)) }
-        let lower = max(low.rounded(), 1), upper = max(high.rounded(), lower)
-        let whole = { (value: Double) in Money.format(value, currency: currency, cents: false) }
-        if whole(lower) == whole(upper) { return whole(upper) }
-        return EstimateRange.text(low: lower, high: upper, format: whole)
-    }
-
-    /// Spanne als Text; sehen beide Enden gerundet gleich aus, nur ein Wert (kein „194–194 €“).
-    static func rangeText(_ low: Double, _ high: Double, currency: String = "EUR") -> String {
-        let lower = valueText(low, currency: currency), upper = valueText(high, currency: currency)
-        if lower == upper { return upper }
-        return EstimateRange.text(low: low, high: high) { valueText($0, currency: currency) }
-    }
-
-    /// Suche nach verkauften Artikeln (eBay, abgeschlossene Verkäufe) als Beleg für wertvolle Karten.
     static func soldItemsURL(_ analysis: CardAnalysis) -> URL? {
         Marketplaces.ebay.searchURL(for: analysis.bestSearchQuery)
+    }
+
+    /// Verkaufte Exemplare derselben Karte mit Note.
+    static func gradedItemsURL(_ analysis: CardAnalysis) -> URL? {
+        Marketplaces.ebay.searchURL(for: analysis.bestSearchQuery + " PSA")
     }
 
     // MARK: Sammlung
 
     struct Summary: Equatable {
-        /// Summe der belegten Preise (Marktpreis, eigene Angabe).
-        var provenValue: Double = 0
-        /// Spanne der geschätzten Karten.
-        var estimateLow: Double = 0
-        var estimateHigh: Double = 0
-        /// Alle Exemplare inklusive doppelter.
-        var cardCount: Int = 0
-        /// Verschiedene Karten.
-        var uniqueCount: Int = 0
-        /// Exemplare je Herkunft.
-        var provenCount: Int = 0
-        var estimateCount: Int = 0
-        var unverifiedCount: Int = 0
-        var openCount: Int = 0
-        /// Bezahlt für Karten mit Kaufpreis (nur Karten, die in der Summe stehen).
+        /// Währung der Summe. Stücke in einer anderen Währung zählen nicht mit (es gibt keine Umrechnung).
+        var currency = "EUR"
+        var value: Double = 0
+        /// Alle Stücke inklusive doppelter und verschiedene Stücke.
+        var pieceCount = 0
+        var uniqueCount = 0
+        /// Stücke, die in der Summe stehen, davon mit Marktpreis.
+        var pricedCount = 0
+        var marketCount = 0
+        var foreignCount = 0
+        /// Bezahlt und heutiger Wert derselben Stücke (nur Stücke mit Preis und Kaufpreis).
         var invested: Double = 0
-        /// Heutiger Wert genau dieser Karten, als Spanne.
-        var investedNowLow: Double = 0
-        var investedNowHigh: Double = 0
-        var forTradeLow: Double = 0
-        var forTradeHigh: Double = 0
-        var forTradeCount: Int = 0
+        var investedNow: Double = 0
+        var offeredCount = 0
+        var offeredPricedCount = 0
+        var offeredValue: Double = 0
 
-        /// Summe als Spanne: belegte Preise plus Spanne der Schätzungen.
-        var low: Double { provenValue + estimateLow }
-        var high: Double { provenValue + estimateHigh }
-        /// Nur belegte Preise, ohne jede Schätzung.
-        var isAllProven: Bool { estimateCount == 0 }
-        var gainLow: Double { investedNowLow - invested }
-        var gainHigh: Double { investedNowHigh - invested }
+        var gain: Double { investedNow - invested }
         var hasPurchases: Bool { invested > 0 }
-        /// Exemplare, die nicht in der Summe stehen.
-        var missingCount: Int { unverifiedCount + openCount }
     }
 
-    static func summary(of cards: [CollectedCard]) -> Summary {
+    /// Häufigste Währung der Stücke mit Preis, sonst aller Stücke; bei Gleichstand Euro.
+    static func mainCurrency(_ items: [any Priced]) -> String {
+        func most(_ list: [any Priced]) -> String? {
+            let counts = Dictionary(grouping: list, by: { $0.currencyCode }).mapValues(\.count)
+            guard let top = counts.values.max() else { return nil }
+            let leaders = counts.filter { $0.value == top }.keys
+            return leaders.contains("EUR") ? "EUR" : leaders.sorted().first
+        }
+        return most(items.filter { $0.priceBasis.isProven }) ?? most(items) ?? "EUR"
+    }
+
+    static func pieces(_ cards: [CollectedCard], _ coins: [CollectedCoin]) -> [any Priced] {
+        cards.map { $0 as any Priced } + coins.map { $0 as any Priced }
+    }
+
+    static func summary(of items: [any Priced]) -> Summary {
         var result = Summary()
-        for card in cards {
-            let quantity = max(card.quantity, 1)
-            let count = Double(quantity)
-            let priceBasis = basis(of: card)
-            result.cardCount += quantity
+        result.currency = mainCurrency(items)
+        for item in items {
+            let count = item.pieces
+            result.pieceCount += count
             result.uniqueCount += 1
-            switch priceBasis {
-            case .market, .own: result.provenCount += quantity
-            case .estimate: result.estimateCount += quantity
-            case .unverified: result.unverifiedCount += quantity
-            case .open: result.openCount += quantity
+            if item.isOffered { result.offeredCount += count }
+            let basis = item.priceBasis
+            guard let unit = basis.unit else { continue }
+            guard item.currencyCode == result.currency else {
+                result.foreignCount += count
+                continue
             }
-            guard let range = priceBasis.range else { continue }
-            if priceBasis.isProven {
-                result.provenValue += range.low * count
-            } else {
-                result.estimateLow += range.low * count
-                result.estimateHigh += range.high * count
+            let value = unit * Double(count)
+            result.value += value
+            result.pricedCount += count
+            if case .market = basis { result.marketCount += count }
+            if item.paidPerPiece > 0 {
+                result.invested += item.paidPerPiece * Double(count)
+                result.investedNow += value
             }
-            if card.purchasePrice > 0 {
-                result.invested += card.purchasePrice * count
-                result.investedNowLow += range.low * count
-                result.investedNowHigh += range.high * count
-            }
-            if card.forTrade {
-                result.forTradeLow += range.low * count
-                result.forTradeHigh += range.high * count
-                result.forTradeCount += quantity
+            if item.isOffered {
+                result.offeredPricedCount += count
+                result.offeredValue += value
             }
         }
         return result
     }
 
-    /// Text einer Summe: „186 €“ (nur belegt) oder „etwa 180–196 €“.
-    static func sumText(low: Double, high: Double, currency: String = "EUR") -> String {
-        if abs(high - low) < 0.005 { return valueText(low, currency: currency) }
-        return T("approx.range", coarseRangeText(low, high, currency: currency))
+    struct GameValue: Equatable, Identifiable {
+        var game: CardGame
+        var value: Double
+        var count: Int
+        var pricedCount: Int
+        var id: String { game.rawValue }
     }
 
-    /// Wert je Karten-Art als Spanne, größter zuerst (nur Karten, die in der Summe stehen).
-    static func valueByGame(_ cards: [CollectedCard]) -> [(game: CardGame, low: Double, high: Double, count: Int)] {
-        var table: [CardGame: (Double, Double, Int)] = [:]
-        for card in cards {
-            let quantity = max(card.quantity, 1)
-            let range = basis(of: card).range ?? (0, 0)
-            let current = table[card.gameKind] ?? (0, 0, 0)
-            table[card.gameKind] = (current.0 + range.low * Double(quantity), current.1 + range.high * Double(quantity), current.2 + quantity)
+    /// Wert je Karten-Art, größter zuerst.
+    static func valueByGame(_ cards: [CollectedCard]) -> [GameValue] {
+        let currency = mainCurrency(cards)
+        return CardGame.allCases.compactMap { game -> GameValue? in
+            let inGame = cards.filter { $0.gameKind == game }
+            guard !inGame.isEmpty else { return nil }
+            var entry = GameValue(game: game, value: 0, count: 0, pricedCount: 0)
+            for card in inGame {
+                entry.count += card.pieces
+                guard card.currencyCode == currency, let unit = card.priceBasis.unit else { continue }
+                entry.value += unit * Double(card.pieces)
+                entry.pricedCount += card.pieces
+            }
+            return entry
         }
-        return table.map { (game: $0.key, low: $0.value.0, high: $0.value.1, count: $0.value.2) }.sorted { $0.high > $1.high }
+        .sorted { ($0.value, $0.count) > ($1.value, $1.count) }
     }
 
-    /// Wertvollste Karten (nach Wert pro Exemplar).
-    static func topCards(_ cards: [CollectedCard], limit: Int = 5) -> [CollectedCard] {
-        Array(cards.filter { basis(of: $0) != .open }.sorted { rankValue(of: $0) > rankValue(of: $1) }.prefix(limit))
+    /// Wertvollste Karten je Stück; Karten ohne Preis stehen nicht dabei.
+    static func topCards(_ cards: [CollectedCard], limit: Int = 3) -> [CollectedCard] {
+        let currency = mainCurrency(cards)
+        let priced = cards.filter { $0.currencyCode == currency && $0.priceBasis.isProven }
+        return Array(priced.sorted { ($0.priceBasis.unit ?? 0) > ($1.priceBasis.unit ?? 0) }.prefix(limit))
     }
 
-    /// Wertvolle Karte, die noch ungeschützt im Ordner steckt: der wichtigste nächste Schritt.
-    static func unprotectedValuable(_ cards: [CollectedCard], threshold: Double = 20) -> CollectedCard? {
-        cards.filter { $0.storage == "binder" && rankValue(of: $0) >= threshold }
-            .max { rankValue(of: $0) < rankValue(of: $1) }
+    /// Wertvolle Karte, die noch ungeschützt im Ordner steckt.
+    static func unprotectedValuable(_ cards: [CollectedCard]) -> CollectedCard? {
+        topCards(cards.filter { $0.storage == "binder" }, limit: 1).first { ($0.priceBasis.unit ?? 0) >= valuableFrom }
     }
 
-    /// Karten mit veraltetem Marktpreis, für die eine Abfrage möglich ist.
+    /// Karten mit veraltetem Marktpreis, für die eine Abfrage möglich ist. Eine erfolglose Abfrage zählt auch als Abfrage.
     static func needsPriceCheck(_ cards: [CollectedCard], now: Date = .now) -> [CollectedCard] {
-        cards.filter { card in
-            guard card.identityConfirmed, let analysis = card.analysis,
-                  LivePrices.isSupported(analysis.card, currency: analysis.price.normalized.currency) else { return false }
-            return isStale(card.marketCheckedAt, now: now)
-        }
+        cards.filter { canAskMarket($0, now: now) && isStale($0.marketTriedAt ?? $0.marketCheckedAt, now: now) }
     }
 
-    // MARK: Wertverlauf (Gutachten Nr. 7): nur Marktpreise gleicher Herkunft
+    /// Jetzt abfragen erlaubt und sinnvoll? Frühestens einen Tag nach der letzten Abfrage.
+    static func canAskMarket(_ card: CollectedCard, now: Date = .now) -> Bool {
+        guard card.identityConfirmed, let analysis = card.analysis,
+              LivePrices.isSupported(analysis.card, currency: card.currencyCode) else { return false }
+        guard let last = card.marketTriedAt ?? card.marketCheckedAt else { return true }
+        return now.timeIntervalSince(last) >= LivePrices.minimumAge
+    }
+
+    // MARK: Wertverlauf: nur Marktpreise gleicher Herkunft
 
     struct MonthValue: Equatable, Identifiable {
         /// "2026-11"
@@ -329,7 +254,7 @@ enum Valuation {
         return months.map { month in
             MonthValue(month: month, value: series.reduce(0) { sum, entry in
                 guard let point = entry.points.last(where: { $0.month <= month }) else { return sum }
-                return sum + point.trend * entry.factor
+                return sum + point.trend * entry.count
             })
         }
     }
@@ -340,38 +265,26 @@ enum Valuation {
         let months = Set(series.flatMap { $0.points.map(\.month) }).sorted()
         guard let first = months.first, let last = months.last, first != last else { return nil }
         var change = 0.0
-        var any = false
+        var found = false
         for entry in series {
             guard let start = entry.points.first(where: { $0.month == first }), let end = entry.points.last else { continue }
-            change += (end.trend - start.trend) * entry.factor
-            any = true
+            change += (end.trend - start.trend) * entry.count
+            found = true
         }
-        return any ? (first, change) : nil
+        return found ? (first, change) : nil
     }
 
-    /// Exemplare, die im Wertverlauf stecken (bestätigt, mit Marktpreis derselben Quelle); für die Beschriftung des Diagramms.
-    static func historyCardCount(_ cards: [CollectedCard]) -> Int {
-        cards.reduce(0) { sum, card in
-            guard card.identityConfirmed, let analysis = card.analysis, !card.marketSource.isEmpty else { return sum }
-            let currency = analysis.price.normalized.currency
-            let hasPoint = card.priceHistory.contains { $0.source == card.marketSource && $0.currency == currency && $0.trend > 0 }
-            return hasPoint ? sum + max(card.quantity, 1) : sum
-        }
-    }
-
-    private static func marketSeries(_ cards: [CollectedCard]) -> [(points: [PricePoint], factor: Double)] {
+    private static func marketSeries(_ cards: [CollectedCard]) -> [(points: [PricePoint], count: Double)] {
         cards.compactMap { card in
-            guard card.identityConfirmed, let analysis = card.analysis, !card.marketSource.isEmpty else { return nil }
-            let currency = analysis.price.normalized.currency
-            let points = card.priceHistory.filter { $0.source == card.marketSource && $0.currency == currency && $0.trend > 0 }
-            guard !points.isEmpty else { return nil }
-            return (points, conditionFactor(analysis.condition.safeGrade) * Double(max(card.quantity, 1)))
+            guard card.identityConfirmed, !card.marketSource.isEmpty else { return nil }
+            let points = card.priceHistory.filter { $0.source == card.marketSource && $0.currency == "EUR" && $0.trend > 0 }
+            return points.isEmpty ? nil : (points, Double(card.pieces))
         }
     }
 
     // MARK: Grading
 
-    /// Übliche Kosten für eine Bewertung bei einem Grading-Dienst inkl. anteiligem Versand und Versicherung (Richtwert).
+    /// Vorgabe für die Kosten einer Bewertung; im Profil einstellbar.
     static let gradingCost: Double = 35
 
     enum GradingVerdict: Equatable {
@@ -382,24 +295,15 @@ enum Valuation {
         var verdict: GradingVerdict
         /// Mehrwert nach Abzug der Kosten (kann negativ sein).
         var netGain: Double
-        var rawValue: Double
-        var gradedValue: Double
-        var cost: Double
     }
 
-    static func gradingAdvice(for analysis: CardAnalysis, live: LiveQuote? = nil, cost: Double = gradingCost) -> GradingAdvice {
-        let raw = unitValue(analysis: analysis, live: live)
-        let graded = max(analysis.grading.gradedValue, 0)
+    /// Rechnet nur mit zwei belegten Preisen: dem der Karte und dem, den der Nutzer bei verkauften Karten mit Note gefunden
+    /// hat. Fehlt einer, gibt es kein Urteil.
+    static func gradingAdvice(raw: Double?, graded: Double, cost: Double = gradingCost) -> GradingAdvice? {
+        guard let raw, raw > 0, graded > 0 else { return nil }
         let net = graded - raw - cost
-        let verdict: GradingVerdict
-        if graded <= 0 || analysis.grading.expectedGrade.isEmpty || net <= 0 {
-            verdict = .notWorth
-        } else if net >= 25 && graded >= raw * 1.4 {
-            verdict = .worthIt
-        } else {
-            verdict = .maybe
-        }
-        return GradingAdvice(verdict: verdict, netGain: net, rawValue: raw, gradedValue: graded, cost: cost)
+        if net <= 0 { return GradingAdvice(verdict: .notWorth, netGain: net) }
+        return GradingAdvice(verdict: net >= 25 && graded >= raw * 1.4 ? .worthIt : .maybe, netGain: net)
     }
 
     // MARK: Fahrplan der Sammlung
@@ -409,39 +313,23 @@ enum Valuation {
         var reached: Bool
     }
 
-    /// Stufen der Sammlung in fester Reihenfolge.
     static func milestones(_ cards: [CollectedCard]) -> [Milestone] {
-        let summary = summary(of: cards)
-        let protected = cards.contains { $0.storage != "binder" }
+        let summary = Self.summary(of: cards)
         return [
             Milestone(id: "first", reached: summary.uniqueCount >= 1),
             Milestone(id: "ten", reached: summary.uniqueCount >= 10),
-            Milestone(id: "protect", reached: protected),
-            Milestone(id: "value100", reached: summary.low >= 100),
+            Milestone(id: "protect", reached: cards.contains { $0.storage != "binder" }),
+            Milestone(id: "value100", reached: summary.value >= 100),
             Milestone(id: "fifty", reached: summary.uniqueCount >= 50),
-            Milestone(id: "value500", reached: summary.low >= 500)
+            Milestone(id: "value500", reached: summary.value >= 500)
         ]
     }
 
-    // MARK: Urteil für Laien (Soll V1, V3)
+    // MARK: Einordnung für Laien, nur aus einem belegten Preis
 
     enum Tier: String, Equatable {
-        /// Lohnt sich einzeln zu verkaufen und gut zu schützen.
-        case valuable
-        /// Ein paar Euro: einzeln oder mit ähnlichen Karten.
-        case medium
-        /// Cent-Bereich: lohnt sich nur als Sammlung bzw. Konvolut.
-        case bulk
-
-        var title: String { T("tier.\(rawValue)") }
+        case valuable, medium, bulk
         var tip: String { T("tier.\(rawValue).tip") }
-        var systemImage: String {
-            switch self {
-            case .valuable: return "diamond.fill"
-            case .medium: return "circle.hexagongrid.fill"
-            case .bulk: return "square.stack.3d.down.right.fill"
-            }
-        }
     }
 
     static let valuableFrom: Double = 20
@@ -453,106 +341,30 @@ enum Valuation {
         return .bulk
     }
 
-    // MARK: Album-Seite: einzeln, Paket oder behalten (Soll Kartenwert P7)
+    /// Ohne Preis keine Einordnung: unbekannt heißt nicht wertlos.
+    static func tier(of basis: PriceBasis) -> Tier? { basis.unit.map { tier($0) } }
 
-    /// Was mit einer Karte von der Album-Seite am besten passiert.
-    enum PileAdvice: String, Equatable {
-        case single, bundle, keep
-        var title: String { T("pile.\(rawValue)") }
-    }
-
-    static func pileAdvice(_ value: Double) -> PileAdvice {
-        switch tier(value) {
-        case .valuable: return .single
-        case .medium: return .bundle
-        case .bulk: return .keep
-        }
-    }
-
-    /// Brauchbare weitere Karten (mit Namen), höchster Wert zuerst.
-    static func otherCards(_ analysis: CardAnalysis) -> [OtherCard] {
-        (analysis.otherCards ?? [])
-            .filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty }
-            .sorted { $0.typical > $1.typical }
-    }
-
-    /// Summe der Album-Seite als Spanne: Hauptkarte (falls sie einen Preis hat) plus die günstigen weiteren Karten.
-    /// Weitere Karten ab `proofNeededFrom` sind ohne Beleg und zählen nicht mit (Messlatte Nr. 37).
-    static func pageTotal(main: (low: Double, high: Double)?, others: [OtherCard]) -> (low: Double, high: Double) {
-        let rest = others.filter { $0.typical > 0 && $0.typical < proofNeededFrom }.reduce(0) { $0 + $1.typical }
-        return ((main?.low ?? 0) + rest, (main?.high ?? 0) + rest)
-    }
-
-    /// Fehlen in der Summe der Seite Karten (ohne Beleg, offen oder Wert unklar)?
-    static func pageIsComplete(main: PriceBasis, others: [OtherCard]) -> Bool {
-        main.countsInSum && others.allSatisfy { $0.typical > 0 && $0.typical < proofNeededFrom }
-    }
-
-    // MARK: Ehrlicher Hinweis zum Marktpreis (Soll P2, A13)
-
-    /// Was der Live-Preis genau bedeutet, oder `nil`, wenn er ohne Einschränkung zur Karte passt.
-    static func liveCaveat(for card: CardFacts) -> String? {
+    /// Was am Marktpreis zu dieser Karte nicht genau passt, oder `nil`.
+    static func marketCaveat(card: CardFacts, condition: CardCondition) -> String? {
         var parts: [String] = []
-        if !card.isEnglishPrint { parts.append(T("live.caveat.english")) }
-        if card.gameKind == .yugioh { parts.append(T("live.caveat.prints")) }
+        let language = KWStyle.languageCode(card.language)
+        if !language.isEmpty, language != "EN" { parts.append(T("live.caveat.language")) }
+        if !condition.isLikeNew { parts.append(T("live.caveat.condition")) }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
-    // MARK: Liste der Sammlung (Soll A17, F6)
-
-    /// Sammlung als Tabelle (CSV, Semikolon, für Excel und Numbers). Auch ohne Abo.
-    /// Je Karte Herkunft des Preises: Marktpreis mit Quelle, Stand und Beleg, eigene Angabe, Schätzung als Spanne oder kein Preis.
-    static func csv(_ cards: [CollectedCard]) -> String {
-        func field(_ text: String) -> String {
-            let cleaned = text.replacingOccurrences(of: "\"", with: "\"\"")
-            return cleaned.contains(";") || cleaned.contains("\"") || cleaned.contains("\n") ? "\"\(cleaned)\"" : cleaned
-        }
-        func number(_ value: Double) -> String {
-            String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), value)
-        }
-        let header = [T("csv.name"), T("csv.game"), T("csv.set"), T("csv.number"), T("csv.variant"), T("csv.language"),
-                      T("csv.condition"), T("csv.quantity"), T("csv.valueLow"), T("csv.valueHigh"), T("csv.currency"),
-                      T("csv.basis"), T("csv.source"), T("csv.asOf"), T("csv.proof")]
-        let dateFormat = Date.ISO8601FormatStyle().year().month().day()
-        var lines = [header.joined(separator: ";")]
-        for card in cards {
-            let analysis = card.analysis
-            let priceBasis = basis(of: card)
-            var source = "", asOf = "", proof = ""
-            switch priceBasis {
-            case .market(_, let quote):
-                source = quote.source
-                asOf = quote.fetchedAt.formatted(dateFormat)
-                proof = quote.link?.absoluteString ?? ""
-            case .own(_, let date):
-                asOf = date.formatted(dateFormat)
-            case .estimate:
-                source = T("csv.estimate")
-            case .unverified:
-                proof = analysis.flatMap { soldItemsURL($0)?.absoluteString } ?? ""
-            case .open:
-                break
-            }
-            let range = priceBasis.range
-            let row = [
-                card.name, card.gameKind.title, card.setName, card.number,
-                analysis?.card.variant ?? "", analysis?.card.language ?? "",
-                analysis?.condition.short ?? "", String(max(card.quantity, 1)),
-                range.map { number($0.low) } ?? "", range.map { number($0.high) } ?? "",
-                currency(of: card), priceBasis.kindTitle, source, asOf, proof
-            ]
-            lines.append(row.map(field).joined(separator: ";"))
-        }
-        return lines.joined(separator: "\n")
+    /// Weitere Karten auf demselben Foto (mit Namen).
+    static func otherCards(_ analysis: CardAnalysis) -> [OtherCard] {
+        (analysis.otherCards ?? []).filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty }
     }
 
-    // MARK: Einzel-Inserat (Gutachten Nr. 8, Muster Wiederwert)
+    // MARK: Einzel-Inserat
 
-    /// Text für eine einzelne Karte, nur aus bestätigten Angaben. Ein Preis steht nur drin, wenn er belegt ist.
+    /// Text für eine einzelne Karte, nur aus bestätigten Angaben. Ein Preis steht nur drin, wenn der Nutzer ihn einträgt.
     static func singleListing(_ card: CollectedCard, askingPrice: Double? = nil) -> (title: String, text: String) {
         guard let analysis = card.analysis else { return (card.name, card.name) }
         let facts = analysis.card
-        let title = [facts.name, facts.setName, facts.number.isEmpty ? "" : "#\(facts.number)", facts.variant, facts.language]
+        let title = [facts.name, facts.setName, facts.number, facts.variant, facts.language]
             .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " · ")
         var lines = [title]
         lines.append(T("listing.condition", analysis.condition.title, analysis.condition.short))
@@ -562,7 +374,7 @@ enum Valuation {
         if card.quantity > 1 { lines.append(T("listing.quantity", card.quantity)) }
         if card.storage != "binder" { lines.append(T("listing.storage", T("storage.\(card.storage)"))) }
         if let askingPrice, askingPrice > 0 {
-            lines.append(T("listing.price", valueText(askingPrice, currency: currency(of: card))))
+            lines.append(T("listing.price", valueText(askingPrice, currency: card.currencyCode)))
         }
         lines.append(T("listing.photos"))
         lines.append(T("listing.private"))
@@ -571,30 +383,26 @@ enum Valuation {
 
     /// Vorschlag für den Preis im Inserat: nur aus einem belegten Preis.
     static func suggestedAskingPrice(_ card: CollectedCard) -> Double? {
-        switch basis(of: card) {
-        case .market(let unit, _), .own(let unit, _): return unit > 0 ? (unit * 100).rounded() / 100 : nil
-        default: return nil
-        }
+        card.priceBasis.unit.map { ($0 * 100).rounded() / 100 }
     }
 
-    // MARK: Paket-Inserat (Vorlagen-Blatt Nr. 28: Kleinkram als Sammlung verkaufen)
+    // MARK: Paket-Inserat
 
-    /// Karten fürs Paket: die im Cent-Bereich, sonst alle.
+    /// Karten fürs Paket: die der Nutzer zum Verkaufen markiert hat, sonst die mit belegtem Preis im Cent-Bereich.
+    /// Karten ohne Preis kommen nie von selbst hinein, sie könnten wertvoll sein.
     static func bundleCards(_ cards: [CollectedCard]) -> [CollectedCard] {
-        let bulk = cards.filter { basis(of: $0) != .open && tier(rankValue(of: $0)) == .bulk }
-        return bulk.isEmpty ? cards : bulk
+        let offered = cards.filter { $0.forTrade && $0.identityConfirmed }
+        return offered.isEmpty ? cards.filter { tier(of: $0.priceBasis) == .bulk } : offered
     }
 
-    /// Kurzer, ehrlicher Text für ein Paket aus den Karten im Cent-Bereich (sonst aus allen), ohne Preisversprechen.
-    static func bundleListing(_ cards: [CollectedCard]) -> String {
-        let chosen = bundleCards(cards)
-        let count = chosen.reduce(0) { $0 + max(1, $1.quantity) }
+    /// Kurzer Text für ein Paket, ohne Preisversprechen.
+    static func bundleListing(_ chosen: [CollectedCard]) -> String {
+        let count = chosen.reduce(0) { $0 + $1.pieces }
         let games = Array(Set(chosen.map { $0.gameKind.title })).sorted().joined(separator: ", ")
-        let names = chosen.sorted { rankValue(of: $0) > rankValue(of: $1) }.prefix(5).map(\.name).filter { !$0.isEmpty }
-        var lines = [T("bundle.title", count, games)]
+        let names = chosen.map(\.name).filter { !$0.isEmpty }.prefix(5)
+        var lines = [TN("bundle.title", count, count, games)]
         if !names.isEmpty { lines.append(T("bundle.includes", names.joined(separator: ", "))) }
         lines.append(T("bundle.condition"))
         return lines.joined(separator: "\n\n")
     }
 }
-

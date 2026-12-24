@@ -2,310 +2,214 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite (Blindtest Claude Runde 4 Nr. 8, Runde 5 Nr. 7–8): großer Systemtitel, Wert-Etikett mit der Spanne, eine
-/// Aktionskarte mit dem Umschalter Karte · Münze oben, „Karte fotografieren“ (Foto-Hinweis und Gratis-Zähler darin, darunter
-/// die Zeile „Zustand schätzen ›“), dann „Zuletzt bestimmt“ mit Vorschaubildern (bis zu fünf Einträge).
+/// Start: was die Sammlung nach belegten Preisen wert ist, die drei wertvollsten Karten, genau ein nächster Schritt und die
+/// letzten Stücke.
 struct StartView: View {
     @Environment(CoreServices.self) private var core
+    @Environment(\.modelContext) private var context
     @Query(sort: \CollectedCard.createdAt, order: .reverse) private var cards: [CollectedCard]
     @Query(sort: \CollectedCoin.createdAt, order: .reverse) private var coins: [CollectedCoin]
-    @AppStorage(ItemKind.storageKey) private var kindRaw = ItemKind.card.rawValue
+    @State private var refreshing = false
+    @State private var showLookup = false
 
-    /// Öffnet die Kamera; `focusCondition`: Ablauf „Zustand schätzen“.
-    let onScan: (ItemKind, Bool) -> Void
+    let onScan: () -> Void
     let onOpenCollection: () -> Void
-
-    private var kind: Binding<ItemKind> {
-        Binding(get: { ItemKind(rawValue: kindRaw) ?? .card }, set: { kindRaw = $0.rawValue })
-    }
-
-    private var summary: Valuation.Summary { Valuation.summary(of: cards) }
-    private var coinRange: (low: Double, high: Double) { CoinValuation.range(of: coins) }
-    private var totalLow: Double { summary.low + coinRange.low }
-    private var totalHigh: Double { summary.high + coinRange.high }
-    private var pieces: Int { summary.cardCount + CoinValuation.count(of: coins) }
-    private var folders: Int { Set(cards.map(\.game)).count + (coins.isEmpty ? 0 : 1) }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    valueLabel
-                    // Eine Aktionskarte statt loser Kleinzeilen (Blindtest Claude Runde 4, Start Nr. 1).
-                    actionCard
-                    recent
+                VStack(alignment: .leading, spacing: 24) {
+                    if cards.isEmpty && coins.isEmpty {
+                        empty
+                    } else {
+                        hero
+                        if !fanCards.isEmpty { fan }
+                        nextStep
+                        recent
+                    }
+                    freeLine
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
+                .foregroundStyle(KWStyle.fg)
+                .padding(.horizontal, 20)
+                .padding(.top, 24)
                 .padding(.bottom, 24)
             }
             .kwScreen()
-            // Großer Systemtitel wie auf Sammlung, Wert und Profil: gleicher Abstand oben auf allen Hauptseiten
-            // (Blindtest Claude Runde 5 Nr. 7).
-            .navigationTitle(T("start.title"))
+            .kwClockStrip()
+            .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: $showLookup) { PriceLookupView() }
         }
     }
 
-    /// Wert-Etikett: Sammlung · Stücke · Ordner, Spanne in Titelschrift (Messlatte Nr. 38: immer Spanne), ohne Wertband
-    /// (Blindtest Claude Runde 3 Nr. 7). Antippen öffnet die Sammlung.
-    private var valueLabel: some View {
-        Button(action: onOpenCollection) {
-            KWLabel {
-                VStack(alignment: .leading, spacing: 8) {
-                    // Mit Münzen steht da, dass die Zahl Karten und Münzen zusammen meint; Sammlung und Wert zeigen nur
-                    // Karten und sagen das ebenso (Blindtest Claude Runde 4 Nr. 4).
-                    KWLabelHead(text: coins.isEmpty ? T("start.label.head", pieces, folders) : T("start.label.head.both", pieces, folders))
-                    if pieces > 0 {
-                        Text(Valuation.coarseRangeText(totalLow, totalHigh))
-                            .font(KWStyle.number(44))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                    } else {
-                        Text(T("start.empty.title"))
-                            .font(KWStyle.headBold(22, relativeTo: .title2))
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(T("start.empty"))
-                            .font(KWStyle.body(15, relativeTo: .subheadline))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .foregroundStyle(KWStyle.fg)
+    // MARK: Wert
+
+    private var hero: some View {
+        let summary = Valuation.summary(of: Valuation.pieces(cards, coins))
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(T("start.value"))
+                .font(KWStyle.body(16, relativeTo: .body))
+                .foregroundStyle(KWStyle.mute)
+            Text(summary.pricedCount > 0 ? valueText(summary.value, currency: summary.currency) : T("start.noPrice"))
+                .font(summary.pricedCount > 0 ? KWStyle.number(64) : KWStyle.head(34, relativeTo: .largeTitle))
+                .lineLimit(summary.pricedCount > 0 ? 1 : 2)
+                .minimumScaleFactor(0.5)
+            Text(T("start.priced", summary.pricedCount, summary.pieceCount))
+                .font(KWStyle.body(16, relativeTo: .body))
+                .foregroundStyle(KWStyle.mute)
+            if summary.foreignCount > 0 {
+                Text(TN("value.foreign", summary.foreignCount))
+                    .font(KWStyle.body(14, relativeTo: .subheadline))
+                    .foregroundStyle(KWStyle.mute)
             }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Die drei wertvollsten Karten, ohne Preise die drei neuesten.
+    private var fanCards: [CollectedCard] {
+        let top = Valuation.topCards(cards)
+        return top.isEmpty ? Array(cards.prefix(3)) : top
+    }
+
+    private var fan: some View {
+        let shown = fanCards
+        return Button(action: onOpenCollection) {
+            ZStack {
+                ForEach(Array(shown.enumerated()).reversed(), id: \.element.id) { index, card in
+                    // Die erste liegt vorn in der Mitte, die anderen links und rechts dahinter.
+                    let side: Double = index == 0 ? 0 : (index == 1 ? -1 : 1)
+                    CardThumb(data: card.photo, name: card.name, width: 180 * cardAspect)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 180 * cardAspect * 0.05, style: .continuous).strokeBorder(KWStyle.bg, lineWidth: 1.5)
+                        }
+                        .rotationEffect(.degrees(side * 9), anchor: .bottom)
+                        .offset(x: side * 82, y: side == 0 ? 0 : 8)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 204)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(T("start.glance.a11y", pieces, folders))
-        .accessibilityValue(pieces > 0 ? Valuation.coarseRangeText(totalLow, totalHigh) : "")
+        .accessibilityLabel(T("start.openCollection"))
     }
 
-    /// Aktionskarte (Blindtest Claude Runde 4, Start Nr. 1): Kamerakreis 44 pt, „Karte fotografieren“ bzw. „Münze
-    /// fotografieren“ mit Foto-Hinweis, Gratis-Zähler als kleine Pille, Pfeil; darunter eine Zeile „Zustand schätzen ›“.
-    /// Beide Zeilen fast schwarz, kein Akzent-Link.
-    private var actionCard: some View {
-        let isCard = kind.wrappedValue == .card
-        return VStack(alignment: .leading, spacing: 0) {
-            // Umschalter Karte · Münze oben in der Kamera-Karte: er bestimmt nur, was fotografiert wird
-            // (Blindtest Claude Runde 5, Start Nr. 1; die Wertkarte darüber zeigt beides).
-            KWSegmented(options: ItemKind.allCases.map { (value: $0, title: $0.title) }, selection: kind)
-                .padding(.horizontal, 12)
-                .padding(.top, 12)
-            Button {
-                Haptics.tap()
-                onScan(kind.wrappedValue, false)
-            } label: {
-                HStack(alignment: .center, spacing: 14) {
-                    // Kein zweiter schwarzer Kamera-Kreis neben dem Kamera-Knopf der Menüleiste (Blindtest Claude Runde 6,
-                    // Start Nr. 1): ein kleiner Umriss der Karte bzw. Münze im Akzent auf heller Akzent-Fläche.
-                    Group {
-                        if isCard {
-                            Image(systemName: "rectangle.portrait")
-                                .font(.system(size: 20, weight: .medium))
-                                .foregroundStyle(KWStyle.ac)
-                        } else {
-                            CoinSymbol(size: 22, color: KWStyle.ac)
-                        }
+    // MARK: Nächster Schritt
+
+    /// Höchstens ein Vorschlag: bestätigen, Preis nachtragen, schützen oder Marktpreise auffrischen.
+    @ViewBuilder
+    private var nextStep: some View {
+        if let card = cards.first(where: { !$0.identityConfirmed }) {
+            NavigationLink { CardDetailView(card: card) } label: { step(T("next.confirm.title", card.name), T("next.confirm.body")) }
+                .buttonStyle(.plain)
+        } else if let coin = coins.first(where: { !$0.identityConfirmed }) {
+            NavigationLink { CoinDetailView(coin: coin) } label: { step(T("next.confirm.title", coin.name), T("next.confirm.body")) }
+                .buttonStyle(.plain)
+        } else if let card = cards.first(where: { !$0.priceBasis.isProven && Valuation.deservesLook($0.analysis) }) {
+            NavigationLink { CardDetailView(card: card) } label: { step(T("next.price.title", card.name), T("next.price.body")) }
+                .buttonStyle(.plain)
+        } else if let card = Valuation.unprotectedValuable(cards) {
+            NavigationLink { CardDetailView(card: card) } label: { step(T("next.protect.title", card.name), T("next.protect.body")) }
+                .buttonStyle(.plain)
+        } else {
+            let stale = Valuation.needsPriceCheck(cards)
+            if !stale.isEmpty {
+                Button {
+                    Task {
+                        refreshing = true
+                        _ = await PriceRefresher.refreshAll(stale, context: context)
+                        refreshing = false
                     }
-                    .frame(width: 44, height: 44)
-                    .background(KWStyle.acTint, in: Circle())
-                    .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(isCard ? T("start.action.card") : T("start.action.coin"))
-                            .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(isCard ? T("start.hint.card") : T("start.hint.coin"))
-                            .font(KWStyle.body(14, relativeTo: .subheadline))
-                            .foregroundStyle(KWStyle.mute)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        freePill
-                    }
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(KWStyle.mute)
-                        .accessibilityHidden(true)
+                } label: {
+                    step(TN("next.refresh.title", stale.count), T("next.refresh.body"), isBusy: refreshing)
                 }
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                .disabled(refreshing)
             }
-            .buttonStyle(.plain)
-            KWHairline()
-                .padding(.leading, 74)
-            Button {
-                Haptics.tap()
-                onScan(kind.wrappedValue, true)
-            } label: {
-                // Zweite Zeile mit Unterzeile statt verwaistem Text (Blindtest Claude Runde 6, Start Nr. 3).
-                HStack(spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("start.condition"))
-                            .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
-                        Text(T("start.condition.sub"))
-                            .font(KWStyle.body(13, relativeTo: .footnote))
-                            .foregroundStyle(KWStyle.mute)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(KWStyle.mute)
-                        .accessibilityHidden(true)
-                }
-                .padding(.leading, 74)
-                .padding(.trailing, 16)
-                .padding(.vertical, 10)
-                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                .contentShape(Rectangle())
+        }
+    }
+
+    private func step(_ title: String, _ detail: String, isBusy: Bool = false) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
+                Text(detail).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
             }
-            .buttonStyle(.plain)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if isBusy {
+                ProgressView()
+            } else {
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(KWStyle.mute).accessibilityHidden(true)
+            }
         }
         .foregroundStyle(KWStyle.fg)
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .kwCard()
+        .contentShape(Rectangle())
     }
 
-    /// Gratis-Zähler als kleine Pille in der Aktionskarte: helle Akzent-Fläche, Akzent-Schrift (Blindtest Claude Runde 5
-    /// Nr. 2: Fortschritt ist eine feste Aufgabe des Akzents); mit Abo keiner.
+    // MARK: Zuletzt
+
+    private struct Recent: Identifiable {
+        let id: UUID
+        let date: Date
+        var card: CollectedCard?
+        var coin: CollectedCoin?
+    }
+
+    private var recentItems: [Recent] {
+        let all: [Recent] = cards.prefix(4).map { Recent(id: $0.id, date: $0.createdAt, card: $0) }
+            + coins.prefix(4).map { Recent(id: $0.id, date: $0.createdAt, coin: $0) }
+        return Array(all.sorted { $0.date > $1.date }.prefix(4))
+    }
+
+    private var recent: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            KWSectionTitle(T("start.recent"))
+            ForEach(recentItems) { item in
+                if let card = item.card {
+                    NavigationLink { CardDetailView(card: card) } label: { PieceRow(card: card) }.buttonStyle(.plain)
+                } else if let coin = item.coin {
+                    NavigationLink { CoinDetailView(coin: coin) } label: { PieceRow(coin: coin) }.buttonStyle(.plain)
+                }
+                KWHairline()
+            }
+        }
+    }
+
+    // MARK: Leer und Gratis-Zähler
+
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            Text(T("start.empty.title")).font(KWStyle.head(32, relativeTo: .largeTitle)).accessibilityAddTraits(.isHeader)
+            Text(T("start.empty")).font(KWStyle.body(17, relativeTo: .body)).foregroundStyle(KWStyle.mute)
+            HStack(spacing: 10) {
+                ForEach(0..<3, id: \.self) { _ in
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .strokeBorder(KWStyle.pocket, lineWidth: 1.5)
+                        .aspectRatio(cardAspect, contentMode: .fit)
+                }
+            }
+            .accessibilityHidden(true)
+            Button(T("start.scan"), action: onScan).buttonStyle(.kwFilled)
+            Button(T("lookup.button")) { showLookup = true }.buttonStyle(.kwOutline)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
     @ViewBuilder
-    private var freePill: some View {
+    private var freeLine: some View {
         if !core.purchases.hasAccess {
             let left = core.gate.freeScansLeft
-            let total = core.gate.freeScans
-            Text(left > 0 ? T("start.free", left, total) : T("start.free.none"))
-                .font(KWStyle.body(12, weight: .semibold, relativeTo: .caption))
-                .foregroundStyle(KWStyle.ac)
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(KWStyle.acTint, in: Capsule())
-                .padding(.top, 2)
-        }
-    }
-
-    // MARK: Zuletzt bestimmt
-
-    private struct RecentItem: Identifiable {
-        let id: String
-        let date: Date
-        let title: String
-        let detail: String
-        let price: String
-        /// Hat eine Zahl (belegt oder geschätzt); „noch ohne Preis“ und „offen“ bleiben grau.
-        let hasPrice: Bool
-        let card: CollectedCard?
-        let isCoin: Bool
-        let photo: Data?
-        let game: CardGame
-    }
-
-    private var recentItems: [RecentItem] {
-        let cardItems: [RecentItem] = cards.prefix(Self.recentLimit).map { card in
-            let basis = Valuation.basis(of: card)
-            let price: String
-            switch basis {
-            case .unverified: price = T("tag.unverified")
-            case .open: price = T("tag.open")
-            default: price = Valuation.listPriceText(basis, currency: Valuation.currency(of: card))
-            }
-            let language = card.analysis?.card.language ?? ""
-            let detail = [card.setName, card.number, language].filter { !$0.isEmpty }.joined(separator: " · ")
-            return RecentItem(id: "card-\(card.id.uuidString)", date: card.createdAt, title: card.name, detail: detail,
-                              price: price, hasPrice: basis.countsInSum, card: card, isCoin: false,
-                              photo: card.photo, game: card.gameKind)
-        }
-        let coinItems: [RecentItem] = coins.prefix(Self.recentLimit).map { coin in
-            let analysis = coin.analysis
-            var price = T("basis.open")
-            var hasPrice = false
-            if coin.identityConfirmed, let analysis {
-                hasPrice = true
-                let estimate = analysis.price.normalized
-                price = Valuation.listSumText(low: estimate.low, high: estimate.high, currency: estimate.currency)
-            }
-            let detail = analysis?.coin.issueLine ?? coin.country
-            return RecentItem(id: "coin-\(coin.id.uuidString)", date: coin.createdAt, title: coin.name, detail: detail,
-                              price: price, hasPrice: hasPrice, card: nil, isCoin: true,
-                              photo: coin.photo, game: .other)
-        }
-        return Array((cardItems + coinItems).sorted { $0.date > $1.date }.prefix(Self.recentLimit))
-    }
-
-    /// Bis zu fünf Einträge, damit unten kein leerer Bereich bleibt (Blindtest Claude Runde 4, Start Nr. 4).
-    private static let recentLimit = 5
-
-    @ViewBuilder
-    private var recent: some View {
-        let items = recentItems
-        if !items.isEmpty {
-            VStack(alignment: .leading, spacing: 0) {
-                KWSectionTitle(T("start.recent"))
-                ForEach(items) { item in
-                    NavigationLink {
-                        if let card = item.card {
-                            CardDetailView(card: card)
-                        } else {
-                            CoinListView()
-                        }
-                    } label: {
-                        recentRow(item)
-                    }
-                    .buttonStyle(.plain)
-                    Rectangle().fill(KWStyle.line).frame(height: KWStyle.hairline)
-                }
-            }
-        }
-    }
-
-    /// Zeile 64 pt: Vorschaubild links (Karte 40 × 56 pt, Münze Kreis 44 pt; ohne Foto Platzhalter), Name und Angaben,
-    /// rechts der Preis 17 pt halbfett, immer fast schwarz, Schätzung mit „ca.“ (Blindtest Claude Runde 5 Nr. 5).
-    private func recentRow(_ item: RecentItem) -> some View {
-        HStack(alignment: .center, spacing: 12) {
-            recentThumb(item)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(item.title)
-                    .font(KWStyle.body(16, weight: .semibold, relativeTo: .headline))
-                    .lineLimit(2)
-                if !item.detail.isEmpty {
-                    Text(item.detail)
-                        .font(KWStyle.body(13, relativeTo: .footnote))
-                        .foregroundStyle(KWStyle.mute)
-                        .lineLimit(2)
-                }
-            }
-            Spacer(minLength: 8)
-            // Nur der Preis, ohne Urteil-Kapsel daneben (Blindtest Claude Runde 3 Nr. 2: sie wiederholte den Preis).
-            // Alle Preise gleich dunkel; Schätzungen tragen „ca.“ (Blindtest Claude Runde 5 Nr. 5).
-            Text(item.price)
-                .font(KWStyle.price(16, relativeTo: .headline))
-                .foregroundStyle(item.hasPrice ? KWStyle.fg : KWStyle.mute)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        }
-        .foregroundStyle(KWStyle.fg)
-        .frame(minHeight: 64)
-        .padding(.vertical, 6)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-
-    @ViewBuilder
-    private func recentThumb(_ item: RecentItem) -> some View {
-        if item.isCoin {
-            Group {
-                if let data = item.photo, let image = UIImage(data: data) {
-                    Image(uiImage: image).resizable().scaledToFill()
-                } else {
-                    CoinSymbol(size: 24).frame(maxWidth: .infinity, maxHeight: .infinity).background(KWStyle.soft)
-                }
-            }
-            .frame(width: 44, height: 44)
-            .clipShape(Circle())
-            .accessibilityHidden(true)
-        } else {
-            CardThumb(data: item.photo, game: item.game, name: item.title, width: 40)
-                .frame(width: 44)
+            Text(left > 0 ? TN("start.free", left) : T("start.free.none"))
+                .font(KWStyle.body(14, relativeTo: .footnote))
+                .foregroundStyle(KWStyle.mute)
+                .frame(maxWidth: .infinity)
+                .multilineTextAlignment(.center)
         }
     }
 }

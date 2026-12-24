@@ -1,5 +1,10 @@
 # Valtago: Texte der Store-Bilder (Entwurf, 16.12.2026)
 
+> **Stand 24.12.2026 (gilt vor allem Älteren in dieser Datei):** Die Bilder in diesem Ordner zeigen das alte Aussehen und alte Beträge. Nicht verwenden, neu aufnehmen.
+> Preise gibt es nur noch als Marktpreis mit Quelle, Datum und Link oder als eigene Eingabe mit Datum, sonst „Preis unbekannt“.
+> KI-Spannen, Urteil-Stempel, Neubewertung nach Korrektur und Zustands-Faktoren sind entfernt. Verbindlich sind `APP.md` (Preisregel,
+> Abstand zu Wiederwert, Fundwert, Habgut, Datenblatt) und `STORE.md`.
+
 Bilder: `store/<sprache>/1.jpg` bis `4.jpg`, 1290 × 2796 (iPhone 6,9 Zoll). Nichts eingereicht.
 Bild 1 = Start, 2 = Ergebnis Karte, 3 = Ergebnis Münze, 4 = Wert. Das blau hervorgehobene Wort steht in *Sternchen*.
 Regeln wie in `STORE.md`: keine Genauigkeits-Versprechen, keine Spiel- oder Markennamen.

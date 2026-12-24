@@ -1,10 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// Marktpreis gratis von Hand nachsehen: Name, Set, Nummer. Ohne Foto, ohne KI, ohne Abo.
-/// Grund: Scryfall erlaubt keine Bezahlschranke vor seinen Daten (SOLL 7c); gilt hier für alle drei Datenbanken.
+/// Marktpreis gratis von Hand nachsehen: ohne Foto, ohne KI, ohne Abo (Scryfall erlaubt keine Bezahlschranke vor seinen
+/// Daten; das gilt hier für alle drei Datenbanken).
 struct PriceLookupView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
 
     @State private var game: CardGame = .magic
@@ -12,20 +11,25 @@ struct PriceLookupView: View {
     @State private var setCode = ""
     @State private var number = ""
     @State private var foil = false
-    @State private var loading = false
-    @State private var quote: LiveQuote?
-    @State private var searched = false
+    @State private var isLoading = false
+    @State private var outcome: Outcome?
+
+    enum Outcome: Equatable {
+        case found(LiveQuote)
+        case nothing
+    }
 
     static let games: [CardGame] = [.magic, .pokemon, .yugioh]
 
-    /// Angaben als Kartendaten für die Abfrage (englischer Name, wie in den Datenbanken).
+    /// Angaben als Kartendaten für die Abfrage. Der Name gilt als englischer Name, wie in den Datenbanken.
     static func facts(game: CardGame, name: String, setCode: String, number: String, foil: Bool) -> CardFacts {
-        let trimmed = name.trimmingCharacters(in: .whitespaces)
-        return CardFacts(name: trimmed, nameEn: trimmed, game: game.rawValue, setName: "", setCode: setCode.trimmingCharacters(in: .whitespaces),
-                         number: number.trimmingCharacters(in: .whitespaces), rarity: "", variant: foil ? "Foil" : "", language: "English", year: "")
+        func clean(_ text: String) -> String { text.trimmingCharacters(in: .whitespaces) }
+        return CardFacts(name: clean(name), nameEn: clean(name), game: game.rawValue, setName: "",
+                         setCode: game == .magic ? clean(setCode) : "", number: clean(number), rarity: "",
+                         variant: foil && game != .yugioh ? "Foil" : "", language: "English", year: "")
     }
 
-    private var canSearch: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty && !loading }
+    private var facts: CardFacts { Self.facts(game: game, name: name, setCode: setCode, number: number, foil: foil) }
 
     var body: some View {
         NavigationStack {
@@ -37,14 +41,15 @@ struct PriceLookupView: View {
                     TextField(T("lookup.name"), text: $name)
                         .textInputAutocapitalization(.words)
                         .autocorrectionDisabled()
-                    if game != .yugioh {
+                    if game == .magic {
                         TextField(T("lookup.set"), text: $setCode)
                             .textInputAutocapitalization(.characters)
                             .autocorrectionDisabled()
-                        TextField(T("lookup.number"), text: $number)
-                            .autocorrectionDisabled()
-                        Toggle(T("lookup.foil"), isOn: $foil)
                     }
+                    TextField(T("lookup.number.\(game.rawValue)"), text: $number)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                    if game != .yugioh { Toggle(T("lookup.foil"), isOn: $foil).tint(KWStyle.ac) }
                 } footer: {
                     Text(T("lookup.footer"))
                 }
@@ -53,21 +58,23 @@ struct PriceLookupView: View {
                         Task { await search() }
                     } label: {
                         HStack {
-                            Text(T("lookup.search")).font(theme.font(.body, weight: .semibold))
+                            Text(T("lookup.search")).fontWeight(.semibold)
                             Spacer()
-                            if loading { ProgressView() }
+                            if isLoading { ProgressView() }
                         }
                     }
-                    .disabled(!canSearch)
+                    .tint(KWStyle.ac)
+                    .disabled(facts.name.isEmpty || isLoading)
                 }
-                if searched && !loading {
+                if let outcome {
                     Section {
-                        LivePriceRow(quote: quote, isLoading: false, isSupported: true)
-                        if quote != nil, let caveat = Valuation.liveCaveat(for: Self.facts(game: game, name: name, setCode: setCode, number: number, foil: foil)) {
-                            Text(caveat).font(theme.font(.caption)).foregroundStyle(.secondary)
-                        }
-                        if quote == nil {
-                            Text(T("lookup.none")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        switch outcome {
+                        case .found(let quote):
+                            PriceBlock(basis: .market(unit: quote.trend, quote: quote), currency: quote.currency, soldURL: nil,
+                                       caveat: T("lookup.caveat"))
+                                .padding(.vertical, 6)
+                        case .nothing:
+                            Text(T("lookup.none")).font(.subheadline).foregroundStyle(KWStyle.mute)
                         }
                     }
                 }
@@ -77,15 +84,22 @@ struct PriceLookupView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
             }
-            .onChange(of: game) { _, _ in searched = false; quote = nil }
+            // Ein Preis gilt nur für die Angaben, mit denen gefragt wurde.
+            .onChange(of: facts) { _, _ in outcome = nil }
         }
     }
 
     private func search() async {
-        loading = true
-        quote = await LivePrices.fetch(for: Self.facts(game: game, name: name, setCode: setCode, number: number, foil: foil), currency: "EUR")
-        loading = false
-        searched = true
-        if quote != nil { Haptics.success() }
+        let asked = facts
+        isLoading = true
+        let quote = await LivePrices.fetch(for: asked, currency: "EUR")
+        isLoading = false
+        guard asked == facts else { return }
+        if let quote {
+            outcome = .found(quote)
+            Haptics.success()
+        } else {
+            outcome = .nothing
+        }
     }
 }

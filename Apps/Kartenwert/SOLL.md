@@ -1,5 +1,10 @@
 # Soll-Konzept: Kartenwert
 
+> **Stand 24.12.2026 (gilt vor allem Älteren in dieser Datei):** Die Punkte mit „Spanne“, „KI-Schätzung“ und „Kleinkram“ sind überholt.
+> Preise gibt es nur noch als Marktpreis mit Quelle, Datum und Link oder als eigene Eingabe mit Datum, sonst „Preis unbekannt“.
+> KI-Spannen, Urteil-Stempel, Neubewertung nach Korrektur und Zustands-Faktoren sind entfernt. Verbindlich sind `APP.md` (Preisregel,
+> Abstand zu Wiederwert, Fundwert, Habgut, Datenblatt) und `STORE.md`.
+
 Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 57 von 100 (A 21,9 + B 12,5 + Soll 22,5) · Runde 1 (vorläufig, laut Code): 81 von 100
 
 ## Geprüft (unabhängige Gegenprüfung)

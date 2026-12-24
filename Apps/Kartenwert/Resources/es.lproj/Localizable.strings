@@ -1,522 +1,496 @@
-"common.close" = "Cerrar";
-"common.done" = "Listo";
-"tab.binder" = "Colección";
-"tab.value" = "Valor";
-"tab.profile" = "Perfil";
-"scan.button" = "Escanear carta";
-"scan.title" = "Fotografía tu carta";
-"scan.tip.1" = "Pon la carta plana sobre una superficie oscura y lisa.";
-"scan.tip.2" = "Sácala de la funda si puedes: las fundas reflejan la luz.";
-"scan.tip.3" = "El nombre y el número de abajo deben verse nítidos.";
-"scan.step.1" = "Leyendo nombre y expansión …";
-"scan.step.2" = "Revisando esquinas, bordes y superficie …";
-"scan.step.3" = "Estimando el valor …";
-"scan.step.4" = "Calculando si compensa gradearla …";
-"scan.describe" = "Opcional: idioma, edición o algo especial (p. ej. «1.ª edición, español»)";
-"scan.extra.back" = "Reverso";
-"scan.extra.back.hint" = "El reverso muestra muy bien los bordes y las esquinas.";
-"scan.extra.corners" = "Primer plano";
-"scan.extra.corners.hint" = "Una esquina, un arañazo o un doblez de cerca: así el estado es más preciso.";
-"q.welcome.title" = "¿Cuánto vale tu carta?";
-"q.welcome.sub" = "Fotografía una carta coleccionable: ves qué carta es, y un precio solo con su fuente. Sin prueba, te mostramos ventas reales.";
-"q.collects.title" = "¿Qué coleccionas?";
-"q.collects.sub" = "Elige todas las que quieras.";
-"q.collects.game" = "Cartas de juego";
-"q.collects.sports" = "Cartas deportivas";
-"q.collects.vintage" = "Cartas antiguas";
-"q.collects.mixed" = "Un poco de todo";
-"q.goal.title" = "¿Qué planes tienes?";
-"q.goal.sub" = "Los consejos y recomendaciones se adaptan a tu respuesta.";
-"q.goal.value" = "Saber el valor";
-"q.goal.value.sub" = "Controlar mi colección";
-"q.goal.sell" = "Cambiar y vender";
-"q.goal.sell.sub" = "Encontrar precios justos";
-"q.goal.grade" = "Encontrar joyas";
-"q.goal.grade.sub" = "¿Compensa gradearla?";
-"q.finish" = "Escanear mi primera carta";
-"result.none.title" = "No se ha reconocido ninguna carta coleccionable";
-"result.none.body" = "Pon una sola carta plana y fotografía el anverso.";
-"result.none.free" = "Este intento no cuenta como análisis.";
-"result.none.retake" = "Hacer otra foto";
-"result.condition" = "Estado";
-"result.markets" = "¿Dónde venderla?";
-"result.care" = "Para que conserve su valor";
-"result.authenticity" = "Comprobar autenticidad";
-"result.authenticity.body" = "Algo parece inusual. Compara la carta con un ejemplar auténtico conocido antes de comprarla o venderla.";
-"result.disclaimer" = "Todos los valores son estimaciones sin garantía. El estado se juzga por la foto; las tiendas lo revisan más a fondo.";
-"result.quantity" = "Copias: %d";
-"result.add" = "Añadir a la colección";
-"result.added" = "%d× guardada(s) en tu carpeta";
-"result.open" = "Ver";
-"result.next" = "Siguiente carta";
-"live.loading" = "Obteniendo el precio de mercado actual …";
-"live.trend" = "Precio de mercado (tendencia): %@";
-"live.source" = "%1$@ · %2$@";
-"live.none" = "No se ha encontrado un precio de mercado actual";
-"live.unsupported" = "No hay precio en directo para esta carta";
-"live.estimateOnly" = "El valor se basa en la estimación.";
-"live.proof" = "Ver el precio en %@";
-"live.refresh" = "Actualizar precio de mercado";
-"cond.centering" = "Centrado";
-"cond.corners" = "Esquinas";
-"cond.edges" = "Bordes";
-"cond.surface" = "Superficie";
-"cond.a11y" = "%1$@: %2$d de 10";
-"cond.photoNote" = "Juzgado por la foto. Los arañazos pequeños a menudo solo se ven con luz.";
-"grade.mint" = "Mint";
-"grade.mint.short" = "MT";
-"grade.near_mint" = "Near Mint (casi nueva)";
-"grade.near_mint.short" = "NM";
-"grade.excellent" = "Excellent (muy buena)";
-"grade.excellent.short" = "EX";
-"grade.good" = "Good (buena)";
-"grade.good.short" = "GD";
-"grade.light_played" = "Light Played (poco jugada)";
-"grade.light_played.short" = "LP";
-"grade.played" = "Played (jugada)";
-"grade.played.short" = "PL";
-"grade.poor" = "Poor (muy jugada)";
-"grade.poor.short" = "PO";
-"grading.label" = "Gradeo";
-"grading.worth" = "Probablemente compensa gradearla";
-"grading.maybe" = "Gradearla apenas compensa";
-"grading.not" = "No compensa gradearla";
-"grading.expected" = "Nota esperada";
-"grading.gradedValue" = "Valor con gradeo";
-"grading.raw" = "Valor sin gradear";
-"grading.cost" = "Coste del gradeo";
-"grading.net" = "Ganancia neta";
-"game.sports" = "Carta deportiva";
-"game.other" = "Carta coleccionable";
-"storage.binder" = "Carpeta";
-"storage.sleeve" = "Funda";
-"storage.toploader" = "Toploader";
-"storage.graded" = "Gradeada";
-"binder.search" = "Buscar carta o expansión";
-"binder.search.clear" = "Borrar búsqueda";
-"binder.hero.caption" = "Valor de tu colección";
-"binder.hero.empty" = "Tu carpeta aún está vacía";
-"binder.hero.count" = "%1$ld cartas · %2$d distintas";
-"binder.hero.how" = "¿Cómo se calcula?";
-"binder.empty.title" = "Escanea tu primera carta";
-"binder.empty.body" = "Cada carta llega aquí a tu carpeta con su valor y su estado.";
-"binder.noMatch" = "Ninguna carta coincide con tu búsqueda.";
-"binder.all" = "Todas";
-"binder.sort" = "Ordenar";
-"binder.sort.newest" = "Más recientes primero";
-"binder.sort.value" = "Más valiosas primero";
-"binder.sort.name" = "Por nombre";
-"binder.page" = "Página %d";
-"binder.refreshed" = "%1$d de %2$d precios actualizados";
-"next.label" = "Lo siguiente";
-"next.protect.title" = "Proteger %@";
-"next.protect.body" = "Vale %@ y aún no está protegida. Una funda y un toploader conservan su estado.";
-"next.refresh.title" = "Actualizar %d precios";
-"next.refresh.body" = "Los precios de mercado cambian. Consigue los valores más recientes.";
-"next.more.title" = "Escanea tu siguiente carta";
-"next.more.body" = "Todo está al día y protegido. Sigue ampliando tu colección.";
-"detail.gain" = "unos %@ más de lo que pagaste";
-"detail.loss" = "unos %@ menos de lo que pagaste";
-"detail.mine" = "Mi ejemplar";
-"detail.quantity" = "Copias";
-"detail.paid" = "Pagado por carta";
-"detail.paid.placeholder" = "opcional";
-"detail.storage" = "Dónde la guardas";
-"detail.forTrade" = "Para cambiar o vender";
-"detail.added" = "En tu carpeta desde el %@";
-"detail.favorite" = "Marcar como favorita";
-"detail.unfavorite" = "Quitar de favoritas";
-"detail.more" = "Más";
-"detail.delete" = "Quitar de la carpeta";
-"detail.delete.confirm" = "¿Seguro que quieres quitar esta carta?";
-"detail.broken.title" = "No se puede leer la carta";
-"detail.broken.body" = "Los datos guardados de esta carta están dañados. Simplemente escanéala de nuevo.";
-"value.empty.title" = "Aún no hay valores";
-"value.empty.body" = "Escanea cartas y verás aquí cuánto vale tu colección.";
-"value.total" = "Valor total";
-"value.cards" = "Cartas";
-"value.gain" = "Desde la compra";
-"value.over10" = "Más de 10 €";
-"value.byGame" = "Valor por tipo";
-"value.count" = "%d cartas";
-"value.top" = "Tus cartas más valiosas";
-"value.trade.title" = "%d cartas para cambiar";
-"value.trade.body" = "En total valen %@.";
-"value.roadmap" = "Tu camino de coleccionista";
-"value.badges" = "Insignias";
-"road.first" = "Primera carta en tu carpeta";
-"road.first.d" = "Fotografía una carta y añádela.";
-"road.ten" = "10 cartas distintas";
-"road.ten.d" = "A partir de aquí, el valor total empieza a ser interesante.";
-"road.protect" = "Protege tu mejor carta";
-"road.protect.d" = "Elige funda, toploader o gradeada para una carta.";
-"road.value100" = "Colección de 100 €";
-"road.value100.d" = "Revisa los precios de mercado de vez en cuando, cambian.";
-"road.fifty" = "50 cartas distintas";
-"road.fifty.d" = "Media carpeta llena de cartas registradas.";
-"road.value500" = "Colección de 500 €";
-"road.value500.d" = "Es hora de pensar en gradear tus mejores cartas.";
-"badge.first_card" = "Primera carta";
-"badge.first_card.d" = "Tu primera carta ya está en la carpeta.";
+/* badge */
 "badge.binder_page" = "Página completa";
 "badge.binder_page.d" = "Nueve cartas, una página de carpeta entera.";
 "badge.cards_50" = "Coleccionista";
 "badge.cards_50.d" = "50 cartas distintas registradas.";
+"badge.first_card" = "Primera pieza";
+"badge.first_card.d" = "La primera pieza está en tu colección.";
+"badge.gem" = "Tesoro";
+"badge.gem.d" = "Una carta vale 50 o más según un precio conocido.";
 "badge.protected" = "Bien protegida";
 "badge.protected.d" = "Una carta está a salvo en una funda o un toploader.";
-"badge.gem" = "Tesoro";
-"badge.gem.d" = "Una carta vale 50 € o más.";
-"badge.value_100" = "Colección de 100 €";
-"badge.value_100.d" = "Tu colección vale 100 €.";
-"badge.value_500" = "Colección de 500 €";
-"badge.value_500.d" = "Tu colección vale 500 €.";
 "badge.two_games" = "Versátil";
 "badge.two_games.d" = "Cartas de dos tipos distintos.";
-"paywall.headline" = "Escanea toda tu colección";
-"paywall.sub" = "Escanea sin límites. La carpeta, los precios de mercado y «Consultar precio» siguen siendo gratis.";
-"paywall.b.scans" = "Escaneos de cartas";
-"paywall.b.live" = "Precios de mercado de bases de datos de cartas, con fuente y fecha";
-"paywall.b.grading" = "Estado y calculadora de gradeo";
-"paywall.b.binder" = "Carpeta con valor total";
-"profile.gradingCost" = "Coste del gradeo";
-"profile.gradingCost.footer" = "La app lo usa para calcular si compensa gradear. Incluye tarifa, envío y seguro.";
-"profile.redo" = "Responder de nuevo a las preguntas";
-"profile.sources" = "De dónde salen los precios";
-"profile.sources.body" = "El reconocimiento, el estado y la estimación los hace una IA a partir de tu foto. Para ello se envía la foto; nosotros no la guardamos ni se usa para entrenar; el servicio de IA puede conservar las solicitudes brevemente. Para cartas de los grandes juegos, la app obtiene precios de mercado de bases de datos de cartas de libre acceso (Scryfall, TCGdex, YGOPRODeck). Solo se envían el nombre de la carta, la expansión y el número, nunca tu foto.";
-"profile.independent" = "Valtago es independiente y no tiene relación con editoriales de cartas, Cardmarket, eBay ni Kleinanzeigen. Todos los nombres pertenecen a sus propietarios.";
+"badge.value_100" = "Valor 100";
+"badge.value_100.d" = "Tus cartas valen 100 en total.";
+"badge.value_500" = "Valor 500";
+"badge.value_500.d" = "Tus cartas valen 500 en total.";
 
-/* Runde 1 nach Soll-Konzept */
-"tier.valuable" = "Valiosa";
-"tier.valuable.tip" = "Véndela suelta, mejor en Cardmarket. Hasta entonces, protégela en una funda y un toploader.";
-"tier.medium" = "Vale unos euros";
-"tier.medium.tip" = "Venderla suelta apenas compensa. Junto con otras cartas de la misma expansión es más fácil.";
-"tier.bulk" = "Valor de mercado bajo (céntimos)";
-"tier.bulk.tip" = "No compensa venderla suelta. Junta cartas así y véndelas en lote, por ejemplo en una web de anuncios de segunda mano.";
-"live.caveat.english" = "El precio de mercado es de la versión en inglés. Las cartas en otros idiomas suelen venderse a otros precios.";
-"live.caveat.prints" = "En Yu-Gi-Oh! es el precio más bajo de todas las impresiones de esta carta; la expansión y la rareza pueden cambiar mucho el precio.";
-"fix.title" = "Corregir carta";
-"fix.button" = "¿Carta o estado incorrecto? Corrígelo";
-"fix.maybe" = "No identificada con seguridad. ¿Es una de estas?";
-"fix.card" = "Carta correcta";
-"fix.name" = "Nombre";
-"fix.set" = "Expansión";
-"fix.set.ph" = "p. ej. Escarlata y Púrpura";
-"fix.number" = "Número";
-"fix.variant" = "Variante";
-"fix.variant.ph" = "p. ej. Holo, Reverse Holo, 1.ª edición";
+/* basis */
+"basis.market" = "Precio de mercado";
+"basis.open" = "Pendiente";
+"basis.own" = "Tu precio";
+"basis.unknown" = "Desconocido";
+
+/* binder */
+"binder.empty.body" = "Las cartas se ordenan por expansión y número. Lo que falta se ve como un hueco vacío.";
+"binder.empty.title" = "Tu carpeta aún está vacía";
+"binder.layout" = "Vista";
+"binder.layout.list" = "Lista";
+"binder.layout.pages" = "Páginas";
+"binder.missing" = "Falta el número %@";
+"binder.noMatch" = "Ninguna carta coincide con tu búsqueda.";
+"binder.noSet" = "Sin expansión";
+"binder.page" = "Página %1$d de %2$d";
+"binder.progress" = "%1$d de %2$d";
+"binder.refresh" = "Actualizar precios de mercado";
+"binder.refresh.none" = "Ahora no hay nada que consultar. Pedimos precios como máximo una vez al día por carta.";
+"binder.refresh.nothing" = "No hay precios de mercado nuevos.";
+"binder.refreshed.few" = "%d precios actualizados.";
+"binder.refreshed.one" = "1 precio actualizado.";
+"binder.refreshed.other" = "%d precios actualizados.";
+"binder.search" = "Buscar carta o expansión";
+"binder.search.clear" = "Borrar búsqueda";
+"binder.sort" = "Ordenar";
+"binder.sort.name" = "Por nombre";
+"binder.sort.newest" = "Más recientes primero";
+"binder.sort.value" = "Más valiosas primero";
+
+/* bundle */
+"bundle.condition" = "Estado variado, mira las fotos. Venta entre particulares, sin devoluciones.";
+"bundle.empty" = "Primero marca cartas para vender. El interruptor está en la página de la carta.";
+"bundle.export" = "Crear anuncio de lote";
+"bundle.includes" = "Incluye, entre otras: %@.";
+"bundle.share" = "Anuncio de lote";
+"bundle.title.few" = "Cartas coleccionables: %1$d cartas (%2$@)";
+"bundle.title.one" = "Cartas coleccionables: %1$d carta (%2$@)";
+"bundle.title.other" = "Cartas coleccionables: %1$d cartas (%2$@)";
+"bundle.unknown.few" = "El precio de %d cartas es desconocido. Mira antes ventas reales.";
+"bundle.unknown.one" = "El precio de 1 carta es desconocido. Mira antes ventas reales.";
+"bundle.unknown.other" = "El precio de %d cartas es desconocido. Mira antes ventas reales.";
+
+/* choose */
+"choose.back" = "Atrás";
+"choose.check" = "¿Es tu edición?";
+"choose.found" = "Edición encontrada";
+"choose.navTitle" = "Comprobar edición";
+"choose.no" = "No";
+"choose.none" = "¿No encaja ninguna? Introdúcela tú";
+"choose.photo" = "Tu foto";
+"choose.pick" = "Toca la edición que coincide";
+"choose.pick.number" = "¿Qué número aparece abajo en tu carta?";
+"choose.pick.year" = "¿Qué año y qué marca de ceca tiene la moneda?";
+"choose.q.card" = "¿Ves «%@» en la carta?";
+"choose.q.coin" = "¿Ves «%@» en la moneda?";
+"choose.q.first" = "¿Ves el símbolo «1st Edition» (primera edición) en la carta?";
+"choose.q.holo" = "¿Tiene la ilustración brillo holo?";
+"choose.q.reverse" = "¿Brilla la carta alrededor de la ilustración (reverse holo)?";
+"choose.q.unlimited" = "¿Falta el símbolo «1st Edition» en la carta?";
+"choose.take" = "Elegir esta edición";
+"choose.unsure" = "No lo sé";
+"choose.yes" = "Sí";
+
+/* coin */
+"coin.choose.navTitle" = "Comprobar moneda";
+"coin.delete.confirm" = "¿Quitar esta moneda?";
+"coin.discard.title" = "Esta moneda aún no está en tu colección.";
+"coin.fix.country" = "País";
+"coin.fix.mint" = "Marca de ceca";
+"coin.fix.title" = "Datos de la moneda";
+"coin.fix.year" = "Año";
+"coin.grade.extremely_fine" = "Extraordinariamente bien conservada";
+"coin.grade.fine" = "Bien conservada";
+"coin.grade.good" = "Regular conservación";
+"coin.grade.poor" = "Mala conservación";
+"coin.grade.uncirculated" = "Sin circular";
+"coin.grade.very_fine" = "Muy bien conservada";
+"coin.grams" = "%@ g";
+"coin.metal" = "Metal";
+"coin.mintMark" = "Marca de ceca %@";
+"coin.next" = "Siguiente moneda";
+"coin.none.body" = "Pon una sola moneda plana y fotografíala desde arriba, sin reflejos.";
+"coin.none.title" = "No se ha encontrado ninguna moneda";
+"coin.own.label" = "Precio por moneda";
+"coin.photoNote" = "Valorado según la foto. La app no puede asegurar si una moneda es auténtica.";
+"coin.scan.back" = "Ahora el reverso";
+"coin.scan.back.hint" = "Importante: el año y la marca de ceca suelen estar en el reverso. Sin él, la identificación sigue siendo insegura.";
+"coin.scan.describe" = "¿Algo que añadir? (p. ej. heredada de una colección)";
+"coin.scan.edge" = "Canto o marca de ceca de cerca";
+"coin.scan.edge.hint" = "Opcional: ayuda con años raros";
+"coin.scan.step.1" = "Leyendo país y año";
+"coin.scan.step.2" = "Revisando marca de ceca y estado";
+"coin.scan.step.3" = "Valorar la rareza";
+"coin.scan.tip.1" = "Pon la moneda sobre una superficie oscura y lisa";
+"coin.scan.tip.2" = "Desde arriba, con toda la moneda a la vista";
+"coin.scan.tip.3" = "Sin flash ni reflejos";
+"coin.scan.title" = "Fotografía una moneda";
+
+/* common */
+"common.cancel" = "Cancelar";
+"common.close" = "Cerrar";
+"common.done" = "Listo";
+"common.save" = "Guardar";
+
+/* cond */
+"cond.centering" = "Centrado";
+"cond.corners" = "Esquinas";
+"cond.edges" = "Bordes";
+"cond.photoNote" = "Juzgado por la foto. Los arañazos pequeños a menudo solo se ven con luz.";
+"cond.score" = "%d de 10";
+"cond.surface" = "Superficie";
+
+/* core */
+"core.settings.language" = "Ajustes del iPhone para esta app";
+
+/* count */
+"count.cards.few" = "%d cartas";
+"count.cards.one" = "%d carta";
+"count.cards.other" = "%d cartas";
+
+/* csv */
+"csv.asOf" = "Fecha";
+"csv.basis" = "Origen";
+"csv.condition" = "Estado";
+"csv.currency" = "Moneda";
+"csv.export" = "Compartir como tabla";
+"csv.failed" = "No se pudo crear la tabla.";
+"csv.file" = "Colección Valtago";
+"csv.game" = "Juego";
+"csv.language" = "Idioma";
+"csv.name" = "Nombre";
+"csv.number" = "Número";
+"csv.paid" = "Pagado por unidad";
+"csv.proof" = "Prueba";
+"csv.quantity" = "Cantidad";
+"csv.set" = "Expansión";
+"csv.source" = "Fuente";
+"csv.value" = "Precio por unidad";
+"csv.variant" = "Variante";
+
+/* demo */
+"demo.source" = "Base de datos de ejemplo";
+
+/* detail */
+"detail.added" = "En tu colección desde el %@";
+"detail.broken.body" = "Los datos guardados están dañados. Quita la entrada y vuelve a fotografiar la pieza.";
+"detail.broken.title" = "Entrada ilegible";
+"detail.delete" = "Quitar de la colección";
+"detail.delete.confirm" = "¿Seguro que quieres quitar esta carta?";
+"detail.favorite" = "Marcar como favorita";
+"detail.forTrade" = "Marcar para vender";
+"detail.gain" = "%@ más de lo pagado";
+"detail.loss" = "%@ menos de lo pagado";
+"detail.mine" = "Mi ejemplar";
+"detail.more" = "Más";
+"detail.paid" = "Pagado por carta";
+"detail.storage" = "Dónde la guardas";
+"detail.total.few" = "%1$d unidades juntas: %2$@";
+"detail.total.one" = "%1$d unidad: %2$@";
+"detail.total.other" = "%1$d unidades juntas: %2$@";
+"detail.unfavorite" = "Quitar de favoritas";
+
+/* fix */
+"fix.button" = "¿Algo no cuadra? Editar";
+"fix.condition" = "Estado";
+"fix.footer" = "El cambio se queda en tu iPhone. Si pasa a ser otra edición, el precio anterior ya no vale.";
 "fix.language" = "Idioma";
 "fix.language.ph" = "p. ej. español";
-"fix.condition" = "Estado";
-"fix.condition.ph" = "p. ej. Near Mint, doblez abajo a la izquierda";
-"grade.scale.best" = "nueva";
-"grade.scale.worst" = "muy jugada";
-"csv.export" = "Compartir como lista";
-"csv.share" = "Mi colección de cartas";
-"csv.name" = "Nombre";
-"csv.game" = "Juego";
-"csv.set" = "Expansión";
-"csv.number" = "Número";
-"csv.variant" = "Variante";
-"csv.language" = "Idioma";
-"csv.condition" = "Estado";
-"csv.quantity" = "Cantidad";
-"csv.currency" = "Moneda";
-"csv.source" = "Fuente";
-"csv.estimate" = "Estimación IA";
-"grade.mint.help" = "Recién salida del sobre, sin marcas ni siquiera con lupa.";
-"grade.near_mint.help" = "Casi nueva: como mucho marcas diminutas que hay que buscar.";
+"fix.name" = "Nombre";
+"fix.number" = "Número";
+"fix.set" = "Expansión";
+"fix.set.ph" = "p. ej. Escarlata y Púrpura";
+"fix.title" = "Editar datos";
+"fix.variant" = "Variante";
+"fix.variant.ph" = "p. ej. Holo, Reverse Holo, 1.ª edición";
+
+/* game */
+"game.other" = "Carta coleccionable";
+"game.sports" = "Carta deportiva";
+
+/* grade */
+"grade.excellent" = "Excellent (muy buena)";
 "grade.excellent.help" = "Muy buena: ligero blanqueado en bordes o esquinas, superficie limpia.";
+"grade.excellent.short" = "EX";
+"grade.good" = "Good (buena)";
 "grade.good.help" = "Buena: desgaste visible en esquinas y bordes, pequeños arañazos.";
+"grade.good.short" = "GD";
+"grade.light_played" = "Light Played (poco jugada)";
 "grade.light_played.help" = "Poco jugada: desgaste claro, pero sin dobleces.";
+"grade.light_played.short" = "LP";
+"grade.mint" = "Mint";
+"grade.mint.help" = "Recién salida del sobre, sin marcas ni siquiera con lupa.";
+"grade.mint.short" = "MT";
+"grade.near_mint" = "Near Mint (casi nueva)";
+"grade.near_mint.help" = "Casi nueva: como mucho marcas diminutas que hay que buscar.";
+"grade.near_mint.short" = "NM";
+"grade.played" = "Played (jugada)";
 "grade.played.help" = "Jugada: mucho desgaste, quizá pequeñas dobleces.";
+"grade.played.short" = "PL";
+"grade.poor" = "Poor (muy jugada)";
 "grade.poor.help" = "Muy jugada: dobleces, roturas o manchas.";
-"approx" = "unos";
+"grade.poor.short" = "PO";
 
-/* Album-Seite */
-"pile.title" = "%d cartas más en la foto";
-"pile.single" = "Vender suelta";
-"pile.bundle" = "Vender en lote con cartas parecidas";
-"pile.keep" = "Quedártela o regalarla como colección";
-"pile.unknown" = "Valor incierto";
-"pile.total" = "Toda la página junta";
-"pile.hint" = "Las demás cartas son solo una estimación aproximada. Para un valor exacto, fotografía cada carta por separado.";
-"pile.value" = "unos %@";
+/* grading */
+"grading.expected" = "Nota posible según la foto: %@";
+"grading.how" = "Escribe por cuánto se vendió la misma carta gradeada. Después lo calculamos.";
+"grading.maybe" = "Gradearla apenas compensa";
+"grading.needsPrice" = "Primero la carta necesita un precio.";
+"grading.not" = "No compensa gradearla";
+"grading.price" = "Precio con nota";
+"grading.sold" = "Ver ventas con nota";
+"grading.sum" = "%1$@ con nota, menos %2$@ sin nota, menos %3$@ de coste: %4$@";
+"grading.title" = "¿Compensa gradearla?";
+"grading.worth" = "Gradearla puede compensar";
 
-/* Preis von Hand nachsehen */
-"lookup.button" = "Consultar un precio sin foto";
-"lookup.title" = "Consultar precio de mercado";
-"lookup.game" = "Juego";
-"lookup.name" = "Nombre de la carta (en inglés)";
-"lookup.set" = "Código de expansión, p. ej. MH3 (opcional)";
-"lookup.number" = "Número, p. ej. 125 (opcional)";
-"lookup.foil" = "Brillante (foil/holo)";
-"lookup.footer" = "Gratis y sin foto: los datos solo van a la base de datos de cartas (Scryfall, TCGdex o YGOPRODeck), no a la IA. Precios en euros, normalmente del día anterior.";
-"lookup.search" = "Consultar";
-"lookup.none" = "No se ha encontrado nada claro. Revisa cómo está escrito, añade expansión y número, o fotografía la carta.";
-
-/* Lot listing */
-"bundle.title" = "Lote de cartas coleccionables: %1$ld cartas (%2$@)";
-"bundle.includes" = "Incluye, entre otras: %@.";
-"bundle.condition" = "Estado variado, mira las fotos. Venta entre particulares, sin devoluciones.";
-"bundle.share" = "Anuncio de lote";
-"bundle.export" = "Cartas de poco valor como anuncio de lote";
-
-/* Gutachten Kartenwert 1: Herkunft je Preis, offene Erkennung, Wertverlauf, Einzel-Inserat */
-"approx.range" = "unos %@";
-"basis.market" = "Precio de mercado";
-"basis.own" = "Tu precio";
-"basis.estimate" = "Estimado";
-"basis.unverified" = "Sin precio demostrado";
-"basis.open" = "Pendiente";
-"tag.unverified" = "aún sin precio";
-"tag.open" = "pendiente";
-"price.market.detail" = "Tendencia para cartas Near Mint: %1$@. Ajustado a tu estado (%2$@).";
-"price.own.detail" = "Introducido por ti el %@, por ejemplo a partir de anuncios vendidos.";
-"price.estimate.detail" = "No hay base de datos de precios para esta carta. Estimación de la IA a partir de tu foto, por eso se muestra como rango.";
-"price.estimate.noMarket" = "Ahora mismo no se ha encontrado precio de mercado. Estimación de la IA a partir de tu foto, por eso se muestra como rango.";
-"price.unverified.title" = "Sin precio demostrado";
-"price.unverified.detail" = "La IA cree que esta carta es valiosa, unos %@. Sin prueba no mostramos ningún precio ni la sumamos a tu total. Mira ventas reales y luego introduce el precio tú mismo.";
-"price.unverified.noHint" = "No tenemos precio para esta carta. Mira ventas reales y luego introduce el precio tú mismo.";
-"price.sold" = "Ver anuncios vendidos";
-"price.open.title" = "Aún pendiente";
-"price.open.detail" = "La carta no se ha reconocido con seguridad. Confírmala o elige otra impresión. Solo entonces mostramos un valor y la sumamos a tu total.";
-"detail.total.line" = "%1$ld copias en total: %2$@";
-"confirm.title" = "¿Es esta tu carta?";
-"confirm.yes" = "Sí, es %@";
-"confirm.other" = "¿O es una de estas impresiones?";
-"history.title" = "Evolución · cartas con precio de mercado";
+/* history */
+"history.a11y.few" = "Evolución de %d meses";
+"history.a11y.one" = "Evolución de %d mes";
+"history.a11y.other" = "Evolución de %d meses";
+"history.change" = "%1$@ desde %2$@ con las mismas cartas";
 "history.month" = "Mes";
+"history.notYet" = "La línea aparece cuando hay precios de dos meses.";
+"history.title" = "Precios de mercado en el tiempo";
 "history.value" = "Valor";
-"history.a11y" = "Evolución del valor en %ld meses";
-"history.note" = "Solo cartas con precio de mercado, siempre de la misma fuente por carta. Las cartas nuevas suben el total sin que nada se haya encarecido.";
-"history.notYet" = "La evolución aparece en cuanto haya precios de mercado de al menos dos meses. La app guarda cada mes el precio de tus cartas.";
-"listing.button" = "Vender esta carta";
-"listing.title" = "Vender esta carta";
-"listing.platform" = "¿Dónde venderla?";
-"listing.text" = "Texto del anuncio";
-"listing.share" = "Compartir foto y texto";
-"listing.open" = "Abrir %@ (texto copiado)";
-"listing.price.label" = "Tu precio";
-"listing.price.placeholder" = "dejar vacío";
-"listing.price.fromMarket" = "Sugerido según el precio de mercado (%@). El precio lo pones tú.";
-"listing.price.fromOwn" = "Sugerido según tu propio precio. El precio lo pones tú.";
-"listing.price.none" = "Sin precio demostrado: mira anuncios vendidos e introduce tu propio precio, o déjalo vacío.";
-"listing.condition" = "Estado: %1$@ (%2$@), evaluado por fotos.";
-"listing.flaws" = "Visible: %@.";
-"listing.quantity" = "Cantidad: %ld";
-"listing.storage" = "Guardada en: %@";
-"listing.price" = "Precio: %@";
-"listing.photos" = "Mira las fotos, por favor.";
-"listing.private" = "Venta entre particulares, sin devoluciones.";
-"grading.needsPrice" = "Solo con un precio demostrado";
-"grading.needsPrice.body" = "Solo calculamos si compensa gradear con un precio demostrado. Mira anuncios vendidos o introduce tu precio.";
-"pile.incomplete" = "Las cartas sin precio demostrado no se incluyen en el total.";
-"market.recommended" = "Recomendado";
-"market.link.sold" = "Ver anuncios vendidos";
-"market.link.search" = "Ver ofertas";
-"own.title" = "Tu propio precio";
-"own.label" = "Precio por carta";
-"own.placeholder" = "p. ej. 25";
-"own.hint" = "Por ejemplo, de anuncios vendidos. La carta cuenta entonces con este precio en tu total.";
-"next.confirm.title" = "Por confirmar: %ld";
-"next.confirm.body" = "No reconocida con seguridad. Confirma la carta y tendrá un valor.";
-"next.protect.bodyNoPrice" = "Probablemente valiosa y aún sin proteger. Una funda y un toploader conservan su estado.";
-"binder.hero.proven" = "%@ según precios de mercado y tus propios precios";
-"binder.hero.estimated" = "%@ estimados";
-"binder.hero.missing" = "%ld cartas sin precio, no incluidas";
-"binder.page.missing" = "(+%ld sin precio)";
-"value.provenCount" = "con precio demostrado";
-"csv.valueLow" = "Valor desde";
-"csv.valueHigh" = "Valor hasta";
-"csv.basis" = "Origen";
-"csv.asOf" = "Fecha";
-"csv.proof" = "Prueba";
-"demo.source" = "Base de datos de ejemplo";
-"q.welcome.l1" = "Precio con su fuente";
-"q.welcome.l1.detail" = "Precio de mercado con fuente y fecha; si no, un rango honesto.";
-"q.welcome.l2" = "Ventas reales en vez de precios inventados";
-"q.welcome.l2.detail" = "Sin prueba no hay precio: a cambio, el camino a los anuncios vendidos.";
-"q.welcome.l3" = "Tu carpeta con la evolución del valor";
-"q.welcome.l3.detail" = "Cada carta con tu foto, mes a mes.";
-"q.welcome.privacy" = "Tu carpeta se guarda solo en tu iPhone. Para el análisis, la foto se envía al servicio de IA. Para los precios de mercado, solo el nombre de la carta, la expansión y el número van a bases de datos de cartas gratuitas, nunca tu foto.";
-"tier.valuable.presumed" = "Probablemente valiosa";
-"tier.medium.presumed" = "Probablemente vale unos euros";
-"tier.bulk.presumed" = "Probablemente valor de mercado bajo (céntimos)";
-"approx.belowOne" = "menos de %@";
-"bundle.photos" = "%ld fotos de tu carpeta se incluyen en el anuncio.";
 
-/* Design build 14 Dec 2026: menu, home, result, choice, collection, profile, coins */
-"tab.start" = "Inicio";
-"tab.scan" = "Identificar";
-"start.title" = "Valtago";
-"start.value" = "Tu colección vale unos";
-"start.empty" = "Haz una foto a una carta o una moneda. Verás al instante qué es y cuánto vale.";
-"start.condition" = "Evaluar el estado";
-"start.hint.card" = "Pon la carta plana, fuera de la funda";
-"start.hint.coin" = "Primero el anverso, luego el reverso";
-"start.glance.value" = "Valor";
-"start.glance.pieces" = "Piezas";
-"start.glance.folders" = "Carpetas";
-"start.glance.a11y" = "Colección: %1$d piezas en %2$d carpetas. Abrir.";
-"start.free" = "Te quedan %1$d de %2$d análisis gratis";
-"start.free.none" = "Análisis gratis agotados";
-"kind.card" = "Carta";
+/* kind */
 "kind.coin" = "Moneda";
 "kind.coins" = "Monedas";
-"scan.title.condition" = "Evaluar el estado de la carta";
-"result.language.unknown" = "Idioma desconocido";
-"result.language.change" = "cambiar";
+
+/* listing */
+"listing.button" = "Vender esta carta";
+"listing.condition" = "Estado: %1$@ (%2$@), evaluado por fotos.";
+"listing.flaws" = "Visible: %@.";
+"listing.open" = "Abrir %@ (texto copiado)";
+"listing.photos" = "Mira las fotos, por favor.";
+"listing.price" = "Precio: %@";
+"listing.price.fromMarket" = "Sugerido según el precio de mercado (%@). El precio lo pones tú.";
+"listing.price.fromOwn" = "Sugerido según tu propio precio. El precio lo pones tú.";
+"listing.price.label" = "Tu precio";
+"listing.price.none" = "Precio desconocido. Mira ventas reales y escribe tu precio, o déjalo vacío.";
+"listing.private" = "Venta entre particulares, sin devoluciones.";
+"listing.quantity" = "Cantidad: %ld";
+"listing.share" = "Compartir foto y texto";
+"listing.storage" = "Guardada en: %@";
+"listing.title" = "Vender la carta";
+
+/* live */
+"live.caveat.condition" = "El precio de mercado es para cartas bien conservadas. La tuya tiene marcas.";
+"live.caveat.language" = "La base de datos no separa por idioma. Tu edición puede costar más o menos.";
+"live.loading" = "Consultando el precio de mercado …";
+"live.proof" = "Ver el precio en %@";
+
+/* lookup */
+"lookup.button" = "Consultar un precio sin foto";
+"lookup.caveat" = "Para cartas bien conservadas. La base de datos no separa por idioma.";
+"lookup.foil" = "Brillante (foil/holo)";
+"lookup.footer" = "Gratis y sin foto. Los datos solo van a la base de datos de cartas (Scryfall, TCGdex o YGOPRODeck), no a la IA. Precios en euros.";
+"lookup.game" = "Juego";
+"lookup.name" = "Nombre de la carta (en inglés)";
+"lookup.none" = "No hay un precio claro. Revisa el nombre y el número. Si hay varias ediciones, preferimos no mostrar precio a mostrar uno equivocado.";
+"lookup.number.magic" = "Número, p. ej. 125";
+"lookup.number.pokemon" = "Número impreso, p. ej. 125/197";
+"lookup.number.yugioh" = "Número, p. ej. LOB-EN005";
+"lookup.search" = "Consultar";
+"lookup.set" = "Código de la expansión, p. ej. MH3";
+"lookup.title" = "Consultar precio de mercado";
+
+/* metal */
+"metal.base_alloy" = "Aleación no preciosa";
+"metal.copper" = "Cobre";
+"metal.gold" = "Oro";
+"metal.nickel" = "Níquel";
+"metal.platinum" = "Platino";
+"metal.silver" = "Plata";
+
+/* next */
+"next.confirm.body" = "La edición aún no es segura. Échale un vistazo y podrá tener un precio.";
+"next.confirm.title" = "¿Es «%@»?";
+"next.price.body" = "Mira ventas reales y escribe el precio.";
+"next.price.title" = "¿Cuánto vale «%@»?";
+"next.protect.body" = "Una de tus cartas más valiosas, aún sin proteger. Una funda conserva su estado.";
+"next.protect.title" = "Proteger %@";
+"next.refresh.body" = "Toca para actualizar.";
+"next.refresh.title.few" = "%d precios tienen más de dos semanas";
+"next.refresh.title.one" = "%d precio tiene más de dos semanas";
+"next.refresh.title.other" = "%d precios tienen más de dos semanas";
+
+/* own */
+"own.hint" = "Por ejemplo, de ventas reales. Tu precio va primero y cuenta en el total.";
+"own.label" = "Mi precio por carta";
+
+/* paywall */
+"paywall.b.binder" = "Páginas de carpeta con los números que faltan";
+"paywall.b.export" = "Colección en una tabla";
+"paywall.b.live" = "Precios de mercado con fuente y fecha";
+"paywall.b.scans" = "Identificar cartas y monedas con una foto";
+"paywall.free" = "La colección, los precios de mercado y la tabla siguen siendo gratis sin suscripción.";
+"paywall.headline" = "Fotografía toda la colección";
+"paywall.sub" = "Todas las cartas y monedas que quieras.";
+
+/* pile */
+"pile.hint" = "Para añadirlas, fotografíalas una a una.";
+"pile.title.few" = "%d cartas más en la foto";
+"pile.title.one" = "%d carta más en la foto";
+"pile.title.other" = "%d cartas más en la foto";
+
+/* price */
+"price.alsoMarket" = "Precio de mercado: %1$@ (%2$@)";
+"price.open.detail" = "Habrá un precio cuando la edición sea segura.";
+"price.open.title" = "Edición por confirmar";
+"price.own.detail" = "Introducido por ti el %@";
+"price.unknown.coin" = "No hay una base de precios libre para monedas.";
+"price.unknown.database" = "No encontramos un precio de mercado para esta edición exacta.";
+"price.unknown.detail" = "No hay una base de precios libre para esta carta.";
+"price.unknown.look" = "Aquí puede valer la pena mirar ventas reales.";
+"price.unknown.title" = "Precio desconocido";
+"price.unknown.yugioh" = "Esta carta tiene varias ediciones, pero la base de datos solo da un precio común. No lo mostramos.";
+
+/* profile */
+"profile.gradingCost" = "Coste del gradeo";
+"profile.gradingCost.footer" = "La app lo usa para calcular si compensa gradear. Suma tarifa, envío y seguro.";
+"profile.independent" = "Valtago es independiente y no tiene relación con editoriales de cartas, Cardmarket, eBay ni Kleinanzeigen. Todos los nombres pertenecen a sus propietarios.";
+"profile.language" = "Idioma";
+"profile.language.system" = "Igual que el iPhone";
+"profile.sources" = "De dónde salen los precios";
+"profile.sources.body" = "Una IA estima con tu foto qué carta o moneda es y en qué estado está. La foto se envía para ello y nosotros no la guardamos; el servicio de IA puede conservar las solicitudes brevemente. Los precios nunca vienen de la IA: los precios de mercado proceden de bases de datos de cartas libres (Scryfall, TCGdex, YGOPRODeck). Allí solo se envían nombre, expansión, número e idioma de la carta, nunca tu foto. Todo lo demás lo introduces tú.";
+
+/* q */
+"q.collects.game" = "Cartas de juego";
+"q.collects.mixed" = "Un poco de todo";
+"q.collects.sports" = "Cartas deportivas";
+"q.collects.sub" = "Elige todas las que quieras.";
+"q.collects.title" = "¿Qué coleccionas?";
+"q.collects.vintage" = "Cartas antiguas";
+"q.finish" = "Hacer la primera foto";
+"q.goal.grade" = "Encontrar joyas";
+"q.goal.grade.sub" = "¿Compensa gradearla?";
+"q.goal.sell" = "Vender";
+"q.goal.sell.sub" = "Por separado o en lote";
+"q.goal.sub" = "Los consejos y recomendaciones se adaptan a tu respuesta.";
+"q.goal.title" = "¿Qué planes tienes?";
+"q.goal.value" = "Saber el valor";
+"q.goal.value.sub" = "Controlar mi colección";
+"q.welcome.l1" = "La edición exacta";
+"q.welcome.l1.detail" = "Expansión, número y acabado, porque de eso depende el precio.";
+"q.welcome.l2" = "Precios solo con fuente";
+"q.welcome.l2.detail" = "Si no lo sabemos, pone «desconocido» y ves ventas reales.";
+"q.welcome.l3" = "Tu carpeta, con sus huecos";
+"q.welcome.l3.detail" = "Ves enseguida qué números te faltan.";
+"q.welcome.privacy" = "Tu colección se guarda solo en tu iPhone. Para identificar, la foto va al servicio de IA. Para los precios de mercado, solo los datos de la carta van a bases de datos libres.";
+"q.welcome.sub" = "Fotografía cartas y monedas y guárdalas en tu carpeta.";
+"q.welcome.title" = "¿Qué carta es y cuánto vale?";
+
+/* quote */
+"quote.asOf" = "%1$@, a fecha de %2$@";
+"quote.fetched" = "%1$@, consultado el %2$@";
+
+/* rarity */
 "rarity.title" = "Rareza";
-"rarity.common" = "común";
-"rarity.rare" = "muy rara";
 "rarity.word.1" = "muy común";
 "rarity.word.2" = "común";
 "rarity.word.3" = "media";
 "rarity.word.4" = "rara";
 "rarity.word.5" = "muy rara";
-"sold.button" = "Ver ventas reales";
-"sold.footnote" = "Abre en tu navegador una búsqueda de artículos vendidos. La app no envía nada.";
-"choose.title" = "¿Qué impresión es?";
-"choose.none" = "¿No encaja ninguna? Introdúcela tú";
-"binder.layout" = "Vista";
-"binder.layout.folders" = "Lista";
-"binder.layout.pages" = "Páginas";
-"folder.count" = "%d piezas";
-"folder.fill" = "Página %1$d: %2$d de 9 bolsillos";
-"coin.scan.title" = "Fotografía una moneda";
-"coin.scan.title.condition" = "Evaluar el estado de la moneda";
-"coin.scan.tip.1" = "Pon la moneda sobre una superficie oscura y lisa";
-"coin.scan.tip.2" = "Desde arriba, con toda la moneda a la vista";
-"coin.scan.tip.3" = "Sin flash ni reflejos";
-"coin.scan.step.1" = "Leyendo país y año";
-"coin.scan.step.2" = "Revisando marca de ceca y estado";
-"coin.scan.step.3" = "Comparando monedas vendidas";
-"coin.scan.describe" = "¿Algo que añadir? (p. ej. heredada de una colección)";
-"coin.scan.back" = "Ahora el reverso";
-"coin.scan.back.hint" = "Importante: el año y la marca de ceca suelen estar en el reverso. Sin él, la identificación sigue siendo insegura.";
-"coin.scan.edge" = "Canto o marca de ceca de cerca";
-"coin.scan.edge.hint" = "Opcional: ayuda con años raros";
-"coin.none.title" = "No se ha encontrado ninguna moneda";
-"coin.none.body" = "Pon una sola moneda plana y fotografíala desde arriba, sin reflejos.";
-"coin.mintMark" = "Marca de ceca %@";
-"coin.grams" = "%@ g";
-"coin.fix.title" = "Datos de la moneda";
-"coin.fix.country" = "País";
-"coin.fix.year" = "Año";
-"coin.fix.mint" = "Marca de ceca";
-"coin.fix.coin" = "Moneda";
-"coin.value" = "Valor";
-"coin.value.basis" = "Estimado para el estado «%@», a partir de la foto. No es un consejo de compra ni de inversión.";
-"coin.faceValue" = "Por una moneda así, los coleccionistas suelen pagar solo su valor nominal.";
-"coin.grade.yours" = "la tuya";
-"coin.condition" = "Estado";
-"coin.condition.photo" = "Estimado a partir de la foto. Los arañazos pequeños a menudo no se ven en las fotos.";
-"coin.metal" = "Metal";
-"coin.metal.noMelt" = "Solo mostraremos un valor del metal en euros con una fuente de cotización comprobada.";
-"coin.disclaimer" = "Todo es una estimación a partir de la foto. La app no puede decir con seguridad si una moneda es auténtica.";
-"coin.added" = "En tu colección";
-"coin.next" = "Siguiente moneda";
-"coin.grade.poor" = "Mala conservación";
-"coin.grade.good" = "Regular conservación";
-"coin.grade.fine" = "Bien conservada";
-"coin.grade.very_fine" = "Muy bien conservada";
-"coin.grade.extremely_fine" = "Extraordinariamente bien conservada";
-"coin.grade.uncirculated" = "Sin circular";
-"coin.tier.valuable.tip" = "Véndela suelta o guárdala bien. Mira antes ventas reales.";
-"coin.tier.medium.tip" = "Se vende más fácil junto con monedas parecidas.";
-"coin.tier.bulk.tip" = "Normalmente solo su valor nominal. Quédatela o pásala en un lote.";
-"metal.gold" = "Oro";
-"metal.silver" = "Plata";
-"metal.platinum" = "Platino";
-"metal.copper" = "Cobre";
-"metal.nickel" = "Níquel";
-"metal.base_alloy" = "Aleación no preciosa";
-/* Sprachauswahl 14.12.2026 */
-"profile.language" = "Idioma";
-"profile.language.system" = "Igual que el iPhone";
-"profile.language.footer" = "Se aplica al instante en esta app. Algunas secciones generales (suscripción, privacidad) cambiarán en el próximo inicio.";
 
-/* Grundstil „Grading-Etikett“ (14.12.2026) */
-"start.label.head" = "Colección · %1$d piezas · %2$d carpetas";
-"start.finder.card" = "Fotografía el anverso de la carta.";
-"start.finder.coin" = "Fotografía el anverso de la moneda y luego el reverso.";
-"start.recent" = "Identificados hace poco";
-"band.range" = "%1$@ a %2$@";
-"steps.1" = "1 Foto";
-"steps.2" = "2 Edición";
-"steps.3" = "3 Valor";
-"choose.hint" = "Cómo reconocerla:";
-"choose.take" = "Elegir esta edición";
-"price.source.estimateInfo" = "La IA estima este rango a partir de tu foto y de datos generales del mercado. No se ha consultado ningún mercado. Las ventas reales te dan una prueba.";
-"cond.surface.short" = "Superficie";
-"cond.cell" = "%1$@: %2$@";
-"cond.word.1" = "muy bueno";
-"cond.word.2" = "bueno";
-"cond.word.3" = "desgaste leve";
-"cond.word.4" = "desgaste visible";
-"result.kind.card" = "Carta · %@";
-"binder.label.head" = "Total · %d cartas";
-"folder.section" = "%d carpetas";
-"folder.fill.legend" = "Última página llena";
-"folder.fill.short" = "última página %d de 9";
-"folder.cards" = "%d cartas";
-"folder.coins" = "%d monedas";
-"receipt.head" = "Tu suscripción";
-"receipt.noWeekly" = "sin plan semanal";
-"receipt.yearly" = "Plan anual";
+/* receipt */
+"receipt.ends" = "Cancelada, válida hasta el %@";
+"receipt.firstPayment" = "Primer cobro el %@";
 "receipt.monthly" = "Plan mensual";
+"receipt.next" = "Próximo cobro el %@";
 "receipt.premium" = "Premium";
-"receipt.trialEnds" = "Fin de la semana gratis";
-"receipt.next" = "Próximo cargo";
-"receipt.ends" = "Termina el";
-"receipt.toMonthly" = "Cambiar a mensual";
-"receipt.toYearly" = "Cambiar a anual";
-"receipt.cancel" = "Gestionar suscripción en el App Store";
-"receipt.free" = "Gratis";
-"receipt.freeLeft" = "Análisis gratis";
-"receipt.freeLeft.value" = "quedan %1$d de %2$d";
-"receipt.getPremium" = "Ver Premium";
+"receipt.until" = "Periodo actual hasta el %@";
+"receipt.yearly" = "Plan anual";
 
-/* Astra-Abstimmung Runde 1 */
+/* result */
+"result.add" = "Añadir a la colección";
+"result.added" = "Añadido a tu colección";
+"result.authenticity" = "Comprobar autenticidad";
+"result.authenticity.body" = "Algo parece inusual. Compara la carta con un ejemplar auténtico conocido antes de comprarla o venderla.";
+"result.condition" = "Estado";
+"result.conditionLine" = "Estado según la foto: %@";
+"result.demo" = "Este es un ejemplo inventado.";
+"result.discard" = "Descartar";
+"result.discard.title" = "Esta carta aún no está en tu colección.";
+"result.next" = "Siguiente carta";
+"result.none.body" = "Pon una sola carta plana y fotografía el anverso.";
+"result.none.free" = "Este intento no cuenta.";
+"result.none.retake" = "Hacer otra foto";
+"result.none.title" = "No se ha reconocido ninguna carta coleccionable";
+"result.open" = "Ver";
+"result.quantity" = "Copias: %d";
+
+/* road */
+"road.fifty" = "50 cartas distintas";
+"road.fifty.d" = "Con eso llenas al menos seis páginas de la carpeta.";
+"road.first" = "Primera carta en tu carpeta";
+"road.first.d" = "Fotografía una carta y añádela.";
+"road.protect" = "Protege tu mejor carta";
+"road.protect.d" = "Elige funda, toploader o gradeada para una carta.";
+"road.ten" = "10 cartas distintas";
+"road.ten.d" = "Tu segunda página de la carpeta se va llenando.";
+"road.value100" = "Valor total 100";
+"road.value100.d" = "Solo cuentan las cartas con precio conocido.";
+"road.value500" = "Valor total 500";
+"road.value500.d" = "Es momento de pensar en gradear tus mejores cartas.";
+
+/* scan */
+"scan.button" = "Fotografiar una carta";
+"scan.describe" = "Opcional: idioma, edición o algo especial (p. ej. «1.ª edición, español»)";
+"scan.extra.back" = "Reverso";
+"scan.extra.back.hint" = "El reverso muestra muy bien los bordes y las esquinas.";
+"scan.extra.corners" = "Primer plano";
+"scan.extra.corners.hint" = "Una esquina, un arañazo o un doblez de cerca: así el estado es más preciso.";
+"scan.step.1" = "Leyendo nombre y expansión …";
+"scan.step.2" = "Revisando esquinas, bordes y superficie …";
+"scan.step.3" = "Comparando ediciones …";
+"scan.tip.1" = "Pon la carta plana sobre una superficie oscura y lisa.";
+"scan.tip.2" = "Sácala de la funda si puedes: las fundas reflejan la luz.";
+"scan.tip.3" = "El nombre y el número de abajo deben verse nítidos.";
+"scan.title" = "Fotografía tu carta";
+"scan.toCard" = "Mejor una carta";
+"scan.toCoin" = "Mejor una moneda";
+
+/* shell */
 "shell.identify" = "Identificar carta o moneda";
-"start.empty.title" = "Identifica tu primera pieza";
-"choose.ask.step" = "Pregunta %1$d de %2$d";
-"choose.yes" = "Sí";
-"choose.no" = "No";
-"choose.q.first" = "¿Ves el símbolo «1st Edition» (primera edición) en la carta?";
-"choose.q.unlimited" = "¿Falta el símbolo «1st Edition» en la carta?";
-"choose.q.reverse" = "¿Brilla la carta alrededor de la ilustración (reverse holo)?";
-"choose.q.holo" = "¿Tiene la ilustración brillo holo?";
-"choose.q.card" = "¿Ves «%@» en la carta?";
-"choose.q.coin" = "¿Ves «%@» en la moneda?";
-"choose.unsure" = "No lo sé";
-"choose.found" = "Edición encontrada";
-"choose.check" = "¿Es tu edición?";
-"choose.pick" = "Toca la edición que coincide";
-"choose.back" = "Atrás";
-"choose.photo" = "Tu foto";
-"choose.navTitle" = "Comprobar edición";
-"coin.choose.navTitle" = "Comprobar moneda";
-"caveat.estimate" = "Estimación de la IA a partir de la foto";
-"caveat.short" = "Todos los datos sin garantía";
-"caveat.more" = "Muestra los detalles";
-"history.sameSince" = "desde %@, mismas cartas";
-"binder.hero.noGuarantee" = "Valores estimados sin garantía.";
 
-/* Blindtest Claude Runde 4 */
-"start.label.head.both" = "Cartas y monedas · %1$d piezas · %2$d carpetas";
-"binder.label.head.cardsOnly" = "Solo cartas, sin monedas · %d cartas";
-"value.total.cardsOnly" = "Valor de las cartas, sin monedas";
-"start.action.card" = "Fotografiar una carta";
-"start.action.coin" = "Fotografiar una moneda";
+/* sold */
+"sold.button" = "Ver ventas reales";
+"sold.footnote" = "Abre eBay en el navegador. Las palabras de búsqueda, como el nombre y el número, llegan a eBay.";
 
-/* Blindtest Claude Runde 5 */
-"approx.short" = "aprox. %@";
-"history.today" = "hoy %@";
-"history.subset" = "%d cartas con precio de mercado, sin estimaciones; por eso, menos que el valor de arriba";
-"start.condition.sub" = "Revisar esquinas, bordes y superficie";
-"profile.app" = "App";
-/* Kern-Texte, die die App in ihrer Sprache zeigt (16.12.2026) */
-"core.trust.confidence.high" = "Bastante seguro";
-"core.trust.confidence.medium" = "Algo seguro";
-"core.trust.confidence.low" = "Inseguro";
+/* start */
+"start.empty" = "Fotografía una carta o moneda. Ves qué edición es, y un precio solo con su fuente.";
+"start.empty.title" = "¿Qué guardas en la caja?";
+"start.free.few" = "Quedan %d identificaciones gratis";
+"start.free.none" = "Identificaciones gratis agotadas";
+"start.free.one" = "Queda %d identificación gratis";
+"start.free.other" = "Quedan %d identificaciones gratis";
+"start.noPrice" = "Aún sin precio";
+"start.openCollection" = "Abrir la colección";
+"start.priced" = "%1$d de %2$d con precio";
+"start.recent" = "Identificados hace poco";
+"start.scan" = "Fotografiar carta o moneda";
+"start.value" = "Tu colección";
+
+/* storage */
+"storage.binder" = "Carpeta";
+"storage.graded" = "Gradeada";
+"storage.sleeve" = "Funda";
+"storage.toploader" = "Toploader";
+
+/* tab */
+"tab.binder" = "Colección";
+"tab.profile" = "Perfil";
+"tab.start" = "Inicio";
+"tab.value" = "Valor";
+
+/* tag */
+"tag.open" = "pendiente";
+"tag.unknown" = "desconocido";
+
+/* tier */
+"tier.bulk.tip" = "Suelta, el envío cuesta más que la carta. Mejor en lote.";
+"tier.medium.tip" = "Suelta deja poco tras envío y comisiones. Es más fácil con cartas de la misma expansión.";
+"tier.valuable.tip" = "Aquí compensa venderla suelta. Hasta entonces, protégela bien.";
+
+/* value */
+"value.badges" = "Insignias";
+"value.badges.count" = "%1$d de %2$d";
+"value.byGame" = "Valor por tipo";
+"value.empty.body" = "Fotografía tus cartas y monedas. Aquí verás cuánto valen juntas.";
+"value.empty.title" = "Aún no hay nada que sumar";
+"value.foreign.few" = "%d piezas en otra moneda no se cuentan.";
+"value.foreign.one" = "%d pieza en otra moneda no se cuenta.";
+"value.foreign.other" = "%d piezas en otra moneda no se cuentan.";
+"value.roadmap" = "El camino de tu colección";
+"value.sources" = "%1$d de bases de datos, %2$d introducidos por ti";
+"value.trade.title" = "Para vender";

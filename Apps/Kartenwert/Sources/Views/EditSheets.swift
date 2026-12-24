@@ -1,0 +1,186 @@
+import SwiftUI
+import PhotoCore
+
+/// Angaben einer Karte von Hand ändern. Alles bleibt auf dem iPhone, es wird nichts neu ausgewertet.
+struct CardEditSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let analysis: CardAnalysis
+    let onSave: (CardAnalysis) -> Void
+
+    @State private var facts: CardFacts
+    @State private var grade: String
+
+    init(analysis: CardAnalysis, onSave: @escaping (CardAnalysis) -> Void) {
+        self.analysis = analysis
+        self.onSave = onSave
+        _facts = State(initialValue: analysis.card)
+        _grade = State(initialValue: analysis.condition.safeGrade)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker(T("lookup.game"), selection: $facts.game) {
+                        ForEach(CardGame.allCases) { Text($0.title).tag($0.rawValue) }
+                    }
+                    EditField(label: T("fix.name"), text: $facts.name)
+                    EditField(label: T("fix.set"), prompt: T("fix.set.ph"), text: $facts.setName)
+                    EditField(label: T("fix.number"), prompt: "125/197", text: $facts.number)
+                    EditField(label: T("fix.variant"), prompt: T("fix.variant.ph"), text: $facts.variant)
+                    EditField(label: T("fix.language"), prompt: T("fix.language.ph"), text: $facts.language)
+                    Picker(T("fix.condition"), selection: $grade) {
+                        ForEach(CardCondition.grades, id: \.self) { Text(T("grade.\($0)")).tag($0) }
+                    }
+                    .pickerStyle(.navigationLink)
+                } footer: {
+                    Text(T("fix.footer"))
+                }
+            }
+            .navigationTitle(T("fix.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .editToolbar(canSave: !facts.name.trimmingCharacters(in: .whitespaces).isEmpty) {
+                onSave(analysis.with(facts: facts.trimmed, grade: grade))
+                dismiss()
+            } cancel: { dismiss() }
+        }
+    }
+}
+
+/// Angaben einer Münze von Hand ändern.
+struct CoinEditSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let analysis: CoinAnalysis
+    let onSave: (CoinAnalysis) -> Void
+
+    @State private var coin: CoinFacts
+    @State private var grade: String
+
+    init(analysis: CoinAnalysis, onSave: @escaping (CoinAnalysis) -> Void) {
+        self.analysis = analysis
+        self.onSave = onSave
+        _coin = State(initialValue: analysis.coin)
+        _grade = State(initialValue: CoinCondition.grades.contains(analysis.condition.grade) ? analysis.condition.grade : "fine")
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    EditField(label: T("fix.name"), text: $coin.name)
+                    EditField(label: T("coin.fix.country"), text: $coin.country)
+                    EditField(label: T("coin.fix.year"), prompt: "1972", text: $coin.year)
+                    EditField(label: T("coin.fix.mint"), prompt: "D", text: $coin.mintMark)
+                    EditField(label: T("fix.variant"), text: $coin.variant)
+                    Picker(T("fix.condition"), selection: $grade) {
+                        ForEach(CoinCondition.grades, id: \.self) { Text(T("coin.grade.\($0)")).tag($0) }
+                    }
+                    .pickerStyle(.navigationLink)
+                } footer: {
+                    Text(T("fix.footer"))
+                }
+            }
+            .navigationTitle(T("coin.fix.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .editToolbar(canSave: !coin.name.trimmingCharacters(in: .whitespaces).isEmpty) {
+                onSave(analysis.with(coin: coin, grade: grade))
+                dismiss()
+            } cancel: { dismiss() }
+        }
+    }
+}
+
+private struct EditField: View {
+    let label: String
+    var prompt = ""
+    @Binding var text: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).font(.footnote).foregroundStyle(KWStyle.mute)
+            TextField(label, text: $text, prompt: Text(prompt))
+                .autocorrectionDisabled()
+        }
+    }
+}
+
+private extension View {
+    func editToolbar(canSave: Bool, save: @escaping () -> Void, cancel: @escaping () -> Void) -> some View {
+        toolbar {
+            ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel"), action: cancel) }
+            ToolbarItem(placement: .confirmationAction) { Button(T("common.save"), action: save).disabled(!canSave) }
+        }
+    }
+}
+
+extension CardFacts {
+    var trimmed: CardFacts {
+        var copy = self
+        copy.name = name.trimmingCharacters(in: .whitespaces)
+        copy.setName = setName.trimmingCharacters(in: .whitespaces)
+        copy.number = number.trimmingCharacters(in: .whitespaces)
+        copy.variant = variant.trimmingCharacters(in: .whitespaces)
+        copy.language = language.trimmingCharacters(in: .whitespaces)
+        return copy
+    }
+}
+
+/// Eingabefeld für einen Betrag. Übernommen wird erst, was der Nutzer wirklich tippt; das Öffnen ändert nie etwas.
+struct AmountField: View {
+    let label: String
+    let currency: String
+    let value: Double
+    let onChange: (Double) -> Void
+    @State private var text = ""
+    @FocusState private var isEditing: Bool
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                Text(label).fixedSize()
+                Spacer(minLength: 12)
+                field.frame(width: 110)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Text(label).fixedSize(horizontal: false, vertical: true)
+                field
+            }
+        }
+        .font(KWStyle.body(16, relativeTo: .body))
+        .onAppear { text = AmountText.string(value) }
+        .onChange(of: value) { _, new in
+            if !isEditing { text = AmountText.string(new) }
+        }
+        .onChange(of: text) { _, new in
+            guard isEditing else { return }
+            if new.trimmingCharacters(in: .whitespaces).isEmpty {
+                onChange(0)
+            } else if let amount = AmountText.parse(new) {
+                onChange(amount)
+            }
+        }
+        .onChange(of: isEditing) { _, editing in
+            if !editing { text = AmountText.string(value) }
+        }
+    }
+
+    private var field: some View {
+        HStack(spacing: 6) {
+            TextField(label, text: $text, prompt: Text("–"))
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.trailing)
+                .focused($isEditing)
+                .monospacedDigit()
+                .frame(minHeight: 44)
+                .toolbar {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        if isEditing {
+                            Spacer()
+                            Button(T("common.done")) { isEditing = false }
+                        }
+                    }
+                }
+            Text(currency == "EUR" ? "€" : currency).foregroundStyle(KWStyle.mute)
+        }
+    }
+}

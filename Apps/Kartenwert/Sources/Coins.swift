@@ -2,15 +2,12 @@ import Foundation
 import SwiftData
 import PhotoCore
 
-/// Was gerade bestimmt wird: Sammelkarte oder Münze (Umschalter auf der Startseite).
+/// Was gerade bestimmt wird: Sammelkarte oder Münze (Umschalter in der Kamera).
 enum ItemKind: String, CaseIterable, Identifiable {
     case card, coin
     var id: String { rawValue }
 
-    var title: String { T("kind.\(rawValue)") }
-    var systemImage: String { self == .card ? "rectangle.portrait.fill" : "circle.circle.fill" }
-
-    /// Gespeicherte Wahl (Startseite).
+    /// Zuletzt in der Kamera gewählt.
     static let storageKey = "kartenwert.kind"
 }
 
@@ -42,8 +39,28 @@ struct CoinAnalysis: Codable, Equatable {
         return query.isEmpty ? [coin.country, coin.denomination, coin.year, coin.mintMark].filter { !$0.isEmpty }.joined(separator: " ") : query
     }
 
-    /// Seltenheit auf 0…1 begrenzt (für den Regler).
-    var rarityFraction: Double { min(max(rarity, 0), 10) / 10 }
+    /// Von Hand geänderte Angaben; die Suche richtet sich danach neu.
+    func with(coin new: CoinFacts, grade: String? = nil) -> CoinAnalysis {
+        var copy = self
+        copy.coin = new
+        if new != coin {
+            copy.searchQuery = ""
+            copy.price = PriceEstimate(low: 0, typical: 0, high: 0, currency: price.normalized.currency)
+            copy.gradePrices = []
+        }
+        copy.alternatives = []
+        if let grade, CoinCondition.grades.contains(grade) { copy.condition.grade = grade }
+        return copy
+    }
+
+    func choosing(_ candidate: CoinCandidate) -> CoinAnalysis {
+        var facts = coin
+        if !candidate.name.trimmingCharacters(in: .whitespaces).isEmpty { facts.name = candidate.name }
+        facts.year = candidate.year
+        facts.mintMark = candidate.mintMark
+        facts.variant = candidate.variant
+        return with(coin: facts)
+    }
 }
 
 struct CoinFacts: Codable, Equatable {
@@ -69,14 +86,12 @@ struct CoinFacts: Codable, Equatable {
             .filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
-    /// Edelmetall? (Nur Metall und Gewicht, kein Schmelzwert in Euro, siehe LEITBILD.md Abschnitt 3.)
-    var isPrecious: Bool { ["gold", "silver", "platinum"].contains(metal) }
-
     /// „Silber · 900/1000 · 11,2 g“ oder leer.
     var metalLine: String {
         guard metal != "unknown", !metal.isEmpty else { return "" }
         let weight = weightGrams > 0 ? T("coin.grams", weightGrams.oneDecimal) : ""
-        return [T("metal.\(metal)"), fineness, weight].filter { !$0.isEmpty }.joined(separator: " · ")
+        let known = ["gold", "silver", "platinum", "copper", "nickel", "base_alloy"].contains(metal)
+        return [known ? T("metal.\(metal)") : "", fineness, weight].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
 
@@ -103,15 +118,14 @@ struct CoinCondition: Codable, Equatable {
     var toning: String
     var summary: String
 
-    var title: String { T("coin.grade.\(grade)") }
+    static let grades = ["poor", "good", "fine", "very_fine", "extremely_fine", "uncirculated"]
+    var title: String { Self.grades.contains(grade) ? T("coin.grade.\(grade)") : "" }
 }
 
 struct CoinGradePrice: Codable, Equatable, Hashable {
     var grade: String
     var low: Double
     var high: Double
-
-    var title: String { T("coin.grade.\(grade)") }
 }
 
 /// Eine Münze in der Sammlung (nur auf dem Gerät).
@@ -127,6 +141,10 @@ final class CollectedCoin {
     var quantity: Int = 1
     /// Erkennung bestätigt; unbestätigte Münzen stehen nicht in der Summe.
     var identityConfirmed: Bool = true
+    var currencyCode: String = "EUR"
+    /// Selbst eingetragener Preis je Stück (0 = keiner), mit Datum. Einen Marktpreis für Münzen gibt es nicht.
+    var ownPrice: Double = 0
+    var ownPriceAt: Date?
 
     init(analysis: CoinAnalysis, photo: Data?) {
         self.name = analysis.coin.name
@@ -134,36 +152,65 @@ final class CollectedCoin {
         self.year = analysis.coin.year
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.photo = photo
+        self.currencyCode = analysis.price.normalized.currency
     }
 
     var analysis: CoinAnalysis? {
         analysisData.flatMap { try? JSONDecoder().decode(CoinAnalysis.self, from: $0) }
     }
-}
 
-/// Wert-Regeln für Münzen: immer Schätzung, also Spanne (Messlatte Nr. 38), nie eine einzelne Zahl.
-enum CoinValuation {
-    /// Summe der Spannen bestätigter Münzen.
-    static func range(of coins: [CollectedCoin]) -> (low: Double, high: Double) {
-        coins.filter(\.identityConfirmed).reduce((0, 0)) { sum, coin in
-            guard let price = coin.analysis?.price.normalized else { return sum }
-            let count = Double(max(coin.quantity, 1))
-            return (sum.0 + price.low * count, sum.1 + price.high * count)
+    /// Angaben korrigiert oder andere Münze gewählt. Wird es eine andere Münze, gilt der eingetragene Preis nicht mehr.
+    func update(to changed: CoinAnalysis) {
+        let old = analysis?.coin
+        analysisData = try? JSONEncoder().encode(changed)
+        name = changed.coin.name
+        country = changed.coin.country
+        year = changed.coin.year
+        identityConfirmed = true
+        if old?.year != changed.coin.year || old?.mintMark != changed.coin.mintMark || old?.country != changed.coin.country
+            || old?.variant != changed.coin.variant {
+            ownPrice = 0
+            ownPriceAt = nil
         }
     }
 
-    static func count(of coins: [CollectedCoin]) -> Int {
-        coins.reduce(0) { $0 + max($1.quantity, 1) }
+    func setOwnPrice(_ value: Double, now: Date = .now) {
+        guard abs(value - ownPrice) > 0.001 else { return }
+        ownPrice = max(value, 0)
+        ownPriceAt = value > 0 ? now : nil
     }
+}
 
-    /// Laien-Urteil wie bei Karten, aus der Mitte der Spanne.
-    static func tier(of analysis: CoinAnalysis) -> Valuation.Tier {
-        let price = analysis.price.normalized
-        return Valuation.tier((price.low + price.high) / 2)
+extension CollectedCoin: Priced {
+    var pieces: Int { max(quantity, 1) }
+    var priceBasis: Valuation.PriceBasis {
+        Valuation.basis(live: nil, currency: currencyCode, ownPrice: ownPrice, ownPriceAt: ownPriceAt, confirmed: identityConfirmed)
     }
+    var paidPerPiece: Double { 0 }
+    var isOffered: Bool { false }
+}
 
-    /// Suche nach verkauften Münzen (eBay, abgeschlossene Verkäufe); öffnet nur den Browser, die App sendet nichts.
+enum CoinValuation {
+    static func count(of coins: [CollectedCoin]) -> Int { coins.reduce(0) { $0 + $1.pieces } }
+
+    /// Suche nach verkauften Münzen (eBay, abgeschlossene Verkäufe).
     static func soldItemsURL(_ analysis: CoinAnalysis) -> URL? {
         Marketplaces.ebay.searchURL(for: analysis.bestSearchQuery)
+    }
+
+    /// Lohnt ein Blick auf echte Verkäufe? (Hinweis in Worten, nie ein Betrag.)
+    static func deservesLook(_ analysis: CoinAnalysis?) -> Bool {
+        (analysis?.price.normalized.typical ?? 0) >= Valuation.valuableFrom
+    }
+
+    /// Seltenheit als Wort, aus der Einschätzung der KI (0 bis 10).
+    static func rarityWord(_ rarity: Double) -> String {
+        switch rarity {
+        case ..<2: return T("rarity.word.1")
+        case ..<4: return T("rarity.word.2")
+        case ..<6: return T("rarity.word.3")
+        case ..<8: return T("rarity.word.4")
+        default: return T("rarity.word.5")
+        }
     }
 }

@@ -6,11 +6,14 @@ import PhotoCore
 struct KartenwertApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
-    /// Sprachauswahl in der App (SOLL.md 14.12.2026 04:40): Wechsel zeichnet die App sofort neu, ohne Neustart.
+    /// Offener Reiter. Liegt hier, damit ein Sprachwechsel im Profil nicht zurück zum Start springt.
+    @State private var tab = "start"
     @AppStorage(AppLang.key) private var languageRaw = ""
 
     init() {
-        // Vorführmodus (ohne Vermittler): Münz-Ergebnis, wenn beim Start „Münze“ gewählt ist (auch für Bildschirmfotos `-kartenwert.kind coin`).
+        // Vor dem ersten Zeichnen: Texte des Kerns in der hier gewählten Sprache.
+        CoreText.apply(language: AppLang.choice())
+        // Vorführmodus ohne Vermittler: passendes Beispiel für Karte oder Münze.
         let demoName = UserDefaults.standard.string(forKey: ItemKind.storageKey) == ItemKind.coin.rawValue ? "DemoCoin" : "DemoCard"
         let demo = Bundle.main.url(forResource: demoName, withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
@@ -22,17 +25,20 @@ struct KartenwertApp: App {
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
                 onAnswers: { _ in },
-                // Bei diesem Einstieg gibt es keine Plan-Seite: nach der Begrüßung kommt sofort das erste Foto.
+                // Bei diesem Einstieg gibt es keine Plan-Seite: Nach der Begrüßung kommt sofort das erste Foto.
                 plan: { _, next in Color.clear.onAppear(perform: next) },
-                // Systemknöpfe („Schließen“, Teilen, Leisten-Symbole) neutral fast schwarz statt Akzent: der Akzent hat nur
-                // feste, ausdrücklich gesetzte Aufgaben (Blindtest Claude Runde 5 Nr. 2). Muss innen sitzen, weil `CoreRoot`
-                // selbst `.tint(theme.accent)` setzt.
-                main: { RootView().id(languageRaw).tint(KWStyle.fg) }
+                // Systemknöpfe neutral statt Akzent. Muss innen sitzen, weil `CoreRoot` selbst den Akzent setzt.
+                main: { RootView(tab: $tab).id(languageRaw).tint(KWStyle.fg) }
             )
             .environment(\.locale, AppLang.locale)
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
+            .onChange(of: languageRaw) { _, _ in
+                CoreText.apply(language: AppLang.choice(), overrides: AppRecipe.coreTexts)
+                core.paywall = AppRecipe.paywall
+                badges = BadgeStore(badges: AppRecipe.badges)
+            }
         }
         .modelContainer(for: [CollectedCard.self, CollectedCoin.self])
     }

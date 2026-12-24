@@ -1,0 +1,154 @@
+import XCTest
+import SwiftUI
+import UIKit
+@testable import Kartenwert
+
+/// Ordnerseiten, Beträge, Zahlformen, Farben.
+@MainActor
+final class BinderAndTextTests: XCTestCase {
+    private func entry(_ number: String, set: String = "Glutküste", game: String = "other") -> BinderEntry {
+        BinderEntry(id: UUID(), game: game, set: set, number: number)
+    }
+
+    // MARK: Ordner
+
+    func testPrintedNumbers() {
+        XCTAssertEqual(BinderPages.printed("112/180"), BinderPages.Printed(value: 112, total: 180, width: 3))
+        XCTAssertEqual(BinderPages.printed("025"), BinderPages.Printed(value: 25, total: nil, width: 3))
+        XCTAssertNil(BinderPages.printed("LOB-EN005"))
+        XCTAssertNil(BinderPages.printed("TG12/TG30"))
+        XCTAssertNil(BinderPages.printed(""))
+    }
+
+    func testMissingNumbersStayVisible() throws {
+        let cards = [entry("112/180"), entry("110/180")]
+        let sheet = try XCTUnwrap(BinderPages.sheets(cards).first)
+        XCTAssertEqual(BinderPages.sheets(cards).count, 1)
+        XCTAssertEqual(sheet.pockets.count, 9)
+        XCTAssertEqual(sheet.pockets[0], .missing("109"))
+        XCTAssertEqual(sheet.pockets[1], .card(cards[1].id))
+        XCTAssertEqual(sheet.pockets[3], .card(cards[0].id))
+        XCTAssertEqual(sheet.owned, 2)
+        XCTAssertEqual(sheet.total, 180)
+    }
+
+    func testNoGapBeyondTheEndOfTheSet() throws {
+        let sheet = try XCTUnwrap(BinderPages.sheets([entry("010/012")]).first)
+        XCTAssertEqual(sheet.pockets[2], .missing("012"))
+        XCTAssertEqual(sheet.pockets[3], .free)
+    }
+
+    func testEveryCardAppearsExactlyOnce() {
+        let cards = [entry("1/20"), entry("1/20"), entry("20/20"), entry("SWSH001"), entry("5", set: ""), entry("7/20", game: "magic")]
+        let ids = BinderPages.sheets(cards).flatMap(\.pockets).compactMap { pocket -> UUID? in
+            if case .card(let id) = pocket { return id }
+            return nil
+        }
+        XCTAssertEqual(ids.count, cards.count)
+        XCTAssertEqual(Set(ids), Set(cards.map(\.id)))
+        XCTAssertEqual(Set(BinderPages.sheets(cards).map(\.id)).count, BinderPages.sheets(cards).count, "Seiten-Kennungen sind eindeutig")
+    }
+
+    func testNinePocketsFitOnTheScreen() {
+        // Freie Fläche auf iPhone 16 und SE (ohne Titelleiste, Menüleiste und Umschalter).
+        for size in [CGSize(width: 393, height: 580), CGSize(width: 375, height: 470)] {
+            let pocket = BinderBook.pocketWidth(in: size)
+            XCTAssertLessThanOrEqual(pocket * 3 + 20, size.width - 40 + 0.01)
+            XCTAssertGreaterThan(pocket, 70)
+        }
+    }
+
+    // MARK: Beträge
+
+    func testAmountsRoundTripInEveryLanguage() {
+        for id in ["de_DE", "en_US", "fr_FR", "es_ES", "it_IT", "pt_PT", "nl_NL", "pl_PL", "de_CH"] {
+            let locale = Locale(identifier: id)
+            for value in [0.35, 7, 12.5, 1_250, 12_345.6] {
+                XCTAssertEqual(AmountText.parse(AmountText.string(value, locale: locale), locale: locale) ?? -1, value, accuracy: 0.001, "\(id) \(value)")
+            }
+        }
+        XCTAssertNil(AmountText.parse("abc", locale: Locale(identifier: "de_DE")))
+    }
+
+    func testPluralForms() {
+        XCTAssertEqual([0, 1, 2].map { PluralForm.of($0, language: "de") }, ["other", "one", "other"])
+        XCTAssertEqual([0, 1, 2].map { PluralForm.of($0, language: "fr") }, ["one", "one", "other"])
+        XCTAssertEqual([1, 2, 4, 5, 12, 22, 25].map { PluralForm.of($0, language: "pl") }, ["one", "few", "few", "other", "other", "few", "other"])
+    }
+
+    func testCountedTextsExistInAllForms() throws {
+        for code in AppLang.codes {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            for key in ["start.free", "count.cards", "pile.title", "bundle.title", "binder.refreshed", "next.refresh.title", "value.foreign", "detail.total"] {
+                for form in ["one", "few", "other"] {
+                    XCTAssertNotEqual(bundle.localizedString(forKey: "\(key).\(form)", value: "FEHLT", table: nil), "FEHLT", "\(code) \(key).\(form)")
+                }
+            }
+        }
+    }
+
+    // MARK: Aussehen
+
+    func testHistoryAxis() {
+        let domain = ValueHistoryChart.yDomain([980, 1_120])
+        XCTAssertEqual(domain.lowerBound, 0)
+        XCTAssertEqual(domain.upperBound, 1_232, accuracy: 0.001)
+        XCTAssertGreaterThan(ValueHistoryChart.yDomain([]).upperBound, 0)
+        let days = (0..<6).map { Date(timeIntervalSince1970: Double($0) * 2_600_000) }
+        XCTAssertEqual(ValueHistoryChart.axisDates(days), [days[0], days[5]], "Nur Anfang und Ende, damit nichts zusammenstößt")
+        XCTAssertEqual(ValueHistoryChart.axisDates([days[0]]), [days[0]])
+    }
+
+    func testGradingCostSteps() {
+        XCTAssertEqual(ProfileScreen.gradingSteps.first, 10)
+        XCTAssertEqual(ProfileScreen.gradingSteps.last, 200)
+        XCTAssertTrue(ProfileScreen.gradingSteps.contains(Valuation.gradingCost))
+    }
+
+    /// Ohne Auskunft von Apple verspricht der Beleg keine Abbuchung.
+    func testReceiptSaysOnlyWhatIsKnown() {
+        func key(_ renews: Bool?, trial: Bool = false) -> String {
+            SubscriptionReceipt.ReceiptInfo(productID: "x", periodEnd: .now, isTrial: trial, willRenew: renews).dateKey
+        }
+        XCTAssertEqual(key(nil), "receipt.until")
+        XCTAssertEqual(key(false), "receipt.ends")
+        XCTAssertEqual(key(true), "receipt.next")
+        XCTAssertEqual(key(true, trial: true), "receipt.firstPayment")
+    }
+
+    func testLanguageCodes() {
+        XCTAssertEqual(KWStyle.languageCode("Deutsch"), "DE")
+        XCTAssertEqual(KWStyle.languageCode("English"), "EN")
+        XCTAssertEqual(KWStyle.languageCode("Japanisch"), "JP")
+        XCTAssertEqual(KWStyle.languageCode(""), "")
+    }
+
+    func testContrast() {
+        let pairs: [(String, Color, Color, Double)] = [
+            ("Knopf", KWStyle.onFg, KWStyle.fg, 4.5), ("Akzentknopf", KWStyle.onAc, KWStyle.ac, 4.5),
+            ("gesperrter Knopf", KWStyle.onOff, KWStyle.off, 4.5), ("Link", KWStyle.ac, KWStyle.bg, 4.5),
+            ("Text", KWStyle.fg, KWStyle.bg, 7), ("Nebentext", KWStyle.mute, KWStyle.bg, 4.5),
+            ("Hinweis", KWStyle.warn, KWStyle.card, 4.5), ("Zuwachs", KWStyle.gain, KWStyle.bg, 4.5)
+        ]
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            for (name, first, second, minimum) in pairs {
+                XCTAssertGreaterThanOrEqual(contrast(first, second, UITraitCollection(userInterfaceStyle: style)), minimum, "\(name) \(style.rawValue)")
+            }
+        }
+    }
+
+    private func contrast(_ first: Color, _ second: Color, _ traits: UITraitCollection) -> Double {
+        func luminance(_ color: Color) -> Double {
+            var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+            UIColor(color).resolvedColor(with: traits).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+            func linear(_ value: CGFloat) -> Double {
+                let v = Double(value)
+                return v <= 0.03928 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+        }
+        let a = luminance(first), b = luminance(second)
+        return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+    }
+}

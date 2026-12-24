@@ -3,171 +3,133 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// Wert der Sammlung: Gesamtwert, Gewinn gegenüber dem Kaufpreis, Wert je Karten-Art, Top-Karten,
-/// Tauschliste, Sammler-Fahrplan und Abzeichen.
+/// Wert: eine Zahl aus belegten Preisen, darunter Verlauf, Verteilung, Verkaufsliste und der Weg der Sammlung.
 struct ValueView: View {
-    @Environment(\.theme) private var theme
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \CollectedCard.createdAt) private var cards: [CollectedCard]
-    /// Nur, um zu sagen, dass Münzen hier nicht mitzählen (Blindtest Claude Runde 4 Nr. 4).
     @Query(sort: \CollectedCoin.createdAt) private var coins: [CollectedCoin]
+    @State private var showBundle = false
     let onScan: () -> Void
-
-    private var summary: Valuation.Summary { Valuation.summary(of: cards) }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if cards.isEmpty {
-                        EmptyStateView(systemImage: "chart.line.uptrend.xyaxis", title: T("value.empty.title"),
-                                       message: T("value.empty.body"), actionTitle: T("scan.button"), action: onScan)
-                            .padding(.top, 40)
+                VStack(alignment: .leading, spacing: 28) {
+                    if cards.isEmpty && coins.isEmpty {
+                        EmptyStateView(systemImage: "chart.bar", title: T("value.empty.title"),
+                                       message: T("value.empty.body"), actionTitle: T("start.scan"), action: onScan)
                     } else {
                         totals
-                        // Nur eine Veränderungszahl (Blindtest Claude Runde 5 Nr. 4): mit Kaufpreisen steht „Seit Kauf“ oben,
-                        // dann zeigt der Verlauf keine zweite.
-                        ValueHistoryCard(cards: cards, showsChange: !summary.hasPurchases)
-                        byGame
-                        topCards
-                        if summary.forTradeCount > 0 { tradeList }
+                        if cards.contains(where: { $0.liveQuote != nil }) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                KWSectionTitle(T("history.title"))
+                                ValueHistoryChart(cards: cards)
+                            }
+                        }
+                        if cards.contains(where: \.priceBasis.isProven) { byGame }
+                        saleList
                     }
-                    KWSectionTitle(T("value.roadmap"))
-                    RoadmapView(steps: roadmapSteps)
-                    KWSectionTitle(T("value.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
-                    KWLabel { BadgeGrid(store: badges) }
+                    if !cards.isEmpty {
+                        VStack(alignment: .leading, spacing: 14) {
+                            KWSectionTitle(T("value.roadmap"))
+                            RoadmapView(steps: roadmapSteps)
+                        }
+                    }
+                    VStack(alignment: .leading, spacing: 14) {
+                        KWSectionTitle(T("value.badges"), trailing: T("value.badges.count", badges.unlocked.count, badges.all.count))
+                        BadgeGrid(store: badges)
+                    }
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 100)
+                .foregroundStyle(KWStyle.fg)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 20)
             }
             .kwScreen()
             .navigationTitle(T("tab.value"))
+            .navigationBarTitleDisplayMode(.inline)
+            .sheet(isPresented: $showBundle) { BundleListingSheet(cards: cards) }
         }
     }
 
-    /// Eine Karte statt drei Kacheln: Wert-Spanne groß und leicht über die volle Breite (nie abgeschnitten, schrumpft
-    /// höchstens), darunter Anzahl und Veränderung seit Kauf bzw. belegte Preise als Nebenzeilen.
     private var totals: some View {
-        KWLabel {
-            VStack(alignment: .leading, spacing: 8) {
-                // Mit Münzen in der Sammlung steht ausdrücklich da, dass hier nur Karten zählen (Start zeigt beides).
-                KWLabelHead(text: coins.isEmpty ? T("value.total") : T("value.total.cardsOnly"))
-                // Spanne ohne „etwa“ davor (Blindtest Claude Runde 4 Nr. 4).
-                Text(Valuation.sumRangeText(low: summary.low, high: summary.high))
-                    .font(KWStyle.number(44))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.4)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if summary.hasPurchases {
-                    // Eine Zeile „205 Karten · Seit Kauf  +45 € bis +80 €“ (Blindtest Claude Runde 5, Wert Nr. 4).
-                    // Zuwachs grün #12A150 (nur die Zahl), Verlust neutral grau (Blindtest Claude Runde 3 Nr. 8).
-                    secondaryLine(label: T("value.count", summary.cardCount) + " · " + T("value.gain"), value: gainText,
-                                  color: summary.gainLow + summary.gainHigh > 0 ? KWStyle.gain : KWStyle.mute)
-                } else {
-                    secondaryLine(label: T("value.count", summary.cardCount) + " · " + T("value.provenCount"),
-                                  value: "\(summary.provenCount)")
-                }
+        let summary = Valuation.summary(of: Valuation.pieces(cards, coins))
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(summary.pricedCount > 0 ? valueText(summary.value, currency: summary.currency) : T("start.noPrice"))
+                .font(summary.pricedCount > 0 ? KWStyle.number(44) : KWStyle.head(30, relativeTo: .title))
+                .lineLimit(summary.pricedCount > 0 ? 1 : 2)
+                .minimumScaleFactor(0.5)
+            Group {
+                Text(T("start.priced", summary.pricedCount, summary.pieceCount))
+                if summary.marketCount > 0 { Text(T("value.sources", summary.marketCount, summary.pricedCount - summary.marketCount)) }
+                if summary.foreignCount > 0 { Text(TN("value.foreign", summary.foreignCount)) }
             }
-            .foregroundStyle(KWStyle.fg)
+            .font(KWStyle.body(15, relativeTo: .subheadline))
+            .foregroundStyle(KWStyle.mute)
+            if summary.hasPurchases {
+                // Nur Stücke, zu denen Kaufpreis und Preis bekannt sind. Zuwachs grün, Verlust bleibt grau.
+                Text(T(summary.gain >= 0 ? "detail.gain" : "detail.loss", valueText(abs(summary.gain), currency: summary.currency)))
+                    .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+                    .foregroundStyle(summary.gain > 0 ? KWStyle.gain : KWStyle.mute)
+            }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
-    }
-
-    /// Nebenzeile 15 pt: Beschriftung grau links, Wert rechts; der Wert schrumpft statt abgeschnitten zu werden.
-    private func secondaryLine(label: String, value: String, color: Color = KWStyle.fg) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(label)
-                .font(KWStyle.body(15, relativeTo: .subheadline))
-                .foregroundStyle(KWStyle.mute)
-            Spacer(minLength: 8)
-            Text(value)
-                .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
-                .foregroundStyle(color)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-        }
-    }
-
-    private var gainText: String {
-        let low = summary.gainLow, high = summary.gainHigh
-        func signed(_ value: Double) -> String { (value >= 0 ? "+" : "−") + Money.format(abs(value)) }
-        if abs(high - low) < 0.005 { return T("approx") + " " + signed(low) }
-        // „+45 € bis +80 €“: die Spanne zeigt die Unsicherheit, kein „etwa“ davor (Blindtest Claude Runde 4 Nr. 4).
-        return T("band.range", signed(low), signed(high))
     }
 
     private var byGame: some View {
         let groups = Valuation.valueByGame(cards)
-        let total = max(summary.high, 0.01)
-        return KWLabel {
-            VStack(alignment: .leading, spacing: 14) {
-                KWLabelHead(text: T("value.byGame"))
-                // Gestapelter Balken
-                GeometryReader { proxy in
-                    HStack(spacing: 2) {
-                        ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
-                            Rectangle()
-                                .fill(color(index))
-                                .frame(width: max(proxy.size.width * group.high / total - 2, 2))
+        let highest = max(groups.map(\.value).max() ?? 0, 0.01)
+        let currency = Valuation.mainCurrency(cards)
+        return VStack(alignment: .leading, spacing: 16) {
+            KWSectionTitle(T("value.byGame"))
+            ForEach(groups) { group in
+                VStack(alignment: .leading, spacing: 8) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(group.game.title).fixedSize()
+                            Spacer(minLength: 12)
+                            groupValue(group, currency).fixedSize()
                         }
-                    }
-                    .clipShape(Capsule())
-                }
-                .frame(height: 6)
-                .accessibilityHidden(true)
-                ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
-                    HStack(spacing: 10) {
-                        Circle().fill(color(index)).frame(width: 8, height: 8)
-                        Text(group.game.title).font(theme.font(.subheadline, weight: .semibold))
-                        Text(T("value.count", group.count)).font(theme.font(.caption)).foregroundStyle(.secondary)
-                        Spacer()
-                        Text(Valuation.listSumText(low: group.low, high: group.high)).font(KWStyle.price(15))
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            }
-        }
-    }
-
-    private func color(_ index: Int) -> Color {
-        // Stufen der Akzentfarbe statt Schwarz (Blindtest 2 Nr. 3: keine dunklen Balken).
-        [KWStyle.ac, KWStyle.ac.opacity(0.55), KWStyle.ac.opacity(0.3), KWStyle.ac.opacity(0.15)][index % 4]
-    }
-
-    private var topCards: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            KWSectionTitle(T("value.top"))
-            ForEach(Array(Valuation.topCards(cards).enumerated()), id: \.element.id) { index, card in
-                NavigationLink { CardDetailView(card: card) } label: {
-                    HStack(spacing: 12) {
-                        Text("\(index + 1)")
-                            .font(KWStyle.head(22, relativeTo: .title3))
-                            .foregroundStyle(index == 0 ? KWStyle.fg : KWStyle.mute)
-                            .frame(width: 24)
-                        CardThumb(data: card.photo, game: card.gameKind, name: card.name, width: 36)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(card.name).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
-                            Text(card.setName).font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
+                            Text(group.game.title)
+                            groupValue(group, currency)
                         }
-                        Spacer(minLength: 4)
-                        PriceTag(basis: Valuation.basis(of: card), currency: Valuation.currency(of: card), font: .subheadline)
                     }
-                    .padding(12)
-                    .kwCard()
+                    .font(KWStyle.body(16, relativeTo: .body))
+                    GeometryReader { proxy in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(KWStyle.track)
+                            Capsule().fill(KWStyle.ac)
+                                .frame(width: group.value > 0 ? max(proxy.size.width * group.value / highest, 10) : 0)
+                        }
+                    }
+                    .frame(height: 10)
+                    .accessibilityHidden(true)
                 }
-                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
             }
         }
     }
 
-    private var tradeList: some View {
-        KWLabel {
-            HStack(spacing: 14) {
-                Image(systemName: "arrow.left.arrow.right").font(.title2).foregroundStyle(KWStyle.fg)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(T("value.trade.title", summary.forTradeCount)).font(theme.font(.headline, weight: .bold))
-                    Text(T("value.trade.body", Valuation.sumText(low: summary.forTradeLow, high: summary.forTradeHigh))).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+    private func groupValue(_ group: Valuation.GameValue, _ currency: String) -> Text {
+        group.pricedCount > 0 ? Text(valueText(group.value, currency: currency)).monospacedDigit().fontWeight(.semibold)
+            : Text(T("tag.unknown")).foregroundStyle(KWStyle.mute)
+    }
+
+    /// Zum Verkaufen vorgemerkte Karten, mit dem Weg zum Paket-Inserat.
+    @ViewBuilder
+    private var saleList: some View {
+        let offered = cards.filter(\.forTrade)
+        if !offered.isEmpty {
+            let summary = Valuation.summary(of: offered)
+            VStack(alignment: .leading, spacing: 4) {
+                KWSectionTitle(T("value.trade.title"), trailing: summary.offeredPricedCount > 0 ? valueText(summary.offeredValue, currency: summary.currency) : nil)
+                ForEach(offered) { card in
+                    NavigationLink { CardDetailView(card: card) } label: { PieceRow(card: card) }.buttonStyle(.plain)
+                    KWHairline()
+                }
+                if offered.count > 1 {
+                    Button(T("bundle.export")) { showBundle = true }.buttonStyle(.kwOutline).padding(.top, 12)
                 }
             }
         }
@@ -191,8 +153,9 @@ struct ValueView: View {
     }
 }
 
-/// Profil mit den gemeinsamen Einstellungen und den Einstellungen der App.
+/// Profil: das laufende Abo, die Einstellungen der App, danach die Blöcke des Kerns.
 struct ProfileScreen: View {
+    @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @AppStorage("kartenwert.gradingCost") private var gradingCost: Double = Valuation.gradingCost
@@ -200,130 +163,129 @@ struct ProfileScreen: View {
 
     var body: some View {
         NavigationStack {
-            // Profil im Grundstil (Bild 6-empfehlung): Abo als Beleg mit Abreißkante oben, dann die Einstellungen der App.
-            // Der Abo-Block des Kerns (Käufe wiederherstellen, Abo verwalten) folgt danach; er ist nicht abwählbar.
             CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]), onDeleteAllData: deleteAll) {
-                Section {
-                    SubscriptionReceipt()
-                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-                        .listRowBackground(Color.clear)
+                if core.purchases.isPremium {
+                    Section { SubscriptionReceipt() }
                 }
-                // Eine gemeinsame Gruppe „App“ mit feinen Trennlinien statt einzelner Karten (Blindtest Claude Runde 6, Profil
-                // Nr. 1–3): Grading-Kosten als normale Zeile mit Wert und Auswahl (10–200 € in 5-€-Schritten) statt Plus/Minus,
-                // Sprache, „Fragen neu beantworten“.
                 Section {
-                    Picker(selection: $gradingCost) {
-                        ForEach(gradingOptions, id: \.self) { value in
-                            Text(Money.format(value)).tag(value)
-                        }
-                    } label: {
-                        Text(T("profile.gradingCost"))
-                    }
-                    .pickerStyle(.menu)
-                    .tint(KWStyle.mute)
-                    Picker(T("profile.language"), selection: Binding(
-                        get: { languageRaw },
-                        set: { AppLang.set($0.isEmpty ? nil : $0); languageRaw = $0 }
-                    )) {
-                        Text(T("profile.language.system")).tag("")
-                        ForEach(AppLang.codes, id: \.self) { code in
-                            Text(AppLang.names[code] ?? code).tag(code)
+                    KWMenuRow(title: T("profile.language")) {
+                        Picker(T("profile.language"), selection: Binding(
+                            get: { languageRaw },
+                            set: { AppLang.set($0.isEmpty ? nil : $0); languageRaw = $0 }
+                        )) {
+                            Text(T("profile.language.system")).tag("")
+                            ForEach(AppLang.codes, id: \.self) { code in
+                                Text(AppLang.names[code] ?? code).tag(code)
+                            }
                         }
                     }
-                    .pickerStyle(.menu)
-                    .tint(KWStyle.mute)
-                    Button { OnboardingStore.reset() } label: {
-                        HStack {
-                            Text(T("profile.redo"))
-                            Spacer(minLength: 8)
-                            Image(systemName: "chevron.right")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(KWStyle.mute)
-                                .accessibilityHidden(true)
+                    KWMenuRow(title: T("profile.gradingCost")) {
+                        Picker(T("profile.gradingCost"), selection: $gradingCost) {
+                            ForEach(gradingOptions, id: \.self) { Text(money($0, currency: gradingCurrency)).tag($0) }
                         }
-                        .foregroundStyle(KWStyle.fg)
-                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
-                } header: {
-                    sectionHeader(T("profile.app"))
                 } footer: {
                     Text(T("profile.gradingCost.footer"))
                 }
                 Section {
-                    Text(T("profile.sources.body")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("profile.sources.body")).font(.footnote).foregroundStyle(KWStyle.mute)
                 } header: {
-                    sectionHeader(T("profile.sources"))
+                    Text(T("profile.sources")).textCase(nil)
                 } footer: {
                     Text(T("profile.independent"))
                 }
             }
-            // Einheitlicher Grund #F6F7F9 wie auf allen anderen Bildschirmen (Blindtest 2 Nr. 8); die Liste des Kerns
-            // zeichnet dann keinen eigenen Hintergrund.
             .scrollContentBackground(.hidden)
             .kwScreen()
             .navigationTitle(T("tab.profile"))
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 
-    /// Auswahl der Grading-Kosten: 10 bis 200 € in 5-€-Schritten (wie der frühere Plus/Minus-Regler). Ein gespeicherter
-    /// Wert außerhalb der Schritte wird mit angeboten, damit die Auswahl ihn zeigt.
+    /// 10 bis 200 in Fünferschritten; ein anderer gespeicherter Wert steht zusätzlich in der Auswahl.
     static let gradingSteps: [Double] = Array(stride(from: 10.0, through: 200.0, by: 5.0))
 
     private var gradingOptions: [Double] {
         Self.gradingSteps.contains(gradingCost) ? Self.gradingSteps : (Self.gradingSteps + [gradingCost]).sorted()
     }
 
-    /// Abschnittstitel in normaler Schreibweise (keine Großbuchstaben), 13 pt halbfett grau.
-    private func sectionHeader(_ text: String) -> some View {
-        Text(text)
-            .font(KWStyle.body(13, weight: .semibold, relativeTo: .footnote))
-            .foregroundStyle(KWStyle.mute)
-            .textCase(nil)
+    /// Dieselbe Währung wie die Sammlung, denn damit wird gerechnet.
+    private var gradingCurrency: String {
+        Valuation.mainCurrency((try? context.fetch(FetchDescriptor<CollectedCard>())) ?? [])
     }
 
     private func deleteAll() {
-        try? context.delete(model: CollectedCard.self)
-        try? context.delete(model: CollectedCoin.self)
-        try? context.save()
+        AppData.deleteAll(context: context)
         badges.reset()
         gradingCost = Valuation.gradingCost
+        languageRaw = ""
     }
 }
 
-/// Abo als Beleg (Grundstil „Grading-Etikett“, Bild 6-empfehlung): Plan und Preis groß, gestrichelte Linie, nächste Abbuchung,
-/// „Gratis-Woche endet“ nur im Probezeitraum (abstimmung.md Nr. 4), „Kündigen“ als sichtbarer Text-Knopf, Abreißkante unten.
-/// Angaben kommen direkt von StoreKit (Transaktion des Abos); der Kern bleibt unverändert.
+/// Alles löschen, was die App gespeichert hat.
+@MainActor
+enum AppData {
+    static let settingKeys = [AppLang.key, "AppleLanguages", ItemKind.storageKey, "kartenwert.sort", "kartenwert.binderLayout", "kartenwert.gradingCost"]
+
+    static func deleteAll(context: ModelContext, defaults: UserDefaults = .standard) {
+        // Einzeln statt in einem Rutsch: So verschwinden auch die ausgelagerten Fotos, und offene Listen merken es.
+        for card in (try? context.fetch(FetchDescriptor<CollectedCard>())) ?? [] { context.delete(card) }
+        for coin in (try? context.fetch(FetchDescriptor<CollectedCoin>())) ?? [] { context.delete(coin) }
+        try? context.save()
+        settingKeys.forEach { defaults.removeObject(forKey: $0) }
+        CollectionExport.removeFiles()
+    }
+}
+
+/// Laufendes Abo: Plan, Preis und das Datum, auf das es ankommt. Verwalten und Laden stehen im Abo-Block des Kerns.
 struct SubscriptionReceipt: View {
     @Environment(CoreServices.self) private var core
     @State private var info: ReceiptInfo?
-    @State private var showManage = false
 
     struct ReceiptInfo: Equatable {
         var productID: String
-        /// Ende des laufenden Zeitraums (= nächste Abbuchung bzw. Ende der Gratis-Woche).
+        /// Ende des laufenden Zeitraums.
         var periodEnd: Date?
         var isTrial: Bool
-        var willRenew: Bool
+        /// `nil` = Apple hat dazu nichts gesagt; dann behauptet die App keine Abbuchung.
+        var willRenew: Bool?
+
+        /// Beschriftung des Datums.
+        var dateKey: String {
+            switch willRenew {
+            case true?: return isTrial ? "receipt.firstPayment" : "receipt.next"
+            case false?: return "receipt.ends"
+            case nil: return "receipt.until"
+            }
+        }
     }
 
     private var isYearly: Bool { info?.productID == core.purchases.config.yearlyID }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // Ohne „kein Wochenabo“ daneben (Blindtest Claude Runde 4: negativer Hinweis).
-            KWLabelHead(text: T("receipt.head"))
-            if core.purchases.isPremium {
-                premiumBody
-            } else {
-                freeBody
+        VStack(alignment: .leading, spacing: 8) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(planTitle).fixedSize()
+                    Spacer(minLength: 12)
+                    Text(price).monospacedDigit().fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(planTitle)
+                    if !price.isEmpty { Text(price).monospacedDigit() }
+                }
+            }
+            .font(KWStyle.head(20, relativeTo: .title3))
+            if let info, let end = info.periodEnd {
+                Text(T(info.dateKey, dateText(end)))
+                    .font(KWStyle.body(15, relativeTo: .subheadline))
+                    .foregroundStyle(KWStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .foregroundStyle(KWStyle.fg)
-        .padding(16)
-        .background { ReceiptShape().fill(KWStyle.card) }
-        .shadow(color: .black.opacity(0.04), radius: 1.5, x: 0, y: 1)
-        .manageSubscriptionsSheet(isPresented: $showManage)
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
         .task(id: core.purchases.isPremium) { await load() }
     }
 
@@ -332,87 +294,9 @@ struct SubscriptionReceipt: View {
         return isYearly ? T("receipt.yearly") : T("receipt.monthly")
     }
 
-    @ViewBuilder
-    private var premiumBody: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(planTitle)
-                .font(KWStyle.head(22, relativeTo: .title2))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            Spacer(minLength: 8)
-            if info != nil, let price = (isYearly ? core.purchases.yearly : core.purchases.monthly)?.displayPrice {
-                Text(price).font(KWStyle.head(22, relativeTo: .title2)).monospacedDigit()
-            }
-        }
-        KWHairline()
-        if let info, let end = info.periodEnd {
-            if info.isTrial {
-                row(T("receipt.trialEnds"), end)
-            }
-            row(info.willRenew ? T("receipt.next") : T("receipt.ends"), end)
-        }
-        if info != nil, core.purchases.config.monthlyID != nil {
-            // Planwechsel und Kündigen laufen über Apples Abo-Verwaltung.
-            Button(isYearly ? T("receipt.toMonthly") : T("receipt.toYearly")) { showManage = true }
-                .buttonStyle(.kwOutline)
-        }
-        // Kündigen: sichtbar, aber nicht gleich gewichtet (abstimmung.md Nr. 4); öffnet Apples Abo-Verwaltung.
-        Button(T("receipt.cancel")) { showManage = true }
-            .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
-            .underline()
-            .foregroundStyle(KWStyle.fg)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .buttonStyle(.plain)
-    }
-
-    @ViewBuilder
-    private var freeBody: some View {
-        Text(T("receipt.free"))
-            .font(KWStyle.head(22, relativeTo: .title2))
-        KWHairline()
-        if core.gate.freeScans > 0 {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text(T("receipt.freeLeft"))
-                        .font(KWStyle.body(15, relativeTo: .subheadline))
-                    Spacer()
-                    Text(T("receipt.freeLeft.value", core.gate.freeScansLeft, core.gate.freeScans))
-                        .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
-                        .monospacedDigit()
-                }
-                // Gratis-Zähler als feine Leiste im Akzent (Blindtest Claude Runde 5, Profil Nr. 3).
-                KWProgressBar(fraction: Double(core.gate.freeScansLeft) / Double(max(core.gate.freeScans, 1)))
-            }
-        }
-        // Zeile mit Pfeil, fast schwarz statt Akzent-Link, 44 pt Tippfläche (Blindtest Claude Runde 4 Nr. 1).
-        Button {
-            core.isPaywallPresented = true
-        } label: {
-            HStack(spacing: 8) {
-                Text(T("receipt.getPremium"))
-                    .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(KWStyle.mute)
-                    .accessibilityHidden(true)
-            }
-            .foregroundStyle(KWStyle.fg)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func row(_ title: String, _ date: Date) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(title).font(KWStyle.body(15, relativeTo: .subheadline))
-            Spacer(minLength: 8)
-            Text(date.formatted(date: .numeric, time: .omitted))
-                .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
-                .monospacedDigit()
-        }
-        .accessibilityElement(children: .combine)
+    private var price: String {
+        guard info != nil else { return "" }
+        return (isYearly ? core.purchases.yearly : core.purchases.monthly)?.displayPrice ?? ""
     }
 
     /// Liest das laufende Abo aus StoreKit: Produkt, Ende des Zeitraums, Probezeitraum ja/nein, verlängert sich ja/nein.
@@ -427,23 +311,21 @@ struct SubscriptionReceipt: View {
                 productID: transaction.productID,
                 periodEnd: transaction.expirationDate,
                 isTrial: Self.isTrial(transaction),
-                willRenew: true
+                willRenew: nil
             )
         }
-        if var current = found,
-           let product = core.purchases.products.first(where: { $0.id == current.productID }),
-           let statuses = try? await product.subscription?.status {
+        if let current = found {
+            let product = core.purchases.products.first { $0.id == current.productID }
+            let statuses = (try? await product?.subscription?.status) ?? []
             for status in statuses {
-                if case .verified(let renewal) = status.renewalInfo, renewal.currentProductID == current.productID {
-                    current.willRenew = renewal.willAutoRenew
-                }
+                guard case .verified(let renewal) = status.renewalInfo, renewal.currentProductID == current.productID else { continue }
+                found?.willRenew = renewal.willAutoRenew
             }
-            found = current
         }
         info = found
     }
 
-    /// Probezeitraum: die laufende Transaktion ist das Einführungsangebot (bei Kartenwert nur die Gratis-Woche).
+    /// Probezeitraum: die laufende Transaktion ist das Einführungsangebot.
     private static func isTrial(_ transaction: StoreKit.Transaction) -> Bool {
         transaction.offerType == .introductory
     }

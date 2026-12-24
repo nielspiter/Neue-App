@@ -1,54 +1,14 @@
 import SwiftUI
 import SwiftData
+import CoreMotion
 import PhotoCore
 
 /// Seitenverhältnis einer Sammelkarte (63 × 88 mm).
 let cardAspect: CGFloat = 63.0 / 88.0
 
-/// Kartenbild mit Glanz, der sich langsam über die Karte bewegt (wie eine Holo-Karte im Licht).
-struct HoloCard: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let image: UIImage?
-    var width: CGFloat = 220
-    var shine = true
-    @State private var phase: CGFloat = -1
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: width * 0.05, style: .continuous)
-        ZStack {
-            if let image {
-                Image(uiImage: image).resizable().scaledToFill()
-            } else {
-                CardPlaceholder(game: .other, name: "")
-            }
-            if shine {
-                LinearGradient(
-                    colors: [.clear, .white.opacity(0.0), .white.opacity(0.45), Color(hex: 0x9FF5E8).opacity(0.35), Color(hex: 0xB9A4FF).opacity(0.3), .clear],
-                    startPoint: .topLeading, endPoint: .bottomTrailing
-                )
-                .frame(width: width * 2.2, height: width * 2.2 / cardAspect)
-                .offset(x: phase * width * 1.2, y: phase * width * 1.2 / cardAspect)
-                .blendMode(.overlay)
-                .allowsHitTesting(false)
-            }
-        }
-        .frame(width: width, height: width / cardAspect)
-        .clipShape(shape)
-        .overlay { shape.strokeBorder(.white.opacity(0.35), lineWidth: 1) }
-        .shadow(color: .black.opacity(0.25), radius: 18, y: 10)
-        .rotation3DEffect(.degrees(reduceMotion ? 0 : Double(phase) * 6), axis: (x: 0.3, y: 1, z: 0), perspective: 0.6)
-        .onAppear {
-            guard shine, !reduceMotion else { phase = 0; return }
-            withAnimation(.easeInOut(duration: 3.2).repeatForever(autoreverses: true)) { phase = 1 }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-/// Kleines Kartenbild für Ordner und Listen.
+/// Kartenbild in Kartenform, überall gleich; ohne Foto eine ruhige Fläche mit Namen.
 struct CardThumb: View {
     let data: Data?
-    let game: CardGame
     let name: String
     var width: CGFloat = 52
 
@@ -57,378 +17,111 @@ struct CardThumb: View {
             if let data, let image = UIImage(data: data) {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
-                CardPlaceholder(game: game, name: name)
+                CardPlaceholder(name: name, width: width)
             }
         }
         .frame(width: width, height: width / cardAspect)
-        .clipShape(RoundedRectangle(cornerRadius: max(width * 0.07, 4), style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: max(width * 0.05, 3), style: .continuous))
         .accessibilityHidden(true)
     }
 }
 
-/// Platzhalter, wenn kein Foto gespeichert ist: Farbfläche mit Symbol und Anfangsbuchstaben.
+/// Karte ohne gespeichertes Foto.
 struct CardPlaceholder: View {
-    @Environment(\.theme) private var theme
-    let game: CardGame
     let name: String
+    let width: CGFloat
+
+    var body: some View {
+        ZStack {
+            KWStyle.soft
+            RoundedRectangle(cornerRadius: width * 0.03, style: .continuous)
+                .strokeBorder(KWStyle.pocket, lineWidth: 1)
+                .padding(width * 0.06)
+            Text(width >= 80 ? name : String(name.prefix(1)))
+                .font(.system(size: max(width * 0.11, 12), weight: .medium, design: .rounded))
+                .foregroundStyle(KWStyle.mute)
+                .multilineTextAlignment(.center)
+                .lineLimit(4)
+                .minimumScaleFactor(0.7)
+                .padding(width * 0.12)
+        }
+    }
+}
+
+/// Neigung des iPhones für den Glanz auf Holo-Karten. Braucht keine Erlaubnis; nichts davon wird gespeichert.
+@MainActor
+final class TiltMonitor: ObservableObject {
+    static let shared = TiltMonitor()
+
+    /// −1 (nach links gekippt) bis 1 (nach rechts).
+    @Published private(set) var tilt: Double = 0
+    private let motion = CMMotionManager()
+    /// Sichtbare Karten, die den Glanz brauchen. Ohne sie ruht der Sensor.
+    private var users = 0
+
+    func start() {
+        users += 1
+        guard motion.isDeviceMotionAvailable, !motion.isDeviceMotionActive else { return }
+        motion.deviceMotionUpdateInterval = 1.0 / 30.0
+        motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in
+            guard let x = data?.gravity.x else { return }
+            MainActor.assumeIsolated { self?.move(x) }
+        }
+    }
+
+    func stop() {
+        users = max(users - 1, 0)
+        if users == 0 { motion.stopDeviceMotionUpdates() }
+    }
+
+    private func move(_ x: Double) {
+        let next = min(max(x * 2, -1), 1)
+        // Winziges Zittern zeichnet nichts neu.
+        if abs(next - tilt) > 0.02 { tilt = next }
+    }
+}
+
+/// Lichtreflex einer Holo-Karte: ein schmaler heller Streifen, der beim Kippen über das Bild wandert.
+struct HoloShine: View {
+    @ObservedObject private var monitor = TiltMonitor.shared
 
     var body: some View {
         GeometryReader { proxy in
-            let hue = Double(name.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) % 360 }) / 360
-            ZStack {
-                LinearGradient(
-                    colors: [Color(hue: hue, saturation: 0.45, brightness: 0.85), theme.accent.opacity(0.85)],
-                    startPoint: .topLeading, endPoint: .bottomTrailing
-                )
-                RoundedRectangle(cornerRadius: proxy.size.width * 0.05, style: .continuous)
-                    .strokeBorder(.white.opacity(0.6), lineWidth: max(proxy.size.width * 0.035, 1.5))
-                    .padding(proxy.size.width * 0.06)
-                VStack(spacing: proxy.size.width * 0.05) {
-                    Image(systemName: game.systemImage)
-                        .font(.system(size: proxy.size.width * 0.28, weight: .bold))
-                    if proxy.size.width > 40, let first = name.first {
-                        Text(String(first).uppercased())
-                            .font(.system(size: proxy.size.width * 0.2, weight: .heavy, design: .rounded))
-                    }
-                }
-                .foregroundStyle(.white)
-            }
+            let width = proxy.size.width
+            Rectangle()
+                .fill(.white.opacity(0.28))
+                .frame(width: width * 0.32, height: proxy.size.height * 1.6)
+                .blur(radius: width * 0.09)
+                .rotationEffect(.degrees(24))
+                .position(x: width * (0.5 + 0.75 * monitor.tilt), y: proxy.size.height / 2)
         }
+        .blendMode(.overlay)
+        .allowsHitTesting(false)
+        .onAppear { monitor.start() }
+        .onDisappear { monitor.stop() }
+        .accessibilityHidden(true)
     }
 }
 
-/// Zustand als Abzeichen, z. B. "NM".
-struct GradeBadge: View {
-    let condition: CardCondition
-    var large = false
-
-    var body: some View {
-        // Neutrale Marke (Blindtest 2 Nr. 7): Fläche #F1F2F4, Schrift #5B5F66, 11 pt mittel, Ecken 6 pt.
-        Text(condition.short)
-            .font(.system(size: large ? 20 : 11, weight: large ? .semibold : .medium, design: .rounded))
-            .foregroundStyle(KWStyle.onSoft)
-            .padding(.horizontal, large ? 12 : 6)
-            .padding(.vertical, large ? 6 : 3)
-            .background(KWStyle.soft, in: RoundedRectangle(cornerRadius: large ? 8 : 6, style: .continuous))
-            .accessibilityLabel(condition.title)
-    }
-}
-
-/// Vier Teilnoten als Balken: Zentrierung, Ecken, Kanten, Oberfläche.
-struct SubScores: View {
-    @Environment(\.theme) private var theme
-    let condition: CardCondition
-    @State private var shown = false
-
-    var body: some View {
-        VStack(spacing: 10) {
-            ForEach(condition.parts) { part in
-                HStack(spacing: 10) {
-                    Text(T("cond.\(part.key)"))
-                        .font(theme.font(.subheadline))
-                        .frame(width: 104, alignment: .leading)
-                    GeometryReader { proxy in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Color.secondary.opacity(0.15))
-                            Capsule()
-                                .fill(barColor(part.value))
-                                .frame(width: proxy.size.width * (shown ? CGFloat(part.value) / 10 : 0))
-                        }
-                    }
-                    .frame(height: 8)
-                    Text("\(part.value)")
-                        .font(theme.font(.subheadline, weight: .bold))
-                        .monospacedDigit()
-                        .frame(width: 24, alignment: .trailing)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T("cond.a11y", T("cond.\(part.key)"), part.value))
-            }
-        }
-        .onAppear { withAnimation(.spring(response: 0.9, dampingFraction: 0.8).delay(0.2)) { shown = true } }
-    }
-
-    private func barColor(_ value: Int) -> Color {
-        value >= 8 ? theme.accent : value >= 6 ? Color(hex: 0x2D6BE0) : value >= 4 ? .orange : .red
-    }
-}
-
-/// Zustand mit Abzeichen, Teilnoten und sichtbaren Mängeln.
-struct ConditionCard: View {
-    @Environment(\.theme) private var theme
-    let condition: CardCondition
-
-    var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .center, spacing: 12) {
-                    GradeBadge(condition: condition, large: true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("result.condition")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                        Text(condition.title).font(theme.heading(.title3))
-                    }
-                    Spacer(minLength: 0)
-                }
-                GradeScale(current: condition.safeGrade)
-                Text(T("grade.\(condition.safeGrade).help"))
-                    .font(theme.font(.subheadline))
-                    .fixedSize(horizontal: false, vertical: true)
-                SubScores(condition: condition)
-                if !condition.summary.isEmpty {
-                    Text(condition.summary).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                ForEach(condition.flaws, id: \.self) { flaw in
-                    Label(flaw, systemImage: "exclamationmark.triangle.fill")
-                        .font(theme.font(.subheadline))
-                        .foregroundStyle(.orange)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Text(T("cond.photoNote")).font(theme.font(.caption)).foregroundStyle(.secondary)
-            }
-        }
-    }
-}
-
-/// Lohnt sich eine professionelle Bewertung (Grading)? Rechnung offen gezeigt.
-/// Ohne belegten Preis keine Rechnung mit Zahlen (Messlatte Nr. 38); bei Schätzungen steht „etwa“ davor.
-struct GradingCard: View {
-    @Environment(\.theme) private var theme
-    let analysis: CardAnalysis
-    let live: LiveQuote?
-    var basis: Valuation.PriceBasis = .open
-    @AppStorage("kartenwert.gradingCost") private var gradingCost: Double = Valuation.gradingCost
-
-    var body: some View {
-        let advice = Valuation.gradingAdvice(for: analysis, live: live, cost: gradingCost)
-        let currency = analysis.price.normalized.currency
-        let canCalculate = basis.countsInSum
-        let prefix = basis.isProven ? "" : T("approx") + " "
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
-                    Image(systemName: canCalculate ? icon(advice.verdict) : "hourglass")
-                        .font(.title3.weight(.bold))
-                        .foregroundStyle(canCalculate ? tint(advice.verdict) : .secondary)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("grading.label")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                        Text(canCalculate ? title(advice.verdict) : T("grading.needsPrice")).font(theme.heading(.headline))
-                    }
-                }
-                if !analysis.grading.expectedGrade.isEmpty {
-                    KeyValueRow(T("grading.expected"), value: analysis.grading.expectedGrade)
-                }
-                if canCalculate, advice.gradedValue > 0, !analysis.grading.expectedGrade.isEmpty {
-                    VStack(spacing: 8) {
-                        KeyValueRow(T("grading.gradedValue"), value: T("approx") + " " + Money.format(advice.gradedValue, currency: currency))
-                        KeyValueRow(T("grading.raw"), value: "− " + prefix + Money.format(advice.rawValue, currency: currency))
-                        KeyValueRow(T("grading.cost"), value: "− " + Money.format(advice.cost, currency: currency))
-                        Divider()
-                        HStack {
-                            Text(T("grading.net")).font(theme.font(.subheadline, weight: .bold))
-                            Spacer()
-                            Text(T("approx") + " " + (advice.netGain >= 0 ? "+ " : "− ") + Money.format(abs(advice.netGain), currency: currency))
-                                .font(theme.font(.headline, weight: .heavy))
-                                .monospacedDigit()
-                                .foregroundStyle(advice.netGain > 0 ? theme.accent : .secondary)
-                        }
-                    }
-                    SourceNote(.calculated)
-                } else if !canCalculate {
-                    Text(T("grading.needsPrice.body")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if !analysis.grading.reason.isEmpty {
-                    Text(analysis.grading.reason).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-    }
-
-    private func icon(_ verdict: Valuation.GradingVerdict) -> String {
-        switch verdict {
-        case .worthIt: return "checkmark.seal.fill"
-        case .maybe: return "questionmark.circle.fill"
-        case .notWorth: return "xmark.circle.fill"
-        }
-    }
-
-    private func tint(_ verdict: Valuation.GradingVerdict) -> Color {
-        switch verdict {
-        case .worthIt: return AppRecipe.gold
-        case .maybe: return .orange
-        case .notWorth: return .secondary
-        }
-    }
-
-    private func title(_ verdict: Valuation.GradingVerdict) -> String {
-        switch verdict {
-        case .worthIt: return T("grading.worth")
-        case .maybe: return T("grading.maybe")
-        case .notWorth: return T("grading.not")
-        }
-    }
-}
-
-/// Live-Marktpreis mit Quelle und Zeitpunkt, oder Hinweis, dass es nur die Schätzung gibt.
-struct LivePriceRow: View {
-    @Environment(\.theme) private var theme
-    let quote: LiveQuote?
-    let isLoading: Bool
-    let isSupported: Bool
-    var onRefresh: (() -> Void)?
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: quote != nil ? "chart.line.uptrend.xyaxis" : "sparkles")
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(theme.accent)
-                .frame(width: 30, height: 30)
-                .background(theme.accent.opacity(0.12), in: Circle())
-            VStack(alignment: .leading, spacing: 2) {
-                if isLoading {
-                    Text(T("live.loading")).font(theme.font(.subheadline, weight: .semibold))
-                } else if let quote {
-                    Text(T("live.trend", Money.format(quote.trend, currency: quote.currency, cents: quote.trend < 10)))
-                        .font(theme.font(.subheadline, weight: .semibold))
-                    Text(T("live.source", quote.source, quote.fetchedAt.formatted(.relative(presentation: .named))))
-                        .font(theme.font(.caption)).foregroundStyle(.secondary)
-                    if let link = quote.link {
-                        Link(destination: link) {
-                            Label(T("live.proof", quote.source), systemImage: "arrow.up.right.square")
-                        }
-                        .font(theme.font(.caption, weight: .semibold))
-                    }
-                } else {
-                    Text(isSupported ? T("live.none") : T("live.unsupported")).font(theme.font(.subheadline, weight: .semibold))
-                    Text(T("live.estimateOnly")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                }
-            }
-            Spacer(minLength: 0)
-            if isLoading {
-                ProgressView()
-            } else if isSupported, let onRefresh {
-                Button(action: onRefresh) {
-                    Image(systemName: "arrow.clockwise").font(.subheadline.weight(.bold))
-                }
-                .accessibilityLabel(T("live.refresh"))
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// Weitere Karten auf demselben Foto: je Karte „einzeln / Paket / behalten“ und die Summe der Seite.
-struct OtherCardsCard: View {
-    @Environment(\.theme) private var theme
-    let others: [OtherCard]
-    let mainBasis: Valuation.PriceBasis
-    let currency: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("pile.title", others.count))
-            ForEach(others, id: \.self) { card in
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(card.label).font(theme.font(.subheadline, weight: .semibold))
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(Valuation.pileAdvice(card.typical).title)
-                            .font(theme.font(.caption)).foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 6)
-                    Text(card.typical > 0 && card.typical < Valuation.proofNeededFrom
-                         ? T("pile.value", Money.format(card.typical, currency: currency, cents: card.typical < 10))
-                         : card.typical > 0 ? T("tag.unverified") : T("pile.unknown"))
-                        .font(theme.font(.subheadline)).monospacedDigit()
-                }
-                Divider()
-            }
-            HStack {
-                Text(T("pile.total")).font(theme.font(.subheadline, weight: .bold))
-                Spacer()
-                let total = Valuation.pageTotal(main: mainBasis.range, others: others)
-                Text(T("approx.range", Valuation.coarseRangeText(total.low, total.high, currency: currency)))
-                    .font(theme.font(.headline)).monospacedDigit()
-            }
-            if !Valuation.pageIsComplete(main: mainBasis, others: others) {
-                Label(T("pile.incomplete"), systemImage: "exclamationmark.magnifyingglass")
-                    .font(theme.font(.caption)).foregroundStyle(.orange)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Label(T("pile.hint"), systemImage: "info.circle")
-                .font(theme.font(.caption)).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            SourceNote(.estimated)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
-    }
-}
-
-/// Tipps zur Aufbewahrung bzw. zum Verkauf.
-struct CareTipsCard: View {
-    @Environment(\.theme) private var theme
-    let tips: [String]
-
-    var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Label(T("result.care"), systemImage: "shield.lefthalf.filled")
-                    .font(theme.font(.subheadline, weight: .bold))
-                    .foregroundStyle(theme.accent)
-                ForEach(tips, id: \.self) { tip in
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.accent).font(.subheadline)
-                        Text(tip).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-        }
-    }
-}
-
-/// Hinweis, wenn etwas an der Echtheit auffällt.
-struct AuthenticityCard: View {
-    @Environment(\.theme) private var theme
-    let authenticity: Authenticity
-
-    var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 8) {
-                Label(T("result.authenticity"), systemImage: "exclamationmark.shield.fill")
-                    .font(theme.font(.subheadline, weight: .bold))
-                    .foregroundStyle(.orange)
-                Text(authenticity.note.isEmpty ? T("result.authenticity.body") : authenticity.note)
-                    .font(theme.font(.subheadline))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-}
-
-/// Wert-Anzeige: Wert pro Karte, bei kleinen Beträgen mit Cent.
-func valueText(_ value: Double, currency: String) -> String {
-    Money.format(value, currency: currency, cents: value > 0 && value < 10)
-}
-
-/// Fragt einen Marktpreis für eine gespeicherte Karte ab und speichert ihn.
+/// Fragt Marktpreise für gespeicherte Karten ab und speichert sie.
 @MainActor
 enum PriceRefresher {
+    /// Höchstens einmal am Tag je Karte; auch eine erfolglose Abfrage wird gemerkt.
     static func refresh(_ card: CollectedCard, context: ModelContext) async -> Bool {
-        guard card.identityConfirmed, let analysis = card.analysis,
-              let quote = await LivePrices.fetch(for: analysis.card, currency: analysis.price.normalized.currency) else { return false }
-        card.apply(quote)
+        guard Valuation.canAskMarket(card), let analysis = card.analysis else { return false }
+        let quote = await LivePrices.fetch(for: analysis.card, currency: card.currencyCode)
+        // Während der Abfrage gelöscht oder korrigiert: Der Preis gehört nicht mehr zu dieser Karte.
+        guard !card.isDeleted, card.modelContext != nil, card.analysis?.card == analysis.card else { return false }
+        if let quote { card.apply(quote) } else { card.marketTriedAt = .now }
         try? context.save()
-        return true
+        return quote != nil
     }
 
     /// Mehrere Karten nacheinander, mit kleiner Pause (die Datenbanken bitten darum).
     static func refreshAll(_ cards: [CollectedCard], context: ModelContext) async -> Int {
         var updated = 0
         for card in cards {
+            if Task.isCancelled { break }
             if await refresh(card, context: context) { updated += 1 }
             try? await Task.sleep(nanoseconds: 150_000_000)
         }
@@ -436,55 +129,98 @@ enum PriceRefresher {
     }
 }
 
-/// Zustands-Leiste von "neu" bis "stark bespielt" mit Markierung, damit Laien die Stufe einordnen können (Soll V2).
-struct GradeScale: View {
-    @Environment(\.theme) private var theme
-    let current: String
+/// Zeile für Listen: Bild, Name, Angaben, rechts der Preis. In sehr großer Schrift steht der Preis unter dem Namen.
+struct PieceRow: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let photo: Data?
+    let isCoin: Bool
+    let title: String
+    let detail: String
+    let price: String
+    let hasPrice: Bool
+
+    init(card: CollectedCard) {
+        let basis = card.priceBasis
+        photo = card.photo
+        isCoin = false
+        title = card.name
+        detail = [card.setName, card.number].filter { !$0.isEmpty }.joined(separator: " · ")
+        price = Valuation.priceText(basis, currency: card.currencyCode)
+        hasPrice = basis.isProven
+    }
+
+    init(coin: CollectedCoin) {
+        let basis = coin.priceBasis
+        photo = coin.photo
+        isCoin = true
+        title = coin.name
+        detail = coin.analysis?.coin.issueLine ?? coin.country
+        price = Valuation.priceText(basis, currency: coin.currencyCode)
+        hasPrice = basis.isProven
+    }
 
     var body: some View {
-        let grades = CardCondition.grades
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 3) {
-                ForEach(grades, id: \.self) { grade in
-                    Capsule()
-                        .fill(grade == current ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.18)))
-                        .frame(height: grade == current ? 10 : 6)
-                }
+        HStack(alignment: .center, spacing: 14) {
+            if isCoin {
+                CoinPicture(data: photo, size: 48).frame(width: 48)
+            } else {
+                CardThumb(data: photo, name: title, width: 48)
             }
-            HStack {
-                Text(T("grade.scale.best")).font(theme.font(.caption2)).foregroundStyle(.secondary)
-                Spacer()
-                Text(T("grade.scale.worst")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) { texts; priceView }
+                Spacer(minLength: 0)
+            } else {
+                VStack(alignment: .leading, spacing: 3) { texts }
+                Spacer(minLength: 8)
+                priceView
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("grade.\(current)"))
+        .foregroundStyle(KWStyle.fg)
+        .padding(.vertical, 8)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var texts: some View {
+        Text(title)
+            .font(KWStyle.body(16, weight: .semibold, relativeTo: .headline))
+            .lineLimit(2)
+            .multilineTextAlignment(.leading)
+        if !detail.isEmpty {
+            Text(detail)
+                .font(KWStyle.body(13, relativeTo: .footnote))
+                .foregroundStyle(KWStyle.mute)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+        }
+    }
+
+    private var priceView: some View {
+        Text(price)
+            .font(hasPrice ? KWStyle.price(16, relativeTo: .headline) : KWStyle.body(14, relativeTo: .subheadline))
+            .foregroundStyle(hasPrice ? KWStyle.fg : KWStyle.mute)
+            .lineLimit(1)
+            .layoutPriority(1)
     }
 }
 
-/// Laien-Urteil ganz oben: wertvoll, mittel oder Kleinkram, mit Verkaufs-Tipp (Soll V1, V3).
-struct TierCard: View {
-    @Environment(\.theme) private var theme
-    let tier: Valuation.Tier
-    /// Ohne belegten Preis ist die Einstufung eine Vermutung und wird so benannt (Messlatte Nr. 38).
-    var presumed = false
+/// Münzfoto rund; ohne Foto ein schlichter Rand.
+struct CoinPicture: View {
+    let data: Data?
+    let size: CGFloat
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: tier.systemImage)
-                .font(.title3.weight(.bold))
-                .foregroundStyle(theme.gradient)
-                .frame(width: 32)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(presumed ? T("tier.\(tier.rawValue).presumed") : tier.title).font(theme.heading(.headline))
-                Text(tier.tip).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+        Group {
+            if let data, let image = UIImage(data: data) {
+                Image(uiImage: image).resizable().scaledToFill()
+            } else {
+                KWStyle.soft
             }
-            Spacer(minLength: 0)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
-        .accessibilityElement(children: .combine)
+        .frame(width: size, height: size)
+        .clipShape(Circle())
+        .overlay { Circle().strokeBorder(KWStyle.pocket, lineWidth: 1) }
+        .accessibilityHidden(true)
     }
 }

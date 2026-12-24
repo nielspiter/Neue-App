@@ -1,5 +1,10 @@
 # Kartenwert – Übergabe (Stand 14.12.2026 ca. 17:50 Wien, Konto 2 Teil 3, Übernahme bis Mi 16.12. 9:00 Wien)
 
+> **Stand 24.12.2026 (gilt vor allem Älteren in dieser Datei):** App vollständig überarbeitet (Ablauf, Preise, Aussehen, Texte in 8 Sprachen, Tests); noch nicht gebaut, weil hier kein Mac ist.
+> Preise gibt es nur noch als Marktpreis mit Quelle, Datum und Link oder als eigene Eingabe mit Datum, sonst „Preis unbekannt“.
+> KI-Spannen, Urteil-Stempel, Neubewertung nach Korrektur und Zustands-Faktoren sind entfernt. Verbindlich sind `APP.md` (Preisregel,
+> Abstand zu Wiederwert, Fundwert, Habgut, Datenblatt) und `STORE.md`.
+
 **Konto 1 = Besitzer ab 16.12. 11:00 Wien (Auftrag „PAUSE BEENDET“), Stand 16.12. ca. 13:00 Wien – START HIER:**
 - TestFlight 49783483259 grün (Stand 92ee1eb1, noch rot).
 - **Akzent Kobaltblau #2F5BEA** statt Rot (Design-Standard; Annahme in entscheidungen/kartenwert.md, Stilregister), App-Symbol blau

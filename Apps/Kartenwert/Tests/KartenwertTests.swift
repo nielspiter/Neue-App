@@ -3,61 +3,43 @@ import SwiftData
 import PhotoCore
 @testable import Kartenwert
 
+/// Karten: Preise nur mit Beleg, Summe, Verlauf, Grading, Inserate, Tabelle, Löschen.
+@MainActor
 final class KartenwertTests: XCTestCase {
+    private var container: ModelContainer!
+
+    override func setUp() async throws {
+        try await super.setUp()
+        container = try ModelContainer(for: CollectedCard.self, CollectedCoin.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    }
+
     private func demo() throws -> CardAnalysis {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoCard", withExtension: "json"))
         return try JSONDecoder().decode(CardAnalysis.self, from: Data(contentsOf: url))
     }
 
+    /// Gespeicherte Karte; `market` und `own` sind Preise je Stück.
+    private func make(_ name: String = "Funkendrache", game: String = "magic", market: Double? = nil, own: Double? = nil, at date: Date = .now,
+                      change: (inout CardAnalysis) -> Void = { _ in }) throws -> CollectedCard {
+        var analysis = try demo()
+        analysis.card.name = name
+        analysis.card.game = game
+        change(&analysis)
+        let card = CollectedCard(analysis: analysis, photo: nil)
+        container.mainContext.insert(card)
+        if let market { card.apply(LiveQuote(trend: market, currency: "EUR", source: "Quelle A", fetchedAt: date, link: URL(string: "https://example.org/karte"))) }
+        if let own { card.setOwnPrice(own, now: date) }
+        return card
+    }
+
+    // MARK: Antwort der KI
+
     func testDemoDecodes() throws {
         let analysis = try demo()
         XCTAssertTrue(analysis.isUsable)
-        XCTAssertEqual(analysis.markets.count, 3)
-        XCTAssertEqual(analysis.condition.short, analysis.condition.short.uppercased())
         XCTAssertEqual(analysis.condition.parts.count, 4)
         XCTAssertTrue(analysis.card.isFoil)
-    }
-
-    func testRangeCollapsesWhenEndsLookEqual() {
-        XCTAssertFalse(Valuation.rangeText(194.02, 194.43).contains("–"))
-        XCTAssertTrue(Valuation.rangeText(1, 3).contains("–"))
-    }
-
-    func testEstimatedSumsHaveNoCents() {
-        XCTAssertFalse(Valuation.coarseRangeText(1.02, 1.43).contains(","), "keine Scheingenauigkeit")
-        XCTAssertFalse(Valuation.coarseRangeText(1.02, 1.43).contains("–"))
-        let sum = Valuation.sumText(low: 101.02, high: 103.4)
-        XCTAssertFalse(sum.contains(",") || sum.contains("."), sum)
-        XCTAssertEqual(Valuation.coarseRangeText(0.1, 0.3), T("approx.belowOne", Money.format(1, currency: "EUR")))
-    }
-
-    /// Nr. 37: Das Inserat schlägt nur einen Preis vor, wenn er belegt ist (Marktpreis oder eigene Angabe).
-    @MainActor
-    func testListingSuggestsNoPriceWithoutProof() throws {
-        let container = try ModelContainer(for: CollectedCard.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-        let analysis = try demo() // wie das Beispiel-Ergebnis: kein Marktpreis, Schätzung 78–110 €
-        let card = CollectedCard(analysis: analysis, photo: nil)
-        container.mainContext.insert(card)
-        XCTAssertEqual(Valuation.basis(of: card), .unverified)
-        XCTAssertNil(Valuation.suggestedAskingPrice(card))
-        XCTAssertFalse(Valuation.singleListing(card, askingPrice: Valuation.suggestedAskingPrice(card)).text.contains("€"))
-
-        var cheapAnalysis = analysis
-        cheapAnalysis.price = PriceEstimate(low: 1, typical: 2, high: 3)
-        let cheap = CollectedCard(analysis: cheapAnalysis, photo: nil)
-        container.mainContext.insert(cheap)
-        XCTAssertNil(Valuation.suggestedAskingPrice(cheap), "Schätzung ist kein Beleg")
-
-        card.identityConfirmed = false
-        card.ownPrice = 95
-        card.ownPriceAt = .now
-        XCTAssertNil(Valuation.suggestedAskingPrice(card), "offene Karte: kein Vorschlag")
-        card.identityConfirmed = true
-        XCTAssertEqual(Valuation.suggestedAskingPrice(card), 95)
-    }
-
-    func testDemoCardHasNoDemoPrefix() throws {
-        XCTAssertFalse(try demo().card.name.hasPrefix("Demo"))
+        XCTAssertFalse(analysis.card.name.hasPrefix("Demo"))
     }
 
     func testUnusableWithoutCard() throws {
@@ -79,71 +61,131 @@ final class KartenwertTests: XCTestCase {
         XCTAssertEqual(analysis.condition.safeGrade, "near_mint")
     }
 
-    func testCollectorNumber() {
-        XCTAssertEqual(LivePrices.collectorNumber("125/197"), "125")
-        XCTAssertEqual(LivePrices.collectorNumber("007"), "7")
-        XCTAssertEqual(LivePrices.collectorNumber("LOB-EN005"), "LOB-EN005")
-        XCTAssertEqual(LivePrices.collectorNumber(""), "")
+    func testOlderAnswersWithoutListsStillDecode() throws {
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(try demo())) as? [String: Any])
+        json.removeValue(forKey: "alternatives")
+        json.removeValue(forKey: "other_cards")
+        let decoded = try JSONDecoder().decode(CardAnalysis.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertNil(decoded.alternatives)
+        XCTAssertTrue(Valuation.otherCards(decoded).isEmpty)
     }
 
-    func testParsers() {
-        let scryfall = Data(#"{"prices":{"eur":"1.20","eur_foil":"4.50","usd":null}}"#.utf8)
-        XCTAssertEqual(LivePrices.parseScryfall(scryfall, foil: false), 1.2)
-        XCTAssertEqual(LivePrices.parseScryfall(scryfall, foil: true), 4.5)
+    // MARK: Herkunft der Preise
 
-        let list = Data(#"[{"id":"sv03-125","localId":"125","name":"X"},{"id":"sv03-223","localId":"223","name":"X"}]"#.utf8)
-        XCTAssertEqual(LivePrices.pickTCGdexCard(list, number: "223/197"), "sv03-223")
-        XCTAssertNil(LivePrices.pickTCGdexCard(list, number: ""))
-        XCTAssertNil(LivePrices.pickTCGdexCard(list, number: "1"))
-
-        let tcgdex = Data(#"{"pricing":{"cardmarket":{"unit":"EUR","trend":2.5,"avg30":2.1,"trend-holo":9.9}}}"#.utf8)
-        XCTAssertEqual(LivePrices.parseTCGdex(tcgdex, foil: false), 2.5)
-        XCTAssertEqual(LivePrices.parseTCGdex(tcgdex, foil: true), 9.9)
-
-        // Beleg-Links: nur https, YGOPRODeck nur bei eindeutigem Treffer.
-        let withLink = Data(#"{"prices":{"eur":"1.20"},"scryfall_uri":"https://scryfall.com/card/lea/161/fireball"}"#.utf8)
-        XCTAssertEqual(LivePrices.scryfallLink(withLink)?.host, "scryfall.com")
-        XCTAssertNil(LivePrices.scryfallLink(Data(#"{"scryfall_uri":"http://x.example/a"}"#.utf8)))
-        let ygoWithLink = Data(#"{"data":[{"ygoprodeck_url":"https://ygoprodeck.com/card/dark-magician-4003","card_prices":[{"cardmarket_price":"0.50"}]}]}"#.utf8)
-        XCTAssertEqual(LivePrices.ygoLink(ygoWithLink)?.host, "ygoprodeck.com")
-        XCTAssertEqual(LivePrices.parseYGOPRODeck(ygoWithLink), 0.5)
-        XCTAssertEqual(LivePrices.tcgdexLink(id: "sv03-223")?.absoluteString, "https://api.tcgdex.net/v2/en/cards/sv03%2D223")
-
-        let ygo = Data(#"{"data":[{"name":"X","card_prices":[{"cardmarket_price":"0.35","tcgplayer_price":"0.20"}]}]}"#.utf8)
-        XCTAssertEqual(LivePrices.parseYGOPRODeck(ygo), 0.35)
-        XCTAssertNil(LivePrices.parseYGOPRODeck(Data("{}".utf8)))
+    /// Die KI schätzt 78 bis 110 €: Dieser Betrag darf nirgends auftauchen, weder als Text noch in Summe, Tabelle oder Inserat.
+    func testEstimateOfTheAIIsNeverAPrice() throws {
+        let card = try make()
+        XCTAssertEqual(card.analysis?.price.typical, 92)
+        XCTAssertEqual(card.priceBasis, .unknown)
+        XCTAssertFalse(Valuation.priceText(card.priceBasis, currency: "EUR").contains(where: \.isNumber))
+        XCTAssertTrue(card.priceBasis.stamp.isEmpty)
+        let summary = Valuation.summary(of: [card])
+        XCTAssertEqual(summary.value, 0)
+        XCTAssertEqual(summary.pricedCount, 0)
+        XCTAssertNil(Valuation.suggestedAskingPrice(card))
+        XCTAssertNil(Valuation.tier(of: card.priceBasis), "Unbekannt heißt nicht wertlos")
+        XCTAssertTrue(Valuation.topCards([card]).isEmpty)
+        let row = CollectionExport.csv(cards: [card]).components(separatedBy: "\r\n")[1]
+        XCTAssertFalse(row.contains("92") || row.contains("78") || row.contains("110"))
+        let text = Valuation.singleListing(card, askingPrice: nil).text
+        XCTAssertFalse(text.contains("92") || text.contains("€"))
+        // Nur ein Hinweis in Worten ist erlaubt.
+        XCTAssertTrue(Valuation.deservesLook(card.analysis))
+        XCTAssertFalse(UnknownPrice.text(try demo()).contains(where: \.isNumber))
     }
 
-    func testLiveOnlyForSupportedGamesInEuro() throws {
-        var card = try demo().card
-        XCTAssertFalse(LivePrices.isSupported(card, currency: "EUR"))
-        card.game = "magic"
-        XCTAssertTrue(LivePrices.isSupported(card, currency: "EUR"))
-        XCTAssertFalse(LivePrices.isSupported(card, currency: "USD"))
+    func testRemarksWithAmountsAreHidden() {
+        XCTAssertEqual(Valuation.remark(" Die Rückseite fehlt. "), "Die Rückseite fehlt.")
+        XCTAssertEqual(Valuation.remark("Nummer 112/180 schlecht lesbar"), "Nummer 112/180 schlecht lesbar")
+        XCTAssertEqual(Valuation.remark("Mit Note etwa 180 € wert"), "")
+        XCTAssertEqual(Valuation.remark("about £50"), "")
     }
 
-    func testUnitValueUsesLivePriceAdjustedForCondition() throws {
-        var analysis = try demo()
-        XCTAssertEqual(Valuation.unitValue(analysis: analysis, live: nil), 92)
-        analysis.condition.grade = "played"
-        let live = LiveQuote(trend: 100, currency: "EUR", source: "Test", fetchedAt: .now)
-        XCTAssertEqual(Valuation.unitValue(analysis: analysis, live: live), 45, accuracy: 0.001)
-        let dollars = LiveQuote(trend: 100, currency: "USD", source: "Test", fetchedAt: .now)
-        XCTAssertEqual(Valuation.unitValue(analysis: analysis, live: dollars), 92)
+    func testMarketPriceKeepsSourceAndDate() throws {
+        let asOf = try XCTUnwrap(LivePrices.isoDate("2026-12-20T03:00:00.000Z"))
+        let quote = LiveQuote(trend: 12.5, currency: "EUR", source: "Quelle A", fetchedAt: .now, asOf: asOf)
+        let basis = Valuation.basis(live: quote, currency: "EUR")
+        XCTAssertEqual(basis.unit, 12.5, "Preis unverändert übernommen, ohne Abschlag für den Zustand")
+        XCTAssertTrue(basis.stamp.contains("Quelle A"))
+        XCTAssertTrue(basis.stamp.contains(dateText(asOf)))
+        XCTAssertEqual(Valuation.basis(live: quote, currency: "CHF"), .unknown, "Fremde Währung wird nicht umgedeutet")
     }
 
-    func testGradingAdvice() throws {
-        var analysis = try demo()
-        // 185 − 92 − 35 = 58 → lohnt sich
-        XCTAssertEqual(Valuation.gradingAdvice(for: analysis).verdict, .worthIt)
-        XCTAssertEqual(Valuation.gradingAdvice(for: analysis).netGain, 58, accuracy: 0.001)
-        analysis.grading.gradedValue = 140
-        XCTAssertEqual(Valuation.gradingAdvice(for: analysis).verdict, .maybe)
-        analysis.grading.gradedValue = 100
-        XCTAssertEqual(Valuation.gradingAdvice(for: analysis).verdict, .notWorth)
-        analysis.grading.expectedGrade = ""
-        analysis.grading.gradedValue = 500
-        XCTAssertEqual(Valuation.gradingAdvice(for: analysis).verdict, .notWorth)
+    func testOwnPriceComesFirstAndZeroRemovesIt() throws {
+        let card = try make(market: 40, own: 55)
+        XCTAssertEqual(card.priceBasis.unit, 55)
+        card.setOwnPrice(0)
+        XCTAssertNil(card.ownPriceAt)
+        XCTAssertEqual(card.priceBasis.unit, 40)
+    }
+
+    func testSameOwnPriceKeepsItsDate() throws {
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        let card = try make(own: 20, at: date)
+        card.setOwnPrice(20)
+        XCTAssertEqual(card.ownPriceAt, date)
+        card.setGradedPrice(90, now: date)
+        XCTAssertEqual(card.gradedPriceAt, date)
+    }
+
+    func testOpenCardHasNoPrice() throws {
+        let card = try make(market: 500, own: 400)
+        card.identityConfirmed = false
+        XCTAssertEqual(card.priceBasis, .open)
+        XCTAssertEqual(Valuation.summary(of: [card]).value, 0)
+        XCTAssertNil(Valuation.suggestedAskingPrice(card))
+        XCTAssertFalse(Valuation.canAskMarket(card))
+        card.identityConfirmed = true
+        XCTAssertEqual(card.priceBasis.unit, 400)
+    }
+
+    // MARK: Ausgabe ändern
+
+    func testChoosingAnotherPrintDropsAllOldPrices() throws {
+        let card = try make(market: 40, own: 55)
+        card.setGradedPrice(120)
+        card.choose(CardCandidate(name: "Funkendrache", setName: "Erstauflage", number: "1/99", variant: ""))
+        XCTAssertTrue(card.identityConfirmed)
+        XCTAssertEqual(card.setName, "Erstauflage")
+        XCTAssertEqual(card.analysis?.card.number, "1/99")
+        XCTAssertEqual(card.analysis?.card.setCode, "", "Kürzel des alten Sets darf den Preis nicht verfälschen")
+        XCTAssertEqual(card.analysis?.price.typical, 0)
+        XCTAssertEqual(card.priceBasis, .unknown)
+        XCTAssertEqual(card.gradedPrice, 0)
+        XCTAssertTrue(card.priceHistory.isEmpty)
+        XCTAssertTrue(Valuation.canAskMarket(card), "Für die neue Ausgabe darf sofort gefragt werden")
+    }
+
+    func testChangingOnlyTheConditionKeepsPrices() throws {
+        let card = try make(market: 40, own: 55)
+        let analysis = try XCTUnwrap(card.analysis)
+        card.update(to: analysis.with(facts: analysis.card, grade: "played"))
+        XCTAssertEqual(card.analysis?.condition.grade, "played")
+        XCTAssertEqual(card.priceBasis.unit, 55)
+        XCTAssertEqual(card.liveQuote?.trend, 40)
+    }
+
+    func testCorrectedNameDropsTheOldEnglishName() throws {
+        let analysis = try demo()
+        var facts = analysis.card
+        facts.name = "Glutdrache"
+        XCTAssertEqual(analysis.with(facts: facts).card.lookupName, "Glutdrache")
+    }
+
+    // MARK: Abfrage-Regeln
+
+    func testMarketIsAskedAtMostOnceADay() throws {
+        let now = Date()
+        let card = try make()
+        XCTAssertTrue(Valuation.canAskMarket(card, now: now))
+        card.marketTriedAt = now.addingTimeInterval(-3_600)
+        XCTAssertFalse(Valuation.canAskMarket(card, now: now), "Auch eine erfolglose Abfrage zählt")
+        card.marketTriedAt = now.addingTimeInterval(-90_000)
+        XCTAssertTrue(Valuation.canAskMarket(card, now: now))
+        XCTAssertTrue(Valuation.needsPriceCheck([card], now: now).isEmpty)
+        card.marketTriedAt = now.addingTimeInterval(-20 * 86_400)
+        XCTAssertEqual(Valuation.needsPriceCheck([card], now: now).count, 1)
+        XCTAssertFalse(Valuation.canAskMarket(try make(game: "sports"), now: now), "Für Sportkarten gibt es keine Datenbank")
     }
 
     func testStaleness() {
@@ -152,150 +194,60 @@ final class KartenwertTests: XCTestCase {
         XCTAssertTrue(Valuation.isStale(Date(timeIntervalSinceNow: -20 * 86_400)))
     }
 
-    @MainActor
-    func testCollectionSummary() throws {
-        let container = try ModelContainer(for: CollectedCard.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-        let context = container.mainContext
-        let analysis = try demo()
-        let first = CollectedCard(analysis: analysis, photo: nil)
+    // MARK: Sammlung
+
+    func testSummaryCountsOnlyProvenPrices() throws {
+        let first = try make(market: 96)
         first.quantity = 2
         first.purchasePrice = 50
         first.forTrade = true
-        first.apply(LiveQuote(trend: 96, currency: "EUR", source: "Test", fetchedAt: .now))
-        var cheap = analysis
-        cheap.card.game = "sports"
-        cheap.price = PriceEstimate(low: 1, typical: 2, high: 3)
-        let second = CollectedCard(analysis: cheap, photo: nil)
-        context.insert(first)
-        context.insert(second)
-
-        let summary = Valuation.summary(of: [first, second])
-        XCTAssertEqual(summary.provenValue, 192, accuracy: 0.001)
-        XCTAssertEqual(summary.low, 193, accuracy: 0.001)
-        XCTAssertEqual(summary.high, 195, accuracy: 0.001)
-        XCTAssertEqual(summary.cardCount, 3)
+        let unknown = try make("Unbekannte", game: "sports")
+        let summary = Valuation.summary(of: [first, unknown])
+        XCTAssertEqual(summary.value, 192, accuracy: 0.001)
+        XCTAssertEqual(summary.pieceCount, 3)
         XCTAssertEqual(summary.uniqueCount, 2)
-        XCTAssertEqual(summary.invested, 100, accuracy: 0.001)
-        XCTAssertEqual(summary.gainLow, 92, accuracy: 0.001)
-        XCTAssertEqual(summary.forTradeCount, 2)
+        XCTAssertEqual(summary.pricedCount, 2)
+        XCTAssertEqual(summary.marketCount, 2)
+        XCTAssertEqual(summary.gain, 92, accuracy: 0.001)
+        XCTAssertEqual(summary.offeredCount, 2)
+        XCTAssertEqual(summary.offeredValue, 192, accuracy: 0.001)
 
-        XCTAssertEqual(Valuation.valueByGame([first, second]).first?.game, .other)
-        XCTAssertEqual(Valuation.topCards([second, first]).first?.name, first.name)
-        XCTAssertEqual(Valuation.unprotectedValuable([first, second])?.name, first.name)
+        XCTAssertEqual(Valuation.valueByGame([first, unknown]).map(\.game), [.magic, .sports])
+        XCTAssertEqual(Valuation.valueByGame([first, unknown]).map(\.pricedCount), [2, 0])
+        XCTAssertEqual(Valuation.topCards([unknown, first]).map(\.name), [first.name])
+        XCTAssertEqual(Valuation.unprotectedValuable([unknown, first])?.name, first.name)
         first.storage = "toploader"
-        XCTAssertNil(Valuation.unprotectedValuable([first, second]))
-        let milestones = Valuation.milestones([first, second])
-        XCTAssertEqual(milestones.map(\.reached), [true, false, true, true, false, false])
+        XCTAssertNil(Valuation.unprotectedValuable([unknown, first]))
+        XCTAssertEqual(Valuation.milestones([first, unknown]).map(\.reached), [true, false, true, true, false, false])
     }
 
-    /// Fester Prüffall zu Messlatte Nr. 37 und 38: Herkunft je Preis, Schätzung nur als Spanne,
-    /// wertvolle Karte ohne Beleg und offene Erkennung bleiben überall ohne Zahl und außerhalb der Summe.
-    @MainActor
-    func testPriceOriginStaysSeparateEverywhere() throws {
-        let container = try ModelContainer(for: CollectedCard.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-        let context = container.mainContext
-        let analysis = try demo() // KI schätzt 78–110 €, kein Marktpreis
-
-        let market = CollectedCard(analysis: analysis, photo: nil)
-        market.apply(LiveQuote(trend: 100, currency: "EUR", source: "Quelle A", fetchedAt: .now, link: URL(string: "https://example.org/karte")))
-        let unproven = CollectedCard(analysis: analysis, photo: nil)
-        var cheapAnalysis = analysis
-        cheapAnalysis.price = PriceEstimate(low: 1, typical: 2, high: 3)
-        let cheap = CollectedCard(analysis: cheapAnalysis, photo: nil)
-        let open = CollectedCard(analysis: analysis, photo: nil)
-        open.identityConfirmed = false
-        open.apply(LiveQuote(trend: 500, currency: "EUR", source: "Quelle A", fetchedAt: .now))
-        for card in [market, unproven, cheap, open] { context.insert(card) }
-
-        // Herkunft je Karte
-        XCTAssertTrue(Valuation.basis(of: market).isProven)
-        XCTAssertEqual(Valuation.basis(of: market).range?.low ?? 0, 100, accuracy: 0.001)
-        XCTAssertEqual(Valuation.basis(of: unproven), .unverified)
-        XCTAssertEqual(Valuation.basis(of: cheap), .estimate(low: 1, high: 3))
-        XCTAssertEqual(Valuation.basis(of: open), .open)
-
-        // Texte: belegt ohne „etwa“, Schätzung mit „etwa“ und Spanne, sonst keine Zahl
-        XCTAssertFalse(Valuation.priceText(Valuation.basis(of: market), currency: "EUR").contains(T("approx")))
-        let cheapText = Valuation.priceText(Valuation.basis(of: cheap), currency: "EUR")
-        XCTAssertTrue(cheapText.hasPrefix(T("approx")))
-        XCTAssertTrue(cheapText.contains("–"))
-        // Listen, eine Regel (Blindtest Claude Runde 6, Start Nr. 4): Spanne ohne „ca.“, geschätzter Einzelwert mit „ca.“,
-        // belegt unverändert.
-        let cheapList = Valuation.listPriceText(Valuation.basis(of: cheap), currency: "EUR")
-        XCTAssertEqual(cheapList, Valuation.rangeText(1, 3, currency: "EUR"))
-        XCTAssertTrue(cheapList.contains("–"))
-        XCTAssertEqual(Valuation.listPriceText(.estimate(low: 4, high: 4), currency: "EUR"),
-                       T("approx.short", Valuation.rangeText(4, 4, currency: "EUR")))
-        XCTAssertEqual(Valuation.listSumText(low: 5, high: 5), Valuation.sumRangeText(low: 5, high: 5))
-        XCTAssertEqual(Valuation.listSumText(low: 5, high: 9), Valuation.coarseRangeText(5, 9))
-        XCTAssertEqual(Valuation.listSumText(low: 5.2, high: 5.4), T("approx.short", Valuation.coarseRangeText(5.2, 5.4)))
-        XCTAssertEqual(Valuation.listPriceText(Valuation.basis(of: market), currency: "EUR"),
-                       Valuation.priceText(Valuation.basis(of: market), currency: "EUR"))
-        XCTAssertFalse(Valuation.priceText(.unverified, currency: "EUR").contains(where: \.isNumber))
-        XCTAssertFalse(Valuation.priceText(.open, currency: "EUR").contains(where: \.isNumber))
-
-        // Summe: belegt plus Spanne der Schätzung; ohne Beleg und offen bleiben draußen, werden aber gezählt
-        let summary = Valuation.summary(of: [market, unproven, cheap, open])
-        XCTAssertEqual(summary.low, 101, accuracy: 0.001)
-        XCTAssertEqual(summary.high, 103, accuracy: 0.001)
-        XCTAssertEqual(summary.unverifiedCount, 1)
-        XCTAssertEqual(summary.openCount, 1)
-        XCTAssertEqual(summary.missingCount, 2)
-        XCTAssertFalse(summary.isAllProven)
-        XCTAssertTrue(Valuation.sumText(low: summary.low, high: summary.high).hasPrefix(T("approx")))
-        XCTAssertFalse(Valuation.sumRangeText(low: summary.low, high: summary.high).hasPrefix(T("approx")))
-        XCTAssertFalse(Valuation.topCards([open, market]).contains { $0.id == open.id })
-
-        // Export: Spanne, Herkunft, Quelle, Beleg; ohne Beleg keine Zahl
-        let lines = Valuation.csv([market, unproven, cheap, open]).components(separatedBy: "\n")
-        XCTAssertEqual(lines.count, 5)
-        XCTAssertTrue(lines[1].contains("100.00;100.00;EUR;\(T("basis.market"));Quelle A"))
-        XCTAssertTrue(lines[1].contains("https://example.org/karte"))
-        XCTAssertTrue(lines[2].contains(";;EUR;\(T("basis.unverified"))"))
-        XCTAssertTrue(lines[2].contains("ebay"), "Ohne Beleg: Link zu verkauften Artikeln")
-        XCTAssertTrue(lines[3].contains("1.00;3.00;EUR;\(T("basis.estimate"))"))
-        XCTAssertTrue(lines[4].contains(";;EUR;\(T("basis.open"))"))
-
-        // Inserat: Preis nur aus belegtem Preis
-        XCTAssertEqual(Valuation.suggestedAskingPrice(market), 100)
-        XCTAssertNil(Valuation.suggestedAskingPrice(unproven))
-        XCTAssertNil(Valuation.suggestedAskingPrice(open))
-        XCTAssertFalse(Valuation.singleListing(unproven).text.contains("€"))
-
-        // Eigene Angabe macht die Karte belegt
-        unproven.ownPrice = 85
-        unproven.ownPriceAt = .now
-        XCTAssertTrue(Valuation.basis(of: unproven).isProven)
-        XCTAssertEqual(Valuation.summary(of: [unproven]).low, 85, accuracy: 0.001)
-
-        // Offene Karte: erst nach Bestätigung ein Wert
-        open.identityConfirmed = true
-        XCTAssertTrue(Valuation.basis(of: open).isProven)
+    func testCurrenciesAreNeverMixed() throws {
+        let euro = try make(own: 10), euro2 = try make(own: 5), francs = try make(own: 100)
+        francs.currencyCode = "CHF"
+        let summary = Valuation.summary(of: [euro, euro2, francs])
+        XCTAssertEqual(summary.currency, "EUR")
+        XCTAssertEqual(summary.value, 15, accuracy: 0.001)
+        XCTAssertEqual(summary.foreignCount, 1)
+        XCTAssertEqual(Valuation.summary(of: [francs]).currency, "CHF")
+        XCTAssertEqual(Valuation.summary(of: []).currency, "EUR")
     }
 
-    @MainActor
-    func testChoosingAnotherPrintDropsOldEstimate() throws {
-        let container = try ModelContainer(for: CollectedCard.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-        let card = CollectedCard(analysis: try demo(), photo: nil)
-        card.identityConfirmed = false
-        container.mainContext.insert(card)
-        card.choose(CardCandidate(name: "Funkendrache", setName: "Erstauflage", number: "1/99", variant: ""))
-        XCTAssertTrue(card.identityConfirmed)
-        XCTAssertEqual(card.setName, "Erstauflage")
-        XCTAssertEqual(card.analysis?.card.number, "1/99")
-        XCTAssertEqual(card.analysis?.price.typical, 0)
-        XCTAssertEqual(Valuation.basis(of: card), .unverified, "Ohne Schätzung und Marktpreis kein Preis")
+    func testCoinsCountWithTheirOwnPrice() throws {
+        let coin = CollectedCoin(analysis: try XCTUnwrap(ScreenshotSupport.demoCoin), photo: nil)
+        container.mainContext.insert(coin)
+        coin.quantity = 2
+        let card = try make(market: 10)
+        XCTAssertEqual(Valuation.summary(of: Valuation.pieces([card], [coin])).value, 10, accuracy: 0.001)
+        coin.setOwnPrice(8)
+        XCTAssertEqual(Valuation.summary(of: Valuation.pieces([card], [coin])).value, 26, accuracy: 0.001)
     }
 
-    @MainActor
     func testValueHistoryNeedsTwoMonthsOfSameSource() throws {
-        let container = try ModelContainer(for: CollectedCard.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-        let card = CollectedCard(analysis: try demo(), photo: nil)
+        let calendar = Calendar(identifier: .gregorian)
+        let october = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 10, day: 10)))
+        let november = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 11, day: 10)))
+        let card = try make(market: 40, at: october)
         card.quantity = 2
-        container.mainContext.insert(card)
-        let october = try XCTUnwrap(Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 10, day: 10)))
-        let november = try XCTUnwrap(Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 11, day: 10)))
-        card.apply(LiveQuote(trend: 40, currency: "EUR", source: "Quelle A", fetchedAt: october))
         XCTAssertEqual(Valuation.history([card]).count, 1, "Ein Monat: noch kein Verlauf")
         XCTAssertNil(Valuation.sameCardsChange([card]))
 
@@ -307,100 +259,105 @@ final class KartenwertTests: XCTestCase {
         XCTAssertEqual(history[1].value, 110, accuracy: 0.001, "Im selben Monat zählt der neueste Preis")
         XCTAssertEqual(try XCTUnwrap(Valuation.sameCardsChange([card])).change, 30, accuracy: 0.001)
 
-        // Preise einer anderen Quelle werden nicht gemischt
         card.apply(LiveQuote(trend: 70, currency: "EUR", source: "Quelle B", fetchedAt: november.addingTimeInterval(2 * 86_400)))
-        XCTAssertEqual(Valuation.history([card]).count, 1)
-
-        // Offene Karten bleiben draußen
+        XCTAssertEqual(Valuation.history([card]).count, 1, "Quellen werden nicht gemischt")
         card.identityConfirmed = false
         XCTAssertTrue(Valuation.history([card]).isEmpty)
     }
 
-    func testTierForLaypeople() {
+    // MARK: Grading und Einordnung
+
+    func testGradingNeedsTwoKnownPrices() {
+        XCTAssertNil(Valuation.gradingAdvice(raw: nil, graded: 185, cost: 35))
+        XCTAssertNil(Valuation.gradingAdvice(raw: 92, graded: 0, cost: 35))
+        let worth = Valuation.gradingAdvice(raw: 92, graded: 185, cost: 35)
+        XCTAssertEqual(worth?.verdict, .worthIt)
+        XCTAssertEqual(worth?.netGain ?? 0, 58, accuracy: 0.001)
+        XCTAssertEqual(Valuation.gradingAdvice(raw: 92, graded: 140, cost: 35)?.verdict, .maybe)
+        XCTAssertEqual(Valuation.gradingAdvice(raw: 92, graded: 100, cost: 35)?.verdict, .notWorth)
+    }
+
+    func testTierOnlyFromKnownPrices() {
         XCTAssertEqual(Valuation.tier(150), .valuable)
         XCTAssertEqual(Valuation.tier(5), .medium)
         XCTAssertEqual(Valuation.tier(0.2), .bulk)
+        XCTAssertNil(Valuation.tier(of: .unknown))
+        XCTAssertNil(Valuation.tier(of: .open))
     }
 
-    func testLiveCaveatForNonEnglishAndYugioh() throws {
-        var card = try demo().card
-        card.game = "pokemon"
-        card.language = "English"
-        XCTAssertNil(Valuation.liveCaveat(for: card))
-        card.language = "Deutsch"
-        XCTAssertNotNil(Valuation.liveCaveat(for: card))
-        card.language = ""
-        card.game = "yugioh"
-        XCTAssertNotNil(Valuation.liveCaveat(for: card))
-    }
-
-    func testOldAnswersWithoutAlternativesStillDecode() throws {
-        let analysis = try demo()
-        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(analysis)) as? [String: Any])
-        json.removeValue(forKey: "alternatives")
-        let decoded = try JSONDecoder().decode(CardAnalysis.self, from: JSONSerialization.data(withJSONObject: json))
-        XCTAssertNil(decoded.alternatives)
-    }
-
-    @MainActor
-    func testCSVExportHasHeaderAndRows() throws {
-        let container = try ModelContainer(for: CollectedCard.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    func testMarketCaveatNamesLanguageAndCondition() throws {
         var analysis = try demo()
-        analysis.card.name = "Test; Karte"
-        let card = CollectedCard(analysis: analysis, photo: nil)
-        container.mainContext.insert(card)
-        let lines = Valuation.csv([card]).components(separatedBy: "\n")
-        XCTAssertEqual(lines.count, 2)
-        XCTAssertTrue(lines[1].hasPrefix("\"Test; Karte\""))
+        analysis.card.language = "English"
+        XCTAssertNil(Valuation.marketCaveat(card: analysis.card, condition: analysis.condition))
+        analysis.card.language = "Deutsch"
+        XCTAssertEqual(Valuation.marketCaveat(card: analysis.card, condition: analysis.condition), T("live.caveat.language"))
+        analysis.condition.grade = "played"
+        XCTAssertTrue(try XCTUnwrap(Valuation.marketCaveat(card: analysis.card, condition: analysis.condition)).contains(T("live.caveat.condition")))
     }
 
-    func testAlbumPageAdviceAndTotal() throws {
-        XCTAssertEqual(Valuation.pileAdvice(25), .single)
-        XCTAssertEqual(Valuation.pileAdvice(3), .bundle)
-        XCTAssertEqual(Valuation.pileAdvice(0.1), .keep)
+    func testOtherCardsOnThePhotoNeedAName() throws {
         var analysis = try demo()
-        analysis.otherCards = [
-            OtherCard(name: "Pikachu", setName: "", number: "", typical: 1.5),
-            OtherCard(name: " ", setName: "X", number: "1", typical: 99),
-            OtherCard(name: "Glurak", setName: "Basis", number: "4/102", typical: 40),
-        ]
-        let others = Valuation.otherCards(analysis)
-        XCTAssertEqual(others.map(\.name), ["Glurak", "Pikachu"])
-        let total = Valuation.pageTotal(main: (10, 12), others: others)
-        XCTAssertEqual(total.low, 11.5, accuracy: 0.001, "Glurak (40 €, ohne Beleg) zählt nicht mit")
-        XCTAssertEqual(total.high, 13.5, accuracy: 0.001)
-        XCTAssertFalse(Valuation.pageIsComplete(main: .estimate(low: 10, high: 12), others: others))
-        XCTAssertEqual(others[0].label, "Glurak · Basis · 4/102")
+        analysis.otherCards = [OtherCard(name: "Wiesenmaus", setName: "Grundset", number: "4/102", typical: 40),
+                               OtherCard(name: " ", setName: "X", number: "1", typical: 99)]
+        XCTAssertEqual(Valuation.otherCards(analysis).map(\.label), ["Wiesenmaus · Grundset · 4/102"])
     }
 
-    func testOldAnswersWithoutOtherCardsStillDecode() throws {
-        let analysis = try demo()
-        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(analysis)) as? [String: Any])
-        json.removeValue(forKey: "other_cards")
-        let decoded = try JSONDecoder().decode(CardAnalysis.self, from: JSONSerialization.data(withJSONObject: json))
-        XCTAssertTrue(Valuation.otherCards(decoded).isEmpty)
-    }
+    // MARK: Inserate und Tabelle
 
-    func testManualLookupBuildsSupportedFacts() {
-        let facts = PriceLookupView.facts(game: .magic, name: " Lightning Bolt ", setCode: "M10", number: "146", foil: true)
-        XCTAssertEqual(facts.lookupName, "Lightning Bolt")
-        XCTAssertTrue(facts.isFoil)
-        XCTAssertTrue(facts.isEnglishPrint)
-        XCTAssertTrue(LivePrices.isSupported(facts, currency: "EUR"))
-        XCTAssertFalse(LivePrices.isSupported(PriceLookupView.facts(game: .magic, name: " ", setCode: "", number: "", foil: false), currency: "EUR"))
-    }
-
-    @MainActor
-    func testBundleListingCountsBulkCards() throws {
-        let container = try ModelContainer(for: CollectedCard.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-        var analysis = try demo()
-        analysis.price = PriceEstimate(low: 0.05, typical: 0.1, high: 0.2, currency: "EUR")
-        let card = CollectedCard(analysis: analysis, photo: nil)
-        card.quantity = 3
-        container.mainContext.insert(card)
-        let text = Valuation.bundleListing([card])
+    func testBundleTakesMarkedCardsAndNeverUnknownOnes() throws {
+        let cheap = try make("Billig", market: 0.1), unknown = try make("Rätsel"), marked = try make("Vorgemerkt", own: 60)
+        XCTAssertEqual(Valuation.bundleCards([cheap, unknown, marked]).map(\.name), ["Billig"])
+        marked.forTrade = true
+        marked.quantity = 3
+        XCTAssertEqual(Valuation.bundleCards([cheap, unknown, marked]).map(\.name), ["Vorgemerkt"])
+        let text = Valuation.bundleListing([marked])
         XCTAssertTrue(text.contains("3"))
-        XCTAssertFalse(text.contains("€"), "Paket-Inserat ohne Preisversprechen")
+        XCTAssertFalse(text.contains("€"), "Kein Preisversprechen")
+    }
+
+    func testSingleListingSuggestsOnlyKnownPrices() throws {
+        let card = try make(market: 12.3456)
+        XCTAssertEqual(Valuation.suggestedAskingPrice(card), 12.35)
+        XCTAssertTrue(Valuation.singleListing(card, askingPrice: 12).text.contains(valueText(12)))
+    }
+
+    func testTableHasOriginAndProofAndSurvivesExcel() throws {
+        let market = try make("Test; Karte", market: 1.5)
+        let formula = try make("=1+1", own: 7)
+        let unknown = try make("Rätsel")
+        let lines = CollectionExport.csv(cards: [market, formula, unknown], locale: Locale(identifier: "de_DE")).components(separatedBy: "\r\n")
+        XCTAssertEqual(lines.count, 4)
+        XCTAssertTrue(lines[1].hasPrefix("\"Test; Karte\";"))
+        XCTAssertTrue(lines[1].contains(";1,50;"), lines[1])
+        XCTAssertTrue(lines[1].contains("Quelle A") && lines[1].contains("https://example.org/karte"))
+        XCTAssertTrue(lines[2].hasPrefix("'=1+1;"), "Formeln werden nicht ausgeführt")
+        XCTAssertTrue(lines[3].contains(T("basis.unknown")) && lines[3].contains("ebay"))
+        let columns = lines[0].components(separatedBy: ";").count
+        XCTAssertEqual(lines[3].components(separatedBy: ";").count, columns)
+    }
+
+    func testExportFileStartsWithMarkAndCanBeRemoved() throws {
+        let url = try XCTUnwrap(CollectionExport.file(cards: [try make(own: 7)], coins: []))
+        XCTAssertEqual(Array(try Data(contentsOf: url).prefix(3)), [0xEF, 0xBB, 0xBF])
+        CollectionExport.removeFiles()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+    }
+
+    // MARK: Löschen
+
+    func testDeleteAllRemovesPiecesSettingsAndFiles() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "DeleteTests"))
+        AppData.settingKeys.forEach { defaults.set("x", forKey: $0) }
+        let context = container.mainContext
+        _ = try make(own: 7)
+        context.insert(CollectedCoin(analysis: try XCTUnwrap(ScreenshotSupport.demoCoin), photo: nil))
+        try context.save()
+        let url = CollectionExport.file(cards: [], coins: [])
+        AppData.deleteAll(context: context, defaults: defaults)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<CollectedCard>()), 0)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<CollectedCoin>()), 0)
+        let left = defaults.persistentDomain(forName: "DeleteTests") ?? [:]
+        XCTAssertTrue(AppData.settingKeys.allSatisfy { left[$0] == nil })
+        if let url { XCTAssertFalse(FileManager.default.fileExists(atPath: url.path)) }
     }
 }
-

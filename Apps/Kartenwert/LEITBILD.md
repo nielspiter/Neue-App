@@ -1,5 +1,10 @@
 # Kartenwert: Leitbild und Soll (Leitbild-Verfahren, Schritte 1–4)
 
+> **Stand 24.12.2026 (gilt vor allem Älteren in dieser Datei):** Aussehen und Preisdarstellung wurden neu gemacht.
+> Preise gibt es nur noch als Marktpreis mit Quelle, Datum und Link oder als eigene Eingabe mit Datum, sonst „Preis unbekannt“.
+> KI-Spannen, Urteil-Stempel, Neubewertung nach Korrektur und Zustands-Faktoren sind entfernt. Verbindlich sind `APP.md` (Preisregel,
+> Abstand zu Wiederwert, Fundwert, Habgut, Datenblatt) und `STORE.md`.
+
 Stand 14.12.2026 · Verfahren: `docs/LEITBILD_VERFAHREN.md` (Zweig `claude/project-thread-cznay1`) · Alles in eigenen Worten.
 Keine fremde App installiert. Nichts aus dem Leitbild (Bilder, Logos, Texte, Name) wird übernommen.
 Auftrag laut Rangliste (Platz 1, `rangliste-ohne-kapital.json`): „Sammelkarten & Münzen bewerten“, Markt „Sammeln: Münzen, Karten, Antik“,

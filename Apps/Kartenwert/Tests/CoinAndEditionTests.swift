@@ -3,9 +3,9 @@ import SwiftData
 import PhotoCore
 @testable import Kartenwert
 
-/// Tests für den Bau nach Platz 1 je Bildschirm (Münzen, Seltenheit, Ordner-Füllstand).
+/// Münzen, Kamera-Einstellungen, Sprachwechsel und die Fragen zur Ausgabe.
 @MainActor
-final class LeitbildTests: XCTestCase {
+final class CoinAndEditionTests: XCTestCase {
     private let coinJSON = """
     {"is_coin": true,
      "coin": {"name": "5 Mark Kursmünze", "country": "Deutschland", "year": "1975", "mint_mark": "D", "denomination": "5 Mark",
@@ -34,13 +34,16 @@ final class LeitbildTests: XCTestCase {
     func testCoinDecodesAndDescribesItself() throws {
         let analysis = try coin()
         XCTAssertTrue(analysis.isUsable)
-        XCTAssertTrue(analysis.coin.isPrecious)
         XCTAssertTrue(analysis.coin.issueLine.contains("1975"))
         XCTAssertFalse(analysis.coin.metalLine.isEmpty)
-        XCTAssertEqual(analysis.rarityFraction, 0.2, accuracy: 0.001)
-        XCTAssertEqual(analysis.gradePrices?.count, 2)
-        XCTAssertEqual(CoinValuation.tier(of: analysis), .medium)
         XCTAssertNotNil(CoinValuation.soldItemsURL(analysis))
+        XCTAssertFalse(UnknownPrice.text(analysis).contains(where: \.isNumber), "Die Schätzung der KI (6 bis 10 €) wird nie genannt")
+    }
+
+    func testRarityWords() {
+        XCTAssertEqual(CoinValuation.rarityWord(0), T("rarity.word.1"))
+        XCTAssertEqual(CoinValuation.rarityWord(5), T("rarity.word.3"))
+        XCTAssertEqual(CoinValuation.rarityWord(10), T("rarity.word.5"))
     }
 
     func testCoinWithoutOptionalListsDecodes() throws {
@@ -51,48 +54,65 @@ final class LeitbildTests: XCTestCase {
         XCTAssertNil(analysis.gradePrices)
     }
 
-    /// Messlatte Nr. 37: unbestätigte Münzen stehen nicht in der Summe.
-    func testOpenCoinsStayOutOfTheSum() throws {
+    /// Münzen haben nur einen eigenen Preis; unbestätigte stehen nicht in der Summe.
+    func testCoinPriceIsOwnPriceOnly() throws {
         let container = try ModelContainer(for: CollectedCoin.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-        let context = container.mainContext
         let sure = CollectedCoin(analysis: try coin(), photo: nil)
-        sure.quantity = 2
         let open = CollectedCoin(analysis: try coin(), photo: nil)
+        container.mainContext.insert(sure)
+        container.mainContext.insert(open)
+        XCTAssertEqual(sure.priceBasis, .unknown)
+        sure.quantity = 2
+        sure.setOwnPrice(6)
+        open.setOwnPrice(100)
         open.identityConfirmed = false
-        context.insert(sure)
-        context.insert(open)
-        let range = CoinValuation.range(of: [sure, open])
-        XCTAssertEqual(range.low, 12, accuracy: 0.001)
-        XCTAssertEqual(range.high, 20, accuracy: 0.001)
+        XCTAssertEqual(Valuation.summary(of: [sure, open]).value, 12, accuracy: 0.001)
         XCTAssertEqual(CoinValuation.count(of: [sure, open]), 3)
     }
 
-    func testCardRarityFollowsPrintedRarity() {
-        let common = Valuation.rarityFraction(rarity: "Common", variant: "")
-        let holo = Valuation.rarityFraction(rarity: "Rare", variant: "Holo")
-        let secret = Valuation.rarityFraction(rarity: "Secret Rare", variant: "")
-        XCTAssertLessThan(common, holo)
-        XCTAssertLessThan(holo, secret)
-        XCTAssertFalse(Valuation.rarityWord(secret).isEmpty)
+    func testAnotherCoinDropsTheOldPrice() throws {
+        let container = try ModelContainer(for: CollectedCoin.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let piece = CollectedCoin(analysis: try coin(), photo: nil)
+        container.mainContext.insert(piece)
+        piece.setOwnPrice(6)
+        let analysis = try XCTUnwrap(piece.analysis)
+        piece.update(to: analysis.with(coin: analysis.coin, grade: "fine"))
+        XCTAssertEqual(piece.ownPrice, 6, "Nur der Zustand geändert")
+        let candidate = try XCTUnwrap(analysis.alternatives?.first)
+        piece.update(to: analysis.choosing(candidate))
+        XCTAssertEqual(piece.year, "1974")
+        XCTAssertEqual(piece.name, "5 Mark Kursmünze", "Ohne neuen Namen bleibt der alte")
+        XCTAssertEqual(piece.ownPrice, 0)
     }
 
-    func testFolderFillCountsTheLastPage() {
-        XCTAssertEqual(FolderGrid.fill(0), 0)
-        XCTAssertEqual(FolderGrid.fill(9), 1)
-        XCTAssertEqual(FolderGrid.fill(10), 1.0 / 9, accuracy: 0.001)
-        XCTAssertEqual(FolderGrid.fill(13), 4.0 / 9, accuracy: 0.001)
-    }
-
-    /// Datenblatt: Münzen nutzen das eigene Rezept, aber keine zusätzlichen Angaben; „Zustand schätzen“ sendet nichts extra.
-    func testCoinAndConditionScansSendNoExtraFields() {
+    /// Datenblatt: Münzen nutzen das eigene Rezept, aber keine zusätzlichen Angaben.
+    func testCoinScanSendsNoExtraFields() {
         let answers = OnboardingAnswers(values: ["collects": "game cards", "goal": "sell"])
-        let coins = AppRecipe.coinScanConfig(answers: answers, focusCondition: true)
+        let coins = AppRecipe.coinScanConfig(answers: answers)
         XCTAssertEqual(coins.recipeID, "coins")
         XCTAssertTrue(Set(coins.context().keys).isSubset(of: ["goal"]))
         XCTAssertGreaterThanOrEqual(coins.extraShots.count, 1, "Rückseite wird abgefragt")
-        let cards = AppRecipe.scanConfig(answers: answers, focusCondition: true)
-        XCTAssertNil(cards.recipeID)
-        XCTAssertEqual(Set(cards.context().keys), Set(AppRecipe.scanConfig(answers: answers).context().keys))
+        XCTAssertNil(AppRecipe.scanConfig(answers: answers).recipeID)
+    }
+
+    /// Karte und Münze lassen sich in der Kamera wechseln.
+    func testCameraOffersTheOtherKind() {
+        var switched = false
+        let entry = AlternateEntry(title: "Münze") { switched = true }
+        AppRecipe.scanConfig(answers: OnboardingAnswers(values: [:]), alternateEntry: entry).alternateEntry?.action()
+        XCTAssertTrue(switched)
+    }
+
+    /// Texte der Abzeichen, der Bezahlseite und des Kerns folgen der gewählten Sprache sofort.
+    func testLanguageSwitchReachesAllTexts() {
+        let old = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(old, forKey: AppLang.key) }
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        let german = (AppRecipe.paywall.headline, AppRecipe.badges.map(\.title), AppRecipe.coreTexts)
+        UserDefaults.standard.set("fr", forKey: AppLang.key)
+        XCTAssertNotEqual(AppRecipe.paywall.headline, german.0)
+        XCTAssertNotEqual(AppRecipe.badges.map(\.title), german.1)
+        XCTAssertNotEqual(AppRecipe.coreTexts, german.2)
     }
 
     /// Ausgabe Frage für Frage (Blindtest Claude Runde 4): Ja entscheidet, Nein schließt aus, Weiß nicht überspringt.
@@ -123,15 +143,22 @@ final class LeitbildTests: XCTestCase {
         XCTAssertEqual(partial.remaining, [1, 2])
     }
 
-    /// Eine konkrete Frage je Merkmal statt „Siehst du das: …?“.
-    func testEditionQuestionNamesOneVisibleThing() {
-        XCTAssertEqual(EditionQuestion.of("1st Edition · Rare Holo"), .firstEdition)
-        XCTAssertEqual(EditionQuestion.of("1. Auflage"), .firstEdition)
-        XCTAssertEqual(EditionQuestion.of("Unlimited"), .unlimited)
-        XCTAssertEqual(EditionQuestion.of("Reverse Holo"), .reverseHolo)
-        XCTAssertEqual(EditionQuestion.of("Holo"), .holo)
-        XCTAssertEqual(EditionQuestion.of("Spiegelglanz"), .other("Spiegelglanz"))
-        XCTAssertFalse(EditionQuestion.holo.text(coin: false).isEmpty)
+    /// Gefragt wird nur nach Merkmalen, die wirklich nur eine Ausgabe trägt.
+    func testQuestionsSeparateTheEditions() {
+        let asks = EditionQuiz.asks([(id: 0, imprint: "4/102", hint: "1st Edition Holo"), (id: 1, imprint: "4/102", hint: "Holo")])
+        XCTAssertEqual(asks, [EditionQuiz.Ask(optionID: 0, question: .firstEdition)], "Holo tragen beide, das trennt nicht")
+        XCTAssertTrue(EditionQuiz.asks([(id: 0, imprint: "4/102", hint: "Holo"), (id: 1, imprint: "6/102", hint: "")]).isEmpty,
+                      "Verschiedene Nummern: Die Nummer entscheidet")
+        XCTAssertTrue(EditionQuiz.asks([(id: 0, imprint: "4/102", hint: "Holo")]).isEmpty)
+    }
+
+    func testFeaturesFromTheVariant() {
+        XCTAssertEqual(EditionQuestion.features(of: "1st Edition · Rare Holo"), [.firstEdition, .holo])
+        XCTAssertEqual(EditionQuestion.features(of: "1. Auflage"), [.firstEdition])
+        XCTAssertEqual(EditionQuestion.features(of: "Unlimited"), [.unlimited])
+        XCTAssertEqual(EditionQuestion.features(of: "Reverse Holo"), [.reverseHolo])
+        XCTAssertEqual(EditionQuestion.features(of: "Spiegelglanz"), [.other("Spiegelglanz")])
+        XCTAssertTrue(EditionQuestion.features(of: " ").isEmpty)
         XCTAssertNotEqual(EditionQuestion.other("PP").text(coin: true), EditionQuestion.other("PP").text(coin: false))
     }
 }

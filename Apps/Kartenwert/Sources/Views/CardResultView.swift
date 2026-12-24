@@ -2,390 +2,270 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis nach dem Foto: welche Karte, welcher Zustand, was sie wert ist, lohnt sich Grading.
-/// Sammler erfassen oft viele Karten am Stück: nach dem Ablegen ist der nächste Schritt "Nächste Karte".
+/// Ergebnis nach dem Foto: die Karte groß, direkt darunter der Preis mit Quelle oder „Preis unbekannt“. Alles Weitere
+/// (Zustand, Grading, Verkaufen) steht in der abgelegten Karte.
 struct CardResultView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
 
     let image: UIImage
-    let analysis: CardAnalysis
     let isDemo: Bool
     let onRetake: () -> Void
-    /// Dieselben Fotos mit Korrekturen neu auswerten (Kern: `ScanResult.reanalyze`).
-    var canReanalyze: Bool = false
-    var onCorrect: ([String: String]) -> Void = { _ in }
     /// Schließen; `true`, wenn die Karte abgelegt wurde.
     let onDone: (Bool) -> Void
 
+    @State private var analysis: CardAnalysis
+    @State private var confirmed: Bool
     @State private var quantity = 1
     @State private var live: LiveQuote?
-    @State private var loadingLive = false
+    @State private var triedAt: Date?
+    @State private var isLoading = false
+    @State private var cutout: UIImage?
     @State private var saved: CollectedCard?
     @State private var showDetail = false
-    @State private var showCorrection = false
-    /// Unsichere Erkennung bleibt offen, bis der Nutzer bestätigt oder eine andere Ausgabe wählt (Gutachten Nr. 6).
-    @State private var confirmed: Bool?
+    @State private var showEdit = false
+    @State private var confirmDiscard = false
+
+    init(image: UIImage, analysis: CardAnalysis, isDemo: Bool, onRetake: @escaping () -> Void, onDone: @escaping (Bool) -> Void) {
+        self.image = image
+        self.isDemo = isDemo
+        self.onRetake = onRetake
+        self.onDone = onDone
+        _analysis = State(initialValue: analysis)
+        _confirmed = State(initialValue: Confidence(analysis.identificationConfidence) != .low && !ScreenshotSupport.showsChoice)
+    }
 
     private var currency: String { analysis.price.normalized.currency }
-    private var supportsLive: Bool { !isDemo && isConfirmed && LivePrices.isSupported(analysis.card, currency: currency) }
-    private var isConfirmed: Bool { confirmed ?? (Confidence(analysis.identificationConfidence) != .low) }
-    private var basis: Valuation.PriceBasis { Valuation.basis(analysis: analysis, live: live, confirmed: isConfirmed) }
+    private var basis: Valuation.PriceBasis { Valuation.basis(live: live, currency: currency, confirmed: confirmed) }
+    private var picture: UIImage { cutout ?? image }
 
     var body: some View {
         NavigationStack {
             Group {
-                if analysis.isUsable {
-                    content
-                } else {
-                    notRecognised
-                }
+                if analysis.isUsable { content } else { notRecognised }
             }
             .kwScreen()
-            // Echter Titel, solange die Ausgabe offen ist (Blindtest Claude Runde 4, Ausgabe Nr. 2).
-            .navigationTitle(analysis.isUsable && !isConfirmed ? T("choose.navTitle") : "")
+            .navigationTitle(analysis.isUsable && !confirmed ? T("choose.navTitle") : "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { onDone(saved != nil) }
+                    Button(T("common.close")) {
+                        if saved == nil, analysis.isUsable, !isDemo { confirmDiscard = true } else { onDone(saved != nil) }
+                    }
                 }
             }
-            // Leisten-Knöpfe neutral; der Akzent steht nur, wo er ausdrücklich gesetzt ist (Blindtest Claude Runde 5 Nr. 2).
             .tint(KWStyle.fg)
-            .navigationDestination(isPresented: $showDetail) {
-                if let saved { CardDetailView(card: saved) }
+            .confirmationDialog(T("result.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+                Button(T("result.add")) {
+                    save()
+                    onDone(true)
+                }
+                Button(T("result.discard"), role: .destructive) { onDone(false) }
             }
-            .sheet(isPresented: $showCorrection) {
-                CorrectionSheet(title: T("fix.title"), fields: [
-                    CorrectionField(label: T("fix.name"), value: analysis.card.name),
-                    CorrectionField(label: T("fix.set"), placeholder: T("fix.set.ph"), value: analysis.card.setName),
-                    CorrectionField(label: T("fix.number"), placeholder: "125/197", value: analysis.card.number),
-                    CorrectionField(label: T("fix.variant"), placeholder: T("fix.variant.ph"), value: analysis.card.variant),
-                    CorrectionField(label: T("fix.language"), placeholder: T("fix.language.ph"), value: analysis.card.language),
-                    CorrectionField(label: T("fix.condition"), placeholder: T("fix.condition.ph"), value: analysis.condition.title)
-                ]) { changes in
-                    onCorrect(changes)
+            .navigationDestination(isPresented: $showDetail) {
+                if let saved {
+                    CardDetailView(card: saved) {
+                        // Aus der Ansicht heraus entfernt: Dieses Ergebnis ist damit erledigt.
+                        self.saved = nil
+                        onDone(false)
+                    }
                 }
             }
+            .sheet(isPresented: $showEdit) {
+                CardEditSheet(analysis: analysis) { apply($0) }
+            }
         }
-        .task { await loadLive() }
-        .onChange(of: confirmed) { _, _ in
-            Task { await loadLive() }
+        .task {
+            cutout = await CardCutout.cut(image)
+            if ScreenshotSupport.showsCorrection { showEdit = true }
         }
+        .task(id: LookupKey(card: analysis.card, confirmed: confirmed)) { await loadLive() }
+    }
+
+    private struct LookupKey: Equatable {
+        var card: CardFacts
+        var confirmed: Bool
     }
 
     private var notRecognised: some View {
         VStack(spacing: 16) {
             Spacer()
-            HoloCard(image: image, width: 150, shine: false)
-            Text(T("result.none.title")).font(theme.heading(.title2)).multilineTextAlignment(.center)
+            Text(T("result.none.title")).font(KWStyle.head(24, relativeTo: .title2))
             Text(analysis.note.isEmpty ? T("result.none.body") : analysis.note)
-                .font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Text(T("result.none.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                .font(KWStyle.body(16, relativeTo: .body)).foregroundStyle(KWStyle.mute)
+            Text(T("result.none.free")).font(KWStyle.body(14, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
             Spacer()
             Button(T("result.none.retake"), action: onRetake).buttonStyle(.kwFilled)
         }
+        .multilineTextAlignment(.center)
+        .foregroundStyle(KWStyle.fg)
         .padding(28)
     }
 
     private var content: some View {
-        GeometryReader { proxy in
-            ScrollView {
-                VStack(spacing: 16) {
-                    if !isConfirmed {
-                        // Ausgabe-Schritt (Blindtest Claude Runde 4, Ausgabe): nur Überschrift, dein Foto und Frage für Frage.
-                        // Seltenheit, Zustand, Preis und „In die Sammlung“ erst nach der Bestätigung (Messlatte Nr. 37).
-                        IdentityConfirmCard(
-                            analysis: analysis,
-                            onConfirm: { withAnimation(.spring) { confirmed = true } },
-                            onChoose: chooseAction,
-                            onFix: fixAction,
-                            photo: image
-                        )
-                        if isDemo {
-                            DemoPill().frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                    } else {
-                        confirmedContent
-                    }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                CardPicture(image: picture, width: confirmed ? 220 : 150)
+                    .frame(maxWidth: .infinity)
+                if confirmed {
+                    PriceBlock(basis: basis, currency: currency, quantity: quantity, isLoading: isLoading,
+                               soldURL: Valuation.soldItemsURL(analysis),
+                               caveat: Valuation.marketCaveat(card: analysis.card, condition: analysis.condition),
+                               unknownText: UnknownPrice.text(analysis))
+                    facts
+                } else {
+                    Text(analysis.card.name).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                    EditionPicker(options: EditionOption.cards(analysis, onConfirm: { confirm(nil) }, onChoose: { confirm($0) })) { showEdit = true }
                 }
-                // Ausgabe-Schritt füllt den Bildschirm, damit die Antworten unten in der Daumenzone stehen (Blindtest Claude
-                // Runde 5, Ausgabe Nr. 3); bei großer Schrift wird einfach gescrollt.
-                .frame(minHeight: isConfirmed ? nil : max(proxy.size.height - 32, 0), alignment: .top)
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .padding(.bottom, 24)
+                if isDemo {
+                    Text(T("result.demo")).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                }
             }
+            .foregroundStyle(KWStyle.fg)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom) {
-            if isConfirmed { actionBar }
+            if confirmed { actionBar }
         }
     }
 
-    /// Ergebnis nach der Bestätigung (Blindtest Claude Runde 3 Nr. 2 und 5): Etikett mit Bild, Name, Ausgabe, Sprache → gleich
-    /// darunter der Preis (44 pt leicht) mit einem Urteil-Satz und einem Hinweis → Seltenheit → Rest. Keine Urteil-Kapsel.
     @ViewBuilder
-    private var confirmedContent: some View {
-        header
-        PriceBlock(basis: basis, analysis: analysis, quantity: quantity, isLoading: loadingLive, supportsLive: supportsLive,
-                   onRefresh: { Task { await loadLive() } }, showsConditionCells: true,
-                   tier: Valuation.tier(of: basis, analysis: analysis))
-        if !rarityText.isEmpty {
-            KWLabel {
-                RarityMeter(fraction: Valuation.rarityFraction(rarity: analysis.card.rarity, variant: analysis.card.variant),
-                            caption: rarityText)
-                    .foregroundStyle(KWStyle.fg)
+    private var facts: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(analysis.card.name).font(KWStyle.head(24, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
+            Text(analysis.card.line).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+            Text(T("result.conditionLine", analysis.condition.title))
+                .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+            if saved == nil {
+                Button { showEdit = true } label: {
+                    Text(T("fix.button"))
+                        .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+                        .foregroundStyle(KWStyle.ac)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
-        if canReanalyze { alternativesAndFix }
+        .fixedSize(horizontal: false, vertical: true)
+        if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity) }
         let others = Valuation.otherCards(analysis)
         if !others.isEmpty {
-            OtherCardsCard(others: others, mainBasis: basis, currency: currency)
-        }
-        ConditionCard(condition: analysis.condition)
-        GradingCard(analysis: analysis, live: live, basis: basis)
-        if analysis.authenticity.concerns { AuthenticityCard(authenticity: analysis.authenticity) }
-        // Gruppe: höchstens zehn Bausteine je Ebene.
-        Group {
-            VStack(alignment: .leading, spacing: 10) {
-                KWSectionTitle(T("result.markets"))
-                if basis.isEstimate {
-                    MarketComparison(
-                        quotes: orderedMarkets,
-                        currency: currency,
-                        searchQuery: analysis.bestSearchQuery,
-                        recommended: analysis.bestMarket
-                    )
-                } else {
-                    MarketLinks(analysis: analysis)
-                }
-            }
-            if !analysis.careTips.isEmpty { CareTipsCard(tips: analysis.careTips) }
+            KWSectionTitle(TN("pile.title", others.count))
             VStack(alignment: .leading, spacing: 8) {
-                if !analysis.note.isEmpty {
-                    Label(analysis.note, systemImage: "info.circle")
-                        .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                ForEach(Array(others.enumerated()), id: \.offset) { _, card in
+                    Text(card.label).font(KWStyle.body(15, relativeTo: .subheadline))
                 }
-                if isDemo { DemoPill() }
-                // Höchstens ein Hinweis je Bildschirm: bei Schätzungen steht er schon in der Preiskarte.
-                if !basis.isEstimate {
-                    KWCaveat(text: T("caveat.short"), details: [
-                        T("result.disclaimer"),
-                        soldURL != nil ? T("sold.footnote") : ""
-                    ])
-                }
+                Text(T("pile.hint")).font(KWStyle.body(14, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        if !Valuation.remark(analysis.note).isEmpty {
+            Text(Valuation.remark(analysis.note)).font(KWStyle.body(14, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private var soldURL: URL? { Valuation.soldItemsURL(analysis) }
-
-    /// Ergebnis-Moment (Blindtest Claude Runde 5 Nr. 1, Runde 6 Nr. 2): dein Foto oben (höchstens 200 pt hoch), darunter
-    /// Name, eine Unterzeile (Set · Nummer · Jahr) und eine Zeile kleiner Abzeichen (Variante, Seltenheit, „Deutsch ▾“,
-    /// Sicherheit) statt vieler Textzeilen; gleich danach der Wert als Held (`PriceBlock`), ohne Scrollen sichtbar.
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            ResultHeroPhoto(image: image)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(analysis.card.name)
-                    .font(KWStyle.head(28, relativeTo: .title))
-                    .lineLimit(3)
-                    .minimumScaleFactor(0.8)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text(subLine)
-                    .font(KWStyle.body(15, relativeTo: .subheadline))
-                    .foregroundStyle(KWStyle.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                KWFlowLayout(spacing: 6) {
-                    ForEach(chipTexts, id: \.self) { text in
-                        KWChip(text: text)
-                    }
-                    languageChip
-                    KWConfidenceChip(confidence: Confidence(analysis.identificationConfidence))
-                }
-                .padding(.top, 4)
-            }
-            .padding(.horizontal, 4)
-        }
-        .foregroundStyle(KWStyle.fg)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// „Pokémon-Karte · Glutflammen · 125/197 · 2023“: Art der Karte und Ausgabe in einer grauen Zeile.
-    private var subLine: String {
-        ([T("result.kind.card", analysis.card.gameKind.title)] + [setLine]).filter { !$0.isEmpty }.joined(separator: " · ")
-    }
-
-    /// Abzeichen aus Variante und Seltenheit („Holo“, „Rare“), ohne doppelte Einträge.
-    private var chipTexts: [String] {
-        var seen = Set<String>()
-        return [analysis.card.variant, analysis.card.rarity]
-            .flatMap { $0.components(separatedBy: " · ") }
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-            .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
-    }
-
-    /// Sprache als Abzeichen „Deutsch ▾“: Antippen öffnet wie bisher die Korrektur (Sprache der Ausgabe sichtbar und wählbar,
-    /// LEITBILD.md Abschnitt 3); ohne Neuauswertung nur Anzeige.
-    @ViewBuilder
-    private var languageChip: some View {
-        let language = analysis.card.language.trimmingCharacters(in: .whitespaces)
-        let text = language.isEmpty ? T("result.language.unknown") : language
-        if canReanalyze {
-            Button {
-                showCorrection = true
-            } label: {
-                KWChip(text: text, accent: true, trailingSymbol: "chevron.down")
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(text)
-            .accessibilityHint(T("result.language.change"))
-        } else {
-            KWChip(text: text)
-        }
-    }
-
-    /// Beschriftung des Seltenheits-Reglers: gedruckte Seltenheit, sonst leer (dann kein Regler).
-    private var rarityText: String {
-        let printed = [analysis.card.rarity, analysis.card.variant].filter { !$0.isEmpty }.joined(separator: " · ")
-        return printed
-    }
-
-    /// Andere Ausgabe antippen: mit dieser Angabe neu auswerten (nur wenn das möglich ist).
-    private var chooseAction: ((CardCandidate) -> Void)? {
-        guard canReanalyze else { return nil }
-        let correct = onCorrect
-        return { candidate in correct([T("fix.card"): candidate.label]) }
-    }
-
-    private var fixAction: (() -> Void)? {
-        guard canReanalyze else { return nil }
-        return { showCorrection = true }
-    }
-
-    private var setLine: String {
-        [analysis.card.setName, analysis.card.number, analysis.card.year]
-            .filter { !$0.isEmpty }.joined(separator: " · ")
-    }
-
-    private var orderedMarkets: [MarketQuote] {
-        analysis.markets.sorted { lhs, rhs in
-            let lhsBest = lhs.marketplace == analysis.bestMarket, rhsBest = rhs.marketplace == analysis.bestMarket
-            if lhsBest != rhsBest { return lhsBest }
-            return lhs.typical > rhs.typical
-        }
-    }
-
-    /// Bei mittlerer Sicherheit: andere mögliche Ausgaben zum Antippen, sonst Angaben selbst korrigieren (Soll P1, P6).
-    private var alternativesAndFix: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            let candidates = (analysis.alternatives ?? []).filter { !$0.label.isEmpty }.prefix(3)
-            if !candidates.isEmpty {
-                Text(T("fix.maybe")).font(KWStyle.body(13, weight: .bold, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
-                ForEach(Array(candidates), id: \.self) { candidate in
-                    Button {
-                        Haptics.tap()
-                        onCorrect([T("fix.card"): candidate.label])
-                    } label: {
-                        HStack {
-                            Image(systemName: "rectangle.portrait.on.rectangle.portrait")
-                            Text(candidate.label).multilineTextAlignment(.leading)
-                            Spacer(minLength: 4)
-                            Image(systemName: "arrow.triangle.2.circlepath")
-                        }
-                        .font(KWStyle.body(15, relativeTo: .subheadline))
-                        .foregroundStyle(KWStyle.fg)
-                        .padding(12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .kwCard()
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            Button {
-                showCorrection = true
-            } label: {
-                Label(T("fix.button"), systemImage: "pencil")
-                    .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
-            }
-            .tint(KWStyle.fg)
-            .frame(maxWidth: .infinity)
-        }
-    }
-
-    /// Unten nur ein Hauptknopf „In die Sammlung“; „Echte Verkäufe ansehen“ steht als Textlink in der Preiskarte.
-    @ViewBuilder
     private var actionBar: some View {
         VStack(spacing: 10) {
             if saved == nil {
                 Stepper(value: $quantity, in: 1...99) {
-                    Text(T("result.quantity", quantity))
-                        .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
-                        .monospacedDigit()
+                    Text(T("result.quantity", quantity)).font(KWStyle.body(16, relativeTo: .body)).monospacedDigit()
                 }
-                Button {
-                    save()
-                } label: {
-                    Label(T("result.add"), systemImage: "plus")
-                }
-                .buttonStyle(.kwFilled)
+                Button(T("result.add")) { save() }.buttonStyle(.kwFilled)
             } else {
-                Label(T("result.added", quantity), systemImage: "checkmark.circle.fill")
-                    .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
-                    .foregroundStyle(KWStyle.fg)
+                Label(T("result.added"), systemImage: "checkmark")
+                    .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
                 KWButtonPair {
-                    Button(T("result.open")) { showDetail = true }
-                        .buttonStyle(.kwOutline)
+                    Button(T("result.open")) { showDetail = true }.buttonStyle(.kwOutline)
                 } second: {
-                    Button {
-                        onRetake()
-                    } label: {
-                        Label(T("result.next"), systemImage: "viewfinder")
-                    }
-                    .buttonStyle(.kwFilled)
+                    Button(T("result.next"), action: onRetake).buttonStyle(.kwFilled)
                 }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .background {
-            VStack(spacing: 0) {
-                Rectangle().fill(KWStyle.line).frame(height: KWStyle.hairline)
-                KWStyle.bg
-            }
-            .ignoresSafeArea(edges: .bottom)
+        .foregroundStyle(KWStyle.fg)
+        .kwBottomBar()
+    }
+
+    private func confirm(_ candidate: CardCandidate?) {
+        withAnimation {
+            if let candidate { analysis = analysis.choosing(candidate) }
+            confirmed = true
         }
-        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: saved != nil)
+    }
+
+    private func apply(_ changed: CardAnalysis) {
+        withAnimation {
+            analysis = changed
+            confirmed = true
+        }
     }
 
     private func loadLive() async {
-        guard supportsLive, !loadingLive else { return }
-        loadingLive = true
-        let quote = await LivePrices.fetch(for: analysis.card, currency: currency)
-        withAnimation(.spring) {
-            if let quote { live = quote }
-            loadingLive = false
+        guard confirmed, saved == nil else { return }
+        live = nil
+        triedAt = nil
+        // Eine abgebrochene Abfrage (Angaben geändert) lässt keinen Ladekreis stehen.
+        isLoading = false
+        if isDemo {
+            live = ScreenshotSupport.demoQuote
+            return
         }
-        if let quote, let saved, saved.identityConfirmed {
-            saved.apply(quote)
+        guard LivePrices.isSupported(analysis.card, currency: currency) else { return }
+        isLoading = true
+        let quote = await LivePrices.fetch(for: analysis.card, currency: currency)
+        guard !Task.isCancelled else { return }
+        isLoading = false
+        live = quote
+        triedAt = .now
+        // Schon abgelegt, während die Antwort unterwegs war.
+        if let saved, saved.modelContext != nil {
+            if let quote { saved.apply(quote) } else { saved.marketTriedAt = triedAt }
             try? context.save()
         }
     }
 
-    /// Legt die Karte in den Ordner.
     private func save() {
+        guard saved == nil else { return }
         Haptics.success()
-        let card = CollectedCard(analysis: analysis, photo: ImagePrep.thumbnailJPEG(image))
+        let card = CollectedCard(analysis: analysis, photo: ImagePrep.thumbnailJPEG(picture))
         card.quantity = quantity
-        card.identityConfirmed = isConfirmed
-        if let live, isConfirmed { card.apply(live) }
+        card.identityConfirmed = confirmed
+        if let live, confirmed { card.apply(live) } else { card.marketTriedAt = triedAt }
         context.insert(card)
         try? context.save()
         withAnimation { saved = card }
         let all = (try? context.fetch(FetchDescriptor<CollectedCard>())) ?? []
         Achievements.evaluate(cards: all, badges: badges)
+    }
+}
+
+/// Karte in voller Größe im Ergebnis.
+struct CardPicture: View {
+    let image: UIImage
+    let width: CGFloat
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: width * 0.05, style: .continuous)
+        Image(uiImage: image)
+            .resizable()
+            .scaledToFill()
+            .frame(width: width, height: width / cardAspect)
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(KWStyle.pocket, lineWidth: 1) }
+            .accessibilityLabel(T("choose.photo"))
+    }
+}
+
+extension View {
+    /// Leiste am unteren Rand: undurchsichtig mit feiner Linie, damit nichts durchscheint.
+    func kwBottomBar() -> some View {
+        padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity)
+            .background(KWStyle.bg.ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) { KWHairline() }
     }
 }

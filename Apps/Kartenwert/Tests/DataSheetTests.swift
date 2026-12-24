@@ -62,7 +62,7 @@ final class DataSheetTests: XCTestCase {
 
     /// Erlaubte Felder laut Datenblatt.
     private let allowedTopLevel: Set<String> = ["app", "locale", "region", "context", "images"]
-    private let allowedContext: Set<String> = ["collects", "goal", "description", "user_correction"]
+    private let allowedContext: Set<String> = ["collects", "goal", "description"]
     private let allowedHeaders: Set<String> = ["Content-Type", "X-App-Secret", "X-Device-Id"]
     private let general: Set<String> = ["Accept", "Accept-Language", "Accept-Encoding", "User-Agent", "Content-Length"]
 
@@ -78,7 +78,6 @@ final class DataSheetTests: XCTestCase {
         let images = (0..<2).map { _ in Data((0..<64).map { _ in UInt8.random(in: 0...255) }) }
         var context = AppRecipe.scanConfig(answers: OnboardingAnswers(values: ["collects": "game cards", "goal": "value"])).context()
         context["description"] = "Karte aus Opas Kiste \(UUID().uuidString)"
-        context["user_correction"] = "Set: Glutküste"
         _ = try? await client().analyze(CardAnalysis.self, imagesJPEG: images, context: context)
 
         let recorded = try XCTUnwrap(Recorder.requests.first, "keine Anfrage abgefangen")
@@ -95,7 +94,7 @@ final class DataSheetTests: XCTestCase {
         XCTAssertTrue(Set(sent.keys).isSubset(of: allowedContext), "Felder außerhalb des Datenblatts: \(Set(sent.keys).subtracting(allowedContext))")
     }
 
-    /// Marktpreis-Abfragen: nur Kartenname, Set-Kürzel und Nummer, nur an die jeweilige Datenbank, ohne Inhalt und ohne Kennungen.
+    /// Marktpreis-Abfragen: nur Kartenname, Set-Kürzel, Nummer und Sprache, nur an die jeweilige Datenbank, ohne Inhalt und ohne Kennungen.
     private func checkLookups(host: String, allowedQuery: Set<String>, allowedValues: Set<String>, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertFalse(Recorder.requests.isEmpty, "keine Anfrage abgefangen", file: file, line: line)
         for recorded in Recorder.requests {
@@ -124,11 +123,13 @@ final class DataSheetTests: XCTestCase {
 
     func testMagicLookupSendsOnlyNameSetAndNumber() async {
         _ = await LivePrices.fetch(for: facts(game: .magic, name: "Lightning Bolt", setCode: "M10", number: "146"), currency: "EUR", session: session())
-        checkLookups(host: "api.scryfall.com", allowedQuery: ["fuzzy", "set"], allowedValues: ["Lightning Bolt", "m10"])
-        for recorded in Recorder.requests {
-            let path = recorded.request.url!.path
-            XCTAssertTrue(path == "/cards/named" || path == "/cards/m10/146", "Pfad: \(path)")
-        }
+        checkLookups(host: "api.scryfall.com", allowedQuery: [], allowedValues: [])
+        XCTAssertEqual(Recorder.requests.map { $0.request.url!.path }, ["/cards/m10/146"])
+
+        Recorder.requests = []
+        _ = await LivePrices.fetch(for: facts(game: .magic, name: "Lightning Bolt", setCode: "", number: "146"), currency: "EUR", session: session())
+        checkLookups(host: "api.scryfall.com", allowedQuery: ["q", "unique"], allowedValues: ["!\"Lightning Bolt\" cn:146", "prints"])
+        XCTAssertEqual(Recorder.requests.map { $0.request.url!.path }, ["/cards/search"])
     }
 
     func testPokemonLookupSendsOnlyTheName() async {

@@ -1,31 +1,60 @@
 import Foundation
 
 /// Aktueller Marktpreis einer Karte aus einer frei zugänglichen Karten-Datenbank.
-/// Gesendet wird nur der Kartenname, Set und Nummer, niemals Fotos oder Nutzerdaten.
+/// Gesendet werden nur Kartenname, Set und Nummer, niemals Fotos oder Nutzerdaten.
 struct LiveQuote: Equatable {
-    /// Trendpreis für ein Exemplar in sehr gutem Zustand (Near Mint).
+    /// Preis genau so, wie die Datenbank ihn nennt.
     var trend: Double
     var currency: String
-    /// Herkunft, z. B. "Cardmarket über Scryfall".
+    /// Herkunft, z. B. „Scryfall“.
     var source: String
+    /// Wann die App gefragt hat.
     var fetchedAt: Date
     /// Seite der Karte bei der Quelle, damit man den Preis selbst nachsehen kann (Beleg).
     var link: URL? = nil
+    /// Stand des Preises laut Quelle; `nil`, wenn die Quelle keinen nennt.
+    var asOf: Date? = nil
+
+    /// „TCGdex, Stand 24. Dez. 2026“ oder, ohne Stand der Quelle, „Scryfall, abgerufen am 24. Dez. 2026“.
+    var stamp: String {
+        if let asOf { return T("quote.asOf", source, dateText(asOf)) }
+        return T("quote.fetched", source, dateText(fetchedAt))
+    }
 }
 
-/// Fragt Marktpreise ab: Magic über Scryfall, Pokémon über TCGdex, Yu-Gi-Oh! über YGOPRODeck.
-/// Alle drei sind kostenlos und ohne Schlüssel nutzbar; die Preise stammen von Cardmarket (Euro).
-/// Schlägt etwas fehl, gibt es einfach keinen Live-Preis und die App zeigt die KI-Schätzung.
+/// Ausführung einer Karte. Jede hat einen eigenen Marktpreis; sie werden nie gegeneinander getauscht.
+enum CardFinish: Equatable {
+    case normal, foil, reverse, etched
+
+    static func of(_ variant: String) -> CardFinish {
+        let text = variant.lowercased()
+        if text.contains("reverse") { return .reverse }
+        if text.contains("etched") { return .etched }
+        let plain = ["non-holo", "non holo", "nonholo", "nonfoil", "non-foil", "non foil", "nicht holo", "kein holo", "ohne holo", "no holo", "sans holo", "senza holo"]
+        if plain.contains(where: { text.contains($0) }) { return .normal }
+        return ["holo", "foil", "glitzer"].contains { text.contains($0) } ? .foil : .normal
+    }
+}
+
+/// Fragt Marktpreise ab: Magic über Scryfall, Pokémon über TCGdex, Yu-Gi-Oh! über YGOPRODeck (alle in Euro).
+/// Grundregel: lieber kein Preis als der Preis einer anderen Ausgabe. Name, Set, Nummer und Ausführung müssen passen.
 enum LivePrices {
-    /// Live-Preise gibt es vorerst nur in Euro (Cardmarket).
+    /// Frühestens nach einem Tag wieder fragen: Die Preise ändern sich höchstens täglich, und die Datenbanken bitten darum.
+    static let minimumAge: TimeInterval = 86_400
+
     static func isSupported(_ card: CardFacts, currency: String) -> Bool {
         guard currency == "EUR", !card.lookupName.isEmpty else { return false }
-        return [.magic, .pokemon, .yugioh].contains(card.gameKind)
+        switch card.gameKind {
+        case .magic: return true
+        // Asiatische Ausgaben haben eigene Sets und Nummern; dafür gibt es hier keinen passenden Preis.
+        case .pokemon, .yugioh: return !card.isAsianPrint
+        default: return false
+        }
     }
 
     static func fetch(for card: CardFacts, currency: String, session: URLSession = .shared) async -> LiveQuote? {
         guard isSupported(card, currency: currency) else { return nil }
-        let found: (value: Double, link: URL?)?
+        let found: Found?
         let source: String
         switch card.gameKind {
         case .magic:
@@ -41,7 +70,13 @@ enum LivePrices {
             return nil
         }
         guard let found, found.value > 0 else { return nil }
-        return LiveQuote(trend: found.value, currency: "EUR", source: source, fetchedAt: .now, link: found.link)
+        return LiveQuote(trend: found.value, currency: "EUR", source: source, fetchedAt: .now, link: found.link, asOf: found.asOf)
+    }
+
+    struct Found: Equatable {
+        var value: Double
+        var link: URL?
+        var asOf: Date?
     }
 
     // MARK: Abfragen
@@ -50,54 +85,91 @@ enum LivePrices {
         guard let url else { return nil }
         var request = URLRequest(url: url, timeoutInterval: 8)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("Kartenwert/1.0", forHTTPHeaderField: "User-Agent")
+        request.setValue("Valtago/1.0", forHTTPHeaderField: "User-Agent")
         guard let result = try? await session.data(for: request),
               (result.1 as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         return result.0
     }
 
-    private static func magic(_ card: CardFacts, session: URLSession) async -> (value: Double, link: URL?)? {
+    /// Set und Nummer bekannt: genau diese Karte, und der Name muss stimmen. Sonst Suche über alle Drucke; nur ein
+    /// einziger Treffer zählt.
+    private static func magic(_ card: CardFacts, session: URLSession) async -> Found? {
         let set = card.setCode.lowercased().trimmingCharacters(in: .whitespaces)
         let number = collectorNumber(card.number)
-        if !set.isEmpty, !number.isEmpty,
-           let data = await get(URL(string: "https://api.scryfall.com/cards/\(encode(set))/\(encode(number))"), session: session),
-           let value = parseScryfall(data, foil: card.isFoil) {
-            return (value, scryfallLink(data))
+        if !set.isEmpty, !number.isEmpty {
+            guard let data = await get(URL(string: "https://api.scryfall.com/cards/\(encode(set))/\(encode(number))"), session: session),
+                  let json = object(data) else { return nil }
+            return magicPrice(json, name: card.lookupName, finish: card.finish)
         }
-        var components = URLComponents(string: "https://api.scryfall.com/cards/named")
-        components?.queryItems = [URLQueryItem(name: "fuzzy", value: card.lookupName)] + (set.isEmpty ? [] : [URLQueryItem(name: "set", value: set)])
-        guard let data = await get(components?.url, session: session),
-              let value = parseScryfall(data, foil: card.isFoil) else { return nil }
-        return (value, scryfallLink(data))
+        var components = URLComponents(string: "https://api.scryfall.com/cards/search")
+        components?.queryItems = [URLQueryItem(name: "q", value: magicQuery(name: card.lookupName, set: set, number: number)),
+                                  URLQueryItem(name: "unique", value: "prints")]
+        guard let data = await get(components?.url, session: session), let json = object(data),
+              let hits = json["data"] as? [[String: Any]], hits.count == 1 else { return nil }
+        return magicPrice(hits[0], name: card.lookupName, finish: card.finish)
     }
 
-    private static func pokemon(_ card: CardFacts, session: URLSession) async -> (value: Double, link: URL?)? {
-        var components = URLComponents(string: "https://api.tcgdex.net/v2/en/cards")
+    private static func pokemon(_ card: CardFacts, session: URLSession) async -> Found? {
+        let language = card.lookupLanguage
+        var components = URLComponents(string: "https://api.tcgdex.net/v2/\(language)/cards")
         components?.queryItems = [URLQueryItem(name: "name", value: "eq:\(card.lookupName)")]
-        guard let list = await get(components?.url, session: session),
-              let id = pickTCGdexCard(list, number: card.number),
-              let detail = await get(URL(string: "https://api.tcgdex.net/v2/en/cards/\(encode(id))"), session: session),
-              let value = parseTCGdex(detail, foil: card.isFoil) else { return nil }
-        return (value, tcgdexLink(id: id))
+        guard let list = await get(components?.url, session: session) else { return nil }
+        let ids = tcgdexCandidates(list, number: card.number)
+        guard !ids.isEmpty, ids.count <= 6 else { return nil }
+        let total = printedTotal(card.number)
+        // Mehrere Sets mit derselben Nummer: Die gedruckte Set-Größe („/197“) entscheidet, sonst gibt es keinen Preis.
+        guard ids.count == 1 || total != nil else { return nil }
+        var matches: [(id: String, json: [String: Any])] = []
+        for id in ids {
+            guard let data = await get(URL(string: "https://api.tcgdex.net/v2/\(language)/cards/\(encode(id))"), session: session),
+                  let json = object(data) else { return nil }
+            if tcgdexSetFits(json, total: total) { matches.append((id, json)) }
+        }
+        guard matches.count == 1 else { return nil }
+        return tcgdexPrice(matches[0].json, finish: card.finish, isFirstEdition: card.isFirstEdition, link: tcgdexLink(id: matches[0].id))
     }
 
-    private static func yugioh(_ card: CardFacts, session: URLSession) async -> (value: Double, link: URL?)? {
+    private static func yugioh(_ card: CardFacts, session: URLSession) async -> Found? {
         var components = URLComponents(string: "https://db.ygoprodeck.com/api/v7/cardinfo.php")
         components?.queryItems = [URLQueryItem(name: "name", value: card.lookupName)]
-        guard let data = await get(components?.url, session: session),
-              let value = parseYGOPRODeck(data) else { return nil }
-        return (value, ygoLink(data))
+        guard let data = await get(components?.url, session: session) else { return nil }
+        return yugiohPrice(data, number: card.number)
     }
 
     // MARK: Auswerten (ohne Netz, damit es sich testen lässt)
 
+    private static func object(_ data: Data) -> [String: Any]? {
+        (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+    }
+
     /// "125/197" → "125", "007" → "7", "LOB-EN005" bleibt.
     static func collectorNumber(_ printed: String) -> String {
         let first = printed.split(separator: "/").first.map(String.init) ?? ""
-        let trimmed = first.trimmingCharacters(in: .whitespaces)
+        let trimmed = first.trimmingCharacters(in: CharacterSet.whitespaces.union(CharacterSet(charactersIn: "#")))
         guard !trimmed.isEmpty, trimmed.allSatisfy(\.isNumber) else { return trimmed }
         let stripped = trimmed.drop(while: { $0 == "0" })
         return stripped.isEmpty ? "0" : String(stripped)
+    }
+
+    /// Set-Größe hinter dem Strich: "125/197" → 197.
+    static func printedTotal(_ printed: String) -> Int? {
+        let parts = printed.split(separator: "/")
+        guard parts.count == 2 else { return nil }
+        return Int(parts[1].trimmingCharacters(in: .whitespaces))
+    }
+
+    /// Namen vergleichen ohne Groß/klein, Akzente und Satzzeichen.
+    static func plainName(_ name: String) -> String {
+        name.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .joined()
+    }
+
+    /// Doppelseitige Karten heißen „Vorn // Hinten“; die Vorderseite reicht.
+    static func namesMatch(_ found: String, _ wanted: String) -> Bool {
+        let target = plainName(wanted)
+        guard !target.isEmpty else { return false }
+        return ([found] + found.components(separatedBy: "//")).contains { plainName($0) == target }
     }
 
     private static func encode(_ value: String) -> String {
@@ -112,59 +184,113 @@ enum LivePrices {
         return nil
     }
 
-    static func parseScryfall(_ data: Data, foil: Bool) -> Double? {
-        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let prices = json["prices"] as? [String: Any] else { return nil }
-        let normal = number(prices["eur"]), shiny = number(prices["eur_foil"])
-        return foil ? (shiny ?? normal) : (normal ?? shiny)
+    /// Suche nach genau diesem Namen, wenn bekannt mit Set und Nummer.
+    static func magicQuery(name: String, set: String, number: String) -> String {
+        var query = "!\"\(name.replacingOccurrences(of: "\"", with: ""))\""
+        if !set.isEmpty { query += " set:\(set)" }
+        if !number.isEmpty { query += " cn:\(number)" }
+        return query
     }
 
-    /// Wählt aus der Namenssuche die Karte mit passender Nummer. Ohne eindeutigen Treffer: nichts (lieber kein Preis als ein falscher).
-    static func pickTCGdexCard(_ data: Data, number printed: String) -> String? {
-        guard let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return nil }
-        let wanted = collectorNumber(printed)
+    /// Preis der gefragten Ausführung. Nur wenn es die Karte in einer einzigen Ausführung gibt, gilt deren Preis immer.
+    static func magicPrice(_ json: [String: Any], name: String, finish: CardFinish) -> Found? {
+        guard let found = json["name"] as? String, namesMatch(found, name),
+              let prices = json["prices"] as? [String: Any] else { return nil }
+        let fields = ["nonfoil": "eur", "foil": "eur_foil", "etched": "eur_etched"]
+        let finishes = (json["finishes"] as? [String]) ?? []
+        let wanted: String
+        if finishes.count == 1 {
+            wanted = finishes[0]
+        } else {
+            switch finish {
+            case .normal: wanted = "nonfoil"
+            case .foil, .reverse: wanted = "foil"
+            case .etched: wanted = "etched"
+            }
+        }
+        guard let field = fields[wanted], let value = number(prices[field]) else { return nil }
+        return Found(value: value, link: safeLink(json["scryfall_uri"] as? String), asOf: nil)
+    }
+
+    static func parseMagic(_ data: Data, name: String, finish: CardFinish) -> Found? {
+        object(data).flatMap { magicPrice($0, name: name, finish: finish) }
+    }
+
+    /// Kennungen der Karten mit passender Nummer; ohne Nummer nur, wenn es den Namen genau einmal gibt.
+    static func tcgdexCandidates(_ data: Data, number printed: String) -> [String] {
+        guard let list = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] else { return [] }
         let candidates = list.compactMap { entry -> (id: String, local: String)? in
             guard let id = entry["id"] as? String else { return nil }
             let local = (entry["localId"] as? String) ?? (entry["localId"] as? Int).map { String($0) } ?? ""
             return (id, collectorNumber(local))
         }
-        if !wanted.isEmpty {
-            let matches = candidates.filter { $0.local.caseInsensitiveCompare(wanted) == .orderedSame }
-            return matches.count == 1 ? matches[0].id : nil
-        }
-        return candidates.count == 1 ? candidates[0].id : nil
+        let wanted = collectorNumber(printed)
+        guard !wanted.isEmpty else { return candidates.count == 1 ? [candidates[0].id] : [] }
+        return candidates.filter { $0.local.caseInsensitiveCompare(wanted) == .orderedSame }.map(\.id)
     }
 
-    static func parseTCGdex(_ data: Data, foil: Bool) -> Double? {
-        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let pricing = json["pricing"] as? [String: Any],
+    /// Passt die gedruckte Set-Größe zum Set der Datenbank? Fehlt eine der beiden Angaben, spricht nichts dagegen.
+    static func tcgdexSetFits(_ json: [String: Any], total: Int?) -> Bool {
+        guard let total, let set = json["set"] as? [String: Any], let count = set["cardCount"] as? [String: Any],
+              let official = count["official"] as? Int else { return true }
+        return official == total
+    }
+
+    /// Die Datenbank nennt einen Preis für die Karte und einen zweiten („-holo“). Nur wenn klar ist, welcher zur Ausführung
+    /// gehört, gibt es einen Preis. Erstauflagen trennt sie gar nicht: dann keiner.
+    static func tcgdexPrice(_ json: [String: Any], finish: CardFinish, isFirstEdition: Bool, link: URL?) -> Found? {
+        guard !isFirstEdition, let pricing = json["pricing"] as? [String: Any],
               let market = pricing["cardmarket"] as? [String: Any] else { return nil }
-        let normal = number(market["trend"]) ?? number(market["avg30"]) ?? number(market["avg"])
-        let shiny = number(market["trend-holo"]) ?? number(market["avg30-holo"]) ?? number(market["avg-holo"])
-        return foil ? (shiny ?? normal) : (normal ?? shiny)
+        if let unit = market["unit"] as? String, unit != "EUR" { return nil }
+        let variants = json["variants"] as? [String: Any] ?? [:]
+        func has(_ key: String) -> Bool { variants[key] as? Bool ?? false }
+        if has("firstEdition") { return nil }
+        let main = number(market["trend"]), second = number(market["trend-holo"])
+        let value: Double?
+        switch finish {
+        case .normal:
+            value = main
+        case .foil, .etched:
+            // Gibt es die Karte nur glänzend, ist der Hauptpreis der richtige. Gibt es beides, bleibt es offen.
+            value = has("holo") && !has("normal") ? main : nil
+        case .reverse:
+            value = has("reverse") && !(has("holo") && has("normal")) ? second : nil
+        }
+        guard let value else { return nil }
+        return Found(value: value, link: link, asOf: isoDate(market["updated"] as? String))
     }
 
-    static func parseYGOPRODeck(_ data: Data) -> Double? {
-        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let cards = json["data"] as? [[String: Any]], cards.count == 1,
-              let prices = (cards[0]["card_prices"] as? [[String: Any]])?.first else { return nil }
-        return number(prices["cardmarket_price"])
+    static func parseTCGdex(_ data: Data, finish: CardFinish, isFirstEdition: Bool = false) -> Found? {
+        object(data).flatMap { tcgdexPrice($0, finish: finish, isFirstEdition: isFirstEdition, link: nil) }
     }
 
-    // MARK: Beleg-Links (Soll: Beleg je Marktpreis)
-
-    /// Kartenseite bei Scryfall ("scryfall_uri"), nur https.
-    static func scryfallLink(_ data: Data) -> URL? {
-        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
-        return safeLink(json["scryfall_uri"] as? String)
+    static func isoDate(_ text: String?) -> Date? {
+        guard let text else { return nil }
+        let withFraction = ISO8601DateFormatter()
+        withFraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return withFraction.date(from: text) ?? ISO8601DateFormatter().date(from: text)
     }
 
-    /// Kartenseite bei YGOPRODeck ("ygoprodeck_url"), nur bei genau einem Treffer.
-    static func ygoLink(_ data: Data) -> URL? {
-        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let cards = json["data"] as? [[String: Any]], cards.count == 1 else { return nil }
-        return safeLink(cards[0]["ygoprodeck_url"] as? String)
+    /// Die Datenbank nennt nur einen Preis je Kartenname. Er gilt nur, wenn es die Karte in genau einer Ausgabe gibt und
+    /// diese zur gedruckten Nummer passt; sonst gehört er womöglich zu einer anderen.
+    static func yugiohPrice(_ data: Data, number printed: String) -> Found? {
+        guard let json = object(data), let cards = json["data"] as? [[String: Any]], cards.count == 1,
+              let prints = cards[0]["card_sets"] as? [[String: Any]], prints.count == 1,
+              let prices = (cards[0]["card_prices"] as? [[String: Any]])?.first,
+              let value = number(prices["cardmarket_price"]) else { return nil }
+        let code = yugiohCode(prints[0]["set_code"] as? String ?? ""), wanted = yugiohCode(printed)
+        if !wanted.isEmpty, code != wanted { return nil }
+        return Found(value: value, link: safeLink(cards[0]["ygoprodeck_url"] as? String), asOf: nil)
     }
+
+    /// „LOB-DE005“ und „LOB-EN005“ sind dieselbe Nummer in zwei Sprachen: „LOB-005“.
+    static func yugiohCode(_ code: String) -> String {
+        let parts = code.uppercased().trimmingCharacters(in: .whitespaces).split(separator: "-")
+        guard parts.count == 2 else { return code.uppercased().trimmingCharacters(in: .whitespaces) }
+        return "\(parts[0])-\(parts[1].drop(while: { !$0.isNumber }))"
+    }
+
+    // MARK: Beleg-Links
 
     /// Datensatz der Karte bei TCGdex (dort steht der Preis mit Datum).
     static func tcgdexLink(id: String) -> URL? {

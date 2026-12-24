@@ -6,29 +6,28 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
-    @State private var tab = "start"
+    @Binding var tab: String
     @State private var showScan = false
-    /// Was die Kamera gerade bestimmt (Umschalter Karte · Münze auf der Startseite) und ob „Zustand schätzen“ gewählt ist.
-    @State private var scanKind: ItemKind = .card
-    @State private var scanForCondition = false
+    /// Karte oder Münze; gemerkt, damit die Kamera so wieder aufgeht wie zuletzt.
     @AppStorage(ItemKind.storageKey) private var kindRaw = ItemKind.card.rawValue
-    /// Nur für Bildschirmfotos: Inserat-Blätter direkt zeigen (`-shotSheet listing` oder `bundle`).
+    /// Nur für Bildschirmfotos (`-shotSheet listing | bundle | detail | coin | lookup`).
     @State private var shotSheet: String?
     @State private var shotCards: [CollectedCard] = []
+    @State private var shotCoins: [CollectedCoin] = []
+
+    private var kind: ItemKind { ItemKind(rawValue: kindRaw) ?? .card }
 
     var body: some View {
-        // Eigene Menüleiste (`KWShell`, Kern-`TabShell` unverändert): Start · Sammlung · [runder Kamera-Knopf] · Wert · Profil
-        // (Blindtest Claude Runde 3 Nr. 4: eine Hauptaktion, kein breiter Balken mehr).
         KWShell(
             tabs: [
-                ShellTab(id: "start", title: T("tab.start"), systemImage: "list.bullet.rectangle") {
+                ShellTab(id: "start", title: T("tab.start"), systemImage: "house") {
                     StartView(onScan: openScan, onOpenCollection: { tab = "binder" })
                 },
                 ShellTab(id: "binder", title: T("tab.binder"), systemImage: "book.closed") {
-                    BinderView(onScan: { openScan(.card, false) })
+                    BinderView(onScan: openScan)
                 },
                 ShellTab(id: "value", title: T("tab.value"), systemImage: "chart.bar") {
-                    ValueView(onScan: { openScan(.card, false) })
+                    ValueView(onScan: openScan)
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person") {
                     ProfileScreen()
@@ -36,93 +35,99 @@ struct RootView: View {
             ],
             selection: $tab,
             scanTitle: T("shell.identify"),
-            // Kamera-Knopf auf jedem Reiter, auch im Profil (Blindtest Claude Runde 4 Nr. 6: keine Lücke in der Leiste).
-            onScan: { openScan(ItemKind(rawValue: kindRaw) ?? .card, false) }
+            onScan: openScan
         )
         .badgeCelebration(store: badges)
-        .onAppear {
-            if let start = ScreenshotSupport.startTab { tab = start }
-            ScreenshotSupport.seedIfRequested(context: context, badges: badges)
-            if let sheet = ScreenshotSupport.sheet {
-                shotCards = (try? context.fetch(FetchDescriptor<CollectedCard>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
-                if !shotCards.isEmpty { shotSheet = sheet }
-            }
-        }
-        .sheet(isPresented: Binding(get: { shotSheet != nil }, set: { if !$0 { shotSheet = nil } })) {
-            if shotSheet == "bundle" {
-                BundleListingSheet(cards: shotCards)
-            } else if let first = shotCards.first {
-                SingleListingSheet(card: first)
-            }
-        }
+        .onAppear(perform: prepareShots)
+        .sheet(isPresented: Binding(get: { shotSheet != nil }, set: { if !$0 { shotSheet = nil } })) { shotContent }
         .fullScreenCover(isPresented: $showScan) {
-            if scanKind == .coin {
-                ScanFlowView<CoinAnalysis, CoinResultView>(
-                    config: AppRecipe.coinScanConfig(answers: OnboardingStore.load(), focusCondition: scanForCondition),
-                    countsAsScan: { $0.isUsable },
-                    rejection: { output in
-                        output.isUsable ? nil : ScanRejection(title: T("coin.none.title"), tip: output.note.isEmpty ? T("coin.none.body") : output.note)
-                    },
-                    onClose: { showScan = false }
-                ) { scan in
-                    CoinResultView(
-                        image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
-                        onRetake: scan.retake,
-                        canReanalyze: scan.canReanalyze,
-                        onCorrect: scan.reanalyze,
-                        onDone: { saved in
-                            if saved { tab = "binder" }
-                            scan.close()
-                        }
-                    )
-                }
-            } else {
-                ScanFlowView<CardAnalysis, CardResultView>(
-                    config: AppRecipe.scanConfig(answers: OnboardingStore.load(), focusCondition: scanForCondition),
-                    countsAsScan: { $0.isUsable },
-                    rejection: { output in
-                        output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("result.none.body") : output.note)
-                    },
-                    onClose: { showScan = false }
-                ) { scan in
-                    CardResultView(
-                        image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
-                        onRetake: scan.retake,
-                        canReanalyze: scan.canReanalyze,
-                        onCorrect: scan.reanalyze,
-                        onDone: { saved in
-                            if saved { tab = "binder" }
-                            scan.close()
-                        }
-                    )
-                }
+            switch kind {
+            case .coin: coinScan
+            case .card: cardScan
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            // Erstes Foto nach der Begrüßung und Bildschirmfotos: die auf der Startseite gewählte Art (Karte oder Münze).
-            openScan(ItemKind(rawValue: kindRaw) ?? .card, false)
+            openScan()
         }
     }
 
-    private func openScan(_ kind: ItemKind, _ forCondition: Bool) {
-        scanKind = kind
-        scanForCondition = forCondition
-        showScan = true
+    private func openScan() { showScan = true }
+
+    private func finish(_ saved: Bool, _ close: () -> Void) {
+        if saved { tab = "binder" }
+        close()
+    }
+
+    private var cardScan: some View {
+        ScanFlowView<CardAnalysis, CardResultView>(
+            config: AppRecipe.scanConfig(
+                answers: OnboardingStore.load(),
+                alternateEntry: AlternateEntry(title: T("scan.toCoin")) { kindRaw = ItemKind.coin.rawValue }
+            ),
+            countsAsScan: { $0.isUsable },
+            rejection: { output in
+                output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("result.none.body") : output.note)
+            },
+            onClose: { showScan = false }
+        ) { scan in
+            CardResultView(image: scan.image, analysis: scan.output, isDemo: scan.isDemo, onRetake: scan.retake,
+                           onDone: { saved in finish(saved, scan.close) })
+        }
+    }
+
+    private var coinScan: some View {
+        ScanFlowView<CoinAnalysis, CoinResultView>(
+            config: AppRecipe.coinScanConfig(
+                answers: OnboardingStore.load(),
+                alternateEntry: AlternateEntry(title: T("scan.toCard")) { kindRaw = ItemKind.card.rawValue }
+            ),
+            countsAsScan: { $0.isUsable },
+            rejection: { output in
+                output.isUsable ? nil : ScanRejection(title: T("coin.none.title"), tip: output.note.isEmpty ? T("coin.none.body") : output.note)
+            },
+            onClose: { showScan = false }
+        ) { scan in
+            CoinResultView(image: scan.image, analysis: scan.output, isDemo: scan.isDemo, onRetake: scan.retake,
+                           onDone: { saved in finish(saved, scan.close) })
+        }
+    }
+
+    // MARK: Bildschirmfotos
+
+    private func prepareShots() {
+        if let start = ScreenshotSupport.startTab { tab = start }
+        ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+        guard let sheet = ScreenshotSupport.sheet else { return }
+        shotCards = (try? context.fetch(FetchDescriptor<CollectedCard>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
+        shotCoins = (try? context.fetch(FetchDescriptor<CollectedCoin>())) ?? []
+        shotSheet = sheet
+    }
+
+    @ViewBuilder
+    private var shotContent: some View {
+        switch shotSheet {
+        case "bundle": BundleListingSheet(cards: shotCards)
+        case "lookup": PriceLookupView()
+        case "listing": if let card = shotCards.first { SingleListingSheet(card: card) }
+        case "detail": if let card = shotCards.first { NavigationStack { CardDetailView(card: card) } }
+        case "coin": if let coin = shotCoins.first { NavigationStack { CoinDetailView(coin: coin) } }
+        default: EmptyView()
+        }
     }
 }
 
-/// Menüleiste der App: vier gleich breite Reiter (Symbol + Wort), in der Mitte ein runder Kamera-Knopf zum Bestimmen.
-/// Undurchsichtig, damit nie Inhalt unter der Schrift liegt; bei Bedienungshilfe-Größen nur Symbole (VoiceOver liest den Namen).
+/// Menüleiste der App: vier gleich breite Reiter, in der Mitte der runde Kamera-Knopf. Undurchsichtig mit feiner Linie, damit
+/// nie Inhalt durchscheint. Bei sehr großer Schrift nur Symbole; langes Drücken zeigt den Namen groß.
 struct KWShell: View {
     let tabs: [ShellTab]
     @Binding var selection: String
     let scanTitle: String
     let onScan: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var barHeight: CGFloat = 120
+    @State private var barHeight: CGFloat = 76
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -132,6 +137,8 @@ struct KWShell: View {
                         .safeAreaInset(edge: .bottom, spacing: 0) {
                             Color.clear.frame(height: barHeight).allowsHitTesting(false)
                         }
+                        // Eigene Schriftgrößen werden beim Zeichnen berechnet; nach einem Wechsel im System neu zeichnen.
+                        .id(typeSize)
                         .tag(tab.id)
                         .toolbar(.hidden, for: .tabBar)
                 }
@@ -148,34 +155,18 @@ struct KWShell: View {
     }
 
     private var bar: some View {
-        // Runder Kamera-Knopf 56 pt mitten in der Menüleiste statt des breiten Balkens darüber (Blindtest Claude Runde 3 Nr. 4).
         let half = tabs.count / 2
         return HStack(alignment: .center, spacing: 0) {
-            ForEach(Array(tabs.prefix(half))) { tab in
-                tabButton(tab)
-            }
+            ForEach(Array(tabs.prefix(half))) { tabButton($0) }
             scanButton
-            ForEach(Array(tabs.dropFirst(half))) { tab in
-                tabButton(tab)
-            }
+            ForEach(Array(tabs.dropFirst(half))) { tabButton($0) }
         }
         .padding(.horizontal, 8)
-        .padding(.top, 6)
-        .background {
-            // Statt harter Kante ein weicher Übergang: 24 pt Verlauf vom Bildschirmgrund 0 % auf 100 % über der Leiste.
-            VStack(spacing: 0) {
-                LinearGradient(colors: [KWStyle.bg.opacity(0), KWStyle.bg], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 24)
-                KWStyle.bg
-            }
-            .padding(.top, -24)
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false)
-        }
+        .padding(.vertical, 6)
+        .background(KWStyle.bg.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { KWHairline() }
     }
 
-    /// Kamera-Knopf: Kreis 56 pt in Fast-Schwarz (dunkel hell), weißes Kamera-Symbol, auf jedem Reiter gleich
-    /// (Blindtest Claude Runde 4 Nr. 6). VoiceOver liest „Karte oder Münze bestimmen“.
     private var scanButton: some View {
         Button {
             Haptics.tap()
@@ -186,12 +177,12 @@ struct KWShell: View {
                 .foregroundStyle(KWStyle.onFg)
                 .frame(width: 56, height: 56)
                 .background(KWStyle.fg, in: Circle())
-                .shadow(color: .black.opacity(0.12), radius: 8, x: 0, y: 3)
                 .frame(width: 72, height: 56)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(scanTitle)
+        .accessibilityShowsLargeContentViewer { Label(scanTitle, systemImage: "camera.fill") }
     }
 
     private func tabButton(_ tab: ShellTab) -> some View {
@@ -201,16 +192,14 @@ struct KWShell: View {
             selection = tab.id
         } label: {
             VStack(spacing: 3) {
-                // Aktiv: gefülltes Symbol und fast schwarze Schrift, inaktiv grau; kein Strich darunter (Blindtest Claude Runde 4 Nr. 6).
                 Image(systemName: tab.systemImage)
                     .symbolVariant(isOn ? .fill : .none)
                     .font(.system(size: 18, weight: isOn ? .semibold : .regular))
                 if !typeSize.isAccessibilitySize {
                     Text(tab.title)
-                        .font(KWStyle.body(11, weight: isOn ? .bold : .medium, relativeTo: .caption2))
-                        .lineLimit(2)
-                        .multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.85)
+                        .font(KWStyle.body(11, weight: isOn ? .semibold : .medium, relativeTo: .caption2))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
             }
             .foregroundStyle(isOn ? KWStyle.fg : KWStyle.mute)
@@ -220,100 +209,125 @@ struct KWShell: View {
         .buttonStyle(.plain)
         .accessibilityLabel(tab.title)
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+        .accessibilityShowsLargeContentViewer { Label(tab.title, systemImage: tab.systemImage) }
     }
 }
 
 private struct KWBarHeightKey: PreferenceKey {
-    static let defaultValue: CGFloat = 120
+    static let defaultValue: CGFloat = 76
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
 
-/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab value`).
+/// Nur für automatische Bildschirmfotos (`-seedDemo YES -startTab value`).
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
     static var sheet: String? { UserDefaults.standard.string(forKey: "shotSheet") }
+    /// Ergebnis mit unsicherer Erkennung bzw. mit offenem Blatt „Angaben ändern“.
+    static var showsChoice: Bool { UserDefaults.standard.bool(forKey: "shotUnsure") }
+    static var showsCorrection: Bool { UserDefaults.standard.bool(forKey: "shotEdit") }
 
-    static var demoAnalysis: CardAnalysis? {
-        guard let url = Bundle.main.url(forResource: "DemoCard", withExtension: "json"),
-              let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode(CardAnalysis.self, from: data)
+    /// Beispiel-Marktpreis im Vorführmodus; die Quelle heißt sichtbar „Beispiel-Datenbank“.
+    static var demoQuote: LiveQuote {
+        LiveQuote(trend: 96, currency: "EUR", source: T("demo.source"), fetchedAt: .now)
     }
 
-    /// Selbst erstelltes Beispielbild (Resources/DemoPhotos/sample-N.jpg).
-    static func samplePhoto(_ number: Int) -> Data? {
-        guard let url = Bundle.main.url(forResource: "sample-\(number)", withExtension: "jpg") else { return nil }
+    static var demoAnalysis: CardAnalysis? { decode("DemoCard") }
+    static var demoCoin: CoinAnalysis? { decode("DemoCoin") }
+
+    private static func decode<Value: Decodable>(_ name: String) -> Value? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "json"), let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(Value.self, from: data)
+    }
+
+    /// Selbst erstelltes Beispielbild (Resources/DemoPhotos).
+    static func photo(_ name: String) -> Data? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
         return try? Data(contentsOf: url)
     }
 
+    struct Sample {
+        var image: Int
+        var name: String
+        var set = "Glutküste"
+        var number: String
+        var game = "other"
+        var holo = false
+        var grade = "near_mint"
+        var quantity = 1
+        var paid: Double = 0
+        var storage = "sleeve"
+        var market: Double = 0
+        var own: Double = 0
+        var isOpen = false
+    }
+
+    /// Erfundene Karten mit selbst erstellten Bildern: keine echten Karten, keine Marken.
+    static let samples: [Sample] = [
+        Sample(image: 1, name: "Funkendrache", number: "112/180", holo: true, paid: 60, storage: "toploader", market: 96),
+        Sample(image: 6, name: "Weißer Himmelsdrache", number: "116/180", holo: true, market: 34),
+        Sample(image: 3, name: "Torjäger 1996, Rookie", set: "Saison 96/97", number: "45", game: "sports", paid: 35, own: 43),
+        Sample(image: 5, name: "Kristallgolem", number: "113/180", grade: "excellent", paid: 4, storage: "binder", market: 6.5),
+        Sample(image: 7, name: "Feuerstoß", number: "110/180", quantity: 4, storage: "binder", market: 2.2),
+        Sample(image: 4, name: "Wiesenmaus", number: "117/180", quantity: 3, storage: "binder", market: 1.4),
+        Sample(image: 2, name: "Sternenhüterin", number: "114/180", storage: "binder"),
+        Sample(image: 8, name: "Flämmchen", number: "109/180", quantity: 2, storage: "binder"),
+        Sample(image: 9, name: "Torwart-Legende", set: "Saison 98/99", number: "12", game: "sports", grade: "good", storage: "binder", isOpen: true)
+    ]
+
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
-        let defaults = UserDefaults.standard
-        guard defaults.bool(forKey: "seedDemo"),
+        guard UserDefaults.standard.bool(forKey: "seedDemo"),
               ((try? context.fetchCount(FetchDescriptor<CollectedCard>())) ?? 0) == 0,
               let demo = demoAnalysis else { return }
-        // Erfundene Beispielkarten mit selbst erstellten Bildern (Resources/DemoPhotos, keine echten Karten, keine Marken).
-        // Name, Art, Set, Nummer, Schätzung, Zustand, Anzahl, Kaufpreis, Aufbewahrung, Marktpreis (0 = keiner)
-        let samples: [(String, String, String, String, Double, String, Int, Double, String, Double)] = [
-            ("Funkendrache", "other", "Glutküste", "112/180", 92, "near_mint", 1, 60, "toploader", 0),
-            ("Sternenhüterin", "other", "Nachtschimmer", "NS-007", 38, "excellent", 1, 0, "sleeve", 0),
-            ("Torjäger 1996, Rookie", "sports", "Saison 96/97", "45", 41, "near_mint", 1, 35, "sleeve", 43),
-            ("Wiesenmaus", "other", "Grundset", "025/165", 1.5, "near_mint", 3, 0, "binder", 1.4),
-            ("Kristallgolem", "other", "Grundset", "150/165", 6, "excellent", 1, 4, "binder", 6.5),
-            ("Weißer Himmelsdrache", "other", "Legenden", "LG-001", 24, "good", 1, 0, "binder", 0),
-            ("Feuerstoß", "other", "Meisterwerke", "117", 2.5, "near_mint", 4, 0, "binder", 2.2),
-            ("Flämmchen", "other", "Grundset", "004/165", 0.6, "near_mint", 2, 0, "binder", 0),
-            ("Torwart-Legende", "sports", "Saison 98/99", "12", 4, "good", 1, 0, "binder", 0)
-        ]
-        let calendar = Calendar(identifier: .gregorian)
         for (index, sample) in samples.enumerated() {
-            var analysis = demo
-            analysis.card.name = sample.0
-            analysis.card.nameEn = sample.0
-            analysis.card.game = sample.1
-            analysis.card.setName = sample.2
-            analysis.card.number = sample.3
-            analysis.condition.grade = sample.5
-            let factor = sample.4 / max(demo.price.typical, 0.01)
-            analysis.price = PriceEstimate(low: demo.price.low * factor, typical: sample.4, high: demo.price.high * factor, currency: demo.price.currency)
-            analysis.markets = demo.markets.map {
-                MarketQuote(marketplace: $0.marketplace, low: $0.low * factor, typical: $0.typical * factor, high: $0.high * factor, sellDays: $0.sellDays, note: $0.note)
-            }
-            analysis.grading.gradedValue = demo.grading.gradedValue * factor
-            let card = CollectedCard(analysis: analysis, photo: samplePhoto(index + 1))
-            card.createdAt = Calendar.current.date(byAdding: .day, value: -index * 3, to: .now) ?? .now
-            card.quantity = sample.6
-            card.purchasePrice = sample.7
-            card.storage = sample.8
-            card.isFavorite = index == 0
-            if sample.9 > 0 {
-                // Verlauf der letzten Monate aus derselben (Beispiel-)Quelle, damit der Wertverlauf etwas zeigt.
-                for monthsAgo in stride(from: 4, through: 1, by: -1) {
-                    let date = calendar.date(byAdding: .month, value: -monthsAgo, to: .now) ?? .now
-                    let drift = 1 - Double(monthsAgo) * (index % 2 == 0 ? 0.05 : 0.02)
-                    card.apply(LiveQuote(trend: sample.9 * drift, currency: "EUR", source: T("demo.source"), fetchedAt: date))
-                }
-                card.apply(LiveQuote(trend: sample.9, currency: "EUR", source: T("demo.source"), fetchedAt: Date(timeIntervalSinceNow: -3_600)))
-            }
-            if index == 0 {
-                // Dieselbe Karte wie im Beispiel-Ergebnis („Kein belegter Preis“): danach verkaufte Artikel angesehen
-                // und den Preis selbst eingetragen. Nur damit ist sie belegt und das Inserat schlägt einen Preis vor.
-                card.ownPrice = 95
-                card.ownPriceAt = Date(timeIntervalSinceNow: -86_400)
-            }
-            if index == 1 {
-                // Eigene Angabe aus verkauften Artikeln.
-                card.ownPrice = 35
-                card.ownPriceAt = Date(timeIntervalSinceNow: -2 * 86_400)
-            }
-            if index == samples.count - 1 {
-                // Unsicher erkannt und noch nicht bestätigt: bleibt offen.
-                card.identityConfirmed = false
-            }
-            context.insert(card)
+            insert(sample, index: index, demo: demo, context: context)
+        }
+        if let analysis = demoCoin {
+            let coin = CollectedCoin(analysis: analysis, photo: photo("demo-coin"))
+            coin.createdAt = Date(timeIntervalSinceNow: -5 * 86_400)
+            coin.ownPrice = 9
+            coin.ownPriceAt = coin.createdAt
+            context.insert(coin)
         }
         try? context.save()
         let all = (try? context.fetch(FetchDescriptor<CollectedCard>())) ?? []
         Achievements.evaluate(cards: all, badges: badges)
         badges.justUnlocked = nil
+    }
+
+    private static func insert(_ sample: Sample, index: Int, demo: CardAnalysis, context: ModelContext) {
+        var analysis = demo
+        analysis.card.name = sample.name
+        analysis.card.nameEn = ""
+        analysis.card.game = sample.game
+        analysis.card.setName = sample.set
+        analysis.card.number = sample.number
+        analysis.card.variant = sample.holo ? "Holo" : ""
+        analysis.condition.grade = sample.grade
+        analysis.searchQuery = ""
+        // Ohne Schätzung: Die App zeigt keine.
+        analysis.price = PriceEstimate(low: 0, typical: 0, high: 0, currency: "EUR")
+        let card = CollectedCard(analysis: analysis, photo: photo("sample-\(sample.image)"))
+        card.createdAt = Date(timeIntervalSinceNow: -Double(index * 3) * 86_400)
+        card.quantity = sample.quantity
+        card.purchasePrice = sample.paid
+        card.storage = sample.storage
+        card.isFavorite = index == 0
+        card.forTrade = ["Feuerstoß", "Wiesenmaus"].contains(sample.name)
+        card.identityConfirmed = !sample.isOpen
+        if sample.market > 0 {
+            // Verlauf aus derselben Beispiel-Quelle, damit die Linie etwas zeigt.
+            for monthsAgo in stride(from: 5, through: 0, by: -1) {
+                let date = monthsAgo == 0 ? Date(timeIntervalSinceNow: -3_600)
+                    : Calendar.current.date(byAdding: .month, value: -monthsAgo, to: .now) ?? .now
+                let wave = [0, 0.03, 0.02, 0.07, 0.06, 0.11][monthsAgo]
+                card.apply(LiveQuote(trend: sample.market * (1 - wave), currency: "EUR", source: T("demo.source"), fetchedAt: date))
+            }
+        }
+        if sample.own > 0 {
+            card.ownPrice = sample.own
+            card.ownPriceAt = Date(timeIntervalSinceNow: -2 * 86_400)
+        }
+        context.insert(card)
     }
 }

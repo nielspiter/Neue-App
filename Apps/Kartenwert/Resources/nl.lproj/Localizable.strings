@@ -1,522 +1,496 @@
-"common.close" = "Sluiten";
-"common.done" = "Klaar";
-"tab.binder" = "Collectie";
-"tab.value" = "Waarde";
-"tab.profile" = "Profiel";
-"scan.button" = "Kaart scannen";
-"scan.title" = "Fotografeer je kaart";
-"scan.tip.1" = "Leg de kaart plat op een donkere, effen ondergrond.";
-"scan.tip.2" = "Haal hem zo mogelijk uit de sleeve: sleeves weerkaatsen licht.";
-"scan.tip.3" = "Zorg dat de naam en het nummer onderaan scherp zijn.";
-"scan.step.1" = "Naam en set lezen …";
-"scan.step.2" = "Hoeken, randen en oppervlak controleren …";
-"scan.step.3" = "Waarde schatten …";
-"scan.step.4" = "Berekenen of graden loont …";
-"scan.describe" = "Optioneel: taal, editie of iets bijzonders (bijv. ‘1st edition, Duits’)";
-"scan.extra.back" = "Achterkant";
-"scan.extra.back.hint" = "De achterkant laat randen en hoeken extra goed zien.";
-"scan.extra.corners" = "Close-up";
-"scan.extra.corners.hint" = "Een hoek, kras of vouw van dichtbij maakt de staat nauwkeuriger.";
-"q.welcome.title" = "Wat is je kaart waard?";
-"q.welcome.sub" = "Fotografeer een verzamelkaart: je ziet wat het is, en alleen een prijs met bron. Zonder bewijs tonen we je echte verkopen.";
-"q.collects.title" = "Wat verzamel je?";
-"q.collects.sub" = "Kies er zoveel als je wilt.";
-"q.collects.game" = "Spelkaarten";
-"q.collects.sports" = "Sportkaarten";
-"q.collects.vintage" = "Vintage kaarten";
-"q.collects.mixed" = "Van alles wat";
-"q.goal.title" = "Wat ben je van plan?";
-"q.goal.sub" = "Tips en aanbevelingen volgen je antwoord.";
-"q.goal.value" = "De waarde weten";
-"q.goal.value.sub" = "Mijn collectie bijhouden";
-"q.goal.sell" = "Ruilen en verkopen";
-"q.goal.sell.sub" = "Eerlijke prijzen vinden";
-"q.goal.grade" = "Pareltjes vinden";
-"q.goal.grade.sub" = "Loont graden?";
-"q.finish" = "Mijn eerste kaart scannen";
-"result.none.title" = "Geen verzamelkaart herkend";
-"result.none.body" = "Leg één kaart plat neer en fotografeer de voorkant.";
-"result.none.free" = "Deze poging telt niet als analyse.";
-"result.none.retake" = "Nieuwe foto maken";
-"result.condition" = "Staat";
-"result.markets" = "Waar verkopen?";
-"result.care" = "Zo blijft hij waardevol";
-"result.authenticity" = "Echtheid controleren";
-"result.authenticity.body" = "Iets ziet er ongewoon uit. Vergelijk de kaart met een bekend echt exemplaar voordat je koopt of verkoopt.";
-"result.disclaimer" = "Alle waarden zijn schattingen zonder garantie. De staat is beoordeeld op de foto; handelaren kijken nauwkeuriger.";
-"result.quantity" = "Exemplaren: %d";
-"result.add" = "Toevoegen aan collectie";
-"result.added" = "%d× aan je map toegevoegd";
-"result.open" = "Bekijken";
-"result.next" = "Volgende kaart";
-"live.loading" = "Actuele marktprijs ophalen …";
-"live.trend" = "Marktprijs (trend): %@";
-"live.source" = "%1$@ · %2$@";
-"live.none" = "Geen actuele marktprijs gevonden";
-"live.unsupported" = "Geen live prijs voor deze kaart";
-"live.estimateOnly" = "De waarde is gebaseerd op de schatting.";
-"live.proof" = "Prijs bekijken op %@";
-"live.refresh" = "Marktprijs vernieuwen";
-"cond.centering" = "Centrering";
-"cond.corners" = "Hoeken";
-"cond.edges" = "Randen";
-"cond.surface" = "Oppervlak";
-"cond.a11y" = "%1$@: %2$d van 10";
-"cond.photoNote" = "Beoordeeld op de foto. Kleine krassen zie je vaak pas onder licht.";
-"grade.mint" = "Mint";
-"grade.mint.short" = "MT";
-"grade.near_mint" = "Near Mint (bijna nieuw)";
-"grade.near_mint.short" = "NM";
-"grade.excellent" = "Excellent (zeer goed)";
-"grade.excellent.short" = "EX";
-"grade.good" = "Good (goed)";
-"grade.good.short" = "GD";
-"grade.light_played" = "Light Played (licht bespeeld)";
-"grade.light_played.short" = "LP";
-"grade.played" = "Played (bespeeld)";
-"grade.played.short" = "PL";
-"grade.poor" = "Poor (zwaar bespeeld)";
-"grade.poor.short" = "PO";
-"grading.label" = "Grading";
-"grading.worth" = "Graden loont waarschijnlijk";
-"grading.maybe" = "Graden loont maar net";
-"grading.not" = "Graden loont niet";
-"grading.expected" = "Verwacht cijfer";
-"grading.gradedValue" = "Waarde na grading";
-"grading.raw" = "Waarde zonder grading";
-"grading.cost" = "Kosten grading";
-"grading.net" = "Nettowinst";
-"game.sports" = "Sportkaart";
-"game.other" = "Verzamelkaart";
-"storage.binder" = "Map";
-"storage.sleeve" = "Sleeve";
-"storage.toploader" = "Toploader";
-"storage.graded" = "Gegradeerd";
-"binder.search" = "Kaart of set zoeken";
-"binder.search.clear" = "Zoekopdracht wissen";
-"binder.hero.caption" = "Waarde van je collectie";
-"binder.hero.empty" = "Je map is nog leeg";
-"binder.hero.count" = "%1$ld kaarten · %2$d verschillende";
-"binder.hero.how" = "Hoe is dit berekend?";
-"binder.empty.title" = "Scan je eerste kaart";
-"binder.empty.body" = "Elke kaart komt hier in je map, met waarde en staat.";
-"binder.noMatch" = "Geen kaart past bij je zoekopdracht.";
-"binder.all" = "Alle";
-"binder.sort" = "Sorteren";
-"binder.sort.newest" = "Nieuwste eerst";
-"binder.sort.value" = "Waardevolste eerst";
-"binder.sort.name" = "Op naam";
-"binder.page" = "Pagina %d";
-"binder.refreshed" = "%1$d van %2$d prijzen bijgewerkt";
-"next.label" = "Hierna";
-"next.protect.title" = "%@ beschermen";
-"next.protect.body" = "%@ waard en nog onbeschermd. Een sleeve en toploader bewaren de staat.";
-"next.refresh.title" = "%d prijzen bijwerken";
-"next.refresh.body" = "Marktprijzen veranderen. Haal de nieuwste waarden op.";
-"next.more.title" = "Scan je volgende kaart";
-"next.more.body" = "Alles is actueel en beschermd. Bouw verder aan je collectie.";
-"detail.gain" = "ongeveer %@ meer dan betaald";
-"detail.loss" = "ongeveer %@ minder dan betaald";
-"detail.mine" = "Mijn exemplaar";
-"detail.quantity" = "Exemplaren";
-"detail.paid" = "Betaald per kaart";
-"detail.paid.placeholder" = "optioneel";
-"detail.storage" = "Opslag";
-"detail.forTrade" = "Te ruil of te koop";
-"detail.added" = "In je map sinds %@";
-"detail.favorite" = "Als favoriet markeren";
-"detail.unfavorite" = "Uit favorieten verwijderen";
-"detail.more" = "Meer";
-"detail.delete" = "Uit map verwijderen";
-"detail.delete.confirm" = "Deze kaart echt verwijderen?";
-"detail.broken.title" = "Kaart kan niet worden gelezen";
-"detail.broken.body" = "De opgeslagen gegevens van deze kaart zijn beschadigd. Scan hem gewoon opnieuw.";
-"value.empty.title" = "Nog geen waarden";
-"value.empty.body" = "Scan kaarten en je ziet hier wat je collectie waard is.";
-"value.total" = "Totale waarde";
-"value.cards" = "Kaarten";
-"value.gain" = "Sinds aankoop";
-"value.over10" = "Boven € 10";
-"value.byGame" = "Waarde per soort";
-"value.count" = "%d kaarten";
-"value.top" = "Je waardevolste kaarten";
-"value.trade.title" = "%d kaarten te ruil";
-"value.trade.body" = "Samen %@ waard.";
-"value.roadmap" = "Jouw verzamelaarspad";
-"value.badges" = "Badges";
-"road.first" = "Eerste kaart in je map";
-"road.first.d" = "Fotografeer een kaart en voeg hem toe.";
-"road.ten" = "10 verschillende kaarten";
-"road.ten.d" = "Vanaf hier wordt de totale waarde interessant.";
-"road.protect" = "Bescherm je beste kaart";
-"road.protect.d" = "Kies bij een kaart sleeve, toploader of gegradeerd.";
-"road.value100" = "Collectie € 100 waard";
-"road.value100.d" = "Check af en toe de marktprijzen, ze veranderen.";
-"road.fifty" = "50 verschillende kaarten";
-"road.fifty.d" = "Een halve map vol bijgehouden kaarten.";
-"road.value500" = "Collectie € 500 waard";
-"road.value500.d" = "Tijd om na te denken over het graden van je topkaarten.";
-"badge.first_card" = "Eerste kaart";
-"badge.first_card.d" = "Je eerste kaart zit in de map.";
+/* badge */
 "badge.binder_page" = "Volle pagina";
 "badge.binder_page.d" = "Negen kaarten, een hele mappagina.";
 "badge.cards_50" = "Verzamelaar";
 "badge.cards_50.d" = "50 verschillende kaarten bijgehouden.";
+"badge.first_card" = "Eerste stuk";
+"badge.first_card.d" = "Het eerste stuk zit in je verzameling.";
+"badge.gem" = "Schat";
+"badge.gem.d" = "Eén kaart is volgens een bekende prijs 50 of meer waard.";
 "badge.protected" = "Goed beschermd";
 "badge.protected.d" = "Een kaart zit veilig in een sleeve of toploader.";
-"badge.gem" = "Schat";
-"badge.gem.d" = "Een kaart is € 50 of meer waard.";
-"badge.value_100" = "Collectie van € 100";
-"badge.value_100.d" = "Je collectie is € 100 waard.";
-"badge.value_500" = "Collectie van € 500";
-"badge.value_500.d" = "Je collectie is € 500 waard.";
 "badge.two_games" = "Veelzijdig";
 "badge.two_games.d" = "Kaarten van twee verschillende soorten.";
-"paywall.headline" = "Scan je hele collectie";
-"paywall.sub" = "Scan zonder limiet. Map, marktprijzen en ‘Prijs opzoeken’ blijven gratis.";
-"paywall.b.scans" = "Kaartscans";
-"paywall.b.live" = "Marktprijzen uit kaartdatabases, met bron en datum";
-"paywall.b.grading" = "Staat en gradingcalculator";
-"paywall.b.binder" = "Map met totale waarde";
-"profile.gradingCost" = "Gradingkosten";
-"profile.gradingCost.footer" = "Hiermee berekent de app of graden loont. Inclusief kosten, verzending en verzekering.";
-"profile.redo" = "Vragen opnieuw beantwoorden";
-"profile.sources" = "Waar de prijzen vandaan komen";
-"profile.sources.body" = "Herkenning, staat en schatting doet een AI op basis van je foto. Daarvoor wordt de foto verstuurd, niet door ons bewaard en niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren. Voor kaarten uit grote spellen haalt de app marktprijzen uit vrij toegankelijke kaartdatabases (Scryfall, TCGdex, YGOPRODeck). Alleen de kaartnaam, de set en het nummer worden verstuurd, nooit je foto.";
-"profile.independent" = "Valtago is onafhankelijk en niet verbonden aan kaartuitgevers, Cardmarket, eBay of Kleinanzeigen. Alle namen zijn van hun eigenaren.";
+"badge.value_100" = "Waarde 100";
+"badge.value_100.d" = "Je kaarten zijn samen 100 waard.";
+"badge.value_500" = "Waarde 500";
+"badge.value_500.d" = "Je kaarten zijn samen 500 waard.";
 
-/* Runde 1 nach Soll-Konzept */
-"tier.valuable" = "Waardevol";
-"tier.valuable.tip" = "Verkoop hem los, het liefst op Cardmarket. Bescherm hem tot die tijd in een sleeve en toploader.";
-"tier.medium" = "Een paar euro waard";
-"tier.medium.tip" = "Los verkopen loont maar net. Samen met andere kaarten uit dezelfde set gaat het makkelijker.";
-"tier.bulk" = "Lage marktwaarde (centen)";
-"tier.bulk.tip" = "Los verkopen loont niet. Spaar zulke kaarten en verkoop ze als partij, bijvoorbeeld op een advertentiesite.";
-"live.caveat.english" = "De marktprijs geldt voor de Engelse druk. Kaarten in andere talen gaan vaak voor andere prijzen weg.";
-"live.caveat.prints" = "Bij Yu-Gi-Oh! is het de laagste prijs over alle drukken van deze kaart; set en zeldzaamheid kunnen de prijs sterk veranderen.";
-"fix.title" = "Kaart corrigeren";
-"fix.button" = "Verkeerde kaart of staat? Corrigeer het";
-"fix.maybe" = "Niet zeker herkend. Is het een van deze?";
-"fix.card" = "Juiste kaart";
-"fix.name" = "Naam";
-"fix.set" = "Set";
-"fix.set.ph" = "bijv. Scarlet & Violet";
-"fix.number" = "Nummer";
-"fix.variant" = "Variant";
-"fix.variant.ph" = "bijv. Holo, Reverse Holo, 1st Edition";
+/* basis */
+"basis.market" = "Marktprijs";
+"basis.open" = "Open";
+"basis.own" = "Jouw prijs";
+"basis.unknown" = "Onbekend";
+
+/* binder */
+"binder.empty.body" = "Kaarten zitten hier per set en nummer. Wat ontbreekt, blijft zichtbaar als leeg vakje.";
+"binder.empty.title" = "Je map is nog leeg";
+"binder.layout" = "Weergave";
+"binder.layout.list" = "Lijst";
+"binder.layout.pages" = "Pagina’s";
+"binder.missing" = "Nummer %@ ontbreekt";
+"binder.noMatch" = "Geen kaart past bij je zoekopdracht.";
+"binder.noSet" = "Zonder set";
+"binder.page" = "Pagina %1$d van %2$d";
+"binder.progress" = "%1$d van %2$d";
+"binder.refresh" = "Marktprijzen ophalen";
+"binder.refresh.none" = "Er is nu niets op te halen. We vragen marktprijzen hooguit één keer per dag per kaart op.";
+"binder.refresh.nothing" = "Geen nieuwe marktprijzen gevonden.";
+"binder.refreshed.few" = "%d prijzen bijgewerkt.";
+"binder.refreshed.one" = "1 prijs bijgewerkt.";
+"binder.refreshed.other" = "%d prijzen bijgewerkt.";
+"binder.search" = "Kaart of set zoeken";
+"binder.search.clear" = "Zoekopdracht wissen";
+"binder.sort" = "Sorteren";
+"binder.sort.name" = "Op naam";
+"binder.sort.newest" = "Nieuwste eerst";
+"binder.sort.value" = "Waardevolste eerst";
+
+/* bundle */
+"bundle.condition" = "Gemengde staat, zie de foto's. Particuliere verkoop, geen retour.";
+"bundle.empty" = "Markeer eerst kaarten om te verkopen. De schakelaar staat op de pagina van de kaart.";
+"bundle.export" = "Advertentie voor partij maken";
+"bundle.includes" = "Onder andere: %@.";
+"bundle.share" = "Advertentie voor partij";
+"bundle.title.few" = "Verzamelkaarten: %1$d kaarten (%2$@)";
+"bundle.title.one" = "Verzamelkaarten: %1$d kaart (%2$@)";
+"bundle.title.other" = "Verzamelkaarten: %1$d kaarten (%2$@)";
+"bundle.unknown.few" = "Van %d kaarten is de prijs onbekend. Bekijk eerst echte verkopen.";
+"bundle.unknown.one" = "Van 1 kaart is de prijs onbekend. Bekijk eerst echte verkopen.";
+"bundle.unknown.other" = "Van %d kaarten is de prijs onbekend. Bekijk eerst echte verkopen.";
+
+/* choose */
+"choose.back" = "Terug";
+"choose.check" = "Is dit jouw editie?";
+"choose.found" = "Editie gevonden";
+"choose.navTitle" = "Editie controleren";
+"choose.no" = "Nee";
+"choose.none" = "Geen enkele past? Vul zelf in";
+"choose.photo" = "Jouw foto";
+"choose.pick" = "Tik op de juiste editie";
+"choose.pick.number" = "Welk nummer staat onderaan je kaart?";
+"choose.pick.year" = "Welk jaar en welk muntteken staan op de munt?";
+"choose.q.card" = "Zie je ‘%@’ op de kaart?";
+"choose.q.coin" = "Zie je ‘%@’ op de munt?";
+"choose.q.first" = "Zie je het teken ‘1st Edition’ (eerste editie) op de kaart?";
+"choose.q.holo" = "Heeft de afbeelding een hologlans?";
+"choose.q.reverse" = "Glanst de kaart rond de afbeelding (reverse holo)?";
+"choose.q.unlimited" = "Ontbreekt het teken ‘1st Edition’ op de kaart?";
+"choose.take" = "Deze editie kiezen";
+"choose.unsure" = "Weet ik niet";
+"choose.yes" = "Ja";
+
+/* coin */
+"coin.choose.navTitle" = "Munt controleren";
+"coin.delete.confirm" = "Deze munt echt verwijderen?";
+"coin.discard.title" = "Deze munt zit nog niet in je verzameling.";
+"coin.fix.country" = "Land";
+"coin.fix.mint" = "Muntteken";
+"coin.fix.title" = "Gegevens van de munt";
+"coin.fix.year" = "Jaar";
+"coin.grade.extremely_fine" = "Prachtig";
+"coin.grade.fine" = "Fraai";
+"coin.grade.good" = "Goed";
+"coin.grade.poor" = "Slecht";
+"coin.grade.uncirculated" = "Ongecirculeerd";
+"coin.grade.very_fine" = "Zeer fraai";
+"coin.grams" = "%@ g";
+"coin.metal" = "Metaal";
+"coin.mintMark" = "Muntteken %@";
+"coin.next" = "Volgende munt";
+"coin.none.body" = "Leg één munt plat neer en fotografeer hem van bovenaf, zonder schittering.";
+"coin.none.title" = "Geen munt gevonden";
+"coin.own.label" = "Prijs per munt";
+"coin.photoNote" = "Beoordeeld op basis van de foto. De app kan niet zeker zeggen of een munt echt is.";
+"coin.scan.back" = "Nu de achterkant";
+"coin.scan.back.hint" = "Belangrijk: jaar en muntteken staan vaak op de achterkant. Zonder blijft de herkenning onzeker.";
+"coin.scan.describe" = "Iets toe te voegen? (bijv. geërfd uit een verzameling)";
+"coin.scan.edge" = "Rand of muntteken van dichtbij";
+"coin.scan.edge.hint" = "Optioneel: helpt bij zeldzame jaren";
+"coin.scan.step.1" = "Land en jaar lezen";
+"coin.scan.step.2" = "Muntteken en staat bekijken";
+"coin.scan.step.3" = "Zeldzaamheid inschatten";
+"coin.scan.tip.1" = "Leg de munt op een rustige, donkere ondergrond";
+"coin.scan.tip.2" = "Van bovenaf, de hele munt in beeld";
+"coin.scan.tip.3" = "Geen flits, geen schittering";
+"coin.scan.title" = "Fotografeer een munt";
+
+/* common */
+"common.cancel" = "Annuleren";
+"common.close" = "Sluiten";
+"common.done" = "Klaar";
+"common.save" = "Bewaar";
+
+/* cond */
+"cond.centering" = "Centrering";
+"cond.corners" = "Hoeken";
+"cond.edges" = "Randen";
+"cond.photoNote" = "Beoordeeld op de foto. Kleine krassen zie je vaak pas onder licht.";
+"cond.score" = "%d van 10";
+"cond.surface" = "Oppervlak";
+
+/* core */
+"core.settings.language" = "iPhone-instellingen voor deze app";
+
+/* count */
+"count.cards.few" = "%d kaarten";
+"count.cards.one" = "%d kaart";
+"count.cards.other" = "%d kaarten";
+
+/* csv */
+"csv.asOf" = "Peildatum";
+"csv.basis" = "Herkomst";
+"csv.condition" = "Staat";
+"csv.currency" = "Valuta";
+"csv.export" = "Als tabel delen";
+"csv.failed" = "De tabel kon niet worden gemaakt.";
+"csv.file" = "Valtago-verzameling";
+"csv.game" = "Spel";
+"csv.language" = "Taal";
+"csv.name" = "Naam";
+"csv.number" = "Nummer";
+"csv.paid" = "Betaald per stuk";
+"csv.proof" = "Bewijs";
+"csv.quantity" = "Aantal";
+"csv.set" = "Set";
+"csv.source" = "Bron";
+"csv.value" = "Prijs per stuk";
+"csv.variant" = "Variant";
+
+/* demo */
+"demo.source" = "Voorbeelddatabase";
+
+/* detail */
+"detail.added" = "In je verzameling sinds %@";
+"detail.broken.body" = "De bewaarde gegevens zijn beschadigd. Verwijder het item en fotografeer het opnieuw.";
+"detail.broken.title" = "Item niet leesbaar";
+"detail.delete" = "Uit verzameling verwijderen";
+"detail.delete.confirm" = "Deze kaart echt verwijderen?";
+"detail.favorite" = "Als favoriet markeren";
+"detail.forTrade" = "Markeren om te verkopen";
+"detail.gain" = "%@ meer dan betaald";
+"detail.loss" = "%@ minder dan betaald";
+"detail.mine" = "Mijn exemplaar";
+"detail.more" = "Meer";
+"detail.paid" = "Betaald per kaart";
+"detail.storage" = "Opslag";
+"detail.total.few" = "%1$d stuks samen: %2$@";
+"detail.total.one" = "%1$d stuk: %2$@";
+"detail.total.other" = "%1$d stuks samen: %2$@";
+"detail.unfavorite" = "Uit favorieten verwijderen";
+
+/* fix */
+"fix.button" = "Klopt er iets niet? Wijzigen";
+"fix.condition" = "Staat";
+"fix.footer" = "De wijziging blijft op je iPhone. Wordt het een andere editie, dan geldt de oude prijs niet meer.";
 "fix.language" = "Taal";
 "fix.language.ph" = "bijv. Nederlands";
-"fix.condition" = "Staat";
-"fix.condition.ph" = "bijv. Near Mint, vouw linksonder";
-"grade.scale.best" = "nieuw";
-"grade.scale.worst" = "zwaar bespeeld";
-"csv.export" = "Delen als lijst";
-"csv.share" = "Mijn kaartcollectie";
-"csv.name" = "Naam";
-"csv.game" = "Spel";
-"csv.set" = "Set";
-"csv.number" = "Nummer";
-"csv.variant" = "Variant";
-"csv.language" = "Taal";
-"csv.condition" = "Staat";
-"csv.quantity" = "Aantal";
-"csv.currency" = "Valuta";
-"csv.source" = "Bron";
-"csv.estimate" = "AI-schatting";
-"grade.mint.help" = "Zo uit het pakje, zelfs onder een loep zonder sporen.";
-"grade.near_mint.help" = "Bijna nieuw: hooguit piepkleine sporen die je moet zoeken.";
+"fix.name" = "Naam";
+"fix.number" = "Nummer";
+"fix.set" = "Set";
+"fix.set.ph" = "bijv. Scarlet & Violet";
+"fix.title" = "Gegevens wijzigen";
+"fix.variant" = "Variant";
+"fix.variant.ph" = "bijv. Holo, Reverse Holo, 1st Edition";
+
+/* game */
+"game.other" = "Verzamelkaart";
+"game.sports" = "Sportkaart";
+
+/* grade */
+"grade.excellent" = "Excellent (zeer goed)";
 "grade.excellent.help" = "Zeer goed: lichte witte plekjes op randen of hoeken, schoon oppervlak.";
+"grade.excellent.short" = "EX";
+"grade.good" = "Good (goed)";
 "grade.good.help" = "Goed: zichtbare slijtage aan hoeken en randen, kleine krassen.";
+"grade.good.short" = "GD";
+"grade.light_played" = "Light Played (licht bespeeld)";
 "grade.light_played.help" = "Licht bespeeld: duidelijke slijtage, maar geen vouwen.";
+"grade.light_played.short" = "LP";
+"grade.mint" = "Mint";
+"grade.mint.help" = "Zo uit het pakje, zelfs onder een loep zonder sporen.";
+"grade.mint.short" = "MT";
+"grade.near_mint" = "Near Mint (bijna nieuw)";
+"grade.near_mint.help" = "Bijna nieuw: hooguit piepkleine sporen die je moet zoeken.";
+"grade.near_mint.short" = "NM";
+"grade.played" = "Played (bespeeld)";
 "grade.played.help" = "Bespeeld: zware slijtage, misschien kleine vouwen.";
+"grade.played.short" = "PL";
+"grade.poor" = "Poor (zwaar bespeeld)";
 "grade.poor.help" = "Zwaar bespeeld: vouwen, scheurtjes of vlekken.";
-"approx" = "ongeveer";
+"grade.poor.short" = "PO";
 
-/* Album-Seite */
-"pile.title" = "Nog %d kaarten op de foto";
-"pile.single" = "Los verkopen";
-"pile.bundle" = "Als partij met vergelijkbare kaarten verkopen";
-"pile.keep" = "Houden of als verzameling weggeven";
-"pile.unknown" = "Waarde onduidelijk";
-"pile.total" = "Hele pagina samen";
-"pile.hint" = "De andere kaarten zijn maar een ruwe schatting. Fotografeer voor een exacte waarde elke kaart apart.";
-"pile.value" = "ongeveer %@";
+/* grading */
+"grading.expected" = "Mogelijk cijfer volgens de foto: %@";
+"grading.how" = "Vul in waarvoor dezelfde kaart met een cijfer is verkocht. Dan rekenen wij het uit.";
+"grading.maybe" = "Graden loont maar net";
+"grading.needsPrice" = "Daarvoor heeft de kaart eerst een prijs nodig.";
+"grading.not" = "Graden loont niet";
+"grading.price" = "Prijs met cijfer";
+"grading.sold" = "Verkopen met cijfer bekijken";
+"grading.sum" = "%1$@ met cijfer, min %2$@ zonder cijfer, min %3$@ kosten: %4$@";
+"grading.title" = "Loont graden?";
+"grading.worth" = "Graden kan lonen";
 
-/* Preis von Hand nachsehen */
-"lookup.button" = "Prijs opzoeken zonder foto";
-"lookup.title" = "Marktprijs opzoeken";
-"lookup.game" = "Spel";
-"lookup.name" = "Kaartnaam (Engels)";
-"lookup.set" = "Setcode, bijv. MH3 (optioneel)";
-"lookup.number" = "Nummer, bijv. 125 (optioneel)";
-"lookup.foil" = "Glanzend (foil/holo)";
-"lookup.footer" = "Gratis en zonder foto: de gegevens gaan alleen naar de kaartdatabase (Scryfall, TCGdex of YGOPRODeck), niet naar de AI. Prijzen in euro, meestal van de vorige dag.";
-"lookup.search" = "Opzoeken";
-"lookup.none" = "Niets duidelijks gevonden. Controleer de spelling, vul set en nummer in of fotografeer de kaart.";
-
-/* Lot listing */
-"bundle.title" = "Partij verzamelkaarten: %1$ld kaarten (%2$@)";
-"bundle.includes" = "Onder andere: %@.";
-"bundle.condition" = "Gemengde staat, zie de foto's. Particuliere verkoop, geen retour.";
-"bundle.share" = "Advertentie voor partij";
-"bundle.export" = "Kaarten met lage waarde als advertentie voor partij";
-
-/* Gutachten Kartenwert 1: Herkunft je Preis, offene Erkennung, Wertverlauf, Einzel-Inserat */
-"approx.range" = "ongeveer %@";
-"basis.market" = "Marktprijs";
-"basis.own" = "Jouw prijs";
-"basis.estimate" = "Geschat";
-"basis.unverified" = "Geen bewezen prijs";
-"basis.open" = "Open";
-"tag.unverified" = "nog geen prijs";
-"tag.open" = "open";
-"price.market.detail" = "Trend voor near-mint kaarten: %1$@. Aangepast aan jouw staat (%2$@).";
-"price.own.detail" = "Door jou ingevoerd op %@, bijvoorbeeld uit verkochte advertenties.";
-"price.estimate.detail" = "Voor deze kaart is er geen prijsdatabase. AI-schatting op basis van je foto, daarom als bandbreedte.";
-"price.estimate.noMarket" = "Op dit moment geen marktprijs gevonden. AI-schatting op basis van je foto, daarom als bandbreedte.";
-"price.unverified.title" = "Geen bewezen prijs";
-"price.unverified.detail" = "De AI denkt dat deze kaart waardevol is, ongeveer %@. Zonder bewijs tonen we geen prijs en tellen we hem niet mee in je totaal. Bekijk echte verkopen en vul de prijs daarna zelf in.";
-"price.unverified.noHint" = "We hebben geen prijs voor deze kaart. Bekijk echte verkopen en vul de prijs daarna zelf in.";
-"price.sold" = "Verkochte advertenties bekijken";
-"price.open.title" = "Nog open";
-"price.open.detail" = "De kaart is niet met zekerheid herkend. Bevestig hem of kies een andere druk. Pas dan tonen we een waarde en tellen we hem mee in je totaal.";
-"detail.total.line" = "%1$ld exemplaren samen: %2$@";
-"confirm.title" = "Is dit jouw kaart?";
-"confirm.yes" = "Ja, het is %@";
-"confirm.other" = "Of is het een van deze drukken?";
-"history.title" = "Verloop · kaarten met marktprijs";
+/* history */
+"history.a11y.few" = "Verloop over %d maanden";
+"history.a11y.one" = "Verloop over %d maand";
+"history.a11y.other" = "Verloop over %d maanden";
+"history.change" = "%1$@ sinds %2$@ voor dezelfde kaarten";
 "history.month" = "Maand";
+"history.notYet" = "De lijn verschijnt zodra er prijzen van twee maanden zijn.";
+"history.title" = "Marktprijzen door de tijd";
 "history.value" = "Waarde";
-"history.a11y" = "Waardeverloop over %ld maanden";
-"history.note" = "Alleen kaarten met een marktprijs, per kaart altijd uit dezelfde bron. Nieuwe kaarten verhogen het totaal zonder dat iets duurder werd.";
-"history.notYet" = "Het verloop verschijnt zodra er marktprijzen van minstens twee maanden zijn. De app onthoudt daarvoor elke maand de prijzen van je kaarten.";
-"listing.button" = "Deze kaart verkopen";
-"listing.title" = "Deze kaart verkopen";
-"listing.platform" = "Waar verkopen?";
-"listing.text" = "Advertentietekst";
-"listing.share" = "Foto en tekst delen";
-"listing.open" = "%@ openen (tekst is gekopieerd)";
-"listing.price.label" = "Jouw prijs";
-"listing.price.placeholder" = "leeg laten";
-"listing.price.fromMarket" = "Voorstel op basis van de marktprijs (%@). Jij bepaalt de prijs.";
-"listing.price.fromOwn" = "Voorstel op basis van je eigen prijs. Jij bepaalt de prijs.";
-"listing.price.none" = "Geen bewezen prijs: bekijk verkochte advertenties en vul je eigen prijs in, of laat het leeg.";
-"listing.condition" = "Staat: %1$@ (%2$@), beoordeeld op foto's.";
-"listing.flaws" = "Zichtbaar: %@.";
-"listing.quantity" = "Aantal: %ld";
-"listing.storage" = "Bewaard in: %@";
-"listing.price" = "Prijs: %@";
-"listing.photos" = "Zie de foto's.";
-"listing.private" = "Particuliere verkoop, geen retour.";
-"grading.needsPrice" = "Alleen met een bewezen prijs";
-"grading.needsPrice.body" = "Of graden loont, berekenen we alleen met een bewezen prijs. Bekijk verkochte advertenties of vul je prijs in.";
-"pile.incomplete" = "Kaarten zonder bewezen prijs tellen niet mee in het totaal.";
-"market.recommended" = "Aanbevolen";
-"market.link.sold" = "Verkochte advertenties bekijken";
-"market.link.search" = "Aanbod bekijken";
-"own.title" = "Je eigen prijs";
-"own.label" = "Prijs per kaart";
-"own.placeholder" = "bijv. 25";
-"own.hint" = "Bijvoorbeeld uit verkochte advertenties. De kaart telt dan met deze prijs mee in je totaal.";
-"next.confirm.title" = "Nog te bevestigen: %ld";
-"next.confirm.body" = "Niet zeker herkend. Bevestig de kaart en hij krijgt een waarde.";
-"next.protect.bodyNoPrice" = "Waarschijnlijk waardevol en nog onbeschermd. Een sleeve en toploader bewaren de staat.";
-"binder.hero.proven" = "%@ uit marktprijzen en je eigen prijzen";
-"binder.hero.estimated" = "%@ geschat";
-"binder.hero.missing" = "%ld kaarten zonder prijs, niet meegeteld";
-"binder.page.missing" = "(+%ld zonder prijs)";
-"value.provenCount" = "met bewezen prijs";
-"csv.valueLow" = "Waarde van";
-"csv.valueHigh" = "Waarde tot";
-"csv.basis" = "Herkomst";
-"csv.asOf" = "Peildatum";
-"csv.proof" = "Bewijs";
-"demo.source" = "Voorbeelddatabase";
-"q.welcome.l1" = "Prijs met bron";
-"q.welcome.l1.detail" = "Marktprijs met bron en datum, anders een eerlijke bandbreedte.";
-"q.welcome.l2" = "Echte verkopen in plaats van verzonnen prijzen";
-"q.welcome.l2.detail" = "Geen bewijs, geen prijs: je krijgt in plaats daarvan de weg naar verkochte advertenties.";
-"q.welcome.l3" = "Je map met waardeverloop";
-"q.welcome.l3.detail" = "Elke kaart met jouw foto, maand na maand.";
-"q.welcome.privacy" = "Je map wordt alleen op je iPhone opgeslagen. Voor de analyse gaat de foto naar de AI-dienst. Voor marktprijzen gaan alleen kaartnaam, set en nummer naar gratis kaartdatabases, nooit je foto.";
-"tier.valuable.presumed" = "Waarschijnlijk waardevol";
-"tier.medium.presumed" = "Waarschijnlijk een paar euro waard";
-"tier.bulk.presumed" = "Waarschijnlijk lage marktwaarde (centen)";
-"approx.belowOne" = "minder dan %@";
-"bundle.photos" = "%ld foto's uit je map gaan mee met de advertentie.";
 
-/* Design build 14 Dec 2026: menu, home, result, choice, collection, profile, coins */
-"tab.start" = "Start";
-"tab.scan" = "Herkennen";
-"start.title" = "Valtago";
-"start.value" = "Je collectie is ongeveer waard";
-"start.empty" = "Maak een foto van een kaart of munt. Je ziet meteen wat het is en wat het waard is.";
-"start.condition" = "Staat inschatten";
-"start.hint.card" = "Leg de kaart plat, uit de sleeve";
-"start.hint.coin" = "Eerst de voorkant, dan de achterkant";
-"start.glance.value" = "Waarde";
-"start.glance.pieces" = "Stuks";
-"start.glance.folders" = "Mappen";
-"start.glance.a11y" = "Collectie: %1$d stuks in %2$d mappen. Openen.";
-"start.free" = "Nog %1$d van %2$d gratis analyses";
-"start.free.none" = "Gratis analyses opgebruikt";
-"kind.card" = "Kaart";
+/* kind */
 "kind.coin" = "Munt";
 "kind.coins" = "Munten";
-"scan.title.condition" = "Staat van de kaart inschatten";
-"result.language.unknown" = "Taal onbekend";
-"result.language.change" = "wijzigen";
+
+/* listing */
+"listing.button" = "Deze kaart verkopen";
+"listing.condition" = "Staat: %1$@ (%2$@), beoordeeld op foto's.";
+"listing.flaws" = "Zichtbaar: %@.";
+"listing.open" = "%@ openen (tekst is gekopieerd)";
+"listing.photos" = "Zie de foto's.";
+"listing.price" = "Prijs: %@";
+"listing.price.fromMarket" = "Voorstel op basis van de marktprijs (%@). Jij bepaalt de prijs.";
+"listing.price.fromOwn" = "Voorstel op basis van je eigen prijs. Jij bepaalt de prijs.";
+"listing.price.label" = "Jouw prijs";
+"listing.price.none" = "Prijs onbekend. Bekijk echte verkopen en vul je prijs in, of laat het leeg.";
+"listing.private" = "Particuliere verkoop, geen retour.";
+"listing.quantity" = "Aantal: %ld";
+"listing.share" = "Foto en tekst delen";
+"listing.storage" = "Bewaard in: %@";
+"listing.title" = "Kaart verkopen";
+
+/* live */
+"live.caveat.condition" = "De marktprijs geldt voor goed bewaarde kaarten. Die van jou heeft zichtbare sporen.";
+"live.caveat.language" = "De database maakt geen onderscheid per taal. Jouw editie kan meer of minder kosten.";
+"live.loading" = "Marktprijs wordt opgehaald …";
+"live.proof" = "Prijs bekijken op %@";
+
+/* lookup */
+"lookup.button" = "Prijs opzoeken zonder foto";
+"lookup.caveat" = "Voor goed bewaarde kaarten. De database maakt geen onderscheid per taal.";
+"lookup.foil" = "Glanzend (foil/holo)";
+"lookup.footer" = "Gratis en zonder foto. De gegevens gaan alleen naar de kaartdatabase (Scryfall, TCGdex of YGOPRODeck), niet naar de AI. Prijzen in euro.";
+"lookup.game" = "Spel";
+"lookup.name" = "Kaartnaam (Engels)";
+"lookup.none" = "Geen duidelijke prijs gevonden. Controleer de spelling en het nummer. Zijn er meerdere edities, dan tonen we liever geen prijs dan een verkeerde.";
+"lookup.number.magic" = "Nummer, bijv. 125";
+"lookup.number.pokemon" = "Nummer zoals gedrukt, bijv. 125/197";
+"lookup.number.yugioh" = "Nummer, bijv. LOB-EN005";
+"lookup.search" = "Opzoeken";
+"lookup.set" = "Setcode, bijv. MH3";
+"lookup.title" = "Marktprijs opzoeken";
+
+/* metal */
+"metal.base_alloy" = "Onedele legering";
+"metal.copper" = "Koper";
+"metal.gold" = "Goud";
+"metal.nickel" = "Nikkel";
+"metal.platinum" = "Platina";
+"metal.silver" = "Zilver";
+
+/* next */
+"next.confirm.body" = "De editie is nog niet zeker. Kijk even, dan kan er een prijs bij.";
+"next.confirm.title" = "Is dit ‘%@’?";
+"next.price.body" = "Bekijk echte verkopen en vul de prijs in.";
+"next.price.title" = "Wat is ‘%@’ waard?";
+"next.protect.body" = "Een van je waardevolste kaarten, nog onbeschermd. Een sleeve houdt haar mooi.";
+"next.protect.title" = "%@ beschermen";
+"next.refresh.body" = "Tik om bij te werken.";
+"next.refresh.title.few" = "%d prijzen zijn ouder dan twee weken";
+"next.refresh.title.one" = "%d prijs is ouder dan twee weken";
+"next.refresh.title.other" = "%d prijzen zijn ouder dan twee weken";
+
+/* own */
+"own.hint" = "Bijvoorbeeld uit echte verkopen. Jouw prijs gaat voor en telt mee in het totaal.";
+"own.label" = "Mijn prijs per kaart";
+
+/* paywall */
+"paywall.b.binder" = "Mappagina’s met de ontbrekende nummers";
+"paywall.b.export" = "Verzameling als tabel";
+"paywall.b.live" = "Marktprijzen met bron en datum";
+"paywall.b.scans" = "Kaarten en munten herkennen via foto";
+"paywall.free" = "Verzameling, marktprijzen en tabel blijven gratis zonder abonnement.";
+"paywall.headline" = "Fotografeer je hele verzameling";
+"paywall.sub" = "Zoveel kaarten en munten als je wilt.";
+
+/* pile */
+"pile.hint" = "Fotografeer ze één voor één om ze toe te voegen.";
+"pile.title.few" = "Nog %d kaarten op de foto";
+"pile.title.one" = "Nog %d kaart op de foto";
+"pile.title.other" = "Nog %d kaarten op de foto";
+
+/* price */
+"price.alsoMarket" = "Marktprijs: %1$@ (%2$@)";
+"price.open.detail" = "Een prijs komt er pas als de editie vaststaat.";
+"price.open.title" = "Editie nog open";
+"price.own.detail" = "Door jou ingevuld op %@";
+"price.unknown.coin" = "Voor munten is er geen vrije prijsdatabase.";
+"price.unknown.database" = "We vonden geen marktprijs voor precies deze editie.";
+"price.unknown.detail" = "Voor deze kaart is er geen vrije prijsdatabase.";
+"price.unknown.look" = "Een blik op echte verkopen kan hier lonen.";
+"price.unknown.title" = "Prijs onbekend";
+"price.unknown.yugioh" = "Deze kaart heeft meerdere edities, maar de database geeft één gezamenlijke prijs. Die tonen we niet.";
+
+/* profile */
+"profile.gradingCost" = "Kosten voor graden";
+"profile.gradingCost.footer" = "Hiermee berekent de app of graden loont. Tel kosten, verzending en verzekering bij elkaar op.";
+"profile.independent" = "Valtago is onafhankelijk en niet verbonden aan kaartuitgevers, Cardmarket, eBay of Kleinanzeigen. Alle namen zijn van hun eigenaren.";
+"profile.language" = "Taal";
+"profile.language.system" = "Zelfde als iPhone";
+"profile.sources" = "Waar de prijzen vandaan komen";
+"profile.sources.body" = "Een AI schat op basis van je foto welke kaart of munt het is en hoe goed die bewaard is. De foto wordt daarvoor verstuurd en niet door ons bewaard; de AI-dienst kan verzoeken kort bewaren. Prijzen komen nooit van de AI: marktprijzen komen uit vrije kaartdatabases (Scryfall, TCGdex, YGOPRODeck). Daarheen gaan alleen naam, set, nummer en taal van de kaart, nooit je foto. Al het andere vul je zelf in.";
+
+/* q */
+"q.collects.game" = "Spelkaarten";
+"q.collects.mixed" = "Van alles wat";
+"q.collects.sports" = "Sportkaarten";
+"q.collects.sub" = "Kies er zoveel als je wilt.";
+"q.collects.title" = "Wat verzamel je?";
+"q.collects.vintage" = "Vintage kaarten";
+"q.finish" = "Eerste foto maken";
+"q.goal.grade" = "Pareltjes vinden";
+"q.goal.grade.sub" = "Loont graden?";
+"q.goal.sell" = "Verkopen";
+"q.goal.sell.sub" = "Los of als partij";
+"q.goal.sub" = "Tips en aanbevelingen volgen je antwoord.";
+"q.goal.title" = "Wat ben je van plan?";
+"q.goal.value" = "De waarde weten";
+"q.goal.value.sub" = "Mijn collectie bijhouden";
+"q.welcome.l1" = "De precieze editie";
+"q.welcome.l1.detail" = "Set, nummer en uitvoering, want daar hangt de prijs van af.";
+"q.welcome.l2" = "Prijzen alleen met bron";
+"q.welcome.l2.detail" = "Weten we het niet, dan staat er ‘onbekend’ en zie je echte verkopen.";
+"q.welcome.l3" = "Je map, met de gaten";
+"q.welcome.l3.detail" = "Je ziet meteen welke nummers je nog mist.";
+"q.welcome.privacy" = "Je verzameling wordt alleen op je iPhone opgeslagen. Voor het herkennen gaat de foto naar de AI-dienst. Voor marktprijzen gaan alleen gegevens over de kaart naar vrije kaartdatabases.";
+"q.welcome.sub" = "Fotografeer verzamelkaarten en munten en stop ze in je map.";
+"q.welcome.title" = "Welke kaart is dit, en wat is ze waard?";
+
+/* quote */
+"quote.asOf" = "%1$@, stand %2$@";
+"quote.fetched" = "%1$@, opgehaald op %2$@";
+
+/* rarity */
 "rarity.title" = "Zeldzaamheid";
-"rarity.common" = "algemeen";
-"rarity.rare" = "zeer zeldzaam";
 "rarity.word.1" = "zeer algemeen";
 "rarity.word.2" = "algemeen";
 "rarity.word.3" = "gemiddeld";
 "rarity.word.4" = "zeldzaam";
 "rarity.word.5" = "zeer zeldzaam";
-"sold.button" = "Echte verkopen bekijken";
-"sold.footnote" = "Opent in je browser een zoekopdracht naar verkochte items. De app verstuurt niets.";
-"choose.title" = "Welke druk is het?";
-"choose.none" = "Geen enkele past? Vul zelf in";
-"binder.layout" = "Weergave";
-"binder.layout.folders" = "Lijst";
-"binder.layout.pages" = "Pagina’s";
-"folder.count" = "%d stuks";
-"folder.fill" = "Pagina %1$d: %2$d van 9 vakjes";
-"coin.scan.title" = "Fotografeer een munt";
-"coin.scan.title.condition" = "Staat van de munt inschatten";
-"coin.scan.tip.1" = "Leg de munt op een rustige, donkere ondergrond";
-"coin.scan.tip.2" = "Van bovenaf, de hele munt in beeld";
-"coin.scan.tip.3" = "Geen flits, geen schittering";
-"coin.scan.step.1" = "Land en jaar lezen";
-"coin.scan.step.2" = "Muntteken en staat bekijken";
-"coin.scan.step.3" = "Verkochte munten vergelijken";
-"coin.scan.describe" = "Iets toe te voegen? (bijv. geërfd uit een verzameling)";
-"coin.scan.back" = "Nu de achterkant";
-"coin.scan.back.hint" = "Belangrijk: jaar en muntteken staan vaak op de achterkant. Zonder blijft de herkenning onzeker.";
-"coin.scan.edge" = "Rand of muntteken van dichtbij";
-"coin.scan.edge.hint" = "Optioneel: helpt bij zeldzame jaren";
-"coin.none.title" = "Geen munt gevonden";
-"coin.none.body" = "Leg één munt plat neer en fotografeer hem van bovenaf, zonder schittering.";
-"coin.mintMark" = "Muntteken %@";
-"coin.grams" = "%@ g";
-"coin.fix.title" = "Gegevens van de munt";
-"coin.fix.country" = "Land";
-"coin.fix.year" = "Jaar";
-"coin.fix.mint" = "Muntteken";
-"coin.fix.coin" = "Munt";
-"coin.value" = "Waarde";
-"coin.value.basis" = "Geschat voor de staat ‘%@’, op basis van de foto. Geen koop- of beleggingsadvies.";
-"coin.faceValue" = "Verzamelaars betalen voor deze munt meestal alleen de nominale waarde.";
-"coin.grade.yours" = "jouw munt";
-"coin.condition" = "Staat";
-"coin.condition.photo" = "Geschat op basis van de foto. Kleine krassen zie je vaak niet op foto's.";
-"coin.metal" = "Metaal";
-"coin.metal.noMelt" = "Een metaalwaarde in euro tonen we pas met een gecontroleerde koersbron.";
-"coin.disclaimer" = "Alles is een schatting op basis van de foto. De app kan niet met zekerheid zeggen of een munt echt is.";
-"coin.added" = "In je collectie";
-"coin.next" = "Volgende munt";
-"coin.grade.poor" = "Slecht";
-"coin.grade.good" = "Goed";
-"coin.grade.fine" = "Fraai";
-"coin.grade.very_fine" = "Zeer fraai";
-"coin.grade.extremely_fine" = "Prachtig";
-"coin.grade.uncirculated" = "Ongecirculeerd";
-"coin.tier.valuable.tip" = "Verkoop hem los of bewaar hem goed. Bekijk eerst echte verkopen.";
-"coin.tier.medium.tip" = "Samen met vergelijkbare munten verkoopt hij makkelijker.";
-"coin.tier.bulk.tip" = "Meestal alleen de nominale waarde. Houd hem of geef hem door als partij.";
-"metal.gold" = "Goud";
-"metal.silver" = "Zilver";
-"metal.platinum" = "Platina";
-"metal.copper" = "Koper";
-"metal.nickel" = "Nikkel";
-"metal.base_alloy" = "Onedele legering";
-/* Sprachauswahl 14.12.2026 */
-"profile.language" = "Taal";
-"profile.language.system" = "Zelfde als iPhone";
-"profile.language.footer" = "Geldt meteen voor deze app. Sommige algemene onderdelen (abonnement, privacy) volgen bij de volgende start.";
 
-/* Grundstil „Grading-Etikett“ (14.12.2026) */
-"start.label.head" = "Verzameling · %1$d stuks · %2$d mappen";
-"start.finder.card" = "Fotografeer de voorkant van de kaart.";
-"start.finder.coin" = "Fotografeer de voorkant van de munt, daarna de achterkant.";
-"start.recent" = "Onlangs herkend";
-"band.range" = "%1$@ tot %2$@";
-"steps.1" = "1 Foto";
-"steps.2" = "2 Editie";
-"steps.3" = "3 Waarde";
-"choose.hint" = "Herken je aan:";
-"choose.take" = "Deze editie kiezen";
-"price.source.estimateInfo" = "De AI schat dit bereik op basis van je foto en algemene marktgegevens. Er is geen marktplaats opgevraagd. Echte verkopen geven je bewijs.";
-"cond.surface.short" = "Oppervlak";
-"cond.cell" = "%1$@: %2$@";
-"cond.word.1" = "zeer goed";
-"cond.word.2" = "goed";
-"cond.word.3" = "lichte sporen";
-"cond.word.4" = "duidelijke sporen";
-"result.kind.card" = "Kaart · %@";
-"binder.label.head" = "Totaal · %d kaarten";
-"folder.section" = "%d mappen";
-"folder.fill.legend" = "Laatste pagina gevuld";
-"folder.fill.short" = "laatste pagina %d van 9";
-"folder.cards" = "%d kaarten";
-"folder.coins" = "%d munten";
-"receipt.head" = "Je abonnement";
-"receipt.noWeekly" = "geen weekabonnement";
-"receipt.yearly" = "Jaarabonnement";
+/* receipt */
+"receipt.ends" = "Opgezegd, loopt tot %@";
+"receipt.firstPayment" = "Eerste betaling op %@";
 "receipt.monthly" = "Maandabonnement";
+"receipt.next" = "Volgende betaling op %@";
 "receipt.premium" = "Premium";
-"receipt.trialEnds" = "Gratis week eindigt";
-"receipt.next" = "Volgende afschrijving";
-"receipt.ends" = "Loopt af op";
-"receipt.toMonthly" = "Overstappen naar maand";
-"receipt.toYearly" = "Overstappen naar jaar";
-"receipt.cancel" = "Abonnement beheren in de App Store";
-"receipt.free" = "Gratis";
-"receipt.freeLeft" = "Gratis analyses";
-"receipt.freeLeft.value" = "nog %1$d van %2$d";
-"receipt.getPremium" = "Premium bekijken";
+"receipt.until" = "Huidige periode tot %@";
+"receipt.yearly" = "Jaarabonnement";
 
-/* Astra-Abstimmung Runde 1 */
+/* result */
+"result.add" = "Toevoegen aan collectie";
+"result.added" = "Toegevoegd aan je verzameling";
+"result.authenticity" = "Echtheid controleren";
+"result.authenticity.body" = "Iets ziet er ongewoon uit. Vergelijk de kaart met een bekend echt exemplaar voordat je koopt of verkoopt.";
+"result.condition" = "Staat";
+"result.conditionLine" = "Staat volgens de foto: %@";
+"result.demo" = "Dit is een verzonnen voorbeeld.";
+"result.discard" = "Weggooien";
+"result.discard.title" = "Deze kaart zit nog niet in je verzameling.";
+"result.next" = "Volgende kaart";
+"result.none.body" = "Leg één kaart plat neer en fotografeer de voorkant.";
+"result.none.free" = "Deze poging telt niet mee.";
+"result.none.retake" = "Nieuwe foto maken";
+"result.none.title" = "Geen verzamelkaart herkend";
+"result.open" = "Bekijken";
+"result.quantity" = "Exemplaren: %d";
+
+/* road */
+"road.fifty" = "50 verschillende kaarten";
+"road.fifty.d" = "Daarmee vul je minstens zes mappagina’s.";
+"road.first" = "Eerste kaart in je map";
+"road.first.d" = "Fotografeer een kaart en voeg hem toe.";
+"road.protect" = "Bescherm je beste kaart";
+"road.protect.d" = "Kies bij een kaart sleeve, toploader of gegradeerd.";
+"road.ten" = "10 verschillende kaarten";
+"road.ten.d" = "Je tweede mappagina raakt gevuld.";
+"road.value100" = "Samen 100 waard";
+"road.value100.d" = "Alleen kaarten met een bekende prijs tellen.";
+"road.value500" = "Samen 500 waard";
+"road.value500.d" = "Tijd om na te denken over het graden van je beste kaarten.";
+
+/* scan */
+"scan.button" = "Kaart fotograferen";
+"scan.describe" = "Optioneel: taal, editie of iets bijzonders (bijv. ‘1st edition, Duits’)";
+"scan.extra.back" = "Achterkant";
+"scan.extra.back.hint" = "De achterkant laat randen en hoeken extra goed zien.";
+"scan.extra.corners" = "Close-up";
+"scan.extra.corners.hint" = "Een hoek, kras of vouw van dichtbij maakt de staat nauwkeuriger.";
+"scan.step.1" = "Naam en set lezen …";
+"scan.step.2" = "Hoeken, randen en oppervlak controleren …";
+"scan.step.3" = "Edities vergelijken …";
+"scan.tip.1" = "Leg de kaart plat op een donkere, effen ondergrond.";
+"scan.tip.2" = "Haal hem zo mogelijk uit de sleeve: sleeves weerkaatsen licht.";
+"scan.tip.3" = "Zorg dat de naam en het nummer onderaan scherp zijn.";
+"scan.title" = "Fotografeer je kaart";
+"scan.toCard" = "Liever een kaart";
+"scan.toCoin" = "Liever een munt";
+
+/* shell */
 "shell.identify" = "Kaart of munt herkennen";
-"start.empty.title" = "Herken je eerste stuk";
-"choose.ask.step" = "Vraag %1$d van %2$d";
-"choose.yes" = "Ja";
-"choose.no" = "Nee";
-"choose.q.first" = "Zie je het teken ‘1st Edition’ (eerste editie) op de kaart?";
-"choose.q.unlimited" = "Ontbreekt het teken ‘1st Edition’ op de kaart?";
-"choose.q.reverse" = "Glanst de kaart rond de afbeelding (reverse holo)?";
-"choose.q.holo" = "Heeft de afbeelding een hologlans?";
-"choose.q.card" = "Zie je ‘%@’ op de kaart?";
-"choose.q.coin" = "Zie je ‘%@’ op de munt?";
-"choose.unsure" = "Weet ik niet";
-"choose.found" = "Editie gevonden";
-"choose.check" = "Is dit jouw editie?";
-"choose.pick" = "Tik op de juiste editie";
-"choose.back" = "Terug";
-"choose.photo" = "Jouw foto";
-"choose.navTitle" = "Editie controleren";
-"coin.choose.navTitle" = "Munt controleren";
-"caveat.estimate" = "AI-schatting op basis van de foto";
-"caveat.short" = "Alle gegevens zonder garantie";
-"caveat.more" = "Toont de details";
-"history.sameSince" = "sinds %@, dezelfde kaarten";
-"binder.hero.noGuarantee" = "Geschatte waarden zonder garantie.";
 
-/* Blindtest Claude Runde 4 */
-"start.label.head.both" = "Kaarten en munten · %1$d stuks · %2$d mappen";
-"binder.label.head.cardsOnly" = "Alleen kaarten, zonder munten · %d kaarten";
-"value.total.cardsOnly" = "Waarde van de kaarten, zonder munten";
-"start.action.card" = "Kaart fotograferen";
-"start.action.coin" = "Munt fotograferen";
+/* sold */
+"sold.button" = "Echte verkopen bekijken";
+"sold.footnote" = "Opent eBay in de browser. De zoekwoorden, zoals naam en nummer, gaan naar eBay.";
 
-/* Blindtest Claude Runde 5 */
-"approx.short" = "ca. %@";
-"history.today" = "vandaag %@";
-"history.subset" = "%d kaarten met marktprijs, zonder schattingen – daarom minder dan de waarde hierboven";
-"start.condition.sub" = "Hoeken, randen en oppervlak controleren";
-"profile.app" = "App";
-/* Kern-Texte, die die App in ihrer Sprache zeigt (16.12.2026) */
-"core.trust.confidence.high" = "Vrij zeker";
-"core.trust.confidence.medium" = "Redelijk zeker";
-"core.trust.confidence.low" = "Onzeker";
+/* start */
+"start.empty" = "Fotografeer een kaart of munt. Je ziet welke editie het is, en alleen een prijs met bron.";
+"start.empty.title" = "Wat ligt er in jouw doos?";
+"start.free.few" = "Nog %d gratis herkenningen";
+"start.free.none" = "Gratis herkenningen op";
+"start.free.one" = "Nog %d gratis herkenning";
+"start.free.other" = "Nog %d gratis herkenningen";
+"start.noPrice" = "Nog geen prijs";
+"start.openCollection" = "Verzameling openen";
+"start.priced" = "%1$d van %2$d met prijs";
+"start.recent" = "Onlangs herkend";
+"start.scan" = "Kaart of munt fotograferen";
+"start.value" = "Je verzameling";
+
+/* storage */
+"storage.binder" = "Map";
+"storage.graded" = "Gegradeerd";
+"storage.sleeve" = "Sleeve";
+"storage.toploader" = "Toploader";
+
+/* tab */
+"tab.binder" = "Collectie";
+"tab.profile" = "Profiel";
+"tab.start" = "Start";
+"tab.value" = "Waarde";
+
+/* tag */
+"tag.open" = "open";
+"tag.unknown" = "onbekend";
+
+/* tier */
+"tier.bulk.tip" = "Los kost verzenden meer dan de kaart. Beter als partij verkopen.";
+"tier.medium.tip" = "Los blijft er na verzending en kosten weinig over. Met kaarten uit dezelfde set gaat het makkelijker.";
+"tier.valuable.tip" = "Los verkopen loont hier. Bescherm haar tot die tijd goed.";
+
+/* value */
+"value.badges" = "Badges";
+"value.badges.count" = "%1$d van %2$d";
+"value.byGame" = "Waarde per soort";
+"value.empty.body" = "Fotografeer je kaarten en munten. Hier zie je dan wat ze samen waard zijn.";
+"value.empty.title" = "Nog niets om op te tellen";
+"value.foreign.few" = "%d stuks in een andere valuta tellen niet mee.";
+"value.foreign.one" = "%d stuk in een andere valuta telt niet mee.";
+"value.foreign.other" = "%d stuks in een andere valuta tellen niet mee.";
+"value.roadmap" = "De weg van je verzameling";
+"value.sources" = "%1$d uit databases, %2$d door jou ingevuld";
+"value.trade.title" = "Te koop gemarkeerd";

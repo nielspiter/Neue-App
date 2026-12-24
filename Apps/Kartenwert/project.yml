@@ -36,7 +36,7 @@ targets:
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Valtago fotografiert deine Sammelkarte, um sie zu erkennen und Zustand und Wert zu schätzen."
+        NSCameraUsageDescription: "Valtago fotografiert deine Karten und Münzen, um sie zu bestimmen und ihren Zustand einzuschätzen."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

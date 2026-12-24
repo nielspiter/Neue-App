@@ -72,9 +72,78 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: AppLang.bundle.localizedString(forKey: key, value: nil, table: nil), locale: AppLang.locale, arguments: args)
 }
 
+/// Text mit Anzahl in der richtigen Form („1 Karte“, „2 Karten“; Polnisch hat drei Formen). Schlüssel: `<key>.one`, `.few`, `.other`.
+/// `count` bestimmt die Form; ohne weitere Angaben ist er auch der Platzhalter.
+func TN(_ key: String, _ count: Int, _ args: CVarArg...) -> String {
+    let format = AppLang.bundle.localizedString(forKey: "\(key).\(PluralForm.of(count, language: AppLang.current()))", value: nil, table: nil)
+    return String(format: format, locale: AppLang.locale, arguments: args.isEmpty ? [count] : args)
+}
+
+/// Zahlform je Sprache der App.
+enum PluralForm {
+    static func of(_ count: Int, language: String) -> String {
+        switch language {
+        case "fr": return abs(count) < 2 ? "one" : "other"
+        case "pl":
+            if count == 1 { return "one" }
+            let last = abs(count) % 10, lastTwo = abs(count) % 100
+            return (2...4).contains(last) && !(12...14).contains(lastTwo) ? "few" : "other"
+        default: return count == 1 ? "one" : "other"
+        }
+    }
+}
+
+/// Betrag in der Sprache der App.
+func money(_ value: Double, currency: String = "EUR", cents: Bool = false) -> String {
+    Money.format(value, currency: currency, cents: cents, locale: AppLang.locale)
+}
+
+/// Preis oder Summe: Cent nur, wenn es welche gibt und der Betrag klein ist („1,40 €“, „43 €“, „1.250 €“).
+func valueText(_ value: Double, currency: String = "EUR") -> String {
+    let hasCents = abs(value - value.rounded()) >= 0.005
+    return money(value, currency: currency, cents: hasCents && abs(value) < 100)
+}
+
+/// Datum in der Sprache der App, z. B. „24. Dez. 2026“.
+func dateText(_ date: Date) -> String {
+    date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale))
+}
+
+/// Beträge in Eingabefeldern: Anzeigen und Lesen passen immer zusammen, ohne Tausenderpunkt. Früher wurde „1.250“
+/// angezeigt und als 1,25 gelesen; das bloße Öffnen einer teuren Karte hat so ihren Preis überschrieben.
+enum AmountText {
+    static func string(_ value: Double, locale: Locale = AppLang.locale) -> String {
+        guard value > 0, value.isFinite else { return "" }
+        return value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(locale))
+    }
+
+    /// Liest „1250“, „1.250“, „1.250,50“, „1,250.50“, „12,5“. Leer oder unlesbar: `nil`.
+    static func parse(_ text: String, locale: Locale = AppLang.locale) -> Double? {
+        let allowed = text.filter { $0.isNumber || $0 == "." || $0 == "," }
+        guard allowed.contains(where: \.isNumber), !text.contains("-") else { return nil }
+        let dots = allowed.filter { $0 == "." }.count, commas = allowed.filter { $0 == "," }.count
+        let decimal: Character?
+        if dots > 0, commas > 0 {
+            decimal = allowed.last { $0 == "." || $0 == "," }
+        } else if dots + commas == 1 {
+            let mark: Character = dots == 1 ? "." : ","
+            let digitsAfter = allowed.split(separator: mark, omittingEmptySubsequences: false).last?.count ?? 0
+            let isLocalDecimal = String(mark) == (locale.decimalSeparator ?? ",")
+            // „1.250“ auf einem deutschen iPhone ist eintausendzweihundertfünfzig.
+            decimal = digitsAfter == 3 && !isLocalDecimal ? nil : mark
+        } else {
+            decimal = nil
+        }
+        let normalized = String(allowed.compactMap { character -> Character? in
+            if character == decimal { return "." }
+            return character == "." || character == "," ? nil : character
+        })
+        guard let value = Double(normalized), value.isFinite, value < 10_000_000 else { return nil }
+        return value
+    }
+}
+
 extension Double {
-    /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
-    var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppLang.locale)) }
     /// Eine Nachkommastelle, z. B. "72,5".
     var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AppLang.locale)) }
 }
