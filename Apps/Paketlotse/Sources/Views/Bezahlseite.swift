@@ -139,23 +139,25 @@ struct Bezahlseite: View {
             .padding(.horizontal, Mass.rand).frame(maxWidth: Mass.breiteste)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    kopf
-                    tarifListe(tarife, wahl: wahl).dynamicTypeSize(...DynamicTypeSize.accessibility2).padding(.top, 20)
+                    kopf.padding(.top, Mass.titelUnterKopf)
+                    tarifListe(tarife, wahl: wahl).dynamicTypeSize(...DynamicTypeSize.accessibility2).padding(.top, Mass.luecke)
                     // Sehr große Schrift: Was beim Kauf gilt, steht direkt unter den Preisen, damit unten nur der Knopf Platz braucht.
                     if gross, let wahl { klein(wahl.bedingungen()).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 12) }
-                    vergleich.padding(.top, 20)
+                    vergleich.padding(.top, Mass.luecke)
                     // Was ohne Plus geht, in einem Satz statt in Zeilen mit „ja“ auf beiden Seiten.
                     if let frei = core.paywall.freeNote {
-                        klein(frei).padding(.top, 16)
+                        klein(frei).padding(.top, Mass.knopf)
                     }
                     if let tag = wahl?.erinnerungsTag, zusage != .none {
                         // Zugesagt wird die Erinnerung nur, wenn sie auch kommen kann.
-                        klein(T(zusage == .sure ? "pay.reminder" : "pay.reminder.ask", tag)).padding(.top, 8)
+                        klein(T(zusage == .sure ? "pay.reminder" : "pay.reminder.ask", tag)).padding(.top, Mass.eng)
                     }
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 20) { verweise }
                         VStack(alignment: .leading, spacing: 0) { verweise }
                     }
+                    // Die Tippflächen sind 44 hoch, der Abstand zählt ab dem Text.
+                    .padding(.top, Mass.luecke - 13)
                 }
                 .padding(.horizontal, Mass.rand)
                 .padding(.bottom, 24)
@@ -177,40 +179,23 @@ struct Bezahlseite: View {
         Text(text).schrift(.klein).foregroundStyle(Palette.neben).fixedSize(horizontal: false, vertical: true)
     }
 
-    private var kopf: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if !gross, !Mass.niedrig {
-                HStack(alignment: .bottom, spacing: 12) {
-                    PaketBild(form: PaketForm(.breit), breite: 84, hoehe: 62)
-                    PaketBild(form: PaketForm(.hoch), breite: 56, hoehe: 62)
-                    PaketBild(form: PaketForm(.gleich, gespiegelt: true), breite: 66, hoehe: 62)
-                }
-                .padding(.top, 16)
-                .padding(.bottom, 16)
-            }
-            headline
-            if let satz = core.paywall.subheadline {
-                let hoechstens: DynamicTypeSize = Mass.niedrig ? .accessibility1 : .accessibility2
-                Text(satz).schrift(.neben).foregroundStyle(Palette.neben).dynamicTypeSize(...hoechstens)
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        // Damit der Jahrespreis auch bei größter Schrift ohne Rollen zu sehen ist.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-    }
-
-    /// Bei sehr großer Schrift fest 44, damit der Name größer bleibt als alles darunter.
+    /// Titel und Satz links, der Stapel rechts.
     @ViewBuilder
-    private var headline: some View {
-        Group {
-            if gross {
-                Text(core.paywall.headline).font(.system(size: 44, weight: .semibold)).tracking(-1.5)
-            } else {
-                Text(core.paywall.headline).schrift(.titel)
+    private var kopf: some View {
+        let titel = core.paywall.headline, satz = core.paywall.subheadline ?? ""
+        if gross {
+            VStack(alignment: .leading, spacing: 0) {
+                // Fest 44, damit der Name größer bleibt als alles darunter und der Jahrespreis ohne Rollen zu sehen ist.
+                Text(titel).font(.system(size: 44, weight: .semibold)).tracking(-1.5).foregroundStyle(Palette.text).accessibilityAddTraits(.isHeader)
+                Text(satz).schrift(.neben).foregroundStyle(Palette.neben)
             }
+            .dynamicTypeSize(...(Mass.niedrig ? DynamicTypeSize.accessibility1 : .accessibility2))
+            .fixedSize(horizontal: false, vertical: true)
+        } else {
+            Kopf(titel: titel, unter: satz, motiv: .stapel(3))
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
         }
-        .foregroundStyle(Palette.text)
-        .accessibilityAddTraits(.isHeader)
     }
 
     // MARK: Tarife
@@ -235,21 +220,29 @@ struct Bezahlseite: View {
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 120, alignment: .leading)
-        } else {
+        } else if gross {
             VStack(spacing: 0) {
                 ForEach(tarife) { tarif in
-                    Button { gewaehlt = tarif.id } label: { tarifZeile(tarif, an: tarif.id == wahl?.id) }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(tarif.id == wahl?.id ? .isSelected : [])
+                    tarifKnopf(tarif, wahl: wahl) { tarifZeileGross(tarif, an: tarif.id == wahl?.id) }
                 }
                 Linie()
+            }
+        } else {
+            HStack(alignment: .top, spacing: Mass.niedrig ? 12 : Mass.luecke) {
+                ForEach(tarife) { tarif in
+                    let letzter = tarif.id == tarife.last?.id && tarife.count > 1
+                    tarifKnopf(tarif, wahl: wahl) { tarifSpalte(tarif, an: tarif.id == wahl?.id) }
+                        .frame(maxWidth: letzter ? (Mass.niedrig ? 116 : 126) : .infinity, alignment: .leading)
+                }
             }
         }
     }
 
-    @ViewBuilder
-    private func tarifZeile(_ tarif: Tarif, an: Bool) -> some View {
-        if gross { tarifZeileGross(tarif, an: an) } else { tarifZeileNormal(tarif, an: an) }
+    private func tarifKnopf<V: View>(_ tarif: Tarif, wahl: Tarif?, @ViewBuilder _ inhalt: () -> V) -> some View {
+        let flaeche = inhalt()
+        return Button { gewaehlt = tarif.id } label: { flaeche }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(tarif.id == wahl?.id ? .isSelected : [])
     }
 
     /// Sehr große Schrift: Name, darunter Preis und Zeitraum in einer Zeile; der Kreis steht auf Höhe des Namens.
@@ -275,43 +268,48 @@ struct Bezahlseite: View {
         .contentShape(Rectangle())
     }
 
-    private func tarifZeileNormal(_ tarif: Tarif, an: Bool) -> some View {
-        HStack(alignment: .center, spacing: 14) {
-            Wahlkreis(an: an)
-            FlexRow {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(tarif.titel).schrift(an ? .stark : .zeile).foregroundStyle(Palette.text)
-                    if tarif.guenstiger, let monat = tarif.proMonat {
-                        Text(T("pay.perMonthValue", monat)).schrift(.neben).foregroundStyle(Palette.neben)
-                    }
-                }
-                FlexGap()
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text(tarif.preis).schrift(an ? .stark : .zeile).foregroundStyle(Palette.text)
-                    Text(T("pay.per", tarif.zeitraum)).schrift(.neben).foregroundStyle(Palette.neben)
-                }
+    /// Kreis und Name, der Betrag groß, darunter Zeitraum und Monatswert.
+    private func tarifSpalte(_ tarif: Tarif, an: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 10) {
+                Wahlkreis(an: an)
+                Text(tarif.titel).schrift(an ? .stark : .zeile).foregroundStyle(Palette.text).lineLimit(1)
+            }
+            Text(tarif.preis).font(.system(size: Stil.code.satz(stufe).groesse, weight: an ? .semibold : .regular)).tracking(-0.56)
+                .foregroundStyle(an ? Palette.text : Palette.neben)
+                .frame(minHeight: 36)
+                .padding(.top, Mass.eng)
+            Text(T("pay.per", tarif.zeitraum)).schrift(.neben).foregroundStyle(Palette.neben)
+            if tarif.guenstiger, let monat = tarif.proMonat {
+                Text(T("pay.perMonthValue", monat)).schrift(.neben).foregroundStyle(Palette.neben)
             }
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.vertical, 14)
-        .overlay(alignment: .top) { Linie() }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
     }
 
     // MARK: Gratis gegen Plus
 
+    /// Breite der rechten Spalte: 124, in Sprachen mit längerem Wort so viel wie nötig.
+    private var plusSpalte: CGFloat {
+        let woerter = core.paywall.benefits.compactMap(\.premiumValue).map { Stil.zeile.breite($0, stufe) }
+        return max(124, (woerter.max() ?? 0) + 16)
+    }
+
     private var vergleich: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let rechts = plusSpalte, mitte = max(56, Stil.klein.breite(T("pay.col.free"), stufe))
+        return VStack(alignment: .leading, spacing: 0) {
             if !gross {
                 HStack(spacing: 0) {
                     Spacer(minLength: 0)
-                    Text(T("pay.col.free")).fixedSize().frame(width: 56)
-                    Text(verbatim: "Plus").frame(width: 96, alignment: .trailing)
+                    Text(T("pay.col.free")).fixedSize().frame(width: mitte, alignment: .trailing)
+                    Text(verbatim: "Plus").frame(width: rechts, alignment: .trailing)
                 }
                 .schrift(.klein)
                 .foregroundStyle(Palette.neben)
-                .frame(minHeight: 24)
+                .frame(minHeight: 26)
                 .accessibilityHidden(true)
             }
             ForEach(core.paywall.benefits) { b in
@@ -329,20 +327,21 @@ struct Bezahlseite: View {
                         HStack(spacing: 0) {
                             Text(b.text)
                             Spacer(minLength: 8)
-                            Text(frei).foregroundStyle(Palette.neben).frame(width: 56)
-                            Text(plus).frame(width: 96, alignment: .trailing)
+                            Text(frei).foregroundStyle(Palette.neben).frame(width: mitte, alignment: .trailing)
+                            Text(plus).frame(width: rechts, alignment: .trailing)
                         }
                         .schrift(.zeile)
                         .foregroundStyle(Palette.text)
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, gross ? 14 : 8)
-                .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
+                .padding(.vertical, gross ? 14 : 0)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .overlay(alignment: .top) { Linie() }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel([b.text, gratis, mitPlus].joined(separator: ", "))
             }
+            Linie()
         }
     }
 
@@ -375,7 +374,7 @@ struct Bezahlseite: View {
             .buttonStyle(KnopfStil())
             .disabled(tarif == nil || kauft)
             .accessibilityIdentifier("buy")
-            if !gross, let tarif { klein(tarif.bedingungen()).multilineTextAlignment(.center) }
+            if !gross, let tarif { klein(tarif.bedingungen()).frame(maxWidth: .infinity, alignment: .leading) }
         }
         .padding(.horizontal, Mass.rand)
         .padding(.top, 12)

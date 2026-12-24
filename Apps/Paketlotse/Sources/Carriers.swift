@@ -178,10 +178,23 @@ enum Carriers {
         return out
     }
 
-    /// Zum Lesen in Vierergruppen: „1Z99 9AA1 0123 4567 84“. Gespeichert und kopiert wird immer ohne Leerzeichen.
-    static func grouped(_ number: String) -> String {
-        let signs = Array(normalize(number))
-        return stride(from: 0, to: signs.count, by: 4).map { String(signs[$0..<min($0 + 4, signs.count)]) }.joined(separator: " ")
+    /// Zum Lesen, überall gleich: UPS „1Z 999 AA1 01 2345 6784“, Weltpost „RR 123 456 785 DE“, alle anderen in Vierern.
+    /// Gespeichert, kopiert und verschickt wird immer ohne Leerzeichen.
+    static func grouped(_ number: String, dienst: String? = nil) -> String {
+        let signs = Array(normalize(number)), ganz = String(signs)
+        var teile: [Int] = []
+        if dienst == nil || dienst == ups.id, matches(ganz, #"^1Z[0-9A-Z]{8}[0-9]{8}$"#) {
+            teile = [2, 3, 3, 2, 4, 4]
+        } else if matches(ganz, #"^[A-Z]{2}[0-9]{9}[A-Z]{2}$"#) {
+            teile = [2, 3, 3, 3, 2]
+        }
+        var gruppen: [String] = [], stelle = 0
+        while stelle < signs.count {
+            let laenge = gruppen.count < teile.count ? teile[gruppen.count] : 4
+            gruppen.append(String(signs[stelle..<min(stelle + laenge, signs.count)]))
+            stelle += laenge
+        }
+        return gruppen.joined(separator: " ")
     }
 
     /// Länger ist keine Sendungsnummer, auch nicht mit Leerzeichen.

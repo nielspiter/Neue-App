@@ -1,76 +1,157 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import PhotoCore
 
-/// Retouren: oben das Geld, das noch kommt, darunter je Retoure Betrag, Laden und nächster Schritt.
+/// Retouren: oben die eine Sache, die als Nächstes zu tun ist, darunter je Retoure Laden, Betrag und Schritt mit ihrem Knopf.
 struct ReturnsView: View {
     @Environment(CoreServices.self) private var core
     @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var stufe
+    @Environment(\.accessibilityReduceMotion) private var ruhig
     @Query(sort: \ReturnCase.createdAt, order: .reverse) private var cases: [ReturnCase]
     @State private var editing: ReturnCase?
     @State private var fragt: ReturnCase?
     @State private var erledigteOffen = UserDefaults.standard.bool(forKey: "shotDone")
+    /// „Ich hab’s abgeschickt“ getippt: Das Band reißt, der Karton geht zu, dann erst gilt es.
+    @State private var gerissen = false
 
     private var gross: Bool { stufe.isAccessibilitySize }
 
     var body: some View {
-        let offen = RetourenKopf.reihenfolge(cases)
+        let oben = RetourenKopf.make(cases, now: nav.heute)
+        let weitere = RetourenKopf.reihenfolge(cases).filter { $0.uuid != oben.retoure?.uuid }
         let erledigt = cases.filter { $0.phase == .done }.sorted { ($0.refundedAt ?? .distantPast) > ($1.refundedAt ?? .distantPast) }
-        let mitBand = RetourenBand.traeger(cases, now: nav.heute)
-        // Ist nichts offen, steht auf der Seite schon der Knopf zum Eintragen: Das Plus wäre derselbe Weg noch einmal.
-        TabSeite(mitPlus: !offen.isEmpty) {
-            if offen.isEmpty, !gross { LeerBild(form: PaketForm(.breit), art: .leerOffen).padding(.top, 12) }
-            // Der Betrag beginnt auf derselben Höhe wie das Paket auf „Abholen“.
-            kopf.padding(.top, gross ? 16 : offen.isEmpty ? 0 : 2)
-            if offen.isEmpty {
-                Text(T("returns.empty.text")).schrift(.unterzeile).foregroundStyle(Palette.neben)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
-                Button(T("returns.add")) { nav.anlegen(shipments: [], returns: cases, plus: core.purchases.hasAccess) }
-                    .buttonStyle(KnopfStil()).padding(.top, 28)
-            } else {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(offen) { r in knopf(r) { ReturnRow(item: r, mitBand: r.uuid == mitBand) } }
+        TabSeite {
+            VStack(alignment: .leading, spacing: 0) {
+                oberes(oben)
+                if !weitere.isEmpty {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(weitere) { zeile($0) }
+                    }
+                    // 24 davor und danach; 12 davon bringen die Zeilen mit.
+                    .padding(.vertical, 12)
+                } else {
+                    Color.clear.frame(height: Mass.luecke)
                 }
-                .padding(.top, 18)
+                if let summe = RetourenKopf.summenZeile(cases, now: nav.heute) { summenZeile(summe) }
+                if !erledigt.isEmpty { erledigtes(erledigt) }
             }
-            if !erledigt.isEmpty { erledigtes(erledigt).padding(.top, offen.isEmpty ? 32 : 14) }
+            .padding(.top, Mass.titelOben)
         }
         .fullScreenCover(item: $editing) { ReturnEditor(existing: $0) }
         .confirmationDialog(T("returns.delete.confirm"), isPresented: Binding(get: { fragt != nil }, set: { if !$0 { fragt = nil } }),
                             titleVisibility: .visible, presenting: fragt) { r in
-            Button(T("action.delete"), role: .destructive) { loeschen(r) }
+            Button(T("action.delete"), role: .destructive) { nav.loeschen(r, in: context) }
         }
     }
 
-    /// Summe nur aus Abgeschicktem. VoiceOver liest alle drei Zeilen als eine.
-    private var kopf: some View {
-        let k = RetourenKopf.make(cases)
-        return VStack(alignment: .leading, spacing: 0) {
-            Getrennt(k.titel).foregroundStyle(Palette.text)
-            if !k.satz.isEmpty { Text(k.satz).schrift(.unterzeile).foregroundStyle(Palette.text) }
-            if !k.zusatz.isEmpty { Text(k.zusatz).schrift(.neben).foregroundStyle(Palette.neben) }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityIdentifier("returnsSum")
-    }
+    // MARK: Oben
 
-    private func knopf<V: View>(_ r: ReturnCase, @ViewBuilder _ inhalt: () -> V) -> some View {
-        let zeile = inhalt()
-        return Button { editing = r } label: { zeile }
-            .buttonStyle(.plain)
-            .contextMenu {
-                Button(role: .destructive) { fragt = r } label: { Label(T("action.delete"), systemImage: "trash") }
+    @ViewBuilder
+    private func oberes(_ oben: RetourenKopf) -> some View {
+        switch oben {
+        case .schicken(let r), .ohneFrist(let r): eine(r, knopf: T("returns.done.sent"), umriss: false) { schicken(r) }
+        // Verpasst oder überfällig: kein schwarzer Knopf, denn zuerst hilft nur der Laden.
+        case .verpasst(let r): eine(r, knopf: T("returns.done.sent"), umriss: true) { schicken(r) }
+        case .geldFehlt(let r): eine(r, knopf: T("returns.done.money"), umriss: true) { geld(r) }
+        case .summe(let betrag, let anzahl): summe(betrag, anzahl)
+        case .leer:
+            LeerSeite(titel: T("returns.empty.title"), satz: T("returns.empty.text"), knopf: T("returns.add"),
+                      motiv: .paket(PaketForm(.breit), art: .leer), kennung: "addReturn") {
+                nav.anlegen(shipments: [], returns: cases, plus: core.purchases.hasAccess)
             }
-            .accessibilityAction(named: T("action.delete")) { fragt = r }
+        }
     }
 
-    private func loeschen(_ r: ReturnCase) {
-        context.delete(r)
-        try? context.save()
+    private func eine(_ r: ReturnCase, knopf: String, umriss: Bool, _ erledigen: @escaping () -> Void) -> some View {
+        let schritt = RetourenSchritt(r, now: nav.heute)
+        let laeuft = r.phase == .toSend && FristBand.make(bis: r.returnBy, now: nav.heute) != nil
+        return VStack(alignment: .leading, spacing: gross ? 20 : Mass.luecke) {
+            VStack(alignment: .leading, spacing: gross ? 20 : Mass.luecke) {
+                kopf(r, schritt)
+                if gross {
+                    VStack(alignment: .leading, spacing: Mass.eng) {
+                        LageText(lage: schritt.lage).fixedSize(horizontal: false, vertical: true)
+                        if schritt.rat { Text(T("returns.advice")).schrift(.unterzeile).foregroundStyle(Palette.text) }
+                        if laeuft { FristGross(bis: r.returnBy, gerissen: gerissen) }
+                    }
+                } else if laeuft {
+                    FristGross(bis: r.returnBy, gerissen: gerissen)
+                }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { editing = r }
+            .modifier(RetourenMenue(loeschen: { fragt = r }))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(vorlesen(r, schritt))
+            .accessibilityAddTraits([.isHeader, .isButton])
+            .accessibilityAction { editing = r }
+            .accessibilityAction(named: T("action.delete")) { fragt = r }
+            .accessibilityIdentifier("returnsHeader")
+            KnopfZeile(knopf: knopf, umriss: umriss, gesperrt: gerissen, name: r.title, kennung: "returnDone", aendern: { editing = r }, erledigen: erledigen)
+        }
+        .id(r.uuid)
+        .transition(.opacity)
+    }
+
+    private func kopf(_ r: ReturnCase, _ schritt: RetourenSchritt) -> some View {
+        // Beim Abschicken geht der Karton schon zu, während das Band reißt.
+        let motiv: KopfMotiv = gerissen ? .paket(PaketForm(r.uuid)) : KopfMotiv(r)
+        return Group {
+            if gross {
+                Kopf(titel: r.title, unter: [r.shop, r.amountText].filter { !$0.isEmpty }.joined(separator: "\n"), motiv: nil)
+            } else {
+                Kopf(titel: r.title, lage: schritt.lage, unter: r.ladenUndBetrag, rat: schritt.rat, motiv: motiv, hoechstens: 3)
+            }
+        }
+    }
+
+    private func vorlesen(_ r: ReturnCase, _ schritt: RetourenSchritt) -> String {
+        var teile = [KopfWorte.satz(titel: r.title, lage: schritt.lage, unter: r.ladenUndBetrag, rat: schritt.rat)]
+        if r.phase == .toSend, case .laeuft(let tage) = Frist(r.returnBy, now: nav.heute) { teile.append(tage == 1 ? T("slip.day") : T("slip.days", tage)) }
+        if r.phase == .toSend, Frist(r.returnBy, now: nav.heute) == .letzterTag { teile.append(T("slip.today")) }
+        return teile.joined(separator: ", ")
+    }
+
+    /// Alles ist unterwegs zurück: das Geld, das noch kommt. Ohne einen einzigen Betrag die Zahl der offenen, nie eine Summe von null.
+    private func summe(_ betrag: Double, _ anzahl: Int) -> some View {
+        let titel = betrag > 0 ? betrag.money() : anzahl == 1 ? T("returns.open.one") : T("returns.open.many", anzahl)
+        let lage = Lage(text: T(betrag > 0 ? "returns.sum.row" : "returns.next.waiting"))
+        let offen = RetourenKopf.reihenfolge(cases)
+        return Kopf(titel: titel, lage: lage, motiv: offen.count == 1 ? offen.first.map { KopfMotiv($0) } : .stapel(anzahl))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(KopfWorte.satz(titel: titel, lage: lage))
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("returnsSum")
+    }
+
+    // MARK: Zeilen
+
+    private func zeile(_ r: ReturnCase) -> some View {
+        let schritt = RetourenSchritt(r, now: nav.heute).zeile
+        let schicken = r.phase == .toSend
+        return NebenZeile(name: r.title, knopf: T(schicken ? "returns.done.sent.short" : "returns.done.money"), frist: schritt.text,
+                          vorlesen: r.vorlesen(now: nav.heute), tippen: { editing = r }, erledigen: { schicken ? abgeschickt(r) : geld(r) }) {
+            Text(r.title.zahlBleibt).schrift(.text).foregroundStyle(Palette.text).lineLimit(gross ? nil : 2)
+            if !r.shop.isEmpty { Text(r.shop).schrift(.neben).foregroundStyle(Palette.neben) }
+            if !r.amountText.isEmpty { Text(r.amountText).schrift(.neben).foregroundStyle(Palette.neben) }
+            Text(schritt.text).schrift(schritt.ton == .warnt ? .nebenStark : .neben).foregroundStyle(LageText.farbe(schritt.ton))
+            if schicken { KleinesBand(bis: r.returnBy) }
+        }
+        .modifier(RetourenMenue(loeschen: { fragt = r }))
+        .accessibilityAction(named: T("action.delete")) { fragt = r }
+    }
+
+    private func summenZeile(_ summe: String) -> some View {
+        Zeile {
+            Text(T("returns.sum.row")).fixedSize(horizontal: false, vertical: true)
+            FlexGap()
+            Text(summe).fontWeight(.semibold)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("returnsPending")
     }
 
     private func erledigtes(_ liste: [ReturnCase]) -> some View {
@@ -89,53 +170,66 @@ struct ReturnsView: View {
             .accessibilityValue(T(erledigteOffen ? "state.open" : "state.closed"))
             .accessibilityIdentifier("returnsDone")
             if erledigteOffen {
-                ForEach(liste) { r in knopf(r) { ReturnRow(item: r) } }
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(liste) { erledigteZeile($0) }
+                }
+                // Acht unter der Überschrift; die Zeile bringt 12 mit.
+                .padding(.top, -4)
             }
         }
     }
-}
 
-/// Eine Retoure: Bild, Name und Betrag, Laden, nächster Schritt. Erledigte ohne Bild.
-struct ReturnRow: View {
-    let item: ReturnCase
-    /// Die nächste, die noch wegmuss: Ihre Frist zeigt das Klebeband.
-    var mitBand = false
-    @Environment(AppNav.self) private var nav
-    @Environment(\.dynamicTypeSize) private var stufe
-
-    private var gross: Bool { stufe.isAccessibilitySize }
-    private var fertig: Bool { item.phase == .done }
-
-    var body: some View {
-        let schritt = RetourenSchritt(item, now: nav.heute)
-        HStack(alignment: .center, spacing: 0) {
-            if !gross, !fertig { PaketBild(item).frame(width: 72, alignment: .leading) }
+    private func erledigteZeile(_ r: ReturnCase) -> some View {
+        Button { editing = r } label: {
             VStack(alignment: .leading, spacing: 0) {
-                FlexRow(alignment: .firstTextBaseline) {
-                    Getrennt(item.title, .text).foregroundStyle(Palette.text)
-                    FlexGap()
-                    // Halbfett ist genau, was oben in der Summe steht.
-                    if !item.amountText.isEmpty {
-                        Text(item.amountText).schrift(item.phase == .waitingRefund ? .stark : .zeile)
-                            .foregroundStyle(item.phase == .waitingRefund ? Palette.text : Palette.neben)
-                    }
-                }
-                if !item.shop.isEmpty { Text(item.shop).schrift(.neben).foregroundStyle(Palette.neben) }
-                if mitBand {
-                    AbholFrist(retoure: item)
-                } else {
-                    Text(schritt.text).schrift(schritt.stark ? .stark : fertig ? .neben : .zeile)
-                        .foregroundStyle(schritt.knapp ? Palette.knapp : fertig ? Palette.neben : Palette.text)
-                }
+                Text(r.title.zahlBleibt).schrift(.text).foregroundStyle(Palette.text)
+                if !r.ladenUndBetrag.isEmpty { Text(r.ladenUndBetrag).schrift(.neben).foregroundStyle(Palette.neben) }
+                Text(RetourenSchritt(r, now: nav.heute).zeile.text).schrift(.neben).foregroundStyle(Palette.neben)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
         }
-        // Vierzehn oben und unten: 28 Abstand zwischen den Zeilen, und die ganze Fläche lässt sich antippen.
-        .padding(.vertical, 14)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(item.vorlesen(now: nav.heute) + (mitBand ? ", " + RetourenBand.gesprochen(item, now: nav.heute) : ""))
+        .buttonStyle(.plain)
+        .accessibilityLabel(r.vorlesen(now: nav.heute))
+        .modifier(RetourenMenue(loeschen: { fragt = r }))
+        .accessibilityAction(named: T("action.delete")) { fragt = r }
+    }
+
+    // MARK: Erledigen
+
+    /// Der große Knopf: Das Band reißt, der offene Karton blendet zum geschlossenen.
+    private func schicken(_ r: ReturnCase) {
+        guard !gerissen else { return }
+        Task { @MainActor in
+            withAnimation(ruhig ? .easeInOut(duration: 0.2) : .easeIn(duration: 0.25)) { gerissen = true }
+            try? await Task.sleep(for: .milliseconds(350))
+            abgeschickt(r)
+            gerissen = false
+        }
+    }
+
+    private func abgeschickt(_ r: ReturnCase) {
+        Haptics.success()
+        withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { nav.abgeschickt(r, in: context) }
+    }
+
+    private func geld(_ r: ReturnCase) {
+        Haptics.success()
+        withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { nav.geldIstDa(r, in: context) }
+    }
+}
+
+/// Langes Drücken auf eine Retoure.
+private struct RetourenMenue: ViewModifier {
+    let loeschen: () -> Void
+
+    func body(content: Content) -> some View {
+        content.contextMenu {
+            Button(role: .destructive, action: loeschen) { Label(T("action.delete"), systemImage: "trash") }
+        }
     }
 }
 
@@ -144,11 +238,11 @@ struct ReturnEditor: View {
     let existing: ReturnCase?
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var stufe
-    @State private var title = ""
-    @State private var shop = ""
-    /// `-shotAmount` nur für Bildschirmfotos.
-    @State private var amount = UserDefaults.standard.string(forKey: "shotAmount") ?? ""
+    @Environment(AppNav.self) private var nav
+    /// `-shotAmount` nur für Bildschirmfotos: ein halb ausgefülltes Blatt mit diesem Betrag.
+    @State private var title = Foto.betrag == nil ? "" : T("demo.dress")
+    @State private var shop = Foto.betrag == nil ? "" : "Modehaus Lindner"
+    @State private var amount = Foto.betrag ?? ""
     /// Leer, bis der Nutzer einen Tag wählt: Eine Rücksendefrist wird nie angenommen.
     @State private var returnBy: Date?
     @State private var sent = false
@@ -160,6 +254,8 @@ struct ReturnEditor: View {
     @State private var form = PaketForm(.breit)
     @State private var fragtLoeschen = false
 
+    private enum Foto { static var betrag: String? { UserDefaults.standard.string(forKey: "shotAmount") } }
+
     private var ready: Bool { !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && MoneyInput.lesbar(amount) }
 
     var body: some View {
@@ -167,18 +263,15 @@ struct ReturnEditor: View {
             Kopfzeile(links: .schliessen) { dismiss() }.padding(.horizontal, Mass.rand)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if !stufe.isAccessibilitySize, !Mass.niedrig {
-                        PaketBild(form: form, art: sent ? .zu : .offen, breite: 150, hoehe: 96)
-                            .frame(width: 150, height: 96, alignment: .bottomLeading)
-                            .padding(.top, 8).padding(.bottom, 8)
-                    }
-                    Getrennt(T(existing == nil ? "returns.new" : "returns.edit")).foregroundStyle(Palette.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.top, 8).padding(.bottom, 24)
+                    kopf.padding(.top, Mass.titelUnterKopf).padding(.bottom, Mass.luecke)
                     felder
+                    Button(T("action.save"), action: save)
+                        .buttonStyle(KnopfStil())
+                        .disabled(!ready)
+                        .accessibilityIdentifier("saveReturn")
+                        .padding(.top, Mass.luecke)
                     if existing != nil {
-                        TextKnopf(T("action.delete"), farbe: Palette.neben) { fragtLoeschen = true }
+                        TextKnopf(T("action.delete")) { fragtLoeschen = true }
                             .accessibilityIdentifier("deleteReturn")
                             .padding(.top, 24)
                     }
@@ -189,13 +282,6 @@ struct ReturnEditor: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.interactively)
-            Button(T("action.save"), action: save)
-                .buttonStyle(KnopfStil())
-                .disabled(!ready)
-                .accessibilityIdentifier("saveReturn")
-                .modifier(BlattFuss())
-                .padding(.horizontal, Mass.rand)
-                .frame(maxWidth: Mass.breiteste)
         }
         .background(Palette.grund.ignoresSafeArea())
         .onAppear(perform: load)
@@ -207,29 +293,44 @@ struct ReturnEditor: View {
     private func loeschen() {
         guard let r = existing else { return }
         dismiss()
-        context.delete(r)
-        try? context.save()
+        nav.loeschen(r, in: context)
+    }
+
+    /// Bei einer bestehenden steht unter dem Titel, was los ist.
+    private var kopf: some View {
+        let titel = T(existing == nil ? "returns.new" : "returns.edit")
+        let lage = existing.map { RetourenSchritt($0, now: nav.heute).lage }
+        return Kopf(titel: titel.zweizeilig, lage: lage, motiv: .paket(form, art: sent ? .zu : .offen))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(KopfWorte.satz(titel: titel, lage: lage))
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Feldname links, bleibt immer stehen; der Wert rechts.
+    private func feld<V: View>(_ name: String, @ViewBuilder _ eingabe: () -> V) -> some View {
+        let wert = eingabe()
+        return Zeile {
+            Text(name).fixedSize(horizontal: false, vertical: true).layoutPriority(1).accessibilityHidden(true)
+            wert.modifier(RechtsImFeld()).accessibilityLabel(name)
+        }
     }
 
     @ViewBuilder
     private var felder: some View {
-        Zeile { ClearField(T("returns.field.title"), text: $title).accessibilityIdentifier("returnTitle") }
-        Zeile { ClearField(T("returns.field.shop"), text: $shop) }
-        Zeile {
-            Text(T("returns.field.amount")).accessibilityHidden(true)
-            TextField(T("returns.field.amount"), text: $amount, prompt: Text(MoneyInput.zero).foregroundStyle(Palette.neben))
-                .keyboardType(.decimalPad)
-                .modifier(RechtsImFeld())
-                .accessibilityIdentifier("returnAmount")
+        let lesbar = MoneyInput.lesbar(amount)
+        feld(T("returns.label.item")) { ClearField(T("returns.field.title"), text: $title, axis: .vertical).accessibilityIdentifier("returnTitle") }
+            .onChange(of: title) { _, neu in if neu.contains("\n") { title = neu.replacingOccurrences(of: "\n", with: "") } }
+        feld(T("returns.field.shop")) { ClearField(T("returns.placeholder.optional"), text: $shop, axis: .vertical).accessibilityIdentifier("returnShop") }
+            .onChange(of: shop) { _, neu in if neu.contains("\n") { shop = neu.replacingOccurrences(of: "\n", with: "") } }
+        feld(T("returns.field.amount")) {
+            ClearField(MoneyInput.zero, text: $amount).keyboardType(.decimalPad).accessibilityIdentifier("returnAmount")
         }
+        .overlay(alignment: .bottom) { if !lesbar { FehlerLinie() } }
+        // Der Wechsel zu „nicht lesbar“ wird angesagt: Sonst wäre „Speichern“ mit VoiceOver ohne Grund gesperrt.
+        .onChange(of: lesbar) { _, neu in if !neu { UIAccessibility.post(notification: .announcement, argument: betragHinweis) } }
         // Lieber fragen, als still nichts zu speichern: Der Betrag fehlte sonst in der Summe.
-        if !MoneyInput.lesbar(amount) {
-            Text(T("returns.amount.invalid", MoneyInput.text(49.95))).schrift(.neben).foregroundStyle(Palette.text)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, 14)
-                .accessibilityIdentifier("amountInvalid")
-        }
-        DatumZeile(titel: T("returns.step.by"), leer: T("returns.next.setDeadline"), tag: $returnBy)
+        if !lesbar { FehlerText(text: betragHinweis).padding(.top, Mass.eng).padding(.bottom, Mass.knopf).accessibilityIdentifier("amountInvalid") }
+        DatumZeile(titel: T("returns.step.by"), leer: T("pickup.setDeadline"), tag: $returnBy)
         if let returnBy, !sent, ReminderPlanner.returnDate(returnBy) == nil { note(T("remind.tooLate")) }
         SchalterZeile(T("returns.field.sent"), an: $sent.animation(.easeInOut(duration: 0.2)))
         if sent {
@@ -238,13 +339,16 @@ struct ReturnEditor: View {
                 sentAt = neu
                 refundBy = Ledger.defaultRefundBy(sentAt: neu)
             }), entfernbar: false)
-            Zeile { ClearField(T("returns.field.number"), text: $number).textInputAutocapitalization(.characters).autocorrectionDisabled() }
+            feld(T("add.number")) {
+                ClearField(T("returns.placeholder.optional"), text: $number).textInputAutocapitalization(.characters).autocorrectionDisabled()
+            }
             DatumZeile(titel: T("returns.field.refundBy"), leer: "", tag: Binding(get: { refundBy }, set: { if let neu = $0 { refundBy = neu } }), entfernbar: false)
             SchalterZeile(T("returns.field.refunded"), an: $refunded)
         }
-        Linie()
-        if sent { note(T("returns.footer")).padding(.top, 4) }
+        if sent { note(T("returns.footer")) }
     }
+
+    private var betragHinweis: String { T("returns.amount.invalid", MoneyInput.text(49.95)) }
 
     private func note(_ text: String) -> some View {
         Text(text).schrift(.klein).foregroundStyle(Palette.neben).fixedSize(horizontal: false, vertical: true).padding(.vertical, 8)
@@ -275,6 +379,8 @@ struct ReturnEditor: View {
         r.refundedAt = sent && refunded ? (r.refundedAt ?? .now) : nil
         r.number = Carriers.normalize(number)
         r.carrierID = Carriers.detect(r.number).first?.id ?? ""
+        // Ein älteres „Rückgängig“ dieser Retoure überschriebe die neuen Angaben.
+        nav.vergessen(r.uuid)
         if existing == nil { context.insert(r) }
         try? context.save()
         Haptics.success()

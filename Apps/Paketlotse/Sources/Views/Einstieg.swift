@@ -10,7 +10,7 @@ struct Einstieg: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 32) {
+            VStack(alignment: .leading, spacing: Mass.luecke) {
                 Getrennt(T("q.welcome.title")).foregroundStyle(Palette.text)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
@@ -21,7 +21,7 @@ struct Einstieg: View {
                 if gross { preis }
             }
             .padding(.horizontal, Mass.rand)
-            .padding(.top, 28)
+            .padding(.top, Mass.titelOben)
             .padding(.bottom, 24)
             .frame(maxWidth: Mass.breiteste, alignment: .leading)
             .frame(maxWidth: .infinity)
@@ -51,14 +51,14 @@ struct Einstieg: View {
                 if !Mass.niedrig {
                     PaketBild(form: PaketForm(.hoch), etikett: true, breite: 88, hoehe: 88)
                         .frame(height: 88, alignment: .bottomLeading)
-                        .padding(.bottom, 16)
+                        .padding(.bottom, Mass.luecke)
                 }
                 Text(T("demo.jacket")).schrift(.text).foregroundStyle(Palette.text)
                 Text(verbatim: "Packstation 127").schrift(.unterzeile).foregroundStyle(Palette.neben)
             }
-            GrosserCode(code: "482 913").padding(.top, stufe.isAccessibilitySize ? 0 : 20)
+            GrosserCode(code: "482 913").padding(.top, stufe.isAccessibilitySize ? 0 : Mass.luecke)
             if !stufe.isAccessibilitySize, let band = FristBand.make(bis: Calendar.current.date(byAdding: .day, value: 6, to: .now)) {
-                FristBandAnsicht(band: band).padding(.top, 16)
+                FristBandAnsicht(band: band).padding(.top, Mass.luecke)
             }
         }
     }

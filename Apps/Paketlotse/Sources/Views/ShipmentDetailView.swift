@@ -3,7 +3,7 @@ import SwiftData
 import UIKit
 import PhotoCore
 
-/// Eine Sendung: Bild und Name, Stand, der Weg zum Paketdienst, dann Nummer, erwarteter Tag, Verlauf und Notiz.
+/// Eine Sendung: Bild, Lage, nächster Schritt, Geschichte. Links in der Geschichte steht der Tag, wie auf dem Start.
 struct ShipmentDetailView: View {
     @Bindable var shipment: Shipment
     @Environment(AppNav.self) private var nav
@@ -15,25 +15,29 @@ struct ShipmentDetailView: View {
     @State private var confirmDelete = false
     @State private var copied = false
     @State private var abholung: Bearbeitung?
-    /// Ein Name, der getrennt dasteht, wird erst beim Antippen zum Feld: In einem Feld kann iOS nicht nach Silben trennen.
+    /// Der Name wird erst beim Antippen zum Feld: In einem Feld kann iOS weder nach Silben trennen noch neben dem Bild umbrechen.
     @State private var nameOffen = false
     @FocusState private var schreibtName: Bool
     @State private var notiz = false
+    @State private var tagOffen = false
 
     private var gross: Bool { stufe.isAccessibilitySize }
+    /// Ein erwarteter Tag gehört nur zu dem, was noch kommt.
+    private var kommtNoch: Bool { shipment.isOpen && !shipment.needsPickup }
 
     var body: some View {
         Unterseite {
             menue
         } inhalt: {
-            KopfBild(sendungen: [shipment])
-            name
-            if !unterzeile.isEmpty {
-                Text(unterzeile).schrift(.unterzeile).foregroundStyle(Palette.neben).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: gross && shipment.needsPickup ? 20 : Mass.luecke) {
+                kopf
+                if shipment.isOpen { wege }
+                verlauf
+                nummer
+                if dienstAlsZeile, let url = dienstSeite { dienstZeile(url) }
+                if !shipment.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { notizZeile }
             }
-            if shipment.needsPickup { liegtBereit } else { standZeile.padding(.top, 16) }
-            if shipment.isOpen { wege.padding(.top, shipment.needsPickup ? 28 : 24) }
-            angaben.padding(.top, shipment.isOpen ? 24 : 16)
+            .padding(.top, Mass.titelUnterKopf)
         }
         .confirmationDialog(T("delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("action.delete"), role: .destructive) {
@@ -43,53 +47,75 @@ struct ShipmentDetailView: View {
         }
         .sheet(item: $abholung) { PickupEditor(shipment: $0.sendung, mitCode: $0.code) }
         .sheet(isPresented: $notiz) { NotizBlatt(shipment: shipment) }
+        .sheet(isPresented: $tagOffen) { TagWaehler(titel: T("detail.expected"), tag: $shipment.expectedDate, entfernbar: true) }
         .onDisappear { try? context.save() }
     }
 
-    /// Der Name steht groß oben und lässt sich dort ändern; ohne Namen steht da, wie die Sendung sonst heißt.
+    // MARK: Kopf
+
+    /// Tippen auf den Namen ändert ihn, auf die Lagezeile den erwarteten Tag oder die Angaben zur Abholung.
     @ViewBuilder
-    private var name: some View {
-        let messen = Stil.titel.gemessen(stufe), breite = Mass.textBreite
-        let passt = shipment.displayTitle.components(separatedBy: " ").allSatisfy { ($0 as NSString).size(withAttributes: messen).width <= breite }
-        if passt || nameOffen || schreibtName {
-            nameFeld
-        } else {
-            Button { nameOffen = true } label: {
-                Getrennt(shipment.displayTitle).foregroundStyle(Palette.text).multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
+    private var kopf: some View {
+        let lage = shipment.lage(now: nav.heute), unter = unterzeile
+        if nameOffen || schreibtName {
+            VStack(alignment: .leading, spacing: Mass.eng) {
+                nameFeld
+                LageText(lage: lage)
             }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(.isHeader)
-            .accessibilityIdentifier("shipmentName")
+        } else {
+            // Bei sehr großer Schrift stehen Frist und Ort einer Abholung unter dem Code.
+            let unterCode = gross && shipment.needsPickup && !shipment.codeNoetig
+            Kopf(titel: shipment.displayTitle, lage: unterCode && !shipment.status.isException ? nil : lage, unter: unterCode ? "" : unter,
+                 motiv: KopfMotiv(shipment))
+                .environment(\.kopfTippen, KopfTippen(titel: { nameOffen = true }, lage: lageTippen))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(KopfWorte.satz(titel: shipment.displayTitle, lage: lage, unter: unter))
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityHint(lageTippen == nil ? "" : kommtNoch ? T("detail.expected") : T("pickup.edit"))
+                .accessibilityAction { nameOffen = true }
+                .accessibilityActions {
+                    if let lageTippen { Button(kommtNoch ? T("detail.expected") : T("pickup.edit"), action: lageTippen) }
+                }
+                .accessibilityIdentifier("shipmentName")
         }
     }
 
+    private var lageTippen: (() -> Void)? {
+        if kommtNoch { return { tagOffen = true } }
+        if shipment.needsPickup { return { abholung = Bearbeitung(sendung: shipment) } }
+        return nil
+    }
+
     private var nameFeld: some View {
-        TextField(T("add.name"), text: $shipment.title, prompt: Text(shipment.displayTitle).foregroundStyle(Palette.text), axis: .vertical)
+        TextField(T("add.name"), text: $shipment.title, prompt: Text(shipment.displayTitle).foregroundStyle(Palette.neben), axis: .vertical)
             .schrift(.titel)
             .foregroundStyle(Palette.text)
             .submitLabel(.done)
             .focused($schreibtName)
-            .onAppear { if nameOffen { schreibtName = true } }
+            .onAppear { schreibtName = true }
             .onChange(of: schreibtName) { _, an in if !an { nameOffen = false } }
             .onChange(of: shipment.title) { _, neu in
-                if neu.contains("\n") { shipment.title = neu.replacingOccurrences(of: "\n", with: "") }
+                if neu.contains("\n") {
+                    shipment.title = neu.replacingOccurrences(of: "\n", with: "")
+                    schreibtName = false
+                }
             }
-            .accessibilityAddTraits(.isHeader)
-            .accessibilityIdentifier("shipmentName")
+            .accessibilityIdentifier("shipmentNameField")
     }
 
-    /// „DHL · Packstation 127“. Bei sehr großer Schrift steht der Ort unter der Frist.
+    /// Der Ort einer Abholung. Der Dienst steht nur da, wenn ihn kein Knopf nennt, weil die Nummer fehlt.
     private var unterzeile: String {
-        [shipment.hasName ? shipment.carrier.displayName : "", shipment.needsPickup && !gross ? shipment.placeShort : ""]
-            .filter { !$0.isEmpty }.joined(separator: " · ")
+        let dienst = dienstSeite == nil && shipment.hasName ? shipment.carrier.displayName : ""
+        let ort = shipment.needsPickup ? shipment.abholUnterzeile(now: nav.heute) : ""
+        return [dienst, ort].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     /// Drei Punkte: was man selten braucht.
     private var menue: some View {
         Menu {
+            if kommtNoch {
+                Button { tagOffen = true } label: { Label(T("detail.expected"), systemImage: "calendar") }.accessibilityIdentifier("expected")
+            }
             if shipment.needsPickup {
                 Button { abholung = Bearbeitung(sendung: shipment) } label: { Label(T("pickup.edit"), systemImage: "pencil") }
                     .accessibilityIdentifier("editPickup")
@@ -113,59 +139,36 @@ struct ShipmentDetailView: View {
         .accessibilityIdentifier("more")
     }
 
-    // MARK: Stand
+    // MARK: Nächster Schritt
 
-    /// Liegt zur Abholung: Code und Klebeband wie auf „Abholen“ statt des Stands. Antippen öffnet „Angaben ändern“, wie der Eintrag im Menü.
-    private var liegtBereit: some View {
-        let ohneCode = shipment.codeText.isEmpty
-        let vorlesen = ([shipment.codeGesprochen] + shipment.fristGesprochen(now: nav.heute)).filter { !$0.isEmpty }
-        return VStack(alignment: .leading, spacing: 0) {
-            // Beim Nachbarn ohne Code und Frist gibt es hier nichts zu zeigen.
-            if !vorlesen.isEmpty {
-                Button { abholung = Bearbeitung(sendung: shipment, code: ohneCode) } label: { codeUndFrist(ohneCode: ohneCode) }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(vorlesen.joined(separator: ", "))
-                    .accessibilityHint(T("pickup.edit"))
-                    .accessibilityIdentifier("detailCode")
+    /// Genau ein gefüllter Knopf: Code eintragen, abgeholt, heute wieder in Zustellung oder der Weg zum Dienst.
+    @ViewBuilder
+    private var wege: some View {
+        if shipment.needsPickup {
+            AbholTeil(sendung: shipment, codeTippen: { abholung = Bearbeitung(sendung: shipment) },
+                      aendern: { abholung = Bearbeitung(sendung: shipment, code: $0) }, abholen: abgeholt)
+        } else if shipment.canRepeatDelivery(now: nav.heute) {
+            VStack(spacing: Mass.knopf) {
+                Button(T("detail.againToday")) { setze(.outForDelivery) }
+                    .buttonStyle(KnopfStil())
+                    .accessibilityIdentifier("againToday")
+                angekommen
             }
-            if shipment.pickupDeadline == nil { FristFehlt { abholung = Bearbeitung(sendung: shipment) }.padding(.top, 12) }
-            if gross { Text(shipment.placeShort).schrift(.unterzeile).foregroundStyle(Palette.neben).padding(.top, 4) }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, ohneCode || gross ? 16 : 20)
-    }
-
-    private func codeUndFrist(ohneCode: Bool) -> some View {
-        VStack(alignment: .leading, spacing: gross ? 4 : 12) {
-            if ohneCode || gross { CodeText(sendung: shipment) } else { GrosserCode(code: shipment.codeText) }
-            if shipment.pickupDeadline != nil { AbholFrist(sendung: shipment) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-    }
-
-    private var standZeile: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Zeile {
-                Text(T("detail.status"))
-                FlexGap()
-                Menu {
-                    Picker(T("detail.status"), selection: stand) {
-                        if !ShipmentStatus.selectable.contains(shipment.status) { Text(T(shipment.status.titleKey)).tag(shipment.status) }
-                        ForEach(ShipmentStatus.selectable) { Text(T($0.titleKey)).tag($0) }
-                    }
-                } label: {
-                    WahlWert(text: shipment.standText(now: nav.heute), stil: .stark, farbe: shipment.status.isException ? Palette.problem : Palette.text)
+        } else {
+            if let url = dienstSeite {
+                VStack(alignment: .leading, spacing: Mass.eng) {
+                    Button(dienstTitel) { openURL(url) }.buttonStyle(KnopfStil()).accessibilityIdentifier("openCarrier")
+                    // Die Nummer steht in der Adresse der Seite. Die Zwischenablage bleibt unberührt, kopiert wird nur auf Tippen (Nummer-Zeile).
+                    Text(dienstHinweis).schrift(.klein).foregroundStyle(Palette.neben).fixedSize(horizontal: false, vertical: true)
                 }
-                .accessibilityLabel(T("detail.status"))
-                .accessibilityValue(shipment.standText(now: nav.heute) + ", " + herkunft)
-                .accessibilityIdentifier("status")
             }
-            Text(herkunft).schrift(.neben).foregroundStyle(Palette.neben).fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
+            angekommen
         }
     }
 
-    private var herkunft: String { T(shipment.events.last?.source == .carrier ? "source.carrier" : "source.user") }
+    private var angekommen: some View {
+        Button(T("detail.arrived")) { setze(.delivered) }.buttonStyle(UmrissStil()).accessibilityIdentifier("arrived")
+    }
 
     private var stand: Binding<ShipmentStatus> {
         Binding(get: { shipment.status }, set: { neu in
@@ -180,7 +183,7 @@ struct ShipmentDetailView: View {
         withAnimation(ruhig ? .easeInOut(duration: 0.2) : .easeOut(duration: 0.3)) {
             if neu == .delivered {
                 Haptics.success()
-                nav.angekommen(shipment, text: T("status.delivered"), in: context)
+                nav.angekommen(shipment, in: context)
             } else {
                 Haptics.tap()
                 nav.waehleStand(neu, fuer: shipment, in: context)
@@ -188,114 +191,79 @@ struct ShipmentDetailView: View {
         }
     }
 
-    // MARK: Knöpfe
-
-    /// Genau ein gefüllter Knopf: Code eintragen, Abgeholt, Heute wieder in Zustellung oder der Weg zum Dienst. Darunter höchstens eine zweite Aktion.
-    private var wege: some View {
-        VStack(spacing: 0) {
-            if shipment.needsPickup {
-                if shipment.codeNoetig {
-                    Button(T("pickup.enterCode")) { abholung = Bearbeitung(sendung: shipment, code: true) }
-                        .buttonStyle(KnopfStil())
-                        .accessibilityIdentifier("detailEnterCode")
-                    Button(T("pickup.done"), action: abgeholt).buttonStyle(UmrissStil()).padding(.top, 12).accessibilityIdentifier("detailPickedUp")
-                } else {
-                    Button(T("pickup.done"), action: abgeholt)
-                        .buttonStyle(KnopfStil())
-                        .accessibilityIdentifier("detailPickedUp")
-                }
-            } else if shipment.canRepeatDelivery(now: nav.heute) {
-                Button(T("detail.againToday")) { setze(.outForDelivery) }
-                    .buttonStyle(KnopfStil())
-                    .accessibilityIdentifier("againToday")
-                angekommen.padding(.top, 12)
-            } else {
-                if let url = dienstSeite {
-                    Button(dienstTitel) { openURL(url) }.buttonStyle(KnopfStil())
-                    // Die Nummer steht in der Adresse der Seite. Die Zwischenablage bleibt unberührt, kopiert wird nur auf Tippen (Nummer-Zeile).
-                    Text(dienstHinweis).schrift(.klein).foregroundStyle(Palette.neben)
-                        .multilineTextAlignment(gross ? .leading : .center).fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: gross ? .leading : .center)
-                        .padding(.top, 8)
-                }
-                angekommen.padding(.top, 16)
-            }
-        }
-    }
-
-    private var angekommen: some View {
-        Button(T("detail.arrived")) { setze(.delivered) }.buttonStyle(UmrissStil()).accessibilityIdentifier("arrived")
-    }
-
-    private var dienstSeite: URL? { shipment.dienstSeite }
-    private var dienstTitel: String { T("detail.open", shipment.carrier.displayName) }
-    private var dienstHinweis: String { T("detail.open.footer", shipment.carrier.displayName) }
-    /// Ist der Weg zum Dienst nicht der Hauptknopf, steht er als Zeile unter der Nummer.
-    private var dienstAlsZeile: Bool { !shipment.isOpen || shipment.needsPickup || shipment.canRepeatDelivery(now: nav.heute) }
-
-    private func dienstZeile(_ url: URL) -> some View {
-        Button { openURL(url) } label: {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(dienstTitel).schrift(.zeile).foregroundStyle(Palette.text)
-                    Text(dienstHinweis).schrift(.klein).foregroundStyle(Palette.neben)
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                Pfeil()
-            }
-            .padding(.vertical, 12)
-            .overlay(alignment: .top) { Linie() }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("openCarrier")
-    }
-
     private func abgeholt() {
         withAnimation(.easeInOut(duration: 0.2)) {
             Haptics.success()
-            nav.angekommen(shipment, text: T("pickup.done"), in: context)
+            nav.angekommen(shipment, in: context)
         }
     }
 
-    // MARK: Angaben
+    // MARK: Geschichte
 
-    private var angaben: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if shipment.needsPickup { standZeile.padding(.bottom, 16) }
-            nummer
-            if dienstAlsZeile, let url = dienstSeite { dienstZeile(url) }
-            if shipment.isOpen, !shipment.needsPickup {
-                DatumZeile(titel: T("detail.expected"), leer: T("detail.addExpected"), tag: $shipment.expectedDate)
+    /// Oben der jetzige Stand, tippbar; darunter was davor war, neueste zuerst.
+    private var verlauf: some View {
+        VStack(alignment: .leading, spacing: gross ? Mass.luecke : Mass.knopf) {
+            jetzt
+            ForEach(shipment.frueher) { VerlaufZeile(eintrag: $0) }
+        }
+    }
+
+    private var herkunft: String { T(aktuell?.source == .carrier ? "source.carrier" : "source.user") }
+
+    /// Der Eintrag zum jetzigen Stand. Fehlt er in alten Daten, steht der Stand ohne Tag da.
+    private var aktuell: TrackEvent? { shipment.events.last.flatMap { $0.status == shipment.status ? $0 : nil } }
+
+    private var jetzt: some View {
+        let tag = aktuell.map { VerlaufTag(tag: $0.date) }
+        let wann = tag?.text(now: nav.heute) ?? "", uhrzeit = aktuell?.date.uhrzeit ?? "", name = T(shipment.status.titleKey)
+        return SpaltenZeile(links: wann, kurz: tag?.kurz(now: nav.heute)) {
+            VStack(alignment: .leading, spacing: 0) {
+                FlexRow(alignment: .firstTextBaseline) {
+                    Menu {
+                        Picker(T("detail.status"), selection: stand) {
+                            if !ShipmentStatus.selectable.contains(shipment.status) { Text(name).tag(shipment.status) }
+                            ForEach(ShipmentStatus.selectable) { Text(T($0.titleKey)).tag($0) }
+                        }
+                    } label: {
+                        WahlWert(text: name, stil: .stark, farbe: shipment.status.isException ? Palette.problem : Palette.text, links: true)
+                    }
+                    // Tippfläche 44, Abstände zählen ab dem Text.
+                    .padding(.vertical, -11)
+                    .accessibilityLabel(T("detail.status"))
+                    .accessibilityValue([name, wann, uhrzeit, herkunft, notizJetzt].filter { !$0.isEmpty }.joined(separator: ", "))
+                    .accessibilityIdentifier("status")
+                    FlexGap()
+                    ZeitText(text: uhrzeit)
+                }
+                Text([herkunft, notizJetzt].filter { !$0.isEmpty }.joined(separator: " · ")).schrift(.neben).foregroundStyle(Palette.neben)
+                    .fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
             }
-            verlauf
-            if !shipment.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { notizZeile }
         }
     }
+
+    private var notizJetzt: String { aktuell?.note ?? "" }
 
     /// Tippen kopiert die Nummer, ohne Leerzeichen.
     private var nummer: some View {
-        // Zwanzig Ziffern passen auf dem schmalen iPhone nur etwas kleiner in eine Zeile.
-        let eng = !gross && Mass.textBreite < 340 && shipment.number.count > 18
+        let text = copied ? T("detail.copied") : Carriers.grouped(shipment.number, dienst: shipment.carrierID)
         return Button {
             UIPasteboard.general.string = shipment.number
             Haptics.tick()
             copied = true
         } label: {
-            Zeile {
-                Text(T("detail.numberShort"))
-                FlexGap()
-                HStack(spacing: 8) {
-                    Text(copied ? T("detail.copied") : Carriers.grouped(shipment.number)).schrift(eng ? .neben : .zeile)
-                        .multilineTextAlignment(gross ? .leading : .trailing)
+            SpaltenZeile(links: T("detail.numberShort")) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(text).font(.system(size: nummerGroesse(text))).foregroundStyle(Palette.text).multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
                     Zeichen(name: copied ? "checkmark" : "square.on.square", groesse: 15).foregroundStyle(Palette.neben)
                 }
             }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .padding(.vertical, gross ? 0 : -11)
         .accessibilityLabel(T("detail.numberShort"))
         .accessibilityValue(copied ? T("detail.copied") : shipment.number.map { String($0) }.joined(separator: " "))
         .accessibilityIdentifier("number")
@@ -306,69 +274,85 @@ struct ShipmentDetailView: View {
         }
     }
 
-    /// Was vor dem aktuellen Stand war, neueste zuerst. Bei Zugestelltem zuerst der Tag der Zustellung, wie im Archiv.
-    @ViewBuilder
-    private var verlauf: some View {
-        let liste = shipment.frueher
-        let zugestellt = shipment.isOpen ? nil : shipment.zugestelltAm
-        if !liste.isEmpty || zugestellt != nil {
-            VStack(alignment: .leading, spacing: 0) {
-                if let zugestellt { zugestelltZeile(zugestellt) }
-                ForEach(Array(liste.enumerated()), id: \.element.id) { i, eintrag in
-                    VerlaufZeile(eintrag: eintrag).frame(minHeight: i == 0 && zugestellt == nil ? 52 : 28)
+    /// 17, und erst wenn die Nummer damit nicht in die Zeile passt, 15 oder weniger.
+    private func nummerGroesse(_ text: String) -> CGFloat {
+        let voll = Stil.zeile.satz(stufe).groesse
+        guard !gross else { return voll }
+        let platz = Mass.textBreite - Mass.spalte - 8 - 20
+        for g in [voll, voll - 2, voll - 3, voll - 4] {
+            if (text as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: g)]).width <= platz { return g }
+        }
+        return voll - 2
+    }
+
+    private var dienstSeite: URL? { shipment.dienstSeite }
+    private var dienstTitel: String { T("detail.open", shipment.carrier.displayName) }
+    private var dienstHinweis: String { T("detail.open.footer", shipment.carrier.displayName) }
+    /// Ist der Weg zum Dienst nicht der Hauptknopf, steht er als Zeile unter der Nummer.
+    private var dienstAlsZeile: Bool { !shipment.isOpen || shipment.needsPickup || shipment.canRepeatDelivery(now: nav.heute) }
+
+    private func dienstZeile(_ url: URL) -> some View {
+        Button { openURL(url) } label: {
+            SpaltenZeile(links: "") {
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(dienstTitel).schrift(.zeile).foregroundStyle(Palette.text)
+                        Text(dienstHinweis).schrift(.klein).foregroundStyle(Palette.neben)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Pfeil()
                 }
             }
-            .padding(.bottom, 12)
-            .overlay(alignment: .top) { Linie() }
-        }
-    }
-
-    private func zugestelltZeile(_ tag: Date) -> some View {
-        FlexRow(alignment: .firstTextBaseline) {
-            Text(T("status.delivered")).schrift(.zeile)
-            FlexGap()
-            Text(tag.shortDay).schrift(.unterzeile)
-        }
-        .foregroundStyle(Palette.text)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(minHeight: 52)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("status.delivered") + ", " + tag.fullDay)
-        .accessibilityIdentifier("deliveredOn")
-    }
-
-    private var notizZeile: some View {
-        Button { notiz = true } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("detail.note")).schrift(.zeile).foregroundStyle(Palette.text)
-                Text(shipment.note).schrift(.neben).foregroundStyle(Palette.neben).multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .top) { Linie() }
-            .contentShape(Rectangle())
+            .contentShape(Rectangle().inset(by: -4))
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("openCarrier")
+    }
+
+    /// Steht ohne Beschriftung da; Tippen ändert sie.
+    private var notizZeile: some View {
+        Button { notiz = true } label: {
+            Text(shipment.note).schrift(.zeile).foregroundStyle(Palette.text).multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle().inset(by: -11))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("detail.note") + ", " + shipment.note)
+        .accessibilityIdentifier("note")
     }
 }
 
-/// Ein früherer Stand mit seiner Zeit. Kommt er vom Dienst, steht es dabei.
+/// Uhrzeit im Verlauf, gleich breite Ziffern, damit die Spalte steht.
+private struct ZeitText: View {
+    let text: String
+
+    var body: some View {
+        if !text.isEmpty { Text(text).monospacedDigit().schrift(.neben).foregroundStyle(Palette.neben).lineLimit(1).fixedSize().accessibilityHidden(true) }
+    }
+}
+
+/// Ein früherer Stand mit seinem Tag und seiner Uhrzeit. Kommt er vom Dienst, steht es klein darunter.
 private struct VerlaufZeile: View {
     let eintrag: TrackEvent
     @Environment(AppNav.self) private var nav
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            FlexRow(alignment: .firstTextBaseline) {
-                Text(T(eintrag.status.titleKey)).schrift(.zeile).foregroundStyle(Palette.text)
-                FlexGap()
-                Text(eintrag.date.dayAndTime(now: nav.heute)).schrift(.unterzeile).foregroundStyle(Palette.neben)
+        let tag = VerlaufTag(tag: eintrag.date), wann = tag.text(now: nav.heute), name = T(eintrag.status.titleKey)
+        SpaltenZeile(links: wann, kurz: tag.kurz(now: nav.heute)) {
+            VStack(alignment: .leading, spacing: 0) {
+                FlexRow(alignment: .firstTextBaseline) {
+                    Text(name).schrift(.zeile).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
+                    FlexGap()
+                    ZeitText(text: eintrag.date.uhrzeit)
+                }
+                if !zusatz.isEmpty { Text(zusatz).schrift(.klein).foregroundStyle(Palette.neben).fixedSize(horizontal: false, vertical: true) }
             }
-            if !zusatz.isEmpty { Text(zusatz).schrift(.klein).foregroundStyle(Palette.neben) }
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([wann, eintrag.date.uhrzeit, name, zusatz].filter { !$0.isEmpty }.joined(separator: ", "))
     }
 
     private var zusatz: String {
@@ -398,7 +382,7 @@ private struct NotizBlatt: View {
                     ClearField(T("detail.note"), text: $text, axis: .vertical).schrift(.zeile).focused($schreibt)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 8)
+                .padding(.top, Mass.eng)
             }
             .scrollBounceBehavior(.basedOnSize)
             Button(T("action.save")) {

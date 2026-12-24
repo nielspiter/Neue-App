@@ -32,7 +32,7 @@
 
 "add.title" = "Add shipment";
 "add.scan" = "Scan label";
-"add.scan.footer" = "Tap the tracking number or the barcode. The camera image is not saved.";
+"add.scan.footer" = "The image is not saved.";
 "add.number" = "Tracking number";
 "add.detected" = "%@ detected";
 "add.carrier.ambiguous" = "This number matches several carriers. Which one is it?";
@@ -44,7 +44,6 @@
 "detail.open.footer" = "Only the number goes to %@.";
 "detail.copied" = "Number copied";
 "detail.expected" = "Expected on";
-"detail.addExpected" = "Add day";
 "detail.carrier" = "Carrier";
 "detail.note" = "Note";
 
@@ -57,7 +56,6 @@
 "pickup.empty.text" = "Is a parcel ready? Select it and enter the code.";
 "pickup.edit" = "Edit details";
 "pickup.overdue" = "Deadline passed (%@)";
-"pickup.done" = "Picked up";
 
 "returns.done" = "Done (%d)";
 "returns.add" = "Add a return";
@@ -70,7 +68,6 @@
 "returns.field.shop" = "Shop";
 "returns.field.amount" = "Amount in euros";
 "returns.field.sent" = "Already sent";
-"returns.field.number" = "Tracking number (optional)";
 "returns.field.refundBy" = "Refund expected by";
 "returns.field.refunded" = "Money has arrived";
 "returns.footer" = "If you don’t enter the shop’s deadline, the app assumes 14 days after sending. This is an estimate, not legal advice.";
@@ -84,7 +81,6 @@
 "me.datasheet.footer" = "No account, no ads. Your shipments are only stored in this app on this iPhone.";
 "settings.language" = "Language";
 "settings.language.system" = "Same as iPhone";
-"settings.reminders" = "Reminders";
 "settings.appearance" = "Appearance";
 "settings.appearance.system" = "Same as iPhone";
 "settings.appearance.light" = "Light";
@@ -124,17 +120,14 @@
 "head.none" = "Nothing on the way";
 "ticket.until" = "until %@";
 "returns.next.send" = "Send back by %@";
-"returns.next.sendLate" = "Deadline missed, ask the shop";
-"returns.next.refund" = "Money expected by %@";
-"returns.next.refundLate" = "Money overdue, ask the shop";
 "returns.next.setDeadline" = "Add return deadline";
 "status.attempted" = "Delivery attempted";
 "status.delayed" = "Delayed";
-"me.plan.free" = "A slot frees up as soon as a shipment is delivered.";
-"settings.remind.expected" = "Delivery day";
-"settings.remind.pickup" = "Pickup deadline (day before)";
-"settings.remind.returnBy" = "Return deadline (2 days before)";
-"settings.remind.refund" = "Check refund";
+"me.plan.free" = "Each delivery frees up a slot.";
+"settings.remind.expected" = "on delivery day";
+"settings.remind.pickup" = "the day before the pickup deadline";
+"settings.remind.returnBy" = "2 days before the return deadline";
+"settings.remind.refund" = "when money should be back";
 "add.carrier.maybe" = "Could be this carrier. Please confirm:";
 "add.scan.denied" = "Pakuno is not allowed to use the camera. Turn it on in Settings or paste the number.";
 "add.scan.settings" = "Open settings";
@@ -186,13 +179,10 @@
 "slip.days" = "%d days left";
 "slip.day" = "1 day left";
 "slip.today" = "Last day today";
-"returns.sum.pending" = "still coming back";
 "returns.done.on" = "Money back on %@";
 "returns.next.waiting" = "Waiting for the money";
 "remind.pickup.today" = "Today is the last pickup day (%@).";
 "remind.tooLate" = "It is too late for a reminder before this deadline.";
-"me.count.shipments" = "Active shipments";
-"me.count.returns" = "Open returns";
 "q.welcome.line" = "Plus all parcels and returns in one list. Up to 5 open parcels free, no account.";
 "detail.againToday" = "Out for delivery again today";
 "returns.new" = "New return";
@@ -212,7 +202,6 @@
 "start.open.one" = "1 parcel open";
 "start.open.many" = "%d parcels open";
 "start.overdue" = "Overdue";
-"start.overdue.check" = "check status";
 "start.archive" = "Delivered (%d)";
 "detail.status" = "Status";
 "detail.arrived" = "It has arrived";
@@ -225,11 +214,8 @@
 "add.rescan" = "Scan again";
 "add.carrier.change" = "Choose another carrier";
 "add.carrier.which" = "Which carrier?";
-"returns.sum.for.one" = "for %@, already sent back";
-"returns.sum.for.many" = "for %d returns, already sent back";
 "returns.open.one" = "1 return open";
 "returns.open.many" = "%d returns open";
-"returns.open.notSent" = "not sent back yet";
 "pay.unlimited" = "unlimited";
 "demo.floorlamp" = "Floor lamp";
 "demo.headphones" = "Headphones";
@@ -256,18 +242,47 @@
 "returns.delete.confirm" = "Delete this return?";
 "state.open" = "expanded";
 "state.closed" = "collapsed";
-"me.plan.value" = "%d of %d";
 "pickup.choose" = "Select parcel";
 "q.welcome.short" = "All parcels and returns in one list.";
 "pay.renews" = "Renews automatically. Cancel up to 24 hours before it ends.";
 "detail.since" = "%1$@ since %2$@";
 "me.plan.over" = "You can add new shipments again once fewer than %d are active.";
 "pickup.empty.none" = "Is a parcel ready? Add it and enter the code.";
-"add.notFound" = "No tracking number found.";
+"add.notFound" = "That is not a tracking number.";
 "undo.join" = " ";
-"start.expand" = "Show all";
-"start.collapse" = "Collapse";
 "start.openShipment" = "View shipment";
-"returns.amount.invalid" = "The app can’t read this amount. Write it like this: %@";
+"returns.amount.invalid" = "Please write it like this: %@";
 "sheet.local.4" = "If you back up your iPhone with iCloud or a computer, the data is also in that backup.";
 "pickup.address.short" = "Address";
+
+/* Oberfläche „Aushang“ */
+"start.when.check" = "Check";
+"returns.refund.by" = "Money by %@";
+"pickup.done.long" = "I picked it up";
+"pickup.done.short" = "Picked it up";
+"returns.done.sent.short" = "Sent it back";
+"returns.done.sent" = "I sent it back";
+"returns.done.money" = "Money received";
+"action.change" = "Edit";
+"undo.pickedUp" = "%@ picked up";
+"undo.sent" = "%@ sent back";
+"undo.money" = "Money for %@ received";
+"returns.lage.missed" = "Deadline missed on %@";
+"returns.lage.moneyLate" = "Money overdue since %@";
+"returns.advice" = "Ask the shop.";
+"returns.sum.row" = "Still to come back";
+"start.when.new" = "New";
+"detail.comes" = "Arriving %@";
+"detail.comes.on" = "Arriving %@";
+"detail.delivered.on" = "Delivered on %@";
+"add.scan.title" = "Hold the label in the frame";
+"add.scan.auto" = "The number is read automatically. If not, tap it in the image.";
+"add.paste.none" = "There is no tracking number on the clipboard.";
+"returns.label.item" = "Item";
+"returns.placeholder.optional" = "Optional";
+"me.lage.shipments" = "%1$d of %2$d shipments open";
+"me.lage.returns" = "%1$d of %2$d returns open.";
+"settings.remind.me" = "Remind me";
+"action.named" = "%1$@, %2$@";
+"me.lage.shipments.one" = "%1$d of %2$d shipments open";
+"me.lage.returns.one" = "%1$d of %2$d returns open.";

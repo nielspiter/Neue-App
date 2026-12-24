@@ -253,9 +253,11 @@ enum MoneyInput {
     static func value(_ text: String) -> Double? {
         let ohneWaehrung = text.replacingOccurrences(of: "EUR", with: "", options: .caseInsensitive).replacingOccurrences(of: "€", with: "")
         // Schmale und feste Leerzeichen (Frankreich, Polen, Österreich) und Hochkommas (Schweiz) trennen Tausender.
-        let t = String(ohneWaehrung.trimmingCharacters(in: .whitespacesAndNewlines).map { (z: Character) -> Character in
-            z.isWhitespace || z == "'" || z == "’" ? " " : z
+        var t = String(ohneWaehrung.trimmingCharacters(in: .whitespacesAndNewlines).map { (z: Character) -> Character in
+            z.isWhitespace || z == "'" || z == "’" || z == "´" ? " " : z
         })
+        // „49,-“ und „49.–“ auf Preisschildern: keine Cent.
+        for ende in [",-", ",–", ".-", ".–"] where t.hasSuffix(ende) { t = String(t.dropLast(ende.count)) }
         guard !t.isEmpty, t.allSatisfy({ "0123456789., ".contains($0) }) else { return nil }
 
         var ganz = t, bruch = ""
@@ -263,13 +265,14 @@ enum MoneyInput {
             ganz = String(t[..<stelle])
             bruch = String(t[t.index(after: stelle)...])
         }
-        guard bruch.allSatisfy(\.isNumber), let ziffern = ohneTausender(ganz), !(ziffern + bruch).isEmpty else { return nil }
+        guard bruch.count <= 2, bruch.allSatisfy(\.isNumber), let ziffern = ohneTausender(ganz), !(ziffern + bruch).isEmpty else { return nil }
         guard let v = Double("0" + ziffern + "." + bruch + "0"), v < 1_000_000 else { return nil }
         return v
     }
 
     /// Wo die Nachkommastellen beginnen. Kommen Punkt und Komma vor, ist es das letzte Zeichen; steht nur eines da, zählt es bei genau
-    /// drei Ziffern dahinter als Tausender („1.299“, „1,299“), außer nach einer Null („0,125“).
+    /// drei Ziffern dahinter als Tausender („1.299“, „1,299“), außer nach einer Null. Mehr als zwei Nachkommastellen sind kein Betrag
+    /// („0,125“, „1.29900“): Da fehlt ein Komma, und das soll niemand raten.
     private static func dezimalstelle(_ t: String) -> String.Index? {
         guard let letztes = t.lastIndex(where: { $0 == "." || $0 == "," }) else { return nil }
         let gleiche = t.filter { $0 == t[letztes] }.count

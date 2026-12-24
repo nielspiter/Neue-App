@@ -3,6 +3,7 @@
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 Zeiten: Uhr des Containers (die Steuerung schreibt teils etwa eine Stunde später).
 
+- 2026-12-24 · Zugang 1 · Auftrag „Runde 10: Oberfläche ‚Aushang‘ nach Entwurf C6“ · Ergebnis: ein Kopf mit einem Paket auf jeder Seite, Abholcode aus sechs Ziffern in zwei Zeilen über die ganze Breite, Startliste mit dem Wann links, Knöpfe „Hab’s abgeholt“, „Hab’s abgeschickt“ und „Geld ist da“ direkt in den Zeilen, Verlauf mit Tagen links, Bezahlseite mit Abos nebeneinander.
 - 2026-12-23 · Zugang 1 · Auftrag „Runde 6: Funktions- und Design-Nachprüfung“ · Ergebnis: Fristen springen um Mitternacht um, Klebeband wird von Tag zu Tag kürzer, ohne Code heißt der Hauptknopf „Code eintragen“, Code auf dem Start groß, lange Namen werden getrennt statt verkleinert, Dienst zum Ankreuzen, kürzere Bezahlseite, Test-Erinnerung zwei Tage vor Ende.
 - 2026-12-23 · Zugang 1 · Auftrag „neue Oberfläche nach Entwurf B3“ · Ergebnis: Oberfläche „Pakete“ gebaut (gezeichnete Pakete, Klebeband als Frist, drei Reiter, „Ich“ über das Personen-Symbol, Archiv, Rückgängig); keine angenommenen Fristen mehr, die Zwischenablage ändert sich nur noch beim Tippen auf die Nummer; neues App-Symbol, das alte liegt in `store/altes-symbol/`.
 - 2026-12-18 13:15 Wien · Konto 1 · (Schritt) App-Eintrag „Pakuno: Paketverfolgung“ bei Apple vorhanden → TestFlight-Lauf 50284901147: Upload erfolgreich, Build 256.

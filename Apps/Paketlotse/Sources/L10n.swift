@@ -62,8 +62,10 @@ extension Date {
             .replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
-    /// Mit ganzem Wochentag, z. B. „Dienstag, 29. Dez.“.
-    var longDay: String { formatted(.dateTime.weekday(.wide).day().month(.abbreviated).locale(AppLang.locale)) }
+    /// Ohne Wochentag, wenn die Spalte schmal ist: „29. Dez.“.
+    var dayMonth: String {
+        formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
+    }
 
     /// Alles ausgeschrieben, für VoiceOver und den Kopf der Startseite: „Dienstag, 29. Dezember“.
     var fullDay: String { formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)) }
@@ -71,12 +73,8 @@ extension Date {
     /// Mit Jahr und ohne Abkürzung, also ohne Punkt am Ende: „30. Dezember 2026“.
     var ganzesDatum: String { formatted(Date.FormatStyle(date: .long, time: .omitted).locale(AppLang.locale)) }
 
-    /// Zeitpunkt im Verlauf: „heute, 9:05“, „gestern, 18:40“, sonst „Mo. 21. Dez., 9:05“.
-    func dayAndTime(now: Date = .now) -> String {
-        let days = Ledger.daysUntil(self, from: now)
-        let day = days == 0 ? T("day.today") : days == -1 ? T("day.yesterday") : shortDay
-        return day + ", " + formatted(.dateTime.hour().minute().locale(AppLang.locale))
-    }
+    /// Uhrzeit im Verlauf: „9:05“.
+    var uhrzeit: String { formatted(.dateTime.hour().minute().locale(AppLang.locale)) }
 }
 
 extension Carrier {

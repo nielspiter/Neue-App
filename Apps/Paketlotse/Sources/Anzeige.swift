@@ -17,11 +17,11 @@ enum Frist: Equatable {
         self = tage < 0 ? .vorbei : tage == 0 ? .letzterTag : .laeuft(tage)
     }
 
-    /// Null bis drei Tage oder schon vorbei: Der Fristtext wechselt die Farbe.
+    /// Null bis zwei Tage oder schon vorbei: Der Fristtext wechselt die Farbe.
     var knapp: Bool {
         switch self {
         case .keine: return false
-        case .laeuft(let tage): return tage <= 3
+        case .laeuft(let tage): return tage <= 2
         case .letzterTag, .vorbei: return true
         }
     }
@@ -32,8 +32,8 @@ struct FristBand: Equatable {
     /// Mehr Felder sind nicht mehr zu zählen, dann gibt es kein Band.
     static let meiste = 14
     let tage: [Date]
-    /// Bis sieben Tage steht unter jedem Feld sein Tag, darüber nur unter dem ersten und dem letzten.
-    var jederTagBeschriftet: Bool { tage.count <= 7 }
+    /// Bis acht Tage steht unter jedem Feld sein Tag, darüber nur unter dem ersten und dem letzten.
+    var jederTagBeschriftet: Bool { tage.count <= 8 }
 
     /// Ein Tag ist immer gleich lang: ein Siebtel der Zeile, höchstens 52. Je weniger Tage bleiben, desto kürzer ist das Band.
     /// Erst mehr als sieben Tage teilen sich die ganze Zeile.
@@ -43,6 +43,15 @@ struct FristBand: Equatable {
 
     /// So lang ist ein Tag in einer Zeile dieser Breite.
     func feldBreite(in breite: CGFloat) -> CGFloat { min(breite, breiteste) / CGFloat(plaetze) }
+
+    /// Kleines Band in Zeilen: nur bis sieben Tage, jeder Tag gleich lang. Längere Fristen hätten keins, das Datum genügt.
+    static let kleinHoechstens = 7
+    static let kleinesFeld: CGFloat = 12
+
+    static func kleineFelder(bis: Date?, now: Date = .now, calendar: Calendar = .current) -> Int? {
+        guard let band = make(bis: bis, now: now, calendar: calendar), band.tage.count <= kleinHoechstens else { return nil }
+        return band.tage.count
+    }
 
     /// „Mi“, „We“, „mer“: kurz genug für ein Feld auf dem schmalsten iPhone.
     static func tagName(_ tag: Date, locale: Locale) -> String {
@@ -81,49 +90,82 @@ struct ProblemSchritt: Equatable {
     let seite: URL?
 }
 
-/// Klebeband der Rücksendefrist: ein Siebtel je Tag, heute mitgezählt, ab sieben Tagen die volle Breite. Eigene Regel, anders als bei
-/// Abholungen: Bei Retouren sind lange Fristen üblich, gezeigt wird nur, wann es knapp wird.
-enum RetourenBand {
-    static let felder = 7
+/// Eine Angabe zur Lage: „Abholen bis Mi. 30. Dez.“, „Überfällig seit Di. 22. Dez.“. Nur sie trägt eine Farbe.
+struct Lage: Equatable {
+    enum Ton { case normal, knapp, warnt }
 
-    /// Belegte Felder. `nil`: kein Band, weil abgeschickt, abgelaufen oder ohne Frist.
-    static func belegt(_ r: ReturnCase, now: Date = .now, calendar: Calendar = .current) -> Int? {
-        guard r.phase == .toSend, let bis = r.returnBy else { return nil }
-        let rest = Ledger.daysUntil(bis, from: now, calendar: calendar)
-        return rest < 0 ? nil : min(felder, rest + 1)
-    }
+    let text: String
+    /// Der Tag darin, so wie er im Text steht. Leer, wenn keiner genannt ist.
+    var datum = ""
+    var ton = Ton.normal
+    /// Haken dahinter: nur bei wirklich Erledigtem.
+    var haken = false
 
-    /// Nur eine Retoure trägt das Band: die nächste, die noch rechtzeitig wegkann.
-    static func traeger(_ alle: [ReturnCase], now: Date = .now) -> UUID? {
-        RetourenKopf.reihenfolge(alle).first { belegt($0, now: now) != nil }?.uuid
-    }
-
-    /// Was das Band zeigt, zum Vorlesen: „Noch 7 Tage“.
-    static func gesprochen(_ r: ReturnCase, now: Date = .now) -> String {
-        switch Frist(r.returnBy, now: now) {
-        case .laeuft(let tage): return tage == 1 ? T("slip.day") : T("slip.days", tage)
-        case .letzterTag: return T("slip.today")
-        case .keine, .vorbei: return ""
-        }
+    /// Zwei Zeilen, wenn eine nicht reicht: Das Datum bleibt mit seinem „bis“, „seit“ oder „am“ zusammen. Im Französischen ist das
+    /// Wort davor schon lang („jusqu’au“), dort beginnt die zweite Zeile mit dem Datum.
+    func mitUmbruch(_ sprache: String = AppLang.current) -> String {
+        guard !datum.isEmpty, let stelle = text.range(of: datum) else { return text }
+        let davor = text[..<stelle.lowerBound].trimmingCharacters(in: .whitespaces), rest = String(text[stelle.lowerBound...])
+        guard !davor.isEmpty else { return text }
+        let woerter = davor.components(separatedBy: " ")
+        // „hasta el“ und „desde el“ gehören zusammen.
+        let mit = woerter.last == "el" ? 2 : 1
+        guard sprache != "fr", woerter.count > mit else { return davor + "\n" + rest }
+        return woerter.dropLast(mit).joined(separator: " ") + "\n" + (woerter.suffix(mit) + [rest]).joined(separator: " ")
     }
 }
 
-/// Zusatz hinter dem Dienst. Nur das Wort selbst bekommt eine Farbe, nie die ganze Zeile.
-struct Zusatz: Equatable {
-    enum Ton { case normal, warnt, knapp }
-    let wort: String
-    var rest = ""
-    var ton = Ton.normal
+/// Linkes Wort einer Zeile auf dem Start: wann etwas kommt oder was damit ist.
+enum Wann: Hashable {
+    case heute, abholen, klaeren, morgen, tag(Date), unterwegs, neu
 
-    var ganz: String { rest.isEmpty ? wort : wort + ", " + rest }
+    var text: String {
+        switch self {
+        case .heute: return T("day.today").grossAmAnfang
+        case .abholen: return T("tab.pickup")
+        case .klaeren: return T("start.when.check")
+        case .morgen: return T("day.tomorrow").grossAmAnfang
+        case .tag(let tag): return tag.shortDay
+        case .unterwegs: return T("status.inTransit")
+        case .neu: return T("start.when.new")
+        }
+    }
+
+    /// Kürzer, wenn die Spalte nicht reicht: „29. Dez.“.
+    var kurz: String? {
+        if case .tag(let tag) = self { return tag.dayMonth }
+        return nil
+    }
 }
 
 extension String {
+    /// Für den Anfang einer Zeile: „heute“ → „Heute“.
+    var grossAmAnfang: String { self.prefix(1).uppercased() + self.dropFirst() }
+
+    /// Titel in zwei Zeilen: Umbruch nach dem ersten Doppelpunkt („Heute:“), sonst nach dem ersten Wort.
+    var zweizeilig: String {
+        if let stelle = range(of: ": ") { return replacingCharacters(in: stelle, with: ":\n") }
+        guard let stelle = firstIndex(of: " ") else { return self }
+        return String(self[..<stelle]) + "\n" + String(self[index(after: stelle)...])
+    }
+
+    /// Umbruch nur nach einem Doppelpunkt, sonst wie es passt.
+    var nachDoppelpunkt: String { range(of: ": ").map { replacingCharacters(in: $0, with: ":\n") } ?? self }
+
+    /// Eine Zahl bleibt beim Wort davor: „Größe 38“, „Lindenstraße 4“.
+    var zahlBleibt: String { replacingOccurrences(of: "(?<=[^\\s:]) (?=[0-9]{1,3}(?![0-9]))", with: "\u{00A0}", options: .regularExpression) }
+
     /// Für die Mitte eines Satzes: „In Zustellung“ → „in Zustellung“.
     var kleinAmAnfang: String { self.prefix(1).lowercased() + self.dropFirst() }
 }
 
 extension Shipment {
+    /// Sechs reine Ziffern, ohne ein anderes Zeichen: Nur dann stehen auf „Abholen“ zwei Zeilen zu je drei, sonst sähe es aus wie zwei Nummern.
+    var codeInZweiZeilen: Bool {
+        let zeichen = pickupCode.filter { !$0.isWhitespace }
+        return zeichen.count == 6 && zeichen.allSatisfy { "0123456789".contains($0) }
+    }
+
     /// Abholcode zum Vorzeigen: sechs Ziffern als 3 + 3, sonst wie eingegeben. Leer = nichts eingetragen.
     var codeText: String {
         let code = pickupCode.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -155,6 +197,9 @@ extension Shipment {
     /// Zum Anzeigen: Die Hausnummer bleibt bei der Straße („Lindenstraße 4“ bricht nie vor der 4).
     var placeText: String { placeLine.replacingOccurrences(of: " (?=[0-9])", with: "\u{00A0}", options: .regularExpression) }
 
+    /// Kurzer Ort wie in einer Zeile, mit derselben Regel für Nummern.
+    var placeShortText: String { placeShort.replacingOccurrences(of: " (?=[0-9])", with: "\u{00A0}", options: .regularExpression) }
+
     /// Für eine Zeile: Adresse bis zum ersten Komma, sonst die Art des Orts.
     var placeShort: String {
         let anfang = pickupAddress.split(separator: ",").first.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) } ?? ""
@@ -162,39 +207,72 @@ extension Shipment {
     }
 
     /// Frist für eine Zeile: „bis Di. 29. Dez.“, am letzten Tag und danach in Worten. `nil` = kein Tag eingetragen.
-    func fristKurz(now: Date = .now) -> Zusatz? {
+    func fristKurz(now: Date = .now) -> Lage? { frist("ticket.until", now: now) }
+
+    /// Frist im Kopf: „Abholen bis Di. 29. Dez.“. `nil`, solange niemand einen Tag eingetragen hat.
+    func fristSatz(now: Date = .now) -> Lage? { frist("pickup.by", now: now) }
+
+    private func frist(_ schluessel: String, now: Date) -> Lage? {
         guard let tag = pickupDeadline else { return nil }
         let frist = Frist(tag, now: now)
-        let ton: Zusatz.Ton = frist.knapp ? .knapp : .normal
         switch frist {
         case .keine: return nil
-        case .laeuft: return Zusatz(wort: T("ticket.until", tag.shortDay), ton: ton)
-        case .letzterTag: return Zusatz(wort: T("slip.today"), ton: ton)
-        case .vorbei: return Zusatz(wort: T("pickup.overdue", tag.shortDay), ton: ton)
+        case .laeuft: return Lage(text: T(schluessel, tag.shortDay), datum: tag.shortDay, ton: frist.knapp ? .knapp : .normal)
+        case .letzterTag: return Lage(text: T("slip.today"), ton: .knapp)
+        case .vorbei: return Lage(text: T("pickup.overdue", tag.shortDay), ton: .warnt)
         }
     }
 
-    /// Fristsatz über dem Klebeband. `nil`, solange niemand einen Tag eingetragen hat.
-    func fristSatz(kurz: Bool = false, now: Date = .now) -> String? {
-        guard let tag = pickupDeadline else { return nil }
-        switch Frist(tag, now: now) {
-        case .keine: return nil
-        case .laeuft: return T("pickup.by", kurz ? tag.shortDay : tag.longDay)
-        case .letzterTag: return T("slip.today")
-        case .vorbei: return T("pickup.overdue", tag.shortDay)
+    /// Lagezeile einer Abholung. Fehlt der Code, ist das die Lage; `kurz` = auf dem Start, dort sagt schon der Titel „abholen“.
+    func abholLage(kurz: Bool = false, now: Date = .now) -> Lage {
+        if codeNoetig { return Lage(text: T("ticket.noCode")) }
+        guard let frist = kurz ? fristKurz(now: now) : fristSatz(now: now) else { return Lage(text: T("status.pickupReady")) }
+        return Lage(text: frist.text.grossAmAnfang, datum: frist.datum, ton: frist.ton)
+    }
+
+    /// Unterzeile einer Abholung: der Ort, davor die Frist, wenn die Lagezeile schon „Code fehlt“ sagt.
+    func abholUnterzeile(kurz: Bool = false, now: Date = .now) -> String {
+        let ort = kurz ? placeShortText : placeText
+        guard codeNoetig, let frist = fristSatz(now: now) else { return ort }
+        return frist.text + "\n" + ort
+    }
+
+    /// Links in der Liste des Starts.
+    func wann(now: Date = .now) -> Wann {
+        switch Ledger.group(of: self, now: now) {
+        case .today: return .heute
+        case .pickup: return .abholen
+        case .problem, .overdue: return .klaeren
+        case .onTheWay:
+            if let tag = expectedDate { return Ledger.daysUntil(tag, from: now) == 1 ? .morgen : .tag(tag) }
+            return status == .added ? .neu : .unterwegs
         }
     }
 
-    /// Zusatz auf dem Start: Ausnahme, sonst morgen, sonst der Tag, sonst der Stand. Ohne Tag steht nie „kein Termin“ da.
-    func zusatz(now: Date = .now) -> Zusatz {
-        if status.isException { return Zusatz(wort: T(status.titleKey), ton: .warnt) }
-        if Ledger.group(of: self, now: now) == .overdue { return Zusatz(wort: T("start.overdue"), rest: T("start.overdue.check"), ton: .warnt) }
-        if let tag = expectedDate {
-            let tage = Ledger.daysUntil(tag, from: now)
-            if tage == 1 { return Zusatz(wort: T("day.tomorrow")) }
-            if tage > 1 { return Zusatz(wort: tag.shortDay) }
+    /// „Problem“, „Verzögert“, „Zustellversuch“ oder „Überfällig“; leer, wenn nichts zu klären ist.
+    func ausnahmeWort(now: Date = .now) -> String {
+        if status.isException { return T(status.titleKey) }
+        return isOpen && Ledger.group(of: self, now: now) == .overdue ? T("start.overdue") : ""
+    }
+
+    /// Lagezeile der Einzelansicht und des Starts bei einem Problem. Rot nennt nur die Tatsache mit ihrem Tag, nie einen Rat.
+    func lage(now: Date = .now) -> Lage {
+        if !isOpen {
+            guard let tag = zugestelltAm else { return Lage(text: T("status.delivered")) }
+            return Lage(text: T("detail.delivered.on", tag.shortDay), datum: tag.shortDay)
         }
-        return Zusatz(wort: T(status.titleKey).kleinAmAnfang)
+        let ausnahme = ausnahmeWort(now: now)
+        if !ausnahme.isEmpty {
+            let seit = ausnahmeSeit.shortDay
+            return Lage(text: T("detail.since", ausnahme, seit), datum: seit, ton: .warnt)
+        }
+        if needsPickup { return abholLage(now: now) }
+        switch wann(now: now) {
+        case .heute: return Lage(text: T("detail.comes", T("day.today")))
+        case .morgen: return Lage(text: T("detail.comes", T("day.tomorrow")))
+        case .tag(let tag): return Lage(text: T("detail.comes.on", tag.shortDay), datum: tag.shortDay)
+        default: return Lage(text: T(status.titleKey))
+        }
     }
 
     /// Seite des Dienstes zu dieser Nummer. `nil` ohne Nummer: Dann gäbe es dort nichts zu sehen.
@@ -207,11 +285,11 @@ extension Shipment {
         return ProblemSchritt(titel: T("detail.open", carrier.displayName), seite: seite)
     }
 
-    /// Eine Zeile als ein Satz für VoiceOver: „Kinderbett, Hermes, Problem“.
+    /// Eine Zeile als ein Satz für VoiceOver, das Wort links gehört dazu: „Klären, Kinderbett, Hermes, Problem“.
     func vorlesen(now: Date = .now) -> String {
-        if Ledger.group(of: self, now: now) == .pickup { return vorlesenAbholung(now: now) }
-        let teile: [String] = [displayTitle, hasName ? carrier.displayName : "", zusatz(now: now).ganz]
-        return teile.filter { !$0.isEmpty }.joined(separator: ", ")
+        let wann = self.wann(now: now)
+        if wann == .abholen { return wann.text + ", " + vorlesenAbholung(now: now) }
+        return [wann.text, displayTitle, hasName ? carrier.displayName : "", ausnahmeWort(now: now)].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     /// „Winterjacke, Code 4 8 2 9 1 3, Packstation 127, Lindenstraße 4, Abholen bis Dienstag, 29. Dezember, Noch 6 Tage“.
@@ -228,13 +306,6 @@ extension Shipment {
         case .letzterTag: return [T("slip.today")]
         case .vorbei: return [T("pickup.overdue", tag.fullDay)]
         }
-    }
-
-    /// Stand in der Einzelansicht. Lässt er sich für heute erneut eintragen, steht dabei, seit wann er gilt: „In Zustellung seit gestern“.
-    func standText(now: Date = .now) -> String {
-        let name = T(status.titleKey)
-        guard canRepeatDelivery(now: now), let seit = events.last(where: { $0.status == status })?.date else { return name }
-        return T("detail.since", name, Ledger.daysUntil(seit, from: now) == -1 ? T("day.yesterday") : seit.shortDay)
     }
 
     /// Seit wann eine Ausnahme besteht: der letzte Eintrag, bei verstrichenem Termin der Termin.
@@ -284,6 +355,22 @@ extension Ledger {
     }
 }
 
+/// Verlauf in der Sprache des Starts: links der Tag, rechts was war.
+struct VerlaufTag {
+    let tag: Date
+
+    /// „Heute“, „Gestern“, „Di. 22. Dez.“.
+    func text(now: Date = .now) -> String {
+        switch Ledger.daysUntil(tag, from: now) {
+        case 0: return T("day.today").grossAmAnfang
+        case -1: return T("day.yesterday").grossAmAnfang
+        default: return tag.shortDay
+        }
+    }
+
+    func kurz(now: Date = .now) -> String? { (-1...0).contains(Ledger.daysUntil(tag, from: now)) ? nil : tag.dayMonth }
+}
+
 /// Der eine Blickfang der Startseite. Er gehört genau einer Sache.
 enum StartKopf: Equatable {
     case heute([Shipment])
@@ -291,11 +378,6 @@ enum StartKopf: Equatable {
     case ausnahme(Shipment)
     case offen(Int)
     case leer
-
-    /// Mehrere Pakete heute als ein Satz: „Heute: 3 Pakete, Laufschuhe, Druckerpapier, Teekanne“.
-    static func vorlesenHeute(_ liste: [Shipment]) -> String {
-        ([T("start.today.many", liste.count)] + liste.map(\.displayTitle)).joined(separator: ", ")
-    }
 }
 
 extension Ledger {
@@ -348,23 +430,78 @@ struct StartInhalt: Equatable {
     }
 }
 
-/// Kopf der Retouren: Geld, das noch kommt, sonst die Zahl der offenen.
-struct RetourenKopf: Equatable {
-    let titel: String
-    var satz = ""
-    var zusatz = ""
+/// Eine Gruppe der Startliste. `weitere`: So viele Abholungen stehen nur unter „Abholen“.
+struct StartGruppe: Equatable, Identifiable {
+    let wann: Wann
+    let sendungen: [Shipment]
+    var weitere = 0
+    var id: Wann { wann }
+}
 
-    static func make(_ alle: [ReturnCase]) -> RetourenKopf {
-        let offen = alle.filter { $0.phase != .done }
-        let geschickt = offen.filter { $0.phase == .waitingRefund }
-        let summe = Ledger.refundPendingSum(alle)
-        if summe > 0 {
-            return RetourenKopf(titel: summe.money(), satz: T("returns.sum.pending"),
-                                zusatz: geschickt.count == 1 ? T("returns.sum.for.one", geschickt[0].title) : T("returns.sum.for.many", geschickt.count))
+extension StartInhalt {
+    /// Feste Folge: Heute (nur bei mehreren) · Abholen · Klären · Morgen · je Tag · Unterwegs · Neu.
+    func gruppen(now: Date = .now) -> [StartGruppe] {
+        var alle: [StartGruppe] = []
+        if case .heute(let liste) = kopf, liste.count > 1 { alle.append(StartGruppe(wann: .heute, sendungen: liste)) }
+        if abholung != nil || weitereAbholungen > 0 {
+            alle.append(StartGruppe(wann: .abholen, sendungen: abholung.map { [$0] } ?? [], weitere: weitereAbholungen))
         }
-        if offen.isEmpty { return RetourenKopf(titel: T("returns.empty.title")) }
-        return RetourenKopf(titel: offen.count == 1 ? T("returns.open.one") : T("returns.open.many", offen.count),
-                            satz: geschickt.isEmpty ? T("returns.open.notSent") : geschickt.count == offen.count ? T("returns.next.waiting") : "")
+        if !ausnahmen.isEmpty { alle.append(StartGruppe(wann: .klaeren, sendungen: ausnahmen)) }
+        // Schon nach Tag geordnet: Gleiche Tage stehen hintereinander.
+        var offen = unterwegs
+        while let erste = offen.first {
+            let wann = erste.wann(now: now)
+            func gleich(_ s: Shipment) -> Bool {
+                if case .tag(let a) = wann, case .tag(let b) = s.wann(now: now) { return Ledger.daysUntil(a, from: b) == 0 }
+                return s.wann(now: now) == wann
+            }
+            let gruppe = offen.filter(gleich)
+            offen.removeAll { s in gruppe.contains { $0.uuid == s.uuid } }
+            alle.append(StartGruppe(wann: wann, sendungen: gruppe))
+        }
+        // „Neu“ ist nur eingetragen und steht darum ganz unten, auch wenn es jünger ist.
+        return alle.filter { $0.wann != .neu } + alle.filter { $0.wann == .neu }
+    }
+}
+
+/// Was auf „Retouren“ oben steht.
+enum RetourenKopf: Equatable {
+    /// Noch bei dir, die Frist läuft.
+    case schicken(ReturnCase)
+    /// Noch bei dir, die Frist ist vorbei.
+    case verpasst(ReturnCase)
+    /// Abgeschickt, das Geld hätte schon da sein sollen.
+    case geldFehlt(ReturnCase)
+    /// Noch bei dir, ohne eingetragene Frist.
+    case ohneFrist(ReturnCase)
+    /// Alles ist unterwegs zurück.
+    case summe(betrag: Double, anzahl: Int)
+    case leer
+
+    /// Die nächste mit laufender Frist, sonst eine verpasste, sonst überfälliges Geld, sonst eine ohne Frist, sonst die Summe.
+    static func make(_ alle: [ReturnCase], now: Date = .now) -> RetourenKopf {
+        let offen = reihenfolge(alle)
+        func erste(_ passt: (Ledger.NextStep) -> Bool) -> ReturnCase? { offen.first { passt(Ledger.nextStep($0, now: now)) } }
+        if let r = erste({ if case .sendBy = $0 { return true } else { return false } }) { return .schicken(r) }
+        if let r = erste({ if case .sendLate = $0 { return true } else { return false } }) { return .verpasst(r) }
+        if let r = erste({ $0 == .refundLate }) { return .geldFehlt(r) }
+        if let r = erste({ $0 == .setDeadline }) { return .ohneFrist(r) }
+        return offen.isEmpty ? .leer : .summe(betrag: Ledger.refundPendingSum(alle), anzahl: offen.count)
+    }
+
+    /// Die Retoure im Kopf. Sie steht nicht noch einmal in der Liste.
+    var retoure: ReturnCase? {
+        switch self {
+        case .schicken(let r), .verpasst(let r), .geldFehlt(let r), .ohneFrist(let r): return r
+        case .summe, .leer: return nil
+        }
+    }
+
+    /// Unter den Zeilen: was insgesamt noch zurückkommt, ab zwei abgeschickten. `nil`, wenn es schon oben steht.
+    static func summenZeile(_ alle: [ReturnCase], now: Date = .now) -> String? {
+        if case .summe = make(alle, now: now) { return nil }
+        let summe = Ledger.refundPendingSum(alle)
+        return alle.filter { $0.phase == .waitingRefund }.count > 1 && summe > 0 ? summe.money() : nil
     }
 
     /// Noch bei dir zuerst, nach Frist; dann abgeschickt, nach erwartetem Geldtag. Ohne Tag am Ende.
@@ -379,29 +516,37 @@ struct RetourenKopf: Equatable {
 
 /// Nächster Schritt einer Retoure mit höchstens einem Datum; ohne bekanntes Datum steht keines da.
 struct RetourenSchritt: Equatable {
-    let text: String
-    var stark = false
-    var knapp = false
+    /// Im Kopf: „Zurückschicken bis Sa. 26. Dez.“.
+    let lage: Lage
+    /// In einer Zeile kürzer: „Zurück bis Di. 5. Jan.“.
+    let zeile: Lage
+    /// „Frag beim Laden nach.“ steht nur im Kopf, nie in Rot.
+    var rat = false
 
     init(_ r: ReturnCase, now: Date = .now) {
         switch Ledger.nextStep(r, now: now) {
         case .sendBy(let tag):
-            text = T("returns.next.send", tag.shortDay)
-            stark = true
-            knapp = Frist(tag, now: now).knapp
-        case .sendLate:
-            text = T("returns.next.sendLate")
-            stark = true
-            knapp = true
-        case .checkRefund(let tag): text = T("returns.next.refund", tag.shortDay)
+            let ton: Lage.Ton = Frist(tag, now: now).knapp ? .knapp : .normal
+            lage = Lage(text: T("returns.next.send", tag.shortDay), datum: tag.shortDay, ton: ton)
+            zeile = Lage(text: T("returns.step.by") + " " + tag.shortDay, datum: tag.shortDay)
+        case .sendLate(let tag):
+            lage = Lage(text: T("returns.lage.missed", tag.shortDay), datum: tag.shortDay, ton: .warnt)
+            zeile = lage
+            rat = true
+        case .checkRefund(let tag):
+            lage = Lage(text: T("returns.refund.by", tag.shortDay), datum: tag.shortDay)
+            zeile = lage
         case .refundLate:
-            text = T("returns.next.refundLate")
-            stark = true
+            let tag = r.refundBy?.shortDay ?? ""
+            lage = Lage(text: T("returns.lage.moneyLate", tag), datum: tag, ton: .warnt)
+            zeile = lage
+            rat = true
         case .setDeadline:
-            text = T("returns.next.setDeadline")
-            stark = true
+            lage = Lage(text: T("returns.next.setDeadline"))
+            zeile = lage
         case .none:
-            text = r.refundedAt.map { T("returns.done.on", $0.shortDay) } ?? T("returns.next.waiting")
+            lage = Lage(text: r.refundedAt.map { T("returns.done.on", $0.shortDay) } ?? T("returns.next.waiting"))
+            zeile = lage
         }
     }
 }
@@ -411,7 +556,25 @@ extension ReturnCase {
     var amountText: String { amount > 0 ? amount.money(currency) : "" }
 
     func vorlesen(now: Date = .now) -> String {
-        [title, shop, amountText, RetourenSchritt(self, now: now).text].filter { !$0.isEmpty }.joined(separator: ", ")
+        [title, shop, amountText, RetourenSchritt(self, now: now).zeile.text].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
+    /// „Modehaus Lindner · 49,95 €“. Was fehlt, steht nicht da.
+    var ladenUndBetrag: String { [shop, amountText].filter { !$0.isEmpty }.joined(separator: " · ") }
+
+    /// Alles, was die Knöpfe „Ich hab’s abgeschickt“ und „Geld ist da“ ändern, damit „Rückgängig“ genau den Stand von vorher herstellt.
+    struct Snapshot {
+        let sentAt: Date?
+        let refundBy: Date?
+        let refundedAt: Date?
+    }
+
+    var snapshot: Snapshot { Snapshot(sentAt: sentAt, refundBy: refundBy, refundedAt: refundedAt) }
+
+    func restore(_ s: Snapshot) {
+        sentAt = s.sentAt
+        refundBy = s.refundBy
+        refundedAt = s.refundedAt
     }
 }
 

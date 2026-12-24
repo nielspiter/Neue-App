@@ -65,18 +65,20 @@ final class AppNav {
 
     struct Undo {
         let id = UUID()
-        /// Zu welcher Sendung es gehört: Bekommt sie einen neueren Eintrag, gilt es nicht mehr.
-        var sendung: UUID? = nil
-        /// Name des Pakets. Leer, wenn es keins gibt.
-        var name = ""
-        /// Was geschehen ist: „Abgeholt“.
-        let text: String
+        /// Zu welcher Sendung oder Retoure es gehört: Bekommt sie einen neueren Eintrag, gilt es nicht mehr.
+        var zu: UUID? = nil
+        let name: String
+        /// Was geschehen ist, mit Platz für den Namen: „%@ abgeholt“, „Geld für %@ ist da“.
+        let vorlage: String
         let zurueck: () -> Void
 
-        /// Hinter dem Namen: „ abgeholt“, in Sprachen mit gebeugten Wörtern „: recogido“.
-        var hinterName: String { name.isEmpty ? text : T("undo.join") + text.kleinAmAnfang }
+        /// Vor und hinter dem Namen.
+        var teile: (vor: String, nach: String) {
+            guard let stelle = vorlage.range(of: "%@") else { return (vorlage, "") }
+            return (String(vorlage[..<stelle.lowerBound]), String(vorlage[stelle.upperBound...]))
+        }
         /// „Kaffeebohnen abgeholt“.
-        var ganz: String { name + hinterName }
+        var ganz: String { vorlage.replacingOccurrences(of: "%@", with: name) }
     }
 
     var tab: Tab = .shipments
@@ -153,16 +155,50 @@ final class AppNav {
     }
 
     /// Angekommen oder abgeholt: wandert ins Archiv, fünf Sekunden lang umkehrbar.
-    func angekommen(_ s: Shipment, text: String, in context: ModelContext) {
+    func angekommen(_ s: Shipment, in context: ModelContext) {
         let vorher = s.snapshot
+        let vorlage = s.needsPickup ? T("undo.pickedUp") : Self.vorlage(.delivered)
         s.record(.delivered)
         try? context.save()
-        anbieten(text, name: s.displayTitle, sendung: s.uuid) {
+        anbieten(vorlage, name: s.displayTitle, zu: s.uuid) {
             // Inzwischen gelöscht: nichts mehr zurückzuholen.
             guard s.modelContext != nil, !s.isDeleted else { return }
             s.restore(vorher)
             try? context.save()
         }
+    }
+
+    /// „%@ zugestellt“, in Sprachen mit gebeugten Wörtern „%@: entregado“.
+    static func vorlage(_ stand: ShipmentStatus) -> String { "%@" + T("undo.join") + T(stand.titleKey).kleinAmAnfang }
+
+    /// „Ich hab’s abgeschickt“: heute, und das Geld wird nach derselben Regel erwartet wie im Blatt.
+    func abgeschickt(_ r: ReturnCase, in context: ModelContext, now: Date = .now) {
+        let vorher = r.snapshot
+        r.sentAt = now
+        r.refundBy = Ledger.defaultRefundBy(sentAt: now)
+        umkehrbar(r, vorher, T("undo.sent"), in: context)
+    }
+
+    /// „Geld ist da“: heute angekommen.
+    func geldIstDa(_ r: ReturnCase, in context: ModelContext, now: Date = .now) {
+        let vorher = r.snapshot
+        r.refundedAt = now
+        umkehrbar(r, vorher, T("undo.money"), in: context)
+    }
+
+    private func umkehrbar(_ r: ReturnCase, _ vorher: ReturnCase.Snapshot, _ vorlage: String, in context: ModelContext) {
+        try? context.save()
+        anbieten(vorlage, name: r.title, zu: r.uuid) {
+            guard r.modelContext != nil, !r.isDeleted else { return }
+            r.restore(vorher)
+            try? context.save()
+        }
+    }
+
+    func loeschen(_ r: ReturnCase, in context: ModelContext) {
+        vergessen(r.uuid)
+        context.delete(r)
+        try? context.save()
     }
 
     /// Neuer Stand von Hand (nicht „Zugestellt“). Ein altes „Rückgängig“ dieser Sendung würde ihn überschreiben und verfällt.
@@ -174,18 +210,18 @@ final class AppNav {
     }
 
     /// Stand von Hand gewählt. War das Paket versehentlich als Abholung eingetragen, gehen Code und Frist mit: Mit Code gälte es weiter
-    /// als Abholung. Das gilt auch, wenn es inzwischen als zugestellt im Archiv lag. Fünf Sekunden lang umkehrbar, damit ein Vertippen den Code nicht kostet.
+    /// als Abholung. Lag es schon als zugestellt im Archiv, ist der alte Code verbraucht und bleibt nur bei „Liegt zur Abholung“. Fünf Sekunden lang umkehrbar, damit ein Vertippen den Code nicht kostet.
     func waehleStand(_ neu: ShipmentStatus, fuer s: Shipment, in context: ModelContext) {
         let code = s.pickupCode, frist = s.pickupDeadline, vorher = s.snapshot
         let warAbholung = s.needsPickup || !code.isEmpty || frist != nil
-        let keineAbholung = warAbholung && (neu == .inTransit || neu == .outForDelivery)
+        let keineAbholung = warAbholung && neu != .pickupReady && (!s.isOpen || neu == .inTransit || neu == .outForDelivery)
         if keineAbholung {
             s.pickupCode = ""
             s.pickupDeadline = nil
         }
         eintragen(neu, fuer: s, in: context)
         guard keineAbholung, !code.isEmpty || frist != nil else { return }
-        anbieten(T(neu.titleKey), name: s.displayTitle, sendung: s.uuid) {
+        anbieten(Self.vorlage(neu), name: s.displayTitle, zu: s.uuid) {
             guard s.modelContext != nil, !s.isDeleted else { return }
             s.restore(vorher)
             s.pickupCode = code
@@ -210,8 +246,8 @@ final class AppNav {
         try? context.save()
     }
 
-    func anbieten(_ text: String, name: String = "", sendung: UUID? = nil, zurueck: @escaping () -> Void) {
-        let neu = Undo(sendung: sendung, name: name, text: text, zurueck: zurueck)
+    func anbieten(_ vorlage: String, name: String, zu: UUID? = nil, zurueck: @escaping () -> Void) {
+        let neu = Undo(zu: zu, name: name, vorlage: vorlage, zurueck: zurueck)
         withAnimation(.easeInOut(duration: 0.2)) { undo = neu }
         UIAccessibility.post(notification: .announcement, argument: neu.ganz + ", " + T("action.undo"))
         // Mit VoiceOver dauert der Weg zum Knopf länger.
@@ -230,8 +266,8 @@ final class AppNav {
         }
     }
 
-    /// Nur das „Rückgängig“ dieser Sendung verfällt, das einer anderen bleibt.
-    func vergessen(_ sendung: UUID) { if undo?.sendung == sendung { vergessen() } }
+    /// Nur das „Rückgängig“ dieser Sendung oder Retoure verfällt, das einer anderen bleibt.
+    func vergessen(_ id: UUID) { if undo?.zu == id { vergessen() } }
 
     func vergessen() { withAnimation(.easeInOut(duration: 0.2)) { undo = nil } }
 }

@@ -32,7 +32,7 @@
 
 "add.title" = "Aggiungi spedizione";
 "add.scan" = "Scansiona etichetta";
-"add.scan.footer" = "Tocca il numero di tracking o il codice a barre. L’immagine della fotocamera non viene salvata.";
+"add.scan.footer" = "L’immagine non viene salvata.";
 "add.number" = "Numero di tracking";
 "add.detected" = "%@ riconosciuto";
 "add.carrier.ambiguous" = "Questo numero corrisponde a più corrieri. Qual è?";
@@ -44,7 +44,6 @@
 "detail.open.footer" = "A %@ va solo il numero.";
 "detail.copied" = "Numero copiato";
 "detail.expected" = "Prevista il";
-"detail.addExpected" = "Aggiungi giorno";
 "detail.carrier" = "Corriere";
 "detail.note" = "Nota";
 
@@ -57,7 +56,6 @@
 "pickup.empty.text" = "C’è un pacco pronto? Sceglilo e inserisci il codice.";
 "pickup.edit" = "Modifica dati";
 "pickup.overdue" = "Scadenza superata (%@)";
-"pickup.done" = "Ritirato";
 
 "returns.done" = "Conclusi (%d)";
 "returns.add" = "Aggiungi reso";
@@ -70,7 +68,6 @@
 "returns.field.shop" = "Negozio";
 "returns.field.amount" = "Importo in euro";
 "returns.field.sent" = "Già spedito";
-"returns.field.number" = "Numero di tracking (facoltativo)";
 "returns.field.refundBy" = "Rimborso atteso entro";
 "returns.field.refunded" = "I soldi sono arrivati";
 "returns.footer" = "Se non indichi il negozio, l’app calcola 14 giorni dopo la spedizione. È una stima, non una consulenza legale.";
@@ -84,7 +81,6 @@
 "me.datasheet.footer" = "Nessun account, nessuna pubblicità. Le tue spedizioni sono salvate solo in questa app su questo iPhone.";
 "settings.language" = "Lingua";
 "settings.language.system" = "Come iPhone";
-"settings.reminders" = "Promemoria";
 "settings.appearance" = "Aspetto";
 "settings.appearance.system" = "Come iPhone";
 "settings.appearance.light" = "Chiaro";
@@ -124,17 +120,14 @@
 "head.none" = "Niente in viaggio";
 "ticket.until" = "entro il %@";
 "returns.next.send" = "Rispedire entro %@";
-"returns.next.sendLate" = "Scadenza superata, chiedi al negozio";
-"returns.next.refund" = "Soldi attesi entro %@";
-"returns.next.refundLate" = "Soldi in ritardo, chiedi";
 "returns.next.setDeadline" = "Aggiungi scadenza del reso";
 "status.attempted" = "Tentativo di consegna";
 "status.delayed" = "In ritardo";
-"me.plan.free" = "Un posto si libera appena una spedizione viene consegnata.";
-"settings.remind.expected" = "Giorno di consegna";
-"settings.remind.pickup" = "Scadenza ritiro (il giorno prima)";
-"settings.remind.returnBy" = "Scadenza reso (2 giorni prima)";
-"settings.remind.refund" = "Controlla rimborso";
+"me.plan.free" = "Ogni consegna libera un posto.";
+"settings.remind.expected" = "il giorno della consegna";
+"settings.remind.pickup" = "il giorno prima della scadenza del ritiro";
+"settings.remind.returnBy" = "2 giorni prima della scadenza del reso";
+"settings.remind.refund" = "quando i soldi dovrebbero essere arrivati";
 "add.carrier.maybe" = "Potrebbe essere questo corriere. Conferma:";
 "add.scan.denied" = "Pakuno non può usare la fotocamera. Attivala nelle impostazioni o incolla il numero.";
 "add.scan.settings" = "Apri impostazioni";
@@ -186,13 +179,10 @@
 "slip.days" = "Ancora %d giorni";
 "slip.day" = "Ancora 1 giorno";
 "slip.today" = "Oggi ultimo giorno";
-"returns.sum.pending" = "ancora in arrivo";
 "returns.done.on" = "Soldi arrivati: %@";
 "returns.next.waiting" = "In attesa dei soldi";
 "remind.pickup.today" = "Oggi è l’ultimo giorno per il ritiro (%@).";
 "remind.tooLate" = "È troppo tardi per un promemoria prima di questa scadenza.";
-"me.count.shipments" = "Spedizioni attive";
-"me.count.returns" = "Resi in sospeso";
 "q.welcome.line" = "E tutti i pacchi e i resi in un elenco. Fino a 5 pacchi in sospeso gratis, senza account.";
 "detail.againToday" = "Oggi di nuovo in consegna";
 "returns.new" = "Nuovo reso";
@@ -212,7 +202,6 @@
 "start.open.one" = "1 pacco in arrivo";
 "start.open.many" = "%d pacchi in arrivo";
 "start.overdue" = "In ritardo";
-"start.overdue.check" = "controlla lo stato";
 "start.archive" = "Consegnati (%d)";
 "detail.status" = "Stato";
 "detail.arrived" = "È arrivato";
@@ -225,11 +214,8 @@
 "add.rescan" = "Scansiona di nuovo";
 "add.carrier.change" = "Scegli un altro corriere";
 "add.carrier.which" = "Quale corriere?";
-"returns.sum.for.one" = "per %@, già rispedito";
-"returns.sum.for.many" = "per %d resi, già rispediti";
 "returns.open.one" = "1 reso aperto";
 "returns.open.many" = "%d resi aperti";
-"returns.open.notSent" = "non ancora rispedito";
 "pay.unlimited" = "illimitate";
 "demo.floorlamp" = "Lampada da terra";
 "demo.headphones" = "Cuffie";
@@ -256,18 +242,47 @@
 "returns.delete.confirm" = "Eliminare questo reso?";
 "state.open" = "espanso";
 "state.closed" = "compresso";
-"me.plan.value" = "%d di %d";
 "pickup.choose" = "Scegli pacco";
 "q.welcome.short" = "Tutti i pacchi e i resi in un elenco.";
 "pay.renews" = "Si rinnova automaticamente. Annullabile fino a 24 ore prima della scadenza.";
 "detail.since" = "%1$@ da %2$@";
 "me.plan.over" = "Potrai aggiungere nuove spedizioni quando quelle attive saranno meno di %d.";
 "pickup.empty.none" = "C’è un pacco pronto? Aggiungilo e inserisci il codice.";
-"add.notFound" = "Nessun numero di tracking trovato.";
+"add.notFound" = "Questo non è un numero di tracking.";
 "undo.join" = ": ";
-"start.expand" = "Mostra tutti";
-"start.collapse" = "Comprimi";
 "start.openShipment" = "Vedi spedizione";
-"returns.amount.invalid" = "L’app non riesce a leggere questo importo. Scrivilo così: %@";
+"returns.amount.invalid" = "Scrivilo così: %@";
 "sheet.local.4" = "Se fai il backup dell’iPhone con iCloud o un computer, i dati si trovano anche in quel backup.";
 "pickup.address.short" = "Indirizzo";
+
+/* Oberfläche „Aushang“ */
+"start.when.check" = "Verificare";
+"returns.refund.by" = "Soldi entro %@";
+"pickup.done.long" = "L’ho ritirato";
+"pickup.done.short" = "L’ho ritirato";
+"returns.done.sent.short" = "L’ho spedito";
+"returns.done.sent" = "L’ho spedito";
+"returns.done.money" = "Soldi arrivati";
+"action.change" = "Modifica";
+"undo.pickedUp" = "%@: ritirato";
+"undo.sent" = "%@: spedito";
+"undo.money" = "%@: soldi ricevuti";
+"returns.lage.missed" = "Scadenza superata: %@";
+"returns.lage.moneyLate" = "Soldi in ritardo da %@";
+"returns.advice" = "Chiedi al negozio.";
+"returns.sum.row" = "Ancora in arrivo";
+"start.when.new" = "Nuovo";
+"detail.comes" = "Arriva %@";
+"detail.comes.on" = "Arriva %@";
+"detail.delivered.on" = "Consegnato %@";
+"add.scan.title" = "Metti l’etichetta nel riquadro";
+"add.scan.auto" = "Il numero viene letto da solo. Se non riesce, toccalo nell’immagine.";
+"add.paste.none" = "Negli appunti non c’è un numero di tracking.";
+"returns.label.item" = "Articolo";
+"returns.placeholder.optional" = "Facoltativo";
+"me.lage.shipments" = "%1$d spedizioni su %2$d aperte";
+"me.lage.returns" = "%1$d resi su %2$d aperti.";
+"settings.remind.me" = "Ricordami";
+"action.named" = "%1$@, %2$@";
+"me.lage.shipments.one" = "%1$d spedizione su %2$d aperta";
+"me.lage.returns.one" = "%1$d reso su %2$d aperto.";

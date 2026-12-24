@@ -2,7 +2,76 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Abholen“: Name, Ort und der Code, aus einem Meter lesbar; darunter die Frist als Klebeband und „Abgeholt“.
+/// Was unter dem Kopf einer Abholung steht, auf „Abholen“ und in der Einzelansicht gleich: Code, Klebeband, Knöpfe.
+/// Fehlt der Code, ist er der nächste Schritt; „Ich hab’s abgeholt“ bleibt darunter erreichbar.
+struct AbholTeil: View {
+    let sendung: Shipment
+    var zweizeilig = false
+    var luecke = Mass.luecke
+    var gerissen = false
+    var weg = false
+    /// In der Einzelansicht öffnet der Code die Angaben, auf „Abholen“ nicht: Dort hält man ihn jemandem hin.
+    var codeTippen: (() -> Void)? = nil
+    let aendern: (_ code: Bool) -> Void
+    let abholen: () -> Void
+    @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var stufe
+
+    private var gross: Bool { stufe.isAccessibilitySize }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: gross ? 20 : luecke) {
+            if sendung.codeNoetig { ohneCode } else { mitCode }
+        }
+    }
+
+    @ViewBuilder
+    private var mitCode: some View {
+        if !sendung.codeText.isEmpty {
+            GrosserCode(code: sendung.codeText, zweizeilig: zweizeilig, weg: weg)
+                .id(zweizeilig)
+                .transition(.opacity)
+                .contentShape(Rectangle())
+                .onTapGesture { codeTippen?() }
+                .accessibilityHidden(true)
+        }
+        if sendung.pickupDeadline == nil {
+            FristFehlt { aendern(false) }
+        } else {
+            // Bei sehr großer Schrift steht der Satz hier unter dem Code, damit Code und Knopf ohne Rollen zu sehen sind.
+            if gross, let satz = sendung.fristKurz(now: nav.heute) {
+                VStack(alignment: .leading, spacing: Mass.eng) {
+                    LageText(lage: satz).fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
+                    band
+                }
+            } else {
+                band
+            }
+        }
+        KnopfZeile(knopf: T("pickup.done.long"), gesperrt: gerissen || weg, dazwischen: gross ? sendung.placeText : "", name: sendung.displayTitle,
+                   kennung: "pickedUp", aendern: { aendern(false) }, erledigen: abholen)
+    }
+
+    private var band: some View { FristGross(bis: sendung.pickupDeadline, abholung: sendung.uuid, gerissen: gerissen) }
+
+    @ViewBuilder
+    private var ohneCode: some View {
+        VStack(spacing: Mass.knopf) {
+            Button(T("pickup.enterCode")) { aendern(true) }
+                .buttonStyle(KnopfStil())
+                .accessibilityIdentifier("enterCode")
+            Button(T("pickup.done.long"), action: abholen)
+                .buttonStyle(UmrissStil())
+                .allowsHitTesting(!gerissen && !weg)
+                .accessibilityLabel(T("action.named", sendung.displayTitle, T("pickup.done.long")))
+                .accessibilityIdentifier("pickedUp")
+        }
+        // Ist die Frist bekannt, steht sie schon im Kopf.
+        if sendung.pickupDeadline == nil { FristFehlt { aendern(false) } }
+    }
+}
+
+/// „Abholen“: Name, Frist und Ort, darunter der Code, aus einem Meter lesbar, die Frist als Klebeband und „Ich hab’s abgeholt“.
 struct PickupView: View {
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
@@ -10,33 +79,34 @@ struct PickupView: View {
     @Environment(\.dynamicTypeSize) private var stufe
     @Environment(\.accessibilityReduceMotion) private var ruhig
     @Query private var shipments: [Shipment]
-    /// „Abgeholt“ getippt: erst reißt das Band, dann gleitet der Kopf weg, dann erst gilt es.
+    /// „Ich hab’s abgeholt“ getippt: erst reißt das Band, dann gleitet der Code weg, dann erst gilt es.
     @State private var gerissen = false
     @State private var weg = false
     @State private var bearbeiten: Bearbeitung?
     /// „Paket auswählen“ auf der leeren Seite.
     @State private var waehlt = false
+    /// Hier beginnt die Leiste oder die Zeile „Rückgängig“ darüber.
+    @State private var platzBis = CGFloat.infinity
     @AccessibilityFocusState private var fokus: Bool
 
     private var gross: Bool { stufe.isAccessibilitySize }
+    private var luecke: CGFloat { Mass.niedrig ? 20 : Mass.luecke }
 
     var body: some View {
         @Bindable var nav = nav
         let alle = Ledger.abholfolge(shipments.filter(\.needsPickup), now: nav.heute)
         let oben = alle.first { $0.uuid == nav.pickupID } ?? alle.first
         NavigationStack(path: $nav.pickupPath) {
-            // Ist nichts unterwegs, steht auf der Seite schon der Knopf zum Hinzufügen: Das Plus wäre derselbe Weg noch einmal.
-            TabSeite(mitPlus: shipments.contains(where: \.isOpen), oben: oben?.uuid) {
-                if let s = oben {
-                    kopf(s)
-                        .offset(x: weg && !ruhig ? -40 : 0)
-                        .opacity(weg ? 0 : 1)
-                        .id(s.uuid)
-                        .transition(.opacity)
-                    weitere(alle.filter { $0.uuid != s.uuid })
-                } else {
-                    leerseite
+            TabSeite(oben: oben?.uuid, platzBis: { platzBis = $0 }) {
+                Group {
+                    if let s = oben {
+                        eine(s, allein: alle.count == 1)
+                        weitere(alle.filter { $0.uuid != s.uuid })
+                    } else {
+                        leerseite
+                    }
                 }
+                .padding(.top, Mass.titelOben)
             }
             .navigationDestination(for: AppNav.Ziel.self) { Zielseite(ziel: $0) }
             .modifier(BrightWhileVisible(active: !alle.isEmpty))
@@ -70,55 +140,34 @@ struct PickupView: View {
     private var leerseite: some View {
         let unterwegs = shipments.contains(where: \.isOpen)
         let leer = Ledger.abholLeer(unterwegs: unterwegs)
-        return VStack(alignment: .leading, spacing: 0) {
-            if !gross { LeerBild(form: PaketForm(.hoch), etikett: true) }
-            Getrennt(T("pickup.empty.title")).foregroundStyle(Palette.text).accessibilityAddTraits(.isHeader)
-            Text(leer.satz).schrift(.unterzeile).foregroundStyle(Palette.neben).padding(.top, 8)
-            Button(leer.knopf) {
-                if unterwegs { waehlt = true } else { nav.anlegenZumAbholen(shipments: shipments, plus: core.purchases.hasAccess) }
-            }
-            .buttonStyle(KnopfStil())
-            .accessibilityIdentifier("choosePickup")
-            .padding(.top, 28)
+        return LeerSeite(titel: T("pickup.empty.title"), satz: leer.satz, knopf: leer.knopf,
+                         motiv: .paket(PaketForm(.hoch), art: .leer, etikett: true), kennung: "choosePickup") {
+            if unterwegs { waehlt = true } else { nav.anlegenZumAbholen(shipments: shipments, plus: core.purchases.hasAccess) }
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, gross ? 16 : 12)
     }
 
-    @ViewBuilder
+    private func eine(_ s: Shipment, allein: Bool) -> some View {
+        VStack(alignment: .leading, spacing: gross ? 20 : luecke) {
+            kopf(s).opacity(weg ? 0 : 1)
+            AbholTeil(sendung: s, zweizeilig: allein && passtZweizeilig(s), luecke: luecke, gerissen: gerissen, weg: weg,
+                      aendern: { bearbeiten = Bearbeitung(sendung: s, code: $0) }, abholen: { abholen(s) })
+        }
+        .id(s.uuid)
+        .transition(.opacity)
+    }
+
+    /// Name, Frist und Ort. Tippen öffnet alle Angaben zur Sendung; VoiceOver liest hier den Code gleich mit.
     private func kopf(_ s: Shipment) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if gross {
-                name(s).padding(.top, 16)
-                code(s).padding(.top, 8)
-                frist(s).padding(.top, 8)
-                abgeholt(s).padding(.top, 24)
-                Text(s.placeText).schrift(.unterzeile).foregroundStyle(Palette.neben).padding(.top, 24).accessibilityHidden(true)
-                if !s.codeNoetig { TextKnopf(T("pickup.edit")) { aendern(s) }.padding(.top, 24) }
-            } else {
-                PaketBild(s, breite: 88, hoehe: 88).frame(height: 88, alignment: .bottomLeading).padding(.top, 12).padding(.bottom, 16)
-                name(s)
-                code(s).padding(.top, 20)
-                frist(s).padding(.top, 12)
-                abgeholt(s).padding(.top, 28)
-                if !s.codeNoetig { TextKnopf(T("pickup.edit"), farbe: Palette.neben) { aendern(s) }.padding(.top, 16) }
-            }
-        }
-    }
-
-    private func aendern(_ s: Shipment, code: Bool = false) { bearbeiten = Bearbeitung(sendung: s, code: code) }
-
-    /// Name und Ort. Tippen öffnet alle Angaben zur Sendung; VoiceOver liest hier Code und Frist gleich mit.
-    private func name(_ s: Shipment) -> some View {
         Button { nav.pickupPath = [.sendung(s.uuid)] } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                Getrennt(s.displayTitle).foregroundStyle(Palette.text)
-                if !gross { Text(s.placeText).schrift(.unterzeile).foregroundStyle(Palette.neben) }
+            Group {
+                if gross {
+                    // Die Frist steht unter dem Code, der Ort unter dem Knopf.
+                    Kopf(titel: s.displayTitle, lage: s.codeNoetig ? s.abholLage(now: nav.heute) : nil,
+                         unter: s.codeNoetig ? s.abholUnterzeile(now: nav.heute) : "", motiv: nil)
+                } else {
+                    Kopf(titel: s.displayTitle, lage: s.abholLage(now: nav.heute), unter: s.abholUnterzeile(now: nav.heute), motiv: KopfMotiv(s), hoechstens: 3)
+                }
             }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(s.vorlesenAbholung(now: nav.heute))
@@ -128,46 +177,18 @@ struct PickupView: View {
         .modifier(SendungsMenue(sendung: s))
     }
 
-    @ViewBuilder
-    private func code(_ s: Shipment) -> some View {
-        if s.codeText.isEmpty {
-            // Nur eine Feststellung, kleiner als der Name; eingetragen wird er mit dem Knopf darunter. Beim Nachbarn braucht es keinen.
-            if s.codeNoetig { Text(T("ticket.noCode")).schrift(.code).foregroundStyle(Palette.text).accessibilityHidden(true) }
-        } else {
-            GrosserCode(code: s.codeText).accessibilityHidden(true)
-        }
-    }
-
-    /// Ohne eingetragenen Tag steht hier die Frage danach, nie ein angenommenes Datum.
-    @ViewBuilder
-    private func frist(_ s: Shipment) -> some View {
-        if s.pickupDeadline == nil {
-            FristFehlt { aendern(s) }
-        } else {
-            AbholFrist(sendung: s, gerissen: gerissen)
-        }
-    }
-
-    /// Fehlt der Code, ist er der nächste Schritt; „Abgeholt“ bleibt darunter erreichbar.
-    @ViewBuilder
-    private func abgeholt(_ s: Shipment) -> some View {
-        if s.codeNoetig {
-            VStack(spacing: 0) {
-                Button(T("pickup.enterCode")) { aendern(s, code: true) }
-                    .buttonStyle(KnopfStil())
-                    .accessibilityIdentifier("enterCode")
-                Button(T("pickup.done")) { abholen(s) }
-                    .buttonStyle(UmrissStil())
-                    .disabled(gerissen || weg)
-                    .accessibilityIdentifier("pickedUp")
-                    .padding(.top, 12)
-            }
-        } else {
-            Button(T("pickup.done")) { abholen(s) }
-                .buttonStyle(KnopfStil())
-                .disabled(gerissen || weg)
-                .accessibilityIdentifier("pickedUp")
-        }
+    /// Zwei Zeilen nur, wenn bis zum Knopf alles über die Leiste passt. Auf dem kleinen iPhone fällt der Code mit langem Namen
+    /// oder solange „Rückgängig“ zu sehen ist auf eine Zeile.
+    private func passtZweizeilig(_ s: Shipment) -> Bool {
+        guard s.codeInZweiZeilen else { return false }
+        guard !gross else { return true }
+        let breite = Mass.textBreite
+        let kopf = KopfSatz(titel: s.displayTitle, lage: s.abholLage(now: nav.heute), unter: s.abholUnterzeile(now: nav.heute), motiv: KopfMotiv(s),
+                            breite: breite, stufe: stufe, hoechstens: 3)
+        let code = GrosserCode.hoehe(s.codeText, breite: breite, zweizeilig: true)
+        let frist = s.pickupDeadline == nil ? 52 : FristGross.hoehe(s.pickupDeadline, now: nav.heute, stufe: stufe)
+        let luecken = (frist > 0 ? 3 : 2) * luecke
+        return Mass.statusleiste + Mass.titelOben + kopf.hoehe + code + frist + 48 + luecken <= platzBis
     }
 
     private func abholen(_ s: Shipment) {
@@ -180,11 +201,11 @@ struct PickupView: View {
                 withAnimation(.easeIn(duration: 0.25)) { gerissen = true }
                 try? await Task.sleep(for: .milliseconds(200))
                 withAnimation(.easeInOut(duration: 0.25)) { weg = true }
-                try? await Task.sleep(for: .milliseconds(250))
+                try? await Task.sleep(for: .milliseconds(300))
             }
             nav.pickupID = nil
-            withAnimation(ruhig ? .easeInOut(duration: 0.2) : .spring(response: 0.35, dampingFraction: 0.9)) {
-                nav.angekommen(s, text: T("pickup.done"), in: context)
+            withAnimation(.easeInOut(duration: 0.2)) {
+                nav.angekommen(s, in: context)
                 gerissen = false
                 weg = false
             }
@@ -192,38 +213,31 @@ struct PickupView: View {
         }
     }
 
-    /// Weitere Abholungen; Tippen tauscht sie nach oben.
-    @ViewBuilder
+    /// Weitere Abholungen: Tippen auf den Text tauscht sie nach oben, der Knopf erledigt genau diese.
     private func weitere(_ liste: [Shipment]) -> some View {
-        if !liste.isEmpty {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(liste) { s in
-                    Button {
-                        Haptics.tick()
-                        withAnimation(ruhig ? .easeInOut(duration: 0.2) : .spring(response: 0.35, dampingFraction: 0.9)) { nav.pickupID = s.uuid }
-                    } label: {
-                        SendungsZeile(sendung: s, art: .abholliste)
-                    }
-                    .buttonStyle(.plain)
-                    .modifier(SendungsMenue(sendung: s))
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(liste) { s in
+                let knopf = T("pickup.done.short")
+                NebenZeile(name: s.displayTitle, knopf: knopf, frist: s.fristKurz(now: nav.heute)?.text ?? "", vorlesen: s.vorlesenAbholung(now: nav.heute),
+                           tippen: { tauschen(s) }, erledigen: { erledigt(s) }) {
+                    Text(s.displayTitle).schrift(.text).foregroundStyle(Palette.text).lineLimit(gross ? nil : 2)
+                    AbholAngaben(sendung: s)
                 }
+                .modifier(SendungsMenue(sendung: s))
             }
-            .padding(.top, 16)
         }
+        // 24 unter der Knopfzeile; 12 davon bringt die erste Zeile mit.
+        .padding(.top, liste.isEmpty ? 0 : 12)
     }
-}
 
-/// Der Code zum Vorzeigen, 88 hoch, immer in einer Zeile.
-struct GrosserCode: View {
-    let code: String
+    private func tauschen(_ s: Shipment) {
+        Haptics.tick()
+        withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { nav.pickupID = s.uuid }
+    }
 
-    var body: some View {
-        // Etwas breitere Lücke: Aus einem Meter sollen zwei Gruppen zu sehen sein.
-        Text(code.replacingOccurrences(of: " ", with: "\u{2004}")).schrift(.codeGross).foregroundStyle(Palette.text)
-            .lineLimit(1).minimumScaleFactor(0.5)
-            // Die Ziffern haben links etwas Luft: So stehen sie auf der Kante der übrigen Texte.
-            .padding(.leading, -2)
-            .frame(height: 88)
+    private func erledigt(_ s: Shipment) {
+        Haptics.success()
+        withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { nav.angekommen(s, in: context) }
     }
 }
 
@@ -254,13 +268,13 @@ struct PaketWahl: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Getrennt(T("pickup.choose")).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
-                            .padding(.top, 8).padding(.bottom, 12)
+                            .padding(.top, Mass.eng).padding(.bottom, 12)
                         ForEach(Ledger.zurAuswahl(shipments, now: nav.heute)) { s in
                             Button {
                                 Haptics.tick()
                                 gewaehlt = s
                             } label: {
-                                SendungsZeile(sendung: s)
+                                StartZeile(sendung: s)
                             }
                             .buttonStyle(.plain)
                         }
@@ -302,9 +316,11 @@ struct PickupEditor: View {
             Kopfzeile(links: .schliessen) { dismiss() }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Getrennt(T("pickup.edit")).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
+                    Kopf(titel: T("pickup.edit").zweizeilig, motiv: .paket(PaketForm(shipment.uuid), etikett: true))
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(T("pickup.edit"))
                         .accessibilityAddTraits(.isHeader)
-                        .padding(.top, 8).padding(.bottom, 24)
+                        .padding(.top, Mass.eng).padding(.bottom, Mass.luecke)
                     Zeile {
                         Text(T("pickup.code")).accessibilityHidden(true)
                         ClearField(T("ticket.noCode"), text: $angaben.code)
@@ -322,16 +338,15 @@ struct PickupEditor: View {
                             .accessibilityLabel(T("pickup.address"))
                     }
                     DatumZeile(titel: T("pickup.deadline"), leer: T("pickup.setDeadline"), tag: $angaben.frist)
-                    Linie()
                     Text(zuSpaet ? T("remind.tooLate") : T("pickup.footer")).schrift(.klein).foregroundStyle(Palette.neben)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.vertical, 12)
+                        .padding(.top, Mass.eng)
+                    Button(T("action.save"), action: sichern).buttonStyle(KnopfStil()).padding(.vertical, Mass.luecke)
+                        .accessibilityIdentifier("savePickup")
                 }
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.basedOnSize)
-            Button(T("action.save"), action: sichern).buttonStyle(KnopfStil()).modifier(BlattFuss())
-                .accessibilityIdentifier("savePickup")
         }
         .padding(.horizontal, Mass.rand)
         .padding(.top, 8)

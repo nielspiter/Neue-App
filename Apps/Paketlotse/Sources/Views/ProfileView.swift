@@ -3,13 +3,14 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// „Ich“: Gratis-Grenzen oder Plus, Einstellungen, Abo, Datenblatt und Rechtliches, als Zeilen in Gruppen.
+/// „Ich“: oben wie viele Plätze belegt sind, dann Erinnerungen, darunter Einstellungen, Abo, Datenblatt und Rechtliches.
 /// Nicht `CoreSettingsView`: Deren Datenschutz-Teil beschreibt eine Foto-Auswertung durch einen KI-Dienst, die es hier nicht gibt.
 struct ProfileView: View {
     @Environment(CoreServices.self) private var core
     @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var stufe
     @Query private var shipments: [Shipment]
     @Query private var returns: [ReturnCase]
     @AppStorage(AppLang.key) private var language = ""
@@ -25,13 +26,12 @@ struct ProfileView: View {
     var body: some View {
         ScrollViewReader { rolle in
             Unterseite(titel: T("tab.me")) { EmptyView() } inhalt: {
-                VStack(alignment: .leading, spacing: 24) {
-                    gruppePlaetze
-                    gruppeEinstellungen
-                    gruppeAbo
-                    gruppeRechtliches
-                }
-                .padding(.top, 24)
+                lage
+                if !core.purchases.hasAccess { plusKnopf.padding(.top, Mass.luecke) }
+                Linie().padding(.top, Mass.luecke).padding(.bottom, Mass.knopf)
+                erinnerungen
+                Linie().padding(.vertical, Mass.knopf)
+                zeilen
                 fuss
             }
             // Nur für Bildschirmfotos: `-shotScroll YES` zeigt den unteren Teil.
@@ -52,73 +52,79 @@ struct ProfileView: View {
         }
     }
 
-    // MARK: Gruppen
+    // MARK: Oben
 
-    /// Beide Gratis-Grenzen als gleich gebaute Zeilen, unter den Sendungen, wann dort ein Platz frei wird. Mit Plus nur die Zahlen.
-    private var gruppePlaetze: some View {
-        let plus = core.purchases.hasAccess
+    /// Lagezeile und Satz unter dem Titel: belegte Gratis-Plätze und wann einer frei wird, mit Plus nur die Zahlen.
+    private var lage: some View {
+        let s = Self.stand(sendungen: offeneSendungen, retouren: returns.filter { $0.phase != .done }.count, plus: core.purchases.hasAccess)
         return VStack(alignment: .leading, spacing: 0) {
-            if plus { wertZeile(T("ich.plusActive")) { Image(systemName: "checkmark").foregroundStyle(Palette.text) } }
-            anzahl("me.count.shipments", offeneSendungen, von: plus ? nil : Ledger.freeOpenShipments)
-            if !plus {
-                Text(Ledger.platzSatz(offen: offeneSendungen)).schrift(.neben).foregroundStyle(Palette.neben)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, 16)
-            }
-            anzahl("me.count.returns", returns.filter { $0.phase != .done }.count, von: plus ? nil : Ledger.freeOpenReturns)
-            if !plus { PfeilZeile(T("ich.plus")) { Kasse.shared.offen = true } }
+            LageText(lage: s.lage)
+            Text(s.satz).schrift(.unterzeile).foregroundStyle(Palette.neben)
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, Mass.eng)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("meLage")
     }
 
-    private func anzahl(_ titel: String, _ zahl: Int, von grenze: Int?) -> some View {
-        wertZeile(T(titel)) {
-            Text(grenze.map { T("me.plan.value", zahl, $0) } ?? "\(zahl)").foregroundStyle(Palette.neben)
+    static func stand(sendungen: Int, retouren: Int, plus: Bool) -> (lage: Lage, satz: String) {
+        if plus {
+            let teile = [sendungen == 1 ? T("start.open.one") : T("start.open.many", sendungen),
+                         retouren == 1 ? T("returns.open.one") : T("returns.open.many", retouren)]
+            return (Lage(text: T("ich.plusActive"), haken: true), teile.joined(separator: ", "))
         }
+        let offen = T(sendungen == 1 ? "me.lage.shipments.one" : "me.lage.shipments", sendungen, Ledger.freeOpenShipments)
+        let zurueck = T(retouren == 1 ? "me.lage.returns.one" : "me.lage.returns", retouren, Ledger.freeOpenReturns)
+        return (Lage(text: offen), zurueck + " " + Ledger.platzSatz(offen: sendungen))
     }
 
-    private var gruppeEinstellungen: some View {
+    @ViewBuilder
+    private var plusKnopf: some View {
+        let knopf = Button(T("ich.plus")) { Kasse.shared.offen = true }.accessibilityIdentifier("seePlus")
+        if stufe.isAccessibilitySize { knopf.buttonStyle(UmrissStil()) } else { knopf.buttonStyle(KurzStil(umriss: true, rand: 20)) }
+    }
+
+    // MARK: Erinnerungen
+
+    /// Ist „Erinnere mich“ aus, bleiben die vier Punkte zu sehen, aber blass und nicht tippbar; die einzelne Wahl bleibt gemerkt.
+    private var erinnerungen: some View {
         VStack(alignment: .leading, spacing: 0) {
-            AuswahlZeile(T("settings.language"), wahl: $language, werte: [""] + AppLang.codes) {
-                $0.isEmpty ? T("settings.language.system") : AppLang.nativeName($0)
-            }
-            AuswahlZeile(T("settings.appearance"), wahl: $appearance, werte: [0, 1, 2]) {
-                T(["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"][$0])
-            }
-            SchalterZeile(T("settings.reminders"), an: $reminders)
+            SchalterZeile(T("settings.remind.me"), an: $reminders, stil: .stark, linie: false)
+                .accessibilityIdentifier("remindMe")
                 .onChange(of: reminders) { _, on in
                     Task {
                         if on { _ = await Reminders.requestPermission() }
                         await ReminderPlanner.refresh(shipments: shipments, returns: returns)
                     }
                 }
-            if reminders {
-                ForEach(ReminderPlanner.Kind.allCases) { kind in
-                    ReminderKindToggle(kind: kind) {
-                        Task { await ReminderPlanner.refresh(shipments: shipments, returns: returns) }
-                    }
-                    .padding(.leading, 16)
+            ForEach(ReminderPlanner.Kind.allCases) { kind in
+                ReminderKindToggle(kind: kind, aktiv: reminders) {
+                    Task { await ReminderPlanner.refresh(shipments: shipments, returns: returns) }
                 }
+                .padding(.leading, 16)
             }
         }
     }
 
-    private var gruppeAbo: some View {
+    // MARK: Zeilen
+
+    private var zeilen: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PfeilZeile(T("ich.manage")) { verwalten = true }
-            PfeilZeile(T("ich.restore")) {
+            AuswahlZeile(T("settings.language"), linie: false, wahl: $language, werte: [""] + AppLang.codes) {
+                $0.isEmpty ? T("settings.language.system") : AppLang.nativeName($0)
+            }
+            AuswahlZeile(T("settings.appearance"), linie: false, wahl: $appearance, werte: [0, 1, 2]) {
+                T(["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"][$0])
+            }
+            PfeilZeile(T("ich.manage"), linie: false) { verwalten = true }
+            PfeilZeile(T("ich.restore"), linie: false) {
                 Task { meldung = await core.purchases.restore() ? T("ich.plusActive") : T("pay.restore.none.title") }
             }
-        }
-    }
-
-    private var gruppeRechtliches: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            PfeilZeile(T("me.datasheet")) { nav.path.append(.datenblatt) }.accessibilityIdentifier("datasheet")
-            PfeilZeile(T("ich.policy")) { openURL(core.config.legal.privacy) }
-            PfeilZeile(T("ich.terms")) { openURL(core.config.legal.terms) }
-            if let hilfe = core.config.legal.support { PfeilZeile(T("ich.support")) { openURL(hilfe) } }
-            PfeilZeile(T("ich.delete")) { loeschen = true }.accessibilityIdentifier("deleteAll")
-            Linie()
+            PfeilZeile(T("me.datasheet"), linie: false) { nav.path.append(.datenblatt) }.accessibilityIdentifier("datasheet")
+            PfeilZeile(T("ich.policy"), linie: false) { openURL(core.config.legal.privacy) }
+            PfeilZeile(T("ich.terms"), linie: false) { openURL(core.config.legal.terms) }
+            if let hilfe = core.config.legal.support { PfeilZeile(T("ich.support"), linie: false) { openURL(hilfe) } }
+            PfeilZeile(T("ich.delete"), linie: false) { loeschen = true }.accessibilityIdentifier("deleteAll")
         }
     }
 
@@ -142,16 +148,6 @@ struct ProfileView: View {
         .id("fuss")
     }
 
-    private func wertZeile<Wert: View>(_ titel: String, @ViewBuilder wert: () -> Wert) -> some View {
-        let rechts = wert()
-        return Zeile {
-            Text(titel).fixedSize(horizontal: false, vertical: true)
-            FlexGap()
-            rechts
-        }
-        .accessibilityElement(children: .combine)
-    }
-
     private func deleteAll() {
         nav.vergessen()
         nav.path = []
@@ -162,20 +158,26 @@ struct ProfileView: View {
     }
 }
 
-/// Einzelner Schalter je Erinnerungsart, unter „Erinnerungen“.
+/// Einzelner Schalter je Erinnerungsart, unter „Erinnere mich“.
 private struct ReminderKindToggle: View {
     let kind: ReminderPlanner.Kind
+    let aktiv: Bool
     let onChange: () -> Void
     @AppStorage private var on: Bool
 
-    init(kind: ReminderPlanner.Kind, onChange: @escaping () -> Void) {
+    init(kind: ReminderPlanner.Kind, aktiv: Bool, onChange: @escaping () -> Void) {
         self.kind = kind
+        self.aktiv = aktiv
         self.onChange = onChange
         _on = AppStorage(wrappedValue: true, kind.key)
     }
 
     var body: some View {
-        SchalterZeile(T(kind.titleKey), an: $on).onChange(of: on) { _, _ in onChange() }
+        // Aus heißt aus: Der Schalter zeigt es, die gemerkte Wahl kommt mit „Erinnere mich“ zurück.
+        SchalterZeile(T(kind.titleKey), an: Binding(get: { aktiv && on }, set: { on = $0 }), linie: false, hoehe: 44)
+            .disabled(!aktiv)
+            .accessibilityLabel(T("settings.remind.me") + " " + T(kind.titleKey))
+            .onChange(of: on) { _, _ in onChange() }
     }
 }
 
@@ -190,14 +192,15 @@ struct DataSheetView: View {
     var body: some View {
         Unterseite(titel: T("me.datasheet")) { EmptyView() } inhalt: {
             ForEach(teile, id: \.0) { titel, saetze in
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(T(titel)).schrift(.unterzeile).foregroundStyle(Palette.neben).padding(.bottom, 12)
+                VStack(alignment: .leading, spacing: Mass.knopf) {
+                    Text(T(titel)).schrift(.unterzeile).foregroundStyle(Palette.neben)
                         .accessibilityAddTraits(.isHeader)
                     ForEach(saetze, id: \.self) { satz in
-                        Zeile { Text(T(satz)).fixedSize(horizontal: false, vertical: true).padding(.vertical, 8) }
+                        Text(T(satz)).schrift(.zeile).foregroundStyle(Palette.text)
                     }
                 }
-                .padding(.top, 32)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, Mass.luecke)
             }
         }
     }
