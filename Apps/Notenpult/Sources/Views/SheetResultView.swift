@@ -10,6 +10,9 @@ struct SheetResultView: View {
     let onAdopted: () -> Void
 
     @State private var piece: Piece
+    /// Die Fotos, gerade gerichtet, sobald die Lage sicher erkannt ist.
+    @State private var photos: [UIImage]
+    @State private var isPrepared = false
     @State private var editing = false
     @State private var showPaywall = false
     @State private var confirmReplace = false
@@ -18,6 +21,7 @@ struct SheetResultView: View {
         self.scan = scan
         self.onAdopted = onAdopted
         _piece = State(initialValue: Piece.from(scan.output, now: CoreClock.now))
+        _photos = State(initialValue: scan.images)
     }
 
     private var analysis: SheetMusicAnalysis { scan.output }
@@ -26,9 +30,10 @@ struct SheetResultView: View {
     var body: some View {
         VStack(spacing: 0) {
             SheetHead(action: T("result.edit"), onClose: { scan.close() }) { editing = true }
+            GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    SheetWindow(images: scan.images, sections: piece.sections)
+                    SheetCard(images: photos, piece: piece, limit: max(240, geo.size.height * 0.56))
                     summary.padding(.top, 20).pultMargins()
                     sections.padding(.top, 24).pultMargins()
                     details.padding(.top, 6).pultMargins()
@@ -36,9 +41,11 @@ struct SheetResultView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 28)
             }
+            }
             actions
         }
         .pultBackground()
+        .onAppear(perform: prepare)
         .fullScreenCover(isPresented: $editing) {
             PieceEditor(piece: piece, isNew: false) { piece = $0 }
         }
@@ -47,6 +54,21 @@ struct SheetResultView: View {
             Button(T("result.replace.confirm"), role: .destructive) { adopt(replacing: store.ownPieces.first) }
         } message: {
             Text(T("result.replace.message", store.ownPieces.first?.displayTitle ?? ""))
+        }
+    }
+
+    /// Einmal beim Erscheinen: Blatt gerade richten, Klammern mitnehmen. Nur auf dem iPhone, das Foto ist da schon ausgewertet.
+    private func prepare() {
+        guard !isPrepared else { return }
+        isPrepared = true
+        let pages = photos, start = piece
+        Task {
+            let ready = await Task.detached(priority: .userInitiated) { SheetStraightener.prepare(pages, piece: start) }.value
+            photos = ready.photos
+            // Nur die Lage übernehmen: Titel oder Takte kann der Nutzer inzwischen geändert haben.
+            for section in ready.piece.sections {
+                if let i = piece.sections.firstIndex(where: { $0.id == section.id }) { piece.sections[i].area = section.area }
+            }
         }
     }
 
@@ -78,6 +100,7 @@ struct SheetResultView: View {
         let number = piece.printedBpm > 0 && !marking.contains("\(piece.printedBpm)") ? "\(piece.printedBpm)" : ""
         let tempo = [marking, number].filter { !$0.isEmpty }.joined(separator: " ")
         if !tempo.isEmpty { parts.append(tempo) }
+        if piece.printedBpm > 0, let unit = piece.tempoUnit, unit == .dottedQuarter || unit == .dottedHalf { parts.append(unit.title) }
         if piece.totalBars > 0 { parts.append(T("piece.bars", piece.totalBars)) }
         return parts.joined(separator: " · ")
     }
@@ -151,60 +174,9 @@ struct SheetResultView: View {
 
     private func adopt(replacing old: Piece?) {
         var adopted = piece
-        store.attachPhotos(scan.images, to: &adopted)
+        store.attachPhotos(photos, to: &adopted)
         if let old { store.replace(old.id, with: adopted) } else { store.add(adopted) }
         Haptics.success()
         onAdopted()
-    }
-}
-
-/// Notenfoto über die volle Breite, zuerst nur die ersten Zeilen; Antippen zeigt das ganze Blatt. Mehrere Seiten zum Wischen.
-private struct SheetWindow: View {
-    let images: [UIImage]
-    let sections: [PieceSection]
-    @State private var isOpen = false
-    @State private var width: CGFloat = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private static let closed: CGFloat = 220
-
-    var body: some View {
-        let height = isOpen ? max(Self.closed, images.map(tall).max() ?? 0) : Self.closed
-        Group {
-            if images.count > 1 {
-                TabView {
-                    ForEach(Array(images.enumerated()), id: \.offset) { index, image in page(image, index) }
-                }
-                .tabViewStyle(.page(indexDisplayMode: .always))
-            } else if let image = images.first {
-                page(image, 0)
-            }
-        }
-        .frame(height: images.isEmpty ? 0 : height, alignment: .top)
-        .frame(maxWidth: .infinity)
-        .clipped()
-        .background(GeometryReader { geo in
-            Color.clear.onAppear { width = geo.size.width }.onChange(of: geo.size.width) { _, new in width = new }
-        })
-        .contentShape(Rectangle())
-        .onTapGesture {
-            if reduceMotion { isOpen.toggle() } else { withAnimation(.easeInOut(duration: 0.25)) { isOpen.toggle() } }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("a11y.photo"))
-        .accessibilityAddTraits(.isButton)
-        .accessibilityValue(T(isOpen ? "a11y.open" : "a11y.closed"))
-    }
-
-    private func tall(_ image: UIImage) -> CGFloat { width * image.size.height / max(image.size.width, 1) }
-
-    private func page(_ image: UIImage, _ index: Int) -> some View {
-        let first = sections.compactMap { $0.area }.first { $0.pageIndex == index }?.top ?? 0
-        let hidden = max(0, min(CGFloat(first) * tall(image) - 34, tall(image) - Self.closed))
-        return SheetPhoto(image: image, pageIndex: index, sections: sections)
-            .frame(width: max(width, 1))
-            .fixedSize(horizontal: false, vertical: true)
-            .offset(y: isOpen ? 0 : -hidden)
-            .frame(maxHeight: .infinity, alignment: .top)
     }
 }

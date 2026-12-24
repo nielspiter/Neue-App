@@ -86,6 +86,8 @@ struct SheetMusicAnalysis: Codable, Equatable {
     var timeSignature: String
     var tempoMarking: String
     var tempoBpm: Int
+    /// Notenwert, den `tempoBpm` zählt („dotted_quarter“); leer bei älteren Antworten.
+    var tempoUnit: String
     var totalBars: Int
     var pagesSeen: Int
     var level: String
@@ -99,7 +101,7 @@ struct SheetMusicAnalysis: Codable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case isSheetMusic = "is_sheet_music", title, composer, instrument, key
-        case timeSignature = "time_signature", tempoMarking = "tempo_marking", tempoBpm = "tempo_bpm"
+        case timeSignature = "time_signature", tempoMarking = "tempo_marking", tempoBpm = "tempo_bpm", tempoUnit = "tempo_unit"
         case totalBars = "total_bars", pagesSeen = "pages_seen", level, sections, hardSpots = "hard_spots"
         case firstStep = "first_step", confidence, missingPhoto = "missing_photo", note, answer
     }
@@ -114,6 +116,7 @@ struct SheetMusicAnalysis: Codable, Equatable {
         timeSignature = try c.decodeIfPresent(String.self, forKey: .timeSignature) ?? ""
         tempoMarking = try c.decodeIfPresent(String.self, forKey: .tempoMarking) ?? ""
         tempoBpm = try c.decodeIfPresent(Int.self, forKey: .tempoBpm) ?? 0
+        tempoUnit = try c.decodeIfPresent(String.self, forKey: .tempoUnit) ?? ""
         totalBars = try c.decodeIfPresent(Int.self, forKey: .totalBars) ?? 0
         pagesSeen = try c.decodeIfPresent(Int.self, forKey: .pagesSeen) ?? 0
         level = try c.decodeIfPresent(String.self, forKey: .level) ?? "unknown"
@@ -228,8 +231,24 @@ struct Piece: Codable, Identifiable, Equatable {
     var isExample: Bool = false
     /// Dateinamen der Notenfotos im Ordner „Pages“ (nur auf diesem iPhone), in Reihenfolge der Seiten.
     var photoFiles: [String]? = nil
+    /// Welche Note das Tempo zählt. `nil` bei älteren Stücken: Es klickt wie bisher so oft, wie die obere Zahl der Taktart sagt;
+    /// eine andere Vorgabe würde ein schon geübtes Tempo über Nacht verändern.
+    var tempoUnit: TempoUnit? = nil
 
-    var beatsPerBar: Int { Meter.beats(timeSignature) }
+    /// Klicks je Takt für das Metronom.
+    var beatsPerBar: Int { tempoUnit.flatMap { Meter.clicks(timeSignature, unit: $0) } ?? Meter.beats(timeSignature) }
+
+    /// Die Note, die das Tempo wirklich zählt, auch bei älteren Stücken.
+    var clickUnit: TempoUnit? {
+        if let tempoUnit, Meter.clicks(timeSignature, unit: tempoUnit) != nil { return tempoUnit }
+        return TempoUnit.allCases.first { Meter.clicks(timeSignature, unit: $0) == Meter.beats(timeSignature) }
+    }
+
+    /// Taktart wechseln: Es zählt die Note, nach der man diesen Takt üblicherweise fühlt.
+    mutating func setMeter(_ signature: String) {
+        timeSignature = signature
+        tempoUnit = Meter.usualUnit(signature)
+    }
 
     var displayTitle: String {
         let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -265,6 +284,41 @@ struct Piece: Codable, Identifiable, Equatable {
         hardSpots.filter { section.contains(bar: $0.bar) }
     }
 
+    /// Vorgeschlagenes Starttempo ohne Auswertung: 60 % des Ziels.
+    static func defaultStart(_ target: Int) -> Int { TempoLadder.clamp(Int((Double(TempoLadder.clamp(target)) * 0.6).rounded())) }
+
+    /// Zieltempo eines neuen Stücks: Der vorgeschlagene Start zieht mit, selbst eingestellte Abschnitte bleiben.
+    mutating func setTargetOfNew(_ bpm: Int) {
+        let old = Self.defaultStart(targetBpm), new = Self.defaultStart(bpm)
+        for i in sections.indices where sections[i].startBpm == old && sections[i].state.currentBpm == old {
+            sections[i].startBpm = new
+            sections[i].state.currentBpm = new
+        }
+        setTarget(bpm)
+    }
+
+    /// Seite entfernen: Abschnitte darauf verlieren ihre Klammer, spätere Seiten rücken nach.
+    mutating func removePage(_ index: Int) {
+        guard var files = photoFiles, files.indices.contains(index) else { return }
+        files.remove(at: index)
+        photoFiles = files.isEmpty ? nil : files
+        for i in sections.indices {
+            guard let page = sections[i].area?.pageIndex else { continue }
+            if page == index { sections[i].area = nil } else if page > index { sections[i].area?.pageIndex = page - 1 }
+        }
+    }
+
+    /// Seite mit der daneben tauschen; die Klammern wandern mit.
+    mutating func swapPages(_ a: Int, _ b: Int) {
+        guard var files = photoFiles, files.indices.contains(a), files.indices.contains(b), a != b else { return }
+        files.swapAt(a, b)
+        photoFiles = files
+        for i in sections.indices {
+            guard let page = sections[i].area?.pageIndex else { continue }
+            if page == a { sections[i].area?.pageIndex = b } else if page == b { sections[i].area?.pageIndex = a }
+        }
+    }
+
     /// Neues Stück aus einer Auswertung.
     static func from(_ analysis: SheetMusicAnalysis, now: Date = Date()) -> Piece {
         let target = TempoLadder.clamp(analysis.tempoBpm > 0 ? analysis.tempoBpm : Meter.defaultTarget)
@@ -288,7 +342,8 @@ struct Piece: Codable, Identifiable, Equatable {
             timeSignature: analysis.timeSignature, tempoMarking: analysis.tempoMarking, printedBpm: max(analysis.tempoBpm, 0),
             totalBars: bars, level: analysis.level, sections: sections,
             hardSpots: analysis.hardSpots.map { HardSpot(bar: $0.bar, kind: $0.kind, what: $0.what, howToPractice: $0.howToPractice) },
-            targetBpm: target, performanceDate: nil, firstStep: analysis.firstStep, createdAt: now
+            targetBpm: target, performanceDate: nil, firstStep: analysis.firstStep, createdAt: now,
+            tempoUnit: TempoUnit(rawValue: analysis.tempoUnit).flatMap { Meter.clicks(analysis.timeSignature, unit: $0) == nil ? nil : $0 }
         )
     }
 
@@ -307,14 +362,14 @@ struct Piece: Codable, Identifiable, Equatable {
     static func manual(title: String, composer: String = "", bars: Int, timeSignature: String, target: Int, instrument: String = "",
                        now: Date = Date()) -> Piece {
         let target = TempoLadder.clamp(target)
-        let start = TempoLadder.clamp(Int((Double(target) * 0.6).rounded()))
+        let start = defaultStart(target)
         let bars = min(max(bars, 1), 2000)
         let sections = Meter.autoSections(totalBars: bars).map {
             PieceSection(fromBar: $0.fromBar, toBar: $0.toBar, label: "", difficulty: 0, startBpm: start, tip: "", state: SectionState(currentBpm: start))
         }
         return Piece(title: title, composer: composer, instrument: instrument, key: "", timeSignature: timeSignature, tempoMarking: "", printedBpm: 0,
                      totalBars: bars, level: "unknown", sections: sections, hardSpots: [], targetBpm: target, performanceDate: nil, firstStep: "",
-                     createdAt: now)
+                     createdAt: now, tempoUnit: Meter.usualUnit(timeSignature))
     }
 
     /// Teilt einen Abschnitt nach dem Takt `bar`. Beide Hälften behalten den Übe-Stand.
@@ -381,6 +436,25 @@ struct Piece: Codable, Identifiable, Equatable {
     }
 }
 
+/// Notenwert, den eine Tempozahl zählt. Namen wie im Rezept `sheetmusic` (Feld `tempo_unit`).
+enum TempoUnit: String, Codable, CaseIterable {
+    case eighth, quarter, dottedQuarter = "dotted_quarter", half, dottedHalf = "dotted_half"
+
+    /// Länge in Achteln.
+    var eighths: Int {
+        switch self {
+        case .eighth: return 1
+        case .quarter: return 2
+        case .dottedQuarter: return 3
+        case .half: return 4
+        case .dottedHalf: return 6
+        }
+    }
+
+    /// „Punktierte Viertel“.
+    var title: String { T("unit.\(rawValue)") }
+}
+
 /// Taktart: Schläge je Takt für das Metronom (Betonung auf Schlag 1).
 enum Meter {
     static let defaultTarget = 96
@@ -392,6 +466,36 @@ enum Meter {
         let parts = text.split(separator: "/")
         guard let first = parts.first, let beats = Int(first.trimmingCharacters(in: .whitespaces)) else { return 4 }
         return min(max(beats, 1), 16)
+    }
+
+    private static func parts(_ signature: String) -> (top: Int, bottom: Int)? {
+        let text = signature.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text == "C" || text == "c" { return (4, 4) }
+        if text == "¢" || text.uppercased() == "ALLA BREVE" { return (2, 2) }
+        let numbers = text.split(separator: "/").map { Int($0.trimmingCharacters(in: .whitespaces)) }
+        guard numbers.count == 2, let top = numbers[0], let bottom = numbers[1], top > 0, [1, 2, 4, 8, 16].contains(bottom) else { return nil }
+        return (top, bottom)
+    }
+
+    /// Klicks je Takt, wenn `unit` zählt; `nil`, wenn die Note nicht glatt in den Takt passt.
+    static func clicks(_ signature: String, unit: TempoUnit) -> Int? {
+        guard let (top, bottom) = parts(signature) else { return nil }
+        // In Sechzehnteln gerechnet, damit auch 3/16 aufgeht.
+        let bar = top * 16 / bottom, note = unit.eighths * 2
+        guard bar % note == 0 else { return nil }
+        let count = bar / note
+        return (1...16).contains(count) ? count : nil
+    }
+
+    /// Übliche Zählnote: 6/8, 9/8 und 12/8 in punktierten Vierteln, sonst der Nenner der Taktart.
+    static func usualUnit(_ signature: String) -> TempoUnit? {
+        guard let (top, bottom) = parts(signature) else { return nil }
+        switch bottom {
+        case 2: return .half
+        case 4: return .quarter
+        case 8: return top > 3 && top % 3 == 0 ? .dottedQuarter : .eighth
+        default: return nil
+        }
     }
 
     /// Ohne Vorschlag der Auswertung: Abschnitte zu je 8 Takten, der letzte nimmt den Rest (bei unter 4 Takten angehängt).

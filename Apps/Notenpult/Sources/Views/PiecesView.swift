@@ -106,7 +106,8 @@ struct PieceThumb: View {
     }
 }
 
-/// Ein Stück: Angaben, Abschnitte mit Stand, Zieltempo, Auftritt mit Fahrplan, ganzes Blatt.
+/// Ein Stück: oben das eigene Blatt als Fortschrittskarte, darunter die Abschnitte mit Stand, Zieltempo, Auftritt mit Fahrplan.
+/// Ohne verortetes Foto steht statt des Blatts die Balkenreihe.
 struct PieceDetailView: View {
     @Environment(PieceStore.self) private var store
     @Environment(\.nav) private var nav
@@ -116,6 +117,7 @@ struct PieceDetailView: View {
     @State private var showDate = false
     @State private var showSheet = false
     @State private var confirmDelete = false
+    @State private var pages: [UIImage] = []
 
     var body: some View {
         VStack(spacing: 0) {
@@ -128,6 +130,8 @@ struct PieceDetailView: View {
             .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "shotScroll") ? .bottom : nil)
         }
         .pultBackground()
+        .onAppear(perform: loadPages)
+        .onChange(of: store.piece(pieceID)?.photoFiles) { _, _ in loadPages() }
         .sheet(isPresented: $showDate) { PerformanceDateSheet(pieceID: pieceID) }
         .fullScreenCover(isPresented: $showSheet) { SheetViewer(pieceID: pieceID, sectionID: nil) }
         .confirmationDialog(T("piece.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -140,15 +144,50 @@ struct PieceDetailView: View {
         }
     }
 
+    private func loadPages() {
+        guard let piece = store.piece(pieceID) else { return }
+        pages = (0..<(piece.photoFiles?.count ?? 0)).compactMap { store.photo(of: piece, page: $0) }
+    }
+
+    /// Das Blatt trägt den Fortschritt, sobald mindestens ein Abschnitt darauf verortet ist.
+    private func showsCard(_ piece: Piece) -> Bool { !pages.isEmpty && SheetMarks.canMark(piece.sections) }
+
+    @ViewBuilder
+    private func head(_ piece: Piece) -> some View {
+        PultTitle(piece.displayTitle)
+        HStack(alignment: .center, spacing: 8) {
+            Text(PieceFacts.line(piece)).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            if showsCard(piece) {
+                Spacer(minLength: 4)
+                Button { showSheet = true } label: {
+                    Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 17)).foregroundStyle(Stil.accent)
+                        .frame(width: 44, height: 44, alignment: .trailing)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("sheet.open"))
+            }
+        }
+        .frame(minHeight: showsCard(piece) ? 44 : 0)
+        .padding(.top, showsCard(piece) ? 0 : 4)
+    }
+
     @ViewBuilder
     private func content(_ piece: Piece) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            PultTitle(piece.displayTitle)
-            Text(PieceFacts.line(piece)).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
-            SectionBand(piece: piece) { nav.practice(PracticeTarget(pieceID: piece.id, sectionID: $0.id)) }
-                .padding(.top, 22)
+            head(piece)
+            if showsCard(piece) {
+                SheetCard(images: pages, piece: piece, mode: .progress(today: piece.nextSection?.id), limit: 300) {
+                    nav.practice(PracticeTarget(pieceID: piece.id, sectionID: $0.id))
+                }
+                .padding(.horizontal, -Stil.margin)
+                .padding(.top, 8)
+                .padding(.bottom, 10)
+            } else {
+                SectionBand(piece: piece) { nav.practice(PracticeTarget(pieceID: piece.id, sectionID: $0.id)) }
+                    .padding(.top, 22)
+            }
             ForEach(piece.sections) { section in
                 Button { nav.practice(PracticeTarget(pieceID: piece.id, sectionID: section.id)) } label: { sectionRow(piece, section) }
                     .buttonStyle(.plain)
@@ -206,11 +245,13 @@ struct PieceDetailView: View {
                           value: piece.performanceDate.map { $0.local(.dateTime.day().month(.wide)) } ?? T("piece.performance.none"))
             }
             .buttonStyle(.plain)
-            Hairline()
-            Button { showSheet = true } label: {
-                ChoiceRow(title: T("sheet.open"), value: (piece.photoFiles ?? []).isEmpty ? T("sheet.none") : T("sheet.pages", piece.photoFiles?.count ?? 0))
+            if !showsCard(piece) {
+                Hairline()
+                Button { showSheet = true } label: {
+                    ChoiceRow(title: T("sheet.open"), value: (piece.photoFiles ?? []).isEmpty ? T("sheet.none") : T("sheet.pages", piece.photoFiles?.count ?? 0))
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
         }
     }
 }
@@ -221,12 +262,17 @@ struct PlanBlock: View {
     @Environment(PieceStore.self) private var store
     let piece: Piece
     @State private var showPaywall = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             PultTitle(T("plan.title"), style: .title2)
             if core.purchases.hasAccess {
-                PlanList(lines: PlanText.lines(piece, now: store.today))
+                if !typeSize.isAccessibilitySize, let table = PlanTable(piece, now: store.today) {
+                    PlanTableView(table: table)
+                } else {
+                    PlanList(lines: PlanText.lines(piece, now: store.today))
+                }
             } else {
                 Text(T("plan.locked")).font(Stil.text(.body)).foregroundStyle(Stil.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -272,6 +318,129 @@ enum PlanText {
     /// „Takte 9–15 bis 84“, je Abschnitt eine Zeile.
     private static func goals(_ week: PlanWeek, _ piece: Piece) -> String {
         week.goals.compactMap { goal in piece.section(goal.sectionID).map { T("plan.goal", $0.barsText, goal.bpm) } }.joined(separator: "\n")
+    }
+}
+
+/// Fahrplan in Wochen als Tabelle: Spalten = Abschnitte, Zeilen = Wochen, Zellen = Tempo am Ende der Woche.
+struct PlanTable: Equatable {
+    struct Column: Equatable, Identifiable {
+        let id: UUID
+        let bars: String
+        let spoken: String
+    }
+
+    struct Row: Equatable, Identifiable {
+        let id: Int
+        let date: String
+        let isCurrent: Bool
+        /// Je Spalte das Tempo; `nil` = Zieltempo erreicht.
+        let bpms: [Int?]
+    }
+
+    let columns: [Column]
+    let rows: [Row]
+    /// Letzte Woche vor dem Auftritt und der Auftritt selbst.
+    let bufferDate: String
+    let performanceDate: String
+    let target: Int
+
+    /// `nil`, wenn der Plan nicht in Wochen geht oder schon alles sauber ist.
+    init?(_ piece: Piece, now: Date, calendar: Calendar = .current) {
+        let weeks = WeekPlan.weeks(piece, from: now, calendar: calendar)
+        guard let performance = piece.performanceDate, let first = weeks.first, !first.goals.isEmpty else { return nil }
+        func short(_ date: Date) -> String { date.local(.dateTime.day().month(.abbreviated)) }
+        let sections = first.goals.compactMap { piece.section($0.sectionID) }
+        columns = sections.map {
+            Column(id: $0.id, bars: $0.fromBar == $0.toBar ? "\($0.fromBar)" : "\($0.fromBar)–\($0.toBar)", spoken: $0.barsText)
+        }
+        let target = piece.targetBpm
+        rows = weeks.filter { !$0.isBuffer }.enumerated().map { index, week in
+            let bpms = sections.map { section -> Int? in
+                let bpm = week.goals.first { $0.sectionID == section.id }?.bpm ?? target
+                return bpm >= target ? nil : bpm
+            }
+            return Row(id: index, date: short(week.start), isCurrent: week.isCurrent, bpms: bpms)
+        }
+        bufferDate = short(weeks.last { $0.isBuffer }?.start ?? performance)
+        performanceDate = short(performance)
+        self.target = target
+    }
+}
+
+struct PlanTableView: View {
+    let table: PlanTable
+    @State private var width: CGFloat = UIScreen.main.bounds.width - 2 * Stil.margin
+    @ScaledMetric(relativeTo: .body) private var dateWidth: CGFloat = 76
+    @ScaledMetric(relativeTo: .body) private var least: CGFloat = 46
+
+    var body: some View {
+        let cell = max(least, (width - dateWidth) / CGFloat(max(1, table.columns.count)))
+        ScrollView(.horizontal, showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 0) {
+                heads(cell)
+                ForEach(table.rows) { row in
+                    Hairline()
+                    line(row, cell)
+                }
+                Hairline()
+                end(table.bufferDate, T("plan.buffer.short"), star: false)
+                Hairline()
+                end(table.performanceDate, T("plan.performance"), star: true)
+            }
+            .frame(width: max(width, dateWidth + cell * CGFloat(table.columns.count)), alignment: .leading)
+        }
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        .background(GeometryReader { geo in
+            Color.clear.onAppear { width = geo.size.width }.onChange(of: geo.size.width) { _, new in width = new }
+        })
+    }
+
+    private func heads(_ cell: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            Text(T("result.bars")).frame(width: dateWidth, alignment: .leading)
+            ForEach(table.columns) { Text(verbatim: $0.bars).monospacedDigit().lineLimit(1).fixedSize().frame(width: cell) }
+        }
+        .font(Stil.text(.footnote))
+        .foregroundStyle(Stil.muted)
+        .frame(minHeight: 34)
+        .accessibilityHidden(true)
+    }
+
+    private func line(_ row: PlanTable.Row, _ cell: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            Text(row.date).font(Stil.text(.subheadline, weight: row.isCurrent ? .medium : .regular)).lineLimit(1).fixedSize()
+                .frame(width: dateWidth, alignment: .leading)
+            ForEach(Array(row.bpms.enumerated()), id: \.offset) { _, bpm in
+                Group {
+                    if let bpm {
+                        Text(verbatim: "\(bpm)").font(Stil.text(.body, weight: row.isCurrent ? .medium : .regular)).monospacedDigit()
+                    } else {
+                        Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold))
+                    }
+                }
+                .frame(width: cell)
+            }
+        }
+        .foregroundStyle(row.isCurrent ? Stil.accent : Stil.ink)
+        .frame(minHeight: 44)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken(row))
+    }
+
+    private func spoken(_ row: PlanTable.Row) -> String {
+        let goals = zip(table.columns, row.bpms).map { T("plan.goal", $0.spoken, $1 ?? table.target) }
+        return ((row.isCurrent ? [T("plan.week.current")] : [row.date]) + goals).joined(separator: ", ")
+    }
+
+    private func end(_ date: String, _ title: String, star: Bool) -> some View {
+        HStack(spacing: 0) {
+            Text(date).font(Stil.text(.subheadline)).lineLimit(1).fixedSize().frame(width: dateWidth, alignment: .leading)
+            Text(title).font(Stil.text(.body, weight: star ? .medium : .regular))
+            if star { Image(systemName: "star.fill").font(.system(size: 13)).foregroundStyle(Stil.accent).padding(.leading, 8) }
+        }
+        .foregroundStyle(Stil.ink)
+        .frame(minHeight: 44)
+        .accessibilityElement(children: .combine)
     }
 }
 

@@ -3,8 +3,8 @@ import PhotoCore
 
 /// Das „Rezept“ dieser App: alles, was sie vom Kern unterscheidet.
 /// Notenpult: Notenblatt fotografieren → Übeplan in Abschnitten → üben mit Metronom, Tempo-Leiter und Stimmgerät.
-/// Datenblatt: Zur Auswertung gehen nur die Fotos der Noten (bis zu vier Seiten) und, falls angegeben, Instrument,
-/// Niveau und der Satz aus dem Beschreibungsfeld. Tagebuch, Aufnahmen, Stimmgerät und Metronom bleiben auf dem iPhone.
+/// Datenblatt: Zur Auswertung gehen die Fotos der Noten (bis zu vier Seiten), falls angegeben Instrument, Niveau und der Satz aus
+/// dem Beschreibungsfeld, dazu Sprache, Land und eine zufällige Kennung (Kern). Tagebuch, Aufnahmen, Stimmgerät und Metronom bleiben auf dem iPhone.
 enum AppRecipe {
     static let appID = "sheetmusic"
 
@@ -103,7 +103,7 @@ enum AppRecipe {
         )
     }
 
-    /// Was die KI zusätzlich erfährt: nur Instrument und Niveau aus Einstieg und Profil.
+    /// Was die App dem Foto mitgibt: Instrument und Niveau aus Einstieg und Profil. Sprache, Land und Kennung ergänzt der Kern.
     static func context(defaults: UserDefaults = .standard) -> [String: String] {
         var values: [String: String] = [:]
         if let instrument = Instrument(rawValue: defaults.string(forKey: Instrument.key) ?? "") {

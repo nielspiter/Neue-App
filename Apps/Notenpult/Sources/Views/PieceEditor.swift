@@ -75,12 +75,26 @@ struct PieceEditor: View {
                 barsRow
                 Hairline()
                 Menu {
-                    ForEach(meterChoices, id: \.self) { meter in Button(meter) { piece.timeSignature = meter } }
+                    ForEach(meterChoices, id: \.self) { meter in Button(meter) { piece.setMeter(meter) } }
                 } label: { ChoiceRow(title: T("result.time"), value: piece.timeSignature.isEmpty ? "4/4" : piece.timeSignature) }
                 Hairline()
-                StepRow(title: T("piece.target"), value: "\(piece.targetBpm)") { piece.setTarget(piece.targetBpm + $0 * TempoLadder.step) }
+                if unitChoices.count > 1 {
+                    Menu {
+                        ForEach(unitChoices, id: \.self) { unit in Button(unit.title) { piece.tempoUnit = unit } }
+                    } label: { ChoiceRow(title: T("piece.unit"), value: piece.clickUnit?.title ?? "–") }
+                    Hairline()
+                }
+                StepRow(title: T("piece.target"), value: "\(piece.targetBpm)") { step in
+                    let bpm = piece.targetBpm + step * TempoLadder.step
+                    if isNew { piece.setTargetOfNew(bpm) } else { piece.setTarget(bpm) }
+                }
             }
         }
+    }
+
+    /// Notenwerte, die glatt in den Takt passen: In 6/8 kann das Metronom Achtel oder punktierte Viertel klicken.
+    private var unitChoices: [TempoUnit] {
+        TempoUnit.allCases.filter { Meter.clicks(piece.timeSignature, unit: $0) != nil }
     }
 
     /// Die gelesene Taktart bleibt wählbar, auch wenn sie selten ist.
@@ -200,6 +214,8 @@ struct SectionSheet: View {
                     }
                     if lastBar != nil {
                         Button(T("section.merge")) {
+                            // Wie beim Teilen: Name und Tempo aus diesem Blatt gelten.
+                            onSave(section)
                             onMerge()
                             dismiss()
                         }

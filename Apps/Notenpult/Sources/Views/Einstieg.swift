@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Einstieg in zwei Seiten: worum es geht, dann Instrument, Erfahrung und Zeit am Tag. Nichts davon ist Pflicht.
+/// Einstieg in drei Seiten: worum es geht, das Instrument (ein Tipp führt weiter), dann Erfahrung und Zeit am Tag. Nichts davon ist Pflicht.
 struct Einstieg: View {
     let onDone: () -> Void
 
@@ -9,13 +9,13 @@ struct Einstieg: View {
     @AppStorage(Instrument.key) private var instrument = ""
     @AppStorage(AppRecipe.levelKey) private var level = ""
     @AppStorage(AppRecipe.minutesKey) private var minutes = 20
-    @State private var page = min(1, max(0, UserDefaults.standard.integer(forKey: "shotPage")))
+    @State private var page = min(2, max(0, UserDefaults.standard.integer(forKey: "shotPage")))
 
     var body: some View {
         VStack(spacing: 0) {
-            if page == 1 {
+            if page > 0 {
                 HStack {
-                    Button { go(0) } label: {
+                    Button { go(page - 1) } label: {
                         Image(systemName: "chevron.left").font(.system(size: 19)).foregroundStyle(Stil.ink)
                             .frame(width: 44, height: 44, alignment: .leading)
                             .contentShape(Rectangle())
@@ -23,14 +23,20 @@ struct Einstieg: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("common.back"))
                     Spacer()
+                    if page == 1 { Button(T("setup.skip")) { go(2) }.buttonStyle(PultLinkStyle(color: Stil.muted)) }
                 }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .pultMargins()
                 .padding(.top, 8)
             }
             GeometryReader { geo in
                 ScrollView {
                     Group {
-                        if page == 0 { welcome(geo.size.height) } else { setup }
+                        switch page {
+                        case 0: welcome(geo.size.height)
+                        case 1: instruments
+                        default: habits
+                        }
                     }
                     .pultMargins()
                     .padding(.bottom, 24)
@@ -38,18 +44,21 @@ struct Einstieg: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
-            Button(T(page == 0 ? "setup.begin" : "setup.done")) {
-                if page == 0 {
-                    go(1)
-                } else {
-                    Haptics.success()
-                    onDone()
+            // Beim Instrument führt der Tipp auf die Zeile weiter; ein Knopf darunter sähe aus wie die Antwort.
+            if page != 1 {
+                Button(T(page == 0 ? "setup.begin" : "setup.done")) {
+                    if page == 0 {
+                        go(1)
+                    } else {
+                        Haptics.success()
+                        onDone()
+                    }
                 }
+                .buttonStyle(.pult)
+                .accessibilityIdentifier("continue")
+                .pultMargins()
+                .padding(.vertical, 10)
             }
-            .buttonStyle(.pult)
-            .accessibilityIdentifier("continue")
-            .pultMargins()
-            .padding(.vertical, 10)
         }
         .pultBackground()
     }
@@ -72,13 +81,38 @@ struct Einstieg: View {
         }
     }
 
-    private var setup: some View {
+    private var instruments: some View {
         VStack(alignment: .leading, spacing: 0) {
-            question(T("q.instrument.title")).padding(.top, 14)
-            WordChoice(options: Instrument.allCases.map { (value: $0.rawValue, title: $0.title) }, selection: $instrument)
-            question(T("q.level.title")).padding(.top, 34)
+            question(T("q.instrument.title")).padding(.top, 6)
+            ForEach(Instrument.allCases) { item in
+                Button {
+                    instrument = item.rawValue
+                    Haptics.tick()
+                    go(2)
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(item.title).font(Stil.text(.body)).foregroundStyle(Stil.ink).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        if instrument == item.rawValue {
+                            Image(systemName: "checkmark").font(.system(size: 16, weight: .medium)).foregroundStyle(Stil.accent)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 47)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(instrument == item.rawValue ? .isSelected : [])
+                if item != Instrument.allCases.last { Hairline() }
+            }
+        }
+    }
+
+    private var habits: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            question(T("q.level.title")).padding(.top, 14)
             WordChoice(options: Level.all.map { (value: $0, title: Level.title($0)) }, selection: $level)
-            question(T("q.minutes.title")).padding(.top, 34)
+            question(T("q.minutes.title")).padding(.top, 44)
             WordChoice(options: [10, 20, 30, 45, 60].map { (value: $0, title: T("diary.minutes", $0)) }, selection: $minutes)
         }
     }

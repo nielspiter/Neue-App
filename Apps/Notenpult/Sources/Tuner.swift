@@ -1,6 +1,7 @@
 import AVFoundation
 import Foundation
 import Observation
+import UIKit
 
 // MARK: - Tonhöhe → Notenname (reine Rechnung)
 
@@ -152,8 +153,17 @@ final class TunerEngine {
     @ObservationIgnored private var interruption: NSObjectProtocol?
     /// Durch einen Anruf angehalten: danach von selbst weiterhören.
     @ObservationIgnored private var wasInterrupted = false
+    @ObservationIgnored private var background: NSObjectProtocol?
 
     init() {
+        // Ton im Hintergrund gehört dem Metronom und einer Aufnahme. Das Stimmgerät lässt das Mikrofon sofort los, wenn die App
+        // nach hinten geht oder der Bildschirm gesperrt wird; beim Zurückkommen startet die offene Seite es wieder.
+        background = NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.wasInterrupted = false
+                self?.stop()
+            }
+        }
         interruption = AudioInterruption.observe { [weak self] began in
             guard let self else { return }
             if began {
@@ -207,7 +217,7 @@ final class TunerEngine {
 
     private func begin() {
         // Die Frage nach dem Mikrofon kann zweimal beantwortet ankommen: nur einmal zuhören.
-        guard status != .listening else { return }
+        guard status != .listening, UIApplication.shared.applicationState != .background else { return }
         AudioSessionHelper.activate(recording: true)
         let engine = AVAudioEngine()
         let input = engine.inputNode

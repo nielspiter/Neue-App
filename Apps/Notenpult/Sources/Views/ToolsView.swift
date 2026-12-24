@@ -8,12 +8,24 @@ struct ToolsView: View {
 
     @State private var tool: Tool = UserDefaults.standard.string(forKey: "shotOpen") == "tuner" ? .tuner : .metronome
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
+        VStack(spacing: 0) {
+            page
+            // Bei sehr großer Schrift bleibt „Start“ fest über der Menüleiste.
+            if tool == .metronome, typeSize.isAccessibilitySize {
+                MetronomeButtons().pultMargins().padding(.vertical, 8)
+            }
+        }
+        .pultBackground()
+    }
+
+    private var page: some View {
         GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    WordChoice(options: [(value: Tool.metronome, title: T("tool.metronome")), (value: Tool.tuner, title: T("tool.tuner"))], selection: $tool)
-                        .padding(.top, 16)
+                    ToolSwitch(tool: $tool).padding(.top, 16)
                     switch tool {
                     case .metronome: MetronomePanel(height: geo.size.height)
                     case .tuner: TunerPanel(height: geo.size.height)
@@ -24,7 +36,78 @@ struct ToolsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .pultBackground()
+    }
+}
+
+/// „Metronom | Stimmgerät“: immer in einer Zeile. Bei sehr großer Schrift teilen sich beide die Breite.
+private struct ToolSwitch: View {
+    @Binding var tool: ToolsView.Tool
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            HStack(spacing: 6) {
+                item(.metronome, T("tool.metronome"))
+                item(.tuner, T("tool.tuner"))
+            }
+        } else {
+            WordChoice(options: [(value: ToolsView.Tool.metronome, title: T("tool.metronome")), (value: ToolsView.Tool.tuner, title: T("tool.tuner"))],
+                       selection: $tool)
+        }
+    }
+
+    private func item(_ value: ToolsView.Tool, _ title: String) -> some View {
+        let on = value == tool
+        return Button { tool = value } label: {
+            Text(title)
+                .font(.custom(NotenpultStyle.face(.regular), fixedSize: 21))
+                .lineLimit(1)
+                .fixedSize()
+                .foregroundStyle(on ? Stil.onAccent : Stil.ink)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(on ? Stil.accentFill : Stil.paperShade, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// „Tippen“ und „Start“. Bei sehr großer Schrift untereinander, je eine Zeile.
+struct MetronomeButtons: View {
+    @Environment(Metronome.self) private var metronome
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 10) {
+                start
+                tap
+            }
+            .pultLargeLabel()
+        } else {
+            HStack(spacing: 12) {
+                tap
+                start
+            }
+        }
+    }
+
+    private var tap: some View {
+        Button {
+            metronome.tap()
+            Haptics.tick()
+        } label: { Text(T("metronome.tap")) }
+            .buttonStyle(.pultSecondary)
+            .accessibilityHint(T("a11y.tap"))
+    }
+
+    private var start: some View {
+        Button { metronome.toggle() } label: {
+            Label(T(metronome.isRunning ? "metronome.stop" : "metronome.start"), systemImage: metronome.isRunning ? "stop.fill" : "play.fill")
+        }
+        .buttonStyle(.pult)
+        .accessibilityIdentifier("metronome")
     }
 }
 
@@ -33,13 +116,14 @@ struct ToolsView: View {
 /// Große Zahl, darunter die Schläge, Regler 30–240, Start, Tempo tippen.
 struct MetronomePanel: View {
     @Environment(Metronome.self) private var metronome
+    @Environment(\.dynamicTypeSize) private var typeSize
     let height: CGFloat
 
     var body: some View {
         VStack(spacing: 0) {
             VStack(spacing: 6) {
                 Text(verbatim: "\(metronome.bpm)")
-                    .font(Stil.figure(size: 128))
+                    .font(typeSize.isAccessibilitySize ? Stil.figure(fixed: 88) : Stil.figure(size: 128))
                     .foregroundStyle(Stil.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
@@ -68,21 +152,7 @@ struct MetronomePanel: View {
                     .padding(.top, 14)
             }
 
-            HStack(spacing: 12) {
-                Button {
-                    metronome.tap()
-                    Haptics.tick()
-                } label: { Text(T("metronome.tap")) }
-                    .buttonStyle(.pultSecondary)
-                    .accessibilityHint(T("a11y.tap"))
-                Button { metronome.toggle() } label: {
-                    Label(T(metronome.isRunning ? "metronome.stop" : "metronome.start"), systemImage: metronome.isRunning ? "stop.fill" : "play.fill")
-                }
-                .buttonStyle(.pult)
-                .accessibilityIdentifier("metronome")
-            }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .padding(.top, 26)
+            if !typeSize.isAccessibilitySize { MetronomeButtons().padding(.top, 26) }
 
             StepRow(title: T("metronome.beats"), value: "\(metronome.beatsPerBar)") { metronome.setBeats(metronome.beatsPerBar + $0) }
                 .padding(.top, 22)

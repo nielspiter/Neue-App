@@ -15,8 +15,31 @@ struct PultView: View {
     @AppStorage(AppRecipe.minutesKey) private var goal = 20
     @State private var focusID: UUID?
     @State private var showDate = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var large: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
+        VStack(spacing: 0) {
+            page
+            // Bei sehr großer Schrift steht der Hauptknopf fest über der Menüleiste, sonst wäre er erst nach dem Rollen zu sehen.
+            if large, let piece = store.todayPiece, let section = focus(piece) {
+                practiceButton(piece, section).pultMargins().padding(.vertical, 8)
+            }
+        }
+        .pultBackground()
+        .sheet(isPresented: $showDate) {
+            if let piece = store.todayPiece { PerformanceDateSheet(pieceID: piece.id) }
+        }
+    }
+
+    private func practiceButton(_ piece: Piece, _ section: PieceSection) -> some View {
+        Button { nav.practice(PracticeTarget(pieceID: piece.id, sectionID: section.id)) } label: { Text(T("pult.practice")) }
+            .buttonStyle(.pult)
+            .pultLargeLabel()
+            .accessibilityIdentifier("practice")
+    }
+
+    private var page: some View {
         GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -33,10 +56,6 @@ struct PultView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .pultBackground()
-        .sheet(isPresented: $showDate) {
-            if let piece = store.todayPiece { PerformanceDateSheet(pieceID: piece.id) }
-        }
     }
 
     private func focus(_ piece: Piece) -> PieceSection? {
@@ -50,7 +69,7 @@ struct PultView: View {
         if let section {
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: "\(section.state.currentBpm)")
-                    .font(Stil.figure(size: 96))
+                    .font(large ? Stil.figure(fixed: 88) : Stil.figure(size: 96))
                     .foregroundStyle(Stil.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
@@ -64,16 +83,11 @@ struct PultView: View {
             .accessibilityElement(children: .combine)
             SectionBand(piece: piece, selected: section.id) { focusID = $0.id }
                 .padding(.top, 26)
-            LadderStaff(ladder: piece.ladder(for: section), state: section.state, height: min(200, max(140, height * 0.27)))
-                .padding(.top, 6)
-            Button {
-                nav.practice(PracticeTarget(pieceID: piece.id, sectionID: section.id))
-            } label: {
-                Text(T("pult.practice"))
+            if !large {
+                LadderStaff(ladder: piece.ladder(for: section), state: section.state, height: min(200, max(140, height * 0.27)))
+                    .padding(.top, 6)
+                practiceButton(piece, section).padding(.top, 14)
             }
-            .buttonStyle(.pult)
-            .padding(.top, 14)
-            .accessibilityIdentifier("practice")
         } else {
             Text(T("pult.line.empty")).font(Stil.text(.body)).foregroundStyle(Stil.muted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -118,13 +132,16 @@ struct PultView: View {
     private func title(_ piece: Piece, chevron: Bool) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             HStack(spacing: 6) {
-                Text(piece.displayTitle).font(Stil.title(.title3)).foregroundStyle(Stil.ink).lineLimit(1)
+                Text(piece.displayTitle).font(Stil.title(.title3)).foregroundStyle(Stil.ink).lineLimit(large ? 2 : 1)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 if chevron { Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Stil.muted) }
             }
-            if piece.isExample || !piece.composer.isEmpty {
+            if !large, piece.isExample || !piece.composer.isEmpty {
                 Text(piece.isExample ? T("pult.example.line") : piece.composer).font(Stil.text(.footnote)).foregroundStyle(Stil.muted).lineLimit(1)
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         .contentShape(Rectangle())
     }
 
@@ -192,6 +209,10 @@ enum PieceFacts {
         if !piece.key.isEmpty { parts.append(piece.key) }
         if !piece.timeSignature.isEmpty { parts.append(piece.timeSignature) }
         parts.append(T("ladder.target", piece.targetBpm))
+        // Nur wenn das Tempo eine andere Note zählt, als die Taktart erwarten lässt.
+        if let unit = piece.clickUnit, [.dottedQuarter, .dottedHalf].contains(unit) || Meter.clicks(piece.timeSignature, unit: unit) != Meter.beats(piece.timeSignature) {
+            parts.append(unit.title)
+        }
         if piece.totalBars > 0 { parts.append(T("piece.bars", piece.totalBars)) }
         return parts.joined(separator: " · ")
     }

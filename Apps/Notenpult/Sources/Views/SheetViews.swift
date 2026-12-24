@@ -19,57 +19,6 @@ enum SheetMarks {
     static func canMark(_ sections: [PieceSection]) -> Bool { sections.contains { $0.area != nil } }
 }
 
-/// Notenfoto in voller Breite; am linken Rand je Abschnitt eine Klammer mit den Takten.
-struct SheetPhoto: View {
-    let image: UIImage
-    let pageIndex: Int
-    let sections: [PieceSection]
-    var selected: UUID?
-
-    var body: some View {
-        Image(uiImage: image)
-            .resizable()
-            .scaledToFit()
-            .accessibilityHidden(true)
-            .overlay(alignment: .topLeading) {
-                GeometryReader { geo in
-                    ForEach(sections) { section in
-                        if let area = section.area, area.pageIndex == pageIndex { bracket(section, area, geo.size) }
-                    }
-                }
-            }
-    }
-
-    private func bracket(_ section: PieceSection, _ area: PhotoArea, _ size: CGSize) -> some View {
-        let color = selected == nil || selected == section.id ? (section.difficulty >= SheetMarks.hardLevel ? NoteInk.blue : NoteInk.dark) : NoteInk.soft
-        let height = max(14, (area.bottom - area.top) * size.height - 8)
-        let line = StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)
-        return ZStack(alignment: .topLeading) {
-            // Heller Rand, damit die Klammer auch auf dunklem Tisch neben dem Blatt zu sehen ist.
-            BracketShape().stroke(Color.white, style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round)).frame(width: 9)
-            BracketShape().stroke(color, style: line).frame(width: 9)
-            Text(SheetMarks.tag(section))
-                .font(.custom(NotenpultStyle.face(.medium), fixedSize: 12))
-                .foregroundStyle(Color.white)
-                .padding(.horizontal, 7).padding(.vertical, 3)
-                .background(color, in: Capsule())
-                .fixedSize()
-                .offset(x: 0, y: -24)
-        }
-        .frame(width: 140, height: height, alignment: .topLeading)
-        .offset(x: 7, y: area.top * size.height + 4)
-        .accessibilityElement()
-        .accessibilityLabel(section.title)
-    }
-
-    /// Auf dem Foto liegt immer helles Papier: feste Farben, auch im dunklen Modus.
-    private enum NoteInk {
-        static let dark = Color(red: 0x1F / 255, green: 0x2A / 255, blue: 0x3A / 255)
-        static let blue = Color(red: 0x25 / 255, green: 0x63 / 255, blue: 0xEB / 255)
-        static let soft = Color(red: 0x8A / 255, green: 0x94 / 255, blue: 0xA3 / 255)
-    }
-}
-
 /// Eckige Klammer „[“.
 struct BracketShape: Shape {
     func path(in rect: CGRect) -> Path {
@@ -82,19 +31,16 @@ struct BracketShape: Shape {
     }
 }
 
-/// Beim Üben: der Ausschnitt mit genau den Takten, die dran sind.
+/// Beim Üben: der Ausschnitt mit genau den Takten, die dran sind, randlos über die Breite. Immer ganze Notensysteme: Ist der
+/// Ausschnitt höher als erlaubt, wird er kleiner statt abgeschnitten.
 struct SectionCrop: View {
     let image: UIImage
     let label: String
-    var height: CGFloat = 124
+    var limit: CGFloat = 220
 
     var body: some View {
-        Color.clear
-            .frame(maxWidth: .infinity)
-            .frame(height: height)
-            .overlay(alignment: .top) { Image(uiImage: image).resizable().scaledToFill() }
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Stil.hairline, lineWidth: 1))
+        Image(uiImage: image).resizable().scaledToFit()
+            .frame(maxWidth: .infinity, maxHeight: limit)
             .contentShape(Rectangle())
             .accessibilityLabel(label)
             .accessibilityAddTraits(.isButton)
@@ -104,15 +50,15 @@ struct SectionCrop: View {
     static func crop(_ image: UIImage, _ area: PhotoArea) -> UIImage? {
         guard let cg = image.cgImage else { return nil }
         let height = CGFloat(cg.height)
-        let top = max(0, area.top - 0.015) * height
-        let bottom = min(1, area.bottom + 0.015) * height
+        let top = max(0, area.top - 0.006) * height
+        let bottom = min(1, area.bottom + 0.006) * height
         guard bottom - top > 8 else { return nil }
         let rect = CGRect(x: 0, y: top, width: CGFloat(cg.width), height: bottom - top).integral
         return cg.cropping(to: rect).map { UIImage(cgImage: $0) }
     }
 }
 
-/// Das ganze Notenblatt: vergrößern, blättern, Fotos hinzufügen und die Takte des Abschnitts darauf verschieben.
+/// Das ganze Notenblatt: vergrößern, blättern, Seiten hinzufügen, umsortieren, entfernen und die Takte des Abschnitts darauf verschieben.
 struct SheetViewer: View {
     @Environment(PieceStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -123,13 +69,18 @@ struct SheetViewer: View {
     @State private var area: PhotoArea?
     @State private var placing = false
     @State private var images: [UIImage] = []
+    @State private var confirmRemove = false
 
     private var piece: Piece? { store.piece(pieceID) }
 
     var body: some View {
         VStack(spacing: 0) {
-            SheetHead(action: placing ? T("common.save") : nil, onClose: { if placing { placing = false } else { dismiss() } }) {
-                if let sectionID { store.setArea(area, pieceID: pieceID, sectionID: sectionID) }
+            SheetHead(action: placing ? T("common.save") : images.isEmpty ? nil : T("sheet.page.remove"), onClose: { if placing { placing = false } else { dismiss() } }) {
+                guard placing else {
+                    confirmRemove = true
+                    return
+                }
+                if let sectionID { store.setArea(area.map { whole($0) }, pieceID: pieceID, sectionID: sectionID) }
                 placing = false
             }
             if images.isEmpty {
@@ -137,16 +88,51 @@ struct SheetViewer: View {
             } else {
                 TabView(selection: $page) {
                     ForEach(Array(images.enumerated()), id: \.offset) { index, image in
-                        pageView(image, index).tag(index)
+                        // Nach dem Umsortieren muss das Bild neu aufgebaut werden, nicht nur seine Stelle.
+                        pageView(image, index).id(ObjectIdentifier(image)).tag(index)
                     }
                 }
-                .tabViewStyle(.page(indexDisplayMode: images.count > 1 && !placing ? .always : .never))
+                .tabViewStyle(.page(indexDisplayMode: .never))
                 bottom
             }
         }
         .pultBackground()
         .onAppear(perform: load)
         .onChange(of: picks) { _, items in Task { await add(items) } }
+        .confirmationDialog(T("sheet.page.remove.title"), isPresented: $confirmRemove, titleVisibility: .visible) {
+            Button(T("sheet.page.remove"), role: .destructive) {
+                store.removePage(page, of: pieceID)
+                load(keeping: max(0, page - 1))
+            }
+        } message: {
+            Text(T("sheet.page.remove.message"))
+        }
+    }
+
+    /// Von Hand gezogene Kanten rücken in den nächsten weißen Zwischenraum.
+    private func whole(_ area: PhotoArea) -> PhotoArea {
+        guard images.indices.contains(area.pageIndex), let ink = SheetInk(images[area.pageIndex]) else { return area }
+        return ink.whole(area)
+    }
+
+    /// Seite mit der daneben tauschen und bei ihr bleiben.
+    private func move(_ step: Int) {
+        let other = page + step
+        guard images.indices.contains(other) else { return }
+        store.swapPages(page, other, of: pieceID)
+        load(keeping: other)
+        Haptics.tick()
+    }
+
+    private var order: some View {
+        HStack(spacing: 12) {
+            RoundButton(symbol: "arrow.left", label: T("sheet.page.earlier")) { move(-1) }.disabled(page == 0).opacity(page == 0 ? 0.35 : 1)
+            Text(T("sheet.page.number", page + 1, images.count)).font(Stil.text(.subheadline)).monospacedDigit().foregroundStyle(Stil.muted)
+                .fixedSize()
+            RoundButton(symbol: "arrow.right", label: T("sheet.page.later")) { move(1) }
+                .disabled(page + 1 >= images.count).opacity(page + 1 >= images.count ? 0.35 : 1)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     @ViewBuilder
@@ -166,6 +152,7 @@ struct SheetViewer: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
+                if images.count > 1 { order.padding(.bottom, 6) }
                 if let section = piece?.section(sectionID) {
                     Button {
                         area = section.area?.pageIndex == page ? section.area : PhotoArea(pageIndex: page, top: 0.1, bottom: 0.3)
@@ -173,7 +160,7 @@ struct SheetViewer: View {
                     } label: { Text(T("sheet.place", section.barsText)) }
                         .buttonStyle(.pultSecondary)
                 }
-                if images.count < 4 { picker(T("sheet.add")).buttonStyle(.pultLink) }
+                if images.count < PieceStore.maximumPages { picker(T("sheet.add")).buttonStyle(.pultLink) }
             }
         }
         .pultMargins()
@@ -196,13 +183,15 @@ struct SheetViewer: View {
 
     /// Fotoauswahl des iPhones: Die App sieht nur, was gewählt wird, und fragt darum nicht nach der ganzen Mediathek.
     private func picker(_ title: String) -> some View {
-        PhotosPicker(selection: $picks, maxSelectionCount: max(1, 4 - images.count), matching: .images) { Text(title) }
+        PhotosPicker(selection: $picks, maxSelectionCount: max(1, PieceStore.maximumPages - images.count), matching: .images) { Text(title) }
     }
 
-    private func load() {
+    private func load() { load(keeping: nil) }
+
+    private func load(keeping wanted: Int?) {
         guard let piece else { return }
         images = (0..<(piece.photoFiles?.count ?? 0)).compactMap { store.photo(of: piece, page: $0) }
-        page = min(piece.section(sectionID)?.area?.pageIndex ?? 0, max(0, images.count - 1))
+        page = min(wanted ?? piece.section(sectionID)?.area?.pageIndex ?? 0, max(0, images.count - 1))
         if UserDefaults.standard.bool(forKey: "shotPlace") {
             area = piece.section(sectionID)?.area
             placing = true
@@ -217,7 +206,7 @@ struct SheetViewer: View {
         }
         store.addPages(loaded, to: pieceID)
         picks = []
-        load()
+        load(keeping: images.count)
     }
 }
 

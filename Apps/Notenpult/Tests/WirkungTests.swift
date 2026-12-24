@@ -469,6 +469,306 @@ final class StoreSafetyTests: XCTestCase {
     }
 }
 
+// MARK: - Mikrofon im Hintergrund (N1), Uhr (K7)
+
+@MainActor
+final class BackgroundTests: XCTestCase {
+    override func tearDown() async throws { UserDefaults.standard.removeObject(forKey: "shotOpen") }
+
+    /// Geht die App nach hinten oder wird gesperrt, ist das Mikrofon frei; auch ein Anruf schaltet es dort nicht wieder ein.
+    func testTunerLetsGoOfTheMicrophoneInTheBackground() {
+        // Beispiel-Anzeige statt echtem Mikrofon, sonst fragt der Simulator nach der Erlaubnis.
+        UserDefaults.standard.set("tuner", forKey: "shotOpen")
+        let tuner = TunerEngine()
+        tuner.start()
+        XCTAssertEqual(tuner.status, .listening)
+        XCTAssertTrue(KeepAwake.isOn)
+        NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        XCTAssertEqual(tuner.status, .idle)
+        XCTAssertNil(tuner.reading)
+        XCTAssertFalse(KeepAwake.isOn)
+        interrupt(.ended)
+        XCTAssertEqual(tuner.status, .idle)
+        // Zurück auf der offenen Seite hört es wieder.
+        tuner.start()
+        XCTAssertEqual(tuner.status, .listening)
+        // Anruf, dann Sperre, dann Anrufende: bleibt aus.
+        interrupt(.began)
+        NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        interrupt(.ended)
+        XCTAssertEqual(tuner.status, .idle)
+    }
+
+    /// Metronom und eine bewusst gestartete Aufnahme laufen dagegen weiter.
+    func testMetronomeAndRecordingContinueInTheBackground() async {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let metronome = Metronome(output: FakeClick())
+        let recorder = TakeRecorder(capture: FakeCapture())
+        metronome.start()
+        await recorder.startRecording(in: folder, for: TakeContext(pieceID: UUID(), sectionID: nil, bpm: 60))
+        NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        XCTAssertTrue(metronome.isRunning)
+        XCTAssertEqual(recorder.status, .recording)
+        XCTAssertNotNil(recorder.recordingStarted)
+        metronome.stop()
+        recorder.stopAll()
+        XCTAssertNotNil(metronome.stoppedAt)
+        XCTAssertNotNil(recorder.stoppedAt)
+        XCTAssertNil(recorder.recordingStarted)
+    }
+
+    func testClockStopsWhenACallSilencesTheMetronomeInTheBackground() {
+        let t = Date(timeIntervalSince1970: 1_000_000)
+        var clock = PracticeClock(start: t)
+        // Nach 5 Minuten verstummt, erst nach einer Stunde zurück.
+        clock.comeBack(at: t.addingTimeInterval(3600), silentSince: t.addingTimeInterval(300))
+        XCTAssertEqual(clock.minutes(at: t.addingTimeInterval(3600)), 5)
+        XCTAssertEqual(clock.minutes(at: t.addingTimeInterval(3660)), 6)
+        var playing = PracticeClock(start: t)
+        playing.comeBack(at: t.addingTimeInterval(1200), silentSince: nil)
+        XCTAssertEqual(playing.minutes(at: t.addingTimeInterval(1200)), 20, "Das Metronom lief durch")
+    }
+}
+
+// MARK: - Notenwert des Tempos (N3)
+
+@MainActor
+final class TempoUnitTests: XCTestCase {
+    /// Punktierte Viertel = 60 in 6/8: zwei Klicks je Takt, einer je Sekunde.
+    func testSixEightInDottedQuartersClicksTwicePerBar() {
+        var piece = Piece.manual(title: "Barcarole", bars: 16, timeSignature: "6/8", target: 60)
+        XCTAssertEqual(piece.tempoUnit, .dottedQuarter)
+        XCTAssertEqual(piece.beatsPerBar, 2)
+        let click = FakeClick(), metronome = Metronome(output: click)
+        metronome.setBeats(piece.beatsPerBar)
+        metronome.setBpm(piece.targetBpm)
+        metronome.start()
+        XCTAssertEqual(click.bars.last?.count, 2 * 44_100)
+        metronome.stop()
+        piece.tempoUnit = .eighth
+        XCTAssertEqual(piece.beatsPerBar, 6)
+    }
+
+    func testClicksPerBar() {
+        let expected: [(String, TempoUnit, Int?)] = [
+            ("6/8", .dottedQuarter, 2), ("9/8", .dottedQuarter, 3), ("12/8", .dottedQuarter, 4), ("3/8", .dottedQuarter, 1), ("3/8", .eighth, 3),
+            ("2/2", .half, 2), ("4/4", .quarter, 4), ("C", .quarter, 4), ("¢", .half, 2), ("3/4", .dottedHalf, 1), ("5/4", .half, nil), ("3/4", .dottedQuarter, 2),
+            ("frei", .quarter, nil)
+        ]
+        for (meter, unit, count) in expected { XCTAssertEqual(Meter.clicks(meter, unit: unit), count, "\(meter) \(unit)") }
+        XCTAssertEqual(Meter.usualUnit("12/8"), .dottedQuarter)
+        XCTAssertEqual(Meter.usualUnit("3/8"), .eighth)
+        XCTAssertEqual(Meter.usualUnit("2/2"), .half)
+    }
+
+    /// Ältere Stücke ohne Notenwert klicken genau wie bisher, und die Datei bleibt lesbar.
+    func testOldPieceWithoutUnitKeepsItsClicks() throws {
+        var piece = Piece.manual(title: "Alt", bars: 8, timeSignature: "6/8", target: 180)
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(piece)) as? [String: Any])
+        XCTAssertEqual(json["tempoUnit"] as? String, "dotted_quarter")
+        json["tempoUnit"] = nil
+        piece = try JSONDecoder().decode(Piece.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertNil(piece.tempoUnit)
+        XCTAssertEqual(piece.beatsPerBar, 6)
+        XCTAssertEqual(piece.clickUnit, .eighth)
+        XCTAssertEqual(piece.targetBpm, 180)
+    }
+
+    /// Das Feld der Auswertung kommt an; fehlt es (älterer Proxy) oder passt es nicht zum Takt, gilt das bisherige Verhalten.
+    func testAnalysisCarriesTheUnit() throws {
+        func piece(_ unit: String) throws -> Piece {
+            let json = """
+            {"is_sheet_music": true, "time_signature": "6/8", "tempo_bpm": 60, "total_bars": 16\(unit)}
+            """
+            return Piece.from(try JSONDecoder().decode(SheetMusicAnalysis.self, from: Data(json.utf8)))
+        }
+        XCTAssertEqual(try piece(", \"tempo_unit\": \"dotted_quarter\"").beatsPerBar, 2)
+        XCTAssertEqual(try piece(", \"tempo_unit\": \"unknown\"").beatsPerBar, 6)
+        XCTAssertEqual(try piece(", \"tempo_unit\": \"half\"").beatsPerBar, 6)
+        XCTAssertEqual(try piece("").beatsPerBar, 6)
+    }
+
+    func testChangingTheMeterPicksItsUsualUnit() {
+        var piece = Piece.manual(title: "Test", bars: 8, timeSignature: "4/4", target: 80)
+        piece.setMeter("9/8")
+        XCTAssertEqual(piece.beatsPerBar, 3)
+        piece.setMeter("5/4")
+        XCTAssertEqual(piece.beatsPerBar, 5)
+    }
+
+    /// K1: Bei einem neuen Stück zieht der Start mit dem Ziel mit; selbst Eingestelltes bleibt.
+    func testStartFollowsTheTargetOfANewPiece() {
+        var piece = PieceEditor.blank()
+        let own = piece.sections[1].id
+        piece.setCurrent(40, sectionID: own)
+        piece.setTargetOfNew(160)
+        XCTAssertEqual(piece.sections[0].startBpm, 96)
+        XCTAssertEqual(piece.sections[0].state.currentBpm, 96)
+        XCTAssertEqual(piece.section(own)?.state.currentBpm, 40)
+        XCTAssertEqual(piece.targetBpm, 160)
+    }
+}
+
+// MARK: - Blatt gerade richten (D2)
+
+@MainActor
+final class SheetStraightenerTests: XCTestCase {
+    /// Gezeichnetes Foto: dunkler Tisch, leicht gedrehtes Blatt, darauf Balken als „Notensysteme“ bei 20–30 % und 60–75 % der Blatthöhe.
+    private func photo(turn: CGFloat, table: CGFloat = 0.2) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: 900, height: 1200), format: format).image { context in
+            UIColor(white: table, alpha: 1).setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 900, height: 1200))
+            let cg = context.cgContext
+            cg.translateBy(x: 450, y: 600)
+            cg.rotate(by: turn)
+            UIColor(white: 0.96, alpha: 1).setFill()
+            context.fill(CGRect(x: -350, y: -500, width: 700, height: 1000))
+            UIColor.black.setFill()
+            for (top, bottom) in [(0.20, 0.30), (0.60, 0.75)] {
+                context.fill(CGRect(x: -300, y: -500 + 1000 * top, width: 600, height: 1000 * (bottom - top)))
+            }
+        }
+    }
+
+    /// Wo die Balken auf dem Foto stehen, gemessen in der Blattmitte wie eine Angabe der Auswertung.
+    private func area(_ top: Double, _ bottom: Double, turn: CGFloat) -> PhotoArea {
+        func y(_ share: Double) -> Double { (600 + (-500 + 1000 * share) * Double(cos(turn))) / 1200 }
+        return PhotoArea(pageIndex: 0, top: y(top), bottom: y(bottom))
+    }
+
+    func testTurnedSheetIsStraightenedAndTheTableIsGone() throws {
+        for turn in [CGFloat(-0.05), 0.02, 0.06] {
+            let result = try XCTUnwrap(SheetStraightener.straighten(photo(turn: turn)), "Drehung \(turn)")
+            XCTAssertEqual(result.image.size.width / result.image.size.height, 0.7, accuracy: 0.02)
+            let map = try XCTUnwrap(GrayMap(try XCTUnwrap(result.image.cgImage), width: 200))
+            for x in [0, map.width - 1] { for y in [0, map.height - 1] { XCTAssertGreaterThan(map.pixels[y * map.width + x], 200, "Tisch in der Ecke") } }
+        }
+    }
+
+    /// Die Klammer zeigt nach dem Richten auf dieselben Takte wie vorher.
+    func testAreasMoveWithTheSheet() throws {
+        for turn in [CGFloat(-0.05), 0.03, 0.06] {
+            let mapping = try XCTUnwrap(SheetStraightener.straighten(photo(turn: turn))).mapping
+            let first = mapping.area(area(0.20, 0.30, turn: turn)), second = mapping.area(area(0.60, 0.75, turn: turn))
+            XCTAssertEqual(first.top, 0.20, accuracy: 0.012)
+            XCTAssertEqual(first.bottom, 0.30, accuracy: 0.012)
+            XCTAssertEqual(second.top, 0.60, accuracy: 0.012)
+            XCTAssertEqual(second.bottom, 0.75, accuracy: 0.012)
+        }
+    }
+
+    func testMappingThereAndBack() throws {
+        let corners = SheetCorners(points: [CGPoint(x: 0.1, y: 0.05), CGPoint(x: 0.92, y: 0.09), CGPoint(x: 0.88, y: 0.95), CGPoint(x: 0.06, y: 0.9)])
+        let mapping = try XCTUnwrap(SheetMapping(corners))
+        for (sheet, photo) in zip([CGPoint(x: 0, y: 0), CGPoint(x: 1, y: 0), CGPoint(x: 1, y: 1), CGPoint(x: 0, y: 1)], corners.points) {
+            let out = mapping.toPhoto(sheet)
+            XCTAssertEqual(out.x, photo.x, accuracy: 0.0001)
+            XCTAssertEqual(out.y, photo.y, accuracy: 0.0001)
+        }
+        for p in [CGPoint(x: 0.3, y: 0.2), CGPoint(x: 0.8, y: 0.7)] {
+            let back = mapping.toSheet(mapping.toPhoto(p))
+            XCTAssertEqual(back.x, p.x, accuracy: 0.0001)
+            XCTAssertEqual(back.y, p.y, accuracy: 0.0001)
+        }
+    }
+
+    /// Unsichere Lage: Das Foto bleibt genau, wie es ist.
+    func testUnclearPhotosStayUntouched() {
+        XCTAssertNil(SheetStraightener.straighten(photo(turn: 0.02, table: 0.93)), "heller Tisch")
+        XCTAssertNil(SheetStraightener.straighten(photo(turn: 0.6)), "zu schief")
+        let plain = UIGraphicsImageRenderer(size: CGSize(width: 600, height: 800)).image { UIColor.white.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 600, height: 800)) }
+        XCTAssertNil(SheetStraightener.straighten(plain), "Blatt füllt das Bild")
+        var piece = Piece.manual(title: "Test", bars: 8, timeSignature: "4/4", target: 80)
+        piece.sections[0].area = PhotoArea(pageIndex: 0, top: 0.2, bottom: 0.4)
+        let ready = SheetStraightener.prepare([plain], piece: piece)
+        XCTAssertTrue(ready.photos[0] === plain)
+        XCTAssertEqual(ready.piece.sections[0].area, piece.sections[0].area)
+    }
+
+    /// Kanten rücken in den weißen Zwischenraum: Nie wird ein System durchgeschnitten.
+    func testEdgesMoveIntoTheWhiteSpace() {
+        var rows = [Double](repeating: 0, count: 100)
+        for i in 20..<30 { rows[i] = 0.5 }
+        for i in 60..<75 { rows[i] = 0.5 }
+        let ink = SheetInk(rows: rows)
+        let area = ink.whole(PhotoArea(pageIndex: 0, top: 0.22, bottom: 0.72))
+        XCTAssertLessThan(area.top, 0.2)
+        XCTAssertGreaterThanOrEqual(area.bottom, 0.75)
+        let free = PhotoArea(pageIndex: 0, top: 0.1, bottom: 0.5)
+        XCTAssertEqual(ink.whole(free).top, 0.1, accuracy: 0.011)
+    }
+
+    /// Das Beispielblatt: gerade gerichtet, und beide Klammern umfassen ganze Systeme.
+    func testExampleSheetIsReady() throws {
+        let photo = try XCTUnwrap(DemoContent.photo)
+        let ready = SheetStraightener.prepare([photo], piece: DemoContent.clementi(now: Date(), practiced: true))
+        XCTAssertFalse(ready.photos[0] === photo)
+        let first = try XCTUnwrap(ready.piece.sections[0].area), second = try XCTUnwrap(ready.piece.sections[1].area)
+        XCTAssertLessThan(first.bottom, second.top + 0.001)
+        let ink = try XCTUnwrap(SheetInk(ready.photos[0]))
+        for edge in [first.top, first.bottom, second.top] { XCTAssertLessThan(ink.rows[min(ink.rows.count - 1, Int((edge * Double(ink.rows.count)).rounded()))], 0.01) }
+    }
+
+    // MARK: Karte und Seiten
+
+    func testCardShowsWholeBracketsWithinItsLimit() {
+        var piece = Piece.manual(title: "Test", bars: 24, timeSignature: "4/4", target: 80)
+        piece.sections[0].area = PhotoArea(pageIndex: 0, top: 0.1, bottom: 0.4)
+        piece.sections[1].area = PhotoArea(pageIndex: 0, top: 0.38, bottom: 0.7)
+        piece.sections[2].area = PhotoArea(pageIndex: 1, top: 0.1, bottom: 0.4)
+        for limit in [CGFloat(200), 300, 900] {
+            let layout = SheetCardLayout(image: CGSize(width: 1000, height: 1400), sections: piece.sections, page: 0, width: 390, limit: limit)
+            XCTAssertLessThanOrEqual(layout.height, limit + 0.5)
+            XCTAssertEqual(layout.marks.count, 2, "nur die Abschnitte dieser Seite")
+            for mark in layout.marks {
+                XCTAssertGreaterThanOrEqual(mark.top, 0)
+                XCTAssertLessThanOrEqual(mark.top + mark.height, layout.height + 0.5)
+            }
+        }
+    }
+
+    func testRemovingAndSwappingPagesMovesTheBrackets() throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = PieceStore(folder: folder)
+        let piece = Piece.manual(title: "Test", bars: 24, timeSignature: "4/4", target: 80)
+        store.add(piece)
+        func page(_ width: CGFloat) -> UIImage {
+            UIGraphicsImageRenderer(size: CGSize(width: width, height: 80)).image { UIColor.white.setFill(); $0.fill(CGRect(x: 0, y: 0, width: width, height: 80)) }
+        }
+        store.addPages([page(50), page(60), page(70)], to: piece.id)
+        for (i, page) in [0, 1, 2].enumerated() { store.setArea(PhotoArea(pageIndex: page, top: 0.1, bottom: 0.5), pieceID: piece.id, sectionID: piece.sections[i].id) }
+        func ratios() -> [Int] {
+            let p = store.piece(piece.id)!
+            return (0..<(p.photoFiles?.count ?? 0)).compactMap { store.photo(of: p, page: $0) }.map { Int(($0.size.width / $0.size.height * 80).rounded()) }
+        }
+        func areas() -> [Int?] { store.piece(piece.id)!.sections.map { $0.area?.pageIndex } }
+        XCTAssertEqual(ratios(), [50, 60, 70])
+        store.swapPages(0, 2, of: piece.id)
+        XCTAssertEqual(ratios(), [70, 60, 50])
+        XCTAssertEqual(areas(), [2, 1, 0])
+        store.removePage(1, of: piece.id)
+        XCTAssertEqual(ratios(), [70, 50])
+        XCTAssertEqual(areas(), [1, nil, 0])
+        // Danach passt wieder eine neue Seite dazu, ohne eine alte zu überschreiben.
+        store.addPages([page(90)], to: piece.id)
+        XCTAssertEqual(ratios(), [70, 50, 90])
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: store.pagesFolder.path).count, 3)
+    }
+
+    /// K8: Umbenannt und gleich verbunden: Der neue Name bleibt.
+    func testRenamedSectionKeepsItsNameWhenMerged() {
+        var piece = Piece.manual(title: "Test", bars: 24, timeSignature: "4/4", target: 80)
+        piece.sections[0].label = "Anfang"
+        piece.mergeWithNext(piece.sections[0].id)
+        XCTAssertEqual(piece.sections[0].label, "Anfang")
+        XCTAssertEqual(piece.sections[0].toBar, 16)
+    }
+}
+
 // MARK: - Darstellung und Abo
 
 @MainActor
@@ -483,6 +783,31 @@ final class PresentationTests: XCTestCase {
             }
             XCTAssertTrue(points.allSatisfy { $0.x - g.lineWidth / 2 >= -0.5 && $0.x + g.lineWidth / 2 <= 340.5 && $0.y > 0 && $0.y < 160 })
         }
+    }
+
+    /// Die flache Leiter der Übe-Seite steigt sichtbar und bleibt in ihren 72 Punkten.
+    func testFlatLadderStillClimbs() {
+        for height in [CGFloat(48), 72] {
+            let g = LadderGeometry(count: 15, size: CGSize(width: 340, height: height), isFlat: true)
+            XCTAssertGreaterThan(g.center(0).y - g.center(14).y, height * 0.25)
+            XCTAssertGreaterThan(g.center(14).y, 0)
+            XCTAssertLessThan(g.center(0).y, height)
+        }
+    }
+
+    func testPlanTableShowsWeeksAndSections() throws {
+        var piece = DemoContent.clementi(now: Date(timeIntervalSince1970: 1_790_000_000), practiced: true)
+        let now = Date(timeIntervalSince1970: 1_790_000_000)
+        let table = try XCTUnwrap(PlanTable(piece, now: now))
+        XCTAssertEqual(table.columns.map(\.bars), ["9–15", "16–23", "24–31", "32–38"])
+        XCTAssertTrue(try XCTUnwrap(table.rows.first).isCurrent)
+        XCTAssertEqual(table.rows.count, WeekPlan.weeks(piece, from: now).filter { !$0.isBuffer }.count)
+        XCTAssertTrue(try XCTUnwrap(table.rows.last).bpms.allSatisfy { $0 == nil }, "In der letzten Übe-Woche ist das Zieltempo erreicht")
+        for (a, b) in zip(table.rows, table.rows.dropFirst()) {
+            for (x, y) in zip(a.bpms, b.bpms) { XCTAssertLessThanOrEqual(x ?? table.target, y ?? table.target) }
+        }
+        piece.performanceDate = Calendar.current.date(byAdding: .day, value: 5, to: now)
+        XCTAssertNil(PlanTable(piece, now: now), "Unter zwei Wochen gilt der Tagesplan")
     }
 
     func testBandFillsItsWidthAndNeverMore() {

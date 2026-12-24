@@ -57,6 +57,11 @@ struct NotenpultStyle {
         Font.custom(Self.face(.light), size: size, relativeTo: .largeTitle).monospacedDigit()
     }
 
+    /// Sehr große Ziffer, die bei Bedienungshilfen-Größen nicht weiter wächst: Die Knöpfe darunter brauchen den Platz.
+    func figure(fixed size: CGFloat) -> Font {
+        Font.custom(Self.face(.light), fixedSize: size).monospacedDigit()
+    }
+
     /// Grundgrößen der Apple-Textstile (Standard-Schriftgröße), wachsen über `relativeTo` mit.
     static func baseSize(_ style: Font.TextStyle) -> CGFloat {
         switch style {
@@ -117,13 +122,14 @@ struct PultButtonStyle: ButtonStyle {
     enum Kind { case primary, secondary }
     var kind: Kind = .primary
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Stil.text(.body, weight: .medium))
             .multilineTextAlignment(.center)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: Stil.buttonHeight)
+            .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 60 : Stil.buttonHeight)
             .padding(.horizontal, 14)
             .foregroundStyle(kind == .primary ? Stil.onAccent : Stil.ink)
             .background(kind == .primary ? Stil.accentFill : Stil.paperShade, in: RoundedRectangle(cornerRadius: Stil.buttonHeight / 2, style: .continuous))
@@ -203,6 +209,7 @@ struct PultTitle: View {
 struct PultRow<Leading: View, Value: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     var minHeight: CGFloat = 58
+    var padding: CGFloat = 10
     @ViewBuilder var leading: Leading
     @ViewBuilder var value: Value
 
@@ -222,7 +229,7 @@ struct PultRow<Leading: View, Value: View>: View {
                 }
             }
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, padding)
         .frame(minHeight: minHeight)
         .contentShape(Rectangle())
     }
@@ -463,6 +470,9 @@ struct SwitchRow: View {
 }
 
 extension View {
+    /// Knopfbeschriftung bei sehr großer Schrift: höchstens rund 28 Punkte und eine Zeile, damit kein Wort bricht.
+    func pultLargeLabel() -> some View { lineLimit(1).dynamicTypeSize(...DynamicTypeSize.accessibility1) }
+
     func pultBackground() -> some View { background(Stil.paper.ignoresSafeArea()) }
 
     /// Rand links und rechts.

@@ -64,7 +64,7 @@ struct TakePair: Equatable {
     }
 }
 
-private struct TakeRow: View {
+struct TakeRow: View {
     let take: Take
     let url: URL
     let isPlaying: Bool

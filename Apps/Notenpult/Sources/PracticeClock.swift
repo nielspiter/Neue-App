@@ -18,6 +18,12 @@ struct PracticeClock: Equatable {
         if runningSince == nil { runningSince = time }
     }
 
+    /// Zurück aus dem Hintergrund. Ist der Ton dort verstummt (Anruf), zählt die Zeit nur bis dahin; `nil` = es klickt oder nimmt noch auf.
+    mutating func comeBack(at time: Date, silentSince: Date?) {
+        if let silentSince, let since = runningSince { pause(at: min(max(silentSince, since), time)) }
+        resume(at: time)
+    }
+
     func seconds(at time: Date) -> TimeInterval {
         counted + (runningSince.map { max(0, time.timeIntervalSince($0)) } ?? 0)
     }

@@ -5,6 +5,9 @@ export const DIFFICULTY_KINDS = [
   "fast_run", "leap", "accidentals", "rhythm", "position_shift", "chords", "breath", "dynamics", "key_change", "other",
 ] as const;
 
+/** Notenwert, den `tempo_bpm` und `start_bpm` zählen (die App bestimmt daraus die Klicks je Takt). */
+export const TEMPO_UNITS = ["eighth", "quarter", "dotted_quarter", "half", "dotted_half", "unknown"] as const;
+
 /**
  * Notenpult: Foto eines Notenblatts (bis zu vier Seiten) → Stück-Steckbrief und Übeplan in Abschnitten.
  * Zurück kommen nur Merkmale (Titel, Tonart, Takt, Tempo, Taktzahl, schwierige Stellen), nie die Noten selbst
@@ -12,6 +15,8 @@ export const DIFFICULTY_KINDS = [
  */
 export const recipe: AnalysisRecipe = {
   id: "sheetmusic",
+  // 2: neues Feld `tempo_unit`. Ältere App-Fassungen lesen es nicht und bekommen alle bisherigen Felder unverändert.
+  version: "2",
   schemaName: "sheet_music_practice_plan",
   schema: obj({
     is_sheet_music: bool,
@@ -22,6 +27,7 @@ export const recipe: AnalysisRecipe = {
     time_signature: str,
     tempo_marking: str,
     tempo_bpm: int,
+    tempo_unit: oneOf(...TEMPO_UNITS),
     total_bars: int,
     pages_seen: int,
     level: oneOf("beginner", "elementary", "intermediate", "advanced", "unknown"),
@@ -59,9 +65,10 @@ What to return:
 - instrument: the instrument or voice the part is written for, as printed or as obvious from clef/range (e.g. "Klavier", "Sopranblockflöte", "Chor SATB"); empty if unclear.
 - key: key signature as a name in the output language with major/minor (e.g. "C-Dur", "G major", "ré mineur"); time_signature like "4/4", "3/4", "6/8".
 - tempo_marking: as printed (e.g. "Allegro", "♩ = 120"); tempo_bpm: the printed metronome mark, or a typical value for the tempo word; 0 if none.
+- tempo_unit: the note value that tempo_bpm counts, exactly as printed in the metronome mark ("dotted_quarter" for "♩. = 60"). If tempo_bpm is your typical value, use the note a conductor would beat: "quarter" in 2/4, 3/4, 4/4, "half" in 2/2, "dotted_quarter" in 6/8, 9/8, 12/8, and give tempo_bpm for that note. "unknown" if tempo_bpm is 0 or the note value is unreadable. Never convert a printed number to another note value.
 - total_bars: number of bars across all pages if bar numbers or systems allow counting; estimate if needed and say so in note.
 - level: rough difficulty for an amateur.
-- sections: 3 to 10 practice sections of usually 4 to 16 bars, following musical phrases and repeats, in order. label: short ("Thema", "Takte 9–16", "Mittelteil", "Coda"). difficulty 1 to 5. start_bpm: a slow, safe starting tempo for this section (typically 55 to 70 % of tempo_bpm, lower for hard sections). tip: one concrete sentence how to practise this section.
+- sections: 3 to 10 practice sections of usually 4 to 16 bars, following musical phrases and repeats, in order. label: short ("Thema", "Takte 9–16", "Mittelteil", "Coda"). difficulty 1 to 5. start_bpm: a slow, safe starting tempo for this section, counted in tempo_unit (typically 55 to 70 % of tempo_bpm, lower for hard sections). tip: one concrete sentence how to practise this section.
   page, y_top, y_bottom: where the section is on the photos, so the app can mark it on the user's own photo. page = number of the photo (1 = first photo) where the section starts; y_top and y_bottom = top and bottom edge of the staff systems of this section on that photo, in percent of the photo height (0 = top edge, 100 = bottom edge). If the section continues on the next photo, give y_bottom = 100. Use 0, 0, 0 if you cannot locate it.
 - hard_spots: up to 6 specific bars that are hardest, with kind, what (one plain sentence what makes it hard) and how_to_practice (one concrete technique, e.g. "Rhythmisch variieren: punktiert, dann umgekehrt punktiert", "Hände getrennt, dann zusammen", "Lagenwechsel einzeln 5x langsam").
 - first_step: one encouraging, concrete sentence what to practise first today.

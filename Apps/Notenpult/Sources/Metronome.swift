@@ -121,6 +121,8 @@ final class Metronome {
     private(set) var beat = 0
     /// Zählt jeden Schlag, damit der Notenkopf auch bei einem Schlag pro Takt hüpft.
     private(set) var pulse = 0
+    /// Wann es zuletzt verstummt ist, auch durch einen Anruf im Hintergrund.
+    @ObservationIgnored private(set) var stoppedAt: Date?
 
     @ObservationIgnored private let output: ClickOutput
     @ObservationIgnored private var timer: Timer?
@@ -166,7 +168,10 @@ final class Metronome {
     func stop() {
         timer?.invalidate()
         timer = nil
-        if isRunning { output.stop() }
+        if isRunning {
+            output.stop()
+            stoppedAt = Date()
+        }
         isRunning = false
         beat = 0
         KeepAwake.set(.metronome, false)

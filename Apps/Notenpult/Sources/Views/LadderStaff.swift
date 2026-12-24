@@ -13,9 +13,12 @@ struct LadderStaff: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var lift: CGFloat = 0
 
+    /// Niedrige Fassung für die Übe-Seite und die Bezahlseite.
+    private var isFlat: Bool { height < 100 }
+
     var body: some View {
         GeometryReader { geo in
-            let g = LadderGeometry(count: ladder.steps.count, size: geo.size)
+            let g = LadderGeometry(count: ladder.steps.count, size: geo.size, isFlat: isFlat)
             let current = ladder.stepIndex(state.currentBpm)
             ZStack(alignment: .topLeading) {
                 ForEach(0..<ladder.steps.count, id: \.self) { index in
@@ -26,7 +29,8 @@ struct LadderStaff: View {
                 }
                 if showsLabels { labels(g) }
                 NoteHead()
-                    .position(x: g.center(current).x, y: g.center(current).y - 8 - lift)
+                    .scaleEffect(isFlat ? 0.68 : 1)
+                    .position(x: g.center(current).x, y: g.center(current).y - (isFlat ? 6 : 8) - lift)
                     .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.35), value: current)
             }
         }
@@ -44,9 +48,9 @@ struct LadderStaff: View {
     /// Start links unter der ersten, Ziel rechts über der letzten Linie.
     private func labels(_ g: LadderGeometry) -> some View {
         ZStack(alignment: .topLeading) {
-            Text(verbatim: "\(ladder.startBpm)").fixedSize().position(x: 14, y: g.center(0).y + 16)
+            Text(verbatim: "\(ladder.startBpm)").fixedSize().position(x: 14, y: g.center(0).y + (isFlat ? 12 : 16))
             if ladder.steps.count > 1 {
-                Text(verbatim: "\(ladder.targetBpm)").fixedSize().position(x: g.size.width - 16, y: g.center(ladder.steps.count - 1).y - 16)
+                Text(verbatim: "\(ladder.targetBpm)").fixedSize().position(x: g.size.width - 16, y: g.center(ladder.steps.count - 1).y - (isFlat ? 13 : 16))
             }
         }
         .font(Stil.text(.footnote))
@@ -57,7 +61,7 @@ struct LadderStaff: View {
 
     private func hop() {
         guard !reduceMotion else { return }
-        withAnimation(.easeOut(duration: 0.07)) { lift = 11 }
+        withAnimation(.easeOut(duration: 0.07)) { lift = isFlat ? 6 : 11 }
         withAnimation(.easeIn(duration: 0.12).delay(0.07)) { lift = 0 }
     }
 }
@@ -66,9 +70,10 @@ struct LadderStaff: View {
 struct LadderGeometry {
     let count: Int
     let size: CGSize
+    var isFlat = false
     /// Platz für den Notenkopf mit Hals oben und die Startzahl unten.
-    private let top: CGFloat = 46
-    private let bottom: CGFloat = 26
+    private var top: CGFloat { isFlat ? min(30, size.height * 0.42) : 46 }
+    private var bottom: CGFloat { isFlat ? min(20, size.height * 0.28) : 26 }
 
     var lineWidth: CGFloat {
         let step = size.width / CGFloat(max(count, 1))

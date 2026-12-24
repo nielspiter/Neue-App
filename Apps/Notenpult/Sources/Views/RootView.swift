@@ -178,7 +178,7 @@ struct RootView: View {
     }
 
     /// Beispielstück beim ersten Start; Startargumente für Bildschirmfotos (`screenshots.txt`):
-    /// `-seedDemo YES`, `-startTab pieces|tools|diary`, `-shotOpen practice|takes|sheet|piece|editor|new|profile|add|entry|tuner`, `-demo leer`.
+    /// `-seedDemo YES`, `-startTab pieces|tools|diary`, `-shotOpen practice|practicing|takes|sheet|piece|editor|new|profile|add|entry|tuner`, `-demo leer`.
     private func prepare() {
         recorder.onTake = { store.addTake($0) }
         store.removeOrphanTakes()
@@ -195,7 +195,7 @@ struct RootView: View {
         if let start = values.string(forKey: "startTab"), let t = Reiter(rawValue: start) { tab = t }
         let piece = store.todayPiece
         switch values.string(forKey: "shotOpen") {
-        case "practice", "takes", "sheet": if let piece { cover = .practice(PracticeTarget(pieceID: piece.id, sectionID: piece.nextSection?.id)) }
+        case "practice", "practicing", "takes", "sheet": if let piece { cover = .practice(PracticeTarget(pieceID: piece.id, sectionID: piece.nextSection?.id)) }
         case "piece": if let piece { cover = .piece(piece.id) }
         case "editor": if let piece { cover = .editor(piece, isNew: false) }
         case "new": cover = .editor(PieceEditor.blank(), isNew: true)

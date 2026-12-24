@@ -1,10 +1,12 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um, "klein" wechselt auf das kleine iPhone).
 1-begruessung -shotStage 0
-1b-einrichten -shotStage 0 -shotPage 1 -profile.instrument piano -profile.level elementary
+1b-einrichten -shotStage 0 -shotPage 1 -profile.instrument piano
+1c-einrichten -shotStage 0 -shotPage 2 -profile.level elementary
 3-pult -shotStage 2 -seedDemo YES
 3b-pult-leer -shotStage 2 -demo leer
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 5-ueben -shotStage 2 -seedDemo YES -shotOpen practice
+5e-ueben-urteil -shotStage 2 -seedDemo YES -shotOpen practicing
 5b-aufnahmen -shotStage 2 -seedDemo YES -shotOpen takes -core.devUnlock YES
 5c-notenblatt -shotStage 2 -seedDemo YES -shotOpen sheet
 5d-markieren -shotStage 2 -seedDemo YES -shotOpen sheet -shotPlace YES
@@ -25,12 +27,14 @@
 20-pult-pl -shotStage 2 -seedDemo YES -app.language pl
 20-ueben-fr -shotStage 2 -seedDemo YES -shotOpen practice -app.language fr
 20-tagebuch-pt -shotStage 2 -seedDemo YES -startTab diary -app.language pt
+20-stueck-it -shotStage 2 -seedDemo YES -shotOpen piece -app.language it
 20-bezahlseite-nl -shotStage 2 -seedDemo YES -showPaywall YES -app.language nl
 # Größte Schrift
 30-gross-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 30-gross-einrichten -shotStage 0 -shotPage 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 30-gross-pult -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 30-gross-ueben -shotStage 2 -seedDemo YES -shotOpen practice -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-urteil -shotStage 2 -seedDemo YES -shotOpen practicing -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 30-gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 30-gross-metronom -shotStage 2 -seedDemo YES -startTab tools -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 30-gross-stuecke -shotStage 2 -seedDemo YES -startTab pieces -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -44,6 +48,7 @@ dark
 40-dunkel-pult -shotStage 2 -seedDemo YES
 40-dunkel-ueben -shotStage 2 -seedDemo YES -shotOpen practice
 40-dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+40-dunkel-stueck -shotStage 2 -seedDemo YES -shotOpen piece
 40-dunkel-stuecke -shotStage 2 -seedDemo YES -startTab pieces
 40-dunkel-metronom -shotStage 2 -seedDemo YES -startTab tools
 40-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
@@ -51,8 +56,10 @@ light
 klein
 50-klein-begruessung -shotStage 0
 50-klein-einrichten -shotStage 0 -shotPage 1
+50-klein-einrichten2 -shotStage 0 -shotPage 2
 50-klein-pult -shotStage 2 -seedDemo YES
 50-klein-ueben -shotStage 2 -seedDemo YES -shotOpen practice
+50-klein-urteil -shotStage 2 -seedDemo YES -shotOpen practicing
 50-klein-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 50-klein-metronom -shotStage 2 -seedDemo YES -startTab tools
 50-klein-stueck -shotStage 2 -seedDemo YES -shotOpen piece

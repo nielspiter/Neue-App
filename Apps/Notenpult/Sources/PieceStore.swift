@@ -258,17 +258,24 @@ final class PieceStore {
         guard loaded == .fresh, pieces.isEmpty, !defaults.bool(forKey: DemoContent.insertedKey) else { return }
         defaults.set(true, forKey: DemoContent.insertedKey)
         var piece = DemoContent.clementi(now: now(), practiced: false)
-        DemoContent.photo.map { attachPhotos([$0], to: &piece) }
+        attachExample(to: &piece)
         pieces = [piece]
         loaded = .ok
         save()
+    }
+
+    private func attachExample(to piece: inout Piece) {
+        guard let photo = DemoContent.photo else { return }
+        let ready = SheetStraightener.prepare([photo], piece: piece)
+        piece = ready.piece
+        attachPhotos(ready.photos, to: &piece)
     }
 
     /// Nur für Bildschirmfotos (`-seedDemo YES`): Beispielstück mit Übe-Stand, Auftritt und einer Woche Tagebuch.
     func seedDemo(second: Bool = false, now: Date = CoreClock.now) {
         guard (ownPieces.isEmpty && sessions.isEmpty) || UserDefaults.standard.object(forKey: "shotStage") != nil else { return }
         var piece = DemoContent.clementi(now: now, practiced: true)
-        DemoContent.photo.map { attachPhotos([$0], to: &piece) }
+        attachExample(to: &piece)
         pieces = second ? [piece, DemoContent.second(now: now)] : [piece]
         selectedPieceID = piece.id
         takes = DemoContent.takes(for: piece, in: takesFolder, now: now)

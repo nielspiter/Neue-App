@@ -13,13 +13,13 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
 | Ordner / Anzeigename | `Apps/Notenpult` / „Notenpult“ (Arbeitsname, Marke noch nicht geprüft) |
 | Bundle-ID | `com.nielspiter.notenpult` |
 | Proxy-ID | `sheetmusic` (`proxy/src/recipes/sheetmusic.ts`) |
-| Abos | `notenpult.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `notenpult.premium.monthly` (4,99 €); **kein Wochenabo**. Preise sind Annahme (SOLL.md Abschnitt 4, Hürde „Preis festlegen“) |
+| Abos | `notenpult.premium.yearly` (Vorschlag 29,99 €, nur hier 7 Tage gratis), `notenpult.premium.monthly` (4,99 €); **kein Wochenabo**. Preise sind Annahme (SOLL.md Abschnitt 4, Hürde „Preis festlegen“) |
 | Gratis | 1 eigenes Stück (das Beispielstück zählt nicht), 1 Foto-Auswertung, Metronom, Stimmgerät, Tagebuch, Aufnahme (jeweils die letzte hörbar) |
 | Plus | beliebig viele Stücke, Fahrplan bis zum Auftritt, Vergleich aller früheren Aufnahmen |
 | Leitbild | Simply Piano (`LEITBILD.md`), Soll Fassung 1 (`SOLL.md`) |
 | Menü | Pult · Stücke · Werkzeuge · Tagebuch (eigene Leiste `TabLeiste`), Profil oben rechts auf dem Pult, „Neues Stück“ unter Stücke |
-| Aufbau | Eigene Seiten für Einstieg (2 Seiten), Menüleiste, Profil und Bezahlseite; vom Kern nur Kamera, Zustimmung, Auswertung, Käufe |
-| Aussehen | Nur über `Sources/NotenpultStyle.swift` (`Stil`): Weiß, Text #1F2A3A, Blau #2563EB, Schrift Readex Pro mit großen leichten Ziffern. Zeichen der App ist die Tempo-Leiter aus Notenlinien mit hüpfendem Notenkopf (`LadderStaff`), das Stück erscheint als Band (`SectionBand`) |
+| Aufbau | Eigene Seiten für Einstieg (3 Seiten), Menüleiste, Profil und Bezahlseite; vom Kern nur Kamera, Zustimmung, Auswertung, Käufe |
+| Aussehen | Nur über `Sources/NotenpultStyle.swift` (`Stil`): Weiß, Text #1F2A3A, Blau #2563EB, Schrift Readex Pro mit großen leichten Ziffern. Zeichen der App ist die Tempo-Leiter aus Notenlinien mit hüpfendem Notenkopf (`LadderStaff`), ein Stück mit Foto als eigenes Notenblatt mit Klammern, die sich mit dem Tempo füllen (`SheetCard`), ohne Foto als Band (`SectionBand`) |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Profil → Sprache („Wie das iPhone“ + 8), sofort wirksam |
 
 ## Eigener Nutzen (Apple 4.3)
@@ -27,14 +27,21 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
 - Band: jeder Abschnitt ein Strich, so breit wie seine Takte, so weit gefüllt wie sein Tempo steht. Tempo-Leiter als Treppe
   aus Notenlinien vom Start- zum Zieltempo.
 - Stück auch ohne Foto und ohne Netz (Takte, Taktart, Zieltempo); Abschnitte benennen, teilen, verbinden, verschieben.
-- Ganzes Notenblatt beim Üben, zum Vergrößern; die Takte eines Abschnitts lassen sich auf dem Foto einfassen.
+- Ganzes Notenblatt beim Üben, zum Vergrößern; die Takte eines Abschnitts lassen sich auf dem Foto einfassen. Seiten lassen sich
+  hinzufügen (bis vier), tauschen und entfernen.
+- Notenfotos werden auf dem iPhone gerade gerichtet und zugeschnitten (`SheetStraightener`), nur wenn alle vier Blattkanten sicher
+  erkannt sind; sonst bleibt das Foto, wie es ist. Die Klammern werden mit umgerechnet und enden im weißen Zwischenraum.
+- Das Tempo kennt seinen Notenwert (`TempoUnit`): 6/8 mit punktierter Viertel = 60 klickt zweimal je Takt. Alte Stücke ohne Angabe
+  klicken wie bisher, damit sich kein geübtes Tempo über Nacht ändert.
 - Feste Übe-Regel auf dem Gerät (`TempoLadder`), keine KI-Bewertung des Spiels. Die App hört beim Üben nicht mit und sagt das dort auch.
 - Fahrplan bis zum Auftritt: offene Abschnitte auf die Tage verteilt, wackelige und schwere zuerst, letzter Tag Durchspielen.
 - Stimmgerät mit deutschen Notennamen (H/B), Do-Re-Mi in FR/ES/IT/PT, Bes/B in NL, Kammerton 430–450 Hz.
 
 ## Datenblatt
-- Zur Auswertung (nach Zustimmung, an den KI-Dienst über den Proxy, nichts gespeichert): **nur die Fotos der Noten**,
-  dazu Instrument und Niveau aus dem Fragebogen/Profil und der freiwillige Satz an der Kamera.
+- Zur Auswertung (nach Zustimmung, an den KI-Dienst über den Proxy): **die Fotos der Noten**, dazu Instrument und Niveau aus
+  Einstieg/Profil, der freiwillige Satz an der Kamera, Sprache, Land und eine zufällige Kennung. Der Proxy speichert nichts, der
+  KI-Dienst kann Anfragen kurz vorhalten.
+- Hintergrund: nur Metronom und eine gestartete Aufnahme laufen weiter; das Stimmgerät lässt das Mikrofon los (`APPREVIEW.md`).
 - Nur auf dem iPhone: Stücke, Übe-Stand, Tagebuch, Lehrer-Notizen (JSON in „Application Support/Notenpult“),
   Aufnahmen (eine laufende Aufnahme wird bei „Fertig“ oder einem Anruf gesichert; Dateien in „Application Support/Notenpult/Takes“), Notenfotos des Stücks (verkleinerte JPEG in
   „Application Support/Notenpult/Pages“, für die Rahmen auf dem Foto und den Ausschnitt beim Üben; werden mit dem Stück gelöscht), Einstellungen. Stimmgerät und Metronom rechnen nur auf
@@ -45,7 +52,7 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
 ## Startargumente für Bildschirmfotos
 `-seedDemo YES` (Clementi Sonatine op. 36 Nr. 1 mit Übe-Stand, Auftritt in 41 Tagen, eine Woche Tagebuch, zwei erzeugte
 Aufnahmen), `-demo leer`, `-startTab pieces|tools|diary`,
-`-shotOpen practice|takes|sheet|piece|editor|new|profile|add|entry|tuner`, `-shotScroll YES`, `-app.language fr`.
+`-shotOpen practice|practicing|takes|sheet|piece|editor|new|profile|add|entry|tuner`, `-shotScroll YES`, `-app.language fr`.
 Liste: `screenshots.txt`.
 
 ## Wünsche an den Kern

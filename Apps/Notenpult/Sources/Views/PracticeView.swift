@@ -2,7 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Üben: ein Abschnitt, seine Noten, das Tempo groß, die Leiter mit dem Notenkopf im Takt. Unten „Nochmal“ und „Sauber“.
+/// Üben in zwei Zuständen. Vor dem Spielen: Noten, Tempo und ein Knopf „Start“. Danach: „Nochmal“ und „Sauber“, das Metronom hält
+/// der runde Knopf neben der Zahl an. Aufnahme, Stimmgerät und ganzes Blatt sind Symbole oben.
 /// Beim Schließen steht die Einheit im Tagebuch, eine laufende Aufnahme ist gesichert.
 struct PracticeView: View {
     @Environment(PieceStore.self) private var store
@@ -22,9 +23,15 @@ struct PracticeView: View {
     @State private var note = ""
     @State private var crop: UIImage?
     @State private var showSheet = false
+    @State private var showTuner = false
     @State private var hasStarted = false
+    /// Erst nach dem ersten „Start“ gibt es etwas zu beurteilen.
+    @State private var hasPlayed = ["takes", "practicing"].contains(UserDefaults.standard.string(forKey: "shotOpen"))
+    /// Wann die App nach hinten ging, während etwas klickte oder aufnahm.
+    @State private var leftAt: Date?
     @State private var isDone = false
 
+    private var large: Bool { typeSize.isAccessibilitySize }
     private var piece: Piece? { store.piece(target.pieceID) }
     private var section: PieceSection? {
         guard let piece else { return nil }
@@ -46,40 +53,66 @@ struct PracticeView: View {
                 .scrollDismissesKeyboard(.interactively)
                 .defaultScrollAnchor(UserDefaults.standard.string(forKey: "shotOpen") == "takes" ? .bottom : nil)
             }
-            if piece != nil, section != nil { verdict }
+            if let piece, let section { bottom(piece, section) }
         }
         .pultBackground()
         .fullScreenCover(isPresented: $showSheet) {
             if let piece { SheetViewer(pieceID: piece.id, sectionID: section?.id) }
         }
+        .sheet(isPresented: $showTuner) { TunerSheet() }
         .onAppear(perform: start)
         .onChange(of: sectionID) { _, _ in
             syncMetronome()
             loadCrop()
             feedback = nil
+            if !metronome.isRunning { hasPlayed = false }
         }
         // Lage im Foto geändert: Ausschnitt neu schneiden.
         .onChange(of: section?.area) { _, _ in loadCrop() }
         .onChange(of: phase) { _, new in
-            if new == .background, !metronome.isRunning, recorder.status != .recording { clock.pause(at: Date()) }
-            if new == .active { clock.resume(at: Date()) }
+            if new == .background { goBack() }
+            if new == .active { comeBack() }
         }
+    }
+
+    private func goBack() {
+        let now = Date()
+        if metronome.isRunning || recorder.status == .recording { leftAt = now } else { clock.pause(at: now) }
+    }
+
+    /// Endete der Ton im Hintergrund durch einen Anruf, zählt die Zeit am Pult nur bis dahin.
+    private func comeBack() {
+        let silent = !metronome.isRunning && recorder.status != .recording
+        let ends = [leftAt, metronome.stoppedAt, recorder.stoppedAt].compactMap { $0 }
+        clock.comeBack(at: Date(), silentSince: silent && leftAt != nil ? ends.max() : nil)
+        leftAt = nil
     }
 
     // MARK: Kopf
 
     private var head: some View {
-        HStack {
-            TimelineView(.periodic(from: .now, by: 20)) { context in
-                Text(T("practice.elapsed", clock.minutes(at: context.date)))
-                    .font(Stil.text(.subheadline)).monospacedDigit().foregroundStyle(Stil.muted)
-            }
+        HStack(spacing: 0) {
+            timer
             Spacer(minLength: 8)
+            headIcon("tuningfork", T("tool.tuner")) {
+                recorder.stopRecording()
+                showTuner = true
+            }
+            .accessibilityIdentifier("tuner")
+            headIcon(recorder.status == .recording ? "stop.circle.fill" : "mic", T(recorder.status == .recording ? "takes.stop" : "takes.record"),
+                     isOn: recorder.status == .recording) {
+                if let piece, let section { toggleRecording(piece, section) }
+            }
+            .accessibilityIdentifier("record")
+            headIcon("doc.text.image", T("sheet.open")) { showSheet = true }
             Button {
                 finish()
                 dismiss()
             } label: {
                 Text(T("practice.finish")).font(Stil.text(.body, weight: .medium)).foregroundStyle(Stil.accent)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.leading, 8)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -91,42 +124,104 @@ struct PracticeView: View {
         .padding(.top, 8)
     }
 
+    /// Zeit am Pult; während einer Aufnahme deren Länge.
+    @ViewBuilder
+    private var timer: some View {
+        if let started = recorder.recordingStarted {
+            TimelineView(.periodic(from: started, by: 1)) { context in
+                HStack(spacing: 6) {
+                    Circle().fill(Stil.accent).frame(width: 9, height: 9)
+                    Text(verbatim: TakeRow.clock(context.date.timeIntervalSince(started)))
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("takes.running", Int(context.date.timeIntervalSince(started))))
+            }
+            .font(Stil.text(.subheadline, weight: .medium)).monospacedDigit().foregroundStyle(Stil.ink)
+            .fixedSize()
+        } else {
+            TimelineView(.periodic(from: .now, by: 20)) { context in
+                Text(T("diary.minutes", clock.minutes(at: context.date))).accessibilityLabel(T("practice.elapsed", clock.minutes(at: context.date)))
+            }
+            .font(Stil.text(.subheadline)).monospacedDigit().foregroundStyle(Stil.muted)
+            .fixedSize()
+        }
+    }
+
+    private func headIcon(_ symbol: String, _ label: String, isOn: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 20, weight: .regular)).foregroundStyle(isOn ? Stil.accent : Stil.ink)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+
     // MARK: Inhalt
 
     @ViewBuilder
     private func content(_ piece: Piece, _ section: PieceSection, height: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                PultTitle(section.title, style: .title2)
-                SectionBand(piece: piece, selected: section.id, showsBars: false) { sectionID = $0.id }
-                    .padding(.top, 10)
-            }
+            sectionMenu(piece, section).pultMargins()
             if let crop {
-                Button { showSheet = true } label: { SectionCrop(image: crop, label: T("sheet.open"), height: cropHeight(height)) }
+                Button { showSheet = true } label: { SectionCrop(image: crop, label: T("sheet.open"), limit: height < 600 ? 180 : 220) }
                     .buttonStyle(.plain)
-                    .padding(.top, 14)
+                    .padding(.top, 8)
             }
-            tempo(piece, section).padding(.top, 8)
-            LadderStaff(ladder: piece.ladder(for: section), state: section.state,
-                        height: min(180, max(112, height - (crop == nil ? 300 : cropHeight(height) + 314))), pulse: metronome.pulse)
-            controls(piece, section).padding(.top, 10)
-            Text(line)
-                .font(Stil.text(.subheadline))
-                .foregroundStyle(feedback == nil ? Stil.muted : Stil.ink)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: 40)
-                .padding(.top, 10)
-                .accessibilityIdentifier("practiceLine")
-            extras(piece, section).padding(.top, 18)
+            VStack(alignment: .leading, spacing: 0) {
+                tempo(piece, section).padding(.top, 14)
+                if !large {
+                    LadderStaff(ladder: piece.ladder(for: section), state: section.state, height: 72, pulse: metronome.pulse).padding(.top, 8)
+                }
+                if hasPlayed || metronome.hasFailed { hint }
+                extras(piece, section).padding(.top, hasPlayed ? 8 : 20)
+            }
+            .pultMargins()
         }
-        .pultMargins()
-        .padding(.top, 4)
+        .padding(.top, 2)
         .padding(.bottom, 28)
     }
 
-    /// So viel vom Blatt, dass darunter Tempo, Leiter und Knöpfe ohne Rollen passen.
-    private func cropHeight(_ height: CGFloat) -> CGFloat { min(156, max(100, height - 426)) }
+    /// Name und Takte; bei mehreren Abschnitten ein Menü zum Wechseln.
+    @ViewBuilder
+    private func sectionMenu(_ piece: Piece, _ section: PieceSection) -> some View {
+        if piece.sections.count > 1 {
+            Menu {
+                ForEach(piece.sections) { other in
+                    Button { sectionID = other.id } label: {
+                        if other.id == section.id { Label(other.title, systemImage: "checkmark") } else { Text(other.title) }
+                    }
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    sectionTitle(section)
+                    Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(Stil.muted)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .accessibilityIdentifier("sectionMenu")
+        } else {
+            sectionTitle(section).frame(minHeight: 44)
+        }
+    }
+
+    private func sectionTitle(_ section: PieceSection) -> some View {
+        PultTitle(section.title, style: .title2)
+            .multilineTextAlignment(.leading)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+    }
+
+    private var hint: some View {
+        Text(line)
+            .font(Stil.text(.subheadline))
+            .foregroundStyle(feedback == nil ? Stil.muted : Stil.ink)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: 40)
+            .padding(.top, 8)
+            .accessibilityIdentifier("practiceLine")
+    }
 
     /// Rückmeldung nach einem Durchgang; davor, wer hier entscheidet: Die App hört nicht mit.
     private var line: String {
@@ -134,65 +229,81 @@ struct PracticeView: View {
         return feedback ?? T("practice.honest")
     }
 
-    /// Die eine große Zahl, links und rechts langsamer und schneller.
+    /// Die eine große Zahl zwischen langsamer und schneller; nach dem Start daneben der runde Knopf zum Anhalten.
     private func tempo(_ piece: Piece, _ section: PieceSection) -> some View {
-        HStack(alignment: .center) {
-            RoundButton(symbol: "minus", label: T("a11y.slower"), size: 48) { change(-1, piece, section) }
-            Spacer(minLength: 4)
-            VStack(spacing: 0) {
+        VStack(spacing: 6) {
+            HStack(alignment: .center, spacing: 8) {
+                RoundButton(symbol: "minus", label: T("a11y.slower")) { change(-1, piece, section) }
                 Text(verbatim: "\(section.state.currentBpm)")
-                    .font(Stil.figure(size: 92))
+                    .font(large ? Stil.figure(fixed: 72) : Stil.figure(size: 56))
                     .foregroundStyle(Stil.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .padding(.vertical, -12)
-                BeatDots(count: metronome.beatsPerBar, current: metronome.isRunning ? metronome.beat : nil)
-                    .padding(.top, 4)
+                    .fixedSize()
+                    .frame(minWidth: 104)
+                    .padding(.vertical, -8)
+                    .accessibilityLabel(T("a11y.bpm", section.state.currentBpm))
+                RoundButton(symbol: "plus", label: T("a11y.faster")) { change(1, piece, section) }
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("a11y.bpm", section.state.currentBpm))
-            Spacer(minLength: 4)
-            RoundButton(symbol: "plus", label: T("a11y.faster"), size: 48) { change(1, piece, section) }
+            BeatDots(count: metronome.beatsPerBar, current: metronome.isRunning ? metronome.beat : nil)
+        }
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .topTrailing) {
+            if hasPlayed {
+                RoundButton(symbol: metronome.isRunning ? "stop.fill" : "play.fill", label: T(metronome.isRunning ? "metronome.stop" : "metronome.start"),
+                            size: 48) { metronome.toggle() }
+                    .accessibilityIdentifier("metronome")
+            }
         }
     }
 
-    /// Aufnehmen · Start · ganzes Blatt.
-    private func controls(_ piece: Piece, _ section: PieceSection) -> some View {
-        let recording = recorder.status == .recording
-        return HStack(spacing: 12) {
-            RoundButton(symbol: recording ? "stop.fill" : "mic", label: T(recording ? "takes.stop" : "takes.record"), size: 56, isOn: recording) {
-                toggleRecording(piece, section)
-            }
-            .accessibilityIdentifier("record")
-            Button { metronome.toggle() } label: {
-                Label(T(metronome.isRunning ? "metronome.stop" : "metronome.start"), systemImage: metronome.isRunning ? "stop.fill" : "play.fill")
-            }
-            .buttonStyle(.pultSecondary)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .accessibilityIdentifier("metronome")
-            RoundButton(symbol: "doc.text.image", label: T("sheet.open"), size: 56) { showSheet = true }
-        }
-    }
+    // MARK: Unten: Start, danach das Urteil
 
-    private var verdict: some View {
-        HStack(spacing: 12) {
-            Button { mark(clean: false) } label: { verdictLabel("practice.again", "arrow.counterclockwise") }
-                .buttonStyle(.pultSecondary)
-                .accessibilityIdentifier("again")
-            Button { mark(clean: true) } label: { verdictLabel("practice.clean", "checkmark") }
-                .buttonStyle(.pult)
-                .accessibilityIdentifier("clean")
+    private func bottom(_ piece: Piece, _ section: PieceSection) -> some View {
+        VStack(spacing: 6) {
+            if recorder.status == .denied || recorder.status == .failed { MicrophoneHint(status: recorder.status) }
+            if hasPlayed {
+                verdict
+            } else {
+                Button {
+                    if !metronome.isRunning { metronome.start() }
+                    hasPlayed = true
+                } label: { Label(T("metronome.start"), systemImage: "play.fill") }
+                    .buttonStyle(.pult)
+                    .pultLargeLabel()
+                    .accessibilityIdentifier("start")
+            }
         }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .pultMargins()
         .padding(.vertical, 10)
         .background(Stil.paper.ignoresSafeArea(edges: .bottom))
     }
 
-    /// Bei sehr großer Schrift nur das Wort, sonst bräche es mitten durch.
     @ViewBuilder
-    private func verdictLabel(_ key: String, _ symbol: String) -> some View {
-        if typeSize.isAccessibilitySize { Text(T(key)) } else { Label(T(key), systemImage: symbol) }
+    private var verdict: some View {
+        if large {
+            VStack(spacing: 10) {
+                again
+                clean
+            }
+            .pultLargeLabel()
+        } else {
+            HStack(spacing: 12) {
+                again
+                clean
+            }
+        }
+    }
+
+    private var again: some View {
+        Button { mark(clean: false) } label: { Label(T("practice.again"), systemImage: "arrow.counterclockwise") }
+            .buttonStyle(.pultSecondary)
+            .accessibilityIdentifier("again")
+    }
+
+    private var clean: some View {
+        Button { mark(clean: true) } label: { Label(T("practice.clean"), systemImage: "checkmark") }
+            .buttonStyle(.pult)
+            .accessibilityIdentifier("clean")
     }
 
     // MARK: Darunter: aufklappbar
@@ -205,7 +316,6 @@ struct PracticeView: View {
             if !mine.isEmpty {
                 PassLine(passes: mine).padding(.bottom, 14)
             }
-            if recorder.status == .denied || recorder.status == .failed { MicrophoneHint(status: recorder.status) }
             Hairline()
             if !section.tip.isEmpty || !spots.isEmpty {
                 Expandable(title: T("practice.tips")) {
@@ -415,6 +525,21 @@ struct MicrophoneHint: View {
                 .buttonStyle(.pultLink)
             }
         }
-        .padding(.bottom, 14)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Stimmgerät während des Übens, ohne die Einheit zu verlassen. Das Metronom schweigt so lange.
+struct TunerSheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SheetHead(action: nil, onClose: { dismiss() })
+            ScrollView { TunerPanel(height: 480).pultMargins().padding(.bottom, 24) }
+        }
+        .pultBackground()
+        .presentationDetents([.large])
     }
 }

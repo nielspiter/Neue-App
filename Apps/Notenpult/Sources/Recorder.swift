@@ -60,6 +60,8 @@ final class TakeRecorder {
     /// Aufnahme, die gerade abgespielt wird.
     private(set) var playingID: UUID?
     private(set) var recordingStarted: Date?
+    /// Wann die letzte Aufnahme endete.
+    @ObservationIgnored private(set) var stoppedAt: Date?
 
     /// Bekommt jede fertige Aufnahme, egal wodurch sie endet: Knopf, „Fertig“, Schließen oder ein Anruf.
     @ObservationIgnored var onTake: ((Take) -> Void)?
@@ -101,6 +103,7 @@ final class TakeRecorder {
         self.pending = nil
         status = .idle
         recordingStarted = nil
+        stoppedAt = Date()
         KeepAwake.set(.recording, false)
         guard seconds >= 1 else {
             try? FileManager.default.removeItem(at: pending.url)
