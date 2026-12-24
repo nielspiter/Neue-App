@@ -99,7 +99,7 @@ jobs:
     name: App für Fotos bauen
     needs: [plan, vorrang]
     if: always() && inputs.aus_lauf == '' && needs.plan.result == 'success' && needs.vorrang.result != 'failure' && needs.vorrang.result != 'cancelled' && needs.plan.outputs.apps != '[]'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     strategy:
       fail-fast: false
       matrix:
@@ -127,7 +127,7 @@ jobs:
     name: Fotos
     needs: [plan, bauen]
     if: always() && needs.bauen.result == 'success' && needs.plan.outputs.apps != '[]'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     strategy:
       fail-fast: false
       matrix:
@@ -141,7 +141,7 @@ jobs:
           path: ${{ runner.temp }}/app
       - name: Bildschirmfotos (Teil ${{ matrix.teil }})
         # Ein Teil braucht etwa 35 Min; hängt ein simctl-Aufruf, nach 75 Min abbrechen statt bis zu 6 Std. zu blockieren (8.12.).
-        timeout-minutes: 75
+        timeout-minutes: 220
         env:
           SHOT_FILTER: ${{ inputs.auswahl }}
           ANZAHL: ${{ needs.plan.outputs.anzahl }}
