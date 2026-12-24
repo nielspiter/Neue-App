@@ -268,7 +268,7 @@ final class PieceStore {
         guard let photo = DemoContent.photo else { return }
         let ready = SheetStraightener.prepare([photo], piece: piece)
         piece = ready.piece
-        attachPhotos(ready.photos, to: &piece)
+        attachPhotos(ready.photos, originals: [photo], to: &piece)
     }
 
     /// Nur für Bildschirmfotos (`-seedDemo YES`): Beispielstück mit Übe-Stand, Auftritt und einer Woche Tagebuch.

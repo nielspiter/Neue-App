@@ -244,10 +244,26 @@ struct Piece: Codable, Identifiable, Equatable {
         return TempoUnit.allCases.first { Meter.clicks(timeSignature, unit: $0) == Meter.beats(timeSignature) }
     }
 
-    /// Taktart wechseln: Es zählt die Note, nach der man diesen Takt üblicherweise fühlt.
+    /// Taktart wechseln: Es zählt die Note, nach der man diesen Takt üblicherweise fühlt. Dieselbe noch einmal zu wählen ändert nichts.
     mutating func setMeter(_ signature: String) {
+        guard signature != timeSignature else { return }
         timeSignature = signature
         tempoUnit = Meter.usualUnit(signature)
+    }
+
+    /// Eine andere Note zählen, ohne dass das Stück schneller oder langsamer wird: punktierte Viertel 60 = Achtel 180.
+    /// Alle Tempi werden umgerechnet, innerhalb der Grenzen des Metronoms (30 bis 240).
+    mutating func setUnit(_ unit: TempoUnit) {
+        let old = clickUnit
+        tempoUnit = unit
+        guard let old, old != unit else { return }
+        func converted(_ bpm: Int) -> Int { TempoLadder.clamp(Int((Double(bpm) * Double(old.eighths) / Double(unit.eighths)).rounded())) }
+        targetBpm = converted(targetBpm)
+        if printedBpm > 0 { printedBpm = converted(printedBpm) }
+        for i in sections.indices {
+            sections[i].startBpm = converted(sections[i].startBpm)
+            sections[i].state.currentBpm = converted(sections[i].state.currentBpm)
+        }
     }
 
     var displayTitle: String {

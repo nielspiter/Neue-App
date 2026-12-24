@@ -80,7 +80,7 @@ struct PieceEditor: View {
                 Hairline()
                 if unitChoices.count > 1 {
                     Menu {
-                        ForEach(unitChoices, id: \.self) { unit in Button(unit.title) { piece.tempoUnit = unit } }
+                        ForEach(unitChoices, id: \.self) { unit in Button(unit.title) { piece.setUnit(unit) } }
                     } label: { ChoiceRow(title: T("piece.unit"), value: piece.clickUnit?.title ?? "–") }
                     Hairline()
                 }

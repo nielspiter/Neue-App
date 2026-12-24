@@ -64,6 +64,8 @@ struct Einstieg: View {
         .pultBackground()
     }
 
+    private var large: Bool { typeSize.isAccessibilitySize }
+
     private func go(_ new: Int) {
         if reduceMotion { page = new } else { withAnimation(.easeInOut(duration: 0.25)) { page = new } }
     }
@@ -71,15 +73,16 @@ struct Einstieg: View {
     private func welcome(_ height: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: "NotaVolta").font(Stil.title(.title3)).foregroundStyle(Stil.accent).padding(.top, 22)
-            LadderSketch(height: typeSize.isAccessibilitySize ? 120 : min(320, max(170, height * 0.45))).padding(.top, 14)
+            LadderSketch(height: large ? 84 : min(320, max(170, height * 0.45))).padding(.top, large ? 4 : 14)
             Text(T("q.welcome.title")).font(Stil.title(.largeTitle)).foregroundStyle(Stil.ink)
                 .fixedSize(horizontal: false, vertical: true)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                // Bei größter Schrift passt der ganze Satz über den Knopf.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.top, 26)
+                .padding(.top, large ? 18 : 26)
             Text(T("q.welcome.line")).font(Stil.text(.body)).foregroundStyle(Stil.muted)
                 .fixedSize(horizontal: false, vertical: true)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .padding(.top, 10)
         }
     }

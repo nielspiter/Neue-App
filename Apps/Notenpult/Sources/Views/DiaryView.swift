@@ -127,7 +127,7 @@ struct DiaryView: View {
                 .fixedSize(horizontal: false, vertical: true)
             WeekBars(week: week).padding(.top, 22)
             if week.minutes > 0 {
-                Text([T("diary.goal", week.reached(goal), goal), streak > 1 ? T("progress.streak", streak) : ""].filter { !$0.isEmpty }.joined(separator: " · "))
+                Text([T("diary.goal", week.reached(goal), goal), streak > 1 ? T("progress.streak", streak).replacingOccurrences(of: " ", with: "\u{00A0}") : ""].filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(Stil.text(.subheadline)).foregroundStyle(Stil.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 12)
@@ -230,7 +230,7 @@ struct EntrySheet: View {
                     Menu {
                         Button(T("entry.piece.none")) { pieceID = nil }
                         ForEach(store.pieces) { piece in Button(piece.displayTitle) { pieceID = piece.id } }
-                    } label: { ChoiceRow(title: T("entry.piece"), value: store.piece(pieceID)?.displayTitle ?? oldTitle ?? T("entry.piece.none")) }
+                    } label: { ChoiceRow(title: T("entry.piece"), value: store.piece(pieceID)?.headline ?? oldTitle ?? T("entry.piece.none")) }
                     Hairline()
                     DateRow(title: T("entry.date")) { DatePicker(T("entry.date"), selection: $date, in: ...max(CoreClock.now, date)) }
                     if !isTeacher {

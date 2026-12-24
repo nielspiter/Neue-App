@@ -72,12 +72,13 @@ private struct PieceRow: View {
 struct PieceThumb: View {
     @Environment(PieceStore.self) private var store
     let piece: Piece
-    @State private var image: UIImage?
+    @State private var picture: SheetPicture?
 
     var body: some View {
         Group {
-            if let image {
-                Image(uiImage: image).resizable().scaledToFill()
+            if let picture {
+                SheetImage(picture: picture)
+                    .aspectRatio(picture.size.width / max(picture.size.height, 1), contentMode: .fill)
             } else {
                 Canvas { context, size in
                     for line in 0..<5 {
@@ -93,7 +94,7 @@ struct PieceThumb: View {
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Stil.hairline, lineWidth: 1))
         .accessibilityHidden(true)
-        .task(id: piece.photoFiles) { image = first() }
+        .task(id: piece.photoFiles) { picture = first().map { SheetPicture($0) } }
     }
 
     private func first() -> UIImage? {
@@ -117,7 +118,7 @@ struct PieceDetailView: View {
     @State private var showDate = false
     @State private var showSheet = false
     @State private var confirmDelete = false
-    @State private var pages: [UIImage] = []
+    @State private var pages: [SheetPicture] = []
 
     var body: some View {
         VStack(spacing: 0) {
@@ -130,8 +131,7 @@ struct PieceDetailView: View {
             .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "shotScroll") ? .bottom : nil)
         }
         .pultBackground()
-        .onAppear(perform: loadPages)
-        .onChange(of: store.piece(pieceID)?.photoFiles) { _, _ in loadPages() }
+        .task(id: store.piece(pieceID)?.photoFiles) { await loadPages() }
         .sheet(isPresented: $showDate) { PerformanceDateSheet(pieceID: pieceID) }
         .fullScreenCover(isPresented: $showSheet) { SheetViewer(pieceID: pieceID, sectionID: nil) }
         .confirmationDialog(T("piece.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -144,13 +144,15 @@ struct PieceDetailView: View {
         }
     }
 
-    private func loadPages() {
+    private func loadPages() async {
         guard let piece = store.piece(pieceID) else { return }
-        pages = (0..<(piece.photoFiles?.count ?? 0)).compactMap { store.photo(of: piece, page: $0) }
+        let photos = (0..<(piece.photoFiles?.count ?? 0)).compactMap { store.photo(of: piece, page: $0) }
+        // Bildschirmfotos (Startargument der CI): gleich fertig, damit kein Foto dazwischenkommt.
+        pages = UserDefaults.standard.object(forKey: "shotStage") == nil ? await SheetPicture.all(photos) : photos.map { SheetPicture($0) }
     }
 
     /// Das Blatt trägt den Fortschritt, sobald mindestens ein Abschnitt darauf verortet ist.
-    private func showsCard(_ piece: Piece) -> Bool { !pages.isEmpty && SheetMarks.canMark(piece.sections) }
+    private func showsCard(_ piece: Piece) -> Bool { !(piece.photoFiles ?? []).isEmpty && SheetMarks.canMark(piece.sections) }
 
     @ViewBuilder
     private func head(_ piece: Piece) -> some View {
@@ -178,8 +180,15 @@ struct PieceDetailView: View {
         VStack(alignment: .leading, spacing: 0) {
             head(piece)
             if showsCard(piece) {
-                SheetCard(images: pages, piece: piece, mode: .progress(today: piece.nextSection?.id), limit: 300) {
-                    nav.practice(PracticeTarget(pieceID: piece.id, sectionID: $0.id))
+                Group {
+                    if pages.isEmpty {
+                        // Einen Augenblick, bis das Blatt gelesen ist; der Platz ist schon da, nichts springt.
+                        Color.clear.frame(height: 300)
+                    } else {
+                        SheetCard(images: pages, piece: piece, mode: .progress(today: piece.nextSection?.id), limit: 300) {
+                            nav.practice(PracticeTarget(pieceID: piece.id, sectionID: $0.id))
+                        }
+                    }
                 }
                 .padding(.horizontal, -Stil.margin)
                 .padding(.top, 8)

@@ -11,11 +11,14 @@ enum ClickSound {
     static let beatFrequency = 1_175.0
     static let clickSeconds = 0.035
 
+    static func framesPerBeat(_ bpm: Int, sampleRate: Double = sampleRate) -> Int {
+        Int((sampleRate * 60 / Double(TempoLadder.clamp(bpm))).rounded())
+    }
+
     /// Ein ganzer Takt als Abtastwerte: `beats` Schläge im Abstand von 60/bpm Sekunden, Klick am Anfang jedes Schlags.
     static func bar(bpm: Int, beats: Int, sampleRate: Double = sampleRate) -> [Float] {
-        let bpm = TempoLadder.clamp(bpm)
         let beats = min(max(beats, 1), 16)
-        let framesPerBeat = Int((sampleRate * 60 / Double(bpm)).rounded())
+        let framesPerBeat = Self.framesPerBeat(bpm, sampleRate: sampleRate)
         var samples = [Float](repeating: 0, count: framesPerBeat * beats)
         let clickFrames = min(Int(sampleRate * clickSeconds), framesPerBeat)
         for beat in 0..<beats {
@@ -53,6 +56,8 @@ enum KeepAwake {
 protocol ClickOutput: AnyObject {
     /// Ausgabe hat sich geändert (Kopfhörer, Aufnahme): neu starten.
     var onReset: (() -> Void)? { get set }
+    /// So viele Sekunden der Schleife waren schon zu hören; `nil`, solange nichts klingt.
+    var heardSeconds: Double? { get }
     /// Spielt den Takt in Schleife, ab sofort.
     func play(_ bar: [Float]) throws
     func stop()
@@ -67,6 +72,16 @@ final class EngineClickOutput: ClickOutput {
     private var observer: NSObjectProtocol?
 
     private enum Failure: Error { case format }
+
+    /// Stand der Tonausgabe selbst: gespielte Abtastwerte, dazu die Zeit seit dem letzten Tonblock, ohne den Weg bis zum Lautsprecher
+    /// (bei Bluetooth hörbar lang). Kein eigener Zeitgeber, darum läuft das Bild dem Klick nie davon.
+    var heardSeconds: Double? {
+        guard let player, player.isPlaying, let node = player.lastRenderTime, node.isHostTimeValid,
+              let time = player.playerTime(forNodeTime: node), time.sampleRate > 0 else { return nil }
+        let block = AVAudioTime.seconds(forHostTime: node.hostTime)
+        let since = AVAudioTime.seconds(forHostTime: mach_absolute_time()) - block
+        return Double(time.sampleTime) / time.sampleRate + since - AVAudioSession.sharedInstance().outputLatency
+    }
 
     func play(_ bar: [Float]) throws {
         guard let format = AVAudioFormat(standardFormatWithSampleRate: ClickSound.sampleRate, channels: 1),
@@ -108,7 +123,29 @@ final class EngineClickOutput: ClickOutput {
     }
 }
 
-/// Metronom. Der Klang läuft als Schleife; die Schlag-Anzeige in der Ansicht folgt einem Zeitgeber und ist nur Anzeige.
+/// Wo im Takt der Ton gerade ist.
+struct BeatMoment: Equatable {
+    /// Schlag, der zuletzt geklickt hat (0 = Schlag 1).
+    let beat: Int
+    /// Anteil bis zum nächsten Klick (0…1).
+    let share: Double
+
+    init(beat: Int, share: Double) {
+        self.beat = beat
+        self.share = share
+    }
+
+    /// `heard`: gehörte Sekunden. Gerechnet wird mit der Länge eines Schlags in der Schleife, nicht mit dem gerundeten Tempo.
+    init(heard: Double, bpm: Int, beats: Int) {
+        let seconds = Double(ClickSound.framesPerBeat(bpm)) / ClickSound.sampleRate
+        // Vor dem ersten hörbaren Klick wartet die Note auf Schlag 1.
+        let position = max(0, heard) / seconds
+        beat = Int(position.rounded(.down)) % max(1, beats)
+        share = position - position.rounded(.down)
+    }
+}
+
+/// Metronom. Der Klang läuft als Schleife, und die Note auf den Stufen folgt genau diesem Klang (`moment`), nicht einem Zeitgeber.
 @MainActor
 @Observable
 final class Metronome {
@@ -117,16 +154,12 @@ final class Metronome {
     private(set) var isRunning = false
     /// Der Ton ließ sich nicht starten: ehrlich zeigen statt stumm „läuft“.
     private(set) var hasFailed = false
-    /// Aktueller Schlag (0 = Schlag 1) für die Anzeige.
-    private(set) var beat = 0
-    /// Zählt jeden Schlag, damit der Notenkopf auch bei einem Schlag pro Takt hüpft.
-    private(set) var pulse = 0
     /// Wann es zuletzt verstummt ist, auch durch einen Anruf im Hintergrund.
     @ObservationIgnored private(set) var stoppedAt: Date?
 
     @ObservationIgnored private let output: ClickOutput
-    @ObservationIgnored private var timer: Timer?
-    @ObservationIgnored private var startedAt = Date()
+    /// Nur für Bildschirmfotos: hält das Bild auf einem Schlag an.
+    @ObservationIgnored private var still: BeatMoment?
     @ObservationIgnored private var tapTempo = TapTempo()
     @ObservationIgnored private var interruption: NSObjectProtocol?
 
@@ -138,6 +171,21 @@ final class Metronome {
             if began { self?.stop() }
         }
     }
+
+    /// Wo der Klick jetzt ist; `nil`, solange nichts zu hören ist. Wird bei jedem Bild neu gefragt.
+    var moment: BeatMoment? {
+        guard isRunning else { return nil }
+        if let still { return still }
+        return output.heardSeconds.map { BeatMoment(heard: $0, bpm: bpm, beats: beatsPerBar) }
+    }
+
+    #if DEBUG
+    /// Bildschirmfoto „läuft gerade, Schlag 3“ ohne Ton (`-shotBeat 3`).
+    func freeze(onBeat number: Int) {
+        still = BeatMoment(beat: number - 1, share: 0)
+        isRunning = true
+    }
+    #endif
 
     func setBpm(_ value: Int) {
         let next = TempoLadder.clamp(value)
@@ -166,14 +214,12 @@ final class Metronome {
     }
 
     func stop() {
-        timer?.invalidate()
-        timer = nil
         if isRunning {
             output.stop()
             stoppedAt = Date()
         }
         isRunning = false
-        beat = 0
+        still = nil
         KeepAwake.set(.metronome, false)
     }
 
@@ -195,23 +241,6 @@ final class Metronome {
         hasFailed = false
         isRunning = true
         KeepAwake.set(.metronome, true)
-        startedAt = Date()
-        beat = 0
-        pulse += 1
-        timer?.invalidate()
-        let timer = Timer(timeInterval: 60.0 / Double(bpm), repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.advance() }
-        }
-        RunLoop.main.add(timer, forMode: .common)
-        self.timer = timer
-    }
-
-    private func advance() {
-        guard isRunning else { return }
-        let elapsed = Date().timeIntervalSince(startedAt)
-        let beats = Int((elapsed * Double(bpm) / 60).rounded())
-        beat = beats % max(beatsPerBar, 1)
-        pulse += 1
     }
 }
 

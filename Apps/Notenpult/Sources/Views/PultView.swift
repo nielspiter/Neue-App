@@ -33,10 +33,15 @@ struct PultView: View {
     }
 
     private func practiceButton(_ piece: Piece, _ section: PieceSection) -> some View {
-        Button { nav.practice(PracticeTarget(pieceID: piece.id, sectionID: section.id)) } label: { Text(T("pult.practice")) }
+        Button { nav.practice(PracticeTarget(pieceID: piece.id, sectionID: section.id)) } label: { Text(Self.practiceTitle(section)) }
             .buttonStyle(.pult)
             .pultLargeLabel()
             .accessibilityIdentifier("practice")
+    }
+
+    /// „Takte 9–15 üben“: Der Knopf sagt, was gleich drankommt.
+    static func practiceTitle(_ section: PieceSection) -> String {
+        section.fromBar == section.toBar ? T("pult.practice.bar", section.fromBar) : T("pult.practice.bars", section.fromBar, section.toBar)
     }
 
     private var page: some View {
@@ -74,17 +79,24 @@ struct PultView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .padding(.vertical, -10)
-                Text(piece.nextSection == nil && focusID == nil ? T("pult.line.done") : T("pult.line", section.barsText, piece.targetBpm))
-                    .font(Stil.text(.body))
-                    .foregroundStyle(Stil.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+                if piece.nextSection == nil && focusID == nil {
+                    Text(T("pult.line.done")).font(Stil.text(.body)).foregroundStyle(Stil.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    // Was drankommt, dann was die Zahl bedeutet und wohin es geht.
+                    Text(section.title).font(Stil.text(.body)).foregroundStyle(Stil.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(T("metronome.unit") + " · " + T("ladder.target", piece.targetBpm)).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 2)
+                }
             }
             .padding(.top, 14)
             .accessibilityElement(children: .combine)
             SectionBand(piece: piece, selected: section.id) { focusID = $0.id }
-                .padding(.top, 26)
+                .padding(.top, 22)
             if !large {
-                LadderStaff(ladder: piece.ladder(for: section), state: section.state, height: min(200, max(140, height * 0.27)))
+                LadderStaff(ladder: piece.ladder(for: section), state: section.state, height: min(200, max(120, height * 0.27 - (height < 600 ? 20 : 0))))
                     .padding(.top, 6)
                 practiceButton(piece, section).padding(.top, 14)
             }

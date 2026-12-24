@@ -58,11 +58,17 @@ struct RootView: View {
     @State private var next: Cover?
     @State private var damaged = false
     @MainActor private static var didPrepare = false
+    /// Nur für Bildschirmfotos: leere Fläche, bis die gewünschte Seite offen ist. Leere Bilder überspringt `scripts/screenshots.sh`,
+    /// so entsteht kein Foto der Seite darunter.
+    @State private var waitsForShot = !RootView.didPrepare && ["practice", "practicing", "takes", "sheet", "piece", "editor", "new", "profile"]
+        .contains(UserDefaults.standard.string(forKey: "shotOpen") ?? "")
 
     enum Cover: Identifiable {
         case scan, profile
         case practice(PracticeTarget)
         case piece(UUID)
+        /// Ganzes Blatt, nur für Bildschirmfotos direkt geöffnet.
+        case sheet(UUID, UUID?)
         case editor(Piece, isNew: Bool)
 
         var id: String {
@@ -71,6 +77,7 @@ struct RootView: View {
             case .profile: return "profile"
             case .practice(let target): return "practice-\(target.id)"
             case .piece(let id): return "piece-\(id)"
+            case .sheet(let id, _): return "sheet-\(id)"
             case .editor(let piece, _): return "editor-\(piece.id)"
             }
         }
@@ -81,6 +88,7 @@ struct RootView: View {
             page.frame(maxWidth: .infinity, maxHeight: .infinity)
             TabLeiste(selection: $tab)
         }
+        .opacity(waitsForShot ? 0 : 1)
         .pultBackground()
         .environment(\.nav, nav)
         .sheet(isPresented: $choosing, onDismiss: openNext) {
@@ -152,6 +160,7 @@ struct RootView: View {
         case .profile: ProfileScreen()
         case .practice(let target): PracticeView(target: target)
         case .piece(let id): PieceDetailView(pieceID: id)
+        case .sheet(let id, let section): SheetViewer(pieceID: id, sectionID: section)
         case .editor(let piece, let isNew):
             PieceEditor(piece: piece, isNew: isNew) { edited in
                 if isNew { store.add(edited) } else { store.update(edited) }
@@ -201,7 +210,8 @@ struct RootView: View {
     private func shotOpen(_ target: String) {
         let piece = store.todayPiece
         switch target {
-        case "practice", "practicing", "takes", "sheet": if let piece { cover = .practice(PracticeTarget(pieceID: piece.id, sectionID: piece.nextSection?.id)) }
+        case "sheet": if let piece { cover = .sheet(piece.id, piece.nextSection?.id) }
+        case "practice", "practicing", "takes": if let piece { cover = .practice(PracticeTarget(pieceID: piece.id, sectionID: piece.nextSection?.id)) }
         case "piece": if let piece { cover = .piece(piece.id) }
         case "editor": if let piece { cover = .editor(piece, isNew: false) }
         case "new": cover = .editor(PieceEditor.blank(), isNew: true)

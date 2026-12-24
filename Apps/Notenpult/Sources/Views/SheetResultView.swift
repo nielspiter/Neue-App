@@ -12,6 +12,8 @@ struct SheetResultView: View {
     @State private var piece: Piece
     /// Die Fotos, gerade gerichtet, sobald die Lage sicher erkannt ist.
     @State private var photos: [UIImage]
+    /// Dieselben Seiten für die Anzeige, mit weißem Papier.
+    @State private var pictures: [SheetPicture] = []
     @State private var isPrepared = false
     /// Erst zeigen, wenn gerichtet ist: Sonst springt das Blatt vor den Augen gerade.
     @State private var isReady = false
@@ -35,8 +37,11 @@ struct SheetResultView: View {
             GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    SheetCard(images: photos, piece: piece, limit: max(240, geo.size.height * 0.56))
-                        .opacity(isReady ? 1 : 0)
+                    if isReady {
+                        SheetCard(images: pictures, piece: piece, limit: max(240, geo.size.height * 0.56))
+                    } else {
+                        Color.clear.frame(height: max(240, geo.size.height * 0.5))
+                    }
                     summary.padding(.top, 20).pultMargins()
                     sections.padding(.top, 24).pultMargins()
                     details.padding(.top, 6).pultMargins()
@@ -67,16 +72,19 @@ struct SheetResultView: View {
         let pages = photos, start = piece
         // Bildschirmfotos (Startargument der CI): gleich fertig, damit kein Foto dazwischenkommt.
         if UserDefaults.standard.object(forKey: "shotStage") != nil {
-            show(SheetStraightener.prepare(pages, piece: start))
+            let ready = SheetStraightener.prepare(pages, piece: start)
+            show(ready, ready.photos.map { SheetPicture($0) })
             return
         }
         Task {
-            show(await Task.detached(priority: .userInitiated) { SheetStraightener.prepare(pages, piece: start) }.value)
+            let ready = await Task.detached(priority: .userInitiated) { SheetStraightener.prepare(pages, piece: start) }.value
+            show(ready, await SheetPicture.all(ready.photos))
         }
     }
 
-    private func show(_ ready: (photos: [UIImage], piece: Piece)) {
+    private func show(_ ready: (photos: [UIImage], piece: Piece), _ shown: [SheetPicture]) {
         photos = ready.photos
+        pictures = shown
         // Nur die Lage übernehmen: Titel oder Takte kann der Nutzer inzwischen geändert haben.
         for section in ready.piece.sections {
             if let i = piece.sections.firstIndex(where: { $0.id == section.id }) { piece.sections[i].area = section.area }
@@ -181,12 +189,12 @@ struct SheetResultView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .pultMargins()
         .padding(.vertical, 10)
-        .background(Stil.paper.ignoresSafeArea(edges: .bottom))
+        .pultFooter()
     }
 
     private func adopt(replacing old: Piece?) {
         var adopted = piece
-        store.attachPhotos(photos, to: &adopted)
+        store.attachPhotos(photos, originals: scan.images, to: &adopted)
         if let old { store.replace(old.id, with: adopted) } else { store.add(adopted) }
         Haptics.success()
         onAdopted()

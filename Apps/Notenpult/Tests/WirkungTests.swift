@@ -33,6 +33,8 @@ private final class FakeCapture: TakeCapture {
 private final class FakeClick: ClickOutput {
     var onReset: (() -> Void)?
     var fails = false
+    /// Uhr des Tons, im Test von Hand gestellt.
+    var heardSeconds: Double?
     private(set) var bars: [[Float]] = []
     private(set) var stops = 0
     struct Broken: Error {}
@@ -226,6 +228,287 @@ final class MetronomeTests: XCTestCase {
         XCTAssertTrue(KeepAwake.isOn)
         KeepAwake.set(.practice, false)
         XCTAssertFalse(KeepAwake.isOn)
+    }
+}
+
+// MARK: - Die Note springt mit dem Klick (Design-Prüfung 28, D1)
+
+@MainActor
+final class BeatTests: XCTestCase {
+    /// Die Note fragt die Uhr des Tons: Steht der Ton, steht sie, egal wie viel Zeit vergeht.
+    func testNoteFollowsTheSoundAndNoOtherClock() async throws {
+        let click = FakeClick(), metronome = Metronome(output: click)
+        metronome.setBpm(120)
+        metronome.setBeats(4)
+        XCTAssertNil(metronome.moment)
+        metronome.start()
+        XCTAssertNil(metronome.moment, "Noch ist nichts zu hören")
+        // Bluetooth: Der Ton ist unterwegs, aber noch nicht da.
+        click.heardSeconds = -0.15
+        XCTAssertEqual(metronome.moment, BeatMoment(beat: 0, share: 0))
+        for (heard, beat) in [(0.0, 0), (0.49, 0), (0.51, 1), (1.01, 2), (1.6, 3), (2.01, 0), (601.01, 2)] {
+            click.heardSeconds = heard
+            XCTAssertEqual(metronome.moment?.beat, beat, "\(heard) s")
+        }
+        let before = metronome.moment
+        try await Task.sleep(nanoseconds: 60_000_000)
+        XCTAssertEqual(metronome.moment, before, "Kein eigener Zeitgeber")
+        metronome.stop()
+        XCTAssertNil(metronome.moment)
+    }
+
+    /// Bei krummen Tempi zählt die wirkliche Länge der Schleife: Auch nach einer halben Stunde kein Versatz.
+    func testNoteStaysOnTheClickForHalfAnHour() {
+        for bpm in [73, 97, 211] {
+            let beatSeconds = Double(ClickSound.bar(bpm: bpm, beats: 3).count / 3) / ClickSound.sampleRate
+            let clicks = Int(1800 / beatSeconds)
+            XCTAssertEqual(BeatMoment(heard: (Double(clicks) + 0.01) * beatSeconds, bpm: bpm, beats: 3).beat, clicks % 3, "\(bpm)")
+        }
+    }
+
+    /// Mit dem Klick steht sie auf der Stufe, davor springt sie; mit „Bewegung reduzieren“ wechselt sie ohne Sprung.
+    func testNoteLandsExactlyOnTheClick() {
+        let g = BeatStairsGeometry(count: 4, width: 345)
+        let leap = BeatStairsGeometry.leap(bpm: 80)
+        let first = g.foot(nil, leap: leap), third = g.foot(BeatMoment(beat: 2, share: 0), leap: leap)
+        XCTAssertEqual(first.x, g.line(0).x)
+        XCTAssertEqual(third.x, g.line(2).x)
+        XCTAssertEqual(first.y - third.y, 12, accuracy: 0.001, "Jede Stufe 6 Punkte höher")
+        let landing = g.foot(BeatMoment(beat: 1, share: 0.9999), leap: leap)
+        XCTAssertEqual(landing.x, third.x, accuracy: 0.1)
+        XCTAssertEqual(landing.y, third.y, accuracy: 0.1)
+        let flying = g.foot(BeatMoment(beat: 1, share: 1 - leap / 2), leap: leap)
+        XCTAssertLessThan(flying.y, third.y)
+        XCTAssertEqual(g.foot(BeatMoment(beat: 1, share: 0.99), leap: 0), g.foot(BeatMoment(beat: 1, share: 0), leap: 0))
+        // Nach dem letzten Schlag zurück auf die erste Stufe.
+        XCTAssertEqual(g.foot(BeatMoment(beat: 3, share: 0.9999), leap: leap).x, first.x, accuracy: 0.1)
+        for bpm in [30, 120, 240] { XCTAssertLessThanOrEqual(BeatStairsGeometry.leap(bpm: bpm), 0.5) }
+    }
+
+    /// Ein bis sechzehn Schläge: immer eine Reihe, nichts ragt hinaus, die Höhe bleibt gleich.
+    func testStairsFitForEveryMeter() {
+        for small in [false, true] {
+            let height = BeatStairsGeometry(count: 4, width: 300, isSmall: small).height
+            for count in 1...16 {
+                let g = BeatStairsGeometry(count: count, width: 300, isSmall: small)
+                XCTAssertEqual(g.height, height)
+                XCTAssertGreaterThanOrEqual(g.line(0).x - g.lineWidth / 2, -0.01)
+                XCTAssertLessThanOrEqual(g.line(count - 1).x + g.lineWidth / 2, 300.01)
+                for beat in 0..<count {
+                    let top = g.foot(BeatMoment(beat: beat, share: 0.999), leap: 0.5).y - g.noteHeight
+                    XCTAssertGreaterThanOrEqual(top, -0.5, "\(count) Schläge")
+                    let middle = g.foot(BeatMoment(beat: beat, share: 0.75), leap: 0.5).y - g.noteHeight
+                    XCTAssertGreaterThanOrEqual(middle, -0.5, "\(count) Schläge im Sprung")
+                }
+            }
+        }
+        XCTAssertEqual(BeatStairsGeometry(count: 4, width: 345).lineWidth, 44)
+    }
+}
+
+// MARK: - Folge auf dem Knopf (D2), Stimmgerät (D5)
+
+@MainActor
+final class VerdictTests: XCTestCase {
+    override func setUp() async throws { UserDefaults.standard.set("de", forKey: AppSprache.key) }
+    override func tearDown() async throws { UserDefaults.standard.removeObject(forKey: AppSprache.key) }
+
+    /// Der Knopf verspricht genau das Tempo, das nach dem Tippen gilt.
+    func testButtonsNameTheTempoThatFollows() throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = PieceStore(folder: folder)
+        let piece = Piece.manual(title: "Test", bars: 8, timeSignature: "4/4", target: 80)
+        store.add(piece)
+        store.setCurrent(76, pieceID: piece.id, sectionID: piece.sections[0].id)
+        func text() -> VerdictText { VerdictText(store.piece(piece.id)!.ladder(for: store.piece(piece.id)!.sections[0]), store.piece(piece.id)!.sections[0].state) }
+        func bpm() -> Int { store.piece(piece.id)!.sections[0].state.currentBpm }
+        XCTAssertEqual(text().clean, "weiter mit 80")
+        XCTAssertEqual(text().again, "bleibt bei 76")
+        store.record(clean: false, pieceID: piece.id, sectionID: piece.sections[0].id)
+        XCTAssertEqual(bpm(), 76)
+        XCTAssertEqual(text().again, "zurück auf 72")
+        store.record(clean: false, pieceID: piece.id, sectionID: piece.sections[0].id)
+        XCTAssertEqual(bpm(), 72)
+        for _ in 0..<2 { store.record(clean: true, pieceID: piece.id, sectionID: piece.sections[0].id) }
+        XCTAssertEqual(bpm(), 80)
+        XCTAssertEqual(text().clean, "im Zieltempo")
+        // Am Start geht es nicht tiefer, auch nicht beim zweiten Mal.
+        let low = SectionState(status: .shaky, currentBpm: 48, againInRow: 1)
+        XCTAssertEqual(VerdictText(TempoLadder(start: 48, target: 80), low).again, "bleibt bei 48")
+    }
+
+    /// „Stimmt.“ und Punkt auf der Mitte gehören zusammen; daneben sagt ein Wort die Richtung.
+    func testTunerWordAndPointAgree() {
+        for cents in stride(from: -50.0, through: 50, by: 0.5) {
+            XCTAssertEqual(CentScale.word(cents) == "Stimmt.", CentScale.share(cents) == 0, "\(cents)")
+        }
+        XCTAssertEqual(CentScale.word(4), "Stimmt.")
+        XCTAssertEqual(CentScale.word(12), "etwas zu hoch")
+        XCTAssertEqual(CentScale.word(-12), "etwas zu tief")
+        XCTAssertEqual(CentScale.word(-40), "zu tief")
+        XCTAssertGreaterThan(CentScale.share(12), 0)
+        XCTAssertEqual(CentScale.share(-90), -1)
+    }
+}
+
+// MARK: - Papier in der Farbe der Seite (D4)
+
+@MainActor
+final class SheetPaperTests: XCTestCase {
+    /// Gezeichnetes Notensystem: fünf Linien, ein Taktstrich, ein Notenkopf; rechts dunkler wie bei Licht von links.
+    private func sheet(paper: CGFloat, ink: CGFloat, noise: Int = 0) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        var seed: UInt64 = 7
+        return UIGraphicsImageRenderer(size: CGSize(width: 1000, height: 500), format: format).image { context in
+            for x in stride(from: 0, to: 1000, by: 20) {
+                let light = paper * (1 - 0.15 * CGFloat(x) / 1000)
+                UIColor(white: light, alpha: 1).setFill()
+                context.fill(CGRect(x: x, y: 0, width: 20, height: 500))
+                UIColor(white: light * ink / paper, alpha: 1).setFill()
+                for line in 0..<5 { context.fill(CGRect(x: x, y: 200 + line * 20, width: 20, height: 2)) }
+            }
+            UIColor(white: ink * 0.95, alpha: 1).setFill()
+            context.fill(CGRect(x: 300, y: 200, width: 3, height: 82))
+            context.cgContext.fillEllipse(in: CGRect(x: 500, y: 232, width: 26, height: 18))
+            guard noise > 0 else { return }
+            for _ in 0..<200_000 {
+                seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+                UIColor(white: seed >> 60 > 7 ? 1 : 0, alpha: CGFloat(noise) / 100).setFill()
+                context.fill(CGRect(x: Int(seed >> 33 % 1000), y: Int(seed >> 40 % 500), width: 2, height: 2))
+            }
+        }
+    }
+
+    private func gray(_ image: UIImage) throws -> GrayMap { try XCTUnwrap(GrayMap(try XCTUnwrap(image.cgImage), width: 1000)) }
+
+    /// Auch blasser Druck behält jede Linie über die ganze Breite, und keine wird schwächer als auf dem Foto.
+    func testEveryStaffLineSurvivesEvenInPalePrint() throws {
+        for ink in [CGFloat(0.15), 0.5, 0.72] {
+            let photo = sheet(paper: 0.93, ink: ink)
+            let page = try XCTUnwrap(SheetPaper.page(photo), "Druck \(ink)")
+            let old = try gray(photo), light = try gray(page.light), dark = try gray(page.dark)
+            for line in 0..<5 {
+                for x in stride(from: 20, to: 980, by: 40) where abs(x - 300) > 12 && abs(x - 513) > 40 {
+                    func contrast(_ map: GrayMap) -> Int {
+                        let y = 200 + line * 20
+                        return abs(Int(map.pixels[y * 1000 + x]) - Int(map.pixels[(y + 10) * 1000 + x]))
+                    }
+                    XCTAssertGreaterThanOrEqual(contrast(light), contrast(old), "Linie \(line), \(x)")
+                    XCTAssertGreaterThan(contrast(dark), 60, "dunkel, Linie \(line), \(x)")
+                }
+            }
+        }
+    }
+
+    /// Der Grund ist genau die Farbe der Seite, hell und dunkel: Keine Blattkante bleibt sichtbar.
+    func testPaperTakesTheColourOfThePage() throws {
+        let page = try XCTUnwrap(SheetPaper.page(sheet(paper: 0.93, ink: 0.2)))
+        let light = try gray(page.light), dark = try gray(page.dark)
+        for x in [5, 400, 995] {
+            for y in [5, 120, 490] {
+                XCTAssertGreaterThanOrEqual(light.pixels[y * 1000 + x], 253)
+                XCTAssertLessThan(dark.pixels[y * 1000 + x], 30)
+            }
+        }
+    }
+
+    /// Fast unsichtbarer Druck oder starkes Rauschen: lieber das Foto unverändert.
+    func testUnsurePaperKeepsThePhoto() {
+        XCTAssertNil(SheetPaper.page(sheet(paper: 0.93, ink: 0.9)), "Druck kaum dunkler als Papier")
+        XCTAssertNil(SheetPaper.page(sheet(paper: 0.93, ink: 0.75, noise: 25)), "Rauschen so stark wie der Druck")
+        let blank = UIGraphicsImageRenderer(size: CGSize(width: 300, height: 200)).image { UIColor.white.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 300, height: 200)) }
+        XCTAssertNil(SheetPaper.page(blank), "leeres Blatt")
+        let photo = sheet(paper: 0.93, ink: 0.2)
+        XCTAssertTrue(SheetPicture(photo).photo === photo, "Das Foto selbst bleibt")
+    }
+
+    func testExampleSheetHasACleanPage() throws {
+        let ready = SheetStraightener.prepare([try XCTUnwrap(DemoContent.photo)], piece: DemoContent.clementi(now: Date(), practiced: true))
+        XCTAssertNotNil(SheetPaper.page(ready.photos[0]))
+        for section in ready.piece.sections.prefix(2) {
+            XCTAssertNotNil(SheetPaper.page(try XCTUnwrap(SectionCrop.crop(ready.photos[0], try XCTUnwrap(section.area)))))
+        }
+    }
+}
+
+// MARK: - Original (K2), alles löschen (K3)
+
+@MainActor
+final class OriginalAndDeletionTests: XCTestCase {
+    private var folder = tempFolder()
+
+    override func setUp() async throws { folder = tempFolder() }
+    override func tearDown() async throws { try? FileManager.default.removeItem(at: folder) }
+
+    private func files(_ store: PieceStore) -> [String] { ((try? FileManager.default.contentsOfDirectory(atPath: store.pagesFolder.path)) ?? []).sorted() }
+
+    /// Foto vom Tisch: gerichtet gespeichert, das Original liegt daneben und geht mit der Seite.
+    func testOriginalIsKeptAndGoesWithItsPage() throws {
+        let store = PieceStore(folder: folder), photo = try XCTUnwrap(DemoContent.photo)
+        let plain = UIGraphicsImageRenderer(size: CGSize(width: 60, height: 80)).image { UIColor.white.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 60, height: 80)) }
+        let piece = Piece.manual(title: "Test", bars: 8, timeSignature: "4/4", target: 80)
+        store.add(piece)
+        store.addPages([photo, plain], to: piece.id)
+        var saved = try XCTUnwrap(PieceStore(folder: folder).piece(piece.id))
+        XCTAssertEqual(saved.photoFiles?.count, 2)
+        XCTAssertTrue(store.hasOriginal(of: saved, page: 0))
+        XCTAssertFalse(store.hasOriginal(of: saved, page: 1), "Nicht gerichtet: Die Seite ist das Original")
+        let original = try XCTUnwrap(store.original(of: saved, page: 0)), page = try XCTUnwrap(store.photo(of: saved, page: 0))
+        XCTAssertEqual(original.size.width / original.size.height, photo.size.width / photo.size.height, accuracy: 0.01)
+        XCTAssertGreaterThan(original.size.width * original.size.height, page.size.width * page.size.height)
+        XCTAssertEqual(files(store).count, 3)
+        // Tauschen: Das Original bleibt bei seiner Seite.
+        store.swapPages(0, 1, of: piece.id)
+        saved = try XCTUnwrap(store.piece(piece.id))
+        XCTAssertFalse(store.hasOriginal(of: saved, page: 0))
+        XCTAssertTrue(store.hasOriginal(of: saved, page: 1))
+        store.removePage(1, of: piece.id)
+        XCTAssertEqual(files(store).count, 1)
+        store.addPages([photo], to: piece.id)
+        XCTAssertEqual(files(store).count, 3)
+        store.delete(piece.id)
+        XCTAssertEqual(files(store), [])
+    }
+
+    func testAnalysedPhotoKeepsItsOriginalToo() throws {
+        let store = PieceStore(folder: folder), photo = try XCTUnwrap(DemoContent.photo)
+        var piece = DemoContent.clementi(now: Date(), practiced: false)
+        let ready = SheetStraightener.prepare([photo], piece: piece)
+        store.attachPhotos(ready.photos, originals: [photo], to: &piece)
+        XCTAssertTrue(store.hasOriginal(of: piece, page: 0))
+        // Ist das Foto unverändert, wird es nicht doppelt gespeichert.
+        store.attachPhotos([photo], originals: [photo], to: &piece)
+        XCTAssertFalse(store.hasOriginal(of: piece, page: 0))
+    }
+
+    /// Danach steht kein Schlüssel der App mehr da, auch nicht die Sprache, und jede eigene Mitteilung ist abbestellt.
+    func testDeletingEverythingLeavesNoKeyNoFileAndNoNotice() throws {
+        let values = UserDefaults.standard, domain = try XCTUnwrap(Bundle.main.bundleIdentifier)
+        let kept = values.persistentDomain(forName: domain) ?? [:]
+        defer { values.setPersistentDomain(kept, forName: domain) }
+        let store = PieceStore(folder: folder)
+        let piece = Piece.manual(title: "Test", bars: 8, timeSignature: "4/4", target: 80)
+        store.add(piece)
+        store.addPages([try XCTUnwrap(DemoContent.photo)], to: piece.id)
+        for key in DataEraser.keys + ["core.stage", "core.onboarding.index", "core.onboarding.answers", "core.aiConsent.service"] { values.set("x", forKey: key) }
+        values.set("fr", forKey: AppSprache.key)
+        AppSprache.applyToSystem("fr")
+        XCTAssertNotNil(values.persistentDomain(forName: domain)?["AppleLanguages"])
+        var cancelled: [String] = []
+        let tuner = TunerEngine()
+        tuner.setA4(442)
+        DataEraser.erase(store, tuner: tuner) { cancelled += $0 }
+        CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: nil).resetOnboarding()
+        let own = ["app.", "core.", "demo.", "profile.", "reminder.", "tuner.", "AppleLanguages"]
+        let left = (values.persistentDomain(forName: domain) ?? [:]).keys.filter { key in own.contains { key.hasPrefix($0) } }
+        XCTAssertEqual(left.sorted(), [])
+        XCTAssertEqual(AppSprache.chosen, "")
+        XCTAssertEqual(tuner.a4, NoteMath.defaultA4)
+        XCTAssertEqual(cancelled, [PracticeReminder.id])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path))
+        XCTAssertTrue(PieceStore(folder: folder).pieces.isEmpty)
     }
 }
 
@@ -595,6 +878,46 @@ final class TempoUnitTests: XCTestCase {
         XCTAssertEqual(piece.beatsPerBar, 3)
         piece.setMeter("5/4")
         XCTAssertEqual(piece.beatsPerBar, 5)
+    }
+
+    /// K5: Andere Note, gleiches Tempo. Hin und zurück kommt dasselbe heraus, und die Grenzen des Metronoms gelten.
+    func testOtherUnitKeepsTheSpeed() {
+        var piece = Piece.manual(title: "Barcarole", bars: 16, timeSignature: "6/8", target: 60)
+        piece.printedBpm = 60
+        piece.setCurrent(48, sectionID: piece.sections[0].id)
+        let before = piece
+        /// Dauer eines Takts in Sekunden.
+        func bar(_ p: Piece) -> Double { Double(p.beatsPerBar) * 60 / Double(p.targetBpm) }
+        let seconds = bar(piece)
+        piece.setUnit(.eighth)
+        XCTAssertEqual(piece.targetBpm, 180)
+        XCTAssertEqual(piece.printedBpm, 180)
+        XCTAssertEqual(piece.sections[0].state.currentBpm, 144)
+        XCTAssertEqual(piece.beatsPerBar, 6)
+        XCTAssertEqual(bar(piece), seconds, accuracy: 0.001)
+        piece.setUnit(.dottedQuarter)
+        XCTAssertEqual(piece, before)
+        // Über die Grenze hinaus geht es nicht, die Leiter bleibt gültig.
+        piece.setTarget(100)
+        piece.setUnit(.eighth)
+        XCTAssertEqual(piece.targetBpm, 240)
+        XCTAssertTrue(piece.sections.allSatisfy { $0.startBpm <= $0.state.currentBpm && $0.state.currentBpm <= 240 })
+        var slow = Piece.manual(title: "Langsam", bars: 8, timeSignature: "4/4", target: 40)
+        slow.setUnit(.half)
+        XCTAssertEqual(slow.targetBpm, 30)
+    }
+
+    /// Dieselbe Taktart oder dieselbe Note noch einmal gewählt: nichts ändert sich, auch nicht bei alten Stücken.
+    func testChoosingTheSameAgainChangesNothing() {
+        var old = Piece.manual(title: "Alt", bars: 8, timeSignature: "6/8", target: 180)
+        old.tempoUnit = nil
+        let before = old
+        old.setMeter("6/8")
+        XCTAssertEqual(old, before)
+        XCTAssertEqual(old.beatsPerBar, 6)
+        old.setUnit(.eighth)
+        XCTAssertEqual(old.targetBpm, 180)
+        XCTAssertEqual(old.sections, before.sections)
     }
 
     /// Überschriften trennen „Nr. 1“ und „1. Satz“ nicht; der gespeicherte Titel bleibt, wie er ist.

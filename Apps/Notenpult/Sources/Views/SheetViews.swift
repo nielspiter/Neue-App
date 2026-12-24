@@ -31,15 +31,30 @@ struct BracketShape: Shape {
     }
 }
 
+/// Notenbild in der Farbe der Seite. Ohne sichere Druckseite das Foto selbst, im dunklen Modus etwas gedämpft.
+struct SheetImage: View {
+    let picture: SheetPicture
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        if let page = picture.page {
+            Image(uiImage: scheme == .dark ? page.dark : page.light).resizable()
+        } else {
+            Image(uiImage: picture.photo).resizable().colorMultiply(Color(white: scheme == .dark ? 0.85 : 1))
+        }
+    }
+}
+
 /// Beim Üben: der Ausschnitt mit genau den Takten, die dran sind, randlos über die Breite. Immer ganze Notensysteme: Ist der
 /// Ausschnitt höher als erlaubt, wird er kleiner statt abgeschnitten.
 struct SectionCrop: View {
-    let image: UIImage
+    let picture: SheetPicture
     let label: String
     var limit: CGFloat = 220
 
     var body: some View {
-        Image(uiImage: image).resizable().scaledToFit()
+        SheetImage(picture: picture)
+            .aspectRatio(picture.size.width / max(picture.size.height, 1), contentMode: .fit)
             .frame(maxWidth: .infinity, maxHeight: limit)
             .contentShape(Rectangle())
             .accessibilityLabel(label)
@@ -70,12 +85,20 @@ struct SheetViewer: View {
     @State private var placing = false
     @State private var images: [UIImage] = []
     @State private var confirmRemove = false
+    /// Das Foto, wie es aufgenommen wurde, statt des gerade gerichteten Blatts.
+    @State private var showsOriginal = false
+    @State private var isAdding = false
 
     private var piece: Piece? { store.piece(pieceID) }
+    private var original: UIImage? { piece.flatMap { store.original(of: $0, page: page) } }
 
     var body: some View {
         VStack(spacing: 0) {
-            SheetHead(action: placing ? T("common.save") : nil, onClose: { if placing { placing = false } else { dismiss() } }) {
+            SheetHead(action: headAction, onClose: { if placing { placing = false } else { dismiss() } }) {
+                guard placing else {
+                    showsOriginal.toggle()
+                    return
+                }
                 if let sectionID { store.setArea(area.map { whole($0) }, pieceID: pieceID, sectionID: sectionID) }
                 placing = false
             }
@@ -94,6 +117,7 @@ struct SheetViewer: View {
         }
         .pultBackground()
         .onAppear(perform: load)
+        .onChange(of: page) { _, _ in showsOriginal = false }
         .onChange(of: picks) { _, items in Task { await add(items) } }
         .confirmationDialog(T("sheet.page.remove.title"), isPresented: $confirmRemove, titleVisibility: .visible) {
             Button(T("sheet.page.remove"), role: .destructive) {
@@ -103,6 +127,13 @@ struct SheetViewer: View {
         } message: {
             Text(T("sheet.page.remove.message"))
         }
+    }
+
+    /// Beim Markieren „Sichern“, sonst der Weg zum Original, falls das Blatt gerichtet und zugeschnitten wurde.
+    private var headAction: String? {
+        if placing { return T("common.save") }
+        guard !images.isEmpty, piece.map({ store.hasOriginal(of: $0, page: page) }) == true else { return nil }
+        return T(showsOriginal ? "sheet.original.hide" : "sheet.original.show")
     }
 
     /// Von Hand gezogene Kanten rücken in den nächsten weißen Zwischenraum.
@@ -136,6 +167,8 @@ struct SheetViewer: View {
         if placing {
             ScrollView { AreaPicker(image: image, area: Binding(get: { area ?? PhotoArea(pageIndex: index, top: 0.1, bottom: 0.3) }, set: { area = $0 })).padding(12) }
                 .onAppear { if area?.pageIndex != index { area = PhotoArea(pageIndex: index, top: 0.1, bottom: 0.3) } }
+        } else if showsOriginal, index == page, let original {
+            ZoomImage(image: original).id("original")
         } else {
             ZoomImage(image: image)
         }
@@ -152,12 +185,15 @@ struct SheetViewer: View {
                 if let section = piece?.section(sectionID) {
                     Button {
                         area = section.area?.pageIndex == page ? section.area : PhotoArea(pageIndex: page, top: 0.1, bottom: 0.3)
+                        showsOriginal = false
                         placing = true
                     } label: { Text(T("sheet.place", section.barsText)) }
                         .buttonStyle(.pultSecondary)
                 }
                 ChipFlow(spacing: 28) {
-                    if images.count < PieceStore.maximumPages { picker(T("sheet.add")).buttonStyle(.pultLink) }
+                    if images.count < PieceStore.maximumPages {
+                        picker(T("sheet.add")).buttonStyle(.pultLink).disabled(isAdding).overlay { if isAdding { ProgressView() } }
+                    }
                     Button(T("sheet.page.remove")) { confirmRemove = true }.buttonStyle(PultLinkStyle(color: Stil.muted))
                 }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -174,7 +210,7 @@ struct SheetViewer: View {
             PultTitle(T("sheet.empty.title"))
             Text(T("sheet.empty.text")).font(Stil.text(.body)).foregroundStyle(Stil.muted)
                 .fixedSize(horizontal: false, vertical: true)
-            picker(T("sheet.add")).buttonStyle(.pult).padding(.top, 12)
+            picker(T("sheet.add")).buttonStyle(.pult).disabled(isAdding).overlay { if isAdding { ProgressView() } }.padding(.top, 12)
             Spacer()
         }
         .pultMargins()
@@ -190,6 +226,7 @@ struct SheetViewer: View {
 
     private func load(keeping wanted: Int?) {
         guard let piece else { return }
+        showsOriginal = false
         images = (0..<(piece.photoFiles?.count ?? 0)).compactMap { store.photo(of: piece, page: $0) }
         page = min(wanted ?? piece.section(sectionID)?.area?.pageIndex ?? 0, max(0, images.count - 1))
         if UserDefaults.standard.bool(forKey: "shotPlace") {
@@ -200,11 +237,16 @@ struct SheetViewer: View {
 
     private func add(_ items: [PhotosPickerItem]) async {
         guard !items.isEmpty else { return }
+        isAdding = true
+        defer { isAdding = false }
         var loaded: [UIImage] = []
         for item in items {
             if let raw = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: raw) { loaded.append(image) }
         }
-        store.addPages(loaded, to: pieceID)
+        // Gerade richten und verkleinern dauert bei großen Fotos: nicht auf dem Weg der Anzeige.
+        let photos = loaded
+        let ready = await Task.detached(priority: .userInitiated) { photos.map { PreparedPage.straightened($0) } }.value
+        store.addPages(ready, to: pieceID)
         picks = []
         load(keeping: images.count)
     }

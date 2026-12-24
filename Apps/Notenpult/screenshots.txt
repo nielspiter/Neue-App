@@ -11,6 +11,7 @@
 5c-notenblatt -shotStage 2 -seedDemo YES -shotOpen sheet
 5d-markieren -shotStage 2 -seedDemo YES -shotOpen sheet -shotPlace YES
 6-metronom -shotStage 2 -seedDemo YES -startTab tools
+6c-metronom-schlag3 -shotStage 2 -seedDemo YES -startTab tools -shotBeat 3
 6b-stimmgeraet -shotStage 2 -seedDemo YES -startTab tools -shotOpen tuner
 7-stuecke -shotStage 2 -seedDemo YES -startTab pieces
 7b-stueck -shotStage 2 -seedDemo YES -shotOpen piece
@@ -27,6 +28,7 @@
 20-pult-pl -shotStage 2 -seedDemo YES -app.language pl
 20-ueben-fr -shotStage 2 -seedDemo YES -shotOpen practice -app.language fr
 20-tagebuch-pt -shotStage 2 -seedDemo YES -startTab diary -app.language pt
+20-urteil-pl -shotStage 2 -seedDemo YES -shotOpen practicing -app.language pl
 20-stueck-it -shotStage 2 -seedDemo YES -shotOpen piece -app.language it
 20-bezahlseite-nl -shotStage 2 -seedDemo YES -showPaywall YES -app.language nl
 # Größte Schrift
@@ -50,6 +52,7 @@ dark
 40-dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 40-dunkel-stueck -shotStage 2 -seedDemo YES -shotOpen piece
 40-dunkel-stuecke -shotStage 2 -seedDemo YES -startTab pieces
+40-dunkel-urteil -shotStage 2 -seedDemo YES -shotOpen practicing
 40-dunkel-metronom -shotStage 2 -seedDemo YES -startTab tools
 40-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 light

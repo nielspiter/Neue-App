@@ -2,16 +2,13 @@ import SwiftUI
 import PhotoCore
 
 /// Die Tempo-Leiter, das Zeichen von NotaVolta: jede Stufe eine Notenlinie, versetzt wie eine Treppe. Geschafft dunkel, heute blau,
-/// offen hell. Auf der heutigen Stufe sitzt ein Notenkopf; läuft das Metronom, hüpft er im Takt, nach „Sauber“ springt er höher.
+/// offen hell. Auf der heutigen Stufe sitzt ein Notenkopf; nach „Sauber“ springt er höher. Im Takt springt die Note der `BeatStairs`.
 struct LadderStaff: View {
     let ladder: TempoLadder
     let state: SectionState
     var height: CGFloat = 180
-    /// Zählt mit jedem Schlag hoch (`Metronome.pulse`); 0 = ruht.
-    var pulse = 0
     var showsLabels = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var lift: CGFloat = 0
 
     /// Niedrige Fassung für die Übe-Seite und die Bezahlseite.
     private var isFlat: Bool { height < 100 }
@@ -30,12 +27,11 @@ struct LadderStaff: View {
                 if showsLabels { labels(g) }
                 NoteHead()
                     .scaleEffect(isFlat ? 0.68 : 1)
-                    .position(x: g.center(current).x, y: g.center(current).y - (isFlat ? 6 : 8) - lift)
+                    .position(x: g.center(current).x, y: g.center(current).y - (isFlat ? 6 : 8))
                     .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.35), value: current)
             }
         }
         .frame(height: height)
-        .onChange(of: pulse) { _, _ in hop() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("a11y.ladder", state.currentBpm, ladder.startBpm, ladder.targetBpm))
     }
@@ -57,12 +53,6 @@ struct LadderStaff: View {
         .monospacedDigit()
         .foregroundStyle(Stil.muted)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-    }
-
-    private func hop() {
-        guard !reduceMotion else { return }
-        withAnimation(.easeOut(duration: 0.07)) { lift = isFlat ? 6 : 11 }
-        withAnimation(.easeIn(duration: 0.12).delay(0.07)) { lift = 0 }
     }
 }
 

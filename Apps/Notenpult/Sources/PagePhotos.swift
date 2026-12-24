@@ -5,22 +5,29 @@ import UIKit
 extension PieceStore {
     var pagesFolder: URL { folder.appendingPathComponent("Pages", isDirectory: true) }
 
-    /// Speichert die Fotos (verkleinert) und trägt die Dateinamen ins Stück ein.
-    func attachPhotos(_ images: [UIImage], to piece: inout Piece) {
+    /// Speichert die Fotos und trägt die Dateinamen ins Stück ein. `originals`: dieselben Fotos vor dem Richten.
+    func attachPhotos(_ images: [UIImage], originals: [UIImage] = [], to piece: inout Piece) {
         guard !images.isEmpty else { return }
-        let names = images.prefix(Self.maximumPages).compactMap { writePage($0, piece.id) }
+        let pages = images.indices.prefix(Self.maximumPages).map { i in
+            PreparedPage(images[i], original: originals.indices.contains(i) && originals[i] !== images[i] ? originals[i] : nil)
+        }
+        let names = pages.compactMap { writePage($0, piece.id) }
         piece.photoFiles = names.isEmpty ? nil : names
     }
 
     static let maximumPages = 4
 
     /// Jede Seite bekommt einen eigenen Dateinamen: Beim Umsortieren und Hinzufügen wird nie eine andere überschrieben.
-    private func writePage(_ image: UIImage, _ id: UUID) -> String? {
+    /// Wurde sie gerichtet, liegt das Foto davor daneben (`…-original.jpg`); es geht mit der Seite.
+    private func writePage(_ page: PreparedPage, _ id: UUID) -> String? {
         try? FileManager.default.createDirectory(at: pagesFolder, withIntermediateDirectories: true)
         let name = "\(id.uuidString)-\(UUID().uuidString.prefix(8)).jpg"
-        guard let data = Self.scaled(image, maxSide: 2000).jpegData(compressionQuality: 0.8) else { return nil }
+        guard let data = page.page else { return nil }
+        let options: Data.WritingOptions = [.atomic, .completeFileProtectionUntilFirstUserAuthentication]
         do {
-            try data.write(to: pagesFolder.appendingPathComponent(name), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            try data.write(to: pagesFolder.appendingPathComponent(name), options: options)
+            // Fehlt dafür der Platz, bleibt wenigstens die Seite.
+            try? page.original?.write(to: originalURL(name), options: options)
             return name
         } catch {
             // Kein Platz: Stück ohne dieses Foto.
@@ -28,11 +35,19 @@ extension PieceStore {
         }
     }
 
+    private func originalURL(_ name: String) -> URL {
+        pagesFolder.appendingPathComponent((name as NSString).deletingPathExtension + "-original.jpg")
+    }
+
     /// Eigene Notenfotos zu einem Stück ohne Auswertung hinzufügen: nur zum Ansehen beim Üben, nichts wird gesendet.
     func addPages(_ images: [UIImage], to pieceID: UUID) {
+        addPages(images.map { PreparedPage.straightened($0) }, to: pieceID)
+    }
+
+    func addPages(_ pages: [PreparedPage], to pieceID: UUID) {
         guard var piece = self.piece(pieceID) else { return }
         let old = piece.photoFiles ?? []
-        let new = images.prefix(max(0, Self.maximumPages - old.count)).compactMap { writePage(SheetStraightener.straighten($0)?.image ?? $0, pieceID) }
+        let new = pages.prefix(max(0, Self.maximumPages - old.count)).compactMap { writePage($0, pieceID) }
         guard !new.isEmpty else { return }
         piece.photoFiles = old + new
         update(piece)
@@ -40,7 +55,7 @@ extension PieceStore {
 
     func removePage(_ index: Int, of pieceID: UUID) {
         guard var piece = self.piece(pieceID), let files = piece.photoFiles, files.indices.contains(index) else { return }
-        try? FileManager.default.removeItem(at: pagesFolder.appendingPathComponent(files[index]))
+        removeFiles(files[index])
         piece.removePage(index)
         update(piece)
     }
@@ -57,10 +72,25 @@ extension PieceStore {
         return UIImage(contentsOfFile: pagesFolder.appendingPathComponent(files[page]).path)
     }
 
+    /// Gibt es zu dieser Seite das Foto vor dem Richten? Ältere Seiten haben keins.
+    func hasOriginal(of piece: Piece, page: Int) -> Bool {
+        guard let files = piece.photoFiles, files.indices.contains(page) else { return false }
+        return FileManager.default.fileExists(atPath: originalURL(files[page]).path)
+    }
+
+    /// Das Foto, wie es aufgenommen wurde.
+    func original(of piece: Piece, page: Int) -> UIImage? {
+        guard let files = piece.photoFiles, files.indices.contains(page) else { return nil }
+        return UIImage(contentsOfFile: originalURL(files[page]).path)
+    }
+
     func removePhotos(of piece: Piece) {
-        for name in piece.photoFiles ?? [] {
-            try? FileManager.default.removeItem(at: pagesFolder.appendingPathComponent(name))
-        }
+        for name in piece.photoFiles ?? [] { removeFiles(name) }
+    }
+
+    private func removeFiles(_ name: String) {
+        try? FileManager.default.removeItem(at: pagesFolder.appendingPathComponent(name))
+        try? FileManager.default.removeItem(at: originalURL(name))
     }
 
     /// Verkleinert und dreht aufrecht (danach passt `cgImage` zur Anzeige, wichtig für den Ausschnitt beim Üben).
@@ -74,5 +104,21 @@ extension PieceStore {
         return UIGraphicsImageRenderer(size: size, format: format).image { _ in
             image.draw(in: CGRect(origin: .zero, size: size))
         }
+    }
+}
+
+/// Eine Seite, fertig zum Speichern: verkleinert und als JPEG. Wurde sie gerichtet, dazu das Foto davor.
+struct PreparedPage: Sendable {
+    let page: Data?
+    let original: Data?
+
+    init(_ image: UIImage, original: UIImage? = nil) {
+        page = PieceStore.scaled(image, maxSide: 2000).jpegData(compressionQuality: 0.8)
+        self.original = original.flatMap { PieceStore.scaled($0, maxSide: 2000).jpegData(compressionQuality: 0.7) }
+    }
+
+    static func straightened(_ photo: UIImage) -> PreparedPage {
+        guard let straight = SheetStraightener.straighten(photo)?.image else { return PreparedPage(photo) }
+        return PreparedPage(straight, original: photo)
     }
 }

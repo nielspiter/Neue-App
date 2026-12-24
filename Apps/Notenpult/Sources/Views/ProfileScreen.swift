@@ -238,13 +238,7 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        store.deleteAll()
-        Reminders.cancel([PracticeReminder.id])
-        core.withdrawAIConsent()
-        let values = UserDefaults.standard
-        for key in [PracticeReminder.onKey, PracticeReminder.hourKey, PracticeReminder.minuteKey, Instrument.key, AppRecipe.levelKey, AppRecipe.minutesKey,
-                    Aussehen.key, TunerEngine.a4Key] { values.removeObject(forKey: key) }
-        tuner.setA4(NoteMath.defaultA4)
+        DataEraser.erase(store, tuner: tuner)
         dismiss()
         core.resetOnboarding()
     }

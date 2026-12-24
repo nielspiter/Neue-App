@@ -476,6 +476,11 @@ extension View {
 
     func pultBackground() -> some View { background(Stil.paper.ignoresSafeArea()) }
 
+    /// Fester Fuß mit Knopf: eine feine Linie trennt ihn vom Inhalt, der darunter wegrollt.
+    func pultFooter() -> some View {
+        background(Stil.paper.ignoresSafeArea(edges: .bottom)).overlay(alignment: .top) { Hairline() }
+    }
+
     /// Rand links und rechts.
     func pultMargins() -> some View { padding(.horizontal, Stil.margin) }
 }

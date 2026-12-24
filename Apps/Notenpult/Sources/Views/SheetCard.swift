@@ -11,7 +11,7 @@ enum BracketMode {
 /// Das eigene Notenblatt mit einer Klammer je Abschnitt im linken Rand. Gezeigt werden immer ganze Notensysteme: von der ersten
 /// bis zur letzten Klammer der Seite, notfalls etwas kleiner. Mehrere Seiten zum Wischen.
 struct SheetCard: View {
-    let images: [UIImage]
+    let images: [SheetPicture]
     let piece: Piece
     var mode: BracketMode = .marks
     /// Höchstens so hoch.
@@ -78,7 +78,7 @@ struct SheetCard: View {
             Color.clear
                 .frame(width: layout.imageWidth, height: layout.height)
                 .overlay(alignment: .top) {
-                    Image(uiImage: images[index]).resizable()
+                    SheetImage(picture: images[index])
                         .frame(width: layout.imageWidth, height: layout.fullHeight)
                         .offset(y: -layout.top)
                 }

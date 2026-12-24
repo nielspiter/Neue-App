@@ -30,7 +30,8 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
 - Ganzes Notenblatt beim Üben, zum Vergrößern; die Takte eines Abschnitts lassen sich auf dem Foto einfassen. Seiten lassen sich
   hinzufügen (bis vier), tauschen und entfernen.
 - Notenfotos werden auf dem iPhone gerade gerichtet und zugeschnitten (`SheetStraightener`), nur wenn alle vier Blattkanten sicher
-  erkannt sind; sonst bleibt das Foto, wie es ist. Die Klammern werden mit umgerechnet und enden im weißen Zwischenraum.
+  erkannt sind; sonst bleibt das Foto, wie es ist. Das Foto vor dem Richten liegt daneben („Original zeigen“) und geht mit der Seite.
+  Gezeigt wird das Papier in der Farbe der Seite (`SheetPaper.swift`), im dunklen Modus umgekehrt; in „Ganzes Notenblatt“ steht das Foto selbst. Die Klammern werden mit umgerechnet und enden im weißen Zwischenraum.
 - Das Tempo kennt seinen Notenwert (`TempoUnit`): 6/8 mit punktierter Viertel = 60 klickt zweimal je Takt. Alte Stücke ohne Angabe
   klicken wie bisher, damit sich kein geübtes Tempo über Nacht ändert.
 - Feste Übe-Regel auf dem Gerät (`TempoLadder`), keine KI-Bewertung des Spiels. Die App hört beim Üben nicht mit und sagt das dort auch.
@@ -46,7 +47,7 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
   Aufnahmen (eine laufende Aufnahme wird bei „Fertig“ oder einem Anruf gesichert; Dateien in „Application Support/Notenpult/Takes“), Notenfotos des Stücks (verkleinerte JPEG in
   „Application Support/Notenpult/Pages“, für die Rahmen auf dem Foto und den Ausschnitt beim Üben; werden mit dem Stück gelöscht), Einstellungen. Stimmgerät und Metronom rechnen nur auf
   dem Gerät. Kein Konto, kein Server-Speicher.
-- `PrivacyInfo.xcprivacy`: Fotos (App-Funktion, nicht verknüpft), UserDefaults CA92.1. Zwecktexte Kamera und Mikrofon in 8 Sprachen.
+- `PrivacyInfo.xcprivacy`: Fotos (App-Funktion, nicht verknüpft), UserDefaults CA92.1, Datei-Zeitstempel C617.1 (Zwischenspeicher des Kerns). Zwecktexte Kamera und Mikrofon in 8 Sprachen.
 - Datenschutz- und Hilfeseite: `docs/notenpult/privacy.html`, `support.html` (Name, Anschrift, E-Mail noch eintragen).
 
 ## Startargumente für Bildschirmfotos
