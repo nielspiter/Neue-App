@@ -219,7 +219,7 @@
 "climate.elevated" = "Elevada";
 "climate.elevated.d" = "Um pouco húmido demais, sobretudo nos cantos frios. Areje mais vezes.";
 "climate.high" = "Demasiado húmido";
-"climate.high.d" = "Risco de bolor. Areje agora e não seque roupa dentro de casa.";
+"climate.high.d" = "A partir daqui o bolor cresce mais facilmente. Areje assim que lá fora estiver mais seco e não seque roupa dentro de casa.";
 "letter.title" = "Comunicação de defeito";
 "letter.intro.sub" = "Um texto pronto para o seu senhorio. Ajuste-o, acrescente o seu nome e morada e envie-o por carta ou email. Anexe fotos do histórico.";
 "letter.deadline" = "Prazo";
@@ -231,7 +231,7 @@
 "letter.subject" = "Assunto: Comunicação de defeito por humidade e suspeita de bolor";
 "letter.greeting" = "Exmos. Senhores,";
 "letter.intro" = "Venho por este meio comunicar um defeito na minha habitação. Afetado: %@.";
-"letter.seen" = "Notei a zona pela primeira vez a %1$@ e desde então fotografei-a %2$@ vezes.";
+"letter.seen" = "A primeira das minhas %2$@ fotografias desta zona é de %1$@.";
 "letter.size" = "Com base nas minhas fotos, a área afetada é de cerca de %@ (estimada, não medida).";
 "letter.trend.growing" = "Nas minhas fotos de %1$@ e de %2$@, a zona parece maior do que no início.";
 "letter.request" = "Peço que mande verificar a causa e reparar o defeito até %@.";
@@ -304,7 +304,7 @@
 "air.outside.temp" = "Exterior";
 "air.outside.humidity" = "Humidade exterior";
 "air.outside.yes" = "Sim: o ar lá fora está mais seco. Arejar agora baixa a humidade.";
-"air.outside.no" = "Pouco: o ar lá fora está agora quase tão húmido. Areje mais tarde ou aqueça um pouco.";
+"air.outside.no" = "Não: o ar lá fora não está mais seco neste momento. Areje mais tarde ou aqueça um pouco.";
 "result.missing.retake" = "Repetir com esta foto";
 "ask.title" = "Fazer uma pergunta";
 "ask.send" = "Enviar pergunta";
@@ -351,14 +351,14 @@
 "scan.tip.scale" = "Para um tamanho real: ponha um metro articulado ou uma moeda ao lado da zona.";
 "lang.title" = "Idioma";
 "lang.system" = "Igual ao iPhone";
-"lang.footer" = "Aplica-se de imediato. A câmara, a página de subscrição e as respostas da IA mudam no próximo arranque da app.";
+"lang.footer" = "Aplica-se de imediato, também às respostas da IA.";
 "a11y.expanded" = "expandido";
 "a11y.collapsed" = "recolhido";
 "trend.word.unknown" = "só uma foto";
 "trend.word.growing" = "parece maior";
 "trend.word.stable" = "sem alteração";
 "trend.word.shrinking" = "parece menor";
-"trend.word.gone" = "já não se vê";
+"trend.word.gone" = "não se vê na foto";
 "trend.word.notComparable" = "sem comparação";
 "tab.new" = "Nova zona";
 "home.head.growing.one" = "Uma zona parece maior.";
@@ -366,7 +366,7 @@
 "home.head.watching.one" = "Uma zona em observação.";
 "home.head.watching" = "%@ zonas em observação.";
 "home.head.none" = "Nenhuma zona aberta.";
-"home.due.line" = "%@: a foto de controlo é hoje.";
+"home.due.line" = "%@: está na altura da foto de controlo.";
 "home.due.button" = "Tirar a foto de controlo";
 "home.due.none" = "Hoje não há foto de controlo.";
 "home.allDone" = "Todas as zonas estão resolvidas.";
@@ -388,7 +388,7 @@
 "spots.trend.growing" = "Parece maior do que a %@";
 "spots.trend.shrinking" = "Parece menor do que a %@";
 "spots.trend.stable" = "Parece do mesmo tamanho que a %@";
-"spots.trend.gone" = "Via-se a %@, agora já não";
+"spots.trend.gone" = "Via-se a %@, na nova fotografia não";
 "spots.recheck" = "Foto de controlo";
 "spots.pdf.short" = "PDF para o senhorio";
 "spots.details" = "Todas as fotos, causas e plano";
@@ -397,9 +397,9 @@
 "air.band.allDone" = "Hoje está tudo arejado";
 "air.band.slots" = "Horas de arejar hoje: %@";
 "air.why" = "Porque funciona";
-"air.why.1" = "Janela toda aberta, 5 a 10 minutos. Basculante quase não ajuda.";
+"air.why.1" = "Janela toda aberta: 5 a 10 minutos no inverno, 10 a 20 no verão. Basculante demora muito mais e arrefece as paredes.";
 "air.why.2" = "Arejar logo depois do duche e de cozinhar, porta fechada.";
-"air.why.3" = "Afastar os móveis 5 a 10 cm das paredes exteriores.";
+"air.why.3" = "Afastar os móveis cerca de 10 cm das paredes exteriores.";
 "common.ok" = "OK";
 "common.on" = "Ativos";
 "common.off" = "Desativados";
@@ -466,10 +466,30 @@
 "profile.subscription" = "Subscrição e ajuda";
 "profile.data.row" = "Privacidade e eliminação";
 "profile.limits.text" = "O Murento só vê a foto: não identifica o tipo de bolor nem o que está atrás da parede. Não é peritagem nem conselho médico.";
-"lang.restart" = "Feche e volte a abrir a app para que todas as páginas usem o novo idioma.";
+"lang.restart" = "Feche a app e abra-a de novo. Depois volta a seguir o idioma do iPhone.";
 "urg.observe.line" = "Observar · voltar a fotografar";
 "urg.act_soon.line" = "Agir em breve · próximos dias";
 "urg.act_now.line" = "Agir já · sem esperar";
+
+"letter.seen.one" = "A minha fotografia da zona é de %@.";
+"letter.subject.other" = "Assunto: Comunicação de um defeito na habitação";
+"letter.rebuild" = "Criar o texto de novo";
+"letter.rebuild.message" = "As suas alterações ao texto perdem-se. O nome e a morada ficam.";
+"spots.gone.note" = "Não quer dizer que esteja resolvido: uma fotografia só mostra a superfície. Continue atento até a causa estar eliminada.";
+"air.why.cellar" = "No verão, areje a cave só à noite ou de manhã cedo. Caso contrário, o ar quente traz humidade para dentro.";
+"air.now.old" = "A última medição interior é de %@. Meça de novo para o cálculo estar certo.";
+"air.readings" = "Todas as medições";
+"air.readings.delete" = "Eliminar medição";
+"result.pro.earlier" = "Numa fotografia anterior, esta zona parecia um caso para profissionais. Uma nova fotografia só por si não muda isso.";
+"guide.material" = "O papel de parede e as juntas de silicone afetados devem ser substituídos. Limpar só ajuda por algum tempo.";
+"result.discard.title" = "Fechar sem guardar?";
+"result.discard.message" = "A fotografia, o contorno e a avaliação perdem-se.";
+"result.discard" = "Descartar";
+"spot.edit" = "Alterar divisão e nome";
+"spot.photo.delete" = "Eliminar a foto escolhida";
+"spot.photo.delete.title" = "Eliminar a foto de %@?";
+"spot.photo.delete.message" = "A fotografia, o contorno e a avaliação desse dia perdem-se. As outras fotografias ficam.";
+"measure.placeholder" = "em cm";
 
 /* Texte des Kerns im Wortlaut dieser App */
 "core.consent.title" = "Como a sua foto é avaliada";
@@ -488,11 +508,6 @@
 "core.error.consentMissing" = "Sem o seu consentimento, nenhuma fotografia é enviada. Concorde com a análise para continuar.";
 "core.disclaimer.medical" = "Todos os valores são estimativas e não constituem aconselhamento médico. Em caso de questões de saúde, consulte um médico.";
 "core.paywall.unavailable" = "Não foi possível carregar as subscrições neste momento. Verifique a ligação à internet.";
-"core.trial.reminder.detail" = "Enviamos-lhe uma notificação a avisar que o teste termina em breve.";
-"core.trial.reminder.detail.ask" = "Se permitir notificações, avisamos que o teste termina em breve.";
-"core.trial.notification" = "O seu teste grátis termina amanhã. Se quiser continuar, não precisa de fazer nada.";
-"core.paywall.trialNote" = "Enviamos-lhe uma notificação no dia %d, antes de o teste grátis terminar.";
-"core.paywall.trialNote.ask" = "Se permitir notificações, lembramos no dia %d, antes de o teste grátis terminar.";
 "core.paywall.calm.free" = "Sem subscrição, mantém %d análises grátis.";
 "core.consent.fine" = "Sem o seu consentimento, nenhuma fotografia é enviada.";
 "core.consent.who.lead" = "Não guardamos a sua fotografia. %@ pode conservar os pedidos por breves instantes para detetar abusos.";

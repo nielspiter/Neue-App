@@ -10,6 +10,8 @@ struct HomeView: View {
     @Environment(ReminderCenter.self) private var reminders
     @State private var pickerItem: PhotosPickerItem?
     @State private var photoFailed = false
+    /// Nur damit „heute“ und „fällig“ nach Mitternacht stimmen.
+    @State private var day = Date.now
 
     /// Erster Start: Prüfung mit gewähltem Raum (der Raum geht als Angabe mit zur Einschätzung, wie bei Kontrollfotos).
     let onScanRoom: (Room) -> Void
@@ -23,6 +25,7 @@ struct HomeView: View {
     private var growing: Int { open.filter { $0.trend == .growing }.count }
 
     var body: some View {
+        let _ = day
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -32,8 +35,10 @@ struct HomeView: View {
                 .padding(.top, 6)
                 .padding(.bottom, 24)
             }
+            .statusBarShield()
             .wandBackground()
             .toolbar(.hidden, for: .navigationBar)
+            .onNewDay { day = .now }
             .onChange(of: pickerItem) { _, item in
                 guard let item else { return }
                 Task {

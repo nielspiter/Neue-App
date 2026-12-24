@@ -7,7 +7,13 @@ enum AppRecipe {
 
     /// Heller, ruhiger Grund, weiße Karten, schwarzer Hauptknopf. Himmelblau gehört dem Kringel um den Fleck (`Style.kringel`).
     /// Beide Akzente sind dieselbe Tinte, damit auf den Seiten des Kerns nirgends ein Verlauf entsteht.
-    static let theme = Theme(
+    static let theme: Theme = {
+        var theme = baseTheme
+        theme.page = Style.paper
+        return theme
+    }()
+
+    private static let baseTheme = Theme(
         accent: Style.ink,
         accentSecondary: Style.ink,
         onAccent: Style.card,
@@ -57,13 +63,12 @@ enum AppRecipe {
         texts: coreTexts
     )
 
-    /// Texte des Kerns, die Murento selbst sagt: mit „Sie“ und passend zu Wänden statt zu beliebigen Fotos.
+    /// Texte des Kerns, die Murento selbst sagt: passend zu Wänden statt zu beliebigen Fotos.
     static let coreTextKeys = [
         "consent.title", "consent.what.title", "consent.what.lead", "consent.details.text", "settings.delete.message",
         "capture.denied", "capture.unavailable", "capture.loadFailed", "error.offline", "error.rateLimited", "error.server",
         "error.unreadable", "error.paused", "error.consentMissing", "disclaimer.medical", "paywall.unavailable",
-        "trial.reminder.detail", "trial.reminder.detail.ask", "trial.notification", "paywall.trialNote",
-        "paywall.trialNote.ask", "paywall.calm.free", "consent.fine", "consent.who.lead", "consent.stays.title",
+        "paywall.calm.free", "consent.fine", "consent.who.lead", "consent.stays.title",
         "consent.stays.lead", "quality.dark.tip", "quality.blurry.tip", "settings.cancel.help", "settings.cancel.helpFree",
         "settings.consent.none", "onboarding.price.free"
     ]
@@ -132,8 +137,9 @@ enum AppRecipe {
     static var householdKnown: Bool { Rules.householdKnown(OnboardingStore.load()) }
 
     /// Darf die Anleitung zum Selbst-Entfernen gezeigt werden (Regeln der App mit den Angaben aus dem Profil)?
-    static func mayRemoveSelf(_ analysis: MoldAnalysis) -> Bool {
-        Rules.diyRemovalAllowed(analysis, sensitive: isSensitive, householdKnown: householdKnown)
+    /// `earlier`: Befunde früherer Fotos derselben Stelle.
+    static func mayRemoveSelf(_ analysis: MoldAnalysis, earlier: [MoldAnalysis] = []) -> Bool {
+        Rules.diyRemovalAllowed(analysis, sensitive: isSensitive, householdKnown: householdKnown, earlier: earlier)
     }
 
     static var badges: [Badge] { [

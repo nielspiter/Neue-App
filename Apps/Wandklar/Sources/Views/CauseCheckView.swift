@@ -51,11 +51,13 @@ struct CauseCheckView: View {
                 }
             }
             .onAppear { answers = spot.causeAnswers }
+            // Ein Wisch nach unten soll beantwortete Fragen nicht still verwerfen.
+            .interactiveDismissDisabled(answers != spot.causeAnswers)
         }
     }
 
     private func questionCard(index: Int, question: CauseCheck.Question) -> some View {
-        Card(padding: 14) {
+        Group {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: question.systemImage)
@@ -70,13 +72,14 @@ struct CauseCheckView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                HStack(spacing: 6) {
+                AdaptiveRow(spacing: 6) {
                     option(.yes, question: question)
                     option(.no, question: question)
                     option(.unknown, question: question)
                 }
             }
         }
+        .softCard(padding: 14)
     }
 
     private func option(_ answer: CauseCheck.Answer, question: CauseCheck.Question) -> some View {
@@ -87,7 +90,7 @@ struct CauseCheckView: View {
         } label: {
             Text(T("cc.answer.\(answer.rawValue)"))
                 .font(theme.font(.subheadline, weight: selected ? .bold : .regular))
-                .frame(maxWidth: .infinity, minHeight: 40)
+                .frame(maxWidth: .infinity, minHeight: 44)
                 .foregroundStyle(selected ? Style.card : Style.ink)
                 .background(Capsule().fill(selected ? Style.ink : Style.soft))
         }
@@ -102,6 +105,7 @@ struct LetterView: View {
     @Environment(\.dismiss) private var dismiss
     let spot: Spot
     let onSent: () -> Void
+    @State private var confirmRebuild = false
 
     @State private var text = ""
     @State private var deadlineDays = 14
@@ -131,6 +135,11 @@ struct LetterView: View {
                         .scrollContentBackground(.hidden)
                         .frame(minHeight: 380)
                         .softCard(padding: 12)
+                    if !spot.letterDraft.isEmpty {
+                        Button(T("letter.rebuild")) { confirmRebuild = true }
+                            .font(Style.text(15, relativeTo: .subheadline, bold: true)).tint(Style.accentText)
+                            .frame(minHeight: 44)
+                    }
                     VStack(alignment: .leading, spacing: 8) {
                         SmallHeading(text: T("letter.sender"))
                         TextField(T("letter.sender.name"), text: $senderName)
@@ -182,7 +191,7 @@ struct LetterView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
             .onAppear {
-                if text.isEmpty { text = build() }
+                if text.isEmpty { open() }
                 // Nur für Bildschirmfotos: PDF gleich erzeugen und zeigen.
                 if ScreenshotSupport.openSheet == "pdf", pdf == nil {
                     DispatchQueue.main.async { pdf = makePDF(); showPreview = pdf != nil }
@@ -191,14 +200,35 @@ struct LetterView: View {
             .sheet(isPresented: $showPreview) {
                 if let pdf { PDFPreview(url: pdf, title: T("letter.title")) }
             }
-            .onChange(of: text) { _, _ in pdf = nil }
+            .onChange(of: text) { _, _ in pdf = nil; keep() }
             .onChange(of: senderName) { old, new in
                 text = DefectLetter.replacingLine(DefectLetter.signature(old), with: DefectLetter.signature(new), in: text)
                 pdf = nil
             }
-            .onDisappear { DefectPDF.removeFiles() }
+            .onDisappear {
+                DefectPDF.removeFiles()
+                try? spot.modelContext?.save()
+            }
+            .confirmationDialog(T("letter.rebuild"), isPresented: $confirmRebuild, titleVisibility: .visible) {
+                Button(T("letter.rebuild"), role: .destructive) { text = build() }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: { Text(T("letter.rebuild.message")) }
             .onChange(of: senderAddress) { _, _ in pdf = nil }
         }
+    }
+
+    /// Eigene Fassung wieder zeigen, mit neuer Frist ab heute; sonst der fertige Text zum Stand der Stelle.
+    private func open() {
+        guard !spot.letterDraft.isEmpty else { text = build(); return }
+        deadlineDays = spot.letterDays
+        text = DefectLetter.replacing(spot.letterDeadline, with: deadlineText(spot.letterDays), in: spot.letterDraft)
+    }
+
+    /// Nur eigene Änderungen aufheben: Der unveränderte Text entsteht jedes Mal frisch aus den Fotos.
+    private func keep() {
+        spot.letterDraft = text == build() ? "" : text
+        spot.letterDays = deadlineDays
+        spot.letterDeadline = deadlineText(deadlineDays)
     }
 
     private func makePDF() -> URL? {
@@ -226,7 +256,8 @@ struct LetterView: View {
             areaCm2: spot.latest?.areaCm2 ?? 0,
             areaMeasured: spot.latest?.isMeasured ?? false,
             deadlineDays: deadlineDays,
-            senderName: senderName
+            senderName: senderName,
+            moldSuspected: analysis.map(Rules.moldSuspected) ?? false
         ))
     }
 }

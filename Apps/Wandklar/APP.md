@@ -16,7 +16,7 @@ und nicht wissen, ob sie lüften, putzen, den Vermieter informieren oder eine Fa
 | Aufbau | Leiste mit Mittelknopf, ruhige Bezahlseite (`.calm`), Analyse ohne Scan-Strahl (`.calm`), Einstieg mit eingekreistem Beispielfoto (`.showcase`) |
 | Farben | Grund `#F4F8FC` / dunkel `#0B0B0F`, weiße Karten, Tinte `#0F1217` für Text und Hauptknöpfe, Himmelblau `#0EA5E9` nur für den Kringel um den Fleck. Kein Grün, kein Verlauf |
 | Markenzeichen | Der **Kringel**: Der Nutzer umfährt den Fleck mit dem Finger. Er ist Funktion, nicht Zierde: Er entscheidet den Größenvergleich |
-| Anrede | „Sie“ (DE), „vous“ (FR), förmlich (PT); ES, IT, NL, PL wie im Land üblich |
+| Anrede | „du“ (DE; Brief an den Vermieter höflich), „vous“ (FR), förmlich (PT); ES, IT, NL, PL wie im Land üblich |
 | Bereiche | Prüfen · Verlauf · (Kamera) · Lüften · Profil |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL mit Auswahl im Profil |
 
@@ -91,8 +91,6 @@ und nach Ablehnung kein Aufruf erfolgt, dass die Fotos keine Ortsangaben tragen 
 in Fehlerprotokolle schreibt.
 
 ## Wünsche an den Kern
-- `CoreText.overrides` zur Laufzeit ändern können: Heute stehen die gemeinsamen Seiten nach einem Sprachwechsel erst beim nächsten Start in der
-  neuen Sprache (die App sagt das an).
 - `proxy/src/recipes/types.ts` `languageName`: Niederländisch und Polnisch fehlen dort (für Murento im eigenen Rezept gelöst).
 - `RoadmapView`: eigenes Symbol je Schritt (hier z. B. Kamera, Wind, Brief).
 - Kamera: optional ein halbtransparentes Vorher-Foto als Überlagerung, damit Nachkontrollen aus demselben Blickwinkel

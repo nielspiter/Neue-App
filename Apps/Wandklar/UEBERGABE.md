@@ -4,11 +4,20 @@ Zweig: `claude/wandklar-leitbild` (von `claude/project-thread-hebc7k`). Chat: �
 Startauftrag `koordination/start/wandklar.md` auf `cznay1`). Startsatz für einen Nachfolger:
 „Lies Apps/Wandklar/UEBERGABE.md auf deinem Zweig claude/wandklar-leitbild und mach weiter.“
 
+## Stand 24.12.2026 (Prüfrunde)
+
+- Sicherheit: Sah ein früheres Foto nach Fachleuten aus, bleibt die Selbst-Anleitung zu (`Rules.earlierNeedsProfessional`). Messfelder starten leer.
+- Kringel und Messung überstehen eine Rückfrage (`FindingDraft`), der eigene Brieftext das Schließen (`Spot.letterDraft`).
+- Sprachwechsel gilt sofort überall (`AppLanguage.applyToCore`). Neu: Stelle umbenennen, einzelnes Foto und einzelnen Messwert löschen.
+- Rezept `mold` duzt jetzt auf Deutsch und behandelt Tapete und Silikon nach dem Umweltbundesamt: wirkt erst nach Veröffentlichen des Vermittlers.
+- `PrivacyInfo.xcprivacy` nennt auch Freitext, Haushaltsangaben und Gerätekennung; dieselben Angaben gehören in App Store Connect.
+- Hier nicht gebaut (kein Mac): Bau, Tests und Bildschirmfotos stehen aus.
+
 ## Stand 22.12.2026 (Funktions- und Gestaltungsrunde)
 
 - Größenvergleich ist nicht mehr geraten: Umriss mit dem Finger (`Sources/Outline.swift`), Reihenfolge und Schwellen in `Rules.swift` (`Growth`) und `APP.md`.
 - Erinnerungen an einer Stelle (`Sources/Reminding.swift`), Löschen an einer Stelle (`Sources/LocalData.swift`).
-- Durchgehend „Sie“ (Entscheidung des Inhabers), Sprachwahl setzt auch `AppleLanguages` (gemeinsame Seiten und KI ab dem nächsten Start).
+- Sprachwahl setzt auch `AppleLanguages` (gemeinsame Seiten und KI ab dem nächsten Start).
 - Neue Gestaltung nach `design/Wandklar.md` (cznay1): Tinte statt Akzentknöpfe, Himmelblau nur für den Kringel, keine Pillen, keine Riesenzahlen.
 - Rezept `mold` geändert (Sprachen, Anrede, kein Anfassen/Riechen): wirkt erst nach neuem Veröffentlichen des Vermittlers (`proxy.yml`).
 - Nur am Gerät prüfbar: echte Mitteilungen samt Antippen, Kamera mit Vorlage, Qualität der KI-Antworten, Einkreisen mit dem Finger.

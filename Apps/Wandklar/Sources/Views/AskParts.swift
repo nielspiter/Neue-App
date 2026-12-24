@@ -10,7 +10,7 @@ struct AnswerCard: View {
     let answer: String
 
     var body: some View {
-        Card {
+        Group {
             VStack(alignment: .leading, spacing: 10) {
                 Text(question)
                     .font(theme.font(.subheadline, weight: .semibold))
@@ -22,6 +22,7 @@ struct AnswerCard: View {
                     .textSelection(.enabled)
             }
         }
+        .softCard()
         .accessibilityElement(children: .combine)
     }
 }
@@ -36,7 +37,7 @@ struct AskCard: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        Card {
+        Group {
             VStack(alignment: .leading, spacing: 12) {
                 Text(T("ask.title"))
                     .font(theme.font(.headline, weight: .semibold))
@@ -55,7 +56,8 @@ struct AskCard: View {
                             .focused($focused)
                             .submitLabel(.send)
                             .onSubmit(send)
-                            .textFieldStyle(.roundedBorder)
+                            .padding(12)
+                            .background(Style.soft, in: RoundedRectangle(cornerRadius: Style.smallCorner, style: .continuous))
                         Button(action: send) {
                             Image(systemName: "arrow.up.circle.fill").font(.largeTitle).foregroundStyle(Style.ink)
                         }
@@ -69,6 +71,7 @@ struct AskCard: View {
                 }
             }
         }
+        .softCard()
     }
 
     private func send() {

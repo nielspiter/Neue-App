@@ -19,6 +19,8 @@ struct RootView: View {
     @State private var presetPhoto: UIImage?
     /// Raum, der beim ersten Start vor dem Foto gewählt wurde (geht als Angabe mit und ist beim Speichern vorgewählt).
     @State private var presetRoom: Room?
+    /// Kringel und Messung der laufenden Prüfung: überstehen eine Rückfrage, nicht aber ein neues Foto.
+    @State private var draft = FindingDraft()
 
     var body: some View {
         TabShell(
@@ -42,6 +44,8 @@ struct RootView: View {
             scanTitle: T("tab.new"),
             onScan: { startScan(nil) }
         )
+        // Darüber zerbrechen Wörter; die Stufe ist immer noch gut doppelt so groß wie die normale Schrift.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         .badgeCelebration(store: badges)
         .task(id: "\(scenePhase == .active)\(language)") {
             // Beim Start, beim Zurückkehren und nach einem Sprachwechsel: Erlaubnis neu lesen, Erinnerungen neu planen.
@@ -74,15 +78,16 @@ struct RootView: View {
             ) { scan in
                 AnyView(FindingResultView(
                     images: scan.images, analysis: scan.output, isDemo: scan.isDemo, target: scanTarget, presetRoom: presetRoom,
-                    onRetake: scan.retake,
+                    draft: draft, captureID: scan.captureID, onRetake: scan.retake,
                     question: scan.question, asksLeft: scan.reanalysesLeft, onAsk: scan.ask,
                     onDone: { spot in
                         scan.close()
                         if let spot { open(spot) }
                     }
                 )
-                .id(scan.question ?? ""))
+                .id("\(scan.captureID)\(scan.question ?? "")"))
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in

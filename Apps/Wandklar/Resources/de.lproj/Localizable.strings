@@ -219,7 +219,7 @@
 "climate.elevated" = "Erhöht";
 "climate.elevated.d" = "Etwas zu feucht, besonders an kalten Ecken. Öfter stoßlüften.";
 "climate.high" = "Zu feucht";
-"climate.high.d" = "Schimmelgefahr. Jetzt lüften und Wäsche nicht drinnen trocknen.";
+"climate.high.d" = "Ab hier wächst Schimmel leichter. Lüfte, sobald es draußen trockener ist, und trockne keine Wäsche drinnen.";
 "letter.title" = "Mängelanzeige";
 "letter.intro.sub" = "Fertiger Text an die Vermietung. Bitte anpassen, Name und Adresse eintragen und per Brief oder E-Mail schicken. Fotos aus dem Verlauf hängst du an.";
 "letter.deadline" = "Frist";
@@ -231,7 +231,7 @@
 "letter.subject" = "Betreff: Mängelanzeige wegen Feuchtigkeit und Verdacht auf Schimmel";
 "letter.greeting" = "Sehr geehrte Damen und Herren,";
 "letter.intro" = "hiermit zeige ich Ihnen einen Mangel in meiner Wohnung an. Betroffen ist: %@.";
-"letter.seen" = "Ich habe die Stelle am %1$@ zum ersten Mal festgestellt und seitdem %2$@-mal fotografiert.";
+"letter.seen" = "Das erste meiner %2$@ Fotos dieser Stelle ist vom %1$@.";
 "letter.size" = "Die betroffene Fläche ist nach meinen Fotos grob %@ (geschätzt, nicht gemessen).";
 "letter.trend.growing" = "Auf meinen Fotos vom %1$@ und vom %2$@ wirkt die Stelle größer als zu Beginn.";
 "letter.request" = "Ich bitte Sie, die Ursache prüfen zu lassen und den Mangel bis zum %@ zu beseitigen.";
@@ -304,7 +304,7 @@
 "air.outside.temp" = "Draußen";
 "air.outside.humidity" = "Feuchte draußen";
 "air.outside.yes" = "Ja: Die Luft draußen ist trockener. Jetzt Stoßlüften senkt die Feuchte.";
-"air.outside.no" = "Kaum: Draußen ist die Luft gerade ähnlich feucht. Lieber später lüften oder heizen.";
+"air.outside.no" = "Nein: Die Luft draußen ist gerade nicht trockener. Lüfte später noch einmal oder heize etwas.";
 "result.missing.retake" = "Neu fotografieren mit diesem Foto";
 "ask.title" = "Frag nach";
 "ask.send" = "Frage senden";
@@ -351,14 +351,14 @@
 "scan.tip.scale" = "Für eine echte Größe: Zollstock oder eine Münze neben die Stelle legen.";
 "lang.title" = "Sprache";
 "lang.system" = "Wie das iPhone";
-"lang.footer" = "Gilt sofort. Kamera, Bezahlseite und die Antworten der KI folgen beim nächsten Start der App.";
+"lang.footer" = "Gilt sofort, auch für die Antworten der KI.";
 "a11y.expanded" = "aufgeklappt";
 "a11y.collapsed" = "zugeklappt";
 "trend.word.unknown" = "erst ein Foto";
 "trend.word.growing" = "wirkt größer";
 "trend.word.stable" = "unverändert";
 "trend.word.shrinking" = "wirkt kleiner";
-"trend.word.gone" = "nicht mehr zu sehen";
+"trend.word.gone" = "auf dem Foto weg";
 "trend.word.notComparable" = "kein Vergleich";
 "tab.new" = "Neue Stelle";
 "home.head.growing.one" = "Eine Stelle wirkt größer.";
@@ -366,7 +366,7 @@
 "home.head.watching.one" = "Eine Stelle unter Beobachtung.";
 "home.head.watching" = "%@ Stellen unter Beobachtung.";
 "home.head.none" = "Keine Stelle offen.";
-"home.due.line" = "%@: Kontrollfoto ist heute dran.";
+"home.due.line" = "%@: Das Kontrollfoto ist fällig.";
 "home.due.button" = "Kontrollfoto machen";
 "home.due.none" = "Heute ist kein Kontrollfoto dran.";
 "home.allDone" = "Alle Stellen sind erledigt.";
@@ -388,7 +388,7 @@
 "spots.trend.growing" = "Wirkt größer als am %@";
 "spots.trend.shrinking" = "Wirkt kleiner als am %@";
 "spots.trend.stable" = "Wirkt so groß wie am %@";
-"spots.trend.gone" = "Am %@ noch zu sehen, jetzt nicht mehr";
+"spots.trend.gone" = "Am %@ noch zu sehen, auf dem neuen Foto nicht";
 "spots.recheck" = "Kontrollfoto";
 "spots.pdf.short" = "PDF für die Vermietung";
 "spots.details" = "Alle Fotos, Ursachen und Fahrplan";
@@ -397,9 +397,9 @@
 "air.band.allDone" = "Heute alles gelüftet";
 "air.band.slots" = "Lüftzeiten heute: %@";
 "air.why" = "So wirkt es";
-"air.why.1" = "Fenster ganz auf, 5 bis 10 Minuten. Kippen bringt fast nichts.";
+"air.why.1" = "Fenster ganz auf: im Winter 5 bis 10 Minuten, im Sommer 10 bis 20. Kippen dauert viel länger und kühlt die Wände aus.";
 "air.why.2" = "Nach dem Duschen und Kochen sofort lüften, Tür zu.";
-"air.why.3" = "Möbel an Außenwänden 5 bis 10 cm abrücken.";
+"air.why.3" = "Möbel an Außenwänden etwa 10 cm abrücken.";
 "common.ok" = "OK";
 "common.on" = "An";
 "common.off" = "Aus";
@@ -466,10 +466,30 @@
 "profile.subscription" = "Abo und Hilfe";
 "profile.data.row" = "Datenschutz und Löschen";
 "profile.limits.text" = "Murento sieht nur das Foto: keine Schimmelart, nichts hinter der Wand, kein Gutachten und kein ärztlicher Rat.";
-"lang.restart" = "Bitte die App einmal schließen und neu öffnen, damit alle Seiten die neue Sprache zeigen.";
+"lang.restart" = "Bitte die App einmal schließen und neu öffnen. Dann gilt wieder die Sprache des iPhones.";
 "urg.observe.line" = "Beobachten · wieder fotografieren";
 "urg.act_soon.line" = "Bald handeln · nächste Tage";
 "urg.act_now.line" = "Jetzt handeln · nicht warten";
+
+"letter.seen.one" = "Mein Foto der Stelle ist vom %@.";
+"letter.subject.other" = "Betreff: Mängelanzeige wegen eines Schadens in der Wohnung";
+"letter.rebuild" = "Text neu erstellen";
+"letter.rebuild.message" = "Deine Änderungen am Text gehen dabei verloren. Name und Adresse bleiben.";
+"spots.gone.note" = "Das ist keine Entwarnung: Ein Foto zeigt nur die Oberfläche. Bleib dran, bis die Ursache behoben ist.";
+"air.why.cellar" = "Keller im Sommer nur nachts oder früh am Morgen lüften. Warme Luft bringt sonst Feuchte hinein.";
+"air.now.old" = "Der letzte Innenwert ist vom %@. Miss kurz neu, dann stimmt die Rechnung.";
+"air.readings" = "Alle Messwerte";
+"air.readings.delete" = "Messwert löschen";
+"result.pro.earlier" = "Auf einem früheren Foto sah diese Stelle nach einem Fall für Fachleute aus. Ein neues Foto allein ändert das nicht.";
+"guide.material" = "Befallene Tapete und Silikonfugen gehören ersetzt. Abwischen hilft dort nur vorübergehend.";
+"result.discard.title" = "Ohne Speichern schließen?";
+"result.discard.message" = "Foto, Kringel und Einschätzung sind dann weg.";
+"result.discard" = "Verwerfen";
+"spot.edit" = "Raum und Name ändern";
+"spot.photo.delete" = "Gewähltes Foto löschen";
+"spot.photo.delete.title" = "Foto vom %@ löschen?";
+"spot.photo.delete.message" = "Foto, Kringel und Einschätzung dieses Tages gehen verloren. Die anderen Fotos bleiben.";
+"measure.placeholder" = "in cm";
 
 /* Texte des Kerns im Wortlaut dieser App */
 "core.consent.title" = "So wird dein Foto ausgewertet";
@@ -488,11 +508,6 @@
 "core.error.consentMissing" = "Ohne deine Zustimmung wird kein Foto verschickt. Stimm der Auswertung zu, dann geht es weiter.";
 "core.disclaimer.medical" = "Alle Werte sind Schätzungen und keine medizinische Beratung. Bei gesundheitlichen Fragen wende dich bitte an eine Ärztin oder einen Arzt.";
 "core.paywall.unavailable" = "Die Abos konnten gerade nicht geladen werden. Bitte prüfe deine Internetverbindung.";
-"core.trial.reminder.detail" = "Wir erinnern dich per Mitteilung, dass der Test bald endet.";
-"core.trial.reminder.detail.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich, dass der Test bald endet.";
-"core.trial.notification" = "Dein Gratis-Test endet morgen. Wenn du weitermachen möchtest, musst du nichts tun.";
-"core.paywall.trialNote" = "Wir erinnern dich an Tag %d per Mitteilung, bevor der Gratis-Test endet.";
-"core.paywall.trialNote.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag %d, bevor der Gratis-Test endet.";
 "core.paywall.calm.free" = "Ohne Abo bleiben dir %d Auswertungen gratis.";
 "core.consent.fine" = "Ohne deine Zustimmung wird kein Foto übertragen.";
 "core.consent.who.lead" = "Wir speichern dein Foto nicht. %@ kann Anfragen kurz vorhalten, um Missbrauch zu erkennen.";

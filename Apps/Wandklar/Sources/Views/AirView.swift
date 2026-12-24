@@ -16,6 +16,7 @@ struct AirView: View {
     @AppStorage(AiringLog.laundryKey) private var laundry = false
     @State private var refresh = 0
     @State private var showReading = false
+    @State private var showAll = false
     /// Aus dem Fahrplan einer Stelle als Blatt geöffnet: dann mit „Fertig“.
     var closes = false
 
@@ -28,18 +29,18 @@ struct AirView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     dayBand
-                    todayCard
                     airNowCard
-                    planCard
                     climateCard
-                    if readings.count >= 2 { humidityChart }
+                    planCard
                     whyItWorks
                 }
                 .padding(.horizontal, Style.gutter)
                 .padding(.top, 6)
                 .padding(.bottom, 24)
             }
+            .statusBarShield()
             .wandBackground()
+            .onNewDay { refresh += 1 }
             .toolbar(closes ? .visible : .hidden, for: .navigationBar)
             .toolbar { ToolbarItem(placement: .confirmationAction) { if closes { Button(T("common.done")) { dismiss() } } } }
             .sheet(isPresented: $showReading) {
@@ -51,6 +52,7 @@ struct AirView: View {
                 }
                 .presentationDetents([.medium, .large])
             }
+            .sheet(isPresented: $showAll) { ReadingList() }
             .onChange(of: people) { _, _ in replan() }
             .onChange(of: laundry) { _, _ in replan() }
         }
@@ -67,12 +69,16 @@ struct AirView: View {
         return VStack(alignment: .leading, spacing: 0) {
             PageTitle(text: T("air.band.title", "\(done.count)", "\(plan.perDay)"))
                 .padding(.top, 8)
-            band(done: done)
-                .padding(.top, 14)
-                .padding(.bottom, 4)
-                .softCard()
-                .padding(.top, 8)
-                .padding(.bottom, 16)
+            VStack(alignment: .leading, spacing: 0) {
+                // Der Strich „jetzt“ wandert mit der Uhr.
+                TimelineView(.everyMinute) { moment in band(done: done, now: moment.date) }
+                    .padding(.top, 14)
+                    .padding(.bottom, 4)
+                slots(done: done)
+            }
+            .softCard()
+            .padding(.top, 8)
+            .padding(.bottom, 16)
             Button {
                 guard let next else { return }
                 toggle(next)
@@ -92,8 +98,8 @@ struct AirView: View {
         return open.last(where: { $0 <= hour }) ?? open.first
     }
 
-    private func band(done: Set<Int>) -> some View {
-        let now = Calendar.current.dateComponents([.hour, .minute], from: .now)
+    private func band(done: Set<Int>, now date: Date) -> some View {
+        let now = Calendar.current.dateComponents([.hour, .minute], from: date)
         let nowHour = Double(now.hour ?? 0) + Double(now.minute ?? 0) / 60
         return GeometryReader { geo in
             let width = geo.size.width
@@ -112,6 +118,8 @@ struct AirView: View {
                     .offset(x: x(Double(hour)), y: 8)
                     Text(String(format: "%d:00", hour))
                         .font(Style.label(11, relativeTo: .caption))
+                        // Größer stoßen die Uhrzeiten zusammen; groß lesbar stehen sie in der Liste darunter.
+                        .dynamicTypeSize(...DynamicTypeSize.large)
                         .foregroundStyle(Style.mute)
                         .fixedSize()
                         .offset(x: x(Double(hour)), y: 66)
@@ -132,7 +140,7 @@ struct AirView: View {
     private var whyItWorks: some View {
         VStack(alignment: .leading, spacing: 2) {
             SmallHeading(text: T("air.why"))
-            NumberedList(items: [T("air.why.1"), T("air.why.2"), T("air.why.3"), T("air.tip.2"), T("air.tip.3")])
+            NumberedList(items: [T("air.why.1"), T("air.why.2"), T("air.why.3"), T("air.why.cellar"), T("air.tip.2"), T("air.tip.3")])
         }
         .softCard()
     }
@@ -163,9 +171,8 @@ struct AirView: View {
         Achievements.evaluate(spots: spots, readings: readings.count, badges: badges)
     }
 
-    private var todayCard: some View {
-        let done = AiringLog.doneHours()
-        let _ = refresh
+    /// Die Lüftzeiten zum Abhaken, unter dem Tagesband.
+    private func slots(done: Set<Int>) -> some View {
         let streak = Streaks.compute(dates: AiringLog.fullDays()).current
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(plan.hours, id: \.self) { hour in
@@ -174,9 +181,13 @@ struct AirView: View {
                     HStack(spacing: 12) {
                         Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
                             .font(.system(size: 22)).foregroundStyle(isDone ? Style.kringel : Style.mute)
-                        Text(String(format: "%d:00", hour)).font(Style.text(17, bold: true)).foregroundStyle(Style.ink).monospacedDigit()
-                        Text(T("air.slot", "\(plan.minutes)")).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
-                        Spacer(minLength: 0)
+                        AdaptiveRow(spacing: 4) {
+                            Text(String(format: "%d:00", hour)).font(Style.text(17, bold: true)).foregroundStyle(Style.ink).monospacedDigit()
+                                .padding(.trailing, 8)
+                            Text(T("air.slot", "\(plan.minutes)")).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
+                        }
                     }
                     .frame(minHeight: 48)
                     .overlay(alignment: .bottom) { if hour != plan.hours.last || streak >= 2 { Hairline() } }
@@ -190,14 +201,16 @@ struct AirView: View {
                     .frame(minHeight: 48, alignment: .leading)
             }
         }
-        .padding(.horizontal, 16)
-        .softCard(padding: 0)
     }
 
     /// „Bringt Lüften jetzt etwas?“ aus dem letzten Innenwert und den Außenwerten.
     private var airNowCard: some View {
         ReportCard(title: T("air.outside.title")) {
-            if let latest = readings.first {
+            if let latest = readings.first, !Climate.isCurrent(latest.date) {
+                Text(T("air.now.old", latest.date.dayAndMonth)).font(Style.text()).foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(T("air.add")) { showReading = true }.buttonStyle(.chalkOutline)
+            } else if let latest = readings.first {
                 OutsideCheck(insideTemperature: latest.temperature, insideHumidity: latest.humidity)
             } else {
                 Text(T("air.now.empty")).font(Style.text()).foregroundStyle(Style.ink)
@@ -217,7 +230,8 @@ struct AirView: View {
                     Text("\(latest.humidity.whole) %").font(theme.heading(.largeTitle)).monospacedDigit()
                     VStack(alignment: .leading) {
                         Text("\(latest.temperature.oneDecimal) °C").font(theme.font(.headline)).monospacedDigit()
-                        Text(latest.room.title).font(theme.font(.caption)).foregroundStyle(Style.mute)
+                        Text("\(latest.room.title), \(latest.date.shortDay)").font(theme.font(.caption)).foregroundStyle(Style.mute)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer()
                 }
@@ -236,13 +250,26 @@ struct AirView: View {
                 Text(T("air.climate.empty")).font(theme.font(.subheadline)).foregroundStyle(Style.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if !readings.isEmpty { Button(T("air.add")) { showReading = true }.buttonStyle(.chalkOutline) }
+            let points = chartPoints
+            if points.count >= 2 { Hairline(); humidityChart(points) }
+            if !readings.isEmpty {
+                Button(T("air.add")) { showReading = true }.buttonStyle(.chalkOutline)
+                Button(T("air.readings")) { showAll = true }
+                    .font(Style.text(15, relativeTo: .subheadline, bold: true)).tint(Style.accentText)
+                    .frame(minHeight: 44)
+            }
         }
     }
 
-    private var humidityChart: some View {
-        let points = Array(readings.prefix(14).reversed())
-        return ReportCard(title: T("air.chart")) {
+    /// Nur Werte aus dem Raum des letzten Messwerts: Bad und Schlafzimmer in einer Linie sähen aus wie ein Auf und Ab.
+    private var chartPoints: [ClimateReading] {
+        guard let room = readings.first?.roomRaw else { return [] }
+        return Array(readings.filter { $0.roomRaw == room }.prefix(14).reversed())
+    }
+
+    private func humidityChart(_ points: [ClimateReading]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SmallHeading(text: T("air.chart"))
             Chart {
                 RuleMark(y: .value("min", 40))
                     .foregroundStyle(Style.mute.opacity(0.7))
@@ -269,6 +296,56 @@ struct AirView: View {
         let spots = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
         let center = reminders
         Task { await center.sync(spots: spots) }
+    }
+}
+
+/// Alle Messwerte mit Datum und Raum; falsche lassen sich löschen.
+private struct ReadingList: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Query(sort: \ClimateReading.date, order: .reverse) private var readings: [ClimateReading]
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(readings) { reading in row(reading) }
+                }
+                .padding(.horizontal, 16)
+                .softCard(padding: 0)
+                .padding(Style.gutter)
+            }
+            .wandBackground()
+            .navigationTitle(T("air.readings"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } } }
+        }
+    }
+
+    private func row(_ reading: ClimateReading) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(reading.humidity.whole) %, \(reading.temperature.oneDecimal) °C")
+                    .font(Style.heading(17)).foregroundStyle(Style.ink)
+                Text("\(reading.room.title), \(reading.date.mediumDay)")
+                    .font(Style.text(14, relativeTo: .footnote)).foregroundStyle(Style.mute)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Button { delete(reading) } label: {
+                Image(systemName: "trash").foregroundStyle(Style.mute).frame(width: 44, height: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("air.readings.delete"))
+        }
+        .padding(.vertical, 8)
+        .overlay(alignment: .bottom) { if reading.id != readings.last?.id { Hairline() } }
+    }
+
+    private func delete(_ reading: ClimateReading) {
+        context.delete(reading)
+        try? context.save()
+        if ((try? context.fetchCount(FetchDescriptor<ClimateReading>())) ?? 0) == 0 { dismiss() }
     }
 }
 

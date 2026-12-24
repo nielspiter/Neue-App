@@ -5,8 +5,8 @@ Fertig zum Einfügen in App Store Connect. Name „Murento“ (Claude + Astra ab
 Regeln für diesen Text:
 - Nur Funktionen, die es im Code gibt (`Sources`, 14.12.2026). Kein Gutachten, keine medizinische oder Rechtsberatung.
 - Keine Schimmelart, kein „giftig“, keine Genauigkeits- oder Erfolgsversprechen, keine erfundenen Zahlen oder Auszeichnungen.
-- Datenschutz nur so: Stellen, Fotoverlauf und Messwerte werden auf dem iPhone gespeichert; das Foto wird nur zur Auswertung gesendet und nicht gespeichert.
-- **Vor dem Einreichen anpassen:** Texte unten duzen noch; die App siezt seit 22.12.2026. Vergleich: „selbst gemessen oder mit dem Finger eingekreist“ statt pauschal „wächst“.
+- Datenschutz nur so: Stellen, Fotoverlauf und Messwerte werden auf dem iPhone gespeichert; Foto und Angaben zu Wohnen und Haushalt gehen nur zur Auswertung an den KI-Dienst; wir speichern sie nicht. Nicht behaupten, dass der KI-Dienst nichts vorhält.
+- Anrede wie in der App: Deutsch „du“, Französisch „vous“, Portugiesisch förmlich.
 - Bezahlmodell wie in `APP.md`: 3 Befunde gratis, Nachkontrollen gespeicherter Stellen frei, Abo monatlich oder jährlich (7 Tage gratis), kein Wochenabo.
 - Keine fremden Marken in Stichwörtern (Richtlinie 2.3.7).
 - Grenzen: Name 30, Untertitel 30, Werbetext 170 Zeichen, Stichwörter 100 Bytes, Beschreibung 4000 Zeichen.
@@ -24,13 +24,13 @@ Regeln für diesen Text:
 Murento hilft, wenn an Wand, Decke, Fenster oder Fuge ein Fleck auftaucht. Du fotografierst die Stelle und bekommst eine Einschätzung: Sieht es nach Schimmel, Feuchte, Kondenswasser, Salzausblühung, Wasserschaden oder einem Riss aus? Wie dringend ist es, wie groß ungefähr, woher kommt die Feuchte wahrscheinlich, und was hilft heute?
 
 DER BEFUND
-• Stufe statt Prozent: Beobachten, Bald handeln oder Fachleute nötig, mit Begründung.
-• Immer eine zweite mögliche Erklärung („Kann auch sein: …“).
-• Fläche grob geschätzt, mit Alltagsvergleich; ab etwa 0,5 m², bei empfindlichen Personen im Haushalt oder bei einem Leck rät die App zu Fachleuten – das entscheidet die App selbst, nicht die KI.
+• Stufe statt Prozent: Beobachten, Bald handeln oder Jetzt handeln, mit Begründung.
+• Was es sonst noch sein könnte und woran du den Unterschied erkennst.
+• Fläche grob geschätzt, mit Alltagsvergleich; ab etwa 0,5 m², bei empfindlichen Personen im Haushalt oder bei einem Leck rät die App zu Fachleuten, das entscheidet die App selbst, nicht die KI.
 • Was heute zu tun ist, in wenigen Schritten.
 
 DIE STELLE IM BLICK
-• Jede Stelle sammelt ihre Fotos. Beim Kontrollfoto vergleicht Murento früher und heute: wächst, unverändert oder wird kleiner.
+• Jede Stelle sammelt ihre Fotos. Du kreist den Fleck mit dem Finger ein oder misst nach. Murento zeigt dann, ob die Stelle größer oder kleiner wirkt als beim letzten Mal.
 • Erinnerung an das nächste Kontrollfoto. Kontrollfotos gespeicherter Stellen sind ohne Abo frei.
 • Ursachen-Check mit neun Ja/Nein-Fragen, der die Einschätzung schärft.
 
@@ -43,7 +43,7 @@ FÜR MIETER
 
 EHRLICH
 • 3 Befunde gratis, danach Abo monatlich oder jährlich (Jahresabo mit 7 Tagen gratis). Kein Wochenabo, keine Werbung. Kündigen jederzeit in den iPhone-Einstellungen.
-• Stellen, Fotoverlauf und Messwerte werden auf deinem iPhone gespeichert. Das Foto wird nur zur Auswertung gesendet und nicht gespeichert.
+• Stellen, Fotoverlauf und Messwerte werden auf deinem iPhone gespeichert. Zur Auswertung gehen das Foto und deine Angaben zu Wohnen und Haushalt an einen KI-Dienst, erst nach deiner Zustimmung. Wir speichern davon nichts.
 • Murento ersetzt kein Gutachten und keine medizinische Beratung.
 • In acht Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch.
 
@@ -59,13 +59,13 @@ EHRLICH
 Murento helps when a stain appears on a wall, ceiling, window or grout line. Take a photo of the spot and get an assessment: does it look like mould, damp, condensation, salt efflorescence, water damage or a crack? How urgent is it, roughly how big, where is the moisture likely coming from, and what helps today?
 
 THE ASSESSMENT
-• Levels instead of percentages: Keep an eye on it, Act soon or Professionals needed, with a reason.
-• Always a second possible explanation ("Could also be: …").
-• Rough size estimate with an everyday comparison; from about 0.5 m², with vulnerable people at home or with a leak, the app recommends professionals – the app decides this itself, not the AI.
+• Levels instead of percentages: Watch, Act soon or Act now, with a reason.
+• What else it could be and how to tell the difference.
+• Rough size estimate with an everyday comparison; from about 0.5 m², with vulnerable people at home or with a leak, the app recommends professionals: the app decides this itself, not the AI.
 • What to do today, in a few steps.
 
 KEEP AN EYE ON EACH SPOT
-• Every spot collects its photos. With a follow-up photo Murento compares then and now: growing, unchanged or shrinking.
+• Every spot collects its photos. Circle the stain with your finger or measure it. Murento then shows whether the spot looks larger or smaller than last time.
 • Reminder for the next follow-up photo. Follow-up photos of saved spots are free without a subscription.
 • Cause check with nine yes/no questions that sharpens the assessment.
 
@@ -78,7 +78,7 @@ FOR TENANTS
 
 HONEST
 • 3 assessments free, then a monthly or yearly subscription (yearly with 7 days free). No weekly plan, no ads. Cancel any time in the iPhone settings.
-• Spots, photo history and readings are stored on your iPhone. The photo is only sent for the assessment and is not stored.
+• Spots, photo history and readings are stored on your iPhone. For the assessment, the photo and your answers about housing and household go to an AI service, only after you agree. We store none of it.
 • Murento does not replace an expert survey or medical advice.
 • In eight languages: German, English, French, Spanish, Italian, Portuguese, Dutch, Polish.
 
@@ -86,34 +86,34 @@ HONEST
 
 **Nom :** Murento
 **Sous-titre :** Moisissure & humidité en photo
-**Texte promotionnel :** Une tache au mur ? Prends une photo et vois si cela ressemble à de la moisissure, de l'humidité ou un dégât du bâtiment, son urgence et ce qui aide maintenant.
+**Texte promotionnel :** Une tache au mur ? Prenez une photo et voyez si cela ressemble à de la moisissure, de l'humidité ou un dégât du bâtiment, son urgence et ce qui aide maintenant.
 **Mots-clés :** moisissure,humidité,mur,plafond,condensation,propriétaire,tache,aération,hygromètre,fissure
 
 **Description :**
 
-Murento t'aide quand une tache apparaît sur un mur, un plafond, une fenêtre ou un joint. Tu photographies l'endroit et tu obtiens une évaluation : est-ce que cela ressemble à de la moisissure, de l'humidité, de la condensation, des efflorescences salines, un dégât des eaux ou une fissure ? Quelle est l'urgence, quelle taille environ, d'où vient probablement l'humidité, et qu'est-ce qui aide aujourd'hui ?
+Murento vous aide quand une tache apparaît sur un mur, un plafond, une fenêtre ou un joint. Vous photographiez l'endroit et vous obtenez une évaluation : est-ce que cela ressemble à de la moisissure, de l'humidité, de la condensation, des efflorescences salines, un dégât des eaux ou une fissure ? Quelle est l'urgence, quelle taille environ, d'où vient probablement l'humidité, et qu'est-ce qui aide aujourd'hui ?
 
 L'ÉVALUATION
-• Des niveaux plutôt que des pourcentages : À surveiller, Agir bientôt ou Professionnels nécessaires, avec une justification.
-• Toujours une deuxième explication possible (« Peut aussi être : … »).
-• Surface estimée approximativement, avec une comparaison du quotidien ; à partir d'environ 0,5 m², avec des personnes fragiles dans le foyer ou en cas de fuite, l'app conseille de faire appel à des professionnels – c'est l'app elle-même qui le décide, pas l'IA.
+• Des niveaux plutôt que des pourcentages : Surveiller, Agir bientôt ou Agir maintenant, avec une justification.
+• Ce que cela pourrait être d'autre et comment voir la différence.
+• Surface estimée approximativement, avec une comparaison du quotidien ; à partir d'environ 0,5 m², avec des personnes fragiles dans le foyer ou en cas de fuite, l'app conseille de faire appel à des professionnels ; c'est l'app elle-même qui le décide, pas l'IA.
 • Ce qu'il faut faire aujourd'hui, en quelques étapes.
 
 CHAQUE ENDROIT SOUS CONTRÔLE
-• Chaque endroit rassemble ses photos. Avec une photo de contrôle, Murento compare avant et maintenant : s'étend, inchangé ou diminue.
+• Chaque endroit rassemble ses photos. Entourez la tache du doigt ou mesurez-la. Murento montre alors si elle paraît plus grande ou plus petite que la dernière fois.
 • Rappel pour la prochaine photo de contrôle. Les photos de contrôle des endroits enregistrés sont gratuites sans abonnement.
 • Vérification des causes avec neuf questions oui/non, qui affine l'évaluation.
 
 AÉRATION ET CLIMAT INTÉRIEUR
-• Plan d'aération avec rappels, adapté à ton foyer et à la saison, à cocher.
-• Saisis les relevés de ton hygromètre ; point de rosée et humidité dans le coin froid.
+• Plan d'aération avec rappels, adapté à votre foyer et à la saison, à cocher.
+• Saisissez les relevés de votre hygromètre ; point de rosée et humidité dans le coin froid.
 
 POUR LES LOCATAIRES
 • Signalement de défauts prêt à l'emploi pour le propriétaire, avec lieu, date, évolution et délai, en PDF à partager (modèle, pas un conseil juridique).
 
 HONNÊTE
 • 3 évaluations gratuites, puis un abonnement mensuel ou annuel (annuel avec 7 jours gratuits). Pas d'abonnement hebdomadaire, pas de publicité. Résiliable à tout moment dans les réglages de l'iPhone.
-• Les endroits, l'historique des photos et les relevés sont enregistrés sur ton iPhone. La photo est envoyée uniquement pour l'évaluation et n'est pas enregistrée.
+• Les endroits, l'historique des photos et les relevés sont enregistrés sur votre iPhone. Pour l'évaluation, la photo et vos réponses sur le logement et le foyer sont envoyées à un service d'IA, seulement après votre accord. Nous n'en conservons rien.
 • Murento ne remplace ni une expertise ni un avis médical.
 • En huit langues : allemand, anglais, français, espagnol, italien, portugais, néerlandais, polonais.
 
@@ -129,13 +129,13 @@ HONNÊTE
 Murento te ayuda cuando aparece una mancha en una pared, un techo, una ventana o una junta. Haces una foto de la zona y recibes una valoración: ¿parece moho, humedad, condensación, eflorescencias salinas, daños por agua o una grieta? ¿Qué urgencia tiene, qué tamaño aproximado, de dónde viene probablemente la humedad y qué ayuda hoy?
 
 LA VALORACIÓN
-• Niveles en lugar de porcentajes: Vigilar, Actuar pronto o Se necesitan profesionales, con una razón.
-• Siempre una segunda explicación posible («También podría ser: …»).
-• Superficie estimada a grandes rasgos, con una comparación cotidiana; a partir de unos 0,5 m², si en casa hay personas vulnerables o si hay una fuga, la app recomienda acudir a profesionales – eso lo decide la propia app, no la IA.
+• Niveles en lugar de porcentajes: Vigilar, Actuar pronto o Actuar ya, con una razón.
+• Qué otra cosa podría ser y cómo distinguirlo.
+• Superficie estimada a grandes rasgos, con una comparación cotidiana; a partir de unos 0,5 m², si en casa hay personas vulnerables o si hay una fuga, la app recomienda acudir a profesionales: eso lo decide la propia app, no la IA.
 • Qué hacer hoy, en pocos pasos.
 
 CADA ZONA BAJO CONTROL
-• Cada zona reúne sus fotos. Con una foto de seguimiento, Murento compara antes y ahora: crece, sin cambios o se reduce.
+• Cada zona reúne sus fotos. Rodea la mancha con el dedo o mídela. Murento muestra entonces si parece más grande o más pequeña que la última vez.
 • Recordatorio para la próxima foto de seguimiento. Las fotos de seguimiento de zonas guardadas son gratis sin suscripción.
 • Revisión de causas con nueve preguntas de sí/no que afina la valoración.
 
@@ -148,7 +148,7 @@ PARA INQUILINOS
 
 HONESTO
 • 3 valoraciones gratis, después suscripción mensual o anual (anual con 7 días gratis). Sin plan semanal, sin anuncios. Cancela cuando quieras en los ajustes del iPhone.
-• Las zonas, el historial de fotos y las lecturas se guardan en tu iPhone. La foto solo se envía para la valoración y no se guarda.
+• Las zonas, el historial de fotos y las lecturas se guardan en tu iPhone. Para la valoración, la foto y tus respuestas sobre la vivienda y el hogar se envían a un servicio de IA, solo si das tu consentimiento. No guardamos nada de ello.
 • Murento no sustituye un peritaje ni el consejo médico.
 • En ocho idiomas: alemán, inglés, francés, español, italiano, portugués, neerlandés y polaco.
 
@@ -164,13 +164,13 @@ HONESTO
 Murento ti aiuta quando compare una macchia su una parete, un soffitto, una finestra o una fuga. Fotografi il punto e ricevi una valutazione: sembra muffa, umidità, condensa, efflorescenze saline, un danno da acqua o una crepa? Quanto è urgente, quanto è grande più o meno, da dove viene probabilmente l'umidità e cosa aiuta oggi?
 
 LA VALUTAZIONE
-• Livelli invece di percentuali: Da tenere d'occhio, Agire presto o Servono professionisti, con una motivazione.
-• Sempre una seconda spiegazione possibile («Potrebbe anche essere: …»).
-• Superficie stimata a grandi linee, con un paragone quotidiano; da circa 0,5 m², con persone fragili in casa o in caso di perdita, l'app consiglia di rivolgersi a professionisti – lo decide l'app stessa, non l'IA.
+• Livelli invece di percentuali: Osserva, Intervieni presto o Intervieni ora, con una motivazione.
+• Cos'altro potrebbe essere e come riconoscere la differenza.
+• Superficie stimata a grandi linee, con un paragone quotidiano; da circa 0,5 m², con persone fragili in casa o in caso di perdita, l'app consiglia di rivolgersi a professionisti: lo decide l'app stessa, non l'IA.
 • Cosa fare oggi, in pochi passi.
 
 OGNI PUNTO SOTTO CONTROLLO
-• Ogni punto raccoglie le sue foto. Con una foto di controllo Murento confronta prima e adesso: si allarga, invariato o si riduce.
+• Ogni punto raccoglie le sue foto. Cerchia la macchia con il dito o misurala. Murento mostra poi se sembra più grande o più piccola dell'ultima volta.
 • Promemoria per la prossima foto di controllo. Le foto di controllo dei punti salvati sono gratuite senza abbonamento.
 • Verifica delle cause con nove domande sì/no che affina la valutazione.
 
@@ -183,7 +183,7 @@ PER CHI È IN AFFITTO
 
 ONESTO
 • 3 valutazioni gratuite, poi abbonamento mensile o annuale (annuale con 7 giorni gratis). Nessun abbonamento settimanale, nessuna pubblicità. Disdici quando vuoi nelle impostazioni dell'iPhone.
-• Punti, cronologia delle foto e letture vengono salvati sul tuo iPhone. La foto viene inviata solo per la valutazione e non viene salvata.
+• Punti, cronologia delle foto e letture vengono salvati sul tuo iPhone. Per la valutazione, la foto e le tue risposte su casa e famiglia vengono inviate a un servizio di IA, solo dopo il tuo consenso. Noi non salviamo nulla.
 • Murento non sostituisce una perizia né un consiglio medico.
 • In otto lingue: tedesco, inglese, francese, spagnolo, italiano, portoghese, olandese, polacco.
 
@@ -191,34 +191,34 @@ ONESTO
 
 **Nome:** Murento
 **Subtítulo:** Bolor e humidade por foto
-**Texto promocional:** Uma mancha na parede? Tira uma fotografia e vê se parece bolor, humidade ou um dano no edifício, quão urgente é e o que ajuda agora.
+**Texto promocional:** Uma mancha na parede? Tire uma fotografia e veja se parece bolor, humidade ou um dano no edifício, quão urgente é e o que ajuda agora.
 **Palavras-chave:** bolor,humidade,parede,teto,condensação,senhorio,mancha,ponto de orvalho,higrómetro,fissura,arejar
 
 **Descrição:**
 
-O Murento ajuda-te quando aparece uma mancha numa parede, num teto, numa janela ou numa junta. Fotografas o local e recebes uma avaliação: parece bolor, humidade, condensação, eflorescências salinas, danos causados por água ou uma fissura? Qual a urgência, que tamanho tem aproximadamente, de onde vem provavelmente a humidade e o que ajuda hoje?
+O Murento ajuda quando aparece uma mancha numa parede, num teto, numa janela ou numa junta. Fotografa o local e recebe uma avaliação: parece bolor, humidade, condensação, eflorescências salinas, danos causados por água ou uma fissura? Qual a urgência, que tamanho tem aproximadamente, de onde vem provavelmente a humidade e o que ajuda hoje?
 
 A AVALIAÇÃO
-• Níveis em vez de percentagens: Vigiar, Agir em breve ou São precisos profissionais, com uma justificação.
-• Sempre uma segunda explicação possível («Também pode ser: …»).
-• Área estimada por alto, com uma comparação do dia a dia; a partir de cerca de 0,5 m², com pessoas vulneráveis em casa ou em caso de fuga, a app recomenda profissionais – quem decide isto é a própria app, não a IA.
+• Níveis em vez de percentagens: Observar, Agir em breve ou Agir já, com uma justificação.
+• O que mais poderia ser e como reconhecer a diferença.
+• Área estimada por alto, com uma comparação do dia a dia; a partir de cerca de 0,5 m², com pessoas vulneráveis em casa ou em caso de fuga, a app recomenda profissionais: quem decide isto é a própria app, não a IA.
 • O que fazer hoje, em poucos passos.
 
 CADA LOCAL SOB CONTROLO
-• Cada local reúne as suas fotos. Com uma foto de acompanhamento, o Murento compara antes e agora: a crescer, sem alterações ou a diminuir.
+• Cada local reúne as suas fotos. Contorne a mancha com o dedo ou meça-a. O Murento mostra depois se parece maior ou menor do que da última vez.
 • Lembrete para a próxima foto de acompanhamento. As fotos de acompanhamento de locais guardados são gratuitas sem subscrição.
 • Verificação de causas com nove perguntas de sim/não que torna a avaliação mais precisa.
 
 AREJAMENTO E CLIMA INTERIOR
-• Plano de arejamento com lembretes, adaptado à tua casa e à estação do ano, para ir marcando.
-• Regista as leituras do higrómetro; ponto de orvalho e humidade no canto frio.
+• Plano de arejamento com lembretes, adaptado à sua casa e à estação do ano, para ir marcando.
+• Registe as leituras do higrómetro; ponto de orvalho e humidade no canto frio.
 
 PARA INQUILINOS
 • Comunicação de defeitos pronta para o senhorio, com local, data, evolução e prazo, em PDF para partilhar (modelo, não é aconselhamento jurídico).
 
 HONESTO
-• 3 avaliações gratuitas, depois subscrição mensal ou anual (anual com 7 dias grátis). Sem plano semanal, sem anúncios. Cancela quando quiseres nas definições do iPhone.
-• Os locais, o histórico de fotos e as leituras são guardados no teu iPhone. A foto só é enviada para a avaliação e não é guardada.
+• 3 avaliações gratuitas, depois subscrição mensal ou anual (anual com 7 dias grátis). Sem plano semanal, sem anúncios. Cancele quando quiser nas definições do iPhone.
+• Os locais, o histórico de fotos e as leituras são guardados no seu iPhone. Para a avaliação, a foto e as suas respostas sobre a habitação e o agregado são enviadas a um serviço de IA, só depois do seu consentimento. Não guardamos nada disso.
 • O Murento não substitui uma peritagem nem aconselhamento médico.
 • Em oito línguas: alemão, inglês, francês, espanhol, italiano, português, neerlandês, polaco.
 
@@ -234,13 +234,13 @@ HONESTO
 Murento helpt als er een vlek verschijnt op een muur, plafond, raam of voeg. Je fotografeert de plek en krijgt een inschatting: lijkt het op schimmel, vocht, condens, zoutuitbloei, waterschade of een scheur? Hoe dringend is het, hoe groot ongeveer, waar komt het vocht waarschijnlijk vandaan en wat helpt vandaag?
 
 DE INSCHATTING
-• Niveaus in plaats van percentages: In de gaten houden, Binnenkort handelen of Vakmensen nodig, met een onderbouwing.
-• Altijd een tweede mogelijke verklaring („Kan ook zijn: …”).
-• Oppervlak grof geschat, met een vergelijking uit het dagelijks leven; vanaf ongeveer 0,5 m², bij kwetsbare mensen in huis of bij een lek raadt de app vakmensen aan – dat beslist de app zelf, niet de AI.
+• Niveaus in plaats van percentages: In de gaten houden, Binnenkort actie of Nu actie, met een onderbouwing.
+• Wat het nog meer kan zijn en hoe je het verschil ziet.
+• Oppervlak grof geschat, met een vergelijking uit het dagelijks leven; vanaf ongeveer 0,5 m², bij kwetsbare mensen in huis of bij een lek raadt de app vakmensen aan: dat beslist de app zelf, niet de AI.
 • Wat je vandaag kunt doen, in een paar stappen.
 
 ELKE PLEK IN BEELD
-• Elke plek verzamelt zijn foto's. Bij een controlefoto vergelijkt Murento toen en nu: groeit, onveranderd of wordt kleiner.
+• Elke plek verzamelt zijn foto's. Omcirkel de vlek met je vinger of meet hem op. Murento laat dan zien of de plek groter of kleiner lijkt dan de vorige keer.
 • Herinnering voor de volgende controlefoto. Controlefoto's van opgeslagen plekken zijn gratis zonder abonnement.
 • Oorzakencheck met negen ja/nee-vragen die de inschatting aanscherpt.
 
@@ -253,7 +253,7 @@ VOOR HUURDERS
 
 EERLIJK
 • 3 inschattingen gratis, daarna een maand- of jaarabonnement (jaarabonnement met 7 dagen gratis). Geen weekabonnement, geen advertenties. Op elk moment opzeggen in de iPhone-instellingen.
-• Plekken, fotogeschiedenis en metingen worden op je iPhone opgeslagen. De foto wordt alleen voor de inschatting verstuurd en niet opgeslagen.
+• Plekken, fotogeschiedenis en metingen worden op je iPhone opgeslagen. Voor de inschatting gaan de foto en je antwoorden over woning en huishouden naar een AI-dienst, pas nadat je toestemming geeft. Wij bewaren daar niets van.
 • Murento vervangt geen deskundigenrapport en geen medisch advies.
 • In acht talen: Duits, Engels, Frans, Spaans, Italiaans, Portugees, Nederlands, Pools.
 
@@ -269,13 +269,13 @@ EERLIJK
 Murento pomaga, gdy na ścianie, suficie, oknie lub fudze pojawi się plama. Robisz zdjęcie miejsca i dostajesz ocenę: czy wygląda to na pleśń, wilgoć, skropliny, wykwity solne, zalanie czy pęknięcie? Jak pilna jest sprawa, jak duża mniej więcej, skąd prawdopodobnie bierze się wilgoć i co pomoże dziś?
 
 OCENA
-• Poziomy zamiast procentów: Obserwuj, Działaj wkrótce lub Potrzebni fachowcy, z uzasadnieniem.
-• Zawsze drugie możliwe wyjaśnienie („Może też być: …”).
-• Zgrubnie oszacowana powierzchnia z porównaniem z codzienności; od ok. 0,5 m², gdy w domu są osoby szczególnie wrażliwe, lub przy przecieku aplikacja zaleca fachowców – decyduje o tym sama aplikacja, nie AI.
+• Poziomy zamiast procentów: Obserwuj, Działaj wkrótce lub Działaj teraz, z uzasadnieniem.
+• Co jeszcze to może być i jak rozpoznać różnicę.
+• Zgrubnie oszacowana powierzchnia z porównaniem z codzienności; od ok. 0,5 m², gdy w domu są osoby szczególnie wrażliwe, lub przy przecieku aplikacja zaleca fachowców: decyduje o tym sama aplikacja, nie AI.
 • Co zrobić dziś, w kilku krokach.
 
 KAŻDE MIEJSCE POD KONTROLĄ
-• Każde miejsce zbiera swoje zdjęcia. Przy zdjęciu kontrolnym Murento porównuje wtedy i teraz: rośnie, bez zmian lub się zmniejsza.
+• Każde miejsce zbiera swoje zdjęcia. Obrysuj plamę palcem albo ją zmierz. Murento pokaże, czy wygląda na większą czy mniejszą niż ostatnio.
 • Przypomnienie o następnym zdjęciu kontrolnym. Zdjęcia kontrolne zapisanych miejsc są bezpłatne bez subskrypcji.
 • Sprawdzenie przyczyn: dziewięć pytań tak/nie, które doprecyzowują ocenę.
 
@@ -288,6 +288,6 @@ DLA NAJEMCÓW
 
 UCZCIWIE
 • 3 oceny za darmo, potem subskrypcja miesięczna lub roczna (roczna z 7 dniami za darmo). Bez subskrypcji tygodniowej, bez reklam. Anulujesz w każdej chwili w ustawieniach iPhone'a.
-• Miejsca, historia zdjęć i odczyty są zapisywane na twoim iPhonie. Zdjęcie jest wysyłane tylko do oceny i nie jest zapisywane.
+• Miejsca, historia zdjęć i odczyty są zapisywane na twoim iPhonie. Do oceny zdjęcie i twoje odpowiedzi o mieszkaniu i domownikach trafiają do usługi AI, dopiero po twojej zgodzie. Nic z tego nie przechowujemy.
 • Murento nie zastępuje ekspertyzy ani porady medycznej.
 • W ośmiu językach: niemiecki, angielski, francuski, hiszpański, włoski, portugalski, niderlandzki, polski.

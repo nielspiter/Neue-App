@@ -13,6 +13,9 @@ enum SpotPlanner {
         var landlordNotified: Bool
         var manualDone: Set<String>
         var isResolved: Bool
+        /// Kontrollfoto fällig oder die Stelle wirkt größer: Dann ist die Nachkontrolle nicht erledigt.
+        var checkDue = false
+        var growing = false
     }
 
     /// Schritte in Reihenfolge (Kennungen).
@@ -37,7 +40,7 @@ enum SpotPlanner {
             case "cause": if facts.causeAnswered >= CauseCheck.minimumAnswered { done.insert(id) }
             case "air": if facts.airingActive { done.insert(id) }
             case "landlord": if facts.landlordNotified { done.insert(id) }
-            case "recheck": if facts.checkCount >= 2 { done.insert(id) }
+            case "recheck": if facts.checkCount >= 2, !facts.checkDue, !facts.growing { done.insert(id) }
             case "resolve": if facts.isResolved { done.insert(id) }
             default: if facts.manualDone.contains(id) { done.insert(id) }
             }
@@ -76,6 +79,8 @@ enum DefectLetter {
         var today: Date = .now
         /// Absender für die Unterschrift; leer = Platzhalter.
         var senderName: String = ""
+        /// Ohne Schimmelverdacht (Riss, Wasserschaden) nennt der Betreff keinen.
+        var moldSuspected: Bool = true
     }
 
     static func deadline(from today: Date, days: Int) -> Date {
@@ -85,13 +90,14 @@ enum DefectLetter {
     static func text(_ input: Input) -> String {
         let place = input.label.isEmpty ? input.roomTitle : "\(input.roomTitle) (\(input.label))"
         var parts: [String] = [
-            T("letter.subject"),
+            input.moldSuspected ? T("letter.subject") : T("letter.subject.other"),
             "",
             T("letter.greeting"),
             "",
             T("letter.intro", place),
             input.description,
-            T("letter.seen", input.firstSeen.longDay, "\(input.photoCount)")
+            input.photoCount > 1 ? T("letter.seen", input.firstSeen.longDay, "\(input.photoCount)")
+                                 : T("letter.seen.one", input.firstSeen.longDay)
         ]
         if input.areaCm2 > 0 {
             parts.append(input.areaMeasured ? T("letter.size.measured", AreaText.value(input.areaCm2))

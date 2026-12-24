@@ -219,7 +219,7 @@
 "climate.elevated" = "Elevata";
 "climate.elevated.d" = "Un po' troppo umida, soprattutto negli angoli freddi. Arieggia più spesso.";
 "climate.high" = "Troppo umida";
-"climate.high.d" = "Rischio di muffa. Arieggia ora e non asciugare il bucato in casa.";
+"climate.high.d" = "Da qui la muffa cresce più facilmente. Arieggia appena fuori è più secco e non asciugare il bucato in casa.";
 "letter.title" = "Segnalazione del difetto";
 "letter.intro.sub" = "Un testo pronto per il tuo padrone di casa. Adattalo, aggiungi nome e indirizzo e invialo per lettera o email. Allega le foto dallo storico.";
 "letter.deadline" = "Termine";
@@ -231,7 +231,7 @@
 "letter.subject" = "Oggetto: Segnalazione di difetto per umidità e sospetta muffa";
 "letter.greeting" = "Gentili Signori,";
 "letter.intro" = "Con la presente vi segnalo un difetto nella mia abitazione. Interessato: %@.";
-"letter.seen" = "Ho notato la zona per la prima volta il %1$@ e da allora l'ho fotografata %2$@ volte.";
+"letter.seen" = "La prima delle mie %2$@ foto di questa zona è del %1$@.";
 "letter.size" = "In base alle mie foto, l'area interessata è di circa %@ (stimata, non misurata).";
 "letter.trend.growing" = "Nelle mie foto del %1$@ e del %2$@ la zona sembra più grande che all'inizio.";
 "letter.request" = "Vi chiedo di far controllare la causa e di eliminare il difetto entro il %@.";
@@ -304,7 +304,7 @@
 "air.outside.temp" = "Fuori";
 "air.outside.humidity" = "Umidità esterna";
 "air.outside.yes" = "Sì: l'aria fuori è più secca. Arieggiare ora abbassa l'umidità.";
-"air.outside.no" = "Poco: in questo momento l'aria fuori è umida più o meno uguale. Arieggia più tardi o riscalda un po'.";
+"air.outside.no" = "No: in questo momento l'aria fuori non è più secca. Arieggia più tardi o riscalda un po'.";
 "result.missing.retake" = "Rifai con questa foto";
 "ask.title" = "Fai una domanda";
 "ask.send" = "Invia domanda";
@@ -351,14 +351,14 @@
 "scan.tip.scale" = "Per una dimensione reale: metti un metro pieghevole o una moneta accanto alla zona.";
 "lang.title" = "Lingua";
 "lang.system" = "Come l'iPhone";
-"lang.footer" = "Vale subito. Fotocamera, pagina dell'abbonamento e risposte dell'IA cambiano al prossimo avvio dell'app.";
+"lang.footer" = "Vale subito, anche per le risposte dell'IA.";
 "a11y.expanded" = "espanso";
 "a11y.collapsed" = "compresso";
 "trend.word.unknown" = "solo una foto";
 "trend.word.growing" = "sembra più grande";
 "trend.word.stable" = "invariata";
 "trend.word.shrinking" = "sembra più piccola";
-"trend.word.gone" = "non più visibile";
+"trend.word.gone" = "non è nella foto";
 "trend.word.notComparable" = "nessun confronto";
 "tab.new" = "Nuova zona";
 "home.head.growing.one" = "Una zona sembra più grande.";
@@ -366,7 +366,7 @@
 "home.head.watching.one" = "Una zona sotto osservazione.";
 "home.head.watching" = "%@ zone sotto osservazione.";
 "home.head.none" = "Nessuna zona aperta.";
-"home.due.line" = "%@: oggi tocca la foto di controllo.";
+"home.due.line" = "%@: è ora della foto di controllo.";
 "home.due.button" = "Scatta la foto di controllo";
 "home.due.none" = "Oggi non è prevista nessuna foto di controllo.";
 "home.allDone" = "Tutte le zone sono risolte.";
@@ -388,7 +388,7 @@
 "spots.trend.growing" = "Sembra più grande che il %@";
 "spots.trend.shrinking" = "Sembra più piccola che il %@";
 "spots.trend.stable" = "Sembra grande come il %@";
-"spots.trend.gone" = "Visibile il %@, ora non più";
+"spots.trend.gone" = "Visibile il %@, non nella nuova foto";
 "spots.recheck" = "Foto di controllo";
 "spots.pdf.short" = "PDF per il proprietario";
 "spots.details" = "Tutte le foto, cause e piano";
@@ -397,9 +397,9 @@
 "air.band.allDone" = "Oggi tutto arieggiato";
 "air.band.slots" = "Orari per arieggiare oggi: %@";
 "air.why" = "Perché funziona";
-"air.why.1" = "Finestra spalancata, da 5 a 10 minuti. A vasistas non serve quasi a niente.";
+"air.why.1" = "Finestra spalancata: da 5 a 10 minuti in inverno, da 10 a 20 in estate. A vasistas ci vuole molto di più e i muri si raffreddano.";
 "air.why.2" = "Arieggia subito dopo doccia e cucina, porta chiusa.";
-"air.why.3" = "Allontana i mobili di 5-10 cm dalle pareti esterne.";
+"air.why.3" = "Allontana i mobili di circa 10 cm dalle pareti esterne.";
 "common.ok" = "OK";
 "common.on" = "Attivi";
 "common.off" = "Disattivi";
@@ -466,10 +466,30 @@
 "profile.subscription" = "Abbonamento e aiuto";
 "profile.data.row" = "Privacy ed eliminazione";
 "profile.limits.text" = "Murento vede solo la foto: non il tipo di muffa né cosa c'è dietro il muro. Non è una perizia né un parere medico.";
-"lang.restart" = "Chiudi e riapri l'app perché tutte le pagine usino la nuova lingua.";
+"lang.restart" = "Chiudi l'app e riaprila. Poi seguirà di nuovo la lingua dell'iPhone.";
 "urg.observe.line" = "Osservare · fotografare di nuovo";
 "urg.act_soon.line" = "Agire presto · prossimi giorni";
 "urg.act_now.line" = "Agire ora · senza aspettare";
+
+"letter.seen.one" = "La mia foto della zona è del %@.";
+"letter.subject.other" = "Oggetto: Segnalazione di un difetto nell'abitazione";
+"letter.rebuild" = "Ricrea il testo";
+"letter.rebuild.message" = "Le tue modifiche al testo andranno perse. Nome e indirizzo restano.";
+"spots.gone.note" = "Non significa che sia risolto: una foto mostra solo la superficie. Continua a controllare finché la causa non è eliminata.";
+"air.why.cellar" = "In estate arieggia la cantina solo di notte o al mattino presto. Altrimenti l'aria calda porta dentro umidità.";
+"air.now.old" = "L'ultima misurazione interna è del %@. Misura di nuovo, così il calcolo è giusto.";
+"air.readings" = "Tutte le misurazioni";
+"air.readings.delete" = "Elimina misurazione";
+"result.pro.earlier" = "In una foto precedente questa zona sembrava un caso per professionisti. Una nuova foto da sola non cambia le cose.";
+"guide.material" = "La carta da parati e le fughe in silicone colpite vanno sostituite. Pulirle aiuta solo per un po'.";
+"result.discard.title" = "Chiudere senza salvare?";
+"result.discard.message" = "La foto, il cerchio e la valutazione andranno persi.";
+"result.discard" = "Scarta";
+"spot.edit" = "Cambia stanza e nome";
+"spot.photo.delete" = "Elimina la foto scelta";
+"spot.photo.delete.title" = "Eliminare la foto del %@?";
+"spot.photo.delete.message" = "La foto, il cerchio e la valutazione di quel giorno andranno persi. Le altre foto restano.";
+"measure.placeholder" = "in cm";
 
 /* Texte des Kerns im Wortlaut dieser App */
 "core.consent.title" = "Come viene valutata la tua foto";
@@ -488,11 +508,6 @@
 "core.error.consentMissing" = "Senza il tuo consenso non viene inviata nessuna foto. Accetta l'analisi per continuare.";
 "core.disclaimer.medical" = "Tutti i valori sono stime e non costituiscono un parere medico. Per questioni di salute rivolgiti a un medico.";
 "core.paywall.unavailable" = "Non è stato possibile caricare gli abbonamenti. Controlla la connessione a internet.";
-"core.trial.reminder.detail" = "Ti avviseremo con una notifica che la prova sta per terminare.";
-"core.trial.reminder.detail.ask" = "Se consenti le notifiche, ti avviseremo che la prova sta per terminare.";
-"core.trial.notification" = "La tua prova gratuita termina domani. Se vuoi continuare, non devi fare nulla.";
-"core.paywall.trialNote" = "Ti avviseremo al giorno %d con una notifica, prima che la prova gratuita termini.";
-"core.paywall.trialNote.ask" = "Se consenti le notifiche, ti avviseremo al giorno %d, prima che la prova gratuita termini.";
 "core.paywall.calm.free" = "Senza abbonamento ti restano %d analisi gratis.";
 "core.consent.fine" = "Senza il tuo consenso non viene inviata nessuna foto.";
 "core.consent.who.lead" = "Non salviamo la tua foto. %@ può conservare le richieste per breve tempo per individuare abusi.";

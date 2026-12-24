@@ -172,7 +172,7 @@ final class WandklarTests: XCTestCase {
         XCTAssertEqual(winter.minutes, 5)
         let busy = AiringPlan.make(people: 4, laundryInside: true, month: 7)
         XCTAssertEqual(busy.perDay, 5)
-        XCTAssertEqual(busy.minutes, 25)
+        XCTAssertEqual(busy.minutes, 20) // Umweltbundesamt: im Sommer 10 bis 20 Minuten
 
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
@@ -380,8 +380,8 @@ final class WandklarTests: XCTestCase {
 
     /// Feuer, empfindliche Menschen und Mischen von Reinigern stehen immer dabei, auch wenn die KI nichts dazu sagt.
     func testGuideAlwaysCarriesSafetyNotes() {
-        XCTAssertEqual(Rules.removalSafetyNotes.count, 3)
-        XCTAssertEqual(Set(Rules.removalSafetyNotes), [T("guide.safety.fire"), T("guide.safety.people"), T("guide.safety.mix")])
+        XCTAssertEqual(Rules.removalSafetyNotes.count, 4)
+        XCTAssertEqual(Set(Rules.removalSafetyNotes), [T("guide.safety.fire"), T("guide.safety.people"), T("guide.safety.mix"), T("guide.material")])
         XCTAssertFalse(Rules.removalSafetyNotes.contains { $0.hasPrefix("guide.") })
     }
 
@@ -441,6 +441,122 @@ final class WandklarTests: XCTestCase {
         XCTAssertEqual(Climate.outsideAnswer(insideTemperature: 20, insideHumidity: 40, outsideTemperature: 22, outsideHumidity: 70), false)
     }
 
+    // MARK: Prüfrunde 24.12.2026
+
+    /// Die KI nennt Schimmel nur als Art, nicht im Ja/Nein-Feld: Die Schutzregeln gelten trotzdem.
+    func testEitherMoldSignalCounts() throws {
+        var analysis = try demo()
+        analysis.moldLikely = false
+        XCTAssertTrue(Rules.moldSuspected(analysis))
+        XCTAssertTrue(Rules.needsProfessional(analysis, sensitive: true))
+        analysis.urgency = Urgency.observe.rawValue
+        XCTAssertEqual(Rules.urgency(analysis, sensitive: true), .actSoon)
+        analysis.finding.kind = FindingKind.crack.rawValue
+        XCTAssertFalse(Rules.moldSuspected(analysis))
+    }
+
+    /// Ein harmloser wirkendes neues Foto öffnet die Selbst-Anleitung nicht, eine eigene Messung schon.
+    func testEarlierPhotoKeepsProfessionals() throws {
+        var large = try demo()
+        large.areaCm2 = 6000
+        let small = try demo()
+        XCTAssertTrue(Rules.diyRemovalAllowed(small, sensitive: false))
+        XCTAssertFalse(Rules.diyRemovalAllowed(small, sensitive: false, earlier: [large]))
+        var measured = small
+        measured.setMeasured(widthCm: 20, heightCm: 20)
+        XCTAssertTrue(Rules.diyRemovalAllowed(measured, sensitive: false, earlier: [large]))
+        // War die große Fläche selbst gemessen oder das Material befallen, bleibt es bei Fachleuten.
+        var measuredLarge = large
+        measuredLarge.setMeasured(widthCm: 80, heightCm: 80)
+        XCTAssertFalse(Rules.diyRemovalAllowed(measured, sensitive: false, earlier: [measuredLarge]))
+        var deep = small
+        deep.depth = "into_material"
+        XCTAssertFalse(Rules.diyRemovalAllowed(measured, sensitive: false, earlier: [deep]))
+    }
+
+    func testGrowingOrDueSpotIsNotReadyToClose() {
+        var facts = SpotPlanner.Facts(checkCount: 2, causeAnswered: 5, topCause: .leak, airingActive: false,
+                                      diyAllowed: false, needsPro: true, isTenant: false, landlordNotified: false,
+                                      manualDone: ["pro"], isResolved: false)
+        XCTAssertEqual(SpotPlanner.current(facts), "resolve")
+        facts.growing = true
+        XCTAssertEqual(SpotPlanner.current(facts), "recheck")
+        facts.growing = false
+        facts.checkDue = true
+        XCTAssertEqual(SpotPlanner.current(facts), "recheck")
+    }
+
+    @MainActor
+    func testReopenAndSinglePhotoDelete() throws {
+        let container = try ModelContainer(for: Spot.self, SpotCheck.self, ClimateReading.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let spot = Spot(room: .bathroom, label: "Fuge", kind: .mold)
+        context.insert(spot)
+        var stain = try demo()
+        stain.finding.kind = FindingKind.dampStain.rawValue
+        for (analysis, days) in [(stain, 7.0), (try demo(), 0.0)] {
+            let check = SpotCheck(analysis: analysis, photo: nil, date: Date.now.addingTimeInterval(-days * 86_400))
+            context.insert(check)
+            check.spot = spot
+        }
+        try context.save()
+        XCTAssertEqual(spot.earlierAnalyses.count, 1)
+        spot.remove(try XCTUnwrap(spot.latest), from: context)
+        try context.save()
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<SpotCheck>()), 1)
+        XCTAssertEqual(spot.kind, .dampStain)
+        spot.remove(try XCTUnwrap(spot.latest), from: context)
+        XCTAssertEqual(spot.checks.count, 1, "das letzte Foto bleibt")
+
+        spot.doneSteps = ["remove", "pro"]
+        spot.reopen()
+        XCTAssertEqual(spot.doneSteps, ["remove", "pro"], "offene Stelle: nichts zurücksetzen")
+        spot.resolvedAt = .now
+        spot.reopen()
+        XCTAssertFalse(spot.isResolved)
+        XCTAssertTrue(spot.doneSteps.isEmpty)
+    }
+
+    /// Kringel und Messung gelten für dieselben Fotos weiter, für neue nicht.
+    @MainActor
+    func testDraftSurvivesAQuestionButNotANewPhoto() throws {
+        let draft = FindingDraft(), photo = UUID()
+        var measured = try demo()
+        measured.setMeasured(widthCm: 30, heightCm: 10)
+        draft.keep(outline: circle(0.2), analysis: measured, for: photo)
+        let answer = try demo()
+        XCTAssertEqual(draft.applied(to: answer, for: photo).areaCm2, 300)
+        XCTAssertTrue(draft.applied(to: answer, for: photo).isMeasured)
+        XCTAssertNotNil(draft.outline(for: photo))
+        let next = UUID()
+        XCTAssertEqual(draft.applied(to: answer, for: next), answer)
+        XCTAssertNil(draft.outline(for: next))
+    }
+
+    func testMeasureFieldAcceptsOnlyRealSizes() {
+        XCTAssertEqual(MeasureSheet.centimeters("12,5"), 12.5)
+        XCTAssertEqual(MeasureSheet.centimeters(" 40 "), 40)
+        for bad in ["", "0", "-3", "abc", "5000", "nan"] { XCTAssertNil(MeasureSheet.centimeters(bad), bad) }
+    }
+
+    func testLetterSubjectAndPhotoCount() {
+        func text(photos: Int, mold: Bool) -> String {
+            DefectLetter.text(DefectLetter.Input(roomTitle: "Flur", label: "", description: "", firstSeen: .now, photoCount: photos,
+                                                 areaCm2: 0, moldSuspected: mold))
+        }
+        XCTAssertTrue(text(photos: 1, mold: false).contains(T("letter.subject.other")))
+        XCTAssertFalse(text(photos: 1, mold: false).contains(T("letter.subject")))
+        XCTAssertTrue(text(photos: 1, mold: true).contains(T("letter.seen.one", Date.now.longDay)))
+        XCTAssertTrue(text(photos: 4, mold: true).contains(T("letter.seen", Date.now.longDay, "4")))
+    }
+
+    func testOldReadingIsNotNow() {
+        XCTAssertTrue(Climate.isCurrent(.now))
+        XCTAssertFalse(Climate.isCurrent(Date.now.addingTimeInterval(-2 * 86_400)))
+        for month in 1...12 { XCTAssertTrue((5...20).contains(AiringPlan.minutes(month: month))) }
+    }
+
     // MARK: Alles löschen
 
     @MainActor
@@ -459,7 +575,7 @@ final class WandklarTests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defaults.removePersistentDomain(forName: suite)
         for key in [DefectPDF.senderNameKey, DefectPDF.senderAddressKey, AiringLog.activeKey, AiringLog.peopleKey] { defaults.set("x", forKey: key) }
-        AppLanguage.choose("fr", defaults: defaults)
+        Wandklar.AppLanguage.choose("fr", defaults: defaults)
         let url = try XCTUnwrap(DefectPDF.make(senderName: "Mika", senderAddress: "", text: "Text", photos: [], fileName: "Test"))
         XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
         let fake = FakeReminders(.sure)

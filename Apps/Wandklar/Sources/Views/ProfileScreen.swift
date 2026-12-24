@@ -49,6 +49,7 @@ struct ProfileScreen: View {
                 .padding(.horizontal, Style.gutter)
                 .padding(.bottom, 24)
             }
+            .statusBarShield()
             .wandBackground()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Page.self) { page in
@@ -111,6 +112,7 @@ struct ProfileScreen: View {
 
     private func deleteAll() {
         LocalData.deleteAll(context: context, badges: badges, reminders: reminders)
+        answers = OnboardingAnswers()
     }
 
     static func housingText(_ answers: OnboardingAnswers) -> String {
@@ -261,7 +263,7 @@ struct ReminderPage: View {
     }
 }
 
-/// Sprache der App. Kamera, Bezahlseite und die Antworten der KI folgen beim nächsten Start; das steht auch da.
+/// Sprache der App, gilt sofort überall. Nur der Weg zurück zur Sprache des iPhones braucht einen Neustart; das steht dann da.
 struct LanguagePage: View {
     @AppStorage(AppLanguage.key) private var language = ""
 

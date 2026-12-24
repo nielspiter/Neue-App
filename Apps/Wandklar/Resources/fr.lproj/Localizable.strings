@@ -219,7 +219,7 @@
 "climate.elevated" = "Élevé";
 "climate.elevated.d" = "Un peu trop humide, surtout dans les angles froids. Aérez plus souvent.";
 "climate.high" = "Trop humide";
-"climate.high.d" = "Risque de moisissure. Aérez maintenant et ne faites pas sécher le linge à l'intérieur.";
+"climate.high.d" = "À ce niveau, la moisissure se développe plus facilement. Aérez dès que l'air extérieur est plus sec et ne faites pas sécher de linge à l'intérieur.";
 "letter.title" = "Lettre de signalement";
 "letter.intro.sub" = "Un texte prêt pour votre propriétaire. Adaptez-le, ajoutez votre nom et votre adresse et envoyez-le par courrier ou par e-mail. Joignez des photos de l'historique.";
 "letter.deadline" = "Délai";
@@ -231,7 +231,7 @@
 "letter.subject" = "Objet : Signalement d'un désordre lié à l'humidité et suspicion de moisissure";
 "letter.greeting" = "Madame, Monsieur,";
 "letter.intro" = "Par la présente, je vous signale un désordre dans mon logement. Zone concernée : %@.";
-"letter.seen" = "J'ai constaté la zone pour la première fois le %1$@ et l'ai photographiée %2$@ fois depuis.";
+"letter.seen" = "La première de mes %2$@ photos de cette zone date du %1$@.";
 "letter.size" = "D'après mes photos, la surface touchée est d'environ %@ (estimée, non mesurée).";
 "letter.trend.growing" = "Sur mes photos du %1$@ et du %2$@, la zone semble plus grande qu'au début.";
 "letter.request" = "Je vous prie de faire vérifier la cause et de remédier au désordre d'ici le %@.";
@@ -304,7 +304,7 @@
 "air.outside.temp" = "Dehors";
 "air.outside.humidity" = "Humidité dehors";
 "air.outside.yes" = "Oui : l'air extérieur est plus sec. Aérer maintenant fait baisser l'humidité.";
-"air.outside.no" = "Peu : l'air extérieur est en ce moment à peu près aussi humide. Aérez plus tard ou chauffez un peu.";
+"air.outside.no" = "Non : l'air extérieur n'est pas plus sec en ce moment. Aérez plus tard ou chauffez un peu.";
 "result.missing.retake" = "Reprendre avec cette photo";
 "ask.title" = "Poser une question";
 "ask.send" = "Envoyer la question";
@@ -351,14 +351,14 @@
 "scan.tip.scale" = "Pour une vraie taille : posez un mètre pliant ou une pièce de monnaie à côté de la zone.";
 "lang.title" = "Langue";
 "lang.system" = "Comme l'iPhone";
-"lang.footer" = "S'applique immédiatement. L'appareil photo, la page d'abonnement et les réponses de l'IA suivent au prochain démarrage de l'app.";
+"lang.footer" = "S'applique immédiatement, y compris aux réponses de l'IA.";
 "a11y.expanded" = "développé";
 "a11y.collapsed" = "réduit";
 "trend.word.unknown" = "une seule photo";
 "trend.word.growing" = "semble plus grande";
 "trend.word.stable" = "inchangée";
 "trend.word.shrinking" = "semble plus petite";
-"trend.word.gone" = "plus visible";
+"trend.word.gone" = "absent de la photo";
 "trend.word.notComparable" = "pas de comparaison";
 "tab.new" = "Nouvelle zone";
 "home.head.growing.one" = "Une zone semble plus grande.";
@@ -366,7 +366,7 @@
 "home.head.watching.one" = "Une zone sous surveillance.";
 "home.head.watching" = "%@ zones sous surveillance.";
 "home.head.none" = "Aucune zone ouverte.";
-"home.due.line" = "%@ : la photo de contrôle est prévue aujourd'hui.";
+"home.due.line" = "%@ : la photo de contrôle est à faire.";
 "home.due.button" = "Prendre la photo de contrôle";
 "home.due.none" = "Aucune photo de contrôle prévue aujourd'hui.";
 "home.allDone" = "Toutes les zones sont réglées.";
@@ -388,7 +388,7 @@
 "spots.trend.growing" = "Semble plus grande que le %@";
 "spots.trend.shrinking" = "Semble plus petite que le %@";
 "spots.trend.stable" = "Semble de même taille que le %@";
-"spots.trend.gone" = "Visible le %@, plus maintenant";
+"spots.trend.gone" = "Visible le %@, pas sur la nouvelle photo";
 "spots.recheck" = "Photo de contrôle";
 "spots.pdf.short" = "PDF pour le propriétaire";
 "spots.details" = "Toutes les photos, causes et plan";
@@ -397,9 +397,9 @@
 "air.band.allDone" = "Tout aéré aujourd'hui";
 "air.band.slots" = "Heures d'aération aujourd'hui : %@";
 "air.why" = "Pourquoi ça marche";
-"air.why.1" = "Fenêtre grande ouverte, 5 à 10 minutes. L'oscillo-battant ne sert presque à rien.";
+"air.why.1" = "Fenêtre grande ouverte : 5 à 10 minutes en hiver, 10 à 20 en été. En oscillo-battant, c'est bien plus long et les murs refroidissent.";
 "air.why.2" = "Aérer juste après la douche et la cuisine, porte fermée.";
-"air.why.3" = "Écarter les meubles de 5 à 10 cm des murs extérieurs.";
+"air.why.3" = "Écarter les meubles d'environ 10 cm des murs extérieurs.";
 "common.ok" = "OK";
 "common.on" = "Activés";
 "common.off" = "Désactivés";
@@ -466,10 +466,30 @@
 "profile.subscription" = "Abonnement et aide";
 "profile.data.row" = "Confidentialité et suppression";
 "profile.limits.text" = "Murento ne voit que la photo : pas l'espèce de moisissure, rien derrière le mur, ni expertise ni avis médical.";
-"lang.restart" = "Fermez puis rouvrez l'app pour que toutes les pages s'affichent dans la nouvelle langue.";
+"lang.restart" = "Fermez l'app et rouvrez-la. Elle suivra alors de nouveau la langue de l'iPhone.";
 "urg.observe.line" = "Surveiller · reprendre une photo";
 "urg.act_soon.line" = "Agir bientôt · ces prochains jours";
 "urg.act_now.line" = "Agir maintenant · sans attendre";
+
+"letter.seen.one" = "Ma photo de la zone date du %@.";
+"letter.subject.other" = "Objet : Signalement d'un désordre dans le logement";
+"letter.rebuild" = "Recréer le texte";
+"letter.rebuild.message" = "Vos modifications du texte seront perdues. Le nom et l'adresse restent.";
+"spots.gone.note" = "Cela ne veut pas dire que tout est réglé : une photo ne montre que la surface. Continuez à surveiller jusqu'à ce que la cause soit éliminée.";
+"air.why.cellar" = "En été, n'aérez la cave que la nuit ou tôt le matin. Sinon, l'air chaud y apporte de l'humidité.";
+"air.now.old" = "La dernière mesure intérieure date du %@. Reprenez une mesure pour un calcul juste.";
+"air.readings" = "Toutes les mesures";
+"air.readings.delete" = "Supprimer la mesure";
+"result.pro.earlier" = "Sur une photo précédente, cette zone semblait relever de professionnels. Une nouvelle photo ne suffit pas à changer cela.";
+"guide.material" = "Le papier peint et les joints en silicone atteints doivent être remplacés. Les essuyer n'aide que provisoirement.";
+"result.discard.title" = "Fermer sans enregistrer ?";
+"result.discard.message" = "La photo, le tracé et l'évaluation seront perdus.";
+"result.discard" = "Ne pas enregistrer";
+"spot.edit" = "Modifier la pièce et le nom";
+"spot.photo.delete" = "Supprimer la photo choisie";
+"spot.photo.delete.title" = "Supprimer la photo du %@ ?";
+"spot.photo.delete.message" = "La photo, le tracé et l'évaluation de ce jour seront perdus. Les autres photos restent.";
+"measure.placeholder" = "en cm";
 
 /* Texte des Kerns im Wortlaut dieser App */
 "core.consent.title" = "Comment votre photo est évaluée";
@@ -488,11 +508,6 @@
 "core.error.consentMissing" = "Aucune photo n'est envoyée sans votre consentement. Acceptez l'analyse pour continuer.";
 "core.disclaimer.medical" = "Toutes les valeurs sont des estimations et ne constituent pas un avis médical. Pour toute question de santé, adressez-vous à un médecin.";
 "core.paywall.unavailable" = "Les abonnements n'ont pas pu être chargés. Vérifiez votre connexion Internet.";
-"core.trial.reminder.detail" = "Nous vous enverrons une notification pour vous prévenir que l'essai se termine bientôt.";
-"core.trial.reminder.detail.ask" = "Si vous autorisez les notifications, nous vous rappellerons que l'essai se termine bientôt.";
-"core.trial.notification" = "Votre essai gratuit se termine demain. Si vous souhaitez continuer, vous n'avez rien à faire.";
-"core.paywall.trialNote" = "Nous vous rappellerons au jour %d par notification, avant la fin de l'essai gratuit.";
-"core.paywall.trialNote.ask" = "Si vous autorisez les notifications, nous vous rappellerons au jour %d, avant la fin de l'essai gratuit.";
 "core.paywall.calm.free" = "Sans abonnement, il vous reste %d analyses gratuites.";
 "core.consent.fine" = "Aucune photo n'est transmise sans votre consentement.";
 "core.consent.who.lead" = "Nous ne conservons pas votre photo. %@ peut conserver brièvement les requêtes afin de détecter les abus.";

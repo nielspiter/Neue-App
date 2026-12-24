@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprachwahl in der App (Profil → Sprache). Leer = wie das iPhone. Die Wahl liegt nur lokal in UserDefaults.
 enum AppLanguage {
@@ -14,11 +15,14 @@ enum AppLanguage {
 
     /// Wahl beim Start der App (einmal gelesen in `WandklarApp.init`).
     static let atLaunch: String? = selected()
-    /// Seit dem Start gewechselt: Die gemeinsamen Seiten zeigen noch die alte Sprache.
-    static var needsRestart: Bool { selected() != atLaunch }
+    /// Nur beim Weg zurück zu „Wie das iPhone“: iOS nennt der App deren Sprache erst nach einem Neustart wieder.
+    static var needsRestart: Bool { selected() == nil && atLaunch != nil }
 
-    /// Wahl anwenden: Texte der App sofort; die gemeinsamen Seiten (Kamera, Bezahlseite, Zustimmung) und die Antworten der KI
-    /// folgen `AppleLanguages`, also ab dem nächsten Start der App.
+    /// Gemeinsame Seiten (Kamera, Bezahlseite, Zustimmung) und Antworten der KI auf die gewählte Sprache stellen.
+    static func applyToCore() { CoreText.apply(language: selected(), overrides: AppRecipe.coreTexts) }
+
+    /// Wahl anwenden: Texte der App, gemeinsame Seiten und KI sofort; Systemfragen des iPhones folgen `AppleLanguages`
+    /// ab dem nächsten Start.
     static func choose(_ code: String, defaults: UserDefaults = .standard) {
         if code.isEmpty {
             defaults.removeObject(forKey: key)
@@ -27,6 +31,7 @@ enum AppLanguage {
             defaults.set(code, forKey: key)
             defaults.set([code], forKey: "AppleLanguages")
         }
+        if defaults === UserDefaults.standard { applyToCore() }
     }
 
     /// Bundle mit den Texten der gewählten Sprache; ohne Wahl das normale Bundle (Sprache des iPhones).

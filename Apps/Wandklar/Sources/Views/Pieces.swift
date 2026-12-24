@@ -54,14 +54,13 @@ struct AreaMeter: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
+            AdaptiveRow {
                 Text(AreaText.label(areaCm2, measured: measured))
                     .font(theme.heading(.title2))
                     .monospacedDigit()
-                    .minimumScaleFactor(0.7)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(measured ? T("area.source.self") : T("area.source.photo")).font(theme.font(.caption)).foregroundStyle(Style.mute)
-                Spacer()
+                Spacer(minLength: 0)
             }
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
@@ -72,11 +71,11 @@ struct AreaMeter: View {
                 }
             }
             .frame(height: 8)
-            HStack {
+            AdaptiveRow {
                 Text(measured ? AreaText.comparison(areaCm2) : T("area.noScale")).font(theme.font(.footnote)).foregroundStyle(Style.mute)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer()
-                Text(T("area.limit")).font(theme.font(.caption2)).foregroundStyle(Style.mute)
+                Spacer(minLength: 0)
+                Text(T("area.limit")).font(theme.font(.caption)).foregroundStyle(Style.mute)
             }
             if !measured && AreaText.mayExceedLimit(areaCm2) {
                 Label(T("area.nearLimit"), systemImage: "exclamationmark.triangle")
@@ -97,10 +96,11 @@ struct CauseBars: View {
         VStack(alignment: .leading, spacing: 10) {
             ForEach(Array(ranked.prefix(4).enumerated()), id: \.offset) { index, item in
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack {
+                    AdaptiveRow(spacing: 4) {
                         Label(item.cause.title, systemImage: item.cause.symbol)
                             .font(theme.font(.subheadline, weight: index == 0 ? .bold : .regular))
-                        Spacer()
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
                         Text(item.level.title).font(theme.font(.subheadline, weight: .semibold))
                             .foregroundStyle(item.level == .unlikely ? Style.mute : Style.ink)
                     }
@@ -282,20 +282,32 @@ struct MeasureSheet: View {
     @Environment(\.dismiss) private var dismiss
     let onSave: (Double, Double) -> Void
 
-    @State private var width = 20
-    @State private var height = 20
+    /// Leer, bis jemand misst: Eine vorgegebene Zahl würde sonst als „selbst gemessen“ gelten.
+    @State private var width = ""
+    @State private var height = ""
+    @FocusState private var focus: Side?
+
+    private enum Side { case width, height }
+
+    /// Zentimeter aus dem Eingabefeld, mit Komma oder Punkt; `nil`, wenn leer oder unmöglich.
+    nonisolated static func centimeters(_ text: String) -> Double? {
+        let plain = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        guard let value = Double(plain), value.isFinite, value >= 0.5, value <= 1000 else { return nil }
+        return value
+    }
+
+    private var size: (width: Double, height: Double)? {
+        guard let w = Self.centimeters(width), let h = Self.centimeters(height) else { return nil }
+        return (w, h)
+    }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    Stepper(value: $width, in: 1...500, step: width < 50 ? 1 : 5) {
-                        LabeledContent(T("measure.width"), value: "\(width) cm")
-                    }
-                    Stepper(value: $height, in: 1...500, step: height < 50 ? 1 : 5) {
-                        LabeledContent(T("measure.height"), value: "\(height) cm")
-                    }
-                    LabeledContent(T("measure.result"), value: AreaText.value(Double(width * height)))
+                    field(T("measure.width"), text: $width, side: .width)
+                    field(T("measure.height"), text: $height, side: .height)
+                    LabeledContent(T("measure.result"), value: size.map { AreaText.value($0.width * $0.height) } ?? "–")
                 } footer: {
                     Text(T("measure.footer")).fixedSize(horizontal: false, vertical: true)
                 }
@@ -308,11 +320,24 @@ struct MeasureSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("measure.save")) {
-                        onSave(Double(width), Double(height))
+                        guard let size else { return }
+                        onSave(size.width, size.height)
                         dismiss()
                     }
+                    .disabled(size == nil)
                 }
             }
+            .onAppear { focus = .width }
+        }
+    }
+
+    private func field(_ title: String, text: Binding<String>, side: Side) -> some View {
+        LabeledContent(title) {
+            TextField(T("measure.placeholder"), text: text)
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.trailing)
+                .focused($focus, equals: side)
+                .accessibilityLabel(title)
         }
     }
 }

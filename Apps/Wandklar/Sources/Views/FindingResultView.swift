@@ -2,6 +2,32 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
+/// Was der Nutzer zu den aktuellen Fotos schon eingetragen hat. Eine Rückfrage bringt einen neuen Befund zu denselben Fotos;
+/// Kringel und nachgemessene Größe gelten dann weiter.
+@MainActor
+final class FindingDraft {
+    private var captureID: UUID?
+    private var outline: Outline?
+    private var measuredArea: Double?
+
+    func outline(for id: UUID) -> Outline? { id == captureID ? outline : nil }
+
+    /// Befund mit der eigenen Messung, falls es zu diesen Fotos eine gibt.
+    func applied(to analysis: MoldAnalysis, for id: UUID) -> MoldAnalysis {
+        guard id == captureID, let measuredArea else { return analysis }
+        var changed = analysis
+        changed.areaCm2 = measuredArea
+        changed.measuredRaw = true
+        return changed
+    }
+
+    func keep(outline: Outline?, analysis: MoldAnalysis, for id: UUID) {
+        captureID = id
+        self.outline = outline
+        measuredArea = analysis.isMeasured ? analysis.areaCm2 : nil
+    }
+}
+
 /// Befund nach dem Foto: Was ist es, wie dringend, wie groß, warum, was tue ich jetzt.
 struct FindingResultView: View {
     @Environment(\.theme) private var theme
@@ -18,6 +44,8 @@ struct FindingResultView: View {
     let target: Spot?
     /// Beim ersten Start vor dem Foto gewählter Raum: im Blatt „Stelle speichern“ vorgewählt.
     let presetRoom: Room?
+    let draft: FindingDraft
+    let captureID: UUID
     let onRetake: () -> Void
     let question: String?
     let asksLeft: Int
@@ -28,6 +56,7 @@ struct FindingResultView: View {
     @State private var showSave = false
     @State private var showMeasure = false
     @State private var showOutline = false
+    @State private var confirmDiscard = false
     /// Umriss auf dem neuen Foto, vom Nutzer gezogen.
     @State private var outline: Outline?
     /// Wird nach dem Schließen des Blatts gespeichert (sonst schließen zwei Seiten gleichzeitig).
@@ -41,27 +70,33 @@ struct FindingResultView: View {
     }
 
     init(images: [UIImage], analysis: MoldAnalysis, isDemo: Bool, target: Spot?, presetRoom: Room? = nil,
-         onRetake: @escaping () -> Void,
+         draft: FindingDraft, captureID: UUID, onRetake: @escaping () -> Void,
          question: String? = nil, asksLeft: Int = 0, onAsk: @escaping (String) -> Void = { _ in },
          onDone: @escaping (Spot?) -> Void) {
         self.question = question
         self.asksLeft = asksLeft
         self.onAsk = onAsk
         self.images = images
-        _analysis = State(initialValue: analysis)
+        self.draft = draft
+        self.captureID = captureID
+        _analysis = State(initialValue: draft.applied(to: analysis, for: captureID))
         self.isDemo = isDemo
         self.target = target
         self.presetRoom = presetRoom
         self.onRetake = onRetake
         self.onDone = onDone
         // Nur für Bildschirmfotos: Umriss auf dem Beispielfoto.
-        _outline = State(initialValue: UserDefaults.standard.bool(forKey: "shotScan") && isDemo ? DemoOutline.corner : nil)
+        _outline = State(initialValue: UserDefaults.standard.bool(forKey: "shotScan") && isDemo ? DemoOutline.corner : draft.outline(for: captureID))
     }
+
+    /// Befunde der früheren Fotos derselben Stelle.
+    private var earlier: [MoldAnalysis] { target?.allAnalyses ?? [] }
 
     private var sensitive: Bool { AppRecipe.isSensitive }
     private var urgency: Urgency { Rules.urgency(analysis, sensitive: sensitive) }
-    private var needsPro: Bool { Rules.needsProfessional(analysis, sensitive: sensitive) }
-    private var diyAllowed: Bool { AppRecipe.mayRemoveSelf(analysis) }
+    private var needsProNow: Bool { Rules.needsProfessional(analysis, sensitive: sensitive) }
+    private var needsPro: Bool { needsProNow || Rules.earlierNeedsProfessional(earlier, now: analysis, sensitive: sensitive) }
+    private var diyAllowed: Bool { AppRecipe.mayRemoveSelf(analysis, earlier: earlier) }
     private var ranked: [CauseCheck.Ranked] {
         CauseCheck.rank(ai: analysis.causes, answers: target?.causeAnswers ?? [:])
     }
@@ -74,6 +109,12 @@ struct FindingResultView: View {
         }
         .wandBackground()
         .overlay(alignment: .topTrailing) { closeButton }
+        .onChange(of: outline) { _, new in draft.keep(outline: new, analysis: analysis, for: captureID) }
+        .onChange(of: analysis) { _, new in draft.keep(outline: outline, analysis: new, for: captureID) }
+        .confirmationDialog(T("result.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+            Button(T("result.discard"), role: .destructive) { onDone(nil) }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: { Text(T("result.discard.message")) }
         .sheet(isPresented: $showMeasure) {
             MeasureSheet { width, height in
                 analysis.setMeasured(widthCm: width, heightCm: height)
@@ -98,7 +139,7 @@ struct FindingResultView: View {
     }
 
     private var closeButton: some View {
-        Button { onDone(nil) } label: {
+        Button { if analysis.isUsable && !isDemo { confirmDiscard = true } else { onDone(nil) } } label: {
             Image(systemName: "xmark")
                 .font(.system(size: 15, weight: .bold)).foregroundStyle(Style.ink)
                 .frame(width: 44, height: 44)
@@ -158,7 +199,7 @@ struct FindingResultView: View {
                         }
                     }
                     if needsPro { proCard }
-                    if sensitive && analysis.moldLikely { sensitiveNote }
+                    if sensitive && Rules.moldSuspected(analysis) { sensitiveNote }
                     if !analysis.missingPhoto.isEmpty && !isDemo { missingPhotoCard }
                     Text(T("result.limits"))
                         .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
@@ -179,14 +220,14 @@ struct FindingResultView: View {
                 .padding(.bottom, 24)
             }
         }
-        .ignoresSafeArea(edges: .top)
+        .statusBarShield()
         .safeAreaInset(edge: .bottom) { actions }
     }
 
     private var photo: some View {
         KringelPhoto(image: images.first, outline: outline, kind: analysis.kind)
             .frame(maxWidth: .infinity)
-            .frame(height: 300)
+            .frame(height: 240)
             .overlay(alignment: .bottomTrailing) {
                 Button { showOutline = true } label: {
                     Label(outline == nil ? T("outline.open") : T("outline.change"), systemImage: "scribble")
@@ -225,7 +266,7 @@ struct FindingResultView: View {
         }
         if showsAlternatives { alternativesBox }
         if !ranked.isEmpty { causeCard }
-        if analysis.areaCm2 > 0 || analysis.moldLikely {
+        if analysis.areaCm2 > 0 || moldInPlay {
             ReportCard(title: T("result.area")) {
                 if analysis.areaCm2 > 0 { AreaMeter(areaCm2: analysis.areaCm2, measured: analysis.isMeasured) }
                 Button(analysis.isMeasured ? T("measure.again") : T("measure.open")) { showMeasure = true }
@@ -267,7 +308,7 @@ struct FindingResultView: View {
     }
 
     /// Schimmel steht im Raum (Hauptantwort oder Verdacht): dann gehört der Satz zum Geruch in die Box „Auch möglich“.
-    private var moldInPlay: Bool { analysis.moldLikely || analysis.kind == .mold }
+    private var moldInPlay: Bool { Rules.moldSuspected(analysis) }
     private var showsAlternatives: Bool { !analysis.alternatives.isEmpty || moldInPlay }
 
     /// Hauptsatz, nie als Tatsache: bei Schimmel(-verdacht) „Könnte Schimmel sein“, sonst die Art mit Vorbehalt.
@@ -352,7 +393,8 @@ struct FindingResultView: View {
     private var proReason: String {
         if analysis.areaCm2 >= Rules.proAreaCm2 { return T("result.pro.area") }
         if analysis.mayExceedAreaLimit { return T("result.pro.areaMaybe") }
-        if sensitive && analysis.moldLikely { return T("result.pro.sensitive") }
+        if sensitive && moldInPlay { return T("result.pro.sensitive") }
+        if !needsProNow { return T("result.pro.earlier") }
         if !analysis.professional.reason.isEmpty { return analysis.professional.reason }
         return T("result.pro.body")
     }
@@ -391,7 +433,7 @@ struct FindingResultView: View {
         context.insert(check)
         check.spot = spot
         spot.kindRaw = analysis.kind.rawValue
-        spot.resolvedAt = nil
+        spot.reopen()
         spot.nextCheckAt = nextCheck
         spot.remindsMe = remind
         try? context.save()
@@ -483,9 +525,9 @@ struct KringelCompare: View {
             Slider(value: $moment, in: 0...1)
                 .tint(Style.ink)
                 .accessibilityLabel(T("compare.slider"))
-            HStack {
+            HStack(alignment: .top) {
                 Text(before.dayText)
-                Spacer()
+                Spacer(minLength: 12)
                 Text(after.dayText)
             }
             .font(Style.text(14, relativeTo: .footnote, bold: true)).foregroundStyle(Style.ink)
@@ -548,6 +590,10 @@ struct VerdictText: View {
                 .font(Style.heading(20, relativeTo: .title3))
                 .foregroundStyle(comparison.trend == .growing ? Style.warn : Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
+            if comparison.trend == .gone {
+                Text(T("spots.gone.note")).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Text(comparison.basis.note)
                 .font(Style.text(14, relativeTo: .footnote)).foregroundStyle(Style.mute)
                 .fixedSize(horizontal: false, vertical: true)
@@ -556,9 +602,32 @@ struct VerdictText: View {
     }
 }
 
+/// Räume zum Antippen, zwei nebeneinander, bei sehr großer Schrift einer je Zeile.
+struct RoomGrid: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Binding var room: Room
+
+    var body: some View {
+        let columns = Array(repeating: GridItem(.flexible()), count: typeSize.isAccessibilitySize ? 1 : 2)
+        LazyVGrid(columns: columns, spacing: 8) {
+            ForEach(Room.allCases) { item in
+                Button { room = item; Haptics.tick() } label: {
+                    Label(item.title, systemImage: item.symbol)
+                        .font(Style.text(15, relativeTo: .subheadline, bold: room == item))
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .padding(.horizontal, 12)
+                        .foregroundStyle(room == item ? Style.card : Style.ink)
+                        .background(Capsule().fill(room == item ? Style.ink : Style.soft))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(room == item ? .isSelected : [])
+            }
+        }
+    }
+}
+
 /// Wo ist die Stelle? Raum wählen, kurz benennen oder zu einer bestehenden Stelle hinzufügen.
 struct SaveSpotSheet: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Query(filter: #Predicate<Spot> { $0.resolvedAt == nil }, sort: \Spot.createdAt, order: .reverse) private var openSpots: [Spot]
 
@@ -607,20 +676,7 @@ struct SaveSpotSheet: View {
                         .buttonStyle(.plain)
                     }
                     ReportLabel(text: T("save.room"))
-                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                        ForEach(Room.allCases) { item in
-                            Button { room = item; Haptics.tick() } label: {
-                                Label(item.title, systemImage: item.symbol)
-                                    .font(theme.font(.subheadline, weight: room == item ? .bold : .regular))
-                                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                                    .padding(.horizontal, 12)
-                                    .foregroundStyle(room == item ? Style.card : Style.ink)
-                                    .background(Capsule().fill(room == item ? Style.ink : Style.soft))
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(room == item ? .isSelected : [])
-                        }
-                    }
+                    RoomGrid(room: $room)
                     ReportLabel(text: T("save.label"))
                     TextField(T("save.label.placeholder"), text: $label)
                         .font(Style.text())

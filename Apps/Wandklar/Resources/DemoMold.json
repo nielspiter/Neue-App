@@ -37,18 +37,19 @@
   "removal": {
     "diy_ok": true,
     "steps": [
-      "FFP2-Maske, Schutzbrille und Einweghandschuhe anziehen, Fenster öffnen.",
-      "Die Stelle mit einer Sprühflasche leicht anfeuchten, damit keine Sporen aufwirbeln.",
-      "Mit einem Tuch und 70- bis 80-prozentigem Alkohol (Brennspiritus oder Ethanol) abwischen, von außen nach innen.",
-      "Tücher sofort in einen Beutel stecken, zuknoten und mit dem Restmüll entsorgen.",
-      "Gut lüften und die Wand ein paar Tage trocknen lassen, dann erneut fotografieren."
+      "FFP2-Maske, Schutzbrille und Einweghandschuhe anziehen, Zimmertür schließen, Fenster öffnen.",
+      "Die befallene Tapete mit einer Sprühflasche anfeuchten, damit keine Sporen aufwirbeln.",
+      "Die feuchte Tapete mit etwas Rand abnehmen und sofort in einen Müllbeutel stecken.",
+      "Die Wand darunter mit einem Tuch und wenig 70- bis 80-prozentigem Alkohol abwischen, von außen nach innen.",
+      "Tücher dazugeben, Beutel zuknoten und mit dem Restmüll entsorgen.",
+      "Gut lüften und die Wand trocknen lassen, dann erneut fotografieren und erst später neu tapezieren."
     ],
     "materials": [
       "FFP2-Maske",
       "Schutzbrille",
       "Einweghandschuhe",
       "Sprühflasche mit Wasser",
-      "Ethanol 70–80 % oder Brennspiritus",
+      "Ethanol, 70 bis 80 %",
       "Einweg-Tücher und Müllbeutel"
     ],
     "avoid": [
@@ -62,7 +63,7 @@
     "trade": "Schimmelsanierung",
     "reason": "Bei dieser Größe und nur oberflächlichem Befall ist eine Fachfirma meist nicht nötig."
   },
-  "tenant_note": "Zur Miete sollten Sie Schimmel schriftlich melden, am besten mit Fotos und Datum. Größere Arbeiten oder eine Mietminderung bitte nicht auf eigene Faust beginnen.",
+  "tenant_note": "Zur Miete solltest du Schimmel schriftlich melden, am besten mit Fotos und Datum. Größere Arbeiten oder eine Mietminderung bitte nicht auf eigene Faust beginnen.",
   "defect_description": "In der Ecke der Außenwand, rechts neben dem Fenster, sind über der Fußleiste dunkle Flecken auf der Tapete zu sehen, vermutlich Schimmel. Die Stelle ist etwa so groß wie ein DIN-A4-Blatt, die Flecken sind gepunktet und zur Ecke hin dichter.",
   "recheck_days": 7,
   "confidence": "high",

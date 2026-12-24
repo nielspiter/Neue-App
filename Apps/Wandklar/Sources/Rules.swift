@@ -18,14 +18,30 @@ enum Rules {
     /// Hat jemand die Frage nach empfindlichen Menschen beantwortet? Ohne Antwort nimmt die App nicht an, dass niemand betroffen ist.
     static func householdKnown(_ answers: OnboardingAnswers) -> Bool { !answers.list("household").isEmpty }
 
+    /// Steht Schimmel im Raum? Die KI nennt ihn auf zwei Wegen; einer reicht.
+    static func moldSuspected(_ analysis: MoldAnalysis) -> Bool { analysis.moldLikely || analysis.kind == .mold }
+
+    /// Ein neues Foto kann aus größerem Abstand oder in schlechterem Licht harmloser aussehen. Sah ein früheres Foto derselben Stelle
+    /// nach Fachleuten aus, bleibt es dabei. Ausnahme: Die Größe ist jetzt selbst gemessen, dann ersetzt sie die alte Schätzung.
+    static func earlierNeedsProfessional(_ earlier: [MoldAnalysis], now: MoldAnalysis, sensitive: Bool) -> Bool {
+        earlier.contains { old in
+            var old = old
+            if now.isMeasured, !old.isMeasured {
+                old.areaCm2 = now.areaCm2
+                old.measuredRaw = true
+            }
+            return needsProfessional(old, sensitive: sensitive)
+        }
+    }
+
     /// Muss eine Fachfirma oder ein Fachmann ran?
     static func needsProfessional(_ analysis: MoldAnalysis, sensitive: Bool) -> Bool {
         if analysis.professional.needed { return true }
         // Die Fläche ist aus einem Foto ohne Maßstab nur geschätzt. Reicht die Spanne über die Grenze,
         // gibt die App keine Entwarnung (Freigabetest, Sperrfehler 1).
         if analysis.areaCm2 >= proAreaCm2 || analysis.mayExceedAreaLimit { return true }
-        if analysis.isIntoMaterial && (analysis.moldLikely || analysis.kind == .dampStain) { return true }
-        if sensitive && analysis.moldLikely { return true }
+        if analysis.isIntoMaterial && (moldSuspected(analysis) || analysis.kind == .dampStain) { return true }
+        if sensitive && moldSuspected(analysis) { return true }
         if analysis.kind == .waterDamage { return true }
         // Ein feiner Riss im Putz ist Alltag; erst wenn die Einschätzung zum Handeln rät, muss jemand vom Fach schauen.
         if analysis.kind == .crack && analysis.aiUrgency >= .actSoon { return true }
@@ -36,7 +52,8 @@ enum Rules {
 
     /// Darf die App eine Anleitung zum Selbst-Entfernen zeigen?
     /// Nur im klaren Fall: klein, sicher nur oberflächlich, gut erkennbar, und die Frage nach empfindlichen Menschen ist beantwortet.
-    static func diyRemovalAllowed(_ analysis: MoldAnalysis, sensitive: Bool, householdKnown: Bool = true) -> Bool {
+    static func diyRemovalAllowed(_ analysis: MoldAnalysis, sensitive: Bool, householdKnown: Bool = true,
+                                  earlier: [MoldAnalysis] = []) -> Bool {
         analysis.moldLikely
             && householdKnown
             && analysis.depth == "surface"
@@ -45,16 +62,17 @@ enum Rules {
             && analysis.removal.diyOk
             && !analysis.removal.steps.isEmpty
             && !needsProfessional(analysis, sensitive: sensitive)
+            && !earlierNeedsProfessional(earlier, now: analysis, sensitive: sensitive)
     }
 
     /// Diese Sätze stehen immer über der Anleitung, egal was die KI schreibt.
-    static var removalSafetyNotes: [String] { [T("guide.safety.fire"), T("guide.safety.people"), T("guide.safety.mix")] }
+    static var removalSafetyNotes: [String] { [T("guide.safety.fire"), T("guide.safety.people"), T("guide.safety.mix"), T("guide.material")] }
 
     /// Dringlichkeit nach KI, von der App nie nach unten, nur nach oben korrigiert.
     static func urgency(_ analysis: MoldAnalysis, sensitive: Bool) -> Urgency {
         var level = analysis.aiUrgency
-        if analysis.areaCm2 >= proAreaCm2 && analysis.moldLikely { level = max(level, .actNow) }
-        if sensitive && analysis.moldLikely { level = max(level, .actSoon) }
+        if analysis.areaCm2 >= proAreaCm2 && moldSuspected(analysis) { level = max(level, .actNow) }
+        if sensitive && moldSuspected(analysis) { level = max(level, .actSoon) }
         if analysis.kind == .waterDamage { level = max(level, .actSoon) }
         return level
     }
@@ -62,8 +80,8 @@ enum Rules {
     /// Ein Satz, warum diese Stufe gilt: die Regel der App, die angeschlagen hat, sonst die Beschreibung der Stufe.
     static func urgencyReason(_ analysis: MoldAnalysis, sensitive: Bool) -> String {
         let level = urgency(analysis, sensitive: sensitive)
-        if analysis.areaCm2 >= proAreaCm2 && analysis.moldLikely && level == .actNow { return T("urg.reason.area") }
-        if sensitive && analysis.moldLikely && analysis.aiUrgency < .actSoon && level == .actSoon { return T("urg.reason.sensitive") }
+        if analysis.areaCm2 >= proAreaCm2 && moldSuspected(analysis) && level == .actNow { return T("urg.reason.area") }
+        if sensitive && moldSuspected(analysis) && analysis.aiUrgency < .actSoon && level == .actSoon { return T("urg.reason.sensitive") }
         if analysis.kind == .waterDamage && analysis.aiUrgency < .actSoon && level == .actSoon { return T("urg.reason.water") }
         return level.detail
     }

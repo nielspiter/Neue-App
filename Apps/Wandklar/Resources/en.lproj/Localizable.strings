@@ -219,7 +219,7 @@
 "climate.elevated" = "Elevated";
 "climate.elevated.d" = "A bit too humid, especially at cold corners. Air out more often.";
 "climate.high" = "Too humid";
-"climate.high.d" = "Risk of mould. Air now and do not dry laundry indoors.";
+"climate.high.d" = "Mould grows more easily at this level. Air as soon as it is drier outside and do not dry laundry indoors.";
 "letter.title" = "Defect notice";
 "letter.intro.sub" = "A ready-made text for your landlord. Adjust it, add your name and address and send it by letter or email. Attach photos from the history.";
 "letter.deadline" = "Deadline";
@@ -231,7 +231,7 @@
 "letter.subject" = "Subject: Notice of defect due to damp and suspected mould";
 "letter.greeting" = "Dear Sir or Madam,";
 "letter.intro" = "I hereby notify you of a defect in my home. Affected: %@.";
-"letter.seen" = "I first noticed the spot on %1$@ and have photographed it %2$@ times since.";
+"letter.seen" = "The first of my %2$@ photos of this spot was taken on %1$@.";
 "letter.size" = "Based on my photos, the affected area is roughly %@ (estimated, not measured).";
 "letter.trend.growing" = "In my photos of %1$@ and %2$@, the spot looks bigger than at the start.";
 "letter.request" = "Please have the cause checked and remedy the defect by %@.";
@@ -304,7 +304,7 @@
 "air.outside.temp" = "Outside";
 "air.outside.humidity" = "Humidity outside";
 "air.outside.yes" = "Yes: the outside air is drier. Airing now lowers the humidity.";
-"air.outside.no" = "Hardly: the outside air is about as humid right now. Air later or heat a little.";
+"air.outside.no" = "No: the outside air is not drier right now. Try airing later or heat a little.";
 "result.missing.retake" = "Retake with this photo";
 "ask.title" = "Ask a question";
 "ask.send" = "Send question";
@@ -351,14 +351,14 @@
 "scan.tip.scale" = "For a real size: put a folding rule or a coin next to the spot.";
 "lang.title" = "Language";
 "lang.system" = "Same as iPhone";
-"lang.footer" = "Applies right away. Camera, subscription page and AI answers follow the next time the app starts.";
+"lang.footer" = "Applies right away, also to the AI answers.";
 "a11y.expanded" = "expanded";
 "a11y.collapsed" = "collapsed";
 "trend.word.unknown" = "only one photo";
 "trend.word.growing" = "looks bigger";
 "trend.word.stable" = "unchanged";
 "trend.word.shrinking" = "looks smaller";
-"trend.word.gone" = "no longer visible";
+"trend.word.gone" = "gone on the photo";
 "trend.word.notComparable" = "no comparison";
 "tab.new" = "New spot";
 "home.head.growing.one" = "One spot looks bigger.";
@@ -366,7 +366,7 @@
 "home.head.watching.one" = "One spot being watched.";
 "home.head.watching" = "%@ spots being watched.";
 "home.head.none" = "No open spots.";
-"home.due.line" = "%@: check photo is due today.";
+"home.due.line" = "%@: the follow-up photo is due.";
 "home.due.button" = "Take check photo";
 "home.due.none" = "No check photo is due today.";
 "home.allDone" = "All spots are resolved.";
@@ -388,7 +388,7 @@
 "spots.trend.growing" = "Looks bigger than on %@";
 "spots.trend.shrinking" = "Looks smaller than on %@";
 "spots.trend.stable" = "Looks the same size as on %@";
-"spots.trend.gone" = "Visible on %@, not anymore now";
+"spots.trend.gone" = "Visible on %@, not on the new photo";
 "spots.recheck" = "Check photo";
 "spots.pdf.short" = "PDF for the landlord";
 "spots.details" = "All photos, causes and plan";
@@ -397,9 +397,9 @@
 "air.band.allDone" = "All airing done today";
 "air.band.slots" = "Airing times today: %@";
 "air.why" = "Why it works";
-"air.why.1" = "Open the window fully, 5 to 10 minutes. Tilting barely helps.";
+"air.why.1" = "Open the window fully: 5 to 10 minutes in winter, 10 to 20 in summer. Tilting takes much longer and cools the walls.";
 "air.why.2" = "Air right after showering and cooking, door closed.";
-"air.why.3" = "Move furniture 5 to 10 cm away from outside walls.";
+"air.why.3" = "Move furniture about 10 cm away from outside walls.";
 "common.ok" = "OK";
 "common.on" = "On";
 "common.off" = "Off";
@@ -466,10 +466,30 @@
 "profile.subscription" = "Subscription and help";
 "profile.data.row" = "Privacy and deletion";
 "profile.limits.text" = "Murento only sees the photo: no mould species, nothing behind the wall, no expert report and no medical advice.";
-"lang.restart" = "Please close and reopen the app so that every page shows the new language.";
+"lang.restart" = "Please close the app and open it again. Then it follows the iPhone language again.";
 "urg.observe.line" = "Watch · take another photo";
 "urg.act_soon.line" = "Act soon · next few days";
 "urg.act_now.line" = "Act now · do not wait";
+
+"letter.seen.one" = "My photo of the spot was taken on %@.";
+"letter.subject.other" = "Subject: Notice of defect due to damage in the home";
+"letter.rebuild" = "Create the text again";
+"letter.rebuild.message" = "Your changes to the text will be lost. Name and address stay.";
+"spots.gone.note" = "This is not an all-clear: a photo only shows the surface. Keep checking until the cause is fixed.";
+"air.why.cellar" = "In summer, air the cellar only at night or early in the morning. Otherwise warm air brings moisture in.";
+"air.now.old" = "The last indoor reading is from %@. Take a new one so the result is right.";
+"air.readings" = "All readings";
+"air.readings.delete" = "Delete reading";
+"result.pro.earlier" = "On an earlier photo this spot looked like a case for professionals. A new photo alone does not change that.";
+"guide.material" = "Affected wallpaper and silicone joints need to be replaced. Wiping only helps there for a while.";
+"result.discard.title" = "Close without saving?";
+"result.discard.message" = "The photo, circle and assessment will be gone.";
+"result.discard" = "Discard";
+"spot.edit" = "Change room and name";
+"spot.photo.delete" = "Delete selected photo";
+"spot.photo.delete.title" = "Delete the photo from %@?";
+"spot.photo.delete.message" = "The photo, circle and assessment from that day will be lost. The other photos stay.";
+"measure.placeholder" = "in cm";
 
 /* Texte des Kerns im Wortlaut dieser App */
 "core.consent.title" = "How your photo is assessed";
@@ -488,11 +508,6 @@
 "core.error.consentMissing" = "No photo is sent without your consent. Agree to the analysis to continue.";
 "core.disclaimer.medical" = "All values are estimates, not medical advice. For health questions, talk to a doctor.";
 "core.paywall.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
-"core.trial.reminder.detail" = "We'll send you a notification that your trial ends soon.";
-"core.trial.reminder.detail.ask" = "If you allow notifications, we will remind you that the trial ends soon.";
-"core.trial.notification" = "Your free trial ends tomorrow. If you'd like to continue, you don't need to do anything.";
-"core.paywall.trialNote" = "We will remind you on day %d with a notification before the free trial ends.";
-"core.paywall.trialNote.ask" = "If you allow notifications, we will remind you on day %d before the free trial ends.";
 "core.paywall.calm.free" = "Without a subscription you keep %d free analyses.";
 "core.consent.fine" = "No photo is sent without your consent.";
 "core.consent.who.lead" = "We do not store your photo. %@ may keep requests briefly to detect abuse.";

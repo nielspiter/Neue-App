@@ -36,9 +36,7 @@ struct SpotsView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     PageTitle(text: T("tab.spots")).padding(.top, 8)
                     if spots.isEmpty {
-                        EmptyStateView(systemImage: "square.grid.2x2", title: T("spots.empty.title"), message: T("spots.empty.body"),
-                                       actionTitle: T("scan.button"), action: onScan)
-                            .padding(.top, 40)
+                        empty
                     } else if let spot = selected {
                         picker(spot)
                         comparison(spot)
@@ -50,6 +48,7 @@ struct SpotsView: View {
                 .padding(.top, 6)
                 .padding(.bottom, 24)
             }
+            .statusBarShield()
             .wandBackground()
             .toolbar(.hidden, for: .navigationBar)
             .confirmationDialog(T("spots.delete.title"), isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
@@ -63,6 +62,24 @@ struct SpotsView: View {
             .onChange(of: openSpot) { _, spot in
                 if let spot { selectedID = spot.id } else { start = nil }
             }
+        }
+    }
+
+    /// Noch keine Stelle: ein Beispielfoto zeigt, was hier entsteht.
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if let image = DemoPhoto.data(["welcome-kringel"]).flatMap(UIImage.init(data:)) {
+                Color.clear.frame(height: 260)
+                    .overlay { Image(uiImage: image).resizable().scaledToFill() }
+                    .clipShape(RoundedRectangle(cornerRadius: Style.corner, style: .continuous))
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("spots.empty.title")).font(Style.heading(20, relativeTo: .title3)).foregroundStyle(Style.ink)
+                Text(T("spots.empty.body")).font(Style.text(17)).foregroundStyle(Style.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Button(T("scan.button"), action: onScan).buttonStyle(.chalkPrimary)
         }
     }
 

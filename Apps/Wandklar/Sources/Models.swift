@@ -207,6 +207,10 @@ final class Spot {
     var resolvedAt: Date?
     /// Will der Nutzer für diese Stelle an das Kontrollfoto erinnert werden?
     var remindsMe: Bool = true
+    /// Eigene Fassung der Mängelanzeige (leer = Vorlage), mit gewählter Frist und dem Datum, das dafür im Text steht.
+    var letterDraft: String = ""
+    var letterDays: Int = 14
+    var letterDeadline: String = ""
     @Relationship(deleteRule: .cascade, inverse: \SpotCheck.spot) var checks: [SpotCheck] = []
 
     init(room: Room, label: String, kind: FindingKind) {
@@ -226,6 +230,9 @@ final class Spot {
     var first: SpotCheck? { timeline.first }
     var latest: SpotCheck? { timeline.last }
     var latestAnalysis: MoldAnalysis? { latest?.analysis }
+    /// Befunde aller Fotos vor dem neuesten.
+    var earlierAnalyses: [MoldAnalysis] { timeline.dropLast().compactMap(\.analysis) }
+    var allAnalyses: [MoldAnalysis] { timeline.compactMap(\.analysis) }
 
     var trend: Growth.Trend {
         let points = timeline
@@ -242,6 +249,21 @@ final class Spot {
     var causeAnswers: [String: CauseCheck.Answer] {
         get { CauseCheck.decode(causeAnswersRaw) }
         set { causeAnswersRaw = CauseCheck.encode(newValue) }
+    }
+
+    /// Die Stelle ist wieder da: Fachleute und Entfernen stehen neu an.
+    func reopen() {
+        guard isResolved else { return }
+        resolvedAt = nil
+        doneSteps = []
+    }
+
+    /// Ein einzelnes Foto entfernen. Das letzte Foto bleibt immer; dann wird die ganze Stelle gelöscht.
+    func remove(_ check: SpotCheck, from context: ModelContext) {
+        guard checks.count >= 2 else { return }
+        checks.removeAll { $0.id == check.id }
+        context.delete(check)
+        if let kind = latestAnalysis?.kind { kindRaw = kind.rawValue }
     }
 
     var doneSteps: Set<String> {

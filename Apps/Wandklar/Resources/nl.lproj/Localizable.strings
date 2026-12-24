@@ -219,7 +219,7 @@
 "climate.elevated" = "Verhoogd";
 "climate.elevated.d" = "Iets te vochtig, vooral in koude hoeken. Lucht vaker.";
 "climate.high" = "Te vochtig";
-"climate.high.d" = "Kans op schimmel. Lucht nu en droog geen was binnen.";
+"climate.high.d" = "Vanaf hier groeit schimmel makkelijker. Lucht zodra het buiten droger is en droog geen was binnen.";
 "letter.title" = "Gebrekenmelding";
 "letter.intro.sub" = "Een kant-en-klare tekst voor je verhuurder. Pas hem aan, vul je naam en adres in en stuur hem per brief of e-mail. Voeg foto's uit het verloop toe.";
 "letter.deadline" = "Termijn";
@@ -231,7 +231,7 @@
 "letter.subject" = "Onderwerp: Melding van een gebrek door vocht en vermoedelijke schimmel";
 "letter.greeting" = "Geachte heer, mevrouw,";
 "letter.intro" = "Hierbij meld ik u een gebrek in mijn woning. Het betreft: %@.";
-"letter.seen" = "Ik heb de plek voor het eerst opgemerkt op %1$@ en heb haar sindsdien zo vaak gefotografeerd: %2$@.";
+"letter.seen" = "De eerste van mijn %2$@ foto's van deze plek is van %1$@.";
 "letter.size" = "Op basis van mijn foto's is de aangetaste oppervlakte ongeveer %@ (geschat, niet gemeten).";
 "letter.trend.growing" = "Op mijn foto's van %1$@ en %2$@ lijkt de plek groter dan in het begin.";
 "letter.request" = "Ik verzoek u de oorzaak te laten onderzoeken en het gebrek uiterlijk %@ te verhelpen.";
@@ -304,7 +304,7 @@
 "air.outside.temp" = "Buiten";
 "air.outside.humidity" = "Luchtvochtigheid buiten";
 "air.outside.yes" = "Ja: de buitenlucht is droger. Nu luchten verlaagt de luchtvochtigheid.";
-"air.outside.no" = "Nauwelijks: de buitenlucht is nu ongeveer even vochtig. Lucht later of verwarm een beetje.";
+"air.outside.no" = "Nee: de buitenlucht is nu niet droger. Lucht later nog eens of verwarm een beetje.";
 "result.missing.retake" = "Opnieuw maken met deze foto";
 "ask.title" = "Stel een vraag";
 "ask.send" = "Vraag versturen";
@@ -351,14 +351,14 @@
 "scan.tip.scale" = "Voor een echte grootte: leg een duimstok of munt naast de plek.";
 "lang.title" = "Taal";
 "lang.system" = "Zelfde als iPhone";
-"lang.footer" = "Geldt meteen. Camera, abonnementspagina en antwoorden van de AI volgen bij de volgende start van de app.";
+"lang.footer" = "Geldt meteen, ook voor de antwoorden van de AI.";
 "a11y.expanded" = "uitgeklapt";
 "a11y.collapsed" = "ingeklapt";
 "trend.word.unknown" = "pas één foto";
 "trend.word.growing" = "lijkt groter";
 "trend.word.stable" = "onveranderd";
 "trend.word.shrinking" = "lijkt kleiner";
-"trend.word.gone" = "niet meer te zien";
+"trend.word.gone" = "weg op de foto";
 "trend.word.notComparable" = "geen vergelijking";
 "tab.new" = "Nieuwe plek";
 "home.head.growing.one" = "Eén plek lijkt groter.";
@@ -366,7 +366,7 @@
 "home.head.watching.one" = "Eén plek in de gaten.";
 "home.head.watching" = "%@ plekken in de gaten.";
 "home.head.none" = "Geen open plekken.";
-"home.due.line" = "%@: controlefoto is vandaag aan de beurt.";
+"home.due.line" = "%@: de controlefoto is aan de beurt.";
 "home.due.button" = "Controlefoto maken";
 "home.due.none" = "Vandaag is er geen controlefoto.";
 "home.allDone" = "Alle plekken zijn opgelost.";
@@ -388,7 +388,7 @@
 "spots.trend.growing" = "Lijkt groter dan op %@";
 "spots.trend.shrinking" = "Lijkt kleiner dan op %@";
 "spots.trend.stable" = "Lijkt even groot als op %@";
-"spots.trend.gone" = "Op %@ nog te zien, nu niet meer";
+"spots.trend.gone" = "Op %@ nog te zien, op de nieuwe foto niet";
 "spots.recheck" = "Controlefoto";
 "spots.pdf.short" = "Pdf voor de verhuurder";
 "spots.details" = "Alle foto's, oorzaken en plan";
@@ -397,9 +397,9 @@
 "air.band.allDone" = "Vandaag alles gelucht";
 "air.band.slots" = "Luchttijden vandaag: %@";
 "air.why" = "Zo werkt het";
-"air.why.1" = "Raam helemaal open, 5 tot 10 minuten. Op een kier helpt bijna niets.";
+"air.why.1" = "Raam helemaal open: in de winter 5 tot 10 minuten, in de zomer 10 tot 20. Op een kier duurt het veel langer en koelen de muren af.";
 "air.why.2" = "Direct na douchen en koken luchten, deur dicht.";
-"air.why.3" = "Meubels 5 tot 10 cm van buitenmuren af zetten.";
+"air.why.3" = "Meubels ongeveer 10 cm van buitenmuren af zetten.";
 "common.ok" = "OK";
 "common.on" = "Aan";
 "common.off" = "Uit";
@@ -466,10 +466,30 @@
 "profile.subscription" = "Abonnement en hulp";
 "profile.data.row" = "Privacy en verwijderen";
 "profile.limits.text" = "Murento ziet alleen de foto: geen schimmelsoort, niets achter de muur, geen deskundigenrapport en geen medisch advies.";
-"lang.restart" = "Sluit de app en open hem opnieuw, dan staat elke pagina in de nieuwe taal.";
+"lang.restart" = "Sluit de app en open haar opnieuw. Dan volgt ze weer de taal van de iPhone.";
 "urg.observe.line" = "In de gaten houden · opnieuw fotograferen";
 "urg.act_soon.line" = "Snel handelen · komende dagen";
 "urg.act_now.line" = "Nu handelen · niet wachten";
+
+"letter.seen.one" = "Mijn foto van de plek is van %@.";
+"letter.subject.other" = "Onderwerp: Melding van een gebrek in de woning";
+"letter.rebuild" = "Tekst opnieuw maken";
+"letter.rebuild.message" = "Je wijzigingen in de tekst gaan verloren. Naam en adres blijven staan.";
+"spots.gone.note" = "Dat betekent niet dat het voorbij is: een foto toont alleen het oppervlak. Blijf controleren tot de oorzaak is verholpen.";
+"air.why.cellar" = "Lucht de kelder in de zomer alleen 's nachts of vroeg in de ochtend. Anders brengt warme lucht vocht naar binnen.";
+"air.now.old" = "De laatste binnenwaarde is van %@. Meet even opnieuw, dan klopt de berekening.";
+"air.readings" = "Alle metingen";
+"air.readings.delete" = "Meting verwijderen";
+"result.pro.earlier" = "Op een eerdere foto leek deze plek werk voor vakmensen. Een nieuwe foto alleen verandert dat niet.";
+"guide.material" = "Aangetast behang en siliconenvoegen moeten worden vervangen. Afvegen helpt daar maar tijdelijk.";
+"result.discard.title" = "Sluiten zonder te bewaren?";
+"result.discard.message" = "De foto, de cirkel en de inschatting zijn dan weg.";
+"result.discard" = "Weggooien";
+"spot.edit" = "Kamer en naam wijzigen";
+"spot.photo.delete" = "Gekozen foto verwijderen";
+"spot.photo.delete.title" = "Foto van %@ verwijderen?";
+"spot.photo.delete.message" = "De foto, cirkel en inschatting van die dag gaan verloren. De andere foto's blijven.";
+"measure.placeholder" = "in cm";
 
 /* Texte des Kerns im Wortlaut dieser App */
 "core.consent.title" = "Zo wordt je foto beoordeeld";
@@ -488,11 +508,6 @@
 "core.error.consentMissing" = "Zonder jouw toestemming wordt er geen foto verstuurd. Stem in met de analyse om verder te gaan.";
 "core.disclaimer.medical" = "Alle waarden zijn schattingen en geen medisch advies. Heb je vragen over je gezondheid, neem dan contact op met een arts.";
 "core.paywall.unavailable" = "De abonnementen konden nu niet worden geladen. Controleer je internetverbinding.";
-"core.trial.reminder.detail" = "We herinneren je met een melding eraan dat de proefperiode bijna afloopt.";
-"core.trial.reminder.detail.ask" = "Als je meldingen toestaat, herinneren we je eraan dat de proefperiode bijna afloopt.";
-"core.trial.notification" = "Je gratis proefperiode loopt morgen af. Als je wilt doorgaan, hoef je niets te doen.";
-"core.paywall.trialNote" = "We herinneren je op dag %d met een melding voordat de gratis proefperiode afloopt.";
-"core.paywall.trialNote.ask" = "Als je meldingen toestaat, herinneren we je op dag %d voordat de gratis proefperiode afloopt.";
 "core.paywall.calm.free" = "Zonder abonnement houd je %d gratis analyses.";
 "core.consent.fine" = "Zonder jouw toestemming wordt er geen foto verstuurd.";
 "core.consent.who.lead" = "We bewaren je foto niet. %@ kan verzoeken kort bewaren om misbruik te herkennen.";

@@ -5,18 +5,23 @@ import PhotoCore
 
 extension Spot {
     func facts(isTenant: Bool, sensitive: Bool, airingActive: Bool) -> SpotPlanner.Facts {
-        let analysis = latestAnalysis
+        let analysis = latestAnalysis, earlier = earlierAnalyses
+        let needsPro = analysis.map {
+            Rules.needsProfessional($0, sensitive: sensitive) || Rules.earlierNeedsProfessional(earlier, now: $0, sensitive: sensitive)
+        }
         return SpotPlanner.Facts(
             checkCount: checks.count,
             causeAnswered: CauseCheck.answeredCount(causeAnswers),
             topCause: rankedCauses.first?.cause,
             airingActive: airingActive,
-            diyAllowed: analysis.map(AppRecipe.mayRemoveSelf) ?? false,
-            needsPro: analysis.map { Rules.needsProfessional($0, sensitive: sensitive) } ?? false,
+            diyAllowed: analysis.map { AppRecipe.mayRemoveSelf($0, earlier: earlier) } ?? false,
+            needsPro: needsPro ?? false,
             isTenant: isTenant,
             landlordNotified: landlordNotifiedAt != nil,
             manualDone: doneSteps,
-            isResolved: isResolved
+            isResolved: isResolved,
+            checkDue: isCheckDue,
+            growing: trend == .growing
         )
     }
 }
@@ -45,12 +50,98 @@ struct SpotDetailView: View {
     @State private var drawOn: SpotCheck?
     @State private var confirmDelete = false
     @State private var confirmResolve = false
+    @State private var confirmPhotoDelete = false
+    @State private var showEdit = false
+    @State private var day = Date.now
 
     private var facts: SpotPlanner.Facts {
         spot.facts(isTenant: AppRecipe.isTenant, sensitive: AppRecipe.isSensitive, airingActive: airingActive || AiringLog.isInUse())
     }
 
     var body: some View {
+        let _ = day
+        page
+        .confirmationDialog(T("spots.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("spots.delete"), role: .destructive, action: delete)
+        } message: { Text(T("spots.delete.message")) }
+        .confirmationDialog(T("spot.photo.delete.title", (selected?.date ?? .now).mediumDay), isPresented: $confirmPhotoDelete,
+                            titleVisibility: .visible) {
+            Button(T("spot.photo.delete"), role: .destructive, action: deletePhoto)
+        } message: { Text(T("spot.photo.delete.message")) }
+        .confirmationDialog(T("resolve.title"), isPresented: $confirmResolve, titleVisibility: .visible) {
+            Button(T("step.resolve.cta"), action: resolve)
+        } message: { Text(T("resolve.message")) }
+        .onNewDay { day = .now }
+        .onAppear(perform: prepare)
+    }
+
+    /// Getrennt von den Rückfragen, damit der Compiler die lange Kette in Teilen prüft.
+    private var page: some View {
+        scroll
+        .wandBackground()
+        .navigationTitle(spot.room.title)
+        .navigationBarTitleDisplayMode(.inline)
+        // Fester Hintergrund der Kopfleiste: beim Rollen schimmert sonst Inhalt unter dem Titel durch.
+        .toolbarBackground(Style.paper, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbar { ToolbarItem(placement: .primaryAction) { menu } }
+        .sheet(isPresented: $showEdit) { EditSpotSheet(spot: spot) { persist(); replan(ask: false) } }
+        .sheet(isPresented: $showMeasure) {
+            MeasureSheet { width, height in
+                spot.latest?.setMeasured(widthCm: width, heightCm: height)
+                Haptics.success()
+                persist()
+            }
+            .presentationDetents([.medium])
+        }
+        .fullScreenCover(item: $drawOn) { check in DrawOnCheck(check: check) }
+        .sheet(isPresented: $showCause) {
+            CauseCheckView(spot: spot) { persist() }
+        }
+        .sheet(isPresented: $showLetter) {
+            LetterView(spot: spot) { spot.landlordNotifiedAt = .now; persist() }
+        }
+        .sheet(isPresented: $showAir) { AirView(closes: true) }
+        .sheet(isPresented: $showGuide) { RemovalGuideView(analysis: spot.latestAnalysis, earlier: spot.earlierAnalyses) }
+    }
+
+    private var menu: some View {
+        Menu {
+            Button { showLetter = true } label: { Label(T("spot.letter"), systemImage: "envelope") }
+            Button { spot.remindsMe.toggle(); persist(); replan(ask: spot.remindsMe) } label: {
+                Label(spot.remindsMe ? T("spot.remind.off") : T("spot.remind.on"), systemImage: spot.remindsMe ? "bell.slash" : "bell")
+            }
+            Button { showEdit = true } label: { Label(T("spot.edit"), systemImage: "pencil") }
+            if !spot.isResolved {
+                Button { confirmResolve = true } label: { Label(T("step.resolve.cta"), systemImage: "checkmark.circle") }
+            }
+            if spot.checks.count >= 2, selected != nil {
+                Button(role: .destructive) { confirmPhotoDelete = true } label: { Label(T("spot.photo.delete"), systemImage: "photo") }
+            }
+            Button(role: .destructive) { confirmDelete = true } label: { Label(T("spots.delete"), systemImage: "trash") }
+        } label: {
+            Image(systemName: "ellipsis.circle").accessibilityLabel(T("a11y.more"))
+        }
+    }
+
+    private func prepare() {
+        selected = spot.latest
+        if start == "pdf" { showLetter = true }
+        // Nur für Bildschirmfotos (`-openSheet cause|guide|letter|pdf|edit|measure`).
+        guard let sheet = ScreenshotSupport.openSheet else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            switch sheet {
+            case "cause": showCause = true
+            case "guide": showGuide = true
+            case "letter", "pdf": showLetter = true
+            case "edit": showEdit = true
+            case "measure": showMeasure = true
+            default: break
+            }
+        }
+    }
+
+    private var scroll: some View {
         ScrollViewReader { reader in
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
@@ -89,63 +180,6 @@ struct SpotDetailView: View {
             try? await Task.sleep(for: .milliseconds(400))
             reader.scrollTo("compare", anchor: .top)
         }
-        }
-        .wandBackground()
-        .navigationTitle(spot.room.title)
-        .navigationBarTitleDisplayMode(.inline)
-        // Fester Hintergrund der Kopfleiste: beim Rollen schimmert sonst Inhalt unter dem Titel durch.
-        .toolbarBackground(Style.paper, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    Button { showLetter = true } label: { Label(T("spot.letter"), systemImage: "envelope") }
-                    Button { spot.remindsMe.toggle(); persist(); replan(ask: spot.remindsMe) } label: {
-                        Label(spot.remindsMe ? T("spot.remind.off") : T("spot.remind.on"), systemImage: spot.remindsMe ? "bell.slash" : "bell")
-                    }
-                    Button(role: .destructive) { confirmDelete = true } label: { Label(T("spots.delete"), systemImage: "trash") }
-                } label: {
-                    Image(systemName: "ellipsis.circle").accessibilityLabel(T("a11y.more"))
-                }
-            }
-        }
-        .confirmationDialog(T("spots.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("spots.delete"), role: .destructive, action: delete)
-        } message: { Text(T("spots.delete.message")) }
-        .confirmationDialog(T("resolve.title"), isPresented: $confirmResolve, titleVisibility: .visible) {
-            Button(T("step.resolve.cta"), action: resolve)
-        } message: { Text(T("resolve.message")) }
-        .sheet(isPresented: $showMeasure) {
-            MeasureSheet { width, height in
-                spot.latest?.setMeasured(widthCm: width, heightCm: height)
-                Haptics.success()
-                persist()
-            }
-            .presentationDetents([.medium])
-        }
-        .fullScreenCover(item: $drawOn) { check in DrawOnCheck(check: check) }
-        .sheet(isPresented: $showCause) {
-            CauseCheckView(spot: spot) { persist() }
-        }
-        .sheet(isPresented: $showLetter) {
-            LetterView(spot: spot) { spot.landlordNotifiedAt = .now; persist() }
-        }
-        .sheet(isPresented: $showAir) { AirView(closes: true) }
-        .sheet(isPresented: $showGuide) { RemovalGuideView(analysis: spot.latestAnalysis) }
-        .onAppear {
-            selected = spot.latest
-            if start == "pdf" { showLetter = true }
-            // Nur für Bildschirmfotos (`-openSheet cause|guide|letter|pdf`).
-            if let sheet = ScreenshotSupport.openSheet {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-                    switch sheet {
-                    case "cause": showCause = true
-                    case "guide": showGuide = true
-                    case "letter", "pdf": showLetter = true
-                    default: break
-                    }
-                }
-            }
         }
     }
 
@@ -335,7 +369,7 @@ struct SpotDetailView: View {
 
     /// Wieder öffnen heißt auch: wieder ein Kontrollfoto planen.
     private func reopen() {
-        spot.resolvedAt = nil
+        spot.reopen()
         let days = spot.latestAnalysis.map { Rules.recheckDays($0, sensitive: AppRecipe.isSensitive) } ?? 7
         spot.nextCheckAt = Calendar.current.date(byAdding: .day, value: days, to: .now)
         persist()
@@ -355,6 +389,14 @@ struct SpotDetailView: View {
         Achievements.evaluate(spots: all, readings: readings, badges: badges)
     }
 
+    private func deletePhoto() {
+        guard let check = selected else { return }
+        selected = nil
+        spot.remove(check, from: context)
+        persist()
+        selected = spot.latest
+    }
+
     private func delete() {
         reminders.cancel(spot: spot.id)
         // Erst schließen, dann löschen: Sonst zeichnet sich diese Seite noch einmal mit einer gelöschten Stelle.
@@ -367,16 +409,63 @@ struct SpotDetailView: View {
     }
 }
 
-/// Anleitung zum Entfernen einer kleinen Fläche (aus dem letzten Befund).
-struct RemovalGuideView: View {
+/// Raum und Namen einer Stelle ändern.
+struct EditSpotSheet: View {
     @Environment(\.dismiss) private var dismiss
-    let analysis: MoldAnalysis?
+    let spot: Spot
+    let onSave: () -> Void
+    @State private var room: Room
+    @State private var label: String
+
+    init(spot: Spot, onSave: @escaping () -> Void) {
+        self.spot = spot
+        self.onSave = onSave
+        _room = State(initialValue: spot.room)
+        _label = State(initialValue: spot.label)
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    if let analysis, AppRecipe.mayRemoveSelf(analysis) {
+                    ReportLabel(text: T("save.room"))
+                    RoomGrid(room: $room)
+                    ReportLabel(text: T("save.label"))
+                    TextField(T("save.label.placeholder"), text: $label)
+                        .font(Style.text())
+                        .softCard(padding: 14)
+                }
+                .padding(Style.gutter)
+            }
+            .wandBackground()
+            .navigationTitle(T("spot.edit"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.save")) {
+                        spot.roomRaw = room.rawValue
+                        spot.label = label.trimmingCharacters(in: .whitespacesAndNewlines)
+                        onSave()
+                        dismiss()
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Anleitung zum Entfernen einer kleinen Fläche (aus dem letzten Befund).
+struct RemovalGuideView: View {
+    @Environment(\.dismiss) private var dismiss
+    let analysis: MoldAnalysis?
+    var earlier: [MoldAnalysis] = []
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    if let analysis, AppRecipe.mayRemoveSelf(analysis, earlier: earlier) {
                         RemovalSteps(removal: analysis.removal)
                     } else {
                         Text(AppRecipe.householdKnown ? T("guide.none") : T("guide.unknownHousehold")).font(Style.text()).foregroundStyle(Style.ink)

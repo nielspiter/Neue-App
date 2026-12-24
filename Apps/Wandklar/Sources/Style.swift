@@ -107,6 +107,8 @@ struct PageTitle: View {
     var body: some View {
         Text(text)
             .font(.system(.largeTitle, weight: .semibold))
+            // Größer bricht iOS lange Wörter mitten im Wort um.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .foregroundStyle(Style.ink)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -183,11 +185,12 @@ struct ChalkPrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(.headline, weight: .semibold))
-            .foregroundStyle(Style.card)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .foregroundStyle(isEnabled ? Style.card : Style.mute)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: 56)
             .padding(.horizontal, 20)
-            .background(Style.ink.opacity(isEnabled ? 1 : 0.3), in: Capsule())
+            .background(isEnabled ? Style.ink : Style.soft, in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
             .contentShape(Capsule())
     }
@@ -200,12 +203,13 @@ struct ChalkOutlineButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(.subheadline, weight: .semibold))
-            .foregroundStyle(Style.ink)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .foregroundStyle(isEnabled ? Style.ink : Style.mute)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: 48)
             .padding(.horizontal, 14)
             .background(Style.soft, in: Capsule())
-            .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : 0.4)
+            .opacity(configuration.isPressed ? 0.6 : 1)
             .contentShape(Capsule())
     }
 }
@@ -218,7 +222,45 @@ extension ButtonStyle where Self == ChalkOutlineButtonStyle {
     static var chalkOutline: ChalkOutlineButtonStyle { ChalkOutlineButtonStyle() }
 }
 
+/// Nebeneinander; bei sehr großer Schrift untereinander, damit keine Wörter zerbrechen.
+struct AdaptiveRow<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var spacing: CGFloat = 8
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: spacing) { content() }
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: spacing) { content() }
+        }
+    }
+}
+
+/// Zeichnet neu, sobald ein neuer Tag beginnt oder die App zurückkommt („heute“, „fällig“, Lüftzeiten).
+private struct NewDayRefresh: ViewModifier {
+    @Environment(\.scenePhase) private var scenePhase
+    let action: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: scenePhase) { _, phase in if phase == .active { action() } }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in action() }
+    }
+}
+
 extension View {
+    /// `action` läuft bei Tageswechsel und Rückkehr in die App.
+    func onNewDay(_ action: @escaping () -> Void) -> some View { modifier(NewDayRefresh(action: action)) }
+
+    /// Deckt beim Rollen den Bereich unter Uhr und Akku ab, damit kein Text darunter hindurchläuft.
+    func statusBarShield() -> some View {
+        overlay(alignment: .top) {
+            Color.clear.frame(height: 1).background(Style.paper, ignoresSafeAreaEdges: .top).accessibilityHidden(true)
+        }
+    }
+
     /// Kühler hellgrauer Grund (im Dunkelmodus echtes Dunkel).
     func wandBackground() -> some View {
         background(Style.paper.ignoresSafeArea())

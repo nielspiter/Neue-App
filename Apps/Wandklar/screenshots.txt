@@ -18,6 +18,8 @@
 5d-schritte-schutz -shotStage 2 -seedDemo YES -seedHousehold none -startTab spots -openSpot YES -openSheet guide
 5e-maengelanzeige -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet letter
 5f-maengelanzeige-pdf -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet pdf
+5g-stelle-umbenennen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet edit
+5h-nachmessen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet measure
 6-lueften -shotStage 2 -seedDemo YES -startTab air -shotNotifications on
 6b-lueften-mitteilungen-aus -shotStage 2 -seedDemo YES -startTab air -shotNotifications off
 6c-lueften-unten -shotStage 2 -seedDemo YES -startTab air -shotNotifications on -shotScroll bottom
@@ -35,10 +37,16 @@
 10b-stelle-groesste-schrift -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10c-befund-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10d-profil-groesste-schrift -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10e-lueften-groesste-schrift -shotStage 2 -seedDemo YES -startTab air -shotNotifications on -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10f-ursachen-groesste-schrift -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet cause -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-start-franzoesisch -shotStage 2 -seedDemo YES -wandklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR -shotNotifications on
+11b-lueften-franzoesisch -shotStage 2 -seedDemo YES -startTab air -wandklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR -shotNotifications on
+11c-start-polnisch -shotStage 2 -seedDemo YES -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL -shotNotifications on
+11d-stelle-polnisch -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL -shotNotifications on
 dark
 9-start-dunkel -shotStage 2 -seedDemo YES -startTab home -shotNotifications on
 9b-befund-dunkel -shotStage 2 -seedDemo YES -shotScan YES
 9c-stelle-dunkel -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bathroom -shotNotifications on
 9d-profil-dunkel -shotStage 2 -seedDemo YES -startTab profile -shotNotifications on
 9e-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+9f-lueften-dunkel -shotStage 2 -seedDemo YES -startTab air -shotNotifications on

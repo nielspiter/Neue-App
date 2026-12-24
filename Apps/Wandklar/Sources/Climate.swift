@@ -43,6 +43,9 @@ enum Climate {
             < absoluteHumidity(temperature: insideTemperature, humidity: insideHumidity) * 0.9
     }
 
+    /// Luft im Raum ändert sich über den Tag. Für „jetzt“ zählt nur ein Messwert von heute.
+    static func isCurrent(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> Bool { calendar.isDate(date, inSameDayAs: now) }
+
     /// Antwort auf „Bringt Lüften jetzt etwas?“ erst, wenn beide Außenwerte eingetragen sind (nie aus angenommenen Werten).
     static func outsideAnswer(insideTemperature: Double, insideHumidity: Double,
                               outsideTemperature: Int?, outsideHumidity: Int?) -> Bool? {
@@ -104,14 +107,13 @@ struct AiringPlan: Equatable {
         return AiringPlan(hours: hours, minutes: minutes(month: month))
     }
 
-    /// Kalt: kurz und kräftig. Warm: länger, weil der Luftaustausch langsamer ist.
+    /// Kalt: kurz und kräftig. Warm: länger, weil der Luftaustausch langsamer ist (Umweltbundesamt: Winter etwa 5, Sommer 10 bis 20 Minuten).
     static func minutes(month: Int) -> Int {
         switch month {
         case 12, 1, 2: return 5
         case 3, 11: return 10
         case 4, 10: return 15
-        case 5, 9: return 20
-        default: return 25
+        default: return 20
         }
     }
 

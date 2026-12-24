@@ -19,6 +19,7 @@ enum LocalData {
         let hadLanguage = AppLanguage.selected(defaults: defaults) != nil
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(prefix) { defaults.removeObject(forKey: key) }
         if hadLanguage { defaults.removeObject(forKey: "AppleLanguages") }
+        if defaults === UserDefaults.standard { AppLanguage.applyToCore() }
         DefectPDF.removeFiles()
     }
 }

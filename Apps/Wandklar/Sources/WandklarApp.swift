@@ -18,7 +18,9 @@ struct WandklarApp: App {
         // Liegen gebliebene PDFs (Name, Adresse) nach einem Absturz entfernen.
         DefectPDF.removeFiles()
         UNUserNotificationCenter.current().delegate = NotificationTap.shared
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        let services = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo)
+        AppLanguage.applyToCore()
+        _core = State(initialValue: services)
     }
 
     var body: some Scene {
@@ -37,6 +39,11 @@ struct WandklarApp: App {
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLanguage.locale)
             .id(language)
+            .onChange(of: language) { _, _ in
+                // Diese beiden halten fertige Texte; der Rest liest die Sprache beim Zeichnen.
+                core.paywall = AppRecipe.paywall
+                badges = BadgeStore(badges: AppRecipe.badges)
+            }
         }
         .modelContainer(for: [Spot.self, SpotCheck.self, ClimateReading.self])
     }

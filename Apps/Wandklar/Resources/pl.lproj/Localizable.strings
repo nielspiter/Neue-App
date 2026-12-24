@@ -219,7 +219,7 @@
 "climate.elevated" = "Podwyższona";
 "climate.elevated.d" = "Trochę za wilgotno, zwłaszcza w zimnych narożnikach. Wietrz częściej.";
 "climate.high" = "Za wilgotno";
-"climate.high.d" = "Ryzyko pleśni. Przewietrz teraz i nie susz prania w domu.";
+"climate.high.d" = "Od tego poziomu pleśń rośnie łatwiej. Wietrz, gdy na zewnątrz będzie bardziej sucho, i nie susz prania w domu.";
 "letter.title" = "Zgłoszenie usterki";
 "letter.intro.sub" = "Gotowy tekst dla twojego wynajmującego. Dostosuj go, dopisz imię, nazwisko i adres i wyślij listem lub e-mailem. Dołącz zdjęcia z historii.";
 "letter.deadline" = "Termin";
@@ -231,7 +231,7 @@
 "letter.subject" = "Temat: Zgłoszenie usterki z powodu wilgoci i podejrzenia pleśni";
 "letter.greeting" = "Szanowni Państwo,";
 "letter.intro" = "niniejszym zgłaszam usterkę w moim mieszkaniu. Dotyczy: %@.";
-"letter.seen" = "Po raz pierwszy zauważyłem/-am to miejsce %1$@ i od tego czasu fotografowałem/-am je (liczba zdjęć: %2$@).";
+"letter.seen" = "Pierwsze z moich zdjęć tego miejsca (łącznie %2$@) pochodzi z dnia %1$@.";
 "letter.size" = "Na podstawie moich zdjęć dotknięta powierzchnia wynosi w przybliżeniu %@ (szacunkowo, nie zmierzone).";
 "letter.trend.growing" = "Na moich zdjęciach z %1$@ i %2$@ miejsce wygląda na większe niż na początku.";
 "letter.request" = "Proszę o zlecenie sprawdzenia przyczyny i usunięcie usterki do %@.";
@@ -304,7 +304,7 @@
 "air.outside.temp" = "Na zewnątrz";
 "air.outside.humidity" = "Wilgotność na zewnątrz";
 "air.outside.yes" = "Tak: powietrze na zewnątrz jest suchsze. Wietrzenie teraz obniży wilgotność.";
-"air.outside.no" = "Raczej nie: powietrze na zewnątrz jest teraz podobnie wilgotne. Przewietrz później lub trochę ogrzej.";
+"air.outside.no" = "Nie: powietrze na zewnątrz nie jest teraz suchsze. Przewietrz później lub trochę ogrzej.";
 "result.missing.retake" = "Zrób ponownie z tym zdjęciem";
 "ask.title" = "Zadaj pytanie";
 "ask.send" = "Wyślij pytanie";
@@ -351,14 +351,14 @@
 "scan.tip.scale" = "Aby poznać prawdziwy rozmiar: połóż miarkę lub monetę obok miejsca.";
 "lang.title" = "Język";
 "lang.system" = "Jak w iPhonie";
-"lang.footer" = "Działa od razu. Aparat, strona subskrypcji i odpowiedzi AI zmienią się przy następnym uruchomieniu aplikacji.";
+"lang.footer" = "Działa od razu, także w odpowiedziach AI.";
 "a11y.expanded" = "rozwinięte";
 "a11y.collapsed" = "zwinięte";
 "trend.word.unknown" = "dopiero jedno zdjęcie";
 "trend.word.growing" = "wydaje się większe";
 "trend.word.stable" = "bez zmian";
 "trend.word.shrinking" = "wydaje się mniejsze";
-"trend.word.gone" = "już niewidoczne";
+"trend.word.gone" = "nie widać na zdjęciu";
 "trend.word.notComparable" = "bez porównania";
 "tab.new" = "Nowe miejsce";
 "home.head.growing.one" = "Jedno miejsce wygląda na większe.";
@@ -366,7 +366,7 @@
 "home.head.watching.one" = "Jedno miejsce pod obserwacją.";
 "home.head.watching" = "Pod obserwacją: %@.";
 "home.head.none" = "Brak otwartych miejsc.";
-"home.due.line" = "%@: dziś czas na zdjęcie kontrolne.";
+"home.due.line" = "%@: pora na zdjęcie kontrolne.";
 "home.due.button" = "Zrób zdjęcie kontrolne";
 "home.due.none" = "Dziś nie ma zdjęcia kontrolnego.";
 "home.allDone" = "Wszystkie miejsca są załatwione.";
@@ -388,7 +388,7 @@
 "spots.trend.growing" = "Wydaje się większe niż %@";
 "spots.trend.shrinking" = "Wydaje się mniejsze niż %@";
 "spots.trend.stable" = "Wydaje się takie samo jak %@";
-"spots.trend.gone" = "Widoczne %@, teraz już nie";
+"spots.trend.gone" = "Widoczne %@, na nowym zdjęciu już nie";
 "spots.recheck" = "Zdjęcie kontrolne";
 "spots.pdf.short" = "PDF dla właściciela";
 "spots.details" = "Wszystkie zdjęcia, przyczyny i plan";
@@ -397,9 +397,9 @@
 "air.band.allDone" = "Dziś wszystko wywietrzone";
 "air.band.slots" = "Pory wietrzenia dziś: %@";
 "air.why" = "Dlaczego to działa";
-"air.why.1" = "Okno szeroko otwarte, 5 do 10 minut. Uchylone prawie nic nie daje.";
+"air.why.1" = "Okno szeroko otwarte: zimą 5 do 10 minut, latem 10 do 20. Uchylone wietrzy znacznie dłużej i wychładza ściany.";
 "air.why.2" = "Wietrz zaraz po prysznicu i gotowaniu, drzwi zamknięte.";
-"air.why.3" = "Odsuń meble 5 do 10 cm od ścian zewnętrznych.";
+"air.why.3" = "Odsuń meble około 10 cm od ścian zewnętrznych.";
 "common.ok" = "OK";
 "common.on" = "Włączone";
 "common.off" = "Wyłączone";
@@ -466,10 +466,30 @@
 "profile.subscription" = "Subskrypcja i pomoc";
 "profile.data.row" = "Prywatność i usuwanie";
 "profile.limits.text" = "Murento widzi tylko zdjęcie: nie rodzaj pleśni ani to, co za ścianą. To nie ekspertyza ani porada lekarska.";
-"lang.restart" = "Zamknij i ponownie otwórz aplikację, aby wszystkie strony były w nowym języku.";
+"lang.restart" = "Zamknij aplikację i otwórz ją ponownie. Wtedy znów użyje języka iPhone'a.";
 "urg.observe.line" = "Obserwuj · zrób kolejne zdjęcie";
 "urg.act_soon.line" = "Działaj wkrótce · najbliższe dni";
 "urg.act_now.line" = "Działaj teraz · nie czekaj";
+
+"letter.seen.one" = "Moje zdjęcie tego miejsca pochodzi z dnia %@.";
+"letter.subject.other" = "Temat: Zgłoszenie usterki w mieszkaniu";
+"letter.rebuild" = "Utwórz tekst od nowa";
+"letter.rebuild.message" = "Twoje zmiany w tekście zostaną utracone. Imię, nazwisko i adres pozostaną.";
+"spots.gone.note" = "To nie znaczy, że problem zniknął: zdjęcie pokazuje tylko powierzchnię. Sprawdzaj dalej, aż przyczyna zostanie usunięta.";
+"air.why.cellar" = "Latem wietrz piwnicę tylko nocą lub wcześnie rano. Inaczej ciepłe powietrze wniesie wilgoć.";
+"air.now.old" = "Ostatni pomiar w środku jest z dnia %@. Zmierz jeszcze raz, żeby wynik był prawidłowy.";
+"air.readings" = "Wszystkie pomiary";
+"air.readings.delete" = "Usuń pomiar";
+"result.pro.earlier" = "Na wcześniejszym zdjęciu to miejsce wyglądało na sprawę dla fachowców. Samo nowe zdjęcie tego nie zmienia.";
+"guide.material" = "Zaatakowaną tapetę i fugi silikonowe trzeba wymienić. Wycieranie pomaga tam tylko na jakiś czas.";
+"result.discard.title" = "Zamknąć bez zapisywania?";
+"result.discard.message" = "Zdjęcie, obrys i ocena przepadną.";
+"result.discard" = "Odrzuć";
+"spot.edit" = "Zmień pomieszczenie i nazwę";
+"spot.photo.delete" = "Usuń wybrane zdjęcie";
+"spot.photo.delete.title" = "Usunąć zdjęcie z dnia %@?";
+"spot.photo.delete.message" = "Zdjęcie, obrys i ocena z tego dnia przepadną. Pozostałe zdjęcia zostaną.";
+"measure.placeholder" = "w cm";
 
 /* Texte des Kerns im Wortlaut dieser App */
 "core.consent.title" = "Jak oceniane jest Twoje zdjęcie";
@@ -488,11 +508,6 @@
 "core.error.consentMissing" = "Bez Twojej zgody żadne zdjęcie nie zostanie wysłane. Zgódź się na analizę, aby kontynuować.";
 "core.disclaimer.medical" = "Wszystkie wartości są szacunkowe i nie stanowią porady medycznej. W sprawach zdrowia skontaktuj się z lekarzem.";
 "core.paywall.unavailable" = "Nie udało się teraz wczytać subskrypcji. Sprawdź połączenie z internetem.";
-"core.trial.reminder.detail" = "Wyślemy Ci powiadomienie, że okres próbny wkrótce się kończy.";
-"core.trial.reminder.detail.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy Ci, że okres próbny wkrótce się kończy.";
-"core.trial.notification" = "Twój bezpłatny okres próbny kończy się jutro. Jeśli chcesz kontynuować, nie musisz nic robić.";
-"core.paywall.trialNote" = "W dniu %d wyślemy Ci powiadomienie, zanim skończy się bezpłatny okres próbny.";
-"core.paywall.trialNote.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy Ci w dniu %d, zanim skończy się bezpłatny okres próbny.";
 "core.paywall.calm.free" = "Bez subskrypcji zostaje Ci bezpłatnych analiz: %d.";
 "core.consent.fine" = "Bez Twojej zgody żadne zdjęcie nie zostanie wysłane.";
 "core.consent.who.lead" = "Nie zapisujemy Twojego zdjęcia. %@ może krótko przechowywać zapytania, aby wykrywać nadużycia.";
