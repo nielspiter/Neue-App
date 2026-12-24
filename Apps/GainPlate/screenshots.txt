@@ -860,3 +860,18 @@ kalorama-44-oft-um-diese-zeit -shotStage 2 -seedDemo YES -newSurface YES -surfac
 kalorama-45-ueber-dem-ziel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotMeals over
 kalorama-46-viele-mahlzeiten -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotMeals many
 kalorama-47-heute-danach -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+# GP-0372 (24.12.): größte Schrift auf den Hauptseiten, Bezahlseite, Suche und „Weitere Wege“ dunkel.
+kalorama-48-heute-groesste -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+kalorama-49-eintragen-groesste -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+kalorama-50-ergebnis-groesste -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+kalorama-51-fortschritt-groesste -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab progress -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+kalorama-52-profil-groesste -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+kalorama-53-bezahlseite-groesste -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+kalorama-54-mahlzeiten-groesste -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab meals -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+kalorama-55-abo -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow subscription
+dark
+kalorama-56-bezahlseite-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES
+kalorama-57-speisekarte-packung-text-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotMoreWays YES
+kalorama-58-profil-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile
+kalorama-59-mahlzeiten-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab meals
+light

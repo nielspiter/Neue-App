@@ -29,7 +29,7 @@ struct YesterdayCheckCard: View {
                             .fixedSize(horizontal: false, vertical: true)
                         Text(T("yesterday.hint"))
                             .font(GPText.caption.font)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 10) {
                             Button(T("yesterday.yes")) { answer(day, complete: true) }

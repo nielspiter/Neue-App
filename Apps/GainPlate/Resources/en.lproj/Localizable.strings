@@ -3054,7 +3054,6 @@
 "pay5.free.long" = "Diary, logging by hand, search, barcode, label, your own numbers and dishes, weight, history, goals, reminders, export, backup and deleting. Estimates by photo or text come with the trial and with Premium.";
 "pay5.free.note" = "Diary, search, barcode, weight and export always stay free.";
 "pay5.headline" = "Log with less effort, plan better";
-"pay5.sub" = "Diary, logging by hand, barcode and weight are always free";
 "pay5.b.estimates" = "Estimate food by photo or text: up to %1$d a day in the trial, about %2$d with a subscription";
 "pay5.b.weekplan" = "Week plan with shopping list and fixed meals";
 "pay5.b.weekly" = "Weekly check that adjusts your goal to the scale";
@@ -5844,7 +5843,7 @@
 
 /* GP-0357: Sprache in der App wählen (Inhaber 14.12.2026) */
 "gp357.language.system" = "Same as iPhone";
-"gp357.language.hint" = "Chooses the app language. It applies at once and stays on this iPhone only. The subscription page and camera follow the next time you open the app.";
+"gp357.language.hint" = "Chooses the app language. It applies at once and stays on this iPhone only.";
 
 /* GP-0370: Kalorama Nr. 22 (Teller, Geplantes, Eintragen, Ergebnis, Wochenplan, Erinnerungen) */
 "gp370.plate.left" = "kcal remaining";
@@ -5884,3 +5883,7 @@
 "gp371.recipes.filter" = "Filter";
 "gp371.recipe.line" = "%1$@ kcal · %2$d min";
 "gp371.profile.goal" = "My goal";
+
+/* GP-0372 */
+"gp372.pay.perMonth" = "%@ a month";
+"gp372.restore.unreachable" = "The App Store can’t be reached right now, so we can’t tell yet whether there is a purchase. Please try again later.";

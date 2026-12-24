@@ -61,13 +61,13 @@ struct WelcomeStartView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(T("own4.start.purpose"))
                     .font(.body)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 // D234: ruhige Vorführung, nur neue Oberfläche und Stufe 2.
                 if WelcomeDemo.isOn(defaults: .standard) { WelcomeDemoView() }
                 Text(GainPrivacy.sentence)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     showDataSheet = true
@@ -92,7 +92,7 @@ struct WelcomeStartView: View {
                         Text(T("own4.start.restore")).font(.body.weight(.semibold))
                         Text(T("own4.start.restore.d"))
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.surfaceSecondary)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -216,7 +216,7 @@ struct BackupImportFlow: View {
             if let error {
                 Label(error, systemImage: "exclamationmark.circle")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         } footer: {
@@ -233,7 +233,7 @@ struct BackupImportFlow: View {
             if let error {
                 Label(error, systemImage: "exclamationmark.circle")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Button(T("own4.restore.other")) {
@@ -290,7 +290,7 @@ struct BackupImportFlow: View {
         Section {
             Text(T("own4.restore.purchases"))
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         if let error {
@@ -331,7 +331,7 @@ struct BackupImportFlow: View {
                 .disabled(restoringPurchases)
             }
             if let purchasesNote {
-                Text(purchasesNote).font(.footnote).foregroundStyle(.secondary)
+                Text(purchasesNote).font(.footnote).foregroundStyle(Color.surfaceSecondary)
             }
         }
     }
@@ -402,9 +402,9 @@ struct BackupImportFlow: View {
     private func restorePurchases() {
         restoringPurchases = true
         Task { @MainActor in
-            let ok: Bool = await core.purchases.restore()
+            let outcome: Purchases.RestoreOutcome = await core.purchases.restorePurchases()
             restoringPurchases = false
-            purchasesNote = ok ? T("own4.restore.purchases.ok") : T("own4.restore.purchases.none")
+            purchasesNote = Z2RestoreNote.key(outcome).map { T($0) }
         }
     }
 
@@ -443,14 +443,14 @@ struct RestoreNoticeRow: View {
         if let text = RestoreNotice.text(done: done, lastDay: lastDay) {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "checkmark.circle")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(text).font(.subheadline.weight(.semibold))
                         .fixedSize(horizontal: false, vertical: true)
                     Text(T("own4.restore.purchases"))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 8)

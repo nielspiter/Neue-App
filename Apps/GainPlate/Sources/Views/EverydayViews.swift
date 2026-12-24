@@ -25,14 +25,14 @@ struct WaterCard: View {
                     let ml: Int = EverydayRules.milliliters(glasses: glasses, glassMl: glassMl)
                     HStack(alignment: .firstTextBaseline) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(T("alltag.water.today")).font(.caption).foregroundStyle(.secondary)
+                            Text(T("alltag.water.today")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                             Text(T("alltag.water.glasses", glasses))
                                 .font(theme.font(.title2, weight: .bold)).monospacedDigit()
-                            Text(T("alltag.water.ml", ml)).font(.caption).foregroundStyle(.secondary)
+                            Text(T("alltag.water.ml", ml)).font(.caption).foregroundStyle(Color.surfaceSecondary)
                         }
                         Spacer()
                         if showsGoal {
-                            Text(T("alltag.water.goal", goal)).font(.subheadline).foregroundStyle(.secondary)
+                            Text(T("alltag.water.goal", goal)).font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                         }
                     }
                     HStack(spacing: 10) {
@@ -85,9 +85,9 @@ struct WaterTodayRow: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("alltag.water.title")).font(.subheadline.weight(.semibold))
                         if EverydayRules.showsWaterGoal(stored: goalOn, state) {
-                            Text(T("alltag.water.ofGoal", glasses, goal)).font(.caption).foregroundStyle(.secondary)
+                            Text(T("alltag.water.ofGoal", glasses, goal)).font(.caption).foregroundStyle(Color.surfaceSecondary)
                         } else {
-                            Text(T("alltag.water.glasses", glasses)).font(.caption).foregroundStyle(.secondary)
+                            Text(T("alltag.water.glasses", glasses)).font(.caption).foregroundStyle(Color.surfaceSecondary)
                         }
                     }
                     Spacer()
@@ -125,19 +125,19 @@ struct ManualStepsCard: View {
                 let state: GateState = GateState.current(plan: planStore.plan)
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(T("bodyx.steps.today")).font(.caption).foregroundStyle(.secondary)
+                        Text(T("bodyx.steps.today")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                         Text(Double(today).whole).font(theme.font(.title2, weight: .bold)).monospacedDigit()
                     }
                     Spacer()
                     if let avg = HealthMerge.averageSteps(week) {
                         VStack(alignment: .trailing, spacing: 2) {
-                            Text(T("bodyx.steps.avg")).font(.caption).foregroundStyle(.secondary)
+                            Text(T("bodyx.steps.avg")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                             Text(((avg / 10).rounded() * 10).whole).font(.headline).monospacedDigit()
                         }
                     }
                 }
                 if EverydayRules.showsStepGoal(stored: goalOn, state) {
-                    Text(T("alltag.steps.goal", goal)).font(.subheadline).foregroundStyle(.secondary)
+                    Text(T("alltag.steps.goal", goal)).font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                 }
                 HStack(spacing: 10) {
                     TextField(T("alltag.steps.placeholder"), value: $input, format: .number)
@@ -149,7 +149,7 @@ struct ManualStepsCard: View {
                         .tint(theme.accent)
                         .disabled(input == nil)
                 }
-                Text(T("alltag.steps.note")).font(.caption).foregroundStyle(.secondary)
+                Text(T("alltag.steps.note")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -210,7 +210,7 @@ struct EverydaySettingsCard: View {
                         }
                     }
                 }
-                Text(T("alltag.settings.note")).font(.caption).foregroundStyle(.secondary)
+                Text(T("alltag.settings.note")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

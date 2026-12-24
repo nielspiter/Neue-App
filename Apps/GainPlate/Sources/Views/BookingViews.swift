@@ -26,7 +26,7 @@ struct BookingHeader: View {
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: draft.mode == .pick ? "calendar.badge.clock" : "calendar")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.surfaceSecondary)
                         Text(draft.headerText(slots: slots))
                             .font(.subheadline.weight(.semibold))
                             .lineLimit(1)
@@ -34,7 +34,7 @@ struct BookingHeader: View {
                         if !draft.isFixed {
                             Image(systemName: "chevron.down")
                                 .font(.caption.weight(.bold))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.surfaceSecondary)
                         }
                         Spacer(minLength: 0)
                     }
@@ -194,13 +194,13 @@ struct CameraOffSheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 Image(systemName: "camera.badge.ellipsis")
                     .font(.system(size: 40))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .accessibilityHidden(true)
                 Text(T("book4.cam.title"))
                     .font(.title3.weight(.semibold))
                 Text(forScanner ? T("book4.cam.scanner.body") : T("book4.cam.body"))
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     dismiss()
@@ -255,13 +255,13 @@ struct PhotoLimitSheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 Image(systemName: "hand.raised")
                     .font(.system(size: 40))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .accessibilityHidden(true)
                 Text(T("book4.limit.title"))
                     .font(.title3.weight(.semibold))
                 Text(T("book4.limit.body"))
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     dismiss()
@@ -386,10 +386,10 @@ struct DayStatusSheet: View {
     private func reason(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Label(T("book4.status.nothingEaten"), systemImage: DayStatus.nothingEaten.symbol)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
             Text(text)
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -437,7 +437,7 @@ struct DayEditSheet: View {
                             Label(T("book4.tag.dish"), systemImage: "book.closed")
                             Text(T("book4.tag.dish.d"))
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.surfaceSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -463,7 +463,7 @@ struct DayEditSheet: View {
                 Label(title, systemImage: symbol).foregroundStyle(.primary)
                 Text(detail)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -498,17 +498,17 @@ struct PlannedOccurrenceRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: "calendar.badge.clock")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .accessibilityHidden(true)
                 Text(T("book4.planned.row", item.name))
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
                 if item.repeatsWeekly {
                     Image(systemName: "repeat")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .accessibilityLabel(T("book4.plan.weekly"))
                 }
                 Button(action: onEdit) {
@@ -522,10 +522,10 @@ struct PlannedOccurrenceRow: View {
             }
             Text(detailText(item))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
             Text(stateText(state))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 1)
                 .overlay(Capsule().strokeBorder(Color.secondary.opacity(0.4), lineWidth: 0.5))
@@ -648,7 +648,7 @@ struct PlanMealEditor: View {
                             Text(T("book4.plan.day"))
                             Text(day.formatted(.dateTime.weekday(.wide)))
                                 .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.surfaceSecondary)
                         }
                     }
                     Picker(T("book4.target.slot"), selection: $slotID) {
@@ -671,7 +671,7 @@ struct PlanMealEditor: View {
                                 if BookingProtection.showsNumbers(plan: planStore.plan) {
                                     Text(content.makeMeal(at: day).kcalText)
                                         .font(.caption.monospacedDigit())
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(Color.surfaceSecondary)
                                 }
                             }
                             Spacer()
@@ -842,7 +842,7 @@ struct FixedMealsView: View {
             }
             Section {
                 if upcoming.isEmpty {
-                    Text(T("book4.fest.empty")).foregroundStyle(.secondary)
+                    Text(T("book4.fest.empty")).foregroundStyle(Color.surfaceSecondary)
                 }
                 ForEach(upcoming) { occurrence in
                     occurrenceButton(occurrence, slots: slots)
@@ -869,7 +869,7 @@ struct FixedMealsView: View {
                 Text(occurrence.item.name).foregroundStyle(.primary)
                 Text(occurrenceLine(occurrence, slots: slots))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                 if marked {
                     Text(T("astra2.fest.saved")).font(.caption.weight(.semibold))
                 }
@@ -1018,7 +1018,7 @@ struct DiaryCalendarSheet: View {
         // GP-0150 (D303): sieben Spalten passen bei den größten Schriften nicht; in Stufe 2 wird das Raster gedeckelt (Vorlesetext je Tag bleibt).
         return LazyVGrid(columns: columns, spacing: 6) {
             ForEach(Array(symbols.enumerated()), id: \.offset) { _, symbol in
-                Text(symbol).font(.caption2).foregroundStyle(.secondary)
+                Text(symbol).font(.caption2).foregroundStyle(Color.surfaceSecondary)
             }
             ForEach(Array(days.enumerated()), id: \.offset) { _, entry in
                 if let date = entry {
@@ -1061,7 +1061,7 @@ struct DiaryCalendarSheet: View {
                     HStack(spacing: 3) {
                         Circle().fill(Color.secondary).frame(width: 4, height: 4)
                             .opacity(info.planDays.contains(key) ? 1 : 0)
-                        Image(systemName: "scalemass.fill").font(.system(size: 7)).foregroundStyle(.secondary)
+                        Image(systemName: "scalemass.fill").font(.system(size: 7)).foregroundStyle(Color.surfaceSecondary)
                             .opacity(info.weighDays.contains(key) ? 1 : 0)
                     }
                 }
@@ -1092,7 +1092,7 @@ struct DiaryCalendarSheet: View {
             HStack(alignment: .top, spacing: 8) {
                 Circle().fill(theme.accent).frame(width: 8, height: 8).padding(.top, 5).accessibilityHidden(true)
                 Text(T("z2.month.legend"))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .font(.caption)
@@ -1112,7 +1112,7 @@ struct DiaryCalendarSheet: View {
             }
             Label(T("book4.kal.weighed"), systemImage: "scalemass.fill")
             Text(T("book4.kal.legend.d"))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .font(.caption)
@@ -1137,19 +1137,19 @@ struct DiaryCalendarSheet: View {
                             if !isFuture {
                                 Label(info.status(for: key).title, systemImage: info.status(for: key).symbol)
                                     .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.surfaceSecondary)
                             }
                         }
                         Spacer()
                         if info.planDays.contains(key) {
-                            Text(T("book4.kal.planned")).font(.caption2).foregroundStyle(.secondary)
+                            Text(T("book4.kal.planned")).font(.caption2).foregroundStyle(Color.surfaceSecondary)
                         }
                         if info.weighDays.contains(key) {
-                            Image(systemName: "scalemass.fill").font(.caption2).foregroundStyle(.secondary)
+                            Image(systemName: "scalemass.fill").font(.caption2).foregroundStyle(Color.surfaceSecondary)
                                 .accessibilityLabel(T("book4.kal.weighed"))
                         }
                         if showsNumbers, let text = info.kcalText(for: key) {
-                            Text(text).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                            Text(text).font(.subheadline.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                         }
                     }
                     .contentShape(Rectangle())
@@ -1222,7 +1222,7 @@ struct MealSlotsSettings: View {
                             in: 0...23) {
                         Text(T("book4.slots.from", DiaryTimeline.date(on: .now, hour: slot.startHour).formatted(date: .omitted, time: .shortened)))
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.surfaceSecondary)
                     }
                 }
                 .swipeActions {

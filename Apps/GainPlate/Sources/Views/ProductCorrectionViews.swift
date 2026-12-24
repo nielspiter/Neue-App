@@ -74,7 +74,7 @@ struct ProductCorrectionEditor: View {
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 90)
-            Text(unit).foregroundStyle(.secondary)
+            Text(unit).foregroundStyle(Color.surfaceSecondary)
         }
     }
 }

@@ -24,7 +24,7 @@ struct MealUndoOverlay: View {
             if let pending = undo.pending {
                 HStack(spacing: 10) {
                     Image(systemName: pending.kind == .saved ? "checkmark.circle.fill" : "trash")
-                        .foregroundStyle(pending.kind == .saved ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(pending.kind == .saved ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.surfaceSecondary))
                         .accessibilityHidden(true)
                     Text(pending.text)
                         .font(.footnote.weight(.semibold))
@@ -42,7 +42,7 @@ struct MealUndoOverlay: View {
                             Text(T("book4.undo.show")).font(.footnote.weight(.semibold))
                                 .frame(minHeight: 44)
                         }
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                     }
                     Button {
                         Haptics.tap()

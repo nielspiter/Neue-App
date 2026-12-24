@@ -98,7 +98,7 @@ struct MealWhenAmountSection: View {
                     Text(T("g26.amount"))
                     Spacer()
                     if estimate {
-                        Text(T("gp2.ca")).foregroundStyle(.secondary)
+                        Text(T("gp2.ca")).foregroundStyle(Color.surfaceSecondary)
                     }
                     TextField(ApproxDisplay.amountField(current, estimate: estimate).oneDecimal, value: $grams,
                               format: .number.precision(.fractionLength(0...1)))
@@ -106,7 +106,7 @@ struct MealWhenAmountSection: View {
                         .multilineTextAlignment(.trailing)
                         .frame(width: 90)
                         .onSubmit(applyGrams)
-                    Text(meal.name.contains(" ml)") ? "ml" : "g").foregroundStyle(.secondary)
+                    Text(meal.name.contains(" ml)") ? "ml" : "g").foregroundStyle(Color.surfaceSecondary)
                 }
                 Button(T("g26.amount.apply"), action: applyGrams)
                     .disabled(!canApply(current: current))
@@ -162,14 +162,14 @@ struct OtherAmountSection: View {
                 factorRow
                 Text(T("detail.amount.footer"))
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("astra2.amount.other"))
                     Text(T("astra2.amount.other.d"))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -188,7 +188,7 @@ struct OtherAmountSection: View {
             Text(T("g26.amount"))
             Spacer()
             if estimate {
-                Text(T("gp2.ca")).foregroundStyle(.secondary)
+                Text(T("gp2.ca")).foregroundStyle(Color.surfaceSecondary)
             }
             TextField(ApproxDisplay.amountField(current, estimate: estimate).oneDecimal, value: $grams,
                       format: .number.precision(.fractionLength(0...1)))
@@ -196,7 +196,7 @@ struct OtherAmountSection: View {
                 .multilineTextAlignment(.trailing)
                 .frame(width: 90)
                 .focused($gramsFocused)
-            Text(meal.name.contains(" ml)") ? "ml" : "g").foregroundStyle(.secondary)
+            Text(meal.name.contains(" ml)") ? "ml" : "g").foregroundStyle(Color.surfaceSecondary)
         }
     }
 

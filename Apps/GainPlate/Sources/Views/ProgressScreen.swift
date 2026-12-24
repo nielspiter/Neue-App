@@ -75,7 +75,7 @@ struct ProgressScreen: View {
                                 PurposeRow(title: area.title, purpose: area.purpose, systemImage: area.systemImage)
                                 Text(area.contents)
                                     .font(GPText.caption.font)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.surfaceSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                                     .padding(.leading, 38)
                             }
@@ -215,7 +215,7 @@ struct WeightEntrySheet: View {
         VStack(spacing: 18) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 44))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .accessibilityHidden(true)
             Text(T("prot4.weigh.saved", date.formatted(date: .abbreviated, time: .omitted)))
                 .font(GPText.section.font)
@@ -223,7 +223,7 @@ struct WeightEntrySheet: View {
                 .fixedSize(horizontal: false, vertical: true)
             Text(T("prot4.weigh.saved.d"))
                 .font(GPText.caption.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
@@ -254,7 +254,7 @@ struct WeightEntrySheet: View {
                             .font(.system(size: 60, weight: .bold, design: theme.fontDesign))
                             .monospacedDigit()
                             .contentTransition(.numericText(value: kg))
-                        Text(Units.massSymbol).font(theme.font(.title2, weight: .semibold)).foregroundStyle(.secondary)
+                        Text(Units.massSymbol).font(theme.font(.title2, weight: .semibold)).foregroundStyle(Color.surfaceSecondary)
                     }
                     HStack(spacing: 18) {
                         stepper("minus", -0.1)
@@ -267,7 +267,7 @@ struct WeightEntrySheet: View {
                     // Wochentag und „vorgestern“ direkt am Datum (Urteil Aufgaben-1, Aufgabe c).
                     Text(TaskDays.chosenText(date))
                         .font(GPText.caption.font)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // GP-0355 (H29): Foto zur Wiegung, freiwillig, nur bei einer neuen Wiegung und nie im Schutzfall.
@@ -275,7 +275,7 @@ struct WeightEntrySheet: View {
                     Z2WeightPhotoField(jpeg: $photoJPEG)
                 }
                 if HealthReader.isAvailable { healthButton }
-                Text(T("weight.hint")).font(GPText.caption.font).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text(T("weight.hint")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary).multilineTextAlignment(.center)
                 Spacer()
                 if saveFailed { Z2SaveFailedCard { saveWeight() } }
                 Button(T("common.save")) { saveWeight() }
@@ -328,7 +328,7 @@ struct WeightEntrySheet: View {
             .buttonStyle(.bordered).tint(Color.primary)
             .disabled(readingHealth)
             if let healthNote {
-                Text(healthNote).font(GPText.caption.font).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text(healthNote).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary).multilineTextAlignment(.center)
             }
         }
     }

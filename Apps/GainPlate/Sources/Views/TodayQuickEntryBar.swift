@@ -65,9 +65,9 @@ struct TodayQuickEntryBar: View {
             start = .search
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").foregroundStyle(Color.surfaceSecondary)
                     .accessibilityHidden(true)
-                Text(day == nil ? T("entry.placeholder") : T("g25.search.placeholder")).foregroundStyle(.secondary)
+                Text(day == nil ? T("entry.placeholder") : T("g25.search.placeholder")).foregroundStyle(Color.surfaceSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)

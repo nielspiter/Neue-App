@@ -32,7 +32,7 @@ struct ExerciseDiarySection: View {
                 Section {
                     Label(T("p4.rollover.diary", Int(Rollover.extra(on: day, plan: plan))), systemImage: "arrow.uturn.forward")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                 }
             }
             Section {
@@ -85,7 +85,7 @@ struct ExerciseRow: View {
         HStack(spacing: 12) {
             Image(systemName: entry.kindValue.symbol)
                 .frame(width: 28)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.kindValue.title)
                 HStack(spacing: 6) {
@@ -98,13 +98,13 @@ struct ExerciseRow: View {
                     }
                 }
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
             }
             Spacer()
             if showsKcal && entry.kcal > 0 {
                 Text(T("p4.ex.kcal", Int(entry.kcal.rounded())))
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .monospacedDigit()
             }
         }
@@ -224,16 +224,16 @@ struct RolloverCard: View {
                     .tint(theme.accent)
                     .disabled(!Rollover.allowed(plan: plan))
                     Text(T("p4.rollover.detail", Int(Rollover.cap)))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     if plan.isLosing {
                         Text(T("p4.rollover.lose"))
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     } else if enabled {
                         let today = Rollover.extra(on: .now, plan: plan)
                         Text(today > 0 ? T("p4.rollover.today", Int(today)) : T("p4.rollover.rules"))
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }

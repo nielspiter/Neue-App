@@ -93,7 +93,7 @@ struct NutrientOverviewView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(T("nutrx.purpose"))
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 scopeBar
                 coverageCard(entries)
@@ -113,7 +113,7 @@ struct NutrientOverviewView: View {
                         .padding(.horizontal, 4)
                     Text(showsTargets ? T("nutrx.footer") : T("nutrx.footer.protected"))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -189,26 +189,26 @@ struct NutrientOverviewView: View {
                 Label(T("nutrx.coverage.title"), systemImage: "checklist")
                     .font(theme.font(.headline, weight: .semibold))
                 if c.totalEntries == 0 {
-                    Text(T("nutrx.coverage.empty")).font(.subheadline).foregroundStyle(.secondary)
+                    Text(T("nutrx.coverage.empty")).font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                 } else {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text("\(c.knownEntries)")
                             .font(theme.font(.title, weight: .bold))
                             .monospacedDigit()
                         Text(T("nutrx.coverage.of", c.totalEntries))
-                            .font(.subheadline).foregroundStyle(.secondary)
+                            .font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                     }
                     ShareBar(share: c.kcalShare, tint: GPData.neutral)
                     Text(NutrientText.kcalShare(c.kcalShare))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     if let reached {
                         Text(T("nutrx.coverage.targets", reached.reached, reached.with))
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     }
                 }
                 Text(T("nutrx.coverage.why"))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -336,7 +336,7 @@ struct NutrientOverviewView: View {
                         }
                         if total.isKnown {
                             Text(NutrientText.coverage(known: total.knownEntries, total: total.totalEntries))
-                                .font(.caption2).foregroundStyle(.secondary)
+                                .font(.caption2).foregroundStyle(Color.surfaceSecondary)
                         }
                     }
                     Spacer(minLength: 8)
@@ -348,7 +348,7 @@ struct NutrientOverviewView: View {
                             .monospacedDigit()
                         if let line = NutrientDisplay.targetText(target, unit: spec.unit, showsTargets: showsTargets) {
                             Text(line)
-                                .font(.caption2).foregroundStyle(.secondary)
+                                .font(.caption2).foregroundStyle(Color.surfaceSecondary)
                         }
                     }
                     Image(systemName: "chevron.right")
@@ -386,7 +386,7 @@ struct NutrientOverviewView: View {
                     .font(nested ? .subheadline : .body)
                     .foregroundStyle(nested ? .secondary : .primary)
                 if let sub {
-                    Text(sub).font(.caption2).foregroundStyle(.secondary)
+                    Text(sub).font(.caption2).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -417,7 +417,7 @@ struct NutrientOverviewView: View {
                     cardTitle(T("nutrx.parts.kcal"))
                     DayPartBars(parts: parts, tint: GPData.neutral)
                     Text(T("nutrx.parts.note"))
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -497,7 +497,7 @@ struct DayPartBars: View {
                     ShareBar(share: share, tint: tint.opacity(0.8))
                     Text("\((share * 100).rounded().whole) %")
                         .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .frame(width: 44, alignment: .trailing)
                 }
                 .accessibilityElement(children: .combine)
@@ -542,14 +542,14 @@ struct NutrientDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(T("nutrx.detail.purpose"))
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 header(spec, avg: avg, total: total, start: start, today: today)
                 Card(padding: GPSpace.outer) {
                     Group {
                         if points.isEmpty {
                             Text(T("nutrx.detail.empty"))
-                                .font(.subheadline).foregroundStyle(.secondary)
+                                .font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                                 .multilineTextAlignment(.center)
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                         } else {
@@ -585,16 +585,16 @@ struct NutrientDetailView: View {
     private func header(_ spec: NutrientSpec, avg: (value: Double, days: Int), total: NutrientTotal, start: Date, today: Date) -> some View {
         let last = Calendar.current.date(byAdding: .day, value: -1, to: today) ?? today
         return VStack(alignment: .leading, spacing: 4) {
-            Text(T("nutrx.detail.average")).font(.caption).foregroundStyle(.secondary)
+            Text(T("nutrx.detail.average")).font(.caption).foregroundStyle(Color.surfaceSecondary)
             Text(avg.days > 0 ? NutrientCatalog.format(avg.value, spec.unit) : InsightFormat.dash())
                 .font(theme.font(.title, weight: .bold))
                 .monospacedDigit()
-            Text(InsightFormat.dates(start, last)).font(.footnote).foregroundStyle(.secondary)
+            Text(InsightFormat.dates(start, last)).font(.footnote).foregroundStyle(Color.surfaceSecondary)
             Text(avg.days == 0 ? T("nutrx.detail.noDays") : (avg.days == 1 ? T("nutrx.detail.days.one") : T("nutrx.detail.days", avg.days)))
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(Color.surfaceSecondary)
             if total.totalEntries > 0 {
                 Text(NutrientText.coverage(known: total.knownEntries, total: total.totalEntries) + " · " + NutrientText.kcalShare(total.kcalShare))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -634,18 +634,18 @@ struct NutrientDetailView: View {
         HStack(spacing: 16) {
             HStack(spacing: 6) {
                 LegendSwatch(kind: .bar, color: GPData.neutral)
-                Text(T("nutrx.legend.known")).font(.caption).foregroundStyle(.secondary)
+                Text(T("nutrx.legend.known")).font(.caption).foregroundStyle(Color.surfaceSecondary)
             }
             if target?.low != nil {
                 HStack(spacing: 6) {
                     LegendSwatch(kind: .dashed, color: .secondary)
-                    Text(T("nutrx.legend.min")).font(.caption).foregroundStyle(.secondary)
+                    Text(T("nutrx.legend.min")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                 }
             }
             if target?.high != nil {
                 HStack(spacing: 6) {
                     LegendSwatch(kind: .dashed, color: Color(uiColor: .systemRed).opacity(0.8))
-                    Text(T("nutrx.legend.max")).font(.caption).foregroundStyle(.secondary)
+                    Text(T("nutrx.legend.max")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                 }
             }
             Spacer(minLength: 0)
@@ -668,11 +668,11 @@ struct NutrientDetailView: View {
                 Text(target.map { NutrientTargets.text($0, unit: spec.unit) } ?? T("nutrx.target.none"))
                     .font(.subheadline)
                 Text(T("nutrx.target.note"))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let last = history.first {
                     Text(T("nutrx.target.since", last.date.formatted(date: .abbreviated, time: .omitted)))
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(Color.surfaceSecondary)
                 }
                 // „Frühere Ziele“ → Zielverlauf, vorgefiltert auf diesen Nährstoff (93; D-41).
                 NavigationLink {
@@ -695,7 +695,7 @@ struct NutrientDetailView: View {
         )) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("nutrx.pin.title")).font(.subheadline)
-                Text(T("nutrx.pin.sub")).font(.caption).foregroundStyle(.secondary)
+                Text(T("nutrx.pin.sub")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -722,7 +722,7 @@ struct NutrientDetailView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("nutrx.sources.title")).font(theme.font(.headline, weight: .semibold))
                 if sources.isEmpty {
-                    Text(T("nutrx.sources.empty")).font(.subheadline).foregroundStyle(.secondary)
+                    Text(T("nutrx.sources.empty")).font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     let top = sources.first?.value ?? 1
@@ -737,14 +737,14 @@ struct NutrientDetailView: View {
                             HStack(spacing: 8) {
                                 ShareBar(share: top > 0 ? source.value / top : 0, tint: GPData.neutral.opacity(0.6))
                                 Text(T("nutrx.sources.count", source.count))
-                                    .font(.caption2).foregroundStyle(.secondary)
+                                    .font(.caption2).foregroundStyle(Color.surfaceSecondary)
                                     .fixedSize()
                             }
                         }
                         .accessibilityElement(children: .combine)
                     }
                     Text(T("nutrx.sources.note"))
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -866,7 +866,7 @@ struct NutrientTargetEditor: View {
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 100)
-            Text(unit.symbol).foregroundStyle(.secondary)
+            Text(unit.symbol).foregroundStyle(Color.surfaceSecondary)
         }
     }
 }
@@ -893,7 +893,7 @@ struct DiaryNutrientLink: View {
             HStack(spacing: 8) {
                 Image(systemName: "leaf")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(T("nutrx.diary.title"))
                         .font(.caption.weight(.semibold))
@@ -901,7 +901,7 @@ struct DiaryNutrientLink: View {
                     Text(known.isEmpty ? NutrientText.coverage(known: coverage.knownEntries, total: coverage.totalEntries)
                                        : known.joined(separator: " · "))
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
@@ -941,14 +941,14 @@ struct NutrientInsightCard: View {
                         .foregroundStyle(.tertiary)
                 }
                 Text(T("nutrx.card.purpose"))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Divider()
                 HStack(alignment: .top, spacing: 12) {
                     ForEach(Array(pins), id: \.key) { spec in
                         let avg = NutrientMath.dailyAverage(spec.key, entries: entries)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(NutrientCatalog.title(spec)).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                            Text(NutrientCatalog.title(spec)).font(.caption2).foregroundStyle(Color.surfaceSecondary).lineLimit(1)
                             Text(avg.days > 0 ? NutrientCatalog.format(avg.value, spec.unit) : InsightFormat.dash())
                                 .font(.subheadline.weight(.semibold)).monospacedDigit()
                                 .lineLimit(1).minimumScaleFactor(0.7)
@@ -957,7 +957,7 @@ struct NutrientInsightCard: View {
                     }
                 }
                 Text(T("insight.period.week") + " · " + NutrientText.coverage(known: coverage.knownEntries, total: coverage.totalEntries))
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(.caption2).foregroundStyle(Color.surfaceSecondary)
             }
         }
         .contentShape(Rectangle())
@@ -975,7 +975,7 @@ struct MealNutrientsSection: View {
         Section {
             if micros.isEmpty {
                 Text(T("nutrx.meal.none"))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 ForEach(NutrientCatalog.all.filter { micros[$0.key] != nil }, id: \.key) { spec in
@@ -983,7 +983,7 @@ struct MealNutrientsSection: View {
                         Text(NutrientCatalog.title(spec))
                         Spacer()
                         Text(NutrientCatalog.format(micros[spec.key] ?? 0, spec.unit))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.surfaceSecondary)
                             .monospacedDigit()
                     }
                     .font(.subheadline)

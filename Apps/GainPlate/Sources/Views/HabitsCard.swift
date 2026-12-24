@@ -38,7 +38,7 @@ struct HabitsCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title).font(theme.font(.subheadline, weight: .semibold))
-                    Text(T("habits.last30")).font(.caption).foregroundStyle(.secondary)
+                    Text(T("habits.last30")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                 }
                 LazyVGrid(columns: Array(repeating: GridItem(.fixed(10), spacing: 3), count: 10), alignment: .leading, spacing: 3) {
                     ForEach(Array(cells.enumerated()), id: \.offset) { index, filled in
@@ -55,7 +55,7 @@ struct HabitsCard: View {
                     }
                 }
                 .accessibilityHidden(true)
-                Text(T("habits.thisWeek", week)).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                Text(T("habits.thisWeek", week)).font(.footnote.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
             }
         }
         .accessibilityElement(children: .combine)

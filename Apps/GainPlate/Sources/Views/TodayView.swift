@@ -430,14 +430,14 @@ struct TodayView: View {
             } label: {
                 HStack(spacing: GPSpace.row) {
                     Image(systemName: "checkmark.circle")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(MealSlot(date: last.date).title + " · " + last.name)
                             .font(GPText.section.font)
                             .foregroundStyle(.primary)
                             .lineLimit(2)
-                        Text(T("prot4.last.check")).font(GPText.caption.font).foregroundStyle(.secondary)
+                        Text(T("prot4.last.check")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     }
                     Spacer(minLength: 8)
                     Image(systemName: "chevron.right")
@@ -577,7 +577,7 @@ struct MealRow: View {
                         .foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(meal.date.formatted(date: .omitted, time: .shortened))
-                        .font(GPText.caption.font).foregroundStyle(.secondary)
+                        .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     OriginLabel(meal: meal)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -609,7 +609,7 @@ struct MealThumb: View {
             } else {
                 ZStack {
                     Color(uiColor: .tertiarySystemFill)
-                    Image(systemName: "fork.knife").foregroundStyle(.secondary)
+                    Image(systemName: "fork.knife").foregroundStyle(Color.surfaceSecondary)
                 }
             }
         }

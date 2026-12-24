@@ -83,17 +83,17 @@ struct InsightDetailView: View {
         // Gewählte Einheit (kg/lb, kcal/kJ), gerechnet bleibt metrisch.
         let (value, unit) = Units.split(value: rawValue, unit: rawUnit)
         return VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.caption).foregroundStyle(.secondary)
+            Text(label).font(.caption).foregroundStyle(Color.surfaceSecondary)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(value)
                     .font(theme.font(.title, weight: .bold))
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                if !unit.isEmpty { Text(unit).font(.subheadline).foregroundStyle(.secondary) }
+                if !unit.isEmpty { Text(unit).font(.subheadline).foregroundStyle(Color.surfaceSecondary) }
             }
             ForEach(Array(lines.filter { !$0.isEmpty }.enumerated()), id: \.offset) { _, line in
-                Text(line).font(.footnote).foregroundStyle(.secondary)
+                Text(line).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -123,7 +123,7 @@ struct InsightDetailView: View {
                         } else {
                             Label(T("gx.sel.hint"), systemImage: "hand.tap")
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.surfaceSecondary)
                         }
                     }
                     .frame(minHeight: 22)
@@ -164,7 +164,7 @@ struct InsightDetailView: View {
     }
 
     private func emptyChart(_ text: String) -> some View {
-        Text(text).font(.subheadline).foregroundStyle(.secondary)
+        Text(text).font(.subheadline).foregroundStyle(Color.surfaceSecondary)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -178,7 +178,7 @@ struct InsightDetailView: View {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 HStack(spacing: 6) {
                     item.1
-                    Text(item.0).font(.caption).foregroundStyle(.secondary)
+                    Text(item.0).font(.caption).foregroundStyle(Color.surfaceSecondary)
                 }
             }
             Spacer(minLength: 0)
@@ -281,7 +281,7 @@ struct InsightDetailView: View {
         legend(legendItems(color: color, target: plan != nil, band: plan != nil && nutrient.band(target: 1) != nil))
         if avg.hasEstimates || nutrient == .kcal {
             Text(T("insight.note.estimates"))
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -358,7 +358,7 @@ struct InsightDetailView: View {
                 (T("insight.legend.trend"), LegendSwatch(kind: .line, color: GPData.weight))])
         if let since = data.settings.dataSince {
             Text(T("gx.exp.basisNote", since.formatted(.dateTime.day().month(.abbreviated).year())))
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         Button { showWeight = true } label: {
@@ -455,7 +455,7 @@ struct InsightDetailView: View {
                         .font(theme.font(.headline, weight: .semibold))
                     Text(goalWeekLine(latest))
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Chart {
                         RuleMark(y: .value(T("insight.legend.goal"), 100.0))
@@ -475,7 +475,7 @@ struct InsightDetailView: View {
                     .accessibilityValue(goalWeekLine(latest))
                     Text(T("p5.goalWeeks.note"))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -540,7 +540,7 @@ struct InsightDetailView: View {
         legend([(T("insight.legend.expRange"), LegendSwatch(kind: .band, color: GPNutrient.kcal.color)),
                 (T("insight.legend.expMid"), LegendSwatch(kind: .line, color: GPNutrient.kcal.color))])
         Label(T("insight.exp.how"), systemImage: "function")
-            .font(.caption).foregroundStyle(.secondary)
+            .font(.caption).foregroundStyle(Color.surfaceSecondary)
             .fixedSize(horizontal: false, vertical: true)
         settingsLink
     }
@@ -651,14 +651,14 @@ struct InsightDetailView: View {
                 ForEach(rows, id: \.days) { row in
                     HStack(alignment: .firstTextBaseline) {
                         Text(T("insight.balance.days", row.days))
-                            .font(.subheadline).foregroundStyle(.secondary)
+                            .font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                             .frame(width: 70, alignment: .leading)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(InsightFormat.verdict(row.verdict, goals: versusGoals))
                                 .font(.subheadline.weight(.semibold))
                                 .fixedSize(horizontal: false, vertical: true)
                             if row.loggedDays > 0 {
-                                Text(InsightFormat.basis(row.loggedDays)).font(.caption).foregroundStyle(.secondary)
+                                Text(InsightFormat.basis(row.loggedDays)).font(.caption).foregroundStyle(Color.surfaceSecondary)
                             }
                         }
                         Spacer(minLength: 0)
@@ -666,7 +666,7 @@ struct InsightDetailView: View {
                     .accessibilityElement(children: .combine)
                 }
                 Text(balanceNote(e))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

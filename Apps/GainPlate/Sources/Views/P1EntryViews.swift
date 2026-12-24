@@ -23,7 +23,7 @@ struct P1FavoriteAmountButton: View {
                 if isSaved {
                     Label(T("p1.fav.saved", meal.name), systemImage: "star.fill")
                         .font(GPText.body.font)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                 } else if FavoriteAmounts.canAdd(meal, factor: factor, favoriteKeys: keys) {
                     Button {
                         EntryService(context: context).addFavorite(from: meal)

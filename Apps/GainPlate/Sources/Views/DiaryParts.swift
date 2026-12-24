@@ -63,11 +63,11 @@ struct DiaryDayStrip: View {
                 if DiaryPlanning.isFutureDay(selectedDay) {
                     Text(T("plan3.futureDay"))
                         .font(GPText.caption.font)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                 } else if calendar.isDate(selectedDay, inSameDayAs: today) {
                     Text(T("diary.today"))
                         .font(GPText.caption.font)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -121,7 +121,7 @@ struct DiaryDayStrip: View {
             VStack(spacing: 3) {
                 Text(day.formatted(.dateTime.weekday(.abbreviated)))
                     .font(GPText.caption.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                 Text(day.formatted(.dateTime.day()))
                     .font(.subheadline.weight(isToday ? .bold : .semibold))
                     .monospacedDigit()
@@ -199,7 +199,7 @@ struct DiaryDayStrip: View {
             if let line = restLine(eaten: eaten) {
                 Text(line)
                     .font(GPText.caption.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             // Weg zur Nährstoff-Übersicht dieses Tags, mit den angehefteten Nährstoffen.
@@ -226,7 +226,7 @@ struct DiaryDayStrip: View {
             }()
             Label(text, systemImage: "calendar.badge.clock")
                 .font(GPText.caption.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -235,7 +235,7 @@ struct DiaryDayStrip: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(GPText.caption.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .lineLimit(1)
             Text(target.map { "\(eaten) / \($0.whole)" } ?? eaten)
                 .font(GPText.caption.font)
@@ -394,7 +394,7 @@ struct DiaryTimelineView: View {
                 Text(T("diary.hourSum", kcalShown, proteinShown))
                     .font(GPText.caption.font)
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
             }
         }
         .frame(minHeight: 36)
@@ -411,7 +411,7 @@ struct DiaryTimelineView: View {
             if meal.isDaySummary {
                 Image(systemName: meal.isFastingDay ? "moon" : "sum")
                     .font(.title3)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .frame(width: 36, height: 36)
             } else if showThumbs {
                 MealThumb(data: meal.photo, size: 36)
@@ -423,7 +423,7 @@ struct DiaryTimelineView: View {
                 if showTimestamps && !meal.isDaySummary {
                     Text(meal.date.formatted(date: .omitted, time: .shortened))
                         .font(GPText.caption.font)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                 }
                 if showOrigin { OriginLabel(meal: meal) }
                 if !selecting && !meal.isDaySummary && DiaryMove.suggestsYesterday(meal.date) {
@@ -803,7 +803,7 @@ struct DaySummarySheet: View {
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 90)
-            Text(unit).foregroundStyle(.secondary)
+            Text(unit).foregroundStyle(Color.surfaceSecondary)
         }
     }
 

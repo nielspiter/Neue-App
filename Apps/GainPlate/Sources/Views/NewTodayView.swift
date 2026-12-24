@@ -293,6 +293,8 @@ struct NewTodayView: View {
                 }
             }
             .listStyle(.plain)
+            // GP-0372: einzeilige Überschriften ohne die übliche Mindesthöhe von 44 pt; Knöpfe bringen ihre Höhe selbst mit.
+            .environment(\.defaultMinListRowHeight, 1)
             .scrollContentBackground(.hidden)
             .background(style.background.color)
             .surfaceStatusBarCover()

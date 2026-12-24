@@ -3,7 +3,7 @@ import SwiftUI
 /// GP-0357 (Inhaber 14.12.2026, SOLL.md 04:40): Sprache IN der App wählen. „Wie das iPhone“ (Standard) oder eine der
 /// 8 Sprachen DE, EN, FR, ES, IT, PT, NL, PL, jeweils im eigenen Namen. Umschalten wirkt sofort, ohne Neustart; die Wahl
 /// bleibt nur auf diesem Gerät (UserDefaults). Angeboten wird nur, was als `<sprache>.lproj` in der App liegt, damit nie
-/// eine halbe Sprache erscheint. Texte des Kerns (Bezahlseite, Fragebogen des Kerns) folgen bis zur Kern-Aufgabe dem iPhone.
+/// eine halbe Sprache erscheint. Texte des Kerns (Bezahlseite, Kamera, Fragebogen) wechseln mit (`CoreLanguage`).
 enum AppLanguage {
     static let defaultsKey = "gp.appLanguage"
     /// Reihenfolge in der Auswahl (Länderplanung: DACH, GB/IE, Süden, übriges Europa).
@@ -74,15 +74,22 @@ enum AppLanguage {
 /// Wurzel der App: zeichnet bei einem Sprachwechsel alles neu (`.id`) und gibt Datum/Zahlen in SwiftUI die Sprache mit.
 private struct AppLanguageRoot: ViewModifier {
     @AppStorage(AppLanguage.defaultsKey) private var code: String = ""
+    let onChange: @MainActor () -> Void
 
     func body(content: Content) -> some View {
+        // Vor dem Neuzeichnen: der Kern spricht dann schon die neue Sprache.
+        let _ = CoreLanguage.apply()
         content
             .id(code)
             .environment(\.locale, AppLanguage.locale)
+            .onChange(of: code) { _, _ in onChange() }
     }
 }
 
 extension View {
     /// GP-0357: am Einstieg der App anbringen (`GainPlateApp`).
-    func appLanguageRoot() -> some View { modifier(AppLanguageRoot()) }
+    /// `onChange`: was nach einem Wechsel neu gebildet werden muss (Texte der Bezahlseite).
+    func appLanguageRoot(onChange: @escaping @MainActor () -> Void = {}) -> some View {
+        modifier(AppLanguageRoot(onChange: onChange))
+    }
 }

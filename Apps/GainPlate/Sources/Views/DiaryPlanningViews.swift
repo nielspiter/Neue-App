@@ -29,14 +29,14 @@ struct PlannedBlock: View {
         VStack(alignment: .leading, spacing: 10) {
             Label(T("plan3.block.title"), systemImage: "calendar.badge.clock")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
             ForEach(items) { item in
                 PlannedEntryRow(item: item, onConfirm: onConfirm, onDelete: onDelete)
                 if item.id != items.last?.id { Divider() }
             }
             Text(T("plan3.block.hint"))
                 .font(GPText.caption.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
@@ -63,7 +63,7 @@ struct PlannedEntryRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.name)
                     .font(GPText.body.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
                     Text(item.date.formatted(date: .omitted, time: .shortened))
@@ -74,10 +74,10 @@ struct PlannedEntryRow: View {
                         .overlay(Capsule().strokeBorder(Color.secondary.opacity(0.4), lineWidth: 0.5))
                 }
                 .font(GPText.caption.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 Text(preview.kcalText)
                     .font(GPText.caption.font.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if state != .upcoming {
@@ -176,11 +176,11 @@ struct DiaryClipboardBar: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "doc.on.clipboard")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
             VStack(alignment: .leading, spacing: 1) {
                 Text(T("plan3.clip.title"))
                     .font(GPText.caption.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                 Text(label)
                     .font(GPText.section.font)
                     .lineLimit(1)
@@ -299,7 +299,7 @@ struct RepeatTodaySheet: View {
                             Text(meal.name).font(GPText.section.font)
                             Text(T("plan3.repeat.last", meal.date.formatted(.dateTime.weekday(.abbreviated).day().month().hour().minute())))
                                 .font(GPText.caption.font)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.surfaceSecondary)
                         }
                     }
                 } footer: {
@@ -415,7 +415,7 @@ struct DayNoteLine: View {
         Button(action: onEdit) {
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "note.text")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                 Text(text)
                     .foregroundStyle(.primary)
                     .multilineTextAlignment(.leading)
@@ -439,7 +439,7 @@ struct FutureDayBar: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 Image(systemName: "calendar.badge.clock")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                 Text(T("plan3.future.title"))
                     .font(GPText.section.font)
                 Spacer()
@@ -454,14 +454,14 @@ struct FutureDayBar: View {
                 HStack(alignment: .top, spacing: 8) {
                     Text(T("plan3.future.tip"))
                         .font(GPText.caption.font)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     Button { tipSeen = true } label: {
                         Image(systemName: "xmark").font(.caption.weight(.semibold)).frame(width: 28, height: 28)
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .accessibilityLabel(T("plan3.tip.dismiss"))
                 }
             }
@@ -479,13 +479,13 @@ struct DiaryTipCard: View {
         if !seen {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: "lightbulb")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T("plan3.tip.title"))
                         .font(.footnote.weight(.semibold))
                     Text(T("plan3.tip.body"))
                         .font(GPText.caption.font)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
@@ -493,7 +493,7 @@ struct DiaryTipCard: View {
                     Image(systemName: "xmark").font(.caption.weight(.semibold)).frame(width: 28, height: 28)
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .accessibilityLabel(T("plan3.tip.dismiss"))
             }
             .padding(.horizontal, 16)
@@ -541,24 +541,24 @@ struct DiaryLayoutSettings: View {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(Color.secondary.opacity(0.18))
                     .frame(width: 36, height: 36)
-                    .overlay(Image(systemName: "fork.knife").font(.caption).foregroundStyle(.secondary))
+                    .overlay(Image(systemName: "fork.knife").font(.caption).foregroundStyle(Color.surfaceSecondary))
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("plan3.layout.sample")).font(GPText.section.font)
-                Text(T("plan3.layout.sampleTime")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("plan3.layout.sampleTime")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 if showOrigin {
                     Label(T("origin.short.package"), systemImage: "barcode")
                         .font(GPText.caption.font)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 2) {
-                Text(Units.energyText(260)).font(GPText.body.font).foregroundStyle(.secondary).monospacedDigit()
+                Text(Units.energyText(260)).font(GPText.body.font).foregroundStyle(Color.surfaceSecondary).monospacedDigit()
                 if showProtein {
                     Text("24 g \(T("macro.proteinShort"))")
                         .font(GPText.caption.font)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .monospacedDigit()
                 }
             }

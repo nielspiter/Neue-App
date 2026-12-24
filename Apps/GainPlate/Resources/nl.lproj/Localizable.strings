@@ -3055,7 +3055,6 @@
 "pay5.free.long" = "Dagboek, handmatige invoer, zoeken, barcodes scannen, etiketten, eigen waarden en gerechten, gewicht, verloop, doelen, herinneringen, export, back-ups en gegevens wissen. Schatten via foto of tekst kan tijdens de proefperiode en met Premium.";
 "pay5.free.note" = "Dagboek, zoeken, barcode, gewicht en export blijven altijd gratis.";
 "pay5.headline" = "Makkelijker bijhouden, beter plannen";
-"pay5.sub" = "Je dagboek, handmatig invoeren, barcodes scannen en je gewicht bijhouden zijn altijd gratis";
 "pay5.b.estimates" = "Schatten via foto of tekst: tot %1$d per dag in de proefperiode, ongeveer %2$d met een abonnement";
 "pay5.b.weekplan" = "Weekmenu met boodschappenlijst en vaste maaltijden";
 "pay5.b.weekly" = "Wekelijkse check die je doel afstemt op je gewichtsverloop";
@@ -5845,7 +5844,7 @@
 
 /* GP-0357: Sprache in der App wählen (Inhaber 14.12.2026) */
 "gp357.language.system" = "Zelfde als iPhone";
-"gp357.language.hint" = "Kies de taal van de app. Je keuze gaat meteen in en geldt alleen op deze iPhone. De abonnementspagina en de camera volgen als je de app opnieuw opent.";
+"gp357.language.hint" = "Kies de taal van de app. Je keuze gaat meteen in en geldt alleen op deze iPhone.";
 
 /* GP-0370: Kalorama Nr. 22 (Teller, Geplantes, Eintragen, Ergebnis, Wochenplan, Erinnerungen) */
 "gp370.plate.left" = "kcal over";
@@ -5885,3 +5884,7 @@
 "gp371.recipes.filter" = "Filter";
 "gp371.recipe.line" = "%1$@ kcal · %2$d min";
 "gp371.profile.goal" = "Mijn doel";
+
+/* GP-0372 */
+"gp372.pay.perMonth" = "%@ per maand";
+"gp372.restore.unreachable" = "De App Store is nu niet bereikbaar. We weten dus nog niet of er een aankoop is. Probeer het later opnieuw.";

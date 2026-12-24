@@ -258,7 +258,7 @@ struct PlanMacroTile: View {
                 .minimumScaleFactor(0.7)
             Text(label)
                 .font(GPText.caption.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }

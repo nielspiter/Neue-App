@@ -274,7 +274,7 @@ struct QuickAddView: View {
                 .font(GPText.section.font)
             Text(T("rescue.body", date.formatted(date: .omitted, time: .shortened)))
                 .font(GPText.caption.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
                 withAnimation(.easeInOut(duration: 0.2)) { tab = .quick }
@@ -330,7 +330,7 @@ struct QuickAddView: View {
             }
             Text(tab.purpose)
                 .font(GPText.caption.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -509,7 +509,7 @@ struct MacroLine: View {
     var body: some View {
         Text(T("log.macros", kcal.whole, protein.whole, fat.whole, carbs.whole))
             .font(GPText.caption.font.monospacedDigit())
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.surfaceSecondary)
     }
 }
 
@@ -547,7 +547,7 @@ struct LoggedMealRow: View {
                     // Eine Schätzung bleibt eine Spanne, auch im Verlauf.
                     Text("\(meal.kcalText) · \(meal.proteinCompact) \(T("macro.proteinShort"))")
                         .font(GPText.caption.font.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                 } else {
                     MacroLine(kcal: meal.kcal, protein: meal.protein, fat: meal.fat, carbs: meal.carbs)
                 }
@@ -696,7 +696,7 @@ struct LogSearchTab: View {
     private var searchField: some View {
             Section {
                 HStack {
-                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    Image(systemName: "magnifyingglass").foregroundStyle(Color.surfaceSecondary)
                     TextField(T("food.placeholder"), text: $query)
                         .focused($searchFocused)
                         .submitLabel(.search)
@@ -743,7 +743,7 @@ struct LogSearchTab: View {
     }
 
     private func hint(_ text: String) -> some View {
-        Text(text).font(GPText.caption.font).foregroundStyle(.secondary)
+        Text(text).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
     }
 
     private func search() async {
@@ -791,7 +791,7 @@ struct ProductRow: View {
                         HStack(spacing: 6) {
                             Text(product.brand.isEmpty ? product.amountText(grams) : "\(product.brand) · \(product.amountText(grams))")
                                 .font(GPText.caption.font)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.surfaceSecondary)
                             NutriScoreBadge(grade: product.nutriScore)
                         }
                     }
@@ -857,12 +857,12 @@ struct LogScanTab: View {
                 camera
                 Text(mode == .barcode ? T("log.scan.barcodeHint") : T("label.hint"))
                     .font(GPText.caption.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Section {
                 HStack {
-                    Image(systemName: "keyboard").foregroundStyle(.secondary)
+                    Image(systemName: "keyboard").foregroundStyle(Color.surfaceSecondary)
                     TextField(T("log.code.placeholder"), text: $code)
                         .keyboardType(.numberPad)
                         .focused($codeFocused)
@@ -959,7 +959,7 @@ struct LogScanTab: View {
                     .font(GPText.section.font)
                 Text(T("book4.cam.scanner.body"))
                     .font(GPText.caption.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
                     Button(T("book4.cam.typeNumber")) { codeFocused = true }
@@ -1003,10 +1003,10 @@ struct LogScanTab: View {
             VStack(spacing: 10) {
                 Image(systemName: mode == .barcode ? "barcode.viewfinder" : "text.viewfinder")
                     .font(.largeTitle)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                 Text(T("log.scan.unavailable"))
                     .font(GPText.caption.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity, minHeight: 180)
@@ -1014,7 +1014,7 @@ struct LogScanTab: View {
     }
 
     private func hint(_ text: String) -> some View {
-        Text(text).font(GPText.caption.font).foregroundStyle(.secondary)
+        Text(text).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
     }
 
     private func lookup(_ raw: String) async {
@@ -1074,11 +1074,9 @@ struct LogAITab: View {
             Section {
                 Button(action: onPhoto) {
                     Label(T("log.ai.photo"), systemImage: "camera.fill")
-                        .font(GPText.section.font)
-                        .frame(maxWidth: .infinity, minHeight: 48)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(theme.accent)
+                // GP-0372: derselbe Hauptknopf wie überall (vorher Pillenform mit blauem Zeichen auf Blau).
+                .surfacePrimaryButton()
                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                 VStack(alignment: .leading, spacing: 6) {
                     tip("viewfinder", T("log.ai.tip1"))
@@ -1101,6 +1099,7 @@ struct LogAITab: View {
                 addEstimate(analysis, text: text)
             }
         }
+        .surfaceFormBackground()
     }
 
     /// Text- oder Link-Schätzung als Eintrag mit Spanne (angezeigt eine Zahl mit „ca.“).
@@ -1118,9 +1117,9 @@ struct LogAITab: View {
 
     private func tip(_ symbol: String, _ text: String) -> some View {
         Label {
-            Text(text).font(GPText.caption.font).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(text).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary).fixedSize(horizontal: false, vertical: true)
         } icon: {
-            Image(systemName: symbol).font(.footnote).foregroundStyle(.secondary)
+            Image(systemName: symbol).font(.footnote).foregroundStyle(Color.surfaceSecondary)
         }
     }
 }
@@ -1187,7 +1186,7 @@ struct LogQuickTab: View {
                         HStack {
                             Text(preset.0)
                             Spacer()
-                            Text(Units.energyText(preset.1) + " · \(preset.2.whole) g").foregroundStyle(.secondary).font(GPText.body.font)
+                            Text(Units.energyText(preset.1) + " · \(preset.2.whole) g").foregroundStyle(Color.surfaceSecondary).font(GPText.body.font)
                         }
                     }
                     .foregroundStyle(.primary)
@@ -1204,7 +1203,7 @@ struct LogQuickTab: View {
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 90)
-            Text(unit).foregroundStyle(.secondary)
+            Text(unit).foregroundStyle(Color.surfaceSecondary)
         }
     }
 }
@@ -1221,7 +1220,7 @@ struct FavoriteChip: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(favorite.name).font(GPText.section.font).lineLimit(1)
                 Text("\(favorite.kcalText) · \(favorite.proteinCompact) \(T("macro.proteinShort"))")
-                    .font(GPText.caption.font.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+                    .font(GPText.caption.font.monospacedDigit()).foregroundStyle(Color.surfaceSecondary).lineLimit(1)
             }
             .frame(maxWidth: 200, alignment: .leading)
             .padding(.horizontal, 12)
@@ -1304,13 +1303,13 @@ struct LogLibraryTab: View {
         Form {
             Section {
                 HStack {
-                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    Image(systemName: "magnifyingglass").foregroundStyle(Color.surfaceSecondary)
                     TextField(T("lib7.search.placeholder"), text: $query).autocorrectionDisabled()
                     if searching {
                         Button {
                             query = ""
                         } label: {
-                            Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                            Image(systemName: "xmark.circle.fill").foregroundStyle(Color.surfaceSecondary)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(T("common.close"))
@@ -1367,7 +1366,7 @@ struct LogLibraryTab: View {
     private var favoritesSection: some View {
         Section {
             if favorites.isEmpty {
-                Text(T("log.lib.favorites.empty")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("log.lib.favorites.empty")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
             }
             ForEach(ordered) { favorite in
                 favoriteRow(favorite)
@@ -1385,7 +1384,7 @@ struct LogLibraryTab: View {
                 Text(favorite.name).lineLimit(2)
                 Text("\(favorite.kcalText) · \(favorite.proteinCompact) \(T("macro.proteinShort"))")
                     .font(GPText.caption.font.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
             }
             Spacer(minLength: 4)
             QuickPlusButton(label: favorite.name) { portion = FavoriteTap.portion(for: favorite, date: date) }
@@ -1398,7 +1397,7 @@ struct LogLibraryTab: View {
     private var foodsSections: some View {
         Section {
             if foods.isEmpty {
-                Text(T("lib7.foods.empty")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("lib7.foods.empty")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
             }
             ForEach(foods) { food in foodRow(food) }
         } header: {
@@ -1408,7 +1407,7 @@ struct LogLibraryTab: View {
         }
         Section {
             if loggedFoods.isEmpty {
-                Text(T("log.lib.foods.empty")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("log.lib.foods.empty")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
             }
             ForEach(loggedFoods) { meal in loggedRow(meal) }
         } header: {
@@ -1461,7 +1460,7 @@ struct LogLibraryTab: View {
     private var dishesSection: some View {
         Section {
             if dishes.isEmpty {
-                Text(T("dish.empty")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("dish.empty")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
             }
             ForEach(dishes) { dish in dishRow(dish) }
         } header: {
@@ -1506,7 +1505,7 @@ struct LogLibraryTab: View {
         let logged = loggedFoods
         if favs.isEmpty && ownFoods.isEmpty && ownDishes.isEmpty && logged.isEmpty {
             Section {
-                Text(T("lib7.search.none")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("lib7.search.none")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
             }
         }
         if !favs.isEmpty {

@@ -23,13 +23,13 @@ struct Z2PaceCard: View {
                                                paceKgPerWeek: preview.pace)
         Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: style.spacing.m) {
-                Text(T("gx.goal.pace")).font(GPText.section.font).foregroundStyle(.secondary)
+                Text(T("gx.goal.pace")).font(GPText.section.font).foregroundStyle(Color.surfaceSecondary)
                 HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
                     Text(Z2Pace.paceText(preview.pace))
                         .font(theme.font(.largeTitle, weight: .bold))
                         .monospacedDigit()
                         .contentTransition(.numericText(value: preview.pace))
-                    Text(T("gx.goal.pace.unit")).font(.title3).foregroundStyle(.secondary)
+                    Text(T("gx.goal.pace.unit")).font(.title3).foregroundStyle(Color.surfaceSecondary)
                 }
                 // Der Schieber sagt Wert und Einheit selbst an („0,25 Kilogramm je Woche“); die Zahl nicht doppelt vorlesen.
                 .accessibilityHidden(true)
@@ -38,7 +38,7 @@ struct Z2PaceCard: View {
                     .disabled(!Z2TargetRange.sliderMovable(limits))
                 Text(T("gx.goal.pace.recommended", Z2Pace.paceText(recommended.lowerBound),
                        Z2Pace.paceText(recommended.upperBound)))
-                    .font(GPText.caption.font).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if !preview.paceRecommended {
                     Label(preview.pace > recommended.upperBound ? T("gx.goal.pace.fast") : T("gx.goal.pace.slow"),
@@ -63,7 +63,7 @@ struct Z2PaceCard: View {
                     .font(theme.font(.title2, weight: .bold))
                     .fixedSize(horizontal: false, vertical: true)
                 Text(T("s2.pace.reach.note"))
-                    .font(GPText.caption.font).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(GPSpace.outer)

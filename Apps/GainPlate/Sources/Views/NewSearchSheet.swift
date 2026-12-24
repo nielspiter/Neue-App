@@ -157,6 +157,8 @@ struct NewSearchSheet: View {
                     }
                     .padding(style.spacing.m)
                 }
+                // GP-0372: „Selbst anlegen“ schwebt über der Tastatur; der letzte Treffer lässt sich darüber schieben.
+                .contentMargins(.bottom, 64, for: .scrollContent)
                 .scrollDismissesKeyboard(.interactively)
             }
             .navigationDestination(isPresented: $createFood) { OwnFoodEditor(food: nil, draft: createFoodName.isEmpty ? nil : OwnFoodDraft(name: createFoodName)) }

@@ -62,28 +62,28 @@ struct ProgressPhotosCard: View {
                     thumbnail(only, height: 220)
                     // Paket P6: Aufforderung zum nächsten Foto nur ohne Schutzfall (wie P9 beim Messen).
                     if Protection.promptsMeasuring(plan: planStore.plan) {
-                        Text(T("photos.one")).font(.subheadline).foregroundStyle(.secondary)
+                        Text(T("photos.one")).font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else if photos.isEmpty {
                     if Protection.promptsMeasuring(plan: planStore.plan) {
-                        Text(T("photos.empty")).font(.subheadline).foregroundStyle(.secondary)
+                        Text(T("photos.empty")).font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
-                    Text(T("p6.photos.none", angle.title)).font(.subheadline).foregroundStyle(.secondary)
+                    Text(T("p6.photos.none", angle.title)).font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // Tipp für faire Vergleiche nur ohne Schutzfall (P9: dort keine Aufforderung zu Fotos oder Messen).
                 if Protection.promptsMeasuring(plan: planStore.plan) {
-                    Text(T("p6.photos.hint")).font(.caption).foregroundStyle(.secondary)
+                    Text(T("p6.photos.hint")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // GP-0061: Stufe 2 nennt den Löschweg im Profil und keinen Pauschalsatz; Stufe 1 bleibt beim alten Satz.
-                Text(Z2PhotoPrivacy.caption()).font(.caption).foregroundStyle(.secondary)
+                Text(Z2PhotoPrivacy.caption()).font(.caption).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if saveFailed {
-                    Text(T("photos.failed")).font(.caption).foregroundStyle(.secondary)
+                    Text(T("photos.failed")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                 }
                 if Z2PhotoPrivacy.shows(photoCount: photos.count) {
                     // GP-0061 (D231): Stufe 2, noch kein Foto: erst die Seite „wo die Fotos liegen“, dann die Auswahl.
@@ -182,7 +182,7 @@ struct ProgressPhotosCard: View {
             thumbnail(photo, height: 200)
             Text(title).font(.caption.weight(.semibold))
             Text(photo.date.formatted(date: .abbreviated, time: .omitted) + (kg.map { " · " + Units.massText($0) } ?? ""))
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Color.surfaceSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -218,7 +218,7 @@ struct ProgressPhotosCard: View {
                 if let image = ThumbnailCache.image(photo.fileName, files: files) {
                     Image(uiImage: image).resizable().scaledToFill()
                 } else {
-                    Image(systemName: "photo").foregroundStyle(.secondary)
+                    Image(systemName: "photo").foregroundStyle(Color.surfaceSecondary)
                 }
             }
             .frame(maxWidth: .infinity)

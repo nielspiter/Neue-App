@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import UniformTypeIdentifiers
+import UserNotifications
 import PhotoCore
 
 /// Plan › „App und Daten“ (Navigationskarte Fassung 3, Teil B5 und F Schritt 1–2): eigene Seite hinter der beschrifteten
@@ -196,6 +197,11 @@ struct AppDataScreen: View {
         badges.reset()
         Reminders.cancel(MealReminders.ids + [MealReminders.weightID] + MealReminders.afterPauseMealIDs + MealReminders.afterPauseWeightIDs
                          + [WeeklyDigest.notificationID])
+        // GP-0372: schon zugestellte Mitteilungen (Wochenbericht mit Zahlen) und die Live-Aktivität auf dem Sperrbildschirm
+        // gehen mit, ebenso zwischengespeicherte Antworten der Lebensmittel-Suche.
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        Z2LiveActivity.endAll()
+        URLCache.shared.removeAllCachedResponses()
     }
 }
 
@@ -324,6 +330,8 @@ struct SimpleSettingsPage<Content: View>: View {
             }
             content()
         }
+        // GP-0372: ruhigere, gleichmäßige Abstände; vorher lagen zwischen den Karten fast leere Drittel.
+        .listSectionSpacing(.compact)
         .tint(theme.accent)
         .navigationTitle(page.title)
         .navigationBarTitleDisplayMode(.inline)

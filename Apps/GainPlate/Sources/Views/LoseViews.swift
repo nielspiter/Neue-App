@@ -184,7 +184,7 @@ struct LoseEndedCard: View {
                         .font(theme.font(.headline, weight: .semibold))
                     Text(T(LoseEndedNotice.textKey(ended))).font(.subheadline)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(T("all1.ended.change")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("all1.ended.change")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(T("all1.ended.ok")) { reason = "" }
                         .buttonStyle(.bordered)

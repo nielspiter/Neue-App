@@ -3055,7 +3055,6 @@
 "pay5.free.long" = "Journal, saisie manuelle, recherche, scan de codes-barres et d’étiquettes, valeurs et plats perso, suivi du poids, historique, objectifs, rappels, export, sauvegarde et suppression des données. Les estimations par photo ou par texte sont incluses dans l’essai et dans Premium.";
 "pay5.free.note" = "Journal, recherche, code-barres, poids et export restent toujours gratuits.";
 "pay5.headline" = "Saisir plus facilement, mieux planifier";
-"pay5.sub" = "Le journal, la saisie manuelle, le scan de codes-barres et le suivi du poids restent gratuits";
 "pay5.b.estimates" = "Estimations par photo ou texte : jusqu’à %1$d par jour pendant l’essai, environ %2$d avec l’abonnement";
 "pay5.b.weekplan" = "Plan de la semaine avec liste de courses et repas fixes";
 "pay5.b.weekly" = "Bilan hebdo qui ajuste ton objectif selon l’évolution de ton poids";
@@ -5845,7 +5844,7 @@
 
 /* GP-0357: Sprache in der App wählen (Inhaber 14.12.2026) */
 "gp357.language.system" = "Langue de l’iPhone";
-"gp357.language.hint" = "Choisis la langue de l’app. Ton choix s’applique immédiatement, sur cet iPhone uniquement. La page d’abonnement et l’appareil photo suivent à la prochaine ouverture de l’app.";
+"gp357.language.hint" = "Choisis la langue de l’app. Ton choix s’applique immédiatement, sur cet iPhone uniquement.";
 
 /* GP-0370: Kalorama Nr. 22 (Teller, Geplantes, Eintragen, Ergebnis, Wochenplan, Erinnerungen) */
 "gp370.plate.left" = "kcal restantes";
@@ -5885,3 +5884,7 @@
 "gp371.recipes.filter" = "Filtres";
 "gp371.recipe.line" = "%1$@ kcal · %2$d min";
 "gp371.profile.goal" = "Mon objectif";
+
+/* GP-0372 */
+"gp372.pay.perMonth" = "%@ par mois";
+"gp372.restore.unreachable" = "L’App Store est injoignable pour le moment. Impossible de savoir s’il existe un achat. Réessaie plus tard.";

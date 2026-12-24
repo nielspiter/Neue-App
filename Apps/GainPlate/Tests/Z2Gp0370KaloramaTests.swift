@@ -53,10 +53,13 @@ final class Z2Gp0370KaloramaTests: XCTestCase {
     // MARK: Kern-Texte in der gewählten Sprache
 
     func testCoreTextsFollowTheChosenLanguage() {
-        let own: [String: String] = ["core.a": "App"]
-        let french: (String) -> [String: String] = { $0 == "fr" ? ["core.a": "Coeur", "core.b": "Continuer"] : [:] }
-        XCTAssertEqual(CoreLanguage.texts(own: own, chosen: nil, table: french), own, "ohne eigene Wahl unverändert")
-        XCTAssertEqual(CoreLanguage.texts(own: own, chosen: "fr", table: french), ["core.a": "App", "core.b": "Continuer"])
+        // GP-0372: der Kern wechselt sofort, eigene Wortlaute der App gehen vor.
+        defer { CoreLanguage.apply() }
+        for code in ["fr", "pl"] {
+            CoreLanguage.apply(chosen: code)
+            XCTAssertEqual(CoreText.current("paywall.privacy"), CoreLanguage.table(for: code)["paywall.privacy"], code)
+            XCTAssertEqual(CoreText.current("paywall.restore"), Recipe.coreTexts["paywall.restore"], code)
+        }
         for code in AppLanguage.supported {
             XCTAssertGreaterThan(CoreLanguage.table(for: code).count, 50, "Kern-Texte fehlen: \(code)")
         }

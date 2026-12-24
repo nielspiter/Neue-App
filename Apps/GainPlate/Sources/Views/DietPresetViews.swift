@@ -25,16 +25,16 @@ struct DietPresetRow: View {
             }
             if let chosen {
                 Text(chosen.detail)
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if chosen.isLimited(by: maxShare) {
                     Text(T("p8.preset.limited"))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Text(T("p8.preset.note"))
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -51,7 +51,7 @@ struct DietPresetRow: View {
                 Text(preset.splitText)
                     .font(.caption)
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
             }
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)

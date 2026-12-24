@@ -147,8 +147,8 @@ struct PhotoModeSection: View {
         } label: {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(item.title).foregroundStyle(.primary)
-                    Text(item.purpose).font(.caption).foregroundStyle(.secondary)
+                    Text(item.title).foregroundStyle(Color.primary)
+                    Text(item.purpose).font(.caption).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } icon: {
@@ -227,7 +227,7 @@ struct PhotoPickList: View {
                         .font(.subheadline)
                         .fixedSize(horizontal: false, vertical: true)
                     if isDemo {
-                        Text(T("dec5.mode.demo")).font(.caption).foregroundStyle(.secondary)
+                        Text(T("dec5.mode.demo")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                     }
                 }
                 Section {
@@ -284,7 +284,7 @@ struct PhotoPickList: View {
             Text(item.name).fixedSize(horizontal: false, vertical: true)
             if showsValues {
                 Text(kcalPart + grams)
-                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
             }
         }
     }
@@ -425,10 +425,10 @@ struct RecipeImportView: View {
                     notRecipe = false
                 }
             if !core.hasAIConsent {
-                Text(T("text.consent.short")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("text.consent.short")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 DisclosureGroup(T("text.consent.more")) {
-                    Text(T("kern.consent.details")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("kern.consent.details")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .font(.footnote)
@@ -443,10 +443,10 @@ struct RecipeImportView: View {
             }
             .disabled(trimmed.count < 3 || isLoading)
             if failed {
-                Text(T("text.error")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("text.error")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
             }
             if notRecipe {
-                Text(T("dec5.mode.recipe.none")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("dec5.mode.recipe.none")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
             }
         } header: {
             Text(T("dec5.recipe.text"))
@@ -496,7 +496,7 @@ struct RecipeImportView: View {
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 70)
-            Text("g").foregroundStyle(.secondary)
+            Text("g").foregroundStyle(Color.surfaceSecondary)
         }
     }
 
@@ -571,9 +571,9 @@ struct RecipeScanResultView: View {
                 Section {
                     Text(scan.output.mealName).font(.headline)
                     Text(T("dec5.recipe.found", "\(scan.output.items.count)"))
-                        .font(.subheadline).foregroundStyle(.secondary)
+                        .font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                     if scan.isDemo {
-                        Text(T("dec5.mode.demo")).font(.caption).foregroundStyle(.secondary)
+                        Text(T("dec5.mode.demo")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                     }
                 }
                 Section {
@@ -633,7 +633,7 @@ struct BeforeAfterSheet: View {
                 } else {
                     Text(T("est6.ba.blocked"))
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding()
@@ -660,7 +660,7 @@ struct BeforeAfterSheet: View {
             if beforeKg != nil && afterKg != nil && BeforeAfter.showsWeight(gate) {
                 Toggle(T("dec5.ba.weight"), isOn: $withWeight)
             }
-            Text(T("dec5.ba.private")).font(.footnote).foregroundStyle(.secondary)
+            Text(T("dec5.ba.private")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if let rendered {
                 ShareLink(item: rendered, preview: SharePreview(T("dec5.ba.title"), image: rendered)) {

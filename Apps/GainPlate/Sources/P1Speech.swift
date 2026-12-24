@@ -131,12 +131,12 @@ struct DictationButton: View {
                 .accessibilityHint(T("p1.mic.hint"))
                 switch dictation.phase {
                 case .listening:
-                    Text(T("p1.mic.listening")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(T("p1.mic.listening")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 case .denied:
-                    Text(T("p1.mic.denied")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(T("p1.mic.denied")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 case .unavailable:
-                    Text(T("p1.mic.unavailable")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(T("p1.mic.unavailable")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 case .idle:
                     EmptyView()

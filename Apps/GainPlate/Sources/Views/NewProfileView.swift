@@ -249,7 +249,13 @@ struct NewProfileView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: style.spacing.s) {
+                    // GP-0372: Titel wie auf „Fortschritt“ direkt oben, ohne leere Titelleiste darüber.
                     if stage2 {
+                        Text(T("np13.title"))
+                            .font(.largeTitle.weight(.bold))
+                            .foregroundColor(style.primaryText.color)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityAddTraits(.isHeader)
                         stage2Content
                     } else {
                         ForEach(NewProfileRows.rows(gate: gate)) { row in
@@ -295,6 +301,8 @@ struct NewProfileView: View {
             .background(style.background.color.ignoresSafeArea())
             .navigationTitle(T("np13.title"))
             .navigationBarTitleDisplayMode(.large)
+            .surfaceStatusBarCover()
+            .toolbar(stage2 ? .hidden : .automatic, for: .navigationBar)
             .navigationDestination(item: $opened) { row in
                 destinationView(row)
             }
@@ -1025,6 +1033,8 @@ private struct NewProfileSubscriptionPage: View {
     @Environment(CoreServices.self) private var core
     @Environment(PlanStore.self) private var planStore
     @State private var showManage = false
+    @State private var restoring = false
+    @State private var restoreNote: String?
 
     var body: some View {
         let access: Bool = PremiumGate.hasAccess(core)
@@ -1035,7 +1045,21 @@ private struct NewProfileSubscriptionPage: View {
                 if !access && hints {
                     Button(T("np13.sub.get")) { core.isPaywallPresented = true }
                 }
-                Button(T("np13.sub.restore")) { Task { _ = await core.purchases.restore() } }
+                Button {
+                    restore()
+                } label: {
+                    HStack {
+                        Text(restoring ? T("own4.restore.purchases.busy") : T("np13.sub.restore"))
+                        if restoring { Spacer(); ProgressView() }
+                    }
+                }
+                .disabled(restoring)
+                if let restoreNote {
+                    Text(restoreNote)
+                        .font(.footnote)
+                        .foregroundStyle(Color.surfaceSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Button(T("np13.sub.manage")) { showManage = true }
             } footer: {
                 Text(T("np13.sub.footer"))
@@ -1044,6 +1068,29 @@ private struct NewProfileSubscriptionPage: View {
         .manageSubscriptionsSheet(isPresented: $showManage)
         .navigationTitle(T("np13.row.subscription"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// GP-0372: sagt, was herauskam (gefunden, nichts gefunden, App Store nicht erreichbar). Vorher blieb der Tipp stumm.
+    private func restore() {
+        restoring = true
+        restoreNote = nil
+        Task { @MainActor in
+            let outcome: Purchases.RestoreOutcome = await core.purchases.restorePurchases()
+            restoring = false
+            restoreNote = Z2RestoreNote.key(outcome).map { T($0) }
+        }
+    }
+}
+
+/// GP-0372: Text zum Ausgang von „Käufe wiederherstellen“. „Keine Käufe gefunden“ nur, wenn Apple wirklich geantwortet hat.
+enum Z2RestoreNote {
+    static func key(_ outcome: Purchases.RestoreOutcome) -> String? {
+        switch outcome {
+        case .restored: return "own4.restore.purchases.ok"
+        case .notFound: return "own4.restore.purchases.none"
+        case .unreachable: return "gp372.restore.unreachable"
+        case .cancelled: return nil
+        }
     }
 }
 

@@ -129,6 +129,13 @@ struct NewProgressSummary: Equatable {
         return ((last.kg - first.kg) * 10).rounded() / 10
     }
 
+    /// GP-0372: Veränderung seit dem Start des Plans: aktuelles Gewicht minus Startgewicht; ohne Plan der Verlauf wie bisher.
+    func changeSinceStart(startKg: Double?) -> Double? {
+        guard let startKg, startKg > 0 else { return change(days: nil) }
+        guard let currentKg else { return nil }
+        return ((currentKg - startKg) * 10).rounded() / 10
+    }
+
     /// D68: „+120 kcal“ oder „−80 kcal“ (echtes Minuszeichen), 0 ohne Vorzeichen.
     static func energyText(_ kcal: Double) -> String {
         let whole = Int(kcal.rounded())

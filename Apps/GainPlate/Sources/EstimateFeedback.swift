@@ -54,10 +54,10 @@ struct EstimateFeedbackRow: View {
         VStack(alignment: .leading, spacing: 8) {
             if let answered {
                 Label(answered ? T("fb.thanks.good") : T("fb.thanks.bad"), systemImage: "checkmark.circle")
-                    .font(GPText.caption.font).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text(T("fb.question")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("fb.question")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 HStack(spacing: 8) {
                     button(fitted: true)
                     button(fitted: false)

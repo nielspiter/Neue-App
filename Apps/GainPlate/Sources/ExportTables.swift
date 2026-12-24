@@ -328,7 +328,7 @@ struct FullExportControls: View {
             }
             Text(T("p5.export.footer"))
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .onChange(of: from) { _, _ in file = nil }

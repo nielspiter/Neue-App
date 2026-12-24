@@ -21,7 +21,7 @@ struct CycleCard: View {
                 grid
                 let periods = BodyMath.periods(days.map(\.day), calendar: calendar)
                 if periods.isEmpty {
-                    Text(T("bodyx.cycle.empty")).font(.subheadline).foregroundStyle(.secondary)
+                    Text(T("bodyx.cycle.empty")).font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     let gaps = BodyMath.gaps(periods, calendar: calendar)
@@ -31,16 +31,16 @@ struct CycleCard: View {
                                 Text(period.start.formatted(.dateTime.day().month(.abbreviated)))
                                 Spacer()
                                 Text(period.days == 1 ? T("bodyx.cycle.oneDay") : T("bodyx.cycle.days", period.days))
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.surfaceSecondary)
                                 if index < gaps.count {
-                                    Text(T("bodyx.cycle.gap", gaps[index])).foregroundStyle(.secondary)
+                                    Text(T("bodyx.cycle.gap", gaps[index])).foregroundStyle(Color.surfaceSecondary)
                                 }
                             }
                             .font(.subheadline.monospacedDigit())
                         }
                     }
                 }
-                Text(T("bodyx.cycle.private")).font(.caption).foregroundStyle(.secondary)
+                Text(T("bodyx.cycle.private")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

@@ -195,7 +195,7 @@ private struct GPTextModifier: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
         if role.isSecondary {
-            content.font(role.font).monospacedDigit().foregroundStyle(.secondary)
+            content.font(role.font).monospacedDigit().foregroundStyle(Color.surfaceSecondary)
         } else {
             content.font(role.font).monospacedDigit()
         }
@@ -308,7 +308,7 @@ struct GPTag: View {
             Text(text).lineLimit(1)
         }
         .font(.system(.footnote, weight: .medium))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Color.surfaceSecondary)
         .padding(.horizontal, GPSpace.tight)
         .padding(.vertical, 4)
         .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: GPRadius.tag, style: .continuous))
@@ -341,7 +341,7 @@ struct GPMacroTile: View {
                 GPNutrientDot(nutrient: nutrient, size: 7)
                 Text(nutrient.title)
                     .font(GPText.caption.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
@@ -380,7 +380,7 @@ struct GPLinkRow: View {
         HStack(spacing: GPSpace.row) {
             Image(systemName: systemImage)
                 .font(.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .frame(width: 26)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {

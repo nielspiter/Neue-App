@@ -36,13 +36,13 @@ struct PlateBar: View {
         HStack(spacing: 12) {
             Image(systemName: "square.stack.3d.up")
                 .font(.body.weight(.semibold))
-                .foregroundStyle(collecting ? theme.accent : .secondary)
+                .foregroundStyle(collecting ? theme.accent : Color.surfaceSecondary)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("lib7.plate.title")).font(.subheadline.weight(.semibold))
                 Text(collecting ? (items.isEmpty ? T("lib7.plate.emptyHint") : summary) : T("lib7.plate.purpose"))
                     .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -91,12 +91,12 @@ struct PlateSheet: View {
                 }
                 Section {
                     if items.isEmpty {
-                        Text(T("lib7.plate.emptyHint")).foregroundStyle(.secondary)
+                        Text(T("lib7.plate.emptyHint")).foregroundStyle(Color.surfaceSecondary)
                     }
                     ForEach($items) { $item in
                         VStack(alignment: .leading, spacing: 6) {
                             Text(item.name).lineLimit(2)
-                            Text(item.valuesText).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                            Text(item.valuesText).font(.caption.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                             HStack(spacing: 10) {
                                 Stepper(value: $item.factor, in: 0.25...5, step: 0.25) {
                                     Text(T("lib7.plate.factor", item.factor.formatted(.number.precision(.fractionLength(0...2)))))

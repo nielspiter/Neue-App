@@ -257,7 +257,7 @@ struct DepthTestLogView: View {
                 Text(T("dlog.mode.d"))
             }
             if motifs.isEmpty {
-                Text(T("dlog.empty")).foregroundStyle(.secondary)
+                Text(T("dlog.empty")).foregroundStyle(Color.surfaceSecondary)
             } else {
                 Section {
                     if let url = DepthTestLog.exportFile(motifs) {
@@ -300,9 +300,9 @@ struct DepthTestLogView: View {
         return VStack(alignment: .leading, spacing: 4) {
             Text(T("dlog.motif", String(m.number))).font(GPText.section.font)
             Text(m.date.formatted(date: .abbreviated, time: .shortened))
-                .font(GPText.caption.font).foregroundStyle(.secondary)
+                .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
             Text(T("dlog.runs", String(with), String(without)))
-                .font(GPText.caption.font.monospacedDigit()).foregroundStyle(.secondary)
+                .font(GPText.caption.font.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
             numberField(T("dlog.weight"), value: motif.weighedGrams)
             numberField(T("dlog.plate"), value: motif.plateCm)
             TextField(T("dlog.components"), text: motif.components, axis: .vertical)

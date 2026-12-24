@@ -37,7 +37,7 @@ struct TodayCustomizeSheet: View {
             Section {
                 Text(T("casc3.layout.purpose"))
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 

@@ -289,7 +289,7 @@ struct WeeklyDigestSection: View {
             if denied {
                 Text(T("p5.report.denied"))
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
             }
         } header: {
             Text(T("p5.report.header"))

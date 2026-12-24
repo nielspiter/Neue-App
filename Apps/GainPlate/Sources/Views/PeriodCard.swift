@@ -29,7 +29,7 @@ struct PeriodCard: View {
                 .pickerStyle(.segmented)
                 let s = summary
                 if s.loggedDays == 0 {
-                    Text(T("period.empty")).font(.subheadline).foregroundStyle(.secondary)
+                    Text(T("period.empty")).font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 12) {
@@ -42,7 +42,7 @@ struct PeriodCard: View {
                         tile(T("period.reached"), "\(s.reachedDays) / \(s.loggedDays)",
                              detail: s.likelyDays > 0 ? T("period.likely", "\(s.likelyDays)") : T("period.loggedDays"))
                     }
-                    Text(T("period.note")).font(.caption).foregroundStyle(.secondary)
+                    Text(T("period.note")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -57,10 +57,10 @@ struct PeriodCard: View {
 
     private func tile(_ title: String, _ value: String, detail: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(title).font(.caption).foregroundStyle(Color.surfaceSecondary)
             Text(value).font(theme.font(.title3, weight: .bold)).monospacedDigit()
             if !detail.isEmpty {
-                Text(detail).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(detail).font(.caption).foregroundStyle(Color.surfaceSecondary).fixedSize(horizontal: false, vertical: true)
             }
         }
     }

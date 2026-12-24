@@ -79,7 +79,7 @@ struct WeightHeaderCard: View {
                         .frame(minHeight: 44)
                 }
                 .buttonStyle(.borderless)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 Button(T("prot4.help.link")) { showHelp = true }
                     .font(GPText.section.font)
                     .buttonStyle(.borderless)
@@ -105,7 +105,7 @@ struct WeightHeaderCard: View {
                 Text(T("casc3.prog.weight")).font(GPText.section.font)
                 Text(words).font(GPText.section.font)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(T("prot4.prog.words.d")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("prot4.prog.words.d")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button { showWeight = true } label: {
                     Label(T("weight.add"), systemImage: "scalemass.fill")
@@ -144,19 +144,19 @@ struct WeightHeaderCard: View {
                         if let change {
                             Text(T("casc3.prog.perWeek", Units.massText(change, signed: true)))
                                 .font(GPText.section.font)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.surfaceSecondary)
                                 .monospacedDigit()
                         }
                     }
                     Text(T("casc3.prog.basis", recentCount))
-                        .font(GPText.caption.font).foregroundStyle(.secondary)
+                        .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     if recentTrend.count >= 2 {
                         sparkline(recentTrend)
                     }
                 } else {
                     Text(T("casc3.prog.noTrend")).font(GPText.section.font)
-                    Text(T("casc3.prog.noTrend.d")).font(GPText.body.font).foregroundStyle(.secondary)
+                    Text(T("casc3.prog.noTrend.d")).font(GPText.body.font).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // Hauptaktion der Seite (die eine Akzent-Taste, Etappe 2); derselbe Editor wie überall (WeightEntrySheet).
@@ -239,24 +239,24 @@ struct WeightChartCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(T("progress.current")).font(GPText.caption.font).foregroundStyle(.secondary)
+                        Text(T("progress.current")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                         Text(Units.massText(current ?? 0)).font(GPText.title.font).monospacedDigit()
                     }
                     Spacer()
                     if planStore.plan != nil, Protection.showsBodyChanges(plan: planStore.plan) {
                         Text(Units.massText(gained, signed: true))
                             .font(GPText.section.font)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.surfaceSecondary)
                     }
                 }
                 if showsPlan || recentWeights.count >= 2 {
                     chart
                     Text(showsPlan ? T("progress.chart.plan.d") : T("progress.chart.recent"))
-                        .font(GPText.caption.font).foregroundStyle(.secondary)
+                        .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text(T("progress.chart.empty"))
-                        .font(GPText.body.font).foregroundStyle(.secondary)
+                        .font(GPText.body.font).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if planStore.plan != nil, !Protection(plan: planStore.plan).isActive {
@@ -319,7 +319,7 @@ struct WeightChartCard: View {
                     .foregroundStyle(GPData.reference)
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                     .annotation(position: .top, alignment: .leading) {
-                        Text(T("progress.targetValue", plan.targetWeight.oneDecimal)).font(GPText.caption.font).foregroundStyle(.secondary)
+                        Text(T("progress.targetValue", plan.targetWeight.oneDecimal)).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     }
                 // Gerade Rechenlinie, kein erwarteter Körperverlauf: darum beschriftet als „Plan“.
                 LineMark(x: .value("Datum", plan.startDate), y: .value("Plan", Units.displayMass(plan.startWeight)), series: .value("s", "plan"))
@@ -329,7 +329,7 @@ struct WeightChartCard: View {
                     .foregroundStyle(Color.secondary.opacity(0.5))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
                     .annotation(position: .bottom, alignment: .trailing) {
-                        Text(T("chart.plan")).font(GPText.caption.font).foregroundStyle(.secondary)
+                        Text(T("chart.plan")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     }
             }
         }
@@ -384,7 +384,7 @@ struct WeighInBasisView: View {
             Section {
                 Text(T("casc3.basis.intro"))
                     .font(GPText.body.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let periodText {
                     LabeledContent(T("prot4.basis.periodTitle"), value: periodText)
@@ -392,7 +392,7 @@ struct WeighInBasisView: View {
                 }
             }
             if rows.isEmpty {
-                Text(T("weight.list.empty")).foregroundStyle(.secondary)
+                Text(T("weight.list.empty")).foregroundStyle(Color.surfaceSecondary)
             } else {
                 Section {
                     ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
@@ -435,12 +435,12 @@ struct WeighInBasisView: View {
         let marked: Bool = isHighlighted(row)
         return HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: counted ? "checkmark.circle.fill" : "minus.circle")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.date.formatted(date: .abbreviated, time: .omitted))
                     .fontWeight(marked ? .semibold : .regular)
-                Text(reason(row.status)).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(reason(row.status)).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if marked {
                     Text(T("prot4.basis.thisOne")).font(GPText.caption.font)
@@ -448,7 +448,7 @@ struct WeighInBasisView: View {
             }
             Spacer(minLength: 8)
             if showsKg {
-                Text(Units.massText(row.kg)).monospacedDigit().foregroundStyle(.secondary)
+                Text(Units.massText(row.kg)).monospacedDigit().foregroundStyle(Color.surfaceSecondary)
             }
         }
         .listRowBackground(marked ? Color.secondary.opacity(0.12) : Color(uiColor: .secondarySystemGroupedBackground))
@@ -459,11 +459,11 @@ struct WeighInBasisView: View {
         let counted: Bool = row.status == .counted
         return HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: counted ? "checkmark.circle.fill" : "minus.circle")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
-                Text(dayReason(row.status)).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(dayReason(row.status)).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -611,7 +611,7 @@ struct WeeklyCheckCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 Label(T("weekly.title"), systemImage: "arrow.triangle.2.circlepath")
                     .font(GPText.section.font)
-                Text(T("casc3.check.purpose")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("casc3.check.purpose")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 GoalModeBadge(plan: planStore.plan)
                 Text(protection ? T("prot4.check.protected") : T("prot4.check.calm"))
@@ -642,7 +642,7 @@ struct WeeklyCheckCard: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Label(T("weekly.title"), systemImage: "arrow.triangle.2.circlepath")
                         .font(GPText.section.font)
-                    Text(T("casc3.check.purpose")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(T("casc3.check.purpose")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     GoalModeBadge(plan: planStore.plan)
                     if let facts = weeklyFacts {
@@ -706,7 +706,7 @@ struct WeeklyCheckCard: View {
                     Text(T("all1.weekly.raised", note.deltaKcal.whole, note.newTarget.whole))
                         .font(GPText.section.font)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(T(note.changeKey)).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(T(note.changeKey)).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if checkSettings.isDue(lastHandled: weeklyHandled) || checkEarly {
                     // Der Vorschlag, der das Ziel anpasst, gehört zu Premium. Die Woche selbst bleibt gratis.
@@ -716,7 +716,7 @@ struct WeeklyCheckCard: View {
                         weeklyDecision(check)
                     }
                 } else {
-                    Text(T("weekly.done")).font(GPText.body.font).foregroundStyle(.secondary)
+                    Text(T("weekly.done")).font(GPText.body.font).foregroundStyle(Color.surfaceSecondary)
                     weeklyNextLine
                     // Früher prüfen (Nr. 138): zeigt den Abgleich schon vor dem gewählten Tag.
                     Button(T("gx.weekly.now")) { withAnimation(.snappy) { checkEarly = true } }
@@ -726,7 +726,7 @@ struct WeeklyCheckCard: View {
                 }
                 // Eigene Zeile mit festem Umbruch: die Quelle war abgeschnitten (Urteil Runde 1, Punkt 10).
                 Label(SourceNote(.calculated, source: T("weekly.source")).text, systemImage: "function")
-                    .font(GPText.caption.font).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -790,7 +790,7 @@ struct WeeklyCheckCard: View {
                     .accessibilityLabel(T("weekly.count.day", progress.day, progress.totalDays))
                 Text(T("weekly.count.day", progress.day, progress.totalDays))
                     .font(GPText.caption.font.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
             }
             Label {
                 Text(T("weekly.count.weighins", progress.weighIns, progress.neededWeighIns))
@@ -798,7 +798,7 @@ struct WeeklyCheckCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: progress.weighInsMet ? "checkmark.circle.fill" : "scalemass")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
             }
             Label {
                 Text(T("weekly.count.logged", progress.loggedDays, progress.neededLoggedDays))
@@ -806,10 +806,10 @@ struct WeeklyCheckCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: progress.loggedDays >= progress.neededLoggedDays ? "checkmark.circle.fill" : "fork.knife")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
             }
             Text(T("weekly.need"))
-                .font(GPText.caption.font).foregroundStyle(.secondary)
+                .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -895,20 +895,20 @@ struct WeeklyCheckCard: View {
             Text(T("weekly.loss")).font(GPText.section.font)
                 .fixedSize(horizontal: false, vertical: true)
             Text(T("weekly.loss.d", Units.massText(abs(check.actualPerWeek))))
-                .font(GPText.body.font).foregroundStyle(.secondary)
+                .font(GPText.body.font).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         case .tooFewWeighIns:
             Text(T("weekly.weighIns")).font(GPText.section.font)
                 .fixedSize(horizontal: false, vertical: true)
             Text(T("weekly.weighIns.d", String(check.weighIns), String(WeeklyCheck.minWeighIns)))
-                .font(GPText.body.font).foregroundStyle(.secondary)
+                .font(GPText.body.font).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         case .tooFewLoggedDays:
             // Lückenhaftes Tagebuch: kein Vorschlag, nur der Grund.
             Text(T("weekly.gaps")).font(GPText.section.font)
                 .fixedSize(horizontal: false, vertical: true)
             Text(T("weekly.gaps.d", String(check.loggedDays), String(check.periodDays), String(check.neededLoggedDays)))
-                .font(GPText.body.font).foregroundStyle(.secondary)
+                .font(GPText.body.font).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         case .raise, .lower:
             Text(check.kind == .raise
@@ -923,7 +923,7 @@ struct WeeklyCheckCard: View {
             // „Ziel vorausdenken“ (122): sichtbar sagen, welcher Teil vorausgedacht ist, nie eine verborgene Korrektur.
             if check.anticipatedKcal > 0 {
                 Text(T("dec5.weekly.ahead", check.anticipatedKcal.whole))
-                    .font(GPText.caption.font).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             weeklyBasis(check)
@@ -961,7 +961,7 @@ struct WeeklyCheckCard: View {
     @ViewBuilder private var weeklyNextLine: some View {
         if let next = checkSettings.nextDue(lastHandled: weeklyHandled) {
             Text(T("gx.weekly.next", next.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))))
-                .font(GPText.caption.font).foregroundStyle(.secondary)
+                .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -1001,7 +1001,7 @@ struct WeeklyCheckCard: View {
         if facts.markedIncomplete > 0 {
             Text(T("weekly.food.incomplete", facts.markedIncomplete))
                 .font(GPText.caption.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -1012,7 +1012,7 @@ struct WeeklyCheckCard: View {
         let to = check.periodEnd.formatted(.dateTime.day().month(.abbreviated))
         return Text(T("weekly.basis", from, to, String(check.weighIns)))
             .font(GPText.caption.font)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.surfaceSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -1062,7 +1062,7 @@ struct JourneySection: View {
                     Toggle(isOn: $badgesStored) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(T("prot4.badges.toggle"))
-                            Text(T("prot4.badges.toggle.d")).font(GPText.caption.font).foregroundStyle(.secondary)
+                            Text(T("prot4.badges.toggle.d")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -1083,7 +1083,7 @@ struct JourneySection: View {
             Toggle(isOn: $streaksShown) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("casc3.streak.toggle"))
-                    Text(T("casc3.streak.toggle.d")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(T("casc3.streak.toggle.d")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -1159,7 +1159,7 @@ struct BodySettingsPage: View {
             Section {
                 Text(T("casc3.bodySettings.purpose"))
                     .font(GPText.body.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             BodySettingsSection()
@@ -1169,7 +1169,7 @@ struct BodySettingsPage: View {
                     Toggle(isOn: $photosShown) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(T("casc3.photos.toggle"))
-                            Text(T("casc3.photos.toggle.d")).font(GPText.caption.font).foregroundStyle(.secondary)
+                            Text(T("casc3.photos.toggle.d")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -1290,7 +1290,7 @@ struct ProgressAreaView: View {
                 Card(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(T("prot4.balance.title")).font(GPText.section.font)
-                        Text(T("prot4.balance.d")).font(GPText.caption.font).foregroundStyle(.secondary)
+                        Text(T("prot4.balance.d")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                         Button(T("prot4.balance.on")) { balanceStored = true }
                             .font(GPText.section.font)

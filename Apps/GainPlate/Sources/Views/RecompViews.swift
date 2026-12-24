@@ -10,7 +10,7 @@ struct RecompProgressCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 Label(T("recomp.progress.title"), systemImage: "ruler")
                     .font(GPText.section.font)
-                Text(T("recomp.fact")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("recomp.fact")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 NavigationLink(value: ProgressArea.body) {
                     HStack {

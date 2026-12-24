@@ -41,7 +41,7 @@ struct PlanScreen: View {
                         foodGroup
                     } else {
                         Section {
-                            Text(T("plan3.screen.noPlan")).foregroundStyle(.secondary)
+                            Text(T("plan3.screen.noPlan")).foregroundStyle(Color.surfaceSecondary)
                         }
                         foodGroup
                     }
@@ -198,7 +198,7 @@ struct PlanScreen: View {
                 }
                 // Körperumbau (ohne Schutzfall): die Zeile zum Ziel, Eiweiß zuerst.
                 if recomp {
-                    Text(T("recomp.line")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(T("recomp.line")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if numbers {
@@ -223,7 +223,7 @@ struct PlanScreen: View {
 
     private func headValue(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(GPText.caption.font).foregroundStyle(.secondary)
+            Text(title).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
             Text(value)
                 .font(GPText.section.font)
                 .monospacedDigit()
@@ -258,7 +258,7 @@ struct PlanScreen: View {
             .accessibilityLabel(T("plan3.head.week.a11y", week.total.whole))
             // Nur, wenn diese Woche wirklich dunklere Säulen hat (im Programm je Wochentag gibt es keinen Zuschlag).
             if days.contains(where: { plan.isTrainingDay($0.date) }) {
-                Text(T("plan3.head.week.training")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("plan3.head.week.training")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
             }
             Button {
                 open(.dailyTargets)
@@ -285,7 +285,7 @@ struct PlanScreen: View {
         let dishes: [PlanDish] = index.map { week.days[$0].dishes } ?? []
         return Section {
             if dishes.isEmpty {
-                Text(T("plan3.today.none")).font(GPText.body.font).foregroundStyle(.secondary)
+                Text(T("plan3.today.none")).font(GPText.body.font).foregroundStyle(Color.surfaceSecondary)
             } else {
                 ForEach(dishes) { dish in
                     LabeledContent(PlanText.slotTitle(dish.slot)) {

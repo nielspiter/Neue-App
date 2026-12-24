@@ -25,7 +25,7 @@ struct MeasuresCard: View {
                                trailing: measures.last?.date.formatted(date: .abbreviated, time: .omitted))
                 if measures.isEmpty {
                     Text(Protection.promptsMeasuring(plan: planStore.plan) ? T("measure.empty") : T("p9.measure.empty"))
-                        .font(.subheadline).foregroundStyle(.secondary)
+                        .font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
@@ -76,7 +76,7 @@ struct MeasuresCard: View {
         let diff = MeasureChange.diff(first: series.first?.cm ?? 0, last: last)
         VStack(alignment: .leading, spacing: 2) {
             HStack {
-                Text(part.title).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+                Text(part.title).font(.caption).foregroundStyle(Color.surfaceSecondary).lineLimit(1).minimumScaleFactor(0.8)
                 Spacer(minLength: 2)
                 Image(systemName: "chevron.right").font(.caption2.weight(.semibold)).foregroundStyle(.tertiary)
             }
@@ -84,7 +84,7 @@ struct MeasuresCard: View {
                 .font(theme.font(.title3, weight: .bold)).monospacedDigit()
             if showsChanges, let diff, series.count > 1 {
                 Text(T("measure.since", diff >= 0 ? "+\(diff.oneDecimal)" : diff.oneDecimal))
-                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    .font(.caption.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -113,11 +113,11 @@ struct MeasureDetailView: View {
         let points = series
         List {
             Section {
-                Text(part.howTo).font(.subheadline).foregroundStyle(.secondary)
+                Text(part.howTo).font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if points.isEmpty {
-                Section { Text(T("bodyx.measure.none")).foregroundStyle(.secondary) }
+                Section { Text(T("bodyx.measure.none")).foregroundStyle(Color.surfaceSecondary) }
             } else {
                 if showsChanges, points.count >= 2 {
                     Section {
@@ -232,7 +232,7 @@ struct TrackedMeasuresView: View {
         )) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(part.title)
-                Text(part.howTo).font(.caption).foregroundStyle(.secondary)
+                Text(part.howTo).font(.caption).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -321,7 +321,7 @@ struct MeasureEntrySheet: View {
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 80)
-            Text(Units.lengthSymbol).foregroundStyle(.secondary)
+            Text(Units.lengthSymbol).foregroundStyle(Color.surfaceSecondary)
         }
     }
 

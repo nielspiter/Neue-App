@@ -324,7 +324,7 @@ struct WeekPlanView: View {
                     }
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .foregroundStyle(isSelected ? theme.onAccent : (isPast ? Color.secondary : Color.primary))
+                    .foregroundStyle(isSelected ? theme.onAccent : (isPast ? Color.surfaceSecondary : Color.primary))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
                     .background(isSelected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.08)),

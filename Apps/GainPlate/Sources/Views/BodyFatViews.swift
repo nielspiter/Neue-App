@@ -18,12 +18,12 @@ struct BodyCardHeader: View {
                     .font(theme.font(.headline, weight: .semibold))
                 Spacer()
                 if let trailing {
-                    Text(trailing).font(.caption).foregroundStyle(.secondary)
+                    Text(trailing).font(.caption).foregroundStyle(Color.surfaceSecondary)
                 }
             }
             Text(purpose)
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -50,12 +50,12 @@ struct BodyFatCard: View {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(T("bodyx.fat.value", last.percent.oneDecimal))
                             .font(theme.font(.title, weight: .bold)).monospacedDigit()
-                        Text(methodText(last)).font(.caption).foregroundStyle(.secondary)
+                        Text(methodText(last)).font(.caption).foregroundStyle(Color.surfaceSecondary)
                         Spacer()
                         if showsChanges, entries.count > 1,
                            let change = BodyMath.change(first: entries.first?.percent, last: last.percent) {
                             Text(T("bodyx.fat.change", (change >= 0 ? "+" : "") + change.oneDecimal))
-                                .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                                .font(.subheadline.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                         }
                     }
                     if showsChanges, entries.count >= 2 { chart }
@@ -69,7 +69,7 @@ struct BodyFatCard: View {
                     .tint(theme.accent)
                 } else {
                     Text(Protection.promptsMeasuring(plan: planStore.plan) ? T("bodyx.fat.empty") : T("p9.fat.empty"))
-                        .font(.subheadline).foregroundStyle(.secondary)
+                        .font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Button {
@@ -133,7 +133,7 @@ struct BodyFatEntrySheet: View {
                             .font(.system(size: 52, weight: .bold, design: theme.fontDesign))
                             .monospacedDigit()
                             .contentTransition(.numericText(value: percent))
-                        Text("%").font(theme.font(.title2, weight: .semibold)).foregroundStyle(.secondary)
+                        Text("%").font(theme.font(.title2, weight: .semibold)).foregroundStyle(Color.surfaceSecondary)
                         Spacer()
                     }
                     Stepper(value: $percent, in: BodyMath.bodyFatRange, step: 0.1) {
@@ -184,7 +184,7 @@ struct BodyFatHistoryView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(entry.date.formatted(date: .abbreviated, time: .omitted))
                             Text(entry.source == "health" ? T("bodyx.fromHealth") : (BodyFatMethod(rawValue: entry.method) ?? .other).title)
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.caption).foregroundStyle(Color.surfaceSecondary)
                         }
                     }
                 }
@@ -244,7 +244,7 @@ struct BodyDayView: View {
                 Text(T("bodyx.day.purpose"))
             }
             if s.isEmpty {
-                Section { Text(T("bodyx.day.empty")).foregroundStyle(.secondary) }
+                Section { Text(T("bodyx.day.empty")).foregroundStyle(Color.surfaceSecondary) }
             } else {
                 Section {
                     if let kg = s.weightKg { LabeledContent(T("bodyx.day.weight"), value: Units.massText(kg)) }

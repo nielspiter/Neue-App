@@ -15,9 +15,8 @@ struct GainPlateApp: App {
         let store = PlanStore()
         _planStore = State(initialValue: store)
         // GP-0370: Kern-Texte (Bezahlseite, Kamera …) in der in der App gewählten Sprache.
-        var config = Recipe.config
-        config.texts = CoreLanguage.texts(own: config.texts)
-        _core = State(initialValue: CoreServices(config: config, paywall: Recipe.paywall(), demoResult: demo))
+        _core = State(initialValue: CoreServices(config: Recipe.config, paywall: Recipe.paywall(), demoResult: demo))
+        CoreLanguage.apply()
         // GP-0358: Sollbereich ab Werk an (Annahme 14.12.), eigene Wahl bleibt.
         Z2TargetRange.seedFactoryOn()
         ScreenshotSupport.seedOnboardingGoalIfRequested()
@@ -65,7 +64,9 @@ struct GainPlateApp: App {
             .environment(badges)
             .environment(\.theme, Recipe.theme)
             // GP-0357: Sprache in der App wählen; Wechsel wirkt sofort (zeichnet alles neu).
-            .appLanguageRoot()
+            // GP-0372: Bezahlseite und Kamera wechseln mit (vorher erst beim nächsten Öffnen).
+            .environment(\.paywallHero, AnyView(Z2PaywallHero()))
+            .appLanguageRoot { core.paywall = Recipe.paywall() }
             // GP-0120: „Sprache ändern“ im Fragebogen öffnet die iPhone-Einstellungen der App.
             .z2LanguageStepOpener()
             // GP-0063 (D233): eigene Hell/Dunkel-Wahl, nur Stufe 2; sonst System.

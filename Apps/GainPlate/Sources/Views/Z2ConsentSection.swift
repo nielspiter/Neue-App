@@ -10,7 +10,7 @@ struct Z2ConsentSection: View {
         Section {
             Text(Z2ConsentLink.line(hasConsent: core.hasAIConsent, service: core.config.aiService.name))
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if core.hasAIConsent {
                 Button(role: .destructive) {

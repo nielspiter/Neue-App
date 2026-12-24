@@ -69,7 +69,7 @@ struct PlanRevealView: View {
                 ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                     let done: Bool = !NewSurface.isOn || percent >= (index + 1) * 30
                     Label(line, systemImage: done ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .font(.system(.subheadline))
                 }
             }
@@ -108,7 +108,7 @@ struct PlanRevealView: View {
                 Text(plan.isMaintaining ? T("all1.plan.subtitle.hold", plan.targetWeight.oneDecimal)
                      : T(plan.isLosing ? "all1.plan.subtitle.lose" : "plan.subtitle", plan.targetWeight.oneDecimal, plan.goalDate.formatted(.dateTime.month(.wide).year())))
                     .font(theme.font(.title3))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                 // GP-0038 (D209, Stufe 2): ein kurzer Satz mit Ziel, Eiweiß und Richtung vor den Zahlen. Nur Text.
                 if Z2PlanSentence.isShown(), let sentence = Z2PlanSentence.text(plan: plan) {
                     Text(sentence)
@@ -120,7 +120,7 @@ struct PlanRevealView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(T("recomp.line")).font(.system(.subheadline, weight: .semibold))
                             .fixedSize(horizontal: false, vertical: true)
-                        Text(T("recomp.plan.subtitle")).font(.footnote).foregroundStyle(.secondary)
+                        Text(T("recomp.plan.subtitle")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -128,7 +128,7 @@ struct PlanRevealView: View {
                 let editable: Bool = Z2PlanEdit.isEditable(plan: plan, on: Z2Start.isOn())
                 SurfaceOrCard(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(T("plan.daily")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                        Text(T("plan.daily")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(Color.surfaceSecondary)
                         // GP-0133 (Nr. 30): in Stufe 2 Werte direkt antippen zum Ändern (Rechnung wie Profil › Tagesziele).
                         if editable {
                             Z2PlanTargetsGrid(plan: plan) { field in editingField = field }
@@ -136,7 +136,7 @@ struct PlanRevealView: View {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             CountUp(plan.kcalTarget, font: .system(size: 56, weight: .bold))
                                 .foregroundStyle(.primary)
-                            Text("kcal").font(theme.font(.title3, weight: .semibold)).foregroundStyle(.secondary)
+                            Text("kcal").font(theme.font(.title3, weight: .semibold)).foregroundStyle(Color.surfaceSecondary)
                         }
                         HStack(spacing: 10) {
                             GPMacroTile(nutrient: .protein, value: "\(plan.proteinTarget.whole) g")
@@ -151,7 +151,7 @@ struct PlanRevealView: View {
                         if let noteKey = planNoteKey(plan) {
                             Label(T(noteKey), systemImage: "dumbbell")
                                 .font(.footnote)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.surfaceSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .padding(.top, 2)
                         }
@@ -166,7 +166,7 @@ struct PlanRevealView: View {
                             .padding(.top, 2)
                             Text(T("ns.plan.editLater"))
                                 .font(.footnote)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.surfaceSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -184,10 +184,10 @@ struct PlanRevealView: View {
                 if Z2PlanFacts.isShown(), !Z2PlanFacts.rows(plan: plan).isEmpty {
                     SurfaceOrCard(padding: GPSpace.outer) {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(T("s2.plan.facts.title")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                            Text(T("s2.plan.facts.title")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(Color.surfaceSecondary)
                             ForEach(Z2PlanFacts.rows(plan: plan), id: \.labelKey) { row in
                                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                    Text(T(row.labelKey)).foregroundStyle(.secondary)
+                                    Text(T(row.labelKey)).foregroundStyle(Color.surfaceSecondary)
                                     Spacer(minLength: 8)
                                     Text(row.value).font(.system(.subheadline, weight: .semibold))
                                         .multilineTextAlignment(.trailing)
@@ -209,7 +209,7 @@ struct PlanRevealView: View {
                             // Gerade Rechenlinie, kein erwarteter Körperverlauf: beschriftet als „Plan“ (Urteil Astra 2).
                             LineMark(x: .value("t", plan.startDate), y: .value("kg", Units.displayMass(plan.startWeight)))
                                 .annotation(position: .top, alignment: .leading) {
-                                    Text(T("chart.plan")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                    Text(T("chart.plan")).font(.caption.weight(.semibold)).foregroundStyle(Color.surfaceSecondary)
                                 }
                             LineMark(x: .value("t", plan.goalDate), y: .value("kg", Units.displayMass(plan.targetWeight)))
                             PointMark(x: .value("t", plan.goalDate), y: .value("kg", Units.displayMass(plan.targetWeight)))
@@ -221,7 +221,7 @@ struct PlanRevealView: View {
                         .foregroundStyle(GPData.weight)
                         .chartYScale(domain: .automatic(includesZero: false))
                         .frame(height: 140)
-                        Text(T("plan.weeks", plan.weeksToGoal)).font(.footnote).foregroundStyle(.secondary)
+                        Text(T("plan.weeks", plan.weeksToGoal)).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     }
                 }
                 }

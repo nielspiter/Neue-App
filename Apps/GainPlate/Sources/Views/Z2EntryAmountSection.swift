@@ -52,7 +52,7 @@ struct Z2EntryAmountSection: View {
                         .fixedSize()
                         .focused($focused)
                         .accessibilityLabel(T("gp131.entry.field") + ", " + unitTitle(unit))
-                    Text(unitTitle(unit)).foregroundStyle(.secondary)
+                    Text(unitTitle(unit)).foregroundStyle(Color.surfaceSecondary)
                 }
             }
             if focused || field != nil {

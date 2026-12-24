@@ -121,11 +121,11 @@ struct TodayTilesSection: View {
             HStack(spacing: 6) {
                 Image(systemName: tile.kind.symbol)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .accessibilityHidden(true)
                 Text(content.title)
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
@@ -138,7 +138,7 @@ struct TodayTilesSection: View {
             }
             Text(content.detail)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
             if let fill = content.fill {
@@ -196,7 +196,7 @@ struct TodayTilesSection: View {
         HStack(spacing: GPSpace.row) {
             Text(T("p5.tile.removed", TodayTileRules.title(item.tile)))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .lineLimit(2)
             Spacer(minLength: 0)
             Button(T("p5.tile.undo")) {

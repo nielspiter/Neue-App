@@ -12,14 +12,14 @@ struct TestSurfaceSwitch: View {
             Toggle(isOn: $on) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("ns.test.switch"))
-                    Text(T("ns.test.switch.d")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("ns.test.switch.d")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 }
             }
             if on {
                 Toggle(isOn: $stage2) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("ns.test.stage2"))
-                        Text(T("ns.test.stage2.d")).font(.footnote).foregroundStyle(.secondary)
+                        Text(T("ns.test.stage2.d")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     }
                 }
             }

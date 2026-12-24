@@ -253,9 +253,10 @@ struct MealResultView: View {
                             // Bis zur Antwort blasser: die Zahl ist noch grob, solange die Frage offen ist (Prüfer-Bedingung).
                             .opacity(Z2PhotoContrast.figureOpacity(questionOpen: questionOpen, stage2: Z2PhotoContrast.isStage2))
                     }
-                    if questionOpen {
+                    // GP-0372: mit großem Foto ohne diesen Satz; die Frage selbst steht dann ganz über dem Knopf.
+                    if questionOpen, !bigPhoto {
                         Label(T("q.open.hint"), systemImage: "arrow.down.circle")
-                            .font(GPText.caption.font).foregroundStyle(.secondary)
+                            .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -263,11 +264,14 @@ struct MealResultView: View {
                     if analysis.isFood { eatenRow }
                     // Die eine Frage steht direkt darunter: Bei „niedrig“ zuerst die Frage, nicht eine geratene Zahl.
                     questionCard
+                    if bigPhoto, showsNumbers, questionOpen {
+                        explanationButton.frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     // Grund der Unsicherheit (ohne Stufe), damit man ihn auf dem Foto nachprüfen kann.
                     if !bigPhoto || showsExplanation, let reason = confidenceReason {
                         Text(reason)
                             .font(GPText.caption.font)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -325,7 +329,7 @@ struct MealResultView: View {
                 }
                 Text(ResultWording.bookedOrigin)
                     .font(GPText.caption.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 // Im Schutzfall kein Satz, der zum nächsten Eintrag anstößt (wie bei Erinnerungen, G-A18).
                 if firstMealBooked, Protection.offersReminders(plan: planStore.plan) {
@@ -408,8 +412,8 @@ struct MealResultView: View {
                 // Fester Rahmen, das Bild füllt ihn: ein breites Foto macht die Seite nie breiter als den Bildschirm.
                 Color.clear
                     .frame(maxWidth: .infinity)
-                    // GP-0371 (D11): 220 statt 280 pt, damit Zahl und Spanne ganz über dem Knopf stehen.
-                    .frame(height: 220)
+                    // GP-0371 (D11): niedriger, damit Zahl und Spanne ganz über dem Knopf stehen; GP-0372: mit Rückfrage 180.
+                    .frame(height: questionOpen ? 180 : 220)
                     .overlay { Image(uiImage: image).resizable().scaledToFill() }
                     .clipShape(RoundedRectangle(cornerRadius: SurfaceStyle.current.cardRadius, style: .continuous))
                     // Ein hohes Foto ragt unsichtbar über den Rahmen und finge sonst Tipps auf „Schließen“ ab.
@@ -457,7 +461,7 @@ struct MealResultView: View {
         let symbol: String = saved ? "checkmark.circle.fill" : "square.dashed"
         return Label(text, systemImage: symbol)
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(saved ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+            .foregroundStyle(saved ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.surfaceSecondary))
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityElement(children: .combine)
     }
@@ -503,7 +507,7 @@ struct MealResultView: View {
                     }
                 }
                 HStack(spacing: 8) {
-                    Image(systemName: "fork.knife").foregroundStyle(.secondary)
+                    Image(systemName: "fork.knife").foregroundStyle(Color.surfaceSecondary)
                     Text(T("q.portion.title")).font(GPText.section.font)
                 }
                 HStack(spacing: 8) {
@@ -544,7 +548,7 @@ struct MealResultView: View {
             if questionState == .skipped, let text = ResultWording.assumption(for: question) {
                 Text(text)
                     .font(GPText.caption.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -565,7 +569,7 @@ struct MealResultView: View {
         } label: {
             Label(T("fat.unknown"), systemImage: on ? "checkmark.circle.fill" : "circle")
                 .font(GPText.body.font)
-                .foregroundStyle(on ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                .foregroundStyle(on ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.surfaceSecondary))
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
         }
@@ -579,11 +583,11 @@ struct MealResultView: View {
         SurfaceOrCard(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    Image(systemName: "circle.circle").foregroundStyle(.secondary)
+                    Image(systemName: "circle.circle").foregroundStyle(Color.surfaceSecondary)
                     Text(T("est6.plate.title")).font(GPText.section.font)
                 }
                 Text(T("est6.plate.hint"))
-                    .font(GPText.caption.font).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
                     ForEach(PlateSizeAnswer.allCases) { option in
@@ -675,7 +679,7 @@ struct MealResultView: View {
             }
             // Eigener Knopf außerhalb der zusammengefassten Zahl, damit VoiceOver ihn erreicht.
             if smallShown && eaten != .custom { amountYourselfButton }
-            if bigPhoto { explanationButton }
+            if bigPhoto, !questionOpen { explanationButton }
         }
     }
 
@@ -767,11 +771,11 @@ struct MealResultView: View {
         SurfaceOrCard(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    Image(systemName: "drop.fill").foregroundStyle(.secondary)
+                    Image(systemName: "drop.fill").foregroundStyle(Color.surfaceSecondary)
                     Text(T("fat.question")).font(GPText.section.font)
                 }
                 Text(analysis.hiddenFat == "likely" ? T("fat.hint.likely") : T("fat.hint"))
-                    .font(GPText.caption.font).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
                     ForEach(HiddenFat.allCases) { option in
@@ -864,7 +868,7 @@ struct MealResultView: View {
                 Text(T("result.portion.of", PortionScale.label(portion)))
                     .font(GPText.body.font)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(T("result.portion.hint")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("result.portion.hint")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if abs(portion - 1) >= 0.01 {
                     Button {
@@ -885,11 +889,11 @@ struct MealResultView: View {
         SurfaceOrCard(padding: GPSpace.outer) {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "lightbulb")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .frame(width: 36, height: 36)
                     .background(Color(uiColor: .tertiarySystemFill), in: Circle())
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(T("result.tip")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(T("result.tip")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     Text(analysis.gainTip).font(GPText.body.font)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -917,17 +921,17 @@ struct MealResultView: View {
                     } label: {
                         HStack {
                             Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(on ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                                .foregroundStyle(on ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.surfaceSecondary))
                             Text(boost.name).foregroundStyle(.primary)
                             Spacer()
-                            Text("+\(boost.kcal.whole) kcal").font(GPText.body.font.monospacedDigit()).foregroundStyle(.secondary)
+                            Text("+\(boost.kcal.whole) kcal").font(GPText.body.font.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                         }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
-                Text(T("boost.note")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("boost.note")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -940,7 +944,7 @@ struct MealResultView: View {
                 HStack {
                     Text(T("result.items")).font(GPText.section.font)
                     Spacer()
-                    Text(T("result.items.hint")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(T("result.items.hint")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 }
                 ForEach(Array(analysis.items.enumerated()), id: \.offset) { index, original in
                     let on = !excluded.contains(index)
@@ -1170,13 +1174,13 @@ struct MealResultView: View {
         let fill: Color = small ? Color.cardBackground : Color.clear
         return VStack(alignment: .leading, spacing: Z2PhotoContrast.chipRowSpacing(stage2: Z2PhotoContrast.isStage2)) {
             Text(title).font(titleFont)
-                .foregroundStyle(small ? AnyShapeStyle(Color.primary) : AnyShapeStyle(.secondary))
+                .foregroundStyle(small ? AnyShapeStyle(Color.primary) : AnyShapeStyle(Color.surfaceSecondary))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if small {
                 Text(T("rob.small.hint"))
                     .font(GPText.caption.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

@@ -74,6 +74,7 @@ struct NewProgressView: View {
                     Text(T("tab.progress"))
                         .font(.largeTitle.weight(.bold))
                         .foregroundColor(style.primaryText.color)
+                        .accessibilityAddTraits(.isHeader)
                     // GP-0355 Stufe 3 (Video 10.12., H25–H30): ab Werk Ziel → Verlauf Gewicht → Verlauf Kalorien. Die
                     // bisherige Seite (alle Karten darunter, bis „Alle Zahlen“) kommt über Archiv → „Bisherige
                     // Fortschritt-Seite“ zurück; der Text darunter ist bewusst nicht eingerückt (unverändert).
@@ -655,6 +656,12 @@ struct NewProgressView: View {
                                           calendar: calendar)
     }
 
+    /// GP-0372: „seit dem Start“ überall gleich: heute minus Startgewicht des Plans, wie im Messstreifen. Der geglättete
+    /// Verlauf ergab daneben eine andere Zahl (+1,5 gegen +1,8 kg).
+    private func changeSinceStart(_ data: NewProgressSummary) -> Double? {
+        data.changeSinceStart(startKg: planStore.plan?.startWeight)
+    }
+
     private func allNumbers(_ data: NewProgressSummary, range: Z2TargetRange.Range) -> [(title: String, value: String)] {
         var rows: [(title: String, value: String)] = [
             (T("gp300.goal.need"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(range.need))),
@@ -674,7 +681,7 @@ struct NewProgressView: View {
         }
         if let kg = data.currentKg { rows.append((T("gp295.journey.now"), Units.massText(kg))) }
         if let goal = data.goalKg { rows.append((T("gp295.journey.goal"), Units.massText(goal))) }
-        if let change = data.change(days: nil) {
+        if let change = changeSinceStart(data) {
             rows.append((T("gp300.numbers.change"), Units.massText(change, signed: true)))
         }
         if let bmi = data.bmi { rows.append((T("ns.bmi.title"), bmi.formatted(.number.precision(.fractionLength(1))))) }
@@ -715,7 +722,7 @@ struct NewProgressView: View {
         }
         if let kg = data.currentKg { rows.append((T("gp295.journey.now"), Units.massText(kg))) }
         if let goalKg = data.goalKg { rows.append((T("gp295.journey.goal"), Units.massText(goalKg))) }
-        if let change = data.change(days: nil) {
+        if let change = changeSinceStart(data) {
             rows.append((T("gp300.numbers.change"), Units.massText(change, signed: true)))
         }
         if let bmi = data.bmi { rows.append((T("ns.bmi.title"), bmi.formatted(.number.precision(.fractionLength(1))))) }

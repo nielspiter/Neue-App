@@ -12,7 +12,7 @@ struct FoodIconView: View {
     var body: some View {
         Image(systemName: symbol)
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.surfaceSecondary)
             .frame(width: 24)
             .accessibilityLabel(label)
     }
@@ -71,7 +71,7 @@ struct BasicFoodRow: View {
                         MacroLine(kcal: amount.kcal, protein: amount.protein, fat: amount.fat, carbs: amount.carbs)
                         Text(T("p2.basic.rowAmount", product.amountText(grams)))
                             .font(GPText.caption.font)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.surfaceSecondary)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -135,7 +135,7 @@ struct NutriScoreBadge: View {
         if let grade {
             Text(T("p2.nutriscore.short", grade))
                 .font(GPText.caption.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 1)
                 .overlay(Capsule().stroke(Color.secondary.opacity(0.4), lineWidth: 1))

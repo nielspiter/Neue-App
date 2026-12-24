@@ -76,7 +76,7 @@ struct FrequentMealsRow: View {
         HStack(spacing: 6) {
             GPSectionTitle(T("frequent.title"))
             Button { showInfo.toggle() } label: {
-                Image(systemName: "info.circle").font(.subheadline).foregroundStyle(.secondary)
+                Image(systemName: "info.circle").font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                     .frame(width: 44, height: 44)
             }
             .accessibilityLabel(T("frequent.info"))
@@ -98,7 +98,7 @@ struct FrequentMealsRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     if starred {
-                        Image(systemName: "star.fill").font(.caption).foregroundStyle(.secondary)
+                        Image(systemName: "star.fill").font(.caption).foregroundStyle(Color.surfaceSecondary)
                             .accessibilityLabel(T("fav.badge"))
                     }
                     Text(name).font(GPText.section.font)
@@ -106,7 +106,7 @@ struct FrequentMealsRow: View {
                 }
                 if showsNumbers {
                     Text(detail)
-                        .font(GPText.caption.font.monospacedDigit()).foregroundStyle(.secondary)
+                        .font(GPText.caption.font.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                 }
             }
             .frame(width: 200, alignment: .topLeading)

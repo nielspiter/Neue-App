@@ -120,7 +120,7 @@ struct NewGoalValueSheet: View {
                             .keyboardType(.numberPad)
                             .focused($focused)
                             .font(.title2.monospacedDigit())
-                        Text(field == .kcal ? "kcal" : "g").foregroundStyle(.secondary)
+                        Text(field == .kcal ? "kcal" : "g").foregroundStyle(Color.surfaceSecondary)
                     }
                 } footer: {
                     VStack(alignment: .leading, spacing: style.spacing.xs) {

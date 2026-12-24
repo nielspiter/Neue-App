@@ -25,7 +25,7 @@ struct Z2GramField: View {
                 .font(GPText.body.font.monospacedDigit())
                 .focused($focused)
                 .frame(minWidth: 56, maxWidth: 96)
-            Text("g").font(GPText.caption.font).foregroundStyle(.secondary)
+            Text("g").font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
         }
         .padding(.horizontal, style.spacing.s)
         .frame(minHeight: 44)

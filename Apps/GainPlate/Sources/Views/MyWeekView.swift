@@ -135,10 +135,10 @@ struct MyWeekView: View {
             }
             Text(T("casc3.week.tapHint"))
                 .font(GPText.caption.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if let day = bars.days.first(where: \.isSelected), day.hasEstimates {
-                Text(T("dash.week.approxNote")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("dash.week.approxNote")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
             }
         }
     }
@@ -191,7 +191,7 @@ struct MyWeekView: View {
                     .font(.caption2.weight(d.isSelected ? .bold : .regular))
                     .foregroundStyle(d.isFuture ? .tertiary : .secondary)
                 // Tag mit Schätzungen: „ca.“ unter dem Buchstaben.
-                Text(d.hasEstimates ? T("one.short") : " ").font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(d.hasEstimates ? T("one.short") : " ").font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
             }
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity)
@@ -254,7 +254,7 @@ struct MyWeekView: View {
         }
         return VStack(alignment: .leading, spacing: 0) {
             Text(value).font(GPText.caption.font.monospacedDigit()).lineLimit(1)
-            Text(of).font(GPText.caption.font.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+            Text(of).font(GPText.caption.font.monospacedDigit()).foregroundStyle(Color.surfaceSecondary).lineLimit(1)
         }
         .minimumScaleFactor(0.7)
     }
@@ -302,27 +302,27 @@ struct BalanceSummaryView: View {
             }
             .pickerStyle(.segmented)
             if s.loggedDays == 0 {
-                Text(T("period.empty")).font(GPText.body.font).foregroundStyle(.secondary)
+                Text(T("period.empty")).font(GPText.body.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("dash.balance.avg")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(T("dash.balance.avg")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     // Schnitt immer mit „ca.“ und auf 50 kcal gerundet (PeriodSummary.roundedAvgKcal).
                     Text(T("one.kcal", s.roundedAvgKcal.whole))
                         .font(GPText.title.font).monospacedDigit()
                     Text(s.loggedDays == 1 ? T("period.basis.one") : T("period.basis", s.loggedDays))
-                        .font(GPText.caption.font).foregroundStyle(.secondary)
+                        .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 }
                 if s.comparesWithTarget, s.avgTarget > 0 {
                     balanceBar(avg: s.roundedAvgKcal, target: s.avgTarget)
                     Text(T("period.ofTarget", s.avgTarget.whole) + " · " + T("dash.balance.reached", s.reachedDays, s.loggedDays))
-                        .font(GPText.caption.font).foregroundStyle(.secondary)
+                        .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text(T("dash.balance.few")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(T("dash.balance.few")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(T("dash.balance.note")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("dash.balance.note")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

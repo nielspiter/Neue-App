@@ -96,7 +96,7 @@ struct GoalFineTuneView: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("dec5.floor.\(level.rawValue)")).foregroundStyle(.primary)
-                        Text(T("dec5.floor.\(level.rawValue).d")).font(.footnote).foregroundStyle(.secondary)
+                        Text(T("dec5.floor.\(level.rawValue).d")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 8)
@@ -120,7 +120,7 @@ struct GoalFineTuneView: View {
                 .textCase(nil)
             Text(purpose)
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .textCase(nil)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -183,7 +183,7 @@ struct TrainingDaysView: View {
             if TrainingBudget.shiftActive(plan) && plan.usesWeekShift {
                 Label(T("dec5.train.withShift"), systemImage: "info.circle")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         } header: {
@@ -341,7 +341,7 @@ struct DailyTargetsView: View {
                 } else {
                     Text(T("own4.tz.more.calm"))
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } header: {
@@ -364,11 +364,11 @@ struct DailyTargetsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(NutrientCatalog.title(spec)).foregroundStyle(.primary)
                     if own {
-                        Text(T("own4.tz.more.own")).font(.caption).foregroundStyle(.secondary)
+                        Text(T("own4.tz.more.own")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                     }
                 }
                 Spacer(minLength: 8)
-                Text(value).font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
+                Text(value).font(.subheadline).foregroundStyle(Color.surfaceSecondary).monospacedDigit()
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.tertiary)

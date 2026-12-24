@@ -97,6 +97,24 @@ final class NewSurfaceTourUITests: XCTestCase {
         XCTAssertFalse(button(startingWith: "Gespeichert", in: app).exists, "„Gespeichert“ darf in Stufe 2 nicht mehr stehen")
     }
 
+    /// GP-0372 (P8): „Weitere Wege“ führt wirklich zu Speisekarte, Packung und Text (nach dem Antippen, nicht nur der Startreiter).
+    func testWeitereWegeFuehrenZuSpeisekartePackungUndText() throws {
+        let app = launchNewSurface(stage2: true)
+        XCTAssertTrue(element(app, tabToday).waitForExistence(timeout: 20))
+        button(startingWith: scanLabel, in: app).tap()
+        let more = button(startingWith: "Speisekarte, Packung oder Text", in: app)
+        XCTAssertTrue(more.waitForExistence(timeout: 10), "Zeile „Speisekarte, Packung oder Text“ fehlt")
+        var tries = 0
+        while !more.isHittable, tries < 4 { app.swipeUp(); tries += 1 }
+        more.tap()
+        XCTAssertTrue(button(startingWith: "Speisekarte fotografieren", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(button(startingWith: "Mehrere Packungen fotografieren", in: app).exists)
+        let text = app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "Beschreiben statt fotografieren")).firstMatch
+        tries = 0
+        while !text.exists, tries < 4 { app.swipeUp(); tries += 1 }
+        XCTAssertTrue(text.exists, "Feld zum Beschreiben fehlt")
+    }
+
     /// Profil → „Meine Angaben“ öffnet die eigene Angaben-Seite.
     func testProfilMeineAngaben() throws {
         let app = launchNewSurface()

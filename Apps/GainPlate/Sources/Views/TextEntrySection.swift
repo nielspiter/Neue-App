@@ -64,15 +64,15 @@ struct TextEntrySection: View {
             if !link { DictationButton(text: $text, limit: Self.maxLength) }
             if fromWatch {
                 Label(T("p7.voice.fromWatch"), systemImage: "applewatch")
-                    .font(GPText.caption.font).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !core.hasAIConsent {
                 // Ein Satz vor dem Knopf, der Rest auf Wunsch (Urteil Runde 1, Punkt 8); nichts geht ohne Tipp hinaus.
-                Text(T("text.consent.short")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("text.consent.short")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 DisclosureGroup(T("text.consent.more")) {
-                    Text(T("kern.consent.details")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(T("kern.consent.details")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .font(GPText.caption.font)
@@ -89,9 +89,9 @@ struct TextEntrySection: View {
 
             if failed {
                 // Kein Netz oder Zeitüberschreitung: nichts gezählt, nichts eingetragen; „Schätzen“ geht erneut.
-                Text(T("text.error")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("text.error")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(T("rob.error.notCounted")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("rob.error.notCounted")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let onWay {
                     Button {
@@ -105,7 +105,7 @@ struct TextEntrySection: View {
                 if result.isFood {
                     resultRow(result)
                 } else {
-                    Text((link ? T("rlink.notFood") : T("text.notFood"))).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text((link ? T("rlink.notFood") : T("text.notFood"))).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 }
             }
         } header: {
@@ -156,24 +156,24 @@ struct TextEntrySection: View {
             let shownKcal: Double = MealEstimate.rounded(r.total.kcal)
             if ApproxDisplay.showsVeryRough(shown: plate.shown, kcal: shownKcal) {
                 Label(T("one.rough"), systemImage: "exclamationmark.circle")
-                    .font(GPText.caption.font).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
             }
             if !r.confidenceReason.isEmpty {
-                Text(r.confidenceReason).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(r.confidenceReason).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(ApproxDisplay.textHint(kcal: shownKcal)).font(GPText.caption.font).foregroundStyle(.secondary)
+            Text(ApproxDisplay.textHint(kcal: shownKcal)).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Label(T("origin.short.textEstimate"), systemImage: "text.bubble")
-                .font(GPText.caption.font).foregroundStyle(.secondary)
+                .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
             if !r.items.isEmpty {
                 Text(r.items.map { "\($0.name) (\($0.grams.whole) g)" }.joined(separator: ", "))
-                    .font(GPText.caption.font).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
             }
             if !r.note.isEmpty {
-                Text(r.note).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(r.note).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
             }
-            Text((link ? T("rlink.check") : T("text.check"))).font(GPText.caption.font).foregroundStyle(.secondary)
+            Text((link ? T("rlink.check") : T("text.check"))).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         Button(BookingLabel.confirm(booking, fallback: T("quick.add"))) { onAdd(r, trimmed) }

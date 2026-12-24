@@ -80,7 +80,7 @@ struct BasicsLessonsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(T("p8.basics.step", number, count))
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .padding(.top, mode == .start ? 48 : 16)
                 Image(systemName: lesson.symbol)
                     .font(.system(size: 44, weight: .regular))
@@ -95,7 +95,7 @@ struct BasicsLessonsView: View {
                 if let source = lesson.source {
                     Label(source, systemImage: "text.book.closed")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -156,12 +156,12 @@ struct BasicsHelpSection: View {
                         Text(T("p8.basics.row"))
                         Text(T("p8.basics.row.d"))
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.surfaceSecondary)
                             .lineLimit(2)
                     }
                 } icon: {
                     Image(systemName: "graduationcap")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                 }
             }
         }
@@ -247,11 +247,11 @@ struct HealthStartOfferView: View {
         Label {
             Text(text)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         } icon: {
             Image(systemName: symbol)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
         }
     }
 

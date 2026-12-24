@@ -3054,7 +3054,6 @@
 "pay5.free.long" = "Tagebuch, Eintragen von Hand, Suche, Strichcode, Etikett, eigene Zahlen und Gerichte, Gewicht, Verlauf, Ziele, Erinnerungen, Export, Sicherung und Löschen. Schätzungen per Foto oder Text gibt es im Test und mit Premium.";
 "pay5.free.note" = "Tagebuch, Suche, Strichcode, Gewicht und Export bleiben immer gratis.";
 "pay5.headline" = "Bequemer erfassen, besser planen";
-"pay5.sub" = "Tagebuch, Eintragen von Hand, Strichcode und Gewicht sind immer kostenlos";
 "pay5.b.estimates" = "Essen per Foto oder Text schätzen: im Test bis %1$d, mit Abo bis etwa %2$d am Tag";
 "pay5.b.weekplan" = "Wochenplan mit Einkaufsliste und festen Mahlzeiten";
 "pay5.b.weekly" = "Wochen-Abgleich, der dein Ziel an die Waage anpasst";
@@ -5844,7 +5843,7 @@
 
 /* GP-0357: Sprache in der App wählen (Inhaber 14.12.2026) */
 "gp357.language.system" = "Wie das iPhone";
-"gp357.language.hint" = "Wählt die Sprache der App. Die Wahl gilt sofort und bleibt nur auf diesem iPhone. Bezahlseite und Kamera folgen beim nächsten Öffnen der App.";
+"gp357.language.hint" = "Wählt die Sprache der App. Die Wahl gilt sofort und bleibt nur auf diesem iPhone.";
 
 /* GP-0370: Kalorama Nr. 22 (Teller, Geplantes, Eintragen, Ergebnis, Wochenplan, Erinnerungen) */
 "gp370.plate.left" = "kcal verbleibend";
@@ -5884,3 +5883,7 @@
 "gp371.recipes.filter" = "Filter";
 "gp371.recipe.line" = "%1$@ kcal · %2$d Min.";
 "gp371.profile.goal" = "Mein Ziel";
+
+/* GP-0372 */
+"gp372.pay.perMonth" = "%@ im Monat";
+"gp372.restore.unreachable" = "Der App Store ist gerade nicht erreichbar. Ob es einen Kauf gibt, lässt sich noch nicht sagen. Bitte versuch es später noch einmal.";

@@ -284,7 +284,7 @@ struct DiaryView: View {
                         .foregroundStyle(Color.surfaceSecondary)
                     Spacer(minLength: 0)
                 }
-                .foregroundStyle(status.isKnown ? Color.primary : Color.secondary)
+                .foregroundStyle(status.isKnown ? Color.primary : Color.surfaceSecondary)
                 .frame(minHeight: 32)
                 .contentShape(Rectangle())
             }
@@ -518,7 +518,7 @@ struct DiaryView: View {
                 Image(systemName: "plus")
                     .font(.footnote.weight(.bold))
                     .frame(width: 32, height: 32)
-                    .background(Circle().fill(Color.secondary.opacity(0.15)))
+                    .background(Circle().fill(Color.surfaceSecondary.opacity(0.15)))
                     .frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)
@@ -888,7 +888,7 @@ struct DiaryView: View {
             let verdict = DayVerdict(meals: meals, kcalTarget: plan.kcalTarget(on: meals.first?.date ?? .now))
             VStack(alignment: .leading, spacing: 4) {
                 Label(verdict.text, systemImage: verdict.symbol)
-                    .foregroundStyle(verdict.reached ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                    .foregroundStyle(verdict.reached ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.surfaceSecondary))
                     .fontWeight(verdict.reached ? .semibold : .regular)
                 if meals.hasEstimates {
                     // Tagessumme mit Schätzungen: eine Zahl mit „ca.“ (Entscheidung Niels 2.12.2026).
@@ -1027,7 +1027,7 @@ struct MealDetailView: View {
                 if let source = Z2EntrySource.line(isEstimate: meal.isEstimate) {
                     Text(source)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if showsNumbers {

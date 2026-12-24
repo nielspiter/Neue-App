@@ -144,7 +144,7 @@ struct ExportOptions: View {
                 Toggle(T("prot4.export.include"), isOn: $includeValues)
                 Text(T("prot4.export.include.d"))
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !needsConsent || includeValues {

@@ -51,7 +51,7 @@ struct SourcesMethodsView: View {
             Section {
                 Text(T("sources.footer"))
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -118,7 +118,7 @@ struct WidgetShowcase: View {
             .accessibilityLabel(T("widgets.preview.a11y"))
             Text(T("widgets.example"))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
             Button {
                 showSteps = true
             } label: {
@@ -149,9 +149,9 @@ struct WidgetShowcase: View {
                 .font(.system(size: 30, weight: .bold, design: .rounded))
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
-            Text(T("widgets.preview.kcalLeft")).font(.caption2).foregroundStyle(.secondary)
+            Text(T("widgets.preview.kcalLeft")).font(.caption2).foregroundStyle(Color.surfaceSecondary)
             Text(T("one.widgets.estimates"))
-                .font(.caption2).foregroundStyle(.secondary)
+                .font(.caption2).foregroundStyle(Color.surfaceSecondary)
             Spacer(minLength: 0)
             Text(T("widgets.preview.approx", number(proteinShown)))
                 .font(.caption2.weight(.medium))

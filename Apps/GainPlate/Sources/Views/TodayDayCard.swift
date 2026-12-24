@@ -69,7 +69,7 @@ struct TodayDayCard: View {
                 .font(GPText.section.font)
             Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
                 .font(GPText.caption.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
         }
         .accessibilityElement(children: .combine)
     }
@@ -102,7 +102,7 @@ struct TodayDayCard: View {
             // Schutzfall und „zahlenarm“ sichtbar getrennt (Urteil Aufgaben-1): zahlenarm sagt, wo man es ändert.
             Text(protection ? T("prot4.today.calm.d") : T("astra1.today.fewNumbers"))
                 .font(GPText.caption.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -159,7 +159,7 @@ struct TodayDayCard: View {
             if estimates || proteinEstimates {
                 Label(T("one.today.note"), systemImage: "info.circle")
                     .font(GPText.caption.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -200,14 +200,14 @@ struct TodayDayCard: View {
         let number: String = estimates ? ApproxDisplay.kcal(value).whole : value.whole
         return VStack(spacing: 0) {
             if estimates {
-                Text(T("one.ca.word")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("one.ca.word")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
             }
             Text(number)
                 .font(GPText.title.font)
                 .monospacedDigit()
                 .lineLimit(1)
                 .contentTransition(.numericText())
-            Text(caption).font(GPText.caption.font).foregroundStyle(.secondary)
+            Text(caption).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
         }
@@ -215,7 +215,7 @@ struct TodayDayCard: View {
 
     private func doneCenter(icon: String, text: String) -> some View {
         VStack(spacing: 4) {
-            Image(systemName: icon).font(.title2.weight(.semibold)).foregroundStyle(.secondary)
+            Image(systemName: icon).font(.title2.weight(.semibold)).foregroundStyle(Color.surfaceSecondary)
             Text(text).font(GPText.caption.font).multilineTextAlignment(.center)
         }
     }
@@ -247,11 +247,11 @@ struct TodayDayCard: View {
                 HStack {
                     macroTitle(title, nutrient: nutrient)
                     Spacer()
-                    Text(detail).font(GPText.caption.font.monospacedDigit()).foregroundStyle(.secondary)
+                    Text(detail).font(GPText.caption.font.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     macroTitle(title, nutrient: nutrient)
-                    Text(detail).font(GPText.caption.font.monospacedDigit()).foregroundStyle(.secondary)
+                    Text(detail).font(GPText.caption.font.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                 }
             }
             GPNutrientBar(nutrient: nutrient, fraction: fraction)

@@ -66,7 +66,7 @@ struct P1AmountTools: View {
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
                         .frame(width: 70)
-                    Text(T(unit.titleKey)).foregroundStyle(.secondary)
+                    Text(T(unit.titleKey)).foregroundStyle(Color.surfaceSecondary)
                 }
                 // D53 (Leitbild Nr. 62): schnelle Anzahl in halben Schritten.
                 HStack(spacing: 8) {
@@ -88,14 +88,14 @@ struct P1AmountTools: View {
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 70)
-                        Text(unitSymbol).foregroundStyle(.secondary)
+                        Text(unitSymbol).foregroundStyle(Color.surfaceSecondary)
                     }
                 }
                 if let householdGrams {
                     Text(T("p1.unit.result", householdGrams.whole, unitSymbol))
-                        .font(GPText.caption.font).foregroundStyle(.secondary)
+                        .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 } else if unit == .piece {
-                    Text(T("p1.unit.pieceMissing")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(T("p1.unit.pieceMissing")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 }
             }
         } header: {
@@ -126,14 +126,14 @@ struct P1AmountTools: View {
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
                     .frame(width: 70)
-                Text(macro.unitSymbol).foregroundStyle(.secondary)
+                Text(macro.unitSymbol).foregroundStyle(Color.surfaceSecondary)
             }
             if (macroValue ?? 0) > 0 {
                 if let macroGrams {
                     Text(T("p1.macro.result", macroGrams.whole, unitSymbol))
-                        .font(GPText.caption.font).foregroundStyle(.secondary)
+                        .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 } else {
-                    Text(T("p1.macro.none")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(T("p1.macro.none")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                 }
             }
         } header: {

@@ -142,7 +142,7 @@ struct OwnFoodPhotoResultView: View {
                                            value: "\(draft.servingGrams.whole) \(draft.isLiquid ? "ml" : "g")")
                         }
                         if scan.isDemo {
-                            Text(T("dec5.mode.demo")).font(.caption).foregroundStyle(.secondary)
+                            Text(T("dec5.mode.demo")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                         }
                     } footer: {
                         Text(T("p2.ai.check"))

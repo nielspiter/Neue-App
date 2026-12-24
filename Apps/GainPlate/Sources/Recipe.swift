@@ -21,9 +21,26 @@ enum Recipe {
         NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults) && Z2Look.current(defaults: defaults) == .chalkCobalt
     }
 
-    static var theme: Theme { Theme.premium(
-        accent: Color(hex: accentHex),
-        onAccent: .white,
+    /// GP-0372: im Dunkeln dasselbe helle Blau mit dunkler Schrift wie die Seiten der App (`stage2Chalk`). Vorher hellte der
+    /// Kern das Kobalt selbst auf; weiße Schrift darauf kam nur auf 3,4:1.
+    static var accent: Color {
+        chalkCobaltActive() ? SurfaceStyle.stage2Chalk.primaryButtonFill.color : Color(hex: accentHex)
+    }
+
+    static var onAccent: Color {
+        chalkCobaltActive() ? SurfaceStyle.stage2Chalk.primaryButtonText.color : .white
+    }
+
+    static var theme: Theme {
+        var made = premiumTheme
+        // Fragebogen und Bezahlseite auf demselben Grund wie die übrigen Seiten.
+        if chalkCobaltActive() { made.page = SurfaceStyle.stage2Chalk.background.color }
+        return made
+    }
+
+    private static var premiumTheme: Theme { Theme.premium(
+        accent: accent,
+        onAccent: onAccent,
         scanSymbol: "camera.fill",
         layout: LayoutVariants(
             shell: .quiet,
@@ -38,6 +55,37 @@ enum Recipe {
             privacyLine: .belowShutter
         )
     ) }
+
+    /// Eigene Wortlaute für Texte des Kerns, in der gerade gewählten Sprache (`CoreLanguage.apply` nach einem Wechsel).
+    static var coreTexts: [String: String] {
+        [
+        // Zustimmung: genau sagen, was hinausgeht (Urteil Astra 2, Punkt 5). Schlüssel wie im Kern (`AIConsentView`).
+        "consent.title": T("kern.consent.title"),
+        "consent.what.title": T("kern.consent.send.title"),
+        "consent.what.lead": T("kern.consent.send.detail"),
+        "consent.who.title": T("kern.consent.who.title"),
+        "consent.who.lead": T("kern.consent.who.detail"),
+        "consent.stays.title": T("kern.consent.local.title"),
+        "consent.stays.lead": T("kern.consent.local.detail"),
+        "consent.details.text": T("kern.consent.details"),
+        "consent.agree": T("kern.consent.agree"),
+        // Ablehnen führt in GainPlate zu „Schnell eintragen“ (Suche, Strichcode, eigene Zahlen), siehe `RootView`.
+        "consent.decline": T("kern.consent.decline"),
+        "consent.fine": T("kern.consent.fine"),
+        // Nach einem Fehler: Hinweis auf den Weg ohne KI (der Kern zeigt Erneut versuchen, Neues Foto, Schließen).
+        "failure.notCounted": T("kern.failure.notCounted"),
+        "capture.private": T("kern.capture.private"),
+        // GP-0370: kurz, damit die drei Verweise unten auf der Bezahlseite in eine Zeile passen.
+        "paywall.restore": T("gp370.pay.restore"),
+        "paywall.terms": T("gp370.pay.terms"),
+        // GP-0371 (D10): der Test in drei kurzen Zeilen (heute, Erinnerung, erste Abbuchung); die vollständigen
+        // Bedingungen stehen weiter unverändert unter dem Knopf.
+        "paywall.calm.charge": T("gp371.pay.charge"),
+        "paywall.trialNote": T("gp371.pay.reminder"),
+        "paywall.trialNote.ask": T("gp371.pay.reminder.ask"),
+        "paywall.calm.cancel": T("gp371.pay.cancel")
+        ]
+    }
 
     static let config = AppConfig(
         id: appID,
@@ -63,41 +111,14 @@ enum Recipe {
         minimumAge: 18,
         showsEatingDisorderHelp: true,
         showsMedicalDisclaimer: true,
-        texts: [
-            // Zustimmung: genau sagen, was hinausgeht (Urteil Astra 2, Punkt 5). Schlüssel wie im Kern (`AIConsentView`).
-            "consent.title": T("kern.consent.title"),
-            "consent.what.title": T("kern.consent.send.title"),
-            "consent.what.lead": T("kern.consent.send.detail"),
-            "consent.who.title": T("kern.consent.who.title"),
-            "consent.who.lead": T("kern.consent.who.detail"),
-            "consent.stays.title": T("kern.consent.local.title"),
-            "consent.stays.lead": T("kern.consent.local.detail"),
-            "consent.details.text": T("kern.consent.details"),
-            "consent.agree": T("kern.consent.agree"),
-            // Ablehnen führt in GainPlate zu „Schnell eintragen“ (Suche, Strichcode, eigene Zahlen), siehe `RootView`.
-            "consent.decline": T("kern.consent.decline"),
-            "consent.fine": T("kern.consent.fine"),
-            // Nach einem Fehler: Hinweis auf den Weg ohne KI (der Kern zeigt Erneut versuchen, Neues Foto, Schließen).
-            "failure.notCounted": T("kern.failure.notCounted"),
-            "capture.private": T("kern.capture.private"),
-            // GP-0370: kurz, damit die drei Verweise unten auf der Bezahlseite in eine Zeile passen.
-            "paywall.restore": T("gp370.pay.restore"),
-            "paywall.terms": T("gp370.pay.terms"),
-            // GP-0371 (D10): der Test in drei kurzen Zeilen (heute, Erinnerung, erste Abbuchung); die vollständigen
-            // Bedingungen stehen weiter unverändert unter dem Knopf.
-            "paywall.calm.charge": T("gp371.pay.charge"),
-            "paywall.trialNote": T("gp371.pay.reminder"),
-            "paywall.trialNote.ask": T("gp371.pay.reminder.ask"),
-            "paywall.calm.cancel": T("gp371.pay.cancel")
-        ]
+        texts: coreTexts
     )
 
     /// Immer dieselbe sachliche Überschrift: kein Körperziel als Verkaufsargument (Urteil Astra 2, Punkt 10).
     /// Bezahlmodell 30.11.2026: zwei Versprechen („Bequemer erfassen“, „Besser planen“), nur Gebautes, ehrlich benannt.
     static func paywall() -> PaywallContent {
-        PaywallContent(
+        var content = PaywallContent(
             headline: T("pay5.headline"),
-            subheadline: T("pay5.sub"),
             // Speisekarte, Packungen und Rezept per Foto sind gebaut (`PhotoModes`, Entscheidung 30.11.2026) und gehen über
             // dieselbe Prüfung `PremiumGate.estimateStart`.
             benefits: [
@@ -108,11 +129,14 @@ enum Recipe {
                 PaywallBenefit(systemImage: "arrow.triangle.2.circlepath", text: T("pay5.b.weekly")),
                 PaywallBenefit(systemImage: "chart.xyaxis.line", text: T("pay5.b.insights"))
             ],
-            // GP-0371 (D10): Besteck statt Funkel-Sterne. Den Tellerring selbst kann der Kern hier nicht zeigen (APP.md).
+            // GP-0372 (D10): oben steht der Tellerring (`Z2PaywallHero`); das Besteck nur, wo der Kern ein Symbol verlangt.
             symbol: "fork.knife.circle.fill",
             // G-20: was ohne Abo für immer gratis bleibt; keine Gratis-Schätzungen außerhalb des Tests.
             freeNote: T("pay5.free.note")
         )
+        // GP-0372 (D10): der umgerechnete Monatspreis in Zahlen, aus StoreKit gerechnet.
+        content.monthlyPriceFormat = T("gp372.pay.perMonth")
+        return content
     }
 
     /// Teller-Foto. `measuresDepth` folgt dem Schalter „Tiefensensor (Test)“ (`DepthSetting`, ab Werk aus); dann geht

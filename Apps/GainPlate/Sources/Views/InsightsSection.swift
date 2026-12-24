@@ -223,7 +223,7 @@ struct InsightsSection: View {
                 }
                 if let target {
                     RuleMark(y: .value("Ziel", target))
-                        .foregroundStyle(Color.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
                 }
             }
@@ -254,7 +254,7 @@ struct InsightsSection: View {
                 .chartYScale(domain: .automatic(includesZero: false))
                 .insightSparkline()
             } else {
-                Text(T("insight.notEnough")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("insight.notEnough")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             }
         }
@@ -267,7 +267,7 @@ struct InsightsSection: View {
         return InsightTile(title: InsightMetric.weightTrend.title, period: T("insight.period.month"),
                            value: data.trend.last.map { Units.massNumber($0.kg) } ?? InsightFormat.dash(), unit: Units.symbol(Units.mass)) {
             if dots.isEmpty {
-                Text(T("insight.notEnough")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(T("insight.notEnough")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             } else {
                 Chart {
@@ -306,7 +306,7 @@ struct InsightsSection: View {
                     }
                 }
                 RuleMark(y: .value("0", 0.0))
-                    .foregroundStyle(Color.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
             }
             .chartXScale(domain: start...data.axisEnd)
@@ -357,7 +357,7 @@ struct InsightTile<Spark: View>: View {
                     .minimumScaleFactor(0.75)
                 Text(period)
                     .font(GPText.caption.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                 spark
@@ -371,7 +371,7 @@ struct InsightTile<Spark: View>: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.55)
                     if !unit.isEmpty {
-                        Text(unit).font(GPText.caption.font).foregroundStyle(.secondary)
+                        Text(unit).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right")

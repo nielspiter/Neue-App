@@ -94,7 +94,7 @@ struct FewNumbersView: View {
             Text(title).font(.subheadline.weight(.semibold))
             Text(on ? calm : normal)
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
@@ -120,7 +120,7 @@ struct EDHelpPage: View {
                             .buttonStyle(.bordered).tint(Color.primary)
                         Text(T("prot4.end.d"))
                             .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.surfaceSecondary)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -162,7 +162,7 @@ struct GoalLockNotice: View {
                 .font(.subheadline.weight(.semibold))
             Text(T("prot4.lock.d"))
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             NavigationLink {
                 GoalModeView()
@@ -185,11 +185,11 @@ struct DeepLinkNoticeRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: "info.circle")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .accessibilityHidden(true)
             Text(T("prot4.link.neutral"))
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             Button(T("common.close"), action: onClose)
@@ -213,7 +213,7 @@ struct ProtectedPlaceholder: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(text)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(T("prot4.help.link")) { showHelp = true }
                     .font(.footnote.weight(.semibold))
@@ -244,7 +244,7 @@ struct WidgetNumbersSection: View {
             if gate.numberFree {
                 Text(T("prot4.widget.calm"))
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Toggle(T("prot4.widget.lock"), isOn: $lockNumbers)
@@ -275,7 +275,7 @@ struct FoodDaysCalmCard: View {
             GPSectionTitle(T("casc3.prog.food"))
             Card(padding: GPSpace.outer) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(T("prot4.food.calm.d")).font(.caption).foregroundStyle(.secondary)
+                    Text(T("prot4.food.calm.d")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     ForEach(days, id: \.self) { day in
                         HStack {
@@ -284,7 +284,7 @@ struct FoodDaysCalmCard: View {
                             Spacer(minLength: 8)
                             Text(word(day, logged: logged, incomplete: incomplete))
                                 .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.surfaceSecondary)
                         }
                         .accessibilityElement(children: .combine)
                     }

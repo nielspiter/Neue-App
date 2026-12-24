@@ -55,7 +55,7 @@ struct ProgramScreen: View {
                     }
                     Text(weeklyNote(plan))
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 4)
                 }
@@ -82,7 +82,7 @@ struct ProgramScreen: View {
                     Text(text).font(.footnote)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(T("protect.profile.footer")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("protect.profile.footer")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(T("safety.help")) { showHelp = true }
                     .font(.footnote.weight(.semibold))
@@ -104,7 +104,7 @@ struct ProgramScreen: View {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(programName(plan.style)).font(theme.font(.headline, weight: .bold))
-                    Text(T("program.since", since)).font(.caption).foregroundStyle(.secondary)
+                    Text(T("program.since", since)).font(.caption).foregroundStyle(Color.surfaceSecondary)
                 }
                 HStack(alignment: .bottom, spacing: 6) {
                     ForEach(days) { day in
@@ -185,7 +185,7 @@ struct ProgramScreen: View {
             legendItem(T("macro.carbsShort"), ProgramColors.carbs)
         }
         .font(.caption2)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Color.surfaceSecondary)
     }
 
     private func legendItem(_ name: String, _ color: Color) -> some View {
@@ -219,11 +219,11 @@ struct ProgramScreen: View {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: style.symbol)
                     .font(.title3)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .frame(width: 28)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(style.title).font(.body.weight(.semibold))
-                    Text(style.detail).font(.footnote).foregroundStyle(.secondary)
+                    Text(style.detail).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 8)
@@ -255,7 +255,7 @@ struct ProgramScreen: View {
                 LabeledContent(T("macro.fat"), value: "\(today.fat.whole) g")
                 LabeledContent(T("macro.carbs"), value: "\(today.carbs.whole) g")
                 Text(T(Stage2Wording.key("program.guided.d")))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -308,7 +308,7 @@ struct ProgramScreen: View {
                 }
                 if !same {
                     Text(locked ? T("program.locked") : T("program.tapDay"))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -359,7 +359,7 @@ struct ProgramScreen: View {
             VStack(alignment: .leading, spacing: 4) {
                 LabeledContent(T("macro.kcal"), value: "\(macros.kcal.whole) kcal")
                 Text(T("program.kcal.app"))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -371,20 +371,20 @@ struct ProgramScreen: View {
     private func handLimitNote(_ plan: GainPlan, released: Bool) -> some View {
         if Protection(plan: plan).isActive {
             Text(T("p9.program.protected"))
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         } else if !released {
             Text(T("p9.program.leeway"))
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         } else if loseHealth != LoseHealthCheck.none && loseHealth != LoseHealthCheck.applies {
             VStack(alignment: .leading, spacing: 6) {
                 Text(T("p9.program.healthIntro"))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(T("all1.q.health.title")).font(.subheadline.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
-                Text(T("all1.q.health.sub")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("all1.q.health.sub")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
                     Button(T("all1.q.health.none")) { loseHealth = LoseHealthCheck.none }
@@ -395,7 +395,7 @@ struct ProgramScreen: View {
             }
         } else {
             Text(T("p9.program.released"))
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -420,7 +420,7 @@ struct ProgramScreen: View {
             .accessibilityLabel(T("macro.protein"))
             .accessibilityValue(T("program.protein.value", perKg, macros.protein.whole))
             Text(T("program.protein.range", low, high))
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -450,10 +450,10 @@ struct ProgramScreen: View {
                 Text(T("program.ratio.fat", macros.fat.whole, fatPerKg))
             }
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.surfaceSecondary)
             .monospacedDigit()
             Text(T("program.ratio.d"))
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

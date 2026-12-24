@@ -10,7 +10,7 @@ struct PremiumMark: View {
     var body: some View {
         Text(T("pay5.mark"))
             .font(GPText.caption.font)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.surfaceSecondary)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: GPRadius.tag, style: .continuous))
@@ -33,7 +33,7 @@ struct GiftCodeButton: View {
                 Label(T("pay5.code"), systemImage: "giftcard")
                 Text(T("pay5.code.d"))
                     .font(GPText.caption.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -77,7 +77,7 @@ struct PremiumExplainView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
                 Image(systemName: feature.symbol)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .accessibilityHidden(true)
                 Text(feature.title)
                     .font(GPText.title.font)
@@ -95,7 +95,7 @@ struct PremiumExplainView: View {
                 if let trialLine {
                     Text(trialLine)
                         .font(GPText.caption.font)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Button {
@@ -119,13 +119,13 @@ struct PremiumExplainView: View {
                     .font(.footnote.weight(.semibold))
                 Text(T("pay5.free.short"))
                     .font(GPText.caption.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 // Schutzfall: kein Kaufhinweis, nur der Weg ohne KI.
                 Text(T("pay5.calm"))
                     .font(GPText.body.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let onManual {
                     Button(action: onManual) {
@@ -163,7 +163,7 @@ struct PremiumExplainView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(T("pay5.example"))
                 .font(GPText.caption.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
             HStack(alignment: .top, spacing: 12) {
                 if let image = exampleImage {
                     Image(uiImage: image)
@@ -252,7 +252,7 @@ struct DailyCapSheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 Image(systemName: "moon.stars")
                     .font(.largeTitle)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .accessibilityHidden(true)
                 // GP-0103 (D273): in Stufe 2 Karte mit Überschrift und einem ehrlichen Satz (`Z2ErrorStates`), sonst wie bisher.
                 if Z2ErrorStates.isOn() {
@@ -413,7 +413,7 @@ struct PremiumOverviewView: View {
                 .font(GPText.section.font)
             Text(feature.purpose)
                 .font(GPText.caption.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(feature.example)
                 .font(GPText.caption.font)

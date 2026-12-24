@@ -30,7 +30,7 @@ struct YearReviewView: View {
                 Text(T("insight.dates", review.interval.start.formatted(.dateTime.day().month(.abbreviated).year()),
                        (Calendar.current.date(byAdding: .day, value: -1, to: review.interval.end) ?? review.interval.end)
                         .formatted(.dateTime.day().month(.abbreviated).year())))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 if review.hasData {
                     summary(review)
                     foodChart(review)
@@ -39,12 +39,12 @@ struct YearReviewView: View {
                     highlights(review)
                 } else {
                     Card(padding: GPSpace.outer) {
-                        Text(T("gx.review.empty")).font(.subheadline).foregroundStyle(.secondary)
+                        Text(T("gx.review.empty")).font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Label(T("gx.review.honest"), systemImage: "info.circle")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 20)
@@ -103,7 +103,7 @@ struct YearReviewView: View {
                         if goalLine.periodStartsEarlier {
                             Text(T("plan3.fix.review.goal.d"))
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.surfaceSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -114,13 +114,13 @@ struct YearReviewView: View {
 
     private func tile(_ title: String, _ value: String, _ detail: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(title).font(.caption).foregroundStyle(Color.surfaceSecondary)
             Text(value)
                 .font(theme.font(.title3, weight: .bold))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            Text(detail).font(.caption).foregroundStyle(.secondary)
+            Text(detail).font(.caption).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -149,7 +149,7 @@ struct YearReviewView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("gx.review.chart.food")).font(theme.font(.headline, weight: .semibold))
                 if groups.isEmpty {
-                    Text(T("insight.empty.food")).font(.subheadline).foregroundStyle(.secondary)
+                    Text(T("insight.empty.food")).font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                 } else {
                     Chart {
                         ForEach(groups) { g in
@@ -162,7 +162,7 @@ struct YearReviewView: View {
                         }
                     }
                     .frame(height: 180)
-                    Text(T("gx.review.chart.food.d")).font(.caption).foregroundStyle(.secondary)
+                    Text(T("gx.review.chart.food.d")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -207,7 +207,7 @@ struct YearReviewView: View {
                     Text(Z2Units.isOn() ? Units.massSymbol : T("gx.review.col.kg")).frame(width: 56, alignment: .trailing)
                 }
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 ForEach(Array(r.groups.reversed())) { g in
                     Divider()
                     HStack {
@@ -223,7 +223,7 @@ struct YearReviewView: View {
                     .minimumScaleFactor(0.7)
                     .accessibilityElement(children: .combine)
                 }
-                Text(T("gx.review.table.d")).font(.caption).foregroundStyle(.secondary)
+                Text(T("gx.review.table.d")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -255,7 +255,7 @@ struct YearReviewView: View {
                                 Text(T("gx.review.meals"))
                                 ForEach(Array(r.topMeals.enumerated()), id: \.offset) { _, m in
                                     Text(T("gx.review.meal", m.name, m.count))
-                                        .font(.subheadline).foregroundStyle(.secondary)
+                                        .font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                                 }
                             }
                         } icon: {

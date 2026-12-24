@@ -75,13 +75,13 @@ struct WeekBudgetContent: View {
         return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("gx.budget.week")).font(.caption).foregroundStyle(.secondary)
+                    Text(T("gx.budget.week")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text(week.total.whole).font(theme.font(.largeTitle, weight: .bold)).monospacedDigit()
-                        Text("kcal").font(.title3).foregroundStyle(.secondary)
+                        Text("kcal").font(.title3).foregroundStyle(Color.surfaceSecondary)
                     }
                     Text(T("gx.budget.avg", average.insightStep(10).whole))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 }
                 Chart {
                     ForEach(Array(week.days.enumerated()), id: \.offset) { _, day in
@@ -103,14 +103,14 @@ struct WeekBudgetContent: View {
                 .frame(height: 130)
                 .accessibilityLabel(T("gx.budget.chart.a11y", week.total.whole))
                 if plan.usesWeekShift {
-                    Text(T("gx.budget.sameSum")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("gx.budget.sameSum")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if logged.days > 0 {
                     Divider()
                     // Einzahl „an 1 Tag“ (Befund 3 der Bildschirmfotos Welle 2–4).
                     Text(BudgetText.logged(kcal: logged.kcal.insightStep(50).whole, days: logged.days))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -140,14 +140,14 @@ struct WeekBudgetContent: View {
                 Toggle(isOn: Binding(get: { on }, set: { value in setShift(value ? WeekBudget.zero() : nil) })) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("gx.budget.shift"))
-                        Text(T("gx.budget.shift.d")).font(.footnote).foregroundStyle(.secondary)
+                        Text(T("gx.budget.shift.d")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .tint(theme.accent)
                 // Training verteilt die Woche nie um (Entscheidung 30.11.2026, Punkt 4): hier steht nur die eigene Wahl.
                 Text(trainingOn ? T("dec5.budget.training.on") : T(Stage2Wording.key("dec5.budget.training.off")))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if on {
                     Divider()
@@ -159,7 +159,7 @@ struct WeekBudgetContent: View {
                             presetButton(presetTitle(preset), preset, plan)
                         }
                     }
-                    Text(T("gx.budget.presets.d")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("gx.budget.presets.d")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -205,14 +205,14 @@ struct WeekBudgetContent: View {
                             Spacer(minLength: 8)
                             VStack(alignment: .trailing, spacing: 0) {
                                 Text("\((base[i] + shift).whole) kcal").monospacedDigit()
-                                Text(signed(shift)).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                                Text(signed(shift)).font(.caption).foregroundStyle(Color.surfaceSecondary).monospacedDigit()
                             }
                         }
                     }
                     .padding(.vertical, 4)
                     .accessibilityValue(T("gx.budget.day.a11y", (base[i] + shift).whole, signed(shift)))
                 }
-                Text(T("gx.budget.days.d")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("gx.budget.days.d")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
             }
@@ -372,7 +372,7 @@ struct WeeklyCheckSections: View {
     private func rowText(_ title: String, _ detail: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
-            Text(detail).font(.footnote).foregroundStyle(.secondary)
+            Text(detail).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -492,17 +492,17 @@ struct ExpenditureSections: View {
             ))
             .disabled(!allowed)
             if !allowed {
-                Text(T("dec5.steps.protected")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("dec5.steps.protected")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else if s.countsSteps && !readsSteps {
-                Text(T("dec5.steps.needHealth")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("dec5.steps.needHealth")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 NavigationLink(T("dec5.steps.toHealth")) { HealthSettingsView() }
                     .font(.footnote.weight(.semibold))
             } else if s.countsSteps, let average = stepsAverage {
                 let factor: Double = StepsActivity.factor(averageSteps: average)
                 Text(T("dec5.steps.now", average.whole, factor.formatted(.number.precision(.fractionLength(2)))))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         } header: {
@@ -523,7 +523,7 @@ struct ExpenditureSections: View {
             ))
             if s.anticipatesGoal {
                 Text(extra > 0 ? T("dec5.ahead.now", extra.whole) : T(LoseRules.visibleKey("dec5.ahead.inactive")))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         } header: {

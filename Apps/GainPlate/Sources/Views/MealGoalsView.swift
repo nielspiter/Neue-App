@@ -68,7 +68,7 @@ struct MealGoalsView: View {
                         Spacer()
                         Text(rowValue(percent: shares.wrappedValue[group], value: value(group)))
                             .monospacedDigit()
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.surfaceSecondary)
                     }
                 }, onIncrement: {
                     shares.wrappedValue = MealGoals.adjusting(shares.wrappedValue, group, by: MealGoals.step)

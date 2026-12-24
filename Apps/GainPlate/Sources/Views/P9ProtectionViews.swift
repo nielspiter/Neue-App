@@ -86,7 +86,7 @@ struct SafetyNoticeCard: View {
                         .font(theme.font(.headline, weight: .semibold))
                     Text(T(SafetyNotice.textKey(notice))).font(.subheadline)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(T("p9.notice.change")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("p9.notice.change")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(T("all1.ended.ok")) { reason = "" }
                         .buttonStyle(.bordered)
