@@ -46,7 +46,7 @@ struct FullView: View {
                     .font(StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, large ? 24 : (tight ? 8 : 16))
                     if tight && !narrow { free.padding(.top, 10) }
                     if !large { VStack(alignment: .leading, spacing: 0) { prices }.padding(.top, tight ? 14 : 32) }
-                    if !tight || narrow { free.padding(.top, narrow ? 16 : 24) }
+                    if !tight || narrow { free.padding(.top, narrow ? 28 : 24) }
                     if large { small.padding(.top, 24) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
