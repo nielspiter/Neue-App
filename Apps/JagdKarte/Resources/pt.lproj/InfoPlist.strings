@@ -1,2 +1,3 @@
 "NSLocationWhenInUseUsageDescription" = "A VentoMap mostra a tua localização no mapa e usa-a em novos registos. Só é guardada no teu iPhone.";
 "NSPhotoLibraryUsageDescription" = "Para fotos de um abate (só no teu iPhone).";
+"NSCameraUsageDescription" = "A câmara serve apenas para fotografias tiradas na app.";

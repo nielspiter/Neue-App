@@ -34,6 +34,8 @@ targets:
       path: Generated/Info.plist
       properties:
         CFBundleDisplayName: VentoMap
+        # Apple verlangt den Text, weil der gemeinsame Kern Kamera-Code enthält (Fehler 90683).
+        NSCameraUsageDescription: "Die Kamera wird nur für Fotos verwendet, die in der App aufgenommen werden."
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
