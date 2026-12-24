@@ -393,7 +393,7 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(PriceParser.extract(html: page("49.990"))?.price ?? 0, 49.99, accuracy: 0.0001)
         XCTAssertEqual(PriceParser.extract(html: page("1.299,00"))?.price, 1299)
         // Beim Eintippen bleibt der Punkt vor drei Ziffern ein Tausenderpunkt.
-        XCTAssertEqual(PriceParser.number("1.299"), 1299)
+        XCTAssertEqual(PriceParser.number("1.299", decimal: ","), 1299)
     }
 
     // N6: Der letzte Fristtag zählt bis Mitternacht.
@@ -1111,6 +1111,133 @@ final class WirkungTests: XCTestCase {
         // Die Saite schwingt über, aber nie in das, was 24 pt darunter steht.
         let ueber = 1 + exp(-Double.pi * RingingStairs.damping / (1 - RingingStairs.damping * RingingStairs.damping).squareRoot())
         XCTAssertLessThan(StringGeometry.sag(CGFloat(ueber)) + StringGeometry.thick / 2, StringGeometry.below + 12)
+    }
+
+    // MARK: Runde 8
+
+    /// O10: Zustimmung und Datenblatt sagen in jeder Sprache denselben Satz, und nirgends steht mehr, der KI-Dienst speichere nicht.
+    func testPhotoSentenceIsTheSameEverywhere() throws {
+        let satz = [
+            "de": ("Wir speichern das Foto nicht.", "kann es kurz zur Missbrauchsabwehr vorhalten."),
+            "en": ("We do not store the photo.", "may keep it for a short time to prevent abuse."),
+            "fr": ("Nous ne conservons pas la photo.", "peut la garder brièvement pour prévenir les abus."),
+            "es": ("Nosotros no guardamos la foto.", "puede conservarla brevemente para prevenir abusos."),
+            "it": ("Noi non conserviamo la foto.", "può tenerla per breve tempo per prevenire gli abusi."),
+            "pt": ("Nós não guardamos a foto.", "pode mantê-la por pouco tempo para prevenir abusos."),
+            "nl": ("Wij bewaren de foto niet.", "kan hem korte tijd bewaren om misbruik te voorkomen."),
+            "pl": ("My nie przechowujemy zdjęcia.", "może je krótko zachować, aby zapobiegać nadużyciom.")
+        ]
+        let falsch = ["dort nicht gespeichert", "speichert das Foto nicht", "not stored", "does not store", "y est pas conserv", "ne conserve pas", "no se guarda",
+                      "IA no guarda", "non viene conservata", "non conserva la foto", "não fica lá", "não guarda a foto", "niet bewaard", "bewaart de foto niet",
+                      "nie jest tam", "nie przechowuje zdj"]
+        XCTAssertEqual(Set(satz.keys), Set(AppLang.codes))
+        for (sprache, teile) in satz {
+            let ordner = try XCTUnwrap(Bundle.main.path(forResource: sprache, ofType: "lproj"))
+            let texte = try XCTUnwrap(NSDictionary(contentsOfFile: ordner + "/Localizable.strings") as? [String: String], sprache)
+            for key in ["consent.short.body", "sheet.out.1"] {
+                let text = try XCTUnwrap(texte[key], sprache)
+                XCTAssertTrue(text.contains(teile.0 + " ") && text.contains(teile.1), "\(sprache) \(key): \(text)")
+            }
+            for (key, text) in texte { for alt in falsch { XCTAssertFalse(text.contains(alt), "\(sprache) \(key): \(text)") } }
+        }
+    }
+
+    /// O11: Foto und zufällige Kennung sind angegeben, beide nicht verknüpft und ohne Tracking, dazu der Grund für Datei-Zeitstempel.
+    func testPrivacyManifestNamesWhatIsSent() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let liste = try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: Any])
+        XCTAssertEqual(liste["NSPrivacyTracking"] as? Bool, false)
+        let daten = try XCTUnwrap(liste["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
+        XCTAssertEqual(Set(daten.compactMap { $0["NSPrivacyCollectedDataType"] as? String }),
+                       ["NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeDeviceID"])
+        for d in daten {
+            XCTAssertEqual(d["NSPrivacyCollectedDataTypeLinked"] as? Bool, false)
+            XCTAssertEqual(d["NSPrivacyCollectedDataTypeTracking"] as? Bool, false)
+            XCTAssertEqual(d["NSPrivacyCollectedDataTypePurposes"] as? [String], ["NSPrivacyCollectedDataTypePurposeAppFunctionality"])
+        }
+        let zugriffe = try XCTUnwrap(liste["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        let zeit = zugriffe.first { $0["NSPrivacyAccessedAPIType"] as? String == "NSPrivacyAccessedAPICategoryFileTimestamp" }
+        XCTAssertEqual(zeit?["NSPrivacyAccessedAPITypeReasons"] as? [String], ["C617.1"])
+    }
+
+    /// O12: Nach „Alle Daten löschen“ steht kein Schlüssel der App mehr da, außer dem, der mit Absicht bleibt.
+    func testDeleteAllLeavesNoKeyBehind() throws {
+        let suite = "test.alles.\(UUID().uuidString)"
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        for key in Prefs.erased + Prefs.kept { store.set("x", forKey: key) }
+        let c = try container()
+        ProfileView.erase(c.mainContext, defaults: store)
+        XCTAssertEqual(Set((store.persistentDomain(forName: suite) ?? [:]).keys), Set(Prefs.kept))
+        // Was die laufende App wirklich abgelegt hat, muss in einer der beiden Listen stehen. „preis.shared“ liegt in der App-Gruppe.
+        let bekannt = Set(Prefs.erased + Prefs.kept)
+        let eigene = (UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") ?? [:]).keys
+            .filter { $0.hasPrefix("preis.") || $0.hasPrefix("core.") || $0.hasPrefix("app.") }
+        XCTAssertEqual(eigene.filter { !bekannt.contains($0) }, [])
+        // Und die zwischengespeicherten Shop-Seiten samt Cookies.
+        let cache = URLCache(memoryCapacity: 1_000_000, diskCapacity: 0), seite = URLRequest(url: URL(string: "https://a.example/p")!)
+        let antwort = try XCTUnwrap(HTTPURLResponse(url: seite.url!, statusCode: 200, httpVersion: nil, headerFields: nil))
+        cache.storeCachedResponse(CachedURLResponse(response: antwort, data: Data("x".utf8)), for: seite)
+        ProfileView.forgetShopPages(cache: cache)
+        XCTAssertNil(cache.cachedResponse(for: seite))
+        XCTAssertEqual(HTTPCookieStorage.shared.cookies?.count ?? 0, 0)
+    }
+
+    /// O13: Ein zweiter Link lässt nichts von der ersten Seite stehen, außer der Nutzer hat es selbst geschrieben.
+    func testSecondLinkTakesNothingFromTheFirstPage() {
+        let seite = PageFill(url: "https://a.example/p", title: "Kopfhörer", shop: "a.example", price: 99.0.editable, shipping: 4.9.editable)
+        XCTAssertEqual(seite.cleared(seite), PageFill(), "unverändert: alles leer")
+        var eigene = seite
+        eigene.title = "Geschenk für Anna"
+        eigene.shipping = 0.0.editable
+        XCTAssertEqual(seite.cleared(eigene), PageFill(title: "Geschenk für Anna", shipping: 0.0.editable))
+        XCTAssertEqual(PageFill().cleared(eigene), PageFill(title: eigene.title, shop: eigene.shop, price: eigene.price, shipping: eigene.shipping),
+                       "vor der ersten Seite geschrieben: bleibt")
+        // „Shop-Seite“ heißt ein Preis nur, wenn er unverändert von genau dieser Adresse kommt.
+        XCTAssertTrue(seite.isPagePrice(99.0.editable, link: "https://a.example/p"))
+        XCTAssertFalse(seite.isPagePrice(99.0.editable, link: "https://b.example/p"))
+        XCTAssertFalse(seite.isPagePrice(89.0.editable, link: "https://a.example/p"))
+        XCTAssertFalse(PageFill(url: "https://b.example/p").isPagePrice("", link: "https://b.example/p"), "Seite ohne lesbaren Preis")
+    }
+
+    /// O14: Drei Ziffern nach dem einzigen Trennzeichen sind je nach Region Nachkommastellen oder Tausender.
+    func testThreeDigitsFollowTheRegion() {
+        for region in [",", "."] {
+            XCTAssertEqual(PriceParser.number("0,587", decimal: region), 0.587)
+            XCTAssertEqual(PriceParser.number("0.587", decimal: region), 0.587)
+            XCTAssertEqual(PriceParser.number(".587", decimal: region), 0.587)
+            XCTAssertEqual(PriceParser.number("1299,000", decimal: region), 1299)
+            XCTAssertEqual(PriceParser.number("1.299.000", decimal: region), 1_299_000)
+            XCTAssertEqual(PriceParser.number("1.299,00 €", decimal: region), 1299)
+            XCTAssertEqual(PriceParser.number("19,99", decimal: region), 19.99)
+            XCTAssertEqual(PriceParser.number("19.9", decimal: region), 19.9)
+        }
+        XCTAssertEqual(PriceParser.number("1,799", decimal: ","), 1.799)
+        XCTAssertEqual(PriceParser.number("1,799", decimal: "."), 1799)
+        XCTAssertEqual(PriceParser.number("1.799", decimal: "."), 1.799)
+        XCTAssertEqual(PriceParser.number("1.799", decimal: ","), 1799)
+        // Shop-Daten kennen keine Region: Drei Ziffern nach einem Komma bleiben Tausender.
+        XCTAssertEqual(PriceParser.machineNumber("1,299"), 1299)
+        XCTAssertEqual(PriceParser.machineNumber("0,587"), 0.587)
+    }
+
+    /// D2: Unter der Leiste steht das Ende der Frist, umbrochen wird nur vor dem Datum; danach steht nichts mehr da.
+    func testReturnDateIsNamedInWords() throws {
+        let now = Date()
+        let w = Watch.purchase(title: "Sauger", shop: "", link: "", paid: 399, currency: "EUR", date: now, days: 14)
+        let tag = try XCTUnwrap(w.deadlineDay()).shortDay.replacingOccurrences(of: " ", with: "\u{00A0}")
+        let text = try XCTUnwrap(Claim.returnUntil(w, now: now))
+        XCTAssertEqual(text, T("bought.returnUntil", tag))
+        XCTAssertTrue(text.hasSuffix(tag))
+        XCTAssertNil(Claim.returnUntil(w, now: now.addingTimeInterval(16 * 86_400)))
+    }
+
+    /// D3: Laden und Versand sind zwei Teile; fehlt einer, bleibt kein loser Punkt.
+    func testPlaceLineHasNoLooseDot() {
+        XCTAssertEqual(NextHitHero.placeParts(shop: "bei a", shipping: ""), ["bei a"])
+        XCTAssertEqual(NextHitHero.placeParts(shop: "", shipping: "mit 4,90 €"), ["mit 4,90 €"])
+        XCTAssertEqual(NextHitHero.placeParts(shop: "", shipping: ""), [])
+        XCTAssertEqual(NextHitHero.placeParts(shop: "bei a", shipping: "mit 4,90 €").count, 2)
     }
 }
 

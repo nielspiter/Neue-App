@@ -7,7 +7,7 @@ final class PreiswachtTests: XCTestCase {
         XCTAssertEqual(PriceParser.number("1,299.00"), 1299.0)
         XCTAssertEqual(PriceParser.number("19,99"), 19.99)
         XCTAssertEqual(PriceParser.number("19.99"), 19.99)
-        XCTAssertEqual(PriceParser.number("1.299"), 1299.0)
+        XCTAssertEqual(PriceParser.number("1.299", decimal: ","), 1299.0)
         XCTAssertEqual(PriceParser.number("299"), 299.0)
         XCTAssertNil(PriceParser.number("gratis"))
     }

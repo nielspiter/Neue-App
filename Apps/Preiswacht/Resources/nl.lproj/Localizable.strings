@@ -28,7 +28,7 @@
 "bought.left" = "Nog %d dagen";
 "bought.price" = "Betaalde prijs";
 "consent.short.agree" = "Akkoord";
-"consent.short.body" = "Om uit te lezen gaat de foto naar onze doorgeefdienst en naar %@, samen met taal, land en een willekeurige code tegen misbruik. De foto wordt daar niet bewaard. Uw lijst en de prijsgeschiedenis blijven op deze iPhone.";
+"consent.short.body" = "Om uit te lezen gaat de foto naar onze doorgeefdienst en naar %@, samen met taal, land en een willekeurige code tegen misbruik. Wij bewaren de foto niet. De AI-dienst gebruikt hem alleen om uit te lezen en kan hem korte tijd bewaren om misbruik te voorkomen. Uw lijst en de prijsgeschiedenis blijven op deze iPhone.";
 "consent.short.title" = "Foto's uitlezen met %@?";
 "detail.bought" = "Gekocht";
 "detail.check" = "Nu controleren";
@@ -59,7 +59,7 @@
 "sheet.never.1" = "Geen account, geen inloggen.";
 "sheet.never.2" = "Geen reclame, geen tracking.";
 "sheet.never.title" = "Nooit";
-"sheet.out.1" = "Om uit te lezen: de foto, plus taal, land en een willekeurige code tegen misbruik. De AI-dienst bewaart de foto niet.";
+"sheet.out.1" = "Om uit te lezen: de foto, plus taal, land en een willekeurige code tegen misbruik. Wij bewaren de foto niet. De AI-dienst gebruikt hem alleen om uit te lezen en kan hem korte tijd bewaren om misbruik te voorkomen.";
 "sheet.out.2" = "Om prijzen te controleren laadt de iPhone alleen de productpagina's die u bewaarde, rechtstreeks bij de winkel – zoals Safari, zonder onze server.";
 "sheet.out.title" = "Verlaat de iPhone";
 "source.manual" = "handmatig";
@@ -166,7 +166,7 @@
 "ich.consent.withdraw" = "Toestemming voor analyse door %@ intrekken";
 "ich.consent.privacy" = "Privacy van %@";
 "ich.plus" = "Plus bekijken";
-"ich.delete.message" = "Alle gegevens en instellingen van deze app worden van deze iPhone verwijderd. Een abonnement blijft lopen.";
+"ich.delete.message" = "Alle gegevens en instellingen van deze app worden van deze iPhone verwijderd. Een abonnement blijft lopen. Een willekeurige code en het aantal gebruikte gratis foto’s blijven in de sleutelhanger bewaard.";
 "status.currency" = "Winkel rekent in %@";
 "hit.shop" = "Naar de winkel";
 "empty.title" = "Wat moet goedkoper worden?";
@@ -209,8 +209,9 @@
 "me.data" = "Uw gegevens";
 "ich.help" = "Privacy en hulp";
 "pay.notification" = "Uw gratis proefperiode loopt over twee dagen af. Wilt u niet doorgaan, zeg dan uiterlijk 24 uur voor het einde op: in LimitBell onder ‘Ik’, ‘Abonnement beheren of opzeggen’.";
-"add.link.hint" = "Lukt het bij een winkel niet, vul de prijs dan zelf in.";
 "hit.shopNamed" = "Naar %@";
 "hit.at" = "bij %@";
 "add.pasteLink" = "Link plakken";
 "add.link.missing" = "Geen link gevonden. Kopieer hem in de winkel of typ hem in.";
+"add.byHand" = "Handmatig invullen";
+"bought.returnUntil" = "Retour tot %@";

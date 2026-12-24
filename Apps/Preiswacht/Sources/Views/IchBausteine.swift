@@ -32,24 +32,27 @@ struct IchTeil<Inhalt: View>: View {
     }
 }
 
-/// Zeile: Beschriftung links, Wert oder Schalter rechts; bei sehr großer Schrift untereinander.
+/// Zeile: Beschriftung links, Wert oder Schalter rechts. Nur lange Werte (`umbricht`) stehen bei sehr großer Schrift darunter.
 struct IchZeile<Wert: View>: View {
     let titel: String
+    let umbricht: Bool
     let wert: Wert
     @Environment(\.dynamicTypeSize) private var schriftgroesse
     private let s = KassenStil.app
 
-    init(_ titel: String, @ViewBuilder wert: () -> Wert) {
+    init(_ titel: String, umbricht: Bool = false, @ViewBuilder wert: () -> Wert) {
         self.titel = titel
+        self.umbricht = umbricht
         self.wert = wert()
     }
 
     var body: some View {
-        let anordnung = schriftgroesse.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+        let anordnung = umbricht && schriftgroesse.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                                                            : AnyLayout(HStackLayout(spacing: 12))
         VStack(spacing: 0) {
             anordnung {
                 Text(titel).font(s.text).foregroundStyle(s.tinte).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 wert.font(s.text)
             }
@@ -118,7 +121,7 @@ struct IchAuswahl<Wert: Hashable>: View {
 
     var body: some View {
         let gross = schriftgroesse.isAccessibilitySize
-        IchZeile(titel) {
+        IchZeile(titel, umbricht: true) {
             Menu {
                 Picker(titel, selection: $wahl) {
                     ForEach(werte, id: \.self) { Text(name($0)).tag($0) }
@@ -149,7 +152,7 @@ struct IchAbo: View {
         IchTeil {
             if core.purchases.hasAccess {
                 IchZeile(T("ich.plusActive")) {
-                    Image(systemName: "checkmark").font(.system(size: 17, weight: .medium)).foregroundStyle(Palette.accent).accessibilityHidden(true)
+                    Image(systemName: "checkmark").font(Typo.text(17, .medium)).foregroundStyle(Palette.accent).accessibilityHidden(true)
                 }
             } else {
                 IchKnopf(T("ich.plus")) { Kasse.shared.offen = true }

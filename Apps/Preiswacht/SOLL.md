@@ -80,4 +80,11 @@ Webversion + Anmeldung mit Apple-ID + Abgleich über die iCloud des Nutzers (Clo
 - Der Knopf nennt den Laden, zu dem er führt („Zu shop-c.example“), der Treffer auch in der Zeile darunter.
 - Kauftag und Frist gelten in der Zeitzone des Kaufs (neues, freiwilliges Feld `purchaseZone`; ältere Käufe ohne das Feld rechnen wie bisher).
 - Die nachgebende Linie bewegt sich einmal beim ersten Eindruck und einmal je Treffer, sonst nirgends.
-- **Offen:** Ob die zufällige Kennung gegen Missbrauch bei Apple als „Device ID“ anzugeben ist, ist nicht geklärt (sie wird gesendet, aber nach Quelltext nicht gespeichert).
+
+## Nachtrag 24.12.2026 (Runde 8)
+- Der Satz zum Foto heißt überall gleich: „Wir speichern das Foto nicht. Der KI-Dienst nutzt es nur zum Auslesen und kann es kurz zur Missbrauchsabwehr vorhalten.“ „Nicht gespeichert“ über den KI-Dienst nie wieder schreiben (Test `testPhotoSentenceIsTheSameEverywhere`).
+- Entschieden: Die zufällige Kennung wird bei Apple als „Geräte-ID“ angegeben (App-Funktion, nicht verknüpft, kein Tracking); Tabelle in `STORE.md`.
+- „Alle Daten löschen“ nimmt alles mit außer Kennung und Zahl der Gratis-Fotos (Schlüsselbund); die Rückfrage sagt das.
+- Der Reiter Link zeigt dasselbe Preisschild an derselben Stelle wie der Reiter Foto, mit einer Beispiel-Adresse statt des Preises. Feld und Knopf stehen unten am Daumen. Die Adresse endet auf „.example“, damit kein echter Shop gemeint sein kann.
+- Eine andere Adresse ist ein anderes Produkt: Vor ihrem Abruf geht alles, was die vorige Seite eingetragen hat.
+- Genau drei Ziffern nach dem einzigen Trennzeichen: Es zählt das Dezimalzeichen der Region, mit führender Null immer Nachkommastellen.

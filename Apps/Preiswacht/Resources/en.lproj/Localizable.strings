@@ -28,7 +28,7 @@
 "bought.left" = "%d days left";
 "bought.price" = "Price paid";
 "consent.short.agree" = "I agree";
-"consent.short.body" = "To read it, the photo goes to our relay service and to %@, along with language, country and a random ID to prevent abuse. The photo is not stored there. Your watch list and price history stay on this iPhone.";
+"consent.short.body" = "To read it, the photo goes to our relay service and to %@, along with language, country and a random ID to prevent abuse. We do not store the photo. The AI service uses it only for reading and may keep it for a short time to prevent abuse. Your watch list and price history stay on this iPhone.";
 "consent.short.title" = "Read photos with %@?";
 "detail.bought" = "Bought";
 "detail.check" = "Check now";
@@ -59,7 +59,7 @@
 "sheet.never.1" = "No account, no sign-in.";
 "sheet.never.2" = "No ads, no tracking.";
 "sheet.never.title" = "Never";
-"sheet.out.1" = "For reading: the photo, plus language, country and a random ID to prevent abuse. The AI service does not store the photo.";
+"sheet.out.1" = "For reading: the photo, plus language, country and a random ID to prevent abuse. We do not store the photo. The AI service uses it only for reading and may keep it for a short time to prevent abuse.";
 "sheet.out.2" = "To check prices, the iPhone loads only the product pages you saved, directly from the shop – like Safari, without our server.";
 "sheet.out.title" = "Leaves the iPhone";
 "source.manual" = "by hand";
@@ -166,7 +166,7 @@
 "ich.consent.withdraw" = "Withdraw consent to analysis by %@";
 "ich.consent.privacy" = "Privacy at %@";
 "ich.plus" = "See Plus";
-"ich.delete.message" = "All data and settings of this app will be deleted from this iPhone. A subscription stays active.";
+"ich.delete.message" = "All data and settings of this app will be deleted from this iPhone. A subscription stays active. A random ID and the number of free photos used stay in the keychain.";
 "status.currency" = "Shop uses %@";
 "hit.shop" = "Go to shop";
 "empty.title" = "What should get cheaper?";
@@ -209,8 +209,9 @@
 "me.data" = "Your data";
 "ich.help" = "Privacy and help";
 "pay.notification" = "Your free trial ends in two days. If you do not want to continue, cancel at least 24 hours before it ends: in LimitBell under “Me”, “Manage or cancel subscription”.";
-"add.link.hint" = "If it does not work for a shop, enter the price by hand.";
 "hit.shopNamed" = "Go to %@";
 "hit.at" = "at %@";
 "add.pasteLink" = "Paste link";
 "add.link.missing" = "No link found. Copy it in the shop or type it in.";
+"add.byHand" = "Enter by hand";
+"bought.returnUntil" = "Return by %@";

@@ -365,17 +365,39 @@ struct NextHitHero: View {
         if let below {
             Text(below).font(Typo.label).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
         }
-        // Bei wem es diesen Preis gibt, steht hier ohne Tippen.
-        // Umbrochen wird nur zwischen Laden und Versand.
-        let place = [shopText, shippingText.replacingOccurrences(of: " ", with: "\u{00A0}")].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ")
-        if !place.isEmpty {
-            Text(place).font(Typo.label).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-        }
+        placeLine
         if let target = watch.targetPrice {
             RingingStairs(steps: watch.steps, target: target, key: PlayedHits.key(watch.uuid, price: watch.steps.last?.price ?? 0))
                 .frame(height: hitHeight + StringGeometry.below).padding(.top, 12)
                 // Die Linie läuft von Bildkante zu Bildkante.
                 .padding(.horizontal, -20)
+        }
+    }
+
+    /// Bei wem es diesen Preis gibt, steht hier ohne Tippen: in einer Zeile oder in zweien, nie mit einem Punkt am Ende.
+    /// Bei sehr großer Schrift nennt der Knopf direkt darüber den Laden schon.
+    @ViewBuilder private var placeLine: some View {
+        let parts = Self.placeParts(shop: big && watch.shopURL != nil ? "" : shopText, shipping: shippingText)
+        if !parts.isEmpty {
+            Group {
+                if big {
+                    placeColumn(parts)
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        Text(parts.joined(separator: " · ")).lineLimit(1)
+                        placeColumn(parts)
+                    }
+                }
+            }
+            .font(Typo.label).foregroundStyle(Palette.muted)
+        }
+    }
+
+    static func placeParts(shop: String, shipping: String) -> [String] { [shop, shipping].filter { !$0.isEmpty } }
+
+    private func placeColumn(_ parts: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(parts, id: \.self) { Text($0).fixedSize(horizontal: false, vertical: true) }
         }
     }
 

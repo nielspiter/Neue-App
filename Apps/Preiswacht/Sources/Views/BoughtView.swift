@@ -98,6 +98,12 @@ enum Claim {
         return daysText(d, now: now)
     }
 
+    /// „Rückgabe bis Fr., 1. Jan.“, umbrochen wird nur vor dem Datum. Nach der Frist nichts.
+    static func returnUntil(_ w: Watch, now: Date) -> String? {
+        guard let d = w.deadlineDay(), !expired(w, now: now) else { return nil }
+        return T("bought.returnUntil", d.shortDay.replacingOccurrences(of: " ", with: "\u{00A0}"))
+    }
+
     /// Ein Kauf in einem Satz zum Vorlesen.
     static func spoken(_ w: Watch, now: Date) -> String {
         let paid = w.purchasePrice ?? w.current ?? 0
@@ -199,12 +205,14 @@ struct ReceiptCard: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("bought.paidShort", (watch.purchasePrice ?? 0).shortMoney(watch.currency)))
             if let price = watch.current, price != watch.purchasePrice { Text(T("bought.nowShort", price.shortMoney(watch.currency))) }
-            BoughtStairs(watch: watch, now: now, silent: true).frame(height: saving == nil ? 200 : 264)
+            // Unter der Leiste ist im Bild Platz für zwei Daten; hier steht stattdessen gleich das Ende der Frist als Text.
+            BoughtStairs(watch: watch, now: now, silent: true).frame(height: saving == nil ? 200 : 264).padding(.bottom, -36)
+            if let text = Claim.returnUntil(watch, now: now) { Text(text).fixedSize(horizontal: false, vertical: true) }
         }
         .font(Typo.text(17)).foregroundStyle(Palette.ink)
         .padding(.top, 20)
         .accessibilityHidden(true)
-        if saving != nil { hint }
+        if saving != nil { hint.padding(.top, 12) }
     }
 
     private func link<Label: View>(@ViewBuilder _ label: () -> Label) -> some View {

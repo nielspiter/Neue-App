@@ -640,7 +640,10 @@ struct EmptyStairs: View {
 
 /// Ein Preisschild am Faden: zeigt, was fotografiert wird, statt ein leeres Kamerabild vorzutäuschen.
 struct PriceTag: View {
+    /// Schriftgröße des Preises; eine Adresse steht kleiner auf demselben Schild.
+    static let big: CGFloat = 44
     let text: String
+    var size = PriceTag.big
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -653,8 +656,10 @@ struct PriceTag: View {
             .stroke(Palette.ghost, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
             Circle().stroke(Palette.ghost, lineWidth: 1.5).frame(width: 14, height: 14).offset(x: 16, y: 16)
             VStack(spacing: 8) {
-                Text(text).font(.custom("Onest-Light", fixedSize: 44)).foregroundStyle(Palette.ink)
+                Text(text).font(.custom("Onest-Light", fixedSize: size)).foregroundStyle(Palette.ink)
                     .monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+                    // Kleinere Schrift steht auf derselben Goldlinie wie der Preis.
+                    .frame(height: size < Self.big ? Self.big * 1.275 : nil, alignment: .bottom)
                 Capsule().fill(Palette.mark).frame(width: 150, height: 3)
             }
             .padding(.horizontal, 16)

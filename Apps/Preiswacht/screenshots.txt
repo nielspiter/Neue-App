@@ -8,6 +8,8 @@
 3b-von-hand -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotHand YES
 3c-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES
 3d-link-kopiert -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES -shotPaste https://shop-a.example/p/1
+3e-link-hinweis -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES -shotLinkError YES
+3f-zustimmung -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotConsentSheet YES
 4-detail -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES
 4b-ziehen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotDrag YES
 4c-detail-unten -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotScroll verlauf
@@ -23,10 +25,12 @@
 9-gekauft-pl -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -app.language pl
 9-gekauft-fr -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -app.language fr
 9-treffer-fr -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES -app.language fr
+9-link-fr -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES -app.language fr
 9-leer-pl -shotStage 2 -shotTab watch -app.language pl
 10-willkommen-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-wache-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-detail-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-link-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-gekauft-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-treffer-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-ich-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -35,6 +39,7 @@ dark
 8-wache-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch
 8-treffer-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES
 8-detail-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES
+8-link-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES
 8-gekauft-spaet-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotLate YES
 light
 # Kleines iPhone (375 breit)
@@ -42,3 +47,7 @@ klein
 11-treffer-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES
 11-detail-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES
 11-willkommen-klein -shotStage 0
+11-hinzufuegen-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES
+11-link-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES
+11-link-hinweis-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES -shotLinkError YES
+11-gekauft-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought

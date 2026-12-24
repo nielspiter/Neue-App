@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 /// „Ich“: Zahlen, Einstellungen (Sprache, Alarme, Aussehen), Datenblatt, Abo und Rechtliches (`IchAllgemein`).
@@ -106,7 +107,16 @@ struct ProfileView: View {
     private func deleteAll() {
         Self.erase(context)
         _ = ShareInbox.shared.drain()
+        Self.forgetShopPages()
+        // Zugestellte Mitteilungen nennen Produkte und Preise.
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         Task { await WatchService.planDeadlines([]) }
+    }
+
+    /// Was iOS beim Laden der Shop-Seiten für die App zwischenspeichert: Seiten und Cookies.
+    static func forgetShopPages(cache: URLCache = .shared, cookies: HTTPCookieStorage = .shared) {
+        cache.removeAllCachedResponses()
+        cookies.removeCookies(since: .distantPast)
     }
 }
 

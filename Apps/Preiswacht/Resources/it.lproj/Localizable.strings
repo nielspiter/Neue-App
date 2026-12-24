@@ -28,7 +28,7 @@
 "bought.left" = "Ancora %d giorni";
 "bought.price" = "Prezzo pagato";
 "consent.short.agree" = "Accetto";
-"consent.short.body" = "Per la lettura, la foto va al nostro servizio di inoltro e a %@, insieme a lingua, paese e un identificativo casuale contro gli abusi. La foto non viene conservata lì. La sua lista e lo storico dei prezzi restano su questo iPhone.";
+"consent.short.body" = "Per la lettura, la foto va al nostro servizio di inoltro e a %@, insieme a lingua, paese e un identificativo casuale contro gli abusi. Noi non conserviamo la foto. Il servizio di IA la usa solo per la lettura e può tenerla per breve tempo per prevenire gli abusi. La sua lista e lo storico dei prezzi restano su questo iPhone.";
 "consent.short.title" = "Leggere le foto con %@?";
 "detail.bought" = "Acquistato";
 "detail.check" = "Controlla ora";
@@ -59,7 +59,7 @@
 "sheet.never.1" = "Nessun account, nessun accesso.";
 "sheet.never.2" = "Niente pubblicità, niente tracciamento.";
 "sheet.never.title" = "Mai";
-"sheet.out.1" = "Per la lettura: la foto, più lingua, paese e un identificativo casuale contro gli abusi. Il servizio di IA non conserva la foto.";
+"sheet.out.1" = "Per la lettura: la foto, più lingua, paese e un identificativo casuale contro gli abusi. Noi non conserviamo la foto. Il servizio di IA la usa solo per la lettura e può tenerla per breve tempo per prevenire gli abusi.";
 "sheet.out.2" = "Per controllare i prezzi, l'iPhone carica solo le pagine prodotto che hai salvato, direttamente dal negozio – come Safari, senza il nostro server.";
 "sheet.out.title" = "Lascia l'iPhone";
 "source.manual" = "a mano";
@@ -166,7 +166,7 @@
 "ich.consent.withdraw" = "Revoca il consenso all'analisi da parte di %@";
 "ich.consent.privacy" = "Privacy di %@";
 "ich.plus" = "Vedi Plus";
-"ich.delete.message" = "Tutti i dati e le impostazioni di questa app verranno eliminati da questo iPhone. Un abbonamento resta attivo.";
+"ich.delete.message" = "Tutti i dati e le impostazioni di questa app verranno eliminati da questo iPhone. Un abbonamento resta attivo. Un identificativo casuale e il numero di foto gratuite usate restano nel portachiavi.";
 "status.currency" = "Negozio in %@";
 "hit.shop" = "Vai al negozio";
 "empty.title" = "Che cosa deve costare meno?";
@@ -209,8 +209,9 @@
 "me.data" = "I tuoi dati";
 "ich.help" = "Privacy e aiuto";
 "pay.notification" = "La tua prova gratuita termina tra due giorni. Se non vuoi continuare, annulla almeno 24 ore prima della fine: in LimitBell, «Io», «Gestisci o annulla l'abbonamento».";
-"add.link.hint" = "Se con un negozio non funziona, inserisca il prezzo a mano.";
 "hit.shopNamed" = "Vai a %@";
 "hit.at" = "da %@";
 "add.pasteLink" = "Incolla link";
 "add.link.missing" = "Nessun link trovato. Lo copi nel negozio o lo scriva.";
+"add.byHand" = "Inserire a mano";
+"bought.returnUntil" = "Reso entro %@";

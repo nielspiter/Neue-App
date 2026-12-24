@@ -28,7 +28,7 @@
 "bought.left" = "Noch %d Tage";
 "bought.price" = "Bezahlter Preis";
 "consent.short.agree" = "Einverstanden";
-"consent.short.body" = "Zum Auslesen geht das Foto an unseren Vermittlungsdienst und an %@, dazu Sprache, Land und eine zufällige Kennung gegen Missbrauch. Das Foto wird dort nicht gespeichert. Ihre Wache-Liste und der Preisverlauf bleiben auf diesem iPhone.";
+"consent.short.body" = "Zum Auslesen geht das Foto an unseren Vermittlungsdienst und an %@, dazu Sprache, Land und eine zufällige Kennung gegen Missbrauch. Wir speichern das Foto nicht. Der KI-Dienst nutzt es nur zum Auslesen und kann es kurz zur Missbrauchsabwehr vorhalten. Ihre Wache-Liste und der Preisverlauf bleiben auf diesem iPhone.";
 "consent.short.title" = "Foto auslesen mit %@?";
 "detail.bought" = "Gekauft";
 "detail.check" = "Jetzt prüfen";
@@ -59,7 +59,7 @@
 "sheet.never.1" = "Kein Konto, keine Anmeldung.";
 "sheet.never.2" = "Keine Werbung, kein Tracking.";
 "sheet.never.title" = "Nie";
-"sheet.out.1" = "Zum Auslesen: das Foto, dazu Sprache, Land und eine zufällige Kennung gegen Missbrauch. Der KI-Dienst speichert das Foto nicht.";
+"sheet.out.1" = "Zum Auslesen: das Foto, dazu Sprache, Land und eine zufällige Kennung gegen Missbrauch. Wir speichern das Foto nicht. Der KI-Dienst nutzt es nur zum Auslesen und kann es kurz zur Missbrauchsabwehr vorhalten.";
 "sheet.out.2" = "Zur Preisprüfung lädt das iPhone nur die von Ihnen gespeicherten Produktseiten direkt beim Shop – wie Safari, ohne unseren Server.";
 "sheet.out.title" = "Verlässt das iPhone";
 "source.manual" = "von Hand";
@@ -166,7 +166,7 @@
 "ich.consent.withdraw" = "Zustimmung zur Auswertung durch %@ zurücknehmen";
 "ich.consent.privacy" = "Datenschutz von %@";
 "ich.plus" = "Plus ansehen";
-"ich.delete.message" = "Alle Daten und Einstellungen dieser App werden von diesem iPhone gelöscht. Ein Abo bleibt bestehen.";
+"ich.delete.message" = "Alle Daten und Einstellungen dieser App werden von diesem iPhone gelöscht. Ein Abo bleibt bestehen. Eine zufällige Kennung und die Zahl der Gratis-Fotos bleiben im Schlüsselbund gespeichert.";
 "status.currency" = "Shop rechnet in %@";
 "hit.shop" = "Zum Shop";
 "empty.title" = "Was soll billiger werden?";
@@ -209,8 +209,9 @@
 "me.data" = "Ihre Daten";
 "ich.help" = "Datenschutz und Hilfe";
 "pay.notification" = "Ihr Gratis-Test endet in zwei Tagen. Wenn Sie nicht weitermachen möchten, kündigen Sie spätestens 24 Stunden vor dem Ende: in LimitBell unter „Ich“, „Abo verwalten oder kündigen“.";
-"add.link.hint" = "Klappt es bei einem Shop nicht, tragen Sie den Preis von Hand ein.";
 "hit.shopNamed" = "Zu %@";
 "hit.at" = "bei %@";
 "add.pasteLink" = "Link einfügen";
 "add.link.missing" = "Kein Link gefunden. Kopieren Sie ihn im Shop, oder tippen Sie ihn ein.";
+"add.byHand" = "Von Hand eintragen";
+"bought.returnUntil" = "Rückgabe bis %@";

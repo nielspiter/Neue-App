@@ -28,7 +28,7 @@
 "bought.left" = "Zostało %d dni";
 "bought.price" = "Zapłacona cena";
 "consent.short.agree" = "Zgadzam się";
-"consent.short.body" = "Do odczytu zdjęcie trafia do naszej usługi pośredniczącej i do %@ wraz z językiem, krajem i losowym identyfikatorem chroniącym przed nadużyciami. Zdjęcie nie jest tam przechowywane. Twoja lista i historia cen zostają na tym iPhonie.";
+"consent.short.body" = "Do odczytu zdjęcie trafia do naszej usługi pośredniczącej i do %@ wraz z językiem, krajem i losowym identyfikatorem chroniącym przed nadużyciami. My nie przechowujemy zdjęcia. Usługa AI używa go tylko do odczytu i może je krótko zachować, aby zapobiegać nadużyciom. Twoja lista i historia cen zostają na tym iPhonie.";
 "consent.short.title" = "Odczytywać zdjęcia przez %@?";
 "detail.bought" = "Kupione";
 "detail.check" = "Sprawdź teraz";
@@ -59,7 +59,7 @@
 "sheet.never.1" = "Bez konta, bez logowania.";
 "sheet.never.2" = "Bez reklam, bez śledzenia.";
 "sheet.never.title" = "Nigdy";
-"sheet.out.1" = "Do odczytu: zdjęcie oraz język, kraj i losowy identyfikator chroniący przed nadużyciami. Usługa AI nie przechowuje zdjęcia.";
+"sheet.out.1" = "Do odczytu: zdjęcie oraz język, kraj i losowy identyfikator chroniący przed nadużyciami. My nie przechowujemy zdjęcia. Usługa AI używa go tylko do odczytu i może je krótko zachować, aby zapobiegać nadużyciom.";
 "sheet.out.2" = "Aby sprawdzić ceny, iPhone wczytuje tylko zapisane przez ciebie strony produktów, prosto ze sklepu – jak Safari, bez naszego serwera.";
 "sheet.out.title" = "Opuszcza iPhone'a";
 "source.manual" = "ręcznie";
@@ -166,7 +166,7 @@
 "ich.consent.withdraw" = "Wycofaj zgodę na analizę przez %@";
 "ich.consent.privacy" = "Prywatność w %@";
 "ich.plus" = "Zobacz Plus";
-"ich.delete.message" = "Wszystkie dane i ustawienia tej aplikacji zostaną usunięte z tego iPhone’a. Subskrypcja pozostanie aktywna.";
+"ich.delete.message" = "Wszystkie dane i ustawienia tej aplikacji zostaną usunięte z tego iPhone’a. Subskrypcja pozostanie aktywna. Losowy identyfikator i liczba wykorzystanych darmowych zdjęć pozostają w pęku kluczy.";
 "status.currency" = "Sklep liczy w %@";
 "hit.shop" = "Do sklepu";
 "empty.title" = "Co ma potanieć?";
@@ -209,8 +209,9 @@
 "me.data" = "Twoje dane";
 "ich.help" = "Prywatność i pomoc";
 "pay.notification" = "Twój bezpłatny okres próbny kończy się za dwa dni. Jeśli nie chcesz kontynuować, zrezygnuj najpóźniej 24 godziny przed końcem: w LimitBell „Ja”, „Zarządzaj subskrypcją lub zrezygnuj”.";
-"add.link.hint" = "Jeśli w jakimś sklepie to nie działa, wpisz cenę ręcznie.";
 "hit.shopNamed" = "Przejdź do %@";
 "hit.at" = "w %@";
 "add.pasteLink" = "Wklej link";
 "add.link.missing" = "Nie znaleziono linku. Skopiuj go w sklepie lub wpisz.";
+"add.byHand" = "Wpisz ręcznie";
+"bought.returnUntil" = "Zwrot do %@";

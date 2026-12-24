@@ -28,7 +28,7 @@
 "bought.left" = "Quedan %d días";
 "bought.price" = "Precio pagado";
 "consent.short.agree" = "Acepto";
-"consent.short.body" = "Para leerla, la foto va a nuestro servicio intermediario y a %@, junto con el idioma, el país y un identificador aleatorio contra abusos. La foto no se guarda allí. Su lista y el historial de precios se quedan en este iPhone.";
+"consent.short.body" = "Para leerla, la foto va a nuestro servicio intermediario y a %@, junto con el idioma, el país y un identificador aleatorio contra abusos. Nosotros no guardamos la foto. El servicio de IA la usa solo para leerla y puede conservarla brevemente para prevenir abusos. Su lista y el historial de precios se quedan en este iPhone.";
 "consent.short.title" = "¿Leer fotos con %@?";
 "detail.bought" = "Comprado";
 "detail.check" = "Comprobar ahora";
@@ -59,7 +59,7 @@
 "sheet.never.1" = "Sin cuenta, sin inicio de sesión.";
 "sheet.never.2" = "Sin anuncios, sin rastreo.";
 "sheet.never.title" = "Nunca";
-"sheet.out.1" = "Para leer: la foto, además del idioma, el país y un identificador aleatorio contra abusos. El servicio de IA no guarda la foto.";
+"sheet.out.1" = "Para leer: la foto, además del idioma, el país y un identificador aleatorio contra abusos. Nosotros no guardamos la foto. El servicio de IA la usa solo para leerla y puede conservarla brevemente para prevenir abusos.";
 "sheet.out.2" = "Para comprobar precios, el iPhone carga solo las páginas de producto que guardaste, directamente desde la tienda, como Safari y sin nuestro servidor.";
 "sheet.out.title" = "Sale del iPhone";
 "source.manual" = "a mano";
@@ -166,7 +166,7 @@
 "ich.consent.withdraw" = "Retirar el consentimiento para el análisis por %@";
 "ich.consent.privacy" = "Privacidad de %@";
 "ich.plus" = "Ver Plus";
-"ich.delete.message" = "Se borrarán de este iPhone todos los datos y ajustes de esta app. Una suscripción seguirá activa.";
+"ich.delete.message" = "Se borrarán de este iPhone todos los datos y ajustes de esta app. Una suscripción seguirá activa. Un identificador aleatorio y el número de fotos gratuitas usadas permanecen en el llavero.";
 "status.currency" = "Tienda en %@";
 "hit.shop" = "Ir a la tienda";
 "empty.title" = "¿Qué debe bajar de precio?";
@@ -209,8 +209,9 @@
 "me.data" = "Tus datos";
 "ich.help" = "Privacidad y ayuda";
 "pay.notification" = "Tu prueba gratuita termina en dos días. Si no quieres continuar, cancela al menos 24 horas antes del final: en LimitBell, «Yo», «Gestionar o cancelar la suscripción».";
-"add.link.hint" = "Si no funciona en una tienda, introduzca el precio a mano.";
 "hit.shopNamed" = "Ir a %@";
 "hit.at" = "en %@";
 "add.pasteLink" = "Pegar enlace";
 "add.link.missing" = "No se encontró ningún enlace. Cópielo en la tienda o escríbalo.";
+"add.byHand" = "Introducir a mano";
+"bought.returnUntil" = "Devolución hasta %@";

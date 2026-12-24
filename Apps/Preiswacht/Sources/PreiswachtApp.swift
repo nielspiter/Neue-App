@@ -73,9 +73,18 @@ enum Prefs {
     /// Treffer, deren Bewegung schon zu sehen war.
     static let playedHitsKey = "preis.playedHits"
 
-    /// „Alle Daten löschen“: Sprache, Aussehen, Mitteilungen und wartende Links wieder wie am ersten Tag.
+    /// Alles, was diese App und ihr Kern in den Einstellungen ablegen und was „Alle Daten löschen“ entfernt. `backgroundKey` setzt die App
+    /// beim nächsten Öffnen aus dem Abo neu.
+    static let erased = [AppLang.key, alarmsKey, appearanceKey, backgroundKey, waitingLinksKey, goldHintKey, goldDraggedKey, playedHitsKey,
+                         "core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown",
+                         "core.onboarding.answers", "core.onboarding.index", "core.stage", "core.aiConsent.service"]
+    /// Bleibt mit Absicht: der Testzugang (nur TestFlight), er steht wie ein Abo für den Zugang. Im Schlüsselbund bleiben die zufällige
+    /// Kennung und die Zahl der Gratis-Fotos; das sagt die Rückfrage vor dem Löschen.
+    static let kept = ["core.devUnlock"]
+
+    /// „Alle Daten löschen“: alles wieder wie am ersten Tag.
     static func reset(_ defaults: UserDefaults = .standard) {
-        for key in [AppLang.key, alarmsKey, appearanceKey, waitingLinksKey, goldHintKey, goldDraggedKey, playedHitsKey] { defaults.removeObject(forKey: key) }
+        for key in erased { defaults.removeObject(forKey: key) }
     }
 }
 

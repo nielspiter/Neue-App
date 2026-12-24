@@ -28,7 +28,7 @@
 "bought.left" = "Faltam %d dias";
 "bought.price" = "Preço pago";
 "consent.short.agree" = "Aceito";
-"consent.short.body" = "Para a leitura, a foto vai para o nosso serviço intermediário e para %@, com o idioma, o país e um identificador aleatório contra abusos. A foto não fica lá guardada. A sua lista e o histórico de preços ficam neste iPhone.";
+"consent.short.body" = "Para a leitura, a foto vai para o nosso serviço intermediário e para %@, com o idioma, o país e um identificador aleatório contra abusos. Nós não guardamos a foto. O serviço de IA usa-a apenas para a leitura e pode mantê-la por pouco tempo para prevenir abusos. A sua lista e o histórico de preços ficam neste iPhone.";
 "consent.short.title" = "Ler fotos com %@?";
 "detail.bought" = "Comprado";
 "detail.check" = "Verificar agora";
@@ -59,7 +59,7 @@
 "sheet.never.1" = "Sem conta, sem início de sessão.";
 "sheet.never.2" = "Sem anúncios, sem rastreio.";
 "sheet.never.title" = "Nunca";
-"sheet.out.1" = "Para a leitura: a foto, mais o idioma, o país e um identificador aleatório contra abusos. O serviço de IA não guarda a foto.";
+"sheet.out.1" = "Para a leitura: a foto, mais o idioma, o país e um identificador aleatório contra abusos. Nós não guardamos a foto. O serviço de IA usa-a apenas para a leitura e pode mantê-la por pouco tempo para prevenir abusos.";
 "sheet.out.2" = "Para verificar preços, o iPhone carrega apenas as páginas de produto que guardou, diretamente da loja – como o Safari, sem o nosso servidor.";
 "sheet.out.title" = "Sai do iPhone";
 "source.manual" = "à mão";
@@ -166,7 +166,7 @@
 "ich.consent.withdraw" = "Retirar consentimento para a análise por %@";
 "ich.consent.privacy" = "Privacidade de %@";
 "ich.plus" = "Ver o Plus";
-"ich.delete.message" = "Todos os dados e definições desta app serão apagados deste iPhone. Uma subscrição mantém-se ativa.";
+"ich.delete.message" = "Todos os dados e definições desta app serão apagados deste iPhone. Uma subscrição mantém-se ativa. Um identificador aleatório e o número de fotos grátis usadas ficam guardados no porta-chaves.";
 "status.currency" = "Loja em %@";
 "hit.shop" = "Ir para a loja";
 "empty.title" = "O que deve ficar mais barato?";
@@ -209,8 +209,9 @@
 "me.data" = "Os seus dados";
 "ich.help" = "Privacidade e ajuda";
 "pay.notification" = "O seu teste grátis termina em dois dias. Se não quiser continuar, cancele pelo menos 24 horas antes do fim: no LimitBell, «Eu», «Gerir ou cancelar subscrição».";
-"add.link.hint" = "Se não funcionar numa loja, introduza o preço à mão.";
 "hit.shopNamed" = "Ir para %@";
 "hit.at" = "em %@";
 "add.pasteLink" = "Colar link";
 "add.link.missing" = "Nenhum link encontrado. Copie-o na loja ou escreva-o.";
+"add.byHand" = "Introduzir à mão";
+"bought.returnUntil" = "Devolução até %@";

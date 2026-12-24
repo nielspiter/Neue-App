@@ -17,6 +17,10 @@ enum ShotDemo {
     static var undo: Bool { UserDefaults.standard.bool(forKey: "shotUndo") }
     /// `-shotLink YES`: „Preis bewachen“ mit dem Reiter Link.
     static var addLink: Bool { UserDefaults.standard.bool(forKey: "shotLink") }
+    /// `-shotLinkError YES`: dort der Hinweis, dass kein Link gefunden wurde.
+    static var linkError: Bool { UserDefaults.standard.bool(forKey: "shotLinkError") }
+    /// `-shotConsentSheet YES`: die Frage vor dem ersten Foto.
+    static var consentSheet: Bool { UserDefaults.standard.bool(forKey: "shotConsentSheet") }
     /// `-shotPaste https://…`: Dieser Link liegt in der Zwischenablage.
     static var paste: String? { UserDefaults.standard.string(forKey: "shotPaste") }
     static var openDetail: Bool { UserDefaults.standard.bool(forKey: "shotDetail") }
