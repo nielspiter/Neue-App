@@ -1,1 +1,2 @@
 "CFBundleDisplayName" = "Lucevia";
+"NSCameraUsageDescription" = "Die Kamera wird nur für Fotos verwendet, die in der App aufgenommen werden.";
