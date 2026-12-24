@@ -39,6 +39,7 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
+        UIAppFonts: [PublicSans-Regular.ttf, PublicSans-SemiBold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSLocationWhenInUseUsageDescription: "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert."
         NSPhotoLibraryUsageDescription: "Für Fotos zu einem Abschuss (nur auf deinem iPhone)."

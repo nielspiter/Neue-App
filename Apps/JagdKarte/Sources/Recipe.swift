@@ -48,7 +48,15 @@ enum AppRecipe {
     static let chipLine = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0x3A / 255, green: 0x3C / 255, blue: 0x42 / 255, alpha: 1) : UIColor(red: 0xD5 / 255, green: 0xDA / 255, blue: 0xDD / 255, alpha: 1) })
 
-    /// Farben der Geruchsfahne (Designprüfung D2): passt #1F6B4A, knapp #C98200, heute nicht #C62828.
+    /// Gesperrter Knopf: graue Fläche, dunkle Schrift (Kontrast hell 5,5:1, dunkel 6:1).
+    static let disabledFill = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x2C / 255, green: 0x2D / 255, blue: 0x31 / 255, alpha: 1) : UIColor(red: 0xDD / 255, green: 0xDF / 255, blue: 0xE3 / 255, alpha: 1) })
+    static let disabledText = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0xB0 / 255, green: 0xB2 / 255, blue: 0xB8 / 255, alpha: 1) : UIColor(red: 0x50 / 255, green: 0x53 / 255, blue: 0x5A / 255, alpha: 1) })
+    /// Büchsenlicht-Bogen und sein Punkt in der Erklärung.
+    static let light = Color(red: 1, green: 0xC4 / 255, blue: 0)
+
+    /// Farben der Geruchsfahne (Designprüfung D2): passt #1F6B4A, knapp #C98200, passt nicht #C62828.
     static func flagColor(_ fit: WindFit) -> Color {
         switch fit {
         case .good: return Color(red: 0x1F / 255, green: 0x6B / 255, blue: 0x4A / 255)
@@ -63,18 +71,19 @@ enum AppRecipe {
         case .good: return good
         case .borderline: return borderline
         case .bad: return bad
-        case .unknown: return .secondary
+        case .unknown: return .readableSecondary
         }
     }
 
     /// Aufbau-Variante (Vorschlag für `docs/VARIANTEN.md`, Abstand 8 von 15 zu jeder vergebenen Zeile):
-    /// dock · segments · tiles · mittig · planThenMain · timeline · calm · none · cards · outlined · capsule, solid · grouped · default, bold
+    /// dock · segments · tiles · mittig · planThenMain · comparison · calm · none · cards · outlined · capsule, solid · grouped · default, bold
     /// (Knopf-Form/-Füllung am 14.12. auf Projektstandard Design umgestellt; Abstand zu `docs/VARIANTEN.md` neu prüfen).
     /// Strenge Gestaltung (`system = .premium`) wie alle neuen Apps (Handbuch Schritt 6).
     static let theme: Theme = {
         var theme = Theme(
             accent: AppRecipe.ink,
-            accentSecondary: AppRecipe.signal,
+            // Gleiche Tinte statt Gelb: der Kern zeichnet Kopf und Symbol sonst als Verlauf von Schwarz nach Gold.
+            accentSecondary: AppRecipe.ink,
             onAccent: AppRecipe.onInk,
             fontDesign: .default,
             cornerRadius: 20,
@@ -90,13 +99,15 @@ enum AppRecipe {
                 onboardingOptions: .tiles,
                 onboardingCentered: true,
                 entry: .planThenMain,
-                paywall: .timeline,
+                // Tabelle „Gratis gegen Premium“: die App ist gratis nutzbar, der Unterschied muss genau dastehen.
+                paywall: .comparison,
                 discovery: .calm,
                 captureFrame: .none,
                 roadmap: .cards
             )
         )
         theme.system = .premium
+        theme.typeface = Theme.Typeface(regular: JKFont.regular, strong: JKFont.strong)
         return theme
     }()
 
@@ -104,7 +115,17 @@ enum AppRecipe {
     static let freeReviere = 1
     static let freeFacilities = 8
 
-    static let config = AppConfig(
+    /// Eigene Wortlaute für Kern-Texte: Hier gibt es keine „Auswertungen“, der Satz unter dem Knopf nennt darum, was gratis ist.
+    static var coreTexts: [String: String] {
+        [
+            "onboarding.price.nofree": T("core.price"),
+            "onboarding.price.nofree.trial": T("core.price.trial"),
+            "onboarding.price.nofree.unknown": T("core.price.unknown")
+        ]
+    }
+
+    /// Berechnet statt gespeichert: Texte folgen der Sprachwahl.
+    static var config: AppConfig { AppConfig(
         id: appID,
         displayName: "VentoMap",
         theme: theme,
@@ -126,22 +147,24 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false
-    )
+        showsMedicalDisclaimer: false,
+        texts: coreTexts,
+        usesAI: false
+    ) }
 
-    static let paywall = PaywallContent(
+    static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
             PaywallBenefit(systemImage: "map", text: T("paywall.b.reviere"), freeValue: "1", premiumValue: "∞"),
             PaywallBenefit(systemImage: "chair.lounge", text: T("paywall.b.facilities"), freeValue: "\(freeFacilities)", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "wind", text: T("paywall.b.wind")),
+            PaywallBenefit(systemImage: "chart.bar", text: T("paywall.b.wind")),
             PaywallBenefit(systemImage: "square.and.arrow.up", text: T("paywall.b.export")),
-            PaywallBenefit(systemImage: "list.bullet", text: T("paywall.b.log"), freeValue: "✓", premiumValue: "✓")
+            PaywallBenefit(systemImage: "list.bullet", text: T("paywall.b.log"), freeValue: "∞", premiumValue: "∞")
         ],
         symbol: "map",
         freeNote: T("paywall.free")
-    )
+    ) }
 
     /// Fragebogen nur Begrüßung: Bundesland- und Rollen-Frage hatten keine Wirkung (Prüfung P6, Nachprüfung R2) und kommen erst mit geprüften Jagdzeiten zurück.
     static var questions: [OnboardingQuestion] {

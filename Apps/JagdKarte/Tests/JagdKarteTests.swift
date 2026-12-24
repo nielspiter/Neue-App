@@ -1,5 +1,8 @@
 import XCTest
 import SwiftData
+import SwiftUI
+import UIKit
+import PhotoCore
 @testable import JagdKarte
 
 final class JagdKarteTests: XCTestCase {
@@ -255,5 +258,384 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(WindStore.beaufort(5.0), 3)
         XCTAssertEqual(WindStore.beaufort(9.0), 5)
         XCTAssertEqual(WindStore.beaufort(30), 8)
+    }
+
+    // MARK: Runde 24.12.: Mond, Licht, Wind
+
+    private func at(_ y: Int, _ m: Int, _ d: Int, _ h: Int, _ min: Int) -> Date {
+        berlin.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min))!
+    }
+
+    private func utc(_ y: Int, _ m: Int, _ d: Int, _ h: Int, _ min: Int) -> Date {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(secondsFromGMT: 0)!
+        return c.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min))!
+    }
+
+    /// Referenz: PyEphem für Frankfurt (50,11° N, 8,68° O).
+    func testMoonRiseAndSetFrankfurt() {
+        let expected: [(Date, Int, Int)] = [
+            (date(2026, 12, 24), 16 * 60 + 38, 9 * 60 + 11),
+            (date(2026, 12, 14), 11 * 60 + 40, 21 * 60 + 41),
+            (date(2026, 6, 21), 13 * 60 + 3, 58)
+        ]
+        for (day, rise, set) in expected {
+            let times = Astro.moonTimes(day, lat: 50.11, lon: 8.68, calendar: berlin)
+            XCTAssertEqual(Double(minutes(times.rise)), Double(rise), accuracy: 3)
+            XCTAssertEqual(Double(minutes(times.set)), Double(set), accuracy: 3)
+        }
+    }
+
+    /// Mondphasen 12/2026: Neumond 9.12. 0:52, erstes Viertel 17.12. 5:43, Vollmond 24.12. 1:28 (UTC).
+    func testMoonPhaseMoments() {
+        let full = Astro.moon(utc(2026, 12, 24, 1, 28))
+        XCTAssertEqual(full.phase, 0.5, accuracy: 0.003)
+        XCTAssertEqual(full.phaseKey, "moon.full")
+        XCTAssertGreaterThan(full.illumination, 0.99)
+        let new = Astro.moon(utc(2026, 12, 9, 0, 52)).phase
+        XCTAssertLessThan(min(new, 1 - new), 0.003)
+        let quarter = Astro.moon(utc(2026, 12, 17, 5, 43))
+        XCTAssertEqual(quarter.phase, 0.25, accuracy: 0.003)
+        XCTAssertTrue(quarter.waxing)
+        XCTAssertFalse(Astro.moon(utc(2026, 12, 28, 12, 0)).waxing)
+    }
+
+    /// Vor Tagesanbruch „ab“, tagsüber „bis“, abends der nächste Morgen – nie eine Uhrzeit, die schon vorbei ist.
+    func testLightStatusOverTheDay() {
+        let lat = 50.11, lon = 8.68
+        let today = Astro.day(date(2026, 12, 14), lat: lat, lon: lon, calendar: berlin)
+        XCTAssertEqual(Astro.light(at(2026, 12, 14, 5, 0), lat: lat, lon: lon, calendar: berlin), .before(today.civilDawn!))
+        XCTAssertEqual(Astro.light(at(2026, 12, 14, 12, 0), lat: lat, lon: lon, calendar: berlin), .until(today.civilDusk!))
+        let evening = at(2026, 12, 14, 20, 0)
+        guard case .some(.over(let following)) = Astro.light(evening, lat: lat, lon: lon, calendar: berlin), let next = following else {
+            return XCTFail("abends muss der nächste Morgen stehen")
+        }
+        XCTAssertGreaterThan(next, evening)
+        XCTAssertTrue(berlin.isDate(next, inSameDayAs: date(2026, 12, 15)))
+        // Polarnacht/Mitternachtssonne: lieber nichts als eine erfundene Zeit.
+        XCTAssertNil(Astro.light(date(2026, 6, 21), lat: 70, lon: 20, calendar: berlin))
+    }
+
+    /// Umstellung auf Sommerzeit: Aufgang springt nach der Uhr um gut eine Stunde nach hinten.
+    func testSunAcrossDaylightSaving() {
+        let before = minutes(Astro.day(date(2026, 3, 28), lat: 50.11, lon: 8.68, calendar: berlin).sunrise)
+        let after = minutes(Astro.day(date(2026, 3, 29), lat: 50.11, lon: 8.68, calendar: berlin).sunrise)
+        XCTAssertTrue((55...60).contains(after - before), "\(after - before)")
+    }
+
+    /// Die Stärke von gestern gilt heute nicht, und ohne Wahl steht keine erfundene Zahl da.
+    @MainActor
+    func testWindStrengthNeverInvented() {
+        let d = windDefaults()
+        let evening = date(2026, 12, 21, 18), morning = date(2026, 12, 22, 7)
+        let w = WindStore(defaults: d, now: evening, calendar: berlin)
+        XCTAssertNil(w.strength)
+        w.set(strength: 6, now: evening)
+        w.set(direction: .sw, now: evening)
+        XCTAssertEqual(w.strength, 6)
+        w.set(direction: .n, now: morning)
+        XCTAssertNil(w.strength, "Stärke vom Vortag")
+        XCTAssertNil(WindStore(defaults: d, now: morning, calendar: berlin).strength)
+        w.set(strength: 12, now: morning)
+        XCTAssertEqual(w.strength, 8)
+    }
+
+    @MainActor
+    func testWindResetForgetsEverything() {
+        let d = windDefaults()
+        let now = date(2026, 12, 22, 9)
+        d.set(true, forKey: WindStore.forecastKey)
+        let w = WindStore(defaults: d, now: now, calendar: berlin)
+        w.applyForecast(.w, strength: 4, at: now)
+        w.setHourly([.init(date: now, direction: .e, strength: 2)])
+        w.reset()
+        XCTAssertNil(w.direction)
+        XCTAssertNil(w.strength)
+        XCTAssertTrue(w.hourly.isEmpty)
+        XCTAssertFalse(w.forecastEnabled)
+        XCTAssertNil(WindStore(defaults: d, now: now, calendar: berlin).direction)
+    }
+
+    /// Apple Wetter aus oder Revier gelöscht: kein Apple-Wind bleibt stehen, ein Handwert schon.
+    @MainActor
+    func testForecastRemovedWhenOffOrPlaceGone() {
+        let now = date(2026, 12, 22, 9)
+        let w = WindStore(defaults: windDefaults(), now: now, calendar: berlin)
+        w.applyForecast(.w, strength: 4, at: now)
+        w.forecastSwitchedOff()
+        XCTAssertNil(w.direction)
+        w.applyForecast(.w, strength: 4, at: now)
+        w.forgetPlace()
+        XCTAssertNil(w.direction)
+        w.set(direction: .s, now: now)
+        w.forecastSwitchedOff()
+        w.forgetPlace()
+        XCTAssertEqual(w.direction, .s)
+    }
+
+    @MainActor
+    func testForecastAtPicksNearestHour() {
+        let now = date(2026, 12, 22, 9)
+        let w = WindStore(defaults: windDefaults(), now: now, calendar: berlin)
+        w.setHourly([.init(date: date(2026, 12, 22, 15), direction: .e, strength: 2), .init(date: date(2026, 12, 22, 16), direction: .n, strength: 3)])
+        XCTAssertEqual(w.forecast(at: at(2026, 12, 22, 16, 20))?.direction, .n)
+        XCTAssertNil(w.forecast(at: date(2026, 12, 22, 19)))
+    }
+
+    // MARK: Sitze und Reviere
+
+    /// Ein Sitz, an dem der Wind nicht passt, wird nie als „bester“ gezeigt.
+    func testBestSeatOnlyWhenWindFits() {
+        let here = Coord(lat: 50, lon: 9)
+        let a = Facility(name: "A", kind: .highSeat, at: here, goodWinds: [.n])
+        let b = Facility(name: "B", kind: .pulpit, at: here, goodWinds: [.sw])
+        let c = Facility(name: "C", kind: .pulpit, at: here)
+        XCTAssertEqual(SeatRanking.best([a, b, c], wind: .sw)?.name, "B")
+        XCTAssertEqual(SeatRanking.best([a, b, c], wind: .ne)?.name, "A", "knapp zählt noch")
+        XCTAssertNil(SeatRanking.best([a, b, c], wind: .e))
+        XCTAssertNil(SeatRanking.best([a, b, c], wind: nil))
+        XCTAssertEqual(SeatRanking.sorted([c, a, b], wind: .sw).map(\.name), ["B", "A", "C"])
+    }
+
+    private func square(_ lat: Double, _ lon: Double) -> [Coord] {
+        [Coord(lat: lat, lon: lon), Coord(lat: lat + 0.01, lon: lon), Coord(lat: lat + 0.01, lon: lon + 0.01), Coord(lat: lat, lon: lon + 0.01)]
+    }
+
+    func testFacilityBelongsToRevier() {
+        let one = Revier(name: "Eins", boundary: square(50, 9)), two = Revier(name: "Zwei", boundary: square(51, 9))
+        let f = Facility(name: "Sitz", kind: .highSeat, at: Coord(lat: 50.005, lon: 9.005), revierID: one.id)
+        XCTAssertTrue(f.belongs(to: one, known: [one, two]))
+        XCTAssertFalse(f.belongs(to: two, known: [one, two]))
+        // Revier gelöscht oder nie zugeordnet: der Sitz verschwindet nicht.
+        XCTAssertTrue(f.belongs(to: two, known: [two]))
+        f.revierID = nil
+        XCTAssertTrue(f.belongs(to: two, known: [one, two]))
+    }
+
+    /// Erst Sitze setzen, dann die Grenze zeichnen: alles darin gehört danach dazu, Fremdes bleibt unberührt.
+    func testRevierAssignAfterDrawing() {
+        let other = Revier(name: "Nachbar", boundary: square(50, 9)), new = Revier(name: "Neu", boundary: square(50, 9))
+        let inside = Coord(lat: 50.005, lon: 9.005)
+        let free = Facility(name: "Frei", kind: .highSeat, at: inside)
+        let taken = Facility(name: "Nachbarsitz", kind: .highSeat, at: inside, revierID: other.id)
+        let outside = Facility(name: "Weg", kind: .highSeat, at: Coord(lat: 52, lon: 9))
+        let h = Harvest(species: .reh, sex: .male, age: .adult, date: date(2026, 5, 3), at: inside)
+        let s = Sighting(species: .reh, count: 1, date: date(2026, 5, 3), at: inside)
+        RevierAssign.apply(new, known: [other, new], facilities: [free, taken, outside], harvests: [h], sightings: [s])
+        XCTAssertEqual(free.revierID, new.id)
+        XCTAssertEqual(taken.revierID, other.id)
+        XCTAssertNil(outside.revierID)
+        XCTAssertEqual(h.revierID, new.id)
+        XCTAssertEqual(s.revierID, new.id)
+    }
+
+    func testCoordValidity() {
+        XCTAssertTrue(Coord(lat: 50, lon: 9).isValid)
+        XCTAssertFalse(Coord(lat: 95, lon: 9).isValid)
+        XCTAssertFalse(Coord(lat: 50, lon: 200).isValid)
+        XCTAssertFalse(Coord(lat: .nan, lon: 9).isValid)
+        XCTAssertTrue(Coord(lat: 50.5, lon: 9.25).text.contains("°"))
+    }
+
+    func testLocationAccuracy() {
+        XCTAssertTrue(LocationProvider.isUsable(accuracy: 12))
+        XCTAssertFalse(LocationProvider.isUsable(accuracy: 3000), "ungefährer Standort")
+        XCTAssertFalse(LocationProvider.isUsable(accuracy: -1))
+    }
+
+    // MARK: Formulare und Strecke
+
+    func testWeightInput() {
+        XCTAssertEqual(WeightInput.parse("14,5"), 14.5)
+        XCTAssertEqual(WeightInput.parse(" 14.54 "), 14.5)
+        for bad in ["", "abc", "0", "-3", "401", "1,2,3"] { XCTAssertNil(WeightInput.parse(bad), bad) }
+        XCTAssertEqual(WeightInput.text(nil), "")
+        XCTAssertEqual(WeightInput.parse(WeightInput.text(14.5)), 14.5)
+        XCTAssertEqual(WeightInput.text(17), "17")
+    }
+
+    func testEntryDatesEndToday() {
+        let now = date(2026, 12, 22, 9)
+        let range = entryDates(calendar: berlin, now: now)
+        XCTAssertTrue(range.contains(now))
+        XCTAssertTrue(range.contains(at(2026, 12, 22, 23, 59)))
+        XCTAssertFalse(range.contains(at(2026, 12, 23, 0, 0)))
+        XCTAssertTrue(range.contains(date(1980, 1, 1)))
+    }
+
+    /// Jede Wahl im Formular ist eindeutig beschriftet.
+    func testChoicesAreDistinct() {
+        for s in Species.allCases {
+            let choices = GameName.choices(for: s)
+            XCTAssertFalse(choices.isEmpty, s.rawValue)
+            XCTAssertEqual(Set(choices.map(\.title)).count, choices.count, s.rawValue)
+            XCTAssertEqual(Set(choices.map(\.id)).count, choices.count, s.rawValue)
+        }
+    }
+
+    func testLogFilter() {
+        let revier = UUID()
+        let all = LogFilter(year: 2026)
+        XCTAssertTrue(all.matches(date: date(2026, 4, 1, 0), species: .reh, revierID: nil, calendar: berlin))
+        XCTAssertTrue(all.matches(date: at(2027, 3, 31, 23, 59), species: .reh, revierID: nil, calendar: berlin))
+        XCTAssertFalse(all.matches(date: date(2027, 4, 1, 0), species: .reh, revierID: nil, calendar: berlin))
+        let narrow = LogFilter(year: 2026, species: .fuchs, revierID: revier)
+        XCTAssertTrue(narrow.matches(date: date(2026, 5, 1), species: .fuchs, revierID: revier, calendar: berlin))
+        XCTAssertFalse(narrow.matches(date: date(2026, 5, 1), species: .reh, revierID: revier, calendar: berlin))
+        XCTAssertFalse(narrow.matches(date: date(2026, 5, 1), species: .fuchs, revierID: nil, calendar: berlin))
+    }
+
+    func testMonthGroups() {
+        let days = [at(2026, 12, 2, 16, 0), at(2026, 11, 28, 17, 0), at(2026, 11, 9, 16, 0), at(2025, 11, 30, 23, 30)]
+        let groups = MonthGroup.make(days, date: { $0 }, calendar: berlin)
+        XCTAssertEqual(groups.map(\.items.count), [1, 2, 1])
+        XCTAssertEqual(groups[1].items, [days[1], days[2]])
+    }
+
+    func testCSVFileStartsWithMarkForExcel() {
+        let data = CSVFile.data("Wildart;Stück")
+        XCTAssertEqual([UInt8](data.prefix(3)), [0xEF, 0xBB, 0xBF])
+        XCTAssertEqual(String(decoding: data.dropFirst(3), as: UTF8.self), "Wildart;Stück")
+    }
+
+    // MARK: Sicherung und Löschen
+
+    @MainActor
+    private func memoryContainer() throws -> ModelContainer {
+        try ModelContainer(for: Schema([Revier.self, Facility.self, Harvest.self, Sighting.self]), configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    }
+
+    /// Zwei gleiche Stücke in derselben Minute am selben Sitz sind zwei Stücke, auch nach dem Einlesen.
+    @MainActor
+    func testBackupKeepsTwins() throws {
+        let when = date(2026, 11, 28, 17), here = Coord(lat: 50, lon: 9)
+        let twins = [1, 2].map { _ in Harvest(species: .schwarzwild, sex: .unknown, age: .young, date: when, at: here) }
+        let json = Backup.json(reviere: [], facilities: [], harvests: twins, sightings: [])
+        let box = try memoryContainer()
+        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: box.mainContext), 2)
+        XCTAssertEqual(try Backup.restore(Data(json.utf8), into: box.mainContext), 0)
+        XCTAssertEqual(try box.mainContext.fetchCount(FetchDescriptor<Harvest>()), 2)
+        withExtendedLifetime(box) {}
+    }
+
+    /// Ältere Sicherung ohne Kennungen: nichts doppelt, nichts verloren.
+    func testBackupNewItemsWithoutIDs() {
+        struct Item: Equatable { var id: UUID?; var key: String }
+        let known = UUID()
+        let items = [Item(id: nil, key: "a"), Item(id: nil, key: "a"), Item(id: nil, key: "b")]
+        let new = Backup.newItems(items, id: { $0.id }, key: { $0.key }, existing: [(id: known, key: "a")])
+        XCTAssertEqual(new, [items[1], items[2]])
+        XCTAssertTrue(Backup.newItems([Item(id: known, key: "geändert")], id: { $0.id }, key: { $0.key }, existing: [(id: known, key: "a")]).isEmpty)
+    }
+
+    @MainActor
+    func testBackupRejectsBrokenPlacesAndCounts() throws {
+        let raw = """
+        {"version":3,"reviere":[],"facilities":[{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","name":"X","kind":"highSeat","lat":500,"lon":8,"goodWinds":"","note":""}],
+         "harvests":[],
+         "sightings":[{"species":"fuchs","count":-5,"date":"2026-05-04T21:00:00Z","lat":50,"lon":8,"note":""}]}
+        """
+        let box = try memoryContainer()
+        XCTAssertEqual(try Backup.restore(Data(raw.utf8), into: box.mainContext), 1)
+        XCTAssertEqual(try box.mainContext.fetch(FetchDescriptor<Sighting>()).first?.count, 1)
+        withExtendedLifetime(box) {}
+    }
+
+    @MainActor
+    func testWipeRemovesEntriesAndSettings() throws {
+        let box = try memoryContainer()
+        let context = box.mainContext, here = Coord(lat: 50, lon: 9)
+        let h = Harvest(species: .reh, sex: .male, age: .adult, date: date(2026, 5, 3), at: here)
+        h.photo = Data([1, 2, 3])
+        context.insert(h)
+        context.insert(Sighting(species: .reh, count: 1, date: date(2026, 5, 3), at: here))
+        context.insert(Facility(name: "Sitz", kind: .highSeat, at: here))
+        context.insert(Revier(name: "Revier", boundary: square(50, 9)))
+        try context.save()
+        try Wipe.entries(in: context)
+        let left = try context.fetchCount(FetchDescriptor<Harvest>()) + context.fetchCount(FetchDescriptor<Sighting>())
+            + context.fetchCount(FetchDescriptor<Facility>()) + context.fetchCount(FetchDescriptor<Revier>())
+        XCTAssertEqual(left, 0)
+        let d = windDefaults()
+        Wipe.settingKeys.forEach { d.set("x", forKey: $0) }
+        Wipe.settings(d)
+        XCTAssertTrue(Wipe.settingKeys.allSatisfy { d.object(forKey: $0) == nil })
+        withExtendedLifetime(box) {}
+    }
+
+    // MARK: Texte, Farben, Schrift
+
+    private func strings(_ code: String) throws -> [String: String] {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: code), code)
+        return try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String], code)
+    }
+
+    /// Alle acht Sprachen haben dieselben Texte; keiner ist leer.
+    func testAllLanguagesComplete() throws {
+        let german = Set(try strings("de").keys)
+        XCTAssertGreaterThan(german.count, 300)
+        for code in LanguageChoice.codes {
+            let table = try strings(code)
+            XCTAssertEqual(Set(table.keys), german, code)
+            XCTAssertTrue(table.values.allSatisfy { !$0.isEmpty }, code)
+        }
+    }
+
+    /// Texte mit zusammengesetzten Schlüsseln sind da.
+    func testDynamicKeysHaveTexts() throws {
+        let table = try strings("de")
+        var keys: [String] = []
+        for d in WindDir.allCases { keys += ["wind.\(d.rawValue)", "windlong.\(d.rawValue)"] }
+        for s in Species.allCases { keys.append("species.\(s.rawValue)") }
+        for f in FacilityKind.allCases { keys.append("facility.\(f.rawValue)") }
+        for e in EntryKind.allCases { keys += ["entry.\(e.rawValue)", "entry.\(e.rawValue).d"] }
+        for a in ["light", "night", "seasons", "year", "map"] { keys += ["about.\(a)", "about.\(a).t"] }
+        for n in 1...4 { keys += ["plan.s\(n)", "plan.s\(n).d"] }
+        for key in keys { XCTAssertNotNil(table[key], key) }
+    }
+
+    /// Jagdzeiten sind nicht amtlich geprüft: die App muss sagen, dass sie keine zeigt.
+    func testSeasonsAreNotClaimed() throws {
+        XCTAssertTrue(try XCTUnwrap(strings("de")["about.seasons"]).contains("zeigt die App nicht"))
+        XCTAssertTrue(try XCTUnwrap(strings("en")["about.seasons"]).contains("does not show"))
+    }
+
+    /// Ohne KI darf der Kern weder „Auswertungen“ noch eine KI-Zustimmung ansprechen.
+    @MainActor
+    func testConfigWithoutAI() {
+        let config = AppRecipe.config
+        XCTAssertFalse(config.usesAI)
+        XCTAssertNil(config.subscriptions.weeklyID)
+        XCTAssertEqual(AppRecipe.coreTexts.count, 3)
+        for text in AppRecipe.coreTexts.values {
+            XCTAssertFalse(text.localizedCaseInsensitiveContains("auswertung"))
+            XCTAssertFalse(text.hasPrefix("core."))
+        }
+    }
+
+    func testWindText() {
+        XCTAssertEqual(WindText.short(.n, nil), WindDir.n.title)
+        XCTAssertEqual(WindText.short(.n, 3), "\(WindDir.n.title) 3")
+    }
+
+    func testFontsAreBundled() {
+        XCTAssertNotNil(UIFont(name: JKFont.regular, size: 17))
+        XCTAssertNotNil(UIFont(name: JKFont.strong, size: 17))
+    }
+
+    /// Gesperrte Knöpfe bleiben lesbar (mindestens 4,5:1), hell und dunkel.
+    func testDisabledButtonContrast() {
+        func luminance(_ color: UIColor) -> Double {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            color.getRed(&r, green: &g, blue: &b, alpha: &a)
+            func linear(_ c: CGFloat) -> Double { c <= 0.03928 ? Double(c) / 12.92 : pow((Double(c) + 0.055) / 1.055, 2.4) }
+            return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+        }
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let traits = UITraitCollection(userInterfaceStyle: style)
+            let text = luminance(UIColor(AppRecipe.disabledText).resolvedColor(with: traits))
+            let fill = luminance(UIColor(AppRecipe.disabledFill).resolvedColor(with: traits))
+            XCTAssertGreaterThan((max(text, fill) + 0.05) / (min(text, fill) + 0.05), 4.5)
+        }
     }
 }

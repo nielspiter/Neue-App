@@ -331,10 +331,6 @@
   "de": "Gute Windrichtungen",
   "en": "Good wind directions"
  },
- "facility.winds.footer": {
-  "de": "Woher der Wind kommen soll, damit dein Geruch nicht zum Wild zieht. Daraus wird jeden Tag „passt / knapp / heute nicht“.",
-  "en": "Where the wind should come from so your scent doesn't drift to the game. Each day this becomes “good / borderline / not today”."
- },
  "facility.checked": {
   "de": "Zuletzt kontrolliert",
   "en": "Last checked"
@@ -403,10 +399,6 @@
   "de": "Stärke: %d Bft",
   "en": "Strength: %d Bft"
  },
- "wind.bft": {
-  "de": "%d Bft · von Hand",
-  "en": "%d Bft · set by hand"
- },
  "fit.good": {
   "de": "passt",
   "en": "good"
@@ -415,85 +407,9 @@
   "de": "knapp",
   "en": "borderline"
  },
- "fit.bad": {
-  "de": "heute nicht",
-  "en": "not today"
- },
  "fit.unknown": {
   "de": "offen",
   "en": "open"
- },
- "region.bw": {
-  "de": "Baden-Württemberg",
-  "en": "Baden-Württemberg"
- },
- "region.by": {
-  "de": "Bayern",
-  "en": "Bavaria"
- },
- "region.be": {
-  "de": "Berlin",
-  "en": "Berlin"
- },
- "region.bb": {
-  "de": "Brandenburg",
-  "en": "Brandenburg"
- },
- "region.hb": {
-  "de": "Bremen",
-  "en": "Bremen"
- },
- "region.hh": {
-  "de": "Hamburg",
-  "en": "Hamburg"
- },
- "region.he": {
-  "de": "Hessen",
-  "en": "Hesse"
- },
- "region.mv": {
-  "de": "Mecklenburg-Vorpommern",
-  "en": "Mecklenburg-Vorpommern"
- },
- "region.ni": {
-  "de": "Niedersachsen",
-  "en": "Lower Saxony"
- },
- "region.nw": {
-  "de": "Nordrhein-Westfalen",
-  "en": "North Rhine-Westphalia"
- },
- "region.rp": {
-  "de": "Rheinland-Pfalz",
-  "en": "Rhineland-Palatinate"
- },
- "region.sl": {
-  "de": "Saarland",
-  "en": "Saarland"
- },
- "region.sn": {
-  "de": "Sachsen",
-  "en": "Saxony"
- },
- "region.st": {
-  "de": "Sachsen-Anhalt",
-  "en": "Saxony-Anhalt"
- },
- "region.sh": {
-  "de": "Schleswig-Holstein",
-  "en": "Schleswig-Holstein"
- },
- "region.th": {
-  "de": "Thüringen",
-  "en": "Thuringia"
- },
- "region.at": {
-  "de": "Österreich",
-  "en": "Austria"
- },
- "region.ch": {
-  "de": "Schweiz",
-  "en": "Switzerland"
  },
  "map.kind": {
   "de": "Kartenart",
@@ -535,10 +451,6 @@
   "de": "Erstes Revier zeichnen",
   "en": "Draw your first hunting ground"
  },
- "map.seatsGood": {
-  "de": "Heute passen %d Sitze zum Wind",
-  "en": "%d stands fit today's wind"
- },
  "map.press.title": {
   "de": "Hier eintragen",
   "en": "Add here"
@@ -566,10 +478,6 @@
  "seat.scentOnly": {
   "de": "Wind %1$@ · dein Geruch zieht nach %2$@",
   "en": "Wind %1$@ · your scent drifts %2$@"
- },
- "seat.windText": {
-  "de": "Wind %1$@ · dein Geruch zieht nach %2$@ · gut bei %3$@",
-  "en": "Wind %1$@ · your scent drifts %2$@ · good with %3$@"
  },
  "seat.lastHarvest": {
   "de": "Zuletzt: %1$@ am %2$@",
@@ -623,14 +531,6 @@
   "de": "Geschlecht und Alter",
   "en": "Sex and age"
  },
- "form.sex": {
-  "de": "Geschlecht",
-  "en": "Sex"
- },
- "form.age": {
-  "de": "Altersklasse",
-  "en": "Age class"
- },
  "form.weight": {
   "de": "Gewicht (aufgebr.)",
   "en": "Weight (dressed)"
@@ -638,10 +538,6 @@
  "form.kg": {
   "de": "%@ kg",
   "en": "%@ kg"
- },
- "form.optional": {
-  "de": "optional",
-  "en": "optional"
  },
  "form.date": {
   "de": "Datum, Uhrzeit",
@@ -662,10 +558,6 @@
  "form.place": {
   "de": "Ort",
   "en": "Place"
- },
- "form.place.footer": {
-  "de": "Vom Sitz oder vom eigenen Standort übernommen. Lange auf die Karte drücken, um genau dort einzutragen.",
-  "en": "Taken from the stand or your location. Long-press the map to add exactly there."
  },
  "form.photo": {
   "de": "Foto hinzufügen",
@@ -710,10 +602,6 @@
  "log.pieces": {
   "de": "Stück",
   "en": "head"
- },
- "log.year.footer": {
-  "de": "Jagdjahr %@ (1. April bis 31. März)",
-  "en": "Hunting year %@ (1 April to 31 March)"
  },
  "log.empty.title": {
   "de": "Noch nichts eingetragen",
@@ -791,10 +679,6 @@
   "de": "Nachtzeit ab",
   "en": "Night from"
  },
- "sit.wind": {
-  "de": "Wind %@",
-  "en": "Wind %@"
- },
  "sit.wind.manual": {
   "de": "Tippen zum Wählen",
   "en": "Tap to set"
@@ -814,10 +698,6 @@
  "wind.forecast": {
   "de": "Wind aus Apple Wetter",
   "en": "Wind from Apple Weather"
- },
- "wind.bft.apple": {
-  "de": "%d Bft · Apple Wetter",
-  "en": "%d Bft · Apple Weather"
  },
  "wind.forecast.footer": {
   "de": "Dazu geht nur der auf etwa 1 km gerundete Ort deines Reviers an Apple. Ohne Netz bleibt die Eingabe von Hand.",
@@ -895,10 +775,6 @@
   "de": "Mit Premium: Strecke je Sitz",
   "en": "With Premium: harvest per stand"
  },
- "sit.footer": {
-  "de": "Büchsenlicht als Richtwert aus der bürgerlichen Dämmerung, auf dem iPhone gerechnet. Nachtzeit nach § 19 BJagdG: 1,5 Stunden nach Sonnenuntergang. Maßgeblich sind Sicht und Landesrecht.",
-  "en": "Shooting light is a guide based on civil twilight, calculated on this iPhone. Night time per German hunting law: 1.5 hours after sunset. Visibility and local law decide."
- },
  "moon.new": {
   "de": "Neumond",
   "en": "New moon"
@@ -935,18 +811,6 @@
   "de": "Reviere",
   "en": "Grounds"
  },
- "me.facilities": {
-  "de": "Einrichtungen",
-  "en": "Facilities"
- },
- "me.entries": {
-  "de": "Einträge",
-  "en": "Entries"
- },
- "me.section.reviere": {
-  "de": "Meine Reviere",
-  "en": "My hunting grounds"
- },
  "me.facilityCount": {
   "de": "%d Sitze und Einrichtungen",
   "en": "%d stands and facilities"
@@ -963,14 +827,6 @@
   "de": "Revier umbenennen",
   "en": "Rename hunting ground"
  },
- "me.section.hunt": {
-  "de": "Jagd",
-  "en": "Hunting"
- },
- "me.region": {
-  "de": "Bundesland/Land",
-  "en": "State/country"
- },
  "me.backup": {
   "de": "Sichern",
   "en": "Back up"
@@ -978,14 +834,6 @@
  "me.backup.name": {
   "de": "VentoMap Sicherung",
   "en": "VentoMap backup"
- },
- "me.backup.footer": {
-  "de": "Die Sicherung ist eine Textdatei mit allen Revieren, Einrichtungen und Einträgen (ohne Fotos). Lege sie in „Dateien“ ab.",
-  "en": "The backup is a text file with all grounds, facilities and entries (without photos). Save it in Files."
- },
- "me.section.abo": {
-  "de": "Abo",
-  "en": "Subscription"
  },
  "me.premium.active": {
   "de": "Premium ist aktiv",
@@ -1011,14 +859,6 @@
   "de": "Kein Kauf gefunden.",
   "en": "No purchase found."
  },
- "me.abo.footer": {
-  "de": "Kündigen jederzeit in den Einstellungen deines iPhones unter Apple-ID, Abonnements.",
-  "en": "Cancel any time in your iPhone settings under Apple ID, Subscriptions."
- },
- "me.section.privacy": {
-  "de": "Datenschutz",
-  "en": "Privacy"
- },
  "me.privacy": {
   "de": "Datenschutzerklärung",
   "en": "Privacy policy"
@@ -1026,10 +866,6 @@
  "me.support": {
   "de": "Hilfe und Kontakt",
   "en": "Help and contact"
- },
- "me.privacy.footer": {
-  "de": "Kein Konto, keine Analyse-Dienste. Reviere, Einrichtungen, Strecke und Sichtungen werden nur auf diesem iPhone gespeichert.",
-  "en": "No account, no analytics. Grounds, facilities, harvests and sightings are saved on this iPhone only."
  },
  "me.deleteAll": {
   "de": "Alle Daten löschen",
@@ -1091,34 +927,6 @@
   "de": "Streckenliste zum Jagdjahresende teilen",
   "en": "Share the harvest list at the end of the season"
  },
- "q.region.title": {
-  "de": "Wo jagst du?",
-  "en": "Where do you hunt?"
- },
- "q.region.sub": {
-  "de": "Für die Jagdzeiten, sobald sie geprüft in der App sind.",
-  "en": "For hunting seasons, once they are verified in the app."
- },
- "q.role.title": {
-  "de": "Wie jagst du?",
-  "en": "How do you hunt?"
- },
- "q.role.sub": {
-  "de": "Damit die App passend startet.",
-  "en": "So the app starts the right way."
- },
- "q.role.tenant": {
-  "de": "Eigenes Revier (Pacht)",
-  "en": "Own ground (lease)"
- },
- "q.role.guest": {
-  "de": "Begehungsschein",
-  "en": "Guest permit"
- },
- "q.role.new": {
-  "de": "Jungjäger",
-  "en": "New hunter"
- },
  "q.finish": {
   "de": "Weiter",
   "en": "Continue"
@@ -1126,10 +934,6 @@
  "plan.title": {
   "de": "So startest du",
   "en": "How to start"
- },
- "plan.sub": {
-  "de": "Vier Schritte, dann weißt du vor jedem Ansitz, welcher Sitz zum Wind passt.",
-  "en": "Four steps and you know before every hunt which stand fits the wind."
  },
  "plan.s1": {
   "de": "Revier zeichnen",
@@ -1178,10 +982,6 @@
  "me.language.system": {
   "de": "Wie das iPhone",
   "en": "Same as iPhone"
- },
- "me.language.footer": {
-  "de": "Gilt sofort für alle Texte dieser App.",
-  "en": "Applies at once to all texts in this app."
  },
  "form.edit.harvest": {
   "de": "Abschuss bearbeiten",
@@ -1271,10 +1071,6 @@
   "de": "Zeichne ein Revier oder gib den Standort frei, dann rechnet die App Büchsenlicht und Nachtzeit.",
   "en": "Draw a hunting ground or allow location, then the app calculates shooting light and night time."
  },
- "law.deOnly": {
-  "de": "Nachtzeit und Jagdjahr folgen hier dem deutschen Bundesjagdgesetz; in Österreich und der Schweiz gelten eigene Regeln.",
-  "en": "Night time and hunting year follow German federal hunting law here; Austria and Switzerland have their own rules."
- },
  "place.pick": {
   "de": "Ort auf der Karte wählen",
   "en": "Choose place on map"
@@ -1327,21 +1123,325 @@
   "de": "Sicherung als Textdatei, ohne Fotos.",
   "en": "Backup as a text file, without photos."
  },
- "form.place.short": {
-  "de": "Ort und Zeit vom Sitz übernommen – tippen zum Ändern.",
-  "en": "Place and time taken from the stand – tap to change."
- },
- "law.short": {
-  "de": "Nach deutschem Recht; AT/CH eigene Regeln.",
-  "en": "Per German law; AT/CH have their own rules."
- },
- "sit.lightRing": {
-  "de": "Gelber Bogen: Büchsenlicht, das heute noch bleibt",
-  "en": "Yellow arc: shooting light left today"
- },
  "place.zoom": {
   "de": "Näher heranzoomen, um einen Ort zu wählen.",
   "en": "Zoom in closer to choose a place."
+ },
+ "windlong.n": {
+  "de": "Norden",
+  "en": "north"
+ },
+ "windlong.ne": {
+  "de": "Nordosten",
+  "en": "northeast"
+ },
+ "windlong.e": {
+  "de": "Osten",
+  "en": "east"
+ },
+ "windlong.se": {
+  "de": "Südosten",
+  "en": "southeast"
+ },
+ "windlong.s": {
+  "de": "Süden",
+  "en": "south"
+ },
+ "windlong.sw": {
+  "de": "Südwesten",
+  "en": "southwest"
+ },
+ "windlong.w": {
+  "de": "Westen",
+  "en": "west"
+ },
+ "windlong.nw": {
+  "de": "Nordwesten",
+  "en": "northwest"
+ },
+ "wind.scentTo": {
+  "de": "Dein Geruch zieht nach %@",
+  "en": "Your scent drifts %@"
+ },
+ "wind.strength.none": {
+  "de": "Stärke wählen (0–8 Bft)",
+  "en": "Set strength (0–8 Bft)"
+ },
+ "wind.asOf.hand": {
+  "de": "von Hand · Stand %@",
+  "en": "set by hand · as of %@"
+ },
+ "light.from": {
+  "de": "Büchsenlicht ab %@",
+  "en": "Shooting light from %@"
+ },
+ "light.until": {
+  "de": "Büchsenlicht bis %@",
+  "en": "Shooting light until %@"
+ },
+ "light.again": {
+  "de": "Büchsenlicht wieder ab %@",
+  "en": "Shooting light again from %@"
+ },
+ "light.over": {
+  "de": "Büchsenlicht vorbei",
+  "en": "No shooting light left"
+ },
+ "sit.lightFrom": {
+  "de": "Büchsenlicht ab",
+  "en": "Shooting light from"
+ },
+ "sit.lightAgain": {
+  "de": "Büchsenlicht wieder ab",
+  "en": "Shooting light again from"
+ },
+ "sit.guide": {
+  "de": "Richtwert",
+  "en": "Guide value"
+ },
+ "sit.lightRing": {
+  "de": "Gelber Bogen: Licht, das heute noch bleibt",
+  "en": "Yellow arc: light left today"
+ },
+ "sit.fitNone.day": {
+  "de": "An diesem Tag passt kein Sitz",
+  "en": "No stand fits on this day"
+ },
+ "sit.seats": {
+  "de": "Alle Sitze",
+  "en": "All stands"
+ },
+ "sit.windLater": {
+  "de": "Zum Lichtende %@",
+  "en": "At last light: %@"
+ },
+ "sit.moonrise": {
+  "de": "Mondaufgang",
+  "en": "Moonrise"
+ },
+ "sit.moonset": {
+  "de": "Monduntergang",
+  "en": "Moonset"
+ },
+ "sit.footer.short": {
+  "de": "Alle Zeiten sind Richtwerte. Es zählen die Sicht vor Ort und das Recht deines Landes.",
+  "en": "All times are guide values. What counts is visibility on site and your local law."
+ },
+ "about.title": {
+  "de": "So rechnet die App",
+  "en": "How the app calculates"
+ },
+ "about.light.t": {
+  "de": "Büchsenlicht",
+  "en": "Shooting light"
+ },
+ "about.light": {
+  "de": "Die App nimmt die bürgerliche Dämmerung: von dem Moment, in dem die Sonne morgens 6 Grad unter dem Horizont steht, bis zum selben Stand am Abend. Wald, Nebel und Wolken kosten Licht. Dann ist früher Schluss.",
+  "en": "The app uses civil twilight: from the moment the sun is 6 degrees below the horizon in the morning until the same point in the evening. Woods, fog and clouds take light away. Then you have to stop earlier."
+ },
+ "about.night.t": {
+  "de": "Nachtzeit",
+  "en": "Night time"
+ },
+ "about.night": {
+  "de": "Gezeigt wird der Beginn nach deutschem Bundesjagdgesetz, § 19: eineinhalb Stunden nach Sonnenuntergang. Dein Bundesland kann davon abweichen. In Österreich, der Schweiz und anderen Ländern gelten eigene Regeln.",
+  "en": "The app shows the start under section 19 of the German Federal Hunting Act: one and a half hours after sunset. German states can differ. Austria, Switzerland and other countries have their own rules."
+ },
+ "about.seasons.t": {
+  "de": "Jagdzeiten",
+  "en": "Hunting seasons"
+ },
+ "about.seasons": {
+  "de": "Jagd- und Schonzeiten zeigt die App nicht. Bitte prüfe sie vor jedem Ansitz im Jagdrecht deines Bundeslandes oder Landes.",
+  "en": "The app does not show open or closed seasons. Please check them in your local hunting law before every hunt."
+ },
+ "about.year.t": {
+  "de": "Jagdjahr",
+  "en": "Hunting year"
+ },
+ "about.year": {
+  "de": "Die Strecke zählt vom 1. April bis zum 31. März, wie in § 11 des Bundesjagdgesetzes.",
+  "en": "Harvests are counted from 1 April to 31 March, as in section 11 of the German Federal Hunting Act."
+ },
+ "about.map.t": {
+  "de": "Reviergröße",
+  "en": "Size of the ground"
+ },
+ "about.map": {
+  "de": "Die Hektar kommen aus der Grenze, die du gezeichnet hast. Für Pachtvertrag und Behörde zählt die amtliche Fläche.",
+  "en": "The hectares come from the boundary you drew. For leases and authorities, the official area counts."
+ },
+ "about.law": {
+  "de": "Bundesjagdgesetz lesen",
+  "en": "Read the Federal Hunting Act (German)"
+ },
+ "core.price": {
+  "de": "Karte und Einträge sind gratis. Premium für mehr Reviere und Sitze: %1$@ pro %2$@, jederzeit kündbar.",
+  "en": "The map and your entries are free. Premium for more grounds and stands: %1$@ per %2$@, cancel any time."
+ },
+ "core.price.trial": {
+  "de": "Karte und Einträge sind gratis. Premium für mehr Reviere und Sitze: %3$d Tage kostenlos testen, danach %1$@ pro %2$@, jederzeit kündbar.",
+  "en": "The map and your entries are free. Premium for more grounds and stands: %3$d days free, then %1$@ per %2$@, cancel any time."
+ },
+ "core.price.unknown": {
+  "de": "Karte und Einträge sind gratis. Premium für mehr Reviere und Sitze; den Preis siehst du vor dem Kauf.",
+  "en": "The map and your entries are free. Premium for more grounds and stands; you see the price before you buy."
+ },
+ "q.hero": {
+  "de": "Beispiel: Wind aus Südwest, dieser Sitz passt",
+  "en": "Example: wind from the southwest, this stand fits"
+ },
+ "form.missing.species": {
+  "de": "Bitte die Wildart wählen",
+  "en": "Please choose the species"
+ },
+ "form.missing.name": {
+  "de": "Bitte einen Namen eingeben",
+  "en": "Please enter a name"
+ },
+ "form.weight.invalid": {
+  "de": "Bitte eine Zahl bis 400 eingeben",
+  "en": "Please enter a number up to 400"
+ },
+ "form.photo.label": {
+  "de": "Foto zum Abschuss",
+  "en": "Photo of the harvest"
+ },
+ "form.photo.remove": {
+  "de": "Foto entfernen",
+  "en": "Remove photo"
+ },
+ "form.photo.failed": {
+  "de": "Dieses Foto lässt sich nicht öffnen. Bitte ein anderes wählen.",
+  "en": "This photo can’t be opened. Please choose another one."
+ },
+ "form.delete.harvest": {
+  "de": "Abschuss löschen",
+  "en": "Delete harvest"
+ },
+ "form.delete.harvest.q": {
+  "de": "Diesen Abschuss löschen?",
+  "en": "Delete this harvest?"
+ },
+ "form.delete.sighting": {
+  "de": "Sichtung löschen",
+  "en": "Delete sighting"
+ },
+ "form.delete.sighting.q": {
+  "de": "Diese Sichtung löschen?",
+  "en": "Delete this sighting?"
+ },
+ "form.edit.sighting": {
+  "de": "Sichtung bearbeiten",
+  "en": "Edit sighting"
+ },
+ "form.save.sighting": {
+  "de": "Sichtung sichern",
+  "en": "Save sighting"
+ },
+ "form.save.facility": {
+  "de": "Einrichtung sichern",
+  "en": "Save facility"
+ },
+ "facility.delete": {
+  "de": "Einrichtung löschen",
+  "en": "Delete facility"
+ },
+ "facility.delete.note": {
+  "de": "Abschüsse und Sichtungen von hier bleiben erhalten.",
+  "en": "Harvests and sightings from here are kept."
+ },
+ "log.allReviere": {
+  "de": "Alle Reviere",
+  "en": "All grounds"
+ },
+ "log.filter": {
+  "de": "Filter",
+  "en": "Filter"
+ },
+ "log.filter.reset": {
+  "de": "Alles zeigen",
+  "en": "Show all"
+ },
+ "log.none.title": {
+  "de": "Nichts zu dieser Auswahl",
+  "en": "Nothing for this selection"
+ },
+ "log.csv.locked": {
+  "de": "Tabelle (Premium)",
+  "en": "Table (Premium)"
+ },
+ "log.period": {
+  "de": "Jagdjahr %@, 1. April bis 31. März",
+  "en": "Hunting year %@, 1 April to 31 March"
+ },
+ "location.off.title": {
+  "de": "Standort ist ausgeschaltet",
+  "en": "Location is turned off"
+ },
+ "location.off.message": {
+  "de": "Erlaube VentoMap den Standort in den Einstellungen, dann springt die Karte zu dir.",
+  "en": "Allow location for VentoMap in Settings, then the map jumps to you."
+ },
+ "location.off.settings": {
+  "de": "Einstellungen",
+  "en": "Settings"
+ },
+ "draw.redo": {
+  "de": "Grenze neu zeichnen",
+  "en": "Redraw boundary"
+ },
+ "draw.redo.title": {
+  "de": "Neue Grenze für %@",
+  "en": "New boundary for %@"
+ },
+ "me.abo.short": {
+  "de": "Kündigen geht jederzeit in den iPhone-Einstellungen.",
+  "en": "You can cancel any time in iPhone Settings."
+ },
+ "me.deleteAll.failed": {
+  "de": "Das Löschen hat nicht geklappt. Bitte versuche es noch einmal.",
+  "en": "Deleting didn’t work. Please try again."
+ },
+ "me.deleteAll.note": {
+  "de": "Das lässt sich nicht rückgängig machen. Sichere vorher, was du behalten willst. Ein Abo läuft weiter, bis du es kündigst.",
+  "en": "This can’t be undone. Back up first what you want to keep. A subscription continues until you cancel it."
+ },
+ "me.facilityCount.one": {
+  "de": "1 Sitz oder Einrichtung",
+  "en": "1 stand or facility"
+ },
+ "me.import.nothing": {
+  "de": "Alles aus dieser Sicherung ist schon da.",
+  "en": "Everything in this backup is already here."
+ },
+ "me.import.one": {
+  "de": "1 Eintrag eingelesen, schon vorhandene übersprungen.",
+  "en": "1 entry restored, existing ones skipped."
+ },
+ "me.restore.offline": {
+  "de": "Der App Store ist gerade nicht erreichbar. Bitte später noch einmal versuchen.",
+  "en": "The App Store can’t be reached right now. Please try again later."
+ },
+ "me.revier.delete": {
+  "de": "Revier löschen",
+  "en": "Delete hunting ground"
+ },
+ "me.revier.delete.q": {
+  "de": "Dieses Revier löschen?",
+  "en": "Delete this hunting ground?"
+ },
+ "me.revier.delete.note": {
+  "de": "Name und Grenze werden gelöscht. Sitze, Abschüsse und Sichtungen bleiben.",
+  "en": "The name and boundary are deleted. Stands, harvests and sightings are kept."
+ },
+ "fit.bad": {
+  "de": "passt nicht",
+  "en": "no fit"
+ },
+ "facility.winds.footer": {
+  "de": "Woher der Wind kommen soll, damit dein Geruch nicht zum Wild zieht. Daraus wird jeden Tag „passt“, „knapp“ oder „passt nicht“.",
+  "en": "Where the wind should come from so your scent doesn’t drift to the game. Each day this becomes “good”, “borderline” or “no fit”."
  },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",

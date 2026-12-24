@@ -4,11 +4,12 @@ import StoreKit
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Profil „Ich“ (Entwürfe v3 Platz 1 „Große Felder“ + Revierumriss aus „Revier-Kacheln mit Karte“, heller Stil): Reviere mit Größe, Region, Daten sichern, Abo verwalten und kündigen, Datenschutz.
-/// Eigene Seite statt `CoreSettingsView`, weil diese App keine KI-Auswertung hat (deren Zustimmungs-Zeilen wären falsch).
+/// Profil „Ich“: Reviere mit Umriss und Größe, Sprache, Sicherung, Abo, Datenschutz.
+/// Eigene Seite statt `CoreSettingsView`, damit die Reviere vorne stehen.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
+    @Environment(WindStore.self) private var wind
     @Environment(\.openURL) private var openURL
     @Query(sort: \Revier.created) private var reviere: [Revier]
     @Query private var facilities: [Facility]
@@ -16,241 +17,255 @@ struct ProfileScreen: View {
     @Query private var sightings: [Sighting]
     @State private var manage = false
     @State private var confirmDelete = false
+    @State private var deleteFailed = false
     @State private var renaming: Revier?
+    @State private var deleting: Revier?
     @State private var newName = ""
     @State private var restoreNote: String?
+    @State private var restoring = false
     @State private var importing = false
     @State private var importNote: String?
+    @State private var showAbout = false
 
     var body: some View {
         NavigationStack {
             Form {
-                // Designprüfung D12: keine Etiketten über den Kästen, der Abstand trennt.
+                revierSection
+                Section { LanguagePicker() }
+                backupSection
+                premiumSection
                 Section {
-                    ForEach(reviere) { r in
-                        Button {
-                            newName = r.name
-                            renaming = r
-                        } label: {
-                            HStack(spacing: 14) {
-                                RevierOutline(points: r.boundary,
-                                              seats: facilities.filter { $0.revierID == r.id && $0.kind.isSeat }.map(\.coord))
-                                    .frame(width: 72, height: 72)
-                                    .accessibilityHidden(true)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(r.name).jkRole(.bodyStrong).foregroundStyle(.primary)
-                                    Text(T("me.facilityCount", facilities.filter { $0.revierID == r.id }.count))
-                                        .jkRole(.note).foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Text(T("me.hectares", r.hectares.whole)).font(JKFont.display(26)).foregroundStyle(.primary).monospacedDigit()
-                            }
-                            .padding(.vertical, 6)
-                            .accessibilityElement(children: .combine)
-                        }
-                    }
-                    .onDelete { idx in
-                        idx.forEach { context.delete(reviere[$0]) }
-                        try? context.save()
-                    }
-                    if reviere.isEmpty {
-                        Text(T("me.noReviere")).foregroundStyle(.secondary)
-                    }
-                }
-                Section {
-                    LanguagePicker()
-                }
-                Section {
-                    // D12: Sichern und Einlesen als Zeilen mit Pfeil statt Knöpfen im Kasten.
-                    ShareLink(item: Backup.json(reviere: reviere, facilities: facilities, harvests: harvests, sightings: sightings),
-                              preview: SharePreview(T("me.backup.name"))) {
-                        rowLabel(T("me.backup"))
-                    }
-                    Button { importing = true } label: { rowLabel(T("me.import")) }
-                } footer: {
-                    Text(importNote ?? T("me.backup.short"))
-                }
-                Section {
-                    if core.purchases.hasAccess {
-                        Label(T("me.premium.active"), systemImage: "checkmark.seal")
-                        Button(T("me.manage")) { manage = true }
-                    } else {
-                        Button(T("me.premium.show")) { core.isPaywallPresented = true }
-                    }
-                    Button(T("me.restore")) {
-                        Task { restoreNote = await core.purchases.restore() ? T("me.restore.ok") : T("me.restore.none") }
-                    }
-                } footer: {
-                    Text(restoreNote ?? T("me.abo.footer"))
-                }
-                Section {
-                    Button { openURL(core.config.legal.privacy) } label: { Label(T("me.privacy"), systemImage: "hand.raised") }
+                    NavigationLink(T("about.title")) { AboutView() }
+                    Button { openURL(core.config.legal.privacy) } label: { rowLabel(T("me.privacy")) }
                     if let support = core.config.legal.support {
-                        Button { openURL(support) } label: { Label(T("me.support"), systemImage: "questionmark.circle") }
+                        Button { openURL(support) } label: { rowLabel(T("me.support")) }
                     }
+                }
+                Section {
                     Button(T("me.deleteAll"), role: .destructive) { confirmDelete = true }
-                }  // Lauf 4 (D16): eine Fußnote weniger
-            }
-            .tint(AppRecipe.ink)  // Designprüfung D12: Knöpfe in Tinte statt Orange
-            .navigationTitle(T("tab.me"))
-            .manageSubscriptionsSheet(isPresented: $manage)
-            .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .plainText, .text]) { result in
-                guard case .success(let url) = result else { return }
-                let scoped = url.startAccessingSecurityScopedResource()
-                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-                if let data = try? Data(contentsOf: url), let added = try? Backup.restore(data, into: context) {
-                    importNote = T("me.import.ok", added)
-                } else {
-                    importNote = T("me.import.fail")
+                } footer: {
+                    if deleteFailed { Text(T("me.deleteAll.failed")).foregroundStyle(AppRecipe.bad) }
                 }
             }
+            .tint(AppRecipe.ink)
+            .navigationTitle(T("tab.me"))
+            .navigationDestination(isPresented: $showAbout) { AboutView() }
+            .onAppear { if ScreenshotSupport.open == "about" { showAbout = true } }
+            .manageSubscriptionsSheet(isPresented: $manage)
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .plainText, .text], onCompletion: importBackup)
             .confirmationDialog(T("me.deleteAll.q"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("me.deleteAll"), role: .destructive, action: deleteAll)
+            } message: {
+                Text(T("me.deleteAll.note"))
             }
-            .alert(T("me.rename"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            .alert(T("me.rename"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } }), presenting: renaming) { revier in
                 TextField(T("draw.name.placeholder"), text: $newName)
                 Button(T("common.save")) {
                     let n = newName.trimmingCharacters(in: .whitespaces)
-                    if !n.isEmpty { renaming?.name = n }
+                    if !n.isEmpty { revier.name = n }
                     try? context.save()
-                    renaming = nil
                 }
-                Button(T("common.cancel"), role: .cancel) { renaming = nil }
+                Button(T("common.cancel"), role: .cancel) {}
             }
+            .confirmationDialog(T("me.revier.delete.q"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                                titleVisibility: .visible, presenting: deleting) { revier in
+                Button(T("common.delete"), role: .destructive) {
+                    context.delete(revier)
+                    try? context.save()
+                }
+            } message: { _ in
+                Text(T("me.revier.delete.note"))
+            }
+        }
+    }
+
+    // MARK: Abschnitte
+
+    private var revierSection: some View {
+        Section {
+            ForEach(reviere) { r in
+                Menu {
+                    Button { newName = r.name; renaming = r } label: { Label(T("me.rename"), systemImage: "pencil") }
+                    Button(role: .destructive) { deleting = r } label: { Label(T("me.revier.delete"), systemImage: "trash") }
+                } label: {
+                    RevierRow(name: r.name, detail: facilityCount(r), size: T("me.hectares", r.hectares.whole), points: r.boundary,
+                              seats: facilities.filter { $0.revierID == r.id && $0.kind.isSeat }.map(\.coord))
+                }
+                .buttonStyle(.plain)
+            }
+            if reviere.isEmpty {
+                Text(T("me.noReviere")).foregroundStyle(Color.readableSecondary)
+            }
+        }
+    }
+
+    private func facilityCount(_ r: Revier) -> String {
+        let count = facilities.filter { $0.revierID == r.id }.count
+        return count == 1 ? T("me.facilityCount.one") : T("me.facilityCount", count)
+    }
+
+    private var backupSection: some View {
+        Section {
+            ShareLink(item: BackupFile(text: Backup.json(reviere: reviere, facilities: facilities, harvests: harvests, sightings: sightings), name: backupName),
+                      preview: SharePreview(T("me.backup.name"))) {
+                rowLabel(T("me.backup"))
+            }
+            Button { importing = true } label: { rowLabel(T("me.import")) }
+        } footer: {
+            Text(importNote ?? T("me.backup.short"))
+        }
+    }
+
+    /// „VentoMap-2026-12-24.json“
+    private var backupName: String {
+        let day = Date().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
+        return "VentoMap-\(day).json"
+    }
+
+    private var premiumSection: some View {
+        Section {
+            if core.purchases.hasAccess {
+                Label(T("me.premium.active"), systemImage: "checkmark")
+                Button { manage = true } label: { rowLabel(T("me.manage")) }
+            } else {
+                Button { core.isPaywallPresented = true } label: { rowLabel(T("me.premium.show")) }
+            }
+            Button {
+                Task { await restore() }
+            } label: {
+                HStack {
+                    Text(T("me.restore")).foregroundStyle(Color.primary)
+                    if restoring { Spacer(); ProgressView() }
+                }
+            }
+            .disabled(restoring)
+        } footer: {
+            Text(restoreNote ?? T("me.abo.short"))
         }
     }
 
     private func rowLabel(_ title: String) -> some View {
         HStack {
-            Text(title).foregroundStyle(.primary)
+            Text(title).foregroundStyle(Color.primary)
             Spacer()
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary).accessibilityHidden(true)
         }
         .contentShape(Rectangle())
     }
 
+    // MARK: Aktionen
+
+    private func restore() async {
+        restoring = true
+        defer { restoring = false }
+        switch await core.purchases.restorePurchases() {
+        case .restored: restoreNote = T("me.restore.ok")
+        case .notFound: restoreNote = T("me.restore.none")
+        case .unreachable: restoreNote = T("me.restore.offline")
+        case .cancelled: restoreNote = nil
+        }
+    }
+
+    private func importBackup(_ result: Result<URL, Error>) {
+        guard case .success(let url) = result else { return }
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard let data = try? Data(contentsOf: url), let added = try? Backup.restore(data, into: context) else {
+            context.rollback()
+            importNote = T("me.import.fail")
+            return
+        }
+        switch added {
+        case 0: importNote = T("me.import.nothing")
+        case 1: importNote = T("me.import.one")
+        default: importNote = T("me.import.ok", added)
+        }
+    }
+
     private func deleteAll() {
-        try? context.delete(model: Harvest.self)
-        try? context.delete(model: Sighting.self)
-        try? context.delete(model: Facility.self)
-        try? context.delete(model: Revier.self)
-        try? context.save()
+        do {
+            try Wipe.entries(in: context)
+        } catch {
+            context.rollback()
+            deleteFailed = true
+            return
+        }
+        deleteFailed = false
+        importNote = nil
+        restoreNote = nil
+        wind.reset()
+        Wipe.settings()
+        core.resetOnboarding()  // wie frisch geladen: wieder mit der Begrüßung
     }
 }
 
-/// Sicherung als lesbare JSON-Datei (Text), zum Ablegen in „Dateien“ oder per Nachricht an sich selbst.
-enum Backup {
-    struct Payload: Codable {
-        /// 2 (22.12.): dazu letzte Kontrolle, Wind beim Abschuss und Revier je Eintrag; Fassung 1 lädt weiter.
-        var version = 2
-        var reviere: [R]
-        var facilities: [F]
-        var harvests: [H]
-        var sightings: [S]
-    }
-    struct R: Codable { var id: UUID; var name: String; var boundary: [Coord]; var created: Date? }
-    struct F: Codable { var id: UUID; var name: String; var kind: String; var lat: Double; var lon: Double; var goodWinds: String; var note: String; var revierID: UUID?; var lastCheck: Date?; var created: Date? }
-    struct H: Codable { var species: String; var sex: String; var age: String; var weightKg: Double?; var date: Date; var lat: Double; var lon: Double; var facilityID: UUID?; var hunt: String; var note: String; var wind: String?; var revierID: UUID? }
-    struct S: Codable { var species: String; var count: Int; var date: Date; var lat: Double; var lon: Double; var facilityID: UUID?; var note: String; var revierID: UUID? }
-
-    static func json(reviere: [Revier], facilities: [Facility], harvests: [Harvest], sightings: [Sighting]) -> String {
-        let p = Payload(
-            reviere: reviere.map { R(id: $0.id, name: $0.name, boundary: $0.boundary, created: $0.created) },
-            facilities: facilities.map { F(id: $0.id, name: $0.name, kind: $0.kindRaw, lat: $0.lat, lon: $0.lon, goodWinds: $0.goodWindsRaw, note: $0.note, revierID: $0.revierID, lastCheck: $0.lastCheck, created: $0.created) },
-            harvests: harvests.map { H(species: $0.speciesRaw, sex: $0.sexRaw, age: $0.ageRaw, weightKg: $0.weightKg, date: $0.date, lat: $0.lat, lon: $0.lon, facilityID: $0.facilityID, hunt: $0.huntRaw, note: $0.note, wind: $0.windRaw, revierID: $0.revierID) },
-            sightings: sightings.map { S(species: $0.speciesRaw, count: $0.count, date: $0.date, lat: $0.lat, lon: $0.lon, facilityID: $0.facilityID, note: $0.note, revierID: $0.revierID) }
-        )
-        let enc = JSONEncoder()
-        enc.outputFormatting = [.prettyPrinted, .sortedKeys]
-        enc.dateEncodingStrategy = .iso8601
-        return (try? enc.encode(p)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
-    }
-
-    /// Liest eine Sicherung ein. Schon vorhandene Reviere und Einrichtungen (gleiche Kennung) und gleiche Einträge
-    /// (gleiche Wildart, Zeit und Stelle) werden übersprungen. Gibt die Zahl neu angelegter Einträge zurück.
-    @MainActor
-    static func restore(_ data: Data, into context: ModelContext) throws -> Int {
-        let dec = JSONDecoder()
-        dec.dateDecodingStrategy = .iso8601
-        let p = try dec.decode(Payload.self, from: data)
-        let reviere = Set(try context.fetch(FetchDescriptor<Revier>()).map(\.id))
-        let facilities = Set(try context.fetch(FetchDescriptor<Facility>()).map(\.id))
-        let harvests = Set(try context.fetch(FetchDescriptor<Harvest>()).map { key($0.speciesRaw, $0.date, $0.lat, $0.lon) })
-        let sightings = Set(try context.fetch(FetchDescriptor<Sighting>()).map { key($0.speciesRaw, $0.date, $0.lat, $0.lon) })
-        var added = 0
-        for r in p.reviere where !reviere.contains(r.id) {
-            let n = Revier(name: r.name, boundary: r.boundary)
-            n.id = r.id
-            if let c = r.created { n.created = c }  // Reihenfolge der Reviere bleibt (erstes Revier = Ort für Wind und Licht)
-            context.insert(n); added += 1
-        }
-        for f in p.facilities where !facilities.contains(f.id) {
-            let n = Facility(name: f.name, kind: FacilityKind(rawValue: f.kind) ?? .highSeat, at: Coord(lat: f.lat, lon: f.lon), revierID: f.revierID)
-            n.id = f.id
-            n.goodWindsRaw = f.goodWinds
-            n.note = f.note
-            n.lastCheck = f.lastCheck
-            if let c = f.created { n.created = c }
-            context.insert(n); added += 1
-        }
-        for h in p.harvests where !harvests.contains(key(h.species, h.date, h.lat, h.lon)) {
-            let n = Harvest(species: Species(rawValue: h.species) ?? .sonstige, sex: Sex(rawValue: h.sex) ?? .unknown,
-                            age: AgeClass(rawValue: h.age) ?? .unknown, date: h.date, at: Coord(lat: h.lat, lon: h.lon))
-            n.weightKg = h.weightKg
-            n.facilityID = h.facilityID
-            n.huntRaw = h.hunt
-            n.note = h.note
-            n.windRaw = h.wind
-            n.revierID = h.revierID
-            context.insert(n); added += 1
-        }
-        for s in p.sightings where !sightings.contains(key(s.species, s.date, s.lat, s.lon)) {
-            let n = Sighting(species: Species(rawValue: s.species) ?? .sonstige, count: s.count, date: s.date, at: Coord(lat: s.lat, lon: s.lon))
-            n.facilityID = s.facilityID
-            n.note = s.note
-            n.revierID = s.revierID
-            context.insert(n); added += 1
-        }
-        try context.save()
-        return added
-    }
-
-    /// Vergleichsschlüssel: Sekunden genau (ISO-Datum verliert Bruchteile), Stelle auf etwa 1 m.
-    static func key(_ species: String, _ date: Date, _ lat: Double, _ lon: Double) -> String {
-        "\(species)|\(Int(date.timeIntervalSince1970))|\(Int((lat * 1e5).rounded()))|\(Int((lon * 1e5).rounded()))"
-    }
-}
-
-/// Umriss eines Reviers als kleines Bild (man erkennt sein Revier an der Form), Fläche in der hellen Akzent-Tönung.
-struct RevierOutline: View {
+/// Ein Revier im Profil: Umriss, Name, Größe. Bei sehr großer Schrift untereinander.
+private struct RevierRow: View {
+    let name: String
+    let detail: String
+    let size: String
     let points: [Coord]
-    /// Runde 4, Nr. 2: Sitze als Punkte im Umriss – das Revier wird zur kleinen Karte.
-    var seats: [Coord] = []
+    let seats: [Coord]
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Canvas { ctx, size in
-            guard points.count >= 3,
-                  let minLat = points.map(\.lat).min(), let maxLat = points.map(\.lat).max(),
-                  let minLon = points.map(\.lon).min(), let maxLon = points.map(\.lon).max() else { return }
-            // Längengrade werden zum Pol hin schmaler: mit cos(Breite) ausgleichen, sonst ist das Revier zu breit (v7-Nachbau).
-            let k = cos((minLat + maxLat) / 2 * .pi / 180)
-            let w = max((maxLon - minLon) * k, 1e-9), h = max(maxLat - minLat, 1e-9)
-            let scale = min((size.width - 8) / w, (size.height - 8) / h)
-            let ox = (size.width - w * scale) / 2, oy = (size.height - h * scale) / 2
-            var path = Path()
-            for (i, p) in points.enumerated() {
-                let pt = CGPoint(x: ox + (p.lon - minLon) * k * scale, y: oy + (maxLat - p.lat) * scale)
-                if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 14))
+        layout {
+            RevierOutline(points: points, seats: seats)
+                .frame(width: 84, height: 84)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name).font(JKFont.heading(20))
+                Text(size).font(JKFont.body).monospacedDigit()
+                Text(detail).font(JKFont.note).foregroundStyle(Color.readableSecondary)
             }
-            path.closeSubpath()
-            ctx.fill(path, with: .color(AppRecipe.revierFill))  // Designprüfung D16: kühles Grün statt Creme
-            ctx.stroke(path, with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
-            let dot = max(4, min(size.width, size.height) * 0.07)
-            for p in seats {
-                let pt = CGPoint(x: ox + (p.lon - minLon) * k * scale, y: oy + (maxLat - p.lat) * scale)
-                ctx.fill(Path(ellipseIn: CGRect(x: pt.x - dot / 2, y: pt.y - dot / 2, width: dot, height: dot)), with: .color(AppRecipe.ink))
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            if !typeSize.isAccessibilitySize {
+                Spacer(minLength: 0)
+                Image(systemName: "ellipsis").foregroundStyle(Color.readableSecondary).accessibilityHidden(true)
             }
         }
-        .background(AppRecipe.previewGround, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .foregroundStyle(Color.primary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// „Rechnung und Recht“: woher Licht, Mond, Nachtzeit und Jagdjahr kommen und was die App nicht weiß.
+struct AboutView: View {
+    /// Amtliche Fassung des Bundesjagdgesetzes.
+    private static let law = URL(string: "https://www.gesetze-im-internet.de/bjagdg/")!
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 28) {
+                paragraph("about.light")
+                paragraph("about.night")
+                paragraph("about.seasons")
+                paragraph("about.year")
+                paragraph("about.map")
+                Link(T("about.law"), destination: Self.law)
+                    .font(JKFont.bodyStrong).underline()
+                    .foregroundStyle(Color.primary)
+                    .frame(minHeight: 44)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(PremiumMetrics.outer)
+        }
+        .background(Color(uiColor: .systemBackground))
+        .navigationTitle(T("about.title"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func paragraph(_ key: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T(key + ".t")).font(JKFont.heading(20)).accessibilityAddTraits(.isHeader)
+            Text(T(key)).font(JKFont.body).lineSpacing(3)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }

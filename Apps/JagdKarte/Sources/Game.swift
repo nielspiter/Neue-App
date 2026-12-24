@@ -29,6 +29,19 @@ struct Coord: Codable, Hashable, Sendable {
     }
 }
 
+extension Coord {
+    /// Gültiger Punkt der Erde (eine beschädigte Sicherung darf die Karte nicht zum Absturz bringen).
+    var isValid: Bool { lat.isFinite && lon.isFinite && abs(lat) <= 90 && abs(lon) <= 180 }
+
+    /// „50,5031° N · 9,2437° O“ mit den Himmelsrichtungen der App-Sprache.
+    var text: String {
+        let ns = lat >= 0 ? WindDir.n.title : WindDir.s.title
+        let ew = lon >= 0 ? WindDir.e.title : WindDir.w.title
+        let style = FloatingPointFormatStyle<Double>(locale: LanguageChoice.locale).precision(.fractionLength(4))
+        return "\(abs(lat).formatted(style))° \(ns) · \(abs(lon).formatted(style))° \(ew)"
+    }
+}
+
 enum Geo {
     /// Fläche eines Vielecks in Hektar (flache Näherung um den Schwerpunkt; für Reviere bis einige km² genau genug).
     static func hectares(_ points: [Coord]) -> Double {
@@ -140,7 +153,7 @@ enum GameName {
 
     static func choices(for species: Species) -> [Choice] {
         guard species.isHoofed else {
-            return [Sex.male, .female].map { Choice(sex: $0, age: .unknown, title: $0.title) }
+            return [Sex.male, .female, .unknown].map { Choice(sex: $0, age: .unknown, title: $0.title) }
         }
         var raw: [(Sex, AgeClass, String)] = []
         for age in [AgeClass.young, .yearling, .adult] {
@@ -196,6 +209,8 @@ enum WindDir: String, CaseIterable, Identifiable, Codable, Sendable {
     case n, ne, e, se, s, sw, w, nw
     var id: String { rawValue }
     var title: String { T("wind.\(rawValue)") }
+    /// Ausgeschrieben („Südwest“), für die Vorlesefunktion.
+    var longTitle: String { T("windlong.\(rawValue)") }
     var degrees: Double { Double(Self.allCases.firstIndex(of: self) ?? 0) * 45 }
 
     /// Witterung zieht dorthin: genau gegenüber der Herkunft.
@@ -303,12 +318,4 @@ enum HuntingYear {
     static func title(startYear: Int) -> String {
         "\(startYear)/\(String(format: "%02d", (startYear + 1) % 100))"
     }
-}
-
-/// Bundesländer und Nachbarländer (für spätere, geprüfte Jagdzeiten-Tabellen; derzeit ohne Auswahl in der App).
-enum HuntingRegion: String, CaseIterable, Identifiable, Codable, Sendable {
-    case bw, by, be, bb, hb, hh, he, mv, ni, nw, rp, sl, sn, st, sh, th, at, ch
-
-    var id: String { rawValue }
-    var title: String { T("region.\(rawValue)") }
 }

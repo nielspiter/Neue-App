@@ -21,9 +21,11 @@ struct PlacePicker: View {
     @State private var center: Coord?
     /// Sichtbare Höhe in Grad: erst ab etwa 5 km Ausschnitt lässt sich ein Ort übernehmen (keine Mitte einer Landkarte).
     @State private var span: Double = 1
+    @State private var mapSize: CGSize = .zero
 
     var body: some View {
         NavigationStack {
+            MapReader { proxy in
             Map(position: $position) {
                 UserAnnotation()
                 ForEach(reviere) { r in
@@ -41,23 +43,26 @@ struct PlacePicker: View {
             }
             .mapStyle(.standard(elevation: .realistic, emphasis: .muted))
             .onMapCameraChange(frequency: .continuous) { ctx in
-                center = Coord(ctx.region.center)
+                center = Crosshair.coordinate(proxy, size: mapSize) ?? Coord(ctx.region.center)
                 span = ctx.region.span.latitudeDelta
             }
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { mapSize = $0 }
             .overlay { Crosshair().allowsHitTesting(false) }
+            }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: PremiumMetrics.tight) {
-                    Text(T(span < 0.05 ? "place.hint" : "place.zoom")).jkRole(.note).foregroundStyle(.secondary)
+                    Text(T(span < 0.05 ? "place.hint" : "place.zoom")).font(JKFont.sub).multilineTextAlignment(.center)
                     Button {
                         if let center { onPick(center); dismiss() }
                     } label: {
-                        Label(T("place.take"), systemImage: "scope").frame(maxWidth: .infinity)
+                        Text(T("place.take"))
                     }
-                    .buttonStyle(.primary)
+                    .buttonStyle(.jkPrimary)
                     .disabled(center == nil || span >= 0.05)
                 }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .padding(PremiumMetrics.outer)
-                .background(.bar)
+                .background(Color(uiColor: .systemBackground))
             }
             .navigationTitle(T("place.title"))
             .navigationBarTitleDisplayMode(.inline)

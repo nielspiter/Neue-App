@@ -10,33 +10,67 @@ struct PlanView: View {
     private let steps = ["plan.s1", "plan.s2", "plan.s3", "plan.s4"]  // Unterzeile je Schritt: <Schlüssel>.d (Lauf 4, D23)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-            Text(T("plan.title")).jkRole(.title)
-                .padding(.top, PremiumMetrics.section)
-            PlanMap()
-                .frame(maxWidth: .infinity)
-                .frame(height: 260)
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 14) {
-                ForEach(Array(steps.enumerated()), id: \.offset) { item in
-                    HStack(alignment: .firstTextBaseline, spacing: 14) {
-                        Text("\(item.offset + 1)").font(.system(size: 15, weight: .semibold)).monospacedDigit()
-                            .foregroundStyle(AppRecipe.ink).frame(width: 18, alignment: .leading)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T(item.element)).font(.system(size: 17))
-                            Text(T(item.element + ".d")).font(.system(size: 15)).foregroundStyle(.secondary)
+        ScrollView {
+            VStack(alignment: .leading, spacing: PremiumMetrics.section) {
+                Text(T("plan.title")).jkRole(.title)
+                    .fixedSize(horizontal: false, vertical: true)
+                PlanMap()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 260)
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach(Array(steps.enumerated()), id: \.offset) { item in
+                        HStack(alignment: .firstTextBaseline, spacing: 14) {
+                            Text("\(item.offset + 1)").font(JKFont.heading(20)).monospacedDigit()
+                                .frame(minWidth: 18, alignment: .leading)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(T(item.element)).font(JKFont.bodyStrong)
+                                Text(T(item.element + ".d")).font(JKFont.sub).foregroundStyle(Color.readableSecondary)
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
                         }
+                        .accessibilityElement(children: .combine)
                     }
                 }
             }
-            Spacer(minLength: 0)
-            Text(T("plan.privacy")).font(.system(size: 13)).foregroundStyle(.secondary)
-            Button(action: onContinue) { Text(T("plan.go")).frame(maxWidth: .infinity) }
-                .buttonStyle(.primary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(PremiumMetrics.outer)
+            .padding(.top, PremiumMetrics.section)
         }
-        .padding(PremiumMetrics.outer)
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("plan.privacy")).font(JKFont.note).foregroundStyle(Color.readableSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(T("plan.go"), action: onContinue).buttonStyle(.jkPrimary)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(PremiumMetrics.outer)
+            .background(Color(uiColor: .systemBackground))
+        }
+        // Text läuft beim Blättern nicht unter Uhr und Akku.
+        .overlay(alignment: .top) {
+            Color.clear.frame(height: 1).background(Color(uiColor: .systemBackground), ignoresSafeAreaEdges: .top)
+        }
         .background(Color(uiColor: .systemBackground).ignoresSafeArea())
+    }
+}
+
+/// Bild der Begrüßung: die Windscheibe eines Sitzes, wie sie im Reiter „Ansitz“ steht – Wind aus Südwest, Sitz passt.
+struct WelcomeHero: View {
+    var body: some View {
+        VStack(spacing: 14) {
+            WindCompass(good: [.sw, .s], wind: .sw, size: 176)
+            HStack(spacing: 6) {
+                Image(systemName: "checkmark").font(.footnote.weight(.bold))
+                Text(T("q.hero"))
+            }
+            .font(JKFont.bodyStrong)
+            .foregroundStyle(AppRecipe.good)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("q.hero"))
     }
 }
 

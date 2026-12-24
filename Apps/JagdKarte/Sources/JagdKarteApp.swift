@@ -4,11 +4,20 @@ import PhotoCore
 
 @main
 struct JagdKarteApp: App {
-    @State private var core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+    @State private var core = JagdKarteApp.services()
     @State private var wind = WindStore()
     @State private var location = LocationProvider()
     @AppStorage(LanguageChoice.storageKey) private var language = ""
     @Environment(\.scenePhase) private var scenePhase
+
+    init() { JKFont.applyToNavigationBars() }
+
+    /// Dienste des Kerns mit allen Texten in der gewählten Sprache.
+    @MainActor
+    private static func services() -> CoreServices {
+        LanguageChoice.syncCore()
+        return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -23,11 +32,15 @@ struct JagdKarteApp: App {
             .environment(wind)
             .environment(location)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.onboardingHero, AnyView(WelcomeHero()))
             .font(JKFont.body)
-            // Blindtest Runde 4/5: Abschnittsköpfe in Satzschreibung statt grauer Großbuchstaben (iOS-Standard wirkt nach Vorlage).
+            // Abschnittsköpfe in Satzschreibung statt grauer Großbuchstaben.
             .textCase(nil)
+            // Schrift wächst bis gut zur doppelten Größe mit; darüber zerfallen auch kurze Wörter in Bruchstücke.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .environment(\.locale, LanguageChoice.locale)
             .id(language)
+            .onChange(of: language) { _, _ in core = Self.services() }
             // Prüfung 22.12. (P1): beim Zurückkehren und alle 10 Minuten alten Wind verwerfen und Apple Wetter neu fragen.
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { Task { await refreshWind() } }

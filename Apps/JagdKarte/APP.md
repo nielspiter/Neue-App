@@ -13,14 +13,15 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
 | Abos | `jagdkarte.premium.yearly` (Vorschlag 22,99 €, 7 Tage gratis), `jagdkarte.premium.monthly` (2,99 €); **kein Wochenabo** |
 | Preis-Grund | Preis-Regel: Leitbild Jagdgefährte PLUS 24,99 €/Jahr (hunterco.de/pricing, 14.12.2026), bis 10 % darunter; Umfeld Waidly einmalig 12,99 €, onX 34,99 $/Jahr |
 | Gratis | 1 Revier, 8 Einrichtungen, Strecke und Sichtungen unbegrenzt, „Welcher Sitz passt heute?“, Streckenliste als Text |
-| Premium | unbegrenzt Reviere und Einrichtungen, Strecke je Sitz, Streckenliste als Tabelle (CSV); später Wind-Vorhersage |
-| Aufbau (Vorschlag für `docs/VARIANTEN.md`) | dock · segments · tiles · mittig · planThenMain · timeline · calm · none · cards · outlined · block, gradient · grouped · default, bold (Abstand 8 von 15); strenge Gestaltung `system = .premium` |
-| Farben | Grundstil „Drückjagd-Signal“ (Empfehlung Entwürfe v3, bis zur Wahl): Signalorange `#C84A00` (dunkel `#FF7A26`), Tintenblau `#1A2550` (dunkel `#9DAEF0`); Ampel `#00472E` · `#A26800` · `#AD0A22` |
+| Premium | unbegrenzt Reviere und Einrichtungen, Strecke je Sitz, Streckenliste als Tabelle (CSV); Wind aus Apple Wetter ist gratis |
+| Aufbau (Vorschlag für `docs/VARIANTEN.md`) | dock · segments · tiles · mittig · planThenMain · comparison · calm · none · cards · outlined · capsule, solid · grouped · default, bold (Abstand zu den vergebenen Zeilen neu prüfen); strenge Gestaltung `system = .premium` |
+| Schrift | Public Sans, zwei Schnitte (SIL Open Font License, `Resources/Fonts/PublicSans-OFL.txt`) |
+| Farben | Tinte fast Schwarz `#111214` für Knöpfe, Warnwesten-Gelb nur als kleine Fläche; Ampel `#00472E` · `#A26800` · `#AD0A22` |
 | Leitbild | Jagdgefährte (DACH), Abgleich onX Hunt, Gegner Waidly (`LEITBILD.md`); Entwürfe `entwuerfe/`, Seite https://claude.ai/artifact/EC5T4SgGJZWNZYGr4n7igT |
 
 ## Eigener Nutzen (Apple 4.3)
 - **„Welcher Sitz passt heute?“:** Wind gegen die guten Windrichtungen jedes Sitzes, grün/gelb/rot auf der Karte und als Liste mit Begründung; Witterungspfeil am Sitz.
-- **Büchsenlicht, Nachtzeit (§ 19 BJagdG) und Mond auf dem Gerät gerechnet**, ohne Netz.
+- **Büchsenlicht, Nachtzeit (§ 19 BJagdG), Mondphase, Mondauf- und -untergang auf dem Gerät gerechnet**, ohne Netz.
 - **Sitz-Karte:** Entfernungsringe 100/200/300 m, letzte Erlegung und Sichtung am Sitz, „Abschuss hier“.
 - **Strecke nach Jagdjahr** mit weidmännischen Namen (Rehbock, Ricke, Überläufer …), Balken je Wildart, Streckenliste als Vorlage.
 - **Strecke je Sitz** (Premium) aus eigenen Einträgen.
@@ -43,5 +44,5 @@ Apple-Wetter-Hinweis (Logo + „Datenquellen“) wird angezeigt. In App Store Co
 
 ## Wünsche an den Kern
 - `CoreSettingsView` ohne KI-Abschnitt für Apps ohne Foto-Auswertung (Jagd-Karte baut deshalb eine eigene Profilseite).
-- `CoreServices` ohne `AnalysisClient`/`freeScans` für Apps ohne KI (heute `freeScans: 0`, Client ungenutzt).
-- Später: WeatherKit-Baustein (Wind-Vorhersage) wie in Fangbuch `CatchWeather`, als Kern-Baustein für mehrere Apps.
+- `CoreServices` ohne `AnalysisClient`/`freeScans` für Apps ohne KI (heute `freeScans: 0`, `usesAI: false`, Client ungenutzt).
+- Schließen-Kreuz der Bezahlseite wächst bei größter Schrift über seinen Kreis hinaus.

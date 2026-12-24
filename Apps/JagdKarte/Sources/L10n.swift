@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import PhotoCore
 
 /// Sprachauswahl in der App (Inhaber 14.12.2026, SOLL-Nachtrag 04:40): „Wie das iPhone“ oder eine der 8 Sprachen.
 /// Die Wahl liegt nur lokal (UserDefaults) und wirkt sofort: `T()` liest aus dem passenden `<sprache>.lproj`,
@@ -28,7 +29,15 @@ enum LanguageChoice {
         return "en"
     }
 
-    static var locale: Locale { stored.isEmpty ? .autoupdatingCurrent : Locale(identifier: effective) }
+    /// Datum, Uhrzeit und Zahlen in der Sprache der Texte, aber nach den Gewohnheiten des Landes (24 Stunden, Komma …).
+    static var locale: Locale {
+        let current = Locale.autoupdatingCurrent
+        if current.language.languageCode?.identifier == effective { return current }
+        return Locale(identifier: "\(effective)_\(current.region?.identifier ?? "DE")")
+    }
+
+    /// Texte des Kerns (Bezahlseite, Begrüßung) folgen derselben Sprache. Vor dem Zeichnen aufrufen.
+    static func syncCore() { CoreText.apply(language: effective, overrides: AppRecipe.coreTexts) }
 
     private static var cache: (code: String, bundle: Bundle)?
     static var bundle: Bundle {
@@ -54,8 +63,6 @@ func T(_ key: String, _ args: CVarArg...) -> String {
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
     var whole: String { formatted(.number.precision(.fractionLength(0)).locale(LanguageChoice.locale)) }
-    /// Eine Nachkommastelle, z. B. "72,5".
-    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(LanguageChoice.locale)) }
 }
 
 /// Zeile „Sprache“ im Profil.

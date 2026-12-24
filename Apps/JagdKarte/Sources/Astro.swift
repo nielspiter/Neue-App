@@ -1,7 +1,7 @@
 import Foundation
 
 /// Sonne und Mond, auf dem iPhone gerechnet (ohne Netz). Verfahren: NOAA-Näherung für Sonnenauf- und -untergang
-/// (Genauigkeit etwa 1–2 Minuten in Mitteleuropa), Mondphase aus dem mittleren synodischen Monat.
+/// (Genauigkeit etwa 1–2 Minuten in Mitteleuropa), Mond nach Montenbruck/Pfleger.
 enum Astro {
     /// Höhe der Sonnenmitte unter dem Horizont: Auf-/Untergang (mit Brechung und Sonnenradius) und bürgerliche Dämmerung.
     enum Event: Double {
@@ -90,16 +90,118 @@ enum Astro {
         }
     }
 
-    static let synodicMonth = 29.530588853
-    /// Bezugs-Neumond 6. Januar 2000, 18:14 UTC.
-    static let referenceNewMoon = Date(timeIntervalSince1970: 947_182_440)
-
+    /// Mondphase aus den wahren Längen von Mond und Sonne (nicht aus dem mittleren Monat, der bis zu 14 Stunden danebenliegt).
     static func moon(_ date: Date) -> Moon {
-        let days = date.timeIntervalSince(referenceNewMoon) / 86_400
-        var phase = (days / synodicMonth).truncatingRemainder(dividingBy: 1)
-        if phase < 0 { phase += 1 }
-        let illumination = (1 - cos(2 * .pi * phase)) / 2
-        return Moon(phase: phase, illumination: illumination)
+        let p = moonPosition(date)
+        let elongation = p.moonLon - p.sunLon
+        let illumination = (1 - cos(p.moonLat) * cos(elongation)) / 2
+        return Moon(phase: fraction(elongation / (2 * .pi)), illumination: illumination)
+    }
+
+    /// Mondaufgang und -untergang an einem Kalendertag. An manchen Tagen gibt es nur eines von beiden.
+    struct MoonTimes: Equatable {
+        var rise: Date?
+        var set: Date?
+    }
+
+    static func moonTimes(_ date: Date, lat: Double, lon: Double, calendar: Calendar = .current) -> MoonTimes {
+        let start = calendar.startOfDay(for: date)
+        let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
+        // Mittlere Parallaxe, Brechung und Mondradius zusammen: Auf- und Untergang bei +8 Bogenminuten.
+        let horizon = sin(rad(0.133))
+        var result = MoonTimes()
+        var time = start
+        var previous = sinMoonAltitude(time, lat: lat, lon: lon) - horizon
+        while time < end {
+            let next = min(time.addingTimeInterval(600), end)
+            let current = sinMoonAltitude(next, lat: lat, lon: lon) - horizon
+            let step = next.timeIntervalSince(time)
+            if previous < 0, current >= 0, result.rise == nil {
+                result.rise = time.addingTimeInterval(step * (-previous / (current - previous)))
+            }
+            if previous >= 0, current < 0, result.set == nil {
+                result.set = time.addingTimeInterval(step * (previous / (previous - current)))
+            }
+            time = next
+            previous = current
+        }
+        return result
+    }
+
+    /// Längen und Breite in Bogenmaß. Verfahren: Montenbruck/Pfleger, „Astronomie mit dem Personal Computer“ (MiniMoon, MiniSun),
+    /// Genauigkeit einige Bogenminuten. Gegen die Bibliothek „ephem“ geprüft (800 Tage, Mitteleuropa): Auf- und Untergang höchstens 1,2 Minuten daneben.
+    private static func moonPosition(_ date: Date) -> (moonLon: Double, moonLat: Double, sunLon: Double) {
+        let t = (daysSinceJ2000(date)) / 36_525
+        let turn = 2 * Double.pi
+        let arcs = 206_264.8062
+        let l0 = fraction(0.606433 + 1336.855225 * t)
+        let l = turn * fraction(0.374897 + 1325.552410 * t)
+        let ls = turn * fraction(0.993133 + 99.997361 * t)
+        let d = turn * fraction(0.827361 + 1236.853086 * t)
+        let f = turn * fraction(0.259086 + 1342.227825 * t)
+        var dl = 22_640 * sin(l)
+        dl -= 4586 * sin(l - 2 * d)
+        dl += 2370 * sin(2 * d)
+        dl += 769 * sin(2 * l)
+        dl -= 668 * sin(ls)
+        dl -= 412 * sin(2 * f)
+        dl -= 212 * sin(2 * l - 2 * d)
+        dl -= 206 * sin(l + ls - 2 * d)
+        dl += 192 * sin(l + 2 * d)
+        dl -= 165 * sin(ls - 2 * d)
+        dl -= 125 * sin(d)
+        dl -= 110 * sin(l + ls)
+        dl += 148 * sin(l - ls)
+        dl -= 55 * sin(2 * f - 2 * d)
+        let s = f + (dl + 412 * sin(2 * f) + 541 * sin(ls)) / arcs
+        let h = f - 2 * d
+        var n = -526 * sin(h)
+        n += 44 * sin(l + h)
+        n -= 31 * sin(h - l)
+        n -= 23 * sin(ls + h)
+        n += 11 * sin(h - ls)
+        n -= 25 * sin(f - 2 * l)
+        n += 21 * sin(f - l)
+        let moonLon = turn * fraction(l0 + dl / 1_296_000)
+        let moonLat = (18_520 * sin(s) + n) / arcs
+        let sunTerm = 6893 * sin(ls) + 72 * sin(2 * ls) + 6191.2 * t
+        let sunLon = turn * fraction(0.7859453 + ls / turn + sunTerm / 1_296_000)
+        return (moonLon, moonLat, sunLon)
+    }
+
+    private static func sinMoonAltitude(_ date: Date, lat: Double, lon: Double) -> Double {
+        let p = moonPosition(date)
+        let tilt = 0.4090928
+        let x = cos(p.moonLat) * cos(p.moonLon)
+        let v = cos(p.moonLat) * sin(p.moonLon)
+        let w = sin(p.moonLat)
+        let y = cos(tilt) * v - sin(tilt) * w
+        let z = sin(tilt) * v + cos(tilt) * w
+        let rightAscension = atan2(y, x)
+        let declination = asin(z)
+        let sidereal = rad(norm360(280.46061837 + 360.98564736629 * daysSinceJ2000(date) + lon))
+        return sin(rad(lat)) * sin(declination) + cos(rad(lat)) * cos(declination) * cos(sidereal - rightAscension)
+    }
+
+    private static func daysSinceJ2000(_ date: Date) -> Double { date.timeIntervalSince1970 / 86_400 + 40_587 - 51_544.5 }
+    private static func fraction(_ x: Double) -> Double { x - floor(x) }
+
+    // MARK: Büchsenlicht gerade jetzt
+
+    /// Was die Uhr zum Büchsenlicht sagt: vor Tagesanbruch „ab“, tagsüber „bis“, abends „wieder ab“.
+    enum LightStatus: Equatable {
+        case before(Date)
+        case until(Date)
+        case over(next: Date?)
+    }
+
+    static func light(_ now: Date, lat: Double, lon: Double, calendar: Calendar = .current) -> LightStatus? {
+        let today = day(now, lat: lat, lon: lon, calendar: calendar)
+        guard let dawn = today.civilDawn, let dusk = today.civilDusk else { return nil }
+        if now < dawn { return .before(dawn) }
+        if now < dusk { return .until(dusk) }
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) ?? now.addingTimeInterval(86_400)
+        return .over(next: day(tomorrow, lat: lat, lon: lon, calendar: calendar).civilDawn)
     }
 
     private static func rad(_ d: Double) -> Double { d * .pi / 180 }

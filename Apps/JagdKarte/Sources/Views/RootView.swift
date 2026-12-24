@@ -31,6 +31,7 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(LocationProvider.self) private var location
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var reviere: [Revier]
     @Query private var facilities: [Facility]
     @State private var tab = ScreenshotSupport.startTab
@@ -65,7 +66,7 @@ struct RootView: View {
                 pendingKind = kind
                 showMenu = false
             }
-            .presentationDetents([.height(400), .large])
+            .presentationDetents(typeSize >= .xxLarge ? [.large] : [.height(420), .large])
             // Blindtest Runde 2, Nr. 2: heller, leicht unscharfer Grund statt grauer Fläche.
             .presentationBackground(.regularMaterial)
         }
@@ -78,7 +79,7 @@ struct RootView: View {
             switch ScreenshotSupport.open {
             case "menu": showMenu = true
             // Foto zeigt den häufigsten Weg: Abschuss vom Sitz aus (Sitzname statt Koordinaten).
-            case "harvest":
+            case "harvest", "harvestFilled":
                 // Kurz warten, bis die Beispieldaten geladen sind (sonst fehlt der Sitz und das Blatt öffnet zu früh).
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                     if let f = facilities.first(where: { $0.name == "Bachsitz" }) { openEntry(.harvest, f.coord, f.id) } else { openEntry(.harvest, nil, nil) }
@@ -124,13 +125,14 @@ struct EntryMenu: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
+        ScrollView {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text(T("entry.title")).font(JKFont.heading(22))
                 Spacer()
                 Button { dismiss() } label: {
-                    Image(systemName: "xmark").font(.body.weight(.semibold)).foregroundStyle(.secondary)
-                        .frame(width: 32, height: 32).background(Color(uiColor: .tertiarySystemFill), in: Circle())
+                    Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color.readableSecondary)
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
                 .accessibilityLabel(T("common.close"))
             }
@@ -145,7 +147,8 @@ struct EntryMenu: View {
                                 .frame(width: 32)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(kind.title).jkRole(.bodyStrong).foregroundStyle(.primary)
-                                Text(kind.detail).font(.system(size: 13)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.85)
+                                Text(kind.detail).font(JKFont.sub).foregroundStyle(Color.readableSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right").foregroundStyle(.tertiary).accessibilityHidden(true)
@@ -158,10 +161,10 @@ struct EntryMenu: View {
                 }
             }
             .jkCard()
-            Spacer(minLength: 0)
         }
         .padding(16)
-        .background(Color.clear)
+        }
+        .scrollBounceBehavior(.basedOnSize)
     }
 }
 

@@ -11,7 +11,7 @@ enum ScreenshotSupport {
     }
     /// `-seedDemo YES` legt das Beispiel-Revier an (nur wenn noch nichts gespeichert ist).
     static var seedDemo: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
-    /// `-shotOpen menu|harvest|sighting|facility|seat|draw`
+    /// `-shotOpen menu|harvest|harvestFilled|sighting|facility|seat|draw|wind|about|editHarvest|logSightings`
     static var open: String? { UserDefaults.standard.string(forKey: "shotOpen") }
     /// Bildschirmfotos zeigen 9:41 in der Statusleiste: Restzeiten und „Stand“ damit rechnen (Designprüfung D5).
     static var now: Date {
@@ -58,7 +58,7 @@ enum DemoData {
         }
         let cal = Calendar.current
         func day(_ m: Int, _ d: Int, _ h: Int, _ min: Int) -> Date {
-            cal.date(from: DateComponents(year: 2026, month: m, day: d, hour: h, minute: min)) ?? Date()
+            cal.date(from: DateComponents(year: HuntingYear.startYear(of: Date()), month: m, day: d, hour: h, minute: min)) ?? Date()
         }
         // Einträge über bzw. unter dem Namen des Sitzes, damit sie ihn auf dem Foto nicht verdecken (Fotos 20.12.).
         let harvests: [(Species, Sex, AgeClass, Double?, Date, String, Coord, HuntType)] = [
@@ -94,43 +94,82 @@ enum DemoData {
     }
 }
 
-/// Auswahl-Knopf (Wildart, Geschlecht …): gefüllt, wenn gewählt.
+/// Auswahl-Knopf (Wildart, Windrichtung …): gefüllt, wenn gewählt.
 struct SelectChip: View {
-    @Environment(\.theme) private var theme
     let title: String
     let selected: Bool
+    /// Haken vor dem gewählten Wort. In Rastern mit fester Breite aus, damit nichts springt.
+    var showsCheck = true
+    /// Ganze Breite der Rasterzelle ausfüllen.
+    var fills = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                if selected { Image(systemName: "checkmark").font(.footnote.weight(.bold)) }
-                Text(title).jkRole(.bodyStrong)
+                if selected, showsCheck { Image(systemName: "checkmark").font(.footnote.weight(.bold)) }
+                Text(title).font(selected ? JKFont.bodyStrong : JKFont.body)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 14)
-            .frame(minHeight: 44)
-            // Designprüfung D6: ausgewählt Tinte mit weißer Schrift, sonst weiß mit Rand #D5DADD – die Wahl ist eindeutig, nichts wirkt gesperrt.
+            .padding(.horizontal, fills ? 4 : 14)
+            .padding(.vertical, 8)
+            .frame(maxWidth: fills ? .infinity : nil, minHeight: 44)
+            // Ausgewählt Tinte mit weißer Schrift, sonst weiß mit feinem Rand: die Wahl ist eindeutig, nichts wirkt gesperrt.
             .foregroundStyle(selected ? AppRecipe.onInk : Color.primary)
-            .background(selected ? AppRecipe.ink : Color(uiColor: .systemBackground), in: Capsule())
-            .overlay(Capsule().strokeBorder(selected ? Color.clear : AppRecipe.chipLine, lineWidth: 1))
+            .background(selected ? AppRecipe.ink : Color(uiColor: .systemBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(selected ? Color.clear : AppRecipe.chipLine, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
-/// Grün/gelb/rot-Schild „passt / knapp / heute nicht“.
-struct FitPill: View {
-    let fit: WindFit
+/// Wind in Kurzform: „SW 3“, ohne gewählte Stärke nur „SW“.
+enum WindText {
+    static func short(_ dir: WindDir, _ strength: Int?) -> String {
+        strength.map { "\(dir.title) \($0)" } ?? dir.title
+    }
+}
+
+extension Astro.LightStatus {
+    /// „Büchsenlicht bis 16:00“, vor Tagesanbruch „ab 7:38“, abends „wieder ab 7:38“.
+    var line: String {
+        switch self {
+        case .before(let dawn): return T("light.from", dawn.clock)
+        case .until(let dusk): return T("light.until", dusk.clock)
+        case .over(let next): return next.map { T("light.again", $0.clock) } ?? T("light.over")
+        }
+    }
+}
+
+/// Pflicht-Hinweis von Apple Wetter: Zeichen und Verweis auf die Datenquellen, überall dort, wo Apple-Wind steht.
+struct WeatherCredit: View {
+    @Environment(WindStore.self) private var wind
+    @Environment(\.colorScheme) private var scheme
+    private static let legalPage = URL(string: "https://weatherkit.apple.com/legal-attribution.html")!
 
     var body: some View {
-        Text(fit.title)
-            .jkRole(.note)
-            .fontWeight(.semibold)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .foregroundStyle(AppRecipe.color(fit))
-            .background(AppRecipe.color(fit).opacity(0.14), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        HStack(spacing: 8) {
+            if let a = wind.attribution {
+                AsyncImage(url: scheme == .dark ? a.combinedMarkDarkURL : a.combinedMarkLightURL) { image in
+                    image.resizable().scaledToFit()
+                } placeholder: {
+                    fallback
+                }
+                .frame(height: 12)
+                .accessibilityLabel("Apple Weather")
+            } else {
+                fallback
+            }
+            Spacer(minLength: 8)
+            Link(T("wind.legal"), destination: wind.attribution?.legalPageURL ?? Self.legalPage)
+                .font(JKFont.note).underline()
+                .foregroundStyle(Color.readableSecondary)
+        }
+    }
+
+    private var fallback: some View {
+        Text("\u{F8FF} Weather").font(.footnote.weight(.semibold)).foregroundStyle(Color.primary)
     }
 }
 
@@ -162,7 +201,7 @@ struct FacilityPin: View {
                     if facility.kind.isSeat, let symbol = fit.symbol {
                         Image(systemName: symbol).font(.system(size: 10, weight: .heavy)).foregroundStyle(color)
                     }
-                    Text(facility.name).font(.system(size: 13, weight: .bold)).foregroundStyle(.primary)
+                    Text(facility.name).font(.custom(JKFont.strong, fixedSize: 13)).foregroundStyle(.primary)
                 }
                 .lineLimit(1)
                 .modifier(Halo())
@@ -202,7 +241,7 @@ struct EntryDot: View {
 }
 
 extension Date {
-    var shortDay: String { formatted(.dateTime.day().month(.abbreviated)) }
+    var shortDay: String { formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)) }
     var clock: String { formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: LanguageChoice.locale)) }
 }
 
@@ -242,7 +281,7 @@ struct WindCompass: View {
                 for d in [WindDir.n, .e, .s, .w] {
                     let a = Angle.degrees(d.degrees - 90).radians
                     let p = CGPoint(x: c.x + cos(a) * r * 0.78, y: c.y + sin(a) * r * 0.78)
-                    ctx.draw(Text(d.title).font(.system(size: max(10, r * 0.16), weight: .bold)).foregroundColor(.primary), at: p)
+                    ctx.draw(Text(d.title).font(.custom(JKFont.strong, fixedSize: max(10, r * 0.16))).foregroundColor(.primary), at: p)
                 }
             }
             if let w = wind {

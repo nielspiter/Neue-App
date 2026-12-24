@@ -72,6 +72,12 @@ final class Facility {
         set { lat = newValue.lat; lon = newValue.lon }
     }
 
+    /// Gehört die Einrichtung zum gewählten Revier? Ohne Zuordnung (oder wenn ihr Revier gelöscht ist) zählt sie immer mit, damit kein Sitz verschwindet.
+    func belongs(to revier: Revier?, known: [Revier]) -> Bool {
+        guard let revier, let revierID, known.contains(where: { $0.id == revierID }) else { return true }
+        return revierID == revier.id
+    }
+
     func fit(_ wind: WindDir?) -> WindFit { WindFit.rate(wind: wind, good: goodWinds) }
 }
 
@@ -136,6 +142,33 @@ final class Sighting {
 
     var species: Species { get { Species(rawValue: speciesRaw) ?? .sonstige } set { speciesRaw = newValue.rawValue } }
     var coord: Coord { get { Coord(lat: lat, lon: lon) } set { lat = newValue.lat; lon = newValue.lon } }
+}
+
+/// Ordnet Einrichtungen und Einträge nach dem Zeichnen einer Grenze dem Revier zu, in dem sie liegen.
+enum RevierAssign {
+    /// Alles innerhalb der Grenze gehört zu `revier`, außer es liegt schon in einem anderen bestehenden Revier.
+    static func apply(_ revier: Revier, known: [Revier], facilities: [Facility], harvests: [Harvest], sightings: [Sighting]) {
+        let boundary = revier.boundary
+        let others = Set(known.map(\.id)).subtracting([revier.id])
+        func isFree(_ id: UUID?) -> Bool { id.map { !others.contains($0) } ?? true }
+        for f in facilities where isFree(f.revierID) && Geo.contains(boundary, f.coord) { f.revierID = revier.id }
+        for h in harvests where isFree(h.revierID) && Geo.contains(boundary, h.coord) { h.revierID = revier.id }
+        for s in sightings where isFree(s.revierID) && Geo.contains(boundary, s.coord) { s.revierID = revier.id }
+    }
+}
+
+/// Eingabe des Gewichts: Komma oder Punkt, höchstens 400 kg. Leer oder unlesbar = kein Gewicht.
+enum WeightInput {
+    static func parse(_ text: String) -> Double? {
+        let cleaned = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        guard let value = Double(cleaned), value.isFinite, value > 0, value <= 400 else { return nil }
+        return (value * 10).rounded() / 10
+    }
+
+    static func text(_ value: Double?) -> String {
+        guard let value else { return "" }
+        return value.formatted(.number.precision(.fractionLength(0...1)).grouping(.never).locale(LanguageChoice.locale))
+    }
 }
 
 /// Auswertungen ohne Datenbank (testbar).

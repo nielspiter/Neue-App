@@ -27,7 +27,8 @@ final class WindStore {
     struct HourWind: Equatable, Sendable {
         var date: Date
         var direction: WindDir
-        var strength: Int
+        /// Beaufort; `nil` = Richtung von Hand gewählt, Stärke noch nicht.
+        var strength: Int?
     }
 
     private let defaults: UserDefaults
@@ -36,8 +37,8 @@ final class WindStore {
     private let pinned: Bool
 
     private(set) var direction: WindDir?
-    /// Windstärke in Beaufort (0–8).
-    private(set) var strength: Int = 2
+    /// Windstärke in Beaufort (0–8). `nil`, solange niemand sie gewählt hat (kein erfundener Wert und nie die Stärke von gestern).
+    private(set) var strength: Int?
     /// Wert stammt aus Apple Wetter (sonst von Hand).
     private(set) var fromForecast = false
     /// Uhrzeit des Werts („Stand 16:40“).
@@ -72,7 +73,7 @@ final class WindStore {
         }
         if updatedAt != nil {
             direction = defaults.string(forKey: Self.dirKey).flatMap(WindDir.init(rawValue:))
-            strength = defaults.object(forKey: Self.strengthKey) as? Int ?? 2
+            strength = defaults.object(forKey: Self.strengthKey) as? Int
             fromForecast = defaults.string(forKey: Self.sourceKey) == "apple"
         }
         revalidate(now: now)
@@ -81,6 +82,7 @@ final class WindStore {
     var forecastEnabled: Bool { defaults.bool(forKey: Self.forecastKey) }
 
     func set(direction: WindDir?, now: Date = Date()) {
+        revalidate(now: now)
         self.direction = direction
         fromForecast = false
         updatedAt = now
@@ -88,6 +90,7 @@ final class WindStore {
     }
 
     func set(strength: Int, now: Date = Date()) {
+        revalidate(now: now)
         self.strength = min(max(strength, 0), 8)
         fromForecast = false
         updatedAt = now
@@ -96,14 +99,15 @@ final class WindStore {
 
     /// Wirft abgelaufene Werte weg: Handwert vom Vortag, Apple-Wert älter als 3 Stunden.
     func revalidate(now: Date = Date()) {
-        guard !pinned, direction != nil else { return }
+        guard !pinned else { return }
+        hourly.removeAll { $0.date < calendar.startOfDay(for: now) }
+        guard direction != nil || strength != nil else { return }
         guard let t = updatedAt else { clear(); return }
         if fromForecast {
             if now.timeIntervalSince(t) > Self.forecastMaxAge { clear() }
         } else if !calendar.isDate(t, inSameDayAs: now) {
             clear()
         }
-        hourly.removeAll { $0.date < calendar.startOfDay(for: now) }
     }
 
     /// Soll Apple Wetter jetzt gefragt werden? Nur wenn eingeschaltet und nicht heute von Hand gesetzt.
@@ -117,6 +121,12 @@ final class WindStore {
     /// Holt Wind jetzt und die Stundenwerte der nächsten 9 Tage aus Apple Wetter.
     func refresh(at coord: Coord, force: Bool = false) async {
         let place = Coord(lat: (coord.lat * 100).rounded() / 100, lon: (coord.lon * 100).rounded() / 100)
+        if lastPlace != nil, lastPlace != place {
+            // Anderes Revier: Vorhersage und Apple-Wind des alten Ortes gelten hier nicht.
+            hourly = []
+            hourlyFetched = nil
+            if fromForecast { clear() }
+        }
         lastPlace = place
         revalidate()
         guard forecastEnabled, !pinned else { return }
@@ -125,11 +135,15 @@ final class WindStore {
         guard wantCurrent || wantHourly else { return }
         let loc = CLLocation(latitude: place.lat, longitude: place.lon)
         let start = Date()
+        let handBefore = fromForecast ? nil : updatedAt
         do {
             let (current, hours) = try await WeatherService.shared.weather(
                 for: loc, including: .current, .hourly(startDate: start, endDate: start.addingTimeInterval(9 * 86_400)))
+            // In der Zwischenzeit ausgeschaltet, gelöscht oder anderes Revier gewählt: Antwort verwerfen.
+            guard forecastEnabled, lastPlace == place else { return }
             // Hand-Eingabe während des Abrufs hat Vorrang.
-            if wantCurrent, force || direction == nil || fromForecast {
+            let handDuring = !fromForecast && direction != nil && updatedAt != handBefore
+            if wantCurrent, !handDuring, force || direction == nil || fromForecast {
                 applyForecast(WindDir.nearest(current.wind.direction.converted(to: .degrees).value),
                               strength: Self.beaufort(current.wind.speed.converted(to: .metersPerSecond).value), at: current.date)
             }
@@ -141,13 +155,32 @@ final class WindStore {
             forecastFailed = false
             attribution = try? await WeatherService.shared.attribution
         } catch {
+            guard lastPlace == place else { return }
             // Ohne Netz oder ohne Berechtigung bleibt die Hand-Eingabe; die Wind-Auswahl sagt es (P3).
             forecastFailed = true
         }
     }
 
-    /// Apple Wetter ausgeschaltet: alte Fehlermeldung nicht weiter zeigen.
+    /// Kein Revier mehr da: nichts mehr abfragen und keinen Wind eines gelöschten Ortes zeigen.
+    func forgetPlace() {
+        lastPlace = nil
+        hourly = []
+        hourlyFetched = nil
+        forecastFailed = false
+        if fromForecast { clear() }
+    }
+
+    /// „Alle Daten löschen“: Wind, Schalter für Apple Wetter und gemerkter Ort.
+    func reset() {
+        defaults.removeObject(forKey: Self.forecastKey)
+        clear()
+        forgetPlace()
+        attribution = nil
+    }
+
+    /// Apple Wetter ausgeschaltet: Apple-Wind, Vorhersage und alte Fehlermeldung nicht weiter zeigen.
     func forecastSwitchedOff() {
+        if fromForecast { clear() }
         forecastFailed = false
         hourly = []
         hourlyFetched = nil
@@ -171,6 +204,11 @@ final class WindStore {
             guard let direction else { return nil }
             return HourWind(date: updatedAt ?? now, direction: direction, strength: strength)
         }
+        return forecast(at: target)
+    }
+
+    /// Apple-Stundenwert zu einem Zeitpunkt (± 90 Minuten).
+    func forecast(at target: Date) -> HourWind? {
         let near = hourly.min { abs($0.date.timeIntervalSince(target)) < abs($1.date.timeIntervalSince(target)) }
         guard let near, abs(near.date.timeIntervalSince(target)) <= 90 * 60 else { return nil }
         return near
@@ -184,8 +222,10 @@ final class WindStore {
 
     private func clear() {
         direction = nil
+        strength = nil
         fromForecast = false
         updatedAt = nil
+        defaults.removeObject(forKey: Self.strengthKey)
         defaults.removeObject(forKey: Self.dirKey)
         defaults.removeObject(forKey: Self.timeKey)
         defaults.removeObject(forKey: Self.dayKey)
