@@ -116,7 +116,7 @@ private struct WelcomePage: View {
                 .padding(.top, 22)
             RampSketch()
                 .frame(height: typeSize.isAccessibilitySize ? 110 : 250)
-                .padding(.top, 30)
+                .padding(.top, typeSize.isAccessibilitySize ? 16 : 30)
             Text(T("q.welcome.title")).mr(.headline).foregroundStyle(MR.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -124,6 +124,8 @@ private struct WelcomePage: View {
                 .padding(.top, 34)
             Text(T("q.welcome.line")).mr(.bodyLarge).foregroundStyle(MR.sub)
                 .fixedSize(horizontal: false, vertical: true)
+                // Bei größter Schrift passt der ganze Satz über den Knopf.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.horizontal, 24)
                 .padding(.top, 10)
         }

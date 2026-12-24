@@ -68,6 +68,7 @@ extension StatementSuggestion {
 
 /// Kontoauszug prüfen: jede Zeile abwählbar, Kategorie änderbar, Zweifelhaftes zuerst und ohne Haken. Gebucht wird erst mit dem Knopf unten.
 struct StatementReviewView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BudgetStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State var draft: StatementDraft
@@ -186,6 +187,9 @@ struct StatementReviewView: View {
         .padding(.vertical, 4)
     }
 
+    /// Die Tippfläche bleibt 44 pt hoch, ragt aber in den Zwischenraum darunter: Alle Zeilen stehen gleich weit auseinander.
+    private var overhang: CGFloat { typeSize.isAccessibilitySize ? 0 : -16 }
+
     /// Tag und Kategorie (änderbar) oder warum die Zeile schon da ist.
     @ViewBuilder
     private func detail(_ s: StatementSuggestion) -> some View {
@@ -203,6 +207,7 @@ struct StatementReviewView: View {
                 .frame(minHeight: 44, alignment: .topLeading)
                 .padding(.top, 2)
                 .contentShape(Rectangle())
+                .padding(.bottom, overhang)
             }
             .accessibilityLabel(day + ", " + s.category.title)
         case .fixed(_, _, let name):
@@ -218,6 +223,7 @@ struct StatementReviewView: View {
                     .frame(minHeight: 44, alignment: .topLeading)
                     .padding(.top, 2)
                     .contentShape(Rectangle())
+                    .padding(.bottom, overhang)
             }
             .buttonStyle(.plain)
         case .imported:
@@ -230,7 +236,7 @@ struct StatementReviewView: View {
     }
 
     private func note(_ text: String) -> some View {
-        Text(text).mr(.note).foregroundStyle(MR.sub).fixedSize(horizontal: false, vertical: true)
+        Text(text).mr(.note).foregroundStyle(MR.sub).fixedSize(horizontal: false, vertical: true).padding(.vertical, 2)
     }
 
     private func currency(of s: StatementSuggestion) -> String {

@@ -116,11 +116,11 @@ extension Date {
     /// Kurzer Monatsname („Nov“).
     var monthShort: String { formatted(.dateTime.month(.abbreviated).locale(MRLanguage.locale)) }
     /// Tag und Monat („14.12.“).
-    var dayMonth: String { formatted(.dateTime.day().month(.twoDigits).locale(MRLanguage.locale)) }
+    var dayMonth: String { formatted(.dateTime.day(.twoDigits).month(.twoDigits).locale(MRLanguage.locale)) }
     /// Tag, Monat, Jahr („14.12.2026“).
-    var dayMonthYear: String { formatted(.dateTime.day().month(.twoDigits).year().locale(MRLanguage.locale)) }
+    var dayMonthYear: String { formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(MRLanguage.locale)) }
     /// „12. Dezember“
-    var dayAndMonthName: String { formatted(.dateTime.day().month(.wide).locale(MRLanguage.locale)) }
+    var dayAndMonthName: String { formatted(.dateTime.day().month(.wide).locale(MRLanguage.locale)).keepingDayWithMonth }
 
     /// „Heute“, „Gestern“, „Morgen“, in dieser Woche der Wochentag, sonst „Mo., 28.12.“.
     func near(_ now: Date, calendar: Calendar = .current) -> String {
@@ -147,6 +147,8 @@ extension Date {
 extension String {
     /// Nur der erste Buchstabe groß („décembre“ → „Décembre“).
     var capitalizedFirst: String { self.prefix(1).uppercased() + String(self.dropFirst()) }
+    /// Kein Umbruch zwischen Tag und Monat („24. Dezember“).
+    var keepingDayWithMonth: String { replacingOccurrences(of: "([0-9]\\.?) ", with: "$1\u{00A0}", options: .regularExpression) }
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 }
 

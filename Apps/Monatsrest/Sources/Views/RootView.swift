@@ -357,7 +357,13 @@ struct RootView: View {
     /// Startargumente der CI für Bildschirmfotos (`screenshots.txt`). Ohne sie passiert hier nichts.
     private func shotStart(_ values: UserDefaults) {
         if let start = values.string(forKey: "startTab"), let t = MRTab(rawValue: start) { tab = t }
-        switch values.string(forKey: "shotOpen") {
+        guard let open = values.string(forKey: "shotOpen") else { return }
+        // Erst wenn der Hauptbereich steht: Ein Blatt mitten im Aufbau blieb auf langsamen Rechnern hängen.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { shotOpen(open) }
+    }
+
+    private func shotOpen(_ target: String) {
+        switch target {
         case "plus": sheet = .plus
         case "pad": cover = .type(income: false)
         case "profile": cover = .profile

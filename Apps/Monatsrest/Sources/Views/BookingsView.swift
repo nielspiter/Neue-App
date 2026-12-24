@@ -157,13 +157,13 @@ struct BookingsView: View {
     /// „Heute, 14. Dezember“ · „Gestern, 13. Dezember“ · „Samstag, 12. Dezember“.
     private func dayTitle(_ day: Date) -> String {
         let cal = Calendar.current
-        let date = day.formatted(.dateTime.day().month(.wide).locale(MRLanguage.locale))
+        let date = day.dayAndMonthName
         let now = store.today
         if cal.isDate(day, inSameDayAs: now) { return T("pad.todayDate", date) }
         if let yesterday = cal.date(byAdding: .day, value: -1, to: now), cal.isDate(day, inSameDayAs: yesterday) {
             return T("pad.yesterdayDate", date)
         }
-        return day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(MRLanguage.locale)).capitalizedFirst
+        return day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(MRLanguage.locale)).capitalizedFirst.keepingDayWithMonth
     }
 
     private func dayBlock(_ day: Date, _ entries: [Entry]) -> some View {

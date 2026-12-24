@@ -314,7 +314,7 @@ struct FixedEditView: View {
     private var amount: Decimal { amountInput.value ?? 0 }
 
     var body: some View {
-        MRForm(title: isNew ? T("fix.add") : cost.name, canSave: amount > 0 && !cost.name.trimmed.isEmpty,
+        MRForm(title: isNew ? T("fix.add") : T("fix.edit"), canSave: amount > 0 && !cost.name.trimmed.isEmpty,
                onCancel: { dismiss() }, onSave: save) {
             TextField(T("fix.name"), text: $cost.name)
                 .font(MR.font(.bodyLarge))
