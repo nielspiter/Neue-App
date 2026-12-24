@@ -19,6 +19,7 @@ final class ZZXRechnungExportTests: XCTestCase {
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "e-rechnung-pruefung", withExtension: "txt"))
         let report = try String(contentsOf: url, encoding: .utf8)
         print(report)
+        try XCTSkipIf(report.hasPrefix("JAVA FEHLT"), "Kein Java auf diesem Mac: Die amtliche Prüfung der E-Rechnungen lief nicht, sie muss auf GitHub laufen.")
         for sample in EInvoiceCases.all() { XCTAssertTrue(report.contains("\(sample.name) gültig"), sample.name) }
         for edge in EInvoiceCases.edgeCases() {
             XCTAssertTrue(report.contains("grenzfall-\(edge.sample.name) " + (edge.gaps.isEmpty ? "gültig" : "gesperrt")), edge.sample.name)

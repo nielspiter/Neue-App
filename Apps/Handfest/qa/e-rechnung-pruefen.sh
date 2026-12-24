@@ -35,7 +35,15 @@ for home in "${JAVA_HOME_21_arm64:-}" "${JAVA_HOME_17_arm64:-}" "${JAVA_HOME_21_
   /Library/Java/JavaVirtualMachines/*/Contents/Home "$HOME"/hostedtoolcache/Java_*/*/*/Contents/Home; do
   [ -n "$home" ] && [ -x "$home/bin/java" ] && { JAVA="$home/bin/java"; break; }
 done
-"$JAVA" -version >/dev/null 2>&1 || fail "Java fehlt"
+if ! "$JAVA" -version >/dev/null 2>&1; then
+  # Auf GitHub ist fehlendes Java immer ein Fehler. Nur an einem privaten Mac läuft der Rest der Tests weiter;
+  # `ZZXRechnungExportTests` meldet die Prüfung dann als übersprungen, nie als bestanden.
+  { [ -z "${CI:-}${GITHUB_ACTIONS:-}" ] && [ "$(id -un)" != runner ] && [ -n "${UNLOCALIZED_RESOURCES_FOLDER_PATH:-}" ]; } || fail "Java fehlt"
+  echo "warning: E-Rechnung: Java fehlt, amtliche Prüfung NICHT gelaufen"
+  mkdir -p "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+  echo "JAVA FEHLT" > "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/e-rechnung-pruefung.txt"
+  exit 0
+fi
 CP="$RULES/saxon/Saxon-HE-12.5.jar:$RULES/saxon/xmlresolver-5.2.2.jar"
 
 # 3. Gegenprobe: dieselbe Datei ohne die E-Mail des Kunden, § 13b ohne seine USt-IdNr., mit falscher Summe und mit falschem Element MUSS durchfallen.
