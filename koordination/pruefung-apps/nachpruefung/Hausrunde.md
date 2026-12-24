@@ -213,3 +213,78 @@ Abnahme: 17 zeigt die Runde ganz ohne Rollen; 18 zeigt „39:43“ ganz; 19 ohne
 Stört: Schwarze Klötzchen sind das schwerste Element der App, rechts stehen nackte Zahlen ohne „km“.
 Lösung: Kasten (Fläche, Rand, Schatten) entfällt, Raster direkt auf Weiß; Balken 10 pt breit, alte Wochen #AEB7C0, laufende Woche #101318; „km“ als Spaltenkopf rechts (13 pt, #5F6873) auf Höhe der Wochentage.
 Abnahme: Nur KW 52 ist schwarz, über „12,4“ steht „km“, kein Kasten um das Raster.
+
+
+# Hausrunde (Lapio) – Funktionsprüfung Runde 5, 24.12.
+**Urteil: nicht bestanden.** Die fünf alten Punkte sind behoben, die feste Referenzstrecke ist der richtige Weg. Offen ist ein mittlerer Punkt: Kleinere Abkürzungen und fehlende Stücke nach einer Pause gelten weiter als ganze Runde und werden Bestzeit.
+
+**Stand:** beeb03e4c gegen d9039f8e2. Lauf 51515629226 selbst nachgesehen: grün, 68 Tests, 0 Fehler. Der App-Ordner des Prüfstands 7a58fa460 unterscheidet sich nur in `screenshots.txt`, der Kern ist gleich. Pfade ab `Apps/Hausrunde/Sources/`.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| P1 Abkürzung beim zweiten Lauf | behoben | `Library.swift:105-116`: Die längere Einheit ist Referenz. Rest: R1 |
+| P2 Fünfmal gleich abgekürzt | behoben | Die Referenz ändert sich nie von selbst; es wird gefragt (`Library.swift:134-140`) |
+| P3 Erinnerung vor Testende | behoben (Quelltext) | `TrialReminder.swift:16-54`, `PlusView.swift:218-223`: zwei Tage vorher; entfällt nach Kündigung beim nächsten Öffnen |
+| P4 Gegenrichtung | behoben | `RouteMath.swift:147-150`, `SummaryView.swift:116-118` |
+| P5 Mitternacht | behoben | `Views/NewDay.swift:20-31` |
+
+## Mittel
+**R1 Fehlender Weg zählt als ganze Runde** · `Track/RouteFit.swift:32,41-47`. Die Regel sieht nur Stücke ab 75 m, die über 40 m daneben liegen, und nimmt bis 6 % weniger Länge hin. Vorher galten schon 2 % weniger als „kürzer“. Nachgebaut in Python mit wanderndem GPS-Fehler (4 m), Tempo 5:00/km:
+- **Pause gedrückt, 100 m weitergegangen, „Weiter“:** 5 km und 3 km in 100 % der Fälle ganze Runde, 30 s zu schnell. Bei 120 m noch in 73 bis 80 %. Die App kennt die Lücke (`gap`), nutzt sie hier aber nicht. Bei 3 km fehlen 3,5 %; die alte Regel meldete das als „kürzer“.
+- **Drei Ecken einer 5-km-Runde abgeschnitten** (123 m, 2,5 %): in 92 % ganze Runde, 37 s zu schnell.
+- **Hin und zurück, 40 m vor der Wende umgedreht** (ohne GPS-Fehler gerechnet): 1,5 und 3 km gelten als ganz, 24 s zu schnell.
+- Lösung in `RouteFit.of`, vor `return .whole`: 1. Summe der Luftlinien über alle Punkte mit `gap` größer 30 m: `.shorter`. 2. `share < 0.98` und mindestens **ein** Referenzpunkt über 40 m daneben: `.shorter`.
+- Wirkung nachgerechnet: Pausen 0 %, drei Ecken 4 %, Wende erkannt. Ehrliche Runden bleiben ganz (GPS-Fehler 4 m: 400 von 400 wie bisher; 8 m: 398 von 400 wie bisher; 12 m: 212 statt 245).
+- Tests: Pause mit 100 m, Hin und zurück mit 40 m, drei Ecken, über `Library.save`. Fall 15 prüft nur 300 m. Bereits gespeicherte `fitRaw` neu messen (`rule` auf 2).
+
+## Niedrig
+- **R2 Viele Bahnrunden:** 16 statt 17 oder 19 statt 20 Runden zu 400 m gelten als ganz, 2:00 zu schnell; bei 10 Runden wird es erkannt. · Lösung: zählen, wie oft der Lauf am Start der Referenz vorbeikommt, sonst als Grenze in `APP.md` nennen.
+- **R3 Frage bleibt hängen:** Löscht man gefragte Läufe, bis nur einer übrig ist, verschwindet die Karte, `offer` bleibt stehen. Diese Runde fragt nie wieder und verdeckt Fragen anderer Runden (`TodayView.swift`, `offer`; `Library.swift:135`). · Lösung: `offer` beim Löschen auf nil, wenn weniger als zwei übrig sind.
+- **R4 Alter Name nach dem Umzug:** „Runde 1 · 4,5 km“ heißt weiter so, obwohl darunter jetzt 5,0 km steht (`Library.swift:169-178`). · Lösung: unveränderte Standardnamen mitziehen.
+- **R5 „Alle Einheiten löschen“ nennt nicht alles** (nicht neu): In Apple Health geschriebene Trainings bleiben, ebenso die Merkliste `hr.health.ignored` und die Teilen-Dateien im Zwischenordner (GPX mit Startort, `Library.swift:263-271`). · Lösung: Dateien mitlöschen; Satz „In Apple Health bleiben sie, dort löschst du sie selbst.“
+- **R6 STORE.md Zeile 40 und 67:** „3,99 €/Monat oder 24,99 €/Jahr, 7 Tage gratis“ klingt nach Test für beide Abos. · Lösung: „7 Tage gratis beim Jahresabo“.
+
+## Nachgerechnet, ohne Befund
+8er-Runde (Schleifen vertauscht: ganz; nur eine Schleife: gehört nicht dazu), Start bis 140 m weiter auf dem Rundweg: gilt, ab 200 m eigene Runde. Doppelt gelaufen: eigene Runde. 420-m-Runde mit Diagonale: gehört nicht dazu. 130 m vor dem Ende Schluss: „kürzer“, 74 m: noch ganz (22 s). Bei sehr schlechtem GPS (12 m) gelten rund 40 % der ehrlichen Runden nicht, bei 8 m unter 1 %.
+Ja, Nein und Liegenlassen: Die alte Bestzeit bleibt immer; die Frage steht, bis man antwortet. Umzug alter Daten: nur neue, freiwillige Felder, wiederholbar, nichts gelöscht. Aufzeichnen im Hintergrund, Standort abgelehnt, abgebrochene Aufzeichnung: Code unverändert, Tests vorhanden. Preise mit Betrag, Tag der Abbuchung, Weg zum Kündigen; der Kauftext nimmt Gratis-Tage je Abo von Apple. PrivacyInfo nennt Einstellungen und Datei-Zeitstempel (C617.1); Standort und Health verlassen das Gerät nicht. Neue Texte in 8 Sprachen vorhanden.
+
+## Tests
+55 → 68: 14 neu, 1 verschwunden. `testUmwegeUndAbkuerzungenVerfaelschenNichts` ist berechtigt ersetzt (die geprüfte Rechnung gibt es nicht mehr), die Falltabelle geht durch den echten Speicherweg. `testKuerzereRundeIstKeineBestzeit` ist strenger geworden. Farben ab 3 statt 2 s und 12 statt 6 Ringe folgen neuen Vorgaben. Lücke: R1.
+Kern: gleicher Stand (844cfbdb) in Lauf 51381189771. Der Kern-Auftrag wurde dort übersprungen, die Kern-Tests liefen aber als Schritt im Paketlotse-Auftrag: 106 Tests, 0 Fehler, mit `testTrialReminderLeavesTimeToCancel`.
+
+**Nur am Gerät:** echte GPS-Streuung, Mitteilung und Testabo, Akku, VoiceOver, Umlauf des neuen Rings. **Inhaber:** Feldtest mit Abkürzung und Pause, Testabo in TestFlight, Apple Health, Ja zum Einreichen.
+
+## Design Runde 5
+Noten: leicht/modern 9 · menschlich 9 · eigenständig 9 · Klarheit 9 · Handwerk 7
+
+**Muss bleiben:** die Strecke als Zeichnung mit einem Ring je Lauf (4-heute, 11-heute-dunkel); die Lupe „Du / Bestzeit“ beim Laufen (k5); die Auswertung mit EINEM Satz und dickerer Linie, wo Zeit verloren ging (6, 24); dünne große Ziffern, Schwarz-Weiß plus Limette; Zeilen statt Karten (k7, 8); die ehrliche Bezahlseite mit Abbuchungsdatum (10).
+**Stört nicht, nichts tun:** Begrüßung (1), Verlauf (8), Runden (k7), Kilometer-Tabelle (k6b), Dunkelmodus (11, 24), Aufzeichnen auch mit größter Schrift (k5, k16).
+
+## Aufgaben nach Wirkung
+**Hausrunde-D1 – Lupe verdeckt Schließen-Kreuz** (k23-bezahlseite-pl; Vorstufe k10, 10)
+Stört: Die Lupe sitzt links über dem Kreuz; das Kreuz wirkt durchgestrichen und ragt in den Kreis. Auf k10 und 10 verdeckt die Lupe einen großen Teil der Strecke. Die Lage wechselt je Sprache.
+Lösung: Auf der Bezahlseite feste Lage in allen Sprachen, nicht aus der Textbreite berechnen. Kreuz in eigener 44 × 44 pt Fläche oben links, Bild frühestens 8 pt daneben. Lupe 88 pt statt rund 116 pt Durchmesser, Mitte = Mitte der Strecke, Beschriftung 12 pt; passt ein Wort nicht, steht es außerhalb des Kreises.
+Abnahme: k23, k10 und 10 zeigen dieselbe Anordnung; Kreuz frei auf Weiß; rundum ist die Streckenlinie sichtbar.
+
+**Hausrunde-D2 – Startknopf fällt bei größter Schrift weg** (k15-heute-groesste-schrift)
+Stört: „Lauf starten“ ist halb hinter der Menüleiste abgeschnitten; der graue Satz „6 Läufe, 6 Ringe …“ braucht drei Zeilen und verdrängt den einzigen wichtigen Knopf.
+Lösung: Ab den Bedienungshilfe-Schriftgrößen „Lauf starten“ (56 pt hoch, #101318) fest 12 pt über der Menüleiste; Ringbild höchstens 150 pt hoch; der graue Satz wandert unter Rad/Gehen.
+Abnahme: k15 und 15 zeigen Titel, Ringe, Rundenname und den ganzen Startknopf ohne Scrollen.
+
+**Hausrunde-D3 – Kaufseite klein: Nutzen angeschnitten** (k10-bezahlseite, k23-bezahlseite-pl)
+Stört: Vom Nutzen ist nur eine Zeile lesbar, die nächste verschwindet im Weiß; „Ohne Abo zeichnest du weiter alles auf“ fehlt im sichtbaren Bereich.
+Lösung: Bei Höhe unter 700 pt Bild auf 96 pt Höhe, Titel 26 pt mit Zeilenabstand 30 pt (heute rund 43 pt), Preiszeilen je 52 pt. Nutzen in EINER Zeile direkt unter dem Titel, 15 pt #101318, höchstens zwei Umbrüche: „Live-Abstand, Abschnittsvergleich, Bilanz“. Darunter der Gratis-Satz 13 pt #5F6673.
+Abnahme: k10 und k23 zeigen Bild, Titel, Nutzen, beide Preise, Gratis-Satz und Knopf vollständig, keine halb ausgeblendete Zeile.
+
+**Hausrunde-D4 – Größte Schrift: zwei verschiedene Kaufseiten, Kosten nicht am Knopf** (19-bezahlseite-groesste-schrift, k19, bezahlseite-groesste-schrift)
+Stört: Eines der Bilder zeigt eine fremde Standardseite (andere Schrift, Läufer im schwarzen Kästchen, „kostenlos“ statt „gratis“). Auf der eigenen Seite (19, k19) fehlt beim Knopf jeder Hinweis auf die Abbuchung.
+Lösung: Nur die eigene Seite in allen Schriftgrößen verwenden, Standardseite entfernen. Unter die Knopfbeschriftung als zweite Zeile im Knopf „danach 24,99 € im Jahr“ (mindestens 17 pt, Weiß), folgt der Auswahl.
+Abnahme: Alle drei Bilder haben dieselbe Schrift und denselben Aufbau; Preis nach der Probe steht im Knopf.
+
+**Hausrunde-D5 – Markenzeichen: die Ringe erzählen den letzten Lauf** (4-heute, k4-heute, 11-heute-dunkel)
+Stört: Die Ringe sind das Beste an der App, aber alle grauen sind gleich und sagen nur die Anzahl. Der letzte Lauf fehlt, obwohl er bei Arbeitsweg und Kirchberg-Schleife steht („zuletzt +18 s“). Der Bestzeit-Ring in Limette ist auf Weiß schwach.
+Lösung: Äußerster Ring = letzter Lauf, 2,5 pt, in den Farben der Auswertung: Limette #B8E600 wo schneller, #C9342D wo langsamer, sonst #101318. Kleine Beschriftung unten rechts am Ring „zuletzt +36 s“, 13 pt, Linie wie bei 39:43. Bestzeit-Ring behält Limette mit 0,5 pt Kontur #5E7A00 (wie in 6-auswertung). Übrige Ringe 1 pt #C9D0D8. Nach „Speichern“ zeichnet sich der neue Ring in 0,8 s ab dem Startpunkt um die Runde; bei „Bewegung reduzieren“ sofort da.
+Abnahme: Auf 4-heute sieht man ohne Lesen, wo der letzte Lauf langsamer war; genau ein Ring trägt Rot; 39:43 und „zuletzt“ überlappen nichts.
+
+**Hausrunde-D6 – Auswertung bei größter Schrift: Legende vor dem Ergebnis** (17-auswertung-groesste-schrift, k17)
+Lösung: Reihenfolge Zeit, Abstand, Satz „Zwei Drittel davon …“, Strecke, Kennzahlen untereinander, Legende zuletzt. Abnahme: Der Satz ist auf 17 ohne Scrollen lesbar, die Legende nicht mehr davor.

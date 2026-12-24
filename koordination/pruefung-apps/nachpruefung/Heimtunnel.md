@@ -214,3 +214,80 @@ Abnahme: Unter den vier Ergebnissen steht nur noch „So prüft Homevia ›“; 
 Stört: „2 Std., 15 Min.“ steht ohne Bezug und reicht bis zum Textrand; die Stundenleiste wiederholt je Tag fünf Uhrzeiten; WLAN-Zeilen nennen jedes Mal „FRITZ!Box Wien“.
 Lösung: „Heute geschützt“ (17 pt, #5B646E) über die Zahl, Zahl „2:15 Std.“ 52 pt leicht; Uhrzeiten nur beim obersten Tag; zweite Zeile je Eintrag nur „Automatisch“ oder „Von Hand“, Zielname nur, wenn mehrere Ziele am Tag vorkommen.
 Abnahme: Über der Zahl steht, was sie misst; „0:00 … 24:00“ kommt einmal vor.
+
+
+# Heimtunnel (Homevia) – Funktionsprüfung Runde 5, 24.12.
+**Urteil: nicht bestanden.** Die vier alten Punkte sind im Quelltext behoben, der WireGuard-Wächter ist sorgfältig gebaut. Offen ist ein mittlerer Punkt: Reißt ein WireGuard-Tunnel ab, hält die App ihn unbegrenzt fest. Das iPhone hat dann kein Internet, und nach einer neuen Adresse zu Hause kommt der Tunnel von selbst nicht wieder.
+
+**Stand:** 0a3358035 gegen fa0214784. Lauf 51471923191 selbst nachgesehen: grün, 117 Tests, 0 Fehler. Der App-Ordner des Prüfstands 2f754f0fd unterscheidet sich nur in `screenshots.txt`. Der Kern wird von dieser App nicht benutzt. Pfade ab `Apps/Heimtunnel/`.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| P1 WireGuard „Verbunden“ ohne Antwort | behoben (Quelltext) | `Tunnel/PacketTunnelProvider.swift:112-140`, `Sources/Logik/HandschlagWaechter.swift:58-112`; am Gerät ungeprüft. Rest: H1 |
+| P2 Alter Fehler bleibt stehen | behoben | `Sources/Dienste/TunnelController.swift:328-333,379-388`, `StartAnsicht.swift:199-202` |
+| P3 Bearbeiten beendet die Pause | behoben | `Bedienung.swift:58-61`, `EinrichtenAnsicht.swift:514` |
+| P4 Mitternacht | behoben | `RootView.swift:6-23,138`, `TagebuchAnsicht.swift`, `naehe` |
+
+## Mittel
+**H1 Abgerissener WireGuard-Tunnel sperrt das Internet ohne Ende** · `PacketTunnelProvider.swift:132-134`. Nach einem Abriss setzt die Erweiterung nur `reasserting = true` und wartet. Alle Wege führen weiter in den toten Tunnel, auch die Namensauflösung.
+- **Router zu Hause aus:** Im Café lädt nichts mehr, auch ohne Notbremse. Der Text sagt nur „antwortet gerade nicht. Homevia versucht es weiter“, nichts vom fehlenden Internet. Einziger Ausweg ist „Abbrechen“, und das pausiert den Auto-Schutz.
+- **Neue Internetadresse zu Hause** (dafür gibt es MyFRITZ!): Der Name wird nur beim Start aufgelöst. Danach nutzt der Adapter immer die alte Zahl (`PacketTunnelSettingsGenerator.swift:29-36,176-178`, `WireGuardAdapter.swift:425-432`), auch nach einem Netzwechsel. „Versucht es weiter“ stimmt dann nicht. Der Adapterteil ist alt, das endlose Halten im neuen Zustand kam jetzt dazu.
+- Lösung: Bleibt die Lage 60 s `.abgerissen` und ist Netz da: Protokoll beenden, `adapter.stop`, `keineAntwort.merken()`, dann `cancelTunnelWithError(TunnelStartFehler.keineAntwort)`. Das Internet ist frei, die App zeigt „Zuhause antwortet nicht“, und der Auto-Schutz startet neu mit frischer Adresse. Mit Notbremse bleibt gesperrt, wie versprochen.
+- Test: Regel „60 s abgerissen mit Netz: aufgeben; ohne Netz: warten; Antwort nach 40 s: weiter“. Am iPhone: Router aus, dann Webseite öffnen.
+
+## Niedrig
+- **H2 IKEv2 merkt ein totes Zuhause spät:** `deadPeerDetectionRate` ist nicht gesetzt (`TunnelController.swift:173-183`). Apples Vorgabe „medium“ fragt nach meiner Kenntnis nur alle 10 Minuten; so lange stünde „geschützt“ da. · Lösung: `p.deadPeerDetectionRate = .high`.
+- **H3 „Geschützt“ bei halbem Tunnel:** `allesUeberZuhause` (`WireGuardKonfig.swift:27-29`) ist schon wahr, wenn nur `0.0.0.0/0` eingetragen ist. In einem WLAN mit IPv6 könnte ein Teil daneben laufen. Bei IKEv2 kann ein eigener Server nur das Heimnetz anbieten; die App weiß das nicht. · Lösung: „geschützt“ nur mit beiden Einträgen oder IPv6 im Tunnel sperren; am Gerät prüfen.
+- **H4 Hotel mit Anmeldeseite:** Scheitert der Tunnel deshalb, steht „Ist dein Router an …?“, obwohl die Prüfung die Anmeldeseite schon kennt (`StartAnsicht.swift:205-208`). Die Startseite nennt sie nirgends. · Lösung: bei `anmeldeseite == .vermutet` den vorhandenen Satz `check.portal.first.text` zeigen.
+- **H5 Adresse im Systemprotokoll:** Meldungen der Erweiterung sind `privacy: .public`, darunter Name und IP des Routers (`PacketTunnelProvider.swift:25-26,61`). Schlüssel und Kennwörter habe ich darin nicht gefunden. · Lösung: `.private`.
+- **H6 Ungenannte Reste:** Im Schlüsselbund liegen auch `verbindungsprotokoll` (Zeiten, auch ohne Plus) und neu `letzterstartfehler`. „Tagebuch leeren“ löscht beide nicht, der Datenschutz-Text nennt sie nicht. · Lösung: mitlöschen oder einen Satz ergänzen.
+
+## Zustände durchgesehen
+- **WireGuard:** Aufbau ohne Grün bis zum Handschlag, nach 15 s Fehler. Ruhende Leitung: Keepalive 32 Byte alle 25 s, neuer Handschlag nach rund 120 s; bis dahin höchstens rund 300 Byte, die Schwelle liegt bei 750. Kein falscher Alarm. Schlaf und Netzwechsel: Zähler beginnen neu; „Unterbrochen“ kann dabei kurz erscheinen.
+- **IKEv2/IPSec:** Grün nur, wenn iOS „verbunden“ meldet, `reasserting` heißt „Unterbrochen“. In iOS an- oder abgeschaltet: Zustand und Regeln werden beim Öffnen neu gelesen.
+- **Zugangsdaten:** nur Schlüsselbund, nur dieses Gerät (`KeychainStore.swift:20-29`). **Eigener Tunnel** zählt nicht als Netzwechsel (`NetzWaechter.swift:21-25`), der Fehler bleibt also stehen.
+- **Schutz-Satz:** stimmt bei vollem Tunnel; „nur Heimnetz“ verspricht keinen Schutz. Einschränkung H3.
+- **Bezahlseite:** Einmalkauf, Preis von Apple, kein Test, keine Erinnerung nötig. STORE.md verspricht nichts Fehlendes. PrivacyInfo: nur Einstellungen, reicht für die App; die Erweiterung hat keine eigene Datei, beim ersten Hochladen auf Apples Hinweis achten.
+- **Anzeige:** neue Texte in allen 8 Sprachen, Tippflächen 44 pt (nur der Name des Ziels bei großer Schrift hat keine feste Mindesthöhe), ruhige Fassung ohne Bewegung vorhanden.
+
+## Tests
+93 → 117: 24 neu in `Runde5Tests.swift`, keiner verschwunden, geändert oder abgeschwächt. Echte Regeln, auch an nachgestellter Leitung. Lücke: H1; die Erweiterung selbst läuft in keinem Test.
+
+**Nur am Gerät:** Router aus und falscher Schlüssel, Internet während der wiederholten Versuche des Auto-Schutzes, WLAN zu Mobilfunk, über Nacht verbunden, IPv6-WLAN, Akku mit Keepalive, VoiceOver.
+**Inhaber:** echte FRITZ!Box (IPSec und WireGuard), zweite VPN-App daneben, Ja zum Einreichen.
+
+## Design Runde 5
+Noten: leicht/modern 9 · menschlich 8 · eigenständig 9 · Klarheit 8 · Handwerk 7
+
+**Muss bleiben:** der gezeichnete Tunnel zwischen iPhone und Haus samt undichter Stelle in Rot (1-start), grünem Fluss und gelb leuchtendem Fenster (1b, 8b); das abgerissene Ende (1d); dünne große Aussage oben, ein Knopf unten; ehrliche Prüfung „Ob jemand mitliest: nicht prüfbar“ (2); Einmalkauf mit „Bleibt gratis“ daneben (7).
+**Stört nicht, nichts tun:** Prüfung (2, k10b), Einrichten-Anleitung (4b), Profil (6), Dunkelmodus (8, 8b, 8d), Start und Scheitern mit größter Schrift (k10, k10f).
+## Aufgaben nach Wirkung
+**Heimtunnel-D1 – Bei Störung fehlt „Bin ich gerade geschützt?“** (1d-gescheitert, 1f-unterbrochen, 8d, k1d, k1f)
+Stört: Die wichtigste Frage bleibt offen. 1f sieht zudem genauso aus wie 1c-verbindet, nur der Titel ist anders.
+Lösung: Direkt unter dem Titel eine Statuszeile 17 pt halbfett mit 8-pt-Punkt, nach dem echten Zustand: „Gerade ungeschützt im offenen WLAN“ (#D32F2F, dunkel #FF6B6B) oder bei aktiver Notbremse „Internet angehalten, nichts geht ungeschützt raus“ (#16191D). Für 1f eigenes Bild: beide Röhrenenden fest gezeichnet, in der Mitte 40 pt Lücke mit gezackten Rändern wie in 1d, Haus schwarz, Fenster aus. 1c bleibt.
+Abnahme: 1c, 1d und 1f sind ohne Text unterscheidbar; 1d und 1f nennen den Schutz in der ersten Zeile unter dem Titel.
+
+**Heimtunnel-D2 – Markenzeichen: Der Tunnel bleibt stehen und schließt sich** (1-start, 1c-verbindet, 1b-verbunden)
+Stört: Beim Verbinden springt der Tunnel etwa 55 pt nach unten (Oberkante im Bild 277 gegen 332), weil oben „42 Min.“ dazukommt. Der stärkste Augenblick der App verliert so seinen Halt.
+Lösung: Oberkante des Tunnels in allen Zuständen gleich (rund 300 pt auf dem großen, 250 pt auf dem kleinen iPhone), Textbereich darüber fest reserviert; „Verbunden“ 20 pt, darunter „42 Min.“ 52 pt. Beim Verbinden wird die rote Strichlinie von links nach rechts zur durchgezogenen grünen Röhre (#5AA50F), die undichte Stelle schließt sich zuerst, zuletzt geht das Fenster gelb (#F5BE32) an, dazu ein leichtes Tippen. Fortschritt nur nach echtem Verbindungsstand. Bei „Bewegung reduzieren“ nur überblenden.
+Abnahme: 1, 1c, 1b und 1d übereinandergelegt: Röhre, iPhone und Haus liegen deckungsgleich.
+
+**Heimtunnel-D3 – Kaufseite klein: Inhalt angeschnitten** (k7-bezahlseite, k11c-pl-bezahlseite)
+Stört: Von vier Plus-Punkten sind nur ein bis zwei lesbar, der Rest verblasst über dem Preis; man soll zahlen, ohne die Liste zu sehen.
+Lösung: Bei Höhe unter 700 pt Tunnel 56 pt statt rund 86 pt hoch, Beschriftung darunter weg, Titel 28 pt, Erklärsatz auf „Der Tunnel startet in jedem fremden WLAN.“ kürzen, Preis 36 pt, Zeilen je 24 pt.
+Abnahme: k7 und k11c zeigen alle vier Plus-Punkte und alle drei Gratis-Punkte ohne Verblassen und ohne Scrollen.
+
+**Heimtunnel-D4 – Einrichten, letzter Schritt: nachgemachter Dialog, blasser Name** (k4e-name, 4e-name)
+Stört: Die Vorschau des iPhone-Dialogs ist unten abgeschnitten, sieht antippbar aus und konkurriert mit dem Hauptknopf; „FRITZ!Box Wien“ ist so blass, dass unklar ist, ob das Feld ausgefüllt ist.
+Lösung: Name als echten Text vorausfüllen (17 pt, #16191D), mit Löschkreuz. Dialogbild entfernen, stattdessen eine Zeile 15 pt #5B6570: „Gleich fragt das iPhone nach einer VPN-Konfiguration. Tippe auf **Erlauben**.“
+Abnahme: k4e zeigt alles ohne Anschnitt; genau eine Fläche sieht wie ein Knopf aus.
+
+**Heimtunnel-D5 – Tagebuch: rote Striche ohne Erklärung, zwei Zeitformate** (5-tagebuch, k5, 8c, k10d)
+Stört: Die zwei roten Striche bei Montag erklären sich nicht im Kopf des Tages. „2:15 Std.“ steht neben „1 Std., 30 Min.“. Bei größter Schrift (k10d) steht „Gestern“ doppelt und kein einziger Eintrag ist sichtbar.
+Lösung: Rechts neben dem Datum in #D32F2F, 13 pt den Grund nennen, passend zum Ereignis (z. B. „1 Abbruch“). Überall ein Format: „1:30 Std.“, unter einer Stunde „45 Min.“. In großer Schrift entfällt „Mit FRITZ!Box Wien verbunden“ und die Tageszeile heißt nur „23. Dezember“.
+Abnahme: Rot ist auf 5 direkt benannt; keine Dauer mit Komma; k10d zeigt mindestens den Balken und den Anfang des ersten Eintrags.
+
+**Heimtunnel-D6 – Kleines iPhone: Namen brechen, Zeilen verblassen** (k3-zuhause, k11-pl-start, k1d-gescheitert)
+Stört: „FRITZ! / Box Wien“ wird mitten im Namen getrennt; „Dein Ziel“ wiederholt den Namen, der schon unter dem Haus steht, und liegt mit „WLAN-Prüfung“ halb unter dem Knopf.
+Lösung: Name in k3 einzeilig, bis 28 pt verkleinern, Trennung nur am Leerzeichen. Auf Unterwegs die Zeile „Dein Ziel“ streichen; „Ändern ›“ rückt rechts unter das Haus (15 pt, Tippfläche 44 pt). „WLAN-Prüfung“ rückt hoch.
+Abnahme: k3 zeigt „FRITZ!Box Wien“ in einer Zeile; k11 und k1d zeigen „WLAN-Prüfung“ voll über dem Knopf.
