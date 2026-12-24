@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Lichtmesser (Soll P7): große leichte Zahl, Stufe als fünf feine Balken, Einordnung in Worten. Ehrlich als Schätzwert.
 struct LightMeterView: View {
@@ -7,6 +8,7 @@ struct LightMeterView: View {
     var plantName: String = ""
     @StateObject private var meter = LightMeter()
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
 
     private var level: Int { LightMath.level(lux: meter.lux) }
     private static let levelKeys = ["light.level.0", "light.level.1", "light.level.2", "light.level.3", "light.level.4"]
@@ -14,6 +16,7 @@ struct LightMeterView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 Text(T("light.hint"))
                     .font(HerbFont.text(15))
@@ -23,20 +26,27 @@ struct LightMeterView: View {
                         Text(T("light.denied"))
                             .font(HerbFont.text(15))
                             .foregroundStyle(Herb.ink)
+                        Button {
+                            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                        } label: {
+                            Text(T("notif.denied.open"))
+                        }
+                        .buttonStyle(OutlineButtonStyle())
+                        .padding(.top, 12)
                     }
                 } else {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text(meter.running && meter.lux > 0 ? "≈ \(LightMath.rounded(meter.lux).formatted())" : "–")
+                            Text(meter.running && meter.lux > 0 ? "≈ \(Double(LightMath.rounded(meter.lux)).whole)" : "–")
                                 .font(.system(size: 56, weight: .light, design: .rounded))
                                 .monospacedDigit()
                                 .foregroundStyle(Herb.ink)
                                 .contentTransition(.numericText())
                             Text("lx")
-                                .font(.system(size: 20, weight: .regular, design: .rounded))
+                                .font(HerbFont.scaled(20, design: .rounded))
                                 .foregroundStyle(Herb.mute)
                         }
-                        Text(T(Self.levelKeys[level]))
+                        Text(meter.lux > 0 ? T(Self.levelKeys[level]) : T("light.waiting"))
                             .font(HerbFont.text(20, weight: .bold))
                             .foregroundStyle(Herb.violet)
                     }
@@ -56,18 +66,18 @@ struct LightMeterView: View {
                                 .foregroundStyle(verdict == 0 ? Herb.violet : Herb.warn)
                                 .padding(.bottom, 4)
                         }
-                        Text(T(Self.fitKeys[level]))
+                        Text(meter.lux > 0 ? T(Self.fitKeys[level]) : T("light.waiting.body"))
                             .font(HerbFont.text(15))
                             .foregroundStyle(Herb.ink)
                     }
                 }
-                Spacer()
                 Text(T("light.note"))
                     .font(HerbFont.text(12))
                     .foregroundStyle(Herb.mute)
             }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
+            }
             .herbSheet()
             .navigationTitle(T("light.title"))
             .navigationBarTitleDisplayMode(.inline)

@@ -27,8 +27,23 @@ enum PlantLanguage {
 
     static var locale: Locale { Locale(identifier: effective) }
 
-    /// Wahl speichern. Zusätzlich die bevorzugte Sprache dieser App setzen: Dann sprechen auch die allgemeinen Seiten des Kerns
-    /// und die Antworten der KI (Kern sendet `Locale.preferredLanguages`) diese Sprache, spätestens ab dem nächsten Start.
+    /// „Hund, Katze und Kinder“ in der gewählten Sprache.
+    static func list(_ items: [String]) -> String {
+        let formatter = ListFormatter()
+        formatter.locale = locale
+        return formatter.string(from: items) ?? items.joined(separator: ", ")
+    }
+
+    /// Endung des Textschlüssels zur Zahl: Einzahl „.one“, polnisch 2–4 „.few“, sonst keine.
+    static func pluralSuffix(_ count: Int, language: String = effective) -> String {
+        if count == 1 || (language == "fr" && count == 0) { return ".one" }
+        if language == "pl", (2...4).contains(count % 10), !(12...14).contains(count % 100) { return ".few" }
+        return ""
+    }
+
+    /// Wahl speichern. Zusätzlich die bevorzugte Sprache dieser App setzen: Dann sprechen auch Fenster von iOS selbst
+    /// (Kamera-Frage, Teilen) diese Sprache, spätestens ab dem nächsten Start. Kern-Seiten und Antworten der KI folgen sofort
+    /// (`BlattkundeApp.services()`).
     static func choose(_ code: String) {
         let defaults = UserDefaults.standard
         if code.isEmpty {
@@ -71,6 +86,13 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: PlantLanguage.locale, arguments: args)
 }
 
+/// Text mit Zahl in der richtigen Form („1 Merkmal“, „3 Merkmale“). „.few“ gibt es nur, wo Polnisch eine eigene Form braucht.
+func TN(_ key: String, _ count: Int, _ args: CVarArg...) -> String {
+    let wanted = key + PlantLanguage.pluralSuffix(count)
+    let found = T(wanted)
+    return String(format: found == wanted ? T(key) : found, locale: PlantLanguage.locale, arguments: args)
+}
+
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
     var whole: String { formatted(.number.precision(.fractionLength(0)).locale(PlantLanguage.locale)) }
@@ -81,8 +103,6 @@ extension Double {
 /// Zeile „Sprache“ im Profil.
 struct LanguagePicker: View {
     @AppStorage(PlantLanguage.key) private var language = ""
-    /// Sprache beim Start: Die allgemeinen Seiten (Bezahlseite, Zustimmung) wechseln erst nach einem Neustart (Blattkunde-P6).
-    private static let atLaunch = UserDefaults.standard.string(forKey: PlantLanguage.key) ?? ""
 
     var body: some View {
         Picker(T("profile.language"), selection: Binding(get: { language }, set: { PlantLanguage.choose($0); language = $0 })) {
@@ -90,11 +110,6 @@ struct LanguagePicker: View {
             ForEach(PlantLanguage.options, id: \.id) { option in
                 Text(option.name).tag(option.id)
             }
-        }
-        if language != Self.atLaunch {
-            Text(T("profile.language.restart"))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
         }
     }
 }

@@ -12,6 +12,7 @@ final class LanguageChoiceTests: XCTestCase {
         CoreText.apply(language: "fr", overrides: [:])
         XCTAssertEqual(L("period.year"), "an")
         XCTAssertTrue(CoreText.longDate(Date(timeIntervalSince1970: 1_798_632_000)).contains("décembre"))
+        XCTAssertEqual(AppLanguage.current, "fr", "Auch die Auswertung antwortet in der gewählten Sprache")
         CoreText.apply(language: "de")
         XCTAssertEqual(L("period.year"), "Jahr")
         XCTAssertEqual(L("trial.start.title", 7), "Tag 7")

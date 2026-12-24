@@ -19,30 +19,47 @@ struct GardenView: View {
     /// Nur für Bildschirmfotos (`-shotDetail YES`): öffnet die Pflanze mit eigenem Namen.
     @State private var shotSpecimen: Specimen?
     @MainActor private static var didOpenShot = false
+    @Environment(\.herbToday) private var today
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Haushalt im Profil geändert: Filter und Hinweise sofort neu zeichnen.
+    @AppStorage(Household.revisionKey) private var householdRevision = 0
 
     private var garden: [Specimen] {
         specimens.filter(\.inGarden).sorted {
-            (Watering.daysUntilDue(lastWatered: $0.lastWatered, everyDays: $0.waterEveryDays) ?? 999)
-                < (Watering.daysUntilDue(lastWatered: $1.lastWatered, everyDays: $1.waterEveryDays) ?? 999)
+            (Watering.daysUntilDue($0, now: today) ?? 999) < (Watering.daysUntilDue($1, now: today) ?? 999)
         }
     }
 
+    /// Der Filter wirkt nur, solange jemand im Haushalt lebt, für den Gift-Hinweise zählen (sonst ist auch der Schalter weg).
+    private var filters: Bool { householdRevision >= 0 && onlyRisky && Household.hasMembers }
+
     private var shown: [Specimen] {
         let base = register == "garden" ? garden : specimens
-        guard onlyRisky else { return base }
-        return base.filter { $0.analysis.map { Household.needsCaution($0.toxicity) } ?? false }
+        guard filters else { return base }
+        return base.filter { $0.analysis.map { Household.needsCaution($0.shownToxicity) } ?? false }
+    }
+
+    private var emptyText: String {
+        if filters && !(register == "garden" ? garden : specimens).isEmpty { return T("garden.filter.empty") }
+        return register == "garden" ? T("garden.empty") : T("herbar.empty")
+    }
+
+    /// Herbar: zwei Herbarblätter je Reihe (Blattkunde-D1), bei sehr großer Schrift eins.
+    private var herbarColumns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 14, alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 2)
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    HStack(alignment: .firstTextBaseline) {
+                    Adaptive(alignment: .firstTextBaseline, spacing: 8) {
                         Text(T("garden.title"))
-                            .font(HerbFont.name(32, relativeTo: .largeTitle))
+                            .font(HerbFont.name(32))
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                             .foregroundStyle(Herb.ink)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityAddTraits(.isHeader)
-                        Spacer()
                         Button { showsLight = true } label: {
                             Label(T("light.open"), systemImage: "sun.max")
                                 .font(HerbFont.text(14, weight: .medium))
@@ -54,31 +71,32 @@ struct GardenView: View {
                         ("herbar", T("garden.tab.herbar"), specimens.count)
                     ])
                     if register == "garden", !garden.isEmpty {
-                        Text(WaterSummary.sentence(for: garden))
-                            .font(.system(size: 22, weight: .semibold))
+                        Text(WaterSummary.sentence(for: garden, now: today))
+                            .font(HerbFont.scaled(22, weight: .semibold))
                             .foregroundStyle(Herb.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if remindersBlocked || shotHint {
                         NotificationsBlockedHint(onDismiss: { remindersBlocked = false; shotHint = false })
                     }
-                    if !Household.members.filter({ $0 != "none" }).isEmpty {
+                    if householdRevision >= 0, Household.hasMembers {
                         Toggle(T("garden.filter.risky"), isOn: $onlyRisky)
                             .font(HerbFont.text(14))
                             .tint(Herb.violet)
                     }
                     if shown.isEmpty {
                         Sheet(dashed: true) {
-                            Text(register == "garden" ? T("garden.empty") : T("herbar.empty"))
+                            Text(emptyText)
                                 .font(HerbFont.text(14))
                                 .foregroundStyle(Herb.mute)
-                            Button(action: onScan) { Label(T("start.scan"), systemImage: "camera") }
-                                .buttonStyle(OutlineButtonStyle())
-                                .padding(.top, 10)
+                            if !filters {
+                                Button(action: onScan) { Label(T("start.scan"), systemImage: "camera") }
+                                    .buttonStyle(OutlineButtonStyle())
+                                    .padding(.top, 10)
+                            }
                         }
                     } else if register == "herbar" {
-                        // Herbar: zwei Herbarblätter je Reihe (Blattkunde-D1).
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 14) {
+                        LazyVGrid(columns: herbarColumns, spacing: 14) {
                             ForEach(shown) { specimen in
                                 NavigationLink {
                                     SpecimenDetailView(specimen: specimen)
@@ -92,7 +110,7 @@ struct GardenView: View {
                         // Garten: jede Pflanze genau einmal, rechts ihre Woche (Blattkunde-D5).
                         // Heute-Spalte als helle Kapsel hinter allen Zeilen (Blattkunde-D7).
                         VStack(spacing: 0) {
-                            WeekHeader()
+                            if !typeSize.isAccessibilitySize { WeekHeader() }
                             ForEach(shown) { specimen in
                                 NavigationLink {
                                     SpecimenDetailView(specimen: specimen)
@@ -103,7 +121,7 @@ struct GardenView: View {
                                 HairLine()
                             }
                         }
-                        .background(alignment: .trailing) { TodayColumn() }
+                        .background(alignment: .trailing) { if !typeSize.isAccessibilitySize { TodayColumn() } }
                         WeekLegend()
                     }
                 }
@@ -146,10 +164,10 @@ struct NotificationsBlockedHint: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: "bell.slash")
-                    .font(.system(size: 15, weight: .medium))
+                    .font(HerbFont.scaled(15, weight: .medium))
                     .foregroundStyle(Herb.warn)
                 Text(T("notif.denied.title"))
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(HerbFont.scaled(15, weight: .semibold))
                     .foregroundStyle(Herb.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
@@ -158,22 +176,23 @@ struct NotificationsBlockedHint: View {
                         Image(systemName: "xmark")
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(Herb.mute)
-                            .frame(width: 28, height: 28)
+                            .frame(width: 44, height: 44)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("notif.denied.dismiss"))
                 }
             }
             Text(T("notif.denied.body", AppRecipe.displayName))
-                .font(.system(size: 14))
+                .font(HerbFont.scaled(14))
                 .foregroundStyle(Herb.mute)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             } label: {
                 Text(T("notif.denied.open"))
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(HerbFont.scaled(15, weight: .semibold))
                     .foregroundStyle(Herb.violet)
+                    .frame(minHeight: 44)
             }
             .buttonStyle(.plain)
             .padding(.top, 2)
@@ -192,7 +211,7 @@ struct RegisterTabs: View {
     let tabs: [(id: String, title: String, count: Int)]
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 0) {
+        Adaptive(alignment: .bottom, spacing: 0) {
             ForEach(tabs.indices, id: \.self) { index in
                 let tab = tabs[index]
                 let selected = tab.id == selection
@@ -211,35 +230,42 @@ struct RegisterTabs: View {
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
-            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 /// Kopfzeile der Wochenpunkte (Mo–So), rechtsbündig über den Spalten der Gartenzeilen.
 struct WeekHeader: View {
+    var isTrailing = true
+    @Environment(\.herbToday) private var now
+
     var body: some View {
-        let today = Calendar.current.startOfDay(for: .now)
+        let today = Calendar.current.startOfDay(for: now)
         HStack(spacing: 0) {
-            Spacer()
-            ForEach(Watering.weekDays(), id: \.self) { day in
+            if isTrailing { Spacer() }
+            ForEach(Watering.weekDays(now: now), id: \.self) { day in
                 Text(String(day.formatted(.dateTime.weekday(.narrow).locale(PlantLanguage.locale))))
-                    .font(.system(size: 11, weight: day == today ? .semibold : .regular))
+                    .font(HerbFont.scaled(11, weight: day == today ? .semibold : .regular))
                     .foregroundStyle(day == today ? Herb.violet : Herb.mute)
                     .frame(width: GardenRow.dayWidth)
             }
         }
         .accessibilityHidden(true)
+        // Die Buchstaben stehen in 18 pt breiten Spalten.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .padding(.vertical, 6)
     }
 }
 
 /// Helle Kapsel hinter der Heute-Spalte aller Zeilen (Blattkunde-D7).
 struct TodayColumn: View {
+    @Environment(\.herbToday) private var now
+
     var body: some View {
-        let today = Calendar.current.startOfDay(for: .now)
+        let today = Calendar.current.startOfDay(for: now)
         HStack(spacing: 0) {
-            ForEach(Watering.weekDays(), id: \.self) { day in
+            ForEach(Watering.weekDays(now: now), id: \.self) { day in
                 if day == today {
                     Capsule().fill(Herb.ochre).frame(width: GardenRow.dayWidth - 2)
                         .frame(width: GardenRow.dayWidth)
@@ -256,52 +282,70 @@ struct TodayColumn: View {
 /// Zeichen des Wochenstreifens: gegossen (Punkt), gießen (Tropfen), düngen (Blatt).
 struct WeekLegend: View {
     var body: some View {
-        HStack(spacing: 16) {
+        Adaptive(spacing: 16) {
             HStack(spacing: 5) { Circle().fill(Herb.water).frame(width: 6, height: 6); Text(T("week.legend.watered")) }
             HStack(spacing: 5) { Image(systemName: "drop.fill").foregroundStyle(Herb.water); Text(T("week.legend.due")) }
             HStack(spacing: 5) { Image(systemName: "leaf.fill").foregroundStyle(Herb.violet); Text(T("week.legend.fertilize")) }
-            Spacer(minLength: 0)
         }
-        .font(.system(size: 12))
+        .font(HerbFont.scaled(12))
         .foregroundStyle(Herb.mute)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 2)
         .accessibilityElement(children: .combine)
     }
 }
 
 /// Gartenzeile: Foto, Name, nächster Gießtag; rechts sieben Tage (Mo–So): gegossen = Punkt, fällig = Tropfen, Düngen = Blatt.
+/// Bei sehr großer Schrift steht die Woche mit eigenen Tagesbuchstaben unter dem Namen.
 struct GardenRow: View {
     static let dayWidth: CGFloat = 18
     let specimen: Specimen
+    @Environment(\.herbToday) private var today
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let week = Watering.weekMarks(for: specimen)
-        HStack(alignment: .center, spacing: 12) {
-            SpecimenThumb(photo: specimen.photo, size: 52)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(specimen.displayName)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(Herb.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                Text(Watering.dueLabel(lastWatered: specimen.lastWatered, everyDays: specimen.waterEveryDays))
-                    .font(.system(size: 14))
-                    .foregroundStyle(Herb.mute)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 4)
-            HStack(spacing: 0) {
-                ForEach(week.indices, id: \.self) { index in
-                    DayMarkView(mark: week[index])
-                        .frame(width: Self.dayWidth, height: 24)
+        let due = Watering.dueLabel(for: specimen, now: today)
+        Adaptive(spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
+                SpecimenThumb(photo: specimen.photo, size: 52)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(specimen.displayName)
+                        .font(HerbFont.scaled(17, weight: .semibold))
+                        .foregroundStyle(Herb.ink)
+                        .lineLimit(2)
+                    Text(due)
+                        .font(HerbFont.text(14))
+                        .foregroundStyle(Herb.mute)
+                        .lineLimit(2)
                 }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 0) {
+                    WeekHeader(isTrailing: false)
+                    strip
+                }
+                .fixedSize()
+            } else {
+                strip
             }
         }
         .padding(.vertical, 10)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("week.a11y", specimen.displayName, Watering.dueLabel(lastWatered: specimen.lastWatered, everyDays: specimen.waterEveryDays)))
+        .accessibilityLabel(T("week.a11y", specimen.displayName, due))
         .accessibilityAddTraits(.isButton)
+    }
+
+    private var strip: some View {
+        let week = Watering.weekMarks(for: specimen, now: today)
+        return HStack(spacing: 0) {
+            ForEach(week.indices, id: \.self) { index in
+                DayMarkView(mark: week[index])
+                    .frame(width: Self.dayWidth, height: 24)
+            }
+        }
     }
 }
 
@@ -334,15 +378,15 @@ enum WaterSummary {
         let today = calendar.startOfDay(for: now)
         // Jede Pflanze zählt nur an ihrem nächsten Gießtag; überfällige zählen für heute.
         let dueDays: [Date] = plants.compactMap { plant in
-            guard let due = Watering.nextDue(lastWatered: plant.lastWatered, everyDays: plant.waterEveryDays) else { return nil }
+            guard let due = Watering.nextDue(lastWatered: plant.waterAnchor, everyDays: plant.waterEveryDays) else { return nil }
             return max(calendar.startOfDay(for: due), today)
         }
         for day in Watering.weekDays(now: now) where day >= today {
             let count = dueDays.filter { $0 == day }.count
             guard count > 0 else { continue }
-            if day == today { return T(count == 1 ? "garden.summary.today.one" : "garden.summary.today", count) }
+            if day == today { return TN("garden.summary.today", count, count) }
             let name = day.formatted(.dateTime.weekday(.wide).locale(PlantLanguage.locale))
-            return T(count == 1 ? "garden.summary.day.one" : "garden.summary.day", name, count)
+            return TN("garden.summary.day", count, name, count)
         }
         return T("garden.summary.none")
     }
@@ -355,6 +399,11 @@ struct SpecimenDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var confirmDelete = false
     @State private var showsLight = false
+    @Environment(\.herbToday) private var today
+    /// Etikett als Bild zum Teilen; wird nur neu gezeichnet, wenn sich Name oder Sprache ändert.
+    @State private var labelImage: UIImage?
+    @State private var showsAllHistory = false
+    @State private var deleted = false
     /// Kurze Bestätigung nach dem Abhaken (Blattkunde-D16): „Gegossen ✓“ bzw. „Gedüngt ✓“.
     @State private var confirmed: CareEvent.Kind?
 
@@ -371,7 +420,7 @@ struct SpecimenDetailView: View {
             VStack(alignment: .leading, spacing: 16) {
                 SpecimenLabelCard(specimen: specimen)
                 if let analysis = specimen.analysis {
-                    ToxicBand(toxicity: analysis.toxicity)
+                    ToxicBand(toxicity: analysis.shownToxicity, withholdsSafe: analysis.withholdsSafe)
                     nameBlock
                     if specimen.inGarden { waterBlock }
                     careBlock(analysis.care)
@@ -381,17 +430,20 @@ struct SpecimenDetailView: View {
                     Label(T("light.open.plant"), systemImage: "sun.max")
                 }
                 .buttonStyle(OutlineButtonStyle())
-                ShareLink(item: labelImage, preview: SharePreview(specimen.displayName, image: labelImage)) {
-                    Label(T("detail.share"), systemImage: "square.and.arrow.up")
+                if let labelImage {
+                    let image = Image(uiImage: labelImage)
+                    ShareLink(item: image, preview: SharePreview(specimen.displayName, image: image)) {
+                        Label(T("detail.share"), systemImage: "square.and.arrow.up")
+                    }
+                    .buttonStyle(OutlineButtonStyle())
                 }
-                .buttonStyle(OutlineButtonStyle())
                 Button {
-                    specimen.inGarden.toggle()
-                    if specimen.inGarden && specimen.lastWatered == nil { Watering.markWatered(specimen) }
-                    try? context.save()
+                    specimen.setInGarden(!specimen.inGarden)
+                    save()
+                    let asks = specimen.inGarden
                     Task {
-                        if specimen.inGarden { await Watering.offerRemindersIfNeeded() }
-                        await Watering.schedule(for: specimen)
+                        if asks { await Watering.offerRemindersIfNeeded() }
+                        await Watering.scheduleAll(context: context)
                     }
                 } label: {
                     Label(specimen.inGarden ? T("detail.remove.garden") : T("detail.add.garden"),
@@ -399,20 +451,30 @@ struct SpecimenDetailView: View {
                 }
                 .buttonStyle(OutlineButtonStyle())
                 Button(role: .destructive) { confirmDelete = true } label: {
-                    Text(T("detail.delete")).font(HerbFont.text(14)).frame(maxWidth: .infinity)
+                    Text(T("detail.delete")).font(HerbFont.text(14)).frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .confirmationDialog(T("detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
                     Button(T("detail.delete"), role: .destructive) {
-                        Reminders.cancel(Watering.reminderIDs(specimen.number))
-                        context.delete(specimen)
-                        try? context.save()
+                        // Erst die Seite schließen, dann löschen: Auf der Seite darf kein gelöschter Beleg mehr stehen.
+                        deleted = true
                         dismiss()
+                        let store = context
+                        let item = specimen
+                        Task { @MainActor in
+                            try? await Task.sleep(for: .milliseconds(450))
+                            store.delete(item)
+                            try? store.save()
+                            await Watering.scheduleAll(context: store)
+                        }
                     }
                 }
             }
             .padding(20)
         }
         .herbSheet()
+        .onAppear(perform: renderLabel)
+        .onChange(of: specimen.displayName) { _, _ in renderLabel() }
+        .onDisappear { if !deleted { save() } }
         .sheet(isPresented: $showsLight) { LightMeterView(target: specimen.analysis?.care.lightLevel ?? -1, plantName: specimen.displayName) }
     }
 
@@ -421,7 +483,7 @@ struct SpecimenDetailView: View {
         Sheet {
             FieldLabel(T("detail.name"), color: Herb.ink)
             TextField(specimen.analysis?.commonName ?? "", text: $specimen.nickname)
-                .font(.system(size: 16))
+                .font(HerbFont.scaled(16))
                 .textInputAutocapitalization(.sentences)
                 .submitLabel(.done)
                 .onSubmit { save() }
@@ -430,37 +492,60 @@ struct SpecimenDetailView: View {
             HairLine().padding(.vertical, 8)
             FieldLabel(T("detail.place"), color: Herb.ink)
             TextField(T("detail.place.hint"), text: $specimen.place)
-                .font(.system(size: 16))
+                .font(HerbFont.scaled(16))
                 .submitLabel(.done)
                 .onSubmit { save() }
                 .padding(.top, 4)
         }
-        .onDisappear { save() }
     }
 
     private func save() {
         try? context.save()
-        Task { await Watering.schedule(for: specimen) }
+        Task { await Watering.scheduleAll(context: context) }
     }
 
-    /// Pflegeverlauf: die letzten Gieß- und Düngetage (Blattkunde-P7), bleibt nach Neustart erhalten.
+    /// Pflegeverlauf (Blattkunde-P7): bleibt nach Neustart erhalten. Jeder Eintrag lässt sich entfernen, falls er falsch abgehakt wurde.
     private var historyBlock: some View {
-        Sheet {
+        let log = specimen.careLog
+        return Sheet {
             FieldLabel(T("detail.history"), color: Herb.ink)
-            ForEach(specimen.careLog.prefix(6)) { event in
+            ForEach(showsAllHistory ? log : Array(log.prefix(6))) { event in
                 HStack(spacing: 10) {
                     Image(systemName: event.kind == .water ? "drop.fill" : "leaf.fill")
                         .font(.system(size: 13))
                         .foregroundStyle(event.kind == .water ? Herb.water : Herb.violet)
                         .frame(width: 18)
-                    Text(event.kind == .water ? T("history.water") : T("history.fertilize"))
-                        .font(.system(size: 15)).foregroundStyle(Herb.ink)
-                    Spacer()
-                    Text(event.date.formatted(.dateTime.day().month(.abbreviated).locale(PlantLanguage.locale)))
-                        .font(.system(size: 14)).foregroundStyle(Herb.mute)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(event.kind == .water ? T("history.water") : T("history.fertilize"))
+                            .font(HerbFont.text(15)).foregroundStyle(Herb.ink)
+                        Text(event.date.formatted(.dateTime.day().month(.abbreviated).locale(PlantLanguage.locale)))
+                            .font(HerbFont.text(13)).foregroundStyle(Herb.mute)
+                    }
+                    Spacer(minLength: 0)
+                    Button {
+                        Watering.remove(event, from: specimen)
+                        save()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(Herb.mute)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("history.remove"))
                 }
-                .padding(.top, 8)
-                .accessibilityElement(children: .combine)
+                .padding(.top, 2)
+            }
+            if log.count > 6 && !showsAllHistory {
+                Button { showsAllHistory = true } label: {
+                    Text(T("history.all", log.count))
+                        .font(HerbFont.scaled(14, weight: .medium))
+                        .foregroundStyle(Herb.violet)
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
             }
         }
     }
@@ -468,7 +553,7 @@ struct SpecimenDetailView: View {
     private var waterBlock: some View {
         Sheet {
             FieldLabel(T("detail.water"), color: Herb.ink)
-            Text(T("detail.water.next", Watering.dueLabel(lastWatered: specimen.lastWatered, everyDays: specimen.waterEveryDays)))
+            Text(specimen.waterEveryDays > 0 ? T("detail.water.next", Watering.dueLabel(for: specimen, now: today)) : T("water.noplan"))
                 .font(HerbFont.text(16, weight: .bold))
                 .foregroundStyle(Herb.ink)
                 .padding(.top, 4)
@@ -485,9 +570,10 @@ struct SpecimenDetailView: View {
             .padding(.top, 10)
             .accessibilityIdentifier("detail.watered")
             // Neuer Abstand plant die Erinnerung sofort neu (Blattkunde-P4).
-            Stepper(value: Binding(get: { max(specimen.waterEveryDays, 1) }, set: { specimen.waterEveryDaysOverride = $0; save() }),
-                    in: 1...60) {
-                Text(T("care.every", max(specimen.waterEveryDays, 1)))
+            // 0 = kein Gießplan (z. B. draußen im Beet); gespeichert als -1, damit der Vorschlag der KI nicht zurückkommt.
+            Stepper(value: Binding(get: { specimen.waterEveryDays }, set: { specimen.waterEveryDaysOverride = $0 == 0 ? -1 : $0; save() }),
+                    in: 0...60) {
+                Text(specimen.waterEveryDays > 0 ? TN("care.every", specimen.waterEveryDays, specimen.waterEveryDays) : T("water.noplan"))
                     .font(HerbFont.text(14))
                     .foregroundStyle(Herb.ink)
             }
@@ -497,8 +583,7 @@ struct SpecimenDetailView: View {
             VStack(alignment: .leading, spacing: 2) {
                 FieldLabel(T("detail.fertilize"))
                 // Ohne Düngebedarf nie „fällig“ (Blattkunde-P7).
-                Text(Watering.fertilizeLabel(lastFertilized: specimen.lastFertilized, createdAt: specimen.createdAt,
-                                             everyDays: specimen.fertilizeEveryDays))
+                Text(Watering.fertilizeLabel(for: specimen, now: today))
                     .font(HerbFont.text(15, weight: .bold))
                     .foregroundStyle(Herb.ink)
             }
@@ -516,21 +601,15 @@ struct SpecimenDetailView: View {
                 .padding(.top, 10)
                 .accessibilityIdentifier("detail.fertilized")
             }
-            // Eigener Abstand; ohne Vorschlag der KI beginnt er bei „kein Dünger“ (0).
-            Stepper(value: Binding(get: { max(specimen.fertilizeEveryDays, fertilizeRange.lowerBound) },
-                                   set: { specimen.fertilizeEveryDaysOverride = $0; save() }),
-                    in: fertilizeRange, step: 7) {
-                Text(specimen.fertilizeEveryDays > 0 ? T("care.every", specimen.fertilizeEveryDays) : T("fertilize.own"))
+            // Eigener Abstand in Wochen-Schritten; 0 = kein Dünger.
+            Stepper(value: Binding(get: { specimen.fertilizeEveryDays }, set: { specimen.fertilizeEveryDaysOverride = $0 == 0 ? -1 : $0; save() }),
+                    in: 0...126, step: 7) {
+                Text(specimen.fertilizeEveryDays > 0 ? TN("care.every", specimen.fertilizeEveryDays, specimen.fertilizeEveryDays) : T("fertilize.own"))
                     .font(HerbFont.text(14))
                     .foregroundStyle(Herb.ink)
             }
             .padding(.top, 8)
         }
-    }
-
-    /// Mit Vorschlag der KI: 7–120 Tage; ohne: ab 0 (= kein Dünger), damit nichts Falsches „fällig“ wird.
-    private var fertilizeRange: ClosedRange<Int> {
-        (specimen.analysis?.care.fertilizeEveryDays ?? 0) > 0 ? 7...120 : 0...120
     }
 
     private func careBlock(_ care: Care) -> some View {
@@ -542,17 +621,23 @@ struct SpecimenDetailView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     FieldLabel(item.0)
                     Text(item.1).font(HerbFont.text(15)).foregroundStyle(Herb.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
     }
 
-    /// Etikett als Bild zum Teilen oder Drucken (ganz auf dem Gerät gerendert).
-    @MainActor private var labelImage: Image {
-        let renderer = ImageRenderer(content: SpecimenLabelCard(specimen: specimen).frame(width: 360).padding(16).background(Herb.sheet))
+    /// Etikett zum Teilen oder Drucken, immer hell und in normaler Schriftgröße (ganz auf dem Gerät gezeichnet).
+    @MainActor private func renderLabel() {
+        let label = SpecimenLabelCard(specimen: specimen)
+            .frame(width: 360)
+            .padding(16)
+            .background(Herb.sheet)
+            .environment(\.colorScheme, .light)
+            .dynamicTypeSize(.large)
+        let renderer = ImageRenderer(content: label)
         renderer.scale = 3
-        if let image = renderer.uiImage { return Image(uiImage: image) }
-        return Image(systemName: "leaf")
+        labelImage = renderer.uiImage
     }
 }
 
@@ -562,7 +647,7 @@ struct SpecimenLabelCard: View {
 
     var body: some View {
         Sheet {
-            HStack(alignment: .top, spacing: 14) {
+            Adaptive(alignment: .top, spacing: 14) {
                 SpecimenThumb(photo: specimen.photo, size: 120)
                     .tapedCorners()
                 VStack(alignment: .leading, spacing: 4) {

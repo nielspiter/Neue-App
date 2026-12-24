@@ -12,3 +12,5 @@ Alle aus Wikimedia Commons, gemeinfrei (CC0 / Public Domain), geholt mit scripts
 | herbar-0.jpg | File:Norway Maple sapling.jpg | CC0 | https://commons.wikimedia.org/wiki/File:Norway_Maple_sapling.jpg |
 | herbar-1.jpg | File:Sage hills flowers spring.jpg | Public domain | https://commons.wikimedia.org/wiki/File:Sage_hills_flowers_spring.jpg |
 | doctor-0.jpg | File:Monstera deliciosa A.jpg | Public domain | https://commons.wikimedia.org/wiki/File:Monstera_deliciosa_A.jpg |
+
+herbar-1.jpg zeigt trotz des Dateinamens (Ort „Sage Hills“) eine Lupine; so heißt sie auch im Beispiel-Herbar.

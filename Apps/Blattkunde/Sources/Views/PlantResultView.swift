@@ -8,7 +8,13 @@ struct PlantResultView: View {
     let image: UIImage
     let analysis: PlantID
     let isDemo: Bool
+    /// Hinweis ganz oben, z. B. wenn ein ergänztes Foto kein neues Ergebnis gebracht hat.
+    var note: String?
+    /// „Foto ergänzen“: bekommt das neue Foto; `nil`, wenn das hier nicht (mehr) geht.
+    let onAddPhoto: ((UIImage) -> Void)?
     let onRetake: () -> Void
+    /// Das Ergebnis ist auf dem Bildschirm.
+    var onShown: () -> Void = {}
     /// Ziel-Reiter nach dem Speichern (nil = nur schließen).
     let onDone: (String?) -> Void
 
@@ -18,8 +24,13 @@ struct PlantResultView: View {
     @Query private var specimens: [Specimen]
     @Query private var cases: [DoctorCase]
     @State private var showCare = false
+    @State private var showsCamera = false
+    @State private var addedPhoto: UIImage?
+    /// Vergebene Belegnummer nach dem Speichern: Ein zweites Tippen legt keinen zweiten Beleg an.
+    @State private var savedNumber: Int?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var nextNumber: Int { Ledger.nextNumber(existing: specimens.map(\.number)) }
+    private var nextNumber: Int { savedNumber ?? Ledger.nextNumber(existing: specimens.map(\.number)) }
 
     /// Höhe des weichen Übergangs über dem Knopfblock (`bottomBarBackground`).
     static let fadeHeight: CGFloat = 28
@@ -32,7 +43,13 @@ struct PlantResultView: View {
                 // Der Kopf füllt die erste Bildschirmseite (Blattkunde-D14): Die nächste Karte beginnt erst unter dem Knopfblock,
                 // statt halb darunter zu liegen. Ist der Kopf höher (große Schrift), läuft er einfach weiter.
                 VStack(alignment: .leading, spacing: 16) {
-                    ToxicBand(toxicity: analysis.toxicity)
+                    if let note {
+                        Text(note)
+                            .font(HerbFont.text(14))
+                            .foregroundStyle(Herb.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    ToxicBand(toxicity: analysis.shownToxicity, withholdsSafe: analysis.withholdsSafe)
                     photo
                     nameBlock
                     features
@@ -48,7 +65,7 @@ struct PlantResultView: View {
                         .foregroundStyle(Herb.mute)
                 }
                 Text(T("result.disclaimer"))
-                    .font(HerbFont.text(12, relativeTo: .caption))
+                    .font(HerbFont.text(12))
                     .foregroundStyle(Herb.mute)
             }
             .padding(.horizontal, 20)
@@ -60,6 +77,19 @@ struct PlantResultView: View {
         }
         .safeAreaInset(edge: .bottom) { actions }
         .herbSheet()
+        .onAppear(perform: onShown)
+        .fullScreenCover(isPresented: $showsCamera, onDismiss: {
+            // Erst nach dem Schließen der Kamera weiter: Die neue Auswertung ersetzt diese Seite.
+            guard let photo = addedPhoto else { return }
+            addedPhoto = nil
+            onAddPhoto?(photo)
+        }) {
+            PhotoCapture { image in
+                addedPhoto = image
+                showsCamera = false
+            }
+            .ignoresSafeArea()
+        }
     }
 
     // MARK: Foto mit Merkmalen
@@ -99,8 +129,8 @@ struct PlantResultView: View {
                 ForEach(Array(analysis.features.enumerated()), id: \.offset) { index, feature in
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text("\(index + 1)")
-                            .font(HerbFont.mono(11, bold: true))
-                            .foregroundStyle(.white)
+                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            .foregroundStyle(Herb.onNight)
                             .frame(width: 22, height: 22)
                             .background(Circle().fill(Herb.violet))
                         Text(feature)
@@ -117,13 +147,14 @@ struct PlantResultView: View {
     }
 
     private var nameBlock: some View {
-        HStack(alignment: .bottom, spacing: 12) {
+        Adaptive(alignment: .bottom, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("label.number.full", Ledger.format(nextNumber), Date.now.formatted(.dateTime.day().month(.twoDigits).year().locale(PlantLanguage.locale))))
                     .font(HerbFont.mono(11))
                     .foregroundStyle(Herb.violet)
                 Text(analysis.commonName)
-                    .font(HerbFont.name(30, relativeTo: .largeTitle))
+                    .font(HerbFont.name(30))
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .foregroundStyle(Herb.ink)
                     .accessibilityAddTraits(.isHeader)
                 Text(analysis.botanicalName)
@@ -135,8 +166,8 @@ struct PlantResultView: View {
                         .foregroundStyle(Herb.mute)
                 }
             }
-            Spacer(minLength: 8)
-            ConfidenceBars(level: analysis.confidenceLevel).frame(width: 110)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            ConfidenceBars(level: analysis.confidenceLevel).frame(width: typeSize.isAccessibilitySize ? 220 : 110)
         }
     }
 
@@ -148,12 +179,12 @@ struct PlantResultView: View {
                 .font(HerbFont.text(16, weight: .semibold))
                 .foregroundStyle(Herb.ink)
                 .padding(.top, 4)
-            Text(T("more.body"))
+            Text(onAddPhoto == nil ? T("more.body") : T("more.add.body"))
                 .font(HerbFont.text(14))
                 .foregroundStyle(Herb.mute)
                 .padding(.top, 2)
-            Button(action: onRetake) {
-                Label(T("more.button"), systemImage: "camera")
+            Button { if onAddPhoto == nil { onRetake() } else { showsCamera = true } } label: {
+                Label(onAddPhoto == nil ? T("more.button") : T("more.add.button"), systemImage: "camera")
             }
             .buttonStyle(OutlineButtonStyle())
             .padding(.top, 10)
@@ -165,7 +196,7 @@ struct PlantResultView: View {
             FieldLabel(T("result.lookalike"), color: Herb.ink)
             ForEach(analysis.lookalikes, id: \.self) { item in
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Adaptive(alignment: .firstTextBaseline, spacing: 6) {
                         Text(item.commonName).font(HerbFont.text(15, weight: .bold))
                         Text(item.botanicalName).font(HerbFont.botanical(14)).foregroundStyle(Herb.mute)
                     }
@@ -179,19 +210,16 @@ struct PlantResultView: View {
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Herb.line, lineWidth: 1))
     }
 
-    /// Kurzzeile Gießen · Licht · Temperatur (immer gratis).
+    /// Kurz untereinander: Gießen, Licht, Temperatur (immer gratis).
     private var careRow: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 14) { careItems }
-            VStack(alignment: .leading, spacing: 6) { careItems }
-        }
+        VStack(alignment: .leading, spacing: 6) { careItems }
         .font(HerbFont.text(14))
         .foregroundStyle(Herb.ink)
     }
 
     @ViewBuilder private var careItems: some View {
         if analysis.care.waterEveryDays > 0 {
-            Label(T("care.every", analysis.care.waterEveryDays), systemImage: "drop")
+            Label(TN("care.every", analysis.care.waterEveryDays, analysis.care.waterEveryDays), systemImage: "drop")
         }
         if !analysis.care.light.isEmpty { Label(analysis.care.light, systemImage: "sun.max") }
         if !analysis.care.temperature.isEmpty { Label(analysis.care.temperature, systemImage: "thermometer.medium") }
@@ -234,9 +262,9 @@ struct PlantResultView: View {
             .buttonStyle(BlockButtonStyle())
             Button { save(inGarden: false) } label: {
                 Text(T("result.herbar"))
-                    .font(.system(size: 15, weight: .medium))
+                    .font(HerbFont.scaled(15, weight: .medium))
                     .foregroundStyle(Herb.violet)
-                    .frame(maxWidth: .infinity, minHeight: 36)
+                    .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.plain)
         }
@@ -247,18 +275,22 @@ struct PlantResultView: View {
     }
 
     private func save(inGarden: Bool) {
-        let specimen = Specimen(number: nextNumber, analysis: analysis, photo: PhotoStore.jpeg(image), inGarden: inGarden)
+        guard savedNumber == nil else { return }
+        let number = nextNumber
+        savedNumber = number
+        let specimen = Specimen(number: number, analysis: analysis, photo: PhotoStore.jpeg(image), inGarden: inGarden)
         context.insert(specimen)
         try? context.save()
         Achievements.evaluate(specimens: specimens + [specimen], cases: cases, badges: badges)
         core.notePositiveMoment()
         Task {
             if inGarden { await Watering.offerRemindersIfNeeded() }
-            await Watering.schedule(for: specimen)
+            await Watering.scheduleAll(context: context)
         }
         onDone(inGarden ? "garden" : "start")
     }
 
+    /// Beim Namen genannt wird nur, was die KI verlangt hat; ohne Angabe hilft die ganze Pflanze.
     private func partName(_ part: String) -> String {
         switch part {
         case "flower": return T("part.flower")
@@ -278,8 +310,9 @@ struct DemoMark: View {
     var body: some View {
         if onPhoto {
             Text(T("demo.pill"))
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(Herb.violet)
+                .font(HerbFont.scaled(12, weight: .semibold))
+                // Die Marke ist auch im Dunkeln weiß, darum hier immer das dunkle Grün.
+                .foregroundStyle(Color(hex: 0x12805C))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 4)
                 .background(Capsule().fill(Color.white.opacity(0.92)))

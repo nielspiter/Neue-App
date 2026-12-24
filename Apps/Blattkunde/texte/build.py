@@ -7,9 +7,14 @@ sys.path.insert(0, str(HERE))
 from de_en import T  # noqa: E402
 
 CAMERA = {
-    "de": "Sepalio fotografiert die Pflanze, um sie zu bestimmen und Pflege, Giftigkeit und Krankheiten einzuschätzen.",
-    "en": "Sepalio photographs the plant to identify it and assess care, toxicity and diseases.",
+    "de": "Sepalio fotografiert die Pflanze, um sie zu bestimmen und Pflege, Giftigkeit und Krankheiten einzuschätzen. Der Lichtmesser schätzt mit der Kamera, wie hell der Platz ist.",
+    "en": "Sepalio photographs the plant to identify it and assess care, toxicity and diseases. The light meter uses the camera to estimate how bright a spot is.",
 }
+
+# Nur Polnisch hat eine eigene Form für 2–4; überall sonst gilt die gewöhnliche Mehrzahl.
+FEW = ["garden.summary.today", "garden.summary.day"]
+for key in FEW:
+    T[key + ".few"] = T[key]
 
 def esc(s):
     return s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
@@ -27,6 +32,8 @@ for f in sorted(HERE.glob("*.json")):
     data = json.loads(f.read_text(encoding="utf-8"))
     lang = f.stem
     camera = data.pop("NSCameraUsageDescription", CAMERA["en"])
+    for key in FEW:
+        data.setdefault(key + ".few", data[key])
     missing = set(T) - set(data)
     if missing:
         sys.exit(f"{f.name}: fehlen {sorted(missing)[:10]} …")

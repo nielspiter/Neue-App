@@ -4,7 +4,8 @@ import Foundation
 /// Lichtmesser (Soll P7): schätzt die Helligkeit am Standort aus der Belichtung der Rückkamera. Läuft ganz auf dem Gerät, kein Bild wird gespeichert.
 enum LightMath {
     /// Lux-Schätzung aus Blende, Belichtungszeit (Sekunden) und ISO der automatischen Belichtung.
-    /// EV100 = log2(N²/t) + log2(100/ISO); Beleuchtungsstärke ≈ 2,5 · 2^EV100 (übliche Kalibrierung, grober Schätzwert).
+    /// EV100 = log2(N²/t) + log2(100/ISO); Beleuchtungsstärke ≈ 2,5 · 2^EV100. Das gilt für eine Fläche, die etwa ein Fünftel des
+    /// Lichts zurückwirft. Darum zeigt die Kamera auf Pflanze und Erde (nicht ins Fenster, sonst wird der Wert viel zu hoch).
     static func lux(aperture: Double, seconds: Double, iso: Double) -> Double {
         guard aperture > 0, seconds > 0, iso > 0 else { return 0 }
         let ev100 = log2(aperture * aperture / seconds) + log2(100 / iso)
@@ -22,7 +23,6 @@ enum LightMath {
         }
     }
 
-    /// Gerundet für die Anzeige (keine Scheingenauigkeit).
     /// Passt der Platz zur Pflanze? (Blattkunde-P8) Bedarf 0–4 von der KI; eine Stufe heller ist noch gut.
     /// -1 = zu dunkel, 0 = passt, 1 = zu hell, nil = Bedarf unbekannt.
     static func fits(level: Int, target: Int) -> Int? {
@@ -32,6 +32,7 @@ enum LightMath {
         return 0
     }
 
+    /// Gerundet für die Anzeige (keine Scheingenauigkeit).
     static func rounded(_ lux: Double) -> Int {
         switch lux {
         case ..<100: return Int((lux / 10).rounded()) * 10

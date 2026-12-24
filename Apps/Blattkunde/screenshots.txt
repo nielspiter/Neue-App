@@ -7,10 +7,12 @@
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 4-doktor-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -doctorShot YES
+5-fall -shotStage 2 -seedDemo YES -startTab doctor -shotCase YES
 5-doktor -shotStage 2 -seedDemo YES -startTab doctor
 5-garten -shotStage 2 -seedDemo YES -startTab garden
 5-herbar -shotStage 2 -seedDemo YES -startTab garden -gardenRegister herbar
 5-garten-mitteilungen-verboten -shotStage 2 -seedDemo YES -startTab garden -shotNotifDenied YES
+6-abo -shotStage 2 -seedDemo YES -startTab profile -shotScrollTo subscription
 6-profil -shotStage 2 -seedDemo YES -startTab profile
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 7-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
@@ -18,9 +20,34 @@
 9-start-kuehlbogen -shotStage 2 -seedDemo YES -grundstil kuehlbogen
 9-garten-haarlinie -shotStage 2 -seedDemo YES -startTab garden -grundstil haarlinie
 9-garten-kuehlbogen -shotStage 2 -seedDemo YES -startTab garden -grundstil kuehlbogen
+# Beim Sprachwechsel legt die App den Beispielgarten in der neuen Sprache neu an. Zwei Fremdsprachen: Polnisch (lange Wörter, eigene Mehrzahl) und Französisch.
+pl-1-begruessung -shotStage 0 -AppleLanguages (pl) -AppleLocale pl_PL
+pl-3-start -shotStage 2 -seedDemo YES -AppleLanguages (pl) -AppleLocale pl_PL
+pl-5-garten -shotStage 2 -seedDemo YES -startTab garden -AppleLanguages (pl) -AppleLocale pl_PL
+pl-6-profil -shotStage 2 -seedDemo YES -startTab profile -AppleLanguages (pl) -AppleLocale pl_PL
+fr-1-haushalt -shotStage 0 -shotQuestion 1 -AppleLanguages (fr) -AppleLocale fr_FR
+fr-3-start -shotStage 2 -seedDemo YES -AppleLanguages (fr) -AppleLocale fr_FR
+fr-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -AppleLanguages (fr) -AppleLocale fr_FR
+fr-5-doktor -shotStage 2 -seedDemo YES -startTab doctor -AppleLanguages (fr) -AppleLocale fr_FR
+# Größte Schrift (die App deckelt bei accessibility3).
+gross-1-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-1-haushalt -shotStage 0 -shotQuestion 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-3-start -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-4-doktor-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -doctorShot YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-5-garten -shotStage 2 -seedDemo YES -startTab garden -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-5-herbar -shotStage 2 -seedDemo YES -startTab garden -gardenRegister herbar -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-5-doktor -shotStage 2 -seedDemo YES -startTab doctor -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-5-fall -shotStage 2 -seedDemo YES -startTab doctor -shotCase YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-6-profil -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 8-start-dunkel -shotStage 2 -seedDemo YES
+8-begruessung-dunkel -shotStage 0
+8-garten-dunkel -shotStage 2 -seedDemo YES -startTab garden
+8-profil-dunkel -shotStage 2 -seedDemo YES -startTab profile
 8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
 # Zuletzt: setzt einen eigenen Namen (bleibt gespeichert), darum nach allen Garten-Bildern.
 light
 5-detail-eigener-name -shotStage 2 -seedDemo YES -startTab garden -shotDetail YES
+gross-5-detail -shotStage 2 -seedDemo YES -startTab garden -shotDetail YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

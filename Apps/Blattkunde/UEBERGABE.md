@@ -1,5 +1,12 @@
 # Übergabe Blattkunde (Pflanzen bestimmen, Projekt-id „pflanzen“)
 
+## Stand 24.12.2026 – Abschlussprüfung (nicht gebaut, keine Fotos: kein Mac in der Arbeitsumgebung)
+- Lauf-3-Rest: D13 (Mitteilung zum Gratis-Test ehrlich), P2, P6, D3, D9, D10 über den neuen Kern (Einzelheiten APP.md). D15 bis D17 waren schon erledigt.
+- Neu gefunden und behoben: „ungiftig“ nur bei sicherer Bestimmung; „In meinen Garten“ trägt kein Gießen mehr ein; eine Sammel-Mitteilung am Tag
+  (Kennungen `pflanzen.day.0–39`); Tageswechsel (`herbToday`); Rückgängig und Einträge entfernen; Winterpause beim Düngen; alle Kontrollfotos bleiben;
+  Fälle löschen und wieder öffnen; Einstellungen beim Löschen; Schrift wächst mit (`HerbFont.scaled`, bis `accessibility3`); Einzahl/Mehrzahl (`TN`).
+- Zu prüfen: Profil-Foto (war seit Lauf 3 weiß, letzter Umbau nie fotografiert), Begrüßung mit Herbarblatt, größte Schrift.
+
 ## Stand 22.12.2026 (Zugang 2) – Prüfung nach koordination/pruefung-apps/ABLAUF.md (Zeile 23)
 - Funktionsbericht (frischer Unter-Agent): koordination/pruefung-apps/Blattkunde.md, Design: design/Blattkunde.md (cznay1).
 - Umgesetzt in Commit ea2b3a68: P1 Gift-Hinweis (Raster immer, Haushalt zuerst, „unbekannt“ zählt als Vorsicht), P2 ehrlicher Text „Neu aufnehmen“ (Kern-Wunsch in APP.md),

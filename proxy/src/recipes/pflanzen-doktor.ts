@@ -1,7 +1,7 @@
 import { arr, bool, int, languageName, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
 
 /**
- * Pflanzen-Doktor (App „Specimo“): 1–4 Fotos einer kranken Pflanze → das eine, das jetzt hilft, bis zu 3 Ursachen mit
+ * Pflanzen-Doktor (App „Sepalio“): 1–4 Fotos einer kranken Pflanze → das eine, das jetzt hilft, bis zu 3 Ursachen mit
  * Wahrscheinlichkeit und Prüfhinweis, Schritte, Tage bis zur Nachkontrolle (Soll V7). Keine Pflanzenschutzmittel-Dosierungen.
  */
 export const recipe: AnalysisRecipe = {

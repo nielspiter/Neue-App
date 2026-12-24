@@ -1,7 +1,7 @@
 import { arr, bool, languageName, obj, oneOf, str, int, type AnalysisRecipe } from "./types.ts";
 
 /**
- * Pflanzen bestimmen (App „Specimo“, Ordner Apps/Blattkunde): bis zu 4 Fotos einer Pflanze → Name mit Sicherheitsstufe,
+ * Pflanzen bestimmen (App „Sepalio“, Ordner Apps/Blattkunde): bis zu 4 Fotos einer Pflanze → Name mit Sicherheitsstufe,
  * Merkmale, Doppelgänger, Gift-Einstufung für Mensch/Kind, Hund, Katze, Grundpflege.
  * Ehrlich statt immer eine Antwort (Soll V1, X2): bei Unsicherheit niedrige Stufe und gezielte Foto-Bitte; keine Pilze,
  * keine Essbarkeit, keine Heilwirkung (Soll X3). Der Haushalt (Kinder, Tiere) bleibt auf dem Gerät.

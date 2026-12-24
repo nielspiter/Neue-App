@@ -10,10 +10,17 @@ enum AppRecipe {
     static let displayName = "Sepalio"
 
     /// Grundstil nach Projektstandard Design 23:25 (Werte zentral in `Herb`, Views/Herbar.swift). Aufbau-Zeile in docs/VARIANTEN.md (APP.md).
-    static let theme = Theme(
+    static let theme: Theme = {
+        var theme = baseTheme
+        // Ein Grund auf allen Seiten, auch Begrüßung, Zustimmung und Bezahlseite (Blattkunde-D9).
+        theme.page = Herb.sheet
+        return theme
+    }()
+
+    private static let baseTheme = Theme(
         accent: Herb.violet,
         accentSecondary: Herb.ochre,
-        onAccent: .white,
+        onAccent: Herb.onNight,
         fontDesign: .default,
         cornerRadius: 20,
         scanSymbol: "camera.viewfinder",
@@ -32,12 +39,12 @@ enum AppRecipe {
             discovery: .checklist,
             captureFrame: .corners,
             roadmap: .stepper,
-            consent: .panel,
+            consent: .hairline,
             privacyLine: .belowTitle
         )
     )
 
-    static let config = AppConfig(
+    static var config: AppConfig { AppConfig(
         id: appID,
         displayName: displayName,
         theme: theme,
@@ -59,7 +66,12 @@ enum AppRecipe {
         minimumAge: nil,
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: false,
-        texts: [
+        texts: coreTexts
+    ) }
+
+    /// Eigene Wortlaute für Texte des Kerns, in der gewählten Sprache (Blattkunde-D13).
+    static var coreTexts: [String: String] {
+        [
             "consent.title": T("core.consent.title"),
             "consent.send.title": T("core.consent.send.title"),
             "consent.send.detail": T("core.consent.send.detail"),
@@ -105,13 +117,13 @@ enum AppRecipe {
             "settings.cancel.helpFree": T("core.settings.cancel.helpFree"),
             "settings.consent.none": T("core.settings.consent.none")
         ]
-    )
+    }
 
     /// Ehrlich (Soll V3): begrenzt ist nur die Zahl der KI-Auswertungen. Gift-Zeile, Grundpflege, Garten, Erinnerungen und Herbar
     /// bleiben gratis (gegen die häufigste Klage über den Marktführer: Grundinfos hinter der Bezahlschranke).
     /// Ohne Untertitel stehen die Pläne mit Preis direkt unter der Überschrift, auch bei größter Schrift (Blattkunde-D12);
     /// was gratis bleibt, steht als Satz unter den Plänen (`freeNote`).
-    static let paywall = PaywallContent(
+    static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
         subheadline: nil,
         benefits: [
@@ -123,7 +135,7 @@ enum AppRecipe {
         ],
         symbol: "leaf",
         freeNote: T("paywall.sub")
-    )
+    ) }
 
     /// Bestimmen: bis zu 4 Fotos (Blatt, Blüte, ganze Pflanze, Rinde/Frucht), ein Foto reicht zum Start.
     static func scanConfig(answers: OnboardingAnswers) -> ScanFlowConfig {
@@ -167,26 +179,22 @@ enum AppRecipe {
         return context
     }
 
-    static let badges: [Badge] = [
+    static var badges: [Badge] { [
         Badge(id: "first_specimen", title: T("badge.first"), detail: T("badge.first.d"), systemImage: "leaf"),
         Badge(id: "herbar_10", title: T("badge.herbar10"), detail: T("badge.herbar10.d"), systemImage: "books.vertical"),
         Badge(id: "families_5", title: T("badge.families5"), detail: T("badge.families5.d"), systemImage: "tree"),
         Badge(id: "garden_5", title: T("badge.garden5"), detail: T("badge.garden5.d"), systemImage: "drop"),
         Badge(id: "doctor_closed", title: T("badge.doctor"), detail: T("badge.doctor.d"), systemImage: "stethoscope")
-    ]
+    ] }
 
     /// Kurze Begrüßung (Einstieg direkt mit Foto: höchstens drei Seiten).
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
-                // Echtes Beispiel statt Verlaufs-Blatt und Häkchen-Kreisen (Blattkunde-D10): das Beispielfoto der App
-                // (Fensterblatt, wie im Demo-Ergebnis) mit drei Zeilen dazu.
+                // Ein Herbarblatt wie später im eigenen Herbar (`WelcomeHero`, gesetzt in BlattkundeApp) statt Verlaufs-Blatt
+                // und Häkchen-Kreisen (Blattkunde-D10).
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .showcase(imageName: "demo-scan", lines: [
-                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.d"), systemImage: "leaf"),
-                    ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.d"), systemImage: "exclamationmark.triangle"),
-                    ShowcaseLine(T("q.welcome.l3"), detail: nil, systemImage: "camera")
-                ], footnote: T("q.welcome.foot"))
+                kind: .info(systemImage: "leaf", bullets: [])
             ),
             OnboardingQuestion(
                 id: "household", title: T("q.household.title"), subtitle: T("q.household.sub"),

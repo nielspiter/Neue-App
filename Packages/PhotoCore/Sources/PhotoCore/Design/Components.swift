@@ -85,10 +85,11 @@ public struct PrimaryButtonStyle: ButtonStyle {
     private func classicBody(configuration: Configuration) -> some View {
         configuration.label
             .font(theme.font(.headline, weight: .semibold))
-            .foregroundStyle(theme.onAccent)
+            // Gesperrt: graue Fläche mit dunkler Schrift, damit das Wort lesbar bleibt (Weiß auf blasser Akzentfarbe war es nicht).
+            .foregroundStyle(isEnabled ? theme.onAccent : Color.primary.opacity(0.65))
             .frame(maxWidth: .infinity, minHeight: 56)
             .padding(.horizontal, 20)
-            .background(theme.actionFill.opacity(isEnabled ? 1 : 0.4), in: theme.actionShape)
+            .background(isEnabled ? AnyShapeStyle(theme.actionFill) : AnyShapeStyle(Color.primary.opacity(0.1)), in: theme.actionShape)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
     }

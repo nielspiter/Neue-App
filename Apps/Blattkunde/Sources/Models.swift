@@ -175,8 +175,23 @@ struct PlantID: Codable, Equatable {
         }
     }
 
-    /// Unter „sicher“ bittet die App gezielt um ein weiteres Foto (Soll V1).
-    var asksForMorePhotos: Bool { confidence != "high" && needMore != "none" }
+    /// Unter „sicher“ bittet die App immer um ein weiteres Foto (Soll V1), auch wenn die KI keinen Teil nennt.
+    var asksForMorePhotos: Bool { confidence != "high" }
+
+    /// Gift-Angabe, wie die App sie zeigt: „ungiftig“ steht nur bei sicherer Bestimmung. Sonst könnte ein giftiger Doppelgänger
+    /// als harmlos gelten; dann heißt es „unbekannt“. Warnungen bleiben immer stehen.
+    var shownToxicity: Toxicity {
+        guard confidence != "high" else { return toxicity }
+        func careful(_ level: ToxicLevel) -> ToxicLevel { level == .safe ? .unknown : level }
+        var shown = toxicity
+        shown.humans = careful(toxicity.humans)
+        shown.dogs = careful(toxicity.dogs)
+        shown.cats = careful(toxicity.cats)
+        return shown
+    }
+
+    /// Wurde ein „ungiftig“ zurückgehalten? Dann erklärt das Ergebnis, warum.
+    var withholdsSafe: Bool { shownToxicity != toxicity }
 }
 
 struct Cause: Codable, Equatable, Hashable {
@@ -244,6 +259,12 @@ struct Diagnosis: Codable, Equatable {
     }
 
     var isUsable: Bool { isPlant && (!causes.isEmpty || severity == "healthy") }
+
+    /// Name für Überschriften und Mitteilungen; ohne erkannten Namen „Ihre Pflanze“.
+    var shownName: String {
+        let name = plantName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? T("plant.generic") : name
+    }
 }
 
 /// Herbar-Beleg: jede gesicherte Bestimmung mit fortlaufender Nummer (nur auf dem Gerät).
@@ -255,7 +276,7 @@ final class Specimen {
     var analysisData: Data?
     /// Im Garten (mit Gieß-Plan) oder nur im Herbar.
     var inGarden: Bool = false
-    /// Eigener Gießabstand (Tage). 0 = Vorschlag der KI.
+    /// Eigener Gießabstand (Tage). 0 = Vorschlag der KI, -1 = bewusst keiner.
     var waterEveryDaysOverride: Int = 0
     var lastWatered: Date?
     /// Eigener Name („Monstera im Flur“), leer = Name aus der Bestimmung.
@@ -264,8 +285,10 @@ final class Specimen {
     /// Pflegeverlauf (Blattkunde-P7): Gieß- und Düngetage, als JSON gespeichert, damit ältere Daten ohne Umbau weiterlaufen.
     var careLogData: Data?
     var lastFertilized: Date?
-    /// Eigener Düngeabstand (Tage). 0 = Vorschlag der KI.
+    /// Eigener Düngeabstand (Tage). 0 = Vorschlag der KI, -1 = bewusst keiner.
     var fertilizeEveryDaysOverride: Int = 0
+    /// Seit wann im Garten: Ab hier zählt der Gießplan, solange noch nie „gegossen“ abgehakt wurde.
+    var gardenSince: Date?
 
     init(number: Int, analysis: PlantID, photo: Data?, inGarden: Bool, createdAt: Date = .now) {
         self.number = number
@@ -273,22 +296,44 @@ final class Specimen {
         self.photo = photo
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.inGarden = inGarden
-        self.lastWatered = inGarden ? createdAt : nil
+        // Nicht als „gegossen“ eintragen: Das hat niemand getan. Der Plan zählt ab dem Tag im Garten.
+        self.gardenSince = inGarden ? createdAt : nil
     }
 
     var analysis: PlantID? { analysisData.flatMap { try? JSONDecoder().decode(PlantID.self, from: $0) } }
 
     var displayName: String {
-        if !nickname.isEmpty { return nickname }
-        return analysis?.commonName ?? ""
+        let own = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
+        return own.isEmpty ? (analysis?.commonName ?? "") : own
     }
 
     var waterEveryDays: Int {
-        waterEveryDaysOverride > 0 ? waterEveryDaysOverride : (analysis?.care.waterEveryDays ?? 0)
+        waterEveryDaysOverride == 0 ? (analysis?.care.waterEveryDays ?? 0) : max(waterEveryDaysOverride, 0)
     }
 
     var fertilizeEveryDays: Int {
-        fertilizeEveryDaysOverride > 0 ? fertilizeEveryDaysOverride : (analysis?.care.fertilizeEveryDays ?? 0)
+        fertilizeEveryDaysOverride == 0 ? (analysis?.care.fertilizeEveryDays ?? 0) : max(fertilizeEveryDaysOverride, 0)
+    }
+
+    /// Winterpause gilt nur für den Vorschlag der App; wer selbst einen Abstand wählt, bestimmt auch über den Winter.
+    var pausesFeedingInWinter: Bool { fertilizeEveryDaysOverride == 0 }
+
+    /// Ab wann der Gießabstand zählt: letztes Gießen. War die Pflanze danach lange nicht im Garten, zählt der Tag der Rückkehr.
+    var waterAnchor: Date {
+        guard let lastWatered else { return gardenSince ?? createdAt }
+        if let gardenSince, let due = Watering.nextDue(lastWatered: lastWatered, everyDays: waterEveryDays), due < gardenSince {
+            return gardenSince
+        }
+        return lastWatered
+    }
+
+    var fertilizeAnchor: Date { lastFertilized ?? gardenSince ?? createdAt }
+
+    /// In den Garten nehmen (Plan beginnt heute) oder herausnehmen.
+    func setInGarden(_ on: Bool, at date: Date = .now) {
+        guard on != inGarden else { return }
+        inGarden = on
+        if on { gardenSince = date }
     }
 
     var careLog: [CareEvent] {
@@ -305,6 +350,12 @@ struct CareEvent: Codable, Equatable, Identifiable {
     var id: String { "\(kind.rawValue)-\(date.timeIntervalSince1970)" }
 }
 
+/// Ein Kontrollfoto der Nachkontrolle.
+struct FollowUp: Codable, Equatable {
+    var date: Date
+    var photo: Data
+}
+
 /// Fall des Pflanzen-Doktors mit Nachkontrolle.
 @Model
 final class DoctorCase {
@@ -314,11 +365,42 @@ final class DoctorCase {
     var diagnosisData: Data?
     var recheckAt: Date?
     var closedAt: Date?
-    /// Kontrollfoto der Nachkontrolle (Blattkunde-P5): zweites Foto mit Datum, vorher/nachher im Fall.
+    /// Einzelnes Kontrollfoto aus der ersten Fassung (Blattkunde-P5); neue Fotos stehen in `followUpsData`.
     @Attribute(.externalStorage) var followUpPhoto: Data?
     var followUpAt: Date?
     /// Abgehakte Schritte (Nummern, durch Komma getrennt), Blattkunde-D6.
     var doneStepsRaw: String = ""
+
+    /// Alle Kontrollfotos mit Datum (ältestes zuerst); jedes neue kommt dazu, keins überschreibt ein anderes.
+    @Attribute(.externalStorage) var followUpsData: Data?
+
+    var followUps: [FollowUp] {
+        get {
+            if let followUpsData, let list = try? PropertyListDecoder().decode([FollowUp].self, from: followUpsData) { return list }
+            if let followUpPhoto { return [FollowUp(date: followUpAt ?? createdAt, photo: followUpPhoto)] }
+            return []
+        }
+        set {
+            let encoder = PropertyListEncoder()
+            encoder.outputFormat = .binary
+            followUpsData = try? encoder.encode(newValue.sorted { $0.date < $1.date })
+        }
+    }
+
+    /// Kontrollfoto ablegen; die nächste Nachkontrolle rückt um denselben Abstand weiter.
+    func addFollowUp(photo: Data, at date: Date = .now, calendar: Calendar = .current) {
+        followUps.append(FollowUp(date: date, photo: photo))
+        recheckAt = calendar.date(byAdding: .day, value: diagnosis?.recheckDays ?? 7, to: date)
+    }
+
+    /// Ist die Nachkontrolle heute oder schon länger fällig?
+    func isRecheckDue(now: Date = .now, calendar: Calendar = .current) -> Bool {
+        guard isOpen, let recheckAt else { return false }
+        return calendar.startOfDay(for: recheckAt) <= calendar.startOfDay(for: now)
+    }
+
+    /// Kennung der Mitteilung zur Nachkontrolle.
+    static func reminderID(_ number: Int) -> String { "pflanzen.recheck.\(number)" }
 
     var doneSteps: Set<Int> {
         get { Set(doneStepsRaw.split(separator: ",").compactMap { Int($0) }) }

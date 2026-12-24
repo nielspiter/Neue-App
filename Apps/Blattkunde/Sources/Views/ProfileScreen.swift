@@ -8,9 +8,9 @@ struct ProfileScreen: View {
     @Environment(BadgeStore.self) private var badges
     @AppStorage(Household.remindersKey) private var reminders = false
     @AppStorage(Household.reminderHourKey) private var reminderHour = 8
-    @Query private var specimens: [Specimen]
     @Query private var cases: [DoctorCase]
     @State private var household = Set(Household.members)
+    @AppStorage(Household.revisionKey) private var householdRevision = 0
     /// iOS verbietet Mitteilungen (Blattkunde-P4): Hinweis mit Weg in die Einstellungen statt still „aus“.
     @State private var notificationsBlocked = false
     /// Hinweis mit „×“ geschlossen; erscheint wieder, wenn man Erinnerungen erneut einschaltet und iOS sie verbietet.
@@ -105,18 +105,20 @@ struct ProfileScreen: View {
                 var answers = OnboardingStore.load()
                 answers.values["household"] = household.isEmpty ? "none" : household.sorted().joined(separator: ",")
                 OnboardingStore.save(answers)
+                householdRevision += 1
             }
         ))
         .tint(Herb.violet)
     }
 
     @MainActor private func rescheduleAll() async {
-        for specimen in specimens { await Watering.schedule(for: specimen) }
+        await Watering.scheduleAll(context: context)
     }
 
     private func deleteAll() {
-        // Alle Erinnerungen mit löschen: Gießen/Düngen je Pflanze und die Nachkontrolle je Fall (Blattkunde-P5).
-        Reminders.cancel(specimens.flatMap { Watering.reminderIDs($0.number) } + cases.map { "pflanzen.recheck.\($0.number)" })
+        // Auch alle Mitteilungen (geplante und schon angezeigte) und die Einstellungen der App (Blattkunde-P5).
+        Watering.cancelAllReminders(cases: cases)
+        Household.eraseSettings()
         try? context.delete(model: Specimen.self)
         try? context.delete(model: DoctorCase.self)
         try? context.save()
@@ -143,50 +145,73 @@ enum ReminderAccess {
 }
 
 /// Abzeichen als kleine Herbarblätter (Blattkunde-D10) in EINER Reihe zu fünf (Blattkunde-D14): Der Abschnitt ist flach genug,
-/// dass er über der Menüleiste endet, statt halb darunter zu liegen. Namen 11 pt, höchstens zwei Zeilen.
+/// dass er über der Menüleiste endet, statt halb darunter zu liegen. Ab großer Schrift eine Zeile je Abzeichen mit Erklärung.
 /// Kein `minimumScaleFactor` in der Liste: Damit blieb das Profil im Simulator leer (Lauf 3, Foto-Lauf 50985178715).
 struct BadgeSheets: View {
     let store: BadgeStore
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 5), alignment: .center, spacing: 8) {
-            ForEach(store.all) { badge in
-                let unlocked = store.isUnlocked(badge.id)
-                VStack(spacing: 6) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 3, style: .continuous)
-                            .fill(unlocked ? Herb.paper : Herb.sheet)
-                        RoundedRectangle(cornerRadius: 3, style: .continuous)
-                            .strokeBorder(unlocked ? Herb.paperLine : Herb.line,
-                                          style: StrokeStyle(lineWidth: 1, dash: unlocked ? [] : [4, 3]))
-                        Image(systemName: unlocked ? badge.systemImage : "lock")
-                            .font(.system(size: unlocked ? 15 : 11, weight: .regular))
-                            .foregroundStyle(unlocked ? Herb.violet : Herb.mute)
+        if typeSize > .xLarge {
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach(store.all) { badge in
+                    let unlocked = store.isUnlocked(badge.id)
+                    HStack(spacing: 14) {
+                        BadgeLeaf(symbol: badge.systemImage, unlocked: unlocked)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(badge.title).font(HerbFont.scaled(15, weight: .medium)).foregroundStyle(unlocked ? Herb.ink : Herb.mute)
+                            Text(badge.detail).font(HerbFont.text(13)).foregroundStyle(Herb.mute)
+                        }
+                        Spacer(minLength: 0)
                     }
-                    .frame(width: 30, height: 36)
-                    .modifier(TapeIf(on: unlocked))
-                    Text(badge.title)
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(unlocked ? Herb.ink : Herb.mute)
-                        .multilineTextAlignment(.center)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(spoken(badge, unlocked))
                 }
-                .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(unlocked ? "\(badge.title). \(badge.detail)" : "\(badge.title), \(T("badge.locked")). \(badge.detail)")
             }
+            .padding(.vertical, 6)
+        } else {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4, alignment: .top), count: 5), alignment: .center, spacing: 8) {
+                ForEach(store.all) { badge in
+                    let unlocked = store.isUnlocked(badge.id)
+                    VStack(spacing: 6) {
+                        BadgeLeaf(symbol: badge.systemImage, unlocked: unlocked)
+                        Text(badge.title)
+                            .font(HerbFont.scaled(11, weight: .medium))
+                            .foregroundStyle(unlocked ? Herb.ink : Herb.mute)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(spoken(badge, unlocked))
+                }
+            }
+            .padding(.vertical, 6)
         }
-        .padding(.vertical, 6)
+    }
+
+    private func spoken(_ badge: Badge, _ unlocked: Bool) -> String {
+        unlocked ? "\(badge.title). \(badge.detail)" : "\(badge.title), \(T("badge.locked")). \(badge.detail)"
     }
 }
 
-/// Papierstreifen nur auf verdienten Abzeichen.
-private struct TapeIf: ViewModifier {
-    let on: Bool
+/// Ein Abzeichen: verdient als weißes Blatt mit Papierstreifen, sonst gestrichelt mit Schloss.
+private struct BadgeLeaf: View {
+    let symbol: String
+    let unlocked: Bool
 
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if on { content.tapedCorners(width: 16, height: 5) } else { content }
+    var body: some View {
+        let sheet = ZStack {
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                .fill(unlocked ? Herb.paper : Herb.sheet)
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                .strokeBorder(unlocked ? Herb.paperLine : Herb.line, style: StrokeStyle(lineWidth: 1, dash: unlocked ? [] : [4, 3]))
+            Image(systemName: unlocked ? symbol : "lock")
+                .font(.system(size: unlocked ? 15 : 11, weight: .regular))
+                .foregroundStyle(unlocked ? Herb.violet : Herb.mute)
+        }
+        .frame(width: 30, height: 36)
+        if unlocked { sheet.tapedCorners(width: 16, height: 5) } else { sheet }
     }
 }

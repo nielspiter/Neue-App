@@ -68,10 +68,6 @@ final class BlattkundeTests: XCTestCase {
         XCTAssertEqual(Watering.daysUntilDue(lastWatered: watered, everyDays: 3, now: now, calendar: calendar), 1)
         XCTAssertEqual(Watering.daysUntilDue(lastWatered: watered, everyDays: 2, now: now, calendar: calendar), 0)
         XCTAssertNil(Watering.daysUntilDue(lastWatered: watered, everyDays: 0, now: now, calendar: calendar))
-        let week = Watering.week(lastWatered: watered, everyDays: 3, now: now, calendar: calendar)
-        XCTAssertEqual(week.count, 7)
-        // Mo 14. gegossen, dann Do 17. und So 20.
-        XCTAssertEqual(week, [true, false, false, true, false, false, true])
         XCTAssertEqual(Watering.weekDays(now: now, calendar: calendar).first.map { calendar.component(.day, from: $0) }, 14)
     }
 
@@ -139,36 +135,75 @@ final class BlattkundeTests: XCTestCase {
         XCTAssertEqual(calendar.component(.day, from: later[0]), 16)
         XCTAssertEqual(calendar.component(.hour, from: later[0]), 18)
         XCTAssertTrue(Watering.reminderDates(lastWatered: nil, everyDays: 3, hour: 8, now: now, calendar: calendar).isEmpty)
-        XCTAssertEqual(Set(Watering.reminderIDs(7)).count, 4)
     }
 
-    /// P4: zählt die geplanten Mitteilungen je Pflanze und ihre Kennungen (Gießen + 2 Nachfragen + Düngen).
-    func testPlannedRemindersCountAndIDs() {
+    private func plant(_ name: String, watered: Date, every: Int, fed: Date? = nil, feedEvery: Int = 0, pause: Bool = false) -> Watering.ReminderPlant {
+        Watering.ReminderPlant(name: name, waterAnchor: watered, waterEveryDays: every, fertilizeAnchor: fed ?? watered,
+                               fertilizeEveryDays: feedEvery, winterPause: pause)
+    }
+
+    /// P4: höchstens eine Mitteilung am Tag für den ganzen Garten, mit festen Kennungen, die sich alle wieder löschen lassen.
+    func testRemindersAreGroupedPerDay() {
         let calendar = vienna
-        let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: 10))!
+        let now = calendar.date(from: DateComponents(year: 2026, month: 6, day: 17, hour: 10))!
         let overdue = calendar.date(byAdding: .day, value: -5, to: now)!
-        func plan(inGarden: Bool = true, on: Bool = true, neverWatered: Bool = false, fertilize: Int = 14) -> [Watering.PlannedReminder] {
-            Watering.plannedReminders(number: 7, displayName: "Fensterblatt", inGarden: inGarden, remindersOn: on, hour: 8,
-                                      lastWatered: neverWatered ? nil : overdue, waterEveryDays: 3, fertilizeAnchor: overdue, fertilizeEveryDays: fertilize,
-                                      now: now, calendar: calendar)
-        }
-        let full = plan()
-        XCTAssertEqual(full.count, 4)
-        XCTAssertEqual(full.map(\.id), Watering.reminderIDs(7))
-        XCTAssertEqual(Set(full.map(\.id)).count, 4)
-        XCTAssertTrue(full.allSatisfy { $0.date > now })
-        XCTAssertEqual(full.filter { $0.id.hasPrefix("pflanzen.water.7") }.count, 3)
-        // Ohne Düngebedarf: nur Gießen mit zwei Nachfragen.
-        let noFertilizer = plan(fertilize: 0)
-        XCTAssertEqual(noFertilizer.count, 3)
-        XCTAssertFalse(noFertilizer.contains { $0.id == "pflanzen.fert.7" })
-        // Erinnerungen aus oder nur im Herbar: nichts geplant.
-        XCTAssertEqual(plan(on: false).count, 0)
-        XCTAssertEqual(plan(inGarden: false).count, 0)
-        // Noch nie gegossen: nur der Düngetermin.
-        XCTAssertEqual(plan(neverWatered: true).map(\.id), ["pflanzen.fert.7"])
-        // Alles, was geplant wird, entfernt „Alle Daten löschen“ wieder (gleiche Kennungen).
-        XCTAssertTrue(Set(full.map(\.id)).isSubset(of: Set(Watering.reminderIDs(7))))
+        // Eine Pflanze: Gießen mit zwei Nachfragen, Düngen am selben Tag wie das Gießen.
+        let one = Watering.plannedReminders([plant("Farn", watered: overdue, every: 3, feedEvery: 5)], hour: 8, now: now, region: "AT", calendar: calendar)
+        XCTAssertEqual(one.count, 3)
+        XCTAssertEqual(one[0].body, T("rem.day.water", "Farn") + " " + T("rem.day.fertilize", "Farn"))
+        XCTAssertEqual(one[1].body, T("rem.water.again", "Farn"))
+        // Zehn fällige Pflanzen: trotzdem nur eine Mitteilung am Tag.
+        let ten = (0..<10).map { plant("P\($0)", watered: overdue, every: 3) }
+        let many = Watering.plannedReminders(ten, hour: 8, now: now, region: "AT", calendar: calendar)
+        XCTAssertEqual(many.count, 3)
+        XCTAssertEqual(many[0].body, T("rem.day.water", "P0, P1, P2 +7"))
+        XCTAssertEqual(Set(many.map { calendar.startOfDay(for: $0.date) }).count, 3)
+        XCTAssertTrue(many.allSatisfy { $0.date > now })
+        // Viele Termine an verschiedenen Tagen: nie mehr als 40 (iOS behält nur 64), und jede Kennung wird beim Löschen entfernt.
+        let spread = (1...60).map { plant("S\($0)", watered: now, every: $0) }
+        let capped = Watering.plannedReminders(spread, hour: 8, now: now, region: "AT", calendar: calendar)
+        XCTAssertEqual(capped.count, Watering.maxReminderDays)
+        XCTAssertEqual(capped.map(\.id), Watering.reminderIDs)
+        XCTAssertEqual(capped.map(\.date), capped.map(\.date).sorted())
+        XCTAssertTrue(Watering.plannedReminders([], hour: 8, now: now, region: "AT", calendar: calendar).isEmpty)
+        // Kein Abstand: keine Mitteilung.
+        XCTAssertTrue(Watering.plannedReminders([plant("Beet", watered: overdue, every: 0)], hour: 8, now: now, region: "AT", calendar: calendar).isEmpty)
+    }
+
+    /// Sommerzeit: Die Erinnerung kommt auch nach der Umstellung zur gewählten Stunde.
+    func testReminderKeepsHourAcrossClockChange() {
+        let calendar = vienna
+        // Umstellung am 28. März 2027.
+        let now = calendar.date(from: DateComponents(year: 2027, month: 3, day: 26, hour: 20))!
+        let plan = Watering.plannedReminders([plant("Farn", watered: now, every: 3)], hour: 8, now: now, region: "AT", calendar: calendar)
+        XCTAssertEqual(plan.count, 3)
+        XCTAssertEqual(plan.map { calendar.component(.hour, from: $0.date) }, [8, 8, 8])
+        XCTAssertEqual(calendar.component(.day, from: plan[0].date), 29)
+    }
+
+    /// Winterpause: Der Vorschlag der App düngt von November bis Februar nicht (Südhalbkugel Mai bis August); eigener Abstand schon.
+    func testFeedingPausesInWinter() throws {
+        let calendar = vienna
+        func day(_ y: Int, _ m: Int, _ d: Int) -> Date { calendar.date(from: DateComponents(year: y, month: m, day: d))! }
+        let due = Watering.fertilizeDue(anchor: day(2026, 12, 1), everyDays: 14, winterPause: true, now: day(2026, 12, 10), region: "AT", calendar: calendar)
+        XCTAssertEqual(due, day(2027, 3, 1))
+        let late = Watering.fertilizeDue(anchor: day(2026, 10, 1), everyDays: 14, winterPause: true, now: day(2026, 11, 20), region: "AT", calendar: calendar)
+        XCTAssertEqual(late, day(2027, 3, 1), "Im Winter überfällig heißt: im März")
+        let spring = Watering.fertilizeDue(anchor: day(2026, 10, 1), everyDays: 14, winterPause: true, now: day(2027, 3, 5), region: "AT", calendar: calendar)
+        XCTAssertEqual(spring, day(2027, 3, 1), "Nach dem Winter zählt der Frühlingsbeginn, nicht der Oktober")
+        let summer = Watering.fertilizeDue(anchor: day(2027, 5, 1), everyDays: 14, winterPause: true, now: day(2027, 6, 1), region: "AT", calendar: calendar)
+        XCTAssertEqual(summer, day(2027, 5, 15))
+        let own = Watering.fertilizeDue(anchor: day(2026, 12, 1), everyDays: 14, winterPause: false, now: day(2026, 12, 10), region: "AT", calendar: calendar)
+        XCTAssertEqual(own, day(2026, 12, 15))
+        let south = Watering.fertilizeDue(anchor: day(2026, 12, 1), everyDays: 14, winterPause: true, now: day(2026, 12, 10), region: "AU", calendar: calendar)
+        XCTAssertEqual(south, day(2026, 12, 15))
+        XCTAssertTrue(Watering.isWinter(day(2026, 7, 1), region: "NZ", calendar: calendar))
+        // Eigener Abstand hebt die Pause auf.
+        let analysis = try JSONDecoder().decode(PlantID.self, from: demoData())
+        let specimen = Specimen(number: 1, analysis: analysis, photo: nil, inGarden: true)
+        XCTAssertTrue(specimen.pausesFeedingInWinter)
+        specimen.fertilizeEveryDaysOverride = 28
+        XCTAssertFalse(specimen.pausesFeedingInWinter)
     }
 
     /// D13: Bezahlseite, Kamera, Fehler und Profil des Kerns sprechen auf Deutsch „Sie“ (eigene Wortlaute der App).
@@ -188,11 +223,11 @@ final class BlattkundeTests: XCTestCase {
         XCTAssertTrue(german.localizedString(forKey: "core.paywall.trialNote.ask", value: nil, table: nil).contains("Sie"))
     }
 
-    /// D17: Nummer und Einheit bleiben zusammen (geschütztes Leerzeichen), in Begrüßung, Etikett und Beispiel.
+    /// D17: Nummer und Einheit bleiben zusammen (geschütztes Leerzeichen), in Herbarblatt, Etikett und Beispiel.
     func testNumbersKeepTheirUnit() throws {
         let path = try XCTUnwrap(Bundle.main.path(forResource: "de", ofType: "lproj"))
         let german = try XCTUnwrap(Bundle(path: path))
-        for key in ["q.welcome.l1.d", "label.short", "label.number.full"] {
+        for key in ["label.short", "label.number.full"] {
             let text = german.localizedString(forKey: key, value: nil, table: nil)
             XCTAssertTrue(text.contains("Nr.\u{00A0}"), "\(key): \(text)")
         }
@@ -255,7 +290,13 @@ final class BlattkundeTests: XCTestCase {
         let b = Specimen(number: 4, analysis: analysis, photo: nil, inGarden: true)
         b.waterEveryDaysOverride = 2
         b.lastWatered = Calendar.current.date(byAdding: .day, value: -4, to: .now)
-        XCTAssertEqual(WaterSummary.sentence(for: [a, b]), T("garden.summary.today", 2))
+        XCTAssertEqual(WaterSummary.sentence(for: [a, b]), TN("garden.summary.today", 2, 2))
+        // Am nächsten Tag (App blieb offen) zählt der neue Tag.
+        a.lastWatered = .now
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: .now)!
+        let dayAfter = Calendar.current.date(byAdding: .day, value: 2, to: .now)!
+        XCTAssertEqual(Watering.dueToday([a], now: tomorrow).count, 0)
+        XCTAssertEqual(Watering.dueToday([a], now: dayAfter).count, 1)
     }
 
     /// D6: Beispiel-Diagnose hat eine Sofortmaßnahme mit höchstens sechs Wörtern.
@@ -285,16 +326,18 @@ final class BlattkundeTests: XCTestCase {
         XCTAssertFalse(overdue.contains { $0.fertilizeDue })
 
         // Heute gegossen, nächster Termin nächste Woche (Abnahme „Fensterblatt 29. Dez.“): Punkt heute, kein Tropfen.
-        let fresh = Watering.weekMarks(lastWatered: day(16), everyDays: 7, fertilizeAnchor: day(16), fertilizeEveryDays: 0, now: now, calendar: calendar)
+        let fresh = Watering.weekMarks(lastWatered: day(16), everyDays: 7, wateredDates: [day(16)], fertilizeAnchor: day(16), fertilizeEveryDays: 0, now: now, calendar: calendar)
         XCTAssertEqual(fresh.map(\.watered), [false, false, true, false, false, false, false])
         XCTAssertFalse(fresh.contains { $0.waterDue })
     }
 
-    /// P7: Ohne Düngebedarf nie „seit … fällig“, sondern „kein Dünger nötig“.
+    /// P7: Ohne Düngebedarf nie „seit … fällig“, sondern „kein Dünger nötig“; im Winter steht, ab wann es weitergeht.
     func testFertilizeLabelWithoutNeed() {
-        let created = Calendar.current.date(byAdding: .day, value: -30, to: .now)!
-        XCTAssertEqual(Watering.fertilizeLabel(lastFertilized: nil, createdAt: created, everyDays: 0), T("fertilize.none"))
-        XCTAssertEqual(Watering.fertilizeLabel(lastFertilized: nil, createdAt: created, everyDays: 14), T("water.overdue", 16))
+        let calendar = Calendar.current
+        let now = calendar.date(from: DateComponents(year: 2026, month: 9, day: 20, hour: 10))!
+        let anchor = calendar.date(byAdding: .day, value: -30, to: now)!
+        XCTAssertEqual(Watering.fertilizeLabel(anchor: anchor, everyDays: 0, winterPause: true, now: now), T("fertilize.none"))
+        XCTAssertEqual(Watering.fertilizeLabel(anchor: anchor, everyDays: 14, winterPause: false, now: now), T("water.overdue", 16))
         XCTAssertNotEqual(T("fertilize.none"), "fertilize.none", "Text vorhanden")
     }
 
@@ -331,7 +374,12 @@ final class BlattkundeTests: XCTestCase {
         let plant = try XCTUnwrap(due.first)
         Watering.markWatered(plant)
         XCTAssertTrue(Watering.dueToday(plants).isEmpty)
-        XCTAssertEqual(Watering.daysUntilDue(lastWatered: plant.lastWatered, everyDays: plant.waterEveryDays), plant.waterEveryDays)
+        XCTAssertEqual(Watering.daysUntilDue(plant), plant.waterEveryDays)
+        // Fehlgriff zurücknehmen: Die Pflanze ist wieder heute fällig, der ältere Verlauf bleibt.
+        let entries = plant.careLog.count
+        Watering.undoLast(.water, plant)
+        XCTAssertEqual(plant.careLog.count, entries - 1)
+        XCTAssertEqual(Watering.dueToday(plants).map(\.number), [plant.number])
         // Farn ohne Düngebedarf (P7).
         XCTAssertTrue(plants.contains { $0.inGarden && $0.fertilizeEveryDays == 0 })
     }
@@ -340,5 +388,158 @@ final class BlattkundeTests: XCTestCase {
     func testDemoStepsMentionFingerTestOnce() throws {
         let diagnosis = try JSONDecoder().decode(Diagnosis.self, from: demoData())
         XCTAssertEqual(diagnosis.steps.filter { $0.contains("Fingerprobe") }.count, 1)
+    }
+
+    // MARK: Abschlussprüfung 24.12.2026
+
+    /// Sicherheit: Bei unsicherer Bestimmung steht nirgends „ungiftig“; Warnungen bleiben.
+    func testUncertainPlantIsNeverShownAsSafe() {
+        let tox = Toxicity(humans: .safe, dogs: .toxic, cats: .safe, note: "", source: "")
+        for level in ["medium", "low"] {
+            let unsure = PlantID(isPlant: true, commonName: "X", botanicalName: "", confidence: level, toxicity: tox)
+            XCTAssertEqual(unsure.shownToxicity.humans, .unknown)
+            XCTAssertEqual(unsure.shownToxicity.cats, .unknown)
+            XCTAssertEqual(unsure.shownToxicity.dogs, .toxic)
+            XCTAssertTrue(unsure.withholdsSafe)
+            XCTAssertTrue(unsure.asksForMorePhotos, "Auch ohne genannten Teil wird nach einem Foto gefragt")
+        }
+        let sure = PlantID(isPlant: true, commonName: "X", botanicalName: "", confidence: "high", toxicity: tox)
+        XCTAssertEqual(sure.shownToxicity, tox)
+        XCTAssertFalse(sure.withholdsSafe)
+    }
+
+    /// „In meinen Garten“ ist kein Gießen: kein Eintrag, aber der Plan beginnt an diesem Tag.
+    @MainActor
+    func testAddingToGardenIsNotWatering() throws {
+        let analysis = try JSONDecoder().decode(PlantID.self, from: demoData())
+        let start = Date.now
+        let specimen = Specimen(number: 1, analysis: analysis, photo: nil, inGarden: true, createdAt: start)
+        XCTAssertNil(specimen.lastWatered)
+        XCTAssertTrue(specimen.careLog.isEmpty)
+        XCTAssertEqual(Watering.daysUntilDue(specimen, now: start), 7)
+        XCTAssertFalse(Watering.weekMarks(for: specimen, now: start).contains { $0.watered })
+        // Lange nur im Herbar, dann wieder im Garten: nicht „seit 90 Tagen fällig“.
+        Watering.markWatered(specimen, at: start)
+        specimen.setInGarden(false)
+        let later = Calendar.current.date(byAdding: .day, value: 90, to: start)!
+        specimen.setInGarden(true, at: later)
+        XCTAssertEqual(Watering.daysUntilDue(specimen, now: later), 7)
+        // Kurz herausgenommen: Der letzte Gießtag zählt weiter.
+        let other = Specimen(number: 2, analysis: analysis, photo: nil, inGarden: true, createdAt: start)
+        Watering.markWatered(other, at: start)
+        other.setInGarden(false)
+        let soon = Calendar.current.date(byAdding: .day, value: 2, to: start)!
+        other.setInGarden(true, at: soon)
+        XCTAssertEqual(Watering.daysUntilDue(other, now: soon), 5)
+    }
+
+    /// Gieß- und Düngeabstand lassen sich ganz abschalten, obwohl die KI einen vorschlägt.
+    func testPlanCanBeSwitchedOff() throws {
+        let analysis = try JSONDecoder().decode(PlantID.self, from: demoData())
+        let specimen = Specimen(number: 1, analysis: analysis, photo: nil, inGarden: true)
+        XCTAssertEqual(specimen.waterEveryDays, 7)
+        specimen.waterEveryDaysOverride = -1
+        specimen.fertilizeEveryDaysOverride = -1
+        XCTAssertEqual(specimen.waterEveryDays, 0)
+        XCTAssertEqual(specimen.fertilizeEveryDays, 0)
+        XCTAssertEqual(Watering.dueLabel(for: specimen), T("water.noplan"))
+        XCTAssertTrue(Watering.dueToday([specimen]).isEmpty)
+    }
+
+    /// Einzelne Einträge entfernen: Der jüngste verbleibende Tag gilt.
+    @MainActor
+    func testRemovingHistoryEntryRestoresPlan() throws {
+        let analysis = try JSONDecoder().decode(PlantID.self, from: demoData())
+        let specimen = Specimen(number: 1, analysis: analysis, photo: nil, inGarden: true)
+        let old = Date(timeIntervalSince1970: 1_790_000_000)
+        Watering.markFertilized(specimen, at: old)
+        Watering.markFertilized(specimen, at: old.addingTimeInterval(86_400))
+        Watering.markWatered(specimen, at: old)
+        Watering.remove(try XCTUnwrap(specimen.careLog.first { $0.kind == .fertilize }), from: specimen)
+        XCTAssertEqual(specimen.lastFertilized, old)
+        XCTAssertEqual(specimen.lastWatered, old)
+        Watering.undoLast(.water, specimen)
+        XCTAssertNil(specimen.lastWatered)
+    }
+
+    /// Jedes Kontrollfoto bleibt erhalten; die nächste Nachkontrolle rückt weiter und wird erst dann fällig.
+    func testFollowUpsAreKeptAndRecheckMoves() throws {
+        let diagnosis = try JSONDecoder().decode(Diagnosis.self, from: demoData())
+        let start = Date.now
+        func day(_ n: Int) -> Date { Calendar.current.date(byAdding: .day, value: n, to: start)! }
+        let item = DoctorCase(number: 1, diagnosis: diagnosis, photo: nil, createdAt: start)
+        XCTAssertFalse(item.isRecheckDue(now: day(13)))
+        XCTAssertTrue(item.isRecheckDue(now: day(14)))
+        item.addFollowUp(photo: Data([1]), at: day(14))
+        XCTAssertFalse(item.isRecheckDue(now: day(20)))
+        item.addFollowUp(photo: Data([2]), at: day(28))
+        XCTAssertEqual(item.followUps.map(\.photo), [Data([1]), Data([2])])
+        XCTAssertTrue(item.isRecheckDue(now: day(42)))
+        item.closedAt = day(42)
+        XCTAssertFalse(item.isRecheckDue(now: day(50)))
+        // Foto aus der ersten Fassung bleibt sichtbar.
+        let old = DoctorCase(number: 2, diagnosis: diagnosis, photo: nil)
+        old.followUpPhoto = Data([9])
+        XCTAssertEqual(old.followUps.map(\.photo), [Data([9])])
+    }
+
+    /// P2: „Foto ergänzen“ geht einmal und nur, solange noch Platz für ein viertes Foto ist.
+    func testAddPhotoRules() {
+        XCTAssertTrue(ScanRound<PlantID>.canAdd(isExtra: false, photoCount: 1))
+        XCTAssertTrue(ScanRound<PlantID>.canAdd(isExtra: false, photoCount: 3))
+        XCTAssertFalse(ScanRound<PlantID>.canAdd(isExtra: false, photoCount: 4))
+        XCTAssertFalse(ScanRound<PlantID>.canAdd(isExtra: true, photoCount: 2))
+        XCTAssertFalse(ScanRound<PlantID>().isExtra)
+        let extra = ScanRound<PlantID>(images: [], kept: (images: [], output: PlantID(isPlant: true, commonName: "X", botanicalName: "", confidence: "low")))
+        XCTAssertTrue(extra.isExtra)
+    }
+
+    /// Einzahl, Mehrzahl und die polnische Form für 2–4.
+    func testPluralForms() {
+        XCTAssertEqual(PlantLanguage.pluralSuffix(1, language: "de"), ".one")
+        XCTAssertEqual(PlantLanguage.pluralSuffix(2, language: "de"), "")
+        XCTAssertEqual(PlantLanguage.pluralSuffix(0, language: "fr"), ".one")
+        XCTAssertEqual(PlantLanguage.pluralSuffix(3, language: "pl"), ".few")
+        XCTAssertEqual(PlantLanguage.pluralSuffix(13, language: "pl"), "")
+        XCTAssertEqual(PlantLanguage.pluralSuffix(24, language: "pl"), ".few")
+        XCTAssertEqual(TN("care.every", 1, 1), T("care.every.one"))
+        XCTAssertEqual(TN("care.every", 3, 3), T("care.every", 3))
+        for key in ["garden.summary.today", "garden.summary.day", "start.counts", "start.recognized", "doc.more.causes", "start.today.more"] {
+            XCTAssertNotEqual(T(key + ".one"), key + ".one", key)
+        }
+    }
+
+    /// „Alle Daten löschen“ räumt auch die Einstellungen der App weg.
+    func testEraseSettings() throws {
+        let name = "BlattkundeTests.erase"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let keys = [Household.remindersKey, Household.reminderHourKey, Household.blockedKey, Household.revisionKey]
+        for key in keys { defaults.set(1, forKey: key) }
+        Household.eraseSettings(defaults: defaults)
+        for key in keys { XCTAssertNil(defaults.object(forKey: key), key) }
+    }
+
+    /// Die Mitteilung zum Gratis-Test kommt zwei Tage vor dem Ende: nie „morgen“, immer mit dem Weg zum Kündigen.
+    func testTrialNotificationIsHonest() throws {
+        for code in PlantLanguage.options.map(\.id) {
+            let bundle = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)))
+            let text = bundle.localizedString(forKey: "core.trial.notification", value: nil, table: nil)
+            XCTAssertTrue(text.contains("24"), code)
+            XCTAssertTrue(text.contains("iPhone"), code)
+        }
+    }
+
+    /// Fehlt der Pflanzenname, steht nie eine Lücke in Überschrift oder Mitteilung.
+    func testCaseWithoutPlantName() {
+        let nameless = Diagnosis(isPlant: true, plantName: " ", problem: "", quickFix: "", causes: [], steps: [], recheckDays: 7, severity: "mild")
+        XCTAssertEqual(nameless.shownName, T("plant.generic"))
+    }
+
+    /// Beispielgarten: Der Zitronenbaum ist für Hund und Katze giftig (ASPCA), die Lupine nie „ungiftig“.
+    func testDemoToxicity() {
+        XCTAssertEqual(DemoGarden.toxicity(2).dogs, .toxic)
+        XCTAssertEqual(DemoGarden.toxicity(2).cats, .toxic)
+        XCTAssertEqual(DemoGarden.toxicity(3).humans, .unknown)
     }
 }

@@ -331,6 +331,8 @@ public struct LayoutVariants: Sendable {
         case cards
         /// Alle Punkte in einer gemeinsamen Karte mit Trennlinien.
         case panel
+        /// Ohne Schild-Kachel, Karten und getönte Kreise: freie Symbole, dazwischen feine Linien.
+        case hairline
     }
 
     /// Aufbau des Abo-Blocks im Profil.
