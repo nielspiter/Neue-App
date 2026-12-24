@@ -34,6 +34,7 @@ final class PieceStore {
     private(set) var dayMark = 0
     @ObservationIgnored var now: () -> Date = { CoreClock.now }
     let folder: URL
+    @ObservationIgnored var crops: [String: SheetPicture] = [:]
 
     init(folder: URL? = nil) {
         self.folder = folder ?? Self.defaultFolder
@@ -246,6 +247,7 @@ final class PieceStore {
         sessions = []
         takes = []
         selectedPieceID = nil
+        crops = [:]
         try? FileManager.default.removeItem(at: folder)
         loaded = .fresh
         UserDefaults.standard.removeObject(forKey: DemoContent.insertedKey)

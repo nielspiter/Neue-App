@@ -127,12 +127,19 @@ struct RootView: View {
     private var nav: Nav {
         Nav(
             show: { tab = $0 },
-            practice: { cover = .practice($0) },
+            practice: openPractice,
             open: { cover = .piece($0.id) },
             edit: { cover = .editor($0, isNew: false) },
             add: add,
             profile: { cover = .profile }
         )
+    }
+
+    private func openPractice(_ target: PracticeTarget) {
+        if let piece = store.piece(target.pieceID), let section = piece.section(target.sectionID) ?? piece.nextSection ?? piece.sections.first {
+            _ = store.cropPicture(piece, section)
+        }
+        cover = .practice(target)
     }
 
     private var limitReached: Bool { PieceLimit.isReached(own: store.ownPieces.count, plus: core.purchases.hasAccess) }
@@ -204,14 +211,19 @@ struct RootView: View {
         if let start = values.string(forKey: "startTab"), let t = Reiter(rawValue: start) { tab = t }
         guard let open = values.string(forKey: "shotOpen") else { return }
         // Erst wenn der Hauptbereich steht: Ein Blatt mitten im Aufbau blieb auf langsamen Rechnern hängen.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { shotOpen(open) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            // Ohne Hochfahren: Ein stockendes Bild mitten in der Bewegung sähe für die Aufnahme fertig aus.
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) { shotOpen(open) }
+        }
     }
 
     private func shotOpen(_ target: String) {
         let piece = store.todayPiece
         switch target {
         case "sheet": if let piece { cover = .sheet(piece.id, piece.nextSection?.id) }
-        case "practice", "practicing", "takes": if let piece { cover = .practice(PracticeTarget(pieceID: piece.id, sectionID: piece.nextSection?.id)) }
+        case "practice", "practicing", "takes": if let piece { openPractice(PracticeTarget(pieceID: piece.id, sectionID: piece.nextSection?.id)) }
         case "piece": if let piece { cover = .piece(piece.id) }
         case "editor": if let piece { cover = .editor(piece, isNew: false) }
         case "new": cover = .editor(PieceEditor.blank(), isNew: true)

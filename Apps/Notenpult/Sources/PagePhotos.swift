@@ -66,6 +66,17 @@ extension PieceStore {
         update(piece)
     }
 
+    /// Ausschnitt eines Abschnitts für die Übe-Seite. Die Seite wird vor dem Öffnen gerechnet und kurz gemerkt, damit beim Hochfahren nichts stockt.
+    func cropPicture(_ piece: Piece, _ section: PieceSection) -> SheetPicture? {
+        guard let area = section.area, let files = piece.photoFiles, files.indices.contains(area.pageIndex) else { return nil }
+        let key = "\(files[area.pageIndex])|\(area.top)|\(area.bottom)"
+        if let known = crops[key] { return known }
+        guard let image = photo(of: piece, page: area.pageIndex), let picture = SectionCrop.crop(image, area).map({ SheetPicture($0) }) else { return nil }
+        if crops.count > 5 { crops = [:] }
+        crops[key] = picture
+        return picture
+    }
+
     /// Foto einer Seite (Index ab 0), nil wenn keins gespeichert ist.
     func photo(of piece: Piece, page: Int) -> UIImage? {
         guard let files = piece.photoFiles, files.indices.contains(page) else { return nil }

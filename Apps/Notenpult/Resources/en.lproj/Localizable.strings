@@ -82,7 +82,7 @@
 "paywall.b.plan" = "Plan up to the performance";
 "paywall.free" = "One piece of your own, metronome, tuner and diary are always free.";
 "paywall.headline" = "NotaVolta Plus";
-"piece.bars" = "%d bars";
+"piece.bars" = "%d bars";
 "piece.delete" = "Delete piece";
 "piece.delete.message" = "Sections and recordings of this piece will be deleted. Diary entries are kept.";
 "piece.delete.title" = "Delete piece?";

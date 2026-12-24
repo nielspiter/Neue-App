@@ -82,7 +82,7 @@
 "paywall.b.plan" = "Planning jusqu’au concert";
 "paywall.free" = "Un morceau personnel, le métronome, l’accordeur et le journal restent toujours gratuits.";
 "paywall.headline" = "NotaVolta Plus";
-"piece.bars" = "%d mesures";
+"piece.bars" = "%d mesures";
 "piece.delete" = "Supprimer le morceau";
 "piece.delete.message" = "Les sections et enregistrements de ce morceau seront supprimés. Les entrées du journal sont conservées.";
 "piece.delete.title" = "Supprimer le morceau ?";

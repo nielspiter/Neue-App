@@ -82,7 +82,7 @@
 "paywall.b.plan" = "Piano fino all’esibizione";
 "paywall.free" = "Un brano tuo, metronomo, accordatore e diario restano sempre gratuiti.";
 "paywall.headline" = "NotaVolta Plus";
-"piece.bars" = "%d battute";
+"piece.bars" = "%d battute";
 "piece.delete" = "Elimina brano";
 "piece.delete.message" = "Sezioni e registrazioni di questo brano verranno eliminate. Le voci del diario restano.";
 "piece.delete.title" = "Eliminare il brano?";

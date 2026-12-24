@@ -19,12 +19,12 @@ enum SheetPaper {
 
     /// 0 = Druck, 255 = Papier. `nil` = lieber das Foto zeigen.
     static func clean(_ map: GrayMap) -> [UInt8]? {
-        guard map.width >= 40, map.height >= 8, let paper = background(map) else { return nil }
+        guard map.width >= 40, map.height >= 12, let paper = background(map) else { return nil }
         // Durch das Papier daneben geteilt: Schatten und Farbstich verschwinden, der Druck bleibt.
         let below = vDSP.clip(vDSP.integerToFloatingPoint(paper, floatingPointType: Float.self), to: 5...255)
         let share = vDSP.divide(vDSP.integerToFloatingPoint(map.pixels, floatingPointType: Float.self), below)
         let even = vDSP.clip(vDSP.multiply(255, share), to: 0...255)
-        guard let level = Level(bytes(even)) else { return nil }
+        guard let level = Level(bytes(even), width: map.width) else { return nil }
         let stretched = vDSP.multiply(255 / (level.white - level.ink), vDSP.add(-level.ink, even))
         return bytes(vDSP.clip(stretched, to: 0...255))
     }
@@ -34,7 +34,11 @@ enum SheetPaper {
         let ink: Float
         let white: Float
 
-        init?(_ values: [UInt8]) {
+        /// Das Korn des Papiers misst sich an den ruhigsten Kacheln des Blatts, dort steht sicher kein Druck. Ein Durchschnitt über
+        /// alles ginge bei eng bedruckten Zeilen schief.
+        private static let tile = 12
+
+        init?(_ values: [UInt8], width: Int) {
             var counts = [Int](repeating: 0, count: 256)
             values.withUnsafeBufferPointer { for value in $0 { counts[Int(value)] += 1 } }
             func level(_ share: Double) -> Float {
@@ -45,13 +49,37 @@ enum SheetPaper {
                 }
                 return 255
             }
-            let middle = level(0.5), grain = middle - level(0.25), ink = level(0.005)
+            let middle = level(0.5), ink = level(0.005), grain = Self.grain(values, width)
             // Alles, was heller ist als das Papier mit seinem Korn, wird Weiß.
-            let dead = max(5, 4 * grain)
+            let dead = max(5, 1.5 * grain + 2)
             // Das Korn darf nur einen kleinen Teil des Abstands zum Druck schlucken, sonst gingen blasse Linien mit verloren.
-            guard dead <= 13, dead <= 0.35 * (middle - ink) else { return nil }
+            guard dead <= 24, dead <= 0.15 * (middle - ink) else { return nil }
             self.ink = ink
             white = middle - dead
+        }
+
+        /// Unterschied zwischen hellstem und dunkelstem Punkt einer ruhigen Kachel.
+        private static func grain(_ values: [UInt8], _ width: Int) -> Float {
+            let height = values.count / max(1, width)
+            var spans: [UInt8] = []
+            values.withUnsafeBufferPointer { all in
+                for top in stride(from: 0, to: height - tile + 1, by: tile) {
+                    for left in stride(from: 0, to: width - tile + 1, by: tile) {
+                        var low: UInt8 = 255, high: UInt8 = 0
+                        for y in top..<(top + tile) {
+                            for x in left..<(left + tile) {
+                                let value = all[y * width + x]
+                                if value < low { low = value }
+                                if value > high { high = value }
+                            }
+                        }
+                        spans.append(high - low)
+                    }
+                }
+            }
+            // Mitte des ruhigsten Zehntels. Zu klein für eine Kachel: keine Aussage, also volles Korn.
+            guard !spans.isEmpty else { return 255 }
+            return Float(spans.sorted()[spans.count / 20])
         }
     }
 

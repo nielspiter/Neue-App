@@ -82,7 +82,7 @@
 "paywall.b.plan" = "Fahrplan bis zum Auftritt";
 "paywall.free" = "Ein eigenes Stück, Metronom, Stimmgerät und Tagebuch bleiben immer gratis.";
 "paywall.headline" = "NotaVolta Plus";
-"piece.bars" = "%d Takte";
+"piece.bars" = "%d Takte";
 "piece.delete" = "Stück löschen";
 "piece.delete.message" = "Abschnitte und Aufnahmen dieses Stücks werden gelöscht. Tagebuch-Einträge bleiben.";
 "piece.delete.title" = "Stück löschen?";

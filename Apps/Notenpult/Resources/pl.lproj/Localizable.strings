@@ -82,7 +82,7 @@
 "paywall.b.plan" = "Plan do występu";
 "paywall.free" = "Jeden własny utwór, metronom, stroik i dziennik są zawsze darmowe.";
 "paywall.headline" = "NotaVolta Plus";
-"piece.bars" = "%d taktów";
+"piece.bars" = "%d taktów";
 "piece.delete" = "Usuń utwór";
 "piece.delete.message" = "Fragmenty i nagrania tego utworu zostaną usunięte. Wpisy w dzienniku zostaną.";
 "piece.delete.title" = "Usunąć utwór?";

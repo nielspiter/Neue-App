@@ -173,7 +173,9 @@ struct PieceSection: Codable, Identifiable, Equatable {
     /// „Thema · Takte 1–8“, ohne Namen nur die Takte.
     var title: String {
         let name = label.trimmingCharacters(in: .whitespacesAndNewlines)
-        return name.isEmpty || name == barsText ? barsText : "\(name) · \(barsText)"
+        // „Takte 9–15“ bleibt beim Umbruch zusammen.
+        let bars = barsText.replacingOccurrences(of: " ", with: "\u{00A0}")
+        return name.isEmpty || name == barsText ? bars : "\(name) · \(bars)"
     }
 
     func contains(bar: Int) -> Bool { bar >= fromBar && bar <= toBar }

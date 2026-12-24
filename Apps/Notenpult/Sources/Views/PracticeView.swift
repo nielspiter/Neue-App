@@ -380,11 +380,7 @@ struct PracticeView: View {
     }
 
     private func loadCrop() {
-        guard let piece, let section, let area = section.area, let image = store.photo(of: piece, page: area.pageIndex) else {
-            crop = nil
-            return
-        }
-        crop = SectionCrop.crop(image, area).map { SheetPicture($0) }
+        crop = piece.flatMap { piece in section.flatMap { store.cropPicture(piece, $0) } }
     }
 
     private func syncMetronome() {

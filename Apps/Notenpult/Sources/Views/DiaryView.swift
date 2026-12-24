@@ -127,7 +127,7 @@ struct DiaryView: View {
                 .fixedSize(horizontal: false, vertical: true)
             WeekBars(week: week).padding(.top, 22)
             if week.minutes > 0 {
-                Text([T("diary.goal", week.reached(goal), goal), streak > 1 ? T("progress.streak", streak).replacingOccurrences(of: " ", with: "\u{00A0}") : ""].filter { !$0.isEmpty }.joined(separator: " · "))
+                Text([T("diary.goal", week.reached(goal), goal), streak > 1 ? T("progress.streak", streak).replacingOccurrences(of: " ", with: "\u{00A0}") : ""].filter { !$0.isEmpty }.joined(separator: "\n"))
                     .font(Stil.text(.subheadline)).foregroundStyle(Stil.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 12)

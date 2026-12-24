@@ -82,7 +82,7 @@
 "paywall.b.plan" = "Planning tot het optreden";
 "paywall.free" = "Eén eigen stuk, metronoom, stemapparaat en dagboek blijven altijd gratis.";
 "paywall.headline" = "NotaVolta Plus";
-"piece.bars" = "%d maten";
+"piece.bars" = "%d maten";
 "piece.delete" = "Stuk verwijderen";
 "piece.delete.message" = "Delen en opnames van dit stuk worden verwijderd. Dagboekitems blijven.";
 "piece.delete.title" = "Stuk verwijderen?";

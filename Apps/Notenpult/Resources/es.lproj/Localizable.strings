@@ -82,7 +82,7 @@
 "paywall.b.plan" = "Plan hasta la actuación";
 "paywall.free" = "Una obra propia, metrónomo, afinador y diario son siempre gratis.";
 "paywall.headline" = "NotaVolta Plus";
-"piece.bars" = "%d compases";
+"piece.bars" = "%d compases";
 "piece.delete" = "Borrar obra";
 "piece.delete.message" = "Se borrarán las secciones y grabaciones de esta obra. Las entradas del diario se conservan.";
 "piece.delete.title" = "¿Borrar la obra?";

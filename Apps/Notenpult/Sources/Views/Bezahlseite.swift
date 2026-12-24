@@ -67,7 +67,7 @@ struct Tarif: Identifiable {
 
     /// Steht direkt am Knopf: erste Abbuchung, Preis, Zeitraum, Verlängerung und Kündigung.
     func terms(from today: Date = .now) -> String {
-        let first = trialDays > 0 ? T("pay.line.trial", firstCharge(from: today).local(.dateTime.day().month(.wide).year()), price, period)
+        let first = trialDays > 0 ? T("pay.line.trial", firstCharge(from: today).local(.dateTime.day().month(.wide).year()).replacingOccurrences(of: " ", with: "\u{00A0}"), price, period)
             : T("pay.line", price, period)
         return first + " " + T("pay.renews")
     }
