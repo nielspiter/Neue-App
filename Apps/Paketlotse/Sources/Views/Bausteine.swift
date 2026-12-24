@@ -20,7 +20,7 @@ struct KnopfStil: ButtonStyle {
                 .padding(.horizontal, 20).padding(.vertical, 8)
                 .frame(maxWidth: .infinity, minHeight: hoehe)
                 .foregroundStyle(aktiv ? Palette.grund : Palette.neben)
-                .background(aktiv ? Palette.text : Palette.linie, in: RoundedRectangle(cornerRadius: hoehe / 2, style: .continuous))
+                .background(aktiv ? Palette.text : Palette.linie, in: RoundedRectangle(cornerRadius: hoehe / 2, style: .circular))
                 .opacity(configuration.isPressed ? 0.8 : 1)
                 .contentShape(Rectangle())
         }
@@ -43,7 +43,7 @@ struct UmrissStil: ButtonStyle {
                 .foregroundStyle(Palette.text)
                 .padding(.horizontal, 20).padding(.vertical, stufe.isAccessibilitySize ? 8 : 0)
                 .frame(maxWidth: .infinity, minHeight: hoehe)
-                .overlay { RoundedRectangle(cornerRadius: hoehe / 2, style: .continuous).strokeBorder(Palette.neben, lineWidth: 1) }
+                .overlay { RoundedRectangle(cornerRadius: hoehe / 2, style: .circular).strokeBorder(Palette.neben, lineWidth: 1) }
                 .opacity(configuration.isPressed ? 0.6 : 1)
                 .contentShape(Rectangle())
         }
@@ -62,10 +62,10 @@ struct KurzStil: ButtonStyle {
             .foregroundStyle(umriss ? Palette.text : Palette.grund)
             .padding(.horizontal, rand)
             .frame(minHeight: 48)
-            .background { if !umriss { Capsule().fill(Palette.text) } }
-            .overlay { if umriss { Capsule().strokeBorder(Palette.neben, lineWidth: 1) } }
+            .background { if !umriss { Capsule(style: .circular).fill(Palette.text) } }
+            .overlay { if umriss { Capsule(style: .circular).strokeBorder(Palette.neben, lineWidth: 1) } }
             .opacity(configuration.isPressed ? 0.7 : 1)
-            .contentShape(Capsule())
+            .contentShape(Capsule(style: .circular))
     }
 }
 
@@ -254,7 +254,7 @@ private struct ZeilenRahmen: ViewModifier {
     @Environment(\.dynamicTypeSize) private var stufe
 
     func body(content: Content) -> some View {
-        content.padding(.vertical, stufe.isAccessibilitySize ? 12 : 0).frame(minHeight: linie ? 52 : 48)
+        content.padding(.vertical, stufe.isAccessibilitySize ? 12 : 4).frame(minHeight: linie ? 52 : 48)
             .overlay(alignment: .top) { if linie { Linie() } }
             .contentShape(Rectangle())
     }
@@ -407,6 +407,8 @@ struct AuswahlZeile<Wert: Hashable>: View {
             } label: {
                 WahlWert(text: name(wahl), farbe: Palette.neben)
             }
+            // Tippfläche 44, die Zeile rechnet mit dem Text.
+            .padding(.vertical, -11)
             .accessibilityLabel(titel)
             .accessibilityValue(name(wahl))
         }
@@ -427,7 +429,8 @@ struct WahlWert: View {
                 .multilineTextAlignment(links || stufe.isAccessibilitySize ? .leading : .trailing).fixedSize(horizontal: false, vertical: true)
             AuswahlPfeil()
         }
-        .frame(minHeight: 44)
+        // Eine Zeile Text ist damit 44 hoch, zwei wachsen mit.
+        .padding(.vertical, 11)
         .contentShape(Rectangle())
     }
 }
@@ -457,7 +460,7 @@ struct SchalterZeile: View {
         .tint(Palette.schalter)
         // Der Schalter von iOS ragt zwei Punkte über seinen Platz hinaus.
         .padding(.trailing, 2)
-        if linie { zeile.modifier(ZeilenRahmen(linie: true)) } else { zeile.frame(minHeight: hoehe) }
+        if linie { zeile.modifier(ZeilenRahmen(linie: true)) } else { zeile.padding(.vertical, 4).frame(minHeight: hoehe) }
     }
 }
 
@@ -605,6 +608,7 @@ struct Kopfzeile<Rechts: View>: View {
             }
         }
         .frame(height: 44)
+        .padding(.top, Mass.kopfOben)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }
@@ -755,7 +759,7 @@ struct Leiste: View {
         }
         .padding(.horizontal, Mass.rand)
         .padding(.top, 8)
-        .padding(.bottom, 2)
+        .padding(.bottom, Mass.niedrig ? 8 : 2)
         .frame(maxWidth: Mass.breiteste)
         .frame(maxWidth: .infinity)
         .background(Palette.grund.ignoresSafeArea(edges: .bottom))

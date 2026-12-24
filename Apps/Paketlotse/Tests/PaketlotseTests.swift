@@ -1940,7 +1940,8 @@ final class RundeZehnTests: XCTestCase {
             XCTAssertEqual(leiste + 44 + Mass.unterKopfBei(leiste), 112)
         }
         XCTAssertEqual(20 + Mass.obenBei(20), 30)
-        XCTAssertEqual(20 + 44 + Mass.unterKopfBei(20), 78)
+        // Dort beginnt die Kopfzeile vier unter der Statusleiste.
+        XCTAssertEqual(20 + 4 + 44 + Mass.unterKopfBei(20), 78)
     }
 
     // MARK: Startliste

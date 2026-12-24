@@ -56,7 +56,7 @@ struct PaketBild: View, Animatable {
         let riss = self.riss
         Canvas { ctx, _ in
             switch art {
-            case .leer: riss.zeichneLeer(ctx, etikett: etikett)
+            case .leer: riss.zeichneLeer(ctx)
             case .offen: riss.zeichneOffen(ctx)
             case .zu: riss.zeichneZu(ctx, band: CGFloat(band), etikett: etikett)
             }
@@ -181,12 +181,9 @@ private struct PaketRiss {
 
     private var gestrichelt: StrokeStyle { StrokeStyle(lineWidth: linie, lineCap: .round, dash: [linie * 3, linie * 3.2]) }
 
-    func zeichneLeer(_ ctx: GraphicsContext, etikett: Bool) {
+    func zeichneLeer(_ ctx: GraphicsContext) {
         ctx.stroke(umriss, with: .color(Palette.leer), style: gestrichelt)
         innenkanten(ctx, bis: (0.94, 0.94, 0.94), farbe: Palette.leer, stil: gestrichelt)
-        if etikett {
-            ctx.stroke(etikettFlaeche, with: .color(Palette.leer), style: StrokeStyle(lineWidth: linie * 0.75, lineCap: .round, dash: [linie * 2, linie * 2.4]))
-        }
     }
 
     func zeichneZu(_ ctx: GraphicsContext, band: CGFloat, etikett: Bool) {

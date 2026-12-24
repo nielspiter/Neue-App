@@ -102,7 +102,7 @@ struct PickupView: View {
         let oben = alle.first { $0.uuid == nav.pickupID } ?? alle.first
         NavigationStack(path: $nav.pickupPath) {
             TabSeite(oben: oben?.uuid, platzBis: { platzBis = $0 }) {
-                Group {
+                VStack(alignment: .leading, spacing: 0) {
                     if let s = oben {
                         eine(s, allein: alle.count == 1)
                         weitere(alle.filter { $0.uuid != s.uuid })
@@ -145,7 +145,7 @@ struct PickupView: View {
         let unterwegs = shipments.contains(where: \.isOpen)
         let leer = Ledger.abholLeer(unterwegs: unterwegs)
         return LeerSeite(titel: T("pickup.empty.title"), satz: leer.satz, knopf: leer.knopf,
-                         motiv: .paket(PaketForm(.hoch), art: .leer, etikett: true), kennung: "choosePickup") {
+                         motiv: .paket(PaketForm(.hoch), art: .leer), kennung: "choosePickup") {
             if unterwegs { waehlt = true } else { nav.anlegenZumAbholen(shipments: shipments, plus: core.purchases.hasAccess) }
         }
     }
@@ -263,6 +263,12 @@ struct PaketWahl: View {
     @Query private var shipments: [Shipment]
     @State private var gewaehlt: Shipment?
 
+    /// Reihenfolge des Starts, „Neu“ ganz unten.
+    private var sortiert: [Shipment] {
+        let alle = Ledger.zurAuswahl(shipments, now: nav.heute)
+        return alle.filter { $0.wann(now: nav.heute) != .neu } + alle.filter { $0.wann(now: nav.heute) == .neu }
+    }
+
     var body: some View {
         if let s = gewaehlt {
             PickupEditor(shipment: s, mitCode: true, bereit: true)
@@ -274,12 +280,13 @@ struct PaketWahl: View {
                         Getrennt(T("pickup.choose")).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
                             .padding(.top, Mass.eng).padding(.bottom, 12)
-                        ForEach(Ledger.zurAuswahl(shipments, now: nav.heute)) { s in
+                        let liste = sortiert
+                        ForEach(Array(liste.enumerated()), id: \.element.uuid) { i, s in
                             Button {
                                 Haptics.tick()
                                 gewaehlt = s
                             } label: {
-                                StartZeile(sendung: s)
+                                StartZeile(sendung: s, mitWann: i == 0 || s.wann(now: nav.heute).text != liste[i - 1].wann(now: nav.heute).text)
                             }
                             .buttonStyle(.plain)
                         }
@@ -343,11 +350,12 @@ struct PickupEditor: View {
                             .accessibilityLabel(T("pickup.address"))
                     }
                     DatumZeile(titel: T("pickup.deadline"), leer: T("pickup.setDeadline"), tag: $angaben.frist)
+                    // Der Knopf steht vor dem Hinweis: So bleibt er über der Tastatur zu sehen.
+                    Button(T("action.save"), action: sichern).buttonStyle(KnopfStil()).padding(.top, Mass.luecke)
+                        .accessibilityIdentifier("savePickup")
                     Text(zuSpaet ? T("remind.tooLate") : T("pickup.footer")).schrift(.klein).foregroundStyle(Palette.neben)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, Mass.eng)
-                    Button(T("action.save"), action: sichern).buttonStyle(KnopfStil()).padding(.vertical, Mass.luecke)
-                        .accessibilityIdentifier("savePickup")
+                        .padding(.top, Mass.eng).padding(.bottom, Mass.luecke)
                 }
             }
             .scrollDismissesKeyboard(.interactively)

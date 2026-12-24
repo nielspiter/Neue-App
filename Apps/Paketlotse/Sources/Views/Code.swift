@@ -206,12 +206,13 @@ struct CodeText: View {
     @Environment(\.dynamicTypeSize) private var stufe
 
     var body: some View {
+        // Zwischen den Gruppen etwas mehr Luft: Aus einem Meter sollen zwei zu sehen sein.
+        let luecke = code.replacingOccurrences(of: " ", with: "\u{2004}")
         if stufe.isAccessibilitySize {
             let groesse = min(66, 1.55 * Mass.textBreite / CGFloat(max(1, code.count)))
-            Text(code).font(.system(size: groesse, weight: .semibold)).tracking(-1.3).foregroundStyle(Palette.text)
+            Text(luecke).font(.system(size: groesse, weight: .semibold)).tracking(-1.3).foregroundStyle(Palette.text)
         } else {
-            // Zwischen den Gruppen etwas mehr Luft: Aus einem Meter sollen zwei zu sehen sein.
-            Text(code.replacingOccurrences(of: " ", with: "\u{2004}")).schrift(.code).foregroundStyle(Palette.text)
+            Text(luecke).schrift(.code).foregroundStyle(Palette.text)
         }
     }
 }
