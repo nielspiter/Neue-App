@@ -4,6 +4,7 @@ import SwiftUI
 /// Offen: gestrichelt, oben am WLAN gerissen, Punkte entweichen. Im Aufbau: Die Wand wächst in Grafit, der Rest ist grau gestrichelt.
 /// Verbunden: grün, geschlossen, und zu Hause geht das Licht an. Unterbrochen: beide Enden stehen, in der Mitte klafft eine Lücke.
 /// Gescheitert: abgebrochene Röhre, rotes Kreuz, graues Haus.
+/// Anmeldeseite: Die Röhre endet am WLAN an einer geschlossenen Tür, dahinter wartet der Weg nach Hause gestrichelt.
 /// Jeder Zustand ist auch ohne Farbe und Bewegung erkennbar. Alle Maße kommen aus `TunnelMasse`, nichts ist nach Augenmaß gesetzt.
 /// Regel: Grün und Licht gibt es nur, wenn der Tunnel wirklich steht (`RoehrenArt.von`), auch nicht während des Aufbaus.
 struct StreckeAnsicht: View {
@@ -16,13 +17,15 @@ struct StreckeAnsicht: View {
     var fehler = false
     /// Der Tunnel stand und antwortet gerade nicht.
     var unterbrochen = false
+    /// Das WLAN verlangt zuerst eine Anmeldung.
+    var anmelden = false
     /// iPhone, WLAN und Ziel unter der Röhre.
     var mitNamen = true
     var hoehe: CGFloat = 176
     @Environment(\.accessibilityReduceMotion) private var wenigBewegung
     @Environment(\.dynamicTypeSize) private var schriftGroesse
 
-    private var art: RoehrenArt { RoehrenArt.von(zustand, fehler: fehler, unterbrochen: unterbrochen) }
+    private var art: RoehrenArt { RoehrenArt.von(zustand, fehler: fehler, unterbrochen: unterbrochen, anmelden: anmelden) }
 
     private var wlanOffen: Bool {
         guard let b = befund else { return false }
@@ -40,7 +43,7 @@ struct StreckeAnsicht: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            TimelineView(.animation(minimumInterval: 1 / 30, paused: wenigBewegung || art == .fehler || art == .unterbrochen)) { zeit in
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: wenigBewegung || art == .fehler || art == .unterbrochen || art == .tuer)) { zeit in
                 bild(phase: wenigBewegung ? 0.3 : zeit.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 8) / 8)
             }
             // Bewegt sind nur Aufbau und Schließen. Reißt der Tunnel ab, ist das Grün sofort weg.
@@ -64,7 +67,7 @@ struct StreckeAnsicht: View {
         switch art {
         case .steht: return wenigBewegung ? .easeInOut(duration: 0.3) : .linear(duration: TunnelBild.dauer)
         case .baut: return .easeOut(duration: 0.35)
-        case .offen, .unterbrochen, .fehler: return nil
+        case .offen, .unterbrochen, .fehler, .tuer: return nil
         }
     }
 
@@ -79,6 +82,7 @@ struct StreckeAnsicht: View {
     }
 
     private var vorleseText: String {
+        if art == .tuer { return T("route.a11y.door", befund?.name ?? T("route.network")) }
         guard art == .steht else { return T(art == .baut ? "start.state.connecting" : (art == .unterbrochen ? "route.a11y.lost" : "route.a11y.off")) }
         if nurHeimnetz { return T("start.sentence.homeonly", zuhauseName ?? T("route.home")) }
         return T("route.a11y.on", zuhauseName ?? T("route.home"))
@@ -124,15 +128,15 @@ extension String {
 
 /// Was die Röhre zeigt.
 enum RoehrenArt: Equatable, CaseIterable {
-    case offen, baut, steht, unterbrochen, fehler
+    case offen, baut, steht, unterbrochen, fehler, tuer
 
     /// Geschlossen und grün nur bei `.verbunden`: weder im Aufbau noch beim Trennen oder nach einem Fehler.
-    static func von(_ z: TunnelZustand, fehler: Bool, unterbrochen: Bool = false) -> RoehrenArt {
+    static func von(_ z: TunnelZustand, fehler: Bool, unterbrochen: Bool = false, anmelden: Bool = false) -> RoehrenArt {
         switch z {
         case .verbunden: return .steht
         case .verbindet: return unterbrochen ? .unterbrochen : .baut
         case .trennt: return .offen
-        case .aus, .nichtEingerichtet: return fehler ? .fehler : .offen
+        case .aus, .nichtEingerichtet: return anmelden ? .tuer : (fehler ? .fehler : .offen)
         }
     }
 
@@ -142,7 +146,7 @@ enum RoehrenArt: Equatable, CaseIterable {
 /// Lage aller Teile der Zeichnung in pt, aus Breite und Höhe gerechnet. Getestet: Kein Zeichen und kein Punkt berührt eine Linie, und die
 /// Röhre schließt links und rechts mit dem Text ab, auch auf dem kleinsten iPhone.
 struct TunnelMasse {
-    /// Vier Größen: 176 pt (Unterwegs), 136 pt (Unterwegs auf dem kleinen iPhone), 112 pt (Bezahlseite, größte Schrift auf dem kleinen iPhone)
+    /// Fünf Größen: 176 pt (Unterwegs), 136 pt (Unterwegs auf dem kleinen iPhone), 112 pt (Bezahlseite), 84 pt (Unterwegs bei größter Schrift)
     /// und 68 pt (Bezahlseite auf dem kleinen iPhone). Unter 130 pt mit feineren Linien.
     let klein: Bool
     /// Halbe Breite und halbe Höhe einer Öffnung.
@@ -178,6 +182,9 @@ struct TunnelMasse {
         haus = winzig ? 12.5 : (klein ? 18 : (mittel ? 28 : 34))
     }
 
+    /// Geschlossene Tür mitten im Weg: linke Kante und Breite.
+    var tuerBreite: CGFloat { halbBreit * 1.15 }
+    var tuer: CGFloat { loch - tuerBreite / 2 }
     var oben: CGFloat { mitte - halbHoch }
     var unten: CGFloat { mitte + halbHoch }
     /// Mitte des Risses.
@@ -293,6 +300,7 @@ struct TunnelBild: View, Animatable {
             case .steht: ende = m.links + laenge * (Self.bau + (1 - Self.bau) * stand.zu)
             case .unterbrochen: ende = m.loch - Self.luecke / 2
             case .fehler: ende = m.links + laenge * 0.62
+            case .tuer: ende = m.tuer
             }
 
             func strich(_ x1: CGFloat, _ y1: CGFloat, _ x2: CGFloat, _ y2: CGFloat) -> Path {
@@ -337,7 +345,8 @@ struct TunnelBild: View, Animatable {
                 ctx.stroke(strich(drueben, oben, m.rechts, oben), with: .color(farbe), style: voll)
                 ctx.stroke(strich(drueben, unten, m.rechts, unten), with: .color(farbe), style: voll)
             } else if ende > m.links + 1 {
-                ctx.fill(oeffnung(ende), with: .color(innen))
+                // An der Tür endet die Röhre gerade, sonst rund.
+                if art != .tuer { ctx.fill(oeffnung(ende), with: .color(innen)) }
                 ctx.fill(Path(CGRect(x: m.links, y: oben, width: ende - m.links, height: 2 * hoch)), with: .color(innen))
             }
             // Noch offener Teil: gestrichelt, mit der undichten Stelle, solange nicht gebaut wird.
@@ -359,13 +368,21 @@ struct TunnelBild: View, Animatable {
                 ctx.stroke(strich(m.links, oben, ende, oben), with: .color(farbe), style: voll)
                 ctx.stroke(strich(m.links, unten, ende, unten), with: .color(farbe), style: voll)
             }
+            if art == .tuer {
+                let blatt = CGRect(x: ende, y: oben, width: m.tuerBreite, height: 2 * hoch), r = m.punkt * 0.75
+                ctx.stroke(Path(blatt), with: .color(farbe), style: voll)
+                ctx.fill(Path(ellipseIn: CGRect(x: blatt.minX + m.tuerBreite * 0.3 - r, y: m.mitte + hoch * 0.07 - r, width: 2 * r, height: 2 * r)), with: .color(farbe))
+                for y in [oben, unten] {
+                    ctx.stroke(strich(blatt.maxX + takt * 1.6, y, m.rechts, y), with: .color(HTStyle.Farbe.fern), style: gestrichelt)
+                }
+            }
             // Öffnungen an beiden Enden.
             ctx.fill(oeffnung(m.links), with: .color(HTStyle.Farbe.grund))
             ctx.stroke(oeffnung(m.links), with: .color(art == .offen ? rand : farbe), style: art == .offen ? gestrichelt : voll)
             if art != .fehler {
                 ctx.fill(oeffnung(m.rechts), with: .color(HTStyle.Farbe.grund))
                 let zu = fertig || art == .unterbrochen
-                ctx.stroke(oeffnung(m.rechts), with: .color(zu ? farbe : rand), style: zu ? voll : gestrichelt)
+                ctx.stroke(oeffnung(m.rechts), with: .color(zu ? farbe : (art == .tuer ? HTStyle.Farbe.fern : rand)), style: zu ? voll : gestrichelt)
             }
 
             switch art {
@@ -380,7 +397,7 @@ struct TunnelBild: View, Animatable {
                         punkt(m.loch, m.mitte - weg * (m.mitte - m.punkt - 1), rand.opacity(1 - Double(weg) * 0.7))
                     }
                 }
-            case .baut, .unterbrochen:
+            case .baut, .unterbrochen, .tuer:
                 break
             case .steht where fertig:
                 for i in 0..<4 {

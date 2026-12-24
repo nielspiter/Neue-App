@@ -1,0 +1,77 @@
+import Foundation
+import UserNotifications
+
+/// Zeigt eine Mitteilung auf diesem iPhone und nimmt sie wieder weg. In Tests eine Attrappe.
+protocol MeldeZentrale {
+    func zeigen(_ text: Ausfallmeldung.Text)
+    func zurueckziehen()
+}
+
+/// „Tunnel beendet“: Gibt die Erweiterung einen abgerissenen Tunnel auf, surft das iPhone ohne Schutz weiter. Das sagt diese Mitteilung, auch
+/// wenn die App zu ist. Sie entsteht auf dem iPhone, nichts geht hinaus. Diese Datei gehört zu App und Erweiterung.
+/// - Nur wenn der Nutzer es wollte: Dann liegt der Satz in seiner Sprache in der gemeinsamen Ablage (die Erweiterung hat keine Texte).
+/// - Einmal je Ausfall: Der Merker bleibt, bis das Zuhause wieder antwortet; dann verschwindet auch die Mitteilung.
+/// - Nie nach Trennen von Hand und nie mit Notbremse: Da ist das Internet angehalten, niemand surft ohne Schutz.
+enum Ausfallmeldung {
+    struct Text: Codable, Equatable {
+        var titel: String
+        var satz: String
+    }
+
+    /// Wie der Tunnel endete.
+    enum Ende { case aufgegeben, getrennt }
+
+    static let kennung = "tunnel-ausfall"
+    /// Einstellung: der Satz, den der Nutzer bekommen will. Fehlt er, kommt keine Mitteilung.
+    static let textKonto = "ausfalltext"
+    /// Merker: Dieser Ausfall ist schon gemeldet.
+    static let merkerKonto = "ausfallgemeldet"
+
+    static var zentrale: MeldeZentrale = IPhoneZentrale()
+
+    // MARK: Einstellung (App)
+
+    static var istAn: Bool { VerbindungsProtokoll.daten(textKonto) != nil }
+
+    static func einschalten(_ text: Text) {
+        guard let data = try? JSONEncoder().encode(text) else { return }
+        VerbindungsProtokoll.ablegen(data, konto: textKonto)
+    }
+
+    static func ausschalten() {
+        VerbindungsProtokoll.loeschen(textKonto)
+        vergessen()
+    }
+
+    // MARK: Ablauf (Erweiterung)
+
+    static func beendet(_ ende: Ende, notbremse: Bool) {
+        guard ende == .aufgegeben, !notbremse, VerbindungsProtokoll.daten(merkerKonto) == nil,
+              let text = VerbindungsProtokoll.daten(textKonto).flatMap({ try? JSONDecoder().decode(Text.self, from: $0) }) else { return }
+        VerbindungsProtokoll.ablegen(Data([1]), konto: merkerKonto)
+        zentrale.zeigen(text)
+    }
+
+    /// Das Zuhause antwortet wieder (belegter Handschlag), oder die Merkzettel werden gelöscht.
+    static func vergessen() {
+        guard VerbindungsProtokoll.daten(merkerKonto) != nil else { return }
+        VerbindungsProtokoll.loeschen(merkerKonto)
+        zentrale.zurueckziehen()
+    }
+
+    private struct IPhoneZentrale: MeldeZentrale {
+        func zeigen(_ text: Text) {
+            let inhalt = UNMutableNotificationContent()
+            inhalt.title = text.titel
+            inhalt.body = text.satz
+            inhalt.sound = .default
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: kennung, content: inhalt, trigger: nil))
+        }
+
+        func zurueckziehen() {
+            let zentrale = UNUserNotificationCenter.current()
+            zentrale.removePendingNotificationRequests(withIdentifiers: [kennung])
+            zentrale.removeDeliveredNotifications(withIdentifiers: [kennung])
+        }
+    }
+}

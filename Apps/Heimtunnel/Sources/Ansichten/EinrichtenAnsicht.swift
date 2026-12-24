@@ -36,6 +36,8 @@ struct EinrichtenAnsicht: View {
     @State private var loeschenFragen = false
     /// Angaben, die fast immer leer bleiben dürfen (Gruppenname, Remote-ID), erst auf Wunsch.
     @State private var mehrAngaben = false
+    /// Kleines iPhone: Der Menüpfad steht in einer Zeile, damit alle drei Schritte der Anleitung über dem Knopf zu sehen sind.
+    @State private var klein = false
     /// Gesetzt = vorhandenes Zuhause ändern statt neu anlegen.
     var bearbeiten: HomeTunnel?
     /// Aufklärung (VPNDatenHinweisSeite) einmal vor der ersten Einrichtung.
@@ -115,6 +117,7 @@ struct EinrichtenAnsicht: View {
                 .background(HTStyle.Farbe.grund)
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { klein = StartAnsicht.istKlein($0) }
     }
 
     // MARK: Seite 1: drei ruhige Schritte (Astra 4-a) mit Menüfinder (4-b)
@@ -126,7 +129,7 @@ struct EinrichtenAnsicht: View {
                 .foregroundStyle(HTStyle.Farbe.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text(T(istFritz ? "setup.lead.fritz" : "setup.lead.ikev2"))
+            Text(T(istFritz ? (klein ? "setup.lead.fritz.short" : "setup.lead.fritz") : "setup.lead.ikev2"))
                 .font(HTStyle.Schrift.zeile)
                 .foregroundStyle(HTStyle.Farbe.leise)
                 .fixedSize(horizontal: false, vertical: true)
@@ -134,20 +137,19 @@ struct EinrichtenAnsicht: View {
             Haarlinie()
                 .padding(.top, 10)
             if istFritz {
-                NummerSchritt(nummer: 1, titel: T("setup.s1.title"), text: T("setup.s1.text")) { EmptyView() }
+                NummerSchritt(nummer: 1, titel: T("setup.s1.title"), text: T("setup.s1.text"), klein: klein) { EmptyView() }
                 Haarlinie()
-                NummerSchritt(nummer: 2, titel: T("setup.s2.title"), text: T("setup.s2.text")) {
-                    menueFinder
-                        .padding(.top, 6)
+                NummerSchritt(nummer: 2, titel: T("setup.s2.title"), text: T("setup.s2.text"), klein: klein) {
+                    if klein { menuePfad } else { menueFinder.padding(.top, 6) }
                 }
                 Haarlinie()
-                NummerSchritt(nummer: 3, titel: T("setup.s3.title"), text: T("setup.s3.text")) { EmptyView() }
+                NummerSchritt(nummer: 3, titel: T("setup.s3.title"), text: T("setup.s3.text"), klein: klein) { EmptyView() }
             } else {
-                NummerSchritt(nummer: 1, titel: T("setup.ikev2.s1"), text: T("setup.guide.ikev2.1")) { EmptyView() }
+                NummerSchritt(nummer: 1, titel: T("setup.ikev2.s1"), text: T("setup.guide.ikev2.1"), klein: klein) { EmptyView() }
                 Haarlinie()
-                NummerSchritt(nummer: 2, titel: T("setup.ikev2.s2"), text: T("setup.guide.ikev2.2")) { EmptyView() }
+                NummerSchritt(nummer: 2, titel: T("setup.ikev2.s2"), text: T("setup.guide.ikev2.2"), klein: klein) { EmptyView() }
                 Haarlinie()
-                NummerSchritt(nummer: 3, titel: T("setup.ikev2.s3"), text: T("setup.guide.ikev2.3")) { EmptyView() }
+                NummerSchritt(nummer: 3, titel: T("setup.ikev2.s3"), text: T("setup.guide.ikev2.3"), klein: klein) { EmptyView() }
             }
             Haarlinie()
             if WireGuardFreigabe.sichtbar {
@@ -159,6 +161,20 @@ struct EinrichtenAnsicht: View {
                     .accessibilityHint(Text(T("setup.wg.hint")))
             }
         }
+    }
+
+    /// Dasselbe in einer Zeile: „System › FRITZ!Box-Benutzer › VPN“, der letzte Schritt halbfett.
+    private var menuePfad: some View {
+        let weg = Text(verbatim: T("setup.path.1") + " › " + T("setup.path.2").nurAmLeerzeichen + " › ").font(HTStyle.Schrift.zeile)
+        return VStack(alignment: .leading, spacing: 2) {
+            (weg + Text(T("setup.path.3")).font(HTStyle.Schrift.zeileStark))
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("setup.finder.last"))
+                .font(HTStyle.Schrift.zeile)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(HTStyle.Farbe.text)
+        .accessibilityElement(children: .combine)
     }
 
     /// Menü der FRITZ!Box als kleiner Baum im hellen Feld (Astra 4-b): System › FRITZ!Box-Benutzer › VPN.
@@ -561,6 +577,7 @@ private struct NummerSchritt<Zusatz: View>: View {
     let nummer: Int
     let titel: String
     let text: String
+    let klein: Bool
     @ViewBuilder var zusatz: Zusatz
 
     var body: some View {
@@ -584,6 +601,6 @@ private struct NummerSchritt<Zusatz: View>: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 9)
+        .padding(.vertical, klein ? 6 : 9)
     }
 }

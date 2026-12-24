@@ -74,16 +74,17 @@ final class AufgebenTests: XCTestCase {
             letzter = s
             pause = Versuchspause.nachFehlversuch(pause, netz: "cafe", stand: 0, jetzt: um(s))
         }
-        XCTAssertEqual(Array(abstaende.prefix(5)), [15, 30, 60, 120, 300])
-        XCTAssertTrue(abstaende.dropFirst(4).allSatisfy { $0 == 300 }, "\(abstaende)")
-        XCTAssertLessThan(gestoert / 7_200, 0.07)
+        XCTAssertEqual(Array(abstaende.prefix(5)), [15, 30, 60, 120, 120])
+        // Runde 7, H10: höchstens 2 Minuten Pause, dafür rund ein Neuntel der Zeit ein Versuch.
+        XCTAssertTrue(abstaende.dropFirst(3).allSatisfy { $0 == 120 }, "\(abstaende)")
+        XCTAssertLessThan(gestoert / 7_200, 0.13)
     }
 
     func testErsterVersuchSofortUndAusnahmen() {
         let erster = Versuchspause.nachFehlversuch(nil, netz: "cafe", stand: 600, jetzt: um(0))
         XCTAssertFalse(Versuchspause.ablehnen(erster, netz: "cafe", vonHand: false, notbremse: false, jetzt: um(0.2)), "zu Hause ist oft nur die Adresse neu")
         let viele = (1...9).reduce(erster) { p, i in Versuchspause.nachFehlversuch(p, netz: "cafe", stand: 0, jetzt: um(Double(i))) }
-        XCTAssertEqual(viele.dauer, 300)
+        XCTAssertEqual(viele.dauer, 120)
         XCTAssertTrue(Versuchspause.ablehnen(viele, netz: "cafe", vonHand: false, notbremse: false, jetzt: um(60)))
         XCTAssertFalse(Versuchspause.ablehnen(viele, netz: "cafe", vonHand: true, notbremse: false, jetzt: um(60)), "ein Tipp gilt sofort")
         XCTAssertFalse(Versuchspause.ablehnen(viele, netz: "cafe", vonHand: false, notbremse: true, jetzt: um(60)), "mit Notbremse ist das Internet ohnehin angehalten")
@@ -262,7 +263,7 @@ final class Runde6Tests: XCTestCase {
         XCTAssertEqual(StartAnsicht.aufteilen([lang]).unten, [lang])
         XCTAssertNil(StartAnsicht.aufteilen([]).oben)
         // Die Sätze jeder Störung haben oben Platz.
-        for key in ["start.lost.release", "start.lost.nonet", "start.portal.text", "start.fail.noanswer.why", "start.fail.noanswer.wg"] {
+        for key in ["start.lost.release", "start.lost.nonet", "start.portal.text", "start.portal.free", "start.portal.back", "start.fail.brake", "start.fail.noanswer.why", "start.fail.noanswer.wg"] {
             XCTAssertLessThanOrEqual(T(key).count, StartAnsicht.zweiZeilen, key)
         }
     }
@@ -313,7 +314,7 @@ final class Runde6Tests: XCTestCase {
     /// Alle vier Größen der Röhre: nichts berührt eine Linie.
     func testRoehreInAllenGroessen() {
         for breite in [320.0, 375, 393, 440] as [CGFloat] {
-            for hoehe in [176.0, 136, 112, 68] as [CGFloat] {
+            for hoehe in [176.0, 136, 112, 84, 68] as [CGFloat] {
                 let m = TunnelMasse(CGSize(width: breite, height: hoehe)), wo = "\(breite) × \(hoehe)", s = m.haus / 34, t = m.telefon
                 XCTAssertGreaterThanOrEqual(m.oben - m.kante * 1.6 - 2, 0, wo)
                 XCTAssertLessThanOrEqual(m.unten + TunnelMasse.strich / 2, hoehe + 0.01, wo)

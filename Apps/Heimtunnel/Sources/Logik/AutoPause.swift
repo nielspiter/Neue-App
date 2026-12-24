@@ -8,6 +8,8 @@ enum AutoPause {
     static let wahl: [TimeInterval] = [15 * 60, 60 * 60, 24 * 60 * 60]
     static let mitteilungsID = "auto-pause-ende"
     static let speicherSchluessel = "autoPauseBis"
+    /// Diese Pause gibt es nur, damit die Anmeldeseite eines WLANs erreichbar ist.
+    static let anmeldeSchluessel = "autoPauseAnmeldung"
 
     static func ende(ab jetzt: Date, dauer: TimeInterval) -> Date {
         jetzt.addingTimeInterval(max(60, dauer))

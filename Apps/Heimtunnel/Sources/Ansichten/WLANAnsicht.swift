@@ -12,6 +12,7 @@ struct WLANAnsicht: View {
     /// Aufgeklappte Prüfpunkte (Titel).
     @State private var offen: Set<String> = []
     @State private var wieOffen = false
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         ScrollView {
@@ -124,7 +125,7 @@ struct WLANAnsicht: View {
 
     // MARK: Unten: Hauptknopf oder „Zuerst anmelden“ (Astra 2-a)
 
-    /// Anmeldeseite erkannt und kein Tunnel: erst anmelden, dann „Erneut prüfen“ als Hauptknopf.
+    /// Anmeldeseite erkannt und kein Tunnel: Der Hauptknopf öffnet sie. Beim Zurückkommen prüft die App von selbst neu, oben rechts geht es auch.
     private var zuerstAnmelden: Bool {
         guard let b = daten.letzterBefund, !daten.pruefungLaeuft else { return false }
         return b.anmeldeseite == .vermutet && tunnel.zustand != .verbunden && tunnel.zustand != .verbindet
@@ -143,8 +144,8 @@ struct WLANAnsicht: View {
                     .foregroundStyle(HTStyle.Farbe.leise)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 6)
-                Button(T("check.again")) {
-                    Task { await TunnelBedienung.pruefen(daten: daten, tunnel: tunnel, plus: plus) }
+                Button(T("check.portal.step1")) {
+                    Task { await TunnelBedienung.anmeldeseiteOeffnen(tunnel: tunnel) { openURL($0) } }
                 }
                 .buttonStyle(HTHauptKnopf())
                 if let home = daten.aktivesZuhause {

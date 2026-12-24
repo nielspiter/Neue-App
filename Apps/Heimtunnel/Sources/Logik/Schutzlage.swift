@@ -64,14 +64,20 @@ enum Schutzlage: String, CaseIterable {
         }
     }
 
-    /// Hält die Notbremse gerade an? Nur im Aufbau oder wenn iOS den Tunnel hier von selbst starten will, nie in der Pause oder im
-    /// vertrauten WLAN.
+    /// Hält die Notbremse gerade an? Nur wenn iOS den Tunnel hier von selbst aufbaut, nie in der Pause, im vertrauten WLAN oder im Mobilfunk,
+    /// den der Auto-Schutz auslässt: Dort gibt ein abgerissener Tunnel das Internet nach einer Minute frei.
     static func haelt(notbremse: Bool, nurHeimnetz: Bool, zustand: TunnelZustand, auto: TunnelBedienung.AutoStand) -> Bool {
         guard notbremse, !nurHeimnetz else { return false }
         switch zustand {
-        case .verbindet: return true
+        case .verbindet: return [.bereit, .startetGleich, .versucht, .nochAn].contains(auto)
         case .aus: return auto == .startetGleich || auto == .versucht
         case .verbunden, .trennt, .nichtEingerichtet: return false
         }
+    }
+
+    /// Notbremse im Hotel: Sie sperrt auch die Anmeldeseite, und Homevia kann sie dann nicht erkennen. Nach einem Fehlversuch im WLAN nennt der
+    /// Start deshalb diesen Ausweg.
+    static func fragtNachHotel(_ lage: Schutzlage?, gescheitert: Bool, befund: WLANBefund?) -> Bool {
+        lage == .angehalten && gescheitert && befund?.sicherheit != .keinWLAN
     }
 }

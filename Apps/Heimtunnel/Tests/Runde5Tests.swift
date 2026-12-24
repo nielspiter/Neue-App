@@ -346,12 +346,12 @@ final class Runde5Tests: XCTestCase {
         }
     }
 
-    /// Runde 6, D2: Die Röhre ist in jedem Zustand gleich hoch; nur Gerät und Schrift entscheiden. (Runde 5 machte sie im Fehlerfall kleiner.)
+    /// Runde 6, D2: Die Röhre ist in jedem Zustand gleich hoch; nur Gerät und Schrift entscheiden. (Runde 5 machte sie im Fehlerfall kleiner. Runde 7, D3: bei größter Schrift 84 pt, weil dort der ganze Text darüber steht.)
     func testRoehreMachtPlatzAufDemKleinenIPhone() {
         XCTAssertEqual(StartAnsicht.roehrenHoehe(klein: false, gross: false), 176)
-        XCTAssertEqual(StartAnsicht.roehrenHoehe(klein: false, gross: true), 176)
+        XCTAssertEqual(StartAnsicht.roehrenHoehe(klein: false, gross: true), 84)
         XCTAssertEqual(StartAnsicht.roehrenHoehe(klein: true, gross: false), 136)
-        XCTAssertEqual(StartAnsicht.roehrenHoehe(klein: true, gross: true), 112)
+        XCTAssertEqual(StartAnsicht.roehrenHoehe(klein: true, gross: true), 84)
         // iPhone SE und mini klein, ab 6,1 Zoll groß (gemessen von oben bis zur Menüleiste).
         for hoehe in [590.0, 671] as [CGFloat] { XCTAssertTrue(StartAnsicht.istKlein(hoehe)) }
         for hoehe in [702.0, 721, 800] as [CGFloat] { XCTAssertFalse(StartAnsicht.istKlein(hoehe)) }

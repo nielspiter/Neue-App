@@ -127,6 +127,7 @@ struct RootView: View {
                     await tunnel.laden()
                     tunnel.imHintergrund = false
                     await neuPruefen()
+                    await tunnel.anmeldungVorbei(autoSchutz: plus.hatPlus ? daten.autoSchutz : nil, befund: daten.letzterBefund)
                     await tunnel.pauseBeendenWennVorbei(autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
                 }
             }

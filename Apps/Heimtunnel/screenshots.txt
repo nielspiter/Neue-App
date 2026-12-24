@@ -15,6 +15,8 @@
 1f-unterbrochen -seedDemo YES -plus YES -demoZustand unterbrochen
 1g-notbremse -seedDemo YES -plus YES -demoZustand notbremse
 1h-anmeldeseite -seedDemo YES -plus YES -demoZustand anmeldeseite
+1i-bescheid -seedDemo YES -plus YES -demoVerbunden YES -demoZustand bescheid
+1j-notbremse-hotel -seedDemo YES -plus YES -demoZustand hotel
 3b-zuhause-verbunden -seedDemo YES -plus YES -startTab homes -demoVerbunden YES
 1e-ohne-zuhause -seedDemo YES -demoLeer YES
 4c-adresse -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 1
@@ -26,6 +28,7 @@
 10d-tagebuch-groesste-schrift -seedDemo YES -plus YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10e-verbunden-groesste-schrift -seedDemo YES -plus YES -demoVerbunden YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10f-gescheitert-groesste-schrift -seedDemo YES -plus YES -demoZustand fehler -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10g-anmeldeseite-groesste-schrift -seedDemo YES -plus YES -demoZustand anmeldeseite -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-pl-start -seedDemo YES -plus YES -appLanguage pl
 11b-pl-pruefung -seedDemo YES -plus YES -startTab check -appLanguage pl
 11c-pl-bezahlseite -seedDemo YES -showPaywall YES -appLanguage pl
@@ -36,4 +39,5 @@ dark
 8d-gescheitert-dunkel -seedDemo YES -plus YES -demoZustand fehler
 8-start-dunkel -seedDemo YES -plus YES
 8b-verbunden-dunkel -seedDemo YES -plus YES -demoVerbunden YES
+8e-anmeldeseite-dunkel -seedDemo YES -plus YES -demoZustand anmeldeseite
 8c-tagebuch-dunkel -seedDemo YES -plus YES -startTab diary

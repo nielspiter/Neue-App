@@ -56,6 +56,9 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         let id = proto.providerConfiguration?["id"] as? String
         let hand = (options?["vonHand"] as? NSNumber)?.boolValue ?? false
         let bremse = proto.includeAllNetworks
+        // Ohne Auto-Schutz startet nur ein Mensch (Schalter in den iOS-Einstellungen): Da gibt es keine Pause. Ältere Einträge kennen den
+        // Merker nicht, dort gilt die Pause wie bisher.
+        let automatisch = (proto.providerConfiguration?[Versuchspause.autoMerker] as? NSNumber)?.boolValue ?? true
         schlange.async {
             self.zuhauseID = id
             self.vonHand = hand
@@ -65,7 +68,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                 // Inzwischen abgebrochen: nichts mehr starten.
                 guard let self, self.antwort != nil else { return }
                 self.netz = kennung
-                if Versuchspause.ablehnen(Versuchspause.laden(), netz: kennung, vonHand: hand, notbremse: bremse, jetzt: Date()) {
+                if Versuchspause.ablehnen(Versuchspause.laden(), netz: kennung, vonHand: hand, notbremse: bremse, automatisch: automatisch,
+                                          jetzt: Date()) {
                     self.antworten(TunnelStartFehler.pause)
                 } else {
                     self.starten(tunnelKonfig)
@@ -122,6 +126,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                 // War die Leitung schon tot, endete die Verbindung mit der letzten Antwort.
                 let ende = waechter.lage == .abgerissen ? waechter.letzteAntwort ?? Date() : Date()
                 VerbindungsProtokoll.sichern(VerbindungsProtokoll.beendet(VerbindungsProtokoll.laden(), jetzt: ende))
+                Ausfallmeldung.beendet(.getrennt, notbremse: self.notbremse)
             }
             self.waechter = nil
             self.adapter.stop { _ in completionHandler() }
@@ -166,6 +171,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         case (.aufbau, .steht):
             // Beginn festhalten: Das Tagebuch kennt so auch Verbindungen, die bei beendeter App entstehen.
             VerbindungsProtokoll.sichern(VerbindungsProtokoll.gestartet(VerbindungsProtokoll.laden(), jetzt: Date(), zuhauseID: zuhauseID, vonHand: vonHand))
+            // Der Ausfall ist vorbei: Die Mitteilung stimmt nicht mehr.
+            Ausfallmeldung.vergessen()
             antworten(nil)
             taktSetzen(5)
         case (_, .gescheitert):
@@ -196,6 +203,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         waechter = nil
         VerbindungsProtokoll.sichern(VerbindungsProtokoll.beendet(VerbindungsProtokoll.laden(), jetzt: w.letzteAntwort ?? Date()))
         fehlversuchMerken(stand: w.standDauer)
+        Ausfallmeldung.beendet(.aufgegeben, notbremse: notbremse)
         adapter.stop { [weak self] _ in
             guard let self else { return }
             self.schlange.async {

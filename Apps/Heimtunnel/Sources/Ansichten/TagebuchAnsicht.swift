@@ -15,25 +15,19 @@ struct TagebuchAnsicht: View {
     @Environment(\.dynamicTypeSize) private var schrift
     @State private var leerenFragen = false
     @State private var alleTage = false
+    /// Eintrag, dessen Stück im Tagestunnel angetippt wurde: Er leuchtet kurz auf.
+    @State private var markiert: UUID?
+    @Environment(\.accessibilityReduceMotion) private var wenigBewegung
 
     /// So viele Tage zeigt das Tagebuch, bevor „Ältere Einträge ansehen“ den Rest aufklappt.
     private let ersteTage = 3
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    kopf
-                        .padding(.top, HTStyle.Mass.abstand)
-                    if plus.freischaltung.erlaubt(.tagebuch) {
-                        inhalt
-                    } else {
-                        PlusHinweis(text: T("diary.plus"), oeffnen: zeigeBezahlseite)
-                            .padding(.top, HTStyle.Mass.abstand)
-                    }
+            ScrollViewReader { rolle in
+                ScrollView {
+                    seite(springen: { springen(zu: $0, rolle) })
                 }
-                .padding(.horizontal, HTStyle.Mass.rand)
-                .padding(.bottom, HTStyle.Mass.abstand * 2)
             }
             .background(HTStyle.Farbe.grund)
             .toolbar(.hidden, for: .navigationBar)
@@ -43,6 +37,33 @@ struct TagebuchAnsicht: View {
             } message: {
                 Text(T("diary.clear.keeps"))
             }
+        }
+    }
+
+    private func seite(springen: @escaping (UUID) -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            kopf
+                .padding(.top, HTStyle.Mass.abstand)
+            if plus.freischaltung.erlaubt(.tagebuch) {
+                inhalt(springen: springen)
+            } else {
+                PlusHinweis(text: T("diary.plus"), oeffnen: zeigeBezahlseite)
+                    .padding(.top, HTStyle.Mass.abstand)
+            }
+        }
+        .padding(.horizontal, HTStyle.Mass.rand)
+        .padding(.bottom, HTStyle.Mass.abstand * 2)
+    }
+
+    /// Tipp auf ein Stück im Tagestunnel: Sein Eintrag kommt ins Bild und ist eine Sekunde lang hinterlegt.
+    private func springen(zu id: UUID, _ rolle: ScrollViewProxy) {
+        withAnimation(wenigBewegung ? nil : .easeInOut(duration: 0.3)) {
+            rolle.scrollTo(id, anchor: .center)
+            markiert = id
+        }
+        Task {
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            if markiert == id { withAnimation(.easeOut(duration: 0.3)) { markiert = nil } }
         }
     }
 
@@ -60,7 +81,7 @@ struct TagebuchAnsicht: View {
     // MARK: Inhalt
 
     @ViewBuilder
-    private var inhalt: some View {
+    private func inhalt(springen: @escaping (UUID) -> Void) -> some View {
         let tb = daten.tagebuch
         let gruppen: [TagesGruppe] = tb.nachTagen()
         if gruppen.isEmpty {
@@ -73,7 +94,7 @@ struct TagebuchAnsicht: View {
             let sichtbar: [TagesGruppe] = alleTage ? gruppen : Array(gruppen.prefix(ersteTage))
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(sichtbar.enumerated()), id: \.offset) { nr, gruppe in
-                    tagesGruppe(gruppe, gross: nr == 0, mitZiel: Self.zeigtZiel(gruppe, neuester: gruppen[0]))
+                    tagesGruppe(gruppe, gross: nr == 0, mitZiel: Self.zeigtZiel(gruppe, neuester: gruppen[0]), springen: springen)
                         .padding(.top, nr == 0 ? 22 : 26)
                 }
             }
@@ -149,7 +170,7 @@ struct TagebuchAnsicht: View {
         return T("diary.day.connected")
     }
 
-    private func tagesGruppe(_ g: TagesGruppe, gross: Bool, mitZiel: Bool) -> some View {
+    private func tagesGruppe(_ g: TagesGruppe, gross: Bool, mitZiel: Bool, springen: @escaping (UUID) -> Void) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             // Beim neuesten Tag zuerst, was gemessen ist, dann die Zahl.
             if gross, g.geschuetzteDauer > 0 {
@@ -193,13 +214,17 @@ struct TagebuchAnsicht: View {
                 }
             }
             if gross { tagSatz(g) }
-            Tagesstrahl(teile: daten.tagebuch.abschnitte(am: g.tag, mindestens: 60), mitUhrzeiten: gross)
-                .padding(.top, gross ? 14 : 10)
+            Tagesstrahl(teile: daten.tagebuch.abschnitte(am: g.tag, mindestens: 60), mitUhrzeiten: gross) { stelle in
+                if let e = Tagesstrahl.eintrag(bei: stelle, in: g) { springen(e) }
+            }
+                .padding(.top, gross ? 10 : 6)
                 .padding(.bottom, 10)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(g.eintraege) { e in
                     Haarlinie()
                     eintragZeile(e, mitZiel: mitZiel)
+                        .background(HTStyle.Farbe.roehreBau.opacity(markiert == e.id ? 1 : 0).padding(.horizontal, -8))
+                        .id(e.id)
                 }
             }
         }
@@ -327,39 +352,59 @@ struct TagebuchAnsicht: View {
     }
 }
 
-/// Ein Tag von 0 bis 24 Uhr: Jede Verbindung liegt an ihrer echten Uhrzeit, gleiche Dauer ist an jedem Tag gleich lang.
-/// Der Balken ist eine kleine Röhre: mit Tunnel grün und voll, ohne Tunnel rot und gestrichelt (die Einträge darunter nennen beides in Worten).
+/// Ein Tag von 0 bis 24 Uhr als schlanke Röhre: Jede Verbindung liegt an ihrer echten Uhrzeit, gleiche Dauer ist an jedem Tag gleich lang.
+/// Mit Tunnel ist das Stück grün und geschlossen wie der Tunnel auf „Unterwegs“, ohne Tunnel rot gestrichelt und oben undicht. Die Einträge
+/// darunter nennen beides in Worten; ein Tipp auf ein Stück führt dorthin.
 struct Tagesstrahl: View {
     let teile: [TagesAbschnitt]
-    /// „0:00 … 24:00“ steht einmal, beim obersten Tag; die Leisten darunter haben denselben Maßstab.
+    /// „0:00 … 24:00“ steht einmal, beim obersten Tag; die Röhren darunter haben denselben Maßstab.
     var mitUhrzeiten = true
+    /// Angetippte Stelle, 0…1 des Tages.
+    var tippen: (CGPoint) -> Void = { _ in }
     @ScaledMetric(relativeTo: .footnote) private var zeilenhoehe: CGFloat = 18
 
-    /// Lage und Länge in pt; ganz kurze Verbindungen bleiben als Punkt sichtbar und rutschen nicht über Mitternacht hinaus.
+    /// Höhe der Röhre und die Luft darüber, durch die es ohne Tunnel entweicht.
+    static let hoehe: CGFloat = 20
+    static let luft: CGFloat = 7
+    /// Halbe Breite der Öffnungen.
+    static let ellipse: CGFloat = 4
+
+    /// Lage und Länge in pt; ganz kurze Verbindungen bleiben sichtbar und rutschen nicht über Mitternacht hinaus. Ein undichtes Stück
+    /// braucht 30 pt, sonst ist der Riss nicht zu erkennen.
     static func lage(_ t: TagesAbschnitt, breite: CGFloat) -> (x: CGFloat, laenge: CGFloat) {
-        let laenge = max(CGFloat(t.bis - t.von) * breite, t.geschuetzt ? 12 : 14)
+        let laenge = max(CGFloat(t.bis - t.von) * breite, t.geschuetzt ? 14 : 30)
         return (min(CGFloat(t.von) * breite, breite - laenge), laenge)
+    }
+
+    /// Der Eintrag, dessen Stück am nächsten an der Stelle liegt (`x` in pt, `y` = Breite der Röhre). Weiter als eine Fingerbreite daneben: keiner.
+    static func eintrag(bei stelle: CGPoint, in gruppe: TagesGruppe, kalender: Calendar = .current) -> UUID? {
+        let beginn = kalender.startOfDay(for: gruppe.tag), breite = stelle.y
+        func abstand(_ e: TagebuchEintrag) -> CGFloat {
+            let von = e.beginn.timeIntervalSince(beginn) / 86_400
+            let teil = TagesAbschnitt(von: von, bis: min(1, von + max(e.dauer, 60) / 86_400), geschuetzt: e.geschuetzt)
+            let (x, laenge) = lage(teil, breite: breite)
+            return max(x - stelle.x, stelle.x - x - laenge, 0)
+        }
+        guard breite > 0, let nah = gruppe.eintraege.min(by: { abstand($0) < abstand($1) }), abstand(nah) <= 22 else { return nil }
+        return nah.id
     }
 
     var body: some View {
         VStack(spacing: 4) {
-            Canvas { ctx, groesse in
-                ctx.fill(Path(roundedRect: CGRect(x: 0, y: 0, width: groesse.width, height: 12), cornerRadius: 6), with: .color(HTStyle.Farbe.roehre))
-                // Zuerst ohne Tunnel, dann mit: Wo sich beide berühren, zählt der Schutz.
-                for t in teile.sorted(by: { !$0.geschuetzt && $1.geschuetzt }) {
-                    let (x, laenge) = Self.lage(t, breite: groesse.width)
-                    if t.geschuetzt {
-                        ctx.fill(Path(roundedRect: CGRect(x: x, y: 0, width: laenge, height: 12), cornerRadius: 6), with: .color(HTStyle.Farbe.gut))
-                    } else {
-                        ctx.fill(Path(CGRect(x: x, y: 0, width: laenge, height: 12)), with: .color(HTStyle.Farbe.grund))
-                        var strich = Path()
-                        strich.move(to: CGPoint(x: x, y: 6))
-                        strich.addLine(to: CGPoint(x: x + laenge, y: 6))
-                        ctx.stroke(strich, with: .color(HTStyle.Farbe.schlecht), style: StrokeStyle(lineWidth: 12, dash: [4, 3]))
+            GeometryReader { platz in
+                Canvas { ctx, groesse in
+                    Self.leereRoehre(ctx, breite: groesse.width)
+                    // Zuerst ohne Tunnel, dann mit: Wo sich beide berühren, zählt der Schutz.
+                    for t in teile.sorted(by: { !$0.geschuetzt && $1.geschuetzt }) {
+                        let (x, laenge) = Self.lage(t, breite: groesse.width)
+                        if t.geschuetzt { Self.dicht(ctx, x: x, laenge: laenge) } else { Self.undicht(ctx, x: x, laenge: laenge) }
                     }
                 }
+                // Tippfläche 44 pt hoch, ohne die Seite zu strecken.
+                .contentShape(Rectangle().inset(by: -9))
+                .onTapGesture { tippen(CGPoint(x: $0.x, y: platz.size.width)) }
             }
-            .frame(height: 12)
+            .frame(height: Self.hoehe + Self.luft)
             if mitUhrzeiten {
                 // Jede Uhrzeit steht genau unter ihrer Stelle im Balken.
                 Canvas { ctx, groesse in
@@ -375,5 +420,63 @@ struct Tagesstrahl: View {
             }
         }
         .accessibilityHidden(true)
+    }
+
+    // MARK: Zeichnung
+
+    private static func strich(_ x1: CGFloat, _ x2: CGFloat, _ y: CGFloat) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: x1, y: y))
+        p.addLine(to: CGPoint(x: x2, y: y))
+        return p
+    }
+
+    private static func oeffnung(_ x: CGFloat) -> Path {
+        Path(ellipseIn: CGRect(x: x - ellipse, y: luft + 1, width: 2 * ellipse, height: hoehe - 2))
+    }
+
+    /// Umriss eines Stücks ab `x`: gerade Wände, beide Enden nach außen gewölbt. `riss`: halbe Lücke im Dach, 0 = geschlossen.
+    private static func umriss(_ x: CGFloat, _ laenge: CGFloat, riss: CGFloat) -> Path {
+        let oben = luft + 1, unten = luft + hoehe - 1, links = x + ellipse, rechts = x + laenge - ellipse, mitte = x + laenge / 2
+        var p = Path()
+        p.move(to: CGPoint(x: mitte - riss, y: oben))
+        p.addLine(to: CGPoint(x: links, y: oben))
+        p.addCurve(to: CGPoint(x: links, y: unten), control1: CGPoint(x: x - 1.4, y: oben), control2: CGPoint(x: x - 1.4, y: unten))
+        p.addLine(to: CGPoint(x: rechts, y: unten))
+        p.addCurve(to: CGPoint(x: rechts, y: oben), control1: CGPoint(x: x + laenge + 1.4, y: unten), control2: CGPoint(x: x + laenge + 1.4, y: oben))
+        p.addLine(to: CGPoint(x: mitte + riss, y: oben))
+        if riss == 0 { p.closeSubpath() }
+        return p
+    }
+
+    private static func leereRoehre(_ ctx: GraphicsContext, breite: CGFloat) {
+        let farbe = HTStyle.Farbe.tagRand, links = ellipse + 0.5, rechts = breite - ellipse - 0.5
+        for y in [luft + 1, luft + hoehe - 1] { ctx.stroke(strich(links, rechts, y), with: .color(farbe), lineWidth: 1) }
+        for x in [links, rechts] { ctx.stroke(oeffnung(x), with: .color(farbe), lineWidth: 1) }
+    }
+
+    /// Mit Tunnel: grüne Wand, gefüllt, links die Öffnung.
+    private static func dicht(_ ctx: GraphicsContext, x: CGFloat, laenge: CGFloat) {
+        let stil = StrokeStyle(lineWidth: 2, lineJoin: .round), form = umriss(x, laenge, riss: 0)
+        ctx.fill(form, with: .color(HTStyle.Farbe.roehreInnen))
+        ctx.stroke(form, with: .color(HTStyle.Farbe.gut), style: stil)
+        ctx.fill(oeffnung(x + ellipse), with: .color(HTStyle.Farbe.grund))
+        ctx.stroke(oeffnung(x + ellipse), with: .color(HTStyle.Farbe.gut), style: stil)
+    }
+
+    /// Ohne Tunnel: gestrichelte Wand, das Dach gerissen, zwei Punkte auf dem Weg hinaus.
+    private static func undicht(_ ctx: GraphicsContext, x: CGFloat, laenge: CGFloat) {
+        let rot = HTStyle.Farbe.schlecht, mitte = x + laenge / 2, oben = luft + 1, riss: CGFloat = 7.5
+        ctx.fill(Path(CGRect(x: x - 1, y: luft, width: laenge + 2, height: hoehe)), with: .color(HTStyle.Farbe.grund))
+        ctx.stroke(umriss(x, laenge, riss: riss), with: .color(rot), style: StrokeStyle(lineWidth: 2, dash: [4, 2.6]))
+        for seite in [CGFloat(-1), 1] {
+            var kante = Path()
+            kante.move(to: CGPoint(x: mitte + seite * riss, y: oben))
+            kante.addLine(to: CGPoint(x: mitte + seite * (riss - 3), y: oben - 5))
+            ctx.stroke(kante, with: .color(rot), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+        }
+        for (y, stark) in [(luft + hoehe / 2, 1.0), (luft - 0.5, 0.6)] as [(CGFloat, Double)] {
+            ctx.fill(Path(ellipseIn: CGRect(x: mitte - 2.2, y: y - 2.2, width: 4.4, height: 4.4)), with: .color(rot.opacity(stark)))
+        }
     }
 }

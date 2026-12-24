@@ -20,7 +20,8 @@ struct StartAnsicht: View {
     /// Wächst mit der Schrift (1 bei normaler Einstellung).
     @ScaledMetric(relativeTo: .body) private var mass: CGFloat = 1
     @Environment(\.dynamicTypeSize) private var schrift
-    /// Sehr große Schrift: Bild vor Text, damit die Röhre auf der ersten Seite bleibt.
+    @Environment(\.openURL) private var openURL
+    /// Sehr große Schrift: niedrigere Röhre, der ganze Text darüber in derselben Reihenfolge wie sonst.
     private var gross: Bool { schrift.isAccessibilitySize }
 
     var body: some View {
@@ -64,7 +65,7 @@ struct StartAnsicht: View {
 
     /// Höhe der Röhre: in jedem Zustand gleich, nur Gerät und Schrift entscheiden.
     static func roehrenHoehe(klein: Bool, gross: Bool) -> CGFloat {
-        klein ? (gross ? 112 : 136) : 176
+        gross ? 84 : (klein ? 136 : 176)
     }
 
     /// Platz für den Text über der Röhre. Er bleibt frei, auch wenn der Text kürzer ist.
@@ -84,7 +85,7 @@ struct StartAnsicht: View {
             // Die obersten 24 pt des Bilds sind schon Luft für die entweichenden Punkte.
             strecke(hoehe: Self.roehrenHoehe(klein: klein, gross: gross))
                 .background(RoehrenLage())
-                .padding(.top, gross ? HTStyle.Mass.eng : 24)
+                .padding(.top, gross ? 0 : 24)
             unterBild
                 .padding(.horizontal, HTStyle.Mass.rand)
             Spacer(minLength: gross ? 0 : HTStyle.Mass.eng)
@@ -95,16 +96,10 @@ struct StartAnsicht: View {
         }
     }
 
-    /// Unter der Röhre: „Ändern“ rechts unter dem Haus, dann alles, was oben keinen Platz hat. Bei sehr großer Schrift der ganze Text.
+    /// Unter der Röhre: „Ändern“ rechts unter dem Haus, dann alles, was oben keinen Platz hat. Bei sehr großer Schrift steht alles oben.
     @ViewBuilder private var unterBild: some View {
         if gross {
-            VStack(alignment: .leading, spacing: 8) {
-                if let schutz { schutzZeile(schutz) }
-                // Mit der Schutz-Zeile eine Stufe kleiner, damit auf dem kleinen iPhone der ganze Rat über dem Knopf steht.
-                saetze(texte).dynamicTypeSize(...(schutz == nil ? DynamicTypeSize.accessibility2 : .accessibility1))
-            }
-            .padding(.top, schutz == nil ? HTStyle.Mass.abstand : 4)
-            .padding(.bottom, HTStyle.Mass.abstand)
+            Color.clear.frame(height: HTStyle.Mass.abstand)
         } else {
             let mitAendern = tunnel.zustand != .verbunden && daten.aktivesZuhause != nil
             if mitAendern { aendernKnopf }
@@ -136,7 +131,8 @@ struct StartAnsicht: View {
     @ViewBuilder private var zeilen: some View {
         // Verbunden steht das Ziel im Satz und in der Röhre. Nach einem Fehler führt bei sehr großer Schrift „Zugang prüfen“ dorthin.
         if gross, tunnel.zustand != .verbunden, !gescheitert { zielZeile }
-        pruefZeile
+        // Die Frage steht einmal da, wo sonst die Prüfung steht: So bleibt sie auch auf dem kleinen iPhone ganz über dem Knopf.
+        if tunnel.fragtNachBescheid { bescheidFrage } else { pruefZeile }
         if let key = Self.roteZeile(tunnel.zustand, fehlerKey: tunnel.fehlerKey, hatZuhause: daten.aktivesZuhause != nil) {
             Text(T(key))
                 .font(HTStyle.Schrift.klein)
@@ -150,7 +146,7 @@ struct StartAnsicht: View {
 
     private func strecke(hoehe: CGFloat) -> some View {
         StreckeAnsicht(zustand: tunnel.zustand, befund: daten.letzterBefund, zuhauseName: ziel?.name, nurHeimnetz: nurHeimnetz, fehler: gescheitert,
-                       unterbrochen: tunnel.unterbrochen, hoehe: hoehe)
+                       unterbrochen: tunnel.unterbrochen, anmelden: anmelden, hoehe: hoehe)
             // Spürbar, wenn der Tunnel zugeht.
             .sensoryFeedback(trigger: tunnel.zustand) { alt, neu in alt == .verbindet && neu == .verbunden ? .impact(weight: .light) : nil }
     }
@@ -302,6 +298,11 @@ struct StartAnsicht: View {
         return ("start.fail.noanswer", wireGuard ? "start.fail.noanswer.wg" : "start.fail.noanswer.why")
     }
 
+    private func fehlerSatz(_ key: String) -> String { T(Self.fehlerTexte(key, wireGuard: ziel?.art == .wireGuard).satz) }
+
+    /// Mit Notbremse kann die Anmeldeseite eines Hotels der Grund sein.
+    private var hotel: Bool { Schutzlage.fragtNachHotel(schutz, gescheitert: gescheitert, befund: daten.letzterBefund) }
+
     private var titelText: String {
         if anmelden { return T("check.portal.first") }
         if gescheitert, let key = tunnel.fehlerKey { return T(Self.fehlerTexte(key).titel) }
@@ -316,8 +317,9 @@ struct StartAnsicht: View {
     /// Satz nur, wo er etwas Neues sagt: Der getrennte Zustand steht schon in Titel und Röhre.
     private var titelSatz: String? {
         guard daten.aktivesZuhause != nil else { return T("start.title.sub.nohome") }
-        if anmelden { return T("start.portal.text") }
-        if gescheitert, let key = tunnel.fehlerKey { return T(Self.fehlerTexte(key, wireGuard: ziel?.art == .wireGuard).satz) }
+        if anmelden { return T(tunnel.anmeldeWeg.satzKey) }
+        if hotel { return T("start.fail.brake") }
+        if gescheitert, let key = tunnel.fehlerKey { return fehlerSatz(key) }
         switch tunnel.zustand {
         case .verbunden: return T(belegt ? "start.sentence.on" : "start.sentence.tunnel", zielName)
         case .verbindet:
@@ -357,7 +359,7 @@ struct StartAnsicht: View {
     private var steht: Bool { tunnel.zustand == .verbunden && tunnel.verbundenSeit != nil }
 
     private func titelBlock(klein: Bool) -> some View {
-        VStack(alignment: .leading, spacing: steht ? 2 : 6) {
+        VStack(alignment: .leading, spacing: steht ? 2 : (gross ? 8 : 6)) {
             Text(titelText)
                 .font(steht ? HTStyle.Schrift.zustandKlein : (klein && !gross ? HTStyle.Schrift.ortMittel : HTStyle.Schrift.ortGross))
                 .foregroundStyle(HTStyle.Farbe.text)
@@ -372,6 +374,10 @@ struct StartAnsicht: View {
             if !gross {
                 if let schutz { schutzZeile(schutz) }
                 if let oben = Self.aufteilen(texte).oben { satz(oben) }
+            } else {
+                if let schutz { schutzZeile(schutz) }
+                // Mit der Schutz-Zeile eine Stufe kleiner, damit auf dem kleinen iPhone Rat und Röhre über dem Knopf stehen.
+                saetze(texte).dynamicTypeSize(...(schutz == nil ? DynamicTypeSize.accessibility2 : .accessibility1))
             }
         }
     }
@@ -535,7 +541,7 @@ struct StartAnsicht: View {
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: HTStyle.Mass.eng)
-                    if !gross { Text(verbatim: "›").font(HTStyle.Schrift.zeilenTitel).foregroundStyle(HTStyle.Farbe.text) }
+                    Text(verbatim: "›").font(HTStyle.Schrift.zeilenTitel).foregroundStyle(HTStyle.Farbe.text)
                 }
                 .frame(minHeight: 56)
                 .contentShape(Rectangle())
@@ -552,6 +558,36 @@ struct StartAnsicht: View {
         }
     }
 
+    // MARK: Bescheid, wenn der Schutz endet
+
+    /// Nach dem ersten gelungenen Verbinden, einmal. Erst ein „Ja“ löst die Abfrage von iOS aus, ein „Nein“ gilt.
+    private var bescheidFrage: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Haarlinie()
+            Text(T("lost.ask"))
+                .font(HTStyle.Schrift.zeile)
+                .foregroundStyle(HTStyle.Farbe.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+            HTZeileOderStapel {
+                bescheidKnopf("lost.ask.yes", true)
+                Spacer(minLength: HTStyle.Mass.eng)
+                bescheidKnopf("lost.ask.no", false)
+            }
+        }
+    }
+
+    private func bescheidKnopf(_ key: String, _ ja: Bool) -> some View {
+        Button { Task { await tunnel.bescheidSetzen(ja) } } label: {
+            Text(T(key))
+                .font(HTStyle.Schrift.zeileStark)
+                .foregroundStyle(ja ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
+                .frame(minWidth: HTStyle.Mass.minZiel, minHeight: HTStyle.Mass.minZiel, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     // MARK: Auto-Schutz
 
     /// Nur was gerade gilt: anderes Auto-Schutz-Ziel, Tunnel nur ins Heimnetz, Zeitwahl nach „Trennen“.
@@ -562,10 +598,12 @@ struct StartAnsicht: View {
            let altes = daten.zuhause.first(where: { $0.id == tunnel.eingerichteteID }) {
             hinweis(T("start.auto.other", altes.name))
         }
+        // Der Satz oben gilt dem Hotel; die gewöhnliche Ursache bleibt hier stehen.
+        if hotel, let key = tunnel.fehlerKey { hinweis(fehlerSatz(key)) }
         if gescheitert, !anmelden, let key = autoStand.grundKey { hinweis(T(key)) }
         if tunnel.zustand == .verbunden, nurHeimnetz { hinweis(T("start.why.homeonly")) }
         // Mit gewähltem Ende steht die Pause oben unter dem Titel; hier nur die Zeitwahl.
-        if plus.hatPlus && daten.autoSchutz.aktiv && tunnel.autoPausiert && tunnel.pauseBis == nil {
+        if plus.hatPlus && daten.autoSchutz.aktiv && tunnel.autoPausiert && tunnel.pauseBis == nil, !anmelden {
             pauseWahl
                 .padding(.top, HTStyle.Mass.eng)
         }
@@ -599,19 +637,36 @@ struct StartAnsicht: View {
 
     private var unten: some View {
         VStack(spacing: 0) {
-            TunnelWippe(zeigeEinrichten: zeigeEinrichten, kommtVonSelbst: autoStand == .startetGleich)
-            if gescheitert, let home = daten.aktivesZuhause {
-                Button(T("start.fail.access")) { zeigeZugang(home) }
-                    .font(HTStyle.Schrift.zeileMittel)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .frame(minHeight: HTStyle.Mass.minZiel)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            if anmelden, let home = daten.aktivesZuhause {
+                Button(T("check.portal.step1")) {
+                    Task { await TunnelBedienung.anmeldeseiteOeffnen(tunnel: tunnel) { openURL($0) } }
+                }
+                .buttonStyle(HTHauptKnopf())
+                textKnopf("start.portal.done") {
+                    Task { await TunnelBedienung.verbinden(home, daten: daten, tunnel: tunnel, plus: plus) }
+                }
+            } else {
+                TunnelWippe(zeigeEinrichten: zeigeEinrichten, kommtVonSelbst: autoStand == .startetGleich)
+                if hotel {
+                    textKnopf("start.fail.brake.open", zeigeEinstellungen)
+                } else if gescheitert, let home = daten.aktivesZuhause {
+                    textKnopf("start.fail.access") { zeigeZugang(home) }
+                }
             }
         }
             .padding(.horizontal, HTStyle.Mass.randFeld)
             .padding(.top, 6)
             .padding(.bottom, 12)
             .htKnopfBereich()
+    }
+
+    /// Zweiter Weg unter dem Hauptknopf.
+    private func textKnopf(_ key: String, _ tun: @escaping () -> Void) -> some View {
+        Button(T(key), action: tun)
+            .font(HTStyle.Schrift.zeileMittel)
+            .foregroundStyle(HTStyle.Farbe.text)
+            .frame(minHeight: HTStyle.Mass.minZiel)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     private func pruefen() async {

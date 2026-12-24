@@ -38,13 +38,13 @@ final class WireGuardVerwaltung {
         p.providerBundleIdentifier = Self.erweiterung
         p.serverAddress = home.serverAdresse.isEmpty ? "WireGuard" : home.serverAdresse
         p.passwordReference = persistent
-        // Für das Verbindungsprotokoll der Erweiterung (nur die Kennung, keine Zugangsdaten).
-        p.providerConfiguration = ["id": home.id.uuidString]
         TunnelVerkehr.aus(autoSchutz, nurHeimnetz: home.nurHeimnetz == true).anwenden(auf: p)
-        m.protocolConfiguration = p
         m.localizedDescription = KonfigName.text(fuer: home)
         m.isEnabled = true
         let regeln = autoSchutz.map(AutoSchutzRegeln.regeln) ?? []
+        // Für die Erweiterung: die Kennung fürs Protokoll und ob der Auto-Schutz startet. Keine Zugangsdaten.
+        p.providerConfiguration = ["id": home.id.uuidString, Versuchspause.autoMerker: !regeln.isEmpty && !pausiert]
+        m.protocolConfiguration = p
         m.onDemandRules = regeln
         m.isOnDemandEnabled = !regeln.isEmpty && !pausiert
         try await m.saveToPreferences()

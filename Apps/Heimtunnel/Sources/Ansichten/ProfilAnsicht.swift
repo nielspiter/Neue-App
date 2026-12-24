@@ -138,7 +138,25 @@ struct ProfilAnsicht: View {
                         .padding(.bottom, HTStyle.Mass.eng)
                 }
             }
+            if tunnel.kannBescheidGeben { bescheidZeile }
             Haarlinie()
+        }
+    }
+
+    /// Mitteilung, wenn der Tunnel aufgibt. Nur bei WireGuard: Das iOS-eigene VPN sagt keiner App Bescheid.
+    @ViewBuilder private var bescheidZeile: some View {
+        Haarlinie()
+        Toggle(isOn: Binding(get: { tunnel.bescheidAn }, set: { an in Task { await tunnel.bescheidSetzen(an) } })) {
+            zeilenText(T("lost.row"), unter: T("lost.row.sub"))
+        }
+        .toggleStyle(HTSchiebeschalter())
+        .padding(.vertical, 6)
+        if tunnel.bescheidGesperrt {
+            Text(T("lost.blocked"))
+                .font(HTStyle.Schrift.mini)
+                .foregroundStyle(HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, HTStyle.Mass.eng)
         }
     }
 

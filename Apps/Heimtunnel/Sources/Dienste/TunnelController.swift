@@ -59,7 +59,7 @@ final class TunnelController: ObservableObject {
 
     /// Nur für Bildschirmfotos (`-demoVerbunden YES`): zeigt den verbundenen Zustand, ohne zu verbinden.
     private let demoVerbunden = UserDefaults.standard.bool(forKey: "demoVerbunden")
-    /// Weitere Belegbilder: `-demoZustand verbindet | unterbrochen | notbremse | fehler | anmeldeseite`.
+    /// Weitere Belegbilder: `-demoZustand verbindet | unterbrochen | notbremse | fehler | anmeldeseite | hotel | bescheid`.
     private let demoZustand = UserDefaults.standard.string(forKey: "demoZustand")
     private let beispiel = UserDefaults.standard.bool(forKey: "seedDemo")
 
@@ -70,8 +70,8 @@ final class TunnelController: ObservableObject {
         }
         if demoZustand == "verbindet" { zustand = .verbindet }
         if demoZustand == "unterbrochen" || demoZustand == "notbremse" { zustand = .verbindet; unterbrochen = true }
-        if demoZustand == "notbremse" { notbremseAktiv = true }
-        if demoZustand == "fehler" || demoZustand == "anmeldeseite" { fehlerKey = "error.server.noanswer" }
+        if demoZustand == "notbremse" || demoZustand == "hotel" { notbremseAktiv = true }
+        if demoZustand == "fehler" || demoZustand == "anmeldeseite" || demoZustand == "hotel" { fehlerKey = "error.server.noanswer" }
         if beispiel {
             regelnAktiv = true
             if zustand == .nichtEingerichtet { zustand = .aus }
@@ -118,6 +118,7 @@ final class TunnelController: ObservableObject {
             statusUebernehmen()
             protokollUebernehmen()
             versuchspauseUebernehmen()
+            await bescheidAbgleichen()
         } catch {
             fehlerKey = Fehlertexte.schluessel(fuer: error)
         }
@@ -240,7 +241,7 @@ final class TunnelController: ObservableObject {
             let sollAuto = autoSchutz.map { !AutoSchutzRegeln.beschreibung($0).isEmpty } ?? false
             if manager.isOnDemandEnabled != sollAuto {
                 manager.onDemandRules = autoSchutz.map(AutoSchutzRegeln.regeln) ?? []
-                manager.isOnDemandEnabled = sollAuto
+                autoSetzen(sollAuto)
                 try await speichernRoh()
                 try await ladenRoh()
             }
@@ -263,7 +264,7 @@ final class TunnelController: ObservableObject {
         fehlerKey = nil
         if manager.isOnDemandEnabled {
             autoPausiert = true
-            manager.isOnDemandEnabled = false
+            autoSetzen(false)
             do { try await speichernRoh() } catch { fehlerKey = Fehlertexte.schluessel(fuer: error) }
             regelnLesen()
         }
@@ -280,21 +281,31 @@ final class TunnelController: ObservableObject {
         let zentrale = UNUserNotificationCenter.current()
         let erlaubt = (try? await zentrale.requestAuthorization(options: [.alert, .sound])) ?? false
         guard erlaubt else { return }
+        await pauseMelden()
+    }
+
+    /// Mitteilung am Ende der Pause.
+    private func pauseMelden() async {
+        guard let ende = pauseBis else { return }
         let inhalt = UNMutableNotificationContent()
         inhalt.title = T("pause.notif.title")
         inhalt.body = T("pause.notif.body")
         let ausloeser = UNTimeIntervalNotificationTrigger(timeInterval: max(60, ende.timeIntervalSinceNow), repeats: false)
-        try? await zentrale.add(UNNotificationRequest(identifier: AutoPause.mitteilungsID, content: inhalt, trigger: ausloeser))
+        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: AutoPause.mitteilungsID, content: inhalt, trigger: ausloeser))
     }
 
     /// Beim Öffnen der App: Ist die Pause vorbei, Auto-Schutz wieder einschalten (ohne zu verbinden – das macht iOS).
     func pauseBeendenWennVorbei(autoSchutz: AutoSchutzEinstellungen?) async {
         guard autoPausiert, AutoPause.istVorbei(bis: pauseBis, jetzt: Date()),
               let e = autoSchutz, !AutoSchutzRegeln.beschreibung(e).isEmpty else { return }
+        await regelnEinschalten(e)
+    }
+
+    private func regelnEinschalten(_ e: AutoSchutzEinstellungen) async {
         do {
             if !geladen { try await ladenRoh(); geladen = true }
             manager.onDemandRules = AutoSchutzRegeln.regeln(e)
-            manager.isOnDemandEnabled = true
+            autoSetzen(true)
             try await speichernRoh()
             try await ladenRoh()
             autoPausiert = false
@@ -312,14 +323,145 @@ final class TunnelController: ObservableObject {
         if !autoPausiert { pauseSetzen(nil) }
     }
 
+    /// Schaltet die Regeln bei iOS und sagt es der Erweiterung: Nur mit Auto-Schutz gelten ihre Pausen zwischen den Versuchen.
+    private func autoSetzen(_ an: Bool) {
+        manager.isOnDemandEnabled = an
+        guard let p = manager.protocolConfiguration as? NETunnelProviderProtocol else { return }
+        p.providerConfiguration = Self.mitAutoMerker(p.providerConfiguration, an: an)
+        manager.protocolConfiguration = p
+    }
+
+    static func mitAutoMerker(_ alt: [String: Any]?, an: Bool) -> [String: Any] {
+        var neu = alt ?? [:]
+        neu[Versuchspause.autoMerker] = an
+        return neu
+    }
+
     private func pauseSetzen(_ ende: Date?) {
         pauseBis = ende
+        // Jede andere Pause und jedes Ende hebt die Pause für die Anmeldeseite auf.
+        UserDefaults.standard.removeObject(forKey: AutoPause.anmeldeSchluessel)
         if let ende {
             UserDefaults.standard.set(ende, forKey: AutoPause.speicherSchluessel)
         } else {
             UserDefaults.standard.removeObject(forKey: AutoPause.speicherSchluessel)
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [AutoPause.mitteilungsID])
         }
+    }
+
+    // MARK: Anmeldeseite
+
+    /// Was der Auto-Schutz tut, während sich jemand in Safari beim WLAN anmeldet. Ein Versuch, den Tunnel aufzubauen, oder die Notbremse
+    /// hielten die Seite sonst fest.
+    enum AnmeldeWeg: Equatable {
+        /// Kein Auto-Schutz: Es stört nichts.
+        case frei
+        /// WireGuard: Die Erweiterung lehnt Starts 2 Minuten lang ab, danach kommt der Tunnel von selbst.
+        case wartet
+        /// iOS-eigenes VPN oder Notbremse: Die Regeln ruhen, bis der Nutzer zurück in der App ist (nur sie kann sie wieder einschalten).
+        case ruht
+
+        var satzKey: String {
+            switch self {
+            case .frei: return "start.portal.free"
+            case .wartet: return "start.portal.text"
+            case .ruht: return "start.portal.back"
+            }
+        }
+    }
+
+    static func anmeldeWeg(regelnAktiv: Bool, wireGuard: Bool, notbremse: Bool, ruhtSchon: Bool = false) -> AnmeldeWeg {
+        if ruhtSchon { return .ruht }
+        guard regelnAktiv else { return .frei }
+        return wireGuard && !notbremse ? .wartet : .ruht
+    }
+
+    var anmeldeWeg: AnmeldeWeg {
+        Self.anmeldeWeg(regelnAktiv: regelnAktiv, wireGuard: manager is NETunnelProviderManager || beispiel, notbremse: notbremseAktiv, ruhtSchon: ruhtFuerAnmeldung)
+    }
+
+    private var ruhtFuerAnmeldung: Bool { autoPausiert && UserDefaults.standard.bool(forKey: AutoPause.anmeldeSchluessel) }
+
+    /// Macht den Weg zur Anmeldeseite frei, bevor Safari sie öffnet.
+    func fuerAnmeldungFreigeben() async {
+        guard !beispiel else { return }
+        switch anmeldeWeg {
+        case .frei:
+            break
+        case .wartet:
+            Versuchspause.fuerAnmeldung(netz: await NetzKennung.jetzt(), jetzt: Date()).sichern()
+        case .ruht:
+            if !autoPausiert { await trennen() }
+            guard autoPausiert, fehlerKey == nil else { return }
+            pauseSetzen(AutoPause.ende(ab: Date(), dauer: AutoPause.wahl[0]))
+            UserDefaults.standard.set(true, forKey: AutoPause.anmeldeSchluessel)
+            // Erinnerung, falls niemand zurückkommt. Nur mit schon erteilter Erlaubnis, hier wird nicht gefragt.
+            if await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .authorized { await pauseMelden() }
+        }
+    }
+
+    /// Zurück in der App und das WLAN ist frei: Der Auto-Schutz greift wieder.
+    func anmeldungVorbei(autoSchutz: AutoSchutzEinstellungen?, befund: WLANBefund?) async {
+        guard ruhtFuerAnmeldung, befund?.anmeldeseite == .keine, let e = autoSchutz, !AutoSchutzRegeln.beschreibung(e).isEmpty else { return }
+        await regelnEinschalten(e)
+    }
+
+    // MARK: Bescheid, wenn der Schutz endet
+
+    /// Einmal beantwortet, fragt die App nie wieder; ändern lässt es sich unter „Ich“.
+    static let bescheidSchluessel = "ausfallGefragt"
+    @Published private(set) var bescheidAn = Ausfallmeldung.istAn
+    @Published private(set) var bescheidGefragt = UserDefaults.standard.bool(forKey: TunnelController.bescheidSchluessel)
+    /// Mitteilungen sind in den iOS-Einstellungen aus: Der Schalter kann dann nichts bewirken.
+    @Published private(set) var bescheidGesperrt = false
+
+    /// Nur die eigene Erweiterung (WireGuard) merkt, dass sie aufgibt; beim iOS-eigenen VPN erfährt es keine App.
+    var kannBescheidGeben: Bool { manager is NETunnelProviderManager }
+
+    /// Die Frage kommt erst, wenn der Tunnel einmal stand: Dann ist klar, wovon sie handelt.
+    static func fragtNachBescheid(_ z: TunnelZustand, wireGuard: Bool, gefragt: Bool, an: Bool) -> Bool {
+        z == .verbunden && wireGuard && !gefragt && !an
+    }
+
+    var fragtNachBescheid: Bool {
+        demoZustand == "bescheid" || Self.fragtNachBescheid(zustand, wireGuard: kannBescheidGeben, gefragt: bescheidGefragt, an: bescheidAn)
+    }
+
+    /// Antwort auf die Frage oder Schalter unter „Ich“. Nur ein Ja führt zur Abfrage von iOS.
+    func bescheidSetzen(_ an: Bool) async {
+        bescheidGefragt = true
+        UserDefaults.standard.set(true, forKey: Self.bescheidSchluessel)
+        guard an else {
+            Ausfallmeldung.ausschalten()
+            bescheidAn = false
+            return
+        }
+        let erlaubt = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+        if erlaubt { Ausfallmeldung.einschalten(Self.bescheidText) }
+        bescheidAn = erlaubt
+        bescheidGesperrt = !erlaubt
+    }
+
+    static var bescheidText: Ausfallmeldung.Text { Ausfallmeldung.Text(titel: T("lost.notif.title"), satz: T("lost.notif.body")) }
+
+    /// Beim Öffnen: Sprache kann gewechselt haben, und die Erlaubnis kann in den iOS-Einstellungen weg sein.
+    private func bescheidAbgleichen() async {
+        guard Ausfallmeldung.istAn else {
+            bescheidAn = false
+            return
+        }
+        bescheidGesperrt = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied
+        if bescheidGesperrt { Ausfallmeldung.ausschalten() } else { Ausfallmeldung.einschalten(Self.bescheidText) }
+        bescheidAn = !bescheidGesperrt
+    }
+
+    /// Kein WireGuard-Zuhause mehr: Es kann nichts mehr zu melden geben. Beim nächsten wird neu gefragt.
+    func bescheidVergessen() {
+        Ausfallmeldung.ausschalten()
+        UserDefaults.standard.removeObject(forKey: Self.bescheidSchluessel)
+        bescheidAn = false
+        bescheidGefragt = false
+        bescheidGesperrt = false
     }
 
     // MARK: Zustand
@@ -356,8 +498,9 @@ final class TunnelController: ObservableObject {
         let vorher = zustand
         zustand = neu
         if neu == .verbunden {
-            // Der Tunnel steht: Was vorher nicht ging, gilt nicht mehr.
+            // Der Tunnel steht: Was vorher nicht ging, gilt nicht mehr, auch nicht die Mitteilung darüber.
             fehlerKey = nil
+            Ausfallmeldung.vergessen()
             let seit = iosSeit ?? verbundenSeit ?? Date()
             verbundenSeit = seit
             let meldung = uhr.verbunden(seit: seit, zuhauseID: eingerichteteID)

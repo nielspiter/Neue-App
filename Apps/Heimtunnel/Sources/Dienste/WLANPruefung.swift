@@ -36,9 +36,13 @@ enum WLANPruefung {
         }
     }
 
+    /// Apples Prüfseite, mit Absicht unverschlüsselt: Nur so kann das WLAN seine Anmeldeseite dazwischenschieben. Dieselbe Adresse öffnet
+    /// „Anmeldeseite öffnen“ in Safari.
+    static let pruefSeite = URL(string: "http://captive.apple.com/hotspot-detect.html")
+
     /// Apples Prüfseite abrufen: antwortet sie mit „Success“, ist das Internet frei; sonst steht eine Anmeldeseite davor.
     static func anmeldeseite() async -> AnmeldeseitenBefund {
-        guard let url = URL(string: "http://captive.apple.com/hotspot-detect.html") else { return .keinInternet }
+        guard let url = pruefSeite else { return .keinInternet }
         var anfrage = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 6)
         anfrage.httpMethod = "GET"
         let config = URLSessionConfiguration.ephemeral

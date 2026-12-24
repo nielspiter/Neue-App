@@ -31,6 +31,7 @@ enum TunnelBedienung {
         } else if home.art == .wireGuard {
             await tunnel.wireGuardAufraeumen(home.id)
         }
+        if home.art == .wireGuard, !daten.zuhause.contains(where: { $0.art == .wireGuard }) { tunnel.bescheidVergessen() }
     }
 
     /// Neues Ziel gewählt: Auch der Auto-Schutz soll dorthin führen. Eine laufende Verbindung wird dafür nicht gekappt.
@@ -135,6 +136,12 @@ enum TunnelBedienung {
         let laeuft = tunnel.zustand != .aus && tunnel.zustand != .nichtEingerichtet
         daten.tagebuchLeeren(laeuft: laeuft)
         tunnel.uhrVergessen()
+    }
+
+    /// Erst den Weg frei machen, dann Safari: Dort erscheint die Anmeldeseite des WLANs.
+    static func anmeldeseiteOeffnen(tunnel: TunnelController, oeffnen: (URL) -> Void) async {
+        await tunnel.fuerAnmeldungFreigeben()
+        if let seite = WLANPruefung.pruefSeite { oeffnen(seite) }
     }
 
     static func pruefen(daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {

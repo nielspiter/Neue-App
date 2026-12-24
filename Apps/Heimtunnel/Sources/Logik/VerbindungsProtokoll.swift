@@ -87,13 +87,15 @@ enum VerbindungsProtokoll {
         ablegen(data, konto: konto)
     }
 
-    /// Alles vergessen, was der WireGuard-Tunnel sich gemerkt hat: Zeiten, letzter Fehler, Abstand der Versuche. Läuft gerade eine
+    /// Alles vergessen, was der WireGuard-Tunnel sich gemerkt hat: Zeiten, letzter Fehler, Abstand der Versuche, gemeldeter Ausfall. Läuft gerade eine
     /// Verbindung, bleibt nur ihr Beginn stehen, sonst fehlte sie später im Tagebuch.
     static func leeren(laeuft: Bool) {
         let rest = aufteilen(laden(), laeuft: laeuft).rest
         if rest.isEmpty { loeschen(konto) } else { sichern(rest) }
         loeschen(TunnelStartFehler.konto)
         Versuchspause.loeschen()
+        // Auch die Mitteilung über den letzten Ausfall und ihr Merker. Ob der Nutzer solche Mitteilungen will, ist eine Einstellung und bleibt.
+        Ausfallmeldung.vergessen()
     }
 
     /// App: abgeschlossene Verbindungen abholen (und aus dem Protokoll entfernen).

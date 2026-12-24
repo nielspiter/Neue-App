@@ -231,6 +231,8 @@ enum HTStyle {
         static let streckeAus = farbe(HTStyle.aktiv.haar)
         /// Leere Röhre (Markenzeichen, D1).
         static let roehre = farbe(HTFarbPaar(0xE6EAEE, 0x26282E))
+        /// Umriss des Tagestunnels, solange nichts war.
+        static let tagRand = farbe(HTFarbPaar(0xD5DAE0, 0x3A3E47))
         /// Innenraum der Röhre im Aufbau und nach einem Fehler: ohne Farbe, weil noch nichts geschützt ist.
         static let roehreBau = farbe(HTFarbPaar(0xF1F3F5, 0x1B1C22))
         /// Innenraum der geschlossenen Röhre.
