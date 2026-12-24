@@ -75,7 +75,7 @@ struct ShareCard: View {
         let renderer = ImageRenderer(content: self)
         renderer.scale = 2
         guard let image = renderer.uiImage, let data = image.pngData() else { return nil }
-        let url = Export.folder.appendingPathComponent("Lapio-\(Int(date.timeIntervalSince1970)).png")
+        let url = Export.folder.appendingPathComponent(Export.imageName(date))
         do { try data.write(to: url, options: .atomic) } catch { return nil }
         return url
     }

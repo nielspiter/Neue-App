@@ -12,6 +12,7 @@ import Foundation
 ///    mehr als 2 % kürzer ist und an einer Stelle der Referenz über 40 m vorbeiläuft, ist die kürzere Runde gelaufen. Bei Runden, die
 ///    mehrmals am Start vorbeiführen (Laufbahn), zählt auch, wie oft.
 ///    Alles andere ist kürzer, länger oder eine andere Strecke: Es zählt als Einheit, aber nie als Bestzeit und ohne Abstand.
+///    Eine eigene Angabe („Das war die ganze Runde“, `Activity.ownWhole`) geht der Messung vor.
 /// 4. **Neue Runde:** Sind drei Einheiten auf dieselbe Weise anders (zwei, solange die Runde selbst erst einmal ganz gelaufen wurde),
 ///    fragt Lapio einmal. Bei „Ja“ bekommen sie eine eigene Runde mit
 ///    eigener Bestzeit, die alte bleibt unverändert. Bei „Nein“ fragt Lapio für diese Strecke nicht wieder.
@@ -33,8 +34,8 @@ enum RouteFit: String, Codable {
     private static let step = 25.0
     /// So viele Punkte (alle 25 m) in Folge müssen daneben liegen, damit es kein GPS-Ausreißer ist: 75 m.
     private static let stretch = 3
-    /// Um so viel (m) springt das GPS auch im Stehen, wenn eine Pause endet.
-    private static let drift = 10.0
+    /// Bis zu so vielen Metern springt das GPS auch im Stehen, wenn eine Pause endet. Mehrere Pausen im Stehen summieren sich deshalb nicht.
+    private static let drift = 30.0
 
     /// `points` und `distance`: die Einheit; `shape` und `length`: die Referenz. Ohne Spur entscheidet nur die Länge.
     static func of(points: [GeoPoint], distance: Double, shape: [GeoPoint], length: Double) -> RouteFit {
@@ -54,11 +55,13 @@ enum RouteFit: String, Codable {
         return laps(mine, reference, share: share)
     }
 
-    /// Weg (m), der in Pausen ohne Aufzeichnung zurückgelegt wurde: Luftlinien über die Unterbrechungen, je Pause ohne die Streuung im Stehen.
+    /// Weg (m), der in Pausen ohne Aufzeichnung zurückgelegt wurde: Luftlinien über die Unterbrechungen, ab 30 m und dann ganz.
     /// Hat die Referenz dieselbe Lücke, zählt sie nicht noch einmal.
     private static func skipped(_ pts: [GeoPoint]) -> Double {
         pts.indices.dropFirst().reduce(0) { sum, i in
-            pts[i].gap == true ? sum + max(0, pts[i - 1].distance(to: pts[i]) - drift) : sum
+            guard pts[i].gap == true else { return sum }
+            let way = pts[i - 1].distance(to: pts[i])
+            return way >= drift ? sum + way : sum
         }
     }
 

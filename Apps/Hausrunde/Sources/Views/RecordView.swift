@@ -88,7 +88,7 @@ struct RecordView: View {
         if let target = rec.target, core.purchases.hasAccess || DemoData.requested, let gap = rec.gap {
             let same = Int(gap.rounded()) == 0
             VStack(spacing: 8) {
-                RouteRace(shape: target.shape, mine: rec.distance, best: RouteBook.distance(at: rec.moving, in: target.best),
+                RouteRace(shape: raceShape(target.shape), mine: rec.distance, best: RouteBook.distance(at: rec.moving, in: target.best),
                           names: (T("rec.legend.you"), T("routes.best")), big: big)
                     .frame(maxWidth: 340, minHeight: big ? 170 : 150, maxHeight: 280)
                 VStack(spacing: 8) {
@@ -123,6 +123,11 @@ struct RecordView: View {
                 }
             }
         }
+    }
+
+    /// Wer die Runde andersherum läuft, sieht sich an der richtigen Stelle: Die Linie beginnt dann an ihrem Ende.
+    private func raceShape(_ shape: [GeoPoint]) -> [GeoPoint] {
+        RouteMatcher.startsReversed(rec.points, shape) ? RouteMath.reversed(shape) : shape
     }
 
     private var metrics: some View {

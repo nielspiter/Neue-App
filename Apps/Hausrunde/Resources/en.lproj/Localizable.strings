@@ -272,9 +272,9 @@
 "today.rings.last" = "%1$@, %2$d of them as rings.";
 "today.rings.green" = "Green is your best time.";
 "offer.title" = "Is this your new loop?";
-"offer.length" = "%1$@: %2$d times %3$@ instead of %4$@.";
-"offer.other" = "%1$@: %2$d times on a different path of the same length.";
-"offer.keeps" = "As its own loop it gets its own best time. The old best time stays.";
+"offer.length" = "%1$d times %2$@ instead of %3$@.";
+"offer.other" = "%d times on a different path of the same length.";
+"offer.keeps" = "The old best time stays.";
 "offer.yes" = "Yes, its own loop";
 "offer.no" = "No, an exception";
 "plus.fine.trial" = "First charge on %1$@: %2$@. Cancel up to 24 hours before under “%3$@”, “%4$@”.";
@@ -285,3 +285,10 @@
 "plus.then" = "then %@";
 "today.rings.outer" = "Green is your best time. Outside is your latest: red slower, green faster.";
 "me.delete.keeps" = "Files made for sharing are deleted too. Your settings stay. Workouts saved to Apple Health stay there; delete them there yourself. Lapio only remembers their IDs so they don’t come back.";
+"sum.newbest" = "New best time";
+"sum.ring" = "Ring %1$d on %2$@";
+"sum.ring.round" = "Ring %1$d on %2$@";
+"sum.notcounted" = "Doesn’t count as a best time because it wasn’t the whole loop.";
+"sum.own.set" = "That was the whole loop";
+"sum.own" = "Whole loop, as you stated";
+"sum.own.undo" = "Undo";

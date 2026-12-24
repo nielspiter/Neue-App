@@ -6,6 +6,11 @@ import SwiftData
 enum DemoData {
     static var requested: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
 
+    /// Bildschirmfoto „gerade gespeichert“: Die Einheit öffnet sich mit ihrem neuen Ring.
+    static var showsNewRing: Bool {
+        requested && !UserDefaults.standard.bool(forKey: "shotOffer") && ["saved", "best"].contains(UserDefaults.standard.string(forKey: "shotOpen") ?? "")
+    }
+
     static let lakeID = UUID(uuidString: "6B1E6F0A-0000-4000-8000-000000000001")!
     static let hillID = UUID(uuidString: "6B1E6F0A-0000-4000-8000-000000000002")!
     static let commuteID = UUID(uuidString: "6B1E6F0A-0000-4000-8000-000000000003")!

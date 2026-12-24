@@ -19,3 +19,4 @@
 - 2026-12-21 00:10 Wien · Zugang 2 (Teil 4) · TestFlight 50692354987 grün (Kamera-Hinweistext ehrlich).
 - 2026-12-22 00:15 Wien · Build 328 laut ASC gültig, Gruppe Niels (installierbar).
 | 24.12.2026 | Zugang 1 | Runde 6 (Funktionsprüfung R1–R6, Design D1–D6) | Fehlender Weg zählt nicht mehr als ganze Runde, der äußerste Ring zeigt den letzten Lauf, Bezahlseite passt auf das kleine iPhone |
+| 24.12.2026 | Zugang 1 | Runde 7 (Funktionsprüfung R7–R11, Design D1–D5) | Pausen der Apple Watch werden mitgelesen, Farben stimmen in beiden Richtungen, „Das war die ganze Runde“, nach dem Speichern legt sich der neue Ring um die Runde |

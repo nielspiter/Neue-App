@@ -7,6 +7,8 @@ struct StartFragen: View {
     @Environment(CoreServices.self) private var core
     @State private var answers = OnboardingStore.load()
     @State private var page = StartFragen.firstPage
+    /// Kleines iPhone: Die Zeichnung ist niedriger, damit alle drei Aussagen über dem Knopf stehen.
+    @State private var short = false
 
     static let pages = 3
     /// Weiter, wo der Nutzer war; derselbe Eintrag wie im Kern, damit „Zurücksetzen“ ihn mit löscht. `-shotQuestion` nur für Bildschirmfotos.
@@ -39,6 +41,7 @@ struct StartFragen: View {
         }
         .hrScreen()
         .tint(S.ink)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { short = PlusView.isShort($0) }
     }
 
     private var header: some View {
@@ -70,13 +73,14 @@ struct StartFragen: View {
 
     @ViewBuilder private var welcome: some View {
         title(T("q.welcome.title"), T("q.welcome.sub"))
-        RouteGlyph(points: RouteGlyph.sample, lineWidth: 4).frame(maxWidth: .infinity).frame(height: 190)
+        RouteGlyph(points: RouteGlyph.sample, lineWidth: 4).frame(maxWidth: .infinity).frame(height: short ? 110 : 190)
+            .padding(.bottom, short ? 4 : 0)
         VStack(alignment: .leading, spacing: 0) {
             ForEach(1..<4) { i in
                 if i > 1 { line }
                 Text(T("q.welcome.b\(i)")).font(S.text(17)).foregroundStyle(S.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, 14)
+                    .padding(.top, i == 1 && short ? 0 : (short ? 10 : 14)).padding(.bottom, short ? 10 : 14)
             }
         }
     }

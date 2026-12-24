@@ -10,8 +10,29 @@ struct SummaryView: View {
         case saved(Activity)
     }
 
-    let mode: Mode
-    let onDone: () -> Void
+    private let given: Mode
+    /// Gerade gespeichert: Die Runde zeigt ihren neuen Ring, unten steht „Fertig“.
+    private let fresh: Bool
+    private let onDone: () -> Void
+    /// Die Einheit, sobald „Speichern“ getippt wurde.
+    @State private var stored: Activity?
+    /// Statt der Kilometer sind die Ringe der Runde zu sehen, der neue ganz außen.
+    @State private var ringed: Bool
+    /// 0…1: So weit ist der neue Ring herum, und so weit ist die Zeichnung der Kilometer verschwunden.
+    @State private var grow = 1.0
+    @State private var away = 1.0
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    init(mode: Mode, fresh: Bool = false, onDone: @escaping () -> Void) {
+        given = mode
+        self.fresh = fresh
+        self.onDone = onDone
+        _ringed = State(initialValue: fresh)
+    }
+
+    private var mode: Mode { stored.map { .saved($0) } ?? given }
+    private var celebrates: Bool { fresh || stored != nil }
+
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(CoreServices.self) private var core
@@ -69,6 +90,8 @@ struct SummaryView: View {
         var gap: TimeInterval?
         var index: [Int] = []
         var rows: [(today: TimeInterval, best: TimeInterval?)] = []
+        /// Die Runde dieser gespeicherten Einheit und ihr Ring.
+        var ring: NewRing?
         var gaps: [TimeInterval?] { rows.map { row in row.best.map { RouteMath.shownGap(row.today, $0) } } }
     }
 
@@ -79,7 +102,8 @@ struct SummaryView: View {
     @State private var memo = Memo()
 
     private var look: Look {
-        let key = "\(routes.count) \(activities.count) \(compares) \(Prefs.miles)"
+        var key = "\(routes.count) \(activities.count) \(compares) \(Prefs.miles)"
+        if case .saved(let a) = mode { key += " \(a.fitRaw ?? "") \(a.ownWhole == true) \(a.moving)" }
         if memo.key != key {
             memo.look = makeLook()
             memo.key = key
@@ -90,6 +114,8 @@ struct SummaryView: View {
     private func makeLook() -> Look {
         var look = Look()
         let pts = points
+        // Ganz nur nach eigener Angabe (dieser Lauf oder die Bestzeit): Kilometer können woanders liegen.
+        var claimed = false
         switch mode {
         case .new(let r):
             if let hit = Library.match(points: pts, distance: r.distance, sport: r.sport, preferred: r.target?.id, routes: routes) {
@@ -110,6 +136,9 @@ struct SummaryView: View {
                 look.fit = Library.fit(a, on: route)
                 // Die schnellste andere ganze Runde. nil: Es gibt (noch) keine andere.
                 look.target = Library.target(for: route, activities: activities, without: a.id)
+                let other = Library.best(of: route, in: activities, without: a.id)
+                claimed = Library.measured(a, on: route) != .whole || other.map { Library.measured($0, on: route) != .whole } ?? false
+                look.ring = NewRing.make(a, on: route, activities: activities, compares: compares)
             }
         }
         let best = compares ? look.target?.best ?? [] : []
@@ -117,9 +146,8 @@ struct SummaryView: View {
         look.index = RouteBook.splitIndex(pts, every: Units.unitMeters)
         look.rows = RouteBook.compareSplits(today: pts, best: look.reversed ? [] : best, every: Units.unitMeters)
         if let target = look.target, compares {
-            if look.fit == .whole {
-                look.gap = RouteMath.shownGap(moving, target.bestTime)
-            } else if !look.reversed, !best.isEmpty {
+            if look.fit == .whole { look.gap = RouteMath.shownGap(moving, target.bestTime) }
+            if look.fit != .whole || claimed, !look.reversed, !best.isEmpty {
                 // Hinter der Abkürzung oder dem Umweg liegt „Kilometer 5“ woanders.
                 let shared = RouteBook.sharedSplits(today: pts, best: best, every: Units.unitMeters)
                 for i in look.rows.indices where i >= shared { look.rows[i].best = nil }
@@ -130,12 +158,13 @@ struct SummaryView: View {
 
     @State private var viewport: CGFloat = 0
     @State private var content: CGFloat = 0
-    /// Höhe der Runde: füllt den Platz, der über „Speichern“ frei ist.
+    /// Höhe der Runde: füllt den Platz, der über „Speichern“ frei ist. Auf dem kleinen iPhone bleibt sie so niedrig, dass Farberklärung und
+    /// „Alle Kilometer“ darunter zu sehen sind.
     @State private var mapHeight: CGFloat = 340
 
     private func fitMap() {
         guard !showsAll, viewport > 0, content > 0, !typeSize.isAccessibilitySize else { return }
-        let wanted = min(480, max(300, (mapHeight + viewport - content).rounded()))
+        let wanted = min(480, max(ringed ? 150 : 180, (mapHeight + viewport - content).rounded()))
         if abs(wanted - mapHeight) > 1 { mapHeight = wanted }
     }
 
@@ -148,12 +177,14 @@ struct SummaryView: View {
                     // Zuerst das Ergebnis in Worten, dann die Runde und die Zahlen, zuletzt, was die Farben heißen.
                     saying(look).dynamicTypeSize(...DynamicTypeSize.accessibility3)
                     result(look)
+                    claim(look)
                     numbers(look)
-                    if hasColors(look) { RouteLegend() }
+                    if showsLegend(look) { RouteLegend() }
                 } else {
                     VStack(alignment: .leading, spacing: 8) {
                         numbers(look)
                         saying(look)
+                        claim(look)
                     }
                     result(look)
                 }
@@ -172,10 +203,10 @@ struct SummaryView: View {
         }
         .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "shotSplits") ? .bottom : .top)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if case .new(let r) = mode { saveButton(r) }
+            if case .new(let r) = mode { saveButton(r) } else if celebrates { doneButton }
         }
         .hrScreen()
-        .task { makeFiles(look) }
+        .task(id: isNew) { makeFiles(look) }
         .fullScreenCover(isPresented: $showsPlus) { PlusView() }
         .confirmationDialog(T("sum.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) { deleteButton }
     }
@@ -195,19 +226,51 @@ struct SummaryView: View {
             line {
                 Text(RouteMath.durationText(moving)).font(S.num(64)).foregroundStyle(S.ink).monospacedDigit()
                     .minimumScaleFactor(0.6).lineLimit(1)
-                if look.target != nil, compares {
-                    if let d = look.gap {
-                        // Größte Schrift: feste 40 pt, damit darunter noch die Runde ins Bild passt.
-                        Text(Units.gap(d)).font(typeSize.isAccessibilitySize ? S.fixed(40, medium: true) : S.num(30))
-                            .foregroundStyle(d > 0 ? S.behind : (d < 0 ? S.ahead : S.ink)).monospacedDigit()
-                            .lineLimit(1).minimumScaleFactor(0.6)
-                    } else if let word = look.fit?.word {
-                        // Nicht die ganze Runde: Die Gesamtzeit lässt sich nicht mit der Bestzeit vergleichen.
-                        Text(word).font(S.text(17, weight: .medium)).foregroundStyle(S.sub)
-                    }
+                if look.target != nil, compares, let d = look.gap {
+                    // Größte Schrift: feste 40 pt, damit darunter noch die Runde ins Bild passt.
+                    Text(Units.gap(d)).font(typeSize.isAccessibilitySize ? S.fixed(40, medium: true) : S.num(30))
+                        .foregroundStyle(d > 0 ? S.behind : (d < 0 ? S.ahead : S.ink)).monospacedDigit()
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                } else if let word = look.fit?.word {
+                    // Nicht die ganze Runde: Die Gesamtzeit lässt sich nicht mit der Bestzeit vergleichen. Das steht auch ohne Plus da.
+                    Text(word).font(S.text(17, weight: .medium)).foregroundStyle(S.sub)
                 }
             }
         }
+    }
+
+    /// Warum dieser Lauf nicht als Bestzeit zählt, und der Weg, es zu ändern. Eine eigene Angabe steht als solche da und lässt sich zurücknehmen.
+    @ViewBuilder private func claim(_ look: Look) -> some View {
+        if case .saved(let a) = mode, look.ring != nil {
+            if a.ownWhole == true {
+                claimRow(T("sum.own"), T("sum.own.undo")) { claim(a, false) }
+            } else if look.fit?.word != nil {
+                claimRow(T("sum.notcounted"), T("sum.own.set")) { claim(a, true) }
+            }
+        } else if look.fit?.word != nil {
+            Text(T("sum.notcounted")).font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func claimRow(_ text: String, _ action: String, run: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(text).font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
+            Button(action: run) {
+                Text(action).font(S.text(15, weight: .medium)).underline().foregroundStyle(S.ink).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func claim(_ activity: Activity, _ whole: Bool) {
+        Library.setOwnWhole(activity, whole, context: context)
+        Haptics.tick()
+    }
+
+    private func showsLegend(_ look: Look) -> Bool {
+        ringed && look.ring != nil ? look.ring?.last.isCompared == true && look.ring?.isBest == false : hasColors(look)
     }
 
     private func hasColors(_ look: Look) -> Bool { points.count > 2 && look.gaps.contains { $0 != nil } }
@@ -297,6 +360,43 @@ struct SummaryView: View {
 
     /// Die Runde selbst zeigt, wo Zeit gewonnen oder verloren ging. Finger auf der Linie = dieser Kilometer.
     @ViewBuilder private func result(_ look: Look) -> some View {
+        if ringed, let ring = look.ring { newRing(ring, look) } else { kilometers(look) }
+    }
+
+    /// Der Lauf als neuer Ring um die Runde. Während er wächst, schrumpft die Zeichnung der Kilometer in die Mitte und verschwindet.
+    private func newRing(_ ring: NewRing, _ look: Look) -> some View {
+        let name = Self.ringName(ring)
+        return VStack(alignment: .leading, spacing: 8) {
+            ZStack {
+                if stored != nil {
+                    RouteResult(points: points, index: look.index, gaps: look.gaps, showsNumbers: false)
+                        .scaleEffect(1 - 0.22 * away).opacity(1 - away)
+                }
+                GrowthRings(points: ring.shape, rings: ring.rings, last: ring.last, grow: grow, bold: true).opacity(away)
+            }
+            .frame(height: typeSize.isAccessibilitySize ? 180 : mapHeight)
+            .padding(.horizontal, -16)
+            .contentShape(Rectangle())
+            .onTapGesture { ringed = false }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(ring.isBest ? T("sum.newbest") : name).font(S.head(22)).foregroundStyle(S.ink).fixedSize(horizontal: false, vertical: true)
+                if ring.isBest { Text(name).font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true) }
+            }
+            if !typeSize.isAccessibilitySize, showsLegend(look) { RouteLegend() }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([ring.isBest ? T("sum.newbest") : nil, name, TodayView.spokenRing(ring.last)].compactMap { $0 }.joined(separator: ". "))
+        .accessibilityHint(T(Prefs.miles ? "sum.all.mi" : "sum.all.km"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { ringed = false }
+    }
+
+    /// „Ring 6 auf der Seerunde“. Im Deutschen nur bei Namen mit „Runde“, sonst stimmte der Artikel nicht („Ring 5 · Arbeitsweg“).
+    static func ringName(_ ring: NewRing) -> String {
+        T(ring.name.lowercased().contains("runde") ? "sum.ring.round" : "sum.ring", ring.number, ring.name)
+    }
+
+    @ViewBuilder private func kilometers(_ look: Look) -> some View {
         if points.count > 2 {
             let pts = points, index = look.index, rows = look.rows, gaps = look.gaps
             let shown = selected ?? RouteResult.highlight(gaps, total: look.gap)
@@ -462,18 +562,50 @@ struct SummaryView: View {
     }
 
     private func saveButton(_ recording: Recording) -> some View {
-        Button {
-            let saved = Library.save(recording, context: context)
-            Task {
-                if await HealthLink.write(saved) != nil { try? context.save() }
-            }
-            Haptics.success()
-            core.notePositiveMoment()
+        Button { save(recording) } label: { Text(T("sum.save")) }
+            .buttonStyle(StartButtonStyle(height: 56))
+            .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 8)
+            .hrFadeAbove()
+    }
+
+    private var doneButton: some View {
+        Button { onDone() } label: { Text(T("common.done")) }
+            .buttonStyle(StartButtonStyle(height: 56))
+            .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 8)
+            .hrFadeAbove()
+    }
+
+    private func save(_ recording: Recording) {
+        let activity = Library.save(recording, context: context)
+        // Ab hier gibt es die Einheit: Die Sicherung böte sie sonst nach einem Abbruch noch einmal an.
+        RunDraft.clear()
+        Task {
+            if await HealthLink.write(activity) != nil { try? context.save() }
+        }
+        Haptics.success()
+        core.notePositiveMoment()
+        // Ohne Runde gibt es keinen Ring.
+        guard let route = routes.first(where: { $0.id == activity.routeID }) ?? Library.route(of: activity, context: context),
+              let ring = NewRing.make(activity, on: route, activities: activities, compares: compares) else {
             onDone()
-        } label: { Text(T("sum.save")) }
-        .buttonStyle(StartButtonStyle(height: 56))
-        .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 8)
-        .hrFadeAbove()
+            return
+        }
+        grow = still ? 1 : 0
+        away = still ? 1 : 0
+        selected = nil
+        showsAll = false
+        stored = activity
+        ringed = true
+        AccessibilityNotification.Announcement([ring.isBest ? T("sum.newbest") : nil, Self.ringName(ring)].compactMap { $0 }.joined(separator: ". ")).post()
+        guard !still else { return }
+        Task {
+            // Einen Moment, damit die Ringe einmal ohne den neuen gezeichnet sind.
+            try? await Task.sleep(for: .seconds(0.05))
+            withAnimation(.easeOut(duration: 0.4)) { away = 1 }
+            withAnimation(.easeInOut(duration: 0.8)) { grow = 1 }
+            try? await Task.sleep(for: .seconds(0.8))
+            Haptics.tap()
+        }
     }
 
     private var deleteButton: some View {
@@ -483,6 +615,30 @@ struct SummaryView: View {
             }
             onDone()
         }
+    }
+}
+
+/// Der Ring, den eine gespeicherte Einheit um ihre Runde legt.
+struct NewRing {
+    var name: String
+    var shape: [GeoPoint]
+    /// Wie viele Einheiten diese Runde jetzt hat.
+    var number: Int
+    var rings: [Bool]
+    var last: LastRing
+    /// Schneller als alle anderen ganzen Läufe dieser Runde.
+    var isBest: Bool
+
+    /// Die Einheit liegt immer außen, auch wenn sie nicht die neueste ist (eine nachträglich gespeicherte).
+    @MainActor static func make(_ activity: Activity, on route: HomeRoute, activities: [Activity], compares: Bool) -> NewRing? {
+        let others = Library.runs(of: route, in: activities).filter { $0.id != activity.id }
+        let all = others + [activity], best = Library.best(of: route, in: all)
+        var last = LastRing.make(route: route, last: activity, best: best, compares: compares)
+        // Zeit und Abstand stehen groß über der Zeichnung.
+        last.note = nil
+        let isBest = best?.id == activity.id && Library.best(of: route, in: others) != nil
+        return NewRing(name: route.name, shape: route.shape, number: all.count,
+                       rings: GrowthRings.rings(runs: others.reversed().map(\.id) + [activity.id], best: best?.id), last: last, isBest: isBest)
     }
 }
 

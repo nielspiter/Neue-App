@@ -148,7 +148,7 @@ struct RouteDetailView: View {
                                 Text(a.start.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageChoice.locale)))
                                     .font(S.text(15)).foregroundStyle(S.ink)
                                 // Warum eine schnelle Zeit nicht die Bestzeit ist, steht dabei.
-                                if let why = Library.fit(a, on: route).word { Text(why).font(S.text(13)).foregroundStyle(S.sub) }
+                                if let why = a.ownWhole == true ? T("sum.own") : Library.fit(a, on: route).word { Text(why).font(S.text(13)).foregroundStyle(S.sub) }
                             }
                             Spacer()
                             if a.id == best?.id {

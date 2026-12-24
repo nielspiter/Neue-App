@@ -272,9 +272,9 @@
 "today.rings.last" = "%1$@, w tym jako pierścienie: %2$d.";
 "today.rings.green" = "Zielony to Twój najlepszy czas.";
 "offer.title" = "Czy to Twoja nowa pętla?";
-"offer.length" = "%1$@: %2$d × %3$@ zamiast %4$@.";
-"offer.other" = "%1$@: %2$d × inna trasa tej samej długości.";
-"offer.keeps" = "Jako osobna pętla będzie mieć własny najlepszy czas. Dotychczasowy zostaje.";
+"offer.length" = "%1$d × %2$@ zamiast %3$@.";
+"offer.other" = "%d × inna trasa tej samej długości.";
+"offer.keeps" = "Dotychczasowy rekord zostaje.";
 "offer.yes" = "Tak, osobna pętla";
 "offer.no" = "Nie, wyjątek";
 "plus.fine.trial" = "Pierwsza opłata %1$@: %2$@. Rezygnacja do 24 godzin wcześniej: „%3$@”, „%4$@”.";
@@ -285,3 +285,10 @@
 "plus.then" = "potem %@";
 "today.rings.outer" = "Zielony to Twój najlepszy czas. Na zewnątrz ostatni trening: czerwony wolniej, zielony szybciej.";
 "me.delete.keeps" = "Usuwane są też pliki do udostępniania. Ustawienia zostają. Treningi zapisane w Apple Zdrowie zostają tam; usuń je samodzielnie. Lapio pamięta tylko ich identyfikatory, żeby nie wróciły.";
+"sum.newbest" = "Nowy rekord";
+"sum.ring" = "Pierścień %1$d: %2$@";
+"sum.ring.round" = "Pierścień %1$d: %2$@";
+"sum.notcounted" = "Nie liczy się jako rekord, bo to nie była cała pętla.";
+"sum.own.set" = "To była cała pętla";
+"sum.own" = "Cała pętla, według Ciebie";
+"sum.own.undo" = "Cofnij";

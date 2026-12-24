@@ -62,16 +62,112 @@ enum HealthLink {
         HKQuantityType(sport == .ride ? .distanceCycling : .distanceWalkingRunning)
     }
 
-    /// Spur aus Health in Lapio-Punkte (Zeit = Sekunden seit Beginn); ungenaue Punkte (> 40 m) fallen weg.
-    static func points(from locations: [CLLocation], start: Date) -> [GeoPoint] {
-        locations
-            .filter { $0.horizontalAccuracy >= 0 && $0.horizontalAccuracy <= 40 }
-            .sorted { $0.timestamp < $1.timestamp }
-            .map {
-                GeoPoint(lat: $0.coordinate.latitude, lon: $0.coordinate.longitude,
-                         time: max(0, $0.timestamp.timeIntervalSince(start)),
-                         altitude: $0.verticalAccuracy >= 0 ? $0.altitude : nil)
+    /// Spur aus Health in Lapio-Punkte; ungenaue Punkte (> 40 m) fallen weg. Zeit = Sekunden seit Beginn ohne die Pausen, wie bei eigenen
+    /// Aufzeichnungen. Punkte in einer Pause fallen weg, der erste danach trägt die Lücke: Der Weg in der Pause zählt nicht.
+    static func points(from locations: [CLLocation], start: Date, pauses: [DateInterval] = []) -> [GeoPoint] {
+        var out: [GeoPoint] = []
+        var seen = 0
+        for location in usable(locations) {
+            let at = location.timestamp
+            guard !pauses.contains(where: { at > $0.start && at < $0.end }) else { continue }
+            let over = pauses.filter { $0.end <= at }
+            var point = GeoPoint(lat: location.coordinate.latitude, lon: location.coordinate.longitude,
+                                 time: max(0, at.timeIntervalSince(start) - total(over)),
+                                 altitude: location.verticalAccuracy >= 0 ? location.altitude : nil)
+            if over.count > seen, !out.isEmpty { point.gap = true }
+            seen = over.count
+            out.append(point)
+        }
+        return out
+    }
+
+    private static func usable(_ locations: [CLLocation]) -> [CLLocation] {
+        locations.filter { $0.horizontalAccuracy >= 0 && $0.horizontalAccuracy <= 40 }.sorted { $0.timestamp < $1.timestamp }
+    }
+
+    private static func total(_ spans: [DateInterval]) -> TimeInterval { spans.reduce(0) { $0 + $1.duration } }
+
+    // MARK: Pausen
+
+    /// Fassung, nach der Spuren gelesen werden. 1 = mit den Pausen des Trainings.
+    static let pauseRule = 1
+
+    struct Track {
+        var points: [GeoPoint]
+        /// Bewegungszeit, passend zu den Zeiten der Punkte.
+        var moving: TimeInterval
+    }
+
+    /// Spur und Zeit eines Trainings. Health nennt die Dauer ohne Pausen, die Orte tragen aber die Uhrzeit: Ohne die Pausen passte beides nicht
+    /// zusammen, und wer in der Pause weiterging, hätte eine falsche Bestzeit.
+    static func track(locations: [CLLocation], events: [HKWorkoutEvent], start: Date, end: Date, duration: TimeInterval) -> Track {
+        var breaks = pauses(events, start: start, end: end, duration: duration)
+        // Manche Apps schreiben keine Pausen, nur die kürzere Dauer. Dann verraten sie die Zeitlücken in der Spur.
+        var missing = end.timeIntervalSince(start) - total(breaks) - duration
+        if missing > slack {
+            let quiet = silences(usable(locations), besides: breaks, missing: missing)
+            breaks = merged(breaks + quiet)
+            missing = end.timeIntervalSince(start) - total(breaks) - duration
+        }
+        // Bleibt etwas offen, ist unbekannt, wo die Pause war: Dann zählt sie mit. Lieber etwas zu langsam als eine falsche Bestzeit.
+        return Track(points: points(from: locations, start: start, pauses: breaks), moving: duration + (missing > slack ? missing : 0))
+    }
+
+    /// So viele Sekunden dürfen Uhr und Dauer auseinanderliegen.
+    private static let slack = 5.0
+
+    /// Pausen aus den Ereignissen eines Trainings: gedrückte und von der Uhr erkannte. Ob die erkannten von der Dauer abgezogen sind, hängt von
+    /// Uhr und App ab. Es gilt, was am besten zur Dauer passt.
+    static func pauses(_ events: [HKWorkoutEvent], start: Date, end: Date, duration: TimeInterval) -> [DateInterval] {
+        let pressed = spans(events, from: .pause, to: .resume, start: start, end: end)
+        let still = spans(events, from: .motionPaused, to: .motionResumed, start: start, end: end)
+        let options = [[], pressed, still, merged(pressed + still)]
+        let elapsed = end.timeIntervalSince(start)
+        return options.min { abs(elapsed - total($0) - duration) < abs(elapsed - total($1) - duration) } ?? []
+    }
+
+    private static func spans(_ events: [HKWorkoutEvent], from first: HKWorkoutEventType, to last: HKWorkoutEventType,
+                              start: Date, end: Date) -> [DateInterval] {
+        var out: [DateInterval] = []
+        var open: Date?
+        func close(_ at: Date) {
+            if let from = open, min(at, end) > max(from, start) { out.append(DateInterval(start: max(from, start), end: min(at, end))) }
+            open = nil
+        }
+        for event in events.sorted(by: { $0.dateInterval.start < $1.dateInterval.start }) {
+            if event.type == first, open == nil { open = event.dateInterval.start } else if event.type == last { close(event.dateInterval.start) }
+        }
+        // Bis zum Ende in Pause geblieben.
+        close(end)
+        return out
+    }
+
+    private static func merged(_ spans: [DateInterval]) -> [DateInterval] {
+        var out: [DateInterval] = []
+        for span in spans.sorted(by: { $0.start < $1.start }) {
+            if let last = out.last, span.start <= last.end {
+                out[out.count - 1] = DateInterval(start: last.start, end: max(last.end, span.end))
+            } else {
+                out.append(span)
             }
+        }
+        return out
+    }
+
+    /// Die längsten Zeitlücken der Spur, bis sie die fehlende Zeit erklären.
+    private static func silences(_ locations: [CLLocation], besides known: [DateInterval], missing: TimeInterval) -> [DateInterval] {
+        var gaps: [DateInterval] = []
+        for (a, b) in zip(locations, locations.dropFirst()) where b.timestamp.timeIntervalSince(a.timestamp) > slack {
+            let gap = DateInterval(start: a.timestamp, end: b.timestamp)
+            if !known.contains(where: { $0.intersects(gap) }) { gaps.append(gap) }
+        }
+        var left = missing
+        var out: [DateInterval] = []
+        for gap in gaps.sorted(by: { $0.duration > $1.duration }) where left > 0 {
+            out.append(DateInterval(start: gap.start, duration: min(gap.duration, left)))
+            left -= gap.duration
+        }
+        return out
     }
 
     /// Lapio-Punkte als Health-Spur (Zeitstempel ab Beginn der Einheit).
@@ -142,6 +238,7 @@ enum HealthLink {
         guard isOn, isAvailable, !isImporting else { return 0 }
         isImporting = true
         defer { isImporting = false }
+        await rereadPauses(context: context, now: now)
         let last = UserDefaults.standard.object(forKey: lastImportKey) as? Date
         let since = importStart(last: last, now: now)
         let types: [HKWorkoutActivityType] = [.running, .cycling, .walking, .hiking]
@@ -162,10 +259,12 @@ enum HealthLink {
             let meters = workout.statistics(for: distanceType(for: kind))?.sumQuantity()?.doubleValue(for: .meter())
                 ?? workout.totalDistance?.doubleValue(for: .meter()) ?? 0
             guard meters >= 50 else { continue }
-            let pts = await route(of: workout)
-            let activity = Activity(start: workout.startDate, sport: kind, distance: meters, moving: workout.duration,
+            let read = track(locations: await route(of: workout), of: workout), pts = read.points
+            let activity = Activity(start: workout.startDate, sport: kind, distance: meters, moving: pts.count > 1 ? read.moving : workout.duration,
                                     ascent: RouteBook.ascent(pts), source: .health, points: pts)
             activity.healthID = workout.uuid
+            // Ohne Spur später noch einmal nachsehen: Die Uhr reicht sie manchmal nach.
+            if pts.count > 1 { activity.healthRule = pauseRule }
             context.insert(activity)
             if pts.count > 1 { Library.assign(activity, context: context) }
             added += 1
@@ -175,20 +274,51 @@ enum HealthLink {
         return added
     }
 
-    /// Spur eines Trainings (leer, wenn es keine gibt, z. B. Laufband).
-    private static func route(of workout: HKWorkout) async -> [GeoPoint] {
-        let routes = HKSampleQueryDescriptor(predicates: [.workoutRoute(HKQuery.predicateForObjects(from: workout))],
-                                             sortDescriptors: [], limit: 1)
-        guard let route = try? await routes.result(for: store).first else { return [] }
+    /// In diesem Lauf der App schon versucht: Was Health nicht mehr hergibt, wird nicht bei jedem Öffnen neu gesucht.
+    @MainActor private static var tried: Set<UUID> = []
+
+    /// Trainings aus älteren Fassungen noch einmal lesen, diesmal mit Pausen. Gibt Health eines nicht mehr her, bleibt es unverändert.
+    @MainActor
+    private static func rereadPauses(context: ModelContext, now: Date) async {
+        let old = ((try? context.fetch(FetchDescriptor<Activity>())) ?? []).filter { needsReread($0, now: now) && !tried.contains($0.healthID ?? $0.id) }
+        let ids = Set(old.compactMap(\.healthID))
+        guard !ids.isEmpty else { return }
+        tried.formUnion(ids)
+        let query = HKSampleQueryDescriptor(predicates: [.workout(HKQuery.predicateForObjects(with: ids))], sortDescriptors: [], limit: nil)
+        for workout in (try? await query.result(for: store)) ?? [] {
+            let locations = await route(of: workout)
+            guard !locations.isEmpty, let activity = old.first(where: { $0.healthID == workout.uuid }) else { continue }
+            let read = track(locations: locations, of: workout)
+            Library.replaceTrack(of: activity, points: read.points, moving: read.moving, read: usable(locations).count, context: context)
+        }
+        try? context.save()
+    }
+
+    /// Übernommen, aber noch ohne Pausen gelesen. Ohne Spur nur in der ersten Woche: Danach kommt keine mehr.
+    static func needsReread(_ activity: Activity, now: Date) -> Bool {
+        guard activity.source == .health, activity.healthID != nil, activity.healthRule == nil else { return false }
+        return activity.points.count > 1 || now.timeIntervalSince(activity.start) < 7 * 86_400
+    }
+
+    private static func track(locations: [CLLocation], of workout: HKWorkout) -> Track {
+        track(locations: locations, events: workout.workoutEvents ?? [], start: workout.startDate, end: workout.endDate, duration: workout.duration)
+    }
+
+    /// Orte eines Trainings (leer, wenn es keine gibt, z. B. Laufband). Nach einer Pause kann die Uhr mehrere Stücke schreiben.
+    private static func route(of workout: HKWorkout) async -> [CLLocation] {
+        let query = HKSampleQueryDescriptor(predicates: [.workoutRoute(HKQuery.predicateForObjects(from: workout))], sortDescriptors: [], limit: nil)
+        guard let routes = try? await query.result(for: store) else { return [] }
         var locations: [CLLocation] = []
         do {
-            for try await location in HKWorkoutRouteQueryDescriptor(route).results(for: store) {
-                locations.append(location)
-                if locations.count >= 20_000 { break }
+            for route in routes {
+                for try await location in HKWorkoutRouteQueryDescriptor(route).results(for: store) {
+                    locations.append(location)
+                    if locations.count >= 20_000 { return locations }
+                }
             }
         } catch {
             return []
         }
-        return points(from: locations, start: workout.startDate)
+        return locations
     }
 }

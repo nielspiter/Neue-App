@@ -272,9 +272,9 @@
 "today.rings.last" = "%1$@, %2$d als ringen.";
 "today.rings.green" = "Groen is je beste tijd.";
 "offer.title" = "Is dit je nieuwe ronde?";
-"offer.length" = "%1$@: %2$d keer %3$@ in plaats van %4$@.";
-"offer.other" = "%1$@: %2$d keer een andere route, even lang.";
-"offer.keeps" = "Als eigen ronde krijgt hij een eigen beste tijd. De oude beste tijd blijft.";
+"offer.length" = "%1$d keer %2$@ in plaats van %3$@.";
+"offer.other" = "%d keer een andere route, even lang.";
+"offer.keeps" = "De oude beste tijd blijft.";
 "offer.yes" = "Ja, eigen ronde";
 "offer.no" = "Nee, uitzondering";
 "plus.fine.trial" = "Eerste afschrijving op %1$@: %2$@. Opzeggen tot 24 uur ervoor onder ‘%3$@’, ‘%4$@’.";
@@ -285,3 +285,10 @@
 "plus.then" = "daarna %@";
 "today.rings.outer" = "Groen is je beste tijd. Buitenste ring is je laatste: rood langzamer, groen sneller.";
 "me.delete.keeps" = "Ook de bestanden om te delen worden verwijderd. Je instellingen blijven. Activiteiten in Apple Gezondheid blijven daar; die verwijder je zelf. Lapio onthoudt alleen hun kenmerken, zodat ze niet terugkomen.";
+"sum.newbest" = "Nieuwe beste tijd";
+"sum.ring" = "Ring %1$d op %2$@";
+"sum.ring.round" = "Ring %1$d op %2$@";
+"sum.notcounted" = "Telt niet als beste tijd: het was niet de hele ronde.";
+"sum.own.set" = "Dit was de hele ronde";
+"sum.own" = "Hele ronde, volgens jou";
+"sum.own.undo" = "Ongedaan maken";

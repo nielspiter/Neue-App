@@ -272,9 +272,9 @@
 "today.rings.last" = "%1$@, davon %2$d als Ringe.";
 "today.rings.green" = "Grün ist deine Bestzeit.";
 "offer.title" = "Ist das deine neue Runde?";
-"offer.length" = "%1$@: %2$d-mal %3$@ statt %4$@.";
-"offer.other" = "%1$@: %2$d-mal eine andere Strecke, gleich lang.";
-"offer.keeps" = "Als eigene Runde bekommt sie eine eigene Bestzeit. Die alte Bestzeit bleibt.";
+"offer.length" = "%1$d-mal %2$@ statt %3$@.";
+"offer.other" = "%d-mal eine andere Strecke, gleich lang.";
+"offer.keeps" = "Die alte Bestzeit bleibt.";
 "offer.yes" = "Ja, eigene Runde";
 "offer.no" = "Nein, Ausnahme";
 "plus.fine.trial" = "Erste Abbuchung am %1$@: %2$@. Kündigen bis 24 Stunden vorher unter „%3$@“, „%4$@“.";
@@ -285,3 +285,10 @@
 "plus.then" = "danach %@";
 "today.rings.outer" = "Grün ist deine Bestzeit. Außen dein letzter Lauf: rot langsamer, grün schneller.";
 "me.delete.keeps" = "Gelöscht werden auch die Dateien zum Teilen. Deine Einstellungen bleiben. In Apple Health bleiben gespeicherte Trainings, dort löschst du sie selbst. Lapio merkt sich nur ihre Kennungen, damit sie nicht zurückkommen.";
+"sum.newbest" = "Neue Bestzeit";
+"sum.ring" = "Ring %1$d · %2$@";
+"sum.ring.round" = "Ring %1$d auf der %2$@";
+"sum.notcounted" = "Zählt nicht als Bestzeit, weil es nicht die ganze Runde war.";
+"sum.own.set" = "Das war die ganze Runde";
+"sum.own" = "Ganze Runde, nach deiner Angabe";
+"sum.own.undo" = "Angabe zurücknehmen";

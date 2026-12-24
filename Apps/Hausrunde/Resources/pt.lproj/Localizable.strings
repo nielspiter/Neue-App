@@ -272,9 +272,9 @@
 "today.rings.last" = "%1$@, %2$d delas como anéis.";
 "today.rings.green" = "O verde é o teu melhor tempo.";
 "offer.title" = "É esta a tua nova volta?";
-"offer.length" = "%1$@: %2$d vezes %3$@ em vez de %4$@.";
-"offer.other" = "%1$@: %2$d vezes por outro caminho, igualmente longo.";
-"offer.keeps" = "Como volta própria terá o seu melhor tempo. O antigo fica.";
+"offer.length" = "%1$d vezes %2$@ em vez de %3$@.";
+"offer.other" = "%d vezes por outro caminho, igualmente longo.";
+"offer.keeps" = "O recorde antigo fica.";
 "offer.yes" = "Sim, volta própria";
 "offer.no" = "Não, exceção";
 "plus.fine.trial" = "Primeira cobrança a %1$@: %2$@. Cancela até 24 horas antes em «%3$@», «%4$@».";
@@ -285,3 +285,10 @@
 "plus.then" = "depois %@";
 "today.rings.outer" = "O verde é o teu melhor tempo. Por fora, a última saída: vermelho mais lento, verde mais rápido.";
 "me.delete.keeps" = "Os ficheiros de partilha também são excluídos. As tuas definições ficam. Os treinos guardados na Apple Saúde ficam lá; exclui-os tu mesmo. O Lapio só guarda os identificadores para não voltarem.";
+"sum.newbest" = "Novo recorde";
+"sum.ring" = "Anel %1$d em %2$@";
+"sum.ring.round" = "Anel %1$d em %2$@";
+"sum.notcounted" = "Não conta como recorde: não foi a volta completa.";
+"sum.own.set" = "Foi a volta completa";
+"sum.own" = "Volta completa, segundo você";
+"sum.own.undo" = "Desfazer";

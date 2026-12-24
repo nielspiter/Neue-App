@@ -15,7 +15,7 @@ struct TodayView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: short && asks ? 14 : 18) {
                 Text(T("today.title")).font(S.head(30)).foregroundStyle(S.ink)
                     .accessibilityAddTraits(.isHeader)
                 mainCard
@@ -33,6 +33,16 @@ struct TodayView: View {
             }
         }
         .hrScreen()
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { short = $0 > 0 && $0 < 660 }
+    }
+
+    /// Kleines iPhone: Die Zeichnung wird niedriger, damit darunter nichts halb hinter der Menüleiste steht.
+    @State private var short = false
+    private var asks: Bool { offeredRoute != nil }
+
+    private var drawing: CGFloat {
+        if typeSize.isAccessibilitySize { return 150 }
+        return short ? (asks ? 120 : 190) : 202
     }
 
     // MARK: Start
@@ -53,33 +63,52 @@ struct TodayView: View {
         return VStack(alignment: .leading, spacing: 12) {
             if let route {
                 GrowingRoute(route: route, activities: activities, compares: compares).id(route.id)
-                    .frame(maxWidth: .infinity).frame(height: typeSize.isAccessibilitySize ? 150 : 214)
+                    .frame(maxWidth: .infinity).frame(height: drawing)
             } else {
                 OpenLoop().frame(maxWidth: .infinity).frame(height: typeSize.isAccessibilitySize ? 120 : 200)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(route?.name ?? sport.title).font(S.head(28)).foregroundStyle(S.ink).lineLimit(2)
-                if !typeSize.isAccessibilitySize { ringSentence(sport, route) }
+                if typeSize.isAccessibilitySize { lastLine(route) } else { ringSentence(sport, route) }
             }
             if !typeSize.isAccessibilitySize { startButton }
             if !recorder.isActive {
-                let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
-                row {
+                HStack(spacing: 10) {
                     ForEach(Sport.allCases.filter { $0 != sport }) { other in
-                        Button { onStart(other, nil) } label: {
-                            Label(other.title, systemImage: other.symbol)
-                                .font(S.text(16, weight: .medium)).foregroundStyle(S.ink)
-                                .lineLimit(1)
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                                .background(Capsule().fill(S.tint))
-                                .contentShape(Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(T("today.start.a11y", other.title))
+                        Button { onStart(other, nil) } label: { otherSport(other) }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(T("today.start.a11y", other.title))
                     }
                 }
             }
             if typeSize.isAccessibilitySize { ringSentence(sport, route) }
+        }
+    }
+
+    /// Eine andere Sportart, halbe Breite. Sehr große Schrift: nur das Wort in höchstens 28 pt, damit beide in eine Reihe passen und kein
+    /// Nebenweg die Aussage zur Runde verdrängt.
+    @ViewBuilder private func otherSport(_ other: Sport) -> some View {
+        let large = typeSize.isAccessibilitySize
+        Group {
+            if large {
+                Text(other.title).font(S.fixed(26, medium: true))
+            } else {
+                Label(other.title, systemImage: other.symbol).font(S.text(16, weight: .medium))
+            }
+        }
+        .foregroundStyle(S.ink).lineLimit(1)
+        .frame(maxWidth: .infinity, minHeight: large ? 56 : 44)
+        .background(Capsule().fill(S.tint))
+        .contentShape(Capsule())
+    }
+
+    /// Sehr große Schrift: In der kleinen Zeichnung hat das Wort zum letzten Lauf keinen Platz, es steht gleich unter dem Namen.
+    @ViewBuilder private func lastLine(_ route: HomeRoute?) -> some View {
+        if let route {
+            let runs = Library.runs(of: route, in: activities), best = Library.best(of: route, in: activities)
+            if let note = memo.ring(route, last: runs.first, best: best, compares: compares).note {
+                Text(note).font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -100,10 +129,10 @@ struct TodayView: View {
             let runs = Library.runs(of: route, in: activities), best = Library.best(of: route, in: activities)
             let ring = memo.ring(route, last: runs.first, best: best, compares: compares)
             let text = Self.ringText(sport, runs: runs.count, hasBest: best != nil, colored: ring.verdicts.contains { $0 != .even })
-            let spoken: [String?] = [best.map { T("today.best", RouteMath.durationText($0.moving)) }, ring.note, text, Self.spokenRing(ring)]
-            let shown: [String?] = [typeSize.isAccessibilitySize ? ring.note : nil, text]
-            // Sehr große Schrift: In der kleinen Zeichnung hat das Wort zum letzten Lauf keinen Platz.
-            Text(shown.compactMap { $0 }.joined(separator: "\n"))
+            // Bei sehr großer Schrift steht das Wort zum letzten Lauf schon als eigene Zeile da (`lastLine`).
+            let word = typeSize.isAccessibilitySize ? nil : ring.note
+            let spoken: [String?] = [best.map { T("today.best", RouteMath.durationText($0.moving)) }, word, text, Self.spokenRing(ring)]
+            Text(text)
                 .font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
                 // Die Zeiten und die Farben stehen nur in der Zeichnung; VoiceOver sagt sie dazu.
                 .accessibilityLabel(spoken.compactMap { $0 }.joined(separator: ". "))
@@ -145,14 +174,16 @@ struct TodayView: View {
     // MARK: Neue Runde?
 
     /// Ruhige Frage im Ablauf der Seite, kein Fenster darüber. Sie bleibt stehen, bis jemand antwortet, und kommt je Strecke einmal.
+    private var offeredRoute: HomeRoute? { routes.first { $0.offer != nil && Library.offered($0, in: activities).count > 1 } }
+
     @ViewBuilder private var offer: some View {
-        if let route = routes.first(where: { $0.offer != nil && Library.offered($0, in: activities).count > 1 }) {
+        if let route = offeredRoute {
             let runs = Library.offered(route, in: activities)
             if let length = route.offer, runs.count > 1 {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: short ? 8 : 10) {
                     Text(T("offer.title")).font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
                         .accessibilityAddTraits(.isHeader)
-                    Text(Self.offerText(route, times: runs.count, length: length)).font(S.text(15)).foregroundStyle(S.sub)
+                    Text(Self.offerText(route, times: runs.count, length: length, named: route.id != mainRoute.route?.id)).font(S.text(15)).foregroundStyle(S.sub)
                     let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
                     row {
                         answer("offer.yes", route, true)
@@ -160,16 +191,18 @@ struct TodayView: View {
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(16)
+                .padding(short ? 14 : 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: S.radius, style: .continuous).fill(S.card))
             }
         }
     }
 
-    static func offerText(_ route: HomeRoute, times: Int, length: Double) -> String {
+    /// `named`: Die Frage gilt nicht der Runde, die groß oben steht, dann nennt der Satz ihren Namen.
+    static func offerText(_ route: HomeRoute, times: Int, length: Double, named: Bool) -> String {
         let new = "\(Units.distance(length)) \(Units.distanceUnit)", old = "\(Units.distance(route.length)) \(Units.distanceUnit)"
-        return (new == old ? T("offer.other", route.name, times) : T("offer.length", route.name, times, new, old)) + " " + T("offer.keeps")
+        let what = new == old ? T("offer.other", times) : T("offer.length", times, new, old)
+        return (named ? route.name + ": " : "") + what + " " + T("offer.keeps")
     }
 
     private func answer(_ key: String, _ route: HomeRoute, _ isNew: Bool) -> some View {

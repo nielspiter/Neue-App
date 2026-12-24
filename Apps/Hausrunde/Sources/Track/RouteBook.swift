@@ -152,6 +152,17 @@ enum RouteBook {
         return shared
     }
 
+    /// Farbe je Punkt der Referenz: die Wertung des Kilometers, in dem der Lauf dort war. `reversed`: Er lief der Referenz entgegen, dann
+    /// zählen seine Kilometer von ihrem Ende. `scale`: Referenz geteilt durch gemessene Länge des Laufs.
+    static func verdicts(_ sections: [RouteVerdict], along shape: [GeoPoint], reversed: Bool, scale: Double, every meters: Double) -> [RouteVerdict] {
+        guard let last = sections.last, shape.count > 1 else { return [] }
+        let index = splitIndex(reversed ? RouteMath.reversed(shape) : shape, every: meters * scale)
+        let run = index.map { $0 < sections.count ? sections[$0] : last }
+        guard reversed else { return run }
+        // Ein Eintrag gilt für das Wegstück ab seinem Punkt; rückwärts ist das Stück ab Punkt i das vor dem gespiegelten Punkt.
+        return shape.indices.map { run[max(0, shape.count - 2 - $0)] }
+    }
+
     /// Zeit (s seit dem Start), zu der eine Spur `meters` Meter zurückgelegt hatte; `reached` = Strecke bis zu jedem Punkt.
     private static func time(at meters: Double, in pts: [GeoPoint], reached: [Double]) -> TimeInterval {
         guard let first = pts.first, let last = pts.last else { return 0 }

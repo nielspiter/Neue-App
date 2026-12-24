@@ -57,10 +57,15 @@ struct HistoryView: View {
         .task {
             // Belegbild einer gespeicherten Einheit (kurz warten, bis die Beispiele da sind).
             try? await Task.sleep(for: .seconds(1))
-            if UserDefaults.standard.string(forKey: "shotOpen") == "saved" { open = activities.first { $0.routeID == DemoData.lakeID } }
+            let runs = activities.filter { $0.routeID == DemoData.lakeID }
+            switch UserDefaults.standard.string(forKey: "shotOpen") {
+            case "saved": open = runs.first
+            case "best": open = runs.min { $0.moving < $1.moving }
+            default: break
+            }
         }
         #endif
-        .sheet(item: $open) { a in SummaryView(mode: .saved(a)) { open = nil } }
+        .sheet(item: $open) { a in SummaryView(mode: .saved(a), fresh: DemoData.showsNewRing) { open = nil } }
     }
 
     // MARK: Wochen

@@ -272,9 +272,9 @@
 "today.rings.last" = "%1$@, %2$d de ellas como anillos.";
 "today.rings.green" = "El verde es tu mejor tiempo.";
 "offer.title" = "¿Es esta tu nueva ruta?";
-"offer.length" = "%1$@: %2$d veces %3$@ en vez de %4$@.";
-"offer.other" = "%1$@: %2$d veces por otro camino igual de largo.";
-"offer.keeps" = "Como ruta propia tendrá su propio mejor tiempo. El anterior se conserva.";
+"offer.length" = "%1$d veces %2$@ en vez de %3$@.";
+"offer.other" = "%d veces por otro camino igual de largo.";
+"offer.keeps" = "El mejor tiempo anterior se conserva.";
 "offer.yes" = "Sí, ruta propia";
 "offer.no" = "No, excepción";
 "plus.fine.trial" = "Primer cargo el %1$@: %2$@. Cancela hasta 24 horas antes en «%3$@», «%4$@».";
@@ -285,3 +285,10 @@
 "plus.then" = "después %@";
 "today.rings.outer" = "El verde es tu mejor tiempo. Fuera, tu última salida: rojo más lento, verde más rápido.";
 "me.delete.keeps" = "También se eliminan los archivos para compartir. Tus ajustes se quedan. Los entrenos guardados en Apple Salud siguen allí; elimínalos tú mismo. Lapio solo recuerda sus identificadores para que no vuelvan.";
+"sum.newbest" = "Nuevo mejor tiempo";
+"sum.ring" = "Anillo %1$d en %2$@";
+"sum.ring.round" = "Anillo %1$d en %2$@";
+"sum.notcounted" = "No cuenta como mejor tiempo: no fue la vuelta completa.";
+"sum.own.set" = "Fue la vuelta completa";
+"sum.own" = "Vuelta completa, según tú";
+"sum.own.undo" = "Deshacer";

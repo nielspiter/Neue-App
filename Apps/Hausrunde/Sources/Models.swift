@@ -53,8 +53,12 @@ final class Activity {
     @Attribute(.externalStorage) var pointsData: Data?
     /// Wie die Einheit zur Referenz ihrer Runde passt (`RouteFit`); nil bei Einheiten aus älteren Fassungen, bis `Library.upgrade` lief.
     var fitRaw: String?
+    /// „Das war die ganze Runde“: eigene Angabe, geht der Messung vor und bleibt beim Neumessen. `fitRaw` behält, was gemessen wurde.
+    var ownWhole: Bool?
     /// Kennung des Trainings in Apple Health (geschrieben oder übernommen), sonst `nil`.
     var healthID: UUID?
+    /// Fassung, nach der die Spur aus Apple Health gelesen ist (`HealthLink.pauseRule`); nil = noch ohne die Pausen des Trainings.
+    var healthRule: Int?
 
     init(id: UUID = UUID(), start: Date, sport: Sport, distance: Double, moving: Double, ascent: Double = 0,
          source: ActivitySource = .iphone, routeID: UUID? = nil, points: [GeoPoint] = []) {
@@ -89,14 +93,14 @@ final class HomeRoute {
     /// Referenzstrecke (alle 25 m ein Punkt) für Erkennung und Vergleich.
     @Attribute(.externalStorage) var shapeData: Data?
     /// Fassung der Regel, nach der Referenz und Einheiten dieser Runde gemessen sind (`HomeRoute.currentRule`). 1 = feste Referenz, 2 = dazu
-    /// Pausen, abgeschnittene Ecken und Bahnrunden; nil = Runde aus einer älteren Fassung.
+    /// Pausen, abgeschnittene Ecken und Bahnrunden, 3 = eine Pause zählt erst ab 30 m; nil = Runde aus einer älteren Fassung.
     var rule: Int?
     /// Länge einer mehrfach gleich anders gelaufenen Strecke, für die gerade die Frage „Ist das deine neue Runde?“ offen ist.
     var offer: Double?
     /// Längen, für die schon gefragt wurde („5100,4800“).
     var askedRaw: String?
 
-    static let currentRule = 2
+    static let currentRule = 3
 
     init(id: UUID = UUID(), name: String, sport: Sport, length: Double, created: Date = .now, shape: [GeoPoint]) {
         self.id = id

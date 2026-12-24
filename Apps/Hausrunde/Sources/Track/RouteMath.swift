@@ -83,6 +83,13 @@ enum RouteMath {
         return out
     }
 
+    /// Dieselbe Spur vom Ziel zum Start. Eine Unterbrechung bleibt an ihrem Wegstück.
+    static func reversed(_ pts: [GeoPoint]) -> [GeoPoint] {
+        var out = Array(pts.reversed())
+        for i in out.indices { out[i].gap = i == 0 ? nil : pts[pts.count - i].gap }
+        return out
+    }
+
     /// Kilometer-Abschnitte: Dauer in Sekunden je volle Teilstrecke (z. B. 1000 m).
     static func splits(_ pts: [GeoPoint], every meters: Double = 1000) -> [TimeInterval] {
         guard pts.count > 1 else { return [] }
@@ -147,6 +154,15 @@ enum RouteMatcher {
     static func isReversed(_ run: [GeoPoint], _ other: [GeoPoint]) -> Bool {
         guard let a = RouteMath.quarters(run), let b = RouteMath.quarters(other) else { return false }
         return a.0.distance(to: b.1) + a.1.distance(to: b.0) + 2 * corridor < a.0.distance(to: b.0) + a.1.distance(to: b.1)
+    }
+
+    /// Unterwegs: Wird die Runde gerade andersherum gelaufen? Verglichen wird der Ort nach dem bisherigen Weg, höchstens nach einem Viertel
+    /// der Runde: Danach steht die Richtung fest, und auf halber Strecke lägen beide Orte wieder beieinander.
+    static func startsReversed(_ track: [GeoPoint], _ shape: [GeoPoint]) -> Bool {
+        let total = RouteMath.length(shape), meters = min(RouteMath.length(track), total / 4)
+        guard meters > 0, let me = RouteMath.point(at: meters - 1, on: track), let ahead = RouteMath.point(at: meters, on: shape),
+              let back = RouteMath.point(at: total - meters, on: shape) else { return false }
+        return me.distance(to: back) + corridor < me.distance(to: ahead)
     }
 
     /// Anteil der Punkte von `a`, die näher als `corridor` an einem Punkt von `b` liegen.

@@ -272,9 +272,9 @@
 "today.rings.last" = "%1$@, %2$d come anelli.";
 "today.rings.green" = "Il verde è il tuo miglior tempo.";
 "offer.title" = "È questo il tuo nuovo giro?";
-"offer.length" = "%1$@: %2$d volte %3$@ invece di %4$@.";
-"offer.other" = "%1$@: %2$d volte su un altro percorso, lungo uguale.";
-"offer.keeps" = "Come giro a sé avrà il suo miglior tempo. Quello vecchio resta.";
+"offer.length" = "%1$d volte %2$@ invece di %3$@.";
+"offer.other" = "%d volte su un altro percorso, lungo uguale.";
+"offer.keeps" = "Il vecchio record resta.";
 "offer.yes" = "Sì, giro a sé";
 "offer.no" = "No, eccezione";
 "plus.fine.trial" = "Primo addebito il %1$@: %2$@. Disdici fino a 24 ore prima in «%3$@», «%4$@».";
@@ -285,3 +285,10 @@
 "plus.then" = "poi %@";
 "today.rings.outer" = "Il verde è il tuo miglior tempo. Fuori, l’ultima uscita: rosso più lento, verde più veloce.";
 "me.delete.keeps" = "Vengono eliminati anche i file per la condivisione. Le impostazioni restano. Gli allenamenti salvati in Apple Salute restano lì: eliminali tu. Lapio ricorda solo i loro codici, così non tornano.";
+"sum.newbest" = "Nuovo record";
+"sum.ring" = "Anello %1$d su %2$@";
+"sum.ring.round" = "Anello %1$d su %2$@";
+"sum.notcounted" = "Non conta come record: non era il giro intero.";
+"sum.own.set" = "Era il giro intero";
+"sum.own" = "Giro intero, secondo te";
+"sum.own.undo" = "Annulla indicazione";

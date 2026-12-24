@@ -272,9 +272,9 @@
 "today.rings.last" = "%1$@, dont %2$d en anneaux.";
 "today.rings.green" = "Le vert est ton record.";
 "offer.title" = "Est-ce ta nouvelle boucle ?";
-"offer.length" = "%1$@ : %2$d fois %3$@ au lieu de %4$@.";
-"offer.other" = "%1$@ : %2$d fois un autre parcours, de même longueur.";
-"offer.keeps" = "En boucle à part, elle aura son propre record. L’ancien record reste.";
+"offer.length" = "%1$d fois %2$@ au lieu de %3$@.";
+"offer.other" = "%d fois un autre parcours, de même longueur.";
+"offer.keeps" = "L’ancien record reste.";
 "offer.yes" = "Oui, boucle à part";
 "offer.no" = "Non, exception";
 "plus.fine.trial" = "Premier débit le %1$@ : %2$@. Résiliable jusqu’à 24 heures avant sous « %3$@ », « %4$@ ».";
@@ -285,3 +285,10 @@
 "plus.then" = "puis %@";
 "today.rings.outer" = "Le vert est ton record. À l’extérieur, ta dernière sortie : rouge plus lent, vert plus rapide.";
 "me.delete.keeps" = "Les fichiers de partage sont aussi supprimés. Vos réglages restent. Les entraînements enregistrés dans Apple Santé y restent ; supprimez-les là-bas. Lapio garde seulement leurs identifiants pour qu’ils ne reviennent pas.";
+"sum.newbest" = "Nouveau record";
+"sum.ring" = "Anneau %1$d sur %2$@";
+"sum.ring.round" = "Anneau %1$d sur %2$@";
+"sum.notcounted" = "Ne compte pas comme record : ce n’était pas toute la boucle.";
+"sum.own.set" = "C’était toute la boucle";
+"sum.own" = "Boucle entière, d’après toi";
+"sum.own.undo" = "Annuler cette indication";

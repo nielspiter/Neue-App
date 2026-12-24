@@ -7,6 +7,8 @@
 6-auswertung -shotStage 2 -seedDemo YES -shotOpen summary
 6b-alle-kilometer -shotStage 2 -seedDemo YES -shotOpen summary -shotSplits YES
 6c-gespeichert -shotStage 2 -seedDemo YES -startTab history -shotOpen saved
+6d-neue-bestzeit -shotStage 2 -seedDemo YES -startTab history -shotOpen best
+6e-kuerzere-runde -shotStage 2 -seedDemo YES -shotOffer YES -startTab history -shotOpen saved
 7-runden -shotStage 2 -seedDemo YES -startTab routes
 8-verlauf -shotStage 2 -seedDemo YES -startTab history
 9-ich -shotStage 2 -seedDemo YES -startTab me
@@ -17,6 +19,7 @@
 15-heute-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 16-aufzeichnen-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen record -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 17-auswertung-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen summary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17b-gespeichert-groesste-schrift -shotStage 2 -seedDemo YES -startTab history -shotOpen saved -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 18-runden-groesste-schrift -shotStage 2 -seedDemo YES -startTab routes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Lapio zeigt überall nur seine eigene Bezahlseite (Foto 19). Diese Zeile hält den gemeinsamen Ablauf davon ab, zusätzlich die Standardseite des
 # Kerns zu fotografieren, die in dieser App nirgends vorkommt: showPaywall UIPreferredContentSizeCategoryName
@@ -31,5 +34,6 @@
 dark
 11-heute-dunkel -shotStage 2 -seedDemo YES
 12-aufzeichnen-dunkel -shotStage 2 -seedDemo YES -shotOpen record
+24b-gespeichert-dunkel -shotStage 2 -seedDemo YES -startTab history -shotOpen saved
 24-auswertung-dunkel -shotStage 2 -seedDemo YES -shotOpen summary
 25-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotOpen plus

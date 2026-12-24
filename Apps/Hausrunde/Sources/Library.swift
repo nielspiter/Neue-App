@@ -4,8 +4,13 @@ import SwiftData
 /// Speichern und Auswerten auf dem Gerät (SwiftData).
 @MainActor
 enum Library {
-    /// Wie eine Einheit zur Referenz ihrer Runde passt; ohne gespeicherte Angabe entscheidet die Länge.
+    /// Wie eine Einheit zur Referenz ihrer Runde passt. Die eigene Angabe geht vor.
     static func fit(_ activity: Activity, on route: HomeRoute) -> RouteFit {
+        activity.ownWhole == true ? .whole : measured(activity, on: route)
+    }
+
+    /// Was die Messung sagt, ohne die eigene Angabe; ohne gespeicherte Messung entscheidet die Länge.
+    static func measured(_ activity: Activity, on route: HomeRoute) -> RouteFit {
         activity.fitRaw.flatMap(RouteFit.init(rawValue:))
             ?? RouteFit.of(points: [], distance: activity.distance, shape: [], length: route.length)
     }
@@ -39,6 +44,11 @@ enum Library {
         let best = best(of: route, in: activities)
         return [route.name, best.map { T("today.best", RouteMath.durationText($0.moving)) }, lastText(last, best: best, on: route)]
             .compactMap { $0 }.joined(separator: ", ")
+    }
+
+    /// Die Runde einer Einheit, frisch aus dem Speicher: Nach dem zweiten Lauf ist sie gerade erst entstanden.
+    static func route(of activity: Activity, context: ModelContext) -> HomeRoute? {
+        ((try? context.fetch(FetchDescriptor<HomeRoute>())) ?? []).first { $0.id == activity.routeID }
     }
 
     static func runs(of route: HomeRoute, in activities: [Activity]) -> [Activity] {
@@ -117,6 +127,41 @@ enum Library {
 
     private static func measure(_ activity: Activity, on route: HomeRoute) {
         activity.fitRaw = RouteFit.of(points: activity.points, distance: activity.distance, shape: route.shape, length: route.length).rawValue
+    }
+
+    // MARK: Eigene Angabe
+
+    /// „Das war die ganze Runde“ und zurück. Die Messung bleibt daneben stehen, deshalb lässt sich die Angabe jederzeit zurücknehmen.
+    static func setOwnWhole(_ activity: Activity, _ whole: Bool, context: ModelContext) {
+        guard activity.routeID != nil else { return }
+        activity.ownWhole = whole ? true : nil
+        closeEmptyOffers((try? context.fetch(FetchDescriptor<HomeRoute>())) ?? [], all: (try? context.fetch(FetchDescriptor<Activity>())) ?? [])
+        try? context.save()
+    }
+
+    // MARK: Pausen aus Apple Health
+
+    /// Ersetzt die Spur eines übernommenen Trainings durch die mit Pausen und misst es neu. `read`: So viele Punkte gab Health her. Sind es
+    /// weniger als bisher gespeichert, bleibt alles, wie es ist: Es geht nichts verloren, und nichts wird neu gewertet.
+    @discardableResult
+    static func replaceTrack(of activity: Activity, points: [GeoPoint], moving: TimeInterval, read: Int, context: ModelContext) -> Bool {
+        let before = activity.points.count
+        guard activity.modelContext != nil, points.count > 1, read >= before, let data = try? JSONEncoder().encode(points) else { return false }
+        activity.pointsData = data
+        activity.moving = moving
+        activity.ascent = RouteBook.ascent(points)
+        activity.healthRule = HealthLink.pauseRule
+        let routes = (try? context.fetch(FetchDescriptor<HomeRoute>())) ?? []
+        if let route = routes.first(where: { $0.id == activity.routeID }) {
+            measure(activity, on: route)
+            let all = (try? context.fetch(FetchDescriptor<Activity>())) ?? []
+            considerOffer(route, all: all)
+            closeEmptyOffers([route], all: all)
+        } else if before < 2 {
+            // Die Uhr hat die Strecke nachgereicht.
+            assign(activity, context: context)
+        }
+        return true
     }
 
     // MARK: Ist das deine neue Runde?
@@ -223,6 +268,8 @@ enum Library {
     /// verdeckte sie unsichtbar die Fragen anderer Runden, und diese Runde fragte nie wieder.
     static func delete(_ activity: Activity, context: ModelContext) {
         HealthLink.ignore([activity.healthID].compactMap { $0 })
+        // Die Dateien zum Teilen gehören dazu, GPX enthält den Startort.
+        Export.removeFiles(of: activity.start)
         context.delete(activity)
         try? context.save()
         closeEmptyOffers((try? context.fetch(FetchDescriptor<HomeRoute>())) ?? [], all: (try? context.fetch(FetchDescriptor<Activity>())) ?? [])
@@ -239,6 +286,7 @@ enum Library {
         for run in (try? context.fetch(FetchDescriptor<Activity>())) ?? [] where run.routeID == id {
             run.routeID = nil
             run.fitRaw = nil
+            run.ownWhole = nil
         }
         context.delete(route)
         try? context.save()
@@ -298,7 +346,18 @@ enum Export {
             s += "<trkpt lat=\"\(String(format: "%.6f", p.lat))\" lon=\"\(String(format: "%.6f", p.lon))\">\(ele)<time>\(iso.string(from: a.start.addingTimeInterval(p.time)))</time></trkpt>\n"
         }
         s += "</trkseg></trk></gpx>\n"
-        return write(s, name: "hausrunde-\(Int(a.start.timeIntervalSince1970)).gpx")
+        return write(s, name: gpxName(a.start))
+    }
+
+    static func gpxName(_ start: Date) -> String { "hausrunde-\(Int(start.timeIntervalSince1970)).gpx" }
+    static func imageName(_ start: Date) -> String { "Lapio-\(Int(start.timeIntervalSince1970)).png" }
+
+    /// Die Dateien zu einer einzelnen Einheit, auch die lose liegenden älterer Fassungen.
+    static func removeFiles(of start: Date) {
+        let temp = FileManager.default.temporaryDirectory
+        for dir in [temp.appendingPathComponent("Teilen", isDirectory: true), temp] {
+            for name in [gpxName(start), imageName(start)] { try? FileManager.default.removeItem(at: dir.appendingPathComponent(name)) }
+        }
     }
 
     static func csv(_ all: [Activity], routes: [HomeRoute]) -> URL? {
