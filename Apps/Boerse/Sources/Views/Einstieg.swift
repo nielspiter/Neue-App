@@ -77,6 +77,7 @@ struct Einstieg: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
             .background(s.grund.ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) { if schriftgroesse.isAccessibilitySize { Rectangle().fill(s.linie).frame(height: 1) } }
         }
     }
 

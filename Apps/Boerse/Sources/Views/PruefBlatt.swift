@@ -12,7 +12,8 @@ struct EntwurfFormular: View {
     let onSpeichern: (Entwurf, Bool) -> Void
     let onVerwerfen: () -> Void
 
-    @State private var mehrOffen = false
+    /// `-shotMore YES` öffnet „Weitere Angaben“ nur für ein Bildschirmfoto.
+    @State private var mehrOffen = Foto.an && UserDefaults.standard.bool(forKey: "shotMore")
     @State private var datumOffen = false
     /// Zuletzt angetippte Zeile: Auf ihr liegt der Marker, auch wenn die Tastatur zu ist.
     @State private var zuletzt: PruefFeld?
@@ -74,7 +75,7 @@ struct EntwurfFormular: View {
                     .padding(.bottom, 16)
             }
         } else if mitBeleg {
-            BelegAusschnitt(entwurf: entwurf, feld: gewaehlt, hoehe: Geraet.klein ? 116 : 140)
+            BelegAusschnitt(entwurf: entwurf, feld: gewaehlt, hoehe: Geraet.klein ? 104 : 140)
                 .padding(.vertical, 8)
                 .background(stil.grund.padding(.horizontal, -stil.rand))
         }
@@ -84,18 +85,20 @@ struct EntwurfFormular: View {
 
     private var inhalt: some View {
         VStack(alignment: .leading, spacing: 0) {
-            blatt(entwurf.unsichereFelder + entwurf.hauptfelder).padding(.top, mitBeleg ? 8 : 0)
+            blatt.padding(.top, mitBeleg ? 8 : 0)
             pruefungen
             weitere.padding(.top, 8)
             nebenwege.padding(.top, 8)
         }
     }
 
-    private func blatt(_ felder: [PruefFeld]) -> some View {
+    private var blatt: some View {
         VStack(spacing: 0) {
-            ForEach(felder, id: \.self) { feldZeile($0) }
+            ForEach(entwurf.unsichereFelder, id: \.self) { feldZeile($0) }
+            if !entwurf.unsicher.isEmpty { Linie().padding(.horizontal, 16).padding(.vertical, 6) }
+            ForEach(entwurf.hauptfelder, id: \.self) { feldZeile($0) }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 8)
         .papier()
     }
 
@@ -110,6 +113,7 @@ struct EntwurfFormular: View {
                             .accessibilityHidden(true)
                     }
                 }
+                .padding(.vertical, 5)
                 .frame(minHeight: 44)
             if feld == .datum, datumOffen { kalender }
             if offen { bestaetigen(feld) }
@@ -173,7 +177,7 @@ struct EntwurfFormular: View {
         return FlexZeile(ausrichtung: .firstTextBaseline) {
             beschriftung(titel)
             FlexLuecke()
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: zeichen?.abstand ?? 0) {
                 if let zeichen, zeichen.vorn { Text(zeichen.text).accessibilityHidden(true) }
                 TextField(titel, text: bindung(feld), prompt: platzhalter(feld))
                     .keyboardType(feld == .isin ? .asciiCapable : .decimalPad)
@@ -195,8 +199,9 @@ struct EntwurfFormular: View {
 
     /// Der Name darf umbrechen; die Eingabetaste schließt die Tastatur, statt eine neue Zeile zu beginnen.
     private var namensFeld: some View {
-        FlexZeile(ausrichtung: .firstTextBaseline) {
-            beschriftung(entwurf.titel(.name))
+        // Oben ausgerichtet: Ein leeres mehrzeiliges Feld hat keine brauchbare Grundlinie.
+        FlexZeile(ausrichtung: .top) {
+            beschriftung(entwurf.titel(.name)).padding(.top, 1)
             FlexLuecke()
             TextField(T("field.name"), text: Binding(get: { entwurf.name }, set: { neu in
                 if neu.contains("\n") { fokus = nil }
@@ -354,8 +359,8 @@ struct EntwurfFormular: View {
         if !korrektur {
             VStack(alignment: .leading, spacing: 0) {
                 if entwurf.quelle == .hand {
-                    nebenweg(T("capture.save.next"), stil.akzent) { onSpeichern(entwurf, true) }
-                        .disabled(!darfSpeichern).opacity(darfSpeichern ? 1 : 0.4)
+                    nebenweg(T("capture.save.next"), darfSpeichern ? stil.akzent : stil.gedaempft) { onSpeichern(entwurf, true) }
+                        .disabled(!darfSpeichern)
                 }
                 nebenweg(nochOffen > 0 ? T("capture.skip") : T("capture.discard"), stil.minus, aktion: onVerwerfen)
             }

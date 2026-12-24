@@ -23,6 +23,7 @@ struct RootView: View {
             Leiste(wahl: $tab) { zeigeErfassen = true }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
+        .opacity(FotoZiel.shared.wartet ? 0 : 1)
         .onOpenURL { url in
             guard url.isFileURL else { return }
             // Sofort in den Speicher holen und die Kopie löschen, auch wenn danach abgebrochen wird oder kein Lesen mehr frei ist.
@@ -62,7 +63,7 @@ struct RootView: View {
             .toolbar(.hidden, for: .tabBar)
     }
 
-    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES`, `-seedOne YES`, `-startTab ausschuettungen`, `-shotOpen erfassen|pruefen|pruefen-unsicher|hand`).
+    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES`, `-seedOne YES`, `-startTab ausschuettungen`, `-shotOpen erfassen|pruefen|pruefen-unsicher|gutschrift|hand`).
     private func vorbereiten() {
         let defaults = UserDefaults.standard
         if let start = defaults.string(forKey: "startTab").flatMap({ Reiter(rawValue: $0) }) { tab = start }
@@ -80,7 +81,7 @@ struct RootView: View {
             defaults.removeObject(forKey: StartplanView.gleichErfassenKey)
             zeigeErfassen = true
         }
-        if ["erfassen", "pruefen", "pruefen-unsicher", "hand"].contains(defaults.string(forKey: "shotOpen") ?? "") { zeigeErfassen = true }
+        if ["erfassen", "pruefen", "pruefen-unsicher", "gutschrift", "hand"].contains(defaults.string(forKey: "shotOpen") ?? "") { zeigeErfassen = true }
     }
 }
 

@@ -324,14 +324,14 @@ struct HauptTaste: ButtonStyle {
         var body: some View {
             label
                 .font(stil.reiheStark)
-                .foregroundStyle(stil.aufTaste)
+                .foregroundStyle(aktiv ? stil.aufTaste : stil.gedaempft)
                 .multilineTextAlignment(.center)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.vertical, 8)
                 .padding(.horizontal, stil.rand)
                 .frame(maxWidth: .infinity, minHeight: schriftgroesse.isAccessibilitySize ? 84 : 58)
-                .background(stil.taste, in: RoundedRectangle(cornerRadius: stil.radiusTaste, style: .continuous))
-                .opacity(!aktiv ? 0.4 : gedrueckt ? 0.8 : 1)
+                .background(aktiv ? stil.taste : stil.linie, in: RoundedRectangle(cornerRadius: stil.radiusTaste, style: .continuous))
+                .opacity(gedrueckt ? 0.8 : 1)
         }
     }
 }

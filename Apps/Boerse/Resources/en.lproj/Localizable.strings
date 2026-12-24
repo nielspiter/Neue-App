@@ -388,3 +388,4 @@
 "q.welcome.answer" = "Your bank charges it for carrying out the purchase.";
 "allowance.at.credit" = "Withheld according to your documents: %1$@. Of this, credited through loss offsetting: %2$@.";
 "allowance.note.de" = "Estimate based on recorded payouts, gains and losses. The partial exemption for funds (30% for equity funds) and the deemed fund income (Vorabpauschale) are not included. No tax advice.";
+"field.taxes.credit" = "Tax credit";

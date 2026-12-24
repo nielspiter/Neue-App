@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import SwiftData
 import UIKit
 
@@ -16,6 +17,16 @@ enum Foto {
         guard an else { return nil }
         return Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 12))
     }
+}
+
+/// Nur für Bildschirmfotos: Die App bleibt leer, bis der gewünschte Bildschirm offen ist. So wird nie versehentlich das Depot fotografiert.
+@MainActor
+@Observable
+final class FotoZiel {
+    static let shared = FotoZiel()
+
+    var wartet = Foto.an && ["auswertung", "position", "belege", "belegzeile", "summe"].contains(UserDefaults.standard.string(forKey: "shotOpen") ?? "")
+    var erreicht = false
 }
 
 /// Der eine Beispielbeleg der App: Begrüßung, „Was passiert“, Erfassen und Bezahlseite zeigen ihn, im Beispieldepot ist er der neueste Kauf.
@@ -178,6 +189,20 @@ enum DemoDaten {
         Verbuchung.speichere(Beispielbeleg.daten, name: Beispielbeleg.name, papierArt: .etf, quelle: .dokument,
                              belegZeilen: zeilen(Beispielbeleg.daten), darfNeuePosition: true, in: context)
     }
+
+    /// Nur für Bildschirmfotos und Tests: österreichischer Verkauf mit Verlust, die Bank schreibt KESt gut.
+    static let gutschriftText = """
+    Wertpapier-Abrechnung Verkauf
+    Wertpapier: OMV AG Aktien o.N.
+    ISIN AT0000743059
+    Handelstag 04.11.2026
+    Stück 50
+    Kurs 30,00 EUR
+    Kurswert EUR 1.500,00
+    Eigene Spesen EUR 10,00
+    KESt-Gutschrift aus Verlustausgleich EUR 41,25
+    Zu Ihren Gunsten EUR 1.531,25
+    """
 
     /// Nur für Bildschirmfotos (`-seedSale YES`): zehn Stück der größten Position verkauft.
     @MainActor

@@ -91,6 +91,7 @@ struct BelegWirdDepot: View {
     @State private var gezogen: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var ruhig
 
+    private static var massstab: CGFloat { min(1, (UIScreen.main.bounds.width - 2 * stil.rand) / 353) }
     private static let breite: CGFloat = 331, beleg: CGFloat = 92, depotOben: CGFloat = 128, depot: CGFloat = 100
 
     var body: some View {
@@ -108,6 +109,9 @@ struct BelegWirdDepot: View {
                 .lineLimit(1).fixedSize().offset(x: 16, y: 163)
         }
         .frame(width: 353, height: 230, alignment: .topLeading)
+        // Auf schmalen iPhones etwas kleiner, sonst schöbe das Bild die ganze Seite aus ihrem Rand.
+        .scaleEffect(Self.massstab, anchor: .topLeading)
+        .frame(width: 353 * Self.massstab, height: 230 * Self.massstab, alignment: .topLeading)
         // Ein Bild mit festen Maßen: Die Schrift darin wächst nicht mit.
         .dynamicTypeSize(.large)
         .accessibilityHidden(true)

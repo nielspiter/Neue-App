@@ -388,3 +388,4 @@
 "q.welcome.answer" = "O seu banco cobra-os pela execução da compra.";
 "allowance.at.credit" = "Retido segundo os documentos: %1$@. Desse valor, creditado por compensação de perdas: %2$@.";
 "allowance.note.de" = "Estimativa baseada nas distribuições, ganhos e perdas registados. Não são considerados a isenção parcial dos fundos (30 % nos fundos de ações) nem o rendimento presumido (Vorabpauschale). Não constitui aconselhamento fiscal.";
+"field.taxes.credit" = "Crédito de imposto";

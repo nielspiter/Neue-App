@@ -859,6 +859,16 @@ final class RundeSiebenTests: XCTestCase {
         XCTAssertEqual(e.gebuehren, 1.505, accuracy: 0.000_000_1)
     }
 
+    // D1: Das Währungszeichen steht, wo die Sprache es schreibt.
+    func testCurrencySignSitsWhereTheLanguagePutsIt() {
+        let de = Waehrungszeichen(code: "EUR", locale: Locale(identifier: "de_DE")), en = Waehrungszeichen(code: "EUR", locale: Locale(identifier: "en_US"))
+        XCTAssertEqual([de.text, en.text], ["€", "€"])
+        XCTAssertFalse(de.vorn)
+        XCTAssertEqual(de.abstand, 4)
+        XCTAssertTrue(en.vorn)
+        XCTAssertEqual(en.abstand, 0)
+    }
+
     func testUnreadableNumberBlocksSaving() {
         var e = Entwurf(quelle: .hand)
         XCTAssertEqual(e.fehlend, [.isin, .stueck])
@@ -922,8 +932,7 @@ final class RundeSiebenTests: XCTestCase {
 
     // B2: Die Gutschrift wird vom Beleg gelesen, zählt mit Vorzeichen und bleibt beim Korrigieren erhalten.
     func testTaxCreditOnASaleIsRead() {
-        let beleg = "Wertpapier-Abrechnung Verkauf\nWertpapier: OMV AG Aktien o.N.\nISIN AT0000743059\nHandelstag 04.11.2026\nStück 50\nKurs 30,00 EUR\n"
-            + "Kurswert EUR 1.500,00\nEigene Spesen EUR 10,00\nKESt-Gutschrift aus Verlustausgleich EUR 41,25\nZu Ihren Gunsten EUR 1.531,25"
+        let beleg = DemoDaten.gutschriftText
         let r = DokumentLeser.parse(text: beleg, heim: "EUR")
         XCTAssertEqual(r.art, .verkauf)
         XCTAssertNil(r.kapitalertragsteuer)
@@ -931,6 +940,7 @@ final class RundeSiebenTests: XCTestCase {
         XCTAssertEqual(DokumentLeser.probe(r), true)
         let e = Entwurf(erkannt: r, quelltext: beleg)
         XCTAssertTrue(e.steuerGutgeschrieben)
+        XCTAssertEqual(e.titel(.steuern), T("field.taxes.credit"), "im Blatt steht, dass es eine Gutschrift ist")
         XCTAssertEqual(e.buchung.steuern, -41.25, accuracy: 0.001)
         let gebucht = Buchung(datum: e.datum, art: .verkauf, isin: e.isin, name: e.name, stueck: 50, kurs: 30, betrag: 1500, gebuehren: 10, steuern: e.buchung.steuern)
         XCTAssertEqual(Depotblatt.ausmachend(gebucht), 1531.25, accuracy: 0.001)
@@ -1023,8 +1033,7 @@ final class RundeSiebenTests: XCTestCase {
         let hand = Entwurf(quelle: .hand)
         XCTAssertNil(hand.belegStelle(.betrag))
         XCTAssertTrue(hand.seiten.isEmpty)
-        XCTAssertEqual(hand.hauptfelder.prefix(3), [.art, .name, .datum])
-        XCTAssertTrue(hand.hauptfelder.contains(.isin))
+        XCTAssertEqual(hand.hauptfelder, [.art, .name, .isin, .datum, .stueck, .kurs, .betrag, .gebuehren])
         // Jedes Feld steht genau einmal.
         for art in BuchungsArt.allCases {
             e.art = art

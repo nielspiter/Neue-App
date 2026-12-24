@@ -54,7 +54,7 @@ struct BelegAusschnitt: View {
                     .offset(x: lage.seite.minX, y: lage.seite.minY)
                 if let m = lage.marker {
                     // Wie ein echter Textmarker: Die Schrift auf dem Foto bleibt schwarz.
-                    Markerstrich().fill(Color(red: 0xC4 / 255, green: 0xE6 / 255, blue: 0xF1 / 255))
+                    Markerstrich().fill(Color(red: 0xCF / 255, green: 0xE8 / 255, blue: 0xF1 / 255))
                         .frame(width: m.width, height: m.height)
                         .offset(x: m.minX, y: m.minY)
                         .blendMode(.multiply)
@@ -62,6 +62,9 @@ struct BelegAusschnitt: View {
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
             .compositingGroup()
+            // Oben und unten läuft das Papier aus: Es ist ein Ausschnitt, keine halbe Zeile bleibt stehen.
+            .overlay(alignment: .top) { auslauf(nach: .bottom).opacity(lage.seite.minY < -1 ? 1 : 0) }
+            .overlay(alignment: .bottom) { auslauf(nach: .top).opacity(lage.seite.maxY > geo.size.height + 1 ? 1 : 0) }
             .clipped()
             .animation(ruhig ? nil : .easeInOut(duration: 0.25), value: lage)
         }
@@ -71,5 +74,11 @@ struct BelegAusschnitt: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([T("confirm.original"), zeile?.text].compactMap { $0 }.joined(separator: " "))
         .accessibilityAddTraits(.isImage)
+    }
+
+    private func auslauf(nach ende: UnitPoint) -> some View {
+        LinearGradient(stops: [.init(color: .white, location: 0), .init(color: .white, location: 0.35), .init(color: .white.opacity(0), location: 1)],
+                       startPoint: ende == .bottom ? .top : .bottom, endPoint: ende)
+            .frame(height: 26)
     }
 }

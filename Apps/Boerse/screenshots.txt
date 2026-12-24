@@ -16,6 +16,7 @@
 4b-pruefen -shotStage 2 -shotOpen pruefen
 4c-pruefen-unsicher -shotStage 2 -shotOpen pruefen-unsicher
 4d-von-hand -shotStage 2 -shotOpen hand
+4e-steuergutschrift -shotStage 2 -shotOpen gutschrift -shotMore YES -depot.land at
 5-ausschuettungen -shotStage 2 -seedDemo YES -startTab ausschuettungen
 6-wissen -shotStage 2 -seedDemo YES -startTab wissen
 7-ich -shotStage 2 -seedDemo YES -startTab ich

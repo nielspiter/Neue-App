@@ -388,3 +388,4 @@
 "q.welcome.answer" = "Ihre Bank berechnet sie für die Ausführung des Kaufs.";
 "allowance.at.credit" = "Einbehalten laut Belegen: %1$@. Davon durch Verlustausgleich gutgeschrieben: %2$@.";
 "allowance.note.de" = "Schätzung aus erfassten Ausschüttungen, Verkaufsgewinnen und Verlusten. Die Teilfreistellung für Fonds (bei Aktienfonds 30 %) und die Vorabpauschale sind nicht berücksichtigt. Keine Steuerberatung.";
+"field.taxes.credit" = "Steuergutschrift";

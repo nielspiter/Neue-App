@@ -39,7 +39,7 @@ struct BelegeView: View {
         .task {
             // Nur für Bildschirmfotos: `-shotOpen belegzeile` tippt den neuesten Beleg an.
             guard UserDefaults.standard.string(forKey: "shotOpen") == "belegzeile" else { return }
-            try? await Task.sleep(nanoseconds: 900_000_000)
+            try? await Task.sleep(nanoseconds: 400_000_000)
             if let erster = Depotblatt.bewegungen(positionen: positionen, buchungen: buchungen).first { herkunft = .von(erster, wert: erster.betrag) }
         }
     }

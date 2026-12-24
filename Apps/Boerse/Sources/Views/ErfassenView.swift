@@ -113,13 +113,16 @@ struct ErfassenView: View {
         }
     }
 
-    /// Nur für Bildschirmfotos: `-shotOpen pruefen|pruefen-unsicher|hand` zeigt die Prüfung mit dem Beispielbeleg oder die Handeingabe.
+    /// Nur für Bildschirmfotos: `-shotOpen pruefen|pruefen-unsicher|gutschrift|hand` zeigt die Prüfung mit dem Beispielbeleg oder die Handeingabe.
     private func fotoEntwurf() {
         guard Foto.an, let ziel = UserDefaults.standard.string(forKey: "shotOpen") else { return }
         switch ziel {
         case "pruefen", "pruefen-unsicher":
             let gelesen = Beispielbeleg.seite(ungelesen: ziel == "pruefen" ? [] : ["Kurs ", "Schlusstag"])
             entwurf = Entwurf(erkannt: DokumentLeser.parse(text: gelesen.text), quelltext: gelesen.text, zeilen: gelesen.zeilen, seiten: gelesen.seiten)
+        case "gutschrift":
+            let text = DemoDaten.gutschriftText
+            entwurf = Entwurf(erkannt: DokumentLeser.parse(text: text), quelltext: text)
         case "hand": entwurf = Entwurf(quelle: .hand)
         default: break
         }
@@ -130,7 +133,7 @@ struct ErfassenView: View {
     private var auswahl: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("capture.head")).font(stil.kopf).foregroundStyle(stil.tinte).nebenbei().accessibilityAddTraits(.isHeader)
+                Text(T("capture.head")).font(stil.titel).foregroundStyle(stil.tinte).nebenbei().accessibilityAddTraits(.isHeader)
                 Text(T("capture.line")).font(stil.reihe).foregroundStyle(stil.gedaempft).padding(.top, 4)
                 if let hinweis {
                     Text(hinweis)
@@ -673,7 +676,7 @@ struct Entwurf {
             case .kauf, .verkauf: return T("field.amount")
             }
         case .gebuehren: return T("field.fees")
-        case .steuern: return T("field.taxes")
+        case .steuern: return T(steuerGutgeschrieben && kannGutschriftSein ? "field.taxes.credit" : "field.taxes")
         case .quellensteuer: return T("field.withholding")
         }
     }

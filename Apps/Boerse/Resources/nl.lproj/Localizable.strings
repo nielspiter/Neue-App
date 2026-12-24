@@ -388,3 +388,4 @@
 "q.welcome.answer" = "Uw bank rekent dit voor het uitvoeren van de aankoop.";
 "allowance.at.credit" = "Ingehouden volgens uw documenten: %1$@. Daarvan teruggestort door verliesverrekening: %2$@.";
 "allowance.note.de" = "Schatting op basis van vastgelegde uitkeringen, winsten en verliezen. De gedeeltelijke vrijstelling voor fondsen (30% bij aandelenfondsen) en het fictieve fondsinkomen (Vorabpauschale) zijn niet meegerekend. Geen belastingadvies.";
+"field.taxes.credit" = "Belastingteruggave";

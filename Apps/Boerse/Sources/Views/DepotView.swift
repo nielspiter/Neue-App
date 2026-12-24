@@ -64,11 +64,14 @@ struct DepotView: View {
                 }
             }
             .navigationDestination(item: $weg) { ziel in
-                switch ziel {
-                case .auswertung: AuswertungView()
-                case .belege: BelegeView()
-                case .position: if let p = positionen.max(by: { $0.wert < $1.wert }) { PositionView(position: p) }
+                Group {
+                    switch ziel {
+                    case .auswertung: AuswertungView()
+                    case .belege: BelegeView()
+                    case .position: if let p = positionen.max(by: { $0.wert < $1.wert }) { PositionView(position: p) }
+                    }
                 }
+                .onAppear { FotoZiel.shared.erreicht = true }
             }
             .task { await fotoWeg() }
             .sheet(item: $herkunft) { h in
@@ -88,11 +91,23 @@ struct DepotView: View {
         guard let ziel = UserDefaults.standard.string(forKey: "shotOpen") else { return }
         try? await Task.sleep(nanoseconds: 600_000_000)
         switch ziel {
-        case "auswertung": weg = .auswertung
-        case "position": weg = .position
-        case "belege", "belegzeile": weg = .belege
+        case "auswertung": await gehe(.auswertung)
+        case "position": await gehe(.position)
+        case "belege", "belegzeile": await gehe(.belege)
         case "summe": herkunft = .summe(positionen)
         default: break
+        }
+        FotoZiel.shared.wartet = false
+    }
+
+    /// Auf langsamen Testrechnern geht der erste Versuch manchmal verloren: dann noch einmal.
+    private func gehe(_ ziel: Weg) async {
+        for _ in 0..<6 {
+            weg = ziel
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            if FotoZiel.shared.erreicht { return }
+            weg = nil
+            try? await Task.sleep(nanoseconds: 200_000_000)
         }
     }
 

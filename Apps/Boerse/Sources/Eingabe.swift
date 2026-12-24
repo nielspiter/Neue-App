@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// Die eine Lesefunktion für alles, was in ein Zahlenfeld getippt wird. Belegtext liest `DokumentLeser.zahl` (deutsche Schreibweise).
@@ -54,10 +55,13 @@ enum Eingabe {
 struct Waehrungszeichen: Equatable {
     let text: String
     let vorn: Bool
+    /// Abstand zur Zahl, wie ihn die Sprache schreibt.
+    let abstand: CGFloat
 
     init(code: String = Steuerland.aktuell.waehrung, locale: Locale = AppSprache.locale) {
-        let muster = 1.0.formatted(.currency(code: code).precision(.fractionLength(0)).locale(locale)).filter { !$0.isWhitespace }
-        text = muster.filter { !$0.isNumber }
+        let muster = 1.0.formatted(.currency(code: code).precision(.fractionLength(0)).locale(locale))
+        text = muster.filter { !$0.isNumber && !$0.isWhitespace }
+        abstand = muster.contains(where: \.isWhitespace) ? 4 : 0
         vorn = !(muster.first?.isNumber ?? true)
     }
 }
