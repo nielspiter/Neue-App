@@ -2,7 +2,7 @@
 
 Projekt „preisalarme“, Ordner `Apps/Preiswacht` (der Ordner behält den Arbeitsnamen, sichtbar heißt die App **LimitBell**).
 Entscheidungsweg mit Datum: `koordination/entscheidungen/preisalarme.md` (Zweig `claude/project-thread-cznay1`).
-Bildschirmfotos der gebauten App: `Apps/Preiswacht/screenshots/` (Simulator, Beispiel-Wachen, deutsch).
+Bildschirmfotos der gebauten App: `docs/screenshots/Preiswacht-*.jpg` (Simulator, Beispiel-Wachen, deutsch).
 Entwürfe und Alternativen: `Apps/Preiswacht/entwuerfe/bilder/` (Claude-Varianten `*-V1..V3`, Marktführer-Nachzeichnung `*-M`, Astra `astra-*`).
 
 Bewertung immer nach der festen Messlatte A–F (A 25 % Eigenständigkeit, B 20 % Klarheit, C 15 % Nutzen, D 10 % Barrierefreiheit,

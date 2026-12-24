@@ -1,28 +1,33 @@
 import SwiftUI
-import PhotoCore
 
 /// Maße des Bildes nach dem Kauf: eine Zeitachse von Kauf bis Frist, darauf Treppe und Leiste; rechts von heute die gelbe Klammer.
 struct BoughtLayout: Equatable {
     let width: CGFloat
     let height: CGFloat
+    /// Höhe des bezahlten Preises: 34 mit Beschriftung darüber, 14 ohne, 8 im stummen Bild.
+    let top: CGFloat
+    /// Höhe des heutigen Preises und der Leiste.
+    let low: CGFloat
+    let axis: CGFloat
     /// Ende der Zeitachse; rückt nach links, wenn heute so weit rechts liegt, dass die Klammer keinen Platz hätte.
     let axisEnd: CGFloat
     let today: CGFloat
 
-    static let edge: CGFloat = 7, top: CGFloat = 34, bracketGap: CGFloat = 16.5, bracketWidth: CGFloat = 9
+    static let edge: CGFloat = 7, bracketGap: CGFloat = 16.5, bracketWidth: CGFloat = 9
 
-    init(width: CGFloat, height: CGFloat, share: CGFloat) {
+    init(width: CGFloat, height: CGFloat, share: CGFloat, top: CGFloat = 34, silent: Bool = false, expired: Bool = false) {
         self.width = width
         self.height = height
+        self.top = silent ? 8 : top
+        low = height - (silent ? 60 : 116)
+        axis = height - (silent ? 10 : 54)
         let plain = Self.edge + share * (width - 2 * Self.edge)
-        let end = plain > width - 32 ? width - Self.edge - 30 : width - Self.edge
+        let end = plain > width - 32 && !expired ? width - Self.edge - 30 : width - Self.edge
         axisEnd = end
         today = Self.edge + share * (end - Self.edge)
     }
 
     func x(_ share: CGFloat) -> CGFloat { Self.edge + share * (axisEnd - Self.edge) }
-    var low: CGFloat { height - 116 }
-    var axis: CGFloat { height - 54 }
     /// Linke Kante der Klammer: 12 rechts vom Rand des Punkts.
     var bracket: CGFloat { today + Self.bracketGap }
     var bracketRight: CGFloat { bracket + Self.bracketWidth }
@@ -33,7 +38,7 @@ struct BoughtLayout: Equatable {
 struct BoughtStairs: View {
     let watch: Watch
     let now: Date
-    /// Sehr große Schrift: Die Beschriftung steht über dem Bild.
+    /// Sehr große Schrift: Die Beschriftung steht über und unter dem Bild.
     var silent = false
     @State private var drawn: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -56,35 +61,35 @@ struct BoughtStairs: View {
         return [.init(date: start, price: paid)] + later
     }
 
-    static func layout(_ watch: Watch, width: CGFloat, height: CGFloat, now: Date) -> BoughtLayout {
-        BoughtLayout(width: width, height: height, share: share(now, from: start(watch), to: end(watch, now: now)))
-    }
-
     private static func start(_ watch: Watch) -> Date { watch.purchasedAt ?? watch.createdAt }
     private static func end(_ watch: Watch, now: Date) -> Date { max(watch.deadlineDay() ?? now, start(watch).addingTimeInterval(3600)) }
 
     var body: some View {
-        GeometryReader { geo in chart(Self.layout(watch, width: geo.size.width, height: geo.size.height, now: now)) }
-            // Beschriftung im Bild: größer verdeckt sie die Linie.
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Claim.spoken(watch, now: now))
-            .onAppear {
-                if reduceMotion || ShotDemo.isOn { drawn = 1 } else { withAnimation(.easeOut(duration: 0.3)) { drawn = 1 } }
-            }
+        GeometryReader { geo in
+            chart(BoughtLayout(width: geo.size.width, height: geo.size.height, share: Self.share(now, from: Self.start(watch), to: Self.end(watch, now: now)),
+                               top: nenntBezahlt ? 34 : 14, silent: silent, expired: expired))
+        }
+        // Beschriftung im Bild: größer verdeckt sie die Linie.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Claim.spoken(watch, now: now))
+        .onAppear {
+            if reduceMotion || ShotDemo.isOn { drawn = 1 } else { withAnimation(.easeOut(duration: 0.3)) { drawn = 1 } }
+        }
     }
 
     private var paid: Double { watch.purchasePrice ?? watch.current ?? 0 }
     private var current: Double { Self.steps(watch).last?.price ?? paid }
     private var expired: Bool { Claim.expired(watch, now: now) }
-    private var saves: Bool { !expired && Claim.saving(watch) != nil }
+    private var saves: Bool { Claim.lohnt(watch, now: now) }
+    private var nenntBezahlt: Bool { !Claim.nenntBezahlt(watch, now: now) }
 
     /// Senkrecht gestreckt: der bezahlte Preis oben, der heutige unten, unabhängig vom Betrag. Ist es teurer geworden, umgekehrt.
     private func y(_ price: Double, _ m: BoughtLayout) -> CGFloat {
-        let top = BoughtLayout.top, high = max(paid, current), low = min(paid, current)
-        guard high - low >= 0.005 else { return top }
+        let high = max(paid, current), low = min(paid, current)
+        guard high - low >= 0.005 else { return m.top }
         // Zwischenstände außerhalb der beiden Preise bleiben knapp daneben, damit sie die Schrift nicht treffen.
-        return min(m.low + 8, max(top - 8, top + CGFloat((high - price) / (high - low)) * (m.low - top)))
+        return min(m.low + 8, max(m.top - 8, m.top + CGFloat((high - price) / (high - low)) * (m.low - m.top)))
     }
 
     private func corners(_ m: BoughtLayout) -> [CGPoint] {
@@ -118,15 +123,15 @@ struct BoughtStairs: View {
         }
     }
 
-    /// Frist auf derselben Zeitachse.
+    /// Frist auf derselben Zeitachse; ist sie vorbei, ist die ganze Leiste grau.
     @ViewBuilder private func deadlineBar(_ m: BoughtLayout, today: CGPoint) -> some View {
         bar(from: m.x(0), to: m.axisEnd, y: m.axis, color: Palette.line)
         if watch.deadline != nil, !expired {
             bar(from: m.today, to: m.axisEnd, y: m.axis, color: Palette.mark)
-            Circle().fill(Palette.paper).overlay(Circle().strokeBorder(Palette.ink, lineWidth: 2)).frame(width: 13, height: 13)
+            Circle().fill(Palette.paper).overlay(Circle().strokeBorder(Palette.ink, lineWidth: 2)).frame(width: 14, height: 14)
                 .position(x: m.today, y: m.axis)
             Path { p in
-                p.move(to: CGPoint(x: today.x, y: today.y + 8))
+                p.move(to: CGPoint(x: today.x, y: today.y + 9))
                 p.addLine(to: CGPoint(x: today.x, y: m.axis - 10))
             }
             .stroke(Palette.ghost, style: StrokeStyle(lineWidth: 1, dash: [2, 4]))
@@ -155,11 +160,13 @@ struct BoughtStairs: View {
     @ViewBuilder private func prices(_ m: BoughtLayout, today: CGPoint) -> some View {
         let dearer = current > paid + 0.005
         // Ist es später teurer geworden, steht der bezahlte Preis unter seiner Linie statt in der Stufe.
-        text(T("bought.paidShort", paid.shortMoney(watch.currency)), Palette.ink, 15, .medium)
-            .frame(width: m.width, alignment: .leading)
-            .position(x: m.width / 2, y: dearer ? y(paid, m) + 20 : BoughtLayout.top - 20)
+        if nenntBezahlt {
+            text(Claim.bezahlt(watch), Palette.ink, .bildBetrag, .medium)
+                .frame(width: m.width, alignment: .leading)
+                .position(x: m.width / 2, y: dearer ? y(paid, m) + 20 : m.top - 20)
+        }
         if abs(current - paid) > 0.004 {
-            let label = text(T("bought.nowShort", current.shortMoney(watch.currency)), Palette.ink, 15, .medium)
+            let label = text(T("bought.nowShort", current.money(watch.currency)), Palette.ink, .bildBetrag, .medium)
             let y = dearer ? today.y - 20 : today.y + 22
             if today.x >= 110 {
                 label.frame(width: today.x - 10, alignment: .trailing).position(x: (today.x - 10) / 2, y: y)
@@ -169,18 +176,18 @@ struct BoughtStairs: View {
         }
     }
 
+    /// Links der Kauf, rechts das Ende der Rückgabe, je in zwei Zeilen.
     private func dates(_ m: BoughtLayout) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 1) {
-                text(T("bought.on", "").trimmingCharacters(in: .whitespaces), Palette.muted, 13)
-                text(watch.purchaseDay(Self.start(watch)).shortDay, Palette.muted, 13)
+            VStack(alignment: .leading, spacing: 0) {
+                text(T("bought.on", "").trimmingCharacters(in: .whitespaces), Palette.muted, .bild)
+                text(watch.purchaseDay(Self.start(watch)).shortDay, Palette.muted, .bild)
             }
             Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 1) {
-                if expired {
-                    text(T("bought.expired"), Palette.muted, 13)
-                } else if let deadline = watch.deadlineDay() {
-                    text(T("bought.until", deadline.shortDay), Palette.muted, 13)
+            if let deadline = watch.deadlineDay() {
+                VStack(alignment: .trailing, spacing: 0) {
+                    text(T("bought.returnLabel"), Palette.muted, .bild)
+                    text(deadline.shortDay, Palette.muted, .bild)
                 }
             }
         }
@@ -189,11 +196,11 @@ struct BoughtStairs: View {
     }
 
     private func bar(from: CGFloat, to: CGFloat, y: CGFloat, color: Color) -> some View {
-        Capsule().fill(color).frame(width: max(6, to - from), height: 6).position(x: (from + to) / 2, y: y)
+        Capsule().fill(color).frame(width: max(6, to - from) + 6, height: 6).position(x: (from + to) / 2, y: y)
     }
 
-    private func text(_ s: String, _ color: Color, _ size: CGFloat, _ weight: Font.Weight = .regular) -> some View {
-        Text(s).font(Typo.text(size, weight, .caption).monospacedDigit()).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.7)
+    private func text(_ s: String, _ color: Color, _ stil: Stil, _ weight: Font.Weight = .regular) -> some View {
+        Text(s).schrift(stil, weight).foregroundStyle(color).lineLimit(1)
     }
 }
 
@@ -201,17 +208,16 @@ struct BoughtStairs: View {
 struct EmptyBought: View {
     var body: some View {
         Canvas { ctx, size in
-            let s = min(1, size.width / 353)
+            let s = min(1, size.width / 353), top: CGFloat = 12, low = size.height - 12
             var stairs = Path()
-            stairs.addLines([CGPoint(x: 7, y: 20), CGPoint(x: 130 * s, y: 20), CGPoint(x: 130 * s, y: 120), CGPoint(x: 176 * s, y: 120)])
-            ctx.stroke(stairs, with: .color(Palette.ghost), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [1, 6]))
+            stairs.addLines([CGPoint(x: 7, y: top), CGPoint(x: 160 * s, y: top), CGPoint(x: 160 * s, y: low), CGPoint(x: 262 * s, y: low)])
+            ctx.stroke(stairs, with: .color(Palette.ghost), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [1, 6]))
             var bracket = Path()
-            bracket.addLines([CGPoint(x: 192 * s, y: 20), CGPoint(x: 192 * s + 9, y: 20), CGPoint(x: 192 * s + 9, y: 120), CGPoint(x: 192 * s, y: 120)])
+            bracket.addLines([CGPoint(x: 278 * s, y: top), CGPoint(x: 278 * s + 9, y: top), CGPoint(x: 278 * s + 9, y: low), CGPoint(x: 278 * s, y: low)])
             ctx.stroke(bracket, with: .color(Palette.mark), style: StrokeStyle(lineWidth: 3, lineJoin: .round))
-            ctx.fill(Path(ellipseIn: CGRect(x: 176 * s - 4.5, y: 115.5, width: 9, height: 9)), with: .color(Palette.ghost))
-            ctx.fill(Path(ellipseIn: CGRect(x: 1, y: 14, width: 12, height: 12)), with: .color(Palette.mark))
+            ctx.fill(Path(ellipseIn: CGRect(x: 262 * s - 4.5, y: low - 4.5, width: 9, height: 9)), with: .color(Palette.ghost))
+            ctx.fill(Path(ellipseIn: CGRect(x: 1, y: top - 6, width: 12, height: 12)), with: .color(Palette.mark))
         }
-        .frame(height: 190)
         .accessibilityHidden(true)
     }
 }

@@ -12,13 +12,11 @@ struct StairGeometry: Equatable {
 
     let steps: [Step]
     let now: Date
-    let target: Double?
-    let low: Double
-    let high: Double
-    let size: CGSize
-    /// Höhe des höchsten Preises.
-    let inset: CGFloat
-    /// Unter dem tiefsten Wert nur Platz für den Punkt.
+    let width: CGFloat
+    let scale: Massstab
+    /// So viele Punkte bewegt sich die Linie je Euro. Wie die Treppe; fast am Ziel höchstens so viel, dass sie sich noch ziehen lässt.
+    let pull: CGFloat
+    /// Unter der Linie des Wunschpreises nur Platz für den Punkt.
     static let bottomInset: CGFloat = 5
     /// So weit lässt sich die Goldlinie beim Ziehen unter das Bild schieben.
     static let below: CGFloat = 160
@@ -26,35 +24,25 @@ struct StairGeometry: Equatable {
     init(steps: [Step], target: Double?, size: CGSize, inset: CGFloat = 26, now: Date = Date()) {
         self.steps = steps
         self.now = now
-        self.target = target
-        let all = steps.map(\.price) + (target.map { [$0] } ?? [])
-        let top = all.max() ?? 1, bottom = all.min() ?? 0
-        // Fast am Ziel: Ein Cent darf nicht die ganze Höhe füllen, sonst ließe sich die Linie kaum bewegen.
-        let span = max(top - bottom, top * 0.02, 1)
-        low = bottom
-        high = bottom + span
-        self.size = size
-        self.inset = inset
+        width = size.width
+        let prices = steps.map(\.price), line = size.height - Self.bottomInset
+        scale = Massstab(prices, ziel: target ?? prices.min() ?? 0, oben: inset, linie: line)
+        let most = max(1, line - inset) / CGFloat(max(scale.hoch * 0.02, 1))
+        pull = scale.k > 0 ? min(scale.k, most) : most
     }
 
-    func x(_ date: Date) -> CGFloat { StairLine.share(date, of: steps, now: now) * size.width }
+    func x(_ date: Date) -> CGFloat { StairLine.share(date, of: steps, now: now) * width }
 
-    func y(_ price: Double) -> CGFloat { inset + CGFloat((high - price) / (high - low)) * plotHeight }
+    /// Höhe der Goldlinie für einen Wunschpreis.
+    func y(_ price: Double) -> CGFloat { scale.linie - CGFloat(price - scale.ziel) * pull }
 
-    /// Höhe einer Stufe: Solange etwas fehlt, bleibt Weiß zwischen Punkt und Linie.
-    func stairY(_ price: Double) -> CGFloat {
-        guard let target, price > target + 0.004 else { return y(price) }
-        return max(1, min(y(price), y(target) - StairLine.clearance))
-    }
-
-    private var plotHeight: CGFloat { max(1, size.height - inset - Self.bottomInset) }
-
-    /// Tiefster Preis, der sich durch Ziehen erreichen lässt.
-    var floor: Double { max(0, low - (high - low) * Double(Self.below / plotHeight)) }
+    /// Tiefster und höchster Preis, die sich durch Ziehen erreichen lassen.
+    var floor: Double { max(0, scale.ziel - Double(Self.below / pull)) }
+    var high: Double { max(scale.hoch, scale.ziel + max(scale.hoch * 0.02, 1)) }
 
     /// Preis an einer Höhe, auf die Schrittweite gerundet und im sichtbaren Bereich gehalten.
     func price(atY y: CGFloat) -> Double {
-        let raw = high - Double((y - inset) / plotHeight) * (high - low)
+        let raw = scale.ziel + Double((scale.linie - y) / pull)
         let step = Self.step(raw)
         return max(step, (min(high, max(floor, raw)) / step).rounded() * step)
     }
@@ -65,34 +53,43 @@ struct StairGeometry: Equatable {
     /// Eckpunkte der Treppe bis heute.
     var corners: [CGPoint] {
         guard let first = steps.first else { return [] }
-        var level = stairY(first.price)
+        var level = scale.y(first.price)
         var out = [CGPoint(x: 0, y: level)]
         for s in steps.dropFirst() {
             out.append(CGPoint(x: x(s.date), y: level))
-            level = stairY(s.price)
+            level = scale.y(s.price)
             out.append(CGPoint(x: x(s.date), y: level))
         }
-        out.append(CGPoint(x: size.width, y: level))
+        out.append(CGPoint(x: width, y: level))
         return out
+    }
+}
+
+/// Wo die Goldlinie steht: in der Wache mit allen Preisen, im Formular nur mit dem heutigen.
+enum LinienOrt { case wache, formular }
+
+enum Griff {
+    /// Innen 14, Zahl, 4, Doppelpfeil, innen 14. Mit Nullen gemessen, damit er beim Ziehen nicht zittert.
+    static func breite(_ text: String, size: CGFloat = 17, arrow: CGFloat = 15) -> CGFloat {
+        let nullen = String(text.map { $0.isNumber ? "0" : $0 })
+        let zahl = max(Typo.width(nullen, size, .medium), Typo.width(text, size, .medium))
+        return (28 + 4 + arrow + zahl).rounded(.up)
     }
 }
 
 /// Markenzeichen „Goldlinie ziehen“: Die Preistreppe und die Linie des Wunschpreises. Am Griff hoch- und runterziehen ändert den
 /// Wunschpreis, der Satz über dem Bild zählt mit. Tippen auf den Griff öffnet die Zifferneingabe.
-struct GoldLine: View {
+struct GoldLine<Unten: View>: View {
     let steps: [StairGeometry.Step]
     @Binding var target: Double?
     let currency: String
     let now: Date
-    /// Höhe der Linie, wenn der Wunschpreis der tiefste Wert ist.
-    var lineAt: CGFloat = 136
+    let ort: LinienOrt
     /// Früherer Wunschpreis als Strichlinie (nur Bildschirmfoto; sonst merkt ihn sich das Ziehen).
     var before: Double? = nil
-    /// Beim ersten Öffnen einmal wippen, damit man sieht, dass sich die Linie bewegen lässt.
-    var showsHint = false
-    /// Im Formular: nur der heutige Preis, ohne Achse und Datum.
-    var compact = false
     let onType: () -> Void
+    /// Links unter der Linie: der Zeitraum.
+    @ViewBuilder let unten: () -> Unten
 
     /// Während des Ziehens bleibt der Maßstab stehen, sonst liefe die Linie dem Finger davon.
     @State private var frozen: StairGeometry?
@@ -100,85 +97,47 @@ struct GoldLine: View {
     @State private var wobble: CGFloat = 0
     @AppStorage(Prefs.goldHintKey) private var hintSeen = false
     @AppStorage(Prefs.goldDraggedKey) private var everDragged = false
-    @ScaledMetric(relativeTo: .body) private var bodyUnit: CGFloat = 1
+    var mass = Mass()
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var big: Bool { typeSize.isAccessibilitySize }
-    /// Bei sehr großer Schrift braucht der höchste Preis über seiner Stufe mehr Platz.
-    private var extra: CGFloat { big && !compact ? 20 : 0 }
-    /// Der Griff wächst mit der Schrift bis 24 pt, größer verdeckt er die Treppe.
-    private var unit: CGFloat { min(max(bodyUnit, 1), 1.4) }
+    private var compact: Bool { ort == .formular }
+    /// Auf dem kleinen iPhone steht der höchste Preis nur im Preisverlauf.
+    private var namesHighest: Bool { !compact && (big || !Screen.isSmall) }
+    /// Höhe der Linie, wenn der Wunschpreis dort steht, wo er gespeichert ist.
+    private var lineAt: CGFloat { compact ? (Screen.isSmall ? 60 : 84) : big ? 96 : Screen.isSmall ? 61 : 106 }
+    private var top: CGFloat { compact ? 14 : namesHighest ? mass.line(.bild) + 8 : 2 }
+    private var tail: CGFloat { compact ? (Screen.isSmall ? 40 : 42) : 50 }
     private var gripText: String { target.map { $0.money(currency) } ?? "–" }
-    private var grip: CGSize { CGSize(width: Self.gripWidth(gripText, unit: unit), height: big ? 56 : 44) }
+    private var grip: CGSize { CGSize(width: Griff.breite(gripText, size: mass.size(.griff), arrow: big ? 22 : 15), height: big ? 56 : 44) }
     /// „Wunschpreis ziehen“ steht nur, bis man es einmal getan hat.
-    private var teaches: Bool { ShotDemo.isOn ? compact : !everDragged }
-
-    /// Breite des Griffs nach der Zahl: innen 14, Zahl, 3, Pfeile 14, innen 14.
-    static func gripWidth(_ text: String, unit: CGFloat = 1) -> CGFloat {
-        let font = UIFont(name: "Onest-Medium", size: 17 * unit) ?? .systemFont(ofSize: 17 * unit, weight: .medium)
-        let digit = ("0" as NSString).size(withAttributes: [.font: font]).width
-        // Alle Ziffern sind so breit wie die Null.
-        let rest = (text.filter { !$0.isNumber } as NSString).size(withAttributes: [.font: font]).width
-        let digits = CGFloat(text.filter(\.isNumber).count) * max(digit, 10.6 * unit)
-        return (28 + 3 + 14 * unit + digits + rest + 2).rounded(.up)
-    }
+    private var teaches: Bool { ShotDemo.isOn ? compact || ShotDemo.dragged : !everDragged }
 
     private func geometry(_ width: CGFloat) -> StairGeometry {
         frozen ?? StairGeometry(steps: steps, target: before ?? target ?? current,
-                                size: CGSize(width: width, height: lineAt + extra + StairGeometry.bottomInset), inset: compact ? 14 : 26 + extra, now: now)
+                                size: CGSize(width: width, height: lineAt + StairGeometry.bottomInset), inset: top, now: now)
     }
 
     private var current: Double? { steps.last?.price }
     private var lineY: CGFloat { geometry(1).y(target ?? current ?? 0) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // Zieht man die Linie nach unten, rückt alles darunter mit.
-            GeometryReader { geo in plot(full: geo.size.width) }
-                .frame(height: max(lineAt + extra, lineY) + 14)
-            caption.frame(minHeight: 18, alignment: .top)
-        }
-        .task { await wobbleOnce() }
-    }
-
-    /// Unter der Linie steht genau ein kurzer Text: das Datum des ersten Messpunkts oder einmalig, was man tun kann.
-    @ViewBuilder private var caption: some View {
-        Group {
-            if teaches {
-                Text(T("target.drag"))
-            } else if !compact, let first = steps.first {
-                Text(first.date.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)))
-            } else {
-                Text(verbatim: " ")
-            }
-        }
-        .font(Typo.label).foregroundStyle(Palette.muted).lineLimit(1)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .accessibilityHidden(true)
+        // Zieht man die Linie nach unten, rückt alles darunter mit.
+        GeometryReader { geo in plot(full: geo.size.width) }
+            .frame(height: max(lineAt, lineY) + tail)
+            .task { await wobbleOnce() }
     }
 
     /// Einmal 8 pt auf und ab.
     private func wobbleOnce() async {
-        guard showsHint, !hintSeen, !reduceMotion, !ShotDemo.isOn else { return }
+        guard !compact, !hintSeen, !reduceMotion, !ShotDemo.isOn else { return }
         try? await Task.sleep(for: .milliseconds(700))
         guard !Task.isCancelled else { return }
         hintSeen = true
         for step: CGFloat in [-8, 8, 0] {
             withAnimation(.easeInOut(duration: 0.22)) { wobble = step }
             try? await Task.sleep(for: .milliseconds(220))
-        }
-    }
-
-    /// Nur der höchste Preis, über seiner Stufe; der heutige steht schon groß darüber.
-    @ViewBuilder private var highest: some View {
-        let top = steps.map(\.price).max() ?? 0
-        if !compact, top > (current ?? top) + 0.004 {
-            Text(top.money(currency)).font(Typo.text(13, .regular, .caption).monospacedDigit()).foregroundStyle(Palette.muted)
-                .lineLimit(1).fixedSize()
-                // So groß wie das Datum unter der Linie.
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .accessibilityHidden(true)
         }
     }
 
@@ -201,11 +160,26 @@ struct GoldLine: View {
                 rest(from: last, to: y)
                 Circle().fill(Palette.accent).frame(width: 9, height: 9).position(last)
             }
+            unten().offset(y: y + 14)
+            if teaches { lesson.offset(y: y + (compact ? 14 : 28)) }
             handle(g, lineY: y)
                 .position(x: full - grip.width / 2, y: y)
                 .offset(y: wobble)
         }
         .animation(frozen == nil && !reduceMotion ? .snappy : nil, value: target)
+    }
+
+    private var lesson: some View {
+        Text(T("target.drag")).schrift(.bild).foregroundStyle(Palette.muted).lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: compact ? .leading : .trailing)
+            .accessibilityHidden(true)
+    }
+
+    /// Nur der höchste Preis, über seiner Stufe; der heutige steht schon groß darüber.
+    @ViewBuilder private var highest: some View {
+        if namesHighest, let price = steps.map(\.price).max() {
+            Text(price.money(currency)).schrift(.bild).foregroundStyle(Palette.muted).lineLimit(1).fixedSize().accessibilityHidden(true)
+        }
     }
 
     @ViewBuilder private func oldLine(_ g: StairGeometry, lineY: CGFloat, width: CGFloat) -> some View {
@@ -231,69 +205,67 @@ struct GoldLine: View {
     }
 
     private func handle(_ g: StairGeometry, lineY: CGFloat) -> some View {
-        HStack(spacing: 3) {
-            Text(gripText)
-                .font(.custom(Typo.face(.medium), fixedSize: 17 * unit).monospacedDigit())
-                .lineLimit(1).fixedSize()
-            Image(systemName: "chevron.up.chevron.down").font(.system(size: 11 * unit, weight: .bold)).frame(width: 14 * unit)
+        HStack(spacing: 4) {
+            Text(gripText).schrift(.griff, .medium).lineLimit(1).fixedSize()
+            Doppelpfeil()
         }
-            .foregroundStyle(Palette.onMark)
-            .frame(width: grip.width, height: grip.height)
-            .background(Palette.mark, in: Capsule())
-            .contentShape(Rectangle())
-            .onTapGesture(perform: onType)
-            .highPriorityGesture(DragGesture(minimumDistance: 3, coordinateSpace: .global)
-                .onChanged { move in
-                    if frozen == nil {
-                        dragStart = lineY
-                        frozen = g
-                    }
-                    let new = (frozen ?? g).price(atY: dragStart + move.translation.height)
-                    if abs(new - (target ?? -1)) > 0.004 {
-                        target = new
-                        Haptics.tick()
-                    }
+        .foregroundStyle(Palette.onMark)
+        .frame(width: grip.width, height: grip.height)
+        .background(Palette.mark, in: Capsule())
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onType)
+        .highPriorityGesture(DragGesture(minimumDistance: 3, coordinateSpace: .global)
+            .onChanged { move in
+                if frozen == nil {
+                    dragStart = lineY
+                    frozen = g
                 }
-                .onEnded { _ in
-                    everDragged = true
-                    withAnimation(reduceMotion ? nil : .snappy) { frozen = nil }
-                })
-            .accessibilityElement()
-            .accessibilityLabel(T("detail.target"))
-            .accessibilityValue(target.map { $0.money(currency) } ?? "")
-            .accessibilityHint(T("target.edit.hint"))
-            .accessibilityAdjustableAction { direction in
-                guard let base = target ?? current else { return }
-                let step = StairGeometry.step(base)
-                target = max(step, base + (direction == .increment ? step : -step))
+                let new = (frozen ?? g).price(atY: dragStart + move.translation.height)
+                if abs(new - (target ?? -1)) > 0.004 {
+                    target = new
+                    Haptics.tick()
+                }
             }
-            .accessibilityAction(.default, onType)
-            .accessibilityIdentifier("targetHandle")
+            .onEnded { _ in
+                everDragged = true
+                withAnimation(reduceMotion ? nil : .snappy) { frozen = nil }
+            })
+        .accessibilityElement()
+        .accessibilityLabel(T("detail.target"))
+        .accessibilityValue(target.map { $0.money(currency) } ?? "")
+        .accessibilityHint(T("target.edit.hint"))
+        .accessibilityAdjustableAction { direction in
+            guard let base = target ?? current else { return }
+            let step = StairGeometry.step(base)
+            target = max(step, base + (direction == .increment ? step : -step))
+        }
+        .accessibilityAction(.default, onType)
+        .accessibilityIdentifier("targetHandle")
     }
 }
 
-/// Was bis zum Wunschpreis noch fehlt, als ein Satz: „noch 1,90 € bis 75,00 €“. Der Zielbetrag steht in der Zielfarbe.
+/// Was bis zum Wunschpreis noch fehlt, als ein Satz: „noch 1,90 € bis 75 €“. Der Zielbetrag steht in der Zielfarbe.
 struct GapLine: View {
     let current: Double?
     let target: Double?
     let currency: String
-    /// In den Zeilen der Liste: kleiner, ruhiger, glatte Zielbeträge ohne Nachkommastellen.
+    /// In den Zeilen der Liste: kleiner und ruhiger.
     var small = false
-    @Environment(\.dynamicTypeSize) private var typeSize
+    var mass = Mass()
 
     private var gap: Double? { PriceRules.gap(current: current, target: target) }
 
     /// Der Satz für einen echten Abstand.
-    static func sentence(gap: Double, target: Double, currency: String, short: Bool = false) -> String {
-        T("gap.until", gap.money(currency), short ? target.shortMoney(currency) : target.money(currency))
+    static func sentence(gap: Double, target: Double, currency: String) -> String {
+        T("gap.until", gap.money(currency), target.money(currency))
     }
 
     private func styled(_ gap: Double, _ target: Double) -> AttributedString {
-        var text = AttributedString(Self.sentence(gap: gap, target: target, currency: currency, short: small))
+        var text = AttributedString(Self.sentence(gap: gap, target: target, currency: currency))
         // Der Zielbetrag steht in jeder Sprache hinten.
-        if let range = text.range(of: small ? target.shortMoney(currency) : target.money(currency), options: .backwards) {
+        if let range = text.range(of: target.money(currency), options: .backwards) {
             text[range].swiftUI.foregroundColor = Palette.markInk
-            if small { text[range].swiftUI.font = Typo.text(13, .medium, .caption).monospacedDigit() }
+            if small { text[range].swiftUI.font = .custom(Typo.face(.medium), fixedSize: mass.size(.neben)) }
         }
         return text
     }
@@ -310,9 +282,8 @@ struct GapLine: View {
                 Text(T("target.none")).foregroundStyle(Palette.muted)
             }
         }
-        .font(small ? Typo.text(13, gap == 0 ? .medium : .regular, .caption).monospacedDigit() : Typo.text(15, .semibold).monospacedDigit())
+        .schrift(small ? .neben : .text, small ? (gap == 0 ? .medium : .regular) : .semibold)
         .contentTransition(.numericText())
-        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
         .fixedSize(horizontal: false, vertical: true)
     }
 }

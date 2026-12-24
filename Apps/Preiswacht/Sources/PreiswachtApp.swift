@@ -21,9 +21,9 @@ struct PreiswachtApp: App {
 
     var body: some Scene {
         WindowGroup {
-            AppWurzel(fragen: AppRecipe.fragen, onAntworten: { _ in }) {
+            AppWurzel {
                 CoreRoot(
-                    questions: AppRecipe.fragen,
+                    questions: [],
                     finishTitle: T("q.finish"),
                     onAnswers: { _ in },
                     plan: { _, next in Color.clear.onAppear(perform: next) },
@@ -50,11 +50,14 @@ struct PreiswachtApp: App {
 enum BackgroundCheck {
     static let id = "com.nielspiter.preiswacht.refresh"
 
-    static func schedule() {
-        guard UserDefaults.standard.bool(forKey: Prefs.backgroundKey) else { return }
+    /// `false`, wenn nichts angemeldet wird, weil Plus nicht aktiv ist.
+    @discardableResult
+    static func schedule() -> Bool {
+        guard UserDefaults.standard.bool(forKey: Prefs.backgroundKey) else { return false }
         let request = BGAppRefreshTaskRequest(identifier: id)
         request.earliestBeginDate = Date().addingTimeInterval(PriceRules.minInterval)
         try? BGTaskScheduler.shared.submit(request)
+        return true
     }
 }
 

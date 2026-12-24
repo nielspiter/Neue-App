@@ -1,85 +1,155 @@
 import Foundation
 import SwiftData
 
-/// Nur für automatische Bildschirmfotos (scripts/screenshots.sh, Apps/Preiswacht/screenshots.txt):
-/// `-seedDemo YES` legt Beispiel-Wachen an (kein Abruf im Netz),
-/// `-shotTab watch|bought|me` wählt den Reiter, `-shotAdd YES` öffnet „Preis hinzufügen“,
-/// `-shotDetail YES` öffnet die erste Wache. Im normalen Gebrauch wirkungslos.
+/// Nur für automatische Bildschirmfotos (scripts/screenshots.sh, Apps/Preiswacht/screenshots.txt). Im normalen Gebrauch wirkungslos.
+/// `-seedDemo YES` legt Beispiel-Wachen an (kein Abruf im Netz), `-shotTab watch|bought|me` wählt den Reiter.
 @MainActor
 enum ShotDemo {
-    static var isOn: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
-    static var tab: AppNav.Tab? { UserDefaults.standard.string(forKey: "shotTab").flatMap(AppNav.Tab.init(rawValue:)) }
-    static var openAdd: Bool { UserDefaults.standard.bool(forKey: "shotAdd") }
-    /// Irgendein automatisches Foto, auch ohne Beispiele: Bewegungen zeigen sofort ihr Ende.
-    static var isShot: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
-    /// `-shotScroll verlauf`: Wache beim Preisverlauf. `-shotUndo YES`: dort eine Messung gelöscht, der Streifen bleibt stehen.
-    static var scrollToHistory: Bool { UserDefaults.standard.string(forKey: "shotScroll") == "verlauf" }
-    static var undo: Bool { UserDefaults.standard.bool(forKey: "shotUndo") }
-    /// `-shotLink YES`: „Preis bewachen“ mit dem Reiter Link.
-    static var addLink: Bool { UserDefaults.standard.bool(forKey: "shotLink") }
-    /// `-shotLinkError YES`: dort der Hinweis, dass kein Link gefunden wurde.
-    static var linkError: Bool { UserDefaults.standard.bool(forKey: "shotLinkError") }
-    /// `-shotConsentSheet YES`: die Frage vor dem ersten Foto.
-    static var consentSheet: Bool { UserDefaults.standard.bool(forKey: "shotConsentSheet") }
-    /// `-shotPaste https://…`: Dieser Link liegt in der Zwischenablage.
-    static var paste: String? { UserDefaults.standard.string(forKey: "shotPaste") }
-    static var openDetail: Bool { UserDefaults.standard.bool(forKey: "shotDetail") }
-    /// `-shotDrag YES`: Goldlinie wie mitten im Ziehen. `-shotHand YES`: ausgefülltes Formular „Von Hand“.
-    static var dragged: Bool { UserDefaults.standard.bool(forKey: "shotDrag") }
-    static var fillHand: Bool { UserDefaults.standard.bool(forKey: "shotHand") }
-    /// `-shotHit YES`: Die Stehleuchte hat ihren Wunschpreis erreicht.
-    static var hit: Bool { UserDefaults.standard.bool(forKey: "shotHit") }
+    nonisolated private static func an(_ key: String) -> Bool { UserDefaults.standard.bool(forKey: key) }
+    nonisolated private static func wort(_ key: String) -> String? { UserDefaults.standard.string(forKey: key) }
 
-    /// `-shotLate YES`: Preis schon am Tag nach dem Kauf gefallen, Frist fast um.
-    static var late: Bool { UserDefaults.standard.bool(forKey: "shotLate") }
+    static var isOn: Bool { an("seedDemo") }
+    /// Irgendein automatisches Foto, auch ohne Beispiele: Bewegungen zeigen sofort ihr Ende.
+    nonisolated static var isShot: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
+    /// Auf Fotos ist immer Donnerstag, der 24. Dezember 2026, 9:41 Uhr.
+    nonisolated static var uhr: Date? {
+        isShot ? Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 24, hour: 9, minute: 41)) : nil
+    }
+
+    static var tab: AppNav.Tab? { wort("shotTab").flatMap(AppNav.Tab.init(rawValue:)) }
+    /// `-shotAdd YES` öffnet „Preis bewachen“, `-shotForm link|hand|…` in einem bestimmten Zustand (`AddWatchView.zeigeFuersFoto`).
+    static var openAdd: Bool { an("shotAdd") }
+    static var form: String? { wort("shotForm") }
+    /// `-shotPaste https://…`: Dieser Link liegt in der Zwischenablage.
+    static var paste: String? { wort("shotPaste") }
+    /// `-shotDetail YES` öffnet die oberste Wache oder den obersten Kauf, `-shotDetail w3` die Wache mit diesem Beispielnamen.
+    static var detail: String? { wort("shotDetail").map { $0.hasPrefix("w") ? T("demo.\($0)") : "" } }
+    /// `-shotScroll YES`: weiter unten. `-shotUndo YES`: dort eine Messung gelöscht, die Zeile „Rückgängig“ bleibt stehen.
+    static var scrolled: Bool { an("shotScroll") }
+    static var undo: Bool { an("shotUndo") }
+    /// `-shotSheet preis|kauf|wunsch|datenblatt`: ein Blatt, ein Eingabefenster oder eine Unterseite.
+    static var sheet: String? { wort("shotSheet") }
+    /// `-shotDrag YES`: Goldlinie wie mitten im Ziehen.
+    static var dragged: Bool { an("shotDrag") }
+
+    /// `-shotHit YES`: Die Stehleuchte hat ihren Wunschpreis erreicht.
+    private static var hit: Bool { an("shotHit") }
+    /// `-shotCount 1|3`: nur so viele Wachen (ohne Plus sind es höchstens drei).
+    private static var count: Int { UserDefaults.standard.object(forKey: "shotCount") == nil ? 4 : UserDefaults.standard.integer(forKey: "shotCount") }
+    /// `-shotProblems YES`: ein Shop sperrt, eine Wache hat keinen Link, Mitteilungen sind aus. `-shotNoLink YES`: nur die Laufschuhe ohne Link.
+    static var problems: Bool { an("shotProblems") }
+    private static var noLink: Bool { problems || an("shotNoLink") }
+    /// `-shotLong YES`: lange Namen und große Beträge.
+    private static var long: Bool { an("shotLong") }
+    /// `-shotBought spaet|mehrere|gleich|vorbei`: Stand der Käufe. `-shotSaved YES`: ein günstiger Kauf für „Gespart“.
+    private static var bought: String { wort("shotBought") ?? "" }
+    private static var saved: Bool { an("shotSaved") }
 
     /// Legt die Beispiele einmal an (nur wenn noch keine Wache existiert).
     static func seedIfNeeded(_ context: ModelContext) {
         guard isOn else { return }
         let existing = (try? context.fetchCount(FetchDescriptor<Watch>())) ?? 0
         guard existing == 0 else { return }
-        let now = Date()
-        func day(_ d: Int) -> Date { now.addingTimeInterval(TimeInterval(-d) * 86_400) }
-        /// Zu einer festen Uhrzeit, damit im Preisverlauf immer dieselben Zeiten stehen.
-        func day(_ d: Int, _ hour: Int, _ minute: Int) -> Date {
-            Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: day(d)) ?? day(d)
-        }
+        let now = uhr ?? Date()
+        let wachen = long ? langeNamen(now) : Array(alltag(now).prefix(problems ? 3 : count))
+        for w in wachen + kaeufe(now) { context.insert(w) }
+        try? context.save()
+    }
 
-        let headphones = Watch(title: T("demo.w1"), shop: "shop-a.example", price: 349, source: .manual, targetPrice: 279, now: day(40))
-        for (d, p) in [(32, 329.0), (21, 319.0), (12, 299.0), (3, 284.0)] { headphones.add(price: p, source: .web, at: day(d)) }
+    /// Zu einer festen Uhrzeit, damit im Preisverlauf immer dieselben Zeiten stehen.
+    private static func day(_ d: Int, _ hour: Int, _ minute: Int, _ now: Date) -> Date {
+        let tag = Calendar.current.date(byAdding: .day, value: -d, to: now) ?? now
+        return Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: tag) ?? tag
+    }
 
-        // Zwei Shops, frisch geprüft (also kein Abruf): zeigt die Shop-Liste im Detail.
-        headphones.links = [ShopLink(urlString: "https://shop-a.example/p/1", shop: "shop-a.example", price: 284, inStock: true, readAt: now, checkedAt: now),
-                            ShopLink(urlString: "https://shop-d.example/p/7", shop: "shop-d.example", price: 299, inStock: true, readAt: now, checkedAt: now)]
-        headphones.urlString = "https://shop-a.example/p/1"
-        headphones.lastCheck = now
+    /// Mit Plus zuletzt im Hintergrund geprüft, ohne Plus gerade eben beim Öffnen.
+    private static func geprueft(_ now: Date) -> Date { an("core.devUnlock") ? min(now, day(0, 8, 10, now)) : now }
 
-        let coffee = Watch(title: T("demo.w2"), shop: "shop-b.example", price: 529, source: .manual, targetPrice: 449, now: day(30))
-        for (d, p) in [(18, 499.0), (6, 489.0)] { coffee.add(price: p, source: .web, at: day(d)) }
+    private static func link(_ shop: String, _ price: Double, shipping: Double? = nil, _ now: Date) -> ShopLink {
+        ShopLink(urlString: "https://" + shop + "/p/1", shop: shop, price: price, shipping: shipping, inStock: true, readAt: geprueft(now), checkedAt: geprueft(now))
+    }
 
-        let shoes = Watch(title: T("demo.w3"), shop: T("demo.store"), price: 129.95, source: .photo, targetPrice: 99, now: day(9))
-        shoes.add(price: 119.95, source: .photo, at: day(2))
+    private static func verbinde(_ w: Watch, _ links: [ShopLink], _ now: Date) {
+        w.links = links
+        w.urlString = links[0].urlString
+        w.lastCheck = geprueft(now)
+    }
 
+    /// Stehleuchte, Kopfhörer, Laufschuhe, Siebträgermaschine: in dieser Reihenfolge fehlt immer mehr bis zum Wunschpreis.
+    private static func alltag(_ now: Date) -> [Watch] {
         let lampPrice = hit ? 70.1 : 72.0
-        let lamp = Watch(title: T("demo.w4"), shop: "shop-c.example", price: 89, source: .manual, targetPrice: 75, shipping: 4.9, now: day(36, 19, 32))
+        let lamp = Watch(title: T("demo.w4"), shop: "shop-c.example", price: 89, source: .manual, targetPrice: 75, shipping: 4.9, now: day(36, 19, 32, now))
         for (d, h, m, p) in [(28, 8, 20, 85.0), (17, 8, 2, 82.0), (9, 7, 55, 77.0), (2, 8, 10, 72.0)] {
-            lamp.add(price: p, source: .web, at: day(d, h, m))
+            lamp.add(price: p, source: .web, at: day(d, h, m, now))
         }
         // Der Treffer kommt heute dazu, die Messung davor bleibt stehen.
         if hit { lamp.add(price: lampPrice, source: .web, at: now) }
-        lamp.links = [ShopLink(urlString: "https://shop-c.example/p/4", shop: "shop-c.example", price: lampPrice, shipping: 4.9, inStock: true, readAt: now, checkedAt: now),
-                      ShopLink(urlString: "https://shop-b.example/p/9", shop: "shop-b.example", price: 79, shipping: 4.9, inStock: true, readAt: now, checkedAt: now)]
-        lamp.urlString = "https://shop-c.example/p/4"
-        lamp.lastCheck = now
+        verbinde(lamp, [link("shop-c.example", lampPrice, shipping: 4.9, now), link("shop-b.example", 79, shipping: 4.9, now)], now)
 
-        let vacuum = Watch(title: T("demo.w5"), shop: "shop-a.example", price: 399, source: .manual, now: day(20))
-        let boughtDay = late ? 10 : 6
-        vacuum.purchasedAt = day(boughtDay)
-        vacuum.purchasePrice = 399
-        vacuum.deadline = Calendar.current.date(byAdding: .day, value: PriceRules.defaultDeadlineDays, to: day(boughtDay))
-        vacuum.add(price: 369, source: .web, at: day(late ? 9 : 1))
+        let headphones = Watch(title: T("demo.w1"), shop: "shop-a.example", price: 349, source: .manual, targetPrice: 279, now: day(40, 18, 5, now))
+        for (d, p) in [(32, 329.0), (21, 319.0), (12, 299.0), (3, 284.0)] { headphones.add(price: p, source: .web, at: day(d, 8, 0, now)) }
+        verbinde(headphones, [link("shop-a.example", 284, now), link("shop-d.example", 299, now)], now)
+        if problems {
+            for i in headphones.links.indices { headphones.links[i].error = "blocked" }
+            headphones.lastError = "blocked"
+        }
 
-        for w in [headphones, coffee, shoes, lamp, vacuum] { context.insert(w) }
-        try? context.save()
+        let shoes = Watch(title: T("demo.w3"), shop: T("demo.store"), price: 129.95, source: .photo, targetPrice: 99, now: day(9, 17, 20, now))
+        shoes.add(price: 119.95, source: .photo, at: day(2, 8, 10, now))
+        if !noLink { verbinde(shoes, [link("shop-d.example", 119.95, now)], now) }
+
+        let coffee = Watch(title: T("demo.w2"), shop: "shop-b.example", price: 529, source: .manual, targetPrice: 449, now: day(30, 20, 10, now))
+        for (d, p) in [(18, 499.0), (6, 489.0)] { coffee.add(price: p, source: .web, at: day(d, 8, 5, now)) }
+        verbinde(coffee, [link("shop-b.example", 489, now)], now)
+        return [lamp, headphones, shoes, coffee]
+    }
+
+    private static func langeNamen(_ now: Date) -> [Watch] {
+        let machine = Watch(title: "Siebträgermaschine mit Mahlwerk, Edelstahl", shop: "edelstahl-kaffeewelt.example", price: 15985.1, source: .manual,
+                            targetPrice: 12499, shipping: 4.9, now: day(36, 19, 32, now))
+        for (d, p) in [(28, 15240.0), (17, 14690.0), (9, 14245.0), (2, 13614.6)] { machine.add(price: p, source: .web, at: day(d, 8, 10, now)) }
+        verbinde(machine, [link("edelstahl-kaffeewelt.example", 13614.6, shipping: 4.9, now), link("shop-b.example", 14245.1, shipping: 4.9, now)], now)
+        let headphones = Watch(title: "Kabellose Kopfhörer mit Geräuschunterdrückung und Ladeschale", shop: "shop-a.example", price: 2349, source: .manual,
+                               targetPrice: 100, now: day(40, 18, 5, now))
+        for (d, p) in [(21, 1900.0), (3, 1284.5)] { headphones.add(price: p, source: .web, at: day(d, 8, 0, now)) }
+        verbinde(headphones, [link("shop-a.example", 1284.5, now)], now)
+        return [machine, headphones]
+    }
+
+    private static func gekauft(_ w: Watch, vor tage: Int, um uhrzeit: (Int, Int), fuer preis: Double, _ now: Date) {
+        let tag = day(tage, uhrzeit.0, uhrzeit.1, now)
+        w.purchasedAt = tag
+        w.purchasePrice = preis
+        w.deadline = Watch.deadline(from: tag, days: PriceRules.defaultDeadlineDays)
+    }
+
+    private static func kaeufe(_ now: Date) -> [Watch] {
+        var out: [Watch] = []
+        if ["", "spaet", "mehrere"].contains(bought) {
+            // Früh: gestern billiger geworden. Spät: schon am Tag nach dem Kauf, die Frist ist fast um.
+            let late = !bought.isEmpty
+            let vacuum = Watch(title: T("demo.w5"), shop: "shop-a.example", price: 399, source: .manual, now: day(20, 9, 14, now))
+            gekauft(vacuum, vor: late ? 10 : 6, um: (9, 14), fuer: 399, now)
+            vacuum.add(price: 369, source: .web, at: day(late ? 9 : 1, 8, 10, now))
+            verbinde(vacuum, [link("shop-a.example", 369, now)], now)
+            out.append(vacuum)
+        }
+        if ["mehrere", "gleich", "vorbei"].contains(bought) {
+            let vorbei = bought == "vorbei"
+            let jacket = Watch(title: T("demo.w6"), shop: "shop-d.example", price: 149, source: .web, now: day(23, 19, 32, now))
+            jacket.add(price: 139, source: .web, at: day(vorbei ? 20 : 15, 8, 2, now))
+            jacket.add(price: 129, source: .web, at: day(vorbei ? 18 : 2, 8, 10, now))
+            gekauft(jacket, vor: vorbei ? 18 : 2, um: (8, 10), fuer: 129, now)
+            if vorbei { jacket.add(price: 119, source: .web, at: day(9, 8, 10, now)) }
+            verbinde(jacket, [link("shop-d.example", vorbei ? 119 : 129, now)], now)
+            out.append(jacket)
+        }
+        if saved {
+            let lamp = Watch(title: T("demo.w4"), shop: "shop-c.example", price: 93.9, source: .web, now: day(60, 9, 0, now))
+            gekauft(lamp, vor: 40, um: (9, 0), fuer: 75, now)
+            lamp.archived = true
+            out.append(lamp)
+        }
+        return out
     }
 }

@@ -1,0 +1,459 @@
+import SwiftUI
+import UIKit
+import PhotoCore
+
+/// Der eine Maßstab aller Treppen: Innerhalb einer Treppe ist 1 € überall gleich hoch.
+/// Käme der tiefste Preis über dem Wunsch der gelben Linie zu nahe, wird die ganze Treppe gleichmäßig gestaucht, nie eine einzelne Stufe.
+struct Massstab: Equatable {
+    let hoch: Double
+    let ziel: Double
+    let oben: CGFloat
+    let linie: CGFloat
+    /// Höhe von 1 € in Punkten.
+    let k: CGFloat
+    /// So weit liegt die Mitte des Punkts mindestens über der Linie, solange etwas fehlt.
+    static let abstand: CGFloat = 11
+
+    init(_ preise: [Double], ziel: Double, oben: CGFloat, linie: CGFloat) {
+        let hoch = max(preise.max() ?? ziel, ziel)
+        let platz = max(0, linie - oben)
+        let voll: CGFloat = hoch - ziel >= 0.005 ? platz / CGFloat(hoch - ziel) : 0
+        if let tief = preise.filter({ $0 > ziel + 0.004 }).min(), CGFloat(tief - ziel) * voll < Self.abstand {
+            k = tief < hoch ? max(0, platz - Self.abstand) / CGFloat(hoch - tief) : 0
+        } else {
+            k = voll
+        }
+        self.hoch = hoch
+        self.ziel = ziel
+        self.oben = oben
+        self.linie = linie
+    }
+
+    /// Höhe einer Stufe; ein Preis am oder unter dem Wunsch liegt auf der Linie.
+    func y(_ preis: Double) -> CGFloat { preis > ziel + 0.004 ? oben + CGFloat(hoch - preis) * k : linie }
+}
+
+/// Markenzeichen „Preistreppe“: waagerecht echte Zeit vom ersten Messpunkt bis heute, senkrecht echter Preis (mit Versand).
+/// Der Punkt ist heute, die gelbe Linie der Wunschpreis.
+struct StairLine: View {
+    let steps: [StairGeometry.Step]
+    let target: Double?
+    let now: Date
+    /// So weit läuft die gelbe Linie links und rechts über den Text hinaus.
+    var bleed: CGFloat = 0
+    var big = true
+
+    private static let top: CGFloat = 2, bottom: CGFloat = 2
+
+    /// Anteil eines Zeitpunkts zwischen erstem Messpunkt und heute.
+    static func share(_ date: Date, of steps: [StairGeometry.Step], now: Date) -> CGFloat {
+        guard let first = steps.first?.date, let last = steps.last?.date else { return 0 }
+        let end = max(now, last)
+        guard end > first else { return 0 }
+        return CGFloat(date.timeIntervalSince(first) / end.timeIntervalSince(first))
+    }
+
+    /// Eckpunkte der Treppe in einer Fläche; jede Stufe schließt an die vorige an.
+    static func corners(_ steps: [StairGeometry.Step], target: Double?, in size: CGSize, now: Date) -> [CGPoint] {
+        guard let first = steps.first else { return [] }
+        let prices = steps.map(\.price), line = size.height - bottom
+        let scale = Massstab(prices, ziel: target ?? prices.min() ?? 0, oben: top, linie: line)
+        // Ohne Wunschpreis und ohne Stufe: eine Gerade in der Mitte.
+        let flat = target == nil && scale.k == 0
+        func y(_ price: Double) -> CGFloat { flat ? size.height / 2 : scale.y(price) }
+        var level = y(first.price)
+        var out = [CGPoint(x: 0, y: level)]
+        for step in steps.dropFirst() {
+            let x = share(step.date, of: steps, now: now) * size.width
+            out.append(CGPoint(x: x, y: level))
+            level = y(step.price)
+            out.append(CGPoint(x: x, y: level))
+        }
+        out.append(CGPoint(x: size.width, y: level))
+        return out
+    }
+
+    static func targetY(_ steps: [StairGeometry.Step], target: Double?, in size: CGSize) -> CGFloat? {
+        target == nil || steps.isEmpty ? nil : size.height - bottom
+    }
+
+    var body: some View {
+        Canvas { ctx, size in
+            let area = CGSize(width: max(1, size.width - 2 * bleed - 6), height: size.height)
+            if let y = Self.targetY(steps, target: target, in: area) {
+                var line = Path()
+                line.move(to: CGPoint(x: 0, y: y))
+                line.addLine(to: CGPoint(x: size.width, y: y))
+                ctx.stroke(line, with: .color(Palette.mark), lineWidth: big ? 3 : 2)
+            }
+            let points = Self.corners(steps, target: target, in: area, now: now).map { CGPoint(x: $0.x + bleed, y: $0.y) }
+            guard let end = points.last else { return }
+            var stairs = Path()
+            stairs.addLines(points)
+            ctx.stroke(stairs, with: .color(Palette.accent), style: StrokeStyle(lineWidth: big ? 2.5 : 2, lineCap: .round, lineJoin: .round))
+            let r: CGFloat = big ? 4.5 : 3.5
+            ctx.fill(Path(ellipseIn: CGRect(x: end.x - r, y: end.y - r, width: 2 * r, height: 2 * r)), with: .color(Palette.accent))
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Kleine Treppe in der Liste: dieselbe Zeichenregel. Ist der Wunschpreis erreicht, gibt die Linie nach wie beim großen Treffer.
+struct ScaleStairs: View {
+    let steps: [StairGeometry.Step]
+    let target: Double
+    let now: Date
+
+    /// Bis 25 % über dem Wunschpreis haben alle Zeilen denselben Maßstab; eine höhere Treppe füllt ihre Höhe selbst.
+    static let full = 0.25
+    static let height: CGFloat = 34
+    /// So viel Weiß bleibt immer zwischen Punkt und Linie, solange noch etwas fehlt.
+    static let least: CGFloat = 5
+    private static let base: CGFloat = 30, dentDepth: CGFloat = 8, dentWidth: CGFloat = 36
+
+    private var hit: Bool { (steps.last?.price ?? .infinity) <= target + 0.004 }
+
+    /// Anteil über dem Wunschpreis, der die volle Höhe hat.
+    static func scale(_ steps: [StairGeometry.Step], target: Double) -> Double {
+        guard target > 0, let high = steps.map(\.price).max() else { return full }
+        return max(full, (high - target) / target)
+    }
+
+    /// Höhe über der gelben Linie.
+    static func rise(_ price: Double, target: Double, scale: Double = ScaleStairs.full) -> CGFloat {
+        guard target > 0, price > target + 0.004 else { return 0 }
+        return least + CGFloat((price - target) / target / scale) * (28 - least)
+    }
+
+    /// Eckpunkte der Treppe bis zum Punkt. Beim Treffer endet die Zeitachse mit dem Preis, der ihn brachte.
+    static func corners(_ steps: [StairGeometry.Step], target: Double, now: Date, end: CGFloat, hit: Bool) -> [CGPoint] {
+        guard let first = steps.first, let last = steps.last else { return [] }
+        let until = hit ? last.date : now, full = Self.scale(steps, target: target)
+        var level = base - rise(first.price, target: target, scale: full)
+        var out = [CGPoint(x: 1, y: level)]
+        for step in steps.dropFirst() {
+            let x = max(1, StairLine.share(step.date, of: steps, now: until) * end)
+            out.append(CGPoint(x: x, y: level))
+            level = base - rise(step.price, target: target, scale: full)
+            out.append(CGPoint(x: x, y: level))
+        }
+        if !hit { out.append(CGPoint(x: end, y: level)) }
+        return out
+    }
+
+    var body: some View {
+        Canvas { ctx, size in
+            let end: CGFloat = hit ? 100 : size.width - 4
+            ctx.stroke(goldLine(size.width, dent: end), with: .color(Palette.mark), style: StrokeStyle(lineWidth: 2, lineJoin: .round))
+            var points = Self.corners(steps, target: target, now: now, end: end, hit: hit)
+            guard let last = points.last else { return }
+            let dot = CGPoint(x: end, y: hit ? Self.base + Self.dentDepth - 4.5 : last.y)
+            if hit, points.count > 1 { points[points.count - 1] = dot }
+            if points.count > 1 {
+                var stairs = Path()
+                stairs.addLines(points)
+                ctx.stroke(stairs, with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            }
+            ctx.fill(Path(ellipseIn: CGRect(x: dot.x - 3.5, y: dot.y - 3.5, width: 7, height: 7)), with: .color(Palette.accent))
+        }
+        .frame(width: 120, height: hit ? Self.height + 6 : Self.height)
+        .accessibilityHidden(true)
+    }
+
+    private func goldLine(_ width: CGFloat, dent x: CGFloat) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: 0, y: Self.base))
+        if hit { p.addDent(x: x, y: Self.base, width: Self.dentWidth, depth: Self.dentDepth) }
+        p.addLine(to: CGPoint(x: width, y: Self.base))
+        return p
+    }
+}
+
+extension Path {
+    /// Gerade bis zur Mulde, hinunter und wieder herauf.
+    mutating func addDent(x: CGFloat, y: CGFloat, width: CGFloat, depth: CGFloat) {
+        let half = width / 2, low = y + depth
+        addLine(to: CGPoint(x: x - half, y: y))
+        addCurve(to: CGPoint(x: x, y: low), control1: CGPoint(x: x - half / 2, y: y), control2: CGPoint(x: x - half / 2, y: low))
+        addCurve(to: CGPoint(x: x + half, y: y), control1: CGPoint(x: x + half / 2, y: low), control2: CGPoint(x: x + half / 2, y: y))
+    }
+}
+
+extension Watch {
+    /// Alle Messpunkte als Stufen, mit Versand wie der Wunschpreis.
+    var steps: [StairGeometry.Step] {
+        let ship = max(0, shipping ?? 0)
+        return sortedMarks.map { StairGeometry.Step(date: $0.date, price: $0.price + ship) }
+    }
+}
+
+/// Markenzeichen „Die Linie schlägt an“: Die Treppe fällt mit ihrer letzten Stufe durch die Goldlinie. Vor dem Treffer liegt die Linie
+/// gespannt da, beim Treffer gibt sie wie eine Glockensaite unter dem Punkt nach und behält die Mulde.
+struct StringGeometry: Equatable {
+    /// Waagerechte Stufen bis zur letzten Kante; der Fall danach gehört zum Punkt.
+    let stairs: [CGPoint]
+    /// Stelle, an der der Preis die Linie trifft: heute.
+    let hitX: CGFloat
+    let line: CGFloat
+    static let dot: CGFloat = 14, thick: CGFloat = 4, depth: CGFloat = 28, reach: CGFloat = 110
+    /// So viel Platz braucht die Mulde unter der Linie.
+    static let below: CGFloat = 34
+
+    /// Die Zeitachse endet mit dem Preis, der den Treffer brachte. `top` ist die Höhe des höchsten Preises.
+    init(steps: [StairGeometry.Step], target: Double, size: CGSize, start: CGFloat = 20, top: CGFloat = 2) {
+        let line = size.height - Self.below
+        let hitX = start + (size.width - 2 * start) * 0.74
+        self.line = line
+        self.hitX = hitX
+        guard steps.count > 1, let last = steps.last, hitX > start else { stairs = []; return }
+        let before = Array(steps.dropLast()), base = line - Self.thick / 2 - 2
+        let scale = Massstab(before.map(\.price), ziel: target, oben: top, linie: line)
+        func y(_ price: Double) -> CGFloat { price > target + 0.004 ? scale.y(price) : base }
+        func x(_ date: Date) -> CGFloat { start + StairLine.share(date, of: steps, now: last.date) * (hitX - start) }
+        var out: [CGPoint] = []
+        for (i, step) in before.enumerated() {
+            let next = i + 1 < before.count ? before[i + 1].date : last.date
+            out.append(CGPoint(x: x(step.date), y: y(step.price)))
+            out.append(CGPoint(x: x(next), y: y(step.price)))
+        }
+        stairs = out
+    }
+
+    /// So tief gibt die Saite nach. Das Nachschwingen macht die Feder der Bewegung, sie geht kurz über 1 hinaus.
+    static func sag(_ phase: CGFloat) -> CGFloat { depth * max(0, phase) }
+
+    /// Mitte des Punkts, der auf der Saite liegt.
+    func dotY(fall: CGFloat, ring: CGFloat) -> CGFloat {
+        let rest = line - Self.thick / 2 - Self.dot / 2
+        let from = stairs.last?.y ?? rest
+        return from + (rest - from) * min(1, max(0, fall)) + (fall >= 1 ? Self.sag(ring) : 0)
+    }
+}
+
+/// Die Goldlinie von Bildkante zu Bildkante, mit der Mulde unter dem Punkt.
+struct GoldString: Shape {
+    let geometry: StringGeometry
+    var ring: CGFloat
+    var animatableData: CGFloat {
+        get { ring }
+        set { ring = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: geometry.line))
+        p.addDent(x: geometry.hitX, y: geometry.line, width: StringGeometry.reach, depth: StringGeometry.sag(ring))
+        p.addLine(to: CGPoint(x: rect.maxX, y: geometry.line))
+        return p
+    }
+}
+
+/// Die Treppe mit ihrer letzten Stufe, die bis zum Punkt herunterfällt (`dot`: nur der Punkt).
+struct FallingStairs: Shape {
+    let geometry: StringGeometry
+    var fall: CGFloat
+    var ring: CGFloat
+    var dot = false
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(fall, ring) }
+        set { fall = newValue.first; ring = newValue.second }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let y = geometry.dotY(fall: fall, ring: ring), r = StringGeometry.dot / 2
+        var p = Path()
+        if dot {
+            p.addEllipse(in: CGRect(x: geometry.hitX - r, y: y - r, width: 2 * r, height: 2 * r))
+        } else if !geometry.stairs.isEmpty {
+            p.addLines(geometry.stairs)
+            p.addLine(to: CGPoint(x: geometry.hitX, y: y))
+        }
+        return p
+    }
+}
+
+/// Welche Treffer schon einmal gespielt haben, damit jeder nur einmal schwingt, auch nach einem Neustart.
+enum PlayedHits {
+    static func key(_ id: UUID, price: Double) -> String { id.uuidString + "." + String(Int((price * 100).rounded())) }
+
+    /// Die Begrüßung schwingt ein einziges Mal, beim ersten Eindruck.
+    static let welcome = "willkommen"
+
+    static func known(_ key: String, defaults: UserDefaults = .standard) -> Bool {
+        defaults.stringArray(forKey: Prefs.playedHitsKey)?.contains(key) ?? false
+    }
+
+    /// `true` beim ersten Mal; danach nie wieder für denselben Treffer.
+    static func first(_ key: String, defaults: UserDefaults = .standard) -> Bool {
+        var known = defaults.stringArray(forKey: Prefs.playedHitsKey) ?? []
+        guard !known.contains(key) else { return false }
+        known.append(key)
+        defaults.set(Array(known.suffix(100)), forKey: Prefs.playedHitsKey)
+        return true
+    }
+}
+
+/// Markenzeichen in Bewegung, randlos: Die Treppe zeichnet sich, der Punkt fällt, iPhone tippt, die Linie gibt nach und schwingt wie eine
+/// angeschlagene Saite zweimal aus. Danach bleibt die Mulde. Nur beim ersten Eindruck und einmal je Treffer, sonst steht gleich das Endbild.
+struct RingingStairs: View {
+    let steps: [StairGeometry.Step]
+    let target: Double
+    /// Unter diesem Schlüssel wird gemerkt, dass es schon geschwungen hat.
+    let key: String
+    /// Hier beginnt die Treppe; die Linie läuft immer von Kante zu Kante.
+    let start: CGFloat
+    /// Beschriftung über der obersten Stufe und über der gelben Linie (nur Begrüßung).
+    let hoch: String?
+    let ziel: String?
+    var mass = Mass()
+    @State private var drawn: CGFloat
+    @State private var fall: CGFloat
+    @State private var ring: CGFloat
+    @State private var dot: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(steps: [StairGeometry.Step], target: Double, key: String, start: CGFloat = 20, hoch: String? = nil, ziel: String? = nil) {
+        self.steps = steps
+        self.target = target
+        self.key = key
+        self.start = start
+        self.hoch = hoch
+        self.ziel = ziel
+        // Schwingt sie gleich, ist das erste Bild leer; sonst blitzte kurz das Ende auf.
+        let waits = !ShotDemo.isShot && !ShotDemo.isOn && !UIAccessibility.isReduceMotionEnabled && !PlayedHits.known(key)
+        _drawn = State(initialValue: waits ? 0 : 1)
+        _fall = State(initialValue: waits ? 0 : 1)
+        _ring = State(initialValue: waits ? 0 : 1)
+        _dot = State(initialValue: !waits)
+    }
+
+    static let drawing = 1.2, falling = 0.25
+    /// Dämpfung der Saite: 25 % über die Mulde hinaus, einmal zurück, dann still.
+    static let damping = 0.4
+
+    var body: some View {
+        let zeile = mass.line(.bildBetrag)
+        GeometryReader { geo in
+            let g = StringGeometry(steps: steps, target: target, size: geo.size, start: start, top: hoch == nil ? 2 : zeile + 9)
+            GoldString(geometry: g, ring: ring)
+                .stroke(Palette.mark, style: StrokeStyle(lineWidth: StringGeometry.thick, lineJoin: .round))
+            FallingStairs(geometry: g, fall: fall, ring: ring)
+                .trim(from: 0, to: drawn)
+                .stroke(Palette.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+            FallingStairs(geometry: g, fall: fall, ring: ring, dot: true).fill(Palette.accent).opacity(dot ? 1 : 0)
+            if let hoch {
+                Text(hoch).schrift(.bildBetrag).foregroundStyle(Palette.muted).fixedSize().offset(x: 20).opacity(drawn > 0 ? 1 : 0)
+            }
+            if let ziel {
+                Text(ziel).schrift(.bildBetrag, .semibold).foregroundStyle(Palette.markInk).fixedSize()
+                    .offset(x: 20, y: g.line - StringGeometry.thick / 2 - 8 - zeile)
+            }
+        }
+        .accessibilityHidden(true)
+        .task(id: key) { await play() }
+    }
+
+    private func play() async {
+        guard !ShotDemo.isShot, !ShotDemo.isOn, PlayedHits.first(key) else { return }
+        guard !reduceMotion else {
+            Haptics.tap()
+            return
+        }
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) {
+            drawn = 0
+            fall = 0
+            ring = 0
+            dot = false
+        }
+        // Erst muss der Anfang auf dem Schirm sein, sonst hebt SwiftUI beides gegeneinander auf.
+        try? await Task.sleep(for: .milliseconds(40))
+        withAnimation(.easeInOut(duration: Self.drawing)) { drawn = 1 }
+        try? await Task.sleep(for: .seconds(Self.drawing))
+        dot = true
+        withAnimation(.easeIn(duration: Self.falling)) { fall = 1 }
+        try? await Task.sleep(for: .seconds(Self.falling))
+        Haptics.tap()
+        withAnimation(.spring(response: 0.45, dampingFraction: Self.damping)) { ring = 1 }
+    }
+}
+
+/// Die Beispieltreppe für Begrüßung und Bezahlseite, nach derselben Zeichenregel wie jede echte.
+enum Beispieltreppe {
+    static let ziel = 75.0
+    static func stufen(_ jetzt: Date, bisZiel: Bool) -> [StairGeometry.Step] {
+        var tage: [(Double, Double)] = [(36, 93.9), (28, 89.9), (17, 86.9), (9, 81.9), (2, 76.9)]
+        if bisZiel { tage.append((0, 75)) }
+        return tage.map { StairGeometry.Step(date: jetzt.addingTimeInterval(-$0.0 * 86_400), price: $0.1) }
+    }
+}
+
+/// Noch kein Preis: gepunktet, wie es laufen soll, von „Heute“ bis genau auf die Goldlinie.
+struct EmptyStairs: View {
+    var mass = Mass()
+    /// Ecken bei 393 Breite; senkrecht als Anteil der Höhe bis zur Linie.
+    private static let plan: [(x: CGFloat, y: CGFloat)] = [(20, 0), (86, 0), (86, 0.237), (152, 0.237), (152, 0.45), (218, 0.45), (218, 0.704), (284, 0.704)]
+
+    var body: some View {
+        let zeile = mass.line(.leer)
+        GeometryReader { geo in
+            let line = geo.size.height - 10, top: CGFloat = 24, scale = geo.size.width / 393
+            let hit = CGPoint(x: 284 * scale, y: line)
+            Path { p in
+                p.move(to: CGPoint(x: 0, y: line))
+                p.addLine(to: CGPoint(x: geo.size.width, y: line))
+            }
+            .stroke(Palette.mark, lineWidth: 3)
+            Path { p in
+                p.addLines(Self.plan.map { CGPoint(x: $0.x * scale, y: top + $0.y * (line - top)) })
+                p.addLine(to: CGPoint(x: hit.x, y: line - 10))
+            }
+            .stroke(Palette.ghost, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round, dash: [1, 6]))
+            Circle().fill(Palette.accent).frame(width: 12, height: 12).position(hit)
+            wort(T("day.today")).offset(x: 20)
+            wort(T("empty.yours")).offset(x: hit.x + 14, y: line - 10 - zeile)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func wort(_ text: String) -> some View {
+        Text(text).schrift(.leer).foregroundStyle(Palette.muted).lineLimit(1).fixedSize()
+    }
+}
+
+/// Ein Preisschild am Faden: zeigt, was fotografiert oder eingefügt wird, statt ein leeres Kamerabild vorzutäuschen.
+struct PriceTag: View {
+    enum Inhalt { case preis, adresse }
+    let text: String
+    let inhalt: Inhalt
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            karte.rotationEffect(.degrees(-4), anchor: UnitPoint(x: 156 / 300, y: 100.8 / 190))
+            Path { p in
+                p.move(to: CGPoint(x: 12, y: 16.8))
+                p.addCurve(to: CGPoint(x: 62.4, y: 56.4), control1: CGPoint(x: 40.8, y: 7.2), control2: CGPoint(x: 55.2, y: 31.2))
+            }
+            .stroke(Palette.ghost, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+        }
+        .frame(width: 300, height: 190)
+        .accessibilityHidden(true)
+    }
+
+    private var karte: some View {
+        let flaeche = RoundedRectangle(cornerRadius: 14.4, style: .continuous), size: CGFloat = inhalt == .preis ? 44.4 : 24
+        return ZStack(alignment: .topLeading) {
+            flaeche.fill(Palette.sheet).overlay(flaeche.stroke(Palette.line, lineWidth: 1.5))
+                .frame(width: 225.6, height: 146.4).offset(x: 40.8, y: 26.4)
+            Circle().stroke(Palette.ghost, lineWidth: 1.5).frame(width: 14.4, height: 14.4).offset(x: 57.6, y: 45.6)
+            Text(text)
+                .font(.custom(Typo.face(inhalt == .preis ? .light : .regular), fixedSize: size)).tracking(-0.6)
+                .foregroundStyle(Palette.ink).lineLimit(1).truncationMode(.middle)
+                // Preis und Adresse stehen auf derselben Grundlinie (0,97 der Schriftgröße unter der Oberkante).
+                .frame(width: 200).offset(x: 53.6, y: 115.2 - 0.97 * size)
+            Capsule().fill(Palette.mark).frame(width: 151.8, height: 3).offset(x: 77.7, y: 134.1)
+        }
+        .frame(width: 300, height: 190, alignment: .topLeading)
+    }
+}

@@ -2,115 +2,63 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Abschnitt im Bereich „Ich“: Überschrift, Zeilen mit Haarlinien, kleiner Zusatz. Keine Karten, alles auf einer Kante.
+/// Abschnitt im Bereich „Ich“: Überschrift und Zeilen mit Haarlinien, alles auf einer Kante.
 struct IchTeil<Inhalt: View>: View {
-    var titel: String?
-    var fuss: String?
-    var obenLinie = true
+    let titel: String?
     let inhalt: Inhalt
-    private let s = KassenStil.app
 
-    init(_ titel: String? = nil, fuss: String? = nil, obenLinie: Bool = true, @ViewBuilder inhalt: () -> Inhalt) {
+    init(_ titel: String? = nil, @ViewBuilder inhalt: () -> Inhalt) {
         self.titel = titel
-        self.fuss = fuss
-        self.obenLinie = obenLinie
         self.inhalt = inhalt()
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let titel {
-                Text(titel).font(Typo.text(17, .semibold)).foregroundStyle(s.tinte).padding(.bottom, 8).accessibilityAddTraits(.isHeader)
+                Text(titel).schrift(.text, .semibold).foregroundStyle(Palette.ink).padding(.bottom, 8).accessibilityAddTraits(.isHeader)
             }
-            if obenLinie { GaugeRule() }
             inhalt
-            if let fuss {
-                Text(fuss).font(s.klein).foregroundStyle(s.leise).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
-            }
+            GaugeRule()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// Zeile: Beschriftung links, Wert oder Schalter rechts. Nur lange Werte (`umbricht`) stehen bei sehr großer Schrift darunter.
-struct IchZeile<Wert: View>: View {
+/// Zeile, die etwas öffnet: Text links, Pfeil rechts. Handlungen der App selbst sind türkis, Löschen steht in Warnfarbe ohne Pfeil.
+struct IchPfeilZeile: View {
+    enum Art { case normal, betont, warnt }
     let titel: String
-    let umbricht: Bool
-    let wert: Wert
+    var art: Art = .normal
     @Environment(\.dynamicTypeSize) private var schriftgroesse
-    private let s = KassenStil.app
-
-    init(_ titel: String, umbricht: Bool = false, @ViewBuilder wert: () -> Wert) {
-        self.titel = titel
-        self.umbricht = umbricht
-        self.wert = wert()
-    }
 
     var body: some View {
-        let anordnung = umbricht && schriftgroesse.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-                                                           : AnyLayout(HStackLayout(spacing: 12))
-        VStack(spacing: 0) {
-            anordnung {
-                Text(titel).font(s.text).foregroundStyle(s.tinte).multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                wert.font(s.text)
-            }
-            .padding(.vertical, schriftgroesse.isAccessibilitySize ? 12 : 6)
-            .frame(minHeight: 52)
-            Rectangle().fill(s.linie).frame(height: 1)
+        Zeile(titel: titel, farbe: art == .betont ? Palette.accent : art == .warnt ? Palette.up : Palette.ink, weight: art == .normal ? .regular : .medium,
+              daneben: true) {
+            if art != .warnt { Zeichen(art: .weiter, size: schriftgroesse.isAccessibilitySize ? 22 : 15, dick: 2.4).foregroundStyle(Palette.ghost) }
         }
-        .contentShape(Rectangle())
     }
 }
 
-/// Zeile, die etwas öffnet.
 struct IchKnopf: View {
     let titel: String
-    var warnt = false
+    var art: IchPfeilZeile.Art = .normal
     let aktion: () -> Void
 
-    init(_ titel: String, warnt: Bool = false, aktion: @escaping () -> Void) {
+    init(_ titel: String, art: IchPfeilZeile.Art = .normal, aktion: @escaping () -> Void) {
         self.titel = titel
-        self.warnt = warnt
+        self.art = art
         self.aktion = aktion
     }
 
-    var body: some View {
-        Button(action: aktion) { IchPfeilZeile(titel: titel, warnt: warnt) }.buttonStyle(.plain)
-    }
+    var body: some View { Button(action: aktion) { IchPfeilZeile(titel: titel, art: art) }.buttonStyle(.plain) }
 }
 
-struct IchPfeilZeile: View {
-    let titel: String
-    var warnt = false
-    private let s = KassenStil.app
-
-    var body: some View {
-        // Der Pfeil bleibt in jeder Schriftgröße rechts neben dem Text.
-        VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                Text(titel).font(s.text).foregroundStyle(s.tinte).multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(warnt ? s.tinte : s.leise)
-            }
-            .padding(.vertical, 6)
-            .frame(minHeight: 52)
-            Rectangle().fill(s.linie).frame(height: 1)
-        }
-        .contentShape(Rectangle())
-    }
-}
-
-/// Zeile mit Auswahl (Sprache, Aussehen): der Wert steht ganz da, auch bei sehr großer Schrift, und beginnt an derselben Kante.
+/// Zeile mit Auswahl (Sprache, Aussehen): der Wert steht ganz da, bei sehr großer Schrift unter dem Namen.
 struct IchAuswahl<Wert: Hashable>: View {
     let titel: String
     @Binding var wahl: Wert
     let werte: [Wert]
     let name: (Wert) -> String
-    @Environment(\.dynamicTypeSize) private var schriftgroesse
-    private let s = KassenStil.app
 
     init(_ titel: String, wahl: Binding<Wert>, werte: [Wert], name: @escaping (Wert) -> String) {
         self.titel = titel
@@ -120,21 +68,17 @@ struct IchAuswahl<Wert: Hashable>: View {
     }
 
     var body: some View {
-        let gross = schriftgroesse.isAccessibilitySize
-        IchZeile(titel, umbricht: true) {
+        Zeile(titel: titel) {
             Menu {
                 Picker(titel, selection: $wahl) {
                     ForEach(werte, id: \.self) { Text(name($0)).tag($0) }
                 }
             } label: {
-                HStack(spacing: gross ? 12 : 6) {
-                    Text(name(wahl)).font(s.text).multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Image(systemName: "chevron.up.chevron.down").font(.system(size: gross ? 20 : 12, weight: .semibold))
+                HStack(spacing: 4) {
+                    Text(name(wahl)).schrift(.text).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    Doppelpfeil()
                 }
-                .foregroundStyle(s.akzent)
-                .frame(minHeight: gross ? 0 : 40)
-                .contentShape(Rectangle())
+                .foregroundStyle(Palette.accent).treffbar(11, 0)
             }
             .accessibilityLabel(titel)
             .accessibilityValue(name(wahl))
@@ -151,11 +95,9 @@ struct IchAbo: View {
     var body: some View {
         IchTeil {
             if core.purchases.hasAccess {
-                IchZeile(T("ich.plusActive")) {
-                    Image(systemName: "checkmark").font(Typo.text(17, .medium)).foregroundStyle(Palette.accent).accessibilityHidden(true)
-                }
+                Zeile(titel: T("ich.plusActive"), daneben: true) { Zeichen(art: .haken, size: 20, dick: 2.4).foregroundStyle(Palette.accent) }
             } else {
-                IchKnopf(T("ich.plus")) { Kasse.shared.offen = true }
+                IchKnopf(T("ich.plus"), art: .betont) { Kasse.shared.offen = true }
             }
             IchKnopf(T("ich.manage")) { verwalten = true }
             IchKnopf(T("ich.restore")) {
@@ -181,11 +123,10 @@ struct IchAllgemein: View {
     @Environment(\.openURL) private var openURL
     @State private var loeschen = false
     @State private var versionTipps = 0
-    private let s = KassenStil.app
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            IchTeil(T("ich.help"), fuss: fuss) {
+        VStack(alignment: .leading, spacing: 0) {
+            IchTeil(T("ich.help")) {
                 if mitFotoDienst {
                     if core.hasAIConsent {
                         IchKnopf(T("ich.consent.withdraw", core.config.aiService.name)) { core.withdrawAIConsent() }
@@ -195,13 +136,15 @@ struct IchAllgemein: View {
                 IchKnopf(T("ich.policy")) { openURL(core.config.legal.privacy) }
                 IchKnopf(T("ich.terms")) { openURL(core.config.legal.terms) }
                 if let hilfe = core.config.legal.support { IchKnopf(T("ich.support")) { openURL(hilfe) } }
-                IchKnopf(T("ich.delete"), warnt: true) { loeschen = true }
+                IchKnopf(T("ich.delete"), art: .warnt) { loeschen = true }
             }
+            Text(fuss).schrift(.klein).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
             Text(T("ich.version", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"))
-                .font(s.klein)
-                .foregroundStyle(s.leise)
+                .schrift(.klein)
+                .foregroundStyle(Palette.muted)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
+                .padding(.top, 12)
                 .onTapGesture {
                     // Testzugang nur in TestFlight und Entwicklung (der Kern sperrt ihn sonst).
                     versionTipps += 1

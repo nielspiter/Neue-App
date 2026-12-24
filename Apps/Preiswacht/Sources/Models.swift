@@ -400,7 +400,11 @@ enum PriceRules {
         // Ohne gewählte Ausführung wird nie geprüft. Beim „ab“-Preis zählt der selbst eingetragene Preis weiter.
         if w.lastError == "variants" || (w.lastError == "from" && w.current == nil) { return .hint(w.lastError) }
         if let code = w.suggestedCurrency { return .currency(code) }
-        if let gap = PriceRules.gap(current: w.currentTotal, target: w.targetPrice) { return gap == 0 ? .reached : .left(gap) }
+        if let gap = PriceRules.gap(current: w.currentTotal, target: w.targetPrice) {
+            if gap == 0 { return .reached }
+            // Der Shop lässt sich nicht mehr lesen: Das ist wichtiger als der alte Abstand. Ohne Netz bleibt er stehen.
+            return ["blocked", "noPrice"].contains(w.lastError) ? .hint(w.lastError) : .left(gap)
+        }
         return w.lastError.isEmpty ? .none : .hint(w.lastError)
     }
 
@@ -459,16 +463,25 @@ enum PriceRules {
         return now.timeIntervalSince(lastCheck) >= minInterval
     }
 
-    /// Link aus der Eingabe (auch ohne https://, auch aus geteiltem Text mit Link darin).
+    /// Link aus der Eingabe (auch ohne https://, auch aus geteiltem Text mit Link darin). Immer verschlüsselt: iOS sperrt http.
     static func normalizedURL(_ text: String) -> URL? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
         if let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue),
            let match = detector.firstMatch(in: trimmed, range: NSRange(trimmed.startIndex..., in: trimmed)),
            let url = match.url, let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http" {
-            return url
+            return secure(url)
         }
-        return nil
+        // Eine Adresse ohne Anfang, deren Endung iOS nicht kennt („laden.example/p/1“).
+        guard trimmed.range(of: #"^[\p{L}\d-]+(\.[\p{L}\d-]+)*\.\p{L}{2,}(:\d+)?([/?#]\S*)?$"#, options: .regularExpression) != nil else { return nil }
+        return URL(string: "https://" + trimmed)
+    }
+
+    private static func secure(_ url: URL) -> URL {
+        guard url.scheme?.lowercased() == "http", var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return url }
+        parts.scheme = "https"
+        if parts.port == 80 { parts.port = nil }
+        return parts.url ?? url
     }
 
     /// Fehlertext zur letzten Prüfung.

@@ -1,55 +1,99 @@
-# LimitBell: Name und Startargumente (scripts/screenshots.sh). Beispiele ohne echten Shop, kein Abruf im Netz.
+# LimitBell: Name und Startargumente (scripts/screenshots.sh). Beispiele ohne echten Shop, kein Abruf im Netz; auf Fotos ist immer Do. 24. Dez. 2026, 9:41.
+# Die Namen sind die der Bauvorgabe H3. „11-detail-zeitraum-waehlen“ fehlt: Das Menü von iOS lässt sich nicht ohne Tippen öffnen.
 # Vier Wachen gibt es nur mit Plus: `-core.devUnlock YES` schaltet es im Testbau frei.
-1-willkommen -shotStage 0
-2-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch
-2c-leer -shotStage 2 -shotTab watch
-2d-wache-treffer -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES
-3-hinzufuegen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES
-3b-von-hand -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotHand YES
-3c-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES
-3d-link-kopiert -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES -shotPaste https://shop-a.example/p/1
-3e-link-hinweis -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES -shotLinkError YES
-3f-zustimmung -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotConsentSheet YES
-4-detail -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES
-4b-ziehen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotDrag YES
-4c-detail-unten -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotScroll verlauf
-4d-rueckgaengig -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotScroll verlauf -shotUndo YES
-5-gekauft -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought
-5b-gekauft-spaet -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotLate YES
-5c-gekauft-leer -shotStage 2 -shotTab bought
-6-ich -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me
-7-bezahlseite -shotStage 2 -seedDemo YES -core.devUnlock NO -showPaywall YES
-9-wache-en -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -app.language en
-9-wache-pl -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -app.language pl
-9-detail-pl -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -app.language pl
-9-gekauft-pl -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -app.language pl
-9-gekauft-fr -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -app.language fr
-9-treffer-fr -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES -app.language fr
-9-link-fr -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES -app.language fr
-9-leer-pl -shotStage 2 -shotTab watch -app.language pl
-10-willkommen-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-wache-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-detail-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-link-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-zustimmung-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotConsentSheet YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-gekauft-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-treffer-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-ich-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock NO -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+01-willkommen -shotStage 0
+02-wache-leer -shotStage 2 -shotTab watch
+03-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch
+04-wache-treffer -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES
+05-wache-erster-preis-gratis -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 1
+06-wache-gratis -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 3
+07-wache-mit-problemen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotProblems YES
+08-detail-oben -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES
+09-detail-gratis -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 3 -shotDetail YES
+10-detail-ohne-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotNoLink YES -shotDetail w3
+12-detail-gerollt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotScroll YES
+13-detail-messung-geloescht -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotScroll YES -shotUndo YES
+14-wunschpreis-ziehen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotDrag YES
+15-wunschpreis-tippen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotSheet wunsch
+16-detail-treffer -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotHit YES
+17-anlegen-foto -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm foto
+18-anlegen-foto-wird-gelesen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm foto-laedt
+19-anlegen-foto-gelesen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm foto-gelesen
+20-anlegen-foto-ohne-preis -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm foto-ohne
+21-zustimmung -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm zustimmung
+22-anlegen-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link
+23-anlegen-link-eintippen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-tippen
+24-anlegen-kein-link-gefunden -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-fehler
+25-anlegen-link-wird-geholt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-laedt
+26-anlegen-link-geholt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-geholt
+27-anlegen-anderer-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-anders
+28-anlegen-seite-ohne-preis -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-ohne
+29-anlegen-von-hand -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm hand
+30-ausfuehrung-waehlen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm ausfuehrung
+31-preis-eintragen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotSheet preis
+32-kauf-aus-wache-eintragen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotHit YES -shotSheet kauf
+33-kauf-hinzufuegen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotSheet kauf
+34-gekauft-frueh -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought
+35-gekauft-spaet -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotBought spaet
+36-gekauft-mehrere -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotBought mehrere
+37-gekauft-nicht-billiger -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab bought -shotBought gleich
+38-gekauft-frist-vorbei -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotBought vorbei
+39-gekauft-leer -shotStage 2 -shotTab bought
+40-kauf-einzelheiten -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotDetail YES
+41-kauf-einzelheiten-gerollt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotDetail YES -shotScroll YES
+42-bezahlseite -shotStage 2 -seedDemo YES -core.devUnlock NO -showPaywall YES
+43-ich-ohne-plus -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab me
+44-ich-mit-ersparnis -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -shotSaved YES
+45-ich-gerollt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -shotScroll YES -core.aiConsent.service OpenAI
+46-datenblatt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -shotSheet datenblatt
+47-link-kopiert -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link -shotPaste https://shop-a.example/p/1
+probe-07-groesste-schrift-willkommen -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-08-groesste-schrift-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-09-groesste-schrift-wache-gratis -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-10-groesste-schrift-treffer -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-11-groesste-schrift-detail -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-12-groesste-schrift-detail-ohne-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotNoLink YES -shotDetail w3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-13-groesste-schrift-leer -shotStage 2 -shotTab watch -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-14-groesste-schrift-gekauft -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-15-groesste-schrift-zustimmung -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm zustimmung -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-16-groesste-schrift-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-17-groesste-schrift-ich -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-18-groesste-schrift-bezahlseite -shotStage 2 -seedDemo YES -core.devUnlock NO -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-19-langer-name-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLong YES
+probe-20-langer-name-detail -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotLong YES
+probe-21-englisch-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -app.language en
+probe-22-franzoesisch-willkommen -shotStage 0 -app.language fr
+probe-23-franzoesisch-wache-gratis -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 3 -app.language fr
+probe-24-franzoesisch-treffer -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES -app.language fr
+probe-25-franzoesisch-detail -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -app.language fr
+probe-26-franzoesisch-gekauft -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -app.language fr
+probe-27-franzoesisch-anlegen-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link -app.language fr
+probe-28-polnisch-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -app.language pl
+probe-29-polnisch-leer -shotStage 2 -shotTab watch -app.language pl
+probe-30-polnisch-detail -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -app.language pl
+probe-31-polnisch-gekauft -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -app.language pl
 dark
-8-wache-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch
-8-treffer-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES
-8-detail-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES
-8-link-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES
-8-gekauft-spaet-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotLate YES
+probe-01-dunkel-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch
+probe-02-dunkel-treffer -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES
+probe-03-dunkel-detail -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES
+probe-04-dunkel-gekauft-spaet -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotBought spaet
+probe-05-dunkel-anlegen-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link
+probe-06-dunkel-bezahlseite -shotStage 2 -seedDemo YES -core.devUnlock NO -showPaywall YES
+49-dunkel-datenblatt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -shotSheet datenblatt
 light
-# Kleines iPhone (375 breit)
+# Kleines iPhone (375 × 667)
 klein
-11-treffer-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES
-11-detail-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES
-11-willkommen-klein -shotStage 0
-11-hinzufuegen-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES
-11-link-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES
-11-link-hinweis-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES -shotLinkError YES
-11-gekauft-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought
-11-zustimmung-klein -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotConsentSheet YES
+probe-32-klein-willkommen -shotStage 0
+probe-33-klein-leer -shotStage 2 -shotTab watch
+probe-34-klein-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch
+probe-35-klein-treffer -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES
+probe-36-klein-detail -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES
+probe-37-klein-detail-ohne-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotNoLink YES -shotDetail w3
+probe-38-klein-wache-gratis -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 3
+probe-39-klein-nicht-billiger -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab bought -shotBought gleich
+probe-40-klein-gekauft -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought
+probe-41-klein-anlegen-foto -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm foto
+probe-42-klein-kein-link-gefunden -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-fehler
+probe-43-klein-anlegen-von-hand -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm hand
+probe-44-klein-zustimmung -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm zustimmung
+probe-45-klein-bezahlseite -shotStage 2 -seedDemo YES -core.devUnlock NO -showPaywall YES

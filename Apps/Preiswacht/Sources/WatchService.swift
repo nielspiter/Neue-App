@@ -86,6 +86,9 @@ enum WatchService {
                 if let url = l.url { jobs.append(Job(watch: i, link: l.id, url: url, variantKey: l.variantKey)) }
             }
         }
+        let ids = due.map(\.uuid)
+        Laufend.shared.beginnt(ids)
+        defer { Laufend.shared.endet(ids) }
         var found = 0
         var next = 0
         await withTaskGroup(of: Page.self) { group in

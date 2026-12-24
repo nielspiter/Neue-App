@@ -48,47 +48,49 @@ func T(_ key: String, _ args: CVarArg...) -> String {
 }
 
 extension Double {
-    /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
-    var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppLang.locale)) }
-    /// Eine Nachkommastelle, z. B. "72,5".
-    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AppLang.locale)) }
-}
+    private var glatt: Bool { abs(self - rounded()) < 0.005 }
 
-extension Double {
-    /// Betrag in Euro (oder der Währung des Falls), z. B. „84,90 €“.
-    func money(_ currency: String = "EUR") -> String {
-        formatted(.currency(code: currency).locale(AppLang.locale))
+    /// Betrag in einer Währung, überall in derselben Schreibweise: glatt ohne Nachkommastellen („279 €“), sonst mit zweien („84,90 €“).
+    func money(_ currency: String) -> String {
+        let style = FloatingPointFormatStyle<Double>.Currency(code: currency).locale(AppLang.locale)
+        return formatted(glatt ? style.precision(.fractionLength(0)) : style)
     }
 
-    /// Glatte Beträge ohne Nachkommastellen, z. B. „279 €“, sonst wie `money`.
-    func shortMoney(_ currency: String) -> String {
-        abs(self - rounded()) < 0.005 ? formatted(.currency(code: currency).precision(.fractionLength(0)).locale(AppLang.locale)) : money(currency)
-    }
-}
-
-extension Double {
-    /// Betrag zum Bearbeiten, ohne Währung und Tausenderpunkt, in der Schreibweise des Nutzers, z. B. „279,00“.
-    var editable: String { formatted(.number.precision(.fractionLength(2)).grouping(.never).locale(AppLang.locale)) }
+    /// Betrag zum Bearbeiten, ohne Währung und Tausenderpunkt, in der Schreibweise des Nutzers, z. B. „284“ oder „84,90“.
+    var editable: String { formatted(.number.precision(.fractionLength(glatt ? 0 : 2)).grouping(.never).locale(AppLang.locale)) }
 }
 
 extension Date {
-    /// Kurzes Datum in der gewählten Sprache, z. B. „Mo., 14. Dez.“.
+    /// Tag und abgekürzter Monat, z. B. „22. Dez.“.
+    var tag: String { formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)) }
+
+    /// Mit Jahr, z. B. „31. Dez. 2026“.
+    var tagMitJahr: String { formatted(.dateTime.day().month(.abbreviated).year().locale(AppLang.locale)) }
+
+    /// Frist mit Wochentag, z. B. „Fr. 1. Jan.“.
     var shortDay: String {
-        formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLang.locale))
+        formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLang.locale)).replacingOccurrences(of: ",", with: "")
     }
 
-    /// Zeitpunkt einer Messung, z. B. „21.12., 08:10“. Ältere als elf Monate mit Jahr.
-    func markTime(_ now: Date) -> String {
-        let style = Date.FormatStyle.dateTime.day(.twoDigits).month(.twoDigits).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits).locale(AppLang.locale)
-        return formatted(now.timeIntervalSince(self) > 330 * 86_400 ? style.year(.twoDigits) : style)
+    private var uhrzeit: String { formatted(.dateTime.hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits).locale(AppLang.locale)) }
+
+    /// Zeitpunkt einer Messung, z. B. „22. Dez., 08:10“. Ältere als elf Monate mit Jahr.
+    func markTime(_ now: Date) -> String { (now.timeIntervalSince(self) > 330 * 86_400 ? tagMitJahr : tag) + ", " + uhrzeit }
+
+    /// Zeit der letzten Prüfung: heute die Uhrzeit („9:41“), sonst der Tag („22. Dez.“).
+    func stempel(_ now: Date, calendar: Calendar = .current) -> String {
+        guard calendar.isDate(self, inSameDayAs: now) else { return tag }
+        let zeit = uhrzeit
+        return zeit.hasPrefix("0") && zeit.dropFirst().first?.isNumber == true ? String(zeit.dropFirst()) : zeit
     }
 
     /// Dasselbe zum Vorlesen, z. B. „21. Dezember, 8:10“.
     var spokenTime: String { formatted(.dateTime.day().month(.wide).hour().minute(.twoDigits).locale(AppLang.locale)) }
+    /// „18. November“.
+    var spokenDate: String { formatted(.dateTime.day().month(.wide).locale(AppLang.locale)) }
     /// „Donnerstag, 31. Dezember“.
     var spokenDay: String { formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)) }
 }
-
 
 extension Date {
     /// Abstand zu jetzt in der gewählten Sprache, z. B. „vor 5 Min.“ / „5 min. ago“.
@@ -103,18 +105,4 @@ extension Date {
         f.unitsStyle = .short
         return f.localizedString(for: min(self, now), relativeTo: now)
     }
-
-    /// Ganze Tage zurück, z. B. „vor 3 Tagen“, „gestern“, „heute“.
-    func daysAgo(_ now: Date = Date()) -> String {
-        let f = RelativeDateTimeFormatter()
-        f.locale = AppLang.locale
-        f.dateTimeStyle = .named
-        f.unitsStyle = .full
-        return f.localizedString(from: DateComponents(day: -PriceRules.daysSince(self, now: now)))
-    }
-}
-
-extension Double {
-    /// Anteil als Prozent ohne Nachkommastelle, z. B. 0,12 → „12 %“.
-    var percent: String { formatted(.percent.precision(.fractionLength(0)).locale(AppLang.locale)) }
 }

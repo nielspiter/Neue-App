@@ -62,17 +62,14 @@ enum AppRecipe {
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
-            PaywallBenefit(systemImage: "clock.arrow.circlepath", text: T("paywall.b.background") + "\n" + T("paywall.b.background.sub")),
+            PaywallBenefit(systemImage: "clock.arrow.circlepath", text: T("paywall.b.background")),
             PaywallBenefit(systemImage: "tag", text: T("paywall.b.unlimited"),
                            freeValue: "\(PriceRules.freeWatches)", premiumValue: T("paywall.nolimit")),
-            PaywallBenefit(systemImage: "camera", text: T("paywall.b.photos"), freeValue: "\(freePhotos)", premiumValue: T("paywall.nolimit"))
+            PaywallBenefit(systemImage: "camera", text: T("paywall.b.photos") + "\n" + T("paywall.b.photos.sub"), freeValue: "\(freePhotos)", premiumValue: T("paywall.nolimit"))
         ],
         symbol: "tag",
         freeNote: T("paywall.always")
     ) }
-
-    /// Keine Fragen: Worauf jemand wartet, ändert in der App nichts.
-    static let fragen: [OnboardingQuestion] = []
 
     /// Beispiel-Ergebnis, solange der Proxy nicht eingerichtet ist (Demo-Modus, Bildschirmfotos).
     static let demoResult: Data? = """

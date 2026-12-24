@@ -10,6 +10,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var phase
     @Query private var watches: [Watch]
     @State private var nav = AppNav()
+    @Environment(\.rand) private var rand
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
 
     private var activeCount: Int { watches.filter { !$0.archived && !$0.isPurchased }.count }
@@ -27,9 +28,10 @@ struct RootView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 66) }
             bar
         }
+        // Eingabefenster schieben die Leiste nicht hoch.
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .opacity(ShotDemo.openAdd && !nav.addSeen ? 0 : 1)
         .background(Palette.paper)
         .preferredColorScheme(appearance == 1 ? .light : appearance == 2 ? .dark : nil)
@@ -46,7 +48,8 @@ struct RootView: View {
                     try? await Task.sleep(for: .milliseconds(700))
                     for _ in 0..<8 where !nav.addSeen {
                         nav.showAdd = true
-                        try? await Task.sleep(for: .milliseconds(1200))
+                        // Auf langsamen Macs braucht das Blatt länger.
+                        try? await Task.sleep(for: .milliseconds(4000))
                         guard !nav.addSeen else { break }
                         nav.showAdd = false
                         try? await Task.sleep(for: .milliseconds(300))
@@ -62,7 +65,7 @@ struct RootView: View {
         }
     }
 
-    /// Flache Leiste: Haarlinie oben, Beschriftung immer sichtbar, Plus 48 × 48 pt mit Radius 14.
+    /// Flache Leiste: Haarlinie oben, Beschriftung immer sichtbar, Plus 48 × 48 pt mit Radius 14. 84 über dem Bildrand, klein 62.
     private var bar: some View {
         HStack(spacing: 0) {
             tab(.watch, "tab.watch", badge: reachedCount)
@@ -82,6 +85,7 @@ struct RootView: View {
         }
         .padding(.horizontal, 6)
         .padding(.top, 8)
+        .frame(height: rand.leiste, alignment: .top)
         .background(Palette.paper.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
     }
@@ -130,6 +134,8 @@ struct RootView: View {
 
     private func refresh() {
         UserDefaults.standard.set(core.purchases.hasAccess, forKey: Prefs.backgroundKey)
+        // Bildschirmfotos zeigen Beispiele, dahinter steht kein Shop.
+        guard !ShotDemo.isShot else { return }
         let list = watches
         Task {
             await takeShared()

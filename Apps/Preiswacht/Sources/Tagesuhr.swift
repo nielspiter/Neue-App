@@ -16,7 +16,7 @@ final class Tagesuhr {
         UIApplication.significantTimeChangeNotification, UIApplication.didBecomeActiveNotification
     ]
 
-    init(zentrale: NotificationCenter = .default, lies: @escaping () -> Date = { Date() }) {
+    init(zentrale: NotificationCenter = .default, lies: @escaping () -> Date = { ShotDemo.uhr ?? Date() }) {
         self.zentrale = zentrale
         self.lies = lies
         jetzt = lies()

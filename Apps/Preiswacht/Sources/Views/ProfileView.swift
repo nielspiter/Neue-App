@@ -10,6 +10,10 @@ struct ProfileView: View {
     @AppStorage(AppLang.key) private var language = ""
     @AppStorage(Prefs.alarmsKey) private var alarms = true
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
+    @Environment(CoreServices.self) private var core
+    @Environment(\.rand) private var rand
+    @State private var zeigtDatenblatt = false
+    var mass = Mass()
 
     /// Ersparnis je Währung; verschiedene Währungen werden nie zusammengezählt.
     struct Saved: Identifiable, Equatable {
@@ -29,71 +33,89 @@ struct ProfileView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    savedHeader
-                    IchAbo()
-                    IchTeil(T("me.settings")) {
-                        IchZeile(T("settings.alarms")) { Toggle(T("settings.alarms"), isOn: $alarms).labelsHidden() }
-                            .onChange(of: alarms) { _, on in
-                                Task {
-                                    if on { _ = await Reminders.requestPermission() }
-                                    await WatchService.planDeadlines(watches)
-                                }
-                            }
-                        IchAuswahl(T("settings.language"), wahl: $language, werte: [""] + AppLang.codes) {
-                            $0.isEmpty ? T("settings.language.system") : AppLang.nativeName($0)
-                        }
-                        IchAuswahl(T("settings.appearance"), wahl: $appearance, werte: [0, 1, 2]) {
-                            T(["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"][$0])
-                        }
+            ScrollViewReader { scroll in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Titel(T("tab.me"))
+                        gespart
+                        IchAbo().padding(.top, 12)
+                        einstellungen.padding(.top, 24)
+                        daten.padding(.top, 24)
+                        IchAllgemein(fuss: T("detail.disclaimer"), mitFotoDienst: true, onAllesLoeschen: deleteAll).padding(.top, 24)
                     }
-                    IchTeil(T("me.data"), obenLinie: false) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            sheetLine(T("sheet.local.title"), T("me.sheet.local"))
-                            sheetLine(T("sheet.out.title"), T("me.sheet.out"))
-                            sheetLine(T("sheet.never.title"), T("me.sheet.never"))
-                        }
-                        .padding(.bottom, 12)
-                        .accessibilityElement(children: .combine)
-                        GaugeRule()
-                        NavigationLink { DataSheetView() } label: { IchPfeilZeile(titel: T("me.datasheet")) }.buttonStyle(.plain)
-                    }
-                    IchAllgemein(fuss: T("detail.disclaimer"), mitFotoDienst: true, onAllesLoeschen: deleteAll)
+                    .padding(.top, rand.titel).padding(.horizontal, 20).padding(.bottom, 16)
                 }
-                .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 24)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .task {
+                    guard ShotDemo.scrolled else { return }
+                    try? await Task.sleep(for: .milliseconds(900))
+                    scroll.scrollTo("datenblatt", anchor: .top)
+                }
             }
             .tint(Palette.accent)
-            .background(Palette.paper)
+            .ueberLeiste()
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $zeigtDatenblatt) { DataSheetView() }
+            .task {
+                guard ShotDemo.sheet == "datenblatt" else { return }
+                try? await Task.sleep(for: .milliseconds(700))
+                zeigtDatenblatt = true
+            }
         }
     }
 
-    /// Kopf: „Gespart“ groß, sobald es etwas zu zeigen gibt; sonst nur der Titel.
-    /// Gespart = erster gemessener Preis minus Kaufpreis, nur bei gekauften Wachen, die billiger als am Anfang gekauft wurden.
-    private var savedHeader: some View {
+    /// Sobald es etwas zu zeigen gibt: erster gemessener Preis minus Kaufpreis, nur bei Käufen, die billiger waren als am Anfang.
+    @ViewBuilder private var gespart: some View {
         let saved = Self.saved(watches)
-        return VStack(alignment: .leading, spacing: 6) {
-            ScreenTitle(T("tab.me"))
-            if !saved.isEmpty {
-                Text(T("me.saved")).font(Typo.label).foregroundStyle(Palette.muted).padding(.top, 8)
-                ForEach(saved) { s in
-                    let text = s.amount.money(s.currency)
-                    Text(text)
-                        .font(Typo.price(saved.count == 1 ? 56 : 34, .bold, .largeTitle)).foregroundStyle(Palette.down)
-                        .minimumScaleFactor(0.5).lineLimit(1)
-                        .numberEdge(text, size: saved.count == 1 ? 56 : 34)
+        if !saved.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("me.saved")).schrift(.neben).foregroundStyle(Palette.muted)
+                ForEach(saved) { BigPrice($0.amount.money($0.currency)) }
+                Text(T("me.saved.hint")).schrift(.klein).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.top, 12)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private var einstellungen: some View {
+        IchTeil(T("me.settings")) {
+            // Ohne Plus prüft die App nur beim Öffnen; dass Mitteilungen sonst nicht kommen, steht hier dabei.
+            Zeile(titel: T("settings.alarms"), zusatz: core.purchases.hasAccess ? nil : T("settings.alarms.plus"), daneben: true) {
+                Toggle(T("settings.alarms"), isOn: $alarms).labelsHidden()
+            }
+            .onChange(of: alarms) { _, on in
+                Task {
+                    if on { _ = await Reminders.requestPermission() }
+                    await WatchService.planDeadlines(watches)
                 }
-                Text(T("me.saved.hint")).font(Typo.text(13, .medium)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+            }
+            IchAuswahl(T("settings.language"), wahl: $language, werte: [""] + AppLang.codes) {
+                $0.isEmpty ? T("settings.language.system") : AppLang.nativeName($0)
+            }
+            IchAuswahl(T("settings.appearance"), wahl: $appearance, werte: [0, 1, 2]) {
+                T(["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"][$0])
             }
         }
-        .accessibilityElement(children: .combine)
+    }
+
+    private var daten: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("me.data")).schrift(.text, .semibold).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 4) {
+                sheetLine(T("sheet.local.title"), T("me.sheet.local"))
+                sheetLine(T("sheet.out.title"), T("me.sheet.out"))
+                sheetLine(T("sheet.never.title"), T("me.sheet.never"))
+            }
+            .padding(.top, 8).padding(.bottom, 12)
+            .accessibilityElement(children: .combine)
+            Button { zeigtDatenblatt = true } label: { IchPfeilZeile(titel: T("me.datasheet")) }.buttonStyle(.plain).id("datenblatt")
+            GaugeRule()
+        }
     }
 
     private func sheetLine(_ title: String, _ text: String) -> some View {
-        (Text(title + ": ").font(Typo.text(15, .medium)).foregroundStyle(Palette.ink) + Text(text).font(Typo.text(15)).foregroundStyle(Palette.muted))
+        (Text(title + ": ").font(.custom(Typo.face(.medium), fixedSize: mass.size(.neben))).foregroundStyle(Palette.ink) + Text(text).foregroundStyle(Palette.muted))
+            .schrift(.neben)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -120,27 +142,21 @@ struct ProfileView: View {
     }
 }
 
-/// Datenblatt: was auf dem iPhone gespeichert wird und was wann hinausgeht (SOLL.md 4).
+/// Datenblatt: was auf dem iPhone gespeichert wird und was wann hinausgeht.
 struct DataSheetView: View {
     var body: some View {
-        List {
-            Section(T("sheet.local.title")) {
-                row("iphone", T("sheet.local.1"))
-                row("bell", T("sheet.local.2"))
-            }
-            Section(T("sheet.out.title")) {
-                row("camera", T("sheet.out.1"))
-                row("safari", T("sheet.out.2"))
-            }
-            Section(T("sheet.never.title")) {
-                row("person.crop.circle.badge.xmark", T("sheet.never.1"))
-                row("megaphone", T("sheet.never.2"))
-            }
-        }
-        .navigationTitle(T("me.datasheet"))
+        Unterseite(titel: T("me.datasheet")) {
+            teil(T("sheet.local.title"), [T("sheet.local.1"), T("sheet.local.2")])
+            teil(T("sheet.out.title"), [T("sheet.out.1"), T("sheet.out.2")])
+            teil(T("sheet.never.title"), [T("sheet.never.1"), T("sheet.never.2")])
+        } fuss: { EmptyView() }
     }
 
-    private func row(_ symbol: String, _ text: String) -> some View {
-        Label { Text(text).font(.subheadline) } icon: { Image(systemName: symbol).foregroundStyle(Palette.accent) }
+    private func teil(_ kopf: String, _ saetze: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(kopf).schrift(.text, .semibold).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+            ForEach(saetze, id: \.self) { Text($0).schrift(.neben).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true) }
+        }
+        .padding(.top, 24)
     }
 }

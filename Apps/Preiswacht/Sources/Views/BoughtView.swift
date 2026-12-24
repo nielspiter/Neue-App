@@ -1,86 +1,108 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import PhotoCore
 
-/// „Gekauft“ = Nachkauf-Wache (P6): bezahlter Preis gegen heutigen Preis, Tage bis Fristende, Kassenbon-Kante.
+/// „Gekauft“: oben groß der Kauf, bei dem Geld zurückzuholen ist, darunter die anderen als Zeilen.
 struct BoughtView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.jetzt) private var now
+    @Environment(\.rand) private var rand
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Watch.createdAt, order: .reverse) private var all: [Watch]
     @State private var showAdd = false
+    @State private var path: [UUID] = []
 
-    private var bought: [Watch] {
-        all.filter { $0.isPurchased && !$0.archived }.sorted { ($0.deadlineDay() ?? .distantFuture) < ($1.deadlineDay() ?? .distantFuture) }
-    }
+    private var bought: [Watch] { Claim.sortiert(all.filter { $0.isPurchased && !$0.archived }, now: now) }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    // Bei sehr großer Schrift zählt, dass der Knopf ohne Rollen da ist; der Reiter unten sagt, wo man ist.
-                    if !typeSize.isAccessibilitySize || bought.isEmpty { ScreenTitle(T("tab.bought")) }
-                    if bought.isEmpty { empty } else { list }
-                }
-                .padding(.top, 4)
-                .padding(.horizontal, 20)
+        NavigationStack(path: $path) {
+            Group {
+                if let erster = bought.first { liste(erster) } else { empty }
             }
-            .background(Palette.paper)
+            .ueberLeiste()
             .navigationDestination(for: UUID.self) { id in
                 if let w = all.first(where: { $0.uuid == id }) { WatchDetailView(watch: w) }
             }
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $showAdd) { AddPurchaseSheet() }
+            .sheet(isPresented: $showAdd) { BoughtSheet(watch: nil) }
+            .task { await oeffneFuersFoto() }
         }
     }
 
-    private var list: some View {
-        VStack(alignment: .leading, spacing: 40) {
-            ForEach(bought) { w in
-                ReceiptCard(watch: w, now: now, alone: bought.count == 1)
-                    .contextMenu {
-                        Button { w.archived = true; saveAndReplan() } label: { Label(T("bought.done"), systemImage: "checkmark") }
-                        Button(role: .destructive) { context.delete(w); saveAndReplan() } label: { Label(T("action.delete"), systemImage: "trash") }
-                    }
+    private func liste(_ erster: Watch) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Titel(Claim.titel(erster, now: now))
+                Pruefzeile(watches: bought).padding(.top, 4)
+                KaufKarte(watch: erster, now: now, mehrere: bought.count > 1) { erledigt(erster) }
+                    .contextMenu { menu(erster) }
+                if bought.count > 1 { andere.padding(.top, 16) }
+                TextKnopf(title: T("bought.add")) { showAdd = true }
+                    .padding(.top, bought.count > 1 || Claim.zeigtVerlauf(erster, now: now) ? 0 : 8)
+                    .accessibilityIdentifier("addPurchase")
             }
-            Button { showAdd = true } label: {
-                Text(T("bought.add")).font(Typo.text(17, .medium)).foregroundStyle(Palette.accent)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .padding(.top, -24)
-            .accessibilityIdentifier("addPurchase")
+            .padding(.top, rand.titel).padding(.horizontal, 20).padding(.bottom, 16)
         }
-        .padding(.top, 20).padding(.bottom, 24)
     }
 
-    /// Noch kein Kauf: was die Seite tut, als Bild, Frage und ein Knopf.
-    private var empty: some View {
+    private var andere: some View {
         VStack(alignment: .leading, spacing: 0) {
-            EmptyBought()
-            Text(T("bought.empty.title")).font(Typo.head(28, .title)).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .accessibilityAddTraits(.isHeader)
-            Text(T("bought.empty")).font(Typo.text(17)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .padding(.top, 12)
-            BlockButton(title: T("bought.add")) { showAdd = true }
-                .padding(.top, 24)
-                .accessibilityIdentifier("addPurchase")
+            ForEach(bought.dropFirst()) { w in
+                NavigationLink(value: w.uuid) { KaufZeile(watch: w, now: now) }
+                    .buttonStyle(.plain)
+                    .contextMenu { menu(w) }
+            }
+            GaugeRule()
         }
-        .padding(.top, 24).padding(.bottom, 24)
+    }
+
+    @ViewBuilder private func menu(_ w: Watch) -> some View {
+        Button { erledigt(w) } label: { Label(T("bought.done"), systemImage: "checkmark") }
+        Button(role: .destructive) { context.delete(w); saveAndReplan() } label: { Label(T("action.delete"), systemImage: "trash") }
+    }
+
+    /// Noch kein Kauf: was die Seite tut, als Frage, Satz, Bild und ein Knopf.
+    private var empty: some View {
+        ViewThatFits(in: .vertical) {
+            leer(mindest: 90)
+            ScrollView { leer(mindest: 160) }
+        }
+    }
+
+    private func leer(mindest: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Titel(T("bought.empty.title"))
+            Text(T("bought.empty")).schrift(.text).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+            EmptyBought().frame(minHeight: mindest, idealHeight: mindest, maxHeight: 240)
+                .padding(.top, 24).padding(.bottom, 32)
+                .frame(maxHeight: .infinity)
+            BlockButton(title: T("bought.add")) { showAdd = true }.accessibilityIdentifier("addPurchase")
+        }
+        .padding(.top, rand.titel).padding(.horizontal, 20).padding(.bottom, 16)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+
+    private func erledigt(_ w: Watch) {
+        w.archived = true
+        saveAndReplan()
     }
 
     private func saveAndReplan() {
         try? context.save()
         Task { await WatchService.replanDeadlines(context) }
     }
+
+    /// Nur für Bildschirmfotos.
+    private func oeffneFuersFoto() async {
+        guard ShotDemo.sheet == "kauf" || ShotDemo.detail != nil else { return }
+        try? await Task.sleep(for: .milliseconds(900))
+        if ShotDemo.sheet == "kauf" { showAdd = true } else if path.isEmpty, let w = bought.first { path = [w.uuid] }
+    }
 }
 
-/// Rechnet aus, ob sich Nachfragen lohnt.
+/// Was ein Kauf noch wert ist: Ersparnis, Frist, Reihenfolge und die Sätze dazu.
 enum Claim {
     static func saving(_ w: Watch) -> Double? {
         guard let paid = w.purchasePrice, let now = w.current, now < paid - 0.004 else { return nil }
@@ -92,24 +114,65 @@ enum Claim {
         return PriceRules.daysLeft(until: d, now: now) < 0
     }
 
-    /// Steht bei jedem Kauf unter dem Namen: die Tage, die noch bleiben. Nach der Frist nichts, das sagt dann das Bild.
+    /// Billiger geworden und die Frist läuft noch.
+    static func lohnt(_ w: Watch, now: Date) -> Bool { !expired(w, now: now) && saving(w) != nil }
+
+    /// Mit Erstattung zuerst, dann nach Frist, abgelaufene zuletzt.
+    static func sortiert(_ watches: [Watch], now: Date) -> [Watch] {
+        func rang(_ w: Watch) -> Int { expired(w, now: now) ? 2 : saving(w) != nil ? 0 : 1 }
+        return watches.sorted { a, b in
+            let ra = rang(a), rb = rang(b)
+            return ra == rb ? (a.deadlineDay() ?? .distantFuture) < (b.deadlineDay() ?? .distantFuture) : ra < rb
+        }
+    }
+
+    static func titel(_ w: Watch, now: Date) -> String {
+        expired(w, now: now) ? T("bought.expired") + "." : T(saving(w) != nil ? "bought.title.cheaper" : "bought.title.same")
+    }
+
+    static func bezahlt(_ w: Watch) -> String { T("bought.paidShort", (w.purchasePrice ?? w.current ?? 0).money(w.currency)) }
+
+    /// Der heutige Preis ist bekannt: aus dem Shop oder seit dem Kauf eingetragen. Sonst stünde nur der bezahlte noch einmal da.
+    static func kenntHeute(_ w: Watch) -> Bool {
+        w.links.contains { $0.readAt != nil } || w.marks.contains { $0.date > (w.purchasedAt ?? .distantPast) }
+    }
+
+    /// Die große Zahl: was es zurückzuholen gibt, sonst der heutige Preis, nach der Frist der bezahlte.
+    static func betrag(_ w: Watch, now: Date) -> String {
+        if expired(w, now: now) { return bezahlt(w) }
+        if let saving = saving(w) { return T("bought.claimable", saving.money(w.currency)) }
+        guard kenntHeute(w), let current = w.current else { return bezahlt(w) }
+        return T("bought.nowShort", current.money(w.currency))
+    }
+
+    /// Steht der bezahlte Preis schon groß darüber, braucht ihn das Bild nicht noch einmal.
+    static func nenntBezahlt(_ w: Watch, now: Date) -> Bool { betrag(w, now: now) == bezahlt(w) }
+
+    /// Unter dem Bild die letzten Messungen, solange nichts zurückzuholen ist.
+    static func zeigtVerlauf(_ w: Watch, now: Date) -> Bool { !expired(w, now: now) && saving(w) == nil && !w.marks.isEmpty }
+
+    /// Die Tage, die noch bleiben. Nach der Frist nichts, das sagt dann der Titel.
     static func remaining(_ w: Watch, now: Date) -> String? {
         guard let d = w.deadlineDay(), !expired(w, now: now) else { return nil }
         return daysText(d, now: now)
     }
 
-    /// „Rückgabe bis Fr., 1. Jan.“, umbrochen wird nur vor dem Datum. Nach der Frist nichts.
+    /// „Rückgabe bis Fr. 1. Jan.“, umbrochen wird nur vor dem Datum. Nach der Frist nichts.
     static func returnUntil(_ w: Watch, now: Date) -> String? {
         guard let d = w.deadlineDay(), !expired(w, now: now) else { return nil }
-        return T("bought.returnUntil", d.shortDay.replacingOccurrences(of: " ", with: "\u{00A0}"))
+        return returnUntil(d)
+    }
+
+    static func returnUntil(_ deadline: Date) -> String {
+        T("bought.returnUntil", deadline.shortDay.replacingOccurrences(of: " ", with: "\u{00A0}"))
     }
 
     /// Ein Kauf in einem Satz zum Vorlesen.
     static func spoken(_ w: Watch, now: Date) -> String {
         let paid = w.purchasePrice ?? w.current ?? 0
-        var parts = [w.title, T("bought.paidShort", paid.shortMoney(w.currency))]
-        if let price = w.current, abs(price - paid) > 0.004 { parts.append(T("bought.nowShort", price.shortMoney(w.currency))) }
-        if !expired(w, now: now), let saving = saving(w) { parts.append(T("bought.claimable", saving.shortMoney(w.currency))) }
+        var parts = [w.name, bezahlt(w)]
+        if let price = w.current, abs(price - paid) > 0.004 { parts.append(T("bought.nowShort", price.money(w.currency))) }
+        if lohnt(w, now: now), let saving = saving(w) { parts.append(T("bought.claimable", saving.money(w.currency))) }
         if let d = w.deadlineDay() {
             parts.append(daysText(d, now: now))
             if !expired(w, now: now) { parts.append(T("bought.until", d.spokenDay)) }
@@ -130,7 +193,7 @@ enum Claim {
     }
 }
 
-/// Großer echter Knopf „Zurückholen“: öffnet die Shop-Seite (Text liegt dann in der Zwischenablage) oder teilt den Text.
+/// „Erstattung anfragen“: öffnet die Shop-Seite (Text liegt dann in der Zwischenablage) oder teilt den Text.
 struct ClaimButton: View {
     let watch: Watch
     @Environment(\.openURL) private var openURL
@@ -151,198 +214,294 @@ struct ClaimButton: View {
     }
 }
 
-/// Ein Kauf: Name, das Bild mit Klammer und Frist, genau ein Knopf und was er tut.
-struct ReceiptCard: View {
+/// Was der Knopf tut und wer entscheidet.
+struct ClaimHint: View {
+    let watch: Watch
+
+    var body: some View {
+        Text(T(watch.url == nil ? "bought.claim.share" : "bought.claim.copied")).schrift(.klein).foregroundStyle(Palette.muted)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Betrag und Frist, gleich in der Liste und auf der Seite des Kaufs.
+struct KaufBetrag: View {
     let watch: Watch
     let now: Date
-    /// Der einzige Kauf bekommt eine höhere Treppe.
-    var alone = false
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    private var big: Bool { typeSize.isAccessibilitySize }
-    private var saving: Double? { Claim.expired(watch, now: now) ? nil : Claim.saving(watch) }
-    private var height: CGFloat { saving == nil ? 200 : alone ? 270 : 260 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if big { bigPart } else { normalPart }
-        }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-    }
-
-    /// Früh und spät derselbe Leseweg: Name, Resttage, Betrag, Bild, Knopf.
-    @ViewBuilder private var normalPart: some View {
-        link {
-            VStack(alignment: .leading, spacing: 0) {
-                name(.semibold)
-                Remaining(watch: watch, now: now)
-                if saving != nil { claimable.padding(.top, 12) }
-                otherCurrency
-                BoughtStairs(watch: watch, now: now).frame(height: height).padding(.top, 16)
-            }
-        }
-        if saving != nil {
-            ClaimButton(watch: watch).padding(.top, 16)
-            hint.padding(.top, 12)
-        }
-    }
-
-    /// Sehr große Schrift: Betrag, Name, Frist, Knopf auf der ersten Seite, Einzelheiten danach.
-    @ViewBuilder private var bigPart: some View {
-        link {
-            VStack(alignment: .leading, spacing: 4) {
-                claimable
-                name(.regular)
-                if let d = watch.deadlineDay() {
-                    Text(Claim.daysText(d, now: now)).font(Typo.text(17))
-                        .foregroundStyle(Claim.expired(watch, now: now) ? Palette.muted : Palette.markInk)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                otherCurrency
-            }
-        }
-        if saving != nil { ClaimButton(watch: watch).padding(.top, 16) }
-        VStack(alignment: .leading, spacing: 0) {
-            Text(T("bought.paidShort", (watch.purchasePrice ?? 0).shortMoney(watch.currency)))
-            if let price = watch.current, price != watch.purchasePrice { Text(T("bought.nowShort", price.shortMoney(watch.currency))) }
-            // Unter der Leiste ist im Bild Platz für zwei Daten; hier steht stattdessen gleich das Ende der Frist als Text.
-            BoughtStairs(watch: watch, now: now, silent: true).frame(height: saving == nil ? 200 : 264).padding(.bottom, -36)
-            if let text = Claim.returnUntil(watch, now: now) { Text(text).fixedSize(horizontal: false, vertical: true) }
-        }
-        .font(Typo.text(17)).foregroundStyle(Palette.ink)
-        .padding(.top, 20)
-        .accessibilityHidden(true)
-        if saving != nil { hint.padding(.top, 12) }
-    }
-
-    private func link<Label: View>(@ViewBuilder _ label: () -> Label) -> some View {
-        NavigationLink(value: watch.uuid) {
-            label().frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Claim.spoken(watch, now: now))
-        }
-        .buttonStyle(.plain)
-    }
-
-    /// Resttage, Betrag und Bild für die Seite eines Kaufs, gleich wie unter „Gekauft“.
-    struct Picture: View {
-        let watch: Watch
-        let now: Date
-
-        var body: some View {
-            let saving = Claim.expired(watch, now: now) ? nil : Claim.saving(watch)
-            VStack(alignment: .leading, spacing: 0) {
-                Remaining(watch: watch, now: now)
-                if let saving { Amount(text: T("bought.claimable", saving.shortMoney(watch.currency))).padding(.top, 12) }
-                BoughtStairs(watch: watch, now: now).frame(height: saving == nil ? 200 : 270).padding(.top, 16)
-            }
-        }
-    }
-
-    /// „Noch 8 Tage“.
-    private struct Remaining: View {
-        let watch: Watch
-        let now: Date
-
-        var body: some View {
+            BigAmount(Claim.betrag(watch, now: now))
             if let text = Claim.remaining(watch, now: now) {
-                Text(text).font(Typo.text(22, .semibold, .title2)).foregroundStyle(Palette.markInk)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(text).schrift(.text, .semibold).foregroundStyle(Palette.markInk).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
+            }
+            if let code = watch.suggestedCurrency {
+                Text(T("status.currency", code)).schrift(.neben).foregroundStyle(Palette.up).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
+}
 
-    /// „30 € zurückholen“ als größte Zahl. Einzeilig; nur bei sehr großer Schrift darf sie umbrechen.
-    private struct Amount: View {
-        let text: String
-        @Environment(\.dynamicTypeSize) private var typeSize
+/// Das Bild mit Klammer und Frist; bei sehr großer Schrift stehen Preise und Datum als Text darüber und darunter.
+struct KaufBild: View {
+    let watch: Watch
+    let now: Date
+    let hoch: CGFloat
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-        var body: some View {
-            let big = typeSize.isAccessibilitySize
-            Text(text).font(.custom(Typo.face(big ? .semibold : .light), fixedSize: 40).monospacedDigit()).tracking(-0.8)
-                .foregroundStyle(Palette.ink)
-                .lineLimit(big ? nil : 1).minimumScaleFactor(big ? 1 : 0.6)
-                .fixedSize(horizontal: false, vertical: true)
-                // Dieselbe Kante wie der Text darüber.
-                .padding(.leading, -(text.first.flatMap { NumberEdge.bearing[$0] } ?? 0) / 1000 * 40)
-        }
-    }
-
-    private func name(_ weight: Font.Weight) -> some View {
-        Text(watch.title).font(Typo.text(17, weight, .headline)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-    }
-
-    @ViewBuilder private var claimable: some View {
-        if let saving { Amount(text: T("bought.claimable", saving.shortMoney(watch.currency))) }
-    }
-
-    private var hint: some View {
-        Text(T(watch.url == nil ? "bought.claim.share" : "bought.claim.copied")).font(Typo.label).foregroundStyle(Palette.muted)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    @ViewBuilder private var otherCurrency: some View {
-        if let code = watch.suggestedCurrency {
-            Text(T("status.currency", code)).font(Typo.text(15, .medium)).foregroundStyle(Palette.up)
-                .fixedSize(horizontal: false, vertical: true)
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(Claim.bezahlt(watch))
+                if let price = watch.current, abs(price - (watch.purchasePrice ?? price)) > 0.004 { Text(T("bought.nowShort", price.money(watch.currency))) }
+                BoughtStairs(watch: watch, now: now, silent: true).frame(height: 124).padding(.top, 16)
+                if let text = Claim.returnUntil(watch, now: now) { Text(text).fixedSize(horizontal: false, vertical: true).padding(.top, 16) }
+            }
+            .schrift(.text).foregroundStyle(Palette.ink)
+            .padding(.top, 16)
+            .accessibilityHidden(true)
+        } else {
+            BoughtStairs(watch: watch, now: now).frame(height: hoch).padding(.top, 16)
         }
     }
 }
 
-/// Einen Kauf eintragen, der vorher nicht bewacht wurde.
-struct AddPurchaseSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var context
-    @State private var title = ""
-    @State private var shop = ""
-    @State private var link = ""
-    @State private var price = ""
-    /// Vorgabe ist die Währung des iPhones, am Preis sichtbar und änderbar.
-    @State private var currency = Currencies.device
-    @State private var date = Date()
-    @State private var days = PriceRules.defaultDeadlineDays
+/// Der oberste Kauf: Name, Betrag, Frist, Bild und höchstens ein voller Knopf.
+struct KaufKarte: View {
+    let watch: Watch
+    let now: Date
+    let mehrere: Bool
+    let erledigt: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var ready: Bool { !title.trimmingCharacters(in: .whitespaces).isEmpty && PriceParser.number(price) != nil }
+    private var big: Bool { typeSize.isAccessibilitySize }
+
+    private var hoch: CGFloat {
+        if Claim.expired(watch, now: now) { return Screen.isSmall ? 196 : 300 }
+        if !Claim.lohnt(watch, now: now) { return Screen.isSmall ? 150 : 206 }
+        return Screen.isSmall ? 196 : mehrere ? 230 : 290
+    }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    ClearField(T("add.product"), text: $title)
-                    HStack(spacing: 12) {
-                        ClearField(T("bought.price"), text: $price).keyboardType(.decimalPad)
-                        CurrencyMenu(code: $currency)
-                    }
-                    ClearField(T("add.shop"), text: $shop)
-                    ClearField(T("add.linkOptional"), text: $link).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    DatePicker(T("bought.date"), selection: $date, in: ...Date(), displayedComponents: .date)
-                    Stepper(T("bought.days", days), value: $days, in: 1...365)
-                } footer: {
-                    Text(T("bought.hint")).font(Typo.text(13))
+        VStack(alignment: .leading, spacing: 0) {
+            NavigationLink(value: watch.uuid) {
+                VStack(alignment: .leading, spacing: 0) {
+                    PfeilName(watch.name)
+                    KaufBetrag(watch: watch, now: now).padding(.top, 4)
+                    // Bei sehr großer Schrift steht der Knopf vor dem Bild.
+                    if !big { KaufBild(watch: watch, now: now, hoch: hoch) }
                 }
+                .contentShape(Rectangle())
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Claim.spoken(watch, now: now))
             }
-            .navigationTitle(T("bought.add"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(T("action.save"), action: save).disabled(!ready) }
+            .buttonStyle(.plain)
+            .padding(.top, big ? 12 : 16)
+            if Claim.expired(watch, now: now) {
+                BlockButton(title: T("bought.done"), action: erledigt).padding(.top, 16).accessibilityIdentifier("archivePurchase")
+            } else if Claim.lohnt(watch, now: now) {
+                ClaimButton(watch: watch).padding(.top, 16)
             }
+            if big { KaufBild(watch: watch, now: now, hoch: hoch) }
+            if Claim.lohnt(watch, now: now) { ClaimHint(watch: watch).padding(.top, 8) }
+            if Claim.zeigtVerlauf(watch, now: now) { verlauf.padding(.top, 16) }
+        }
+    }
+
+    /// Die letzten höchstens drei echten Messungen, auch aus der Zeit vor dem Kauf. Alle stehen auf der Seite des Kaufs.
+    private var verlauf: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("detail.history")).schrift(.text, .semibold).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader).padding(.bottom, 10)
+            ForEach(Array(watch.sortedMarks.suffix(3).reversed())) { m in
+                MarkRow(mark: m, total: m.price, currency: watch.currency, now: now)
+            }
+            GaugeRule()
+        }
+    }
+}
+
+/// Ein weiterer Kauf als Zeile.
+struct KaufZeile: View {
+    let watch: Watch
+    let now: Date
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let big = typeSize.isAccessibilitySize, lohnt = Claim.lohnt(watch, now: now)
+        FlexRow(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                PfeilName(watch.name)
+                Text(Claim.bezahlt(watch)).schrift(.neben).foregroundStyle(Palette.muted)
+            }
+            VStack(alignment: big ? .leading : .trailing, spacing: 4) {
+                if lohnt || !Claim.nenntBezahlt(watch, now: now) {
+                    Text(Claim.betrag(watch, now: now)).schrift(.text, lohnt ? .semibold : .regular).foregroundStyle(Palette.ink)
+                }
+                Text(Claim.remaining(watch, now: now) ?? T("bought.expired")).schrift(.neben, .medium)
+                    .foregroundStyle(Claim.expired(watch, now: now) ? Palette.muted : Palette.markInk)
+            }
+            .fixedSize(horizontal: !big, vertical: false)
+        }
+        .padding(.vertical, 11)
+        .frame(minHeight: 72, alignment: .top)
+        .overlay(alignment: .top) { GaugeRule() }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Claim.spoken(watch, now: now))
+    }
+}
+
+/// Einen Kauf eintragen: aus einer Wache heraus oder neu (`watch == nil`).
+struct BoughtSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    @Environment(\.jetzt) private var now
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(AppNav.self) private var nav
+    let watch: Watch?
+    @State private var title = ""
+    @State private var shop = ""
+    @State private var adresse = ""
+    @State private var price: String
+    /// Zuletzt vorgeschlagener Preis: Steht etwas anderes im Feld, hat der Nutzer getippt, und das bleibt.
+    @State private var suggested: String
+    @State private var currency: String
+    /// `nil` = heute.
+    @State private var gewaehlt: Date?
+    @State private var kalender = false
+    @State private var days = PriceRules.defaultDeadlineDays
+    /// In welchem Shop gekauft: Nur dessen Preis zählt danach für die Erstattung.
+    @State private var link: UUID?
+    @FocusState private var tippt: Bool
+
+    init(watch: Watch?) {
+        self.watch = watch
+        let start = watch?.paidAtOpening ?? ""
+        _price = State(initialValue: start)
+        _suggested = State(initialValue: start)
+        _currency = State(initialValue: watch?.currency ?? Currencies.device)
+        _link = State(initialValue: watch?.currentLink?.id)
+    }
+
+    /// Neuer Vorschlag nach einem Shopwechsel. Was der Nutzer selbst getippt hat, bleibt.
+    static func price(typed: String, suggested: String, next: String) -> String { typed == suggested ? next : typed }
+
+    private var date: Date { gewaehlt ?? now }
+    private var chosen: ShopLink? { watch?.links.first { $0.id == link } }
+    private var ready: Bool { PriceParser.number(price) != nil && (watch != nil || !title.trimmingCharacters(in: .whitespaces).isEmpty) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                BlattKopf(T("bought.sheet.title"))
+                Text(T("bought.price")).schrift(.neben).foregroundStyle(Palette.muted).padding(.top, 16)
+                PreisFeld(titel: T("bought.price"), text: $price, currency: waehrung, fest: watch != nil, tippt: $tippt)
+                zeilen.padding(.top, 12)
+                frist
+                Text(T("bought.hint")).schrift(.neben).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+            }
+            .padding(.horizontal, 20).padding(.top, 20).padding(.bottom, 16)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            FormFuss { BlockButton(title: T("bought.sheet.save"), action: save).disabled(!ready).accessibilityIdentifier("savePurchase") }
+        }
+        .presentationBackground(Palette.sheet)
+        .onChange(of: link) { _, _ in
+            // Anderer Shop, anderer Preis, vielleicht andere Währung. Kommt nur vor, wenn der Nutzer wechselt.
+            let next = watch?.paidSuggestion(in: chosen) ?? ""
+            price = Self.price(typed: price, suggested: suggested, next: next)
+            suggested = next
+        }
+    }
+
+    /// Aus der Wache steht die Währung fest: die des gewählten Shops.
+    private var waehrung: Binding<String> {
+        Binding(get: { chosen?.currency ?? currency }, set: { currency = $0 })
+    }
+
+    private var zeilen: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if watch == nil {
+                Formzeile(T("add.product")) { Formfeld(titel: T("add.product"), text: $title, platz: T("bought.sheet.what")).accessibilityIdentifier("productField") }
+            }
+            Formzeile(T("bought.date")) {
+                Handlung(title: date.tagMitJahr, stil: .text) { withAnimation { kalender.toggle() } }
+                    .accessibilityLabel(T("bought.date")).accessibilityValue(date.tagMitJahr).accessibilityIdentifier("purchaseDate")
+            }
+            if kalender {
+                DatePicker(T("bought.date"), selection: Binding(get: { date }, set: { gewaehlt = $0 }), in: ...max(now, date), displayedComponents: .date)
+                    .datePickerStyle(.graphical).labelsHidden().tint(Palette.accent)
+            }
+            Formzeile(T("bought.period")) { fristWahl }
+            if let watch, watch.links.count > 1 {
+                Formzeile(T("add.shop")) { shopWahl(watch) }
+            } else if watch == nil {
+                Formzeile(T("add.shop")) { Formfeld(titel: T("add.shop"), text: $shop, platz: T("add.optional")) }
+                LinkZeile(link: $adresse)
+            }
+            GaugeRule()
+        }
+    }
+
+    private var fristWahl: some View {
+        let text = days == 1 ? T("bought.period.day") : T("bought.period.days", days)
+        return HStack(spacing: 14) {
+            Text(text).schrift(.text).foregroundStyle(Palette.ink).accessibilityHidden(true)
+            Stepper(value: $days, in: 1...365) { Text(T("bought.period")) }
+                .labelsHidden().fixedSize()
+                .accessibilityLabel(T("bought.period")).accessibilityValue(text)
+        }
+    }
+
+    private func shopWahl(_ watch: Watch) -> some View {
+        Menu {
+            Picker(T("add.shop"), selection: $link) {
+                ForEach(watch.rankedLinks) { Text($0.displayShop).tag(Optional($0.id)) }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(chosen?.displayShop ?? watch.displayShop).schrift(.text).lineLimit(1).truncationMode(.middle)
+                Doppelpfeil()
+            }
+            .foregroundStyle(Palette.accent).treffbar(11, 0)
+        }
+        .accessibilityLabel(T("add.shop"))
+        .accessibilityValue(chosen?.displayShop ?? "")
+    }
+
+    /// Rechnet beim Ändern mit und zeigt so den letzten Tag, der noch zählt.
+    @ViewBuilder private var frist: some View {
+        if let ende = Watch.deadline(from: date, days: days) {
+            Text(Claim.returnUntil(ende)).schrift(.text, .semibold).foregroundStyle(Palette.markInk)
+                .contentTransition(.numericText()).animation(.default, value: ende)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
         }
     }
 
     private func save() {
         guard let paid = PriceParser.number(price) else { return }
-        let w = Watch.purchase(title: title.trimmingCharacters(in: .whitespaces), shop: shop.trimmingCharacters(in: .whitespaces),
-                               link: link, paid: paid, currency: currency, date: date, days: days)
-        context.insert(w)
+        let kauf: Watch
+        if let watch {
+            WatchService.buy(watch, paid: paid, date: date, days: days, link: link)
+            kauf = watch
+        } else {
+            kauf = Watch.purchase(title: title.trimmingCharacters(in: .whitespaces), shop: shop.trimmingCharacters(in: .whitespaces),
+                                  link: adresse, paid: paid, currency: currency, date: date, days: days)
+            context.insert(kauf)
+        }
         try? context.save()
         Haptics.success()
         dismiss()
+        nav.tab = .bought
+        let neu = watch == nil
         Task {
+            // Ohne Erlaubnis keine Erinnerung an die Frist: hier fragen, dann sofort planen.
             _ = await Reminders.requestPermission()
             await WatchService.replanDeadlines(context)
-            if w.url != nil {
-                await WatchService.check(w)
+            if neu, kauf.url != nil {
+                await WatchService.check(kauf)
                 try? context.save()
             }
         }
