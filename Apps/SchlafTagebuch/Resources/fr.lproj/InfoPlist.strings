@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Tintono";
 "NSAlarmKitUsageDescription" = "Tintono règle votre réveil comme réveil système pour qu’il sonne même si l’app est fermée.";
+"NSCameraUsageDescription" = "L’appareil photo sert uniquement aux photos prises dans l’app.";

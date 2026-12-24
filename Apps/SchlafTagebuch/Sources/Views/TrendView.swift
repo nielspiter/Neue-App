@@ -66,6 +66,17 @@ struct BedSpan: Identifiable, Equatable {
         let early: [Double] = domain.upperBound - domain.lowerBound <= 16 ? [4] : []
         return early + thin
     }
+
+    /// Marken, die beschriftet werden: nur so viele, wie bei dieser Breite und Schrift nebeneinander passen. Mitternacht hat Vorrang.
+    static func labels(_ domain: ClosedRange<Double>, width: CGFloat, minGap: CGFloat) -> [Double] {
+        let perHour = width / CGFloat(domain.upperBound - domain.lowerBound)
+        var shown: [Double] = []
+        for tick in ticks(domain).sorted(by: { ($0 < 6 ? 1 : 0, $0) < ($1 < 6 ? 1 : 0, $1) })
+        where shown.allSatisfy({ CGFloat(abs($0 - tick)) * perHour >= minGap }) {
+            shown.append(tick)
+        }
+        return shown.sorted()
+    }
 }
 
 /// Verlauf: mittlere Zeit im Bett groß, Bettzeiten je Nacht als Balken auf einer gemeinsamen Zeitachse, darunter
@@ -165,7 +176,9 @@ struct TrendView: View {
     }
 
     private var rangeTabs: some View {
-        HStack(spacing: 8) {
+        // Sehr große Schrift: untereinander, damit kein Wort gequetscht wird.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
             ForEach(Range.allCases) { item in
                 let on = range == item
                 Button { range = item } label: {
@@ -267,6 +280,8 @@ struct SpanChart: View {
     private var valueWidth: CGFloat { big ? 104 : 64 }
     private var rowHeight: CGFloat { big ? 44 : (dense ? 22 : 32) }
     private var barHeight: CGFloat { dense ? 10 : 14 }
+    /// Platz, den eine zweistellige Uhrzeit braucht; wächst mit der Schrift.
+    @ScaledMetric(relativeTo: .footnote) private var labelGap: CGFloat = 20
 
     /// Stunde auf der Achse als Punkt von links.
     private func place(_ hour: Double, in domain: ClosedRange<Double>, width: CGFloat) -> CGFloat {
@@ -279,7 +294,7 @@ struct SpanChart: View {
             HStack(spacing: 8) {
                 Color.clear.frame(width: labelWidth, height: 1)
                 GeometryReader { proxy in
-                    ForEach(BedSpan.ticks(domain), id: \.self) { tick in
+                    ForEach(BedSpan.labels(domain, width: proxy.size.width, minGap: labelGap), id: \.self) { tick in
                         Text("\((Int(tick) + 18) % 24)")
                             .font(Typo.text(13)).monospacedDigit().foregroundStyle(Palette.muted)
                             .fixedSize()

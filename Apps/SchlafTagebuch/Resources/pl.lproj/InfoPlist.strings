@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Tintono";
 "NSAlarmKitUsageDescription" = "Tintono ustawia budzik jako budzik systemowy, aby zadzwonił także przy zamkniętej aplikacji.";
+"NSCameraUsageDescription" = "Aparat służy tylko do zdjęć robionych w aplikacji.";

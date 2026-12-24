@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Tintono";
 "NSAlarmKitUsageDescription" = "Tintono imposta la sveglia come sveglia di sistema, così suona anche ad app chiusa.";
+"NSCameraUsageDescription" = "La fotocamera serve solo per le foto scattate nell’app.";

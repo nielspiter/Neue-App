@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Tintono";
 "NSAlarmKitUsageDescription" = "Tintono stellt Ihren Wecker zusätzlich als System-Wecker, damit er auch klingelt, wenn die App geschlossen ist.";
+"NSCameraUsageDescription" = "Die Kamera wird nur für Fotos verwendet, die in der App aufgenommen werden.";

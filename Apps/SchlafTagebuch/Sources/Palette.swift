@@ -141,7 +141,7 @@ extension View {
 }
 
 struct SoftEdge: View {
-    static let height: CGFloat = 28
+    static let height: CGFloat = 12
 
     var body: some View {
         LinearGradient(colors: [Palette.ground.opacity(0), Palette.ground], startPoint: .top, endPoint: .bottom)
