@@ -212,7 +212,7 @@
 "pay.privacy" = "Datenschutz";
 "pay.line.trial" = "Erste Abbuchung %1$@: %2$@ pro %3$@";
 "pay.line" = "%1$@ pro %2$@, jederzeit kündbar";
-"onb.price.trial" = "Kostenlos nutzbar. Plus ist freiwillig: %1$d Tage gratis, danach %2$@ pro %3$@.";
+"onb.price.trial" = "Kostenlos nutzbar. Plus ist freiwillig: %1$d Tage gratis, danach %2$@ pro %3$@.";
 "onb.price" = "Kostenlos nutzbar. Plus ist freiwillig: %1$@ pro %2$@.";
 "onb.price.none" = "Kostenlos nutzbar. Plus ist freiwillig.";
 "ich.plusActive" = "Plus ist aktiv";

@@ -293,6 +293,11 @@ struct FlightsView: View {
         .accessibilityIdentifier("nextFlight")
     }
 
+    /// Verspätet: „geplant 06:50“.
+    static func planned(_ f: Flight) -> String? {
+        f.departureDelayMinutes >= 15 ? T("detail.planned", f.scheduledDeparture.clock(in: f.originAirport?.timeZone)) : nil
+    }
+
     /// „OS 88 · 8 h 45 min · Ankunft 09:25 am Mi. 30. Dez.“
     static func details(_ f: Flight, connected: Bool) -> String {
         var parts = [f.displayNumber, Int(f.arrival.timeIntervalSince(f.departure) / 60).hoursMinutes]
@@ -302,7 +307,7 @@ struct FlightsView: View {
             let time = f.arrival.clock(in: b)
             parts.append(sameDay ? T("detail.arrival") + " " + time : T("flights.arrivalOn", time, f.arrival.shortDay(in: b)))
         }
-        if f.departureDelayMinutes >= 15 { parts.append("+" + f.departureDelayMinutes.hoursMinutes) }
+        if let planned = planned(f) { parts.append(planned) }
         return parts.joined(separator: "\u{00A0}· ")
     }
 
@@ -310,7 +315,7 @@ struct FlightsView: View {
     private func later(_ f: Flight) -> some View {
         let zone = f.originAirport?.timeZone
         let line = [f.departure.shortDay(in: zone), f.departure.clock(in: zone), f.displayNumber,
-                    f.departureDelayMinutes >= 15 ? "+" + f.departureDelayMinutes.hoursMinutes : "", f.isSample ? T("sample.tag") : ""]
+                    Self.planned(f) ?? "", f.isSample ? T("sample.tag") : ""]
         return NavigationLink(value: f.uuid) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(f.route).font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)

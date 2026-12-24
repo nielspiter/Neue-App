@@ -417,7 +417,7 @@ struct WidePass: View {
                 if big { line(from); line(to) } else {
                     HStack(alignment: .top, spacing: 8) { side(from, true); Spacer(minLength: 0); side(to, false) }
                 }
-                Text(note).font(Typo.label).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                Text(note).font(Typo.label).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, big ? 6 : 0)
             }
             .padding(.horizontal, 16).padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)

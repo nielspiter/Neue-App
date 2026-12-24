@@ -212,7 +212,7 @@
 "pay.privacy" = "Privacidade";
 "pay.line.trial" = "Primeira cobrança %1$@: %2$@ por %3$@";
 "pay.line" = "%1$@ por %2$@, cancelável a qualquer momento";
-"onb.price.trial" = "Utilização gratuita. O Plus é opcional: %1$d dias grátis, depois %2$@ por %3$@.";
+"onb.price.trial" = "Utilização gratuita. O Plus é opcional: %1$d dias grátis, depois %2$@ por %3$@.";
 "onb.price" = "Utilização gratuita. O Plus é opcional: %1$@ por %2$@.";
 "onb.price.none" = "Utilização gratuita. O Plus é opcional.";
 "ich.plusActive" = "O Plus está ativo";

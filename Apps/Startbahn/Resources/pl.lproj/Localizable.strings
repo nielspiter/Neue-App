@@ -212,7 +212,7 @@
 "pay.privacy" = "Prywatność";
 "pay.line.trial" = "Pierwsza opłata %1$@: %2$@ za %3$@";
 "pay.line" = "%1$@ za %2$@, rezygnacja w każdej chwili";
-"onb.price.trial" = "Podstawowa wersja jest bezpłatna. Plus jest opcjonalny: %1$d dni za darmo, potem %2$@ za %3$@.";
+"onb.price.trial" = "Podstawowa wersja jest bezpłatna. Plus jest opcjonalny: %1$d dni za darmo, potem %2$@ za %3$@.";
 "onb.price" = "Podstawowa wersja jest bezpłatna. Plus jest opcjonalny: %1$@ za %2$@.";
 "onb.price.none" = "Podstawowa wersja jest bezpłatna. Plus jest opcjonalny.";
 "ich.plusActive" = "Plus jest aktywne";
@@ -249,7 +249,7 @@
 "action.less" = "Mniej";
 "pay.perMonthValue" = "czyli %@ miesięcznie";
 "detail.duration" = "Czas lotu";
-"q.welcome.b1" = "Zeskanuj kartę, sprawdź przesiadkę i odszkodowanie.";
+"q.welcome.b1" = "Zeskanuj kartę, sprawdź przesiadkę i odszkodowanie.";
 "hero.today" = "Odlot dziś: %@";
 "hero.tomorrow" = "Odlot jutro: %@";
 "hero.from" = "Odlot: %@";

@@ -212,7 +212,7 @@
 "pay.privacy" = "Privacy";
 "pay.line.trial" = "Eerste afschrijving %1$@: %2$@ per %3$@";
 "pay.line" = "%1$@ per %2$@, op elk moment opzegbaar";
-"onb.price.trial" = "Gratis te gebruiken. Plus is optioneel: %1$d dagen gratis, daarna %2$@ per %3$@.";
+"onb.price.trial" = "Gratis te gebruiken. Plus is optioneel: %1$d dagen gratis, daarna %2$@ per %3$@.";
 "onb.price" = "Gratis te gebruiken. Plus is optioneel: %1$@ per %2$@.";
 "onb.price.none" = "Gratis te gebruiken. Plus is optioneel.";
 "ich.plusActive" = "Plus is actief";

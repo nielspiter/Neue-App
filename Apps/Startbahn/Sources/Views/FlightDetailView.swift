@@ -211,10 +211,10 @@ extension FlightEditView {
             Section(T("edit.mine")) {
                 Button(T("edit.route")) { draft = FlightDraft(flight: flight) }
                     .accessibilityIdentifier("editRoute")
-                ClearField(T("detail.seat"), text: $flight.seat).textInputAutocapitalization(.characters)
-                ClearField(T("detail.booking"), text: $flight.bookingCode).textInputAutocapitalization(.characters)
-                ClearField(T("detail.terminal"), text: $flight.terminal).textInputAutocapitalization(.characters)
-                ClearField(T("detail.gate"), text: $flight.gate).textInputAutocapitalization(.characters)
+                value(T("detail.seat"), $flight.seat)
+                value(T("detail.booking"), $flight.bookingCode)
+                value(T("detail.terminal"), $flight.terminal)
+                value(T("detail.gate"), $flight.gate)
                 ClearField(T("edit.notes"), text: $flight.notes, axis: .vertical)
             }
             Section {
@@ -266,6 +266,15 @@ extension FlightEditView {
         }
     }
 
+    /// Bezeichnung links, Eingabe rechts: Auch ein ausgefülltes Feld sagt, was es ist.
+    private func value(_ label: String, _ text: Binding<String>) -> some View {
+        LabeledContent(label) {
+            TextField(label, text: text, prompt: Text(verbatim: "–").foregroundStyle(Palette.ghost))
+                .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                .multilineTextAlignment(.trailing).foregroundStyle(Palette.ink)
+        }
+    }
+
     /// Verspätet sich der Abflug, steht das zuerst: Schalter an, neue Zeit wählen. Die geplanten Zeiten bleiben, wie sie sind.
     fileprivate var newDeparture: some View {
         Section {
@@ -289,8 +298,12 @@ struct OptionalTimeRow: View {
     var body: some View {
         Toggle(label, isOn: Binding(get: { date != nil }, set: { date = $0 ? fallback : nil }))
         if date != nil {
-            DatePicker(label, selection: Binding(get: { date ?? fallback }, set: { date = $0 }))
-                .environment(\.timeZone, zone ?? .current)
+            // Wie der Schalter darüber heißt, muss hier nicht noch einmal stehen.
+            HStack {
+                Spacer(minLength: 0)
+                DatePicker(label, selection: Binding(get: { date ?? fallback }, set: { date = $0 })).labelsHidden()
+                    .environment(\.timeZone, zone ?? .current)
+            }
         }
     }
 }

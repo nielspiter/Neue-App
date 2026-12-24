@@ -102,7 +102,12 @@ struct AddFlightView: View {
             var draft = FlightDraft(number: "OS 111", day: days[1])
             draft.from = "VIE"; draft.to = "FRA"; draft.depText = "06:50"; draft.arrText = "08:15"
             draft.leaveText = "04:20"; draft.boardingText = "06:10"; draft.seat = "14A"; draft.gate = "F 27"
-            current = draft
+            // Erst wenn die Seite steht: Ein Blatt, das schon beim Erscheinen aufgehen soll, verschluckt iOS manchmal.
+            let filled = draft
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(700))
+                current = filled
+            }
         }
     }
 

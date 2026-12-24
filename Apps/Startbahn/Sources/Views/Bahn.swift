@@ -98,14 +98,28 @@ struct RunwayLine: View {
         edge.offset(x: -Self.bleed)
         edge.offset(x: -Self.bleed, y: look.height - 1.5)
         Stretch(from: 0, to: track.end)
-            .stroke(Palette.ink, style: StrokeStyle(lineWidth: 3, dash: [12, 8]))
-            .mask { Stretch(from: nose + 6, to: track.end).stroke(Color.black, lineWidth: look.height) }
+            .stroke(Palette.ink, style: StrokeStyle(lineWidth: 3, dash: [Self.dash, Self.space], dashPhase: Self.phase(end: track.end)))
+            .mask { Stretch(from: Self.firstDash(after: nose + 6, end: track.end), to: track.end).stroke(Color.black, lineWidth: look.height) }
         Stretch(from: -Self.bleed, to: nose - look.plane - 5).stroke(Palette.ink, lineWidth: 3)
         ForEach(Array(track.rings.enumerated()), id: \.offset) { i, x in
             RoundedRectangle(cornerRadius: 1).fill(i <= passed ? Palette.ink : Palette.muted)
                 .frame(width: 2.5, height: look.height * 0.4)
                 .position(x: x, y: middle)
         }
+    }
+
+    /// Striche der Mittellinie: gezählt von der Schwelle her, damit dort und vor dem Flugzeug nur ganze Striche stehen.
+    static let dash: CGFloat = 12, space: CGFloat = 8
+
+    static func phase(end: CGFloat) -> CGFloat {
+        let rest = (dash - end).truncatingRemainder(dividingBy: dash + space)
+        return rest < 0 ? rest + dash + space : rest
+    }
+
+    /// Beginn des ersten ganzen Strichs hinter `x`; das Ende, wenn keiner mehr passt.
+    static func firstDash(after x: CGFloat, end: CGFloat) -> CGFloat {
+        let count = ((end - x + space) / (dash + space)).rounded(.down)
+        return count < 1 ? end : end - count * (dash + space) + space
     }
 
     private func move(_ animation: Animation?) {
@@ -321,7 +335,9 @@ struct DelayLine: View {
         let font = UIFont(name: "Onest-SemiBold", size: 15) ?? .systemFont(ofSize: 15, weight: .semibold)
         let wide = (text as NSString).size(withAttributes: [.font: font]).width + 4
         Group {
+            // Am Rand schließt die Schrift mit der Kante ab, sonst steht sie mittig über dem Flugzeug.
             Text(text).font(Typo.text(13, .semibold, .caption).monospacedDigit()).foregroundStyle(Palette.ink).fixedSize()
+                .frame(width: wide, alignment: t.middle < wide / 2 ? .leading : t.middle > t.width - wide / 2 ? .trailing : .center)
                 .position(x: t.label(wide), y: 9)
             if minutes >= 60 {
                 Text(T("rights.onTime")).font(Typo.label).foregroundStyle(Palette.muted).fixedSize()

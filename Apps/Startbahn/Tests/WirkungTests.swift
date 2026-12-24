@@ -753,6 +753,7 @@ final class WirkungTests: XCTestCase {
         let next = TravelDay(f).next(wien(24, 6, 55))
         XCTAssertEqual(next.kind, .departure)
         XCTAssertEqual(next.at, wien(24, 10, 0))
+        XCTAssertTrue(FlightsView.details(f, connected: true).contains(T("detail.planned", "06:50")), "dort steht auch, was geplant war")
         // Erinnerungen: drei Stunden vor dem neuen Abflug.
         let plans = ReminderPlanner.plans(flights: [f], now: wien(24, 5, 0))
         XCTAssertEqual(plans.map(\.date), [wien(24, 7, 0)])
@@ -856,6 +857,17 @@ final class WirkungTests: XCTestCase {
                     }
                     last = t.nose
                 }
+            }
+        }
+        // Mittellinie: Vor der Schwelle endet ein ganzer Strich, hinter dem Flugzeug beginnt einer.
+        for end in stride(from: 252.0, through: 330, by: 7) as StrideThrough<CGFloat> {
+            let step = RunwayLine.dash + RunwayLine.space
+            XCTAssertEqual((end + RunwayLine.phase(end: end)).truncatingRemainder(dividingBy: step), RunwayLine.dash, accuracy: 0.001)
+            for x in stride(from: 40.0, through: 330, by: 3) as StrideThrough<CGFloat> {
+                let first = RunwayLine.firstDash(after: x, end: end)
+                XCTAssertTrue(first >= x || first == end)
+                let back = (end - first + RunwayLine.space).truncatingRemainder(dividingBy: step)
+                XCTAssertTrue(first == end || back < 0.001 || step - back < 0.001, "ab \(x) bis \(end)")
             }
         }
         XCTAssertEqual(RunwayLook.wide.height, 64)
