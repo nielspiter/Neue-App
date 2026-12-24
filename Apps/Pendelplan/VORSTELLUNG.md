@@ -5,7 +5,7 @@
 
 ## Was die App kann
 - **Heute:** „Leo und Mia sind bei dir.“ – dazu eine 14-Tage-Leiste in zwei Farben mit Übergabe-Zeit, die nächste Übergabe mit Mitbring-Liste und was noch offen ist.
-- **Plan:** Betreuungsmodell aus Vorlagen (7-7, 2-2-5-5, 3-4-4-3, 5-2-2-5, jedes zweite Wochenende, eigenes), Tausch eintragen, Feiertage und Sommerferien des Bundeslands, Ferien hälftig teilen, als Kalenderdatei weitergeben.
+- **Plan:** Betreuungsmodell aus Vorlagen (7-7, 2-2-5-5, 3-4-4-3, 5-2-2-5, jedes zweite Wochenende, eigenes), Tausch eintragen, Feiertage und Schulferien des Bundeslands, Ferien hälftig teilen, als Kalenderdatei weitergeben.
 - **Ausgaben:** Kinderkosten mit Aufteilung (halbe-halbe oder nach Einkommen), Ausgleich als eine Zahl, Abrechnung als PDF.
 - **Foto → Termin/Ausgabe:** Elternbrief, Aushang oder Beleg fotografieren; die App schlägt Termine bzw. die Ausgabe vor, unsichere Stellen sind markiert.
 - **Kinder:** Größen, Ärzte, Allergien, Medikamente, Schule, Notfallausweis.

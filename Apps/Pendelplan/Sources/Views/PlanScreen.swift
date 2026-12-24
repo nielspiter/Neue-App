@@ -1,91 +1,176 @@
 import SwiftUI
 import PhotoCore
 
-/// Plan: Übersicht, Monatsansicht, Tausch und Ausnahmen, Ferien und Feiertage, Kalenderdatei.
+/// Plan: Name des Modells in einer Zeile, darunter der Monat mit antippbaren Tagen und die Tage je Zuhause. Danach
+/// Termine, Tausch, Ferien und Feiertage und die Kalenderdatei.
 struct PlanScreen: View {
     @Environment(CoreServices.self) private var core
     @Environment(DataStore.self) private var store
     @State private var month: CivilDay = CivilDay.today.firstOfMonth
     @State private var showWizard = false
-    @State private var showSwap = false
+    @State private var editSwap: SwapRequest?
+    @State private var editEvent: FamilyEvent?
+    @State private var showDay: CivilDay?
+    @State private var showYear = false
     @State private var showHoliday = false
+    @State private var showAllSwaps = false
     @State private var shareFile: SharedFile?
     @State private var showPlus = false
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if let calculator = store.calculator {
-                        summary(calculator.plan)
-                        MonthGrid(month: $month, calculator: calculator, state: store.data.state, names: store.names)
-                        swaps
-                        holidays
-                        Button {
-                            let changes = calculator.changeovers(in: DayRange(CivilDay.today, CivilDay.today.adding(days: 365)))
-                            let text = CalendarExport.ics(changeovers: changes, names: store.names, place: calculator.plan.handoverPlace)
-                            shareFile = CalendarExport.writeFile(text).map(SharedFile.init(url:))
-                        } label: {
-                            Label(T("plan.ics"), systemImage: "calendar.badge.plus")
-                        }
-                        .buttonStyle(LineButtonStyle())
-                        Text(T("plan.ics.note")).font(Style.text(.footnote)).foregroundStyle(Style.mute)
-                    } else {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(T("plan.empty")).font(Style.head(.title3)).foregroundStyle(Style.ink)
-                            Button(T("plan.create")) { showWizard = true }.buttonStyle(BlockButtonStyle())
-                        }
-                        .ticket()
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if let calculator = store.calculator {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ScreenTitle(T("tab.plan"))
+                        summary(calculator)
                     }
+                    MonthGrid(month: $month, calculator: calculator, store: store) { showDay = $0 }
+                    monthShare(calculator)
+                    events
+                    swaps
+                    holidays
+                    calendarFile(calculator)
+                } else {
+                    ScreenTitle(T("tab.plan"))
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(T("plan.empty")).font(Style.head(.title3)).foregroundStyle(Style.ink)
+                        Button(T("plan.create")) { showWizard = true }.buttonStyle(BlockButtonStyle.ink)
+                    }
+                    .ticket()
                 }
-                .padding(16)
             }
-            .timecardBackground()
-            .navigationTitle(T("tab.plan"))
-            .sheet(isPresented: $showWizard) { PlanWizard(onDone: {}) }
-            .sheet(isPresented: $showSwap) { SwapSheet() }
-            .sheet(isPresented: $showHoliday) { OwnHolidaySheet() }
-            .sheet(item: $shareFile) { file in ShareSheet(items: [file.url]) }
-            .plusPage(isPresented: $showPlus)
+            .padding(.horizontal, Style.gutter)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+        }
+        .timecardBackground()
+        .statusBarCover()
+        .sheet(isPresented: $showWizard) { PlanWizard(onDone: {}) }
+        .sheet(item: $editSwap) { SwapSheet(swap: $0) }
+        .sheet(item: $editEvent) { event in
+            EventEditor(event: event, isNew: !store.data.events.contains { $0.id == event.id })
+        }
+        .sheet(item: $showDay) { DaySheet(day: $0) }
+        .sheet(isPresented: $showYear) { YearShareSheet(year: month.year) }
+        .sheet(isPresented: $showHoliday) { OwnHolidaySheet() }
+        .sheet(item: $shareFile) { file in ShareSheet(items: [file.url]) }
+        .plusPage(isPresented: $showPlus)
+        .onAppear(perform: openForScreenshot)
+    }
+
+    /// Nur für automatische Bildschirmfotos (`-shotSheet day|year|event`).
+    private func openForScreenshot() {
+        switch ScreenshotSupport.takeSheet(["day", "year", "event", "wizard"]) {
+        case "day": showDay = store.upcomingEvents.first?.day ?? store.today
+        case "year": showYear = true
+        case "event": editEvent = store.upcomingEvents.first
+        case "wizard": showWizard = true
+        default: break
         }
     }
 
-    private func summary(_ plan: CarePlan) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            FieldLabel(T("plan.current"))
-            Text(T("model.\(plan.model.rawValue)")).font(Style.head(.title2)).foregroundStyle(Style.ink)
-            Text(T("plan.summary", Fmt.day(plan.start), Fmt.time(plan.handoverMinutes)))
-                .font(Style.text(.subheadline)).foregroundStyle(Style.mute)
-            if !plan.handoverPlace.isEmpty {
-                Label(plan.handoverPlace, systemImage: "mappin").font(Style.text(.subheadline)).foregroundStyle(Style.mute)
+    /// „2-2-5-5 · Übergabe 16:30 · Ändern“
+    private func summary(_ calculator: PlanCalculator) -> some View {
+        let plan = calculator.plan
+        return Button { showWizard = true } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                (Text(T("model.\(plan.model.rawValue)")) + Text(" · ") + Text(T("plan.handover", Fmt.time(plan.handoverMinutes)))
+                    + Text(" · ") + Text(T("common.edit")).foregroundStyle(Style.action).fontWeight(.semibold))
+                    .foregroundStyle(Style.mute)
+                if store.today < plan.begins {
+                    Text(T("plan.begins", Fmt.day(plan.begins))).foregroundStyle(Style.mute)
+                }
             }
-            Button(T("plan.change")) { showWizard = true }
-                .font(Style.text(.body, weight: .semibold))
-                .frame(minHeight: 44)
+            .font(Style.text(.subheadline))
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, minHeight: Style.tap, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T("plan.change"))
+    }
+
+    // MARK: Tage je Zuhause
+
+    @ViewBuilder
+    private func monthShare(_ calculator: PlanCalculator) -> some View {
+        let share = calculator.coveredShare(in: .month(month.year, month.month))
+        VStack(alignment: .leading, spacing: 6) {
+            if share.total > 0 {
+                ShareScale(share: share, names: store.names)
+            } else {
+                Text(T("plan.month.before")).font(Style.text(.body)).foregroundStyle(Style.mute)
+            }
+            ArrowRow(text: T("plan.year", "\(month.year)")) { showYear = true }
+        }
+    }
+
+    // MARK: Termine
+
+    private var events: some View {
+        let list = store.upcomingEvents
+        return VStack(alignment: .leading, spacing: 0) {
+            sectionHead(T("plan.events"), add: T("event.new")) {
+                editEvent = FamilyEvent(title: "", day: store.today)
+            }
+            if list.isEmpty {
+                Text(T("plan.events.empty")).font(Style.text(.footnote)).foregroundStyle(Style.mute)
+            }
+            ForEach(list.prefix(20)) { event in
+                ArrowRow(text: event.title, detail: Self.eventDetail(event)) { editEvent = event }
+                    .rowRule()
+            }
         }
         .ticket()
+    }
+
+    /// „Do., 14. Jan. · 19:00“
+    static func eventDetail(_ event: FamilyEvent) -> String {
+        [Fmt.dayShort(event.day), event.startMinutes.map(Fmt.time)].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    private func sectionHead(_ title: String, add: String, action: @escaping () -> Void) -> some View {
+        HStack {
+            Text(title)
+                .font(Style.head(.headline))
+                .foregroundStyle(Style.ink)
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button(action: action) {
+                Image(systemName: "plus")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Style.action)
+                    .frame(width: Style.tap, height: Style.tap)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(add)
+        }
     }
 
     // MARK: Tausch und Ausnahmen
 
     private var swaps: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                FieldLabel(T("plan.swaps"))
-                Spacer()
-                Button { showSwap = true } label: { Label(T("plan.swap.add"), systemImage: "plus") }
-                    .font(Style.text(.subheadline, weight: .semibold))
-                    .frame(minHeight: 44)
+        let list = store.data.swaps.sorted { $0.day > $1.day }
+        let shown = showAllSwaps ? list : Array(list.prefix(5))
+        return VStack(alignment: .leading, spacing: 8) {
+            sectionHead(T("plan.swaps"), add: T("plan.swap.add")) {
+                editSwap = SwapRequest.proposal(on: store.today.adding(days: 1), calculator: store.calculator)
             }
-            let list = store.data.swaps.sorted { $0.day > $1.day }
             if list.isEmpty {
                 Text(T("plan.swaps.empty")).font(Style.text(.footnote)).foregroundStyle(Style.mute)
             }
-            ForEach(list) { swap in
-                SwapRow(swap: swap)
+            ForEach(shown) { swap in
+                SwapRow(swap: swap) { editSwap = swap }
+            }
+            if list.count > shown.count {
+                Button(T("plan.swaps.all", "\(list.count)")) { showAllSwaps = true }
+                    .font(Style.text(.subheadline, weight: .semibold))
+                    .foregroundStyle(Style.action)
+                    .frame(minHeight: Style.tap)
             }
         }
-        .ticket(punched: false)
+        .ticket()
     }
 
     // MARK: Ferien und Feiertage
@@ -93,80 +178,109 @@ struct PlanScreen: View {
     @ViewBuilder
     private var holidays: some View {
         VStack(alignment: .leading, spacing: 10) {
-            FieldLabel(T("plan.holidays"))
-            let year = month.year
-            let state = store.data.state
-            let feasts = PublicHolidays.list(year: year, state: state).filter { $0.day.month == month.month }
-            Text(state.map { T("plan.holidays.state", $0.officialName) } ?? T("plan.holidays.nostate"))
-                .font(Style.text(.footnote)).foregroundStyle(Style.mute)
-            ForEach(feasts, id: \.self) { feast in
-                HStack {
-                    Text(Fmt.dayShort(feast.day)).font(Style.number(.subheadline, weight: .regular))
-                    Text(T("holiday.\(feast.key)")).font(Style.text(.subheadline))
-                }
+            Text(T("plan.holidays"))
+                .font(Style.head(.headline))
                 .foregroundStyle(Style.ink)
+                .accessibilityAddTraits(.isHeader)
+            if let state = store.data.state {
+                let feasts = PublicHolidays.list(year: month.year, state: state).filter { $0.day.month == month.month }
+                ForEach(feasts, id: \.self) { feast in
+                    Text("\(Fmt.dayShort(feast.day)) · \(T("holiday.\(feast.key)"))")
+                        .font(Style.text(.body))
+                        .foregroundStyle(Style.ink)
+                }
+                Text(feasts.isEmpty ? T("plan.holidays.none", Fmt.monthYear(month)) + " " + T("plan.holidays.state", state.officialName)
+                     : T("plan.holidays.state", state.officialName))
+                    .font(Style.text(.footnote)).foregroundStyle(Style.mute)
+            } else {
+                Text(T("plan.holidays.nostate")).font(Style.text(.footnote)).foregroundStyle(Style.mute)
             }
-            if feasts.isEmpty {
-                Text(T("plan.holidays.none", Fmt.monthYear(month))).font(Style.text(.footnote)).foregroundStyle(Style.mute)
-            }
-            Divider()
+            DashedRule()
             if core.purchases.hasAccess {
                 schoolHolidays
             } else {
+                // Wer die Aufteilung mit Plus eingeschaltet hat, kann sie auch ohne Plus wieder ausschalten.
+                if store.data.holidaySplit.enabled { splitToggle }
                 Text(T("plan.holidays.plus", Brand.plusName)).font(Style.text(.footnote)).foregroundStyle(Style.mute)
                 Button(T("plus.open")) { showPlus = true }
-                    .font(Style.text(.subheadline, weight: .semibold))
-                    .frame(minHeight: 44)
+                    .font(Style.text(.body, weight: .semibold))
+                    .foregroundStyle(Style.action)
+                    .frame(minHeight: Style.tap)
             }
         }
-        .ticket(punched: false)
+        .ticket()
+    }
+
+    @ViewBuilder
+    private var splitToggle: some View {
+        Toggle(T("plan.split"), isOn: Binding(
+            get: { store.data.holidaySplit.enabled },
+            set: { value in store.update { $0.holidaySplit.enabled = value } }
+        ))
+        .font(Style.text(.body))
+        .tint(Style.action)
+        if store.data.holidaySplit.enabled {
+            ParentPicker(title: T("plan.split.even"), role: Binding(
+                get: { store.data.holidaySplit.firstHalfInEvenYears },
+                set: { value in store.update { $0.holidaySplit.firstHalfInEvenYears = value } }
+            ))
+            .pickerStyle(.segmented)
+            .accessibilityLabel(T("plan.split.even"))
+            Text(T("plan.split.even") + ". " + T("plan.split.hint", "\(SchoolHolidayFile.shortestSplit)"))
+                .font(Style.text(.footnote)).foregroundStyle(Style.mute)
+        }
     }
 
     @ViewBuilder
     private var schoolHolidays: some View {
-        let split = Binding(
-            get: { store.data.holidaySplit.enabled },
-            set: { value in store.update { $0.holidaySplit.enabled = value } }
-        )
-        let firstHalf = Binding(
-            get: { store.data.holidaySplit.firstHalfInEvenYears },
-            set: { value in store.update { $0.holidaySplit.firstHalfInEvenYears = value } }
-        )
-        Toggle(T("plan.split"), isOn: split)
-            .font(Style.text(.body))
-        if store.data.holidaySplit.enabled {
-            ParentPicker(title: T("plan.split.even"), role: firstHalf)
-            Text(T("plan.split.hint")).font(Style.text(.footnote)).foregroundStyle(Style.mute)
-        }
-        let file = store.holidayFile
-        if let state = store.data.state, let file, !file.periods(for: state).isEmpty {
-            ForEach(file.periods(for: state), id: \.self) { period in
+        splitToggle
+        if let state = store.data.state, let file = store.holidayFile {
+            let list = file.periods(for: state).filter { ($0.range?.end ?? store.today) >= store.today }.prefix(6)
+            ForEach(Array(list), id: \.self) { period in
                 if let range = period.range {
-                    Text("\(T("vacation.\(period.kind)")): \(Fmt.dayNumeric(range.start)) – \(Fmt.dayNumeric(range.end))")
-                        .font(Style.text(.subheadline)).foregroundStyle(Style.ink)
+                    Text("\(T("vacation.\(period.kind)")): \(Fmt.days(range))")
+                        .font(Style.text(.body)).foregroundStyle(Style.ink)
                 }
             }
-            Text(T("plan.school.source", file.source, file.asOf)).font(Style.text(.caption)).foregroundStyle(Style.mute)
-        } else {
-            Text(T("plan.school.missing")).font(Style.text(.footnote)).foregroundStyle(Style.mute)
+            if let asOf = CivilDay(iso: file.asOf) {
+                Text(T("plan.school.source", Fmt.dayFull(asOf), Fmt.dayFull(file.coversUntil.flatMap { CivilDay(iso: $0) } ?? asOf)))
+                    .font(Style.text(.footnote)).foregroundStyle(Style.mute)
+            }
         }
         ForEach(store.data.ownHolidays, id: \.self) { range in
             HStack {
-                Text(T("plan.own.range", Fmt.dayNumeric(range.start), Fmt.dayNumeric(range.end)))
-                    .font(Style.text(.subheadline)).foregroundStyle(Style.ink)
-                Spacer()
-                Button(role: .destructive) {
-                    store.update { $0.ownHolidays.removeAll { $0 == range } }
+                Text(T("plan.own.range", Fmt.dayFull(range.start), Fmt.dayFull(range.end)))
+                    .font(Style.text(.body)).foregroundStyle(Style.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button {
+                    store.update { data in data.ownHolidays.removeAll { $0 == range } }
                 } label: {
                     Image(systemName: "trash")
+                        .foregroundStyle(Style.warning)
+                        .frame(width: Style.tap, height: Style.tap)
+                        .contentShape(Rectangle())
                 }
-                .frame(minWidth: 44, minHeight: 44)
                 .accessibilityLabel(T("common.delete"))
             }
         }
         Button { showHoliday = true } label: { Label(T("plan.own.add"), systemImage: "plus") }
-            .font(Style.text(.subheadline, weight: .semibold))
-            .frame(minHeight: 44)
+            .font(Style.text(.body, weight: .semibold))
+            .foregroundStyle(Style.action)
+            .frame(minHeight: Style.tap)
+    }
+
+    private func calendarFile(_ calculator: PlanCalculator) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button {
+                let changes = calculator.changeovers(in: DayRange(store.today, store.today.adding(days: 365)))
+                let text = CalendarExport.ics(changeovers: changes, names: store.names, place: calculator.plan.handoverPlace)
+                shareFile = CalendarExport.writeFile(text).map(SharedFile.init(url:))
+            } label: {
+                Label(T("plan.ics"), systemImage: "calendar.badge.plus")
+            }
+            .buttonStyle(LineButtonStyle())
+            Text(T("plan.ics.note")).font(Style.text(.footnote)).foregroundStyle(Style.mute)
+        }
     }
 }
 
@@ -176,188 +290,299 @@ struct SharedFile: Identifiable {
     var id: String { url.absoluteString }
 }
 
-/// Monatsansicht: jeder Tag in der Farbe des Zuhauses, Feiertage und Tausch markiert.
+/// Monatsansicht: jeder Tag in der Farbe des Zuhauses, antippbar. Zeichen in der Zelle: Punkt = Feiertag,
+/// Pfeile = Tausch, Viereck = Termin. Tage vor dem ersten Plan bleiben ohne Farbe.
 struct MonthGrid: View {
     @Binding var month: CivilDay
     let calculator: PlanCalculator
-    let state: GermanState?
-    let names: ParentNames
+    let store: DataStore
+    let onSelect: (CivilDay) -> Void
+
+    private struct Marks {
+        var feasts: Set<CivilDay> = []
+        var swaps: Set<CivilDay> = []
+        var events: Set<CivilDay> = []
+        var isEmpty: Bool { feasts.isEmpty && swaps.isEmpty && events.isEmpty }
+    }
 
     var body: some View {
         let first = month.firstOfMonth
         let leading = first.isoWeekday - 1
         let count = CivilDay.daysIn(month: first.month, year: first.year)
-        let feasts = Set(PublicHolidays.list(year: first.year, state: state).map(\.day))
-        let swapDays = Set(calculator.swaps.filter(\.isEffective).map(\.day))
-        let share = calculator.share(year: first.year, month: first.month)
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Button { month = first.previousMonth } label: { Image(systemName: "chevron.left") }
-                    .frame(minWidth: 44, minHeight: 44)
-                    .accessibilityLabel(T("plan.month.prev"))
-                Spacer()
-                Text(Fmt.monthYear(first)).font(Style.head(.title3)).foregroundStyle(Style.ink)
-                Spacer()
-                Button { month = first.nextMonth } label: { Image(systemName: "chevron.right") }
-                    .frame(minWidth: 44, minHeight: 44)
-                    .accessibilityLabel(T("plan.month.next"))
-            }
+        let marks = self.marks(DayRange(first, first.lastOfMonth))
+        VStack(alignment: .leading, spacing: 8) {
+            header(first)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 3), count: 7), spacing: 3) {
                 ForEach(0..<7, id: \.self) { index in
                     Text(Fmt.weekdayShort(CivilDay(2024, 1, 1).adding(days: index)))
-                        .font(Style.text(.caption2, weight: .semibold))
+                        .font(Style.text(.footnote, weight: .semibold))
                         .foregroundStyle(Style.mute)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .accessibilityHidden(true)
                 }
                 ForEach(0..<(leading + count), id: \.self) { index in
                     if index < leading {
-                        Color.clear.frame(height: 40)
+                        Color.clear.frame(height: Style.tap)
                     } else {
-                        let day = first.adding(days: index - leading)
-                        cell(day, feast: feasts.contains(day), swapped: swapDays.contains(day))
+                        cell(first.adding(days: index - leading), marks: marks)
                     }
                 }
             }
-            ShareScale(share: share, names: names)
-            HStack(spacing: 14) {
-                legend(.me, text: T("at.me", names(.me)))
-                legend(.other, text: T("at.other", names(.other)))
-            }
-            Text(T("plan.month.marks")).font(Style.text(.caption)).foregroundStyle(Style.mute)
+            if !marks.isEmpty { legend(marks) }
         }
-        .ticket(punched: false)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
-    private func cell(_ day: CivilDay, feast: Bool, swapped: Bool) -> some View {
+    private func header(_ first: CivilDay) -> some View {
+        HStack {
+            step("chevron.left", label: T("plan.month.prev")) { month = first.previousMonth }
+            Text(Fmt.monthYear(first))
+                .font(Style.head(.headline))
+                .foregroundStyle(Style.ink)
+                .frame(maxWidth: .infinity)
+                .accessibilityAddTraits(.isHeader)
+            step("chevron.right", label: T("plan.month.next")) { month = first.nextMonth }
+        }
+    }
+
+    private func step(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Style.ink)
+                .frame(width: Style.tap, height: Style.tap)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+
+    private func marks(_ range: DayRange) -> Marks {
+        var result = Marks()
+        if let state = store.data.state {
+            result.feasts = Set(PublicHolidays.list(year: range.start.year, state: state).map(\.day).filter(range.contains))
+        }
+        for swap in calculator.swaps where swap.isEffective {
+            if let part = swap.range.intersection(range) { result.swaps.formUnion(part.days) }
+        }
+        result.events = Set(store.data.events.map(\.day).filter(range.contains))
+        return result
+    }
+
+    private func cell(_ day: CivilDay, marks: Marks) -> some View {
+        let covered = day >= calculator.firstDay
         let role = calculator.caretaker(on: day)
-        let isToday = day == CivilDay.today
-        return VStack(spacing: 1) {
-            Text("\(day.day)")
-                .font(Style.number(.footnote, weight: isToday ? .heavy : .semibold))
-            HStack(spacing: 2) {
-                if feast { Circle().frame(width: 4, height: 4) }
-                if swapped { Image(systemName: "arrow.left.arrow.right").font(.system(size: 7, weight: .bold)) }
+        let isToday = day == store.today
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return Button { onSelect(day) } label: {
+            VStack(spacing: 1) {
+                Text("\(day.day)")
+                    .font(Style.number(.body, weight: isToday ? .semibold : .regular))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                HStack(spacing: 3) {
+                    if marks.feasts.contains(day) { Circle().frame(width: 5, height: 5) }
+                    if marks.swaps.contains(day) {
+                        Image(systemName: "arrow.left.arrow.right").font(.system(size: 8, weight: .bold))
+                    }
+                    if marks.events.contains(day) { Rectangle().frame(width: 5, height: 5) }
+                }
+                .frame(height: 8)
             }
-            .frame(height: 7)
-        }
-        .foregroundStyle(Style.homeText(role))
-        .frame(maxWidth: .infinity, minHeight: 40)
-        .background(Style.homeTint(role), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(alignment: .bottom) {
-            // Ohne Farbe unterscheidbar: Tage beim anderen Elternteil mit Strich unten.
-            if role == .other {
-                Capsule().fill(Style.homeB).frame(height: 2).padding(.horizontal, 10).padding(.bottom, 4)
+            .foregroundStyle(covered ? Style.homeText(role) : Style.mute)
+            .frame(maxWidth: .infinity, minHeight: Style.tap)
+            .background(covered ? Style.homeTint(role) : Color.clear, in: shape)
+            .overlay(alignment: .bottom) {
+                // Ohne Farbe unterscheidbar: Tage beim anderen Elternteil mit Strich unten.
+                if covered, role == .other {
+                    Capsule().fill(Style.homeB).frame(height: 2).padding(.horizontal, 12).padding(.bottom, 3)
+                }
             }
+            .overlay(shape.stroke(isToday ? Style.ink : Color.clear, lineWidth: 2))
+            .contentShape(Rectangle())
         }
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(isToday ? Style.ink : Color.clear, lineWidth: 2))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(Fmt.day(day)), \(T("at.\(role.rawValue)", names(role)))")
+        .buttonStyle(.plain)
+        .accessibilityLabel(cellLabel(day, covered: covered, role: role, marks: marks))
+        .accessibilityHint(T("plan.day.hint"))
     }
 
-    /// Legendenfarbe: Aprikose bei mir, Iris beim anderen Elternteil (Tageszellen nutzen die zarten Tönungen).
-    private func cellFill(_ role: ParentRole) -> Color { Style.home(role) }
+    private func cellLabel(_ day: CivilDay, covered: Bool, role: ParentRole, marks: Marks) -> String {
+        var parts = [Fmt.day(day)]
+        if covered { parts.append(role == .me ? T("at.you") : T("at.other", store.name(.other))) }
+        if marks.feasts.contains(day) { parts.append(T("plan.mark.holiday")) }
+        if marks.swaps.contains(day) { parts.append(T("today.stamp.swap")) }
+        if marks.events.contains(day) { parts.append(T("today.stamp.event")) }
+        return parts.joined(separator: ", ")
+    }
 
-    private func legend(_ role: ParentRole, text: String) -> some View {
-        HStack(spacing: 6) {
-            Rectangle().fill(cellFill(role)).frame(width: 14, height: 10)
-                .overlay(alignment: .bottom) {
-                    if role == .other { Rectangle().fill(Style.onHome).frame(height: 2).padding(.horizontal, 3).padding(.bottom, 1) }
+    /// Erklärt nur die Zeichen, die in diesem Monat vorkommen.
+    private func legend(_ marks: Marks) -> some View {
+        HStack(spacing: 14) {
+            if !marks.feasts.isEmpty {
+                HStack(spacing: 5) { Circle().frame(width: 5, height: 5); Text(T("plan.mark.holiday")) }
+            }
+            if !marks.swaps.isEmpty {
+                HStack(spacing: 5) {
+                    Image(systemName: "arrow.left.arrow.right").font(.system(size: 8, weight: .bold))
+                    Text(T("today.stamp.swap"))
                 }
-            Text(text).font(Style.text(.footnote)).foregroundStyle(Style.ink)
+            }
+            if !marks.events.isEmpty {
+                HStack(spacing: 5) { Rectangle().frame(width: 5, height: 5); Text(T("today.stamp.event")) }
+            }
         }
+        .font(Style.text(.footnote))
+        .foregroundStyle(Style.mute)
+        .accessibilityHidden(true)
     }
 }
 
-/// Zeile eines Tausch- oder Änderungswunsches mit Antwort der Gegenseite.
+extension SwapRequest {
+    /// Vorschlag für einen neuen Eintrag: an dem Tag wären die Kinder beim jeweils anderen Elternteil.
+    static func proposal(on day: CivilDay, calculator: PlanCalculator?) -> SwapRequest {
+        SwapRequest(day: day, newCaretaker: calculator?.caretaker(on: day).opposite ?? .other)
+    }
+}
+
+/// Zeile eines Tausch- oder Änderungswunsches. Antippen öffnet ihn zum Ändern oder Löschen.
 struct SwapRow: View {
     @Environment(DataStore.self) private var store
     let swap: SwapRequest
+    let onEdit: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(Fmt.dayShort(swap.day)).font(Style.number(.subheadline))
-                Text(T("swap.to", T("at.\(swap.newCaretaker.rawValue)", store.name(swap.newCaretaker)))).font(Style.text(.subheadline))
-                Spacer()
-                Stamp(text: T("swap.\(swap.response.rawValue)"), color: color)
+        VStack(alignment: .leading, spacing: 8) {
+            Button(action: onEdit) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(Fmt.days(swap.range))
+                            .font(Style.text(.body, weight: .semibold))
+                            .foregroundStyle(Style.ink)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(T("swap.\(swap.response.rawValue)"))
+                            .font(Style.text(.footnote, weight: .semibold))
+                            .foregroundStyle(color)
+                    }
+                    Text(detail)
+                        .font(Style.text(.footnote))
+                        .foregroundStyle(Style.mute)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, minHeight: Style.tap, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .foregroundStyle(Style.ink)
-            Text(T("swap.by", store.name(swap.requestedBy))
-                 + (swap.respondedOn.map { " · " + T("report.answered", Fmt.day($0)) } ?? "")
-                 + (swap.note.isEmpty ? "" : " · " + swap.note))
-                .font(Style.text(.footnote)).foregroundStyle(Style.mute)
+            .buttonStyle(.plain)
+            .accessibilityHint(T("common.edit"))
             if swap.response == .pending {
-                HStack(spacing: 8) {
+                ButtonPair {
                     Button(T("swap.accept")) { answer(.accepted) }.buttonStyle(LineButtonStyle())
+                } second: {
                     Button(T("swap.decline")) { answer(.declined) }.buttonStyle(LineButtonStyle())
                 }
             }
         }
         .padding(.vertical, 4)
-        .contextMenu {
-            Button(role: .destructive) {
-                store.update { $0.swaps.removeAll { $0.id == swap.id } }
-            } label: { Label(T("common.delete"), systemImage: "trash") }
-        }
+    }
+
+    private var detail: String {
+        var parts = [T("swap.to", swap.newCaretaker == .me ? T("at.you") : T("at.other", store.name(.other))),
+                     T("swap.by", store.name(swap.requestedBy))]
+        if let day = swap.respondedOn { parts.append(T("report.answered", Fmt.day(day))) }
+        if !swap.note.isEmpty { parts.append(swap.note) }
+        return parts.joined(separator: " · ")
     }
 
     private var color: Color {
         switch swap.response {
         case .pending: return Style.warning
-        case .accepted: return Style.homeB
+        case .accepted: return Style.action
         case .declined: return Style.mute
         }
     }
 
     private func answer(_ response: SwapResponse) {
+        let today = store.today
         store.update { data in
             guard let index = data.swaps.firstIndex(where: { $0.id == swap.id }) else { return }
             data.swaps[index].response = response
-            data.swaps[index].respondedOn = .today
+            data.swaps[index].respondedOn = today
         }
     }
 }
 
-/// Neuer Tausch- oder Änderungswunsch.
+/// Tausch- oder Änderungswunsch eintragen, ändern oder löschen; auch über mehrere Tage.
 struct SwapSheet: View {
     @Environment(DataStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-    @State private var day: CivilDay = .today
-    @State private var newCaretaker: ParentRole = .other
-    @State private var requestedBy: ParentRole = .me
-    @State private var response: SwapResponse = .pending
-    @State private var note = ""
+    @State private var swap: SwapRequest
+    @State private var end: CivilDay
+
+    init(swap: SwapRequest) {
+        _swap = State(initialValue: swap)
+        _end = State(initialValue: swap.range.end)
+    }
+
+    private var isNew: Bool { !store.data.swaps.contains { $0.id == swap.id } }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    DayPicker(title: T("swap.day"), day: $day)
-                    ParentPicker(title: T("swap.new"), role: $newCaretaker)
-                    ParentPicker(title: T("swap.requested"), role: $requestedBy)
-                    Picker(T("swap.answer"), selection: $response) {
+                    DayPicker(title: T("swap.day"), day: $swap.day)
+                    DayPicker(title: T("swap.end"), day: $end)
+                    ParentPicker(title: T("swap.new"), role: $swap.newCaretaker)
+                    ParentPicker(title: T("swap.requested"), role: $swap.requestedBy)
+                    Picker(T("swap.answer"), selection: $swap.response) {
                         ForEach(SwapResponse.allCases, id: \.self) { value in
                             Text(T("swap.\(value.rawValue)")).tag(value)
                         }
                     }
-                    TextField(T("swap.note"), text: $note, axis: .vertical)
+                    TextField(T("swap.note"), text: $swap.note, axis: .vertical)
                 } footer: {
                     Text(T("swap.footer"))
                 }
-            }
-            .navigationTitle(T("plan.swap.add"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) {
-                        let swap = SwapRequest(day: day, newCaretaker: newCaretaker, requestedBy: requestedBy, note: note,
-                                               response: response, respondedOn: response == .pending ? nil : .today)
-                        store.update { $0.swaps.append(swap) }
-                        dismiss()
+                if !isNew {
+                    Section {
+                        Button(T("common.delete"), role: .destructive) {
+                            store.update { data in data.swaps.removeAll { $0.id == swap.id } }
+                            dismiss()
+                        }
                     }
                 }
             }
+            .navigationTitle(isNew ? T("plan.swap.add") : T("today.stamp.swap"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.save"), action: save) }
+            }
+            // Der letzte Tag wandert mit, wenn der erste dahinter gelegt wird.
+            .onChange(of: swap.day) { old, new in
+                end = end < new || end == old ? new : end
+            }
         }
+    }
+
+    private func save() {
+        let range = DayRange(swap.day, end)
+        let before = store.data.swaps.first { $0.id == swap.id }
+        var saved = swap
+        saved.day = range.start
+        saved.endDay = range.count > 1 ? range.end : nil
+        if saved.response == .pending {
+            saved.respondedOn = nil
+        } else if before?.response != saved.response || saved.respondedOn == nil {
+            saved.respondedOn = store.today
+        }
+        store.update { data in
+            if let index = data.swaps.firstIndex(where: { $0.id == saved.id }) {
+                data.swaps[index] = saved
+            } else {
+                data.swaps.append(saved)
+            }
+        }
+        dismiss()
     }
 }
 

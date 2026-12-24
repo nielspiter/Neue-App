@@ -10,7 +10,7 @@ enum PlanModel: String, Codable, CaseIterable, Identifiable, Sendable {
     case twoTwoFiveFive
     /// 3-4-4-3: drei Tage, vier Tage, vier Tage, drei Tage (Zyklus 14 Tage, je 7 Nächte).
     case threeFourFourThree
-    /// Residenzmodell mit jedem zweiten Wochenende (Fr–So) beim anderen Elternteil.
+    /// Residenzmodell mit jedem zweiten Wochenende (ab Freitag) beim anderen Elternteil.
     case alternateWeekends
     /// Nestmodell (ältere Daten): rechnet wie 7/7, die Kinder bleiben in einer Wohnung. Neu wird das Nest als
     /// Zusatz zu jedem Rhythmus gespeichert (`CarePlan.nestHome`); der Assistent bietet diese Vorlage nicht mehr an.
@@ -38,7 +38,8 @@ enum PlanModel: String, Codable, CaseIterable, Identifiable, Sendable {
             // A A A B B B B A A A A B B B
             return [true, true, true, false, false, false, false, true, true, true, true, false, false, false]
         case .alternateWeekends:
-            // Fr Sa So beim Wochenend-Elternteil, dann elf Tage beim Elternteil mit Wohnsitz.
+            // Nächte Fr Sa So beim Wochenend-Elternteil (Rückgabe Montag), dann elf beim Elternteil mit Wohnsitz.
+            // Mit Rückgabe am Sonntag sind es zwei Nächte, siehe `CarePlan.cyclePattern`.
             return [true, true, true] + Array(repeating: false, count: 11)
         case .custom:
             return []
@@ -66,13 +67,41 @@ struct CarePlan: Codable, Hashable, Sendable {
     /// Daten lesbar bleiben.
     var nestHome: Bool?
 
+    /// Nur „jedes 2. Wochenende“: Rückgabe am Sonntag (true) oder am Montag (false, nil bei älteren Plänen).
+    var weekendReturnsSunday: Bool?
+    /// Nur „jedes 2. Wochenende“: Uhrzeit der Rückgabe; nil = wie `handoverMinutes`.
+    var weekendReturnMinutes: Int?
+    /// Ab wann der Plan gilt, wie im Assistenten gewählt. Das Muster selbst kann später beginnen (erster Freitag).
+    var validFrom: CivilDay?
+
+    /// Erster Tag, für den dieser Plan gilt und gezählt wird.
+    var begins: CivilDay { validFrom ?? start }
+
+    /// Muster eines Zyklus, auch für eigenes Muster und Wochenende mit Rückgabe am Sonntag.
+    var cyclePattern: [Bool] {
+        switch model {
+        case .custom:
+            return customPattern
+        case .alternateWeekends where weekendReturnsSunday == true:
+            return [true, true] + Array(repeating: false, count: 12)
+        default:
+            return PlanModel.pattern(model)
+        }
+    }
+
+    /// Uhrzeit der Übergabe zu einem Elternteil. Nur beim Wochenendmodell hat die Rückgabe eine eigene Zeit.
+    func handoverMinutes(to role: ParentRole) -> Int {
+        guard model == .alternateWeekends, role == residence else { return handoverMinutes }
+        return weekendReturnMinutes ?? handoverMinutes
+    }
+
     /// Ort beim Nestmodell: Die Kinder bleiben im „Nest“.
     var isNest: Bool { model == .nest || nestHome == true }
 
     /// Abschnitte eines Zyklus ab dem Start: wer, ab welchem Tag, wie viele Tage (ohne Tausch und Ferien).
     /// Grundlage für den Satz im Assistenten („Mo–Mi bei dir · Do–So bei Jana …“), aus derselben Rechnung wie der Kalender.
     func cycleSegments() -> [PlanSegment] {
-        let length = model == .custom ? customPattern.count : PlanModel.pattern(model).count
+        let length = cyclePattern.count
         guard length > 0 else { return [] }
         var result: [PlanSegment] = []
         for offset in 0..<length {
@@ -89,23 +118,35 @@ struct CarePlan: Codable, Hashable, Sendable {
 
     /// Wer an einem Tag des Grundmusters die Kinder hat (ohne Tausch und Ferien).
     func baseCaretaker(on day: CivilDay) -> ParentRole {
-        let cycle: [Bool]
+        let cycle = cyclePattern
         let first: ParentRole
         switch model {
-        case .custom:
-            cycle = customPattern
-            first = .me
-        case .alternateWeekends:
-            cycle = PlanModel.pattern(model)
-            first = residence.opposite
-        default:
-            cycle = PlanModel.pattern(model)
-            first = starter
+        case .custom: first = .me
+        case .alternateWeekends: first = residence.opposite
+        default: first = starter
         }
         guard !cycle.isEmpty else { return starter }
         let offset = start.days(until: day)
         let index = ((offset % cycle.count) + cycle.count) % cycle.count
         return cycle[index] ? first : first.opposite
+    }
+}
+
+/// Ein früherer Plan: gilt bis zum Tag vor `until`. So bleiben Kalender und Berichte über vergangene Monate richtig,
+/// wenn die Eltern ab einem neuen Tag ein anderes Modell leben.
+struct PastPlan: Codable, Hashable, Sendable {
+    var plan: CarePlan
+    /// Erster Tag, an dem der nächste Plan gilt.
+    var until: CivilDay
+
+    /// Neue Liste früherer Pläne, wenn `new` den Plan `old` ablöst. Beginnt `new` später, bleibt `old` für die Zeit davor
+    /// erhalten. Beginnt er am selben Tag oder früher, ist es eine Korrektur: `old` fällt weg.
+    static func archive(_ list: [PastPlan], replacing old: CarePlan?, with new: CarePlan) -> [PastPlan] {
+        var result = list
+        if let old, old.begins < new.begins { result.append(PastPlan(plan: old, until: new.begins)) }
+        return result.filter { $0.plan.begins < new.begins }
+            .map { PastPlan(plan: $0.plan, until: min($0.until, new.begins)) }
+            .sorted { $0.until < $1.until }
     }
 }
 
@@ -138,8 +179,11 @@ struct SwapRequest: Codable, Hashable, Identifiable, Sendable {
     /// Tag der Antwort der Gegenseite.
     var respondedOn: CivilDay?
     var createdAt = Date()
+    /// Letzter Tag, wenn mehrere Tage getauscht werden (z. B. ein Wochenende); nil = nur `day`.
+    var endDay: CivilDay?
 
     var isEffective: Bool { response == .accepted }
+    var range: DayRange { DayRange(day, max(day, endDay ?? day)) }
 }
 
 /// Wie Schulferien geteilt werden: erste und zweite Hälfte, im Wechsel nach geraden und ungeraden Jahren.
@@ -194,24 +238,47 @@ struct PlanCalculator: Sendable {
     /// Ferienzeiten, die nach `split` aufgeteilt werden.
     var holidays: [DayRange] = []
     var split = HolidaySplit()
+    /// Frühere Pläne, nach `until` aufsteigend.
+    var past: [PastPlan] = []
 
+    /// Der Plan, der an einem Tag gilt.
+    func plan(on day: CivilDay) -> CarePlan { past.first { day < $0.until }?.plan ?? plan }
+
+    /// Erster Tag, für den überhaupt ein Plan eingetragen ist. Davor wird nichts gezählt.
+    var firstDay: CivilDay { past.first?.plan.begins ?? plan.begins }
+
+    /// Teil eines Zeitraums, für den es einen Plan gibt.
+    func covered(_ range: DayRange) -> DayRange? {
+        range.end < firstDay ? nil : DayRange(max(range.start, firstDay), range.end)
+    }
+
+    /// Bei wem die Kinder zu einer Uhrzeit sind: Am Übergabetag bis zur Übergabe noch beim vorigen Elternteil.
+    func caretaker(on day: CivilDay, minutes: Int) -> ParentRole {
+        let after = caretaker(on: day)
+        let before = caretaker(on: day.adding(days: -1))
+        guard after != before, day > firstDay else { return after }
+        return minutes < plan(on: day).handoverMinutes(to: after) ? before : after
+    }
+
+    /// Bei wem die Kinder an diesem Tag übernachten.
     func caretaker(on day: CivilDay) -> ParentRole {
-        if let swap = swaps.last(where: { $0.isEffective && $0.day == day }) { return swap.newCaretaker }
+        if let swap = swaps.last(where: { $0.isEffective && $0.range.contains(day) }) { return swap.newCaretaker }
         if split.enabled, let period = holidays.first(where: { $0.contains(day) }),
            let parent = split.caretaker(on: day, in: period) {
             return parent
         }
-        return plan.baseCaretaker(on: day)
+        return plan(on: day).baseCaretaker(on: day)
     }
 
-    /// Alle Übergaben im Zeitraum (ein Wechsel gegenüber dem Vortag = eine Übergabe zur Übergabezeit).
+    /// Alle Übergaben im Zeitraum (ein Wechsel gegenüber dem Vortag = eine Übergabe zur Übergabezeit). Der erste Tag des
+    /// ersten Plans zählt nicht: Wo die Kinder davor waren, weiß die App nicht.
     func changeovers(in range: DayRange) -> [Changeover] {
         var result: [Changeover] = []
         var previous = caretaker(on: range.start.adding(days: -1))
         for day in range.days {
             let current = caretaker(on: day)
-            if current != previous {
-                result.append(Changeover(day: day, minutes: plan.handoverMinutes, from: previous, to: current))
+            if current != previous, day > firstDay {
+                result.append(Changeover(day: day, minutes: plan(on: day).handoverMinutes(to: current), from: previous, to: current))
             }
             previous = current
         }
@@ -225,6 +292,11 @@ struct PlanCalculator: Sendable {
             if change.day == day, let nowMinutes { return change.minutes > nowMinutes }
             return true
         }
+    }
+
+    /// Anteil nur für die Tage, für die es einen Plan gibt.
+    func coveredShare(in range: DayRange) -> CareShare {
+        covered(range).map { share(in: $0) } ?? CareShare(me: 0, other: 0)
     }
 
     func share(in range: DayRange) -> CareShare {

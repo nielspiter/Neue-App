@@ -1,223 +1,264 @@
 import SwiftUI
 import PhotoCore
 
-/// Pendel-Leiste: die nächsten Tage als durchgehendes Band in den zwei Zuhause-Farben. Jede Übergabe ist eine Kerbe
-/// zur Übergabezeit (das Band wechselt mitten am Tag die Farbe), darüber die Uhrzeit, darunter die Tage.
-/// Ohne Farbe lesbar: Jeder Abschnitt trägt den Namen (oder bei wenig Platz die Initiale), Zuhause B ist schraffiert.
-struct PendelBar: View {
+/// Zeichnung des Zeitbands: aufeinanderfolgende Tage als durchgehendes Band in den zwei Zuhause-Farben. An jeder Übergabe
+/// wechselt das Band mitten am Tag, zur Übergabezeit, die Farbe. Ohne Farbe lesbar: Jeder Abschnitt trägt den Namen
+/// (bei wenig Platz die Initiale), Zuhause B ist schraffiert.
+struct BandCanvas: View {
     let calculator: PlanCalculator
-    let start: CivilDay
-    var days = 14
-    var showsNow = true
-    /// Name des anderen Elternteils für die Beschriftung der Abschnitte.
-    var otherName: String = ""
-    @ScaledMetric(relativeTo: .footnote) private var timeRow: CGFloat = 18
+    let range: DayRange
+    /// Breite eines Tages.
+    let column: CGFloat
+    let height: CGFloat
+    let otherName: String
+    /// Jetzt-Linie: Tag und Minuten nach Mitternacht; nil = keine.
+    var now: (day: CivilDay, minutes: Int)?
 
-    private var range: DayRange { DayRange(start, start.adding(days: days - 1)) }
+    struct Segment: Equatable {
+        let role: ParentRole
+        /// In Tagesspalten, mit Bruchteil bis zur Übergabezeit.
+        let start: CGFloat
+        let end: CGFloat
+    }
 
     /// Anteil des Tages bis zu einer Uhrzeit (0 … 1).
     static func fraction(_ minutes: Int) -> CGFloat {
         CGFloat(min(max(minutes, 0), 24 * 60)) / CGFloat(24 * 60)
     }
 
-    var body: some View {
-        let list = range.days
+    /// Abschnitte des Bandes. Beginnt der Zeitraum an einem Übergabetag, steht vorn noch das vorige Zuhause.
+    static func segments(_ calculator: PlanCalculator, _ range: DayRange) -> [Segment] {
         let changes = calculator.changeovers(in: range)
-        let changeDays = Set(changes.map(\.day))
-        let handover = Self.fraction(calculator.plan.handoverMinutes)
-        VStack(alignment: .leading, spacing: 6) {
-            GeometryReader { proxy in
-                let width = proxy.size.width
-                let column = width / CGFloat(max(days, 1))
-                let bandTop = timeRow + Style.notchOverhang
-                ZStack(alignment: .topLeading) {
-                    HStack(spacing: 0) {
-                        ForEach(list, id: \.self) { day in
-                            dayCell(day, isChange: changeDays.contains(day), handover: handover, width: column)
-                        }
-                    }
-                    .frame(width: width, height: Style.bandHeight)
-                    .clipShape(Capsule())
-                    .offset(y: bandTop)
-                    segmentLabels(segments(list, changeDays: changeDays, handover: handover), column: column, centerY: bandTop + Style.bandHeight / 2)
-                    ForEach(changes) { change in
-                        let x = column * (CGFloat(start.days(until: change.day)) + handover)
-                        Text(Fmt.time(change.minutes))
-                            .font(Style.number(.footnote, weight: .bold))
-                            .foregroundStyle(Style.ink)
-                            .lineLimit(1)
-                            .fixedSize()
-                            .position(x: min(max(x, 22), max(width - 22, 22)), y: timeRow / 2)
-                        Capsule()
-                            .fill(Style.ink)
-                            .frame(width: Style.notchWidth, height: Style.bandHeight + Style.notchOverhang)
-                            .overlay(Capsule().stroke(Style.card, lineWidth: 1))
-                            .position(x: x, y: timeRow + (Style.bandHeight + Style.notchOverhang) / 2)
-                    }
-                    if showsNow, start == CivilDay.today {
-                        // „Jetzt“: Strich in Tinte mit hellem Rand, damit er sich von einer Kerbe abhebt.
-                        Capsule()
-                            .fill(Style.ink)
-                            .frame(width: Style.notchWidth, height: Style.bandHeight)
-                            .overlay(Capsule().stroke(Style.card, lineWidth: 1))
-                            .position(x: column * Self.fraction(Self.nowMinutes), y: bandTop + Style.bandHeight / 2)
-                    }
-                }
-            }
-            .frame(height: timeRow + Style.notchOverhang + Style.bandHeight)
-            dayLabels(list, changeDays: changeDays)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityText(changes: changes))
-    }
-
-    /// Abschnitt der Leiste in Tagesspalten (mit Bruchteil bis zur Übergabezeit).
-    private struct Segment {
-        let role: ParentRole
-        let start: CGFloat
-        let end: CGFloat
-    }
-
-    private func segments(_ list: [CivilDay], changeDays: Set<CivilDay>, handover: CGFloat) -> [Segment] {
         var result: [Segment] = []
-        for (index, day) in list.enumerated() {
-            let role = calculator.caretaker(on: day)
-            let begin = CGFloat(index) + (changeDays.contains(day) ? handover : 0)
-            if let last = result.last, last.role == role {
-                continue
-            }
-            if let last = result.last {
-                result[result.count - 1] = Segment(role: last.role, start: last.start, end: begin)
-            }
-            result.append(Segment(role: role, start: begin, end: CGFloat(list.count)))
+        var role = changes.first?.from ?? calculator.caretaker(on: range.start)
+        var begin: CGFloat = 0
+        for change in changes {
+            let x = CGFloat(range.start.days(until: change.day)) + fraction(change.minutes)
+            if x > begin { result.append(Segment(role: role, start: begin, end: x)) }
+            role = change.to
+            begin = x
         }
+        result.append(Segment(role: role, start: begin, end: CGFloat(range.count)))
         return result
     }
 
-    /// Namen (oder Initialen) mitten in den Abschnitten der Leiste.
-    private func segmentLabels(_ list: [Segment], column: CGFloat, centerY: CGFloat) -> some View {
-        ForEach(Array(list.enumerated()), id: \.offset) { _, segment in
-            let segmentWidth = column * (segment.end - segment.start)
-            if segmentWidth >= 22 {
-                Text(label(segment.role, width: segmentWidth))
-                    .font(Style.text(.subheadline, weight: .semibold))
-                    .foregroundStyle(Style.onHome)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(width: max(segmentWidth - 8, 14))
-                    .position(x: column * (segment.start + segment.end) / 2, y: centerY)
+    var body: some View {
+        let list = Self.segments(calculator, range)
+        ZStack(alignment: .topLeading) {
+            ForEach(Array(list.enumerated()), id: \.offset) { _, segment in
+                let width = column * (segment.end - segment.start)
+                HomeFill(role: segment.role)
+                    .frame(width: width, height: height)
+                    .overlay {
+                        if width >= 24 {
+                            Text(label(segment.role, width: width))
+                                .font(.system(size: 17, weight: .semibold))
+                                .foregroundStyle(Style.onHome(segment.role))
+                                .lineLimit(1)
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 1)
+                                // Ruhiger Grund unter dem Namen, die Schraffur läuft nicht durch die Schrift.
+                                .background(Style.home(segment.role), in: Capsule())
+                        }
+                    }
+                    .offset(x: column * segment.start)
+            }
+            ForEach(list.dropFirst().indices, id: \.self) { index in
+                Rectangle()
+                    .fill(Style.background)
+                    .frame(width: 3, height: height)
+                    .offset(x: column * list[index].start - 1.5)
+            }
+            if let now, range.contains(now.day) {
+                let x = column * (CGFloat(range.start.days(until: now.day)) + Self.fraction(now.minutes))
+                VStack(spacing: 0) {
+                    Circle().fill(Style.ink).frame(width: 9, height: 9)
+                    Rectangle().fill(Style.ink).frame(width: 2, height: height + 4)
+                }
+                .offset(x: x - 4.5, y: -9)
             }
         }
+        .frame(width: column * CGFloat(range.count), height: height, alignment: .topLeading)
     }
 
     /// Name des Zuhause im Band; passt er nicht, die Initiale.
     private func label(_ role: ParentRole, width: CGFloat) -> String {
-        let name = role == .me ? T("bar.me") : (otherName.isEmpty ? T("parent.other") : otherName)
-        if width >= CGFloat(name.count) * 9 + 12 { return name }
+        let name = role == .me ? T("bar.me") : otherName
+        if width >= CGFloat(name.count) * 10 + 14 { return name }
         return role == .me ? T("bar.me.initial") : String(name.prefix(1)).uppercased()
-    }
-
-    static var nowMinutes: Int {
-        let now = Calendar.current.dateComponents([.hour, .minute], from: Date())
-        return (now.hour ?? 0) * 60 + (now.minute ?? 0)
-    }
-
-    @ViewBuilder
-    private func dayCell(_ day: CivilDay, isChange: Bool, handover: CGFloat, width: CGFloat) -> some View {
-        let role = calculator.caretaker(on: day)
-        if isChange {
-            // Bis zur Übergabezeit noch beim vorigen Zuhause.
-            HStack(spacing: 0) {
-                HomeFill(role: role.opposite).frame(width: width * handover)
-                HomeFill(role: role)
-            }
-            .frame(width: width)
-        } else {
-            HomeFill(role: role).frame(width: width)
-        }
-    }
-
-    /// Tage unter dem Band: Zahl, an Übergabetagen der Wochentag, heute unterstrichen.
-    private func dayLabels(_ list: [CivilDay], changeDays: Set<CivilDay>) -> some View {
-        HStack(spacing: 0) {
-            ForEach(Array(list.enumerated()), id: \.element) { index, day in
-                let isChange = changeDays.contains(day)
-                let isToday = day == CivilDay.today
-                let strong = isChange || isToday
-                Text(isChange ? Fmt.weekdayShort(day) : "\(day.day)")
-                    .font(Style.number(.footnote, weight: strong ? .bold : .regular))
-                    .foregroundStyle(strong ? Style.ink : Style.mute)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .frame(maxWidth: .infinity)
-                    .padding(.bottom, 3)
-                    .overlay(alignment: .bottom) {
-                        if isToday {
-                            Rectangle().fill(Style.ink).frame(height: 2)
-                        }
-                    }
-            }
-        }
-    }
-
-    private func accessibilityText(changes: [Changeover]) -> String {
-        guard !changes.isEmpty else { return T("today.bar.none") }
-        return changes.map { T("today.bar.change", Fmt.dayShort($0.day), Fmt.time($0.minutes)) }.joined(separator: ", ")
     }
 }
 
-/// Anteils-Waage: links bei mir, rechts beim anderen Elternteil. Der Balken neigt sich zur Seite mit mehr Tagen.
+/// Zeitband auf „Heute“: über die volle Breite, seitlich verschiebbar. Der vorderste Tag ist der gewählte, die
+/// Überschrift der Seite nennt immer diesen Tag.
+struct TodayBand: View {
+    let calculator: PlanCalculator
+    /// Erster Tag des Bandes: heute, oder der erste Tag des Plans, wenn er noch bevorsteht.
+    let start: CivilDay
+    let today: CivilDay
+    let nowMinutes: Int
+    let otherName: String
+    @Binding var selected: CivilDay
+    @ScaledMetric(relativeTo: .footnote) private var scaledColumn: CGFloat = 28
+    @ScaledMetric(relativeTo: .footnote) private var labelRow: CGFloat = 20
+
+    /// So viele Tage lassen sich nach vorn schieben.
+    static let reach = 28
+    private static let visible = 14
+
+    private var range: DayRange { DayRange(start, start.adding(days: Self.reach + Self.visible - 1)) }
+
+    var body: some View {
+        let changes = calculator.changeovers(in: range)
+        GeometryReader { proxy in
+            let column = max(proxy.size.width / CGFloat(Self.visible), min(scaledColumn, 56))
+            ScrollView(.horizontal) {
+                HStack(spacing: 0) {
+                    ForEach(range.days) { day in
+                        dayLabel(day, isChange: changes.contains { $0.day == day })
+                            .frame(width: column, height: labelRow)
+                            .padding(.top, labelRow + 12 + Style.bandHeight + 8)
+                            .contentShape(Rectangle())
+                    }
+                }
+                .scrollTargetLayout()
+                .background(alignment: .topLeading) {
+                    ZStack(alignment: .topLeading) {
+                        ForEach(timeLabels(changes, column: column)) { change in
+                            let x = column * (CGFloat(start.days(until: change.day)) + BandCanvas.fraction(change.minutes))
+                            Text(Fmt.time(change.minutes))
+                                .font(Style.number(.footnote))
+                                .foregroundStyle(Style.ink)
+                                .fixedSize()
+                                .frame(width: 60, height: labelRow)
+                                .offset(x: max(x - 30, 0))
+                        }
+                        BandCanvas(calculator: calculator, range: range, column: column, height: Style.bandHeight,
+                                   otherName: otherName, now: (today, nowMinutes))
+                            .offset(y: labelRow + 12)
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+            .scrollTargetBehavior(.viewAligned)
+            .scrollPosition(id: Binding(get: { selected.id }, set: { id in
+                if let id { selected = CivilDay(ordinal: id) }
+            }), anchor: .leading)
+        }
+        .frame(height: labelRow * 2 + Style.bandHeight + 22)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("today.bar"))
+        .accessibilityValue(accessibilityText(changes))
+        .accessibilityAdjustableAction { direction in
+            let step = direction == .increment ? 1 : -1
+            let target = selected.adding(days: step)
+            if target >= start, target <= start.adding(days: Self.reach) { selected = target }
+        }
+    }
+
+    /// Uhrzeiten über dem Band; stehen zwei Übergaben zu dicht, fehlt die zweite Uhrzeit statt zu überlappen.
+    private func timeLabels(_ changes: [Changeover], column: CGFloat) -> [Changeover] {
+        var result: [Changeover] = []
+        var lastX: CGFloat = -1000
+        for change in changes {
+            let x = column * (CGFloat(start.days(until: change.day)) + BandCanvas.fraction(change.minutes))
+            if x - lastX >= labelRow * 2.6 {
+                result.append(change)
+                lastX = x
+            }
+        }
+        return result
+    }
+
+    /// Tag unter dem Band: Zahl, an Übergabetagen und heute kräftig.
+    private func dayLabel(_ day: CivilDay, isChange: Bool) -> some View {
+        let strong = isChange || day == selected
+        return Text("\(day.day)")
+            .font(Style.number(.footnote, weight: strong ? .semibold : .regular))
+            .foregroundStyle(strong ? Style.ink : Style.mute)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .overlay(alignment: .bottom) {
+                if day == selected { Capsule().fill(Style.ink).frame(height: 2).offset(y: 3) }
+            }
+    }
+
+    private func accessibilityText(_ changes: [Changeover]) -> String {
+        let near = changes.filter { $0.day < start.adding(days: Self.visible) }
+        guard !near.isEmpty else { return T("today.bar.none") }
+        return near.map { T("today.bar.change", Fmt.dayShort($0.day), Fmt.time($0.minutes)) }.joined(separator: ", ")
+    }
+}
+
+/// Zeitband ohne Schieben, für die Vorschau im Assistenten.
+struct PreviewBand: View {
+    let calculator: PlanCalculator
+    let range: DayRange
+    let otherName: String
+
+    var body: some View {
+        VStack(spacing: 6) {
+            GeometryReader { proxy in
+                BandCanvas(calculator: calculator, range: range, column: proxy.size.width / CGFloat(max(range.count, 1)),
+                           height: Style.bandHeight, otherName: otherName)
+            }
+            .frame(height: Style.bandHeight)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            HStack {
+                Text(Fmt.dayShort(range.start))
+                Spacer(minLength: 8)
+                Text(Fmt.dayShort(range.end))
+            }
+            .font(Style.text(.footnote))
+            .foregroundStyle(Style.mute)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(calculator.changeovers(in: range)
+            .map { T("today.bar.change", Fmt.dayShort($0.day), Fmt.time($0.minutes)) }.joined(separator: ", "))
+    }
+}
+
+/// Betreuungstage je Zuhause als Waage: links „Du 15 Tage“, rechts „Jana 16 Tage“, darunter der Balken.
 struct ShareScale: View {
     let share: CareShare
     let names: ParentNames
-    /// „bei dir“ statt „bei mir“ (Ansprache auf „Heute“).
-    var addressesYou = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline) {
                     side(.me)
-                    Spacer(minLength: 8)
+                    Spacer(minLength: 12)
                     side(.other)
                 }
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     side(.me)
                     side(.other)
                 }
             }
             BalanceBeam(tilt: Self.tilt(share))
-            HStack {
-                Text(Fmt.percent(share.percentMe))
-                Spacer()
-                Text(Fmt.percent(share.percentOther))
-            }
-            .font(Style.number(.footnote, weight: .regular))
-            .foregroundStyle(Style.mute)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("scale.a11y", label(.me), "\(share.me)", "\(share.percentMe)",
-                              label(.other), "\(share.other)", "\(share.percentOther)"))
+        .accessibilityLabel(T("scale.a11y", T("bar.me"), TN("count.days", share.me), "\(share.percentMe)",
+                              names(.other), TN("count.days", share.other), "\(share.percentOther)"))
     }
 
     /// Neigung: positiv = rechts schwerer.
-    static func tilt(_ share: CareShare) -> Double {
+    nonisolated static func tilt(_ share: CareShare) -> Double {
         guard share.total > 0 else { return 0 }
         return min(max(Double(share.other - share.me) / Double(share.total) * 20, -1), 1)
     }
 
-    private func label(_ role: ParentRole) -> String {
-        if role == .me && addressesYou { return T("at.you") }
-        return T("at.\(role.rawValue)", names(role))
-    }
-
     private func side(_ role: ParentRole) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            HomeSwatch(role: role, size: 10)
-            Text(T("scale.days", label(role), "\(share.days(role))"))
-                .font(Style.text(.subheadline))
-                .foregroundStyle(Style.ink)
+            HomeSwatch(role: role, size: 11)
+            Text(role == .me ? T("bar.me") : names(.other))
+                .font(Style.text(.body))
+            Text(TN("count.days", share.days(role)))
+                .font(Style.number(.body))
         }
+        .foregroundStyle(Style.ink)
+        .lineLimit(1)
     }
 }
 
@@ -225,7 +266,7 @@ struct ShareScale: View {
 struct BalanceBeam: View {
     /// -1 … 1: positiv = rechte Seite tiefer.
     let tilt: Double
-    var pans = false
+    private let pans = false
 
     var body: some View {
         ZStack {
@@ -309,47 +350,16 @@ struct ScaleWeightShape: Shape {
     }
 }
 
-struct Triangle: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.closeSubpath()
-        return path
-    }
-}
-
-/// Hinweis auf Plus mit Knopf zur Plus-Seite (ehrlich: was fehlt, kostet was, sonst bleibt alles gratis).
-struct PlusLock: View {
-    let title: String
-    let message: String
-    @State private var showPlus = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            FieldLabel(Brand.plusName)
-            Text(title).font(Style.head(.title3)).foregroundStyle(Style.ink)
-            Text(message).font(Style.text(.body)).foregroundStyle(Style.mute)
-            Button(T("plus.open")) { showPlus = true }
-                .buttonStyle(BlockButtonStyle.ink)
-        }
-        .ticket()
-        .plusPage(isPresented: $showPlus)
-    }
-}
-
-/// Öffnet die Plus-Seite der App (Gratis und Plus nebeneinander, Testwoche) als Vollbild.
+/// Öffnet die Bezahlseite des Kerns als Vollbild, auch aus einem Blatt heraus. Es gibt nur diese eine Bezahlseite.
 struct PlusPagePresenter: ViewModifier {
     @Environment(CoreServices.self) private var core
-    @Environment(DataStore.self) private var store
     @Binding var isPresented: Bool
 
     func body(content: Content) -> some View {
         content.fullScreenCover(isPresented: $isPresented) {
-            PlusPage()
+            PaywallView(content: core.paywall) { isPresented = false }
+                .environment(\.theme, core.config.theme)
                 .environment(core)
-                .environment(store)
         }
     }
 }
@@ -367,7 +377,7 @@ struct MinutesPicker: View {
         DatePicker(title, selection: Binding(
             get: { CivilDay(2000, 1, 1).date(minutes: minutes) },
             set: { date in
-                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+                let parts = CivilDay.calendar.dateComponents([.hour, .minute], from: date)
                 minutes = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
             }
         ), displayedComponents: .hourAndMinute)
@@ -399,5 +409,49 @@ struct ParentPicker: View {
                 Text(store.name(role)).tag(role)
             }
         }
+    }
+}
+
+/// Zeile mit Text und Pfeil, die etwas öffnet.
+struct ArrowRow: View {
+    let text: String
+    var detail: String?
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(text).font(Style.text(.body)).foregroundStyle(Style.ink)
+                    if let detail {
+                        Text(detail).font(Style.text(.footnote)).foregroundStyle(Style.mute)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Style.mute)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, 6)
+            .frame(minHeight: Style.tap)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Titel eines Reiters: überall 34 pt, links, auf gleicher Höhe.
+struct ScreenTitle: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(Style.hero)
+            .foregroundStyle(Style.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
     }
 }

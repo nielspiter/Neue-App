@@ -51,7 +51,9 @@ final class RecordsTests: XCTestCase {
     func testSchoolHolidayFileLoads() throws {
         let file = try XCTUnwrap(SchoolHolidayFile.load())
         XCTAssertEqual(file.year, 2027)
-        XCTAssertTrue(file.source.contains("kmk.org"))
+        XCTAssertTrue(file.source.contains("KMK"))
+        XCTAssertEqual(file.coveredStates.count, 16)
+        XCTAssertEqual(file.coversUntil.flatMap { CivilDay(iso: $0) }, CivilDay(2028, 9, 11))
         // Jede eingetragene Zeit ist ein gültiger Bereich im Jahr 2026/2027/2028.
         for state in file.coveredStates {
             for period in file.periods(for: state) {
@@ -98,7 +100,7 @@ final class RecordsTests: XCTestCase {
         XCTAssertTrue(ics.hasPrefix("BEGIN:VCALENDAR\r\n"))
         XCTAssertTrue(ics.hasSuffix("END:VCALENDAR\r\n"))
         XCTAssertEqual(ics.components(separatedBy: "BEGIN:VEVENT").count - 1, changes.count)
-        XCTAssertEqual(changes.count, 10)
+        XCTAssertEqual(changes.count, 9)
         XCTAssertTrue(ics.contains("DTSTART:20270303T163000"))
         XCTAssertTrue(ics.contains("DTEND:20270303T170000"))
         XCTAssertTrue(ics.contains("Jana"))

@@ -63,6 +63,18 @@ enum AppRecipe {
         showsMedicalDisclaimer: false
     )
 
+    /// Texte des Kerns folgen der Sprachwahl im Profil und nennen das Abo beim Namen („Alternio Plus“ statt „Premium“).
+    static func applyLanguage() {
+        let code = LanguageSettings.effectiveCode
+        CoreText.apply(language: code, overrides: [:])
+        let keys = ["settings.premiumActive", "settings.getPremium", "paywall.col.premium", "paywall.pending.message",
+                    "settings.cancel.help", "settings.noFree"]
+        let own = Dictionary(uniqueKeysWithValues: keys.map { key in
+            (key, CoreText.current(key).replacingOccurrences(of: "Premium", with: Brand.plusName))
+        })
+        CoreText.apply(language: code, overrides: own)
+    }
+
     /// Ehrlich: Was gratis bleibt, steht in der linken Spalte; Plus bringt nur Zusätzliches.
     static var paywall: PaywallContent {
         PaywallContent(

@@ -7,6 +7,7 @@ struct RootView: View {
     // Bleibt beim Sprachwechsel erhalten (die Oberfläche wird dann neu aufgebaut).
     @SceneStorage("pendelplan.tab") private var tab = "today"
     @State private var showScan = false
+    @State private var showPlus = false
 
     private static let tabIDs: Set<String> = ["today", "plan", "expenses", "children", "me"]
 
@@ -14,13 +15,13 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "sun.max") {
-                    TodayView(onScan: { showScan = true }, onOpenTab: { tab = $0 })
+                    TodayView(onScan: scan, onOpenTab: { tab = $0 })
                 },
                 ShellTab(id: "plan", title: T("tab.plan"), systemImage: "calendar") {
                     PlanScreen()
                 },
                 ShellTab(id: "expenses", title: T("tab.expenses"), systemImage: "eurosign") {
-                    ExpensesScreen(onScan: { showScan = true })
+                    ExpensesScreen(onScan: scan)
                 },
                 ShellTab(id: "children", title: T("tab.children"), systemImage: "person.text.rectangle") {
                     ChildrenScreen()
@@ -33,7 +34,7 @@ struct RootView: View {
             scanLabel: T("scan.button"),
             // „Heute“ und „Ausgaben“ haben ihren eigenen Foto-Knopf; ein zweiter schwebender Knopf wäre doppelt.
             hidesScanButtonOn: Self.tabIDs,
-            onScan: { showScan = true }
+            onScan: scan
         )
         .timecardBackground()
         .onAppear {
@@ -53,7 +54,8 @@ struct RootView: View {
             }
             .environment(store)
         }
-        .reviewPrompt(core: core, isBusy: showScan)
+        .plusPage(isPresented: $showPlus)
+        .reviewPrompt(core: core, isBusy: showScan || showPlus)
         // Pflicht: öffnet die Kamera, wenn der Kern es wünscht (Bildschirmfotos mit `-shotScan YES`).
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
@@ -61,17 +63,33 @@ struct RootView: View {
             showScan = true
         }
     }
+
+    /// Die Foto-Auswertung gehört zu Plus: Ohne Plus kommt die Bezahlseite vor der Kamera, nicht erst nach dem Foto.
+    private func scan() {
+        if core.gate.canScan { showScan = true } else { showPlus = true }
+    }
 }
 
 /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab plan`).
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+    private static var sheetTaken = false
+
+    /// Blatt, das ein Bildschirmfoto gleich öffnen soll (`-shotSheet day`); nur einmal und nur für die passende Seite.
+    static func takeSheet(_ names: Set<String>) -> String? {
+        guard !sheetTaken, let name = UserDefaults.standard.string(forKey: "shotSheet"), names.contains(name) else { return nil }
+        sheetTaken = true
+        return name
+    }
 
     /// Beispieldaten wie in den Entwürfen: Leo (8) und Mia (5), Jana, 2-2-5-5, Bayern.
     static func seedIfRequested(_ store: DataStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo"), store.data.plan == nil else { return }
-        store.replace(with: demoData(today: .today))
+        var data = demoData(today: store.today)
+        // `-shotNoExpenses YES`: das Beispiel auf der Ausgaben-Seite zeigen.
+        if UserDefaults.standard.bool(forKey: "shotNoExpenses") { data.expenses = [] }
+        store.replace(with: data)
     }
 
     static func demoData(today: CivilDay) -> AppData {
@@ -96,8 +114,8 @@ enum ScreenshotSupport {
         leo.sizesMeasured = today.adding(days: -16)
         data.children = [leo, mia]
         data.packList = [PackItem(title: T("demo.pack.backpack")), PackItem(title: T("demo.pack.gym"))]
-        // Montag vor heute als Start, damit die Leiste beide Farben zeigt.
-        let monday = today.adding(days: -(today.isoWeekday - 1))
+        // Ein Montag vor acht Wochen: so hat auch der Bericht über den Vormonat schon Tage.
+        let monday = today.adding(days: -(today.isoWeekday - 1) - 56)
         data.plan = CarePlan(model: .twoTwoFiveFive, start: monday, starter: .me, handoverMinutes: 16 * 60 + 30,
                              handoverPlace: "Kita Sonnenblume")
         data.expenses = [
@@ -108,6 +126,9 @@ enum ScreenshotSupport {
             Expense(title: T("demo.expense.glasses"), amountCents: 12000, day: today.adding(days: -2), category: .health,
                     myShare: 60, paidBy: .me)
         ]
+        var evening = FamilyEvent(title: T("demo.event"), day: today.adding(days: 9), startMinutes: 19 * 60)
+        evening.responsible = .me
+        data.events = [evening]
         let saturday = today.adding(days: 6 - today.isoWeekday + (today.isoWeekday >= 6 ? 7 : 0))
         data.swaps = [SwapRequest(day: saturday, newCaretaker: .other, requestedBy: .other, note: T("demo.swap"))]
         return data

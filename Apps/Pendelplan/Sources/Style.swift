@@ -35,12 +35,17 @@ enum Style {
     static let onHome = dynamic(light: 0xFFFFFF, dark: 0x0E0F13)
     /// Farbe für Auswahl, Links und kleine Knöpfe (Iris, Kontrast über 4,5:1).
     static let action = dynamic(light: 0x3B55D6, dark: 0x8C9DFF)
+    /// Schrift auf gesperrten Knöpfen: auf `line` in Hell 4,9:1, in Dunkel 6,1:1.
+    static let disabledText = dynamic(light: 0x5B6270, dark: 0xA9AFBA)
     /// Hauptknopf: Schwarz (hell) bzw. Weiß (dunkel), wie bei Cal AI.
     static let inkFill = ink
     static let onInk = dynamic(light: 0xFFFFFF, dark: 0x0E0F13)
     static let warning = dynamic(light: 0xA34100, dark: 0xFFB07A)
     /// Unsicher gelesene Angaben (Foto-Auswertung): Rot mit Kontrast über 4,5:1 auf Weiß.
     static let uncertain = dynamic(light: 0xC42B2B, dark: 0xFF8A80)
+
+    /// Schrift auf der Zuhause-Farbe: auf Aprikose dunkel (6,9:1, Weiß hätte nur 2,7:1), auf Iris wie `onHome`.
+    static func onHome(_ role: ParentRole) -> Color { role == .me ? dynamic(light: 0x111318, dark: 0x0E0F13) : onHome }
 
     static func home(_ role: ParentRole) -> Color { role == .me ? homeA : homeB }
     /// Zuhause-Farbe als Schrift (Kontrast mindestens 4,5:1).
@@ -52,29 +57,19 @@ enum Style {
     /// Ecken von Karten und Knöpfen (Standard 16–24).
     static let radius: CGFloat = 18
     static let lineWidth: CGFloat = 1
-    /// Früher Lochung der Fahrkarte; bleibt für Abstände.
-    static let punch: CGFloat = 9
     /// Seitenrand der Bildschirme.
     static let gutter: CGFloat = 20
     /// Mindestgröße jeder Tippfläche.
     static let tap: CGFloat = 44
     /// Höhe der großen Pillen-Knöpfe.
     static let buttonHeight: CGFloat = 54
-    /// Pendel-Leiste: Höhe des Bandes, Überstand der Heute-Marke, Breite der Marke.
-    static let bandHeight: CGFloat = 28
-    static let notchOverhang: CGFloat = 6
-    static let notchWidth: CGFloat = 3
+    /// Zeitband auf „Heute“: das größte Element der Seite.
+    static let bandHeight: CGFloat = 56
     /// Mini-Band im Plan-Assistenten (mindestens 12 pt hoch).
     static let miniBandHeight: CGFloat = 14
-    /// Strichmuster (nur noch für „offen“-Rahmen).
-    static let dash: [CGFloat] = [4, 3]
-    /// Keine schrägen Stempel mehr (Standard: keine Stempel).
-    static let stampTilt: Double = 0
 
     // MARK: Schriften: iOS-Systemschrift (SF Pro), Zahlen SF Pro Rounded mit gleich breiten Ziffern.
     // Alle Größen wachsen mit der Textgröße des iPhones.
-
-    static let hasCustomFonts = false
 
     /// Grundgröße je Textstufe (wie iOS bei Standard-Textgröße). Nebentext nie unter 13 pt.
     static func baseSize(_ style: Font.TextStyle) -> CGFloat {
@@ -139,9 +134,7 @@ enum Style {
 }
 
 /// Karte im Projektstandard: weiße Fläche, Radius 18, feine Linie, sehr leichter Schatten.
-/// (`punched` bleibt aus Kompatibilität, die Lochung der früheren Fahrkarte entfällt.)
 struct TicketCard: ViewModifier {
-    var punched = true
     var padding: CGFloat = 16
 
     func body(content: Content) -> some View {
@@ -152,14 +145,6 @@ struct TicketCard: ViewModifier {
             .overlay(RoundedRectangle(cornerRadius: Style.radius, style: .continuous).stroke(Style.line, lineWidth: Style.lineWidth))
             .shadow(color: .black.opacity(0.04), radius: 8, x: 0, y: 4)
     }
-}
-
-/// Früher Lochung am Kartenrand; im Projektstandard leer.
-struct PunchHoles: View {
-    var count = 3
-    var spacing: CGFloat = 10
-
-    var body: some View { EmptyView() }
 }
 
 /// Feine Trennlinie (früher gestrichelter Abriss), waagerecht oder senkrecht.
@@ -175,25 +160,9 @@ struct DashedRule: View {
     }
 }
 
-struct DashLine: Shape {
-    var vertical = false
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        if vertical {
-            path.move(to: CGPoint(x: rect.midX, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
-        } else {
-            path.move(to: CGPoint(x: rect.minX, y: rect.midY))
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
-        }
-        return path
-    }
-}
-
 extension View {
-    func ticket(punched: Bool = true, padding: CGFloat = 16) -> some View {
-        modifier(TicketCard(punched: punched, padding: padding))
+    func ticket(padding: CGFloat = 16) -> some View {
+        modifier(TicketCard(padding: padding))
     }
 
     /// Hintergrund jedes Bildschirms.
@@ -222,16 +191,11 @@ struct FieldLabel: View {
     }
 }
 
-/// Schildchen (früher Entwerter-Stempel): Kapsel mit neutralem Grund, Schrift in der übergebenen Farbe.
-/// Breite folgt dem Text (8 Sprachen). `kind` und `tilted` bleiben aus Kompatibilität.
+/// Schildchen: Kapsel mit neutralem Grund, Schrift in der übergebenen Farbe. Breite folgt dem Text (8 Sprachen).
 struct Stamp: View {
-    enum Kind { case solid, double, dashed }
-
     let text: String
     let color: Color
     var detail: String?
-    var kind: Kind = .solid
-    var tilted = true
 
     var body: some View {
         HStack(spacing: 6) {
@@ -246,36 +210,41 @@ struct Stamp: View {
         .padding(.horizontal, 10)
         .frame(minHeight: 26)
         .background(Style.hairline, in: Capsule())
-        .overlay {
-            if kind == .dashed {
-                Capsule().stroke(color.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: Style.dash))
-            }
-        }
     }
 }
 
-/// Großer Pillen-Knopf (Hauptknopf).
+/// Großer Pillen-Knopf (Hauptknopf). Gesperrt: helle Fläche mit dunkler Schrift statt durchscheinend, bleibt lesbar.
 struct BlockButtonStyle: ButtonStyle {
     var fill: Color = Style.inkFill
     var foreground: Color = Style.onInk
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(Style.text(.body, weight: .semibold))
-            .foregroundStyle(foreground)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, minHeight: Style.buttonHeight)
-            .padding(.horizontal, 12)
-            .background(fill, in: Capsule())
-            .opacity(configuration.isPressed ? 0.8 : 1)
+        Face(configuration: configuration, fill: fill, foreground: foreground)
+    }
+
+    private struct Face: View {
+        @Environment(\.isEnabled) private var isEnabled
+        let configuration: ButtonStyle.Configuration
+        let fill: Color
+        let foreground: Color
+
+        var body: some View {
+            configuration.label
+                .font(Style.text(.body, weight: .semibold))
+                .foregroundStyle(isEnabled ? foreground : Style.disabledText)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: Style.buttonHeight)
+                .background(isEnabled ? fill : Style.line, in: RoundedRectangle(cornerRadius: Style.buttonHeight / 2, style: .continuous))
+                .opacity(configuration.isPressed ? 0.8 : 1)
+        }
     }
 }
 
 extension BlockButtonStyle {
     /// Schwarzer Hauptknopf (Standard).
     static var ink: BlockButtonStyle { BlockButtonStyle(fill: Style.inkFill, foreground: Style.onInk) }
-    /// Knopf in dunkler Aprikose, Schrift mit Kontrast über 4,5:1.
-    static var coral: BlockButtonStyle { BlockButtonStyle(fill: Style.homeAAction, foreground: Style.onHomeAAction) }
 }
 
 /// Schraffur (schräge Linien) für Zuhause B: So unterscheiden sich die zwei Zuhause auch ohne Farbe
@@ -340,8 +309,10 @@ struct LineButtonStyle: ButtonStyle {
     }
 }
 
-/// Zwei Knöpfe nebeneinander; passt es nicht (große Schrift, lange Wörter), untereinander.
+/// Zwei Knöpfe nebeneinander, bei großer Schrift untereinander. Bewusst ohne `ViewThatFits`: Im unteren Randbereich
+/// schaukelte sich die Anordnung auf und der Bildschirm blieb leer (Bildschirmfoto-Lauf 50283912379).
 struct ButtonPair<First: View, Second: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let spacing: CGFloat
     let first: First
     let second: Second
@@ -353,16 +324,42 @@ struct ButtonPair<First: View, Second: View>: View {
     }
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: spacing) {
-                first
-                second
-            }
-            VStack(spacing: spacing) {
-                first
-                second
-            }
+        let layout = typeSize >= .xxxLarge ? AnyLayout(VStackLayout(spacing: spacing)) : AnyLayout(HStackLayout(spacing: spacing))
+        layout {
+            first
+            second
         }
+    }
+}
+
+/// Knopfbereich am unteren Rand eines Bildschirms, 12 pt über der Menüleiste.
+struct BottomBar<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(spacing: 8) { content }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.horizontal, Style.gutter)
+            .padding(.top, 10)
+            .padding(.bottom, 12)
+            .background(Style.background)
+    }
+}
+
+extension View {
+    /// Deckt die Statusleiste ab, damit beim Scrollen nichts unter der Uhr steht.
+    func statusBarCover() -> some View {
+        overlay(alignment: .top) {
+            Color.clear.frame(height: 1).background(Style.background, ignoresSafeAreaEdges: .top)
+        }
+    }
+
+    /// Eingabefeld mit feinem Rahmen.
+    func fieldFrame() -> some View {
+        font(Style.text(.body))
+            .padding(12)
+            .background(Style.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Style.line, lineWidth: 1))
     }
 }
 

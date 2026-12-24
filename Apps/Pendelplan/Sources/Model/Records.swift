@@ -66,6 +66,24 @@ struct AppData: Codable, Sendable {
     var holidaySplit = HolidaySplit()
     /// Eigene Ferienzeiten (z. B. wenn ein Land noch nicht in der Daten-Datei steht).
     var ownHolidays: [DayRange] = []
-    /// Mitgabe-Liste für Übergaben. Optional, damit ältere Daten lesbar bleiben.
+    /// Mitgabe-Liste für Übergaben. Optional, damit ältere Daten lesbar bleiben (gilt für alles Folgende).
     var packList: [PackItem]?
+    /// Frühere Pläne, damit Kalender und Berichte über vergangene Monate stimmen.
+    var pastPlans: [PastPlan]?
+    /// Übliche Aufteilung je Kategorie: mein Anteil in Prozent (Schlüssel = `ExpenseCategory.rawValue`).
+    var categoryShares: [String: Int]?
+    /// Währung aller Beträge (ISO-Kürzel); nil = Euro.
+    var currency: String?
+    /// Erinnerung am Abend vor jeder Übergabe.
+    var handoverReminder: Bool?
+
+    /// Mein üblicher Anteil für eine Kategorie, 50 ohne eigene Angabe.
+    func share(for category: ExpenseCategory) -> Int { min(max(categoryShares?[category.rawValue] ?? 50, 0), 100) }
+
+    /// Neuen Plan übernehmen; der bisherige bleibt für die Zeit davor erhalten.
+    mutating func adopt(_ new: CarePlan) {
+        let archived = PastPlan.archive(pastPlans ?? [], replacing: plan, with: new)
+        pastPlans = archived.isEmpty ? nil : archived
+        plan = new
+    }
 }

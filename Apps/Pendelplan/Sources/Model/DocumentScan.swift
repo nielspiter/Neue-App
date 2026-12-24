@@ -69,6 +69,12 @@ struct DocumentAnalysis: Codable, Sendable {
         documentKind != "not_a_document" && (!events.isEmpty || (expense.present && expense.total > 0))
     }
 
+    /// Währung des Belegs, wenn sie nicht zur Währung im Profil passt (sonst nil). Umgerechnet wird nicht.
+    func foreignCurrency(own: String) -> String? {
+        let code = expense.currency.trimmingCharacters(in: .whitespaces).uppercased()
+        return code.isEmpty || code == own ? nil : code
+    }
+
     /// "HH:MM" in Minuten nach Mitternacht.
     static func minutes(_ text: String) -> Int? {
         let parts = text.split(separator: ":").compactMap { Int($0) }
@@ -77,16 +83,18 @@ struct DocumentAnalysis: Codable, Sendable {
     }
 
     /// Vorschlag für eine Ausgabe aus dem Beleg (der Nutzer prüft und ändert vor dem Speichern).
-    func proposedExpense(children: [Child], today: CivilDay) -> Expense? {
+    func proposedExpense(children: [Child], today: CivilDay, shares: [String: Int] = [:]) -> Expense? {
         guard expense.present, expense.total > 0 else { return nil }
         let title = expense.merchant.isEmpty ? self.title : expense.merchant
         let hint = expense.childHint.lowercased()
         let child = hint.isEmpty ? nil : children.first { $0.name.lowercased() == hint }
+        let category = ExpenseCategory.from(expense.category)
         return Expense(
             title: title,
             amountCents: Money2.cents(from: expense.total),
             day: CivilDay(iso: expense.date) ?? today,
-            category: ExpenseCategory.from(expense.category),
+            category: category,
+            myShare: min(max(shares[category.rawValue] ?? 50, 0), 100),
             childIDs: child.map { [$0.id] } ?? []
         )
     }

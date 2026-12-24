@@ -8,7 +8,20 @@ import UIKit
 @MainActor
 @Observable
 final class DataStore {
-    private(set) var data: AppData
+    enum LoadState: Equatable {
+        case ready
+        /// Datei vorhanden, aber gerade nicht lesbar (iPhone gesperrt). Es wird nichts geschrieben, bis sie gelesen ist.
+        case waiting
+    }
+
+    private(set) var data = AppData()
+    private(set) var loadState: LoadState = .ready
+    /// Die Datei war beschädigt. Sie liegt unverändert daneben, die App beginnt leer.
+    var foundDamagedFile = false
+    /// Das letzte Speichern ist fehlgeschlagen (z. B. Speicher voll).
+    var saveFailed = false
+    /// „Jetzt“ für alle Ansichten: `tick()` stellt sie weiter, damit Heute auch über Mitternacht stimmt.
+    private(set) var now = Date()
     private let folder: URL
     let holidayFile: SchoolHolidayFile?
 
@@ -18,12 +31,7 @@ final class DataStore {
         self.folder = base
         self.holidayFile = holidayFile
         DataStore.prepare(base)
-        if let raw = try? Data(contentsOf: base.appendingPathComponent(DataStore.fileName)),
-           let decoded = try? JSONDecoder.store.decode(AppData.self, from: raw) {
-            data = decoded
-        } else {
-            data = AppData()
-        }
+        load()
     }
 
     static let fileName = "pendelplan.json"
@@ -48,30 +56,90 @@ final class DataStore {
     }
 
     var fileURL: URL { folder.appendingPathComponent(DataStore.fileName) }
+    private var receiptFolder: URL { folder.appendingPathComponent("Belege", isDirectory: true) }
+
+    // MARK: Laden und Sichern
+
+    /// Liest die Datei. iOS startet Apps manchmal im Voraus, während das iPhone gesperrt ist; die Datei ist dann nicht
+    /// lesbar. Das darf nie wie „keine Daten“ aussehen, sonst würde der nächste Eintrag alles überschreiben.
+    private func load() {
+        guard FileManager.default.fileExists(atPath: fileURL.path) else {
+            loadState = .ready
+            return
+        }
+        guard let raw = try? Data(contentsOf: fileURL) else {
+            loadState = .waiting
+            return
+        }
+        if let decoded = try? JSONDecoder.store.decode(AppData.self, from: raw) {
+            data = decoded
+        } else {
+            let copy = folder.appendingPathComponent("beschaedigt-\(CivilDay(Date()).iso)-\(UUID().uuidString.prefix(6)).json")
+            try? raw.write(to: copy, options: [.atomic, .completeFileProtection])
+            foundDamagedFile = true
+        }
+        loadState = .ready
+        Money2.currency = data.currency ?? "EUR"
+    }
+
+    /// Beim Öffnen der App aufrufen: holt ein Laden nach, das vorher nicht ging.
+    func loadIfWaiting() {
+        if loadState == .waiting { load() }
+    }
+
+    /// Uhr weiterstellen (jede Minute, beim Öffnen und um Mitternacht).
+    func tick(_ date: Date = Date()) { now = date }
+
+    var today: CivilDay { CivilDay(now) }
+    var nowMinutes: Int {
+        let parts = CivilDay.calendar.dateComponents([.hour, .minute], from: now)
+        return (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+    }
 
     /// Ändern und sofort speichern.
     func update(_ change: (inout AppData) -> Void) {
+        loadIfWaiting()
+        guard loadState == .ready else {
+            saveFailed = true
+            return
+        }
         change(&data)
+        Money2.currency = data.currency ?? "EUR"
         save()
     }
 
-    /// Alles ersetzen (Datensicherung einlesen).
+    /// Alles ersetzen (Datensicherung einlesen). Belegfotos sind nicht in der Sicherung: Verweise ohne Foto fallen weg,
+    /// Fotos ohne Ausgabe werden gelöscht.
     func replace(with newData: AppData) {
-        data = newData
-        save()
+        update { data in
+            data = newData
+            for index in data.expenses.indices {
+                guard let name = data.expenses[index].receiptFile else { continue }
+                let file = receiptFolder.appendingPathComponent(name).path
+                if !FileManager.default.fileExists(atPath: file) { data.expenses[index].receiptFile = nil }
+            }
+        }
+        removeOrphanReceipts()
     }
 
-    func save() {
-        guard let encoded = try? JSONEncoder.store.encode(data) else { return }
-        try? encoded.write(to: fileURL, options: [.atomic, .completeFileProtection])
+    private func save() {
+        do {
+            let encoded = try JSONEncoder.store.encode(data)
+            try encoded.write(to: fileURL, options: [.atomic, .completeFileProtection])
+            saveFailed = false
+        } catch {
+            saveFailed = true
+        }
     }
 
-    /// Löscht alle Daten und Belegfotos.
+    /// Löscht den ganzen Ordner: Daten, Belegfotos und eine beiseitegelegte beschädigte Datei.
     func deleteAll() {
-        data = AppData()
-        let manager = FileManager.default
-        try? manager.removeItem(at: folder.appendingPathComponent("Belege", isDirectory: true))
+        try? FileManager.default.removeItem(at: folder)
         DataStore.prepare(folder)
+        data = AppData()
+        loadState = .ready
+        foundDamagedFile = false
+        Money2.currency = "EUR"
         save()
     }
 
@@ -80,24 +148,38 @@ final class DataStore {
     func saveReceipt(_ image: UIImage) -> String? {
         guard let jpeg = image.jpegData(compressionQuality: 0.7) else { return nil }
         let name = UUID().uuidString + ".jpg"
-        let url = folder.appendingPathComponent("Belege", isDirectory: true).appendingPathComponent(name)
         do {
-            try jpeg.write(to: url, options: [.atomic, .completeFileProtection])
+            try jpeg.write(to: receiptFolder.appendingPathComponent(name), options: [.atomic, .completeFileProtection])
             return name
         } catch {
+            saveFailed = true
             return nil
         }
     }
 
     func receiptImage(_ name: String?) -> UIImage? {
         guard let name else { return nil }
-        let url = folder.appendingPathComponent("Belege", isDirectory: true).appendingPathComponent(name)
-        return (try? Data(contentsOf: url)).flatMap(UIImage.init(data:))
+        return (try? Data(contentsOf: receiptFolder.appendingPathComponent(name))).flatMap(UIImage.init(data:))
+    }
+
+    func deleteExpense(_ id: UUID) {
+        update { $0.expenses.removeAll { $0.id == id } }
+        removeOrphanReceipts()
+    }
+
+    /// Entfernt Belegfotos, zu denen es keine Ausgabe mehr gibt.
+    func removeOrphanReceipts() {
+        guard loadState == .ready, !saveFailed else { return }
+        let used = Set(data.expenses.compactMap(\.receiptFile))
+        let files = (try? FileManager.default.contentsOfDirectory(at: receiptFolder, includingPropertiesForKeys: nil)) ?? []
+        for file in files where !used.contains(file.lastPathComponent) {
+            try? FileManager.default.removeItem(at: file)
+        }
     }
 
     // MARK: Abgeleitete Werte
 
-    /// Ferienzeiten für die Aufteilung: aus der Daten-Datei (Bundesland) und eigene.
+    /// Ferienzeiten für die Aufteilung: eigene zuerst (sie gehen vor), dann die aus der Daten-Datei (Bundesland).
     var holidayRanges: [DayRange] {
         var ranges = data.ownHolidays
         if let state = data.state, let file = holidayFile { ranges += file.ranges(for: state) }
@@ -106,7 +188,8 @@ final class DataStore {
 
     var calculator: PlanCalculator? {
         guard let plan = data.plan else { return nil }
-        return PlanCalculator(plan: plan, swaps: data.swaps, holidays: holidayRanges, split: data.holidaySplit)
+        return PlanCalculator(plan: plan, swaps: data.swaps, holidays: holidayRanges, split: data.holidaySplit,
+                              past: data.pastPlans ?? [])
     }
 
     func name(_ role: ParentRole) -> String {
@@ -125,8 +208,20 @@ final class DataStore {
     /// Mitgabe-Liste für Übergaben.
     var packItems: [PackItem] { data.packList ?? [] }
 
-    var pendingSwaps: [SwapRequest] { data.swaps.filter { $0.response == .pending } }
+    /// Wünsche ohne Antwort, die noch nicht vorbei sind.
+    var pendingSwaps: [SwapRequest] {
+        data.swaps.filter { $0.response == .pending && $0.range.end >= today }.sorted { $0.day < $1.day }
+    }
     var openExpenses: [Expense] { data.expenses.filter { $0.status == .open } }
+
+    func events(on day: CivilDay) -> [FamilyEvent] {
+        data.events.filter { $0.day == day }.sorted { ($0.startMinutes ?? -1) < ($1.startMinutes ?? -1) }
+    }
+
+    var upcomingEvents: [FamilyEvent] {
+        data.events.filter { $0.day >= today }
+            .sorted { ($0.day, $0.startMinutes ?? -1) < ($1.day, $1.startMinutes ?? -1) }
+    }
 }
 
 extension JSONEncoder {

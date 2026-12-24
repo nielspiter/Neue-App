@@ -18,9 +18,9 @@ Weitergabe nur selbst ausgelöst (PDF, Kalenderdatei, Text).
 ## Aufbau-Variante (Vorschlag für docs/VARIANTEN.md, Eintrag durch die Steuerung; endgültig nach Entwurfs-Abstimmung)
 | App | Menü | Fortschritt | Antworten | Titel | Einstieg | Bezahlseite | Analyse | Rahmen | Fahrplan | Karten | Knöpfe | Hintergrund | Schrift |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Pendelplan (getrennte Eltern) | classic | steps | rows | links | quiz | features | beam | document | timeline | outlined | capsule, solid | grouped | default, semibold |
+| Pendelplan (getrennte Eltern) | classic | segments | rows | links | planThenMain | comparison | beam | portrait | timeline | outlined | capsule, solid | grouped | default, semibold |
 
-Begründung: Einstieg als kurzer Fragebogen (Kinder, Modell, Bundesland) = Plan-Assistent; Dokument-Rahmen für Elternbrief/Beleg; Fahrplan als Zeitleiste passt zur Pendel-Leiste.
+Begründung: Einstieg als kurzer Fragebogen (Kinder, Modell, Bundesland) = Plan-Assistent; Hochformat-Rahmen für Elternbrief/Beleg; Fahrplan als Zeitleiste passt zum Zeitband.
 
 ## Datenblatt (geprüft in `Tests/DataSheetTests.swift`)
 - Zur Foto-Auswertung (Vermittlungs-Dienst, speichert nichts): die 1–2 Fotos des Dokuments, die Sprache und das Land
@@ -30,9 +30,13 @@ Begründung: Einstieg als kurzer Fragebogen (Kinder, Modell, Bundesland) = Plan-
   (JSON-Datei in „Application Support“, Dateischutz „complete“, von der Geräte-Sicherung ausgenommen, kein iCloud).
 - Datensicherung nur als verschlüsselte Datei (AES-GCM, Kennwort) über das Teilen-Menü.
 
-## Wünsche an den Kern
-- `TabShell` nennt „zwei bis vier Einträge“; Pendelplan braucht fünf (Heute · Plan · Ausgaben · Kinder · Ich). Die Leiste
-  `.classic` zeichnet fünf gleich breite Reiter; bitte offiziell erlauben und im Bildschirmfoto prüfen.
-- Kern-Texte gibt es nur auf Deutsch und Englisch; für FR/ES/IT/PT/NL/PL fällt der Kern auf Deutsch zurück.
-- Sprachauswahl je App: Der Kern liest die Sprache für die Auswertung (`AppLanguage.current`) aus `Locale.preferredLanguages`.
-  Pendelplan setzt dafür `AppleLanguages`; das wirkt erst nach einem Neustart. Wunsch: einstellbare Sprache im Kern.
+- Erinnerung am Vorabend der Übergabe: lokale Mitteilung (`Sources/HandoverReminders.swift`), ohne Namen, nur nach Einschalten.
+
+## Schulferien
+`Resources/Schulferien.json` kommt aus `tools/schulferien.py` (Tabelle mit Prüfungen, `--check` vergleicht). Alle 16 Bundesländer von
+Weihnachten 2026 bis Sommer 2028. Einmal im Jahr ergänzen. Einzelne schulfreie Tage der Schulen fehlen bewusst.
+
+## Regeln der Rechnung
+- Ein Tag gehört dem Elternteil, bei dem die Kinder übernachten. Am Übergabetag gilt bis zur Uhrzeit noch der vorige.
+- Zugestimmter Tausch geht vor Ferienaufteilung, die geht vor dem Muster. Geteilt werden Ferien ab 5 Tagen.
+- Ein neuer Plan ab einem späteren Tag archiviert den alten (`PastPlan`). Vor dem ersten Plan wird nichts gezählt.

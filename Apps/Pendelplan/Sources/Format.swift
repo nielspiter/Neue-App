@@ -5,6 +5,7 @@ enum Fmt {
     private static func formatter(_ template: String) -> DateFormatter {
         let formatter = DateFormatter()
         formatter.locale = LanguageSettings.locale
+        formatter.calendar = CivilDay.calendar
         formatter.setLocalizedDateFormatFromTemplate(template)
         return formatter
     }
@@ -39,9 +40,12 @@ enum Fmt {
     static func range(_ range: DayRange) -> String {
         let formatter = DateIntervalFormatter()
         formatter.locale = LanguageSettings.locale
+        formatter.calendar = CivilDay.calendar
         formatter.dateTemplate = range.start.year == range.end.year ? "dMMM" : "dMMMyyyy"
         return formatter.string(from: range.start.date(), to: range.end.date())
     }
+    /// Ein Tag oder „19.–20. Dez.“
+    static func days(_ range: DayRange) -> String { range.count == 1 ? day(range.start) : self.range(range) }
     /// „14. Dez.“ für einen Zeitpunkt.
     static func date(_ date: Date) -> String {
         let formatter = DateFormatter()

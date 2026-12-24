@@ -1,4 +1,5 @@
 import XCTest
+import PhotoCore
 @testable import Pendelplan
 
 /// Neue Logik aus den Platz-1-Entwürfen: Mitgabe, Änderungsspur, Größen, Rechenweg, Foto-Prüfung, Testwoche.
@@ -77,16 +78,9 @@ final class DesignLogicTests: XCTestCase {
         XCTAssertEqual(EventDraft.counts([sure, unsure]).check, 0)
     }
 
-    func testTrialReminderOnFifthDay() {
-        let schedule = TrialSchedule(start: CivilDay(2026, 12, 14), days: 7)
-        XCTAssertEqual(schedule.reminderDay, CivilDay(2026, 12, 18), "Fr 18.12., der 5. Tag")
-        XCTAssertEqual(schedule.chargeDay, CivilDay(2026, 12, 21), "Mo 21.12.")
-        XCTAssertEqual(TrialSchedule(start: CivilDay(2026, 12, 14), days: 3).reminderDay, CivilDay(2026, 12, 16))
-        XCTAssertNil(TrialSchedule(start: CivilDay(2026, 12, 14), days: 1).reminderDay)
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
-        let date = schedule.reminderDate(calendar: calendar)
-        XCTAssertEqual(date.map { calendar.component(.hour, from: $0) }, 18)
+    /// Der Kern erinnert zwei Tage vor Ende des Gratis-Tests, also an Tag 5 von 7.
+    func testTrialReminderTwoDaysBeforeEnd() {
+        XCTAssertEqual(Reminders.trialReminderDay(trialDays: AppRecipe.config.subscriptions.trialDays), 5)
     }
 
     @MainActor

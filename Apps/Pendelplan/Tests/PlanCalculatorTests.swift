@@ -49,9 +49,9 @@ final class PlanCalculatorTests: XCTestCase {
         XCTAssertEqual(calculator.caretaker(on: CivilDay(2027, 3, 3)), .other) // Mittwoch
         XCTAssertEqual(calculator.caretaker(on: CivilDay(2027, 3, 6)), .me)    // erstes Wochenende bei mir
         XCTAssertEqual(calculator.caretaker(on: CivilDay(2027, 3, 13)), .other) // zweites Wochenende beim anderen
-        // Übergaben im März: 1., 3., 5., 10., 15., 17., 19., 24., 29., 31.
+        // Übergaben im März (der 1. ist der erste Tag des Plans, keine Übergabe): 3., 5., 10., 15., 17., 19., 24., 29., 31.
         let days = calculator.changeovers(in: march).map(\.day.day)
-        XCTAssertEqual(days, [1, 3, 5, 10, 15, 17, 19, 24, 29, 31])
+        XCTAssertEqual(days, [3, 5, 10, 15, 17, 19, 24, 29, 31])
     }
 
     /// 3-4-4-3 (A A A B B B B A A A A B B B): je 14 Tage 7:7, Rest 29.–31.3. = Index 0,1,2 = ich → 17 : 14.
@@ -66,8 +66,8 @@ final class PlanCalculatorTests: XCTestCase {
         XCTAssertEqual(calculator.caretaker(on: CivilDay(2027, 3, 4)), .other)
         XCTAssertEqual(calculator.caretaker(on: CivilDay(2027, 3, 11)), .me)
         XCTAssertEqual(calculator.caretaker(on: CivilDay(2027, 3, 12)), .other)
-        // Übergaben im März: 1., 4., 8., 12., 15., 18., 22., 26., 29.
-        XCTAssertEqual(calculator.changeovers(in: march).map(\.day.day), [1, 4, 8, 12, 15, 18, 22, 26, 29])
+        // Übergaben im März: 4., 8., 12., 15., 18., 22., 26., 29.
+        XCTAssertEqual(calculator.changeovers(in: march).map(\.day.day), [4, 8, 12, 15, 18, 22, 26, 29])
         // Abschnitte für den Satz im Assistenten: 3 – 4 – 4 – 3 Tage.
         let segments = model.cycleSegments()
         XCTAssertEqual(segments.map(\.days), [3, 4, 4, 3])

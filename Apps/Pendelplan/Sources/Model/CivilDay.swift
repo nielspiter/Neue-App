@@ -28,8 +28,16 @@ struct CivilDay: Codable, Hashable, Comparable, Sendable, CustomStringConvertibl
         self.init(m <= 2 ? y + 1 : y, m, d)
     }
 
-    /// Tag eines Datums im angegebenen Kalender (Standard: Kalender des iPhones).
-    init(_ date: Date, calendar: Calendar = .current) {
+    /// Gregorianischer Kalender in der Zeitzone des iPhones. Bewusst nicht `Calendar.current`: Wer sein iPhone auf den
+    /// buddhistischen oder japanischen Kalender gestellt hat, bekäme sonst ein anderes Jahr und damit einen falschen Plan.
+    static var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        return calendar
+    }
+
+    /// Tag eines Datums im angegebenen Kalender.
+    init(_ date: Date, calendar: Calendar = CivilDay.calendar) {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         self.init(parts.year ?? 1970, parts.month ?? 1, parts.day ?? 1)
     }
@@ -93,7 +101,7 @@ struct CivilDay: Codable, Hashable, Comparable, Sendable, CustomStringConvertibl
     var previousMonth: CivilDay { month == 1 ? CivilDay(year - 1, 12, 1) : CivilDay(year, month - 1, 1) }
 
     /// Datum um `minutes` nach Mitternacht dieses Tages im angegebenen Kalender.
-    func date(minutes: Int = 0, calendar: Calendar = .current) -> Date {
+    func date(minutes: Int = 0, calendar: Calendar = CivilDay.calendar) -> Date {
         var parts = DateComponents()
         parts.year = year
         parts.month = month
@@ -124,4 +132,11 @@ struct DayRange: Codable, Hashable, Sendable {
     var count: Int { start.days(until: end) + 1 }
     func contains(_ day: CivilDay) -> Bool { day >= start && day <= end }
     var days: [CivilDay] { (0..<count).map { start.adding(days: $0) } }
+
+    /// Gemeinsame Tage zweier Bereiche, nil wenn es keine gibt.
+    func intersection(_ other: DayRange) -> DayRange? {
+        let first = max(start, other.start)
+        let last = min(end, other.end)
+        return first <= last ? DayRange(first, last) : nil
+    }
 }

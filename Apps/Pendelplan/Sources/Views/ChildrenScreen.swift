@@ -14,73 +14,68 @@ struct ChildrenScreen: View {
     @State private var confirmShare: Child?
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    header
-                    if store.data.children.isEmpty {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(T("children.empty")).font(Style.head(.title3)).foregroundStyle(Style.ink)
-                            Text(T("children.empty.text")).font(Style.text(.body)).foregroundStyle(Style.mute)
-                            Button(T("children.add")) { editing = Child(name: "") }.buttonStyle(BlockButtonStyle.ink)
-                        }
-                        .ticket()
-                        .padding(.top, 12)
-                    } else if let child = current {
-                        EmergencyCard(child: child)
-                            .padding(.top, 12)
-                        ButtonPair {
-                            Button(T("children.card.large")) { showLarge = true }
-                                .buttonStyle(BlockButtonStyle.ink)
-                        } second: {
-                            Button(T("children.card.share")) { confirmShare = child }
-                                .buttonStyle(LineButtonStyle())
-                        }
-                        .padding(.top, 12)
-                        Button { editing = child } label: {
-                            Label(T("children.card.edit"), systemImage: "pencil")
-                        }
-                        .font(Style.text(.subheadline, weight: .semibold))
-                        .foregroundStyle(Style.ink)
-                        .frame(minHeight: Style.tap)
-                        everyday(child)
-                            .padding(.top, 22)
-                        SizeRulers(children: store.data.children, selected: child.id)
-                            .padding(.top, 22)
-                        ChangeTrail(child: child)
-                            .padding(.top, 22)
-                        ButtonPair {
-                            Button(T("common.edit")) { editing = child }
-                                .buttonStyle(LineButtonStyle())
-                        } second: {
-                            Button { editing = Child(name: "") } label: { Label(T("children.add"), systemImage: "plus") }
-                                .buttonStyle(LineButtonStyle())
-                        }
-                        .padding(.top, 22)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                ScreenTitle(T("tab.children"))
+                if store.data.children.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(T("children.empty")).font(Style.head(.title3)).foregroundStyle(Style.ink)
+                        Text(T("children.empty.text")).font(Style.text(.body)).foregroundStyle(Style.mute)
+                        Button(T("children.add")) { editing = Child(name: "") }.buttonStyle(BlockButtonStyle.ink)
                     }
+                    .ticket()
+                    .padding(.top, 12)
+                } else if let child = current {
+                    if store.data.children.count > 1 {
+                        picker.padding(.top, 10)
+                    }
+                    EmergencyCard(child: child, today: store.today)
+                        .padding(.top, 14)
+                    ButtonPair {
+                        Button(T("children.card.large")) { showLarge = true }
+                            .buttonStyle(BlockButtonStyle.ink)
+                    } second: {
+                        Button(T("children.card.share")) { confirmShare = child }
+                            .buttonStyle(LineButtonStyle())
+                    }
+                    .padding(.top, 12)
+                    everyday(child)
+                        .padding(.top, 24)
+                    SizeRulers(children: store.data.children, selected: child.id)
+                        .padding(.top, 22)
+                    ChangeTrail(child: child)
+                        .padding(.top, 22)
+                    ButtonPair {
+                        Button { editing = child } label: { Label(T("children.card.edit"), systemImage: "pencil") }
+                            .buttonStyle(LineButtonStyle())
+                    } second: {
+                        Button { editing = Child(name: "") } label: { Label(T("children.add"), systemImage: "plus") }
+                            .buttonStyle(LineButtonStyle())
+                    }
+                    .padding(.top, 22)
                 }
-                .padding(.horizontal, Style.gutter)
-                .padding(.top, 8)
-                .padding(.bottom, 20)
             }
-            .timecardBackground()
-            .toolbar(.hidden, for: .navigationBar)
-            .sheet(item: $editing) { child in
-                ChildEditor(child: child, isNew: !store.data.children.contains { $0.id == child.id })
-            }
-            .sheet(isPresented: $showLarge) {
-                if let child = current { LargeCardSheet(child: child) }
-            }
-            .sheet(item: $shareItems) { items in ShareSheet(items: items.items) }
-            .confirmationDialog(T("children.share.title"), isPresented: Binding(
-                get: { confirmShare != nil },
-                set: { if !$0 { confirmShare = nil } }
-            ), titleVisibility: .visible, presenting: confirmShare) { child in
-                Button(T("children.share.confirm")) { share(child) }
-                Button(T("common.cancel"), role: .cancel) {}
-            } message: { child in
-                Text(EmergencyCard.shareSummary(child))
-            }
+            .padding(.horizontal, Style.gutter)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+        }
+        .timecardBackground()
+        .statusBarCover()
+        .sheet(item: $editing) { child in
+            ChildEditor(child: child, isNew: !store.data.children.contains { $0.id == child.id })
+        }
+        .sheet(isPresented: $showLarge) {
+            if let child = current { LargeCardSheet(child: child) }
+        }
+        .sheet(item: $shareItems) { items in ShareSheet(items: items.items) }
+        .confirmationDialog(T("children.share.title"), isPresented: Binding(
+            get: { confirmShare != nil },
+            set: { if !$0 { confirmShare = nil } }
+        ), titleVisibility: .visible, presenting: confirmShare) { child in
+            Button(T("children.share.confirm")) { share(child) }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: { child in
+            Text(EmergencyCard.shareSummary(child))
         }
     }
 
@@ -88,53 +83,30 @@ struct ChildrenScreen: View {
         store.data.children.first { $0.id == selected } ?? store.data.children.first
     }
 
-    private var header: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center) {
-                title
-                Spacer(minLength: 10)
-                picker
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                title
-                picker
-            }
-        }
-    }
-
-    private var title: some View {
-        Text(T("tab.children"))
-            .font(Style.hero)
-            .foregroundStyle(Style.ink)
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    /// Umschalter „Leo 8 | Mia 5“ wie zwei Felder einer Karte.
+    /// Umschalter „Leo · Mia“; bei vielen Kindern seitlich schiebbar.
     private var picker: some View {
-        HStack(spacing: 0) {
-            ForEach(store.data.children) { child in
-                let isOn = child.id == current?.id
-                Button { selected = child.id } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(store.data.children) { child in
+                    let isOn = child.id == current?.id
+                    Button { selected = child.id } label: {
                         Text(child.name)
-                            .font(Style.text(.body, weight: .bold))
-                        if let age = child.age(on: .today) {
-                            Text("\(age)").font(Style.number(.footnote, weight: .regular))
-                        }
+                            .font(Style.text(.body, weight: .semibold))
+                            .foregroundStyle(isOn ? Style.onInk : Style.ink)
+                            .lineLimit(1)
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: Style.tap)
+                            .background(isOn ? Style.inkFill : Style.card, in: Capsule())
+                            .overlay(Capsule().stroke(isOn ? Color.clear : Style.line, lineWidth: Style.lineWidth))
                     }
-                    .foregroundStyle(isOn ? Style.onInk : Style.ink)
-                    .lineLimit(1)
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: Style.tap)
-                    .background(isOn ? Style.inkFill : Style.card)
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isOn ? .isSelected : [])
             }
+            .padding(1)
         }
-        .clipShape(RoundedRectangle(cornerRadius: Style.radius))
-        .overlay(RoundedRectangle(cornerRadius: Style.radius).stroke(Style.line, lineWidth: Style.lineWidth))
-        .fixedSize()
+        .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
     }
 
     /// Alltag: Kita/Schule, Größen, Notizen.
@@ -179,7 +151,7 @@ struct ChildrenScreen: View {
     @MainActor
     private func share(_ child: Child) {
         let renderer = ImageRenderer(content:
-            EmergencyCard(child: child, showsLinks: false)
+            EmergencyCard(child: child, today: store.today, showsLinks: false)
                 .frame(width: 360)
                 .padding(16)
                 .background(Style.background)
@@ -197,6 +169,7 @@ struct ChildrenScreen: View {
 /// Dieselbe Ansicht dient für Großansicht und geteiltes Bild.
 struct EmergencyCard: View {
     let child: Child
+    let today: CivilDay
     var showsLinks = true
 
     private var contacts: [CareContact] { Self.contacts(child) }
@@ -211,7 +184,7 @@ struct EmergencyCard: View {
         if !child.allergies.isEmpty { parts.append(T("child.allergies")) }
         if !child.medications.isEmpty { parts.append(T("child.medications")) }
         let phones = contacts(child).filter { !$0.phone.isEmpty }.count
-        if phones > 0 { parts.append(T("children.share.phones", "\(phones)")) }
+        if phones > 0 { parts.append(TN("children.share.phones", phones)) }
         parts.append(T("children.share.stand", Fmt.date(child.updatedAt)))
         return T("children.share.message", parts.joined(separator: ", "))
     }
@@ -261,7 +234,7 @@ struct EmergencyCard: View {
     }
 
     private var ageLine: String {
-        guard let age = child.age(on: .today) else { return child.name }
+        guard let age = child.age(on: today) else { return child.name }
         return T("children.card.age", child.name, "\(age)")
     }
 
@@ -337,7 +310,7 @@ struct EmergencyCard: View {
                 .foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if let oldest = history.last {
-                Text(T("children.changes.count", "\(history.count)", Fmt.date(oldest.date)))
+                Text(TN("children.changes.count", history.count, Fmt.date(oldest.date)))
                     .font(Style.number(.footnote, weight: .regular))
                     .foregroundStyle(Style.mute)
             }
@@ -397,14 +370,15 @@ struct ContactRow: View {
 
 /// Ausweis groß (zum Zeigen, z. B. in der Kita).
 struct LargeCardSheet: View {
+    @Environment(DataStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let child: Child
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                EmergencyCard(child: child)
-                    .dynamicTypeSize(.accessibility1)
+                EmergencyCard(child: child, today: store.today)
+                    .dynamicTypeSize(DynamicTypeSize.accessibility1...)
                     .padding(Style.gutter)
             }
             .timecardBackground()
@@ -523,8 +497,8 @@ struct SizeRuler: View {
                             .fixedSize()
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
-                            .background(mark.selected ? Style.inkFill : Style.card, in: RoundedRectangle(cornerRadius: 2))
-                            .overlay(RoundedRectangle(cornerRadius: 2).stroke(Style.line, lineWidth: 1))
+                            .background(mark.selected ? Style.inkFill : Style.card, in: RoundedRectangle(cornerRadius: 6))
+                            .overlay(RoundedRectangle(cornerRadius: 6).stroke(Style.line, lineWidth: 1))
                             .position(x: min(max(x, 40), max(width - 40, 40)), y: tagHeight / 2)
                     }
                 }
@@ -682,9 +656,9 @@ struct ChildEditor: View {
         saved.birthday = hasBirthday ? birthday : nil
         saved.updatedAt = Date()
         if let previous = store.data.children.first(where: { $0.id == saved.id }) {
-            saved = previous.recordingChanges(to: saved, at: saved.updatedAt, today: .today)
+            saved = previous.recordingChanges(to: saved, at: saved.updatedAt, today: store.today)
         } else if !saved.shoeSize.isEmpty || !saved.clothingSize.isEmpty {
-            saved.sizesMeasured = .today
+            saved.sizesMeasured = store.today
         }
         store.update { data in
             if let index = data.children.firstIndex(where: { $0.id == saved.id }) {

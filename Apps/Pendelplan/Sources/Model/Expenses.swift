@@ -115,17 +115,20 @@ enum Money2 {
     /// Betrag aus der Auswertung (z. B. 59.9) in Cent.
     static func cents(from amount: Double) -> Int { Int((amount * 100).rounded()) }
 
-    /// Anzeige in Euro in der Sprache der App, z. B. „59,90 €“.
-    static func format(_ cents: Int, currency: String = "EUR") -> String {
+    /// Währung aus dem Profil; der Speicher setzt sie beim Laden und bei jeder Änderung.
+    static var currency = "EUR"
+    /// Auswahl im Profil: die Währungen, in denen die App-Sprachen bezahlen.
+    static let choices = ["EUR", "CHF", "GBP", "USD", "PLN"]
+
+    /// Anzeige in der Währung und Sprache der App, z. B. „59,90 €“.
+    static func format(_ cents: Int, currency: String = Money2.currency) -> String {
         let value = Decimal(cents) / 100
         return value.formatted(.currency(code: currency).locale(LanguageSettings.locale))
     }
 
     /// Liest eine Eingabe wie „59,90“ oder „59.90“ in Cent.
     static func parse(_ text: String) -> Int? {
-        let cleaned = text.replacingOccurrences(of: "€", with: "")
-            .replacingOccurrences(of: " ", with: "")
-            .replacingOccurrences(of: "\u{00a0}", with: "")
+        let cleaned = text.filter { $0.isNumber || $0 == "," || $0 == "." || $0 == "-" }
         guard !cleaned.isEmpty else { return nil }
         var normalized = cleaned
         if let comma = cleaned.lastIndex(of: ","), let dot = cleaned.lastIndex(of: ".") {
@@ -136,7 +139,9 @@ enum Money2 {
                 normalized = cleaned.replacingOccurrences(of: ",", with: "")
             }
         } else {
-            normalized = cleaned.replacingOccurrences(of: ",", with: ".")
+            // Nur eine Sorte Trennzeichen: Stehen dahinter genau drei Ziffern („1.234“), trennt es Tausender.
+            let parts = cleaned.replacingOccurrences(of: ",", with: ".").split(separator: ".", omittingEmptySubsequences: false)
+            normalized = parts.joined(separator: parts.count > 1 && parts.last?.count == 3 ? "" : ".")
         }
         guard let value = Double(normalized), value >= 0, value < 1_000_000 else { return nil }
         return cents(from: value)

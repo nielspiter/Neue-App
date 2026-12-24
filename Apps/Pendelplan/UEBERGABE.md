@@ -18,7 +18,7 @@ Stand 14.12.2026 ca. 17:40 Wien · Konto 1 (sparsam, Hauptarbeit bis 16.12. 9:00
 - Design: **Astra ausstehend:** `frage-design-eltern-entwurf-1` → Astras 3 Grundstile + 2 Varianten je Bildschirm rendern (`entwuerfe/render.js`, nach
   `entwuerfe/astra/`), alle Entwürfe gemeinsam blind bewerten (A–F, Abstand, KI-Look), Platz 1 neu bestimmen, Abweichungen einbauen; `entwuerfe/abstimmung.md`.
   Läufe nie parallel starten; nur dispatchen, wenn kein „Konzept-Gegenlesen“ läuft.
-- Offen: Schulferien.json leer (kmk.org gesperrt); Kern-Bezahlseite vs. eigene PlusPage (zwei Wege); HKDF → PBKDF2 für Datensicherung; Hürden in
+- Erledigt am 24.12.2026: Schulferien bis Sommer 2028, nur noch die Kern-Bezahlseite, PBKDF2 für die Datensicherung. Offen: Hürden in
   koordination/HUERDEN.md (eltern). Danach TestFlight (testflight.yml, nach Bauhandbuch) und App-Store-Texte 8 Sprachen.
 
 
@@ -64,3 +64,9 @@ Stand 14.12.2026 ca. 17:40 Wien · Konto 1 (sparsam, Hauptarbeit bis 16.12. 9:00
 - Symbol „Pendel“ (`marke/symbole-v2/`, `node erzeugen.js`) als AppIcon. Sommerferien 2027 in `Resources/Schulferien.json`. Datenschutz-/Hilfeseite `docs/pendelplan/`.
 - `BEGRUENDUNG.md` (je Bildschirm, Alternativen) und `VORSTELLUNG.md` angelegt. App-ID `com.nielspiter.alternio` bei Apple angelegt (Lauf 50255365628); TestFlight wartet nur auf den App-Eintrag (FUER_NIELS_AM_ENDE.md).
 - Nächster Chat: nach Niels' App-Eintrag `testflight.yml` mit app=Pendelplan auf diesem Zweig starten; Bildschirmfotos prüfen (docs/screenshots/Pendelplan-*).
+
+
+### Nachtrag 24.12.2026 (volle Funktionsprüfung, noch nicht auf dem Mac gebaut)
+- Neu: Tagesblatt mit Terminen und Tausch, Jahresübersicht, Zeitband zum Schieben, Aufteilung je Kategorie, Beleg nachreichen, Erinnerung am Vorabend,
+  Planwechsel ab einem Tag ohne Änderung der Vergangenheit. Die Datei `PlusPage.swift` ist weg, es gibt nur noch die Kern-Bezahlseite.
+- Rechnung in Python nachgeprüft, Regeln stehen in `APP.md`. Nächster Schritt: CI bauen und `screenshots.txt` durchsehen.

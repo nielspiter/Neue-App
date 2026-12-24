@@ -84,6 +84,8 @@ enum PublicHolidays {
         if let state {
             if [.BW, .BY, .ST].contains(state) { result.append(f(1, 6, "epiphany")) }
             if [.BE, .MV].contains(state) { result.append(f(3, 8, "womens_day")) }
+            // Einmalig: 75. Jahrestag des Volksaufstands (Berliner Feiertagsgesetz, geändert 2024).
+            if state == .BE, year == 2028 { result.append(f(6, 17, "uprising_1953")) }
             if state == .BB {
                 result.append(e(0, "easter_sunday"))
                 result.append(e(49, "whit_sunday"))
@@ -106,7 +108,7 @@ enum PublicHolidays {
 /// Schulferien aus der Daten-Datei `Resources/Schulferien.json` (Quelle und Stand stehen in der Datei).
 struct SchoolHolidayFile: Codable, Sendable {
     struct Period: Codable, Hashable, Sendable {
-        /// Art: winter, easter, whitsun, summer, autumn, christmas, other.
+        /// Art: winter, spring, easter, whitsun, summer, autumn, christmas, other.
         var kind: String
         var from: String
         var to: String
@@ -121,17 +123,31 @@ struct SchoolHolidayFile: Codable, Sendable {
     var asOf: String
     var note: String
     var year: Int
+    /// Bis zu diesem Tag sind Ferien hinterlegt.
+    var coversUntil: String?
     /// Bundesland-Kürzel → Ferienzeiten. Nur belegte Länder stehen drin.
     var states: [String: [Period]]
 
     enum CodingKeys: String, CodingKey {
         case source, note, year, states
         case asOf = "as_of"
+        case coversUntil = "covers_until"
     }
 
     func periods(for state: GermanState) -> [Period] { states[state.rawValue] ?? [] }
 
-    func ranges(for state: GermanState) -> [DayRange] { periods(for: state).compactMap(\.range) }
+    /// Ab so vielen Tagen werden Ferien geteilt. Einzelne freie Tage und Brückentage bleiben beim normalen Plan.
+    static let shortestSplit = 5
+
+    /// Ferienzeiten, die für die Aufteilung in Hälften zählen.
+    func ranges(for state: GermanState) -> [DayRange] {
+        periods(for: state).compactMap(\.range).filter { $0.count >= Self.shortestSplit }
+    }
+
+    /// Ferienzeit an einem Tag, auch kurze.
+    func period(on day: CivilDay, state: GermanState) -> Period? {
+        periods(for: state).first { $0.range?.contains(day) == true }
+    }
 
     var coveredStates: [GermanState] { GermanState.allCases.filter { states[$0.rawValue]?.isEmpty == false } }
 

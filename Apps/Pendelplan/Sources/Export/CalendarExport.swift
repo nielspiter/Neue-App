@@ -51,33 +51,34 @@ enum CalendarExport {
         text.replacingOccurrences(of: "\\", with: "\\\\")
             .replacingOccurrences(of: ";", with: "\\;")
             .replacingOccurrences(of: ",", with: "\\,")
+            .replacingOccurrences(of: "\r\n", with: "\\n")
             .replacingOccurrences(of: "\n", with: "\\n")
+            .replacingOccurrences(of: "\r", with: "\\n")
     }
 
-    /// Zeilen über 75 Zeichen umbrechen (Fortsetzung beginnt mit Leerzeichen).
+    /// Zeilen über 75 Byte umbrechen (Fortsetzung beginnt mit Leerzeichen). Gezählt wird in Byte, wie RFC 5545 es
+    /// verlangt: Umlaute und polnische Buchstaben brauchen zwei. Zeichen werden nie zerteilt.
     static func fold(_ line: String) -> String {
-        guard line.count > 75 else { return line }
+        guard line.utf8.count > 75 else { return line }
         var parts: [String] = []
-        var rest = Substring(line)
-        var first = true
-        while !rest.isEmpty {
-            let size = first ? 75 : 74
-            let prefix: String = first ? "" : " "
-            parts.append(prefix + String(rest.prefix(size)))
-            rest = rest.dropFirst(size)
-            first = false
+        var current = ""
+        var size = 0
+        for character in line {
+            let bytes = String(character).utf8.count
+            if size + bytes > 75 {
+                parts.append(current)
+                current = " "
+                size = 1
+            }
+            current.append(character)
+            size += bytes
         }
+        parts.append(current)
         return parts.joined(separator: "\r\n")
     }
 
-    /// Schreibt die Datei in den temporären Ordner und gibt die Adresse zum Teilen zurück.
-    static func writeFile(_ text: String, name: String = "Uebergaben.ics") -> URL? {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
-        do {
-            try Data(text.utf8).write(to: url, options: [.atomic, .completeFileProtection])
-            return url
-        } catch {
-            return nil
-        }
+    /// Schreibt die Datei in den Ordner zum Teilen und gibt die Adresse zurück.
+    static func writeFile(_ text: String) -> URL? {
+        Exports.write(Data(text.utf8), name: T("ics.filename") + ".ics")
     }
 }

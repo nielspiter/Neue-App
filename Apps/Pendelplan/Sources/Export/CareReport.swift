@@ -3,7 +3,7 @@ import UIKit
 import CryptoKit
 
 /// Sachlicher PDF-Bericht über einen Zeitraum. Jede Seite trägt in der Fußzeile eine SHA-256-Prüfsumme über
-/// ihren Text: So lässt sich später zeigen, dass eine Seite seit dem Erstellen nicht verändert wurde.
+/// ihren Text, zum Vergleich zweier Kopien.
 /// Der Bericht beschreibt nur, er bewertet niemanden.
 struct CareReport {
     enum Section: String, CaseIterable, Identifiable, Sendable {
@@ -54,26 +54,41 @@ struct CareReport {
             return out
         }
         out.append(Line(text: T("report.plan.model", T("model.\(calculator.plan.model.rawValue)"),
-                                Fmt.day(calculator.plan.start), Fmt.time(calculator.plan.handoverMinutes)), style: .body))
-        var month = range.start.firstOfMonth
-        while month <= range.end {
-            let part = DayRange(max(month, range.start), min(month.lastOfMonth, range.end))
+                                Fmt.day(calculator.plan.begins), Fmt.time(calculator.plan.handoverMinutes)), style: .body))
+        for old in calculator.past where old.until > range.start {
+            out.append(Line(text: T("report.plan.before", T("model.\(old.plan.model.rawValue)"), Fmt.day(old.until.adding(days: -1))),
+                            style: .body))
+        }
+        out.append(Line(text: T("report.counting"), style: .small))
+        guard let counted = calculator.covered(range) else {
+            out.append(Line(text: T("report.beforeplan", Fmt.day(calculator.firstDay)), style: .body))
+            return out
+        }
+        if counted.start > range.start {
+            out.append(Line(text: T("report.beforeplan", Fmt.day(calculator.firstDay)), style: .body))
+        }
+        var month = counted.start.firstOfMonth
+        while month <= counted.end {
+            let part = DayRange(max(month, counted.start), min(month.lastOfMonth, counted.end))
             let share = calculator.share(in: part)
             out.append(Line(text: T("report.plan.month", Fmt.monthYear(month),
-                                    names(.me), "\(share.me)", "\(share.percentMe)",
-                                    names(.other), "\(share.other)", "\(share.percentOther)"), style: .body))
+                                    names(.me), TN("count.days", share.me), "\(share.percentMe)",
+                                    names(.other), TN("count.days", share.other), "\(share.percentOther)"), style: .body))
             month = month.nextMonth
         }
-        let total = calculator.share(in: range)
-        out.append(Line(text: T("report.plan.total", names(.me), "\(total.me)", "\(total.percentMe)",
-                                names(.other), "\(total.other)", "\(total.percentOther)"), style: .body))
+        let total = calculator.share(in: counted)
+        out.append(Line(text: T("report.plan.total", names(.me), TN("count.days", total.me), "\(total.percentMe)",
+                                names(.other), TN("count.days", total.other), "\(total.percentOther)"), style: .body))
         return out
     }
 
     private func handoverLines() -> [Line] {
         var out = [Line(text: T("report.section.handovers"), style: .heading)]
-        let changes = calculator?.changeovers(in: range) ?? []
-        if changes.isEmpty { out.append(Line(text: T("report.none"), style: .body)) }
+        let changes = calculator.flatMap { calc in calc.covered(range).map { calc.changeovers(in: $0) } } ?? []
+        // Notizen zu Tagen, an denen nach dem heutigen Plan keine Übergabe liegt, gehen nicht verloren.
+        let changeDays = Set(changes.map(\.day))
+        let others = data.handoverNotes.filter { range.contains($0.day) && !changeDays.contains($0.day) }.sorted { $0.day < $1.day }
+        if changes.isEmpty && others.isEmpty { out.append(Line(text: T("report.none"), style: .body)) }
         for change in changes {
             var text = T("report.handover", Fmt.day(change.day), Fmt.time(change.minutes), names(change.from), names(change.to))
             if let note = data.handoverNotes.last(where: { $0.day == change.day }) {
@@ -81,6 +96,10 @@ struct CareReport {
                 if !note.text.isEmpty { text += " · " + note.text }
             }
             out.append(Line(text: text, style: .body))
+        }
+        for note in others {
+            let parts = [T("report.note", Fmt.day(note.day)), Fmt.outcome(note), note.text].filter { !$0.isEmpty }
+            out.append(Line(text: parts.joined(separator: " · "), style: .body))
         }
         return out
     }
@@ -101,10 +120,10 @@ struct CareReport {
 
     private func agreementLines() -> [Line] {
         var out = [Line(text: T("report.section.agreements"), style: .heading)]
-        let list = data.swaps.filter { range.contains($0.day) }.sorted { $0.day < $1.day }
+        let list = data.swaps.filter { range.intersection($0.range) != nil }.sorted { $0.day < $1.day }
         if list.isEmpty { out.append(Line(text: T("report.none"), style: .body)) }
         for swap in list {
-            var text = T("report.swap", Fmt.day(swap.day), names(swap.newCaretaker), names(swap.requestedBy),
+            var text = T("report.swap", Fmt.days(swap.range), names(swap.newCaretaker), names(swap.requestedBy),
                          T("swap.\(swap.response.rawValue)"))
             if let answered = swap.respondedOn { text += " · " + T("report.answered", Fmt.day(answered)) }
             if !swap.note.isEmpty { text += " · " + swap.note }
@@ -145,8 +164,25 @@ struct CareReport {
         return ceil(bounds.height) + spacing(line.style) + extra
     }
 
+    /// Teilt sehr lange Notizen in Stücke, damit keine Zeile höher als eine Seite wird.
+    static func split(_ line: Line, limit: Int = 1200) -> [Line] {
+        guard line.text.count > limit else { return [line] }
+        var result: [Line] = []
+        var rest = Substring(line.text)
+        while !rest.isEmpty {
+            var head = rest.prefix(limit)
+            if head.count < rest.count, let space = head.lastIndex(of: " "), space > head.startIndex {
+                head = head[...space]
+            }
+            result.append(Line(text: String(head), style: line.style))
+            rest = rest[head.endIndex...]
+        }
+        return result
+    }
+
     /// Verteilt die Zeilen auf Seiten.
-    static func paginate(_ lines: [Line]) -> [[Line]] {
+    static func paginate(_ source: [Line]) -> [[Line]] {
+        let lines = source.flatMap { split($0) }
         let width = pageSize.width - 2 * margin
         let available = pageSize.height - 2 * margin - footerHeight
         var pages: [[Line]] = []
@@ -203,12 +239,6 @@ struct CareReport {
     }
 
     func writeFile() -> URL? {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(T("report.filename") + ".pdf")
-        do {
-            try pdf().write(to: url, options: [.atomic, .completeFileProtection])
-            return url
-        } catch {
-            return nil
-        }
+        Exports.write(pdf(), name: T("report.filename") + ".pdf")
     }
 }

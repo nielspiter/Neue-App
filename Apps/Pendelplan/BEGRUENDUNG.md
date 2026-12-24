@@ -31,7 +31,7 @@ So ist jeder Abschnitt gebaut: Bild · Nutzerziel · warum diese Lösung (Belege
 
 ## 2. Plan-Assistent – `Pendelplan-2-plan-assistent`
 ![Plan-Assistent](../../docs/screenshots/Pendelplan-2-plan-assistent.jpg)
-- **Ziel:** das eigene Modell aus Vorlagen wählen (7-7, 2-2-5-5, 3-4-4-3, 5-2-2-5, jedes 2. Wochenende, eigenes) und sofort als Mini-Leiste sehen.
+- **Ziel:** das eigene Modell aus Vorlagen wählen (7-7, 2-2-3, 2-2-5-5, 3-4-4-3, jedes 2. Wochenende, Nestmodell, eigenes) und sofort als Mini-Leiste sehen.
 - **Warum so:** OFW-Hilfe-Center zeigt Vorlagen mit %-Anteil (Leitbild); Abstimmung 15.12. Platz 1 = v2 mit ausgeschriebener Erklärung; deutsche Modelle (Elterntakt).
 - **Alternativen:** Kalender zum Antippen (flexibel, aber langsam) – `entwuerfe/bilder/assistent-3-s1.png`; Fragen-Dialog („Wer hat die Kinder am Montag?“) – `assistent-4-s1.png`.
 - **Vorbereitet:** Entwürfe v1–v5 in `entwuerfe/bilder/assistent-*`; eigenes Muster im Code (`Plan.swift`, Modell `.custom`).
@@ -39,16 +39,16 @@ So ist jeder Abschnitt gebaut: Bild · Nutzerziel · warum diese Lösung (Belege
 ## 3. Heute – `Pendelplan-3-heute`, `-10-heute-groesste-schrift`, `-11-heute-dunkel`
 ![Heute](../../docs/screenshots/Pendelplan-3-heute.jpg)
 - **Ziel:** sofort wissen „Wo sind die Kinder, wann ist die nächste Übergabe, was ist offen?“
-- **Warum so:** großer Satz („Leo und Mia sind **bei dir.**“) + Pendel-Leiste über 14 Tage mit Übergabe-Strich und Uhrzeit + Übergabe-Karte mit Mitbring-Liste + Anteil des Monats + offene Punkte. Blindprüfung 18.12.: Heute A vor B („beantwortet die Kernfrage sofort“). Leiste = Markenzeichen (auch im Logo).
+- **Warum so:** großer Satz („Leo und Mia sind **bei dir.**“) + Zeitband über 14 Tage, schiebbar, mit Übergabe-Strich und Uhrzeit + Übergabe-Karte mit Mitbring-Liste + Anteil des Monats + offene Punkte. Blindprüfung 18.12.: Heute A vor B („beantwortet die Kernfrage sofort“). Leiste = Markenzeichen (auch im Logo).
 - **Annahmen:** Übergabe-Zeitpunkt ist meist fest; Anteil (Nächte) ist für Unterhalt/Wechselmodell relevant, wird aber neutral gezeigt.
 - **Alternativen:** **Heute B** – Wochenstreifen mit 7 Tageskacheln + große Statuskarte (besser, wenn die Woche wichtiger ist als 14 Tage) `entwuerfe/v2/bilder/heute-b-L1.png`; Farbvarianten L2/L3 `heute-a-L2.png`, `heute-a-L3.png`; Zeitkarte-Layouts v1–v5 `entwuerfe/bilder/heute-*`.
-- **Vorbereitet:** Leiste und Karte sind eigene Bausteine (`Pieces.swift` `PendelBar`, `TodayView.swift`), Heute B lässt sich aus denselben Bausteinen zusammensetzen.
+- **Vorbereitet:** Leiste und Karte sind eigene Bausteine (`Pieces.swift` `TodayBand`, `TodayView.swift`), Heute B lässt sich aus denselben Bausteinen zusammensetzen.
 
 ## 4. Plan (Kalender) – `Pendelplan-4-plan`
 ![Plan](../../docs/screenshots/Pendelplan-4-plan.jpg)
 - **Ziel:** Monat überblicken, Tausch eintragen, Ferien hälftig teilen, als Kalenderdatei weitergeben.
 - **Warum so:** Monatskalender mit zarten Flächen je Zuhause (nachgebessert 18.12. nach dem ersten Foto: vorher Vollfarbe, zu schwer) (Prüfer: „blasse Flächen statt 31 kräftiger Kästchen“), Feiertage/Ferien des Bundeslands, Ausnahmen-Liste, .ics-Teilen statt Server.
-- **Annahmen:** Sommerferien 2027 aus übereinstimmenden Ferienportalen (KMK gesperrt) – vor Veröffentlichung prüfen; übrige Ferien gibt man selbst ein.
+- **Annahmen:** Schulferien bis Sommer 2028 aus übereinstimmenden Ferienportalen (KMK-Seite nicht abrufbar).
 - **Alternativen:** Wochenliste (besser bei vielen Tauschen), Jahresband (besser für Ferienplanung); Farbvarianten `entwuerfe/v2/bilder/plan-a-L2.png`, `plan-a-L3.png`.
 - **Vorbereitet:** `PlanScreen.swift`; Ferienteilung schaltbar (`holidaySplit`).
 
@@ -95,6 +95,6 @@ So ist jeder Abschnitt gebaut: Bild · Nutzerziel · warum diese Lösung (Belege
 ---
 
 ## Was offen ist (ehrlich)
-- Alle 13 Bildschirmfotos liegen vor (Läufe 50283912379, 50319653505, 50333339579). Das Ausgaben-Foto zeigt den Zustand ohne Plus (gesperrt mit Hinweis).
+- Die 13 Bildschirmfotos zeigen den Stand vom 18.12.; nach dem Umbau vom 24.12. sind neue nötig (Läufe 50283912379, 50319653505, 50333339579). Das Ausgaben-Foto zeigt den Zustand ohne Plus (gesperrt mit Hinweis).
 - Astra (zweites Modell) konnte v2 nicht mitprüfen (Guthaben leer); Ersatz: blinde Claude-Prüfung.
-- Ferien außer Sommer 2027, Markenprüfung „Alternio“, App-Eintrag bei Apple: siehe `koordination/FUER_NIELS_AM_ENDE.md`.
+- Ferien ab Herbst 2028, Markenprüfung „Alternio“, App-Eintrag bei Apple: siehe `koordination/FUER_NIELS_AM_ENDE.md`.
