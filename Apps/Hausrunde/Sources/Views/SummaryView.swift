@@ -145,11 +145,16 @@ struct SummaryView: View {
             VStack(alignment: .leading, spacing: 14) {
                 header(look)
                 if typeSize.isAccessibilitySize {
-                    // Die Runde bleibt im ersten Blick, die Angaben folgen darunter.
+                    // Zuerst das Ergebnis in Worten, dann die Runde und die Zahlen, zuletzt, was die Farben heißen.
+                    saying(look).dynamicTypeSize(...DynamicTypeSize.accessibility3)
                     result(look)
-                    facts(look)
+                    numbers(look)
+                    if hasColors(look) { RouteLegend() }
                 } else {
-                    facts(look)
+                    VStack(alignment: .leading, spacing: 8) {
+                        numbers(look)
+                        saying(look)
+                    }
                     result(look)
                 }
                 if target != nil, !compares { plusTeaser }
@@ -205,24 +210,29 @@ struct SummaryView: View {
         }
     }
 
-    /// Strecke, Tempo, Anstieg und Bestzeit, darunter der eine Satz, der die Lupe erklärt.
-    private func facts(_ look: Look) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            FlowLayout(spacing: 14) {
-                Text("\(Units.distance(distance)) \(Units.distanceUnit)")
-                Text(sport.showsSpeed ? "\(Units.speed(seconds: moving, meters: distance)) \(Units.speedUnit)"
-                                      : "\(Units.pace(seconds: moving, meters: distance)) \(Units.paceUnit)")
-                Text(T("sum.ascent", Int(RouteBook.ascent(points).rounded())))
-                // Womit verglichen wird, steht dabei: Sonst bliebe „+35 s“ ohne Bezug.
-                if let target = look.target, compares { Text(T("today.best", RouteMath.durationText(target.bestTime))).foregroundStyle(S.sub) }
-            }
-            .font(S.text(15, weight: .medium)).foregroundStyle(S.ink)
-            if look.reversed {
-                Text(T("sum.reversed")).font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
-            } else if let sentence = Self.sentence(gaps: look.gaps, total: look.gap, whole: RouteMath.splits(points, every: Units.unitMeters).count,
-                                                   rest: Self.restLabel(points)) {
-                Text(sentence).font(S.text(17, weight: .medium)).foregroundStyle(S.ink).fixedSize(horizontal: false, vertical: true)
-            }
+    private func hasColors(_ look: Look) -> Bool { points.count > 2 && look.gaps.contains { $0 != nil } }
+
+    /// Strecke, Tempo, Anstieg und Bestzeit; bei sehr großer Schrift untereinander.
+    private func numbers(_ look: Look) -> some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(FlowLayout(spacing: 14))
+        return layout {
+            Text("\(Units.distance(distance)) \(Units.distanceUnit)")
+            Text(sport.showsSpeed ? "\(Units.speed(seconds: moving, meters: distance)) \(Units.speedUnit)"
+                                  : "\(Units.pace(seconds: moving, meters: distance)) \(Units.paceUnit)")
+            Text(T("sum.ascent", Int(RouteBook.ascent(points).rounded())))
+            // Womit verglichen wird, steht dabei: Sonst bliebe „+35 s“ ohne Bezug.
+            if let target = look.target, compares { Text(T("today.best", RouteMath.durationText(target.bestTime))).foregroundStyle(S.sub) }
+        }
+        .font(S.text(15, weight: .medium)).foregroundStyle(S.ink)
+    }
+
+    /// Der eine Satz, der die Lupe erklärt.
+    @ViewBuilder private func saying(_ look: Look) -> some View {
+        if look.reversed {
+            Text(T("sum.reversed")).font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
+        } else if let sentence = Self.sentence(gaps: look.gaps, total: look.gap, whole: RouteMath.splits(points, every: Units.unitMeters).count,
+                                               rest: Self.restLabel(points)) {
+            Text(sentence).font(S.text(17, weight: .medium)).foregroundStyle(S.ink).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -306,7 +316,7 @@ struct SummaryView: View {
                 .frame(height: typeSize.isAccessibilitySize ? 180 : mapHeight)
                 // Bis an die Bildschirmränder: So ist die Runde ein Zehntel größer.
                 .padding(.horizontal, -16)
-                if gaps.contains(where: { $0 != nil }) { RouteLegend() }
+                if !typeSize.isAccessibilitySize, hasColors(look) { RouteLegend() }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("sum.shape.a11y"))
@@ -469,9 +479,7 @@ struct SummaryView: View {
     private var deleteButton: some View {
         Button(T(isNew ? "rec.discard" : "sum.delete"), role: .destructive) {
             if case .saved(let a) = mode {
-                HealthLink.ignore([a.healthID].compactMap { $0 })
-                context.delete(a)
-                try? context.save()
+                Library.delete(a, context: context)
             }
             onDone()
         }

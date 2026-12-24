@@ -281,3 +281,7 @@
 "plus.remind" = "Nous te le rappelons par notification le %@.";
 "plus.remind.ask" = "Autorise les notifications et nous te le rappelons le %@.";
 "trial.push" = "Ton essai gratuit se termine le %1$@. Tu ne continues pas ? Résilie au moins 24 heures avant dans Lapio sous « %2$@ », « %3$@ ».";
+"paywall.short" = "Écart en direct, comparaison par segment, bilan";
+"plus.then" = "puis %@";
+"today.rings.outer" = "Le vert est ton record. À l’extérieur, ta dernière sortie : rouge plus lent, vert plus rapide.";
+"me.delete.keeps" = "Les fichiers de partage sont aussi supprimés. Vos réglages restent. Les entraînements enregistrés dans Apple Santé y restent ; supprimez-les là-bas. Lapio garde seulement leurs identifiants pour qu’ils ne reviennent pas.";

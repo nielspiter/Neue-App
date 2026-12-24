@@ -281,3 +281,7 @@
 "plus.remind" = "Wir erinnern dich am %@ per Mitteilung.";
 "plus.remind.ask" = "Erlaubst du Mitteilungen, erinnern wir dich am %@.";
 "trial.push" = "Dein Gratis-Test endet am %1$@. Nicht weitermachen? Kündige spätestens 24 Stunden vorher in Lapio unter „%2$@“, „%3$@“.";
+"paywall.short" = "Live-Abstand, Abschnittsvergleich, Bilanz";
+"plus.then" = "danach %@";
+"today.rings.outer" = "Grün ist deine Bestzeit. Außen dein letzter Lauf: rot langsamer, grün schneller.";
+"me.delete.keeps" = "Gelöscht werden auch die Dateien zum Teilen. Deine Einstellungen bleiben. In Apple Health bleiben gespeicherte Trainings, dort löschst du sie selbst. Lapio merkt sich nur ihre Kennungen, damit sie nicht zurückkommen.";

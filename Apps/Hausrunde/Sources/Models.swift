@@ -88,12 +88,15 @@ final class HomeRoute {
     var created: Date
     /// Referenzstrecke (alle 25 m ein Punkt) für Erkennung und Vergleich.
     @Attribute(.externalStorage) var shapeData: Data?
-    /// 1 = Referenz nach der Regel in `RouteFit` festgelegt; nil = Runde aus einer älteren Fassung.
+    /// Fassung der Regel, nach der Referenz und Einheiten dieser Runde gemessen sind (`HomeRoute.currentRule`). 1 = feste Referenz, 2 = dazu
+    /// Pausen, abgeschnittene Ecken und Bahnrunden; nil = Runde aus einer älteren Fassung.
     var rule: Int?
     /// Länge einer mehrfach gleich anders gelaufenen Strecke, für die gerade die Frage „Ist das deine neue Runde?“ offen ist.
     var offer: Double?
     /// Längen, für die schon gefragt wurde („5100,4800“).
     var askedRaw: String?
+
+    static let currentRule = 2
 
     init(id: UUID = UUID(), name: String, sport: Sport, length: Double, created: Date = .now, shape: [GeoPoint]) {
         self.id = id

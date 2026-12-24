@@ -30,7 +30,7 @@ enum DemoData {
                      HomeRoute(id: commuteID, name: T("demo.route.commute"), sport: .ride, length: 11_200,
                                  created: day(-45), shape: RouteBook.shape(of: timed(commute, secPerKm: 143)))]
         for route in first {
-            route.rule = 1
+            route.rule = HomeRoute.currentRule
             context.insert(route)
         }
 

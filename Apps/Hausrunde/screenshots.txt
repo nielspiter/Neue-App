@@ -18,6 +18,8 @@
 16-aufzeichnen-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen record -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 17-auswertung-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen summary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 18-runden-groesste-schrift -shotStage 2 -seedDemo YES -startTab routes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Lapio zeigt überall nur seine eigene Bezahlseite (Foto 19). Diese Zeile hält den gemeinsamen Ablauf davon ab, zusätzlich die Standardseite des
+# Kerns zu fotografieren, die in dieser App nirgends vorkommt: showPaywall UIPreferredContentSizeCategoryName
 19-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen plus -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 20-heute-en -shotStage 2 -seedDemo YES -AppleLanguages (en) -AppleLocale en_US
 21-auswertung-en -shotStage 2 -seedDemo YES -shotOpen summary -AppleLanguages (en) -AppleLocale en_US

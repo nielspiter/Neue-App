@@ -18,3 +18,4 @@
 - 2026-12-20 14:10 Wien · Zugang 2 (andere Sitzung 017o49zDRhUT74s6TJWXb8gc) · Apple lehnte Upload 20.12. ab (NSCameraUsageDescription fehlte, Kamera-Code im Kern) → Text ergänzt, TestFlight 50630882736 grün.
 - 2026-12-21 00:10 Wien · Zugang 2 (Teil 4) · TestFlight 50692354987 grün (Kamera-Hinweistext ehrlich).
 - 2026-12-22 00:15 Wien · Build 328 laut ASC gültig, Gruppe Niels (installierbar).
+| 24.12.2026 | Zugang 1 | Runde 6 (Funktionsprüfung R1–R6, Design D1–D6) | Fehlender Weg zählt nicht mehr als ganze Runde, der äußerste Ring zeigt den letzten Lauf, Bezahlseite passt auf das kleine iPhone |

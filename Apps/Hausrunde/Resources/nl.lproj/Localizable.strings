@@ -281,3 +281,7 @@
 "plus.remind" = "We herinneren je met een melding op %@.";
 "plus.remind.ask" = "Sta je meldingen toe, dan herinneren we je op %@.";
 "trial.push" = "Je gratis proefperiode eindigt op %1$@. Niet doorgaan? Zeg uiterlijk 24 uur ervoor op in Lapio onder ‘%2$@’, ‘%3$@’.";
+"paywall.short" = "Live verschil, vergelijking per stuk, jaaroverzicht";
+"plus.then" = "daarna %@";
+"today.rings.outer" = "Groen is je beste tijd. Buitenste ring is je laatste: rood langzamer, groen sneller.";
+"me.delete.keeps" = "Ook de bestanden om te delen worden verwijderd. Je instellingen blijven. Activiteiten in Apple Gezondheid blijven daar; die verwijder je zelf. Lapio onthoudt alleen hun kenmerken, zodat ze niet terugkomen.";

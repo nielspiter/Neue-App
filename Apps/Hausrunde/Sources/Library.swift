@@ -106,7 +106,7 @@ enum Library {
         guard let first = runs.max(by: { $0.distance < $1.distance }) else { return nil }
         let route = HomeRoute(name: defaultName(length: first.distance, count: count), sport: first.sport, length: first.distance,
                               shape: RouteBook.shape(of: first.points))
-        route.rule = 1
+        route.rule = HomeRoute.currentRule
         context.insert(route)
         for run in runs {
             run.routeID = route.id
@@ -165,30 +165,72 @@ enum Library {
     // MARK: Ältere Fassungen
 
     /// Runden aus älteren Fassungen merkten sich die Länge der zweiten Einheit, auch wenn die abgekürzt war. Einmalig wird die längere
-    /// der beiden ersten zur Referenz, und jede Einheit wird an ihr gemessen. Keine Einheit wird gelöscht oder einer anderen Runde zugeteilt.
+    /// der beiden ersten zur Referenz. Ändert sich die Regel, wird jede Einheit einer Runde neu an der Referenz gemessen. Keine Einheit wird
+    /// gelöscht oder einer anderen Runde zugeteilt.
     static func upgrade(context: ModelContext) async {
         let routes = (try? context.fetch(FetchDescriptor<HomeRoute>())) ?? []
         let all = (try? context.fetch(FetchDescriptor<Activity>(sortBy: [SortDescriptor(\.start)]))) ?? []
-        for route in routes where route.rule == nil {
-            let firstTwo = Array(all.lazy.filter { $0.routeID == route.id && $0.points.count > 1 }.prefix(2))
-            if let first = firstTwo.max(by: { $0.distance < $1.distance }) {
-                route.setReference(length: first.distance, shape: RouteBook.shape(of: first.points))
+        var stale: Set<UUID> = []
+        for route in routes where route.rule != HomeRoute.currentRule {
+            if route.rule == nil {
+                let firstTwo = Array(all.lazy.filter { $0.routeID == route.id && $0.points.count > 1 }.prefix(2))
+                if let first = firstTwo.max(by: { $0.distance < $1.distance }) {
+                    route.setReference(length: first.distance, shape: RouteBook.shape(of: first.points))
+                }
             }
-            route.rule = 1
+            route.name = nameFollowing(route.length, old: route.name)
+            stale.insert(route.id)
         }
         var touched: Set<UUID> = []
         for activity in all {
             // Zwischendurch kann etwas gelöscht worden sein.
-            guard activity.modelContext != nil, activity.fitRaw == nil else { continue }
-            guard let id = activity.routeID, let route = routes.first(where: { $0.modelContext != nil && $0.id == id }) else { continue }
+            guard activity.modelContext != nil, let id = activity.routeID, activity.fitRaw == nil || stale.contains(id) else { continue }
+            guard let route = routes.first(where: { $0.modelContext != nil && $0.id == id }) else { continue }
             measure(activity, on: route)
             touched.insert(id)
             // Bei vielen Einheiten bleibt die App dazwischen bedienbar.
             await Task.yield()
         }
-        guard !touched.isEmpty else { return }
-        for route in routes where route.modelContext != nil && touched.contains(route.id) { considerOffer(route, all: all.filter { $0.modelContext != nil }) }
+        // Erst jetzt gilt die Runde als umgestellt: Wird die App vorher beendet, beginnt der nächste Start von vorn.
+        for route in routes where route.modelContext != nil && stale.contains(route.id) { route.rule = HomeRoute.currentRule }
+        let left = all.filter { $0.modelContext != nil }
+        for route in routes where route.modelContext != nil && touched.contains(route.id) { considerOffer(route, all: left) }
+        closeEmptyOffers(routes.filter { $0.modelContext != nil }, all: left)
         try? context.save()
+    }
+
+    /// „Runde 1 · 4,5 km“ heißt nach der Umstellung „Runde 1 · 5,0 km“. Nur unveränderte Standardnamen, in welcher Sprache auch immer sie
+    /// entstanden sind; einen eigenen Namen fasst Lapio nicht an.
+    static func nameFollowing(_ length: Double, old: String) -> String {
+        let parts = old.components(separatedBy: " · ")
+        guard parts.count == 2, let space = parts[0].lastIndex(of: " "), let count = Int(parts[0][parts[0].index(after: space)...]),
+              parts[1].hasSuffix(" km") || parts[1].hasSuffix(" mi"), defaultWords.contains(String(parts[0][..<space])),
+              Double(parts[1].dropLast(3).replacingOccurrences(of: ",", with: ".")) != nil else { return old }
+        let meters = parts[1].hasSuffix("mi") ? Units.meterPerMile : 1000, comma = parts[1].contains(",")
+        let number = String(format: "%.1f", length / meters)
+        return "\(parts[0][..<space]) \(count) · \(comma ? number.replacingOccurrences(of: ".", with: ",") : number)\(parts[1].suffix(3))"
+    }
+
+    /// Das Wort für „Runde“ in den Standardnamen aller Sprachen.
+    private static let defaultWords: Set<String> = Set(LanguageChoice.codes.compactMap { code in
+        Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:))?
+            .localizedString(forKey: "route.default", value: nil, table: nil).components(separatedBy: " %").first
+    })
+
+    // MARK: Löschen
+
+    /// Eine Einheit löschen. Bleibt von den Läufen, nach denen gerade gefragt wird, höchstens einer übrig, ist die Frage erledigt: Sonst
+    /// verdeckte sie unsichtbar die Fragen anderer Runden, und diese Runde fragte nie wieder.
+    static func delete(_ activity: Activity, context: ModelContext) {
+        HealthLink.ignore([activity.healthID].compactMap { $0 })
+        context.delete(activity)
+        try? context.save()
+        closeEmptyOffers((try? context.fetch(FetchDescriptor<HomeRoute>())) ?? [], all: (try? context.fetch(FetchDescriptor<Activity>())) ?? [])
+        try? context.save()
+    }
+
+    private static func closeEmptyOffers(_ routes: [HomeRoute], all: [Activity]) {
+        for route in routes where route.offer != nil && offered(route, in: all).count < 2 { route.offer = nil }
     }
 
     /// Runde auflösen: Die Einheiten bleiben im Verlauf.
@@ -223,12 +265,21 @@ enum Library {
         }
     }
 
-    static func deleteAll(context: ModelContext) {
+    /// Alle Einheiten und Runden löschen, dazu die Sicherung einer unterbrochenen Einheit und die Dateien zum Teilen (GPX enthält den Startort).
+    /// Was bleibt, steht in `kept` und in der Rückfrage. `keepsDraft`: Gerade wird aufgezeichnet, die laufende Einheit bleibt.
+    static func deleteAll(context: ModelContext, keepsDraft: Bool = false) {
         HealthLink.ignore(((try? context.fetch(FetchDescriptor<Activity>())) ?? []).compactMap(\.healthID))
         try? context.delete(model: Activity.self)
         try? context.delete(model: HomeRoute.self)
         try? context.save()
+        if !keepsDraft { RunDraft.clear() }
+        Export.removeFiles()
     }
+
+    /// Alles, was nach „Alle Einheiten löschen“ noch gespeichert ist: Einstellungen, und die Kennungen gelöschter Trainings, damit Apple Health
+    /// sie nicht zurückbringt. Der Test vergleicht damit, was die App wirklich speichert.
+    static let kept = [LanguageChoice.storageKey, Prefs.goalKey, Prefs.milesKey, Prefs.sportsKey, LiveRun.defaultsKey, HealthLink.defaultsKey, HealthLink.lastImportKey,
+                       HealthLink.ignoredKey]
 }
 
 /// Export als GPX (eine Einheit) und CSV (alle), nur als Datei zum Teilen.
@@ -260,8 +311,24 @@ enum Export {
         return write(s, name: "hausrunde-export.csv")
     }
 
+    /// Eigener Ordner für alles, was zum Teilen entsteht: So lässt es sich vollständig wieder löschen.
+    static var folder: URL {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("Teilen", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
+    /// Auch die Dateien älterer Fassungen, die noch lose im Zwischenordner lagen.
+    static func removeFiles() {
+        let files = FileManager.default, temp = files.temporaryDirectory
+        try? files.removeItem(at: temp.appendingPathComponent("Teilen", isDirectory: true))
+        for name in (try? files.contentsOfDirectory(atPath: temp.path)) ?? [] where name.hasPrefix("hausrunde-") || name.hasPrefix("Lapio-") {
+            try? files.removeItem(at: temp.appendingPathComponent(name))
+        }
+    }
+
     private static func write(_ text: String, name: String) -> URL? {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        let url = folder.appendingPathComponent(name)
         do {
             try text.write(to: url, atomically: true, encoding: .utf8)
             return url

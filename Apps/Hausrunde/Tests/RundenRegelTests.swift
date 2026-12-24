@@ -263,4 +263,219 @@ final class RundenRegelTests: XCTestCase {
         XCTAssertEqual(routes[0].length, 5000, accuracy: 40)
         XCTAssertEqual(bestTime(routes[0]) ?? 0, 1480, accuracy: 6)
     }
+
+    // MARK: Runde 6: Fehlender Weg ist keine ganze Runde
+
+    /// Beliebige Strecke mit Punkten alle 5 m; `seconds` je Kilometer 300.
+    private func along(_ corners: [(Double, Double)]) -> [(x: Double, y: Double)] {
+        var out: [(x: Double, y: Double)] = [(x: corners[0].0, y: corners[0].1)]
+        for (a, b) in zip(corners, corners.dropFirst()) {
+            let steps = max(1, Int((hypot(b.0 - a.0, b.1 - a.1) / 5).rounded()))
+            for k in 1...steps {
+                let f = Double(k) / Double(steps)
+                out.append((x: a.0 + (b.0 - a.0) * f, y: a.1 + (b.1 - a.1) * f))
+            }
+        }
+        return out
+    }
+
+    @discardableResult
+    private func runAlong(_ corners: [(Double, Double)], pace: Double = 300, drift: Double = 0, seed: UInt64 = 1, edit: (inout [GeoPoint]) -> Void = { _ in }) -> Activity {
+        clock += 86_400
+        var line = along(corners)
+        if drift > 0 {
+            // Langsam wandernder GPS-Fehler, wie ihn ein iPhone zeigt, nicht je Punkt neu gewürfelt.
+            var state = seed &* 2_862_933_555_777_941_757 &+ 3_037_000_493
+            func normal() -> Double {
+                func unit() -> Double {
+                    state ^= state << 13; state ^= state >> 7; state ^= state << 17
+                    return Double(state >> 11) / Double(1 << 53)
+                }
+                return (-2 * log(max(unit(), 1e-12))).squareRoot() * cos(2 * .pi * unit())
+            }
+            let keep = exp(-5.0 / 100), fresh = drift * (1 - keep * keep).squareRoot()
+            var ex = normal() * drift, ey = normal() * drift
+            for i in line.indices {
+                ex = ex * keep + normal() * fresh
+                ey = ey * keep + normal() * fresh
+                line[i] = (x: line[i].x + ex, y: line[i].y + ey)
+            }
+        }
+        let length = zip(line, line.dropFirst()).reduce(0) { $0 + hypot($1.1.x - $1.0.x, $1.1.y - $1.0.y) }
+        var pts = points(line, seconds: length / 1000 * pace)
+        edit(&pts)
+        return Library.save(Recording(sport: .run, start: clock, points: pts, moving: pts.last?.time ?? 0, distance: RouteMath.length(pts), target: nil), context: context)
+    }
+
+    private let block = [(0.0, 0.0), (1400, 0), (1400, 1100), (0, 1100), (0, 0)]
+
+    /// Pause gedrückt, 100 m weitergegangen, „Weiter“: 30 s zu schnell, das ist keine Bestzeit. In der Pause gestanden zählt weiter ganz.
+    func testPauseMitHundertMeternIstKuerzer() throws {
+        for (corners, name) in [(block, "5 km"), ([(0.0, 0.0), (900, 0), (900, 600), (0, 600), (0, 0)], "3 km")] {
+            try setUpEmpty()
+            let first = runAlong(corners)
+            runAlong(corners)
+            let walked = runAlong(corners) { pts in
+                let skipped = pts[220].time - pts[200].time
+                pts.removeSubrange(201..<220)
+                pts[201].gap = true
+                for i in pts.indices where i > 200 { pts[i].time -= skipped }
+            }
+            let route = try XCTUnwrap(routes.first, name)
+            XCTAssertEqual(walked.routeID, route.id, name)
+            XCTAssertLessThan(walked.moving, first.moving - 25, name)
+            XCTAssertEqual(Library.fit(walked, on: route), .shorter, name)
+            XCTAssertEqual(bestTime(route) ?? 0, first.moving, accuracy: 0.5, name)
+            // Drei Pausen im Stehen: Das GPS springt um einige Meter, der Weg fehlt nicht.
+            let stood = runAlong(corners, pace: 295) { pts in
+                for i in [100, 250, 400] {
+                    pts[i].gap = true
+                    pts[i].lat += 9 / 111_195
+                }
+            }
+            XCTAssertEqual(Library.fit(stood, on: route), .whole, name)
+            XCTAssertEqual(bestTime(route) ?? 0, stood.moving, accuracy: 0.5, name)
+        }
+    }
+
+    /// Hin und zurück auf derselben Straße, 40 m vor der Wende umgedreht: Der Weg liegt überall auf der Referenz, nur ihr Ende fehlt.
+    func testZuFruehUmgedrehtIstKuerzer() throws {
+        for half in [750.0, 1500] {
+            try setUpEmpty()
+            let first = runAlong([(0, 0), (half, 0), (0, 0)])
+            runAlong([(0, 0), (half, 0), (0, 0)])
+            let early = runAlong([(0, 0), (half - 40, 0), (0, 0)])
+            let route = try XCTUnwrap(routes.first)
+            XCTAssertEqual(early.routeID, route.id)
+            XCTAssertEqual(Library.fit(early, on: route), .shorter, "\(half)")
+            XCTAssertEqual(bestTime(route) ?? 0, first.moving, accuracy: 0.5)
+        }
+    }
+
+    func testDreiAbgeschnitteneEckenSindKuerzer() throws {
+        let first = runAlong(block)
+        runAlong(block)
+        let cut = runAlong([(0, 0), (1330, 0), (1400, 70), (1400, 1030), (1330, 1100), (70, 1100), (0, 1030), (0, 0)])
+        let route = try XCTUnwrap(routes.first)
+        XCTAssertEqual(cut.routeID, route.id)
+        XCTAssertEqual(Library.fit(cut, on: route), .shorter)
+        XCTAssertEqual(bestTime(route) ?? 0, first.moving, accuracy: 0.5)
+    }
+
+    /// 19 statt 20 Bahnrunden sind 5 % weniger und liegen überall auf der Bahn. Gezählt wird, wie oft es am Start vorbeiging.
+    func testEineBahnrundeZuWenigIstKuerzer() throws {
+        func track(_ laps: Int) -> [(Double, Double)] {
+            (0...(laps * 40)).map { k in (63.66 * cos(Double(k) / 20 * .pi), 63.66 * sin(Double(k) / 20 * .pi)) }
+        }
+        let first = runAlong(track(20))
+        runAlong(track(20))
+        let fewer = runAlong(track(19)), honest = runAlong(track(20), pace: 290)
+        let route = try XCTUnwrap(routes.first)
+        XCTAssertEqual(fewer.routeID, route.id)
+        XCTAssertLessThan(fewer.moving, first.moving - 100)
+        XCTAssertEqual(Library.fit(fewer, on: route), .shorter)
+        XCTAssertEqual(Library.fit(honest, on: route), .whole)
+        XCTAssertEqual(bestTime(route) ?? 0, honest.moving, accuracy: 0.5)
+    }
+
+    /// Gegenprobe: Bei normaler GPS-Streuung (4 m, langsam wandernd) bleibt jede ehrliche Runde ganz, auf vier Formen.
+    func testEhrlicheRundenBleibenGanz() throws {
+        let shapes: [[(Double, Double)]] = [
+            block, [(0, 0), (1500, 0), (0, 0)], [(0, 0), (450, 0), (450, 300), (0, 300), (0, 0)],
+            [(0, 0), (800, 0), (800, 600), (0, 600), (0, 0), (-600, 0), (-600, -500), (0, -500), (0, 0)]
+        ]
+        for (nr, corners) in shapes.enumerated() {
+            try setUpEmpty()
+            for seed in 1...12 { runAlong(corners, drift: 4, seed: UInt64(seed * 7919 + nr)) }
+            XCTAssertEqual(routes.count, 1, "Form \(nr)")
+            let route = try XCTUnwrap(routes.first)
+            XCTAssertEqual(all.filter { $0.routeID == route.id && Library.fit($0, on: route) == .whole }.count, 12, "Form \(nr)")
+        }
+    }
+
+    /// Gespeicherte Läufe aus der vorigen Fassung werden neu gemessen, die falsche Bestzeit verschwindet, nichts geht verloren.
+    func testGespeicherteLaeufeWerdenNeuGemessen() async throws {
+        let first = runAlong(block)
+        runAlong(block)
+        let walked = runAlong(block) { pts in
+            pts.removeSubrange(201..<220)
+            pts[201].gap = true
+        }
+        let route = try XCTUnwrap(routes.first)
+        // So stand es in der Fassung davor.
+        walked.fitRaw = RouteFit.whole.rawValue
+        walked.moving = first.moving - 30
+        route.rule = 1
+        route.name = "Runde 1 · 4,5 km"
+        try context.save()
+        XCTAssertEqual(bestTime(route), first.moving - 30, "das war der Fehler")
+        await Library.upgrade(context: context)
+        XCTAssertEqual(route.rule, HomeRoute.currentRule)
+        XCTAssertEqual(Library.fit(walked, on: route), .shorter)
+        XCTAssertEqual(bestTime(route) ?? 0, first.moving, accuracy: 0.5)
+        XCTAssertEqual(all.count, 3)
+        XCTAssertEqual(route.name, "Runde 1 · 5,0 km")
+    }
+
+    // MARK: Runde 6: Namen und Fragen
+
+    func testNurUnveraenderteStandardnamenZiehenMit() {
+        XCTAssertEqual(Library.nameFollowing(5000, old: "Runde 1 · 4,5 km"), "Runde 1 · 5,0 km")
+        XCTAssertEqual(Library.nameFollowing(5000, old: "Loop 12 · 2.8 mi"), "Loop 12 · 3.1 mi")
+        XCTAssertEqual(Library.nameFollowing(10_400, old: "Pętla 2 · 9,9 km"), "Pętla 2 · 10,4 km")
+        for own in ["Seerunde", "Seerunde · 4,5 km", "Runde am See · 4,5 km", "Runde 1", "Runde 1 · lang", ""] {
+            XCTAssertEqual(Library.nameFollowing(5000, old: own), own)
+        }
+    }
+
+    /// Von den drei gefragten Läufen bleibt nur einer: Die Frage verschwindet wirklich, eine spätere kann wieder kommen.
+    func testFrageEndetMitDenGeloeschtenLaeufen() throws {
+        run(5000, 1500); run(5000, 1480)
+        let odd = (0..<3).map { _ in run(4800, 1440) }
+        let route = try XCTUnwrap(routes.first)
+        XCTAssertNotNil(route.offer)
+        Library.delete(odd[0], context: context)
+        XCTAssertNotNil(route.offer, "zwei sind noch da")
+        Library.delete(odd[1], context: context)
+        XCTAssertNil(route.offer)
+        XCTAssertEqual(all.count, 3)
+        run(4800, 1435); run(4800, 1430)
+        XCTAssertNotNil(route.offer, "dieselbe Strecke darf wieder gefragt werden, beantwortet war sie nie")
+    }
+
+    // MARK: Runde 6: Der äußerste Ring
+
+    func testAeussersterRingZeigtDenLetztenLauf() throws {
+        run(5000, 1500); run(5000, 1480)
+        // Auf dem dritten Kilometer 40 s verloren, auf dem vierten 15 s gewonnen.
+        let last = run(5000, 1480) { pts in
+            for i in pts.indices {
+                let km = Double(i) * 10 / 1000
+                pts[i].time += 40 * min(max(km - 2, 0), 1) - 15 * min(max(km - 3, 0), 1)
+            }
+        }
+        let route = try XCTUnwrap(routes.first), best = try XCTUnwrap(Library.best(of: route, in: all))
+        XCTAssertNotEqual(best.id, last.id)
+        let ring = LastRing.make(route: route, last: last, best: best, compares: true)
+        XCTAssertEqual(ring.verdicts.count, route.shape.count)
+        XCTAssertEqual(ring.note, T("routes.last", "+25 s"))
+        func verdict(_ meters: Double) -> RouteVerdict { ring.verdicts[Int(meters / 25)] }
+        XCTAssertEqual([500, 1500, 2500, 3500, 4500].map { verdict($0) }, [.even, .even, .slower, .faster, .even])
+        XCTAssertEqual(GrowthRings.parts(ring.verdicts).count, 4)
+        let spoken = try XCTUnwrap(TodayView.spokenRing(ring, shape: route.shape))
+        XCTAssertTrue(spoken.contains(T("sum.slower") + ": \(Units.distanceUnit) 3"), spoken)
+        XCTAssertTrue(spoken.contains(T("sum.faster") + ": \(Units.distanceUnit) 4"), spoken)
+
+        // Ohne vergleichbaren Lauf keine Farbe: gratis, Bestzeit selbst, Abkürzung, andersherum.
+        XCTAssertFalse(LastRing.make(route: route, last: last, best: best, compares: false).isCompared)
+        XCTAssertEqual(LastRing.make(route: route, last: best, best: best, compares: true), LastRing())
+        XCTAssertEqual(LastRing.make(route: route, last: nil, best: best, compares: true), LastRing())
+        let short = LastRing.make(route: route, last: run(4800, 1440), best: best, compares: true)
+        XCTAssertFalse(short.isCompared)
+        XCTAssertEqual(short.note, T("routes.last.short"))
+        let back = LastRing.make(route: route, last: run(5000, 1520, reversed: true), best: best, compares: true)
+        XCTAssertFalse(back.isCompared)
+        XCTAssertEqual(back.note, T("routes.last", "+40 s"))
+        XCTAssertNil(TodayView.spokenRing(back, shape: route.shape))
+    }
 }

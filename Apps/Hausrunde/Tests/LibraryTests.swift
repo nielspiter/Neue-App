@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 import PhotoCore
 @testable import Hausrunde
 
@@ -292,5 +293,91 @@ final class LibraryTests: XCTestCase {
         XCTAssertTrue(kinds.contains(.slower))
         XCTAssertTrue(kinds.contains(.even))
         XCTAssertGreaterThan(last.last?.time ?? 0, best.last?.time ?? 0)
+    }
+
+    // MARK: Runde 6
+
+    /// Beide Wörter an den Ringen passen ins Bild, berühren einander und keinen Ring; das zum letzten Lauf steht unten rechts.
+    func testZuletztAmRing() throws {
+        let shapes = [DemoData.timed(DemoData.loop(center: (47.99, 7.86), meters: 7400, wobble: 0.22, seed: 1), secPerKm: 312),
+                      DemoData.timed(DemoData.loop(center: (47.982, 7.878), meters: 5100, wobble: 0.35, seed: 2), secPerKm: 327),
+                      DemoData.timed(DemoData.line(from: (47.995, 7.842), to: (48.040, 7.930), meters: 11_200), secPerKm: 143)]
+        for width in [343.0, 361] {
+            for points in shapes {
+                for count in [6, 9, 12] {
+                    let size = CGSize(width: width, height: 214), rings = [true] + Array(repeating: false, count: count - 1)
+                    let layout = GrowthRings.layout(points, rings: rings, text: CGSize(width: 42, height: 22), note: CGSize(width: 90, height: 19), in: size)
+                    let best = try XCTUnwrap(layout.tag).box, last = try XCTUnwrap(layout.note).box
+                    XCTAssertFalse(best.insetBy(dx: -4, dy: -4).intersects(last))
+                    XCTAssertGreaterThan(last.midX, width / 2)
+                    XCTAssertGreaterThan(last.midY, 107)
+                    let place = try XCTUnwrap(RouteGlyph.projector(points, in: size, inset: layout.inset))
+                    for box in [best, last] {
+                        XCTAssertTrue(CGRect(origin: .zero, size: size).contains(box))
+                        for p in points.map(place) {
+                            XCTAssertGreaterThan(hypot(max(box.minX - p.x, 0, p.x - box.maxX), max(box.minY - p.y, 0, p.y - box.maxY)),
+                                                 GrowthRings.radius(count - 1, of: count) + 1)
+                        }
+                    }
+                }
+            }
+        }
+        // Grüner und äußerster Ring berühren sich nicht.
+        XCTAssertGreaterThanOrEqual(GrowthRings.radius(5, of: 6) - GrowthRings.radius(4, of: 6), 1.75 + 1.75 + 1)
+        XCTAssertEqual(GrowthRings.parts([.even, .even, .slower, .slower, .faster]), [0...2, 2...4])
+        XCTAssertTrue(TodayView.ringText(.run, runs: 6, hasBest: true, colored: true).contains(T("today.rings.outer")))
+    }
+
+    /// Bezahlseite: Das Bild hängt nur an der Höhe, die Lupe liegt ganz in der Runde und lässt die Linie rundum frei.
+    func testBildDerBezahlseiteStehtInJederSpracheGleich() throws {
+        for height in [96.0, 150] as [CGFloat] {
+            let size = CGSize(width: PlusPicture.width(height), height: height), lens = PlusPicture.lens(height)
+            let place = try XCTUnwrap(RouteGlyph.projector(RouteGlyph.sample, in: size, inset: 7))
+            let nearest = RouteGlyph.sample.map(place).map { hypot($0.x - size.width / 2, $0.y - size.height / 2) }.min() ?? 0
+            XCTAssertGreaterThan(nearest, lens + 2.5 + 1, "\(height): Linie und Lupe berühren sich")
+            // Kreuz 44 pt, 8 pt Luft, Bild, und für die Wörter bleiben auch auf dem kleinsten iPhone 60 pt.
+            XCTAssertLessThanOrEqual(44 + 8 + size.width + 16 + (height > 100 ? 80 : 60), height > 100 ? 361 : 288)
+        }
+        XCTAssertTrue(PlusView.isShort(647))
+        XCTAssertFalse(PlusView.isShort(759))
+        XCTAssertFalse(PlusView.isShort(0))
+    }
+
+    /// D4: Der Knopf nennt, was nach den Gratis-Tagen kommt; ohne Gratis-Tage kein Versprechen.
+    func testKnopfNenntDenPreis() {
+        let year = PlusView.buttonCost(price: "24,99 €", isYear: true, trialDays: 7)
+        XCTAssertEqual(year, T("plus.then", T("plus.amount.year", "24,99 €")))
+        XCTAssertEqual(PlusView.buttonCost(price: "3,99 €", isYear: false, trialDays: 0), T("plus.amount.month", "3,99 €"))
+    }
+
+    /// R5: „Alle Einheiten löschen“ räumt Einheiten, Runden, die Sicherung und alle Dateien zum Teilen weg. Was bleibt, steht in `kept`.
+    func testAllesLoeschenLaesstNurGenanntesUebrig() throws {
+        let container = try ModelContainer(for: Activity.self, HomeRoute.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext, pts = track(5000, secPerKm: 300)
+        let run = Activity(start: .now, sport: .run, distance: 5000, moving: 1500, points: pts)
+        context.insert(run)
+        context.insert(HomeRoute(name: "Ost", sport: .run, length: 5000, shape: pts))
+        try context.save()
+        RunDraft.save(Recording(sport: .run, start: .now, points: pts, moving: 1500, distance: 5000, target: nil))
+        XCTAssertNotNil(RunDraft.load())
+        let gpx = try XCTUnwrap(Export.gpx(run)), csv = try XCTUnwrap(Export.csv([run], routes: []))
+        let old = FileManager.default.temporaryDirectory.appendingPathComponent("hausrunde-1.gpx")
+        try Data("alt".utf8).write(to: old)
+        let before = Set(UserDefaults.standard.dictionaryRepresentation().keys)
+
+        Library.deleteAll(context: context, keepsDraft: true)
+        XCTAssertNotNil(RunDraft.load(), "eine laufende Aufzeichnung bleibt")
+        Library.deleteAll(context: context)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Activity>()), 0)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<HomeRoute>()), 0)
+        XCTAssertNil(RunDraft.load())
+        for file in [gpx, csv, old] { XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), file.lastPathComponent) }
+
+        // Jeder eigene Schlüssel, der jetzt noch da ist, ist als bleibend benannt; nichts kam dazu.
+        let after = Set(UserDefaults.standard.dictionaryRepresentation().keys)
+        let own = after.filter { $0.hasPrefix("hr.") }
+        XCTAssertTrue(own.subtracting(Library.kept).isEmpty, "\(own)")
+        XCTAssertTrue(after.subtracting(before).allSatisfy { !$0.hasPrefix("hr.") || $0 == HealthLink.ignoredKey })
+        XCTAssertNotEqual(T("me.delete.keeps"), "me.delete.keeps")
     }
 }

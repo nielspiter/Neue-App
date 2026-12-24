@@ -281,3 +281,7 @@
 "plus.remind" = "Przypomnimy Ci powiadomieniem %@.";
 "plus.remind.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy Ci %@.";
 "trial.push" = "Twój bezpłatny okres próbny kończy się %1$@. Nie chcesz kontynuować? Zrezygnuj najpóźniej 24 godziny wcześniej w Lapio: „%2$@”, „%3$@”.";
+"paywall.short" = "Różnica na żywo, porównanie odcinków, bilans";
+"plus.then" = "potem %@";
+"today.rings.outer" = "Zielony to Twój najlepszy czas. Na zewnątrz ostatni trening: czerwony wolniej, zielony szybciej.";
+"me.delete.keeps" = "Usuwane są też pliki do udostępniania. Ustawienia zostają. Treningi zapisane w Apple Zdrowie zostają tam; usuń je samodzielnie. Lapio pamięta tylko ich identyfikatory, żeby nie wróciły.";

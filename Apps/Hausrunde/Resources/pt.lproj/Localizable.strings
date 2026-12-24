@@ -281,3 +281,7 @@
 "plus.remind" = "Lembramos-te com uma notificação a %@.";
 "plus.remind.ask" = "Se permitires notificações, lembramos-te a %@.";
 "trial.push" = "O teu teste grátis termina a %1$@. Não queres continuar? Cancela pelo menos 24 horas antes no Lapio, em «%2$@», «%3$@».";
+"paywall.short" = "Diferença ao vivo, comparação por trecho, balanço";
+"plus.then" = "depois %@";
+"today.rings.outer" = "O verde é o teu melhor tempo. Por fora, a última saída: vermelho mais lento, verde mais rápido.";
+"me.delete.keeps" = "Os ficheiros de partilha também são excluídos. As tuas definições ficam. Os treinos guardados na Apple Saúde ficam lá; exclui-os tu mesmo. O Lapio só guarda os identificadores para não voltarem.";

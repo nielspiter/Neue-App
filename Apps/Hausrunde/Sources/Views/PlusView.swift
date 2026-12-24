@@ -2,6 +2,35 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
+/// Runde mit fester Lupe und zwei Wörtern daneben. Alle Maße hängen nur an der Höhe, nie an der Sprache: Das Bild steht überall gleich, das
+/// Kreuz zum Schließen hat seine eigene Fläche links davon, und rund um die Lupe bleibt die Strecke sichtbar.
+struct PlusPicture: View {
+    let height: CGFloat
+    static func lens(_ height: CGFloat) -> CGFloat { height > 100 ? 44 : 26 }
+    static func width(_ height: CGFloat) -> CGFloat { (height * 1.42).rounded() }
+
+    var body: some View {
+        HStack(spacing: 16) {
+            RouteRace(shape: RouteGlyph.sample, mine: 4520, best: 4550, fixedLens: Self.lens(height))
+                .frame(width: Self.width(height), height: height)
+            VStack(alignment: .leading, spacing: 6) {
+                name(T("rec.legend.you"), S.ink)
+                name(T("routes.best"), S.flag)
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityHidden(true)
+    }
+
+    private func name(_ word: String, _ color: Color) -> some View {
+        HStack(spacing: 6) {
+            Circle().fill(color).frame(width: 10, height: 10)
+            Text(word).font(S.fixed(13, medium: true)).foregroundStyle(S.ink).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 /// Bezahlseite von Lapio: oben die Lupe mit dir und deiner Bestzeit, darunter die zwei Tarife, unten fest der Knopf.
 /// Kauf, Wiederherstellen und Zugang laufen über den Kern (`Purchases`). Dieselben Regeln wie dort: Schließen geht immer, groß
 /// steht der Betrag, den Apple abbucht, und unter dem Knopf der Tag der ersten Abbuchung.
@@ -14,12 +43,11 @@ struct PlusView: View {
     @State private var isBusy = false
     @State private var note: String?
     @State private var promise: Reminders.Promise = .ifAllowed
-    /// Kleines iPhone: Beide Tarife müssen ohne Rollen zu sehen sein; das Bild wird niedriger, die Leistungen folgen darunter.
+    /// Kleines iPhone: Bild, Titel, Nutzen, beide Tarife und der Gratis-Satz müssen ohne Rollen zu sehen sein. Alles wird knapper.
     @State private var short = false
-    private var linesBelow: Bool { short || size.isAccessibilitySize }
 
-    /// So wenig Höhe über dem Knopf (pt) gilt als kleines iPhone.
-    static func isShort(_ height: CGFloat) -> Bool { height > 0 && height < 500 }
+    /// Höhe der ganzen Seite (pt), unter der die knappe Fassung gilt.
+    static func isShort(_ height: CGFloat) -> Bool { height > 0 && height < 700 }
 
     private var purchases: Purchases { core.purchases }
 
@@ -50,7 +78,7 @@ struct PlusView: View {
         #if DEBUG
         guard DemoData.requested else { return nil }
         func text(_ v: Double) -> String { v.formatted(.currency(code: "EUR").locale(LanguageChoice.locale)) }
-        return Offer(product: nil, price: text(value), trialDays: purchases.config.trialDays, perMonth: isYear ? text(value / 12) : nil)
+        return Offer(product: nil, price: text(value), trialDays: isYear ? purchases.config.trialDays : 0, perMonth: isYear ? text(value / 12) : nil)
         #else
         return nil
         #endif
@@ -59,50 +87,72 @@ struct PlusView: View {
     private var selected: Offer? { yearly ? (year ?? month) : (month ?? year) }
 
     var body: some View {
+        GeometryReader { page in
+            content.onAppear { short = Self.isShort(page.size.height) }
+                .onChange(of: page.size.height) { _, height in short = Self.isShort(height) }
+        }
+        .hrScreen()
+        .task { await purchases.loadProducts() }
+        .task { promise = await Reminders.promise() }
+        .onChange(of: purchases.hasAccess) { _, on in if on { dismiss() } }
+    }
+
+    private var large: Bool { size.isAccessibilitySize }
+
+    private var content: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                ZStack(alignment: .topLeading) {
-                    // Größte Schrift: gleich zum Preis, das Bild entfällt.
-                    // Kleines iPhone: Die Lupe bleibt zur Mitte hin; auf der Suche nach freiem Platz läge sie auf dem Kreuz zum Schließen.
-                    if !size.isAccessibilitySize {
-                        RouteRace(shape: RouteGlyph.sample, mine: 4520, best: 4550, names: (T("rec.legend.you"), T("routes.best")), avoidsLine: !short)
-                            .frame(maxWidth: .infinity).frame(height: short ? 156 : 176)
-                    }
+            VStack(alignment: .leading, spacing: short ? 8 : 16) {
+                HStack(alignment: .top, spacing: 8) {
                     Button { dismiss() } label: {
                         Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(S.ink)
                             .frame(width: 44, height: 44, alignment: .leading)
                             .contentShape(Rectangle())
                     }
                     .accessibilityLabel(T("plus.close"))
+                    // Größte Schrift: gleich zum Preis, das Bild entfällt.
+                    if !large { PlusPicture(height: short ? 96 : 150).padding(.top, 8) }
                 }
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(T("paywall.headline")).font(S.head(30)).foregroundStyle(S.ink)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                        .accessibilityAddTraits(.isHeader)
-                    if !linesBelow { PlusLines() }
+                VStack(alignment: .leading, spacing: short ? 4 : 8) {
+                    headline
+                    if !large {
+                        if short { Text(T("paywall.short")).font(S.text(15)).foregroundStyle(S.ink) } else { PlusLines() }
+                    }
+                    if short, !large { free }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 offers
-                if linesBelow { PlusLines() }
-                Text(T("paywall.free")).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
+                if large { PlusLines() }
+                if !short || large { free }
                 // Bei sehr großer Schrift scrollt das Kleingedruckte mit, sonst verdeckte es die Tarife.
-                if size.isAccessibilitySize { small }
+                if large { small }
             }
-            .padding(.horizontal, 16).padding(.bottom, 24)
+            .padding(.horizontal, 16).padding(.bottom, short ? 12 : 24)
         }
-        .onGeometryChange(for: Bool.self) { Self.isShort($0.size.height) } action: { short = $0 }
+        .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 10) {
+            VStack(spacing: short ? 6 : 10) {
                 buyButton
-                if !size.isAccessibilitySize { small }
+                if !large { small }
             }
-            .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 4)
+            .padding(.horizontal, 16).padding(.top, short ? 6 : 10).padding(.bottom, short ? 0 : 4)
             .hrFadeAbove()
         }
-        .hrScreen()
-        .task { await purchases.loadProducts() }
-        .task { promise = await Reminders.promise() }
-        .onChange(of: purchases.hasAccess) { _, on in if on { dismiss() } }
+    }
+
+    /// Zwei Zeilen; auf dem kleinen iPhone 26 pt mit 30 pt Zeilenabstand (Jost bringt von sich aus viel Luft mit).
+    private var headline: some View {
+        VStack(alignment: .leading, spacing: short && !large ? -7 : 0) {
+            ForEach(Array(T("paywall.headline").components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
+                Text(line).font(S.head(short && !large ? 26 : 30)).foregroundStyle(S.ink)
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private var free: some View {
+        Text(T("paywall.free")).font(S.text(short && !large ? 13 : 14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder private var offers: some View {
@@ -142,7 +192,7 @@ struct PlusView: View {
                 if !size.isAccessibilitySize { price }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-            .frame(minHeight: 62)
+            .frame(minHeight: short ? 52 : 62)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -155,10 +205,13 @@ struct PlusView: View {
         } label: {
             if isBusy {
                 ProgressView().tint(S.onAc)
-            } else if let selected, selected.trialDays > 0 {
-                Text(T("plus.try", selected.trialDays))
             } else {
-                Text(T("plus.buy"))
+                VStack(spacing: 0) {
+                    Text(selected.map { $0.trialDays > 0 ? T("plus.try", $0.trialDays) : T("plus.buy") } ?? T("plus.buy"))
+                    // Größte Schrift: Das Kleingedruckte steht weiter unten, darum nennt der Knopf selbst, was es kostet.
+                    if large, let selected { Text(Self.buttonCost(price: selected.price, isYear: isYear, trialDays: selected.trialDays)).font(S.text(17)) }
+                }
+                .padding(.vertical, large ? 6 : 0)
             }
         }
         .buttonStyle(StartButtonStyle(height: 56))
@@ -166,11 +219,19 @@ struct PlusView: View {
         .opacity(selected == nil ? 0.4 : 1)
     }
 
+    private var isYear: Bool { yearly && year != nil || month == nil }
+
+    /// „danach 24,99 € im Jahr“; ohne Gratis-Tage nur Betrag und Zeitraum.
+    static func buttonCost(price: String, isYear: Bool, trialDays: Int) -> String {
+        let amount = T(isYear ? "plus.amount.year" : "plus.amount.month", price)
+        return trialDays > 0 ? T("plus.then", amount) : amount
+    }
+
     private var small: some View {
         VStack(spacing: 6) {
             if let note { Text(note).font(S.text(14, weight: .medium)).foregroundStyle(S.ink) }
             if let selected {
-                Text(Self.terms(price: selected.price, isYear: yearly && year != nil || month == nil, trialDays: selected.trialDays, today: .now))
+                Text(Self.terms(price: selected.price, isYear: isYear, trialDays: selected.trialDays, today: .now))
                     .font(S.text(13)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
                 if let line = TrialReminder.line(trialDays: selected.trialDays, today: .now, promise: promise) {
                     Text(line).font(S.text(13)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)

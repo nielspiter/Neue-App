@@ -8,6 +8,9 @@ import Foundation
 ///    der Wege übereinander liegen (`RouteMatcher.isSameRoute`), auch andersherum gelaufen.
 /// 3. **Vergleichbar** (`whole`) ist sie nur, wenn sie an der ganzen Referenz vorbeikommt und selbst nirgends abweicht: kein Stück ab
 ///    75 m, das mehr als 40 m neben dem anderen Weg liegt, und Start und Ziel liegen zueinander wie bei der Referenz (75 m). Dann darf das GPS die Länge um 6 bis 7 % anders messen (je ±3 % bei beiden).
+///    Fehlt etwas von der Strecke, gilt es strenger: Wer in einer Pause ohne Aufzeichnung weitergeht (mehr als rund 30 m) oder wessen Lauf
+///    mehr als 2 % kürzer ist und an einer Stelle der Referenz über 40 m vorbeiläuft, ist die kürzere Runde gelaufen. Bei Runden, die
+///    mehrmals am Start vorbeiführen (Laufbahn), zählt auch, wie oft.
 ///    Alles andere ist kürzer, länger oder eine andere Strecke: Es zählt als Einheit, aber nie als Bestzeit und ohne Abstand.
 /// 4. **Neue Runde:** Sind drei Einheiten auf dieselbe Weise anders (zwei, solange die Runde selbst erst einmal ganz gelaufen wurde),
 ///    fragt Lapio einmal. Bei „Ja“ bekommen sie eine eigene Runde mit
@@ -30,6 +33,8 @@ enum RouteFit: String, Codable {
     private static let step = 25.0
     /// So viele Punkte (alle 25 m) in Folge müssen daneben liegen, damit es kein GPS-Ausreißer ist: 75 m.
     private static let stretch = 3
+    /// Um so viel (m) springt das GPS auch im Stehen, wenn eine Pause endet.
+    private static let drift = 10.0
 
     /// `points` und `distance`: die Einheit; `shape` und `length`: die Referenz. Ohne Spur entscheidet nur die Länge.
     static func of(points: [GeoPoint], distance: Double, shape: [GeoPoint], length: Double) -> RouteFit {
@@ -44,7 +49,35 @@ enum RouteFit: String, Codable {
         if longestOff(reference, from: mine) >= stretch { return share < 0.98 ? .shorter : .other }
         if longestOff(mine, from: reference) >= stretch { return .longer }
         if apart(points, shape) > 75 { return share < 0.98 ? .shorter : .other }
-        return .whole
+        if skipped(points) - skipped(shape) > 20 { return .shorter }
+        if share < 0.98, longestOff(reference, from: mine) > 0 { return .shorter }
+        return laps(mine, reference, share: share)
+    }
+
+    /// Weg (m), der in Pausen ohne Aufzeichnung zurückgelegt wurde: Luftlinien über die Unterbrechungen, je Pause ohne die Streuung im Stehen.
+    /// Hat die Referenz dieselbe Lücke, zählt sie nicht noch einmal.
+    private static func skipped(_ pts: [GeoPoint]) -> Double {
+        pts.indices.dropFirst().reduce(0) { sum, i in
+            pts[i].gap == true ? sum + max(0, pts[i - 1].distance(to: pts[i]) - drift) : sum
+        }
+    }
+
+    /// Mehrere gleiche Runden hintereinander: Eine fehlende liegt nirgends daneben und ist bei 20 Runden nur 5 % Länge. Darum wird gezählt, wie
+    /// oft der Weg am Start der Referenz vorbeikommt. Beides muss passen, Zahl und Länge, sonst machte schlechtes GPS am Start eine Runde zu viel.
+    private static func laps(_ run: [GeoPoint], _ reference: [GeoPoint], share: Double) -> RouteFit {
+        let wanted = passes(reference, at: reference[0]), done = passes(run, at: reference[0])
+        guard wanted > 2, done != wanted, abs(share - 1) > 0.5 / Double(wanted - 1), (share < 1) == (done < wanted) else { return .whole }
+        return share < 1 ? .shorter : .longer
+    }
+
+    /// So oft kommt der Weg an diesem Ort vorbei (40 m); erst wer 70 m entfernt war, kommt wieder.
+    private static func passes(_ pts: [GeoPoint], at place: GeoPoint) -> Int {
+        var count = 0, near = false
+        for p in pts {
+            let far = p.distance(to: place)
+            if !near, far <= corridor { count += 1; near = true } else if near, far >= 70 { near = false }
+        }
+        return count
     }
 
     /// Wie viel anders Start und Ziel zueinander liegen als bei der Referenz (m). Bei einem Rundweg liegt das Ende neben dem Anfang; wer

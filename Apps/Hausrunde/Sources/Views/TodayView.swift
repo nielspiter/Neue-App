@@ -9,6 +9,7 @@ struct TodayView: View {
     let today: Date
     @Environment(\.modelContext) private var context
     @Environment(Recorder.self) private var recorder
+    @Environment(CoreServices.self) private var core
     @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
     @Query(sort: \HomeRoute.created) private var routes: [HomeRoute]
 
@@ -25,6 +26,12 @@ struct TodayView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
         }
+        // Sehr große Schrift: Der eine wichtige Knopf steht fest über der Menüleiste, statt unter ihr zu verschwinden.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if typeSize.isAccessibilitySize {
+                startButton.padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 12).hrFadeAbove()
+            }
+        }
         .hrScreen()
     }
 
@@ -32,6 +39,7 @@ struct TodayView: View {
 
     /// Die häufigste Runde (zuerst in der bevorzugten Sportart), sonst ein freier Start.
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var memo = RingMemo()
 
     private var mainRoute: (sport: Sport, route: HomeRoute?) {
         for sport in [AppRecipe.mainSport] + Sport.allCases {
@@ -44,28 +52,16 @@ struct TodayView: View {
         let (sport, route) = mainRoute
         return VStack(alignment: .leading, spacing: 12) {
             if let route {
-                GrowingRoute(route: route, activities: activities).id(route.id)
-                    .frame(maxWidth: .infinity).frame(height: typeSize.isAccessibilitySize ? 180 : 206)
+                GrowingRoute(route: route, activities: activities, compares: compares).id(route.id)
+                    .frame(maxWidth: .infinity).frame(height: typeSize.isAccessibilitySize ? 150 : 214)
             } else {
                 OpenLoop().frame(maxWidth: .infinity).frame(height: typeSize.isAccessibilitySize ? 120 : 200)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(route?.name ?? sport.title).font(S.head(28)).foregroundStyle(S.ink).lineLimit(2)
-                if let route {
-                    let best = Library.best(of: route, in: activities)
-                    let text = Self.ringText(sport, runs: Library.runs(of: route, in: activities).count, hasBest: best != nil)
-                    Text(text).font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
-                        // Die Zeit steht nur in der Zeichnung; VoiceOver sagt sie dazu.
-                        .accessibilityLabel([best.map { T("today.best", RouteMath.durationText($0.moving)) }, text].compactMap { $0 }.joined(separator: ". "))
-                } else {
-                    Text(T(sport == .ride ? "today.first.ride" : "today.first.run")).font(S.text(16)).foregroundStyle(S.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                if !typeSize.isAccessibilitySize { ringSentence(sport, route) }
             }
-            Button { onStart(sport, route) } label: {
-                Text(recorder.isActive ? T("today.running") : T("today.start.\(sport.rawValue)"))
-            }
-            .buttonStyle(StartButtonStyle(height: 56))
+            if !typeSize.isAccessibilitySize { startButton }
             if !recorder.isActive {
                 let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
                 row {
@@ -83,15 +79,60 @@ struct TodayView: View {
                     }
                 }
             }
+            if typeSize.isAccessibilitySize { ringSentence(sport, route) }
         }
     }
 
+    /// Farben je Abschnitt gehören zum Abschnittsvergleich (Plus oder Beispieldaten).
+    private var compares: Bool { core.purchases.hasAccess || DemoData.requested }
+
+    private var startButton: some View {
+        let (sport, route) = mainRoute
+        return Button { onStart(sport, route) } label: {
+            Text(recorder.isActive ? T("today.running") : T("today.start.\(sport.rawValue)"))
+        }
+        .buttonStyle(StartButtonStyle(height: 56))
+    }
+
+    /// Was die Ringe sagen; ohne Runde, wie man eine bekommt.
+    @ViewBuilder private func ringSentence(_ sport: Sport, _ route: HomeRoute?) -> some View {
+        if let route {
+            let runs = Library.runs(of: route, in: activities), best = Library.best(of: route, in: activities)
+            let ring = memo.ring(route, last: runs.first, best: best, compares: compares)
+            let text = Self.ringText(sport, runs: runs.count, hasBest: best != nil, colored: ring.verdicts.contains { $0 != .even })
+            let spoken: [String?] = [best.map { T("today.best", RouteMath.durationText($0.moving)) }, ring.note, text, Self.spokenRing(ring, shape: route.shape)]
+            let shown: [String?] = [typeSize.isAccessibilitySize ? ring.note.map { $0 + "." } : nil, text]
+            // Sehr große Schrift: In der kleinen Zeichnung hat das Wort zum letzten Lauf keinen Platz.
+            Text(shown.compactMap { $0 }.joined(separator: " "))
+                .font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
+                // Die Zeiten und die Farben stehen nur in der Zeichnung; VoiceOver sagt sie dazu.
+                .accessibilityLabel(spoken.compactMap { $0 }.joined(separator: ". "))
+        } else {
+            Text(T(sport == .ride ? "today.first.ride" : "today.first.run")).font(S.text(16)).foregroundStyle(S.sub)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Für VoiceOver, was der äußerste Ring zeigt: „langsamer: km 1, 5, 6“.
+    static func spokenRing(_ ring: LastRing, shape: [GeoPoint]) -> String? {
+        guard ring.isCompared else { return nil }
+        let index = RouteBook.splitIndex(shape, every: Units.unitMeters)
+        func parts(_ verdict: RouteVerdict, _ word: String) -> String? {
+            let found = Set(zip(index, ring.verdicts).filter { $0.1 == verdict }.map(\.0)).sorted()
+            return found.isEmpty ? nil : "\(word): \(Units.distanceUnit) " + found.map { "\($0 + 1)" }.joined(separator: ", ")
+        }
+        let words = [parts(.slower, T("sum.slower")), parts(.faster, T("sum.faster"))].compactMap { $0 }
+        return words.isEmpty ? nil : words.joined(separator: ". ")
+    }
+
     /// Erklärt die Ringe: „6 Läufe, 6 Ringe. Grün ist deine Bestzeit.“
-    static func ringText(_ sport: Sport, runs: Int, hasBest: Bool) -> String {
+    /// `colored`: Der äußerste Ring trägt Farben, dann steht dabei, was sie heißen.
+    static func ringText(_ sport: Sport, runs: Int, hasBest: Bool, colored: Bool = false) -> String {
         let shown = min(runs, GrowthRings.most)
         let times = runs == 1 ? T("count.\(sport.rawValue).one") : T("count.\(sport.rawValue)", runs)
         let rings = runs > shown ? T("today.rings.last", times, shown) : (runs == 1 ? T("today.rings.one", times) : T("today.rings", times, shown))
-        return hasBest ? rings + " " + T("today.rings.green") : rings
+        guard hasBest else { return rings }
+        return colored ? rings + " " + T("today.rings.outer") : rings + " " + T("today.rings.green")
     }
 
     /// Die am häufigsten genutzte Runde dieser Sportart (für „Seerunde wahrscheinlich“).
@@ -106,7 +147,7 @@ struct TodayView: View {
 
     /// Ruhige Frage im Ablauf der Seite, kein Fenster darüber. Sie bleibt stehen, bis jemand antwortet, und kommt je Strecke einmal.
     @ViewBuilder private var offer: some View {
-        if let route = routes.first(where: { $0.offer != nil }) {
+        if let route = routes.first(where: { $0.offer != nil && Library.offered($0, in: activities).count > 1 }) {
             let runs = Library.offered(route, in: activities)
             if let length = route.offer, runs.count > 1 {
                 VStack(alignment: .leading, spacing: 10) {

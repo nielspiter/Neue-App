@@ -127,7 +127,7 @@ enum HealthLink {
     }
 
     /// In Lapio gelöschte Trainings kommen nicht wieder.
-    private static let ignoredKey = "hr.health.ignored"
+    static let ignoredKey = "hr.health.ignored"
     static var ignored: Set<UUID> { Set((UserDefaults.standard.stringArray(forKey: ignoredKey) ?? []).compactMap(UUID.init)) }
     static func ignore(_ ids: [UUID]) {
         guard !ids.isEmpty else { return }

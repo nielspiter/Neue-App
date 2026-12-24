@@ -37,7 +37,7 @@ fills sample workouts. Background location is used only while a recording is run
   Kein Konto, keine Rangliste gegen Fremde, keine Werbung. Deine Einheiten bleiben auf deinem iPhone.
 
   GRATIS UND PLUS
-  Aufzeichnen, Verlauf, Hausrunden mit Bestzeit und Export sind dauerhaft gratis. Plus (3,99 €/Monat oder 24,99 €/Jahr, 7 Tage gratis) bringt
+  Aufzeichnen, Verlauf, Hausrunden mit Bestzeit und Export sind dauerhaft gratis. Plus (3,99 €/Monat oder 24,99 €/Jahr, 7 Tage gratis beim Jahresabo) bringt
   den Live-Abstand zur Bestzeit, den Vergleich je Abschnitt sowie Monats- und Jahresbilanz. Endet Plus, bleiben alle Daten.
 - **Stichwörter:** laufen,joggen,radfahren,gps,strecke,bestzeit,tempo,kilometer,runde,training,privat,ohne konto
 
@@ -64,7 +64,7 @@ fills sample workouts. Background location is used only while a recording is run
   No account, no leaderboards against strangers, no ads. Your workouts stay on your iPhone.
 
   FREE AND PLUS
-  Recording, history, home loops with best times and export are free forever. Plus (monthly or yearly, 7-day free trial) adds the live gap to your
+  Recording, history, home loops with best times and export are free forever. Plus (monthly or yearly, 7-day free trial with the yearly plan) adds the live gap to your
   best, split-by-split comparison and monthly and yearly totals. If Plus ends, all your data stays.
 - **Keywords:** running,jogging,cycling,gps,tracker,route,best time,pace,loop,training,private,no account,run log
 

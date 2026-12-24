@@ -281,3 +281,7 @@
 "plus.remind" = "We’ll remind you with a notification on %@.";
 "plus.remind.ask" = "Allow notifications and we’ll remind you on %@.";
 "trial.push" = "Your free trial ends on %1$@. Don’t want to continue? Cancel at least 24 hours before in Lapio under “%2$@”, “%3$@”.";
+"paywall.short" = "Live gap, split comparison, yearly totals";
+"plus.then" = "then %@";
+"today.rings.outer" = "Green is your best time. Outside is your latest: red slower, green faster.";
+"me.delete.keeps" = "Files made for sharing are deleted too. Your settings stay. Workouts saved to Apple Health stay there; delete them there yourself. Lapio only remembers their IDs so they don’t come back.";

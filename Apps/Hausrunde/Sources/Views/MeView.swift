@@ -9,6 +9,7 @@ struct MeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
+    @Environment(Recorder.self) private var recorder
     @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
     @Query(sort: \HomeRoute.created) private var routes: [HomeRoute]
     @AppStorage(Prefs.goalKey) private var goal = 20.0
@@ -40,7 +41,9 @@ struct MeView: View {
             .manageSubscriptionsSheet(isPresented: $showManage)
             .fullScreenCover(isPresented: $showsPlus) { PlusView() }
             .confirmationDialog(T("me.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button(T("me.delete"), role: .destructive) { Library.deleteAll(context: context) }
+                Button(T("me.delete"), role: .destructive) { Library.deleteAll(context: context, keepsDraft: recorder.isActive) }
+            } message: {
+                Text(T("me.delete.keeps"))
             }
         }
     }
@@ -97,8 +100,8 @@ struct MeView: View {
                 rowContent(T("me.bests"), detail: bestsLine)
             }
             .buttonStyle(.plain)
-            line
-            if let url = Export.csv(activities, routes: routes) {
+            if !activities.isEmpty, let url = Export.csv(activities, routes: routes) {
+                line
                 ShareLink(item: url) { rowContent(T("me.export"), detail: T("me.export.detail")) }
                     .buttonStyle(.plain)
             }
