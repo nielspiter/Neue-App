@@ -1,5 +1,13 @@
 # Soll-Konzept: Estimaro (Arbeitsname bis 14.12.2026: Fundwert)
 
+## Nachtrag 24.12.2026: eigener Kern „Nachlass aufteilen“ und volle Funktionsprüfung
+
+- Eigene Hauptfunktion für Erben, die keine Schwester-App hat: Personen, Anteile, Wünsche, Vorschlag, Ausgleich, Liste zum Teilen (`APP.md`, Abgrenzung).
+- Alles Eingetragene lässt sich berichtigen: Name, Gutachten, Entscheidung, Verkauf eines Möbels, Belegfotos.
+- Verschiedene Währungen werden nie zusammengezählt; der Preis am Stand steht in der Währung der Schätzung.
+- Berichte schneiden nichts ab; Tabelle mit Umlauten; Sicherung enthält alle Stücke, auch gemerkte Flohmarkt-Funde.
+- Sprachwechsel gilt sofort, auch für die KI; Einzahl und Jahrhundert stimmen in allen 8 Sprachen.
+
 ## Marke und Gestaltung (SOLL.md 19:40/19:50, Projektstandard Design 23:25; gilt vor allen älteren Stil-Nachträgen unten)
 1. **Name: Estimaro** – international, in allen 8 Sprachen sprechbar, „estim-“ = schätzen (estimate, estimer, estimar, stimare, estymacja). Gewählt von Claude + Astra
    (beide Platz 1, `marke/NAME.md`). Untertitel im App Store je Sprache übersetzt, Name gleich. Markenprüfung EU/USA + App-Store-Name: Hürde vor Veröffentlichung.

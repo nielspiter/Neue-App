@@ -27,8 +27,8 @@ enum FundLanguage {
 
     static var locale: Locale { Locale(identifier: effective) }
 
-    /// Wahl speichern. Zusätzlich die bevorzugte Sprache dieser App setzen: Dann sprechen auch die allgemeinen Seiten des Kerns
-    /// und die Antworten der KI (Kern sendet `Locale.preferredLanguages`) diese Sprache, spätestens ab dem nächsten Start.
+    /// Wahl speichern. Texte, Datum und KI-Antworten folgen sofort (`CoreText.apply` in `AppRecipe.makeCore`). Zusätzlich die bevorzugte
+    /// Sprache dieser App setzen, damit nach dem nächsten Start auch Systemfenster (z. B. die Fotoauswahl) diese Sprache sprechen.
     static func choose(_ code: String) {
         let defaults = UserDefaults.standard
         if code.isEmpty {
@@ -87,6 +87,23 @@ func T(_ key: String) -> String {
 
 func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: FundLanguage.locale, arguments: args)
+}
+
+/// Text mit Anzahl: Bei genau einem Stück gilt die Fassung `<schlüssel>.one`, damit nie „1 Stücke“ dasteht.
+/// Andere Mehrzahlformen gibt es nicht; polnische Texte sind deshalb so gebaut, dass die Zahl am Ende steht („przedmioty: 5“).
+func TZ(_ key: String, _ count: Int, _ args: CVarArg...) -> String {
+    String(format: T(count == 1 ? key + ".one" : key), locale: FundLanguage.locale, arguments: args)
+}
+
+/// Datum in der Sprache der App (nicht des iPhones), für Berichte, Listen und Tabellen.
+enum Datum {
+    static func lang(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(date: .long, time: .omitted).locale(FundLanguage.locale))
+    }
+
+    static func kurz(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(date: .numeric, time: .omitted).locale(FundLanguage.locale))
+    }
 }
 
 extension Double {

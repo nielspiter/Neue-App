@@ -67,7 +67,7 @@ final class NeugestaltungTests: XCTestCase {
         let url = folder.appendingPathComponent("test.store")
         let id: UUID
         do {
-            let container = try ModelContainer(for: Find.self, Piece.self, configurations: ModelConfiguration(url: url))
+            let container = try ModelContainer(for: Find.self, Piece.self, Heir.self, configurations: ModelConfiguration(url: url))
             let context = ModelContext(container)
             let find = Find(analysis: try demo(), photo: Data([1, 2, 3]))
             find.shelf = "Dachboden"
@@ -78,7 +78,7 @@ final class NeugestaltungTests: XCTestCase {
             context.insert(find)
             try context.save()
         }
-        let container = try ModelContainer(for: Find.self, Piece.self, configurations: ModelConfiguration(url: url))
+        let container = try ModelContainer(for: Find.self, Piece.self, Heir.self, configurations: ModelConfiguration(url: url))
         let loaded = try XCTUnwrap(ModelContext(container).fetch(FetchDescriptor<Find>()).first)
         XCTAssertEqual(loaded.id, id)
         XCTAssertEqual(loaded.photo, Data([1, 2, 3]))
@@ -93,7 +93,7 @@ final class NeugestaltungTests: XCTestCase {
         let find = Find(analysis: try demo(), photo: nil)
         find.valueFeedback = "yes"
         let file = try Backup.decode(try Backup.encode([find]))
-        let container = try ModelContainer(for: Find.self, Piece.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try ModelContainer(for: Find.self, Piece.self, Heir.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = ModelContext(container)
         XCTAssertEqual(Backup.restore(file, existing: [], into: context), 1)
         try context.save()
@@ -101,9 +101,10 @@ final class NeugestaltungTests: XCTestCase {
     }
 
     func testDeleteAllRemovesDataSettingsAndFiles() throws {
-        let container = try ModelContainer(for: Find.self, Piece.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try ModelContainer(for: Find.self, Piece.self, Heir.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = ModelContext(container)
         context.insert(Find(analysis: try demo(), photo: nil))
+        context.insert(Heir(name: "Anna"))
         try context.save()
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "fundwert.test.delete"))
         Loeschen.ownKeys.forEach { defaults.set("x", forKey: $0) }
@@ -115,6 +116,7 @@ final class NeugestaltungTests: XCTestCase {
         try Loeschen.alles(context: context, badges: badges, defaults: defaults)
 
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Find>()), 0)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Heir>()), 0)
         XCTAssertFalse(badges.isUnlocked("first_find"))
         XCTAssertFalse(FileManager.default.fileExists(atPath: copy.path))
         for key in Loeschen.ownKeys { XCTAssertNil(defaults.object(forKey: key), key) }

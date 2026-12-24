@@ -1,6 +1,60 @@
 import SwiftUI
 import PhotoCore
 
+/// Eigene Angaben zum Stück in vier Feldern. Gespeichert und mitgeschickt wird eine Zeile („Marke …: Krone; Material: Porzellan“);
+/// beim nächsten Öffnen kommt jede Angabe wieder in ihr Feld, auch wenn die App inzwischen eine andere Sprache zeigt.
+struct OwnerFacts: Equatable {
+    var mark = ""
+    var material = ""
+    var size = ""
+    var history = ""
+
+    init(mark: String = "", material: String = "", size: String = "", history: String = "") {
+        self.mark = mark
+        self.material = material
+        self.size = size
+        self.history = history
+    }
+
+    private static let keys = ["refine.mark", "refine.material", "refine.size", "refine.history"]
+
+    var text: String {
+        zip(Self.keys, [mark, material, size, history]).compactMap { key, value -> String? in
+            let clean = value.trimmingCharacters(in: .whitespacesAndNewlines)
+            return clean.isEmpty ? nil : "\(T(key)): \(clean)"
+        }.joined(separator: "; ")
+    }
+
+    init(parsing text: String) {
+        self.init()
+        // Beschriftungen aller Sprachen, damit alte Angaben nach einem Sprachwechsel lesbar bleiben.
+        let labels: [(label: String, field: Int)] = FundLanguage.options.flatMap { option -> [(label: String, field: Int)] in
+            let bundle = BundleCache.shared.bundle(for: option.id)
+            return Self.keys.enumerated().map { index, key in
+                (label: bundle.localizedString(forKey: key, value: nil, table: nil) + ": ", field: index)
+            }
+        }
+        var fields = ["", "", "", ""]
+        var current = 3
+        for part in text.components(separatedBy: "; ") {
+            var rest = part
+            var found = false
+            // Frühere Fassungen haben Beschriftungen ineinander geschachtelt („Herkunft: Marke: Krone“): Es zählt die innerste.
+            while let match = labels.first(where: { rest.hasPrefix($0.label) }) {
+                rest = String(rest.dropFirst(match.label.count))
+                current = match.field
+                found = true
+            }
+            guard !rest.isEmpty, !(found && fields[current] == rest) else { continue }
+            fields[current] += fields[current].isEmpty ? rest : "; " + rest
+        }
+        mark = fields[0]
+        material = fields[1]
+        size = fields[2]
+        history = fields[3]
+    }
+}
+
 /// Eigenes Wissen eintragen (Marke, Stempel, Material, Maße, Herkunft) und das Stück neu einschätzen lassen.
 /// Nutzt das gespeicherte Foto und die Belegfotos; es wird kein neues Foto gebraucht.
 struct RefineSheet: View {
@@ -14,14 +68,10 @@ struct RefineSheet: View {
     @State private var size = ""
     @State private var history = ""
     @State private var isWorking = false
+    @State private var showPaywall = false
     @State private var errorText: String?
 
-    private var facts: String {
-        [(T("refine.mark"), mark), (T("refine.material"), material), (T("refine.size"), size), (T("refine.history"), history)]
-            .filter { !$0.1.trimmingCharacters(in: .whitespaces).isEmpty }
-            .map { "\($0.0): \($0.1.trimmingCharacters(in: .whitespaces))" }
-            .joined(separator: "; ")
-    }
+    private var facts: String { OwnerFacts(mark: mark, material: material, size: size, history: history).text }
 
     var body: some View {
         NavigationStack {
@@ -62,19 +112,28 @@ struct RefineSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() }.disabled(isWorking) }
             }
             .interactiveDismissDisabled(isWorking)
+            // Hier im Blatt zeigen: Aus dem Ergebnis heraus läge die Bezahlseite der App sonst unsichtbar hinter dem Ergebnis.
+            .fullScreenCover(isPresented: $showPaywall) {
+                PaywallView(content: core.paywall) { showPaywall = false }
+                    .environment(\.theme, core.config.theme)
+                    .environment(core)
+            }
             .onAppear(perform: prefill)
         }
     }
 
     private func prefill() {
         guard mark.isEmpty, material.isEmpty, size.isEmpty, history.isEmpty else { return }
-        history = find.ownerFacts
+        let saved = OwnerFacts(parsing: find.ownerFacts)
+        mark = saved.mark
+        material = saved.material
+        size = saved.size
+        history = saved.history
     }
 
     private func run() async {
         guard core.gate.canScan else {
-            dismiss()
-            core.isPaywallPresented = true
+            showPaywall = true
             return
         }
         if let message = FairUse.blockedMessage(core) {

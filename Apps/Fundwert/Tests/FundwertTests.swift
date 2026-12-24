@@ -7,7 +7,7 @@ import PhotoCore
 final class FundwertTests: XCTestCase {
     private lazy var container: ModelContainer = {
         // swiftlint:disable:next force_try
-        try! ModelContainer(for: Find.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        try! ModelContainer(for: Find.self, Piece.self, Heir.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
     }()
 
     private func demo() throws -> AntiqueAnalysis {

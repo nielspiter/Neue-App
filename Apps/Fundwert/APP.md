@@ -1,7 +1,7 @@
-# Fundwert
+# Estimaro (Projektname und Ordner: Fundwert)
 
-**Zweck:** Antiquität oder Kunstwerk fotografieren und erfahren, was es ist, aus welcher Zeit es stammt, welche
-Merkmale man prüfen sollte und was es grob wert ist.
+**Zweck:** Altes Stück fotografieren und erfahren, was es ist, aus welcher Zeit es stammt, welche Merkmale man prüfen sollte und
+was es grob wert ist. Danach die Stücke eines Nachlasses gerecht unter mehreren Menschen aufteilen.
 
 **Bauvorgabe und Bewertung:** `SOLL.md` (übernommen aus `docs/soll/Fundwert.md`).
 
@@ -43,11 +43,25 @@ Merkmale man prüfen sollte und was es grob wert ist.
   zu teuer) mit Vorschlag für das eigene Angebot. Gekauft kommt in die Sammlung, sonst nur in den Flohmarkt-Verlauf.
   Statistik „Wertvorsprung“.
 
-## Abgrenzung
-- Zu **Wiederwert/Verkaufsklar:** kein Verkaufs-Fahrplan für Kleidung oder Inserate, sondern Bestimmen, Datieren,
-  Prüfen und Dokumentieren.
-- Zu **Möbelwert** (Welle 2): Fundwert deckt alle Antiquitäten und Kunst ab, Möbelwert nur Möbel/Design mit Fokus
-  Verkaufen.
+- **Nachlass aufteilen (24.12.2026, `Sources/Teilung.swift`, `Views/TeilungView.swift`):** Personen mit Anteilen anlegen, Wünsche je Stück
+  eintragen, Vorschlag übernehmen (Wünsche zuerst, dann nach Wert), ablesen, wer wem etwas ausgleicht, und die Liste mit allen Beteiligten
+  teilen. Gilt für Stücke und Möbel, rechnet mit der Mitte der Schätzung oder dem eigenen Wert (Gutachten). Unklare Werte und andere Währungen
+  zählen nicht mit. Ganz auf dem iPhone, ohne KI, ohne Abo. Hinweis auf der Seite und in der Liste: keine Rechts- oder Steuerberatung.
+
+## Abgrenzung (Apple-Regel 4.3)
+
+Die Frage von Estimaro: **Was ist dieses alte Stück, was spricht für Original oder Nachbau, und wer in der Familie bekommt es?**
+
+| Schwester-App | Ihre Frage | Was Estimaro nicht macht | Was nur Estimaro kann |
+| --- | --- | --- | --- |
+| **Wiederwert** (gebrauchte Kleidung, Schuhe, Alltagsdinge) | Wie bringe ich das Teil schnell online? | kein Stapel, keine Übergabe an Vinted, kein Versand, keine Einnahmen und kein Sparziel | Datierung, Marken und Punzen, Merkmal-Checkliste mit Belegfotos, Urteil am Flohmarkt, Mappe für den Gutachter, Nachlass aufteilen |
+| **Kartenwert** (Sammelkarten) | Welche Karte und Ausgabe ist das, was zahlt der Markt, lohnt eine Bewertung? | keine Karten, keine Marktpreise je Ausgabe, kein Grading | Stücke ohne Katalognummer nach Bauweise, Material und Marke bestimmen; Wert bewusst als Spanne |
+| **Habgut** (ganzer Hausrat, Raum für Raum) | Was kostet es, das neu zu kaufen, und kann ich es dem Versicherer belegen? | kein Neuwert, keine Versicherungssumme, kein Schadensfall | einzelnes altes Stück bestimmen, heutiger Wert auf dem Markt, Aufteilen unter Erben |
+| **Verkaufsklar** | Wie sieht mein Inserat für diese Plattform aus? | keine Inserat-Fabrik; der Anzeigentext für Möbel ist nur der letzte Schritt nach „behalten, herrichten oder verkaufen“ | Prüfen, ob Herrichten sich lohnt, und Sperre bei erhaltenswerter Oberfläche |
+| **Möbelwert** | geht in Estimaro auf und wird nicht eigens eingereicht | | |
+
+Berührung bleibt nur beim Satz „grobe Spanne aus einem Foto“. Der Weg danach ist in jeder App ein anderer. Im Store zeigen die Bilder
+deshalb Bestimmen, Flohmarkt-Urteil, Checkliste und Aufteilen, nicht allein eine Preiszahl.
 
 ## Besonderheiten
 - Wert nur als Spanne, keine Echtheitsgarantie, kein Gutachten (Hinweis bei jedem Ergebnis, in der Mappe und im Profil).
@@ -56,26 +70,24 @@ Merkmale man prüfen sollte und was es grob wert ist.
 - Kein Mindestalter über die App-Store-Einstufung hinaus.
 
 ## Offene Punkte (Niels)
-- Name „Fundwert“ auf Marken und Verfügbarkeit im App Store prüfen.
+- Name „Estimaro“ auf Marken und Verfügbarkeit im App Store prüfen.
 - Name und Anschrift in `docs/fundwert/privacy.html` und Support-Mail in `docs/fundwert/support.html`.
 - App-ID, App in App Store Connect und zwei Abos (Jahr, Monat) wie in `docs/EINRICHTUNG.md`.
 
 ## Wünsche an den Kern
-- Sprache der KI-Antwort je App setzen (heute `Locale.preferredLanguages`, nach einem Wechsel in der App evtl. erst nach Neustart).
 - Zustimmungs-Seite ohne Schild-Kachel, ruhige Fassung ohne getönte Symbolflächen.
 - Profil: Bildschirmfoto-Einstieg für das Seitenende (`-shotScrollTo legal`), Abzeichen-Raster ohne Kreise.
-- Kern-Texte öffentlich in einer gewünschten Sprache lesbar machen; Fundwert liest dafür die Textdatei des Kern-Pakets (`CoreTexts`).
-- `PriceHero` als Spanne („180–380 €“) statt Einzelpreis; Fundwert nutzt dafür eine eigene Ansicht (`ValueRange`).
+- Kern-Texte öffentlich in einer gewünschten Sprache lesbar machen; Estimaro liest dafür die Textdatei des Kern-Pakets (`CoreTexts`).
+- `PriceHero` als Spanne („180–380 €“) statt Einzelpreis; Estimaro nutzt dafür eine eigene Ansicht (`ValueRange`).
 - Kamera-Zusatzfoto direkt aus einer Checklisten-Zeile starten (heute über die Fotomediathek gelöst).
 - Öffentliche Funktion, um eine Neu-Einschätzung als Scan zu zählen (heute zählt „Neu einschätzen“ nicht, ist aber nur
   möglich, solange noch Gratis-Einschätzungen übrig sind oder ein Abo besteht).
-- Bestandsliste als PDF teilen (Kern-Baustein für Export), heute als Text.
 - Analyse darf beim kurzen Wechsel in eine andere App nicht verloren gehen (Bauvorgabe P7).
-- `PriceRangeBar` optional ohne Mittelwert-Zahl (Fundwert zeigt bewusst nur Spannen und nutzt dafür `AskingBar`).
+- `PriceRangeBar` optional ohne Mittelwert-Zahl (Estimaro zeigt bewusst nur Spannen und nutzt dafür `AskingBar`).
 
 ## Bereich Möbel (aus Möbelwert, Entscheidung des Inhabers vom 28.11.2026)
 
-Möbelwert wird nicht eigenständig eingereicht (Apple 4.3). Fundwert enthält den Bereich „Möbel“: Kachel auf der
+Möbelwert wird nicht eigenständig eingereicht (Apple 4.3). Estimaro enthält den Bereich „Möbel“: Kachel auf der
 Startseite, Abschnitt „Möbel“ in der Sammlung, eigenes Proxy-Rezept `furniture` (`proxy/src/recipes/furniture.ts`),
 eigene Fotos (Etikett/Unterseite, Verbindungen/Beschläge, Schäden), Ergebnis mit Einordnung (Etikett passt zum
 Hersteller / Lizenz-Neuauflage / späterer Nachbau / im Stil von / nicht zu klären), Wert-Leiter (so wie es ist,
@@ -84,10 +96,9 @@ Sperre bei erhaltenswerter Originaloberfläche, Maße, Transport, bearbeitbarer 
 Quelle: `Apps/Moebelwert` auf Zweig `claude/project-thread-xg2ueg` (Commit b6825c7), Code in `Sources/Furniture/`,
 Texte mit Präfix `mw.`, Tests in `Tests/FurnitureTests.swift`. Übergabe: `Apps/Moebelwert/UEBERGABE_FUNDWERT.md` dort.
 
-Technik: Der Kern kennt je App nur ein Rezept. Der Bereich Möbel nutzt deshalb einen zweiten `CoreServices` mit
-`id = "furniture"` (`FurnitureRecipe.makeCore()`); Abos, Gratis-Zähler (Schlüsselbund) und Zustimmung sind geteilt.
-Bekannte Lücke: Die Anzeige „noch X gratis“ im Antik-Bereich aktualisiert sich erst nach einem Neustart.
-Wunsch an den Kern: Rezept-ID je Scan in `ScanFlowConfig`.
+Technik: Möbel laufen über dieselben Dienste wie alle Stücke und nennen dem Vermittler nur ihr eigenes Rezept
+(`ScanFlowConfig.recipeID = "furniture"`). Abo, Gratis-Zähler und Zustimmung sind dieselben, „noch X gratis“ stimmt sofort.
+Der eigene `FurnitureRecipe.makeCore()` bleibt nur für die Beispieldaten der Bildschirmfotos und Tests.
 
 ## Datenblatt (Messlatte 3.0): was das iPhone verlässt
 
@@ -108,18 +119,18 @@ den KI-Dienst (derzeit OpenAI). Der Vermittler speichert nichts.
 | `context.user_question` | nur bei „Frage zum Stück“ | die eingetippte Frage; dazu gespeichertes Foto und bis zu 3 Belegfotos | nein, beantwortet nur die Frage; die gespeicherte Einschätzung bleibt unverändert |
 | Bereich Möbel: Fotos (1 bis 4) und `context.photos` | jede Möbel-Einschätzung | Reihenfolge der Fotos als fester englischer Satz | nein |
 | Bereich Möbel: `context.skill` | jede Möbel-Einschätzung | Geschick (Standard „kann reinigen, ölen, leimen“) | nur für Arbeiten und Kosten, nicht für den Wert |
-| Bereich Möbel: `context.goal` | wenn im Fragebogen ein Ziel gewählt ist (derzeit fragt Fundwert es nicht, also nie) | behalten / verkaufen / herrichten als englischer Satz | nur für Rat und Arbeiten, nicht für Bestimmung und Wert |
+| Bereich Möbel: `context.goal` | wenn im Fragebogen ein Ziel gewählt ist (derzeit fragt Estimaro es nicht, also nie) | behalten / verkaufen / herrichten als englischer Satz | nur für Rat und Arbeiten, nicht für Bestimmung und Wert |
 | Bereich Möbel: `context.preferred_channels` | wenn im Fragebogen Verkaufswege gewählt sind (derzeit nie) | z. B. „kleinanzeigen, ebay“ | nur für die Reihenfolge der Verkaufswege |
 | Bereich Möbel: `context.description` | nur wenn eingetippt oder bei „Ich weiß mehr“ | eigene Angaben (Stempel, Hersteller) | ja, gewollt; Rezept wertet sie als Hinweis, nicht als Beleg |
 
 Von der KI zurück (22.12.2026, freiwillig): `rarity` (Seltenheit) und `damage_spots` (Ort sichtbarer Schäden im ersten Foto). Beides wird
 nur gezeigt, wenn es geliefert wurde. Das Freistellen des Stücks macht das iPhone selbst, dafür wird nichts gesendet.
 
-Nie gesendet: selbst nachgesehener Wert, Maße, Kaufpreis der Möbel, Notizen, gespeicherte Fragen und Antworten, Kaufpreis, Gutachten-Werte, Entscheidung, Sammlung, Belegfotos außer bei „Neu einschätzen“.
+Nie gesendet: Namen, Anteile, Wünsche und Zuteilung beim Aufteilen eines Nachlasses, selbst nachgesehener Wert, Maße, Kaufpreis der Möbel, Notizen, gespeicherte Fragen und Antworten, Kaufpreis, Gutachten-Werte, Entscheidung, Sammlung, Belegfotos außer bei „Neu einschätzen“.
 „Verkaufte Stücke ansehen“ öffnet eBay in der App (Safari-Ansicht) mit dem Suchbegriff der Einschätzung; eBay sieht
-dabei nur diesen Suchbegriff wie bei jeder Suche im Browser, Fundwert schickt eBay nichts weiter. „Ähnliche Bilder suchen“
+dabei nur diesen Suchbegriff wie bei jeder Suche im Browser, Estimaro schickt eBay nichts weiter. „Ähnliche Bilder suchen“
 öffnet ebenso die Google-Bildersuche mit demselben Suchbegriff als Text; das Foto wird dabei nicht gesendet.
-Bericht (PDF), Tabelle (CSV), Regale und Suche entstehen nur auf dem iPhone; weitergegeben wird nur, was der Besitzer selbst teilt.
+Aufteilung, Bericht (PDF), Tabelle (CSV), Regale und Suche entstehen nur auf dem iPhone; weitergegeben wird nur, was der Besitzer selbst teilt.
 Offen (Kern/Test-Strang): Prüfung am gebauten Stand, dass vor der Zustimmung und nach Ablehnung kein Aufruf erfolgt.
 
 ## Bedarfsblatt (Messlatte 3.0)

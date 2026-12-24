@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import PhotoCore
+import UserNotifications
 
 /// Ein Stück unter „Meine Möbel“: Entscheidung treffen, Rechnung anpassen, Maße eintragen, Anzeige fertig machen.
 struct PieceDetailView: View {
@@ -20,6 +21,8 @@ struct PieceDetailView: View {
     @State private var costInput = ""
     /// Text und Termin der Erinnerung nur, wenn iOS sie wirklich geplant hat.
     @State private var reminderSet = false
+    @State private var showAssign = false
+    @Query(sort: \Heir.createdAt) private var heirs: [Heir]
 
     private let answers = OnboardingStore.load()
     private var skill: Skill { Skill(answers: answers) }
@@ -54,6 +57,7 @@ struct PieceDetailView: View {
             costInput = piece.ownCost > 0 ? Money.plain(piece.ownCost) : ""
         }
         .onDisappear(perform: persist)
+        .task { await checkReminder() }
         .sheet(isPresented: $showListing) {
             if let analysis = piece.effectiveAnalysis { listingSheet(analysis) }
         }
@@ -64,8 +68,14 @@ struct PieceDetailView: View {
                 piece.soldPrice = SoldItems.parse(soldInput)
                 piece.soldAt = .now
                 piece.decision = .sold
-                Reminders.cancel(["listed-" + piece.id.uuidString])
-                reminderSet = false
+                cancelReminder()
+                persist()
+            }
+        }
+        .sheet(isPresented: $showAssign) {
+            AssignSheet(item: Teilung.item(piece), people: Teilung.people(heirs)) { heir, wishes in
+                piece.heirRaw = heir
+                piece.wishRaw = wishes.joined(separator: ",")
                 persist()
             }
         }
@@ -92,6 +102,12 @@ struct PieceDetailView: View {
                 VStack(spacing: 0) {
                     Rectangle().fill(Inv.line).frame(height: 1)
                     decisionRow
+                    if !heirs.isEmpty, piece.decision != .sold {
+                        Button { showAssign = true } label: {
+                            InvZeile(title: T("split.who.gets"), detail: heirs.first { $0.id.uuidString == piece.heirRaw }?.name ?? T("split.nobody"))
+                        }
+                        .buttonStyle(.plain)
+                    }
                     InvAbschnitt(title: T("detail.plan")) {
                         RoadmapView(steps: steps(analysis))
                         if reminderSet { StatusPunkt(text: T("mw.reminder.set"), color: Inv.good) }
@@ -115,13 +131,31 @@ struct PieceDetailView: View {
         Menu {
             ForEach([PieceDecision.keep, .refresh, .restore, .sell, .sold]) { option in
                 Button(option.title) {
-                    if option == .sold { soldInput = ""; showSold = true } else { piece.decision = option; persist() }
+                    if option == .sold { enterSold() } else { decide(option) }
                 }
             }
         } label: {
             InvZeile(title: T("mw.detail.decision"), detail: piece.decision.title)
         }
         .buttonStyle(.plain)
+    }
+
+    /// Ändern geht immer, auch nach „Verkauft“: Dann fallen Verkaufspreis und Verkaufsdatum weg. Die Erinnerung ans Inserat bleibt
+    /// nur, solange das Möbel verkauft werden soll.
+    private func decide(_ option: PieceDecision) {
+        Selling.decide(option, for: piece)
+        if option != .sell { cancelReminder() }
+        persist()
+    }
+
+    private func enterSold() {
+        soldInput = piece.soldPrice > 0 ? Money.plain(piece.soldPrice) : ""
+        showSold = true
+    }
+
+    private func cancelReminder() {
+        Reminders.cancel(["listed-" + piece.id.uuidString])
+        reminderSet = false
     }
 
     // MARK: Fahrplan je Entscheidung
@@ -155,14 +189,14 @@ struct PieceDetailView: View {
             return [
                 RoadmapStep(id: "measure", title: T("mw.step.measure"), detail: T("mw.step.measure.d"),
                             state: piece.hasMeasurements ? .done : .current),
-                RoadmapStep(id: "list", title: T("mw.step.list"), detail: T("mw.step.list.d", channel?.name ?? "Kleinanzeigen"),
+                RoadmapStep(id: "list", title: T("mw.step.list"), detail: T("mw.step.list.d", channel?.name ?? T("mw.channel.local")),
                             state: piece.listedAt != nil ? .done : piece.hasMeasurements ? .current : .upcoming,
-                            actionTitle: piece.listedAt == nil && channel?.sellLink() != nil ? T("mw.step.list.open") : nil,
+                            actionTitle: piece.listedAt != nil ? nil : channel?.sellLink() != nil ? T("mw.step.list.open") : T("mw.step.list.done"),
                             action: { listNow(channel) }),
                 RoadmapStep(id: "sold", title: T("mw.step.sold"), detail: T("mw.step.sold.d"),
                             state: piece.decision == .sold ? .done : piece.listedAt != nil ? .current : .upcoming,
                             actionTitle: piece.decision == .sold ? nil : T("mw.step.sold.action"),
-                            action: { showSold = true })
+                            action: enterSold)
             ]
         }
     }
@@ -177,12 +211,17 @@ struct PieceDetailView: View {
         let title = piece.title
         let id = "listed-" + piece.id.uuidString
         Task {
-            if await Reminders.requestPermission() {
-                reminderSet = true
-                await Reminders.scheduleOnce(id: id, afterDays: 10, title: T("mw.reminder.title"),
-                                             body: T("mw.reminder.body", title))
-            }
+            guard await Reminders.requestPermission() else { return }
+            await Reminders.scheduleOnce(id: id, afterDays: 10, title: T("mw.reminder.title"), body: T("mw.reminder.body", title))
+            // Erst nachsehen, ob iOS die Erinnerung wirklich geplant hat; dann steht der Satz dazu da.
+            await checkReminder()
         }
+    }
+
+    private func checkReminder() async {
+        let id = "listed-" + piece.id.uuidString
+        let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
+        reminderSet = pending.contains { $0.identifier == id }
     }
 
     // MARK: Eigene Angaben
@@ -194,9 +233,9 @@ struct PieceDetailView: View {
             field(T("mw.detail.own.maker"), text: $piece.ownMaker)
             field(T("mw.detail.own.era"), text: $piece.ownEra)
             field(T("mw.detail.own.note"), text: $piece.ownNote)
-            HStack {
+            Reihe(alignment: .center) {
                 Text(T("mw.detail.own.condition")).font(InvFont.text(17)).foregroundStyle(Inv.ink)
-                Spacer(minLength: 8)
+            } trailing: {
                 Picker(T("mw.detail.own.condition"), selection: $piece.ownCondition) {
                     Text(T("mw.detail.own.condition.ai", piece.analysis?.condition.title ?? "")).tag("")
                     ForEach(ConditionAdjust.grades, id: \.self) { grade in
@@ -224,13 +263,13 @@ struct PieceDetailView: View {
     }
 
     private func amount(_ label: String, text: Binding<String>, set: @escaping (String) -> Void) -> some View {
-        HStack {
+        Reihe(alignment: .center) {
             Text(label).font(InvFont.text(17)).foregroundStyle(Inv.ink).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
+        } trailing: {
             TextField("0", text: text)
                 .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                 .font(InvFont.text(17)).monospacedDigit()
-                .padding(.horizontal, 14).frame(width: 110).frame(minHeight: 44)
+                .padding(.horizontal, 14).frame(minWidth: 110, maxWidth: 160).frame(minHeight: 44)
                 .background(Inv.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .accessibilityLabel(label)
                 .onChange(of: text.wrappedValue) { _, new in set(new) }
@@ -239,7 +278,7 @@ struct PieceDetailView: View {
 
     private var measurements: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
+            KnopfPaar {
                 measureField(T("mw.measure.w"), value: $piece.width)
                 measureField(T("mw.measure.h"), value: $piece.height)
                 measureField(T("mw.measure.d"), value: $piece.depth)
@@ -291,7 +330,7 @@ struct PieceDetailView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if !piece.hasMeasurements { StatusPunkt(text: T("mw.detail.listing.measure"), color: Inv.warn) }
-                    HStack(spacing: 24) {
+                    KnopfPaar {
                         InvLink(title: editingListing ? T("mw.detail.listing.done") : T("mw.detail.listing.edit")) {
                             if !editingListing && piece.listingEdited.isEmpty { piece.listingEdited = generatedListing(analysis) }
                             if editingListing { persist() }

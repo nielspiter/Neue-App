@@ -28,6 +28,8 @@ struct CollectionView: View {
     private var shelves: [String] { Valuation.shelves(of: finds) }
     let onScan: () -> Void
     var onFurniture: () -> Void = {}
+    var onSplit: () -> Void = {}
+    @Query private var heirs: [Heir]
 
     private var totals: Valuation.Totals { Valuation.totals(of: finds) }
 
@@ -57,6 +59,10 @@ struct CollectionView: View {
                             case "furniture": furniture
                             default: timeline
                             }
+                            VStack(spacing: 0) {
+                                Rectangle().fill(Inv.line).frame(height: 1)
+                                Button(action: onSplit) { InvZeile(title: T("split.row")) }.buttonStyle(.plain)
+                            }
                             if mode != "furniture", !finds.isEmpty {
                                 Text(T("collection.total.hint")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -80,10 +86,12 @@ struct CollectionView: View {
                             Picker(T("sort.title"), selection: $sortRaw) {
                                 ForEach(Valuation.SortOrder.allCases) { Text($0.title).tag($0.rawValue) }
                             }
-                            ShareLink(item: Valuation.inventory(of: sortedFinds), subject: Text(T("inventory.subject"))) {
+                            ShareLink(item: Valuation.inventory(of: sortedFinds, furniture: pieces), subject: Text(T("inventory.subject"))) {
                                 Label(T("inventory.share"), systemImage: "list.bullet.rectangle.portrait")
                             }
-                            Button { exportPDF() } label: { Label(T("export.pdf.collection"), systemImage: "doc.richtext") }
+                            if !finds.isEmpty {
+                                Button { exportPDF() } label: { Label(T("export.pdf.collection"), systemImage: "doc.richtext") }
+                            }
                             Button { exportCSV() } label: { Label(T("export.csv"), systemImage: "tablecells") }
                             Button { makeBackup() } label: { Label(T("backup.make"), systemImage: "externaldrive.badge.plus") }
                         }
@@ -102,8 +110,8 @@ struct CollectionView: View {
                 if UserDefaults.standard.bool(forKey: "shotDetail"), shotFind == nil { shotFind = sortedFinds.first }
             }
             .sheet(item: $backupItem, onDismiss: Ablage.clear) { item in
-                BackupShareSheet(url: item.url, count: finds.count + pieces.count)
-                    .presentationDetents([.medium])
+                BackupShareSheet(url: item.url, count: item.count)
+                    .presentationDetents([.medium, .large])
             }
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
                 restoreBackup(result)
@@ -122,15 +130,19 @@ struct CollectionView: View {
             if mode == "furniture" {
                 let sum = Selling.summary(of: pieces)
                 if sum.high > 0 {
-                    WertZahl(estimate: PriceEstimate(low: sum.low, typical: sum.typical, high: sum.high,
-                                                     currency: pieces.first?.analysis?.currency ?? "EUR"), size: 48)
+                    WertZahl(estimate: PriceEstimate(low: sum.low, typical: sum.typical, high: sum.high, currency: sum.currency), size: 48)
+                    Text(T("furniture.total")).font(InvFont.text(17)).foregroundStyle(Inv.blue)
                 }
-                Text(T("furniture.total")).font(InvFont.text(17)).foregroundStyle(Inv.blue)
+                if sum.unclear > 0 { StatusPunkt(text: TZ("collection.unclear", sum.unclear, sum.unclear), color: Inv.warn) }
+                if sum.foreign > 0 { StatusPunkt(text: TZ("collection.foreign", sum.foreign, sum.foreign), color: Inv.warn) }
             } else {
                 if totals.count > 0 { WertZahl(estimate: totals.estimate, size: 48) }
                 Text(Valuation.countLine(pieces: finds.count, totals: totals)).font(InvFont.text(17)).foregroundStyle(Inv.blue)
                 if totals.unclearCount > 0 {
-                    StatusPunkt(text: T("collection.unclear", totals.unclearCount), color: Inv.warn)
+                    StatusPunkt(text: TZ("collection.unclear", totals.unclearCount, totals.unclearCount), color: Inv.warn)
+                }
+                if totals.foreignCount > 0 {
+                    StatusPunkt(text: TZ("collection.foreign", totals.foreignCount, totals.foreignCount), color: Inv.warn)
                 }
             }
         }
@@ -170,8 +182,11 @@ struct CollectionView: View {
 
     private func exportCSV() {
         do {
-            let url = try Ablage.file(T("export.pdf.collection.file") + ".csv")
-            try Valuation.csv(of: visibleFinds).write(to: url, atomically: true, encoding: .utf8)
+            // Im Bereich „Möbel“ die Tabelle der Möbel, sonst die der Stücke.
+            let furniture = mode == "furniture" || finds.isEmpty
+            let url = try Ablage.file(T("export.pdf.collection.file") + (furniture ? " " + T("collection.furniture") : "") + ".csv")
+            let table = furniture ? Selling.exportCSV(pieces) : Valuation.csv(of: visibleFinds)
+            try Valuation.csvFile(table).write(to: url, options: .atomic)
             exportItem = BackupItem(url: url)
         } catch {
             backupMessage = T("export.failed")
@@ -179,7 +194,13 @@ struct CollectionView: View {
     }
 
     private func makeBackup() {
-        do { backupItem = BackupItem(url: try Backup.write(sortedFinds, pieces: pieces)) } catch { backupMessage = T("backup.failed") }
+        do {
+            // Alle Stücke sichern, auch gemerkte Flohmarkt-Funde, die nicht in der Sammlung liegen.
+            let all = try context.fetch(FetchDescriptor<Find>())
+            backupItem = BackupItem(url: try Backup.write(all, pieces: pieces, heirs: heirs), count: all.count + pieces.count)
+        } catch {
+            backupMessage = T("backup.failed")
+        }
     }
 
     private func restoreBackup(_ result: Result<URL, Error>) {
@@ -192,7 +213,7 @@ struct CollectionView: View {
                 .union((try? context.fetch(FetchDescriptor<Piece>()))?.map(\.id) ?? [])
             let added = Backup.restore(file, existing: existing, into: context)
             try? context.save()
-            backupMessage = T("backup.restored", added)
+            backupMessage = added == 0 ? T("backup.restored.none") : TZ("backup.restored", added, added)
         } catch {
             backupMessage = T("backup.failed")
         }
@@ -263,19 +284,20 @@ struct BackupShareSheet: View {
     let count: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        ScrollView { VStack(alignment: .leading, spacing: 14) {
             Text(T("backup.ready")).font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("backup.ready.body", count)).font(InvFont.text(17)).foregroundStyle(Inv.ink)
+            Text(TZ("backup.ready.body", count, count)).font(InvFont.text(17)).foregroundStyle(Inv.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Text(T("backup.hint")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            ShareLink(item: url) { Text(T("backup.save")) }.buttonStyle(.primary)
         }
         .padding(Inv.edge)
         .padding(.top, 12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading) }
+        .safeAreaInset(edge: .bottom) {
+            KnopfLeiste { ShareLink(item: url) { Text(T("backup.save")) }.buttonStyle(.primary) }
+        }
         .background(Inv.paper.ignoresSafeArea())
     }
 }
@@ -283,6 +305,8 @@ struct BackupShareSheet: View {
 /// Fertige Sicherungsdatei (für `.sheet(item:)`).
 struct BackupItem: Identifiable {
     let url: URL
+    /// Zahl der Stücke in der Sicherung.
+    var count = 0
     var id: String { url.path }
 }
 
@@ -357,7 +381,7 @@ struct FleaMarketView: View {
     }
 
     /// Zeichen der Währung, in der auch geschätzt wird (Land des iPhones).
-    static var currencySymbol: String { Locale.current.currencySymbol ?? "€" }
+    static var currencySymbol: String { Markt.symbol() }
 }
 
 /// Flohmarkt-Fund mit Urteil zum verlangten Preis: Name, Punkt mit Satz, rechts der Preis.
@@ -365,29 +389,19 @@ struct FleaRow: View {
     let find: Find
 
     var body: some View {
-        HStack(spacing: 14) {
-            FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox", size: 64)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(find.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
-                    .lineLimit(2).multilineTextAlignment(.leading)
-                if let call = Valuation.priceCall(for: find) {
-                    StatusPunkt(text: T("flea.status.\(call.rawValue)"), color: call.color)
-                        .multilineTextAlignment(.leading)
-                }
+        StueckZeile(photo: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox") {
+            Text(find.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
+                .lineLimit(3).multilineTextAlignment(.leading)
+            if let call = Valuation.priceCall(for: find) {
+                StatusPunkt(text: T("flea.status.\(call.rawValue)"), color: call.color)
+                    .multilineTextAlignment(.leading)
             }
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 3) {
-                Text(Money.format(find.paidPrice > 0 ? find.paidPrice : find.askingPrice, currency: currency))
-                    .font(InvFont.text(17)).foregroundStyle(Inv.ink).monospacedDigit()
-                Text(find.paidPrice > 0 ? T("flea.row.bought") : T("flea.row.skipped"))
-                    .font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
-            }
-            .layoutPriority(1)
+        } ende: { _ in
+            Text(Money.format(find.paidPrice > 0 ? find.paidPrice : find.askingPrice, currency: currency))
+                .font(InvFont.text(17)).foregroundStyle(Inv.ink).monospacedDigit()
+            Text(find.paidPrice > 0 ? T("flea.row.bought") : T("flea.row.skipped"))
+                .font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
         }
-        .padding(.vertical, 12)
-        .contentShape(Rectangle())
-        .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
-        .accessibilityElement(children: .combine)
     }
 
     private var currency: String { find.analysis?.value.normalized.currency ?? "EUR" }

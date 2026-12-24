@@ -1,4 +1,6 @@
-# Fundwert: Store-Paket (Entwurf, Stand 4.12.2026)
+# Estimaro (früher Fundwert): Store-Paket (Entwurf, Stand 4.12.2026)
+
+**Die Texte hier sind abgelöst durch `STORE_8.md` (Name Estimaro, 8 Sprachen).** Gültig bleiben die Regeln und die offenen Punkte.
 
 Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
 Grundlage: App-Stand auf `claude/project-thread-cyklnn` (Runde 7, 4.12.2026), Konkurrenz-Erfassung

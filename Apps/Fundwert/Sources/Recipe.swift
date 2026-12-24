@@ -36,8 +36,15 @@ enum AppRecipe {
     /// Dienste der App in der gezeigten Sprache. Nach einem Sprachwechsel neu erzeugen: Die Texte stecken darin.
     @MainActor
     static func makeCore() -> CoreServices {
+        applyLanguage()
         let demo = FundLanguage.resource("DemoFind", "json").flatMap { try? Data(contentsOf: $0) }
         return CoreServices(config: config, paywall: paywall, demoResult: demo)
+    }
+
+    /// Kern-Texte, Datum und Sprache der KI-Antworten folgen sofort der gezeigten Sprache. Immer die gezeigte Sprache setzen,
+    /// auch bei „Wie das iPhone“: Ist das iPhone z. B. auf Schwedisch, zeigt die App Englisch, und die KI soll dann auch Englisch antworten.
+    static func applyLanguage() {
+        CoreText.apply(language: FundLanguage.effective, overrides: config.texts)
     }
 
     /// Eigene Wortlaute für Texte des Kerns.

@@ -17,6 +17,7 @@ struct AskSheet: View {
 
     @State private var question: String
     @State private var isWorking = false
+    @State private var showPaywall = false
     @State private var errorText: String?
     @FocusState private var focused: Bool
 
@@ -59,6 +60,12 @@ struct AskSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() }.disabled(isWorking) }
             }
             .interactiveDismissDisabled(isWorking)
+            // Hier im Blatt zeigen: Aus dem Ergebnis heraus läge die Bezahlseite der App sonst unsichtbar hinter dem Ergebnis.
+            .fullScreenCover(isPresented: $showPaywall) {
+                PaywallView(content: core.paywall) { showPaywall = false }
+                    .environment(\.theme, core.config.theme)
+                    .environment(core)
+            }
         }
     }
 
@@ -87,8 +94,7 @@ struct AskSheet: View {
 
     private func send() async {
         guard core.gate.canScan else {
-            dismiss()
-            core.isPaywallPresented = true
+            showPaywall = true
             return
         }
         if let message = FairUse.blockedMessage(core) {
@@ -159,7 +165,7 @@ struct FlowChips: View {
                         .multilineTextAlignment(.leading)
                         .padding(.horizontal, 16).padding(.vertical, 10)
                         .frame(minHeight: 44)
-                        .background(Inv.card, in: Capsule())
+                        .background(Inv.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 .buttonStyle(.plain)
             }

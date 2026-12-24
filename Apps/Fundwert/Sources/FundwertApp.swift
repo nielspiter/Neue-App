@@ -36,6 +36,6 @@ struct FundwertApp: App {
                 Task { await purchases.refreshEntitlements() }
             }
         }
-        .modelContainer(for: [Find.self, Piece.self])
+        .modelContainer(for: [Find.self, Piece.self, Heir.self])
     }
 }

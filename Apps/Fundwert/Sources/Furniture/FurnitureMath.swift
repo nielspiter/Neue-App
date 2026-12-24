@@ -141,16 +141,29 @@ struct SaleChannel: Identifiable {
     let searchTemplate: String?
     let sellURL: URL?
 
-    var name: String { id == "kleinanzeigen" ? "Kleinanzeigen" : id == "ebay" ? "eBay" : T("mw.channel.\(id)") }
+    var name: String { name(region: AppLanguage.region) }
+
+    /// „Kleinanzeigen“ gibt es als Marktplatz nur in Deutschland; anderswo heißt der Weg „Kleinanzeigen am Ort“, ohne Verweis.
+    func name(region: String) -> String {
+        switch id {
+        case "ebay": return "eBay"
+        case "kleinanzeigen": return Self.hasKleinanzeigen(region) ? "Kleinanzeigen" : T("mw.channel.local")
+        default: return T("mw.channel.\(id)")
+        }
+    }
+
+    private static func hasKleinanzeigen(_ region: String) -> Bool { region.uppercased() == "DE" }
 
     func payout(_ price: Double) -> Double { max(0, price * (1 - fee)) }
 
     /// Verkaufsseite; bei eBay die des Landes, in dem der Nutzer ist.
     func sellLink(region: String = AppLanguage.region) -> URL? {
-        id == "ebay" ? URL(string: "https://\(SoldItems.host(region: region))/sl/sell") : sellURL
+        if id == "kleinanzeigen", !Self.hasKleinanzeigen(region) { return nil }
+        return id == "ebay" ? URL(string: "https://\(SoldItems.host(region: region))/sl/sell") : sellURL
     }
 
     func searchURL(for query: String, region: String = AppLanguage.region) -> URL? {
+        if id == "kleinanzeigen", !Self.hasKleinanzeigen(region) { return nil }
         guard let template = searchTemplate?.replacingOccurrences(of: "www.ebay.de", with: SoldItems.host(region: region)), !query.isEmpty else { return nil }
         let dashed = query.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).joined(separator: "-")
         let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query
@@ -222,15 +235,15 @@ enum Selling {
     static func exportCSV(_ pieces: [Piece]) -> String {
         var lines = [T("mw.export.header")]
         for piece in pieces {
-            guard let analysis = piece.analysis else { continue }
+            guard let analysis = piece.effectiveAnalysis else { continue }
             let v = analysis.value.asIs.normalized
             let aiMaker = [analysis.piece.designer, analysis.piece.maker].first(where: { !$0.isEmpty }) ?? ""
             let maker = piece.ownMaker.isEmpty ? aiMaker : piece.ownMaker
             let era = piece.ownEra.isEmpty ? analysis.piece.era : piece.ownEra
-            let row = [piece.title, maker, era, T("mw.attribution.\(analysis.attribution)"), v.low.whole, v.typical.whole, v.high.whole,
+            let row = [piece.title, maker, era, T("mw.attribution.\(analysis.attribution)"), Money.plain(v.low), Money.plain(v.typical), Money.plain(v.high),
                        v.currency, piece.decision.title, piece.measurements.isComplete ? piece.measurements.line : "",
-                       piece.purchasePrice > 0 ? piece.purchasePrice.whole : "",
-                       piece.purchaseDate.map { $0.formatted(date: .numeric, time: .omitted) } ?? "",
+                       piece.purchasePrice > 0 ? Money.plain(piece.purchasePrice) : "",
+                       piece.purchaseDate.map(Datum.kurz) ?? "",
                        // Messlatte Nr. 37: Sicherheit von Wert und Einordnung wandert mit in den Export.
                        FurnitureCertainty.title(analysis.valueConfidence, photoCount: piece.photoCount),
                        FurnitureCertainty.title(analysis.attributionConfidence, photoCount: piece.photoCount)]
@@ -250,10 +263,38 @@ enum Selling {
         var earned = 0.0
         /// Stücke mit unklarem Wert: nicht in der Summe (wie bei den Fundstücken, Messlatte Nr. 37).
         var unclear = 0
+        /// In anderer Währung geschätzt: nicht in der Summe.
+        var foreign = 0
+        var currency = "EUR"
+    }
+
+    private static func isUnclear(_ piece: Piece) -> Bool {
+        FurnitureCertainty.level(piece.analysis?.valueConfidence ?? "low", photoCount: piece.photoCount) == "low"
+    }
+
+    /// Entscheidung setzen oder ändern: Was nur zu einem Verkauf gehört, fällt weg, wenn nicht mehr verkauft wird.
+    static func decide(_ option: PieceDecision, for piece: Piece) {
+        piece.decision = option
+        if option != .sold {
+            piece.soldPrice = 0
+            piece.soldAt = nil
+        }
+        if option != .sell && option != .sold { piece.listedAt = nil }
+    }
+
+    /// Wert eines Möbels in einer Zeile, für Listen zum Teilen.
+    static func valueLine(for piece: Piece) -> String {
+        guard let analysis = piece.effectiveAnalysis else { return T("export.value.none") }
+        let range = analysis.value.asIs.normalized
+        if piece.decision == .sold {
+            return piece.soldPrice > 0 ? T("piece.sold.for", Money.format(piece.soldPrice, currency: range.currency)) : T("mw.decision.sold")
+        }
+        return isUnclear(piece) ? T("export.value.unclear", Money.range(range)) : T("inventory.estimated", Money.range(range))
     }
 
     static func summary(of pieces: [Piece]) -> Summary {
         var s = Summary()
+        s.currency = Valuation.mainCurrency(pieces.filter { $0.decision != .sold && !isUnclear($0) }.compactMap { $0.analysis?.currency })
         for piece in pieces {
             s.count += 1
             switch piece.decision {
@@ -265,12 +306,16 @@ enum Selling {
                 continue
             default: break
             }
-            if let analysis = piece.analysis,
-               FurnitureCertainty.level(analysis.valueConfidence, photoCount: piece.photoCount) == "low" {
+            if isUnclear(piece) {
                 s.unclear += 1
                 continue
             }
-            if let v = piece.analysis?.value.asIs.normalized {
+            // Mit dem selbst gewählten Zustand, wie in der Liste und im Stück.
+            if let v = piece.effectiveAnalysis?.value.asIs.normalized {
+                guard v.currency == s.currency else {
+                    s.foreign += 1
+                    continue
+                }
                 s.low += v.low
                 s.typical += v.typical
                 s.high += v.high

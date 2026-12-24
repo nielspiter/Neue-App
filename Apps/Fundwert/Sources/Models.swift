@@ -313,6 +313,10 @@ final class Find {
     var ownerFacts: String = ""
     /// Fragen des Besitzers zu diesem Stück mit den Antworten (JSON, nur auf dem Gerät).
     var questionsData: Data?
+    /// Nachlass aufteilen: wer das Stück bekommt (Kennung der Person, leer = noch offen).
+    var heirRaw: String = ""
+    /// Nachlass aufteilen: wer sich das Stück wünscht (Kennungen, mit Komma getrennt).
+    var wishRaw: String = ""
 
     init(analysis: AntiqueAnalysis, photo: Data?, askingPrice: Double = 0) {
         self.title = analysis.object.title
@@ -348,16 +352,24 @@ final class Find {
 
     var isFleaFind: Bool { askingPrice > 0 }
 
-    /// Neue Einschätzung übernehmen: Titel und Ergebnis ersetzen, abgehakte Merkmale und Belegfotos behalten,
-    /// soweit die neue Checkliste sie noch enthält.
     var questions: [PieceQuestion] {
         get { questionsData.flatMap { try? JSONDecoder().decode([PieceQuestion].self, from: $0) } ?? [] }
         set { questionsData = try? JSONEncoder().encode(newValue) }
     }
 
+    /// Belegfotos zu Merkmalen, die die jetzige Checkliste nicht mehr nennt. Sie bleiben sichtbar und lassen sich einzeln entfernen.
+    var looseEvidence: [String] {
+        let ids = Set(analysis?.checklist.map(\.id) ?? [])
+        return evidence.keys.filter { !ids.contains($0) }.sorted()
+    }
+
+    /// Neue Einschätzung übernehmen: Ergebnis ersetzen; einen selbst vergebenen Namen, abgehakte Merkmale (soweit noch auf der Liste)
+    /// und alle Belegfotos behalten. Die Rückmeldung galt der alten Spanne und fällt weg.
     func apply(_ newAnalysis: AntiqueAnalysis) {
+        let renamed = analysis.map { $0.object.title != title } ?? false
         analysisData = try? JSONEncoder().encode(newAnalysis)
-        title = newAnalysis.object.title
+        if !renamed { title = newAnalysis.object.title }
+        valueFeedback = ""
         let ids = Set(newAnalysis.checklist.map(\.id))
         checked = checked.intersection(ids)
     }

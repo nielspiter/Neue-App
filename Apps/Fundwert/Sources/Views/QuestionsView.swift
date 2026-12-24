@@ -78,7 +78,7 @@ struct QuestionsView: View {
             HStack(spacing: 14) {
                 FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox", size: 64)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(find.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).lineLimit(2)
+                    Text(find.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).lineLimit(3)
                     if collection.count > 1 {
                         InvLink(title: T("inv.ask.other")) { choosing = true }
                     }
@@ -104,8 +104,9 @@ struct QuestionsView: View {
             FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox", size: 52)
             VStack(alignment: .leading, spacing: 3) {
                 Text(find.questions.last?.question ?? "").font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
+                    .lineLimit(3).multilineTextAlignment(.leading)
+                Text(find.title).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                     .lineLimit(2).multilineTextAlignment(.leading)
-                Text(find.title).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue).lineLimit(1)
             }
             Spacer(minLength: 4)
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Inv.blue).accessibilityHidden(true)

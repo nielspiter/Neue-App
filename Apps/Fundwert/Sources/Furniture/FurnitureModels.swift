@@ -232,6 +232,9 @@ final class Piece {
     /// Für die eigenen Unterlagen (z. B. Versicherung): Kaufpreis und Kaufdatum.
     var purchasePrice: Double = 0
     var purchaseDate: Date?
+    /// Nachlass aufteilen: wer das Möbel bekommt und wer es sich wünscht (wie bei `Find`).
+    var heirRaw: String = ""
+    var wishRaw: String = ""
 
     init(analysis: FurnitureAppraisal, photo: Data?, photoCount: Int) {
         self.title = analysis.piece.title

@@ -21,18 +21,20 @@ struct RootView: View {
     @State private var fairUseMessage: String?
     /// Flohmarkt-Preis prüfen: Werkzeug auf Start (Leitbild: Werkzeugkasten), als eigenes Blatt.
     @State private var showFlea = false
+    /// Nachlass aufteilen: eigenes Blatt, ohne KI.
+    @State private var showSplit = false
 
     var body: some View {
         TabShell(
             tabs: [
                 ShellTab(id: "discover", title: T("tab.start"), systemImage: "house") {
-                    DiscoverView(onScan: startScan, onFlea: { showFlea = true }, onCollection: { tab = "collection" }, onFurniture: { startFurniture() }, onMark: startMark)
+                    DiscoverView(onScan: startScan, onFlea: { showFlea = true }, onCollection: { tab = "collection" }, onFurniture: { startFurniture() }, onMark: startMark, onSplit: { showSplit = true })
                 },
                 ShellTab(id: "questions", title: T("tab.questions"), systemImage: "bubble.left.and.text.bubble.right") {
                     QuestionsView(onScan: startScan)
                 },
                 ShellTab(id: "collection", title: T("tab.collection"), systemImage: "building.columns") {
-                    CollectionView(onScan: startScan, onFurniture: { startFurniture() })
+                    CollectionView(onScan: startScan, onFurniture: { startFurniture() }, onSplit: { showSplit = true })
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
                     ProfileScreen()
@@ -46,11 +48,19 @@ struct RootView: View {
         )
         .sheet(isPresented: $showFlea) {
             FleaMarketView(onCheck: { price in
-                guard allowsAI() else { return }
-                askingPrice = price
                 showFlea = false
-                // Erst das Blatt schließen, dann die Kamera öffnen (zwei Blätter gleichzeitig gehen nicht).
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { showScan = true }
+                // Erst das Blatt schließen, dann die Kamera oder den Hinweis zur Grenze zeigen (zwei Blätter gleichzeitig gehen nicht).
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                    guard allowsAI() else { return }
+                    askingPrice = price
+                    showScan = true
+                }
+            })
+        }
+        .sheet(isPresented: $showSplit) {
+            TeilungView(onScan: {
+                // Erst das Blatt schließen, dann die Kamera öffnen.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { startScan() }
             })
         }
         .badgeCelebration(store: badges)
@@ -61,11 +71,12 @@ struct RootView: View {
         }
         .onAppear {
             if let start = ScreenshotSupport.startTab {
-                if start == "flea" { showFlea = true } else { tab = start }
+                if start == "flea" { showFlea = true } else if start == "split" { showSplit = true } else { tab = start }
             }
             ScreenshotSupport.resetSeedIfLanguageChanged(context: context)
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             ScreenshotSupport.seedPieces(context: context)
+            ScreenshotSupport.seedHeirs(context: context)
         }
         .fullScreenCover(isPresented: $showScan, onDismiss: { askingPrice = 0; markLookup = false }) {
             ScanFlowView<AntiqueAnalysis, FindResultView>(
@@ -117,7 +128,9 @@ struct RootView: View {
                 .environment(furnitureRequest)
             }
         }
-        .reviewPrompt(core: core, isBusy: showScan || showFurniture)
+        // Knöpfe und Systemteile wachsen bis zu einer Größe, bei der lange Wörter noch in eine Zeile passen.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .reviewPrompt(core: core, isBusy: showScan || showFurniture || showFlea || showSplit)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
@@ -134,13 +147,11 @@ struct RootView: View {
             core.isPaywallPresented = true
             return
         }
-        let service = FurnitureRecipe.makeCore()
-        furnitureCore = service
+        // Derselbe Dienst wie für Fundstücke (das Rezept steht in `scanConfig`), damit Abo und Gratis-Zähler überall sofort stimmen.
+        // Nur für Beispiel-Ergebnisse braucht der Bereich einen eigenen, weil dort das Möbel-Beispiel drinsteckt.
+        furnitureCore = core.analysis.isDemo ? FurnitureRecipe.makeCore() : core
         furnitureRequest.knownFacts = knownFacts
-        Task {
-            await service.purchases.refreshEntitlements()
-            showFurniture = true
-        }
+        showFurniture = true
     }
 
     /// Faire Grenze im Abo: bei Erreichen ein ruhiger Satz statt Kamera, kein Kaufhinweis.
@@ -203,6 +214,7 @@ enum ScreenshotSupport {
         guard (defaults.string(forKey: key) ?? "-") != wanted else { return }
         try? context.delete(model: Find.self)
         try? context.delete(model: Piece.self)
+        try? context.delete(model: Heir.self)
         try? context.save()
         defaults.set(wanted, forKey: key)
     }
@@ -220,6 +232,27 @@ enum ScreenshotSupport {
         second.decision = .refresh
         second.createdAt = Calendar.current.date(byAdding: .day, value: -4, to: .now) ?? .now
         context.insert(second)
+        try? context.save()
+    }
+
+    /// Drei erfundene Personen für das Bildschirmfoto „Aufteilen“ (`-shotSplit YES`), mit Wünschen und einer ersten Zuteilung.
+    static func seedHeirs(context: ModelContext) {
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: "seedDemo"), defaults.bool(forKey: "shotSplit"),
+              ((try? context.fetchCount(FetchDescriptor<Heir>())) ?? 0) == 0 else { return }
+        let names = ["Anna", "Jonas", "Marie"]
+        var people: [Heir] = []
+        for (index, name) in names.enumerated() {
+            let heir = Heir(name: name)
+            heir.createdAt = Date(timeIntervalSinceReferenceDate: Double(index))
+            context.insert(heir)
+            people.append(heir)
+        }
+        let finds = (try? context.fetch(FetchDescriptor<Find>(sortBy: [SortDescriptor(\Find.createdAt, order: .reverse)]))) ?? []
+        for (index, find) in finds.enumerated() where index < people.count {
+            find.wishRaw = people[index].id.uuidString
+            if index < 2 { find.heirRaw = people[index].id.uuidString }
+        }
         try? context.save()
     }
 

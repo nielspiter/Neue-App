@@ -18,6 +18,8 @@
 6-frage -shotStage 2 -seedDemo YES -startTab collection -shotDetail YES -shotAsk YES
 6-anfrage -shotStage 2 -seedDemo YES -startTab collection -shotDetail YES -shotInquiry YES
 6-leitfaeden -shotStage 2 -seedDemo YES -startTab questions -shotGuides YES
+6-aufteilen-leer -shotStage 2 -seedDemo YES -startTab split
+6-aufteilen -shotStage 2 -seedDemo YES -startTab split -shotSplit YES
 6-profil -shotStage 2 -seedDemo YES -startTab profile
 6-profil-unten -shotStage 2 -seedDemo YES -startTab profile -shotBottom YES
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
@@ -52,6 +54,32 @@ dark
 8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotCondition damaged
 8-flohmarkt-urteil-dunkel -shotStage 2 -seedDemo YES -shotScan YES -fleaShot YES
 8-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+8-aufteilen-dunkel -shotStage 2 -seedDemo YES -startTab split -shotSplit YES
+8-stueck-dunkel -shotStage 2 -seedDemo YES -startTab collection -shotDetail YES
+8-moebelstueck-dunkel -shotStage 2 -seedDemo YES -startTab collection -fundwert.collectionMode furniture -shotPiece YES
+8-fragen-dunkel -shotStage 2 -seedDemo YES -startTab questions
+8-profil-dunkel -shotStage 2 -seedDemo YES -startTab profile
 light
 7-bezahlseite-franz -shotStage 2 -seedDemo YES -showPaywall YES -fundwert.language fr
 3-start-leer -shotStage 2 -seedDemo YES -shotEmpty YES -startTab discover
+# Größte Schrift: Wörter dürfen nicht mitten im Wort umbrechen, Knöpfe müssen ganz lesbar sein.
+G-begruessung-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-start-gross -shotStage 2 -seedDemo YES -startTab discover -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-flohmarkt-urteil-gross -shotStage 2 -seedDemo YES -shotScan YES -fleaShot YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-sammlung-gross -shotStage 2 -seedDemo YES -startTab collection -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-stueck-gross -shotStage 2 -seedDemo YES -startTab collection -shotDetail YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-moebelstueck-gross -shotStage 2 -seedDemo YES -startTab collection -fundwert.collectionMode furniture -shotPiece YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-aufteilen-gross -shotStage 2 -seedDemo YES -startTab split -shotSplit YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-profil-gross -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Zwei Fremdsprachen auf den wichtigen Seiten (Französisch und Polnisch: lange Wörter, Sonderzeichen, Einzahl/Mehrzahl).
+F-fr-begruessung -shotStage 0 -fundwert.language fr
+F-fr-flohmarkt-urteil -shotStage 2 -seedDemo YES -shotScan YES -fleaShot YES -fundwert.language fr
+F-fr-stueck -shotStage 2 -seedDemo YES -startTab collection -shotDetail YES -fundwert.language fr
+F-fr-aufteilen -shotStage 2 -seedDemo YES -startTab split -shotSplit YES -fundwert.language fr
+F-fr-profil -shotStage 2 -seedDemo YES -startTab profile -fundwert.language fr
+F-pl-begruessung -shotStage 0 -fundwert.language pl
+F-pl-flohmarkt-urteil -shotStage 2 -seedDemo YES -shotScan YES -fleaShot YES -fundwert.language pl
+F-pl-stueck -shotStage 2 -seedDemo YES -startTab collection -shotDetail YES -fundwert.language pl
+F-pl-aufteilen -shotStage 2 -seedDemo YES -startTab split -shotSplit YES -fundwert.language pl
+F-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -fundwert.language pl

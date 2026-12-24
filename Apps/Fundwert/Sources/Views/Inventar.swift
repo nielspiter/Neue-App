@@ -54,7 +54,9 @@ enum InvFont {
         case .caption2: ui = .caption2
         default: ui = .body
         }
-        return UIFontMetrics(forTextStyle: ui).scaledValue(for: size)
+        // Obergrenze je Größe: Text wächst bis gut auf das Doppelte, Titel weniger. Sonst brechen lange Wörter mitten im Wort um.
+        let limit: CGFloat = size >= 30 ? 1.35 : size >= 20 ? 1.7 : 2.2
+        return min(UIFontMetrics(forTextStyle: ui).scaledValue(for: size), size * limit)
     }
 
     static func head(_ size: CGFloat, relativeTo style: Font.TextStyle = .title2) -> Font {
@@ -146,6 +148,7 @@ struct WertVitrine: View {
 /// Preis, Skala mit Band und Regler mit festen Rasten (`WertVitrine` für Fundstücke, Möbel mit den drei Wegen).
 struct Vitrine: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     let value: PriceEstimate
     let maxValue: Double
     /// Kleines Wort neben dem Preis; `nil` = Preis nicht zeigen.
@@ -160,17 +163,27 @@ struct Vitrine: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let note {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    WertZahl(estimate: value, size: 48)
-                    Text(note).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
-                        .lineLimit(1).fixedSize()
-                    Spacer(minLength: 0)
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 2) {
+                        WertZahl(estimate: value, size: 48)
+                        noteText(note)
+                    }
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        WertZahl(estimate: value, size: 48)
+                        noteText(note).lineLimit(1).fixedSize()
+                        Spacer(minLength: 0)
+                    }
                 }
             }
             skala
             if stages.count > 1 { regler }
         }
         .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.88), value: selection)
+    }
+
+    private func noteText(_ text: String) -> some View {
+        Text(text).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
     }
 
     private var skala: some View {
@@ -226,31 +239,44 @@ struct Vitrine: View {
 
     private var regler: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline) {
+            Reihe {
                 Text(label).font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.ink)
-                Spacer(minLength: 8)
+            } trailing: {
                 Text(hint).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
-                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Slider(value: position, in: 0...Double(stages.count - 1), step: 1)
                 .tint(Inv.stamp)
                 .accessibilityLabel(label)
                 .accessibilityValue((stages.first { $0.id == selection }?.title ?? "") + ", " + Money.range(value))
-            HStack(alignment: .top, spacing: 4) {
-                ForEach(stages.indices, id: \.self) { index in
-                    let item = stages[index]
-                    Button { select(index) } label: {
-                        Text(item.title)
-                            .font(InvFont.text(15, relativeTo: .subheadline, weight: item.id == selection ? .semibold : .regular))
-                            .foregroundStyle(item.id == selection ? Inv.ink : Inv.blue)
-                            .lineLimit(1).minimumScaleFactor(0.8)
-                            .frame(maxWidth: .infinity, alignment: index == 0 ? .leading : index == stages.count - 1 ? .trailing : .center)
-                    }
-                    .buttonStyle(.plain)
+            // Sehr große Schrift: Drei Wörter passen nicht nebeneinander, dann steht nur die gewählte Raste da.
+            // VoiceOver bedient den Regler selbst.
+            Group {
+                if typeSize.isAccessibilitySize {
+                    Text(stages.first { $0.id == selection }?.title ?? "")
+                        .font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.ink)
+                } else {
+                    rasten
                 }
             }
-            // VoiceOver bedient den Regler selbst.
             .accessibilityHidden(true)
+        }
+    }
+
+    private var rasten: some View {
+        HStack(alignment: .top, spacing: 4) {
+            ForEach(stages.indices, id: \.self) { index in
+                let item = stages[index]
+                Button { select(index) } label: {
+                    Text(item.title)
+                        .font(InvFont.text(15, relativeTo: .subheadline, weight: item.id == selection ? .semibold : .regular))
+                        .foregroundStyle(item.id == selection ? Inv.ink : Inv.blue)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity, minHeight: 32, alignment: index == 0 ? .leading : index == stages.count - 1 ? .trailing : .center)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 
@@ -267,12 +293,60 @@ struct Vitrine: View {
     }
 }
 
+/// Zwei Teile nebeneinander; bei sehr großer Schrift untereinander, damit nichts gequetscht oder abgeschnitten wird.
+struct Reihe<Leading: View, Trailing: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var alignment: VerticalAlignment = .firstTextBaseline
+    var spacing: CGFloat = 12
+    @ViewBuilder let leading: () -> Leading
+    @ViewBuilder let trailing: () -> Trailing
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 6) {
+                leading()
+                trailing()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(alignment: alignment, spacing: spacing) {
+                leading()
+                Spacer(minLength: 8)
+                trailing()
+            }
+        }
+    }
+}
+
+/// Knöpfe nebeneinander; bei sehr großer Schrift untereinander.
+struct KnopfPaar<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 10) { content() }
+        } else {
+            HStack(spacing: 12) { content() }
+        }
+    }
+}
+
 /// Waagrechte Auswahl als Text, gewählter Punkt in Schwarz mit blauem Strich.
 struct RegisterTabs: View {
     @Binding var selection: String
     let tabs: [(id: String, title: String)]
 
     var body: some View {
+        // Passt die Reihe nicht (große Schrift, lange Wörter), lässt sie sich schieben statt zu schrumpfen.
+        ViewThatFits(in: .horizontal) {
+            reihe
+            ScrollView(.horizontal, showsIndicators: false) { reihe }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var reihe: some View {
         HStack(spacing: 24) {
             ForEach(tabs.indices, id: \.self) { index in
                 let tab = tabs[index]
@@ -280,7 +354,7 @@ struct RegisterTabs: View {
                 Button { selection = tab.id } label: {
                     Text(tab.title)
                         .font(InvFont.text(17, weight: selected ? .semibold : .regular))
-                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .lineLimit(1).fixedSize()
                         .foregroundStyle(selected ? Inv.ink : Inv.blue)
                         .frame(minHeight: 44)
                         .overlay(alignment: .bottom) {
@@ -291,7 +365,6 @@ struct RegisterTabs: View {
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
             }
-            Spacer(minLength: 0)
         }
     }
 }
@@ -304,12 +377,14 @@ struct InvZeile: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(title).font(InvFont.text(17)).foregroundStyle(Inv.ink)
-                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            if !detail.isEmpty {
-                Text(detail).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
-                    .lineLimit(1)
+            Reihe(alignment: .center) {
+                Text(title).font(InvFont.text(17)).foregroundStyle(Inv.ink)
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            } trailing: {
+                if !detail.isEmpty {
+                    Text(detail).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                        .lineLimit(2).multilineTextAlignment(.leading)
+                }
             }
             if showsChevron {
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Inv.blue)
@@ -337,11 +412,14 @@ struct InvFach<Content: View>: View {
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { open.toggle() }
             } label: {
                 HStack(spacing: 12) {
-                    Text(title).font(InvFont.text(17, weight: open ? .semibold : .regular)).foregroundStyle(Inv.ink)
-                        .multilineTextAlignment(.leading)
-                    Spacer(minLength: 8)
-                    if !detail.isEmpty {
-                        Text(detail).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue).lineLimit(1)
+                    Reihe(alignment: .center) {
+                        Text(title).font(InvFont.text(17, weight: open ? .semibold : .regular)).foregroundStyle(Inv.ink)
+                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    } trailing: {
+                        if !detail.isEmpty {
+                            Text(detail).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                                .lineLimit(2).multilineTextAlignment(.leading)
+                        }
                     }
                     Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Inv.blue)
                         .rotationEffect(.degrees(open ? 180 : 0))

@@ -11,6 +11,7 @@ struct DiscoverView: View {
     let onCollection: () -> Void
     var onFurniture: () -> Void = {}
     var onMark: () -> Void = {}
+    var onSplit: () -> Void = {}
 
     private var collection: [Find] { finds.filter(\.inCollection) }
     private var totals: Valuation.Totals { Valuation.totals(of: finds) }
@@ -23,9 +24,9 @@ struct DiscoverView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Button(T("inv.start.capture"), action: onScan).buttonStyle(.primary)
                         if !core.purchases.hasAccess {
-                            Text(T("home.free.line", core.gate.freeScansLeft))
+                            Text(TZ("home.free.line", core.gate.freeScansLeft, core.gate.freeScansLeft))
                                 .font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
-                                .frame(maxWidth: .infinity)
+                                .multilineTextAlignment(.center).frame(maxWidth: .infinity)
                         }
                     }
                     VStack(spacing: 0) {
@@ -33,6 +34,7 @@ struct DiscoverView: View {
                         tool(T("inv.start.flea"), onFlea)
                         tool(T("collection.furniture"), onFurniture)
                         tool(T("home.mode.mark"), onMark)
+                        tool(T("split.row"), onSplit)
                     }
                 }
                 .padding(.horizontal, Inv.edge)

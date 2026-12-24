@@ -46,30 +46,24 @@ struct PieceRow: View {
     let piece: Piece
 
     var body: some View {
-        HStack(spacing: 14) {
-            FindThumb(data: piece.photo, symbol: "chair.lounge", size: 64)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(piece.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
+        StueckZeile(photo: piece.photo, symbol: "chair.lounge") {
+            Text(piece.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
+                .lineLimit(3).multilineTextAlignment(.leading)
+            if let analysis = piece.effectiveAnalysis {
+                Text(piece.ownEra.isEmpty ? analysis.piece.era : piece.ownEra)
+                    .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                     .lineLimit(2).multilineTextAlignment(.leading)
-                if let analysis = piece.effectiveAnalysis {
-                    Text(piece.ownEra.isEmpty ? analysis.piece.era : piece.ownEra)
-                        .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue).lineLimit(1)
-                }
             }
-            Spacer(minLength: 8)
+        } ende: { _ in
             if let v = piece.effectiveAnalysis?.value.asIs.normalized {
-                VStack(alignment: .trailing, spacing: 3) {
+                // Ohne eingetragenen Verkaufspreis steht nur „verkauft“ da, nie „0 €“.
+                if piece.decision != .sold || piece.soldPrice > 0 {
                     Text(piece.decision == .sold ? Money.format(piece.soldPrice, currency: v.currency) : Money.range(v))
                         .font(InvFont.text(17)).foregroundStyle(isUnclear ? Inv.blue : Inv.ink).monospacedDigit().lineLimit(1)
-                    Text(note).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
                 }
-                .layoutPriority(1)
+                Text(note).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
             }
         }
-        .padding(.vertical, 12)
-        .contentShape(Rectangle())
-        .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
-        .accessibilityElement(children: .combine)
     }
 
     private var isUnclear: Bool {
@@ -163,7 +157,10 @@ struct DecisionCard: View {
             return T("mw.decision.buy.title", Money.format(analysis.value.asIs.normalized.typical, currency: currency))
         }
         if outcome.plan == .asIs { return outcome.plan == recommended ? T("mw.decision.rec.asIs") : T("mw.decision.row.asIs") }
-        return T("mw.decision.row.net", (outcome.gain >= 0 ? "+" : "−") + Money.format(abs(outcome.gain), currency: currency))
+        // Auf glatte Beträge gerundet: Aus geschätzten Spannen wird keine genaue Zahl.
+        let gain = RestoreMath.rounded(abs(outcome.gain))
+        if gain < 5 { return T("mw.decision.row.even") }
+        return T(outcome.gain > 0 ? "mw.decision.row.more" : "mw.decision.row.less", Money.format(gain, currency: currency))
     }
 }
 
@@ -178,9 +175,9 @@ struct ChannelList: View {
                 let channel = SaleChannel.find(quote.channel)
                 let estimate = PriceEstimate(low: quote.low, typical: quote.typical, high: quote.high, currency: analysis.currency).normalized
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Reihe {
                         Text(channel?.name ?? quote.channel.capitalized).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
-                        Spacer(minLength: 4)
+                    } trailing: {
                         Text(Money.range(estimate)).font(InvFont.text(17)).foregroundStyle(Inv.ink).monospacedDigit()
                     }
                     Text(line(quote, channel, estimate)).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
@@ -196,7 +193,7 @@ struct ChannelList: View {
     }
 
     private func line(_ quote: ChannelQuote, _ channel: SaleChannel?, _ estimate: PriceEstimate) -> String {
-        var parts = [T("mw.channel.days", max(quote.sellDays, 1))]
+        var parts = [TZ("mw.channel.days", max(quote.sellDays, 1), max(quote.sellDays, 1))]
         if quote.channel == analysis.bestChannel { parts.insert(T("mw.channel.best"), at: 0) }
         if let channel, channel.fee > 0 {
             parts.append(T("mw.channel.payout", Money.format(channel.payout(estimate.typical), currency: analysis.currency)))

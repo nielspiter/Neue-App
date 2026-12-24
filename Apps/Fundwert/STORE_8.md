@@ -20,6 +20,8 @@ ehrliche Datenangabe, keine festen Preise, nur Gebautes). Längen in eckigen Kla
   Punkt „Du weißt mehr? Ergänze und lass neu einschätzen“, Beispiele „für Versicherung oder Erbengemeinschaft“, Aufzählung der sieben Leitfäden.
 - Entfernt, weil nicht belegt: „Grün wird ein Urteil nur, wenn die Echtheit belegt ist“ und „Wert nach Zustand“ (im Code nicht eindeutig gefunden).
 
+- 24.12.2026: Punkt „Nachlass aufteilen“ aufgenommen (`Teilung.swift`), dafür die Aufzählung der Menüpunkte gestrichen (wegen 4000 Zeichen).
+
 ## Alte Funktionen, die im Code NICHT gefunden wurden (gestrichen)
 
 Keine. Alle Punkte der alten Fassung sind belegt: PDF (`export.pdf`, `FindDetailView`, `CollectionView`), Tabelle CSV (`export.csv`), Regale
@@ -42,7 +44,7 @@ Preise stehen nirgends als Betrag. Apple-Nutzungsbedingungen: https://www.apple.
 
 **Stichwörter (97):** antiquitäten,porzellan,silber,trödel,sammlung,punze,gemälde,möbel,auktion,schätzen,uhr,marke,glas
 
-**Beschreibung (3919 von 4000):**
+**Beschreibung (3960 von 4000):**
 
 Estimaro hilft dir einzuschätzen, was ein altes Stück sein könnte und was es grob wert ist: Porzellan, Silber, Bilder, Uhren, Glas, Möbel und mehr.
 
@@ -69,7 +71,7 @@ DEINE SAMMLUNG
 • Fertige Anfrage an ein Auktionshaus oder ein Anzeigentext, zum Kopieren oder Teilen.
 • Möbel mit eigener Rechnung: so lassen, auffrischen oder herrichten.
 • Sieben Leitfäden ohne Internet, von guten Fotos bis Verkaufen.
-• Menü: Start, Fragen, Kamera, Sammlung, Profil. Die App gibt es in 8 Sprachen, die du im Profil wählst.
+• Nachlass aufteilen: Personen und Wünsche eintragen, Vorschlag mit gerechtem Ausgleich bekommen, Liste teilen. Die Namen bleiben auf dem iPhone.
 
 WANN DU BESSER EINEN PROFI FRAGST
 Bei hohen Werten, bedeutenden Herstellern oder unklarer Echtheit sagt Estimaro dir das und hilft mit einer Mappe für Gutachter oder Auktionshaus. Die App ersetzt kein Gutachten.
@@ -99,7 +101,7 @@ PREMIUM
 
 **Stichwörter (97):** porcelain,silver,collectibles,hallmark,painting,auction,vintage,pottery,clock,furniture,appraisal
 
-**Beschreibung (3764 von 4000):**
+**Beschreibung (3793 von 4000):**
 
 Estimaro helps you work out what an old piece might be and roughly what it is worth: porcelain, silver, paintings, clocks, glass, furniture and more.
 
@@ -126,7 +128,7 @@ YOUR COLLECTION
 • Ready-made enquiry to an auction house or a listing text, to copy or share.
 • Furniture with its own sums: leave as is, refresh or restore.
 • Seven offline guides, from good photos to selling.
-• Menu: Home, Questions, Camera, Collection, Profile. The app comes in 8 languages, chosen in your profile.
+• Divide an estate: enter people and wishes, get a suggested split with a fair settlement, share the list. The names stay on the iPhone.
 
 WHEN TO ASK A PROFESSIONAL
 For high values, important makers or unclear authenticity, Estimaro tells you so and helps with a folder for an appraiser or auction house. The app does not replace an appraisal.
@@ -156,7 +158,7 @@ PREMIUM
 
 **Stichwörter (98):** porcelaine,argenterie,collection,poinçon,tableau,meuble,enchères,vintage,estimation,valeur,pendule
 
-**Beschreibung (3994 von 4000):**
+**Beschreibung (3976 von 4000):**
 
 Estimaro t'aide à comprendre ce que pourrait être un objet ancien et ce qu'il vaut à peu près : porcelaine, argenterie, tableaux, horloges, verre, meubles et plus encore.
 
@@ -183,7 +185,7 @@ TA COLLECTION
 • Demande prête pour une maison de ventes ou texte d'annonce, à partager.
 • Meubles avec calcul à part : laisser, rafraîchir ou restaurer.
 • Sept guides sans internet, des bonnes photos à la vente.
-• Menu : Accueil, Questions, Caméra, Collection, Profil. 8 langues au choix dans ton profil.
+• Partager un héritage : souhaits, proposition équitable, liste à envoyer.
 
 QUAND DEMANDER À UN PROFESSIONNEL
 Pour les valeurs élevées ou une authenticité incertaine, Estimaro te le dit et t'aide avec un dossier pour un expert. L'appli ne remplace pas une expertise.
@@ -213,7 +215,7 @@ PREMIUM
 
 **Stichwörter (90):** porcelana,plata,colección,sello,cuadro,mueble,subasta,vintage,tasar,valor,reloj,mercadillo
 
-**Beschreibung (3998 von 4000):**
+**Beschreibung (3979 von 4000):**
 
 Estimaro te ayuda a averiguar qué puede ser una pieza antigua y cuánto vale, más o menos: porcelana, plata, cuadros, relojes, cristal, muebles y mucho más.
 
@@ -240,7 +242,7 @@ TU COLECCIÓN
 • Consulta lista para una casa de subastas o texto de anuncio, para copiar o compartir.
 • Muebles con su propio cálculo: dejar como están, renovar o restaurar.
 • Siete guías sin internet, de buenas fotos a vender.
-• Menú: Inicio, Preguntas, Cámara, Colección, Perfil. La app está en 8 idiomas, que eliges en tu perfil.
+• Repartir una herencia: deseos, propuesta con compensación justa, lista para enviar.
 
 CUÁNDO PREGUNTAR A UN PROFESIONAL
 Con valores altos, fabricantes importantes o autenticidad dudosa, Estimaro te lo dice y te ayuda con una carpeta para un tasador o una casa de subastas. La app no sustituye una tasación.
@@ -270,7 +272,7 @@ PREMIUM
 
 **Stichwörter (90):** porcellana,argento,collezione,punzone,dipinto,mobile,asta,vintage,valutare,valore,orologio
 
-**Beschreibung (3904 von 4000):**
+**Beschreibung (3925 von 4000):**
 
 Estimaro ti aiuta a capire che cosa potrebbe essere un oggetto antico e quanto vale all'incirca: porcellana, argento, quadri, orologi, vetro, mobili e altro.
 
@@ -297,7 +299,7 @@ LA TUA COLLEZIONE
 • Richiesta pronta per una casa d'aste o testo d'annuncio, da copiare o condividere.
 • Mobili con un calcolo a parte: lasciare così, rinfrescare o restaurare.
 • Sette guide senza internet, dalle buone foto alla vendita.
-• Menu: Home, Domande, Fotocamera, Collezione, Profilo. L'app è in 8 lingue, da scegliere nel profilo.
+• Dividere un'eredità: persone e desideri, proposta con conguaglio equo, elenco da condividere. I nomi restano sull'iPhone.
 
 QUANDO CHIEDERE A UN ESPERTO
 Per valori alti, produttori importanti o autenticità incerta, Estimaro te lo dice e ti aiuta con una cartella per un perito o una casa d'aste. L'app non sostituisce una perizia.
@@ -327,7 +329,7 @@ PREMIUM
 
 **Stichwörter (92):** porcelana,prata,coleção,punção,pintura,mobília,leilão,vintage,avaliar,valor,relógio,cerâmica
 
-**Beschreibung (3957 von 4000):**
+**Beschreibung (3975 von 4000):**
 
 O Estimaro ajuda-te a perceber o que pode ser uma peça antiga e quanto vale, mais ou menos: porcelana, prata, quadros, relógios, vidro, móveis e muito mais.
 
@@ -354,7 +356,7 @@ A TUA COLEÇÃO
 • Pedido pronto para uma casa de leilões ou texto de anúncio, para copiar ou partilhar.
 • Móveis com cálculo próprio: deixar como estão, renovar ou restaurar.
 • Sete guias sem internet, das boas fotos à venda.
-• Menu: Início, Perguntas, Câmara, Coleção, Perfil. A app existe em 8 idiomas, à tua escolha no perfil.
+• Dividir uma herança: pessoas e desejos, sugestão com compensação justa, lista para partilhar. Os nomes ficam no iPhone.
 
 QUANDO PERGUNTAR A UM PROFISSIONAL
 Com valores altos, fabricantes importantes ou autenticidade incerta, o Estimaro diz-te e ajuda com uma pasta para um perito ou casa de leilões. A app não substitui uma peritagem.
@@ -384,7 +386,7 @@ PREMIUM
 
 **Stichwörter (99):** porselein,zilver,collectie,keurmerk,schilderij,meubel,veiling,vintage,taxeren,waarde,klok,herkennen
 
-**Beschreibung (3993 von 4000):**
+**Beschreibung (3976 von 4000):**
 
 Estimaro helpt je te ontdekken wat een oud stuk kan zijn en wat het ongeveer waard is: porselein, zilver, schilderijen, klokken, glas, meubels en meer.
 
@@ -411,7 +413,7 @@ JE COLLECTIE
 • Kant-en-klare aanvraag voor een veilinghuis of advertentietekst, om te kopiëren of te delen.
 • Meubels met een eigen berekening: laten zoals het is, opknappen of laten restaureren.
 • Zeven gidsen zonder internet, van goede foto's tot verkopen.
-• Menu: Start, Vragen, Camera, Collectie, Profiel. De app is er in 8 talen, die je kiest in je profiel.
+• Nalatenschap verdelen: wensen, voorstel met eerlijke verrekening, lijst om te delen.
 
 WANNEER JE BETER EEN EXPERT VRAAGT
 Bij hoge waarden, belangrijke makers of onzekere echtheid zegt Estimaro dat en helpt het met een map voor een taxateur of veilinghuis. De app vervangt geen taxatie.
@@ -441,7 +443,7 @@ PREMIUM
 
 **Stichwörter (99):** porcelana,srebro,kolekcja,punca,obraz,meble,aukcja,vintage,wycena,wartość,zegar,rozpoznawanie,szkło
 
-**Beschreibung (3980 von 4000):**
+**Beschreibung (3978 von 4000):**
 
 Estimaro pomaga ocenić, czym może być stary przedmiot i ile mniej więcej jest wart: porcelana, srebro, obrazy, zegary, szkło, meble i nie tylko.
 
@@ -468,7 +470,7 @@ TWOJA KOLEKCJA
 • Gotowe zapytanie do domu aukcyjnego albo tekst ogłoszenia, do skopiowania lub udostępnienia.
 • Meble z osobnym rachunkiem: zostawić, odświeżyć albo odnowić.
 • Siedem poradników bez internetu, od dobrych zdjęć po sprzedaż.
-• Menu: Start, Pytania, Aparat, Kolekcja, Profil. 8 języków do wyboru w profilu.
+• Podział spadku: osoby i życzenia, propozycja, wyrównanie, lista do wysłania.
 
 KIEDY LEPIEJ ZAPYTAĆ EKSPERTA
 Przy wysokich wartościach, ważnych wytwórcach lub niepewnej autentyczności Estimaro ci to powie i pomoże teczką dla rzeczoznawcy lub domu aukcyjnego. Aplikacja nie zastępuje ekspertyzy.

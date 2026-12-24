@@ -172,7 +172,7 @@ struct FindResultView: View {
     private var valueBlock: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(analysis.object.title).font(InvFont.head(20, relativeTo: .title3)).foregroundStyle(Inv.ink)
-                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                .lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             WertVitrine(analysis: analysis, stage: $stage)
             StatusPunkt(text: T("flea.repro.\(risk)"), color: riskColor).padding(.top, 2)
@@ -262,7 +262,7 @@ struct FindResultView: View {
     @ViewBuilder
     private var actions: some View {
         if isFlea {
-            HStack(spacing: 12) {
+            KnopfPaar {
                 Button(T("flea.skip.short")) { saveFlea(bought: false) }.buttonStyle(.secondary)
                 Button(T("flea.bought")) {
                     paidText = Money.plain(askingPrice)

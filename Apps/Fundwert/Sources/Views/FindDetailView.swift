@@ -26,9 +26,13 @@ struct FindDetailView: View {
     @State private var showShelf = false
     @State private var showNewShelf = false
     @State private var newShelf = ""
+    @State private var showRename = false
+    @State private var newTitle = ""
+    @State private var showAssign = false
     @State private var exportItem: BackupItem?
     @State private var exportFailed = false
     @Query(filter: #Predicate<Find> { $0.inCollection == true }) private var collection: [Find]
+    @Query(sort: \Heir.createdAt) private var heirs: [Heir]
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -75,6 +79,7 @@ struct FindDetailView: View {
                     Button {
                         if let url = PDFReport.piece(find) { exportItem = BackupItem(url: url) } else { exportFailed = true }
                     } label: { Label(T("export.pdf"), systemImage: "doc.richtext") }
+                    Button { newTitle = find.title; showRename = true } label: { Label(T("detail.rename"), systemImage: "pencil") }
                     Button { showShelf = true } label: { Label(T("shelf.move"), systemImage: "books.vertical") }
                     if !find.inCollection {
                         Button { find.inCollection = true; save() } label: { Label(T("detail.addToCollection"), systemImage: "building.columns") }
@@ -115,6 +120,21 @@ struct FindDetailView: View {
         } message: {
             Text(T("shelf.new.message"))
         }
+        .alert(T("detail.rename"), isPresented: $showRename) {
+            TextField(T("detail.rename.field"), text: $newTitle)
+            Button(T("common.save")) {
+                let name = newTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !name.isEmpty { find.title = String(name.prefix(120)); save() }
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        }
+        .sheet(isPresented: $showAssign) {
+            AssignSheet(item: Teilung.item(find), people: Teilung.people(heirs)) { heir, wishes in
+                find.heirRaw = heir
+                find.wishRaw = wishes.joined(separator: ",")
+                save()
+            }
+        }
         .sheet(isPresented: $showRefine) {
             RefineSheet(find: find) { save() }
         }
@@ -134,9 +154,11 @@ struct FindDetailView: View {
         .alert(T("appraisal.enter.title"), isPresented: $showAppraisal) {
             TextField(T("appraisal.enter.field"), text: $appraisalText).keyboardType(.decimalPad)
             Button(T("common.save")) {
-                find.appraisedValue = SoldItems.parse(appraisalText)
-                if find.appraisedValue > 0 { find.stage = max(find.stage, .appraised) }
+                Valuation.setAppraisal(SoldItems.parse(appraisalText), for: find)
                 save()
+            }
+            if find.appraisedValue > 0 {
+                Button(T("appraisal.remove"), role: .destructive) { Valuation.setAppraisal(0, for: find); save() }
             }
             Button(T("common.cancel"), role: .cancel) {}
         } message: {
@@ -145,10 +167,12 @@ struct FindDetailView: View {
         .confirmationDialog(T("decision.title"), isPresented: $showDecision, titleVisibility: .visible) {
             ForEach(FindDecision.allCases) { decision in
                 Button(decision.title) {
-                    find.decision = decision
-                    find.stage = .decided
+                    Valuation.setDecision(decision, for: find)
                     save()
                 }
+            }
+            if find.decision != nil {
+                Button(T("decision.undo"), role: .destructive) { Valuation.setDecision(nil, for: find); save() }
             }
         }
         .confirmationDialog(T("detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -170,9 +194,10 @@ struct FindDetailView: View {
             if let analysis = find.analysis {
                 if Valuation.ownValue(find) > 0 {
                     let own = Valuation.rowValue(find)
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(own.amount).font(InvFont.wert(48)).foregroundStyle(Inv.ink).lineLimit(1).minimumScaleFactor(0.6)
                         Text(own.note).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .accessibilityElement(children: .combine)
                 } else if Valuation.isUndetermined(analysis) {
@@ -201,7 +226,7 @@ struct FindDetailView: View {
             }
             .buttonStyle(.primary)
         case .documented:
-            Button(T("step.appraised.action")) { appraisalText = ""; showAppraisal = true }.buttonStyle(.primary)
+            Button(T("step.appraised.action"), action: enterAppraisal).buttonStyle(.primary)
         case .appraised:
             Button(T("step.decided.action")) { showDecision = true }.buttonStyle(.primary)
         case .decided:
@@ -235,6 +260,22 @@ struct FindDetailView: View {
                 }
             }
             InvAbschnitt(title: T("detail.plan"), detail: Valuation.stageText(find)) { RoadmapView(steps: steps(proxy: proxy)) }
+            // Eingetragenes bleibt änderbar: Gutachten und Entscheidung lassen sich berichtigen oder zurücknehmen.
+            if find.appraisedValue > 0 {
+                Button(action: enterAppraisal) {
+                    InvZeile(title: T("row.appraised"), detail: Money.format(find.appraisedValue, currency: currency))
+                }
+                .buttonStyle(.plain)
+            }
+            if let decision = find.decision {
+                Button { showDecision = true } label: { InvZeile(title: T("decision.row"), detail: decision.title) }.buttonStyle(.plain)
+            }
+            if !heirs.isEmpty, find.inCollection, find.decision != .sold {
+                Button { showAssign = true } label: {
+                    InvZeile(title: T("split.who.gets"), detail: heirs.first { $0.id.uuidString == find.heirRaw }?.name ?? T("split.nobody"))
+                }
+                .buttonStyle(.plain)
+            }
             InvAbschnitt(title: find.isFleaFind ? T("detail.flea") : T("acq.title")) {
                 if find.isFleaFind { fleaInfo } else { acquisition }
             }
@@ -270,10 +311,7 @@ struct FindDetailView: View {
                         secondaryTitle: T("step.skip"), secondaryAction: { find.stage = max(find.stage, .documented); save() }),
             RoadmapStep(id: "appraised", title: T("step.appraised"), detail: T("step.appraised.d"),
                         state: stageState(.appraised, stage),
-                        actionTitle: T("step.appraised.action"), action: {
-                            appraisalText = ""
-                            showAppraisal = true
-                        },
+                        actionTitle: T("step.appraised.action"), action: enterAppraisal,
                         secondaryTitle: T("step.skip"), secondaryAction: { find.stage = max(find.stage, .appraised); save() }),
             RoadmapStep(id: "decided", title: find.decision?.title ?? T("step.decided"), detail: T("step.decided.d"),
                         state: stageState(.decided, stage),
@@ -298,6 +336,11 @@ struct FindDetailView: View {
             ForEach(analysis.checklist) { item in
                 CheckRow(item: item, find: find, onChange: save)
             }
+            if !find.looseEvidence.isEmpty {
+                Text(T("check.photo.loose")).font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.ink)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 14)
+                ForEach(find.looseEvidence, id: \.self) { key in EvidencePhoto(find: find, key: key, onChange: save) }
+            }
         }
     }
 
@@ -318,6 +361,11 @@ struct FindDetailView: View {
             KeyValueRow(T("acq.added"), value: find.createdAt.formatted(.dateTime.day().month().year().locale(FundLanguage.locale)))
             InvLink(title: find.paidPrice > 0 ? T("acq.change") : T("acq.enter"), action: enterPaid)
         }
+    }
+
+    private func enterAppraisal() {
+        appraisalText = find.appraisedValue > 0 ? Money.plain(find.appraisedValue) : ""
+        showAppraisal = true
     }
 
     private func enterPaid() {
@@ -411,19 +459,8 @@ struct CheckRow: View {
     @ViewBuilder
     private var evidence: some View {
         HStack(spacing: 12) {
-            if let data = find.evidence[item.id], let image = UIImage(data: data) {
-                Image(uiImage: image).resizable().scaledToFill()
-                    .frame(width: 54, height: 54)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .accessibilityLabel(T("check.photo.saved"))
-                Button(role: .destructive) {
-                    var all = find.evidence
-                    all[item.id] = nil
-                    find.evidence = all
-                    onChange()
-                } label: {
-                    Text(T("check.photo.remove")).font(InvFont.text(15, relativeTo: .subheadline)).frame(minHeight: 44)
-                }
+            if find.evidence[item.id] != nil {
+                EvidencePhoto(find: find, key: item.id, onChange: onChange)
             } else {
                 PhotosPicker(selection: $pick, matching: .images) {
                     Text(T("check.photo.add")).font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold))
@@ -433,6 +470,35 @@ struct CheckRow: View {
             Spacer()
         }
         .padding(.leading, 56)
+    }
+}
+
+/// Ein Belegfoto mit Knopf zum Entfernen.
+struct EvidencePhoto: View {
+    @Bindable var find: Find
+    let key: String
+    let onChange: () -> Void
+
+    var body: some View {
+        if let data = find.evidence[key], let image = UIImage(data: data) {
+            HStack(spacing: 12) {
+                Image(uiImage: image).resizable().scaledToFill()
+                    .frame(width: 54, height: 54)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .accessibilityLabel(T("check.photo.saved"))
+                Button(role: .destructive) {
+                    var all = find.evidence
+                    all[key] = nil
+                    find.evidence = all
+                    onChange()
+                } label: {
+                    Text(T("check.photo.remove")).font(InvFont.text(15, relativeTo: .subheadline))
+                        .multilineTextAlignment(.leading).frame(minHeight: 44)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 6)
+        }
     }
 }
 
@@ -518,7 +584,7 @@ struct PlausibilityRow: View {
             case "no": answer(T("plaus.no.done"))
             default:
                 Text(T("plaus.question")).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
-                HStack(spacing: 12) {
+                KnopfPaar {
                     Button(T("plaus.yes")) { set("yes") }.buttonStyle(.secondary)
                     Button(T("plaus.no")) { set("no") }.buttonStyle(.secondary)
                 }

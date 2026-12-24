@@ -6,11 +6,11 @@ import PhotoCore
 enum FurnitureRecipe {
     static let recipeID = "furniture"
 
-    /// Eigener Dienst für den Bereich Möbel: gleiche App-Einstellungen, nur das Rezept im Vermittler ist `furniture`.
-    /// Abos, Gratis-Einschätzungen (Schlüsselbund) und Zustimmung teilen sich beide Bereiche.
-    /// Wunsch an den Kern: Rezept-ID je Scan in `ScanFlowConfig`, dann entfällt dieser zweite Dienst.
+    /// Nur für Beispiel-Ergebnisse ohne eingerichteten Vermittler (Bildschirmfotos): Der Dienst der App kennt nur ein Beispiel.
+    /// Sonst läuft der Bereich Möbel über den Dienst der App (`ScanFlowConfig.recipeID`), damit Abo und Gratis-Zähler sofort stimmen.
     @MainActor
     static func makeCore() -> CoreServices {
+        AppRecipe.applyLanguage()
         var config = AppRecipe.config
         config.id = recipeID
         let demo = FundLanguage.resource("DemoPiece", "json").flatMap { try? Data(contentsOf: $0) }
@@ -32,6 +32,7 @@ enum FurnitureRecipe {
                 ExtraShot(title: T("mw.scan.extra.damage"), hint: T("mw.scan.extra.damage.hint"))
             ],
             consentNote: T("mw.consent.note"),
+            recipeID: recipeID,
             context: {
                 var context: [String: String] = ["photos": photoOrder]
                 if let goal = Goal(rawValue: answers["goal"] ?? "") { context["goal"] = goal.promptText }

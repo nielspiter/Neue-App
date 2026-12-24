@@ -1,6 +1,60 @@
 import Foundation
 import PhotoCore
 
+/// Jahrhundert in der Schreibweise der Sprache: 19. Jahrhundert, 19th century, XIXe siècle, siglo XIX, XIX secolo, 19e eeuw, XIX wiek.
+/// Der Text `era.century` ergänzt nur das Wort.
+enum Jahrhundert {
+    static func text(_ number: Int, language: String = FundLanguage.effective) -> String {
+        switch language {
+        case "en": return "\(number)" + ordinalEnding(number)
+        case "fr": return roman(number) + (number == 1 ? "er" : "e")
+        case "es", "it", "pt", "pl": return roman(number)
+        case "nl": return "\(number)e"
+        default: return "\(number)"
+        }
+    }
+
+    private static func ordinalEnding(_ number: Int) -> String {
+        if (11...13).contains(number % 100) { return "th" }
+        switch number % 10 {
+        case 1: return "st"
+        case 2: return "nd"
+        case 3: return "rd"
+        default: return "th"
+        }
+    }
+
+    static func roman(_ number: Int) -> String {
+        guard number > 0 else { return "\(number)" }
+        let steps: [(value: Int, sign: String)] = [(10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
+        var rest = number
+        var result = ""
+        for step in steps {
+            while rest >= step.value {
+                result += step.sign
+                rest -= step.value
+            }
+        }
+        return result
+    }
+}
+
+/// Währung der Schätzung je Land, gleich wie im Vermittler (`proxy/src/recipes/shared/price.ts`): Der Preis am Stand wird in
+/// derselben Währung eingegeben, in der auch geschätzt wird. Unbekannte Länder: Euro.
+enum Markt {
+    static func currency(region: String = AppLanguage.region) -> String {
+        let table = ["CH": "CHF", "GB": "GBP", "US": "USD", "CA": "CAD", "AU": "AUD"]
+        return table[region.uppercased()] ?? "EUR"
+    }
+
+    /// Nur das Zeichen, z. B. „€“ oder „CHF“.
+    static func symbol(region: String = AppLanguage.region) -> String {
+        let text = Money.format(0, currency: currency(region: region))
+        let sign = text.filter { !$0.isNumber && !$0.isWhitespace }
+        return sign.isEmpty ? currency(region: region) : sign
+    }
+}
+
 /// Rechenlogik ohne Oberfläche (gut testbar): Flohmarkt-Urteil, Sammlungswert, Zeitstrahl, Fortschritt, Gutachter-Mappe.
 enum Valuation {
 
@@ -408,14 +462,22 @@ enum Valuation {
         var appraisedCount = 0
         /// Stücke mit unklarem Wert ohne Gutachten: nicht in der Summe, werden genannt.
         var unclearCount = 0
+        /// Stücke, die in einer anderen Währung geschätzt sind (z. B. nach einem Umzug): nicht in der Summe, werden genannt.
+        var foreignCount = 0
         var currency = "EUR"
 
         var estimate: PriceEstimate { PriceEstimate(low: low, typical: typical, high: high, currency: currency) }
     }
 
     /// Gesamtwert der Sammlung. Ein eingetragenes Gutachten ersetzt die Schätzung des Stücks.
+    /// Beträge verschiedener Währungen werden nie zusammengezählt; es gilt die häufigste.
     static func totals(of finds: [Find]) -> Totals {
         var totals = Totals()
+        let counted = finds.filter { find in
+            guard find.inCollection, find.decision != .sold, let analysis = find.analysis else { return false }
+            return ownValue(find) > 0 || !isValueUnclear(analysis)
+        }
+        totals.currency = mainCurrency(counted.compactMap { $0.analysis?.value.normalized.currency })
         for find in finds where find.inCollection && find.decision != .sold {
             guard let analysis = find.analysis else { continue }
             let value = analysis.value.normalized
@@ -424,7 +486,10 @@ enum Valuation {
                 totals.unclearCount += 1
                 continue
             }
-            if totals.count == 0 { totals.currency = value.currency }
+            guard value.currency == totals.currency else {
+                totals.foreignCount += 1
+                continue
+            }
             totals.count += 1
             if own > 0 {
                 totals.appraisedCount += 1
@@ -440,6 +505,12 @@ enum Valuation {
         return totals
     }
 
+    /// Häufigste Währung; bei Gleichstand die alphabetisch erste, damit die Summe nicht springt. Ohne Angabe Euro.
+    static func mainCurrency(_ codes: [String]) -> String {
+        let counts = Dictionary(codes.map { ($0, 1) }, uniquingKeysWith: +)
+        return counts.max { lhs, rhs in lhs.value != rhs.value ? lhs.value < rhs.value : lhs.key > rhs.key }?.key ?? "EUR"
+    }
+
     /// Jahrhundert einer Jahreszahl, z. B. 1885 → 19.
     static func century(of year: Int) -> Int { (year - 1) / 100 + 1 }
 
@@ -448,7 +519,7 @@ enum Valuation {
         let century: Int
         let finds: [Find]
         var id: Int { century }
-        var title: String { century == 0 ? T("era.unknown") : T("era.century", century) }
+        var title: String { century == 0 ? T("era.unknown") : T("era.century", Jahrhundert.text(century)) }
     }
 
     /// Sammlung als Zeitstrahl nach Jahrhunderten, älteste zuerst, undatierte Stücke am Ende.
@@ -500,8 +571,11 @@ enum Valuation {
         case .newest:
             return finds.sorted { $0.createdAt > $1.createdAt }
         case .value:
+            // Unklare Werte stehen am Ende: Sie sollen nicht wie die wertvollsten Stücke aussehen.
             func worth(_ find: Find) -> Double {
-                ownValue(find) > 0 ? ownValue(find) : (find.analysis?.value.normalized.typical ?? 0)
+                if ownValue(find) > 0 { return ownValue(find) }
+                guard let analysis = find.analysis, !isValueUnclear(analysis) else { return -1 }
+                return analysis.value.normalized.typical
             }
             return finds.sorted { worth($0) > worth($1) }
         case .name:
@@ -534,6 +608,22 @@ enum Valuation {
         if find.appraisedValue > 0 { derived = max(derived, .appraised) }
         if find.decision != nil { derived = .decided }
         return max(derived, find.stage)
+    }
+
+    /// Gutachten eintragen oder (0) entfernen. Entfernen macht den Schritt „Fachmann fragen“ wieder offen.
+    static func setAppraisal(_ value: Double, for find: Find) {
+        find.appraisedValue = max(value, 0)
+        if find.appraisedValue > 0 {
+            find.stage = max(find.stage, .appraised)
+        } else if find.decision == nil {
+            find.stage = min(find.stage, .documented)
+        }
+    }
+
+    /// Entscheidung treffen, ändern oder (`nil`) zurücknehmen, z. B. nach einem falschen Tipp auf „Verkauft“.
+    static func setDecision(_ decision: FindDecision?, for find: Find) {
+        find.decision = decision
+        find.stage = decision == nil ? min(find.stage, .appraised) : .decided
     }
 
     /// Das Stück, an dem als Nächstes etwas zu tun ist: noch nicht entschieden, am weitesten fortgeschritten, sonst das neueste.
@@ -596,16 +686,21 @@ enum Valuation {
             lines.append(T("dossier.notes") + ": " + find.notes)
         }
         lines.append("")
-        lines.append(T("dossier.estimate", Money.range(analysis.value.normalized)))
+        // Ein Gutachten oder eigener Wert geht vor; unklare und nicht bestimmte Stücke bekommen keine sichere Spanne.
+        if ownValue(find) > 0 || isValueUnclear(analysis) {
+            lines.append(valueLine(for: find))
+        } else {
+            lines.append(T("dossier.estimate", Money.range(analysis.value.normalized)))
+        }
         lines.append(T("dossier.footer"))
         return lines.joined(separator: "\n")
     }
 
     /// Bestandsliste der ganzen Sammlung zum Teilen (immer frei, auch ohne Abo).
     /// Trennt geschätzte und begutachtete Werte, nennt Kauf- und Flohmarktpreis.
-    static func inventory(of finds: [Find]) -> String {
+    static func inventory(of finds: [Find], furniture: [Piece] = []) -> String {
         let pieces = finds.filter { $0.inCollection }
-        let date = Date.now.formatted(date: .long, time: .omitted)
+        let date = Datum.lang(.now)
         var lines: [String] = [T("inventory.title", date), ""]
         for (index, find) in pieces.enumerated() {
             guard let analysis = find.analysis else { continue }
@@ -626,12 +721,24 @@ enum Valuation {
             if find.paidPrice > 0 {
                 lines.append("   " + T("inventory.paid", Money.format(find.paidPrice, currency: currency)))
             }
-            lines.append("   " + T("inventory.added", find.createdAt.formatted(date: .numeric, time: .omitted)))
+            lines.append("   " + T("inventory.added", Datum.kurz(find.createdAt)))
             if let decision = find.decision { lines.append("   " + decision.title) }
         }
         let sum = Valuation.totals(of: pieces)
         lines.append("")
-        lines.append(T("inventory.total", Money.range(sum.estimate), sum.count))
+        if sum.count > 0 { lines.append(TZ("inventory.total", sum.count, Money.span(sum.estimate), sum.count)) }
+        if sum.unclearCount > 0 { lines.append(TZ("collection.unclear", sum.unclearCount, sum.unclearCount)) }
+        if sum.foreignCount > 0 { lines.append(TZ("collection.foreign", sum.foreignCount, sum.foreignCount)) }
+        if !furniture.isEmpty {
+            lines.append("")
+            lines.append(T("collection.furniture"))
+            for (index, piece) in furniture.enumerated() {
+                lines.append("\(index + 1). \(piece.title)")
+                lines.append("   " + Selling.valueLine(for: piece))
+                if piece.decision != .open { lines.append("   " + piece.decision.title) }
+            }
+        }
+        lines.append("")
         lines.append(T("inventory.footer"))
         return lines.joined(separator: "\n")
     }

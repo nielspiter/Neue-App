@@ -35,12 +35,15 @@ extension Valuation {
                 analysis?.condition.title ?? "",
                 find.shelf,
                 find.paidPrice > 0 ? Money.plain(find.paidPrice) : "",
-                find.createdAt.formatted(date: .numeric, time: .omitted)
+                Datum.kurz(find.createdAt)
             ]
             return cells.map { "\"" + $0.replacingOccurrences(of: "\"", with: "'") + "\"" }.joined(separator: ";")
         }
         return ([header] + rows).joined(separator: "\n")
     }
+
+    /// Datei-Inhalt für Tabellenprogramme: Mit der Kennung am Anfang zeigt Excel Umlaute richtig an.
+    static func csvFile(_ text: String) -> Data { Data([0xEF, 0xBB, 0xBF]) + Data(text.utf8) }
 
     /// Woher der Wert stammt, in Worten (Spalte der Tabelle).
     static func valueSource(_ find: Find) -> String {
@@ -58,13 +61,106 @@ extension Money {
     static func plain(_ value: Double) -> String { String(Int(value.rounded())) }
 }
 
-/// Bericht als PDF: eine Seite je Stück oder eine Übersicht der Sammlung (DIN A4).
+/// Angaben im Bericht zu einem Stück, auf so viele Seiten verteilt, wie sie brauchen: Lange Notizen werden nie abgeschnitten.
+enum BerichtSeiten {
+    struct Fact: Equatable {
+        let label: String
+        let value: String
+    }
+
+    /// Platz für Angaben: auf der ersten Seite unter Foto und Name, auf den folgenden Seiten fast das ganze Blatt.
+    static let firstHeight: CGFloat = 440
+    static let nextHeight: CGFloat = 660
+    static let width: CGFloat = 515
+    private static let gap: CGFloat = 14
+
+    static func facts(_ find: Find) -> [Fact] {
+        var result: [Fact] = []
+        func add(_ label: String, _ value: String) {
+            if !value.isEmpty { result.append(Fact(label: label, value: value)) }
+        }
+        if let analysis = find.analysis {
+            add(T("result.condition"), analysis.condition.summary.isEmpty ? analysis.condition.title : analysis.condition.summary)
+            add(T("dossier.damages"), analysis.condition.damages.joined(separator: "; "))
+            add(T("dossier.marks"), analysis.marks.map { "\($0.name) (\($0.location))" }.joined(separator: "; "))
+            if let id = analysis.identification {
+                add(T("export.pdf.identification"), Certainty(id.confidence).identityTitle + ". " + id.reason)
+            }
+            add(T("detail.checklist"), analysis.checklist
+                .map { (find.checked.contains($0.id) ? "✓ " : "○ ") + $0.title }.joined(separator: "\n"))
+            add(T("dossier.ownerFacts"), find.ownerFacts)
+            add(T("export.pdf.notes"), find.notes)
+            if find.paidPrice > 0 {
+                add(T("detail.flea.paid"), Money.format(find.paidPrice, currency: analysis.value.normalized.currency))
+            }
+        }
+        return result
+    }
+
+    static func height(_ fact: Fact) -> CGFloat {
+        let box = (fact.value as NSString).boundingRect(
+            with: CGSize(width: width, height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin, .usesFontLeading],
+            attributes: [.font: UIFont.systemFont(ofSize: 11)], context: nil)
+        // Beschriftung, Abstand und etwas Luft für kleine Unterschiede beim Umbruch.
+        return ceil(box.height * 1.08) + 16 + gap
+    }
+
+    static func split(_ facts: [Fact]) -> [[Fact]] {
+        var pages: [[Fact]] = [[]]
+        var room = firstHeight
+        for fact in facts.flatMap(pieces) {
+            let needed = height(fact)
+            if needed > room, !(pages.count > 1 && pages[pages.count - 1].isEmpty) {
+                pages.append([])
+                room = nextHeight
+            }
+            pages[pages.count - 1].append(fact)
+            room -= needed
+        }
+        return pages
+    }
+
+    /// Sehr lange Angaben an Wortgrenzen teilen, damit jedes Teil auf eine Seite passt.
+    private static func pieces(_ fact: Fact) -> [Fact] {
+        guard height(fact) > firstHeight else { return [fact] }
+        // Wörter samt folgendem Leerzeichen oder Zeilenwechsel.
+        var words: [String] = []
+        var word = ""
+        for character in fact.value {
+            word.append(character)
+            if character == " " || character.isNewline {
+                words.append(word)
+                word = ""
+            }
+        }
+        if !word.isEmpty { words.append(word) }
+        var result: [Fact] = []
+        var part = ""
+        for word in words {
+            let longer = part + word
+            if !part.isEmpty, height(Fact(label: fact.label, value: longer)) > firstHeight {
+                result.append(Fact(label: result.isEmpty ? fact.label : "", value: part))
+                part = word
+            } else {
+                part = longer
+            }
+        }
+        if !part.isEmpty { result.append(Fact(label: result.isEmpty ? fact.label : "", value: part)) }
+        return result
+    }
+}
+
+/// Bericht als PDF: je Stück so viele Seiten wie nötig oder eine Übersicht der Sammlung (DIN A4).
 @MainActor
 enum PDFReport {
     static let page = CGSize(width: 595, height: 842)
 
     static func piece(_ find: Find) -> URL? {
-        render([AnyView(PiecePage(find: find))], name: T("export.pdf.piece.file", safeName(find.title)))
+        let pages = BerichtSeiten.split(BerichtSeiten.facts(find))
+        let views = pages.enumerated().map { index, facts in
+            AnyView(PiecePage(find: find, facts: facts, pageNumber: index + 1, pageCount: pages.count))
+        }
+        return render(views, name: T("export.pdf.piece.file", safeName(find.title)))
     }
 
     static func collection(_ finds: [Find]) -> URL? {
@@ -115,58 +211,46 @@ private struct ReportFooter: View {
 
 private struct PiecePage: View {
     let find: Find
+    let facts: [BerichtSeiten.Fact]
+    let pageNumber: Int
+    let pageCount: Int
 
     var body: some View {
         let analysis = find.analysis
         VStack(alignment: .leading, spacing: 14) {
-            Text(T("export.pdf.piece.title", Date.now.formatted(date: .long, time: .omitted)))
+            Text(T("export.pdf.piece.title", Datum.lang(.now)))
                 .font(.system(size: 10, weight: .semibold)).foregroundStyle(.black.opacity(0.55))
-            HStack(alignment: .top, spacing: 18) {
-                if let data = find.photo, let image = UIImage(data: data) {
-                    Image(uiImage: image).resizable().scaledToFill().frame(width: 200, height: 200).clipped()
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(find.title).font(.system(size: 20, weight: .bold)).foregroundStyle(.black)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let analysis {
-                        Text(analysis.period.label).font(.system(size: 12)).foregroundStyle(.black.opacity(0.7))
-                        if !analysis.object.material.isEmpty {
-                            Text(analysis.object.material).font(.system(size: 12)).foregroundStyle(.black.opacity(0.7))
-                        }
+            if pageNumber == 1 {
+                HStack(alignment: .top, spacing: 18) {
+                    if let data = find.photo, let image = UIImage(data: data) {
+                        Image(uiImage: image).resizable().scaledToFill().frame(width: 200, height: 200).clipped()
                     }
-                    Text(Valuation.valueLine(for: find)).font(.system(size: 14, weight: .semibold)).foregroundStyle(.black)
-                        .padding(.top, 6)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(find.title).font(.system(size: 20, weight: .bold)).foregroundStyle(.black)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let analysis {
+                            Text(analysis.period.label).font(.system(size: 12)).foregroundStyle(.black.opacity(0.7))
+                            if !analysis.object.material.isEmpty {
+                                Text(analysis.object.material).font(.system(size: 12)).foregroundStyle(.black.opacity(0.7))
+                            }
+                        }
+                        Text(Valuation.valueLine(for: find)).font(.system(size: 14, weight: .semibold)).foregroundStyle(.black)
+                            .padding(.top, 6)
+                    }
                 }
+            } else {
+                Text(find.title).font(.system(size: 13, weight: .bold)).foregroundStyle(.black)
             }
-            if let analysis {
-                fact(T("result.condition"), analysis.condition.summary.isEmpty ? analysis.condition.title : analysis.condition.summary)
-                if !analysis.condition.damages.isEmpty {
-                    fact(T("dossier.damages"), analysis.condition.damages.joined(separator: "; "))
-                }
-                if !analysis.marks.isEmpty {
-                    fact(T("dossier.marks"), analysis.marks.map { "\($0.name) (\($0.location))" }.joined(separator: "; "))
-                }
-                if let id = analysis.identification {
-                    fact(T("export.pdf.identification"), Certainty(id.confidence).identityTitle + ". " + id.reason)
-                }
-                let checks = analysis.checklist.map { item in
-                    (find.checked.contains(item.id) ? "✓ " : "○ ") + item.title
-                }
-                if !checks.isEmpty { fact(T("detail.checklist"), checks.joined(separator: "\n")) }
-                if !find.notes.isEmpty { fact(T("export.pdf.notes"), find.notes) }
-                if find.paidPrice > 0 {
-                    fact(T("detail.flea.paid"), Money.format(find.paidPrice, currency: analysis.value.normalized.currency))
-                }
-            }
+            ForEach(facts.indices, id: \.self) { index in fact(facts[index].label, facts[index].value) }
             Spacer(minLength: 0)
-            ReportFooter()
+            ReportFooter(page: pageCount > 1 ? "\(pageNumber)/\(pageCount)" : "")
         }
         .padding(40)
     }
 
     private func fact(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.system(size: 9, weight: .semibold)).foregroundStyle(.black.opacity(0.55))
+            if !label.isEmpty { Text(label).font(.system(size: 9, weight: .semibold)).foregroundStyle(.black.opacity(0.55)) }
             Text(value).font(.system(size: 11)).foregroundStyle(.black).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -183,12 +267,12 @@ private struct CollectionPage: View {
             if pageNumber == 1 {
                 Text(T("export.pdf.collection.title")).font(.system(size: 22, weight: .bold)).foregroundStyle(.black)
                 let totals = Valuation.totals(of: all)
-                Text(T("inventory.total", Money.range(totals.estimate), totals.count)).font(.system(size: 12, weight: .semibold))
+                Text(TZ("inventory.total", totals.count, Money.span(totals.estimate), totals.count)).font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.black)
                 if totals.unclearCount > 0 {
-                    Text(T("collection.unclear", totals.unclearCount)).font(.system(size: 10)).foregroundStyle(.black.opacity(0.7))
+                    Text(TZ("collection.unclear", totals.unclearCount, totals.unclearCount)).font(.system(size: 10)).foregroundStyle(.black.opacity(0.7))
                 }
-                Text(Date.now.formatted(date: .long, time: .omitted)).font(.system(size: 10)).foregroundStyle(.black.opacity(0.55))
+                Text(Datum.lang(.now)).font(.system(size: 10)).foregroundStyle(.black.opacity(0.55))
                     .padding(.bottom, 6)
             }
             ForEach(finds, id: \.id) { find in

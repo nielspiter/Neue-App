@@ -25,7 +25,7 @@ final class FurnitureTests: XCTestCase {
     }
 
     func testBackupContainsPieces() throws {
-        let container = try ModelContainer(for: Piece.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try ModelContainer(for: Find.self, Piece.self, Heir.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = ModelContext(container)
         let piece = Piece(analysis: try demo(), photo: Data([1, 2, 3]), photoCount: 2)
         context.insert(piece)

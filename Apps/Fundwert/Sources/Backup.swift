@@ -15,7 +15,7 @@ enum Ablage {
     static func clear() { try? FileManager.default.removeItem(at: folder) }
 }
 
-/// „Alle Daten löschen“: Stücke, Möbel, Fragen, Fotos, Regale, Abzeichen, eigene Einstellungen und Dateien zum Teilen.
+/// „Alle Daten löschen“: Stücke, Möbel, Personen der Aufteilung, Fragen, Fotos, Regale, Abzeichen, eigene Einstellungen und Dateien zum Teilen.
 /// Bleiben: Sprache, Abo und die schon verbrauchten Gratis-Einschätzungen (steht in der Rückfrage).
 @MainActor
 enum Loeschen {
@@ -27,6 +27,7 @@ enum Loeschen {
             Reminders.cancel(["listed-" + piece.id.uuidString])
             context.delete(piece)
         }
+        for heir in try context.fetch(FetchDescriptor<Heir>()) { context.delete(heir) }
         try context.save()
         badges.reset()
         ownKeys.forEach { defaults.removeObject(forKey: $0) }
@@ -35,7 +36,7 @@ enum Loeschen {
 }
 
 /// Sicherung der Sammlung als eine Datei (kostenlos). Die Datei bleibt beim Nutzer: er legt sie selbst ab,
-/// z. B. in „Dateien“ oder iCloud Drive. Fundwert lädt sie nirgends hoch.
+/// z. B. in „Dateien“ oder iCloud Drive. Estimaro lädt sie nirgends hoch.
 enum Backup {
     struct Entry: Codable {
         var id: UUID
@@ -60,6 +61,17 @@ enum Backup {
         var shelf: String?
         /// Ab 22.12.: eigene Rückmeldung zur Spanne (fehlt in älteren Dateien).
         var valueFeedback: String?
+        /// Ab 24.12.: Nachlass aufteilen (fehlt in älteren Dateien).
+        var heirRaw: String?
+        var wishRaw: String?
+    }
+
+    /// Person aus „Nachlass aufteilen“.
+    struct HeirEntry: Codable {
+        var id: UUID
+        var createdAt: Date
+        var name: String
+        var weight: Int
     }
 
     /// Möbelstück aus dem Bereich Möbel (alle eigenen Angaben, Foto, Einschätzung).
@@ -90,6 +102,9 @@ enum Backup {
         var listingEdited: String
         var purchasePrice: Double
         var purchaseDate: Date?
+        /// Ab 24.12.: Nachlass aufteilen (fehlt in älteren Dateien).
+        var heirRaw: String?
+        var wishRaw: String?
     }
 
     struct File: Codable {
@@ -99,6 +114,8 @@ enum Backup {
         var finds: [Entry]
         /// Ab Version 2; fehlt in älteren Sicherungen.
         var pieces: [PieceEntry]?
+        /// Ab 24.12.: Personen der Aufteilung; fehlt in älteren Sicherungen.
+        var heirs: [HeirEntry]?
     }
 
     static func entry(_ p: Piece) -> PieceEntry {
@@ -108,7 +125,7 @@ enum Backup {
                    ownNote: p.ownNote, askingPrice: p.askingPrice, channel: p.channel, listedAt: p.listedAt,
                    soldPrice: p.soldPrice, soldAt: p.soldAt, workDone: p.workDone, ownCondition: p.ownCondition,
                    ownCost: p.ownCost, listingEdited: p.listingEdited, purchasePrice: p.purchasePrice,
-                   purchaseDate: p.purchaseDate)
+                   purchaseDate: p.purchaseDate, heirRaw: p.heirRaw, wishRaw: p.wishRaw)
     }
 
     static func entry(_ find: Find) -> Entry {
@@ -117,13 +134,14 @@ enum Backup {
               decisionRaw: find.decisionRaw, inCollection: find.inCollection, askingPrice: find.askingPrice,
               paidPrice: find.paidPrice, appraisedValue: find.appraisedValue, notes: find.notes, ownerFacts: find.ownerFacts,
               questionsData: find.questionsData, checkedValue: find.checkedValue, shelf: find.shelf,
-              valueFeedback: find.valueFeedback)
+              valueFeedback: find.valueFeedback, heirRaw: find.heirRaw, wishRaw: find.wishRaw)
     }
 
-    static func encode(_ finds: [Find], pieces: [Piece] = [], now: Date = .now) throws -> Data {
+    static func encode(_ finds: [Find], pieces: [Piece] = [], heirs: [Heir] = [], now: Date = .now) throws -> Data {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
-        let file = File(exportedAt: now, finds: finds.map { entry($0) }, pieces: pieces.map { entry($0) })
+        let people = heirs.map { HeirEntry(id: $0.id, createdAt: $0.createdAt, name: $0.name, weight: $0.weight) }
+        let file = File(exportedAt: now, finds: finds.map { entry($0) }, pieces: pieces.map { entry($0) }, heirs: people)
         return try encoder.encode(file)
     }
 
@@ -136,10 +154,10 @@ enum Backup {
     }
 
     /// Schreibt die Sicherung in eine Datei zum Teilen oder Ablegen.
-    static func write(_ finds: [Find], pieces: [Piece] = [], now: Date = .now) throws -> URL {
+    static func write(_ finds: [Find], pieces: [Piece] = [], heirs: [Heir] = [], now: Date = .now) throws -> URL {
         let day = now.formatted(.iso8601.year().month().day())
         let url = try Ablage.file("Estimaro-Sicherung-\(day).json")
-        try encode(finds, pieces: pieces, now: now).write(to: url, options: .atomic)
+        try encode(finds, pieces: pieces, heirs: heirs, now: now).write(to: url, options: .atomic)
         return url
     }
 
@@ -148,6 +166,14 @@ enum Backup {
     @discardableResult
     static func restore(_ file: File, existing: Set<UUID>, into context: ModelContext) -> Int {
         var added = 0
+        // Personen zuerst, ohne Doppelte; sie zählen nicht als Stücke.
+        let known = Set(((try? context.fetch(FetchDescriptor<Heir>())) ?? []).map(\.id))
+        for person in file.heirs ?? [] where !known.contains(person.id) {
+            let heir = Heir(name: person.name, weight: person.weight)
+            heir.id = person.id
+            heir.createdAt = person.createdAt
+            context.insert(heir)
+        }
         for e in file.pieces ?? [] where !existing.contains(e.id) {
             guard let data = e.analysisData,
                   let analysis = try? JSONDecoder().decode(FurnitureAppraisal.self, from: data) else { continue }
@@ -158,6 +184,7 @@ enum Backup {
             p.askingPrice = e.askingPrice; p.channel = e.channel; p.listedAt = e.listedAt; p.soldPrice = e.soldPrice
             p.soldAt = e.soldAt; p.workDone = e.workDone; p.ownCondition = e.ownCondition; p.ownCost = e.ownCost
             p.listingEdited = e.listingEdited; p.purchasePrice = e.purchasePrice; p.purchaseDate = e.purchaseDate
+            p.heirRaw = e.heirRaw ?? ""; p.wishRaw = e.wishRaw ?? ""
             context.insert(p)
             added += 1
         }
@@ -181,6 +208,8 @@ enum Backup {
             find.checkedValue = entry.checkedValue ?? 0
             find.shelf = entry.shelf ?? ""
             find.valueFeedback = entry.valueFeedback ?? ""
+            find.heirRaw = entry.heirRaw ?? ""
+            find.wishRaw = entry.wishRaw ?? ""
             context.insert(find)
             added += 1
         }
