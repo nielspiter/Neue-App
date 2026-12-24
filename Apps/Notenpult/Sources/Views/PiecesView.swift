@@ -48,7 +48,7 @@ private struct PieceRow: View {
         HStack(alignment: .center, spacing: 16) {
             if !typeSize.isAccessibilitySize { PieceThumb(piece: piece) }
             VStack(alignment: .leading, spacing: 4) {
-                Text(piece.displayTitle).font(Stil.text(.body)).foregroundStyle(Stil.ink).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                Text(piece.headline).font(Stil.text(.body)).foregroundStyle(Stil.ink).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                 Text(line).font(Stil.text(.footnote)).foregroundStyle(Stil.muted).lineLimit(typeSize.isAccessibilitySize ? 3 : 2)
                 SectionBand(piece: piece, showsBars: false).padding(.top, 3)
             }
@@ -154,7 +154,7 @@ struct PieceDetailView: View {
 
     @ViewBuilder
     private func head(_ piece: Piece) -> some View {
-        PultTitle(piece.displayTitle)
+        PultTitle(piece.headline)
         HStack(alignment: .center, spacing: 8) {
             Text(PieceFacts.line(piece)).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted)
                 .fixedSize(horizontal: false, vertical: true)

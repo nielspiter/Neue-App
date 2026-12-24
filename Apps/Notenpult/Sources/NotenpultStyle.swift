@@ -336,6 +336,7 @@ struct WordChoice<Value: Hashable>: View {
 
 /// Umbrechende Zeile.
 struct ChipFlow: Layout {
+    // Der halbe Punkt Spielraum fängt Rundung ab: Sonst bricht eine gemessene Zeile beim Setzen doch um.
     var spacing: CGFloat = 8
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -343,7 +344,7 @@ struct ChipFlow: Layout {
         var x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0, widest: CGFloat = 0
         for view in subviews {
             let size = Self.size(view, width)
-            if x > 0 && x + size.width > width { y += row + spacing; x = 0; row = 0 }
+            if x > 0 && x + size.width > width + 0.5 { y += row + spacing; x = 0; row = 0 }
             x += size.width + spacing
             row = max(row, size.height)
             widest = max(widest, x - spacing)
@@ -355,7 +356,7 @@ struct ChipFlow: Layout {
         var x = bounds.minX, y = bounds.minY, row: CGFloat = 0
         for view in subviews {
             let size = Self.size(view, bounds.width)
-            if x > bounds.minX && x + size.width > bounds.maxX { y += row + spacing; x = bounds.minX; row = 0 }
+            if x > bounds.minX && x + size.width > bounds.maxX + 0.5 { y += row + spacing; x = bounds.minX; row = 0 }
             view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
             x += size.width + spacing
             row = max(row, size.height)

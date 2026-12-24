@@ -220,6 +220,7 @@ struct PracticeView: View {
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, minHeight: 40)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .padding(.top, 8)
             .accessibilityIdentifier("practiceLine")
     }
@@ -245,16 +246,17 @@ struct PracticeView: View {
                     .accessibilityLabel(T("a11y.bpm", section.state.currentBpm))
                 RoundButton(symbol: "plus", label: T("a11y.faster")) { change(1, piece, section) }
             }
+            .frame(maxWidth: .infinity)
+            .overlay(alignment: .trailing) { if hasPlayed { toggleButton } }
             BeatDots(count: metronome.beatsPerBar, current: metronome.isRunning ? metronome.beat : nil)
         }
-        .frame(maxWidth: .infinity)
-        .overlay(alignment: .topTrailing) {
-            if hasPlayed {
-                RoundButton(symbol: metronome.isRunning ? "stop.fill" : "play.fill", label: T(metronome.isRunning ? "metronome.stop" : "metronome.start"),
-                            size: 48) { metronome.toggle() }
-                    .accessibilityIdentifier("metronome")
-            }
-        }
+    }
+
+    /// Auf einer Höhe mit Minus und Plus.
+    private var toggleButton: some View {
+        RoundButton(symbol: metronome.isRunning ? "stop.fill" : "play.fill", label: T(metronome.isRunning ? "metronome.stop" : "metronome.start"),
+                    size: 48) { metronome.toggle() }
+            .accessibilityIdentifier("metronome")
     }
 
     // MARK: Unten: Start, danach das Urteil

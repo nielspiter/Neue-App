@@ -255,6 +255,11 @@ struct Piece: Codable, Identifiable, Equatable {
         return name.isEmpty ? T("piece.untitled") : name
     }
 
+    /// Titel für Überschriften: „op. 36“, „Nr. 1“ und „1. Satz“ bleiben beim Umbruch zusammen.
+    var headline: String {
+        displayTitle.replacingOccurrences(of: "(\\b(?:[Oo]p|[Nn]r|[Nn]o|[Nn]|[0-9]+)\\.) (?=\\S)", with: "$1\u{00A0}", options: .regularExpression)
+    }
+
     /// Tempo-Leiter eines Abschnitts.
     func ladder(for section: PieceSection) -> TempoLadder {
         TempoLadder(start: section.startBpm, target: targetBpm)

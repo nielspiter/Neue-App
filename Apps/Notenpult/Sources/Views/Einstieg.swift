@@ -74,10 +74,12 @@ struct Einstieg: View {
             LadderSketch(height: typeSize.isAccessibilitySize ? 120 : min(320, max(170, height * 0.45))).padding(.top, 14)
             Text(T("q.welcome.title")).font(Stil.title(.largeTitle)).foregroundStyle(Stil.ink)
                 .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 26)
             Text(T("q.welcome.line")).font(Stil.text(.body)).foregroundStyle(Stil.muted)
                 .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.top, 10)
         }
     }

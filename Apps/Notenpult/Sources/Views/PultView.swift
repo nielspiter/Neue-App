@@ -132,7 +132,7 @@ struct PultView: View {
     private func title(_ piece: Piece, chevron: Bool) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             HStack(spacing: 6) {
-                Text(piece.displayTitle).font(Stil.title(.title3)).foregroundStyle(Stil.ink).lineLimit(large ? 3 : 2)
+                Text(piece.headline).font(Stil.title(.title3)).foregroundStyle(Stil.ink).lineLimit(large ? 3 : 2)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 if chevron { Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Stil.muted) }

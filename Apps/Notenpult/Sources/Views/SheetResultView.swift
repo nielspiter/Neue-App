@@ -13,6 +13,8 @@ struct SheetResultView: View {
     /// Die Fotos, gerade gerichtet, sobald die Lage sicher erkannt ist.
     @State private var photos: [UIImage]
     @State private var isPrepared = false
+    /// Erst zeigen, wenn gerichtet ist: Sonst springt das Blatt vor den Augen gerade.
+    @State private var isReady = false
     @State private var editing = false
     @State private var showPaywall = false
     @State private var confirmReplace = false
@@ -34,6 +36,7 @@ struct SheetResultView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     SheetCard(images: photos, piece: piece, limit: max(240, geo.size.height * 0.56))
+                        .opacity(isReady ? 1 : 0)
                     summary.padding(.top, 20).pultMargins()
                     sections.padding(.top, 24).pultMargins()
                     details.padding(.top, 6).pultMargins()
@@ -62,21 +65,30 @@ struct SheetResultView: View {
         guard !isPrepared else { return }
         isPrepared = true
         let pages = photos, start = piece
-        Task {
-            let ready = await Task.detached(priority: .userInitiated) { SheetStraightener.prepare(pages, piece: start) }.value
-            photos = ready.photos
-            // Nur die Lage übernehmen: Titel oder Takte kann der Nutzer inzwischen geändert haben.
-            for section in ready.piece.sections {
-                if let i = piece.sections.firstIndex(where: { $0.id == section.id }) { piece.sections[i].area = section.area }
-            }
+        // Bildschirmfotos (Startargument der CI): gleich fertig, damit kein Foto dazwischenkommt.
+        if UserDefaults.standard.object(forKey: "shotStage") != nil {
+            show(SheetStraightener.prepare(pages, piece: start))
+            return
         }
+        Task {
+            show(await Task.detached(priority: .userInitiated) { SheetStraightener.prepare(pages, piece: start) }.value)
+        }
+    }
+
+    private func show(_ ready: (photos: [UIImage], piece: Piece)) {
+        photos = ready.photos
+        // Nur die Lage übernehmen: Titel oder Takte kann der Nutzer inzwischen geändert haben.
+        for section in ready.piece.sections {
+            if let i = piece.sections.firstIndex(where: { $0.id == section.id }) { piece.sections[i].area = section.area }
+        }
+        isReady = true
     }
 
     // MARK: Kopf
 
     private var summary: some View {
         VStack(alignment: .leading, spacing: 4) {
-            PultTitle(piece.displayTitle)
+            PultTitle(piece.headline)
             if !piece.composer.isEmpty { Text(piece.composer).font(Stil.text(.body)).foregroundStyle(Stil.muted) }
             Text(facts).font(Stil.text(.subheadline)).foregroundStyle(Stil.ink)
                 .fixedSize(horizontal: false, vertical: true)

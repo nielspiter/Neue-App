@@ -597,6 +597,14 @@ final class TempoUnitTests: XCTestCase {
         XCTAssertEqual(piece.beatsPerBar, 5)
     }
 
+    /// Überschriften trennen „Nr. 1“ und „1. Satz“ nicht; der gespeicherte Titel bleibt, wie er ist.
+    func testHeadlineKeepsNumbersTogether() {
+        var piece = PieceEditor.blank()
+        piece.title = "Sonatine op. 36 Nr. 1, 1. Satz"
+        XCTAssertEqual(piece.headline, "Sonatine op.\u{00A0}36 Nr.\u{00A0}1, 1.\u{00A0}Satz")
+        XCTAssertEqual(piece.displayTitle, "Sonatine op. 36 Nr. 1, 1. Satz")
+    }
+
     /// K1: Bei einem neuen Stück zieht der Start mit dem Ziel mit; selbst Eingestelltes bleibt.
     func testStartFollowsTheTargetOfANewPiece() {
         var piece = PieceEditor.blank()

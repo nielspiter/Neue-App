@@ -193,8 +193,14 @@ struct RootView: View {
         if values.bool(forKey: "seedDemo") { store.seedDemo(second: values.string(forKey: "startTab") == "pieces") }
         if values.string(forKey: "demo") == "leer", values.object(forKey: "shotStage") != nil { store.deleteAll() } else { store.insertExampleIfNeeded() }
         if let start = values.string(forKey: "startTab"), let t = Reiter(rawValue: start) { tab = t }
+        guard let open = values.string(forKey: "shotOpen") else { return }
+        // Erst wenn der Hauptbereich steht: Ein Blatt mitten im Aufbau blieb auf langsamen Rechnern hängen.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { shotOpen(open) }
+    }
+
+    private func shotOpen(_ target: String) {
         let piece = store.todayPiece
-        switch values.string(forKey: "shotOpen") {
+        switch target {
         case "practice", "practicing", "takes", "sheet": if let piece { cover = .practice(PracticeTarget(pieceID: piece.id, sectionID: piece.nextSection?.id)) }
         case "piece": if let piece { cover = .piece(piece.id) }
         case "editor": if let piece { cover = .editor(piece, isNew: false) }
