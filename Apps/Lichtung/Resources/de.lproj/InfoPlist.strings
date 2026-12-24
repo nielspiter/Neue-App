@@ -1,1 +1,2 @@
 "NSPhotoLibraryUsageDescription" = "FotoSaldo liest deine Fotos auf dem iPhone, um abgelaufene Screenshots, Serien, Duplikate und große Videos zu finden. Gelöscht wird nur, was du bestätigst.";
+"NSCameraUsageDescription" = "Die Kamera wird nur für Fotos verwendet, die in der App aufgenommen werden.";

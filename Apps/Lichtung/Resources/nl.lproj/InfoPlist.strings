@@ -1,1 +1,2 @@
 "NSPhotoLibraryUsageDescription" = "FotoSaldo leest je foto’s op de iPhone om verlopen screenshots, series, duplicaten en grote video’s te vinden. Alleen wat je bevestigt wordt verwijderd.";
+"NSCameraUsageDescription" = "De camera wordt alleen gebruikt voor foto’s die in de app worden gemaakt.";

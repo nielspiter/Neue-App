@@ -1,1 +1,2 @@
 "NSPhotoLibraryUsageDescription" = "O FotoSaldo lê as tuas fotos no iPhone para encontrar capturas expiradas, séries, duplicados e vídeos grandes. Só se apaga o que confirmares.";
+"NSCameraUsageDescription" = "A câmara serve apenas para fotografias tiradas na app.";
