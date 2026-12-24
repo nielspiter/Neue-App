@@ -6,6 +6,7 @@ import PhotoCore
 struct ZyklusApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    @State private var store = CycleStore()
     @AppStorage(AppLanguageChoice.storageKey) private var language = AppLanguageChoice.system.rawValue
 
     init() {
@@ -15,6 +16,8 @@ struct ZyklusApp: App {
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         }
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall))
+        // Kern-Texte, die Calendula nicht selbst setzt, ebenfalls in der Sprache der App.
+        CoreText.apply(language: AppLanguageChoice.resolvedCode)
     }
 
     var body: some Scene {
@@ -22,22 +25,25 @@ struct ZyklusApp: App {
             CoreRoot(
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
-                onAnswers: { AppRecipe.apply($0) },
+                onAnswers: {
+                    AppRecipe.apply($0)
+                    store.settings = CycleSettings.load()
+                },
                 plan: { _, next in PlanView(onContinue: next) },
                 main: { RootView() }
             )
             .environment(core)
             .environment(badges)
+            .environment(store)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLanguageChoice.locale)
             // Sprache sofort umschalten: alle Ansichten neu zeichnen (SOLL-Nachtrag 04:40).
             .id(language)
-            // Kern-Texte (Bezahlseite, Fragebogen, Hinweise) folgen der App-Sprache: Der Kern liest seine eigenen Wortlaute
-            // nur beim Anlegen der Dienste (`CoreServices.init` setzt `CoreText.overrides` aus `config.texts`). Darum beim
-            // Umschalten neu anlegen, mit den Texten in der neuen Sprache (Prüfung Zugang 2, 19.12.). Kaufstand und
-            // Erinnerungen liegen bei Apple bzw. im System und gehen dabei nicht verloren.
+            // Kern-Texte, Bezahlseite und Abzeichen in der neuen Sprache. Käufe und Erinnerungen bleiben, wie sie sind.
             .onChange(of: language) { _, _ in
-                core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+                CoreText.apply(language: AppLanguageChoice.resolvedCode, overrides: AppRecipe.coreTexts)
+                core.paywall = AppRecipe.paywall
+                badges = BadgeStore(badges: AppRecipe.badges)
             }
         }
         .modelContainer(for: DayLog.self)

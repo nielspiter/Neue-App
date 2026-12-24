@@ -24,14 +24,14 @@ REGISTRARE IN POCHI SECONDI
 • Quasi 40 sintomi divisi per gruppi: umore, corpo e dolori, perdite, sonno ed energia, digestione e appetito, sesso e desiderio, pillola. In più, una nota.
 • Aggiungi o correggi le mestruazioni passate nel calendario.
 
-ARCO E RIGHELLO DEL CICLO
-Nella schermata principale l'arco del ciclo mostra dove sei oggi, quando hai avuto le mestruazioni e quando arriveranno più o meno le prossime. Nel calendario vedi lo stesso come righello del ciclo, nello storico ogni ciclo è una barra sulla stessa scala.
+IL TUO CICLO COME FIORE
+La schermata principale mostra il ciclo come un fiore: un petalo al giorno, quello lungo è oggi. Tocca un petalo per vedere il giorno. Nello storico ogni ciclo è una barra sulla stessa scala.
 
 PREVISIONE ONESTA
 • Il giorno atteso delle prossime mestruazioni e l'inizio più precoce possibile, per esempio «circa 25 dic.» e «Possibile dal 24 dic.», sempre indicati come stima.
 • Calcolata sulla media dei tuoi ultimi sei cicli al massimo. Se i tuoi cicli variano molto, l'inizio possibile si anticipa e l'app te lo dice.
-• Giorni fertili e ovulazione, sempre indicati come «stimati».
-• Calendario con legenda per tutto questo.
+• Giorni fertili e ovulazione, sempre indicati come «stimati». Con la pillola non vengono mostrati.
+• Calendario con mestruazioni, previsione, giorni fertili e le tue registrazioni.
 
 RICERCA DI UNA GRAVIDANZA
 • Scegli l'obiettivo «Voglio un figlio» e registra temperatura basale, test di ovulazione (LH) e test di gravidanza.
@@ -40,7 +40,7 @@ RICERCA DI UNA GRAVIDANZA
 
 UN REPORT PER LA TUA GINECOLOGA
 • Un PDF con durata dei cicli, durata delle mestruazioni e sintomi frequenti. Gli ultimi tre cicli sono gratis.
-• Esporta tutte le registrazioni come tabella (CSV) quando vuoi, anche questo gratis.
+• Salva tutte le registrazioni come tabella (CSV) e importale su un nuovo iPhone, anche questo gratis.
 • Il report lascia il tuo iPhone solo se sei tu a condividerlo.
 
 PROMEMORIA
@@ -71,7 +71,7 @@ mestruazioni,mestruale,calendario,ovulazione,fertili,diario,temperatura,basale,p
 
 ## Neu in dieser Version
 
-Prima versione di Calendula: registra le mestruazioni con un tocco, l'arco del ciclo, una previsione stimata con onestà, un report PDF per la tua ginecologa e otto lingue. Tutto resta sul tuo iPhone.
+Prima versione di Calendula: registra le mestruazioni con un tocco, il ciclo come fiore, una previsione stimata con onestà, un report PDF per la tua ginecologa e otto lingue. Tutto resta sul tuo iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -94,13 +94,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 19.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 29 | 30 | ja |
 | Werbetext | 154 | 170 | ja |
-| Beschreibung | 3952 | 4000 | ja |
+| Beschreibung | 3979 | 4000 | ja |
 | Schlüsselwörter | 97 Bytes | 100 | ja |
-| Neu in dieser Version | 199 | 4000 | ja |
+| Neu in dieser Version | 202 | 4000 | ja |

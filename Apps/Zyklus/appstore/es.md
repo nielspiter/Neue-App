@@ -24,14 +24,14 @@ REGISTRAR EN SEGUNDOS
 • Casi 40 síntomas agrupados: estado de ánimo, cuerpo y dolor, flujo, sueño y energía, digestión y apetito, sexo y deseo, píldora. Además, una nota.
 • Añade o corrige reglas anteriores en el calendario.
 
-ARCO Y ESCALA DEL CICLO
-En el inicio, el arco del ciclo muestra dónde estás hoy, cuándo tuviste la regla y cuándo llegará aproximadamente la próxima. En el calendario lo ves como escala del ciclo, y en el historial cada ciclo aparece como una barra en la misma escala.
+TU CICLO COMO FLOR
+El inicio muestra tu ciclo como una flor: un pétalo por día, y el pétalo largo es hoy. Toca un pétalo para ver ese día. En el historial, cada ciclo es una barra en la misma escala.
 
 PREVISIÓN HONESTA
 • El día esperado de tu próxima regla y el inicio más temprano posible, por ejemplo «aprox. 25 dic.» y «Posible desde el 24 dic.», siempre marcados como estimación.
 • Calculada con la media de tus últimos seis ciclos como máximo. Si tus ciclos varían mucho, el inicio posible se adelanta y la app te lo indica.
-• Días fértiles y ovulación, siempre marcados como «estimados».
-• Calendario con leyenda: regla, previsión, días fértiles, ovulación y tus registros.
+• Días fértiles y ovulación, siempre marcados como «estimados». Con la píldora no se muestran.
+• Calendario con la regla, la previsión, los días fértiles y tus registros.
 
 BUSCAR EMBARAZO
 • Elige el objetivo «Buscar embarazo» y registra temperatura basal, test de ovulación (LH) y test de embarazo.
@@ -40,7 +40,7 @@ BUSCAR EMBARAZO
 
 UN INFORME PARA TU GINECÓLOGA
 • Un PDF con la duración de los ciclos, la duración de la regla y los síntomas frecuentes. Los tres últimos ciclos son gratis.
-• Exporta todos tus registros como tabla (CSV) cuando quieras, también gratis.
+• Guarda todos tus registros como tabla (CSV) e impórtalos en un iPhone nuevo, también gratis.
 • El informe solo sale de tu iPhone si tú misma lo compartes.
 
 RECORDATORIOS
@@ -71,7 +71,7 @@ periodo,ciclo,menstrual,calendario,ovulación,fértiles,temperatura,basal,píldo
 
 ## Neu in dieser Version
 
-Primera versión de Calendula: registra tu regla con un toque, el arco del ciclo, una previsión estimada con honestidad, un informe en PDF para tu ginecóloga y ocho idiomas. Todo se queda en tu iPhone.
+Primera versión de Calendula: registra tu regla con un toque, tu ciclo como flor, una previsión estimada con honestidad, un informe en PDF para tu ginecóloga y ocho idiomas. Todo se queda en tu iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -94,13 +94,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 19.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 30 | 30 | ja |
 | Werbetext | 148 | 170 | ja |
-| Beschreibung | 3907 | 4000 | ja |
+| Beschreibung | 3875 | 4000 | ja |
 | Schlüsselwörter | 98 Bytes | 100 | ja |
-| Neu in dieser Version | 200 | 4000 | ja |
+| Neu in dieser Version | 201 | 4000 | ja |

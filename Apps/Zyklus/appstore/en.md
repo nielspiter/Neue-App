@@ -25,14 +25,14 @@ QUICK TO LOG
 • Almost 40 symptoms in groups: mood, body and pain, discharge, sleep and energy, digestion and appetite, sex and desire, pill. Plus a note.
 • Add or correct past periods in the calendar.
 
-CYCLE ARC AND CYCLE RULER
-On the home screen, the cycle arc shows where you are today, when your period was and roughly when the next one is due. The calendar shows the same as a cycle ruler, and in your history every cycle sits as a bar on the same scale. One glance shows how long your cycles are and how much they vary.
+YOUR CYCLE AS A FLOWER
+The home screen shows your cycle as a flower: one petal per day, and the long petal is today. Tap a petal to see that day. In your history, every cycle sits as a bar on the same scale.
 
 HONEST FORECAST
 • The expected day of your next period and the earliest possible start, for example "about 25 Dec" and "Earliest 24 Dec", always marked as an estimate.
 • Based on the average of your last six cycles or fewer. If your cycles vary a lot, the earliest possible start moves earlier and the app tells you so.
-• Fertile days and ovulation, always marked as "estimated".
-• A calendar with a key: period, forecast, fertile days, ovulation and your entries.
+• Fertile days and ovulation, always marked as "estimated". Hidden while you take the pill.
+• A calendar with your period, the forecast, fertile days and your entries.
 
 TRYING TO CONCEIVE
 • Choose the goal "Trying to conceive" and log basal body temperature, LH tests and pregnancy tests.
@@ -41,7 +41,7 @@ TRYING TO CONCEIVE
 
 A REPORT FOR YOUR GYNAECOLOGIST
 • A PDF with cycle lengths, period length and common symptoms. The last three cycles are free.
-• Export all entries as a spreadsheet (CSV) at any time, also free.
+• Back up all entries as a spreadsheet (CSV) at any time and read them back in on a new iPhone, also free.
 • The report only leaves your iPhone if you share it yourself.
 
 REMINDERS
@@ -72,7 +72,7 @@ cycle,tracker,menstrual,calendar,ovulation,fertile,fertility,bbt,temperature,lh,
 
 ## Neu in dieser Version
 
-The first version of Calendula: log your period in one tap, the cycle arc, an honestly estimated forecast, a PDF report for your gynaecologist and eight languages. Everything stays on your iPhone.
+The first version of Calendula: log your period in one tap, your cycle as a flower, an honestly estimated forecast, a PDF report for your gynaecologist and eight languages. Everything stays on your iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -95,13 +95,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 19.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 26 | 30 | ja |
 | Werbetext | 165 | 170 | ja |
-| Beschreibung | 3815 | 4000 | ja |
+| Beschreibung | 3762 | 4000 | ja |
 | Schlüsselwörter | 100 Bytes | 100 | ja |
-| Neu in dieser Version | 196 | 4000 | ja |
+| Neu in dieser Version | 205 | 4000 | ja |

@@ -6,6 +6,9 @@ import SwiftData
 @Model
 final class DayLog {
     var day: Date = Date()
+    /// Derselbe Tag als Zahl (20261224). Mitternacht verschiebt sich mit der Zeitzone, diese Zahl nicht: Nach einer
+    /// Reise stellt `Diary.realign` daraus `day` wieder richtig. 0 = Eintrag aus einer älteren Fassung.
+    var dayKey: Int = 0
     /// Periodentag (zählt für Vorausschau und Kalender).
     var isPeriod: Bool = false
     /// Stärke der Blutung (`Flow.rawValue`), leer = keine Angabe.
@@ -23,6 +26,7 @@ final class DayLog {
     init(day: Date, isPeriod: Bool = false, flow: Flow? = nil, symptoms: Set<Symptom> = [], temperature: Double? = nil, note: String = "",
          declined: Set<EntryQuestion> = []) {
         self.day = CycleMath.day(day)
+        self.dayKey = CycleMath.key(day)
         self.isPeriod = isPeriod
         self.flowRaw = flow?.rawValue ?? ""
         self.symptomsRaw = Symptom.encode(symptoms)
@@ -264,7 +268,7 @@ struct CycleSettings: Equatable, Codable, Sendable {
     /// Vorausschau pausiert (nach positivem Schwangerschaftstest).
     var paused: Bool = false
 
-    private static let key = "cycleSettings"
+    static let key = "cycleSettings"
 
     static func load(_ defaults: UserDefaults = .standard) -> CycleSettings {
         guard let data = defaults.data(forKey: key), let s = try? JSONDecoder().decode(CycleSettings.self, from: data) else { return CycleSettings() }
@@ -279,4 +283,18 @@ struct CycleSettings: Equatable, Codable, Sendable {
 /// Fruchtbare Tage: vor der Veröffentlichung nur mit dem Ja des Inhabers (SOLL.md Nr. 12). Bis dahin an (Empfehlung).
 enum FertileWindow {
     static let enabled = true
+    /// So lange nach der letzten eingetragenen Pille gilt: Pille wird genommen.
+    static let pillDays = 35
+
+    /// Mit Pille zeigt die App keine fruchtbaren Tage: Hormonelle Verhütung verändert den Zyklus, die Rechnung nach dem
+    /// Kalender passt dann nicht.
+    static func hiddenByPill(plan: ReminderPlan, lastPill: Date?, today: Date) -> Bool {
+        if plan.pill { return true }
+        guard let lastPill else { return false }
+        return CycleMath.days(from: lastPill, to: today) <= pillDays
+    }
+
+    static func isShown(_ settings: CycleSettings, plan: ReminderPlan, lastPill: Date?, today: Date) -> Bool {
+        enabled && settings.showFertile && !settings.paused && !hiddenByPill(plan: plan, lastPill: lastPill, today: today)
+    }
 }

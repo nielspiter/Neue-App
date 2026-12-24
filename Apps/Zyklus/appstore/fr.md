@@ -24,14 +24,14 @@ NOTER EN QUELQUES SECONDES
 • Symptômes par thème : humeur, corps et douleurs, pertes, sommeil et énergie, digestion et appétit, sexe et désir, pilule. Plus une note.
 • Ajoute ou corrige tes règles passées dans le calendrier.
 
-L'ARC ET LA RÉGLETTE DU CYCLE
-Sur l'accueil, l'arc du cycle montre où tu en es aujourd'hui, quand tes règles ont eu lieu et quand les prochaines devraient arriver. Le calendrier montre la même chose sous forme de réglette du cycle, et l'historique chaque cycle comme une barre sur la même échelle.
+TON CYCLE EN FLEUR
+L'accueil montre ton cycle comme une fleur : un pétale par jour, le long pétale est aujourd'hui. Touche un pétale pour voir le jour. L'historique montre chaque cycle en barre sur la même échelle.
 
 UNE PRÉVISION HONNÊTE
 • Le jour attendu de tes prochaines règles et le début le plus tôt possible, p. ex. « vers le 25 déc. » et « Possible dès le 24 déc. », toujours indiqués comme estimation.
 • Calculée sur la moyenne de tes six derniers cycles au plus. Si tes cycles varient beaucoup, le début possible avance et l'app te le dit.
-• Jours fertiles et ovulation, toujours indiqués comme « estimés ».
-• Un calendrier avec légende pour tout cela.
+• Jours fertiles et ovulation, toujours indiqués comme « estimés ». Masqués avec la pilule.
+• Un calendrier avec tes règles, la prévision, les jours fertiles et tes saisies.
 
 DÉSIR D'ENFANT
 • Choisis l'objectif « Désir d'enfant » et note ta température basale, tes tests d'ovulation (LH) et tes tests de grossesse.
@@ -40,7 +40,7 @@ DÉSIR D'ENFANT
 
 UN RAPPORT POUR TA GYNÉCOLOGUE
 • Un PDF avec la durée des cycles, la durée des règles et les symptômes fréquents. Les trois derniers cycles sont gratuits.
-• Exporte toutes tes saisies en tableau (CSV), gratuitement aussi.
+• Sauvegarde tes saisies en tableau (CSV) et importe-les sur un nouvel iPhone, gratuitement aussi.
 • Le rapport ne quitte ton iPhone que si tu le partages toi-même.
 
 RAPPELS
@@ -71,7 +71,7 @@ cycle,menstruel,calendrier,ovulation,fertilité,journal,température,basale,pilu
 
 ## Neu in dieser Version
 
-Première version de Calendula : noter ses règles en un geste, l'arc du cycle, une prévision honnêtement estimée, un rapport PDF pour ta gynécologue et huit langues. Tout reste sur ton iPhone.
+Première version de Calendula : noter ses règles en un geste, ton cycle en fleur, une prévision honnêtement estimée, un rapport PDF pour ta gynécologue et huit langues. Tout reste sur ton iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -94,13 +94,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 19.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 30 | 30 | ja |
 | Werbetext | 156 | 170 | ja |
-| Beschreibung | 3973 | 4000 | ja |
+| Beschreibung | 3983 | 4000 | ja |
 | Schlüsselwörter | 100 Bytes | 100 | ja |
-| Neu in dieser Version | 191 | 4000 | ja |
+| Neu in dieser Version | 195 | 4000 | ja |

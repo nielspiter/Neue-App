@@ -24,14 +24,14 @@ ZAPIS W KILKA SEKUND
 • Prawie 40 objawów w grupach: nastrój, ciało i ból, wydzielina, sen i energia, trawienie i apetyt, seks i ochota, tabletka. Do tego notatka.
 • Wcześniejsze okresy dodasz lub poprawisz w kalendarzu.
 
-ŁUK I LINIJKA CYKLU
-Na ekranie głównym łuk cyklu pokazuje, gdzie jesteś dziś, kiedy był okres i kiedy mniej więcej wypadnie kolejny. W kalendarzu to samo widzisz jako linijkę cyklu, a w historii każdy cykl jest paskiem na tej samej skali. Jednym spojrzeniem widzisz, jak długie są Twoje cykle i jak bardzo się różnią.
+TWÓJ CYKL JAKO KWIAT
+Ekran główny pokazuje cykl jako kwiat: jeden płatek na dzień, a długi płatek to dziś. Stuknij płatek, aby zobaczyć dany dzień. W historii każdy cykl jest paskiem na tej samej skali.
 
 UCZCIWA PROGNOZA
 • Oczekiwany dzień kolejnego okresu i najwcześniejszy możliwy początek, np. „ok. 25 gru” i „Możliwe od 24 gru”, zawsze oznaczone jako szacunek.
 • Liczona ze średniej z maksymalnie sześciu ostatnich cykli. Jeśli Twoje cykle mocno się wahają, możliwy początek przesuwa się wcześniej, a aplikacja Ci o tym mówi.
-• Dni płodne i owulacja, zawsze oznaczone jako „szacowane”.
-• Kalendarz z legendą: okres, prognoza, dni płodne, owulacja i Twoje wpisy.
+• Dni płodne i owulacja, zawsze oznaczone jako „szacowane”. Przy tabletkach są ukryte.
+• Kalendarz z okresem, prognozą, dniami płodnymi i Twoimi wpisami.
 
 STARANIA O DZIECKO
 • Wybierz cel „Staranie o dziecko” i zapisuj temperaturę podstawową, testy owulacyjne (LH) i testy ciążowe.
@@ -40,7 +40,7 @@ STARANIA O DZIECKO
 
 RAPORT DLA GINEKOLOŻKI
 • PDF z długością cykli, długością okresu i częstymi objawami. Trzy ostatnie cykle za darmo.
-• Wszystkie wpisy wyeksportujesz w każdej chwili jako tabelę (CSV), również za darmo.
+• Wszystkie wpisy zapiszesz jako tabelę (CSV) i wczytasz na nowym iPhonie, również za darmo.
 • Raport opuszcza Twojego iPhone’a tylko wtedy, gdy sama go udostępnisz.
 
 PRZYPOMNIENIA
@@ -71,7 +71,7 @@ miesiączka,cykl,kalendarz,owulacja,płodne,dni,dziennik,temperatura,tabletka,gi
 
 ## Neu in dieser Version
 
-Pierwsza wersja Calendula: zapis okresu jednym dotknięciem, łuk cyklu, uczciwie szacowana prognoza, raport PDF dla ginekolożki i osiem języków. Wszystko zostaje na Twoim iPhonie.
+Pierwsza wersja Calendula: zapis okresu jednym dotknięciem, cykl jako kwiat, uczciwie szacowana prognoza, raport PDF dla ginekolożki i osiem języków. Wszystko zostaje na Twoim iPhonie.
 
 ## Datenschutz-Etiketten
 
@@ -94,13 +94,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 19.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 26 | 30 | ja |
 | Werbetext | 137 | 170 | ja |
-| Beschreibung | 3938 | 4000 | ja |
+| Beschreibung | 3848 | 4000 | ja |
 | Schlüsselwörter | 99 Bytes | 100 | ja |
-| Neu in dieser Version | 178 | 4000 | ja |
+| Neu in dieser Version | 184 | 4000 | ja |

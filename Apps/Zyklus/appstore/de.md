@@ -24,14 +24,14 @@ SCHNELL EINGETRAGEN
 • Fast 40 Merkmale in Gruppen: Stimmung, Körper und Schmerzen, Ausfluss, Schlaf und Energie, Verdauung und Appetit, Sex und Lust, Pille. Dazu eine Notiz.
 • Frühere Perioden im Kalender nachtragen oder korrigieren.
 
-ZYKLUSBOGEN UND ZYKLUSLINEAL
-Auf der Startseite zeigt der Zyklusbogen, wo du heute stehst, wann die Periode war und wann die nächste ungefähr kommt. Im Kalender siehst du dasselbe als Zykluslineal, im Verlauf liegt jeder Zyklus als Balken auf derselben Skala.
+DIE BLÜTE DEINES ZYKLUS
+Die Startseite zeigt deinen Zyklus als Blüte: ein Blatt je Tag, das lange Blatt ist heute. Tippe auf ein Blatt, um den Tag zu sehen. Im Verlauf liegt jeder Zyklus als Balken auf derselben Skala.
 
 EHRLICHE VORAUSSCHAU
 • Der erwartete Tag der nächsten Periode und der früheste mögliche Beginn, zum Beispiel „ca. 25. Dez.“ und „Frühestens 24. Dez.“, immer als Schätzung gekennzeichnet.
 • Gerechnet aus dem Mittel deiner letzten bis zu sechs Zyklen. Schwanken deine Zyklen stark, rückt der früheste Beginn weiter nach vorn, und die App sagt dir das.
-• Fruchtbare Tage und Eisprung, überall als „geschätzt“ gekennzeichnet.
-• Kalender mit Legende: Periode, Vorausschau, fruchtbare Tage, Eisprung und deine Einträge.
+• Fruchtbare Tage und Eisprung, überall als „geschätzt“ gekennzeichnet. Mit Pille blendet die App sie aus.
+• Kalender mit Periode, Vorausschau, fruchtbaren Tagen und deinen Einträgen.
 
 KINDERWUNSCH
 • Ziel „Kinderwunsch“ wählen und Basaltemperatur, LH-Tests und Schwangerschaftstests eintragen.
@@ -40,7 +40,7 @@ KINDERWUNSCH
 
 BERICHT FÜR DIE FRAUENÄRZTIN
 • PDF mit Zykluslängen, Periodendauer und häufigen Merkmalen. Die letzten drei Zyklen sind gratis.
-• Alle Einträge jederzeit als Tabelle (CSV) exportieren, ebenfalls gratis.
+• Alle Einträge jederzeit als Tabelle (CSV) sichern und auf einem neuen iPhone wieder einlesen, ebenfalls gratis.
 • Der Bericht verlässt dein iPhone nur, wenn du ihn selbst teilst.
 
 ERINNERUNGEN
@@ -71,7 +71,7 @@ zyklus,periodenkalender,menstruation,eisprung,fruchtbare,tage,tagebuch,basaltemp
 
 ## Neu in dieser Version
 
-Die erste Fassung von Calendula: Periode mit einem Tipp eintragen, Zyklusbogen, ehrlich geschätzte Vorausschau, Bericht als PDF für die Frauenärztin, acht Sprachen. Alles bleibt auf deinem iPhone.
+Die erste Fassung von Calendula: Periode mit einem Tipp eintragen, Zyklus als Blüte, ehrlich geschätzte Vorausschau, Bericht als PDF für die Frauenärztin, acht Sprachen. Alles bleibt auf deinem iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -94,13 +94,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 19.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 30 | 30 | ja |
 | Werbetext | 148 | 170 | ja |
-| Beschreibung | 3968 | 4000 | ja |
+| Beschreibung | 3986 | 4000 | ja |
 | Schlüsselwörter | 99 Bytes | 100 | ja |
-| Neu in dieser Version | 196 | 4000 | ja |
+| Neu in dieser Version | 201 | 4000 | ja |

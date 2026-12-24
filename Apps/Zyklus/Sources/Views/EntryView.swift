@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Entwurf des Eintragen-Blatts. Bleibt beim Wegwischen erhalten (liegt in `RootView`), wird nach dem Speichern geleert.
+/// Entwurf des Eintragen-Blatts für einen Tag.
 struct EntryDraft: Equatable {
     var day: Date?
     var flow: Flow?
@@ -39,8 +39,15 @@ struct EntryDraft: Equatable {
 
     /// Basaltemperatur 34,0–42,0 °C, Komma oder Punkt.
     var temperatureValue: Double? {
-        guard let v = Double(temperature.replacingOccurrences(of: ",", with: ".")), (34.0...42.0).contains(v) else { return nil }
+        let text = temperature.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        guard let v = Double(text), (34.0...42.0).contains(v) else { return nil }
         return v
+    }
+
+    /// Es steht etwas im Temperaturfeld, das keine gültige Temperatur ist. Dann wird nicht gespeichert, statt den Wert
+    /// still wegzulassen.
+    var hasInvalidTemperature: Bool {
+        !temperature.trimmingCharacters(in: .whitespaces).isEmpty && temperatureValue == nil
     }
 
     /// Ungespeicherte Änderungen gegenüber dem gespeicherten Stand (Tag gleich, Werte verschieden).
@@ -50,7 +57,7 @@ struct EntryDraft: Equatable {
         b.day = nil
         a.note = a.note.trimmingCharacters(in: .whitespacesAndNewlines)
         b.note = b.note.trimmingCharacters(in: .whitespacesAndNewlines)
-        if a.temperatureValue == b.temperatureValue { a.temperature = ""; b.temperature = "" }
+        if a.temperatureValue == b.temperatureValue, a.hasInvalidTemperature == b.hasInvalidTemperature { a.temperature = ""; b.temperature = "" }
         return a != b
     }
 
@@ -61,35 +68,36 @@ struct EntryDraft: Equatable {
     }
 }
 
-/// Eintragen (Entwürfe v3, Eintragen-a, Blindtest 15.12.2026, v6 18.12. und v10 18./19.12.): eine Datumszeile (antippen =
-/// Tag wählen), Blutung als Tropfen-Stufen (1–4 Tropfen in einer Reihe), je weitere Frage ein Gruppen-Symbol und runde
-/// Auswahlfelder (44 pt, gewählt deutlich getönt mit Rand 2 pt in Koralle bzw. Himmelblau), Stimmungen mit
-/// kleinem Wetter-Symbol. „keine Blutung“/„nichts davon“ als schlichter Textknopf am Ende der Gruppe (Blindtest v11).
-/// Kinderwunsch mit Temperatur und LH-Test in einer eigenen hellen Karte. Eigene Kopfleiste
-/// statt der System-Leiste (Blindtest v10: dort war „Speichern“ hellgrau und rechts enger am Rand als „Abbrechen“ links):
-/// „Abbrechen“ links und „Speichern“ rechts als gleich große Pillen mit 20 pt Rand wie der Inhalt; ohne Angaben
-/// „Speichern“ in Nebentext-Grau auf Weiß (4,8:1) mit der Zeile „Erst etwas auswählen.“ zentriert unter der Kopfzeile
-/// (Blindtest v11: grau ohne Grund; v24: zentriert statt rechts unter dem Knopf). „Abbrechen“ fragt bei Änderungen, ob sie verworfen werden sollen.
-/// Nichts gewählt heißt „nicht erfasst“, „keine“/„nichts davon“ heißt bewusst nein (Hinweis nur für VoiceOver).
+/// Eintragen: oben „Abbrechen“ und „Speichern“, dann der Tag (antippen = anderen Tag wählen), Blutung als Tropfen-Stufen
+/// und je Frage runde Auswahlfelder. Nichts gewählt heißt „nicht erfasst“, „keine Blutung“ und „nichts davon“ heißen
+/// bewusst nein. Speichern geht, sobald sich etwas geändert hat, auch wenn dabei alles abgewählt wurde. Mit Änderungen
+/// lässt sich das Blatt nicht wegwischen, und vor einem Tageswechsel fragt die App.
 struct EntryView: View {
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
+    @Environment(CycleStore.self) private var store
     @Query(sort: \DayLog.day) private var logs: [DayLog]
     let day: Date
-    @Binding var draft: EntryDraft
     let onDone: () -> Void
+    @State private var draft = EntryDraft()
+    /// Gespeicherter Stand des gezeigten Tages.
+    @State private var stored = EntryDraft()
     @State private var saving = false
-    @State private var pickDay = false
-    @State private var confirmDiscard = false
-    private let settings = CycleSettings.load()
-
-    private var selectedDay: Date { draft.day ?? CycleMath.day(day) }
-    private var today: Date { CycleMath.day(.now) }
     @State private var showMore = false
-    /// Blutung zuerst, dann die häufigen Merkmale. Kinderwunsch-Felder (LH-Test, Schwangerschaftstest, Temperatur) nur im
-    /// Ziel Kinderwunsch – oder wenn an diesem Tag schon etwas davon eingetragen ist (nichts wird versteckt).
-    /// Pille unter „Mehr“.
+    @State private var pickDay = false
+    @State private var pickedDay: Date?
+    @State private var confirmDiscard = false
+    @State private var confirmSwitch = false
+
+    private var settings: CycleSettings { store.settings }
+    private var today: Date { store.today }
+    private var selectedDay: Date { draft.day ?? CycleMath.day(day) }
+    private var hasChanges: Bool { draft.hasChanges(comparedTo: stored) }
+    private var canSave: Bool { hasChanges && !draft.hasInvalidTemperature }
+
+    /// Kinderwunsch-Felder (LH-Test, Schwangerschaftstest, Temperatur) nur im Ziel Kinderwunsch oder wenn an diesem Tag
+    /// schon etwas davon steht. Die Pille steht unter „Mehr“.
     private var showsFertility: Bool {
         settings.goal == .conceive || draft.answer(.group(.fertility)) != .notRecorded || !draft.temperature.isEmpty
     }
@@ -135,30 +143,32 @@ struct EntryView: View {
             .safeAreaInset(edge: .top, spacing: 0) { topBar }
             .background(Palette.surface.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $pickDay) { dayPicker }
+            .sheet(isPresented: $pickDay, onDismiss: applyPickedDay) { dayPicker }
+            .confirmationDialog(T("entry.switch.title"), isPresented: $confirmSwitch, titleVisibility: .visible) {
+                if canSave { Button(T("entry.switch.save")) { switchDay(saving: true) } }
+                Button(T("entry.discard"), role: .destructive) { switchDay(saving: false) }
+                Button(T("entry.keepEditing"), role: .cancel) { pickedDay = nil }
+            }
             .confirmationDialog(T("entry.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
                 Button(T("entry.discard"), role: .destructive) { discard() }
                 Button(T("entry.keepEditing"), role: .cancel) {}
             }
         }
+        .interactiveDismissDisabled(hasChanges)
+        .limitsLargestType()
         .onAppear {
-            // Entwurf behalten; nur bei leerem Entwurf die Werte des gewünschten Tages laden.
-            let d = CycleMath.day(day)
-            loadIfNeeded(for: d, force: draft.day != d && draft.count == 0)
+            if draft.day == nil { load(CycleMath.day(day)) }
         }
     }
 
     // MARK: Kopfleiste
 
-    /// „Abbrechen“ links, „Speichern“ rechts: gleich hohe Pillen, gleicher Rand links und rechts (20 pt wie der Inhalt).
-    /// Blindtest v24 (F4): „Erst etwas auswählen.“ hing klein rechts unter dem Knopf und wirkte wie aus der Kopfzeile
-    /// gerutscht. Jetzt eine eigene, zentrierte Zeile über die ganze Breite der Kopfzeile (innerhalb der 20 pt Rand) –
-    /// ruhiger als rechtsbündig, weil sie nicht an einem einzelnen Knopf hängt.
+    /// „Abbrechen“ links, „Speichern“ rechts. Eine Zeile darunter sagt, warum Speichern noch nicht geht.
     private var topBar: some View {
         VStack(alignment: .center, spacing: 6) {
             topButtons
-            if draft.count == 0 {
-                Text(T("entry.save.empty"))
+            if let hint = saveHint {
+                Text(hint)
                     .font(Typo.note)
                     .foregroundStyle(Palette.mute)
                     .multilineTextAlignment(.center)
@@ -171,6 +181,11 @@ struct EntryView: View {
         .padding(.top, 12)
         .padding(.bottom, 4)
         .background(Palette.surface)
+    }
+
+    private var saveHint: String? {
+        if draft.hasInvalidTemperature { return T("entry.temp.invalid") }
+        return draft.count == 0 && !hasChanges ? T("entry.save.empty") : nil
     }
 
     private var topButtons: some View {
@@ -191,12 +206,17 @@ struct EntryView: View {
             Spacer(minLength: 8)
             saveButton
         }
+        // Zwei Knöpfe nebeneinander: größer passen die Wörter nicht mehr in eine Zeile.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
     // MARK: Kopf: eine Datumszeile
 
     private var dayHeader: some View {
-        Button { pickDay = true } label: {
+        Button {
+            pickedDay = nil
+            pickDay = true
+        } label: {
             VStack(spacing: 2) {
                 HStack(spacing: 6) {
                     Text(selectedDay.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguageChoice.locale)))
@@ -300,6 +320,12 @@ struct EntryView: View {
                 }
             }
             noButton(.flow, title: T("entry.no.flow"), tone: .coral)
+            if draft.flow == .spotting {
+                Text(T("entry.spotting.note"))
+                    .font(Typo.note)
+                    .foregroundStyle(Palette.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .accessibilityValue(answerText(draft.answer(.flow)))
         .accessibilityHint(T("entry.tristate.hint"))
@@ -442,7 +468,7 @@ struct EntryView: View {
                     .frame(maxWidth: 130, minHeight: 44)
                 Text(verbatim: "°C").font(Typo.label).foregroundStyle(Palette.mute)
             }
-            if !draft.temperature.isEmpty, draft.temperatureValue == nil {
+            if draft.hasInvalidTemperature {
                 Text(T("entry.temp.invalid")).font(Typo.note).foregroundStyle(Palette.coralText)
             }
         }
@@ -460,16 +486,11 @@ struct EntryView: View {
         }
     }
 
-    /// „Speichern“ oben rechts: mit Angaben in Koralle gefüllt mit Zahl („Speichern (2)“, hell weiße Schrift auf #D0473C
-    /// 4,52:1, dunkel dunkle Schrift auf #F2655A 6,4:1), ohne Angaben
-    /// weiß mit feinem Rand und Nebentext-Grau (4,8:1 auf Weiß, dunkel 6,2:1). Bleibt bedienbar und tut ohne Angaben nichts
-    /// (VoiceOver-Hinweis: erst etwas auswählen), weil das System-Grau deaktivierter Knöpfe kaum lesbar ist (Blindtest v7, v10).
+    /// „Speichern“ oben rechts: gefüllt, sobald es etwas zu speichern gibt, sonst grau und gut lesbar.
     private var saveButton: some View {
-        let active = draft.count > 0
-        return Button {
-            if active { save() }
-        } label: {
-            Text(active ? T("entry.save.count", draft.count) : T("entry.save"))
+        let active = canSave
+        return Button { save() } label: {
+            Text(active && draft.count > 0 ? T("entry.save.count", draft.count) : T("entry.save"))
                 .font(Typo.bodyStrong)
                 .foregroundStyle(active ? Palette.onAction : Palette.mute)
                 .lineLimit(1)
@@ -481,72 +502,67 @@ struct EntryView: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        // Nicht gesperrt: Das System blasst gesperrte Knöpfe so weit aus, dass man sie kaum lesen kann. `save()` prüft selbst.
         .disabled(saving)
-        .accessibilityHint(active ? "" : T("entry.save.empty"))
+        .accessibilityHint(saveHint ?? "")
     }
 
     private var dayPicker: some View {
         NavigationStack {
-            DatePicker(T("entry.changeDay"), selection: Binding(get: { selectedDay }, set: { loadIfNeeded(for: CycleMath.day($0), force: true) }),
-                       in: CycleMath.add(-400, to: .now)...Date.now, displayedComponents: .date)
-                .datePickerStyle(.graphical)
-                .padding()
-                .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { pickDay = false } } }
+            ScrollView {
+                DatePicker(T("entry.changeDay"),
+                           selection: Binding(get: { pickedDay ?? selectedDay }, set: { pickedDay = CycleMath.day($0) }),
+                           in: CycleMath.add(-3650, to: today)...Date.now, displayedComponents: .date)
+                    .datePickerStyle(.graphical)
+                    .tint(Palette.coralText)
+                    .padding()
+            }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { pickDay = false } } }
         }
         .presentationDetents([.medium, .large])
+        .limitsLargestType()
     }
 
-    /// Gespeicherter Stand des gewählten Tages (zum Vergleich: gibt es ungespeicherte Änderungen?).
-    private var storedDraft: EntryDraft {
-        EntryDraft.from(Diary.log(for: selectedDay, in: context), day: selectedDay)
+    /// Nach dem Schließen der Tageswahl: wechseln oder erst fragen.
+    private func applyPickedDay() {
+        guard let picked = pickedDay, picked != selectedDay else { return }
+        if hasChanges { confirmSwitch = true } else { load(picked) }
     }
 
-    /// Abbrechen: ohne Änderungen sofort schließen, sonst fragen, ob die Änderungen verworfen werden sollen.
+    private func switchDay(saving: Bool) {
+        guard let picked = pickedDay else { return }
+        if saving { write() }
+        load(picked)
+    }
+
+    /// Abbrechen: ohne Änderungen sofort schließen, sonst fragen.
     private func cancelTapped() {
-        if draft.hasChanges(comparedTo: storedDraft) {
-            confirmDiscard = true
-        } else {
-            draft = EntryDraft()
-            onDone()
-        }
+        if hasChanges { confirmDiscard = true } else { onDone() }
     }
 
-    /// Ungespeicherte Änderungen verwerfen und schließen (gespeicherte Einträge bleiben unverändert).
     private func discard() {
-        draft = EntryDraft()
         Haptics.tap()
         onDone()
     }
 
-    /// Vorhandene Werte des Tages laden (nur wenn der Entwurf leer ist oder ein anderer Tag gewählt wurde).
-    private func loadIfNeeded(for d: Date, force: Bool) {
-        if draft.day == nil || force {
-            draft = EntryDraft.from(Diary.log(for: d, in: context), day: d)
-        }
+    private func load(_ d: Date) {
+        stored = EntryDraft.from(Diary.log(for: d, in: context), day: d)
+        draft = stored
+        pickedDay = nil
+    }
+
+    /// Entwurf in das Tagebuch schreiben. Ein neuer positiver Schwangerschaftstest hält die Vorausschau an.
+    private func write() {
+        if Diary.save(draft, on: selectedDay, today: today, in: context) { store.settings.paused = true }
+        Haptics.success()
+        Achievements.evaluate(periods: Diary.periodSpans(Diary.all(context)), hasEntries: !Diary.all(context).isEmpty, badges: badges)
     }
 
     private func save() {
-        guard !saving else { return }
+        guard !saving, canSave else { return }
         saving = true
-        let log = Diary.ensureLog(for: selectedDay, in: context)
-        log.flow = draft.flow
-        // Blutung (außer Schmierblutung) macht den Tag zum Periodentag; abwählen geht im Kalender („Periodentage bearbeiten“).
-        if let f = draft.flow, f.countsAsPeriod { log.isPeriod = true }
-        log.symptoms = draft.symptoms
-        log.temperature = draft.temperatureValue
-        log.note = draft.note.trimmingCharacters(in: .whitespacesAndNewlines)
-        log.declined = draft.declined
-        if log.isEmpty { context.delete(log) }
-        try? context.save()
-        if draft.symptoms.contains(.testPositive) {
-            var s = CycleSettings.load()
-            s.paused = true
-            s.save()
-        }
-        Haptics.success()
+        write()
         core.notePositiveMoment()
-        Achievements.evaluate(periods: Diary.periodSpans(Diary.all(context)), hasEntries: true, badges: badges)
-        draft = EntryDraft()
         onDone()
     }
 }

@@ -51,11 +51,14 @@ enum AppRecipe {
             )
         )
         theme.system = .premium
+        // Fragebogen und Bezahlseite auf demselben Grund wie die App, Akzent-Schrift in der dunkleren Text-Koralle.
+        theme.page = Palette.bg
+        theme.accentInk = Palette.coralText
         return theme
     }()
 
     /// Berechnet statt fest gespeichert: Die `T()`-Texte (auch die Kern-Texte in `texts:`) kommen so in der gerade
-    /// gewählten App-Sprache. `ZyklusApp` baut beim Umschalten unter „Ich“ die Kern-Dienste damit neu auf.
+    /// gewählten App-Sprache. Beim Umschalten unter „Ich“ setzt `ZyklusApp` sie neu.
     static var config: AppConfig { AppConfig(
         id: appID,
         displayName: "Calendula",
@@ -79,12 +82,11 @@ enum AppRecipe {
         minimumAge: 16,
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: true,
-        texts: coreTexts
+        texts: coreTexts,
+        usesAI: false
     ) }
 
-    /// Kern-Texte in der Wortwahl und Sprache von Calendula. Der Kern hat nur Deutsch und Englisch; ohne diese Liste
-    /// stünden in FR/ES/IT/PT/NL/PL Bezahlseite, Fragebogen, Altersgrenze und Hinweise auf Deutsch oder Englisch, und die
-    /// Sprachwahl unter „Ich“ wirkte auf sie nicht (Prüfung Zugang 2, 19.12.). Gesetzt sind alle Kern-Schlüssel, die
+    /// Kern-Texte in der Wortwahl von Calendula (die Sprache selbst setzt `CoreText.apply` in `ZyklusApp`). Gesetzt sind alle Kern-Schlüssel, die
     /// Calendula zeigen kann (gesucht über `L("…")` in Fragebogen, Altersprüfung, Bezahlseite samt Tarif-Zeilen,
     /// Kauf-Meldungen, Abzeichen-Banner und Test-Erinnerung). Nicht gezeigt und daher nicht gesetzt: Kamera, KI-Zustimmung,
     /// Preis-Bausteine, Kern-Profil (`CoreSettingsView`, Calendula hat `MeView`), Fristen, Einmalkäufe.
@@ -188,17 +190,17 @@ enum AppRecipe {
 
     /// Abzeichen-Symbole als Umriss wie alle Symbole der App (Blindtest v22, Maßnahme 3: ein Symbolstil; vorher
     /// `drop.fill` und `doc.text.fill`).
-    static let badges: [Badge] = [
+    static var badges: [Badge] { [
         Badge(id: "first", title: T("badge.first"), detail: T("badge.first.d"), systemImage: "drop"),
         Badge(id: "cycle", title: T("badge.cycle"), detail: T("badge.cycle.d"), systemImage: "arrow.triangle.2.circlepath"),
         Badge(id: "report", title: T("badge.report"), detail: T("badge.report.d"), systemImage: "doc.text")
-    ]
+    ] }
 
     /// Fragebogen: Begrüßung mit Grenzen, Ziel, übliche Längen, Geburtsjahr (ab 16).
     static var questions: [OnboardingQuestion] {
         [
             // Begrüßung mit App-Namen, drei Zeilen mit eigenen Symbolen statt Haken-Liste und dem Hinweis „nicht zur
-            // Verhütung“ als kleiner Fußtext über dem Knopf (Blindtest 15.12.). Bild „Begruessung“ = Zyklus-Bogen der
+            // Verhütung“ als kleiner Fußtext über dem Knopf (Blindtest 15.12.). Bild „Begruessung“ = Blüte der
             // Startseite (Assets, hell/dunkel, erzeugt von bild/begruessung.py; Blindtest 17.12.).
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
@@ -295,6 +297,10 @@ enum Palette {
     /// Leere Spur im Zyklus-Band. Dunkel #3A3C45 statt #2C2D34 (Blindtest v10: Spur auf der fast schwarzen Karte kaum zu
     /// sehen; jetzt 1,6:1 zur Karte statt 1,3:1, bleibt ruhiger als Periode und fruchtbar).
     static let track = dyn(0xE6E7EB, 0x3A3C45)
+    /// Blätter der Blüte ohne besondere Bedeutung.
+    static let petal = dyn(0xDDE1E8, 0x454853)
+    /// Umriss der kommenden Tage und gesperrte Ziffern: heller als Text, auf Weiß noch gut zu sehen.
+    static let petalLine = dyn(0x9AA3B0, 0x6A6E7A)
     /// Koralle als Fläche und Strich: Periode, Bogen, Streifen, Punkte, Ränder (auf Hell nie Text, siehe oben).
     static let coral = dyn(0xF2655A, 0xF2655A)
     /// Dunkle Koralle für Text und Links (mindestens 4,5:1 auf Weiß, Grund und Tönung, siehe oben).
@@ -360,8 +366,6 @@ enum Typo {
         UIFontMetrics(forTextStyle: style).scaledValue(for: size)
     }
 
-    /// Zahl in der Mitte des Zyklus-Bogens („24“), groß und leicht.
-    static var arcNumber: Font { .system(size: scaled(56, .largeTitle), weight: .light, design: .default) }
     /// Titel eines Bildschirms („Heute“, „Verlauf“, „Ich“).
     static let title = Font.system(.largeTitle, design: .default, weight: .semibold)
     /// Titel im Eintragen-Blatt (Tag) und Kartentitel.

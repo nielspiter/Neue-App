@@ -2,21 +2,36 @@
 1-begruessung -shotStage 0
 1-fragebogen-ziel -shotStage 0 -shotQuestion 1
 1-fragebogen-zyklus -shotStage 0 -shotQuestion 2
-2-plan -shotStage 1 -seedDemo YES
+2-heute-leer -shotStage 2
+2-letzte-periode -shotStage 1 -seedDemo YES
 3-heute -shotStage 2 -seedDemo YES
 4-eintragen -shotStage 2 -seedDemo YES -shotOpen entry
 5-kalender -shotStage 2 -seedDemo YES -startTab calendar
 6-verlauf -shotStage 2 -seedDemo YES -startTab history
 7-ich -shotStage 2 -seedDemo YES -startTab me
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+# Größte Schrift (nichts darf mitten im Wort umbrechen oder abgeschnitten sein)
+G-letzte-periode -shotStage 1 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-eintragen -shotStage 2 -seedDemo YES -shotOpen entry -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-kalender -shotStage 2 -seedDemo YES -startTab calendar -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-verlauf -shotStage 2 -seedDemo YES -startTab history -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-ich -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+G-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Sprachen (lange Texte prüfen; App-eigene Sprachwahl)
 L-fr-heute -shotStage 2 -seedDemo YES -appLanguage fr
 L-fr-kalender -shotStage 2 -seedDemo YES -startTab calendar -appLanguage fr
-L-it-heute -shotStage 2 -seedDemo YES -appLanguage it
-L-it-kalender -shotStage 2 -seedDemo YES -startTab calendar -appLanguage it
-L-pt-heute -shotStage 2 -seedDemo YES -appLanguage pt
-L-pt-kalender -shotStage 2 -seedDemo YES -startTab calendar -appLanguage pt
+L-fr-eintragen -shotStage 2 -seedDemo YES -shotOpen entry -appLanguage fr
+L-nl-letzte-periode -shotStage 1 -seedDemo YES -appLanguage nl
 L-nl-heute -shotStage 2 -seedDemo YES -appLanguage nl
-L-nl-kalender -shotStage 2 -seedDemo YES -startTab calendar -appLanguage nl
+L-nl-ich -shotStage 2 -seedDemo YES -startTab me -appLanguage nl
+L-pl-heute -shotStage 2 -seedDemo YES -appLanguage pl
+L-pl-verlauf -shotStage 2 -seedDemo YES -startTab history -appLanguage pl
 dark
-9-heute-dunkel -shotStage 2 -seedDemo YES
+D-begruessung -shotStage 0
+D-heute -shotStage 2 -seedDemo YES
+D-eintragen -shotStage 2 -seedDemo YES -shotOpen entry
+D-kalender -shotStage 2 -seedDemo YES -startTab calendar
+D-verlauf -shotStage 2 -seedDemo YES -startTab history
+D-ich -shotStage 2 -seedDemo YES -startTab me
+D-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

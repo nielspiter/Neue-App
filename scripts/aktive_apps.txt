@@ -1,5 +1,7 @@
 # Pause des Inhabers (30.11.2026, erneuert 4.12.2026): nur diese Apps werden in der CI gebaut, auch bei Kern-Änderungen.
 # Seit 9.12.2026: GainPlate und Wiederwert (Pause Wiederwert beendet). Zutatenklar bleibt pausiert.
+# Seit 24.12.2026: Zyklus (Calendula).
 # Datei leeren oder löschen hebt die Pause auf.
 GainPlate
 Wiederwert
+Zyklus

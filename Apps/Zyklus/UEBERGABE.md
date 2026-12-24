@@ -139,6 +139,12 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
 - Prüflauf 34 grün, Fotos v25 (alle 12 vollständig). Kern-Befund BarHeightKey (72 pt) an Steuerung gemeldet.
 - TestFlight 50484684645 (19.12. 13:00): Archiv gebaut, Upload wieder „Error Downloading App Information“ – Apple-Eintrag fehlt weiter.
 
+## Stand 24.12. (Überarbeitung, noch nicht gebaut)
+- Kern gehoben. Heute = Blüte (`FlowerModel`, `CycleFlower`), Bogen, Band und Lineal-Ansicht entfernt. `CycleStore` hält Einstellungen, Erinnerungen und den
+  heutigen Tag an einer Stelle. Einträge überstehen einen Wechsel der Zeitzone (`DayLog.dayKey`, `Diary.realign`).
+- Vorausschau erfindet bei Verspätung keinen neuen Zyklus; keine fruchtbaren Tage mit Pille. Neue Tests in `Tests/TagebuchTests.swift`.
+- Zyklus steht jetzt in `scripts/aktive_apps.txt`. Zuerst prüfen: Bau, Tests, Fotos in größter Schrift.
+
 ## Nächster Schritt
 1. TestFlight-Ergebnis prüfen. Scheitert der Upload wieder an „Error Downloading App Information“: Apple-Eintrag fehlt noch (FUER_NIELS_AM_ENDE, Abschnitt Apple-Einträge) → später erneut (testflight.yml, app=Zyklus, ref claude/zyklus-lauf).
 2. Offen nur im Kern: Serifenschrift und Blüte auf Begrüßung/Bezahlseite, Leerraum Begrüßung, Fußfläche Bezahlseite.

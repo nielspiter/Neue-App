@@ -24,14 +24,14 @@ SNEL INGEVOERD
 • Bijna 40 kenmerken in groepen: stemming, lichaam en pijn, afscheiding, slaap en energie, spijsvertering en eetlust, seks en zin, pil. Plus een notitie.
 • Eerdere menstruaties in de kalender toevoegen of corrigeren.
 
-CYCLUSBOOG EN CYCLUSLINEAAL
-Op het startscherm laat de cyclusboog zien waar je vandaag staat, wanneer je menstruatie was en wanneer de volgende ongeveer komt. In de kalender zie je hetzelfde als cycluslineaal, en in het overzicht staat elke cyclus als balk op dezelfde schaal.
+JE CYCLUS ALS BLOEM
+Het startscherm toont je cyclus als bloem: één blaadje per dag, het lange blaadje is vandaag. Tik op een blaadje om die dag te zien. In het overzicht staat elke cyclus als balk op dezelfde schaal.
 
 EERLIJKE VOORSPELLING
 • De verwachte dag van je volgende menstruatie en het vroegst mogelijke begin, bijvoorbeeld 'ca. 25 dec.' en 'Vanaf 24 dec. mogelijk', altijd aangeduid als schatting.
 • Berekend uit het gemiddelde van je laatste zes cycli of minder. Schommelen je cycli sterk, dan schuift het vroegst mogelijke begin naar voren en zegt de app dat ook.
-• Vruchtbare dagen en eisprong, altijd aangeduid als 'geschat'.
-• Kalender met legenda: menstruatie, voorspelling, vruchtbare dagen, eisprong en je invoer.
+• Vruchtbare dagen en eisprong, altijd aangeduid als 'geschat'. Met de pil zijn ze verborgen.
+• Kalender met menstruatie, voorspelling, vruchtbare dagen en je invoer.
 
 KINDERWENS
 • Kies het doel 'Kinderwens' en voer basale temperatuur, ovulatietests (LH) en zwangerschapstests in.
@@ -40,7 +40,7 @@ KINDERWENS
 
 EEN RAPPORT VOOR JE GYNAECOLOOG
 • Een pdf met cycluslengtes, menstruatieduur en veelvoorkomende kenmerken. De laatste drie cycli zijn gratis.
-• Exporteer al je invoer op elk moment als tabel (CSV), ook gratis.
+• Bewaar al je invoer als tabel (CSV) en lees die op een nieuwe iPhone weer in, ook gratis.
 • Het rapport verlaat je iPhone alleen als je het zelf deelt.
 
 HERINNERINGEN
@@ -71,7 +71,7 @@ menstruatie,ongesteld,kalender,ovulatie,vruchtbaar,dagboek,temperatuur,basaal,lh
 
 ## Neu in dieser Version
 
-De eerste versie van Calendula: menstruatie invoeren met één tik, de cyclusboog, een eerlijk geschatte voorspelling, een pdf-rapport voor je gynaecoloog en acht talen. Alles blijft op je iPhone.
+De eerste versie van Calendula: menstruatie invoeren met één tik, je cyclus als bloem, een eerlijk geschatte voorspelling, een pdf-rapport voor je gynaecoloog en acht talen. Alles blijft op je iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -94,13 +94,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 19.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 26 | 30 | ja |
 | Werbetext | 158 | 170 | ja |
-| Beschreibung | 3922 | 4000 | ja |
+| Beschreibung | 3897 | 4000 | ja |
 | Schlüsselwörter | 100 Bytes | 100 | ja |
-| Neu in dieser Version | 194 | 4000 | ja |
+| Neu in dieser Version | 200 | 4000 | ja |

@@ -45,6 +45,14 @@ struct Forecast: Equatable, Sendable {
     /// Beruht auf echten Zyklen (mindestens einer) oder nur auf den Angaben im Fragebogen.
     var basedOnHistory: Bool
 
+    /// Ab hier fehlt eher ein Eintrag, als dass der Zyklus so lang ist.
+    static let missingEntryAfterLateDays = 14
+    /// Drei ausgebliebene Perioden: Der NHS rät zum Arztbesuch (Quelle unter „Ich“).
+    static let doctorAfterCycleDay = 90
+
+    var mayMissEntry: Bool { lateDays > Forecast.missingEntryAfterLateDays }
+    var suggestsDoctor: Bool { lateDays > 0 && (cycleDay ?? 0) > Forecast.doctorAfterCycleDay }
+
     /// Tage bis zur nächsten Periode (negativ = verspätet).
     func daysUntilNext(from today: Date) -> Int? {
         nextStart.map { CycleMath.days(from: CycleMath.day(today), to: $0) }
@@ -123,15 +131,57 @@ enum CycleMath {
     static let fertileBefore = 5
     static let fertileAfter = 1
 
-    static var calendar: Calendar = {
+    static var calendar: Calendar = makeCalendar()
+
+    private static func makeCalendar() -> Calendar {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = .current
         return cal
-    }()
+    }
+
+    /// Nach einem Wechsel der Zeitzone (Reise): neue Zone übernehmen. Die Einträge zieht `Diary.realign` nach.
+    static func refreshCalendar() {
+        NSTimeZone.resetSystemTimeZone()
+        calendar = makeCalendar()
+    }
+
+    /// Kalendertag als Zahl (20261224), unabhängig von der Zeitzone.
+    static func key(_ date: Date, calendar cal: Calendar = CycleMath.calendar) -> Int {
+        let c = cal.dateComponents([.year, .month, .day], from: date)
+        return (c.year ?? 0) * 10_000 + (c.month ?? 0) * 100 + (c.day ?? 0)
+    }
+
+    /// Mitternacht des Kalendertags in der heutigen Zeitzone, nil bei unmöglichen Werten (z. B. 30. Februar).
+    static func date(key: Int, calendar cal: Calendar = CycleMath.calendar) -> Date? {
+        let parts = DateComponents(year: key / 10_000, month: key / 100 % 100, day: key % 100)
+        guard key > 10_000_000, let raw = cal.date(from: parts) else { return nil }
+        let day = cal.startOfDay(for: raw)
+        return self.key(day, calendar: cal) == key ? day : nil
+    }
 
     static func day(_ date: Date) -> Date { calendar.startOfDay(for: date) }
     static func add(_ days: Int, to date: Date) -> Date { calendar.date(byAdding: .day, value: days, to: day(date)) ?? date }
     static func days(from a: Date, to b: Date) -> Int { calendar.dateComponents([.day], from: day(a), to: day(b)).day ?? 0 }
+
+    static func monthStart(_ date: Date) -> Date {
+        calendar.date(from: calendar.dateComponents([.year, .month], from: date)) ?? day(date)
+    }
+
+    /// Montage der Wochen, die den Monat berühren.
+    static func weeks(of month: Date) -> [Date] {
+        let count = calendar.range(of: .day, in: .month, for: month)?.count ?? 30
+        let lead = (calendar.component(.weekday, from: month) + 5) % 7
+        let first = add(-lead, to: month)
+        return (0..<(lead + count + 6) / 7).map { add($0 * 7, to: first) }
+    }
+
+    /// „Mo“ bis „So“ in der Sprache der App.
+    static func weekdaySymbols(_ locale: Locale) -> [String] {
+        var cal = calendar
+        cal.locale = locale
+        let s = cal.shortStandaloneWeekdaySymbols
+        return Array(s[1...]) + [s[0]]
+    }
 
     /// Fasst einzelne Periodentage zu Perioden zusammen (aufeinanderfolgende Tage; ein Tag Lücke wird überbrückt).
     static func spans(fromDays days: Set<Date>) -> [PeriodSpan] {
@@ -155,6 +205,17 @@ enum CycleMath {
         return zip(starts, starts.dropFirst()).map { days(from: $0, to: $1) }.filter { validCycle.contains($0) }
     }
 
+    /// Nur Längen, die in den Durchschnitt gehen (15 bis 60 Tage). Darüber fehlt vermutlich eine eingetragene Periode.
+    static func counted(_ lengths: [Int]) -> [Int] { lengths.filter { validCycle.contains($0) } }
+
+    /// Dauer der Perioden für den Durchschnitt. Eine laufende Periode zählt erst mit, wenn sie vorbei ist: Sonst zöge
+    /// ihr erster Tag den Durchschnitt nach unten.
+    static func periodLengths(_ periods: [PeriodSpan], today: Date) -> [Int] {
+        let sorted = periods.sorted { $0.start < $1.start }
+        guard let last = sorted.last, last.contains(today), sorted.count > 1 else { return sorted.map(\.length) }
+        return sorted.dropLast().map(\.length)
+    }
+
     static func stats(_ periods: [PeriodSpan], last count: Int = 12) -> CycleStats {
         let sorted = periods.sorted { $0.start < $1.start }
         return CycleStats(cycleLengths: Array(cycleLengths(sorted).suffix(count)),
@@ -167,9 +228,11 @@ enum CycleMath {
         let sorted = periods.filter { $0.start <= today }.sorted { $0.start < $1.start }
         let recent = Array(cycleLengths(sorted).suffix(maxCyclesForAverage))
         let cycle = recent.isEmpty ? usualCycle : Int((Double(recent.reduce(0, +)) / Double(recent.count)).rounded())
-        let periodLengths = sorted.suffix(maxCyclesForAverage).map(\.length)
-        let periodLength = periodLengths.isEmpty ? usualPeriod
-            : Int((Double(periodLengths.reduce(0, +)) / Double(periodLengths.count)).rounded())
+        let lengths = Array(periodLengths(sorted, today: today).suffix(maxCyclesForAverage))
+        var periodLength = lengths.isEmpty ? usualPeriod
+            : Int((Double(lengths.reduce(0, +)) / Double(lengths.count)).rounded())
+        // Nur eine Periode, und sie läuft noch: mindestens so lang wie im Fragebogen angegeben.
+        if sorted.count == 1, sorted[0].contains(today) { periodLength = max(periodLength, usualPeriod) }
         var f = Forecast(cycleLength: cycle, periodLength: periodLength, basedOnHistory: !recent.isEmpty)
         guard let last = sorted.last else { return f }
 
@@ -177,12 +240,9 @@ enum CycleMath {
         f.cycleDay = cycleDay
         if last.contains(today) { f.periodDay = cycleDay }
 
-        var next = add(cycle, to: last.start)
-        if next < today, f.periodDay == nil {
-            f.lateDays = days(from: next, to: today)
-            // Bei Verspätung über eine halbe Zykluslänge hinaus: nächste Runde schätzen (z. B. Einträge vergessen).
-            if f.lateDays > cycle / 2 { next = add(cycle * ((days(from: last.start, to: today) / cycle) + 1), to: last.start); f.lateDays = 0 }
-        }
+        let next = add(cycle, to: last.start)
+        // Bleibt die Periode aus, zählt die App ehrlich weiter, statt still einen neuen Zyklus zu erfinden.
+        if next < today, f.periodDay == nil { f.lateDays = days(from: next, to: today) }
         f.nextStart = next
         if recent.count >= 2, let lo = recent.min(), let hi = recent.max(), hi - lo > 7 {
             f.nextRange = add(lo, to: last.start)...add(hi, to: last.start)
@@ -193,8 +253,11 @@ enum CycleMath {
             if window.contains(next) { f.startWindow = window }
         }
         let ovulation = add(-lutealDays, to: next)
-        f.ovulation = ovulation
-        f.fertile = add(-fertileBefore, to: ovulation)...add(fertileAfter, to: ovulation)
+        // Ist die Periode überfällig, stimmt die Annahme für diesen Zyklus nicht mehr: keine fruchtbaren Tage nennen.
+        if f.lateDays == 0 {
+            f.ovulation = ovulation
+            f.fertile = add(-fertileBefore, to: ovulation)...add(fertileAfter, to: ovulation)
+        }
         f.phase = phase(today: today, period: f.periodDay != nil, fertile: f.fertile, ovulation: ovulation, late: f.lateDays > 0)
         return f
     }
@@ -212,6 +275,11 @@ enum CycleMath {
         let f = forecast(periods: periods, today: today, usualCycle: usualCycle, usualPeriod: usualPeriod)
         guard let next = f.nextStart else { return ([], [], []) }
         var p = Set<Date>(), fe = Set<Date>(), ov = Set<Date>()
+        // Überfällig: Die Periode kann ab heute jeden Tag beginnen. Weiter voraus lässt sich nichts sagen.
+        if f.lateDays > 0 {
+            for i in 0..<max(1, f.periodLength) { p.insert(add(i, to: today)) }
+            return (p, fe, ov)
+        }
         for k in 0..<cycles {
             let start = add(k * f.cycleLength, to: next)
             for i in 0..<f.periodLength { p.insert(add(i, to: start)) }

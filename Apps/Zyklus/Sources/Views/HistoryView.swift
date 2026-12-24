@@ -2,14 +2,11 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Verlauf (Entwürfe v3, Verlauf-b, Design v3.1): oben die Zusammenfassung ohne Kacheln („Ø 28 Tage“, Spanne, Ø Periode,
-/// nur abgeschlossene Zyklen), darunter jeder Zyklus als waagrechter Balken auf gemeinsamer Achse ab 20 Tagen (Länge
-/// exakt skaliert, Punkt am Ende = nächste Periode, feiner Strich = Durchschnitt; der laufende Zyklus erkennbar, aber nicht
-/// mitgezählt).
-/// Die Zahlen bleiben als Tabelle aufklappbar, die Beschwerden ebenfalls („in 4 von 6 Zyklen notiert“ – fehlend ist
-/// nicht nein). Der Bericht ist eine ruhige Zeile mit Vorschau vor dem Teilen.
+/// Verlauf: oben die Zusammenfassung („Ø 28 Tage“, Spanne, Ø Periode, nur abgeschlossene Zyklen), darunter jeder Zyklus
+/// als waagrechter Balken auf gemeinsamer Achse, aufklappbar als Tabelle, dann Beschwerden und der Bericht.
 struct HistoryView: View {
     @Environment(CoreServices.self) private var core
+    @Environment(CycleStore.self) private var store
     @Query(sort: \DayLog.day) private var logs: [DayLog]
     @State private var showReport = false
     @State private var showTally = false
@@ -42,11 +39,10 @@ struct HistoryView: View {
                 .padding(.bottom, Leicht.pageBottom)
             }
             .appBackground()
+            .coversStatusBar()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showReport) { ReportSheet(values: values) }
         }
-        // Blindtest v21 (F2): Grund-Streifen über der Leiste außen am NavigationStack, nicht am ScrollView.
-        .fadesAboveTabBar()
     }
 
     // MARK: Kopf
@@ -62,14 +58,14 @@ struct HistoryView: View {
             .padding(.bottom, 8)
     }
 
-    // MARK: Zyklen als Balken (Zykluslineal)
+    // MARK: Zyklen als Balken
 
     private func cyclesCard(_ rows: [CycleReport.Row]) -> some View {
-        let bars = CycleBar.make(rows: rows, today: CycleMath.day(.now))
+        let bars = CycleBar.make(rows: rows, today: store.today)
         let axis = CycleBar.axis(bars)
         // Genauer Durchschnitt (28,8), nicht der gerundete (29): Die Ø-Linie steht dort, wo sie rechnerisch liegt, damit
         // der Punkt für 29 Tage rechts von ihr sitzt (Blindtest v9).
-        let average = CycleBar.mean(rows.compactMap(\.cycleLength))
+        let average = CycleBar.mean(CycleMath.counted(rows.compactMap(\.cycleLength)))
         return Card(padding: 16) {
             CardHeader(T("hist.cycles")) {
                 Text(T("hist.cycles.legend"))
@@ -117,7 +113,7 @@ struct HistoryView: View {
         }
         .buttonStyle(.plain)
         if showTable {
-            HistoryLedger(rows: rows)
+            HistoryLedger(rows: rows, today: store.today)
                 .transition(.opacity)
         }
     }
@@ -143,8 +139,6 @@ struct HistoryView: View {
                 .font(Typo.body)
                 .foregroundStyle(Palette.mute)
                 .fixedSize(horizontal: false, vertical: true)
-            CycleRibbon(days: CycleSettings.load().usualCycle, periodDays: 0, today: nil, fertile: nil, ovulation: nil,
-                        nextPeriod: nil, startLabel: "", ovulationLabel: nil, endLabel: nil, todayLabel: "")
         }
     }
 
@@ -224,7 +218,7 @@ struct HistorySummaryLine: View {
 
     var body: some View {
         let done = rows.filter { $0.cycleLength != nil }
-        let summary = CycleSummary.make(completed: done.compactMap(\.cycleLength))
+        let summary = CycleSummary.make(completed: CycleMath.counted(done.compactMap(\.cycleLength)))
         let periods = done.map(\.periodLength)
         let avgPeriod = periods.isEmpty ? nil : Int((Double(periods.reduce(0, +)) / Double(periods.count)).rounded())
         return Card(spacing: 8) {
@@ -495,6 +489,7 @@ struct CycleAxisRow: View {
 /// Bei großer Schrift steht jede Zeile auf zwei Zeilen (ohne Spaltenkopf), damit nichts abgeschnitten wird.
 struct HistoryLedger: View {
     let rows: [CycleReport.Row]
+    let today: Date
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var startColumn: CGFloat = 72
     @ScaledMetric(relativeTo: .body) private var cycleColumn: CGFloat = 76
@@ -583,7 +578,7 @@ struct HistoryLedger: View {
     /// Ø Zyklus und Ø Periode der abgeschlossenen Zyklen.
     private var sumLine: (cycle: Int, period: Int)? {
         let done = rows.filter { $0.cycleLength != nil }
-        guard let summary = CycleSummary.make(completed: done.compactMap(\.cycleLength)) else { return nil }
+        guard let summary = CycleSummary.make(completed: CycleMath.counted(done.compactMap(\.cycleLength))) else { return nil }
         let periods = done.map(\.periodLength)
         let avgPeriod = periods.isEmpty ? 0 : Int((Double(periods.reduce(0, +)) / Double(periods.count)).rounded())
         return (summary.average, avgPeriod)
@@ -615,7 +610,7 @@ struct HistoryLedger: View {
     /// „28“ oder „läuft · 24“.
     private func cycleText(_ row: CycleReport.Row) -> String {
         if let l = row.cycleLength { return "\(l)" }
-        return T("hist.running.days", CycleMath.days(from: row.start, to: .now) + 1)
+        return T("hist.running.days", CycleMath.days(from: row.start, to: today) + 1)
     }
 
     /// Erste Notiz im Zyklus, sonst die häufigsten Merkmale, sonst „–“.
@@ -633,6 +628,7 @@ struct HistoryTallyList: View {
     let title: String
     let empty: String
     let tally: SymptomTally
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -658,7 +654,9 @@ struct HistoryTallyList: View {
 
     private func row(_ item: SymptomTally.Item) -> some View {
         let countText = T("hist.tally.noted", item.count, tally.base)
-        return HStack(spacing: 12) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                                                  : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
             Text(item.symptom.standaloneTitle)
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
@@ -690,14 +688,14 @@ struct ReportSheet: View {
     let values: [DayValue]
     @State private var all = false
     @State private var csv = false
+    @State private var shared: SharedFile?
 
-    private var rows: [CycleReport.Row] { CycleReport.rows(logs: values, limit: all ? nil : 3) }
+    /// Gratis: drei abgeschlossene Zyklen und der laufende.
+    private var limit: Int? { all ? nil : CycleReport.freeRows }
+    private var rows: [CycleReport.Row] { CycleReport.rows(logs: values, limit: limit) }
 
     /// Tage im gewählten Zeitraum (für die Tabelle).
-    private var rangeValues: [DayValue] {
-        guard !all, let oldest = rows.last?.start else { return values }
-        return values.filter { $0.day >= oldest }
-    }
+    private var rangeValues: [DayValue] { CycleReport.values(values, limit: limit) }
 
     var body: some View {
         NavigationStack {
@@ -726,7 +724,15 @@ struct ReportSheet: View {
                 ToolbarItem(placement: .principal) { SheetTitle(text: T("hist.report")) }
                 ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
             }
+            .sheet(item: $shared, onDismiss: { SharedFile.removeAll() }) { file in
+                ShareSheet(items: [file.url]) { completed in
+                    if completed { badges.evaluate("report", when: true) }
+                }
+                .ignoresSafeArea()
+                .presentationDetents([.medium, .large])
+            }
         }
+        .limitsLargestType()
     }
 
     // MARK: Auswahl
@@ -756,7 +762,7 @@ struct ReportSheet: View {
         let shown = rows
         return Card(padding: 16) {
             CardHeader(T("report.preview"))
-            Text(previewSummary(csv: csv, days: rangeValues.count, cycles: shown.count))
+            Text(previewSummary(csv: csv, days: rangeValues.count, cycles: shown.filter { $0.cycleLength != nil }.count))
                 .font(Typo.body)
                 .foregroundStyle(Palette.mute)
                 .fixedSize(horizontal: false, vertical: true)
@@ -783,11 +789,12 @@ struct ReportSheet: View {
     /// Satz über dem Vorschau-Inhalt, mit Einzahl für genau einen Tag oder Zyklus (Prüfung Zugang 2: „1 Zyklen“).
     private func previewSummary(csv: Bool, days: Int, cycles: Int) -> String {
         if csv { return days == 1 ? T("report.preview.csv.one") : T("report.preview.csv", days) }
+        if cycles == 0 { return T("report.preview.pdf.none") }
         return cycles == 1 ? T("report.preview.pdf.one") : T("report.preview.pdf", cycles)
     }
 
     private func yearDay(_ d: Date) -> String {
-        "\(d.dayMonth) \(CycleMath.calendar.component(.year, from: d))"
+        CycleReport.fullDate(d)
     }
 
     private func rowText(_ row: CycleReport.Row) -> String {
@@ -797,18 +804,17 @@ struct ReportSheet: View {
 
     // MARK: Teilen
 
-    @ViewBuilder private var shareButton: some View {
-        if csv {
-            ShareLink(item: CycleReport.file(Data(CycleReport.csv(logs: rangeValues).utf8), name: T("report.file.csv"))) {
-                Text(T("report.share.csv"))
+    /// Die Datei entsteht erst beim Tippen und wird nach dem Teilen gelöscht.
+    private var shareButton: some View {
+        Button {
+            if csv {
+                shared = SharedFile.make(Data(CycleReport.csv(logs: rangeValues).utf8), name: T("report.file.csv"))
+            } else {
+                shared = SharedFile.make(CycleReport.pdf(logs: values, limit: limit), name: T("report.file.pdf"))
             }
-            .buttonStyle(PillButtonStyle())
-        } else {
-            ShareLink(item: CycleReport.file(CycleReport.pdf(logs: values, limit: all ? nil : 3), name: T("report.file.pdf"))) {
-                Text(T("report.share.pdf"))
-            }
-            .buttonStyle(PillButtonStyle())
-            .simultaneousGesture(TapGesture().onEnded { badges.evaluate("report", when: true) })
+        } label: {
+            Text(csv ? T("report.share.csv") : T("report.share.pdf"))
         }
+        .buttonStyle(PillButtonStyle())
     }
 }

@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import SwiftData
 import PhotoCore
@@ -16,21 +17,35 @@ import PhotoCore
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
+    @Environment(CycleStore.self) private var store
     @Environment(\.modelContext) private var context
-    @State private var tab = "today"
-    @State private var entryDay: Date?
-    @State private var draft = EntryDraft()
+    @Environment(\.scenePhase) private var scenePhase
+    @Query(sort: \DayLog.day) private var logs: [DayLog]
+    @State private var entryDay: EntryDay?
     /// Alle Reiter: Der Knopf der Leiste fehlt überall (Eintragen nur auf Heute und im Kalender).
     private static let allTabs: Set<String> = ["today", "calendar", "history", "me"]
 
+    struct EntryDay: Identifiable, Equatable {
+        let day: Date
+        var id: Date { day }
+    }
+
+    /// Ändert sich etwas davon, werden die Mitteilungen neu geplant.
+    private var reminders: ReminderPlan.Request {
+        ReminderPlan.Request(plan: store.plan, settings: store.settings, forecast: store.forecast(Diary.periodSpans(logs)),
+                             showsFertile: store.showsFertile(logs), language: AppLanguageChoice.resolvedCode,
+                             allowed: store.notificationsAllowed, today: store.today)
+    }
+
     var body: some View {
+        @Bindable var store = store
         TabShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "smallcircle.filled.circle") {
-                    TodayView(onAdd: { entryDay = .now })
+                    TodayView(onAdd: { entryDay = EntryDay(day: $0) })
                 },
                 ShellTab(id: "calendar", title: T("tab.calendar"), systemImage: "calendar") {
-                    CalendarView(onAdd: { entryDay = $0 })
+                    CalendarView(onAdd: { entryDay = EntryDay(day: $0) })
                 },
                 ShellTab(id: "history", title: T("tab.history"), systemImage: "clock.arrow.circlepath") {
                     HistoryView()
@@ -39,26 +54,40 @@ struct RootView: View {
                     MeView()
                 }
             ],
-            selection: $tab,
+            selection: $store.tab,
             scanLabel: T("entry.add"),
             scanTitle: T("tab.add"),
             hidesScanButtonOn: Self.allTabs,
             labelsAllTabs: true,
-            onScan: { entryDay = .now }
+            onScan: { entryDay = EntryDay(day: store.today) }
         )
-        // System-Akzent (Leisten-Knöpfe wie „Fertig“, Auswahlen ohne eigene Farbe) in Text-Koralle statt Knopf-Koralle
-        // (Blindtest v19): Die hellere Knopf-Koralle #D0473C trägt weiße Schrift mit 4,5:1, als Text auf dem Grund #F6F7F9
-        // aber nur 4,2:1. `coralText` hat dort 5,4:1. Gilt auch in den Blättern, die von hier aus aufgehen.
+        // Akzent-Schrift der Systemteile in der dunkleren Text-Koralle (mindestens 4,5:1 auf dem Grund).
         .tint(Palette.coralText)
         .badgeCelebration(store: badges)
-        .sheet(isPresented: Binding(get: { entryDay != nil }, set: { if !$0 { entryDay = nil } })) {
-            EntryView(day: entryDay ?? .now, draft: $draft) { entryDay = nil }
+        .sheet(item: $entryDay) { entry in
+            EntryView(day: entry.day) { entryDay = nil }
         }
         .onAppear {
-            if let start = UserDefaults.standard.string(forKey: "startTab") { tab = start }
+            if let start = UserDefaults.standard.string(forKey: "startTab") { store.tab = start }
             DemoData.seedIfRequested(context: context)
-            if UserDefaults.standard.string(forKey: "shotOpen") == "entry" { entryDay = .now }
+            store.refreshDay(in: context)
+            if UserDefaults.standard.string(forKey: "shotOpen") == "entry" { entryDay = EntryDay(day: store.today) }
         }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            store.refreshDay(in: context)
+            Task { await store.refreshPermission() }
+        }
+        .onReceive(Self.dayChanges) { _ in store.refreshDay(in: context) }
+        .task { await store.refreshPermission() }
+        .task(id: reminders) { await ReminderPlan.schedule(reminders) }
         .reviewPrompt(core: core, isBusy: entryDay != nil)
+        .limitsLargestType()
     }
+
+    /// Mitternacht, gestellte Uhr oder neue Zeitzone, während die App offen ist.
+    private static let dayChanges = NotificationCenter.default.publisher(for: .NSCalendarDayChanged)
+        .merge(with: NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification),
+               NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange))
+        .receive(on: DispatchQueue.main)
 }

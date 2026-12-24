@@ -1,90 +1,60 @@
 #!/usr/bin/env python3
-"""Zeichnet das Begrüßungsbild (Zyklus-Bogen wie auf „Heute“ mit der Ringelblume in der Mitte) hell und dunkel als PNG
-ins Asset-Paket. Aufruf: python3 Apps/Zyklus/bild/begruessung.py
+"""Zeichnet das Begrüßungsbild: die Blüte von „Heute“ (ein Blatt je Zyklustag), hell und dunkel, als PNG ins
+Asset-Paket. Aufruf: python3 Apps/Zyklus/bild/begruessung.py
 
-Blindtest v10 (18./19.12.): Die Eisprung-Raute saß hier am rechten Ende des blauen Stücks, auf „Heute“ bei etwa zwei
-Dritteln. Jetzt rechnet das Bild mit denselben Anteilen wie `CycleArc` (Sources/Views/Leicht.swift) und denselben Tagen
-wie das Beispiel auf „Heute“ (Zyklus 29 Tage, Periode Tag 1–5, fruchtbar Tag 11–17, Eisprung Tag 16, heute Tag 24):
-Stück = (erster Tag − 1)/29 + 0,006 bis letzter Tag/29 − 0,006, Raute in der Tagesmitte (16 − 0,5)/29, heute bei 24/29.
-Die Ringelblume hat dieselben Maße wie das App-Symbol (icon_motif.py) und `CalendulaMark`.
-
-Blindtest v11 (19.12.): Heute ist wie in der App ein Punkt mit Ring in Tinte auf einem Hof in Grundfarbe statt eines
-Strichs.
-
-Blindtest v13 (19.12.): Das rechte Ende ist nur noch rund und hohl (= nächste Periode). Die Punkt-Spur für die Spanne
-daneben ist weg: ohne Beschriftung war das Zeichen rätselhaft; die App nennt die Spanne nur als Text.
-
-Blindtest v14 (19.12.): Heute ist ein gefüllter Kreis in Tinte wie im Kalender (vorher Punkt mit Ring).
-
-Prüfung Zugang 2 (19.12.): Koralle statt Ringelblumen-Orange (STILREGISTER, Orange ist an Setfolio und Estimaro vergeben)
-und die feinere, zweifarbige Blume ohne braune Mitte aus icon_motif.py."""
-import math, os, json, sys
+Maße und Farben wie `CycleFlower` in Sources/Views/Leicht.swift und `Palette` in Sources/Recipe.swift, dieselben Tage
+wie das Beispiel auf „Heute“: 29 Tage, Periode Tag 1 bis 5, fruchtbar Tag 11 bis 17, heute Tag 24."""
+import json, math, os
 from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, ".."))
-from icon_motif import flower  # noqa: E402
-
 OUT = os.path.join(HERE, "..", "Resources", "Assets.xcassets", "Begruessung.imageset")
 os.makedirs(OUT, exist_ok=True)
 W, H, S = 1080, 480, 3  # Endgröße, Überabtastung
-
-# Beispiel-Zyklus wie auf „Heute“ (Fotolauf 18.12.: Tag 24 von ca. 29).
-DAYS, PERIOD, FERTILE, OVULATION, TODAY = 29, (1, 5), (11, 17), 16, 24
-GAP = 0.006  # Abstand an den Enden eines Stücks wie `span` in CycleArc
-
-
-def hexrgb(h): return tuple(int(h[i:i+2], 16) for i in (0, 2, 4))
+DAYS, PERIOD, FERTILE, TODAY = 29, range(1, 6), range(11, 18), 24
+# Maße in Punkten bei 296 pt voller Größe (CycleFlower).
+CLEAR = (0, 0, 0, 0)  # durchsichtig: Das Bild passt auf jeden Grund
+SIZE, OUTER, INNER, LONG_OUTER, LONG_INNER = 296, 126, 82, 146, 58
 
 
-def span(lo, hi):
-    """Anteile (0 … 1) des Bogens für die Tage lo…hi, wie `span` in CycleArc."""
-    t0 = (lo - 1) / DAYS + GAP
-    return t0, max(hi / DAYS - GAP, t0 + 0.001)
+def rgb(h): return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
 
 
-def draw(bg, track, today, period, fertile, ovul, petal, inner, core):
-    """Farben wie `Palette` in Sources/Recipe.swift (hell bzw. dunkel)."""
-    w, h = W * S, H * S
-    im = Image.new("RGB", (w, h), hexrgb(bg))
+def petal(d, cx, cy, angle, inner, outer, width, color):
+    """Blatt mit runden Enden; der Winkel läuft ab oben im Uhrzeigersinn."""
+    if width <= 0: return
+    ux, uy = math.sin(angle), -math.cos(angle)
+    r = width / 2
+    a, b = inner + r, outer - r
+    p0, p1 = (cx + ux * a, cy + uy * a), (cx + ux * b, cy + uy * b)
+    nx, ny = -uy * r, ux * r
+    d.polygon([(p0[0] + nx, p0[1] + ny), (p1[0] + nx, p1[1] + ny), (p1[0] - nx, p1[1] - ny), (p0[0] - nx, p0[1] - ny)], fill=color)
+    for x, y in (p0, p1): d.ellipse((x - r, y - r, x + r, y + r), fill=color)
+
+
+def draw(plain, line, today, period, fertile):
+    im = Image.new("RGBA", (W * S, H * S), CLEAR)
     d = ImageDraw.Draw(im)
-    cx, cy, r, lw = w / 2, h * 0.90, h * 0.76, int(h * 0.075)
-    rm = r - lw / 2  # Mitte des Strichs (PIL zeichnet die Breite nach innen)
-    box = (cx - r, cy - r, cx + r, cy + r)
-    def ang(t): return 180 + 180 * t  # t = 0 links unten, 0,5 oben, 1 rechts unten (wie `point` in CycleArc)
-    def point(a, rad=rm):
-        a = math.radians(a); return cx + rad * math.cos(a), cy + rad * math.sin(a)
-    def disc(a, rad, col):
-        x, y = point(a); d.ellipse((x - rad, y - rad, x + rad, y + rad), fill=hexrgb(col))
-    def seg(t0, t1, col):
-        # Bogenstück mit runden Enden.
-        a0, a1 = ang(t0), ang(t1)
-        d.arc(box, a0, a1, fill=hexrgb(col), width=lw)
-        disc(a0, lw / 2, col); disc(a1, lw / 2, col)
-    seg(0, 1, track)
-    seg(*span(*FERTILE), fertile)
-    seg(*span(*PERIOD), period)
-    k = lw / 14  # Maßstab: Bogenbreite 14 pt in der App
-    # Rechtes Ende: rund und hohl mit Koralle-Rand = hier beginnt die nächste Periode (wie in der App), ohne Zeichen daneben.
-    disc(ang(1), lw / 2 + 2 * S, period); disc(ang(1), lw / 2 - 1.5 * S, bg)
-    # Eisprung als Raute in der Mitte seines Tages (wie `middle` in CycleArc).
-    def diamond(t, rad, col):
-        x, y = point(ang(t))
-        d.polygon([(x, y - rad), (x + rad, y), (x, y + rad), (x - rad, y)], fill=hexrgb(col))
-    t_ov = (OVULATION - 0.5) / DAYS
-    diamond(t_ov, lw * 0.62 + lw * 0.16, bg)
-    diamond(t_ov, lw * 0.62, ovul)
-    # Heute als gefüllter Kreis bei Tag/Länge wie in der App (Hof 24, Kreis 16 bei Bogen 14).
-    a = ang(TODAY / DAYS)
-    disc(a, 12 * k, bg)
-    disc(a, 8 * k, today)
-    # Ringelblume in der Mitte des Bogens (dort steht auf „Heute“ die Zahl): Markenzeichen statt leerem Kreis.
-    flower(d, cx, cy - r * 0.40, r * 0.36, petal=hexrgb(petal), inner=hexrgb(inner), core=hexrgb(core))
-    return im.resize((W, H), Image.LANCZOS)
+    k = H * S * 0.98 / SIZE
+    cx, cy = W * S / 2, H * S / 2
+    width = min(8, 2 * math.pi * INNER / DAYS * 0.66)
+    for day in range(1, DAYS + 1):
+        angle = 2 * math.pi * (day - 1) / DAYS
+        tone = period if day in PERIOD else fertile if day in FERTILE else None
+        if day == TODAY:
+            petal(d, cx, cy, angle, LONG_INNER * k, LONG_OUTER * k, width * 1.2 * k, rgb(today))
+        elif day < TODAY:
+            petal(d, cx, cy, angle, INNER * k, OUTER * k, width * k, rgb(tone or plain))
+        else:
+            petal(d, cx, cy, angle, INNER * k, OUTER * k, width * k, rgb(tone or line))
+            e = 1.3 * k
+            petal(d, cx, cy, angle, INNER * k + e, OUTER * k - e, width * k - 2 * e, CLEAR)
+    # Vormultipliziert verkleinern, sonst bekämen die Ränder einen dunklen Saum.
+    return im.convert("RGBa").resize((W, H), Image.LANCZOS).convert("RGBA")
 
-# Koralle (Palette.coral #F2655A hell und dunkel; Blume: Palette.bloomInner und Palette.bloomCore), Prüfung Zugang 2.
-draw("FFFFFF", "E6E7EB", "111114", "F2655A", "3B8FE8", "1D5FAF", "F2655A", "FAB4AC", "B8392F").save(os.path.join(OUT, "begruessung.png"))
-draw("1C1C1E", "3A3C45", "F4F4F6", "F2655A", "5AA8F5", "8CC4FA", "F2655A", "F59A90", "C24036").save(os.path.join(OUT, "begruessung-dunkel.png"))
+
+draw("DDE1E8", "9AA3B0", "111114", "F2655A", "3B8FE8").save(os.path.join(OUT, "begruessung.png"), optimize=True)
+draw("454853", "6A6E7A", "F4F4F6", "F2655A", "5AA8F5").save(os.path.join(OUT, "begruessung-dunkel.png"), optimize=True)
 json.dump({"images": [
     {"filename": "begruessung.png", "idiom": "universal"},
     {"filename": "begruessung-dunkel.png", "idiom": "universal", "appearances": [{"appearance": "luminosity", "value": "dark"}]}],

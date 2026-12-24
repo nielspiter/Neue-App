@@ -1,27 +1,30 @@
 import SwiftUI
 import SwiftData
 import StoreKit
+import UniformTypeIdentifiers
 import PhotoCore
 
-/// Profil „Ich“ (Entwürfe v3, Ich-a, Abstimmung Einbau Nr. 5, Blindtest 15.12.2026): oben das Ziel als Kopf-Karte,
-/// darunter Gruppen wie in den iPhone-Einstellungen als weiße Karten mit einer Symbolfamilie (feine SF Symbols, je
-/// Bedeutung ein Symbol) – Längen, Anzeige, Erinnerungen, Bericht, Sprache, Daten, Abo, Über. Erklärtexte je eine
-/// kurze Zeile.
-/// „Sichern/Übertragen“ steht getrennt von „Alle Daten löschen“ (mit Rückfrage). Zyklus- und Periodenlänge als eigene Zeilen, jeweils mit „berechnet“ oder „selbst gesetzt“.
-/// Eigene Ansicht statt `CoreSettingsView`, weil dessen Datenschutz-Block von Fotos und KI spricht – Calendula
-/// überträgt nichts.
+/// Profil „Ich“: oben das Ziel, darunter Gruppen wie in den iPhone-Einstellungen: Werte, Anzeige, Erinnerungen, Bericht,
+/// Sprache, Daten (sichern und einlesen), Löschen, Abo, Quellen, Über. Eigene Ansicht statt `CoreSettingsView`, weil
+/// Calendula nichts überträgt und dessen Datenschutz-Block von Fotos spricht.
 struct MeView: View {
     @Environment(CoreServices.self) private var core
+    @Environment(BadgeStore.self) private var badges
+    @Environment(CycleStore.self) private var store
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
     @Query(sort: \DayLog.day) private var logs: [DayLog]
-    @State private var settings = CycleSettings.load()
-    @State private var plan = ReminderPlan.load()
     @AppStorage(AppLanguageChoice.storageKey) private var language = AppLanguageChoice.system.rawValue
     @State private var showManage = false
     @State private var showReport = false
     @State private var confirmDelete = false
     @State private var restoreNote: String?
+    @State private var isRestoring = false
+    @State private var shared: SharedFile?
+    @State private var showImport = false
+    @State private var importNote: String?
+
+    private var settings: CycleSettings { store.settings }
 
     private var spans: [PeriodSpan] { Diary.periodSpans(logs) }
 
@@ -39,33 +42,32 @@ struct MeView: View {
                     dataGroup
                     deleteGroup
                     accountGroup
+                    sourcesGroup
                     aboutGroup
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, Leicht.pageBottom)
             }
             .appBackground()
+            .coversStatusBar()
             .toolbar(.hidden, for: .navigationBar)
             .manageSubscriptionsSheet(isPresented: $showManage)
             .sheet(isPresented: $showReport) { ReportSheet(values: logs.map(\.value)) }
-            .onChange(of: settings) { _, s in
-                s.save()
-                reschedule()
+            .sheet(item: $shared, onDismiss: { SharedFile.removeAll() }) { file in
+                ShareSheet(items: [file.url])
+                    .ignoresSafeArea()
+                    .presentationDetents([.medium, .large])
             }
-            .onChange(of: plan) { _, p in
-                p.save()
-                reschedule()
+            .fileImporter(isPresented: $showImport, allowedContentTypes: [.commaSeparatedText, .plainText]) { result in
+                importNote = readBackup(result)
             }
             .confirmationDialog(T("me.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("me.delete"), role: .destructive) {
-                    Diary.deleteAll(in: context)
-                    Reminders.cancel(ReminderPlan.ids)
+                    store.eraseEverything(in: context, core: core, badges: badges)
                 }
                 Button(T("common.cancel"), role: .cancel) {}
             }
         }
-        // Blindtest v21 (F2): Grund-Streifen über der Leiste außen am NavigationStack, nicht am ScrollView.
-        .fadesAboveTabBar()
     }
 
     // MARK: Kopf
@@ -116,20 +118,17 @@ struct MeView: View {
 
     private var goalChips: some View {
         ForEach(CycleSettings.Goal.allCases, id: \.self) { goal in
-            ChoiceChip(title: goalTitle(goal), isOn: settings.goal == goal, fills: true, singleLine: true) { settings.goal = goal }
+            ChoiceChip(title: goalTitle(goal), isOn: settings.goal == goal, fills: true, singleLine: true) { store.settings.goal = goal }
         }
     }
 
     // MARK: Zyklus
 
-    private var forecast: Forecast {
-        CycleMath.forecast(periods: spans, today: .now, usualCycle: settings.usualCycle, usualPeriod: settings.usualPeriod)
-    }
-
     private var cycleGroup: some View {
-        let f = forecast
+        @Bindable var store = store
+        let f = store.forecast(spans)
         let cycles = Array(CycleMath.cycleLengths(spans).suffix(CycleMath.maxCyclesForAverage)).count
-        let periods = min(spans.filter { $0.start <= CycleMath.day(.now) }.count, CycleMath.maxCyclesForAverage)
+        let periods = min(CycleMath.periodLengths(spans, today: store.today).count, CycleMath.maxCyclesForAverage)
         // Abschnitt „Deine Werte“ (Blindtest v12: „Zyklus“ doppelte das Ziel-Feld „Zyklus verfolgen“; v14: „Längen“ klang
         // technisch). Die Zeilen sind nur dann bedienbar, wenn der Wert selbst gesetzt ist; dann
         // stehen [−][+] daneben. Berechnete Zeilen sind reine Anzeige, daher kein Pfeil; der Fußtext sagt dann nicht mehr
@@ -141,14 +140,14 @@ struct MeView: View {
         return MeGroup(T("me.lengths"), footer: footer) {
             lengthRow(T("me.cycle.value", f.cycleLength), systemImage: "arrow.triangle.2.circlepath",
                       source: cycles == 1 ? T("me.calc.cycles.one") : cycles > 0 ? T("me.calc.cycles", cycles) : T("me.calc.own"),
-                      value: cycles > 0 ? nil : $settings.usualCycle, range: 21...45)
+                      value: cycles > 0 ? nil : $store.settings.usualCycle, range: 21...45)
             MeDivider()
             lengthRow(T("me.period.value", f.periodLength), systemImage: "drop",
                       source: periods == 1 ? T("me.calc.periods.one") : periods > 0 ? T("me.calc.periods", periods) : T("me.calc.own"),
-                      value: periods > 0 ? nil : $settings.usualPeriod, range: 2...10)
+                      value: periods > 0 ? nil : $store.settings.usualPeriod, range: 2...10)
             if settings.paused {
                 MeDivider()
-                Button { settings.paused = false } label: {
+                Button { store.settings.paused = false } label: {
                     LineButtonLabel(title: T("paused.resume"))
                 }
                 .buttonStyle(.plain)
@@ -202,15 +201,10 @@ struct MeView: View {
 
     @ViewBuilder private var displayGroup: some View {
         if FertileWindow.enabled {
-            MeGroup(T("me.display"), footer: T("me.display.note")) {
-                Toggle(isOn: $settings.showFertile) {
-                    HStack(spacing: 14) {
-                        LineIcon(systemImage: "eye", color: Palette.mute)
-                        Text(T("me.showFertile")).font(Typo.body).foregroundStyle(Palette.ink)
-                    }
-                }
-                .tint(Palette.action)
-                .frame(minHeight: 48)
+            let byPill = store.hidesFertileForPill(logs)
+            MeGroup(T("me.display"), footer: byPill ? T("fertile.pill") : T("me.display.note")) {
+                MeToggle(title: T("me.showFertile"), systemImage: "eye",
+                         isOn: Binding(get: { settings.showFertile }, set: { store.settings.showFertile = $0 }))
             }
         }
     }
@@ -218,25 +212,48 @@ struct MeView: View {
     // MARK: Erinnerungen
 
     private var reminderGroup: some View {
-        MeGroup(T("me.reminders"), footer: T("me.reminders.footer")) {
-            MeToggle(title: T("me.rem.period"), systemImage: "drop", isOn: $plan.periodSoon)
-            if FertileWindow.enabled, settings.showFertile {
+        let plan = store.plan
+        let isBlocked = plan.isAnyOn && !store.notificationsAllowed
+        return MeGroup(T("me.reminders"), footer: settings.paused ? T("me.reminders.paused") : T("me.reminders.footer")) {
+            MeToggle(title: T("me.rem.period"), systemImage: "drop", isOn: reminder(\.periodSoon))
+            if FertileWindow.enabled, settings.showFertile, !store.hidesFertileForPill(logs) {
                 MeDivider()
-                // Graue Umriss-Raute wie alle Zeilen-Symbole (Blindtest v14: das blaue gefüllte Zeichen fiel aus dem Stil);
-                // die Raute ist zugleich das Eisprung-Zeichen der App.
-                MeToggle(title: T("me.rem.fertile"), systemImage: "diamond", isOn: $plan.fertile)
+                MeToggle(title: T("me.rem.fertile"), systemImage: "diamond", isOn: reminder(\.fertile))
             }
             MeDivider()
-            MeToggle(title: T("me.rem.pill"), systemImage: "pills", isOn: $plan.pill)
+            MeToggle(title: T("me.rem.pill"), systemImage: "pills", isOn: reminder(\.pill))
             if plan.pill {
                 MeDivider()
-                timePicker(T("me.rem.pill.time"), hour: $plan.pillHour, minute: $plan.pillMinute)
+                timePicker
                     .font(Typo.body)
                     .foregroundStyle(Palette.ink)
                     .tint(Palette.coralText)
                     .frame(minHeight: 48)
             }
+            if plan.isAnyOn {
+                MeDivider()
+                MeToggle(title: T("me.rem.discreet"), detail: T("me.rem.discreet.d"), systemImage: "eye.slash",
+                         isOn: Binding(get: { store.plan.discreet }, set: { store.plan.discreet = $0 }))
+            }
+            if isBlocked {
+                MeDivider()
+                Button {
+                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                } label: {
+                    MeRowLabel(title: T("me.rem.blocked"), value: nil, detail: T("me.rem.blocked.d"), systemImage: "bell.slash",
+                               color: Palette.coralText)
+                }
+                .buttonStyle(.plain)
+            }
         }
+    }
+
+    /// Schalter einer Erinnerung. Beim Einschalten fragt das iPhone nach der Erlaubnis; geplant wird in `RootView`.
+    private func reminder(_ path: WritableKeyPath<ReminderPlan, Bool>) -> Binding<Bool> {
+        Binding(get: { store.plan[keyPath: path] }, set: { isOn in
+            store.plan[keyPath: path] = isOn
+            if isOn { Task { _ = await store.askForPermission() } }
+        })
     }
 
     // MARK: Bericht
@@ -245,8 +262,8 @@ struct MeView: View {
         MeGroup(T("me.report")) {
             Button { showReport = true } label: { MeRowLabel(title: T("hist.report"), value: "PDF", systemImage: "doc.text") }
                 .buttonStyle(.plain)
-                .disabled(logs.isEmpty)
-                .opacity(logs.isEmpty ? 0.45 : 1)
+                .disabled(spans.isEmpty)
+                .opacity(spans.isEmpty ? 0.6 : 1)
         }
     }
 
@@ -273,19 +290,43 @@ struct MeView: View {
 
     // MARK: Daten
 
-    /// Sichern/Übertragen als eigene Gruppe; Löschen getrennt darunter (Abstimmung Einbau Nr. 5).
+    /// Sichern und einlesen; Löschen getrennt darunter.
     private var dataGroup: some View {
-        MeGroup(T("me.data"), footer: T("me.backup.note")) {
-            ShareLink(item: CycleReport.file(Data(CycleReport.csv(logs: logs.map(\.value)).utf8), name: T("report.file.csv"))) {
+        MeGroup(T("me.data"), footer: importNote ?? T("me.backup.note")) {
+            Button {
+                shared = SharedFile.make(Data(CycleReport.csv(logs: logs.map(\.value)).utf8), name: T("report.file.csv"))
+            } label: {
                 MeRowLabel(title: T("me.backup"), value: "CSV", systemImage: "square.and.arrow.up")
             }
             .buttonStyle(.plain)
+            .disabled(logs.isEmpty)
+            .opacity(logs.isEmpty ? 0.6 : 1)
             MeDivider()
-            Text(T("me.health.later"))
-                .font(Typo.note)
-                .foregroundStyle(Palette.mute)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            Button {
+                importNote = nil
+                showImport = true
+            } label: {
+                MeRowLabel(title: T("me.import"), value: nil, systemImage: "square.and.arrow.down")
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    /// Gewählte Datei lesen und neue Tage übernehmen. Rückgabe: Satz für die Nutzerin.
+    private func readBackup(_ result: Result<URL, Error>) -> String? {
+        guard case .success(let url) = result else { return T("me.import.failed") }
+        let isScoped = url.startAccessingSecurityScopedResource()
+        defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
+        guard let data = try? Data(contentsOf: url),
+              let days = CycleReport.values(csv: String(decoding: data, as: UTF8.self), today: store.today) else {
+            return T("me.import.failed")
+        }
+        let added = Diary.importDays(days, today: store.today, in: context)
+        Haptics.success()
+        switch added {
+        case 0: return T("me.import.none")
+        case 1: return T("me.import.one")
+        default: return T("me.import.done", added)
         }
     }
 
@@ -319,11 +360,47 @@ struct MeView: View {
                 .buttonStyle(.plain)
             MeDivider()
             Button {
-                Task { restoreNote = await core.purchases.restore() ? T("me.restore.ok") : T("me.restore.none") }
+                restoreNote = nil
+                isRestoring = true
+                Task {
+                    let outcome = await core.purchases.restorePurchases()
+                    isRestoring = false
+                    restoreNote = restoreText(outcome)
+                }
             } label: { MeRowLabel(title: T("me.restore"), value: nil) }
                 .buttonStyle(.plain)
+                .disabled(isRestoring)
             if let restoreNote {
-                Text(restoreNote).font(Typo.note).foregroundStyle(Palette.mute).padding(.bottom, 8)
+                Text(restoreNote)
+                    .font(Typo.note)
+                    .foregroundStyle(Palette.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 12)
+            }
+        }
+    }
+
+    /// Abgebrochen: kein Satz. Nicht erreichbar heißt nicht „kein Kauf“.
+    private func restoreText(_ outcome: Purchases.RestoreOutcome) -> String? {
+        switch outcome {
+        case .restored: return T("me.restore.ok")
+        case .notFound: return T("me.restore.none")
+        case .unreachable: return T("me.restore.unreachable")
+        case .cancelled: return nil
+        }
+    }
+
+    // MARK: Quellen
+
+    /// Woher die Aussagen und Rechenregeln stammen (Apple-Regel 1.4.1).
+    private var sourcesGroup: some View {
+        MeGroup(T("me.sources"), footer: T("me.sources.note")) {
+            ForEach(Array(HealthSource.all.enumerated()), id: \.offset) { index, source in
+                if index > 0 { MeDivider() }
+                Button { openURL(source.url) } label: {
+                    MeRowLabel(title: source.publisher, value: nil, detail: source.title)
+                }
+                .buttonStyle(.plain)
             }
         }
     }
@@ -357,22 +434,37 @@ struct MeView: View {
 
     // MARK: Hilfen
 
-    private func reschedule() {
-        let f = CycleMath.forecast(periods: Diary.periodSpans(logs), today: .now,
-                                   usualCycle: settings.usualCycle, usualPeriod: settings.usualPeriod)
-        let p = plan, s = settings
-        Task { await p.schedule(forecast: f, settings: s) }
-    }
-
-    private func timePicker(_ title: String, hour: Binding<Int>, minute: Binding<Int>) -> some View {
-        DatePicker(title, selection: Binding(
-            get: { Calendar.current.date(bySettingHour: hour.wrappedValue, minute: minute.wrappedValue, second: 0, of: .now) ?? .now },
+    private var timePicker: some View {
+        DatePicker(T("me.rem.pill.time"), selection: Binding(
+            get: {
+                Calendar.current.date(bySettingHour: store.plan.pillHour, minute: store.plan.pillMinute, second: 0, of: .now) ?? .now
+            },
             set: { date in
                 let c = Calendar.current.dateComponents([.hour, .minute], from: date)
-                hour.wrappedValue = c.hour ?? 20
-                minute.wrappedValue = c.minute ?? 0
+                var plan = store.plan
+                plan.pillHour = c.hour ?? 20
+                plan.pillMinute = c.minute ?? 0
+                store.plan = plan
             }), displayedComponents: .hourAndMinute)
     }
+}
+
+/// Öffentliche Gesundheitsseiten, auf die sich die Texte und Rechenregeln stützen (gelesen im Dezember 2026).
+struct HealthSource {
+    let publisher: String
+    let title: String
+    let url: URL
+
+    static var all: [HealthSource] { [
+        HealthSource(publisher: "gesundheit.gv.at", title: T("source.cycle"),
+                     url: URL(string: "https://www.gesundheit.gv.at/leben/frauengesundheit/weiblicher-zyklus.html")!),
+        HealthSource(publisher: "NHS", title: T("source.fertile"),
+                     url: URL(string: "https://www.nhs.uk/conditions/periods/fertility-in-the-menstrual-cycle/")!),
+        HealthSource(publisher: "NHS", title: T("source.late"),
+                     url: URL(string: "https://www.nhs.uk/symptoms/missed-or-late-periods/")!),
+        HealthSource(publisher: "NHS", title: T("source.irregular"),
+                     url: URL(string: "https://www.nhs.uk/symptoms/irregular-periods/")!)
+    ] }
 }
 
 // MARK: Bausteine der gruppierten Liste
@@ -420,9 +512,10 @@ struct MeDivider: View {
     }
 }
 
-/// Schalter-Zeile mit feinem Symbol und Schalter in Handlungs-Koralle wie die Knöpfe (Blindtest v10; mindestens 48 pt hoch).
+/// Schalter-Zeile mit feinem Symbol, optional mit einer erklärenden Zeile.
 struct MeToggle: View {
     let title: String
+    var detail: String? = nil
     let systemImage: String
     @Binding var isOn: Bool
 
@@ -430,13 +523,21 @@ struct MeToggle: View {
         Toggle(isOn: $isOn) {
             HStack(spacing: 14) {
                 LineIcon(systemImage: systemImage, color: Palette.mute)
-                Text(title)
-                    .font(Typo.body)
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(Typo.body)
+                        .foregroundStyle(Palette.ink)
+                    if let detail {
+                        Text(detail)
+                            .font(Typo.note)
+                            .foregroundStyle(Palette.mute)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
         .tint(Palette.action)
+        .padding(.vertical, 6)
         .frame(minHeight: 48)
     }
 }

@@ -17,8 +17,8 @@ alles bleibt auf dem iPhone.** Kein Medizinprodukt: keine Diagnose, **nicht zur 
   **Nicht** hinter dem Abo: eintragen, Kalender, Vorausschau, Grund-Erinnerung, Bericht der letzten 3 Zyklen.
 
 ## 3. Abgrenzung zur Geschwister-App „Schwangerschaft“ (Apple 4.3)
-- Zyklusbuch: Zeit **vor** einer Schwangerschaft (Zyklus, Kinderwunsch). Endet mit „positiver Test“: Die App beglückwünscht,
-  pausiert die Vorausschau und nennt die Geschwister-App als Möglichkeit (kein Schwangerschafts-Modus hier).
+- Zyklusbuch: Zeit **vor** einer Schwangerschaft (Zyklus, Kinderwunsch). Endet mit „positiver Test“: Die App pausiert Vorausschau
+  und Erinnerungen, bleibt neutral und rät zur ärztlichen Bestätigung (kein Glückwunsch, keine Werbung; kein Schwangerschafts-Modus hier).
 - Schwangerschaft (anderer Chat): Wochen, Termine, Baby-Entwicklung, Mutterpass. Keine Zyklus-Vorausschau dort.
 - Verschiedene Leitbilder (Flo / Nara), verschiedene Aufbau-Varianten, verschiedene Farbwelten. Abgestimmt über
   `koordination/entscheidungen/zyklus.md` und `…/schwangerschaft.md`.
@@ -100,3 +100,5 @@ Knappste: Menüwahl, Rasenrat, Hausakte (je 7). Geprüft mit Skript (Abstand je 
 - 14.12.2026: Entwurfsseite Platz 1–4 (https://claude.ai/artifact/M9YGakzTddWWj4ZoempDmc); gebaut wird mit Platz 1 bis zur Wahl des Inhabers.
   Menüleiste nach Kern-`floating`: Pille Heute · Kalender · Verlauf · Ich, Eintragen-Knopf rechts daneben (Entwurf Leiste-A2).
 - 14.12.2026: Leitbild und Soll angelegt (Konto 1).
+- 24.12.2026: Überarbeitung (gültig vor Abschnitt 6): Startseite mit der Blüte statt Ring/Bogen, eine Frage nach dem Fragebogen, Erinnerungen
+  anfangs aus und neutral, keine fruchtbaren Tage mit Pille oder bei Verspätung, sichern und einlesen, Quellen unter „Ich“.

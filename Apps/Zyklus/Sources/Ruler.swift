@@ -1,6 +1,6 @@
 import Foundation
 
-/// Reine Rechnungen für das Zykluslineal (Design v3.1, Markenzeichen auf Heute, Kalender und Verlauf) und für die
+/// Reine Rechnungen für Blüte, Kalender und Verlauf und für die
 /// Hervorhebung von „Periode hat begonnen“. Ohne Oberfläche, damit sie getestet werden können.
 
 /// Ein Zyklus auf dem Lineal: Tage 1-basiert ab dem ersten Periodentag, exakt skaliert (ein Tag = gleiche Breite).
@@ -199,7 +199,7 @@ enum PeriodStartEmphasis {
 extension CycleMath {
     /// Geschätztes fruchtbares Fenster, das heute läuft oder als nächstes kommt (nie ein vergangenes: kein „vorbei“).
     static func upcomingFertile(_ f: Forecast, today: Date) -> (window: ClosedRange<Date>, ovulation: Date)? {
-        guard let fertile = f.fertile, let ovulation = f.ovulation else { return nil }
+        guard f.lateDays == 0, let fertile = f.fertile, let ovulation = f.ovulation else { return nil }
         let t = day(today)
         guard fertile.upperBound < t else { return (fertile, ovulation) }
         let shift = max(1, f.cycleLength)
@@ -285,6 +285,13 @@ struct ForecastText {
         if f.lateDays > 0 {
             main = f.lateDays == 1 ? T("today.late.one") : T("today.late", f.lateDays)
             detail = f.startWindow.map { T("today.expectedWas", NoBreak.all(DayRange.text($0))) }
+            if f.suggestsDoctor {
+                more = [T("today.late.doctor")]
+            } else if f.mayMissEntry {
+                more = [T("today.late.missing", f.cycleDay ?? f.lateDays)]
+            } else {
+                more = [T("phase.late.d")]
+            }
             return
         }
         if let days = f.daysUntilNext(from: t), let date = NextPeriod.dateText(f) {
@@ -374,6 +381,75 @@ enum CalendarBands {
     }
 }
 
+extension CalendarLegend {
+    /// Was die Legende nennt: nur Periode, erwartet und fruchtbar, in einer Zeile. „Früher möglich“, Eisprung und
+    /// Einträge erklärt die Karte des angetippten Tages.
+    static func compact(_ kinds: [LegendItem.Kind]) -> [LegendItem.Kind] {
+        var result: [LegendItem.Kind] = []
+        for kind in kinds {
+            switch kind {
+            case .period: result.append(.period)
+            case .forecast, .forecastEarly: result.append(.forecast)
+            case .fertile, .fertileOvulation: result.append(.fertile)
+            case .possible, .ovulation, .entry: break
+            }
+        }
+        return result
+    }
+}
+
+/// Die Blüte auf „Heute“: ein Blatt je Zyklustag, Tag 1 oben, dann im Uhrzeigersinn.
+struct FlowerModel: Equatable, Sendable {
+    enum Tone: Equatable, Sendable { case period, fertile, plain }
+
+    struct Petal: Equatable, Identifiable, Sendable {
+        /// Zyklustag (1 = erster Periodentag).
+        var day: Int
+        var tone: Tone
+        /// Kommende Tage sind nur umrandet.
+        var isComing: Bool
+        var isToday: Bool
+        var id: Int { day }
+    }
+
+    /// Mehr Blätter lassen sich nicht mehr zählen; ein so langer Zyklus endet beim letzten Blatt.
+    static let maxPetals = 60
+
+    var petals: [Petal]
+
+    static func make(_ arc: ArcDays) -> FlowerModel {
+        let count = min(max(arc.days, 1), maxPetals)
+        let today = min(arc.today, count)
+        let petals = (1...count).map { day -> Petal in
+            let tone: Tone
+            if day <= arc.periodDays {
+                tone = .period
+            } else if arc.fertile?.contains(day) == true {
+                tone = .fertile
+            } else {
+                tone = .plain
+            }
+            return Petal(day: day, tone: tone, isComing: day > today, isToday: day == today)
+        }
+        return FlowerModel(petals: petals)
+    }
+
+    /// Leere Blüte vor der ersten Periode.
+    static func empty(days: Int) -> FlowerModel {
+        let count = min(max(days, 1), maxPetals)
+        return FlowerModel(petals: (1...count).map { Petal(day: $0, tone: .plain, isComing: true, isToday: false) })
+    }
+
+    /// Blatt unter dem Finger: der Winkel ab oben im Uhrzeigersinn. In der Mitte (innerhalb von `hole`) keines.
+    static func day(at point: CGPoint, center: CGPoint, hole: CGFloat, count: Int) -> Int? {
+        let dx = Double(point.x - center.x), dy = Double(point.y - center.y)
+        guard count > 0, (dx * dx + dy * dy).squareRoot() > Double(hole) else { return nil }
+        var turn = atan2(dx, -dy) / (2 * Double.pi)
+        if turn < 0 { turn += 1 }
+        return Int((turn * Double(count)).rounded()) % count + 1
+    }
+}
+
 /// Kurzfassung eines Tages für „Letzte Einträge“ auf Heute. Offen stehen nur Blutung, Stimmung und Körper & Schmerzen;
 /// Intimes und Persönliches (Ausfluss, Sex & Lust, Kinderwunsch-Tests, Pille, Schlaf, Verdauung, Temperatur, Notiz,
 /// ausdrückliche „nein“) nur als Anzahl („+2 weitere“), Einzelheiten im Kalender (Blindtest v10: „Ausfluss: wie Eiweiß ·
@@ -410,4 +486,7 @@ struct EntrySummary: Equatable, Sendable {
         if hidden == 1 { parts.append(T("today.entries.more.one")) } else if hidden > 1 { parts.append(T("today.entries.more", hidden)) }
         return parts.joined(separator: NoBreak.dot)
     }
+
+    /// Eine Zeile für „Heute“: „gereizt, Heißhunger“ und die Zahl der übrigen Angaben.
+    var line: String { text.replacingOccurrences(of: NoBreak.dot, with: ", ") }
 }

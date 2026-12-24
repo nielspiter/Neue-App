@@ -4,8 +4,8 @@ Weißer Grund, außen 14 schmale, ovale Blütenblätter in Koralle #F2655A (STIL
 Verlauf. Vorher (Blindtest v10–v16): 14 breite Blätter in Ringelblumen-Orange um eine dicke tiefbraune Mitte; Zugang 2
 fand das wie Sonnenblumen-Clipart, und Orange ist an Setfolio und Estimaro vergeben. Jetzt feiner (Blatt 16 % statt 27 %
 des Radius breit), zweifarbig und ohne braune Mitte (Punkt 15 % statt 36 % des Durchmessers).
-Dieselben Maße wie `CalendulaPetals`/`CalendulaMark` in Sources/Views/Leicht.swift und im Begrüßungsbild
-(bild/begruessung.py): außen Blatt (Ellipse) von 34 % bis 100 % des Radius, Breite 16 %; innen von 20 % bis 58 %, Breite
+Dieselben Maße wie `CalendulaPetals`/`CalendulaMark` in Sources/Views/Leicht.swift:
+außen Blatt (Ellipse) von 34 % bis 100 % des Radius, Breite 16 %; innen von 20 % bis 58 %, Breite
 13 %, um einen halben Blattabstand gedreht. Der Grund wird hier selbst gemalt (deckend), daher bleiben Verlauf und Schatten
 aus scripts/make_icon.py unsichtbar. Aufruf (Repo-Wurzel):
 python3 scripts/make_icon.py Apps/Zyklus/Resources/Assets.xcassets/AppIcon.appiconset/icon.png "#FFFFFF" "#FFFFFF" Apps/Zyklus/icon_motif.py

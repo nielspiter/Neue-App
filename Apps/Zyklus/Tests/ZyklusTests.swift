@@ -608,7 +608,7 @@ final class DesignV31LogicTests: XCTestCase {
             let summary = EntrySummary.make(flow: .medium, isPeriod: true, symptoms: [.irritable, .cravings, .eggWhite],
                                             temperature: nil, note: "").text
             let lines = [text.main, text.detail ?? "", text.fertile ?? "", summary, T("cal.legend.note"),
-                         T("cal.legend.fertileOvulation"), T("note.estimate"), T("today.next", "x", "y")]
+                         T("cal.legend.fertile"), T("note.estimate"), T("today.next", "x", "y")]
             for line in lines {
                 XCTAssertFalse(line.contains(" ·"), "\(code): normales Leerzeichen vor „·“ in „\(line)“")
             }

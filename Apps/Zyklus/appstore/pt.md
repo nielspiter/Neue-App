@@ -25,14 +25,14 @@ REGISTAR EM SEGUNDOS
 • Quase 40 sintomas organizados por grupos: humor, corpo e dores, corrimento, sono e energia, digestão e apetite, sexo e desejo, pílula. E ainda uma nota.
 • Acrescenta ou corrige menstruações anteriores no calendário.
 
-O ARCO E A RÉGUA DO CICLO
-No ecrã inicial, o arco do ciclo mostra onde estás hoje, quando foi a menstruação e quando deve chegar mais ou menos a próxima. No calendário vês o mesmo como régua do ciclo e no histórico cada ciclo aparece como uma barra na mesma escala.
+O TEU CICLO COMO FLOR
+O ecrã inicial mostra o ciclo como uma flor: uma pétala por dia, e a pétala longa é hoje. Toca numa pétala para veres o dia. No histórico, cada ciclo é uma barra na mesma escala.
 
 PREVISÃO HONESTA
 • O dia esperado da próxima menstruação e o início mais cedo possível, por exemplo «aprox. 25 de dez.» e «Possível a partir de 24 de dez.», sempre assinalados como estimativa.
 • Calculada com a média dos teus últimos seis ciclos, no máximo. Se os teus ciclos variam muito, o início possível antecipa-se e a app avisa-te.
-• Dias férteis e ovulação, sempre assinalados como «estimados».
-• Calendário com legenda: menstruação, previsão, dias férteis, ovulação e os teus registos.
+• Dias férteis e ovulação, sempre assinalados como «estimados». Com a pílula não são mostrados.
+• Calendário com a menstruação, a previsão, os dias férteis e os teus registos.
 
 TENTAR ENGRAVIDAR
 • Escolhe o objetivo «Tentar engravidar» e regista a temperatura basal, testes de ovulação (LH) e testes de gravidez.
@@ -41,7 +41,7 @@ TENTAR ENGRAVIDAR
 
 UM RELATÓRIO PARA A TUA GINECOLOGISTA
 • Um PDF com a duração dos ciclos, a duração da menstruação e os sintomas frequentes. Os três últimos ciclos são gratuitos.
-• Exporta todos os registos como tabela (CSV) quando quiseres, também de graça.
+• Guarda todos os registos como tabela (CSV) e importa-os num iPhone novo, também de graça.
 • O relatório só sai do teu iPhone se tu o partilhares.
 
 LEMBRETES
@@ -72,7 +72,7 @@ menstruação,ciclo,calendário,ovulação,férteis,temperatura,pílula,ginecolo
 
 ## Neu in dieser Version
 
-Primeira versão da Calendula: regista a menstruação com um toque, o arco do ciclo, uma previsão estimada com honestidade, um relatório em PDF para a tua ginecologista e oito idiomas. Tudo fica no teu iPhone.
+Primeira versão da Calendula: regista a menstruação com um toque, o ciclo como flor, uma previsão estimada com honestidade, um relatório em PDF para a tua ginecologista e oito idiomas. Tudo fica no teu iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -95,13 +95,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 19.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 28 | 30 | ja |
 | Werbetext | 154 | 170 | ja |
-| Beschreibung | 3952 | 4000 | ja |
+| Beschreibung | 3919 | 4000 | ja |
 | Schlüsselwörter | 94 Bytes | 100 | ja |
-| Neu in dieser Version | 207 | 4000 | ja |
+| Neu in dieser Version | 209 | 4000 | ja |
