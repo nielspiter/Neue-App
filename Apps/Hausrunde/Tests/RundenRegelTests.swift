@@ -291,9 +291,11 @@ final class RundenRegelTests: XCTestCase {
                     state ^= state << 13; state ^= state >> 7; state ^= state << 17
                     return Double(state >> 11) / Double(1 << 53)
                 }
-                return (-2 * log(max(unit(), 1e-12))).squareRoot() * cos(2 * .pi * unit())
+                let size = (-2.0 * log(max(unit(), 1e-12))).squareRoot(), turn = 2.0 * Double.pi * unit()
+                return size * cos(turn)
             }
-            let keep = exp(-5.0 / 100), fresh = drift * (1 - keep * keep).squareRoot()
+            let keep: Double = exp(-0.05)
+            let fresh: Double = drift * (1 - keep * keep).squareRoot()
             var ex = normal() * drift, ey = normal() * drift
             for i in line.indices {
                 ex = ex * keep + normal() * fresh
@@ -301,7 +303,8 @@ final class RundenRegelTests: XCTestCase {
                 line[i] = (x: line[i].x + ex, y: line[i].y + ey)
             }
         }
-        let length = zip(line, line.dropFirst()).reduce(0) { $0 + hypot($1.1.x - $1.0.x, $1.1.y - $1.0.y) }
+        var length = 0.0
+        for i in line.indices.dropFirst() { length += hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y) }
         var pts = points(line, seconds: length / 1000 * pace)
         edit(&pts)
         return Library.save(Recording(sport: .run, start: clock, points: pts, moving: pts.last?.time ?? 0, distance: RouteMath.length(pts), target: nil), context: context)
@@ -365,7 +368,11 @@ final class RundenRegelTests: XCTestCase {
     /// 19 statt 20 Bahnrunden sind 5 % weniger und liegen überall auf der Bahn. Gezählt wird, wie oft es am Start vorbeiging.
     func testEineBahnrundeZuWenigIstKuerzer() throws {
         func track(_ laps: Int) -> [(Double, Double)] {
-            (0...(laps * 40)).map { k in (63.66 * cos(Double(k) / 20 * .pi), 63.66 * sin(Double(k) / 20 * .pi)) }
+            let radius = 63.66
+            return (0...(laps * 40)).map { (k: Int) -> (Double, Double) in
+                let angle = Double(k) * Double.pi / 20
+                return (radius * cos(angle), radius * sin(angle))
+            }
         }
         let first = runAlong(track(20))
         runAlong(track(20))
@@ -451,7 +458,8 @@ final class RundenRegelTests: XCTestCase {
         let last = run(5000, 1480) { pts in
             for i in pts.indices {
                 let km = Double(i) * 10 / 1000
-                pts[i].time += 40 * min(max(km - 2, 0), 1) - 15 * min(max(km - 3, 0), 1)
+                let third = min(max(km - 2, 0), 1), fourth = min(max(km - 3, 0), 1)
+                pts[i].time += 40 * third - 15 * fourth
             }
         }
         let route = try XCTUnwrap(routes.first), best = try XCTUnwrap(Library.best(of: route, in: all))

@@ -333,10 +333,16 @@ final class LibraryTests: XCTestCase {
         for height in [96.0, 150] as [CGFloat] {
             let size = CGSize(width: PlusPicture.width(height), height: height), lens = PlusPicture.lens(height)
             let place = try XCTUnwrap(RouteGlyph.projector(RouteGlyph.sample, in: size, inset: 7))
-            let nearest = RouteGlyph.sample.map(place).map { hypot($0.x - size.width / 2, $0.y - size.height / 2) }.min() ?? 0
+            let middle = CGPoint(x: size.width / 2, y: size.height / 2)
+            let away: [CGFloat] = RouteGlyph.sample.map { p in
+                let at = place(p)
+                return hypot(at.x - middle.x, at.y - middle.y)
+            }
+            let nearest = away.min() ?? 0
             XCTAssertGreaterThan(nearest, lens + 2.5 + 1, "\(height): Linie und Lupe berühren sich")
             // Kreuz 44 pt, 8 pt Luft, Bild, und für die Wörter bleiben auch auf dem kleinsten iPhone 60 pt.
-            XCTAssertLessThanOrEqual(44 + 8 + size.width + 16 + (height > 100 ? 80 : 60), height > 100 ? 361 : 288)
+            let words: CGFloat = height > 100 ? 80 : 60, room: CGFloat = height > 100 ? 361 : 288
+            XCTAssertLessThanOrEqual(size.width + 68 + words, room)
         }
         XCTAssertTrue(PlusView.isShort(647))
         XCTAssertFalse(PlusView.isShort(759))
