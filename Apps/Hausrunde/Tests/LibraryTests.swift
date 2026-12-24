@@ -297,20 +297,22 @@ final class LibraryTests: XCTestCase {
 
     // MARK: Runde 6
 
-    /// Beide Wörter an den Ringen passen ins Bild, berühren einander und keinen Ring; das zum letzten Lauf steht unten rechts.
+    /// Beide Wörter an den Ringen passen ins Bild, berühren weder einander noch einen Ring; das zum letzten Lauf steht rechts unter der Bestzeit.
     func testZuletztAmRing() throws {
         let shapes = [DemoData.timed(DemoData.loop(center: (47.99, 7.86), meters: 7400, wobble: 0.22, seed: 1), secPerKm: 312),
                       DemoData.timed(DemoData.loop(center: (47.982, 7.878), meters: 5100, wobble: 0.35, seed: 2), secPerKm: 327),
                       DemoData.timed(DemoData.line(from: (47.995, 7.842), to: (48.040, 7.930), meters: 11_200), secPerKm: 143)]
         for width in [343.0, 361] {
-            for points in shapes {
+            for (kind, points) in shapes.enumerated() {
                 for count in [6, 9, 12] {
                     let size = CGSize(width: width, height: 214), rings = [true] + Array(repeating: false, count: count - 1)
                     let layout = GrowthRings.layout(points, rings: rings, text: CGSize(width: 42, height: 22), note: CGSize(width: 90, height: 19), in: size)
                     let best = try XCTUnwrap(layout.tag).box, last = try XCTUnwrap(layout.note).box
                     XCTAssertFalse(best.insetBy(dx: -4, dy: -4).intersects(last))
                     XCTAssertGreaterThan(last.midX, width / 2)
-                    XCTAssertGreaterThan(last.midY, 107)
+                    XCTAssertGreaterThan(last.minY, best.maxY)
+                    // Runden: untere Hälfte. Der gerade Weg endet rechts oben, dort steht das Wort neben dem Ziel.
+                    if kind < 2 { XCTAssertGreaterThan(last.midY, 107) }
                     let place = try XCTUnwrap(RouteGlyph.projector(points, in: size, inset: layout.inset))
                     for box in [best, last] {
                         XCTAssertTrue(CGRect(origin: .zero, size: size).contains(box))

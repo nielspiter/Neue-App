@@ -134,7 +134,7 @@ struct PlusView: View {
                 buyButton
                 if !large { small }
             }
-            .padding(.horizontal, 16).padding(.top, short ? 6 : 10).padding(.bottom, short ? 0 : 4)
+            .padding(.horizontal, 16).padding(.top, short ? 6 : 10).padding(.bottom, large ? 10 : (short ? 0 : 4))
             .hrFadeAbove()
         }
     }

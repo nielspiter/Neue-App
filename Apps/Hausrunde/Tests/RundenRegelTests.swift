@@ -470,9 +470,10 @@ final class RundenRegelTests: XCTestCase {
         func verdict(_ meters: Double) -> RouteVerdict { ring.verdicts[Int(meters / 25)] }
         XCTAssertEqual([500, 1500, 2500, 3500, 4500].map { verdict($0) }, [.even, .even, .slower, .faster, .even])
         XCTAssertEqual(GrowthRings.parts(ring.verdicts).count, 4)
-        let spoken = try XCTUnwrap(TodayView.spokenRing(ring, shape: route.shape))
-        XCTAssertTrue(spoken.contains(T("sum.slower") + ": \(Units.distanceUnit) 3"), spoken)
-        XCTAssertTrue(spoken.contains(T("sum.faster") + ": \(Units.distanceUnit) 4"), spoken)
+        let spoken = try XCTUnwrap(TodayView.spokenRing(ring))
+        // Genau diese Kilometer, kein Nachbar.
+        let unit = Units.distanceUnit
+        XCTAssertEqual(spoken, T("sum.slower") + ": \(unit) 3. " + T("sum.faster") + ": \(unit) 4")
 
         // Ohne vergleichbaren Lauf keine Farbe: gratis, Bestzeit selbst, Abkürzung, andersherum.
         XCTAssertFalse(LastRing.make(route: route, last: last, best: best, compares: false).isCompared)
@@ -484,6 +485,6 @@ final class RundenRegelTests: XCTestCase {
         let back = LastRing.make(route: route, last: run(5000, 1520, reversed: true), best: best, compares: true)
         XCTAssertFalse(back.isCompared)
         XCTAssertEqual(back.note, T("routes.last", "+40 s"))
-        XCTAssertNil(TodayView.spokenRing(back, shape: route.shape))
+        XCTAssertNil(TodayView.spokenRing(back))
     }
 }

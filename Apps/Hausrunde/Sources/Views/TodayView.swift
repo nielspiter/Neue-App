@@ -100,10 +100,10 @@ struct TodayView: View {
             let runs = Library.runs(of: route, in: activities), best = Library.best(of: route, in: activities)
             let ring = memo.ring(route, last: runs.first, best: best, compares: compares)
             let text = Self.ringText(sport, runs: runs.count, hasBest: best != nil, colored: ring.verdicts.contains { $0 != .even })
-            let spoken: [String?] = [best.map { T("today.best", RouteMath.durationText($0.moving)) }, ring.note, text, Self.spokenRing(ring, shape: route.shape)]
-            let shown: [String?] = [typeSize.isAccessibilitySize ? ring.note.map { $0 + "." } : nil, text]
+            let spoken: [String?] = [best.map { T("today.best", RouteMath.durationText($0.moving)) }, ring.note, text, Self.spokenRing(ring)]
+            let shown: [String?] = [typeSize.isAccessibilitySize ? ring.note : nil, text]
             // Sehr große Schrift: In der kleinen Zeichnung hat das Wort zum letzten Lauf keinen Platz.
-            Text(shown.compactMap { $0 }.joined(separator: " "))
+            Text(shown.compactMap { $0 }.joined(separator: "\n"))
                 .font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
                 // Die Zeiten und die Farben stehen nur in der Zeichnung; VoiceOver sagt sie dazu.
                 .accessibilityLabel(spoken.compactMap { $0 }.joined(separator: ". "))
@@ -114,11 +114,10 @@ struct TodayView: View {
     }
 
     /// Für VoiceOver, was der äußerste Ring zeigt: „langsamer: km 1, 5, 6“.
-    static func spokenRing(_ ring: LastRing, shape: [GeoPoint]) -> String? {
+    static func spokenRing(_ ring: LastRing) -> String? {
         guard ring.isCompared else { return nil }
-        let index = RouteBook.splitIndex(shape, every: Units.unitMeters)
         func parts(_ verdict: RouteVerdict, _ word: String) -> String? {
-            let found = Set(zip(index, ring.verdicts).filter { $0.1 == verdict }.map(\.0)).sorted()
+            let found = ring.sections.indices.filter { ring.sections[$0] == verdict }
             return found.isEmpty ? nil : "\(word): \(Units.distanceUnit) " + found.map { "\($0 + 1)" }.joined(separator: ", ")
         }
         let words = [parts(.slower, T("sum.slower")), parts(.faster, T("sum.faster"))].compactMap { $0 }

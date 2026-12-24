@@ -108,6 +108,8 @@ struct RouteGlyph: View {
 struct LastRing: Equatable {
     /// Ein Eintrag je Punkt der Referenz; leer = ohne Vergleich.
     var verdicts: [RouteVerdict] = []
+    /// Ein Eintrag je Kilometer (oder Meile) des Laufs, genau wie in der Auswertung.
+    var sections: [RouteVerdict] = []
     /// „zuletzt +36 s“
     var note: String?
 
@@ -119,6 +121,7 @@ struct LastRing: Equatable {
         let mine = last.points, other = best.points
         guard compares, Library.fit(last, on: route) == .whole, mine.count > 1, other.count > 1, !RouteMatcher.isReversed(mine, other) else { return ring }
         let gaps = RouteBook.compareSplits(today: mine, best: other, every: Units.unitMeters).map { row in row.best.map { RouteMath.shownGap(row.today, $0) } }
+        ring.sections = gaps.map { RouteVerdict.of($0) }
         let shape = route.shape
         // Der Lauf kann etwas länger gemessen sein als die Referenz: Der Abschnitt gilt nach dem Anteil am Weg.
         let scale = max(RouteMath.length(shape), 1) / max(RouteMath.length(mine), 1)
@@ -173,7 +176,7 @@ struct GrowthRings: View, Animatable {
         let inset = radius(max(rings.count, 6) - 1) + 5
         guard !rings.isEmpty, text != nil || note != nil else { return (inset: inset, tag: nil, note: nil) }
         // Zuerst das Wort zum letzten Lauf unten rechts (dafür darf die Runde etwas kleiner werden), dann irgendwo, sonst nur die Bestzeit.
-        let tries: [(both: Bool, turns: Int, most: CGFloat)] = note == nil ? [(false, 24, 60)] : [(true, 5, 24), (true, 24, 60), (false, 24, 60)]
+        let tries: [(both: Bool, turns: Int, most: CGFloat)] = note == nil ? [(false, 24, 60)] : [(true, 5, 36), (true, 24, 60), (false, 24, 60)]
         for attempt in tries {
             for more in stride(from: CGFloat(0), through: attempt.most, by: 6) where (inset + more) * 2 <= size.height - 20 {
                 guard let place = RouteGlyph.projector(points, in: size, inset: inset + more) else { break }
