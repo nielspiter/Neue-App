@@ -8,34 +8,15 @@ struct ToolsView: View {
 
     @State private var tool: Tool = UserDefaults.standard.string(forKey: "shotOpen") == "tuner" ? .tuner : .metronome
 
-    @Environment(\.dynamicTypeSize) private var typeSize
-
     var body: some View {
         VStack(spacing: 0) {
-            page
-            // Bei sehr großer Schrift bleibt „Start“ fest über der Menüleiste.
-            if tool == .metronome, typeSize.isAccessibilitySize {
-                MetronomeButtons().pultMargins().padding(.vertical, 8)
+            ToolSwitch(tool: $tool).pultMargins()
+            switch tool {
+            case .metronome: MetronomePanel()
+            case .tuner: TunerPanel()
             }
         }
         .pultBackground()
-    }
-
-    private var page: some View {
-        GeometryReader { geo in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    ToolSwitch(tool: $tool).padding(.top, 16)
-                    switch tool {
-                    case .metronome: MetronomePanel(height: geo.size.height)
-                    case .tuner: TunerPanel(height: geo.size.height)
-                    }
-                }
-                .pultMargins()
-                .padding(.bottom, 24)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
     }
 }
 
@@ -45,35 +26,18 @@ private struct ToolSwitch: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        if typeSize.isAccessibilitySize {
-            HStack(spacing: 6) {
-                item(.metronome, T("tool.metronome"))
-                item(.tuner, T("tool.tuner"))
-            }
-        } else {
-            WordChoice(options: [(value: ToolsView.Tool.metronome, title: T("tool.metronome")), (value: ToolsView.Tool.tuner, title: T("tool.tuner"))],
-                       selection: $tool)
+        let large = typeSize.isAccessibilitySize
+        HStack(spacing: 8) {
+            ChoicePill(title: T("tool.metronome"), isOn: tool == .metronome, height: large ? 56 : 44, fills: large) { tool = .metronome }
+            ChoicePill(title: T("tool.tuner"), isOn: tool == .tuner, height: large ? 56 : 44, fills: large) { tool = .tuner }
+            if !large { Spacer(minLength: 0) }
         }
-    }
-
-    private func item(_ value: ToolsView.Tool, _ title: String) -> some View {
-        let on = value == tool
-        return Button { tool = value } label: {
-            Text(title)
-                .font(.custom(NotenpultStyle.face(.regular), fixedSize: 21))
-                .lineLimit(1)
-                .fixedSize()
-                .foregroundStyle(on ? Stil.onAccent : Stil.ink)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(on ? Stil.accentFill : Stil.paperShade, in: Capsule())
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .contain)
     }
 }
 
-/// „Tippen“ und „Start“. Bei sehr großer Schrift untereinander, je eine Zeile.
+/// „Tempo tippen“ und „Start“. Bei sehr großer Schrift untereinander, je eine Zeile.
 struct MetronomeButtons: View {
     @Environment(Metronome.self) private var metronome
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -86,10 +50,11 @@ struct MetronomeButtons: View {
             }
             .pultLargeLabel()
         } else {
-            HStack(spacing: 12) {
+            ButtonRow() {
                 tap
                 start
             }
+            .dynamicTypeSize(...DynamicTypeSize.large)
         }
     }
 
@@ -97,14 +62,14 @@ struct MetronomeButtons: View {
         Button {
             metronome.tap()
             Haptics.tick()
-        } label: { Text(T("metronome.tap")) }
+        } label: { Text(T("metronome.tap")).lineLimit(1) }
             .buttonStyle(.pultSecondary)
             .accessibilityHint(T("a11y.tap"))
     }
 
     private var start: some View {
         Button { metronome.toggle() } label: {
-            Label(T(metronome.isRunning ? "metronome.stop" : "metronome.start"), systemImage: metronome.isRunning ? "stop.fill" : "play.fill")
+            IconText(title: T(metronome.isRunning ? "metronome.stop" : "metronome.start"), symbol: metronome.isRunning ? "stop.fill" : "play.fill")
         }
         .buttonStyle(.pult)
         .accessibilityIdentifier("metronome")
@@ -113,90 +78,126 @@ struct MetronomeButtons: View {
 
 // MARK: - Metronom
 
-/// Große Zahl, darunter die Schläge, Regler 30–240, Start, Tempo tippen.
+/// Große Zahl, die Taktlinie, Regler 30–240, „Tempo tippen“ und „Start“. Von unten gemessen; die Taktlinie nimmt den Rest.
 struct MetronomePanel: View {
     @Environment(Metronome.self) private var metronome
     @Environment(\.dynamicTypeSize) private var typeSize
-    let height: CGFloat
+    private var large: Bool { typeSize.isAccessibilitySize }
+    private var small: Bool { Stil.isSmall }
 
     var body: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 6) {
-                Text(verbatim: "\(metronome.bpm)")
-                    .font(typeSize.isAccessibilitySize ? Stil.figure(fixed: 88) : Stil.figure(size: height < 600 ? 100 : 128))
-                    .foregroundStyle(Stil.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .contentTransition(.numericText())
-                Text(T("metronome.unit")).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted).dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                BeatStairs().padding(.top, 6)
+        Group {
+            if large {
+                VStack(spacing: 0) {
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            number(96).padding(.top, 14)
+                            BeatLine(thickness: 6, digits: 26, tallest: 84).frame(height: 140).padding(.top, 12)
+                            slider.padding(.top, 14)
+                            failure.padding(.top, 14)
+                            beats.padding(.top, 8)
+                        }
+                        .pultMargins()
+                        .padding(.bottom, 16)
+                    }
+                    MetronomeButtons().pultMargins().padding(.vertical, 8)
+                }
+            } else {
+                VStack(spacing: 0) {
+                    number(small ? 96 : 128).padding(.top, small ? 8 : 22)
+                    BeatLine(thickness: 6, tallest: small ? 141 : 150)
+                        .frame(maxHeight: .infinity)
+                        .overlay(alignment: .top) { failure }
+                        .padding(.top, small ? 8 : 24)
+                        .padding(.bottom, small ? 10 : 24)
+                    slider
+                    MetronomeButtons().padding(.top, small ? 16 : 24)
+                    beats.padding(.top, small ? 12 : 20).padding(.bottom, small ? 8 : 24)
+                }
+                .pultMargins()
             }
-            .frame(maxWidth: .infinity)
-            .padding(.top, max(4, height * 0.02))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("a11y.bpm", metronome.bpm))
-
-            HStack(spacing: 14) {
-                RoundButton(symbol: "minus", label: T("a11y.slower"), size: 48) { metronome.setBpm(metronome.bpm - 1) }
-                Slider(value: Binding(get: { Double(metronome.bpm) }, set: { metronome.setBpm(Int($0.rounded())) }), in: 30...240, step: 1)
-                    .tint(Stil.accentFill)
-                    .accessibilityLabel(T("metronome.unit"))
-                RoundButton(symbol: "plus", label: T("a11y.faster"), size: 48) { metronome.setBpm(metronome.bpm + 1) }
-            }
-            .padding(.top, typeSize.isAccessibilitySize ? 14 : 24)
-
-            if metronome.hasFailed {
-                Text(T("metronome.failed")).font(Stil.text(.subheadline)).foregroundStyle(Stil.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 14)
-            }
-
-            if !typeSize.isAccessibilitySize { MetronomeButtons().padding(.top, 26) }
-
-            StepRow(title: T("metronome.beats"), value: "\(metronome.beatsPerBar)") { metronome.setBeats(metronome.beatsPerBar + $0) }
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .padding(.top, typeSize.isAccessibilitySize ? 10 : 22)
         }
         .onAppear {
             #if DEBUG
-            let beat = UserDefaults.standard.integer(forKey: "shotBeat")
-            if beat > 0 { metronome.freeze(onBeat: beat) }
+            let values = UserDefaults.standard
+            if values.integer(forKey: "shotBeats") > 0 { metronome.setBeats(values.integer(forKey: "shotBeats")) }
+            if values.integer(forKey: "shotBpm") > 0 { metronome.setBpm(values.integer(forKey: "shotBpm")) }
+            if values.integer(forKey: "shotBeat") > 0 { metronome.freeze(onBeat: values.integer(forKey: "shotBeat")) }
             #endif
         }
         .onDisappear { metronome.stop() }
+    }
+
+    private func number(_ size: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            Text(verbatim: "\(metronome.bpm)").font(Stil.figure(size)).tracking(-0.02 * size).foregroundStyle(Stil.ink)
+                .lineLimit(1)
+                .fixedSize()
+                .frame(height: (size * 0.95).rounded())
+                .contentTransition(.numericText())
+            Text(T("metronome.unit")).stil(large ? .subheadline : .body, .regular, Stil.muted)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("a11y.bpm", metronome.bpm))
+    }
+
+    private var slider: some View {
+        HStack(spacing: 14) {
+            RoundButton(symbol: "minus", label: T("a11y.slower")) { metronome.setBpm(metronome.bpm - 1) }
+            Slider(value: Binding(get: { Double(metronome.bpm) }, set: { metronome.setBpm(Int($0.rounded())) }), in: 30...240, step: 1)
+                .tint(Stil.accentFill)
+                .accessibilityLabel(T("metronome.unit"))
+            RoundButton(symbol: "plus", label: T("a11y.faster")) { metronome.setBpm(metronome.bpm + 1) }
+        }
+    }
+
+    @ViewBuilder
+    private var failure: some View {
+        if metronome.hasFailed { Text(T("metronome.failed")).stil(.subheadline).multilineTextAlignment(.center) }
+    }
+
+    private var beats: some View {
+        StepRow(title: T("metronome.beats"), value: "\(metronome.beatsPerBar)") { metronome.setBeats(metronome.beatsPerBar + $0) }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 
 // MARK: - Stimmgerät
 
-/// Stimmgerät: Notenname groß, Skala mit Notenkopf, Kammerton einstellbar.
+/// Stimmgerät: Notenname groß, ein Wort, die Skala; Kammerton und Datenschutz-Satz stehen unten.
 struct TunerPanel: View {
     @Environment(TunerEngine.self) private var tuner
     @Environment(Metronome.self) private var metronome
     @Environment(\.openURL) private var openURL
-    let height: CGFloat
+    private var small: Bool { Stil.isSmall }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            switch tuner.status {
-            case .denied:
-                notice(T("tuner.denied")).padding(.top, 40)
-                Button(T("common.settings")) {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    switch tuner.status {
+                    case .denied:
+                        Text(T("tuner.denied")).stil().padding(.top, 40)
+                        Button(T("common.settings")) {
+                            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                        }
+                        .buttonStyle(.pultSecondary)
+                        .padding(.top, 18)
+                    case .unavailable:
+                        Text(T("tuner.unavailable")).stil().padding(.top, 40)
+                    default:
+                        display.padding(.top, small ? 8 : 24)
+                    }
+                    Spacer(minLength: 24)
+                    StepRow(title: T("tuner.a4"), value: "\(Int(tuner.a4.rounded()))") { tuner.setA4(tuner.a4 + Double($0)) }
+                    Hairline()
+                    Text(T("tuner.private")).stil(.subheadline, .regular, Stil.muted).padding(.top, 12).padding(.bottom, small ? 12 : 34)
                 }
-                .buttonStyle(.pultSecondary)
-                .padding(.top, 18)
-            case .unavailable:
-                notice(T("tuner.unavailable")).padding(.top, 40)
-            default:
-                display.padding(.top, max(12, height * 0.05))
+                .pultMargins()
+                .frame(minHeight: geo.size.height, alignment: .top)
             }
-            StepRow(title: T("tuner.a4"), value: "\(Int(tuner.a4.rounded()))") { tuner.setA4(tuner.a4 + Double($0)) }
-                .padding(.top, 34)
-            Hairline()
-            Text(T("tuner.private")).font(Stil.text(.footnote)).foregroundStyle(Stil.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 14)
+            .scrollBounceBehavior(.basedOnSize)
         }
         .onAppear {
             metronome.stop()
@@ -209,84 +210,106 @@ struct TunerPanel: View {
 
     private var display: some View {
         let reading = tuner.reading
-        let system = NoteMath.system(for: AppSprache.code)
-        return VStack(spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(reading.map { NoteMath.name(midi: $0.midi, system: system) } ?? "–")
-                    .font(Stil.figure(size: 128))
+        let size: CGFloat = small ? 112 : 152
+        return VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                Text(reading.map { NoteMath.name(midi: $0.midi, system: NoteMath.system(for: AppSprache.code)) } ?? "–")
+                    .font(Stil.figure(size))
                     .foregroundStyle(reading == nil ? Stil.staff : Stil.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .fixedSize()
                 if let reading {
-                    Text(verbatim: "\(NoteMath.octave(midi: reading.midi))").font(Stil.figure(.title)).foregroundStyle(Stil.muted)
+                    Text(verbatim: "\(NoteMath.octave(midi: reading.midi))").font(.custom(NotenpultStyle.face(.regular), fixedSize: 28)).foregroundStyle(Stil.muted)
                 }
             }
-            Text(hint(reading)).font(Stil.text(.title3)).foregroundStyle(isRight(reading) ? Stil.accent : Stil.muted)
+            .frame(height: size)
+            Text(reading.map { CentScale.word($0.cents) } ?? T("tuner.listen"))
+                .stil(.title, .medium, reading.map { CentScale.isRight($0.cents) ? Stil.accent : Stil.ink } ?? Stil.muted)
                 .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            CentScale(cents: reading?.cents).padding(.top, 26)
-            Text(reading.map(detail) ?? " ")
-                .font(Stil.text(.footnote)).monospacedDigit().foregroundStyle(Stil.muted)
-                .padding(.top, 6)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.top, 4)
+            CentScale(cents: reading?.cents).frame(height: small ? 80 : 112).padding(.top, small ? 16 : 36)
+            scaleWords(reading).padding(.top, 10)
         }
         .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken(reading))
     }
 
-    private func isRight(_ reading: NoteReading?) -> Bool { reading.map { CentScale.isRight($0.cents) } ?? false }
+    /// „zu tief“ links, „zu hoch“ rechts, dazwischen „+4 Cent · 441,0 Hz“.
+    private func scaleWords(_ reading: NoteReading?) -> some View {
+        ZStack {
+            HStack {
+                Text(T("tuner.tooLow")).stil(.subheadline, .regular, Stil.muted)
+                Spacer(minLength: 0)
+                Text(T("tuner.tooHigh")).stil(.subheadline, .regular, Stil.muted)
+            }
+            Text(reading.map(detail) ?? " ").stil(.subheadline, .medium)
+        }
+        .lineLimit(1)
+        .dynamicTypeSize(...DynamicTypeSize.large)
+    }
 
-    /// „441,0 Hz“; daneben erst, wenn es nicht stimmt, wie weit es fehlt.
     private func detail(_ reading: NoteReading) -> String {
-        let hertz = T("tuner.hz", reading.frequency.formatted(.number.precision(.fractionLength(1)).locale(AppSprache.locale)))
-        guard !isRight(reading) else { return hertz }
-        let cents = Int(reading.cents.rounded())
-        return hertz + ", " + (cents > 0 ? T("tuner.high", cents) : T("tuner.low", -cents))
+        T("tuner.cents", CentScale.signed(reading.cents), reading.frequency.formatted(.number.precision(.fractionLength(1)).locale(AppSprache.locale)))
     }
 
-    private func hint(_ reading: NoteReading?) -> String {
+    /// „A4. 4 Cent zu hoch, stimmt.“
+    private func spoken(_ reading: NoteReading?) -> String {
         guard let reading else { return T("tuner.listen") }
-        return CentScale.word(reading.cents)
-    }
-
-    private func notice(_ text: String) -> some View {
-        Text(text).font(Stil.text(.body)).foregroundStyle(Stil.ink).fixedSize(horizontal: false, vertical: true)
+        let cents = Int(reading.cents.rounded())
+        let name = NoteMath.name(midi: reading.midi, system: NoteMath.system(for: AppSprache.code)) + "\(NoteMath.octave(midi: reading.midi))"
+        return [name, cents == 0 ? "" : T(cents > 0 ? "tuner.high" : "tuner.low", abs(cents)), CentScale.word(reading.cents)].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }
 
-/// Skala −50 bis +50 Cent. Stimmt der Ton, sitzt der Punkt genau auf der Mitte; sonst zeigt er, wohin es fehlt.
+/// Skala −50 bis +50 Cent. Der Punkt steht immer an der echten Stelle; liegt er ganz in der zarten Fläche in der Mitte, stimmt der Ton.
 struct CentScale: View {
     let cents: Double?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Bis hierher sagt die App „Stimmt.“; Wort und Punkt nehmen dieselbe Grenze.
+    /// Bis hierher sagt die App „Stimmt.“; Wort und Zielfläche nehmen dieselbe Grenze.
     static func isRight(_ cents: Double) -> Bool { abs(cents.rounded()) <= 5 }
 
+    /// „Stimmt.“, „Etwas zu hoch“, „Zu tief“.
     static func word(_ cents: Double) -> String {
         if isRight(cents) { return T("tuner.inTune") }
         let near = abs(cents) <= 20
-        return T(cents > 0 ? (near ? "tuner.bitHigh" : "tuner.tooHigh") : (near ? "tuner.bitLow" : "tuner.tooLow"))
+        let word = T(cents > 0 ? (near ? "tuner.bitHigh" : "tuner.tooHigh") : (near ? "tuner.bitLow" : "tuner.tooLow"))
+        return word.prefix(1).uppercased() + word.dropFirst()
     }
 
-    /// Lage des Punkts von −1 bis 1.
-    static func share(_ cents: Double) -> Double { isRight(cents) ? 0 : min(max(cents, -50), 50) / 50 }
+    /// „+4“, „−34“, „0“.
+    static func signed(_ cents: Double) -> String {
+        let value = Int(cents.rounded())
+        return (value > 0 ? "+" : value < 0 ? "\u{2212}" : "") + "\(abs(value))"
+    }
+
+    /// Punkte je Cent bei dieser Breite: ±50 Cent liegen am Rand.
+    static func scale(_ width: CGFloat) -> CGFloat { (width / 2 - 14) / 50 }
+    static let point: CGFloat = 18
+    /// Halbe Breite der Zielfläche: Bei 5 Cent liegt der Punkt gerade noch ganz darin.
+    static func goal(_ width: CGFloat) -> CGFloat { 5 * scale(width) + point / 2 }
+    /// Stelle des Punkts, gemessen von der Mitte.
+    static func offset(_ cents: Double, width: CGFloat) -> CGFloat { CGFloat(min(max(cents, -50), 50)) * scale(width) }
 
     var body: some View {
         GeometryReader { geo in
-            let mid = geo.size.width / 2
-            ZStack(alignment: .topLeading) {
+            let w = geo.size.width, h = geo.size.height, right = cents.map(Self.isRight) ?? false
+            ZStack {
+                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Stil.tint).frame(width: 2 * Self.goal(w))
                 ForEach(-5...5, id: \.self) { step in
-                    Capsule().fill(step == 0 ? Stil.accent : Stil.staff)
-                        .frame(width: step == 0 ? 4 : 3, height: step == 0 ? 56 : 22)
-                        .position(x: mid + CGFloat(step) / 5 * (mid - 10), y: 30)
+                    if step != 0 { Capsule().fill(Stil.staff).frame(width: 3, height: 28).offset(x: CGFloat(step) * 10 * Self.scale(w)) }
                 }
+                Capsule().fill(right ? Stil.accent : Stil.muted).frame(width: 2, height: h - 20)
                 if let cents {
-                    Circle().fill(Self.isRight(cents) ? Stil.accent : Stil.ink).frame(width: 20, height: 20)
-                        .position(x: mid + CGFloat(Self.share(cents)) * (mid - 10), y: 30)
-                        .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: Self.share(cents))
+                    Circle().fill(right ? Stil.accent : Stil.ink).frame(width: Self.point, height: Self.point)
+                        .offset(x: Self.offset(cents, width: w))
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: cents)
                 }
             }
+            .frame(width: w, height: h)
         }
-        .frame(height: 60)
         .accessibilityHidden(true)
     }
 }

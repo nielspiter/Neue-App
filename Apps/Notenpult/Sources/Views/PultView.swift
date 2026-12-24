@@ -1,14 +1,15 @@
 import SwiftUI
 import PhotoCore
 
-/// Ziel einer Übe-Einheit.
+/// Ziel einer Übe-Einheit: ein Abschnitt oder das ganze Stück.
 struct PracticeTarget: Identifiable, Equatable {
     let id = UUID()
     let pieceID: UUID
     let sectionID: UUID?
+    var isWhole = false
 }
 
-/// Start: das heutige Stück auf dem Pult. Titel, das heutige Tempo groß, Band, Leiter, „Üben“.
+/// Start: das heutige Stück auf dem Pult. Titel, was drankommt, das Tempo groß, Band, Tempotreppe, ein Knopf. Alles ohne Rollen.
 struct PultView: View {
     @Environment(PieceStore.self) private var store
     @Environment(\.nav) private var nav
@@ -20,10 +21,23 @@ struct PultView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            page
+            GeometryReader { geo in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if let piece = store.todayPiece {
+                            content(piece, width: geo.size.width)
+                        } else {
+                            empty
+                        }
+                    }
+                    .pultMargins()
+                    .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .topLeading)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            }
             // Bei sehr großer Schrift steht der Hauptknopf fest über der Menüleiste, sonst wäre er erst nach dem Rollen zu sehen.
             if large, let piece = store.todayPiece, let section = focus(piece) {
-                practiceButton(piece, section).pultMargins().padding(.vertical, 8)
+                mainButton(piece, section).pultMargins().padding(.vertical, 10)
             }
         }
         .pultBackground()
@@ -32,87 +46,111 @@ struct PultView: View {
         }
     }
 
-    private func practiceButton(_ piece: Piece, _ section: PieceSection) -> some View {
-        Button { nav.practice(PracticeTarget(pieceID: piece.id, sectionID: section.id)) } label: { Text(Self.practiceTitle(section)) }
-            .buttonStyle(.pult)
-            .pultLargeLabel()
-            .accessibilityIdentifier("practice")
-    }
-
-    /// „Takte 9–15 üben“: Der Knopf sagt, was gleich drankommt.
-    static func practiceTitle(_ section: PieceSection) -> String {
-        section.fromBar == section.toBar ? T("pult.practice.bar", section.fromBar) : T("pult.practice.bars", section.fromBar, section.toBar)
-    }
-
-    private var page: some View {
-        GeometryReader { geo in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if let piece = store.todayPiece {
-                        content(piece, height: geo.size.height)
-                    } else {
-                        header(nil)
-                        empty
-                    }
-                }
-                .pultMargins()
-                .padding(.top, 8)
-                .padding(.bottom, 28)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
     private func focus(_ piece: Piece) -> PieceSection? {
         piece.section(focusID) ?? piece.nextSection ?? piece.sections.first
     }
 
-    @ViewBuilder
-    private func content(_ piece: Piece, height: CGFloat) -> some View {
-        let section = focus(piece)
-        header(piece)
-        if let section {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: "\(section.state.currentBpm)")
-                    .font(large ? Stil.figure(fixed: 88) : Stil.figure(size: 96))
-                    .foregroundStyle(Stil.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .padding(.vertical, -10)
-                if piece.nextSection == nil && focusID == nil {
-                    Text(T("pult.line.done")).font(Stil.text(.body)).foregroundStyle(Stil.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else {
-                    // Was drankommt, dann was die Zahl bedeutet und wohin es geht.
-                    Text(section.title).font(Stil.text(.body)).foregroundStyle(Stil.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(T("metronome.unit") + " · " + T("ladder.target", piece.targetBpm)).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 2)
-                }
-            }
-            .padding(.top, 14)
-            .accessibilityElement(children: .combine)
-            SectionBand(piece: piece, selected: section.id) { focusID = $0.id }
-                .padding(.top, 22)
-            if !large {
-                LadderStaff(ladder: piece.ladder(for: section), state: section.state, height: min(200, max(120, height * 0.27 - (height < 600 ? 20 : 0))))
-                    .padding(.top, 6)
-                practiceButton(piece, section).padding(.top, 14)
-            }
-        } else {
-            Text(T("pult.line.empty")).font(Stil.text(.body)).foregroundStyle(Stil.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 20)
-            Button(T("piece.sections.edit")) { nav.edit(piece) }.buttonStyle(.pult).padding(.top, 16)
+    /// Alles sauber und kein Abschnitt gewählt: Heute ist das ganze Stück dran.
+    private func playsAll(_ piece: Piece) -> Bool { piece.isDone && focusID == nil }
+
+    private func mainButton(_ piece: Piece, _ section: PieceSection) -> some View {
+        let all = playsAll(piece)
+        return Button { nav.practice(PracticeTarget(pieceID: piece.id, sectionID: section.id, isWhole: all)) } label: {
+            Text(all ? T("pult.playAll") : Self.practiceTitle(section)).lineLimit(1)
         }
-        below(piece).padding(.top, 18)
+        .buttonStyle(.pult)
+        .pultLargeLabel()
+        .accessibilityIdentifier("practice")
     }
 
-    /// Titel in einer Zeile; bei mehreren Stücken ein Menü zum Wechseln. Rechts das Profil.
-    private func header(_ piece: Piece?) -> some View {
-        HStack(alignment: .center, spacing: 8) {
-            if let piece {
+    /// „Takte 9–16 üben“: Der Knopf sagt, was gleich drankommt.
+    static func practiceTitle(_ section: PieceSection) -> String {
+        section.fromBar == section.toBar ? T("pult.practice.bar", section.fromBar) : T("pult.practice.bars", section.fromBar, section.toBar)
+    }
+
+    @ViewBuilder
+    private func content(_ piece: Piece, width: CGFloat) -> some View {
+        header(piece, width: width)
+        if let section = focus(piece) {
+            let all = playsAll(piece)
+            if all {
+                TitleBlock(title: T("pult.done.title"), sub: T("pult.done.line"), style: .title2, subStyle: .body).padding(.top, 28)
+            } else {
+                sectionMenu(piece, section).padding(.top, 20)
+                number(piece, section).padding(.top, 4)
+            }
+            SectionBand(piece: piece, selected: all ? nil : section.id) { focusID = $0.id }.padding(.top, 16)
+            if !large {
+                LadderStaff(ladder: piece.ladder(for: section), state: section.state, noteHeight: Stil.isSmall ? 46 : 58)
+                    .frame(minHeight: 100, maxHeight: .infinity)
+                    .padding(.top, 4)
+                mainButton(piece, section).padding(.top, 14)
+            }
+        } else {
+            Text(T("pult.line.empty")).stil(.body, .regular, Stil.muted).padding(.top, 20)
+            Button(T("piece.sections.edit")) { nav.edit(piece) }.buttonStyle(.pult).padding(.top, 16)
+            Spacer(minLength: 0)
+        }
+        below(piece).padding(.top, 8)
+    }
+
+    /// Was drankommt; antippen wählt einen anderen Abschnitt.
+    @ViewBuilder
+    private func sectionMenu(_ piece: Piece, _ section: PieceSection) -> some View {
+        if piece.sections.count > 1 {
+            Menu {
+                ForEach(piece.sections) { other in
+                    Button { focusID = other.id } label: {
+                        if other.id == section.id { Label(other.title, systemImage: "checkmark") } else { Text(other.title) }
+                    }
+                }
+            } label: {
+                HStack(alignment: .lastTextBaseline, spacing: 6) {
+                    SectionName(section.title, style: .title3, weight: .medium)
+                    Pfeil(art: .menu)
+                }
+                .contentShape(Rectangle().inset(by: -9))
+            }
+            .accessibilityHint(T("piece.sections"))
+            .accessibilityIdentifier("sectionMenu")
+        } else {
+            SectionName(section.title, style: .title3, weight: .medium)
+        }
+    }
+
+    private func number(_ piece: Piece, _ section: PieceSection) -> some View {
+        let size: CGFloat = large ? 88 : Stil.isSmall ? 76 : 96
+        let bpm = section.state.currentBpm
+        return Group {
+            if large {
+                VStack(alignment: .leading, spacing: 0) {
+                    figure(bpm, size)
+                    Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted)
+                    Text(T("ladder.target", piece.targetBpm)).stil(.subheadline, .regular, Stil.muted)
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    figure(bpm, size)
+                    Text(T("metronome.unit")).stil(.body, .regular, Stil.muted).lineLimit(1)
+                }
+                .frame(height: (size * 0.95).rounded())
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("a11y.bpm", bpm) + ", " + T("ladder.target", piece.targetBpm))
+    }
+
+    /// Drei Punkte nach links: Dann beginnt die Ziffer sichtbar an der Textkante.
+    private func figure(_ value: Int, _ size: CGFloat) -> some View {
+        Text(verbatim: "\(value)").font(Stil.figure(size)).tracking(-0.02 * size).foregroundStyle(Stil.ink).lineLimit(1).fixedSize().padding(.leading, -3)
+    }
+
+    /// Titel, bei mehreren Stücken ein Menü zum Wechseln. Rechts das Profil. Länger als zwei Zeilen: kleiner und gekürzt, der Pfeil
+    /// steht dann fest daneben.
+    private func header(_ piece: Piece, width: CGFloat) -> some View {
+        let isLong = !large && TextFit.lines(piece.headline, 28, width: width - 48 - 36 - (store.pieces.count > 1 ? 24 : 0)) > 2
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
                 if store.pieces.count > 1 {
                     Menu {
                         ForEach(store.pieces) { other in
@@ -123,50 +161,54 @@ struct PultView: View {
                                 if other.id == piece.id { Label(other.displayTitle, systemImage: "checkmark") } else { Text(other.displayTitle) }
                             }
                         }
-                    } label: { title(piece, chevron: true) }
+                    } label: { title(piece, isLong: isLong, hasMenu: true) }
                         .accessibilityHint(T("pult.switch"))
                 } else {
-                    Button { nav.open(piece) } label: { title(piece, chevron: false) }.buttonStyle(.plain)
+                    Button { nav.open(piece) } label: { title(piece, isLong: isLong, hasMenu: false) }.buttonStyle(.plain)
                 }
+                Spacer(minLength: 0)
+                profileButton
             }
-            Spacer(minLength: 8)
-            Button { nav.profile() } label: {
-                Image(systemName: "person").font(.system(size: 20, weight: .regular)).foregroundStyle(Stil.ink)
-                    .frame(width: 44, height: 44, alignment: .trailing)
-                    .contentShape(Rectangle())
+            .frame(minHeight: 44, alignment: .top)
+            if piece.isExample || !piece.composer.isEmpty {
+                Text(piece.isExample ? T("pult.example") : piece.composer).stil(.subheadline, .regular, Stil.muted).lineLimit(1)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("tab.profile"))
-            .accessibilityIdentifier("profile")
         }
     }
 
-    private func title(_ piece: Piece, chevron: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            HStack(spacing: 6) {
-                Text(piece.headline).font(Stil.title(.title3)).foregroundStyle(Stil.ink).lineLimit(large ? 3 : 2)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                if chevron { Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Stil.muted) }
-            }
-            if !large, piece.isExample || !piece.composer.isEmpty {
-                Text(piece.isExample ? T("pult.example.line") : piece.composer).font(Stil.text(.footnote)).foregroundStyle(Stil.muted).lineLimit(1)
-            }
+    private func title(_ piece: Piece, isLong: Bool, hasMenu: Bool) -> some View {
+        HStack(alignment: isLong ? .center : .lastTextBaseline, spacing: 6) {
+            PultTitle(piece.headline, style: isLong ? .title2 : .title)
+                .lineLimit(large ? 3 : 2)
+                .multilineTextAlignment(.leading)
+            if isLong { Spacer(minLength: 0) }
+            if hasMenu { Pfeil(art: .menu) }
         }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.top, isLong ? 8 : 5)
         .contentShape(Rectangle())
     }
 
-    /// Unter dem Knopf: heute geübt und der Auftritt.
+    private var profileButton: some View {
+        Button { nav.profile() } label: {
+            Image(systemName: "person").font(.system(size: 20, weight: .regular)).foregroundStyle(Stil.ink)
+                .frame(width: 44, height: 44, alignment: .trailing)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.leading, -20)
+        .accessibilityLabel(T("tab.profile"))
+        .accessibilityIdentifier("profile")
+    }
+
+    /// Direkt über der Menüleiste: heute geübt und der Auftritt.
     private func below(_ piece: Piece) -> some View {
         let minutes = DiaryMath.minutes(store.sessions, on: store.today)
         return VStack(spacing: 0) {
             Button { nav.show(.diary) } label: {
                 PultRow {
-                    Text(T("pult.minutes")).font(Stil.text(.body)).foregroundStyle(Stil.ink)
+                    Text(T("pult.minutes")).stil()
                 } value: {
-                    Text(minutes >= goal ? T("pult.minutes.done", minutes) : T("pult.minutes.value", minutes, goal))
-                        .font(Stil.text(.body)).foregroundStyle(Stil.muted)
+                    Text(minutes >= goal ? T("pult.minutes.done", minutes) : T("pult.minutes.value", minutes, goal)).stil(.body, .regular, Stil.muted)
                 }
             }
             .buttonStyle(.plain)
@@ -175,31 +217,41 @@ struct PultView: View {
                 if piece.performanceDate == nil { showDate = true } else { nav.open(piece) }
             } label: {
                 PultRow {
-                    Text(T("pult.performance")).font(Stil.text(.body)).foregroundStyle(Stil.ink)
+                    Text(T("pult.performance")).stil()
                 } value: {
-                    Text(performance(piece)).font(Stil.text(.body)).foregroundStyle(piece.performanceDate == nil ? Stil.accent : Stil.muted)
+                    Text(performance(piece)).stil(.body, .regular, piece.performanceDate == nil ? Stil.accent : Stil.muted)
                 }
             }
             .buttonStyle(.plain)
         }
+        .multilineTextAlignment(.leading)
     }
 
+    /// „3. Feb., in 41 Tagen“, kurz davor „heute“ und „morgen“.
     private func performance(_ piece: Piece) -> String {
         guard let date = piece.performanceDate else { return T("piece.performance.none") }
+        let day = date.local(.dateTime.day().month(.abbreviated))
         let today = Calendar.current.startOfDay(for: store.today)
-        if Calendar.current.startOfDay(for: date) < today { return T("pult.performance.past", date.local(.dateTime.day().month(.wide))) }
-        return PracticePlan.dayText(PracticePlan.daysLeft(until: date, from: store.today))
+        if Calendar.current.startOfDay(for: date) < today { return T("pult.performance.past", day) }
+        let left = PracticePlan.daysLeft(until: date, from: store.today)
+        return left < 2 ? PracticePlan.dayText(left) : day + ", " + PracticePlan.dayText(left)
     }
 
     private var empty: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            LadderSketch(height: 210)
-            PultTitle(T("pult.empty.title"))
-            Text(T("pult.empty.text")).font(Stil.text(.body)).foregroundStyle(Stil.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            Button(T("pieces.add")) { nav.add() }.buttonStyle(.pult).padding(.top, 10)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                PultTitle(T("pult.empty.title")).padding(.top, 5)
+                Spacer(minLength: 0)
+                profileButton
+            }
+            Text(T("pult.empty.text")).stil(.body, .regular, Stil.muted)
+            if !large {
+                LadderSketch(noteHeight: 76, climbs: false).frame(minHeight: 160, maxHeight: .infinity).padding(.top, 20)
+            } else {
+                Spacer(minLength: 24)
+            }
+            Button(T("pieces.add")) { nav.add() }.buttonStyle(.pult).pultLargeLabel().padding(.top, 14).padding(.bottom, Stil.isSmall ? 14 : 28)
         }
-        .padding(.top, 10)
     }
 }
 
@@ -214,7 +266,7 @@ extension PracticePlan {
     }
 }
 
-/// Kopfzeile eines Stücks: „C-Dur · 4/4 · Ziel 120 · 38 Takte“.
+/// Kopfzeile eines Stücks: „C-Dur · 4/4 · Ziel 120 · 32 Takte“.
 enum PieceFacts {
     static func line(_ piece: Piece) -> String {
         var parts: [String] = []
@@ -226,7 +278,7 @@ enum PieceFacts {
             parts.append(unit.title)
         }
         if piece.totalBars > 0 { parts.append(T("piece.bars", piece.totalBars)) }
-        return parts.joined(separator: " · ")
+        return parts.map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }.joined(separator: " · ")
     }
 }
 
@@ -238,34 +290,25 @@ struct PerformanceDateSheet: View {
     @State private var date = Calendar.current.date(byAdding: .day, value: 14, to: CoreClock.now) ?? CoreClock.now
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SheetHead(action: T("common.save"), onClose: { dismiss() }) {
-                store.setPerformance(date, for: pieceID)
-                dismiss()
-            }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    PultTitle(T("date.sheet.title"), style: .title2)
-                    Text(T("date.sheet.text")).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                    DatePicker(T("date.sheet.label"), selection: $date, in: Calendar.current.startOfDay(for: store.today)..., displayedComponents: .date)
-                        .datePickerStyle(.graphical)
-                        .tint(Stil.accentFill)
-                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    if store.piece(pieceID)?.performanceDate != nil {
-                        Button(T("date.sheet.remove")) {
-                            store.setPerformance(nil, for: pieceID)
-                            dismiss()
-                        }
-                        .buttonStyle(.pultLink)
+        PultSheet(action: T("common.save"), onClose: { dismiss() }, onAction: {
+            store.setPerformance(date, for: pieceID)
+            dismiss()
+        }) {
+            VStack(alignment: .leading, spacing: 12) {
+                TitleBlock(title: T("date.sheet.title"), sub: T("date.sheet.text"), subStyle: .body)
+                DatePicker(T("date.sheet.label"), selection: $date, in: Calendar.current.startOfDay(for: store.today)..., displayedComponents: .date)
+                    .datePickerStyle(.graphical)
+                    .tint(Stil.accentFill)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                if store.piece(pieceID)?.performanceDate != nil {
+                    Button(T("date.sheet.remove")) {
+                        store.setPerformance(nil, for: pieceID)
+                        dismiss()
                     }
+                    .buttonStyle(PultLinkStyle(color: Stil.muted))
                 }
-                .pultMargins()
-                .padding(.bottom, 20)
             }
         }
-        .pultBackground()
-        .presentationDetents([.large])
         .onAppear {
             if let existing = store.piece(pieceID)?.performanceDate, existing >= Calendar.current.startOfDay(for: store.today) { date = existing }
         }

@@ -15,20 +15,7 @@ struct Einstieg: View {
     var body: some View {
         VStack(spacing: 0) {
             if page > 0 {
-                HStack {
-                    Button { go(page - 1) } label: {
-                        Image(systemName: "chevron.left").font(.system(size: 19)).foregroundStyle(Stil.ink)
-                            .frame(width: 44, height: 44, alignment: .leading)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("common.back"))
-                    Spacer()
-                    if page == 1 { Button(T("setup.skip")) { go(2) }.buttonStyle(PultLinkStyle(color: Stil.muted)) }
-                }
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .pultMargins()
-                .padding(.top, 8)
+                SheetHead(symbol: "chevron.left", action: page == 1 ? T("setup.skip") : nil, weight: .regular, onClose: { go(page - 1) }) { go(2) }
             }
             GeometryReader { geo in
                 ScrollView {
@@ -40,7 +27,8 @@ struct Einstieg: View {
                         }
                     }
                     .pultMargins()
-                    .padding(.bottom, 24)
+                    .padding(.top, page == 0 ? 0 : Stil.underHead)
+                    .padding(.bottom, page == 0 ? 0 : 16)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .scrollBounceBehavior(.basedOnSize)
@@ -56,9 +44,11 @@ struct Einstieg: View {
                     }
                 }
                 .buttonStyle(.pult)
+                .pultLargeLabel()
                 .accessibilityIdentifier("continue")
                 .pultMargins()
-                .padding(.vertical, 10)
+                .padding(.top, 12)
+                .padding(.bottom, Stil.isSmall ? 12 : 4)
             }
         }
         .pultBackground()
@@ -70,45 +60,32 @@ struct Einstieg: View {
         if reduceMotion { page = new } else { withAnimation(.easeInOut(duration: 0.25)) { page = new } }
     }
 
+    /// Die Treppe füllt den Platz zwischen Namen und Titel.
     private func welcome(_ height: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: "NotaVolta").font(Stil.title(.title3)).foregroundStyle(Stil.accent).padding(.top, 22)
-            LadderSketch(height: large ? 84 : min(320, max(170, height * 0.45))).padding(.top, large ? 4 : 14)
-            Text(T("q.welcome.title")).font(Stil.title(.largeTitle)).foregroundStyle(Stil.ink)
-                .fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: "NotaVolta").stil(.title3, .medium, Stil.accent).padding(.top, 8)
+            LadderSketch(noteHeight: large ? 50 : Stil.isSmall ? 70 : 96, thickness: 5)
+                .frame(minHeight: large ? 110 : 160, maxHeight: large ? 110 : .infinity)
+                .padding(.top, large ? 0 : 14)
+            PultTitle(T("q.welcome.title")).padding(.top, large ? 20 : Stil.isSmall ? 20 : 44)
+            Text(T("q.welcome.line")).stil(.body, .regular, Stil.muted)
                 // Bei größter Schrift passt der ganze Satz über den Knopf.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, large ? 18 : 26)
-            Text(T("q.welcome.line")).font(Stil.text(.body)).foregroundStyle(Stil.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .padding(.top, 10)
+                .padding(.top, 8)
+                .padding(.bottom, large ? 16 : 28)
         }
+        .frame(minHeight: height, alignment: .top)
     }
 
     private var instruments: some View {
         VStack(alignment: .leading, spacing: 0) {
-            question(T("q.instrument.title")).padding(.top, 6)
+            PultTitle(T("q.instrument.title")).padding(.bottom, Stil.isSmall ? 4 : 12)
             ForEach(Instrument.allCases) { item in
-                Button {
+                choice(item.title, isOn: instrument == item.rawValue, height: Stil.isSmall ? 47 : 55) {
                     instrument = item.rawValue
                     Haptics.tick()
                     go(2)
-                } label: {
-                    HStack(spacing: 8) {
-                        Text(item.title).font(Stil.text(.body)).foregroundStyle(Stil.ink).multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 8)
-                        if instrument == item.rawValue {
-                            Image(systemName: "checkmark").font(.system(size: 16, weight: .medium)).foregroundStyle(Stil.accent)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 47)
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(instrument == item.rawValue ? .isSelected : [])
                 if item != Instrument.allCases.last { Hairline() }
             }
         }
@@ -116,12 +93,42 @@ struct Einstieg: View {
 
     private var habits: some View {
         VStack(alignment: .leading, spacing: 0) {
-            question(T("q.level.title")).padding(.top, 14)
-            WordChoice(options: Level.all.map { (value: $0, title: Level.title($0)) }, selection: $level)
-            question(T("q.minutes.title")).padding(.top, 44)
-            WordChoice(options: [10, 20, 30, 45, 60].map { (value: $0, title: T("diary.minutes", $0)) }, selection: $minutes)
+            PultTitle(T("q.level.title")).padding(.bottom, 8)
+            ForEach(Level.all, id: \.self) { item in
+                choice(Level.title(item), isOn: level == item, height: 51) {
+                    level = item
+                    Haptics.tick()
+                }
+                if item != Level.all.last { Hairline() }
+            }
+            PultTitle(T("q.minutes.title")).padding(.top, Stil.isSmall ? 20 : 40)
+            minuteChoice.padding(.top, 16)
+            Text(T("setup.minutes")).stil(.subheadline, .regular, Stil.muted).padding(.top, 8).accessibilityHidden(true)
         }
     }
 
-    private func question(_ text: String) -> some View { PultTitle(text, style: .title2).padding(.bottom, 14) }
+    /// Fünf gleich breite Knöpfe, nur die Zahl.
+    private var minuteChoice: some View {
+        ButtonRow(spacing: 8) {
+            ForEach([10, 20, 30, 45, 60], id: \.self) { value in
+                ChoicePill(title: "\(value)", isOn: minutes == value, height: 52, style: .title3, fills: true) { minutes = value }
+                    .accessibilityLabel(T("diary.minutes", value))
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    private func choice(_ title: String, isOn: Bool, height: CGFloat, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Text(title).stil().multilineTextAlignment(.leading)
+                Spacer(minLength: 8)
+                if isOn { Image(systemName: "checkmark").font(.system(size: 15, weight: .medium)).foregroundStyle(Stil.accent) }
+            }
+            .frame(maxWidth: .infinity, minHeight: large ? 72 : height)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
 }

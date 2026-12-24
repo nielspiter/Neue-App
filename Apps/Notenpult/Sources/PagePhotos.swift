@@ -83,6 +83,9 @@ extension PieceStore {
         return UIImage(contentsOfFile: pagesFolder.appendingPathComponent(files[page]).path)
     }
 
+    /// Alle gespeicherten Seiten in Reihenfolge.
+    func pagePhotos(of piece: Piece) -> [UIImage] { (0..<(piece.photoFiles?.count ?? 0)).compactMap { photo(of: piece, page: $0) } }
+
     /// Gibt es zu dieser Seite das Foto vor dem Richten? Ältere Seiten haben keins.
     func hasOriginal(of piece: Piece, page: Int) -> Bool {
         guard let files = piece.photoFiles, files.indices.contains(page) else { return false }

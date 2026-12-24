@@ -52,8 +52,9 @@ enum SheetPaper {
             let middle = level(0.5), ink = level(0.005), grain = Self.grain(values, width)
             // Alles, was heller ist als das Papier mit seinem Korn, wird Weiß.
             let dead = max(5, 1.5 * grain + 2)
-            // Das Korn darf nur einen kleinen Teil des Abstands zum Druck schlucken, sonst gingen blasse Linien mit verloren.
-            guard dead <= 24, dead <= 0.15 * (middle - ink) else { return nil }
+            // Das Korn darf nur einen kleinen Teil des Abstands zum Druck schlucken und nie mehr als 8 von 255 Stufen: Der dunkelste
+            // Druck sind die Notenköpfe, die Linien und Bleistift-Einträge daneben können viel blasser sein.
+            guard dead <= 8, dead <= 0.15 * (middle - ink) else { return nil }
             self.ink = ink
             white = middle - dead
         }
@@ -150,10 +151,13 @@ enum SheetPaper {
 struct SheetPicture {
     let photo: UIImage
     let page: SheetPaper.Page?
+    /// Wo die Notenzeilen stehen.
+    let staves: SheetStaves
 
     init(_ photo: UIImage) {
         self.photo = photo
         page = SheetPaper.page(photo)
+        staves = photo.cgImage.flatMap { GrayMap($0, width: 900) }.map { SheetStaves($0) } ?? SheetStaves(systems: [0...1], left: 0, right: 1)
     }
 
     var size: CGSize { photo.size }

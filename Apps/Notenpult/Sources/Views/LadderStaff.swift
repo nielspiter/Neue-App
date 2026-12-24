@@ -1,108 +1,128 @@
 import SwiftUI
 import PhotoCore
 
-/// Die Tempo-Leiter, das Zeichen von NotaVolta: jede Stufe eine Notenlinie, versetzt wie eine Treppe. Geschafft dunkel, heute blau,
-/// offen hell. Auf der heutigen Stufe sitzt ein Notenkopf; nach „Sauber“ springt er höher. Im Takt springt die Note der `BeatStairs`.
+/// Die Tempotreppe, das Zeichen von NotaVolta: jede Stufe eine Notenlinie. Geschafft dunkel, heute blau, offen hell. Auf der heutigen
+/// Stufe steht die Note; nach „Sauber“ springt sie eine Stufe höher.
 struct LadderStaff: View {
     let ladder: TempoLadder
     let state: SectionState
-    var height: CGFloat = 180
+    var noteHeight: CGFloat = 58
+    var top: CGFloat?
+    var thickness: CGFloat = 4
     var showsLabels = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Niedrige Fassung für die Übe-Seite und die Bezahlseite.
-    private var isFlat: Bool { height < 100 }
-
     var body: some View {
         GeometryReader { geo in
-            let g = LadderGeometry(count: ladder.steps.count, size: geo.size, isFlat: isFlat)
-            let current = ladder.stepIndex(state.currentBpm)
+            let g = LadderGeometry(count: ladder.steps.count, size: geo.size, noteHeight: noteHeight, top: top, thickness: thickness, hasLabels: showsLabels)
+            let step = ladder.stepIndex(state.currentBpm)
             ZStack(alignment: .topLeading) {
-                ForEach(0..<ladder.steps.count, id: \.self) { index in
-                    Capsule()
-                        .fill(color(index, current))
-                        .frame(width: g.lineWidth, height: 3)
-                        .position(g.center(index))
-                }
-                if showsLabels { labels(g) }
-                NoteHead()
-                    .scaleEffect(isFlat ? 0.68 : 1)
-                    .position(x: g.center(current).x, y: g.center(current).y - (isFlat ? 6 : 8))
-                    .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.35), value: current)
+                LadderSteps(ladder: ladder, state: state, g: g)
+                NoteHead(height: noteHeight)
+                    .position(NoteHead.center(foot: g.foot(step), height: noteHeight))
+                    .animation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.3), value: step)
             }
         }
-        .frame(height: height)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("a11y.ladder", state.currentBpm, ladder.startBpm, ladder.targetBpm))
+    }
+}
+
+/// Die Stufen und darunter „Start 64“ und „Ziel 120“ auf einer Zeile, damit nie etwas an die Note stößt.
+struct LadderSteps: View {
+    let ladder: TempoLadder
+    let state: SectionState
+    let g: LadderGeometry
+
+    var body: some View {
+        let current = ladder.stepIndex(state.currentBpm)
+        ZStack(alignment: .topLeading) {
+            ForEach(0..<g.count, id: \.self) { index in
+                Capsule().fill(color(index, current))
+                    .frame(width: g.lineWidth, height: g.thickness)
+                    .position(g.center(index))
+            }
+            if g.hasLabels {
+                HStack {
+                    Text(T("ladder.start", ladder.startBpm))
+                    Spacer(minLength: 8)
+                    Text(T("ladder.target", ladder.targetBpm))
+                }
+                .lineLimit(1)
+                .font(.custom(NotenpultStyle.face(.regular), fixedSize: 13))
+                .foregroundStyle(Stil.muted)
+                .frame(width: g.size.width)
+                .position(x: g.size.width / 2, y: g.center(0).y + 16)
+            }
+        }
     }
 
     private func color(_ index: Int, _ current: Int) -> Color {
         if state.status == .clean || index < current { return Stil.ink }
         return index == current ? Stil.accent : Stil.staff
     }
-
-    /// Start links unter der ersten, Ziel rechts über der letzten Linie.
-    private func labels(_ g: LadderGeometry) -> some View {
-        ZStack(alignment: .topLeading) {
-            Text(verbatim: "\(ladder.startBpm)").fixedSize().position(x: 14, y: g.center(0).y + (isFlat ? 12 : 16))
-            if ladder.steps.count > 1 {
-                Text(verbatim: "\(ladder.targetBpm)").fixedSize().position(x: g.size.width - 16, y: g.center(ladder.steps.count - 1).y - (isFlat ? 13 : 16))
-            }
-        }
-        .font(Stil.text(.footnote))
-        .monospacedDigit()
-        .foregroundStyle(Stil.muted)
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-    }
 }
 
-/// Wo die Stufen liegen. Ohne Ansicht, damit es prüfbar ist.
+/// Wo die Stufen liegen: die erste beginnt an der Textkante, die letzte endet am rechten Rand. Ohne Ansicht, damit es prüfbar ist.
 struct LadderGeometry {
     let count: Int
     let size: CGSize
-    var isFlat = false
-    /// Platz für den Notenkopf mit Hals oben und die Startzahl unten.
-    private var top: CGFloat { isFlat ? min(30, size.height * 0.42) : 46 }
-    private var bottom: CGFloat { isFlat ? min(20, size.height * 0.28) : 26 }
+    var noteHeight: CGFloat = 58
+    /// Abstand der obersten Stufe von der Bildkante; sonst 80 % der Note.
+    var top: CGFloat?
+    var thickness: CGFloat = 4
+    var hasLabels = true
 
-    var lineWidth: CGFloat {
-        let step = size.width / CGFloat(max(count, 1))
-        return count == 1 ? size.width : max(3, step - (step > 12 ? 4 : 1))
-    }
+    private var above: CGFloat { top ?? noteHeight * 0.8 }
+    private var below: CGFloat { hasLabels ? 26 : 8 }
+    private var gap: CGFloat { size.width / CGFloat(max(count, 1)) > 12 ? 5 : 1 }
+
+    var lineWidth: CGFloat { max(1, (size.width + gap) / CGFloat(max(count, 1)) - gap) }
 
     func center(_ index: Int) -> CGPoint {
-        guard count > 1 else { return CGPoint(x: size.width / 2, y: size.height - bottom) }
-        let share = CGFloat(index) / CGFloat(count - 1)
-        let x = size.width * (CGFloat(index) + 0.5) / CGFloat(count)
-        return CGPoint(x: x, y: size.height - bottom - share * (size.height - top - bottom))
+        let share = count > 1 ? CGFloat(index) / CGFloat(count - 1) : 0
+        return CGPoint(x: CGFloat(index) * (lineWidth + gap) + lineWidth / 2, y: size.height - below - share * max(0, size.height - above - below))
     }
+
+    /// Fuß der Note, 1 über dem Strich.
+    func foot(_ index: Int) -> CGPoint { CGPoint(x: center(index).x, y: center(index).y - thickness / 2 - 1) }
 }
 
-/// Viertelnote: schräger Kopf mit Hals.
+/// Viertelnote: schräger Kopf mit Hals. `height` vom Fuß bis zur Spitze des Halses.
 struct NoteHead: View {
+    var height: CGFloat = 42
     var color: Color = Stil.accent
 
+    /// Mitte des Bildes, wenn der Fuß (Mitte unter dem Kopf) auf `foot` steht.
+    static func center(foot: CGPoint, height: CGFloat) -> CGPoint { CGPoint(x: foot.x, y: foot.y - height / 2) }
+
     var body: some View {
-        ZStack {
-            Ellipse().fill(color).frame(width: 18, height: 13).rotationEffect(.degrees(-22))
-            Capsule().fill(color).frame(width: 2.2, height: 34).offset(x: 7.6, y: -18)
+        let k = height / 42
+        ZStack(alignment: .topLeading) {
+            Ellipse().fill(color).frame(width: 18 * k, height: 13 * k).rotationEffect(.degrees(-22)).position(x: 10 * k, y: 35 * k)
+            Capsule().fill(color).frame(width: 2.2 * k, height: 34 * k).position(x: 17.6 * k, y: 17 * k)
         }
-        .frame(width: 24, height: 16)
+        .frame(width: 20 * k, height: height)
         .accessibilityHidden(true)
     }
 }
 
-/// Beispiel-Leiter für Begrüßung und Bezahlseite; der Notenkopf steigt einmal Stufe für Stufe.
+/// Beispiel-Treppe für Begrüßung und Bezahlseite; die Note steigt einmal Stufe für Stufe.
 struct LadderSketch: View {
-    var height: CGFloat = 230
+    var noteHeight: CGFloat = 96
+    var top: CGFloat?
+    var thickness: CGFloat = 4
+    /// Leeres Pult: Die Note wartet auf der ersten Stufe.
+    var climbs = true
     private let ladder = TempoLadder(start: 60, target: 100)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var bpm = 60
 
     var body: some View {
-        LadderStaff(ladder: ladder, state: SectionState(status: .shaky, currentBpm: bpm), height: height, showsLabels: false)
+        LadderStaff(ladder: ladder, state: SectionState(status: .shaky, currentBpm: bpm), noteHeight: noteHeight, top: top, thickness: thickness, showsLabels: false)
             .accessibilityHidden(true)
             .task {
+                guard climbs else { return }
                 guard !reduceMotion else {
                     bpm = 80
                     return
@@ -123,7 +143,9 @@ struct SectionBand: View {
     var selected: UUID?
     var showsBars = true
     var onSelect: ((PieceSection) -> Void)?
-    @ScaledMetric(relativeTo: .caption) private var labelHeight: CGFloat = 16
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Taktzahl 13, bei sehr großer Schrift 20.
+    private var digits: CGFloat { typeSize.isAccessibilitySize ? 20 : 13 }
 
     private static let spacing: CGFloat = 5
 
@@ -136,7 +158,7 @@ struct SectionBand: View {
                 }
             }
         }
-        .frame(height: showsBars ? 26 + min(labelHeight, 26) : 14)
+        .frame(height: showsBars ? digits + 20 : 10)
     }
 
     /// Breiten nach Taktzahl; kein Abschnitt unter 10 Punkten, und zusammen nie breiter als das Band.
@@ -152,7 +174,7 @@ struct SectionBand: View {
     @ViewBuilder
     private func cell(_ section: PieceSection, width: CGFloat) -> some View {
         let on = section.id == selected
-        let content = VStack(alignment: .leading, spacing: 7) {
+        let content = VStack(alignment: .leading, spacing: 5) {
             ZStack(alignment: .leading) {
                 Capsule().fill(Stil.staff)
                 Capsule().fill(on ? Stil.accent : Stil.ink)
@@ -161,16 +183,13 @@ struct SectionBand: View {
             .frame(width: width, height: 10)
             if showsBars {
                 Text(verbatim: width > 24 ? "\(section.fromBar)" : "")
-                    .font(Stil.text(.caption, weight: on ? .medium : .regular))
-                    .monospacedDigit()
+                    .font(.custom(NotenpultStyle.face(on ? .medium : .regular), fixedSize: digits))
                     .foregroundStyle(on ? Stil.accent : Stil.muted)
                     .fixedSize()
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
         }
         .frame(width: width, alignment: .leading)
-        .padding(.vertical, showsBars ? 0 : 2)
-        .contentShape(Rectangle().inset(by: -6))
+        .contentShape(Rectangle().inset(by: -8))
         if let onSelect {
             Button { onSelect(section) } label: { content }
                 .buttonStyle(.plain)

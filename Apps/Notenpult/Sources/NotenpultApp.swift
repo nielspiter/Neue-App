@@ -3,6 +3,7 @@ import PhotoCore
 
 @main
 struct NotenpultApp: App {
+    @UIApplicationDelegateAdaptor(PultDelegate.self) private var delegate
     @State private var core: CoreServices
     @State private var store = PieceStore()
     @State private var metronome = Metronome()

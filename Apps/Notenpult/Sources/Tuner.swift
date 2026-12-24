@@ -185,10 +185,13 @@ final class TunerEngine {
         guard status != .listening else { return }
         // Bildschirmfotos (`-shotOpen tuner`): Beispiel-Anzeige (A, 4 Cent hoch) ohne Mikrofon-Abfrage, damit die
         // Systemabfrage nicht über den folgenden Fotos stehen bleibt. Im normalen Betrieb fragt erst das Öffnen des Stimmgeräts.
-        if UserDefaults.standard.string(forKey: "shotOpen") == "tuner" {
+        // `-shotHertz 0` zeigt die Seite ohne Ton, jede andere Zahl diesen Ton.
+        let values = UserDefaults.standard
+        if values.string(forKey: "shotOpen") == "tuner" || values.string(forKey: "shotTool") == "tune" {
             status = .listening
             KeepAwake.set(.tuner, true)
-            reading = NoteMath.reading(frequency: a4 * pow(2, 4.0 / 1200), a4: a4)
+            let hertz = values.object(forKey: "shotHertz") == nil ? a4 * pow(2, 4.0 / 1200) : values.double(forKey: "shotHertz")
+            reading = NoteMath.reading(frequency: hertz, a4: a4)
             return
         }
         switch AVAudioApplication.shared.recordPermission {

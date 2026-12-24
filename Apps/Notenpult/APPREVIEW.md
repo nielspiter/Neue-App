@@ -21,7 +21,7 @@ What it does:
   joined, renamed and moved on the device.
 - Each section gets an on-device "tempo ladder": start slowly; after the user taps "Clean" the built-in metronome goes
   4 bpm faster up to the goal tempo; after two "Again" in a row it goes 4 bpm slower. This rule runs on the device.
-  The app does not listen to or judge the playing; the user decides, and the practice page says so.
+  The app does not listen to or judge the playing; the user decides.
 - Built-in metronome (generated click, accent on beat 1, tap tempo), chromatic tuner (pitch detection on the device,
   adjustable concert pitch), recording of a run-through for comparison, practice diary with teacher notes, and a plan
   to a performance date (weekly goal tempo per section plus a buffer week; day by day when less than two weeks remain).
@@ -29,11 +29,11 @@ What it does:
 Permissions:
 - Camera: only to photograph sheet music.
 - Microphone: for the tuner (analysed on the device, nothing recorded or sent) and, only when the user taps
-  "Record a run-through", to save a recording as a file on the device. Recordings are never uploaded.
+  "Record" on the practice page, to save a recording as a file on the device. Recordings are never uploaded.
 
-How to test: an example piece (Clementi, Sonatina Op. 36 No. 1, public domain) is on the "Stand" tab from the first
-launch. Tap "Practise section", then "Start" and "Clean" a few times and watch the tempo ladder and metronome speed up. The tuner
-and metronome are on the "Tools" tab; the tuner also opens from the tuning fork on the practice page. To try the photo analysis, open "Pieces", tap "New piece" and photograph any printed
+How to test: an example piece ("Etude in C", our own composition) is on the "Stand" tab from the first
+launch. Tap "Practise bars 1–8", then "Start" and "Clean" a few times and watch the tempo ladder and metronome speed up. The tuner
+and metronome are on the "Tools" tab; the tuner also opens from "Tune" on the practice page. The practice page is the only one that turns to landscape. To try the photo analysis, open "Pieces", tap "New piece" and photograph any printed
 sheet music. One analysis and one piece are free.
 
 Background audio is used for exactly two things the user has started: the metronome keeps clicking when the screen is locked
@@ -46,5 +46,5 @@ comparing earlier recordings. Metronome, tuner and diary are always free. No log
 ## Deutsch (für den Inhaber)
 NotaVolta ist kein Kurs wie Simply Piano, sondern hilft beim Üben der eigenen Noten, für jedes Instrument. Kamera nur fürs
 Notenblatt; Mikrofon fürs Stimmgerät (bleibt auf dem Gerät) und für Aufnahmen, die nur auf Knopfdruck entstehen und das
-iPhone nie verlassen. Prüfweg: Beispielstück auf dem Pult, „Abschnitt üben“, „Start“, dann ein paarmal „Sauber“ tippen.
+iPhone nie verlassen. Prüfweg: Beispielstück auf dem Pult, „Takte 1–8 üben“, „Start“, dann ein paarmal „Sauber“ tippen.
 Im Hintergrund laufen nur das Metronom und eine bewusst gestartete Aufnahme weiter; das Stimmgerät lässt das Mikrofon los.

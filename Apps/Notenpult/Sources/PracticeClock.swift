@@ -42,9 +42,14 @@ struct PracticePass: Identifiable, Equatable {
 /// Was am Ende einer Einheit ins Tagebuch kommt.
 enum PracticeLog {
     /// `nil`, wenn nichts passiert ist (nur kurz hineingesehen).
-    static func session(piece: Piece, passes: [PracticePass], lastSection: UUID?, minutes: Int, note: String, date: Date) -> PracticeSession? {
+    /// `wholeBpm`: Tempo, wenn das ganze Stück durchgespielt wurde.
+    static func session(piece: Piece, passes: [PracticePass], lastSection: UUID?, minutes: Int, note: String, date: Date, wholeBpm: Int? = nil) -> PracticeSession? {
         let note = note.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !passes.isEmpty || minutes >= 1 || !note.isEmpty else { return nil }
+        if passes.isEmpty, let wholeBpm {
+            return PracticeSession(date: date, minutes: max(minutes, 1), pieceID: piece.id, pieceTitle: piece.displayTitle, sectionID: nil,
+                                   sectionLabel: piece.allBarsText.replacingOccurrences(of: " ", with: "\u{00A0}"), bpm: wholeBpm, note: note)
+        }
         // Der meistgeübte Abschnitt, nicht der zuletzt angetippte.
         var counts: [UUID: Int] = [:]
         for pass in passes { counts[pass.sectionID, default: 0] += 1 }

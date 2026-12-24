@@ -45,23 +45,59 @@ struct SheetImage: View {
     }
 }
 
-/// Beim Üben: der Ausschnitt mit genau den Takten, die dran sind, randlos über die Breite. Immer ganze Notensysteme: Ist der
-/// Ausschnitt höher als erlaubt, wird er kleiner statt abgeschnitten.
-struct SectionCrop: View {
+/// Lage eines Notenbilds: Die Notenlinien reichen von Rand zu Rand, Taktzahlen und Akkoladen dürfen links darüber hinausragen. Ist das
+/// Bild dann höher als erlaubt, wird es kleiner statt abgeschnitten und steht mittig. Ohne Ansicht, damit es prüfbar ist.
+struct StripLayout: Equatable {
+    /// Größe des ganzen Bildes.
+    let image: CGSize
+    /// Linke obere Ecke des Bildes, gemessen im sichtbaren Streifen.
+    let origin: CGPoint
+    /// Höhe des sichtbaren Streifens.
+    let height: CGFloat
+
+    init(image size: CGSize, staves: SheetStaves, range: ClosedRange<Double>, width: CGFloat, margin: CGFloat, limit: CGFloat = .infinity) {
+        let span = CGFloat(max(0.1, staves.right - staves.left)), room = max(1, width - 2 * margin)
+        let part = CGFloat(range.upperBound - range.lowerBound)
+        var w = room / span
+        var h = w * size.height / max(size.width, 1)
+        let scale = h * part > limit ? limit / (h * part) : 1
+        w *= scale
+        h *= scale
+        image = CGSize(width: w, height: h)
+        origin = CGPoint(x: margin + (room - w * span) / 2 - CGFloat(staves.left) * w, y: -CGFloat(range.lowerBound) * h)
+        height = h * part
+    }
+}
+
+/// Schneidet nur oben und unten ab; seitlich darf eine Taktzahl hinausragen.
+private struct OpenSides: Shape {
+    func path(in rect: CGRect) -> Path { Path(rect.insetBy(dx: -60, dy: 0)) }
+}
+
+/// Ein waagerechter Streifen des Notenblatts, immer ganze Notenzeilen.
+struct SheetStrip: View {
     let picture: SheetPicture
-    let label: String
-    var limit: CGFloat = 220
+    let range: ClosedRange<Double>
+    let width: CGFloat
+    var margin: CGFloat = Stil.margin
+    var limit: CGFloat = .infinity
 
     var body: some View {
-        SheetImage(picture: picture)
-            .aspectRatio(picture.size.width / max(picture.size.height, 1), contentMode: .fit)
-            .frame(maxWidth: .infinity, maxHeight: limit)
+        let layout = StripLayout(image: picture.size, staves: picture.staves, range: range, width: width, margin: margin, limit: limit)
+        Color.clear
+            .frame(width: width, height: layout.height)
+            .overlay(alignment: .topLeading) {
+                SheetImage(picture: picture)
+                    .frame(width: layout.image.width, height: layout.image.height)
+                    .offset(x: layout.origin.x, y: layout.origin.y)
+            }
+            .clipShape(OpenSides())
             .contentShape(Rectangle())
-            .accessibilityLabel(label)
-            .accessibilityAddTraits(.isButton)
     }
+}
 
-    /// Schneidet den Abschnitt aus dem (aufrecht gespeicherten) Foto, mit etwas Rand oben und unten.
+/// Schneidet den Abschnitt aus dem (aufrecht gespeicherten) Foto, mit etwas Rand oben und unten.
+enum SectionCrop {
     static func crop(_ image: UIImage, _ area: PhotoArea) -> UIImage? {
         guard let cg = image.cgImage else { return nil }
         let height = CGFloat(cg.height)
@@ -73,164 +109,215 @@ struct SectionCrop: View {
     }
 }
 
-/// Das ganze Notenblatt: vergrößern, blättern, Seiten hinzufügen, umsortieren, entfernen und die Takte des Abschnitts darauf verschieben.
+/// Das ganze Notenblatt: vergrößern, das eigene Foto daneben ansehen, blättern, Seiten hinzufügen, umsortieren, entfernen und die Takte
+/// des Abschnitts darauf einfassen. Quer füllt das Blatt die Breite.
 struct SheetViewer: View {
     @Environment(PieceStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var typeSize
     let pieceID: UUID
     let sectionID: UUID?
     @State private var page = 0
     @State private var picks: [PhotosPickerItem] = []
     @State private var area: PhotoArea?
     @State private var placing = false
-    @State private var images: [UIImage] = []
+    @State private var pictures: [SheetPicture] = []
+    @State private var isLoading = true
     @State private var confirmRemove = false
-    /// Das Foto, wie es aufgenommen wurde, statt des gerade gerichteten Blatts.
-    @State private var showsOriginal = false
+    /// Das Foto, wie es aufgenommen wurde, statt der Druckseite.
+    @State private var showsPhoto = false
     @State private var isAdding = false
 
     private var piece: Piece? { store.piece(pieceID) }
-    private var original: UIImage? { piece.flatMap { store.original(of: $0, page: page) } }
+    private var section: PieceSection? { piece?.section(sectionID) }
 
     var body: some View {
-        VStack(spacing: 0) {
-            SheetHead(action: headAction, onClose: { if placing { placing = false } else { dismiss() } }) {
-                guard placing else {
-                    showsOriginal.toggle()
-                    return
+        GeometryReader { geo in
+            let wide = geo.size.width > geo.size.height
+            VStack(alignment: .leading, spacing: 0) {
+                SheetHead(action: headAction, onClose: close, onAction: headTapped)
+                if isLoading {
+                    ProgressView().tint(Stil.accent).frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if pictures.isEmpty {
+                    empty
+                } else if placing {
+                    placePage(geo.size.width)
+                } else {
+                    if !wide { PultTitle(T(isPhoto ? "sheet.photo.title" : "sheet.title")).pultMargins().padding(.top, Stil.underHead) }
+                    pages.padding(.top, wide ? 0 : 16)
+                    if !wide { bottom }
                 }
-                if let sectionID { store.setArea(area.map { whole($0) }, pieceID: pieceID, sectionID: sectionID) }
-                placing = false
-            }
-            if images.isEmpty {
-                empty
-            } else {
-                TabView(selection: $page) {
-                    ForEach(Array(images.enumerated()), id: \.offset) { index, image in
-                        // Nach dem Umsortieren muss das Bild neu aufgebaut werden, nicht nur seine Stelle.
-                        pageView(image, index).id(ObjectIdentifier(image)).tag(index)
-                    }
-                }
-                .tabViewStyle(.page(indexDisplayMode: .never))
-                bottom
             }
         }
         .pultBackground()
-        .onAppear(perform: load)
-        .onChange(of: page) { _, _ in showsOriginal = false }
+        .task { await load(keeping: nil) }
+        .onAppear { Drehung.open(true) }
+        .onChange(of: placing) { _, now in Drehung.open(!now) }
+        .onChange(of: page) { _, _ in showsPhoto = false }
         .onChange(of: picks) { _, items in Task { await add(items) } }
         .confirmationDialog(T("sheet.page.remove.title"), isPresented: $confirmRemove, titleVisibility: .visible) {
             Button(T("sheet.page.remove"), role: .destructive) {
                 store.removePage(page, of: pieceID)
-                load(keeping: max(0, page - 1))
+                Task { await load(keeping: max(0, page - 1)) }
             }
         } message: {
             Text(T("sheet.page.remove.message"))
         }
     }
 
-    /// Beim Markieren „Sichern“, sonst der Weg zum Original, falls das Blatt gerichtet und zugeschnitten wurde.
+    private func close() {
+        if placing {
+            placing = false
+        } else {
+            Drehung.open(false)
+            dismiss()
+        }
+    }
+
+    // MARK: Druckseite oder Foto
+
+    private var hasOriginal: Bool { piece.map { store.hasOriginal(of: $0, page: page) } ?? false }
+    /// Ohne sichere Druckseite ist gleich das Foto zu sehen.
+    private var isPhoto: Bool { showsPhoto || (pictures.indices.contains(page) && pictures[page].page == nil) }
+
+    /// Beim Markieren „Sichern“, sonst der Wechsel zwischen Druckseite und Foto. Ist beides dasselbe Bild, entfällt der Knopf.
     private var headAction: String? {
         if placing { return T("common.save") }
-        guard !images.isEmpty, piece.map({ store.hasOriginal(of: $0, page: page) }) == true else { return nil }
-        return T(showsOriginal ? "sheet.original.hide" : "sheet.original.show")
+        guard pictures.indices.contains(page), pictures[page].page != nil || hasOriginal else { return nil }
+        return T(showsPhoto ? "sheet.photo.hide" : "sheet.photo.show")
+    }
+
+    private func headTapped() {
+        guard placing else {
+            showsPhoto.toggle()
+            return
+        }
+        if let sectionID { store.setArea(area.map { whole($0) }, pieceID: pieceID, sectionID: sectionID) }
+        placing = false
     }
 
     /// Von Hand gezogene Kanten rücken in den nächsten weißen Zwischenraum.
     private func whole(_ area: PhotoArea) -> PhotoArea {
-        guard images.indices.contains(area.pageIndex), let ink = SheetInk(images[area.pageIndex]) else { return area }
+        guard pictures.indices.contains(area.pageIndex), let ink = SheetInk(pictures[area.pageIndex].photo) else { return area }
         return ink.whole(area)
     }
+
+    private var pages: some View {
+        TabView(selection: $page) {
+            ForEach(Array(pictures.enumerated()), id: \.offset) { index, picture in
+                // Nach dem Umsortieren muss das Bild neu aufgebaut werden, nicht nur seine Stelle.
+                pageView(picture, index).id(ObjectIdentifier(picture.photo)).tag(index)
+            }
+        }
+        .tabViewStyle(.page(indexDisplayMode: .never))
+    }
+
+    @ViewBuilder
+    private func pageView(_ picture: SheetPicture, _ index: Int) -> some View {
+        if showsPhoto, index == page {
+            let original = piece.flatMap { store.original(of: $0, page: page) }
+            ZoomImage(image: original ?? picture.photo, staves: nil).id("photo")
+        } else if let printed = picture.page {
+            ZoomImage(image: scheme == .dark ? printed.dark : printed.light, staves: picture.staves).id(scheme == .dark ? "dark" : "light")
+        } else {
+            ZoomImage(image: picture.photo, staves: nil)
+        }
+    }
+
+    // MARK: Darunter
 
     /// Seite mit der daneben tauschen und bei ihr bleiben.
     private func move(_ step: Int) {
         let other = page + step
-        guard images.indices.contains(other) else { return }
+        guard pictures.indices.contains(other) else { return }
         store.swapPages(page, other, of: pieceID)
-        load(keeping: other)
+        pictures.swapAt(page, other)
+        page = other
         Haptics.tick()
     }
 
     private var order: some View {
         HStack(spacing: 12) {
             RoundButton(symbol: "arrow.left", label: T("sheet.page.earlier")) { move(-1) }.disabled(page == 0).opacity(page == 0 ? 0.35 : 1)
-            Text(T("sheet.page.number", page + 1, images.count)).font(Stil.text(.subheadline)).monospacedDigit().foregroundStyle(Stil.muted)
-                .fixedSize()
+            Text(T("sheet.page.number", page + 1, pictures.count)).stil(.subheadline, .regular, Stil.muted).lineLimit(1)
             RoundButton(symbol: "arrow.right", label: T("sheet.page.later")) { move(1) }
-                .disabled(page + 1 >= images.count).opacity(page + 1 >= images.count ? 0.35 : 1)
+                .disabled(page + 1 >= pictures.count).opacity(page + 1 >= pictures.count ? 0.35 : 1)
         }
+        .frame(maxWidth: .infinity)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-    }
-
-    @ViewBuilder
-    private func pageView(_ image: UIImage, _ index: Int) -> some View {
-        if placing {
-            ScrollView { AreaPicker(image: image, area: Binding(get: { area ?? PhotoArea(pageIndex: index, top: 0.1, bottom: 0.3) }, set: { area = $0 })).padding(12) }
-                .onAppear { if area?.pageIndex != index { area = PhotoArea(pageIndex: index, top: 0.1, bottom: 0.3) } }
-        } else if showsOriginal, index == page, let original {
-            ZoomImage(image: original).id("original")
-        } else {
-            ZoomImage(image: image)
-        }
     }
 
     private var bottom: some View {
         VStack(spacing: 4) {
-            if placing {
-                Text(T("sheet.place.hint")).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                if images.count > 1 { order.padding(.bottom, 6) }
-                if let section = piece?.section(sectionID) {
-                    Button {
-                        area = section.area?.pageIndex == page ? section.area : PhotoArea(pageIndex: page, top: 0.1, bottom: 0.3)
-                        showsOriginal = false
-                        placing = true
-                    } label: { Text(T("sheet.place", section.barsText)) }
-                        .buttonStyle(.pultSecondary)
+            if pictures.count > 1 { order }
+            let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
+            row {
+                if pictures.count < PieceStore.maximumPages {
+                    picker(T("sheet.add")).buttonStyle(.pultLink).disabled(isAdding).overlay { if isAdding { ProgressView() } }
                 }
-                ChipFlow(spacing: 28) {
-                    if images.count < PieceStore.maximumPages {
-                        picker(T("sheet.add")).buttonStyle(.pultLink).disabled(isAdding).overlay { if isAdding { ProgressView() } }
-                    }
-                    Button(T("sheet.page.remove")) { confirmRemove = true }.buttonStyle(PultLinkStyle(color: Stil.muted))
-                }
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                Button(T("sheet.page.remove")) { confirmRemove = true }.buttonStyle(PultLinkStyle(color: Stil.muted))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let section {
+                Button {
+                    area = section.area?.pageIndex == page ? section.area : PhotoArea(pageIndex: page, top: 0.1, bottom: 0.3)
+                    placing = true
+                } label: { Text(T("sheet.place", section.barsText)).lineLimit(1) }
+                    .buttonStyle(.pultSecondary)
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .pultMargins()
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity)
+        .padding(.top, 12)
+        .padding(.bottom, Stil.isSmall ? 12 : 4)
+    }
+
+    // MARK: Takte markieren
+
+    private func placePage(_ width: CGFloat) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                TitleBlock(title: T("sheet.place", section?.barsText ?? ""), sub: T("sheet.place.hint"), subStyle: .body).pultMargins()
+                if pictures.indices.contains(page) {
+                    AreaPicker(picture: pictures[page], width: width,
+                               area: Binding(get: { area ?? PhotoArea(pageIndex: page, top: 0.1, bottom: 0.3) }, set: { area = $0 }))
+                }
+            }
+            .padding(.top, Stil.underHead)
+            .padding(.bottom, 40)
+        }
+        .scrollBounceBehavior(.basedOnSize)
     }
 
     private var empty: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Spacer()
-            PultTitle(T("sheet.empty.title"))
-            Text(T("sheet.empty.text")).font(Stil.text(.body)).foregroundStyle(Stil.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            picker(T("sheet.add")).buttonStyle(.pult).disabled(isAdding).overlay { if isAdding { ProgressView() } }.padding(.top, 12)
-            Spacer()
+        VStack(alignment: .leading, spacing: 0) {
+            TitleBlock(title: T("sheet.empty.title"), sub: T("sheet.empty.text"), subStyle: .body).padding(.top, Stil.underHead)
+            Spacer(minLength: 24)
+            picker(T("sheet.add")).buttonStyle(.pult).disabled(isAdding).overlay { if isAdding { ProgressView() } }
+                .padding(.bottom, Stil.isSmall ? 12 : 4)
         }
         .pultMargins()
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Fotoauswahl des iPhones: Die App sieht nur, was gewählt wird, und fragt darum nicht nach der ganzen Mediathek.
     private func picker(_ title: String) -> some View {
-        PhotosPicker(selection: $picks, maxSelectionCount: max(1, PieceStore.maximumPages - images.count), matching: .images) { Text(title) }
+        PhotosPicker(selection: $picks, maxSelectionCount: max(1, PieceStore.maximumPages - pictures.count), matching: .images) { Text(title) }
     }
 
-    private func load() { load(keeping: nil) }
-
-    private func load(keeping wanted: Int?) {
+    private func load(keeping wanted: Int?) async {
         guard let piece else { return }
-        showsOriginal = false
-        images = (0..<(piece.photoFiles?.count ?? 0)).compactMap { store.photo(of: piece, page: $0) }
-        page = min(wanted ?? piece.section(sectionID)?.area?.pageIndex ?? 0, max(0, images.count - 1))
-        if UserDefaults.standard.bool(forKey: "shotPlace") {
-            area = piece.section(sectionID)?.area
+        let photos = store.pagePhotos(of: piece)
+        // Bildschirmfotos (Startargument der CI): gleich fertig, damit kein Foto dazwischenkommt.
+        let isShot = UserDefaults.standard.object(forKey: "shotStage") != nil
+        let ready = isShot ? photos.map { SheetPicture($0) } : await SheetPicture.all(photos)
+        showsPhoto = isShot && UserDefaults.standard.bool(forKey: "shotPhoto")
+        pictures = ready
+        page = min(wanted ?? section?.area?.pageIndex ?? 0, max(0, ready.count - 1))
+        isLoading = false
+        if isShot, UserDefaults.standard.bool(forKey: "shotPlace") {
+            area = section?.area
             placing = true
         }
     }
@@ -246,65 +333,71 @@ struct SheetViewer: View {
         // Gerade richten und verkleinern dauert bei großen Fotos: nicht auf dem Weg der Anzeige.
         let photos = loaded
         let ready = await Task.detached(priority: .userInitiated) { photos.map { PreparedPage.straightened($0) } }.value
+        let first = pictures.count
         store.addPages(ready, to: pieceID)
         picks = []
-        load(keeping: images.count)
+        await load(keeping: first)
     }
 }
 
-/// Zwei Griffe, oben und unten, um die Takte eines Abschnitts auf dem Foto einzufassen.
+/// Zwei Griffe, oben und unten, um die Takte eines Abschnitts einzufassen. Das Übrige des Blatts verblasst.
 struct AreaPicker: View {
-    let image: UIImage
+    let picture: SheetPicture
+    let width: CGFloat
     @Binding var area: PhotoArea
     @State private var startTop: Double?
     @State private var startBottom: Double?
-    /// Auf dem hellen Blatt immer das helle Blau, auch im dunklen Modus.
-    private static let tone = Color(red: 0x25 / 255, green: 0x63 / 255, blue: 0xEB / 255)
 
     var body: some View {
-        Image(uiImage: image).resizable().scaledToFit()
-            .overlay {
-                GeometryReader { geo in
-                    let top = area.top * geo.size.height
-                    let bottom = area.bottom * geo.size.height
-                    ZStack(alignment: .topLeading) {
-                        Rectangle().fill(Color.black.opacity(0.35)).frame(height: max(0, top))
-                        Rectangle().fill(Color.black.opacity(0.35)).frame(height: max(0, geo.size.height - bottom)).offset(y: bottom)
-                        handle(T("sheet.place.top"), y: top, width: geo.size.width) { move in
-                            let start = startTop ?? area.top
-                            startTop = start
-                            area = area.moved(top: start + move / geo.size.height)
-                        } end: { startTop = nil } step: { area = area.moved(top: area.top + $0) }
-                        handle(T("sheet.place.bottom"), y: bottom, width: geo.size.width) { move in
-                            let start = startBottom ?? area.bottom
-                            startBottom = start
-                            area = area.moved(bottom: start + move / geo.size.height)
-                        } end: { startBottom = nil } step: { area = area.moved(bottom: area.bottom + $0) }
-                    }
+        let layout = StripLayout(image: picture.size, staves: picture.staves, range: 0...1, width: width, margin: Stil.margin)
+        let height = layout.height, top = area.top * height, bottom = area.bottom * height
+        SheetStrip(picture: picture, range: 0...1, width: width)
+            .accessibilityHidden(true)
+            .overlay(alignment: .topLeading) {
+                ZStack(alignment: .topLeading) {
+                    Rectangle().fill(Stil.paper.opacity(0.7)).frame(height: max(0, top))
+                    Rectangle().fill(Stil.paper.opacity(0.7)).frame(height: max(0, height - bottom)).offset(y: bottom)
+                    edge(top)
+                    edge(bottom)
+                    handle(T("sheet.place.top"), isTop: true, y: top) { move in
+                        let start = startTop ?? area.top
+                        startTop = start
+                        area = area.moved(top: start + move / height)
+                    } end: { startTop = nil } step: { area = area.moved(top: area.top + $0) }
+                    handle(T("sheet.place.bottom"), isTop: false, y: bottom) { move in
+                        let start = startBottom ?? area.bottom
+                        startBottom = start
+                        area = area.moved(bottom: start + move / height)
+                    } end: { startBottom = nil } step: { area = area.moved(bottom: area.bottom + $0) }
                 }
+                .frame(width: width, height: height, alignment: .topLeading)
             }
     }
 
-    private func handle(_ label: String, y: CGFloat, width: CGFloat, drag: @escaping (CGFloat) -> Void, end: @escaping () -> Void,
+    private func edge(_ y: CGFloat) -> some View { Rectangle().fill(Stil.accentFill).frame(width: width, height: 3).offset(y: y - 1.5) }
+
+    /// Der Griff sitzt außen an der Kante, damit er keine Note verdeckt.
+    private func handle(_ label: String, isTop: Bool, y: CGFloat, drag: @escaping (CGFloat) -> Void, end: @escaping () -> Void,
                         step: @escaping (Double) -> Void) -> some View {
-        ZStack {
-            Rectangle().fill(Self.tone).frame(height: 2.5)
-            Capsule().fill(Self.tone).frame(width: 54, height: 26)
-                .overlay(Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .bold)).foregroundStyle(Color.white))
-        }
-        .frame(width: width, height: 44)
-        .contentShape(Rectangle())
-        .position(x: width / 2, y: y)
-        .highPriorityGesture(DragGesture(minimumDistance: 1).onChanged { drag($0.translation.height) }.onEnded { _ in end() })
-        .accessibilityElement()
-        .accessibilityLabel(label)
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: step(-0.02)
-            case .decrement: step(0.02)
-            @unknown default: break
+        let round: CGFloat = 14
+        let shape = UnevenRoundedRectangle(topLeadingRadius: isTop ? round : 0, bottomLeadingRadius: isTop ? 0 : round,
+                                           bottomTrailingRadius: isTop ? 0 : round, topTrailingRadius: isTop ? round : 0, style: .continuous)
+        return shape.fill(Stil.accentFill)
+            .frame(width: 60, height: 28)
+            .overlay(Image(systemName: "chevron.up.chevron.down").font(.system(size: 14, weight: .semibold)).foregroundStyle(Stil.onAccent))
+            .frame(width: 60, height: 60)
+            .contentShape(Rectangle())
+            .position(x: width / 2, y: isTop ? y - 14 : y + 14)
+            .highPriorityGesture(DragGesture(minimumDistance: 1).onChanged { drag($0.translation.height) }.onEnded { _ in end() })
+            .accessibilityElement()
+            .accessibilityLabel(label)
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: step(-0.02)
+                case .decrement: step(0.02)
+                @unknown default: break
+                }
             }
-        }
     }
 }
 
@@ -318,29 +411,38 @@ extension PhotoArea {
     }
 }
 
-/// Foto zum Vergrößern mit zwei Fingern oder Doppeltipp.
+/// Notenbild zum Vergrößern mit zwei Fingern oder Doppeltipp. Mit `staves` liegen die Notenlinien wie beim Üben von Rand zu Rand,
+/// sonst füllt das Foto die Breite.
 struct ZoomImage: UIViewRepresentable {
     let image: UIImage
+    let staves: SheetStaves?
 
-    func makeUIView(context: Context) -> ZoomScrollView { ZoomScrollView(image: image) }
+    func makeUIView(context: Context) -> ZoomScrollView { ZoomScrollView(image: image, staves: staves) }
     func updateUIView(_ view: ZoomScrollView, context: Context) {}
 }
 
 final class ZoomScrollView: UIScrollView, UIScrollViewDelegate {
+    private let staves: SheetStaves?
     private let picture: UIImageView
+    /// Trägt das Bild; sie wird vergrößert, damit auch der leere Rand mitwächst.
+    private let sheet = UIView()
+    private var laidOut = CGSize.zero
 
-    init(image: UIImage) {
+    init(image: UIImage, staves: SheetStaves?) {
+        self.staves = staves
         picture = UIImageView(image: image)
         super.init(frame: .zero)
         delegate = self
         maximumZoomScale = 5
         showsVerticalScrollIndicator = false
         showsHorizontalScrollIndicator = false
+        contentInsetAdjustmentBehavior = .never
         backgroundColor = .clear
-        picture.contentMode = .scaleAspectFit
         picture.isAccessibilityElement = true
         picture.accessibilityLabel = T("a11y.photo")
-        addSubview(picture)
+        sheet.clipsToBounds = true
+        sheet.addSubview(picture)
+        addSubview(sheet)
         let double = UITapGestureRecognizer(target: self, action: #selector(toggleZoom))
         double.numberOfTapsRequired = 2
         addGestureRecognizer(double)
@@ -350,10 +452,19 @@ final class ZoomScrollView: UIScrollView, UIScrollViewDelegate {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        if zoomScale == 1 { picture.frame = bounds }
+        guard bounds.width > 0, bounds.height > 0, bounds.size != laidOut else { return }
+        laidOut = bounds.size
+        setZoomScale(1, animated: false)
+        // Hochkant ist das Blatt immer ganz zu sehen; quer füllt es die Breite und rollt.
+        let limit = bounds.width > bounds.height ? CGFloat.infinity : bounds.height
+        let layout = StripLayout(image: picture.image?.size ?? bounds.size, staves: staves ?? SheetStaves(systems: [], left: 0, right: 1), range: 0...1,
+                                 width: bounds.width, margin: staves == nil ? 0 : Stil.margin, limit: limit)
+        picture.frame = CGRect(origin: layout.origin, size: layout.image)
+        sheet.frame = CGRect(x: 0, y: 0, width: bounds.width, height: layout.height)
+        contentSize = sheet.frame.size
     }
 
-    func viewForZooming(in scrollView: UIScrollView) -> UIView? { picture }
+    func viewForZooming(in scrollView: UIScrollView) -> UIView? { sheet }
 
     @objc private func toggleZoom() { setZoomScale(zoomScale > 1 ? 1 : 2.5, animated: !UIAccessibility.isReduceMotionEnabled) }
 }

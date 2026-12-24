@@ -60,7 +60,7 @@ struct RootView: View {
     @MainActor private static var didPrepare = false
     /// Nur für Bildschirmfotos: leere Fläche, bis die gewünschte Seite offen ist. Leere Bilder überspringt `scripts/screenshots.sh`,
     /// so entsteht kein Foto der Seite darunter.
-    @State private var waitsForShot = !RootView.didPrepare && ["practice", "practicing", "takes", "sheet", "piece", "editor", "new", "profile"]
+    @State private var waitsForShot = !RootView.didPrepare && ["practice", "whole", "sheet", "piece", "date", "editor", "new", "profile", "reading", "rejected", "offline"]
         .contains(UserDefaults.standard.string(forKey: "shotOpen") ?? "")
 
     enum Cover: Identifiable {
@@ -70,6 +70,8 @@ struct RootView: View {
         /// Ganzes Blatt, nur für Bildschirmfotos direkt geöffnet.
         case sheet(UUID, UUID?)
         case editor(Piece, isNew: Bool)
+        /// „Foto wird gelesen“ und ihre Fehlerseiten, nur für Bildschirmfotos direkt geöffnet.
+        case reading(ReadingPage.Stand)
 
         var id: String {
             switch self {
@@ -79,6 +81,7 @@ struct RootView: View {
             case .piece(let id): return "piece-\(id)"
             case .sheet(let id, _): return "sheet-\(id)"
             case .editor(let piece, _): return "editor-\(piece.id)"
+            case .reading: return "reading"
             }
         }
     }
@@ -163,11 +166,13 @@ struct RootView: View {
     @ViewBuilder
     private func coverView(_ item: Cover) -> some View {
         switch item {
-        case .scan: scanFlow
+        case .scan: NotesScanFlow(onClose: { cover = nil }, onAdopted: { tab = .pult })
         case .profile: ProfileScreen()
         case .practice(let target): PracticeView(target: target)
         case .piece(let id): PieceDetailView(pieceID: id)
         case .sheet(let id, let section): SheetViewer(pieceID: id, sectionID: section)
+        case .reading(let state):
+            ReadingPage(images: [DemoContent.photo].compactMap { $0 }, state: state, onClose: { cover = nil }, onRetry: {}, onRetake: { cover = nil })
         case .editor(let piece, let isNew):
             PieceEditor(piece: piece, isNew: isNew) { edited in
                 if isNew { store.add(edited) } else { store.update(edited) }
@@ -176,25 +181,7 @@ struct RootView: View {
         }
     }
 
-    private var scanFlow: some View {
-        ScanFlowView<SheetMusicAnalysis, AnyView>(
-            config: AppRecipe.scanConfig(),
-            // Unbrauchbare Fotos (keine Noten erkannt) kosten keine Gratis-Auswertung.
-            countsAsScan: { $0.isUsable },
-            rejection: { output in
-                output.isUsable ? nil : ScanRejection(title: T("reject.title"), tip: T("reject.tip"))
-            },
-            onClose: { cover = nil }
-        ) { scan in
-            AnyView(SheetResultView(scan: scan) {
-                scan.close()
-                tab = .pult
-            })
-        }
-    }
-
-    /// Beispielstück beim ersten Start; Startargumente für Bildschirmfotos (`screenshots.txt`):
-    /// `-seedDemo YES`, `-startTab pieces|tools|diary`, `-shotOpen practice|practicing|takes|sheet|piece|editor|new|profile|add|entry|tuner`, `-demo leer`.
+    /// Beispielstück beim ersten Start; Startargumente für Bildschirmfotos (`screenshots.txt`, erklärt in `APP.md`).
     private func prepare() {
         recorder.onTake = { store.addTake($0) }
         store.removeOrphanTakes()
@@ -206,7 +193,7 @@ struct RootView: View {
         Self.didPrepare = true
         damaged = store.loaded == .damaged
         let values = UserDefaults.standard
-        if values.bool(forKey: "seedDemo") { store.seedDemo(second: values.string(forKey: "startTab") == "pieces") }
+        if values.bool(forKey: "seedDemo") { store.seedDemo(second: values.string(forKey: "startTab") == "pieces", variant: values.string(forKey: "shotDemo") ?? "") }
         if values.string(forKey: "demo") == "leer", values.object(forKey: "shotStage") != nil { store.deleteAll() } else { store.insertExampleIfNeeded() }
         if let start = values.string(forKey: "startTab"), let t = Reiter(rawValue: start) { tab = t }
         guard let open = values.string(forKey: "shotOpen") else { return }
@@ -223,12 +210,16 @@ struct RootView: View {
         let piece = store.todayPiece
         switch target {
         case "sheet": if let piece { cover = .sheet(piece.id, piece.nextSection?.id) }
-        case "practice", "practicing", "takes": if let piece { openPractice(PracticeTarget(pieceID: piece.id, sectionID: piece.nextSection?.id)) }
-        case "piece": if let piece { cover = .piece(piece.id) }
+        case "practice", "whole":
+            if let piece { openPractice(PracticeTarget(pieceID: piece.id, sectionID: piece.nextSection?.id ?? piece.sections.first?.id, isWhole: target == "whole")) }
+        case "piece", "date": if let piece { cover = .piece(piece.id) }
         case "editor": if let piece { cover = .editor(piece, isNew: false) }
         case "new": cover = .editor(PieceEditor.blank(), isNew: true)
         case "profile": cover = .profile
         case "add": choosing = true
+        case "reading": cover = .reading(.running)
+        case "rejected": cover = .reading(.rejected)
+        case "offline": cover = .reading(.failed(text: AnalysisError.offline.errorDescription ?? "", canRetry: true))
         default: break
         }
     }
@@ -256,10 +247,11 @@ private struct DayChange: ViewModifier {
     }
 }
 
-/// Eigene Menüleiste: vier Reiter, der gewählte mit einem Strich wie ein Taktstrich darüber.
+/// Eigene Menüleiste: vier Reiter, der gewählte blau.
 struct TabLeiste: View {
     @Binding var selection: Reiter
     @Environment(\.dynamicTypeSize) private var typeSize
+    private var large: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -269,15 +261,16 @@ struct TabLeiste: View {
                     if !on { Haptics.tick() }
                     selection = tab
                 } label: {
-                    VStack(spacing: 5) {
-                        Image(systemName: tab.symbol).font(.system(size: 20, weight: on ? .medium : .regular)).frame(height: 24)
-                        if !typeSize.isAccessibilitySize {
+                    VStack(spacing: 4) {
+                        Image(systemName: tab.symbol).font(.system(size: large ? 24 : 20, weight: on ? .medium : .regular)).frame(height: large ? 28 : 24)
+                        if !large {
                             Text(tab.title).font(Stil.text(.caption2, weight: on ? .medium : .regular)).lineLimit(1).fixedSize()
                                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
                         }
                     }
                     .foregroundStyle(on ? Stil.accent : Stil.muted)
-                    .frame(maxWidth: .infinity, minHeight: 50, alignment: .top)
+                    .frame(maxWidth: .infinity, minHeight: large ? 48 : 43, alignment: .top)
+                    .padding(.top, 9)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -287,8 +280,8 @@ struct TabLeiste: View {
                 .accessibilityIdentifier("tab-" + tab.rawValue)
             }
         }
-        .padding(.top, 10)
         .padding(.horizontal, 8)
+        .padding(.bottom, Stil.isSmall ? 6 : 0)
         .background(alignment: .top) { Hairline() }
         .background(Stil.paper.ignoresSafeArea(edges: .bottom))
     }
@@ -296,41 +289,30 @@ struct TabLeiste: View {
 
 /// Neues Stück: fotografieren oder ohne Foto anlegen.
 struct AddMenu: View {
+    @Environment(\.dismiss) private var dismiss
     let choose: (RootView.Cover) -> Void
-    @State private var height: CGFloat = 220
 
     var body: some View {
-        ScrollView {
+        PultSheet(onClose: { dismiss() }) {
             VStack(alignment: .leading, spacing: 0) {
+                PultTitle(T("add.manual.title"))
                 row("camera", T("scan.button"), T("add.scan.sub")) { choose(.scan) }
                 Hairline()
                 row("pencil.line", T("add.manual"), T("add.manual.sub")) { choose(.editor(PieceEditor.blank(), isNew: true)) }
             }
-            .pultMargins()
-            .padding(.top, 28)
-            .padding(.bottom, 10)
-            .background(GeometryReader { geo in
-                Color.clear.onAppear { height = geo.size.height }.onChange(of: geo.size.height) { _, new in height = new }
-            })
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .pultBackground()
-        .presentationDetents([.height(height)])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(28)
     }
 
     private func row(_ symbol: String, _ title: String, _ sub: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 18) {
-                Image(systemName: symbol).font(.system(size: 22)).foregroundStyle(Stil.accent).frame(width: 30)
+            HStack(alignment: .top, spacing: 18) {
+                Image(systemName: symbol).font(.system(size: 21)).foregroundStyle(Stil.accent).frame(width: 26, height: 26)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(Stil.text(.body)).foregroundStyle(Stil.ink)
-                    Text(sub).font(Stil.text(.footnote)).foregroundStyle(Stil.muted)
+                    Text(title).stil()
+                    Text(sub).stil(.subheadline, .regular, Stil.muted)
                 }
                 .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
             .padding(.vertical, 16)

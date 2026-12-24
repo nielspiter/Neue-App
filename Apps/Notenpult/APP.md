@@ -19,7 +19,7 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
 | Leitbild | Simply Piano (`LEITBILD.md`), Soll Fassung 1 (`SOLL.md`) |
 | Menü | Pult · Stücke · Werkzeuge · Tagebuch (eigene Leiste `TabLeiste`), Profil oben rechts auf dem Pult, „Neues Stück“ unter Stücke |
 | Aufbau | Eigene Seiten für Einstieg (3 Seiten), Menüleiste, Profil und Bezahlseite; vom Kern nur Kamera, Zustimmung, Auswertung, Käufe |
-| Aussehen | Nur über `Sources/NotenpultStyle.swift` (`Stil`): Weiß, Text #1F2A3A, Blau #2563EB, Schrift Readex Pro mit großen leichten Ziffern. Zeichen der App ist die Tempo-Leiter aus Notenlinien mit hüpfendem Notenkopf (`LadderStaff`), ein Stück mit Foto als eigenes Notenblatt mit Klammern, die sich mit dem Tempo füllen (`SheetCard`), ohne Foto als Band (`SectionBand`) |
+| Aussehen | Nur über `Sources/NotenpultStyle.swift` (`Stil`): Weiß, Text #1F2A3A, Blau #2563EB, Schrift Readex Pro mit großen leichten Ziffern. Eine Treppe heißt überall nur: Das Tempo steigt (`LadderStaff`); der Schlag ist die flache Taktlinie (`BeatLine`). Ein Stück mit Foto als eigenes Notenblatt mit Klammern, die sich mit dem Tempo füllen (`SheetCard`), ohne Foto als Band (`SectionBand`) |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Profil → Sprache („Wie das iPhone“ + 8), sofort wirksam |
 
 ## Eigener Nutzen (Apple 4.3)
@@ -27,14 +27,16 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
 - Band: jeder Abschnitt ein Strich, so breit wie seine Takte, so weit gefüllt wie sein Tempo steht. Tempo-Leiter als Treppe
   aus Notenlinien vom Start- zum Zieltempo.
 - Stück auch ohne Foto und ohne Netz (Takte, Taktart, Zieltempo); Abschnitte benennen, teilen, verbinden, verschieben.
+- Üben im Querformat (`PracticeLandscape.swift`, `Drehung.swift`): Noten rund doppelt so groß; per Drehen oder Tippen (auch mit Ausrichtungssperre). Alles
+  andere bleibt hochkant. „Ganz durchspielen“, wenn alles sauber ist: das ganze Blatt auf einen Blick, quer weiter mit einem Tipp auf die Noten.
 - Ganzes Notenblatt beim Üben, zum Vergrößern; die Takte eines Abschnitts lassen sich auf dem Foto einfassen. Seiten lassen sich
   hinzufügen (bis vier), tauschen und entfernen.
 - Notenfotos werden auf dem iPhone gerade gerichtet und zugeschnitten (`SheetStraightener`), nur wenn alle vier Blattkanten sicher
-  erkannt sind; sonst bleibt das Foto, wie es ist. Das Foto vor dem Richten liegt daneben („Original zeigen“) und geht mit der Seite.
-  Gezeigt wird das Papier in der Farbe der Seite (`SheetPaper.swift`), im dunklen Modus umgekehrt; in „Ganzes Notenblatt“ steht das Foto selbst. Die Klammern werden mit umgerechnet und enden im weißen Zwischenraum.
+  erkannt sind; sonst bleibt das Foto, wie es ist. Das Foto vor dem Richten liegt daneben („Foto zeigen“) und geht mit der Seite.
+  Gezeigt wird das Papier in der Farbe der Seite (`SheetPaper.swift`), im dunklen Modus umgekehrt; „Foto zeigen“ tauscht gegen das Foto. Die Klammern werden mit umgerechnet und enden im weißen Zwischenraum.
 - Das Tempo kennt seinen Notenwert (`TempoUnit`): 6/8 mit punktierter Viertel = 60 klickt zweimal je Takt. Alte Stücke ohne Angabe
   klicken wie bisher, damit sich kein geübtes Tempo über Nacht ändert.
-- Feste Übe-Regel auf dem Gerät (`TempoLadder`), keine KI-Bewertung des Spiels. Die App hört beim Üben nicht mit und sagt das dort auch.
+- Feste Übe-Regel auf dem Gerät (`TempoLadder`), keine KI-Bewertung des Spiels. Die App hört beim Üben nicht mit.
 - Fahrplan bis zum Auftritt: offene Abschnitte auf die Tage verteilt, wackelige und schwere zuerst, letzter Tag Durchspielen.
 - Stimmgerät mit deutschen Notennamen (H/B), Do-Re-Mi in FR/ES/IT/PT, Bes/B in NL, Kammerton 430–450 Hz.
 
@@ -51,10 +53,13 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
 - Datenschutz- und Hilfeseite: `docs/notenpult/privacy.html`, `support.html` (Name, Anschrift, E-Mail noch eintragen).
 
 ## Startargumente für Bildschirmfotos
-`-seedDemo YES` (Clementi Sonatine op. 36 Nr. 1 mit Übe-Stand, Auftritt in 41 Tagen, eine Woche Tagebuch, zwei erzeugte
-Aufnahmen), `-demo leer`, `-startTab pieces|tools|diary`,
-`-shotOpen practice|practicing|takes|sheet|piece|editor|new|profile|add|entry|tuner`, `-shotScroll YES`, `-app.language fr`.
-Liste: `screenshots.txt`.
+`-seedDemo YES` (Etüde in C mit Übe-Stand, Auftritt in 41 Tagen, eine Woche Tagebuch, zwei erzeugte Aufnahmen), dazu
+`-shotDemo many|clean|long|longSection|own|bare` (anderer Zustand des Beispiels), `-demo leer`, `-startTab pieces|tools|diary`,
+`-shotOpen practice|whole|sheet|piece|date|editor|new|profile|add|entry|teacher|tuner|reading|rejected|offline`,
+`-shotPractice click1|click2|click3|stopped|again|againStopped|againClick|again2|clean|cleanClick|target|record|wholeLater` (Übe-Seite, nur Debug),
+`-shotTool tips|takes|tune|note`, `-shotNote YES`, `-shotLandscape YES` (quer), `-shotPlace YES`, `-shotPhoto YES`, `-shotSection YES`,
+`-shotDelete YES`, `-shotBeat 3`, `-shotBeats 6`, `-shotBpm 96`, `-shotHertz 444.6`, `-shotScroll YES`, `-app.language fr`.
+Liste: `screenshots.txt` (Nummern wie im Entwurf H2).
 
 ## Wünsche an den Kern
 - Sprache der App an den Kern geben (z. B. `AppLanguage.override`): Kern-Texte und die Sprache der KI-Auswertung folgen

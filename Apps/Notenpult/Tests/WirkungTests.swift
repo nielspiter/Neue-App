@@ -266,43 +266,42 @@ final class BeatTests: XCTestCase {
         }
     }
 
-    /// Mit dem Klick steht sie auf der Stufe, davor springt sie; mit „Bewegung reduzieren“ wechselt sie ohne Sprung.
+    /// Mit dem Klick steht sie auf dem Strich, davor springt sie; mit „Bewegung reduzieren“ wechselt sie ohne Sprung.
     func testNoteLandsExactlyOnTheClick() {
-        let g = BeatStairsGeometry(count: 4, width: 345)
-        let leap = BeatStairsGeometry.leap(bpm: 80)
+        let g = BeatLineGeometry(count: 4, size: CGSize(width: 345, height: 180))
+        let leap = BeatLineGeometry.leap(bpm: 80)
         let first = g.foot(nil, leap: leap), third = g.foot(BeatMoment(beat: 2, share: 0), leap: leap)
         XCTAssertEqual(first.x, g.line(0).x)
         XCTAssertEqual(third.x, g.line(2).x)
-        XCTAssertEqual(first.y - third.y, 12, accuracy: 0.001, "Jede Stufe 6 Punkte höher")
+        XCTAssertEqual(first.y, third.y, "Alle Striche auf einer Höhe: Höhe heißt nur Tempo")
         let landing = g.foot(BeatMoment(beat: 1, share: 0.9999), leap: leap)
         XCTAssertEqual(landing.x, third.x, accuracy: 0.1)
         XCTAssertEqual(landing.y, third.y, accuracy: 0.1)
         let flying = g.foot(BeatMoment(beat: 1, share: 1 - leap / 2), leap: leap)
-        XCTAssertLessThan(flying.y, third.y)
+        XCTAssertEqual(third.y - flying.y, 14, accuracy: 0.01)
         XCTAssertEqual(g.foot(BeatMoment(beat: 1, share: 0.99), leap: 0), g.foot(BeatMoment(beat: 1, share: 0), leap: 0))
-        // Nach dem letzten Schlag zurück auf die erste Stufe.
+        // Nach dem letzten Schlag zurück auf den ersten Strich.
         XCTAssertEqual(g.foot(BeatMoment(beat: 3, share: 0.9999), leap: leap).x, first.x, accuracy: 0.1)
-        for bpm in [30, 120, 240] { XCTAssertLessThanOrEqual(BeatStairsGeometry.leap(bpm: bpm), 0.5) }
+        for bpm in [30, 120, 240] { XCTAssertLessThanOrEqual(BeatLineGeometry.leap(bpm: bpm), 0.5) }
     }
 
-    /// Ein bis sechzehn Schläge: immer eine Reihe, nichts ragt hinaus, die Höhe bleibt gleich.
-    func testStairsFitForEveryMeter() {
-        for small in [false, true] {
-            let height = BeatStairsGeometry(count: 4, width: 300, isSmall: small).height
+    /// Ein bis sechzehn Schläge, auch im schmalen Platz beim Durchspielen: eine Reihe, nichts ragt hinaus, Zahlen stoßen nicht aneinander.
+    func testLineFitsForEveryMeter() {
+        for (width, digits) in [(CGFloat(345), CGFloat(20)), (327, 20), (129, 15)] {
             for count in 1...16 {
-                let g = BeatStairsGeometry(count: count, width: 300, isSmall: small)
-                XCTAssertEqual(g.height, height)
+                let g = BeatLineGeometry(count: count, size: CGSize(width: width, height: 180), digits: digits)
                 XCTAssertGreaterThanOrEqual(g.line(0).x - g.lineWidth / 2, -0.01)
-                XCTAssertLessThanOrEqual(g.line(count - 1).x + g.lineWidth / 2, 300.01)
-                for beat in 0..<count {
-                    let top = g.foot(BeatMoment(beat: beat, share: 0.999), leap: 0.5).y - g.noteHeight
-                    XCTAssertGreaterThanOrEqual(top, -0.5, "\(count) Schläge")
-                    let middle = g.foot(BeatMoment(beat: beat, share: 0.75), leap: 0.5).y - g.noteHeight
-                    XCTAssertGreaterThanOrEqual(middle, -0.5, "\(count) Schläge im Sprung")
-                }
+                XCTAssertLessThanOrEqual(g.line(count - 1).x + g.lineWidth / 2, width + 0.01)
+                XCTAssertEqual(Set((0..<count).map { g.line($0).y }).count, 1)
+                XCTAssertTrue(g.showsDigit(0))
+                let shown = (0..<count).filter { g.showsDigit($0) }.map { g.digit($0).x }
+                for (a, b) in zip(shown, shown.dropFirst()) { XCTAssertGreaterThan(b - a, 11, "\(count) Schläge auf \(width)") }
+                // Die Note bleibt im Bild; nur im Sprung darf der Hals ein wenig darüber hinaus.
+                XCTAssertGreaterThanOrEqual(g.foot(nil, leap: 0).y - g.noteHeight, 0)
             }
         }
-        XCTAssertEqual(BeatStairsGeometry(count: 4, width: 345).lineWidth, 44)
+        XCTAssertEqual(BeatLineGeometry(count: 4, size: CGSize(width: 345, height: 180)).lineWidth, 78.75)
+        XCTAssertEqual(BeatLineGeometry(count: 12, size: CGSize(width: 345, height: 400), tallest: 150).noteHeight, 104.45, accuracy: 0.1)
     }
 }
 
@@ -323,32 +322,36 @@ final class VerdictTests: XCTestCase {
         store.setCurrent(76, pieceID: piece.id, sectionID: piece.sections[0].id)
         func text() -> VerdictText { VerdictText(store.piece(piece.id)!.ladder(for: store.piece(piece.id)!.sections[0]), store.piece(piece.id)!.sections[0].state) }
         func bpm() -> Int { store.piece(piece.id)!.sections[0].state.currentBpm }
-        XCTAssertEqual(text().clean, "weiter mit 80")
-        XCTAssertEqual(text().again, "bleibt bei 76")
+        XCTAssertEqual(text().clean, "weiter mit Tempo 80")
+        XCTAssertEqual(text().again, "bleibt bei Tempo 76")
         store.record(clean: false, pieceID: piece.id, sectionID: piece.sections[0].id)
         XCTAssertEqual(bpm(), 76)
-        XCTAssertEqual(text().again, "zurück auf 72")
+        XCTAssertEqual(text().again, "zurück auf Tempo 72")
         store.record(clean: false, pieceID: piece.id, sectionID: piece.sections[0].id)
         XCTAssertEqual(bpm(), 72)
         for _ in 0..<2 { store.record(clean: true, pieceID: piece.id, sectionID: piece.sections[0].id) }
         XCTAssertEqual(bpm(), 80)
-        XCTAssertEqual(text().clean, "im Zieltempo")
+        XCTAssertEqual(text().clean, "Abschnitt sitzt")
         // Am Start geht es nicht tiefer, auch nicht beim zweiten Mal.
         let low = SectionState(status: .shaky, currentBpm: 48, againInRow: 1)
-        XCTAssertEqual(VerdictText(TempoLadder(start: 48, target: 80), low).again, "bleibt bei 48")
+        XCTAssertEqual(VerdictText(TempoLadder(start: 48, target: 80), low).again, "bleibt bei Tempo 48")
     }
 
-    /// „Stimmt.“ und Punkt auf der Mitte gehören zusammen; daneben sagt ein Wort die Richtung.
+    /// Der Punkt steht immer an der echten Stelle; „Stimmt.“ heißt: Er liegt ganz in der Zielfläche.
     func testTunerWordAndPointAgree() {
-        for cents in stride(from: -50.0, through: 50, by: 0.5) {
-            XCTAssertEqual(CentScale.word(cents) == "Stimmt.", CentScale.share(cents) == 0, "\(cents)")
+        for width in [CGFloat(327), 345] {
+            for cents in stride(from: -50.0, through: 50, by: 1) {
+                let inside = abs(CentScale.offset(cents, width: width)) + CentScale.point / 2 <= CentScale.goal(width) + 0.001
+                XCTAssertEqual(CentScale.word(cents) == "Stimmt.", inside, "\(cents)")
+            }
+            XCTAssertGreaterThan(CentScale.offset(4, width: width), 0, "Er rastet nicht ein")
+            XCTAssertEqual(CentScale.offset(-90, width: width), -(width / 2 - 14), accuracy: 0.001)
         }
         XCTAssertEqual(CentScale.word(4), "Stimmt.")
-        XCTAssertEqual(CentScale.word(12), "etwas zu hoch")
-        XCTAssertEqual(CentScale.word(-12), "etwas zu tief")
-        XCTAssertEqual(CentScale.word(-40), "zu tief")
-        XCTAssertGreaterThan(CentScale.share(12), 0)
-        XCTAssertEqual(CentScale.share(-90), -1)
+        XCTAssertEqual(CentScale.word(12), "Etwas zu hoch")
+        XCTAssertEqual(CentScale.word(-12), "Etwas zu tief")
+        XCTAssertEqual(CentScale.word(-40), "Zu tief")
+        XCTAssertEqual([4.2, -34, 0.3].map(CentScale.signed), ["+4", "\u{2212}34", "0"])
     }
 }
 
@@ -425,9 +428,9 @@ final class SheetPaperTests: XCTestCase {
     }
 
     func testExampleSheetHasACleanPage() throws {
-        let ready = SheetStraightener.prepare([try XCTUnwrap(DemoContent.photo)], piece: DemoContent.clementi(now: Date(), practiced: true))
+        let ready = SheetStraightener.prepare([try XCTUnwrap(DemoContent.photo)], piece: DemoContent.etude(now: Date(), practiced: true))
         XCTAssertNotNil(SheetPaper.page(ready.photos[0]))
-        for section in ready.piece.sections.prefix(2) {
+        for section in ready.piece.sections {
             XCTAssertNotNil(SheetPaper.page(try XCTUnwrap(SectionCrop.crop(ready.photos[0], try XCTUnwrap(section.area)))))
         }
     }
@@ -474,7 +477,7 @@ final class OriginalAndDeletionTests: XCTestCase {
 
     func testAnalysedPhotoKeepsItsOriginalToo() throws {
         let store = PieceStore(folder: folder), photo = try XCTUnwrap(DemoContent.photo)
-        var piece = DemoContent.clementi(now: Date(), practiced: false)
+        var piece = DemoContent.etude(now: Date(), practiced: false)
         let ready = SheetStraightener.prepare([photo], piece: piece)
         store.attachPhotos(ready.photos, originals: [photo], to: &piece)
         XCTAssertTrue(store.hasOriginal(of: piece, page: 0))
@@ -897,14 +900,50 @@ final class TempoUnitTests: XCTestCase {
         XCTAssertEqual(bar(piece), seconds, accuracy: 0.001)
         piece.setUnit(.dottedQuarter)
         XCTAssertEqual(piece, before)
-        // Über die Grenze hinaus geht es nicht, die Leiter bleibt gültig.
+        // Über die Grenze hinaus gibt es diese Note nicht; gekappt wird nie.
         piece.setTarget(100)
+        XCTAssertEqual(piece.conflict(with: .eighth), 300)
+        let fast = piece
         piece.setUnit(.eighth)
-        XCTAssertEqual(piece.targetBpm, 240)
-        XCTAssertTrue(piece.sections.allSatisfy { $0.startBpm <= $0.state.currentBpm && $0.state.currentBpm <= 240 })
-        var slow = Piece.manual(title: "Langsam", bars: 8, timeSignature: "4/4", target: 40)
+        XCTAssertEqual(piece, fast)
+        var slow = Piece.manual(title: "Langsam", bars: 8, timeSignature: "4/4", target: 72)
+        slow.setCurrent(43, sectionID: slow.sections[0].id)
+        XCTAssertEqual(slow.conflict(with: .half), 22, "Die Zahl, die am weitesten draußen liegt")
+        let before43 = slow
         slow.setUnit(.half)
-        XCTAssertEqual(slow.targetBpm, 30)
+        XCTAssertEqual(slow, before43)
+        XCTAssertNil(slow.conflict(with: .eighth))
+    }
+
+    /// K1: Hin und zurück kommt genau derselbe Stand heraus, auch bei krummen Zahlen; eigene Änderungen dazwischen gelten.
+    func testUnitSwitchComesBackExactly() {
+        var piece = Piece.manual(title: "Barcarole", bars: 16, timeSignature: "6/8", target: 79)
+        piece.setCurrent(47, sectionID: piece.sections[0].id)
+        piece.setUnit(.eighth)
+        piece.setTarget(200)
+        piece.setCurrent(142, sectionID: piece.sections[1].id)
+        let before = piece
+        var units = UnitSwitch()
+        units.set(.dottedQuarter, on: &piece)
+        XCTAssertEqual(piece.targetBpm, 67)
+        piece.title = "Anders"
+        units.set(.eighth, on: &piece)
+        XCTAssertEqual(piece.targetBpm, 200, "Ohne Gedächtnis wären es 201")
+        XCTAssertEqual(piece.sections, before.sections)
+        XCTAssertEqual(piece.title, "Anders")
+        units.set(.dottedQuarter, on: &piece)
+        piece.setTarget(71)
+        units.set(.eighth, on: &piece)
+        XCTAssertEqual(piece.targetBpm, 213, "Eigene Änderung gilt")
+        // Altes Stück ohne Notenwert: zurückgestellt ist es wieder genau das alte.
+        var old = Piece.manual(title: "Alt", bars: 8, timeSignature: "6/8", target: 180)
+        old.tempoUnit = nil
+        let untouched = old
+        var again = UnitSwitch()
+        again.set(.dottedQuarter, on: &old)
+        XCTAssertEqual(old.targetBpm, 60)
+        again.set(.eighth, on: &old)
+        XCTAssertEqual(old, untouched)
     }
 
     /// Dieselbe Taktart oder dieselbe Note noch einmal gewählt: nichts ändert sich, auch nicht bei alten Stücken.
@@ -1034,15 +1073,22 @@ final class SheetStraightenerTests: XCTestCase {
         XCTAssertEqual(free.bottom, 0.31, accuracy: 0.0001)
     }
 
-    /// Das Beispielblatt: gerade gerichtet, und beide Klammern umfassen ganze Systeme.
+    /// Das Beispielblatt: gerade gerichtet, und jede der vier Klammern umfasst genau zwei ganze Notenzeilen.
     func testExampleSheetIsReady() throws {
         let photo = try XCTUnwrap(DemoContent.photo)
-        let ready = SheetStraightener.prepare([photo], piece: DemoContent.clementi(now: Date(), practiced: true))
+        let ready = SheetStraightener.prepare([photo], piece: DemoContent.etude(now: Date(), practiced: true))
         XCTAssertFalse(ready.photos[0] === photo)
-        let first = try XCTUnwrap(ready.piece.sections[0].area), second = try XCTUnwrap(ready.piece.sections[1].area)
-        XCTAssertLessThan(first.bottom, second.top + 0.001)
+        let areas = ready.piece.sections.compactMap(\.area)
+        XCTAssertEqual(areas.count, 4)
+        for (a, b) in zip(areas, areas.dropFirst()) { XCTAssertLessThan(a.bottom, b.top + 0.001) }
         let ink = try XCTUnwrap(SheetInk(ready.photos[0], margin: 1))
-        for edge in [first.top, first.bottom, second.top] { XCTAssertLessThan(ink.rows[min(ink.rows.count - 1, Int((edge * Double(ink.rows.count)).rounded()))], 0.01) }
+        for edge in areas.flatMap({ [$0.top, $0.bottom] }) {
+            XCTAssertLessThan(ink.rows[min(ink.rows.count - 1, Int((edge * Double(ink.rows.count)).rounded()))], 0.01, "\(edge)")
+        }
+        for area in areas {
+            let crop = try XCTUnwrap(SectionCrop.crop(ready.photos[0], area)?.cgImage)
+            XCTAssertEqual(SheetStaves(try XCTUnwrap(GrayMap(crop, width: 900))).systems.count, 2, "\(area)")
+        }
     }
 
     // MARK: Karte und Seiten
@@ -1053,8 +1099,10 @@ final class SheetStraightenerTests: XCTestCase {
         piece.sections[1].area = PhotoArea(pageIndex: 0, top: 0.38, bottom: 0.7)
         piece.sections[2].area = PhotoArea(pageIndex: 1, top: 0.1, bottom: 0.4)
         for limit in [CGFloat(200), 300, 900] {
-            let layout = SheetCardLayout(image: CGSize(width: 1000, height: 1400), sections: piece.sections, page: 0, width: 390, limit: limit)
+            let layout = SheetCardLayout(image: CGSize(width: 1000, height: 1400), staves: SheetStaves(systems: [], left: 0.06, right: 0.96), sections: piece.sections, page: 0, width: 390, limit: limit)
             XCTAssertLessThanOrEqual(layout.height, limit + 0.5)
+            XCTAssertEqual(layout.left + 0.06 * layout.imageWidth, 90, accuracy: 0.01, "Notenlinien beginnen rechts neben den Klammern")
+            if limit == 900 { XCTAssertEqual(layout.left + 0.96 * layout.imageWidth, 366, accuracy: 0.01, "und enden an der Textkante") }
             XCTAssertEqual(layout.marks.count, 2, "nur die Abschnitte dieser Seite")
             for mark in layout.marks {
                 XCTAssertGreaterThanOrEqual(mark.top, 0)
@@ -1118,26 +1166,31 @@ final class PresentationTests: XCTestCase {
         }
     }
 
-    /// Die flache Leiter der Übe-Seite steigt sichtbar und bleibt in ihren 72 Punkten.
-    func testFlatLadderStillClimbs() {
-        for height in [CGFloat(48), 72] {
-            let g = LadderGeometry(count: 15, size: CGSize(width: 340, height: height), isFlat: true)
-            XCTAssertGreaterThan(g.center(0).y - g.center(14).y, height * 0.25)
-            XCTAssertGreaterThan(g.center(14).y, 0)
-            XCTAssertLessThan(g.center(0).y, height)
+    /// Die Treppe beginnt genau an der Textkante und endet am rechten Rand; die Note bleibt auf jeder Stufe im Bild.
+    func testLadderFillsItsWidth() {
+        for (height, note, top) in [(CGFloat(180), CGFloat(52), CGFloat(38)), (100, 46, 30), (62, 34, 26)] {
+            let g = LadderGeometry(count: 15, size: CGSize(width: 345, height: height), noteHeight: note, top: top)
+            XCTAssertEqual(g.center(0).x - g.lineWidth / 2, 0, accuracy: 0.01)
+            XCTAssertEqual(g.center(14).x + g.lineWidth / 2, 345, accuracy: 0.01)
+            XCTAssertEqual(g.center(14).y, top, accuracy: 0.01)
+            XCTAssertGreaterThan(g.center(0).y, g.center(14).y)
+            XCTAssertLessThan(g.center(0).y + 21, height, "„Start“ und „Ziel“ stehen darunter")
         }
+        XCTAssertEqual(LadderGeometry(count: 1, size: CGSize(width: 345, height: 100)).lineWidth, 345, accuracy: 0.01)
     }
 
     func testPlanTableShowsWeeksAndSections() throws {
-        var piece = DemoContent.clementi(now: Date(timeIntervalSince1970: 1_790_000_000), practiced: true)
+        var piece = DemoContent.etude(now: Date(timeIntervalSince1970: 1_790_000_000), practiced: true)
         let now = Date(timeIntervalSince1970: 1_790_000_000)
         let table = try XCTUnwrap(PlanTable(piece, now: now))
-        XCTAssertEqual(table.columns.map(\.bars), ["9–15", "16–23", "24–31", "32–38"])
+        XCTAssertEqual(table.columns.map(\.bars), ["9–16", "17–24", "25–32"])
         XCTAssertTrue(try XCTUnwrap(table.rows.first).isCurrent)
         XCTAssertEqual(table.rows.count, WeekPlan.weeks(piece, from: now).filter { !$0.isBuffer }.count)
-        XCTAssertTrue(try XCTUnwrap(table.rows.last).bpms.allSatisfy { $0 == nil }, "In der letzten Übe-Woche ist das Zieltempo erreicht")
+        XCTAssertTrue(try XCTUnwrap(table.rows.last).bpms.allSatisfy { $0 == piece.targetBpm }, "In der letzten Übe-Woche ist das Zieltempo erreicht")
+        let end = WeekPlan.weeks(piece, from: now)[0].end.local(.dateTime.day().month(.abbreviated))
+        XCTAssertTrue(try XCTUnwrap(table.rows.first).date.contains(end), "Die Zeile nennt das Ende der Woche")
         for (a, b) in zip(table.rows, table.rows.dropFirst()) {
-            for (x, y) in zip(a.bpms, b.bpms) { XCTAssertLessThanOrEqual(x ?? table.target, y ?? table.target) }
+            for (x, y) in zip(a.bpms, b.bpms) { XCTAssertLessThanOrEqual(x, y) }
         }
         piece.performanceDate = Calendar.current.date(byAdding: .day, value: 5, to: now)
         XCTAssertNil(PlanTable(piece, now: now), "Unter zwei Wochen gilt der Tagesplan")
@@ -1184,14 +1237,224 @@ final class PresentationTests: XCTestCase {
     }
 
     func testExampleShowsItsNotes() throws {
-        let piece = DemoContent.clementi(now: Date(), practiced: false)
+        let piece = DemoContent.etude(now: Date(), practiced: false)
         let photo = try XCTUnwrap(DemoContent.photo)
-        for section in piece.sections.prefix(2) { XCTAssertNotNil(SectionCrop.crop(photo, try XCTUnwrap(section.area))) }
+        for section in piece.sections { XCTAssertNotNil(SectionCrop.crop(photo, try XCTUnwrap(section.area))) }
         XCTAssertTrue(piece.isExample)
     }
 
     func testBackgroundSoundAndFontsAreRegistered() {
         XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String], ["audio"])
         for weight in [Font.Weight.light, .regular, .medium, .semibold] { XCTAssertNotNil(UIFont(name: NotenpultStyle.face(weight), size: 12)) }
+    }
+}
+
+// MARK: - Querformat
+
+@MainActor
+final class TurnTests: XCTestCase {
+    /// Quer nur, solange Noten offen sind; danach ist alles wieder hochkant.
+    func testOnlyOpenNotesMayTurn() {
+        var rule = TurnRule()
+        XCTAssertEqual(rule.mask, .portrait)
+        rule.tapped(landscape: true)
+        XCTAssertEqual(rule.mask, .portrait, "Ohne Noten hilft auch Tippen nicht")
+        rule.open(true)
+        XCTAssertEqual(rule.mask, [.portrait, .landscape])
+        rule.tapped(landscape: true)
+        rule.open(false)
+        XCTAssertEqual(rule.mask, .portrait)
+        rule.open(true)
+        XCTAssertEqual(rule.mask, [.portrait, .landscape], "Der alte Wunsch ist vergessen")
+    }
+
+    /// Angetippt bleibt es quer, auch mit Ausrichtungssperre, bis das iPhone wirklich gedreht und wieder aufgerichtet wird.
+    func testTappingWinsOverTheLock() {
+        var rule = TurnRule()
+        rule.open(true)
+        rule.tapped(landscape: true)
+        XCTAssertEqual(rule.mask, .landscape)
+        for flat in [UIDeviceOrientation.faceUp, .portrait, .unknown] { rule.device(flat) }
+        XCTAssertEqual(rule.mask, .landscape, "Das iPhone lag noch nie quer")
+        rule.device(.landscapeLeft)
+        XCTAssertEqual(rule.mask, .landscape)
+        rule.device(.portrait)
+        XCTAssertEqual(rule.mask, [.portrait, .landscape])
+        rule.tapped(landscape: false)
+        rule.device(.landscapeRight)
+        XCTAssertEqual(rule.mask, .portrait, "„Verkleinern“ gilt, auch wenn das iPhone noch quer liegt")
+        rule.device(.portrait)
+        XCTAssertEqual(rule.mask, [.portrait, .landscape])
+    }
+
+    /// Die Maske, nach der iOS fragt, und die Info.plist: Start, Kamera und Bezahlseite sind immer hochkant.
+    func testAppStartsUprightAndReturnsToIt() {
+        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "UISupportedInterfaceOrientations") as? [String], ["UIInterfaceOrientationPortrait"])
+        let delegate = PultDelegate()
+        XCTAssertEqual(delegate.application(.shared, supportedInterfaceOrientationsFor: nil), .portrait)
+        Drehung.open(true)
+        XCTAssertEqual(delegate.application(.shared, supportedInterfaceOrientationsFor: nil), [.portrait, .landscape])
+        Drehung.open(false)
+        XCTAssertEqual(delegate.application(.shared, supportedInterfaceOrientationsFor: nil), .portrait)
+    }
+
+    private func demoPage() throws -> SheetPicture {
+        SheetPicture(SheetStraightener.prepare([try XCTUnwrap(DemoContent.photo)], piece: DemoContent.etude(now: Date(), practiced: true)).photos[0])
+    }
+
+    /// Doppelt so groß wie hochkant: iPhone mit Aussparung mindestens das Doppelte, kleines iPhone fast (16 Rand auf jeder Seite).
+    func testLandscapeNotesAreTwiceAsLarge() {
+        let staves = SheetStaves(systems: [0...1], left: 0.05, right: 0.97), image = CGSize(width: 2000, height: 600)
+        func scale(_ width: CGFloat, _ margin: CGFloat) -> CGFloat { StripLayout(image: image, staves: staves, range: 0...1, width: width, margin: margin).image.width }
+        let normal = LandscapeMeasures(size: CGSize(width: 734, height: 372), insets: EdgeInsets(top: 0, leading: 59, bottom: 21, trailing: 59), isSmall: false)
+        XCTAssertEqual(normal.margin, 0)
+        XCTAssertEqual(normal.bottom, 3)
+        XCTAssertGreaterThan(scale(734, normal.margin) / scale(393, 24), 2.1)
+        let small = LandscapeMeasures(size: CGSize(width: 667, height: 375), insets: EdgeInsets(), isSmall: true)
+        XCTAssertEqual(small.margin, 16)
+        XCTAssertGreaterThan(scale(667, small.margin) / scale(375, 24), 1.94)
+    }
+
+    /// Durchspielen: hochkant das ganze Blatt, quer immer zwei ganze Zeilen, jede genau einmal.
+    func testPlayingThroughNeedsNoScrolling() throws {
+        let page = try demoPage()
+        XCTAssertEqual(page.staves.systems.count, 8, "Acht Zeilen, ohne den Titel")
+        XCTAssertGreaterThan(page.staves.systems[0].lowerBound, 0.05)
+        XCTAssertEqual(page.staves.right - page.staves.left, 0.92, accuracy: 0.03)
+        let whole = StripLayout(image: page.size, staves: page.staves, range: SheetPaging.whole(page.staves), width: 375, margin: 24, limit: 363)
+        XCTAssertLessThanOrEqual(whole.height, 363.01)
+        for m in [LandscapeMeasures(size: CGSize(width: 734, height: 372), insets: EdgeInsets(top: 0, leading: 59, bottom: 21, trailing: 59), isSmall: false),
+                  LandscapeMeasures(size: CGSize(width: 667, height: 375), insets: EdgeInsets(), isSmall: true)] {
+            let stretches = m.stretches([page])
+            XCTAssertEqual(stretches.map(\.lines), [1...2, 3...4, 5...6, 7...8])
+            XCTAssertGreaterThanOrEqual(m.barHeight(stretches, [page]), LandscapeMeasures.leastBar)
+        }
+    }
+
+    /// Mehrere Seiten: Eine Stelle reicht nie über die Seite hinaus, die Zeilen zählen durch; eine zu hohe Zeile steht allein.
+    func testStretchesCountAcrossPages() {
+        func staves(_ count: Int) -> SheetStaves { SheetStaves(systems: (0..<count).map { Double($0) / 10...(Double($0) + 0.8) / 10 }, left: 0, right: 1) }
+        let pages = [SheetPaging.Page(staves: staves(3), height: 1000), SheetPaging.Page(staves: staves(2), height: 1000)]
+        let out = SheetPaging.stretches(pages, limit: 200)
+        XCTAssertEqual(out.map(\.page), [0, 0, 1])
+        XCTAssertEqual(out.map(\.lines), [1...2, 3...3, 4...5])
+        XCTAssertEqual(SheetPaging.stretches(pages, limit: 20).count, 5)
+    }
+
+    /// Zu hoch für den Platz: kleiner und mittig, nie abgeschnitten.
+    func testStripShrinksInsteadOfCutting() {
+        let staves = SheetStaves(systems: [0...1], left: 0.1, right: 0.9)
+        let free = StripLayout(image: CGSize(width: 1000, height: 500), staves: staves, range: 0...1, width: 393, margin: 24)
+        XCTAssertEqual(free.origin.x + 0.1 * free.image.width, 24, accuracy: 0.01)
+        XCTAssertEqual(free.origin.x + 0.9 * free.image.width, 369, accuracy: 0.01)
+        let tight = StripLayout(image: CGSize(width: 1000, height: 500), staves: staves, range: 0...1, width: 393, margin: 24, limit: 100)
+        XCTAssertEqual(tight.height, 100, accuracy: 0.01)
+        XCTAssertEqual(tight.origin.x + tight.image.width / 2, 393 / 2, accuracy: 0.01)
+    }
+
+    /// Ohne erkennbare Notenlinien gilt das ganze Bild als eine Zeile.
+    func testUnclearNotesStayWhole() {
+        let map = GrayMap(width: 200, height: 100, pixels: [UInt8](repeating: 240, count: 20_000))
+        XCTAssertEqual(SheetStaves(map), SheetStaves(systems: [0...1], left: 0, right: 1))
+    }
+}
+
+// MARK: - Ganz durchspielen, Auswertung, Beispiel
+
+@MainActor
+final class WholePieceTests: XCTestCase {
+    private var folder = tempFolder()
+
+    override func setUp() async throws { folder = tempFolder() }
+    override func tearDown() async throws { try? FileManager.default.removeItem(at: folder) }
+
+    /// Durchspielen schreibt Takte und Tempo ins Tagebuch und ändert keinen Abschnitt.
+    func testPlayingThroughIsLoggedWithoutASection() throws {
+        let piece = DemoContent.etude(now: Date(), practiced: true)
+        let session = try XCTUnwrap(PracticeLog.session(piece: piece, passes: [], lastSection: piece.sections[0].id, minutes: 6, note: "", date: Date(), wholeBpm: 112))
+        XCTAssertNil(session.sectionID)
+        XCTAssertEqual(session.bpm, 112)
+        XCTAssertTrue(session.sectionLabel.contains("1–32"))
+        // Wer danach doch einen Abschnitt beurteilt, findet den im Tagebuch.
+        let pass = PracticePass(clean: true, bpm: 76, sectionID: piece.sections[1].id)
+        XCTAssertEqual(PracticeLog.session(piece: piece, passes: [pass], lastSection: nil, minutes: 6, note: "", date: Date(), wholeBpm: 112)?.sectionID, piece.sections[1].id)
+    }
+
+    func testWholeIsOfferedWhenEverythingIsClean() {
+        var piece = DemoContent.etude(now: Date(), practiced: true)
+        XCTAssertFalse(piece.isDone)
+        for i in piece.sections.indices { piece.sections[i].state = SectionState(status: .clean, currentBpm: 120) }
+        XCTAssertTrue(piece.isDone)
+        piece.sections = []
+        XCTAssertFalse(piece.isDone)
+    }
+
+    func testTakesOfTheWholePieceStayApart() {
+        let store = PieceStore(folder: folder), piece = Piece.manual(title: "Test", bars: 16, timeSignature: "4/4", target: 80)
+        store.add(piece)
+        store.addTake(Take(date: Date(), pieceID: piece.id, sectionID: nil, bpm: 80, fileName: "a", seconds: 9))
+        store.addTake(Take(date: Date(), pieceID: piece.id, sectionID: piece.sections[0].id, bpm: 60, fileName: "b", seconds: 9))
+        XCTAssertEqual(store.wholeTakes(pieceID: piece.id).map(\.bpm), [80])
+        XCTAssertEqual(store.takeList(pieceID: piece.id, sectionID: piece.sections[0].id).map(\.bpm), [60])
+    }
+
+    /// Wer das frühere Beispiel schon hat, behält es genau so.
+    func testAnOlderExampleStaysUntouched() throws {
+        let store = PieceStore(folder: folder)
+        var old = Piece.manual(title: "Sonatine op. 36 Nr. 1, 1. Satz", composer: "Muzio Clementi", bars: 38, timeSignature: "4/4", target: 120)
+        old.isExample = true
+        store.add(old)
+        let values = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
+        let next = PieceStore(folder: folder)
+        next.insertExampleIfNeeded(defaults: values)
+        XCTAssertEqual(next.pieces.map(\.title), [old.title])
+        XCTAssertEqual(next.pieces[0].sections, old.sections)
+        let fresh = PieceStore(folder: tempFolder())
+        fresh.insertExampleIfNeeded(defaults: values)
+        XCTAssertEqual(fresh.pieces.first?.totalBars, 32)
+        XCTAssertEqual(fresh.pieces.first?.composer, "")
+        XCTAssertNotNil(fresh.pieces.first?.photoFiles)
+        try? FileManager.default.removeItem(at: fresh.folder)
+    }
+
+    /// Jede schwere Stelle des Beispiels liegt in ihrem Abschnitt, und jeder Tipp nennt nur Takte daraus.
+    func testExampleFitsItsNotes() {
+        let piece = DemoContent.etude(now: Date(), practiced: false)
+        XCTAssertEqual(piece.sections.map { [$0.fromBar, $0.toBar] }, [[1, 8], [9, 16], [17, 24], [25, 32]])
+        XCTAssertEqual(piece.sections.map { piece.spots(in: $0).map(\.bar) }, [[], [11], [17], [30]])
+        XCTAssertTrue(piece.sections[3].tip.contains("30"))
+    }
+
+    /// Abbruch und „Neues Foto“ führen zur Kamera zurück; das Schließen des Kerns nach der Übergabe schließt nicht die Seite.
+    func testHandoverLeadsBackToTheCamera() throws {
+        let handover = ScanHandover()
+        XCTAssertTrue(handover.closes(), "Schließen an der Kamera schließt")
+        let scan = PendingScan<SheetMusicAnalysis>.restored(id: UUID(), images: [], started: Date(), output: try SheetMusicFixture.demo())
+        handover.take(scan)
+        XCTAssertFalse(handover.closes())
+        XCTAssertTrue(handover.closes(), "nur dieses eine Mal")
+        XCTAssertEqual(handover.pending?.id, scan.id)
+        XCTAssertNil(ReadingPage.Stand(scan.state), "Fertig: das Ergebnis statt der Lese-Seite")
+        handover.drop()
+        XCTAssertNil(handover.pending)
+    }
+
+    func testReadingPageNamesTheReason() {
+        XCTAssertEqual(ReadingPage.Stand(.running), .running)
+        XCTAssertEqual(ReadingPage.Stand(.rejected(ScanRejection(tip: ""))), .rejected)
+        guard case .failed(let text, let canRetry)? = ReadingPage.Stand(.failed(.offline)) else { return XCTFail("kein Netz") }
+        XCTAssertFalse(text.isEmpty)
+        XCTAssertTrue(canRetry)
+        guard case .failed(_, let retries)? = ReadingPage.Stand(.failed(.notConfigured)) else { return XCTFail("nicht eingerichtet") }
+        XCTAssertFalse(retries)
+    }
+
+    /// Name und Takte trennen sich am letzten Punkt; so bricht nie „9–|16“.
+    func testSectionNameSplitsAtTheBars() {
+        XCTAssertEqual(SectionName.parts("Läufe · Takte 9–16")?.bars, "Takte 9–16")
+        XCTAssertEqual(SectionName.parts("A · B · Takte 9–16")?.name, "A · B")
+        XCTAssertNil(SectionName.parts("Takte 9–16"))
+        XCTAssertGreaterThan(TextFit.lines("Präludium und Fuge Nr. 2 c-Moll BWV 847 aus dem Wohltemperierten Klavier", 28, width: 290), 2)
+        XCTAssertEqual(TextFit.lines("Etüde in C", 28, width: 290), 1)
     }
 }

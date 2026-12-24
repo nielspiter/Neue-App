@@ -228,6 +228,9 @@ final class PieceStore {
             .sorted { $0.date > $1.date }
     }
 
+    /// Aufnahmen des ganzen Stücks, ohne die einzelner Abschnitte.
+    func wholeTakes(pieceID: UUID) -> [Take] { takeList(pieceID: pieceID, sectionID: nil).filter { $0.sectionID == nil } }
+
     func deleteTake(_ id: UUID) {
         removeTakes { $0.id == id }
         save()
@@ -259,7 +262,7 @@ final class PieceStore {
     func insertExampleIfNeeded(defaults: UserDefaults = .standard) {
         guard loaded == .fresh, pieces.isEmpty, !defaults.bool(forKey: DemoContent.insertedKey) else { return }
         defaults.set(true, forKey: DemoContent.insertedKey)
-        var piece = DemoContent.clementi(now: now(), practiced: false)
+        var piece = DemoContent.etude(now: now(), practiced: false)
         attachExample(to: &piece)
         pieces = [piece]
         loaded = .ok
@@ -274,15 +277,17 @@ final class PieceStore {
     }
 
     /// Nur für Bildschirmfotos (`-seedDemo YES`): Beispielstück mit Übe-Stand, Auftritt und einer Woche Tagebuch.
-    func seedDemo(second: Bool = false, now: Date = CoreClock.now) {
+    /// `variant` (`-shotDemo`): `many` zwei Stücke ohne Auftritt, `clean` alles sauber, `long` und `longSection` lange Namen, `own` ein eigenes Stück dazu, `bare` ohne Notenfoto.
+    func seedDemo(second: Bool = false, variant: String = "", now: Date = CoreClock.now) {
         guard (ownPieces.isEmpty && sessions.isEmpty) || UserDefaults.standard.object(forKey: "shotStage") != nil else { return }
-        var piece = DemoContent.clementi(now: now, practiced: true)
-        attachExample(to: &piece)
-        pieces = second ? [piece, DemoContent.second(now: now)] : [piece]
+        var piece = DemoContent.etude(now: now, practiced: true)
+        if variant != "bare" { attachExample(to: &piece) }
+        DemoContent.change(&piece, variant)
+        pieces = second || ["many", "long", "own"].contains(variant) ? [piece, DemoContent.second(now: now)] : [piece]
         selectedPieceID = piece.id
         takes = DemoContent.takes(for: piece, in: takesFolder, now: now)
         loaded = .ok
-        sessions = DemoContent.sessions(for: piece, now: now)
+        sessions = DemoContent.sessions(for: piece, now: now, today: variant == "many")
         save()
     }
 }

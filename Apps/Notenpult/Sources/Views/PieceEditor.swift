@@ -8,6 +8,7 @@ struct PieceEditor: View {
     @State private var piece: Piece
     @State private var bars: String
     @State private var splitting: PieceSection?
+    @State private var units = UnitSwitch()
     @Environment(\.dynamicTypeSize) private var typeSize
     let isNew: Bool
     let onSave: (Piece) -> Void
@@ -25,30 +26,25 @@ struct PieceEditor: View {
     static let meters = ["2/4", "3/4", "4/4", "5/4", "3/8", "6/8", "9/8", "12/8", "2/2"]
 
     var body: some View {
-        VStack(spacing: 0) {
-            SheetHead(action: T("common.save"), enabled: !piece.sections.isEmpty, onClose: { dismiss() }) {
-                Keyboard.dismiss()
-                applyBars()
-                var result = piece
-                result.title = piece.title.trimmingCharacters(in: .whitespacesAndNewlines)
-                result.composer = piece.composer.trimmingCharacters(in: .whitespacesAndNewlines)
-                if result.instrument.isEmpty { result.instrument = Instrument(rawValue: instrument)?.title ?? "" }
-                dismiss()
-                onSave(result)
+        PultPage {
+            SheetHead(action: T("common.save"), enabled: !piece.sections.isEmpty, onClose: { dismiss() }, onAction: save)
+        } content: {
+            VStack(alignment: .leading, spacing: 0) {
+                PultTitle(T(isNew ? "add.manual.title" : "piece.edit.title"))
+                facts.padding(.top, 16)
+                sections.padding(.top, 24)
             }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    PultTitle(T(isNew ? "add.manual.title" : "piece.edit.title"))
-                    facts.padding(.top, 18)
-                    sections.padding(.top, 30)
-                }
-                .pultMargins()
-                .padding(.top, 6)
-                .padding(.bottom, 32)
-            }
-            .scrollDismissesKeyboard(.interactively)
+            .pultMargins()
+            .padding(.top, Stil.underHead)
+            .padding(.bottom, 32)
         }
         .pultBackground()
+        .task {
+            // Nur für Bildschirmfotos: das Blatt eines Abschnitts.
+            guard UserDefaults.standard.bool(forKey: "shotSection") else { return }
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            splitting = piece.nextSection
+        }
         .sheet(item: $splitting) { section in
             SectionSheet(section: section, lastBar: next(after: section)?.toBar, target: piece.targetBpm) { edited in
                 apply(edited)
@@ -60,6 +56,17 @@ struct PieceEditor: View {
         }
     }
 
+    private func save() {
+        Keyboard.dismiss()
+        applyBars()
+        var result = piece
+        result.title = piece.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        result.composer = piece.composer.trimmingCharacters(in: .whitespacesAndNewlines)
+        if result.instrument.isEmpty { result.instrument = Instrument(rawValue: instrument)?.title ?? "" }
+        dismiss()
+        onSave(result)
+    }
+
     private func next(after section: PieceSection) -> PieceSection? {
         guard let index = piece.sections.firstIndex(where: { $0.id == section.id }), index + 1 < piece.sections.count else { return nil }
         return piece.sections[index + 1]
@@ -68,7 +75,7 @@ struct PieceEditor: View {
     // MARK: Angaben
 
     private var facts: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             PultField(title: T("result.title.field"), text: $piece.title).accessibilityIdentifier("pieceTitle")
             PultField(title: T("result.composer"), text: $piece.composer)
             VStack(spacing: 0) {
@@ -80,7 +87,7 @@ struct PieceEditor: View {
                 Hairline()
                 if unitChoices.count > 1 {
                     Menu {
-                        ForEach(unitChoices, id: \.self) { unit in Button(unit.title) { piece.setUnit(unit) } }
+                        ForEach(unitChoices, id: \.self) { unitChoice($0) }
                     } label: { ChoiceRow(title: T("piece.unit"), value: piece.clickUnit?.title ?? "–") }
                     Hairline()
                 }
@@ -89,6 +96,7 @@ struct PieceEditor: View {
                     if isNew { piece.setTargetOfNew(bpm) } else { piece.setTarget(bpm) }
                 }
             }
+            .padding(.top, -8)
         }
     }
 
@@ -97,21 +105,43 @@ struct PieceEditor: View {
         TempoUnit.allCases.filter { Meter.clicks(piece.timeSignature, unit: $0) != nil }
     }
 
+    /// Läge ein Tempo mit dieser Note außerhalb des Metronoms, ist sie gesperrt, und darunter steht, warum.
+    @ViewBuilder
+    private func unitChoice(_ unit: TempoUnit) -> some View {
+        if let bpm = units.conflict(with: unit, in: piece) {
+            Button {} label: {
+                Text(unit.title)
+                Text(Self.reason(bpm))
+            }
+            .disabled(true)
+        } else {
+            Button { units.set(unit, on: &piece) } label: {
+                if unit == piece.clickUnit { Label(unit.title, systemImage: "checkmark") } else { Text(unit.title) }
+            }
+        }
+    }
+
+    /// „Tempo wäre 300, höchstens 240 geht“.
+    static func reason(_ bpm: Int) -> String {
+        let range = TempoLadder.bpmRange
+        return bpm > range.upperBound ? T("unit.tooFast", bpm, range.upperBound) : T("unit.tooSlow", bpm, range.lowerBound)
+    }
+
     /// Die gelesene Taktart bleibt wählbar, auch wenn sie selten ist.
     private var meterChoices: [String] {
         piece.timeSignature.isEmpty || Self.meters.contains(piece.timeSignature) ? Self.meters : [piece.timeSignature] + Self.meters
     }
 
     private var barsRow: some View {
-        PultRow {
-            Text(T("result.bars")).font(Stil.text(.body)).foregroundStyle(Stil.ink)
+        PultRow(padding: 4) {
+            Text(T("result.bars")).stil()
         } value: {
             TextField("0", text: $bars)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
-                .font(Stil.figure(.title3, weight: .regular))
-                .foregroundStyle(Stil.ink)
-                .frame(minWidth: 70, maxWidth: 120)
+                .font(Stil.text(.body))
+                .foregroundStyle(Stil.accent)
+                .frame(minWidth: 70, maxWidth: 120, minHeight: 44)
                 .accessibilityLabel(T("result.bars"))
                 .accessibilityIdentifier("bars")
                 .onChange(of: bars) { _, _ in if isNew { applyBars() } }
@@ -143,19 +173,22 @@ struct PieceEditor: View {
 
     private var sections: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PultTitle(T("piece.sections"), style: .title2)
-            Text(T("piece.sections.hint")).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 2)
-                .padding(.bottom, 10)
-            SectionBand(piece: piece)
+            TitleBlock(title: T("piece.sections"), sub: T("piece.sections.hint"), style: .title2)
             ForEach(piece.sections) { section in
                 Button { splitting = section } label: {
-                    ChoiceRow(title: section.title, value: "\(section.state.currentBpm)")
+                    PultRow {
+                        SectionName(section.title)
+                    } value: {
+                        HStack(spacing: 8) {
+                            Text(T("tempo.value", section.state.currentBpm)).stil().lineLimit(1)
+                            Pfeil(art: .next)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("section")
-                Hairline()
+                if section.id != piece.sections.last?.id { Hairline() }
             }
         }
     }
@@ -184,50 +217,42 @@ struct SectionSheet: View {
     private var middle: Int { section.fromBar + (section.toBar - section.fromBar) / 2 }
 
     var body: some View {
-        VStack(spacing: 0) {
-            SheetHead(action: T("common.save"), onClose: { dismiss() }) {
-                onSave(section)
-                dismiss()
-            }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    PultTitle(section.barsText, style: .title2).padding(.bottom, 14)
-                    PultField(title: T("section.name"), text: $section.label)
-                    StepRow(title: T("section.end"), value: "\(section.toBar)") { delta in
-                        let highest = lastBar.map { $0 - 1 } ?? 2000
-                        section.toBar = min(max(section.toBar + delta, section.fromBar), highest)
-                    }
-                    Hairline()
-                    StepRow(title: T("section.tempo"), value: "\(section.state.currentBpm)") {
-                        section.state.currentBpm = min(TempoLadder.clamp(section.state.currentBpm + $0 * TempoLadder.step), target)
-                    }
-                    Hairline()
-                    if section.bars > 1 {
-                        Button(T("section.split", middle)) {
-                            onSave(section)
-                            onSplit(middle)
-                            dismiss()
-                        }
-                        .buttonStyle(.pultLink)
-                        .padding(.top, 8)
-                        .accessibilityIdentifier("split")
-                    }
-                    if lastBar != nil {
-                        Button(T("section.merge")) {
-                            // Wie beim Teilen: Name und Tempo aus diesem Blatt gelten.
-                            onSave(section)
-                            onMerge()
-                            dismiss()
-                        }
-                        .buttonStyle(.pultLink)
-                        .accessibilityIdentifier("merge")
-                    }
+        PultSheet(action: T("common.save"), onClose: { dismiss() }, onAction: {
+            onSave(section)
+            dismiss()
+        }) {
+            VStack(alignment: .leading, spacing: 0) {
+                PultTitle(section.barsText).padding(.bottom, 16)
+                PultField(title: T("section.name"), text: $section.label).padding(.bottom, 8)
+                StepRow(title: T("section.end"), value: "\(section.toBar)") { delta in
+                    let highest = lastBar.map { $0 - 1 } ?? 2000
+                    section.toBar = min(max(section.toBar + delta, section.fromBar), highest)
                 }
-                .pultMargins()
-                .padding(.bottom, 24)
+                Hairline()
+                StepRow(title: T("section.tempo"), value: "\(section.state.currentBpm)") {
+                    section.state.currentBpm = min(TempoLadder.clamp(section.state.currentBpm + $0 * TempoLadder.step), target)
+                }
+                if section.bars > 1 {
+                    Button(T("section.split", middle)) {
+                        onSave(section)
+                        onSplit(middle)
+                        dismiss()
+                    }
+                    .buttonStyle(.pultLink)
+                    .padding(.top, 8)
+                    .accessibilityIdentifier("split")
+                }
+                if lastBar != nil {
+                    Button(T("section.merge")) {
+                        // Wie beim Teilen: Name und Tempo aus diesem Blatt gelten.
+                        onSave(section)
+                        onMerge()
+                        dismiss()
+                    }
+                    .buttonStyle(.pultLink)
+                    .accessibilityIdentifier("merge")
+                }
             }
         }
-        .pultBackground()
-        .presentationDetents([.medium, .large])
     }
 }

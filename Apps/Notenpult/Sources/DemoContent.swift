@@ -1,36 +1,38 @@
 import UIKit
 
 /// Beispielinhalt für den leeren Zustand und für Bildschirmfotos:
-/// Muzio Clementi, Sonatine op. 36 Nr. 1, 1. Satz (C-Dur, 4/4, Allegro ♩ = 120, 38 Takte, gemeinfrei).
+/// „Etüde in C“, eine eigene kleine Übung für NotaVolta (C-Dur, 4/4, Allegro ♩ = 120, 32 Takte, einstimmig, für jedes Instrument).
 /// Abschnitte und Hinweise sind von Hand geschrieben (keine KI-Auswertung) und als „Beispiel“ gekennzeichnet.
 enum DemoContent {
     static let insertedKey = "demo.exampleInserted"
 
     /// Notenblatt zum Beispiel (selbst gesetzt, siehe Resources/DemoPhotos/LIZENZEN.md).
-    static var photo: UIImage? { Bundle.main.url(forResource: "demo-scan", withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) } }
+    /// Der Titel steht darauf, darum hat Deutsch ein eigenes Foto.
+    static var photo: UIImage? {
+        Bundle.main.url(forResource: AppSprache.code == "de" ? "demo-scan-de" : "demo-scan", withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) }
+    }
 
-    /// Wo die ersten beiden Abschnitte auf dem Beispielblatt stehen.
-    private static let areas = [PhotoArea(pageIndex: 0, top: 0.13, bottom: 0.52), PhotoArea(pageIndex: 0, top: 0.575, bottom: 0.965)]
+    /// Wo die vier Abschnitte auf dem Foto stehen.
+    private static let areas = [PhotoArea(pageIndex: 0, top: 0.105, bottom: 0.290), PhotoArea(pageIndex: 0, top: 0.308, bottom: 0.500),
+                                PhotoArea(pageIndex: 0, top: 0.506, bottom: 0.695), PhotoArea(pageIndex: 0, top: 0.703, bottom: 0.885)]
 
     private struct Part {
         let from: Int, to: Int, label: String, difficulty: Int, start: Int, tip: String
     }
 
-    static func clementi(now: Date, practiced: Bool, calendar: Calendar = .current) -> Piece {
+    static func etude(now: Date, practiced: Bool, calendar: Calendar = .current) -> Piece {
         let parts = [
             Part(from: 1, to: 8, label: T("demo.s1"), difficulty: 2, start: 72, tip: T("demo.s1.tip")),
-            Part(from: 9, to: 15, label: T("demo.s2"), difficulty: 4, start: 64, tip: T("demo.s2.tip")),
-            Part(from: 16, to: 23, label: T("demo.s3"), difficulty: 3, start: 68, tip: T("demo.s3.tip")),
-            Part(from: 24, to: 31, label: T("demo.s4"), difficulty: 2, start: 72, tip: T("demo.s4.tip")),
-            Part(from: 32, to: 38, label: T("demo.s5"), difficulty: 3, start: 68, tip: T("demo.s5.tip"))
+            Part(from: 9, to: 16, label: T("demo.s2"), difficulty: 4, start: 64, tip: T("demo.s2.tip")),
+            Part(from: 17, to: 24, label: T("demo.s3"), difficulty: 3, start: 68, tip: T("demo.s3.tip")),
+            Part(from: 25, to: 32, label: T("demo.s5"), difficulty: 3, start: 68, tip: T("demo.s5.tip"))
         ]
-        // Übe-Stand für Bildschirmfotos: Thema sauber, Läufe wackelig bei 76, Mittelteil wackelig, Rest offen.
+        // Übe-Stand für Bildschirmfotos: Thema sauber, Läufe wackelig bei 76, Mittelteil wackelig, Schluss offen.
         let states: [SectionState] = practiced
             ? [
                 SectionState(status: .clean, currentBpm: 120, againInRow: 0, cleanPasses: 12, lastPracticed: day(-2, now, calendar)),
-                SectionState(status: .shaky, currentBpm: 76, againInRow: 1, cleanPasses: 3, lastPracticed: day(-1, now, calendar)),
+                SectionState(status: .shaky, currentBpm: 76, againInRow: 0, cleanPasses: 3, lastPracticed: day(-1, now, calendar)),
                 SectionState(status: .shaky, currentBpm: 88, againInRow: 0, cleanPasses: 5, lastPracticed: day(-1, now, calendar)),
-                SectionState(currentBpm: 72),
                 SectionState(currentBpm: 68)
             ]
             : parts.map { SectionState(currentBpm: $0.start) }
@@ -39,13 +41,13 @@ enum DemoContent {
                          startBpm: pair.0.start, tip: pair.0.tip, state: pair.1, area: areas.indices.contains(index) ? areas[index] : nil)
         }
         return Piece(
-            title: T("demo.title"), composer: "Muzio Clementi", instrument: T("demo.instrument"), key: T("demo.key"),
-            timeSignature: "4/4", tempoMarking: "Allegro ♩ = 120", printedBpm: 120, totalBars: 38, level: "elementary",
+            title: T("demo.title"), composer: "", instrument: T("demo.instrument"), key: T("demo.key"),
+            timeSignature: "4/4", tempoMarking: "Allegro ♩ = 120", printedBpm: 120, totalBars: 32, level: "elementary",
             sections: sections,
             hardSpots: [
                 HardSpot(bar: 11, kind: "fast_run", what: T("demo.h1.what"), howToPractice: T("demo.h1.how")),
-                HardSpot(bar: 18, kind: "rhythm", what: T("demo.h2.what"), howToPractice: T("demo.h2.how")),
-                HardSpot(bar: 36, kind: "chords", what: T("demo.h3.what"), howToPractice: T("demo.h3.how"))
+                HardSpot(bar: 17, kind: "rhythm", what: T("demo.h2.what"), howToPractice: T("demo.h2.how")),
+                HardSpot(bar: 30, kind: "leap", what: T("demo.h3.what"), howToPractice: T("demo.h3.how"))
             ],
             targetBpm: 120,
             performanceDate: practiced ? day(41, now, calendar) : nil,
@@ -57,10 +59,33 @@ enum DemoContent {
 
     /// Nur für Bildschirmfotos: ein zweites Stück ohne Foto, damit die Liste zeigt, wie sie im Alltag aussieht.
     static func second(now: Date) -> Piece {
-        var piece = Piece.manual(title: T("demo.title2"), composer: "Johann Sebastian Bach", bars: 32, timeSignature: "3/4", target: 112, now: now)
+        var piece = Piece.manual(title: T("demo.title2"), composer: "Christian Petzold", bars: 32, timeSignature: "3/4", target: 112, now: now)
         piece.sections[0].state = SectionState(status: .clean, currentBpm: 112, cleanPasses: 9)
         piece.sections[1].state = SectionState(status: .shaky, currentBpm: 92, cleanPasses: 4)
         return piece
+    }
+
+    /// Nur für Bildschirmfotos: das Beispiel in einem anderen Zustand (siehe `PieceStore.seedDemo`).
+    static func change(_ piece: inout Piece, _ variant: String) {
+        switch variant {
+        case "many": piece.performanceDate = nil
+        case "clean":
+            for i in piece.sections.indices { piece.sections[i].state = SectionState(status: .clean, currentBpm: piece.targetBpm, cleanPasses: 9) }
+        case "long":
+            piece.title = "Präludium und Fuge Nr. 2 c-Moll BWV 847 aus dem Wohltemperierten Klavier"
+        case "longSection":
+            piece.sections[1].label = "Durchführung mit Überleitung"
+            piece.sections[1].fromBar = 112
+            piece.sections[1].toBar = 128
+        case "bare":
+            for i in piece.sections.indices {
+                piece.sections[i].label = ""
+                piece.sections[i].tip = ""
+                piece.sections[i].area = nil
+            }
+            piece.hardSpots = []
+        default: break
+        }
     }
 
     /// Nur für Bildschirmfotos: zwei erzeugte Aufnahmen, damit der Vergleich etwas zu zeigen hat.
@@ -77,7 +102,7 @@ enum DemoContent {
     }
 
     /// Eine Woche Tagebuch zum Beispielstück, dazu eine Notiz vom Lehrer.
-    static func sessions(for piece: Piece, now: Date, calendar: Calendar = .current) -> [PracticeSession] {
+    static func sessions(for piece: Piece, now: Date, today: Bool = false, calendar: Calendar = .current) -> [PracticeSession] {
         let s = piece.sections
         guard s.count >= 3 else { return [] }
         let entries: [(Int, Int, Int, Int, String)] = [
@@ -92,6 +117,10 @@ enum DemoContent {
             PracticeSession(date: moment(offset, hour: 18, now, calendar), minutes: minutes, pieceID: piece.id,
                             pieceTitle: piece.displayTitle, sectionID: s[index].id, sectionLabel: s[index].title,
                             bpm: bpm, note: note)
+        }
+        if today {
+            result.append(PracticeSession(date: now, minutes: 20, pieceID: piece.id, pieceTitle: piece.displayTitle, sectionID: s[1].id,
+                                          sectionLabel: s[1].title, bpm: 76, note: ""))
         }
         result.append(PracticeSession(date: moment(-3, hour: 16, now, calendar), minutes: 0, pieceID: piece.id,
                                       pieceTitle: piece.displayTitle, sectionID: s[1].id, sectionLabel: s[1].title,

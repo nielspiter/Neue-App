@@ -1,69 +1,150 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um, "klein" wechselt auf das kleine iPhone).
-1-begruessung -shotStage 0
-1b-einrichten -shotStage 0 -shotPage 1 -profile.instrument piano
-1c-einrichten -shotStage 0 -shotPage 2 -profile.level elementary
-3-pult -shotStage 2 -seedDemo YES
-3b-pult-leer -shotStage 2 -demo leer
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-5-ueben -shotStage 2 -seedDemo YES -shotOpen practice
-5e-ueben-urteil -shotStage 2 -seedDemo YES -shotOpen practicing
-5b-aufnahmen -shotStage 2 -seedDemo YES -shotOpen takes -core.devUnlock YES
-5c-notenblatt -shotStage 2 -seedDemo YES -shotOpen sheet
-5d-markieren -shotStage 2 -seedDemo YES -shotOpen sheet -shotPlace YES
-6-metronom -shotStage 2 -seedDemo YES -startTab tools
-6c-metronom-schlag3 -shotStage 2 -seedDemo YES -startTab tools -shotBeat 3
-6b-stimmgeraet -shotStage 2 -seedDemo YES -startTab tools -shotOpen tuner
-7-stuecke -shotStage 2 -seedDemo YES -startTab pieces
-7b-stueck -shotStage 2 -seedDemo YES -shotOpen piece
-7c-stueck-fahrplan -shotStage 2 -seedDemo YES -shotOpen piece -shotScroll YES -core.devUnlock YES
-7d-aendern -shotStage 2 -seedDemo YES -shotOpen editor
-7e-neu -shotStage 2 -seedDemo YES -shotOpen new
-7f-neu-wahl -shotStage 2 -seedDemo YES -shotOpen add
-8-tagebuch -shotStage 2 -seedDemo YES -startTab diary
-8b-eintrag -shotStage 2 -seedDemo YES -startTab diary -shotOpen entry
-9-profil -shotStage 2 -seedDemo YES -shotOpen profile
-9b-profil-unten -shotStage 2 -seedDemo YES -shotOpen profile -shotScroll YES
-10-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-# Andere Sprachen
-20-pult-pl -shotStage 2 -seedDemo YES -app.language pl
-20-ueben-fr -shotStage 2 -seedDemo YES -shotOpen practice -app.language fr
-20-tagebuch-pt -shotStage 2 -seedDemo YES -startTab diary -app.language pt
-20-urteil-pl -shotStage 2 -seedDemo YES -shotOpen practicing -app.language pl
-20-stueck-it -shotStage 2 -seedDemo YES -shotOpen piece -app.language it
-20-bezahlseite-nl -shotStage 2 -seedDemo YES -showPaywall YES -app.language nl
+# Name und Startargumente je Bildschirmfoto. 01 bis 64 = Entwurf H2, p01 bis p65 = Probeblatt H2-probe, s = weitere Sprachen und Schriftgrößen.
+# „dark“/„light“ schaltet das Aussehen um, „klein“ wechselt auf das kleine iPhone. Argumente: APP.md. Kein Foto von 55: Ein Menü lässt sich nicht per Startargument öffnen.
+01-begruessung -shotStage 0
+02-einrichten-instrument -shotStage 0 -shotPage 1 -profile.instrument piano
+03-einrichten-erfahrung-und-zeit -shotStage 0 -shotPage 2 -profile.level elementary
+04-pult -shotStage 2 -seedDemo YES
+05-pult-mehrere-stuecke -shotStage 2 -seedDemo YES -shotDemo many
+06-pult-alles-sauber -shotStage 2 -seedDemo YES -shotDemo clean
+07-pult-leer -shotStage 2 -demo leer
+08-neu-wahl -shotStage 2 -seedDemo YES -shotOpen add
+09-foto-wird-gelesen -shotStage 2 -seedDemo YES -shotOpen reading
+10-foto-keine-noten -shotStage 2 -seedDemo YES -shotOpen rejected
+11-foto-kein-netz -shotStage 2 -seedDemo YES -shotOpen offline
+12-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-scan-de
+13-ergebnis-gerollt -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-scan-de -shotScroll YES
+14-ergebnis-platz-belegt -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-scan-de -shotDemo own
+15-ueben-vor-dem-spielen -shotStage 2 -seedDemo YES -shotOpen practice
+16-ueben-klickt-schlag-1 -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click1
+17-ueben-klickt-schlag-3 -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click3
+18-ueben-urteil-nach-stopp -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped
+19-ueben-nach-nochmal -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice again
+20-ueben-zweiter-durchgang -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice againClick
+21-ueben-nach-zweitem-nochmal -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice again2
+22-ueben-nach-sauber -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice clean
+23-ueben-sauber-im-klick -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice cleanClick
+24-ueben-urteil-im-ziel -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice target
+25-durchspielen -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean
+25b-durchspielen-klickt -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -shotPractice click3
+25c-durchspielen-quer -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -shotLandscape YES
+25d-durchspielen-quer-klickt -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -shotPractice wholeLater -shotLandscape YES
+26-quer-vor-dem-spielen -shotStage 2 -seedDemo YES -shotOpen practice -shotLandscape YES
+27-quer-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click3 -shotLandscape YES
+28-quer-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped -shotLandscape YES
+29-quer-urteil-nach-nochmal -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice againStopped -shotLandscape YES
+30-ueben-mit-aufnahme -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice record
+31-ueben-ohne-notenfoto -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo bare
+32-aufnahmen -shotStage 2 -seedDemo YES -shotOpen practice -shotTool takes -core.devUnlock YES
+33-aufnahmen-ohne-plus -shotStage 2 -seedDemo YES -shotOpen practice -shotTool takes
+34-tipps -shotStage 2 -seedDemo YES -shotOpen practice -shotTool tips
+35-notiz -shotStage 2 -seedDemo YES -shotOpen practice -shotTool note -shotNote YES
+36-notenblatt -shotStage 2 -seedDemo YES -shotOpen sheet
+37-notenblatt-foto -shotStage 2 -seedDemo YES -shotOpen sheet -shotPhoto YES
+38-markieren -shotStage 2 -seedDemo YES -shotOpen sheet -shotPlace YES
+39-metronom -shotStage 2 -seedDemo YES -startTab tools
+40-metronom-schlag-3 -shotStage 2 -seedDemo YES -startTab tools -shotBeat 3
+41-metronom-3-schlaege -shotStage 2 -seedDemo YES -startTab tools -shotBeats 3 -shotBpm 96
+42-metronom-6-schlaege -shotStage 2 -seedDemo YES -startTab tools -shotBeats 6 -shotBeat 4 -shotBpm 132
+43-metronom-12-schlaege -shotStage 2 -seedDemo YES -startTab tools -shotBeats 12 -shotBeat 7 -shotBpm 180
+44-stimmgeraet-stimmt -shotStage 2 -seedDemo YES -startTab tools -shotOpen tuner
+45-stimmgeraet-zu-hoch -shotStage 2 -seedDemo YES -startTab tools -shotOpen tuner -shotHertz 444.6
+46-stimmgeraet-zu-tief -shotStage 2 -seedDemo YES -startTab tools -shotOpen tuner -shotHertz 192.2
+47-stimmgeraet-ohne-ton -shotStage 2 -seedDemo YES -startTab tools -shotOpen tuner -shotHertz 0
+48-stimmgeraet-beim-ueben -shotStage 2 -seedDemo YES -shotOpen practice -shotTool tune
+49-stuecke -shotStage 2 -seedDemo YES -startTab pieces
+50-stueck -shotStage 2 -seedDemo YES -shotOpen piece
+51-stueck-fahrplan -shotStage 2 -seedDemo YES -shotOpen piece -shotScroll YES -core.devUnlock YES
+52-stueck-fahrplan-ohne-plus -shotStage 2 -seedDemo YES -shotOpen piece -shotScroll YES
+53-auftritt-datum -shotStage 2 -seedDemo YES -shotOpen date
+54-stueck-aendern -shotStage 2 -seedDemo YES -shotOpen editor
+56-neues-stueck -shotStage 2 -seedDemo YES -shotOpen new
+57-abschnitt-aendern -shotStage 2 -seedDemo YES -shotOpen editor -shotSection YES
+58-tagebuch -shotStage 2 -seedDemo YES -startTab diary
+59-eintrag-neu -shotStage 2 -seedDemo YES -startTab diary -shotOpen entry
+60-eintrag-lehrer -shotStage 2 -seedDemo YES -startTab diary -shotOpen teacher
+61-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+62-profil -shotStage 2 -seedDemo YES -shotOpen profile
+63-profil-unten -shotStage 2 -seedDemo YES -shotOpen profile -shotScroll YES
+64-alle-daten-loeschen -shotStage 2 -seedDemo YES -shotOpen profile -shotScroll YES -shotDelete YES
+# Lange Namen und andere Sprachen
+p46-lang-pult -shotStage 2 -seedDemo YES -shotDemo long
+p48-lang-stuecke -shotStage 2 -seedDemo YES -shotDemo long -startTab pieces
+p49-lang-stueck -shotStage 2 -seedDemo YES -shotDemo long -shotOpen piece
+p50-lang-ueben -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo longSection
+p52-franzoesisch-pult -shotStage 2 -seedDemo YES -app.language fr
+p53-franzoesisch-ueben -shotStage 2 -seedDemo YES -shotOpen practice -app.language fr
+p54-franzoesisch-ueben-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click2 -app.language fr
+p56-franzoesisch-quer-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice againStopped -shotLandscape YES -app.language fr
+p57-franzoesisch-metronom -shotStage 2 -seedDemo YES -startTab tools -app.language fr
+p58-franzoesisch-stueck -shotStage 2 -seedDemo YES -shotOpen piece -app.language fr
+p59-polnisch-pult -shotStage 2 -seedDemo YES -app.language pl
+p60-polnisch-ueben -shotStage 2 -seedDemo YES -shotOpen practice -app.language pl
+p61-polnisch-ueben-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click2 -app.language pl
+p63-polnisch-quer-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice againStopped -shotLandscape YES -app.language pl
+p64-polnisch-metronom -shotStage 2 -seedDemo YES -startTab tools -app.language pl
+p65-polnisch-stueck -shotStage 2 -seedDemo YES -shotOpen piece -app.language pl
+s1-en-ueben -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped -app.language en
+s2-es-pult -shotStage 2 -seedDemo YES -app.language es
+s3-it-stueck -shotStage 2 -seedDemo YES -shotOpen piece -app.language it
+s4-pt-tagebuch -shotStage 2 -seedDemo YES -startTab diary -app.language pt
+s5-nl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language nl
 # Größte Schrift
-30-gross-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-einrichten -shotStage 0 -shotPage 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-pult -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-ueben -shotStage 2 -seedDemo YES -shotOpen practice -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-urteil -shotStage 2 -seedDemo YES -shotOpen practicing -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-metronom -shotStage 2 -seedDemo YES -startTab tools -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-stuecke -shotStage 2 -seedDemo YES -startTab pieces -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-stueck -shotStage 2 -seedDemo YES -shotOpen piece -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-aendern -shotStage 2 -seedDemo YES -shotOpen editor -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-tagebuch -shotStage 2 -seedDemo YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-eintrag -shotStage 2 -seedDemo YES -startTab diary -shotOpen entry -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-profil -shotStage 2 -seedDemo YES -shotOpen profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p19-gross-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p20-gross-einrichten -shotStage 0 -shotPage 1 -profile.instrument piano -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p21-gross-pult -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p22-gross-ueben -shotStage 2 -seedDemo YES -shotOpen practice -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p22b-gross-ueben-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p23-gross-ueben-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p23b-gross-durchspielen -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p24-gross-metronom -shotStage 2 -seedDemo YES -startTab tools -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p25-gross-stuecke -shotStage 2 -seedDemo YES -startTab pieces -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p26-gross-stueck -shotStage 2 -seedDemo YES -shotOpen piece -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p27-gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-scan-de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p28-gross-tagebuch -shotStage 2 -seedDemo YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p29-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p30-gross-profil -shotStage 2 -seedDemo YES -shotOpen profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+s6-gross-aendern -shotStage 2 -seedDemo YES -shotOpen editor -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+s7-gross-eintrag -shotStage 2 -seedDemo YES -startTab diary -shotOpen entry -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-40-dunkel-pult -shotStage 2 -seedDemo YES
-40-dunkel-ueben -shotStage 2 -seedDemo YES -shotOpen practice
-40-dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-40-dunkel-stueck -shotStage 2 -seedDemo YES -shotOpen piece
-40-dunkel-stuecke -shotStage 2 -seedDemo YES -startTab pieces
-40-dunkel-urteil -shotStage 2 -seedDemo YES -shotOpen practicing
-40-dunkel-metronom -shotStage 2 -seedDemo YES -startTab tools
-40-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+p01-dunkel-pult -shotStage 2 -seedDemo YES
+p02-dunkel-ueben -shotStage 2 -seedDemo YES -shotOpen practice
+p03-dunkel-ueben-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click3
+p04-dunkel-ueben-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped
+p05-dunkel-quer-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click3 -shotLandscape YES
+p06-dunkel-quer-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped -shotLandscape YES
+p06b-dunkel-durchspielen -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -shotPractice click2
+p07-dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-scan-de
+p08-dunkel-metronom -shotStage 2 -seedDemo YES -startTab tools -shotBeat 3
+p09-dunkel-stimmgeraet -shotStage 2 -seedDemo YES -startTab tools -shotOpen tuner
+p10-dunkel-stuecke -shotStage 2 -seedDemo YES -startTab pieces
+p11-dunkel-stueck -shotStage 2 -seedDemo YES -shotOpen piece
+p12-dunkel-tagebuch -shotStage 2 -seedDemo YES -startTab diary
+p13-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+p14-dunkel-markieren -shotStage 2 -seedDemo YES -shotOpen sheet -shotPlace YES
+p15-dunkel-foto-wird-gelesen -shotStage 2 -seedDemo YES -shotOpen reading
+p16-dunkel-notenblatt -shotStage 2 -seedDemo YES -shotOpen sheet
+p17-dunkel-fahrplan -shotStage 2 -seedDemo YES -shotOpen piece -shotScroll YES -core.devUnlock YES
+p18-dunkel-profil -shotStage 2 -seedDemo YES -shotOpen profile
 light
 klein
-50-klein-begruessung -shotStage 0
-50-klein-einrichten -shotStage 0 -shotPage 1
-50-klein-einrichten2 -shotStage 0 -shotPage 2
-50-klein-pult -shotStage 2 -seedDemo YES
-50-klein-ueben -shotStage 2 -seedDemo YES -shotOpen practice
-50-klein-urteil -shotStage 2 -seedDemo YES -shotOpen practicing
-50-klein-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-50-klein-metronom -shotStage 2 -seedDemo YES -startTab tools
-50-klein-stueck -shotStage 2 -seedDemo YES -shotOpen piece
-50-klein-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+p31-klein-begruessung -shotStage 0
+p32-klein-einrichten -shotStage 0 -shotPage 1 -profile.instrument piano
+p33-klein-einrichten-2 -shotStage 0 -shotPage 2 -profile.level elementary
+p34-klein-pult -shotStage 2 -seedDemo YES
+p35-klein-ueben -shotStage 2 -seedDemo YES -shotOpen practice
+p36-klein-ueben-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click3
+p37-klein-ueben-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped
+p37b-klein-durchspielen -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean
+p37c-klein-durchspielen-quer -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -shotPractice wholeLater -shotLandscape YES
+p38-klein-quer-vor-dem-spielen -shotStage 2 -seedDemo YES -shotOpen practice -shotLandscape YES
+p39-klein-quer-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click3 -shotLandscape YES
+p40-klein-quer-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice againStopped -shotLandscape YES
+p41-klein-metronom -shotStage 2 -seedDemo YES -startTab tools
+p42-klein-stimmgeraet -shotStage 2 -seedDemo YES -startTab tools -shotOpen tuner
+p43-klein-stueck -shotStage 2 -seedDemo YES -shotOpen piece
+p44-klein-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-scan-de
+p45-klein-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+p47-klein-lang-pult -shotStage 2 -seedDemo YES -shotDemo long
+p51-klein-lang-ueben -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped -shotDemo longSection
+p55-klein-franzoesisch-ueben -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped -app.language fr
+p62-klein-polnisch-ueben -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped -app.language pl

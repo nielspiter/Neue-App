@@ -1,5 +1,5 @@
-# Beispielfoto `demo-scan.jpg`
+# Beispielfotos `demo-scan.jpg` und `demo-scan-de.jpg`
 
-Eigener Notensatz (mit verovio aus einer selbst geschriebenen Humdrum-Datei gesetzt) einer vereinfachten
-Fassung des Anfangs von Muzio Clementis Sonatine op. 36 Nr. 1 (Komposition 1797, gemeinfrei).
-Kein Scan einer Verlagsausgabe. Nur für das Beispiel-Ergebnis auf den Bildschirmfotos.
+Eigene Komposition für NotaVolta („Etude in C“, auf dem deutschen Blatt „Etüde in C“): 32 Takte, C-Dur, 4/4, einstimmig. Kein fremdes Werk.
+Eigener Notensatz mit verovio; daraus ein Tischfoto gerechnet (leicht schräg, Schatten, Papierton, wenig Korn).
+Gebraucht für das Beispielstück der App und für das Beispiel-Ergebnis auf den Bildschirmfotos.

@@ -94,6 +94,24 @@ final class TakeRecorder {
         }
     }
 
+    /// Länge der laufenden Aufnahme.
+    func length(at time: Date) -> Double { stillLength ?? recordingStarted.map { max(0, time.timeIntervalSince($0)) } ?? 0 }
+
+    /// Nur für Bildschirmfotos: Eine angehaltene Zahl.
+    @ObservationIgnored private var stillLength: Double?
+
+    #if DEBUG
+    /// Bildschirmfoto „nimmt gerade auf“ ohne Mikrofon.
+    func pretend(seconds: Double) {
+        stillLength = seconds
+        recordingStarted = Date()
+        status = .recording
+    }
+    #endif
+
+    /// Verweigert oder gescheitert: Beim nächsten Schritt weicht der Hinweis.
+    func clearProblem() { if status == .denied || status == .failed { status = .idle } }
+
     /// Beendet die Aufnahme und übergibt sie an `onTake`. Unter einer Sekunde war es ein Versehen: nichts behalten.
     @discardableResult
     func stopRecording() -> Take? {
@@ -191,7 +209,7 @@ final class PlaybackFinish: NSObject, AVAudioPlayerDelegate {
 
 /// Lautstärke-Verlauf einer Aufnahme als wenige Balken (0 bis 1): zeigt, wo es gleichmäßig war und wo es stockte.
 enum TakeWave {
-    static func bars(_ url: URL, count: Int = 48) -> [Float] {
+    static func bars(_ url: URL, count: Int = 55) -> [Float] {
         guard let file = try? AVAudioFile(forReading: url), file.length > 0, count > 0 else { return [] }
         let total = AVAudioFrameCount(file.length)
         let part = max(1, total / AVAudioFrameCount(count))

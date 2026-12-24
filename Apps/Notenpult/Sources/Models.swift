@@ -173,10 +173,13 @@ struct PieceSection: Codable, Identifiable, Equatable {
     /// „Thema · Takte 1–8“, ohne Namen nur die Takte.
     var title: String {
         let name = label.trimmingCharacters(in: .whitespacesAndNewlines)
-        // „Takte 9–15“ bleibt beim Umbruch zusammen.
+        // „Takte 9–16“ bleibt beim Umbruch zusammen.
         let bars = barsText.replacingOccurrences(of: " ", with: "\u{00A0}")
         return name.isEmpty || name == barsText ? bars : "\(name) · \(bars)"
     }
+
+    /// Dasselbe für Fließtext: Auch am Strich bricht nichts um.
+    var titleInText: String { title.replacingOccurrences(of: "–", with: "\u{2060}–\u{2060}") }
 
     func contains(bar: Int) -> Bool { bar >= fromBar && bar <= toBar }
 }
@@ -229,7 +232,7 @@ struct Piece: Codable, Identifiable, Equatable {
     var performanceDate: Date?
     var firstStep: String
     var createdAt: Date
-    /// Beispielstück (Clementi), zählt nicht zum Gratis-Stück.
+    /// Beispielstück, zählt nicht zum Gratis-Stück.
     var isExample: Bool = false
     /// Dateinamen der Notenfotos im Ordner „Pages“ (nur auf diesem iPhone), in Reihenfolge der Seiten.
     var photoFiles: [String]? = nil
@@ -253,18 +256,33 @@ struct Piece: Codable, Identifiable, Equatable {
         tempoUnit = Meter.usualUnit(signature)
     }
 
-    /// Eine andere Note zählen, ohne dass das Stück schneller oder langsamer wird: punktierte Viertel 60 = Achtel 180.
-    /// Alle Tempi werden umgerechnet, innerhalb der Grenzen des Metronoms (30 bis 240).
+    /// Dasselbe Tempo, in einer anderen Note gezählt: punktierte Viertel 60 = Achtel 180.
+    private static func converted(_ bpm: Int, from old: TempoUnit, to new: TempoUnit) -> Int {
+        Int((Double(bpm) * Double(old.eighths) / Double(new.eighths)).rounded())
+    }
+
+    /// Das Tempo, das mit dieser Note am weitesten außerhalb des Metronoms (30 bis 240) läge; `nil` = alles passt.
+    /// Gekappt wird nie: Sonst würde das Stück still schneller oder langsamer und ließe sich nicht zurückstellen.
+    func conflict(with unit: TempoUnit) -> Int? {
+        guard let old = clickUnit, old != unit else { return nil }
+        let all = [targetBpm] + (printedBpm > 0 ? [printedBpm] : []) + sections.flatMap { [$0.startBpm, $0.state.currentBpm] }
+        let range = TempoLadder.bpmRange
+        func outside(_ bpm: Int) -> Int { max(range.lowerBound - bpm, bpm - range.upperBound, 0) }
+        guard let worst = all.map({ Self.converted($0, from: old, to: unit) }).max(by: { outside($0) < outside($1) }), outside(worst) > 0 else { return nil }
+        return worst
+    }
+
+    /// Eine andere Note zählen, ohne dass das Stück schneller oder langsamer wird. Passt sie nicht, ändert sich nichts.
     mutating func setUnit(_ unit: TempoUnit) {
+        guard conflict(with: unit) == nil else { return }
         let old = clickUnit
         tempoUnit = unit
         guard let old, old != unit else { return }
-        func converted(_ bpm: Int) -> Int { TempoLadder.clamp(Int((Double(bpm) * Double(old.eighths) / Double(unit.eighths)).rounded())) }
-        targetBpm = converted(targetBpm)
-        if printedBpm > 0 { printedBpm = converted(printedBpm) }
+        targetBpm = Self.converted(targetBpm, from: old, to: unit)
+        if printedBpm > 0 { printedBpm = Self.converted(printedBpm, from: old, to: unit) }
         for i in sections.indices {
-            sections[i].startBpm = converted(sections[i].startBpm)
-            sections[i].state.currentBpm = converted(sections[i].state.currentBpm)
+            sections[i].startBpm = Self.converted(sections[i].startBpm, from: old, to: unit)
+            sections[i].state.currentBpm = Self.converted(sections[i].state.currentBpm, from: old, to: unit)
         }
     }
 
@@ -299,6 +317,15 @@ struct Piece: Codable, Identifiable, Equatable {
         guard total > 0 else { return 0 }
         let done = sections.reduce(0.0) { $0 + ladder(for: $1).progress($1.state) * Double($1.bars) }
         return done / Double(total)
+    }
+
+    /// Alle Abschnitte im Zieltempo sauber: Dann ist das ganze Stück dran.
+    var isDone: Bool { !sections.isEmpty && nextSection == nil }
+
+    /// „Takte 1–32“.
+    var allBarsText: String {
+        let last = max(totalBars, sections.last?.toBar ?? 1)
+        return last == 1 ? T("section.bar", 1) : T("section.bars", 1, last)
     }
 
     func count(_ status: SectionStatus) -> Int { sections.filter { $0.state.status == status }.count }
@@ -476,6 +503,58 @@ enum TempoUnit: String, Codable, CaseIterable {
 
     /// „Punktierte Viertel“.
     var title: String { T("unit.\(rawValue)") }
+}
+
+/// „Klick auf“ hin und her: Gerechnet wird immer von den Werten vor der ersten Umstellung aus. So kommt beim Zurückstellen genau
+/// derselbe Stand heraus, nicht ein gerundeter. Hat sich dazwischen ein Tempo geändert, gelten die neuen Werte.
+struct UnitSwitch {
+    private struct Values: Equatable {
+        let unit: TempoUnit?
+        let meter: String
+        let target: Int
+        let printed: Int
+        let tempos: [UUID: [Int]]
+
+        init(_ piece: Piece) {
+            unit = piece.tempoUnit
+            meter = piece.timeSignature
+            target = piece.targetBpm
+            printed = piece.printedBpm
+            tempos = Dictionary(piece.sections.map { ($0.id, [$0.startBpm, $0.state.currentBpm]) }, uniquingKeysWith: { a, _ in a })
+        }
+
+        func write(to piece: inout Piece) {
+            piece.tempoUnit = unit
+            piece.targetBpm = target
+            piece.printedBpm = printed
+            for i in piece.sections.indices {
+                guard let values = tempos[piece.sections[i].id] else { continue }
+                piece.sections[i].startBpm = values[0]
+                piece.sections[i].state.currentBpm = values[1]
+            }
+        }
+    }
+
+    private var first: Values?
+    private var last: Values?
+
+    /// Das Stück mit den Werten, von denen aus gerechnet wird.
+    private func base(_ piece: Piece) -> Piece {
+        guard let first, last == Values(piece) else { return piece }
+        var out = piece
+        first.write(to: &out)
+        return out
+    }
+
+    func conflict(with unit: TempoUnit, in piece: Piece) -> Int? { base(piece).conflict(with: unit) }
+
+    mutating func set(_ unit: TempoUnit, on piece: inout Piece) {
+        var next = base(piece)
+        first = Values(next)
+        if unit != next.clickUnit { next.setUnit(unit) }
+        piece = next
+        last = Values(piece)
+    }
 }
 
 /// Taktart: Schläge je Takt für das Metronom (Betonung auf Schlag 1).

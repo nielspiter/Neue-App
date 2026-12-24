@@ -26,30 +26,18 @@ struct ProfileScreen: View {
     @State private var versionTaps = 0
 
     var body: some View {
-        VStack(spacing: 0) {
-            SheetHead(action: nil, onClose: { dismiss() })
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 34) {
-                        practice
-                        settings
-                        subscription
-                        data
-                        legal
-                        footer.id("end")
-                    }
-                    .pultMargins()
-                    .padding(.top, 6)
-                    .padding(.bottom, 32)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .task {
-                    // Nur für Bildschirmfotos: der untere Teil.
-                    guard UserDefaults.standard.bool(forKey: "shotScroll") else { return }
-                    try? await Task.sleep(nanoseconds: 500_000_000)
-                    proxy.scrollTo("end", anchor: .bottom)
-                }
+        PultPage(anchor: UserDefaults.standard.bool(forKey: "shotScroll") ? .bottom : nil) {
+            SheetHead(onClose: { dismiss() })
+        } content: {
+            VStack(alignment: .leading, spacing: 0) {
+                practice
+                subscription.padding(.top, 28)
+                data.padding(.top, 28)
+                footer
             }
+            .pultMargins()
+            .padding(.top, Stil.underHead)
+            .padding(.bottom, 10)
         }
         .pultBackground()
         .fullScreenCover(isPresented: $paywall) { Bezahlseite { paywall = false } }
@@ -63,6 +51,12 @@ struct ProfileScreen: View {
             Button(T("common.done"), role: .cancel) {}
         }
         .task { await checkNotifications() }
+        .task {
+            // Nur für Bildschirmfotos: die Rückfrage vor dem Löschen.
+            guard UserDefaults.standard.bool(forKey: "shotDelete") else { return }
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            confirmDelete = true
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in Task { await checkNotifications() } }
     }
 
@@ -70,18 +64,18 @@ struct ProfileScreen: View {
 
     private var practice: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PultTitle(T("tab.profile")).padding(.bottom, 10)
+            PultTitle(T("tab.profile"))
             Menu {
                 Picker(selection: $instrument) {
                     ForEach(Instrument.allCases) { Text($0.title).tag($0.rawValue) }
                 } label: { EmptyView() }
-            } label: { ChoiceRow(title: T("profile.instrument"), value: Instrument(rawValue: instrument)?.title ?? T("profile.none"), color: Stil.muted) }
+            } label: { ChoiceRow(title: T("profile.instrument"), value: Instrument(rawValue: instrument)?.title ?? T("profile.none")) }
             Hairline()
             Menu {
                 Picker(selection: $level) {
                     ForEach(Level.all, id: \.self) { Text(Level.title($0)).tag($0) }
                 } label: { EmptyView() }
-            } label: { ChoiceRow(title: T("result.level"), value: level.isEmpty ? T("profile.none") : Level.title(level), color: Stil.muted) }
+            } label: { ChoiceRow(title: T("result.level"), value: level.isEmpty ? T("profile.none") : Level.title(level)) }
             Hairline()
             StepRow(title: T("profile.goal"), value: "\(minutes)") { minutes = min(max(minutes + $0 * 5, 5), 240) }
             Hairline()
@@ -99,40 +93,40 @@ struct ProfileScreen: View {
             } else if reminder {
                 DateRow(title: T("profile.reminder.time")) { DatePicker(T("profile.reminder.time"), selection: time, displayedComponents: .hourAndMinute) }
             }
+            Hairline()
+            settings
         }
     }
 
+    @ViewBuilder
     private var settings: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Menu {
-                Picker(selection: Binding(get: { language }, set: { choose($0) })) {
-                    Text(T("language.system")).tag("")
-                    ForEach(AppSprache.supported, id: \.self) { Text(AppSprache.nativeName($0)).tag($0) }
-                } label: { EmptyView() }
-            } label: { ChoiceRow(title: T("profile.language"), value: language.isEmpty ? T("language.system") : AppSprache.nativeName(language), color: Stil.muted) }
-            if !language.isEmpty { small(T("profile.language.footer")).padding(.bottom, 10) }
-            Hairline()
-            Menu {
-                Picker(selection: $appearance) {
-                    ForEach(0...2, id: \.self) { Text(Aussehen.title($0)).tag($0) }
-                } label: { EmptyView() }
-            } label: { ChoiceRow(title: T("profile.look"), value: Aussehen.title(appearance), color: Stil.muted) }
-        }
+        Menu {
+            Picker(selection: Binding(get: { language }, set: { choose($0) })) {
+                Text(T("language.system")).tag("")
+                ForEach(AppSprache.supported, id: \.self) { Text(AppSprache.nativeName($0)).tag($0) }
+            } label: { EmptyView() }
+        } label: { ChoiceRow(title: T("profile.language"), value: language.isEmpty ? T("language.system") : AppSprache.nativeName(language)) }
+        if !language.isEmpty { small(T("profile.language.footer")).padding(.bottom, 10) }
+        Hairline()
+        Menu {
+            Picker(selection: $appearance) {
+                ForEach(0...2, id: \.self) { Text(Aussehen.title($0)).tag($0) }
+            } label: { EmptyView() }
+        } label: { ChoiceRow(title: T("profile.look"), value: Aussehen.title(appearance)) }
     }
 
     // MARK: Abo
 
     private var subscription: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PultTitle(T("paywall.headline"), style: .title2)
-            small(T(core.purchases.hasAccess ? "premium.active" : "paywall.free")).padding(.top, 6).padding(.bottom, 8)
+            TitleBlock(title: T("paywall.headline"), sub: T(core.purchases.hasAccess ? "premium.active" : "paywall.free"), style: .title2).padding(.bottom, 4)
             if !core.purchases.hasAccess {
-                action(T("premium.show"), nil, color: Stil.accent) { paywall = true }
+                action(T("premium.show"), nil, isBlue: true) { paywall = true }
                 Hairline()
             }
             action(T("premium.manage"), nil) { manage = true }
             Hairline()
-            action(T("premium.restore"), nil) {
+            action(T("premium.restore"), nil, isBlue: true, goesOn: false) {
                 Task { message = await core.purchases.restore() ? T("premium.restored") : T("pay.restore.none.message") }
             }
         }
@@ -142,18 +136,13 @@ struct ProfileScreen: View {
 
     private var data: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PultTitle(T("profile.data"), style: .title2)
-            small(T("profile.privacy")).padding(.top, 6).padding(.bottom, 8)
+            TitleBlock(title: T("profile.data"), sub: T("profile.privacy"), style: .title2).padding(.bottom, 4)
             if core.hasAIConsent {
-                action(T("consent.withdraw"), T("consent.withdraw.sub", core.config.aiService.name)) { core.withdrawAIConsent() }
+                action(T("consent.withdraw"), T("consent.withdraw.sub", core.config.aiService.name), isBlue: true, goesOn: false) { core.withdrawAIConsent() }
                 Hairline()
             }
-            action(T("delete.action"), nil) { confirmDelete = true }.accessibilityIdentifier("deleteAll")
-        }
-    }
-
-    private var legal: some View {
-        VStack(alignment: .leading, spacing: 0) {
+            action(T("delete.action"), nil, isBlue: true, goesOn: false) { confirmDelete = true }.accessibilityIdentifier("deleteAll")
+            Hairline()
             action(T("legal.privacy"), nil) { openURL(core.config.legal.privacy) }
             Hairline()
             action(T("legal.ai", core.config.aiService.name), nil) { openURL(core.config.aiService.privacy) }
@@ -168,9 +157,8 @@ struct ProfileScreen: View {
 
     private var footer: some View {
         Text(T("profile.version", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"))
-            .font(Stil.text(.footnote))
-            .foregroundStyle(Stil.muted)
-            .frame(minHeight: 44)
+            .stil(.subheadline, .regular, Stil.muted)
+            .frame(minHeight: 52)
             .contentShape(Rectangle())
             .onTapGesture {
                 // Testzugang nur in TestFlight und Entwicklung (der Kern sperrt ihn sonst).
@@ -185,23 +173,23 @@ struct ProfileScreen: View {
     // MARK: Zeilen
 
     private func small(_ text: String) -> some View {
-        Text(text).font(Stil.text(.footnote)).foregroundStyle(Stil.muted).fixedSize(horizontal: false, vertical: true)
+        Text(text).stil(.subheadline, .regular, Stil.muted)
     }
 
-    private func action(_ title: String, _ sub: String?, color: Color = Stil.ink, run: @escaping () -> Void) -> some View {
+    /// Handlungen sind blau, Seiten dunkel mit Pfeil.
+    private func action(_ title: String, _ sub: String?, isBlue: Bool = false, goesOn: Bool = true, run: @escaping () -> Void) -> some View {
         Button(action: run) {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(Stil.text(.body)).foregroundStyle(color)
+                    Text(title).stil(.body, .regular, isBlue ? Stil.accent : Stil.ink)
                     if let sub { small(sub) }
                 }
                 .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .medium)).foregroundStyle(Stil.muted).accessibilityHidden(true)
+                if goesOn { Pfeil(art: .next) }
             }
-            .padding(.vertical, 10)
-            .frame(minHeight: 56)
+            .padding(.vertical, 15)
+            .frame(minHeight: 52)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

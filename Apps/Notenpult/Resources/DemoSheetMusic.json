@@ -1,28 +1,83 @@
 {
   "is_sheet_music": true,
-  "title": "Sonatine op. 36 Nr. 1",
-  "composer": "Muzio Clementi",
+  "title": "Etüde in C",
+  "composer": "",
   "instrument": "Klavier",
   "key": "C-Dur",
   "time_signature": "4/4",
   "tempo_marking": "Allegro",
   "tempo_bpm": 120,
-  "total_bars": 38,
+  "tempo_unit": "quarter",
+  "total_bars": 32,
   "pages_seen": 1,
   "level": "elementary",
   "sections": [
-    {"from_bar": 1, "to_bar": 8, "label": "Thema", "difficulty": 2, "start_bpm": 72, "tip": "Rechte Hand allein, gleichmäßige Achtel, dann mit dem Alberti-Bass zusammen.", "page": 1, "y_top": 13, "y_bottom": 52},
-    {"from_bar": 9, "to_bar": 15, "label": "Läufe", "difficulty": 4, "start_bpm": 64, "tip": "Läufe in Gruppen zu vier Tönen, jede Gruppe mit Pause davor.", "page": 1, "y_top": 57, "y_bottom": 97},
-    {"from_bar": 16, "to_bar": 23, "label": "Mittelteil", "difficulty": 3, "start_bpm": 68, "tip": "Linke Hand allein mit Metronom, leise und gleichmäßig."},
-    {"from_bar": 24, "to_bar": 31, "label": "Reprise", "difficulty": 2, "start_bpm": 72, "tip": "Wie das Thema, jetzt mit der Dynamik aus den Noten."},
-    {"from_bar": 32, "to_bar": 38, "label": "Schluss", "difficulty": 3, "start_bpm": 68, "tip": "Schlussakkorde einzeln greifen, dann im Takt."}
+    {
+      "from_bar": 1,
+      "to_bar": 8,
+      "label": "Thema",
+      "difficulty": 2,
+      "start_bpm": 72,
+      "tip": "Ruhig und gebunden spielen, die halben Noten ganz aushalten.",
+      "page": 1,
+      "y_top": 10,
+      "y_bottom": 29
+    },
+    {
+      "from_bar": 9,
+      "to_bar": 16,
+      "label": "Läufe",
+      "difficulty": 4,
+      "start_bpm": 64,
+      "tip": "Je vier Achtel gehören zusammen. Nach jeder Gruppe kurz anhalten, dann verbinden.",
+      "page": 1,
+      "y_top": 31,
+      "y_bottom": 50
+    },
+    {
+      "from_bar": 17,
+      "to_bar": 24,
+      "label": "Mittelteil",
+      "difficulty": 3,
+      "start_bpm": 68,
+      "tip": "Laut mitzählen: Die punktierte Viertel dauert bis zur Zwei-und.",
+      "page": 1,
+      "y_top": 51,
+      "y_bottom": 69
+    },
+    {
+      "from_bar": 25,
+      "to_bar": 32,
+      "label": "Schluss",
+      "difficulty": 3,
+      "start_bpm": 68,
+      "tip": "Den Sprung in Takt 30 einzeln üben, dann mit den Takten davor.",
+      "page": 1,
+      "y_top": 70,
+      "y_bottom": 89
+    }
   ],
   "hard_spots": [
-    {"bar": 11, "kind": "fast_run", "what": "Tonleiterlauf der rechten Hand über eine Oktave.", "how_to_practice": "Rhythmisch variieren: punktiert, dann umgekehrt punktiert."},
-    {"bar": 18, "kind": "rhythm", "what": "Gleichmäßige Achtel im Alberti-Bass.", "how_to_practice": "Linke Hand allein, leise, Daumen nicht betonen."},
-    {"bar": 36, "kind": "chords", "what": "Schlussakkorde mit beiden Händen gleichzeitig.", "how_to_practice": "Hände getrennt, dann zusammen, jeden Akkord stumm vorgreifen."}
+    {
+      "bar": 11,
+      "kind": "fast_run",
+      "what": "Tonleiter von C bis C in acht Achteln.",
+      "how_to_practice": "Erst nur die ersten vier Töne, dann alle acht."
+    },
+    {
+      "bar": 17,
+      "kind": "rhythm",
+      "what": "Punktierte Viertel mit einer Achtel danach.",
+      "how_to_practice": "Erst klatschen, dann spielen."
+    },
+    {
+      "bar": 30,
+      "kind": "leap",
+      "what": "Sprung über eine Oktave von C nach C.",
+      "how_to_practice": "Den oberen Ton vor dem Spielen in Gedanken hören."
+    }
   ],
-  "first_step": "Beginne mit dem Thema bei ♩ = 72, rechte Hand allein.",
+  "first_step": "Beginne mit dem Thema bei ♩ = 72.",
   "confidence": "high",
   "missing_photo": "",
   "note": "",

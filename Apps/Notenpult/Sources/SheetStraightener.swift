@@ -32,8 +32,14 @@ struct GrayMap {
     /// Helligkeit, unter der ein Anteil `share` aller Punkte liegt.
     static func level(_ values: [UInt8], _ share: Double) -> Int {
         guard !values.isEmpty else { return 0 }
-        let sorted = values.sorted()
-        return Int(sorted[min(sorted.count - 1, Int(Double(sorted.count) * share))])
+        var counts = [Int](repeating: 0, count: 256)
+        values.withUnsafeBufferPointer { for value in $0 { counts[Int(value)] += 1 } }
+        var left = min(values.count - 1, Int(Double(values.count) * share))
+        for (value, count) in counts.enumerated() {
+            left -= count
+            if left < 0 { return value }
+        }
+        return 255
     }
 }
 

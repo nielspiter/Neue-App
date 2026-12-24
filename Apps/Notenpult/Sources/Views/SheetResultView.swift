@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Ergebnis der Foto-Auswertung: das eigene Blatt mit Klammern je Abschnitt, eine Zeile Angaben, der Vorschlag für die
-/// Einteilung. „Ändern“ öffnet den Editor auf dem iPhone, ohne zweite Auswertung.
+/// Ergebnis der Foto-Auswertung: was gelesen wurde, das eigene Blatt mit Klammern je Abschnitt und der Vorschlag für die Einteilung.
+/// Eingetragen wird erst mit „Übeplan übernehmen“. „Ändern“ öffnet den Editor auf dem iPhone, ohne zweite Auswertung.
 struct SheetResultView: View {
     @Environment(PieceStore.self) private var store
     @Environment(CoreServices.self) private var core
@@ -17,6 +17,8 @@ struct SheetResultView: View {
     @State private var isPrepared = false
     /// Erst zeigen, wenn gerichtet ist: Sonst springt das Blatt vor den Augen gerade.
     @State private var isReady = false
+    /// Das aufgenommene Foto statt des Blatts mit Klammern.
+    @State private var showsPhoto = false
     @State private var editing = false
     @State private var showPaywall = false
     @State private var confirmReplace = false
@@ -33,22 +35,17 @@ struct SheetResultView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SheetHead(action: T("result.edit"), onClose: { scan.close() }) { editing = true }
-            GeometryReader { geo in
-            ScrollView {
+            PultPage(anchor: UserDefaults.standard.bool(forKey: "shotScroll") ? .bottom : nil) {
+                SheetHead(action: T("result.edit"), onClose: { scan.close() }) { editing = true }
+            } content: {
                 VStack(alignment: .leading, spacing: 0) {
-                    if isReady {
-                        SheetCard(images: pictures, piece: piece, limit: max(240, geo.size.height * 0.56))
-                    } else {
-                        Color.clear.frame(height: max(240, geo.size.height * 0.5))
-                    }
-                    summary.padding(.top, 20).pultMargins()
-                    sections.padding(.top, 24).pultMargins()
-                    details.padding(.top, 6).pultMargins()
+                    summary.pultMargins()
+                    sheet.padding(.top, 16)
+                    sections.padding(.top, 8).pultMargins()
+                    details.pultMargins()
                 }
-                .padding(.top, 8)
-                .padding(.bottom, 28)
-            }
+                .padding(.top, Stil.underHead)
+                .padding(.bottom, 16)
             }
             actions
         }
@@ -92,81 +89,94 @@ struct SheetResultView: View {
         isReady = true
     }
 
-    // MARK: Kopf
+    // MARK: Gelesen
 
     private var summary: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            PultTitle(piece.headline)
-            if !piece.composer.isEmpty { Text(piece.composer).font(Stil.text(.body)).foregroundStyle(Stil.muted) }
-            Text(facts).font(Stil.text(.subheadline)).foregroundStyle(Stil.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
-                .accessibilityIdentifier("facts")
-            if scan.isDemo { hint(T("result.demo")) }
-            if Confidence(analysis.confidence) != .high { hint(analysis.note.isEmpty ? T("result.unsure") : analysis.note) }
-            if !analysis.missingPhoto.isEmpty { hint(analysis.missingPhoto) }
-            if !analysis.answer.isEmpty {
-                Text(analysis.answer).font(Stil.text(.body)).foregroundStyle(Stil.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
-            }
+        VStack(alignment: .leading, spacing: 8) {
+            TitleBlock(title: piece.headline, sub: T("result.read", facts)).accessibilityIdentifier("facts")
+            if Confidence(analysis.confidence) != .high { Text(analysis.note.isEmpty ? T("result.unsure") : analysis.note).stil(.subheadline) }
+            if !analysis.missingPhoto.isEmpty { Text(analysis.missingPhoto).stil(.subheadline) }
+            if !analysis.answer.isEmpty { Text(analysis.answer).stil() }
         }
     }
 
-    /// „C-Dur · 4/4 · Allegro 120 · 38 Takte“.
+    /// „C-Dur · 4/4 · Allegro 120 · 32 Takte“, davor der Komponist, falls gelesen. Jede Angabe bleibt beim Umbruch zusammen.
     private var facts: String {
-        var parts = [piece.key, piece.timeSignature].filter { !$0.isEmpty }
+        var parts = [piece.composer, piece.key, piece.timeSignature].filter { !$0.isEmpty }
         let marking = piece.tempoMarking.trimmingCharacters(in: .whitespacesAndNewlines)
         let number = piece.printedBpm > 0 && !marking.contains("\(piece.printedBpm)") ? "\(piece.printedBpm)" : ""
         let tempo = [marking, number].filter { !$0.isEmpty }.joined(separator: " ")
         if !tempo.isEmpty { parts.append(tempo) }
         if piece.printedBpm > 0, let unit = piece.tempoUnit, unit == .dottedQuarter || unit == .dottedHalf { parts.append(unit.title) }
         if piece.totalBars > 0 { parts.append(T("piece.bars", piece.totalBars)) }
-        return parts.joined(separator: " · ")
+        return parts.map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }.joined(separator: " · ")
     }
 
-    private func hint(_ text: String) -> some View {
-        Text(text).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted)
-            .fixedSize(horizontal: false, vertical: true)
+    @ViewBuilder
+    private var sheet: some View {
+        if isReady {
+            VStack(alignment: .leading, spacing: 4) {
+                SheetCard(images: pictures, piece: piece, limit: 360, photos: showsPhoto ? scan.images : [])
+                Button(T(showsPhoto ? "sheet.photo.hide" : "sheet.photo.show")) { showsPhoto.toggle() }.buttonStyle(.pultLink).pultMargins()
+            }
+        } else {
+            Color.clear.frame(height: 390)
+        }
     }
 
-    // MARK: Abschnitte
+    // MARK: Vorgeschlagen
 
     private var sections: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PultTitle(T("result.sections", piece.sections.count), style: .title2)
-            Text(T("result.sections.hint")).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 2)
-                .padding(.bottom, 8)
+            sectionsHead
             ForEach(piece.sections) { section in
-                PultRow(minHeight: 52) {
-                    Text(section.title).font(Stil.text(.body)).foregroundStyle(section.difficulty >= SheetMarks.hardLevel ? Stil.accent : Stil.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                PultRow {
+                    VStack(alignment: .leading, spacing: 2) {
+                        SectionName(section.title)
+                        if section.difficulty >= SheetMarks.hardLevel { Text(T("result.hard")).stil(.subheadline, .regular, Stil.accent) }
+                    }
                 } value: {
-                    Text(verbatim: "\(section.startBpm)").font(Stil.figure(.title3, weight: .regular)).foregroundStyle(Stil.ink)
+                    Text(verbatim: "\(section.startBpm)").stil()
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(section.title + ", " + T("a11y.bpm", section.startBpm))
+                .accessibilityLabel([section.title, section.difficulty >= SheetMarks.hardLevel ? T("result.hard") : "", T("result.start"), T("a11y.bpm", section.startBpm)]
+                    .filter { !$0.isEmpty }.joined(separator: ", "))
                 Hairline()
             }
         }
     }
 
-    @ViewBuilder
-    private var details: some View {
-        if !piece.hardSpots.isEmpty || !piece.firstStep.isEmpty {
-            Expandable(title: T("result.spots"), count: piece.hardSpots.count) {
-                VStack(alignment: .leading, spacing: 14) {
-                    if !piece.firstStep.isEmpty {
-                        Text(piece.firstStep).font(Stil.text(.body)).foregroundStyle(Stil.ink).fixedSize(horizontal: false, vertical: true)
-                    }
-                    ForEach(piece.hardSpots) { HardSpotRow(spot: $0) }
-                }
-            }
-            Hairline()
+    /// „Vorschlag: 4 Abschnitte“, rechts der Spaltenkopf. Wird es eng, bricht die Überschrift nach dem Doppelpunkt um.
+    private var sectionsHead: some View {
+        let title = T("result.sections", piece.sections.count)
+        return ViewThatFits(in: .horizontal) {
+            sectionsHead(title.replacingOccurrences(of: " ", with: "\u{00A0}"))
+            sectionsHead(title.replacingOccurrences(of: ": ", with: ":\n"))
         }
-        Button(T("result.retake")) { scan.retake() }.buttonStyle(PultLinkStyle(color: Stil.muted)).padding(.top, 8)
+    }
+
+    private func sectionsHead(_ title: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            PultTitle(title, style: .title2)
+            Spacer(minLength: 0)
+            Text(T("result.start")).stil(.subheadline, .regular, Stil.muted).lineLimit(1).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !piece.hardSpots.isEmpty || !piece.firstStep.isEmpty {
+                Expandable(title: T("result.spots"), count: piece.hardSpots.count) {
+                    VStack(alignment: .leading, spacing: 20) {
+                        if !piece.firstStep.isEmpty { Text(piece.firstStep).stil() }
+                        ForEach(piece.hardSpots) { HardSpotRow(spot: $0) }
+                    }
+                }
+                Hairline()
+            }
+            Button(T("result.retake")) { scan.retake() }.buttonStyle(.pultLink).padding(.top, 4)
+            if scan.isDemo { Text(T("result.demo")).stil(.footnote, .regular, Stil.muted).padding(.top, 4) }
+        }
     }
 
     // MARK: Übernehmen
@@ -174,10 +184,10 @@ struct SheetResultView: View {
     private var actions: some View {
         VStack(spacing: 8) {
             if limitReached {
-                Text(T("result.limit", AppRecipe.freePieces)).font(Stil.text(.footnote)).foregroundStyle(Stil.muted)
+                Text(T("result.limit", AppRecipe.freePieces)).stil(.footnote, .regular, Stil.muted)
                     .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .padding(.bottom, 4)
                 Button(T("result.unlock")) { showPaywall = true }.buttonStyle(.pult)
                 Button(T("result.replace")) { confirmReplace = true }.buttonStyle(.pultSecondary)
             } else {
@@ -186,9 +196,10 @@ struct SheetResultView: View {
                     .accessibilityIdentifier("adopt")
             }
         }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .pultMargins()
-        .padding(.vertical, 10)
+        .padding(.top, 12)
+        .padding(.bottom, Stil.isSmall ? 12 : 4)
         .pultFooter()
     }
 
@@ -198,5 +209,34 @@ struct SheetResultView: View {
         if let old { store.replace(old.id, with: adopted) } else { store.add(adopted) }
         Haptics.success()
         onAdopted()
+    }
+}
+
+/// Zeile, die ihren Inhalt aufklappt.
+struct Expandable<Content: View>: View {
+    let title: String
+    let count: Int
+    @ViewBuilder let content: () -> Content
+    @State private var isOpen = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { isOpen.toggle() }
+            } label: {
+                PultRow {
+                    Text(title).stil().multilineTextAlignment(.leading)
+                } value: {
+                    HStack(spacing: 8) {
+                        if count > 0 { Text(verbatim: "\(count)").stil() }
+                        Pfeil(art: .menu).rotationEffect(.degrees(isOpen ? 180 : 0))
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(T(isOpen ? "a11y.open" : "a11y.closed"))
+            if isOpen { content().padding(.bottom, 18) }
+        }
     }
 }
