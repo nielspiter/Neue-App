@@ -118,6 +118,7 @@
 82e-320-marke -shotStage 0 -shotQuestion 1 -shotFrame 320x568
 82f-320-bezahlseite -shotStage 2 -seedDemo YES -startPage full -shotFrame 320x568
 82h-320-bezahlseite-fr -shotStage 2 -seedDemo YES -startPage full -shotFrame 320x568 -AppleLanguages (fr) -AppleLocale fr_FR
+82i-320-bezahlseite-pl -shotStage 2 -seedDemo YES -startPage full -shotFrame 320x568 -AppleLanguages (pl) -AppleLocale pl_PL
 82g-320-tafel-ausgeschaltet-gross -shotStage 2 -seedDemo YES -startPage tafel -shotState dark -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 83-320-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard -shotFrame 320x568
 83a-320-tafel-gross -shotStage 2 -seedDemo YES -startPage tafel -shotState ard -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

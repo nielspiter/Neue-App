@@ -186,6 +186,23 @@ private struct Trio: View {
     }
 }
 
+/// „Kein Abo“, „Jederzeit kündbar“ neben dem Preis: eine Zeile, sonst zwei möglichst gleich lange. Kein Wort wird abgeschnitten.
+enum PriceSide {
+    /// Rand der Pille links und rechts.
+    static func edge(_ screen: CGFloat) -> CGFloat { screen < 360 ? 24 : 34 }
+
+    static func room(_ price: String, _ period: String, screen: CGFloat) -> CGFloat {
+        let left = max(Fit.width(price, 32), Fit.width(period, 20, .medium))
+        return min(screen, 512) - 32 - 2 * edge(screen) - 14 - left
+    }
+
+    static func fit(_ text: String, in room: CGFloat, _ size: CGFloat) -> (lines: [String], size: CGFloat) {
+        if Fit.width(text, size, .regular) <= room { return ([text], size) }
+        let two = EchoText(text, size: 40).lines
+        return (two, Fit.size(two, in: room, size, least: 0.1, weight: .regular))
+    }
+}
+
 /// Ein Preis als Pille: Betrag, direkt darunter sein Zeitraum. Gewählt = Fläche, Rand und Haken.
 private struct PricePill: View {
     @Environment(\.dynamicTypeSize) private var size
@@ -198,6 +215,8 @@ private struct PricePill: View {
     var body: some View {
         // Der Betrag bleibt auf 320 pt Breite einzeilig neben seinem Haken.
         let large = size.isAccessibilitySize, room = min(Screen.size.width, 480) - 32 - 64 - 46, shape = RoundedRectangle(cornerRadius: large ? 60 : 52, style: .circular)
+        let edge = PriceSide.edge(Screen.size.width)
+        let look = PriceSide.fit(side, in: PriceSide.room(price, period, screen: Screen.size.width), StyleFont.points(15))
         Button(action: action) {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -210,10 +229,10 @@ private struct PricePill: View {
                 VStack(alignment: .trailing, spacing: 8) {
                     Image(systemName: on ? "checkmark" : "circle").font(.system(size: large ? 32 : 21, weight: on ? .bold : .regular))
                         .foregroundStyle(on ? Palette.blue : Palette.rim)
-                    if !large { Text(side).font(StyleFont.text(15)).foregroundStyle(Palette.sub).multilineTextAlignment(.trailing).lineLimit(2) }
+                    if !large { Text(look.lines.joined(separator: "\n")).font(.system(size: look.size)).foregroundStyle(Palette.sub).multilineTextAlignment(.trailing).fixedSize() }
                 }
             }
-            .padding(.horizontal, large ? 32 : 34)
+            .padding(.horizontal, large ? 32 : edge)
             .frame(maxWidth: .infinity, minHeight: large ? 154 : (Screen.isNarrow ? 84 : 104))
             .background(on ? Palette.steer : Palette.bg, in: shape)
             .overlay(shape.strokeBorder(on ? Palette.blue : Palette.rim, lineWidth: on ? 2.5 : 1.5))

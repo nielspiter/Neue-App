@@ -296,6 +296,22 @@ final class WortTests: XCTestCase {
         }
     }
 
+    /// Bezahlseite: Neben jedem Preis steht der ganze Hinweis, in jeder Sprache und auf jedem iPhone.
+    func testHinweisNebenDemPreisPasst() throws {
+        for code in AppLang.codes {
+            let b = try texte(code)
+            let t = { (k: String) in b.localizedString(forKey: k, value: "FEHLT", table: nil) }
+            for (preis, zeit, satz) in [("19,99 €", "plus.per.once", "plus.once.note"), ("4,99 €", "plus.per.year", "plus.year.note")] {
+                for w in [CGFloat(320), 375, 393, 440] {
+                    let room = PriceSide.room(preis, t(zeit), screen: w), look = PriceSide.fit(t(satz), in: room, 15), was = "\(code) \(w) \(look.lines)"
+                    XCTAssertLessThanOrEqual(look.lines.count, 2, was)
+                    XCTAssertGreaterThanOrEqual(look.size, 11, was)
+                    for z in look.lines { XCTAssertLessThanOrEqual(Fit.width(z, look.size, .regular), room + 0.5, was) }
+                }
+            }
+        }
+    }
+
     /// „LG webOS“ nennt die Marke schon: Sie steht nicht noch einmal daneben.
     func testNameNenntDieMarkeNurEinmal() {
         let t = { (name: String, b: TVBrand) in FoundTV(host: "h", brand: b, name: name, model: "").title }
