@@ -10,11 +10,20 @@ on:
         required: true
         default: GainPlate
         type: string
+      zweig:
+        description: "Zweig, aus dem gebaut wird"
+        required: true
+        type: string
+      mac:
+        description: "Rechnerart (macos-26-intel ist bei Stau schneller frei)"
+        default: macos-26-intel
+        type: string
 
 jobs:
   upload:
     name: ${{ inputs.app }} zu TestFlight
-    runs-on: macos-26
+    runs-on: ${{ inputs.mac }}
+    timeout-minutes: 90
     env:
       APP: ${{ inputs.app }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -27,6 +36,8 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.zweig }}
 
       - name: Einstellungen prüfen
         run: |
