@@ -14,6 +14,12 @@ struct PlusView: View {
     @State private var isBusy = false
     @State private var note: String?
     @State private var promise: Reminders.Promise = .ifAllowed
+    /// Kleines iPhone: Beide Tarife müssen ohne Rollen zu sehen sein; das Bild wird niedriger, die Leistungen folgen darunter.
+    @State private var short = false
+    private var linesBelow: Bool { short || size.isAccessibilitySize }
+
+    /// So wenig Höhe über dem Knopf (pt) gilt als kleines iPhone.
+    static func isShort(_ height: CGFloat) -> Bool { height > 0 && height < 500 }
 
     private var purchases: Purchases { core.purchases }
 
@@ -59,7 +65,7 @@ struct PlusView: View {
                     // Größte Schrift: gleich zum Preis, das Bild entfällt.
                     if !size.isAccessibilitySize {
                         RouteRace(shape: RouteGlyph.sample, mine: 4520, best: 4550, names: (T("rec.legend.you"), T("routes.best")), avoidsLine: true)
-                            .frame(maxWidth: .infinity).frame(height: 176)
+                            .frame(maxWidth: .infinity).frame(height: short ? 136 : 176)
                     }
                     Button { dismiss() } label: {
                         Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(S.ink)
@@ -72,17 +78,18 @@ struct PlusView: View {
                     Text(T("paywall.headline")).font(S.head(30)).foregroundStyle(S.ink)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         .accessibilityAddTraits(.isHeader)
-                    if !size.isAccessibilitySize { PlusLines() }
+                    if !linesBelow { PlusLines() }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 offers
-                if size.isAccessibilitySize { PlusLines() }
+                if linesBelow { PlusLines() }
                 Text(T("paywall.free")).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
                 // Bei sehr großer Schrift scrollt das Kleingedruckte mit, sonst verdeckte es die Tarife.
                 if size.isAccessibilitySize { small }
             }
             .padding(.horizontal, 16).padding(.bottom, 24)
         }
+        .onGeometryChange(for: Bool.self) { Self.isShort($0.size.height) } action: { short = $0 }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 10) {
                 buyButton
