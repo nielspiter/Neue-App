@@ -83,7 +83,7 @@ shot() {
   xcrun simctl launch "$SIM" "$BUNDLE" -AppleLanguages "(de)" -AppleLocale de_DE "$@" >/dev/null
   # Warten, bis die Ansicht steht (statt fest 7 s, höchstens 8 s). Analyse-Fotos behalten die feste Zeit (11 s),
   # weil der Analyse-Moment selbst kurz stillstehen kann.
-  case " $* " in *" -shotScan "*) sleep 11 ;; *) ruhig 8 ;; esac
+  case " $* " in *" -shotScan "*) sleep 11 ;; *) ruhig 25 ;; esac
   # Fotos mit Analyse (-shotScan): nicht auf Zeit vertrauen, sondern auf das Kennzeichen der App warten
   # (Datei `shot-result-ready`, legt der Kern an, sobald das Ergebnis zu sehen ist). Fotos, die absichtlich
   # vor dem Ergebnis anhalten (Zustimmung, Bestätigen, Schwärzen), warten nur die übliche Zeit.
@@ -99,7 +99,7 @@ shot() {
       if [ -n "$box" ] && [ -f "$box/tmp/shot-result-ready" ]; then fertig=1; break; fi
       sleep 1
     done
-    if [ -n "$fertig" ]; then sleep 1.5; fi
+    if [ -n "$fertig" ]; then sleep 12; fi
   fi
   xcrun simctl io "$SIM" screenshot "$OUT/$APP-$name.png" >/dev/null
   # Wächter: Ein Foto namens „ergebnis" darf nicht den Analyse-Moment zeigen. Fehlt das Kennzeichen und ist das
@@ -120,7 +120,7 @@ shot() {
   # Ein leeres Foto (einfarbige Fläche, evtl. mit Statusleiste) ist klein. Dann war die Ansicht noch nicht da:
   # einmal länger warten und neu aufnehmen. Bleibt es leer, deutlich melden (App abgestürzt oder Ansicht hängt).
   if leer "$OUT/$APP-$name.png"; then
-    sleep 8
+    sleep 20
     xcrun simctl io "$SIM" screenshot "$OUT/$APP-$name.png" >/dev/null
     if leer "$OUT/$APP-$name.png"; then
       if xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | grep -q "$BUNDLE"; then state="App läuft, Ansicht bleibt leer"; else state="App läuft nicht mehr (Absturz beim Start mit diesen Argumenten?)"; fi
@@ -141,7 +141,7 @@ shot() {
       esac
       xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
       xcrun simctl launch "$SIM" "$BUNDLE" -AppleLanguages "(de)" -AppleLocale de_DE "$@" >/dev/null || true
-      sleep 10
+      sleep 40
       xcrun simctl io "$SIM" screenshot "$OUT/$APP-$name.png" >/dev/null
       if leer "$OUT/$APP-$name.png"; then echo "::warning::$APP-$name bleibt auch nach frischem Start leer"; else echo "$APP-$name: nach frischem Start gefüllt"; fi
     fi
