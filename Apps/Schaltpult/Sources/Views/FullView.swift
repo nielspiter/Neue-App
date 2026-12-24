@@ -193,7 +193,8 @@ enum PriceSide {
 
     static func room(_ price: String, _ period: String, screen: CGFloat) -> CGFloat {
         let left = max(Fit.width(price, 32), Fit.width(period, 20, .medium))
-        return min(screen, 512) - 32 - 2 * edge(screen) - 14 - left
+        // Zwischen Preis und Hinweis liegen zweimal 10 pt Luft.
+        return min(screen, 512) - 32 - 2 * edge(screen) - 22 - left
     }
 
     static func fit(_ text: String, in room: CGFloat, _ size: CGFloat) -> (lines: [String], size: CGFloat) {
