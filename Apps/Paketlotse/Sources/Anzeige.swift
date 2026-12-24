@@ -181,6 +181,9 @@ extension Shipment {
         return T("pickup.code.spoken", zeichen)
     }
 
+    /// Was kopiert wird: die Zeichen ohne Lücke und ohne Umbruch, gleich wie der Code gerade dasteht.
+    var codeZumKopieren: String { pickupCode.filter { !$0.isWhitespace } }
+
     /// Ohne Code gibt keine Packstation und keine Filiale das Paket heraus; beim Nachbarn braucht es keinen.
     var codeNoetig: Bool { codeText.isEmpty && pickupPlace != .neighbour }
 

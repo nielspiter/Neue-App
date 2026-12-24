@@ -286,3 +286,4 @@
 "action.named" = "%1$@, %2$@";
 "me.lage.shipments.one" = "%1$d of %2$d shipments open";
 "me.lage.returns.one" = "%1$d of %2$d returns open.";
+"action.copy" = "Copy";

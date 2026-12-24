@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import PhotoCore
 
 /// Was unter dem Kopf einer Abholung steht, auf „Abholen“ und in der Einzelansicht gleich: Code, Klebeband, Knöpfe.
@@ -33,6 +34,9 @@ struct AbholTeil: View {
                 .transition(.opacity)
                 .contentShape(Rectangle())
                 .onTapGesture { codeTippen?() }
+                .contextMenu {
+                    Button { UIPasteboard.general.string = sendung.codeZumKopieren } label: { Label(T("action.copy"), systemImage: "square.on.square") }
+                }
                 .accessibilityHidden(true)
         }
         if sendung.pickupDeadline == nil {
@@ -172,6 +176,7 @@ struct PickupView: View {
         .buttonStyle(.plain)
         .accessibilityLabel(s.vorlesenAbholung(now: nav.heute))
         .accessibilityAddTraits(.isHeader)
+        .accessibilityAction(named: T("action.copy")) { UIPasteboard.general.string = s.codeZumKopieren }
         .accessibilityFocused($fokus)
         .accessibilityIdentifier("pickupName")
         .modifier(SendungsMenue(sendung: s))

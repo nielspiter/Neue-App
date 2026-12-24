@@ -1880,6 +1880,10 @@ final class RundeZehnTests: XCTestCase {
         XCTAssertFalse(s.vorlesenAbholung().contains("\n"))
         XCTAssertEqual(s.pickupCode, "482913")
         XCTAssertFalse(s.codeText.contains("\n"))
+        // Kopiert wird eine einzige Zeichenfolge, egal wie der Code dasteht.
+        XCTAssertEqual(s.codeZumKopieren, "482913")
+        XCTAssertEqual(abholung(" 482 913 ").codeZumKopieren, "482913")
+        XCTAssertEqual(abholung("7041556-2291-KX-88034").codeZumKopieren, "7041556-2291-KX-88034")
     }
 
     // MARK: Kopf

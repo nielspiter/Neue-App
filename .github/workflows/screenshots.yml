@@ -261,8 +261,8 @@ jobs:
           from PIL import Image
           for f in sorted(glob.glob("shots/*.png")):
               im = Image.open(f).convert("RGB")
-              im.thumbnail((900, 900))
-              im.save("docs/screenshots/" + os.path.basename(f)[:-4] + ".jpg", "JPEG", quality=60)
+              im.thumbnail((1704, 1704))
+              im.save("docs/screenshots/" + os.path.basename(f)[:-4] + ".jpg", "JPEG", quality=82)
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
