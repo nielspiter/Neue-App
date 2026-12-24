@@ -86,6 +86,8 @@ struct FixedCost: Codable, Identifiable, Hashable, Sendable {
     var contractEnd: Date?
     /// Läuft der Vertrag nach dem Ende weiter, wenn niemand kündigt? `nil` (ältere Daten) = ja, wenn es eine Frist gibt.
     var renews: Bool?
+    /// Gewünschter Tag im Monat, wenn die erste Fälligkeit in einem kürzeren Monat liegt (31. bei Beginn im Februar).
+    var dueDay: Int?
 
     var renewsItself: Bool { renews ?? (noticeMonths > 0) }
 
@@ -101,7 +103,7 @@ struct FixedCost: Codable, Identifiable, Hashable, Sendable {
         let passed = calendar.dateComponents([.month], from: firstDue, to: start).month ?? 0
         var step = max(0, passed / rhythm.months - 1)
         while step < 1200 {
-            guard let date = calendar.date(byAdding: .month, value: step * rhythm.months, to: firstDue) else { break }
+            guard let date = due(step, calendar: calendar) else { break }
             if date >= end { break }
             if let lastDay, calendar.startOfDay(for: date) > lastDay { break }
             if date >= start { result.append(date) }
@@ -119,7 +121,11 @@ struct FixedCost: Codable, Identifiable, Hashable, Sendable {
 
     /// Fälligkeit Nummer `step` ab der ersten.
     func due(_ step: Int, calendar: Calendar = .current) -> Date? {
-        calendar.date(byAdding: .month, value: step * rhythm.months, to: firstDue)
+        guard let date = calendar.date(byAdding: .month, value: step * rhythm.months, to: firstDue) else { return nil }
+        guard let dueDay, let days = calendar.range(of: .day, in: .month, for: date) else { return date }
+        var parts = calendar.dateComponents([.year, .month, .hour, .minute], from: date)
+        parts.day = min(dueDay, days.count)
+        return calendar.date(from: parts) ?? date
     }
 
     /// Die wievielte Fälligkeit liegt an diesem Tag?
@@ -135,6 +141,9 @@ struct FixedCost: Codable, Identifiable, Hashable, Sendable {
         var out = self
         let steps = step(of: old, calendar: calendar) ?? 0
         out.firstDue = calendar.date(byAdding: .month, value: -steps * rhythm.months, to: next) ?? next
+        // Vom 28. auf den 31. verschoben: In kurzen Monaten gilt der letzte Tag, danach wieder der 31.
+        let day = calendar.component(.day, from: next)
+        out.dueDay = calendar.component(.day, from: out.firstDue) == day ? nil : day
         return out
     }
 
@@ -148,6 +157,12 @@ struct FixedCost: Codable, Identifiable, Hashable, Sendable {
     func openNotice(now: Date, calendar: Calendar = .current) -> Date? {
         guard !isIncome, renewsItself, let day = noticeDeadline(calendar: calendar) else { return nil }
         return calendar.startOfDay(for: day) >= calendar.startOfDay(for: now) ? day : nil
+    }
+
+    /// Der Vertrag ist über sein Ende hinaus weitergelaufen: Ohne neues Ende käme keine Erinnerung mehr.
+    func needsNewEnd(now: Date, calendar: Calendar = .current) -> Bool {
+        guard !isIncome, renewsItself, noticeMonths > 0, let end = contractEnd else { return false }
+        return calendar.startOfDay(for: end) < calendar.startOfDay(for: now)
     }
 
     /// Fälligkeit und Vertragsende auf mittags legen: So bleibt der Tag auch in einer anderen Zeitzone derselbe.
@@ -423,31 +438,76 @@ extension Decimal {
         return result
     }
 
-    /// Betrag aus Eingabe-Text („12,5“, „12.50“, „1.234,56“).
+    /// Die einzige Lesefunktion für Beträge: „12,5“, „12.50“, „1.234,56“, „1 234,50“, „1’234.50“, „7 €“.
+    /// Was danach noch übrig bleibt (Buchstaben, falsche Tausendergruppen), ist kein Betrag: lieber nichts als eine falsche Zahl.
     static func parse(_ text: String) -> Decimal? {
-        var t = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: " ", with: "")
-        t = t.replacingOccurrences(of: "€", with: "")
-        guard !t.isEmpty else { return nil }
-        let hasComma = t.contains(","), hasDot = t.contains(".")
-        if hasComma && hasDot {
-            // Das zuletzt stehende Zeichen ist das Dezimalzeichen.
-            if let c = t.lastIndex(of: ","), let d = t.lastIndex(of: "."), c > d {
-                t = t.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
-            } else {
-                t = t.replacingOccurrences(of: ",", with: "")
-            }
-        } else if hasComma || hasDot {
+        // Leerzeichen jeder Breite und Apostroph sind Tausenderzeichen (Frankreich, Polen, Schweiz, Österreich).
+        var t = text.filter { !$0.isWhitespace && !"'’‘".contains($0) }
+        for word in ["€", "EUR", "CHF", "PLN", "zł", "£", "GBP", "$", "USD"] { t = t.replacingOccurrences(of: word, with: "") }
+        guard t.contains(where: { "0123456789".contains($0) }), t.allSatisfy({ "0123456789.,".contains($0) }) else { return nil }
+        let comma = t.lastIndex(of: ","), dot = t.lastIndex(of: ".")
+        var whole = t
+        var fraction = ""
+        if let comma, let dot {
+            // Das zuletzt stehende Zeichen ist das Dezimalzeichen, das andere trennt Tausender.
+            let mark = max(comma, dot)
+            fraction = String(t[t.index(after: mark)...])
+            guard let joined = ungrouped(String(t[..<mark]), comma > dot ? "." : ",") else { return nil }
+            whole = joined
+        } else if let mark = comma ?? dot {
             // Nur eine Art Trennzeichen: mehrfach („1.234.567“) oder genau drei Ziffern dahinter („2.400“, „12,846“)
-            // ist ein Tausenderpunkt, sonst das Dezimalzeichen („12,5“, „3.99“).
-            let sep: Character = hasComma ? "," : "."
-            let parts = t.split(separator: sep, omittingEmptySubsequences: false)
-            if parts.count > 2 || (parts.count == 2 && parts[1].count == 3 && !parts[0].isEmpty && parts[0] != "0") {
-                t = t.replacingOccurrences(of: String(sep), with: "")
+            // ist ein Tausenderzeichen, sonst das Dezimalzeichen („12,5“, „3.99“).
+            let separator = t[mark]
+            let parts = t.split(separator: separator, omittingEmptySubsequences: false)
+            if parts.count > 2 || (parts[1].count == 3 && !parts[0].isEmpty && parts[0] != "0") {
+                guard let joined = ungrouped(t, separator) else { return nil }
+                whole = joined
             } else {
-                t = t.replacingOccurrences(of: ",", with: ".")
+                whole = String(parts[0])
+                fraction = String(parts[1])
             }
         }
-        guard let value = Decimal(string: t, locale: Locale(identifier: "en_US_POSIX")), value >= 0 else { return nil }
+        guard let value = Decimal(string: "\(whole.isEmpty ? "0" : whole).\(fraction.isEmpty ? "0" : fraction)",
+                                  locale: Locale(identifier: "en_US_POSIX")) else { return nil }
         return value.cents
     }
+
+    /// „1.234.567“ → „1234567“; `nil`, wenn die Gruppen nicht zu dritt sind oder ein anderes Zeichen dazwischen steht.
+    private static func ungrouped(_ text: String, _ separator: Character) -> String? {
+        let parts = text.split(separator: separator, omittingEmptySubsequences: false)
+        guard let first = parts.first, parts.count == 1 || !first.isEmpty, parts.dropFirst().allSatisfy({ $0.count == 3 }) else { return nil }
+        let joined = parts.joined()
+        return joined.allSatisfy { $0.isNumber } ? joined : nil
+    }
+}
+
+/// Inhalt eines Betragsfelds: einzige Vorfüllung und einziger Weg zurück zum Betrag, für alle Felder der App.
+/// Wird das Feld nicht verändert, bleibt der gespeicherte Betrag bis auf die letzte Stelle derselbe.
+struct AmountInput: Equatable, ExpressibleByStringLiteral {
+    var text: String
+    private let start: String
+    private let original: Decimal?
+
+    /// Vorgefüllt mit einem gespeicherten Betrag; `nil` und 0 zeigen ein leeres Feld.
+    init(_ amount: Decimal? = nil, locale: Locale = MRLanguage.locale) {
+        let known = amount.flatMap { $0 > 0 ? $0 : nil }
+        original = known
+        start = known.map { $0.typed(locale) } ?? ""
+        text = start
+    }
+
+    /// Getippter Text ohne gespeicherten Betrag.
+    init(typed: String) {
+        original = nil
+        start = ""
+        text = typed
+    }
+
+    init(stringLiteral value: String) { self.init(typed: value) }
+
+    var isChanged: Bool { text != start }
+    var isEmpty: Bool { text.allSatisfy(\.isWhitespace) }
+    var value: Decimal? { isChanged ? Decimal.parse(text) : original }
+    /// Da steht etwas, das kein Betrag ist.
+    var isUnreadable: Bool { !isEmpty && value == nil }
 }

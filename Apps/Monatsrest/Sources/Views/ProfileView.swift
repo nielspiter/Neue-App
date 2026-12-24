@@ -119,8 +119,7 @@ struct ProfileView: View {
 
     private var month: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("profile.title")).mr(.title).foregroundStyle(MR.ink)
-                .accessibilityAddTraits(.isHeader)
+            MRTitle(T("profile.title"))
                 .padding(.bottom, 10)
             Button { monthSheet = .start } label: { value(T("profile.monthStart"), T("profile.monthStart.value", store.monthStartDay)) }
                 .buttonStyle(.plain)
@@ -393,21 +392,21 @@ struct MonthValuesSheet: View {
     @Environment(BudgetStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var startDay: Int
-    @State private var incomeText: String
+    @State private var income: AmountInput
     let focusIncome: Bool
 
     init(startDay: Int, income: Decimal, focusIncome: Bool) {
         _startDay = State(initialValue: startDay)
-        _incomeText = State(initialValue: income > 0 ? income.plain : "")
+        _income = State(initialValue: AmountInput(income))
         self.focusIncome = focusIncome
     }
 
     var body: some View {
-        MRForm(title: T("profile.yourMonth"), canSave: true, onCancel: { dismiss() }, onSave: save) {
+        MRForm(title: T("profile.yourMonth"), canSave: !income.isUnreadable, onCancel: { dismiss() }, onSave: save) {
             MRRow {
                 Text(T("profile.income")).mr(.bodyLarge).foregroundStyle(MR.ink)
             } value: {
-                MRAmountField(label: T("profile.income"), text: $incomeText, currency: store.currency, opensKeyboard: focusIncome)
+                MRAmountField(label: T("profile.income"), text: $income.text, currency: store.currency, opensKeyboard: focusIncome)
             }
             MRRule()
             MRRow {
@@ -425,8 +424,8 @@ struct MonthValuesSheet: View {
 
     private func save() {
         if startDay != store.monthStartDay { store.setMonthStartDay(startDay) }
-        let value = Decimal.parse(incomeText) ?? 0
-        if value != store.monthlyIncome { store.setMonthlyIncome(value) }
+        // Nur wer das Feld ändert, ändert das Geld im Monat.
+        if income.isChanged { store.setMonthlyIncome(income.value ?? 0) }
         Haptics.success()
         dismiss()
     }

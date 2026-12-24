@@ -9,7 +9,7 @@ struct Einstieg: View {
     @Environment(BudgetStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var page = min(2, max(0, UserDefaults.standard.integer(forKey: "shotPage")))
-    @State private var income = ""
+    @State private var income = AmountInput()
     @State private var startDay = 1
     @State private var rows: [SetupRow] = FixedSuggestion.onboarding.map { SetupRow(suggestion: $0) }
     @State private var loaded = false
@@ -34,7 +34,7 @@ struct Einstieg: View {
                 Group {
                     switch page {
                     case 0: WelcomePage()
-                    case 1: MoneyPage(income: $income, startDay: $startDay, currency: store.currency)
+                    case 1: MoneyPage(income: $income.text, startDay: $startDay, currency: store.currency)
                     default: FixedPage(rows: $rows, currency: store.currency)
                     }
                 }
@@ -67,14 +67,14 @@ struct Einstieg: View {
         guard !loaded else { return }
         loaded = true
         startDay = store.monthStartDay
-        if store.monthlyIncome > 0 { income = store.monthlyIncome.plain }
+        if store.monthlyIncome > 0 { income = AmountInput(store.monthlyIncome) }
         if store.isEmpty, let code = Locale.current.currency?.identifier, MRCurrency.codes.contains(code) { store.setCurrency(code) }
         // Schon eingetragene Fixkosten nicht noch einmal anbieten.
         let names = Set(store.fixed.map(\.name))
         rows.removeAll { names.contains($0.suggestion.title) }
         if UserDefaults.standard.object(forKey: "shotPage") != nil {
-            income = Decimal(2340).plain
-            for (i, amount) in ["780", "64", "15"].enumerated() where rows.indices.contains(i) { rows[i].amount = amount }
+            income = AmountInput(2340)
+            for (i, amount) in ["780", "64", "15"].enumerated() where rows.indices.contains(i) { rows[i].amount = AmountInput(typed: amount) }
         }
     }
 
@@ -88,18 +88,18 @@ struct Einstieg: View {
 /// Eine Fixkosten-Zeile der Einrichtung.
 struct SetupRow: Identifiable, Equatable {
     let suggestion: FixedSuggestion
-    var amount = ""
+    var amount = AmountInput()
     var day = 1
     var id: String { suggestion.rawValue }
 
     /// Übernimmt nur, was ausgefüllt oder geändert ist.
     @MainActor
-    static func apply(income: String, startDay: Int, rows: [SetupRow], to store: BudgetStore) {
+    static func apply(income: AmountInput, startDay: Int, rows: [SetupRow], to store: BudgetStore) {
         if startDay != store.monthStartDay { store.setMonthStartDay(startDay) }
-        if let value = Decimal.parse(income), value > 0, value != store.monthlyIncome { store.setMonthlyIncome(value) }
+        if income.isChanged, let value = income.value, value > 0 { store.setMonthlyIncome(value) }
         let month = store.currentMonth
         for row in rows {
-            guard let amount = Decimal.parse(row.amount), amount > 0 else { continue }
+            guard let amount = row.amount.value, amount > 0 else { continue }
             // Der Tag liegt im laufenden Monat des Nutzers, damit die Zahlung schon jetzt vom Rest abgeht.
             store.upsertFixed(row.suggestion.draft(amount: amount, firstDue: month.date(day: row.day)))
         }
@@ -115,7 +115,7 @@ private struct WelcomePage: View {
                 .padding(.horizontal, 24)
                 .padding(.top, 22)
             RampSketch()
-                .frame(height: typeSize.isAccessibilitySize ? 150 : 250)
+                .frame(height: typeSize.isAccessibilitySize ? 110 : 250)
                 .padding(.top, 30)
             Text(T("q.welcome.title")).mr(.headline).foregroundStyle(MR.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -137,9 +137,7 @@ private struct MoneyPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("q.income.title")).mr(.title).foregroundStyle(MR.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+            MRTitle(T("q.income.title"))
                 .padding(.top, 14)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 TextField("0", text: $income)
@@ -174,22 +172,20 @@ private struct FixedPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("q.fixed.title")).mr(.title).foregroundStyle(MR.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+            MRTitle(T("q.fixed.title"))
                 .padding(.top, 14)
             Text(T("setup.intro")).mr(.bodyLarge).foregroundStyle(MR.sub)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
                 .padding(.bottom, 14)
             ForEach($rows) { $row in
-                MRRow(minHeight: 72) {
+                MRRow(minHeight: 66) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(row.suggestion.title).mr(.bodyLarge).foregroundStyle(MR.ink)
-                        DayOfMonthMenu(day: $row.day, type: .note).frame(height: 30)
+                        DayOfMonthMenu(day: $row.day, type: .note).padding(.vertical, -7)
                     }
                 } value: {
-                    MRAmountField(label: row.suggestion.title, text: $row.amount, currency: currency, type: .potAmount)
+                    MRAmountField(label: row.suggestion.title, text: $row.amount.text, currency: currency, type: .potAmount)
                 }
                 MRRule()
             }

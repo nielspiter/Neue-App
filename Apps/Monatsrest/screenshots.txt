@@ -10,6 +10,7 @@
 3e-monat-rueckgaengig -shotStage 2 -seedDemo YES -shotOpen undo
 4-plus -shotStage 2 -seedDemo YES -shotOpen plus
 4b-tippen -shotStage 2 -seedDemo YES -shotOpen pad
+4c-tippen-betrag -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40
 5-buchungen -shotStage 2 -seedDemo YES -startTab bookings
 5b-buchung -shotStage 2 -seedDemo YES -shotOpen edit
 6-toepfe -shotStage 2 -seedDemo YES -startTab pots
@@ -17,6 +18,7 @@
 6c-toepfe-leer -shotStage 2 -startTab pots
 7-fix -shotStage 2 -seedDemo YES -startTab fixed
 7b-vertrag -shotStage 2 -seedDemo YES -startTab fixed -shotOpen contract
+7d-fix-verlaengert -shotStage 2 -seedDemo YES -demo verlaengert -startTab fixed
 7c-fix-leer -shotStage 2 -startTab fixed
 8-bon -shotStage 2 -seedDemo YES -shotScan YES
 9-kontoauszug -shotStage 2 -seedDemo YES -shotOpen statement
@@ -29,6 +31,8 @@
 20-toepfe-fr -shotStage 2 -seedDemo YES -startTab pots -mr.language fr
 20-fix-pt -shotStage 2 -seedDemo YES -startTab fixed -mr.language pt
 20-bezahlseite-nl -shotStage 2 -seedDemo YES -showPaywall YES -mr.language nl
+20-kontoauszug-fr -shotStage 2 -seedDemo YES -shotOpen statement -mr.language fr
+20-tippen-pl -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40 -mr.language pl
 # Größte Schrift
 30-gross-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 30-gross-fixkosten -shotStage 0 -shotPage 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

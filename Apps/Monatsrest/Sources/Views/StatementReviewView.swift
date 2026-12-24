@@ -10,12 +10,12 @@ struct StatementDraft {
     static let types: [UTType] = [.commaSeparatedText, .tabSeparatedText, .plainText, .xml, .data]
 
     /// Liest die Datei auf dem iPhone, abseits der Oberfläche.
-    static func load(_ url: URL, entries: [Entry], fixed: [FixedCost], currency: String) async throws -> StatementDraft {
+    static func load(_ url: URL, entries: [Entry], fixed: [FixedCost], currency: String, monthStartDay: Int) async throws -> StatementDraft {
         try await Task.detached(priority: .userInitiated) {
             let open = url.startAccessingSecurityScopedResource()
             defer { if open { url.stopAccessingSecurityScopedResource() } }
             let rows = try StatementReader.read(Data(contentsOf: url))
-            let list = StatementMatcher.suggestions(rows, entries: entries, fixed: fixed, currency: currency)
+            let list = StatementMatcher.suggestions(rows, entries: entries, fixed: fixed, currency: currency, monthStartDay: monthStartDay)
             return StatementDraft(fileName: url.lastPathComponent, suggestions: list)
         }.value
     }
@@ -24,6 +24,7 @@ struct StatementDraft {
         switch error as? StatementReader.Failure {
         case .pdf: return T("statement.error.pdf")
         case .zip: return T("statement.error.zip")
+        case .cut: return T("statement.error.cut")
         case .tooLarge: return T("statement.error.large")
         case .noTable, .empty, nil: return T("statement.error.format")
         }
@@ -34,13 +35,17 @@ struct StatementDraft {
         guard let i = suggestions.firstIndex(where: { $0.id == id }) else { return }
         let name = suggestions[i].row.name
         for k in suggestions.indices where k == i || (!name.isEmpty && suggestions[k].row.name == name && !suggestions[k].isIncome) {
-            if case .fixed = suggestions[k].match, k != i { continue }
+            if k != i, suggestions[k].match != .new { continue }
             suggestions[k].category = category
         }
     }
 
     var chosen: [Entry] { suggestions.filter(\.isOn).map(\.entry) }
-    var fresh: [StatementSuggestion] { suggestions.filter { !$0.isKnown } }
+    var fresh: [StatementSuggestion] { suggestions.filter { !$0.isKnown && !$0.isDoubtful } }
+    /// Braucht einen Blick des Nutzers, bevor es zählt.
+    var doubtful: [StatementSuggestion] { suggestions.filter(\.isDoubtful) }
+    /// Keine einzige Zeile mit Namen: Die Überschriften dieser Bank sind unbekannt.
+    var hasNoNames: Bool { !suggestions.isEmpty && suggestions.allSatisfy { $0.row.name.isEmpty } }
     var known: [StatementSuggestion] { suggestions.filter(\.isKnown) }
 }
 
@@ -48,17 +53,26 @@ extension StatementSuggestion {
     /// Schon da oder nicht übernehmbar.
     var isKnown: Bool {
         switch match {
-        case .new, .fixed: return false
+        case .new, .fixed, .maybe, .ask: return false
         case .imported, .booked, .currency: return true
+        }
+    }
+
+    var isDoubtful: Bool {
+        switch match {
+        case .maybe, .ask: return true
+        case .new, .fixed, .imported, .booked, .currency: return false
         }
     }
 }
 
-/// Kontoauszug prüfen: jede Zeile abwählbar, Kategorie änderbar. Gebucht wird erst mit dem Knopf unten.
+/// Kontoauszug prüfen: jede Zeile abwählbar, Kategorie änderbar, Zweifelhaftes zuerst und ohne Haken. Gebucht wird erst mit dem Knopf unten.
 struct StatementReviewView: View {
     @Environment(BudgetStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State var draft: StatementDraft
+    /// Umsatz, zu dem gerade gefragt wird.
+    @State private var asking: StatementSuggestion?
     let onBook: ([Entry]) -> Void
 
     var body: some View {
@@ -73,14 +87,21 @@ struct StatementReviewView: View {
             .padding(.top, 6)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    Text(T("statement.title")).mr(.title).foregroundStyle(MR.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(T("statement.found", draft.fresh.count, draft.known.count)).mr(.bodyLarge).foregroundStyle(MR.sub)
+                    MRTitle(T("statement.title"))
+                    Text(summary).mr(.bodyLarge).foregroundStyle(MR.sub)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 4)
                         .padding(.bottom, 14)
+                    if draft.hasNoNames {
+                        Text(T("statement.noNames")).mr(.note).foregroundStyle(MR.sub)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.bottom, 14)
+                    }
+                    if !draft.doubtful.isEmpty {
+                        MRSectionHead(title: T("statement.check")).padding(.top, 6).padding(.bottom, 4)
+                        ForEach(draft.doubtful) { row($0) }
+                        if !draft.fresh.isEmpty { MRSectionHead(title: T("statement.new")).padding(.top, 26).padding(.bottom, 4) }
+                    }
                     ForEach(draft.fresh) { row($0) }
                     if !draft.known.isEmpty {
                         MRSectionHead(title: T("statement.known")).padding(.top, 26).padding(.bottom, 4)
@@ -102,29 +123,67 @@ struct StatementReviewView: View {
                 .overlay(alignment: .top) { MRRule() }
         }
         .mrScreen()
+        .confirmationDialog(question, isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }), titleVisibility: .visible) {
+            if let s = asking, case .ask(let q) = s.match {
+                Button(T(q.isIncome ? "statement.ask.income.yes" : "statement.ask.cost.yes")) { answer(s, belongs: true) }
+                Button(T("statement.ask.extra")) { answer(s, belongs: false) }
+            }
+        } message: {
+            Text(T("statement.ask.hint"))
+        }
+    }
+
+    private var summary: String {
+        let checks = draft.doubtful.count
+        return checks == 0 ? T("statement.found", draft.fresh.count, draft.known.count)
+            : T("statement.foundCheck", draft.fresh.count, checks, draft.known.count)
+    }
+
+    private var question: String {
+        guard let s = asking, case .ask(let q) = s.match else { return "" }
+        return s.row.name + ", " + abs(s.row.amount).signedMoney(store.currency, income: s.isIncome) + "\n" + ask(q)
+    }
+
+    private func ask(_ q: StatementSuggestion.Question) -> String {
+        q.isIncome ? T("statement.ask.income") : T("statement.ask.cost", q.name)
+    }
+
+    private func answer(_ s: StatementSuggestion, belongs: Bool) {
+        guard let i = draft.suggestions.firstIndex(where: { $0.id == s.id }) else { return }
+        draft.suggestions[i].answer(belongs: belongs)
+        Haptics.tick()
+    }
+
+    /// Haken zum Übernehmen. Andere Währungen haben keinen: Sie ließen sich nur falsch buchen.
+    @ViewBuilder
+    private func check(_ s: StatementSuggestion) -> some View {
+        if case .currency = s.match {
+            Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
+        } else {
+            Button { toggle(s) } label: {
+                PaidCircle(isOn: s.isOn).frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel((s.row.name.isEmpty ? T("statement.noName") : s.row.name) + ", " + abs(s.row.amount).signedMoney(store.currency, income: s.isIncome))
+            .accessibilityValue(T(s.isOn ? "common.yes" : "common.no"))
+        }
     }
 
     private func row(_ s: StatementSuggestion) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            Button { toggle(s) } label: {
-                PaidCircle(isOn: s.isOn).frame(minWidth: 30, minHeight: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(s.row.name)
-            .accessibilityValue(T(s.isOn ? "common.yes" : "common.no"))
+        HStack(alignment: .top, spacing: 5) {
+            check(s).padding(.leading, -9)
             MRRow(minHeight: 44) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(s.row.name.isEmpty ? T("statement.noName") : s.row.name).mr(.bodyLarge).foregroundStyle(MR.ink).lineLimit(2)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(s.row.name.isEmpty ? T("statement.noName") : s.row.name).mr(.bodyLarge).foregroundStyle(s.isKnown ? MR.sub : MR.ink).lineLimit(2)
                     detail(s)
                 }
                 .multilineTextAlignment(.leading)
             } value: {
-                Text(abs(s.row.amount).signedMoney(store.currency, income: s.isIncome)).mr(.value)
-                    .foregroundStyle(s.isIncome ? MR.ok : MR.ink).lineLimit(1).fixedSize()
+                Text(abs(s.row.amount).signedMoney(currency(of: s), income: s.isIncome)).mr(.value)
+                    .foregroundStyle(s.isKnown ? MR.sub : s.isIncome ? MR.ok : MR.ink).lineLimit(1).fixedSize()
             }
         }
         .padding(.vertical, 4)
-        .opacity(s.isOn ? 1 : 0.7)
     }
 
     /// Tag und Kategorie (änderbar) oder warum die Zeile schon da ist.
@@ -141,12 +200,26 @@ struct StatementReviewView: View {
                     MRIcon(glyph: .chevronDown, size: 12).foregroundStyle(MR.ac)
                 }
                 .mr(.note)
-                .frame(minHeight: 30, alignment: .leading)
+                .frame(minHeight: 44, alignment: .topLeading)
+                .padding(.top, 2)
                 .contentShape(Rectangle())
             }
             .accessibilityLabel(day + ", " + s.category.title)
         case .fixed(_, _, let name):
             note(day + "  " + T("statement.isFixed", name))
+        case .maybe:
+            note(day + "  " + T("statement.maybe"))
+        case .ask(let q):
+            Button { asking = s } label: {
+                (Text(verbatim: day + "  ").foregroundStyle(MR.sub) + Text(ask(q)).foregroundStyle(MR.ac))
+                    .mr(.note)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 44, alignment: .topLeading)
+                    .padding(.top, 2)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         case .imported:
             note(day + "  " + T("statement.imported"))
         case .booked(let name):
@@ -160,9 +233,17 @@ struct StatementReviewView: View {
         Text(text).mr(.note).foregroundStyle(MR.sub).fixedSize(horizontal: false, vertical: true)
     }
 
+    private func currency(of s: StatementSuggestion) -> String {
+        if case .currency(let code) = s.match { return code }
+        return store.currency
+    }
+
     private func toggle(_ s: StatementSuggestion) {
-        // Eine andere Währung ließe sich nur falsch buchen.
-        if case .currency = s.match { return }
+        // Erst die Frage beantworten, dann zählt die Zeile.
+        if case .ask = s.match {
+            asking = s
+            return
+        }
         guard let i = draft.suggestions.firstIndex(where: { $0.id == s.id }) else { return }
         draft.suggestions[i].isOn.toggle()
         Haptics.tick()

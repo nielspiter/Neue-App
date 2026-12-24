@@ -36,9 +36,7 @@ struct BookingsView: View {
         let days = grouped(list)
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                Text(T("tab.bookings")).mr(.title).foregroundStyle(MR.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
+                MRTitle(T("tab.bookings"))
                 search
                     .padding(.top, 18)
                 controls(month)
@@ -234,7 +232,7 @@ struct MonthStepper: View {
 
     private func arrow(_ glyph: MRGlyph, _ color: Color) -> some View {
         MRIcon(glyph: glyph, size: 18).foregroundStyle(color)
-            .frame(minWidth: 40, minHeight: 44)
+            .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
     }
 }
@@ -245,19 +243,21 @@ struct BookingRow: View {
     let detail: String
     let amount: String
     let income: Bool
+    /// Erledigt: ruhige Schriftfarbe statt durchscheinend, damit alles gut lesbar bleibt.
+    var quiet = false
 
     var body: some View {
         MRRow(minHeight: 58) {
             texts
         } value: {
-            Text(amount).mr(.value).foregroundStyle(income ? MR.ok : MR.ink).lineLimit(1).fixedSize()
+            Text(amount).mr(.value).foregroundStyle(income ? MR.ok : quiet ? MR.sub : MR.ink).lineLimit(1).fixedSize()
         }
         .accessibilityElement(children: .combine)
     }
 
     private var texts: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).mr(.bodyLarge).foregroundStyle(MR.ink)
+            Text(title).mr(.bodyLarge).foregroundStyle(quiet ? MR.sub : MR.ink)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
             Text(detail).mr(.note).foregroundStyle(MR.sub)

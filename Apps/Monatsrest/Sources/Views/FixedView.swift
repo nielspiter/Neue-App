@@ -13,9 +13,7 @@ struct FixedView: View {
         let dues = store.fixedDues(month)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("fix.title")).mr(.title).foregroundStyle(MR.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
+                MRTitle(T("fix.title"))
                 if dues.isEmpty && later(dues).isEmpty {
                     Text(T("fix.empty")).mr(.bodyLarge).foregroundStyle(MR.sub)
                         .fixedSize(horizontal: false, vertical: true)
@@ -23,6 +21,7 @@ struct FixedView: View {
                 } else {
                     total(dues).padding(.top, 14)
                     noticeCard
+                    renewed
                     payments(dues).padding(.top, 22)
                     laterBlock(later(dues))
                 }
@@ -88,6 +87,32 @@ struct FixedView: View {
         }
     }
 
+    /// Verlängerte Verträge: Ohne neues Ende gibt es keine nächste Erinnerung. Keine zweite Farbfläche, nur eine Zeile.
+    @ViewBuilder
+    private var renewed: some View {
+        let list = store.renewedContracts
+        if !list.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(list) { cost in
+                    Button { editing = cost } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("notice.renewed", cost.name)).mr(.bodyLarge).foregroundStyle(MR.ink)
+                            Text(T("notice.renewed.enter")).mr(.body).foregroundStyle(MR.ac)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isButton)
+                }
+            }
+            .padding(.top, 16)
+        }
+    }
+
     private func days(until day: Date) -> Int {
         let cal = Calendar.current
         return max(0, cal.dateComponents([.day], from: cal.startOfDay(for: store.today), to: cal.startOfDay(for: day)).day ?? 0)
@@ -96,17 +121,29 @@ struct FixedView: View {
     // MARK: Zahlungen
 
     private func payments(_ dues: [FixedDue]) -> some View {
-        let today = Calendar.current.startOfDay(for: store.today)
+        let open = dues.filter { !$0.booked }
+        let paid = dues.filter(\.booked)
         return VStack(alignment: .leading, spacing: 0) {
-            ForEach(dues) { due in
-                FixedDueRow(due: due, currency: store.currency, isLate: !due.booked && Calendar.current.startOfDay(for: due.due) < today,
-                            detail: due.due.near(store.today)) {
-                    if due.booked { store.unbookFixed(due) } else { store.bookFixed(due) }
-                    if due.booked { Haptics.tick() } else { Haptics.success() }
-                } onEdit: {
-                    editing = due.cost
-                }
+            // Was noch kommt, zuerst; Erledigtes tritt zurück.
+            ForEach(open) { payment($0) }
+            if !paid.isEmpty {
+                Text(T("fix.paid")).mr(.dayHead).foregroundStyle(MR.sub)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, open.isEmpty ? 0 : 20)
+                    .padding(.bottom, 2)
+                ForEach(paid) { payment($0) }
             }
+        }
+    }
+
+    private func payment(_ due: FixedDue) -> some View {
+        let today = Calendar.current.startOfDay(for: store.today)
+        let isLate = !due.booked && Calendar.current.startOfDay(for: due.due) < today
+        return FixedDueRow(due: due, currency: store.currency, isLate: isLate, detail: due.due.near(store.today)) {
+            if due.booked { store.unbookFixed(due) } else { store.bookFixed(due) }
+            if due.booked { Haptics.tick() } else { Haptics.success() }
+        } onEdit: {
+            editing = due.cost
         }
     }
 
@@ -193,12 +230,12 @@ struct FixedDueRow: View {
     var body: some View {
         HStack(alignment: .center, spacing: 6) {
             Button(action: onEdit) {
-                BookingRow(title: due.cost.name, detail: isLate ? T("fix.late", detail) : detail, amount: due.amount.shown(currency), income: false)
-                    .opacity(due.booked ? 0.62 : 1)
+                BookingRow(title: due.cost.name, detail: isLate ? T("fix.late", detail) : detail, amount: due.amount.shown(currency), income: false,
+                           quiet: due.booked)
             }
             .buttonStyle(.plain)
             Button(action: onToggle) {
-                PaidCircle(isOn: due.booked).frame(width: 44, height: 44).contentShape(Rectangle())
+                PaidMark(isOn: due.booked).frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .padding(.trailing, -10)
@@ -209,7 +246,22 @@ struct FixedDueRow: View {
     }
 }
 
-/// Kreis zum Abhaken, auch in der Prüfliste des Kontoauszugs.
+/// Fixkosten: offen als Kreis, bezahlt nur noch als feiner Haken.
+struct PaidMark: View {
+    let isOn: Bool
+
+    var body: some View {
+        if isOn {
+            MRGlyphShape(glyph: .check).stroke(MR.ac, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                .frame(width: 16, height: 16)
+                .accessibilityHidden(true)
+        } else {
+            PaidCircle(isOn: false)
+        }
+    }
+}
+
+/// Kreis zum Abhaken in der Prüfliste des Kontoauszugs und bei den Tarifen.
 struct PaidCircle: View {
     let isOn: Bool
 
@@ -232,7 +284,7 @@ struct FixedEditView: View {
     @Environment(BudgetStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var cost: FixedCost
-    @State private var amountText: String
+    @State private var amountInput: AmountInput
     @State private var hasEnd: Bool
     @State private var end: Date
     @State private var renews: Bool
@@ -250,7 +302,7 @@ struct FixedEditView: View {
     init(cost: FixedCost, isNew: Bool, today: Date) {
         let due = cost.nextDue(from: today) ?? cost.firstDue
         _cost = State(initialValue: cost)
-        _amountText = State(initialValue: cost.amount > 0 ? cost.amount.plain : "")
+        _amountInput = State(initialValue: AmountInput(cost.amount))
         _hasEnd = State(initialValue: cost.contractEnd != nil)
         _end = State(initialValue: cost.contractEnd ?? Calendar.current.date(byAdding: .year, value: 1, to: today) ?? today)
         _renews = State(initialValue: cost.contractEnd == nil ? true : cost.renewsItself)
@@ -259,7 +311,7 @@ struct FixedEditView: View {
         self.isNew = isNew
     }
 
-    private var amount: Decimal { Decimal.parse(amountText) ?? 0 }
+    private var amount: Decimal { amountInput.value ?? 0 }
 
     var body: some View {
         MRForm(title: isNew ? T("fix.add") : cost.name, canSave: amount > 0 && !cost.name.trimmed.isEmpty,
@@ -271,7 +323,7 @@ struct FixedEditView: View {
                 .submitLabel(.done)
             MRRule()
             MRRow { label(T("edit.amount")) } value: {
-                MRAmountField(label: T("edit.amount"), text: $amountText, currency: store.currency)
+                MRAmountField(label: T("edit.amount"), text: $amountInput.text, currency: store.currency)
             }
             MRRule()
             Menu {

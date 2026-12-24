@@ -91,9 +91,7 @@ struct ReceiptResultView: View {
                 }
                 .buttonStyle(.plain)
             }
-            Text(T("receipt.check.title")).mr(.title).foregroundStyle(MR.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+            MRTitle(T("receipt.check.title"))
                 .padding(.top, 14)
             Text(T("receipt.check.hint")).mr(.body).foregroundStyle(MR.sub)
                 .fixedSize(horizontal: false, vertical: true)
@@ -279,9 +277,10 @@ struct ReceiptResultView: View {
                 Haptics.tick()
             } label: {
                 Text(split ? T("receipt.split.undo") : T("receipt.split")).mr(.bodyStrong).foregroundStyle(MR.ac)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .frame(minHeight: 44)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 4)

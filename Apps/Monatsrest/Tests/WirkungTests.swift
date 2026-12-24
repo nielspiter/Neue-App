@@ -188,6 +188,147 @@ final class WirkungTests: XCTestCase {
         XCTAssertLessThan(g.y(2000), g.y(0))
     }
 
+    /// Vom Heute-Punkt führt je kommendem Tag ein Kreis auf null; im Minus und am letzten Tag gibt es keinen.
+    func testRampLeadsToZeroAtTheEndOfTheMonth() throws {
+        let s = store(d(2026, 12, 23))
+        s.setMonthlyIncome(900)
+        let g = RampGeometry(ramp: s.ramp(), size: CGSize(width: 390, height: 176), trailing: RampGeometry.edge)
+        XCTAssertEqual(g.ahead.count, 8)
+        XCTAssertEqual(s.summary().daysLeft, 9)
+        let last = try XCTUnwrap(g.ahead.last)
+        XCTAssertEqual(last.y, g.y(0), accuracy: 0.01)
+        XCTAssertEqual(last.x, 390 - RampGeometry.edge, accuracy: 0.01)
+        XCTAssertEqual(g.ahead[0].x, g.x(23), accuracy: 0.01)
+        XCTAssertGreaterThan(g.ahead[0].y, g.point(22).y)
+        s.add(Entry(amount: 1000, category: .other, date: d(2026, 12, 23)))
+        XCTAssertTrue(RampGeometry(ramp: s.ramp(), size: CGSize(width: 390, height: 176)).ahead.isEmpty)
+        let end = store(d(2026, 12, 31))
+        end.setMonthlyIncome(900)
+        XCTAssertTrue(RampGeometry(ramp: end.ramp(), size: CGSize(width: 390, height: 176)).ahead.isEmpty)
+    }
+
+    /// „Heute“ steht genau unter dem Punkt; Nachbarn, die näher als 48 pt liegen, entfallen.
+    func testAxisNamesSitUnderTheirPoints() {
+        let s = store(d(2026, 12, 23))
+        s.setMonthlyIncome(900)
+        let g = RampGeometry(ramp: s.ramp(), size: CGSize(width: 390, height: 176), trailing: RampGeometry.edge)
+        let axis = RampAxisLayout(days: 31, today: 22)
+        XCTAssertEqual(axis.todayX(width: 390, label: 34), g.point(22).x, accuracy: 0.01)
+        XCTAssertTrue(axis.showsLast(todayX: g.point(22).x, width: 390))
+        let end = RampAxisLayout(days: 31, today: 29)
+        XCTAssertFalse(end.showsLast(todayX: end.todayX(width: 390, label: 34), width: 390))
+        let lastDay = RampAxisLayout(days: 31, today: 30)
+        XCTAssertEqual(lastDay.todayX(width: 390, label: 34), 390 - RampGeometry.edge, accuracy: 0.01)
+        XCTAssertFalse(RampAxisLayout(days: 31, today: 1).showsFirst(todayX: 30))
+    }
+
+    /// Titel brechen nie im Wort: Jedes Wort passt in die Zeile, auch bei größter Schrift auf dem kleinen iPhone.
+    func testLongestWordOfATitleFitsOnOneLine() {
+        for code in MRLanguage.codes where !code.isEmpty {
+            UserDefaults.standard.set(code, forKey: MRLanguage.key)
+            for key in ["statement.title", "fix.title", "tab.bookings", "q.fixed.title", "receipt.check.title", "profile.title"] {
+                let text = T(key)
+                let size = MRTitle.size(text, wanted: 60, width: 327)
+                XCTAssertLessThanOrEqual(size, 44)
+                XCTAssertGreaterThanOrEqual(size, 44 * 0.8, "\(code): \(text)")
+                let font = UIFont(name: MRTitle.fontName, size: size) ?? UIFont.systemFont(ofSize: size)
+                for word in text.split(separator: " ") {
+                    XCTAssertLessThanOrEqual((String(word) as NSString).size(withAttributes: [.font: font]).width, 328, "\(code): \(word)")
+                }
+            }
+        }
+    }
+
+    // MARK: Betragsfelder (M1)
+
+    /// Jeder Betrag kommt so aus dem Feld zurück, wie er hineinging, in allen Sprachen und auch, wenn er danach bearbeitet wird.
+    func testAmountsSurviveTheFieldInEveryLanguage() {
+        let locales = ["de_DE", "en_GB", "fr_FR", "es_ES", "it_IT", "pt_PT", "nl_NL", "pl_PL", "de_CH", "de_AT", "fr_CH", "en_US"]
+        for name in locales {
+            let locale = Locale(identifier: name)
+            for text in ["780.5", "1234.5", "12846.9", "1000", "0.05", "1234567.89"] {
+                let amount = dec(text)
+                var input = AmountInput(amount, locale: locale)
+                XCTAssertFalse(input.isChanged)
+                XCTAssertEqual(input.value, amount, name)
+                XCTAssertEqual(Decimal.parse(input.text), amount, "\(name): \(input.text)")
+                // Auch die Anzeige mit Tausenderzeichen wird richtig gelesen (Einfügen aus einem anderen Programm).
+                let shown = amount.formatted(.number.precision(.fractionLength(2)).locale(locale))
+                XCTAssertEqual(Decimal.parse(shown), amount, "\(name): \(shown)")
+                let money = amount.formatted(.currency(code: "EUR").locale(locale))
+                XCTAssertEqual(Decimal.parse(money), amount, "\(name): \(money)")
+                // Eine Ziffer weg und wieder hin.
+                let end = input.text.removeLast()
+                input.text.append(end)
+                XCTAssertEqual(input.value, amount)
+            }
+        }
+    }
+
+    func testUnreadableTextIsNoAmount() {
+        for text in ["12abc", "1.23.4", "1,2,3", "-5", "1.234,5.6", "12-3", "€", " "] { XCTAssertNil(Decimal.parse(text), text) }
+        XCTAssertTrue(AmountInput(typed: "12x").isUnreadable)
+        XCTAssertFalse(AmountInput(typed: " ").isUnreadable)
+        XCTAssertEqual(Decimal.parse("1\u{202F}234,50"), dec("1234.5"))
+        XCTAssertEqual(Decimal.parse("1\u{00A0}234,50 zł"), dec("1234.5"))
+        XCTAssertEqual(Decimal.parse("1’234.50"), dec("1234.5"))
+    }
+
+    /// Ein nicht verändertes Feld ändert nichts, auch nicht Bruchteile eines Cents.
+    func testUntouchedFieldKeepsTheExactAmount() {
+        let s = store(d(2026, 12, 14))
+        s.upsertFixed(FixedCost(name: "Zuschuss", amount: 1000, category: .income, rhythm: .quarterly, firstDue: d(2026, 12, 1), isIncome: true))
+        let exact = s.monthlyIncome
+        let input = AmountInput(exact)
+        XCTAssertEqual(input.value, exact)
+        XCTAssertNotEqual(exact, exact.cents)
+        // Einrichtung noch einmal angesehen, nur der Monatsbeginn geändert.
+        SetupRow.apply(income: input, startDay: 5, rows: [], to: s)
+        XCTAssertEqual(s.monthlyIncome, exact)
+        XCTAssertEqual(s.fixed.first?.rhythm, .quarterly)
+        XCTAssertEqual(s.monthStartDay, 5)
+    }
+
+    // MARK: Verlängerte Verträge und der 31. (K3, K4)
+
+    func testRenewedContractAsksForItsNewEnd() {
+        let s = store(d(2026, 12, 14))
+        s.upsertFixed(contract())
+        XCTAssertTrue(s.renewedContracts.isEmpty)
+        s.now = { self.d(2027, 3, 1) }
+        XCTAssertTrue(s.renewedContracts.isEmpty, "Der letzte Tag gehört noch zum Vertrag")
+        s.now = { self.d(2027, 3, 2) }
+        XCTAssertEqual(s.renewedContracts.map(\.name), ["Handyvertrag"])
+        var longer = s.fixed[0]
+        longer.contractEnd = d(2028, 3, 1)
+        s.upsertFixed(longer)
+        XCTAssertTrue(s.renewedContracts.isEmpty)
+        XCTAssertNotNil(s.nextNotice)
+        s.now = { self.d(2028, 3, 5) }
+        s.markCancelled(s.fixed[0])
+        XCTAssertTrue(s.renewedContracts.isEmpty)
+    }
+
+    /// Vom 28. auf den 31. verschoben: im Februar der 28., danach wieder der 31.
+    func testDueDayThirtyOneSurvivesAShortMonth() throws {
+        let s = store(d(2027, 3, 1))
+        s.upsertFixed(FixedCost(name: "Kredit", amount: 100, category: .other, firstDue: d(2027, 2, 28)))
+        s.add({ () -> Entry in
+            var e = Entry(amount: 100, category: .other, date: d(2027, 2, 28), source: .fixed, fixedID: s.fixed[0].id)
+            e.fixedDue = d(2027, 2, 28)
+            return e
+        }())
+        s.upsertFixed(s.fixed[0].moved(from: d(2027, 3, 28), to: d(2027, 3, 31)))
+        let days = (0..<4).compactMap { s.fixed[0].due($0) }.map { cal.component(.day, from: $0) }
+        XCTAssertEqual(days, [28, 31, 30, 31])
+        // Der Februar bleibt bezahlt, und die Angabe übersteht das Speichern.
+        XCTAssertTrue(try XCTUnwrap(s.fixedDues(BudgetMonth(containing: d(2027, 2, 10), startDay: 1)).first).booked)
+        XCTAssertEqual(store(d(2027, 3, 1), file: s.url.lastPathComponent).fixed[0].dueDay, 31)
+        s.upsertFixed(s.fixed[0].moved(from: d(2027, 3, 31), to: d(2027, 3, 15)))
+        XCTAssertNil(s.fixed[0].dueDay)
+        XCTAssertEqual(cal.component(.day, from: s.fixed[0].due(2)!), 15)
+    }
+
     // MARK: Vergleich (P7)
 
     func testComparisonStopsAtTheSameDay() {
@@ -217,17 +358,36 @@ final class WirkungTests: XCTestCase {
 
     // MARK: Töpfe
 
+    /// Der Balken zeigt den Rest: voll am Anfang, leer am Ende (Entscheidung 24.12.2026, vorher zeigte er das Ausgegebene).
     func testPotWarnsOnlyWhenFasterThanTheMonth() {
         let calm = PotLevel(limit: 310, spent: 100, dayFraction: 0.5, daysLeft: 16)
         XCTAssertEqual(calm.ahead, 0)
-        XCTAssertEqual(calm.filled, 100.0 / 310, accuracy: 0.001)
+        XCTAssertEqual(calm.filled, 210.0 / 310, accuracy: 0.001)
         XCTAssertEqual(calm.perDay.cents, dec("13.13"))
         let fast = PotLevel(limit: 300, spent: 200, dayFraction: 0.5, daysLeft: 16)
         XCTAssertEqual(fast.ahead, 50)
         let over = PotLevel(limit: 100, spent: 130, dayFraction: 0.5, daysLeft: 16)
         XCTAssertTrue(over.isOver)
-        XCTAssertEqual(over.filled, 1)
+        XCTAssertEqual(over.filled, 0)
+        XCTAssertEqual(over.remaining, -30)
         XCTAssertEqual(over.perDay, 0)
+        XCTAssertEqual(PotLevel(limit: 100, spent: 0, dayFraction: 0.5, daysLeft: 16).filled, 1)
+    }
+
+    /// Strich, Füllung und Farbe sagen dasselbe: Über dem Strich wird nie gewarnt, eine Warnung liegt immer darunter.
+    func testPotBarMarkAndWarningAgree() {
+        let s = store(d(2026, 12, 23))
+        s.setPot(.groceries, limit: 420)
+        XCTAssertEqual(s.level(s.pots[0]).monthLeft, 9.0 / 31, accuracy: 0.0001)
+        for day in 1...31 {
+            s.now = { self.d(2026, 12, day) }
+            for spent in stride(from: 0, through: 420, by: 7) {
+                var level = s.level(s.pots[0])
+                level = PotLevel(limit: 420, spent: Decimal(spent), dayFraction: level.dayFraction, daysLeft: level.daysLeft, monthDays: level.monthDays)
+                if level.ahead > 0 { XCTAssertLessThan(level.filled, level.monthLeft, "Tag \(day), \(spent)") }
+                if level.filled >= level.monthLeft { XCTAssertEqual(level.ahead, 0) }
+            }
+        }
     }
 
     func testChangingAPotKeepsItsPlace() {

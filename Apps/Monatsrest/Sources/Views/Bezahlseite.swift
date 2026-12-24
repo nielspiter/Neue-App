@@ -114,26 +114,14 @@ struct Bezahlseite: View {
                 .accessibilityLabel(T("common.close"))
                 .accessibilityIdentifier("closePaywall")
                 Spacer(minLength: 8)
-                if Tarif.showsSamples(core.purchases) { small(T("pay.sample")) }
+                if Tarif.showsSamples(core.purchases) { small(T("pay.sample")).dynamicTypeSize(...DynamicTypeSize.xxxLarge) }
             }
             .padding(.horizontal, 20)
             .padding(.top, 6)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if !large { RampSketch().frame(height: 120).padding(.top, 4) }
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(core.paywall.headline).mr(.title).foregroundStyle(MR.ink)
-                            .accessibilityAddTraits(.isHeader)
-                            .padding(.top, 20)
-                        comparison.padding(.top, 14)
-                        tariffs(list, choice: choice).padding(.top, 18)
-                        if let day = choice?.reminderDay, promise != .none {
-                            // Zugesagt wird die Erinnerung nur, wenn sie auch kommen kann.
-                            small(T(promise == .sure ? "pay.reminder" : "pay.reminder.ask", day)).padding(.top, 14)
-                        }
-                        if let free = core.paywall.freeNote { small(free).padding(.top, 8) }
-                        links.padding(.top, 6)
-                    }
+                    Group { if large { largeContent(list, choice) } else { content(list, choice) } }
                     .padding(.horizontal, 24)
                 }
                 .padding(.bottom, 20)
@@ -149,6 +137,38 @@ struct Bezahlseite: View {
             Button(T("common.done"), role: .cancel) {}
         } message: {
             Text(message?.text ?? "")
+        }
+    }
+
+    private func content(_ list: [Tarif], _ choice: Tarif?) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MRTitle(core.paywall.headline).padding(.top, 20)
+            comparison.padding(.top, 14)
+            tariffs(list, choice: choice).padding(.top, 18)
+            reminder(choice).padding(.top, 14)
+            if let free = core.paywall.freeNote { small(free).padding(.top, 8) }
+            links.padding(.top, 6)
+        }
+    }
+
+    /// Größte Schrift: Preise zuerst, der Abbuchungssatz gleich darunter; fest bleibt nur der Knopf.
+    private func largeContent(_ list: [Tarif], _ choice: Tarif?) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MRTitle(core.paywall.headline).padding(.top, 2)
+            tariffs(list, choice: choice).padding(.top, 12)
+            if let choice { small(choice.terms()).padding(.top, 14) }
+            reminder(choice).padding(.top, 14)
+            comparison.padding(.top, 24)
+            if let free = core.paywall.freeNote { small(free).padding(.top, 14) }
+            links.padding(.top, 6)
+        }
+    }
+
+    @ViewBuilder
+    private func reminder(_ choice: Tarif?) -> some View {
+        if let day = choice?.reminderDay, promise != .none {
+            // Zugesagt wird die Erinnerung nur, wenn sie auch kommen kann.
+            small(T(promise == .sure ? "pay.reminder" : "pay.reminder.ask", day))
         }
     }
 
@@ -221,8 +241,8 @@ struct Bezahlseite: View {
             .opacity(tarif == nil ? 0.45 : 1)
             .accessibilityIdentifier("buy")
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            if let tarif {
-                small(tarif.terms()).multilineTextAlignment(.center).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            if let tarif, !large {
+                small(tarif.terms()).multilineTextAlignment(.center)
             }
         }
         .padding(.horizontal, 24)
@@ -270,17 +290,20 @@ struct Bezahlseite: View {
 private struct TarifRow: View {
     let tarif: Tarif
     let isOn: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
-            PaidCircle(isOn: isOn)
+        let large = typeSize.isAccessibilitySize
+        HStack(alignment: large ? .top : .center, spacing: 12) {
+            // Bei großer Schrift neben der ersten Zeile, nicht in der Mitte der hohen Karte.
+            PaidCircle(isOn: isOn).padding(.top, large ? 18 : 0)
             MRRow(minHeight: 48) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(tarif.title).mr(.bodyLarge).foregroundStyle(MR.ink)
                     if tarif.trialDays > 0 { Text(T("pay.trial", tarif.trialDays)).mr(.note).foregroundStyle(MR.ac) }
                 }
             } value: {
-                VStack(alignment: .trailing, spacing: 1) {
+                VStack(alignment: large ? .leading : .trailing, spacing: 1) {
                     Text(tarif.price).mr(.potAmount).foregroundStyle(MR.ink)
                     Text(tarif.perMonth.map { T("pay.perMonthValue", $0) } ?? T("pay.per", tarif.period)).mr(.note).foregroundStyle(MR.sub)
                 }

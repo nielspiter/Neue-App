@@ -178,4 +178,251 @@ final class StatementTests: XCTestCase {
         draft.setCategory(.groceries, for: draft.suggestions[0].id)
         XCTAssertEqual(draft.chosen.map(\.category), [.groceries, .groceries])
     }
+
+    // MARK: Nichts zählt doppelt (M2, M3, K1)
+
+    @MainActor
+    private func store(_ now: Date) -> BudgetStore {
+        let s = BudgetStore(fileName: "auszug-\(UUID().uuidString).json")
+        let url = s.url
+        addTeardownBlock { try? FileManager.default.removeItem(at: url) }
+        s.now = { now }
+        return s
+    }
+
+    @MainActor
+    private func suggest(_ rows: [StatementRow], _ s: BudgetStore) -> [StatementSuggestion] {
+        StatementMatcher.suggestions(rows, entries: s.entries, fixed: s.fixed, currency: "EUR", monthStartDay: s.monthStartDay)
+    }
+
+    private func row(_ day: Date, _ amount: String, _ name: String, _ purpose: String = "") -> StatementRow {
+        StatementRow(date: day, amount: dec(amount), name: name, purpose: purpose, currency: "EUR")
+    }
+
+    /// Miete unter „Fix“ abgehakt, dann der Auszug: Der Rest bleibt gleich.
+    @MainActor
+    func testHandTickedFixedCostIsNotCountedAgain() {
+        let s = store(d(2026, 12, 23))
+        s.setMonthlyIncome(2340)
+        s.upsertFixed(FixedCost(name: "Miete", amount: 780, category: .housing, firstDue: d(2026, 12, 1)))
+        s.bookFixed(s.fixedDues()[0])
+        let rest = s.summary().rest
+        let list = suggest([row(d(2026, 12, 3), "-780", "Hausverwaltung Nord")], s)
+        XCTAssertEqual(list[0].match, .booked("Miete"))
+        XCTAssertFalse(list[0].isOn)
+        s.add(list.filter(\.isOn).map(\.entry))
+        XCTAssertEqual(s.summary().rest, rest)
+    }
+
+    /// Zwei gleiche Beträge, einer davon abgehakt: Der offene Termin wird bezahlt, der andere erkannt.
+    @MainActor
+    func testTwoFixedCostsWithTheSameAmount() {
+        let s = store(d(2026, 12, 23))
+        s.upsertFixed(FixedCost(name: "Handy", amount: 15, category: .phone, firstDue: d(2026, 12, 10)))
+        s.upsertFixed(FixedCost(name: "Verein", amount: 15, category: .leisure, firstDue: d(2026, 12, 12)))
+        s.bookFixed(s.fixedDues()[0])
+        let rest = s.summary().rest
+        let list = suggest([row(d(2026, 12, 10), "-15", "Funk AG"), row(d(2026, 12, 12), "-15", "Sportverein")], s)
+        XCTAssertEqual(list.filter(\.isOn).count, 1)
+        s.add(list.filter(\.isOn).map(\.entry))
+        XCTAssertEqual(s.summary().rest, rest)
+        XCTAssertTrue(s.fixedDues().allSatisfy(\.booked))
+    }
+
+    /// Gehalt am 15., Monat beginnt am 1.: gehört zum geplanten Gehalt, egal an welchem Tag es kommt.
+    @MainActor
+    func testSalaryInTheMiddleOfTheMonthCountsOnce() {
+        let s = store(d(2026, 12, 23))
+        s.setMonthlyIncome(2340)
+        for day in [8, 15, 24, 31] {
+            let list = suggest([row(d(2026, 12, day), "2351.20", "Firma Beispiel", "Lohn")], s)
+            guard case .fixed = list[0].match else { return XCTFail("Tag \(day): \(list[0].match)") }
+        }
+        let list = suggest([row(d(2026, 12, 15), "2351.20", "Firma Beispiel", "Lohn")], s)
+        s.add(list.map(\.entry))
+        XCTAssertEqual(s.summary().income, dec("2351.20"))
+        // Der zweite gleiche Eingang im selben Monat ist echtes Geld.
+        XCTAssertEqual(suggest([row(d(2026, 12, 20), "2351.20", "Firma Zwei")], s)[0].match, .new)
+    }
+
+    /// Weihnachtsgeld: weicht stark ab, also ohne Haken und mit Frage. Beide Antworten rechnen richtig.
+    @MainActor
+    func testUnusualSalaryAsksInsteadOfCountingTwice() throws {
+        let s = store(d(2026, 12, 23))
+        s.setMonthlyIncome(2340)
+        let rows = [row(d(2026, 12, 15), "3900", "Firma Beispiel"), row(d(2026, 12, 16), "45", "Lena Vogt")]
+        let list = suggest(rows, s)
+        var salary = try XCTUnwrap(list.first { $0.row.amount == 3900 })
+        guard case .ask(let q) = salary.match else { return XCTFail("\(salary.match)") }
+        XCTAssertTrue(q.isIncome)
+        XCTAssertFalse(salary.isOn)
+        XCTAssertEqual(list.first { $0.row.amount == 45 }?.match, .new)
+        var extra = salary
+        extra.answer(belongs: false)
+        XCTAssertTrue(extra.isOn)
+        s.add(extra.entry)
+        XCTAssertEqual(s.summary().income, 6240)
+        s.delete(s.entries)
+        salary.answer(belongs: true)
+        s.add(salary.entry)
+        XCTAssertEqual(s.summary().income, 3900)
+    }
+
+    /// Strom kostet diesmal etwas mehr als abgehakt: fragen, nicht zweimal abziehen.
+    @MainActor
+    func testSlightlyDifferentFixedCostAsks() throws {
+        let s = store(d(2026, 12, 23))
+        s.upsertFixed(FixedCost(name: "Strom", amount: 64, category: .energy, firstDue: d(2026, 12, 15)))
+        var open = suggest([row(d(2026, 12, 16), "-66.10", "Stadtwerke Nord")], s)[0]
+        guard case .ask = open.match else { return XCTFail("\(open.match)") }
+        open.answer(belongs: true)
+        XCTAssertEqual(open.entry.fixedID, s.fixed[0].id)
+        s.bookFixed(s.fixedDues()[0])
+        var paid = suggest([row(d(2026, 12, 16), "-66.10", "Stadtwerke Nord")], s)[0]
+        paid.answer(belongs: true)
+        XCTAssertFalse(paid.isOn)
+        // Ein Einkauf in ähnlicher Höhe hat damit nichts zu tun.
+        XCTAssertEqual(suggest([row(d(2026, 12, 16), "-66.10", "Markt am Eck")], s)[0].match, .new)
+    }
+
+    /// Derselbe Zeitraum erst als CSV, dann als CAMT: Was auf Tag und Betrag passt, kommt ohne Haken.
+    @MainActor
+    func testSamePeriodFromAnotherFileFormatIsOnlySuggested() throws {
+        let s = store(d(2026, 12, 23))
+        s.add(suggest(try StatementReader.read(Data(sparkasse.utf8)), s).filter(\.isOn).map(\.entry))
+        let count = s.entries.count
+        let list = suggest(try StatementReader.read(Data(camt.utf8)), s)
+        XCTAssertEqual(list.map(\.match), [.maybe, .maybe])
+        s.add(list.filter(\.isOn).map(\.entry))
+        XCTAssertEqual(s.entries.count, count)
+    }
+
+    /// Zwei echte gleiche Buchungen bleiben möglich, auch wenn die erste schon übernommen ist.
+    @MainActor
+    func testTwoRealEqualPaymentsStay() {
+        let s = store(d(2026, 12, 23))
+        let bus = row(d(2026, 12, 22), "-2.90", "Bus")
+        s.add(suggest([bus], s).map(\.entry))
+        let list = suggest([bus, bus], s)
+        XCTAssertEqual(list.filter(\.isOn).count, 1)
+        s.add(list.filter(\.isOn).map(\.entry))
+        XCTAssertEqual(s.summary().spent, dec("5.80"))
+    }
+
+    // MARK: Banken anderer Länder (M4). Überschriften aus offenen Programmen, die diese Dateien lesen (APP.md), Umsätze erfunden.
+
+    private func check(_ text: String, _ names: [String], _ amounts: [String], encoding: String.Encoding = .utf8, file: StaticString = #filePath,
+                       line: UInt = #line) throws {
+        let rows = try StatementReader.read(try XCTUnwrap(text.data(using: encoding)))
+        XCTAssertEqual(rows.map(\.name), names, file: file, line: line)
+        XCTAssertEqual(rows.map(\.amount), amounts.map(dec), file: file, line: line)
+        XCTAssertEqual(rows.first?.date, d(2026, 12, 18), file: file, line: line)
+    }
+
+    func testDutchBanks() throws {
+        try check("""
+        "Datum";"Naam / Omschrijving";"Rekening";"Tegenrekening";"Code";"Af Bij";"Bedrag (EUR)";"Mutatiesoort";"Mededelingen"
+        "20261218";"Bakker Jansen";"NL00";"";"BA";"Af";"4,60";"Betaalautomaat";"Pasvolgnr"
+        "20261201";"Bedrijf BV";"NL00";"NL11";"OV";"Bij";"2.340,55";"Overschrijving";"Salaris"
+        """, ["Bakker Jansen", "Bedrijf BV"], ["-4.60", "2340.55"])
+        try check("""
+        "IBAN/BBAN","Munt","BIC","Volgnr","Datum","Rentedatum","Bedrag","Saldo na trn","Tegenrekening IBAN/BBAN","Naam tegenpartij","Naam uiteindelijke partij","Naam initiërende partij","BIC tegenpartij","Code","Batch ID","Transactiereferentie","Machtigingskenmerk","Incassant ID","Betalingskenmerk","Omschrijving-1","Omschrijving-2","Omschrijving-3","Reden retour","Oorspr bedrag","Oorspr munt","Koers"
+        "NL00","EUR","RABO","1","2026-12-18","2026-12-18","-23,40","+100,00","","Markt op de Hoek","","","","bc","","","","","","Betaalautomaat"," ","","","","",""
+        """, ["Markt op de Hoek"], ["-23.40"], encoding: .windowsCP1252)
+        try check("""
+        KNAB EXPORT;;;;;;;;;;;;;;;;
+        Rekeningnummer;Transactiedatum;Valutacode;CreditDebet;Bedrag;Tegenrekeningnummer;Tegenrekeninghouder;Valutadatum;Betaalwijze;Omschrijving;Type betaling;Machtigingsnummer;Incassant ID;Adres;Referentie;Boekdatum;
+        NL00;18-12-2026;EUR;D;12,50;NL11;Fietsenmaker;18-12-2026;iDEAL;Reparatie;;;;;;18-12-2026;
+        NL00;19-12-2026;EUR;C;50,00;NL11;Tante Truus;19-12-2026;;Kerst;;;;;;19-12-2026;
+        """, ["Fietsenmaker", "Tante Truus"], ["-12.50", "50"])
+    }
+
+    func testFrenchBanks() throws {
+        try check("""
+        Téléchargement du 23/12/2026;
+        Solde au 23/12/2026 1 234,56 €
+
+        Date;Libellé;Débit euros;Crédit euros;
+        18/12/2026;"PAIEMENT PAR CARTE Boulangerie Petit";4,60;;
+        01/12/2026;"VIREMENT Société Exemple";;2 340,55;
+        """, ["PAIEMENT PAR CARTE Boulangerie Petit", "VIREMENT Société Exemple"], ["-4.60", "2340.55"], encoding: .windowsCP1252)
+        try check("""
+        dateOp;dateVal;label;category;categoryParent;supplierFound;amount;comment;accountNum;accountLabel;accountbalance
+        2026-12-18;2026-12-18;"VIR SEPA Loyer";"Virements émis";"Virements émis";"loyer";-1 568,13;;000;"Compte";1 718,70
+        """, ["VIR SEPA Loyer"], ["-1568.13"])
+        try check("""
+        Date de l'opération;Libellé;Détail de l'écriture;Montant de l'opération;Devise
+        18/12/2026;CARTE Librairie;CARTE X1234 Librairie du Port;-19,00;EUR
+        """, ["CARTE Librairie"], ["-19"])
+    }
+
+    func testItalianBanks() throws {
+        try check("""
+        Data contabile,Data operazione,Descrizione,Accrediti in valuta,Accrediti,Addebiti in valuta,Addebiti
+        20/12/2026,18/12/2026,Pagamento Panificio Rossi,,,,"-4,60"
+        01/12/2026,01/12/2026,Stipendio Ditta Esempio,,"2.340,55",,
+        """, ["Pagamento Panificio Rossi", "Stipendio Ditta Esempio"], ["-4.60", "2340.55"])
+        try check("""
+        Data Operazione;Data Valuta;Entrate;Uscite;Descrizione;Descrizione Completa
+        18/12/2026;18/12/2026;;-12,50;Pagamento Visa Debit;Libreria del Porto Genova
+        """, ["Libreria del Porto Genova"], ["-12.50"])
+    }
+
+    func testSpanishBanks() throws {
+        try check("""
+        Fecha operación;Fecha valor;Concepto;Importe;Saldo;Divisa
+        18/12/2026;19/12/2026;Compra Panadería Sol;-4,60;1.234,56;EUR
+        01/12/2026;01/12/2026;Nómina Empresa Ejemplo;2.340,55;1.239,16;EUR
+        """, ["Compra Panadería Sol", "Nómina Empresa Ejemplo"], ["-4.60", "2340.55"])
+        try check("""
+        Fecha;Descripción;Cargo;Abono;Saldo
+        18/12/2026;Farmacia Central;8,95;;100,00
+        """, ["Farmacia Central"], ["-8.95"])
+    }
+
+    func testPortugueseBank() throws {
+        try check("""
+        Consultar saldos e movimentos à ordem - 23-12-2026
+        Conta ;0000 - EUR - Conta Extracto
+
+        Data mov. ;Data valor ;Descrição ;Débito ;Crédito ;Saldo contabilístico ;Saldo disponível ;Categoria ;
+        18-12-2026;18-12-2026;COMPRA Padaria Sol ;4,60;;1.234,56;1.234,56;Diversos;
+        01-12-2026;01-12-2026;TFI Empresa Exemplo ;;2.340,55;1.239,16;1.239,16;Diversos;
+        """, ["COMPRA Padaria Sol", "TFI Empresa Exemplo"], ["-4.60", "2340.55"], encoding: .windowsCP1252)
+    }
+
+    func testPolishBanks() throws {
+        try check("""
+        mBank S.A. Bankowość Detaliczna;
+        #Za okres:;
+        01.12.2026;23.12.2026;
+
+        #Data operacji;#Opis operacji;#Rachunek;#Kategoria;#Kwota;#Saldo po operacji;
+        2026-12-18;"ŻABKA Kraków  ZAKUP PRZY UŻYCIU KARTY";"eKonto";"Żywność";-4,60 PLN;1 234,56 PLN;
+        2026-12-01;"Przykładowa Firma  PRZELEW";"eKonto";"Wpływy";12 340,55 PLN;1 239,16 PLN;
+        """, ["ŻABKA Kraków ZAKUP PRZY UŻYCIU KARTY", "Przykładowa Firma PRZELEW"], ["-4.60", "12340.55"], encoding: .windowsCP1250)
+        try check("""
+        "Data operacji","Data waluty","Typ transakcji","Kwota","Waluta","Saldo po transakcji","Opis transakcji","","",""
+        "2026-12-18","2026-12-17","Płatność kartą","-64.10","PLN","+100.00","Tytuł: 000000","Lokalizacja: Adres: Piekarnia Róża Miasto: Kraków Kraj: POLSKA","Data wykonania: 2026-12-17",""
+        "2026-12-17","2026-12-17","Przelew na konto","+6600.00","PLN","+164.10","Rachunek nadawcy: 00","Nazwa nadawcy: PRZYKŁADOWA FIRMA","Tytuł: Pensja",""
+        """, ["Piekarnia Róża", "PRZYKŁADOWA FIRMA"], ["-64.10", "6600"], encoding: .windowsCP1250)
+        try check("""
+        Kryteria transakcji: 01.12.2026
+        Data transakcji;Data księgowania;Nazwa nadawcy;Nazwa odbiorcy;Szczegóły transakcji;Kwota operacji;Waluta operacji;Kwota w walucie rachunku;Waluta rachunku;Numer rachunku nadawcy;Numer rachunku odbiorcy
+        18-12-2026;18-12-2026;Jan Przykład;Księgarnia;Zakup;-5,00;EUR;-21,50;PLN;00;11
+        """, ["Księgarnia"], ["-21.50"])
+    }
+
+    /// Eine abgebrochene CAMT-Datei wird abgelehnt, statt still nur den Anfang zu übernehmen (K2).
+    func testCutOffCamtFileIsRefused() {
+        let half = String(camt.prefix(camt.count * 2 / 3))
+        XCTAssertThrowsError(try StatementReader.read(Data(half.utf8))) { error in
+            XCTAssertEqual(error as? StatementReader.Failure, .cut)
+        }
+    }
+
+    func testDayWithoutSeparators() {
+        XCTAssertEqual(StatementReader.date("20261218"), d(2026, 12, 18))
+        XCTAssertNil(StatementReader.date("20261318"))
+    }
 }

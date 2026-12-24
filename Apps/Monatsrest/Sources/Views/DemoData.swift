@@ -1,6 +1,6 @@
 import Foundation
 
-/// Beispieldaten nur für Bildschirmfotos (`-seedDemo YES`), ohne fremde Marken. `-demo ohne|minus|gehaltstag` für andere Lagen.
+/// Beispieldaten nur für Bildschirmfotos (`-seedDemo YES`), ohne fremde Marken. `-demo ohne|minus|gehaltstag|verlaengert` für andere Lagen.
 enum DemoData {
     @MainActor
     static func seed(into store: BudgetStore, kind: String = "") {
@@ -29,7 +29,7 @@ enum DemoData {
             FixedCost(name: T("fix.s.energy"), amount: 64, category: .energy, firstDue: dueDay(15, monthsBack: 3)),
             FixedCost(name: T("fix.s.streaming"), amount: Decimal(string: "12.99") ?? 13, category: .subscriptions, firstDue: dueDay(28, monthsBack: 3)),
             FixedCost(name: T("fix.s.phone"), amount: 15, category: .phone, firstDue: dueDay(27, monthsBack: 3), noticeMonths: 1,
-                      contractEnd: cal.date(byAdding: .day, value: 40, to: start), renews: true),
+                      contractEnd: cal.date(byAdding: .day, value: kind == "verlaengert" ? -5 : 40, to: start), renews: true),
             FixedCost(name: T("demo.liability"), amount: Decimal(string: "74.40") ?? 74, category: .insurance, rhythm: .yearly,
                       firstDue: cal.date(byAdding: .month, value: 4, to: month.start) ?? month.start)
         ]
@@ -40,6 +40,7 @@ enum DemoData {
         store.setPot(.eating_out, limit: 120)
         store.setPot(.household, limit: 60)
         store.setPot(.drugstore, limit: 50)
+        store.setPot(.leisure, limit: 80)
 
         // (Tag des Monats, Geschäft, Kategorie, Herkunft, Betrag)
         let now: [(Int, String, Category, Entry.Source, String)] = [
@@ -94,6 +95,7 @@ enum DemoData {
         var rows = [
             StatementRow(date: day(0), amount: money("-23.40"), name: "Markt am Eck", purpose: "Kartenzahlung"),
             StatementRow(date: day(1), amount: money("-12.90"), name: "Stadtbibliothek", purpose: "Jahreskarte"),
+            StatementRow(date: day(1), amount: money("3120.00"), name: "Weber Holzbau", purpose: "Lohn und Weihnachtsgeld"),
             StatementRow(date: day(2), amount: money("45.00"), name: "Lena Vogt", purpose: "Konzertkarten"),
             StatementRow(date: day(3), amount: money("-52.10"), name: "Tankstelle Nord", purpose: "Kartenzahlung"),
             StatementRow(date: day(4), amount: money("-31.80"), name: "Pizzeria Lago", purpose: "Kartenzahlung")
@@ -105,6 +107,6 @@ enum DemoData {
             rows.append(StatementRow(date: known.date, amount: -known.amount, name: known.merchant, purpose: "Kartenzahlung"))
         }
         return StatementDraft(fileName: "Umsatz.csv", suggestions: StatementMatcher.suggestions(rows, entries: store.entries, fixed: store.fixed,
-                                                                                            currency: store.currency))
+                                                                                            currency: store.currency, monthStartDay: store.monthStartDay))
     }
 }

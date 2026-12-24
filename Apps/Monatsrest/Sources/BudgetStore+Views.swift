@@ -84,6 +84,9 @@ extension BudgetStore {
             .min { $0.deadline < $1.deadline }
     }
 
+    /// Verträge, die sich verlängert haben und ein neues Ende brauchen.
+    var renewedContracts: [FixedCost] { data.fixed.filter { $0.needsNewEnd(now: today) } }
+
     /// Gekündigt: Der Vertrag läuft nur noch bis zum Ende, danach wird nichts mehr abgezogen.
     func markCancelled(_ cost: FixedCost) {
         var changed = cost
@@ -102,7 +105,14 @@ extension BudgetStore {
         data.pots.first { $0.category == category }
     }
 
-    /// Anteil des Monats, der mit heute vergangen ist (0…1), für den Heute-Strich.
+    /// Stand eines Topfs heute.
+    func level(_ pot: Pot) -> PotLevel {
+        let m = currentMonth
+        let days = Calendar.current.dateComponents([.day], from: m.start, to: m.end).day ?? 30
+        return PotLevel(limit: pot.limit, spent: spent(pot.category), dayFraction: dayFraction, daysLeft: m.daysLeft(from: today), monthDays: days)
+    }
+
+    /// Anteil des Monats, der mit heute vergangen ist (0…1), für die Warnung „schneller als der Monat“.
     var dayFraction: Double {
         let m = currentMonth
         let total = Calendar.current.dateComponents([.day], from: m.start, to: m.end).day ?? 30

@@ -256,10 +256,10 @@ struct RootView: View {
 
     private func openStatement(_ result: Result<URL, Error>) {
         guard case .success(let url) = result else { return }
-        let entries = store.entries, fixed = store.fixed, currency = store.currency
+        let entries = store.entries, fixed = store.fixed, currency = store.currency, startDay = store.monthStartDay
         Task { @MainActor in
             do {
-                let draft = try await StatementDraft.load(url, entries: entries, fixed: fixed, currency: currency)
+                let draft = try await StatementDraft.load(url, entries: entries, fixed: fixed, currency: currency, monthStartDay: startDay)
                 cover = .statement(draft)
             } catch {
                 message = Message(title: T("statement.error.title"), text: StatementDraft.text(for: error))

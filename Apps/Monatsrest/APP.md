@@ -20,10 +20,22 @@ Leitbild: Finanzguru (Übersicht, Verträge, Budgets), Hand-Eingabe wie bei Mone
 | Daten | Verlässt das iPhone? |
 | --- | --- |
 | Buchungen, Töpfe, Fixkosten, Verträge, Notizen | nein |
-| Kassenbon-Foto | ja, nur wenn der Nutzer „Bon fotografieren“ wählt: an unseren Proxy zur KI-Auswertung, dort wird nichts gespeichert. Nach dem Buchen liegt es bei der Buchung in der App (nur auf dem iPhone) |
+| Kassenbon-Foto | ja, nur wenn der Nutzer „Bon fotografieren“ wählt: über unseren Proxy an den KI-Dienst, dazu Sprache, Land, Währung und eine zufällige Kennung. Der Proxy speichert nichts; der KI-Dienst kann Anfragen kurz vorhalten. Nach dem Buchen liegt es bei der Buchung in der App (nur auf dem iPhone) |
 | Kontoauszug-Datei | nein, sie wird auf dem iPhone gelesen und nicht aufgehoben |
 | Bankdaten | nie (keine Bankanbindung) |
 | Tabelle (CSV) und Sicherung | nur, wenn der Nutzer selbst teilt |
+
+## Kontoauszug: gelesene Formate (Stand 24.12.2026)
+CAMT.053/.052 (XML) ist die Empfehlung in allen Sprachen. CSV wird über die Überschriften erkannt, nur belegte Namen stehen in `StatementImport.swift`:
+- Deutschland/Österreich: Sparkasse, ING, DKB, N26 (Testdateien der ersten Runde).
+- Niederlande: ING („Datum“ als JJJJMMTT, „Af Bij“), Rabobank („Naam tegenpartij“, „Omschrijving-1“), Knab („CreditDebet“): bank2ynab/bank2ynab, `bank2ynab.conf`; codebyarne/huismus `ing_csv.py`; gjagils/checkthepockets `rabobank.py`.
+- Frankreich: Crédit Agricole („Débit euros“/„Crédit euros“), BNP Paribas, Société Générale, BoursoBank: carbure-org/Carbure `credit-agricole.php`; kledghq/kledg `presets.ts`; azerpas/bourso-api `transaction.rs`.
+- Italien: Intesa Sanpaolo („Data contabile“, „Accrediti“, „Addebiti“), Fineco („Entrate“, „Uscite“): BananaAccounting/Italia.
+- Spanien: „Fecha (de) operación“, „Concepto“, „Importe“; BBVA „Cargo“/„Abono“: rpadafo/spain2actual, openaccountants/openaccountants. Viele spanische Banken liefern nur Excel: dort CAMT.053 oder Tippen.
+- Portugal: Caixa Geral de Depósitos („Data mov.“, „Descrição“, „Débito“, „Crédito“): nunomcpereira/SolventAI `cgdCsv.ts`.
+- Polen: mBank („#Data operacji“, „#Kwota“), PKO BP („Nazwa odbiorcy:“ in Spalten ohne Namen), Alior: bank2ynab; leolabs/you-need-a-parser; micode-ai/ai-budget-assistant `pko.parser.ts`.
+Die Quellen sind offene Programme, die genau diese Dateien lesen, keine Unterlagen der Banken; echte Dateien hat die App noch nicht gesehen.
+Zweifel (anderer Betrag als geplant, gleicher Tag und Betrag aus einer anderen Datei) stehen ohne Haken und mit Frage oben.
 
 ## Offen
 - Zeile in `docs/VARIANTEN.md` und Eintrag in `scripts/aktive_apps.txt` (Steuerung).
@@ -31,7 +43,7 @@ Leitbild: Finanzguru (Übersicht, Verträge, Budgets), Hand-Eingabe wie bei Mone
 
 ## Bau (14.12.2026, erster Stand)
 - Eigene Menüleiste Monat · Buchungen · ＋ · Töpfe · Fix, Profil oben rechts; Stil zentral in `Sources/Views/MRStyle.swift` (seit 23.12. nur noch „Tagspur“, dazu hell/dunkel im Profil). Markenzeichen: die Monatsrampe (`RampView.swift`).
-- Bon: `ScanFlowView` des Kerns (Zustimmung, Kamera, Rezept `receipt`, Demo-Bon `Resources/DemoReceipt.json`); gebucht wird nur mit „Stimmt“.
+- Bon: `ScanFlowView` des Kerns (Zustimmung, Kamera, Rezept `receipt`, Demo-Bon `Resources/DemoReceipt.json`); gebucht wird nur mit dem Knopf „… buchen“.
 - Texte: `python3 werkzeuge/texte.py` erzeugt alle 8 Sprachen. App-Symbol: `werkzeuge/symbol.py`.
 
 ## Wünsche an den Kern

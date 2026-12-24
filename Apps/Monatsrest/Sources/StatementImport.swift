@@ -14,6 +14,8 @@ struct StatementRow: Equatable, Sendable {
 enum StatementReader {
     enum Failure: Error, Equatable {
         case tooLarge, pdf, zip, noTable, empty
+        /// Die Datei bricht mittendrin ab: lieber nichts als ein halber Auszug.
+        case cut
     }
 
     static let maximumBytes = 20_000_000
@@ -27,7 +29,7 @@ enum StatementReader {
         let head = text.prefix(4000)
         let rows: [StatementRow]
         if head.contains("<") && (head.contains("BkToCstmr") || head.contains("camt.05")) {
-            rows = CamtReader(calendar: calendar).read(raw)
+            rows = try CamtReader(calendar: calendar).read(raw)
         } else {
             rows = try table(text, calendar: calendar)
         }
@@ -38,7 +40,11 @@ enum StatementReader {
     /// UTF-8, UTF-16 mit Kennung oder die alte Windows-Kodierung vieler Banken.
     static func decode(_ raw: Data) -> String {
         if raw.starts(with: [0xFF, 0xFE]) || raw.starts(with: [0xFE, 0xFF]) { return String(data: raw, encoding: .utf16) ?? "" }
-        let text = String(data: raw, encoding: .utf8) ?? String(data: raw, encoding: .windowsCP1252) ?? String(data: raw, encoding: .isoLatin1) ?? ""
+        var text = String(data: raw, encoding: .utf8) ?? String(data: raw, encoding: .windowsCP1252) ?? String(data: raw, encoding: .isoLatin1) ?? ""
+        // Polnische Banken nutzen die mitteleuropäische Windows-Kodierung; erkennbar an ihren Überschriften ohne Sonderzeichen.
+        if text.contains("Data operacji") || text.contains("Data transakcji"), String(data: raw, encoding: .utf8) == nil {
+            text = String(data: raw, encoding: .windowsCP1250) ?? text
+        }
         return text.hasPrefix("\u{FEFF}") ? String(text.dropFirst()) : text
     }
 
@@ -55,6 +61,8 @@ enum StatementReader {
         var kind: Int?
         var currency: Int?
         var status: Int?
+        /// Eigene Spalte für die Richtung („Af“/„Bij“); der Betrag steht dann ohne Vorzeichen da.
+        var direction: Int?
     }
 
     static func table(_ text: String, calendar: Calendar = .current) throws -> [StatementRow] {
@@ -112,6 +120,7 @@ enum StatementReader {
     private static func plain(_ title: String) -> String {
         title.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
             .lowercased()
+            .replacingOccurrences(of: "ł", with: "l").replacingOccurrences(of: "’", with: "'").replacingOccurrences(of: "#", with: "")
             .replacingOccurrences(of: "ae", with: "a").replacingOccurrences(of: "ue", with: "u").replacingOccurrences(of: "oe", with: "o")
     }
 
@@ -128,24 +137,33 @@ enum StatementReader {
             return nil
         }
         guard titles.count >= 3 else { return nil }
-        let dayColumn = find(["buchungstag", "buchungsdatum", "booking date", "completed date", "buchung", "datum", "date", "fecha", "data", "transaction date"])
+        // Nur Überschriften, die für echte Bankdateien belegt sind (Quellen: APP.md, Abschnitt „Kontoauszug“).
+        let dayColumn = find(["buchungstag", "buchungsdatum", "booking date", "completed date", "buchung", "data operacji", "data transakcji",
+                              "data operazione", "data contabile", "data mov.", "fecha de operacion", "fecha operacion", "date operation",
+                              "date de l'operation", "dateop", "transactiedatum", "datum", "date", "fecha", "data", "transaction date"])
         guard let day = dayColumn else { return nil }
-        let amount = find(["betrag", "umsatz in", "umsatz", "amount", "montant", "importe", "importo", "valor", "bedrag", "kwota"])
-        let debit = find(["soll", "belastung", "debit", "lastschrift"])
-        let credit = find(["haben", "gutschrift", "credit"])
+        let amount = find(["betrag", "umsatz in", "umsatz", "kwota w walucie rachunku", "amount", "montant", "importe", "importo", "valor", "bedrag", "kwota"])
+        let debit = find(["soll", "belastung", "debit", "lastschrift", "addebiti", "uscite", "dare", "cargo"])
+        let credit = find(["haben", "gutschrift", "credit", "accrediti", "entrate", "avere", "abono"])
         guard amount != nil || (debit != nil && credit != nil) else { return nil }
         return Columns(
             date: day,
             amount: amount,
             debit: amount == nil ? debit : nil,
             credit: amount == nil ? credit : nil,
-            payer: find(["zahlungspflichtige"]),
+            payer: find(["zahlungspflichtige", "nazwa nadawcy"]),
             payee: find(["begunstigter/zahlungspflichtiger", "name zahlungsbeteiligter", "auftraggeber/empfanger", "zahlungsempfanger", "begunstigter",
-                         "auftraggeber / begunstigter", "empfanger", "partner name", "payee", "name", "description"]),
-            purpose: find(["verwendungszweck", "payment reference", "reference", "purpose", "beschreibung", "buchungstext", "description"]),
-            kind: find(["buchungstext", "vorgang"]),
-            currency: find(["wahrung", "currency", "devise"]),
-            status: find(["status", "info", "state"])
+                         "auftraggeber / begunstigter", "empfanger", "partner name", "payee", "naam tegenpartij", "naam / omschrijving",
+                         "tegenrekeninghouder", "nadawca/odbiorca", "nazwa odbiorcy", "nombre comercio", "libelle simplifie", "libelle operation",
+                         "libelle", "concepto", "descripcion", "descrizione completa", "descrizione_completa", "descrizione", "descricao",
+                         "descritivo", "name", "description", "label", "opis operacji"]),
+            purpose: find(["verwendungszweck", "payment reference", "mededelingen", "omschrijving-1", "omschrijving", "tytul", "szczegoly transakcji",
+                           "opis transakcji", "detail de l'ecriture", "informations complementaires", "libelle operation", "reference", "purpose",
+                           "beschreibung", "buchungstext", "description"]),
+            kind: find(["buchungstext", "vorgang", "typ transakcji", "opis operacji"]),
+            currency: find(["waluta rachunku", "wahrung", "currency", "devise", "divisa", "munt", "waluta", "valutacode"]),
+            status: find(["status", "info", "state"]),
+            direction: find(["af bij", "creditdebet"])
         )
     }
 
@@ -163,7 +181,7 @@ enum StatementReader {
             if status.contains("vorgemerkt") || status.contains("pending") || status.contains("reverted") { continue }
             var found: Decimal?
             if let i = c.amount {
-                found = signed(field(line, i))
+                found = signed(field(line, i)).map { directed($0, field(line, c.direction)) }
             } else if let debit = signed(field(line, c.debit)), debit != 0 {
                 found = -abs(debit)
             } else if let credit = signed(field(line, c.credit)) {
@@ -178,10 +196,33 @@ enum StatementReader {
             }
             var purpose = field(line, c.purpose)
             if purpose == name { purpose = "" }
+            if name.isEmpty, let labelled = labelledName(line) { name = labelled }
             if name.isEmpty { name = field(line, c.kind) }
             out.append(StatementRow(date: day, amount: value, name: name, purpose: purpose, currency: field(line, c.currency).uppercased()))
         }
         return out
+    }
+
+    /// Niederlande: „Af“ und „D“ gehen ab, „Bij“ und „C“ kommen dazu.
+    private static func directed(_ amount: Decimal, _ direction: String) -> Decimal {
+        switch direction.lowercased().first {
+        case "a", "d": return -abs(amount)
+        case "b", "c": return abs(amount)
+        default: return amount
+        }
+    }
+
+    /// PKO schreibt Laden und Gegenseite als „Bezeichnung: Wert“ in Spalten ohne Überschrift.
+    private static func labelledName(_ line: [String]) -> String? {
+        for label in ["Adres:", "Nazwa odbiorcy:", "Nazwa nadawcy:"] {
+            guard let cell = line.first(where: { $0.contains(label) }), let range = cell.range(of: label) else { continue }
+            var value = String(cell[range.upperBound...])
+            for stop in ["Miasto:", "Kraj:"] {
+                if let end = value.range(of: stop) { value = String(value[..<end.lowerBound]) }
+            }
+            if !value.trimmed.isEmpty { return value.trimmed }
+        }
+        return nil
     }
 
     /// Betrag mit Vorzeichen: „-1.234,56 €“, „12.50-“, „+3,00“, „(4.00)“.
@@ -197,6 +238,8 @@ enum StatementReader {
 
     private static func parts(_ text: String) -> [Int]? {
         let day = text.split(whereSeparator: { $0 == " " || $0 == "T" }).first.map(String.init) ?? text
+        // JJJJMMTT ohne Trennzeichen (ING Niederlande).
+        if day.count == 8, let all = Int(day), day.allSatisfy(\.isNumber) { return [all / 10_000, all / 100 % 100, all % 100] }
         let numbers = day.split(whereSeparator: { ".-/".contains($0) }).map(String.init)
         guard numbers.count == 3 else { return nil }
         let values = numbers.compactMap { Int($0) }
@@ -253,12 +296,12 @@ final class CamtReader: NSObject, XMLParserDelegate {
 
     init(calendar: Calendar) { self.calendar = calendar }
 
-    func read(_ raw: Data) -> [StatementRow] {
+    func read(_ raw: Data) throws -> [StatementRow] {
         let parser = XMLParser(data: raw)
         parser.shouldProcessNamespaces = true
         parser.shouldResolveExternalEntities = false
         parser.delegate = self
-        parser.parse()
+        guard parser.parse() else { throw StatementReader.Failure.cut }
         return rows
     }
 
@@ -314,21 +357,49 @@ struct StatementSuggestion: Identifiable, Equatable, Sendable {
         case new
         /// Aus einem früheren Auszug schon übernommen.
         case imported
-        /// Von Hand oder per Bon schon gebucht (gleicher Betrag, höchstens vier Tage auseinander).
+        /// Von Hand, per Bon oder unter „Fix“ schon gebucht: gleicher Betrag, wenige Tage auseinander.
         case booked(String)
         /// Passt zu Fixkosten oder zum Gehalt: wird als bezahlt gebucht und zählt nicht doppelt.
         case fixed(id: UUID, due: Date, name: String)
+        /// Gleicher Tag und Betrag wie eine Zeile aus einer anderen Datei, aber anderer Text: vielleicht dieselbe Zahlung.
+        case maybe
+        /// Könnte zum Gehalt oder zu Fixkosten gehören, der Betrag weicht aber ab: Der Nutzer entscheidet.
+        case ask(Question)
         /// Andere Währung als die App.
         case currency(String)
     }
 
+    struct Question: Equatable, Sendable {
+        let cost: UUID
+        let due: Date
+        let name: String
+        let isIncome: Bool
+        /// Termin ist schon von Hand abgehakt.
+        let isPaid: Bool
+    }
+
     let id: String
     let row: StatementRow
-    let match: Match
+    var match: Match
     var category: Category
     var isOn: Bool
 
     var isIncome: Bool { row.amount > 0 }
+
+    /// Antwort auf `ask`: gehört dazu (ersetzt den geplanten Betrag) oder kommt extra dazu.
+    mutating func answer(belongs: Bool) {
+        guard case .ask(let q) = match else { return }
+        if !belongs {
+            match = .new
+            isOn = true
+        } else if q.isPaid {
+            match = .booked(q.name)
+            isOn = false
+        } else {
+            match = .fixed(id: q.cost, due: q.due, name: q.name)
+            isOn = true
+        }
+    }
 
     /// Buchung, die daraus wird.
     var entry: Entry {
@@ -346,43 +417,175 @@ struct StatementSuggestion: Identifiable, Equatable, Sendable {
     }
 }
 
-/// Gleicht einen Auszug mit den vorhandenen Buchungen ab.
-enum StatementMatcher {
-    static func suggestions(_ rows: [StatementRow], entries: [Entry], fixed: [FixedCost], currency: String,
-                            calendar: Calendar = .current) -> [StatementSuggestion] {
-        let known = Set(entries.compactMap(\.bankKey))
-        var free = entries.filter { $0.bankKey == nil && $0.fixedID == nil }
-        let book = FixedBook(entries: entries, fixed: fixed, calendar: calendar)
-        var claimed: Set<String> = []
-        var seen: [String: Int] = [:]
-        var out: [StatementSuggestion] = []
-        for row in rows.sorted(by: { $0.date > $1.date }) {
-            let base = fingerprint(row, calendar: calendar)
-            let count = (seen[base] ?? 0) + 1
-            seen[base] = count
-            let key = base + "#\(count)"
-            var category = Self.category(for: row, entries: entries)
-            var match = StatementSuggestion.Match.new
-            if !row.currency.isEmpty, row.currency.count == 3, row.currency != currency {
-                match = .currency(row.currency)
-            } else if known.contains(key) {
-                match = .imported
-            } else if let i = free.firstIndex(where: { isSame($0, row, calendar: calendar) }) {
-                let e = free.remove(at: i)
-                match = .booked(e.merchant.isEmpty ? e.category.title : e.merchant)
-            } else if let hit = fixedMatch(row, fixed: fixed, book: book, claimed: claimed, calendar: calendar) {
-                claimed.insert(claim(hit.cost, hit.due, calendar))
-                match = .fixed(id: hit.cost.id, due: hit.due, name: hit.cost.name)
-                category = hit.cost.category
-            }
-            let on: Bool
-            switch match {
-            case .new, .fixed: on = true
-            case .imported, .booked, .currency: on = false
-            }
-            out.append(StatementSuggestion(id: key, row: row, match: match, category: category, isOn: on))
+/// Ordnet Umsätze den Terminen von Fixkosten und Gehalt zu, jeden Termin höchstens einmal.
+struct FixedPlan {
+    private struct Slot {
+        let cost: FixedCost
+        let due: Date
+        /// Von Hand abgehakter Betrag; `nil` = noch offen.
+        let paid: Decimal?
+    }
+
+    private let slots: [Slot]
+    /// Je Umsatz der sicher zugeordnete Termin.
+    private var sure: [Int?]
+    private var questions: [Int: Int] = [:]
+
+    init(rows: [StatementRow], entries: [Entry], fixed: [FixedCost], monthStartDay: Int, calendar: Calendar) {
+        let days = rows.map { calendar.startOfDay(for: $0.date) }
+        sure = Array(repeating: nil, count: rows.count)
+        guard let first = days.min(), let last = days.max(),
+              let from = calendar.date(byAdding: .day, value: -40, to: first), let to = calendar.date(byAdding: .day, value: 40, to: last) else {
+            slots = []
+            return
         }
-        return out
+        let book = FixedBook(entries: entries, fixed: fixed, calendar: calendar)
+        var found: [Slot] = []
+        for cost in fixed {
+            for due in cost.dues(from: from, to: to, calendar: calendar) {
+                let entry = book.entry(for: cost, due: due)
+                // Schon aus einem Auszug bezahlt: Der Termin ist vergeben.
+                if entry?.bankKey != nil { continue }
+                found.append(Slot(cost: cost, due: calendar.startOfDay(for: due), paid: entry?.amount))
+            }
+        }
+        slots = found
+
+        func gap(_ slot: Slot, _ i: Int) -> Int { abs(calendar.dateComponents([.day], from: slot.due, to: days[i]).day ?? 99) }
+        // Das Gehalt gehört in seinen Abrechnungsmonat, egal an welchem Tag es kommt; Abbuchungen liegen nah am Termin.
+        func inReach(_ slot: Slot, _ i: Int) -> Bool {
+            if gap(slot, i) <= 6 { return true }
+            return slot.cost.isIncome && BudgetMonth(containing: days[i], startDay: monthStartDay, calendar: calendar).contains(slot.due)
+        }
+        func sameMonth(_ slot: Slot, _ i: Int) -> Bool {
+            BudgetMonth(containing: days[i], startDay: monthStartDay, calendar: calendar).contains(slot.due)
+        }
+        func fits(_ slot: Slot, _ i: Int) -> Bool {
+            guard slot.cost.isIncome == (rows[i].amount > 0), inReach(slot, i) else { return false }
+            let paid = abs(rows[i].amount)
+            if slot.cost.isIncome { return Self.isClose(paid, slot.paid ?? slot.cost.amount) }
+            return paid == slot.cost.amount || paid == slot.paid
+        }
+        // Größte mögliche Zuordnung: Eine Zahlung weicht auf den Nachbartermin aus, wenn dadurch beide einen haben.
+        let order = rows.indices.sorted { days[$0] < days[$1] }
+        /// Erst der eigene Monat, darin der nächste Termin.
+        func rank(_ s: Int, _ i: Int) -> Int { gap(found[s], i) + (sameMonth(found[s], i) ? 0 : 1000) }
+        let choices: [[Int]] = rows.indices.map { i -> [Int] in
+            let possible = found.indices.filter { fits(found[$0], i) }
+            return possible.sorted { rank($0, i) < rank($1, i) }
+        }
+        var owner: [Int: Int] = [:]
+        func place(_ i: Int, _ tried: inout Set<Int>) -> Bool {
+            for s in choices[i] where !tried.contains(s) {
+                tried.insert(s)
+                if let other = owner[s] {
+                    if !place(other, &tried) { continue }
+                }
+                owner[s] = i
+                return true
+            }
+            return false
+        }
+        for i in order {
+            var tried: Set<Int> = []
+            _ = place(i, &tried)
+        }
+        for (s, i) in owner { sure[i] = s }
+
+        // Was dann noch in Frage kommt, aber im Betrag abweicht, wird gefragt. Jeder Termin nur einmal.
+        var asked = Set(owner.keys)
+        for i in order where sure[i] == nil {
+            let paid = abs(rows[i].amount)
+            let text = StatementMatcher.simple(rows[i].name + rows[i].purpose)
+            let guess = StatementMatcher.category(for: rows[i], entries: [])
+            let candidates = found.indices.filter { s in
+                let slot = found[s]
+                guard !asked.contains(s), slot.cost.isIncome == (rows[i].amount > 0), inReach(slot, i) else { return false }
+                // Weihnachtsgeld, neuer Lohn, halber Monat: alles ab der Hälfte des geplanten Gehalts.
+                if slot.cost.isIncome { return paid * 2 >= slot.cost.amount }
+                let name = StatementMatcher.simple(slot.cost.name)
+                let related = (guess != .other && guess == slot.cost.category) || (name.count >= 4 && text.contains(name))
+                return related && Self.isClose(paid, slot.paid ?? slot.cost.amount)
+            }
+            guard let s = candidates.min(by: { gap(found[$0], i) < gap(found[$1], i) }) else { continue }
+            asked.insert(s)
+            questions[i] = s
+        }
+    }
+
+    /// Höchstens 15 % auseinander.
+    private static func isClose(_ a: Decimal, _ b: Decimal) -> Bool { abs(a - b) * 100 <= b * 15 }
+
+    func match(_ i: Int) -> StatementSuggestion.Match {
+        if let s = sure[i] {
+            let slot = slots[s]
+            return slot.paid == nil ? .fixed(id: slot.cost.id, due: slot.due, name: slot.cost.name) : .booked(slot.cost.name)
+        }
+        guard let s = questions[i] else { return .new }
+        let slot = slots[s]
+        return .ask(StatementSuggestion.Question(cost: slot.cost.id, due: slot.due, name: slot.cost.name, isIncome: slot.cost.isIncome,
+                                                 isPaid: slot.paid != nil))
+    }
+}
+
+/// Gleicht einen Auszug mit den vorhandenen Buchungen ab. Regel: Im Zweifel ohne Haken und mit Frage, nie still doppelt.
+enum StatementMatcher {
+    static func suggestions(_ rows: [StatementRow], entries: [Entry], fixed: [FixedCost], currency: String, monthStartDay: Int = 1,
+                            calendar: Calendar = .current) -> [StatementSuggestion] {
+        let sorted = rows.sorted { $0.date > $1.date }
+        var seen: [String: Int] = [:]
+        let keys = sorted.map { row -> String in
+            let base = fingerprint(row, calendar: calendar)
+            seen[base, default: 0] += 1
+            return base + "#\(seen[base] ?? 1)"
+        }
+        let known = Set(entries.compactMap(\.bankKey))
+        let inFile = Set(keys)
+        var free = entries.filter { $0.bankKey == nil && $0.fixedID == nil }
+        // Früher übernommene Zeilen, die in dieser Datei nicht wortgleich stehen (z. B. erst CSV, dann CAMT).
+        var earlier = entries.compactMap(\.bankKey).filter { !inFile.contains($0) }.map(dayAndAmount)
+
+        // Zuerst alles, was feststeht; der Rest wird mit Fixkosten und Gehalt verglichen.
+        var matches = [StatementSuggestion.Match?](repeating: nil, count: sorted.count)
+        for (i, row) in sorted.enumerated() {
+            if !row.currency.isEmpty, row.currency.count == 3, row.currency != currency {
+                matches[i] = .currency(row.currency)
+            } else if known.contains(keys[i]) {
+                matches[i] = .imported
+            } else if let k = free.firstIndex(where: { isSame($0, row, calendar: calendar) }) {
+                let e = free.remove(at: k)
+                matches[i] = .booked(e.merchant.isEmpty ? e.category.title : e.merchant)
+            }
+        }
+        for i in sorted.indices where matches[i] == nil {
+            if let k = earlier.firstIndex(of: dayAndAmount(keys[i])) {
+                earlier.remove(at: k)
+                matches[i] = .maybe
+            }
+        }
+        let open = sorted.indices.filter { matches[$0] == nil }
+        let plan = FixedPlan(rows: open.map { sorted[$0] }, entries: entries, fixed: fixed, monthStartDay: monthStartDay, calendar: calendar)
+        for (n, i) in open.enumerated() { matches[i] = plan.match(n) }
+
+        return sorted.indices.map { i in
+            let row = sorted[i]
+            let match = matches[i] ?? .new
+            var category = Self.category(for: row, entries: entries)
+            var on = false
+            switch match {
+            case .new: on = true
+            case .fixed(let id, _, _):
+                on = true
+                category = fixed.first { $0.id == id }?.category ?? category
+            case .imported, .booked, .currency, .maybe, .ask: break
+            }
+            return StatementSuggestion(id: keys[i], row: row, match: match, category: category, isOn: on)
+        }
+    }
+
+    /// „2026-12-18|-23.4“ aus einem Fingerabdruck.
+    private static func dayAndAmount(_ key: String) -> String {
+        key.split(separator: "|", omittingEmptySubsequences: false).prefix(2).joined(separator: "|")
     }
 
     /// Tag, Betrag, Name und Zweck ohne Leerzeichen und Satzzeichen.
@@ -392,7 +595,7 @@ enum StatementMatcher {
         return "\(c.year ?? 0)-\(c.month ?? 0)-\(c.day ?? 0)|\(row.amount)|\(text.prefix(80))"
     }
 
-    private static func simple(_ text: String) -> String {
+    static func simple(_ text: String) -> String {
         String(text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
             .lowercased().filter { $0.isLetter || $0.isNumber })
     }
@@ -403,29 +606,6 @@ enum StatementMatcher {
         let to = calendar.startOfDay(for: row.date)
         // Die Karte bucht am Tag des Einkaufs oder wenige Tage danach, nie davor.
         return (0...4).contains(calendar.dateComponents([.day], from: from, to: to).day ?? 99)
-    }
-
-    private static func claim(_ cost: FixedCost, _ due: Date, _ calendar: Calendar) -> String {
-        "\(cost.id)|\(calendar.startOfDay(for: due).timeIntervalSince1970)"
-    }
-
-    /// Ausgaben müssen auf den Cent stimmen, das Gehalt darf 15 % abweichen; der Termin liegt höchstens sechs Tage daneben.
-    private static func fixedMatch(_ row: StatementRow, fixed: [FixedCost], book: FixedBook, claimed: Set<String>,
-                                   calendar: Calendar) -> (cost: FixedCost, due: Date)? {
-        guard let from = calendar.date(byAdding: .day, value: -6, to: calendar.startOfDay(for: row.date)),
-              let to = calendar.date(byAdding: .day, value: 7, to: calendar.startOfDay(for: row.date)) else { return nil }
-        var best: (cost: FixedCost, due: Date, gap: TimeInterval)?
-        for cost in fixed where cost.isIncome == (row.amount > 0) {
-            let paid = abs(row.amount)
-            let fits = cost.isIncome ? abs(paid - cost.amount) <= cost.amount * Decimal(string: "0.15")! : paid == cost.amount
-            guard fits else { continue }
-            for due in cost.dues(from: from, to: to, calendar: calendar) {
-                guard book.entry(for: cost, due: due) == nil, !claimed.contains(claim(cost, due, calendar)) else { continue }
-                let gap = abs(due.timeIntervalSince(row.date))
-                if best == nil || gap < (best?.gap ?? gap) { best = (cost: cost, due: due, gap: gap) }
-            }
-        }
-        return best.map { (cost: $0.cost, due: $0.due) }
     }
 
     /// Gleicher Name wie früher → gleiche Kategorie; sonst bekannte Wörter; sonst „Sonstiges“.

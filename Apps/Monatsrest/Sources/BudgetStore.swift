@@ -180,7 +180,8 @@ final class BudgetStore {
 
     /// Termin geändert: Schon bezahlte Monate bleiben ihrer Fälligkeit zugeordnet.
     private func rebook(from old: FixedCost, to new: FixedCost) {
-        guard old.rhythm == new.rhythm, !Calendar.current.isDate(old.firstDue, inSameDayAs: new.firstDue) else { return }
+        guard old.rhythm == new.rhythm,
+              old.dueDay != new.dueDay || !Calendar.current.isDate(old.firstDue, inSameDayAs: new.firstDue) else { return }
         for i in data.entries.indices where data.entries[i].fixedID == old.id {
             let day = data.entries[i].fixedDue ?? data.entries[i].date
             if let step = old.step(of: day), let due = new.due(step) { data.entries[i].fixedDue = due }

@@ -6,7 +6,7 @@ struct EntryEditView: View {
     @Environment(BudgetStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var entry: Entry
-    @State private var amountText: String
+    @State private var amount: AmountInput
     @State private var pickingDate = false
     @State private var showPhoto = false
     private let original: Entry
@@ -16,13 +16,13 @@ struct EntryEditView: View {
 
     init(entry: Entry, onDelete: @escaping (Entry) -> Void = { _ in }, onSave: ((Entry) -> Void)? = nil) {
         _entry = State(initialValue: entry)
-        _amountText = State(initialValue: entry.amount > 0 ? entry.amount.plain : "")
+        _amount = State(initialValue: AmountInput(entry.amount))
         original = entry
         self.onDelete = onDelete
         self.onSave = onSave
     }
 
-    private var parsed: Decimal? { Decimal.parse(amountText) }
+    private var parsed: Decimal? { amount.value }
     private var isDraft: Bool { onSave != nil }
 
     var body: some View {
@@ -35,7 +35,7 @@ struct EntryEditView: View {
             MRRow {
                 Text(T("edit.amount")).mr(.bodyLarge).foregroundStyle(MR.ink)
             } value: {
-                MRAmountField(label: T("edit.amount"), text: $amountText, currency: store.currency)
+                MRAmountField(label: T("edit.amount"), text: $amount.text, currency: store.currency)
             }
             MRRule()
             Menu {

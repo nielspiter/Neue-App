@@ -134,6 +134,9 @@ enum MRType: Sendable {
     /// Achse, kleine Hinweise (11 pt).
     case caption
     case captionStrong
+    /// Tage unter der Rampe (12 pt).
+    case axis
+    case axisStrong
     /// Beträge in Zeilen (gleich breite Ziffern).
     case money
     case moneySmall
@@ -184,6 +187,7 @@ enum MRType: Sendable {
         case .pill: return 14
         case .note, .noteStrong: return 13
         case .caption, .captionStrong: return 11
+        case .axis, .axisStrong: return 12
         case .money: return 15
         case .moneySmall: return 13
         case .value, .moneyStrong: return 17
@@ -206,7 +210,7 @@ enum MRType: Sendable {
         case .titleSmall, .button, .value, .moneyStrong, .bodyLarge: return .headline
         case .dayHead, .body, .bodyStrong, .bodyBold, .money, .pill: return .subheadline
         case .section, .field, .note, .noteStrong, .moneySmall: return .footnote
-        case .caption, .captionStrong, .tab: return .caption2
+        case .caption, .captionStrong, .axis, .axisStrong, .tab: return .caption2
         }
     }
 
@@ -215,8 +219,8 @@ enum MRType: Sendable {
         switch self {
         case .big, .hero, .figure, .sentence, .unit, .unitLarge, .headline: return light
         case .titleSmall, .dayHead, .section, .sectionHead, .field, .bodyStrong, .pill, .tab, .button, .moneyStrong, .sentenceStrong: return .medium
-        case .bodyBold, .noteStrong, .captionStrong, .perDay: return .semibold
-        case .title, .body, .bodyLarge, .note, .caption, .money, .moneySmall, .value, .moneyLarge, .digit, .potAmount: return .regular
+        case .bodyBold, .noteStrong, .captionStrong, .axisStrong, .perDay: return .semibold
+        case .title, .body, .bodyLarge, .note, .caption, .axis, .money, .moneySmall, .value, .moneyLarge, .digit, .potAmount: return .regular
         }
     }
 
@@ -478,6 +482,36 @@ struct MRField: View {
     }
 }
 
+/// Seitentitel. Wächst mit der Schrift bis 44 pt und wird nur so klein, dass das längste Wort in eine Zeile passt:
+/// „Kontoauszug“ bricht nie mitten im Wort.
+struct MRTitle: View {
+    let text: String
+    @ScaledMetric(relativeTo: .title) private var wanted: CGFloat = 30
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        let size = Self.size(text, wanted: wanted, width: UIScreen.main.bounds.width - 48)
+        Text(text)
+            .font(Font.custom(Self.fontName, fixedSize: size))
+            .tracking(size * -0.02)
+            .foregroundStyle(MR.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    static let fontName = "Manrope-Regular"
+
+    /// Größte Schrift bis 44 pt, bei der jedes Wort in `width` passt.
+    static func size(_ text: String, wanted: CGFloat, width: CGFloat) -> CGFloat {
+        let size = min(wanted, 44)
+        let font = UIFont(name: fontName, size: size) ?? UIFont.systemFont(ofSize: size)
+        let widest = text.split(whereSeparator: \.isWhitespace)
+            .map { (String($0) as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        return widest > width ? (size * width / widest).rounded(.down) : size
+    }
+}
+
 /// Knopf-Arten: Hauptknopf (Kapsel `btn`), Rahmen (Kapsel 1 pt `line`), rund (52 × 52 für ein Symbol).
 enum MRButtonKind {
     case primary
@@ -573,7 +607,7 @@ struct MRSegment<Value: Hashable>: View {
                 .lineLimit(1)
                 .foregroundStyle(active ? MR.ink : MR.sub)
                 .padding(.horizontal, 14)
-                .frame(minHeight: 40)
+                .frame(minHeight: 44)
                 .background {
                     if active {
                         Capsule(style: .continuous).fill(MR.bg).mrShadow()
@@ -679,6 +713,7 @@ extension MRSectionHead where Trailing == EmptyView {
 struct MRRow<Leading: View, Value: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     var minHeight: CGFloat = 60
+    var padding: CGFloat = 10
     @ViewBuilder var leading: Leading
     @ViewBuilder var value: Value
 
@@ -698,7 +733,7 @@ struct MRRow<Leading: View, Value: View>: View {
                 }
             }
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, padding)
         .frame(minHeight: minHeight)
         .contentShape(Rectangle())
     }
@@ -765,11 +800,7 @@ struct MRForm<Content: View>: View {
             .padding(.top, 14)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(title).mr(.title).foregroundStyle(MR.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                        // Lange Wörter wie „Handyvertrag“ sollen auch bei größter Schrift nicht mitten im Wort brechen.
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    MRTitle(title)
                         .padding(.top, 14)
                         .padding(.bottom, 18)
                     content

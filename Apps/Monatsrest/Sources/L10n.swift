@@ -69,6 +69,19 @@ extension Decimal {
         formatted(.number.precision(.fractionLength(2)).locale(MRLanguage.locale))
     }
 
+    /// So steht ein Betrag in einem Eingabefeld: ohne Tausenderzeichen und Währung („1234,50“, „780“).
+    func typed(_ locale: Locale = MRLanguage.locale) -> String {
+        let digits = cents == cents.rounded0 ? 0 : 2
+        return formatted(.number.grouping(.never).precision(.fractionLength(digits)).locale(locale))
+    }
+
+    private var rounded0: Decimal {
+        var value = self
+        var result = Decimal()
+        NSDecimalRound(&result, &value, 0, .plain)
+        return result
+    }
+
     /// Ganzzahl ohne Nachkommastellen („836“).
     var whole: String {
         formatted(.number.precision(.fractionLength(0)).locale(MRLanguage.locale))
