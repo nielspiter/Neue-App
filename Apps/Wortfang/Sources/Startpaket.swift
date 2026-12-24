@@ -27,7 +27,7 @@ struct Startpaket: Decodable {
     /// Gibt es ein Startpaket für diese Lernsprache?
     func hat(_ language: String) -> Bool { languages.contains(language) }
 
-    /// Szenen für eine Lernsprache; Übersetzungen in der Sprache der App (sonst Englisch).
+    /// Szenen für eine Lernsprache; Übersetzungen in der Erklärsprache (sonst Englisch).
     func szenen(lernsprache: String, muttersprache: String, now: Date) -> [SceneEntry] {
         guard hat(lernsprache) else { return [] }
         return scenes.map { scene in

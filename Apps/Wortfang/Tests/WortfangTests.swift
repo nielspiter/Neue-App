@@ -113,15 +113,18 @@ final class WortfangTests: XCTestCase {
     func testMerktreppeCountsWordsPerStep() {
         let boxes = [0, 0, 1, 4, 4, 4, 7, -1]
         let words = boxes.map { card("w\($0)", box: $0) }
-        XCTAssertEqual(Merktreppe.stufen(words), [3, 1, 0, 0, 4])
+        XCTAssertEqual(Merktreppe.stufen(words), [1, 0, 0, 3, 1], "Neue Wörter stehen noch vor der Treppe")
         XCTAssertEqual(Merktreppe.stufen([]), [0, 0, 0, 0, 0])
-        XCTAssertEqual(Merktreppe.stufen(words).reduce(0, +), words.count, "Jedes Wort liegt auf genau einer Stufe")
         XCTAssertEqual((0..<5).map { Merktreppe.tage(stufe: $0) }, [1, 3, 7, 14, 30])
         XCTAssertEqual(card("a", box: 7).stufe, 5)
-        XCTAssertEqual(card("a", box: 0).stufe, 1)
+        XCTAssertEqual(card("a", box: 0).stufe, 0)
         // Ein richtiges Wort steigt eine Stufe, ein falsches fällt eine zurück.
         let up = Wiederholung.richtig(card("b", box: 1), now: date(10), calendar: calendar)
-        XCTAssertEqual(Merktreppe.stufen([up]), [0, 0, 1, 0, 0])
+        XCTAssertEqual(Merktreppe.stufen([up]), [0, 1, 0, 0, 0])
+        // Die Stufe sagt, wie lange das Wort wirklich wartet.
+        XCTAssertEqual(up.due, calendar.startOfDay(for: date(13)))
+        XCTAssertFalse(up.sitzt)
+        XCTAssertTrue(card("c", box: 3).sitzt)
     }
 
     func testPlanPreviewTodayTomorrowWeek() {
@@ -204,7 +207,7 @@ final class WortfangTests: XCTestCase {
             now = word.due
         }
         XCTAssertEqual(gaps, [1, 3, 7, 14, 30, 30])
-        XCTAssertEqual(word.box, Wiederholung.letztesFach)
+        XCTAssertEqual(word.box, Wiederholung.hoechsteStufe)
     }
 
     func testMistakeOnlyShortensNeverBlocks() {
@@ -472,7 +475,12 @@ final class WortfangTests: XCTestCase {
         store.setAnlass(scene.id, "zuhause")
         let kaffee = try XCTUnwrap(store.sceneList(language: "it").first { $0.starterID == "cafe" }?.words.first)
         store.answer(kaffee.id, correct: true, now: date(2))
-        store.uebersetzeStartpaket(native: "en")
+        // Vom Nutzer geänderte Startwörter behalten ihre Übersetzung.
+        var tasse = try XCTUnwrap(store.words(language: "it").first { $0.starterID == "cafe.tasse" })
+        tasse.translation = "mein Becher"
+        tasse.confirmed = true
+        store.update(tasse)
+        store.uebersetzeStartpaket(native: { _ in "en" })
 
         let reloaded = WortSpeicher(folder: folder)
         let geprueft = try XCTUnwrap(reloaded.scene(containing: word.id)?.words.first)
@@ -482,6 +490,274 @@ final class WortfangTests: XCTestCase {
         let neu = try XCTUnwrap(reloaded.scene(containing: kaffee.id)?.words.first { $0.id == kaffee.id })
         XCTAssertEqual(neu.translation, "the coffee", "Neue Erklärsprache")
         XCTAssertEqual(neu.box, 1, "Lernstand bleibt")
+        XCTAssertEqual(reloaded.words(language: "it").first { $0.id == tasse.id }?.translation, "mein Becher")
+    }
+
+    // MARK: Wiederholungsplan, Tageswechsel, Zeitzonen (24.12.2026)
+
+    private func kalender(_ zone: String) -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: zone)!
+        return calendar
+    }
+
+    private func ordner() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString) }
+
+    func testExtraPracticeDoesNotMoveThePlan() {
+        let abend = date(10, 20)
+        var word = Wiederholung.richtig(card("treno"), now: abend, calendar: calendar)
+        let termin = word.due
+        for _ in 0..<5 { word = Wiederholung.richtig(word, now: abend, calendar: calendar) }
+        XCTAssertEqual(word.box, 1, "Noch eine Runde am selben Abend lässt das Wort nicht springen")
+        XCTAssertEqual(word.due, termin)
+        XCTAssertEqual(word.correct, 6)
+        word = Wiederholung.richtig(word, now: date(11, 0), calendar: calendar)
+        XCTAssertEqual(word.box, 2, "Am Termin zählt es")
+        // Ein Fehler holt auch ein lange geplantes Wort auf morgen.
+        let falsch = Wiederholung.falsch(word, now: date(11, 9), calendar: calendar)
+        XCTAssertEqual(falsch.dueDay, "2026-12-12")
+    }
+
+    func testDueDayStaysTheSameDayInAnotherTimeZone() throws {
+        let berlin = kalender("Europe/Berlin"), tokio = kalender("Asia/Tokyo"), newYork = kalender("America/New_York")
+        let word = Wiederholung.richtig(card("treno"), now: date(10, 22), calendar: berlin)
+        XCTAssertEqual(word.dueDay, "2026-12-11")
+        for ort in [tokio, newYork] {
+            let dort = Wiederholung.amOrt(word, calendar: ort)
+            XCTAssertEqual(dort.due, ort.startOfDay(for: try XCTUnwrap(Kalendertag.mittag("2026-12-11", calendar: ort))))
+            XCTAssertEqual(Kalendertag.text(dort.due, calendar: ort), "2026-12-11")
+        }
+        XCTAssertNil(Kalendertag.mittag("Unsinn"))
+    }
+
+    func testIntervalsAcrossDaylightSavingChange() throws {
+        // Umstellung am 28.3.2027: Der Tag hat 23 Stunden.
+        let vorher = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 3, day: 27, hour: 23, minute: 50)))
+        let word = Wiederholung.richtig(card("treno"), now: vorher, calendar: calendar)
+        XCTAssertEqual(word.dueDay, "2027-03-28")
+        let zweites = Wiederholung.richtig(word, now: word.due, calendar: calendar)
+        XCTAssertEqual(zweites.dueDay, "2027-03-31")
+        let tage = [26, 27, 28, 29].compactMap { calendar.date(from: DateComponents(year: 2027, month: 3, day: $0, hour: 12)) }
+        XCTAssertEqual(Serie.laenge(runden: tage, heute: tage[3], calendar: calendar), 4)
+    }
+
+    func testStreakAndWeekWithSundayAsFirstWeekday() {
+        var us = calendar
+        us.firstWeekday = 1
+        let runden = [date(14), date(15)]
+        XCTAssertEqual(Serie.woche(runden: runden, heute: date(16), calendar: us),
+                       [.geuebt, .geuebt, .heute, .kommt, .kommt, .kommt, .kommt], "Immer Montag bis Sonntag")
+        // Nach einer langen Pause beginnt die Serie neu und verbraucht keinen freien Tag vor der ersten Runde.
+        XCTAssertEqual(Serie.laenge(runden: [date(1), date(16)], heute: date(16), calendar: calendar), 1)
+        XCTAssertFalse(Serie.freierTagGenutzt(runden: [date(1), date(16)], heute: date(16), calendar: calendar))
+        XCTAssertTrue(Serie.freierTagGenutzt(runden: [date(14)], heute: date(16), calendar: calendar))
+    }
+
+    func testRoundStartedBeforeMidnightCountsForThatDay() {
+        let folder = ordner()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = WortSpeicher(folder: folder)
+        let beginn = Calendar.current.date(bySettingHour: 23, minute: 58, second: 0, of: date(10))!
+        let danach = beginn.addingTimeInterval(600)
+        store.finishRound(now: beginn)
+        XCTAssertEqual(store.roundsToday(now: beginn), 1)
+        XCTAssertEqual(store.roundsToday(now: danach), 0, "Der neue Tag hat noch keine Runde")
+        store.aktualisiere(now: danach)
+        XCTAssertEqual(store.tag, Kalendertag.text(danach), "Der Tageswechsel zeichnet die Ansichten neu")
+        XCTAssertEqual(WortSpeicher(folder: folder).rundenTage, store.rundenTage)
+    }
+
+    func testDailyGoalFollowsMinutes() {
+        XCTAssertEqual([5, 10, 15, 20].map { Tagesziel.runden(minuten: $0) }, [1, 2, 3, 4])
+        XCTAssertFalse(Tagesziel.erreicht(gemacht: 0, ziel: 1, offen: 0))
+        XCTAssertFalse(Tagesziel.erreicht(gemacht: 1, ziel: 2, offen: 5))
+        XCTAssertTrue(Tagesziel.erreicht(gemacht: 1, ziel: 2, offen: 0), "Nichts mehr fällig: fertig")
+        XCTAssertTrue(Tagesziel.erreicht(gemacht: 2, ziel: 2, offen: 40))
+    }
+
+    func testOwnPhotoWordsComeBeforeStarterWordsAndOnlyOnce() {
+        let now = date(10)
+        var start = (0..<20).map { card("a\($0)", due: date(5)) }
+        for i in start.indices { start[i].starterID = "x.\(i)" }
+        let eigen = card("zucca", due: date(10, 8))
+        var geuebt = card("mela", due: date(9))
+        geuebt.lastSeen = date(8)
+        let wahl = RundenPlan.auswahl(start + [eigen, card("zucca", due: date(10, 8)), geuebt], now: now)
+        XCTAssertEqual(wahl.prefix(3).map(\.lemma), ["mela", "zucca", "a0"], "Fällige, dann eigene neue, dann Startpaket")
+        XCTAssertEqual(wahl.filter { $0.lemma == "zucca" }.count, 1)
+    }
+
+    func testPairMistakeRatesNoWord() {
+        let vier = ["a", "b", "c", "d"].map { card($0) }
+        let paare = Uebung(art: .paare, ziel: vier[0], optionen: vier, loesung: [], kacheln: [], istWiederholung: false)
+        XCTAssertTrue(RundenPlan.gewertet(paare, korrekt: false).isEmpty)
+        XCTAssertEqual(RundenPlan.gewertet(paare, korrekt: true).count, 4)
+        let tippen = Uebung(art: .tippen, ziel: vier[1], optionen: [], loesung: [], kacheln: [], istWiederholung: false)
+        XCTAssertEqual(RundenPlan.gewertet(tippen, korrekt: false).map(\.id), [vier[1].id])
+    }
+
+    func testSameWordInTwoScenesSharesProgress() throws {
+        let folder = ordner()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = WortSpeicher(folder: folder)
+        let erste = store.addScene(title: "Küche", language: "it", words: [card("piatto")], image: nil, now: date(2))
+        store.answer(try XCTUnwrap(erste.words.first).id, correct: true, now: date(2))
+        let zweite = store.addScene(title: "Bar", language: "it", words: [card("piatto")], image: nil, now: date(2))
+        XCTAssertEqual(zweite.words.first?.box, 1, "Schon gelerntes Wort beginnt nicht von vorn")
+        store.answer(try XCTUnwrap(zweite.words.first).id, correct: true, now: date(4))
+        XCTAssertEqual(store.words(language: "it").map(\.box), [2, 2])
+    }
+
+    func testOldFileWithDatesIsRead() throws {
+        let folder = ordner()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let json = #"{"scenes": [], "rounds": ["2026-12-10T12:00:00Z", "2026-12-11T12:00:00Z"]}"#
+        try Data(json.utf8).write(to: folder.appendingPathComponent("wortfang.json"))
+        XCTAssertEqual(WortSpeicher(folder: folder).rundenTage.count, 2)
+    }
+
+    func testDamagedFileIsKeptAside() throws {
+        let folder = ordner()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data("kaputt".utf8).write(to: folder.appendingPathComponent("wortfang.json"))
+        let store = WortSpeicher(folder: folder)
+        XCTAssertTrue(store.beschaedigt)
+        store.ensureStarterPack(language: "it", native: "de")
+        let dateien = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+        XCTAssertTrue(dateien.contains { $0.hasPrefix("wortfang-beschaedigt-") }, "Nie überschreiben")
+        store.deleteAll()
+        XCTAssertTrue(try FileManager.default.contentsOfDirectory(atPath: folder.path).isEmpty, "Löschen nimmt auch die Sicherung mit")
+    }
+
+    func testDeleteAllRemovesSettingsAndReminder() throws {
+        let folder = ordner()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let name = "wortfang.test.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let keys = [Lernsprache.key, AppRecipe.minutesKey, AppRecipe.levelKey, AppRecipe.reasonKey, Erklaersprache.key,
+                    AppSprache.key, Reise.ortKey, Reise.datumKey, Erinnerung.enabledKey, Erinnerung.hourKey, Erinnerung.minuteKey]
+        for key in keys { defaults.set("1", forKey: key) }
+        defaults.set("bleibt", forKey: "core.etwas")
+        let store = WortSpeicher(folder: folder)
+        store.ensureStarterPack(language: "it", native: "de")
+        AppDaten.allesLoeschen(store: store, defaults: defaults)
+        AppSprache.anwenden()
+        for key in keys { XCTAssertNil(defaults.persistentDomain(forName: name)?[key], key) }
+        XCTAssertEqual(defaults.string(forKey: "core.etwas"), "bleibt")
+        XCTAssertTrue(store.scenes.isEmpty)
+        store.ensureStarterPack(language: "it", native: "de")
+        XCTAssertTrue(store.scenes.isEmpty, "Direkt nach dem Löschen entsteht nichts Neues")
+        store.hauptbereichOffen()
+        store.ensureStarterPack(language: "it", native: "de")
+        XCTAssertEqual(store.scenes.count, 12)
+    }
+
+    func testReminderDatesSkipPractisedDay() {
+        let frueh = Erinnerung.termine(ab: date(14, 10), stunde: 19, minute: 30, geuebtHeute: false, calendar: calendar)
+        XCTAssertEqual(frueh.count, 14)
+        XCTAssertEqual(frueh.first, date(14, 19).addingTimeInterval(1800))
+        let geuebt = Erinnerung.termine(ab: date(14, 10), stunde: 19, minute: 30, geuebtHeute: true, calendar: calendar)
+        XCTAssertEqual(geuebt.first, date(15, 19).addingTimeInterval(1800))
+        let spaet = Erinnerung.termine(ab: date(14, 21), stunde: 19, minute: 30, geuebtHeute: false, calendar: calendar)
+        XCTAssertEqual(spaet.count, 13)
+        XCTAssertGreaterThanOrEqual(Erinnerung.ids.count, frueh.count)
+    }
+
+    func testTripUsesStarterScenesUnlessSwitchedOff() throws {
+        let pack = try XCTUnwrap(Startpaket.laden())
+        var szenen = pack.szenen(lernsprache: "it", muttersprache: "de", now: date(1))
+        let vorrang = Reise.vorrang(scenes: szenen, datum: date(20), now: date(10), calendar: calendar)
+        XCTAssertEqual(vorrang.count, 24, "Bahnhof, Hotel, Restaurant und Weg")
+        let hotel = try XCTUnwrap(szenen.firstIndex { $0.starterID == "hotel" })
+        szenen[hotel].trip = false
+        XCTAssertEqual(Reise.vorrang(scenes: szenen, datum: date(20), now: date(10), calendar: calendar).count, 18)
+        XCTAssertTrue(Reise.stehtAn(date(10, 1), now: date(10, 22), calendar: calendar))
+        XCTAssertFalse(Reise.stehtAn(date(9), now: date(10), calendar: calendar), "Vorbei: verschwindet von „Heute“")
+    }
+
+    // MARK: Sprache
+
+    func testExplanationLanguageIsNeverTheTargetLanguage() {
+        XCTAssertEqual(Erklaersprache.aufloesen(gewaehlt: "", bevorzugt: ["it-IT", "de-DE"], lernsprache: "it"), "de")
+        XCTAssertEqual(Erklaersprache.aufloesen(gewaehlt: "it", bevorzugt: ["it-IT"], lernsprache: "it"), "en")
+        XCTAssertEqual(Erklaersprache.aufloesen(gewaehlt: "", bevorzugt: ["en-US"], lernsprache: "en"), "de")
+    }
+
+    func testPluralForms() {
+        XCTAssertEqual(Mehrzahl.anhang(1, sprache: "de"), ".one")
+        XCTAssertEqual(Mehrzahl.anhang(0, sprache: "de"), "")
+        XCTAssertEqual(Mehrzahl.anhang(0, sprache: "fr"), ".one")
+        XCTAssertEqual([1, 2, 4, 5, 12, 14, 22, 25].map { Mehrzahl.anhang($0, sprache: "pl") },
+                       [".one", ".few", ".few", "", "", "", ".few", ""])
+        for key in ["scene.words", "trip.left", "today.streak", "catch.caught", "today.tomorrow", "me.sub.free"] {
+            XCTAssertNotEqual(TN(key, 1), key + ".one")
+            XCTAssertNotEqual(TN(key, 5), key)
+        }
+    }
+
+    func testLettersMissingOnForeignKeyboards() {
+        func wort(_ lemma: String, _ sprache: String) -> WordCard {
+            WordCard(language: sprache, lemma: lemma, article: "", plural: "", example: "", exampleTranslation: "",
+                     translation: "x", confidence: "high", needsReview: false, due: date(1))
+        }
+        XCTAssertTrue(Eingabe.stimmt("mleko z maslem", wort("mleko z masłem", "pl")))
+        XCTAssertTrue(Eingabe.stimmt("strasse", wort("Straße", "de")))
+        XCTAssertTrue(Eingabe.stimmt("oeuf", wort("œuf", "fr")))
+        XCTAssertTrue(Eingabe.gesagt("10", wort("dieci", "it")), "Die Erkennung schreibt Zahlen als Ziffern")
+        XCTAssertFalse(Eingabe.gesagt("11", wort("dieci", "it")))
+        XCTAssertEqual(Register.buchstabe("łyżka"), "L")
+    }
+
+    // MARK: Bilder und Schilder
+
+    func testStarterPicturesAndPositions() throws {
+        let pack = try XCTUnwrap(Startpaket.laden())
+        let ids = Set(pack.scenes.flatMap { $0.words.map(\.id) })
+        for scene in pack.scenes {
+            XCTAssertNotNil(StartBild.bild(scene.id), "Bild für \(scene.id)")
+            XCTAssertTrue(scene.words.contains { StartBild.lage($0.id) != nil }, "Mindestens ein Schild in \(scene.id)")
+        }
+        for (id, xy) in StartBild.lagen {
+            XCTAssertTrue(ids.contains(id), id)
+            XCTAssertTrue(xy.count == 2 && xy.allSatisfy { (0...1).contains($0) }, id)
+        }
+    }
+
+    func testLabelsNeverOverlap() {
+        let rahmen = CGSize(width: 350, height: 280)
+        let punkte = [CGPoint(x: 100, y: 120), CGPoint(x: 120, y: 125), CGPoint(x: 110, y: 140), CGPoint(x: 340, y: 10),
+                      CGPoint(x: 10, y: 270), CGPoint(x: 200, y: 140)]
+        let groessen = punkte.map { _ in CGSize(width: 96, height: 28) }
+        let plaetze = Schilder.anordnen(punkte: punkte, groessen: groessen, rahmen: rahmen).compactMap { $0 }
+        XCTAssertGreaterThanOrEqual(plaetze.count, 5)
+        for (i, a) in plaetze.enumerated() {
+            XCTAssertTrue(CGRect(origin: .zero, size: rahmen).contains(a), "Im Bild")
+            for b in plaetze.dropFirst(i + 1) { XCTAssertFalse(a.intersects(b), "Schilder verdecken sich nicht") }
+            for p in punkte { XCTAssertFalse(a.contains(p), "Punkte bleiben frei") }
+        }
+    }
+
+    func testCropShowsTheThingWithoutEmptyEdges() {
+        let rahmen = CGSize(width: 350, height: 170)
+        for lage in [CGPoint(x: 0.5, y: 0.5), CGPoint(x: 0.02, y: 0.98), CGPoint(x: 1, y: 0)] {
+            let feld = BildAusschnitt.feld(lage: lage, rahmen: rahmen, bild: CGSize(width: 960, height: 720))
+            XCTAssertLessThanOrEqual(feld.minX, 0.01)
+            XCTAssertLessThanOrEqual(feld.minY, 0.01)
+            XCTAssertGreaterThanOrEqual(feld.maxX, rahmen.width - 0.01)
+            XCTAssertGreaterThanOrEqual(feld.maxY, rahmen.height - 0.01)
+        }
+    }
+
+    func testReadLinesAreSavedWithTheScene() {
+        let folder = ordner()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = WortSpeicher(folder: folder)
+        let zeile = TextLine(original: "Pane e coperto", translation: "Brot und Gedeck")
+        let scene = store.addScene(title: "Menü", language: "it", words: [card("pane")], image: nil, zeilen: [zeile], now: date(2))
+        XCTAssertEqual(WortSpeicher(folder: folder).scene(id: scene.id)?.zeilen, [zeile])
     }
 }
 

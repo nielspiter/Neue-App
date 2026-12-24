@@ -49,9 +49,18 @@ enum Stil {
     /// Hinweis-Schrift („bitte prüfen“).
     static let signal = dyn(0xB4261F, 0xFF8C84)
     static let richtig = dyn(0x13804B, 0x4CC38A)
+    /// Schrift auf Grün (dunkles Aussehen: helles Grün, deshalb dunkle Schrift).
+    static let aufRichtig = dyn(0xFFFFFF, 0x0B0B0F)
     static let falsch = dyn(0x2B2E35, 0xC9CDD4)
     /// Platzhalter-Fläche für Szenen ohne Foto.
     static let fotoGrund = dyn(0xE4E7EB, 0x2A2C33)
+    /// Wortschilder im Foto: immer weiß mit dunkler Schrift, auch im dunklen Aussehen (sie liegen auf einem Foto).
+    static let schildSchrift = Color(red: 0x11 / 255, green: 0x14 / 255, blue: 0x18 / 255)
+    static let schildPunkt = Color(red: 0xD9 / 255, green: 0x2B / 255, blue: 0x20 / 255)
+    /// Stufen der Merktreppe (die oberste ist mohnrot).
+    static let stufe = dyn(0xE9EDF2, 0x262930)
+    /// Schrift auf gesperrten Tasten: noch gut lesbar (5,1:1).
+    static let gesperrt = dyn(0x5B6370, 0xA8AFBA)
     /// Zarte Akzent-Tönung hinter gewählten Dingen.
     static let hauch: Color = {
         switch variante {
@@ -78,8 +87,6 @@ enum Stil {
     static let strich: CGFloat = 1
     /// Feine Linie.
     static let haar: CGFloat = 1
-    static let anschnitt: CGFloat = 0
-    static let kachelHoehe: CGFloat = 54
 
     /// Farbe für hell und dunkel aus zwei Hex-Werten.
     static func dyn(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -180,6 +187,13 @@ extension View {
         background(Stil.papier.ignoresSafeArea())
     }
 
+    /// Beim Rollen läuft der Inhalt nicht unter Uhr und Akku durch.
+    func unterUhr(_ farbe: Color = Stil.papier) -> some View {
+        overlay(alignment: .top) {
+            Color.clear.frame(height: 1).background(farbe, ignoresSafeAreaEdges: .top).allowsHitTesting(false)
+        }
+    }
+
     /// Karte: Weiß, Radius 20, feine Linie und ein sehr leichter Schatten.
     func wortFlaeche(_ farbe: Color = Stil.karte, rand: Color = Stil.linie) -> some View {
         background(RoundedRectangle(cornerRadius: Stil.radius, style: .continuous).fill(farbe)
@@ -193,37 +207,7 @@ extension View {
     }
 }
 
-// MARK: - Marken (früher „Prägeband“)
-
-/// Form der Wort-Marken: Kapsel (früher schräg angeschnittenes Band).
-struct BandForm: Shape {
-    var schnitt: CGFloat = Stil.anschnitt
-
-    func path(in rect: CGRect) -> Path {
-        Capsule(style: .continuous).path(in: rect)
-    }
-}
-
-/// Wort- oder Zahlmarke: weiße Schrift auf Akzent (oder Graphit), Kapselform.
-struct PraegeBand: View {
-    let text: String
-    var farbe: Color = Stil.akzent
-    var rolle: SchriftRolle = .band
-    /// Volle Breite (z. B. Zahl auf einer Treppenstufe).
-    var breit = false
-
-    var body: some View {
-        Text(text)
-            .schrift(rolle)
-            .foregroundStyle(Stil.aufAkzent)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .frame(maxWidth: breit ? .infinity : nil)
-            .background(BandForm().fill(farbe))
-    }
-}
+// MARK: - Marken
 
 /// Hinweis „bitte prüfen“: zarte Pille mit Hinweis-Schrift.
 struct PruefStempel: View {
@@ -260,14 +244,15 @@ struct Etikett: View {
 /// Haupttaste: schwarze Pille (dunkel: weiß), SF Pro semibold.
 struct WortTaste: ButtonStyle {
     var aktiv = true
+    var hoehe: CGFloat = PremiumMetrics.buttonHeight
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(.headline).weight(.semibold))
-            .foregroundStyle(aktiv ? Stil.aufKnopf : Stil.leise)
+            .foregroundStyle(aktiv ? Stil.aufKnopf : Stil.gesperrt)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: PremiumMetrics.buttonHeight)
+            .frame(maxWidth: .infinity, minHeight: hoehe)
             .background(Capsule(style: .continuous).fill(aktiv ? Stil.knopf : Stil.knopfLeise))
             .opacity(configuration.isPressed ? 0.85 : 1)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)

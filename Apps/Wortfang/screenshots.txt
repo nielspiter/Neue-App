@@ -5,19 +5,37 @@
 # Erster Start des Hauptbereichs blieb im Simulator leer (Lauf 50305607794): einmal vorweg, das zweite Foto ersetzt das erste.
 3-heute -shotStage 2 -seedDemo YES -learn.language it
 3-heute -shotStage 2 -seedDemo YES -learn.language it
+# Ohne Beispieldaten in Spanisch: erster Tag mit Startpaket (die Beispiel-Szene gibt es nur für Italienisch).
+3-heute-erster-tag -shotStage 2 -learn.language es
 4-tagesrunde -shotStage 2 -seedDemo YES -learn.language it -shotOpen round
+4-runde-hoeren -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask hoeren
+4-runde-satz -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask satz
+4-runde-tippen -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask tippen
+4-runde-paare -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask paare
+4-runde-geschafft -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask fertig
 5-szenen -shotStage 2 -seedDemo YES -learn.language it -startTab scenes
 6-szene -shotStage 2 -seedDemo YES -learn.language it -shotOpen scene
+6-szene-startpaket -shotStage 2 -seedDemo YES -learn.language it -shotOpen starter
 7-woerter -shotStage 2 -seedDemo YES -learn.language it -startTab words
 8-ich -shotStage 2 -seedDemo YES -learn.language it -startTab me
 9-fangen-ergebnis -shotStage 2 -seedDemo YES -learn.language it -shotScan YES
 9-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-3-heute-franzoesisch -shotStage 2 -seedDemo YES -learn.language it -app.language fr
-# Vorbereitete Alternativen (Grundstil-Schalter, BEGRUENDUNG.md): Schwarz/Monochrom und Blau statt Mohnrot.
-a-heute-tinte -shotStage 2 -seedDemo YES -learn.language it -stil tinte
-a-heute-blau -shotStage 2 -seedDemo YES -learn.language it -stil blau
-a-tagesrunde-blau -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -stil blau
+# Größte Schrift.
+g-plan -shotStage 1 -learn.language it -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-heute -shotStage 2 -seedDemo YES -learn.language it -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-tagesrunde -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-runde-geschafft -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotTask fertig -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-szenen -shotStage 2 -seedDemo YES -learn.language it -startTab scenes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-ich -shotStage 2 -seedDemo YES -learn.language it -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-fangen-ergebnis -shotStage 2 -seedDemo YES -learn.language it -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Fremdsprachen: Polnisch (Mehrzahlformen, lange Wörter) und Französisch.
+f-pl-ich -shotStage 2 -seedDemo YES -learn.language it -app.language pl -AppleLanguages (pl) -startTab me
+f-pl-runde -shotStage 2 -seedDemo YES -learn.language it -app.language pl -AppleLanguages (pl) -shotOpen round
+f-pl-bezahlseite -shotStage 2 -seedDemo YES -app.language pl -AppleLanguages (pl) -showPaywall YES
+f-fr-szenen -shotStage 2 -seedDemo YES -learn.language it -app.language fr -AppleLanguages (fr) -startTab scenes
+f-fr-runde -shotStage 2 -seedDemo YES -learn.language it -app.language fr -AppleLanguages (fr) -shotOpen round
 # App-Store-Bilder je Sprache (Lernsprache passend zur Oberfläche gewählt).
 s-en-heute -shotStage 2 -seedDemo YES -learn.language it -app.language en -AppleLanguages (en)
 s-en-fangen -shotStage 2 -seedDemo YES -learn.language it -app.language en -AppleLanguages (en) -shotScan YES
@@ -30,3 +48,9 @@ s-pl-heute -shotStage 2 -seedDemo YES -learn.language it -app.language pl -Apple
 dark
 3-heute-dunkel -shotStage 2 -seedDemo YES -learn.language it
 4-tagesrunde-dunkel -shotStage 2 -seedDemo YES -learn.language it -shotOpen round
+5-szenen-dunkel -shotStage 2 -seedDemo YES -learn.language it -startTab scenes
+6-szene-dunkel -shotStage 2 -seedDemo YES -learn.language it -shotOpen scene
+7-woerter-dunkel -shotStage 2 -seedDemo YES -learn.language it -startTab words
+8-ich-dunkel -shotStage 2 -seedDemo YES -learn.language it -startTab me
+9-fangen-ergebnis-dunkel -shotStage 2 -seedDemo YES -learn.language it -shotScan YES
+9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

@@ -3,21 +3,36 @@ import Observation
 import UIKit
 import PhotoCore
 
-/// Alle Daten von Wortfang, nur auf dem iPhone: Szenen, Wörter, Lernstand und die Tage mit Runde (JSON-Datei im Ordner
+/// Alle Daten von Pictolex, nur auf dem iPhone: Szenen, Wörter, Lernstand und die Tage mit Runde (JSON-Datei im Ordner
 /// „Application Support“ der App), Fotos als JPEG daneben. Nichts davon wird übertragen.
 @Observable
 final class WortSpeicher {
     private(set) var scenes: [SceneEntry] = []
-    /// Zeitpunkte abgeschlossener Tagesrunden (für die Serie).
-    private(set) var rounds: [Date] = []
+    /// Tage mit abgeschlossener Tagesrunde („2026-12-14“), je Runde ein Eintrag. Als Tag gespeichert, nicht als Zeitpunkt:
+    /// sonst verschiebt eine Reise in eine andere Zeitzone die Serie.
+    private(set) var rundenTage: [String] = []
+    /// Der heutige Tag; ändert er sich (Mitternacht, andere Zeitzone), zeichnen sich alle Ansichten neu, die `jetzt` lesen.
+    private(set) var tag: String
+    /// Letztes Sichern misslungen (z. B. Speicher voll): Die App sagt es, statt still Daten zu verlieren.
+    private(set) var speicherfehler = false
+    /// Die Datei war unlesbar und liegt jetzt als Sicherung daneben.
+    private(set) var beschaedigt = false
 
-    private let folder: URL
+    @ObservationIgnored private let folder: URL
+    /// Erst nach geglücktem Lesen darf gesichert werden: Sonst überschriebe ein leerer Stand die echten Daten.
+    @ObservationIgnored private var gelesen = false
+    /// Nach „Alle Daten löschen“ legt erst der nächste Start des Hauptbereichs das Startpaket wieder an.
+    @ObservationIgnored private var geloescht = false
+    @ObservationIgnored private let bilder = NSCache<NSString, UIImage>()
+
     private var file: URL { folder.appendingPathComponent("wortfang.json") }
     private var photoFolder: URL { folder.appendingPathComponent("Fotos", isDirectory: true) }
 
     private struct Ablage: Codable {
         var scenes: [SceneEntry]
-        var rounds: [Date]
+        /// Ältere Fassung: Zeitpunkte statt Tage.
+        var rounds: [Date]?
+        var rundenTage: [String]?
     }
 
     /// `folder`: nur für Tests ein eigener Ordner.
@@ -25,11 +40,40 @@ final class WortSpeicher {
         let base = folder ?? (FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory).appendingPathComponent("Wortfang", isDirectory: true)
         self.folder = base
+        self.tag = Kalendertag.text(CoreClock.now)
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         load()
     }
 
+    // MARK: Tag
+
+    /// Jetzt; wer dies in einer Ansicht liest, wird beim Tageswechsel neu gezeichnet.
+    var jetzt: Date {
+        _ = tag
+        return CoreClock.now
+    }
+
+    /// Beim Öffnen der App, um Mitternacht und nach einem Wechsel der Zeitzone: Tag und Termine an den jetzigen Ort anpassen.
+    func aktualisiere(now: Date = CoreClock.now, calendar: Calendar = .current) {
+        if !gelesen { load() }
+        verankere(calendar: calendar)
+        let heute = Kalendertag.text(now, calendar: calendar)
+        if heute != tag { tag = heute }
+    }
+
+    private func verankere(calendar: Calendar = .current) {
+        for s in scenes.indices {
+            for w in scenes[s].words.indices {
+                let neu = Wiederholung.amOrt(scenes[s].words[w], calendar: calendar)
+                if neu != scenes[s].words[w] { scenes[s].words[w] = neu }
+            }
+        }
+    }
+
     // MARK: Lesen
+
+    /// Tage mit Runde als Datum (Mittag am jetzigen Ort).
+    var rounds: [Date] { rundenTage.compactMap { Kalendertag.mittag($0) } }
 
     /// Szenen der Lernsprache, eigene zuerst (neueste oben), dann das Startpaket.
     func sceneList(language: String) -> [SceneEntry] {
@@ -38,8 +82,9 @@ final class WortSpeicher {
         return mine + starter
     }
 
+    /// Alle Wörter einer Lernsprache in der Reihenfolge der Szenen.
     func words(language: String) -> [WordCard] {
-        scenes.filter { $0.language == language }.flatMap(\.words)
+        sceneList(language: language).flatMap(\.words)
     }
 
     func scene(id: UUID) -> SceneEntry? { scenes.first { $0.id == id } }
@@ -48,32 +93,58 @@ final class WortSpeicher {
         scenes.first { $0.words.contains { $0.id == wordID } }
     }
 
+    /// Eigenes Foto der Szene.
     func photo(for scene: SceneEntry) -> UIImage? {
         guard let name = scene.photoFile else { return nil }
-        return UIImage(contentsOfFile: photoFolder.appendingPathComponent(name).path)
+        if let fertig = bilder.object(forKey: name as NSString) { return fertig }
+        guard let bild = UIImage(contentsOfFile: photoFolder.appendingPathComponent(name).path) else { return nil }
+        bilder.setObject(bild, forKey: name as NSString)
+        return bild
+    }
+
+    /// Bild der Szene: eigenes Foto oder die Zeichnung des Startpakets.
+    func bild(for scene: SceneEntry) -> UIImage? {
+        photo(for: scene) ?? scene.starterID.flatMap { StartBild.bild($0) }
     }
 
     // MARK: Ändern
 
     /// Startpaket für die Lernsprache einmal anlegen (ohne vorhandene Szenen anzufassen).
     func ensureStarterPack(language: String, native: String, now: Date = CoreClock.now) {
-        guard !scenes.contains(where: { $0.language == language && $0.isStarter }),
+        guard gelesen, !geloescht, !scenes.contains(where: { $0.language == language && $0.isStarter }),
               let pack = Startpaket.laden() else { return }
         scenes += pack.szenen(lernsprache: language, muttersprache: native, now: now)
         save()
     }
 
+    /// Der Hauptbereich ist (wieder) offen: Nach dem Löschen darf ein neues Startpaket kommen.
+    func hauptbereichOffen() { geloescht = false }
+
     /// Eine neue Szene aus einem Foto speichern. Gibt die Szene zurück.
+    /// Wer ein Wort schon lernt, behält seinen Stand, statt es noch einmal von vorn zu üben.
     @discardableResult
-    func addScene(title: String, language: String, words: [WordCard], image: UIImage?, now: Date = CoreClock.now) -> SceneEntry {
+    func addScene(title: String, language: String, words: [WordCard], image: UIImage?, zeilen: [TextLine] = [],
+                  now: Date = CoreClock.now) -> SceneEntry {
         var photoName: String?
         if let image, let data = Self.jpeg(image) {
             try? FileManager.default.createDirectory(at: photoFolder, withIntermediateDirectories: true)
             let name = UUID().uuidString + ".jpg"
-            if (try? data.write(to: photoFolder.appendingPathComponent(name), options: .atomic)) != nil { photoName = name }
+            do {
+                try data.write(to: photoFolder.appendingPathComponent(name), options: .atomic)
+                photoName = name
+            } catch {
+                speicherfehler = true
+            }
+        }
+        let bekannt = self.words(language: language).filter { !$0.isNew }
+        let mitStand = words.map { wort -> WordCard in
+            let schluessel = Eingabe.schluessel(wort)
+            guard let zwilling = bekannt.first(where: { Eingabe.schluessel($0) == schluessel }) else { return wort }
+            return Self.uebernimm(zwilling, in: wort)
         }
         let scene = SceneEntry(title: title.trimmingCharacters(in: .whitespacesAndNewlines), language: language, date: now,
-                               photoFile: photoName, symbol: "camera", words: words)
+                               photoFile: photoName, symbol: "camera", words: mitStand,
+                               zeilen: zeilen.isEmpty ? nil : zeilen)
         scenes.append(scene)
         save()
         return scene
@@ -85,10 +156,10 @@ final class WortSpeicher {
         save()
     }
 
-    /// Szene für die Reise vormerken (Schalter „Für die Reise“).
+    /// Szene für die Reise vormerken oder ausnehmen (Schalter „Für die Reise“).
     func setTrip(_ id: UUID, _ trip: Bool) {
         guard let index = scenes.firstIndex(where: { $0.id == id }) else { return }
-        scenes[index].trip = trip ? true : nil
+        scenes[index].trip = trip
         save()
     }
 
@@ -101,30 +172,29 @@ final class WortSpeicher {
 
     /// Vorschlag bestätigen („Stimmt so“): gilt als geprüft und darf ab jetzt in die Wiederholung.
     func bestaetige(_ wordID: UUID) {
-        for s in scenes.indices {
-            if let w = scenes[s].words.firstIndex(where: { $0.id == wordID }) {
-                scenes[s].words[w].needsReview = false
-                scenes[s].words[w].confirmed = true
-                save()
-                return
-            }
-        }
+        guard let (s, w) = stelle(wordID) else { return }
+        scenes[s].words[w].needsReview = false
+        scenes[s].words[w].confirmed = true
+        save()
     }
 
-    /// Erklärsprache gewechselt: Übersetzungen des Startpakets neu setzen, Lernstand bleibt.
-    func uebersetzeStartpaket(native: String) {
-        guard let pack = Startpaket.laden() else { return }
+    /// Erklärsprache gewechselt (oder beim Start abweichend): Übersetzungen des Startpakets neu setzen, Lernstand bleibt.
+    /// Wörter, die der Nutzer selbst geändert hat, bleiben, wie sie sind.
+    func uebersetzeStartpaket(native: (String) -> String) {
+        guard gelesen, scenes.contains(where: \.isStarter), let pack = Startpaket.laden() else { return }
         var geaendert = false
         for sprache in Set(scenes.filter(\.isStarter).map(\.language)) {
             var neu: [String: WordCard] = [:]
-            for scene in pack.szenen(lernsprache: sprache, muttersprache: native, now: CoreClock.now) {
+            for scene in pack.szenen(lernsprache: sprache, muttersprache: native(sprache), now: CoreClock.now) {
                 for word in scene.words {
                     if let id = word.starterID { neu[id] = word }
                 }
             }
             for s in scenes.indices where scenes[s].language == sprache && scenes[s].isStarter {
                 for w in scenes[s].words.indices {
-                    guard let id = scenes[s].words[w].starterID, let frisch = neu[id] else { continue }
+                    let alt = scenes[s].words[w]
+                    guard alt.confirmed != true, let id = alt.starterID, let frisch = neu[id] else { continue }
+                    guard alt.translation != frisch.translation || alt.exampleTranslation != frisch.exampleTranslation else { continue }
                     scenes[s].words[w].translation = frisch.translation
                     scenes[s].words[w].exampleTranslation = frisch.exampleTranslation
                     geaendert = true
@@ -138,6 +208,7 @@ final class WortSpeicher {
         guard let index = scenes.firstIndex(where: { $0.id == id }) else { return }
         if let name = scenes[index].photoFile {
             try? FileManager.default.removeItem(at: photoFolder.appendingPathComponent(name))
+            bilder.removeObject(forKey: name as NSString)
         }
         scenes.remove(at: index)
         save()
@@ -145,13 +216,9 @@ final class WortSpeicher {
 
     /// Wort ändern (z. B. nach „bitte prüfen“).
     func update(_ word: WordCard) {
-        for s in scenes.indices {
-            if let w = scenes[s].words.firstIndex(where: { $0.id == word.id }) {
-                scenes[s].words[w] = word
-                save()
-                return
-            }
-        }
+        guard let (s, w) = stelle(word.id) else { return }
+        scenes[s].words[w] = word
+        save()
     }
 
     func deleteWord(_ id: UUID) {
@@ -161,66 +228,122 @@ final class WortSpeicher {
         save()
     }
 
-    /// Antwort in der Runde in den Plan übernehmen.
+    /// Antwort in der Runde in den Plan übernehmen. Steht dasselbe Wort in mehreren Szenen, gilt der Stand für alle.
     func answer(_ id: UUID, correct: Bool, now: Date = CoreClock.now) {
-        for s in scenes.indices {
-            if let w = scenes[s].words.firstIndex(where: { $0.id == id }) {
-                let word = scenes[s].words[w]
-                scenes[s].words[w] = correct ? Wiederholung.richtig(word, now: now) : Wiederholung.falsch(word, now: now)
-                save()
-                return
+        guard let (s, w) = stelle(id) else { return }
+        let word = scenes[s].words[w]
+        let neu = correct ? Wiederholung.richtig(word, now: now) : Wiederholung.falsch(word, now: now)
+        let schluessel = Eingabe.schluessel(word)
+        for a in scenes.indices where scenes[a].language == word.language {
+            for b in scenes[a].words.indices where Eingabe.schluessel(scenes[a].words[b]) == schluessel {
+                scenes[a].words[b] = Self.uebernimm(neu, in: scenes[a].words[b])
             }
         }
-    }
-
-    func finishRound(now: Date = CoreClock.now) {
-        rounds.append(now)
         save()
     }
 
-    func roundDoneToday(now: Date = CoreClock.now, calendar: Calendar = .current) -> Bool {
-        rounds.contains { calendar.isDate($0, inSameDayAs: now) }
+    /// Runde abgeschlossen. `now` ist der Beginn der Runde: Wer um 23:58 anfängt, hat für diesen Tag geübt.
+    func finishRound(now: Date = CoreClock.now, calendar: Calendar = .current) {
+        rundenTage.append(Kalendertag.text(now, calendar: calendar))
+        save()
+    }
+
+    /// Runden an diesem Tag.
+    func roundsToday(now: Date = CoreClock.now, calendar: Calendar = .current) -> Int {
+        let heute = Kalendertag.text(now, calendar: calendar)
+        return rundenTage.filter { $0 == heute }.count
     }
 
     func streak(now: Date = CoreClock.now) -> Int {
         Serie.laenge(runden: rounds, heute: now)
     }
 
-    /// Alles löschen (Profil → Daten löschen).
+    /// Alles löschen: Szenen, Lernstand, Fotos und beiseitegelegte Dateien.
     func deleteAll() {
         scenes = []
-        rounds = []
-        try? FileManager.default.removeItem(at: photoFolder)
-        save()
+        rundenTage = []
+        bilder.removeAllObjects()
+        let inhalt = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        for datei in inhalt { try? FileManager.default.removeItem(at: datei) }
+        gelesen = true
+        geloescht = true
+        beschaedigt = false
+        speicherfehler = false
+        // Ließ sich die Datei nicht entfernen, wird sie wenigstens geleert.
+        if FileManager.default.fileExists(atPath: file.path) { save() }
     }
 
     /// Nur für Bildschirmfotos: Tage mit Runde nachtragen.
     func seedRounds(_ dates: [Date]) {
-        rounds = dates
+        rundenTage = dates.map { Kalendertag.text($0) }
         save()
+    }
+
+    func hinweisGelesen() {
+        speicherfehler = false
+        beschaedigt = false
+    }
+
+    private func stelle(_ wordID: UUID) -> (Int, Int)? {
+        for s in scenes.indices {
+            if let w = scenes[s].words.firstIndex(where: { $0.id == wordID }) { return (s, w) }
+        }
+        return nil
+    }
+
+    /// Lernstand von einem Wort auf dasselbe Wort in einer anderen Szene übertragen.
+    private static func uebernimm(_ quelle: WordCard, in ziel: WordCard) -> WordCard {
+        var ziel = ziel
+        ziel.box = quelle.box
+        ziel.due = quelle.due
+        ziel.dueDay = quelle.dueDay
+        ziel.lastSeen = quelle.lastSeen
+        ziel.correct = quelle.correct
+        ziel.wrong = quelle.wrong
+        return ziel
     }
 
     // MARK: Datei
 
     private func load() {
+        guard FileManager.default.fileExists(atPath: file.path) else {
+            gelesen = true
+            return
+        }
+        // Nicht lesbar (z. B. iPhone nach dem Neustart noch nie entsperrt): nichts überschreiben, später erneut versuchen.
         guard let data = try? Data(contentsOf: file) else { return }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        guard let stored = try? decoder.decode(Ablage.self, from: data) else { return }
+        gelesen = true
+        guard let stored = try? decoder.decode(Ablage.self, from: data) else {
+            // Beschädigt: beiseitelegen statt überschreiben.
+            let sicherung = folder.appendingPathComponent("wortfang-beschaedigt-\(Int(Date().timeIntervalSince1970)).json")
+            try? FileManager.default.moveItem(at: file, to: sicherung)
+            beschaedigt = true
+            return
+        }
         scenes = stored.scenes
-        rounds = stored.rounds
+        rundenTage = stored.rundenTage ?? (stored.rounds ?? []).map { Kalendertag.text($0) }
+        verankere()
     }
 
     private func save() {
+        guard gelesen else { return }
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
-        guard let data = try? encoder.encode(Ablage(scenes: scenes, rounds: rounds)) else { return }
-        try? data.write(to: file, options: [.atomic, .completeFileProtection])
+        do {
+            let data = try encoder.encode(Ablage(scenes: scenes, rounds: nil, rundenTage: rundenTage))
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try data.write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            if speicherfehler { speicherfehler = false }
+        } catch {
+            speicherfehler = true
+        }
     }
 
-    /// Foto verkleinert (lange Seite 1280 Pixel) als JPEG.
+    /// Foto verkleinert (lange Seite 1600 Pixel) als JPEG.
     static func jpeg(_ image: UIImage) -> Data? {
-        let maxSide: CGFloat = 1280
+        let maxSide: CGFloat = 1600
         let size = image.size
         let scale = min(1, maxSide / max(size.width, size.height, 1))
         let target = CGSize(width: size.width * scale, height: size.height * scale)

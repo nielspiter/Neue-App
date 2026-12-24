@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 import AVFoundation
 import Speech
 import PhotoCore
@@ -21,6 +22,10 @@ final class Zuhoerer: ObservableObject {
     private var auftrag: SFSpeechRecognitionTask?
     private var erkenner: SFSpeechRecognizer?
     private var tapAktiv = false
+    /// Jeder Start bekommt eine Nummer; späte Meldungen eines früheren Versuchs werden verworfen.
+    private var sitzung = 0
+    /// Läuft gerade eine Aufnahme? Dann darf die Aussprache die Tonverbindung nicht abschalten.
+    private(set) static var hoertGerade = false
 
     /// Gibt es auf diesem iPhone eine Erkennung ohne Netz für die Sprache, und ist sie nicht verboten?
     static func moeglich(sprache: String) -> Bool {
@@ -44,15 +49,26 @@ final class Zuhoerer: ObservableObject {
         }
     }
 
-    func start(sprache: String) {
+    /// `erwartet`: das gesuchte Wort als Hilfe für die Erkennung (einzelne kurze Wörter sind sonst schwer zu verstehen).
+    func start(sprache: String, erwartet: [String] = []) {
         stopp()
+        sitzung += 1
+        let nummer = sitzung
+        erkannt = ""
         erlaubnis { [weak self] erlaubt in
-            guard let self else { return }
-            if erlaubt { self.losHoeren(sprache: sprache) } else { self.lage = .keinZugriff }
+            guard let self, self.sitzung == nummer else { return }
+            if erlaubt { self.losHoeren(sprache: sprache, erwartet: erwartet) } else { self.lage = .keinZugriff }
         }
     }
 
-    private func losHoeren(sprache: String) {
+    /// Aufgabe verlassen: zuhören beenden und alles verwerfen, was noch nachkommt.
+    func beenden() {
+        sitzung += 1
+        stopp()
+    }
+
+    private func losHoeren(sprache: String, erwartet: [String]) {
+        let nummer = sitzung
         guard let erkenner = SFSpeechRecognizer(locale: Locale(identifier: Lernsprache.voiceCode(sprache))),
               erkenner.isAvailable, erkenner.supportsOnDeviceRecognition else {
             lage = .nichtDa
@@ -67,13 +83,16 @@ final class Zuhoerer: ObservableObject {
             lage = .nichtDa
             return
         }
+        Self.hoertGerade = true
         let anfrage = SFSpeechAudioBufferRecognitionRequest()
         anfrage.requiresOnDeviceRecognition = true
         anfrage.shouldReportPartialResults = true
+        anfrage.contextualStrings = erwartet
         self.anfrage = anfrage
         let eingang = engine.inputNode
         let format = eingang.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else {
+            stopp()
             lage = .nichtDa
             return
         }
@@ -89,14 +108,13 @@ final class Zuhoerer: ObservableObject {
             lage = .nichtDa
             return
         }
-        erkannt = ""
         lage = .hoert
         auftrag = erkenner.recognitionTask(with: anfrage) { [weak self] ergebnis, fehler in
             let text = ergebnis?.bestTranscription.formattedString
             let ende = fehler != nil || (ergebnis?.isFinal ?? false)
             DispatchQueue.main.async {
-                guard let self else { return }
-                if let text { self.erkannt = text }
+                guard let self, self.sitzung == nummer else { return }
+                if let text, !text.isEmpty { self.erkannt = text }
                 if ende { self.stopp() }
             }
         }
@@ -113,6 +131,11 @@ final class Zuhoerer: ObservableObject {
         anfrage = nil
         auftrag?.finish()
         auftrag = nil
+        if Self.hoertGerade {
+            Self.hoertGerade = false
+            // Musik oder Podcast laufen danach wieder in voller Lautstärke.
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
         if lage == .hoert { lage = .bereit }
     }
 }

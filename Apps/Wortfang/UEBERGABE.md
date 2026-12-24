@@ -3,6 +3,17 @@
 Chat: „1 App-Programmierung › Sprachen lernen“ (seit 18.12. Konto 1, `besitzer`; kein Wecker, durchgehende Runde). Zweig: claude/sprachen-leitbild (von hebc7k).
 Startauftrag: koordination/start/sprachen.md (cznay1). Entscheidungen: koordination/entscheidungen/sprachen.md. Projektseite: koordination/projektseite/projekte/sprachen.json.
 
+## Stand 24.12.2026: Funktionsprüfung und neues Aussehen (auf neuem Kern, noch nicht auf einem Mac gebaut)
+- **Plan und Tage**: Regeln siehe `APP.md`, Abschnitt „Regeln des Plans“. `WortSpeicher.jetzt` lesen, nicht `CoreClock.now`, wenn sich eine Ansicht beim
+  Tageswechsel neu zeichnen soll. `RootView.neuerStand()` läuft beim Öffnen, um Mitternacht und nach Zeitumstellung.
+- **Daten**: unlesbare Datei wird beiseitegelegt, nie überschrieben; misslungenes Sichern wird gemeldet; „Alle Daten löschen“ = `AppDaten.allesLoeschen`
+  (neue Einstellungs-Schlüssel mit `learn.`, `trip.` oder `reminder.` beginnen lassen, sonst dort eintragen).
+- **Erinnerung**: 14 einzelne Termine statt Wiederholung (`Erinnerung.termine`), heute keine, wenn schon geübt.
+- **Bilder**: `Resources/Startbilder` (12 Zeichnungen + `Startlagen.json`, erzeugt mit `marke/demo/startbilder.py`); Wortschilder in `Sources/Views/Szenenbild.swift`.
+  Wörter ohne Lage bekommen kein Schild. Eigene Schriften (Staatliches, Assistant) entfernt, sie waren unbenutzt.
+- **Texte mit Zahl**: `TN("schluessel", zahl)` braucht `schluessel`, `.one` und `.few` in allen 8 Sprachen.
+- Neue Startargumente für Fotos: `-shotTask tippen|satz|paare|hoeren|sprechen|fertig`, `-shotOpen starter`.
+
 ## Stand 18.12.2026 ~21:10 Wien (Konto 1)
 - **In TestFlight** (Lauf 50368726370, „Upload succeeded“). Letzte grüne Prüfläufe: 50265004249 (Artikel-Prüfung), 75dc317f (Marken, Demo-Foto).
 - Nach Bildschirmfoto-Prüfung behoben: Marken saßen neben den Dingen (`SzenenFoto.punkt`, echter Fehler), Merktreppe ohne Stufen,
@@ -75,9 +86,7 @@ Kein Mac in der Arbeitsumgebung: Der Prägeband-Bau hat in CI-Lauf 49393821965 k
   Tinte #141414, Prägeband-Blau #1747A6, Rot #D7261E), Schrift-Rollen (Kopf 32 · Band-Zahl 22 · Titel/Wort 20 · Text 16 · Band 15 ·
   Notiz 13 · Etikett 11, alle mit Dynamic Type `relativeTo:`), 3-pt-Ecken, 2-pt-Linien statt Schatten, `PraegeBand` mit schrägem
   Anschnitt (`BandForm`), `PruefStempel`, `Etikett`, Tasten `WortTaste`/`WortRandTaste`/`WortLinkTaste`.
-- **Schriften** in `Resources/Fonts` (SIL OFL, Lizenztexte daneben), in `project.yml` unter `UIAppFonts`: Staatliches-Regular und
-  Assistant 400/600/800 (feste Schnitte aus der variablen Schrift von google/fonts mit fontTools erzeugt). Fehlt eine Schrift, nimmt die
-  App die Systemschrift in derselben Rolle. Assistant hat ą, ć, ń, ź, ż nicht: bei Polnisch (App- oder Lernsprache) Systemschrift für Text.
+- **Schriften**: seit 24.12.2026 nur Systemschrift.
 - Eigene Fünfer-Leiste (`Views/RootView.swift`): Heute · Szenen · Fangen (Kamera, Mitte, blaues Feld mit Tinte-Rand) · Wörter · Ich.
 - **Heute** (Entwurf Heute V2): Kopf mit Datum, Lernsprache, Serie als Zahl + 7 Striche (freier Tag rot); Tagesrunde oben
   („14 KARTEN FÄLLIG“, aus welchen Szenen, ca. Minuten, ohne Strafpunkte, ein Tipp); **Merktreppe** (`MerktreppeBild`, 5 Stufen
@@ -161,8 +170,6 @@ Kein Mac in der Arbeitsumgebung: Der Prägeband-Bau hat in CI-Lauf 49393821965 k
 - Neu und nie kompiliert: `Spracherkennung.swift` (`AVAudioApplication`, `SFSpeechRecognizer`, `installTap`), `Font.custom(…, relativeTo:)`
   mit `.width(.condensed)`-Ersatz, `switch` über `Font.Weight`, `.textCase(nil)` im Ternär, Tupel-Listen in `SzenenFoto`,
   `Menu { Picker }` im Lernausweis, `Text + Text` mit `.font`/`.foregroundColor`.
-- Schriften: Die PostScript-Namen (`Staatliches-Regular`, `Assistant-Regular/-SemiBold/-ExtraBold`) sind in den Dateien gesetzt;
-  stimmen sie nicht, greift still die Systemschrift (kein Absturz).
 - Achtung Zweig: Die Entwurfs-Commits 1123a10d und baeba4a8 haben Code, Proxy-Rezept und den CI-Eintrag versehentlich gelöscht
   (wiederhergestellt mit 46aab916 und 16d6d298). Vor jedem Entwurfs-Commit nur `Apps/Wortfang/entwuerfe/` aufnehmen
   (`git commit -- Apps/Wortfang/entwuerfe`) und danach prüfen: `git ls-tree -r --name-only HEAD Apps/Wortfang/Sources | wc -l` muss mindestens 20 sein (seit dem Prägeband-Bau).

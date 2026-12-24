@@ -21,7 +21,7 @@ struct WordCard: Codable, Identifiable, Hashable {
     var confidence: String
     /// „Bitte prüfen“: unsicher erkannt und noch nicht vom Nutzer bestätigt.
     var needsReview: Bool
-    /// Fach (0 bis 4) = Stufe 1 bis 5 der Merktreppe, bestimmt den nächsten Abstand (`Wiederholung.abstaende`).
+    /// Stufe der Merktreppe: 0 = noch unten, 1 bis 5 = wartet gerade 1, 3, 7, 14 oder 30 Tage (`Wiederholung.abstaende`).
     var box = 0
     /// Ab diesem Zeitpunkt ist das Wort wieder dran.
     var due: Date
@@ -35,6 +35,8 @@ struct WordCard: Codable, Identifiable, Hashable {
     var py: Double?
     /// Vom Nutzer bestätigt oder geändert (Astra P0: „geprüft“ nur dann). Fehlt in älteren Daten.
     var confirmed: Bool?
+    /// Kalendertag des nächsten Termins („2026-12-14“), damit er in jeder Zeitzone derselbe Tag bleibt. Fehlt in älteren Daten.
+    var dueDay: String?
 
     /// Geprüft: vom Nutzer bestätigt oder aus dem mitgelieferten Startpaket. Alles andere ist ein Vorschlag der KI.
     var istGeprueft: Bool { confirmed == true || starterID != nil }
@@ -42,19 +44,25 @@ struct WordCard: Codable, Identifiable, Hashable {
     /// Darf in die Wiederholung: unsichere Vorschläge („bitte prüfen“) erst nach dem OK des Nutzers.
     var wiederholbar: Bool { !needsReview }
 
-    /// Lage im Foto, falls bekannt.
+    /// Lage im Foto, falls bekannt; Startpaket: Lage in der Zeichnung.
     var lage: CGPoint? {
-        guard let px, let py, (0...1).contains(px), (0...1).contains(py) else { return nil }
+        guard let px, let py, (0...1).contains(px), (0...1).contains(py) else { return StartBild.lage(starterID) }
         return CGPoint(x: px, y: py)
     }
 
-    /// Stufe auf der Merktreppe (1 bis 5).
-    var stufe: Int { min(max(box, 0), Wiederholung.letztesFach) + 1 }
+    /// Erreichte Stufe der Merktreppe (0 = noch unten, 1 bis 5).
+    var stufe: Int { min(max(box, 0), Wiederholung.hoechsteStufe) }
+
+    /// Dreimal in Folge zum Termin gewusst: Das Schild im Foto klappt um, nur der Punkt bleibt.
+    var sitzt: Bool { stufe >= Merktreppe.sitztAb }
 
     /// Wort mit Artikel, z. B. „la tazza“ oder „l'uscita“.
     var display: String { WordCard.join(article, lemma) }
 
     var trust: Confidence { Confidence(confidence) }
+
+    /// Schon geübt und jetzt wieder dran (neue Wörter sind „neu“, nicht „fällig“).
+    func faellig(_ now: Date) -> Bool { wiederholbar && !isNew && due <= now }
 
     /// Neu, wenn es noch nie in einer Runde vorkam.
     var isNew: Bool { lastSeen == nil }
@@ -84,6 +92,8 @@ struct SceneEntry: Codable, Identifiable, Hashable {
     var trip: Bool?
     /// Anlass (Gliederung in „Szenen“, z. B. "essen"), vom Nutzer gewählt; sonst ermittelt (`Anlass.fuer`).
     var anlass: String?
+    /// Gelesene Zeilen eines Text-Fotos mit Übersetzung (Speisekarte, Schild). Fehlt in älteren Daten.
+    var zeilen: [TextLine]?
 
     var isStarter: Bool { starterID != nil }
 
@@ -93,8 +103,8 @@ struct SceneEntry: Codable, Identifiable, Hashable {
         return title.isEmpty ? T("scene.untitled") : title
     }
 
-    /// Fällige Wörter der Szene (nur solche, die in die Wiederholung dürfen).
-    func dueCount(now: Date) -> Int { words.filter { $0.wiederholbar && $0.due <= now }.count }
+    /// Zum Termin fällige Wörter der Szene (schon einmal geübt und in der Wiederholung).
+    func dueCount(now: Date) -> Int { words.filter { $0.faellig(now) }.count }
 }
 
 /// Antwort des Proxy-Rezepts `wortfang` (proxy/src/recipes/wortfang.ts). Großzügig gelesen: Fehlt ein Feld, gilt ein leerer Wert.
@@ -197,13 +207,18 @@ struct CaughtWord: Codable, Identifiable, Hashable {
     var trust: Confidence { Confidence(confidence) }
 
     /// Unsicher erkannt und noch nicht geprüft: kommt erst nach dem OK des Nutzers in die Wiederholung.
-    var brauchtPruefung: Bool { !geprueft && trust != .high }
+    var unsicher: Bool { !geprueft && trust != .high }
+
+    /// Wie `unsicher`, dazu Wörter mit verdächtigem Artikel. Ergebnis-Seite und Speicher fragen dieselbe Regel.
+    func brauchtPruefung(sprache: String) -> Bool {
+        unsicher || (!geprueft && !Artikelpruefung.passt(artikel: article, lemma: lemma, sprache: sprache))
+    }
 
     /// Als Lernwort speichern: unsichere Wörter (und solche mit verdächtigem Artikel) bleiben „bitte prüfen“, bis der Nutzer sie bestätigt oder ändert.
     func card(language: String, now: Date) -> WordCard {
         WordCard(language: language, lemma: lemma, article: article, plural: plural, example: example,
                  exampleTranslation: exampleTranslation, translation: translation, confidence: confidence,
-                 needsReview: brauchtPruefung || (!geprueft && !Artikelpruefung.passt(artikel: article, lemma: lemma, sprache: language)),
+                 needsReview: brauchtPruefung(sprache: language),
                  due: now, px: lage.map { Double($0.x) }, py: lage.map { Double($0.y) },
                  confirmed: geprueft ? true : nil)
     }

@@ -1,0 +1,246 @@
+{
+"apotheke.apotheke": [
+0.15,
+0.1
+],
+"apotheke.pflaster": [
+0.63,
+0.86
+],
+"apotheke.sonnencreme": [
+0.85,
+0.68
+],
+"apotheke.tablette": [
+0.17,
+0.84
+],
+"arzt.arzt": [
+0.42,
+0.72
+],
+"arzt.fieber": [
+0.812,
+0.7
+],
+"arzt.kopf": [
+0.31,
+0.25
+],
+"arzt.rezept": [
+0.67,
+0.8
+],
+"arzt.termin": [
+0.7,
+0.24
+],
+"bahnhof.ausgang": [
+0.72,
+0.13
+],
+"bahnhof.fahrkarte": [
+0.28,
+0.9
+],
+"bahnhof.fahrplan": [
+0.72,
+0.44
+],
+"bahnhof.gleis": [
+0.62,
+0.755
+],
+"bahnhof.koffer": [
+0.88,
+0.78
+],
+"bahnhof.zug": [
+0.38,
+0.52
+],
+"begruessung.hallo": [
+0.445,
+0.56
+],
+"begruessung.name": [
+0.8,
+0.8
+],
+"cafe.croissant": [
+0.63,
+0.76
+],
+"cafe.kaffee": [
+0.26,
+0.405
+],
+"cafe.rechnung": [
+0.86,
+0.66
+],
+"cafe.tasse": [
+0.17,
+0.55
+],
+"cafe.tisch": [
+0.12,
+0.9
+],
+"cafe.zucker": [
+0.6,
+0.45
+],
+"hotel.aufzug": [
+0.82,
+0.45
+],
+"hotel.bett": [
+0.45,
+0.68
+],
+"hotel.fruehstueck": [
+0.8,
+0.9
+],
+"hotel.handtuch": [
+0.545,
+0.27
+],
+"hotel.schluessel": [
+0.4,
+0.32
+],
+"hotel.zimmer": [
+0.145,
+0.25
+],
+"kleidung.groesse": [
+0.67,
+0.72
+],
+"kleidung.hemd": [
+0.14,
+0.52
+],
+"kleidung.hose": [
+0.32,
+0.55
+],
+"kleidung.jacke": [
+0.54,
+0.4
+],
+"kleidung.schuh": [
+0.27,
+0.91
+],
+"kleidung.umkleide": [
+0.86,
+0.45
+],
+"kueche.herd": [
+0.435,
+0.78
+],
+"kueche.kuehlschrank": [
+0.14,
+0.62
+],
+"kueche.loeffel": [
+0.62,
+0.31
+],
+"kueche.spuele": [
+0.8,
+0.55
+],
+"kueche.topf": [
+0.43,
+0.43
+],
+"restaurant.glas": [
+0.935,
+0.29
+],
+"restaurant.messer": [
+0.725,
+0.76
+],
+"restaurant.speisekarte": [
+0.13,
+0.42
+],
+"restaurant.teller": [
+0.4,
+0.79
+],
+"restaurant.wasser": [
+0.895,
+0.47
+],
+"restaurant.wein": [
+0.68,
+0.18
+],
+"strasse.ampel": [
+0.233,
+0.4
+],
+"strasse.haltestelle": [
+0.843,
+0.34
+],
+"strasse.links": [
+0.38,
+0.12
+],
+"strasse.rechts": [
+0.525,
+0.24
+],
+"strasse.strasse": [
+0.34,
+0.88
+],
+"supermarkt.apfel": [
+0.475,
+0.89
+],
+"supermarkt.brot": [
+0.17,
+0.72
+],
+"supermarkt.kaese": [
+0.21,
+0.93
+],
+"supermarkt.kasse": [
+0.87,
+0.45
+],
+"supermarkt.milch": [
+0.41,
+0.45
+],
+"supermarkt.tuete": [
+0.62,
+0.66
+],
+"zeit.minute": [
+0.355,
+0.28
+],
+"zeit.stunde": [
+0.215,
+0.37
+],
+"zeit.tag": [
+0.64,
+0.22
+],
+"zeit.zehn": [
+0.76,
+0.54
+]
+}

@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprachauswahl in der App (Inhaber 14.12.2026): „Wie das iPhone“ oder eine der 8 Sprachen, sofort wirksam, lokal gespeichert.
 enum AppSprache {
@@ -38,6 +39,12 @@ enum AppSprache {
         chosen.isEmpty ? Locale.autoupdatingCurrent : Locale(identifier: chosen)
     }
 
+    /// Sprache für die Texte des Kerns (Fragebogen, Bezahlseite, Kamera) mitziehen. Vor dem Zeichnen aufrufen.
+    static func anwenden(_ code: String? = nil) {
+        let wahl = code ?? chosen
+        CoreText.apply(language: supported.contains(wahl) ? wahl : nil)
+    }
+
     static var bundle: Bundle {
         guard let path = Bundle.main.path(forResource: code, ofType: "lproj"),
               let bundle = Bundle(path: path) else { return .main }
@@ -54,6 +61,21 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: AppSprache.bundle.localizedString(forKey: key, value: nil, table: nil), locale: AppSprache.locale, arguments: args)
 }
 
+/// Einzahl und Mehrzahl: „1 Wort“, „5 Wörter“; Polnisch hat dazu eine eigene Form für 2 bis 4.
+enum Mehrzahl {
+    /// Anhang des Schlüssels (`scene.words.one`, `scene.words.few`, sonst `scene.words`).
+    static func anhang(_ zahl: Int, sprache: String) -> String {
+        if zahl == 1 || (sprache == "fr" && zahl == 0) { return ".one" }
+        if sprache == "pl", (2...4).contains(zahl % 10), !(12...14).contains(zahl % 100) { return ".few" }
+        return ""
+    }
+}
+
+/// Text mit einer Zahl in der passenden Form.
+func TN(_ key: String, _ zahl: Int) -> String {
+    T(key + Mehrzahl.anhang(zahl, sprache: AppSprache.code), zahl)
+}
+
 /// Erklärsprache (Muttersprache): in ihr kommen Übersetzungen, Beispielsätze und Erklärungen der KI und des Startpakets.
 /// Getrennt von der Sprache der Bedienung (Astra P0 Nr. 3); Standard für beide: die Sprache des iPhones.
 enum Erklaersprache {
@@ -66,13 +88,19 @@ enum Erklaersprache {
         return AppSprache.supported.contains(value) ? value : ""
     }
 
-    /// Tatsächlich benutzte Erklärsprache.
-    static var code: String { aufloesen(gewaehlt: chosen, bevorzugt: Locale.preferredLanguages) }
+    /// Erklärsprache für die gewählte Lernsprache.
+    static var code: String { code(fuer: Lernsprache.code) }
 
-    /// Gewählte Sprache, sonst die erste passende Sprache des iPhones, sonst Englisch. Hängt nicht von der App-Sprache ab.
-    static func aufloesen(gewaehlt: String, bevorzugt: [String]) -> String {
-        if AppSprache.supported.contains(gewaehlt) { return gewaehlt }
-        return Bundle.preferredLocalizations(from: AppSprache.supported, forPreferences: bevorzugt).first ?? "en"
+    /// Erklärsprache für eine Lernsprache: nie die Lernsprache selbst (sonst stünde „la tazza – la tazza“ im Buch).
+    static func code(fuer lernsprache: String) -> String {
+        aufloesen(gewaehlt: chosen, bevorzugt: Locale.preferredLanguages, lernsprache: lernsprache)
+    }
+
+    /// Gewählte Sprache, sonst die erste passende Sprache des iPhones, sonst Englisch (Deutsch, wer Englisch lernt).
+    /// Hängt nicht von der App-Sprache ab.
+    static func aufloesen(gewaehlt: String, bevorzugt: [String], lernsprache: String? = nil) -> String {
+        let kandidaten = [gewaehlt] + bevorzugt.map { String($0.prefix(2)).lowercased() } + ["en", "de"]
+        return kandidaten.first { AppSprache.supported.contains($0) && $0 != lernsprache } ?? "en"
     }
 }
 

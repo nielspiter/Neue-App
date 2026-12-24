@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Persönlicher Plan nach dem Fragebogen: Lernsprache, Minuten am Tag, wie Wortfang wiederholt, was gratis ist.
+/// Persönlicher Plan nach dem Fragebogen: eine Szene in der gewählten Sprache, wie die Tage aussehen und was gratis ist.
 struct PlanView: View {
     let answers: OnboardingAnswers
     let onContinue: () -> Void
@@ -16,16 +16,20 @@ struct PlanView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                    Text(T("plan.title")).schrift(.kopf).foregroundStyle(Stil.tinte)
-                    Text(T("plan.sub", Lernsprache.name(target), minutes))
-                        .schrift(.text)
-                        .foregroundStyle(Stil.tinte)
-                        .fixedSize(horizontal: false, vertical: true)
-                    VStack(alignment: .leading, spacing: Stil.abstand) {
-                        schritt(1, T("plan.step1.title"), T("plan.step1.body"))
-                        schritt(2, T("plan.step2.title"), T("plan.step2.body"))
-                        schritt(3, T("plan.step3.title"), T("plan.step3.body"))
+                VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(T("plan.title")).schrift(.kopf).foregroundStyle(Stil.tinte)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(T("plan.sub", Lernsprache.name(target), minutes) + " " + TN("plan.rounds", Tagesziel.runden(minuten: minutes)))
+                            .schrift(.text)
+                            .foregroundStyle(Stil.leise)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    WillkommensBild(szene: "cafe", hoehe: 190, schilder: 4, sprache: target)
+                    VStack(alignment: .leading, spacing: 0) {
+                        schritt(T("plan.step1.title"), T("plan.step1.body"))
+                        schritt(T("plan.step2.title"), T("plan.step2.body"))
+                        schritt(T("plan.step3.title"), T("plan.step3.body"), letzter: true)
                     }
                     Text(T("plan.free"))
                         .schrift(.notiz)
@@ -36,22 +40,21 @@ struct PlanView: View {
             }
             Button(T("plan.start"), action: onContinue)
                 .buttonStyle(WortTaste())
-                .padding(Stil.rand)
+                .padding(.horizontal, Stil.rand)
+                .padding(.vertical, 12)
         }
         .wortGrund()
+        .unterUhr()
     }
 
-    private func schritt(_ nummer: Int, _ titel: String, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: Stil.abstand) {
-            PraegeBand(text: "\(nummer)", rolle: .bandZahl)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(titel).schrift(.textStark).foregroundStyle(Stil.tinte)
-                Text(text).schrift(.notiz).foregroundStyle(Stil.leise).fixedSize(horizontal: false, vertical: true)
-            }
+    private func schritt(_ titel: String, _ text: String, letzter: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(titel).schrift(.textStark).foregroundStyle(Stil.tinte)
+            Text(text).schrift(.text).foregroundStyle(Stil.leise)
         }
-        .padding(Stil.abstand)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .wortFlaeche()
+        .overlay(alignment: .bottom) { if !letzter { Rectangle().fill(Stil.regel).frame(height: Stil.haar) } }
     }
 }

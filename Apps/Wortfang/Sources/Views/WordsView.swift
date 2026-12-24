@@ -19,7 +19,7 @@ struct WordsView: View {
     private func treffer(now: Date) -> [WordCard] {
         let gefiltert: [WordCard]
         switch ansicht {
-        case "due": gefiltert = alle.filter { $0.wiederholbar && $0.due <= now }
+        case "due": gefiltert = alle.filter { $0.faellig(now) }
         case "review": gefiltert = alle.filter(\.needsReview)
         default: gefiltert = alle
         }
@@ -45,14 +45,14 @@ struct WordsView: View {
     }
 
     var body: some View {
-        let now = CoreClock.now
+        let now = store.jetzt
         let liste = treffer(now: now)
-        let faellig = alle.filter { $0.wiederholbar && $0.due <= now }.count
+        let faellig = alle.filter { $0.faellig(now) }.count
         let pruefen = alle.filter(\.needsReview).count
         return NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    SeitenKopf(titel: T("words.title"), zusatz: T("words.entries", alle.count))
+                    SeitenKopf(titel: T("words.title"), zusatz: TN("words.entries", alle.count))
                     suchfeld
                     reiterLeiste(faellig: faellig, pruefen: pruefen)
                     Rectangle().fill(Stil.linie).frame(height: Stil.strich)
@@ -75,6 +75,7 @@ struct WordsView: View {
                 .padding(.vertical, 12)
             }
             .wortGrund()
+            .unterUhr()
             .navigationDestination(for: UUID.self) { id in
                 SceneDetailView(sceneID: id)
             }
@@ -146,13 +147,13 @@ struct WordsView: View {
         .accessibilityAddTraits(aktiv ? .isSelected : [])
     }
 
-    /// Buchstabe groß links (Staatliches, Blau) oder Szenen-Titel oben; rechts die Einträge.
+    /// Buchstabe groß links oder Szenen-Titel oben; rechts die Einträge.
     private func gruppenBlock(_ gruppe: RegisterGruppe, now: Date) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if ansicht == "scene" {
                 Text(gruppe.titel)
                     .schrift(.titel)
-                    .foregroundStyle(Stil.akzentText)
+                    .foregroundStyle(Stil.tinte)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 12)
                     .accessibilityAddTraits(.isHeader)
@@ -161,7 +162,7 @@ struct WordsView: View {
                 HStack(alignment: .top, spacing: Stil.abstand) {
                     Text(gruppe.titel)
                         .schrift(.kopf)
-                        .foregroundStyle(Stil.akzentText)
+                        .foregroundStyle(Stil.leise)
                         .frame(minWidth: 30, alignment: .leading)
                         .padding(.top, 6)
                         .accessibilityHidden(true)
@@ -296,18 +297,22 @@ struct LexikonEintrag: View {
         if word.needsReview {
             PruefStempel()
         } else if word.istGeprueft {
-            Etikett(T("word.status.checked"), farbe: Stil.akzentText)
+            Etikett(T("word.status.checked"))
         } else {
             Etikett(T("word.status.suggestion"), farbe: Stil.leise)
         }
     }
 
-    /// „Stufe 3 von 5 · 7-Tage-Stufe · heute fällig“ oder „… · wieder am 21.12.“.
-    private var planZeile: String {
-        let stufe = T("word.plan.step", word.stufe, Merktreppe.stufenZahl, Merktreppe.tage(stufe: word.stufe - 1))
-        if word.needsReview { return stufe + " · " + T("word.plan.waiting") }
-        let termin = word.due <= now ? T("word.plan.dueNow") : T("word.plan.dueOn", word.due.local(.dateTime.day().month(.twoDigits)))
-        return stufe + " · " + termin
+    private var planZeile: String { word.planText(now: now) }
+}
+
+extension WordCard {
+    /// „neu“, „Stufe 3 von 5 · heute fällig“ oder „Stufe 3 von 5 · wieder am 21.12.“.
+    func planText(now: Date) -> String {
+        if needsReview { return T("word.plan.waiting") }
+        if isNew { return T("word.plan.new") }
+        let termin = due <= now ? T("word.plan.dueNow") : T("word.plan.dueOn", due.local(.dateTime.day().month(.twoDigits)))
+        return stufe == 0 ? termin : T("word.plan.stage", stufe, Merktreppe.stufenZahl) + " · " + termin
     }
 }
 
@@ -335,13 +340,7 @@ struct WordEditSheet: View {
                         .listRowInsets(EdgeInsets())
                 }
                 Section {
-                    HStack {
-                        Text(T("word.step", draft.stufe)).schrift(.textStark)
-                        Spacer()
-                        Text(draft.due <= CoreClock.now ? T("word.due.today") : draft.due.local(date: .abbreviated, time: .omitted))
-                            .schrift(.text)
-                            .foregroundStyle(Stil.leise)
-                    }
+                    Text(draft.planText(now: CoreClock.now)).schrift(.text).foregroundStyle(Stil.leise)
                 } header: {
                     Etikett(T("stair.title"))
                 }

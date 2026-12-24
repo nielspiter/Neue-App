@@ -11,14 +11,14 @@ enum AppRecipe {
     /// Titel links · Bezahlseite calm · Analyse rings. Die eigene Fünfer-Leiste steht in `RootView`.
     static let theme: Theme = {
         var theme = Theme(
-            accent: Stil.akzent,
-            // „Mohn leicht“ (Projektstandard Design): eine Akzentfarbe, Radius 20, feine Karten, Pillen-Tasten.
-            accentSecondary: Stil.akzent,
-            onAccent: Stil.aufAkzent,
+            // Haupttasten im Kern so schwarz wie in der App; Mohnrot bleibt Schrift- und Zeichenfarbe (`accentInk`).
+            accent: Stil.knopf,
+            accentSecondary: Stil.knopf,
+            onAccent: Stil.aufKnopf,
             fontDesign: .default,
             cornerRadius: Stil.radius,
             scanSymbol: "camera.viewfinder",
-            surface: .elevated,
+            surface: .outlined,
             buttonShape: .capsule,
             buttonFill: .solid,
             backdrop: .grouped,
@@ -33,11 +33,13 @@ enum AppRecipe {
                 discovery: .rings,
                 captureFrame: .none,
                 roadmap: .stepper,
-                consent: .rows,
+                consent: .hairline,
                 privacyLine: .belowShutter
             )
         )
         theme.system = .premium
+        theme.page = Stil.papier
+        theme.accentInk = Stil.akzentText
         return theme
     }()
 
@@ -149,6 +151,8 @@ enum AppRecipe {
             analyzingSteps: [T("fang.step1"), T("fang.step2"), T("fang.step3")],
             // Astra P0 Nr. 4: vor dem ersten Hochladen in der Zustimmung des Kerns sagen, was genau übertragen wird.
             consentNote: T("consent.note"),
+            // Speisekarten und Fahrpläne haben kleine Schrift: schärfer hochladen (2048 statt 1280 Pixel).
+            sendsFineDetail: true,
             autoAnalyzeAfterFirstShot: true,
             context: {
                 [

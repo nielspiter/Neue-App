@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import PhotoCore
 
 /// Hauptbereich mit eigener Fünfer-Leiste (SOLL P1): Heute · Szenen · [Fangen] · Wörter · Ich.
@@ -8,7 +9,8 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(WortSpeicher.self) private var store
     @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
-    @State private var tab = "today"
+    @Environment(\.scenePhase) private var scenePhase
+    @Binding var tab: String
     @State private var showScan = false
     @State private var showRound = false
     @State private var openScene: SceneEntry?
@@ -64,7 +66,7 @@ struct RootView: View {
             RoundView(onClose: { showRound = false })
         }
         .sheet(item: $openScene) { scene in
-            NavigationStack { SceneDetailView(sceneID: scene.id) }
+            NavigationStack { SceneDetailView(sceneID: scene.id, onFertig: { openScene = nil }) }
         }
         .reviewPrompt(core: core, isBusy: showScan || showRound)
         // Pflicht: öffnet die Kamera, wenn der Kern es verlangt (Bildschirmfotos `-shotScan YES`).
@@ -74,9 +76,36 @@ struct RootView: View {
             showScan = true
         }
         .onAppear(perform: prepare)
-        .onChange(of: target) { _, code in
-            store.ensureStarterPack(language: code, native: Erklaersprache.code)
+        .onChange(of: target) { _, code in startpaket(code) }
+        // Neuer Tag oder andere Zeitzone: beim Öffnen, um Mitternacht und nach dem Umstellen der Uhr.
+        .onChange(of: scenePhase) { _, phase in if phase == .active { neuerStand() } }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in
+            neuerStand()
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)
+            .receive(on: DispatchQueue.main)) { _ in
+            neuerStand()
+        }
+        .alert(store.speicherfehler ? T("store.failed.title") : T("store.damaged.title"), isPresented: Binding(
+            get: { store.speicherfehler || store.beschaedigt },
+            set: { if !$0 { store.hinweisGelesen() } }
+        )) {
+            Button(T("common.close"), role: .cancel) {}
+        } message: {
+            Text(store.speicherfehler ? T("store.failed.body") : T("store.damaged.body"))
+        }
+    }
+
+    private func neuerStand() {
+        store.aktualisiere()
+        startpaket(target)
+        Erinnerung.planen(geuebtHeute: store.roundsToday() > 0)
+    }
+
+    /// Startpaket anlegen und Übersetzungen an die Erklärsprache angleichen.
+    private func startpaket(_ code: String) {
+        store.ensureStarterPack(language: code, native: Erklaersprache.code(fuer: code))
+        store.uebersetzeStartpaket(native: { Erklaersprache.code(fuer: $0) })
     }
 
     /// Fünf Plätze; der mittlere öffnet die Kamera und ist als einziger gefüllt (Mohnrot-Kapsel).
@@ -95,9 +124,8 @@ struct RootView: View {
                             Text(T(platz.titleKey))
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(Stil.tinte)
-                                .lineLimit(2)
-                                .multilineTextAlignment(.center)
-                                .minimumScaleFactor(0.8)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
                         }
                         .frame(minWidth: 72, maxWidth: .infinity)
                         .padding(.top, -2)
@@ -115,18 +143,21 @@ struct RootView: View {
                             Image(systemName: platz.symbol)
                                 .font(.system(size: 20, weight: aktiv ? .bold : .regular))
                                 .frame(height: 26)
+                                .overlay(alignment: .topTrailing) {
+                                    if platz.id == "words" && zuPruefen > 0 { zahlAmReiter(zuPruefen) }
+                                }
                             Text(T(platz.titleKey))
                                 .font(.caption2.weight(.medium))
-                                .lineLimit(2)
-                                .multilineTextAlignment(.center)
-                                .minimumScaleFactor(0.8)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
                         }
                         .foregroundStyle(aktiv ? Stil.tinte : Stil.leise)
                         .frame(maxWidth: .infinity, minHeight: 56)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(T(platz.titleKey))
+                    .accessibilityLabel(platz.id == "words" && zuPruefen > 0
+                        ? T(platz.titleKey) + ", " + T("words.tab.review", zuPruefen) : T(platz.titleKey))
                     .accessibilityAddTraits(aktiv ? .isSelected : [])
                 }
             }
@@ -135,11 +166,28 @@ struct RootView: View {
         .padding(.horizontal, 4)
         .background(Stil.karte.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { Rectangle().fill(Stil.linie).frame(height: Stil.haar) }
+        // Wie die Leiste von iOS: Die Beschriftung wächst nur begrenzt mit, sonst brechen die Namen mitten im Wort.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
-    /// Startpaket anlegen; für Bildschirmfotos (`-seedDemo YES`, `-startTab words`, `-shotOpen round|scene`) Beispieldaten.
+    /// Vorschläge, die auf das OK warten.
+    private var zuPruefen: Int { store.words(language: target).filter(\.needsReview).count }
+
+    private func zahlAmReiter(_ zahl: Int) -> some View {
+        Text("\(min(zahl, 99))")
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(Stil.aufAkzent)
+            .padding(.horizontal, 5)
+            .frame(minWidth: 17, minHeight: 17)
+            .background(Capsule().fill(Stil.akzent))
+            .offset(x: 11, y: -4)
+            .accessibilityHidden(true)
+    }
+
+    /// Startpaket anlegen; für Bildschirmfotos (`-seedDemo YES`, `-startTab words`, `-shotOpen round|scene|starter`) Beispieldaten.
     private func prepare() {
-        store.ensureStarterPack(language: Lernsprache.code, native: Erklaersprache.code)
+        store.hauptbereichOffen()
+        startpaket(Lernsprache.code)
         guard !Self.didPrepare else { return }
         Self.didPrepare = true
         let defaults = UserDefaults.standard
@@ -148,6 +196,7 @@ struct RootView: View {
         switch defaults.string(forKey: "shotOpen") {
         case "round": showRound = true
         case "scene": openScene = store.sceneList(language: Lernsprache.code).first
+        case "starter": openScene = store.sceneList(language: Lernsprache.code).first { $0.isStarter }
         default: break
         }
     }

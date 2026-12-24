@@ -1,61 +1,123 @@
 import Foundation
 
-/// Wiederholung nach Plan (SOLL V-Punkt 2): Abstände 1, 3, 7, 14, 30 Tage. Ein Fehler rückt das Wort nur ein Fach zurück
+/// Kalendertage als Text („2026-12-14“). Der Plan und die Serie rechnen in Tagen am Ort des Nutzers, nicht in Zeitpunkten:
+/// Wer verreist, soll morgens dieselben Wörter fällig haben wie zu Hause, und kein Tag der Serie darf verrutschen.
+enum Kalendertag {
+    /// Fester Kalender (gregorianisch, Woche ab Montag) in der Zeitzone von `calendar`.
+    static func kalender(_ calendar: Calendar = .current) -> Calendar {
+        var fest = Calendar(identifier: .gregorian)
+        fest.timeZone = calendar.timeZone
+        fest.firstWeekday = 2
+        fest.minimumDaysInFirstWeek = 4
+        return fest
+    }
+
+    static func text(_ date: Date, calendar: Calendar = .current) -> String {
+        let teile = kalender(calendar).dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", teile.year ?? 0, teile.month ?? 0, teile.day ?? 0)
+    }
+
+    /// Mittag dieses Tages am jetzigen Ort; `nil` bei unlesbarem Text.
+    static func mittag(_ text: String, calendar: Calendar = .current) -> Date? {
+        let zahlen = text.split(separator: "-").compactMap { Int($0) }
+        guard zahlen.count == 3 else { return nil }
+        return kalender(calendar).date(from: DateComponents(year: zahlen[0], month: zahlen[1], day: zahlen[2], hour: 12))
+    }
+
+    /// Beginn dieses Tages am jetzigen Ort.
+    static func beginn(_ text: String, calendar: Calendar = .current) -> Date? {
+        mittag(text, calendar: calendar).map { kalender(calendar).startOfDay(for: $0) }
+    }
+}
+
+/// Wiederholung nach Plan (SOLL V-Punkt 2): Abstände 1, 3, 7, 14, 30 Tage. Ein Fehler rückt das Wort nur eine Stufe zurück
 /// und holt es morgen wieder; es gibt keine Sperre, keine Energie, keine Herzen.
+/// `box` zählt die erreichte Stufe: 0 = noch unten (neu), 1 bis 5 = wartet gerade 1, 3, 7, 14 oder 30 Tage.
 enum Wiederholung {
     static let abstaende = [1, 3, 7, 14, 30]
-    static var letztesFach: Int { abstaende.count - 1 }
+    static var hoechsteStufe: Int { abstaende.count }
 
-    /// Richtig beantwortet: Abstand des aktuellen Fachs, dann ein Fach weiter.
+    /// Richtig beantwortet: eine Stufe höher und deren Abstand abwarten.
+    /// Vor dem Termin geübt (z. B. „Noch eine Runde“ am selben Tag): Der Plan bleibt stehen, sonst stünde ein Wort nach
+    /// fünf Runden an einem Abend schon auf 30 Tagen, obwohl es niemand behalten hat.
     static func richtig(_ word: WordCard, now: Date, calendar: Calendar = .current) -> WordCard {
         var word = word
-        let fach = min(max(word.box, 0), letztesFach)
-        word.due = tage(abstaende[fach], ab: now, calendar: calendar)
-        word.box = min(fach + 1, letztesFach)
+        if word.isNew || word.due <= now {
+            let stufe = min(max(word.box, 0) + 1, hoechsteStufe)
+            word.box = stufe
+            setzeTermin(&word, tage: abstaende[stufe - 1], now: now, calendar: calendar)
+        }
         word.correct += 1
         word.lastSeen = now
         return word
     }
 
-    /// Falsch beantwortet: ein Fach zurück, morgen wieder dran (nie gesperrt, nie gelöscht).
+    /// Falsch beantwortet: eine Stufe zurück, morgen wieder dran (nie gesperrt, nie gelöscht).
     static func falsch(_ word: WordCard, now: Date, calendar: Calendar = .current) -> WordCard {
         var word = word
-        word.box = max(min(word.box, letztesFach) - 1, 0)
-        word.due = tage(1, ab: now, calendar: calendar)
+        word.box = max(min(word.box, hoechsteStufe) - 1, 0)
+        setzeTermin(&word, tage: 1, now: now, calendar: calendar)
         word.wrong += 1
         word.lastSeen = now
+        return word
+    }
+
+    private static func setzeTermin(_ word: inout WordCard, tage: Int, now: Date, calendar: Calendar) {
+        word.due = Self.tage(tage, ab: now, calendar: calendar)
+        word.dueDay = Kalendertag.text(word.due, calendar: calendar)
+    }
+
+    /// Termin auf den Tagesbeginn am jetzigen Ort legen (nach einer Reise in eine andere Zeitzone).
+    static func amOrt(_ word: WordCard, calendar: Calendar = .current) -> WordCard {
+        guard let tag = word.dueDay, let beginn = Kalendertag.beginn(tag, calendar: calendar), beginn != word.due else { return word }
+        var word = word
+        word.due = beginn
         return word
     }
 
     /// Beginn des Tages `days` Tage nach `now`.
     static func tage(_ days: Int, ab now: Date, calendar: Calendar = .current) -> Date {
         let start = calendar.startOfDay(for: now)
-        return calendar.date(byAdding: .day, value: days, to: start) ?? start.addingTimeInterval(Double(days) * 86_400)
-    }
-
-    /// Anzahl Wörter je Fach (= je Stufe der Merktreppe auf „Heute“ und „Wörter“).
-    static func faecher(_ words: [WordCard]) -> [Int] {
-        var counts = Array(repeating: 0, count: abstaende.count)
-        for word in words { counts[min(max(word.box, 0), letztesFach)] += 1 }
-        return counts
+        guard let tag = calendar.date(byAdding: .day, value: days, to: start) else {
+            return start.addingTimeInterval(Double(days) * 86_400)
+        }
+        return calendar.startOfDay(for: tag)
     }
 }
 
 /// Merktreppe (Fortschrittsbild statt Ring oder Balken): fünf Stufen 1 – 3 – 7 – 14 – 30 Tage.
-/// Auf jeder Stufe steht, wie viele Wörter dort liegen; oben angekommen sitzt ein Wort.
+/// Auf jeder Stufe steht, wie viele Wörter gerade diesen Abstand abwarten. Neue Wörter stehen noch davor.
 enum Merktreppe {
     static var stufenZahl: Int { Wiederholung.abstaende.count }
+    /// Ab hier klappt das Wortschild im Foto um: dreimal in Folge zum Termin gewusst.
+    static let sitztAb = 3
 
-    /// Wörter je Stufe (Stufe 1 = frisch, kommt morgen wieder; Stufe 5 = sitzt, kommt in 30 Tagen).
-    static func stufen(_ words: [WordCard]) -> [Int] { Wiederholung.faecher(words) }
+    /// Wörter je Stufe (Stufe 1 = kommt nach 1 Tag wieder, Stufe 5 = nach 30 Tagen).
+    static func stufen(_ words: [WordCard]) -> [Int] {
+        var zahlen = Array(repeating: 0, count: stufenZahl)
+        for word in words where word.box > 0 { zahlen[min(word.box, stufenZahl) - 1] += 1 }
+        return zahlen
+    }
 
-    /// Abstand in Tagen, den eine Stufe bedeutet.
+    /// Abstand in Tagen, den eine Stufe bedeutet (Index ab 0).
     static func tage(stufe index: Int) -> Int {
-        Wiederholung.abstaende[min(max(index, 0), Wiederholung.letztesFach)]
+        Wiederholung.abstaende[min(max(index, 0), stufenZahl - 1)]
     }
 }
 
-/// Plan-Vorschau unter der Merktreppe: heute fällig · morgen · diese Woche (die nächsten 7 Tage ab heute).
+/// Zeit am Tag aus dem Fragebogen: Eine Runde dauert etwa 5 Minuten, mehr Zeit heißt mehr kurze Runden.
+enum Tagesziel {
+    static let minutenJeRunde = 5
+
+    static func runden(minuten: Int) -> Int { min(max(minuten / minutenJeRunde, 1), 4) }
+
+    /// Fertig für heute: Ziel erreicht oder nach mindestens einer Runde nichts mehr zu tun.
+    static func erreicht(gemacht: Int, ziel: Int, offen: Int) -> Bool {
+        gemacht >= ziel || (gemacht > 0 && offen == 0)
+    }
+}
+
+/// Vorschau auf den Plan (nach getaner Runde auf „Heute“): heute fällig · morgen · die nächsten 7 Tage ab heute.
 struct Planvorschau: Equatable {
     let heute: Int
     let morgen: Int
@@ -66,53 +128,49 @@ struct Planvorschau: Equatable {
         let morgenStart = calendar.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
         let uebermorgen = calendar.date(byAdding: .day, value: 2, to: start) ?? start.addingTimeInterval(2 * 86_400)
         let wochenEnde = calendar.date(byAdding: .day, value: 7, to: start) ?? start.addingTimeInterval(7 * 86_400)
-        let heute = words.filter { $0.due < morgenStart }.count
-        let morgen = words.filter { $0.due >= morgenStart && $0.due < uebermorgen }.count
-        let woche = words.filter { $0.due < wochenEnde }.count
+        let zaehlbar = RundenPlan.einmalig(words.filter(\.wiederholbar))
+        let heute = zaehlbar.filter { $0.due < morgenStart }.count
+        let morgen = zaehlbar.filter { $0.due >= morgenStart && $0.due < uebermorgen }.count
+        let woche = zaehlbar.filter { $0.due < wochenEnde }.count
         return Planvorschau(heute: heute, morgen: morgen, woche: woche)
     }
 }
 
-/// Serie: Tage in Folge mit einer Runde. Je Kalenderwoche darf ein Tag fehlen, ohne dass die Serie reißt (gratis).
+/// Serie: Tage in Folge mit einer Runde. Je Kalenderwoche (ab Montag) darf ein Tag fehlen, ohne dass die Serie reißt (gratis).
 /// Ein noch offener heutiger Tag zählt nicht als Lücke.
 enum Serie {
-    static func laenge(runden: [Date], heute: Date, calendar: Calendar = .current) -> Int {
-        let tage = Set(runden.map { calendar.startOfDay(for: $0) })
-        guard let erster = tage.min() else { return 0 }
-        var tag = calendar.startOfDay(for: heute)
-        if !tage.contains(tag) {
-            guard let gestern = calendar.date(byAdding: .day, value: -1, to: tag) else { return 0 }
-            tag = gestern
-        }
+    /// Geht die Tage der Reihe nach durch. `frei`: Tage, die der freie Tag gedeckt hat. Er wird nur verbraucht,
+    /// wenn gerade eine Serie läuft.
+    private static func verlauf(runden: [Date], heute: Date, calendar: Calendar) -> (laenge: Int, frei: Set<Date>) {
+        let kalender = Kalendertag.kalender(calendar)
+        let tage = Set(runden.map { kalender.startOfDay(for: $0) })
+        guard let erster = tage.min() else { return (0, []) }
+        let heuteStart = kalender.startOfDay(for: heute)
+        var tag = erster
         var zahl = 0
-        var freieWochen = Set<String>()
-        while tag >= erster {
+        var frei = Set<Date>()
+        var freieWochen = Set<Int>()
+        while tag <= heuteStart {
             if tage.contains(tag) {
                 zahl += 1
-            } else {
-                let teile = calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: tag)
-                let woche = "\(teile.yearForWeekOfYear ?? 0)-\(teile.weekOfYear ?? 0)"
-                if freieWochen.contains(woche) { break }
-                freieWochen.insert(woche)
+            } else if tag < heuteStart, zahl > 0 {
+                let teile = kalender.dateComponents([.yearForWeekOfYear, .weekOfYear], from: tag)
+                let woche = (teile.yearForWeekOfYear ?? 0) * 100 + (teile.weekOfYear ?? 0)
+                if freieWochen.insert(woche).inserted { frei.insert(tag) } else { zahl = 0 }
             }
-            guard let davor = calendar.date(byAdding: .day, value: -1, to: tag) else { break }
-            tag = davor
+            guard let naechster = kalender.date(byAdding: .day, value: 1, to: tag) else { break }
+            tag = kalender.startOfDay(for: naechster)
         }
-        return zahl
+        return (zahl, frei)
     }
 
-    /// Ist der freie Tag dieser Woche schon verbraucht (ein Tag dieser Woche vor heute ohne Runde, nach der ersten Runde)?
+    static func laenge(runden: [Date], heute: Date, calendar: Calendar = .current) -> Int {
+        verlauf(runden: runden, heute: heute, calendar: calendar).laenge
+    }
+
+    /// Ist der freie Tag dieser Woche schon verbraucht?
     static func freierTagGenutzt(runden: [Date], heute: Date, calendar: Calendar = .current) -> Bool {
-        let tage = Set(runden.map { calendar.startOfDay(for: $0) })
-        guard let erster = tage.min(), let woche = calendar.dateInterval(of: .weekOfYear, for: heute) else { return false }
-        var tag = max(calendar.startOfDay(for: woche.start), erster)
-        let heuteStart = calendar.startOfDay(for: heute)
-        while tag < heuteStart {
-            if !tage.contains(tag) { return true }
-            guard let next = calendar.date(byAdding: .day, value: 1, to: tag) else { break }
-            tag = next
-        }
-        return false
+        woche(runden: runden, heute: heute, calendar: calendar).contains(.frei)
     }
 }
 
@@ -131,30 +189,21 @@ enum TagStatus: Equatable {
 }
 
 extension Serie {
-    /// Die sieben Tage der laufenden Kalenderwoche. Der erste ausgelassene Tag nach der ersten Runde ist der freie Tag.
+    /// Die sieben Tage der laufenden Kalenderwoche, immer Montag bis Sonntag (auch bei US-Einstellung des iPhones).
     static func woche(runden: [Date], heute: Date, calendar: Calendar = .current) -> [TagStatus] {
-        let tage = Set(runden.map { calendar.startOfDay(for: $0) })
-        let heuteStart = calendar.startOfDay(for: heute)
-        guard let woche = calendar.dateInterval(of: .weekOfYear, for: heute) else { return [] }
-        let erster = tage.min()
-        var freiVergeben = false
-        var ergebnis: [TagStatus] = []
-        for versatz in 0..<7 {
-            guard let tag = calendar.date(byAdding: .day, value: versatz, to: calendar.startOfDay(for: woche.start)) else { continue }
-            if tage.contains(tag) {
-                ergebnis.append(.geuebt)
-            } else if tag == heuteStart {
-                ergebnis.append(.heute)
-            } else if tag > heuteStart {
-                ergebnis.append(.kommt)
-            } else if let erster, tag > erster, !freiVergeben {
-                freiVergeben = true
-                ergebnis.append(.frei)
-            } else {
-                ergebnis.append(.offen)
-            }
+        let kalender = Kalendertag.kalender(calendar)
+        let tage = Set(runden.map { kalender.startOfDay(for: $0) })
+        let heuteStart = kalender.startOfDay(for: heute)
+        let frei = verlauf(runden: runden, heute: heute, calendar: calendar).frei
+        guard let woche = kalender.dateInterval(of: .weekOfYear, for: heute) else { return [] }
+        return (0..<7).compactMap { versatz -> TagStatus? in
+            guard let roh = kalender.date(byAdding: .day, value: versatz, to: woche.start) else { return nil }
+            let tag = kalender.startOfDay(for: roh)
+            if tage.contains(tag) { return .geuebt }
+            if tag == heuteStart { return .heute }
+            if tag > heuteStart { return .kommt }
+            return frei.contains(tag) ? .frei : .offen
         }
-        return ergebnis
     }
 }
 
@@ -181,10 +230,34 @@ enum Reise {
         return tage >= 0 && tage <= vorlaufTage
     }
 
+    /// Szenen des Startpakets, die ohne weiteres Zutun zur Reise gehören.
+    static let startszenen: Set<String> = ["bahnhof", "hotel", "restaurant", "strasse"]
+
+    /// Gehört die Szene zur Reise? Eigene Wahl gilt, sonst die Reise-Szenen des Startpakets.
+    static func gehoert(_ scene: SceneEntry) -> Bool {
+        scene.trip ?? scene.starterID.map { startszenen.contains($0) } ?? false
+    }
+
     /// Kennungen der Wörter, die im Reise-Modus Vorrang haben (leer, wenn der Modus nicht aktiv ist).
-    static func vorrang(scenes: [SceneEntry], datum: Date?, now: Date) -> Set<UUID> {
-        guard aktiv(datum: datum, now: now) else { return [] }
-        return Set(scenes.filter { $0.trip == true }.flatMap { $0.words.map(\.id) })
+    static func vorrang(scenes: [SceneEntry], datum: Date?, now: Date, calendar: Calendar = .current) -> Set<UUID> {
+        guard aktiv(datum: datum, now: now, calendar: calendar) else { return [] }
+        return Set(scenes.filter { gehoert($0) }.flatMap { $0.words.map(\.id) })
+    }
+
+    /// Liegt die Abreise noch vor uns (oder ist heute)? Danach verschwindet die Reise von „Heute“.
+    static func stehtAn(_ datum: Date, now: Date, calendar: Calendar = .current) -> Bool {
+        calendar.startOfDay(for: datum) >= calendar.startOfDay(for: now)
+    }
+
+    /// Mittag des gewählten Tages: So bleibt das Datum auch in einer anderen Zeitzone dasselbe.
+    static func speicherwert(_ datum: Date, calendar: Calendar = .current) -> Double {
+        (calendar.date(bySettingHour: 12, minute: 0, second: 0, of: datum) ?? datum).timeIntervalSince1970
+    }
+
+    /// „noch 12 Tage“, am Abreisetag „heute geht es los“.
+    static func restText(_ datum: Date, now: Date, calendar: Calendar = .current) -> String {
+        let tage = tageBis(datum, now: now, calendar: calendar)
+        return tage == 0 ? T("trip.today") : TN("trip.left", tage)
     }
 
     /// Ganze Tage bis zur Abreise (0 am Abreisetag, nie negativ).
@@ -230,6 +303,11 @@ enum Eingabe {
             .replacingOccurrences(of: "’", with: " ")
             .replacingOccurrences(of: "'", with: " ")
             .replacingOccurrences(of: "-", with: " ")
+            // Diese Buchstaben gelten für iOS nicht als „mit Akzent“, auf fremden Tastaturen fehlen sie trotzdem.
+            .replacingOccurrences(of: "ł", with: "l")
+            .replacingOccurrences(of: "ß", with: "ss")
+            .replacingOccurrences(of: "œ", with: "oe")
+            .replacingOccurrences(of: "æ", with: "ae")
         let nurWorte = gefaltet.unicodeScalars.map { CharacterSet.punctuationCharacters.contains($0) ? " " : String($0) }.joined()
         return nurWorte.split(separator: " ").joined(separator: " ")
     }
@@ -241,12 +319,23 @@ enum Eingabe {
         return e == normal(word.lemma) || e == normal(word.display)
     }
 
-    /// Gesprochen: Die Grundform kommt im Erkannten als ganzes Wort vor.
+    /// Gesprochen: Die Grundform kommt im Erkannten als ganzes Wort vor. Ziffern zählen als Zahlwort
+    /// (die Erkennung schreibt für „dieci“ gern „10“).
     static func gesagt(_ erkannt: String, _ word: WordCard) -> Bool {
         let lemma = normal(word.lemma)
         guard !lemma.isEmpty else { return false }
-        return (" " + normal(erkannt) + " ").contains(" " + lemma + " ")
+        let zahlwort = NumberFormatter()
+        zahlwort.numberStyle = .spellOut
+        zahlwort.locale = Locale(identifier: word.language)
+        let worte = normal(erkannt).split(separator: " ").map { teil -> String in
+            guard let zahl = Int(teil), let text = zahlwort.string(from: NSNumber(value: zahl)) else { return String(teil) }
+            return normal(text)
+        }
+        return (" " + worte.joined(separator: " ") + " ").contains(" " + lemma + " ")
     }
+
+    /// Dasselbe Wort (Artikel und Grundform) in zwei Szenen erkennt man an diesem Schlüssel.
+    static func schluessel(_ word: WordCard) -> String { word.language + "|" + normal(word.display) }
 }
 
 /// Art einer Aufgabe in der Tagesrunde.
@@ -284,54 +373,73 @@ struct Uebung: Identifiable {
 enum RundenPlan {
     static let maxWoerter = 12
     static let minAufgaben = 10
+    /// Mit weniger Wörtern gäbe es keine sinnvollen Antworten zur Wahl.
+    static let mindestWoerter = 4
 
-    /// Wörter für die Runde: fällige (älteste zuerst), aufgefüllt mit neuen Wörtern, dann mit bald fälligen.
+    /// Wörter für die Runde, jedes Wort nur einmal: zuerst die zum Termin fälligen (älteste vorn), dann neue – eigene Fotos
+    /// vor dem Startpaket und in der Reihenfolge ihrer Szenen –, zum Auffüllen bald fällige.
     /// Unsichere Vorschläge („bitte prüfen“) kommen erst nach dem OK des Nutzers in die Runde (Astra P0 Nr. 1).
-    /// Reise-Modus: Wörter in `vorrang` kommen innerhalb der fälligen und der neuen Wörter zuerst.
+    /// Reise-Modus: Wörter in `vorrang` kommen jeweils zuerst.
     static func auswahl(_ alleWoerter: [WordCard], now: Date, limit: Int = maxWoerter, vorrang: Set<UUID> = []) -> [WordCard] {
-        let words = alleWoerter.filter(\.wiederholbar)
-        let faellig = words.filter { $0.due <= now }.sorted { a, b in
+        var stelle: [UUID: Int] = [:]
+        for (index, word) in alleWoerter.enumerated() { stelle[word.id] = index }
+        func frueher(_ a: WordCard, _ b: WordCard) -> Bool {
             let va = vorrang.contains(a.id), vb = vorrang.contains(b.id)
             if va != vb { return va }
-            return (a.due, a.lemma) < (b.due, b.lemma)
+            if a.isNew != b.isNew { return !a.isNew }
+            if !a.isNew, a.due != b.due { return a.due < b.due }
+            let eigenA = a.starterID == nil, eigenB = b.starterID == nil
+            if eigenA != eigenB { return eigenA }
+            return (stelle[a.id] ?? 0) < (stelle[b.id] ?? 0)
         }
+        let words = alleWoerter.filter(\.wiederholbar)
+        let faellig = einmalig(words.filter { $0.due <= now }.sorted(by: frueher))
         var gewaehlt = Array(faellig.prefix(limit))
-        if gewaehlt.count < minAufgaben - 2 {
-            let ids = Set(gewaehlt.map(\.id))
-            let rest = words.filter { !ids.contains($0.id) }
-                .sorted { a, b in
-                    let va = vorrang.contains(a.id), vb = vorrang.contains(b.id)
-                    if va != vb { return va }
-                    if a.isNew != b.isNew { return a.isNew && !b.isNew }
-                    return (a.due, a.lemma) < (b.due, b.lemma)
-                }
-            gewaehlt += rest.prefix(min(limit, minAufgaben - 2) - gewaehlt.count)
+        let mindestens = min(limit, minAufgaben - 2)
+        if gewaehlt.count < mindestens {
+            let schon = Set(gewaehlt.map { Eingabe.schluessel($0) })
+            let rest = words.filter { !schon.contains(Eingabe.schluessel($0)) }.sorted { a, b in
+                let va = vorrang.contains(a.id), vb = vorrang.contains(b.id)
+                if va != vb { return va }
+                if a.isNew != b.isNew { return a.isNew }
+                return (a.due, a.lemma) < (b.due, b.lemma)
+            }
+            gewaehlt += einmalig(rest).prefix(mindestens - gewaehlt.count)
         }
         return gewaehlt
     }
 
-    /// Wie viele Wörter heute fällig sind.
-    static func faelligeZahl(_ words: [WordCard], now: Date) -> Int {
-        words.filter { $0.wiederholbar && $0.due <= now }.count
+    /// Dasselbe Wort aus zwei Szenen nur einmal (das erste bleibt).
+    static func einmalig(_ words: [WordCard]) -> [WordCard] {
+        var gesehen = Set<String>()
+        return words.filter { gesehen.insert(Eingabe.schluessel($0)).inserted }
     }
 
-    /// Umfang der heutigen Runde, ehrlich getrennt von den fälligen Wörtern (Astra P0 Nr. 2):
-    /// „Runde: 14 Aufgaben · danach noch 17 fällig, ohne Strafe“.
+    /// Wie viele Wörter heute dran sind (fällige und neue).
+    static func faelligeZahl(_ words: [WordCard], now: Date) -> Int {
+        einmalig(words.filter { $0.wiederholbar && $0.due <= now }).count
+    }
+
+    /// Umfang der heutigen Runde: Wörter, Aufgaben und was danach noch offen ist.
     static func umfang(_ words: [WordCard], now: Date, sprechen: Bool = true, vorrang: Set<UUID> = []) -> RundenUmfang {
         var rng = SystemRandomNumberGenerator()
         let runde = baue(words: words, alle: words, now: now, sprechen: sprechen, vorrang: vorrang, rng: &rng)
-        var geuebt = Set<UUID>()
+        var geuebt = Set<String>()
         for aufgabe in runde {
-            if aufgabe.art == .paare {
-                for option in aufgabe.optionen { geuebt.insert(option.id) }
-            } else {
-                geuebt.insert(aufgabe.ziel.id)
-            }
+            let dabei = aufgabe.art == .paare ? aufgabe.optionen : [aufgabe.ziel]
+            for word in dabei { geuebt.insert(Eingabe.schluessel(word)) }
         }
-        let faellige = words.filter { $0.wiederholbar && $0.due <= now }
-        let danach = faellige.filter { !geuebt.contains($0.id) }.count
+        let faellige = einmalig(words.filter { $0.wiederholbar && $0.due <= now })
+        let danach = faellige.filter { !geuebt.contains(Eingabe.schluessel($0)) }.count
         let pruefen = words.filter { $0.needsReview }.count
-        return RundenUmfang(aufgaben: runde.count, faellig: faellige.count, faelligDanach: danach, wartenAufPruefung: pruefen)
+        return RundenUmfang(woerter: geuebt.count, aufgaben: runde.count, faellig: faellige.count, faelligDanach: danach,
+                            wartenAufPruefung: pruefen)
+    }
+
+    /// Welche Wörter eine Antwort im Plan bewegt. Ein Paar-Fehler sagt nicht, welches Wort falsch war: dann keines.
+    static func gewertet(_ aufgabe: Uebung, korrekt: Bool) -> [WordCard] {
+        guard aufgabe.art == .paare else { return [aufgabe.ziel] }
+        return korrekt ? aufgabe.optionen : []
     }
 
     /// Fehler merken: jedes Wort höchstens einmal, Paar-Aufgaben nie (dort ist kein einzelnes Wort falsch).
@@ -436,9 +544,10 @@ enum RundenPlan {
     }
 }
 
-/// Umfang der Tagesrunde (für „Heute“): Aufgaben der Runde, alle fälligen Wörter, was danach noch fällig bleibt,
+/// Umfang der Tagesrunde (für „Heute“): Wörter und Aufgaben der Runde, alle fälligen Wörter, was danach noch fällig bleibt,
 /// und wie viele Vorschläge noch auf das OK des Nutzers warten.
 struct RundenUmfang: Equatable {
+    let woerter: Int
     let aufgaben: Int
     let faellig: Int
     let faelligDanach: Int
@@ -523,16 +632,14 @@ struct AnlassGruppe: Identifiable {
 /// Persönliches Lexikon (Astra 5-b): Wörter alphabetisch nach dem ersten Buchstaben der Grundform (ohne Akzente).
 enum Register {
     static func buchstabe(_ lemma: String) -> String {
-        let gefaltet = lemma.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-        guard let erstes = gefaltet.first(where: { $0.isLetter }) else { return "#" }
+        guard let erstes = Eingabe.normal(lemma).first(where: { $0.isLetter }) else { return "#" }
         return String(erstes).uppercased()
     }
 
     /// Gruppen A, B, C … in alphabetischer Reihenfolge; jeder Buchstabe genau einmal.
     static func gruppen(_ words: [WordCard]) -> [RegisterGruppe] {
         let sortiert = words.sorted {
-            let a = $0.lemma.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-            let b = $1.lemma.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            let a = Eingabe.normal($0.lemma), b = Eingabe.normal($1.lemma)
             return a == b ? $0.display < $1.display : a < b
         }
         var reihenfolge: [String] = []

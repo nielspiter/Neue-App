@@ -2,8 +2,8 @@ import SwiftUI
 import PhotoCore
 
 /// „Szenen“ (Astra 4-b „Anlassindex“, im Prägeband-Stil gebaut): Suche oben, Filter „Alle · Eigene Fotos · Startpaket“,
-/// darunter die Szenen nach Anlass gegliedert mit großen Nummern (01 Essen & Trinken, 02 Unterwegs, 03 Zu Hause …).
-/// Eigene Fotos und Startpaket stehen gemischt; je Szene Vorschaubild, Herkunft und fällige Wörter.
+/// darunter die Szenen nach Anlass gegliedert (Essen & Trinken, Unterwegs, Zu Hause …).
+/// Eigene Fotos und Startpaket stehen gemischt; je Szene Bild, Zahl der Wörter und was fällig ist.
 struct ScenesView: View {
     @Environment(WortSpeicher.self) private var store
     @AppStorage(Lernsprache.key) private var target = Lernsprache.standard
@@ -37,10 +37,9 @@ struct ScenesView: View {
         return NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    SeitenKopf(titel: T("scenes.title"), zusatz: T("scenes.count", all.count))
+                    SeitenKopf(titel: T("scenes.title"), zusatz: TN("scenes.count", all.count))
                     suchfeld
                     filterLeiste
-                    Rectangle().fill(Stil.linie).frame(height: Stil.strich)
                     if gruppen.isEmpty {
                         leer
                     } else {
@@ -58,6 +57,7 @@ struct ScenesView: View {
                 .padding(.vertical, 12)
             }
             .wortGrund()
+            .unterUhr()
             .navigationDestination(for: UUID.self) { id in
                 SceneDetailView(sceneID: id)
             }
@@ -112,29 +112,21 @@ struct ScenesView: View {
         .accessibilityAddTraits(aktiv ? .isSelected : [])
     }
 
-    /// Ein Anlass: große Nummer links (Staatliches, Prägeband-Blau), Name und die Szenen rechts.
+    /// Ein Anlass: Name und darunter seine Szenen.
     private func gruppenBlock(_ gruppe: AnlassGruppe, letzte: Bool) -> some View {
-        HStack(alignment: .top, spacing: Stil.abstand) {
-            Text(String(format: "%02d", gruppe.nummer))
-                .schrift(.kopf)
-                .foregroundStyle(Stil.akzentText)
-                .frame(minWidth: 44, alignment: .leading)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(Anlass.name(gruppe.code))
-                    .schrift(.titel)
-                    .foregroundStyle(Stil.tinte)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 6)
-                    .padding(.bottom, 2)
-                    .accessibilityAddTraits(.isHeader)
-                ForEach(gruppe.szenen) { scene in
-                    NavigationLink(value: scene.id) { SceneRow(scene: scene, now: CoreClock.now) }
-                        .buttonStyle(.plain)
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            Text(Anlass.name(gruppe.code))
+                .schrift(.titel)
+                .foregroundStyle(Stil.tinte)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 4)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(gruppe.szenen) { scene in
+                NavigationLink(value: scene.id) { SceneRow(scene: scene, now: store.jetzt) }
+                    .buttonStyle(.plain)
             }
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, 12)
         .overlay(alignment: .bottom) {
             if !letzte { Rectangle().fill(Stil.regel).frame(height: Stil.haar) }
         }
@@ -168,6 +160,8 @@ struct SceneDetailView: View {
     @Environment(WortSpeicher.self) private var store
     @Environment(\.dismiss) private var dismiss
     let sceneID: UUID
+    /// Als eigenes Blatt geöffnet (von „Heute“): Knopf „Fertig“ zum Schließen.
+    var onFertig: (() -> Void)?
     @State private var editing: WordCard?
     @State private var renaming = false
     @State private var titleDraft = ""
@@ -182,6 +176,11 @@ struct SceneDetailView: View {
             }
         }
         .wortGrund()
+        .toolbar {
+            if let onFertig {
+                ToolbarItem(placement: .confirmationAction) { Button(T("round.done.close"), action: onFertig) }
+            }
+        }
         .sheet(item: $editing) { word in
             WordEditSheet(word: word, onSave: { store.update($0) }, onDelete: { store.deleteWord(word.id) })
         }
@@ -189,28 +188,44 @@ struct SceneDetailView: View {
 
     private func content(_ scene: SceneEntry) -> some View {
         List {
-            if let photo = store.photo(for: scene) {
+            if let bild = store.bild(for: scene) {
                 Section {
-                    SzenenFoto(bild: photo, woerter: scene.words.map { (text: $0.display, lage: $0.lage) },
-                               nummern: true, hoehe: 260, ganz: true)
-                        .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(Stil.linie, lineWidth: Stil.strich))
-                        .accessibilityLabel(T("scene.photo.a11y"))
+                    // Schild antippen: das Wort hören. Dieselben Wörter stehen mit Lautsprecher in der Liste darunter.
+                    SzenenFoto(bild: bild, schilder: Schild.aus(scene.words), hoehe: 420, ganz: true) { id in
+                        guard let word = scene.words.first(where: { $0.id == id }) else { return }
+                        Aussprache.shared.sprich(word.display, sprache: word.language)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: Stil.radius, style: .continuous))
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             }
             Section {
-                ForEach(Array(scene.words.enumerated()), id: \.element.id) { index, word in
-                    WordRow(word: word, nummer: scene.photoFile == nil ? nil : index + 1, onEdit: { editing = word })
+                ForEach(scene.words) { word in
+                    WordRow(word: word, onEdit: { editing = word })
                 }
                 .onDelete { offsets in
                     for index in offsets { store.deleteWord(scene.words[index].id) }
                 }
             } header: {
-                Etikett(T("scene.words", scene.words.count))
+                Etikett(TN("scene.words", scene.words.count))
             } footer: {
                 Text(scene.isStarter ? T("scene.starter.footer") : T("scene.own.footer", scene.date.local(date: .abbreviated, time: .omitted)))
                     .schrift(.notiz)
+            }
+            if let zeilen = scene.zeilen, !zeilen.isEmpty {
+                Section {
+                    ForEach(Array(zeilen.enumerated()), id: \.offset) { _, zeile in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(zeile.original).schrift(.textStark).foregroundStyle(Stil.tinte)
+                            Text(zeile.translation).schrift(.notiz).foregroundStyle(Stil.leise)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityElement(children: .combine)
+                    }
+                } header: {
+                    Etikett(TN("catch.lines", zeilen.count))
+                }
             }
             Section {
                 SpickzettelBox(article: "", plural: "", language: scene.language)
@@ -229,7 +244,7 @@ struct SceneDetailView: View {
                     Text(T("scene.occasion")).schrift(.text)
                 }
                 .disabled(scene.isStarter)
-                Toggle(isOn: Binding(get: { scene.trip == true }, set: { store.setTrip(scene.id, $0) })) {
+                Toggle(isOn: Binding(get: { Reise.gehoert(scene) }, set: { store.setTrip(scene.id, $0) })) {
                     Text(T("scene.trip")).schrift(.text)
                 }
                 .tint(Stil.akzent)
@@ -263,18 +278,10 @@ struct SceneDetailView: View {
 /// Zeile eines Worts: Wort mit Artikel groß, Übersetzung, Beispielsatz, „bitte prüfen“, Aussprache.
 struct WordRow: View {
     let word: WordCard
-    var nummer: Int?
     let onEdit: () -> Void
 
     var body: some View {
         HStack(alignment: .top, spacing: Stil.abstand) {
-            if let nummer {
-                Text("\(nummer)")
-                    .schrift(.notizStark)
-                    .foregroundStyle(Stil.leise)
-                    .frame(width: 18, alignment: .leading)
-                    .padding(.top, 4)
-            }
             VStack(alignment: .leading, spacing: 3) {
                 (Text(word.display).font(SchriftRolle.wort.font).foregroundColor(Stil.tinte)
                     + Text("  " + word.translation).font(SchriftRolle.text.font).foregroundColor(Stil.leise))
@@ -293,14 +300,14 @@ struct WordRow: View {
             } label: {
                 Image(systemName: "speaker.wave.2")
                     .foregroundStyle(Stil.tinte)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 44, height: 44)
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(T("word.speak.a11y", word.display))
             Button(action: onEdit) {
                 Image(systemName: "pencil")
                     .foregroundStyle(Stil.leise)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 44, height: 44)
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(T("word.edit.a11y", word.display))

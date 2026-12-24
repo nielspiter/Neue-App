@@ -1,74 +1,49 @@
 import SwiftUI
 import PhotoCore
 
-/// Merktreppe: fünf nach rechts ansteigende Stufen (1 – 3 – 7 – 14 – 30 Tage), auf jeder eine Kapsel mit der Wortzahl.
-/// Zahlen als zart getönte Kapseln, die oberste Stufe (sitzt) in Mohnrot. Ersetzt Ring und Balken.
+/// Merktreppe: fünf ansteigende Stufen (1, 3, 7, 14, 30 Tage), auf jeder die Zahl der Wörter, die gerade so lange warten.
+/// Die oberste Stufe (sitzt) ist mohnrot. Ersetzt Ring und Balken.
 struct MerktreppeBild: View {
     let stufen: [Int]
-    let faellig: Int
-    @ScaledMetric(relativeTo: .body) private var stufenHoehe: CGFloat = 19
-    @ScaledMetric(relativeTo: .body) private var grundHoehe: CGFloat = 66
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .bottom, spacing: 6) {
-                ForEach(Array(stufen.enumerated()), id: \.offset) { index, zahl in
-                    stufe(index: index, zahl: zahl)
+        HStack(alignment: .bottom, spacing: 6) {
+            ForEach(Array(stufen.enumerated()), id: \.offset) { index, zahl in
+                VStack(spacing: 6) {
+                    Text("\(zahl)")
+                        .font(.system(.title2, design: .rounded).weight(.medium))
+                        .monospacedDigit()
+                        .foregroundStyle(index == stufen.count - 1 ? Stil.aufAkzent : Stil.tinte)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .padding(.top, 8)
+                        .frame(maxWidth: .infinity, alignment: .top)
+                        .frame(height: 44 + 16 * CGFloat(index), alignment: .top)
+                        .background(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous)
+                            .fill(index == stufen.count - 1 ? Stil.schildPunkt : Stil.stufe))
+                    Text(TN("stair.days", Merktreppe.tage(stufe: index)))
+                        .font(.caption)
+                        .foregroundStyle(Stil.leise)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
             }
-            HStack {
-                Text(T("stair.due", faellig))
-                Spacer(minLength: 8)
-                Text(T("stair.top"))
-            }
-            .schrift(.notiz)
-            .foregroundStyle(Stil.leise)
         }
+        // Fünf Spalten nebeneinander: Ab hier bliebe den Zahlen kein Platz mehr. VoiceOver liest alles vor.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(a11y)
     }
 
-    private func stufe(index: Int, zahl: Int) -> some View {
-        VStack(spacing: 4) {
-            // Zahl als Kapsel: oberste Stufe (sitzt) in Mohnrot, die anderen zart getönt – Rot heißt hier nie „falsch“.
-            Text("\(zahl)")
-                .schrift(.bandZahl)
-                .monospacedDigit()
-                .foregroundStyle(index == 4 ? Stil.aufAkzent : Stil.tinte)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .frame(maxWidth: .infinity, minHeight: 32)
-                .background(Capsule(style: .continuous).fill(index == 4 ? Stil.akzent : Stil.hauch))
-                .padding(.horizontal, 4)
-            Text(T("stair.step", index + 1))
-                .schrift(.notizStark)
-                .foregroundStyle(Stil.leise)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            Text(index == 0 ? T("stair.tomorrow") : T("stair.days", Merktreppe.tage(stufe: index)))
-                .schrift(.notizStark)
-                .foregroundStyle(Stil.leise)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        }
-        // Ohne Spacer und mit fester Höhe je Stufe: sonst zieht die Zeile alle Stufen auf die Höhe der höchsten
-        // (Bildschirmfotos 18.12.: fünf gleich hohe Kästen statt einer Treppe).
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, minHeight: grundHoehe + stufenHoehe * CGFloat(index), alignment: .top)
-        .padding(.top, 6)
-        .background(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).fill(Stil.karte))
-        .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(Stil.linie, lineWidth: Stil.strich))
-    }
-
     private var a11y: String {
         let teile = stufen.enumerated().map { index, zahl in
-            T("stair.a11y.step", index + 1, zahl, Merktreppe.tage(stufe: index))
+            TN("stair.days", Merktreppe.tage(stufe: index)) + ": " + TN("scene.words", zahl)
         }
         return ([T("stair.title")] + teile).joined(separator: ", ")
     }
 }
 
-/// Serie als sieben Kästchen der Woche (Montag bis Sonntag): geübt schwarz, freier Tag rot, heute blau.
+/// Serie als sieben Kästchen der Woche (Montag bis Sonntag): geübt schwarz, freier Tag grau, heute mit rotem Rand.
 struct WochenKaestchen: View {
     let woche: [TagStatus]
     var gross = true
@@ -96,15 +71,18 @@ struct WochenKaestchen: View {
                     .foregroundStyle(schriftFarbe(status))
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .background(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).fill(flaeche(status)))
-                    .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(Stil.linie, lineWidth: Stil.strich))
+                    .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous)
+                        .stroke(status == .heute ? Stil.akzent : Stil.linie, lineWidth: status == .heute ? 1.5 : Stil.strich))
                 } else {
                     Capsule(style: .continuous)
                         .fill(flaeche(status))
                         .frame(width: 9, height: 18)
-                        .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(Stil.linie, lineWidth: Stil.strich))
+                        .overlay(Capsule(style: .continuous)
+                            .stroke(status == .heute ? Stil.akzent : Stil.linie, lineWidth: status == .heute ? 1.5 : Stil.strich))
                 }
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(a11y)
     }
@@ -112,16 +90,16 @@ struct WochenKaestchen: View {
     private func flaeche(_ status: TagStatus) -> Color {
         switch status {
         case .geuebt: return Stil.tinte
-        case .frei: return Stil.rot
-        case .heute: return gross ? Stil.akzent : Color.clear
-        case .offen, .kommt: return Color.clear
+        case .frei: return Stil.stufe
+        case .heute, .offen, .kommt: return Color.clear
         }
     }
 
     private func schriftFarbe(_ status: TagStatus) -> Color {
         switch status {
         case .geuebt: return Stil.papier
-        case .frei, .heute: return Stil.aufAkzent
+        case .heute: return Stil.akzentText
+        case .frei: return Stil.tinte
         case .offen, .kommt: return Stil.leise
         }
     }
@@ -150,142 +128,6 @@ struct WochenKaestchen: View {
     }
 }
 
-/// Foto einer Szene (oder Platzhalter ohne Foto) mit Wort-Etiketten an den Dingen.
-/// `nummern`: statt Wörtern nummerierte Marken (Ergebnis nach dem Foto).
-struct SzenenFoto: View {
-    let bild: UIImage?
-    let woerter: [(text: String, lage: CGPoint?)]
-    var nummern = false
-    var hoehe: CGFloat = 104
-    /// Ganz zeigen (Ergebnis) statt füllend beschnitten (Vorschau).
-    var ganz = false
-    var hervorgehoben: Int?
-
-    /// Ersatz-Lagen, wenn die KI keine geliefert hat (Startpaket, ältere Fotos).
-    private static let ersatz: [CGPoint] = [
-        CGPoint(x: 0.28, y: 0.3), CGPoint(x: 0.6, y: 0.62), CGPoint(x: 0.72, y: 0.25),
-        CGPoint(x: 0.25, y: 0.75), CGPoint(x: 0.5, y: 0.45), CGPoint(x: 0.8, y: 0.8)
-    ]
-
-    var body: some View {
-        Group {
-            if let bild {
-                if ganz {
-                    // Marken auf das Bild selbst legen, nicht auf den breiteren Rahmen: sonst stehen sie neben den Dingen
-                    // (Bildschirmfotos 18.12.: Hochformat-Foto in breitem Feld, Marke 5 links außerhalb des Bildes).
-                    Image(uiImage: bild)
-                        .resizable()
-                        .scaledToFit()
-                        .overlay { marken }
-                        .frame(maxWidth: .infinity, maxHeight: hoehe)
-                } else {
-                    Color.clear
-                        .frame(maxWidth: .infinity)
-                        .frame(height: hoehe)
-                        .background {
-                            Image(uiImage: bild).resizable().scaledToFill()
-                        }
-                        .clipped()
-                        .overlay { marken(fuellend: bild.size) }
-                }
-            } else {
-                Stil.fotoGrund
-                    .frame(maxWidth: .infinity)
-                    .frame(height: hoehe)
-                    .overlay { marken }
-            }
-        }
-        .clipped()
-    }
-
-    private var marken: some View { marken(fuellend: nil) }
-
-    /// `fuellend`: Größe des Bildes, das den Rahmen füllend beschnitten zeigt; die Lage wird dann auf den sichtbaren Ausschnitt umgerechnet.
-    private func marken(fuellend bildGroesse: CGSize?) -> some View {
-        GeometryReader { geo in
-            ForEach(Array(woerter.prefix(nummern ? 12 : 3).enumerated()), id: \.offset) { index, wort in
-                let lage = wort.lage ?? Self.ersatz[index % Self.ersatz.count]
-                let punkt = Self.punkt(lage, rahmen: geo.size, bild: bildGroesse)
-                marke(index: index, text: wort.text)
-                    .fixedSize()
-                    .position(x: min(max(punkt.x, 24), max(geo.size.width - 24, 24)),
-                              y: min(max(punkt.y, 14), max(geo.size.height - 14, 14)))
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
-    /// Lage (0…1 im Foto) → Punkt im Rahmen. Ohne Bildgröße deckt das Bild den Rahmen genau ab.
-    static func punkt(_ lage: CGPoint, rahmen: CGSize, bild: CGSize?) -> CGPoint {
-        guard let bild, bild.width > 0, bild.height > 0 else {
-            return CGPoint(x: rahmen.width * lage.x, y: rahmen.height * lage.y)
-        }
-        let massstab = max(rahmen.width / bild.width, rahmen.height / bild.height)
-        let breite = bild.width * massstab, hoehe = bild.height * massstab
-        return CGPoint(x: (rahmen.width - breite) / 2 + lage.x * breite, y: (rahmen.height - hoehe) / 2 + lage.y * hoehe)
-    }
-
-    @ViewBuilder
-    private func marke(index: Int, text: String) -> some View {
-        if nummern {
-            Text("\(index + 1)")
-                .schrift(.textStark)
-                .foregroundStyle(Stil.aufAkzent)
-                .frame(minWidth: 26, minHeight: 26)
-                .background(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).fill(hervorgehoben == index ? Stil.rot : Stil.akzent))
-                .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(Stil.linie, lineWidth: Stil.strich))
-        } else {
-            PraegeBand(text: text)
-        }
-    }
-}
-
-/// Markierung des geübten Dings im eigenen Foto (Tagesrunde): rotes Quadrat an der Stelle.
-struct FotoMarke: View {
-    let bild: UIImage
-    let lage: CGPoint?
-    var hoehe: CGFloat = 200
-
-    var body: some View {
-        Image(uiImage: bild)
-            .resizable()
-            .scaledToFit()
-            .overlay {
-                if let lage {
-                    GeometryReader { geo in
-                        let seite = min(geo.size.width, geo.size.height) * 0.3
-                        RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous)
-                            .stroke(Color.white, lineWidth: 3)
-                            .shadow(color: .black.opacity(0.35), radius: 3)
-                            .frame(width: seite, height: seite)
-                            .position(x: geo.size.width * lage.x, y: geo.size.height * lage.y)
-                    }
-                }
-            }
-            // Rahmen erst nach der Markierung: sie sitzt auf dem Bild, nicht auf dem breiteren Feld.
-            .frame(maxWidth: .infinity, maxHeight: hoehe)
-            .clipped()
-            .accessibilityHidden(true)
-    }
-}
-
-/// Mini-Stapel: so viele Striche, wie Wörter fällig sind (höchstens fünf).
-struct MiniStapel: View {
-    let zahl: Int
-
-    var body: some View {
-        VStack(spacing: 2) {
-            ForEach(0..<min(zahl, 5), id: \.self) { _ in
-                Capsule()
-                    .fill(Stil.akzent)
-                    .frame(width: 28, height: 5)
-            }
-        }
-        .frame(width: 30)
-        .accessibilityHidden(true)
-    }
-}
-
 /// Spickzettel zu einem Wort: Artikel mit Geschlecht, Mehrzahl und die Regel der Lernsprache.
 struct SpickzettelBox: View {
     let article: String
@@ -308,7 +150,7 @@ struct SpickzettelBox: View {
         }
         .padding(Stil.abstand)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).strokeBorder(Stil.leise.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+        .wortFlaeche()
     }
 
     private var artikelText: String {
@@ -330,13 +172,23 @@ struct SeitenKopf: View {
     var zusatz: String?
 
     var body: some View {
-        HStack(alignment: .lastTextBaseline) {
-            Text(titel)
-                .schrift(.kopf)
-                .foregroundStyle(Stil.tinte)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            if let zusatz { Etikett(zusatz) }
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .lastTextBaseline) {
+                name.fixedSize()
+                Spacer(minLength: 8)
+                if let zusatz { Etikett(zusatz).fixedSize() }
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                name
+                if let zusatz { Etikett(zusatz) }
+            }
         }
+    }
+
+    private var name: some View {
+        Text(titel)
+            .schrift(.kopf)
+            .foregroundStyle(Stil.tinte)
+            .accessibilityAddTraits(.isHeader)
     }
 }

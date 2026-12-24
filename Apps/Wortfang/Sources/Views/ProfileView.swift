@@ -61,6 +61,7 @@ struct ProfileView: View {
                 .padding(.vertical, 12)
             }
             .wortGrund()
+            .unterUhr()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $zeigePlan) { PlanAendernSheet() }
             .sheet(isPresented: $zeigeErinnerung) { ErinnerungSheet() }
@@ -81,7 +82,12 @@ struct ProfileView: View {
         }
     }
 
-    private var ort: String { reiseOrt.trimmingCharacters(in: .whitespacesAndNewlines) }
+    /// Reise eingetragen und noch nicht vorbei.
+    private var reiseSteht: Bool {
+        reiseDatum > 0 && Reise.stehtAn(Date(timeIntervalSince1970: reiseDatum), now: store.jetzt)
+    }
+
+    private var ort: String { !reiseSteht ? "" : reiseOrt.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private var ziel: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -101,8 +107,8 @@ struct ProfileView: View {
                 .schrift(.text)
                 .foregroundStyle(Stil.tinte)
                 .fixedSize(horizontal: false, vertical: true)
-            if reiseDatum > 0 {
-                Text(T("trip.left", Reise.tageBis(Date(timeIntervalSince1970: reiseDatum), now: CoreClock.now)))
+            if reiseSteht {
+                Text(Reise.restText(Date(timeIntervalSince1970: reiseDatum), now: store.jetzt))
                     .schrift(.notiz)
                     .foregroundStyle(Stil.leise)
             }
@@ -119,9 +125,8 @@ struct ProfileView: View {
 
     @ViewBuilder
     private var datumsBand: some View {
-        if reiseDatum > 0 {
-            PraegeBand(text: Date(timeIntervalSince1970: reiseDatum).local(date: .numeric, time: .omitted), farbe: Stil.rot)
-                .fixedSize()
+        if reiseSteht {
+            Etikett(Date(timeIntervalSince1970: reiseDatum).local(date: .abbreviated, time: .omitted))
         }
     }
 
@@ -137,12 +142,12 @@ struct ProfileView: View {
     // MARK: Serie
 
     private var serie: some View {
-        let jetzt = CoreClock.now
+        let jetzt = store.jetzt
         let zahl = store.streak(now: jetzt)
         let freiGenutzt = Serie.freierTagGenutzt(runden: store.rounds, heute: jetzt)
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .lastTextBaseline) {
-                Text(zahl == 1 ? T("me.streak.one") : T("me.streak.title", zahl))
+                Text(TN("me.streak.title", zahl))
                     .schrift(.titel)
                     .foregroundStyle(Stil.tinte)
                     .fixedSize(horizontal: false, vertical: true)
@@ -151,8 +156,8 @@ struct ProfileView: View {
             }
             WochenKaestchen(woche: Serie.woche(runden: store.rounds, heute: jetzt))
             Text(freiGenutzt ? T("me.free.used") : T("me.free.open"))
-                .schrift(.textStark)
-                .foregroundStyle(freiGenutzt ? Stil.tinte : Stil.akzentText)
+                .schrift(.text)
+                .foregroundStyle(Stil.tinte)
                 .fixedSize(horizontal: false, vertical: true)
             Text(T("me.free.explain"))
                 .schrift(.notiz)
@@ -190,11 +195,11 @@ struct ProfileView: View {
                 .buttonStyle(.plain)
                 NavigationLink { VertragView() } label: {
                     EinstellZeile(titel: T("me.row.sub"),
-                                  wert: core.purchases.hasAccess ? T("me.sub.active") : T("me.sub.free", core.gate.freeScansLeft))
+                                  wert: core.purchases.hasAccess ? T("me.sub.active") : TN("me.sub.free", core.gate.freeScansLeft))
                 }
                 .buttonStyle(.plain)
                 NavigationLink {
-                    CoreSettingsView(onDeleteAllData: { store.deleteAll() }) { EmptyView() }
+                    CoreSettingsView(onDeleteAllData: { AppDaten.allesLoeschen(store: store) }) { EmptyView() }
                         .navigationTitle(T("profile.settings"))
                 } label: {
                     EinstellZeile(titel: T("profile.settings"), wert: nil)
@@ -205,7 +210,7 @@ struct ProfileView: View {
     }
 }
 
-/// Zeile der Einstellungs-Liste: Name links, Wert rechts in Blau, Pfeil. Lange Texte brechen um.
+/// Zeile der Einstellungs-Liste: Name links, Wert rechts in Grau, Pfeil. Lange Texte brechen um.
 struct EinstellZeile: View {
     let titel: String
     let wert: String?
@@ -220,7 +225,7 @@ struct EinstellZeile: View {
             if let wert {
                 Text(wert)
                     .schrift(.text)
-                    .foregroundStyle(Stil.akzentText)
+                    .foregroundStyle(Stil.leise)
                     .multilineTextAlignment(.trailing)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -256,7 +261,12 @@ struct SprachWahlView: View {
     let art: SprachArt
 
     private var optionen: [String] {
-        art == .lern ? AppSprache.supported : [""] + AppSprache.supported
+        switch art {
+        case .lern: return AppSprache.supported
+        case .app: return [""] + AppSprache.supported
+        // Die Lernsprache erklärt sich nicht selbst.
+        case .erklaer: return [""] + AppSprache.supported.filter { $0 != lern }
+        }
     }
 
     private var gewaehlt: String {
@@ -311,7 +321,8 @@ struct SprachWahlView: View {
 
     private func zusatz(_ code: String) -> String {
         if code.isEmpty {
-            let jetzt = Erklaersprache.aufloesen(gewaehlt: "", bevorzugt: Locale.preferredLanguages)
+            let jetzt = Erklaersprache.aufloesen(gewaehlt: "", bevorzugt: Locale.preferredLanguages,
+                                                 lernsprache: art == .erklaer ? lern : nil)
             return AppSprache.nativeName(jetzt)
         }
         return art == .lern ? AppSprache.nativeName(code) : Lernsprache.name(code)
@@ -324,12 +335,10 @@ struct SprachWahlView: View {
             waehle(code)
         } label: {
             HStack(alignment: .top, spacing: 12) {
-                Rectangle()
-                    .fill(Stil.karte)
-                    .frame(width: 18, height: 18)
-                    .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(Stil.linie, lineWidth: Stil.strich))
-                    .overlay { if aktiv { Circle().fill(Stil.tinte).frame(width: 8, height: 8) } }
-                    .padding(.top, 2)
+                Image(systemName: aktiv ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(aktiv ? Stil.tinte : Stil.leise)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(name(code)).schrift(aktiv ? .textStark : .text).foregroundStyle(Stil.tinte)
                         .fixedSize(horizontal: false, vertical: true)
@@ -349,10 +358,15 @@ struct SprachWahlView: View {
     private func waehle(_ code: String) {
         switch art {
         case .app:
+            // Erst die Texte des Kerns umstellen, dann den Wert setzen, der alles neu zeichnet.
+            AppSprache.anwenden(code)
             appSprache = code
+            Erinnerung.planen(geuebtHeute: store.roundsToday() > 0)
         case .erklaer:
             erklaer = code
-            store.uebersetzeStartpaket(native: Erklaersprache.aufloesen(gewaehlt: code, bevorzugt: Locale.preferredLanguages))
+            store.uebersetzeStartpaket(native: {
+                Erklaersprache.aufloesen(gewaehlt: code, bevorzugt: Locale.preferredLanguages, lernsprache: $0)
+            })
         case .lern:
             lern = code
         }
@@ -429,7 +443,7 @@ struct PlanAendernSheet: View {
                         HStack {
                             Text(T("card.trip")).foregroundStyle(Stil.tinte)
                             Spacer()
-                            Text(reiseText).foregroundStyle(Stil.akzentText).multilineTextAlignment(.trailing)
+                            Text(reiseText).foregroundStyle(Stil.leise).multilineTextAlignment(.trailing)
                         }
                     }
                 } footer: {
@@ -463,14 +477,14 @@ struct ReiseSheet: View {
     @AppStorage(Reise.ortKey) private var reiseOrt = ""
     @AppStorage(Reise.datumKey) private var reiseDatum: Double = 0
     @State private var ort = ""
-    @State private var datum = Date()
+    @State private var datum = CoreClock.now
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
                     TextField(T("trip.place"), text: $ort)
-                    DatePicker(T("trip.date"), selection: $datum, in: Date()..., displayedComponents: .date)
+                    DatePicker(T("trip.date"), selection: $datum, in: CoreClock.now..., displayedComponents: .date)
                         .environment(\.locale, AppSprache.locale)
                 } footer: {
                     Text(T("trip.footer"))
@@ -496,7 +510,7 @@ struct ReiseSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
                         reiseOrt = ort.trimmingCharacters(in: .whitespacesAndNewlines)
-                        reiseDatum = Calendar.current.startOfDay(for: datum).timeIntervalSince1970
+                        reiseDatum = Reise.speicherwert(datum)
                         dismiss()
                     }
                 }
@@ -504,9 +518,9 @@ struct ReiseSheet: View {
             .onAppear {
                 ort = reiseOrt
                 if reiseDatum > 0 {
-                    datum = max(Date(timeIntervalSince1970: reiseDatum), Date())
+                    datum = max(Date(timeIntervalSince1970: reiseDatum), CoreClock.now)
                 } else {
-                    datum = Calendar.current.date(byAdding: .month, value: 1, to: Date()) ?? Date()
+                    datum = Calendar.current.date(byAdding: .month, value: 1, to: CoreClock.now) ?? CoreClock.now
                 }
             }
         }
@@ -517,9 +531,13 @@ struct ReiseSheet: View {
 /// Tägliche Erinnerung ein- und ausschalten, Uhrzeit wählen (lokal auf dem iPhone).
 struct ErinnerungSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @Environment(WortSpeicher.self) private var store
     @AppStorage(Erinnerung.enabledKey) private var reminder = false
     @AppStorage(Erinnerung.hourKey) private var reminderHour = 19
     @AppStorage(Erinnerung.minuteKey) private var reminderMinute = 0
+    /// Mitteilungen sind in den iPhone-Einstellungen aus: sagen, statt still nichts zu schicken.
+    @State private var verweigert = false
 
     private var reminderTime: Binding<Date> {
         Binding(
@@ -528,7 +546,7 @@ struct ErinnerungSheet: View {
                 let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
                 reminderHour = parts.hour ?? 19
                 reminderMinute = parts.minute ?? 0
-                Erinnerung.planen()
+                planen()
             }
         )
     }
@@ -540,21 +558,22 @@ struct ErinnerungSheet: View {
                     Toggle(T("profile.reminder"), isOn: $reminder)
                         .tint(Stil.akzent)
                         .onChange(of: reminder) { _, on in
-                            if on {
-                                Task {
-                                    let allowed = await Reminders.requestPermission()
-                                    if !allowed { reminder = false }
-                                    Erinnerung.planen()
-                                }
-                            } else {
-                                Erinnerung.planen()
-                            }
+                            if on { erlauben() } else { planen() }
                         }
                     if reminder {
                         DatePicker(T("profile.reminder.time"), selection: reminderTime, displayedComponents: .hourAndMinute)
+                            .environment(\.locale, AppSprache.locale)
                     }
                 } footer: {
                     Text(T("reminder.footer"))
+                }
+                if verweigert {
+                    Section {
+                        Text(T("reminder.denied")).foregroundStyle(Stil.tinte)
+                        Button(T("reminder.openSettings")) {
+                            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                        }
+                    }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -567,24 +586,20 @@ struct ErinnerungSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
+        .task {
+            // Später in den iPhone-Einstellungen abgeschaltet: der Schalter hier wäre sonst ein leeres Versprechen.
+            if reminder { verweigert = await !Reminders.isAuthorized() }
+        }
     }
-}
 
-/// Tägliche Erinnerung an die Runde (lokal auf dem iPhone, ohne Schuld-Sätze, SOLL Abschnitt 8).
-enum Erinnerung {
-    static let id = "wortfang.daily"
-    static let enabledKey = "reminder.enabled"
-    static let hourKey = "reminder.hour"
-    static let minuteKey = "reminder.minute"
-
-    static func planen(defaults: UserDefaults = .standard) {
-        Reminders.cancel([id])
-        guard defaults.bool(forKey: enabledKey) else { return }
-        let hour = defaults.object(forKey: hourKey) as? Int ?? 19
-        let minute = defaults.object(forKey: minuteKey) as? Int ?? 0
-        let title = T("reminder.title")
-        let body = T("reminder.body")
-        Task { await Reminders.scheduleDaily(id: id, hour: hour, minute: minute, title: title, body: body) }
+    private func erlauben() {
+        Task { @MainActor in
+            let erlaubt = await Reminders.requestPermission()
+            verweigert = !erlaubt
+            if erlaubt { planen() } else { reminder = false }
+        }
     }
+
+    private func planen() { Erinnerung.planen(geuebtHeute: store.roundsToday() > 0) }
 }

@@ -14,8 +14,18 @@ struct VertragView: View {
     @State private var restoring = false
 
     private var config: SubscriptionConfig { core.purchases.config }
-    /// Ohne geladene Abos (Bildschirmfotos, kein Netz) stehen hier die Beispielpreise, deutlich als solche benannt.
-    private var beispiel: Bool { core.purchases.yearly == nil }
+
+    /// Beispielpreise gibt es nur in Entwickler-Fassungen (Bildschirmfotos ohne App Store), nie beim Kunden.
+    private var beispielErlaubt: Bool {
+        #if DEBUG
+        return true
+        #else
+        return false
+        #endif
+    }
+
+    private var preiseDa: Bool { core.purchases.yearly != nil || beispielErlaubt }
+    private var beispiel: Bool { core.purchases.yearly == nil && beispielErlaubt }
 
     private var jahresPreis: String {
         if let produkt = core.purchases.yearly { return produkt.displayPrice }
@@ -46,7 +56,11 @@ struct VertragView: View {
         Calendar.current.date(byAdding: .day, value: testTage, to: CoreClock.now) ?? CoreClock.now
     }
 
-    private var ort: String { reiseOrt.trimmingCharacters(in: .whitespacesAndNewlines) }
+    /// Reiseziel, solange die Reise noch bevorsteht.
+    private var ort: String {
+        guard let datum = Reise.datum(), Reise.stehtAn(datum, now: CoreClock.now) else { return "" }
+        return reiseOrt.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 
     var body: some View {
         ScrollView {
@@ -64,6 +78,8 @@ struct VertragView: View {
                     Text(T("me.sub.active")).schrift(.titel).foregroundStyle(Stil.akzentText)
                     Text(T("contract.active.note")).schrift(.notiz).foregroundStyle(Stil.leise)
                         .fixedSize(horizontal: false, vertical: true)
+                } else if !preiseDa {
+                    ohnePreise
                 } else {
                     tarife
                     abbuchungsHinweis
@@ -91,6 +107,21 @@ struct VertragView: View {
         .wortGrund()
         .navigationBarTitleDisplayMode(.inline)
         .task { await core.purchases.loadProducts() }
+    }
+
+    /// Preise noch nicht geladen oder kein Netz: nichts behaupten, erneut versuchen lassen.
+    @ViewBuilder
+    private var ohnePreise: some View {
+        if core.purchases.isLoading {
+            ProgressView().frame(maxWidth: .infinity).padding(.vertical, 24)
+        } else {
+            Text(T("contract.noPrices")).schrift(.text).foregroundStyle(Stil.tinte)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("contract.retry")) { Task { await core.purchases.reloadProducts() } }
+                .buttonStyle(WortRandTaste())
+        }
+        Text(T("contract.free")).schrift(.notiz).foregroundStyle(Stil.leise)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// „Speisekarten verstehen. Fotografiere Text und lies jede Zeile in deiner Sprache.“
@@ -188,9 +219,14 @@ struct VertragView: View {
             guard !restoring else { return }
             restoring = true
             Task {
-                let found = await core.purchases.restore()
+                let ergebnis = await core.purchases.restorePurchases()
                 restoring = false
-                restoreText = found ? T("me.sub.active") : T("contract.restore.none")
+                switch ergebnis {
+                case .restored: restoreText = T("me.sub.active")
+                case .notFound: restoreText = T("contract.restore.none")
+                case .unreachable: restoreText = T("contract.restore.offline")
+                case .cancelled: restoreText = nil
+                }
             }
         }
         .buttonStyle(WortLinkTaste())
