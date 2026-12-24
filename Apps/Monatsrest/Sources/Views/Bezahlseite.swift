@@ -120,7 +120,7 @@ struct Bezahlseite: View {
             .padding(.top, 6)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if !large { RampSketch().frame(height: 120).padding(.top, 4) }
+                    if !large { RampSketch().frame(height: UIScreen.main.bounds.height < 700 ? 84 : 120).padding(.top, 4) }
                     Group { if large { largeContent(list, choice) } else { content(list, choice) } }
                     .padding(.horizontal, 24)
                 }

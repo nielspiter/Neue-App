@@ -237,7 +237,8 @@ enum MRType: Sendable {
     /// Gleich breite Ziffern.
     var tabular: Bool {
         switch self {
-        case .big, .hero, .figure, .money, .moneySmall, .value, .moneyStrong, .moneyLarge, .digit, .perDay, .potAmount: return true
+        // Große einzelne Zahlen stehen nicht untereinander: natürliche Breiten, sonst rückt eine führende 1 vom Rand ab.
+        case .money, .moneySmall, .value, .moneyStrong, .moneyLarge, .digit, .potAmount: return true
         default: return false
         }
     }
@@ -306,6 +307,8 @@ struct MRStyle {
     var toastAction: Color { ac }
     /// Spur eines Balkens.
     var trackHex: MRHex { MRHex(0xEEF0F5, 0x2A2E39) }
+    /// Bisheriger Verlauf neben dem neuen (Kurve beim Tippen).
+    var was: Color { MRHex(0xB9ACE8, 0x6A59A6).color }
     var track: Color { trackHex.color }
     /// Papier des Bon-Abbilds: hell weiß, dunkel wie `surf`.
     var paper: Color { MRHex(0xFFFFFF, surfHex.dark).color }
@@ -635,7 +638,7 @@ struct MRRoundIcon: View {
     }
 }
 
-/// Schalter in iOS-Form (44 × 26): an = `ink`, aus = `hair`, Knopf weiß.
+/// Schalter in iOS-Form (44 × 26): an = `active`, aus = `bar`, Knopf weiß.
 struct MRToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button {
@@ -646,7 +649,7 @@ struct MRToggleStyle: ToggleStyle {
                 configuration.label
                 Spacer(minLength: 8)
                 ZStack(alignment: configuration.isOn ? .trailing : .leading) {
-                    Capsule(style: .continuous).fill(configuration.isOn ? MR.active : MR.hair)
+                    Capsule(style: .continuous).fill(configuration.isOn ? MR.active : MR.bar)
                     Circle().fill(Color.white)
                         .frame(width: 22, height: 22)
                         .shadow(color: Color.black.opacity(0.12), radius: 1.5, x: 0, y: 1)
@@ -663,6 +666,9 @@ struct MRToggleStyle: ToggleStyle {
         }
     }
 }
+
+/// Hinweistext in einem leeren Feld, gut lesbar statt blassgrau.
+func MRPrompt(_ text: String) -> Text { Text(verbatim: text).foregroundStyle(MR.mute) }
 
 /// Text-Verweis in Akzentfarbe („Profil“, „Alle“, „＋ Neu“) mit 44 pt Tippfläche.
 struct MRLink: View {
@@ -753,7 +759,7 @@ struct MRAmountField: View {
     var body: some View {
         let large = typeSize.isAccessibilitySize
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            TextField("0", text: $text)
+            TextField(label, text: $text, prompt: MRPrompt("0"))
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(large ? .leading : .trailing)
                 .font(MR.font(type))

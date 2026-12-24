@@ -41,6 +41,12 @@ struct StatementDraft {
     }
 
     var chosen: [Entry] { suggestions.filter(\.isOn).map(\.entry) }
+    /// Neue Abbuchungstage, je Fixkosten-Zeile höchstens einer (der jüngste).
+    var dayMoves: [StatementSuggestion.DayMove] {
+        let moves = suggestions.compactMap(\.dayMove).sorted { $0.to > $1.to }
+        var seen: Set<UUID> = []
+        return moves.filter { seen.insert($0.cost).inserted }
+    }
     var fresh: [StatementSuggestion] { suggestions.filter { !$0.isKnown && !$0.isDoubtful } }
     /// Braucht einen Blick des Nutzers, bevor es zählt.
     var doubtful: [StatementSuggestion] { suggestions.filter(\.isDoubtful) }
@@ -74,10 +80,12 @@ struct StatementReviewView: View {
     @State var draft: StatementDraft
     /// Umsatz, zu dem gerade gefragt wird.
     @State private var asking: StatementSuggestion?
-    let onBook: ([Entry]) -> Void
+    let onBook: ([Entry], [StatementSuggestion.DayMove]) -> Void
 
     var body: some View {
         let chosen = draft.chosen
+        let moves = draft.dayMoves
+        let nothing = chosen.isEmpty && moves.isEmpty
         VStack(spacing: 0) {
             HStack {
                 Button { dismiss() } label: { MRLink(T("common.cancel"), color: MR.sub) }.buttonStyle(.plain)
@@ -112,10 +120,12 @@ struct StatementReviewView: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 24)
             }
-            Button { onBook(chosen) } label: { Text(chosen.isEmpty ? T("statement.none") : T("statement.book", chosen.count)) }
+            Button { onBook(chosen, moves) } label: {
+                Text(nothing ? T("statement.none") : chosen.isEmpty ? T("common.save") : T("statement.book", chosen.count))
+            }
                 .buttonStyle(MRButtonStyle(kind: .primary))
-                .disabled(chosen.isEmpty)
-                .opacity(chosen.isEmpty ? 0.45 : 1)
+                .disabled(nothing)
+                .opacity(nothing ? 0.45 : 1)
                 .accessibilityIdentifier("bookStatement")
                 .padding(.horizontal, 24)
                 .padding(.top, 10)
@@ -126,6 +136,7 @@ struct StatementReviewView: View {
         .mrScreen()
         .confirmationDialog(question, isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }), titleVisibility: .visible) {
             if let s = asking, case .ask(let q) = s.match {
+                if q.offersDay { Button(T("statement.ask.cost.yesDay", s.row.date.dayNumber)) { answer(s, belongs: true, movesDay: true) } }
                 Button(T(q.isIncome ? "statement.ask.income.yes" : "statement.ask.cost.yes")) { answer(s, belongs: true) }
                 Button(T("statement.ask.extra")) { answer(s, belongs: false) }
             }
@@ -149,9 +160,9 @@ struct StatementReviewView: View {
         q.isIncome ? T("statement.ask.income") : T("statement.ask.cost", q.name)
     }
 
-    private func answer(_ s: StatementSuggestion, belongs: Bool) {
+    private func answer(_ s: StatementSuggestion, belongs: Bool, movesDay: Bool = false) {
         guard let i = draft.suggestions.firstIndex(where: { $0.id == s.id }) else { return }
-        draft.suggestions[i].answer(belongs: belongs)
+        draft.suggestions[i].answer(belongs: belongs, movesDay: movesDay)
         Haptics.tick()
     }
 
@@ -211,7 +222,7 @@ struct StatementReviewView: View {
             }
             .accessibilityLabel(day + ", " + s.category.title)
         case .fixed(_, _, let name):
-            note(day + "  " + T("statement.isFixed", name))
+            note(day + "  " + T("statement.isFixed", name) + newDay(s))
         case .maybe:
             note(day + "  " + T("statement.maybe"))
         case .ask(let q):
@@ -229,10 +240,15 @@ struct StatementReviewView: View {
         case .imported:
             note(day + "  " + T("statement.imported"))
         case .booked(let name):
-            note(day + "  " + T("statement.booked", name))
+            note(day + "  " + T("statement.booked", name) + newDay(s))
         case .currency(let code):
             note(day + "  " + T("statement.currency", code))
         }
+    }
+
+    /// „, künftig am 15.“
+    private func newDay(_ s: StatementSuggestion) -> String {
+        s.dayMove.map { ", " + T("statement.newDay", $0.to.dayNumber) } ?? ""
     }
 
     private func note(_ text: String) -> some View {

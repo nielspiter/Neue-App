@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// „Ausgabe tippen“: der Betrag, darunter wofür und wann und was danach pro Tag bleibt. Fest über der Zifferntastatur liegt
+/// „Ausgabe tippen“: der Betrag, die Kurve antwortet auf jede Ziffer, darunter wofür und wann und was danach pro Tag bleibt. Fest über der Zifferntastatur liegt
 /// die Reihe der Kategorien; ein Tipp darauf speichert. Danach zeigt der Hauptbereich „… gebucht · Rückgängig“.
 struct EntryPadView: View {
     @Environment(BudgetStore.self) private var store
@@ -48,8 +48,7 @@ struct EntryPadView: View {
                 .padding(.top, isSmall ? 2 : 8)
             GeometryReader { geo in
                 ScrollView {
-                    entry
-                        .padding(.horizontal, 24)
+                    entry(isSmall: isSmall)
                         .padding(.vertical, 8)
                         .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .leading)
                 }
@@ -60,14 +59,24 @@ struct EntryPadView: View {
         }
     }
 
-    /// Betrag in der Mitte des freien Platzes, das Übrige darunter.
-    private var entry: some View {
-        VStack(alignment: .leading, spacing: 0) {
+    /// Betrag, darunter die Restkurve über die ganze Breite, dann wofür und wann.
+    private func entry(isSmall: Bool) -> some View {
+        let now = store.summary()
+        let then = store.summary(adding: amount ?? 0, income: income, on: date)
+        return VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 0)
-            amountLine
-            Spacer(minLength: 6)
-            detailLine
-            afterLine.padding(.top, 10)
+            amountLine(isSmall: isSmall).padding(.horizontal, 24)
+            if large {
+                Spacer(minLength: 6)
+            } else if now.income > 0 {
+                SpendCurveView(preview: SpendPreview(before: now, after: then), height: isSmall ? 56 : 88, today: store.today)
+                    .padding(.top, isSmall ? 2 : 10)
+                    .padding(.bottom, isSmall ? 2 : 10)
+            } else {
+                Spacer(minLength: 6).frame(maxHeight: 40)
+            }
+            detailLine.padding(.horizontal, 24)
+            if now.income > 0 { AfterLine(rest: then, currency: store.currency).padding(.horizontal, 24).padding(.top, 8) }
         }
     }
 
@@ -103,9 +112,10 @@ struct EntryPadView: View {
 
     // MARK: Betrag
 
-    private var amountLine: some View {
+    private func amountLine(isSmall: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            if !large { Text(T("edit.amount")).mr(.bodyLarge).foregroundStyle(MR.sub) }
+            // Auf dem kleinen iPhone braucht die Kurve den Platz; VoiceOver nennt den Betrag immer beim Namen.
+            if !large && !isSmall { Text(T("edit.amount")).mr(.bodyLarge).foregroundStyle(MR.sub) }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(display)
                     .mr(large ? .big : .hero)
@@ -132,7 +142,7 @@ struct EntryPadView: View {
     private var detailLine: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                TextField(T("pad.what"), text: $note)
+                TextField(T("pad.what"), text: $note, prompt: MRPrompt(T("pad.what")))
                     .font(MR.font(.bodyLarge))
                     .foregroundStyle(MR.ink)
                     .focused($noteFocused)
@@ -163,25 +173,6 @@ struct EntryPadView: View {
         .accessibilityLabel(T("pad.date") + ": " + dateLabel)
     }
 
-    /// Vorschau „danach pro Tag 46,78 €“ (nur bei Ausgaben), eingeleitet mit der gestrichelten Linie der Rampe.
-    @ViewBuilder
-    private var afterLine: some View {
-        if !income, store.summary().income > 0 {
-            let after = store.perDayAfter(amount ?? 0)
-            HStack(alignment: .center, spacing: 10) {
-                if !large { RampSample() }
-                Text(T("pad.after")).mr(.note).foregroundStyle(MR.sub)
-                Spacer(minLength: 6)
-                Text(after.money(store.currency)).mr(.moneyStrong).foregroundStyle(MR.ink)
-                    .lineLimit(1)
-                    .fixedSize()
-            }
-            .frame(minHeight: 28)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .accessibilityElement(children: .combine)
-        }
-    }
-
     // MARK: Kategorie
 
     /// Zuletzt benutzte zuerst, dann Töpfe, dann die übrigen Kategorien.
@@ -191,10 +182,12 @@ struct EntryPadView: View {
         return (store.recentCategories + pots + Category.spending).uniqued()
     }
 
+    private var ready: Bool { (amount ?? 0) > 0 }
+
     /// Eine rollende Reihe fest über der Tastatur: immer ganz zu sehen, keine vorausgewählt.
     private var categoryRow: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T(missingAmount ? "pad.missingAmount" : "pad.tapToSave")).mr(.note)
+            Text(T(missingAmount ? "pad.missingAmount" : ready ? "pad.tapToSave" : "pad.amountFirst")).mr(.note)
                 .foregroundStyle(missingAmount ? MR.over : MR.sub)
                 .padding(.horizontal, 24)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -210,7 +203,7 @@ struct EntryPadView: View {
     }
 
     private func potTile(_ category: Category) -> some View {
-        let ready = (amount ?? 0) > 0
+        let shape = RoundedRectangle(cornerRadius: MR.radiusSmall, style: .continuous)
         return Button { save(category) } label: {
             VStack(alignment: .leading, spacing: 1) {
                 Text(category.title).mr(.body).foregroundStyle(MR.ink)
@@ -222,8 +215,9 @@ struct EntryPadView: View {
             .fixedSize()
             .padding(.horizontal, 16)
             .frame(minWidth: 64, minHeight: 52)
-            .background(MR.surf, in: RoundedRectangle(cornerRadius: MR.radiusSmall, style: .continuous))
-            .opacity(ready ? 1 : 0.4)
+            // Ohne Betrag nur ein Rand: Der Rest im Topf ist gerade vor dem Kauf die nützlichste Auskunft und bleibt voll lesbar.
+            .background(ready ? MR.surf : MR.bg, in: shape)
+            .overlay { shape.strokeBorder(ready ? Color.clear : MR.line, lineWidth: 1) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -303,6 +297,28 @@ struct EntryPadView: View {
             if text == "0" { text = "" }
         }
         text += key
+    }
+}
+
+/// „danach pro Tag 46,78 €“ oder ehrlich „danach im Minus −12,30 €“.
+struct AfterLine: View {
+    let rest: MonthSummary
+    let currency: String
+
+    private var isOver: Bool { rest.rest < 0 }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(T(isOver ? "pad.afterMinus" : "pad.after")).mr(.note).foregroundStyle(MR.sub)
+            Spacer(minLength: 6)
+            Text(isOver ? rest.rest.balancePlain(currency) : rest.perDay.money(currency)).mr(.moneyStrong)
+                .foregroundStyle(isOver ? MR.over : MR.ac)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .frame(minHeight: 28)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityElement(children: .combine)
     }
 }
 

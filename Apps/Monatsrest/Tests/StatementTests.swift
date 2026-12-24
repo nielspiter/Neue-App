@@ -285,6 +285,120 @@ final class StatementTests: XCTestCase {
         XCTAssertEqual(suggest([row(d(2026, 12, 16), "-66.10", "Markt am Eck")], s)[0].match, .new)
     }
 
+    /// Strom steht „am 1.“, die Bank bucht am 15. ab (Prüfung 10, M1): gefragt wird immer, doppelt gezählt nie.
+    @MainActor
+    func testFixedCostOnAnotherDayAsksAndNeverCountsTwice() throws {
+        for (paid, name) in [(false, "Stadtwerke Nord"), (true, "Stadtwerke Nord"), (false, "SWN GmbH"), (true, "SWN GmbH")] {
+            let s = store(d(2026, 12, 23))
+            SetupRow.apply(income: "2.340", startDay: 1, rows: [SetupRow(suggestion: .energy, amount: "64")], to: s)
+            if paid { s.bookFixed(s.fixedDues()[0]) }
+            let rest = s.summary().rest
+            let list = suggest([row(d(2026, 12, 15), "-64", name)], s)
+            guard case .ask(let q) = list[0].match else { return XCTFail("\(name): \(list[0].match)") }
+            XCTAssertEqual(q.isPaid, paid)
+            XCTAssertTrue(q.offersDay)
+            XCTAssertFalse(list[0].isOn)
+            // Ohne Antwort übernommen: nichts ändert sich.
+            s.add(list.filter(\.isOn).map(\.entry))
+            XCTAssertEqual(s.summary().rest, rest)
+            // „Ja, und künftig am 15.“
+            var draft = StatementDraft(fileName: "a.csv", suggestions: list)
+            draft.suggestions[0].answer(belongs: true, movesDay: true)
+            XCTAssertEqual(draft.chosen.count, paid ? 0 : 1)
+            s.add(draft.chosen)
+            let old = draft.dayMoves.compactMap { s.move($0) }
+            XCTAssertEqual(old.count, 1)
+            XCTAssertEqual(s.summary().rest, rest)
+            let due = try XCTUnwrap(s.fixedDues().first)
+            XCTAssertTrue(due.booked)
+            XCTAssertEqual(cal.component(.day, from: due.due), 15)
+            XCTAssertEqual(s.fixedDues().count, 1)
+            // Derselbe Auszug noch einmal bringt nichts Neues.
+            XCTAssertFalse(suggest([row(d(2026, 12, 15), "-64", name)], s)[0].isOn)
+            // „Rückgängig“ legt den alten Tag zurück.
+            for cost in old { s.upsertFixed(cost) }
+            XCTAssertEqual(cal.component(.day, from: s.fixedDues()[0].due), 1)
+            // „Nein“ zählt extra.
+            var extra = list[0]
+            extra.answer(belongs: false)
+            XCTAssertTrue(extra.isOn)
+            XCTAssertNil(extra.dayMove)
+            XCTAssertNil(extra.entry.fixedID)
+        }
+    }
+
+    /// Eine echte zweite gleiche Zahlung verschwindet nie: Ein Termin fragt nur einmal, die andere Zeile bleibt neu.
+    @MainActor
+    func testSecondEqualPaymentStaysVisible() {
+        let s = store(d(2026, 12, 23))
+        s.upsertFixed(FixedCost(name: "Strom", amount: 64, category: .energy, firstDue: d(2026, 12, 1)))
+        let list = suggest([row(d(2026, 12, 14), "-64", "Schuhhaus"), row(d(2026, 12, 15), "-64", "Stadtwerke Nord")], s)
+        // Gefragt wird beim deutlicheren Umsatz, auch wenn der andere näher liegt.
+        guard case .ask = list.first(where: { $0.row.name == "Stadtwerke Nord" })?.match else { return XCTFail() }
+        XCTAssertEqual(list.first { $0.row.name == "Schuhhaus" }?.match, .new)
+        XCTAssertTrue(list.first { $0.row.name == "Schuhhaus" }?.isOn == true)
+        // Im Nachbarmonat gibt es keinen Termin, der fragen könnte.
+        XCTAssertEqual(suggest([row(d(2026, 11, 14), "-64", "Schuhhaus")], s)[0].match, .new)
+    }
+
+    /// Von Hand abgehakt, und ein fremder Name bucht denselben Betrag: fragen statt still als erledigt ablegen.
+    @MainActor
+    func testUnrelatedPaymentNextToATickedCostAsks() {
+        let s = store(d(2026, 12, 23))
+        s.upsertFixed(FixedCost(name: "Handy", amount: 15, category: .phone, firstDue: d(2026, 12, 10)))
+        s.bookFixed(s.fixedDues()[0])
+        var lunch = suggest([row(d(2026, 12, 11), "-15", "Pizzeria Lago")], s)[0]
+        guard case .ask(let q) = lunch.match else { return XCTFail("\(lunch.match)") }
+        XCTAssertTrue(q.isPaid)
+        XCTAssertFalse(q.offersDay)
+        lunch.answer(belongs: false)
+        s.add(lunch.entry)
+        XCTAssertEqual(s.summary().spent, 15)
+    }
+
+    /// Preiserhöhung über 15 %: Der Name genügt für die Frage (K2).
+    @MainActor
+    func testSameNameAlwaysAsks() {
+        let s = store(d(2026, 12, 23))
+        s.upsertFixed(FixedCost(name: "Strom", amount: 64, category: .energy, firstDue: d(2026, 12, 1)))
+        guard case .ask = suggest([row(d(2026, 12, 2), "-98.50", "Nordlicht", "Strom Nachzahlung")], s)[0].match else { return XCTFail() }
+        XCTAssertEqual(suggest([row(d(2026, 12, 2), "-98.50", "Stadtwerke Nord")], s)[0].match, .new)
+    }
+
+    /// Gestern gekauft, erst heute mit „Heute“ getippt (K1): vielleicht dieselbe Zahlung, ohne Haken.
+    @MainActor
+    func testTypedLaterThanBookedIsOnlySuggested() {
+        let s = store(d(2026, 12, 23))
+        s.add(Entry(amount: dec("23.40"), category: .groceries, date: d(2026, 12, 20)))
+        let cases: [(Int, StatementSuggestion.Match)] = [(20, .booked(Category.groceries.title)), (19, .maybe), (18, .maybe), (17, .new)]
+        for (day, match) in cases {
+            let found = suggest([row(d(2026, 12, day), "-23.40", "Markt am Eck")], s)[0]
+            XCTAssertEqual(found.match, match, "Tag \(day)")
+            XCTAssertEqual(found.isOn, match == .new)
+        }
+        // Zwei Umsätze, eine getippte Ausgabe: Der zweite bleibt neu.
+        let two = suggest([row(d(2026, 12, 19), "-23.40", "Markt am Eck"), row(d(2026, 12, 18), "-23.40", "Kino")], s)
+        XCTAssertEqual(two.filter { $0.match == .maybe }.count, 1)
+        XCTAssertEqual(two.filter(\.isOn).count, 1)
+    }
+
+    /// „Umsatzart“ ist keine Betragsspalte, und eine leere Betragsspalte verdeckt Soll und Haben nicht (K6).
+    func testKindColumnIsNotTheAmount() throws {
+        try check("""
+        Buchungstag;Umsatzart;Empfänger;Verwendungszweck;Soll;Haben
+        18.12.2026;Kartenzahlung;Markt am Eck;Einkauf;23,40;
+        01.12.2026;Gutschrift;Firma Beispiel;Lohn;;2.340,55
+        """, ["Markt am Eck", "Firma Beispiel"], ["-23.40", "2340.55"])
+        try check("""
+        Buchungstag;Empfänger;Betrag;Soll;Haben
+        18.12.2026;Markt am Eck;;23,40;
+        """, ["Markt am Eck"], ["-23.40"])
+        try check("""
+        Buchungstag;Empfänger;Umsatz (EUR)
+        18.12.2026;Markt am Eck;-23,40
+        """, ["Markt am Eck"], ["-23.40"])
+    }
+
     /// Derselbe Zeitraum erst als CSV, dann als CAMT: Was auf Tag und Betrag passt, kommt ohne Haken.
     @MainActor
     func testSamePeriodFromAnotherFileFormatIsOnlySuggested() throws {

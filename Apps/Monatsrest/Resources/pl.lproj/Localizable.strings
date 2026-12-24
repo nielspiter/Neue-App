@@ -142,7 +142,6 @@
 "receipt.items.less" = "Pokaż mniej";
 "receipt.sumOk" = "Suma pozycji zgadza się z %@";
 "receipt.sumDiff" = "Pozycje razem %@ · suma %@. Sprawdź.";
-"receipt.notBooked" = "Jeszcze nie zapisano";
 "receipt.book" = "Zapisz %@";
 "receipt.enterAmount" = "Wpisz kwotę";
 "receipt.discard" = "Nie zapisuj";
@@ -262,7 +261,6 @@
 "delete.action" = "Usuń wszystkie dane";
 "delete.title" = "Na pewno usunąć wszystko?";
 "delete.confirm" = "Usuń wszystko";
-"delete.message" = "Wpisy, koperty, koszty stałe, zdjęcia paragonów i ustawienia zostaną usunięte z tego iPhone'a. Subskrypcja pozostanie aktywna.";
 "profile.income.none" = "wpisz";
 "profile.reminders" = "Przypominaj o terminach wypowiedzenia";
 "profile.reminders.sub" = "14 i 3 dni wcześniej oraz ostatniego dnia";
@@ -315,7 +313,6 @@
 "q.start.title" = "Twój miesiąc zaczyna się";
 "q.start.sub" = "Najlepiej w dniu, w którym wpływają pieniądze.";
 "q.income.sub" = "Netto, wystarczy w przybliżeniu. Możesz to zmienić w każdej chwili lub zostawić puste.";
-"setup.intro" = "Wpisz to, co wiesz. Quedo od razu to odejmie.";
 "setup.day" = "%ld. dnia";
 "fix.add" = "Dodaj koszt stały";
 "fix.hasEnd" = "Umowa z datą końcową";
@@ -333,7 +330,6 @@
 "fix.paid" = "Zapłacone";
 "notice.renewed" = "%@: umowa się przedłużyła.";
 "notice.renewed.enter" = "Wpisz nową datę końca";
-"pots.a11y.over" = "Koperta %@: przekroczona o %@, z %@";
 "pots.ahead" = "%@ szybciej niż miesiąc";
 "pots.empty" = "Na przykład 400 na zakupy. Pasek pokazuje, ile zostało i czy wystarczy do końca miesiąca.";
 "pad.what" = "Na co?";
@@ -344,7 +340,6 @@
 "statement.foundCheck" = "Nowe: %ld, do sprawdzenia: %ld, już są: %ld. Nic jeszcze nie zapisano.";
 "statement.check" = "Do sprawdzenia";
 "statement.new" = "Nowe";
-"statement.maybe" = "ten sam dzień i kwota, może już jest";
 "statement.ask.income" = "Czy to twoja pensja?";
 "statement.ask.income.yes" = "Tak, to moja pensja";
 "statement.ask.cost" = "Czy to za: %@?";
@@ -357,3 +352,13 @@
 "scan.privacy" = "Do odczytu zdjęcie trafia do usługi AI wraz z językiem, krajem, walutą i losowym identyfikatorem. My go nie przechowujemy; usługa może je krótko zatrzymać.";
 "receipt.privacy" = "Zdjęcie trafiło do usługi AI wraz z językiem, krajem, walutą i losowym identyfikatorem. Usługa może je krótko zatrzymać. W Quedo zostaje przy wpisie.";
 "profile.privacy" = "Quedo zapisuje wpisy, koperty, koszty stałe i wyciągi tylko na tym iPhonie. Zdjęcie paragonu trafia do odczytu do usługi AI wraz z językiem, krajem, walutą i losowym identyfikatorem. My go nie przechowujemy; usługa może je krótko zatrzymać.";
+"pots.over" = "przekroczona";
+"pots.a11y.over" = "Koperta %@: przekroczona o %@, z %@";
+"pad.afterMinus" = "potem na minusie";
+"pad.amountFirst" = "Najpierw kwota, potem kategoria";
+"statement.maybe" = "ta sama kwota, może już jest";
+"statement.ask.cost.yesDay" = "Tak, i odtąd %ld. dnia";
+"statement.newDay" = "odtąd %ld. dnia";
+"undo.day" = "Zmieniono dzień płatności";
+"setup.intro" = "Wpisz to, co wiesz, i dotknij dnia płatności. Quedo od razu to odejmie.";
+"delete.message" = "Wpisy, koperty, koszty stałe, zdjęcia paragonów, ustawienia i przypomnienia o wypowiedzeniu zostaną usunięte z tego iPhone'a. Zostają: losowy identyfikator chroniący przed nadużyciami, przypomnienie o trwającym bezpłatnym okresie próbnym i subskrypcja.";

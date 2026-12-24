@@ -142,7 +142,6 @@
 "receipt.items.less" = "Mostrar menos";
 "receipt.sumOk" = "A soma dos artigos corresponde a %@";
 "receipt.sumDiff" = "Artigos juntos %@ · total %@. Verifique.";
-"receipt.notBooked" = "Ainda não registado";
 "receipt.book" = "Registar %@";
 "receipt.enterAmount" = "Introduzir valor";
 "receipt.discard" = "Não registar";
@@ -262,7 +261,6 @@
 "delete.action" = "Apagar todos os dados";
 "delete.title" = "Apagar mesmo tudo?";
 "delete.confirm" = "Apagar tudo";
-"delete.message" = "Movimentos, envelopes, despesas fixas, fotos de talões e definições serão apagados deste iPhone. Uma subscrição mantém-se ativa.";
 "profile.income.none" = "indicar";
 "profile.reminders" = "Avisar dos prazos de cancelamento";
 "profile.reminders.sub" = "14 e 3 dias antes e no último dia";
@@ -315,7 +313,6 @@
 "q.start.title" = "O seu mês começa";
 "q.start.sub" = "De preferência no dia em que chega o dinheiro.";
 "q.income.sub" = "Líquido, basta aproximado. Pode alterar quando quiser ou deixar vazio.";
-"setup.intro" = "Indique o que souber. O Quedo desconta logo.";
 "setup.day" = "dia %ld";
 "fix.add" = "Adicionar despesa fixa";
 "fix.hasEnd" = "Contrato com data de fim";
@@ -333,7 +330,6 @@
 "fix.paid" = "Pago";
 "notice.renewed" = "%@ foi renovado.";
 "notice.renewed.enter" = "Escrever a nova data de fim";
-"pots.a11y.over" = "Envelope %@: %@ a mais, de %@";
 "pots.ahead" = "%@ mais depressa do que o mês";
 "pots.empty" = "Por exemplo 400 para o supermercado. A barra mostra o que sobra e se chega ao fim do mês.";
 "pad.what" = "Para quê?";
@@ -344,7 +340,6 @@
 "statement.foundCheck" = "%ld novos, %ld por verificar, %ld já existem. Ainda nada está registado.";
 "statement.check" = "Por verificar";
 "statement.new" = "Novo";
-"statement.maybe" = "mesmo dia e valor, talvez já exista";
 "statement.ask.income" = "É o seu ordenado?";
 "statement.ask.income.yes" = "Sim, é o meu ordenado";
 "statement.ask.cost" = "É de %@?";
@@ -357,3 +352,13 @@
 "scan.privacy" = "Para a leitura, a foto vai para o serviço de IA com o idioma, o país, a moeda e um identificador aleatório. Nós não a guardamos; o serviço pode mantê-la por pouco tempo.";
 "receipt.privacy" = "A foto foi para o serviço de IA com o idioma, o país, a moeda e um identificador aleatório. O serviço pode mantê-la por pouco tempo. No Quedo fica com o movimento.";
 "profile.privacy" = "O Quedo guarda movimentos, envelopes, despesas fixas e extratos apenas neste iPhone. A foto de um talão vai para o serviço de IA para ser lida, com o idioma, o país, a moeda e um identificador aleatório. Nós não a guardamos; o serviço pode mantê-la por pouco tempo.";
+"pots.over" = "excedido";
+"pots.a11y.over" = "Envelope %@ excedido: %@ a mais, de %@";
+"pad.afterMinus" = "depois negativo";
+"pad.amountFirst" = "Primeiro o valor, depois a categoria";
+"statement.maybe" = "mesmo valor, talvez já exista";
+"statement.ask.cost.yesDay" = "Sim, e a partir de agora no dia %ld";
+"statement.newDay" = "a partir de agora no dia %ld";
+"undo.day" = "Dia de débito alterado";
+"setup.intro" = "Indique o que souber e toque no dia em que sai. O Quedo desconta logo.";
+"delete.message" = "Movimentos, envelopes, despesas fixas, fotos de talões, definições e lembretes de cancelamento serão apagados deste iPhone. Ficam: um identificador aleatório contra abusos, o lembrete de um teste gratuito em curso e a sua subscrição.";

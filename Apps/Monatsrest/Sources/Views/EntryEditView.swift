@@ -93,7 +93,7 @@ struct EntryEditView: View {
     private func textRow(_ title: String, _ text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).mr(.note).foregroundStyle(MR.sub).accessibilityHidden(true)
-            TextField(title, text: text, prompt: Text(verbatim: "–"))
+            TextField(title, text: text, prompt: MRPrompt("–"))
                 .font(MR.font(.bodyLarge))
                 .foregroundStyle(MR.ink)
                 .frame(minHeight: 32)

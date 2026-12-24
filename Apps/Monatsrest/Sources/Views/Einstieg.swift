@@ -136,20 +136,27 @@ private struct MoneyPage: View {
     @Binding var income: String
     @Binding var startDay: Int
     let currency: String
+    @FocusState private var typing: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             MRTitle(T("q.income.title"))
                 .padding(.top, 14)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                TextField("0", text: $income)
+                TextField(T("profile.income"), text: $income, prompt: MRPrompt("0"))
                     .keyboardType(.decimalPad)
                     .font(MR.font(.figure))
                     .foregroundStyle(MR.ink)
-                    .accessibilityLabel(T("profile.income"))
+                    .focused($typing)
+                    // So breit wie die Zahl: Das Währungszeichen steht direkt dahinter.
+                    .fixedSize()
                     .accessibilityIdentifier("income")
                 Text(MRCurrency.symbol(currency)).mr(.unit).foregroundStyle(MR.sub).accessibilityHidden(true)
+                Spacer(minLength: 0)
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .contentShape(Rectangle())
+            .onTapGesture { typing = true }
             .padding(.top, 26)
             MRRule(color: MR.line)
             Text(T("q.income.sub")).mr(.note).foregroundStyle(MR.sub)
@@ -184,7 +191,8 @@ private struct FixedPage: View {
                 MRRow(minHeight: 66) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(row.suggestion.title).mr(.bodyLarge).foregroundStyle(MR.ink)
-                        DayOfMonthMenu(day: $row.day, type: .note).padding(.vertical, -7)
+                        DayOfMonthMenu(day: $row.day, type: .note, isChip: true).padding(.vertical, -5)
+                            .accessibilityLabel(row.suggestion.title + ", " + T("edit.date") + ": " + T("setup.day", row.day))
                     }
                 } value: {
                     MRAmountField(label: row.suggestion.title, text: $row.amount.text, currency: currency, type: .potAmount)

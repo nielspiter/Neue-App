@@ -211,10 +211,14 @@ struct RootView: View {
         case .profile:
             ProfileView()
         case .statement(let draft):
-            StatementReviewView(draft: draft) { entries in
+            StatementReviewView(draft: draft) { entries, moves in
                 store.add(entries)
+                let old = moves.compactMap { store.move($0) }
                 cover = nil
-                offerUndo(entries, text: T("undo.imported", entries.count), detail: "")
+                show(Undo(text: entries.isEmpty ? T("undo.day") : T("undo.imported", entries.count), detail: "") {
+                    store.delete(entries)
+                    for cost in old { store.upsertFixed(cost) }
+                })
             }
         }
     }

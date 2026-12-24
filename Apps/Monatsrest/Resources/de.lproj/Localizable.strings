@@ -142,7 +142,6 @@
 "receipt.items.less" = "Weniger zeigen";
 "receipt.sumOk" = "Postensumme stimmt mit %@ überein";
 "receipt.sumDiff" = "Posten zusammen %@ · Gesamtsumme %@. Bitte prüfen.";
-"receipt.notBooked" = "Noch nicht gebucht";
 "receipt.book" = "%@ buchen";
 "receipt.enterAmount" = "Betrag eingeben";
 "receipt.discard" = "Nicht buchen";
@@ -262,7 +261,6 @@
 "delete.action" = "Alle Daten löschen";
 "delete.title" = "Wirklich alles löschen?";
 "delete.confirm" = "Alles löschen";
-"delete.message" = "Buchungen, Töpfe, Fixkosten, Bon-Fotos und Einstellungen werden von diesem iPhone gelöscht. Ein Abo bleibt bestehen.";
 "profile.income.none" = "eintragen";
 "profile.reminders" = "An Kündigungsfristen erinnern";
 "profile.reminders.sub" = "14 und 3 Tage vorher und am letzten Tag";
@@ -315,7 +313,6 @@
 "q.start.title" = "Dein Monat beginnt";
 "q.start.sub" = "Am besten an dem Tag, an dem das Geld kommt.";
 "q.income.sub" = "Netto, grob reicht. Du kannst es jederzeit ändern oder leer lassen.";
-"setup.intro" = "Trag ein, was du weißt. Quedo zieht es gleich vom Monatsrest ab.";
 "setup.day" = "am %ld.";
 "fix.add" = "Fixkosten eintragen";
 "fix.hasEnd" = "Vertrag mit Enddatum";
@@ -333,7 +330,6 @@
 "fix.paid" = "Bezahlt";
 "notice.renewed" = "%@ hat sich verlängert.";
 "notice.renewed.enter" = "Neues Vertragsende eintragen";
-"pots.a11y.over" = "Topf %@: %@ zu viel ausgegeben, von %@";
 "pots.ahead" = "%@ schneller als der Monat";
 "pots.empty" = "Zum Beispiel 400 für Lebensmittel. Der Balken zeigt, was noch da ist, und ob es bis zum Monatsende reicht.";
 "pad.what" = "Wofür?";
@@ -344,7 +340,6 @@
 "statement.foundCheck" = "%ld neu, %ld zu prüfen, %ld schon da. Noch ist nichts gebucht.";
 "statement.check" = "Bitte prüfen";
 "statement.new" = "Neu";
-"statement.maybe" = "gleicher Tag und Betrag, vielleicht schon da";
 "statement.ask.income" = "Ist das dein Gehalt?";
 "statement.ask.income.yes" = "Ja, das ist mein Gehalt";
 "statement.ask.cost" = "Gehört das zu %@?";
@@ -357,3 +352,13 @@
 "scan.privacy" = "Zum Lesen geht das Foto an den KI-Dienst, dazu Sprache, Land, Währung und eine zufällige Kennung. Wir speichern es nicht; der Dienst kann es kurz vorhalten.";
 "receipt.privacy" = "Das Foto ging zum Lesen an den KI-Dienst, dazu Sprache, Land, Währung und eine zufällige Kennung. Der Dienst kann es kurz vorhalten. In Quedo bleibt es bei der Buchung.";
 "profile.privacy" = "Buchungen, Töpfe, Fixkosten und Kontoauszüge speichert Quedo nur auf diesem iPhone. Ein Bon-Foto geht zum Lesen an den KI-Dienst, dazu Sprache, Land, Währung und eine zufällige Kennung. Wir speichern es nicht; der Dienst kann es kurz vorhalten.";
+"pots.over" = "überzogen";
+"pots.a11y.over" = "Topf %@ ist überzogen: %@ zu viel ausgegeben, von %@";
+"pad.afterMinus" = "danach im Minus";
+"pad.amountFirst" = "Erst Betrag, dann Kategorie";
+"statement.maybe" = "gleicher Betrag, vielleicht schon da";
+"statement.ask.cost.yesDay" = "Ja, und künftig am %ld.";
+"statement.newDay" = "künftig am %ld.";
+"undo.day" = "Abbuchungstag geändert";
+"setup.intro" = "Trag ein, was du weißt, und tippe auf den Tag, an dem es abgeht. Quedo zieht es gleich vom Monatsrest ab.";
+"delete.message" = "Buchungen, Töpfe, Fixkosten, Bon-Fotos, Einstellungen und Erinnerungen an Kündigungsfristen werden von diesem iPhone gelöscht. Es bleiben: eine zufällige Kennung zum Schutz vor Missbrauch, die Erinnerung an einen laufenden Gratis-Test und dein Abo.";

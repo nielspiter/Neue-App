@@ -316,7 +316,7 @@ struct FixedEditView: View {
     var body: some View {
         MRForm(title: isNew ? T("fix.add") : T("fix.edit"), canSave: amount > 0 && !cost.name.trimmed.isEmpty,
                onCancel: { dismiss() }, onSave: save) {
-            TextField(T("fix.name"), text: $cost.name)
+            TextField(T("fix.name"), text: $cost.name, prompt: MRPrompt(T("fix.name")))
                 .font(MR.font(.bodyLarge))
                 .foregroundStyle(MR.ink)
                 .frame(minHeight: 60)

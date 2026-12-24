@@ -142,7 +142,6 @@
 "receipt.items.less" = "Minder tonen";
 "receipt.sumOk" = "Som van de artikelen klopt met %@";
 "receipt.sumDiff" = "Artikelen samen %@ · totaal %@. Graag controleren.";
-"receipt.notBooked" = "Nog niet geboekt";
 "receipt.book" = "%@ boeken";
 "receipt.enterAmount" = "Bedrag invoeren";
 "receipt.discard" = "Niet boeken";
@@ -262,7 +261,6 @@
 "delete.action" = "Alle gegevens verwijderen";
 "delete.title" = "Echt alles verwijderen?";
 "delete.confirm" = "Alles verwijderen";
-"delete.message" = "Boekingen, potjes, vaste lasten, bonfoto's en instellingen worden van deze iPhone verwijderd. Een abonnement blijft lopen.";
 "profile.income.none" = "invullen";
 "profile.reminders" = "Herinneren aan opzegtermijnen";
 "profile.reminders.sub" = "14 en 3 dagen vooraf en op de laatste dag";
@@ -315,7 +313,6 @@
 "q.start.title" = "Jouw maand begint";
 "q.start.sub" = "Het liefst op de dag dat het geld binnenkomt.";
 "q.income.sub" = "Netto, ongeveer is genoeg. Je kunt het altijd wijzigen of leeg laten.";
-"setup.intro" = "Vul in wat je weet. Quedo trekt het er meteen af.";
 "setup.day" = "op de %lde";
 "fix.add" = "Vaste last toevoegen";
 "fix.hasEnd" = "Contract met einddatum";
@@ -333,7 +330,6 @@
 "fix.paid" = "Betaald";
 "notice.renewed" = "%@ is verlengd.";
 "notice.renewed.enter" = "Nieuwe einddatum invullen";
-"pots.a11y.over" = "Potje %@: %@ te veel uitgegeven, van %@";
 "pots.ahead" = "%@ sneller dan de maand";
 "pots.empty" = "Bijvoorbeeld 400 voor boodschappen. De balk toont wat er over is en of het genoeg is tot het einde van de maand.";
 "pad.what" = "Waarvoor?";
@@ -344,7 +340,6 @@
 "statement.foundCheck" = "%ld nieuw, %ld te controleren, %ld al aanwezig. Er is nog niets geboekt.";
 "statement.check" = "Graag controleren";
 "statement.new" = "Nieuw";
-"statement.maybe" = "zelfde dag en bedrag, misschien al aanwezig";
 "statement.ask.income" = "Is dit je salaris?";
 "statement.ask.income.yes" = "Ja, dit is mijn salaris";
 "statement.ask.cost" = "Hoort dit bij %@?";
@@ -357,3 +352,13 @@
 "scan.privacy" = "Om te lezen gaat de foto naar de AI-dienst, met taal, land, valuta en een willekeurig kenmerk. Wij bewaren hem niet; de dienst kan hem kort vasthouden.";
 "receipt.privacy" = "De foto ging naar de AI-dienst, met taal, land, valuta en een willekeurig kenmerk. De dienst kan hem kort vasthouden. In Quedo blijft hij bij de boeking.";
 "profile.privacy" = "Quedo bewaart boekingen, potjes, vaste lasten en afschriften alleen op deze iPhone. Een bonfoto gaat om te lezen naar de AI-dienst, met taal, land, valuta en een willekeurig kenmerk. Wij bewaren hem niet; de dienst kan hem kort vasthouden.";
+"pots.over" = "te veel uitgegeven";
+"pots.a11y.over" = "Potje %@: %@ te veel uitgegeven, van %@";
+"pad.afterMinus" = "daarna in het rood";
+"pad.amountFirst" = "Eerst het bedrag, dan de categorie";
+"statement.maybe" = "zelfde bedrag, misschien al aanwezig";
+"statement.ask.cost.yesDay" = "Ja, en voortaan op de %lde";
+"statement.newDay" = "voortaan op de %lde";
+"undo.day" = "Afschrijfdag gewijzigd";
+"setup.intro" = "Vul in wat je weet en tik op de dag van afschrijving. Quedo trekt het er meteen af.";
+"delete.message" = "Boekingen, potjes, vaste lasten, bonfoto's, instellingen en opzegherinneringen worden van deze iPhone verwijderd. Wat blijft: een willekeurige ID tegen misbruik, de herinnering aan een lopende gratis proefperiode en je abonnement.";

@@ -11,6 +11,7 @@
 4-plus -shotStage 2 -seedDemo YES -shotOpen plus
 4b-tippen -shotStage 2 -seedDemo YES -shotOpen pad
 4c-tippen-betrag -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40
+4d-tippen-minus -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 900
 5-buchungen -shotStage 2 -seedDemo YES -startTab bookings
 5b-buchung -shotStage 2 -seedDemo YES -shotOpen edit
 6-toepfe -shotStage 2 -seedDemo YES -startTab pots
@@ -51,6 +52,7 @@ dark
 40-dunkel-toepfe -shotStage 2 -seedDemo YES -startTab pots
 40-dunkel-fix -shotStage 2 -seedDemo YES -startTab fixed
 40-dunkel-tippen -shotStage 2 -seedDemo YES -shotOpen pad
+40-dunkel-tippen-betrag -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40
 40-dunkel-bon -shotStage 2 -seedDemo YES -shotScan YES
 40-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 light
@@ -58,6 +60,7 @@ klein
 50-klein-begruessung -shotStage 0
 50-klein-monat -shotStage 2 -seedDemo YES
 50-klein-tippen -shotStage 2 -seedDemo YES -shotOpen pad
+50-klein-tippen-betrag -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 60
 50-klein-toepfe -shotStage 2 -seedDemo YES -startTab pots
 50-klein-fix -shotStage 2 -seedDemo YES -startTab fixed
 50-klein-bon -shotStage 2 -seedDemo YES -shotScan YES

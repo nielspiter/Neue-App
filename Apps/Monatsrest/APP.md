@@ -35,7 +35,7 @@ CAMT.053/.052 (XML) ist die Empfehlung in allen Sprachen. CSV wird über die Üb
 - Portugal: Caixa Geral de Depósitos („Data mov.“, „Descrição“, „Débito“, „Crédito“): nunomcpereira/SolventAI `cgdCsv.ts`.
 - Polen: mBank („#Data operacji“, „#Kwota“), PKO BP („Nazwa odbiorcy:“ in Spalten ohne Namen), Alior: bank2ynab; leolabs/you-need-a-parser; micode-ai/ai-budget-assistant `pko.parser.ts`.
 Die Quellen sind offene Programme, die genau diese Dateien lesen, keine Unterlagen der Banken; echte Dateien hat die App noch nicht gesehen.
-Zweifel (anderer Betrag als geplant, gleicher Tag und Betrag aus einer anderen Datei) stehen ohne Haken und mit Frage oben.
+Zweifel (anderer Betrag oder anderer Tag als geplant, gleicher Betrag aus einer anderen Datei oder kurz vor einer getippten Ausgabe) stehen ohne Haken und mit Frage oben. Bucht die Bank an einem anderen Tag ab als eingetragen, lässt sich der Tag gleich übernehmen.
 
 ## Offen
 - Zeile in `docs/VARIANTEN.md` und Eintrag in `scripts/aktive_apps.txt` (Steuerung).

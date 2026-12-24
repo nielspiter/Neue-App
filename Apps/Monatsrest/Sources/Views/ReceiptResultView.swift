@@ -44,6 +44,9 @@ struct ReceiptResultView: View {
                     if store.summary().income > 0 {
                         afterLine.padding(.top, 18)
                     }
+                    Text(T("receipt.privacy")).mr(.note).foregroundStyle(MR.sub)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 24)
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 8)
@@ -206,11 +209,9 @@ struct ReceiptResultView: View {
             VStack(alignment: .leading, spacing: 0) {
                 MRRule(color: MR.line)
                     .padding(.top, 20)
-                MRSectionHead(title: T("receipt.items", list.count)) {
-                    Button { editing = true } label: { MRLink(T("book.edit"), type: .pill) }
-                        .buttonStyle(.plain)
-                }
-                .padding(.top, 12)
+                MRSectionHead(title: T("receipt.items", list.count))
+                    .padding(.top, 20)
+                    .padding(.bottom, 6)
                 ForEach(Array(shown.enumerated()), id: \.offset) { _, item in
                     itemRow(item)
                 }
@@ -288,11 +289,13 @@ struct ReceiptResultView: View {
     }
 
     private var afterLine: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(T("receipt.after")).mr(.body).foregroundStyle(MR.sub)
+        let after = store.summary(adding: draft.amount, on: draft.date)
+        let isOver = after.rest < 0
+        return HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(isOver ? T("pad.afterMinus").capitalizedFirst : T("receipt.after")).mr(.body).foregroundStyle(MR.sub)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            Text(store.perDayAfter(draft.amount).money(code)).mr(.moneyLarge).foregroundStyle(MR.ink)
+            Text(isOver ? after.rest.balancePlain(code) : after.perDay.money(code)).mr(.moneyLarge).foregroundStyle(isOver ? MR.over : MR.ink)
                 .lineLimit(1)
         }
         .accessibilityElement(children: .combine)
@@ -304,8 +307,7 @@ struct ReceiptResultView: View {
     // MARK: Unten
 
     private var bottom: some View {
-        VStack(spacing: 10) {
-            Text(T("receipt.notBooked")).mr(.note).foregroundStyle(MR.sub)
+        VStack(spacing: 0) {
             Button {
                 guard draft.amount > 0 else {
                     editing = true
@@ -316,17 +318,13 @@ struct ReceiptResultView: View {
                 Text(draft.amount > 0 ? T("receipt.book", draft.amount.money(code)) : T("receipt.enterAmount"))
             }
             .buttonStyle(MRButtonStyle(kind: draft.amount > 0 ? .primary : .frame))
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(T("receipt.privacy")).mr(.caption).foregroundStyle(MR.sub)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 4)
-                Button { scan.close() } label: { MRLink(T("receipt.discard"), type: .pill, color: MR.sub) }
-                    .buttonStyle(.plain)
+            Button { scan.close() } label: {
+                MRLink(T("receipt.discard"), color: MR.sub).frame(minWidth: 120)
             }
+            .buttonStyle(.plain)
         }
         .padding(.horizontal, 24)
         .padding(.top, 10)
-        .padding(.bottom, 8)
         .background(MR.bg)
         .overlay(alignment: .top) { MRRule() }
     }

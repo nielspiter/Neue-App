@@ -17,7 +17,8 @@ struct PotsView: View {
                 if comparing {
                     ComparisonView().padding(.top, 26)
                 } else {
-                    potPage(pots).padding(.top, 26)
+                    // Ein eigener Stapel: Ohne ihn bekäme jedes Teil der Seite den Abstand noch einmal.
+                    VStack(alignment: .leading, spacing: 0) { potPage(pots) }.padding(.top, 26)
                 }
             }
             .padding(.horizontal, 24)
@@ -38,20 +39,22 @@ struct PotsView: View {
                 .padding(.top, 8)
         } else {
             total(pots)
+            // Der erste Balken mit Heute-Strich erklärt ihn.
+            let named = pots.first { !store.level($0).isOver }?.id
             VStack(alignment: .leading, spacing: 28) {
-                ForEach(Array(pots.enumerated()), id: \.element.id) { index, pot in
+                ForEach(pots) { pot in
                     Button { editing = PotDraft(pot: pot) } label: {
-                        PotRow(level: store.level(pot), title: pot.category.title, currency: store.currency, namesToday: index == 0)
+                        PotRow(level: store.level(pot), title: pot.category.title, currency: store.currency, namesToday: pot.id == named)
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint(T("pots.edit"))
                 }
             }
-            .padding(.top, 28)
+            .padding(.top, 34)
         }
         Button { addPot() } label: { Text(T("pots.add")) }
             .buttonStyle(MRButtonStyle(kind: pots.isEmpty ? .primary : .frame))
-            .padding(.top, 26)
+            .padding(.top, pots.isEmpty ? 24 : 32)
         if pots.isEmpty { ideas }
         if !core.purchases.hasAccess {
             Text(T("pots.freeLimit", AppRecipe.freePots)).mr(.note).foregroundStyle(MR.sub)
@@ -107,8 +110,8 @@ struct PotLevel: Equatable {
 
     var remaining: Decimal { limit - spent }
     var isOver: Bool { remaining < 0 }
-    /// Gefüllter Anteil des Balkens = was noch übrig ist. Überzogen: leer.
-    var filled: Double { limit > 0 ? min(1, max(0, (remaining / limit).double)) : 0 }
+    /// Gefüllter Anteil des Balkens = was noch übrig ist. Überzogen: wie viel zu viel es ist, gemessen am Topf (dann rot).
+    var filled: Double { limit > 0 ? min(1, (abs(remaining) / limit).double) : 0 }
     /// Lage des Heute-Strichs = Anteil des Monats, der mit heute noch kommt (noch 9 von 31 Tagen → 29 %).
     /// Reicht die Füllung bis an den Strich oder darüber, reicht das Geld bei gleichmäßigem Verbrauch.
     var monthLeft: Double { monthDays > 0 ? min(1, max(0, Double(daysLeft) / Double(monthDays))) : 0 }
@@ -119,9 +122,22 @@ struct PotLevel: Equatable {
         return more > limit / 100 ? more : 0
     }
     var perDay: Decimal { remaining > 0 ? remaining / Decimal(max(1, daysLeft)) : 0 }
+
+    /// In Worten, was die Farbe des Balkens sagt.
+    func status(_ currency: String) -> String {
+        if isOver { return T("pots.over") }
+        if ahead > 0 { return T("pots.ahead", ahead.shown(currency)) }
+        return T("pots.perDay", perDay.shown(currency))
+    }
+
+    /// Für VoiceOver: „Topf Haushalt ist überzogen: …“ oder Rest und was er pro Tag bedeutet.
+    func spoken(_ title: String, _ currency: String) -> String {
+        if isOver { return T("pots.a11y.over", title, (-remaining).shown(currency), limit.shown(currency)) }
+        return T("pots.a11y", title, remaining.shown(currency), limit.shown(currency)) + ". " + status(currency)
+    }
 }
 
-/// Eine Topf-Zeile: Name und Rest, darunter der Balken. Violett = reicht, rot = schneller als der Monat.
+/// Eine Topf-Zeile: Name und Rest, darunter der Balken. Violett = reicht, rot = schneller als der Monat oder überzogen; Worte sagen es immer mit.
 struct PotRow: View {
     let level: PotLevel
     let title: String
@@ -132,19 +148,12 @@ struct PotRow: View {
 
     private var warns: Bool { level.isOver || level.ahead > 0 }
 
-    /// In Worten, was die Farbe sagt.
-    private var status: String {
-        if level.ahead > 0 { return T("pots.ahead", level.ahead.shown(currency)) }
-        return T("pots.perDay", level.perDay.shown(currency))
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             MRRow(minHeight: 40, padding: 0) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).mr(.bodyLarge).foregroundStyle(MR.ink)
-                    // Überzogen sagt es der Betrag rechts selbst.
-                    if !level.isOver { Text(status).mr(.note).foregroundStyle(warns ? MR.over : MR.sub) }
+                    Text(level.status(currency)).mr(.note).foregroundStyle(warns ? MR.over : MR.sub)
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -152,14 +161,13 @@ struct PotRow: View {
                 PotAmount(level: level, currency: currency)
             }
             Group {
-                if namesToday { TodayLabel(fraction: level.monthLeft).frame(height: labelHeight) } else { Color.clear.frame(height: 8) }
+                if namesToday, !level.isOver { TodayLabel(fraction: level.monthLeft).frame(height: labelHeight) } else { Color.clear.frame(height: 8) }
             }
-            PotBar(filled: level.filled, today: level.monthLeft, warns: warns).frame(height: 18)
+            PotBar(filled: level.filled, today: level.isOver ? nil : level.monthLeft, warns: warns).frame(height: 18)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(level.isOver ? T("pots.a11y.over", title, (-level.remaining).shown(currency), level.limit.shown(currency))
-            : T("pots.a11y", title, level.remaining.shown(currency), level.limit.shown(currency)) + ". " + status)
+        .accessibilityLabel(level.spoken(title, currency))
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -195,22 +203,25 @@ private struct TodayLabel: View {
 /// Balken 10 pt: Füllung = übrig, senkrechter Strich = so viel vom Monat kommt noch.
 struct PotBar: View {
     let filled: Double
-    let today: Double
+    /// `nil` = überzogen: Dann gibt es nichts mehr einzuteilen.
+    let today: Double?
     let warns: Bool
 
     var body: some View {
         GeometryReader { geo in
             let width = geo.size.width
-            let mark = width * CGFloat(min(1, max(0, today)))
             ZStack(alignment: .leading) {
                 Capsule().fill(MR.track).frame(height: 10)
                 if filled > 0 {
                     Capsule().fill(warns ? MR.over : MR.ac).frame(width: max(10, width * CGFloat(filled)), height: 10)
                 }
-                RoundedRectangle(cornerRadius: 1).fill(MR.ink).frame(width: 2, height: 18)
-                    .padding(.horizontal, 1.5)
-                    .background(MR.bg)
-                    .offset(x: min(max(0, mark - 2.5), width - 5))
+                if let today {
+                    let mark = width * CGFloat(min(1, max(0, today)))
+                    RoundedRectangle(cornerRadius: 1).fill(MR.ink).frame(width: 2, height: 18)
+                        .padding(.horizontal, 1.5)
+                        .background(MR.bg)
+                        .offset(x: min(max(0, mark - 2.5), width - 5))
+                }
             }
             .frame(width: width, height: geo.size.height)
         }

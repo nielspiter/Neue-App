@@ -127,11 +127,12 @@ enum StatementReader {
     /// Findet die Spalten über ihre Überschriften. `nil` = diese Zeile ist keine Kopfzeile.
     private static func columns(_ fields: [String]) -> Columns? {
         let titles = fields.map(plain)
-        func find(_ names: [String]) -> Int? {
+        /// `whole`: Wörter, die nur als ganze Überschrift zählen („Umsatz“, aber nicht „Umsatzart“).
+        func find(_ names: [String], whole: Set<String> = []) -> Int? {
             for name in names {
                 if let i = titles.firstIndex(of: name) { return i }
             }
-            for name in names {
+            for name in names where !whole.contains(name) {
                 if let i = titles.firstIndex(where: { $0.hasPrefix(name) }) { return i }
             }
             return nil
@@ -142,15 +143,17 @@ enum StatementReader {
                               "data operazione", "data contabile", "data mov.", "fecha de operacion", "fecha operacion", "date operation",
                               "date de l'operation", "dateop", "transactiedatum", "datum", "date", "fecha", "data", "transaction date"])
         guard let day = dayColumn else { return nil }
-        let amount = find(["betrag", "umsatz in", "umsatz", "kwota w walucie rachunku", "amount", "montant", "importe", "importo", "valor", "bedrag", "kwota"])
+        let amount = find(["betrag", "umsatz in", "umsatz (", "umsatz", "kwota w walucie rachunku", "amount", "montant", "importe", "importo", "valor",
+                           "bedrag", "kwota"], whole: ["umsatz"])
         let debit = find(["soll", "belastung", "debit", "lastschrift", "addebiti", "uscite", "dare", "cargo"])
         let credit = find(["haben", "gutschrift", "credit", "accrediti", "entrate", "avere", "abono"])
         guard amount != nil || (debit != nil && credit != nil) else { return nil }
         return Columns(
             date: day,
             amount: amount,
-            debit: amount == nil ? debit : nil,
-            credit: amount == nil ? credit : nil,
+            // Nur als Paar: „Lastschrift Ursprungsbetrag“ allein ist keine Soll-Spalte.
+            debit: credit == nil ? nil : debit,
+            credit: debit == nil ? nil : credit,
             payer: find(["zahlungspflichtige", "nazwa nadawcy"]),
             payee: find(["begunstigter/zahlungspflichtiger", "name zahlungsbeteiligter", "auftraggeber/empfanger", "zahlungsempfanger", "begunstigter",
                          "auftraggeber / begunstigter", "empfanger", "partner name", "payee", "naam tegenpartij", "naam / omschrijving",
@@ -160,7 +163,7 @@ enum StatementReader {
             purpose: find(["verwendungszweck", "payment reference", "mededelingen", "omschrijving-1", "omschrijving", "tytul", "szczegoly transakcji",
                            "opis transakcji", "detail de l'ecriture", "informations complementaires", "libelle operation", "reference", "purpose",
                            "beschreibung", "buchungstext", "description"]),
-            kind: find(["buchungstext", "vorgang", "typ transakcji", "opis operacji"]),
+            kind: find(["buchungstext", "umsatzart", "vorgang", "typ transakcji", "opis operacji"]),
             currency: find(["waluta rachunku", "wahrung", "currency", "devise", "divisa", "munt", "waluta", "valutacode"]),
             status: find(["status", "info", "state"]),
             direction: find(["af bij", "creditdebet"])
@@ -180,7 +183,8 @@ enum StatementReader {
             let status = plain(field(line, c.status))
             if status.contains("vorgemerkt") || status.contains("pending") || status.contains("reverted") { continue }
             var found: Decimal?
-            if let i = c.amount {
+            // Eine leere Betragsspalte neben Soll und Haben sagt nichts: dann gelten diese.
+            if let i = c.amount, c.debit == nil || !field(line, i).isEmpty {
                 found = signed(field(line, i)).map { directed($0, field(line, c.direction)) }
             } else if let debit = signed(field(line, c.debit)), debit != 0 {
                 found = -abs(debit)
@@ -361,7 +365,7 @@ struct StatementSuggestion: Identifiable, Equatable, Sendable {
         case booked(String)
         /// Passt zu Fixkosten oder zum Gehalt: wird als bezahlt gebucht und zählt nicht doppelt.
         case fixed(id: UUID, due: Date, name: String)
-        /// Gleicher Tag und Betrag wie eine Zeile aus einer anderen Datei, aber anderer Text: vielleicht dieselbe Zahlung.
+        /// Gleicher Tag und Betrag wie eine Zeile aus einer anderen Datei, oder kurz vor einer getippten Ausgabe gebucht: vielleicht dieselbe Zahlung.
         case maybe
         /// Könnte zum Gehalt oder zu Fixkosten gehören, der Betrag weicht aber ab: Der Nutzer entscheidet.
         case ask(Question)
@@ -376,6 +380,15 @@ struct StatementSuggestion: Identifiable, Equatable, Sendable {
         let isIncome: Bool
         /// Termin ist schon von Hand abgehakt.
         let isPaid: Bool
+        /// Die Bank bucht an einem anderen Tag ab als eingetragen: Den Tag der Fixkosten zum Übernehmen anbieten.
+        var offersDay = false
+    }
+
+    /// Der eingetragene Tag einer Fixkosten-Zeile rückt auf den Tag der Bank.
+    struct DayMove: Equatable, Sendable {
+        let cost: UUID
+        let from: Date
+        let to: Date
     }
 
     let id: String
@@ -383,12 +396,28 @@ struct StatementSuggestion: Identifiable, Equatable, Sendable {
     var match: Match
     var category: Category
     var isOn: Bool
+    private var movedDay: DayMove?
+
+    init(id: String, row: StatementRow, match: Match, category: Category, isOn: Bool) {
+        self.id = id
+        self.row = row
+        self.match = match
+        self.category = category
+        self.isOn = isOn
+    }
 
     var isIncome: Bool { row.amount > 0 }
 
-    /// Antwort auf `ask`: gehört dazu (ersetzt den geplanten Betrag) oder kommt extra dazu.
-    mutating func answer(belongs: Bool) {
+    /// Gewünschte Verschiebung; wer die Zeile danach doch abwählt, verschiebt nichts.
+    var dayMove: DayMove? {
+        if case .fixed = match, !isOn { return nil }
+        return movedDay
+    }
+
+    /// Antwort auf `ask`: gehört dazu (ersetzt den geplanten Betrag, auf Wunsch auch den Tag) oder kommt extra dazu.
+    mutating func answer(belongs: Bool, movesDay: Bool = false) {
         guard case .ask(let q) = match else { return }
+        movedDay = belongs && movesDay ? DayMove(cost: q.cost, from: q.due, to: row.date) : nil
         if !belongs {
             match = .new
             isOn = true
@@ -426,10 +455,15 @@ struct FixedPlan {
         let paid: Decimal?
     }
 
+    /// So viele Tage darf eine Abbuchung neben ihrem Termin liegen, ohne dass gefragt wird.
+    static let nearDays = 6
+
     private let slots: [Slot]
     /// Je Umsatz der sicher zugeordnete Termin.
     private var sure: [Int?]
     private var questions: [Int: Int] = [:]
+    /// Umsätze, die weit neben dem eingetragenen Tag liegen.
+    private var far: Set<Int> = []
 
     init(rows: [StatementRow], entries: [Entry], fixed: [FixedCost], monthStartDay: Int, calendar: Calendar) {
         let days = rows.map { calendar.startOfDay(for: $0.date) }
@@ -454,7 +488,7 @@ struct FixedPlan {
         func gap(_ slot: Slot, _ i: Int) -> Int { abs(calendar.dateComponents([.day], from: slot.due, to: days[i]).day ?? 99) }
         // Das Gehalt gehört in seinen Abrechnungsmonat, egal an welchem Tag es kommt; Abbuchungen liegen nah am Termin.
         func inReach(_ slot: Slot, _ i: Int) -> Bool {
-            if gap(slot, i) <= 6 { return true }
+            if gap(slot, i) <= Self.nearDays { return true }
             return slot.cost.isIncome && BudgetMonth(containing: days[i], startDay: monthStartDay, calendar: calendar).contains(slot.due)
         }
         func sameMonth(_ slot: Slot, _ i: Int) -> Bool {
@@ -492,25 +526,52 @@ struct FixedPlan {
         }
         for (s, i) in owner { sure[i] = s }
 
-        // Was dann noch in Frage kommt, aber im Betrag abweicht, wird gefragt. Jeder Termin nur einmal.
+        // Was dann noch in Frage kommt, wird gefragt: anderer Betrag oder anderer Tag im selben Abrechnungsmonat.
+        // Die deutlichsten Zusammenhänge zuerst, jeder Termin nur einmal. Eine zweite gleiche Zahlung bleibt so eine eigene Ausgabe.
         var asked = Set(owner.keys)
-        for i in order where sure[i] == nil {
-            let paid = abs(rows[i].amount)
-            let text = StatementMatcher.simple(rows[i].name + rows[i].purpose)
-            let guess = StatementMatcher.category(for: rows[i], entries: [])
-            let candidates = found.indices.filter { s in
-                let slot = found[s]
-                guard !asked.contains(s), slot.cost.isIncome == (rows[i].amount > 0), inReach(slot, i) else { return false }
-                // Weihnachtsgeld, neuer Lohn, halber Monat: alles ab der Hälfte des geplanten Gehalts.
-                if slot.cost.isIncome { return paid * 2 >= slot.cost.amount }
-                let name = StatementMatcher.simple(slot.cost.name)
-                let related = (guess != .other && guess == slot.cost.category) || (name.count >= 4 && text.contains(name))
-                return related && Self.isClose(paid, slot.paid ?? slot.cost.amount)
+        for level in [Doubt.clear, .similar, .sameName, .sameAmount] {
+            for i in order where sure[i] == nil && questions[i] == nil {
+                let candidates = found.indices.filter { s in
+                    let slot = found[s]
+                    guard !asked.contains(s), slot.cost.isIncome == (rows[i].amount > 0), inReach(slot, i) || sameMonth(slot, i) else { return false }
+                    return Self.doubt(rows[i], slot.cost, paid: slot.paid) == level
+                }
+                guard let s = candidates.min(by: { gap(found[$0], i) < gap(found[$1], i) }) else { continue }
+                asked.insert(s)
+                questions[i] = s
             }
-            guard let s = candidates.min(by: { gap(found[$0], i) < gap(found[$1], i) }) else { continue }
-            asked.insert(s)
+        }
+        // Von Hand abgehakt und der Betrag passt, aber weder Name noch Art: Es könnte auch ein Einkauf sein, also fragen.
+        for (i, s) in sure.enumerated() {
+            guard let s, found[s].paid != nil, !found[s].cost.isIncome, !Self.isRelated(rows[i], found[s].cost).either else { continue }
+            sure[i] = nil
             questions[i] = s
         }
+        far = Set(questions.filter { gap(found[$0.value], $0.key) > Self.nearDays && !found[$0.value].cost.isIncome }.keys)
+    }
+
+    /// Wie stark ein Umsatz nach einer Fixkosten-Zeile aussieht.
+    private enum Doubt { case clear, similar, sameName, sameAmount }
+
+    private static func doubt(_ row: StatementRow, _ cost: FixedCost, paid: Decimal?) -> Doubt? {
+        let amount = abs(row.amount)
+        // Weihnachtsgeld, neuer Lohn, halber Monat: alles ab der Hälfte des geplanten Gehalts.
+        if cost.isIncome { return amount * 2 >= cost.amount ? .similar : nil }
+        let related = isRelated(row, cost)
+        let exact = amount == cost.amount || amount == paid
+        if exact && related.either { return .clear }
+        if related.either && isClose(amount, paid ?? cost.amount) { return .similar }
+        // Preiserhöhung oder Nachzahlung: Der Name genügt, egal wie weit der Betrag abweicht.
+        if related.name { return .sameName }
+        return exact ? .sameAmount : nil
+    }
+
+    /// Gleicher Name im Text oder gleiche Art.
+    private static func isRelated(_ row: StatementRow, _ cost: FixedCost) -> (name: Bool, either: Bool) {
+        let name = StatementMatcher.simple(cost.name)
+        let named = name.count >= 4 && StatementMatcher.simple(row.name + row.purpose).contains(name)
+        let guess = StatementMatcher.category(for: row, entries: [])
+        return (named, named || (guess != .other && guess == cost.category))
     }
 
     /// Höchstens 15 % auseinander.
@@ -524,7 +585,7 @@ struct FixedPlan {
         guard let s = questions[i] else { return .new }
         let slot = slots[s]
         return .ask(StatementSuggestion.Question(cost: slot.cost.id, due: slot.due, name: slot.cost.name, isIncome: slot.cost.isIncome,
-                                                 isPaid: slot.paid != nil))
+                                                 isPaid: slot.paid != nil, offersDay: far.contains(i)))
     }
 }
 
@@ -566,6 +627,13 @@ enum StatementMatcher {
         let open = sorted.indices.filter { matches[$0] == nil }
         let plan = FixedPlan(rows: open.map { sorted[$0] }, entries: entries, fixed: fixed, monthStartDay: monthStartDay, calendar: calendar)
         for (n, i) in open.enumerated() { matches[i] = plan.match(n) }
+        // Gestern gekauft, erst heute getippt: Die Bank bucht dann vor dem getippten Tag.
+        for i in open where matches[i] == .new {
+            if let k = free.firstIndex(where: { isJustBefore($0, sorted[i], calendar: calendar) }) {
+                free.remove(at: k)
+                matches[i] = .maybe
+            }
+        }
 
         return sorted.indices.map { i in
             let row = sorted[i]
@@ -600,12 +668,18 @@ enum StatementMatcher {
             .lowercased().filter { $0.isLetter || $0.isNumber })
     }
 
+    /// Die Karte bucht am Tag des Einkaufs oder wenige Tage danach.
     private static func isSame(_ entry: Entry, _ row: StatementRow, calendar: Calendar) -> Bool {
-        guard entry.signed == row.amount else { return false }
-        let from = calendar.startOfDay(for: entry.date)
-        let to = calendar.startOfDay(for: row.date)
-        // Die Karte bucht am Tag des Einkaufs oder wenige Tage danach, nie davor.
-        return (0...4).contains(calendar.dateComponents([.day], from: from, to: to).day ?? 99)
+        entry.signed == row.amount && (0...4).contains(daysLater(row, than: entry, calendar))
+    }
+
+    /// Ein oder zwei Tage davor: Dann war der getippte Tag vielleicht der falsche.
+    private static func isJustBefore(_ entry: Entry, _ row: StatementRow, calendar: Calendar) -> Bool {
+        entry.signed == row.amount && (-2 ... -1).contains(daysLater(row, than: entry, calendar))
+    }
+
+    private static func daysLater(_ row: StatementRow, than entry: Entry, _ calendar: Calendar) -> Int {
+        calendar.dateComponents([.day], from: calendar.startOfDay(for: entry.date), to: calendar.startOfDay(for: row.date)).day ?? 99
     }
 
     /// Gleicher Name wie früher → gleiche Kategorie; sonst bekannte Wörter; sonst „Sonstiges“.

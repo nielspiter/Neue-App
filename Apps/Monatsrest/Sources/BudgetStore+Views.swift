@@ -40,11 +40,11 @@ extension BudgetStore {
 
     // MARK: Plan
 
-    /// „Danach pro Tag“, wenn heute zusätzlich `amount` ausgegeben (oder eingenommen) würde.
-    func perDayAfter(_ amount: Decimal, income: Bool = false) -> Decimal {
-        let s = summary()
-        let rest = income ? s.rest + amount : s.rest - amount
-        return rest > 0 ? rest / Decimal(s.daysLeft) : 0
+    /// Der laufende Monat, als wäre `amount` schon gebucht: dieselbe Rechnung wie die große Zahl auf „Monat“.
+    /// Liegt der Tag in einem anderen Monat, ändert sich an diesem nichts.
+    func summary(adding amount: Decimal, income: Bool = false, on date: Date? = nil) -> MonthSummary {
+        let extra = Entry(amount: amount, isIncome: income, category: .other, date: date ?? today)
+        return MonthSummary.make(month: currentMonth, entries: data.entries + [extra], fixed: data.fixed, now: today)
     }
 
     // MARK: Fixkosten
@@ -92,6 +92,14 @@ extension BudgetStore {
         var changed = cost
         changed.renews = false
         upsertFixed(changed)
+    }
+
+    /// Abbuchungstag auf den Tag der Bank legen; schon Bezahltes bleibt bezahlt. Gibt die Zeile zurück, wie sie vorher war.
+    @discardableResult
+    func move(_ day: StatementSuggestion.DayMove) -> FixedCost? {
+        guard let cost = data.fixed.first(where: { $0.id == day.cost }), cost.step(of: day.from) != nil else { return nil }
+        upsertFixed(cost.moved(from: day.from, to: day.to))
+        return cost
     }
 
     // MARK: Töpfe

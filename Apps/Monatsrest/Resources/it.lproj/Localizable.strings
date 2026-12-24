@@ -142,7 +142,6 @@
 "receipt.items.less" = "Mostra meno";
 "receipt.sumOk" = "La somma degli articoli corrisponde a %@";
 "receipt.sumDiff" = "Articoli insieme %@ · totale %@. Da controllare.";
-"receipt.notBooked" = "Non ancora registrato";
 "receipt.book" = "Registra %@";
 "receipt.enterAmount" = "Inserisci l'importo";
 "receipt.discard" = "Non registrare";
@@ -262,7 +261,6 @@
 "delete.action" = "Elimina tutti i dati";
 "delete.title" = "Eliminare davvero tutto?";
 "delete.confirm" = "Elimina tutto";
-"delete.message" = "Movimenti, buste, spese fisse, foto degli scontrini e impostazioni verranno eliminati da questo iPhone. Un abbonamento resta attivo.";
 "profile.income.none" = "inserisci";
 "profile.reminders" = "Ricorda i termini di disdetta";
 "profile.reminders.sub" = "14 e 3 giorni prima e l'ultimo giorno";
@@ -315,7 +313,6 @@
 "q.start.title" = "Il tuo mese inizia";
 "q.start.sub" = "Meglio il giorno in cui arrivano i soldi.";
 "q.income.sub" = "Netto, basta una stima. Puoi cambiarlo quando vuoi o lasciarlo vuoto.";
-"setup.intro" = "Inserisci quello che sai. Quedo lo detrae subito.";
 "setup.day" = "il %ld";
 "fix.add" = "Aggiungi spesa fissa";
 "fix.hasEnd" = "Contratto con scadenza";
@@ -333,7 +330,6 @@
 "fix.paid" = "Pagato";
 "notice.renewed" = "%@ si è rinnovato.";
 "notice.renewed.enter" = "Inserisci la nuova scadenza";
-"pots.a11y.over" = "Busta %@: %@ di troppo, su %@";
 "pots.ahead" = "%@ più veloce del mese";
 "pots.empty" = "Per esempio 400 per la spesa. La barra mostra quanto resta e se basta fino a fine mese.";
 "pad.what" = "Per cosa?";
@@ -344,7 +340,6 @@
 "statement.foundCheck" = "%ld nuovi, %ld da controllare, %ld già presenti. Ancora nulla è registrato.";
 "statement.check" = "Da controllare";
 "statement.new" = "Nuovo";
-"statement.maybe" = "stesso giorno e importo, forse già presente";
 "statement.ask.income" = "È il tuo stipendio?";
 "statement.ask.income.yes" = "Sì, è il mio stipendio";
 "statement.ask.cost" = "È per %@?";
@@ -357,3 +352,13 @@
 "scan.privacy" = "Per la lettura la foto va al servizio di IA con lingua, Paese, valuta e un codice casuale. Noi non la salviamo; il servizio può conservarla per poco tempo.";
 "receipt.privacy" = "La foto è andata al servizio di IA con lingua, Paese, valuta e un codice casuale. Il servizio può conservarla per poco. In Quedo resta con il movimento.";
 "profile.privacy" = "Quedo salva movimenti, buste, spese fisse ed estratti conto solo su questo iPhone. La foto di uno scontrino va al servizio di IA per la lettura, con lingua, Paese, valuta e un codice casuale. Noi non la salviamo; il servizio può conservarla per poco tempo.";
+"pots.over" = "superata";
+"pots.a11y.over" = "Busta %@ superata: %@ di troppo, su %@";
+"pad.afterMinus" = "poi in rosso";
+"pad.amountFirst" = "Prima l'importo, poi la categoria";
+"statement.maybe" = "stesso importo, forse già presente";
+"statement.ask.cost.yesDay" = "Sì, e d'ora in poi il %ld";
+"statement.newDay" = "d'ora in poi il %ld";
+"undo.day" = "Giorno di addebito modificato";
+"setup.intro" = "Inserisci quello che sai e tocca il giorno dell'addebito. Quedo lo detrae subito.";
+"delete.message" = "Movimenti, buste, spese fisse, foto degli scontrini, impostazioni e promemoria di disdetta verranno eliminati da questo iPhone. Restano: un identificativo casuale contro gli abusi, il promemoria di una prova gratuita in corso e il tuo abbonamento.";

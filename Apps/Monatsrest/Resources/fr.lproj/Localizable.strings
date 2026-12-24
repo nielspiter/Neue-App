@@ -142,7 +142,6 @@
 "receipt.items.less" = "Afficher moins";
 "receipt.sumOk" = "La somme des articles correspond à %@";
 "receipt.sumDiff" = "Articles ensemble %@ · total %@. À vérifier.";
-"receipt.notBooked" = "Pas encore enregistré";
 "receipt.book" = "Enregistrer %@";
 "receipt.enterAmount" = "Saisir le montant";
 "receipt.discard" = "Ne pas enregistrer";
@@ -262,7 +261,6 @@
 "delete.action" = "Supprimer toutes les données";
 "delete.title" = "Vraiment tout supprimer ?";
 "delete.confirm" = "Tout supprimer";
-"delete.message" = "Écritures, enveloppes, frais fixes, photos de tickets et réglages seront supprimés de cet iPhone. Un abonnement reste actif.";
 "profile.income.none" = "indiquer";
 "profile.reminders" = "Rappeler les délais de résiliation";
 "profile.reminders.sub" = "14 et 3 jours avant, puis le dernier jour";
@@ -315,7 +313,6 @@
 "q.start.title" = "Votre mois commence";
 "q.start.sub" = "Idéalement le jour où l'argent arrive.";
 "q.income.sub" = "Net, une estimation suffit. Modifiable à tout moment, ou laissez vide.";
-"setup.intro" = "Indiquez ce que vous savez. Quedo le déduit tout de suite.";
 "setup.day" = "le %ld";
 "fix.add" = "Ajouter un frais fixe";
 "fix.hasEnd" = "Contrat avec date de fin";
@@ -333,7 +330,6 @@
 "fix.paid" = "Payé";
 "notice.renewed" = "%@ a été reconduit.";
 "notice.renewed.enter" = "Saisir la nouvelle date de fin";
-"pots.a11y.over" = "Enveloppe %@ : dépassée de %@, sur %@";
 "pots.ahead" = "%@ en avance sur le mois";
 "pots.empty" = "Par exemple 400 pour les courses. La barre montre ce qu'il reste et si cela suffit jusqu'à la fin du mois.";
 "pad.what" = "Pour quoi ?";
@@ -344,7 +340,6 @@
 "statement.foundCheck" = "%ld nouvelles, %ld à vérifier, %ld déjà là. Rien n'est encore enregistré.";
 "statement.check" = "À vérifier";
 "statement.new" = "Nouveau";
-"statement.maybe" = "même jour et même montant, peut-être déjà là";
 "statement.ask.income" = "Est-ce votre salaire ?";
 "statement.ask.income.yes" = "Oui, c'est mon salaire";
 "statement.ask.cost" = "Est-ce pour %@ ?";
@@ -357,3 +352,13 @@
 "scan.privacy" = "Pour la lecture, la photo est envoyée au service d'IA avec la langue, le pays, la devise et un identifiant aléatoire. Nous ne la conservons pas ; le service peut la garder brièvement.";
 "receipt.privacy" = "La photo a été envoyée au service d'IA avec la langue, le pays, la devise et un identifiant aléatoire. Le service peut la garder brièvement. Dans Quedo, elle reste avec l'écriture.";
 "profile.privacy" = "Quedo n'enregistre les écritures, enveloppes, frais fixes et relevés que sur cet iPhone. Une photo de ticket est envoyée au service d'IA pour lecture, avec la langue, le pays, la devise et un identifiant aléatoire. Nous ne la conservons pas ; le service peut la garder brièvement.";
+"pots.over" = "dépassée";
+"pots.a11y.over" = "Enveloppe %@ dépassée de %@, sur %@";
+"pad.afterMinus" = "ensuite à découvert";
+"pad.amountFirst" = "D'abord le montant, puis la catégorie";
+"statement.maybe" = "même montant, peut-être déjà là";
+"statement.ask.cost.yesDay" = "Oui, et désormais le %ld";
+"statement.newDay" = "désormais le %ld";
+"undo.day" = "Jour de prélèvement modifié";
+"setup.intro" = "Indiquez ce que vous savez et touchez le jour du prélèvement. Quedo le déduit tout de suite.";
+"delete.message" = "Écritures, enveloppes, frais fixes, photos de tickets, réglages et rappels de résiliation seront supprimés de cet iPhone. Restent : un identifiant aléatoire contre les abus, le rappel d'un essai gratuit en cours et votre abonnement.";

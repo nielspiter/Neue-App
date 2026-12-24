@@ -97,6 +97,7 @@ enum DemoData {
             StatementRow(date: day(1), amount: money("-12.90"), name: "Stadtbibliothek", purpose: "Jahreskarte"),
             StatementRow(date: day(1), amount: money("3120.00"), name: "Weber Holzbau", purpose: "Lohn und Weihnachtsgeld"),
             StatementRow(date: day(2), amount: money("45.00"), name: "Lena Vogt", purpose: "Konzertkarten"),
+            StatementRow(date: day(2), amount: money("-34.99"), name: "Netz Direkt", purpose: "Rechnung"),
             StatementRow(date: day(3), amount: money("-52.10"), name: "Tankstelle Nord", purpose: "Kartenzahlung"),
             StatementRow(date: day(4), amount: money("-31.80"), name: "Pizzeria Lago", purpose: "Kartenzahlung")
         ]

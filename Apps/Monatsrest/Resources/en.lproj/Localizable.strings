@@ -142,7 +142,6 @@
 "receipt.items.less" = "Show less";
 "receipt.sumOk" = "Items add up to %@";
 "receipt.sumDiff" = "Items together %@ · total %@. Please check.";
-"receipt.notBooked" = "Not entered yet";
 "receipt.book" = "Enter %@";
 "receipt.enterAmount" = "Enter amount";
 "receipt.discard" = "Don't enter";
@@ -262,7 +261,6 @@
 "delete.action" = "Delete all data";
 "delete.title" = "Really delete everything?";
 "delete.confirm" = "Delete everything";
-"delete.message" = "Entries, pots, fixed costs, receipt photos and settings will be deleted from this iPhone. A subscription stays active.";
 "profile.income.none" = "add";
 "profile.reminders" = "Remind me of notice periods";
 "profile.reminders.sub" = "14 and 3 days before and on the last day";
@@ -315,7 +313,6 @@
 "q.start.title" = "Your month starts";
 "q.start.sub" = "Ideally on the day your money arrives.";
 "q.income.sub" = "After tax, roughly is fine. You can change it anytime or leave it empty.";
-"setup.intro" = "Enter what you know. Quedo deducts it right away.";
 "setup.day" = "on day %ld";
 "fix.add" = "Add a fixed cost";
 "fix.hasEnd" = "Contract with an end date";
@@ -333,7 +330,6 @@
 "fix.paid" = "Paid";
 "notice.renewed" = "%@ has renewed.";
 "notice.renewed.enter" = "Enter the new end date";
-"pots.a11y.over" = "Pot %@: %@ over, out of %@";
 "pots.ahead" = "%@ faster than the month";
 "pots.empty" = "For example 400 for groceries. The bar shows what is left and whether it lasts to the end of the month.";
 "pad.what" = "What for?";
@@ -344,7 +340,6 @@
 "statement.foundCheck" = "%ld new, %ld to check, %ld already there. Nothing is entered yet.";
 "statement.check" = "Please check";
 "statement.new" = "New";
-"statement.maybe" = "same day and amount, may already be there";
 "statement.ask.income" = "Is this your salary?";
 "statement.ask.income.yes" = "Yes, this is my salary";
 "statement.ask.cost" = "Is this for %@?";
@@ -357,3 +352,13 @@
 "scan.privacy" = "To read it, the photo goes to the AI service with your language, country, currency and a random ID. We don't store it; the service may keep it briefly.";
 "receipt.privacy" = "The photo went to the AI service to be read, with language, country, currency and a random ID. The service may keep it briefly. In Quedo it stays with the entry.";
 "profile.privacy" = "Quedo stores entries, pots, fixed costs and statements only on this iPhone. A receipt photo goes to the AI service to be read, with language, country, currency and a random ID. We don't store it; the service may keep it briefly.";
+"pots.over" = "overspent";
+"pots.a11y.over" = "Pot %@ is overspent: %@ over, out of %@";
+"pad.afterMinus" = "then overdrawn";
+"pad.amountFirst" = "Amount first, then category";
+"statement.maybe" = "same amount, may already be there";
+"statement.ask.cost.yesDay" = "Yes, and from now on day %ld";
+"statement.newDay" = "from now on day %ld";
+"undo.day" = "Payment day changed";
+"setup.intro" = "Enter what you know and tap the day it goes out. Quedo deducts it right away.";
+"delete.message" = "Entries, pots, fixed costs, receipt photos, settings and notice reminders will be deleted from this iPhone. What stays: a random ID that prevents abuse, the reminder about a running free trial and your subscription.";

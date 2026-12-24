@@ -78,7 +78,7 @@ struct BookingsView: View {
     private var search: some View {
         HStack(spacing: 10) {
             MRIcon(glyph: .search, size: 19).foregroundStyle(MR.sub)
-            TextField(T("book.search2"), text: $query)
+            TextField(T("book.search2"), text: $query, prompt: MRPrompt(T("book.search2")))
                 .font(MR.font(.body))
                 .foregroundStyle(MR.ink)
                 .autocorrectionDisabled()

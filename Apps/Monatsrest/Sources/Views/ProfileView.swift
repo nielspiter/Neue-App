@@ -361,11 +361,8 @@ struct ProfileView: View {
     }
 
     private func deleteAll() {
-        store.eraseAll()
-        ExportFile.clear()
-        let values = UserDefaults.standard
-        for key in [MRPrivacy.hideKey, MRPrivacy.lockKey, NoticeReminders.onKey, MRAppearance.key, MRLanguage.key] { values.removeObject(forKey: key) }
-        Task { await NoticeReminders.refresh(store) }
+        DataEraser.erase(store)
+        Task { await DataEraser.cancelNotices(store) }
         dismiss()
         core.resetOnboarding()
     }
@@ -435,6 +432,8 @@ struct MonthValuesSheet: View {
 struct DayOfMonthMenu: View {
     @Binding var day: Int
     var type: MRType = .bodyLarge
+    /// Als kleine Fläche: Auf einen Blick zu sehen, dass sich der Tag ändern lässt.
+    var isChip = false
 
     var body: some View {
         Menu {
@@ -447,6 +446,9 @@ struct DayOfMonthMenu: View {
                 MRIcon(glyph: .chevronDown, size: 13)
             }
             .foregroundStyle(MR.ac)
+            .padding(.horizontal, isChip ? 10 : 0)
+            .padding(.vertical, isChip ? 5 : 0)
+            .background(isChip ? MR.tint : Color.clear, in: Capsule(style: .continuous))
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
