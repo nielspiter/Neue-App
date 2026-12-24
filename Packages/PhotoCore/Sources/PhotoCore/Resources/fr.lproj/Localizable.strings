@@ -290,3 +290,4 @@
 "report.chain.ok" = "Chaîne de sommes de contrôle vérifiée : inchangée. Somme de contrôle de tête %@";
 "report.chain.broken" = "Chaîne de sommes de contrôle vérifiée : modifiée ou endommagée à partir de la ligne %d.";
 "due.many" = "%d échéances";
+"paywall.restore.unreachable" = "L’App Store est injoignable pour le moment. Impossible de savoir s’il existe un achat. Réessayez plus tard.";
