@@ -595,7 +595,8 @@ struct DepotZeile: View {
         VStack(spacing: 0) {
             Linie()
             HStack(spacing: 10) {
-                FlexZeile(ausrichtung: .center, abstand: 8) {
+                // Die Lücke hat selbst 8: Mehr Abstand ließe „Freistellungsauftrag“ auf dem kleinen iPhone umbrechen.
+                FlexZeile(ausrichtung: .center, abstand: 0) {
                     Text(titel).foregroundStyle(stil.tinte).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     FlexLuecke()
                     if let wert { Text(wert).monospacedDigit().foregroundStyle(leise ? stil.gedaempft : stil.tinte).fixedSize() }

@@ -1675,7 +1675,7 @@ final class RundeNeunTests: XCTestCase {
         func zeile(_ h: Herkunft) -> String { h.markiert.map { h.zeilen[$0].links + " " + h.zeilen[$0].rechts } ?? "" }
         var (b, h) = try gelesen(kauf("Provision EUR 4,90", ende: "1.004,90 zu Lasten Konto 1234567890"))
         XCTAssertEqual(zeile(h), "Ausmachender Betrag EUR 1.004,90", "die Kontonummer wird nie gespeichert")
-        XCTAssertEqual(h.rechnungen, [10.0.eingabe + " × " + 100.0.geld + " = " + 1000.0.geld, 1000.0.geld + " + " + 4.90.geld + " = " + 1004.90.geld])
+        XCTAssertEqual(h.rechnungen, [(10.0).eingabe + " × " + 100.0.geld + " = " + 1000.0.geld, 1000.0.geld + " + " + 4.90.geld + " = " + 1004.90.geld])
         XCTAssertEqual(Depotblatt.ausmachend(b), 1004.90, accuracy: 0.001)
         // Ohne Abzüge nur eine Zeile.
         (b, h) = try gelesen(kauf("", ende: "1.000,00"))
@@ -1692,12 +1692,12 @@ final class RundeNeunTests: XCTestCase {
         (b, h) = try gelesen("Dividendengutschrift\nAllianz SE\nISIN DE0008404005\nStück 15\nDividende pro Stück 15,40 EUR\nZahltag 11.05.2026\nBruttobetrag EUR 231,00\n"
             + "Kapitalertragsteuer EUR 57,75\nSolidaritätszuschlag EUR 3,17\nAusmachender Betrag EUR 170,08")
         XCTAssertEqual(zeile(h), "Ausmachender Betrag EUR 170,08")
-        XCTAssertEqual(h.rechnungen, [15.0.eingabe + " × " + 15.40.geld + " = " + 231.0.geld, 231.0.geld + " − " + 60.92.geld + " = " + 170.08.geld])
+        XCTAssertEqual(h.rechnungen, [(15.0).eingabe + " × " + 15.40.geld + " = " + 231.0.geld, 231.0.geld + " − " + 60.92.geld + " = " + 170.08.geld])
         // Fremdwährung: Stück × Kurs steht so nicht auf dem Beleg, die Summe in Heimatwährung geht auf.
         (b, h) = try gelesen("Wertpapierabrechnung Kauf\nISIN US0378331005\nSchlusstag 14.05.2026\nStück 10\nKurs USD 100,00\nKurswert USD 1.000,00\nProvision USD 10,00\n"
             + "Devisenkurs EUR/USD 1,2500\nAusmachender Betrag EUR 808,00")
         XCTAssertEqual(zeile(h), "Ausmachender Betrag EUR 808,00")
-        XCTAssertEqual(h.rechnungen, [800.0.geld + " + " + 8.0.geld + " = " + 808.0.geld])
+        XCTAssertEqual(h.rechnungen, [(800.0).geld + " + " + 8.0.geld + " = " + 808.0.geld])
         XCTAssertEqual(b.betrag, 800, accuracy: 0.001)
         // Geht es nicht auf den Cent auf, steht keine Rechnung da.
         XCTAssertTrue(Herkunft.rechnungen(b, wert: 807.99).isEmpty)
@@ -1710,7 +1710,7 @@ final class RundeNeunTests: XCTestCase {
         b.belegZeilen = "Kurswert EUR 1.100,00\nProvision EUR 4,90\nBörsengebühr EUR 1,50\nAusmachender Betrag EUR 1.106,40"
         let h = Herkunft.von(b, wert: 6.40, feld: .gebuehren)
         XCTAssertEqual(h.zeilen.indices.filter { h.istMarkiert($0) }, [1, 2])
-        XCTAssertEqual(h.rechnungen, [4.90.geld + " + " + 1.50.geld + " = " + 6.40.geld])
+        XCTAssertEqual(h.rechnungen, [(4.90).geld + " + " + 1.50.geld + " = " + 6.40.geld])
     }
 
     // „Netto erhalten“ ist, was ankam: Auch eine Gebühr auf die Dividende geht ab, in der Liste wie in der Summe.

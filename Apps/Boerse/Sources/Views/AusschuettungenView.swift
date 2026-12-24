@@ -285,17 +285,25 @@ struct GutschriftZeile: View {
         VStack(spacing: 0) {
             Linie()
             // Der Pfeil wie in jeder anderen Belegliste: Ein Tipp öffnet den Beleg.
-            HStack(spacing: 8) {
-                FlexZeile(abstand: schriftgroesse.isAccessibilitySize ? 8 : 6) {
-                    Text(tag).font(stil.zeile).foregroundStyle(stil.gedaempft).nebenbei()
-                        .frame(width: schriftgroesse.isAccessibilitySize ? nil : tagBreite, alignment: .leading)
-                    Text(name).font(stil.reihe).foregroundStyle(stil.tinte).multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    FlexLuecke()
-                    Text(betrag).font(stil.reiheStark).foregroundStyle(stil.tinte).fixedSize()
+            Group {
+                if schriftgroesse.isAccessibilitySize {
+                    // Neben dem Tag, damit Name und Betrag die ganze Breite behalten.
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 8) { tagText; Spacer(minLength: 0); Pfeil() }
+                        nameText
+                        betragText
+                    }
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        tagText.frame(width: tagBreite, alignment: .leading)
+                        nameText
+                        Spacer(minLength: 8)
+                        betragText
+                        Pfeil().padding(.leading, 2)
+                    }
                 }
-                Pfeil()
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .monospacedDigit()
             .padding(.vertical, 5)
             .frame(minHeight: 47)
@@ -303,4 +311,12 @@ struct GutschriftZeile: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
+
+    private var tagText: some View { Text(tag).font(stil.zeile).foregroundStyle(stil.gedaempft).nebenbei() }
+
+    private var nameText: some View {
+        Text(name).font(stil.reihe).foregroundStyle(stil.tinte).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var betragText: some View { Text(betrag).font(stil.reiheStark).foregroundStyle(stil.tinte).fixedSize() }
 }

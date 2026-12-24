@@ -153,18 +153,29 @@ struct EntwurfFormular: View {
         if let vorschlag = entwurf.vorschlag(feld) { uebernehmen(feld, vorschlag.rechnung, vorschlag.wert) }
     }
 
-    /// Links, woher der Vorschlag kommt, rechts die Taste; bei größter Schrift die Rechnung darüber.
+    /// Links, woher der Vorschlag kommt, rechts die Taste; bei größter Schrift und langen Beträgen die Rechnung darüber, nie umgebrochen.
     private func uebernehmen(_ feld: PruefFeld, _ rechnung: String, _ wert: Double) -> some View {
-        FlexZeile(ausrichtung: .center, abstand: 8) {
-            Text(rechnung).font(stil.zeile).monospacedDigit().foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true)
-            FlexLuecke()
-            kurzTaste(T("open.take", feld == .kurs ? wert.kursGenau : wert.geldImmer)) {
-                fokus = nil
-                entwurf.setze(feld, wert.feld(2...(feld == .kurs ? 4 : 2)))
-                zuletzt = entwurf.offenePruefung.first ?? feld
+        let weg = Text(rechnung).font(stil.zeile).monospacedDigit().foregroundStyle(stil.gedaempft)
+        let taste = kurzTaste(T("open.take", feld == .kurs ? wert.kursGenau : wert.geldImmer)) {
+            fokus = nil
+            entwurf.setze(feld, wert.feld(2...(feld == .kurs ? 4 : 2)))
+            zuletzt = entwurf.offenePruefung.first ?? feld
+        }
+        return Group {
+            if gross {
+                VStack(alignment: .leading, spacing: 4) { weg; taste }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 0) { weg.fixedSize(); Spacer(minLength: 12); taste }
+                    VStack(alignment: .leading, spacing: 0) {
+                        weg.padding(.top, 8)
+                        taste.frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                }
+                .padding(.top, -8)
             }
         }
-        .padding(.top, gross ? 0 : -8)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func kurzTaste(_ titel: String, aktion: @escaping () -> Void) -> some View {
