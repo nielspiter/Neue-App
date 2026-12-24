@@ -74,7 +74,9 @@ struct StartAnsicht: View {
     }
 
     private func inhalt(klein: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        // Kleines iPhone mit zwei Knöpfen unten: Der Hinweis unter der Prüfung passt nur, wenn die Zeile enger steht.
+        let knapp = klein && !gross && gescheitert
+        return VStack(alignment: .leading, spacing: 0) {
             kopfLeiste
                 .padding(.horizontal, HTStyle.Mass.rand)
                 .padding(.top, HTStyle.Mass.eng)
@@ -88,11 +90,11 @@ struct StartAnsicht: View {
                 .padding(.top, gross ? 0 : 24)
             unterBild
                 .padding(.horizontal, HTStyle.Mass.rand)
-            Spacer(minLength: gross ? 0 : HTStyle.Mass.eng)
-            zeilen
+            Spacer(minLength: gross ? 0 : (knapp ? 0 : HTStyle.Mass.eng))
+            zeilen(knapp: knapp)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 .padding(.horizontal, HTStyle.Mass.rand)
-            Spacer(minLength: gross ? 24 : HTStyle.Mass.abstand)
+            Spacer(minLength: gross ? 24 : (knapp ? 0 : HTStyle.Mass.abstand))
         }
     }
 
@@ -128,11 +130,11 @@ struct StartAnsicht: View {
         .padding(.top, -8)
     }
 
-    @ViewBuilder private var zeilen: some View {
+    @ViewBuilder private func zeilen(knapp: Bool) -> some View {
         // Verbunden steht das Ziel im Satz und in der Röhre. Nach einem Fehler führt bei sehr großer Schrift „Zugang prüfen“ dorthin.
         if gross, tunnel.zustand != .verbunden, !gescheitert { zielZeile }
         // Die Frage steht einmal da, wo sonst die Prüfung steht: So bleibt sie auch auf dem kleinen iPhone ganz über dem Knopf.
-        if tunnel.fragtNachBescheid { bescheidFrage } else { pruefZeile }
+        if tunnel.fragtNachBescheid { bescheidFrage } else { pruefZeile(hoehe: knapp ? HTStyle.Mass.minZiel : 56) }
         if let key = Self.roteZeile(tunnel.zustand, fehlerKey: tunnel.fehlerKey, hatZuhause: daten.aktivesZuhause != nil) {
             Text(T(key))
                 .font(HTStyle.Schrift.klein)
@@ -141,7 +143,8 @@ struct StartAnsicht: View {
                 .padding(.top, HTStyle.Mass.eng)
         }
         hinweise
-            .padding(.top, HTStyle.Mass.eng)
+            // Rückt in die Luft unter dem Wort „WLAN-Prüfung“: So steht der Hinweis über dem weichen Rand des Knopfs.
+            .padding(.top, knapp ? -12 : HTStyle.Mass.eng)
     }
 
     private func strecke(hoehe: CGFloat) -> some View {
@@ -518,14 +521,14 @@ struct StartAnsicht: View {
 
     /// Eine Zeile zur Prüfung – die Einzelheiten stehen in der WLAN-Prüfung.
     @ViewBuilder
-    private var pruefZeile: some View {
+    private func pruefZeile(hoehe: CGFloat) -> some View {
         Haarlinie()
         if daten.pruefungLaeuft {
             HStack(spacing: HTStyle.Mass.eng) {
                 ProgressView()
                 Text(T("check.running")).font(HTStyle.Schrift.zeile).foregroundStyle(HTStyle.Farbe.leise)
             }
-            .frame(minHeight: 56)
+            .frame(minHeight: hoehe)
         } else if let befund = daten.letzterBefund {
             let verbunden = tunnel.zustand == .verbunden
             let stand = Self.pruefStand(befund, verbunden: verbunden, nurHeimnetz: nurHeimnetz, belegt: belegt)
@@ -543,7 +546,7 @@ struct StartAnsicht: View {
                     Spacer(minLength: HTStyle.Mass.eng)
                     Text(verbatim: "›").font(HTStyle.Schrift.zeilenTitel).foregroundStyle(HTStyle.Farbe.text)
                 }
-                .frame(minHeight: 56)
+                .frame(minHeight: hoehe)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -600,7 +603,7 @@ struct StartAnsicht: View {
         }
         // Der Satz oben gilt dem Hotel; die gewöhnliche Ursache bleibt hier stehen.
         if hotel, let key = tunnel.fehlerKey { hinweis(fehlerSatz(key)) }
-        if gescheitert, !anmelden, let key = autoStand.grundKey { hinweis(T(key)) }
+        if gescheitert, !anmelden, !hotel, let key = autoStand.grundKey { hinweis(T(key)) }
         if tunnel.zustand == .verbunden, nurHeimnetz { hinweis(T("start.why.homeonly")) }
         // Mit gewähltem Ende steht die Pause oben unter dem Titel; hier nur die Zeitwahl.
         if plus.hatPlus && daten.autoSchutz.aktiv && tunnel.autoPausiert && tunnel.pauseBis == nil, !anmelden {

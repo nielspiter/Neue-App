@@ -226,7 +226,7 @@ final class Runde7Tests: XCTestCase {
         XCTAssertNil(treffer(180))
         // Undichte Stücke sind breit genug für den Riss, auch ohne Dauer.
         let teil = TagesAbschnitt(von: 0.5, bis: 0.5007, geschuetzt: false)
-        XCTAssertGreaterThanOrEqual(Tagesstrahl.lage(teil, breite: 320).laenge, 16)
+        XCTAssertGreaterThanOrEqual(Tagesstrahl.lage(teil, breite: 320).laenge, 40)
         XCTAssertGreaterThanOrEqual(Tagesstrahl.hoehe + 2 * 9, 38)
     }
 

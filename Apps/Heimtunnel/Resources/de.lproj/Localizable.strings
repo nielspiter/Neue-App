@@ -425,7 +425,7 @@
 "profile.storage.notes" = "Der WireGuard-Tunnel merkt sich im Schlüsselbund dieses iPhones, wann er verbunden war, den letzten Fehler und an welchem Netz er scheiterte, auch ohne Plus. „Tagebuch leeren“ löscht das mit.";
 "setup.ios.next" = "Gleich fragt das iPhone nach einer VPN-Konfiguration. Tippe auf **Erlauben**.";
 "setup.name.clear" = "Name löschen";
-"pay.auto.lead.short" = "Startet in fremden WLANs, wenn dein Zuhause antwortet.";
+"pay.auto.lead.short" = "Startet in fremden WLANs von selbst, solange dein Zuhause antwortet.";
 "start.portal.text" = "Dieses WLAN verlangt eine Anmeldung. Danach startet der Tunnel.";
 "route.a11y.door" = "%@ verlangt zuerst eine Anmeldung. Der Tunnel kommt hier noch nicht weiter.";
 "start.portal.free" = "Dieses WLAN verlangt eine Anmeldung. Danach auf „Ich bin angemeldet“ tippen.";
@@ -442,3 +442,4 @@
 "lost.row" = "Bescheid, wenn der Schutz endet";
 "lost.row.sub" = "Eine Mitteilung auf diesem iPhone, wenn dein Zuhause nicht mehr antwortet. Nicht mit Notbremse.";
 "lost.blocked" = "Mitteilungen sind für Homevia in den iOS-Einstellungen aus.";
+"setup.finder.last.short" = "Dort: „VPN-Einstellungen anzeigen“";

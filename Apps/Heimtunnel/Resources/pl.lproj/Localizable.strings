@@ -425,7 +425,7 @@
 "profile.storage.notes" = "Tunel WireGuard zapisuje w pęku kluczy tego iPhone’a, kiedy był połączony, ostatni błąd i w której sieci się nie udało, także bez Plus. Wyczyszczenie dziennika usuwa też to.";
 "setup.ios.next" = "iPhone zapyta zaraz o konfigurację VPN. Stuknij **Pozwól**.";
 "setup.name.clear" = "Wyczyść nazwę";
-"pay.auto.lead.short" = "Włącza się w obcych sieciach, gdy dom odpowiada.";
+"pay.auto.lead.short" = "Włącza się sam w obcych sieciach, dopóki dom odpowiada.";
 "start.portal.text" = "Ta sieć wymaga logowania. Potem włączy się tunel.";
 "route.a11y.door" = "%@ wymaga najpierw zalogowania. Tunel jeszcze nie przejdzie.";
 "start.portal.free" = "Ta sieć wymaga logowania. Potem stuknij „Jestem zalogowany”.";
@@ -442,3 +442,4 @@
 "lost.row" = "Powiadom o końcu ochrony";
 "lost.row.sub" = "Powiadomienie na tym iPhonie, gdy dom przestaje odpowiadać. Nie przy włączonej ochronie po zerwaniu.";
 "lost.blocked" = "Powiadomienia Homevia są wyłączone w ustawieniach iOS.";
+"setup.finder.last.short" = "Tam: „Pokaż ustawienia VPN”";

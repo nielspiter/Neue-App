@@ -425,7 +425,7 @@
 "profile.storage.notes" = "The WireGuard tunnel notes in this iPhone’s keychain when it was connected, the last error and on which network it failed, even without Plus. “Clear history” deletes this too.";
 "setup.ios.next" = "Your iPhone will ask about a VPN configuration next. Tap **Allow**.";
 "setup.name.clear" = "Clear name";
-"pay.auto.lead.short" = "Starts on unfamiliar Wi-Fi when your home answers.";
+"pay.auto.lead.short" = "Starts by itself on unfamiliar Wi-Fi as long as your home answers.";
 "start.portal.text" = "This Wi-Fi asks you to sign in. Then the tunnel starts.";
 "route.a11y.door" = "%@ asks you to sign in first. The tunnel can’t get through yet.";
 "start.portal.free" = "This Wi-Fi asks you to sign in. Then tap “I’m signed in”.";
@@ -442,3 +442,4 @@
 "lost.row" = "Tell me when protection ends";
 "lost.row.sub" = "A notification on this iPhone when your home stops answering. Not with disconnect protection.";
 "lost.blocked" = "Notifications for Homevia are off in iOS Settings.";
+"setup.finder.last.short" = "There: “Show VPN settings”";

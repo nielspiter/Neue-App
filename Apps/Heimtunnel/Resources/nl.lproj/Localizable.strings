@@ -425,7 +425,7 @@
 "profile.storage.notes" = "De WireGuard-tunnel noteert in de sleutelhanger van deze iPhone wanneer hij verbonden was, de laatste fout en op welk netwerk het misging, ook zonder Plus. Als je het logboek wist, verdwijnt dit ook.";
 "setup.ios.next" = "Je iPhone vraagt zo om een VPN-configuratie. Tik op **Sta toe**.";
 "setup.name.clear" = "Naam wissen";
-"pay.auto.lead.short" = "Start op onbekende wifi als je thuis antwoordt.";
+"pay.auto.lead.short" = "Start vanzelf op onbekende wifi zolang je thuis antwoordt.";
 "start.portal.text" = "Deze wifi vraagt om aanmelding. Daarna start de tunnel.";
 "route.a11y.door" = "%@ vraagt eerst om aan te melden. De tunnel komt hier nog niet verder.";
 "start.portal.free" = "Deze wifi vraagt om aanmelding. Tik daarna op ‘Ik ben aangemeld’.";
@@ -442,3 +442,4 @@
 "lost.row" = "Melden als de bescherming stopt";
 "lost.row.sub" = "Een melding op deze iPhone als je thuis niet meer antwoordt. Niet met de beveiliging bij verbindingsverlies.";
 "lost.blocked" = "Meldingen voor Homevia staan uit in de iOS-instellingen.";
+"setup.finder.last.short" = "Daar: „VPN-instellingen weergeven”";

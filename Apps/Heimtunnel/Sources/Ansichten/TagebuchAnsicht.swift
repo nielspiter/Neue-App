@@ -370,13 +370,13 @@ struct Tagesstrahl: View {
     static let ellipse: CGFloat = 4
 
     /// Lage und Länge in pt; ganz kurze Verbindungen bleiben sichtbar und rutschen nicht über Mitternacht hinaus. Ein undichtes Stück
-    /// braucht 30 pt, sonst ist der Riss nicht zu erkennen.
+    /// braucht 40 pt, sonst sind Öffnung und Riss nicht zu erkennen.
     static func lage(_ t: TagesAbschnitt, breite: CGFloat) -> (x: CGFloat, laenge: CGFloat) {
-        let laenge = max(CGFloat(t.bis - t.von) * breite, t.geschuetzt ? 14 : 30)
+        let laenge = max(CGFloat(t.bis - t.von) * breite, t.geschuetzt ? 14 : 40)
         return (min(CGFloat(t.von) * breite, breite - laenge), laenge)
     }
 
-    /// Der Eintrag, dessen Stück am nächsten an der Stelle liegt (`x` in pt, `y` = Breite der Röhre). Weiter als eine Fingerbreite daneben: keiner.
+    /// Der Eintrag, dessen Stück am nächsten an der Stelle liegt (`x` in pt, `y` = Breite der Röhre). Mehr als 16 pt daneben: keiner.
     static func eintrag(bei stelle: CGPoint, in gruppe: TagesGruppe, kalender: Calendar = .current) -> UUID? {
         let beginn = kalender.startOfDay(for: gruppe.tag), breite = stelle.y
         func abstand(_ e: TagebuchEintrag) -> CGFloat {
@@ -385,7 +385,7 @@ struct Tagesstrahl: View {
             let (x, laenge) = lage(teil, breite: breite)
             return max(x - stelle.x, stelle.x - x - laenge, 0)
         }
-        guard breite > 0, let nah = gruppe.eintraege.min(by: { abstand($0) < abstand($1) }), abstand(nah) <= 22 else { return nil }
+        guard breite > 0, let nah = gruppe.eintraege.min(by: { abstand($0) < abstand($1) }), abstand(nah) <= 16 else { return nil }
         return nah.id
     }
 
@@ -435,17 +435,15 @@ struct Tagesstrahl: View {
         Path(ellipseIn: CGRect(x: x - ellipse, y: luft + 1, width: 2 * ellipse, height: hoehe - 2))
     }
 
-    /// Umriss eines Stücks ab `x`: gerade Wände, beide Enden nach außen gewölbt. `riss`: halbe Lücke im Dach, 0 = geschlossen.
-    private static func umriss(_ x: CGFloat, _ laenge: CGFloat, riss: CGFloat) -> Path {
-        let oben = luft + 1, unten = luft + hoehe - 1, links = x + ellipse, rechts = x + laenge - ellipse, mitte = x + laenge / 2
+    /// Umriss eines Stücks ab `x`: gerade Wände, beide Enden nach außen gewölbt.
+    private static func umriss(_ x: CGFloat, _ laenge: CGFloat) -> Path {
+        let oben = luft + 1, unten = luft + hoehe - 1, links = x + ellipse, rechts = x + laenge - ellipse
         var p = Path()
-        p.move(to: CGPoint(x: mitte - riss, y: oben))
-        p.addLine(to: CGPoint(x: links, y: oben))
+        p.move(to: CGPoint(x: links, y: oben))
         p.addCurve(to: CGPoint(x: links, y: unten), control1: CGPoint(x: x - 1.4, y: oben), control2: CGPoint(x: x - 1.4, y: unten))
         p.addLine(to: CGPoint(x: rechts, y: unten))
         p.addCurve(to: CGPoint(x: rechts, y: oben), control1: CGPoint(x: x + laenge + 1.4, y: unten), control2: CGPoint(x: x + laenge + 1.4, y: oben))
-        p.addLine(to: CGPoint(x: mitte + riss, y: oben))
-        if riss == 0 { p.closeSubpath() }
+        p.closeSubpath()
         return p
     }
 
@@ -457,26 +455,36 @@ struct Tagesstrahl: View {
 
     /// Mit Tunnel: grüne Wand, gefüllt, links die Öffnung.
     private static func dicht(_ ctx: GraphicsContext, x: CGFloat, laenge: CGFloat) {
-        let stil = StrokeStyle(lineWidth: 2, lineJoin: .round), form = umriss(x, laenge, riss: 0)
+        let stil = StrokeStyle(lineWidth: 2, lineJoin: .round), form = umriss(x, laenge)
         ctx.fill(form, with: .color(HTStyle.Farbe.roehreInnen))
         ctx.stroke(form, with: .color(HTStyle.Farbe.gut), style: stil)
         ctx.fill(oeffnung(x + ellipse), with: .color(HTStyle.Farbe.grund))
         ctx.stroke(oeffnung(x + ellipse), with: .color(HTStyle.Farbe.gut), style: stil)
     }
 
-    /// Ohne Tunnel: gestrichelte Wand, das Dach gerissen, zwei Punkte auf dem Weg hinaus.
+    /// Ohne Tunnel: wie die undichte Röhre auf „Unterwegs“. Links die Öffnung, die Wand gestrichelt, das Dach gerissen, drei Punkte entweichen.
     private static func undicht(_ ctx: GraphicsContext, x: CGFloat, laenge: CGFloat) {
-        let rot = HTStyle.Farbe.schlecht, mitte = x + laenge / 2, oben = luft + 1, riss: CGFloat = 7.5
+        let rot = HTStyle.Farbe.schlecht, oben = luft + 1, unten = luft + hoehe - 1, mitte = x + laenge / 2 + ellipse, riss: CGFloat = 6.5
         ctx.fill(Path(CGRect(x: x - 1, y: luft, width: laenge + 2, height: hoehe)), with: .color(HTStyle.Farbe.grund))
-        ctx.stroke(umriss(x, laenge, riss: riss), with: .color(rot), style: StrokeStyle(lineWidth: 2, dash: [4, 2.6]))
+        let rechts = x + laenge - ellipse
+        var wand = Path()
+        wand.move(to: CGPoint(x: x + ellipse, y: unten))
+        wand.addLine(to: CGPoint(x: rechts, y: unten))
+        wand.addCurve(to: CGPoint(x: rechts, y: oben), control1: CGPoint(x: x + laenge + 1.4, y: unten), control2: CGPoint(x: x + laenge + 1.4, y: oben))
+        wand.addLine(to: CGPoint(x: mitte + riss, y: oben))
+        wand.move(to: CGPoint(x: mitte - riss, y: oben))
+        wand.addLine(to: CGPoint(x: x + ellipse, y: oben))
+        ctx.stroke(wand, with: .color(rot), style: StrokeStyle(lineWidth: 2, dash: [4, 2.6]))
+        ctx.stroke(oeffnung(x + ellipse), with: .color(rot), lineWidth: 2)
         for seite in [CGFloat(-1), 1] {
             var kante = Path()
             kante.move(to: CGPoint(x: mitte + seite * riss, y: oben))
-            kante.addLine(to: CGPoint(x: mitte + seite * (riss - 3), y: oben - 5))
+            kante.addLine(to: CGPoint(x: mitte + seite * (riss - 2.4), y: oben - 4))
             ctx.stroke(kante, with: .color(rot), style: StrokeStyle(lineWidth: 2, lineCap: .round))
         }
-        for (y, stark) in [(luft + hoehe / 2, 1.0), (luft - 0.5, 0.6)] as [(CGFloat, Double)] {
-            ctx.fill(Path(ellipseIn: CGRect(x: mitte - 2.2, y: y - 2.2, width: 4.4, height: 4.4)), with: .color(rot.opacity(stark)))
+        let punkte: [(x: CGFloat, y: CGFloat, stark: Double)] = [(mitte - 9, luft + hoehe / 2, 1), (mitte, luft + 6, 0.8), (mitte, luft - 3.5, 0.5)]
+        for p in punkte {
+            ctx.fill(Path(ellipseIn: CGRect(x: p.x - 1.9, y: p.y - 1.9, width: 3.8, height: 3.8)), with: .color(rot.opacity(p.stark)))
         }
     }
 }

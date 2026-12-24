@@ -135,7 +135,7 @@ struct EinrichtenAnsicht: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, HTStyle.Mass.eng)
             Haarlinie()
-                .padding(.top, 10)
+                .padding(.top, klein ? 6 : 10)
             if istFritz {
                 NummerSchritt(nummer: 1, titel: T("setup.s1.title"), text: T("setup.s1.text"), klein: klein) { EmptyView() }
                 Haarlinie()
@@ -169,7 +169,7 @@ struct EinrichtenAnsicht: View {
         return VStack(alignment: .leading, spacing: 2) {
             (weg + Text(T("setup.path.3")).font(HTStyle.Schrift.zeileStark))
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("setup.finder.last"))
+            Text(T("setup.finder.last.short"))
                 .font(HTStyle.Schrift.zeile)
                 .fixedSize(horizontal: false, vertical: true)
         }

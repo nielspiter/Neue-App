@@ -425,7 +425,7 @@
 "profile.storage.notes" = "El túnel WireGuard anota en el llavero de este iPhone cuándo estuvo conectado, el último error y en qué red falló, también sin Plus. Al vaciar el historial también se borra.";
 "setup.ios.next" = "El iPhone te preguntará por una configuración VPN. Toca **Permitir**.";
 "setup.name.clear" = "Borrar el nombre";
-"pay.auto.lead.short" = "Arranca en wifis desconocidas si tu casa responde.";
+"pay.auto.lead.short" = "Arranca solo en wifis desconocidas mientras tu casa responda.";
 "start.portal.text" = "Este wifi pide iniciar sesión. Después arranca el túnel.";
 "route.a11y.door" = "%@ pide primero iniciar sesión. El túnel aún no puede pasar.";
 "start.portal.free" = "Este wifi pide iniciar sesión. Después toca «Ya inicié sesión».";
@@ -442,3 +442,4 @@
 "lost.row" = "Avisar si termina la protección";
 "lost.row.sub" = "Un aviso en este iPhone cuando tu casa deja de responder. No con la protección ante desconexiones.";
 "lost.blocked" = "Los avisos de Homevia están desactivados en los ajustes de iOS.";
+"setup.finder.last.short" = "Ahí: «Mostrar ajustes de VPN»";

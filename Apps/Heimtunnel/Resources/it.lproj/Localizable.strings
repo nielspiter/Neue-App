@@ -425,7 +425,7 @@
 "profile.storage.notes" = "Il tunnel WireGuard annota nel portachiavi di questo iPhone quando era connesso, l’ultimo errore e su quale rete non è riuscito, anche senza Plus. Svuotando la cronologia si elimina anche questo.";
 "setup.ios.next" = "L’iPhone chiederà di aggiungere una configurazione VPN. Tocca **Consenti**.";
 "setup.name.clear" = "Cancella il nome";
-"pay.auto.lead.short" = "Parte sui Wi-Fi sconosciuti se casa tua risponde.";
+"pay.auto.lead.short" = "Parte da solo sui Wi-Fi sconosciuti finché casa tua risponde.";
 "start.portal.text" = "Questo Wi-Fi chiede l’accesso. Poi parte il tunnel.";
 "route.a11y.door" = "%@ chiede prima l’accesso. Il tunnel non può ancora passare.";
 "start.portal.free" = "Questo Wi-Fi chiede l’accesso. Poi tocca «Ho fatto l’accesso».";
@@ -442,3 +442,4 @@
 "lost.row" = "Avvisa se la protezione finisce";
 "lost.row.sub" = "Una notifica su questo iPhone quando casa tua non risponde più. Non con la protezione in caso di disconnessione.";
 "lost.blocked" = "Le notifiche di Homevia sono disattivate nelle impostazioni di iOS.";
+"setup.finder.last.short" = "Lì: «Mostra impostazioni VPN»";
