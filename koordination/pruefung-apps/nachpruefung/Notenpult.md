@@ -137,3 +137,68 @@ Noten: leicht/modern 9 · menschlich statt KI 9 · eigenständig 9 · Klarheit 8
 - Stört: „Stimmt.“, aber der Punkt sitzt sichtbar neben der Linie.
 - Lösung: Innerhalb ±5 Cent rastet der Punkt auf der Mitte ein; Linie 4 pt breit, 56 pt hoch, #2563EB; der Rest steht nur in „441,0 Hz“. Außerhalb Punkt #1E293B und Wort „etwas zu hoch“ oder „etwas zu tief“.
 - Abnahme: Bei „Stimmt.“ liegen Punkt und Linie genau übereinander.
+
+
+# Notenpult (NotaVolta): unabhängige Funktionsprüfung 11
+24.12. · Programmstand `47afb8b78` gegen `90fb02731` · Pfade ab `Apps/Notenpult/`, V = `Sources/Views/`. Quelltext, Tests, Protokoll und Fotos gelesen, Papierfarbe in Python nachgebaut; nichts bedient, nichts gehört.
+
+**Urteil: BESTANDEN. Nichts Schweres, nichts Mittleres offen, 4 kleine Punkte.** Auflage bleibt: Der Proxy muss vor oder mit der App veröffentlicht sein, sonst klickt ein fotografiertes 6/8-Stück sechsmal je Takt, bis man „Klick auf“ von Hand ändert.
+
+## Klein
+- **K1 „Klick auf“ ändert an den Grenzen doch das Tempo, still und nicht umkehrbar.** Gerechnet wird richtig, dann auf 30 bis 240 gekappt (`Sources/Models.swift:258-269`). Beispiele: 6/8 mit punktierter Viertel = 100 → Achtel 240 statt 300, zurück 80 statt 100. 4/4 mit Ziel 72, Start 43 → Halbe 36 und 30 statt 22: Der Start ist dann 1,4-mal so schnell, zurück steht er auf 60. Schließen ohne Sichern verwirft es; die neue Zahl steht sichtbar darunter. · Lösung: nur Notenwerte anbieten, bei denen Ziel und alle Abschnitte in den Grenzen bleiben, oder den Grund nennen.
+- **K2 „Alle Daten löschen“ verschweigt den Zähler der Gratis-Auswertung.** `free-scans-used` liegt im Schlüsselbund und bleibt (Kern `Access/Purchases.swift:209,223`; die App hat `freeScans: 1`, `Sources/Recipe.swift:52`). Der Text sagt „Es bleiben: eine zufällige Kennung …“, die Datenschutzseite „nur“. Zurücksetzen wäre falsch, es fehlt nur der Halbsatz. · Lösung: in `delete.message` (8 Sprachen) und `docs/notenpult/privacy.html` ergänzen: „der Stand deiner Gratis-Auswertung“.
+- **K3 Papierfarbe: sehr blasse Linien können auf verrauschten, unscharfen Fotos verschwinden.** Die Schutzregel misst nur gegen den dunkelsten Druck, also die Notenköpfe, nicht gegen die Linien (`Sources/SheetPaper.swift:52-56`). Nachgebaut: Linien ab etwa Kontrast 40 von 255 werden gleich stark oder kräftiger, auch mit Rauschen und Unschärfe. Unter etwa 20 werden sie bei starkem Rauschen halb so stark, unter 10 weg; dort sind sie auch auf dem Foto kaum zu sehen. Betroffen wären eher sehr blasse Bleistift-Einträge. Antippen zeigt das unveränderte Foto. · Lösung: die Totzone kleiner halten (höchstens 8) oder die Druckseite verwerfen, wenn die Zahl der hellen Linienpunkte gegenüber dem Foto deutlich sinkt. Der Test `testEveryStaffLineSurvivesEvenInPalePrint` hat Köpfe so blass wie die Linien und sieht den Fall nicht.
+- **K4 `APP.md:37` stimmt nicht mehr:** „hört beim Üben nicht mit und sagt das dort auch“. Der Satz auf der Übe-Seite heißt jetzt nur noch „Du entscheidest, ob es sauber war.“ `STORE.md` bleibt richtig. · Lösung: Halbsatz streichen oder den alten Satz zurückholen.
+
+## Offene Punkte aus Prüfung 10
+- **K1 behoben** (C617.1) · **K2 behoben** (`Sources/PagePhotos.swift:21-36,86-105`, V`SheetViews.swift:133-137`) · **K3 behoben**, auch Sprache und `AppleLanguages` (`Sources/DataEraser.swift`), Rest siehe K2 oben · **K4 behoben** (V`PracticeView.swift:77,293`) · **K5 behoben** bis auf die Grenzen (K1 oben); gleiche Taktart oder Note ändert nichts · **K6 behoben**, der Text nennt auch das Original · **K7 behoben** (V`SheetViews.swift:248`) · **K8 behoben:** 5c zeigt „Seite entfernen“, Begrüßung bei größter Schrift frei über dem Knopf, Komma steht. Tauschen weiter ohne Foto, im Test belegt.
+
+## Nachgerechnet, ohne Befund
+- **Uhr der Note gegen den Ton** (`Sources/Metronome.swift:78-84,139-145,176-180`): Sie fragt die gespielten Abtastwerte der Tonausgabe abzüglich der gemeldeten Verzögerung und rechnet mit der wirklichen Schleifenlänge, also kein Auseinanderlaufen. **Tempo- oder Taktwechsel im Lauf:** Der Klang beginnt neu, die Note auch, auf Schlag 1. **Unterbrechung:** Metronom aus, Note auf Schlag 1, Knopf „Start“. **Hintergrund:** Der Klick läuft weiter, beim Zurückkommen steht die Note beim Ton. **Kopfhörer weg:** Neustart von Ton und Note. **240 Schläge:** Der Sprung dauert höchstens den halben Schlag. **1 bis 16 Schläge** passen in die Breite. „Bewegung reduzieren“: Wechsel ohne Sprung.
+- **Original:** nur bei wirklich gerichteten Seiten gespeichert, wandert beim Tauschen mit, geht mit Seite, Stück und „Alle Daten löschen“. Klammern liegen auf dem gerichteten Blatt; beim Markieren schaltet das Original ab. Alte Stücke ohne Original zeigen den Knopf nicht. Fehlt Speicherplatz, bleibt wenigstens die Seite. 0,5 bis 1 MB je Seite ist eine Schätzung des Erbauers.
+- **Urteil ohne Metronom:** „Ohne Metronom“ und jede beendete Aufnahme führen zum Urteil; die Zahl auf dem Knopf kommt aus derselben Leiter, die danach gilt. Anderer Abschnitt ohne laufenden Klick beginnt wieder mit „Start“.
+- **Sprache nach dem Löschen:** Die App fällt sofort auf die Sprache des iPhones zurück; Kern-Texte folgen wie bisher erst nach einem Neustart.
+- Stimmgerät: Wort und Punkt nehmen dieselbe Grenze (5 Cent). Alte Daten: keine neuen Felder. Startargumente der Fotos treffen keinen Nutzer. Verlorene Funktionen: keine.
+- 8 Sprachen: je 350 Schlüssel, gleiche Platzhalter. Neue Knöpfe mindestens 44 pt hoch, kleines iPhone und größte Schrift auf den Fotos ohne Überdeckung.
+- **Bezahlseite, STORE.md, Datenschutz:** stimmen mit dem Code, das Original steht in der Datenschutzseite; Ausnahme K2.
+
+## Tests und Lauf
+108 → 123, keiner verschwunden, keiner geändert (nur Zeilen dazu). Die neuen prüfen echte Regeln: Tonuhr von Hand gestellt, halbe Stunde ohne Versatz, Taktdauer vor und nach „Klick auf“, Dateien nach dem Löschen. Die Kappung bei 240 und 30 schreibt `testOtherUnitKeepsTheSpeed` als gewollt fest (K1). Der Löschtest prüft den Schlüsselbund nicht (K2).
+Lauf 51629567617 selbst gelesen: grün, 123 Tests, 0 Fehler; App-Ordner `a56e0a2bd` und Kern `844cfbdbd` gleich dem Stand. „Kern-Tests“ übersprungen; dieser Kern lief laut Prüfung 10 mit 106 Tests grün.
+
+**Nur am iPhone:** Gleichlauf von Note und hörbarem Klick (besonders Bluetooth), Ton bei Sperre, Anruf und Aufnahme, Papierfarbe mit echten Notenfotos, Speicherbedarf bei vier Seiten (Foto plus helle und dunkle Fassung, geschätzt 250 MB), Kauf, VoiceOver.
+**Inhaber:** Ja zum Proxy, Guthaben für echte Noten, Preise, Test nur fürs Jahresabo, Kontaktangaben.
+
+## Design Runde 3
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- Klarheit 8: `5-ueben` zeigt zwei fast gleiche Notentreppen übereinander, eine für den Schlag, eine für das Tempo. Auf `3-pult` steht unter der großen 76 zuerst „Läufe · Takte 9–15“, erst danach die Einheit.
+- Handwerk 8: Noten kleben in `5-ueben` fast am Rand und an der Tempozahl; das Stimmgerät zeigt bei 441,0 Hz und Kammerton 440 genau Mitte (`6b-stimmgeraet`).
+
+**Muss bleiben:** blaue Note auf der Tempotreppe (Einstieg, Pult, Bezahlseite); Notenklammern am Rand mit Taktzahlen (`4-ergebnis`, `7b-stueck`); Abschnittsbalken; „Nochmal, zurück auf 72“ / „Sauber, weiter mit 80“; ein Hauptknopf; echte Noten auch dunkel gut lesbar (`40-dunkel-ueben`); keine Karten.
+
+## Aufgaben nach Wirkung
+**Notenpult-D1 (Markenzeichen): Eine Note, eine Aufgabe je Moment.** `5-ueben`, `5e-ueben-urteil`, `5b-aufnahmen`, `50-klein-ueben`, `50-klein-urteil`, `40-dunkel-ueben`
+- Stört: Kleine Schlagtreppe und große Tempotreppe stehen 30 pt übereinander, gleiche Form, gleiche blaue Note. Man weiß nicht, welche was zeigt, und der Schlag ist beim Spielen zu klein.
+- Lösung: Vor und beim Spielen nur die Schlagnote, so groß wie in `6-metronom` (Striche 44 × 4 pt, Note 58 pt hoch); die Tempotreppe entfällt hier, unter der 76 steht „Schläge/Min. · Ziel 120“ 15 pt #5B6472. Beim Urteil nur die Tempotreppe, volle Breite, 72 pt hoch; die Schlagnote entfällt, „Noch einmal spielen“ bleibt darunter. Tippt man „Sauber“, springt die Note in 0,35 s eine Stufe höher und 76 wird 80; bei „Nochmal“ eine Stufe zurück. Bei „Bewegung reduzieren“ ohne Sprung.
+- Abnahme: Auf jedem Übe-Bild ist genau eine blaue Note unter den Noten zu sehen: `5-ueben` mit vier Schlägen, `5e` mit der Treppe von 64 bis 120.
+
+**Notenpult-D2: Die große Zahl erklärt sich.** `3-pult`, `50-klein-pult`, `30-gross-pult`, `40-dunkel-pult`
+- Stört: Die 76 ist das Erste, was man sieht, trägt aber keine Einheit; diese folgt erst nach dem Abschnittsnamen.
+- Lösung: Reihenfolge: Stück, dann „Läufe · Takte 9–15“ (20 pt, halbfett, #1E293B), dann 76 mit „Schläge/Min.“ 17 pt #5B6472 auf der Grundlinie rechts daneben (Abstand 8 pt), darunter „Ziel 120“. Bei größter Schrift die Einheit unter die Zahl. Rest unverändert.
+- Abnahme: „Schläge/Min.“ steht direkt an der 76, der Abschnittsname darüber.
+**Notenpult-D3: Luft um die Noten beim Üben.** `5-ueben`, `5e-ueben-urteil`, `50-klein-ueben`, `30-gross-ueben`
+- Stört: Notenzeilen beginnen etwa 4 pt vom linken Rand, alles andere bei 24 pt; die 76 sitzt nur etwa 15 pt unter der letzten Notenzeile und liest sich fast als Teil der Noten.
+- Lösung: Noten links und rechts gleich mit 12 pt Rand, Abstand zur Tempozahl 28 pt. Den Platz gibt D1 frei.
+- Abnahme: Beide Ränder gleich breit, zwischen Noten und 76 sichtbar mehr Luft als heute.
+**Notenpult-D4: Stimmgerät zeigt die echte Abweichung.** `6b-stimmgeraet`
+- Stört: Bei 441,0 Hz und Kammerton 440 steht die Marke exakt in der Mitte; Musiker sehen den Widerspruch. Die Skala sagt nicht, welche Seite zu tief ist.
+- Lösung: Feste Mittellinie 2 × 56 pt #1E293B, beweglicher blauer Punkt 20 pt an der echten Stelle (hier +4 Cent, etwa 14 pt rechts). Unter den Skalenenden „zu tief“ und „zu hoch“ 13 pt #5B6472, in der Mitte „+4 Cent · 441,0 Hz“. „Stimmt.“ gilt weiter bis ±5 Cent, dann werden Punkt und Mittellinie blau.
+- Abnahme: Bei 441,0 Hz sitzt der Punkt knapp rechts der Mitte, beide Seiten sind beschriftet.
+**Notenpult-D5: Fahrplan sagt, was die Zahlen sind.** `7c-stueck-fahrplan`
+- Stört: In der Zeile „24. Dez.“ steht 84, geübt wird aber mit 76 (`7b-stueck`). Ohne Erklärung wirkt das falsch.
+- Lösung: Unter die Überschrift „Tempo, das du bis zum Ende der Woche erreichst“ (15 pt, #5B6472). Tabelle sonst unverändert.
+- Abnahme: Der Satz steht direkt über der Tabelle, die 84 ist als Wochenziel lesbar.
+Weitere Aufgaben habe ich nicht: Metronom, Stücke, Tagebuch, Einstieg, Bezahlseite und Dunkelfassung stören nicht.

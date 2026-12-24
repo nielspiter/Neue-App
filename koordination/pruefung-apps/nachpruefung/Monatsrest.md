@@ -122,3 +122,70 @@ Noten: leicht/modern 9 · menschlich statt KI 9 · eigenständig 8 · Klarheit 9
 - Stört: Blassgrau auf fast Weiß bzw. dunkelgrau auf Schwarz; „noch 176,25 €“ verschwindet. Dabei ist das vor dem Kauf die nützlichste Auskunft. „Tippen zum Speichern“ stimmt bei 0 € noch nicht.
 - Lösung: Schrift auch ohne Betrag voll zeigen: Name #1E1E2A (dunkel #F2F2F7), Rest #5F6272 (dunkel #A9ACBA). Gesperrt nur durch fehlende Füllung mit 1-pt-Rand #E1E4EC (dunkel #343843); mit Betrag Füllung #F3F6FB. Text bei 0 €: „Erst Betrag, dann Kategorie“. Platzhalter „Wofür?“ auf #767A8A (dunkel #8E92A2).
 - Abnahme: Alle Kategorien in 4b und 40-dunkel-tippen mit Kontrast mindestens 4,5:1.
+
+
+# Monatsrest (Quedo): unabhängige Funktionsprüfung 11
+24.12. · Programmstand `bce0d6a45` gegen `40eab6b48` · Pfade ab `Apps/Monatsrest/`, V = `Sources/Views/`. Quelltext, Tests, Protokoll und Fotos gelesen, Terminrechnung und Kurve in Python nachgebaut; nichts bedient.
+
+**Urteil: BESTANDEN. Nichts Schweres, nichts Mittleres offen, 5 kleine Punkte.** M1 ist behoben.
+
+## Klein
+- **K1 Falsche Zeile in der Frage bei zwei gleich teuren Verträgen derselben Art.** Netflix 12,99 und Spotify 12,99, beide „am 1.“, die Bank bucht Spotify am 15.: Beide gelten als gleich deutlich, es gewinnt der zuerst eingetragene (`Sources/StatementImport.swift:539,562`). Die App fragt „Gehört das zu Netflix?“; wer ehrlich „Nein“ sagt, zählt Spotify doppelt, denn nach dem richtigen Vertrag wird nicht mehr gefragt. Braucht gleichen Preis, gleiche Art und falschen Tag. · Lösung: in `doubt` Namensgleichheit vor bloße Art stellen (eigene Stufe vor `.clear`).
+- **K2 Eine Antwort lässt sich nicht zurücknehmen.** Nach „Ja“ oder „Nein“ ist die Frage weg (`StatementImport.swift:418-431`, V`StatementReviewView.swift:228`). Bei einem Fehltipp bleibt nur, den Haken zu ändern oder die Datei neu einzulesen. · Lösung: die Frage in der Zeile merken und sie nach der Antwort antippbar lassen.
+- **K3 Unbeantwortete Fragen bleiben beim Übernehmen still liegen.** Der Knopf sagt „6 übernehmen“, danach „Übernommen: 6“; offene Zeilen werden nicht erwähnt (V`StatementReviewView.swift:123`, V`RootView.swift:218`). Eine echte Ausgabe darunter fehlt dann im Rest, bis die Datei noch einmal gelesen wird. Oben steht „2 zu prüfen“, darum nur klein. · Lösung: am Knopf oder danach „2 noch offen“ zeigen.
+- **K4 Bei „Ja“ zu schon Abgehaktem wird die Bankzeile nicht gemerkt** (`:424-426`). Passt der Name nicht, fragt derselbe oder ein überlappender Auszug jedes Mal wieder; doppelt gezählt wird nichts. · Lösung: den Fingerabdruck (`bankKey`) an die vorhandene Buchung schreiben.
+- **K5 Die Kurve beim Tippen zeigt kleine Beträge alle gleich groß.** Bei 874 € Rest springt der Punkt für 1 €, 23,40 € und 60 € immer genau 6 pt; nur das Datum rechts ändert sich (V`SpendCurve.swift:36-45`; nachgerechnet bis 77 €, auf dem kleinen iPhone bis rund 146 €). Maßstab und Datum stimmen, gelogen ist nichts, aber die Größe des Betrags sieht man nicht. · Lösung: den Ausschnitt nennen („nächste 3 Tage“) oder die Spanne nur in wenigen festen Stufen wechseln.
+
+## Offene Punkte aus Prüfung 10
+- **M1 behoben** (`StatementImport.swift:529-550`, `Sources/BudgetStore+Views.swift:99`, V`RootView.swift:214-222`). Eigene Fälle siehe unten.
+- **K1 behoben** (`:631-636,677`) · **K2 behoben** (`:565`), Grenze ehrlich: ohne Namen in der Zeile und über 15 % Abweichung bleibt sie neu · **K3 behoben** (C617.1) · **K4 behoben:** alle eigenen Schlüssel, Dateien, Bon-Fotos und Frist-Mitteilungen gehen; Kennung, Test-Erinnerung und Abo nennt der Text in 8 Sprachen (`Sources/DataEraser.swift`) · **K5 behoben** (V`RampView.swift:52-59`) · **K6 behoben** (`:135,146,187`).
+
+## Nachgerechnet, ohne Befund
+- **M1:** 96.146 Fälle im Nachbau der Terminrechnung: Monatsbeginn 1., 15., 25., 28.; Tag 1 bis 31; Bank an jedem Tag des Monats; offen und abgehakt; mit und ohne „künftig am …“; mit und ohne frühere bezahlte Monate; Februar, März, Jahreswechsel. Keine Abweichung in diesem, den vorigen und den zwei folgenden Monaten, auch bei Verschiebung um mehr als 15 Tage. „Rückgängig“ stellt überall den alten Rest her.
+- **Zwei gleiche Beträge:** Jeder Termin fragt nur einmal, die zweite Zeile bleibt neu mit Haken. Einkauf mit dem Betrag offener Fixkosten nah am Termin wird zugeordnet; die Summe stimmt trotzdem, sobald die echte Abbuchung kommt.
+- **Fragt die App zu oft? Nein:** höchstens eine Frage je Fixkosten-Zeile und Monat, bei sechs Zeilen „am 1.“ also einmalig bis zu sechs, einzeln zu beantworten; nach „künftig am …“ im nächsten Monat keine.
+- **Kurve auf „Monat“:** je verbleibendem Tag mit heute ein Schritt von genau „pro Tag“, bis null; am ersten Tag so viele wie der Monat Tage hat, am letzten einer, im Minus keiner, bei eigenem Monatsbeginn ebenso (Foto 3b: 828,92 € am letzten Tag, ein Schritt).
+- **Tippen:** gleiche Rechnung wie nach dem Buchen, auch Einnahme, Vormonat und Minus. Der Bon nutzt jetzt dieselbe Rechnung.
+- **Alte Daten:** keine neuen Pflichtfelder. Mitternacht und Zeitzone unverändert (Fälligkeiten mittags). Verlorene Funktionen: keine; der doppelte Weg „Bearbeiten“ im Bon ist weg, „Ändern“ und die Zeilen bleiben.
+- 8 Sprachen: je 363 Schlüssel, gleiche Platzhalter. VoiceOver nennt „überzogen“, Betrag und Tag; „Bewegung reduzieren“ greift bei beiden Kurven. Bei größter Schrift entfällt die Tipp-Kurve, die Zahl bleibt.
+- **Bezahlseite, STORE.md, Datenschutz:** stimmen mit dem Code; der Doppelzähl-Satz und „fragt im Zweifel nach“ sind jetzt wahr.
+
+## Tests und Lauf
+82 → 92, keiner verschwunden, vier geändert. **testPotWarnsOnlyWhenFasterThanTheMonth:** überzogen 0,3 statt 0, folgt der neuen Darstellung, Warnregel unverändert. **testRampLeadsToZeroAtTheEndOfTheMonth:** strenger, prüft jede Stufe gegen „pro Tag“. **testFingerPicksTheDayBelowIt, testAxisNamesSitUnderTheirPoints:** folgen „Heute“ am Tagesanfang, die Tagwahl unter dem Finger ist gleich. Alle vier berechtigt, keiner abgeschwächt. Der M1-Test prüft echte Summen, aber nur 1. → 15. bei Monatsbeginn 1.; Lücke: größere Verschiebung, eigener Monatsbeginn, K1.
+Lauf 51604640922 selbst gelesen: grün, 92 Tests, 0 Fehler; App-Ordner `515d1f7b7` und Kern `844cfbdbd` gleich dem Stand. „Kern-Tests“ übersprungen; dieser Kern lief laut Prüfung 10 mit 106 Tests grün.
+
+**Nur am iPhone:** Auswahlblatt „künftig am …“ (auf keinem Foto), Bewegung der Kurve, Face ID, Mitteilungen, Kauf, VoiceOver, echte Bankdateien und Bons.
+**Inhaber:** echte Auszug-Dateien, Guthaben für Bons, Preise, Test nur fürs Jahresabo in App Store Connect, Name, Anschrift, E-Mail.
+
+## Design Runde 3
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- Klarheit 8: In `6-toepfe` steht „Heute“ am 24. Dezember im linken Viertel, auf `3-monat` rechts bei drei Vierteln. In `4c-tippen-betrag` steht neben der Frage „Wofür?“ das Wort „Heute“.
+- Handwerk 8: Der Heute-Punkt hängt sichtbar unter dem Linienende (`3c-monat-minus`, `1-begruessung`); der überzogene Topf zeigt einen halb vollen Balken (`6-toepfe`, `40-dunkel-toepfe`).
+
+**Muss bleiben:** große dünne Zahl mit „109,29 € pro Tag“ darunter; Restlinie mit einem Punkt je verbleibendem Tag, randlos, ohne Karte; dieselbe Linie bei Einstieg, Eingabe und Bezahlseite; Rot nur bei Minus; Listen ohne Kästen und Symbole; Dunkelfassung; Vorschau „danach pro Tag“; ehrliche Bezahlseite.
+
+## Aufgaben nach Wirkung
+**Monatsrest-D1 (Markenzeichen): Töpfe laufen wie der Monat.** `6-toepfe`, `30-gross-toepfe`, `40-dunkel-toepfe`
+- Stört: Balken und Marke zählen Restgeld und Resttage von links. „Heute“ liest sich dadurch wie der 8. statt der 24.
+- Lösung: Jeder Topf wird eine kleine Restlinie auf der Zeitachse des Monats (links 1., rechts 31.). Schiene 10 pt hoch, #EFEFF4. Restgeld rechtsbündig füllen, #6440CC (dunkel #A48CF5): Breite = Rest / Topf. Heute-Marke 2 × 18 pt bei Tag 24 von 31, an derselben Stelle wie „Heute“ auf dem Monat. Beginnt die Füllung links der Marke, reicht das Geld; beginnt sie rechts davon, ist der Topf zu schnell leer. Unter dem ersten Balken „1.“ und „31.“ in 12 pt, #5F6475.
+- Abnahme: „Heute“ steht in `6-toepfe` und `3-monat` auf derselben Höhe der Bildschirmbreite (± 4 pt); Lebensmittel ist von rechts zu 42 % gefüllt.
+
+**Monatsrest-D2: Überzogener Topf ist leer.** `6-toepfe`, `40-dunkel-toepfe`
+- Stört: „Haushalt −29,00 €“ hat einen zu 48 % gefüllten roten Balken und sieht aus wie „noch halb voll“, weil Füllung sonst Rest bedeutet.
+- Lösung: Schiene leer lassen, nur am rechten Ende ein roter Abschluss 10 × 10 pt, #C23B57 (dunkel #EF7F93). Heute-Marke auch hier zeigen. Rote Zahl und „überzogen“ bleiben.
+- Abnahme: Der überzogene Topf ist der einzige ohne Füllung.
+
+**Monatsrest-D3: Frage und Antwort zusammen.** `4b-tippen`, `4c-tippen-betrag`, `4d-tippen-minus`, `50-klein-tippen-betrag`, `30-gross-tippen`
+- Stört: Neben „Wofür?“ steht das Datum „Heute“; die Antworten (Kategorien) folgen erst zwei Zeilen tiefer. Dass sie zugleich speichern, steht nur in kleinem Grau darüber.
+- Lösung, von oben: Betrag, Linie, dann eine Zeile „danach pro Tag“ links und 106,36 € rechts, Trennlinie, dann „Wofür?“ 17 pt #1E2130 mit „Tippen speichert“ 13 pt #5F6475 direkt dahinter, sofort darunter die Kategorien. Datum nach oben in die Zeile „Betrag“, rechtsbündig („Heute ⌄“, Tippfläche 44 pt); auf kleinen Geräten, wo „Betrag“ fehlt, rechts auf Höhe der Zahl. Zeile „Tippen zum Speichern“ entfällt. Bei Betrag 0 steht „erst Betrag eingeben“ an ihrer Stelle.
+- Abnahme: Zwischen „Wofür?“ und den Kategorien steht nichts mehr; „Heute ⌄“ steht oben beim Betrag; auf dem kleinen iPhone passt alles über die Tasten.
+
+**Monatsrest-D4: Heute-Punkt sitzt auf der Linie.** `3c-monat-minus`, `1-begruessung`, leicht auch `3-monat`
+- Stört: Die Linie endet etwa 9 pt über dem Punkt, mit weißer Lücke. Das wirkt wie ein Zeichenfehler, gerade beim Minus.
+- Lösung: Letzter Linienpunkt = Mittelpunkt des Heute-Punkts, Fläche bis zum selben Wert ziehen. Weißer Ring 2 pt statt breiter Aussparung. Im Minus den Punkt und das Linienstück unter null in #C23B57 zeichnen, wie schon in `4d-tippen-minus`.
+- Abnahme: Linie läuft ohne Lücke in die Punktmitte; unter der Nulllinie ist sie rot.
+
+Weitere Aufgaben habe ich nicht: Fixkosten, Vergleich, Buchungen, Bon, Kontoauszug, Bezahlseite und größte Schrift stören nicht.
