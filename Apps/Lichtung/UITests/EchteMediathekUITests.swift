@@ -19,6 +19,13 @@ final class EchteMediathekUITests: XCTestCase {
 
     /// Tippt in einer Systemabfrage auf den ersten passenden Knopf. Findet die Bedienhilfen-Abfrage ihn nicht (iOS 26 zeigt manche
     /// Abfragen in einem eigenen Prozess), wird der Knopf auf dem Bildschirm gelesen und an seiner Stelle getippt.
+    // Die Abfragen kommen in der Sprache des iPhones, nicht der App: alle acht Sprachen der App.
+    private static let refuse = ["Don’t Allow", "Don't Allow", "Nicht erlauben", "Ne pas autoriser", "No permitir", "Non consentire", "Não permitir", "Não Permitir", "Sta niet toe", "Nie pozwalaj"]
+    private static let delete = ["Delete", "Löschen", "Supprimer", "Eliminar", "Elimina", "Apagar", "Verwijder", "Usuń"]
+    private static let fullAccess = ["Allow Full Access", "Vollen Zugriff erlauben", "Allow Access to All Photos", "Zugriff auf alle Fotos erlauben",
+                                     "Autoriser l’accès complet", "Permitir acceso total", "Consenti accesso completo", "Permitir acesso total",
+                                     "Sta volledige toegang toe", "Pozwalaj na pełny dostęp"]
+
     private func answer(_ labels: [String], in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         let match = NSPredicate(format: "label IN %@", labels)
         let end = Date().addingTimeInterval(90)
@@ -76,7 +83,7 @@ final class EchteMediathekUITests: XCTestCase {
         let allow = app.buttons["access.ask"]
         guard allow.waitForExistence(timeout: 15) else { return }
         allow.tap()
-        answer(["Allow Full Access", "Vollen Zugriff erlauben", "Allow Access to All Photos", "Zugriff auf alle Fotos erlauben"], in: app)
+        answer(Self.fullAccess, in: app)
     }
 
     /// Läuft nach dem großen Ablauf: Zugriff zurücksetzen, „Weiter“ muss die iOS-Abfrage zeigen und danach durchsehen.
@@ -139,14 +146,14 @@ final class EchteMediathekUITests: XCTestCase {
         let delete = app.buttons["bar.delete"].firstMatch
         XCTAssertTrue(delete.waitForExistence(timeout: 10))
         delete.tap()
-        answer(["Don’t Allow", "Don't Allow", "Nicht erlauben"], in: app)
+        answer(Self.refuse, in: app)
         sleep(2)
         XCTAssertFalse(app.alerts["Nicht gelöscht"].exists, "Abbruch ist kein Fehler")
         XCTAssertEqual(Int(label("ui.count", app)), before)
 
         // Bestätigen: zwei Bilder weg, die Bilanz zählt genau diese
         delete.tap()
-        answer(["Delete", "Löschen"], in: app)
+        answer(Self.delete, in: app)
         let count = app.staticTexts["2 Bilder und Videos"]
         XCTAssertTrue(count.waitForExistence(timeout: 20), "Bilanz fehlt")
         photo("bilanz")
@@ -156,7 +163,7 @@ final class EchteMediathekUITests: XCTestCase {
         // Zweite Serie: bestes Bild wird außerhalb gelöscht, die App erfährt davon nichts (Beobachter aus)
         app.terminate()
         app = launch(["-uiTestNoObserver", "YES", "-uiTestDeleteKeeper", "YES"])
-        answer(["Delete", "Löschen"], in: app)
+        answer(Self.delete, in: app)
         wait("Bestes Bild sollte weg sein", timeout: 20) { Int(label("ui.count", app)) == before - 3 }
         XCTAssertGreaterThanOrEqual(Int(label("ui.series", app)) ?? 0, 1, "Die alte Liste zeigt die Serie noch")
         app.buttons["Serien"].firstMatch.tap()
