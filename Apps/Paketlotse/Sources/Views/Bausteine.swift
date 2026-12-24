@@ -270,10 +270,12 @@ struct WahlWert: View {
     let text: String
     var stil = Stil.zeile
     let farbe: Color
+    @Environment(\.dynamicTypeSize) private var stufe
 
     var body: some View {
         HStack(spacing: 6) {
-            Text(text).schrift(stil).foregroundStyle(farbe).multilineTextAlignment(.trailing).fixedSize(horizontal: false, vertical: true)
+            Text(text).schrift(stil).foregroundStyle(farbe)
+                .multilineTextAlignment(stufe.isAccessibilitySize ? .leading : .trailing).fixedSize(horizontal: false, vertical: true)
             Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.neben)
         }
         .frame(minHeight: 44)
