@@ -2,6 +2,7 @@ import Foundation
 import CoreLocation
 import CoreMotion
 import Observation
+import UIKit
 
 /// Automatische Fahrterkennung (Abo, Standard aus). Ablauf:
 /// 1. Ruhe: nur „wesentliche Ortswechsel“ und Besuche (stromsparend, weckt die App auch nach dem Beenden).
@@ -30,6 +31,7 @@ final class AutoTracker {
         static let enabled = "wb.auto.on"
         static let access = "wb.auto.access"
         static let detector = "wb.auto.detector"
+        static let unsaved = "wb.auto.unsaved"
     }
 
     /// Wie lange nach dem Aufwachen genau gemessen wird, ob eine Fahrt beginnt (Sekunden).
@@ -59,6 +61,10 @@ final class AutoTracker {
     @ObservationIgnored private var motionRunning = false
     @ObservationIgnored private var wantsEnable = false
     @ObservationIgnored private var lastSaved: Double = 0
+    /// Erkannte Fahrten, die noch nicht im Buch stehen (Adresse wird gesucht oder das iPhone war gesperrt).
+    @ObservationIgnored private var unsaved: [DetectedDrive] = []
+    @ObservationIgnored private var isSaving = false
+    @ObservationIgnored private var background: UIBackgroundTaskIdentifier = .invalid
 
     init(store: LogbookStore, defaults: UserDefaults = .standard) {
         self.store = store
@@ -69,12 +75,27 @@ final class AutoTracker {
            let saved = try? JSONDecoder().decode(DriveDetector.self, from: data) {
             detector = saved
         }
+        if let data = defaults.data(forKey: Keys.unsaved),
+           let waiting = try? JSONDecoder().decode([DetectedDrive].self, from: data) {
+            unsaved = waiting
+        }
         relay.onLocations = { [weak self] points in self?.receive(points) }
         relay.onAuthorization = { [weak self] status in self?.authorizationChanged(status) }
         relay.onWake = { [weak self] in self?.wake() }
         manager.delegate = relay
         permission = Self.mapPermission(manager.authorizationStatus)
         refresh()
+        // Erst nach dem Start: `UIApplication.shared` gibt es im Aufbau der App noch nicht.
+        Task { [weak self] in self?.saveWaiting() }
+    }
+
+    /// „Alle Daten löschen“: Erkennung aus, nichts Gemerktes behalten.
+    func reset() {
+        unsaved = []
+        defaults.removeObject(forKey: Keys.unsaved)
+        lastDetected = nil
+        setEnabled(false)
+        defaults.set(hasAccess, forKey: Keys.access)
     }
 
     // MARK: Steuerung aus der Oberfläche
@@ -274,22 +295,63 @@ final class AutoTracker {
         defaults.removeObject(forKey: Keys.detector)
         if !detector.isDriving { backToWatching() }
         guard let drive else { return }
-        Task { await self.save(drive) }
+        // Erst merken, dann speichern: Schläft die App vor der Adresse ein, geht die Fahrt nicht verloren.
+        unsaved.append(drive)
+        rememberUnsaved()
+        saveWaiting()
     }
 
-    /// Erkannte Fahrt als offene Fahrt in den Eingang, danach die Mitteilung (nicht, wenn gerade von Hand aufgezeichnet wird oder schon eingetragen).
-    private func save(_ drive: DetectedDrive) async {
-        let vehicleID = store.activeVehicleID
-        guard store.running == nil,
-              !AutoTripRules.overlaps(drive, trips: store.trips, vehicleID: vehicleID) else { return }
+    private func rememberUnsaved() {
+        if unsaved.isEmpty {
+            defaults.removeObject(forKey: Keys.unsaved)
+        } else if let data = try? JSONEncoder().encode(unsaved) {
+            defaults.set(data, forKey: Keys.unsaved)
+        }
+    }
+
+    /// Schreibt gemerkte Fahrten ins Buch (sofort, beim Start und bei jedem Öffnen der App).
+    func saveWaiting() {
+        guard !isSaving, !unsaved.isEmpty else { return }
+        isSaving = true
+        background = UIApplication.shared.beginBackgroundTask(withName: "wegbuch.save") { [weak self] in
+            MainActor.assumeIsolated { self?.endBackground() }
+        }
+        Task {
+            while let drive = unsaved.first {
+                guard await save(drive) else { break }
+                // Während des Speicherns gelöscht? Dann ist die Liste schon leer.
+                if unsaved.first == drive { unsaved.removeFirst() }
+                rememberUnsaved()
+            }
+            isSaving = false
+            endBackground()
+        }
+    }
+
+    private func endBackground() {
+        guard background != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(background)
+        background = .invalid
+    }
+
+    /// Erkannte Fahrt als offene Fahrt in den Eingang, danach die Mitteilung. `true`, wenn sie erledigt ist: gespeichert,
+    /// schon eingetragen oder gerade von Hand aufgezeichnet. `false`: später noch einmal versuchen.
+    private func save(_ drive: DetectedDrive) async -> Bool {
         let from = await address(drive.start)
         let to = await address(drive.end)
+        guard unsaved.contains(drive) else { return true }
+        store.refresh()
+        guard store.fileState != .locked else { return false }
+        let vehicleID = store.drivingVehicleID
+        if let running = store.running, running.startTime < drive.endTime { return true }
+        if AutoTripRules.overlaps(drive, trips: store.trips, vehicleID: vehicleID) { return true }
         let trip = AutoTripRules.trip(for: drive, vehicleID: vehicleID, from: from, to: to)
-        guard store.add(trip) else { return }
+        guard store.add(trip) else { return false }
         lastDetected = trip.end
         // Mitteilung „Fahrt erkannt“ mit Knöpfen Geschäftlich / Privat (abschaltbar unter Mehr).
         let suggested: Purpose = store.suggestion(for: trip).purpose
         await TripNotice.post(trip, suggested: suggested)
+        return true
     }
 
     /// Adresse über Apples Kartendienst; gespeicherte Orte werden mit ihrem Namen eingesetzt (für die Vorschlagsregeln).

@@ -14,6 +14,7 @@ struct WegbuchApp: App {
     @AppStorage(WegLanguage.key) private var language = ""
 
     init() {
+        AppRecipe.applyLanguage()
         let store = LogbookStore()
         _store = State(initialValue: store)
         // Kurzbefehle lesen dasselbe Buch (nur die Zahl offener Fahrten), statt ein zweites anzulegen.
@@ -28,6 +29,8 @@ struct WegbuchApp: App {
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
                 onAnswers: { answers in
+                    // Begrüßung später noch einmal angesehen: eigene Arbeitszeiten bleiben.
+                    guard store.chain.entries.isEmpty else { return }
                     store.saveWorkHours(AppRecipe.workHours(answers))
                 },
                 plan: { _, next in
@@ -40,9 +43,16 @@ struct WegbuchApp: App {
             .environment(tracker)
             .environment(notifier)
             .environment(\.theme, AppRecipe.theme)
+            // Markenzeichen auf dem Fragebogen: das Zählwerk.
+            .environment(\.onboardingHero, AnyView(OdoCounter(value: 84_530)))
             .environment(\.locale, WegLanguage.locale)
             .id(language)
-            .onChange(of: language) { _, _ in core.paywall = AppRecipe.paywall }
+            .onChange(of: language) { _, _ in
+                AppRecipe.applyLanguage()
+                core.paywall = AppRecipe.paywall
+                TripNotice.registerCategory()
+                store.refresh()
+            }
         }
     }
 }

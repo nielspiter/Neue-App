@@ -58,8 +58,38 @@ enum AppRecipe {
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/wegbuch/privacy.html")!,
             terms: LegalLinks.appleStandardTerms,
             support: URL(string: "https://nielspiter.github.io/Neue-App/wegbuch/support.html")
-        )
+        ),
+        texts: coreTexts,
+        // Keine KI: Das Profil zeigt keine Zustimmung zu einem KI-Dienst.
+        usesAI: false
     )
+
+    /// Eigene Wortlaute für Kern-Texte in der gerade gewählten Sprache: ohne Foto-Auswertungen, auf Deutsch mit „Sie“.
+    static var coreTexts: [String: String] {
+        var texts: [String: String] = [
+            "settings.privacy.title": T("core.privacy.title"),
+            "settings.privacy.body": T("core.privacy.body"),
+            "settings.delete.message": T("core.delete.message"),
+            "settings.noFree": T("core.noFree"),
+            "settings.getPremium.card": T("core.getPremium")
+        ]
+        for key in formalKeys {
+            let own = "kern.\(key)"
+            texts[key] = T(own)
+        }
+        return texts
+    }
+
+    /// Kern-Texte, die auf Deutsch duzen; Fassungen in `werkzeuge/texte.py` (KERN_SIE).
+    static let formalKeys: [String] = ["paywall.unavailable", "trial.reminder.detail", "trial.reminder.detail.ask",
+                                       "trial.notification", "paywall.trialNote", "paywall.trialNote.ask",
+                                       "settings.cancel.help", "settings.cancel.helpFree"]
+
+    /// Kern-Texte auf die Sprachwahl der App stellen (beim Start und nach jedem Sprachwechsel).
+    static func applyLanguage() {
+        let code = WegLanguage.current
+        CoreText.apply(language: code.isEmpty ? nil : code, overrides: coreTexts)
+    }
 
     static var paywall: PaywallContent {
         PaywallContent(
@@ -70,10 +100,9 @@ enum AppRecipe {
                 PaywallBenefit(systemImage: "location", text: T("paywall.b.auto"), freeValue: "–", premiumValue: "✓"),
                 PaywallBenefit(systemImage: "tray", text: T("paywall.b.inbox"), freeValue: "✓", premiumValue: "✓"),
                 PaywallBenefit(systemImage: "lock.doc", text: T("paywall.b.chain"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "doc.richtext", text: T("paywall.b.report"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "car.2", text: T("paywall.b.vehicles"), freeValue: "1", premiumValue: "∞")
+                PaywallBenefit(systemImage: "doc.richtext", text: T("paywall.b.report"), freeValue: "✓", premiumValue: "✓")
             ],
-            symbol: "road.lanes",
+            symbol: "numbers.rectangle",
             freeNote: T("paywall.free")
         )
     }
@@ -82,7 +111,7 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "road.lanes", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                kind: .info(systemImage: "numbers.rectangle", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
             ),
             OnboardingQuestion(
                 id: "role", title: T("q.role.title"),

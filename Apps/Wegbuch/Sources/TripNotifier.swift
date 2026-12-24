@@ -69,6 +69,15 @@ enum TripNotice {
         UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [TripNotice.identifier(for: tripID)])
     }
 
+    /// Alle Mitteilungen dieser App entfernen („Alle Daten löschen“).
+    static func removeAll() async {
+        let center = UNUserNotificationCenter.current()
+        let waiting = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix("wegbuch.") }
+        center.removePendingNotificationRequests(withIdentifiers: waiting)
+        let shown = await center.deliveredNotifications().map(\.request.identifier).filter { $0.hasPrefix("wegbuch.") }
+        center.removeDeliveredNotifications(withIdentifiers: shown)
+    }
+
     static var isOn: Bool {
         UserDefaults.standard.object(forKey: settingKey) as? Bool ?? true
     }
@@ -105,6 +114,7 @@ final class TripNotifier {
         guard let tripID, let trip = store.trips.first(where: { $0.id == tripID }) else { return }
         if let purpose = TripNotice.purpose(forAction: action) {
             // Schon eingeordnet (z. B. inzwischen im Eingang): nichts doppelt schreiben.
+            // Fehlen danach noch Angaben (Tacho, Anlass), steht die Fahrt im Eingang unter „Angaben fehlen“.
             guard trip.isOpen else { return }
             if store.classify(trip, as: purpose) { TripNotice.removeDelivered(tripID) }
         } else if action == UNNotificationDefaultActionIdentifier {

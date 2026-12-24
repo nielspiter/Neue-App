@@ -10,6 +10,8 @@ enum Sheet: Identifiable {
     /// Lücke nachtragen: Fahrt von Hand mit Tacho von–bis.
     case fillGap(Double, Double)
     case edit(Trip)
+    /// Eingeordnete Fahrt, der noch Pflichtangaben fehlen.
+    case complete(Trip)
     case odometer
     case record
 
@@ -20,6 +22,7 @@ enum Sheet: Identifiable {
         case .newTripTo(let to): return "new-\(to)"
         case .fillGap(let a, let b): return "gap-\(a)-\(b)"
         case .edit(let trip): return "edit-\(trip.id)"
+        case .complete(let trip): return "complete-\(trip.id)"
         case .odometer: return "odo"
         case .record: return "record"
         }
@@ -50,10 +53,10 @@ struct RootView: View {
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $tab) {
-                InboxView(sheet: $sheet, openMore: { tab = "more" })
+                InboxView(sheet: gated, openMore: { tab = "more" })
                     .tag("inbox")
                     .toolbar(.hidden, for: .tabBar)
-                TripsView(sheet: $sheet)
+                TripsView(sheet: gated)
                     .tag("trips")
                     .toolbar(.hidden, for: .tabBar)
                 ReportView(choice: $reportChoice)
@@ -67,6 +70,10 @@ struct RootView: View {
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .wegScreen()
+        // Um Mitternacht und bei neuer Zeitzone rechnen Fristen, Datum und Erinnerungen neu.
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in
+            store.refresh()
+        }
         .sheet(item: $sheet) { item in
             switch item {
             case .plus:
@@ -87,6 +94,8 @@ struct RootView: View {
                 } else {
                     TripEditorView(mode: .edit(trip))
                 }
+            case .complete(let trip):
+                TripEditorView(mode: .complete(trip))
             case .odometer:
                 OdometerSheet()
                     .presentationDetents([.medium, .large])
@@ -117,8 +126,20 @@ struct RootView: View {
         .onChange(of: ShortcutRouter.shared.pending, initial: true) { _, _ in openFromShortcut() }
         // App verlassen: wartende Einordnungen („Rückgängig“) sofort ins Buch schreiben.
         .onChange(of: scenePhase) { _, phase in
-            if phase != .active { store.commitPending() }
+            if phase == .active {
+                store.refresh()
+                tracker.saveWaiting()
+            } else {
+                store.commitPending()
+            }
         }
+    }
+
+    /// Alle Seiten öffnen Blätter über diese Bindung: Neue Fahrten gehen dadurch immer durch die Gratis-Grenze in `open`.
+    private var gated: Binding<Sheet?> {
+        Binding(get: { sheet }, set: { next in
+            if let next { open(next) } else { sheet = nil }
+        })
     }
 
     private func openFromNotice(_ id: UUID?) {
@@ -154,13 +175,14 @@ struct RootView: View {
             core.isPaywallPresented = true
             return
         }
+        // Laufende Fahrt aus dem Eingang beenden: kein Start, sondern das Blatt.
         if case .record = next, store.running == nil {
             if overLimit {
                 core.isPaywallPresented = true
                 return
             }
             // „Startstand oben wird übernommen“: mit bekanntem Tachostand startet die Fahrt sofort.
-            if let odo = store.suggestedOdoStart(vehicleID: store.activeVehicleID) {
+            if let odo = store.suggestedOdoStart(vehicleID: store.drivingVehicleID) {
                 store.startRecording(odoStart: odo)
                 Haptics.success()
                 tab = "inbox"
@@ -170,12 +192,34 @@ struct RootView: View {
         sheet = next
     }
 
+    /// Nur für Bildschirmfotos (`-shotOpen …`, zusammen mit `-seedDemo YES`).
+    private func openForShot(_ name: String) {
+        switch name {
+        case "plus": sheet = .plus
+        case "classify": sheet = store.openTrips.first.map { .edit($0) }
+        case "new": sheet = .newTrip
+        case "edit": sheet = store.trips.first { $0.purpose == .business }.map { .edit($0) }
+        case "odometer": sheet = .odometer
+        case "complete":
+            if store.incompleteTrips.isEmpty, let model = store.trips.first(where: { $0.purpose == .business }) {
+                // Beispiel einer geschäftlichen Fahrt, bei der Anlass und Partner noch fehlen.
+                let begin = model.endTime + 3_600
+                store.add(Trip(vehicleID: model.vehicleID, startTime: begin, endTime: begin + 1_500, from: model.to, to: "Meier GmbH",
+                               odoStart: model.odoEnd, odoEnd: model.odoEnd.map { $0 + 12 }, purpose: .business),
+                          now: Date(timeIntervalSince1970: begin + 1_500))
+            }
+            sheet = store.incompleteTrips.first.map { .complete($0) }
+        default: break
+        }
+    }
+
     private func prepare() {
         let defaults = UserDefaults.standard
         if let start = defaults.string(forKey: "startTab") { tab = start }
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
         Self.didSeed = true
         DemoData.seed(into: store)
+        openForShot(defaults.string(forKey: "shotOpen") ?? "")
     }
 }
 
@@ -263,9 +307,8 @@ struct WegDock: View {
     }
 }
 
-/// Plus-Menü als eigener Bildschirm (Design A1 Buchfalz, `entwuerfe/v2/astra/a1-3-plus`): großer Titel, Fahrzeug,
-/// Tacho laut Buch als Kilometer-Komponente in der Randspalte, eine weiße Karte „Fahrt starten“ mit schwarzem
-/// Hauptknopf, darunter zwei schlichte Zeilen mit feinen Symbolen in der Randspalte (Fahrt von Hand, Kilometerstand).
+/// Plus-Menü als eigener Bildschirm: Fahrzeug und Zählwerk mit dem letzten Stand, eine Karte „Fahrt starten“ mit dem
+/// Hauptknopf, darunter zwei schlichte Zeilen (Fahrt von Hand, Kilometerstand).
 struct PlusView: View {
     @Environment(LogbookStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -273,8 +316,8 @@ struct PlusView: View {
     let choose: (Sheet) -> Void
 
     var body: some View {
-        let vehicle = store.activeVehicle
-        let odo = store.suggestedOdoStart(vehicleID: store.activeVehicleID)
+        let vehicle = store.drivingVehicle
+        let odo = store.suggestedOdoStart(vehicleID: store.drivingVehicleID)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 WegHeader(title: T("plus.title")) {
@@ -289,16 +332,16 @@ struct PlusView: View {
                 }
                 Text(vehicleLine(vehicle)).weg(.body).foregroundStyle(W.mute)
                     .padding(.top, 28)
-                MarginRow(bottom: 0) {
+                VStack(alignment: .leading, spacing: 8) {
+                    OdoCounter(value: odo)
                     Text(T("plus.odoByBook")).weg(.note).foregroundStyle(W.mute)
-                } content: {
-                    KmField(value: odo, fold: false)
                 }
                 .padding(.top, 12)
                 startCard
                     .padding(.top, 32)
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 16) {
                     manualRow
+                    WegRule()
                     odometerRow
                 }
                 .padding(.top, 32)
@@ -308,6 +351,7 @@ struct PlusView: View {
             .padding(.bottom, 24)
         }
         .wegScreen()
+        .wegStatusBar()
     }
 
     private var showsSubtitles: Bool { typeSize < .xxLarge }
@@ -348,9 +392,8 @@ struct PlusView: View {
     /// Zeile „Fahrt von Hand“ mit den letzten Zielen (Tippen auf ein Ziel legt die Fahrt dorthin an).
     private var manualRow: some View {
         let recent = recentDestinations
-        return MarginRow(capStart: true, bottom: 28) {
+        return HStack(alignment: .top, spacing: 14) {
             rowSymbol("square.and.pencil")
-        } content: {
             VStack(alignment: .leading, spacing: 6) {
                 Button { choose(.newTrip) } label: {
                     rowHead(T("plus.manual"), sub: T("plus.manual.sub"))
@@ -363,9 +406,9 @@ struct PlusView: View {
                             Button { choose(.newTripTo(place)) } label: {
                                 Text(place)
                                     .weg(.noteStrong)
-                                    .lineLimit(1)
+                                    .multilineTextAlignment(.leading)
                                     .foregroundStyle(W.ac)
-                                    .frame(minHeight: 32)
+                                    .frame(minHeight: 44)
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
@@ -379,9 +422,8 @@ struct PlusView: View {
 
     /// Zeile „Kilometerstand“ mit dem letzten Ablesen.
     private var odometerRow: some View {
-        MarginRow(capEnd: true, bottom: 4) {
+        HStack(alignment: .top, spacing: 14) {
             rowSymbol("gauge.with.dots.needle.33percent")
-        } content: {
             VStack(alignment: .leading, spacing: 6) {
                 Button { choose(.odometer) } label: {
                     rowHead(T("plus.odometer"), sub: T("plus.odometer.sub"))
@@ -397,6 +439,7 @@ struct PlusView: View {
         Image(systemName: name)
             .font(.system(size: 22, weight: .light))
             .foregroundStyle(W.ac)
+            .frame(width: 30, height: 44)
             .accessibilityHidden(true)
     }
 
@@ -422,7 +465,7 @@ struct PlusView: View {
     private var recentDestinations: [String] {
         var seen = Set<String>()
         var result: [String] = []
-        for trip in store.trips where !trip.deleted && trip.vehicleID == store.activeVehicleID {
+        for trip in store.trips where !trip.deleted && trip.vehicleID == store.drivingVehicleID {
             let to = trip.to.trimmed
             guard !to.isEmpty, !seen.contains(to.lowercased()) else { continue }
             seen.insert(to.lowercased())
@@ -434,7 +477,7 @@ struct PlusView: View {
 
     private var lastReadingText: String {
         let end = Calendar.current.dateInterval(of: .month, for: .now).map { $0.end.addingTimeInterval(-1) } ?? .now
-        guard let last = store.readings.first(where: { $0.vehicleID == store.activeVehicleID }) else {
+        guard let last = store.readings.first(where: { $0.vehicleID == store.drivingVehicleID }) else {
             return T("plus.odometer.none", end.dayMonth)
         }
         return T("plus.odometer.last", Date(timeIntervalSince1970: last.time).dayMonth, end.dayMonth)
@@ -445,7 +488,10 @@ struct PlusView: View {
 enum DemoData {
     @MainActor
     static func seed(into store: LogbookStore) {
-        guard store.trips.isEmpty else { return }
+        // Immer frisch: Sonst blieben Orte und Daten eines früheren Laufs in anderer Sprache stehen.
+        let keep = WegLanguage.stored
+        store.deleteAll()
+        WegLanguage.restore(keep)
         let cal = Calendar.current
         let today = cal.startOfDay(for: .now)
         func at(_ daysAgo: Int, _ hour: Int, _ minute: Int) -> Double {
@@ -455,9 +501,10 @@ enum DemoData {
         var vehicle = store.activeVehicle ?? Vehicle(name: T("vehicle.default"), plate: "")
         vehicle.name = T("demo.vehicle")
         vehicle.plate = "BI-WB 214"
-        vehicle.odoYearStart = 61_020
         store.saveVehicle(vehicle)
         store.selectVehicle(vehicle.id)
+        store.addReading(OdometerReading(vehicleID: vehicle.id, time: at(10, 7, 0), value: 84_467),
+                         now: Date(timeIntervalSince1970: at(10, 7, 0)))
         store.savePlace(Place(name: T("demo.office"), address: "Herforder Str. 3, Bielefeld", purpose: nil))
         store.savePlace(Place(name: "Meier GmbH", address: "Bielefeld", purpose: .business, partner: "Meier GmbH"))
         let v = vehicle.id
@@ -466,13 +513,17 @@ enum DemoData {
                  odoStart: 84_467, odoEnd: 84_480, purpose: .commute),
             Trip(vehicleID: v, startTime: at(9, 17, 2), endTime: at(9, 17, 21), from: T("demo.office"), to: T("demo.home"),
                  odoStart: 84_480, odoEnd: 84_493, purpose: .commute),
-            Trip(vehicleID: v, startTime: at(8, 9, 0), endTime: at(8, 9, 40), from: T("demo.office"), to: "Steuerbüro Lenz, Herford",
-                 odoStart: 84_512, odoEnd: 84_530, purpose: .business, reason: T("demo.reason2"), partner: "Steuerbüro Lenz")
+            Trip(vehicleID: v, startTime: at(8, 9, 0), endTime: at(8, 9, 40), from: T("demo.office"), to: T("demo.adviser") + ", Herford",
+                 odoStart: 84_512, odoEnd: 84_530, purpose: .business, reason: T("demo.reason2"), partner: T("demo.adviser"))
         ]
         for trip in done { store.add(trip, now: trip.end) }
+        // Eine Korrektur mit altem und neuem Wert.
+        var corrected = done[2]
+        corrected.odoEnd = 84_529
+        store.update(corrected, reason: T("demo.correction"), now: corrected.end.addingTimeInterval(86_400))
         let open: [Trip] = [
             Trip(vehicleID: v, startTime: at(5, 8, 12), endTime: at(5, 8, 41), from: T("demo.office"), to: "Meier GmbH",
-                 odoStart: 84_530, odoEnd: 84_553, origin: .recorded),
+                 odoStart: 84_529, odoEnd: 84_553, origin: .recorded),
             Trip(vehicleID: v, startTime: at(5, 16, 5), endTime: at(5, 16, 38), from: "Meier GmbH", to: T("demo.office"),
                  odoStart: 84_553, odoEnd: 84_577, origin: .recorded),
             Trip(vehicleID: v, startTime: at(2, 18, 20), endTime: at(2, 18, 31), from: T("demo.home"), to: T("demo.shop"),

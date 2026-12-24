@@ -27,6 +27,12 @@ final class LogbookStore {
     /// Einordnungen, die noch zurückgenommen werden können (5 Sekunden, `PendingSorts`). Erst danach stehen sie im Buch.
     private(set) var pending = PendingSorts()
     @ObservationIgnored private var pendingTask: Task<Void, Never>?
+    /// Planung der Erinnerungen läuft nacheinander, damit sich zwei Aufrufe nicht überholen.
+    @ObservationIgnored private var reminderTask: Task<Void, Never>?
+    /// Zählt bei Tageswechsel und beim Öffnen der App hoch; Ansichten mit Fristen und Datum lesen ihn und zeichnen neu.
+    private(set) var dayStamp = 0
+    /// Datei ist beim letzten Lesen gesperrt gewesen bzw. war beschädigt (Hinweis im Eingang).
+    private(set) var fileState: SealedBook.FileState = .ready
 
     private enum Keys {
         static let vehicles = "wb.vehicles"
@@ -38,28 +44,58 @@ final class LogbookStore {
     }
 
     init(bookName: String = "wegbuch", directory: URL? = nil, defaults: UserDefaults = .standard) {
-        self.book = SealedBook(name: bookName, directory: directory)
+        let book = Self.makeBook(bookName, directory)
+        self.book = book
         self.bookName = bookName
         self.directory = directory
         self.defaults = defaults
         self.activeVehicleID = defaults.string(forKey: Keys.activeVehicle) ?? ""
+        fileState = book.fileState
+        loadSettings()
+        reload()
+    }
+
+    /// Dateischutz „bis zum ersten Entsperren“: Die Fahrterkennung schreibt auch, während das iPhone gesperrt ist.
+    private static func makeBook(_ name: String, _ directory: URL?) -> SealedBook {
+        SealedBook(name: name, directory: directory, protection: .completeFileProtectionUntilFirstUserAuthentication)
+    }
+
+    /// Fahrzeuge, Orte und Zeiten lesen. Ist das iPhone seit dem Einschalten noch gesperrt, werden keine Vorgaben
+    /// gespeichert, sonst würden sie die echten Einstellungen ersetzen.
+    private func loadSettings() {
+        activeVehicleID = defaults.string(forKey: Keys.activeVehicle) ?? ""
         vehicles = Self.load([Vehicle].self, defaults, Keys.vehicles) ?? []
         places = Self.load([Place].self, defaults, Keys.places) ?? []
         workHours = Self.load(WorkHours.self, defaults, Keys.workHours) ?? WorkHours()
         running = Self.load(Trip.self, defaults, Keys.running)
         let backupTime = defaults.double(forKey: Keys.lastBackup)
         lastBackup = backupTime > 0 ? Date(timeIntervalSince1970: backupTime) : nil
+        let locked = book.fileState == .locked
         if vehicles.isEmpty {
             vehicles = [Vehicle(name: T("vehicle.default"), plate: "")]
-            save(vehicles, Keys.vehicles)
+            if !locked { save(vehicles, Keys.vehicles) }
         }
-        localizeDefaultNames()
+        if !locked { localizeDefaultNames() }
         if !vehicles.contains(where: { $0.id == activeVehicleID }) { activeVehicleID = vehicles[0].id }
-        reload()
+    }
+
+    /// Beim Öffnen der App, bei Tageswechsel und nach einem Sprachwechsel: gesperrtes Buch neu lesen,
+    /// Fristen und Datum auffrischen, Erinnerungen neu planen.
+    func refresh() {
+        if book.fileState == .locked, book.reload() {
+            loadSettings()
+            lastError = nil
+            reload()
+        }
+        fileState = book.fileState
+        localizeDefaultNames()
+        dayStamp += 1
+        planReminders()
     }
 
     /// Voreingestellte Fahrzeugnamen („Mein Auto“, „My car“ …) folgen der aktuellen Sprache; selbst vergebene Namen bleiben.
     private func localizeDefaultNames() {
+        guard book.fileState != .locked else { return }
         let current = T("vehicle.default")
         var changed = false
         for i in vehicles.indices where Self.defaultVehicleNames.contains(vehicles[i].name) && vehicles[i].name != current {
@@ -86,7 +122,25 @@ final class LogbookStore {
 
     var readings: [OdometerReading] {
         items.values.compactMap(\.reading)
+            .filter { !($0.deleted ?? false) }
             .sorted { $0.time > $1.time }
+    }
+
+    /// Abgelesene Stände mit ihrer Zeile im Buch, neueste zuerst.
+    var readingLines: [ReadingLine] {
+        items.compactMap { element -> ReadingLine? in
+            guard let reading = element.value.reading, !(reading.deleted ?? false) else { return nil }
+            return ReadingLine(index: element.key, reading: reading)
+        }
+        .sorted { $0.reading.time > $1.reading.time }
+    }
+
+    /// Eingeordnete Fahrten, denen noch Pflichtangaben fehlen (z. B. per Wisch oder Mitteilung eingeordnet).
+    var incompleteTrips: [Trip] {
+        let waiting = Set(pending.trips.map(\.id))
+        return trips
+            .filter { !$0.deleted && $0.purpose != nil && !waiting.contains($0.id) && !Rules.missing($0).isEmpty }
+            .sorted { $0.endTime < $1.endTime }
     }
 
     /// Offene Fahrten im Eingang; gerade eingeordnete (noch rückgängig zu machende) zählen nicht mehr dazu.
@@ -94,10 +148,25 @@ final class LogbookStore {
 
     var activeVehicle: Vehicle? { vehicles.first { $0.id == activeVehicleID } }
 
+    /// Fahrzeug für neue Fahrten: das gewählte, außer es ist stillgelegt.
+    var drivingVehicleID: String {
+        if let active = activeVehicle, !active.isRetired { return active.id }
+        return vehicles.first { !$0.isRetired }?.id ?? activeVehicleID
+    }
+
+    var drivingVehicle: Vehicle? { vehicle(drivingVehicleID) }
+
+    /// Fahrzeuge, für die neue Fahrten eingetragen werden können.
+    var usableVehicles: [Vehicle] { vehicles.filter { !$0.isRetired } }
+
+    func hasEntries(vehicleID: String) -> Bool {
+        items.values.contains { $0.trip?.vehicleID == vehicleID || $0.reading?.vehicleID == vehicleID }
+    }
+
     func vehicle(_ id: String) -> Vehicle? { vehicles.first { $0.id == id } }
 
     /// Prüfergebnis der Kette: `nil` = unverändert.
-    var chainProblem: SealedChain.Problem? { book.verify() }
+    private(set) var chainProblem: SealedChain.Problem?
     var chain: SealedChain { book.chain }
     var headHash: String { book.headHash }
 
@@ -112,6 +181,15 @@ final class LogbookStore {
         return book.chain.corrections(of: index)
     }
 
+    /// Änderungen einer Fahrt mit altem und neuem Wert, älteste zuerst.
+    func changeLines(of tripID: UUID) -> [ChangeLine] {
+        guard let index = index(of: tripID) else { return [] }
+        let known = vehicles
+        return ChangeLog.lines(first: book.chain.entries[index], corrections: history(of: tripID), vehicleName: { id in
+            known.first { $0.id == id }?.name ?? "–"
+        })
+    }
+
     func suggestion(for trip: Trip) -> (purpose: Purpose, reason: String, partner: String) {
         Rules.suggestion(for: trip, history: trips, places: places, workHours: workHours)
     }
@@ -120,7 +198,14 @@ final class LogbookStore {
         Rules.suggestedOdoStart(trips: trips, readings: readings, vehicleID: vehicleID)
     }
 
-    func tripsThisMonth(now: Date = .now) -> Int { Rules.tripsAdded(trips, inMonthOf: now) }
+    /// Neue Fahrten im Monat für die Gratis-Grenze. Es zählt der Tag des Eintrags, nicht der Tag der Fahrt.
+    func tripsThisMonth(now: Date = .now, calendar: Calendar = .current) -> Int {
+        let entries = book.chain.entries
+        return items.filter { element in
+            guard let trip = element.value.trip, !trip.deleted, entries.indices.contains(element.key) else { return false }
+            return calendar.isDate(entries[element.key].date, equalTo: now, toGranularity: .month)
+        }.count
+    }
 
     /// Fahrten, die seit `date` neu ins Buch kamen (Zeitpunkt des Eintrags, nicht der Fahrt); ohne Datum alle Fahrten.
     func tripsAdded(since date: Date?) -> Int {
@@ -140,6 +225,37 @@ final class LogbookStore {
         defaults.set(now.timeIntervalSince1970, forKey: Keys.lastBackup)
     }
 
+    /// Setzt eine Datensicherung ein. Nur mit unveränderter Kette; ersetzt Fahrten, Fahrzeuge, Orte und Arbeitszeiten.
+    @discardableResult
+    func restore(_ backup: BookBackup) -> Bool {
+        guard !backup.vehicles.isEmpty else {
+            lastError = T("backup.restore.bad")
+            return false
+        }
+        do {
+            try book.restore(backup.chain)
+        } catch {
+            lastError = T("backup.restore.bad")
+            return false
+        }
+        pendingTask?.cancel()
+        pendingTask = nil
+        pending = PendingSorts()
+        cancelRecording()
+        vehicles = backup.vehicles
+        save(vehicles, Keys.vehicles)
+        places = backup.places
+        save(places, Keys.places)
+        saveWorkHours(backup.workHours)
+        selectVehicle((vehicles.first { !$0.isRetired } ?? vehicles[0]).id)
+        markBackedUp(now: Date(timeIntervalSince1970: backup.created))
+        lastError = nil
+        fileState = book.fileState
+        reload()
+        planReminders()
+        return true
+    }
+
     // MARK: Schreiben (nur anhängen)
 
     @discardableResult
@@ -152,6 +268,13 @@ final class LogbookStore {
     @discardableResult
     func addReading(_ reading: OdometerReading, now: Date = .now) -> Bool {
         write { try book.append(BookItem.odometer(reading), at: now) }
+    }
+
+    /// Berichtigt einen abgelesenen Stand (oder nimmt ihn aus der Zählung) als sichtbare Korrekturzeile.
+    @discardableResult
+    func correctReading(_ line: ReadingLine, to reading: OdometerReading, reason: String, now: Date = .now) -> Bool {
+        guard items[line.index]?.reading != nil else { return false }
+        return write { try book.correct(line.index, with: BookItem.odometer(reading), reason: reason, at: now) }
     }
 
     /// Ändert eine Fahrt als sichtbare Korrekturzeile mit Grund.
@@ -220,7 +343,7 @@ final class LogbookStore {
         pendingTask?.cancel()
         pendingTask = nil
         let count = pending.undo()
-        if count > 0 { Task { await DeadlineReminders.refresh(open: openTrips) } }
+        if count > 0 { planReminders() }
         return count
     }
 
@@ -267,10 +390,11 @@ final class LogbookStore {
         return delete(second, reason: T("reason.merged"), now: now)
     }
 
-    /// Löschen bleibt sichtbar: Korrekturzeile mit Vermerk „gelöscht“.
+    /// Löschen bleibt sichtbar: Korrekturzeile mit Vermerk „gelöscht“. Gelöscht wird die gespeicherte Fassung,
+    /// nicht der Entwurf aus dem Formular.
     @discardableResult
     func delete(_ trip: Trip, reason: String, now: Date = .now) -> Bool {
-        var next = trip
+        var next = trips.first { $0.id == trip.id } ?? trip
         next.deleted = true
         return update(next, reason: reason, now: now)
     }
@@ -278,8 +402,11 @@ final class LogbookStore {
     // MARK: Fahrt starten / beenden
 
     func startRecording(odoStart: Double?, now: Date = .now) {
-        let trip = Trip(vehicleID: activeVehicleID, startTime: now.timeIntervalSince1970, endTime: now.timeIntervalSince1970,
-                        odoStart: odoStart, origin: .recorded)
+        let vehicleID = drivingVehicleID
+        // Start ist das letzte bekannte Ziel dieses Fahrzeugs; im Einordnen änderbar.
+        let from = trips.first { !$0.deleted && $0.vehicleID == vehicleID }?.to ?? ""
+        let trip = Trip(vehicleID: vehicleID, startTime: now.timeIntervalSince1970, endTime: now.timeIntervalSince1970,
+                        from: from, odoStart: odoStart, origin: .recorded)
         running = trip
         save(trip, Keys.running)
     }
@@ -291,9 +418,10 @@ final class LogbookStore {
         trip.endTime = now.timeIntervalSince1970
         trip.odoEnd = odoEnd
         trip.to = to
-        running = nil
-        defaults.removeObject(forKey: Keys.running)
-        return add(trip, now: now)
+        // Erst nach dem Speichern verwerfen, sonst wäre die Fahrt bei einem Fehler verloren.
+        guard add(trip, now: now) else { return false }
+        cancelRecording()
+        return true
     }
 
     func cancelRecording() {
@@ -308,11 +436,21 @@ final class LogbookStore {
         save(vehicles, Keys.vehicles)
     }
 
+    /// Entfernt ein Fahrzeug. Hat es schon Einträge, wird es nur stillgelegt: Seine Fahrten und Berichte bleiben erreichbar.
     func removeVehicle(_ id: String) {
-        guard vehicles.count > 1 else { return }
-        vehicles.removeAll { $0.id == id }
-        if activeVehicleID == id { selectVehicle(vehicles[0].id) }
+        guard let i = vehicles.firstIndex(where: { $0.id == id }) else { return }
+        guard vehicles.contains(where: { $0.id != id && !$0.isRetired }) else { return }
+        if hasEntries(vehicleID: id) { vehicles[i].retired = true } else { vehicles.remove(at: i) }
+        if activeVehicleID == id { selectVehicle((vehicles.first { !$0.isRetired } ?? vehicles[0]).id) }
         save(vehicles, Keys.vehicles)
+    }
+
+    /// Stillgelegtes Fahrzeug wieder nutzen.
+    func reviveVehicle(_ id: String) {
+        guard let i = vehicles.firstIndex(where: { $0.id == id }) else { return }
+        vehicles[i].retired = nil
+        save(vehicles, Keys.vehicles)
+        selectVehicle(id)
     }
 
     func savePlace(_ place: Place) {
@@ -330,19 +468,27 @@ final class LogbookStore {
         save(hours, Keys.workHours)
     }
 
-    /// „Alle Daten löschen“ im Profil: Buch und Einstellungen dieser App vom Gerät entfernen.
+    /// „Alle Daten löschen“ im Profil: Buch, Einstellungen, geteilte Dateien und Mitteilungen dieser App vom Gerät entfernen.
     func deleteAll() {
-        let base = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("SealedBooks", isDirectory: true)
-        try? FileManager.default.removeItem(at: base.appendingPathComponent(bookName).appendingPathExtension("json"))
-        for key in [Keys.vehicles, Keys.places, Keys.workHours, Keys.activeVehicle, Keys.running, Keys.lastBackup] {
-            defaults.removeObject(forKey: key)
-        }
-        lastBackup = nil
         pendingTask?.cancel()
         pendingTask = nil
         pending = PendingSorts()
-        book = SealedBook(name: bookName, directory: directory)
+        let files = FileManager.default
+        let base = directory ?? files.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("SealedBooks", isDirectory: true)
+        // Auch beiseitegelegte (beschädigte) Fassungen.
+        for file in (try? files.contentsOfDirectory(at: base, includingPropertiesForKeys: nil)) ?? []
+        where file.lastPathComponent.hasPrefix(bookName + ".") {
+            try? files.removeItem(at: file)
+        }
+        ReportBuilder.removeFiles()
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("wb.") {
+            defaults.removeObject(forKey: key)
+        }
+        book = Self.makeBook(bookName, directory)
+        fileState = book.fileState
+        lastError = nil
+        lastBackup = nil
         vehicles = [Vehicle(name: T("vehicle.default"), plate: "")]
         save(vehicles, Keys.vehicles)
         places = []
@@ -350,36 +496,55 @@ final class LogbookStore {
         running = nil
         selectVehicle(vehicles[0].id)
         reload()
-        Task {
+        let previous = reminderTask
+        reminderTask = Task {
+            await previous?.value
             await DueReminders.cancelAll(group: DeadlineReminders.group)
             await DueReminders.cancelAll(group: OdoReminders.group)
             await DueReminders.cancelAll(group: ReportReminders.group)
+            await TripNotice.removeAll()
+        }
+    }
+
+    /// Plant alle Erinnerungen neu, ein Aufruf nach dem anderen.
+    func planReminders() {
+        let open = openTrips
+        let known = readings
+        let previous = reminderTask
+        reminderTask = Task {
+            await previous?.value
+            await DeadlineReminders.refresh(open: open)
+            await OdoReminders.refresh(readings: known)
+            await ReportReminders.refresh()
         }
     }
 
     // MARK: intern
 
     private func write(_ action: () throws -> SealedEntry) -> Bool {
+        let wasLocked = book.fileState == .locked
         do {
             _ = try action()
             lastError = nil
+            // Das Buch war gesperrt und ist gerade lesbar geworden: auch die Einstellungen neu lesen.
+            if wasLocked { loadSettings() }
+            fileState = book.fileState
             reload()
-            let open = openTrips
-            let known = readings
-            Task {
-                await DeadlineReminders.refresh(open: open)
-                await OdoReminders.refresh(readings: known)
-                await ReportReminders.refresh()
-            }
+            planReminders()
             return true
-        } catch {
+        } catch is SealedChain.Problem {
             lastError = T("error.chain")
-            return false
+        } catch {
+            lastError = T("error.save")
         }
+        return false
     }
+
+    func clearError() { lastError = nil }
 
     private func reload() {
         items = book.current(BookItem.self)
+        chainProblem = book.verify()
     }
 
     private func save<T: Encodable>(_ value: T, _ key: String) {
@@ -394,19 +559,22 @@ final class LogbookStore {
 /// Erinnerung vor Fristende (A3), nur lokal über den Kern-Baustein `DueReminders`.
 enum DeadlineReminders {
     static let group = "wegbuch.deadline"
+    static let key = "wb.remindersOn"
 
     @MainActor
     static func refresh(open: [Trip]) async {
-        guard UserDefaults.standard.object(forKey: "wb.remindersOn") as? Bool ?? true else {
+        guard UserDefaults.standard.object(forKey: key) as? Bool ?? true else {
             await DueReminders.cancelAll(group: group)
             return
         }
-        let items = open.map { trip in
-            DueItem(id: trip.id.uuidString, date: Rules.deadline(of: trip), text: T("reminder.trip", trip.end.formatted(date: .abbreviated, time: .omitted)))
+        let now = Date()
+        let items: [DueItem] = open.compactMap { trip in
+            guard let date = Rules.reminderDate(of: trip, now: now) else { return nil }
+            return DueItem(id: trip.id.uuidString, date: date, text: T("reminder.trip", trip.end.dayMonth))
         }
         await DueReminders.cancelAll(group: group)
         guard !items.isEmpty else { return }
-        _ = await DueReminders.schedule(items, group: group, title: T("reminder.title"), leadDays: Rules.reminderLeadDays, hour: 9)
+        _ = await DueReminders.schedule(items, group: group, title: T("reminder.title"), leadDays: 0, hour: 9)
     }
 }
 

@@ -4,9 +4,9 @@ import SwiftUI
 /// Keine Systemsymbole im Kreis.
 /// Gezeichnet auf einem 24er-Raster und auf die Rahmengröße skaliert.
 enum WegGlyphKind: Sendable {
-    /// Reiter Eingang: aufgeschlagenes Buch mit Mittelstreifen (Markenzeichen „Straßenbuch“).
+    /// Reiter Eingang: Ablagekorb.
     case inbox
-    /// Reiter Fahrten: Leitpfosten mit Rückstrahler-Band.
+    /// Reiter Fahrten: drei Ziffernfelder des Zählwerks (Markenzeichen „Der Tacho“).
     case trips
     /// Reiter Bericht: Blatt mit Eselsohr und Zeilen.
     case report
@@ -41,14 +41,12 @@ struct WegGlyph: Shape {
         }
         switch kind {
         case .inbox:
-            poly([(3, 5), (10.5, 6), (10, 20), (3, 19)], closed: true)
-            poly([(21, 5), (13.5, 6), (14, 20), (21, 19)], closed: true)
-            poly([(12, 7), (12, 10)])
-            poly([(12, 13), (12, 17.5)])
+            poly([(3, 13), (6.5, 5), (17.5, 5), (21, 13), (21, 20), (3, 20)], closed: true)
+            poly([(3, 13), (8, 13), (9.5, 16), (14.5, 16), (16, 13), (21, 13)])
         case .trips:
-            poly([(8.5, 21), (10, 3), (14, 3), (15.5, 21)], closed: true)
-            poly([(9.6, 8), (14.4, 8)])
-            poly([(4, 21), (20, 21)])
+            poly([(2, 6.5), (22, 6.5), (22, 17.5), (2, 17.5)], closed: true)
+            poly([(8.7, 6.5), (8.7, 17.5)])
+            poly([(15.3, 6.5), (15.3, 17.5)])
         case .report:
             poly([(5, 3), (14, 3), (19, 8), (19, 21), (5, 21)], closed: true)
             poly([(14, 3), (14, 8), (19, 8)])

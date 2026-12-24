@@ -77,6 +77,15 @@ struct OdometerReading: Codable, Equatable, Sendable {
     var vehicleID: String
     var time: Double
     var value: Double
+    /// Falsch eingetragener Stand: zählt nicht mehr, bleibt aber im Buch und im Protokoll.
+    var deleted: Bool?
+}
+
+/// Ein abgelesener Stand mit der Nummer seiner Zeile im Buch (zum Korrigieren).
+struct ReadingLine: Identifiable, Equatable, Sendable {
+    let index: Int
+    let reading: OdometerReading
+    var id: Int { index }
 }
 
 /// Eine Zeile im Buch.
@@ -100,8 +109,12 @@ struct Vehicle: Codable, Equatable, Identifiable, Sendable {
     var id: String = UUID().uuidString
     var name: String
     var plate: String
-    /// Stand zum 1.1. des laufenden Jahres (optional).
+    /// Früher von Hand eingetragener Stand zum 1.1.; heute ergibt sich der Stand aus dem Buch (`Rules.odoRange`).
     var odoYearStart: Double?
+    /// Stillgelegt: keine neuen Fahrten mehr, alte Fahrten und Berichte bleiben erreichbar.
+    var retired: Bool?
+
+    var isRetired: Bool { retired ?? false }
 }
 
 /// Gespeicherter Ort mit vorgeschlagenem Zweck (wie beim Leitbild: Orte ordnen Fahrten ein).
@@ -143,6 +156,8 @@ enum MissingField: String, CaseIterable, Sendable {
 /// Lücke in der Kilometerfolge eines Fahrzeugs (A6): wird gezeigt, nie geglättet.
 struct OdometerGap: Equatable, Sendable {
     let afterTripID: UUID
+    /// Fahrt, die nach der Lücke beginnt.
+    let beforeTripID: UUID
     let fromKm: Double
     let toKm: Double
     var km: Double { toKm - fromKm }
@@ -170,9 +185,23 @@ enum Rules {
     /// Lücken unter dieser Größe (Rundung des Tachos) werden nicht gemeldet.
     static let gapTolerance = 1.0
 
-    /// Fristende einer Fahrt: Ende der Fahrt plus 7 Tage.
+    /// Fristende einer Fahrt: der siebte Kalendertag nach dem Ende der Fahrt, bis Mitternacht.
     static func deadline(of trip: Trip, calendar: Calendar = .current) -> Date {
-        calendar.date(byAdding: .day, value: deadlineDays, to: trip.end) ?? trip.end
+        let day = calendar.startOfDay(for: trip.end)
+        guard let next = calendar.date(byAdding: .day, value: deadlineDays + 1, to: day) else { return trip.end }
+        return next.addingTimeInterval(-1)
+    }
+
+    /// Nächster Zeitpunkt für die Erinnerung an eine offene Fahrt: 9 Uhr zwei Tage vor Fristende, danach noch einmal
+    /// 9 Uhr am letzten Tag. Liegt beides zurück: `nil` (sonst käme bei jedem Öffnen der App eine neue Mitteilung).
+    static func reminderDate(of trip: Trip, now: Date, calendar: Calendar = .current) -> Date? {
+        let last = deadline(of: trip, calendar: calendar)
+        let days: [Int] = [-reminderLeadDays, 0]
+        let dates: [Date] = days.compactMap { offset in
+            guard let day = calendar.date(byAdding: .day, value: offset, to: last) else { return nil }
+            return calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day)
+        }
+        return dates.first { $0 > now }
     }
 
     /// Ganze Tage bis Fristende (0 = läuft heute ab, negativ = abgelaufen).
@@ -216,6 +245,12 @@ enum Rules {
         return missing(next)
     }
 
+    /// Läuft der Tacho in dieser Fahrt rückwärts? So eine Fahrt wird nicht gespeichert.
+    static func odometerBackwards(_ trip: Trip) -> Bool {
+        guard let a = trip.odoStart, let b = trip.odoEnd else { return false }
+        return b < a
+    }
+
     /// Plausibilität der Tachostände einer Fahrt.
     static func odometerProblem(_ trip: Trip) -> Bool {
         guard let a = trip.odoStart, let b = trip.odoEnd else { return false }
@@ -231,10 +266,55 @@ enum Rules {
         for (previous, next) in zip(sorted, sorted.dropFirst()) {
             guard let end = previous.odoEnd, let start = next.odoStart else { continue }
             if start - end > gapTolerance {
-                result.append(OdometerGap(afterTripID: previous.id, fromKm: end, toKm: start))
+                result.append(OdometerGap(afterTripID: previous.id, beforeTripID: next.id, fromKm: end, toKm: start))
             }
         }
         return result
+    }
+
+    /// Fahrten, deren Anfangsstand unter dem Endstand einer früheren Fahrt desselben Fahrzeugs liegt (nach Uhrzeit).
+    /// Dann stimmt einer der Stände nicht.
+    static func odoConflicts(_ trips: [Trip], vehicleID: String) -> Set<UUID> {
+        let sorted = trips
+            .filter { !$0.deleted && $0.vehicleID == vehicleID && ($0.odoStart != nil || $0.odoEnd != nil) }
+            .sorted { $0.startTime < $1.startTime }
+        var highest: Double?
+        var result = Set<UUID>()
+        for trip in sorted {
+            let first: Double = trip.odoStart ?? trip.odoEnd ?? 0
+            let last: Double = trip.odoEnd ?? trip.odoStart ?? 0
+            if let known = highest, first + gapTolerance < known { result.insert(trip.id) }
+            highest = max(highest ?? last, last)
+        }
+        return result
+    }
+
+    /// Tachostand am Anfang und am Ende eines Zeitraums, soweit im Buch bekannt (Fahrten und abgelesene Stände).
+    static func odoRange(_ trips: [Trip], readings: [OdometerReading], vehicleID: String,
+                         in interval: DateInterval) -> (start: Double?, end: Double?) {
+        var marks: [(time: Double, value: Double)] = []
+        for trip in trips where !trip.deleted && trip.vehicleID == vehicleID {
+            if let a = trip.odoStart { marks.append((trip.startTime, a)) }
+            if let b = trip.odoEnd { marks.append((trip.endTime, b)) }
+        }
+        for reading in readings where reading.vehicleID == vehicleID { marks.append((reading.time, reading.value)) }
+        let from: Double = interval.start.timeIntervalSince1970
+        let to: Double = interval.end.timeIntervalSince1970
+        let before: Double? = marks.filter { $0.time < from }.max(by: { $0.time < $1.time })?.value
+        let inside = marks.filter { $0.time >= from && $0.time < to }
+        let first: Double? = inside.min(by: { $0.time < $1.time })?.value
+        let last: Double? = inside.max(by: { $0.time < $1.time })?.value
+        return (first ?? before, last ?? before)
+    }
+
+    /// Stand, bis zu dem alles eingeordnet ist (Zählwerk im Eingang): Beginn der ältesten offenen Fahrt,
+    /// ohne offene Fahrt der letzte bekannte Stand.
+    static func sortedUpTo(open: [Trip], trips: [Trip], readings: [OdometerReading], vehicleID: String) -> Double? {
+        let mine = open.filter { $0.vehicleID == vehicleID }
+        if let first = mine.min(by: { $0.startTime < $1.startTime }) {
+            if let stand = first.odoStart ?? odoBefore(first, trips: trips, readings: readings) { return stand }
+        }
+        return suggestedOdoStart(trips: trips, readings: readings, vehicleID: vehicleID)
     }
 
     /// Vorschlag für den Tachostand zu Beginn: Ende der letzten Fahrt oder letzter abgelesener Stand.
@@ -247,6 +327,17 @@ enum Rules {
         case let (nil, b?): return b
         default: return nil
         }
+    }
+
+    /// Passt ein abgelesener Stand nicht zu dem, was das Buch davor oder danach kennt?
+    static func readingProblem(_ value: Double, at time: Double, trips: [Trip], readings: [OdometerReading], vehicleID: String) -> Bool {
+        let mine = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }
+        let stands = readings.filter { $0.vehicleID == vehicleID }
+        let before: [Double] = mine.filter { $0.endTime <= time }.compactMap(\.odoEnd) + stands.filter { $0.time <= time }.map(\.value)
+        let after: [Double] = mine.filter { $0.startTime >= time }.compactMap(\.odoStart) + stands.filter { $0.time > time }.map(\.value)
+        if let low = before.max(), value + gapTolerance < low { return true }
+        if let high = after.min(), value > high + gapTolerance { return true }
+        return false
     }
 
     /// Ist ein neuer Tachostand kleiner als schon erfasste Stände? (wie beim Leitbild gelb markiert)
@@ -293,7 +384,7 @@ enum Rules {
         for trip in open where trip.isOpen {
             let proposal = suggestion(for: trip, history: history, places: places, workHours: workHours, calendar: calendar)
             let next = applying(proposal.purpose, suggestion: proposal, to: trip)
-            if missing(next).isEmpty { ready.append(next) } else { incomplete.append(trip) }
+            if missing(next).isEmpty && !odometerProblem(next) { ready.append(next) } else { incomplete.append(trip) }
         }
         return (ready, incomplete)
     }
@@ -321,7 +412,7 @@ enum Rules {
     /// Kilometer je Zweck im Zeitraum (gelöschte und offene Fahrten zählen nicht).
     static func totals(_ trips: [Trip], in interval: DateInterval) -> [Purpose: Double] {
         var result: [Purpose: Double] = [:]
-        for trip in trips where !trip.deleted && interval.contains(trip.start) {
+        for trip in trips where !trip.deleted && interval.holds(trip.start) {
             guard let purpose = trip.purpose else { continue }
             result[purpose, default: 0] += trip.distance
         }
@@ -392,10 +483,15 @@ enum Rules {
 
     /// Entwurf der Rückfahrt: Start und Ziel getauscht, gleicher Zweck, Anlass und Partner, gleiche Dauer.
     /// Tachostand zu Beginn = Ende der Hinfahrt; Ende als Vorschlag mit gleicher Strecke (vor dem Speichern änderbar).
-    static func returnTrip(of trip: Trip, now: Date) -> Trip {
+    /// Zeit: wurde die Hinfahrt heute beendet, endet die Rückfahrt jetzt; bei älteren Fahrten schließt sie direkt an.
+    /// Nie in der Zukunft und nie vor dem Ende der Hinfahrt.
+    static func returnTrip(of trip: Trip, now: Date, calendar: Calendar = .current) -> Trip {
         let duration = max(trip.endTime - trip.startTime, 0)
-        let end = max(now.timeIntervalSince1970, trip.endTime + duration)
-        var next = Trip(vehicleID: trip.vehicleID, startTime: end - duration, endTime: end,
+        let present = now.timeIntervalSince1970
+        let sameDay = calendar.isDate(trip.end, inSameDayAs: now)
+        let end = max(trip.endTime, sameDay ? present : min(present, trip.endTime + duration))
+        let start = max(trip.endTime, end - duration)
+        var next = Trip(vehicleID: trip.vehicleID, startTime: start, endTime: end,
                         from: trip.to, to: trip.from, purpose: trip.purpose)
         next.reason = trip.reason
         next.partner = trip.partner
@@ -567,6 +663,11 @@ struct PendingSorts: Equatable, Sendable {
     }
 }
 
+extension DateInterval {
+    /// Wie `contains`, aber ohne den Endpunkt: Eine Fahrt am Ersten um 0:00 Uhr gehört nur zum neuen Monat.
+    func holds(_ date: Date) -> Bool { date >= start && date < end }
+}
+
 extension String {
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 }
@@ -696,7 +797,8 @@ extension Rules {
     /// Zu diesem Zeitpunkt ist der Vormonat abgeschlossen und der Monatsbericht kann erstellt werden.
     static func reportReminderDates(now: Date, count: Int = 3, calendar: Calendar = .current) -> [Date] {
         var result: [Date] = []
-        var start = calendar.dateInterval(of: .month, for: now)?.end
+        // Ab dem laufenden Monat: Am Ersten vor 9 Uhr steht die Erinnerung für heute noch aus.
+        var start = calendar.dateInterval(of: .month, for: now)?.start
         var guardCount = 0
         while result.count < count, let monthStart = start, guardCount < count + 2 {
             guardCount += 1
@@ -711,7 +813,7 @@ extension Rules {
     /// Name des Monats, über den an `date` berichtet wird (der Vormonat), z. B. „November 2026“.
     static func reportMonthName(for date: Date, calendar: Calendar = .current) -> String {
         let previous = calendar.date(byAdding: .month, value: -1, to: date) ?? date
-        return previous.formatted(.dateTime.month(.wide).year())
+        return previous.monthYear
     }
 }
 

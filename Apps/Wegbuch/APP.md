@@ -7,7 +7,7 @@ abläuft; Änderungen bleiben sichtbar (Prüfsummen-Kette), Monatsbericht als PD
 | --- | --- |
 | Zielgruppe | Selbständige mit Firmenwagen, Angestellte mit Dienstwagen, Kilometer-Abrechner (DE zuerst) |
 | Bundle-ID | `com.nielspiter.wegbuch` |
-| Proxy-ID | keine (erster Stand ohne KI; später `odometer` für das Tacho-Foto) |
+| Proxy-ID | keine (ohne KI; das Tacho-Foto liest das iPhone selbst) |
 | Abos | `wegbuch.premium.yearly` 44,99 € · `wegbuch.premium.monthly` 5,99 € · 7 Tage gratis · kein Wochenabo (Vorschlag, Geld entscheidet der Inhaber) |
 | Gratis | 15 neue Fahrten im Monat; Lesen und Export gespeicherter Fahrten immer |
 | Aufbau-Variante | dock · bar · tiles · links · planThenMain · timeline · calm · none · cards · filled · block, solid · tinted · default, semibold |
@@ -20,11 +20,14 @@ abläuft; Änderungen bleiben sichtbar (Prüfsummen-Kette), Monatsbericht als PD
 | Fahrten, Kilometerstände, Fahrzeuge, Orte, Arbeitszeiten | nein |
 | PDF/CSV | nur, wenn der Nutzer selbst teilt |
 | Standort, Bewegung (nur mit Schalter „Fahrten automatisch erkennen“, Abo, Standard aus) | Standortpunkte bleiben auf dem iPhone und werden nach der Fahrt gelöscht; gespeichert werden Start, Ziel, Zeiten, km. Für die Adresse gehen Start- und Zielpunkt an Apples Kartendienst (CLGeocoder) |
-| Kamera, KI | in diesem Stand nicht genutzt |
+| Tacho-Foto (Kamera) | nein: Texterkennung auf dem iPhone, das Foto wird nicht gespeichert |
+| „Kilometer aus Route“ (nur auf Knopfdruck) | Start- und Zieladresse gehen an Apples Kartendienst |
+| Sicherungsdatei | nur, wenn der Nutzer sie selbst teilt (ohne Passwort, enthält alle Fahrten) |
+| KI | nicht genutzt |
 
 ## Offen
-- Automatische Fahrterkennung gebaut 14.12. (`Sources/AutoTrip.swift`, `AutoTracker.swift`, nicht kompiliert); Datenschutzseite `docs/wegbuch/` um Standort ergänzen. Danach Tacho-Foto (Proxy-Rezept `odometer`), 1-%-Vergleich (Entwurf Bericht A2), Österreich.
-- Zeile in `docs/VARIANTEN.md` und Eintrag in `scripts/aktive_apps.txt` (für den Prüflauf) durch die Steuerung.
+- 1-%-Vergleich (Entwurf Bericht A2), Österreich.
+- Zeile in `docs/VARIANTEN.md` durch die Steuerung. In `scripts/aktive_apps.txt` seit 24.12.2026 eingetragen.
 - Steuerberater-Prüfung der Annahmen (`ANNAHMEN.md`) vor der Veröffentlichung.
 
 ## Wünsche an den Kern

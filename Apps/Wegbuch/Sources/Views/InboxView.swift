@@ -1,11 +1,10 @@
 import SwiftUI
 import PhotoCore
 
-/// Startseite „Eingang“ – Runde 3 (Blindtest 16.12.2026, Cal-AI-Richtung): hellgrauer Grund, oben Datum und Titel,
-/// darunter die Frist-Karte mit dem Fristtag groß in SF Pro Rounded und dem Markenzeichen „Kilometerstein“ (sieben schlanke
-/// Kapseln der letzten sieben Tage: Kobalt = Tag mit offener Fahrt, Gelb nur für die knappe Frist). Jede offene Fahrt ist
-/// eine eigene weiße Karte (Strecke fett, Datum · km grau, Vorschlag als kleine Kobalt-Marke); Wisch zum Einordnen bleibt.
-/// Unten der schwarze Hauptknopf „3 Fahrten prüfen“ und „… bestätigen“ als Textknopf. Läuft eine Fahrt, steht oben eine Pille.
+/// Startseite „Eingang“: oben Datum und Titel, darunter das Zählwerk (Markenzeichen „Der Tacho“) mit dem Stand, bis zu dem
+/// alles eingeordnet ist; beim Bestätigen rollt es weiter. Die Frist-Karte zeigt den nächsten Fristtag und die letzten
+/// sieben Tage mit der Zahl offener Fahrten. Jede offene Fahrt ist eine eigene Karte; eingeordnete Fahrten, denen noch
+/// Angaben fehlen, stehen darunter. Unten der Hauptknopf „3 Fahrten prüfen“ und „… bestätigen“ als Textknopf.
 struct InboxView: View {
     @Environment(LogbookStore.self) private var store
     @Environment(AutoTracker.self) private var tracker
@@ -15,12 +14,19 @@ struct InboxView: View {
     @State private var confirmedCount: Int?
     @State private var explainDeadline = false
     @AppStorage("wb.swipeHintSeen") private var swipeHintSeen = false
+    /// Frage „Vor Ablauf der Frist erinnern?“ wurde beantwortet.
+    @AppStorage("wb.reminderAsked") private var reminderAsked = false
+    @AppStorage(DeadlineReminders.key) private var remindersOn = true
+    @State private var canAskReminder = false
 
     /// Seitenrand (24 pt, auf schmalen Bildschirmen 16 pt), gemessen an der Breite der Liste.
     @State private var width: CGFloat = 0
 
     var body: some View {
+        // Liest den Tageszähler: Bei Tageswechsel rechnen Fristen und Datum neu.
+        let _ = store.dayStamp
         let open = store.openTrips
+        let incomplete = store.incompleteTrips
         let edge = WegStyle.margin(forWidth: width)
         NavigationStack {
             List {
@@ -31,8 +37,18 @@ struct InboxView: View {
                     }
                     titleBlock(open)
                         .listRowInsets(EdgeInsets(top: 20, leading: edge, bottom: 16, trailing: edge))
+                    odoHeader(open)
+                        .listRowInsets(EdgeInsets(top: 0, leading: edge, bottom: 20, trailing: edge))
+                    if let problem = problemText {
+                        problemCard(problem)
+                            .listRowInsets(EdgeInsets(top: 0, leading: edge, bottom: W.cardGap, trailing: edge))
+                    }
                     heroCard(open)
                         .listRowInsets(EdgeInsets(top: 0, leading: edge, bottom: 24, trailing: edge))
+                    if asksForReminder {
+                        reminderCard
+                            .listRowInsets(EdgeInsets(top: 0, leading: edge, bottom: W.cardGap, trailing: edge))
+                    }
                 }
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -67,12 +83,20 @@ struct InboxView: View {
                             .listRowSeparator(.hidden)
                     }
                 }
-                if let error = store.lastError {
-                    Text(error)
-                        .weg(.bodyStrong)
-                        .foregroundStyle(W.danger)
+                if !incomplete.isEmpty {
+                    Text(TN("inbox.incomplete.title", incomplete.count))
+                        .font(.system(.title3, design: .default, weight: .semibold)).foregroundStyle(W.fg)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                        .listRowInsets(EdgeInsets(top: 12, leading: edge, bottom: 10, trailing: edge))
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
+                    ForEach(incomplete) { trip in
+                        incompleteRow(trip)
+                            .listRowInsets(EdgeInsets(top: 0, leading: edge, bottom: W.cardGap - 4, trailing: edge))
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                    }
                 }
             }
             .listStyle(.plain)
@@ -94,8 +118,13 @@ struct InboxView: View {
                 .wegTopFade(height: open.isEmpty && store.pending.isEmpty ? 0 : 24)
             }
             .wegScreen()
+            .wegStatusBar()
             .toolbar(.hidden, for: .navigationBar)
             .navigationTitle(T("tab.inbox"))
+            .task(id: store.dayStamp) {
+                confirmedCount = nil
+                await checkReminderPermission()
+            }
             .alert(T("inbox.deadline.title"), isPresented: $explainDeadline) {
                 Button(T("common.close"), role: .cancel) {}
             } message: {
@@ -127,6 +156,12 @@ struct InboxView: View {
         .accessibilityLabel(T("inbox.running", running.start.timeShort))
     }
 
+    private var screenTitle: some View {
+        Text(T("tab.inbox")).weg(.screenTitle).foregroundStyle(W.fg)
+            .minimumScaleFactor(0.6)
+            .accessibilityAddTraits(.isHeader)
+    }
+
     /// Datum klein, „Eingang“ groß, rechts die „7-Tage-Frist“ als helle Pille (öffnet die Erklärung).
     private func titleBlock(_ open: [Trip]) -> some View {
         let nextDays: Int? = open.map { Rules.daysLeft($0, now: .now) }.min()
@@ -134,25 +169,130 @@ struct InboxView: View {
             Text(Date().formatted(.dateTime.weekday(.wide).day().month(.wide).locale(WegLanguage.locale)))
                 .weg(.note)
                 .foregroundStyle(W.mute)
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(T("tab.inbox")).weg(.screenTitle).foregroundStyle(W.fg)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                deadlineButton(nextDays)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    screenTitle.fixedSize()
+                    Spacer(minLength: 8)
+                    deadlineButton(nextDays).fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    screenTitle
+                    deadlineButton(nextDays)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Zählwerk mit dem Stand, bis zu dem alles eingeordnet ist. Ohne bekannten Stand führt es zum Eintragen.
+    private func odoHeader(_ open: [Trip]) -> some View {
+        let id = store.drivingVehicleID
+        let stand = Rules.sortedUpTo(open: open, trips: store.trips, readings: store.readings, vehicleID: id)
+        let plate = [store.drivingVehicle?.name ?? "", store.drivingVehicle?.plate ?? ""]
+            .filter { !$0.trimmed.isEmpty }.joined(separator: " · ")
+        return Button { sheet = .odometer } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                OdoCounter(value: stand)
+                Text(stand == nil ? T("odo.header.none") : T("odo.header", plate))
+                    .weg(.note).foregroundStyle(W.mute)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(T("plus.odometer.sub"))
+    }
+
+    // MARK: Hinweise
+
+    private var problemText: String? {
+        switch store.fileState {
+        case .locked: return T("error.locked")
+        case .damaged: return T("error.damaged")
+        case .ready: break
+        }
+        if store.chainProblem != nil { return T("error.chain") }
+        return store.lastError
+    }
+
+    private func problemCard(_ text: String) -> some View {
+        Text(text)
+            .weg(.body)
+            .foregroundStyle(W.danger)
+            .fixedSize(horizontal: false, vertical: true)
+            .wegCard(padding: 18)
+    }
+
+    private var asksForReminder: Bool {
+        canAskReminder && remindersOn && !reminderAsked && !store.trips.isEmpty
+    }
+
+    /// Erst fragen, wenn es etwas zu erinnern gibt. Danach kommt die Systemabfrage von iOS.
+    private var reminderCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(T("reminder.ask.title")).weg(.rowTitle).foregroundStyle(W.fg)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("reminder.ask.text")).weg(.body).foregroundStyle(W.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                Task {
+                    let allowed = await Reminders.requestPermission()
+                    reminderAsked = true
+                    if allowed { store.planReminders() }
+                }
+            } label: {
+                Text(T("reminder.ask.yes")).weg(.button).multilineTextAlignment(.center)
+            }
+            .buttonStyle(WegButtonStyle(kind: .frame, compact: true))
+            Button { reminderAsked = true } label: {
+                Text(T("auto.explain.later")).weg(.bodyStrong).foregroundStyle(W.mute)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .wegCard()
+    }
+
+    private func checkReminderPermission() async {
+        let promise: Reminders.Promise = await Reminders.promise()
+        if case .ifAllowed = promise { canAskReminder = true } else { canAskReminder = false }
+    }
+
+    /// Eingeordnet, aber noch nicht vollständig: Tippen öffnet die fehlenden Angaben.
+    private func incompleteRow(_ trip: Trip) -> some View {
+        let missing: String = Rules.missing(trip).map { T($0.titleKey) }.joined(separator: ", ")
+        return Button { sheet = .complete(trip) } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                RouteLines(trip: trip)
+                Text(verbatim: "\(trip.start.dayMonth) · \(trip.purpose.map { T($0.titleKey) } ?? "")")
+                    .weg(.note).foregroundStyle(W.mute)
+                Text(T("trip.missing", missing)).weg(.noteStrong).foregroundStyle(W.fg)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .wegFrame()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+
     /// Frist-Karte: „Nächste Frist“, der Fristtag groß und leicht („18.“ · „Dez“), rechts die Frist in Worten,
-    /// darunter „3 Fahrten offen · 51 km“ und der Kilometerstein-Streifen der letzten sieben Tage.
+    /// darunter „3 Fahrten offen · 51 km“ und die letzten sieben Tage.
     /// Ohne offene Fahrt: „Alles eingeordnet“ bzw. „3 Fahrten bestätigt.“ und die Automatik-Zeile.
     private func heroCard(_ open: [Trip]) -> some View {
         let km = open.reduce(0.0) { $0 + $1.distance }
         let nextDays: Int? = open.map { Rules.daysLeft($0, now: .now) }.min()
         let line: String = open.count == 1 ? T("inbox.sign.one", km.kmShort) : T("inbox.sign.many", open.count, km.kmShort)
         let doneLine: String = {
-            if let count = confirmedCount, count > 0 { return T("inbox.confirmed", count) }
+            if let count = confirmedCount, count > 0 { return TN("inbox.confirmed", count) }
             return T("inbox.empty.title")
         }()
         return VStack(alignment: .leading, spacing: 0) {
@@ -223,47 +363,72 @@ struct InboxView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Kilometerstein-Streifen: die letzten sieben Tage (heute rechts) mit den Wochentagen darunter.
+    /// Die letzten sieben Tage (heute rechts) mit Wochentag und Datum; auf einem Tag mit offenen Fahrten steht ihre Zahl.
+    /// Gelb ist nur der Tag, dessen Frist als Nächstes endet und knapp ist.
     private func weekStrip(_ open: [Trip]) -> some View {
-        let cal = Calendar.current
-        let today = cal.startOfDay(for: .now)
-        let days: [Date] = (0..<7).map { cal.date(byAdding: .day, value: $0 - 6, to: today) ?? today }
-        let segments = Self.weekSegments(open, today: today)
-        let openDays: Int = segments.filter { $0 != .empty }.count
-        return VStack(spacing: 6) {
-            WegCapsuleStrip(segments: segments)
-            HStack(spacing: 5) {
-                ForEach(Array(days.enumerated()), id: \.offset) { index, day in
-                    Text(day.formatted(.dateTime.weekday(.narrow).locale(WegLanguage.locale)))
-                        .font(.system(.caption2, design: .rounded, weight: index == 6 ? .bold : .medium))
-                        .foregroundStyle(index == 6 ? W.fg : W.mute)
-                        .frame(maxWidth: .infinity)
-                }
+        let today = Calendar.current.startOfDay(for: .now)
+        let days = Self.weekDays(open, today: today)
+        let openDays: Int = days.filter { $0.count > 0 }.count
+        return HStack(alignment: .top, spacing: 5) {
+            ForEach(Array(days.enumerated()), id: \.offset) { index, day in
+                weekCell(day, isToday: index == 6)
             }
-            .accessibilityHidden(true)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("inbox.week.a11y", openDays))
+        .accessibilityLabel(TN("inbox.week.a11y", openDays))
     }
 
-    /// Sieben Tage (älteste links): Kobalt für Tage mit offener Fahrt, Gelb für den Tag der knappen Frist (höchstens 2 Tage).
-    /// Ältere offene Fahrten zählen zum ersten Tag.
-    static func weekSegments(_ open: [Trip], today: Date, calendar cal: Calendar = .current) -> [WegCapsuleStrip.Segment] {
-        var segments = Array(repeating: WegCapsuleStrip.Segment.empty, count: 7)
+    private func weekCell(_ day: WeekDay, isToday: Bool) -> some View {
+        let fill: Color = day.count == 0 ? W.line : (day.urgent ? W.signal : W.ac)
+        let ink: Color = day.urgent ? W.onAc2 : W.onAc
+        let font: Font = .system(size: 11, weight: isToday ? .bold : .medium, design: .rounded)
+        return VStack(spacing: 5) {
+            ZStack {
+                Capsule(style: .continuous).fill(fill)
+                    .frame(height: day.count == 0 ? 6 : 20)
+                if day.count > 0 {
+                    Text(verbatim: String(day.count))
+                        .font(.system(size: 12, weight: .bold, design: .rounded).monospacedDigit())
+                        .foregroundStyle(ink)
+                }
+            }
+            .frame(height: 20)
+            Text(day.date.formatted(.dateTime.weekday(.short).locale(WegLanguage.locale)))
+                .font(font)
+            Text(day.date.formatted(.dateTime.day().locale(WegLanguage.locale)))
+                .font(font.monospacedDigit())
+        }
+        .foregroundStyle(isToday ? W.fg : W.mute)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity)
+    }
+
+    struct WeekDay: Equatable {
+        let date: Date
+        /// Offene Fahrten dieses Tages; ältere zählen zum ersten Tag.
+        var count = 0
+        /// Frist endet hier als Nächstes und ist knapp (höchstens 2 Tage).
+        var urgent = false
+    }
+
+    /// Sieben Tage, älteste links.
+    static func weekDays(_ open: [Trip], today: Date, calendar cal: Calendar = .current) -> [WeekDay] {
+        var days: [WeekDay] = (0..<7).map { WeekDay(date: cal.date(byAdding: .day, value: $0 - 6, to: today) ?? today) }
         var urgentIndex: Int?
         var urgentDays = Int.max
         for trip in open {
             let ago: Int = cal.dateComponents([.day], from: cal.startOfDay(for: trip.end), to: today).day ?? 0
             let index: Int = min(max(6 - ago, 0), 6)
-            segments[index] = .filled
-            let left = Rules.daysLeft(trip, now: today)
+            days[index].count += 1
+            let left = Rules.daysLeft(trip, now: today, calendar: cal)
             if left <= 2 && left < urgentDays {
                 urgentDays = left
                 urgentIndex = index
             }
         }
-        if let urgentIndex { segments[urgentIndex] = .signal }
-        return segments
+        if let urgentIndex { days[urgentIndex].urgent = true }
+        return days
     }
 
     /// Frist in einem Wort: „Heute“, „Morgen“, „in 3 Tagen“, „Überfällig“.
@@ -299,7 +464,8 @@ struct InboxView: View {
             HStack(spacing: 6) {
                 Circle().fill(dot).frame(width: 7, height: 7)
                 Text(text).weg(.note).monospacedDigit().foregroundStyle(W.mute)
-                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 WegIcon(kind: .arrowRight, size: 12).foregroundStyle(W.mute)
             }
             .frame(minHeight: 32)
@@ -344,28 +510,28 @@ struct InboxView: View {
         let kmText: String = trip.distance > 0 ? trip.distance.kmShort + " " + T("unit.km") : "–"
         return Button { sheet = .edit(trip) } label: {
             VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(TripText.route(trip)).weg(.rowTitle).foregroundStyle(W.fg)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                    Spacer(minLength: 8)
-                    if highlighted {
-                        HStack(spacing: 5) {
-                            Circle().fill(W.signal).frame(width: 7, height: 7)
-                            Text(DueText.cell(days)).weg(.note).foregroundStyle(W.fg)
-                                .lineLimit(1)
-                        }
-                        .fixedSize()
+                if highlighted {
+                    HStack(spacing: 5) {
+                        Circle().fill(W.signal).frame(width: 7, height: 7)
+                            .accessibilityHidden(true)
+                        Text(DueText.cell(days)).weg(.note).foregroundStyle(W.fg)
                     }
                 }
+                RouteLines(trip: trip)
                 Text(verbatim: "\(trip.start.dayMonth) · \(kmText)")
                     .weg(.note).monospacedDigit().foregroundStyle(W.mute)
-                    .lineLimit(1)
-                HStack(spacing: 8) {
-                    WegChip(text: question)
-                    Text(BasisText.short(basis)).weg(.note).foregroundStyle(W.mute)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        WegChip(text: question)
+                        Text(BasisText.short(basis)).weg(.note).foregroundStyle(W.mute)
+                            .fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 6) {
+                        WegChip(text: question)
+                        Text(BasisText.short(basis)).weg(.note).foregroundStyle(W.mute)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .padding(.top, 4)
             }
@@ -386,8 +552,8 @@ struct InboxView: View {
         Text(T("inbox.swipe.right") + "   " + T("inbox.swipe.left"))
             .weg(.note)
             .foregroundStyle(W.mute)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
             .padding(.top, 4)
             .padding(.bottom, 16)

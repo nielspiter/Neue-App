@@ -194,17 +194,42 @@ enum AutoTripRules {
         }
     }
 
-    /// Gespeicherter Ort, dessen Straße in der gefundenen Adresse steckt (dann gilt der Name des Orts als Ziel,
-    /// und die bestehenden Vorschlagsregeln greifen).
+    /// Gespeicherter Ort, der zur gefundenen Adresse passt (dann gilt der Name des Orts als Ziel, und die bestehenden
+    /// Vorschlagsregeln greifen). Straße und Hausnummer müssen übereinstimmen, nicht nur ähnlich beginnen; nennen beide
+    /// Seiten eine Stadt, muss auch sie passen. Ein Ort, zu dem nur eine Stadt gespeichert ist, trifft keine Straße.
     static func matchPlace(address: String, places: [Place]) -> Place? {
-        let target = address.trimmed.lowercased()
+        let target = address.trimmed
         guard !target.isEmpty else { return nil }
+        if let byName = places.first(where: { $0.name.trimmed.lowercased() == target.lowercased() }) { return byName }
+        let found = parts(target)
+        guard !found.street.isEmpty else { return nil }
         return places.first { place in
-            let street = (place.address.split(separator: ",").first.map(String.init) ?? "").trimmed.lowercased()
-            if street.count >= 4 && target.contains(street) { return true }
-            let name = place.name.trimmed.lowercased()
-            return !name.isEmpty && name == target
+            let saved = parts(place.address)
+            guard !saved.street.isEmpty else { return false }
+            if saved.city.isEmpty {
+                // Ohne Komma gespeichert („Industriestr. 5 Bielefeld“): Straße vorn, dahinter höchstens die Stadt.
+                guard saved.street.starts(with: found.street) else { return false }
+                let rest = Array(saved.street.dropFirst(found.street.count))
+                return rest.isEmpty || found.city.isEmpty || !Set(rest).isDisjoint(with: found.city)
+            }
+            guard Set(saved.street) == Set(found.street) else { return false }
+            return found.city.isEmpty || !Set(saved.city).isDisjoint(with: found.city)
         }
+    }
+
+    /// Adresse in Wörter zerlegt: Straße mit Hausnummer (vor dem ersten Komma) und Stadt (dahinter, ohne Postleitzahl).
+    private static func parts(_ address: String) -> (street: [String], city: [String]) {
+        let pieces = address.lowercased().split(separator: ",", maxSplits: 1).map(String.init)
+        func words(_ text: String) -> [String] {
+            text.replacingOccurrences(of: "straße", with: "str ")
+                .replacingOccurrences(of: "strasse", with: "str ")
+                .replacingOccurrences(of: "str.", with: "str ")
+                .split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+                .map(String.init)
+        }
+        let street = pieces.first.map { words($0) } ?? []
+        let city = pieces.count > 1 ? words(pieces[1]).filter { Int($0) == nil } : []
+        return (street, city)
     }
 
     /// Ersatz, wenn keine Adresse gefunden wurde: Koordinaten mit vier Stellen (etwa 10 m).

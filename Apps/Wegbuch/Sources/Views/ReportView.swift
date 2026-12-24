@@ -1,11 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// „Bericht“ – Aufbau aus Platz 1 „Monatsbogen mit Siegel“, Aussehen Runde 3 (Blindtest 16.12.2026): Monatsleiste mit
-/// kleiner Kobalt-Kapsel unter dem gewählten Zeitraum, Summenkarte (km groß in SF Pro Rounded, Kilometerstein-Streifen
-/// eingeordnet / offen), Kilometer je Zweck als drei Zeilen in einer Karte, ruhige Hinweiskarte, Hauptknopf „PDF teilen“
-/// als schwarze Pille, CSV als helle Pille mit feiner Linie, Karte zur Kette (Prüfsumme, Änderungen).
-/// Lesen und Exportieren gespeicherter Fahrten geht immer, auch ohne Abo. Monat → Teilen = drei Tipps (PDF liegt bereit).
+/// „Bericht“: Monatsleiste, Summenkarte (Kilometer groß, darunter ein Balken aus Geschäftlich, Arbeitsweg und Privat),
+/// Kilometer je Zweck, Hinweiskarte, „PDF teilen“ und Tabelle, Karte zum Buch (Prüfsumme, Änderungen).
+/// Lesen und Exportieren gespeicherter Fahrten geht immer, auch ohne Abo.
 struct ReportView: View {
     @Environment(LogbookStore.self) private var store
     /// Index in `periods` (0–2 Vormonate, 3 laufender Monat, 4 Jahr, 5 frei); nil = laufender Monat.
@@ -18,6 +16,7 @@ struct ReportView: View {
     /// Freier Zeitraum („…“ in der Leiste): Vorjahr oder von–bis.
     @State private var custom: ReportBuilder.Period?
     @State private var pickingPeriod = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Drei Vormonate, laufender Monat, Jahr.
     private var periods: [(label: String, period: ReportBuilder.Period)] {
@@ -34,6 +33,8 @@ struct ReportView: View {
     }
 
     var body: some View {
+        // Tageswechsel: Monate und Fristen neu.
+        let _ = store.dayStamp
         let all = periods
         let index = min(choice ?? 3, all.count - 1)
         let period = all[index].period
@@ -43,7 +44,7 @@ struct ReportView: View {
         let sum = totals.values.reduce(0, +)
         let open = list.filter(\.isOpen).count
         let sorted = list.filter { !$0.deleted && $0.purpose != nil }.count
-        let readingDone = store.readings.contains { $0.vehicleID == vehicle.id && period.interval.contains(Date(timeIntervalSince1970: $0.time)) }
+        let readingDone = store.readings.contains { $0.vehicleID == vehicle.id && period.interval.holds(Date(timeIntervalSince1970: $0.time)) }
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: W.cardGap) {
@@ -51,12 +52,12 @@ struct ReportView: View {
                         WegHeader(title: T("tab.report"))
                         periodBar(all.map { $0.label }, selected: index)
                     }
-                    summary(period: period, sorted: sorted, open: open, totals: totals, sum: sum, isYear: index == 4)
+                    summary(period: period, sorted: sorted, totals: totals, sum: sum)
                     legend(totals: totals, sum: sum)
                     // Hinweise gesammelt in einer ruhigen Zeile statt einzelner Punkt-Zeilen.
                     notice([
                         (done: readingDone, text: T("report.check.reading", period.title)),
-                        (done: open == 0, text: open == 0 ? T("report.check.allSorted") : T("report.openWarning", open))
+                        (done: open == 0, text: open == 0 ? T("report.check.allSorted") : TN("report.openWarning", open))
                     ])
                     shareButtons(vehicle: vehicle)
                         .padding(.top, 8)
@@ -78,6 +79,7 @@ struct ReportView: View {
                     .accessibilityHidden(true)
             }
             .wegScreen()
+            .wegStatusBar()
             .toolbar(.hidden, for: .navigationBar)
             .navigationTitle(T("tab.report"))
             // PDF und Tabelle vorbereiten, damit „Teilen“ sofort geht.
@@ -94,7 +96,7 @@ struct ReportView: View {
                     csvURL = nil
                 }
             }
-            .onChange(of: "\(index)-\(store.chain.entries.count)-\(vehicle.id)-\(custom?.title ?? "")") { _, _ in
+            .onChange(of: "\(index)-\(store.chain.entries.count)-\(vehicle.id)-\(custom?.title ?? "")-\(store.dayStamp)") { _, _ in
                 if isVisible { prepareFiles() } else { pdfURL = nil; csvURL = nil }
             }
         }
@@ -106,15 +108,27 @@ struct ReportView: View {
         let vehicle = store.activeVehicle ?? Vehicle(name: T("vehicle.default"), plate: "")
         let list = ReportBuilder.trips(store.trips, vehicleID: vehicle.id, period: period)
         pdfURL = ReportBuilder.file(ReportBuilder.pdf(store: store, vehicle: vehicle, period: period), name: fileName(period, "pdf"))
-        csvURL = ReportBuilder.file(Data(ReportBuilder.csv(trips: list).utf8), name: fileName(period, "csv"))
+        csvURL = ReportBuilder.file(ReportBuilder.csvFile(trips: list), name: fileName(period, "csv"))
     }
 
     // MARK: Teile
 
-    /// Monatsleiste (A1 Buchfalz, `a1-5-bericht`): Wörter in Nebentextgrau, der gewählte Zeitraum in Kobalt mit Doppelfalz
-    /// als Unterstrich; „…“ öffnet den freien Zeitraum.
+    /// Monatsleiste: der gewählte Zeitraum in Kobalt mit kleinem Strich darunter; „…“ öffnet den freien Zeitraum.
+    /// Bei sehr großer Schrift seitlich zu verschieben, damit kein Wort schrumpft.
+    @ViewBuilder
     private func periodBar(_ labels: [String], selected: Int) -> some View {
-        HStack(spacing: 0) {
+        if typeSize.isAccessibilitySize {
+            ScrollView(.horizontal, showsIndicators: false) {
+                periodRow(labels, selected: selected).fixedSize()
+            }
+            .defaultScrollAnchor(.trailing)
+        } else {
+            periodRow(labels, selected: selected)
+        }
+    }
+
+    private func periodRow(_ labels: [String], selected: Int) -> some View {
+        HStack(spacing: typeSize.isAccessibilitySize ? 24 : 0) {
             ForEach(Array(labels.enumerated()), id: \.offset) { i, label in
                 let active = i == selected
                 Button {
@@ -153,10 +167,8 @@ struct ReportView: View {
         }
     }
 
-    /// Summenkarte: Kilometer groß (SF Pro Rounded, leicht), „Dezember 2026 · 3 eingeordnet“ und der Kilometerstein-Streifen
-    /// (eine Kapsel je Fahrt: Kobalt = eingeordnet, hell = offen).
-    private func summary(period: ReportBuilder.Period, sorted: Int, open: Int, totals: [Purpose: Double], sum: Double,
-                         isYear: Bool) -> some View {
+    /// Summenkarte: eingeordnete Kilometer groß, „Dezember 2026 · 3 Fahrten eingeordnet“ und der Balken je Zweck.
+    private func summary(period: ReportBuilder.Period, sorted: Int, totals: [Purpose: Double], sum: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(sum.kmShort).weg(.display).foregroundStyle(W.fg)
@@ -165,9 +177,9 @@ struct ReportView: View {
                 Text(T("unit.km")).weg(.body).foregroundStyle(W.mute)
             }
             .accessibilityElement(children: .combine)
-            Text(T("report.sorted", period.title, sorted)).weg(.note).foregroundStyle(W.mute)
+            Text(period.title + " · " + TN("report.sorted", sorted)).weg(.note).foregroundStyle(W.mute)
                 .fixedSize(horizontal: false, vertical: true)
-            WegCapsuleStrip(segments: WegCapsuleStrip.progress(done: sorted, total: sorted + open))
+            SplitBar(totals: totals, sum: sum)
                 .padding(.top, 16)
         }
         .wegCard()
@@ -187,20 +199,30 @@ struct ReportView: View {
     }
 
     private func legendRow(_ purpose: Purpose, km: Double, sum: Double) -> some View {
-        HStack(alignment: .center, spacing: 14) {
+        let name = Text(T(purpose.titleKey)).weg(.body).foregroundStyle(W.fg)
+        let value = Text(T("report.km", km.kmShort))
+            .font(.system(.body, design: .rounded, weight: purpose == .business ? .semibold : .regular))
+            .monospacedDigit().foregroundStyle(W.fg)
+        return HStack(alignment: .center, spacing: 14) {
             PurposeFill(purpose: purpose)
                 .frame(width: 12, height: 12)
                 .clipShape(Circle())
                 .accessibilityHidden(true)
-            Text(T(purpose.titleKey)).weg(.body).foregroundStyle(W.fg)
-                .lineLimit(1)
-            Spacer(minLength: 8)
-            Text(T("report.km", km.kmShort))
-                .font(.system(.body, design: .rounded, weight: purpose == .business ? .semibold : .regular))
-                .monospacedDigit().foregroundStyle(W.fg)
-                .lineLimit(1)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    name.fixedSize()
+                    Spacer(minLength: 8)
+                    value.fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    name
+                    value
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 18)
+        .padding(.vertical, 10)
         .frame(minHeight: 56)
         .accessibilityElement(children: .combine)
         .accessibilityValue(shareText(km, of: sum))
@@ -222,8 +244,9 @@ struct ReportView: View {
                 .foregroundStyle(store.chainProblem == nil ? W.fg : W.danger)
             VStack(alignment: .leading, spacing: 2) {
                 if store.chainProblem == nil {
-                    Text(T("report.seal.ok", entries.count)).weg(.noteStrong)
-                    Text(T("report.seal.hash", grouped, changes)).weg(.note).monospacedDigit()
+                    Text(TN("report.seal.ok", entries.count)).weg(.noteStrong)
+                    Text(T("report.seal.hash", grouped) + " · " + TN("report.seal.changes", changes))
+                        .weg(.note).monospacedDigit()
                 } else {
                     Text(T("error.chain")).weg(.noteStrong).foregroundStyle(W.danger)
                 }
@@ -279,8 +302,7 @@ struct ReportView: View {
             if let csvURL {
                 ShareLink(item: csvURL) {
                     shareLabel(T("report.share.csv.tax"), symbol: nil, style: .bodyStrong)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.85)
+                        .padding(.vertical, 8)
                 }
                 .buttonStyle(WegButtonStyle(kind: .frame))
             }
@@ -304,22 +326,24 @@ struct ReportView: View {
     }
 }
 
-/// Streckenband: dienstlich voll, Arbeitsweg Schraffur, privat hell (feines, abgerundetes Band ohne Rahmen).
+/// Balken der eingeordneten Kilometer: Geschäftlich, Arbeitsweg, Privat (12 pt hoch, Farben wie in der Liste darunter).
 struct SplitBar: View {
     let totals: [Purpose: Double]
     let sum: Double
 
     var body: some View {
         GeometryReader { geo in
-            HStack(spacing: 0) {
+            HStack(spacing: 2) {
                 ForEach([Purpose.business, .commute, .privat]) { purpose in
-                    let share = sum > 0 ? totals[purpose, default: 0] / sum : 0
-                    PurposeFill(purpose: purpose)
-                        .frame(width: geo.size.width * share)
+                    let share: Double = sum > 0 ? totals[purpose, default: 0] / sum : 0
+                    if share > 0 {
+                        PurposeFill(purpose: purpose)
+                            .frame(width: max(0, (geo.size.width - 4) * share))
+                    }
                 }
             }
         }
-        .frame(height: 6)
+        .frame(height: 12)
         .background(W.line)
         .clipShape(Capsule(style: .continuous))
         .accessibilityHidden(true)

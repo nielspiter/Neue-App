@@ -25,7 +25,7 @@ Name überall: **Kilovia – Fahrtenbuch** (DE, 21 Zeichen) bzw. **Kilovia – M
 | FR | Kilovia – Carnet de bord | Chaque trajet. Un carnet. | Détectez vos trajets, classez-les d'un geste, partagez un PDF pour vos impôts. Les modifications restent visibles, vos trajets restent sur votre iPhone. |
 | ES | Kilovia – Kilometraje | Cada viaje. Un libro. | Detecta viajes, clasifícalos con un gesto y comparte un PDF para tus impuestos. Los cambios quedan a la vista y tus viajes, en tu iPhone. |
 | IT | Kilovia – Registro viaggi | Ogni viaggio. Un registro. | Rileva i viaggi, classificali con un gesto, condividi un PDF per le tasse. Le modifiche restano visibili, i viaggi restano sul tuo iPhone. |
-| PT | Kilovia – Quilometragem | Cada viagem. Um livro. | Deteta viagens, classifica-as com um gesto e partilha um PDF para os impostos. As alterações ficam visíveis e as viagens no seu iPhone. |
+| PT | Kilovia – Quilometragem | Cada viagem. Um livro. | Detete viagens, classifique-as com um gesto e partilhe um PDF para os impostos. As alterações ficam visíveis e as viagens no seu iPhone. |
 | NL | Kilovia – Rittenregistratie | Elke rit. Eén logboek. | Herken ritten, sorteer ze met één veeg en deel een pdf voor de belasting. Wijzigingen blijven zichtbaar, je ritten blijven op je iPhone. |
 | PL | Kilovia – Ewidencja przebiegu | Każda trasa. Jedna ewidencja. | Wykrywaj przejazdy, sortuj je jednym ruchem i udostępniaj PDF do rozliczeń. Zmiany pozostają widoczne, przejazdy zostają na iPhonie. |
 

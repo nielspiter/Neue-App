@@ -187,7 +187,14 @@ struct WegStyle: Sendable {
     var ac2Tint: Color { isLight ? WegHex(0xFFF7DF, 0x3A3115).color : ac2.opacity(0.18) }
     /// Gefüllte Eingabefelder: weiß auf dem hellgrauen Grund (mit feiner Linie), dunkel leicht abgesetzt.
     var fieldFill: Color { isLight ? WegHex(0xFFFFFF, 0x1C1D23).color : card }
-    /// Gelb nur für die eine Frist, die bald endet (Kilometerstein-Streifen, Lücken-Punkt).
+    /// Ziffernfelder des Zählwerks: weiß mit feinem Rand.
+    var digitFill: Color { WegHex(0xFFFFFF, 0x1C1D23).color }
+    var digitLine: Color { WegHex(0xD9DFE7, 0x3A3D46).color }
+    /// Zwecke im Berichtsbalken: Geschäftlich kräftig, Arbeitsweg hellblau, Privat grau.
+    var businessFill: Color { ac }
+    var commuteFill: Color { WegHex(0x93B4F8, 0x2F4A8F).color }
+    var privateFill: Color { WegHex(0xD5DAE1, 0x4A4E59).color }
+    /// Gelb nur für die eine Frist, die bald endet (und für fehlende Kilometer).
     var signal: Color { ac2 }
     /// Abstand zwischen Karten (16 pt) und Innenabstand einer Karte (20 pt).
     var cardGap: CGFloat { 16 }
@@ -295,14 +302,14 @@ struct WegStyle: Sendable {
     static func make(_ stil: WegStil) -> WegStyle {
         switch stil {
         case .leicht:
-            // Runde 3 (Blindtest 16.12.2026, Cal-AI-Richtung mit eigenem Markenzeichen „Kilometerstein“): Grund sehr helles
+            // Runde 3 (Blindtest 16.12.2026, Cal-AI-Richtung): Grund sehr helles
             // kühles Grau #F6F7F9 (dunkel echtes Dunkel #0B0B0F), weiße Karten (dunkel #16171C) mit Radius 22, feiner Linie
-            // #ECEDF0 und sehr weichem Schatten; Text #111318/#626B79, Akzent Kobalt #1F4FD8, Gelb #FFC72C nur für knappe Frist.
+            // #ECEDF0 und sehr weichem Schatten; Text #111318/#626B79, Akzent Blau #1D4ED8, Gelb #FFC928 nur für knappe Frist.
             return WegStyle(
                 stil: stil,
                 bgHex: WegHex(0xF6F7F9, 0x0B0B0F), fgHex: WegHex(0x111318, 0xF2F3F5), muteHex: WegHex(0x626B79, 0x9CA3AF),
-                acHex: WegHex(0x1F4FD8, 0x5B82F0), onAcHex: WegHex(0xFFFFFF, 0xFFFFFF), frameHex: WegHex(0x1F4FD8, 0x5B82F0),
-                ac2Hex: WegHex(0xFFC72C, 0xFFC72C), onAc2Hex: WegHex(0x111318, 0x111318), cardHex: WegHex(0xFFFFFF, 0x16171C),
+                acHex: WegHex(0x1D4ED8, 0x5B82F0), onAcHex: WegHex(0xFFFFFF, 0xFFFFFF), frameHex: WegHex(0x1D4ED8, 0x5B82F0),
+                ac2Hex: WegHex(0xFFC928, 0xFFC928), onAc2Hex: WegHex(0x111318, 0x111318), cardHex: WegHex(0xFFFFFF, 0x16171C),
                 lineHex: WegHex(0xECEDF0, 0x24262D), pvHex: WegHex(0xD5D9E0, 0x3A3D46), awHex: WegHex(0x8A93A3, 0x7C8594),
                 dangerHex: WegHex(0xD92D20, 0xFF6B60),
                 bodyFont: nil, headFont: nil, caps: false, trackingEm: 0,
@@ -447,59 +454,6 @@ extension View {
     }
 }
 
-/// Markenzeichen „Kilometerstein“ (Runde 3): eine Reihe schlanker, gerundeter Kapseln. Kobalt = erledigt bzw. Tag mit
-/// offener Fahrt, Gelb nur für die eine knappe Frist, hell = leer. Eingang (7 Tage), Fahrten und Bericht (Fortschritt).
-struct WegCapsuleStrip: View {
-    enum Segment: Hashable { case empty, filled, signal }
-
-    let segments: [Segment]
-    var height: CGFloat = 8
-    var spacing: CGFloat = 5
-
-    var body: some View {
-        HStack(spacing: spacing) {
-            ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
-                Capsule(style: .continuous)
-                    .fill(color(segment))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: height)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
-    private func color(_ segment: Segment) -> Color {
-        switch segment {
-        case .empty: return W.line
-        case .filled: return W.ac
-        case .signal: return W.signal
-        }
-    }
-
-    /// Fortschritt „eingeordnet von gesamt“: bis 24 Fahrten eine Kapsel je Fahrt, darüber anteilig 24; ohne Fahrt 7 leere.
-    static func progress(done: Int, total: Int) -> [Segment] {
-        guard total > 0 else { return Array(repeating: .empty, count: 7) }
-        let count: Int = min(total, 24)
-        let filled: Int = total <= 24 ? min(done, total) : Int((Double(done) / Double(total) * 24).rounded())
-        return (0..<count).map { index -> Segment in index < filled ? Segment.filled : Segment.empty }
-    }
-}
-
-/// SF Symbol in einem 30 × 30 pt Quadrat mit gerundeten Ecken, Kobalt auf heller Kobalt-Tönung (Mehr, Einstellungen).
-struct WegIconTile: View {
-    let symbol: String
-    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 30
-
-    var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: 15, weight: .medium))
-            .foregroundStyle(W.ac)
-            .frame(width: side, height: side)
-            .background(W.acTint, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .accessibilityHidden(true)
-    }
-}
-
 /// Kleine Marke in Kobalt auf heller Tönung (z. B. Vorschlag „Geschäftlich?“).
 struct WegChip: View {
     let text: String
@@ -508,11 +462,10 @@ struct WegChip: View {
         Text(text)
             .font(.system(.subheadline, design: .default, weight: .semibold))
             .foregroundStyle(W.ac)
-            .lineLimit(1)
+            .multilineTextAlignment(.leading)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
-            .background(W.acTint, in: Capsule(style: .continuous))
-            .fixedSize()
+            .background(W.acTint, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
@@ -560,7 +513,25 @@ struct WegHatch: Shape {
 struct PurposeFill: View {
     let purpose: Purpose?
 
+    @ViewBuilder
     var body: some View {
+        if W.isLight { plain } else { patterned }
+    }
+
+    /// Stil Leicht: ruhige Flächen in den Farben des Berichtsbalkens.
+    private var plain: some View {
+        let color: Color
+        switch purpose {
+        case .some(.business): color = W.businessFill
+        case .some(.commute): color = W.commuteFill
+        case .some(.privat): color = W.privateFill
+        case .none: color = W.ac2
+        }
+        return Rectangle().fill(color)
+    }
+
+    @ViewBuilder
+    private var patterned: some View {
         switch purpose {
         case .some(.business):
             Rectangle().fill(W.ac)

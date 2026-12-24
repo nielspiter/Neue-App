@@ -9,3 +9,28 @@
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark
 8-eingang-dunkel -shotStage 2 -seedDemo YES
+8b-fahrten-dunkel -shotStage 2 -seedDemo YES -startTab trips
+8c-bericht-dunkel -shotStage 2 -seedDemo YES -startTab report
+8d-mehr-dunkel -shotStage 2 -seedDemo YES -startTab more
+8e-einordnen-dunkel -shotStage 2 -seedDemo YES -shotOpen classify
+8f-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+light
+9-einordnen -shotStage 2 -seedDemo YES -shotOpen classify
+9b-neu-auswahl -shotStage 2 -seedDemo YES -shotOpen plus
+9c-neue-fahrt -shotStage 2 -seedDemo YES -shotOpen new
+9d-fahrt-berichtigen -shotStage 2 -seedDemo YES -shotOpen edit
+9e-tachostand -shotStage 2 -seedDemo YES -shotOpen odometer
+9f-angaben-ergaenzen -shotStage 2 -seedDemo YES -shotOpen complete
+10-gross-eingang -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10b-gross-fahrten -shotStage 2 -seedDemo YES -startTab trips -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10c-gross-bericht -shotStage 2 -seedDemo YES -startTab report -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10d-gross-mehr -shotStage 2 -seedDemo YES -startTab more -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10e-gross-einordnen -shotStage 2 -seedDemo YES -shotOpen classify -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10f-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-fr-eingang -shotStage 2 -seedDemo YES -wb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+11b-fr-fahrten -shotStage 2 -seedDemo YES -startTab trips -wb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+11c-fr-bericht -shotStage 2 -seedDemo YES -startTab report -wb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+11d-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -wb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+12-pl-eingang -shotStage 2 -seedDemo YES -wb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+12b-pl-mehr -shotStage 2 -seedDemo YES -startTab more -wb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+12c-pl-einordnen -shotStage 2 -seedDemo YES -shotOpen classify -wb.language pl -AppleLanguages (pl) -AppleLocale pl_PL

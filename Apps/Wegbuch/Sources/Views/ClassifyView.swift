@@ -1,11 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// Einordnen – Platz 1 „Vorschlag mit Begründung“ (`entwuerfe/bilder/einordnen-5.jpg`).
-/// Eine offene Fahrt pro Blatt: Fahrtzeile mit Tachoständen darunter, Zweck groß mit Grund („weil: …“),
-/// Pflichtangaben fürs Finanzamt mit Häkchen und gelb markierter Fehlstelle (Abstimmung Runde 1b, Bildschirm 2),
-/// unten in Daumenhöhe „Als dienstlich übernehmen“ und die beiden anderen Zwecke; Wischen geht auch.
-/// Danach öffnet die nächste offene Fahrt.
+/// Einordnen: eine offene Fahrt pro Blatt. Strecke mit Tachoständen, der vorgeschlagene Zweck groß mit Grund („weil …“),
+/// darunter die Angaben fürs Finanzamt mit Häkchen und gelb markierter Fehlstelle. Unten der Hauptknopf und die beiden
+/// anderen Zwecke; Wischen geht auch. Danach öffnet die nächste offene Fahrt; „Überspringen“ lässt eine offen liegen.
 struct ClassifyView: View {
     @Environment(LogbookStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -18,6 +16,10 @@ struct ClassifyView: View {
     @State private var drag: CGFloat = 0
     /// Vom Nutzer gewählter Zweck, solange Pflichtangaben dafür fehlen (Karte zeigt dann diesen Zweck statt des Vorschlags).
     @State private var chosen: Purpose?
+    /// In diesem Durchgang übersprungene Fahrten: bleiben offen im Eingang.
+    @State private var skipped: Set<UUID> = []
+    @State private var saveFailed = false
+    @Environment(\.dynamicTypeSize) private var typeSize
     @FocusState private var focus: Field?
 
     private enum Field: Hashable { case from, to, reason, partner }
@@ -33,21 +35,30 @@ struct ClassifyView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    WegHeader(title: T("classify.title")) {
-                        HStack(spacing: 6) {
-                            Text(T("classify.count", min(done + 1, max(total, 1)), max(total, 1)))
-                                .weg(.note).monospacedDigit().foregroundStyle(W.mute)
-                            Button { dismiss() } label: { WegIcon(kind: .close, size: 20).foregroundStyle(W.fg) }
-                                .buttonStyle(.plain)
+                    HStack(alignment: .center, spacing: 6) {
+                        Text(T("classify.count", min(done + 1, max(total, 1)), max(total, 1)))
+                            .weg(.body).monospacedDigit().foregroundStyle(W.mute)
+                        Spacer(minLength: 8)
+                        Button { dismiss() } label: {
+                            WegIcon(kind: .close, size: 20).foregroundStyle(W.fg)
                                 .frame(minWidth: 44, minHeight: 44)
-                                .accessibilityLabel(T("common.close"))
+                                .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("common.close"))
                     }
+                    Text(T("classify.title"))
+                        .font(.system(.title2, design: .default, weight: .semibold)).foregroundStyle(W.fg)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                     proposal(suggested: suggested, basis: basis)
                         .offset(x: drag)
                         .simultaneousGesture(swipe)
                     Button { showEditor = true } label: {
                         Text(T("classify.allDetails")).weg(.bodyStrong).foregroundStyle(W.ac)
+                            .multilineTextAlignment(.leading)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
@@ -59,9 +70,15 @@ struct ClassifyView: View {
             actions(suggested: suggested)
         }
         .wegScreen()
+        .wegStatusBar()
         .onAppear(perform: start)
+        .alert(T("error.save.title"), isPresented: $saveFailed) {
+            Button(T("common.close"), role: .cancel) { store.clearError() }
+        } message: {
+            Text(store.lastError ?? T("error.save"))
+        }
         .sheet(isPresented: $showEditor) {
-            TripEditorView(mode: .classify(currentTrip ?? draft))
+            TripEditorView(mode: .classify(draft))
         }
         .onChange(of: store.openTrips.map(\.id)) { _, ids in
             // Woanders eingeordnet (z. B. im ganzen Formular): weiter mit der nächsten offenen Fahrt.
@@ -89,16 +106,23 @@ struct ClassifyView: View {
         let required: Int = states.filter { $0 != .optional }.count
         let open: Int = states.filter { $0 == .missing }.count
         return VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(TripText.when(draft)).weg(.note).foregroundStyle(W.mute)
-                Spacer(minLength: 8)
-                DueBadge(trip: draft)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(TripText.when(draft)).weg(.note).foregroundStyle(W.mute).fixedSize()
+                    Spacer(minLength: 8)
+                    DueBadge(trip: draft).fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(TripText.when(draft)).weg(.note).foregroundStyle(W.mute)
+                    DueBadge(trip: draft)
+                }
             }
             Text(routeLine).weg(.rowTitle).monospacedDigit().foregroundStyle(W.fg)
                 .fixedSize(horizontal: false, vertical: true)
             Text(odoLine).weg(.note).monospacedDigit().foregroundStyle(W.mute)
-            // Zweck in Kobalt, die Begründung („weil …“) darunter in Nebentextgrau (A1 Buchfalz, `a1-2-einordnen`).
+            // Zweck in Kobalt, die Begründung („weil …“) darunter in Nebentextgrau.
             Text(T(suggested.titleKey)).weg(.hero).foregroundStyle(W.ac)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityLabel(T("classify.purpose.a11y", T(suggested.titleKey)))
                 .padding(.top, 4)
             if let basis {
@@ -107,9 +131,11 @@ struct ClassifyView: View {
             }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(T("classify.tax")).weg(.label).foregroundStyle(W.mute)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 Text(T("classify.required.count", required - open, required))
                     .weg(.noteStrong).monospacedDigit().foregroundStyle(open > 0 ? W.fg : W.mute)
+                    .multilineTextAlignment(.trailing)
             }
             .padding(.top, 4)
             VStack(spacing: 0) {
@@ -229,45 +255,60 @@ struct ClassifyView: View {
             .background(W.ac2, in: Capsule(style: .continuous))
     }
 
+    /// Aufbau einer Zeile: Bezeichnung und Wert nebeneinander, bei sehr großer Schrift untereinander.
+    private var rowLayout: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
+    }
+
+    private func editButton(_ title: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            WegIcon(kind: .pencil, size: 16).foregroundStyle(W.mute)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("classify.edit.a11y", title))
+    }
+
     /// Zeile ohne Eingabefeld (Datum, Tachostände); Tippen öffnet bei Bedarf das ganze Formular.
     private func staticRow(_ state: RowState, title: String, value: String, action: (() -> Void)?) -> some View {
         HStack(alignment: .center, spacing: 10) {
             marker(state)
-            Text(title).weg(.note).foregroundStyle(W.mute)
-                .frame(minWidth: 64, alignment: .leading)
-            Text(value).weg(.bodyStrong).monospacedDigit().foregroundStyle(W.fg)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if state == .missing { missingTag }
-            if let action {
-                Button { action() } label: { WegIcon(kind: .pencil, size: 16).foregroundStyle(W.mute) }
-                    .buttonStyle(.plain)
-                    .frame(minWidth: 32, minHeight: 32)
-                    .accessibilityLabel(T("classify.edit.a11y", title))
+            rowLayout {
+                Text(title).weg(.note).foregroundStyle(W.mute)
+                    .frame(minWidth: 64, alignment: .leading)
+                Text(value).weg(.bodyStrong).monospacedDigit().foregroundStyle(W.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if state == .missing { missingTag }
             }
+            if let action { editButton(title, action) }
         }
-        .padding(.vertical, 6)
-        .padding(.horizontal, 6)
+        .padding(.leading, 6)
+        .frame(minHeight: 44)
         .overlay { missingFrame(state) }
     }
 
     private func field(_ id: Field, _ title: String, text: Binding<String>, state: RowState) -> some View {
         HStack(alignment: .center, spacing: 10) {
             marker(state)
-            Text(title).weg(.note).foregroundStyle(W.mute)
-                .frame(minWidth: 64, alignment: .leading)
-            TextField(T("classify.field.empty"), text: text)
-                .font(W.font(.bodyStrong))
-                .foregroundStyle(W.fg)
-                .focused($focus, equals: id)
-                .submitLabel(.done)
-            if state == .missing { missingTag }
-            Button { focus = id } label: { WegIcon(kind: .pencil, size: 16).foregroundStyle(W.mute) }
-                .buttonStyle(.plain)
-                .frame(minWidth: 32, minHeight: 32)
-                .accessibilityLabel(T("classify.edit.a11y", title))
+            rowLayout {
+                Text(title).weg(.note).foregroundStyle(W.mute)
+                    .frame(minWidth: 64, alignment: .leading)
+                TextField(T("classify.field.empty"), text: text)
+                    .font(W.font(.bodyStrong))
+                    .foregroundStyle(W.fg)
+                    .focused($focus, equals: id)
+                    .submitLabel(.done)
+                    .accessibilityLabel(title)
+                if state == .missing { missingTag }
+            }
+            editButton(title) { focus = id }
         }
-        .padding(.vertical, 6)
-        .padding(.horizontal, 6)
+        .padding(.leading, 6)
+        .frame(minHeight: 44)
         .overlay { missingFrame(state) }
     }
 
@@ -289,9 +330,18 @@ struct ClassifyView: View {
         let others = Purpose.allCases.filter { $0 != suggested }
         let missing: [MissingField] = Rules.missing(draft, as: suggested)
         let missingNames: String = missing.map { T($0.titleKey) }.joined(separator: ", ")
+        let odoWrong: Bool = Rules.odometerProblem(draft)
+        let canSkip: Bool = store.openTrips.contains { $0.id != currentID && !skipped.contains($0.id) }
+        let pair = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
         return VStack(spacing: 8) {
             if !missing.isEmpty {
                 Text(T("classify.stillMissing", missingNames))
+                    .weg(.note)
+                    .foregroundStyle(W.fg)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if odoWrong {
+                Text(T("editor.odoProblem"))
                     .weg(.note)
                     .foregroundStyle(W.fg)
                     .multilineTextAlignment(.center)
@@ -303,8 +353,8 @@ struct ClassifyView: View {
                     .multilineTextAlignment(.center)
             }
             .buttonStyle(WegButtonStyle(kind: .sign))
-            .disabled(!missing.isEmpty)
-            HStack(spacing: 8) {
+            .disabled(!missing.isEmpty || odoWrong)
+            pair {
                 ForEach(others) { purpose in
                     Button { confirm(purpose) } label: {
                         Text(T(purpose.titleKey)).weg(.bodyStrong).multilineTextAlignment(.center)
@@ -312,7 +362,16 @@ struct ClassifyView: View {
                     .buttonStyle(WegButtonStyle(kind: .frame, compact: true))
                 }
             }
-            Text(T("classify.swipeHint")).weg(.note).foregroundStyle(W.mute).multilineTextAlignment(.center)
+            if canSkip {
+                Button { skip() } label: {
+                    Text(T("classify.skip")).weg(.bodyStrong).foregroundStyle(W.ac)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            } else if !typeSize.isAccessibilitySize {
+                Text(T("classify.swipeHint")).weg(.note).foregroundStyle(W.mute).multilineTextAlignment(.center)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
@@ -367,6 +426,12 @@ struct ClassifyView: View {
             focus = order.first { missing.contains($0.0) }?.1
             return
         }
+        // Tacho läuft rückwärts oder die Strecke ist unglaubhaft lang: erst prüfen.
+        guard !Rules.odometerProblem(draft) else {
+            Haptics.warning()
+            showEditor = true
+            return
+        }
         focus = nil
         var next = draft
         next.purpose = purpose
@@ -380,11 +445,21 @@ struct ClassifyView: View {
             Haptics.success()
             done += 1
             advance()
+        } else {
+            saveFailed = true
         }
     }
 
+    /// Diese Fahrt offen lassen und die nächste zeigen.
+    private func skip() {
+        skipped.insert(currentID)
+        done += 1
+        advance()
+    }
+
     private func advance() {
-        guard let next = store.openTrips.first else {
+        focus = nil
+        guard let next = store.openTrips.first(where: { !skipped.contains($0.id) }) else {
             dismiss()
             return
         }
