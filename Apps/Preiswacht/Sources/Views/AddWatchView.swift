@@ -315,7 +315,8 @@ struct AddWatchView: View {
         VStack(spacing: 12) {
             Spacer(minLength: 0)
             PriceTag(text: text, size: size)
-            Text(T("add.example")).font(Typo.label).foregroundStyle(Palette.muted)
+            // Die Bezeichnung bleibt kleiner als das, was auf dem Schild steht.
+            Text(T("add.example")).font(Typo.label).foregroundStyle(Palette.muted).dynamicTypeSize(...DynamicTypeSize.accessibility1)
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity)

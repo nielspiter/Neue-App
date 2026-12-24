@@ -31,6 +31,7 @@
 10-wache-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-detail-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-link-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-zustimmung-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotConsentSheet YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-gekauft-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-treffer-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-ich-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
