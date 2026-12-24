@@ -168,10 +168,10 @@ PRIVACIDAD
 Las órdenes van directamente al televisor dentro de su wifi, nunca por internet. La lista de dispositivos y las claves de emparejamiento se quedan en el iPhone. Si decide fotografiar la etiqueta, la foto se envía para su análisis, junto con el idioma, el país y un identificador aleatorio contra abusos.
 
 ### IT
-Zapuno è il telecomando TV sul tuo iPhone che ti dice onestamente cosa funziona.
+Zapuno è il telecomando TV sul Suo iPhone che Le dice onestamente cosa funziona.
 
 SAPERLO PRIMA DI INIZIARE
-Fotografa l'etichetta sul retro del televisore. Zapuno legge marca, modello e anno e ti dice chiaramente: funziona, probabile, non ancora o non funziona, e quale impostazione attivare sul televisore. La foto viene inviata solo a questo scopo, insieme a lingua, Paese e un codice casuale. Noi non la salviamo; il servizio di IA può conservarla brevemente. Le prime 3 verifiche sono gratuite.
+Fotografi l'etichetta sul retro del televisore. Zapuno legge marca, modello e anno e Le dice chiaramente: funziona, probabile, non ancora o non funziona, e quale impostazione attivare sul televisore. La foto viene inviata solo a questo scopo, insieme a lingua, Paese e un codice casuale. Noi non la salviamo; il servizio di IA può conservarla brevemente. Le prime 3 verifiche sono gratuite.
 
 IL TELECOMANDO
 Croce direzionale rotonda con grande tasto OK, alta colonna del volume per il pollice, canali, numeri, tasti colorati per televideo e app di streaming, riproduzione. Tenendo premuto un tasto, si ripete.
@@ -183,16 +183,16 @@ VERIFICA DELLA CONNESSIONE IN PAROLE SEMPLICI
 Stesso Wi-Fi? Televisore raggiungibile? Accesso consentito? Tempo di risposta? Quattro righe e, se una è rossa, accanto c'è il passo successivo.
 
 TASTIERA E APP
-Scrivi con la tastiera dell'iPhone. Su Roku, Zapuno apre direttamente le app installate.
+Scriva con la tastiera dell'iPhone. Su Roku, Zapuno apre direttamente le app installate.
 
 QUALI TELEVISORI
-Smart TV sul tuo Wi-Fi: Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips (modelli meno recenti) e Google TV / Android TV. I televisori più vecchi senza controllo Wi-Fi vengono riconosciuti dalla foto dell'etichetta e Zapuno lo dice con onestà. Zapuno è un'app indipendente e non è affiliata a nessuno di questi produttori.
+Smart TV sul Suo Wi-Fi: Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips (modelli meno recenti) e Google TV / Android TV. I televisori più vecchi senza controllo Wi-Fi vengono riconosciuti dalla foto dell'etichetta e Zapuno lo dice con onestà. Zapuno è un'app indipendente e non è affiliata a nessuno di questi produttori.
 
 PREZZO
 Un televisore con tutti i tasti, tavola grande, tastiera e app è gratis e senza pubblicità. «Zapuno Completo» (tutti i televisori che vuole, verifiche illimitate) come acquisto unico o abbonamento annuale. Nessun abbonamento settimanale, nessun account.
 
 PRIVACY
-I comandi vanno direttamente al televisore nella tua rete Wi-Fi, mai su internet. L'elenco dei dispositivi e le chiavi di abbinamento restano sull'iPhone. Se scegli di fotografare l'etichetta, la foto viene inviata per l'analisi, insieme a lingua, Paese e un codice casuale contro gli abusi.
+I comandi vanno direttamente al televisore nella Sua rete Wi-Fi, mai su internet. L'elenco dei dispositivi e le chiavi di abbinamento restano sull'iPhone. Se sceglie di fotografare l'etichetta, la foto viene inviata per l'analisi, insieme a lingua, Paese e un codice casuale contro gli abusi.
 
 ### PT
 O Zapuno é o comando de TV no seu iPhone que lhe diz com honestidade o que funciona.
@@ -222,13 +222,13 @@ PRIVACIDADE
 Os comandos vão diretamente para o televisor dentro da sua rede Wi-Fi, nunca pela internet. A lista de dispositivos e as chaves de emparelhamento ficam no iPhone. Se decidir fotografar a etiqueta, a foto é enviada para análise, com o idioma, o país e um identificador aleatório contra abusos.
 
 ### NL
-Zapuno is de tv-afstandsbediening op je iPhone die eerlijk zegt wat werkt.
+Zapuno is de tv-afstandsbediening op uw iPhone die eerlijk zegt wat werkt.
 
-WETEN VOORDAT JE BEGINT
-Fotografeer het typeplaatje achter op je tv. Zapuno leest merk, model en jaar en zegt duidelijk: werkt, waarschijnlijk, nog niet of werkt niet – en welke instelling op de tv aan moet staan. De foto wordt alleen hiervoor verstuurd, samen met taal, land en een willekeurige code. Wij bewaren hem niet; de AI-dienst kan hem kort bewaren. De eerste 3 controles zijn gratis.
+WETEN VOORDAT U BEGINT
+Fotografeer het typeplaatje achter op uw tv. Zapuno leest merk, model en jaar en zegt duidelijk: werkt, waarschijnlijk, nog niet of werkt niet – en welke instelling op de tv aan moet staan. De foto wordt alleen hiervoor verstuurd, samen met taal, land en een willekeurige code. Wij bewaren hem niet; de AI-dienst kan hem kort bewaren. De eerste 3 controles zijn gratis.
 
 DE AFSTANDSBEDIENING
-Rond pijltjeskruis met grote OK-knop, hoge volumekolom voor je duim, zenders, cijfers, kleurtoetsen voor teletekst en streamingapps, afspelen. Een toets ingedrukt houden herhaalt hem.
+Rond pijltjeskruis met grote OK-knop, hoge volumekolom voor uw duim, zenders, cijfers, kleurtoetsen voor teletekst en streamingapps, afspelen. Een toets ingedrukt houden herhaalt hem.
 
 HET GROTE BORD
 Een paar grote toetsen met vasthoudslot tegen per ongeluk omschakelen – voor ouders, grootouders en kinderen. Drie favoriete zenders met één tik.
@@ -237,16 +237,16 @@ VERBINDINGSCONTROLE IN GEWONE TAAL
 Zelfde wifi? Tv bereikbaar? Toegang toegestaan? Reactietijd? Vier regels – en staat er één op rood, dan staat de volgende stap ernaast.
 
 TOETSENBORD EN APPS
-Typ met het iPhone-toetsenbord. Op Roku opent Zapuno je geïnstalleerde apps direct.
+Typ met het iPhone-toetsenbord. Op Roku opent Zapuno uw geïnstalleerde apps direct.
 
 WELKE TV'S
-Smart-tv's in je eigen wifi: Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips (oudere modellen) en Google TV / Android TV. Oudere tv's zonder wifi-bediening herkent Zapuno aan de foto van het typeplaatje, en zegt dat eerlijk. Zapuno is een onafhankelijke app en is niet verbonden aan deze fabrikanten.
+Smart-tv's in uw eigen wifi: Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips (oudere modellen) en Google TV / Android TV. Oudere tv's zonder wifi-bediening herkent Zapuno aan de foto van het typeplaatje, en zegt dat eerlijk. Zapuno is een onafhankelijke app en is niet verbonden aan deze fabrikanten.
 
 PRIJS
-Eén tv met alle toetsen, groot bord, toetsenbord en apps is gratis en zonder reclame. "Zapuno Volledig" (zoveel tv's als je wilt, onbeperkt controleren) als eenmalige aankoop of jaarabonnement. Geen weekabonnement, geen account.
+Eén tv met alle toetsen, groot bord, toetsenbord en apps is gratis en zonder reclame. "Zapuno Volledig" (zoveel tv's als u wilt, onbeperkt controleren) als eenmalige aankoop of jaarabonnement. Geen weekabonnement, geen account.
 
 PRIVACY
-Toetsopdrachten gaan binnen je wifi rechtstreeks naar de tv, nooit via internet. De apparatenlijst en koppelsleutels blijven op je iPhone. Kies je ervoor het typeplaatje te fotograferen, dan wordt de foto verzonden voor analyse, plus taal, land en een willekeurige code tegen misbruik.
+Toetsopdrachten gaan binnen uw wifi rechtstreeks naar de tv, nooit via internet. De apparatenlijst en koppelsleutels blijven op uw iPhone. Kiest u ervoor het typeplaatje te fotograferen, dan wordt de foto verzonden voor analyse, plus taal, land en een willekeurige code tegen misbruik.
 
 ### PL
 Zapuno to pilot do telewizora na iPhonie, który uczciwie mówi, co działa.

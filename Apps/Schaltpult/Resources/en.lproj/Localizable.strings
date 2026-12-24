@@ -218,7 +218,6 @@
 "common.back" = "Back";
 "tafel.back" = "Back to remote";
 "tafel.back.short" = "Remote";
-"tafel.firstHint" = "Hold the lock above for 2 s, then pick channels";
 "apps.last" = "last opened";
 "devices.on.now" = "It’s on now";
 "devices.failed" = "That didn’t work";
@@ -283,3 +282,7 @@
 "tv.turnOn" = "Turn it on at the TV";
 "tv.moment" = "One moment";
 "q.brand.google" = "e.g. many TVs from TCL and Xiaomi";
+"tafel.turnOn" = "Please turn it on at the TV";
+"tafel.emptyHint" = "Tap a circle to add a channel";
+"tafel.lock.why" = "Hold the lock for 2 seconds to edit your channels";
+"label.tip" = "The label is on the back of the TV; if you can’t reach it, photograph the old remote instead.";

@@ -527,6 +527,7 @@ final class WiederfindenTests: XCTestCase {
             SamsungClient(device: d, base: d.host == "neu" ? "ws://localhost:\(port)" : "ws://localhost:1")
         })
         let counter = Zaehler()
+        s.ownAddress = { "192.0.2.50" }
         s.search = { brand in
             counter.n += 1
             return [FoundTV(host: "neu", brand: brand, name: "[TV]", model: "UE50", serial: "S1")]
@@ -546,6 +547,7 @@ final class WiederfindenTests: XCTestCase {
     func testHoechstensEinmalJeMinute() async {
         let s = TVStore(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!)
         let counter = Zaehler()
+        s.ownAddress = { "192.0.2.50" }
         s.search = { _ in counter.n += 1; return [] }
         let d = TVDevice(name: "LG", brand: .lg, host: "192.168.1.5")
         s.add(d)

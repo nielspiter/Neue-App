@@ -48,6 +48,9 @@ final class AppNav {
     /// Zählt „Alle Daten löschen“: Die App legt danach die Dienste des Kerns neu an.
     var fresh = 0
 
+    /// Eben zum ersten Mal verbundener Fernseher: Sein Zeichen wird einmal zum Pult (`Arrival`).
+    var arrival: UUID?
+
     /// Marke aus Begrüßung oder Typenschild-Foto: Die Suche prüft sie zuerst.
     var expectedBrand: TVBrand?
 }

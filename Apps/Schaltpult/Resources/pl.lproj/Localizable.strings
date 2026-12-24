@@ -218,7 +218,6 @@
 "common.back" = "Wstecz";
 "tafel.back" = "Wróć do pilota";
 "tafel.back.short" = "Do pilota";
-"tafel.firstHint" = "Przytrzymaj kłódkę u góry 2 s, potem wybierz kanały";
 "apps.last" = "ostatnio otwarta";
 "devices.on.now" = "Już jest włączony";
 "devices.failed" = "Nie udało się";
@@ -283,3 +282,7 @@
 "tv.turnOn" = "Proszę włączyć na telewizorze";
 "tv.moment" = "Chwileczkę";
 "q.brand.google" = "np. wiele modeli TCL i Xiaomi";
+"tafel.turnOn" = "Proszę włączyć na telewizorze";
+"tafel.emptyHint" = "Dotknij kółka, aby dodać kanał";
+"tafel.lock.why" = "Przytrzymaj kłódkę 2 sekundy, aby zmienić kanały";
+"label.tip" = "Tabliczka jest z tyłu telewizora; jeśli nie da się do niej dostać, sfotografuj starego pilota.";

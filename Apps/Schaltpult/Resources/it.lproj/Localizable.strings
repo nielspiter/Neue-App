@@ -218,7 +218,6 @@
 "common.back" = "Indietro";
 "tafel.back" = "Torna al telecomando";
 "tafel.back.short" = "Telecomando";
-"tafel.firstHint" = "Tenga premuto il lucchetto in alto 2 s, poi scelga i canali";
 "apps.last" = "ultima aperta";
 "devices.on.now" = "Ora è acceso";
 "devices.failed" = "Non ha funzionato";
@@ -283,3 +282,7 @@
 "tv.turnOn" = "Lo accenda dal televisore";
 "tv.moment" = "Un momento";
 "q.brand.google" = "ad es. molti TCL e Xiaomi";
+"tafel.turnOn" = "Per favore, lo accenda dal televisore";
+"tafel.emptyHint" = "Tocchi un cerchio per aggiungere un canale";
+"tafel.lock.why" = "Tenga premuto il lucchetto 2 secondi per modificare i canali";
+"label.tip" = "L’etichetta è sul retro del televisore; se non ci arriva, fotografi il vecchio telecomando.";

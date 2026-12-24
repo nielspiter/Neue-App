@@ -260,6 +260,17 @@ struct ConnectionCheck: Equatable {
     var needsPairing = false
     /// Fehlt nur noch eine angenommene Taste?
     var needsKey = false
+    /// Die Verbindung steht, aber der Fernseher sagt selbst, dass er aus ist.
+    private(set) var isOff = false
+
+    /// Aus: nie „bereit“ und keine Testtaste, der nächste Schritt ist das Einschalten.
+    func whileOff() -> ConnectionCheck {
+        var c = self
+        c.isOff = true
+        c.needsKey = false
+        c.lines = lines.map { $0.key == "check.allow" ? Line(key: $0.key, status: $0.status, ms: $0.ms) : $0 }
+        return c
+    }
 
     /// 1 gleiches WLAN · 2 Fernseher erreichbar · 3 Zugriff erlaubt · 4 Antwortzeit. Der erste Fehler bestimmt den nächsten Schritt.
     static func evaluate(onWifi: Bool, sameSubnet: Bool, reachable: Bool, access: Access, ms: Int?) -> ConnectionCheck {
@@ -293,6 +304,6 @@ struct ConnectionCheck: Equatable {
     }
 
     /// Der nächste Schritt für den Nutzer: Detail-Text der ersten nicht-grünen Zeile.
-    var nextStepKey: String? { lines.first { $0.status != .ok && $0.detailKey != nil }?.detailKey }
-    var allGood: Bool { lines.allSatisfy { $0.status == .ok } }
+    var nextStepKey: String? { isOff ? "tafel.turnOn" : lines.first { $0.status != .ok && $0.detailKey != nil }?.detailKey }
+    var allGood: Bool { !isOff && lines.allSatisfy { $0.status == .ok } }
 }

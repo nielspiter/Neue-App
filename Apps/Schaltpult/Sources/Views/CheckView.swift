@@ -16,6 +16,9 @@ struct CheckView: View {
     private var needsKey: Bool { result?.needsKey == true || ((result?.needsPairing == true || (isBlocked && store.refusedKey)) && !needsPairing) }
     private var isBlocked: Bool { result?.lines.contains { $0.key == "check.allow" && $0.status == .fail } == true }
 
+    /// Erreichbar, aber aus: Dann ist das Pult nicht bereit.
+    private var isOff: Bool { result?.isOff == true }
+
     /// Was am Fernseher einzustellen ist, wenn es am Zugriff hängt.
     private var steps: [String] {
         guard isBlocked else { return [] }
@@ -41,6 +44,9 @@ struct CheckView: View {
                     if result?.allGood == true {
                         Text(T("check.allGood")).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
+                    } else if isOff && !store.turnsOn {
+                        Text(T("tafel.turnOn")).font(StyleFont.text(20, .semibold)).foregroundStyle(Palette.say)
+                            .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
                     }
                 }
                 .padding(.horizontal, 24).padding(.bottom, SoftBottom.height)
@@ -57,9 +63,13 @@ struct CheckView: View {
     private static let open = ["check.wifi", "check.reach", "check.allow", "check.speed"].map { ConnectionCheck.Line(key: $0, status: .pending) }
 
     private var picture: some View {
-        let low = Screen.isLow, bad = result?.lines.contains { $0.status == .fail } == true
+        let low = Screen.isLow, bad = isOff || result?.lines.contains { $0.status == .fail } == true
         let size = low ? CGSize(width: 162, height: 99) : CGSize(width: 216, height: 132)
-        return TVDrawing(size: size, line: 3, color: bad ? Palette.sub : Palette.ink) { RestMark(height: size.height * 0.455, still: bad) }
+        return TVDrawing(size: size, line: 3, color: bad ? Palette.sub : Palette.ink) {
+            if isOff { Text(T("key.power")).font(.system(size: size.height / 3, weight: .semibold)).foregroundStyle(Palette.sub).lineLimit(1).fixedSize() } else {
+                RestMark(height: size.height * 0.455, still: bad)
+            }
+        }
             .frame(maxWidth: .infinity)
             .padding(.top, 24).padding(.bottom, low ? 28 : 44)
             .accessibilityHidden(true)
@@ -68,6 +78,9 @@ struct CheckView: View {
     @ViewBuilder private var buttons: some View {
         if result?.allGood == true {
             MainButton(title: T("check.done")) { nav.home() }
+        } else if isOff && store.turnsOn {
+            // Beispiel-Fernseher: Zapuno schaltet ihn selbst ein.
+            MainButton(title: T("power.on.title")) { store.press(.power); Task { await run() } }
         } else if store.current == nil && result != nil {
             // Nichts zu prüfen: Der nächste Schritt ist ein Fernseher. Ohne einen ist die Suche die Startseite.
             MainButton(title: T("devices.add")) { nav.home() }

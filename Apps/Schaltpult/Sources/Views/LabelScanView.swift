@@ -30,6 +30,8 @@ struct LabelScanView: View {
             LabelResultView(image: scan.images.first, result: scan.output, isDemo: scan.isDemo,
                             onRetake: { if core.gate.canScan { scan.retake() } else { nav.open(.full) } }, onDone: scan.close)
         }
+        // Titel und Satz liegen über dem Kamerabild: Noch größer verdeckten sie das Schild. Gilt weiter als Bedienungshilfen-Schrift.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 

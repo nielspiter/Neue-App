@@ -4,7 +4,7 @@ import Foundation
 /// Nur für automatische Bildschirmfotos in der CI (Apps/Schaltpult/screenshots.txt):
 /// `-seedDemo YES` legt Beispiel-Fernseher an, `-startPage devices,me` öffnet Seiten der Reihe nach,
 /// `-shotState digits|off|pair|muted|two|long|ard|arrow|unlocked|empty|found|none|foundlist|roku|noprice|allow|code|fail|psk|address|ask|bad|open`
-/// zeigt Zustände, die sonst einen echten Fernseher brauchen (auch `louder`, `noallow`, `nokey`, `notv`, `typed`, `more`; ausgeschaltet: `line`, `dot`, `dark`; `demo`: der Beispiel-Fernseher; `launched`: eben eine App geöffnet). Mehrere mit Komma.
+/// zeigt Zustände, die sonst einen echten Fernseher brauchen (auch `louder`, `noallow`, `nokey`, `notv`, `typed`, `more`; ausgeschaltet: `line`, `dot`, `dark`; `asked`: Schloss angetippt; `arrive30`, `arrive70`: das Zeichen wird zum Pult; `demo`: der Beispiel-Fernseher; `launched`: eben eine App geöffnet). Mehrere mit Komma.
 /// `-shotSmall YES` zeigt die Maße des kleinen iPhones, `-shotFrame 320x568` jede andere Größe. Es wird nie etwas gesucht oder gesendet.
 enum ShotArgs {
     #if DEBUG
@@ -30,6 +30,9 @@ enum ShotArgs {
     /// Standbild beim Ausschalten: Linie, Punkt oder das Wort „Aus“.
     static var tube: TVFace.Tube { has("line") ? .line : (has("dot") ? .dot : .word) }
 
+    /// Standbild auf dem Weg vom Zeichen zum Pult.
+    static var arrival: Double? { has("arrive30") ? 0.3 : (has("arrive70") ? 0.7 : nil) }
+
     static let found = FoundTV(host: "192.168.178.49", brand: .lg, name: "LG webOS", model: "")
 
     static func client(for d: TVDevice) -> TVClient { isActive ? DemoClient(device: d, muted: has("muted")) : TVClients.make(for: d) }
@@ -44,7 +47,8 @@ enum ShotArgs {
     static var check: ConnectionCheck? {
         guard isActive else { return nil }
         if has("notv") { return .withoutTV(onWifi: true) }
-        return .evaluate(onWifi: true, sameSubnet: true, reachable: !has("bad"), access: has("noallow") ? .denied : (has("nokey") ? .untested : .ok), ms: 12)
+        let result = ConnectionCheck.evaluate(onWifi: true, sameSubnet: true, reachable: !has("bad"), access: has("noallow") ? .denied : (has("nokey") ? .untested : .ok), ms: 12)
+        return has("dark") ? result.whileOff() : result
     }
 
     @MainActor
@@ -61,6 +65,7 @@ enum ShotArgs {
                 store.add(TVDevice(name: T("devices.shot.bedroom"), brand: .samsung, host: "192.0.2.2", model: "GQ43Q60", year: 2022))
                 store.select(tv.id)
             }
+            if arrival != nil { nav.arrival = tv.id }
             if !has("empty") { d.set("1|ARD,2|ZDF,3|NDR", forKey: Prefs.favouritesKey) }
             d.set(ATVMessage.commonApps.first { $0.name == "Netflix" }?.link, forKey: TVStore.lastAppKey(tv))
         }

@@ -218,7 +218,6 @@
 "common.back" = "Zurück";
 "tafel.back" = "Zurück zum Pult";
 "tafel.back.short" = "Zum Pult";
-"tafel.firstHint" = "Schloss oben 2 s halten, dann Sender wählen";
 "apps.last" = "zuletzt geöffnet";
 "devices.on.now" = "Jetzt ist er an";
 "devices.failed" = "Das hat nicht geklappt";
@@ -283,3 +282,7 @@
 "tv.turnOn" = "Am Fernseher einschalten";
 "tv.moment" = "Einen Moment";
 "q.brand.google" = "z. B. viele Geräte von TCL und Xiaomi";
+"tafel.turnOn" = "Bitte am Fernseher einschalten";
+"tafel.emptyHint" = "Kreis antippen und Sender eintragen";
+"tafel.lock.why" = "Schloss 2 Sekunden halten, um Sender zu ändern";
+"label.tip" = "Das Schild ist hinten am Fernseher; kommen Sie nicht dran, fotografieren Sie die alte Fernbedienung.";

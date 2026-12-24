@@ -28,7 +28,7 @@ enum Palette {
     /// OK, solange der Fernseher aus ist: zu sehen, aber keine Taste.
     static let okOff = dyn(0xDFE2EE, 0x2A2D45)
     static let onOkOff = dyn(0x5B6080, 0xA5A8CC)
-    /// Rand einer Fläche, die nur etwas sagt, und der Dreiklang eines Fernsehers, von dem Zapuno nichts weiß.
+    /// Der Dreiklang eines Fernsehers, von dem Zapuno nichts weiß.
     static let quiet = dyn(0xC9CCDD, 0x3A4060)
     /// Farbtasten, leere Codefelder, gesperrter Knopf.
     static let neutral = dyn(0xF1F3FA, 0x1A1D2E)
@@ -47,6 +47,11 @@ enum Palette {
     /// Stumm: bleibt im Fernseher stehen, solange er es meldet.
     static let mute = dyn(0xFFDB5E, 0xFFD43B)
     static let onMute = dyn(0x12152E, 0x14172E)
+    /// „Ton einschalten“ auf der Tafel: hell und dunkel gleich kräftig.
+    static let sound = dyn(0xFFD95A, 0xFFD95A)
+    static let onSound = dyn(0x12162E, 0x12162E)
+    /// „Bitte am Fernseher einschalten“: ein Satz frei auf dem Grund.
+    static let say = dyn(0x12162E, 0xFFFFFF)
     /// Rahmen des gezeichneten Fernsehers, der antwortet.
     static let tvEdge = dyn(0x151A33, 0xFFFFFF)
     /// Marke im gezeichneten Fernseher (die Scheibe ist `blue`).

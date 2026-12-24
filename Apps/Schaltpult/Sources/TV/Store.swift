@@ -117,7 +117,7 @@ final class TVStore {
 
     /// Was nur für den bisher gewählten Fernseher galt.
     private func forget() {
-        volume = nil; lastError = nil; note = nil; echo = nil; reachable = nil; unpaired = false; owed = 0
+        volume = nil; lastError = nil; note = nil; echo = nil; reachable = nil; unpaired = false; owed = 0; sentMute = false
         offWatch?.cancel(); offWatch = nil
     }
 
@@ -189,6 +189,10 @@ final class TVStore {
     var isLit: Bool { link == .ready && !looksOff }
     /// Stumm, weil der Fernseher es gemeldet hat. Marken ohne Rückmeldung zeigen nur kurz, dass die Taste gesendet wurde.
     var isMuted: Bool { isLit && volume?.muted == true }
+    /// Marken ohne Rückmeldung: Zapuno hat „Stumm“ gesendet, und seither kam keine Taste, die den Ton zurückbringt.
+    private(set) var sentMute = false
+    /// Steht statt „Stumm“ die Taste „Ton einschalten“ da? Was der Fernseher meldet, geht vor.
+    var offersUnmute: Bool { isLit && (volume?.muted ?? sentMute) }
 
     /// Fragt ihn, ob er an ist. Sagt er nichts dazu, gilt „Aus“ nicht länger als behauptet.
     private func askPower(_ d: TVDevice) async {
@@ -361,6 +365,12 @@ final class TVStore {
                 return
             }
             guard d.id == current?.id else { return }
+            switch key {
+            case .mute: sentMute.toggle()
+            // Fast jeder Fernseher schaltet damit auch den Ton wieder ein: „Ton einschalten“ wäre dann falsch.
+            case .volumeUp, .volumeDown, .power: sentMute = false
+            default: break
+            }
             if key == .power {
                 if isOff { volume = nil; watchOff() }
                 if wasOff { announce(T("tv.turnOn")); return }
@@ -370,6 +380,11 @@ final class TVStore {
                 // Er nimmt eine Taste an: Ist er vielleicht wieder an?
                 await askPower(d)
                 guard d.id == current?.id else { return }
+                // Er ist weiter aus: Dann steht im Fernseher auch kein „ARD“, das niemand sieht.
+                if isOff {
+                    if needsTurnOn { announce(T("tv.turnOn")) }
+                    return
+                }
             }
             if let saying {
                 if !saying.isEmpty { show(.text(saying), .channel) }
@@ -428,6 +443,8 @@ final class TVStore {
     func pause() {
         isPaused = true
         owed = 0
+        // Bis zur Rückkehr kann ihn jemand mit der alten Fernbedienung wieder laut gestellt haben.
+        sentMute = false
     }
 
     /// Wieder vorn: Nichts von vorhin wird nachgeholt; ob er noch aus ist, sagt er selbst (`probe`).
@@ -523,7 +540,10 @@ final class TVStore {
         // Eben ausgeschaltet: Was er jetzt noch meldet, gilt gleich nicht mehr.
         guard let d = current, !sentOff else { volume = nil; return }
         let v = try? await client(for: d).volume()
-        if d.id == current?.id && !sentOff { volume = v }
+        if d.id == current?.id && !sentOff {
+            volume = v
+            if let v { sentMute = v.muted }
+        }
     }
 
     /// Führt einen Befehl aus und merkt sich den Fehler (nil = geklappt).
@@ -586,16 +606,31 @@ final class TVStore {
     /// Steht sein Anschluss offen? Nur Tests setzen eine andere Antwort ein.
     @ObservationIgnored var isOpen: (TVDevice) async -> Bool = { await TVFinder.isOpen(host: $0.host, port: $0.brand.probePort, timeout: 1.5) }
 
+    /// Adresse des iPhones im WLAN; nur Tests setzen eine andere Antwort ein.
+    @ObservationIgnored var ownAddress: () -> String? = { LocalNet.wifiAddress() }
+
     /// Sucht einen stummen Fernseher unter neuer Adresse, höchstens einmal je Minute (die Suche fragt das ganze WLAN ab).
+    /// `asked`: Jemand hat auf „Prüfen“ gedrückt. Dann sucht es immer, oder wartet auf die Suche, die schon läuft.
+    /// Ohne WLAN gibt es nichts zu suchen, und die Minute ist nicht verbraucht.
     @discardableResult
-    func lookAgain(_ d: TVDevice, now: Date = Date()) async -> Bool {
-        guard d.brand != .demo, now.timeIntervalSince(searchedAt[d.id] ?? .distantPast) >= 60 else { return false }
+    func lookAgain(_ d: TVDevice, now: Date = Date(), asked: Bool = false) async -> Bool {
+        guard d.brand != .demo, ownAddress() != nil else { return false }
+        if let running = searches[d.id] {
+            guard asked else { return false }
+            return await running.value
+        }
+        guard asked || now.timeIntervalSince(searchedAt[d.id] ?? .distantPast) >= 60 else { return false }
         searchedAt[d.id] = now
-        guard await findAgain(d) else { return false }
+        let search = Task { await findAgain(d) }
+        searches[d.id] = search
+        let found = await search.value
+        searches[d.id] = nil
+        guard found else { return false }
         if d.id == current?.id { reachable = true }
         return true
     }
     @ObservationIgnored private var searchedAt: [UUID: Date] = [:]
+    @ObservationIgnored private var searches: [UUID: Task<Bool, Never>] = [:]
     /// Suche im WLAN; nur Tests setzen eine andere ein.
     @ObservationIgnored var search: (TVBrand) async -> [FoundTV] = { await TVFinder.scan(only: $0) }
 
@@ -668,12 +703,15 @@ final class TVStore {
     /// Verbindungs-Prüfung für den aktuellen Fernseher.
     func check() async -> ConnectionCheck {
         if let shot = ShotArgs.check { return shot }
-        let own = LocalNet.wifiAddress()
+        let own = ownAddress()
         guard var d = current else { return .withoutTV(onWifi: own != nil) }
-        if d.brand == .demo { return ConnectionCheck.evaluate(onWifi: true, sameSubnet: true, reachable: true, access: .ok, ms: 12) }
+        if d.brand == .demo {
+            let good = ConnectionCheck.evaluate(onWifi: true, sameSubnet: true, reachable: true, access: .ok, ms: 12)
+            return power(of: d).isOff ? good.whileOff() : good
+        }
         var start = Date(), open = await isOpen(d)
         // Vielleicht hat ihm der Router nur eine neue Adresse gegeben: einmal nachsehen, dann dort noch einmal fragen.
-        if !open, await lookAgain(d), let moved = devices.first(where: { $0.id == d.id }) {
+        if !open, await lookAgain(d, asked: true), let moved = devices.first(where: { $0.id == d.id }) {
             d = moved
             start = Date()
             open = await isOpen(d)
@@ -687,7 +725,11 @@ final class TVStore {
             if answer == .ok { unpaired = false } else if answer == .unpaired { unpaired = true }
             if link != .ready { hear(d, isOn: nil, version: power(of: d).version) }
         }
-        return ConnectionCheck.evaluate(onWifi: own != nil, sameSubnet: same, reachable: open, access: answer, ms: open ? ms : nil)
+        let result = ConnectionCheck.evaluate(onWifi: own != nil, sameSubnet: same, reachable: open, access: answer, ms: open ? ms : nil)
+        // LG und Philips antworten auch ausgeschaltet. Nur sie werden gefragt (`askPower`), die anderen Marken kostet das keine Zeit.
+        guard answer == .ok || answer == .untested else { return result }
+        await askPower(d)
+        return power(of: d).isOff ? result.whileOff() : result
     }
 
     /// Fragt den Fernseher wirklich, ob er Befehle annimmt. Schweigt er nur, ist das kein Grund zum Koppeln.

@@ -94,8 +94,8 @@ enum AppRecipe {
     static var labelScan: ScanFlowConfig {
         ScanFlowConfig(
             title: T("label.title"),
-            // Ein Schild sagt alles: Der Titel der Kamera ist die Anleitung, weitere Tipps lägen über dem Bild.
-            tips: [],
+            // Genau ein Satz: wo das Schild ist und was hilft, wenn der Fernseher an der Wand hängt.
+            tips: [T("label.tip")],
             analyzingSteps: [T("label.step1"), T("label.step2"), T("label.step3")],
             capturePrivacyLine: T("label.privacy")
         )

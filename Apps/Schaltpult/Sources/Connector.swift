@@ -162,6 +162,7 @@ final class Connector {
             return
         }
         guard !Task.isCancelled else { return }
+        if !store.devices.contains(where: { $0.id == device.id }) { nav.arrival = device.id }
         store.add(device)
         finish()
     }

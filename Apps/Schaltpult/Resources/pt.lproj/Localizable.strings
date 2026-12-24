@@ -218,7 +218,6 @@
 "common.back" = "Voltar";
 "tafel.back" = "Voltar ao comando";
 "tafel.back.short" = "Comando";
-"tafel.firstHint" = "Mantenha o cadeado em cima 2 s e escolha canais";
 "apps.last" = "última aberta";
 "devices.on.now" = "Já está ligado";
 "devices.failed" = "Não funcionou";
@@ -283,3 +282,7 @@
 "tv.turnOn" = "Ligue-o no televisor";
 "tv.moment" = "Um momento";
 "q.brand.google" = "p. ex. muitos TCL e Xiaomi";
+"tafel.turnOn" = "Por favor, ligue-o no televisor";
+"tafel.emptyHint" = "Toque num círculo para adicionar um canal";
+"tafel.lock.why" = "Mantenha o cadeado 2 segundos para alterar os seus canais";
+"label.tip" = "A etiqueta está na parte de trás do televisor; se não lhe chegar, fotografe o comando antigo.";

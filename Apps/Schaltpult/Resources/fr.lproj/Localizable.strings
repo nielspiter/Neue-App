@@ -218,7 +218,6 @@
 "common.back" = "Retour";
 "tafel.back" = "Retour à la télécommande";
 "tafel.back.short" = "Télécommande";
-"tafel.firstHint" = "Maintenez le cadenas en haut 2 s, puis choisissez les chaînes";
 "apps.last" = "dernière ouverte";
 "devices.on.now" = "Il est allumé";
 "devices.failed" = "Cela n’a pas fonctionné";
@@ -283,3 +282,7 @@
 "tv.turnOn" = "Allumez-le sur le téléviseur";
 "tv.moment" = "Un instant";
 "q.brand.google" = "p. ex. beaucoup de TCL et de Xiaomi";
+"tafel.turnOn" = "Veuillez l’allumer sur le téléviseur";
+"tafel.emptyHint" = "Touchez un cercle pour ajouter une chaîne";
+"tafel.lock.why" = "Maintenez le cadenas 2 secondes pour modifier vos chaînes";
+"label.tip" = "L’étiquette est au dos du téléviseur ; si elle est inaccessible, photographiez l’ancienne télécommande.";

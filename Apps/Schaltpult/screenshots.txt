@@ -21,6 +21,8 @@
 13a-tastatur-ausgeschaltet -shotStage 2 -seedDemo YES -startPage keyboard -shotState dark
 14-ich -shotStage 2 -seedDemo YES -startPage devices,me
 20-pult-ruhe -shotStage 2 -seedDemo YES
+20a-ankunft-30 -shotStage 2 -seedDemo YES -shotState arrive30
+20b-ankunft-70 -shotStage 2 -seedDemo YES -shotState arrive70
 21-pult-stumm -shotStage 2 -seedDemo YES -shotState muted
 21a-tafel-stumm -shotStage 2 -seedDemo YES -startPage tafel -shotState muted
 22a-pult-ausgehen-linie -shotStage 2 -seedDemo YES -shotState line
@@ -33,7 +35,9 @@
 22h-beispiel-tafel-ausgeschaltet -shotStage 2 -seedDemo YES -startPage tafel -shotState demo,dark
 23-pult-koppeln -shotStage 2 -seedDemo YES -shotState pair
 24-tafel-aus -shotStage 2 -seedDemo YES -startPage tafel -shotState off
+24a-tafel-koppeln -shotStage 2 -seedDemo YES -startPage tafel -shotState pair
 25-suche-gefunden -shotStage 2 -shotState found
+25a-suche-gefunden-sucht-weiter -shotStage 2 -shotState found,more
 26-suche-nichts -shotStage 2 -shotState none
 27-geraete-gefunden -shotStage 2 -seedDemo YES -startPage devices -shotState foundlist
 27a-geraete-sucht-weiter -shotStage 2 -seedDemo YES -startPage devices -shotState foundlist,more
@@ -42,14 +46,18 @@
 29-marke -shotStage 0 -shotQuestion 1
 30-zustimmung -shotStage 2 -seedDemo YES -startPage label -shotConsent YES
 30a-kamera -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES
+30b-kamera-gross -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30c-kamera-320 -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotFrame 320x568
 31-typenschild-ergebnis-offen -shotStage 2 -seedDemo YES -startPage label -shotScan YES -shotState open
 32-pruefung-gut -shotStage 2 -seedDemo YES -startPage check
+32a-pruefung-ausgeschaltet -shotStage 2 -seedDemo YES -startPage check -shotState dark
 33-pult-ziffern -shotStage 2 -seedDemo YES -shotState digits
 34-pult-zweizeilig -shotStage 2 -seedDemo YES -shotState long
 35-pult-pfeil -shotStage 2 -seedDemo YES -shotState arrow
 35a-pult-lauter -shotStage 2 -seedDemo YES -shotState louder
 36-tafel-leer -shotStage 2 -seedDemo YES -startPage tafel -shotState empty
-37-tafel-offen -shotStage 2 -seedDemo YES -startPage tafel -shotState empty,unlocked
+36a-tafel-schloss-angetippt -shotStage 2 -seedDemo YES -startPage tafel -shotState asked
+37-tafel-offen -shotStage 2 -seedDemo YES -startPage tafel -shotState unlocked
 38-neue-adresse -shotStage 2 -seedDemo YES -shotState ask
 39-koppeln-gescheitert -shotStage 2 -seedDemo YES -shotState fail
 40-schluessel-sony -shotStage 2 -seedDemo YES -shotState psk
@@ -67,6 +75,7 @@
 50b-gross-tafel-ausgeschaltet -shotStage 2 -seedDemo YES -startPage tafel -shotState dark -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 51-gross-ziffern -shotStage 2 -seedDemo YES -shotState digits -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 52-gross-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+52a-gross-tafel-stumm -shotStage 2 -seedDemo YES -startPage tafel -shotState muted -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 53-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 54-gross-apps -shotStage 2 -seedDemo YES -startPage apps -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 55-gross-geraete -shotStage 2 -seedDemo YES -startPage devices -shotState two -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -83,6 +92,8 @@
 64-klein-ziffern -shotStage 2 -seedDemo YES -shotState digits -shotSmall YES
 65-klein-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard -shotSmall YES
 66-klein-tafel-aus -shotStage 2 -seedDemo YES -startPage tafel -shotState off -shotSmall YES
+66a-klein-tafel-stumm -shotStage 2 -seedDemo YES -startPage tafel -shotState muted -shotSmall YES
+66b-klein-tafel-leer -shotStage 2 -seedDemo YES -startPage tafel -shotState empty -shotSmall YES
 67-klein-suche-nichts -shotStage 2 -shotState none -shotSmall YES
 68-klein-tastatur -shotStage 2 -seedDemo YES -startPage keyboard -shotSmall YES
 68a-klein-apps -shotStage 2 -seedDemo YES -startPage apps -shotSmall YES
@@ -102,6 +113,7 @@
 73-bezahlseite-pl -shotStage 2 -seedDemo YES -startPage full -AppleLanguages (pl) -AppleLocale pl_PL
 74-pult-fr -shotStage 2 -seedDemo YES -shotState muted -AppleLanguages (fr) -AppleLocale fr_FR
 75-tafel-fr -shotStage 2 -seedDemo YES -startPage tafel -AppleLanguages (fr) -AppleLocale fr_FR
+75a-tafel-fr-stumm -shotStage 2 -seedDemo YES -startPage tafel -shotState muted -AppleLanguages (fr) -AppleLocale fr_FR
 76-tastatur-fr -shotStage 2 -seedDemo YES -startPage keyboard -AppleLanguages (fr) -AppleLocale fr_FR
 77-bezahlseite-fr -shotStage 2 -seedDemo YES -startPage full -AppleLanguages (fr) -AppleLocale fr_FR
 78-pult-nl -shotStage 2 -seedDemo YES -AppleLanguages (nl) -AppleLocale nl_NL
@@ -110,6 +122,7 @@
 # Anzeigezoom „Größerer Text“ auf iPhone SE (320 × 568) und mini (320 × 693)
 81-320-pult -shotStage 2 -seedDemo YES -shotState ard -shotFrame 320x568
 81a-320-pult-gross -shotStage 2 -seedDemo YES -shotState ard -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+81b-320-ankunft-30 -shotStage 2 -seedDemo YES -shotState arrive30 -shotFrame 320x568
 82-320-pult-aus -shotStage 2 -seedDemo YES -shotState off -shotFrame 320x568
 82a-320-ziffern-gross -shotStage 2 -seedDemo YES -shotState digits -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 82b-320-ausgeschaltet -shotStage 2 -seedDemo YES -shotState dark -shotFrame 320x568
@@ -122,6 +135,8 @@
 82g-320-tafel-ausgeschaltet-gross -shotStage 2 -seedDemo YES -startPage tafel -shotState dark -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 83-320-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard -shotFrame 320x568
 83a-320-tafel-gross -shotStage 2 -seedDemo YES -startPage tafel -shotState ard -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+83b-320-tafel-stumm -shotStage 2 -seedDemo YES -startPage tafel -shotState muted -shotFrame 320x568
+83c-320-tafel-schloss-angetippt -shotStage 2 -seedDemo YES -startPage tafel -shotState asked -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 84-320-tafel-aus-gross -shotStage 2 -seedDemo YES -startPage tafel -shotState off -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 85-320-suche -shotStage 2 -shotFrame 320x568
 85a-320-suche-gross -shotStage 2 -shotState found -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -135,12 +150,17 @@ dark
 90-dunkel-pult -shotStage 2 -seedDemo YES -shotState ard
 91-dunkel-ziffern -shotStage 2 -seedDemo YES -shotState digits
 92-dunkel-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard
+92a-dunkel-tafel-stumm -shotStage 2 -seedDemo YES -startPage tafel -shotState muted
+92b-dunkel-tafel-ohne-verbindung -shotStage 2 -seedDemo YES -startPage tafel -shotState off
+92c-dunkel-tafel-leer -shotStage 2 -seedDemo YES -startPage tafel -shotState empty
+92d-dunkel-ankunft-30 -shotStage 2 -seedDemo YES -shotState arrive30
 90a-dunkel-stumm -shotStage 2 -seedDemo YES -shotState muted
 90b-dunkel-lauter -shotStage 2 -seedDemo YES -shotState louder
 90c-dunkel-pfeil -shotStage 2 -seedDemo YES -shotState arrow
 93-dunkel-aus -shotStage 2 -seedDemo YES -shotState off
 93a-dunkel-ausgeschaltet -shotStage 2 -seedDemo YES -shotState dark
 93d-dunkel-tafel-ausgeschaltet -shotStage 2 -seedDemo YES -startPage tafel -shotState dark
+93e-dunkel-beispiel-tafel-ausgeschaltet -shotStage 2 -seedDemo YES -startPage tafel -shotState demo,dark
 93c-dunkel-beispiel-ausgeschaltet -shotStage 2 -seedDemo YES -shotState demo,dark
 93b-dunkel-tastatur -shotStage 2 -seedDemo YES -startPage keyboard
 94-dunkel-suche -shotStage 2

@@ -78,10 +78,10 @@ struct SearchView: View {
             VStack(spacing: 0) { OtherWays(symbols: true, height: tight ? 48 : 56) }.padding(.top, large || tight ? 12 : (low ? 24 : 36))
         case .found:
             picture(tv, still: false, below: below)
-            headline(T("devices.found"), connector.keepsLooking ? T("devices.on.sub") : nil, Palette.sub, tight)
+            headline(T("devices.found"), nil, Palette.sub, tight)
             VStack(spacing: 0) {
                 FoundList()
-                RowButton(symbol: "arrow.clockwise", title: T("devices.search.again")) { connector.search() }
+                SearchAgainRow(symbol: "arrow.clockwise") { connector.search() }
                 // Vielleicht ist es nur der Fernseher von nebenan.
                 OtherWays(symbols: true)
             }
@@ -169,6 +169,30 @@ struct FoundList: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
         }
+    }
+}
+
+/// Unter den Treffern, eine einzige Zeile: Solange noch gesucht wird, steht das da; danach an derselben Stelle „Nochmal suchen“.
+struct SearchAgainRow: View {
+    @Environment(Connector.self) private var connector
+    var symbol: String?
+    let action: () -> Void
+
+    var body: some View {
+        let looking = connector.keepsLooking
+        // Beide liegen immer übereinander: So bleibt die Zeile gleich hoch, auch wenn ein Satz bei großer Schrift umbricht.
+        ZStack(alignment: .leading) {
+            RowButton(symbol: symbol, title: T("devices.search.again"), height: 58, line: false, action: action)
+                .opacity(looking ? 0 : 1).disabled(looking).accessibilityHidden(looking)
+            HStack(spacing: 14) {
+                ProgressView().frame(width: 26).accessibilityHidden(true)
+                Text(T("devices.on.sub")).font(StyleFont.text(17, .medium)).foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.vertical, 8).frame(minHeight: 58)
+            .opacity(looking ? 1 : 0).allowsHitTesting(false).accessibilityHidden(!looking)
+        }
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
     }
 }
 

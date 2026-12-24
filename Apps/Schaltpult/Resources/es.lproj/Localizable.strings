@@ -218,7 +218,6 @@
 "common.back" = "Atrás";
 "tafel.back" = "Volver al mando";
 "tafel.back.short" = "Al mando";
-"tafel.firstHint" = "Mantenga el candado de arriba 2 s y elija canales";
 "apps.last" = "última abierta";
 "devices.on.now" = "Ya está encendido";
 "devices.failed" = "No ha funcionado";
@@ -283,3 +282,7 @@
 "tv.turnOn" = "Enciéndalo en el televisor";
 "tv.moment" = "Un momento";
 "q.brand.google" = "p. ej., muchos TCL y Xiaomi";
+"tafel.turnOn" = "Por favor, enciéndalo en el televisor";
+"tafel.emptyHint" = "Toque un círculo para añadir un canal";
+"tafel.lock.why" = "Mantenga el candado 2 segundos para editar sus canales";
+"label.tip" = "La etiqueta está detrás del televisor; si no llega a ella, fotografíe el mando antiguo.";

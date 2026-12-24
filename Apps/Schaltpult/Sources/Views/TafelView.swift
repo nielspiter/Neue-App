@@ -1,15 +1,16 @@
 import SwiftUI
 
 /// Tafel („Große Tasten“): wenige riesige Tasten für Eltern, Großeltern oder Kinder, in denselben Farben wie das Pult.
-/// Das Schloss schützt nur die Lieblingssender: 2 s halten entsperrt das Ändern, Tippen sperrt wieder.
+/// Das Schloss schützt nur die Lieblingssender: 2 s halten entsperrt das Ändern, Tippen sperrt wieder. Ist noch keiner eingetragen,
+/// gibt es nichts zu schützen: Das Schloss fehlt, und die leeren Kreise sind Tasten.
 struct TafelView: View {
     @Environment(TVStore.self) private var store
     @Environment(\.dynamicTypeSize) private var size
     @Environment(\.accessibilityReduceMotion) private var still
     @AppStorage(Prefs.favouritesKey) private var favouritesRaw = ""
     @State private var unlocked = ShotArgs.has("unlocked")
-    /// Gesperrt angetippt oder gerade festgehalten: 2 s lang steht da, wie es geht.
-    @State private var askedHow = false
+    /// Gesperrt angetippt: 4 s lang steht da, wie es geht.
+    @State private var askedHow = ShotArgs.has("asked")
     @State private var editing: Int?
     @State private var draft = ""
     @State private var draftName = ""
@@ -37,18 +38,19 @@ struct TafelView: View {
         }
     }
 
+    private var isEmpty: Bool { hasFavourites && favourites.allSatisfy(\.isEmpty) }
+    /// Tippen auf einen Lieblingssender ändert ihn, statt umzuschalten.
+    private var isOpen: Bool { unlocked || isEmpty }
+
     private func canvas(_ layout: TafelLayout) -> some View {
-        let isEmpty = hasFavourites && favourites.allSatisfy(\.isEmpty)
-        return ZStack {
+        ZStack {
             TafelHead(layout: layout, unlocked: $unlocked, askedHow: $askedHow, isEmpty: isEmpty)
             TafelKeys(layout: layout)
             ForEach(layout.circles.indices, id: \.self) { i in
-                // Ein einzelnes leeres Feld bleibt gesperrt unsichtbar; sind alle leer, zeigen drei gestrichelte Kreise, was hierhin gehört.
-                if !favourites[i].isEmpty || unlocked || isEmpty {
-                    FavouriteKey(favourite: favourites[i], side: layout.circles[i].width, large: layout.large, small: layout.small, unlocked: unlocked) {
-                        if unlocked {
-                            draft = favourites[i].number; draftName = favourites[i].name; editing = i
-                        } else { TafelLock.explain($askedHow) }
+                // Ein einzelnes leeres Feld bleibt gesperrt unsichtbar.
+                if !favourites[i].isEmpty || isOpen {
+                    FavouriteKey(favourite: favourites[i], side: layout.circles[i].width, large: layout.large, small: layout.small, unlocked: isOpen) {
+                        draft = favourites[i].number; draftName = favourites[i].name; editing = i
                     }
                     .position(x: layout.circles[i].midX, y: layout.circles[i].midY)
                 }
@@ -63,6 +65,8 @@ struct TafelView: View {
         guard let i = editing else { return }
         var list = favourites
         list[i] = Favourite(name: draftName, number: draft)
+        // Nach dem ersten bleiben auch die anderen beiden offen, bis jemand sperrt oder die Tafel verlässt.
+        if !list.allSatisfy(\.isEmpty) { unlocked = true }
         favouritesRaw = Favourite.raw(list)
         editing = nil
     }
@@ -82,13 +86,14 @@ private struct TafelHead: View {
     private var symbolOnly: Bool {
         layout.small && TafelLock.words.contains { Fit.width($0, lockSize * 0.8) > lockWidth - 30 }
     }
-    private var hasLock: Bool { !layout.circles.isEmpty }
+    private var hasLock: Bool { !layout.circles.isEmpty && !isEmpty }
+    private var offersSound: Bool { store.offersUnmute && !askedHow }
 
     private var hint: String? {
+        if isEmpty { return T("tafel.emptyHint") }
         guard hasLock else { return nil }
         if unlocked { return T("tafel.unlocked") }
-        if isEmpty { return T("tafel.firstHint") }
-        return symbolOnly && askedHow ? T("tafel.lock.how") : nil
+        return askedHow ? T("tafel.lock.why") : nil
     }
 
     var body: some View {
@@ -103,7 +108,7 @@ private struct TafelHead: View {
             under.frame(width: band.width, height: band.height).position(x: band.midX, y: band.midY)
         } else {
             let x = layout.tv.maxX + 20, w = layout.width - 24 - x
-            StageSide(hint: hint, saysTurnOn: false).frame(width: w, height: layout.tv.height, alignment: .leading)
+            StageSide(hint: hint, offersSound: offersSound, saysTurnOn: false).frame(width: w, height: layout.tv.height, alignment: .leading)
                 .position(x: x + w / 2, y: layout.tv.midY)
         }
     }
@@ -121,7 +126,7 @@ private struct TafelHead: View {
     }
 
     @ViewBuilder private var under: some View {
-        if store.link != .ready { StageSide(centered: true) } else if let hint {
+        if store.link != .ready || offersSound { StageSide(offersSound: offersSound, centered: true) } else if let hint {
             Text(hint).font(.system(size: layout.large ? 17 : 15, weight: .medium)).foregroundStyle(Palette.sub)
                 .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
         }
@@ -141,7 +146,7 @@ private struct TafelLock: View {
 
     static func explain(_ asked: Binding<Bool>) {
         asked.wrappedValue = true
-        Task { @MainActor in try? await Task.sleep(for: .seconds(2)); asked.wrappedValue = false }
+        Task { @MainActor in try? await Task.sleep(for: .seconds(4)); asked.wrappedValue = false }
     }
 
     var body: some View {
@@ -216,7 +221,8 @@ private struct TafelKeys: View {
     }
 }
 
-/// „Am Fernseher einschalten“, so groß wie die Taste, die hier sonst steht: ein Rand ohne Fläche, nicht zum Tippen.
+/// „Bitte am Fernseher einschalten“, mitten auf dem Platz der Taste, die hier sonst steht. Ohne Rand und Fläche: Was wie eine Taste
+/// aussieht, muss eine sein.
 struct TurnOnBox: View {
     let size: CGSize
     let large: Bool
@@ -229,11 +235,11 @@ struct TurnOnBox: View {
     }
 
     var body: some View {
-        let text = T("tv.turnOn"), look = Self.fit(text, in: size, large: large)
-        Text(look.lines.joined(separator: "\n")).font(.system(size: look.size, weight: .semibold)).foregroundStyle(Palette.ink)
+        let text = T("tafel.turnOn"), look = Self.fit(text, in: size, large: large)
+        Text(look.lines.joined(separator: "\n")).font(.system(size: look.size, weight: .semibold)).foregroundStyle(Palette.say)
             .multilineTextAlignment(.center).lineLimit(look.lines.count)
             .frame(width: size.width, height: size.height)
-            .overlay(Capsule().strokeBorder(Palette.quiet, lineWidth: 1))
+            .allowsHitTesting(false)
             .accessibilityLabel(text)
     }
 }
@@ -297,6 +303,7 @@ private struct FavouriteKey: View {
     let side: CGFloat
     let large: Bool
     let small: Bool
+    /// Tippen ändert den Sender, statt umzuschalten.
     let unlocked: Bool
     let onEdit: () -> Void
 
@@ -309,7 +316,6 @@ private struct FavouriteKey: View {
         }
         .buttonStyle(PressShrink())
         .accessibilityLabel(favourite.isEmpty ? T("tafel.choose") : [favourite.name, favourite.number].filter { !$0.isEmpty }.joined(separator: ", "))
-        .accessibilityHint(favourite.isEmpty && !unlocked ? T("tafel.firstHint") : "")
     }
 
     private var spokenName: String { favourite.name.isEmpty ? favourite.number : favourite.name }

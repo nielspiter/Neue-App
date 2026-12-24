@@ -12,6 +12,7 @@ struct PultView: View {
             let screen = CGSize(width: geo.size.width, height: geo.size.height + inset.top + inset.bottom)
             let layout = PultLayout(size: screen, safeTop: inset.top, large: size.isAccessibilitySize)
             PultCanvas(layout: layout, digits: $digits)
+                .modifier(Arrival(layout: layout))
                 .frame(width: layout.width, height: layout.height)
                 .frame(width: geo.size.width)
                 .offset(y: -inset.top)
@@ -170,14 +171,14 @@ private struct PultMiddle: View {
     }
 }
 
-/// Stumm. „Ton einschalten“ steht dort nur, wenn der Fernseher selbst „stumm“ gemeldet hat.
+/// Stumm. „Ton einschalten“ steht dort nur, wenn der Fernseher „stumm“ gemeldet hat oder, wo er nichts meldet, Zapuno es gesendet hat.
 struct MuteKey: View {
     @Environment(TVStore.self) private var store
     let size: CGSize
     let large: Bool
 
     var body: some View {
-        let muted = store.isMuted
+        let muted = store.offersUnmute
         let word = T(muted ? "key.unmute" : "key.mute"), symbol = muted ? "speaker.wave.2" : "speaker.slash"
         Button { store.press(.mute) } label: {
             Group { if muted { unmute(word) } else { mute(word) } }
@@ -188,7 +189,7 @@ struct MuteKey: View {
         }
         .buttonStyle(PressShrink())
         .accessibilityLabel(T("key.mute"))
-        .accessibilityValue(store.volume.map { T($0.muted ? "a11y.on" : "a11y.off") } ?? "")
+        .accessibilityValue(store.volume.map { T($0.muted ? "a11y.on" : "a11y.off") } ?? (muted ? T("a11y.on") : ""))
         .accessibilityAddTraits(.isToggle)
         .accessibilityShowsLargeContentViewer { Label(word, systemImage: symbol) }
     }
