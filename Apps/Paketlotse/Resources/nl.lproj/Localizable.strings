@@ -264,3 +264,10 @@
 "me.plan.over" = "Nieuwe zendingen toevoegen kan weer zodra er minder dan %d actief zijn.";
 "pickup.empty.none" = "Ligt er een pakket klaar? Voeg het toe en vul de code in.";
 "add.notFound" = "Geen trackingnummer gevonden.";
+"undo.join" = " ";
+"start.expand" = "Alles tonen";
+"start.collapse" = "Inklappen";
+"start.openShipment" = "Zending bekijken";
+"returns.amount.invalid" = "De app kan dit bedrag niet lezen. Schrijf het zo: %@";
+"sheet.local.4" = "Maak je een reservekopie van je iPhone met iCloud of een computer, dan staan de gegevens ook in die reservekopie.";
+"pickup.address.short" = "Adres";

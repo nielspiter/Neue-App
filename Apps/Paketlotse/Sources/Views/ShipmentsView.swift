@@ -8,6 +8,7 @@ struct ShipmentsView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.dynamicTypeSize) private var stufe
     @Environment(\.accessibilityReduceMotion) private var ruhig
+    @Environment(\.openURL) private var openURL
     @Query(sort: \Shipment.createdAt, order: .reverse) private var shipments: [Shipment]
     @Query private var returns: [ReturnCase]
     @State private var heuteOffen = false
@@ -83,16 +84,32 @@ struct ShipmentsView: View {
                 }
             }
             if !gross, !s.codeText.isEmpty || s.pickupDeadline != nil { codeUndFrist(s) }
-        case .ausnahme(let s):
-            kopfKnopf(s) {
-                KopfTitel(bilder: [s], titel: s.displayTitle) {
-                    ZusatzText(vorn: s.hasName ? s.carrier.displayName : "", zusatz: s.zusatz(now: nav.heute)).schrift(.unterzeile)
-                }
-            }
+        case .ausnahme(let s): ausnahme(s, s.problemSchritt(now: nav.heute))
         case .offen(let n):
             KopfTitel(titel: n == 1 ? T("start.open.one") : T("start.open.many", n)) { EmptyView() }.accessibilityAddTraits(.isHeader)
         case .leer:
             EmptyView()
+        }
+    }
+
+    /// Überfällig oder gescheitert: Der Knopf darunter sagt, was zu tun ist, dann braucht es den Hinweis „Stand prüfen“ nicht.
+    @ViewBuilder
+    private func ausnahme(_ s: Shipment, _ schritt: ProblemSchritt?) -> some View {
+        let alles = s.zusatz(now: nav.heute)
+        let zusatz = schritt == nil ? alles : Zusatz(wort: alles.wort, ton: alles.ton)
+        kopfKnopf(s) {
+            KopfTitel(bilder: [s], titel: s.displayTitle) {
+                ZusatzText(vorn: s.hasName ? s.carrier.displayName : "", zusatz: zusatz).schrift(.unterzeile)
+            }
+        }
+        if let schritt {
+            Button(schritt.titel) {
+                if let seite = schritt.seite { openURL(seite) } else { nav.path.append(.sendung(s.uuid)) }
+            }
+            .buttonStyle(KnopfStil())
+            .accessibilityHint(schritt.seite == nil ? "" : T("detail.open.footer", s.carrier.displayName))
+            .accessibilityIdentifier("startProblem")
+            .padding(.top, 20)
         }
     }
 
@@ -133,14 +150,11 @@ struct ShipmentsView: View {
                 KopfTitel(bilder: heuteOffen ? [] : liste, titel: T("start.today.many", liste.count), raum: ruhig ? nil : raum,
                           pfeil: gross ? nil : heuteOffen ? "chevron.up" : "chevron.down") {
                     if heuteOffen {
-                        // Bei sehr großer Schrift ist die Zeile mit dem Titel schon voll: Der Pfeil steht darunter.
-                        if gross {
-                            Image(systemName: "chevron.up").font(.system(size: 24, weight: .medium)).foregroundStyle(Palette.neben)
-                                .frame(minHeight: 32).accessibilityHidden(true)
-                        }
+                        if gross { klappWort("start.collapse") }
                     } else {
                         Text(liste.map(\.displayTitle).joined(separator: ", ")).schrift(.unterzeile).foregroundStyle(Palette.neben)
                             .lineLimit(gross ? nil : 2)
+                        if gross { klappWort("start.expand") }
                     }
                 }
             }
@@ -157,6 +171,11 @@ struct ShipmentsView: View {
                 .padding(.top, 8)
             }
         }
+    }
+
+    /// Bei sehr großer Schrift ist die Zeile mit dem Titel schon voll, ein Pfeil stünde allein darunter: Dort steht es in Worten.
+    private func klappWort(_ key: String) -> some View {
+        Text(T(key)).schrift(.neben).underline().foregroundStyle(Palette.neben).frame(minHeight: 44, alignment: .leading).accessibilityHidden(true)
     }
 
     private func klappen() {
@@ -180,13 +199,16 @@ struct ShipmentsView: View {
     // MARK: Liste
 
     private func liste(_ i: StartInhalt) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        // Unter dem Knopf im Kopf rückt die Liste etwas näher: Mit dem Rand der ersten Zeile sind es 28.
+        var mitKnopf = false
+        if case .ausnahme(let s) = i.kopf { mitKnopf = s.problemSchritt(now: nav.heute) != nil }
+        return VStack(alignment: .leading, spacing: 0) {
             if let s = i.abholung { zeile(s, .startAbholung) }
             if i.weitereAbholungen > 0 { weitere(i.weitereAbholungen) }
             ForEach(i.ausnahmen) { zeile($0) }
             ForEach(i.unterwegs) { zeile($0) }
         }
-        .padding(.top, 20)
+        .padding(.top, mitKnopf ? 16 : 20)
     }
 
     private func zeile(_ s: Shipment, _ art: SendungsZeile.Art = .start, raum: Namespace.ID? = nil) -> some View {
@@ -228,7 +250,7 @@ struct ShipmentsView: View {
 
     private var leerseite: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !gross { PaketBild(form: PaketForm(.breit), art: .leer, breite: 168).padding(.bottom, 24) }
+            if !gross { LeerBild(form: PaketForm(.breit)) }
             Getrennt(T("head.none")).foregroundStyle(Palette.text).accessibilityAddTraits(.isHeader)
             Text(T("empty.text")).schrift(.unterzeile).foregroundStyle(Palette.neben).padding(.top, 8)
             Button(T("add.title")) { nav.anlegen(shipments: shipments, returns: returns, plus: core.purchases.hasAccess) }
@@ -289,7 +311,18 @@ struct KopfTitel<Darunter: View>: View {
     }
 }
 
-/// Ein großes Paket oder bis zu drei nebeneinander, unten bündig in einem Feld von 96 Höhe. Entfällt auf niedrigen Bildschirmen, bei sehr großer Schrift und nach der Ankunft.
+/// Gestrichelter Karton über „Nichts unterwegs“, „Nichts abzuholen“ und „Keine Retoure offen“: überall gleich hoch, mit gleichem Abstand.
+struct LeerBild: View {
+    let form: PaketForm
+    var art = PaketBild.Art.leer
+    var etikett = false
+
+    var body: some View {
+        PaketBild(form: form, art: art, etikett: etikett, breite: 168, hoehe: 96).padding(.bottom, 28)
+    }
+}
+
+/// Ein großes Paket oder bis zu drei nebeneinander, unten bündig, eines allein 96 hoch. Entfällt auf niedrigen Bildschirmen, bei sehr großer Schrift und nach der Ankunft.
 struct KopfBild: View {
     let sendungen: [Shipment]
     var raum: Namespace.ID? = nil
@@ -314,7 +347,8 @@ struct KopfBild: View {
                         .accessibilityHidden(true)
                 }
             }
-            .frame(height: 96, alignment: .bottomLeading)
+            // Mehrere sind kleiner gezeichnet: Dann ist auch das Feld niedriger, sonst klaffte darüber eine Lücke.
+            .frame(height: reihe.hoehe, alignment: .bottomLeading)
             // Kommt eins an, rücken die übrigen nach; mit „Bewegung reduzieren“ ohne Bewegung.
             .transaction { if ruhig { $0.animation = nil } }
             .padding(.top, 8).padding(.bottom, 16)

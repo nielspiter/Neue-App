@@ -25,7 +25,8 @@ struct PickupView: View {
         let alle = Ledger.abholfolge(shipments.filter(\.needsPickup), now: nav.heute)
         let oben = alle.first { $0.uuid == nav.pickupID } ?? alle.first
         NavigationStack(path: $nav.pickupPath) {
-            TabSeite(oben: oben?.uuid) {
+            // Ist nichts unterwegs, steht auf der Seite schon der Knopf zum Hinzufügen: Das Plus wäre derselbe Weg noch einmal.
+            TabSeite(mitPlus: shipments.contains(where: \.isOpen), oben: oben?.uuid) {
                 if let s = oben {
                     kopf(s)
                         .offset(x: weg && !ruhig ? -40 : 0)
@@ -70,6 +71,7 @@ struct PickupView: View {
         let unterwegs = shipments.contains(where: \.isOpen)
         let leer = Ledger.abholLeer(unterwegs: unterwegs)
         return VStack(alignment: .leading, spacing: 0) {
+            if !gross { LeerBild(form: PaketForm(.hoch), etikett: true) }
             Getrennt(T("pickup.empty.title")).foregroundStyle(Palette.text).accessibilityAddTraits(.isHeader)
             Text(leer.satz).schrift(.unterzeile).foregroundStyle(Palette.neben).padding(.top, 8)
             Button(leer.knopf) {
@@ -80,7 +82,7 @@ struct PickupView: View {
             .padding(.top, 28)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, gross ? 16 : 52)
+        .padding(.top, gross ? 16 : 12)
     }
 
     @ViewBuilder
@@ -129,11 +131,8 @@ struct PickupView: View {
     @ViewBuilder
     private func code(_ s: Shipment) -> some View {
         if s.codeText.isEmpty {
-            Button { aendern(s, code: true) } label: {
-                Getrennt(T("ticket.noCode")).foregroundStyle(Palette.text).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(T("pickup.edit"))
+            // Nur eine Feststellung, kleiner als der Name; eingetragen wird er mit dem Knopf darunter. Beim Nachbarn braucht es keinen.
+            if s.codeNoetig { Text(T("ticket.noCode")).schrift(.code).foregroundStyle(Palette.text).accessibilityHidden(true) }
         } else {
             GrosserCode(code: s.codeText).accessibilityHidden(true)
         }
@@ -157,10 +156,11 @@ struct PickupView: View {
                 Button(T("pickup.enterCode")) { aendern(s, code: true) }
                     .buttonStyle(KnopfStil())
                     .accessibilityIdentifier("enterCode")
-                TextKnopf(T("pickup.done")) { abholen(s) }
+                Button(T("pickup.done")) { abholen(s) }
+                    .buttonStyle(UmrissStil())
                     .disabled(gerissen || weg)
                     .accessibilityIdentifier("pickedUp")
-                    .padding(.top, gross ? 12 : 16)
+                    .padding(.top, 12)
             }
         } else {
             Button(T("pickup.done")) { abholen(s) }
@@ -221,7 +221,8 @@ struct GrosserCode: View {
         // Etwas breitere Lücke: Aus einem Meter sollen zwei Gruppen zu sehen sein.
         Text(code.replacingOccurrences(of: " ", with: "\u{2004}")).schrift(.codeGross).foregroundStyle(Palette.text)
             .lineLimit(1).minimumScaleFactor(0.5)
-            .padding(.leading, -4)
+            // Die Ziffern haben links etwas Luft: So stehen sie auf der Kante der übrigen Texte.
+            .padding(.leading, -2)
             .frame(height: 88)
     }
 }
@@ -314,7 +315,12 @@ struct PickupEditor: View {
                             .accessibilityIdentifier("pickupCode")
                     }
                     AuswahlZeile(T("pickup.place"), wahl: $angaben.ort, werte: PickupPlace.allCases) { T($0.titleKey) }
-                    Zeile { ClearField(T("pickup.address"), text: $angaben.adresse, axis: .vertical) }
+                    Zeile {
+                        Text(T("pickup.address.short")).accessibilityHidden(true)
+                        ClearField(T("pickup.address"), text: $angaben.adresse, axis: .vertical)
+                            .modifier(RechtsImFeld())
+                            .accessibilityLabel(T("pickup.address"))
+                    }
                     DatumZeile(titel: T("pickup.deadline"), leer: T("pickup.setDeadline"), tag: $angaben.frist)
                     Linie()
                     Text(zuSpaet ? T("remind.tooLate") : T("pickup.footer")).schrift(.klein).foregroundStyle(Palette.neben)

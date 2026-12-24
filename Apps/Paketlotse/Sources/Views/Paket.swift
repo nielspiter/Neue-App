@@ -30,7 +30,8 @@ struct PaketForm: Equatable {
 /// Paketzeichnung, eine Stelle für die ganze App. Bedeutung überall gleich:
 /// ohne Band = nur eingetragen · Band = unterwegs · Band und Etikett = abholbereit · offen = Retoure noch bei dir · gestrichelt = nichts da.
 struct PaketBild: View, Animatable {
-    enum Art { case zu, offen, leer }
+    /// `leer` und `leerOffen`: nur gestrichelt, wie `zu` und `offen`.
+    enum Art { case zu, offen, leer, leerOffen }
 
     let form: PaketForm
     var art = Art.zu
@@ -46,10 +47,11 @@ struct PaketBild: View, Animatable {
     }
 
     var body: some View {
-        let riss = PaketRiss(form: form, offen: art == .offen, breite: breite, hoehe: hoehe)
+        let riss = self.riss
         Canvas { ctx, _ in
             switch art {
-            case .leer: riss.zeichneLeer(ctx)
+            case .leer: riss.zeichneLeer(ctx, etikett: etikett)
+            case .leerOffen: riss.zeichneLeerOffen(ctx)
             case .offen: riss.zeichneOffen(ctx)
             case .zu: riss.zeichneZu(ctx, band: CGFloat(band), etikett: etikett)
             }
@@ -59,7 +61,9 @@ struct PaketBild: View, Animatable {
         .accessibilityHidden(true)
     }
 
-    var groesse: CGSize { PaketRiss(form: form, offen: art == .offen, breite: breite, hoehe: hoehe).groesse }
+    var groesse: CGSize { riss.groesse }
+
+    private var riss: PaketRiss { PaketRiss(form: form, offen: art == .offen || art == .leerOffen, breite: breite, hoehe: hoehe) }
 }
 
 /// Paket, das zwischen zwei Stellen gleitet und dabei wächst oder schrumpft: vom Kopf des Starts in seine Listenzeile und zurück.
@@ -191,10 +195,34 @@ private struct PaketRiss {
         }
     }
 
-    func zeichneLeer(_ ctx: GraphicsContext) {
-        let gestrichelt = StrokeStyle(lineWidth: linie, lineCap: .round, dash: [linie * 3, linie * 3.2])
+    private var gestrichelt: StrokeStyle { StrokeStyle(lineWidth: linie, lineCap: .round, dash: [linie * 3, linie * 3.2]) }
+
+    func zeichneLeer(_ ctx: GraphicsContext, etikett: Bool) {
         ctx.stroke(umriss, with: .color(Palette.leer), style: gestrichelt)
         innenkanten(ctx, bis: (0.94, 0.94, 0.94), farbe: Palette.leer, stil: gestrichelt)
+        if etikett {
+            ctx.stroke(etikettFlaeche, with: .color(Palette.leer), style: StrokeStyle(lineWidth: linie * 0.75, lineCap: .round, dash: [linie * 2, linie * 2.4]))
+        }
+    }
+
+    /// Offener Karton, gestrichelt. Jede Kante nur einmal: Zwei gestrichelte Linien übereinander ergäben eine durchgezogene.
+    func zeichneLeerOffen(_ ctx: GraphicsContext) {
+        guard klappen.count == 4 else { return }
+        func klappe(_ i: Int) {
+            let p = klappen[i].map { q($0.x, $0.y, $0.z) }
+            ctx.fill(flaeche(p), with: .color(Palette.grund))
+            // Die Kante am Karton zeichnet der Rand unten.
+            ctx.stroke(strich([p[1], p[2], p[3], p[0]]), with: .color(Palette.leer), style: gestrichelt)
+        }
+        klappe(0)
+        klappe(1)
+        let koerper = [q(0, d, h), q(0, d, 0), q(w, d, 0), q(w, 0, 0), q(w, 0, h)]
+        ctx.fill(flaeche(koerper + [q(w, d, h)]), with: .color(Palette.grund))
+        ctx.stroke(strich(koerper), with: .color(Palette.leer), style: gestrichelt)
+        ctx.stroke(strich([q(w, d, h), q(w, d, 0)]), with: .color(Palette.leer), style: gestrichelt)
+        klappe(2)
+        klappe(3)
+        ctx.stroke(flaeche(deckel), with: .color(Palette.leer), style: gestrichelt)
     }
 
     func zeichneZu(_ ctx: GraphicsContext, band: CGFloat, etikett: Bool) {
@@ -229,10 +257,20 @@ private struct PaketRiss {
         ctx.fill(flaeche(punkte), with: .color(Palette.bandVorn))
     }
 
-    private func aufkleber(_ ctx: GraphicsContext) {
+    private var etikettMass: (a0: CGFloat, a1: CGFloat, v0: CGFloat, v1: CGFloat) {
         let a0 = w * (klein ? 0.62 : w > 1.4 ? 0.07 : 0.08), a1 = w * (klein ? 0.92 : 0.36)
         let v0 = h * (klein ? 0.16 : 0.18), v1 = h * (klein ? 0.60 : 0.66)
-        let form = flaeche([q(a0, d, v1), q(a1, d, v1), q(a1, d, v0), q(a0, d, v0)])
+        return (a0, a1, v0, v1)
+    }
+
+    private var etikettFlaeche: Path {
+        let (a0, a1, v0, v1) = etikettMass
+        return flaeche([q(a0, d, v1), q(a1, d, v1), q(a1, d, v0), q(a0, d, v0)])
+    }
+
+    private func aufkleber(_ ctx: GraphicsContext) {
+        let (a0, a1, v0, v1) = etikettMass
+        let form = etikettFlaeche
         ctx.fill(form, with: .color(Palette.etikett))
         if klein {
             ctx.stroke(form, with: .color(Palette.etikettStrich), lineWidth: 0.9)
@@ -341,8 +379,10 @@ struct BandStueck: Shape {
         let feld = r.width / CGFloat(max(1, felder))
         let x0 = min(r.maxX, r.minX + feld * (CGFloat(von) + versatz)), x1 = min(r.maxX, r.minX + feld * (CGFloat(bis) + versatz))
         var p = Path()
-        // Schmaler als die Zacken tief sind: noch nichts zu sehen.
-        guard x1 - x0 > 5 else { return p }
+        // Schmaler als die Zacken tief sind: noch nichts zu sehen. Ein schmaleres Band hat weniger und flachere Zacken.
+        let tiefe = r.height / 4
+        let zacken = r.height < 16 ? 4 : 6
+        guard x1 - x0 > tiefe else { return p }
         let ecke: CGFloat = ende ? 2 : 0
         p.move(to: CGPoint(x: x0, y: r.minY))
         p.addLine(to: CGPoint(x: x1 - ecke, y: r.minY))
@@ -351,8 +391,8 @@ struct BandStueck: Shape {
         p.addQuadCurve(to: CGPoint(x: x1 - ecke, y: r.maxY), control: CGPoint(x: x1, y: r.maxY))
         p.addLine(to: CGPoint(x: x0, y: r.maxY))
         if gezackt {
-            for i in 1..<6 {
-                p.addLine(to: CGPoint(x: x0 + (i.isMultiple(of: 2) ? 0 : 5), y: r.maxY - r.height * CGFloat(i) / 6))
+            for i in 1..<zacken {
+                p.addLine(to: CGPoint(x: x0 + (i.isMultiple(of: 2) ? 0 : tiefe), y: r.maxY - r.height * CGFloat(i) / CGFloat(zacken)))
             }
         }
         p.closeSubpath()
@@ -390,6 +430,7 @@ struct Klebeband: View {
     var gerissen = false
     /// Feld von gestern: `true` = hängt noch links am Band, `false` = reißt ab, das Band rückt nach. `nil` = keins.
     var gestern: Bool? = nil
+    var hoehe: CGFloat = 20
 
     var body: some View {
         let voll = min(felder, belegt)
@@ -409,7 +450,7 @@ struct Klebeband: View {
                     .modifier(Abriss(ab: !gestern))
             }
         }
-        .frame(height: 20)
+        .frame(height: hoehe)
         .accessibilityHidden(true)
     }
 

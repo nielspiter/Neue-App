@@ -91,7 +91,30 @@ struct KnopfStil: ButtonStyle {
     }
 }
 
-/// Textknopf: Tippfläche 44 hoch, Abstände zählen trotzdem ab dem Text.
+/// Zweiter Schritt unter dem Hauptknopf („Ist angekommen“): Umriss statt Fläche, damit er als Knopf zu erkennen ist und der schwarze der eine bleibt.
+struct UmrissStil: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { Flaeche(configuration: configuration) }
+
+    private struct Flaeche: View {
+        let configuration: ButtonStyleConfiguration
+        @Environment(\.dynamicTypeSize) private var stufe
+
+        var body: some View {
+            let hoehe: CGFloat = stufe.isAccessibilitySize ? 76 : 48
+            configuration.label
+                .schrift(.knopf)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(Palette.text)
+                .padding(.horizontal, 20).padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: hoehe)
+                .overlay { RoundedRectangle(cornerRadius: hoehe / 2, style: .continuous).strokeBorder(Palette.neben, lineWidth: 1) }
+                .opacity(configuration.isPressed ? 0.6 : 1)
+                .contentShape(Rectangle())
+        }
+    }
+}
+
+/// Textknopf, halbfett wie „Rückgängig“, damit er nicht wie eine Bildunterschrift aussieht. Tippfläche 44 hoch, Abstände zählen trotzdem ab dem Text.
 struct TextKnopf: View {
     let titel: String
     var farbe = Palette.text
@@ -110,7 +133,7 @@ struct TextKnopf: View {
         let gross = stufe.isAccessibilitySize
         let links = !mittig || gross
         Button(action: aktion) {
-            Text(titel).schrift(.unterzeile).foregroundStyle(farbe)
+            Text(titel).schrift(.stark).foregroundStyle(farbe)
                 .multilineTextAlignment(links ? .leading : .center)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: links ? .leading : .center)
                 .contentShape(Rectangle())
@@ -147,6 +170,33 @@ struct Linie: View {
     var body: some View { Rectangle().fill(Palette.linie).frame(height: 1).accessibilityHidden(true) }
 }
 
+/// Luft über und unter dem Inhalt einer Zeile; bei sehr großer Schrift mehr, sonst klebt der Text an den Linien.
+private struct ZeilenLuft: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var stufe
+
+    func body(content: Content) -> some View {
+        content.padding(.vertical, stufe.isAccessibilitySize ? 12 : 4).frame(minHeight: 52)
+    }
+}
+
+/// Zeichen neben Text. Bei sehr großer Schrift wächst es mit, höchstens auf 28.
+struct Zeichen: View {
+    let name: String
+    let groesse: CGFloat
+    var staerke = Font.Weight.regular
+    @Environment(\.dynamicTypeSize) private var stufe
+
+    var body: some View {
+        Image(systemName: name).font(.system(size: Self.punkte(groesse, stufe), weight: staerke)).accessibilityHidden(true)
+    }
+
+    static func punkte(_ groesse: CGFloat, _ stufe: DynamicTypeSize) -> CGFloat {
+        guard stufe.isAccessibilitySize else { return groesse }
+        let merkmale = UITraitCollection(preferredContentSizeCategory: stufe.kategorie)
+        return min(28, UIFontMetrics(forTextStyle: .body).scaledValue(for: groesse, compatibleWith: merkmale))
+    }
+}
+
 /// Zeile mit Linie oben, mindestens 52 hoch.
 struct Zeile<Content: View>: View {
     @ViewBuilder let content: () -> Content
@@ -155,8 +205,7 @@ struct Zeile<Content: View>: View {
         FlexRow(content: content)
             .schrift(.zeile)
             .foregroundStyle(Palette.text)
-            .padding(.vertical, 4)
-            .frame(minHeight: 52)
+            .modifier(ZeilenLuft())
             .overlay(alignment: .top) { Linie() }
             .contentShape(Rectangle())
     }
@@ -177,19 +226,22 @@ struct PfeilZeile: View {
     }
 }
 
-/// Aussehen der Pfeil-Zeile, auch für Zeilen, die ein Menü öffnen.
+/// Aussehen der Pfeil-Zeile. `auswahl`: Die Zeile öffnet eine Auswahl, dann steht rechts dasselbe Zeichen wie an jeder anderen Auswahl.
 struct PfeilInhalt: View {
     let titel: String
+    var auswahl = false
+    /// Rückt den Text ein, damit er unter den Texten der Zeilen darüber steht.
+    var einzug: CGFloat = 0
 
     var body: some View {
         HStack(spacing: 12) {
             Text(titel).schrift(.zeile).foregroundStyle(Palette.text).multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            Pfeil()
+            if auswahl { AuswahlPfeil() } else { Pfeil() }
         }
-        .padding(.vertical, 4)
-        .frame(minHeight: 52)
+        .padding(.leading, einzug)
+        .modifier(ZeilenLuft())
         .overlay(alignment: .top) { Linie() }
         .contentShape(Rectangle())
     }
@@ -231,8 +283,13 @@ struct Pfeil: View {
     var name = "chevron.right"
 
     var body: some View {
-        Image(systemName: name).font(.system(size: 15, weight: .regular)).foregroundStyle(Palette.neben).accessibilityHidden(true)
+        Zeichen(name: name, groesse: 15).foregroundStyle(Palette.neben)
     }
+}
+
+/// Auf und ab: Hier öffnet sich eine Auswahl.
+struct AuswahlPfeil: View {
+    var body: some View { Zeichen(name: "chevron.up.chevron.down", groesse: 13, staerke: .medium).foregroundStyle(Palette.neben) }
 }
 
 /// Zeile mit Auswahl: Wert und Auf-ab-Pfeil rechts.
@@ -276,7 +333,7 @@ struct WahlWert: View {
         HStack(spacing: 6) {
             Text(text).schrift(stil).foregroundStyle(farbe)
                 .multilineTextAlignment(stufe.isAccessibilitySize ? .leading : .trailing).fixedSize(horizontal: false, vertical: true)
-            Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.neben)
+            AuswahlPfeil()
         }
         .frame(minHeight: 44)
         .contentShape(Rectangle())
@@ -298,8 +355,9 @@ struct SchalterZeile: View {
             Text(titel).schrift(.zeile).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
         }
         .tint(Palette.schalter)
-        .padding(.vertical, 4)
-        .frame(minHeight: 52)
+        // Der Schalter von iOS ragt zwei Punkte über seinen Platz hinaus.
+        .padding(.trailing, 2)
+        .modifier(ZeilenLuft())
         .overlay(alignment: .top) { Linie() }
     }
 }
@@ -393,7 +451,7 @@ struct TagWaehler: View {
         .padding(.horizontal, Mass.rand)
         .padding(.top, 8)
         .background(Palette.grund.ignoresSafeArea())
-        .presentationDetents([.height(620), .large])
+        .presentationDetents([.height(entfernbar && tag != nil ? 620 : 576), .large])
         .environment(\.locale, AppLang.locale)
     }
 }
@@ -607,11 +665,12 @@ struct Leiste: View {
 /// Fünf Sekunden lang über der Leiste: was gerade geschehen ist und „Rückgängig“.
 struct UndoZeile: View {
     @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var stufe
 
     var body: some View {
         if let u = nav.undo {
             HStack(spacing: 12) {
-                Text(u.text).schrift(.text).foregroundStyle(Palette.text).lineLimit(1)
+                was(u)
                 Spacer(minLength: 0)
                 Button {
                     Haptics.tap()
@@ -631,6 +690,28 @@ struct UndoZeile: View {
             .overlay(alignment: .top) { Linie() }
             .transition(.opacity)
         }
+    }
+
+    /// „Kaffeebohnen abgeholt“: Wird es eng, kürzt sich der Name, nie das Wort dahinter. Bei sehr großer Schrift steht es darunter.
+    @ViewBuilder
+    private func was(_ u: AppNav.Undo) -> some View {
+        Group {
+            if stufe.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 0) {
+                    if !u.name.isEmpty { Text(u.name).lineLimit(1) }
+                    Text(u.name.isEmpty ? u.text : u.text.kleinAmAnfang).lineLimit(2)
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    if !u.name.isEmpty { Text(u.name).lineLimit(1).truncationMode(.tail) }
+                    Text(u.hinterName).lineLimit(1).layoutPriority(1)
+                }
+            }
+        }
+        .schrift(.text)
+        .foregroundStyle(Palette.text)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(u.ganz)
     }
 }
 
@@ -700,32 +781,66 @@ struct ZusatzText: View {
     }
 }
 
+/// Frist mit Klebeband. Bei Retouren eigene Regel (`RetourenBand`), schmaler und ohne Tage darunter.
+///
 /// Frist einer Abholung, überall dort gleich, wo ihr Paket groß steht (Start, Abholen, Einzelansicht): der Satz, darunter das Klebeband.
 /// Kein Band bei mehr als vierzehn Tagen, nach Ablauf und bei sehr großer Schrift; ohne eingetragenen Tag nichts.
 /// VoiceOver übergeht beides, die Ansicht darum herum liest `fristGesprochen` mit.
 struct AbholFrist: View {
-    let sendung: Shipment
-    var gerissen = false
+    private enum Fuer { case abholung(Shipment), retoure(ReturnCase) }
+
+    private let fuer: Fuer
+    private let gerissen: Bool
     @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var stufe
     @Environment(\.accessibilityReduceMotion) private var ruhig
     @Query private var shipments: [Shipment]
 
+    init(sendung: Shipment, gerissen: Bool = false) {
+        fuer = .abholung(sendung)
+        self.gerissen = gerissen
+    }
+
+    init(retoure: ReturnCase) {
+        fuer = .retoure(retoure)
+        gerissen = false
+    }
+
     var body: some View {
+        switch fuer {
+        case .abholung(let sendung): abholung(sendung)
+        case .retoure(let retoure): ruecksendung(retoure)
+        }
+    }
+
+    private func ruecksendung(_ r: ReturnCase) -> some View {
+        let schritt = RetourenSchritt(r, now: nav.heute)
+        let belegt = stufe.isAccessibilitySize ? nil : RetourenBand.belegt(r, now: nav.heute)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(schritt.text).schrift(.stark).foregroundStyle(schritt.knapp ? Palette.knapp : Palette.text)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            if let belegt { Klebeband(felder: RetourenBand.felder, belegt: belegt, hoehe: 12) }
+        }
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func abholung(_ sendung: Shipment) -> some View {
         let gross = stufe.isAccessibilitySize
         if let satz = sendung.fristSatz(kurz: gross, now: nav.heute) {
             VStack(alignment: .leading, spacing: 16) {
                 Text(satz).schrift(.stark).foregroundStyle(Frist(sendung.pickupDeadline, now: nav.heute).knapp ? Palette.knapp : Palette.text)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                if !gross, let band = FristBand.make(bis: sendung.pickupDeadline, now: nav.heute) { klebeband(band) }
+                if !gross, let band = FristBand.make(bis: sendung.pickupDeadline, now: nav.heute) { klebeband(band, sendung) }
             }
             .accessibilityHidden(true)
         }
     }
 
     /// Beim ersten Blick an einem neuen Tag reißt das Feld von gestern ab; mit „Bewegung reduzieren“ ist das Band gleich kurz.
-    private func klebeband(_ band: FristBand) -> some View {
+    private func klebeband(_ band: FristBand, _ sendung: Shipment) -> some View {
         FristBandAnsicht(band: band, gerissen: gerissen && !ruhig, neuerTag: !ruhig && BandMerker.istNeuerTag(sendung.uuid, now: nav.heute))
             .onAppear { BandMerker.merke(sendung.uuid, offen: shipments.filter(\.needsPickup).map(\.uuid), now: nav.heute) }
             .id(band.tage.first)
@@ -758,7 +873,8 @@ struct CodeText: View {
         let code = sendung.codeText
         Group {
             if code.isEmpty {
-                Text(T("ticket.noCode")).schrift(.unterzeile).foregroundStyle(Palette.neben)
+                // Beim Nachbarn braucht es keinen: Dann fehlt auch nichts.
+                if sendung.codeNoetig { Text(T("ticket.noCode")).schrift(.unterzeile).foregroundStyle(Palette.neben) }
             } else if stufe.isAccessibilitySize {
                 Text(code).font(.system(size: min(80, 560 / CGFloat(code.count)), weight: .semibold)).tracking(-2).foregroundStyle(Palette.text)
             } else {

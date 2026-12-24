@@ -264,3 +264,10 @@
 "me.plan.over" = "Potrai aggiungere nuove spedizioni quando quelle attive saranno meno di %d.";
 "pickup.empty.none" = "C’è un pacco pronto? Aggiungilo e inserisci il codice.";
 "add.notFound" = "Nessun numero di tracking trovato.";
+"undo.join" = ": ";
+"start.expand" = "Mostra tutti";
+"start.collapse" = "Comprimi";
+"start.openShipment" = "Vedi spedizione";
+"returns.amount.invalid" = "L’app non riesce a leggere questo importo. Scrivilo così: %@";
+"sheet.local.4" = "Se fai il backup dell’iPhone con iCloud o un computer, i dati si trovano anche in quel backup.";
+"pickup.address.short" = "Indirizzo";

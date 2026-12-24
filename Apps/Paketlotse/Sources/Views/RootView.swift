@@ -70,11 +70,11 @@ struct RootView: View {
         if let nummer = werte.string(forKey: "shotPaste") { UIPasteboard.general.string = nummer }
         if werte.bool(forKey: "shotAdd") { nav.blatt = .sendung }
         if werte.bool(forKey: "shotReturn") { nav.blatt = .retoure }
-        if werte.bool(forKey: "shotUndo") {
+        if let wunsch = werte.string(forKey: "shotUndo") {
             Task { @MainActor in
                 // Nach fünf Sekunden verschwindet die Zeile, das Foto braucht länger: immer wieder zeigen.
                 while !Task.isCancelled {
-                    nav.anbieten(T("pickup.done")) {}
+                    nav.anbieten(T("pickup.done"), name: T(wunsch == "lang" ? "demo.gift" : "demo.coffee")) {}
                     try? await Task.sleep(for: .seconds(4))
                 }
             }

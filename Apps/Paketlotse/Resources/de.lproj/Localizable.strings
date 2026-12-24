@@ -264,3 +264,10 @@
 "me.plan.over" = "Neue Sendungen gehen wieder, sobald weniger als %d aktiv sind.";
 "pickup.empty.none" = "Liegt ein Paket bereit? Füge es hinzu und trage den Code ein.";
 "add.notFound" = "Keine Sendungsnummer gefunden.";
+"undo.join" = " ";
+"start.expand" = "Alle zeigen";
+"start.collapse" = "Einklappen";
+"start.openShipment" = "Sendung ansehen";
+"returns.amount.invalid" = "Diesen Betrag kann die App nicht lesen. Schreib ihn so: %@";
+"sheet.local.4" = "Sicherst du dein iPhone mit iCloud oder am Computer, liegen die Daten auch in dieser Sicherung.";
+"pickup.address.short" = "Adresse";

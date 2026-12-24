@@ -264,3 +264,10 @@
 "me.plan.over" = "Podrás añadir envíos nuevos cuando haya menos de %d activos.";
 "pickup.empty.none" = "¿Hay un paquete listo? Añádelo e introduce el código.";
 "add.notFound" = "No se ha encontrado ningún número de seguimiento.";
+"undo.join" = ": ";
+"start.expand" = "Mostrar todos";
+"start.collapse" = "Contraer";
+"start.openShipment" = "Ver envío";
+"returns.amount.invalid" = "La app no puede leer este importe. Escríbelo así: %@";
+"sheet.local.4" = "Si haces una copia de tu iPhone en iCloud o en un ordenador, los datos también están en esa copia.";
+"pickup.address.short" = "Dirección";

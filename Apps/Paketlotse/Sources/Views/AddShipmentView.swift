@@ -30,6 +30,9 @@ struct AddShipmentView: View {
         camera == .allowed && DataScannerViewController.isSupported && DataScannerViewController.isAvailable
     }
 
+    /// Mit Kamera leert „Neu scannen“ das Feld und führt zurück zum Scanner; das kleine Kreuz im Feld täte dasselbe und entfällt dann.
+    private var neuScannenDa: Bool { !clean.isEmpty && (scannerAvailable || Foto.kamera) }
+
     private var clean: String { Carriers.normalize(number) }
     private var candidates: [Carrier] { Carriers.detect(number) }
     private var chosen: Carrier? {
@@ -46,7 +49,7 @@ struct AddShipmentView: View {
     var body: some View {
         VStack(spacing: 0) {
             Kopfzeile(links: .schliessen, aktion: { dismiss() }) {
-                if !clean.isEmpty, scannerAvailable || Foto.kamera { neuScannen }
+                if neuScannenDa { neuScannen }
             }
             .padding(.horizontal, Mass.rand)
             ScrollView {
@@ -157,8 +160,7 @@ struct AddShipmentView: View {
             }
             ueberschrift(carrierID == nil ? T("add.detected", c.displayName) : c.displayName).accessibilityIdentifier("carrierTitle")
             Menu { carrierMenu } label: {
-                Text(T("add.carrier.change")).schrift(.unterzeile).foregroundStyle(Palette.neben).multilineTextAlignment(.leading)
-                    .frame(minHeight: 44, alignment: .leading).contentShape(Rectangle())
+                WahlWert(text: T("add.carrier.change"), stil: .unterzeile, farbe: Palette.neben)
             }
             .padding(.vertical, stufe.isAccessibilitySize ? 0 : -4)
             .padding(.bottom, stufe.isAccessibilitySize ? 16 : 0)
@@ -176,7 +178,7 @@ struct AddShipmentView: View {
                 }
             } else {
                 ForEach(candidates) { kandidat($0) }
-                Menu { carrierMenu } label: { PfeilInhalt(titel: T("add.carrier.other")) }
+                Menu { carrierMenu } label: { PfeilInhalt(titel: T("add.carrier.other"), auswahl: true, einzug: 36) }
             }
             Linie().padding(.bottom, 12)
         } else {
@@ -191,6 +193,7 @@ struct AddShipmentView: View {
             Haptics.tick()
             carrierID = c.id
         } label: {
+            // Kreis 22 und Abstand 14: Bei 36 beginnt auch „Anderer Dienst“ darunter.
             HStack(spacing: 14) {
                 Wahlkreis(an: an)
                 Text(c.displayName).schrift(an ? .stark : .zeile).foregroundStyle(Palette.text)
@@ -228,14 +231,14 @@ struct AddShipmentView: View {
                     if neu.contains("\n") { number = neu.replacingOccurrences(of: "\n", with: "") }
                 }
                 .accessibilityIdentifier("numberField")
-            if !number.isEmpty {
+            if !number.isEmpty, !neuScannenDa {
                 Button { number = "" } label: {
-                    Image(systemName: "xmark").font(.system(size: 15)).foregroundStyle(Palette.neben)
+                    Zeichen(name: "xmark", groesse: 15).foregroundStyle(Palette.neben)
                         .frame(width: 44, height: 44, alignment: .trailing).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("action.remove"))
-            } else if canPaste, !stufe.isAccessibilitySize {
+            } else if number.isEmpty, canPaste, !stufe.isAccessibilitySize {
                 einfuegen
             }
         }
@@ -294,9 +297,10 @@ struct AddShipmentView: View {
 private struct FeldLinie: ViewModifier {
     let aktiv: Bool
     var hoehe: CGFloat = 52
+    @Environment(\.dynamicTypeSize) private var stufe
 
     func body(content: Content) -> some View {
-        content.frame(minHeight: hoehe)
+        content.padding(.vertical, stufe.isAccessibilitySize ? 10 : 0).frame(minHeight: hoehe)
             .overlay(alignment: .bottom) { Rectangle().fill(aktiv ? Palette.text : Palette.linie).frame(height: 1).accessibilityHidden(true) }
     }
 }

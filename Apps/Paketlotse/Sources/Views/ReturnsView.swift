@@ -13,11 +13,17 @@ struct ReturnsView: View {
     @State private var fragt: ReturnCase?
     @State private var erledigteOffen = UserDefaults.standard.bool(forKey: "shotDone")
 
+    private var gross: Bool { stufe.isAccessibilitySize }
+
     var body: some View {
         let offen = RetourenKopf.reihenfolge(cases)
         let erledigt = cases.filter { $0.phase == .done }.sorted { ($0.refundedAt ?? .distantPast) > ($1.refundedAt ?? .distantPast) }
-        TabSeite {
-            kopf.padding(.top, stufe.isAccessibilitySize ? 16 : 52)
+        let mitBand = RetourenBand.traeger(cases, now: nav.heute)
+        // Ist nichts offen, steht auf der Seite schon der Knopf zum Eintragen: Das Plus wäre derselbe Weg noch einmal.
+        TabSeite(mitPlus: !offen.isEmpty) {
+            if offen.isEmpty, !gross { LeerBild(form: PaketForm(.breit), art: .leerOffen).padding(.top, 12) }
+            // Der Betrag beginnt auf derselben Höhe wie das Paket auf „Abholen“.
+            kopf.padding(.top, gross ? 16 : offen.isEmpty ? 0 : 2)
             if offen.isEmpty {
                 Text(T("returns.empty.text")).schrift(.unterzeile).foregroundStyle(Palette.neben)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
@@ -25,7 +31,7 @@ struct ReturnsView: View {
                     .buttonStyle(KnopfStil()).padding(.top, 28)
             } else {
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(offen) { r in knopf(r) { ReturnRow(item: r) } }
+                    ForEach(offen) { r in knopf(r) { ReturnRow(item: r, mitBand: r.uuid == mitBand) } }
                 }
                 .padding(.top, 18)
             }
@@ -92,6 +98,8 @@ struct ReturnsView: View {
 /// Eine Retoure: Bild, Name und Betrag, Laden, nächster Schritt. Erledigte ohne Bild.
 struct ReturnRow: View {
     let item: ReturnCase
+    /// Die nächste, die noch wegmuss: Ihre Frist zeigt das Klebeband.
+    var mitBand = false
     @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var stufe
 
@@ -113,8 +121,12 @@ struct ReturnRow: View {
                     }
                 }
                 if !item.shop.isEmpty { Text(item.shop).schrift(.neben).foregroundStyle(Palette.neben) }
-                Text(schritt.text).schrift(schritt.stark ? .stark : fertig ? .neben : .zeile)
-                    .foregroundStyle(schritt.knapp ? Palette.knapp : fertig ? Palette.neben : Palette.text)
+                if mitBand {
+                    AbholFrist(retoure: item)
+                } else {
+                    Text(schritt.text).schrift(schritt.stark ? .stark : fertig ? .neben : .zeile)
+                        .foregroundStyle(schritt.knapp ? Palette.knapp : fertig ? Palette.neben : Palette.text)
+                }
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -123,7 +135,7 @@ struct ReturnRow: View {
         .padding(.vertical, 14)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(item.vorlesen(now: nav.heute))
+        .accessibilityLabel(item.vorlesen(now: nav.heute) + (mitBand ? ", " + RetourenBand.gesprochen(item, now: nav.heute) : ""))
     }
 }
 
@@ -135,7 +147,8 @@ struct ReturnEditor: View {
     @Environment(\.dynamicTypeSize) private var stufe
     @State private var title = ""
     @State private var shop = ""
-    @State private var amount = ""
+    /// `-shotAmount` nur für Bildschirmfotos.
+    @State private var amount = UserDefaults.standard.string(forKey: "shotAmount") ?? ""
     /// Leer, bis der Nutzer einen Tag wählt: Eine Rücksendefrist wird nie angenommen.
     @State private var returnBy: Date?
     @State private var sent = false
@@ -147,7 +160,7 @@ struct ReturnEditor: View {
     @State private var form = PaketForm(.breit)
     @State private var fragtLoeschen = false
 
-    private var ready: Bool { !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    private var ready: Bool { !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && MoneyInput.lesbar(amount) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -207,6 +220,13 @@ struct ReturnEditor: View {
                 .keyboardType(.decimalPad)
                 .modifier(RechtsImFeld())
                 .accessibilityIdentifier("returnAmount")
+        }
+        // Lieber fragen, als still nichts zu speichern: Der Betrag fehlte sonst in der Summe.
+        if !MoneyInput.lesbar(amount) {
+            Text(T("returns.amount.invalid", MoneyInput.text(49.95))).schrift(.neben).foregroundStyle(Palette.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 14)
+                .accessibilityIdentifier("amountInvalid")
         }
         DatumZeile(titel: T("returns.step.by"), leer: T("returns.next.setDeadline"), tag: $returnBy)
         if let returnBy, !sent, ReminderPlanner.returnDate(returnBy) == nil { note(T("remind.tooLate")) }

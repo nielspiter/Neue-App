@@ -42,6 +42,12 @@ enum Prefs {
     static let deadlinesCheckedKey = "paket.deadlinesChecked"
     /// Wann das Klebeband einer Abholung zuletzt zu sehen war (`BandMerker`).
     static let bandGesehenKey = "paket.bandGesehen"
+
+    /// Alles, was diese App außer Sendungen und Retouren speichert und was vom Nutzer kommt: „Alle Daten löschen“ entfernt es.
+    /// Einzige Ausnahme ist `deadlinesCheckedKey`: ein innerer Merker ohne Nutzerdaten, sonst liefe die alte Bereinigung noch einmal.
+    static var vomNutzer: [String] {
+        [AppLang.key, appearanceKey, remindersKey, bandGesehenKey] + ReminderPlanner.Kind.allCases.map(\.key)
+    }
 }
 
 /// Wo der Nutzer gerade ist: Reiter, Unterseiten, Blatt zum Anlegen und das letzte „Rückgängig“.
@@ -61,8 +67,16 @@ final class AppNav {
         let id = UUID()
         /// Zu welcher Sendung es gehört: Bekommt sie einen neueren Eintrag, gilt es nicht mehr.
         var sendung: UUID? = nil
+        /// Name des Pakets. Leer, wenn es keins gibt.
+        var name = ""
+        /// Was geschehen ist: „Abgeholt“.
         let text: String
         let zurueck: () -> Void
+
+        /// Hinter dem Namen: „ abgeholt“, in Sprachen mit gebeugten Wörtern „: recogido“.
+        var hinterName: String { name.isEmpty ? text : T("undo.join") + text.kleinAmAnfang }
+        /// „Kaffeebohnen abgeholt“.
+        var ganz: String { name + hinterName }
     }
 
     var tab: Tab = .shipments
@@ -143,7 +157,7 @@ final class AppNav {
         let vorher = s.snapshot
         s.record(.delivered)
         try? context.save()
-        anbieten(text, sendung: s.uuid) {
+        anbieten(text, name: s.displayTitle, sendung: s.uuid) {
             // Inzwischen gelöscht: nichts mehr zurückzuholen.
             guard s.modelContext != nil, !s.isDeleted else { return }
             s.restore(vorher)
@@ -160,17 +174,18 @@ final class AppNav {
     }
 
     /// Stand von Hand gewählt. War das Paket versehentlich als Abholung eingetragen, gehen Code und Frist mit: Mit Code gälte es weiter
-    /// als Abholung. Fünf Sekunden lang umkehrbar, damit ein Vertippen den Code nicht kostet.
+    /// als Abholung. Das gilt auch, wenn es inzwischen als zugestellt im Archiv lag. Fünf Sekunden lang umkehrbar, damit ein Vertippen den Code nicht kostet.
     func waehleStand(_ neu: ShipmentStatus, fuer s: Shipment, in context: ModelContext) {
         let code = s.pickupCode, frist = s.pickupDeadline, vorher = s.snapshot
-        let keineAbholung = s.needsPickup && (neu == .inTransit || neu == .outForDelivery)
+        let warAbholung = s.needsPickup || !code.isEmpty || frist != nil
+        let keineAbholung = warAbholung && (neu == .inTransit || neu == .outForDelivery)
         if keineAbholung {
             s.pickupCode = ""
             s.pickupDeadline = nil
         }
         eintragen(neu, fuer: s, in: context)
         guard keineAbholung, !code.isEmpty || frist != nil else { return }
-        anbieten(T(neu.titleKey), sendung: s.uuid) {
+        anbieten(T(neu.titleKey), name: s.displayTitle, sendung: s.uuid) {
             guard s.modelContext != nil, !s.isDeleted else { return }
             s.restore(vorher)
             s.pickupCode = code
@@ -179,8 +194,15 @@ final class AppNav {
         }
     }
 
-    /// Aus dem Archiv zurück in die Liste, mit Eintrag im Verlauf.
-    func wiederherstellen(_ s: Shipment, in context: ModelContext) { eintragen(.inTransit, fuer: s, in: context) }
+    /// Aus dem Archiv zurück in die Liste, mit Eintrag im Verlauf: der letzte Stand vor „Zugestellt“, mit seinem Tag. Mit dem heutigen
+    /// Tag stünde ein Paket, das vorige Woche in Zustellung war, unter „Heute“.
+    func wiederherstellen(_ s: Shipment, in context: ModelContext) {
+        guard let vorher = s.letzterVorZustellung else { return eintragen(.inTransit, fuer: s, in: context) }
+        vergessen(s.uuid)
+        s.archived = false
+        s.record(vorher.status, note: vorher.note, source: vorher.source, at: vorher.date)
+        try? context.save()
+    }
 
     func loeschen(_ s: Shipment, in context: ModelContext) {
         vergessen(s.uuid)
@@ -188,10 +210,10 @@ final class AppNav {
         try? context.save()
     }
 
-    func anbieten(_ text: String, sendung: UUID? = nil, zurueck: @escaping () -> Void) {
-        let neu = Undo(sendung: sendung, text: text, zurueck: zurueck)
+    func anbieten(_ text: String, name: String = "", sendung: UUID? = nil, zurueck: @escaping () -> Void) {
+        let neu = Undo(sendung: sendung, name: name, text: text, zurueck: zurueck)
         withAnimation(.easeInOut(duration: 0.2)) { undo = neu }
-        UIAccessibility.post(notification: .announcement, argument: text + ", " + T("action.undo"))
+        UIAccessibility.post(notification: .announcement, argument: neu.ganz + ", " + T("action.undo"))
         // Mit VoiceOver dauert der Weg zum Knopf länger.
         let sekunden = UIAccessibility.isVoiceOverRunning ? 20 : 5
         Task {
@@ -220,6 +242,8 @@ protocol ReminderCenter: Sendable {
     func ask() async -> Bool
     func schedule(id: String, at date: Date, title: String, body: String) async
     func removePending(prefix: String) async
+    /// Schon zugestellte Mitteilungen aus der Mitteilungszentrale nehmen.
+    func removeDelivered(prefix: String) async
 }
 
 struct SystemReminderCenter: ReminderCenter {
@@ -231,6 +255,10 @@ struct SystemReminderCenter: ReminderCenter {
     func removePending(prefix: String) async {
         let ids = await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
         Reminders.cancel(ids)
+    }
+    func removeDelivered(prefix: String) async {
+        let ids = await UNUserNotificationCenter.current().deliveredNotifications().map(\.request.identifier).filter { $0.hasPrefix(prefix) }
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids)
     }
 }
 
@@ -247,6 +275,12 @@ enum ReminderPlanner {
         guard UserDefaults.standard.object(forKey: Prefs.remindersKey) as? Bool ?? true else { return }
         guard await center.isAuthorized() else { return }
         for plan in items { await center.schedule(id: plan.id, at: plan.date, title: plan.title, body: plan.body) }
+    }
+
+    /// „Alle Daten löschen“: nichts mehr geplant, und in der Mitteilungszentrale steht kein Paketname mehr.
+    static func loescheAlles(center: ReminderCenter = SystemReminderCenter()) async {
+        await center.removePending(prefix: prefix)
+        await center.removeDelivered(prefix: prefix)
     }
 
     /// Nach dem Speichern: erst um Erlaubnis fragen, dann planen. So geht die erste Erinnerung nicht verloren.

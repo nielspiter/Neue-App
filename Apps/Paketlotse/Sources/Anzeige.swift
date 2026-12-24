@@ -75,6 +75,39 @@ enum BandMerker {
     }
 }
 
+/// Was bei einem Problem als Nächstes zu tun ist: beim Dienst nachsehen, ohne dessen Seite die Sendung öffnen.
+struct ProblemSchritt: Equatable {
+    let titel: String
+    let seite: URL?
+}
+
+/// Klebeband der Rücksendefrist: ein Siebtel je Tag, heute mitgezählt, ab sieben Tagen die volle Breite. Eigene Regel, anders als bei
+/// Abholungen: Bei Retouren sind lange Fristen üblich, gezeigt wird nur, wann es knapp wird.
+enum RetourenBand {
+    static let felder = 7
+
+    /// Belegte Felder. `nil`: kein Band, weil abgeschickt, abgelaufen oder ohne Frist.
+    static func belegt(_ r: ReturnCase, now: Date = .now, calendar: Calendar = .current) -> Int? {
+        guard r.phase == .toSend, let bis = r.returnBy else { return nil }
+        let rest = Ledger.daysUntil(bis, from: now, calendar: calendar)
+        return rest < 0 ? nil : min(felder, rest + 1)
+    }
+
+    /// Nur eine Retoure trägt das Band: die nächste, die noch rechtzeitig wegkann.
+    static func traeger(_ alle: [ReturnCase], now: Date = .now) -> UUID? {
+        RetourenKopf.reihenfolge(alle).first { belegt($0, now: now) != nil }?.uuid
+    }
+
+    /// Was das Band zeigt, zum Vorlesen: „Noch 7 Tage“.
+    static func gesprochen(_ r: ReturnCase, now: Date = .now) -> String {
+        switch Frist(r.returnBy, now: now) {
+        case .laeuft(let tage): return tage == 1 ? T("slip.day") : T("slip.days", tage)
+        case .letzterTag: return T("slip.today")
+        case .keine, .vorbei: return ""
+        }
+    }
+}
+
 /// Zusatz hinter dem Dienst. Nur das Wort selbst bekommt eine Farbe, nie die ganze Zeile.
 struct Zusatz: Equatable {
     enum Ton { case normal, warnt, knapp }
@@ -99,10 +132,11 @@ extension Shipment {
         return "\(ziffern.prefix(3)) \(ziffern.suffix(3))"
     }
 
-    /// Code Ziffer für Ziffer zum Vorlesen, ohne Code „Code fehlt“.
+    /// Code Ziffer für Ziffer zum Vorlesen, ohne Code „Code fehlt“; leer, wenn es keinen braucht (Nachbar).
     var codeGesprochen: String {
         let zeichen = codeText.filter { !$0.isWhitespace }.map { String($0) }.joined(separator: " ")
-        return zeichen.isEmpty ? T("ticket.noCode") : T("pickup.code.spoken", zeichen)
+        if zeichen.isEmpty { return codeNoetig ? T("ticket.noCode") : "" }
+        return T("pickup.code.spoken", zeichen)
     }
 
     /// Ohne Code gibt keine Packstation und keine Filiale das Paket heraus; beim Nachbarn braucht es keinen.
@@ -163,6 +197,16 @@ extension Shipment {
         return Zusatz(wort: T(status.titleKey).kleinAmAnfang)
     }
 
+    /// Seite des Dienstes zu dieser Nummer. `nil` ohne Nummer: Dann gäbe es dort nichts zu sehen.
+    var dienstSeite: URL? { number.isEmpty ? nil : carrier.trackingURL(for: number) }
+
+    /// Der eine Knopf im Kopf des Starts: nur bei einem überfälligen Paket und wenn die Zustellung gescheitert ist. Verzögert heißt, es kommt noch.
+    func problemSchritt(now: Date = .now) -> ProblemSchritt? {
+        guard isOpen, status == .problem || status == .attempted || Ledger.group(of: self, now: now) == .overdue else { return nil }
+        guard let seite = dienstSeite else { return ProblemSchritt(titel: T("start.openShipment"), seite: nil) }
+        return ProblemSchritt(titel: T("detail.open", carrier.displayName), seite: seite)
+    }
+
     /// Eine Zeile als ein Satz für VoiceOver: „Kinderbett, Hermes, Problem“.
     func vorlesen(now: Date = .now) -> String {
         if Ledger.group(of: self, now: now) == .pickup { return vorlesenAbholung(now: now) }
@@ -172,7 +216,7 @@ extension Shipment {
 
     /// „Winterjacke, Code 4 8 2 9 1 3, Packstation 127, Lindenstraße 4, Abholen bis Dienstag, 29. Dezember, Noch 6 Tage“.
     func vorlesenAbholung(now: Date = .now) -> String {
-        ([displayTitle, codeGesprochen, placeLine] + fristGesprochen(now: now)).joined(separator: ", ")
+        ([displayTitle, codeGesprochen, placeLine] + fristGesprochen(now: now)).filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     /// Die Frist ausgeschrieben, dazu die Tage, die das Klebeband zeigt. Leer ohne eingetragenen Tag.
