@@ -100,15 +100,17 @@ struct StartAnsicht: View {
         if gross {
             VStack(alignment: .leading, spacing: 8) {
                 if let schutz { schutzZeile(schutz) }
-                saetze(texte)
+                // Mit der Schutz-Zeile eine Stufe kleiner, damit auf dem kleinen iPhone der ganze Rat über dem Knopf steht.
+                saetze(texte).dynamicTypeSize(...(schutz == nil ? DynamicTypeSize.accessibility2 : .accessibility1))
             }
             .padding(.vertical, HTStyle.Mass.abstand)
         } else {
-            if tunnel.zustand != .verbunden, daten.aktivesZuhause != nil { aendernKnopf }
+            let mitAendern = tunnel.zustand != .verbunden && daten.aktivesZuhause != nil
+            if mitAendern { aendernKnopf }
             let rest = Self.aufteilen(texte).unten
             if !rest.isEmpty || zeigtPause {
                 saetze(rest)
-                    .padding(.top, 4)
+                    .padding(.top, mitAendern ? 4 : HTStyle.Mass.abstand)
             }
         }
     }
@@ -313,7 +315,7 @@ struct StartAnsicht: View {
     /// Satz nur, wo er etwas Neues sagt: Der getrennte Zustand steht schon in Titel und Röhre.
     private var titelSatz: String? {
         guard daten.aktivesZuhause != nil else { return T("start.title.sub.nohome") }
-        if anmelden { return T("check.portal.first.text") }
+        if anmelden { return T("start.portal.text") }
         if gescheitert, let key = tunnel.fehlerKey { return T(Self.fehlerTexte(key, wireGuard: ziel?.art == .wireGuard).satz) }
         switch tunnel.zustand {
         case .verbunden: return T(belegt ? "start.sentence.on" : "start.sentence.tunnel", zielName)
@@ -392,7 +394,8 @@ struct StartAnsicht: View {
     }
 
     private func satz(_ text: String) -> some View {
-        Text(text)
+        Text(text.replacingOccurrences(of: zielName, with: zielName.nurAmLeerzeichen))
+            .accessibilityLabel(Text(text))
             .font(HTStyle.Schrift.satz)
             .foregroundStyle(gescheitert || anmelden ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
             .fixedSize(horizontal: false, vertical: true)

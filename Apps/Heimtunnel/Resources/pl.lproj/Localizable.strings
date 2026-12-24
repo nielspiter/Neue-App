@@ -426,3 +426,4 @@
 "setup.ios.next" = "iPhone zapyta zaraz o konfigurację VPN. Stuknij **Pozwól**.";
 "setup.name.clear" = "Wyczyść nazwę";
 "pay.auto.lead.short" = "Tunel włącza się w każdej obcej sieci.";
+"start.portal.text" = "Otwórz stronę logowania w Safari, zaloguj się i wróć tutaj.";

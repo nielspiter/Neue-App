@@ -426,3 +426,4 @@
 "setup.ios.next" = "El iPhone te preguntará por una configuración VPN. Toca **Permitir**.";
 "setup.name.clear" = "Borrar el nombre";
 "pay.auto.lead.short" = "El túnel arranca en cada wifi desconocido.";
+"start.portal.text" = "Abre la página de acceso en Safari, inicia sesión y vuelve aquí.";

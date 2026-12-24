@@ -77,7 +77,7 @@ struct EinrichtenAnsicht: View {
                         .padding(.horizontal, HTStyle.Mass.randFeld)
                         .padding(.top, 6)
                         .padding(.bottom, HTStyle.Mass.eng)
-                        .background(HTStyle.Farbe.grund)
+                        .htKnopfBereich()
                 }
             }
             .onAppear(perform: vorbelegen)

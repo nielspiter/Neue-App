@@ -426,3 +426,4 @@
 "setup.ios.next" = "Je iPhone vraagt zo om een VPN-configuratie. Tik op **Sta toe**.";
 "setup.name.clear" = "Naam wissen";
 "pay.auto.lead.short" = "De tunnel start op elke onbekende wifi.";
+"start.portal.text" = "Open de aanmeldpagina in Safari, meld je aan en kom dan terug.";

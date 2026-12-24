@@ -426,3 +426,4 @@
 "setup.ios.next" = "Gleich fragt das iPhone nach einer VPN-Konfiguration. Tippe auf **Erlauben**.";
 "setup.name.clear" = "Name löschen";
 "pay.auto.lead.short" = "Der Tunnel startet in jedem fremden WLAN.";
+"start.portal.text" = "Öffne die Anmeldeseite in Safari, melde dich an und komm dann zurück.";

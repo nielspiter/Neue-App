@@ -43,12 +43,12 @@ struct BezahlAnsicht: View {
         VStack(alignment: .leading, spacing: 0) {
             kopf(klein: klein)
                 .padding(.horizontal, HTStyle.Mass.rand)
-                .padding(.top, klein ? HTStyle.Mass.abstand : HTStyle.Mass.abstand + 8)
+                .padding(.top, HTStyle.Mass.abstand + 8)
             // Sehr große Schrift: Preis und Umfang vor dem Bild, deshalb ohne Röhre.
-            if !grosseSchrift { beispielStrecke(klein: klein) }
+            if !grosseSchrift { beispielStrecke(klein: klein).padding(.top, klein ? HTStyle.Mass.eng : 0) }
             leistungen(klein: klein, breite: breite)
                 .padding(.horizontal, HTStyle.Mass.rand)
-                .padding(.top, klein ? 12 : 16)
+                .padding(.top, klein ? 20 : 16)
                 // Die Leistungen stehen bei sehr großer Schrift gleich unter dem Preis; die Erklärung folgt.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             if grosseSchrift {
@@ -103,7 +103,7 @@ struct BezahlAnsicht: View {
     // MARK: Kopf
 
     private func kopf(klein: Bool) -> some View {
-        VStack(alignment: .leading, spacing: klein ? 4 : 8) {
+        VStack(alignment: .leading, spacing: 8) {
             Text(T("profile.plus"))
                 .font(HTStyle.Schrift.abschnitt)
                 .foregroundStyle(HTStyle.Farbe.leise)
@@ -144,7 +144,7 @@ struct BezahlAnsicht: View {
     // MARK: Gegenüberstellung (aus 7-a)
 
     private func spalte(_ titel: String, _ keys: [String], plus istPlus: Bool, klein: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: klein ? 5 : 8) {
+        VStack(alignment: .leading, spacing: 8) {
             // Bei sehr großer Schrift beginnen die Leistungen ohne Überschrift direkt unter „Einmalkauf · kein Abo“.
             if !(grosseSchrift && istPlus) {
                 Text(titel)

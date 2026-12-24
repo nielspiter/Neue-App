@@ -262,7 +262,7 @@ final class Runde6Tests: XCTestCase {
         XCTAssertEqual(StartAnsicht.aufteilen([lang]).unten, [lang])
         XCTAssertNil(StartAnsicht.aufteilen([]).oben)
         // Die Sätze jeder Störung haben oben Platz.
-        for key in ["start.lost.release", "start.lost.nonet", "start.fail.noanswer.why", "start.fail.noanswer.wg"] {
+        for key in ["start.lost.release", "start.lost.nonet", "start.portal.text", "start.fail.noanswer.why", "start.fail.noanswer.wg"] {
             XCTAssertLessThanOrEqual(T(key).count, StartAnsicht.zweiZeilen, key)
         }
     }
