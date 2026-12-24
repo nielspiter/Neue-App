@@ -401,7 +401,9 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(angaben[kCGImagePropertyPixelWidth as String] as? Int, 900, "volle Auflösung")
         XCTAssertEqual(angaben[kCGImagePropertyPixelHeight as String] as? Int, 1200)
         XCTAssertEqual(angaben[kCGImagePropertyOrientation as String] as? Int ?? 1, 1, "nicht doppelt gedreht")
-        XCTAssertEqual(angaben[kCGImagePropertyProfileName as String] as? String, "Display P3", "weiter Farbraum bleibt")
+        // Auf deutschem System schreibt iOS den Namen mit geschütztem Leerzeichen.
+        let profil = (angaben[kCGImagePropertyProfileName as String] as? String)?.replacingOccurrences(of: "\u{00A0}", with: " ")
+        XCTAssertEqual(profil, "Display P3", "weiter Farbraum bleibt")
     }
 
     func testHeicBleibtHeic() throws {
