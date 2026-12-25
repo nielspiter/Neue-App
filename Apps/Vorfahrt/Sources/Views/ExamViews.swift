@@ -27,26 +27,25 @@ struct ExamHomeView: View {
                     let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
                     layout {
                         ScreenTitle(text: T("tab.exam")).layoutPriority(1)
-                        if !big { Spacer(minLength: 0) }
-                        howButton
+                        if !big { Spacer(minLength: 0); howButton }
                     }
-                    readiness.padding(.top, 16)
-                    if showHow { how.padding(.top, 14) }
+                    readiness.padding(.top, big ? 8 : 16)
+                    if showHow, !big { how.padding(.top, 14) }
                 }
                 .padding(.horizontal, 24)
-                results.padding(.top, 20)
-                VStack(alignment: .leading, spacing: 12) {
-                    if let focus {
-                        LaneButton(title: T("exam.practice", T(focus.titleKey))) {
-                            nav.practice(store.topicRound(focus), kind: .topic(focus), store: store)
-                        }
+                if big {
+                    // Sehr große Schrift: Urteil und Knopf zuerst, der Verlauf und die Rechnung darunter.
+                    actions.padding(.top, 20)
+                    results.padding(.top, 28)
+                    VStack(alignment: .leading, spacing: 14) {
+                        howButton
+                        if showHow { how }
                     }
-                    button
-                    Text(freeUsedUp ? T("exam.freeUsed") : T("exam.own", store.examRules.count))
-                        .font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 24).padding(.top, 20)
+                } else {
+                    results.padding(.top, 20)
+                    actions.padding(.top, 20)
                 }
-                .padding(.horizontal, 24).padding(.top, 20)
             }
             .padding(.top, ScreenTitle.top).padding(.bottom, 32)
         }
@@ -56,6 +55,22 @@ struct ExamHomeView: View {
                 .asphalt().environment(store).environment(nav).environment(core)
         }
         .sheet(isPresented: $showAll) { allExams }
+    }
+
+    /// Was das Urteil empfiehlt, dann die Übungsprüfung.
+    private var actions: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let focus {
+                LaneButton(title: T("exam.practice", T(focus.titleKey))) {
+                    nav.practice(store.topicRound(focus), kind: .topic(focus), store: store)
+                }
+            }
+            button
+            Text(freeUsedUp ? T("exam.freeUsed") : T("exam.own", store.examRules.count))
+                .font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 24)
     }
 
     private var howButton: some View {
@@ -495,17 +510,20 @@ struct ExamResultView: View {
         } else {
             Text(T("result.cost")).font(AppFont.section).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader).padding(.top, 32)
+            // Gleich unter der Überschrift, wie nach einer Etappe: Am Seitenende stand der Satz halb am Fuß.
+            if isLatest, wrong.contains(where: { !(record.answers?[$0.id] ?? ExamAnswer()).isEmpty }) {
+                Text(T("result.back")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 2)
+            }
             ForEach(wrong) { q in
                 MistakeRow(question: q, answer: record.answers?[q.id] ?? ExamAnswer())
                 StopLine()
             }
-            if isLatest, wrong.contains(where: { !(record.answers?[$0.id] ?? ExamAnswer()).isEmpty }) {
-                Text(T("result.back")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
-            }
         }
-        if isLatest {
-            Text(readinessLine(store.readiness)).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+        // Nur der Vergleich mit vorher ist hier neu; der Stand selbst steht auf „Prüfung“.
+        if isLatest, let before {
+            let now = store.readiness
+            Text(T("result.readiness", now.low, now.high, before.low, before.high)).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
         }
     }
@@ -515,11 +533,6 @@ struct ExamResultView: View {
         let limit = record.rules.maxPoints
         if record.passed { return T(limit - record.errorPoints <= 2 ? "result.tight" : "result.ok", record.errorPoints, limit) }
         return record.failedByFives ? T("result.twoFives", record.errorPoints) : T("result.tooMany", record.errorPoints, limit)
-    }
-
-    private func readinessLine(_ r: Readiness.Estimate) -> String {
-        if let b = before { return T("result.readiness", r.low, r.high, b.low, b.high) }
-        return T("result.readinessNow", r.low, r.high)
     }
 }
 

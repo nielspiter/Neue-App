@@ -146,9 +146,9 @@ struct FirstPlanView: View {
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 
-    /// Ein Absatz statt drei: wie gerechnet wird, was gratis ist, wessen Fragen es sind.
+    /// Ein Absatz statt drei: wie gerechnet wird und was gratis ist. Wessen Fragen es sind, steht auf der ersten Seite.
     private var note: String {
-        var parts = [T("plan.own")]
+        var parts: [String] = []
         if let limit = store.practiceLimit { parts.insert(T("plan.free", limit), at: 0) }
         if !choices.isEmpty { parts.insert(T("plan.hint"), at: 0) }
         if store.planningDays() == nil { parts.insert(T("plan.fourWeeks"), at: 0) }

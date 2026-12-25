@@ -158,7 +158,6 @@
 "plan.hint" = "Calculé sans erreur.";
 "plan.kicker" = "Votre plan";
 "plan.noDate" = "Sans date, nous prévoyons 4 semaines. Touchez « modifier\U00A0» pour l’ajouter.";
-"plan.own" = "Questions maison, pas les officielles.";
 "plan.repeats" = "Plus des révisions, pour bien les retenir.";
 "plan.seen" = "Vous découvrirez %ld\U00A0questions d’ici l’examen";
 "q.finish" = "C’est parti";
@@ -206,7 +205,7 @@
 "remind.push.title" = "Votre étape vous attend";
 "remind.time" = "Heure";
 "remind.title" = "Rappel quotidien";
-"result.back" = "Vos réponses fausses sont maintenant « incertaines\U00A0» et reviennent à votre prochaine étape.";
+"result.back" = "Vos réponses fausses reviennent à votre prochaine étape.";
 "result.cost" = "Ce qui a coûté des points";
 "result.failed" = "Non réussi.";
 "result.kicker" = "Examen blanc du %@";
@@ -218,7 +217,6 @@
 "result.practice" = "S’entraîner sur %ld\U00A0erreurs";
 "result.practice.one" = "S’entraîner sur %ld\U00A0erreur";
 "result.readiness" = "Préparation\U00A0: %ld–%ld %% (avant %ld–%ld %%)";
-"result.readinessNow" = "Préparation\U00A0: %ld–%ld %%";
 "result.ruler.a11y" = "%ld\U00A0points de faute, limite %ld";
 "result.solution" = "La bonne réponse";
 "result.tight" = "%ld\U00A0points de faute sur %ld\U00A0au plus. C’était juste.";

@@ -158,7 +158,6 @@
 "plan.hint" = "Berekend zonder fouten.";
 "plan.kicker" = "Jouw plan";
 "plan.noDate" = "Zonder datum plannen we 4 weken. Tik op ‘wijzigen’ om die in te vullen.";
-"plan.own" = "Eigen oefenvragen, geen officiële.";
 "plan.repeats" = "Plus herhalingen, zodat ze blijven hangen.";
 "plan.seen" = "Je leert %ld\U00A0vragen kennen voor je examen";
 "q.finish" = "Aan de slag";
@@ -206,7 +205,7 @@
 "remind.push.title" = "Je etappe wacht";
 "remind.time" = "Tijd";
 "remind.title" = "Dagelijkse herinnering";
-"result.back" = "Wat je fout beantwoordde staat nu op ‘onzeker’ en komt terug in je volgende etappe.";
+"result.back" = "Wat je fout beantwoordde, komt terug in je volgende etappe.";
 "result.cost" = "Wat punten kostte";
 "result.failed" = "Niet geslaagd.";
 "result.kicker" = "Proefexamen van %@";
@@ -218,7 +217,6 @@
 "result.practice" = "%ld\U00A0fouten oefenen";
 "result.practice.one" = "%ld\U00A0fout oefenen";
 "result.readiness" = "Examenrijpheid: %ld–%ld %% (eerder %ld–%ld %%)";
-"result.readinessNow" = "Examenrijpheid: %ld–%ld %%";
 "result.ruler.a11y" = "%ld\U00A0foutpunten, grens %ld";
 "result.solution" = "Juist is";
 "result.tight" = "%ld van maximaal %ld\U00A0foutpunten. Dat was krap.";

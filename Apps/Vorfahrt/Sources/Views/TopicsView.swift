@@ -65,8 +65,6 @@ struct TopicsView: View {
             }
             heading(T("topics.special"))
             special
-            Text(T("legal.practice")).font(AppFont.small).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true).padding(.top, 24)
         }
     }
 

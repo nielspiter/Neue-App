@@ -12,7 +12,7 @@ Erweiterung 20 Fragen/6 Punkte, zweimal 5 Punkte = nicht bestanden), Prüfungsre
 - Regeln, Reife, Plan: `Sources/Logic/Exam.swift`; laufende Prüfung: `ExamDraft.swift`; Lernstand und Gratis-Grenze: `Store.swift`.
 - Markenzeichen: die Etappe als Straße (`Sources/Views/RoadView.swift`): eine Markierung = eine Frage, das gelbe Auto steht hinter der letzten
   Antwort. Fünf Straßen im Wechsel (`RoadForm`), `FinishStraight` = Zielgerade nach der Etappe, `PaywallRoad` = Bezahlseite. Schachbrett heißt Ziel.
-  Übungsprüfungen (`ExamLanes.swift`): Ziellinie = erlaubte Fehlerpunkte, weniger Punkte = weiter vorn, bestanden liegt dahinter, 15 pt je Punkt
+  Übungsprüfungen (`ExamLanes.swift`): Ziellinie = erlaubte Fehlerpunkte, weniger Punkte = weiter vorn, bestanden liegt dahinter, 17 pt je Punkt
   (`LaneScale`); zwei falsche 5-Punkte-Fragen halten immer davor. Autos und Asphalt sind eigene, gerechnete Bilder. Tage: `DayGrid.swift`.
 - Kauf: Einmalkauf, läuft im Code nie ab. Darum sagt die Bezahlseite „dauerhaft“, kein Ende beim Bestehen.
 - Kreuzungen mit Reihenfolge: `JunctionView.swift`. Schrift: Nata Sans.

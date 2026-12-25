@@ -10,7 +10,7 @@ struct LaneScale: Equatable {
     /// So weit bleibt die Automitte mindestens von der Linie weg: Kein Auto steht darauf (betrifft nur die Zahlen direkt an der Grenze).
     let gap: CGFloat
 
-    static let fullStep: CGFloat = 15
+    static let fullStep: CGFloat = 17
 
     /// Alle Prüfungen müssen auf die Fahrbahn passen; sind sie weit auseinander, wird der Maßstab für alle gleich kleiner.
     static func fit(_ lanes: [ExamLanes.Lane], length: CGFloat, minLine: CGFloat, gap: CGFloat) -> LaneScale {
@@ -18,6 +18,8 @@ struct LaneScale: Equatable {
         let ahead = lanes.filter(\.passed).map { CGFloat($0.limit - $0.points) + 0.5 }.max() ?? 0
         let behind = lanes.filter { $0.points > $0.limit }.map { CGFloat($0.points - $0.limit) - 0.5 }.max() ?? 0
         var step = min(fullStep, (length - 2 * room) / max(1, ahead + behind))
+        // Auch direkt vor der Linie bleibt ein ganzes Auto (halbe Länge 17) auf der Fahrbahn.
+        step = min(step, (length - room - gap - 17) / max(1, ahead))
         let line = max(minLine, ahead * step + room)
         if behind > 0 { step = min(step, (length - line - room) / behind) }
         return LaneScale(step: step, line: line, gap: gap)
@@ -67,7 +69,7 @@ struct ExamLanes: View {
     static let left: CGFloat = 105
     static let laneWidth: CGFloat = 88
     static let carScale: CGFloat = 0.62
-    static func scale(_ lanes: [Lane]) -> LaneScale { .fit(lanes, length: height, minLine: 62, gap: 22) }
+    static func scale(_ lanes: [Lane]) -> LaneScale { .fit(lanes, length: height, minLine: 58, gap: 25) }
 
     var body: some View {
         let scale = Self.scale(lanes)
@@ -131,7 +133,7 @@ struct ExamLanes: View {
             ctx.fill(Path(CGRect(x: left, y: 0, width: wide, height: high)), with: Asphalt.shading)
             ctx.fill(Path(CGRect(x: left + 5, y: 0, width: 1.8, height: high)), with: .color(.white.opacity(0.9)))
             for i in 1..<Self.slots { drawDashes(ctx, x: left + Self.laneWidth * CGFloat(i), line: scale.line, height: high) }
-            Checker.draw(ctx, in: CGRect(x: left + 7, y: scale.line - 5, width: wide - 7, height: 10), rows: 2, columns: 56)
+            Checker.draw(ctx, in: CGRect(x: left + 7, y: scale.line - 4, width: wide - 7, height: 8), rows: 2, columns: 70)
             ctx.fill(Path(CGRect(x: 24, y: scale.line - 0.5, width: left - 30, height: 1)), with: .color(Palette.outline))
             for (i, l) in lanes.enumerated() {
                 let at = CGPoint(x: left + Self.laneWidth * (CGFloat(i) + 0.5), y: scale.line - scale.distance(l))
@@ -157,7 +159,7 @@ struct ResultLane: View {
 
     static let height: CGFloat = 92
     static let carScale: CGFloat = 0.92
-    static func scale(_ lane: ExamLanes.Lane) -> LaneScale { .fit([lane], length: 393, minLine: 130, gap: 32) }
+    static func scale(_ lane: ExamLanes.Lane) -> LaneScale { .fit([lane], length: 393, minLine: 130, gap: 37) }
 
     var body: some View {
         let scale = Self.scale(lane)

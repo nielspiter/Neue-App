@@ -158,7 +158,6 @@
 "plan.hint" = "Calculado sin errores.";
 "plan.kicker" = "Tu plan";
 "plan.noDate" = "Sin fecha planeamos 4 semanas. Toca «cambiar» para añadirla.";
-"plan.own" = "Preguntas propias, no oficiales.";
 "plan.repeats" = "Más los repasos, para que se queden.";
 "plan.seen" = "Conocerás %ld\U00A0preguntas hasta el examen";
 "q.finish" = "Vamos";
@@ -206,7 +205,7 @@
 "remind.push.title" = "Tu etapa te espera";
 "remind.time" = "Hora";
 "remind.title" = "Recordatorio diario";
-"result.back" = "Lo que respondiste mal está ahora en «inseguras» y vuelve en tu próxima etapa.";
+"result.back" = "Lo que respondiste mal vuelve en tu próxima etapa.";
 "result.cost" = "Lo que costó puntos";
 "result.failed" = "No aprobado.";
 "result.kicker" = "Examen de prueba del %@";
@@ -218,7 +217,6 @@
 "result.practice" = "Practicar %ld\U00A0errores";
 "result.practice.one" = "Practicar %ld\U00A0error";
 "result.readiness" = "Preparación: %ld–%ld %% (antes %ld–%ld %%)";
-"result.readinessNow" = "Preparación: %ld–%ld %%";
 "result.ruler.a11y" = "%ld\U00A0puntos de error, límite %ld";
 "result.solution" = "Lo correcto";
 "result.tight" = "%ld de %ld\U00A0puntos de error como máximo. Por poco.";
