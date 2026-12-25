@@ -1,0 +1,68 @@
+{
+  "is_plant": true,
+  "is_fungus": false,
+  "common_name": "Costela-de-adão",
+  "botanical_name": "Monstera deliciosa",
+  "family": "Araceae",
+  "confidence": "high",
+  "need_more": "none",
+  "features": [
+    "Buracos na folha",
+    "Fendas até à borda",
+    "Folhas grandes em forma de coração"
+  ],
+  "lookalikes": [
+    {
+      "common_name": "Filodendro-arbóreo",
+      "botanical_name": "Philodendron bipinnatifidum",
+      "difference": "Folhas muito recortadas, mas sem buracos no limbo."
+    }
+  ],
+  "toxicity": {
+    "humans": "mild",
+    "dogs": "toxic",
+    "cats": "toxic",
+    "note": "A seiva irrita a boca e a garganta.",
+    "source": "ASPCA, centro de informação antivenenos"
+  },
+  "care": {
+    "water_every_days": 7,
+    "water": "Regar quando os 3 cm superiores de terra estiverem secos; não deixar água no cachepô.",
+    "light": "Muita luz, sem sol forte do meio-dia.",
+    "soil": "Substrato leve para aráceas ou plantas de vaso, com casca.",
+    "temperature": "A partir de 15 °C, ideal 20–25 °C.",
+    "fertilize": "De abril a setembro, adubo líquido a cada 2 semanas.",
+    "fertilize_every_days": 14,
+    "light_level": 2
+  },
+  "kind": "houseplant",
+  "tip": "Não cortar as raízes aéreas; é melhor guiá-las para um tutor de musgo.",
+  "plant_name": "Costela-de-adão",
+  "problem": "Uma folha está verde-clara",
+  "quick_fix": "Não fazer nada, só observar",
+  "causes": [
+    {
+      "title": "Folha jovem, ainda vai escurecer",
+      "likelihood": "high",
+      "check": "A folha mais clara é a mais nova, macia e brilhante."
+    },
+    {
+      "title": "Pouca luz",
+      "likelihood": "medium",
+      "check": "As folhas mais velhas também ficam pálidas."
+    },
+    {
+      "title": "Falta de ferro",
+      "likelihood": "low",
+      "check": "As nervuras ficam verdes, o resto da folha amarelece."
+    }
+  ],
+  "steps": [
+    "Deixar a folha clara na planta.",
+    "Colocar num sítio com luz, sem sol forte do meio-dia.",
+    "Continuar a regar quando os 3 cm superiores de terra estiverem secos.",
+    "Tirar uma foto de controlo após 14 dias."
+  ],
+  "recheck_days": 14,
+  "severity": "mild"
+}

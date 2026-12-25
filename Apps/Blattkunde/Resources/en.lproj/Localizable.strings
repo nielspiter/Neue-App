@@ -64,10 +64,10 @@
 "core.trial.reminder.detail" = "We'll send you a notification that your trial ends soon.";
 "core.trial.reminder.detail.ask" = "If you allow notifications, we will remind you that the trial ends soon.";
 "core.trust.nextStep" = "Your next step";
-"demo.case.c1" = "Too wet, the roots are rotting";
-"demo.case.c1.check" = "Soil smells musty, leaves yellow from the bottom";
-"demo.case.fix" = "Don't water for 2 weeks, no water left in the outer pot.";
-"demo.case.problem" = "Yellow leaves, brown edges";
+"demo.case.c1" = "Young leaf, still getting darker";
+"demo.case.c1.check" = "The lightest leaf is the newest one, soft and shiny.";
+"demo.case.fix" = "Do nothing, just watch it";
+"demo.case.problem" = "One leaf is light green";
 "demo.garden" = "Swiss cheese plant;Monstera deliciosa;7;Araceae|Basil;Ocimum basilicum;2;Lamiaceae|Lemon tree;Citrus limon;4;Rutaceae|Maidenhair fern;Adiantum raddianum;3;Pteridaceae";
 "demo.herbar" = "Norway maple;Acer platanoides;Sapindaceae|Lupin;Lupinus sp.;Fabaceae";
 "demo.nickname" = "Monstera in the hallway";

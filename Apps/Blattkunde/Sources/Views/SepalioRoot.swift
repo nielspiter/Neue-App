@@ -8,7 +8,7 @@ func coreText(_ key: String, _ args: CVarArg...) -> String {
     String(format: CoreText.current(key), locale: PlantLanguage.locale, arguments: args)
 }
 
-/// Einstieg: erste Seite → zwei Fragen → Kamera. Wie `CoreRoot` des Kerns, aber mit eigener erster Seite und eigener Bezahlseite.
+/// Einstieg: erste Seite → zwei Fragen → Kamera. Wie `CoreRoot` des Kerns, aber mit eigener erster Seite, eigenen Fragen (`QuestionsPage`) und eigener Bezahlseite.
 struct SepalioRoot: View {
     @Binding var tab: String
     /// Dieselbe Stufe wie im Kern: 0 Fragen, 2 App.
@@ -32,8 +32,7 @@ struct SepalioRoot: View {
             } else if showsWelcome {
                 WelcomePage { withAnimation(.easeInOut) { showsWelcome = false } }
             } else {
-                OnboardingFlow(questions: AppRecipe.questions, minimumAge: core.config.minimumAge,
-                               initial: OnboardingStore.load(), finishTitle: T("q.finish")) { result in
+                QuestionsPage(questions: AppRecipe.questions, finishTitle: T("q.finish")) { result in
                     OnboardingStore.save(result)
                     core.wantsImmediateScan = true
                     withAnimation(.easeInOut) { stage = 2 }
@@ -63,7 +62,7 @@ extension CoreServices {
     }
 }
 
-/// Erste Seite: ein Beispielfoto mit halbem Wasserstand. Farbe, Linie, Tag und Giftangabe sehen genauso aus wie später bei den
+/// Erste Seite: ein Beispielfoto mit halbem Wasserstand. Farbe, Graugrenze, Tag und Giftangabe sehen genauso aus wie später bei den
 /// eigenen Pflanzen, weil sie aus denselben Regeln kommen.
 struct WelcomePage: View {
     let onContinue: () -> Void

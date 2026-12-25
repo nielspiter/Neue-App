@@ -1,0 +1,68 @@
+{
+  "is_plant": true,
+  "is_fungus": false,
+  "common_name": "Swiss cheese plant",
+  "botanical_name": "Monstera deliciosa",
+  "family": "Araceae",
+  "confidence": "high",
+  "need_more": "none",
+  "features": [
+    "Holes in the leaf",
+    "Slits reaching the edge",
+    "Large, heart-shaped leaves"
+  ],
+  "lookalikes": [
+    {
+      "common_name": "Tree philodendron",
+      "botanical_name": "Philodendron bipinnatifidum",
+      "difference": "Leaves deeply lobed, but without holes in the blade."
+    }
+  ],
+  "toxicity": {
+    "humans": "mild",
+    "dogs": "toxic",
+    "cats": "toxic",
+    "note": "The sap irritates the mouth and throat.",
+    "source": "ASPCA, poison information centre"
+  },
+  "care": {
+    "water_every_days": 7,
+    "water": "Water when the top 3 cm of soil are dry; leave no water in the outer pot.",
+    "light": "Bright, no harsh midday sun.",
+    "soil": "Loose aroid or potted plant mix with bark.",
+    "temperature": "From 15 °C, ideally 20–25 °C.",
+    "fertilize": "April to September: liquid fertiliser every 2 weeks.",
+    "fertilize_every_days": 14,
+    "light_level": 2
+  },
+  "kind": "houseplant",
+  "tip": "Don't cut off the aerial roots; guide them to a moss pole instead.",
+  "plant_name": "Swiss cheese plant",
+  "problem": "One leaf is light green",
+  "quick_fix": "Do nothing, just watch it",
+  "causes": [
+    {
+      "title": "Young leaf, still getting darker",
+      "likelihood": "high",
+      "check": "The lightest leaf is the newest one, soft and shiny."
+    },
+    {
+      "title": "Too little light",
+      "likelihood": "medium",
+      "check": "Older leaves are turning pale too."
+    },
+    {
+      "title": "Iron deficiency",
+      "likelihood": "low",
+      "check": "The veins stay green while the areas between them turn yellow."
+    }
+  ],
+  "steps": [
+    "Leave the light leaf on the plant.",
+    "Keep it bright, without harsh midday sun.",
+    "Keep watering when the top 3 cm of soil are dry.",
+    "Take a follow-up photo after 14 days."
+  ],
+  "recheck_days": 14,
+  "severity": "mild"
+}

@@ -1,0 +1,68 @@
+{
+  "is_plant": true,
+  "is_fungus": false,
+  "common_name": "Monstera",
+  "botanical_name": "Monstera deliciosa",
+  "family": "Araceae",
+  "confidence": "high",
+  "need_more": "none",
+  "features": [
+    "Trous dans la feuille",
+    "Fentes jusqu'au bord",
+    "Grandes feuilles en forme de cœur"
+  ],
+  "lookalikes": [
+    {
+      "common_name": "Philodendron arborescent",
+      "botanical_name": "Philodendron bipinnatifidum",
+      "difference": "Feuilles profondément découpées, mais sans trous dans le limbe."
+    }
+  ],
+  "toxicity": {
+    "humans": "mild",
+    "dogs": "toxic",
+    "cats": "toxic",
+    "note": "La sève irrite la bouche et la gorge.",
+    "source": "ASPCA, centre antipoison"
+  },
+  "care": {
+    "water_every_days": 7,
+    "water": "Arroser quand les 3 cm supérieurs du terreau sont secs ; ne pas laisser d'eau dans le cache-pot.",
+    "light": "Lumineux, sans soleil fort de midi.",
+    "soil": "Terreau léger pour aracées ou plantes en pot, avec des écorces.",
+    "temperature": "À partir de 15 °C, idéalement 20–25 °C.",
+    "fertilize": "D'avril à septembre, engrais liquide toutes les 2 semaines.",
+    "fertilize_every_days": 14,
+    "light_level": 2
+  },
+  "kind": "houseplant",
+  "tip": "Ne pas couper les racines aériennes ; mieux vaut les guider vers un tuteur en mousse.",
+  "plant_name": "Monstera",
+  "problem": "Une feuille est vert clair",
+  "quick_fix": "Ne rien faire, seulement observer",
+  "causes": [
+    {
+      "title": "Jeune feuille, elle va encore foncer",
+      "likelihood": "high",
+      "check": "La feuille la plus claire est la plus récente, souple et brillante."
+    },
+    {
+      "title": "Trop peu de lumière",
+      "likelihood": "medium",
+      "check": "Les feuilles plus âgées pâlissent aussi."
+    },
+    {
+      "title": "Carence en fer",
+      "likelihood": "low",
+      "check": "Les nervures restent vertes, le reste de la feuille jaunit."
+    }
+  ],
+  "steps": [
+    "Laisser la feuille claire en place.",
+    "Placer à la lumière, sans soleil fort de midi.",
+    "Continuer d'arroser quand les 3 cm supérieurs du terreau sont secs.",
+    "Prendre une photo de contrôle après 14 jours."
+  ],
+  "recheck_days": 14,
+  "severity": "mild"
+}

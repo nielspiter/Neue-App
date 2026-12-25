@@ -64,10 +64,10 @@
 "core.trial.reminder.detail" = "Enviamos-lhe uma notificação a avisar que o teste termina em breve.";
 "core.trial.reminder.detail.ask" = "Se permitir notificações, avisamos que o teste termina em breve.";
 "core.trust.nextStep" = "O seu próximo passo";
-"demo.case.c1" = "Demasiado húmida, as raízes apodrecem";
-"demo.case.c1.check" = "A terra cheira a mofo, folhas amarelas de baixo para cima";
-"demo.case.fix" = "Não regar durante 2 semanas, sem água no cachepô.";
-"demo.case.problem" = "Folhas amarelas, bordas acastanhadas";
+"demo.case.c1" = "Folha jovem, ainda vai escurecer";
+"demo.case.c1.check" = "A folha mais clara é a mais nova, macia e brilhante.";
+"demo.case.fix" = "Não fazer nada, só observar";
+"demo.case.problem" = "Uma folha está verde-clara";
 "demo.garden" = "Costela-de-adão;Monstera deliciosa;7;Araceae|Manjericão;Ocimum basilicum;2;Lamiaceae|Limoeiro;Citrus limon;4;Rutaceae|Avenca;Adiantum raddianum;3;Pteridaceae";
 "demo.herbar" = "Bordo-da-noruega;Acer platanoides;Sapindaceae|Tremoceiro;Lupinus sp.;Fabaceae";
 "demo.nickname" = "Monstera do corredor";

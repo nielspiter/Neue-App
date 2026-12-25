@@ -386,7 +386,7 @@ struct SpecimenDetailView: View {
                 if let analysis = specimen.analysis {
                     ToxicBand(toxicity: analysis.shownToxicity, withholdsSafe: analysis.withholdsSafe)
                 }
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 28) {
                     if let analysis = specimen.analysis {
                         if specimen.inGarden { waterBlock }
                         careBlock(analysis.care)
@@ -396,8 +396,9 @@ struct SpecimenDetailView: View {
                     }
                     buttons
                 }
-                .padding(20)
-                .padding(.bottom, 90)
+                .padding(.horizontal, 20)
+                .padding(.top, 28)
+                .padding(.bottom, 110)
             }
         }
         .onAppear(perform: renderLabel)

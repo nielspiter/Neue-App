@@ -64,11 +64,11 @@
 "core.trial.reminder.detail" = "Nous vous enverrons une notification pour vous prévenir que l'essai se termine bientôt.";
 "core.trial.reminder.detail.ask" = "Si vous autorisez les notifications, nous vous rappellerons que l'essai se termine bientôt.";
 "core.trust.nextStep" = "Votre prochaine étape";
-"demo.case.c1" = "Trop humide, les racines pourrissent";
-"demo.case.c1.check" = "Le terreau sent le moisi, feuilles jaunes par le bas";
-"demo.case.fix" = "Ne pas arroser pendant 2 semaines, pas d'eau dans le cache-pot.";
-"demo.case.problem" = "Feuilles jaunes, bords bruns";
-"demo.garden" = "Faux philodendron;Monstera deliciosa;7;Araceae|Basilic;Ocimum basilicum;2;Lamiaceae|Citronnier;Citrus limon;4;Rutaceae|Capillaire;Adiantum raddianum;3;Pteridaceae";
+"demo.case.c1" = "Jeune feuille, elle va encore foncer";
+"demo.case.c1.check" = "La feuille la plus claire est la plus récente, souple et brillante.";
+"demo.case.fix" = "Ne rien faire, seulement observer";
+"demo.case.problem" = "Une feuille est vert clair";
+"demo.garden" = "Monstera;Monstera deliciosa;7;Araceae|Basilic;Ocimum basilicum;2;Lamiaceae|Citronnier;Citrus limon;4;Rutaceae|Capillaire;Adiantum raddianum;3;Pteridaceae";
 "demo.herbar" = "Érable plane;Acer platanoides;Sapindaceae|Lupin;Lupinus sp.;Fabaceae";
 "demo.nickname" = "Monstera du couloir";
 "demo.pill" = "Exemple";

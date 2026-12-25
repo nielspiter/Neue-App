@@ -64,10 +64,10 @@
 "core.trial.reminder.detail" = "We herinneren u met een melding eraan dat de proefperiode bijna afloopt.";
 "core.trial.reminder.detail.ask" = "Als u meldingen toestaat, herinneren we u eraan dat de proefperiode bijna afloopt.";
 "core.trust.nextStep" = "Uw volgende stap";
-"demo.case.c1" = "Te nat, de wortels rotten";
-"demo.case.c1.check" = "Grond ruikt muf, bladeren worden geel van onderaf";
-"demo.case.fix" = "2 weken geen water geven, geen water laten staan in de sierpot.";
-"demo.case.problem" = "Gele bladeren, bruine randen";
+"demo.case.c1" = "Jong blad, wordt nog donkerder";
+"demo.case.c1.check" = "Het lichtste blad is het nieuwste, zacht en glanzend.";
+"demo.case.fix" = "Niets doen, alleen in de gaten houden";
+"demo.case.problem" = "Eén blad is lichtgroen";
 "demo.garden" = "Gatenplant;Monstera deliciosa;7;Araceae|Basilicum;Ocimum basilicum;2;Lamiaceae|Citroenboom;Citrus limon;4;Rutaceae|Venushaar;Adiantum raddianum;3;Pteridaceae";
 "demo.herbar" = "Noorse esdoorn;Acer platanoides;Sapindaceae|Lupine;Lupinus sp.;Fabaceae";
 "demo.nickname" = "Monstera in de gang";

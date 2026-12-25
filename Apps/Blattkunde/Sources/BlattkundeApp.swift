@@ -15,7 +15,10 @@ struct BlattkundeApp: App {
     @MainActor private static func services() -> CoreServices {
         CoreText.apply(language: PlantLanguage.effective, overrides: AppRecipe.coreTexts)
         // Ein Beispiel für beide Abläufe (Bestimmen und Doktor): die Datei enthält die Felder beider Antworten.
-        let demo = Bundle.main.url(forResource: "DemoPlant", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        // Je Sprache eine Datei; `DemoPlant.json` ist Deutsch und springt ein, falls eine fehlt.
+        let file = Bundle.main.url(forResource: "DemoPlant-\(PlantLanguage.effective)", withExtension: "json")
+            ?? Bundle.main.url(forResource: "DemoPlant", withExtension: "json")
+        let demo = file.flatMap { try? Data(contentsOf: $0) }
         return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo)
     }
 

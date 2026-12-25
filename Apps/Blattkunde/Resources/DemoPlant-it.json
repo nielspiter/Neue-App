@@ -1,0 +1,68 @@
+{
+  "is_plant": true,
+  "is_fungus": false,
+  "common_name": "Monstera",
+  "botanical_name": "Monstera deliciosa",
+  "family": "Araceae",
+  "confidence": "high",
+  "need_more": "none",
+  "features": [
+    "Fori nella foglia",
+    "Tagli fino al bordo",
+    "Foglie grandi a forma di cuore"
+  ],
+  "lookalikes": [
+    {
+      "common_name": "Filodendro arboreo",
+      "botanical_name": "Philodendron bipinnatifidum",
+      "difference": "Foglie profondamente lobate, ma senza fori nella lamina."
+    }
+  ],
+  "toxicity": {
+    "humans": "mild",
+    "dogs": "toxic",
+    "cats": "toxic",
+    "note": "La linfa irrita la bocca e la gola.",
+    "source": "ASPCA, centro antiveleni"
+  },
+  "care": {
+    "water_every_days": 7,
+    "water": "Annaffiare quando i primi 3 cm di terriccio sono asciutti; non lasciare acqua nel coprivaso.",
+    "light": "Luminoso, senza sole forte di mezzogiorno.",
+    "soil": "Terriccio leggero per aracee o piante in vaso, con corteccia.",
+    "temperature": "Da 15 °C, ideale 20–25 °C.",
+    "fertilize": "Da aprile a settembre, concime liquido ogni 2 settimane.",
+    "fertilize_every_days": 14,
+    "light_level": 2
+  },
+  "kind": "houseplant",
+  "tip": "Non tagliare le radici aeree; meglio guidarle verso un tutore di muschio.",
+  "plant_name": "Monstera",
+  "problem": "Una foglia è verde chiaro",
+  "quick_fix": "Non fare nulla, solo osservare",
+  "causes": [
+    {
+      "title": "Foglia giovane, si scurirà ancora",
+      "likelihood": "high",
+      "check": "La foglia più chiara è la più recente, morbida e lucida."
+    },
+    {
+      "title": "Troppa poca luce",
+      "likelihood": "medium",
+      "check": "Anche le foglie più vecchie impallidiscono."
+    },
+    {
+      "title": "Carenza di ferro",
+      "likelihood": "low",
+      "check": "Le nervature restano verdi, il resto della foglia ingiallisce."
+    }
+  ],
+  "steps": [
+    "Lasciare la foglia chiara sulla pianta.",
+    "Tenere in un posto luminoso, senza sole forte di mezzogiorno.",
+    "Continuare ad annaffiare quando i primi 3 cm di terriccio sono asciutti.",
+    "Fare una foto di controllo dopo 14 giorni."
+  ],
+  "recheck_days": 14,
+  "severity": "mild"
+}

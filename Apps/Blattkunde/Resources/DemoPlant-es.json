@@ -1,0 +1,68 @@
+{
+  "is_plant": true,
+  "is_fungus": false,
+  "common_name": "Costilla de Adán",
+  "botanical_name": "Monstera deliciosa",
+  "family": "Araceae",
+  "confidence": "high",
+  "need_more": "none",
+  "features": [
+    "Agujeros en la hoja",
+    "Hendiduras hasta el borde",
+    "Hojas grandes en forma de corazón"
+  ],
+  "lookalikes": [
+    {
+      "common_name": "Filodendro arbóreo",
+      "botanical_name": "Philodendron bipinnatifidum",
+      "difference": "Hojas muy lobuladas, pero sin agujeros en la lámina."
+    }
+  ],
+  "toxicity": {
+    "humans": "mild",
+    "dogs": "toxic",
+    "cats": "toxic",
+    "note": "La savia irrita la boca y la garganta.",
+    "source": "ASPCA, centro de información toxicológica"
+  },
+  "care": {
+    "water_every_days": 7,
+    "water": "Regar cuando los 3 cm superiores de tierra estén secos; no dejar agua en el cubremacetas.",
+    "light": "Luz abundante, sin sol fuerte de mediodía.",
+    "soil": "Sustrato suelto para aráceas o plantas de maceta, con corteza.",
+    "temperature": "A partir de 15 °C, ideal 20–25 °C.",
+    "fertilize": "De abril a septiembre, abono líquido cada 2 semanas.",
+    "fertilize_every_days": 14,
+    "light_level": 2
+  },
+  "kind": "houseplant",
+  "tip": "No cortar las raíces aéreas; mejor guiarlas hacia un tutor de musgo.",
+  "plant_name": "Costilla de Adán",
+  "problem": "Una hoja es verde claro",
+  "quick_fix": "No hacer nada, solo observar",
+  "causes": [
+    {
+      "title": "Hoja joven, aún se oscurecerá",
+      "likelihood": "high",
+      "check": "La hoja más clara es la más nueva, blanda y brillante."
+    },
+    {
+      "title": "Poca luz",
+      "likelihood": "medium",
+      "check": "Las hojas más viejas también palidecen."
+    },
+    {
+      "title": "Falta de hierro",
+      "likelihood": "low",
+      "check": "Los nervios siguen verdes y el resto de la hoja amarillea."
+    }
+  ],
+  "steps": [
+    "Dejar la hoja clara en la planta.",
+    "Colocar con mucha luz, sin sol fuerte de mediodía.",
+    "Seguir regando cuando los 3 cm superiores de tierra estén secos.",
+    "Hacer una foto de control a los 14 días."
+  ],
+  "recheck_days": 14,
+  "severity": "mild"
+}

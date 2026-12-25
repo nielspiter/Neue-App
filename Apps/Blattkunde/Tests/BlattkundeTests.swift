@@ -27,6 +27,22 @@ final class BlattkundeTests: XCTestCase {
         XCTAssertEqual(diagnosis.recheckDays, 14)
     }
 
+    /// Beispielpflanze in allen Sprachen: eigene Texte, aber überall dieselbe Pflanze und dieselbe Gift-Einstufung.
+    func testDemoIsTranslatedWithSameToxicity() throws {
+        let german = try JSONDecoder().decode(PlantID.self, from: demoData())
+        for language in PlantLanguage.options.map(\.id) where language != "de" {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoPlant-\(language)", withExtension: "json"), language)
+            let data = try Data(contentsOf: url)
+            let plant = try JSONDecoder().decode(PlantID.self, from: data)
+            XCTAssertEqual(plant.botanicalName, german.botanicalName, language)
+            XCTAssertEqual(plant.toxicity.humans, german.toxicity.humans, language)
+            XCTAssertEqual(plant.toxicity.dogs, german.toxicity.dogs, language)
+            XCTAssertEqual(plant.toxicity.cats, german.toxicity.cats, language)
+            XCTAssertNotEqual(plant.toxicity.note, german.toxicity.note, language)
+            XCTAssertEqual(try JSONDecoder().decode(Diagnosis.self, from: data).causes.count, 3, language)
+        }
+    }
+
     /// Soll X2/X3: Pilze und Nicht-Pflanzen zählen nie als Bestimmung.
     func testFungusAndNonPlantAreNotUsable() throws {
         let fungus = try JSONDecoder().decode(PlantID.self, from: Data(#"{"is_plant": false, "is_fungus": true, "common_name": ""}"#.utf8))

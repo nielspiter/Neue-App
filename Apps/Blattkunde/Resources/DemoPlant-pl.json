@@ -1,0 +1,68 @@
+{
+  "is_plant": true,
+  "is_fungus": false,
+  "common_name": "Monstera",
+  "botanical_name": "Monstera deliciosa",
+  "family": "Araceae",
+  "confidence": "high",
+  "need_more": "none",
+  "features": [
+    "Dziury w liściu",
+    "Wcięcia aż do brzegu",
+    "Duże liście w kształcie serca"
+  ],
+  "lookalikes": [
+    {
+      "common_name": "Filodendron pierzastodzielny",
+      "botanical_name": "Philodendron bipinnatifidum",
+      "difference": "Liście głęboko powcinane, ale bez dziur w blaszce."
+    }
+  ],
+  "toxicity": {
+    "humans": "mild",
+    "dogs": "toxic",
+    "cats": "toxic",
+    "note": "Sok podrażnia usta i gardło.",
+    "source": "ASPCA, ośrodek informacji toksykologicznej"
+  },
+  "care": {
+    "water_every_days": 7,
+    "water": "Podlewać, gdy górne 3 cm ziemi są suche; nie zostawiać wody w osłonce.",
+    "light": "Jasno, bez ostrego słońca w południe.",
+    "soil": "Przepuszczalna ziemia do roślin obrazkowatych lub doniczkowych, z korą.",
+    "temperature": "Od 15 °C, najlepiej 20–25 °C.",
+    "fertilize": "Od kwietnia do września nawóz w płynie co 2 tygodnie.",
+    "fertilize_every_days": 14,
+    "light_level": 2
+  },
+  "kind": "houseplant",
+  "tip": "Nie obcinać korzeni powietrznych, lepiej poprowadzić je po paliku z mchem.",
+  "plant_name": "Monstera",
+  "problem": "Jeden liść jest jasnozielony",
+  "quick_fix": "Nic nie robić, tylko obserwować",
+  "causes": [
+    {
+      "title": "Młody liść, jeszcze ściemnieje",
+      "likelihood": "high",
+      "check": "Najjaśniejszy liść jest najmłodszy, miękki i błyszczący."
+    },
+    {
+      "title": "Za mało światła",
+      "likelihood": "medium",
+      "check": "Starsze liście też bledną."
+    },
+    {
+      "title": "Niedobór żelaza",
+      "likelihood": "low",
+      "check": "Nerwy pozostają zielone, a reszta liścia żółknie."
+    }
+  ],
+  "steps": [
+    "Zostawić jasny liść na roślinie.",
+    "Postawić w jasnym miejscu, bez ostrego słońca w południe.",
+    "Podlewać dalej, gdy górne 3 cm ziemi są suche.",
+    "Po 14 dniach zrobić zdjęcie kontrolne."
+  ],
+  "recheck_days": 14,
+  "severity": "mild"
+}

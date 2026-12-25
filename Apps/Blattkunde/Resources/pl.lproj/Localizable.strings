@@ -64,11 +64,11 @@
 "core.trial.reminder.detail" = "Przyjdzie powiadomienie, że okres próbny wkrótce się kończy.";
 "core.trial.reminder.detail.ask" = "Po zezwoleniu na powiadomienia przyjdzie przypomnienie, że okres próbny wkrótce się kończy.";
 "core.trust.nextStep" = "Twój następny krok";
-"demo.case.c1" = "Za mokro, korzenie gniją";
-"demo.case.c1.check" = "Ziemia pachnie stęchlizną, liście żółkną od dołu";
-"demo.case.fix" = "Nie podlewać przez 2 tygodnie, bez wody w osłonce.";
-"demo.case.problem" = "Żółte liście, brązowe brzegi";
-"demo.garden" = "Monstera dziurawa;Monstera deliciosa;7;Araceae|Bazylia;Ocimum basilicum;2;Lamiaceae|Cytryna;Citrus limon;4;Rutaceae|Niekropień;Adiantum raddianum;3;Pteridaceae";
+"demo.case.c1" = "Młody liść, jeszcze ściemnieje";
+"demo.case.c1.check" = "Najjaśniejszy liść jest najmłodszy, miękki i błyszczący.";
+"demo.case.fix" = "Nic nie robić, tylko obserwować";
+"demo.case.problem" = "Jeden liść jest jasnozielony";
+"demo.garden" = "Monstera;Monstera deliciosa;7;Araceae|Bazylia;Ocimum basilicum;2;Lamiaceae|Cytryna;Citrus limon;4;Rutaceae|Niekropień;Adiantum raddianum;3;Pteridaceae";
 "demo.herbar" = "Klon zwyczajny;Acer platanoides;Sapindaceae|Łubin;Lupinus sp.;Fabaceae";
 "demo.nickname" = "Monstera w korytarzu";
 "demo.pill" = "Przykład";

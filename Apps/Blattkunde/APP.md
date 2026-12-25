@@ -12,15 +12,16 @@ jede Bestimmung wird ein nummerierter Herbar-Beleg (Etikett teilbar).
 - Grundstil: „Farbe ist Wasser“ (Meisterentwurf 25.12.2026): randlose eigene Fotos statt Karten, SF Pro, Jade = Hauptknopf, Blau = gießen,
   Orangerot = giftig. Alle Werte in `Sources/Views/Herbar.swift`. „Lichtblatt“, „Haarlinie“, „Kühlbogen“ und „Herbarbeleg“ sind verworfen.
 - Fotos groß (25.12.2026): Start zeigt eine Pflanze über die ganze Breite, die übrigen klein in einer Zeile; Grau ist ein helles Schwarzweißfoto,
-  Schrift auf Fotos immer weiß. Garten: heute fällige Pflanze in voller Breite. Doktor beginnt mit dem offenen Fall. Bezahlseite zeigt die zuletzt bestimmte
-  eigene Pflanze. Profil nennt je Kind, Hund und Katze die betroffenen Pflanzen. Entwurf: `meister/acht`.
+  Schrift auf Fotos immer weiß. Garten: heute fällige Pflanze in voller Breite. Doktor beginnt mit dem offenen Fall. Bezahlseite zeigt
+  vier Beispielpflanzen als Band. Profil nennt je Kind, Hund und Katze die betroffenen Pflanzen. Entwurf: `meister/acht`.
 - Wasserregel (eine für alle Seiten, `Watering.waterLevel`): Es zählen nur die Tage bis zum nächsten Gießen. Fällig = 0, je Tag 30 % + 10 %,
-  ab 7 Tagen voll; am Gießtag selbst immer voll; ohne Gießplan volles Foto ohne Linie.
+  ab 7 Tagen voll; am Gießtag selbst immer voll; ohne Gießplan volles Foto.
+  Die Grenze zwischen Farbe und Grau ist ein weicher Übergang, nie eine Linie: Jede Pflanze bleibt ein Foto.
 - Giftangaben: ein Schild für alle Fotos (`ToxicShield`, schlimmste Einstufung; „unbekannt“ wiegt schwerer als „ungiftig“), „giftig“ und
   „leicht giftig“ stehen nie in einem Satz (`Household.statements`). Die Bestimmung heißt höchstens „sehr wahrscheinlich“, nie „sicher“.
 - Aufbau-Variante (neu, Abstand ≥ 7 zu jeder Zeile in docs/VARIANTEN.md, nächste: Briefklar 7):
   quiet | segments | tiles | links | straightToScan | calm | checklist | corners | stepper | filled | capsule, solid | grouped | default, semibold
-  Einstieg (`SepalioRoot`), Aufnahme (`PlantCapturePage`) und Bezahlseite (`SepalioPaywall`) sind eigene Seiten; Abstand zu `docs/VARIANTEN.md` nach dem Umbau neu zählen.
+  Einstieg (`SepalioRoot`), Fragen (`QuestionsPage`), Aufnahme (`PlantCapturePage`) und Bezahlseite (`SepalioPaywall`) sind eigene Seiten; Abstand zu `docs/VARIANTEN.md` nach dem Umbau neu zählen.
 - Sprachen: DE, EN, FR, ES, IT, PT, NL, PL; Sprachwahl im Profil (Texte-Quelle `texte/`, erzeugen mit `python3 Apps/Blattkunde/texte/build.py`).
 - Datenblatt: Fotos (max. 4, verkleinert), Sprache, Land, Standorte aus dem Fragebogen → Proxy → KI-Dienst; nichts gespeichert.
   Haushalt (Kinder/Tiere), Garten, Herbar, Fälle nur auf dem Gerät.
@@ -44,4 +45,4 @@ Begründung je Bildschirm (`BEGRUENDUNG.md`), Vorstellung (`VORSTELLUNG.md`).
 
 ## Fotos vor dem Store
 - Erledigt am 25.12.2026: Fensterblatt (`demo-scan`, `garden-0`), Zitronenbaum (`garden-2`), Lupine (`herbar-1`), Nachweise in `BILDNACHWEISE.md`.
-- Doktor (`doctor-0`): eine wirklich kranke Pflanze mit gelben Blättern. Das jetzige zeigt ein gesundes Fensterblatt.
+- Doktor (`doctor-0`): zeigt ehrlich ein junges, hellgrünes Blatt mit harmlosem Befund. Besser wäre ein echtes Schadensfoto samt passendem Befund.

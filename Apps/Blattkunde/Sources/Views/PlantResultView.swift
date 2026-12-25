@@ -38,21 +38,25 @@ struct PlantResultView: View {
 
     var body: some View {
         ScrollViewReader { reader in
-            PhotoPage(headerHeight: 404, isClear: true) { top in
+            PhotoPage(headerHeight: 404, isClear: true, firstBlock: isLarge ? 0 : 290) { top in
                 photo(top: top)
             } content: {
                 VStack(alignment: .leading, spacing: 0) {
-                    ToxicBand(toxicity: analysis.shownToxicity, withholdsSafe: analysis.withholdsSafe)
-                    VStack(alignment: .leading, spacing: 16) {
-                        if let note { quiet(note) }
-                        if analysis.asksForMorePhotos { morePhoto }
-                        careLink(reader)
-                        if isLarge { actions }
-                        details.id(Self.careID)
+                    FirstBlock {
+                        ToxicBand(toxicity: analysis.shownToxicity, withholdsSafe: analysis.withholdsSafe)
+                        VStack(alignment: .leading, spacing: 20) {
+                            if let note { quiet(note) }
+                            if analysis.asksForMorePhotos { morePhoto }
+                            careLink(reader)
+                            if isLarge { actions }
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.top, 20)
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 14)
-                    .padding(.bottom, 24)
+                    details
+                        .id(Self.careID)
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 24)
                 }
             }
         }

@@ -38,30 +38,30 @@
   "kind": "houseplant",
   "tip": "Luftwurzeln nicht abschneiden, lieber an einen Moosstab leiten.",
   "plant_name": "Fensterblatt",
-  "problem": "Gelbe Blätter, braune Ränder",
-  "quick_fix": "2 Wochen nicht gießen",
+  "problem": "Ein Blatt ist hellgrün",
+  "quick_fix": "Nichts tun, nur beobachten",
   "causes": [
     {
-      "title": "Zu nass, die Wurzeln faulen",
+      "title": "Junges Blatt, dunkelt noch nach",
       "likelihood": "high",
-      "check": "Erde riecht muffig, Blätter gelb von unten."
+      "check": "Das hellste Blatt ist das jüngste, weich und glänzend."
     },
     {
-      "title": "Blattflecken-Pilz",
+      "title": "Zu wenig Licht",
       "likelihood": "medium",
-      "check": "Braune Flecken mit gelbem Hof."
+      "check": "Auch ältere Blätter werden blass."
     },
     {
-      "title": "Sonnenbrand",
+      "title": "Eisenmangel",
       "likelihood": "low",
-      "check": "Nur auf der Fensterseite, Flecken trocken."
+      "check": "Die Blattadern bleiben grün, die Fläche dazwischen wird gelb."
     }
   ],
   "steps": [
-    "Übertopf leeren, kein Wasser stehen lassen.",
-    "Gelbe Blätter am Stiel abschneiden.",
-    "Fingerprobe: erst gießen, wenn die oberen 3 cm trocken sind.",
-    "Nach 14 Tagen ein Kontrollfoto machen."
+    "Das helle Blatt dranlassen.",
+    "Hell stellen, ohne pralle Mittagssonne.",
+    "Weiter gießen, wenn die oberen 3 cm Erde trocken sind.",
+    "Nach 14 Tagen ein Kontrollfoto machen."
   ],
   "recheck_days": 14,
   "severity": "mild"

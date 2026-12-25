@@ -1,9 +1,8 @@
 import SwiftUI
-import SwiftData
 import StoreKit
 import PhotoCore
 
-/// Bezahlseite: oben groß die eigene, zuletzt bestimmte Pflanze (sonst das Beispiel), Titel, zwei Preiszeilen, ein Knopf.
+/// Bezahlseite: Titel, ein Band aus drei schmalen Fotos (gratis) und einem breiten (danach), zwei Preiszeilen, ein Knopf.
 /// Preise und Testzeit kommen immer von Apple; ohne Antwort steht keiner da.
 /// Bei sehr großer Schrift stehen die Preise mit Zeitraum zuerst; Verlängerung, Wiederherstellen, Bedingungen und Datenschutz
 /// folgen als ganze Zeilen beim Rollen, und über dem festen Knopf steht, was er kostet.
@@ -31,7 +30,6 @@ struct SepalioPaywall: View {
         var id: String { title }
     }
 
-    @Query(sort: \Specimen.createdAt, order: .reverse) private var specimens: [Specimen]
     @State private var selectedID: String?
     @State private var isBuying = false
     @State private var isRestoring = false
@@ -74,20 +72,18 @@ struct SepalioPaywall: View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    header
                     if isLarge {
-                        header
                         largeContent
                     } else {
-                        // Das Foto gibt nach, wenn es eng wird; Preise und Bedingungen nie.
-                        photo(top: proxy.safeAreaInsets.top).frame(minHeight: 170, maxHeight: .infinity)
+                        // Das Band gibt nach, wenn es eng wird; Preise und Bedingungen nie.
+                        band.frame(minHeight: 130, idealHeight: 222, maxHeight: 260).padding(.top, 14)
                         content
                     }
                 }
-                .frame(minHeight: isLarge ? 0 : proxy.size.height + proxy.safeAreaInsets.top, alignment: .top)
+                .frame(minHeight: isLarge ? 0 : proxy.size.height, alignment: .top)
             }
             .scrollBounceBehavior(.basedOnSize)
-            .ignoresSafeArea(edges: isLarge ? [] : .top)
-            .overlay(alignment: .top) { if !isLarge { TopVeil(height: proxy.safeAreaInsets.top + 12) } }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { footer }
         .herbSheet()
@@ -114,51 +110,60 @@ struct SepalioPaywall: View {
         .padding(.top, 8)
     }
 
-    /// Die eigene Pflanze, für die man hier weitermacht; noch keine da: das Beispiel, als solches gekennzeichnet.
-    private func photo(top: CGFloat) -> some View {
-        let own = specimens.first { $0.photo != nil }
-        let image = own.map { PhotoCache.image($0.photo) } ?? PhotoCache.demo("demo-scan")
-        return WaterPhoto(image: image, level: nil)
-            .overlay(alignment: .bottomLeading) {
-                VStack(alignment: .leading, spacing: 6) {
-                    if own == nil { ExamplePill() }
-                    Text(own?.displayName ?? T("q.welcome.l1")).herbFont(28).lineLimit(1).minimumScaleFactor(0.5).foregroundStyle(.white)
-                    ToxicShield(own.map { $0.analysis?.shownToxicity ?? .unknown } ?? DemoGarden.toxicity(0))
+    /// Drei schmale Fotos für die drei gratis, ein breites für „danach jede“.
+    private var band: some View {
+        GeometryReader { proxy in
+            HStack(spacing: 2) {
+                ForEach(Array(Self.narrow.enumerated()), id: \.offset) { index, item in
+                    WaterPhoto(image: PhotoCache.demo(item), level: nil, shade: 0.8)
+                        .overlay(alignment: .bottomLeading) {
+                            UprightName(text: Self.names[index], length: max(60, proxy.size.height - 28)).foregroundStyle(.white)
+                                .padding(.leading, 11).padding(.bottom, 14)
+                        }
+                        .frame(width: 50)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 14)
+                WaterPhoto(image: PhotoCache.demo("demo-scan"), level: nil, shade: 0.65)
+                    .overlay(alignment: .bottomLeading) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(T("q.welcome.l1")).herbFont(28).lineLimit(1).minimumScaleFactor(0.5).foregroundStyle(.white)
+                            ToxicShield(DemoGarden.toxicity(0))
+                        }
+                        .padding(.horizontal, 16).padding(.bottom, 14)
+                    }
             }
-            .accessibilityHidden(true)
-            .overlay(alignment: .topTrailing) {
-                CloseCircle(onPhoto: true, action: onClose)
-                    .padding(.trailing, 16)
-                    .padding(.top, top + 8)
-            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private static let narrow = ["garden-1", "garden-3", "herbar-0"]
+    private static var names: [String] {
+        let garden = DemoGarden.names("demo.garden"), herbar = DemoGarden.names("demo.herbar")
+        return [garden.count > 1 ? garden[1] : "", garden.count > 3 ? garden[3] : "", herbar.first ?? ""]
     }
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PageTitle(T("paywall.title"))
-            Text(T("paywall.free", core.config.freeScans) + ", " + T("paywall.then"))
-                .font(HerbFont.scaled(17))
-                .foregroundStyle(Herb.mute)
-                .padding(.top, 4)
-            plans.padding(.top, 8)
+            HStack(spacing: 8) {
+                Text(T("paywall.free", core.config.freeScans)).foregroundStyle(Herb.mute).frame(width: 144, alignment: .leading)
+                Text(T("paywall.then")).fontWeight(.semibold).foregroundStyle(Herb.ink)
+            }
+            .font(HerbFont.scaled(15))
+            .padding(.top, 10)
+            plans.padding(.top, 6)
             Text(T("paywall.sub")).font(HerbFont.scaled(15)).foregroundStyle(Herb.ink).padding(.top, 12)
             smallPrint.font(HerbFont.scaled(13)).padding(.top, 10)
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 20)
-        .padding(.top, 16)
         .padding(.bottom, 8)
     }
 
-    /// Titel (der Nutzen), beide Preise und der feste Knopf stehen ohne Rollen da. Die Preise wachsen bis zur zweitgrößten Stufe,
-    /// damit Betrag und Zeitraum in eine Zeile passen.
+    /// Titel (der Nutzen), beide Preise und der feste Knopf stehen ohne Rollen da. Die Preise wachsen voll mit;
+    /// das Kleingedruckte bleibt deutlich kleiner als die Tarife.
     @ViewBuilder private var largeContent: some View {
         VStack(alignment: .leading, spacing: 20) {
-            plans.dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            smallPrint
+            plans
+            smallPrint.font(HerbFont.scaled(13))
             Text(T("paywall.free", core.config.freeScans) + ", " + T("paywall.then") + ". " + T("paywall.sub")).foregroundStyle(Herb.ink)
             VStack(spacing: 0) {
                 HairLine()

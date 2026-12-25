@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Foto mit Wasserstand: Unten Farbe, darüber ein helles Schwarzweißfoto, dazwischen eine weiße Linie. Ganz grau = heute gießen.
+/// Foto mit Wasserstand: ein einziges durchgehendes Bild, unten in Farbe, nach oben weich ins Schwarzweiß auslaufend. Ganz grau = heute gießen.
 /// Auch grau bleibt die Pflanze deutlich zu sehen: Sie ist die Hauptsache. Schrift auf dem Foto ist deshalb immer weiß.
-/// `level` kommt überall aus `Watering.waterLevel`; `nil` = kein Gießplan, das Foto steht voll und ohne Linie.
+/// `level` kommt überall aus `Watering.waterLevel`; `nil` = kein Gießplan, das Foto steht voll in Farbe.
 struct WaterPhoto: View {
     let image: UIImage?
     let level: Double?
@@ -18,17 +18,20 @@ struct WaterPhoto: View {
             let size = proxy.size
             let filled = CGFloat(min(max(level ?? 1, 0), 1))
             let dry = (1 - filled) * size.height
+            // Halbe Höhe des weichen Übergangs; seine Mitte liegt genau auf dem Wasserstand.
+            let blend = min(size.height * 0.16, dry, size.height - dry)
             ZStack(alignment: .top) {
                 picture(size)
                 pale(size)
-                    .mask(alignment: .top) { Rectangle().frame(height: dry) }
+                    .mask(alignment: .top) {
+                        VStack(spacing: 0) {
+                            Rectangle().frame(height: max(0, dry - blend))
+                            LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: blend * 2)
+                        }
+                    }
                 LinearGradient(colors: [Herb.shade.opacity(0), Herb.shade.opacity(0.77)], startPoint: .top, endPoint: .bottom)
                     .frame(height: size.height * shade)
                     .frame(height: size.height, alignment: .bottom)
-                Rectangle().fill(Color.white)
-                    .frame(height: 2)
-                    .offset(y: dry - 1)
-                    .opacity(filled > 0 && filled < 1 ? 1 : 0)
             }
             .frame(width: size.width, height: size.height)
             .id(reduceMotion ? filled : -1)
@@ -57,7 +60,23 @@ struct WaterPhoto: View {
         return picture(size)
             .saturation(0)
             .contrast(dark ? 0.85 : 0.92)
-            .brightness(dark ? 0 : 0.15)
+            .brightness(dark ? 0 : 0.08)
+    }
+}
+
+/// Name senkrecht, von unten nach oben, für schmale Spalten. Verkleinert sich, statt abgeschnitten zu werden.
+struct UprightName: View {
+    let text: String
+    let length: CGFloat
+
+    var body: some View {
+        Text(text)
+            .herbFont(21, cap: 30)
+            .lineLimit(1)
+            .minimumScaleFactor(0.55)
+            .frame(width: length, height: 28, alignment: .leading)
+            .rotationEffect(.degrees(-90))
+            .frame(width: 28, height: length)
     }
 }
 

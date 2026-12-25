@@ -1,0 +1,68 @@
+{
+  "is_plant": true,
+  "is_fungus": false,
+  "common_name": "Gatenplant",
+  "botanical_name": "Monstera deliciosa",
+  "family": "Araceae",
+  "confidence": "high",
+  "need_more": "none",
+  "features": [
+    "Gaten in het blad",
+    "Inkepingen tot aan de rand",
+    "Grote, hartvormige bladeren"
+  ],
+  "lookalikes": [
+    {
+      "common_name": "Boomphilodendron",
+      "botanical_name": "Philodendron bipinnatifidum",
+      "difference": "Bladeren diep ingesneden, maar zonder gaten in het blad."
+    }
+  ],
+  "toxicity": {
+    "humans": "mild",
+    "dogs": "toxic",
+    "cats": "toxic",
+    "note": "Het sap irriteert mond en keel.",
+    "source": "ASPCA, vergiftigingeninformatiecentrum"
+  },
+  "care": {
+    "water_every_days": 7,
+    "water": "Water geven als de bovenste 3 cm grond droog is; geen water in de sierpot laten staan.",
+    "light": "Licht, geen felle middagzon.",
+    "soil": "Luchtige grond voor aronskelken of kuipplanten, met schors.",
+    "temperature": "Vanaf 15 °C, ideaal 20–25 °C.",
+    "fertilize": "April tot september elke 2 weken vloeibare voeding.",
+    "fertilize_every_days": 14,
+    "light_level": 2
+  },
+  "kind": "houseplant",
+  "tip": "Luchtwortels niet afknippen, maar langs een mosstok leiden.",
+  "plant_name": "Gatenplant",
+  "problem": "Eén blad is lichtgroen",
+  "quick_fix": "Niets doen, alleen in de gaten houden",
+  "causes": [
+    {
+      "title": "Jong blad, wordt nog donkerder",
+      "likelihood": "high",
+      "check": "Het lichtste blad is het nieuwste, zacht en glanzend."
+    },
+    {
+      "title": "Te weinig licht",
+      "likelihood": "medium",
+      "check": "Ook oudere bladeren worden bleek."
+    },
+    {
+      "title": "IJzertekort",
+      "likelihood": "low",
+      "check": "De nerven blijven groen, de rest van het blad wordt geel."
+    }
+  ],
+  "steps": [
+    "Het lichte blad laten zitten.",
+    "Licht zetten, zonder felle middagzon.",
+    "Water blijven geven als de bovenste 3 cm grond droog is.",
+    "Na 14 dagen een controlefoto maken."
+  ],
+  "recheck_days": 14,
+  "severity": "mild"
+}

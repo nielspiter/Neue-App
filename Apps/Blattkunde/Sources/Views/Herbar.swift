@@ -546,22 +546,50 @@ struct TopVeil: View {
     }
 }
 
+/// Platz unter dem Foto bis zum unteren Rand des ersten Bildes; damit bricht die Seite zwischen zwei Abschnitten um, nicht mitten im Titel.
+private struct FirstBlockHeightKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
+extension EnvironmentValues {
+    var firstBlockHeight: CGFloat {
+        get { self[FirstBlockHeightKey.self] }
+        set { self[FirstBlockHeightKey.self] = newValue }
+    }
+}
+
+/// Füllt mindestens den Rest des ersten Bildes unter dem Foto (`PhotoPage`).
+struct FirstBlock<Content: View>: View {
+    @Environment(\.firstBlockHeight) private var height
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) { content }
+            .frame(maxWidth: .infinity, minHeight: height, alignment: .topLeading)
+    }
+}
+
 /// Seite, die mit einem randlosen Foto unter der Statusleiste beginnt.
 struct PhotoPage<Header: View, Content: View>: View {
     let headerHeight: CGFloat
     var showsVeil = true
     /// Ganzes Foto ohne Schleier und ohne Uhr, solange nichts gerollt ist (Ergebnis, wie an der Kamera).
     var isClear = false
+    /// So viel Höhe braucht der erste Block unter dem Foto; auf hohen iPhones wächst dafür das Foto. 0 = feste Höhe.
+    var firstBlock: CGFloat = 0
     @State private var isScrolled = false
     @ViewBuilder let header: (_ top: CGFloat) -> Header
     @ViewBuilder let content: Content
 
     var body: some View {
         GeometryReader { proxy in
+            // Sichtbare Höhe ohne feste Knöpfe unten.
+            let visible = proxy.size.height + proxy.safeAreaInsets.top
+            let photoHeight = firstBlock > 0 ? max(headerHeight, visible - firstBlock) : headerHeight
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    header(proxy.safeAreaInsets.top).frame(height: headerHeight)
-                    content
+                    header(proxy.safeAreaInsets.top).frame(height: photoHeight)
+                    content.environment(\.firstBlockHeight, max(0, visible - photoHeight))
                 }
                 .background {
                     if isClear {

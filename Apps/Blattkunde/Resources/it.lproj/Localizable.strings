@@ -64,10 +64,10 @@
 "core.trial.reminder.detail" = "La avviseremo con una notifica che la prova sta per terminare.";
 "core.trial.reminder.detail.ask" = "Se consente le notifiche, la avviseremo che la prova sta per terminare.";
 "core.trust.nextStep" = "Il suo prossimo passo";
-"demo.case.c1" = "Troppo umido, le radici marciscono";
-"demo.case.c1.check" = "Il terriccio sa di muffa, foglie gialle dal basso";
-"demo.case.fix" = "Non annaffiare per 2 settimane, niente acqua nel coprivaso.";
-"demo.case.problem" = "Foglie gialle, bordi marroni";
+"demo.case.c1" = "Foglia giovane, si scurirà ancora";
+"demo.case.c1.check" = "La foglia più chiara è la più recente, morbida e lucida.";
+"demo.case.fix" = "Non fare nulla, solo osservare";
+"demo.case.problem" = "Una foglia è verde chiaro";
 "demo.garden" = "Monstera;Monstera deliciosa;7;Araceae|Basilico;Ocimum basilicum;2;Lamiaceae|Limone;Citrus limon;4;Rutaceae|Capelvenere;Adiantum raddianum;3;Pteridaceae";
 "demo.herbar" = "Acero riccio;Acer platanoides;Sapindaceae|Lupino;Lupinus sp.;Fabaceae";
 "demo.nickname" = "Monstera del corridoio";
