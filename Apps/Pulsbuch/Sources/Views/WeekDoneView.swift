@@ -147,7 +147,7 @@ struct WeekDoneView: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            if hasMissed, let target { OverKey(target: target).padding(.top, 4) }
+            if hasMissed, let target { OverKey(target: target, column: (9, 12)).padding(.top, 4) }
         }
     }
 

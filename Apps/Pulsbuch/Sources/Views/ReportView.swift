@@ -178,8 +178,9 @@ struct ReportView: View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         let shown = mean.shown(target)
         return VStack(alignment: .leading, spacing: 11) {
-            HStack(spacing: 7) {
-                Capsule().fill(part.color).frame(width: mark * 0.375, height: mark)
+            // Größte Schrift: Der Name bricht um, das Zeichen steht dann an der ersten Zeile.
+            HStack(alignment: isLarge ? .top : .center, spacing: 7) {
+                Capsule().fill(part.color).frame(width: mark * 0.375, height: mark).padding(.top, isLarge ? mark * 0.15 : 0)
                 Text(name(part)).font(Praxis.text(15, isOn ? .semibold : .regular, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
                     .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)
                     .fixedSize(horizontal: false, vertical: true)

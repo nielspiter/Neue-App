@@ -980,6 +980,8 @@ struct PartBand: View {
 /// Kleiner Strich mit beiden Enden in Himbeere und die Grenzen in Worten: „Nicht im Ziel: oben ab 135 oder unten ab 85“.
 struct OverKey: View {
     let target: TargetRange
+    /// So breit ist die Spalte der Zeichen in den Zeilen darüber, samt ihrem Abstand zum Text; ohne steht das Zeichen dicht am Text.
+    var column: (width: CGFloat, spacing: CGFloat)?
     /// Der Strich wächst mit dem Wort daneben.
     @ScaledMetric(relativeTo: .footnote) private var mark: CGFloat = 6
 
@@ -991,8 +993,8 @@ struct OverKey: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 7) {
-            sample.frame(width: mark, height: mark * 5)
+        HStack(alignment: .top, spacing: column?.spacing ?? 7) {
+            sample.frame(width: mark, height: mark * 5).frame(minWidth: column?.width)
             Text(text).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, mark * 0.7)
