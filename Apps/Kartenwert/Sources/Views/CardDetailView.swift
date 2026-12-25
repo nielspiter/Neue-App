@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Eine Karte der Sammlung: groß mit gemessenem Rand, Ausgabe, Preis, änderbarer Zustand; beim Rollen das eigene Exemplar und Grading.
-/// Die Prüfpunkte öffnen die Nahansicht.
+/// Eine Karte der Sammlung: groß das Bild, darunter Ausgabe, Preis und der Zustand mit den Noten in einem Satz; beim Rollen das eigene
+/// Exemplar und Grading. Randmaße stehen nur in der Nahansicht, zu der Bild und Zustand führen.
 struct CardDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -127,21 +127,21 @@ struct CardDetailView: View {
 
     private func content(_ analysis: CardAnalysis) -> some View {
         KWPage(top: 0) {
-            KWFirstScreen(sizes: [190, 178, 166, 154, 142, 130, 116, 102], next: "more") { width in first(analysis, width: width) }
+            KWFirstScreen(sizes: [230, 222, 214, 206, 198, 188, 176, 162, 148, 134, 118, 102], next: "more") { width in first(analysis, width: width) }
             more(analysis).id("more")
         } dock: {
             Button(T("listing.button")) { showListing = true }.buttonStyle(.kwFilled)
         }
     }
 
-    /// Karte, Preis und die vier Noten: alles, was ohne Rollen zu sehen ist.
+    /// Karte, Preis und Zustand: alles, was ohne Rollen zu sehen ist.
     @ViewBuilder
     private func first(_ analysis: CardAnalysis, width: CGFloat) -> some View {
-        CardHeader(image: image, name: card.name, parts: analysis.card.parts, guides: card.centering, width: width,
+        CardHeader(image: image, name: card.name, parts: analysis.card.parts, width: width,
                    onPicture: { inspected = .surface })
         PriceBlock(basis: card.priceBasis, currency: card.currencyCode, isLoading: loadingLive, isWorn: !analysis.condition.isLikeNew,
-                   unknownText: UnknownPrice.text(analysis))
-            .padding(.top, 10)
+                   unknownText: UnknownPrice.text(analysis), size: 64)
+            .padding(.top, card.priceBasis.isProven ? 4 : 12)
         // Mit Preis steht der Weg zu den Verkäufen unter „Mehr“, ohne Preis ist er hier der nächste Schritt.
         if !card.priceBasis.isProven, !loadingLive {
             if let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url) }
@@ -149,8 +149,8 @@ struct CardDetailView: View {
         }
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 8) }
         KWHairline().padding(.top, 6).padding(.bottom, 12)
-        ConditionRow(condition: analysis.condition, hasMarketPrice: Self.isMarket(card.priceBasis), onEdit: { showEdit = true })
-        InspectionScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }.padding(.top, 10)
+        ConditionRow(condition: analysis.condition, hasMarketPrice: Self.isMarket(card.priceBasis), showsScores: true,
+                     onInspect: { inspected = InspectionPart.weakest(analysis.condition) }, onEdit: { showEdit = true })
     }
 
     static func isMarket(_ basis: Valuation.PriceBasis) -> Bool {

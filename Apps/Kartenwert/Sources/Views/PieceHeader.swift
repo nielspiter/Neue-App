@@ -9,7 +9,6 @@ struct CardHeader: View {
     let name: String
     /// Set, Nummer, Variante, Sprache.
     let parts: [String]
-    let guides: CenteringGuides?
     let width: CGFloat
     var onPicture: (() -> Void)?
 
@@ -28,10 +27,10 @@ struct CardHeader: View {
             .padding(.top, 12)
         } else {
             VStack(alignment: .leading, spacing: 0) {
-                EdgeMeasure(guides: guides) { picture(width) }
+                picture(width)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, guides == nil ? 16 : 30)
-                    .padding(.bottom, guides == nil ? 26 : 38)
+                    .padding(.top, 10)
+                    .padding(.bottom, 22)
                 VStack(alignment: .leading, spacing: 1) {
                     title(22, .title2)
                     Text(parts.joined(separator: ", "))
@@ -62,7 +61,7 @@ struct CardHeader: View {
 }
 
 /// Kopf des Ergebnisses: die eben umgedrehte Karte in der Mitte. Beim Umdrehen liegen zwei verdeckte dahinter; danach verschwinden sie.
-/// Darunter Name und Ausgabe.
+/// Darunter links Name und Ausgabe.
 struct RevealedCard: View {
     let image: UIImage?
     let name: String
@@ -76,7 +75,7 @@ struct RevealedCard: View {
     private var isOpen: Bool { showsFront && angle == 0 }
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             ZStack {
                 ZStack {
                     back(13, x: 16)
@@ -86,16 +85,16 @@ struct RevealedCard: View {
                 .animation(.easeOut(duration: 0.25).delay(0.25), value: isOpen)
                 Button(action: onPicture) { front }.buttonStyle(.plain)
             }
-            .padding(.bottom, 17)
+            .frame(maxWidth: .infinity)
+            .padding(.bottom, 14)
             Text(name)
                 .font(KWStyle.head(22, relativeTo: .title2))
                 .accessibilityAddTraits(.isHeader)
             Text(parts.joined(separator: ", "))
                 .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
         }
-        .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func back(_ degrees: Double, x: CGFloat) -> some View {

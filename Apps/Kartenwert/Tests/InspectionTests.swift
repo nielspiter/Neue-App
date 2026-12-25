@@ -183,20 +183,40 @@ final class InspectionTests: XCTestCase {
         XCTAssertEqual(ValueSize.behind(3, isCoin: false, width: 50), 0, "Zu klein für einen Stapel, dann steht die Anzahl im Text")
     }
 
-    /// Was nicht in der Verlaufslinie steckt, ist genau der Rest der Summe; ohne diese Gewissheit steht dort kein Betrag.
-    func testAmountOutsideTheHistory() throws {
-        let card = try stored(), other = try stored()
-        card.identityConfirmed = true
-        other.identityConfirmed = true
-        card.apply(quote(165))
-        other.setOwnPrice(64)
-        let summary = Valuation.summary(of: [card, other]), last = 165 * Double(card.pieces)
-        let rest = try XCTUnwrap(ValueHistoryChart.outside(steady: [card], summary: summary, last: last))
-        XCTAssertEqual(rest, 64 * Double(other.pieces), accuracy: 0.001)
-        XCTAssertNil(ValueHistoryChart.outside(steady: [], summary: summary, last: last))
-        XCTAssertNil(ValueHistoryChart.outside(steady: [card], summary: Valuation.summary(of: [card]), last: last), "Kein Rest, kein Betrag")
-        card.setOwnPrice(200)
-        XCTAssertNil(ValueHistoryChart.outside(steady: [card], summary: Valuation.summary(of: [card, other]), last: last), "Eigener Preis geht vor dem Marktpreis")
+    /// Die Karten unter der Linie sind genau die, deren Preis sich bewegt hat, die größte Veränderung zuerst.
+    func testMovesNameTheCardsBehindTheChange() throws {
+        let up = try stored(), still = try stored(), down = try stored()
+        let old = Calendar.current.date(byAdding: .month, value: -2, to: .now) ?? .now
+        for (card, before, now) in [(up, 100.0, 130.0), (still, 50.0, 50.0), (down, 80.0, 40.0)] {
+            card.identityConfirmed = true
+            card.quantity = 1
+            for (trend, date) in [(before, old), (now, Date.now)] {
+                card.apply(LiveQuote(trend: trend, currency: "EUR", source: "Test", fetchedAt: date, asOf: date))
+            }
+        }
+        let moves = Valuation.moves([up, still, down])
+        XCTAssertEqual(moves.map(\.id), [down.id, up.id], "Unveränderte Karten fehlen")
+        XCTAssertEqual(moves.map(\.change), [-40, 30])
+        XCTAssertEqual(moves.map(\.now), [40, 130])
+        XCTAssertTrue(Valuation.moves([]).isEmpty)
+        XCTAssertEqual(ValueHistoryChart.moversTitle([10, 4, 3]), "history.up")
+        XCTAssertEqual(ValueHistoryChart.moversTitle([-10]), "history.down")
+        XCTAssertEqual(ValueHistoryChart.moversTitle([10, -4]), "history.moved")
+    }
+
+    /// Alle vier Noten stehen in einem Satz, gleiche zusammen, die besten zuerst.
+    func testScoresReadAsOneSentence() throws {
+        var condition = try XCTUnwrap(ScreenshotSupport.demoAnalysis).condition
+        condition.centering = 8
+        condition.corners = 8
+        condition.edges = 9
+        condition.surface = 9
+        let text = InspectionPart.sentence(condition)
+        for part in InspectionPart.allCases { XCTAssertTrue(text.lowercased().contains(part.title.lowercased()), text) }
+        XCTAssertEqual(text.components(separatedBy: "8").count, 2, text)
+        XCTAssertEqual(text.components(separatedBy: "9").count, 2, text)
+        XCTAssertLessThan(try XCTUnwrap(text.range(of: "9")).lowerBound, try XCTUnwrap(text.range(of: "8")).lowerBound)
+        XCTAssertEqual(text.first?.isUppercase, true)
     }
 
     /// Unter den Zeilen der Wertseite stehen bis zu zwei Namen, danach die Anzahl.

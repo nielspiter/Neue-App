@@ -323,11 +323,15 @@ final class KartenwertTests: XCTestCase {
         let steady = Valuation.steadyCards(cards)
         XCTAssertEqual(steady.reduce(0) { $0 + $1.pieces }, 6)
         let named = ValueHistoryChart.names(steady)
-        XCTAssertTrue(named.contains("Pharos Ignis") && named.contains("3\u{00A0}×\u{00A0}Ventus Viridis"), named)
+        XCTAssertTrue(named.contains("Pharos Ignis") && named.contains("3\u{00A0}×\u{00A0}N° 9 Rookie"), named)
         XCTAssertFalse(named.contains("Vulcanus"), "Die neue Karte zählt nicht zum Verlauf")
         let history = Valuation.history(steady)
         XCTAssertEqual(history.first?.value ?? 0, 148, accuracy: 0.01)
         XCTAssertEqual(history.last?.value ?? 0, 165, accuracy: 0.01)
+        let moves = Valuation.moves(steady)
+        XCTAssertEqual(moves.map(\.change), [10, 4, 3], "Zusammen genau die 17 €, die oben stehen")
+        XCTAssertEqual(moves.first?.card.name, "Pharos Ignis")
+        XCTAssertEqual(Set(cards.map(\.setName)).count, 3, "Drei Serien, drei Gestaltungen")
 
         ScreenshotSupport.seed([], context: context, badges: badges)
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<CollectedCard>()), 0)
@@ -336,7 +340,7 @@ final class KartenwertTests: XCTestCase {
     }
 
     func testEverySampleHasItsPicture() {
-        for sample in ScreenshotSupport.samples + [ScreenshotSupport.openSample] { XCTAssertNotNil(ScreenshotSupport.photo("sample-\(sample.image)"), sample.name) }
+        for sample in ScreenshotSupport.samples + ScreenshotSupport.binderSamples + [ScreenshotSupport.openSample] { XCTAssertNotNil(ScreenshotSupport.photo("sample-\(sample.image)"), sample.name) }
         for name in ["demo-coin", "demo-scan", "sample-back", "welcome"] { XCTAssertNotNil(ScreenshotSupport.photo(name), name) }
         XCTAssertEqual(ScreenshotSupport.demoCorners.count, 4)
         XCTAssertEqual(ScreenshotSupport.samples.count + 1, AppRecipe.config.freeScans, "Die Bezahlseite sagt, alle Gratis-Bestimmungen sind verbraucht: Karten und Münze")

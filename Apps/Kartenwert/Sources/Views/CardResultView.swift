@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis nach dem Foto: Die Karte dreht sich um. Darunter auf derselben Achse Name, Preis mit Quelle oder „Preis unbekannt“, dann
-/// der Zustand mit dem Weg zur Nahansicht; unter „Mehr“ der Platz in der eigenen Sammlung. Nach dem Ablegen rutscht sie sichtbar in ihre Tasche.
+/// Ergebnis nach dem Foto: Die Karte dreht sich um. Darunter Name, Preis mit der Spanne daneben oder „Preis unbekannt“, der änderbare
+/// Zustand mit dem Weg zur Nahansicht und der Platz in der eigenen Sammlung. Nach dem Ablegen rutscht sie sichtbar in ihre Tasche.
 struct CardResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -171,34 +171,33 @@ struct CardResultView: View {
         }
     }
 
-    /// Karte, Preis und Zustand: alles, was ohne Rollen zu sehen ist.
+    /// Karte, Preis, Zustand und Platz: alles, was ohne Rollen zu sehen ist.
     @ViewBuilder
     private func first(_ width: CGFloat) -> some View {
         if typeSize.isAccessibilitySize {
-            CardHeader(image: picture, name: analysis.card.name, parts: analysis.card.parts, guides: guides, width: width,
+            CardHeader(image: picture, name: analysis.card.name, parts: analysis.card.parts, width: width,
                        onPicture: { inspected = .surface })
         } else {
             RevealedCard(image: picture, name: analysis.card.name, parts: analysis.card.parts, width: width, angle: angle,
                          showsFront: showsFront, onPicture: { inspected = .surface })
         }
         PriceBlock(basis: basis, currency: currency, isLoading: isLoading, isWorn: !analysis.condition.isLikeNew,
-                   unknownText: UnknownPrice.text(analysis), isCentered: true)
-            .padding(.top, basis.isProven ? 0 : 14)
+                   unknownText: UnknownPrice.text(analysis))
+            .padding(.top, basis.isProven ? 0 : 12)
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 12) }
-        KWHairline().padding(.top, 13).padding(.bottom, 12)
+        KWHairline().padding(.top, 8).padding(.bottom, 10)
         ConditionRow(condition: analysis.condition, hasMarketPrice: basis.isProven,
-                     onInspect: { inspected = InspectionPart.weakest(analysis.condition) })
-            .padding(.bottom, 3)
+                     onInspect: { inspected = InspectionPart.weakest(analysis.condition) }, onEdit: { showEdit = true })
+        if let rank {
+            KWHairline().padding(.vertical, 10)
+            RankRow(rank: rank)
+        }
     }
 
     /// Alles Weitere folgt beim Rollen.
     @ViewBuilder
     private var more: some View {
         VStack(alignment: .leading, spacing: 18) {
-            if let rank {
-                RankRow(rank: rank)
-                KWHairline()
-            }
             InspectionScores(condition: analysis.condition, guides: guides) { inspected = $0 }
             ConditionNotes(condition: analysis.condition)
             KWHairline()

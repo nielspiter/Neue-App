@@ -228,13 +228,6 @@ final class BinderAndTextTests: XCTestCase {
         XCTAssertEqual(KWStyle.fitted(long, size: 17, width: 50), 17, "Normale Schrift bleibt, wie sie ist")
     }
 
-    /// Steigt die Linie neben dem Punkt steil an, steht der Betrag darunter, sonst darüber.
-    func testAmountAvoidsTheLine() {
-        XCTAssertEqual(HistoryLine.side(from: CGPoint(x: 16, y: 100), to: CGPoint(x: 42, y: 60)), 1)
-        XCTAssertEqual(HistoryLine.side(from: CGPoint(x: 16, y: 100), to: CGPoint(x: 42, y: 100)), -1)
-        XCTAssertEqual(HistoryLine.side(from: CGPoint(x: 337, y: 40), to: CGPoint(x: 280, y: 90)), -1)
-    }
-
     func testLanguageCodes() {
         XCTAssertEqual(KWStyle.languageCode("Deutsch"), "DE")
         XCTAssertEqual(KWStyle.languageCode("English"), "EN")

@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Wert: oben, wie sich die Marktpreise entwickelt haben, mit einer Linie; darunter drei Wege zu bezahlt, Verkaufen und Abzeichen.
-/// Welches Stück wie viel ausmacht, zeigt der Start. Gerechnet wird nur mit belegten Preisen.
+/// Wert: oben die Summe und was seit dem Anfang der Linie dazukam, darunter die Karten, die das ausmachen; dann drei Wege zu bezahlt,
+/// Verkaufen und Abzeichen. Welches Stück wie viel ausmacht, zeigt der Start. Gerechnet wird nur mit belegten Preisen.
 struct ValueView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \CollectedCard.createdAt) private var cards: [CollectedCard]
@@ -30,10 +30,11 @@ struct ValueView: View {
     @ViewBuilder
     private var filled: some View {
         let summary = Valuation.summary(of: Valuation.pieces(cards, coins))
-        let steady = Valuation.steadyCards(cards)
+        // Nur Karten, die auch in der Summe mit ihrem Marktpreis stehen: Ein eigener Preis geht vor und bewegt sich nicht mit.
+        let steady = Valuation.steadyCards(cards.filter { CardDetailView.isMarket($0.priceBasis) })
         let points = Valuation.history(steady)
         if points.count >= 2 {
-            ValueHistoryChart(cards: cards, coins: coins, summary: summary, steady: steady, points: points)
+            ValueHistoryChart(summary: summary, steady: steady, points: points)
         } else {
             ValueHeadline(summary: summary)
             if cards.contains(where: { $0.liveQuote != nil }) {
@@ -48,7 +49,7 @@ struct ValueView: View {
             saleList
             milestones
         }
-        .padding(.top, 12)
+        .padding(.top, 16)
         sources(summary).padding(.top, 20)
     }
 
@@ -225,23 +226,47 @@ private struct BadgesPage: View {
     }
 }
 
-/// Solange es keinen Verlauf gibt: dieselbe Summe wie auf dem Start, mit demselben Satz darunter.
+/// Dieselbe Summe wie auf dem Start. Mit Verlauf steht darunter, was dazukam, sonst wie viele Stücke einen Preis haben.
 struct ValueHeadline: View {
     let summary: Valuation.Summary
+    /// „+17 € seit Juli“; leer ohne Verlauf.
+    var rise = ""
+    /// „für 6 von 8 Stück“
+    var scope = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("start.total")).font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+            Text(T("start.total")).font(.system(size: min(KWStyle.scaled(17, .headline), 34), weight: .semibold))
             if summary.pricedCount > 0 {
-                BigNumber(text: valueText(shownAmount(summary.value), currency: summary.currency))
+                BigNumber(text: valueText(shownAmount(summary.value), currency: summary.currency), size: 64)
             } else {
                 Text(T("start.noPrice")).font(KWStyle.head(30)).padding(.vertical, 4)
             }
-            Text(TN("start.priced", summary.pieceCount, summary.pricedCount, summary.pieceCount))
-                .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+            if rise.isEmpty {
+                quiet(TN("start.priced", summary.pieceCount, summary.pricedCount, summary.pieceCount))
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        change.fixedSize()
+                        if !scope.isEmpty { quiet(scope).fixedSize() }
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        change
+                        if !scope.isEmpty { quiet(scope) }
+                    }
+                }
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+    }
+
+    private var change: some View {
+        Text(rise).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: rise))
+    }
+
+    private func quiet(_ text: String) -> some View {
+        Text(text).font(KWStyle.body(15, relativeTo: .subheadline, fitting: text)).foregroundStyle(KWStyle.mute)
     }
 }
 

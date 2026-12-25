@@ -73,7 +73,7 @@ struct StartView: View {
     /// Was die Bildgröße bedeutet. In großer Schrift stehen die Stücke untereinander; dort braucht es den Satz nicht.
     private func hint(_ pieces: [ValuePiece]) -> String? {
         guard pieces.count > 1, !typeSize.isAccessibilitySize else { return nil }
-        return T(pieces.contains { $0.count > 1 && !$0.isCoin } ? "value.where.sub.stack" : "value.where.sub") + "."
+        return T("value.where.sub") + "."
     }
 
     private func total(_ summary: Valuation.Summary, hint: String?) -> some View {

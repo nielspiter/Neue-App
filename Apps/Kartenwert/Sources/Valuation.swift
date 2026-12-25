@@ -254,6 +254,26 @@ enum Valuation {
         }
     }
 
+    /// Eine Karte und was ihr Marktpreis über die Zeit der Linie ausgemacht hat, alle gleichen zusammen.
+    struct Move: Identifiable {
+        let card: CollectedCard
+        let now: Double
+        let change: Double
+        var id: UUID { card.id }
+    }
+
+    /// Welche Karten der Linie sich bewegt haben, die größte Veränderung zuerst. Gerechnet wie die Linie: vom ersten bis zum letzten Monat.
+    static func moves(_ steady: [CollectedCard]) -> [Move] {
+        guard let first = history(steady).first?.month else { return [] }
+        let found: [Move] = steady.compactMap { card in
+            guard let entry = marketSeries([card]).first, let last = entry.points.last,
+                  let start = entry.points.last(where: { $0.month <= first }) else { return nil }
+            let now = shownAmount(last.trend * entry.count), before = shownAmount(start.trend * entry.count)
+            return abs(now - before) >= 0.005 ? Move(card: card, now: now, change: now - before) : nil
+        }
+        return found.sorted { abs($0.change) > abs($1.change) }
+    }
+
     private static func marketSeries(_ cards: [CollectedCard]) -> [(points: [PricePoint], count: Double)] {
         cards.compactMap { card in
             guard card.identityConfirmed, !card.marketSource.isEmpty else { return nil }

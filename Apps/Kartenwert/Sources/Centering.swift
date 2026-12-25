@@ -80,6 +80,23 @@ enum InspectionPart: String, CaseIterable, Identifiable {
         condition.parts.first { $0.key == rawValue }?.value ?? 0
     }
 
+    /// Alle vier Noten in einem Satz, die besten zuerst: „Kanten und Oberfläche 9 von 10, Zentrierung und Ecken 8“.
+    static func sentence(_ condition: CardCondition) -> String {
+        let format = ListFormatter()
+        format.locale = AppLang.locale
+        // Nur im Deutschen bleiben die Namen mitten im Satz groß.
+        let isGerman = AppLang.current() == "de"
+        let marks = Set(allCases.map { $0.score(condition) }).sorted(by: >)
+        let groups = marks.enumerated().map { index, mark -> String in
+            let names = allCases.filter { $0.score(condition) == mark }.map { isGerman ? $0.title : $0.title.lowercased() }
+            let list = format.string(from: names) ?? names.joined(separator: ", ")
+            // Zahlen brechen nicht von dem ab, wozu sie gehören.
+            return index == 0 ? list + " " + T("cond.score", mark).replacingOccurrences(of: " ", with: "\u{00A0}") : list + "\u{00A0}\(mark)"
+        }
+        let text = groups.joined(separator: ", ")
+        return text.prefix(1).uppercased() + text.dropFirst()
+    }
+
     /// Zu welchem Prüfpunkt die gefundenen Spuren stehen: dem mit der niedrigsten Note, die Zentrierung zählt nicht mit.
     static func weakest(_ condition: CardCondition) -> InspectionPart {
         let visible: [InspectionPart] = [.corners, .edges, .surface]
