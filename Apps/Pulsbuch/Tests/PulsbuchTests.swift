@@ -512,7 +512,7 @@ final class PulsbuchTests: XCTestCase {
         }
     }
 
-    /// Die Länge ist immer der echte Wert. Himbeere beginnt oben erst an der Ziel-Linie; unten führt sie vom Wert bis zur Linie.
+    /// Die Länge ist immer der echte Wert. Himbeere beginnt oben erst an der Ziel-Linie; unten färbt sie das Strichende.
     func testBarSpan() {
         let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
         func span(_ systolic: Int, _ diastolic: Int, _ target: TargetRange?) -> BarSpan {
@@ -532,14 +532,7 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(over.pieces.map(\.height).reduce(0, +) + 2 * BarSpan.gap(6), 104, accuracy: 0.01)
         XCTAssertEqual(over.pieces.last.map { $0.top + $0.height } ?? 0, 104, accuracy: 0.01)
         XCTAssertEqual(over.pieces.first?.height, 8, "139 liegt 4 über 135: genau bis zur Ziel-Linie, nicht darunter")
-        XCTAssertEqual(over.pieces.last?.isDot, true)
-        XCTAssertEqual(over.reach, 4, "87 liegt 2 über 85: Diese Strecke fehlt bis zur Linie")
-        XCTAssertEqual(over.top + over.height + over.reach, CGFloat(140 - 85) * 2)
-        XCTAssertEqual(under.reach, 0)
-        XCTAssertEqual(span(139, 84, target).reach, 0)
-        let bare = BarSpan(Average(systolic: 139, diastolic: 87), width: 6, target: target, hasLines: false) { CGFloat(140 - $0) * 2 }
-        XCTAssertEqual(bare.reach, 0, "Ohne Linie im Bild keine Strecke")
-        XCTAssertEqual(bare.pieces, over.pieces)
+        XCTAssertEqual(over.pieces.last?.isOver, true, "Unten trägt das Strichende selbst die Farbe, ohne Punkt und Strecke")
         // Nur einer der zwei Werte zu hoch: nur dieses Zeichen.
         let lower = span(133, 85, target)
         XCTAssertEqual(lower.height, 96)

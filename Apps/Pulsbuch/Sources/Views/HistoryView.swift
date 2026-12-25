@@ -243,7 +243,7 @@ struct HistoryScale: Equatable {
     }
 
     func span(_ mean: Average, width: CGFloat, target: TargetRange?) -> BarSpan {
-        BarSpan(mean, width: width, target: target, hasLines: false) { CGFloat(mean.exactSystolic - $0) * unit }
+        BarSpan(mean, width: width, target: target) { CGFloat(mean.exactSystolic - $0) * unit }
     }
 }
 

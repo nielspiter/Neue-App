@@ -4,8 +4,8 @@ import CoreText
 import PhotoCore
 
 // Das Zeichen der App: ein Strich vom oberen bis zum unteren Wert, seine Länge ist immer ein echter Wert. Jedes Zeichen heißt überall
-// dasselbe: dunkel = morgens, blaugrau = abends, Himbeere = der Abstand zum Ziel (oben das Stück über der Linie, unten ein Punkt am Wert
-// und die Strecke, die bis zur Linie fehlt), gepunktet = Ziel, kleiner leerer Umriss = noch offen, kurzer Querstrich = keine Messung.
+// dasselbe: dunkel = morgens, blaugrau = abends, Himbeere = dieses Ende ist nicht im Ziel (oben das Stück über der Linie, unten
+// das Strichende in derselben Form), gepunktet = Ziel, kleiner leerer Umriss = noch offen, kurzer Querstrich = keine Messung.
 
 extension Daypart {
     var color: Color {
@@ -111,17 +111,15 @@ struct BaseText: View {
     }
 }
 
-/// Wo ein Strich beginnt und wie lang er ist, immer im Maßstab. Er behält die Farbe seiner Tageszeit; Himbeere zeigt nur den Abstand zum
-/// Ziel. Oben ist es das Stück über der Ziel-Linie. Unten endet ein zu hoher Wert über seiner Linie: Dort sitzt ein Punkt, und eine dünne
-/// Strecke führt bis zur Linie. Sonst sähe „zu hoch“ nur aus wie „kürzer“. Auf einem Schwarzweiß-Ausdruck tragen Fuge und Punkt das Zeichen.
+/// Wo ein Strich beginnt und wie lang er ist, immer im Maßstab. Er behält die Farbe seiner Tageszeit; Himbeere zeigt nur, welches
+/// Ende nicht im Ziel ist: oben das Stück über der Ziel-Linie, unten das Strichende, beide in derselben Form. Auf einem
+/// Schwarzweiß-Ausdruck trägt die Fuge das Zeichen.
 struct BarSpan: Equatable {
     /// Ein Stück des Strichs, von seinem oberen Ende gemessen.
     struct Piece: Equatable {
         var top: CGFloat
         var height: CGFloat
         var isOver: Bool
-        /// Der Punkt am unteren Wert.
-        var isDot = false
     }
 
     /// So hoch ist das Stück über der Linie mindestens, damit auch ein Wert genau auf der Grenze zu sehen ist.
@@ -131,10 +129,8 @@ struct BarSpan: Equatable {
     var height: CGFloat
     let width: CGFloat
     var check = TargetCheck()
-    /// Höhen der zwei Ziel-Linien in derselben Zeichnung.
+    /// Höhe der oberen Ziel-Linie in derselben Zeichnung.
     var upperLine: CGFloat?
-    /// `nil`, wo keine Linie gezeichnet ist (Verlauf, Personen): Dann bleibt es beim Punkt.
-    var lowerLine: CGFloat?
 
     var isOver: Bool { !check.isUnder }
 
@@ -144,13 +140,12 @@ struct BarSpan: Equatable {
         self.width = width
     }
 
-    /// Ein Strich für ein Mittel, Lage und Regel ungerundet. `hasLines`: Die Ziel-Linien stehen im selben Bild.
-    init(_ mean: Average, width: CGFloat, target: TargetRange?, hasLines: Bool = true, y: (Double) -> CGFloat) {
+    /// Ein Strich für ein Mittel, Lage und Regel ungerundet.
+    init(_ mean: Average, width: CGFloat, target: TargetRange?, y: (Double) -> CGFloat) {
         self.init(top: y(mean.exactSystolic), bottom: y(mean.exactDiastolic), width: width)
         guard let target else { return }
         check = target.check(mean)
         upperLine = y(Double(target.systolicBelow))
-        lowerLine = hasLines ? y(Double(target.diastolicBelow)) : nil
     }
 
     /// Ein Strich für eine einzelne Messung.
@@ -160,39 +155,29 @@ struct BarSpan: Equatable {
 
     /// Das Muster für die Legenden: beide Werte nicht im Ziel.
     static func sample(top: CGFloat, bottom: CGFloat, width: CGFloat) -> BarSpan {
-        var span = BarSpan(top: top, bottom: bottom - (bottom - top) * 0.15, width: width)
+        var span = BarSpan(top: top, bottom: bottom, width: width)
         span.check = TargetCheck(isUpperOver: true, isLowerOver: true)
         span.upperLine = top + (bottom - top) * 0.18
-        span.lowerLine = bottom
         return span
     }
 
     /// Fuge zwischen Himbeere und Strich. Bei sehr dünnen Strichen (90 Tage und mehr) bleibt nur die Farbe.
     static func gap(_ width: CGFloat) -> CGFloat { width < 2 ? 0 : (width < 14 ? 1.6 : 2) }
 
-    /// Wie weit der untere Wert über seiner Linie liegt.
-    var reach: CGFloat {
-        guard check.isLowerOver, let lowerLine else { return 0 }
-        return max(lowerLine - top - height, 0)
-    }
-
-    /// Breite der Strecke bis zur unteren Linie.
-    var reachWidth: CGFloat { width < 2 ? width : max(width * 0.2, 1.6) }
-
     /// Die Stücke von oben nach unten. Zusammen mit den Fugen sind sie immer so lang wie der echte Wert.
     var pieces: [Piece] {
         guard isOver else { return [Piece(top: 0, height: height, isOver: false)] }
         let gap = Self.gap(width)
-        // Sehr kurzer Strich: Punkt und oberes Stück lassen immer eine Mitte stehen.
-        let dot: CGFloat = check.isLowerOver ? max(min(max(width, 2.5), height / 3 - gap), 0.5) : 0
-        let below: CGFloat = check.isLowerOver ? dot + gap : 0
+        // Sehr kurzer Strich: Unteres und oberes Stück lassen immer eine Mitte stehen.
+        let foot: CGFloat = check.isLowerOver ? max(min(max(width, 2.5), height / 3 - gap), 0.5) : 0
+        let below: CGFloat = check.isLowerOver ? foot + gap : 0
         let excess = max((upperLine ?? top) - top, Self.least)
         let cap: CGFloat = check.isUpperOver ? max(min(excess, height * 5 / 6 - below - gap), 0.5) : 0
         let above: CGFloat = check.isUpperOver ? cap + gap : 0
         var result: [Piece] = []
         if check.isUpperOver { result.append(Piece(top: 0, height: cap, isOver: true)) }
         result.append(Piece(top: above, height: max(height - above - below, 0), isOver: false))
-        if check.isLowerOver { result.append(Piece(top: height - dot, height: dot, isOver: true, isDot: true)) }
+        if check.isLowerOver { result.append(Piece(top: height - foot, height: foot, isOver: true)) }
         return result
     }
 }
@@ -209,17 +194,9 @@ extension GraphicsContext {
         let shape = Path(roundedRect: CGRect(x: x, y: span.top, width: width, height: span.height), cornerRadius: width / 2)
         for piece in span.pieces {
             let place = CGRect(x: x, y: span.top + piece.top, width: width, height: piece.height)
-            if piece.isDot {
-                if span.reach > 0 {
-                    let line = CGRect(x: place.midX - span.reachWidth / 2, y: place.midY, width: span.reachWidth, height: place.height / 2 + span.reach)
-                    fill(Path(line), with: .color(Praxis.over))
-                }
-                fill(Path(ellipseIn: place), with: .color(Praxis.over))
-            } else {
-                var inside = self
-                inside.clip(to: Path(place.insetBy(dx: -1, dy: 0)))
-                inside.fill(shape, with: .color(piece.isOver ? Praxis.over : part.color))
-            }
+            var inside = self
+            inside.clip(to: Path(place.insetBy(dx: -1, dy: 0)))
+            inside.fill(shape, with: .color(piece.isOver ? Praxis.over : part.color))
         }
     }
 
@@ -237,7 +214,6 @@ struct StrokeBar: View {
     let part: Daypart
 
     var body: some View {
-        // Die Strecke bis zur unteren Linie ragt über den Strich hinaus und verschiebt nichts.
         Color.clear
             .frame(width: span.width, height: span.height)
             .overlay(alignment: .top) {
@@ -245,7 +221,7 @@ struct StrokeBar: View {
                     context.translateBy(x: 0, y: -span.top)
                     context.fillStroke(span, x: 0, part: part)
                 }
-                .frame(width: span.width, height: span.height + span.reach)
+                .frame(width: span.width, height: span.height)
             }
     }
 }
@@ -262,7 +238,7 @@ struct SpanNumbers: View {
     var target: TargetRange?
 
     var body: some View {
-        let span = BarSpan(mean, width: width, target: target, hasLines: false) { CGFloat(mean.exactSystolic - $0) * unit }
+        let span = BarSpan(mean, width: width, target: target) { CGFloat(mean.exactSystolic - $0) * unit }
         let shown = mean.shown(target)
         HStack(alignment: .center, spacing: gap) {
             StrokeBar(span: span, part: part)
