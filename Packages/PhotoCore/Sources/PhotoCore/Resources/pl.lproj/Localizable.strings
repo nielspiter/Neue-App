@@ -211,6 +211,7 @@
 "capture.reference.hide" = "Ukryj wzór";
 "capture.reference.show" = "Pokaż wzór";
 "capture.moreShots" = "Więcej zdjęć";
+"capture.options" = "Więcej opcji";
 "paywall.calm.charge" = "Za darmo: %d dni. Pierwsza opłata %@, wcześniej nic nie kosztuje.";
 "paywall.calm.free" = "Bez subskrypcji zostaje Ci bezpłatnych analiz: %d.";
 "paywall.calm.cancel" = "Zrezygnować możesz w każdej chwili bezpośrednio w Apple, także w bezpłatnych dniach.";
