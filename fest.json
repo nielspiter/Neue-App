@@ -80,87 +80,67 @@
   "lizenz": "Pexels-Lizenz"
  },
  "fluss": {
-  "url": "https://unsplash.com/photos/DDnpOSFIDMg/download?force=true&w=2400",
+  "url": "https://images.unsplash.com/photo-1482709404205-9905daf4dcdd?w=2400&q=90&fm=jpg",
   "urheber": "Karsten Würth",
   "lizenz": "Unsplash-Lizenz"
  },
- "fluss-2": {
-  "url": "https://unsplash.com/photos/OEr5lMyK2xg/download?force=true&w=2400",
-  "urheber": "Marco Xu",
-  "lizenz": "Unsplash-Lizenz"
- },
  "see": {
-  "url": "https://unsplash.com/photos/Pfuxmz9xSxE/download?force=true&w=2400",
+  "url": "https://images.unsplash.com/photo-1689426612349-489dddeed87f?w=2400&q=90&fm=jpg",
   "urheber": "Tanel A. Lind",
   "lizenz": "Unsplash-Lizenz"
  },
  "teich": {
-  "url": "https://unsplash.com/photos/_zzQLO9uB54/download?force=true&w=2400",
+  "url": "https://images.unsplash.com/photo-1699378537079-958debbfb6a1?w=2400&q=90&fm=jpg",
   "urheber": "Ginger Jordan",
   "lizenz": "Unsplash-Lizenz"
  },
  "hund-sitzend": {
-  "url": "https://unsplash.com/photos/mHydPkINoIE/download?force=true&w=2400",
+  "url": "https://images.unsplash.com/photo-1524401033441-e87cab019093?w=2400&q=90&fm=jpg",
   "urheber": "Vincent van Zalinge",
   "lizenz": "Unsplash-Lizenz"
  },
  "pfote": {
-  "url": "https://unsplash.com/photos/sXYBSbi7QBk/download?force=true&w=2400",
+  "url": "https://images.unsplash.com/photo-1610401881382-1d96cd208666?w=2400&q=90&fm=jpg",
   "urheber": "engin akyurt",
   "lizenz": "Unsplash-Lizenz"
  },
- "lefze": {
-  "url": "https://unsplash.com/photos/MR109AWDsbw/download?force=true&w=2400",
-  "urheber": "Lukáš Vaňátko",
-  "lizenz": "Unsplash-Lizenz"
- },
- "ohr": {
-  "url": "https://unsplash.com/photos/f0Y_FDt0xJo/download?force=true&w=2400",
-  "urheber": "Mitchell Luo",
-  "lizenz": "Unsplash-Lizenz"
- },
  "marienkaefer": {
-  "url": "https://unsplash.com/photos/Ap0alm8xpxw/download?force=true&w=2400",
+  "url": "https://images.unsplash.com/photo-1611049742877-bd705839ad6d?w=2400&q=90&fm=jpg",
   "urheber": "Justin Lauria",
   "lizenz": "Unsplash-Lizenz"
  },
  "katze": {
-  "url": "https://unsplash.com/photos/h7Dw2hF4e0A/download?force=true&w=2400",
+  "url": "https://images.unsplash.com/photo-1640384974326-3e72680e0fb3?w=2400&q=90&fm=jpg",
   "urheber": "Ayako",
   "lizenz": "Unsplash-Lizenz"
  },
  "katze-2": {
-  "url": "https://unsplash.com/photos/iQsbPwP-pYw/download?force=true&w=2400",
+  "url": "https://images.unsplash.com/photo-1614381016538-5f80a0852fea?w=2400&q=90&fm=jpg",
   "urheber": "Daniel Zopf",
   "lizenz": "Unsplash-Lizenz"
  },
  "bad": {
-  "url": "https://unsplash.com/photos/9X3dY1BaUTY/download?force=true&w=2400",
+  "url": "https://images.unsplash.com/photo-1782805153077-0e348cc5409d?w=2400&q=90&fm=jpg",
   "urheber": "Tile Merchant Ireland",
   "lizenz": "Unsplash-Lizenz"
  },
  "trockenbau": {
-  "url": "https://unsplash.com/photos/wTHQ-wMorp0/download?force=true&w=2400",
+  "url": "https://images.unsplash.com/photo-1733431774078-692252a6605e?w=2400&q=90&fm=jpg",
   "urheber": "Brian Wangenheim",
   "lizenz": "Unsplash-Lizenz"
  },
  "geruest": {
-  "url": "https://unsplash.com/photos/P6bOdzRk7TY/download?force=true&w=2400",
+  "url": "https://images.unsplash.com/photo-1575971640858-62de904bec5a?w=2400&q=90&fm=jpg",
   "urheber": "Di",
   "lizenz": "Unsplash-Lizenz"
  },
- "suppe": {
-  "url": "https://unsplash.com/photos/Mrr4elxhksk/download?force=true&w=2400",
-  "urheber": "Zoshua Colah",
-  "lizenz": "Unsplash-Lizenz"
- },
  "omelett": {
-  "url": "https://unsplash.com/photos/ll--JgIgKb8/download?force=true&w=2400",
+  "url": "https://images.unsplash.com/photo-1609272270052-5aa27050b578?w=2400&q=90&fm=jpg",
   "urheber": "Melissia Ohol",
   "lizenz": "Unsplash-Lizenz"
  },
  "oliven": {
-  "url": "https://unsplash.com/photos/SPeXhfb3tFI/download?force=true&w=2400",
+  "url": "https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?w=2400&q=90&fm=jpg",
   "urheber": "Margarita Zueva",
   "lizenz": "Unsplash-Lizenz"
  },
@@ -193,5 +173,10 @@
   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Perca_fluviatilis_2008_G1.jpg?width=1920",
   "urheber": "George Chernilevsky",
   "lizenz": "gemeinfrei"
+ },
+ "reis-gemuese": {
+  "urheber": "Zoshua Colah",
+  "lizenz": "Unsplash-Lizenz",
+  "url": "https://images.unsplash.com/photo-1788603907381-018a23c26c81?w=2400&q=90&fm=jpg"
  }
 }
