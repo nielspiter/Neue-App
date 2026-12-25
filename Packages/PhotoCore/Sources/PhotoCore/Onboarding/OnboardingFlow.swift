@@ -76,6 +76,9 @@ public struct OnboardingFlow: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(L("onboarding.progress"))
                 .accessibilityValue("\(Int(progress * 100)) %")
+                // Bei nur einer Seite gibt es keinen Fortschritt zu zeigen.
+                .opacity(visible.count > 1 ? 1 : 0)
+                .accessibilityHidden(visible.count <= 1)
 
             if theme.layout.onboardingProgress == .counter {
                 // Gleicht den Zurück-Knopf aus, damit der Zähler mittig steht.

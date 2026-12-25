@@ -33,14 +33,14 @@ struct RootView: View {
         // Menü wie im Leitbild (LEITBILD.md): Heute · Gewässer · [Fang] · Beißzeit · Ich, Mittelknopf aus der Kern-Leiste.
         TabShell(
             tabs: [
-                ShellTab(id: "today", title: T("tab.today"), systemImage: "sunrise") {
+                ShellTab(id: "today", title: T("tab.today"), systemImage: "fish") {
                     WaterView(onShowLog: { tab = "me" })
                 },
                 secondTab,
                 ShellTab(id: "bite", title: T("tab.bite"), systemImage: "clock") {
                     BiteView(onScan: { openScan() })
                 },
-                ShellTab(id: "me", title: T("tab.me"), systemImage: "doc.text") {
+                ShellTab(id: "me", title: T("tab.me"), systemImage: "person") {
                     ProfileScreen(onScan: { openScan() })
                 }
             ],
@@ -153,7 +153,7 @@ struct CapReachedSheet: View {
                 NavigationStack {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 16) {
-                            FangTitle(text: T("cap.title"), size: 34)
+                            FangTitle(text: T("cap.title"))
                             Text(FairCap.reachedText(start))
                                 .font(FangStyle.text(.body))
                                 .foregroundStyle(FangStyle.ink)
@@ -162,10 +162,8 @@ struct CapReachedSheet: View {
                                 .font(FangStyle.text(.footnote))
                                 .foregroundStyle(FangStyle.sub)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Button { manual = true } label: {
-                                Label(T("manual.button"), systemImage: "pencil")
-                            }
-                            .buttonStyle(FangPrimaryButtonStyle())
+                            Button(T("manual.button")) { manual = true }
+                                .buttonStyle(FangPrimaryButtonStyle())
                         }
                         .padding(FangStyle.gutter)
                     }
@@ -206,7 +204,8 @@ enum ScreenshotSupport {
         default: return nil
         }
     }
-    /// `-shotOpen calendar|detail|club`: öffnet eine Ansicht für die Gegenprüfung.
+    /// `-shotOpen calendar|detail|confirm|club|manual|backup`, mit `-shotScan YES` auch `measure|saved`: öffnet eine Ansicht für die
+    /// Gegenprüfung.
     static var shotOpen: String? { UserDefaults.standard.string(forKey: "shotOpen") }
     /// `-shotFocus bite`: Rekorde bis zur Beißzeit-Auswertung scrollen.
     static var shotFocus: String? { UserDefaults.standard.string(forKey: "shotFocus") }

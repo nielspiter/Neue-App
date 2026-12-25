@@ -412,6 +412,18 @@ final class PlanBadgeTests: XCTestCase {
         let yearlyOnly = PlanOffer.samples(for: SubscriptionConfig(yearlyID: "y"))
         XCTAssertNil(yearlyOnly.first?.badge)
     }
+
+    /// Monatspreis in Zahlen nur, wenn die App einen Satz dafür mitgibt; sonst bleibt der bisherige Text.
+    func testYearlyBadgeCanNameTheMonthlyPrice() {
+        XCTAssertEqual(PlanOffer.yearlyBadge(perMonth: "2,58 €", format: "%@ im Monat"), "2,58 € im Monat")
+        XCTAssertEqual(PlanOffer.yearlyBadge(perMonth: "2,58 €", format: nil), L("plan.cheaperPerMonth"))
+        XCTAssertEqual(PlanOffer.yearlyBadge(perMonth: "2,58 €", format: "ohne Platz"), L("plan.cheaperPerMonth"))
+        let config = SubscriptionConfig(yearlyID: "y", monthlyID: "m")
+        let named = PlanOffer.samples(for: config, monthlyPriceFormat: "%@ im Monat").first { $0.isYearly }?.badge ?? ""
+        XCTAssertTrue(named.hasSuffix(" im Monat"), named)
+        XCTAssertNil(PaywallContent(headline: "H", benefits: []).monthlyPriceFormat)
+        XCTAssertFalse(PaywallContent(headline: "H", benefits: []).plain)
+    }
 }
 
 final class ProceedsTests: XCTestCase {

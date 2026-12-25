@@ -1,9 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Nach dem Fragebogen: „Dein Fangbuch ist bereit“ (Design D5). Weißer Grund, leichte Überschrift, die Zielfische als
-/// Schonzeit-Streifen wie unter „Beißzeit“, der Schalter für Erinnerungen und der Ablauf in drei Sätzen. Keine Karten, keine Symbole.
-/// Danach geht es direkt in die App (Bezahlseite erst nach den Gratis-Fängen).
+/// Nach dem Fragebogen: Das Band liegt bereit und wartet auf den ersten Fisch. Darunter die Schonzeiten der Zielfische, der Schalter für
+/// Erinnerungen und der Ablauf in drei Sätzen. Danach geht es direkt in die App (Bezahlseite erst nach den Gratis-Fängen).
 struct SeasonPlanView: View {
     let profile: AnglerProfile
     let onContinue: () -> Void
@@ -11,17 +10,9 @@ struct SeasonPlanView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(T("plan.title"))
-                        .font(FangStyle.display(40, relativeTo: .largeTitle))
-                        .foregroundStyle(FangStyle.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(profile.region == .other ? T("plan.subtitle.other") : T("plan.subtitle", profile.region.title))
-                        .font(FangStyle.text(.body))
-                        .foregroundStyle(FangStyle.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                EmptyWater(title: T("plan.title"),
+                           message: profile.region == .other ? T("plan.subtitle.other") : T("plan.subtitle", profile.region.title))
+                    .padding(.horizontal, -FangStyle.gutter)
                 VStack(alignment: .leading, spacing: 20) {
                     SeasonBandTable(region: profile.region, targets: profile.targets)
                     // Den Schalter gibt es nur, wo belegte Schonzeiten einen Termin hergeben. Sonst verspräche er etwas, das nie kommt.
@@ -35,7 +26,10 @@ struct SeasonPlanView: View {
                     }
                 }
                 VStack(alignment: .leading, spacing: 14) {
-                    FangLabel(T("plan.how"))
+                    Text(T("plan.how"))
+                        .font(FangStyle.display(20, relativeTo: .title3))
+                        .foregroundStyle(FangStyle.ink)
+                        .accessibilityAddTraits(.isHeader)
                     ForEach(Array(Self.steps(for: profile.region).enumerated()), id: \.offset) { index, step in
                         HStack(alignment: .firstTextBaseline, spacing: 14) {
                             Text(verbatim: String(index + 1))
@@ -57,7 +51,7 @@ struct SeasonPlanView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, FangStyle.gutter)
-            .padding(.top, 24)
+            .padding(.top, 8)
             .padding(.bottom, 24)
         }
         .fangBackground()

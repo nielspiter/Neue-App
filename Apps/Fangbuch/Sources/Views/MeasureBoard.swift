@@ -107,7 +107,7 @@ struct MeasureBoard: View {
     }
 }
 
-/// Urteil als Zeile: Ampel-Balken links, Urteil fett in Ampelfarbe, darunter die Begründung. Keine Fläche, kein Schatten.
+/// Das Urteil, einmal je Seite: groß als Satz in Ampelfarbe, darunter die Begründung. Keine Fläche, kein Balken, kein Zeichen.
 struct VerdictBanner: View {
     let verdict: Verdict
     /// Gebiets-Hinweis (Schlüssel für `T`), z. B. "nur im Rheinhauptstrom".
@@ -132,22 +132,19 @@ struct VerdictBanner: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Rectangle().fill(tint).frame(width: 4)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(verdict.decision)
-                    .font(FangStyle.label(13)).foregroundStyle(tint)
-                Text(tableOnly ? T("verdict.tableOnly") : verdict.title).font(FangStyle.text(.headline, bold: true)).foregroundStyle(tint)
-                Text(tableOnly ? T("verdict.tableOnly.d") : verdict.detail).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.ink)
-                if let lookalike {
-                    Text(T("verdict.lookalike", lookalike.title)).font(FangStyle.text(.footnote, bold: true)).foregroundStyle(tint)
-                }
-                if let areaNote {
-                    Text(T(areaNote)).font(FangStyle.text(.footnote, bold: true)).foregroundStyle(tint)
-                }
+        VStack(alignment: .leading, spacing: 5) {
+            Text(tableOnly ? T("verdict.tableOnly") : verdict.title)
+                .font(FangStyle.display(24, relativeTo: .title2))
+                .foregroundStyle(verdict == .notVerified ? FangStyle.ink : tint)
+                .accessibilityAddTraits(.isHeader)
+            Text(tableOnly ? T("verdict.tableOnly.d") : verdict.detail)
+                .font(FangStyle.text(.body)).foregroundStyle(FangStyle.ink)
+            if let lookalike {
+                Text(T("verdict.lookalike", lookalike.title)).font(FangStyle.text(.subheadline, bold: true)).foregroundStyle(FangStyle.ink)
             }
-            .padding(.vertical, 2)
-            Spacer(minLength: 0)
+            if let areaNote {
+                Text(T(areaNote)).font(FangStyle.text(.subheadline, bold: true)).foregroundStyle(FangStyle.ink)
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)

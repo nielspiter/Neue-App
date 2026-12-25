@@ -27,11 +27,13 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 - **Zusatzfotos:** Foto auf dem Maßband (genauere Länge) und Detailfoto (sicherere Art).
 - **Fangbuch** nach Angeltagen mit Gewässer, Köder, zurückgesetzt/entnommen, Filter nach Art, nachträglich änderbar.
 - **Fangliste teilen:** Jahr je Gewässer und Art zusammengefasst (Anzahl, entnommen, Längen), z. B. für die Fangmeldung.
-- **Rekorde je Art** mit Konfetti beim neuen persönlichen Rekord, **Köder-Statistik** (welcher Köder fängt welche Art).
+- **Rekorde je Art**, beim neuen Rekord liegt der alte als Umriss darunter, **Köder-Statistik** (welcher Köder fängt welche Art).
 - „Am Wasser“: Gewässer und Köder für heute einmal einstellen, jeder Fang übernimmt sie; Saisonziele als Zeitleiste.
 
-- **Maßband (Markenzeichen, `MeasureTape.swift`):** volle Breite unter dem Fangfoto, ein Maßstab für alle Fische (100 cm), Fisch in
-  seiner Länge, Schonmaß als rote Kerbe, fährt beim Öffnen aus. Die Balken im Fangbuch haben denselben Maßstab.
+- **Motiv „Die Wasserlinie ist das Maßband“ (`Style/WaterMotif.swift`, `Style/FishFigure.swift`, `MeasureTape.swift`):** unter dem Foto
+  liegt das Band als Wasseroberfläche, darunter der gezeichnete Fisch in seiner Länge. Gemessen = voller Fisch, geschätzt = Umriss, leer =
+  gestrichelt, Schonmaß = rote Kerbe. Band bis 100 cm (kleine Fische im Kopf bis 50 cm). Dasselbe Bild auf Heute, Fangkarte, nach dem
+  Speichern (alter Rekord als Umriss), Gewässer (Schwarm), Beißzeit (Tag als Band), Rekorde, leere Seiten, Begrüßung und Bezahlseite.
 - **Sichern und ausgeben (`CatchBackup.swift`):** Fangliste je Jahr, Tabelle (CSV) aller Fänge, Sicherungsdatei anlegen und einlesen.
 
 ## Regel-Tabellen: Stand der Prüfung (22.12.2026)
@@ -72,7 +74,7 @@ nicht schafft. `onDeleteAllData` sollte einen Fehler zurückgeben und den Kern d
 - Schonmaß und Schonzeit immer als Hinweis „ohne Gewähr, bitte selbst prüfen“; Gewässerordnung geht vor.
 - Für Schonzeiten zählt der deutsche Kalendertag (`RuleCheck.calendar`), auch wenn das iPhone in einer anderen Zeitzone ist.
 - Art, Länge, Tag und Region eines Fangs lassen sich im Detail berichtigen; die Einordnung folgt sofort.
-- Der Fisch-Umriss auf der Fangkarte liegt in einem eigenen Streifen zwischen Foto und Maßband und verdeckt das Foto nie.
+- Der gezeichnete Fisch liegt im Wasser unter dem Maßband und verdeckt das Foto nie.
 - Umgang mit dem Fisch: schonend zurücksetzen oder nach Tierschutz versorgen (sachlich, kurz).
 - Länge, Gewicht und Art als Schätzung gekennzeichnet. Kein Mindestalter, kein Gesundheitsthema.
 - Standort nur „beim Benutzen“ und nur für das Wetter zum Fang (WeatherKit, ungefährer Ort an Apple, gespeichert nur im Fang auf dem iPhone); ohne Erlaubnis Wetter von Hand. Das Gewässer wird als Name eingetragen, die Fotoauswertung bekommt keinen Standort.

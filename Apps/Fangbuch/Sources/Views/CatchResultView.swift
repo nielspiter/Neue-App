@@ -2,8 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis "Fangkarte": oben eine klare Ampel-Zeile, darunter Art (mit Verwechslungsarten), digitales Messbrett,
-/// Regel aus der Regel-Tabelle mit Quelle und Stand, und unten der Eintrag ins Fangbuch.
+/// Ergebnis „Fangkarte“: der Fang an der Wasserlinie (Foto, Maßband mit Schonmaß, Fisch in seiner Länge), darunter einmal das Urteil,
+/// dann Art, Regel mit Quelle und der Eintrag. Unten ein voller Knopf und ein leiser. Nach dem Speichern gehört der ganze
+/// Bildschirm dem Fang (`SavedMoment`).
 /// Die Einordnung rechnet das Gerät aus Tabelle, Datum und Länge. Die KI liefert nur Art und Länge.
 struct CatchResultView: View {
     @Environment(\.modelContext) private var context
@@ -31,6 +32,8 @@ struct CatchResultView: View {
     @State private var note = ""
     @State private var rig = ""
     @State private var newRecord = false
+    /// Bisheriger Rekord dieser Art, vor dem Speichern gemerkt.
+    @State private var previous: SpeciesRecord?
     @State private var prepared = false
     /// Vom Nutzer bestätigte oder berichtigte Art (`nil` = Vorschlag der KI).
     @State private var chosenSpecies: FishSpecies?
@@ -65,25 +68,27 @@ struct CatchResultView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if analysis.isUsable {
+                if saved {
+                    savedMoment
+                } else if analysis.isUsable {
                     content
                 } else {
-                    EmptyStateView(systemImage: "fish", title: T("result.none.title"),
-                                   message: analysis.tip.isEmpty ? T("result.none.body") : analysis.tip,
+                    ScrollView {
+                        EmptyWater(title: T("result.none.title"), message: analysis.tip.isEmpty ? T("result.none.body") : analysis.tip,
                                    actionTitle: T("result.none.retake"), action: onRetake)
+                    }
+                    .fangTopBar()
                 }
             }
             .fangBackground()
             .navigationTitle(T("result.title"))
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar(saved ? .hidden : .visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(saved) }
                 }
             }
-        }
-        .overlay {
-            if newRecord { ConfettiView().allowsHitTesting(false) }
         }
         .onAppear(perform: prepare)
         .alert(T("save.failed.title"), isPresented: $saveFailed) {
@@ -97,20 +102,26 @@ struct CatchResultView: View {
     }
 
     private var content: some View {
+        ScrollViewReader { proxy in
+            page
+                .onChange(of: measure.isOn) { _, on in
+                    if on { withAnimation { proxy.scrollTo("measure", anchor: .top) } }
+                }
+        }
+    }
+
+    private var page: some View {
         ScrollView {
-            // Entwurf v3 Fang (Platz 1): Foto oben, darauf das Stempel-Urteil; Art groß mit Sicherheit, Merkmale als Satz,
-            // die Spanne groß und das Messbrett mit Schonmaß-Linie; dann Nachmessen / Art ändern, Regel mit Quelle, Eintrag.
             VStack(alignment: .leading, spacing: 0) {
-                CatchTapeHeader(image: image, verdict: verdict, species: species, length: lengthInfo.best, range: boardRange,
-                                minSize: outcome.rule?.minSizeCm ?? 0)
-                VStack(alignment: .leading, spacing: 16) {
-                    titleBlock
-                    lengthBlock
+                CatchHero(image: image, photoHeight: 250, species: species, name: speciesName, length: lengthInfo.best, range: boardRange,
+                          measured: measure.isMeasured, minSize: outcome.rule?.minSizeCm ?? 0, number: lengthNumbers,
+                          unit: lengthInfo.best == nil ? "" : T("table.cm"), details: heroDetails, animates: true)
+                VStack(alignment: .leading, spacing: 28) {
+                    if measure.isOn { measureBlock.id("measure") }
                     VerdictBanner(verdict: verdict, areaNote: outcome.areaNote, lookalike: outcome.lookalike,
                                   unproven: outcome.unproven)
                         .animation(.easeInOut, value: verdict)
-                    actionRow
-                    if measure.isOn { measureBlock }
+                    lengthNotes
                     speciesBlock
                     rulesBlock
                     logBlock
@@ -118,7 +129,7 @@ struct CatchResultView: View {
                     if isDemo { DemoPill() }
                 }
                 .padding(.horizontal, FangStyle.gutter)
-                .padding(.top, 20)
+                .padding(.top, 22)
                 .padding(.bottom, 24)
             }
         }
@@ -128,85 +139,49 @@ struct CatchResultView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
     }
 
-    // MARK: Art, Sicherheit, Merkmale
+    /// Der Moment nach dem Speichern: nur der Fang, beim Rekord mit dem bisherigen darunter.
+    private var savedMoment: some View {
+        SavedMoment(image: image, species: species, name: speciesName, length: lengthInfo.best ?? 0, measured: measure.isMeasured,
+                    number: lengthNumbers, entry: logLine, isRecord: newRecord, previous: previous, shareCard: shareCard,
+                    onNext: onRetake, onDone: { onDone(true) })
+    }
 
-    private var titleBlock: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            // Passt der Name mit der Sicherheit in eine Zeile, stehen sie nebeneinander, sonst untereinander.
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center, spacing: 10) {
-                    speciesTitle.lineLimit(1)
-                    confidenceMark
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    speciesTitle.wholeWords(speciesName)
-                    confidenceMark
-                }
-            }
-            if chosenSpecies == nil, !analysis.species.latinName.isEmpty {
-                Text(analysis.species.latinName).font(FangStyle.text(.subheadline)).italic().foregroundStyle(FangStyle.sub)
-            }
-            if !analysis.features.isEmpty {
-                Text(analysis.features.joined(separator: ", "))
-                    .font(FangStyle.text(.body))
+    // MARK: Länge
+
+    /// Unter dem Namen im Wasser: ob gemessen oder geschätzt, und das Schonmaß aus der Tabelle.
+    private var heroDetails: [String] {
+        var parts: [String] = []
+        if lengthInfo.best != nil { parts.append(measure.isMeasured ? T("records.measured") : T("length.estimated.word")) }
+        if let min = outcome.rule?.minSizeCm {
+            if let max = outcome.rule?.maxSizeCm {
+                parts.append(T("result.rules.min") + " " + T("rules.window", min.whole, CatchInsights.cm(max)).glued)
+            } else {
+                parts.append(T("board.min", CatchInsights.cm(min).glued))
             }
         }
-        .foregroundStyle(FangStyle.ink)
+        return parts.isEmpty ? [] : [parts.joined(separator: " · ")]
     }
 
-    private var speciesTitle: some View {
-        Text(speciesName)
-            .font(FangStyle.display(54, relativeTo: .largeTitle))
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    private var confidenceMark: some View {
-        Text(chosenSpecies == nil ? T("confidence.\(analysis.species.confidence)") : T("confidence.confirmed"))
-            .font(FangStyle.label(13))
-            .padding(.horizontal, 6)
-            .padding(.vertical, 3)
-            .overlay(
-                RoundedRectangle(cornerRadius: FangStyle.cornerSmall, style: .continuous)
-                    .strokeBorder(FangStyle.hairline, lineWidth: 1)
-            )
-    }
-
-    // MARK: Länge und Messbrett
-
-    private var lengthBlock: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            FangStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(lengthNumbers)
-                    .font(FangStyle.display(54, relativeTo: .largeTitle))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .contentTransition(.numericText())
-                if lengthInfo.best != nil {
-                    Text(measure.isMeasured ? T("result.unit.measured") : T("result.unit.estimated"))
-                        .font(FangStyle.text(.subheadline, bold: true))
+    @ViewBuilder private var lengthNotes: some View {
+        let minimum = outcome.rule?.minSizeCm ?? 0
+        if let best = lengthInfo.best {
+            let close = MeasureBoard.isClose(length: best, range: boardRange, minSize: minimum)
+            let basis = measure.isMeasured ? "" : analysis.sizeBasis
+            if close || !basis.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    // Knapp am Schonmaß: derselbe Ausschnitt größer, sonst reicht das Maßband im Kopf.
+                    if close { MeasureBoard(length: best, range: boardRange, minSize: minimum) }
+                    if !basis.isEmpty {
+                        Text(basis).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
-            .foregroundStyle(FangStyle.ink)
-            .accessibilityElement(children: .combine)
-            if let best = lengthInfo.best {
-                // Knapp am Schonmaß: derselbe Ausschnitt größer, sonst reicht das Maßband im Kopf.
-                if MeasureBoard.isClose(length: best, range: boardRange, minSize: outcome.rule?.minSizeCm ?? 0) {
-                    MeasureBoard(length: best, range: boardRange, minSize: outcome.rule?.minSizeCm ?? 0)
-                }
-            } else {
-                Text(T("result.length.noReference"))
-                    .font(FangStyle.text(.subheadline, bold: true))
-                    .foregroundStyle(FangStyle.warn)
-            }
-            if let max = outcome.rule?.maxSizeCm, let min = outcome.rule?.minSizeCm {
-                Text(T("result.rules.min") + ": " + T("rules.window", min.whole, CatchInsights.cm(max)))
-                    .font(FangStyle.text(.footnote, bold: true))
-                    .foregroundStyle(FangStyle.bad)
-            }
-            if !measure.isMeasured, !analysis.sizeBasis.isEmpty {
-                Text(analysis.sizeBasis).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
-            }
+        } else {
+            Text(T("result.length.noReference"))
+                .font(FangStyle.text(.subheadline))
+                .foregroundStyle(FangStyle.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -221,29 +196,16 @@ struct CatchResultView: View {
         }
     }
 
-    // MARK: Nachmessen / Art ändern
-
-    private var actionRow: some View {
-        FangStack(spacing: 12) {
-            Button {
-                withAnimation { measure.isOn.toggle() }
-            } label: {
-                Label(measure.isOn ? T("result.measure.off") : T("result.measure.action"), systemImage: "ruler")
-            }
-            .buttonStyle(FangOutlineButtonStyle())
-            .accessibilityAddTraits(measure.isOn ? .isSelected : [])
-            Button { pickingSpecies = true } label: { Label(T("result.species.change"), systemImage: "fish") }
-                .buttonStyle(FangOutlineButtonStyle())
-        }
-        .disabled(saved)
-    }
+    // MARK: Nachmessen
 
     /// Eigene Messung eintragen (der eine Schritt zu Grün).
     private var measureBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
-            FangLabel(T("result.measure.toggle"), ruled: true)
+            HStack(alignment: .firstTextBaseline) {
+                FangLabel(T("result.measure.toggle"))
+                FangLink(title: T("result.measure.off")) { withAnimation { measure.isOn = false } }
+            }
             LengthEntry(value: $measure.typed)
-                .disabled(saved)
             if !measure.isMeasured, let estimate = MeasureDraft.estimateText(analysis.lengthInfo) {
                 Text(T("measure.estimate", estimate)).font(FangStyle.text(.footnote, bold: true))
             }
@@ -256,38 +218,53 @@ struct CatchResultView: View {
 
     private var speciesBlock: some View {
         VStack(alignment: .leading, spacing: 10) {
-            FangLabel(T("result.step.species"), ruled: true)
-            if !analysis.alternatives.isEmpty {
-                Text(T("result.alternatives.title")).font(FangStyle.text(.footnote, bold: true)).foregroundStyle(FangStyle.sub)
+            FangLabel(T("detail.species"), trailing: chosenSpecies == nil ? T("confidence.\(analysis.species.confidence)") : T("confidence.confirmed"),
+                      ruled: true)
+            if !analysis.features.isEmpty {
+                Text(analysis.features.joined(separator: ", "))
+                    .font(FangStyle.text(.body))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if chosenSpecies == nil, !analysis.species.latinName.isEmpty {
+                Text(analysis.species.latinName).font(FangStyle.text(.subheadline)).italic().foregroundStyle(FangStyle.sub)
+            }
+            FangStack(spacing: 20) {
+                if chosenSpecies == nil {
+                    FangLink(title: T("result.species.confirm")) { setSpecies(analysis.fishSpecies) }
+                }
+                FangLink(title: T("result.species.change")) { pickingSpecies = true }
+            }
+            if chosenSpecies == nil, !analysis.alternatives.isEmpty {
+                Text(T("result.alternatives.title")).font(FangStyle.text(.subheadline, bold: true))
                 ForEach(analysis.alternatives, id: \.self) { alternative in
-                    let alt = FishSpecies(rawValue: alternative.speciesID) ?? .other
-                    Button { setSpecies(alt) } label: {
-                        HStack(alignment: .top, spacing: 10) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(alternative.name).font(FangStyle.text(.subheadline, bold: true))
-                                if !alternative.difference.isEmpty {
-                                    Text(alternative.difference).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
-                                }
-                            }
-                            Spacer(minLength: 0)
-                            Image(systemName: chosenSpecies == alt ? "checkmark" : "arrow.left.arrow.right")
-                                .font(.footnote.weight(.semibold))
-                        }
-                        .foregroundStyle(FangStyle.ink)
-                        .padding(.vertical, 8)
-                        .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(saved || alt == .other)
+                    alternativeRow(alternative)
                 }
             }
-            Button { setSpecies(analysis.fishSpecies) } label: {
-                Label(T("result.species.confirm"), systemImage: chosenSpecies == analysis.fishSpecies ? "checkmark.square" : "square")
-            }
-            .buttonStyle(FangOutlineButtonStyle())
-            .disabled(saved)
         }
+        .foregroundStyle(FangStyle.ink)
+    }
+
+    private func alternativeRow(_ alternative: AlternativeSpecies) -> some View {
+        let alt = FishSpecies(rawValue: alternative.speciesID) ?? .other
+        return Button { setSpecies(alt) } label: {
+            HStack(alignment: .center, spacing: 14) {
+                FishThumb(species: alt)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(alternative.name).font(FangStyle.text(.body, bold: true))
+                    if !alternative.difference.isEmpty {
+                        Text(alternative.difference).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(FangStyle.ink)
+            .padding(.vertical, 10)
+            .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(alt == .other)
     }
 
     private var boardRange: ClosedRange<Double>? {
@@ -306,17 +283,18 @@ struct CatchResultView: View {
                         ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
                     }
                 } label: {
-                    Text(region.title).underline()
-                        .font(FangStyle.text(.footnote, bold: true))
-                        .foregroundStyle(FangStyle.ink)
+                    Text(region.title)
+                        .font(FangStyle.text(.subheadline, bold: true))
+                        .foregroundStyle(FangStyle.chartreuse)
+                        .frame(minHeight: 44)
                 }
-                .disabled(saved)
             }
             Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair)
             RulesSummary(species: species, region: region, water: water)
             Text(T("rules.stricter"))
-                .font(FangStyle.text(.footnote, bold: true))
-                .foregroundStyle(FangStyle.warn)
+                .font(FangStyle.text(.subheadline))
+                .foregroundStyle(FangStyle.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -324,20 +302,18 @@ struct CatchResultView: View {
 
     private var logBlock: some View {
         VStack(alignment: .leading, spacing: 14) {
-            FangLabel(T("result.step.log"), ruled: true)
+            FangLabel(T("log.entry"), ruled: true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("result.log.water")).font(FangStyle.text(.caption, bold: true)).foregroundStyle(FangStyle.sub)
+                Text(T("result.log.water")).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
                 TextField(T("result.log.water.placeholder"), text: $water)
                     .font(FangStyle.text(.body))
                     .textInputAutocapitalization(.words)
                     .padding(.vertical, 8)
                     .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
-                    .disabled(saved)
             }
             VStack(alignment: .leading, spacing: 6) {
-                Text(T("result.log.bait")).font(FangStyle.text(.caption, bold: true)).foregroundStyle(FangStyle.sub)
+                Text(T("result.log.bait")).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
                 BaitPicker(selection: $bait, baits: AnglerProfile(answers: OnboardingStore.load()).orderedBaits)
-                    .disabled(saved)
             }
             entryField(T("log.rig.placeholder"), text: $rig)
             entryField(T("catch.note"), text: $note)
@@ -346,7 +322,6 @@ struct CatchResultView: View {
                 Text(T("result.log.kept")).tag(false)
             }
             .pickerStyle(.segmented)
-            .disabled(saved)
             if !released && !verdict.isGreen {
                 Text(T("result.log.keepWarning"))
                     .font(FangStyle.text(.footnote, bold: true))
@@ -364,7 +339,6 @@ struct CatchResultView: View {
             .font(FangStyle.text(.body))
             .padding(.vertical, 8)
             .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
-            .disabled(saved)
     }
 
     private var extras: some View {
@@ -382,52 +356,46 @@ struct CatchResultView: View {
         }
     }
 
+    /// Ein voller Knopf für den nächsten Schritt, darunter der zweite Weg als Text.
     private var bottomBar: some View {
-        VStack(spacing: 8) {
-            if saved {
-                Text(newRecord ? T("result.saved.record") : T("result.saved"))
-                    .font(FangStyle.text(.subheadline, bold: true))
-                    .foregroundStyle(FangStyle.ink)
-                Button(action: onRetake) { Label(T("result.next"), systemImage: "camera") }
+        let asks = Self.asksForMeasure(outcome, length: lengthInfo) && !measure.isOn
+        return VStack(spacing: 2) {
+            if asks {
+                // Knapp oder Länge unklar: der nächste Schritt ist das Nachmessen (Prüfer v4).
+                Button(T("result.measure.primary")) { withAnimation { measure.isOn = true } }
                     .buttonStyle(FangPrimaryButtonStyle())
-                FangStack(spacing: 10) {
-                    if let card = shareCard {
-                        ShareLink(item: card, preview: SharePreview(speciesName, image: card)) {
-                            Label(T("result.shareCard"), systemImage: "square.and.arrow.up")
-                        }
-                        .buttonStyle(FangOutlineButtonStyle())
-                    }
-                    Button(T("result.done")) { onDone(true) }
-                        .buttonStyle(FangOutlineButtonStyle())
-                }
+                quietButton(T("result.save.short"), action: save)
             } else {
-                if Self.asksForMeasure(outcome, length: lengthInfo) && !measure.isOn {
-                    // Knapp oder Länge unklar: der nächste Schritt ist das Nachmessen (Prüfer v4).
-                    Button { withAnimation { measure.isOn = true } } label: {
-                        Label(T("result.measure.primary"), systemImage: "ruler")
-                    }
+                Button(T("result.save.short"), action: save)
                     .buttonStyle(FangPrimaryButtonStyle())
-                    Button(action: save) { Label(T("result.save.short"), systemImage: "list.bullet.rectangle") }
-                        .buttonStyle(FangOutlineButtonStyle())
-                } else {
-                    Button(action: save) { Label(T("result.save.short"), systemImage: "list.bullet.rectangle") }
-                        .buttonStyle(FangPrimaryButtonStyle())
+                if !measure.isOn {
+                    quietButton(T("result.measure.action")) { withAnimation { measure.isOn = true } }
                 }
-                Text(logLine)
-                    .font(FangStyle.text(.footnote, bold: true))
-                    .foregroundStyle(FangStyle.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
             }
         }
         .padding(.horizontal, FangStyle.gutter)
-        .padding(.vertical, 10)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
         // Deckend, damit keine Zeile halb hinter dem Knopf verschwindet.
         .background {
             FangStyle.paper
                 .overlay(alignment: .top) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
                 .ignoresSafeArea(edges: .bottom)
         }
+    }
+
+    private func quietButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(FangStyle.text(.body, bold: true))
+                .foregroundStyle(FangStyle.chartreuse)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     /// Bei „knapp“ und „Länge unklar“ ist Nachmessen der Hauptknopf (reine Logik, getestet).
@@ -442,7 +410,7 @@ struct CatchResultView: View {
         return outcome.unproven && outcome.verdict == .notVerified && outcome.rule?.minSizeCm != nil
     }
 
-    /// „Ammersee · Wobbler · Zurückgesetzt“ unter dem Knopf: wohin der Fang eingetragen wird und was mit ihm geschieht.
+    /// „Ammersee · Wobbler · Zurückgesetzt“ nach dem Speichern: was im Fangbuch steht.
     private var logLine: String {
         let place = water.trimmingCharacters(in: .whitespaces)
         return [place.isEmpty ? T("water.unknown") : place, bait == .other ? "" : bait.title,
@@ -451,13 +419,12 @@ struct CatchResultView: View {
             .joined(separator: " · ")
     }
 
-    // MARK: Fangkarte zum Teilen (Bild mit Foto, Art, Länge und Ampel, ohne Ort)
+    // MARK: Fangkarte zum Teilen (Foto, Maßband, Fisch und Länge, ohne Ort)
 
     @MainActor
     private func renderShareCard(_ item: Catch) -> Image? {
-        let renderer = ImageRenderer(content: ShareCardView(photo: image, species: item.displaySpecies,
-                                                            length: item.displayLength, verdict: item.verdict,
-                                                            date: item.date))
+        let renderer = ImageRenderer(content: ShareCardView(photo: image, species: item.fishSpecies, name: item.displaySpecies,
+                                                            lengthCm: item.lengthCm, measured: item.measured, date: item.date))
         renderer.scale = 3
         guard let picture = renderer.uiImage else { return nil }
         return Image(uiImage: picture)
@@ -475,6 +442,13 @@ struct CatchResultView: View {
         released = !verdict.isGreen
         // Bildschirmfoto des leeren Messfelds (`-shotOpen measure`).
         if ScreenshotSupport.shotOpen == "measure" { measure.isOn = true }
+        // Bildschirmfoto nach dem Speichern eines neuen Rekords (`-shotOpen saved`), ohne Frage nach dem Standort.
+        if ScreenshotSupport.shotOpen == "saved" {
+            measure.isOn = true
+            measure.typed = 83
+            chosenSpecies = analysis.fishSpecies
+            save(withWeather: false)
+        }
     }
 
     private func setSpecies(_ new: FishSpecies) {
@@ -484,7 +458,9 @@ struct CatchResultView: View {
         withAnimation { chosenSpecies = new }
     }
 
-    private func save() {
+    private func save() { save(withWeather: true) }
+
+    private func save(withWeather: Bool) {
         guard !saved, analysis.isUsable else { return }
         let existing = (try? context.fetch(FetchDescriptor<Catch>())) ?? []
         let item = Self.makeCatch(analysis: analysis, chosen: chosenSpecies, name: speciesName, region: region, measure: measure,
@@ -492,25 +468,28 @@ struct CatchResultView: View {
                                   photo: ImagePrep.thumbnailJPEG(image), date: now)
         let record = item.countsAsRecord && chosenSpecies != nil
             && CatchInsights.isNewRecord(species: speciesName, lengthCm: item.lengthCm, among: existing)
+        previous = SavedMoment.previousRecord(of: speciesName, in: existing)
         do {
             try CatchStore.add(item, to: context)
         } catch {
             saveFailed = true
             return
         }
-        Task { @MainActor in
-            await CatchWeather.attach(to: item, in: context)
-            try? context.save()
+        if withWeather {
+            Task { @MainActor in
+                await CatchWeather.attach(to: item, in: context)
+                try? context.save()
+            }
         }
         let trimmed = water.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty { defaultWater = trimmed }
         defaultBait = bait.rawValue
         Haptics.success()
-        withAnimation(.spring) {
+        shareCard = renderShareCard(item)
+        withAnimation(.easeInOut(duration: 0.35)) {
             saved = true
             newRecord = record
         }
-        shareCard = renderShareCard(item)
         core.notePositiveMoment()
         Achievements.evaluate(context: context, badges: badges, newRecord: record)
     }
@@ -543,12 +522,9 @@ struct RulesSummary: View {
             tableRules
             if species != .other {
                 if let club {
-                    KeyValueRow(T("club.title"), value: club.summary, systemImage: "person.3")
+                    FangFact(title: T("club.title"), value: club.summary)
                 }
-                Button { editingClub = true } label: {
-                    Label(club == nil ? T("club.add") : T("club.edit"), systemImage: "square.and.pencil")
-                        .font(FangStyle.text(.caption, bold: true))
-                }
+                FangLink(title: club == nil ? T("club.add") : T("club.edit")) { editingClub = true }
                 .sheet(isPresented: $editingClub) { ClubRuleEditor(species: species) }
             }
         }
@@ -557,11 +533,11 @@ struct RulesSummary: View {
     @ViewBuilder private var tableRules: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let excluded = WaterScope.exclusion(water: water, region: region) {
-                Label(T(excluded), systemImage: "map").font(FangStyle.text(.subheadline))
+                Text(T(excluded)).font(FangStyle.text(.subheadline)).fixedSize(horizontal: false, vertical: true)
             } else if let table = RulesTables.table(for: region) {
                 if let rule = table.rule(for: species) {
-                    KeyValueRow(T("result.rules.min"), value: minText(rule), systemImage: "ruler")
-                    KeyValueRow(T("result.rules.season"), value: seasonText(rule), systemImage: "calendar")
+                    FangFact(title: T("result.rules.min"), value: minText(rule).glued)
+                    FangFact(title: T("result.rules.season"), value: seasonText(rule))
                     ForEach(notes(rule), id: \.self) { key in
                         Text(T(key)).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
                     }
@@ -582,13 +558,17 @@ struct RulesSummary: View {
                 }
                 // Prüftag nur bei belegten Einträgen, sonst nur der Weg zur amtlichen Stelle.
                 Link(destination: table.sourceURL) {
-                    Label(proof.map { T("rules.proof", table.source, table.version, $0.checked) }
-                          ?? T("rules.official", table.source, table.version), systemImage: "doc.text")
-                        .font(FangStyle.text(.footnote))
+                    Text(proof.map { T("rules.proof", table.source, table.version, $0.checked) }
+                         ?? T("rules.official", table.source, table.version))
+                        .font(FangStyle.text(.subheadline, bold: true))
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .tint(FangStyle.chartreuse)
             } else {
-                Label(T("rules.notVerified", region.phrase), systemImage: "doc.text.magnifyingglass")
+                Text(T("rules.notVerified", region.phrase))
                     .font(FangStyle.text(.subheadline))
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -623,6 +603,7 @@ struct ClubRuleEditor: View {
     @State private var from = Date.now
     @State private var to = Date.now
     @State private var loaded = false
+    @State private var asksDelete = false
 
     var body: some View {
         NavigationStack {
@@ -644,10 +625,7 @@ struct ClubRuleEditor: View {
                 }
                 if ClubRules.rule(for: species) != nil {
                     Section {
-                        Button(T("club.delete"), role: .destructive) {
-                            ClubRules.set(nil, for: species, context: context)
-                            dismiss()
-                        }
+                        Button(T("club.delete"), role: .destructive) { asksDelete = true }
                     }
                 }
             }
@@ -660,6 +638,13 @@ struct ClubRuleEditor: View {
                 ToolbarItem(placement: .confirmationAction) { Button(T("common.save")) { save() } }
             }
             .onAppear(perform: load)
+            .alert(T("club.delete.ask", species.title), isPresented: $asksDelete) {
+                Button(T("club.delete"), role: .destructive) {
+                    ClubRules.set(nil, for: species, context: context)
+                    dismiss()
+                }
+                Button(T("common.cancel"), role: .cancel) {}
+            }
         }
     }
 
@@ -711,13 +696,28 @@ struct SpeciesPicker: View {
                     selection = species
                     dismiss()
                 } label: {
-                    HStack {
-                        Text(species.title).foregroundStyle(.primary)
-                        Spacer()
-                        if species == selection { Image(systemName: "checkmark") }
+                    HStack(spacing: 14) {
+                        FishThumb(species: species)
+                        Text(species.title)
+                            .font(FangStyle.text(.body, bold: species == selection))
+                            .foregroundStyle(FangStyle.ink)
+                            .wholeWords(species.title)
+                        Spacer(minLength: 0)
+                        if species == selection {
+                            Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(FangStyle.chartreuse)
+                        }
                     }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(species == selection ? .isSelected : [])
+                .listRowInsets(EdgeInsets(top: 8, leading: FangStyle.gutter, bottom: 8, trailing: FangStyle.gutter))
+                .listRowSeparatorTint(FangStyle.hairline)
+                .listRowBackground(FangStyle.paper)
             }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .fangBackground()
             .searchable(text: $search)
             .navigationTitle(T("result.species.edit"))
             .navigationBarTitleDisplayMode(.inline)
@@ -726,7 +726,7 @@ struct SpeciesPicker: View {
     }
 }
 
-/// Köder-Auswahl als waagerechte Reihe von Feldern: gewählt Chartreuse mit Tusche-Schrift und -Rahmen.
+/// Köder-Auswahl als waagerechte Reihe von Pillen, 48 pt hoch für nasse Hände.
 struct BaitPicker: View {
     @Binding var selection: Bait
     let baits: [Bait]
@@ -744,15 +744,10 @@ struct BaitPicker: View {
                             .font(FangStyle.text(.subheadline, bold: selected))
                             .lineLimit(1)
                             .foregroundStyle(selected ? FangStyle.onChartreuse : FangStyle.ink)
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: 44)
-                            .background(selected ? FangStyle.chartreuse : FangStyle.paper)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: FangStyle.corner, style: .continuous)
-                                    .strokeBorder(selected ? FangStyle.onChartreuse : FangStyle.hairline,
-                                                  lineWidth: selected ? FangStyle.rule : FangStyle.hair)
-                            )
-                            .clipShape(RoundedRectangle(cornerRadius: FangStyle.corner, style: .continuous))
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 48)
+                            .background(Capsule().fill(selected ? FangStyle.chartreuse : FangStyle.shade))
+                            .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(selected ? .isSelected : [])
@@ -763,36 +758,24 @@ struct BaitPicker: View {
     }
 }
 
-/// Bild der Fangkarte zum Teilen: Foto, Art, Länge, Ampel und Datum. Gewässer und Ort stehen bewusst nicht darauf.
+/// Bild der Fangkarte zum Teilen: Foto, Maßband, der Fisch in seiner Länge, Name, Zahl und Datum.
+/// Gewässer und Ort stehen bewusst nicht darauf.
 struct ShareCardView: View {
     let photo: UIImage
-    let species: String
-    let length: String
-    let verdict: Verdict
+    let species: FishSpecies
+    let name: String
+    let lengthCm: Double
+    let measured: Bool
     let date: Date
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Image(uiImage: photo)
-                .resizable().scaledToFill()
-                .frame(width: 360, height: 270)
-                .clipped()
-            VStack(alignment: .leading, spacing: 6) {
-                Text(species).font(.system(size: 30, weight: .semibold)).foregroundStyle(FangStyle.ink)
-                HStack {
-                    Text(length).font(.system(size: 24, weight: .semibold)).monospacedDigit().foregroundStyle(FangStyle.ink)
-                    Spacer()
-                    Label(verdict.decision, systemImage: verdict.symbol)
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(VerdictBanner.color(verdict))
-                }
-                Text(date.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: FangLanguage.locale)) + " · " + T("share.footer"))
-                    .font(.system(size: 12)).foregroundStyle(.secondary)
-            }
-            .padding(16)
-        }
-        .frame(width: 360)
-        .background(Color.white)
-        .environment(\.colorScheme, .light)
+        let day = date.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: FangLanguage.locale))
+        CatchHero(image: photo, photoHeight: 280, species: species, name: name, length: lengthCm, measured: measured,
+                  number: CatchTable.cmText(lengthCm: lengthCm, measured: measured), unit: lengthCm > 0 ? T("table.cm") : "",
+                  details: [day + " · " + T("share.footer")])
+            .frame(width: 360)
+            .background(FangStyle.waterDeep)
+            .environment(\.colorScheme, .light)
+            .environment(\.dynamicTypeSize, .large)
     }
 }

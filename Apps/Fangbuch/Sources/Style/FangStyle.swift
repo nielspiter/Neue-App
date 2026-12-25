@@ -24,10 +24,10 @@ enum FangStyle {
     static let petrolSoft = dynamic(light: 0xE7F5F6, dark: 0x12303A)
     /// Schrift auf der Akzentfläche.
     static let onChartreuse = dynamic(light: 0xFFFFFF, dark: 0x0B0C0E)
-    /// Nebentext (mindestens 4,5:1 auf dem Grund).
-    static let sub = dynamic(light: 0x6B7280, dark: 0x9CA3AF)
+    /// Nebentext, dunkler als üblich, damit er auch in der Sonne lesbar bleibt (hell 7,6:1).
+    static let sub = dynamic(light: 0x4B5560, dark: 0xA9B1BC)
     /// Haarlinien der Karten und Tabellen.
-    static let hairline = dynamic(light: 0xECEDF0, dark: 0x26282C)
+    static let hairline = dynamic(light: 0xE3E8EC, dark: 0x2A2D32)
     /// Leise Fläche (z. B. Nacht im Beißzeit-Bild).
     static let shade = dynamic(light: 0xF3F4F6, dark: 0x1A1C20)
     /// Hintergrund hinter dem Fangfoto.
@@ -43,6 +43,19 @@ enum FangStyle {
     static let notch = dynamic(light: 0xD5302F, dark: 0xFF6B60)
     /// Haarlinie unter der Kopfleiste und am Maßband.
     static let barLine = dynamic(light: 0xE3E8EC, dark: 0x2C2F34)
+
+    // MARK: Wasser (Motiv „Die Wasserlinie ist das Maßband“)
+
+    /// Wasser an der Oberfläche und in der Tiefe.
+    static let waterTop = dynamic(light: 0x0A7F8A, dark: 0x0B5E68)
+    static let waterDeep = dynamic(light: 0x064953, dark: 0x04262D)
+    /// Fisch im Wasser und die Zeichnung darauf (Kiemen, Streifen, Auge).
+    static let fish = dynamic(light: 0xDFF3F2, dark: 0xCFE9E8)
+    static let fishInk = dynamic(light: 0x0A5E68, dark: 0x06343C)
+    /// Schrift im Wasser.
+    static let onWater = Color.white
+    /// Schonmaß-Linie im Wasser.
+    static let notchInWater = dynamic(light: 0xFFC9C0, dark: 0xFFB3A8)
 
     /// Farbe mit eigenem Wert in der dunklen Fassung.
     static func dynamic(light: UInt32, dark: UInt32) -> Color {

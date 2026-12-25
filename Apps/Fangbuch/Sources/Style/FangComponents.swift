@@ -1,67 +1,27 @@
 import SwiftUI
 import PhotoCore
 
-// MARK: - Messbrett-Leiste (Markenzeichen 1)
-
-/// Feine Längenskala: Haarlinie oben, kurze Striche, jeder fünfte länger, jeder zehnte ganz lang (Stil „Messbrett“).
-/// Als leise Trennlinie unter großen Titeln.
-struct FangRuler: View {
-    /// Abstand der Teilstriche in Punkten.
-    var spacing: CGFloat = 8
-    var height: CGFloat = 6
-    var color: Color = FangStyle.petrol
-    /// Tusche-Linie an der Oberkante.
-    var baseline = true
-
-    var body: some View {
-        Canvas { context, size in
-            if baseline {
-                context.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: FangStyle.rule)), with: .color(color))
-            }
-            var index = 0
-            var x: CGFloat = 0
-            while x <= size.width {
-                let long = index % 10 == 0
-                let mid = index % 5 == 0
-                let tick: CGFloat = long ? size.height : (mid ? size.height * 0.7 : size.height * 0.42)
-                let width: CGFloat = 1
-                context.fill(Path(CGRect(x: min(x, size.width - width), y: 0, width: width, height: tick)), with: .color(color))
-                index += 1
-                x += spacing
-            }
-        }
-        .frame(height: height)
-        .accessibilityHidden(true)
-    }
-}
-
 // MARK: - Überschriften
 
-/// Großer leichter Titel mit feiner Längenskala darunter.
+/// Seitentitel, halbfett, darunter höchstens ein Satz.
 struct FangTitle: View {
     let text: String
-    var kicker: String? = nil
     var subtitle: String? = nil
-    var size: CGFloat = 48
+    var size: CGFloat = 34
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            if let kicker {
-                Text(kicker)
-                    .font(FangStyle.label(13))
-                    .foregroundStyle(FangStyle.sub)
-            }
             Text(text)
-                .font(FangStyle.display(size, relativeTo: .largeTitle))
+                .font(FangStyle.display(size, relativeTo: .largeTitle, bold: true))
                 .foregroundStyle(FangStyle.ink)
                 .wholeWords(text)
                 .accessibilityAddTraits(.isHeader)
             if let subtitle {
                 Text(subtitle)
-                    .font(FangStyle.text(.subheadline))
+                    .font(FangStyle.text(.body))
                     .foregroundStyle(FangStyle.sub)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            FangRuler().opacity(0.6).padding(.top, 8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -94,6 +54,28 @@ struct FangLabel: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Angabe mit Wert rechts, ohne Zeichen. Bei sehr großer Schrift steht der Wert darunter.
+struct FangFact: View {
+    let title: String
+    let value: String
+
+    var body: some View {
+        FangStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(title)
+                .font(FangStyle.text(.body))
+                .foregroundStyle(FangStyle.sub)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Text(value)
+                .font(FangStyle.text(.body, bold: true))
+                .foregroundStyle(FangStyle.ink)
+                .multilineTextAlignment(.trailing)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -160,33 +142,6 @@ struct FangLink: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-}
-
-// MARK: - Urteil (früher Stempel)
-
-/// Urteil als ruhige Pille: kleiner Ampelpunkt + Wort auf ganz hellem Grund, ohne Drehung und Rahmen.
-/// Name bleibt aus dem Vorgänger-Stil, damit die Ansichten unverändert bleiben.
-struct VerdictStamp: View {
-    let verdict: Verdict
-
-    var body: some View {
-        let tint = VerdictBanner.color(verdict)
-        HStack(spacing: 8) {
-            Circle().fill(tint).frame(width: 8, height: 8)
-            Text(T("stamp.\(verdict.rawValue)"))
-                .font(FangStyle.text(.subheadline, bold: true))
-                .foregroundStyle(FangStyle.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(Capsule().fill(FangStyle.paper))
-        .overlay(Capsule().strokeBorder(FangStyle.hairline, lineWidth: FangStyle.hair))
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(verdict.title)
     }
 }
 
@@ -272,81 +227,55 @@ enum SeasonBandMath {
     }
 }
 
-/// Jahresband mit 12 Monaten, schraffierter Schonzeit und Heute-Linie.
+/// Jahresband: schmale graue Bahn, darauf die Schonzeit als roter Balken und heute als senkrechter Strich.
 struct SeasonBand: View {
     let segments: [ClosedRange<Double>]
     /// Schonzeiten, die nur in bestimmten Gewässern gelten: gestrichelt, damit sie nie unterschlagen werden.
     var areaSegments: [ClosedRange<Double>] = []
     /// Lage von heute in Monaten (0 bis 12), `nil` = keine Linie.
     var today: Double? = nil
-    var height: CGFloat = 22
-    /// Text im leeren Band (z. B. „keine Schonzeit“).
+    var height: CGFloat = 20
+    /// Text statt der Bahn, wenn es nichts einzuzeichnen gibt (z. B. „keine Schonzeit“).
     var emptyText: String? = nil
 
+    /// Höhe des Balkens.
+    static let bar: CGFloat = 8
+
     var body: some View {
-        Canvas { context, size in
-            let width = size.width
-            let x: (Double) -> CGFloat = { CGFloat(min(max($0 / 12, 0), 1)) * width }
-            // Monatsfelder
-            for month in 1..<12 {
-                let mx = x(Double(month))
-                context.fill(Path(CGRect(x: mx - 0.5, y: 0, width: FangStyle.hair, height: size.height)), with: .color(FangStyle.hairline))
-            }
-            for segment in areaSegments {
-                let rect = CGRect(x: x(segment.lowerBound), y: 0, width: max(x(segment.upperBound) - x(segment.lowerBound), 2), height: size.height)
-                context.stroke(Path(roundedRect: rect.insetBy(dx: 1, dy: 1), cornerRadius: 4), with: .color(FangStyle.bad.opacity(0.7)),
-                               style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-            }
-            // Schonzeit als leise Fläche mit feiner Kante
-            for segment in segments {
-                let rect = CGRect(x: x(segment.lowerBound), y: 0, width: max(x(segment.upperBound) - x(segment.lowerBound), 2), height: size.height)
-                context.fill(Path(roundedRect: rect, cornerRadius: 4), with: .color(FangStyle.bad.opacity(0.16)))
-                context.stroke(Path(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), cornerRadius: 4), with: .color(FangStyle.bad.opacity(0.7)), lineWidth: 1)
-            }
-            // Rahmen
-            context.stroke(Path(roundedRect: CGRect(x: 0.5, y: 0.5, width: width - 1, height: size.height - 1), cornerRadius: 6),
-                           with: .color(FangStyle.hairline), lineWidth: 1)
-            // Heute
-            if let today {
-                let tx = x(today)
-                context.fill(Path(CGRect(x: tx - 1, y: 0, width: FangStyle.rule, height: size.height)), with: .color(FangStyle.ink))
-            }
-        }
-        .frame(height: height)
-        .overlay(alignment: .leading) {
-            if segments.isEmpty, areaSegments.isEmpty, let emptyText {
-                Text(emptyText)
-                    .font(FangStyle.text(.footnote))
-                    .foregroundStyle(FangStyle.sub)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .padding(.horizontal, 6)
-                    .background(FangStyle.paper)
-                    .padding(.leading, 6)
-            }
+        if segments.isEmpty, areaSegments.isEmpty, let emptyText {
+            Text(emptyText)
+                .font(FangStyle.text(.subheadline))
+                .foregroundStyle(FangStyle.sub)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
+        } else {
+            band.frame(height: height)
         }
     }
-}
 
-/// Schraffiertes Feld mit Rahmen (Schonzeit-Zeichen, geschätzte Länge).
-struct HatchBox: View {
-    var color: Color = FangStyle.bad
-    var spacing: CGFloat = 5
-
-    var body: some View {
+    private var band: some View {
         Canvas { context, size in
-            var offset: CGFloat = -size.height
-            while offset < size.width + size.height {
-                var line = Path()
-                line.move(to: CGPoint(x: offset, y: size.height))
-                line.addLine(to: CGPoint(x: offset + size.height, y: 0))
-                context.stroke(line, with: .color(color), lineWidth: 1.2)
-                offset += spacing
+            let width = size.width
+            let y = (size.height - Self.bar) / 2
+            let x: (Double) -> CGFloat = { CGFloat(min(max($0 / 12, 0), 1)) * width }
+            let track = CGRect(x: 0, y: y, width: width, height: Self.bar)
+            context.fill(Path(roundedRect: track, cornerRadius: Self.bar / 2), with: .color(FangStyle.hairline))
+            for segment in areaSegments {
+                let rect = CGRect(x: x(segment.lowerBound), y: y, width: max(x(segment.upperBound) - x(segment.lowerBound), 4), height: Self.bar)
+                context.fill(Path(roundedRect: rect, cornerRadius: Self.bar / 2), with: .color(FangStyle.paper))
+                context.stroke(Path(roundedRect: rect.insetBy(dx: 0.75, dy: 0.75), cornerRadius: Self.bar / 2), with: .color(FangStyle.bad),
+                               style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
             }
-            context.stroke(Path(CGRect(x: 0.75, y: 0.75, width: max(size.width - 1.5, 0), height: max(size.height - 1.5, 0))),
-                           with: .color(color), lineWidth: 1.5)
+            for segment in segments {
+                let rect = CGRect(x: x(segment.lowerBound), y: y, width: max(x(segment.upperBound) - x(segment.lowerBound), 4), height: Self.bar)
+                context.fill(Path(roundedRect: rect, cornerRadius: Self.bar / 2), with: .color(FangStyle.bad))
+            }
+            if let today {
+                let tx = min(max(x(today) - 1, 0), width - 2)
+                context.fill(Path(CGRect(x: tx, y: 0, width: 2, height: size.height)), with: .color(FangStyle.ink))
+            }
         }
-        .accessibilityHidden(true)
     }
 }
 
@@ -404,13 +333,9 @@ struct TallyMarks: View {
     }
 }
 
-// MARK: - Fangliste als Tabelle (Markenzeichen 2)
+// MARK: - Texte der Fangzeilen
 
-/// Spalten der Fangliste: Zeit · Art (darunter Köder und „zurück“) · Länge.
 enum CatchTable {
-    static let time: CGFloat = 54
-    static let cm: CGFloat = 70
-
     /// Unterzeile unter der Art: Köder und, wenn der Fisch zurückgesetzt wurde, das Wort „zurück“ (reine Logik, getestet).
     static func subline(bait: Bait, released: Bool) -> String {
         [bait == .other ? "" : bait.title, released ? T("table.released") : ""].filter { !$0.isEmpty }.joined(separator: " · ")
@@ -432,135 +357,20 @@ enum CatchTable {
         }
     }
 
+    /// „22. Dez. · Ammersee · zurück“ (reine Logik, getestet).
+    static func detail(date: Date, water: String, released: Bool) -> String {
+        [dayText(date), water.trimmingCharacters(in: .whitespacesAndNewlines), released ? T("table.released") : ""]
+            .filter { !$0.isEmpty }
+            .joined(separator: " · ")
+    }
+
+    /// Tag und Monat, bleiben beim Umbruch zusammen.
+    static func dayText(_ date: Date) -> String {
+        date.formatted(.dateTime.day().month(.abbreviated).locale(FangLanguage.locale)).glued
+    }
+
     static func timeText(_ date: Date) -> String {
         date.formatted(.dateTime.hour().minute().locale(FangLanguage.locale))
-    }
-}
-
-/// Kopfzeile der Fangliste.
-struct CatchTableHeader: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        // Bei sehr großer Schrift stehen die Angaben untereinander, dann gibt es keine Spalten zu beschriften.
-        if !typeSize.isAccessibilitySize { header }
-    }
-
-    private var header: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                Text(T("table.time")).frame(width: CatchTable.time, alignment: .leading)
-                Text(T("table.species")).padding(.leading, 8).frame(maxWidth: .infinity, alignment: .leading)
-                Text(T("table.cm")).frame(width: CatchTable.cm, alignment: .trailing)
-            }
-            .font(FangStyle.label(13))
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .foregroundStyle(FangStyle.ink)
-            .padding(.vertical, 6)
-            Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair)
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-/// Eine Zeile der Fangliste. Ohne Fang (`item == nil`) eine leere linierte Zeile, auf Wunsch mit Hinweis.
-struct CatchTableRow: View {
-    let item: Catch?
-    var placeholder: String? = nil
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        Group {
-            if typeSize.isAccessibilitySize { stacked } else { columns }
-        }
-        .foregroundStyle(FangStyle.ink)
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair)
-        }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-
-    /// Sehr große Schrift: Art, dann Länge und Uhrzeit, darunter Köder und Urteil über die ganze Breite.
-    private var stacked: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if let item {
-                Text(item.displaySpecies)
-                    .font(FangStyle.text(.body, bold: true))
-                    .wholeWords(item.displaySpecies, lines: 3)
-                Text(item.displayLength + " · " + CatchTable.timeText(item.date))
-                    .font(FangStyle.text(.subheadline))
-                let sub = CatchTable.subline(bait: item.bait, released: item.released)
-                if !sub.isEmpty {
-                    Text(sub).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
-                }
-                if item.lengthCm > 0 {
-                    LengthBar(lengthCm: item.lengthCm, minCm: item.minSizeCm, measured: item.measured)
-                }
-                if let note = CatchTable.note(item.verdict) {
-                    Text(note).font(FangStyle.label(13)).foregroundStyle(VerdictBanner.color(item.verdict))
-                }
-            } else if let placeholder {
-                Text(placeholder).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
-            }
-        }
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-    }
-
-    private var columns: some View {
-        HStack(spacing: 0) {
-            Text(item.map { CatchTable.timeText($0.date) } ?? "")
-                .font(FangStyle.text(.subheadline))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(width: CatchTable.time, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
-                if let item {
-                    Text(item.displaySpecies)
-                        .font(FangStyle.text(.body))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    let sub = CatchTable.subline(bait: item.bait, released: item.released)
-                    if !sub.isEmpty {
-                        Text(sub)
-                            .font(FangStyle.text(.footnote))
-                            .foregroundStyle(FangStyle.sub)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                    }
-                    if item.lengthCm > 0 {
-                        LengthBar(lengthCm: item.lengthCm, minCm: item.minSizeCm, measured: item.measured)
-                            .padding(.vertical, 3)
-                    }
-                    if let note = CatchTable.note(item.verdict) {
-                        Text(note)
-                            .font(FangStyle.label(13))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                            .foregroundStyle(VerdictBanner.color(item.verdict))
-                    }
-                } else if let placeholder {
-                    Text(placeholder)
-                        .font(FangStyle.text(.subheadline))
-                        .foregroundStyle(FangStyle.sub)
-                        .lineLimit(2)
-                }
-            }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Text(item.map { CatchTable.cmText(lengthCm: $0.lengthCm, measured: $0.measured) } ?? "")
-                .font(FangStyle.display(24, relativeTo: .title3))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .frame(width: CatchTable.cm, alignment: .trailing)
-        }
-        .frame(minHeight: 48)
-        .fixedSize(horizontal: false, vertical: true)
     }
 }
 

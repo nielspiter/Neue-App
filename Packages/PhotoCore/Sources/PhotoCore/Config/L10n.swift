@@ -50,8 +50,9 @@ func L(_ key: String, _ args: CVarArg...) -> String {
 
 public enum AppLanguage {
     /// Sprachcode für die KI, z. B. "de" oder "en".
+    /// Hat die App eine eigene Sprachwahl (`CoreText.apply`), gilt diese.
     public static var current: String {
-        Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "en"
+        CoreText.language ?? Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "en"
     }
 
     /// Land des Nutzers, z. B. "DE" (für Preise, Marktplätze, Hilfe-Adressen).

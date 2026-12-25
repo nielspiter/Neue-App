@@ -49,6 +49,13 @@ public struct PaywallContent: Sendable {
     public var freeNote: String?
     /// Vergleichsbalken unter der Überschrift (nur im ruhigen Aufbau). Leer = keine.
     public var bars: [PaywallBar] = []
+    /// Schild am Jahresabo mit dem umgerechneten Monatspreis in Zahlen, z. B. „%@ im Monat“ (Betrag aus StoreKit).
+    /// `nil` = „Günstiger pro Monat“ wie bisher. Beides nur, wenn das Jahresabo pro Monat wirklich günstiger ist.
+    public var monthlyPriceFormat: String?
+    /// Ganz schlichte Fassung des ruhigen Aufbaus: `paywallHero` über die volle Breite, Texte linksbündig, die Tarife als Zeilen
+    /// mit Haarlinie statt als Karten. Vorteile stehen dann nur in Überschrift und Unterzeile, Abbuchung und Kündigung nur
+    /// einmal im Kleingedruckten. `false` = wie bisher.
+    public var plain = false
 
     public init(headline: String, subheadline: String? = nil, benefits: [PaywallBenefit], symbol: String = "sparkles", freeNote: String? = nil) {
         self.headline = headline
@@ -83,6 +90,7 @@ public struct PaywallView: View {
     @State private var alert: AlertInfo?
     /// Die Erinnerung vor Testende wird nur zugesagt, wenn sie auch kommen kann (Mitteilungen erlaubt oder noch offen).
     @State private var reminderPromise: Reminders.Promise = .ifAllowed
+    @Environment(\.paywallHero) private var paywallHero
 
     struct AlertInfo: Identifiable {
         let id = UUID()
@@ -96,6 +104,8 @@ public struct PaywallView: View {
     }
 
     private var purchases: Purchases { core.purchases }
+    /// Schlichte Fassung, nur im ruhigen Aufbau.
+    private var isPlain: Bool { content.plain && theme.layout.paywall == .calm }
     private var selected: PlanOffer? {
         if let selectedID, let chosen = offers.first(where: { $0.id == selectedID }) { return chosen }
         // Reihenfolge Jahr, Monat, Woche: Ein Wochenabo ist nie vorausgewählt, wenn es ein anderes gibt.
@@ -133,7 +143,7 @@ public struct PaywallView: View {
     }
     /// Angebote in der Reihenfolge Jahr, Monat, Woche.
     private var offers: [PlanOffer] {
-        if showsSamplePrices { return PlanOffer.samples(for: purchases.config) }
+        if showsSamplePrices { return PlanOffer.samples(for: purchases.config, monthlyPriceFormat: content.monthlyPriceFormat) }
         let config = purchases.config
         var subscriptions = [purchases.yearly, purchases.monthly].compactMap { $0 }.map { product in
             PlanOffer(product: product, isYearly: product.id == config.yearlyID, trialDays: purchases.trialDays(for: product))
@@ -142,7 +152,8 @@ public struct PaywallView: View {
         if let yearly = purchases.yearly, let monthly = purchases.monthly,
            PlanOffer.yearlyIsCheaperPerMonth(yearly: yearly.price, monthly: monthly.price),
            let index = subscriptions.firstIndex(where: { $0.isYearly }) {
-            subscriptions[index].badge = L("plan.cheaperPerMonth")
+            subscriptions[index].badge = PlanOffer.yearlyBadge(
+                perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle), format: content.monthlyPriceFormat)
         }
         // Käufe ohne Verlängerung: Zugang auf Zeit, Paket, Einmalkauf.
         var oneTime: [PlanOffer] = []
@@ -155,7 +166,7 @@ public struct PaywallView: View {
     public var body: some View {
         ZStack(alignment: .topLeading) {
             ScrollView {
-                VStack(spacing: 24) {
+                VStack(spacing: isPlain ? 16 : 24) {
                     switch theme.layout.paywall {
                     // In allen Ausführungen stehen die Abos mit Preis direkt unter dem Kopf, also ohne Scrollen
                     // sichtbar. Die Vorteile folgen darunter.
@@ -183,14 +194,20 @@ public struct PaywallView: View {
                         }
                     case .calm:
                         // Preis, Abbuchungstag und „was gratis bleibt" stehen ohne Scrollen sichtbar oben.
-                        calmTop
-                        plans(sideBySide: false)
-                        calmFacts
-                        calmBenefits
+                        if content.plain {
+                            plainTop
+                            if offers.isEmpty { plans(sideBySide: false) } else { plainPlans }
+                            plainNotes
+                        } else {
+                            calmTop
+                            plans(sideBySide: false)
+                            calmFacts
+                            calmBenefits
+                        }
                     }
                 }
                 .padding(.horizontal, 22)
-                .padding(.top, theme.layout.paywall == .spotlight ? 0 : 56)
+                .padding(.top, theme.layout.paywall == .spotlight || isPlain ? 0 : 56)
                 .padding(.bottom, 24)
                 // iPad: Tarife und Text in einer lesbaren Spalte, nicht über die ganze Breite.
                 .readableWidth()
@@ -204,6 +221,14 @@ public struct PaywallView: View {
             }
             .safeAreaInset(edge: .bottom) {
                 if scrollsPurchaseArea { compactBuyBar } else { bottomBar }
+            }
+            // Schlichte Fassung: Unter der Uhr ist es immer deckend, auch wenn das Bild darunter durchrollt.
+            .overlay(alignment: .top) {
+                if isPlain {
+                    Color.clear.frame(height: 0)
+                        .background((theme.page ?? Self.barBackground).ignoresSafeArea(edges: .top))
+                        .accessibilityHidden(true)
+                }
             }
 
             Button {
@@ -268,7 +293,9 @@ public struct PaywallView: View {
     /// Kleines Zeichen in der Akzentfarbe, Überschrift, sonst nichts.
     private var calmTop: some View {
         VStack(spacing: 16) {
-            if !content.symbol.isEmpty {
+            if let hero = paywallHero {
+                hero.accessibilityHidden(true)
+            } else if !content.symbol.isEmpty {
                 Image(systemName: content.symbol)
                     .font(.system(size: 32, weight: .semibold))
                     .foregroundStyle(theme.accent)
@@ -278,6 +305,57 @@ public struct PaywallView: View {
             if !content.bars.isEmpty { comparisonBars }
         }
         .padding(.top, -12)
+    }
+
+    // MARK: Schlichte Fassung
+
+    /// Das eigene Bild der App über die volle Breite, darunter Überschrift und Unterzeile linksbündig.
+    private var plainTop: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let hero = paywallHero {
+                hero
+                    .padding(.horizontal, -22)
+                    .padding(.bottom, 8)
+            } else {
+                Color.clear.frame(height: 56)
+            }
+            // Etwas kleiner als sonst, damit beide Tarife ohne Rollen über dem Kaufbereich stehen.
+            Text(content.headline)
+                .font(theme.heading(.title2))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if let subheadline = content.subheadline {
+                Text(subheadline)
+                    .font(theme.font(.subheadline))
+                    .foregroundStyle(Color.readableSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var plainPlans: some View {
+        VStack(spacing: 0) {
+            ForEach(offers) { offer in
+                PlanLine(offer: offer, selected: offer.id == selected?.id) {
+                    Haptics.tick()
+                    selectedID = offer.id
+                }
+                Divider()
+            }
+        }
+        .overlay(alignment: .top) { Divider() }
+    }
+
+    /// Was gratis bleibt und die Erinnerung vor Testende. Kein zweites Mal Abbuchungstag und Kündigung.
+    private var plainNotes: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let freeNote = content.freeNote { Text(freeNote).fixedSize(horizontal: false, vertical: true) }
+            if let reminderText { Text(reminderText).fixedSize(horizontal: false, vertical: true) }
+        }
+        .font(theme.font(.footnote))
+        .foregroundStyle(Color.readableSecondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Zwei oder mehr Balken (12 pt) mit Beschriftung und Betrag.
@@ -842,12 +920,18 @@ struct PlanOffer: Identifiable {
         (product.price / 52).formatted(product.priceFormatStyle)
     }
 
-    /// Beispielpreise für Bildschirmfotos: dieselben Abo-Arten, die die App anbietet.
     static func yearlyIsCheaperPerMonth(yearly: Decimal, monthly: Decimal) -> Bool {
         yearly > 0 && monthly > 0 && yearly / 12 < monthly
     }
 
-    static func samples(for config: SubscriptionConfig) -> [PlanOffer] {
+    /// Text des Schilds am Jahresabo: Monatspreis in Zahlen, wenn die App einen Satz dafür mitgibt.
+    static func yearlyBadge(perMonth: String, format: String?) -> String {
+        guard let format, format.contains("%@") else { return L("plan.cheaperPerMonth") }
+        return format.replacingOccurrences(of: "%@", with: perMonth)
+    }
+
+    /// Beispielpreise für Bildschirmfotos: dieselben Abo-Arten, die die App anbietet.
+    static func samples(for config: SubscriptionConfig, monthlyPriceFormat: String? = nil) -> [PlanOffer] {
         func money(_ amount: Double) -> String {
             amount.formatted(.currency(code: "EUR"))
         }
@@ -863,7 +947,7 @@ struct PlanOffer: Identifiable {
                                     weeklyEquivalent: nil, trialDays: 0, isYearly: false))
             if let index = result.firstIndex(where: { $0.isYearly }),
                yearlyIsCheaperPerMonth(yearly: Decimal(config.sampleYearlyPrice), monthly: Decimal(config.sampleMonthlyPrice)) {
-                result[index].badge = L("plan.cheaperPerMonth")
+                result[index].badge = yearlyBadge(perMonth: money(config.sampleYearlyPrice / 12), format: monthlyPriceFormat)
             }
         }
         var oneTime: [PlanOffer] = []
@@ -969,6 +1053,46 @@ struct PlanRow: View {
                 .padding(.vertical, 3)
                 .background(theme.actionFill, in: RoundedRectangle(cornerRadius: stacksPrice ? 12 : 100, style: .continuous))
         }
+    }
+}
+
+/// Tarif als schlichte Zeile: Auswahlpunkt, Name mit Monatspreis, rechts der Betrag. Keine Karte, kein Schild.
+struct PlanLine: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let offer: PlanOffer
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        let stacked = dynamicTypeSize.isAccessibilitySize
+        let price = Text(offer.price).font(theme.font(.headline, weight: .semibold)).monospacedDigit()
+            .lineLimit(1).minimumScaleFactor(0.6)
+        return Button(action: action) {
+            HStack(alignment: stacked ? .top : .center, spacing: 14) {
+                Image(systemName: selected ? "largecircle.fill.circle" : "circle")
+                    .font(theme.text(.title3))
+                    .foregroundStyle(selected ? theme.accent : Color.readableSecondary)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(offer.title).font(theme.font(.headline, weight: .semibold))
+                        .lineLimit(stacked ? 2 : 1).minimumScaleFactor(0.6)
+                    if stacked { price }
+                    if let note = offer.badge ?? offer.detail {
+                        Text(note).font(theme.text(.subheadline)).foregroundStyle(Color.readableSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 8)
+                if !stacked { price.layoutPriority(1) }
+            }
+            .foregroundStyle(.primary)
+            .frame(minHeight: 64)
+            .padding(.vertical, stacked ? 12 : 0)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 

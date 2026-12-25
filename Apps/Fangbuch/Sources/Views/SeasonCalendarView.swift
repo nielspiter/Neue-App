@@ -42,16 +42,19 @@ struct SeasonCalendarView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                FangTitle(text: T("calendar.title"), subtitle: T("calendar.today", todayText), size: 40)
+                FangTitle(text: T("calendar.title"), subtitle: T("calendar.today", todayText.glued))
                 if let table {
                     Link(destination: table.sourceURL) {
                         Text(table.coverageText)
-                            .font(FangStyle.text(.subheadline, bold: true))
+                            .font(FangStyle.text(.subheadline))
                             .multilineTextAlignment(.leading)
                     }
                     .tint(FangStyle.chartreuse)
-                    LazyVStack(spacing: 0) {
-                        ForEach(rows) { line($0) }
+                    VStack(spacing: 0) {
+                        MonthInitialsRow()
+                        LazyVStack(spacing: 0) {
+                            ForEach(rows) { line($0) }
+                        }
                     }
                     footer(table)
                 } else {
@@ -77,23 +80,30 @@ struct SeasonCalendarView: View {
         now.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: FangLanguage.locale))
     }
 
-    /// Eine Art: Name, Schonzeit und Mindestmaß, rechts der Stand heute. Farbe nur, wenn heute etwas zu beachten ist.
+    /// Eine Art: Name, rechts der Stand heute, darunter das Jahr als Bahn, Schonzeit und Mindestmaß. Farbe nur, wenn heute etwas zu beachten ist.
     private func line(_ row: Row) -> some View {
         let status = statusText(row.verdict, proven: row.proven)
-        return FangStack(alignment: .firstTextBaseline, spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
+        let segments = SeasonBandMath.segments(row.rule.seasons)
+        let area = SeasonBandMath.areaSegments(row.rule.seasons)
+        return VStack(alignment: .leading, spacing: 4) {
+            FangStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(row.species.title).font(FangStyle.text(.body, bold: true)).wholeWords(row.species.title)
-                Text(seasonText(row.rule, proven: row.proven)).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
-                if let size = sizeText(row.rule) {
-                    Text(size).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
-                }
-                if row.marked {
-                    Text(T("plan.status.unproven")).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
+                Spacer(minLength: 0)
+                if !status.isEmpty {
+                    Text(status).font(FangStyle.text(.subheadline, bold: true)).foregroundStyle(tint(row))
                 }
             }
-            Spacer(minLength: 0)
-            if !status.isEmpty {
-                Text(status).font(FangStyle.text(.footnote, bold: true)).foregroundStyle(tint(row))
+            if !segments.isEmpty || !area.isEmpty {
+                SeasonBand(segments: segments, areaSegments: area, today: SeasonBandMath.middle(MonthDay(date: now)))
+            }
+            Text(seasonText(row.rule, proven: row.proven)).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
+                .fixedSize(horizontal: false, vertical: true)
+            if let size = sizeText(row.rule) {
+                Text(size).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if row.marked {
+                Text(T("plan.status.unproven")).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

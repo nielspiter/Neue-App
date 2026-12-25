@@ -51,6 +51,7 @@ struct AIConsentView: View {
     }
 
     private var centered: Bool { theme.layout.onboardingCentered }
+    private var isHairline: Bool { theme.layout.resolvedConsent == .hairline }
 
     var body: some View {
         ScrollView {
@@ -74,6 +75,13 @@ struct AIConsentView: View {
                                 if point.id > 0 { Divider() }
                                 row(point)
                             }
+                        }
+                    }
+                case .hairline:
+                    VStack(alignment: .leading, spacing: 14) {
+                        ForEach(points) { point in
+                            if point.id > 0 { Divider() }
+                            row(point)
                         }
                     }
                 }
@@ -123,13 +131,15 @@ struct AIConsentView: View {
 
     private var header: some View {
         VStack(alignment: centered ? .center : .leading, spacing: 12) {
-            Image(systemName: "checkmark.shield.fill")
-                .font(.system(size: 30, weight: .bold))
-                .foregroundStyle(theme.onAccent)
-                .frame(width: 64, height: 64)
-                .background(theme.actionFill, in: RoundedRectangle(cornerRadius: min(theme.cornerRadius, 22), style: .continuous))
-                // Nur Schmuck: Die Überschrift daneben sagt alles.
-                .accessibilityHidden(true)
+            if !isHairline {
+                Image(systemName: "checkmark.shield.fill")
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundStyle(theme.onAccent)
+                    .frame(width: 64, height: 64)
+                    .background(theme.actionFill, in: RoundedRectangle(cornerRadius: min(theme.cornerRadius, 22), style: .continuous))
+                    // Nur Schmuck: Die Überschrift daneben sagt alles.
+                    .accessibilityHidden(true)
+            }
             Text(L("consent.title"))
                 .font(theme.heading(.title2))
                 .multilineTextAlignment(centered ? .center : .leading)
@@ -141,10 +151,10 @@ struct AIConsentView: View {
     private func row(_ point: Point) -> some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: point.symbol)
-                .font(.subheadline.weight(.semibold))
+                .font(isHairline ? .system(size: 18, weight: .regular) : .subheadline.weight(.semibold))
                 .foregroundStyle(theme.accent)
-                .frame(width: 36, height: 36)
-                .background(theme.accent.opacity(0.12), in: Circle())
+                .frame(width: isHairline ? 26 : 36, height: isHairline ? 26 : 36)
+                .background(theme.accent.opacity(isHairline ? 0 : 0.12), in: Circle())
             VStack(alignment: .leading, spacing: 3) {
                 Text(point.title)
                     .font(theme.font(.headline, weight: .semibold))

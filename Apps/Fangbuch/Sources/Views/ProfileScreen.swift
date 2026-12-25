@@ -2,10 +2,10 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Reiter „Ich“ (eigener Bereich wie im Leitbild): oben Fangbuch und Rekorde, darunter Bundesland, Zielfische,
-/// Schonzeit-Erinnerungen, Lieblingsköder und die gemeinsamen Einstellungen.
+/// Reiter „Ich“: Kopf mit der eigenen Bilanz, dann drei ruhige Gruppen: Fangbuch, Regeln und Vorlieben, Sprache. Zielfische und
+/// Lieblingsköder haben eigene Seiten. Danach Abo, Datenschutz und Löschen aus dem Kern. Keine Zeichen, Werte rechts in einer Farbe.
 struct ProfileScreen: View {
-    enum MeLink: Hashable { case log, records, backup }
+    enum MeLink: Hashable { case log, records, backup, targets, baits }
 
     @Environment(\.modelContext) private var context
     @Query private var catches: [Catch]
@@ -19,29 +19,12 @@ struct ProfileScreen: View {
         FishSpecies.selectable.compactMap { species in ClubRules.rule(for: species).map { (species, $0) } }
     }
 
-    /// Kopf nach Entwurf v3 Ich (Platz 1): „Dein Fangbuch · nur auf diesem iPhone“, groß „41 Fänge“,
-    /// darunter „9 Arten · seit Mai 2026“ und die Messbrett-Leiste. Ohne Fänge ein Satz zum Anfangen.
+    /// Kopf: „41 Fänge“, darunter „9 Arten · seit Mai 2026“. Ohne Fänge ein Satz zum Anfangen.
     private var summaryHeader: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(T("me.head.kicker"))
-                .font(FangStyle.label(13))
-            if let head = Self.headline(catches) {
-                Text(head.count)
-                    .font(FangStyle.display(56, relativeTo: .largeTitle))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                Text(head.detail)
-                    .font(FangStyle.display(24, relativeTo: .title2, bold: true))
-            } else {
-                Text(T("me.summary.empty"))
-                    .font(FangStyle.text(.body))
-                    .padding(.vertical, 6)
-            }
-            FangRuler().padding(.top, 6)
-        }
-        .foregroundStyle(FangStyle.ink)
-        .padding(.vertical, 6)
-        .accessibilityElement(children: .combine)
+        let head = Self.headline(catches)
+        return FangTitle(text: head?.count ?? T("tab.me"), subtitle: head?.detail ?? T("me.summary.empty"))
+            .padding(.vertical, 6)
+            .accessibilityElement(children: .combine)
     }
 
     /// Zahl und Zeile für den Kopf: („41 Fänge“, „9 Arten · seit Mai 2026“), ohne Fänge `nil`.
@@ -65,86 +48,21 @@ struct ProfileScreen: View {
                 Section {
                     summaryHeader
                         .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+                        .listRowSeparator(.hidden)
                 }
+                bookSection
+                rulesSection
                 Section {
-                    Picker(selection: $language) {
+                    Picker(T("settings.language"), selection: $language) {
                         Text(T("settings.language.system")).tag("")
                         ForEach(FangLanguage.codes, id: \.self) { Text(FangLanguage.nativeName($0)).tag($0) }
-                    } label: {
-                        Label(T("settings.language"), systemImage: "character.bubble")
                     }
-                }
-                Section {
-                    Picker(T("profile.region"), selection: $profile.region) {
-                        ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
-                    }
-                    NavigationLink {
-                        SeasonCalendarView(region: profile.region)
-                    } label: {
-                        Label(T("calendar.title"), systemImage: "calendar")
-                    }
-                    // Ohne belegte Schonzeit gibt es keine Erinnerung, also auch keinen Schalter.
-                    if profile.region.hasProvenRules { SeasonReminderToggle(profile: profile) }
-                    ForEach(clubRules, id: \.0) { entry in
-                        LabeledContent {
-                            Text(entry.1.summary)
-                        } label: {
-                            Label(T("me.club", entry.0.title), systemImage: "person.3")
-                        }
-                    }
-                } header: {
-                    Text(T("me.section.rules"))
-                } footer: {
-                    if let table = RulesTables.table(for: profile.region) {
-                        Link(table.coverageText, destination: table.sourceURL)
-                            .font(.footnote)
-                            .multilineTextAlignment(.leading)
-                    } else {
-                        Text(T("rules.notVerified", profile.region.phrase))
-                    }
-                }
-                Section {
-                    NavigationLink(value: MeLink.log) {
-                        Label(T("me.log"), systemImage: "book.closed")
-                    }
-                    .badge(catches.count)
-                    NavigationLink(value: MeLink.records) {
-                        Label(T("me.records"), systemImage: "trophy")
-                    }
-                    .badge(CatchInsights.speciesCount(catches))
-                    NavigationLink(value: MeLink.backup) {
-                        Label(T("backup.title"), systemImage: "externaldrive")
-                    }
-                    LabeledContent {
-                        Text(T("me.badges.count", badges.unlocked.count, badges.all.count))
-                    } label: {
-                        Label(T("me.badges"), systemImage: "rosette")
-                    }
-                } header: {
-                    Text(T("me.section.book"))
-                } footer: {
-                    Text(T("me.book.footer"))
-                }
-                Section {
-                    ForEach(FishSpecies.targets) { species in
-                        Toggle(isOn: toggle(species, in: \.targets)) { Text(species.title) }
-                    }
-                } header: {
-                    Text(T("profile.section.targets"))
-                } footer: {
-                    if profile.region.hasProvenRules { Text(T("profile.targets.footer")) }
-                }
-                Section {
-                    ForEach(Bait.allCases.filter { $0 != .other }) { bait in
-                        Toggle(isOn: toggle(bait, in: \.baits)) { Label(bait.title, systemImage: bait.symbol) }
-                    }
-                } header: {
-                    Text(T("profile.section.baits"))
-                } footer: {
-                    Text(T("profile.baits.footer"))
+                    .tint(FangStyle.sub)
                 }
             }
+            // Alle Zeilen ohne Zeichen, auch die des Kerns: eine Liste, ein Rand.
+            .labelStyle(.titleOnly)
+            .contentMargins(.horizontal, 4, for: .scrollContent)
             .scrollContentBackground(.hidden)
             .fangBackground()
             .fangTopBar(line: false)
@@ -160,6 +78,12 @@ struct ProfileScreen: View {
                 case .log: LogView(onScan: onScan, embedded: true)
                 case .records: RecordsView(onScan: onScan, embedded: true)
                 case .backup: BackupView()
+                case .targets:
+                    ChoicePage(title: T("profile.section.targets"), footer: profile.region.hasProvenRules ? T("profile.targets.footer") : nil,
+                               items: FishSpecies.targets, selection: $profile.targets, species: { $0 }, name: \.title)
+                case .baits:
+                    ChoicePage(title: T("profile.section.baits"), footer: T("profile.baits.footer"),
+                               items: Bait.allCases.filter { $0 != .other }, selection: $profile.baits, species: { _ in nil }, name: \.title)
                 }
             }
             .onChange(of: profile) { _, new in
@@ -174,17 +98,56 @@ struct ProfileScreen: View {
         }
     }
 
-    private func toggle<Item: Equatable>(_ item: Item, in path: WritableKeyPath<AnglerProfile, [Item]>) -> Binding<Bool> {
-        Binding(
-            get: { profile[keyPath: path].contains(item) },
-            set: { on in
-                if on {
-                    if !profile[keyPath: path].contains(item) { profile[keyPath: path].append(item) }
-                } else {
-                    profile[keyPath: path].removeAll { $0 == item }
-                }
+    private var bookSection: some View {
+        Section {
+            NavigationLink(value: MeLink.log) { valueRow(T("me.log"), String(catches.count)) }
+            NavigationLink(value: MeLink.records) { valueRow(T("me.records.short"), "") }
+            NavigationLink(value: MeLink.backup) { valueRow(T("backup.title"), "") }
+        } footer: {
+            Text(T("me.book.footer"))
+        }
+    }
+
+    private var rulesSection: some View {
+        Section {
+            Picker(T("profile.region"), selection: $profile.region) {
+                ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
             }
-        )
+            .tint(FangStyle.sub)
+            NavigationLink {
+                SeasonCalendarView(region: profile.region)
+            } label: {
+                valueRow(T("calendar.title"), "")
+            }
+            // Ohne belegte Schonzeit gibt es keine Erinnerung, also auch keinen Schalter.
+            if profile.region.hasProvenRules { SeasonReminderToggle(profile: profile) }
+            NavigationLink(value: MeLink.targets) { valueRow(T("profile.section.targets"), String(profile.targets.count)) }
+            NavigationLink(value: MeLink.baits) { valueRow(T("profile.section.baits"), String(profile.baits.count)) }
+            ForEach(clubRules, id: \.0) { entry in
+                valueRow(T("me.club", entry.0.title), entry.1.summary)
+            }
+        } header: {
+            Text(T("me.section.rules"))
+        } footer: {
+            if let table = RulesTables.table(for: profile.region) {
+                Link(table.coverageText, destination: table.sourceURL)
+                    .font(.footnote)
+                    .multilineTextAlignment(.leading)
+            } else {
+                Text(T("rules.notVerified", profile.region.phrase))
+            }
+        }
+    }
+
+    private func valueRow(_ title: String, _ value: String) -> some View {
+        FangStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(title).font(FangStyle.text(.body)).foregroundStyle(FangStyle.ink)
+            Spacer(minLength: 0)
+            if !value.isEmpty {
+                Text(value).font(FangStyle.text(.body)).foregroundStyle(FangStyle.sub).monospacedDigit()
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func deleteAll() {
@@ -194,6 +157,62 @@ struct ProfileScreen: View {
         } catch {
             UserDefaults.standard.set(true, forKey: LocalData.deleteFailedKey)
         }
+    }
+}
+
+/// Auswahl mehrerer Dinge auf eigener Seite (Zielfische, Lieblingsköder): große Zeilen, Haken rechts, Fische mit Zeichnung.
+struct ChoicePage<Item: Hashable>: View {
+    let title: String
+    let footer: String?
+    let items: [Item]
+    @Binding var selection: [Item]
+    /// Fisch zur Zeile, `nil` = nur Text.
+    let species: (Item) -> FishSpecies?
+    let name: (Item) -> String
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                FangTitle(text: title, subtitle: footer).padding(.bottom, 12)
+                ForEach(items, id: \.self) { item in
+                    row(item)
+                }
+            }
+            .padding(.horizontal, FangStyle.gutter)
+            .padding(.top, 8)
+            .padding(.bottom, FangStyle.dockOverhang + 24)
+        }
+        .fangBackground()
+        .fangTopBar()
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "") } }
+    }
+
+    private func row(_ item: Item) -> some View {
+        let chosen = selection.contains(item)
+        return Button {
+            Haptics.tick()
+            if chosen { selection.removeAll { $0 == item } } else { selection.append(item) }
+        } label: {
+            HStack(spacing: 14) {
+                if let fish = species(item) { FishThumb(species: fish) }
+                Text(name(item)).font(FangStyle.text(.body, bold: chosen)).wholeWords(name(item))
+                Spacer(minLength: 0)
+                Image(systemName: "checkmark")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(FangStyle.chartreuse)
+                    .opacity(chosen ? 1 : 0)
+            }
+            .foregroundStyle(FangStyle.ink)
+            .frame(minHeight: 56)
+            .padding(.vertical, 6)
+            .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }
 

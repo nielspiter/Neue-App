@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Das Fangbuch (Entwurf v3 Fangbuch, Platz 1): großer Titel mit Messbrett-Leiste, Suche als Zeile, Arten als Textreiter
-/// („Alle 41 · Barsch 14 …“), darunter die Fänge als linierte Tabelle nach Monat und Angeltag. Wischen löscht wie bisher.
+/// Das Fangbuch: Suche, Arten als Textreiter („Alle 41 · Barsch 14 …“), darunter die Fänge nach Monat, je Zeile das eigene Foto und
+/// die Länge im gemeinsamen Maßstab. Wischen löscht wie bisher.
 struct LogView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
@@ -37,13 +37,15 @@ struct LogView: View {
     private var content: some View {
         Group {
             if catches.isEmpty {
-                VStack(alignment: .leading, spacing: 16) {
-                    FangTitle(text: T("tab.log"))
-                    EmptyStateView(systemImage: "book.closed", title: T("log.empty.title"), message: T("log.empty.body"),
-                                   actionTitle: T("scan.button"), action: onScan)
-                    Spacer(minLength: 0)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        FangTitle(text: T("tab.log")).padding(.horizontal, FangStyle.gutter)
+                        EmptyWater(title: T("log.empty.title"), message: T("log.empty.body"), actionTitle: T("scan.button"), action: onScan)
+                        FangLink(title: T("manual.button")) { showManual = true }.padding(.horizontal, FangStyle.gutter)
+                    }
+                    .padding(.top, 12)
+                    .padding(.bottom, FangStyle.dockOverhang + 24)
                 }
-                .padding(.horizontal, FangStyle.gutter)
             } else {
                 list
             }
@@ -55,12 +57,14 @@ struct LogView: View {
         .fangTopBar()
         .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
         .navigationDestination(isPresented: $showBackup) { BackupView() }
-        .confirmationDialog(T("detail.delete.confirm"), isPresented: Binding(get: { deletion.isAsking }, set: { if !$0 { deletion.cancel() } }),
-                            titleVisibility: .visible, presenting: deletion.item) { asked in
+        .alert(T("detail.delete.ask", deletion.name), isPresented: Binding(get: { deletion.isAsking }, set: { if !$0 { deletion.cancel() } }),
+               presenting: deletion.item) { asked in
             Button(T("detail.delete"), role: .destructive) {
                 do { try deletion.confirm(asked, in: context) } catch { deleteFailed = true }
             }
             Button(T("common.cancel"), role: .cancel) { deletion.cancel() }
+        } message: { _ in
+            Text(deletion.info)
         }
         .alert(T("delete.failed.title"), isPresented: $deleteFailed) {
             Button(T("common.close"), role: .cancel) {}
@@ -70,14 +74,9 @@ struct LogView: View {
         .sheet(isPresented: $showManual) { ManualEntryView() }
         .toolbar {
             ToolbarItem(placement: .principal) { Text(verbatim: "") }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { showManual = true } label: { Label(T("manual.title"), systemImage: "plus") }
-            }
             if !catches.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { showBackup = true } label: {
-                        Label(T("backup.title"), systemImage: "square.and.arrow.up")
-                    }
+                    Button(T("backup.title")) { showBackup = true }
                 }
             }
         }
@@ -90,16 +89,17 @@ struct LogView: View {
                     FangTitle(text: T("tab.log"))
                     searchField
                     filterTabs
-                    CatchTableHeader()
+                    FangLink(title: T("manual.button")) { showManual = true }
                 }
                 .fangRow()
                 ForEach(days) { day in
                     if day.startsMonth {
                         monthHeader(day.id).fangRow()
                     }
-                    dayHeader(day).fangRow()
                     ForEach(day.items) { item in
-                        Button { opened = item } label: { CatchTableRow(item: item) }
+                        Button { opened = item } label: {
+                            CatchRow(item: item, detail: CatchTable.detail(date: item.date, water: item.water, released: item.released))
+                        }
                             .buttonStyle(.plain)
                             .fangRow()
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -183,29 +183,13 @@ struct LogView: View {
     }
 
     private func monthHeader(_ date: Date) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(date.formatted(.dateTime.month(.wide).year().locale(FangLanguage.locale)))
-                .font(FangStyle.display(28, relativeTo: .title))
-                .foregroundStyle(FangStyle.ink)
-                .accessibilityAddTraits(.isHeader)
-            Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair)
-        }
-        .padding(.top, 18)
-    }
-
-    private func dayHeader(_ day: LogPage.Day) -> some View {
-        let waters = CatchInsights.waters(day.items).joined(separator: ", ")
-        let date = day.id.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(FangLanguage.locale))
-        let place = waters.isEmpty ? "" : " · " + waters
-        return (Text(date).font(FangStyle.text(.subheadline, bold: true)) + Text(place).font(FangStyle.text(.subheadline)))
+        Text(date.formatted(.dateTime.month(.wide).year().locale(FangLanguage.locale)))
+            .font(FangStyle.display(20, relativeTo: .title3))
             .foregroundStyle(FangStyle.ink)
-            .lineLimit(1)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 10)
-            .padding(.bottom, 6)
-            .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
+            .accessibilityAddTraits(.isHeader)
+            .padding(.top, 22)
+            .padding(.bottom, 2)
     }
-
 }
 
 /// Seiten des Fangbuchs: Angeltage, neueste zuerst, mit Monatswechsel (reine Logik, getestet).

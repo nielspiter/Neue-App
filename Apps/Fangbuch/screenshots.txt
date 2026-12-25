@@ -1,64 +1,31 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26 Fotos.
+# 3-heute-leer steht vor allen Fotos mit Beispieldaten, damit es wirklich leer ist.
 1-begruessung -shotStage 0
-1-fragebogen-region -shotStage 0 -shotQuestion 1
-1-fragebogen-zielfische -shotStage 0 -shotQuestion 2
+3-heute-leer -shotStage 2
 2-plan -shotStage 1 -seedDemo YES
-3-am-wasser -shotStage 2 -seedDemo YES
+3-heute -shotStage 2 -seedDemo YES
 3-gewaesser -shotStage 2 -seedDemo YES -startTab waters
 3-beisszeit -shotStage 2 -seedDemo YES -startTab bite
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg
+4-nachmessen -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -shotOpen measure
+4-gespeichert-rekord -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -shotOpen saved
 5-fangbuch -shotStage 2 -seedDemo YES -startTab log
-5-fangbuch-ende -shotStage 2 -seedDemo YES -startTab log -shotFocus logEnd
+5-fang-detail -shotStage 2 -seedDemo YES -startTab log -shotOpen detail
 6-rekorde -shotStage 2 -seedDemo YES -startTab records
-7-profil -shotStage 2 -seedDemo YES -startTab profile
+7-ich -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-10-fang-detail -shotStage 2 -seedDemo YES -startTab log -shotOpen detail
-10-vereinsregel -shotStage 2 -seedDemo YES -shotOpen club
-10-messwert-bestaetigen -shotStage 2 -seedDemo YES -startTab log -shotOpen confirm
-10-schonzeiten -shotStage 2 -seedDemo YES -shotOpen calendar
-10-messen-leer -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -shotOpen measure
-10-ohne-foto -shotStage 2 -seedDemo YES -shotOpen manual
-10-sichern -shotStage 2 -seedDemo YES -shotOpen backup
-10-beisszeit -shotStage 2 -seedDemo YES -startTab records -shotFocus bite
-12-variante-menue-fangbuch -shotStage 2 -seedDemo YES -variant.menu fangbuch
-# Sprachen (Sprachauswahl der App, 14.12.2026)
-11-en-am-wasser -shotStage 2 -seedDemo YES -app.language en -AppleLanguages (en)
-11-en-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -app.language en -AppleLanguages (en)
-11-fr-am-wasser -shotStage 2 -seedDemo YES -app.language fr -AppleLanguages (fr)
-11-fr-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -app.language fr -AppleLanguages (fr)
-11-es-am-wasser -shotStage 2 -seedDemo YES -app.language es -AppleLanguages (es)
-11-es-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -app.language es -AppleLanguages (es)
-11-it-am-wasser -shotStage 2 -seedDemo YES -app.language it -AppleLanguages (it)
-11-it-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -app.language it -AppleLanguages (it)
-11-pt-am-wasser -shotStage 2 -seedDemo YES -app.language pt -AppleLanguages (pt)
-11-pt-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -app.language pt -AppleLanguages (pt)
-11-nl-am-wasser -shotStage 2 -seedDemo YES -app.language nl -AppleLanguages (nl)
-11-nl-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -app.language nl -AppleLanguages (nl)
-11-pl-am-wasser -shotStage 2 -seedDemo YES -app.language pl -AppleLanguages (pl)
+9-ohne-foto -shotStage 2 -seedDemo YES -shotOpen manual
+# Sprachen
+11-en-gespeichert -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -shotOpen saved -app.language en -AppleLanguages (en)
+11-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (fr)
 11-pl-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -app.language pl -AppleLanguages (pl)
-11-en-fang-detail -shotStage 2 -seedDemo YES -startTab log -shotOpen detail -app.language en -AppleLanguages (en)
-11-pl-fang-detail -shotStage 2 -seedDemo YES -startTab log -shotOpen detail -app.language pl -AppleLanguages (pl)
-11-en-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language en -AppleLanguages (en)
-11-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl -AppleLanguages (pl)
 # Größte Schrift der Bedienungshilfen
-13-gross-am-wasser -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-gross-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 13-gross-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-13-gross-fangbuch -shotStage 2 -seedDemo YES -startTab log -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-13-gross-fang-detail -shotStage 2 -seedDemo YES -startTab log -shotOpen detail -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-13-gross-gewaesser -shotStage 2 -seedDemo YES -startTab waters -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-13-gross-beisszeit -shotStage 2 -seedDemo YES -startTab bite -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-13-gross-rekorde -shotStage 2 -seedDemo YES -startTab records -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-13-gross-schonzeiten -shotStage 2 -seedDemo YES -shotOpen calendar -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 13-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-13-gross-fragebogen -shotStage 0 -shotQuestion 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-gross-rekorde -shotStage 2 -seedDemo YES -startTab records -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-9-plan-dunkel -shotStage 1 -seedDemo YES
-9-am-wasser-dunkel -shotStage 2 -seedDemo YES
-9-beisszeit-dunkel -shotStage 2 -seedDemo YES -startTab bite
-9-fangkarte-dunkel -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg
-9-fangbuch-dunkel -shotStage 2 -seedDemo YES -startTab log
-9-fang-detail-dunkel -shotStage 2 -seedDemo YES -startTab log -shotOpen detail
-9-schonzeiten-dunkel -shotStage 2 -seedDemo YES -shotOpen calendar
-9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
-9-profil-dunkel -shotStage 2 -seedDemo YES -startTab profile
+10-heute-dunkel -shotStage 2 -seedDemo YES
+10-fangkarte-dunkel -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg
+10-rekorde-dunkel -shotStage 2 -seedDemo YES -startTab records
+10-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

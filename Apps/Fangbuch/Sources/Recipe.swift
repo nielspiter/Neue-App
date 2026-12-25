@@ -31,12 +31,13 @@ enum AppRecipe {
             shell: .dock,
             onboardingProgress: .counter,
             onboardingOptions: .rows,
-            onboardingCentered: true,
+            onboardingCentered: false,
             entry: .planThenMain,
-            paywall: .comparison,
-            discovery: .rings,
+            paywall: .calm,
+            discovery: .calm,
             captureFrame: .corners,
-            roadmap: .timeline
+            roadmap: .timeline,
+            consent: .hairline
         )
     )
 
@@ -92,23 +93,28 @@ enum AppRecipe {
         return (try? JSONEncoder().encode(demo)) ?? data
     }
 
-    static var paywall: PaywallContent { PaywallContent(
-        headline: T("paywall.headline"),
-        // Ehrlich (faire Obergrenze, `FairCap`): mit Abo bis zu 25 Fänge am Tag per Foto bestimmen, nicht „unbegrenzt“.
-        subheadline: T("paywall.sub", FairCap.subscriptionDaily, FairCap.subscriptionMonthly),
-        benefits: [
-            PaywallBenefit(systemImage: "fish.fill", text: T("paywall.b.scans"), freeValue: "3×",
-                           premiumValue: T("paywall.b.scans.cap", FairCap.subscriptionDaily)),
-            // Die Ampel rechnet mit der Tabelle auf dem iPhone, ohne KI; über „Ohne Foto eintragen“ geht sie auch an der
-            // Grenze weiter. Darum hier keine Grenze, aber ein Wort statt „∞“.
-            PaywallBenefit(systemImage: "ruler.fill", text: T("paywall.b.rules"), freeValue: "✓",
-                           premiumValue: T("paywall.unlimited.local")),
-            PaywallBenefit(systemImage: "book.closed.fill", text: T("paywall.b.log"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "trophy.fill", text: T("paywall.b.records"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "square.and.arrow.up", text: T("paywall.b.export"), freeValue: "✓")
-        ],
-        symbol: "fish.fill"
-    ) }
+    /// Schlichte Bezahlseite: oben der eigene längste Fang (`PaywallHero`), dann ein Satz, zwei Tarife, ein Knopf.
+    static var paywall: PaywallContent {
+        var content = PaywallContent(
+            headline: T("paywall.headline"),
+            // Ehrlich (faire Obergrenze, `FairCap`): mit Abo bis zu 25 Fänge am Tag per Foto bestimmen, nicht „unbegrenzt“.
+            subheadline: T("paywall.sub", FairCap.subscriptionDaily, FairCap.subscriptionMonthly),
+            benefits: [
+                PaywallBenefit(systemImage: "fish.fill", text: T("paywall.b.scans"), freeValue: "3×",
+                               premiumValue: T("paywall.b.scans.cap", FairCap.subscriptionDaily)),
+                // Die Ampel rechnet mit der Tabelle auf dem iPhone, ohne KI; über „Ohne Foto eintragen“ geht sie auch an der
+                // Grenze weiter. Darum hier keine Grenze, aber ein Wort statt „∞“.
+                PaywallBenefit(systemImage: "ruler.fill", text: T("paywall.b.rules"), freeValue: "✓",
+                               premiumValue: T("paywall.unlimited.local")),
+                PaywallBenefit(systemImage: "book.closed.fill", text: T("paywall.b.log"), freeValue: "✓")
+            ],
+            symbol: "fish.fill",
+            freeNote: T("paywall.freeNote")
+        )
+        content.monthlyPriceFormat = T("paywall.perMonth")
+        content.plain = true
+        return content
+    }
 
     static func scanConfig(profile: AnglerProfile) -> ScanFlowConfig {
         ScanFlowConfig(
@@ -139,24 +145,21 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                // Echtes Beispiel: gemeinfreies Hechtfoto, gemessene Länge und Schonmaß wie in der App für Bayern (50 cm).
-                kind: .showcase(imageName: "demo-hecht.jpg", lines: [
-                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.detail"), systemImage: "ruler"),
-                    ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.detail"), systemImage: "doc.text")
-                ], footnote: T("q.welcome.privacy"))
+                // Das Bild ist `WelcomeHero` (gesetzt in `FangbuchApp`): gemeinfreies Hechtfoto an der Wasserlinie mit dem Schonmaß,
+                // wie es die App für Bayern zeigt (50 cm), dazu der Satz zum Datenschutz.
+                kind: .info(systemImage: "fish", bullets: [])
             ),
             OnboardingQuestion(
                 id: "state", title: T("q.state.title"), subtitle: T("q.state.sub"),
                 kind: .choice(FishingRegion.allCases.map {
                     OnboardingOption($0.rawValue, title: $0.title,
-                                     subtitle: $0.coverage.title,
-                                     systemImage: $0.symbol)
+                                     subtitle: $0.coverage.title)
                 })
             ),
             OnboardingQuestion(
                 id: "targets", title: T("q.targets.title"), subtitle: T("q.targets.sub"),
                 kind: .multiChoice(FishSpecies.targets.map {
-                    OnboardingOption($0.rawValue, title: $0.title, systemImage: "fish")
+                    OnboardingOption($0.rawValue, title: $0.title)
                 })
             )
         ]

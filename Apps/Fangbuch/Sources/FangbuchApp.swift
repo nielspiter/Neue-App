@@ -33,6 +33,9 @@ struct FangbuchApp: App {
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
+            // Eigene Bilder der App auf den Kern-Seiten: das Beispiel zum Einstieg, der längste eigene Fang auf der Bezahlseite.
+            .environment(\.onboardingHero, AnyView(WelcomeHero()))
+            .environment(\.paywallHero, AnyView(PaywallHero()))
             .environment(\.locale, FangLanguage.locale)
             // Über dieser Größe passen lange Fischnamen in keine Zeile mehr und brächen mitten im Wort um.
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)

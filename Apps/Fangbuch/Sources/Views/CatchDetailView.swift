@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ein Fang im Fangbuch: Ampel, Messbrett, Regel aus der Tabelle, Angaben nachträglich ändern, löschen.
+/// Ein Fang im Fangbuch: oben derselbe Kopf wie auf „Heute“ (Foto, Maßband, Fisch), darunter Urteil, Messwert, Eintrag, Wetter und
+/// Regel. Alles lässt sich nachträglich ändern; Löschen steht allein am Ende.
 /// Jede Änderung (Art, Länge, Tag, Region) rechnet die Einordnung sofort neu, ohne neue KI-Anfrage.
 struct CatchDetailView: View {
     @Environment(\.modelContext) private var context
@@ -39,18 +40,16 @@ struct CatchDetailView: View {
     private var page: some View {
         ScrollView {
             VStack(spacing: 0) {
-                CatchTapeHeader(image: item.photo.flatMap(UIImage.init(data:)), verdict: item.verdict, species: item.fishSpecies,
-                                length: item.lengthInfo.best, range: range, minSize: item.minSizeCm)
-                VStack(alignment: .leading, spacing: 28) {
-                    VStack(alignment: .leading, spacing: 16) {
-                        header
+                CatchHero(image: FangPhoto.image(item.photo), photoHeight: 280, species: item.fishSpecies, name: item.displaySpecies,
+                          length: item.lengthCm, range: range, measured: item.measured, minSize: item.minSizeCm,
+                          number: CatchTable.cmText(lengthCm: item.lengthCm, measured: item.measured),
+                          unit: item.lengthCm > 0 ? T("table.cm") : "", details: heroDetails)
+                VStack(alignment: .leading, spacing: 32) {
+                    VStack(alignment: .leading, spacing: 10) {
                         VerdictBanner(verdict: item.verdict, areaNote: item.outcome.areaNote, lookalike: item.outcome.lookalike,
                                       unproven: item.outcome.unproven)
                         if !item.speciesConfirmed {
-                            Button { item.confirmSpecies() } label: {
-                                Label(T("result.species.confirm"), systemImage: "square")
-                            }
-                            .buttonStyle(FangOutlineButtonStyle())
+                            FangLink(title: T("result.species.confirm")) { item.confirmSpecies() }
                         }
                     }
                     lengthBlock
@@ -60,14 +59,18 @@ struct CatchDetailView: View {
                     if let tip = item.analysis?.tip, !tip.isEmpty {
                         Text(tip).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
                     }
-                    Button(role: .destructive) { deletion.ask(item) } label: {
-                        Text(T("detail.delete"))
-                            .font(FangStyle.text(.body, bold: true))
-                            .foregroundStyle(FangStyle.bad)
-                            .frame(maxWidth: .infinity, minHeight: 50)
-                            .contentShape(Rectangle())
+                    VStack(alignment: .leading, spacing: 0) {
+                        Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair)
+                        Button(role: .destructive) { deletion.ask(item) } label: {
+                            Text(T("detail.delete"))
+                                .font(FangStyle.text(.body))
+                                .foregroundStyle(FangStyle.bad)
+                                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
+                    .padding(.top, 8)
                 }
                 .foregroundStyle(FangStyle.ink)
                 .padding(.horizontal, FangStyle.gutter)
@@ -92,7 +95,7 @@ struct CatchDetailView: View {
         .toolbar {
             ToolbarItem(placement: .principal) { Text(verbatim: "") }
             ToolbarItem(placement: .topBarTrailing) {
-                Button { sharing = true } label: { Label(T("detail.share"), systemImage: "square.and.arrow.up") }
+                Button(T("common.share")) { sharing = true }
             }
         }
         .sheet(isPresented: $sharing) { shareSheet }
@@ -116,8 +119,8 @@ struct CatchDetailView: View {
         } message: { _ in
             Text(T("detail.measure.confirm.body"))
         }
-        .confirmationDialog(T("detail.delete.confirm"), isPresented: Binding(get: { deletion.isAsking }, set: { if !$0 { deletion.cancel() } }),
-                            titleVisibility: .visible, presenting: deletion.item) { asked in
+        .alert(T("detail.delete.ask", deletion.name), isPresented: Binding(get: { deletion.isAsking }, set: { if !$0 { deletion.cancel() } }),
+               presenting: deletion.item) { asked in
             Button(T("detail.delete"), role: .destructive) {
                 do {
                     try deletion.confirm(asked, in: context)
@@ -127,6 +130,8 @@ struct CatchDetailView: View {
                 }
             }
             Button(T("common.cancel"), role: .cancel) { deletion.cancel() }
+        } message: { _ in
+            Text(deletion.info)
         }
         .alert(T("delete.failed.title"), isPresented: $deleteFailed) {
             Button(T("common.close"), role: .cancel) {}
@@ -157,11 +162,11 @@ struct CatchDetailView: View {
                         let picture = Image(uiImage: image)
                         ShareLink(item: picture, subject: Text(item.displaySpecies), message: Text(text),
                                   preview: SharePreview(item.displaySpecies, image: picture)) {
-                            Label(T("detail.share"), systemImage: "square.and.arrow.up")
+                            Text(T("detail.share"))
                         }
                         .buttonStyle(FangPrimaryButtonStyle())
                     } else {
-                        ShareLink(item: text) { Label(T("detail.share"), systemImage: "square.and.arrow.up") }
+                        ShareLink(item: text) { Text(T("detail.share")) }
                             .buttonStyle(FangPrimaryButtonStyle())
                     }
                 }
@@ -179,37 +184,29 @@ struct CatchDetailView: View {
 
     // MARK: Abschnitte
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(item.displaySpecies)
-                .font(FangStyle.display(40, relativeTo: .largeTitle))
-                .wholeWords(item.displaySpecies)
-                .accessibilityAddTraits(.isHeader)
-            if !item.latinName.isEmpty {
-                Text(item.latinName).font(FangStyle.text(.subheadline)).italic().foregroundStyle(FangStyle.sub)
-            }
-            Text(item.displayWater).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    /// „Heute, 06:00 · Ammersee · zurück“ und darunter, was das Maß bedeutet.
+    private var heroDetails: [String] {
+        var lines = [item.whenAndWhere()]
+        if item.minSizeCm > 0 { lines.append(T("board.min", CatchInsights.cm(item.minSizeCm).glued)) }
+        if let estimate = MeasureDraft.estimateText(item.lengthInfo) { lines.append(T("measure.estimate", estimate.glued)) }
+        return lines
     }
 
     private var lengthBlock: some View {
-        FangBlock(title: item.measured ? T("result.length.measured") : T("result.length.estimated")) {
+        FangBlock(title: item.measured ? T("result.length.measured") : T("result.measure.action")) {
             if item.lengthCm > 0 {
                 if MeasureBoard.isClose(length: item.lengthCm, range: range, minSize: item.minSizeCm) {
                     MeasureBoard(length: item.lengthCm, range: range, minSize: item.minSizeCm)
                 }
             } else {
                 Text(T("result.length.noReference"))
-                    .font(FangStyle.text(.subheadline, bold: true))
-                    .foregroundStyle(FangStyle.warn)
+                    .font(FangStyle.text(.subheadline))
+                    .foregroundStyle(FangStyle.ink)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if item.lengthMeasured {
                 LengthEntry(value: Binding(get: { item.lengthCm }, set: { _ = item.changeLength(to: $0) }))
             } else {
-                if let estimate = MeasureDraft.estimateText(item.lengthInfo) {
-                    Text(T("measure.estimate", estimate)).font(FangStyle.text(.footnote, bold: true))
-                }
                 LengthEntry(value: $typedLength)
                 Button(T("measure.apply")) { pendingLength = typedLength }
                     .buttonStyle(FangOutlineButtonStyle())
@@ -222,18 +219,23 @@ struct CatchDetailView: View {
     }
 
     private var entryBlock: some View {
-        FangBlock(title: T("result.log")) {
+        FangBlock(title: T("log.entry")) {
             Button { pickingSpecies = true } label: {
                 FangStack(spacing: 10) {
-                    Text(item.speciesName).font(FangStyle.text(.body))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.speciesName).font(FangStyle.text(.body, bold: true)).wholeWords(item.speciesName)
+                        if !item.latinName.isEmpty {
+                            Text(item.latinName).font(FangStyle.text(.subheadline)).italic().foregroundStyle(FangStyle.sub)
+                        }
+                    }
                     Spacer(minLength: 0)
-                    Text(T("result.species.edit")).font(FangStyle.text(.footnote, bold: true)).foregroundStyle(FangStyle.chartreuse)
+                    Text(T("water.at.change")).font(FangStyle.text(.subheadline, bold: true)).foregroundStyle(FangStyle.chartreuse)
                 }
-                .frame(minHeight: 44)
+                .frame(minHeight: 48)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(T("detail.species") + ", " + item.speciesName)
+            .accessibilityLabel(T("result.species.change") + ", " + item.speciesName)
             line(T("result.log.water.placeholder"), text: $item.water)
                 .textInputAutocapitalization(.words)
             BaitPicker(selection: Binding(get: { item.bait }, set: { item.bait = $0 }), baits: profile.orderedBaits)
@@ -250,7 +252,7 @@ struct CatchDetailView: View {
                 .font(FangStyle.text(.body))
                 .tint(FangStyle.chartreuse)
             let moon = CatchInsights.MoonPhase.of(item.date)
-            KeyValueRow(T("detail.moon"), value: moon.title, systemImage: moon.symbol)
+            FangFact(title: T("detail.moon"), value: moon.title)
         }
     }
 
@@ -270,7 +272,7 @@ struct CatchDetailView: View {
                 Picker(T("weather.sky"), selection: $item.skyRaw) {
                     Text(T("weather.sky.none")).tag("")
                     ForEach(CatchWeather.Sky.allCases) { sky in
-                        Label(sky.title, systemImage: sky.symbol).tag(sky.rawValue)
+                        Text(sky.title).tag(sky.rawValue)
                     }
                 }
                 .labelsHidden()
@@ -291,7 +293,7 @@ struct CatchDetailView: View {
             }
             .font(FangStyle.text(.body))
             if let trend = item.pressureTrend {
-                Label(trend.title, systemImage: trend.symbol).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
+                Text(trend.title).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.sub)
             }
             if item.weatherAuto {
                 FangStack(spacing: 8) {

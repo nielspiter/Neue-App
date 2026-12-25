@@ -38,9 +38,16 @@ struct MeasureDraft: Equatable {
 /// Rückfrage vor dem Löschen: Erst `confirm` löscht, `cancel` vergisst die Bitte.
 struct DeletionRequest {
     private(set) var item: Catch?
+    /// Name und Angaben für den Dialog, beim Fragen gemerkt: Ein schon gelöschter Fang darf nicht mehr gelesen werden.
+    private(set) var name = ""
+    private(set) var info = ""
     var isAsking: Bool { item != nil }
 
-    mutating func ask(_ item: Catch) { self.item = item }
+    mutating func ask(_ item: Catch) {
+        name = item.displaySpecies
+        info = item.displayLength.glued + " · " + item.whenAndWhere()
+        self.item = item
+    }
     mutating func cancel() { item = nil }
 
     /// Löscht genau den Fang, nach dem der Dialog gefragt hat (der Dialog reicht ihn durch; iOS darf ihn vorher schon schließen).

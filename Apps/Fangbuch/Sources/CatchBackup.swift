@@ -255,6 +255,8 @@ struct BackupView: View {
             }
             backupSection
         }
+        .labelStyle(.titleOnly)
+        .contentMargins(.horizontal, 4, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .fangBackground()
         .navigationTitle(T("backup.title"))
@@ -286,6 +288,7 @@ struct BackupView: View {
             Picker(T("backup.year"), selection: $year) {
                 ForEach(CatchInsights.years(catches), id: \.self) { Text(verbatim: String($0)).tag($0) }
             }
+            .tint(FangStyle.sub)
             ShareLink(item: CatchInsights.seasonList(catches, year: year)) {
                 Label(T("log.export"), systemImage: "square.and.arrow.up")
             }

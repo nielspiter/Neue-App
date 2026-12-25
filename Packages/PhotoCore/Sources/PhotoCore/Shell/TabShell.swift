@@ -23,6 +23,7 @@ public struct TabShell: View {
     let scanLabel: String
     let onScan: () -> Void
     let hidesScanButtonOn: Set<String>
+    let hidesDockScan: Bool
     let scanTitle: String?
     let labelsAllTabs: Bool
     @Binding var selection: String
@@ -31,13 +32,16 @@ public struct TabShell: View {
     /// `hidesScanButtonOn`: Kennungen der Bereiche, in denen der schwebende Kamera-Knopf fehlt, weil der Bereich
     /// selbst schon groß zur Kamera führt (sonst doppelte Knöpfe). Wirkt bei der schwebenden und der klassischen
     /// Leiste; der Mittelknopf der Leiste `.dock` gehört zur Leiste und bleibt.
+    /// `hidesDockScan`: `true` = auch bei `.dock` ist der Mittelknopf in diesen Bereichen unsichtbar (sein Platz bleibt frei,
+    /// damit die Reiter nicht springen). Standard: `false`, wie bisher.
     /// `scanTitle`: kurzes Wort unter dem Mittelknopf der Leiste `.dock` (z. B. „Erfassen"). `nil` = nur das Symbol.
     /// `labelsAllTabs`: Die schwebende Pille zeigt unter jedem Zeichen ein kurzes Wort, nicht nur beim aktiven Reiter
     /// (Zeichen allein sind nicht für alle verständlich). Die anderen Leisten beschriften ohnehin alle Reiter.
-    public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, scanTitle: String? = nil, hidesScanButtonOn: Set<String> = [], labelsAllTabs: Bool = false, onScan: @escaping () -> Void) {
+    public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, scanTitle: String? = nil, hidesScanButtonOn: Set<String> = [], hidesDockScan: Bool = false, labelsAllTabs: Bool = false, onScan: @escaping () -> Void) {
         self.scanTitle = scanTitle
         self.labelsAllTabs = labelsAllTabs
         self.hidesScanButtonOn = hidesScanButtonOn
+        self.hidesDockScan = hidesDockScan
         self.tabs = tabs
         self._selection = selection
         self.scanLabel = scanLabel
@@ -89,6 +93,8 @@ public struct TabShell: View {
 
     private var showsScanButton: Bool { !hidesScanButtonOn.contains(selection) && pageState.hiders == 0 }
 
+    private var dockScanHidden: Bool { hidesDockScan && hidesScanButtonOn.contains(selection) }
+
     private func scan() {
         Haptics.tap()
         onScan()
@@ -131,6 +137,9 @@ public struct TabShell: View {
             .buttonStyle(ScaleButtonStyle())
             .frame(maxWidth: .infinity)
             .accessibilityLabel(scanLabel)
+            .opacity(dockScanHidden ? 0 : 1)
+            .disabled(dockScanHidden)
+            .accessibilityHidden(dockScanHidden)
             ForEach(tabs.suffix(from: half)) { stackedTab($0) }
         }
         .padding(.horizontal, 8)

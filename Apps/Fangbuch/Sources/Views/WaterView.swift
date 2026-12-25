@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start „Heute“ (Design D1): großes Datum, dann drei Blöcke mit Luft dazwischen: Gewässer und Köder, Schonzeit der eigenen
-/// Zielfische, Fangliste von heute. Der einzige Fang-Knopf ist der runde in der Menüleiste; „ohne Foto eintragen“ ist ein Textlink.
-/// Die Tageslinie steht unter „Beißzeit“, Saisonziele und Tipp unter „Rekorde und Statistik“.
+/// Start „Heute“: Der letzte eigene Fang liegt groß an der Wasserlinie (Foto, Maßband, Fisch in seiner Länge). Darunter Gewässer und
+/// Köder für heute, die weiteren Fänge des Tages, die Schonzeit der Zielfische und die leisen Wege. Der einzige volle Knopf ist
+/// der runde in der Menüleiste.
 struct WaterView: View {
     static let waterKey = "fangbuch.water"
 
@@ -24,20 +24,31 @@ struct WaterView: View {
     private var bait: Bait { Bait(rawValue: baitRaw) ?? .other }
     private var baitText: String { T("today.bait", bait == .other ? T("water.at.bait.none") : bait.title) }
 
+    /// Der Fang oben: der neueste von heute, sonst der letzte überhaupt.
+    private var hero: Catch? { today.max { $0.date < $1.date } ?? catches.first }
+    /// Weitere Fänge von heute, neueste zuerst.
+    private var others: [Catch] {
+        today.filter { $0.persistentModelID != hero?.persistentModelID }.sorted { $0.date > $1.date }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 32) {
+                VStack(alignment: .leading, spacing: 0) {
                     header
-                    sessionRow
-                    seasonToday
-                    VStack(alignment: .leading, spacing: 8) {
-                        todayTable
+                        .padding(.horizontal, FangStyle.gutter)
+                        .padding(.top, 10)
+                        .padding(.bottom, 14)
+                    heroBlock
+                    VStack(alignment: .leading, spacing: 28) {
+                        sessionRow
+                        if !others.isEmpty { othersBlock }
+                        seasonToday
                         links
                     }
+                    .padding(.horizontal, FangStyle.gutter)
+                    .padding(.top, 14)
                 }
-                .padding(.horizontal, FangStyle.gutter)
-                .padding(.top, 8)
                 // Der runde Fang-Knopf ragt über die Leiste: Die letzte Zeile lässt sich ganz darüber schieben.
                 .padding(.bottom, FangStyle.dockOverhang + 24)
             }
@@ -51,35 +62,72 @@ struct WaterView: View {
         }
     }
 
-    // MARK: Kopf: Wochentag und Datum
+    // MARK: Kopf: Wochentag und Datum in einer Zeile
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(now.formatted(.dateTime.weekday(.wide).locale(FangLanguage.locale)))
-                .font(FangStyle.label(13))
-            Text(now.formatted(.dateTime.day().month(.wide).locale(FangLanguage.locale)))
-                .font(FangStyle.display(60, relativeTo: .largeTitle))
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .accessibilityAddTraits(.isHeader)
+        Text(now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(FangLanguage.locale)))
+            .font(FangStyle.display(20, relativeTo: .title3))
+            .foregroundStyle(FangStyle.ink)
+            .lineLimit(2)
+            .minimumScaleFactor(0.7)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    // MARK: Der eigene Fang
+
+    @ViewBuilder private var heroBlock: some View {
+        if let hero {
+            Button { opened = hero } label: {
+                CatchHero(image: FangPhoto.image(hero.photo), photoHeight: 230, species: hero.fishSpecies, name: hero.displaySpecies,
+                          length: hero.lengthCm, measured: hero.measured,
+                          number: CatchTable.cmText(lengthCm: hero.lengthCm, measured: hero.measured),
+                          unit: hero.lengthCm > 0 ? T("table.cm") : "",
+                          details: [hero.whenAndWhere(now: now)])
+            }
+            .buttonStyle(.plain)
+        } else {
+            EmptyWater(title: T("log.empty.title"), message: T("today.empty.body"))
         }
-        .foregroundStyle(FangStyle.ink)
-        .accessibilityElement(children: .combine)
+    }
+
+    private var othersBlock: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            FangLabel(T("today.others"))
+            ForEach(others) { item in
+                Button { opened = item } label: {
+                    CatchRow(item: item, detail: item.whenAndWhere(now: now))
+                }
+                .buttonStyle(.plain)
+            }
+            Text(TodayPage.summary(today))
+                .font(FangStyle.text(.subheadline))
+                .foregroundStyle(FangStyle.sub)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+        }
     }
 
     // MARK: Am Wasser: Gewässer und Köder für heute
 
     private var sessionRow: some View {
         VStack(alignment: .leading, spacing: 10) {
-            FangStack(alignment: .firstTextBaseline, spacing: 8) {
-                (Text(water.isEmpty ? T("water.at.none") : water).font(FangStyle.text(.body, bold: true)) + Text(" · " + baitText).font(FangStyle.text(.body)))
-                .foregroundStyle(FangStyle.ink)
+            FangStack(alignment: .center, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(water.isEmpty ? T("water.at.none") : water)
+                        .font(FangStyle.text(.body, bold: true))
+                        .foregroundStyle(FangStyle.ink)
+                    Text(baitText)
+                        .font(FangStyle.text(.subheadline))
+                        .foregroundStyle(FangStyle.sub)
+                }
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
                 Spacer(minLength: 4)
                 FangLink(title: editingSession ? T("water.at.done") : T("water.at.change")) {
                     withAnimation(.easeInOut(duration: 0.2)) { editingSession.toggle() }
                 }
             }
+            .frame(minHeight: 60)
             if editingSession || water.isEmpty {
                 TextField(T("result.log.water.placeholder"), text: $water)
                     .font(FangStyle.text(.body))
@@ -114,12 +162,8 @@ struct WaterView: View {
         return NavigationLink {
             SeasonCalendarView(region: region)
         } label: {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    if table != nil, !closed.isEmpty {
-                        HatchBox()
-                            .frame(width: 22, height: 14)
-                    }
                     Text(table == nil ? T("calendar.title") : SeasonToday.headline(closed, targets: profile.targets, region: region, now: now))
                         .font(FangStyle.text(.body, bold: true))
                         .fixedSize(horizontal: false, vertical: true)
@@ -130,7 +174,8 @@ struct WaterView: View {
                     // Ohne Zielfische und ohne laufende Schonzeit gibt es nichts einzuzeichnen: Ein leeres Band sähe nach „frei“ aus.
                     if !shown.isEmpty {
                         MonthInitialsRow()
-                        SeasonBand(segments: segments, areaSegments: SeasonToday.areaSegments(for: shown, region: region), today: SeasonBandMath.middle(MonthDay(date: now)), height: 22)
+                        SeasonBand(segments: segments, areaSegments: SeasonToday.areaSegments(for: shown, region: region),
+                                   today: SeasonBandMath.middle(MonthDay(date: now)))
                             .accessibilityHidden(true)
                     }
                     ForEach(extra, id: \.self) { line in
@@ -154,32 +199,6 @@ struct WaterView: View {
         .buttonStyle(.plain)
     }
 
-    // MARK: Heutige Seite des Fangbuchs
-
-    private var todayTable: some View {
-        let rows = today.sorted { $0.date < $1.date }
-        let empty = max(TodayPage.minimumRows - rows.count, 0)
-        return VStack(alignment: .leading, spacing: 0) {
-            FangLabel(T("today.page"), trailing: T("today.sheet", TodayPage.sheetNumber(catches, now: now)))
-                .padding(.bottom, 6)
-            CatchTableHeader()
-            ForEach(rows) { item in
-                Button { opened = item } label: { CatchTableRow(item: item) }
-                    .buttonStyle(.plain)
-            }
-            ForEach(0..<empty, id: \.self) { index in
-                CatchTableRow(item: nil, placeholder: rows.isEmpty && index == 0 ? T("today.empty") : nil)
-                    .accessibilityHidden(!(rows.isEmpty && index == 0))
-            }
-            if !rows.isEmpty {
-                Text(TodayPage.summary(rows))
-                    .font(FangStyle.text(.subheadline))
-                    .foregroundStyle(FangStyle.ink)
-                    .padding(.top, 10)
-            }
-        }
-    }
-
     /// „Heute noch 5 Bestimmungen“: nur mit Abo oder Testwoche und nur kurz vor der Grenze (`FairCap.showsHint`).
     private var capHint: String? {
         if FairCap.shotHint { return FairCap.hintText(left: 5) }
@@ -194,9 +213,9 @@ struct WaterView: View {
     /// „Ohne Foto eintragen“, ganzes Fangbuch und der Stand der Bestimmungen: als Text, damit der runde Fang-Knopf der einzige bleibt.
     private var links: some View {
         VStack(alignment: .leading, spacing: 0) {
-            FangLink(title: T("manual.button"), systemImage: "pencil") { showManual = true }
+            FangLink(title: T("manual.button")) { showManual = true }
             if !catches.isEmpty {
-                FangLink(title: T("water.recent.all"), systemImage: "book.closed", action: onShowLog)
+                FangLink(title: T("water.recent.all"), action: onShowLog)
             }
             if let line = core.purchases.hasAccess ? capHint : T("water.free", core.gate.freeScansLeft) {
                 Text(line)
@@ -209,75 +228,26 @@ struct WaterView: View {
     }
 }
 
-/// Kompakte Tageslinie unter „Beißzeit“: 24 Stunden als feine Linie, die beste Beißzeit aus allen eigenen Fängen als Petrol-Strich,
-/// heutige Fänge als Punkte, die aktuelle Uhrzeit als kurzer Strich (ersetzt die große Rekord-Karte, Prüfer v4).
-struct DayLine: View {
-    let today: [Catch]
-    let best: CatchInsights.BiteWindow?
-    var now: Date = .now
-
-    /// Lage einer Uhrzeit auf der Linie (0 bis 1, reine Logik, getestet).
+/// Lage einer Uhrzeit auf der 24-Stunden-Linie unter „Beißzeit“ (0 bis 1, reine Logik, getestet).
+enum DayLine {
     static func position(_ date: Date, calendar: Calendar = .current) -> Double {
         let parts = calendar.dateComponents([.hour, .minute], from: date)
         return min(max((Double(parts.hour ?? 0) * 60 + Double(parts.minute ?? 0)) / 1440, 0), 1)
     }
+}
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            FangLabel(T("today.line"))
-            GeometryReader { geo in
-                let width = geo.size.width
-                ZStack(alignment: .leading) {
-                    Rectangle().fill(FangStyle.hairline).frame(height: 2)
-                    if let best {
-                        let start = Double(best.start) / 24
-                        let length = Double(best.end - best.start) / 24
-                        // Über Mitternacht: zwei Stücke.
-                        Capsule().fill(FangStyle.petrol)
-                            .frame(width: width * min(length, 1 - start), height: 6)
-                            .offset(x: width * start)
-                        if start + length > 1 {
-                            Capsule().fill(FangStyle.petrol)
-                                .frame(width: width * (start + length - 1), height: 6)
-                        }
-                    }
-                    ForEach(today) { item in
-                        Circle().fill(FangStyle.ink)
-                            .frame(width: 9, height: 9)
-                            .overlay(Circle().stroke(FangStyle.paper, lineWidth: 1.5))
-                            .offset(x: width * Self.position(item.date) - 4.5)
-                    }
-                    Rectangle().fill(FangStyle.bad)
-                        .frame(width: 1.5, height: 14)
-                        .offset(x: width * Self.position(now) - 0.75)
-                }
-                .frame(maxHeight: .infinity)
-            }
-            .frame(height: 16)
-            HStack {
-                ForEach([0, 6, 12, 18, 24], id: \.self) { hour in
-                    Text(verbatim: String(hour))
-                    if hour < 24 { Spacer(minLength: 0) }
-                }
-            }
-            .font(FangStyle.axis(12))
-            .foregroundStyle(FangStyle.sub)
-            .monospacedDigit()
-            Text(best.map { T("today.line.best", $0.startLabel, $0.endLabel) } ?? T("today.line.none"))
-                .font(FangStyle.text(.footnote))
-                .foregroundStyle(FangStyle.sub)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("today.line") + ", " + (best.map { T("today.line.best", $0.startLabel, $0.endLabel) } ?? T("today.line.none")))
+extension Catch {
+    /// „Heute, 06:00 · Ammersee · zurück“, an anderen Tagen mit Datum. Tag und Uhrzeit bleiben in einer Zeile.
+    func whenAndWhere(now: Date = .now, calendar: Calendar = .current) -> String {
+        let time = CatchTable.timeText(date)
+        let when = calendar.isDate(date, inSameDayAs: now) ? T("calendar.today", time) : CatchTable.dayText(date) + ", " + time
+        let place = water.trimmingCharacters(in: .whitespacesAndNewlines)
+        return [when.glued, place, released ? T("table.released") : ""].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
 
 /// Heutige Seite der Fangliste (reine Logik, getestet).
 enum TodayPage {
-    /// So viele linierte Zeilen hat die Seite mindestens (leere Zeilen wie im Papier-Fangbuch).
-    static let minimumRows = 4
-
     /// „Blatt“ der heutigen Seite: Zahl der Angeltage, heute mitgezählt.
     static func sheetNumber(_ catches: [Catch], now: Date = .now, calendar: Calendar = .current) -> Int {
         let days = CatchInsights.fishingDays(catches, calendar: calendar)
@@ -386,7 +356,7 @@ enum SeasonToday {
     }
 }
 
-/// Saisonziele für die Zeitleiste (reine Logik, getestet über `progress`).
+/// Ziele für die Saison (reine Logik, getestet).
 enum SeasonGoals {
     struct Goal: Equatable {
         let id: String
@@ -403,22 +373,5 @@ enum SeasonGoals {
             Goal(id: "waters", target: 3, value: CatchInsights.waters(catches).count),
             Goal(id: "catches", target: 25, value: catches.count)
         ]
-    }
-
-    @MainActor
-    static func steps(catches: [Catch], onScan: @escaping () -> Void) -> [RoadmapStep] {
-        let all = goals(catches)
-        let currentIndex = all.firstIndex { !$0.done }
-        return all.enumerated().map { index, goal in
-            let state: RoadmapStep.Status = goal.done ? .done : (index == currentIndex ? .current : .upcoming)
-            return RoadmapStep(
-                id: goal.id,
-                title: T("goal.\(goal.id)"),
-                detail: goal.done ? T("goal.done") : T("goal.progress", min(goal.value, goal.target), goal.target),
-                state: state,
-                actionTitle: state == .current ? T("scan.button") : nil,
-                action: state == .current ? onScan : nil
-            )
-        }
     }
 }

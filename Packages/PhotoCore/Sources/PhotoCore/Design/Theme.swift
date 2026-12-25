@@ -331,6 +331,8 @@ public struct LayoutVariants: Sendable {
         case cards
         /// Alle Punkte in einer gemeinsamen Karte mit Trennlinien.
         case panel
+        /// Ohne Schild-Kachel, Karten und getönte Kreise: freie Symbole, dazwischen feine Linien.
+        case hairline
     }
 
     /// Aufbau des Abo-Blocks im Profil.
@@ -445,7 +447,17 @@ private struct OnboardingHeroKey: EnvironmentKey {
     nonisolated(unsafe) static let defaultValue: AnyView? = nil
 }
 
+private struct PaywallHeroKey: EnvironmentKey {
+    nonisolated(unsafe) static let defaultValue: AnyView? = nil
+}
+
 public extension EnvironmentValues {
+    /// Eigenes Bild der App oben auf der ruhigen Bezahlseite statt des kleinen Symbols.
+    var paywallHero: AnyView? {
+        get { self[PaywallHeroKey.self] }
+        set { self[PaywallHeroKey.self] = newValue }
+    }
+
     /// Eigenes Bild der App auf der Begrüßungsseite (`.info`) statt des großen Symbols.
     var onboardingHero: AnyView? {
         get { self[OnboardingHeroKey.self] }
