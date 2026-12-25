@@ -29,3 +29,9 @@ Zeichen: Haken grün = im Zielbereich, Pfeil hoch orange = darüber, Pfeil runte
 
 ## Geprüft
 `arbeit/messen.js`: 272 Texte, 57 Tippflächen. Gemeldet bleiben zwei Zeilenkästen ohne sichtbare Überlappung (03, 09) und die weiße Uhrzeit auf dem Foto (05, im Bild lesbar). Dunkelkontrast nur angesehen, nicht gemessen.
+
+## Nachtrag GP-0377 (geht vor)
+
+Kalender als eigenes Blatt (Titel Monat, rechts „Fertig“). Über dem Zielbereich: zweiter Bogen außen, ruhiger Satz, Kerbe im
+Balken am Richtwert. Heute: großer Teller, nur Eiweiß, Fotoknopf in der Leiste. Ergebnis: Kalorien und Eiweiß gleich groß,
+Menge direkt wählbar, „8 Zutaten prüfen“. Bezahlseite: ein großer Teller. Bilder: `02b-heute-darueber`, `02c-kalender`.
