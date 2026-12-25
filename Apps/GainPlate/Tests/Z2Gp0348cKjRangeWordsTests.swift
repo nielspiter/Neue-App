@@ -39,7 +39,8 @@ final class Z2Gp0348cKjRangeWordsTests: XCTestCase {
     private static let rangeWordKeys: Set<String> = [
         "care9.siri.span", "dash.week.ax", "dec5.ahead.d", "dec5.ahead.d.off", "diary.eaten", "diary.missingSpan",
         "diary.ofTarget", "diary.rest.range", "gp291.kcalOf", "gp295.kcal.a11y", "gp300.goal.offsets",
-        "gp300.goal.suggestion", "gp301.range.onTheWay", "gp302.before", "gp330.toGo", "gp375.range.band", "gx.goal.kcal.value",
+        "gp300.goal.suggestion", "gp301.range.onTheWay", "gp302.before", "gp330.toGo", "gp375.range.band", "gp376.range.limits",
+        "gx.goal.kcal.value",
         "gx.history.kcalFrom", "log.counter.a11y", "nextcard.remaining.range", "ns.week.dayA11y",
         "p8.help.loseSafety.body", "prot4.zahl.preview.today.n", "s2.plate.a11y", "today.span", "training.footer.off",
         "z2.range.line",
