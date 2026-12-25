@@ -227,13 +227,13 @@ struct WeekRing: View, Animatable {
         }
         let grown = Self.growth(progress, place: slot.index)
         guard grown > 0 else { return }
-        let isOver = target.map { !$0.check(mean).isUnder } ?? false
         let start = radius(mean.exactDiastolic)
         let full = max(radius(mean.exactSystolic) - start, Self.bar)
         let length = max(full * grown, Self.bar)
         let rect = CGRect(x: -Self.bar / 2, y: -start - length, width: Self.bar, height: length)
-        turned.fill(Path(roundedRect: rect, cornerRadius: Self.bar / 2), with: .color(slot.part.color(isOver: isOver)))
-        if isOver, grown > 0.98 {
+        let span = BarSpan(mean, width: Self.bar, target: target) { -radius($0) }
+        turned.fillStroke(rect, span: span, part: slot.part)
+        if span.isOver, grown > 0.98 {
             let arrow = ArrowShape().path(in: CGRect(x: -5, y: -start - full - 17, width: 10, height: 10))
             turned.stroke(arrow, with: .color(Praxis.over), style: ArrowShape.style(12))
         }

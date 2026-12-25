@@ -36,6 +36,8 @@ struct TodayView: View {
                 RoundButton(symbol: "gearshape", label: T("settings.open"), action: onSettings)
                     .accessibilityIdentifier("settings.open")
             }
+            // Größte Schrift: Die Seite rollt unter dem Titel durch, eine klare Kante trennt beide.
+            .overlay(alignment: .bottom) { if isLarge { Rectangle().fill(Praxis.line).frame(height: 1) } }
             GeometryReader { geo in
                 ScrollView {
                     page(now: now, due: due, urgent: urgent, next: isLarge ? next : nil, field: field(geo.size.height))
@@ -67,7 +69,7 @@ struct TodayView: View {
     }
 
     /// Alles auf der Seite außer dem großen Strich: Urteil, Woche, Legende und Abstände.
-    private static let aroundField: CGFloat = 312
+    private static let aroundField: CGFloat = 322
     private static let smallest: CGFloat = 150
 
     /// Höhe des großen Strichs: So viel, dass die Seite ohne Rollen passt.
@@ -96,7 +98,7 @@ struct TodayView: View {
             }
         }
         .padding(.horizontal, Praxis.gutter)
-        .padding(.bottom, 10)
+        .padding(.bottom, 20)
     }
 
     // MARK: Neueste Tageszeit
@@ -119,7 +121,7 @@ struct TodayView: View {
             column(sitting, field: 0)
             caption(sitting, now: now)
         }
-        .padding(.top, 4)
+        .padding(.top, 16)
     }
 
     private func column(_ sitting: Insights.Sitting, field: CGFloat) -> some View {
@@ -127,7 +129,8 @@ struct TodayView: View {
     }
 
     private func caption(_ sitting: Insights.Sitting, now: Date) -> some View {
-        Text(Self.caption(sitting, now: now)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+        // Größte Schrift: jede Angabe in ihrer eigenen Zeile, statt mit einem Punkt am Zeilenende.
+        Text(isLarge ? Self.caption(sitting, now: now).replacingOccurrences(of: " · ", with: "\n") : Self.caption(sitting, now: now)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("today.caption")
     }

@@ -147,7 +147,7 @@
 "paywall.b.people" = "Kilka osób, każda z własnym celem";
 "paywall.example" = "Przykład, średnia poranna";
 "paywall.free" = "Bezpłatne pozostają: wpisy, wszystkie dni w historii i PDF dla lekarza.";
-"paywall.headline" = "Co się zmieniło przez 90 dni?";
+"paywall.headline" = "Co się zmieniło przez 90 dni?";
 "paywall.own.evening" = "Średnia wieczorna z wpisów";
 "paywall.own.morning" = "Średnia poranna z wpisów";
 "paywall.per" = "za %@";
@@ -207,6 +207,7 @@
 "report.avg.evening" = "Średnia wieczorem";
 "report.avg.morning" = "Średnia rano";
 "report.chart.goal" = "Każda kreska to jeden pomiar w mmHg. Linia kropkowana: cel, %@.";
+"report.chart.mean" = "Każda kreska to średnia";
 "report.chart.span" = "Każda kreska to jeden pomiar, od wartości dolnej do górnej w mmHg.";
 "report.chart.title" = "Wartość górna i dolna · mmHg";
 "report.col.bp" = "Ciśnienie krwi";

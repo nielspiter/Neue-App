@@ -167,8 +167,8 @@ struct DaySheet: View {
         return VStack(alignment: .leading, spacing: 2) {
             ZStack(alignment: .topLeading) {
                 StrokeBar(span: span, width: 12, part: item.daypart).offset(y: span.top)
-                number(item.systolic, isOver: span.isOver, hasArrow: span.isOver).offset(x: 17, y: places.upper)
-                number(item.diastolic, isOver: span.isOver, hasArrow: false).offset(x: 17, y: places.lower)
+                number(item.systolic, isOver: span.overTop > 0, hasArrow: span.isOver).offset(x: 17, y: places.upper)
+                number(item.diastolic, isOver: span.overBottom > 0, hasArrow: false).offset(x: 17, y: places.lower)
             }
             .frame(height: scale.height, alignment: .topLeading)
             .padding(.bottom, 10)
@@ -243,7 +243,10 @@ struct DaySheet: View {
         let items = shown.map(\.value).filter { !Insights.remarks($0).isEmpty }
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Rectangle().fill(Praxis.line).frame(height: 1).padding(.bottom, 6)
+                // Stehen darüber Mittel, schließt deren letzte Zeile schon mit einer Linie ab.
+                if !groups(shown).contains(where: { $0.columns.count > 1 }) {
+                    Rectangle().fill(Praxis.line).frame(height: 1).padding(.bottom, 6)
+                }
                 ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Text(item.date.shown(date: .omitted, time: .shortened)).foregroundStyle(Praxis.mute)

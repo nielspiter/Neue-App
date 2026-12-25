@@ -147,7 +147,7 @@
 "paywall.b.people" = "Mehrere Personen, jede mit eigenem Ziel";
 "paywall.example" = "Beispiel, morgens im Mittel";
 "paywall.free" = "Gratis bleiben: Eintragen, alle Tage im Verlauf und das PDF für die Praxis.";
-"paywall.headline" = "Was hat sich in 90 Tagen geändert?";
+"paywall.headline" = "Was hat sich in 90 Tagen geändert?";
 "paywall.own.evening" = "Ihre Werte, abends im Mittel";
 "paywall.own.morning" = "Ihre Werte, morgens im Mittel";
 "paywall.per" = "pro %@";
@@ -199,7 +199,7 @@
 "q.times.title" = "Wann messen Sie?";
 "q.welcome.foot" = "Kein Konto. Ihre Werte liegen auf Ihrem iPhone.";
 "q.welcome.sub" = "Ihr Gerät misst. Sie tragen beide Zahlen ein, und TensiNote zeichnet sie als Strich.";
-"q.welcome.title" = "Ihr Tagebuch für den Blutdruck";
+"q.welcome.title" = "Ihr Tagebuch für den Blutdruck";
 "reminder.evening" = "Zeit für die Abendmessung.";
 "reminder.morning" = "Zeit für die Morgenmessung.";
 "reminder.title" = "TensiNote";
@@ -207,6 +207,7 @@
 "report.avg.evening" = "Abends im Mittel";
 "report.avg.morning" = "Morgens im Mittel";
 "report.chart.goal" = "Jeder Strich ist eine Messung in mmHg. Gepunktet: Ihr Ziel, %@.";
+"report.chart.mean" = "Je Strich ein Mittel";
 "report.chart.span" = "Jeder Strich ist eine Messung, vom unteren bis zum oberen Wert in mmHg.";
 "report.chart.title" = "Oberer und unterer Wert · mmHg";
 "report.col.bp" = "Blutdruck";

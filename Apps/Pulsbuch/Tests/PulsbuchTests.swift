@@ -485,7 +485,7 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(empty.ticks(target: nil, label: 15).map(\.value), [80, 90, 100, 110, 120, 130, 140])
     }
 
-    /// Die Länge ist immer der echte Wert, und nicht im Ziel ist der ganze Strich. Wo ein Ziel ihn kreuzt, bleibt die Linie hell.
+    /// Die Länge ist immer der echte Wert. Himbeere sind nur die Enden, die nicht unter ihrer Grenze liegen. Wo ein Ziel ihn kreuzt, bleibt die Linie hell.
     func testBarSpan() {
         let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
         func span(_ systolic: Int, _ diastolic: Int, _ target: TargetRange?) -> BarSpan {
@@ -501,15 +501,21 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(over.top, 2)
         XCTAssertEqual(over.height, 104)
         XCTAssertEqual(over.notches, [8])
-        // Nur einer der zwei Werte zu hoch: derselbe Maßstab, trotzdem der ganze Strich.
+        XCTAssertEqual(over.overTop, 8, "Oben genau das Stück über der Linie")
+        XCTAssertEqual(over.overBottom, 4)
+        XCTAssertEqual(under.overTop, 0)
+        XCTAssertEqual(under.overBottom, 0)
+        // Nur einer der zwei Werte zu hoch: derselbe Maßstab, nur dieses Ende.
         let lower = span(133, 85, target)
         XCTAssertTrue(lower.isOver)
         XCTAssertEqual(lower.height, 96)
+        XCTAssertEqual(lower.overTop, 0)
+        XCTAssertGreaterThan(lower.overBottom, 0, "Genau 85 ist nicht unter 85 und bleibt zu sehen")
         XCTAssertFalse(span(200, 120, nil).isOver)
         XCTAssertTrue(span(200, 120, nil).notches.isEmpty)
     }
 
-    /// Eine Regel überall: Was nicht mitgezählt wird, ist als ganzer Strich gefärbt, und umgekehrt. In Woche, Tag, Bericht und PDF.
+    /// Eine Regel überall: Was nicht mitgezählt wird, hat ein Ende in Himbeere, und umgekehrt. In Woche, Tag, Bericht und PDF.
     @MainActor
     func testOneRuleForTarget() throws {
         let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
@@ -527,6 +533,10 @@ final class PulsbuchTests: XCTestCase {
             }
             XCTAssertEqual(marked, week.filter { !target.contains($0) })
             XCTAssertEqual(marked.count, week.count - hits)
+            for item in week {
+                let span = BarSpan(systolic: item.systolic, diastolic: item.diastolic, width: 4.5, target: target) { CGFloat(180 - $0) * unit }
+                XCTAssertEqual(span.isOver, span.overTop + span.overBottom > 0)
+            }
         }
         let pieces = ChartPiece.pieces(week, target: target).filter(\.isOver)
         XCTAssertEqual(Set(pieces.map(\.date)), Set(week.filter { !target.contains($0) }.map(\.date)))

@@ -21,6 +21,7 @@ struct HistoryView: View {
     }
 
     private var target: TargetRange? { people.active.target }
+    private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
     private var isFiltered: Bool { daypart != nil || tag != nil }
 
     private var selected: [ReadingValue] {
@@ -37,15 +38,20 @@ struct HistoryView: View {
         let shown = selected
         return VStack(spacing: 0) {
             PageHead(title: T("tab.history")) { filterMenu }
+            .overlay(alignment: .bottom) { if isLarge { Rectangle().fill(Praxis.line).frame(height: 1) } }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    UnderlineTabs(items: Period.allCases, title: \.title, selection: $period)
+                    UnderlineTabs(items: Period.allCases, title: \.title, selection: $period).padding(.top, isLarge ? 12 : 0)
                     if shown.isEmpty { emptyState } else { list(shown) }
+                    // Größte Schrift: Die Legende rollt mit, sonst nähme sie der Liste ein Drittel der Seite.
+                    if !shown.isEmpty, isLarge { legend.padding(.top, 28) }
                 }
                 .padding(.horizontal, Praxis.gutter)
                 .padding(.bottom, 32)
             }
-            if !shown.isEmpty { legend }
+            if !shown.isEmpty, !isLarge {
+                legend.padding(.horizontal, Praxis.gutter).padding(.vertical, 8).modifier(FootEdge())
+            }
         }
         .background(Praxis.paper)
         .sheet(item: $opened) { DaySheet(day: $0.day) }
@@ -65,12 +71,7 @@ struct HistoryView: View {
                 GoalLegend(target: target)
             }
         }
-        // Bei größter Schrift nähme die feste Zeile der Liste den Platz.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, Praxis.gutter)
-        .padding(.vertical, 8)
-        .modifier(FootEdge())
     }
 
     // MARK: Auswahl
@@ -170,7 +171,8 @@ struct HistoryView: View {
 
     private var headName: some View {
         VStack(alignment: .leading, spacing: 9) {
-            Text(T("report.avg.all")).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink).frame(minHeight: 28)
+            Text(T("report.avg.all")).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
+                .lineLimit(1).minimumScaleFactor(0.8).padding(.trailing, 8).frame(minHeight: 28)
             Text(verbatim: "mmHg").font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
         }
         .lineLimit(1).minimumScaleFactor(0.6)

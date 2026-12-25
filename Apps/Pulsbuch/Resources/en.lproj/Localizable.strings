@@ -147,7 +147,7 @@
 "paywall.b.people" = "Several people, each with their own target";
 "paywall.example" = "Example, morning average";
 "paywall.free" = "Always free: adding readings, every day in the history and the PDF for your doctor.";
-"paywall.headline" = "What has changed in 90 days?";
+"paywall.headline" = "What has changed in 90 days?";
 "paywall.own.evening" = "Your evening average";
 "paywall.own.morning" = "Your morning average";
 "paywall.per" = "per %@";
@@ -207,6 +207,7 @@
 "report.avg.evening" = "Evening average";
 "report.avg.morning" = "Morning average";
 "report.chart.goal" = "Each stroke is one reading in mmHg. Dotted: your target, %@.";
+"report.chart.mean" = "Each bar is an average";
 "report.chart.span" = "Each stroke is one reading, from the lower to the upper value in mmHg.";
 "report.chart.title" = "Upper and lower value · mmHg";
 "report.col.bp" = "Blood pressure";

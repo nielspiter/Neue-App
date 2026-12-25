@@ -147,7 +147,7 @@
 "paywall.b.people" = "Meerdere personen, ieder met eigen doel";
 "paywall.example" = "Voorbeeld, gemiddeld ’s ochtends";
 "paywall.free" = "Gratis blijft: invoeren, alle dagen in het verloop en de pdf voor uw arts.";
-"paywall.headline" = "Wat is er in 90 dagen veranderd?";
+"paywall.headline" = "Wat is er in 90 dagen veranderd?";
 "paywall.own.evening" = "Uw gemiddelde ’s avonds";
 "paywall.own.morning" = "Uw gemiddelde ’s ochtends";
 "paywall.per" = "per %@";
@@ -207,6 +207,7 @@
 "report.avg.evening" = "Gemiddeld ’s avonds";
 "report.avg.morning" = "Gemiddeld ’s ochtends";
 "report.chart.goal" = "Elke streep is één meting in mmHg. Gestippeld: uw doel, %@.";
+"report.chart.mean" = "Elk streepje is een gemiddelde";
 "report.chart.span" = "Elke streep is één meting, van onder- tot bovenwaarde in mmHg.";
 "report.chart.title" = "Boven- en onderwaarde · mmHg";
 "report.col.bp" = "Bloeddruk";

@@ -59,22 +59,22 @@ struct CompareFigure: View {
     }
 
     private func side(_ mean: Average, title: String, index: Int) -> some View {
-        let isUnder = comparison.target.map { $0.check(mean).isUnder } ?? true
+        let check = comparison.target?.check(mean) ?? TargetCheck()
         let shown = mean.shown(comparison.target)
         return HStack(alignment: .top, spacing: 11) {
             stroke(mean, grown: grown[index])
             GeometryReader { geo in
                 let size = InkMetrics.fitting(texts, size: min(64, height * 0.36), width: geo.size.width - 2)
                 VStack(alignment: .leading, spacing: 0) {
-                    InkNumber(shown.systolic, size: size, isOver: !isUnder)
+                    InkNumber(shown.systolic, size: size, isOver: check.isUpperOver)
                     Spacer(minLength: 0)
                     VStack(alignment: .leading, spacing: 1) {
-                        if comparison.target != nil { GoalSentence(isUnder: isUnder, base: 17, limit: 28) }
+                        if comparison.target != nil { GoalSentence(isUnder: check.isUnder, base: 17, limit: 28) }
                         Text(title).font(Praxis.text(15, relativeTo: .footnote, max: 26)).foregroundStyle(Praxis.mute)
                             .lineLimit(1).minimumScaleFactor(0.7)
                     }
                     Spacer(minLength: 0)
-                    InkNumber(shown.diastolic, size: size, isOver: !isUnder)
+                    InkNumber(shown.diastolic, size: size, isOver: check.isLowerOver)
                 }
             }
         }

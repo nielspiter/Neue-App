@@ -5,7 +5,9 @@ import PhotoCore
 
 // Das Zeichen der App: ein Strich vom oberen bis zum unteren Wert. Groß trägt er „Heute“ und das Eintragen, klein die Woche, den
 // Verlauf, den Tag, den Bericht, das PDF und die Premium-Seite. Seine Länge ist immer ein echter Wert. Jedes Zeichen heißt überall
-// dasselbe: dunkel = morgens, blaugrau = abends, Himbeere (ebenso dunkel oder heller) mit Pfeil = nicht im Ziel, gepunktet = Ziel,
+// dasselbe: dunkel = morgens, blaugrau = abends, Himbeere mit Pfeil = nicht im Ziel (der ganze Strich, nur beim einen großen auf
+// „Heute“ genau das Ende, das über seiner Grenze liegt),
+// gepunktet = Ziel,
 // leerer Umriss = noch offen, kurzer Strich = keine Messung.
 
 extension Daypart {
@@ -17,15 +19,6 @@ extension Daypart {
         }
     }
 
-    /// Farbe eines Strichs. Auch wenn er nicht im Ziel ist, bleibt die Tageszeit zu erkennen: morgens dunkel, abends heller.
-    func color(isOver: Bool) -> Color {
-        guard isOver else { return color }
-        switch self {
-        case .morning: return Praxis.overMorning
-        case .evening: return Praxis.overEvening
-        case .daytime, .night: return Praxis.over
-        }
-    }
 }
 
 // MARK: Bausteine
@@ -111,13 +104,17 @@ struct BaseText: View {
     }
 }
 
-/// Wo ein Strich beginnt und wie lang er ist, immer im Maßstab. Nicht im Ziel ist der ganze Strich, nie nur ein Ende.
+/// Wo ein Strich beginnt und wie lang er ist, immer im Maßstab. Er behält die Farbe seiner Tageszeit. Himbeere ist nur das Ende, das
+/// nicht im Ziel ist: oben das Stück über der oberen Grenze, unten ein ebenso gemessenes Stück für den unteren Wert.
 struct BarSpan: Equatable {
     var top: CGFloat
     var height: CGFloat
     var isOver = false
     /// Höhen der Ziel-Linien, die über den Strich laufen, vom oberen Ende gemessen. Dort bleibt die Linie hell zu sehen.
     var notches: [CGFloat] = []
+    /// Länge des Stücks am oberen und am unteren Ende, das nicht im Ziel ist.
+    var overTop: CGFloat = 0
+    var overBottom: CGFloat = 0
 
     init(top: CGFloat, bottom: CGFloat, width: CGFloat, isOver: Bool = false, goals: [CGFloat] = []) {
         self.top = top
@@ -132,11 +129,38 @@ struct BarSpan: Equatable {
         let goals = target.map { [y(Double($0.systolicBelow)), y(Double($0.diastolicBelow))] } ?? []
         self.init(top: y(mean.exactSystolic), bottom: y(mean.exactDiastolic), width: width,
                   isOver: target.map { !$0.check(mean).isUnder } ?? false, goals: goals)
+        guard let target else { return }
+        let check = target.check(mean)
+        // Mindestens die Rundung, sonst wäre „genau 135“ nicht zu sehen; beide Stücke zusammen nie mehr als der Strich.
+        func piece(_ length: CGFloat) -> CGFloat { min(max(length, width * 0.5), height / 2) }
+        if check.isUpperOver { overTop = piece(goals[0] - top) }
+        if check.isLowerOver { overBottom = piece(goals[1] - y(mean.exactDiastolic)) }
     }
 
     /// Ein Strich für eine einzelne Messung.
     init(systolic: Int, diastolic: Int, width: CGFloat, target: TargetRange?, y: (Double) -> CGFloat) {
         self.init(Average(systolic: systolic, diastolic: diastolic), width: width, target: target, y: y)
+    }
+}
+
+extension BarSpan {
+    /// So schmal, dass die gepunktete Linie auf dem Strich nur aus zwei verlorenen Punkten bestünde.
+    static func isSmall(_ width: CGFloat) -> Bool { width < 20 }
+}
+
+extension GraphicsContext {
+    /// Der Strich in der Farbe seiner Tageszeit, die Enden über der Grenze in Himbeere.
+    /// `exact`: nur für den großen Strich mit Skala. Klein sahen winzige rote Enden neben der roten Zahl aus wie ein Fehler.
+    func fillStroke(_ rect: CGRect, span: BarSpan, part: Daypart, exact: Bool = false) {
+        let shape = Path(roundedRect: rect, cornerRadius: rect.width / 2)
+        guard span.isOver else { return fill(shape, with: .color(part.color)) }
+        guard exact else { return fill(shape, with: .color(Praxis.over)) }
+        fill(shape, with: .color(part.color))
+        var inside = self
+        inside.clip(to: shape)
+        for (y, height) in [(rect.minY, span.overTop), (rect.maxY - span.overBottom, span.overBottom)] where height > 0 {
+            inside.fill(Path(CGRect(x: rect.minX, y: y, width: rect.width, height: height)), with: .color(Praxis.over))
+        }
     }
 }
 
@@ -146,10 +170,12 @@ struct StrokeBar: View {
     let part: Daypart
 
     var body: some View {
-        Capsule().fill(part.color(isOver: span.isOver))
+        let isSmall = BarSpan.isSmall(width)
+        Rectangle().fill(span.isOver ? Praxis.over : part.color)
+            .clipShape(Capsule())
             .overlay(alignment: .top) {
                 ZStack(alignment: .top) {
-                    ForEach(span.notches, id: \.self) { height in
+                    ForEach(isSmall ? [] : span.notches, id: \.self) { height in
                         DashedLine().stroke(Praxis.paper, style: Praxis.dots).frame(height: 2).padding(.horizontal, 2).offset(y: height - 1)
                     }
                 }
@@ -176,11 +202,11 @@ struct SpanNumbers: View {
             StrokeBar(span: span, width: width, part: part)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top, spacing: 7) {
-                    InkNumber(shown.systolic, size: size, isOver: span.isOver)
+                    InkNumber(shown.systolic, size: size, isOver: span.overTop > 0)
                     if span.isOver { OverArrow(size: size * 0.24) }
                 }
                 Spacer(minLength: 0)
-                InkNumber(shown.diastolic, size: size, isOver: span.isOver)
+                InkNumber(shown.diastolic, size: size, isOver: span.overBottom > 0)
             }
         }
         .frame(height: height)
@@ -379,7 +405,7 @@ struct ScaleStroke: View, Animatable {
     static let width: CGFloat = 118
     static let largeWidth: CGFloat = 54
     /// So weit ragt die Zeichnung oben und unten über das Feld hinaus.
-    static let headroom: CGFloat = 4
+    static let headroom: CGFloat = 12
     static let footroom: CGFloat = 26
     private static let barX: CGFloat = 11
 
@@ -406,7 +432,13 @@ struct ScaleStroke: View, Animatable {
         if let mean, progress > 0 {
             let span = BarSpan(mean, width: bar, target: target, y: layout.y)
             let rect = CGRect(x: Self.barX, y: span.top, width: bar, height: max(span.height * progress, bar))
-            context.fill(Path(roundedRect: rect, cornerRadius: bar / 2), with: .color(part.color(isOver: span.isOver)))
+            // Liegt der untere Wert zu hoch, zeigt das blasse Stück bis zur Linie, wie viel fehlt. Sonst sähe „zu hoch“ aus wie „zu kurz“.
+            if span.overBottom > 0, progress >= 1, let limit = goals.last {
+                let missing = CGRect(x: Self.barX, y: rect.maxY - bar / 2, width: bar, height: max(layout.y(Double(limit)) - rect.maxY + bar / 2, 0))
+                let round = RectangleCornerRadii(bottomLeading: bar / 2, bottomTrailing: bar / 2)
+                context.fill(Path(roundedRect: missing, cornerRadii: round), with: .color(Praxis.over.opacity(0.2)))
+            }
+            context.fillStroke(rect, span: span, part: part, exact: true)
             for notch in span.notches where notch < rect.height {
                 line(from: Self.barX + 3, to: Self.barX + bar - 2, y: span.top + notch, color: Praxis.paper, in: context)
             }
@@ -486,7 +518,8 @@ struct MeasureColumn: View {
     /// Abstand zwischen den beiden Zahlen.
     static let gap: CGFloat = 24
 
-    private var isOver: Bool { target.map { !$0.check(mean).isUnder } ?? false }
+    /// Je Zahl: Nur die, die nicht unter ihrer Grenze liegt, steht in Himbeere.
+    private var isOver: [Bool] { target.map { [$0.check(mean).isUpperOver, $0.check(mean).isLowerOver] } ?? [false, false] }
     private var shown: ShownMean { mean.shown(target) }
     private var texts: [String] { ["\(shown.systolic)", "\(shown.diastolic)"] }
 
@@ -552,7 +585,7 @@ struct MeasureColumn: View {
     @ViewBuilder
     private func figure(_ index: Int, name: String, size: CGFloat, label: CGFloat, baseline: CGFloat) -> some View {
         let ink = InkMetrics(texts[index], size: size)
-        InkNumber(texts[index], size: size, color: isOver ? Praxis.over : Praxis.ink).offset(y: baseline - ink.height)
+        InkNumber(texts[index], size: size, color: isOver[index] ? Praxis.over : Praxis.ink).offset(y: baseline - ink.height)
         BaseText(text: "mmHg", size: 15, x: ink.width + 10, baseline: baseline)
         BaseText(text: name, size: label, x: ink.width + 10, baseline: baseline - 21)
     }
@@ -579,9 +612,9 @@ struct MeasureColumn: View {
             let unitX = InkMetrics(texts[1], size: size).width + 10
             ZStack(alignment: .topLeading) {
                 BaseText(text: T("value.top"), size: plan.word, x: 0, baseline: plan.line - 12)
-                InkNumber(texts[0], size: size, color: isOver ? Praxis.over : Praxis.ink).offset(y: first - digit)
+                InkNumber(texts[0], size: size, color: isOver[0] ? Praxis.over : Praxis.ink).offset(y: first - digit)
                 BaseText(text: T("value.bottom"), size: plan.word, x: 0, baseline: first + 22 + plan.line - 12)
-                InkNumber(texts[1], size: size, color: isOver ? Praxis.over : Praxis.ink).offset(y: plan.height - digit)
+                InkNumber(texts[1], size: size, color: isOver[1] ? Praxis.over : Praxis.ink).offset(y: plan.height - digit)
                 if unitX + Praxis.width("mmHg", 28) < width - ScaleStroke.largeWidth - 4 {
                     BaseText(text: "mmHg", size: 28, x: unitX, baseline: plan.height)
                 }
@@ -626,8 +659,8 @@ struct EmptyColumn<Content: View>: View {
 
 // MARK: Die Woche
 
-/// Sieben Tage nebeneinander, je Tageszeit EIN Strich, das Mittel: links morgens, rechts abends. Nicht im Ziel: ganz in Himbeere mit
-/// Pfeil darüber. Noch offen: Umriss. Ausgelassen: kurzer Strich. Gepunktet laufen beide Ziele durch.
+/// Sieben Tage nebeneinander, je Tageszeit EIN Strich, das Mittel: links morgens, rechts abends. Nicht im Ziel: in
+/// Himbeere, Pfeil darüber. Noch offen: Umriss. Ausgelassen: kurzer Strich. Gepunktet laufen beide Ziele durch.
 struct WeekStrokes: View {
     let days: [WeekColumn]
     var height: CGFloat = 98
@@ -694,7 +727,9 @@ struct WeekStrokes: View {
             Self.dots(from: 0, to: showsGoals ? width : plot, y: place, color: Praxis.goal, in: context)
             guard showsGoals else { continue }
             let word = Text(verbatim: words[index]).font(.system(size: 15, weight: .medium)).foregroundColor(Praxis.ink)
-            context.draw(word, at: CGPoint(x: width, y: place + 3), anchor: .topTrailing)
+            // Der untere Grenzwert steht über seiner Linie, sonst läse er sich wie ein Wort der Wochentagszeile.
+            let isLast = index == goals.count - 1
+            context.draw(word, at: CGPoint(x: width, y: place + (isLast ? -3 : 3)), anchor: isLast ? .bottomTrailing : .topTrailing)
         }
         let step = max((plot - Self.block) / CGFloat(max(days.count - 1, 1)), 0)
         for (index, day) in days.enumerated() {
@@ -704,7 +739,11 @@ struct WeekStrokes: View {
             let label = Text(day.day.weekdayShort)
                 .font(.system(size: Self.textSize(labelSize), weight: isToday ? .semibold : .regular))
                 .foregroundColor(isToday ? Praxis.ink : Praxis.mute)
-            context.draw(label, at: CGPoint(x: left + Self.block / 2, y: height + 8), anchor: .top)
+            // Große Schrift: Der erste und der letzte Tag rücken nach innen, statt am Rand abgeschnitten zu werden.
+            let word = context.resolve(label)
+            let half = word.measure(in: CGSize(width: 200, height: 100)).width / 2
+            let middle = min(max(left + Self.block / 2, half), max(plot - half, half))
+            context.draw(word, at: CGPoint(x: middle, y: height + 8), anchor: .top)
         }
     }
 
@@ -722,13 +761,10 @@ struct WeekStrokes: View {
             }
             let span = BarSpan(mean, width: bar, target: target, y: y)
             let rect = CGRect(x: x, y: span.top, width: bar, height: span.height)
-            context.fill(Path(roundedRect: rect, cornerRadius: bar / 2), with: .color(slot.part.color(isOver: span.isOver)))
-            for notch in span.notches {
-                Self.dots(from: x + 1, to: x + bar - 1, y: span.top + notch, color: Praxis.paper, in: context)
-            }
+            context.fillStroke(rect, span: span, part: slot.part)
             if span.isOver {
-                let arrow = ArrowShape().path(in: CGRect(x: x + bar / 2 - 4.5, y: span.top - 13, width: 9, height: 9))
-                context.stroke(arrow, with: .color(Praxis.over), style: ArrowShape.style(9))
+                let arrow = ArrowShape().path(in: CGRect(x: x + bar / 2 - 4, y: span.top - 12, width: 8, height: 8))
+                context.stroke(arrow, with: .color(Praxis.over), style: ArrowShape.style(8))
             }
         }
     }
@@ -753,17 +789,18 @@ struct WeekStrokes: View {
     }
 }
 
-/// „Nicht im Ziel“: beide Himbeertöne und der Pfeil, so wie sie im Bild vorkommen.
+/// „Nicht im Ziel“: Strich in Himbeere und der Pfeil, so wie sie im Bild vorkommen.
 struct OverKey: View {
     /// Im Diagramm über 30 Tage und länger ist für Pfeile kein Platz, dann nennt die Legende auch keinen.
     var hasArrow = true
+    /// Der Strich wächst mit dem Wort daneben.
+    @ScaledMetric(relativeTo: .footnote) private var mark: CGFloat = 16
 
     var body: some View {
         HStack(spacing: 7) {
             HStack(spacing: 4) {
-                Capsule().fill(Praxis.overMorning).frame(width: 6, height: 16)
-                Capsule().fill(Praxis.overEvening).frame(width: 6, height: 16)
-                if hasArrow { OverArrow(size: 11) }
+                Capsule().fill(Praxis.over).frame(width: mark * 0.375, height: mark)
+                if hasArrow { OverArrow(size: mark * 0.69) }
             }
             Text(T("today.notunder")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
         }
@@ -789,28 +826,39 @@ struct GoalKey: View {
 struct GoalLegend: View {
     let target: TargetRange
     var hasArrow = true
+    /// Steht das Ziel schon an den Linien, erklärt die Zeile stattdessen, was ein Strich ist.
+    var note: String?
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) {
                 OverKey(hasArrow: hasArrow).lineLimit(1)
                 Spacer(minLength: 0)
-                GoalKey(target: target).lineLimit(1)
+                second.lineLimit(1)
             }
             VStack(alignment: .leading, spacing: 4) {
                 OverKey(hasArrow: hasArrow)
-                GoalKey(target: target)
+                second
             }
+        }
+    }
+
+    @ViewBuilder private var second: some View {
+        if let note {
+            Text(note).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+        } else {
+            GoalKey(target: target)
         }
     }
 }
 
 struct PartKey: View {
     let part: Daypart
+    @ScaledMetric(relativeTo: .footnote) private var mark: CGFloat = 16
 
     var body: some View {
         HStack(spacing: 7) {
-            Capsule().fill(part.color).frame(width: 6, height: 16)
+            Capsule().fill(part.color).frame(width: mark * 0.375, height: mark)
             Text(part.title).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
         }
         .accessibilityElement(children: .combine)

@@ -92,8 +92,8 @@ struct OfferView: View {
             head
             ScrollViewReader { proxy in
                 // Preise, Bedingungen und Knopf stehen immer ganz da: Wird es eng, wird das Bild flacher, danach rollt alles mit.
-                FittingPage(sizes: [176, 152, 128], isPinned: isLarge) { height in
-                    VStack(alignment: .leading, spacing: isLarge ? 28 : 14) {
+                FittingPage(sizes: [176, 156, 128], isPinned: isLarge) { height in
+                    VStack(alignment: .leading, spacing: isLarge ? 28 : 18) {
                         if isLarge {
                             // Größte Schrift: erst Preis und Bedingungen, dann Bild und Umfang. Unten bleibt nur der Knopf fest.
                             title; plans; terms; picture(176); benefits
@@ -103,7 +103,7 @@ struct OfferView: View {
                         }
                     }
                     .padding(.horizontal, Praxis.gutter)
-                    .padding(.top, 4)
+                    .padding(.top, isLarge ? 16 : 14)
                     .padding(.bottom, isLarge ? 24 : 10)
                 } foot: { footer }
                 .onAppear {
@@ -142,7 +142,8 @@ struct OfferView: View {
     }
 
     private var title: some View {
-        Text(T("paywall.headline")).font(Praxis.title()).kerning(-0.5).foregroundStyle(Praxis.ink)
+        // Größte Schrift: Das feste Leerzeichen („90 Tagen“) kostete dort eine Zeile.
+        Text(isLarge ? T("paywall.headline").replacingOccurrences(of: "\u{00A0}", with: " ") : T("paywall.headline")).font(Praxis.title()).kerning(-0.5).foregroundStyle(Praxis.ink)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
@@ -219,11 +220,6 @@ struct OfferView: View {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(offers) { plan($0) }
                 Rectangle().fill(Praxis.line).frame(height: 1)
-                if isSample {
-                    // Beispielpreise (nur Bildschirmfotos) sind hier so benannt.
-                    Text(coreText("paywall.fine.sample")).font(Praxis.text(15, relativeTo: .footnote, max: 24)).foregroundStyle(Praxis.mute)
-                        .padding(.top, 8)
-                }
             }
         }
     }
@@ -310,7 +306,8 @@ struct OfferView: View {
     @ViewBuilder
     private var terms: some View {
         if let selected {
-            Text(Self.terms(selected, promise: promise)).font(isLarge ? Praxis.text(17) : Praxis.text(15, relativeTo: .footnote))
+            // Beispielpreise (nur Bildschirmfotos) sind hier so benannt.
+            Text(Self.terms(selected, promise: promise) + (isSample ? " " + coreText("paywall.fine.sample") : "")).font(isLarge ? Praxis.text(17) : Praxis.text(15, relativeTo: .footnote))
                 .foregroundStyle(isLarge ? Praxis.ink : Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }

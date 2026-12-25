@@ -12,7 +12,8 @@ struct WelcomeHero: View {
                 .frame(height: DeviceDrawing.size.height)
                 // Bis an den Bildschirmrand: Dort kommt der Schlauch ins Bild.
                 .padding(.horizontal, -Praxis.gutter)
-                .padding(.bottom, 16)
+                // Unten bleibt Platz, damit der Schatten des Geräts ganz ausläuft.
+                .padding(.bottom, 8)
                 .accessibilityHidden(true)
             Text(T("q.welcome.title")).font(Praxis.title(36)).kerning(-0.8).foregroundStyle(Praxis.ink)
                 .accessibilityAddTraits(.isHeader)
@@ -41,7 +42,7 @@ private struct DeviceDrawing: View, Animatable {
         set { progress = newValue }
     }
 
-    static let size = CGSize(width: 393, height: 346)
+    static let size = CGSize(width: 393, height: 380)
     private let casing = CGRect(x: 26, y: 12, width: 214, height: 322)
     /// Höhe der oberen und der unteren Kante der Ziffern, zugleich die Enden des Strichs.
     private let upper: CGFloat = 56

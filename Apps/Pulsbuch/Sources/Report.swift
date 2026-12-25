@@ -126,6 +126,10 @@ struct ReportChart {
     }
 
     private func strokes(in plot: CGRect, y: (Double) -> CGFloat) {
+        // Offene Umrisse enden kurz vor den Ziellinien, sonst sähen sie aus wie zu hohe Werte.
+        let limits = target.map { (y(Double($0.systolicBelow)) + 3, y(Double($0.diastolicBelow)) - 3) }
+        let open = limits.flatMap { $0.1 - $0.0 > 20 ? CGRect(x: plot.minX, y: $0.0, width: plot.width, height: $0.1 - $0.0) : nil }
+            ?? plot.insetBy(dx: 0, dy: plot.height * 0.15)
         let calendar = Calendar.current
         let start = calendar.startOfDay(for: first)
         let newest = readings.map(\.date).max() ?? last
@@ -153,7 +157,7 @@ struct ReportChart {
                 let x = left + CGFloat(position) * pitch
                 guard let item = slot else {
                     // Leere Plätze morgens liegen immer unter den ersten zwei nach den Messungen nachts.
-                    gap(isOpen: Insights.isOpen(position - nights < 2 ? .morning : .evening, on: day, now: last), x: x, width: bar, in: plot)
+                    gap(isOpen: Insights.isOpen(position - nights < 2 ? .morning : .evening, on: day, now: last), x: x, width: bar, in: open)
                     continue
                 }
                 let span = BarSpan(systolic: item.systolic, diastolic: item.diastolic, width: bar, target: target, y: y)
@@ -178,7 +182,7 @@ struct ReportChart {
     private func gap(isOpen: Bool, x: CGFloat, width: CGFloat, in plot: CGRect) {
         let path: UIBezierPath
         if isOpen {
-            path = UIBezierPath(roundedRect: CGRect(x: x + 0.4, y: plot.minY + plot.height * 0.15, width: width - 0.8, height: plot.height * 0.7),
+            path = UIBezierPath(roundedRect: CGRect(x: x + 0.4, y: plot.minY, width: width - 0.8, height: plot.height),
                                 cornerRadius: (width - 0.8) / 2)
         } else {
             path = UIBezierPath()

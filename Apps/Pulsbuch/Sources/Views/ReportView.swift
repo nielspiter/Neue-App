@@ -174,7 +174,7 @@ struct ReportView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("report.chart.title"))
             .accessibilityValue(spokenAverages(values))
-            if let target { GoalLegend(target: target, hasArrow: period == .week) }
+            if let target { GoalLegend(target: target, hasArrow: period == .week, note: period == .week ? T("report.chart.mean") : nil) }
         }
     }
 
@@ -187,7 +187,7 @@ struct ReportView: View {
                 BarMark(x: .value(T("report.col.date"), item.date),
                         yStart: .value("mmHg", item.from), yEnd: .value("mmHg", item.to),
                         width: .fixed(barWidth))
-                    .foregroundStyle(item.color)
+                    .foregroundStyle(item.isOver ? Praxis.over : item.color)
                     .cornerRadius(barWidth / 2)
             }
             ForEach(goals, id: \.self) { goal in
@@ -225,11 +225,19 @@ struct ReportView: View {
         }.joined(separator: ", ")
     }
 
-    /// „17 von 24 Messungen im Ziel“: nur gezählt, keine Wertung. Ohne Treffer auch kein Haken.
+    /// „17 von 24 Messungen im Ziel“: nur gezählt, keine Wertung. Der Streifen zeigt den Anteil; ein Haken stünde auch für die übrigen.
     private func count(_ values: [ReadingValue], target: TargetRange) -> some View {
         let hits = Insights.countInTarget(values, target: target)
-        return HStack(alignment: .firstTextBaseline, spacing: 9) {
-            if hits > 0 { StatusMark(isUnder: true, size: 20).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 3 } }
+        let share = CGFloat(hits) / CGFloat(max(values.count, 1))
+        return VStack(alignment: .leading, spacing: 8) {
+            GeometryReader { g in
+                HStack(spacing: hits == 0 || hits == values.count ? 0 : 3) {
+                    if hits > 0 { Capsule().fill(Praxis.data).frame(width: hits == values.count ? nil : max((g.size.width - 3) * share, 6)) }
+                    if hits < values.count { Capsule().fill(Praxis.over) }
+                }
+            }
+            .frame(height: 6)
+            .accessibilityHidden(true)
             Text(T("report.count", hits, values.count)).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -270,7 +278,7 @@ struct ReportView: View {
     }
 }
 
-/// Eine Messung im Diagramm über 30 Tage und länger, genau so lang wie ihr Wert. Nicht im Ziel ist der ganze Strich.
+/// Eine Messung im Diagramm über 30 Tage und länger, genau so lang wie ihr Wert. Nicht im Ziel: in Himbeere.
 struct ChartPiece: Identifiable {
     let id: Int
     let date: Date
@@ -278,12 +286,20 @@ struct ChartPiece: Identifiable {
     let to: Int
     let color: Color
     let isOver: Bool
+    /// Die Stücke, die nicht im Ziel sind, in mmHg. Mindestens zwei, damit auch „genau 135“ zu sehen ist.
+    var over: [ClosedRange<Int>] = []
 
     static func pieces(_ values: [ReadingValue], target: TargetRange?) -> [ChartPiece] {
         values.enumerated().map { index, item in
-            let isOver = target.map { !$0.contains(item) } ?? false
-            return ChartPiece(id: index, date: item.date, from: item.diastolic, to: item.systolic, color: item.daypart.color(isOver: isOver),
-                              isOver: isOver)
+            var over: [ClosedRange<Int>] = []
+            if let target {
+                let check = target.check(systolic: item.systolic, diastolic: item.diastolic)
+                let half = max((item.systolic - item.diastolic) / 2, 1)
+                if check.isLowerOver { over.append(item.diastolic...item.diastolic + min(max(item.diastolic - target.diastolicBelow, 2), half)) }
+                if check.isUpperOver { over.append(item.systolic - min(max(item.systolic - target.systolicBelow, 2), half)...item.systolic) }
+            }
+            return ChartPiece(id: index, date: item.date, from: item.diastolic, to: item.systolic, color: item.daypart.color,
+                              isOver: !over.isEmpty, over: over)
         }
     }
 }
@@ -325,10 +341,7 @@ struct ComparisonSheet: View {
             SheetHead(title: T("compare.title")) { CloseButton { dismiss() } } trailing: { EmptyView() }
                 .padding(.top, 8)
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    Text(period.comparisonTitle).font(Praxis.text(22, .semibold, relativeTo: .title2)).foregroundStyle(Praxis.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
+                VStack(alignment: .leading, spacing: 32) {
                     if rows.isEmpty {
                         Text(T("compare.empty")).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
                             .fixedSize(horizontal: false, vertical: true)
@@ -349,11 +362,19 @@ struct ComparisonSheet: View {
     }
 
     private func row(_ row: Row) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            LedgerRow(label: T(row.part == .morning ? "report.avg.morning" : "report.avg.evening")) {
-                Text(Self.text(row.result) + "\u{00A0}mmHg").font(Praxis.text(17)).foregroundStyle(Praxis.ink)
+        // Die Änderung ist die Aussage und steht groß, das Bild darunter zeigt, woraus sie kommt.
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T(row.part == .morning ? "report.avg.morning" : "report.avg.evening")).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
+                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .lastTextBaseline, spacing: 10) {
+                Text(Self.text(row.result)).font(.system(size: Praxis.size(60, relativeTo: .largeTitle, max: 72), weight: .light)).kerning(-1.5)
+                    .foregroundStyle(Praxis.ink)
+                Text(verbatim: "mmHg").font(Praxis.text(17)).foregroundStyle(Praxis.mute)
             }
-            CompareFigure(comparison: row.result, part: row.part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle)
+            .lineLimit(1).minimumScaleFactor(0.5)
+            .accessibilityElement(children: .combine)
+            CompareFigure(comparison: row.result, part: row.part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, height: rows.count > 1 ? 176 : 240)
+                .padding(.top, 28)
         }
     }
 }

@@ -147,7 +147,7 @@
 "paywall.b.people" = "Várias pessoas, cada uma com o seu objetivo";
 "paywall.example" = "Exemplo, média da manhã";
 "paywall.free" = "Continua grátis: registar, todos os dias do histórico e o PDF para o médico.";
-"paywall.headline" = "O que mudou em 90 dias?";
+"paywall.headline" = "O que mudou em 90 dias?";
 "paywall.own.evening" = "A sua média da noite";
 "paywall.own.morning" = "A sua média da manhã";
 "paywall.per" = "por %@";
@@ -207,6 +207,7 @@
 "report.avg.evening" = "Média da noite";
 "report.avg.morning" = "Média da manhã";
 "report.chart.goal" = "Cada traço é uma medição em mmHg. A pontilhado: o seu objetivo, %@.";
+"report.chart.mean" = "Cada barra é uma média";
 "report.chart.span" = "Cada traço é uma medição, do valor inferior ao superior em mmHg.";
 "report.chart.title" = "Valor superior e inferior · mmHg";
 "report.col.bp" = "Tensão arterial";

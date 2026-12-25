@@ -147,7 +147,7 @@
 "paywall.b.people" = "Più persone, ognuna con il proprio obiettivo";
 "paywall.example" = "Esempio, media del mattino";
 "paywall.free" = "Resta gratis: inserimento, tutti i giorni della cronologia e il PDF per il medico.";
-"paywall.headline" = "Che cosa è cambiato in 90 giorni?";
+"paywall.headline" = "Che cosa è cambiato in 90 giorni?";
 "paywall.own.evening" = "La Sua media della sera";
 "paywall.own.morning" = "La Sua media del mattino";
 "paywall.per" = "per %@";
@@ -207,6 +207,7 @@
 "report.avg.evening" = "Media della sera";
 "report.avg.morning" = "Media del mattino";
 "report.chart.goal" = "Ogni tratto è una misurazione in mmHg. Punteggiato: il Suo obiettivo, %@.";
+"report.chart.mean" = "Ogni barra è una media";
 "report.chart.span" = "Ogni tratto è una misurazione, dalla minima alla massima in mmHg.";
 "report.chart.title" = "Massima e minima · mmHg";
 "report.col.bp" = "Pressione";
