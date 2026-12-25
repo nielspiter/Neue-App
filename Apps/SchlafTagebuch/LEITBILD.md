@@ -111,5 +111,5 @@ Fenster 10/15/20/30/45 Min; Preis iOS DE **39,99 €/Jahr** mit 7 Tagen Test (Vi
 | Partner/Ventilator verfälschen Messung (Video 5, 6) | misst nichts | Vorsprung |
 | Kein Video zeigt Export für den Arzt | Schlafprotokoll als PDF | Vorsprung bestätigt |
 | Langzeittrends hinter Abo (Frust) | 7 Tage Verlauf gratis, 30 Tage + Vergleich + PDF mit Plus | so lassen |
-| Bis zu 8 Tipps zum Ablegen des Handys | Zwei Tipps: Wecker stellen, „Gute Nacht“. Groß: „Lassen Sie Tintono offen. Sperren ist in Ordnung.“, nachts darunter laden und was beim Schließen geschieht | reicht, weil nichts gemessen wird |
+| Bis zu 8 Tipps zum Ablegen des Handys | Zwei Tipps: Wecker stellen, „Gute Nacht“. Eigene Zeile „App nicht schließen, nur sperren.“, darunter laden und Ersatzwecker | reicht, weil nichts gemessen wird |
 | Apple-Watch-Vibration (Video 5) | – | später (eigene Uhr-App nötig) |

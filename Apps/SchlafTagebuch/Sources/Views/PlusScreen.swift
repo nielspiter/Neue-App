@@ -99,10 +99,10 @@ struct PlusScreen: View {
                 scrolling
             } else {
                 ViewThatFits(in: .vertical) {
-                    still(sun: 82)
-                    still(sun: 72)
-                    still(sun: 62)
-                    still(sun: 52)
+                    still(sun: 80)
+                    still(sun: 70)
+                    still(sun: 60)
+                    still(sun: 50)
                     still(sun: 42)
                     scrolling
                 }
@@ -137,15 +137,23 @@ struct PlusScreen: View {
         .padding(.bottom, 4)
     }
 
-    /// Erst der Nutzen mit Bild, dann die Preise, ganz am Ende Wiederherstellen, Bedingungen und Datenschutz.
+    /// Rollend. Normal: erst der Nutzen mit Bild, dann die Preise. Sehr große Schrift: ein Satz Nutzen, Preise und Knopf im ersten Bild,
+    /// gleich darunter die Bedingungen des Abos, dann das Bild und die Verweise.
     private var scrolling: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 offerHead
-                picture(radius: isBig ? 78 : 50).padding(.top, 24)
-                plans.padding(.top, 24)
-                InlineAction { buyButton(showsPrice: true).padding(.top, 16) }
-                finePrint.padding(.top, isBig ? 20 : 16)
+                if isBig {
+                    plans.padding(.top, 8)
+                    buyButton(showsPrice: true).padding(.top, 12)
+                    fineText.padding(.top, 20)
+                    picture(radius: 78).padding(.top, 32)
+                    fineLinks.padding(.top, 24)
+                } else {
+                    picture(radius: 50).padding(.top, 24)
+                    plans.padding(.top, 24)
+                    finePrint.padding(.top, 16)
+                }
             }
             .padding(.horizontal, Metrics.side)
             .padding(.bottom, 20)
@@ -220,50 +228,10 @@ struct PlusScreen: View {
             }
             .padding(.top, 8)
         } else {
-            if isBig {
-                VStack(spacing: 0) {
-                    ForEach(offers) { offer in planRow(offer) }
-                }
-            } else {
-                planBar
-            }
-        }
-    }
-
-    /// Beide Preise in einer Leiste, wie überall in der App; darunter eine Zeile zum gewählten Abo.
-    private var planBar: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 0) {
-                ForEach(offers) { offer in planTab(offer) }
-            }
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
-            if let selected { detailText(selected) }
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private func planTab(_ offer: PlusOffer) -> some View {
-        let on = offer.id == selected?.id
-        return Button {
-            Haptics.tick()
-            selectedID = offer.id
-        } label: {
             VStack(spacing: 0) {
-                Text(kern(offer.titleKey)).font(Typo.text(15))
-                Text(offer.price).font(Typo.text(17, bold: on)).monospacedDigit()
+                ForEach(offers) { offer in planRow(offer) }
             }
-            .lineLimit(1).minimumScaleFactor(0.6)
-            .foregroundStyle(on ? Palette.onPick : Palette.ink)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 64)
-            .background(on ? Palette.pick : .clear, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(detail(offer) ?? "")
-        .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
     }
 
     /// Zweite Zeile eines Abos: Betrag je Monat, Gratis-Tage oder ihr Fehlen. Ohne Anspruch steht nichts von „gratis“ da.
@@ -276,25 +244,46 @@ struct PlusScreen: View {
         return offers.contains { $0.trialDays > 0 } ? T("plus.trial.none") : nil
     }
 
-    /// Sehr große Schrift: untereinander, jedes Abo mit allen Angaben.
     private func planRow(_ offer: PlusOffer) -> some View {
         let on = offer.id == selected?.id
-        let circle = StateCircle(on: on, size: 32, fill: Palette.pick, mark: Palette.onPick, ring: Palette.horizon, ringWidth: 1.7)
+        let circle = StateCircle(on: on, size: isBig ? 32 : 24, fill: Palette.pick, mark: Palette.onPick, ring: Palette.horizon, ringWidth: 1.7)
         let title = Text(kern(offer.titleKey)).font(Typo.text(17, bold: on))
         let price = Text(offer.price).font(Typo.text(17, bold: on))
         return Button {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 14) {
-                    circle
-                    title
+            Group {
+                if isBig {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 14) {
+                            circle
+                            title
+                        }
+                        price
+                        detailText(offer)
+                    }
+                    .padding(.vertical, 8)
+                } else {
+                    HStack(spacing: 14) {
+                        circle
+                        VStack(alignment: .leading, spacing: 1) {
+                            ViewThatFits(in: .horizontal) {
+                                HStack(spacing: 8) {
+                                    title.fixedSize()
+                                    Spacer(minLength: 0)
+                                    price.fixedSize()
+                                }
+                                VStack(alignment: .leading, spacing: 1) {
+                                    title
+                                    price
+                                }
+                            }
+                            detailText(offer)
+                        }
+                    }
                 }
-                price
-                detailText(offer)
             }
-            .padding(.vertical, 8)
             .multilineTextAlignment(.leading)
             .foregroundStyle(Palette.ink)
             .padding(.vertical, 8)
@@ -337,28 +326,35 @@ struct PlusScreen: View {
 
     private var finePrint: some View {
         VStack(spacing: 0) {
-            if let text = finePrintText {
-                Text(text).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                    .multilineTextAlignment(isBig ? .leading : .center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: isBig ? .leading : .center)
-            }
-            if isBig {
-                VStack(spacing: 0) {
-                    Button { Task { await restore() } } label: { ListRow(kern("paywall.restore")) }.disabled(isRestoring)
-                    Button { openURL(core.config.legal.terms) } label: { ListRow(kern("paywall.terms")) }
-                    Button { openURL(core.config.legal.privacy) } label: { ListRow(kern("paywall.privacy")) }
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 16)
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 26) { links }
-                    VStack(spacing: 0) { links }
-                }
-            }
+            fineText
+            fineLinks
         }
         .frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder private var fineText: some View {
+        if let text = finePrintText {
+            Text(text).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                .multilineTextAlignment(isBig ? .leading : .center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: isBig ? .leading : .center)
+        }
+    }
+
+    @ViewBuilder private var fineLinks: some View {
+        if isBig {
+            VStack(spacing: 0) {
+                Button { Task { await restore() } } label: { ListRow(kern("paywall.restore")) }.disabled(isRestoring)
+                Button { openURL(core.config.legal.terms) } label: { ListRow(kern("paywall.terms")) }
+                Button { openURL(core.config.legal.privacy) } label: { ListRow(kern("paywall.privacy")) }
+            }
+            .buttonStyle(.plain)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 26) { links }
+                VStack(spacing: 0) { links }
+            }
+        }
     }
 
     /// Erste Abbuchung, Verlängerung und Kündigungsfrist des gewählten Abos.

@@ -115,8 +115,8 @@
 "morning.wakeups.open" = "non indicato";
 "night.alarm.at" = "Sveglia: %@";
 "night.awake" = "Sono sveglio/a";
-"night.backup.notification" = "Se Tintono viene comunque chiuso, arriva solo una notifica: %@.";
-"night.backup.system" = "Se Tintono viene comunque chiuso, l’iPhone suona da solo: %@.";
+"night.backup.notification" = "Se l’app si chiude, arriva solo una notifica: %@.";
+"night.backup.system" = "Se l’app si chiude, ti sveglia la sveglia di riserva: %@.";
 "night.charge" = "Meglio in carica.";
 "night.end.back" = "Non sono ancora a letto, lascia la sveglia";
 "night.end.discard" = "Scarta questa notte";
@@ -125,13 +125,13 @@
 "night.end.up" = "Mi sono alzato/a";
 "night.end.up.off" = "Mi sono alzato/a, sveglia spenta";
 "night.free.detail" = "Non suonerà nulla. Al mattino tocca “Sono sveglio/a” e la notte va nel diario.";
-"night.keep" = "Lascia Tintono aperto. Puoi bloccare l’iPhone.";
+"night.keep" = "Non chiudere l’app, blocca solo l’iPhone.";
 "night.loud" = "Forte: %@, senza crescendo";
 "night.now" = "Adesso";
 "night.off" = "Spegni la sveglia";
 "night.quiet.loud" = "Piano: %@, forte: %@";
 "night.rising" = "Cresce fino all’ora della sveglia: %@.";
-"night.safety.none" = "Nessuna riserva: ti sveglia solo l’app aperta. Non chiudere Tintono.";
+"night.safety.none" = "Suona solo finché Tintono è aperto.";
 "night.set" = "Sveglia impostata";
 "night.snooze.late" = "%d minuti dopo la tua ora di sveglia";
 "night.snooze.late.one" = "1 minuto dopo la tua ora di sveglia";
@@ -192,7 +192,7 @@
 "plus.fine.monthly" = "Si rinnova ogni mese, annullabile fino a 24 ore prima della scadenza.";
 "plus.fine.yearly" = "Si rinnova ogni anno, annullabile fino a 24 ore prima della scadenza.";
 "plus.free" = "Sveglia e diario restano gratis.";
-"plus.includes" = "In più tutti i mesi nello storico e il registro del sonno in PDF, ad esempio per il medico.";
+"plus.includes" = "In più tutto lo storico e il registro in PDF.";
 "plus.permonth" = "pari a %@ al mese";
 "plus.price.month" = "%@ al mese";
 "plus.title" = "Scopri quali serate ti fanno bene.";
@@ -253,8 +253,8 @@
 "reminder.title" = "Presto a letto";
 "safety.allowed.notification" = "Notifiche consentite di riserva";
 "safety.allowed.system" = "Sveglia dell’iPhone consentita di riserva";
-"safety.none" = "Nessuna riserva: lascia Tintono aperto";
-"safety.open" = "Sveglia di riserva non ancora consentita";
+"safety.none" = "Suona solo finché Tintono è aperto.";
+"safety.open" = "Suona solo finché Tintono è aperto.";
 "safety.short.missing" = "senza riserva";
 "settings.ring.length" = "Suona al massimo %d minuti.";
 "settings.snooze.footer" = "Dopo il posticipo, il suono parte piano due minuti prima.";

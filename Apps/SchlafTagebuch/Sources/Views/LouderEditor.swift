@@ -31,7 +31,7 @@ struct LouderGeometry: Equatable {
     /// Je vier Minuten ein Bogen, höchstens fünf; ohne Vorlauf keiner.
     func arcs(window: Int) -> [Arc] {
         guard window > 0 else { return [] }
-        let count = min(5, Int((Double(window) / 4).rounded(.up)))
+        let count = SunScene.rings(window: window)
         let room = sunX - handleX(window: window) - Self.knob / 2 - 6 - Self.sun
         let widths: [CGFloat] = [11, 8.5, 6.5, 4.5, 2.5], angles: [Double] = [80, 64, 50, 37, 26]
         let thin = min(1, max(0.45, room / 104))

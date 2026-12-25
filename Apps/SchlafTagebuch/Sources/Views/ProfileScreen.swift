@@ -3,7 +3,7 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// „Ich“: oben der Schlafplan als Nachtlinie, darunter eine Liste.
+/// „Ich“: oben der Schlafplan als Nachtlinie, dann das Protokoll mit seinen Nächten als Sonnen, darunter die Einstellungen.
 /// Eigene Seite statt `CoreSettingsView`, weil dessen Datenschutz-Teil eine Foto- und KI-Übertragung beschreibt, die es hier nicht gibt.
 struct ProfileScreen: View {
     /// Wecker von hier aus stellen oder umstellen.
@@ -101,13 +101,13 @@ struct ProfileScreen: View {
                 PlanOverview(bedtime: bedtime, wake: hour * 60 + minute, need: need,
                              onBed: { path = [.need] }, onWake: { showAlarm = true })
                     .padding(.top, 18)
+                protocolBlock.padding(.top, 30)
                 VStack(spacing: 0) {
                     link(.reminder) { ListRow(T("plan.short.reminder"), reminderText) }
                     // Neue Weckzeit oder neuer Schlafbedarf: Die Erinnerung passt nicht mehr dazu.
                     ReminderOffer().padding(.bottom, 12)
                     Button { showFacts = true } label: { ListRow(T("facts.title"), level?.isWarning == true ? T("safety.short.missing") : nil) }
                     darkToggle
-                    protocolRow
                     link(.plus) { ListRow(T("paywall.headline"), core.purchases.hasAccess ? T("profile.plus.on") : nil) }
                     link(.language) {
                         ListRow(T("profile.section.language"), language.isEmpty ? T("language.system") : AppSprache.nativeName(language))
@@ -148,7 +148,7 @@ struct ProfileScreen: View {
     }
 
     /// Protokoll für den Arzttermin: mit Plus teilen, sonst zur Bezahlseite; ohne Nächte nur die Erklärung.
-    @ViewBuilder private var protocolRow: some View {
+    @ViewBuilder private var protocolBlock: some View {
         if finished.isEmpty {
             protocolLabel(T("profile.pdf.empty"), locked: false, arrow: false)
         } else if core.purchases.hasAccess, let protocolURL {
@@ -159,23 +159,23 @@ struct ProfileScreen: View {
     }
 
     private func protocolLabel(_ detail: String, locked: Bool, arrow: Bool) -> some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("profile.pdf.title")).font(Typo.text(17)).foregroundStyle(Palette.ink)
-                HStack(alignment: .firstTextBaseline, spacing: 7) {
-                    if locked { Image(systemName: "lock.fill").font(Typo.scaled(12, weight: .regular, limit: 20)).accessibilityHidden(true) }
-                    Text(detail)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    PageTitle(T("profile.pdf.title"), size: 21)
+                    HStack(alignment: .firstTextBaseline, spacing: 7) {
+                        if locked { Image(systemName: "lock.fill").font(Typo.scaled(12, weight: .regular, limit: 20)).accessibilityHidden(true) }
+                        Text(detail)
+                    }
+                    .font(Typo.text(15)).foregroundStyle(Palette.muted)
                 }
-                .font(Typo.text(15)).foregroundStyle(Palette.muted)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if arrow { RowArrow() }
             }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            if arrow { RowArrow() }
+            if !finished.isEmpty { ProtocolSuns(nights: SleepProtocol.recent(finished.map(\.facts))) }
         }
-        .padding(.vertical, 10)
-        .frame(minHeight: 62)
-        .overlay(alignment: .top) { Hairline() }
         .contentShape(Rectangle())
     }
 

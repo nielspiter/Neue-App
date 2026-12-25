@@ -115,8 +115,8 @@
 "morning.wakeups.open" = "not entered";
 "night.alarm.at" = "Alarm at %@";
 "night.awake" = "I'm awake";
-"night.backup.notification" = "If Tintono does get closed, you only get a notification at %@.";
-"night.backup.system" = "If Tintono does get closed, the iPhone rings by itself at %@.";
+"night.backup.notification" = "If the app stops, you only get a notification at %@.";
+"night.backup.system" = "If the app stops, the backup alarm wakes you at %@.";
 "night.charge" = "Best kept charging.";
 "night.end.back" = "Not in bed yet, keep the alarm on";
 "night.end.discard" = "Discard this night";
@@ -125,13 +125,13 @@
 "night.end.up" = "I got up";
 "night.end.up.off" = "I got up, alarm off";
 "night.free.detail" = "Nothing will ring. Tap “I'm awake” in the morning and the night goes into your diary.";
-"night.keep" = "Leave Tintono open. Locking is fine.";
+"night.keep" = "Don’t close the app, just lock it.";
 "night.loud" = "Loud at %@, no gentle rise";
 "night.now" = "Now";
 "night.off" = "Turn alarm off";
 "night.quiet.loud" = "Quiet from %@, loud at %@";
 "night.rising" = "Gets louder until your alarm time, %@.";
-"night.safety.none" = "No backup: only the open app will wake you. Don’t close Tintono.";
+"night.safety.none" = "It only rings while Tintono is open.";
 "night.set" = "Alarm set";
 "night.snooze.late" = "%d minutes after your alarm time";
 "night.snooze.late.one" = "1 minute after your alarm time";
@@ -192,7 +192,7 @@
 "plus.fine.monthly" = "Renews monthly, cancel up to 24 hours before it ends.";
 "plus.fine.yearly" = "Renews yearly, cancel up to 24 hours before it ends.";
 "plus.free" = "Alarm and diary stay free.";
-"plus.includes" = "Plus every month in your history and your sleep log as a PDF, for example for your doctor.";
+"plus.includes" = "Plus your full history and the sleep log as a PDF.";
 "plus.permonth" = "equals %@ per month";
 "plus.price.month" = "%@ per month";
 "plus.title" = "See which evenings are good for you.";
@@ -253,8 +253,8 @@
 "reminder.title" = "Bedtime soon";
 "safety.allowed.notification" = "Notifications allowed as backup";
 "safety.allowed.system" = "iPhone alarm allowed as backup";
-"safety.none" = "No backup: keep Tintono open";
-"safety.open" = "Backup alarm not allowed yet";
+"safety.none" = "It only rings while Tintono is open.";
+"safety.open" = "It only rings while Tintono is open.";
 "safety.short.missing" = "no backup";
 "settings.ring.length" = "It rings for %d minutes at most.";
 "settings.snooze.footer" = "After snoozing, the sound starts quietly two minutes early.";

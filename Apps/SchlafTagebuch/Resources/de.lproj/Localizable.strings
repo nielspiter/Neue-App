@@ -115,8 +115,8 @@
 "morning.wakeups.open" = "keine Angabe";
 "night.alarm.at" = "Wecker um %@";
 "night.awake" = "Ich bin wach";
-"night.backup.notification" = "Wird Tintono doch geschlossen, kommt um %@ nur eine Mitteilung.";
-"night.backup.system" = "Wird Tintono doch geschlossen, klingelt das iPhone um %@ von selbst.";
+"night.backup.notification" = "Falls die App ausgeht, kommt um %@ nur eine Mitteilung.";
+"night.backup.system" = "Falls die App ausgeht, weckt Sie der Ersatzwecker um %@.";
 "night.charge" = "Am besten laden.";
 "night.end.back" = "Noch nicht im Bett, Wecker bleibt an";
 "night.end.discard" = "Nacht verwerfen";
@@ -125,13 +125,13 @@
 "night.end.up" = "Ich bin aufgestanden";
 "night.end.up.off" = "Ich bin aufgestanden, Wecker aus";
 "night.free.detail" = "Es klingelt nichts. Tippen Sie morgens auf „Ich bin wach“, dann steht die Nacht im Tagebuch.";
-"night.keep" = "Lassen Sie Tintono offen. Sperren ist in Ordnung.";
+"night.keep" = "App nicht schließen, nur sperren.";
 "night.loud" = "Laut um %@, ohne sanften Anstieg";
 "night.now" = "Jetzt";
 "night.off" = "Wecker ausschalten";
 "night.quiet.loud" = "Leise ab %@, laut um %@";
 "night.rising" = "Wird lauter bis zu Ihrer Weckzeit %@.";
-"night.safety.none" = "Keine Sicherung: Nur die geöffnete App weckt Sie. Tintono nicht beenden.";
+"night.safety.none" = "Es klingelt nur, solange Tintono offen ist.";
 "night.set" = "Wecker gestellt";
 "night.snooze.late" = "%d Minuten nach Ihrer Weckzeit";
 "night.snooze.late.one" = "1 Minute nach Ihrer Weckzeit";
@@ -192,7 +192,7 @@
 "plus.fine.monthly" = "Verlängert sich monatlich, kündbar bis 24 Stunden vor Ablauf.";
 "plus.fine.yearly" = "Verlängert sich jährlich, kündbar bis 24 Stunden vor Ablauf.";
 "plus.free" = "Wecker und Tagebuch bleiben gratis.";
-"plus.includes" = "Dazu alle Monate im Verlauf und Ihr Schlafprotokoll als PDF, etwa für die Arztpraxis.";
+"plus.includes" = "Dazu der ganze Verlauf und das Protokoll als PDF.";
 "plus.permonth" = "entspricht %@ im Monat";
 "plus.price.month" = "%@ im Monat";
 "plus.title" = "Sehen Sie, welche Abende Ihnen guttun.";
@@ -253,8 +253,8 @@
 "reminder.title" = "Bald Schlafenszeit";
 "safety.allowed.notification" = "Mitteilungen als Sicherung erlaubt";
 "safety.allowed.system" = "Wecker des iPhones als Sicherung erlaubt";
-"safety.none" = "Keine Sicherung: Tintono offen lassen";
-"safety.open" = "Sicherung noch nicht erlaubt";
+"safety.none" = "Es klingelt nur, solange Tintono offen ist.";
+"safety.open" = "Es klingelt nur, solange Tintono offen ist.";
 "safety.short.missing" = "ohne Sicherung";
 "settings.ring.length" = "Er klingelt höchstens %d Minuten.";
 "settings.snooze.footer" = "Nach dem Schlummern beginnt der Ton zwei Minuten früher leise.";

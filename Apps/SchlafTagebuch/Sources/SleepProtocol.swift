@@ -6,8 +6,11 @@ import PhotoCore
 enum SleepProtocol {
     static let nightsCount = 14
 
+    /// Die Nächte im Protokoll, älteste zuerst.
+    static func recent(_ nights: [NightFacts]) -> [NightFacts] { Array(nights.sorted { $0.bedtime < $1.bedtime }.suffix(nightsCount)) }
+
     static func rows(_ nights: [NightFacts], calendar: Calendar = .current) -> [[String]] {
-        nights.sorted { $0.bedtime < $1.bedtime }.suffix(nightsCount).map { night in
+        recent(nights).map { night in
             let day = (night.wakeTime ?? night.bedtime).local(.dateTime.weekday(.abbreviated).day().month(.twoDigits))
             let bed = night.bedtime.local(date: .omitted, time: .shortened)
             let wake = night.wakeTime?.local(date: .omitted, time: .shortened) ?? "–"
@@ -22,7 +25,7 @@ enum SleepProtocol {
     }
 
     static func pdf(_ nights: [NightFacts], now: Date = .now) -> Data {
-        let recent = Array(nights.sorted { $0.bedtime < $1.bedtime }.suffix(nightsCount))
+        let recent = Self.recent(nights)
         var blocks: [ReportBlock] = []
         var summary: [(String, String)] = [(T("pdf.nights"), "\(recent.count)")]
         if let inBed = SleepMath.averageInBed(recent) { summary.append((T("pdf.avgInBed"), SleepMath.durationText(inBed))) }

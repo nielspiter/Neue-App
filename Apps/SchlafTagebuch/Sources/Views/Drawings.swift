@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 // Ein Zeichen in der ganzen App: eine Sonne auf einem Horizont. Abends sinkt sie bei „Gute Nacht“, morgens steigt sie mit dem Ton, danach
-// zeigt ihre Höhe das Gefühl. Ringe = der Ton klingt. Voller Punkt = ins Bett.
+// zeigt ihre Höhe das Gefühl. Ringe = der Ton: grau noch nicht gestellt, Bernstein gestellt oder klingend. Voller Punkt = ins Bett.
 
 /// Sonne über dem Horizont: ein Kreis, unten waagrecht abgeschnitten. `visible` = sichtbarer Anteil der Höhe, 0…1.
 struct SunShape: Shape {
@@ -94,17 +94,42 @@ struct SunWord: View {
 
 /// Ein Tonring um die Sonne; `lift` = Höhe ihrer Mitte über dem unteren Rand.
 struct ToneRing: Shape {
-    let radius: CGFloat
+    var radius: CGFloat
     var lift: CGFloat
 
-    var animatableData: CGFloat {
-        get { lift }
-        set { lift = newValue }
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(radius, lift) }
+        set {
+            radius = newValue.first
+            lift = newValue.second
+        }
     }
 
     func path(in rect: CGRect) -> Path {
         let center = CGPoint(x: rect.midX, y: rect.maxY - lift)
         return Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
+    }
+}
+
+/// Die Tonringe um eine Sonne; der untere Rand der Fläche ist der Horizont.
+struct ToneRings: View {
+    /// Klingende Ringe, 0…5; die übrigen sind unsichtbar, damit sie weich dazukommen.
+    let count: Int
+    let radius: CGFloat
+    let lift: CGFloat
+    let scale: CGFloat
+    var color: Color = Palette.accent
+
+    var body: some View {
+        ZStack {
+            ForEach(0..<SunScene.ringSteps.count, id: \.self) { index in
+                let step = SunScene.ringSteps[index]
+                ToneRing(radius: radius + step.gap * scale, lift: lift)
+                    .stroke(color, lineWidth: step.width * scale)
+                    .opacity(index < count ? 1 : 0)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -115,6 +140,9 @@ struct SunScene: View {
     let radius: CGFloat
     /// Zahl der klingenden Ringe, 0…5.
     var rings = 0
+    /// Größe der Ringe gegenüber Radius 84; `nil` = nach der Sonne.
+    var ringScale: CGFloat?
+    var ringColor: Color = Palette.accent
     /// Schein hinter der Sonne, 0…1 (nur auf Schwarz).
     var glow = 0.0
     var top: Color?
@@ -128,25 +156,21 @@ struct SunScene: View {
     /// Klingende Ringe: je lauter, desto mehr, beim ersten leisen Ton schon einer.
     static func rings(share: Double) -> Int { min(5, max(1, Int((5 * share).rounded(.up)))) }
 
+    /// Ringe eines gestellten Weckers: je vier Minuten sanfter Anstieg einer, ohne Anstieg keiner.
+    static func rings(window: Int) -> Int { window > 0 ? min(5, Int((Double(window) / 4).rounded(.up))) : 0 }
+
     /// Sichtbarer Anteil beim Klingeln; beim ersten leisen Ton schon ein schmaler Rand.
     static func risen(share: Double) -> Double { min(1, max(0.12, share)) }
 
     var body: some View {
         let lift = 2 * radius * CGFloat(visible) - radius
-        let scale = min(1, radius / 74)
+        let scale = ringScale ?? min(1, radius / 74)
         // Alles als Überlagerung: Die Fläche bleibt genau so groß wie gewünscht, auch wenn Sonne oder Schein größer sind.
         Color.clear
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .overlay(alignment: .bottom) { if glow > 0 { shine } }
-            .overlay {
-                ForEach(0..<Self.ringSteps.count, id: \.self) { index in
-                    let step = Self.ringSteps[index]
-                    ToneRing(radius: radius + step.gap * scale, lift: lift)
-                        .stroke(Palette.accent, lineWidth: step.width * scale)
-                        .opacity(index < rings ? 1 : 0)
-                }
-            }
+            .overlay { ToneRings(count: rings, radius: radius, lift: lift, scale: scale, color: ringColor) }
             .overlay(alignment: .bottom) { SunDisc(visible: visible, radius: radius, top: top, isSoft: isSoft) }
             .clipped()
         .overlay(alignment: .bottom) { Rectangle().fill(line).frame(height: 2) }
@@ -267,14 +291,10 @@ struct SunItem: Identifiable, Equatable {
     /// Tag des Aufstehens.
     let day: Date
     var isPale = false
-    /// Nach Mitternacht im Bett: ein Punkt unter dem Datum.
-    var isLate = false
-    /// Tag ohne Eintrag: nur Horizont und Datum.
-    var isMissing = false
 }
 
 /// Sonnen mehrerer Nächte auf Horizonten von Rand zu Rand. Wenige Nächte stehen groß mit Wort und Uhrzeit, ein ganzer Monat klein mit
-/// Datum. Punkt unter dem Datum = nach Mitternacht im Bett. Zehn in einer Reihe: Sieben sähen aus wie eine Kalenderwoche und wären keine.
+/// Datum. Zehn in einer Reihe: Sieben sähen aus wie eine Kalenderwoche und wären keine.
 struct SunRows: View {
     let items: [SunItem]
     /// 30 Tage.
@@ -317,11 +337,9 @@ struct SunRows: View {
         // Alle Tage gleich groß; der Monat steht nur beim ersten Tag klein darunter.
         VStack(spacing: 0) {
             Text(item.day.local(.dateTime.day(.defaultDigits))).font(Typo.scaled(14, weight: .regular, limit: 30)).monospacedDigit()
-            // Der Platz bleibt auch ohne Punkt frei, damit die Monate auf einer Höhe stehen.
-            Circle().fill(Palette.ink).frame(width: 6, height: 6).opacity(item.isLate ? 1 : 0).padding(.vertical, 2)
-            if withMonth { Text(item.day.local(.dateTime.month(.abbreviated))).font(Typo.scaled(12, weight: .regular, limit: 24)).foregroundStyle(Palette.muted) }
+            if withMonth { Text(item.day.local(.dateTime.month(.abbreviated))).font(Typo.scaled(12, weight: .regular, limit: 24)) }
         }
-            .foregroundStyle(item.isMissing ? Palette.muted : Palette.ink)
+            .foregroundStyle(Palette.muted)
             .lineLimit(1).minimumScaleFactor(0.7)
             .accessibilityHidden(true)
     }
@@ -332,7 +350,6 @@ struct SunRows: View {
                 ForEach(items) { item in
                     SunMark(average: item.feeling, radius: radius, tint: isExample || item.isPale ? Palette.quiet : nil, horizon: nil, width: radius * 2)
                         .accessibilityLabel(item.label + ", " + item.day.local(.dateTime.day().month(.wide)) + ", " + item.spoken)
-                        .accessibilityHidden(item.isMissing)
                         .frame(maxWidth: .infinity)
                 }
                 gaps(items.count)
@@ -407,6 +424,78 @@ struct ExampleNights: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
         }
+    }
+}
+
+/// Die Höhen der Sonne, einmal gezeichnet statt erklärt. Bei sehr großer Schrift untereinander.
+struct SunLegend: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(Array(Feeling.range), id: \.self) { value in
+                        HStack(spacing: 18) {
+                            SunMark(value, radius: 20)
+                            Text(Feeling.title(value)).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            } else {
+                VStack(spacing: 6) {
+                    HStack(alignment: .bottom, spacing: 0) {
+                        ForEach(Array(Feeling.range), id: \.self) { value in
+                            SunMark(value, radius: 13, horizon: nil, width: 26).frame(maxWidth: .infinity)
+                        }
+                    }
+                    .overlay(alignment: .bottom) { Capsule().fill(Palette.horizon).frame(height: 1.5) }
+                    HStack(alignment: .top, spacing: 0) {
+                        ForEach(Array(Feeling.range), id: \.self) { value in
+                            Text(Feeling.title(value)).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                }
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+}
+
+/// „Ich“: die Nächte, die im Protokoll stehen, als Sonnen auf einer Linie. Man sieht, was man teilt, bevor man es öffnet.
+struct ProtocolSuns: View {
+    let nights: [NightFacts]
+    private static let radius: CGFloat = 10.5
+
+    private func day(_ night: NightFacts) -> String { (night.wakeTime ?? night.bedtime).local(.dateTime.day().month(.abbreviated)) }
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack(alignment: .bottom, spacing: 0) {
+                ForEach(nights, id: \.bedtime) { night in
+                    SunMark(night.feeling, radius: Self.radius, horizon: nil, width: Self.radius * 2).frame(maxWidth: .infinity)
+                }
+                // Gleiche Plätze, auch wenn es noch keine 14 Nächte sind.
+                ForEach(0..<max(0, SleepProtocol.nightsCount - nights.count), id: \.self) { _ in
+                    Color.clear.frame(height: 1).frame(maxWidth: .infinity)
+                }
+            }
+            .frame(minHeight: Self.radius * 2.4, alignment: .bottom)
+            .overlay(alignment: .bottom) { Capsule().fill(Palette.skyline).frame(height: 2).offset(y: 0.5) }
+            HStack {
+                if let first = nights.first { Text(day(first)) }
+                Spacer(minLength: 8)
+                if nights.count > 1, let last = nights.last { Text(day(last)) }
+            }
+            .font(Typo.scaled(13, weight: .regular, limit: 22)).foregroundStyle(Palette.muted)
+            .lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
     }
 }
 

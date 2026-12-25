@@ -2,9 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite „Nacht“ mit zwei Zuständen und einer Sonne als Knopf. Nicht gestellt: Uhrzeit grau, die Sonne stellt den Wecker.
-/// Gestellt: Uhrzeit kräftig, Haken, der eine wichtige Satz, und dieselbe Sonne steht nur noch halb über dem Horizont und heißt
-/// „Gute Nacht“. Erst dieser Tipp beginnt die Nacht.
+/// Startseite „Nacht“ mit zwei Zuständen und einer Sonne als Knopf. Nicht gestellt: Uhrzeit und Tonringe grau, die Sonne stellt den
+/// Wecker. Gestellt: Uhrzeit kräftig, Haken, Ringe in Bernstein, und dieselbe Sonne heißt „Gute Nacht“. Erst dieser Tipp beginnt die Nacht.
 struct NightHomeView: View {
     /// Wecker stellen oder die gestellte Zeit ändern (nach dem Speichern der Einstellungen).
     let onAlarm: () -> Void
@@ -17,6 +16,7 @@ struct NightHomeView: View {
     @Query(sort: \Night.bedtime, order: .reverse) private var nights: [Night]
     @AppStorage(AlarmSettings.hourKey) private var hour = 7
     @AppStorage(AlarmSettings.minuteKey) private var minute = 0
+    @AppStorage(AlarmSettings.windowKey) private var window = 20
     @AppStorage(AlarmSettings.eveningKey) private var evening = ""
     @Environment(AlarmEngine.self) private var engine
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -27,10 +27,8 @@ struct NightHomeView: View {
     @State private var showFacts = false
     @State private var confirmOff = false
 
-    /// So viel der Sonne steht über dem Horizont, solange nichts gestellt ist.
+    /// So viel der Sonne steht über dem Horizont.
     static let sunVisible = 0.88
-    /// Gestellt: Sie ist schon halb untergegangen. So sind beide Zustände auf einen Blick verschieden.
-    static let sunSet = 0.55
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
     private var isSet: Bool { engine.isSet }
@@ -100,7 +98,7 @@ struct NightHomeView: View {
 
     private func regular(size: CGSize) -> some View {
         let below = Metrics.belowHorizon - Metrics.tabBar
-        let radius = Metrics.sunRadius(width: size.width, above: size.height - below)
+        let radius = Metrics.homeSunRadius(width: size.width, above: size.height - below)
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 alarmBlock
@@ -109,26 +107,28 @@ struct NightHomeView: View {
             .padding(.horizontal, Metrics.side)
             Spacer(minLength: 14)
             sun(radius: radius)
-            pills
+            ways
                 .padding(.horizontal, Metrics.side)
-                .padding(.top, 24)
+                .padding(.top, 14)
                 .frame(minHeight: below, alignment: .top)
         }
         .padding(.top, 4)
         .frame(minHeight: size.height, alignment: .top)
     }
 
-    /// Sehr große Schrift: dieselbe Reihenfolge, die Seite rollt, Nebenwege stehen als Liste.
+    /// Sehr große Schrift: Die Seite rollt, Nebenwege stehen als Liste. Gestellt sind die Zeilen kleiner und die Zeiten stehen unter der
+    /// Sonne: „Gute Nacht“ gehört ins erste Bild.
     private func big(width: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 alarmBlock
-                state.padding(.top, 16)
+                state.padding(.top, isSet ? 12 : 16)
             }
             .padding(.horizontal, Metrics.side)
-            sun(radius: min(150, (width - 28) / 2)).padding(.top, 24)
-            VStack(spacing: 0) {
-                Button { showAlarm = true } label: { bigRow(T("home.alarm.change"), line: false) }
+            sun(radius: min(isSet ? 140 : 150, (width - 28) / 2)).padding(.top, isSet ? 16 : 24)
+            VStack(alignment: .leading, spacing: 0) {
+                if isSet { times.padding(.bottom, 16) }
+                Button { showAlarm = true } label: { bigRow(T("home.alarm.change"), line: isSet) }
                 Button(action: openEvening) { bigRow(eveningLabel) }
                 Button(action: secondary) { bigRow(secondaryLabel) }
             }
@@ -164,7 +164,7 @@ struct NightHomeView: View {
                 TimelineView(.everyMinute) { timeline in
                     HStack(alignment: .center, spacing: 12) {
                         Text(day(now: ShotClock.now(timeline.date)))
-                            .font(Typo.scaled(21, weight: .semibold, limit: 53)).foregroundStyle(Palette.ink)
+                            .font(Typo.scaled(21, weight: .semibold, limit: isSet ? 36 : 53)).foregroundStyle(Palette.ink)
                             .multilineTextAlignment(.leading)
                             .minimumScaleFactor(0.6)
                             .fixedSize(horizontal: false, vertical: true)
@@ -188,25 +188,41 @@ struct NightHomeView: View {
     }
 
     @ViewBuilder private var state: some View {
-        if isSet, let alarm = engine.currentAlarm {
+        if isSet {
             VStack(alignment: .leading, spacing: 0) {
-                SetStatus(times: NightScreen.times(alarm: alarm, window: engine.currentWindow), circle: isBig ? 44 : 32, limit: 53)
+                HStack(spacing: 12) {
+                    StateCircle(on: true, size: isBig ? 40 : 32)
+                    stateText(T("night.set"), limit: 36).lineLimit(isBig ? 1 : nil)
+                }
+                if !isBig { times.padding(.top, 6) }
+                // Davon hängt das Wecken ab: ein Satz, kräftig, aber eine Stufe unter „Wecker gestellt“.
+                Text(T("night.keep")).font(Typo.scaled(18, weight: .semibold, limit: 28)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
                 if !AlarmWarnings.texts(engine).isEmpty {
                     AlarmWarnings(ink: Palette.ink, mark: Palette.accent).padding(.top, 12)
                 }
             }
-            .fixedSize(horizontal: false, vertical: true)
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 // Ohne Kreis davor: Er sähe aus wie ein Kästchen zum Antippen. Den Haken gibt es erst, wenn er gestellt ist.
-                stateText(T("home.unset"))
-                SafetyLine().padding(.top, 8)
+                stateText(T("home.unset"), limit: 53)
+                SafetyLine().padding(.top, 4)
             }
         }
     }
 
-    private func stateText(_ text: String) -> some View {
-        Text(text).font(Typo.scaled(28, weight: .semibold, limit: 53)).foregroundStyle(Palette.ink)
+    /// „Leise ab 6:40, laut um 7:00“.
+    @ViewBuilder private var times: some View {
+        if let alarm = engine.currentAlarm {
+            Text(NightScreen.times(alarm: alarm, window: engine.currentWindow))
+                .font(Typo.scaled(17, weight: .regular, limit: 34)).monospacedDigit().foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func stateText(_ text: String, limit: CGFloat) -> some View {
+        Text(text).font(Typo.scaled(28, weight: .semibold, limit: limit)).foregroundStyle(Palette.ink)
             .minimumScaleFactor(0.6)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
@@ -218,9 +234,10 @@ struct NightHomeView: View {
     /// Die Sonne ist der Knopf. Nur ihre sichtbare Fläche ist antippbar. Direkt nach dem Stellen nimmt sie kurz keinen Tipp an
     /// (`NightStart.tapLock`), sonst begänne ein Doppeltipp die Nacht.
     private func sun(radius: CGFloat) -> some View {
-        let visible = isBig ? (isSet ? 0.6 : 0.8) : (isSet ? Self.sunSet : Self.sunVisible)
+        let visible = isBig ? 0.8 : Self.sunVisible
         let shown = 2 * radius * CGFloat(visible)
         return ZStack(alignment: .bottom) {
+            if !isBig { rings(radius: radius, lift: shown - radius) }
             Button(action: tapSun) {
                 SunDisc(visible: visible, radius: radius, isSoft: colorScheme == .dark)
                     .overlay(alignment: .bottom) { sunText(radius: radius).frame(height: shown) }
@@ -237,16 +254,28 @@ struct NightHomeView: View {
         .frame(maxWidth: .infinity)
     }
 
+    /// Der Ton, der kommt: je vier Minuten sanfter Anstieg ein Ring, wie auf der Weckzeit-Seite. Grau, solange nichts gestellt ist.
+    private func rings(radius: CGFloat, lift: CGFloat) -> some View {
+        let on = colorScheme == .dark ? Palette.softMiddle : Palette.accent
+        return ToneRings(count: SunScene.rings(window: isSet ? engine.currentWindow : window), radius: radius, lift: lift,
+                         scale: Metrics.homeRingScale(radius: radius), color: isSet ? on : Palette.ringIdle)
+            .frame(maxWidth: .infinity)
+            .frame(height: Metrics.homeSceneHeight(radius: radius))
+            .clipped()
+            .allowsHitTesting(false)
+    }
+
+    /// Ein einzelnes langes Wort („Welterusten“) wird kleiner statt getrennt, mehrere brechen um.
+    static func sunLines(_ text: String) -> Int { text.contains(" ") ? 2 : 1 }
+
     private func sunText(radius: CGFloat) -> some View {
         VStack(spacing: 4) {
-            Text(sunTitle).font(Typo.scaled(32, weight: .semibold, limit: 53)).lineLimit(isBig ? 2 : 1)
-            if isSet, !isBig { Text(T("home.sun.night")).font(Typo.scaled(18, weight: .regular, limit: 30)).lineLimit(2) }
+            Text(sunTitle).font(Typo.scaled(32, weight: .semibold, limit: isBig ? 53 : 38)).lineLimit(Self.sunLines(sunTitle))
+            if isSet, !isBig { Text(T("home.sun.night")).font(Typo.scaled(17, weight: .regular, limit: 22)).lineLimit(2) }
         }
         .minimumScaleFactor(0.5)
         .multilineTextAlignment(.center)
         .foregroundStyle(Palette.onAccent)
-        // Die halbe Sonne ist unten am breitesten.
-        .padding(.top, isSet ? 14 : 0)
         .frame(maxWidth: radius * 1.6)
     }
 
@@ -256,18 +285,24 @@ struct NightHomeView: View {
 
     private var secondaryLabel: String { isSet ? T("night.off") : T("home.free") }
 
-    /// Zwei ruhige Nebenwege nebeneinander, so breit wie ihr Text plus gleichem Rest; passen die Wörter nicht, untereinander.
-    private var pills: some View {
+    /// Zwei ruhige Nebenwege unter dem Horizont, links und rechts; passen die Wörter nicht, untereinander.
+    private var ways: some View {
         ViewThatFits(in: .horizontal) {
-            SharedWidth(spacing: 8) { pillButtons }
-            VStack(spacing: 6) { pillButtons }
+            HStack(spacing: 0) {
+                eveningWay
+                Spacer(minLength: 16)
+                secondaryWay
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                eveningWay
+                secondaryWay
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ViewBuilder private var pillButtons: some View {
-        Button(action: openEvening) { PillLabel(text: eveningLabel, wide: true) }.buttonStyle(.plain)
-        Button(action: secondary) { PillLabel(text: secondaryLabel, wide: true) }.buttonStyle(.plain)
-    }
+    private var eveningWay: some View { Button(action: openEvening) { WayLabel(text: eveningLabel) }.buttonStyle(.plain) }
+    private var secondaryWay: some View { Button(action: secondary) { WayLabel(text: secondaryLabel) }.buttonStyle(.plain) }
 
     /// Fehlt noch das Gefühl der letzten Nacht, geht das vor.
     private func openEvening() {
@@ -277,75 +312,6 @@ struct NightHomeView: View {
     /// Gestellt: ausschalten, mit Rückfrage. Sonst eine Nacht ohne Wecker.
     private func secondary() {
         if isSet { confirmOff = true } else { onFree() }
-    }
-}
-
-/// Gestellt: Haken, dann groß, was man tun muss, damit es klingelt, darunter wann. Auf Startseite und Nachtbildschirm gleich.
-/// Der Satz verspricht nur, was stimmt: Die geöffnete App weckt auch bei gesperrtem iPhone, die geschlossene nicht.
-struct SetStatus: View {
-    let times: String
-    var circle: CGFloat = 32
-    /// Größte Schrift der beiden großen Zeilen.
-    let limit: CGFloat
-    var ink: Color = Palette.ink
-    var fill: Color = Palette.accent
-    /// Für VoiceOver statt „Wecker gestellt“ allein.
-    var spoken: String?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // Bei sehr großer Schrift bricht die Zeile um: Der Haken gehört dann zur ersten Zeile.
-            HStack(alignment: circle > 40 ? .top : .center, spacing: 12) {
-                StateCircle(on: true, size: circle, fill: fill).padding(.top, circle > 40 ? 9 : 0)
-                large(T("night.set"))
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(spoken ?? T("night.set"))
-            .accessibilityAddTraits(.isHeader)
-            large(T("night.keep")).padding(.top, 4)
-            Text(times).font(Typo.scaled(18, weight: .regular, limit: limit)).monospacedDigit()
-                .minimumScaleFactor(0.6)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
-        }
-        .foregroundStyle(ink)
-    }
-
-    private func large(_ text: String) -> some View {
-        Text(text).font(Typo.scaled(28, weight: .semibold, limit: limit))
-            .minimumScaleFactor(0.6)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-}
-
-/// Nebeneinander, jedes Teil so breit wie sein Inhalt, der Rest gleichmäßig verteilt.
-struct SharedWidth: Layout {
-    var spacing: CGFloat = 8
-
-    private func measured(_ subviews: Subviews) -> [CGSize] { subviews.map { $0.sizeThatFits(.unspecified) } }
-
-    private func natural(_ sizes: [CGSize]) -> CGFloat {
-        sizes.map(\.width).reduce(0, +) + spacing * CGFloat(max(0, sizes.count - 1))
-    }
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let sizes = measured(subviews)
-        let needed = natural(sizes)
-        var width = needed
-        if let offered = proposal.width, offered.isFinite { width = max(needed, offered) }
-        return CGSize(width: width, height: sizes.map(\.height).max() ?? 0)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let sizes = measured(subviews)
-        guard !sizes.isEmpty else { return }
-        let extra = max(0, bounds.width - natural(sizes)) / CGFloat(sizes.count)
-        var x = bounds.minX
-        for index in sizes.indices {
-            let width = sizes[index].width + extra
-            subviews[index].place(at: CGPoint(x: x, y: bounds.minY), anchor: .topLeading, proposal: ProposedViewSize(width: width, height: bounds.height))
-            x += width + spacing
-        }
     }
 }
 
@@ -388,8 +354,8 @@ struct SunButtonStyle: ButtonStyle {
     }
 }
 
-/// Eine Zeile, nur wenn die Sicherung fehlt (sie hilft, falls iOS die App nachts beendet). Ist sie erlaubt, steht hier nichts.
-/// Ohne Uhrzeit, denn gestellt ist noch nichts. Tippen fragt nach der Erlaubnis oder erklärt.
+/// Nur wenn die Sicherung fehlt (sie hilft, falls iOS die App nachts beendet): was das heißt, darunter der Weg, sie zu erlauben.
+/// Ist sie erlaubt, steht hier nichts. Ohne Uhrzeit, denn gestellt ist noch nichts.
 struct SafetyLine: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var level: SafetyLevel?
@@ -405,20 +371,18 @@ struct SafetyLine: View {
 
     private func warning(_ level: SafetyLevel) -> some View {
         Button(action: tap) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: level.symbol).foregroundStyle(Palette.ink)
-                Text(level.line)
-                    .foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.leading)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(level.line).font(Typo.text(17, bold: true))
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 4)
-                RowArrow()
+                HStack(spacing: 7) {
+                    Text(T("facts.allow")).font(Typo.text(17))
+                    RowArrow()
+                }
             }
-            .font(Typo.text(17))
-            .padding(.vertical, 12)
-            .frame(minHeight: 54)
+            .foregroundStyle(Palette.ink)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
             .contentShape(Rectangle())
-            .overlay(alignment: .top) { Hairline() }
         }
         .buttonStyle(.plain)
     }
@@ -448,14 +412,6 @@ enum SafetyLevel: Equatable {
     case missing
 
     var isWarning: Bool { self == .open || self == .missing }
-
-    var symbol: String {
-        switch self {
-        case .system: return "alarm"
-        case .notification: return "bell"
-        case .open, .missing: return "exclamationmark.triangle"
-        }
-    }
 
     /// Solange nichts gestellt ist: nur die Erlaubnis, nie eine Uhrzeit.
     var line: String {

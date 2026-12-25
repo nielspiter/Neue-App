@@ -363,27 +363,42 @@ final class StellenTests: XCTestCase {
         XCTAssertTrue(SunRows.namesMonth([]).isEmpty)
     }
 
-    func testThirtyDaysRunThroughWithoutJumpingDates() {
-        func day(_ value: Int, _ hour: Int, _ minute: Int = 0) -> Date {
-            calendar.date(from: DateComponents(year: 2026, month: 11, day: value, hour: hour, minute: minute))!
+    func testRingsOnTheHomeSunCountTheGentleRise() {
+        XCTAssertEqual([0, 1, 4, 5, 12, 20, 40].map { SunScene.rings(window: $0) }, [0, 1, 1, 2, 3, 5, 5], "Je vier Minuten ein Ring")
+        for window in [0, 5, 20, 40] {
+            XCTAssertEqual(LouderGeometry(width: 353).arcs(window: window).count, SunScene.rings(window: window), "Wie auf der Weckzeit-Seite")
         }
-        func night(_ bed: Date, _ wake: Date, _ feeling: Int) -> NightFacts { NightFacts(bedtime: bed, wakeTime: wake, feeling: feeling) }
-        // 28. spät, 29. fehlt, 30. früh, 1. Dezember spät; absichtlich ungeordnet.
-        let nights = [night(day(31, 0, 40), day(31, 8), 2), night(day(28, 0, 20), day(28, 7), 3), night(day(29, 23, 10), day(30, 7), 4)]
-        let items = SunGroup.days(nights, calendar: calendar)
-        XCTAssertEqual(items.map { calendar.component(.day, from: $0.day) }, [28, 29, 30, 1], "Jeder Tag genau einmal, der Reihe nach")
-        XCTAssertEqual(items.map(\.isMissing), [false, true, false, false])
-        XCTAssertEqual(items.map(\.isLate), [true, false, false, true], "Punkt = nach Mitternacht im Bett")
-        XCTAssertEqual(items.map(\.feeling), [3, 0, 4, 2])
-        XCTAssertEqual(Set(items.map(\.id)).count, 4)
-        XCTAssertTrue(SunGroup.days([], calendar: calendar).isEmpty)
+        // Der äußerste Ring bleibt auf dem Bildschirm, das Bild lässt der Schrift darüber Platz.
+        let screens: [(width: CGFloat, above: CGFloat)] = [(393, 597), (375, 485), (430, 690)]
+        for (width, above) in screens {
+            let radius = Metrics.homeSunRadius(width: width, above: above)
+            let outer = radius + (107.5 + 1.25) * Metrics.homeRingScale(radius: radius)
+            XCTAssertLessThan(outer, width / 2)
+            XCTAssertLessThan(radius * CGFloat(2 * NightHomeView.sunVisible - 1) + outer, Metrics.homeSceneHeight(radius: radius))
+            XCTAssertGreaterThan(above - Metrics.homeSceneHeight(radius: radius), 280)
+        }
+    }
+
+    func testLongWordsOnTheSunShrinkInsteadOfBreaking() {
+        XCTAssertEqual(NightHomeView.sunLines("Welterusten"), 1)
+        XCTAssertEqual(NightHomeView.sunLines("Gute Nacht"), 2)
+    }
+
+    func testProtocolPictureShowsTheNightsOfThePDF() {
+        let nights = (1...20).map { day -> NightFacts in
+            let bed = calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: 23))!
+            return NightFacts(bedtime: bed, wakeTime: bed.addingTimeInterval(8 * 3600), feeling: 3)
+        }
+        let recent = SleepProtocol.recent(nights.reversed())
+        XCTAssertEqual(recent.count, SleepProtocol.nightsCount)
+        XCTAssertEqual(recent.first?.bedtime, nights[6].bedtime)
+        XCTAssertEqual(recent.count, SleepProtocol.rows(nights).count)
     }
 
     func testNeedLineGrowsWithTheNight() {
         let dots = IntroView.needs.map { NeedLine.dotX(need: $0, width: 353) }
         XCTAssertEqual(dots, dots.sorted(by: >), "Mehr Schlaf: Der Punkt rückt nach links")
         XCTAssertEqual(try XCTUnwrap(dots.last), 7, accuracy: 0.01, "Die längste Nacht beginnt am Rand")
-        XCTAssertGreaterThan(NightHomeView.sunVisible - NightHomeView.sunSet, 0.3, "Gestellt sieht anders aus")
     }
 
     func testPlusLeadsWithAClearComparison() {

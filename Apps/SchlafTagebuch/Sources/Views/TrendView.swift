@@ -3,9 +3,9 @@ import SwiftData
 import Combine
 import PhotoCore
 
-/// Verlauf: ein Satz aus den eigenen Einträgen, darunter als Beleg die Sonnen der Nächte (sieben Tage getrennt nach vor und nach
-/// Mitternacht, 30 Tage in Kalenderfolge mit einem Punkt an späten Tagen), dann Mittelwerte und der
-/// Vergleich der Abende. Mit Plus steht über 30 Tagen und allen Monaten zuerst der Vergleich, den die Bezahlseite verspricht.
+/// Verlauf: ein Satz aus den eigenen Einträgen, darunter als Beleg die Sonnen der Nächte, getrennt nach vor und nach Mitternacht, dann
+/// Mittelwerte und der Vergleich der Abende. Mit Plus steht über 30 Tagen und allen Monaten zuerst der Vergleich, den die Bezahlseite
+/// verspricht.
 struct TrendView: View {
     var onNight: () -> Void = {}
 
@@ -132,8 +132,10 @@ struct TrendView: View {
         VStack(alignment: .leading, spacing: 0) {
             if let lead { leading(lead).padding(.bottom, 34) }
             PageTitle(Self.broken(statement.text), size: lead == nil ? 28 : 21)
-            footnote(T("diary.legend")).padding(.top, 6)
-            suns(facts).padding(.top, 20)
+            // Bei 30 Tagen steht unter den Sonnen kein Wort: Dort erklärt die gezeichnete Legende die Höhe.
+            if range != .month { footnote(T("diary.legend")).padding(.top, 6) }
+            suns(facts).padding(.top, range == .month ? 24 : 20)
+            if range == .month { SunLegend().padding(.top, 28) }
             if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, range == .month ? 12 : 20) }
             values(facts).padding(.top, 18)
             comparison(without: lead?.note)
@@ -160,57 +162,32 @@ struct TrendView: View {
         }
     }
 
-    /// Der Beleg zum Satz. Sieben Tage: Nächte vor und nach Mitternacht in eigenen Reihen, die bessere Gruppe oben. 30 Tage: jeder Tag
-    /// in Kalenderfolge, damit man ihn findet; ein Punkt heißt nach Mitternacht im Bett.
+    /// Der Beleg zum Satz: Nächte vor und nach Mitternacht in eigenen Reihen, die bessere Gruppe oben. Ohne Unterschied eine Gruppe.
     @ViewBuilder private func suns(_ facts: [NightFacts], paleBefore: Date? = nil) -> some View {
-        switch range {
-        case .all:
+        if range == .all {
             SunRows(items: Self.monthItems(facts, paleBefore: paleBefore))
-        case .month:
-            VStack(alignment: .leading, spacing: 16) {
-                SunRows(items: SunGroup.days(facts, paleBefore: paleBefore), isDense: true)
-                lateKey(facts)
-            }
-        case .week:
+        } else {
+            let isDense = range == .month
             VStack(alignment: .leading, spacing: 32) {
                 ForEach(SunGroup.make(facts, paleBefore: paleBefore)) { group in
-                    VStack(alignment: .leading, spacing: 10) {
-                        if let title = group.title { groupTitle(title) }
-                        SunRows(items: group.items)
+                    VStack(alignment: .leading, spacing: isDense ? 14 : 10) {
+                        if let title = group.title { groupTitle(title, group: group, isDense: isDense) }
+                        SunRows(items: group.items, isDense: isDense)
                     }
                 }
             }
         }
     }
 
-    private func groupTitle(_ title: String) -> some View {
-        Text(title).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    /// Erklärt den Punkt und nennt je Seite den Schnitt, wenn der Unterschied etwas sagt.
-    @ViewBuilder private func lateKey(_ facts: [NightFacts]) -> some View {
-        let halves = TrendStatement.halves(facts)
-        let words = halves.map { Feeling.contrast($0.early, $0.late) }
-        VStack(alignment: .leading, spacing: 6) {
-            if let words { keyRow(T("trend.group.early"), average: words.0, isLate: false) }
-            if facts.contains(where: { !TrendStatement.isEarly($0) }) {
-                keyRow(T("trend.group.late"), average: words?.1, isLate: true)
-            }
+    /// Bei 30 Tagen steht unter den kleinen Sonnen nur das Datum; dafür nennt die Überschrift den Schnitt.
+    private func groupTitle(_ title: String, group: SunGroup, isDense: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(title).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            if isDense, let word = group.average { Text(T("trend.average", word)).font(Typo.text(16)).foregroundStyle(Palette.muted).fixedSize() }
         }
-    }
-
-    private func keyRow(_ title: String, average: String?, isLate: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            if isLate { Circle().fill(Palette.ink).frame(width: 7, height: 7).offset(y: -2).accessibilityHidden(true) }
-            Text(title).foregroundStyle(Palette.ink)
-            Spacer(minLength: 8)
-            if let average { Text(T("trend.average", average)).foregroundStyle(Palette.muted) }
-        }
-        .font(Typo.text(17))
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
     }
 
     static func monthItems(_ facts: [NightFacts], paleBefore: Date?) -> [SunItem] {
@@ -354,23 +331,8 @@ struct SunGroup: Identifiable {
             let bed = night.bedtime.local(date: .omitted, time: .shortened)
             return SunItem(id: night.bedtime, feeling: Double(night.feeling), label: BedSpan.nightDays(night, calendar: calendar), detail: bed,
                            spoken: Feeling.title(night.feeling) + ", " + bed, day: night.wakeTime ?? night.bedtime,
-                           isPale: paleBefore.map { night.bedtime < $0 } ?? false,
-                           isLate: !TrendStatement.isEarly(night, calendar: calendar))
+                           isPale: paleBefore.map { night.bedtime < $0 } ?? false)
         }
-    }
-
-    /// Jeder Tag von der ersten bis zur letzten Nacht, auch Tage ohne Eintrag: So springt kein Datum.
-    static func days(_ nights: [NightFacts], paleBefore: Date? = nil, calendar: Calendar = .current) -> [SunItem] {
-        let own = items(nights, paleBefore: paleBefore, calendar: calendar)
-        let byDay = Dictionary(grouping: own) { calendar.startOfDay(for: $0.day) }
-        guard var day = byDay.keys.min(), let last = byDay.keys.max() else { return [] }
-        var result: [SunItem] = []
-        while day <= last {
-            result += byDay[day] ?? [SunItem(id: day, feeling: 0, label: "", detail: "", spoken: "", day: day, isMissing: true)]
-            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
-            day = calendar.startOfDay(for: next)
-        }
-        return result
     }
 
     /// Zwei Gruppen nur, wenn der Vergleich etwas sagt (`TrendStatement.halves`), die bessere zuerst.

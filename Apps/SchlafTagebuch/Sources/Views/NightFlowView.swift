@@ -338,26 +338,42 @@ struct NightScreen: View {
                 }
                 .frame(minHeight: 44)
                 BigClock(text: clock(alarm), color: ink).padding(.top, 6).accessibilityHidden(true)
-                SetStatus(times: Self.times(alarm: alarm, window: engine.currentWindow), limit: 36, ink: ink, fill: Palette.nightAccent,
-                          spoken: [T("night.set"), day, clock(alarm)].joined(separator: ", "))
-                    .padding(.top, 14)
-                details
+                HStack(spacing: 12) {
+                    StateCircle(on: true, size: 32, fill: Palette.nightAccent)
+                    Text(T("night.set")).font(Typo.scaled(28, weight: .semibold, limit: 36)).foregroundStyle(ink)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel([T("night.set"), day, clock(alarm)].joined(separator: ", "))
+                .accessibilityAddTraits(.isHeader)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
+                details(alarm: alarm)
             }
         } scene: { size in
-            let radius = Metrics.sunRadius(width: size.width, above: size.height)
-            SunScene(visible: isSunk ? 0.055 : NightHomeView.sunSet, radius: radius, glow: isSunk ? 0.42 : 0,
-                     top: isSunk ? Color(hex: 0xFFC766) : nil, isSoft: !isSunk && colorScheme == .dark, line: line, height: radius * 1.9)
+            // Beginnt genau wie die Startseite: gleiche Sonne, gleiche Ringe. Dann verschwinden die Ringe und die Sonne geht unter.
+            let home = Metrics.homeSunRadius(width: size.width, above: size.height)
+            let large = Metrics.sunRadius(width: size.width, above: size.height)
+            let isSoft = !isSunk && colorScheme == .dark
+            SunScene(visible: isSunk ? 0.055 : NightHomeView.sunVisible, radius: isSunk ? large : home,
+                     rings: isSunk ? 0 : SunScene.rings(window: engine.currentWindow), ringScale: Metrics.homeRingScale(radius: home),
+                     ringColor: isSoft ? Palette.softMiddle : Palette.accent, glow: isSunk ? 0.42 : 0,
+                     top: isSunk ? Color(hex: 0xFFC766) : nil, isSoft: isSoft, line: line,
+                     height: max(large * 1.9, Metrics.homeSceneHeight(radius: home)))
         } actions: {
             offButton(now).padding(.top, 32)
         }
     }
 
-    /// Laden, und was geschieht, wenn die App doch geschlossen wird.
-    private var details: some View {
-        let hints = [T("night.charge"), Self.backup(engine.safety)].compactMap { $0 }.joined(separator: " ")
+    private func details(alarm: Date) -> some View {
+        let backup = Self.backup(engine.safety)
         return VStack(alignment: .leading, spacing: 0) {
-            warnings.padding(.top, 12)
-            Text(hints).font(Typo.text(16)).monospacedDigit().foregroundStyle(muted).padding(.top, 12)
+            Text(Self.times(alarm: alarm, window: engine.currentWindow)).font(Typo.scaled(17, weight: .regular, limit: 34)).monospacedDigit()
+                .foregroundStyle(muted).padding(.top, 6)
+            warnings.padding(.top, 20)
+            // Davon hängt das Wecken ab: eigene, deutliche Zeilen.
+            Text(T("night.keep")).font(Typo.text(18, bold: true)).foregroundStyle(ink).padding(.top, 20)
+            Text(T("night.charge")).font(Typo.text(18, bold: true)).foregroundStyle(ink).padding(.top, 2)
+            if let backup { Text(backup).font(Typo.text(16)).monospacedDigit().foregroundStyle(muted).padding(.top, 6) }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -430,7 +446,7 @@ struct NightScreen: View {
             }
             .fixedSize(horizontal: false, vertical: true)
         } scene: { size in
-            let radius = Metrics.sunRadius(width: size.width, above: size.height)
+            let radius = Metrics.homeSunRadius(width: size.width, above: size.height)
             SunScene(visible: isSunk ? 0 : NightHomeView.sunVisible, radius: radius, isSoft: !isSunk && colorScheme == .dark, line: line, height: radius * 1.9)
         } actions: {
             offButton(now).padding(.top, 32)

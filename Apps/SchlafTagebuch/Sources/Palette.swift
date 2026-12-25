@@ -30,6 +30,8 @@ enum Palette {
     static let line = dynamic(0xE6E8EC, 0x303139)
     /// Nicht gewählte Sonnen.
     static let quiet = dynamic(0xC9D1DB, 0x4A4F59)
+    /// Tonringe der Startseite, solange der Wecker nicht gestellt ist.
+    static let ringIdle = dynamic(0xDDE2E9, 0x33363D)
     /// Pfeile, leere Kreise, Uhrzeit, solange der Wecker nicht gestellt ist.
     static let horizon = dynamic(0x6E7785, 0x7A818E)
     /// Horizont unter den Sonnen; im Dunkeln gedämpft.
@@ -75,6 +77,17 @@ enum Metrics {
     static func sunRadius(width: CGFloat, above: CGFloat) -> CGFloat {
         min(138, width * 0.36, max(80, (above - 300) / 1.76))
     }
+
+    /// Tonringe der Startseite: enger als beim Klingeln, damit alle fünf auf den Bildschirm passen.
+    static func homeRingScale(radius: CGFloat) -> CGFloat { radius / 160 }
+
+    /// Radius der Sonne auf der Startseite: Um sie stehen die Tonringe, der äußerste beim 1,68-Fachen.
+    static func homeSunRadius(width: CGFloat, above: CGFloat) -> CGFloat {
+        min(112, (width / 2 - 6) / 1.68, max(80, (above - 296) / 2.45))
+    }
+
+    /// Höhe des Bildes der Startseite samt Ringen.
+    static func homeSceneHeight(radius: CGFloat) -> CGFloat { radius * 2.46 }
 }
 
 /// Systemschrift SF Pro, überall dieselbe. Wächst mit der eingestellten Schriftgröße (gedeckelt, damit große Uhrzeiten und
@@ -170,20 +183,33 @@ struct RoundHeadButton: View {
     }
 }
 
-/// Kleine Pille für Nebenwege („Ändern“, „Abend notieren“).
+/// Kleine Pille im Kopf einer Seite („Ändern“, „Nachtragen“).
 struct PillLabel: View {
     let text: String
-    var wide = false
     var fill: Color = Palette.card
     var ink: Color = Palette.ink
 
     var body: some View {
         Text(text).font(Typo.scaled(16, weight: .semibold, limit: 24)).foregroundStyle(ink)
             .lineLimit(1)
-            .padding(.horizontal, wide ? 16 : 18)
-            .frame(maxWidth: wide ? .infinity : nil, minHeight: wide ? 52 : 44)
+            .padding(.horizontal, 18)
+            .frame(minHeight: 44)
             .background(fill, in: Capsule())
             .contentShape(Capsule())
+    }
+}
+
+/// Ruhiger Nebenweg unter dem Horizont, wie die Zeiten unter der Nachtlinie: Wort und Pfeil, keine Fläche.
+struct WayLabel: View {
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 7) {
+            Text(text).font(Typo.scaled(17, weight: .regular, limit: 24)).foregroundStyle(Palette.ink).lineLimit(1)
+            RowArrow()
+        }
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
     }
 }
 

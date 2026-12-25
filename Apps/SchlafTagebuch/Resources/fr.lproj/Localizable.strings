@@ -115,8 +115,8 @@
 "morning.wakeups.open" = "non indiqué";
 "night.alarm.at" = "Réveil à %@";
 "night.awake" = "Je ne dors plus";
-"night.backup.notification" = "Si Tintono est quand même fermé, seule une notification arrive à %@.";
-"night.backup.system" = "Si Tintono est quand même fermé, l’iPhone sonne de lui-même à %@.";
+"night.backup.notification" = "Si l’app s’arrête, seule une notification arrive à %@.";
+"night.backup.system" = "Si l’app s’arrête, le réveil de secours sonne à %@.";
 "night.charge" = "Mieux vaut le charger.";
 "night.end.back" = "Pas encore au lit, garder le réveil";
 "night.end.discard" = "Supprimer cette nuit";
@@ -125,13 +125,13 @@
 "night.end.up" = "Je suis levé(e)";
 "night.end.up.off" = "Je suis levé(e), réveil éteint";
 "night.free.detail" = "Rien ne sonnera. Le matin, touchez « Je ne dors plus » pour noter la nuit dans le journal.";
-"night.keep" = "Laissez Tintono ouvert. Vous pouvez verrouiller l’iPhone.";
+"night.keep" = "Ne fermez pas l’app, verrouillez juste l’iPhone.";
 "night.loud" = "Fort à %@, sans montée douce";
 "night.now" = "Maintenant";
 "night.off" = "Éteindre le réveil";
 "night.quiet.loud" = "Doux dès %@, fort à %@";
 "night.rising" = "De plus en plus fort jusqu’à l’heure du réveil, %@.";
-"night.safety.none" = "Aucun secours : seule l’app ouverte vous réveille. Ne fermez pas Tintono.";
+"night.safety.none" = "Il ne sonne que si Tintono reste ouvert.";
 "night.set" = "Réveil réglé";
 "night.snooze.late" = "%d minutes après votre heure de réveil";
 "night.snooze.late.one" = "1 minute après votre heure de réveil";
@@ -192,7 +192,7 @@
 "plus.fine.monthly" = "Renouvellement mensuel, résiliable jusqu’à 24 heures avant la fin.";
 "plus.fine.yearly" = "Renouvellement annuel, résiliable jusqu’à 24 heures avant la fin.";
 "plus.free" = "Réveil et journal restent gratuits.";
-"plus.includes" = "Et aussi tous les mois dans l’historique et votre relevé de sommeil en PDF, par exemple pour votre médecin.";
+"plus.includes" = "Avec tout l’historique et le relevé en PDF.";
 "plus.permonth" = "soit %@ par mois";
 "plus.price.month" = "%@ par mois";
 "plus.title" = "Découvrez quelles soirées vous font du bien.";
@@ -253,8 +253,8 @@
 "reminder.title" = "Bientôt l’heure du coucher";
 "safety.allowed.notification" = "Notifications autorisées en secours";
 "safety.allowed.system" = "Réveil de l’iPhone autorisé en secours";
-"safety.none" = "Aucun secours : laissez Tintono ouvert";
-"safety.open" = "Réveil de secours pas encore autorisé";
+"safety.none" = "Il ne sonne que si Tintono reste ouvert.";
+"safety.open" = "Il ne sonne que si Tintono reste ouvert.";
 "safety.short.missing" = "sans secours";
 "settings.ring.length" = "Il sonne %d minutes au plus.";
 "settings.snooze.footer" = "Après la répétition, le son démarre doucement deux minutes plus tôt.";
