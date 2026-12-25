@@ -149,6 +149,12 @@ struct ReportView: View {
             Button { wanted = part } label: {
                 fieldLabel(part, mean, isOn: isOn)
                     .padding(12)
+                    // Der Schrägstrich reicht unter die Ziffern und stieß bei größter Schrift an den Feldrand.
+                    .padding(.bottom, dynamicTypeSize.isAccessibilitySize ? 10 : 0)
+                    // Der Schrägstrich reicht unter die Ziffern und stieß bei größter Schrift an den Feldrand.
+                    .padding(.bottom, dynamicTypeSize.isAccessibilitySize ? 10 : 0)
+                    // Der Schrägstrich reicht unter die Ziffern und stieß bei größter Schrift an den Feldrand.
+                    .padding(.bottom, dynamicTypeSize.isAccessibilitySize ? 10 : 0)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(isOn ? Praxis.chosen : Color.clear, in: RoundedRectangle(cornerRadius: 14))
                     .contentShape(Rectangle())
