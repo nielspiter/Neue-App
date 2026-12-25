@@ -112,7 +112,7 @@ struct FlightsView: View {
         DepartureRunway(flight: f, now: now, ends: Self.ends(f, now: now), onlyAhead: link?.buffer == .gone).padding(.top, 12)
         // Zu kurz oder weg: Was jetzt zu tun ist, steht direkt unter der Bahn, die Flugdaten danach.
         if let link, let second, link.buffer.isAlarm { strip(link, f, second).padding(.top, 24) }
-        if big, !inAir { bigFacts(f).padding(.top, 12) }
+        if big, !inAir { bigFacts(f).padding(.top, link?.buffer.isAlarm == true ? 24 : 12) }
         flightLine(f, connected: link != nil || inAir, delay: delayTitle(f, inAir: inAir)).padding(.top, link?.buffer.isAlarm == true ? 24 : 16)
         if f.seat.isEmpty, f.leaveAt == nil, f.boardingAt == nil, !f.isSample, !inAir {
             Button(T("flights.complete")) { editing = Edit(flight: f, start: .top) }

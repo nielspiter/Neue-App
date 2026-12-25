@@ -39,7 +39,7 @@ struct RightsCase {
         var c = pending(claim, now: now) ?? settled(claim, now: now)
         c.delay = r.verdict == .ukRules || c.question == .rerouted || c.question == .rerouteDeparture ? nil : claim.delayMeasured
         c.lines = lines(claim, question: c.question)
-        if claim.booking == .together, c.question == nil { c.basis = T("rights.trip") }
+        if claim.booking == .together, c.question == nil, r.verdict != .unclear { c.basis = T("rights.trip") }
         return c
     }
 

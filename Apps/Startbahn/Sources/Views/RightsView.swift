@@ -461,7 +461,8 @@ struct RightsDetailView: View {
             PageTitle(text: c.title)
             let number = claim.numbers, day = claim.day, route = claim.townRoute
             // Dort fehlt für die Strecke der Platz: Man hört sie, zu sehen ist sie in der Liste und unter „Ändern“.
-            DotText(typeSize.isAccessibilitySize ? [number + ", " + day, late, flight.sampleMark] : [number, route, day, flight.sampleMark])
+            let named = claim.legs.count > 1 && claim.booking != .alone ? [number, day] : [number + ", " + day]
+            DotText(typeSize.isAccessibilitySize ? named + [late, flight.sampleMark] : [number, route, day, flight.sampleMark])
                 .schrift(.t15).foregroundStyle(Palette.muted).padding(.top, 2)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel([number, route, day, late, flight.sampleMark].filter { !$0.isEmpty }.joined(separator: ", "))

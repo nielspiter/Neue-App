@@ -357,8 +357,8 @@
 "manual.sameAirport" = "«De» e «Para» são iguais.";
 "action.choose" = "Escolher";
 "scan.photoOK" = "Basta uma foto ou captura do cartão de embarque.";
-"rights.possible" = "Possível de %d voos, por pessoa";
-"rights.possible.one" = "Possível de 1 voo, por pessoa";
+"rights.possible" = "Possível em %d casos, por pessoa";
+"rights.possible.one" = "Possível em 1 caso, por pessoa";
 "rights.causeOpen" = "motivo por apurar";
 "rights.byCause" = "consoante o motivo, por pessoa";
 "rights.none.title" = "Nada pendente agora";
@@ -425,12 +425,12 @@
 "conn.goneAskNow" = "Pergunte agora à companhia por outro voo.";
 "steps.first" = "Pergunte primeiro à companhia.";
 "rights.bookingQuestion" = "Todos os voos numa só reserva?";
-"rights.bookingText" = "Com uma só reserva conta toda a viagem (até %@); caso contrário, cada voo por si. Em regra o código de reserva é o mesmo.";
+"rights.bookingText" = "Nesse caso conta toda a viagem (até %@), senão cada voo por si. Em regra o código é o mesmo.";
 "rights.bookingAsk" = "Indicar a reserva";
 "rights.booking" = "Uma só reserva";
 "rights.booking.yes" = "Sim, uma reserva";
 "rights.booking.no" = "Não, reservas separadas";
-"rights.trip" = "Calculado para toda a viagem, porque indicou uma só reserva.";
+"rights.trip" = "Por toda a viagem, uma só reserva como indicou.";
 "rights.head.before" = "Só conta a chegada";
 "rights.estimatePlan" = "Estimado %@ mais tarde, pelas horas introduzidas. Para o dinheiro conta a chegada real ao destino final.";
 "rights.afterLanding" = "após aterrar";

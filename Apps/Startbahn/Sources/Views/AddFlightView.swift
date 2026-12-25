@@ -68,7 +68,7 @@ struct AddFlightView: View {
             .toolbar(.hidden, for: .navigationBar)
             .onAppear {
                 if nav.scan { nav.scan = false; showScanner = true }
-                if nav.past { nav.past = false; day = Self.yesterday(clock); showDatePicker = true }
+                if nav.past { nav.past = false; day = Self.yesterday(clock) }
                 #if DEBUG
                 shotStart()
                 #endif
@@ -120,7 +120,7 @@ struct AddFlightView: View {
     private func shotStart() {
         let defaults = UserDefaults.standard
         guard ShotTime.isShot, days.count > 1 else { return }
-        if defaults.bool(forKey: "shotPast") { day = Self.yesterday(clock); showDatePicker = true }
+        if defaults.bool(forKey: "shotPast") { day = Self.yesterday(clock) }
         if let shot = defaults.string(forKey: "shotNumber") { number = FlightNumber.display(FlightNumber.normalize(shot)); day = days[1] }
         if defaults.string(forKey: "shotScan") != nil { showScanner = true }
         guard let state = defaults.string(forKey: "shotManual"), current == nil else { return }

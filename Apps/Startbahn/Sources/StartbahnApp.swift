@@ -62,7 +62,7 @@ final class AppNav {
     var tab: Tab = .flights
     /// Vom leeren Start: „Neu“ öffnet gleich den Scanner.
     var scan = false
-    /// Vom leeren Logbuch: „Neu“ öffnet mit gestern und dem Kalender.
+    /// Vom leeren Logbuch: „Neu“ öffnet mit gestern unter „Datum“.
     var past = false
     /// Flug, der im Rechte-Reiter geöffnet werden soll.
     var rightsFlight: UUID?
