@@ -344,6 +344,12 @@ private struct PlaceChoice: View {
         }
     }
 
+    /// Zwei Wörter stehen untereinander, sonst trennt das System in der schmalen Spalte mitten im Wort („Lichter Ober-kopf“).
+    private static func twoLines(_ title: String) -> String {
+        let words = title.split(separator: " ")
+        return words.count == 2 ? words.joined(separator: "\n") : title
+    }
+
     private func place(_ option: OnboardingOption, isFirst: Bool) -> some View {
         let zone = Self.zone(option.id) ?? .hairline
         return Button { onChoose(option.id) } label: {
@@ -353,7 +359,7 @@ private struct PlaceChoice: View {
                     .overlay {
                         if selected == option.id { Rectangle().strokeBorder(Ink.text, lineWidth: 4) }
                     }
-                Text(option.title)
+                Text(Self.twoLines(option.title))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Ink.text)
                     .multilineTextAlignment(.leading)
