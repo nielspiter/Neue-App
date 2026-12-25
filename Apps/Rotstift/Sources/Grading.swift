@@ -312,6 +312,7 @@ enum FollowUp {
         // Das Zwischenergebnis der KI enthält die Abschrift der Antworten und muss mit der Arbeit verschwinden.
         LocalTraces.clearResultCache()
         LocalTraces.clearSheets()
+        SheetImages.clear()
         pruneGoals(in: context, cancel: cancel)
     }
 

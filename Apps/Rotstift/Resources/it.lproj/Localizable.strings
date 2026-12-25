@@ -6,17 +6,10 @@
 "tab.progress" = "Progressi";
 "tab.profile" = "Profilo";
 "common.close" = "Chiudi";
-"scan.button" = "Correggi un compito";
 
 /* Fragebogen */
-"q.welcome.title" = "Fotografa i compiti. Capisci gli errori.";
-"q.welcome.sub" = "Foto di compiti, verifica o di qualche frase: Margino controlla, spiega e si esercita con voi. Decidi tu cosa conta.";
-"q.welcome.b1" = "Matematica, lingue e altro: errori segnati, corretti e spiegati";
-"q.welcome.b2" = "Errori spiegati a misura di bambino, con esercizi adatti";
-"q.welcome.l1" = "go → went";
-"q.welcome.l1.detail" = "Passato (simple past)";
-"q.welcome.l3" = "Perché «went»?";
-"q.welcome.l3.detail" = "Chiedi, Margino te lo spiega";
+"q.welcome.title" = "Capire gli errori, non solo vederli.";
+"q.welcome.sub" = "Fotografa un compito. Margino segna il margine e spiega la strada.";
 "q.welcome.b3" = "3 correzioni gratis, nessun account. Prima di inviare una foto, Margino te lo chiede e ti dice dove va.";
 "q.role.title" = "Chi corregge?";
 "q.role.sub" = "Da questo dipendono tono e spiegazioni.";
@@ -44,7 +37,6 @@
 "scan.describe" = "Facoltativo: nota, es. «solo esercizi da 2 a 5»";
 "scan.page.2" = "Pagina 2";
 "scan.page.3" = "Pagina 3";
-"scan.page.4" = "Pagina 4";
 "scan.page.hint" = "Fotografa la pagina successiva o tocca Fine";
 "scan.step.1" = "Trovo gli esercizi";
 "scan.step.2" = "Leggo le risposte";
@@ -64,11 +56,8 @@
 "result.percent" = "%@ giusto · %@";
 "result.points.estimated" = "I punti non erano indicati sul foglio e sono stati stimati.";
 "result.mainError" = "Tipo di errore più frequente: %@";
-"result.child.count" = "%d esercizi giusti su %d!";
-"result.child.tap" = "Tocca un esercizio per vedere la spiegazione.";
 "result.legibility" = "Alcune parti erano difficili da leggere. Controlla tu un attimo gli esercizi segnati.";
 "result.tasks" = "Esercizi";
-"result.tasks.count" = "%d/%d giusti";
 "result.strengths" = "Sa già fare bene";
 "result.focus" = "Ci esercitiamo ancora";
 "result.practice.title" = "%d esercizi ti aspettano";
@@ -84,7 +73,6 @@
 "task.answer" = "Risposta";
 "task.noAnswer" = "Non svolto";
 "task.correct" = "Corretto sarebbe";
-"task.correct.child" = "Ecco la risposta giusta";
 "verdict.correct" = "Giusto";
 "verdict.partly" = "In parte giusto";
 "verdict.wrong" = "Sbagliato";
@@ -94,7 +82,6 @@
 "a11y.collapse" = "Nasconde la spiegazione";
 "practice.hint" = "Suggerimento";
 "practice.answer" = "Mostra soluzione";
-"practice.done" = "Segna come fatto";
 "practice.undo" = "Non ancora fatto";
 
 /* Fächer */
@@ -165,42 +152,25 @@
 "detail.practice.body" = "Prima prova da solo, poi guarda il suggerimento o la soluzione.";
 "detail.meta" = "%@ · %@ su %@ punti";
 "detail.delete" = "Elimina compito";
-"detail.delete.confirm" = "Eliminare davvero questo compito?";
 "detail.more" = "Altro";
 "detail.broken.title" = "Compito non leggibile";
 "detail.broken.body" = "I dati salvati sono danneggiati. Puoi eliminare il compito e fotografarlo di nuovo.";
 
 /* Start */
 "home.free" = "Ancora %d gratis";
-"home.first.title" = "Correggi il primo compito";
 "home.first.body" = "Fotografa dei compiti o una verifica. Dopo un minuto vedi cosa è giusto e ricevi spiegazioni per il bambino.";
-"home.how" = "Come funziona";
-"home.how.1" = "Scatta la foto";
-"home.how.1.d" = "Fino a quattro pagine. Prima copri il nome.";
-"home.how.2" = "Guarda il risultato";
-"home.how.2.d" = "Punti, voto proposto e spiegazioni per il bambino.";
-"home.how.3" = "Ripassa";
-"home.how.3.d" = "Parlane, esercitati e ripeti dopo una settimana.";
 "home.privacy" = "Nessun account, nessun nome necessario. Le foto vanno al servizio di IA solo per la correzione; Margino le conserva solo sul tuo iPhone. Prima copri i nomi sul foglio.";
-"next.label" = "Prossimo passo";
 "next.discuss" = "Guardare il compito insieme";
 "next.understand" = "Capire gli errori";
 "next.practice" = "Fare gli esercizi";
 "next.repeat" = "Ripetere gli esercizi";
-"next.allDone" = "Tutto ripassato";
-"next.allDone.body" = "Niente in sospeso. Avanti con i prossimi compiti.";
 "home.recent" = "Corretti di recente";
 "home.all" = "Tutti";
-"home.tile.practice" = "Esercizi da fare";
-"home.tile.week" = "Questa settimana";
-"home.tile.average" = "Media recente";
-"paper.open" = "%d da fare";
 
 /* Mappe */
 "folder.empty.title" = "Ancora nessun compito";
 "folder.empty.body" = "I compiti corretti finiscono qui, ordinati per materia.";
 "row.done" = "ripassato";
-"row.open" = "da fare";
 
 /* Lernprofile */
 "learner.hare" = "Lepre";
@@ -241,13 +211,10 @@
 "profile.redo" = "Rispondi di nuovo al questionario";
 
 /* Bezahlseite */
-"paywall.headline" = "Margino Premium";
-"paywall.sub" = "Correzioni, spiegazioni ed esercizi senza limiti.";
-"paywall.b.scans" = "Correzioni";
-"paywall.b.pages" = "Fino a 4 pagine per compito";
-"paywall.b.child" = "Spiegazioni per il bambino";
-"paywall.b.practice" = "Esercizi su misura";
-"paywall.b.progress" = "Progressi e ripasso";
+"paywall.headline" = "Per ogni errore, la strada.";
+"paywall.sub" = "Tutti i compiti che volete.";
+"paywall.b.pages" = "Compiti, verifiche e testi, fino a 4 pagine ciascuno";
+"paywall.b.practice" = "Esercizi proprio su questi errori, anche da stampare";
 
 /* Abzeichen */
 "badge.first" = "Prima correzione";
@@ -272,8 +239,6 @@
 "task.reading" = "Difficile da leggere. Letto come: «%@»";
 "task.edit.points" = "Punti: %@";
 "task.edit.max" = "Punti massimi: %@";
-"task.check.ok" = "Va bene così";
-"task.check.done" = "Controllato da te";
 "hold.open.title" = "Indicazioni invece del voto";
 "hold.open.body" = "Per temi e testi liberi Margino dà indicazioni, ma nessun voto. Questi testi è meglio che li valuti una persona.";
 "hold.check.title" = "Prima controlla %d esercizi";
@@ -302,11 +267,8 @@
 "text.count" = "%d errori";
 "text.count.one" = "1 errore";
 "text.limit" = "Con la scrittura a mano l'IA può non vedere singoli errori, perché leggendo tende a correggere. Meglio rileggere il testo anche tu.";
-"text.marked" = "Errori nel testo";
-"text.mostly" = "Più frequente: %@ (%d×)";
 "text.corrected" = "Scritto correttamente";
 "text.improved" = "Così suona ancora meglio";
-"text.errors" = "Errori trovati, spiegati";
 "text.copy" = "Copia";
 "text.kind.spelling" = "Ortografia";
 "text.kind.grammar" = "Grammatica";
@@ -318,18 +280,13 @@
 "text.kind.style" = "Espressione";
 "progress.recurring" = "Questo torna sempre";
 "progress.recurring.works" = "in %d compiti";
-"progress.recurring.tip" = "Questi punti compaiono in più compiti. Qui esercitarsi in modo mirato conviene di più.";
 "collection.title" = "Raccolta degli errori";
 "collection.teaser" = "Tutti gli errori per materia, più una scheda di esercizi da stampare";
-"collection.subject" = "Materia";
 "collection.all" = "Tutte";
 "collection.sheet.title" = "Scheda di esercizi";
 "collection.sheet.body" = "Dagli errori degli ultimi compiti: esercizi da rifare ed esercizi adatti. Suggerimenti senza soluzione, le soluzioni su una pagina a parte.";
-"collection.sheet.make" = "Crea scheda di esercizi";
-"collection.sheet.share" = "Condividi o stampa la scheda";
 "collection.empty" = "Ancora nessun errore raccolto.";
 "collection.wrote" = "Scritto: %@";
-"collection.right" = "Giusto: %@";
 "collection.filename" = "Margino-Scheda-esercizi-%@";
 "collection.fix" = "Correggi: «%@»";
 "collection.hint" = "Suggerimento: %@";
@@ -362,7 +319,6 @@
 "state.notGraded.short" = "da fare";
 "child.open" = "Lo guardiamo ancora";
 "child.open.detail" = "Qui Margino non è riuscito a leggere bene cosa hai scritto. Lo guardiamo subito insieme sul foglio.";
-"child.open.summary" = "Margino non è riuscito a leggere bene un punto. Lo guardiamo ancora insieme.";
 "task.unreadable.badge" = "Segnato come illeggibile";
 "task.answer.read" = "Letto così";
 "task.decide.title" = "Controlla sul foglio: cosa c'è scritto?";
@@ -370,10 +326,8 @@
 "task.decide.wrong" = "È sbagliato";
 "task.decide.unreadable" = "Illeggibile";
 "task.unreadable.body" = "Segnato come illeggibile. L'esercizio resta aperto, quindi non c'è un voto. Puoi deciderlo in qualsiasi momento.";
-"open.title" = "Prima controlla questo punto";
 "open.title.many" = "Prima controlla %d punti";
 "open.read" = "Letto così: %@";
-"open.body" = "Guarda il foglio. La risposta è giusta, sbagliata o illeggibile? Fino ad allora non ci sono punti né voto.";
 "source.open" = "Vedi il foglio";
 "source.compare" = "Confronta foto e trascrizione";
 "source.title" = "Foto e trascrizione";
@@ -411,8 +365,7 @@
 "goal.remind.denied" = "Le notifiche sono disattivate. Puoi attivarle nelle Impostazioni dell'iPhone.";
 "goal.notify.title" = "Un breve ripasso";
 "goal.notify.body" = "Esercitato una settimana fa: %@. Cinque minuti di ripasso?";
-"result.child.count.open" = "%d esercizi giusti su %d, %d li guardiamo ancora";
-"child.summary.decided" = "Guarda gli esercizi con la croce. Li facciamo insieme.";
+"child.summary.decided" = "Guarda gli esercizi segnati. Li facciamo insieme.";
 "child.summary.allright" = "Tutto giusto. Bravissimo!";
 
 /* Runde 6 (Urteil 2) */
@@ -434,18 +387,11 @@
 
 "profile.language" = "Lingua";
 "profile.language.system" = "Come l'iPhone";
-"profile.language.footer" = "Vale subito per tutti i testi dell'app.";
 "result.key.link" = "Vedi la scala dei voti";
 "progress.errors.of" = "%d su %d esercizi";
-"result.onlyOpen" = "Solo errori e punti da controllare";
-"home.example.title" = "Ecco come appare una correzione";
-"home.example.right" = "la risposta giusta: %@";
-"home.example.half" = "Calcolo giusto, manca la semplificazione";
-"child.think.title" = "Pensaci";
-"child.think.reveal" = "Vedi spiegazione";
+"child.think.reveal" = "Vedi la strada";
 "child.think.hint" = "Mostra un suggerimento";
 "result.score" = "%d su %d giuste";
-"result.score.open" = "%d ancora da controllare";
 "source.page" = "Pagina %d di %d";
 "close.title" = "Salvare questo compito?";
 "close.body" = "Senza salvare, il risultato e le tue decisioni vanno persi.";
@@ -457,9 +403,7 @@
 "ask.busy" = "Margino sta leggendo la tua domanda …";
 "folder.ask.intro" = "Qualcosa non è chiaro? Chiedi a Margino di questo compito. Le tue decisioni e i punti restano invariati; la risposta compare in alto.";
 "profile.pass.custom" = "Con la scala della tua scuola valgono le sue soglie, che includono già la sufficienza. Modificale in «Scala dei voti».";
-"home.todo" = "Da fare";
 "home.todo.goal" = "Esercitarsi: %@";
-"home.last" = "Ultimo compito";
 
 /* Lauf 6: Notensysteme je Land, Hinweise statt Note, Speichern */
 "row.hints" = "Indicazioni";
@@ -481,3 +425,35 @@
 "key.linear" = "Proposta comune: il voto sale in proporzione ai punti, da %@ a %@. La sufficienza è %@. La tua scuola può calcolare in modo diverso.";
 "key.percent" = "Qui Margino mostra solo la quota di punti giusti, senza voto. Puoi scegliere un sistema di voti nel profilo.";
 "profile.grading.footer.plain" = "Margino calcola il risultato dai punti sul dispositivo. È una proposta, decide l'insegnante.";
+
+/* Der Rand: Heftzeilen, Kinderansicht in drei Stufen, Bezahlseite */
+"a11y.done" = "Fatto";
+"a11y.notdone" = "Non ancora";
+"child.head.all" = "Tutto giusto!";
+"child.head.many" = "%d esercizi sono già giusti";
+"child.head.one" = "1 esercizio è già giusto";
+"child.head.none" = "Questo lo ripassiamo insieme";
+"child.think.default" = "Rileggi l'esercizio con calma. Cosa noti?";
+"child.way" = "La strada";
+"common.cancel" = "Annulla";
+"detail.delete.body" = "Foto, risultato ed esercizi di questo compito verranno eliminati. Non si può annullare.";
+"detail.delete.named" = "Eliminare «%@»?";
+"example.a11y" = "Esempio: una pagina di quaderno con sei calcoli e segni a margine";
+"example.caption" = "Esempio";
+"example.think" = "Quanto fa 8 · 8? E se togli un 8?";
+"follow.complete" = "Tutto rivisto ed esercitato";
+"follow.complete.body" = "Guardate ancora una volta la pagina. Ce l'avete fatta insieme.";
+"open.you" = "decidi tu";
+"paywall.b.ladder" = "Prima una domanda, poi un suggerimento, poi la strada";
+"paywall.free" = "Senza abbonamento: 3 correzioni complete. Raccoglitore, progressi e schede restano gratis.";
+"paywall.own" = "Il vostro ultimo compito: %@";
+"paywall.permonth" = "%@ al mese";
+"practice.did" = "Fatto";
+"progress.badges.count" = "%d di %d ottenuti";
+"scan.short" = "Nuovo";
+"task.kind" = "Tipo di errore";
+"task.right.is" = "La risposta giusta è %@";
+"tasks.right.many" = "Gli esercizi %@ sono giusti";
+"tasks.right.one" = "L'esercizio %@ è giusto";
+"tasks.right.unnamed" = "Risolti bene: %d";
+"text.copied" = "Copiato";

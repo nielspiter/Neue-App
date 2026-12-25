@@ -1,0 +1,142 @@
+{
+  "is_schoolwork": true,
+  "subject": "math",
+  "topic": "Schriftliche Addition",
+  "level_guess": "Klasse 3",
+  "tasks": [
+    {
+      "number": "a",
+      "question": "348 + 275 =",
+      "student_answer": "613",
+      "correct_answer": "623",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "8 + 5 ist 13: 3 hinschreiben, 1 merken. Dann 4 + 7 + 1 = 12. Zusammen 623.",
+      "think_question_child": "Was passiert mit der 1, wenn 8 + 5 größer als 10 ist?",
+      "hint_child": "Schreib dir die gemerkte 1 klein über die Zehner.",
+      "note_adult": "Der Übertrag bei den Zehnern fehlt.",
+      "certainty": "sure",
+      "reading_note": "",
+      "mark": {
+        "page": 1,
+        "x": 0.458,
+        "x_end": 0.493,
+        "y": 0.195
+      }
+    },
+    {
+      "number": "b",
+      "question": "509 + 196 =",
+      "student_answer": "705",
+      "correct_answer": "705",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig gerechnet.",
+      "think_question_child": "",
+      "hint_child": "",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": "",
+      "mark": {
+        "page": 1,
+        "x": 0.448,
+        "x_end": 0.484,
+        "y": 0.252
+      }
+    },
+    {
+      "number": "c",
+      "question": "627 + 288 =",
+      "student_answer": "915",
+      "correct_answer": "915",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig gerechnet.",
+      "think_question_child": "",
+      "hint_child": "",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": "",
+      "mark": {
+        "page": 1,
+        "x": 0.452,
+        "x_end": 0.488,
+        "y": 0.309
+      }
+    },
+    {
+      "number": "d",
+      "question": "455 + 367 =",
+      "student_answer": "822",
+      "correct_answer": "822",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig gerechnet.",
+      "think_question_child": "",
+      "hint_child": "",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": "",
+      "mark": {
+        "page": 1,
+        "x": 0.452,
+        "x_end": 0.488,
+        "y": 0.366
+      }
+    },
+    {
+      "number": "e",
+      "question": "164 + 219 =",
+      "student_answer": "383",
+      "correct_answer": "383",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig gerechnet.",
+      "think_question_child": "",
+      "hint_child": "",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": "",
+      "mark": {
+        "page": 1,
+        "x": 0.438,
+        "x_end": 0.474,
+        "y": 0.422
+      }
+    }
+  ],
+  "points_printed": true,
+  "strengths": [
+    "Stellen stehen sauber untereinander"
+  ],
+  "practice_focus": [
+    "Übertrag beim Addieren"
+  ],
+  "practice": [
+    {
+      "question": "436 + 278 =",
+      "hint": "Erst die Einer, dann die 1 merken.",
+      "answer": "714"
+    },
+    {
+      "question": "267 + 158 =",
+      "hint": "",
+      "answer": "425"
+    }
+  ],
+  "summary_child": "Vier Aufgaben stimmen. Bei der ersten schauen wir auf die gemerkte 1.",
+  "summary_adult": "Das Verfahren sitzt. Einmal ging der Übertrag verloren.",
+  "legibility": "good",
+  "note": "",
+  "work_type": "closed"
+}

@@ -7,23 +7,6 @@ enum Audience: String, CaseIterable {
     var title: String { T("audience.\(rawValue)") }
 }
 
-/// Farbe passend zur Note (Design-Standard 23:25: keine Ampel als Markenfarbe): immer Graphit,
-/// schwächere Ergebnisse werden stattdessen mit Textmarker-Gelb hinterlegt (siehe Aufrufer).
-func gradeColor(_ quality: Double) -> Color {
-    Color.primary
-}
-
-/// Halber Haken: kurzer Schenkel und nur die halbe Länge des langen Schenkels (statt „½“, das in Bruchaufgaben verwechselbar wäre).
-struct HalfCheck: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
-        path.addLine(to: CGPoint(x: rect.minX + rect.width * 0.36, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX + rect.width * 0.68, y: rect.minY + rect.height * 0.45))
-        return path
-    }
-}
-
 /// Notenvorschlag, handgezogen in Koralle eingekreist wie vom Lehrer (Markenzeichen „Rotstift-Note“, Rotstift-D8).
 struct GradeStamp: View {
     @Environment(\.theme) private var theme
@@ -54,71 +37,6 @@ struct GradeStamp: View {
         .frame(width: size, height: size)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(grade.spoken)
-    }
-}
-
-/// Kleines Notenkästchen für Listen.
-struct GradeBadge: View {
-    @Environment(\.theme) private var theme
-    let grade: Grade
-
-    var body: some View {
-        Text(grade.short)
-            .font(.system(.headline, design: .default).weight(.semibold))
-            .monospacedDigit()
-            .foregroundStyle(theme.accent)
-            .frame(minWidth: 40, minHeight: 40)
-            .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(theme.accent.opacity(0.6), lineWidth: 1.5)
-            )
-            .accessibilityLabel(grade.spoken)
-    }
-}
-
-/// Fach mit Symbol.
-struct SubjectLabel: View {
-    @Environment(\.theme) private var theme
-    let subject: Subject
-
-    var body: some View {
-        Label(subject.title, systemImage: subject.symbol)
-            .font(.system(.caption, weight: .semibold))
-            .foregroundStyle(theme.accentSecondary)
-    }
-}
-
-/// Vorschaubild einer Arbeit (oder ein Fach-Symbol, wenn kein Foto gespeichert ist).
-struct SheetThumb: View {
-    @Environment(\.theme) private var theme
-    let data: Data?
-    let subject: Subject
-    var width: CGFloat = 46
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
-        Group {
-            if let data, let image = UIImage(data: data) {
-                Image(uiImage: image).resizable().scaledToFill()
-            } else {
-                ZStack {
-                    Color.cardBackground
-                    VStack(alignment: .leading, spacing: width * 0.08) {
-                        ForEach(0..<4, id: \.self) { _ in
-                            Capsule().fill(Color.secondary.opacity(0.18)).frame(height: max(2, width * 0.05))
-                        }
-                    }
-                    .padding(width * 0.16)
-                    Image(systemName: subject.symbol)
-                        .font(.system(size: width * 0.36, weight: .semibold))
-                        .foregroundStyle(theme.accentSecondary)
-                }
-            }
-        }
-        .frame(width: width, height: width * 1.32)
-        .clipShape(shape)
-        .overlay(shape.strokeBorder(Color.secondary.opacity(0.25), lineWidth: 1))
-        .accessibilityHidden(true)
     }
 }
 
@@ -163,15 +81,22 @@ struct MarkGlyph: View {
     var onPaper = false
     /// Anteil des gezeichneten Strichs (0…1), für das Nachziehen auf dem Foto.
     var progress: CGFloat = 1
+    /// Kinderansicht: „noch einmal“ (Schleife) statt Kreuz.
+    var gentle = false
+    /// Strichstärke; überall gleich, nur auf kleinen Vorschauen dünner.
+    var lineWidth: CGFloat = MarkGlyph.standardLine
 
-    /// Eine Strichstärke für alle Handstrich-Zeichen.
-    static let lineWidth: CGFloat = 2.5
+    static let standardLine: CGFloat = 2.5
+
+    private var shape: AnyShape {
+        gentle && kind == .cross ? AnyShape(AgainMark(variant: variant)) : AnyShape(HandMark(kind: kind, variant: variant))
+    }
 
     var body: some View {
-        HandMark(kind: kind, variant: variant)
+        shape
             .trim(from: 0, to: progress)
             .stroke(MarkGlyph.color(kind, onPaper: onPaper),
-                    style: StrokeStyle(lineWidth: MarkGlyph.lineWidth, lineCap: .round, lineJoin: .round))
+                    style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
             .frame(width: size, height: size)
     }
 
@@ -193,16 +118,20 @@ struct VerdictMark: View {
     var excluded = false
     /// Fassung des Handstrichs (wie auf dem Foto: Index der Aufgabe).
     var variant = 0
+    /// Kinderansicht: Schleife statt Kreuz.
+    var gentle = false
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 22
 
     var body: some View {
         ZStack {
             if excluded && !isOpen {
-                Image(systemName: "minus").font(.system(size: 22, weight: .bold)).foregroundStyle(.secondary)
+                Image(systemName: "minus").font(.system(size: 20, weight: .semibold)).foregroundStyle(.secondary)
             } else {
-                MarkGlyph(kind: PhotoMark.Kind.of(verdict: verdict, open: isOpen), variant: variant, size: 22)
+                MarkGlyph(kind: PhotoMark.Kind.of(verdict: verdict, open: isOpen), variant: variant,
+                          size: min(size, 30), gentle: gentle)
             }
         }
-        .frame(width: 34, height: 34)
+        .frame(width: 32, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(isOpen ? T("state.notGraded") : excluded ? T("excluded.short") : T("verdict.\(verdict.rawValue)"))
     }
@@ -305,6 +234,12 @@ struct TaskCard: View {
     var markVariant = 0
     /// Aus bei Aufsätzen und freien Texten: dort gibt es Hinweise statt Punkte.
     var showsPoints = true
+    /// Foto und Zeichen, damit die Aufgabe ihre eigene Heftzeile zeigt; leer = getippte Aufgabe.
+    var source = SheetSource()
+    /// Index der Aufgabe auf dem Blatt.
+    var index = 0
+    /// Haarlinie darunter (aus bei der letzten).
+    var divider = true
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Ab den Bedienungshilfe-Schriftgrößen stehen Punkte unter der Frage und Einzelheiten über die volle Breite.
     private var large: Bool { typeSize >= .accessibility1 }
@@ -316,9 +251,13 @@ struct TaskCard: View {
     private var childHint: String { PracticeSheet.safeHint(task.hintChild, answer: task.correctAnswer) }
 
     init(task: Binding<TaskResult>, audience: Audience, editable: Bool = true, maxEditable: Bool = false,
-         showsReadingNote: Bool = true, openSignal: Int = 0, markVariant: Int = 0, showsPoints: Bool = true, onChange: (() -> Void)? = nil) {
+         showsReadingNote: Bool = true, openSignal: Int = 0, markVariant: Int = 0, showsPoints: Bool = true,
+         source: SheetSource = SheetSource(), index: Int = 0, divider: Bool = true, onChange: (() -> Void)? = nil) {
         _task = task
         self.showsPoints = showsPoints
+        self.source = source
+        self.index = index
+        self.divider = divider
         self.markVariant = markVariant
         self.audience = audience
         self.editable = editable
@@ -331,51 +270,119 @@ struct TaskCard: View {
             || (UserDefaults.standard.bool(forKey: "shotExpandWrong") && !task.wrappedValue.needsCheck && task.wrappedValue.verdict == .wrong))
     }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Button {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { expanded.toggle() }
-            } label: {
-                HStack(alignment: .center, spacing: 12) {
-                    VerdictMark(verdict: task.verdict, isOpen: task.needsCheck, excluded: task.excluded, variant: markVariant)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(task.label).font(.system(.caption, weight: .semibold)).foregroundStyle(Color.subtleText)
-                        Text(task.question).font(theme.font(.subheadline, weight: .semibold))
-                            .multilineTextAlignment(.leading)
-                            .lineLimit(expanded || large ? nil : 2)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if task.needsCheck {
-                            Label(audience == .adult ? (task.unreadable ? T("task.unreadable.badge") : T("task.check.badge")) : T("child.open"),
-                                  systemImage: "questionmark.circle.fill")
-                                .font(.system(.caption, weight: .semibold))
-                                .foregroundStyle(Color.coralText)
-                        }
-                        if large { pointsText }
-                    }
-                    Spacer(minLength: 6)
-                    if !large { pointsText }
-                    Image(systemName: "chevron.down")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(.tertiary)
-                        .rotationEffect(.degrees(expanded ? 180 : 0))
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(expanded ? T("a11y.collapse") : T("a11y.expand"))
+    /// Fürs Kind steht statt des Kreuzes die Schleife „noch einmal“.
+    private var gentle: Bool { audience == .child }
+    private var isMistake: Bool { !task.excluded && !task.needsCheck && task.verdict != .correct }
 
-            if expanded { details.transition(.opacity.combined(with: .move(edge: .top))) }
+    var body: some View {
+        MarginRow(divider: divider) {
+            VerdictMark(verdict: task.verdict, isOpen: task.needsCheck, excluded: task.excluded, variant: markVariant, gentle: gentle)
+        } content: {
+            VStack(alignment: .leading, spacing: 10) {
+                Button {
+                    withAnimation(.easeOut(duration: 0.22)) { expanded.toggle() }
+                } label: { headline }
+                .buttonStyle(.plain)
+                .accessibilityHint(expanded ? T("a11y.collapse") : T("a11y.expand"))
+                .accessibilityLabel(headlineSpoken)
+
+                if isMistake { mistakeNote }
+                if expanded { details.transition(.opacity) }
+            }
         }
-        .padding(14)
-        .cardSurface()
         .onChange(of: openSignal) { _, signal in
             guard signal > 0 else { return }
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { expanded = true }
+            withAnimation(.easeOut(duration: 0.22)) { expanded = true }
         }
-        .overlay {
+    }
+
+    private var headlineSpoken: String {
+        [task.label, task.question, task.studentAnswer, pointsLabel].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
+    /// Kopf einer Aufgabe: Nummer und Punkte klein, darunter die eigene Heftzeile (sonst die getippte Aufgabe).
+    private var headline: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(task.label).font(.system(.footnote)).foregroundStyle(Color.subtleText)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if !large && audience == .adult { pointsText }
+                Image(systemName: "chevron.down")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.subtleText)
+                    .rotationEffect(.degrees(expanded ? 180 : 0))
+                    .accessibilityHidden(true)
+            }
+            if let mark = source.mark(for: index) {
+                SheetLine(source: source, mark: mark)
+            } else {
+                Text(task.question).font(theme.font(.body, weight: .semibold))
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(expanded || large ? nil : 3)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if task.needsCheck {
-                RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
-                    .strokeBorder(AppRecipe.coral, lineWidth: 1)
+                Text(audience == .adult ? (task.unreadable ? T("task.unreadable.badge") : T("task.check.badge")) : T("child.open"))
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(Color.coralText)
+            }
+            if large && audience == .adult { pointsText }
+        }
+        .contentShape(Rectangle())
+    }
+
+    /// Was bei einem Fehler ohne Aufklappen dasteht: für Erwachsene die Lösung und der Grund, fürs Kind die Denkfrage.
+    @ViewBuilder private var mistakeNote: some View {
+        if audience == .adult {
+            VStack(alignment: .leading, spacing: 4) {
+                if !task.correctAnswer.isEmpty {
+                    Text(T("task.right.is", task.correctAnswer))
+                        .font(.system(.body, weight: .semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if !task.noteAdult.isEmpty {
+                    Text(task.noteAdult).font(.note(.body))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        } else {
+            ladder
+        }
+    }
+
+    /// Kinderansicht, drei Stufen: Denkfrage → Tipp → Lösungsweg. Die Lösung steht nie von selbst da.
+    @ViewBuilder private var ladder: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(task.thinkQuestion.isEmpty ? T("child.think.default") : task.thinkQuestion)
+                .font(.note())
+                .fixedSize(horizontal: false, vertical: true)
+            if hintShown && !childHint.isEmpty {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("practice.hint")).font(.system(.footnote, weight: .semibold)).foregroundStyle(Color.subtleText)
+                    Text(childHint).font(.system(.body)).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if revealed {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("child.way")).font(.system(.footnote, weight: .semibold)).foregroundStyle(Color.subtleText)
+                    Text(task.explanationChild.isEmpty ? task.correctAnswer : task.explanationChild)
+                        .font(.system(.body)).fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                FlowLayout(spacing: 8) {
+                    if !childHint.isEmpty && !hintShown {
+                        Button(T("child.think.hint")) {
+                            Haptics.tick()
+                            withAnimation(.easeOut(duration: 0.2)) { hintShown = true }
+                        }
+                    }
+                    Button(T("child.think.reveal")) {
+                        Haptics.tick()
+                        withAnimation(.easeOut(duration: 0.2)) { revealed = true }
+                    }
+                }
+                .font(.system(.subheadline, weight: .semibold))
+                .buttonStyle(DecisionChipStyle())
             }
         }
     }
@@ -405,18 +412,18 @@ struct TaskCard: View {
         VStack(alignment: .leading, spacing: 10) {
             if audience == .adult {
                 if !task.readingNote.isEmpty && showsReadingNote {
-                    Label(T("task.reading", task.readingNote), systemImage: "eye.trianglebadge.exclamationmark")
-                        .font(theme.font(.subheadline)).foregroundStyle(Color.coralText)
+                    Text(T("task.reading", task.readingNote))
+                        .font(.system(.subheadline)).foregroundStyle(Color.coralText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                // Getippt, was auf dem Foto steht: so lässt sich die Lesung immer vergleichen.
                 answerLine(task.needsCheck ? T("task.answer.read") : T("task.answer"),
-                           task.studentAnswer.isEmpty ? T("task.noAnswer") : task.studentAnswer,
-                           strike: task.verdict == .wrong && !task.needsCheck)
-                if task.verdict != .correct || task.needsCheck {
-                    answerLine(T("task.correct"), task.correctAnswer, strike: false)
+                           task.studentAnswer.isEmpty ? T("task.noAnswer") : task.question + " " + task.studentAnswer)
+                if task.needsCheck {
+                    answerLine(T("task.correct"), task.correctAnswer)
                 }
                 if task.excluded {
-                    Label(T("task.excluded.body"), systemImage: "minus.circle")
+                    Text(T("task.excluded.body"))
                         .font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                         .fixedSize(horizontal: false, vertical: true)
                     if editable { decision }
@@ -424,22 +431,16 @@ struct TaskCard: View {
                     // Offen: keine Fehlerursache, erst entscheiden.
                     if editable { decision }
                 } else {
-                if !task.noteAdult.isEmpty {
-                    Text(task.noteAdult).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if task.errorKind != .none {
-                    Label(task.errorKind.title, systemImage: task.errorKind.symbol)
-                        .font(.system(.caption, weight: .semibold))
-                        .foregroundStyle(theme.accentSecondary)
-                }
-                // Herkunft der Bewertung: woher Punkte und Urteil stammen und wie sicher sie sind.
-                if showsPoints {
-                    Label(originText, systemImage: task.confirmed ? "person.crop.circle.badge.checkmark" : "sparkles")
-                        .font(.system(.caption)).foregroundStyle(Color.subtleText)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if editable { editor }
-                }
+                    if task.errorKind != .none {
+                        answerLine(T("task.kind"), task.errorKind.title)
+                    }
+                    // Herkunft der Bewertung: woher Punkte und Urteil stammen und wie sicher sie sind.
+                    if showsPoints {
+                        Text(originText)
+                            .font(.system(.footnote)).foregroundStyle(Color.subtleText)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if editable { editor }
+                    }
                 }
             } else if task.excluded {
                 Text(T("child.excluded.detail")).font(theme.font(.body))
@@ -447,54 +448,18 @@ struct TaskCard: View {
             } else if task.needsCheck {
                 Text(T("child.open.detail")).font(theme.font(.body))
                     .fixedSize(horizontal: false, vertical: true)
-            } else if task.verdict != .correct && !task.thinkQuestion.isEmpty && !revealed {
-                // Astra 2-b: erst selbst überlegen, dann die Erklärung.
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(T("child.think.title")).font(.system(.caption, weight: .semibold)).foregroundStyle(Color.subtleText)
-                    Text(task.thinkQuestion).font(theme.font(.body))
-                        .fixedSize(horizontal: false, vertical: true)
-                    // Stufe 2: ein Tipp, der den ersten Schritt zeigt, aber nicht die Lösung.
-                    if hintShown && !childHint.isEmpty {
-                        Label(childHint, systemImage: "lightbulb.fill")
-                            .font(theme.font(.body))
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(10)
-                            .background(AppRecipe.marker.opacity(0.25), in: RoundedRectangle(cornerRadius: 10))
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        if !childHint.isEmpty && !hintShown {
-                            Button {
-                                withAnimation(.easeOut(duration: 0.2)) { hintShown = true }
-                            } label: { Label(T("child.think.hint"), systemImage: "lightbulb.fill") }
-                                .font(.system(.subheadline, weight: .semibold))
-                                .buttonStyle(.bordered).tint(.primary)
-                        }
-                        Button {
-                            withAnimation(.easeOut(duration: 0.2)) { revealed = true }
-                        } label: { Label(T("child.think.reveal"), systemImage: "eye") }
-                            .font(.system(.subheadline, weight: .semibold))
-                            .buttonStyle(.bordered).tint(.primary)
-                    }
-                }
+            } else if task.verdict == .correct && !task.explanationChild.isEmpty {
+                Text(task.explanationChild).font(.note(.body))
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
-                HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: task.verdict == .correct ? "checkmark" : "lightbulb")
-                        .foregroundStyle(task.verdict == .correct ? Color.primary : theme.accentSecondary)
-                    Text(task.explanationChild).font(theme.font(.body))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if task.verdict != .correct && !task.correctAnswer.isEmpty {
-                    answerLine(T("task.correct.child"), task.correctAnswer, strike: false)
-                }
+                answerLine(T("task.answer"), task.studentAnswer.isEmpty ? T("task.noAnswer") : task.question + " " + task.studentAnswer)
             }
         }
-        .padding(.leading, large ? 0 : 46)
     }
 
     /// Punkte selbst festlegen; bei unsicheren Aufgaben zusätzlich „Stimmt so“.
     private var editor: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Divider()
             Stepper(value: Binding(get: { task.pointsAwarded }, set: { task.setPoints($0); onChange?() }),
                     in: 0...max(task.pointsMax, 0), step: 0.5) {
                 Text(T("task.edit.points", task.pointsAwarded.points))
@@ -510,53 +475,63 @@ struct TaskCard: View {
                         .font(.system(.subheadline)).monospacedDigit()
                 }
             }
-            if task.confirmed {
-                Label(T("task.check.done"), systemImage: "checkmark.seal")
-                    .font(.system(.caption)).foregroundStyle(Color.subtleText)
-            }
         }
     }
 
     /// Offene Aufgabe am Blatt prüfen und entscheiden. Erst danach gibt es Haken, Kreuz und Punkte.
     private var decision: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Divider()
             Text(T("task.decide.title")).font(theme.font(.subheadline, weight: .semibold))
             let choices = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
             choices {
                 Button {
                     Haptics.tick(); task.decide(correct: true); onChange?()
-                } label: { Label(T("task.decide.correct"), systemImage: "checkmark") }
+                } label: { Text(T("task.decide.correct")).font(.system(.subheadline, weight: .semibold)) }
                     .buttonStyle(DecisionChipStyle())
                 Button {
                     Haptics.tick(); task.decide(correct: false); onChange?()
-                } label: { Label(T("task.decide.wrong"), systemImage: "xmark") }
+                } label: { Text(T("task.decide.wrong")).font(.system(.subheadline, weight: .semibold)) }
                     .buttonStyle(DecisionChipStyle())
             }
             if !task.unreadable {
                 Button {
                     Haptics.tick(); task.markUnreadable(); onChange?()
-                } label: { Label(T("task.decide.unreadable"), systemImage: "eye.slash") }
+                } label: { Text(T("task.decide.unreadable")).font(.system(.subheadline, weight: .semibold)) }
                     .buttonStyle(DecisionChipStyle())
             } else {
                 Text(T("task.unreadable.body")).font(.system(.caption)).foregroundStyle(Color.subtleText)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     Haptics.tick(); task.exclude(); onChange?()
-                } label: { Label(T("task.decide.exclude"), systemImage: "minus.circle") }
+                } label: { Text(T("task.decide.exclude")).font(.system(.subheadline, weight: .semibold)) }
                     .buttonStyle(DecisionChipStyle())
             }
         }
     }
 
-    private func answerLine(_ label: String, _ value: String, strike: Bool) -> some View {
+    private func answerLine(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.system(.caption)).foregroundStyle(Color.subtleText)
+            Text(label).font(.system(.footnote)).foregroundStyle(Color.subtleText)
             Text(value)
-                .font(.system(.body, design: .monospaced))
-                .strikethrough(strike, color: theme.accent)
+                .font(.system(.body)).monospacedDigit()
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+}
+
+/// Richtige Aufgaben in einer Zeile („b, c, d und f stimmen“), aufklappbar; so steht oben nur, was Aufmerksamkeit braucht.
+enum RightTasks {
+    /// Entschieden, gewertet und richtig.
+    static func isRight(_ task: TaskResult) -> Bool { !task.needsCheck && !task.excluded && task.verdict == .correct }
+
+    static func line(_ tasks: [TaskResult]) -> String {
+        let right = tasks.filter(isRight)
+        let numbers = right.map { $0.number.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        if right.count == 1 { return numbers.isEmpty ? T("tasks.right.unnamed", 1) : T("tasks.right.one", numbers[0]) }
+        guard numbers.count == right.count, right.count <= 12 else { return T("tasks.right.unnamed", right.count) }
+        let formatter = ListFormatter()
+        formatter.locale = AppSprache.locale
+        return T("tasks.right.many", formatter.string(from: numbers) ?? numbers.joined(separator: ", "))
     }
 }
 
@@ -567,31 +542,20 @@ struct GradeHoldCard: View {
     var onConfirmPoints: (() -> Void)?
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol).font(.title2).foregroundStyle(Color.coralText)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(title).font(theme.font(.headline, weight: .semibold))
-                Text(message).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
-                    .fixedSize(horizontal: false, vertical: true)
-                if hold == .estimatedPoints, let onConfirmPoints {
-                    // Weißer Chip mit feiner Linie (Rotstift-D10): sieht nicht mehr deaktiviert aus.
-                    Button(T("hold.points.confirm"), action: onConfirmPoints)
-                        .font(.system(.subheadline, weight: .semibold))
-                        .buttonStyle(DecisionChipStyle())
-                        .padding(.top, 2)
-                }
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(theme.font(.headline, weight: .semibold))
+                .fixedSize(horizontal: false, vertical: true)
+            Text(message).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
+                .fixedSize(horizontal: false, vertical: true)
+            if hold == .estimatedPoints, let onConfirmPoints {
+                Button(T("hold.points.confirm"), action: onConfirmPoints)
+                    .font(.system(.subheadline, weight: .semibold))
+                    .buttonStyle(DecisionChipStyle())
+                    .padding(.top, 4)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
-    }
-
-    private var symbol: String {
-        switch hold {
-        case .openWork: return "text.quote"
-        case .needsCheck: return "questionmark.circle.fill"
-        case .estimatedPoints: return "scalemass"
-        case .nothingGraded: return "minus.circle"
-        }
     }
 
     private var title: String {
@@ -624,55 +588,47 @@ struct PracticeCard: View {
     @State private var showAnswer = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 12) {
-                Text("\(index + 1)")
-                    .font(.system(.subheadline, design: .default).weight(.bold))
-                    .foregroundStyle(theme.accentSecondary)
-                    .frame(width: 26, height: 26)
-                    .background(Circle().strokeBorder(theme.accentSecondary.opacity(0.5), lineWidth: 1.2))
-                Text(item.question).font(theme.font(.body))
-                    .strikethrough(isDone, color: .secondary)
-                    .foregroundStyle(isDone ? Color.secondary : Color.primary)
+        MarginRow {
+            Group {
+                if isDone {
+                    MarkGlyph(kind: .check, variant: index % 3, size: 20)
+                } else {
+                    Text("\(index + 1)").font(.system(.body)).monospacedDigit().foregroundStyle(Color.subtleText)
+                }
+            }
+            .accessibilityHidden(true)
+        } content: {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(item.question).font(theme.font(.body, weight: .semibold))
+                    .foregroundStyle(isDone ? Color.subtleText : Color.primary)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                if let onToggle {
-                    Button {
-                        Haptics.tick()
-                        onToggle()
-                    } label: {
-                        Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
-                            .font(.title2)
-                            .foregroundStyle(isDone ? Color.verdictRight : Color.subtleText)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
+                if showHint && !item.hint.isEmpty {
+                    Text(item.hint).font(.note(.body))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if showAnswer {
+                    Text(T("task.right.is", item.answer))
+                        .font(.system(.body)).monospacedDigit()
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                FlowLayout(spacing: 8) {
+                    if !item.hint.isEmpty && !showHint {
+                        Button(T("practice.hint")) { withAnimation { showHint = true } }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(isDone ? T("practice.undo") : T("practice.done"))
+                    if !showAnswer {
+                        Button(T("practice.answer")) { withAnimation { showAnswer = true } }
+                    }
+                    if let onToggle {
+                        Button(isDone ? T("practice.undo") : T("practice.did")) {
+                            Haptics.tick()
+                            onToggle()
+                        }
+                    }
                 }
+                .font(.system(.subheadline, weight: .semibold))
+                .buttonStyle(DecisionChipStyle())
             }
-            if showHint && !item.hint.isEmpty {
-                Label(item.hint, systemImage: "lightbulb.fill")
-                    .font(.system(.subheadline)).foregroundStyle(Color.subtleText)
-            }
-            if showAnswer {
-                Label(item.answer, systemImage: "checkmark.seal.fill")
-                    .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(Color.verdictRight)
-            }
-            HStack(spacing: 16) {
-                if !item.hint.isEmpty && !showHint {
-                    Button(T("practice.hint")) { withAnimation { showHint = true } }
-                }
-                if !showAnswer {
-                    Button(T("practice.answer")) { withAnimation { showAnswer = true } }
-                }
-            }
-            .font(theme.font(.subheadline, weight: .semibold))
-            .tint(theme.accent)
-            .padding(.leading, 38)
         }
-        .padding(14)
-        .cardSurface()
     }
 }
 
@@ -683,29 +639,28 @@ struct StrengthsCard: View {
     let focus: [String]
 
     var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 14) {
-                column(T("result.strengths"), items: strengths, symbol: "hand.thumbsup.fill", color: Color.verdictRight)
-                if !focus.isEmpty {
-                    Divider()
-                    column(T("result.focus"), items: focus, symbol: "target", color: theme.accentSecondary)
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            if !strengths.isEmpty {
+                row(T("result.strengths"), items: strengths, kind: .check, divider: !focus.isEmpty)
+            }
+            if !focus.isEmpty {
+                row(T("result.focus"), items: focus, kind: .cross, divider: false)
             }
         }
     }
 
-    private func column(_ title: String, items: [String], symbol: String, color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label(title, systemImage: symbol)
-                .font(theme.font(.subheadline, weight: .bold))
-                .foregroundStyle(color)
-            ForEach(items, id: \.self) { text in
-                HStack(alignment: .top, spacing: 8) {
-                    Circle().fill(color.opacity(0.6)).frame(width: 6, height: 6).padding(.top, 7)
-                    Text(text).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+    private func row(_ title: String, items: [String], kind: PhotoMark.Kind, divider: Bool) -> some View {
+        MarginRow(divider: divider) {
+            MarkGlyph(kind: kind, size: 20, gentle: true).accessibilityHidden(true)
+        } content: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.system(.footnote)).foregroundStyle(Color.subtleText)
+                ForEach(items, id: \.self) { text in
+                    Text(text).font(theme.font(.body)).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -734,47 +689,33 @@ struct TextReviewCard: View {
     private let green = Color.verdictRight
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 18) {
             SectionHeader(T("text.title"), trailing: review.corrections.count == 1 ? T("text.count.one") : T("text.count", review.corrections.count))
-            Card {
-                VStack(alignment: .leading, spacing: 10) {
-                    Label(T("text.marked"), systemImage: "pencil.line")
-                        .font(theme.font(.subheadline, weight: .bold)).foregroundStyle(red)
-                    // Ehrlich und vor dem Text: Bei Handschrift kann die KI beim Lesen einzelne Fehler „glätten“ und übersehen.
-                    Label(T("text.limit"), systemImage: "exclamationmark.circle")
-                        .font(.system(.footnote, weight: .semibold)).foregroundStyle(Color.coralText)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(marked)
-                        .font(.system(.body, design: .default))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .textSelection(.enabled)
-                    if let top = review.kindCounts.first, review.corrections.count > 1 {
-                        Label(T("text.mostly", top.0.title, top.1), systemImage: "target")
-                            .font(.system(.footnote, weight: .semibold)).foregroundStyle(theme.accentSecondary)
+            // Ehrlich und vor dem Text: Bei Handschrift kann die KI beim Lesen einzelne Fehler „glätten“ und übersehen.
+            Text(T("text.limit"))
+                .font(.system(.footnote)).foregroundStyle(Color.subtleText)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(marked)
+                .font(.system(.body, design: .serif))
+                .lineSpacing(5)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+            if !review.corrections.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(review.corrections.enumerated()), id: \.offset) { index, correction in
+                        row(correction, index: index, divider: index < review.corrections.count - 1)
                     }
                 }
             }
             if !review.correctedText.isEmpty {
-                versionCard(title: T("text.corrected"), symbol: "checkmark.seal.fill", text: review.correctedText, tint: green)
+                version(title: T("text.corrected"), text: review.correctedText)
             }
             if !review.improvedText.isEmpty && review.improvedText != review.correctedText {
-                versionCard(title: T("text.improved"), symbol: "sparkles", text: review.improvedText, tint: theme.accentSecondary)
-            }
-            if !review.corrections.isEmpty {
-                Card {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Label(T("text.errors"), systemImage: "list.bullet.rectangle")
-                            .font(theme.font(.subheadline, weight: .bold)).foregroundStyle(theme.accent)
-                        ForEach(Array(review.corrections.enumerated()), id: \.offset) { index, correction in
-                            if index > 0 { Divider() }
-                            row(correction)
-                        }
-                    }
-                }
+                version(title: T("text.improved"), text: review.improvedText)
             }
             if !review.levelFeedback.isEmpty {
-                Label(review.levelFeedback, systemImage: "lightbulb")
-                    .font(.system(.subheadline)).foregroundStyle(Color.subtleText)
+                Text(review.levelFeedback)
+                    .font(.note(.body))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -801,46 +742,56 @@ struct TextReviewCard: View {
         return result
     }
 
-    private func versionCard(title: String, symbol: String, text: String, tint: Color) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Label(title, systemImage: symbol).font(theme.font(.subheadline, weight: .bold)).foregroundStyle(tint)
-                    Spacer()
-                    Button {
-                        UIPasteboard.general.string = text
-                        Haptics.tap()
-                        copied = text
-                    } label: {
-                        Image(systemName: copied == text ? "checkmark" : "doc.on.doc")
-                    }
-                    .tint(tint)
-                    .accessibilityLabel(T("text.copy"))
+    private func version(title: String, text: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Rectangle().fill(Color.hairline).frame(height: 1).accessibilityHidden(true)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(title).font(theme.font(.headline, weight: .semibold))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button(copied == text ? T("text.copied") : T("text.copy")) {
+                    UIPasteboard.general.string = text
+                    Haptics.tap()
+                    copied = text
                 }
-                Text(text)
-                    .font(.system(.body, design: .default))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .textSelection(.enabled)
+                .font(.system(.subheadline, weight: .semibold))
+                .foregroundStyle(Color.primary)
+                .frame(minHeight: 44)
             }
+            Text(text)
+                .font(.system(.body, design: .serif))
+                .lineSpacing(5)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
         }
     }
 
-    private func row(_ correction: TextCorrection) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(correction.original).strikethrough().foregroundStyle(red)
-                Image(systemName: "arrow.right").font(.caption).foregroundStyle(Color.subtleText)
-                Text(correction.corrected).bold().foregroundStyle(green)
-            }
-            .font(.system(.subheadline, design: .default))
-            Text(correction.errorKind.title + (correction.rule.isEmpty ? "" : " · " + correction.rule))
-                .font(.system(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
-            if !correction.explanation.isEmpty {
-                Text(correction.explanation).font(.system(.footnote)).foregroundStyle(Color.subtleText)
+    private func row(_ correction: TextCorrection, index: Int, divider: Bool) -> some View {
+        MarginRow(divider: divider) {
+            Text("\(index + 1)").font(.system(.body)).monospacedDigit().foregroundStyle(Color.coralText)
+        } content: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(fix(correction)).font(.system(.body))
+                    .fixedSize(horizontal: false, vertical: true)
+                if !correction.explanation.isEmpty {
+                    Text(correction.explanation).font(.note(.body))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(correction.errorKind.title + (correction.rule.isEmpty ? "" : " · " + correction.rule))
+                    .font(.system(.footnote)).foregroundStyle(Color.subtleText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// „freinds → friends“, falsch durchgestrichen, richtig kräftig.
+    private func fix(_ correction: TextCorrection) -> AttributedString {
+        var wrong = AttributedString(correction.original)
+        wrong.foregroundColor = red
+        wrong.strikethroughStyle = Text.LineStyle(pattern: .solid, color: red)
+        var right = AttributedString(correction.corrected)
+        right.inlinePresentationIntent = .stronglyEmphasized
+        return wrong + AttributedString(" → ") + right
     }
 }
 
@@ -865,14 +816,15 @@ struct AnswerCard: View {
     }
 
     var body: some View {
-        Card {
+        MarginRow(divider: false) {
+            MarkGlyph(kind: .check, size: 20).accessibilityHidden(true)
+        } content: {
             VStack(alignment: .leading, spacing: 10) {
-                Label(question, systemImage: "questionmark.bubble.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(theme.accentSecondary)
+                Text(question)
+                    .font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(parts.main)
-                    .font(theme.font(.body))
+                    .font(.note())
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
                 if !parts.more.isEmpty {
@@ -910,10 +862,9 @@ struct AskCard: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        Card {
+        FlatBlock(spacing: 12) {
             VStack(alignment: .leading, spacing: 12) {
-                Label(T("ask.title"), systemImage: "bubble.left.and.text.bubble.right")
-                    .font(theme.font(.headline, weight: .semibold))
+                SectionHeader(T("ask.title"))
                 if busy {
                     HStack(spacing: 10) {
                         ProgressView()
@@ -923,28 +874,34 @@ struct AskCard: View {
                 } else if asksLeft > 0 {
                     Text(intro ?? T("ask.body")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                         .fixedSize(horizontal: false, vertical: true)
-                    ForEach(suggestions, id: \.self) { suggestion in
-                        Button { onAsk(suggestion) } label: {
-                            Label(suggestion, systemImage: "arrow.turn.down.right")
-                                .font(theme.font(.subheadline))
-                                .multilineTextAlignment(.leading)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(spacing: 0) {
+                        ForEach(suggestions, id: \.self) { suggestion in
+                            Button { onAsk(suggestion) } label: {
+                                HStack(spacing: 10) {
+                                    Text(suggestion)
+                                        .font(theme.font(.body))
+                                        .multilineTextAlignment(.leading)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                    RowChevron()
+                                }
+                                .padding(.vertical, 12)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            Rectangle().fill(Color.hairline).frame(height: 1)
                         }
-                        .buttonStyle(.bordered)
-                        .tint(theme.accentSecondary)
                     }
-                    HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 10) {
                         TextField(T("ask.placeholder"), text: $text, axis: .vertical)
                             .lineLimit(1...4)
                             .focused($focused)
                             .submitLabel(.send)
                             .onSubmit(send)
                             .textFieldStyle(.roundedBorder)
-                        Button(action: send) {
-                            Image(systemName: "arrow.up.circle.fill").font(.title2)
-                        }
-                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                        .accessibilityLabel(T("ask.send"))
+                        Button(T("ask.send"), action: send)
+                            .buttonStyle(OutlineButtonStyle())
+                            .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                     Text((asksLeft == 1 ? T("ask.left.one") : T("ask.left", asksLeft)) + " " + T("ask.resend")).font(.system(.caption)).foregroundStyle(Color.subtleText)
                         .fixedSize(horizontal: false, vertical: true)

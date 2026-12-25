@@ -11,11 +11,22 @@ struct OpenCheckCard: View {
     let images: [UIImage]
     let remaining: Int
     var onChange: () -> Void
+    /// Foto und Zeichen für die eigene Heftzeile; `index` ist die Aufgabe.
+    var source = SheetSource()
+    var index = 0
     @State private var showSource = false
 
-    /// Was unsicher ist, groß und genau einmal („124 oder 144?“); ohne Hinweis die gelesene Antwort.
-    private var readingLine: String {
-        task.readingNote.isEmpty ? T("open.read", task.studentAnswer.isEmpty ? "–" : task.studentAnswer) : task.readingNote
+    /// Was unsicher ist, groß und genau einmal („124 oder 144?“), der Rest des Hinweises klein darunter;
+    /// ohne Hinweis die gelesene Antwort.
+    static func reading(_ task: TaskResult) -> (title: String, detail: String) {
+        let note = task.readingNote.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !note.isEmpty else {
+            return (T("open.read", task.studentAnswer.isEmpty ? "–" : task.studentAnswer), "")
+        }
+        guard let mark = note.firstIndex(of: "?") else { return (note, "") }
+        let title = String(note[...mark])
+        let rest = note[note.index(after: mark)...].trimmingCharacters(in: .whitespacesAndNewlines)
+        return (title, rest)
     }
 
     /// Index der Seite für die kleine Vorschau: die Seite aus `mark.page` der offenen Aufgabe, wenn es sie gibt;
@@ -25,44 +36,36 @@ struct OpenCheckCard: View {
         return mark.pageIndex
     }
 
-    private var previewImage: UIImage? {
-        let index = OpenCheckCard.previewIndex(for: task, pageCount: images.count)
-        return images.indices.contains(index) ? images[index] : images.first
-    }
-
     var body: some View {
-        Card(padding: 16) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .center, spacing: 8) {
-                    Circle().fill(Color.verdictOpen).frame(width: 8, height: 8)
-                    Text(remaining > 1 ? T("open.title.many", remaining) : T("open.title"))
-                        .font(theme.font(.subheadline, weight: .semibold))
-                }
-                HStack(alignment: .center, spacing: 12) {
-                    // Kleines Blatt, Tippen öffnet alle Seiten groß.
-                    Button { showSource = true } label: {
-                        Color.clear
-                            .frame(width: 54, height: 72)
-                            .overlay(alignment: .top) {
-                                if let preview = previewImage {
-                                    Image(uiImage: preview).resizable().scaledToFill()
-                                }
-                            }
-                            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Color.secondary.opacity(0.25)))
-                            .overlay(alignment: .bottomTrailing) {
-                                Image(systemName: "magnifyingglass").font(.caption.weight(.bold))
-                                    .padding(4).background(.thinMaterial, in: Circle()).padding(3)
-                            }
+        let reading = OpenCheckCard.reading(task)
+        MarginRow {
+            MarkGlyph(kind: .question, variant: index % 3, size: 24).accessibilityHidden(true)
+        } content: {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(remaining > 1 ? T("open.title.many", remaining) : task.label + " · " + T("open.you"))
+                    .font(.system(.footnote)).foregroundStyle(Color.subtleText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button { showSource = true } label: {
+                    if let mark = source.mark(for: index) {
+                        SheetLine(source: source, mark: mark)
+                    } else {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(task.question).font(.system(.body)).foregroundStyle(Color.primary)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(T("source.open")).font(.system(.subheadline, weight: .semibold)).underline()
+                                .foregroundStyle(Color.primary)
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("source.open"))
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(task.label + " · " + task.question)
-                            .font(.system(.footnote, weight: .semibold)).foregroundStyle(Color.subtleText)
-                            .lineLimit(2)
-                        Text(readingLine)
-                            .font(.system(size: 22, weight: .semibold))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("source.open") + ", " + task.question)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(reading.title)
+                        .font(.system(.title2, weight: .semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !reading.detail.isEmpty {
+                        Text(reading.detail).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -72,9 +75,7 @@ struct OpenCheckCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // Drei Wege, gleich groß: richtig, falsch, unlesbar (bzw. ohne Wertung, wenn schon unlesbar).
-                // Passen sie nicht ganz (natürliche Breite) in eine Zeile – lange Sprache, große Schrift –, stehen sie
-                // untereinander; nie mit „…“ abgeschnitten (Rotstift-D13).
-                // Drei gleich schwere Chips (Rotstift-D5): feine Linie, dunkler Text, kein Pastellgrün/-rot.
+                // Passen sie nicht ganz in eine Zeile – lange Sprache, große Schrift –, stehen sie untereinander (Rotstift-D13).
                 DecisionRowLayout(spacing: 8) { decisionButtons }
                     .buttonStyle(DecisionChipStyle())
                     .labelStyle(.titleOnly)
@@ -104,28 +105,24 @@ struct OpenCheckCard: View {
     }
 }
 
-/// Blatt über die volle Breite (Rotstift-D1): alle Seiten zum Wischen, Tippen öffnet den Vergleich.
-/// Darüber die Korrekturzeichen in Koralle an der Stelle, an der die KI die Antwort gefunden hat (Markenzeichen „Rotstift“).
+/// Das eigene Blatt über die volle Breite, zugeschnitten auf die Antworten: alle Seiten zum Wischen, Tippen öffnet das
+/// ganze Blatt. Darauf die Korrekturzeichen an der Stelle, an der die KI die Antwort gefunden hat.
 struct SheetPhotoStrip: View {
     let images: [UIImage]
-    var height: CGFloat = 300
-    /// Gesetzt: das Blatt wird unten auf den Inhalt zugeschnitten (bis zum letzten Zeichen), höchstens `height`,
-    /// mindestens dieser Wert (Rotstift-D11: leere Heftlinien kosten sonst Platz über dem Hauptknopf).
-    var minHeight: CGFloat? = nil
     /// Zeichen je Aufgabe; leer = keine (ältere Arbeiten, Beispiel-Modus mit eigenem Foto).
     var marks: [PhotoMark] = []
+    /// Kinderansicht: Schleife statt Kreuz.
+    var gentle = false
+    /// Zeichen nacheinander nachziehen (frisches Ergebnis).
+    var animated = true
     /// Tippen auf ein Zeichen: Index der Aufgabe.
     var onMarkTap: (Int) -> Void = { _ in }
     let onTap: () -> Void
     @State private var width: CGFloat = 0
-    /// Angezeigte Seite (0 = erste); Höhe und Seitenverhältnis gelten je Seite.
+    /// Angezeigte Seite (0 = erste); Ausschnitt und Höhe gelten je Seite.
     @State private var selection = 0
 
-    /// Gezeigte Höhe der angezeigten Seite.
-    private var shownHeight: CGFloat {
-        SheetPhotoStrip.pageHeight(forPage: selection, images: images.map(\.size), marks: marks, width: width,
-                               height: height, minHeight: minHeight)
-    }
+    private static let maxRatio: CGFloat = 1.12
 
     /// Gezeigte Höhe einer Seite: ohne `minHeight` fest, sonst bis knapp unter das tiefste Zeichen dieser Seite
     /// (ohne Zeichen auf dieser Seite `minHeight`). Seitenverhältnis und Zeichen nur dieser Seite, nie über alle Seiten.
@@ -144,32 +141,41 @@ struct SheetPhotoStrip: View {
         return min(height, max(minHeight, bottom))
     }
 
+    private func onPage(_ index: Int) -> [PhotoMark] { marks.filter { $0.page == index } }
+
+    /// Höhe der gewählten Seite (der Wischer braucht eine feste Höhe).
+    private var pagerHeight: CGFloat {
+        guard images.indices.contains(selection), width > 0 else { return 300 }
+        let ratio = SheetPage.ratio(area: SheetCrop.area(of: onPage(selection)), imageSize: images[selection].size,
+                                    maxRatio: SheetPhotoStrip.maxRatio)
+        return width * ratio
+    }
+
     var body: some View {
-        let height = shownHeight
         Group {
             if images.count > 1 {
-                TabView(selection: $selection) {
-                    ForEach(Array(images.enumerated()), id: \.offset) { index, image in
-                        page(image, index: index)
-                            .overlay(alignment: .topLeading) {
-                                Text(T("source.page", index + 1, images.count))
-                                    .font(.system(.caption, weight: .semibold))
-                                    .padding(.horizontal, 8).padding(.vertical, 4)
-                                    .background(.thinMaterial, in: Capsule())
-                                    .padding(8)
+                VStack(alignment: .leading, spacing: 8) {
+                    TabView(selection: $selection) {
+                        ForEach(Array(images.enumerated()), id: \.offset) { index, image in
+                            VStack(spacing: 0) {
+                                page(image, index: index)
+                                Spacer(minLength: 0)
                             }
                             .tag(index)
+                        }
                     }
+                    .tabViewStyle(.page(indexDisplayMode: .never))
+                    .frame(height: pagerHeight)
+                    .animation(.easeInOut(duration: 0.2), value: selection)
+                    Text(T("source.page", selection + 1, images.count))
+                        .font(.system(.footnote)).foregroundStyle(Color.subtleText).monospacedDigit()
+                        .padding(.horizontal, 20)
                 }
-                .tabViewStyle(.page(indexDisplayMode: .always))
-                .indexViewStyle(.page(backgroundDisplayMode: .always))
             } else if let first = images.first {
                 page(first, index: 0)
             }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: height)
-        .animation(.easeInOut(duration: 0.2), value: selection)
         .onChange(of: images.count) { _, count in
             if selection >= count { selection = 0 }
         }
@@ -180,14 +186,6 @@ struct SheetPhotoStrip: View {
                     .onChange(of: geo.size.width) { _, newWidth in width = newWidth }
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.secondary.opacity(0.2)))
-        .overlay(alignment: .bottomTrailing) {
-            Image(systemName: "arrow.up.left.and.arrow.down.right")
-                .font(.footnote.weight(.bold))
-                .padding(8).background(.thinMaterial, in: Circle()).padding(10)
-                .allowsHitTesting(false)
-        }
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
         .accessibilityElement(children: .ignore)
@@ -196,21 +194,12 @@ struct SheetPhotoStrip: View {
         .accessibilityAction { onTap() }
     }
 
-    /// Eine Seite, oben bündig zugeschnitten; das Bild bestimmt nie die Breite der Ansicht.
     private func page(_ image: UIImage, index: Int) -> some View {
-        Color.white
-            .frame(maxWidth: .infinity)
-            .frame(height: shownHeight)
-            .overlay(alignment: .top) {
-                Image(uiImage: image).resizable().scaledToFill()
-            }
-            .overlay {
-                let onPage = marks.filter { $0.page == index }
-                if !onPage.isEmpty {
-                    PhotoMarksOverlay(marks: onPage, imageSize: image.size, onTap: onMarkTap)
-                }
-            }
-            .clipped()
+        let shown = onPage(index)
+        return SheetPage(image: image, marks: shown, area: SheetCrop.area(of: shown), gentle: gentle,
+                         maxRatio: SheetPhotoStrip.maxRatio, animated: animated, onMarkTap: onMarkTap)
+            .overlay(alignment: .top) { Rectangle().fill(Color.sheetEdge).frame(height: 1) }
+            .overlay(alignment: .bottom) { Rectangle().fill(Color.sheetEdge).frame(height: 1) }
     }
 }
 
@@ -327,35 +316,51 @@ enum PhotoMarkLayout {
     }
 }
 
-/// Legt die Zeichen über das Foto, wie `page` es zeigt (füllend, oben bündig, waagerecht mittig), Lage aus `PhotoMarkLayout`.
+/// Legt die Zeichen über das Foto, wie `SheetPage` es zeigt (füllend, oben bündig), Lage aus `PhotoMarkLayout`.
 struct PhotoMarksOverlay: View {
     let marks: [PhotoMark]
     let imageSize: CGSize
-    let onTap: (Int) -> Void
+    let gentle: Bool
+    /// Tippen auf ein Zeichen: Index der Aufgabe; nil = nur ansehen.
+    let onTap: ((Int) -> Void)?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Bildschirmfotos zeigen die Zeichen gleich fertig (sonst hielte das Foto einen halben Strich fest).
-    @State private var drawn = UserDefaults.standard.bool(forKey: "shotScan")
+    /// Ohne Bewegung (gespeicherte Arbeiten, Bildschirmfotos) stehen die Zeichen gleich fertig da.
+    @State private var drawn: Bool
+
+    init(marks: [PhotoMark], imageSize: CGSize, gentle: Bool = false, animated: Bool = true, onTap: ((Int) -> Void)?) {
+        self.marks = marks
+        self.imageSize = imageSize
+        self.gentle = gentle
+        self.onTap = onTap
+        _drawn = State(initialValue: !animated || UserDefaults.standard.bool(forKey: "shotScan"))
+    }
 
     var body: some View {
         GeometryReader { geo in
             let placed = PhotoMarkLayout.positions(marks, imageSize: imageSize, view: geo.size)
             ZStack(alignment: .topLeading) {
                 ForEach(placed) { item in
-                    Button { Haptics.tick(); onTap(item.mark.task) } label: {
-                        // Derselbe Handstrich in derselben Farbe je Urteil wie in der Aufgabenliste (Rotstift-D24).
-                        MarkGlyph(kind: item.mark.kind, variant: item.mark.task % 3, size: PhotoMarkLayout.size,
-                                  onPaper: true, progress: drawn ? 1 : 0)
-                            .animation(reduceMotion ? nil : Animation.easeOut(duration: 0.3).delay(0.2 + Double(item.mark.order) * 0.25), value: drawn)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .position(x: item.point.x, y: item.point.y)
+                    glyph(item.mark).position(x: item.point.x, y: item.point.y)
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
         .onAppear { drawn = true }
+    }
+
+    @ViewBuilder private func glyph(_ mark: PhotoMark) -> some View {
+        // Derselbe Handstrich in derselben Farbe je Urteil wie in der Aufgabenliste (Rotstift-D24).
+        let drawing = MarkGlyph(kind: mark.kind, variant: mark.task % 3, size: PhotoMarkLayout.size,
+                                onPaper: true, progress: drawn ? 1 : 0, gentle: gentle)
+            .animation(reduceMotion ? nil : Animation.easeOut(duration: 0.3).delay(0.2 + Double(mark.order) * 0.25), value: drawn)
+        if let onTap {
+            Button { Haptics.tick(); onTap(mark.task) } label: {
+                drawing.frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        } else {
+            drawing
+        }
     }
 }
 

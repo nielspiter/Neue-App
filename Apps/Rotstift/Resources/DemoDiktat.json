@@ -1,0 +1,142 @@
+{
+  "is_schoolwork": true,
+  "subject": "german",
+  "topic": "Wörter mit ie",
+  "level_guess": "Klasse 3",
+  "tasks": [
+    {
+      "number": "1",
+      "question": "Die Biene fliegt zur Wiese.",
+      "student_answer": "Die Biene fliegt zur Wiese.",
+      "correct_answer": "Die Biene fliegt zur Wiese.",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig geschrieben.",
+      "think_question_child": "",
+      "hint_child": "",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": "",
+      "mark": {
+        "page": 1,
+        "x": 0.533,
+        "x_end": 0.58,
+        "y": 0.167
+      }
+    },
+    {
+      "number": "2",
+      "question": "Dort liegt ein Stein.",
+      "student_answer": "Dort ligt ein Stein.",
+      "correct_answer": "Dort liegt ein Stein.",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "Du hörst ein langes i, also schreibst du ie: liegt.",
+      "think_question_child": "Sprich das Wort langsam. Klingt das i kurz oder lang?",
+      "hint_child": "Ein langes i schreibst du meistens mit ie.",
+      "note_adult": "Langes i nicht als ie geschrieben.",
+      "certainty": "sure",
+      "reading_note": "",
+      "mark": {
+        "page": 1,
+        "x": 0.285,
+        "x_end": 0.31,
+        "y": 0.205
+      }
+    },
+    {
+      "number": "3",
+      "question": "Wir spielen vier Stunden.",
+      "student_answer": "Wir spielen vier Stunden.",
+      "correct_answer": "Wir spielen vier Stunden.",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig geschrieben.",
+      "think_question_child": "",
+      "hint_child": "",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": "",
+      "mark": {
+        "page": 1,
+        "x": 0.491,
+        "x_end": 0.557,
+        "y": 0.248
+      }
+    },
+    {
+      "number": "4",
+      "question": "Papa schreibt einen Brief.",
+      "student_answer": "Papa schreibt einen Brif.",
+      "correct_answer": "Papa schreibt einen Brief.",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "Brief hat ein langes i, also ie.",
+      "think_question_child": "Klingt das i in diesem Wort wie in „Biene“ oder wie in „Kind“?",
+      "hint_child": "Vergleiche es mit „Biene“.",
+      "note_adult": "Gleicher Fehler wie in Satz 2.",
+      "certainty": "sure",
+      "reading_note": "",
+      "mark": {
+        "page": 1,
+        "x": 0.526,
+        "x_end": 0.559,
+        "y": 0.289
+      }
+    },
+    {
+      "number": "5",
+      "question": "Ich verliere nie.",
+      "student_answer": "Ich verliere nie.",
+      "correct_answer": "Ich verliere nie.",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig geschrieben.",
+      "think_question_child": "",
+      "hint_child": "",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": "",
+      "mark": {
+        "page": 1,
+        "x": 0.383,
+        "x_end": 0.41,
+        "y": 0.328
+      }
+    }
+  ],
+  "points_printed": true,
+  "strengths": [
+    "Satzanfänge und Punkte sitzen"
+  ],
+  "practice_focus": [
+    "Wörter mit ie"
+  ],
+  "practice": [
+    {
+      "question": "Setze ein: Der R__se schläft.",
+      "hint": "Klingt das i lang?",
+      "answer": "Riese"
+    },
+    {
+      "question": "Setze ein: Das T__r frisst Gras.",
+      "hint": "Vergleiche mit „Biene“.",
+      "answer": "Tier"
+    }
+  ],
+  "summary_child": "Drei Sätze stimmen. Bei zweien horchen wir auf das lange i.",
+  "summary_adult": "Rechtschreibung meist sicher. Das lange i fehlt in „liegt“ und „Brief“.",
+  "legibility": "good",
+  "note": "",
+  "work_type": "closed"
+}

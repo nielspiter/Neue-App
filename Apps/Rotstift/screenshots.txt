@@ -1,63 +1,29 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26.
 1-begruessung -shotStage 0
-1-fragebogen-rolle -shotStage 0 -shotQuestion 1
-2-schwaerzen -shotStage 2 -shotRedact YES -qaPhoto qa-schwaerzen.jpg
-2b-so-geht-es-hinaus -shotStage 2 -shotRedact YES -shotOutgoing YES -qaPhoto qa-schwaerzen.jpg
-3-heute -shotStage 2 -seedDemo YES
+1b-rolle -shotStage 0 -shotQuestion 1
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+3-heute -shotStage 2 -seedDemo YES
+3b-heute-leer -shotStage 2
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-4b-aufgaben -shotStage 2 -seedDemo YES -shotScan YES -shotFocus tasks -shotExpand YES
-4c-text -shotStage 2 -seedDemo YES -shotScan YES -shotDemo text -shotFocus text
-4d-fragnach -shotStage 2 -seedDemo YES -shotScan YES -shotDemo text -shotAsk YES -shotFocus answer
-4f-fuerskind -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child
-4m-kind-denkfrage -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child -shotExpandWrong YES -shotFocus tasks
-4n-kind-tipp -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child -shotExpandWrong YES -shotFocus tasks -shotHint YES
-4e-korrekturbogen -shotStage 2 -seedDemo YES -shotScan YES -shotOpen bogen
-4g-entschieden-richtig -shotStage 2 -seedDemo YES -shotScan YES -shotDecide correct -shotAudience child
-4h-entschieden-falsch -shotStage 2 -seedDemo YES -shotScan YES -shotDecide wrong -shotFocus tasks
-4i-unlesbar -shotStage 2 -seedDemo YES -shotScan YES -shotDecide unreadable
-4j-ohne-aufgabe -shotStage 2 -seedDemo YES -shotScan YES -shotDecide exclude
-4k-ohne-aufgabe-kind -shotStage 2 -seedDemo YES -shotScan YES -shotDecide exclude -shotAudience child
+4h-note -shotStage 2 -seedDemo YES -shotScan YES -shotDecide wrong
+4f-fuerskind -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child -shotHint YES
+4c-text -shotStage 2 -seedDemo YES -shotScan YES -shotDemo text
 5-mappe -shotStage 2 -seedDemo YES -startTab folder
-5d-mappe-ohne-aufgabe -shotStage 2 -seedDemo YES -startTab folder -shotDecide exclude
-4l-bogen-ohne-aufgabe -shotStage 2 -seedDemo YES -shotScan YES -shotDecide exclude -shotOpen bogen
+5b-arbeit -shotStage 2 -seedDemo YES -startTab folder -shotDetail YES
+5c-geschafft -shotStage 2 -seedDemo YES -startTab folder -shotDetail YES -shotWork done
 6-lernstand -shotStage 2 -seedDemo YES -startTab progress
 6b-fehlersammlung -shotStage 2 -seedDemo YES -startTab progress -shotOpen collection
-6c-uebungsblatt -shotStage 2 -seedDemo YES -startTab progress -shotOpen sheet
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-10-heute-grosse-schrift -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
-10b-lernstand-grosse-schrift -shotStage 2 -seedDemo YES -startTab progress -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
-4p-zwei-seiten -shotStage 2 -seedDemo YES -shotScan YES -shotPages 2 -shotOpen source
-4q-schliessen-rueckfrage -shotStage 2 -seedDemo YES -shotScan YES -shotCloseAsk YES
-5e-mappe-blatt -shotStage 2 -seedDemo YES -startTab folder -shotDetail YES
-2c-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES
-4r-freier-text -shotStage 2 -seedDemo YES -shotScan YES -shotDemo text
-gross-1-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-1-frage -shotStage 0 -shotQuestion 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-3-heute -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotDecide correct -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-4-aufgaben -shotStage 2 -seedDemo YES -shotScan YES -shotFocus tasks -shotExpand YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotFocus tasks -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-5-mappe -shotStage 2 -seedDemo YES -startTab folder -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-5-arbeit -shotStage 2 -seedDemo YES -startTab folder -shotDetail YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-6-fehlersammlung -shotStage 2 -seedDemo YES -startTab progress -shotOpen collection -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-7-profil -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-fr-1-begruessung -shotStage 0 -AppleLanguages (fr) -AppleLocale fr_FR
-fr-3-heute -shotStage 2 -seedDemo YES -startTab home -AppleLanguages (fr) -AppleLocale fr_FR
-fr-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -AppleLanguages (fr) -AppleLocale fr_FR
-fr-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotDecide correct -AppleLanguages (fr) -AppleLocale fr_FR
-fr-7-profil -shotStage 2 -seedDemo YES -startTab profile -AppleLanguages (fr) -AppleLocale fr_FR
-pl-3-heute -shotStage 2 -seedDemo YES -startTab home -AppleLanguages (pl) -AppleLocale pl_PL
+pl-1-begruessung -shotStage 0 -AppleLanguages (pl) -AppleLocale pl_PL
 pl-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (pl) -AppleLocale pl_PL
-pl-6-lernstand -shotStage 2 -seedDemo YES -startTab progress -AppleLanguages (pl) -AppleLocale pl_PL
-pl-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
+fr-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
 dark
 9-heute-dunkel -shotStage 2 -seedDemo YES -startTab home
-9b-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotDecide correct
-9c-aufgaben-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotFocus tasks -shotExpand YES
-9d-lernstand-dunkel -shotStage 2 -seedDemo YES -startTab progress
-9e-arbeit-dunkel -shotStage 2 -seedDemo YES -startTab folder -shotDetail YES
-9f-profil-dunkel -shotStage 2 -seedDemo YES -startTab profile
+9b-kind-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child
 9g-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 light

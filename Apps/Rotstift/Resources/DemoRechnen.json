@@ -1,7 +1,7 @@
 {
   "is_schoolwork": true,
   "subject": "math",
-  "topic": "Rechnen: Einmaleins und Plus/Minus",
+  "topic": "Einmaleins und Plus/Minus",
   "level_guess": "Klasse 3",
   "tasks": [
     {
@@ -13,11 +13,18 @@
       "points_awarded": 0,
       "points_max": 1,
       "error_type": "calculation",
-      "explanation_child": "Fast! 7 · 8 ist 56. Merktrick: 5, 6, 7, 8, also 56 = 7 · 8.", "think_question_child": "Wie viel ist 8 · 8? Und was passiert, wenn du davon einmal 8 wegnimmst?", "hint_child": "7 · 8 ist dasselbe wie 8 · 8 minus einmal 8.",
-      "note_adult": "Einmaleins-Reihe mit 7 noch nicht sicher.",
+      "explanation_child": "8 · 8 ist 64. Einmal 8 weniger ist 56, also ist 7 · 8 = 56.",
+      "think_question_child": "Wie viel ist 8 · 8? Und was passiert, wenn du davon einmal 8 wegnimmst?",
+      "hint_child": "7 · 8 ist dasselbe wie 8 · 8 minus einmal 8.",
+      "note_adult": "Die Siebener-Reihe ist noch nicht sicher.",
       "certainty": "sure",
       "reading_note": "",
-      "mark": {"page": 1, "x": 0.24, "x_end": 0.26, "y": 0.154}
+      "mark": {
+        "page": 1,
+        "x": 0.325,
+        "x_end": 0.35,
+        "y": 0.198
+      }
     },
     {
       "number": "b",
@@ -28,11 +35,16 @@
       "points_awarded": 1,
       "points_max": 1,
       "error_type": "none",
-      "explanation_child": "Richtig, auch mit dem Übertrag!",
+      "explanation_child": "Richtig gerechnet.",
       "note_adult": "",
       "certainty": "sure",
       "reading_note": "",
-      "mark": {"page": 1, "x": 0.31, "x_end": 0.34, "y": 0.189}
+      "mark": {
+        "page": 1,
+        "x": 0.423,
+        "x_end": 0.459,
+        "y": 0.254
+      }
     },
     {
       "number": "c",
@@ -43,11 +55,16 @@
       "points_awarded": 1,
       "points_max": 1,
       "error_type": "none",
-      "explanation_child": "Super, du kennst die Umkehraufgabe 9 · 9 = 81.",
+      "explanation_child": "Richtig gerechnet.",
       "note_adult": "",
       "certainty": "sure",
       "reading_note": "",
-      "mark": {"page": 1, "x": 0.25, "x_end": 0.26, "y": 0.229}
+      "mark": {
+        "page": 1,
+        "x": 0.334,
+        "x_end": 0.347,
+        "y": 0.312
+      }
     },
     {
       "number": "d",
@@ -58,11 +75,16 @@
       "points_awarded": 1,
       "points_max": 1,
       "error_type": "none",
-      "explanation_child": "Klasse, über die Nullen hinweg richtig gerechnet.",
+      "explanation_child": "Richtig gerechnet.",
       "note_adult": "",
       "certainty": "sure",
       "reading_note": "",
-      "mark": {"page": 1, "x": 0.33, "x_end": 0.355, "y": 0.264}
+      "mark": {
+        "page": 1,
+        "x": 0.442,
+        "x_end": 0.478,
+        "y": 0.367
+      }
     },
     {
       "number": "e",
@@ -76,8 +98,15 @@
       "explanation_child": "12 · 12 ist 144. Rechne in zwei Schritten: 10 · 12 = 120 und 2 · 12 = 24, zusammen 144.",
       "note_adult": "Wenn 124 dasteht: Teilprodukte falsch zusammengesetzt (120 + 4 statt 120 + 24).",
       "certainty": "check",
-      "reading_note": "124 oder 144? Die 2 könnte auch eine 4 sein",
-      "mark": {"page": 1, "x": 0.29, "x_end": 0.32, "y": 0.303}
+      "reading_note": "124 oder 144? Die 2 könnte auch eine 4 sein.",
+      "mark": {
+        "page": 1,
+        "x": 0.391,
+        "x_end": 0.427,
+        "y": 0.425
+      },
+      "think_question_child": "Wie viel ist 10 · 12? Und wie viel ist 2 · 12?",
+      "hint_child": "Rechne in zwei Schritten und zähle beide Ergebnisse zusammen."
     },
     {
       "number": "f",
@@ -88,35 +117,40 @@
       "points_awarded": 1,
       "points_max": 1,
       "error_type": "none",
-      "explanation_child": "Richtig!",
+      "explanation_child": "Richtig gerechnet.",
       "note_adult": "",
       "certainty": "sure",
       "reading_note": "",
-      "mark": {"page": 1, "x": 0.25, "x_end": 0.27, "y": 0.342}
+      "mark": {
+        "page": 1,
+        "x": 0.33,
+        "x_end": 0.355,
+        "y": 0.482
+      }
     }
   ],
   "points_printed": false,
   "strengths": [
-    "Plus und Minus mit Übertrag sicher",
-    "Umkehraufgaben beim Teilen"
+    "Plus und Minus mit Übertrag",
+    "Teilen ohne Rest"
   ],
   "practice_focus": [
     "Siebener-Reihe"
   ],
   "practice": [
     {
-      "question": "7 · 6 = ?",
+      "question": "7 · 6 =",
       "hint": "Denk an 7 · 5 und dann noch eine 7 dazu.",
       "answer": "42"
     },
     {
-      "question": "7 · 9 = ?",
+      "question": "7 · 9 =",
       "hint": "7 · 10 minus 7.",
       "answer": "63"
     }
   ],
-  "summary_child": "Plus, Minus und Teilen kannst du schon. Schauen wir uns 7 · 8 an. Bei 12 · 12 schauen wir noch zusammen aufs Blatt.",
-  "summary_adult": "Addition, Subtraktion und Division sicher. Bei 7 · 8 hakt die Siebener-Reihe. Aufgabe e) ist offen: Die Ziffer ist nicht eindeutig (124 oder 144), bitte am Blatt prüfen.",
+  "summary_child": "Plus, Minus und Teilen kannst du schon. Bei 7 · 8 schauen wir uns den Weg an.",
+  "summary_adult": "Plus, Minus und Teilen sitzen. Bei 7 · 8 hakt die Siebener-Reihe.",
   "legibility": "good",
   "note": "",
   "work_type": "closed"

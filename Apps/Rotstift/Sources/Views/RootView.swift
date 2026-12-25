@@ -14,7 +14,7 @@ struct RootView: View {
     var body: some View {
         TabShell(
             tabs: [
-                ShellTab(id: "home", title: T("tab.home"), systemImage: "tray.full") {
+                ShellTab(id: "home", title: T("tab.home"), systemImage: "doc.text") {
                     HomeView(onScan: { showScan = true }, onShowAll: { tab = "folder" })
                 },
                 ShellTab(id: "folder", title: T("tab.folder"), systemImage: "folder") {
@@ -28,7 +28,7 @@ struct RootView: View {
                 }
             ],
             selection: $tab,
-            scanLabel: T("scan.button"),
+            scanLabel: T("home.scan"),
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)
@@ -102,10 +102,29 @@ enum ScreenshotSupport {
     /// englischer Text mit Fehlern. `-shotDemo text` wählt den Text.
     static var demoName: String { UserDefaults.standard.string(forKey: "shotDemo") == "text" ? "DemoText" : "DemoRechnen" }
 
-    static func load(_ name: String) -> CorrectionAnalysis? {
+    /// Beispieldaten in der Sprache der App: Die Vorlagen sind deutsch, `DemoSprachen.json` ersetzt ihre Sätze.
+    static func data(_ name: String) -> Data? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode(CorrectionAnalysis.self, from: data)
+        let code = AppSprache.code
+        guard code != "de",
+              let tableURL = Bundle.main.url(forResource: "DemoSprachen", withExtension: "json"),
+              let tableData = try? Data(contentsOf: tableURL),
+              let tables = try? JSONDecoder().decode([String: [String: String]].self, from: tableData),
+              let table = tables[code],
+              let object = try? JSONSerialization.jsonObject(with: data) else { return data }
+        return (try? JSONSerialization.data(withJSONObject: translated(object, table))) ?? data
+    }
+
+    private static func translated(_ value: Any, _ table: [String: String]) -> Any {
+        if let text = value as? String { return table[text] ?? text }
+        if let list = value as? [Any] { return list.map { translated($0, table) } }
+        if let object = value as? [String: Any] { return object.mapValues { translated($0, table) } }
+        return value
+    }
+
+    static func load(_ name: String) -> CorrectionAnalysis? {
+        data(name).flatMap { try? JSONDecoder().decode(CorrectionAnalysis.self, from: $0) }
     }
 
     static func demo() -> CorrectionAnalysis? { load("DemoRechnen") }
@@ -153,6 +172,12 @@ enum ScreenshotSupport {
     /// `-shotDetail YES`: in der Mappe gleich die neueste Arbeit öffnen (Knopf „Blatt ansehen“, Rotstift-P4).
     static var opensDetail: Bool { UserDefaults.standard.bool(forKey: "shotDetail") }
 
+    /// `-shotWork done`: statt der neuesten die ganz nachbereitete Arbeit öffnen (Bild des Abschlusses).
+    static func detail(from corrections: [Correction]) -> Correction? {
+        UserDefaults.standard.string(forKey: "shotWork") == "done"
+            ? corrections.first { FollowUp.isComplete($0) } : corrections.first
+    }
+
     /// `-shotAsk YES`: Ergebnis mit beantworteter Rückfrage zeigen.
     static var showsAsk: Bool { isShotScan && UserDefaults.standard.bool(forKey: "shotAsk") }
     static var shotQuestion: String? { showsAsk ? T("shot.ask.question") : nil }
@@ -163,16 +188,27 @@ enum ScreenshotSupport {
     /// `-shotOpen collection|sheet|bogen`: Fehler-Sammlung, Übungsblatt oder Korrekturbogen gleich öffnen.
     static var open: String? { UserDefaults.standard.string(forKey: "shotOpen") }
 
-    /// Künstliche Heftseiten (Herkunft in Apps/Rotstift/BEISPIELFOTOS.md), nur für Bildschirmfotos.
-    private static func samplePhoto(for subject: Subject) -> Data? {
-        let name: String
-        switch subject {
-        case .math: name = "demo-rechnen"
-        case .english: name = "demo-englisch"
-        case .german: name = "demo-aufsatz"
-        default: return nil
-        }
-        return Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
+    /// Eine Beispielarbeit: Auswertung und Blatt gehören zusammen (jede Zahl steht genau so auf dem Foto).
+    struct Sample {
+        let analysis: String
+        let photo: String
+        let daysAgo: Int
+        /// Erledigte Schritte der Nachbereitung (0 bis 4).
+        let steps: Int
+    }
+
+    /// Das deutsche Diktat und der englische Text sind auf Deutsch erklärt und stehen deshalb nur in der deutschen App.
+    static func samples(language: String) -> [Sample] {
+        let math = [
+            Sample(analysis: "DemoRechnen", photo: "demo-rechnen", daysAgo: 0, steps: 0),
+            Sample(analysis: "DemoReihe", photo: "demo-reihe", daysAgo: 6, steps: 2),
+            Sample(analysis: "DemoAddition", photo: "demo-addition", daysAgo: 12, steps: 4)
+        ]
+        guard language == "de" else { return math }
+        return math + [
+            Sample(analysis: "DemoDiktat", photo: "demo-diktat", daysAgo: 3, steps: 2),
+            Sample(analysis: "DemoText", photo: "demo-englisch", daysAgo: 17, steps: 4)
+        ]
     }
 
     /// Schon einmal gesät in diesem Programmlauf (die Saat darf eine laufende Sitzung nie zurücksetzen).
@@ -182,56 +218,23 @@ enum ScreenshotSupport {
         // Rotstift-D30: Die Bildschirmfotos laufen nacheinander auf derselben Installation. Früher blieben Änderungen
         // eines Bildes (z. B. „ohne Wertung“ aus 4j) für die folgenden stehen, so glich 5-mappe dem Bild 5d und 3-heute
         // zeigte andere Zeilen als 9-heute-dunkel. Jetzt beginnt jedes Bild mit `-seedDemo` mit frischer, gleicher Saat.
-        guard UserDefaults.standard.bool(forKey: "seedDemo"), !didSeed, let demo = demo() else { return }
+        guard UserDefaults.standard.bool(forKey: "seedDemo"), !didSeed else { return }
         didSeed = true
         try? context.delete(model: Correction.self)
         try? context.save()
-        // Fach, Thema, Tage zurück, erreichter Anteil, Nachbereitung (0 bis 4 Schritte erledigt)
-        let samples: [(Subject, String, Int, Double, Int)] = [
-            (.math, demo.topic, 0, demo.percent / 100, 1),
-            (.german, "Diktat: Wörter mit ie", 3, 0.78, 2),
-            (.math, "Schriftliche Addition", 9, 0.64, 4),
-            (.english, "Vocabulary: My family", 12, 0.9, 4),
-            (.math, "Einmaleins", 20, 0.55, 4),
-            (.german, "Nomen und Artikel", 24, 0.7, 4),
-            (.science, "Der Wasserkreislauf", 30, 0.85, 3)
-        ]
-        let text = load("DemoText")
-        for sample in samples {
-            var analysis = sample.0 == .english ? (text ?? demo) : demo
-            // Ältere Arbeiten hat ein Erwachsener schon geprüft; nur die heutige hat noch eine offene Stelle.
-            if sample.2 > 0 { for index in analysis.tasksToCheck { analysis.tasks[index].decide(correct: true) } }
+        for sample in samples(language: AppSprache.code) {
+            guard var analysis = load(sample.analysis) else { continue }
             // Beleg für „nicht gewertet“ in der Mappe: die heutige Arbeit ohne die unlesbare Aufgabe werten.
-            if sample.2 == 0, UserDefaults.standard.string(forKey: "shotDecide") == "exclude" {
+            if sample.daysAgo == 0, UserDefaults.standard.string(forKey: "shotDecide") == "exclude" {
                 for index in analysis.tasksToCheck { analysis.tasks[index].exclude() }
             }
-            analysis.subject = sample.0.rawValue
-            analysis.topic = sample.1
-            // Schwerpunkte passend zum Fach (sonst stünde die Siebener-Reihe unter Deutsch).
-            if sample.0 == .german { analysis.practiceFocus = ["Wörter mit ie"] }
-            if sample.0 == .science { analysis.practiceFocus = [] }
-            // Ältere Mathe-Arbeiten bringen eigene Übungen mit, damit das Beispiel-Übungsblatt voll (10 Aufgaben) ist.
-            if sample.1 == "Schriftliche Addition" {
-                analysis.practice = [PracticeItem(question: "348 + 275 =", hint: "Erst die Einer, dann den Übertrag merken.", answer: "623"),
-                                     PracticeItem(question: "509 + 196 =", hint: "", answer: "705"),
-                                     PracticeItem(question: "627 + 288 =", hint: "", answer: "915"),
-                                     PracticeItem(question: "455 + 367 =", hint: "", answer: "822")]
-            }
-            if sample.1 == "Einmaleins" {
-                analysis.practice = [PracticeItem(question: "7 · 7 =", hint: "", answer: "49"),
-                                     PracticeItem(question: "8 · 7 =", hint: "", answer: "56"),
-                                     PracticeItem(question: "6 · 8 =", hint: "", answer: "48"),
-                                     PracticeItem(question: "9 · 7 =", hint: "", answer: "63")]
-            }
-            let photo = samplePhoto(for: sample.0)
+            let photo = Bundle.main.url(forResource: sample.photo, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
             let correction = Correction(analysis: analysis, photo: photo, learner: .hare, pages: photo.map { [$0] } ?? [])
-            correction.createdAt = Calendar.current.date(byAdding: .day, value: -sample.2, to: .now) ?? .now
-            correction.pointsMax = 20
-            correction.pointsAwarded = (20 * sample.3 * 2).rounded() / 2
-            if sample.4 >= 1 { correction.discussedAt = correction.createdAt }
-            if sample.4 >= 2 { correction.understoodAt = correction.createdAt }
-            if sample.4 >= 3 { correction.practiceDone = Set(0..<analysis.practice.count) }
-            if sample.4 >= 4 { correction.repeatedAt = correction.createdAt }
+            correction.createdAt = Calendar.current.date(byAdding: .day, value: -sample.daysAgo, to: .now) ?? .now
+            if sample.steps >= 1 { correction.discussedAt = correction.createdAt }
+            if sample.steps >= 2 { correction.understoodAt = correction.createdAt }
+            if sample.steps >= 3 { correction.practiceDone = Set(0..<analysis.practice.count) }
+            if sample.steps >= 4 { correction.repeatedAt = correction.createdAt }
             context.insert(correction)
         }
         try? context.save()

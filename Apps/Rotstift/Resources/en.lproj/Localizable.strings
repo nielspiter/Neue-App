@@ -6,17 +6,10 @@
 "tab.progress" = "Progress";
 "tab.profile" = "Profile";
 "common.close" = "Close";
-"scan.button" = "Correct work";
 
 /* Fragebogen */
-"q.welcome.title" = "Photograph homework. Understand mistakes.";
-"q.welcome.sub" = "Photo of homework, a test or a few sentences: Margino checks, explains and practises with you. You decide what counts.";
-"q.welcome.b1" = "Maths, languages and more: mistakes marked, fixed and explained";
-"q.welcome.b2" = "Mistakes explained for children, plus matching exercises";
-"q.welcome.l1" = "go → went";
-"q.welcome.l1.detail" = "Past tense (simple past)";
-"q.welcome.l3" = "Why “went”?";
-"q.welcome.l3.detail" = "Ask, Margino explains";
+"q.welcome.title" = "Understand mistakes, don't just see them.";
+"q.welcome.sub" = "Photograph a piece of homework. Margino marks the margin and explains the way.";
 "q.welcome.b3" = "3 free checks, no account. Before any photo is sent, Margino asks you and says where it goes.";
 "q.role.title" = "Who is correcting?";
 "q.role.sub" = "This sets the tone and the explanations.";
@@ -44,7 +37,6 @@
 "scan.describe" = "Optional: a note, e.g. \"only tasks 2 to 5\"";
 "scan.page.2" = "Page 2";
 "scan.page.3" = "Page 3";
-"scan.page.4" = "Page 4";
 "scan.page.hint" = "Photograph the next page or tap done";
 "scan.step.1" = "Finding the tasks";
 "scan.step.2" = "Reading the answers";
@@ -64,11 +56,8 @@
 "result.percent" = "%@ correct · %@";
 "result.points.estimated" = "Points weren't printed on the sheet and were estimated.";
 "result.mainError" = "Most common mistake: %@";
-"result.child.count" = "%d of %d tasks right!";
-"result.child.tap" = "Tap a task to see the explanation.";
 "result.legibility" = "Some parts were hard to read. Please check the marked tasks yourself.";
 "result.tasks" = "Tasks";
-"result.tasks.count" = "%d/%d right";
 "result.strengths" = "Already good at";
 "result.focus" = "Still to practise";
 "result.practice.title" = "%d exercises are waiting";
@@ -84,7 +73,6 @@
 "task.answer" = "Answer";
 "task.noAnswer" = "Not answered";
 "task.correct" = "Correct answer";
-"task.correct.child" = "This is right";
 "verdict.correct" = "Correct";
 "verdict.partly" = "Partly correct";
 "verdict.wrong" = "Wrong";
@@ -94,7 +82,6 @@
 "a11y.collapse" = "Hides the explanation";
 "practice.hint" = "Hint";
 "practice.answer" = "Show answer";
-"practice.done" = "Mark as done";
 "practice.undo" = "Mark as not done";
 
 /* Fächer */
@@ -165,42 +152,25 @@
 "detail.practice.body" = "Try first, then look at the hint or answer.";
 "detail.meta" = "%@ · %@ of %@ points";
 "detail.delete" = "Delete work";
-"detail.delete.confirm" = "Really delete this work?";
 "detail.more" = "More";
 "detail.broken.title" = "Work can't be read";
 "detail.broken.body" = "The saved data is damaged. You can delete the work and photograph it again.";
 
 /* Start */
 "home.free" = "%d free left";
-"home.first.title" = "Correct your first work";
 "home.first.body" = "Photograph homework or a quiz. A minute later you'll see what's right and get explanations for the child.";
-"home.how" = "How it works";
-"home.how.1" = "Take a photo";
-"home.how.1.d" = "Up to four pages. Cover the name first.";
-"home.how.2" = "See the result";
-"home.how.2.d" = "Points, suggested grade and explanations for the child.";
-"home.how.3" = "Follow up";
-"home.how.3.d" = "Discuss, practise and repeat after a week.";
 "home.privacy" = "No account, no names needed. Photos go to the AI service only for the check; Margino keeps them nowhere but on your iPhone. Cover any names on the sheet first.";
-"next.label" = "Up next";
 "next.discuss" = "Look at the work together";
 "next.understand" = "Understand the mistakes";
 "next.practice" = "Solve the exercises";
 "next.repeat" = "Repeat the exercises";
-"next.allDone" = "All followed up";
-"next.allDone.body" = "Nothing open. Bring on the next homework.";
 "home.recent" = "Recently corrected";
 "home.all" = "All";
-"home.tile.practice" = "Exercises open";
-"home.tile.week" = "This week";
-"home.tile.average" = "Recent average";
-"paper.open" = "%d open";
 
 /* Mappe */
 "folder.empty.title" = "No work yet";
 "folder.empty.body" = "Corrected work lands here, sorted by subject.";
 "row.done" = "followed up";
-"row.open" = "open";
 
 /* Lernprofile */
 "learner.hare" = "Hare";
@@ -241,13 +211,10 @@
 "profile.redo" = "Answer the questions again";
 
 /* Bezahlseite */
-"paywall.headline" = "Margino Premium";
-"paywall.sub" = "Unlimited correcting, explaining and practising.";
-"paywall.b.scans" = "Corrections";
-"paywall.b.pages" = "Up to 4 pages per assignment";
-"paywall.b.child" = "Explanations for the child";
-"paywall.b.practice" = "Matching exercises";
-"paywall.b.progress" = "Progress and follow-up";
+"paywall.headline" = "For every mistake, the way.";
+"paywall.sub" = "As much work as you like.";
+"paywall.b.pages" = "Homework, tests and texts, up to 4 pages each";
+"paywall.b.practice" = "Exercises for exactly these mistakes, also to print";
 
 /* Abzeichen */
 "badge.first" = "First correction";
@@ -272,8 +239,6 @@
 "task.reading" = "Hard to read. Read as: “%@”";
 "task.edit.points" = "Points: %@";
 "task.edit.max" = "Maximum: %@";
-"task.check.ok" = "Looks right";
-"task.check.done" = "Checked by you";
 "hold.open.title" = "Feedback instead of a grade";
 "hold.open.body" = "For essays and free writing, Margino gives feedback but no grade. A person is best placed to grade such texts.";
 "hold.check.title" = "Check %d tasks first";
@@ -302,11 +267,8 @@
 "text.count" = "%d mistakes";
 "text.count.one" = "1 mistake";
 "text.limit" = "With handwriting the AI can miss single mistakes because it smooths words while reading. Best read the text once more yourself.";
-"text.marked" = "Mistakes in the text";
-"text.mostly" = "Most often: %@ (%d×)";
 "text.corrected" = "Correct version";
 "text.improved" = "Sounds even better like this";
-"text.errors" = "Mistakes found, explained";
 "text.copy" = "Copy";
 "text.kind.spelling" = "Spelling";
 "text.kind.grammar" = "Grammar";
@@ -318,18 +280,13 @@
 "text.kind.style" = "Style";
 "progress.recurring" = "This keeps coming up";
 "progress.recurring.works" = "in %d pieces";
-"progress.recurring.tip" = "These points appear in several pieces of work. Practising them pays off most.";
 "collection.title" = "Mistake collection";
 "collection.teaser" = "All mistakes by subject, plus a practice sheet to print";
-"collection.subject" = "Subject";
 "collection.all" = "All";
 "collection.sheet.title" = "Practice sheet";
 "collection.sheet.body" = "From the mistakes in recent work: tasks to try again and matching exercises. Hints without the answer, answers on a separate page.";
-"collection.sheet.make" = "Create practice sheet";
-"collection.sheet.share" = "Share or print practice sheet";
 "collection.empty" = "No mistakes collected yet.";
 "collection.wrote" = "Written: %@";
-"collection.right" = "Correct: %@";
 "collection.filename" = "Margino-Practice-%@";
 "collection.fix" = "Correct this: “%@”";
 "collection.hint" = "Hint: %@";
@@ -362,7 +319,6 @@
 "state.notGraded.short" = "open";
 "child.open" = "Let's look again";
 "child.open.detail" = "Margino could not read for sure what you wrote here. We'll look at it together on the sheet.";
-"child.open.summary" = "Margino could not read one spot for sure. We'll look at it together.";
 "task.unreadable.badge" = "Marked unreadable";
 "task.answer.read" = "Read as";
 "task.decide.title" = "Check on the sheet: what does it say?";
@@ -370,10 +326,8 @@
 "task.decide.wrong" = "Is wrong";
 "task.decide.unreadable" = "Unreadable";
 "task.unreadable.body" = "Marked unreadable. The task stays open, so there is no grade. You can still decide it at any time.";
-"open.title" = "Check this spot first";
 "open.title.many" = "Check %d spots first";
 "open.read" = "Read as: %@";
-"open.body" = "Look at the sheet. Is the answer correct, wrong or unreadable? Until then there are no points and no grade for it.";
 "source.open" = "View sheet";
 "source.compare" = "Compare photo and transcript";
 "source.title" = "Photo and transcript";
@@ -411,8 +365,7 @@
 "goal.remind.denied" = "Notifications are off. You can allow them in the iPhone settings.";
 "goal.notify.title" = "Quick review";
 "goal.notify.body" = "Practised a week ago: %@. Five minutes to refresh?";
-"result.child.count.open" = "%d of %d tasks right, %d still to look at";
-"child.summary.decided" = "Have a look at the tasks with a cross. We will practise them together.";
+"child.summary.decided" = "Have a look at the marked tasks. We will practise them together.";
 "child.summary.allright" = "Everything solved correctly. Great job!";
 
 /* Round 6 (verdict 2) */
@@ -434,18 +387,11 @@
 
 "profile.language" = "Language";
 "profile.language.system" = "Same as iPhone";
-"profile.language.footer" = "Applies to all text in the app right away.";
 "result.key.link" = "View grading key";
 "progress.errors.of" = "%d of %d tasks";
-"result.onlyOpen" = "Only mistakes and open items";
-"home.example.title" = "What a check looks like";
-"home.example.right" = "correct would be %@";
-"home.example.half" = "Calculation right, simplifying missing";
-"child.think.title" = "Think about it";
-"child.think.reveal" = "Show explanation";
+"child.think.reveal" = "See the way";
 "child.think.hint" = "Show a tip";
 "result.score" = "%d of %d right";
-"result.score.open" = "%d still open";
 "source.page" = "Page %d of %d";
 "close.title" = "Save this work?";
 "close.body" = "Without saving, the result and your decisions are lost.";
@@ -457,9 +403,7 @@
 "ask.busy" = "Margino is reading your question …";
 "folder.ask.intro" = "Something unclear? Ask Margino about this work. Your decisions and points stay as they are; the answer appears at the top.";
 "profile.pass.custom" = "With your school's key, its limits apply and already include the pass mark. Change them under “Grading key”.";
-"home.todo" = "To do";
 "home.todo.goal" = "Practise: %@";
-"home.last" = "Latest work";
 
 /* Lauf 6: Notensysteme je Land, Hinweise statt Note, Speichern */
 "row.hints" = "Feedback";
@@ -481,3 +425,35 @@
 "key.linear" = "Common suggestion: the grade rises in proportion to the points, from %@ to %@. The pass mark is %@. Your school may calculate differently.";
 "key.percent" = "Margino only shows the share of correct points here, no grade. You can pick a grading system in your profile.";
 "profile.grading.footer.plain" = "Margino calculates the result on the device from the points. It is a suggestion; the teacher decides.";
+
+/* Der Rand: Heftzeilen, Kinderansicht in drei Stufen, Bezahlseite */
+"a11y.done" = "Done";
+"a11y.notdone" = "Not yet";
+"child.head.all" = "Everything is right!";
+"child.head.many" = "%d tasks are already right";
+"child.head.one" = "1 task is already right";
+"child.head.none" = "Let's practise this together";
+"child.think.default" = "Read the task again slowly. What do you notice?";
+"child.way" = "The way";
+"common.cancel" = "Cancel";
+"detail.delete.body" = "The photo, result and exercises of this work will be deleted. This cannot be undone.";
+"detail.delete.named" = "Delete “%@”?";
+"example.a11y" = "Example: an exercise book page with six sums and marks in the margin";
+"example.caption" = "Example";
+"example.think" = "How much is 8 · 8? And if you take away one 8?";
+"follow.complete" = "All talked through and practised";
+"follow.complete.body" = "Take one more look at the page. You did this together.";
+"open.you" = "your decision, please";
+"paywall.b.ladder" = "First a question to think about, then a tip, then the way to the answer";
+"paywall.free" = "Without a subscription: 3 corrections with everything. Folder, progress and worksheets stay free.";
+"paywall.own" = "Your last work: %@";
+"paywall.permonth" = "%@ per month";
+"practice.did" = "Done it";
+"progress.badges.count" = "%d of %d reached";
+"scan.short" = "New";
+"task.kind" = "Kind of mistake";
+"task.right.is" = "The answer is %@";
+"tasks.right.many" = "Tasks %@ are right";
+"tasks.right.one" = "Task %@ is right";
+"tasks.right.unnamed" = "Solved correctly: %d";
+"text.copied" = "Copied";

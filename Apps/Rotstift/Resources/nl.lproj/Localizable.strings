@@ -6,17 +6,10 @@
 "tab.progress" = "Voortgang";
 "tab.profile" = "Profiel";
 "common.close" = "Sluiten";
-"scan.button" = "Werk nakijken";
 
 /* Fragebogen */
-"q.welcome.title" = "Huiswerk fotograferen. Fouten begrijpen.";
-"q.welcome.sub" = "Foto van huiswerk, een toets of een paar zinnen: Margino kijkt na, legt uit en oefent met jullie. Jij beslist wat telt.";
-"q.welcome.b1" = "Rekenen, taal, Engels en meer: fouten gemarkeerd, verbeterd en uitgelegd";
-"q.welcome.b2" = "Fouten uitgelegd op kindniveau, met passende oefeningen";
-"q.welcome.l1" = "go → went";
-"q.welcome.l1.detail" = "Verleden tijd (simple past)";
-"q.welcome.l3" = "Waarom “went”?";
-"q.welcome.l3.detail" = "Vraag het, Margino legt het uit";
+"q.welcome.title" = "Fouten begrijpen, niet alleen zien.";
+"q.welcome.sub" = "Fotografeer huiswerk. Margino zet tekens in de kantlijn en legt de weg uit.";
 "q.welcome.b3" = "3 keer gratis nakijken, geen account. Voordat er een foto wordt verstuurd, vraagt Margino het je en zegt waar hij heen gaat.";
 "q.role.title" = "Wie kijkt na?";
 "q.role.sub" = "Daar passen we de toon en uitleg op aan.";
@@ -44,7 +37,6 @@
 "scan.describe" = "Optioneel: opmerking, bijv. “alleen opdracht 2 tot 5”";
 "scan.page.2" = "Pagina 2";
 "scan.page.3" = "Pagina 3";
-"scan.page.4" = "Pagina 4";
 "scan.page.hint" = "Volgende pagina fotograferen of tik op klaar";
 "scan.step.1" = "Opdrachten zoeken";
 "scan.step.2" = "Antwoorden lezen";
@@ -64,11 +56,8 @@
 "result.percent" = "%@ goed · %@";
 "result.points.estimated" = "Er stonden geen punten op het blad, ze zijn geschat.";
 "result.mainError" = "Meest voorkomende fout: %@";
-"result.child.count" = "%d van %d opdrachten goed!";
-"result.child.tap" = "Tik op een opdracht om de uitleg te zien.";
 "result.legibility" = "Sommige stukken waren moeilijk te lezen. Controleer de gemarkeerde opdrachten even zelf.";
 "result.tasks" = "Opdrachten";
-"result.tasks.count" = "%d/%d goed";
 "result.strengths" = "Kan al goed";
 "result.focus" = "Nog oefenen";
 "result.practice.title" = "%d oefenopdrachten wachten";
@@ -84,7 +73,6 @@
 "task.answer" = "Antwoord";
 "task.noAnswer" = "Niet gemaakt";
 "task.correct" = "Goed zou zijn";
-"task.correct.child" = "Zo is het goed";
 "verdict.correct" = "Goed";
 "verdict.partly" = "Gedeeltelijk goed";
 "verdict.wrong" = "Fout";
@@ -94,7 +82,6 @@
 "a11y.collapse" = "Verbergt de uitleg";
 "practice.hint" = "Tip";
 "practice.answer" = "Oplossing tonen";
-"practice.done" = "Markeren als gelukt";
 "practice.undo" = "Toch niet gelukt";
 
 /* Fächer */
@@ -165,42 +152,25 @@
 "detail.practice.body" = "Eerst zelf proberen, dan tip of oplossing bekijken.";
 "detail.meta" = "%@ · %@ van %@ punten";
 "detail.delete" = "Werk verwijderen";
-"detail.delete.confirm" = "Dit werk echt verwijderen?";
 "detail.more" = "Meer";
 "detail.broken.title" = "Werk niet leesbaar";
 "detail.broken.body" = "De opgeslagen gegevens zijn beschadigd. Je kunt het werk verwijderen en opnieuw fotograferen.";
 
 /* Start */
 "home.free" = "Nog %d gratis";
-"home.first.title" = "Eerste werk nakijken";
 "home.first.body" = "Fotografeer huiswerk of een toets. Na een minuut zie je wat goed is en krijg je uitleg voor het kind.";
-"home.how" = "Zo werkt het";
-"home.how.1" = "Foto maken";
-"home.how.1.d" = "Tot vier pagina's. Dek de naam eerst af.";
-"home.how.2" = "Resultaat bekijken";
-"home.how.2.d" = "Punten, cijfervoorstel en uitleg voor het kind.";
-"home.how.3" = "Nabespreken";
-"home.how.3.d" = "Bespreken, oefenen en na een week herhalen.";
 "home.privacy" = "Geen account, geen namen nodig. Foto's gaan alleen voor de beoordeling naar de AI-dienst, Margino bewaart ze nergens behalve op je iPhone. Dek namen op het blad eerst af.";
-"next.label" = "Hierna";
 "next.discuss" = "Werk samen bekijken";
 "next.understand" = "Fouten begrijpen";
 "next.practice" = "Oefenopdrachten maken";
 "next.repeat" = "Oefeningen herhalen";
-"next.allDone" = "Alles nabesproken";
-"next.allDone.body" = "Niets open. Het volgende huiswerk mag komen.";
 "home.recent" = "Laatst nagekeken";
 "home.all" = "Alle";
-"home.tile.practice" = "Oefeningen open";
-"home.tile.week" = "Deze week";
-"home.tile.average" = "Gemiddelde recent";
-"paper.open" = "%d open";
 
 /* Mappe */
 "folder.empty.title" = "Nog geen werk";
 "folder.empty.body" = "Nagekeken werk komt hier terecht, gesorteerd per vak.";
 "row.done" = "nabesproken";
-"row.open" = "open";
 
 /* Lernprofile */
 "learner.hare" = "Haas";
@@ -241,13 +211,10 @@
 "profile.redo" = "Vragenlijst opnieuw invullen";
 
 /* Bezahlseite */
-"paywall.headline" = "Margino Premium";
-"paywall.sub" = "Onbeperkt nakijken, uitleggen en oefenen.";
-"paywall.b.scans" = "Nakijkbeurten";
-"paywall.b.pages" = "Tot 4 pagina's per werk";
-"paywall.b.child" = "Uitleg voor het kind";
-"paywall.b.practice" = "Passende oefenopdrachten";
-"paywall.b.progress" = "Voortgang en nabespreken";
+"paywall.headline" = "Bij elke fout de weg.";
+"paywall.sub" = "Zoveel werk als jullie willen.";
+"paywall.b.pages" = "Huiswerk, toetsen en teksten, tot 4 pagina's per werk";
+"paywall.b.practice" = "Oefeningen bij precies deze fouten, ook om te printen";
 
 /* Abzeichen */
 "badge.first" = "Eerste nakijkbeurt";
@@ -272,8 +239,6 @@
 "task.reading" = "Moeilijk te lezen. Gelezen als: “%@”";
 "task.edit.points" = "Punten: %@";
 "task.edit.max" = "Maximum: %@";
-"task.check.ok" = "Klopt zo";
-"task.check.done" = "Door jou gecontroleerd";
 "hold.open.title" = "Tips in plaats van cijfer";
 "hold.open.body" = "Bij opstellen en vrije teksten geeft Margino tips, maar geen cijfer. Zulke teksten kan een mens het best beoordelen.";
 "hold.check.title" = "Eerst %d opdrachten controleren";
@@ -302,11 +267,8 @@
 "text.count" = "%d fouten";
 "text.count.one" = "1 fout";
 "text.limit" = "Bij handschrift kan de AI losse fouten missen, omdat hij bij het lezen gladstrijkt. Lees de tekst het best nog één keer zelf.";
-"text.marked" = "Fouten in de tekst";
-"text.mostly" = "Het vaakst: %@ (%d×)";
 "text.corrected" = "Goed geschreven";
 "text.improved" = "Zo klinkt het nog beter";
-"text.errors" = "Gevonden fouten uitgelegd";
 "text.copy" = "Kopiëren";
 "text.kind.spelling" = "Spelling";
 "text.kind.grammar" = "Grammatica";
@@ -318,18 +280,13 @@
 "text.kind.style" = "Formulering";
 "progress.recurring" = "Dit komt steeds terug";
 "progress.recurring.works" = "in %d werken";
-"progress.recurring.tip" = "Deze punten komen in meerdere werken voor. Hier loont gericht oefenen het meest.";
 "collection.title" = "Foutenverzameling";
 "collection.teaser" = "Alle fouten per vak, plus een oefenblad om te printen";
-"collection.subject" = "Vak";
 "collection.all" = "Alle";
 "collection.sheet.title" = "Oefenblad";
 "collection.sheet.body" = "Uit de fouten van de laatste werken: opdrachten om opnieuw te maken en passende oefeningen. Tips zonder oplossing, de oplossingen op een aparte pagina.";
-"collection.sheet.make" = "Oefenblad maken";
-"collection.sheet.share" = "Oefenblad delen of printen";
 "collection.empty" = "Nog geen fouten verzameld.";
 "collection.wrote" = "Geschreven: %@";
-"collection.right" = "Goed: %@";
 "collection.filename" = "Margino-Oefenblad-%@";
 "collection.fix" = "Verbeter: “%@”";
 "collection.hint" = "Tip: %@";
@@ -362,7 +319,6 @@
 "state.notGraded.short" = "open";
 "child.open" = "Kijken we nog naar";
 "child.open.detail" = "Hier kon Margino niet zeker lezen wat je hebt geschreven. Dat bekijken we zo samen op het blad.";
-"child.open.summary" = "Eén plek kon Margino niet zeker lezen. Die bekijken we nog samen.";
 "task.unreadable.badge" = "Gemarkeerd als onleesbaar";
 "task.answer.read" = "Zo gelezen";
 "task.decide.title" = "Op het blad controleren: wat staat er?";
@@ -370,10 +326,8 @@
 "task.decide.wrong" = "Is fout";
 "task.decide.unreadable" = "Onleesbaar";
 "task.unreadable.body" = "Gemarkeerd als onleesbaar. De opdracht blijft open, daarom is er geen cijfer. Je kunt er altijd nog over beslissen.";
-"open.title" = "Eerst deze plek controleren";
 "open.title.many" = "Eerst %d plekken controleren";
 "open.read" = "Zo gelezen: %@";
-"open.body" = "Kijk op het blad. Is het antwoord goed, fout of onleesbaar? Tot dan zijn er hiervoor geen punten en geen cijfer.";
 "source.open" = "Blad bekijken";
 "source.compare" = "Foto en afschrift vergelijken";
 "source.title" = "Foto en afschrift";
@@ -411,8 +365,7 @@
 "goal.remind.denied" = "Meldingen staan uit. Je kunt ze toestaan in de iPhone-instellingen.";
 "goal.notify.title" = "Even herhalen";
 "goal.notify.body" = "Een week geleden geoefend: %@. Vijf minuten opfrissen?";
-"result.child.count.open" = "%d van %d opdrachten goed, naar %d kijken we nog";
-"child.summary.decided" = "Kijk naar de opdrachten met een kruisje. Die oefenen we samen.";
+"child.summary.decided" = "Kijk naar de gemarkeerde opdrachten. Die oefenen we samen.";
 "child.summary.allright" = "Alles goed gemaakt. Super gedaan!";
 
 /* Runde 6 (Urteil 2) */
@@ -434,18 +387,11 @@
 
 "profile.language" = "Taal";
 "profile.language.system" = "Zoals de iPhone";
-"profile.language.footer" = "Geldt meteen voor alle teksten in de app.";
 "result.key.link" = "Cijfersleutel bekijken";
 "progress.errors.of" = "%d van %d opdrachten";
-"result.onlyOpen" = "Alleen fouten en open plekken";
-"home.example.title" = "Zo ziet een controle eruit";
-"home.example.right" = "goed zou zijn: %@";
-"home.example.half" = "Berekening klopt, vereenvoudigen ontbreekt";
-"child.think.title" = "Denk eens na";
-"child.think.reveal" = "Uitleg bekijken";
+"child.think.reveal" = "Bekijk de weg";
 "child.think.hint" = "Toon een tip";
 "result.score" = "%d van %d goed";
-"result.score.open" = "%d nog open";
 "source.page" = "Pagina %d van %d";
 "close.title" = "Dit werk bewaren?";
 "close.body" = "Zonder bewaren zijn het resultaat en je beslissingen weg.";
@@ -457,9 +403,7 @@
 "ask.busy" = "Margino leest je vraag …";
 "folder.ask.intro" = "Iets onduidelijk? Stel Margino een vraag over dit werk. Je beslissingen en punten blijven zoals ze zijn; het antwoord staat bovenaan.";
 "profile.pass.custom" = "Met de sleutel van je school gelden de grenzen daarvan; de voldoendegrens zit er al in. Wijzigen onder ‘Cijfersleutel’.";
-"home.todo" = "Te doen";
 "home.todo.goal" = "Oefenen: %@";
-"home.last" = "Laatste werk";
 
 /* Lauf 6: Notensysteme je Land, Hinweise statt Note, Speichern */
 "row.hints" = "Tips";
@@ -481,3 +425,35 @@
 "key.linear" = "Gangbaar voorstel: het cijfer stijgt gelijkmatig met de punten, van %@ tot %@. Voldoende vanaf %@. Je school kan anders rekenen.";
 "key.percent" = "Margino toont hier alleen het deel goede punten, geen cijfer. Een cijfersysteem kies je in je profiel.";
 "profile.grading.footer.plain" = "Margino berekent het resultaat op het apparaat uit de punten. Het is een voorstel, de leerkracht beslist.";
+
+/* Der Rand: Heftzeilen, Kinderansicht in drei Stufen, Bezahlseite */
+"a11y.done" = "Klaar";
+"a11y.notdone" = "Nog niet";
+"child.head.all" = "Alles klopt!";
+"child.head.many" = "%d opdrachten kloppen al";
+"child.head.one" = "1 opdracht klopt al";
+"child.head.none" = "Dit oefenen we samen";
+"child.think.default" = "Lees de opdracht nog eens rustig. Wat valt je op?";
+"child.way" = "De weg";
+"common.cancel" = "Annuleren";
+"detail.delete.body" = "Foto, resultaat en oefeningen van dit werk worden verwijderd. Dit kan niet ongedaan worden gemaakt.";
+"detail.delete.named" = "“%@” verwijderen?";
+"example.a11y" = "Voorbeeld: een schriftpagina met zes sommen en tekens in de kantlijn";
+"example.caption" = "Voorbeeld";
+"example.think" = "Hoeveel is 8 · 8? En als je er één 8 afhaalt?";
+"follow.complete" = "Alles besproken en geoefend";
+"follow.complete.body" = "Kijk nog eens naar de pagina. Dit hebben jullie samen gedaan.";
+"open.you" = "beslis jij";
+"paywall.b.ladder" = "Eerst een denkvraag, dan een tip, dan de weg naar het antwoord";
+"paywall.free" = "Zonder abonnement: 3 keer nakijken met alles. Map, voortgang en oefenbladen blijven gratis.";
+"paywall.own" = "Jullie laatste werk: %@";
+"paywall.permonth" = "%@ per maand";
+"practice.did" = "Gelukt";
+"progress.badges.count" = "%d van %d behaald";
+"scan.short" = "Nieuw";
+"task.kind" = "Soort fout";
+"task.right.is" = "Goed is %@";
+"tasks.right.many" = "Opdrachten %@ kloppen";
+"tasks.right.one" = "Opdracht %@ klopt";
+"tasks.right.unnamed" = "Goed opgelost: %d";
+"text.copied" = "Gekopieerd";

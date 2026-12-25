@@ -36,7 +36,7 @@ struct MistakeCollectionView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 24) {
                 if available.count > 1 {
                     SubjectCapsules(subjects: available, selection: $subject)
                 }
@@ -48,7 +48,7 @@ struct MistakeCollectionView: View {
                             subject = goal.subject
                             showSheet = true
                         } label: {
-                            Label(T("goal.practice"), systemImage: "pencil.and.list.clipboard")
+                            Text(T("goal.practice"))
                         }
                         if practiced {
                             button.buttonStyle(OutlineButtonStyle())
@@ -57,10 +57,9 @@ struct MistakeCollectionView: View {
                         }
                     }
                 }
-                Card {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Label(T("collection.sheet.title"), systemImage: "doc.on.clipboard")
-                            .font(theme.font(.headline, weight: .semibold))
+                FlatBlock {
+                    VStack(alignment: .leading, spacing: 12) {
+                        SectionHeader(T("collection.sheet.title"))
                         Text(T("collection.sheet.body")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                             .fixedSize(horizontal: false, vertical: true)
                         if !sheetItems.isEmpty {
@@ -72,8 +71,8 @@ struct MistakeCollectionView: View {
                                             if excluded.contains(item.id) { excluded.remove(item.id) } else { excluded.insert(item.id) }
                                         } label: {
                                             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                                Image(systemName: excluded.contains(item.id) ? "circle" : "checkmark.circle.fill")
-                                                    .foregroundStyle(excluded.contains(item.id) ? Color.secondary : theme.accent)
+                                                Image(systemName: excluded.contains(item.id) ? "square" : "checkmark.square.fill")
+                                                    .foregroundStyle(excluded.contains(item.id) ? Color.subtleText : theme.accent)
                                                 Text(item.question).font(.subheadline).foregroundStyle(.primary)
                                                     .multilineTextAlignment(.leading)
                                                     .fixedSize(horizontal: false, vertical: true)
@@ -95,8 +94,7 @@ struct MistakeCollectionView: View {
                             Haptics.tick()
                             showSheet = true
                         } label: {
-                            Label(chosen.count == 1 ? T("collection.sheet.make.one") : T("collection.sheet.make.n", chosen.count),
-                                  systemImage: "printer")
+                            Text(chosen.count == 1 ? T("collection.sheet.make.one") : T("collection.sheet.make.n", chosen.count))
                         }
                         .disabled(chosen.isEmpty)
                         if goal != nil && !goalPracticed {
@@ -136,45 +134,88 @@ struct MistakeCollectionView: View {
         }
     }
 
+    /// Eine Arbeit mit ihren Fehlern: jede als eigene Heftzeile, der Weg zur Lösung erst auf Tippen (für Kinder wie Eltern).
     private func workSection(_ correction: Correction, _ analysis: CorrectionAnalysis) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionHeader(analysis.topic.isEmpty ? correction.subject.title : analysis.topic,
-                          trailing: correction.createdAt.local(date: .abbreviated, time: .omitted))
-            Card {
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(Array(analysis.mistakes.enumerated()), id: \.offset) { index, task in
-                        if index > 0 { Divider() }
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(task.question).font(theme.font(.subheadline, weight: .semibold))
+        let images = SheetImages.all(of: correction)
+        let source = SheetSource(images: images, marks: PhotoMark.from(analysis.tasks, pageCount: images.count))
+        let wrong = analysis.tasks.indices.filter { index in
+            let task = analysis.tasks[index]
+            return !task.needsCheck && !task.excluded && task.verdict != .correct && !analysis.isOpenWork
+        }
+        let texts = analysis.shownTextReview?.corrections ?? []
+        return VStack(alignment: .leading, spacing: 4) {
+            SectionHeader(analysis.topic.isEmpty ? correction.subject.title : analysis.topic.keepingSlashTogether,
+                          trailing: correction.createdAt.shortDay)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(wrong, id: \.self) { index in
+                    MistakeRow(task: analysis.tasks[index], source: source, index: index,
+                               divider: index != wrong.last || !texts.isEmpty)
+                }
+                ForEach(Array(texts.enumerated()), id: \.offset) { offset, item in
+                    MarginRow(divider: offset < texts.count - 1) {
+                        MarkGlyph(kind: .cross, variant: offset % 3, size: 18, gentle: true).accessibilityHidden(true)
+                    } content: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(item.original + " → " + item.corrected)
+                                .font(.system(.body, weight: .semibold))
                                 .fixedSize(horizontal: false, vertical: true)
-                            if !task.studentAnswer.isEmpty {
-                                Text(T("collection.wrote", task.studentAnswer)).font(.system(.footnote))
-                                    .foregroundStyle(Color.coralText)
-                            }
-                            if !task.correctAnswer.isEmpty {
-                                Text(T("collection.right", task.correctAnswer)).font(.system(.footnote))
-                                    .foregroundStyle(Color.verdictRight)
-                            }
-                            if !task.explanationChild.isEmpty {
-                                Text(task.explanationChild).font(.system(.footnote)).foregroundStyle(Color.subtleText)
+                            if !item.rule.isEmpty {
+                                Text(item.rule).font(.note(.subheadline))
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
                     }
-                    if let review = analysis.shownTextReview, !review.corrections.isEmpty {
-                        if !analysis.mistakes.isEmpty { Divider() }
-                        ForEach(Array(review.corrections.enumerated()), id: \.offset) { _, item in
-                            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                Text(item.original).strikethrough().foregroundStyle(Color.coralText)
-                                Image(systemName: "arrow.right").font(.caption).foregroundStyle(Color.subtleText)
-                                Text(item.corrected).bold().foregroundStyle(Color.verdictRight)
-                                if !item.rule.isEmpty {
-                                    Text("· " + item.rule).foregroundStyle(Color.subtleText)
-                                }
-                            }
-                            .font(.system(.footnote))
+                }
+            }
+        }
+    }
+}
+
+/// Ein gesammelter Fehler: die eigene Heftzeile, darunter auf Wunsch Lösung und Erklärung.
+struct MistakeRow: View {
+    let task: TaskResult
+    let source: SheetSource
+    let index: Int
+    let divider: Bool
+    @State private var open = false
+
+    var body: some View {
+        MarginRow(divider: divider) {
+            MarkGlyph(kind: .cross, variant: index % 3, size: 22, gentle: true).accessibilityHidden(true)
+        } content: {
+            VStack(alignment: .leading, spacing: 10) {
+                if let mark = source.mark(for: index) {
+                    SheetLine(source: source, mark: mark)
+                } else {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(task.question).font(.system(.body, weight: .semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                        if !task.studentAnswer.isEmpty {
+                            Text(T("collection.wrote", task.studentAnswer)).font(.system(.subheadline))
+                                .foregroundStyle(Color.subtleText)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
+                }
+                if open {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if !task.correctAnswer.isEmpty {
+                            Text(T("task.right.is", task.correctAnswer)).font(.system(.body, weight: .semibold))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        if !task.explanationChild.isEmpty {
+                            Text(task.explanationChild).font(.note(.body))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                } else {
+                    Button(T("child.think.reveal")) {
+                        Haptics.tick()
+                        withAnimation(.easeOut(duration: 0.2)) { open = true }
+                    }
+                    .font(.system(.subheadline, weight: .semibold))
+                    .buttonStyle(DecisionChipStyle())
+                    .accessibilityLabel(T("child.think.reveal") + ", " + task.question)
                 }
             }
         }

@@ -15,8 +15,7 @@ struct RotstiftApp: App {
         AppSprache.syncCore()
         // PDFs vom letzten Teilen nicht liegen lassen.
         LocalTraces.clearSheets()
-        let demo = ScreenshotSupport.decided(Bundle.main.url(forResource: ScreenshotSupport.demoName, withExtension: "json")
-            .flatMap { try? Data(contentsOf: $0) })
+        let demo = ScreenshotSupport.decided(ScreenshotSupport.data(ScreenshotSupport.demoName))
         // Nur für das Bildschirmfoto der Schwärz-Vorschau (`-shotRedact YES -qaPhoto qa-schwaerzen.jpg`):
         // Zustimmung als gegeben setzen und den Foto-Ablauf sofort öffnen, damit die Vorschau erscheint.
         if ScreenshotSupport.showsRedaction { AIConsent.give(for: AppRecipe.config.aiService) }
@@ -40,6 +39,8 @@ struct RotstiftApp: App {
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppSprache.locale)
+            .environment(\.onboardingHero, AnyView(WelcomeHero()))
+            .environment(\.paywallHero, AnyView(PaywallSheetHero()))
             .id(language)
             // Schrift wächst bis gut zur doppelten Größe mit; darüber zerfielen auch kurze Wörter in Bruchstücke.
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)

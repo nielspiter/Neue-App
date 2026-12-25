@@ -447,7 +447,17 @@ private struct OnboardingHeroKey: EnvironmentKey {
     nonisolated(unsafe) static let defaultValue: AnyView? = nil
 }
 
+private struct PaywallHeroKey: EnvironmentKey {
+    nonisolated(unsafe) static let defaultValue: AnyView? = nil
+}
+
 public extension EnvironmentValues {
+    /// Eigenes Bild der App oben auf der ruhigen Bezahlseite statt des kleinen Symbols.
+    var paywallHero: AnyView? {
+        get { self[PaywallHeroKey.self] }
+        set { self[PaywallHeroKey.self] = newValue }
+    }
+
     /// Eigenes Bild der App auf der Begrüßungsseite (`.info`) statt des großen Symbols.
     var onboardingHero: AnyView? {
         get { self[OnboardingHeroKey.self] }

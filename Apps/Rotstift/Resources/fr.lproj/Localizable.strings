@@ -6,17 +6,10 @@
 "tab.progress" = "Progrès";
 "tab.profile" = "Profil";
 "common.close" = "Fermer";
-"scan.button" = "Corriger un devoir";
 
 /* Fragebogen */
-"q.welcome.title" = "Photographiez les devoirs. Comprenez les erreurs.";
-"q.welcome.sub" = "Une photo de devoirs, d'un contrôle ou de quelques phrases : Margino vérifie, explique et s'entraîne avec vous. C'est vous qui décidez de ce qui compte.";
-"q.welcome.b1" = "Maths, langues et plus : erreurs repérées, corrigées et expliquées";
-"q.welcome.b2" = "Erreurs expliquées à hauteur d'enfant, avec des exercices adaptés";
-"q.welcome.l1" = "go → went";
-"q.welcome.l1.detail" = "Passé (simple past)";
-"q.welcome.l3" = "Pourquoi « went » ?";
-"q.welcome.l3.detail" = "Posez la question, Margino explique";
+"q.welcome.title" = "Comprendre les erreurs, pas seulement les voir.";
+"q.welcome.sub" = "Photographiez un devoir. Margino annote la marge et explique le chemin.";
 "q.welcome.b3" = "3 corrections gratuites, sans compte. Avant d'envoyer une photo, Margino vous demande et indique où elle va.";
 "q.role.title" = "Qui corrige ?";
 "q.role.sub" = "Le ton et les explications s'adaptent.";
@@ -44,7 +37,6 @@
 "scan.describe" = "Facultatif : une remarque, p. ex. « seulement exercices 2 à 5 »";
 "scan.page.2" = "Page 2";
 "scan.page.3" = "Page 3";
-"scan.page.4" = "Page 4";
 "scan.page.hint" = "Photographiez la page suivante ou touchez Terminé";
 "scan.step.1" = "Repérer les exercices";
 "scan.step.2" = "Lire les réponses";
@@ -64,11 +56,8 @@
 "result.percent" = "%@ juste · %@";
 "result.points.estimated" = "Les points n'étaient pas indiqués sur la feuille et ont été estimés.";
 "result.mainError" = "Erreur la plus fréquente : %@";
-"result.child.count" = "%d exercices justes sur %d !";
-"result.child.tap" = "Touche un exercice pour voir l'explication.";
 "result.legibility" = "Certains passages étaient difficiles à lire. Vérifiez vous-même les exercices signalés.";
 "result.tasks" = "Exercices";
-"result.tasks.count" = "%d/%d justes";
 "result.strengths" = "Déjà acquis";
 "result.focus" = "À travailler";
 "result.practice.title" = "%d exercices vous attendent";
@@ -84,7 +73,6 @@
 "task.answer" = "Réponse";
 "task.noAnswer" = "Non traité";
 "task.correct" = "Réponse juste";
-"task.correct.child" = "Voici la bonne réponse";
 "verdict.correct" = "Juste";
 "verdict.partly" = "En partie juste";
 "verdict.wrong" = "Faux";
@@ -94,7 +82,6 @@
 "a11y.collapse" = "Masque l'explication";
 "practice.hint" = "Indice";
 "practice.answer" = "Voir la solution";
-"practice.done" = "Marquer comme réussi";
 "practice.undo" = "Finalement pas réussi";
 
 /* Fächer */
@@ -165,42 +152,25 @@
 "detail.practice.body" = "D'abord essayer seul, puis regarder l'indice ou la solution.";
 "detail.meta" = "%@ · %@ sur %@ points";
 "detail.delete" = "Supprimer le devoir";
-"detail.delete.confirm" = "Supprimer vraiment ce devoir ?";
 "detail.more" = "Plus";
 "detail.broken.title" = "Devoir illisible";
 "detail.broken.body" = "Les données enregistrées sont endommagées. Vous pouvez supprimer le devoir et le photographier à nouveau.";
 
 /* Start */
 "home.free" = "Encore %d gratuites";
-"home.first.title" = "Corriger un premier devoir";
 "home.first.body" = "Photographiez des devoirs ou un contrôle. Une minute plus tard, vous voyez ce qui est juste et recevez des explications pour l'enfant.";
-"home.how" = "Comment ça marche";
-"home.how.1" = "Prendre une photo";
-"home.how.1.d" = "Jusqu'à quatre pages. Cachez le nom avant.";
-"home.how.2" = "Voir le résultat";
-"home.how.2.d" = "Points, note proposée et explications pour l'enfant.";
-"home.how.3" = "Revoir";
-"home.how.3.d" = "En parler, s'entraîner et revoir une semaine plus tard.";
 "home.privacy" = "Pas de compte, aucun nom nécessaire. Les photos sont envoyées au service d'IA uniquement pour la correction ; Margino ne les enregistre nulle part ailleurs que sur votre iPhone. Cachez d'abord les noms sur la feuille.";
-"next.label" = "Ensuite";
 "next.discuss" = "Regarder le devoir ensemble";
 "next.understand" = "Comprendre les erreurs";
 "next.practice" = "Faire les exercices";
 "next.repeat" = "Revoir les exercices";
-"next.allDone" = "Tout est revu";
-"next.allDone.body" = "Rien en attente. Les prochains devoirs peuvent arriver.";
 "home.recent" = "Corrigés récemment";
 "home.all" = "Tous";
-"home.tile.practice" = "Exercices à faire";
-"home.tile.week" = "Cette semaine";
-"home.tile.average" = "Moyenne récente";
-"paper.open" = "%d à faire";
 
 /* Mappe */
 "folder.empty.title" = "Aucun devoir pour l'instant";
 "folder.empty.body" = "Les devoirs corrigés arrivent ici, classés par matière.";
 "row.done" = "revu";
-"row.open" = "à revoir";
 
 /* Lernprofile */
 "learner.hare" = "Lièvre";
@@ -241,13 +211,10 @@
 "profile.redo" = "Répondre à nouveau au questionnaire";
 
 /* Bezahlseite */
-"paywall.headline" = "Margino Premium";
-"paywall.sub" = "Corriger, expliquer et s'entraîner sans limite.";
-"paywall.b.scans" = "Corrections";
-"paywall.b.pages" = "Jusqu'à 4 pages par devoir";
-"paywall.b.child" = "Explications pour l'enfant";
-"paywall.b.practice" = "Exercices adaptés";
-"paywall.b.progress" = "Progrès et suivi";
+"paywall.headline" = "À chaque erreur, le chemin.";
+"paywall.sub" = "Autant de devoirs que vous voulez.";
+"paywall.b.pages" = "Devoirs, contrôles et textes, jusqu'à 4 pages chacun";
+"paywall.b.practice" = "Des exercices sur ces erreurs précises, à imprimer aussi";
 
 /* Abzeichen */
 "badge.first" = "Première correction";
@@ -272,8 +239,6 @@
 "task.reading" = "Difficile à lire. Lu comme : « %@ »";
 "task.edit.points" = "Points : %@";
 "task.edit.max" = "Maximum : %@";
-"task.check.ok" = "C'est bon";
-"task.check.done" = "Vérifié par vous";
 "hold.open.title" = "Des conseils plutôt qu'une note";
 "hold.open.body" = "Pour les rédactions et textes libres, Margino donne des conseils mais pas de note. Ces textes sont mieux évalués par une personne.";
 "hold.check.title" = "Vérifiez d'abord %d exercices";
@@ -302,11 +267,8 @@
 "text.count" = "%d erreurs";
 "text.count.one" = "1 erreur";
 "text.limit" = "Avec l'écriture manuscrite, l'IA peut manquer certaines erreurs, car elle lisse en lisant. Relisez de préférence le texte vous-même.";
-"text.marked" = "Erreurs dans le texte";
-"text.mostly" = "Le plus souvent : %@ (%d×)";
 "text.corrected" = "Version correcte";
 "text.improved" = "Encore mieux formulé";
-"text.errors" = "Erreurs trouvées, expliquées";
 "text.copy" = "Copier";
 "text.kind.spelling" = "Orthographe";
 "text.kind.grammar" = "Grammaire";
@@ -318,18 +280,13 @@
 "text.kind.style" = "Expression";
 "progress.recurring" = "Ça revient souvent";
 "progress.recurring.works" = "dans %d devoirs";
-"progress.recurring.tip" = "Ces points reviennent dans plusieurs devoirs. C'est là qu'un entraînement ciblé est le plus utile.";
 "collection.title" = "Recueil d'erreurs";
 "collection.teaser" = "Toutes les erreurs par matière, plus une fiche d'exercices à imprimer";
-"collection.subject" = "Matière";
 "collection.all" = "Toutes";
 "collection.sheet.title" = "Fiche d'exercices";
 "collection.sheet.body" = "À partir des erreurs des derniers devoirs : exercices à refaire et exercices adaptés. Indices sans solution, solutions sur une page à part.";
-"collection.sheet.make" = "Créer une fiche d'exercices";
-"collection.sheet.share" = "Partager ou imprimer la fiche";
 "collection.empty" = "Aucune erreur recueillie pour l'instant.";
 "collection.wrote" = "Écrit : %@";
-"collection.right" = "Correct : %@";
 "collection.filename" = "Margino-Fiche-exercices-%@";
 "collection.fix" = "Corrige : « %@ »";
 "collection.hint" = "Indice : %@";
@@ -362,7 +319,6 @@
 "state.notGraded.short" = "en attente";
 "child.open" = "On regarde encore";
 "child.open.detail" = "Ici, Margino n'a pas pu lire avec certitude ce que tu as écrit. On va regarder ça ensemble sur la feuille.";
-"child.open.summary" = "Margino n'a pas pu lire un passage avec certitude. On va le regarder ensemble.";
 "task.unreadable.badge" = "Marqué illisible";
 "task.answer.read" = "Lu comme";
 "task.decide.title" = "Vérifiez sur la feuille : qu'est-ce qui est écrit ?";
@@ -370,10 +326,8 @@
 "task.decide.wrong" = "C'est faux";
 "task.decide.unreadable" = "Illisible";
 "task.unreadable.body" = "Marqué illisible. L'exercice reste en attente, il n'y a donc pas de note. Vous pouvez toujours trancher plus tard.";
-"open.title" = "Vérifiez d'abord ce passage";
 "open.title.many" = "Vérifiez d'abord %d passages";
 "open.read" = "Lu comme : %@";
-"open.body" = "Regardez la feuille. La réponse est-elle juste, fausse ou illisible ? D'ici là, pas de points ni de note pour celle-ci.";
 "source.open" = "Voir la feuille";
 "source.compare" = "Comparer photo et transcription";
 "source.title" = "Photo et transcription";
@@ -411,8 +365,7 @@
 "goal.remind.denied" = "Les notifications sont désactivées. Vous pouvez les autoriser dans les réglages de l'iPhone.";
 "goal.notify.title" = "Petite révision";
 "goal.notify.body" = "Entraîné il y a une semaine : %@. Cinq minutes pour rafraîchir ?";
-"result.child.count.open" = "%d exercices justes sur %d, on regarde encore %d";
-"child.summary.decided" = "Regarde les exercices avec une croix. On va les travailler ensemble.";
+"child.summary.decided" = "Regarde les exercices marqués. On va les travailler ensemble.";
 "child.summary.allright" = "Tout est juste. Bravo !";
 
 /* Runde 6 (Urteil 2) */
@@ -434,18 +387,11 @@
 
 "profile.language" = "Langue";
 "profile.language.system" = "Comme l'iPhone";
-"profile.language.footer" = "S'applique immédiatement à tous les textes de l'app.";
 "result.key.link" = "Voir le barème";
 "progress.errors.of" = "%d sur %d exercices";
-"result.onlyOpen" = "Seulement erreurs et points à vérifier";
-"home.example.title" = "Voici à quoi ressemble une correction";
-"home.example.right" = "la bonne réponse : %@";
-"home.example.half" = "Calcul juste, simplification manquante";
-"child.think.title" = "Réfléchis";
-"child.think.reveal" = "Voir l’explication";
+"child.think.reveal" = "Voir le chemin";
 "child.think.hint" = "Voir un indice";
 "result.score" = "%d sur %d justes";
-"result.score.open" = "%d encore à vérifier";
 "source.page" = "Page %d sur %d";
 "close.title" = "Enregistrer ce devoir ?";
 "close.body" = "Sans enregistrer, le résultat et vos décisions sont perdus.";
@@ -457,9 +403,7 @@
 "ask.busy" = "Margino lit votre question …";
 "folder.ask.intro" = "Quelque chose n'est pas clair ? Interrogez Margino sur ce devoir. Vos décisions et vos points restent inchangés ; la réponse s'affiche en haut.";
 "profile.pass.custom" = "Avec le barème de votre école, ses seuils s'appliquent et incluent déjà le seuil de réussite. Modifiez-les dans « Barème ».";
-"home.todo" = "À faire";
 "home.todo.goal" = "S'entraîner : %@";
-"home.last" = "Dernier devoir";
 
 /* Lauf 6: Notensysteme je Land, Hinweise statt Note, Speichern */
 "row.hints" = "Conseils";
@@ -481,3 +425,35 @@
 "key.linear" = "Proposition courante : la note monte en proportion des points, de %@ à %@. La moyenne est à %@. Votre établissement peut calculer autrement.";
 "key.percent" = "Margino indique ici seulement la part de points justes, sans note. Vous pouvez choisir un système de notes dans le profil.";
 "profile.grading.footer.plain" = "Margino calcule le résultat sur l'appareil à partir des points. C'est une proposition, l'enseignant décide.";
+
+/* Der Rand: Heftzeilen, Kinderansicht in drei Stufen, Bezahlseite */
+"a11y.done" = "Terminé";
+"a11y.notdone" = "Pas encore";
+"child.head.all" = "Tout est juste !";
+"child.head.many" = "%d exercices sont déjà justes";
+"child.head.one" = "1 exercice est déjà juste";
+"child.head.none" = "On travaille ça ensemble";
+"child.think.default" = "Relis l'exercice tranquillement. Que remarques-tu ?";
+"child.way" = "Le chemin";
+"common.cancel" = "Annuler";
+"detail.delete.body" = "La photo, le résultat et les exercices de ce devoir seront supprimés. C'est définitif.";
+"detail.delete.named" = "Supprimer « %@ » ?";
+"example.a11y" = "Exemple : une page de cahier avec six calculs et des signes dans la marge";
+"example.caption" = "Exemple";
+"example.think" = "Combien font 8 · 8 ? Et si tu enlèves une fois 8 ?";
+"follow.complete" = "Tout est revu et travaillé";
+"follow.complete.body" = "Regardez encore une fois la page. Vous l'avez fait ensemble.";
+"open.you" = "à vous de décider";
+"paywall.b.ladder" = "D'abord une question, puis un indice, puis le chemin";
+"paywall.free" = "Sans abonnement : 3 corrections complètes. Classeur, progrès et fiches restent gratuits.";
+"paywall.own" = "Votre dernier devoir : %@";
+"paywall.permonth" = "%@ par mois";
+"practice.did" = "Réussi";
+"progress.badges.count" = "%d sur %d obtenus";
+"scan.short" = "Nouveau";
+"task.kind" = "Type d'erreur";
+"task.right.is" = "La bonne réponse : %@";
+"tasks.right.many" = "Les exercices %@ sont justes";
+"tasks.right.one" = "L'exercice %@ est juste";
+"tasks.right.unnamed" = "Réussis : %d";
+"text.copied" = "Copié";

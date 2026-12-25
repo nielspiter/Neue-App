@@ -5,7 +5,6 @@ import PhotoCore
 /// Lernziel bis zur nächsten Arbeit: was wiederkommt, üben, als geübt abhaken, optional Erinnerung in 7 Tagen.
 /// Ob es sitzt, zeigt erst die nächste Arbeit; „Geübt“ ist kein Lernfortschritt.
 struct LearningGoalCard<Practice: View>: View {
-    @Environment(\.theme) private var theme
     @AppStorage(Learner.countKey) private var learnerCount = 1
     let goal: LearningGoal
     /// Meldet, ob das Lernziel als geübt abgehakt ist (für die Wahl des einen schwarzen Hauptknopfs, Rotstift-D18).
@@ -25,22 +24,25 @@ struct LearningGoalCard<Practice: View>: View {
     }
 
     var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                Label(T("goal.title"), systemImage: "scope")
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(theme.accent)
-                Text(goal.text).font(theme.heading(.title3)).fixedSize(horizontal: false, vertical: true)
+        MarginRow(divider: false) {
+            MarkGlyph(kind: practicedAt == nil ? .cross : .check, size: 22, gentle: true).accessibilityHidden(true)
+        } content: {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("goal.title"))
+                    .font(.system(.footnote)).foregroundStyle(Color.subtleText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(goal.text).font(.system(.title2, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
                 Text(meta).font(.subheadline).foregroundStyle(Color.subtleText)
                     .fixedSize(horizontal: false, vertical: true)
                 practice(practicedAt != nil)
                 if let practicedAt {
-                    Label(T("goal.practiced", practicedAt.local(date: .abbreviated, time: .omitted)), systemImage: "checkmark.circle.fill")
-                        .font(.subheadline).foregroundStyle(Color.verdictRight)
+                    Text(T("goal.practiced", practicedAt.local(date: .abbreviated, time: .omitted)))
+                        .font(.note(.body))
                         .fixedSize(horizontal: false, vertical: true)
                     switch reminder {
                     case .none:
-                        Button { remind() } label: { Label(T("goal.remind"), systemImage: "bell") }
-                            .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
+                        Button(T("goal.remind")) { remind() }
+                            .buttonStyle(OutlineButtonStyle())
                     case .set:
                         Text(T("goal.remind.set")).font(.footnote).foregroundStyle(Color.subtleText)
                     case .denied:
@@ -53,12 +55,9 @@ struct LearningGoalCard<Practice: View>: View {
                         GoalLog.markPracticed(goal)
                         practicedAt = GoalLog.practicedAt(goal)
                     } label: {
-                        Label(T("goal.done"), systemImage: "checkmark")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(minHeight: 44)
+                        Text(T("goal.done"))
                     }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(theme.accent)
+                    .buttonStyle(OutlineButtonStyle())
                 }
             }
         }

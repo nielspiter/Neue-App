@@ -1,0 +1,164 @@
+{
+  "is_schoolwork": true,
+  "subject": "math",
+  "topic": "Siebener-Reihe",
+  "level_guess": "Klasse 3",
+  "tasks": [
+    {
+      "number": "a",
+      "question": "7 · 7 =",
+      "student_answer": "49",
+      "correct_answer": "49",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig gerechnet.",
+      "think_question_child": "",
+      "hint_child": "",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": "",
+      "mark": {
+        "page": 1,
+        "x": 0.334,
+        "x_end": 0.358,
+        "y": 0.197
+      }
+    },
+    {
+      "number": "b",
+      "question": "8 · 7 =",
+      "student_answer": "54",
+      "correct_answer": "56",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "7 · 7 ist 49. Eine 7 dazu ist 56, also ist 8 · 7 = 56.",
+      "think_question_child": "Du weißt schon, wie viel 7 · 7 ist. Wie kommst du von dort zu 8 · 7?",
+      "hint_child": "Es kommt genau eine 7 dazu.",
+      "note_adult": "Tauscht 54 und 56.",
+      "certainty": "sure",
+      "reading_note": "",
+      "mark": {
+        "page": 1,
+        "x": 0.335,
+        "x_end": 0.36,
+        "y": 0.254
+      }
+    },
+    {
+      "number": "c",
+      "question": "6 · 7 =",
+      "student_answer": "42",
+      "correct_answer": "42",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig gerechnet.",
+      "think_question_child": "",
+      "hint_child": "",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": "",
+      "mark": {
+        "page": 1,
+        "x": 0.325,
+        "x_end": 0.35,
+        "y": 0.311
+      }
+    },
+    {
+      "number": "d",
+      "question": "9 · 7 =",
+      "student_answer": "63",
+      "correct_answer": "63",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig gerechnet.",
+      "think_question_child": "",
+      "hint_child": "",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": "",
+      "mark": {
+        "page": 1,
+        "x": 0.329,
+        "x_end": 0.353,
+        "y": 0.368
+      }
+    },
+    {
+      "number": "e",
+      "question": "4 · 7 =",
+      "student_answer": "28",
+      "correct_answer": "28",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig gerechnet.",
+      "think_question_child": "",
+      "hint_child": "",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": "",
+      "mark": {
+        "page": 1,
+        "x": 0.329,
+        "x_end": 0.354,
+        "y": 0.424
+      }
+    },
+    {
+      "number": "f",
+      "question": "3 · 7 =",
+      "student_answer": "24",
+      "correct_answer": "21",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "7 + 7 ist 14. Noch eine 7 dazu ist 21, also ist 3 · 7 = 21.",
+      "think_question_child": "Zähle in Siebener-Schritten: 7, 14 … Was kommt danach?",
+      "hint_child": "Von 14 noch einmal 7 weiter.",
+      "note_adult": "Hat vermutlich in Achter-Schritten gezählt.",
+      "certainty": "sure",
+      "reading_note": "",
+      "mark": {
+        "page": 1,
+        "x": 0.327,
+        "x_end": 0.352,
+        "y": 0.481
+      }
+    }
+  ],
+  "points_printed": true,
+  "strengths": [
+    "7 · 7 und 9 · 7 sofort gewusst"
+  ],
+  "practice_focus": [
+    "Siebener-Reihe"
+  ],
+  "practice": [
+    {
+      "question": "5 · 7 =",
+      "hint": "Zähle in Siebener-Schritten.",
+      "answer": "35"
+    },
+    {
+      "question": "8 · 7 =",
+      "hint": "Denk an 7 · 7.",
+      "answer": "56"
+    }
+  ],
+  "summary_child": "Vier Aufgaben stimmen. Zwei üben wir in Siebener-Schritten.",
+  "summary_adult": "Die Siebener-Reihe ist fast sicher. 8 · 7 und 3 · 7 noch einmal üben.",
+  "legibility": "good",
+  "note": "",
+  "work_type": "closed"
+}

@@ -49,6 +49,12 @@ public struct PaywallContent: Sendable {
     public var freeNote: String?
     /// Vergleichsbalken unter der Überschrift (nur im ruhigen Aufbau). Leer = keine.
     public var bars: [PaywallBar] = []
+    /// Schild am Jahresabo mit dem umgerechneten Monatspreis in Zahlen, z. B. „%@ im Monat“ (Betrag aus StoreKit).
+    /// `nil` = „Günstiger pro Monat“ wie bisher. Beides nur, wenn das Jahresabo pro Monat wirklich günstiger ist.
+    public var monthlyPriceFormat: String?
+    /// Ruhiger Aufbau: ersten Abbuchungstag und Kündigung auch über den Vorteilen nennen (bisheriges Verhalten).
+    /// `false` = beides steht nur einmal, im Kleingedruckten direkt am Kaufknopf (dort immer, nicht abschaltbar).
+    public var repeatsTerms: Bool = true
 
     public init(headline: String, subheadline: String? = nil, benefits: [PaywallBenefit], symbol: String = "sparkles", freeNote: String? = nil) {
         self.headline = headline
@@ -83,6 +89,7 @@ public struct PaywallView: View {
     @State private var alert: AlertInfo?
     /// Die Erinnerung vor Testende wird nur zugesagt, wenn sie auch kommen kann (Mitteilungen erlaubt oder noch offen).
     @State private var reminderPromise: Reminders.Promise = .ifAllowed
+    @Environment(\.paywallHero) private var paywallHero
 
     struct AlertInfo: Identifiable {
         let id = UUID()
@@ -133,7 +140,7 @@ public struct PaywallView: View {
     }
     /// Angebote in der Reihenfolge Jahr, Monat, Woche.
     private var offers: [PlanOffer] {
-        if showsSamplePrices { return PlanOffer.samples(for: purchases.config) }
+        if showsSamplePrices { return PlanOffer.samples(for: purchases.config, monthlyPriceFormat: content.monthlyPriceFormat) }
         let config = purchases.config
         var subscriptions = [purchases.yearly, purchases.monthly].compactMap { $0 }.map { product in
             PlanOffer(product: product, isYearly: product.id == config.yearlyID, trialDays: purchases.trialDays(for: product))
@@ -142,7 +149,8 @@ public struct PaywallView: View {
         if let yearly = purchases.yearly, let monthly = purchases.monthly,
            PlanOffer.yearlyIsCheaperPerMonth(yearly: yearly.price, monthly: monthly.price),
            let index = subscriptions.firstIndex(where: { $0.isYearly }) {
-            subscriptions[index].badge = L("plan.cheaperPerMonth")
+            subscriptions[index].badge = PlanOffer.yearlyBadge(
+                perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle), format: content.monthlyPriceFormat)
         }
         // Käufe ohne Verlängerung: Zugang auf Zeit, Paket, Einmalkauf.
         var oneTime: [PlanOffer] = []
@@ -268,7 +276,9 @@ public struct PaywallView: View {
     /// Kleines Zeichen in der Akzentfarbe, Überschrift, sonst nichts.
     private var calmTop: some View {
         VStack(spacing: 16) {
-            if !content.symbol.isEmpty {
+            if let hero = paywallHero {
+                hero.accessibilityHidden(true)
+            } else if !content.symbol.isEmpty {
                 Image(systemName: content.symbol)
                     .font(.system(size: 32, weight: .semibold))
                     .foregroundStyle(theme.accent)
@@ -330,7 +340,9 @@ public struct PaywallView: View {
     private var calmFacts: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let selected, selected.trialDays > 0, !selected.isOneTime {
-                calmFact("calendar", L("paywall.calm.charge", selected.trialDays, CoreText.longDate(chargeDay(for: selected))))
+                if content.repeatsTerms {
+                    calmFact("calendar", L("paywall.calm.charge", selected.trialDays, CoreText.longDate(chargeDay(for: selected))))
+                }
                 if let reminderText { calmFact("bell", reminderText) }
             }
             if let freeNote = content.freeNote {
@@ -338,7 +350,7 @@ public struct PaywallView: View {
             } else if core.gate.freeScans > 0 {
                 calmFact("gift", L("paywall.calm.free", core.gate.freeScans))
             }
-            calmFact("xmark.circle", L("paywall.calm.cancel"))
+            if content.repeatsTerms { calmFact("xmark.circle", L("paywall.calm.cancel")) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -842,12 +854,18 @@ struct PlanOffer: Identifiable {
         (product.price / 52).formatted(product.priceFormatStyle)
     }
 
-    /// Beispielpreise für Bildschirmfotos: dieselben Abo-Arten, die die App anbietet.
     static func yearlyIsCheaperPerMonth(yearly: Decimal, monthly: Decimal) -> Bool {
         yearly > 0 && monthly > 0 && yearly / 12 < monthly
     }
 
-    static func samples(for config: SubscriptionConfig) -> [PlanOffer] {
+    /// Text des Schilds am Jahresabo: Monatspreis in Zahlen, wenn die App einen Satz dafür mitgibt.
+    static func yearlyBadge(perMonth: String, format: String?) -> String {
+        guard let format, format.contains("%@") else { return L("plan.cheaperPerMonth") }
+        return format.replacingOccurrences(of: "%@", with: perMonth)
+    }
+
+    /// Beispielpreise für Bildschirmfotos: dieselben Abo-Arten, die die App anbietet.
+    static func samples(for config: SubscriptionConfig, monthlyPriceFormat: String? = nil) -> [PlanOffer] {
         func money(_ amount: Double) -> String {
             amount.formatted(.currency(code: "EUR"))
         }
@@ -863,7 +881,7 @@ struct PlanOffer: Identifiable {
                                     weeklyEquivalent: nil, trialDays: 0, isYearly: false))
             if let index = result.firstIndex(where: { $0.isYearly }),
                yearlyIsCheaperPerMonth(yearly: Decimal(config.sampleYearlyPrice), monthly: Decimal(config.sampleMonthlyPrice)) {
-                result[index].badge = L("plan.cheaperPerMonth")
+                result[index].badge = yearlyBadge(perMonth: money(config.sampleYearlyPrice / 12), format: monthlyPriceFormat)
             }
         }
         var oneTime: [PlanOffer] = []

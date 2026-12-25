@@ -40,12 +40,15 @@ enum AppRecipe {
             onboardingOptions: .rows,
             onboardingCentered: false,
             entry: .straightToScan,
-            paywall: .comparison,
+            // „Der Rand“: das eigene Blatt oben, ruhige Zeilen darunter (Bild siehe `PaywallSheetHero`).
+            paywall: .calm,
             // Rotstift-D6: ruhig (großes Blatt, ein Satz, schmaler Balken) statt Liste mit Kreisformen. Hell ist keine
             // Variante des Kerns: DiscoveryView legt immer Schwarz unter das Foto.
             discovery: .calm,
             captureFrame: .portrait,
-            roadmap: .cards
+            roadmap: .cards,
+            consent: .hairline,
+            profile: .card
         )
     )
 
@@ -73,19 +76,24 @@ enum AppRecipe {
     )
 
     /// Bei jedem Aufruf neu, damit die Texte der gewählten Sprache folgen.
-    static var paywall: PaywallContent { PaywallContent(
-        headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
-        benefits: [
-            PaywallBenefit(systemImage: "checkmark.circle.fill", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "doc.on.doc.fill", text: T("paywall.b.pages"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "face.smiling.fill", text: T("paywall.b.child"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "pencil.and.list.clipboard", text: T("paywall.b.practice"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "chart.line.uptrend.xyaxis", text: T("paywall.b.progress"), freeValue: "✓")
-        ],
-        // Markennäher als ein allgemeiner Haken (Rotstift-D25): Stift mit Handstrich, SF Symbols 5 (ab iOS 17).
-        symbol: "pencil.and.scribble"
-    ) }
+    static var paywall: PaywallContent {
+        var content = PaywallContent(
+            headline: T("paywall.headline"),
+            subheadline: T("paywall.sub"),
+            benefits: [
+                PaywallBenefit(systemImage: "text.bubble", text: T("paywall.b.ladder")),
+                PaywallBenefit(systemImage: "pencil.line", text: T("paywall.b.practice")),
+                PaywallBenefit(systemImage: "doc.on.doc", text: T("paywall.b.pages"))
+            ],
+            symbol: "",
+            // Stimmt so im Code: `hasAccess` begrenzt nur die Zahl der Korrekturen.
+            freeNote: T("paywall.free")
+        )
+        content.monthlyPriceFormat = T("paywall.permonth")
+        // Erste Abbuchung und Kündigung stehen genau einmal: im Kleingedruckten am Kaufknopf.
+        content.repeatsTerms = false
+        return content
+    }
 
     /// Wörter der Kopfzeile, ab denen geschwärzt wird, in allen Sprachen der App. Der Kern vergleicht mit „enthält“; kurze Wörter
     /// wie „nom“ stehen deshalb nur mit Doppelpunkt da (sonst träfe es auch „Les nombres“). Mit und ohne Akzente,
@@ -154,26 +162,23 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                // Echtes Beispiel statt Symbol: Ausschnitt der englischen Beispielseite mit Ergebnissen aus dem Rezepttest.
-                kind: .showcase(imageName: "welcome-beispiel.jpg", lines: [
-                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.detail"), systemImage: "pencil.line"),
-                    ShowcaseLine(T("q.welcome.l3"), detail: T("q.welcome.l3.detail"), systemImage: "lightbulb")
-                ], footnote: T("q.welcome.b3"))
+                // Bild: das Beispielblatt mit Denkfrage (`ExampleWithNote`, gesetzt als `onboardingHero` in RotstiftApp).
+                kind: .info(systemImage: "doc.text", bullets: [])
             ),
             OnboardingQuestion(
                 id: "role", title: T("q.role.title"), subtitle: T("q.role.sub"),
                 kind: .choice([
-                    OnboardingOption("parent", title: T("q.role.parent"), subtitle: T("q.role.parent.sub"), systemImage: "figure.and.child.holdinghands"),
-                    OnboardingOption("teacher", title: T("q.role.teacher"), subtitle: T("q.role.teacher.sub"), systemImage: "person.crop.rectangle.stack.fill"),
-                    OnboardingOption("tutor", title: T("q.role.tutor"), subtitle: T("q.role.tutor.sub"), systemImage: "lightbulb.fill")
+                    OnboardingOption("parent", title: T("q.role.parent"), subtitle: T("q.role.parent.sub")),
+                    OnboardingOption("teacher", title: T("q.role.teacher"), subtitle: T("q.role.teacher.sub")),
+                    OnboardingOption("tutor", title: T("q.role.tutor"), subtitle: T("q.role.tutor.sub"))
                 ])
             ),
             OnboardingQuestion(
                 id: "level", title: T("q.level.title"), subtitle: T("q.level.sub"),
                 kind: .choice([
-                    OnboardingOption("primary", title: T("q.level.primary"), subtitle: T("q.level.primary.sub"), systemImage: "pencil"),
-                    OnboardingOption("secondary", title: T("q.level.secondary"), subtitle: T("q.level.secondary.sub"), systemImage: "book.fill"),
-                    OnboardingOption("upper", title: T("q.level.upper"), subtitle: T("q.level.upper.sub"), systemImage: "graduationcap.fill")
+                    OnboardingOption("primary", title: T("q.level.primary"), subtitle: T("q.level.primary.sub")),
+                    OnboardingOption("secondary", title: T("q.level.secondary"), subtitle: T("q.level.secondary.sub")),
+                    OnboardingOption("upper", title: T("q.level.upper"), subtitle: T("q.level.upper.sub"))
                 ])
             )
         ]
