@@ -6,7 +6,7 @@
 
 "action.save" = "Bewaar";
 "action.delete" = "Verwijder";
-"action.restore" = "Herstel";
+"action.restore" = "Terugzetten";
 "action.remove" = "Haal weg";
 "delete.confirm" = "Deze zending verwijderen?";
 
@@ -189,7 +189,7 @@
 "pay.perMonthValue" = "komt neer op %@ per maand";
 
 /* Oberfläche „Pakete“ */
-"action.undo" = "Ongedaan maken";
+"action.undo" = "Herstel";
 "day.today" = "vandaag";
 "day.yesterday" = "gisteren";
 "day.tomorrow" = "morgen";

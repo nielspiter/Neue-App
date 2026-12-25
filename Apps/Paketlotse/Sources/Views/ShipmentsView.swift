@@ -74,12 +74,14 @@ struct ShipmentsView: View {
     @ViewBuilder
     private func heute(_ liste: [Shipment]) -> some View {
         if liste.count == 1, let s = liste.first {
-            VStack(alignment: .leading, spacing: 16) {
+            // Auf dem kleinen iPhone steht der Knopf in der Zeile des Dienstes, damit „Zugestellt“ ohne Rollen zu sehen bleibt.
+            let eng = Mass.niedrig && !gross && s.hasName
+            VStack(alignment: .leading, spacing: eng ? -16 : 16) {
                 kopfKnopf(s, titel: T("start.today.one", s.displayTitle).nachDoppelpunkt, unter: s.hasName ? s.carrier.displayName : "")
                 angekommen(s)
             }
-            // Bis zur Liste 28.
-            .padding(.bottom, 4)
+            // Bis zur Liste 28, auf dem kleinen iPhone 20.
+            .padding(.bottom, eng ? -4 : 4)
         } else {
             let titel = Mehrzahl("start.today", liste.count)
             Kopf(titel: titel.nachDoppelpunkt.zahlMitWort, motiv: KopfMotiv(liste))

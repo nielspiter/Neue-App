@@ -839,7 +839,9 @@ enum UndoSatz {
     static func text(_ u: AppNav.Undo, breite: CGFloat, stufe: DynamicTypeSize) -> String {
         let gilt = min(stufe, .accessibility1)
         let platz = breite - 16 - Stil.stark.breite(T("action.undo"), gilt) - (u.band ? 38 : 0)
-        return Stil.text.zeilen(u.ganz, in: platz, gilt) <= (gilt.isAccessibilitySize ? 2 : 1) ? u.ganz : u.kurz
+        // Auch kein Wort darf mitten durch brechen.
+        let worteGanz = u.ganz.components(separatedBy: " ").allSatisfy { Stil.text.breite($0, gilt) <= platz }
+        return worteGanz && Stil.text.zeilen(u.ganz, in: platz, gilt) <= (gilt.isAccessibilitySize ? 2 : 1) ? u.ganz : u.kurz
     }
 }
 

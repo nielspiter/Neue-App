@@ -2336,6 +2336,7 @@ final class RundeElfTests: XCTestCase {
                             XCTAssertTrue([u.ganz, u.kurz].contains(text), code)
                             let gilt = min(stufe, .accessibility1), platz = breite - 54 - Stil.stark.breite(T("action.undo"), gilt)
                             XCTAssertLessThanOrEqual(Stil.text.zeilen(text, in: platz, gilt), gilt.isAccessibilitySize ? 2 : 1, "\(code) \(breite) \(text)")
+                            for wort in text.components(separatedBy: " ") { XCTAssertLessThanOrEqual(Stil.text.breite(wort, gilt), platz, "\(code) \(breite) \(wort)") }
                         }
                     }
                 }
