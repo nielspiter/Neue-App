@@ -19,6 +19,24 @@ public struct PaywallBenefit: Identifiable, Sendable {
     }
 }
 
+/// Ein Balken im Vergleich der ruhigen Bezahlseite, z. B. „Portal behielte 120 €“.
+public struct PaywallBar: Identifiable, Sendable {
+    public var id: String { label }
+    public let label: String
+    public let value: String
+    /// Länge 0…1.
+    public let fraction: Double
+    /// In der Akzentfarbe hervorgehoben.
+    public let highlighted: Bool
+
+    public init(label: String, value: String, fraction: Double, highlighted: Bool = false) {
+        self.label = label
+        self.value = value
+        self.fraction = min(max(fraction, 0), 1)
+        self.highlighted = highlighted
+    }
+}
+
 /// Was auf der Bezahlseite einer App steht.
 public struct PaywallContent: Sendable {
     public var headline: String
@@ -29,6 +47,11 @@ public struct PaywallContent: Sendable {
     /// Ein Satz, was ohne Abo gratis bleibt (z. B. „Dein Verlauf und der Export bleiben immer frei.").
     /// `nil` = der Kern nennt die Zahl der Gratis-Auswertungen.
     public var freeNote: String?
+    /// Vergleichsbalken unter der Überschrift (nur im ruhigen Aufbau). Leer = keine.
+    public var bars: [PaywallBar] = []
+    /// Schild am Jahresabo mit dem umgerechneten Monatspreis in Zahlen, z. B. „%@ im Monat“ (Betrag aus StoreKit).
+    /// `nil` = „Günstiger pro Monat“ wie bisher. Beides nur, wenn das Jahresabo pro Monat wirklich günstiger ist.
+    public var monthlyPriceFormat: String?
 
     public init(headline: String, subheadline: String? = nil, benefits: [PaywallBenefit], symbol: String = "sparkles", freeNote: String? = nil) {
         self.headline = headline
@@ -63,6 +86,7 @@ public struct PaywallView: View {
     @State private var alert: AlertInfo?
     /// Die Erinnerung vor Testende wird nur zugesagt, wenn sie auch kommen kann (Mitteilungen erlaubt oder noch offen).
     @State private var reminderPromise: Reminders.Promise = .ifAllowed
+    @Environment(\.paywallHero) private var paywallHero
 
     struct AlertInfo: Identifiable {
         let id = UUID()
@@ -113,7 +137,7 @@ public struct PaywallView: View {
     }
     /// Angebote in der Reihenfolge Jahr, Monat, Woche.
     private var offers: [PlanOffer] {
-        if showsSamplePrices { return PlanOffer.samples(for: purchases.config) }
+        if showsSamplePrices { return PlanOffer.samples(for: purchases.config, monthlyPriceFormat: content.monthlyPriceFormat) }
         let config = purchases.config
         var subscriptions = [purchases.yearly, purchases.monthly].compactMap { $0 }.map { product in
             PlanOffer(product: product, isYearly: product.id == config.yearlyID, trialDays: purchases.trialDays(for: product))
@@ -122,7 +146,8 @@ public struct PaywallView: View {
         if let yearly = purchases.yearly, let monthly = purchases.monthly,
            PlanOffer.yearlyIsCheaperPerMonth(yearly: yearly.price, monthly: monthly.price),
            let index = subscriptions.firstIndex(where: { $0.isYearly }) {
-            subscriptions[index].badge = L("plan.cheaperPerMonth")
+            subscriptions[index].badge = PlanOffer.yearlyBadge(
+                perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle), format: content.monthlyPriceFormat)
         }
         // Käufe ohne Verlängerung: Zugang auf Zeit, Paket, Einmalkauf.
         var oneTime: [PlanOffer] = []
@@ -191,8 +216,10 @@ public struct PaywallView: View {
                 onClose()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.body.weight(.bold))
+                    .font(theme.text(.body, weight: .bold))
                     .foregroundStyle(Color.readableSecondary)
+                    // Das Kreuz wächst nur so weit, wie es in den Kreis passt.
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .frame(width: 44, height: 44)
                     .background(.thinMaterial, in: Circle())
             }
@@ -246,13 +273,41 @@ public struct PaywallView: View {
     /// Kleines Zeichen in der Akzentfarbe, Überschrift, sonst nichts.
     private var calmTop: some View {
         VStack(spacing: 16) {
-            Image(systemName: content.symbol)
-                .font(.system(size: 32, weight: .semibold))
-                .foregroundStyle(theme.accent)
-                .accessibilityHidden(true)
+            if let hero = paywallHero {
+                hero.accessibilityHidden(true)
+            } else if !content.symbol.isEmpty {
+                Image(systemName: content.symbol)
+                    .font(.system(size: 32, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+                    .accessibilityHidden(true)
+            }
             headlineTexts
+            if !content.bars.isEmpty { comparisonBars }
         }
         .padding(.top, -12)
+    }
+
+    /// Zwei oder mehr Balken (12 pt) mit Beschriftung und Betrag.
+    private var comparisonBars: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(content.bars) { bar in
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(bar.label).font(theme.font(.subheadline)).foregroundStyle(Color.readableSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Text(bar.value).font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
+                    }
+                    GeometryReader { geo in
+                        Capsule().fill(bar.highlighted ? theme.accent : Color.readableSecondary.opacity(0.35))
+                            .frame(width: max(geo.size.width * CGFloat(bar.fraction), 12), height: 12)
+                    }
+                    .frame(height: 12)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Vorteile als schlichte Zeilen mit Trennlinien, wie eine Liste in den iPhone-Einstellungen.
@@ -262,7 +317,7 @@ public struct PaywallView: View {
                 if index > 0 { Divider().padding(.leading, 44) }
                 HStack(spacing: 14) {
                     Image(systemName: benefit.systemImage)
-                        .font(.body.weight(.medium))
+                        .font(theme.text(.body, weight: .medium))
                         .foregroundStyle(theme.accent)
                         .frame(width: 30)
                     Text(benefit.text)
@@ -282,7 +337,7 @@ public struct PaywallView: View {
     private var calmFacts: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let selected, selected.trialDays > 0, !selected.isOneTime {
-                calmFact("calendar", L("paywall.calm.charge", selected.trialDays, chargeDay(for: selected).formatted(date: .long, time: .omitted)))
+                calmFact("calendar", L("paywall.calm.charge", selected.trialDays, CoreText.longDate(chargeDay(for: selected))))
                 if let reminderText { calmFact("bell", reminderText) }
             }
             if let freeNote = content.freeNote {
@@ -298,7 +353,7 @@ public struct PaywallView: View {
     private func calmFact(_ symbol: String, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: symbol)
-                .font(.footnote.weight(.semibold))
+                .font(theme.text(.footnote, weight: .semibold))
                 .foregroundStyle(Color.readableSecondary)
                 .frame(width: 20)
             Text(text)
@@ -346,7 +401,7 @@ public struct PaywallView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
                 Image(systemName: content.symbol)
-                    .font(.title2.weight(.bold))
+                    .font(theme.text(.title2, weight: .bold))
                     .foregroundStyle(theme.onAccent)
                     .frame(width: 52, height: 52)
                     .background(theme.actionFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -395,7 +450,7 @@ public struct PaywallView: View {
             ForEach(content.benefits) { benefit in
                 HStack(spacing: 14) {
                     Image(systemName: benefit.systemImage)
-                        .font(.headline)
+                        .font(theme.text(.headline))
                         .foregroundStyle(theme.accent)
                         .frame(width: 34, height: 34)
                         .background(theme.accent.opacity(0.12), in: Circle())
@@ -413,7 +468,7 @@ public struct PaywallView: View {
             ForEach(content.benefits) { benefit in
                 VStack(alignment: .leading, spacing: 8) {
                     Image(systemName: benefit.systemImage)
-                        .font(.title3.weight(.semibold))
+                        .font(theme.text(.title3, weight: .semibold))
                         .foregroundStyle(theme.accent)
                     Text(benefit.text)
                         .font(theme.font(.subheadline, weight: .medium))
@@ -446,7 +501,7 @@ public struct PaywallView: View {
                     Divider().padding(.leading, 16)
                     HStack(spacing: 10) {
                         Image(systemName: benefit.systemImage)
-                            .font(.subheadline.weight(.semibold))
+                            .font(theme.text(.subheadline, weight: .semibold))
                             .foregroundStyle(theme.accent)
                             .frame(width: 24)
                         Text(benefit.text)
@@ -457,7 +512,7 @@ public struct PaywallView: View {
                             if let freeValue = benefit.freeValue {
                                 Text(freeValue).font(theme.font(.subheadline, weight: .semibold))
                             } else {
-                                Image(systemName: "minus").font(.subheadline)
+                                Image(systemName: "minus").font(theme.text(.subheadline))
                             }
                         }
                         .foregroundStyle(Color.readableSecondary)
@@ -466,7 +521,7 @@ public struct PaywallView: View {
                             if let premiumValue = benefit.premiumValue {
                                 Text(premiumValue).font(theme.font(.headline, weight: .bold))
                             } else {
-                                Image(systemName: "checkmark.circle.fill").font(.title3)
+                                Image(systemName: "checkmark.circle.fill").font(theme.text(.title3))
                             }
                         }
                         .foregroundStyle(theme.accent)
@@ -508,7 +563,7 @@ public struct PaywallView: View {
                         Button(L("paywall.devUnlock")) {
                             purchases.setDeveloperUnlock(true)
                         }
-                        .font(.footnote)
+                        .font(theme.text(.footnote))
                     }
                 }
             }
@@ -545,7 +600,7 @@ public struct PaywallView: View {
         .padding(.bottom, 8)
         .readableWidth()
         // Undurchsichtig: Schrift auf der Leiste liegt nie über durchscheinendem Inhalt (Kontrast immer gleich).
-        .background(Self.barBackground)
+        .background(theme.page ?? Self.barBackground)
         .overlay(alignment: .top) { Divider() }
     }
 
@@ -558,7 +613,7 @@ public struct PaywallView: View {
             .padding(.top, 10)
             .padding(.bottom, 8)
             .readableWidth()
-            .background(Self.barBackground)
+            .background(theme.page ?? Self.barBackground)
             .overlay(alignment: .top) { Divider() }
     }
 
@@ -573,7 +628,7 @@ public struct PaywallView: View {
                 ProgressView().tint(theme.onAccent)
             } else {
                 // Der Preis steht direkt auf dem Kauf-Knopf.
-                VStack(spacing: 2) {
+                VStack(alignment: theme.buttonArrow ? .leading : .center, spacing: 2) {
                     Text(ctaTitle)
                         .lineLimit(2)
                         .minimumScaleFactor(0.7)
@@ -587,7 +642,7 @@ public struct PaywallView: View {
                             .minimumScaleFactor(0.7)
                     }
                 }
-                .multilineTextAlignment(.center)
+                .multilineTextAlignment(theme.buttonArrow ? .leading : .center)
                 .padding(.vertical, 6)
             }
         }
@@ -598,24 +653,38 @@ public struct PaywallView: View {
     @ViewBuilder private var finePrintAndLinks: some View {
         if let selected {
             Text(showsSamplePrices ? L("paywall.fine.sample") + " " + finePrint(for: selected) : finePrint(for: selected))
-                .font(.caption)
+                .font(theme.text(.caption))
                 .foregroundStyle(Color.readableSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        // Passen die drei Verweise nicht in eine Zeile, stehen sie untereinander (kein Umbruch mitten im Wort).
+        // Passen die drei Verweise nicht in eine Zeile, rücken sie erst zusammen, dann stehen sie in zwei Zeilen und zuletzt
+        // untereinander (kein Umbruch mitten im Wort). So bleibt das zweite Angebot über dem Kaufbereich sichtbar.
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 18) { footerLinks }
+            HStack(spacing: 10) { footerLinks }
+            VStack(spacing: 0) {
+                restoreLink
+                HStack(spacing: 18) { legalLinks }
+            }
             VStack(spacing: 10) { footerLinks }
         }
-        .font(.caption.weight(.medium))
+        .font(theme.text(.caption, weight: .medium))
         .foregroundStyle(Color.readableSecondary)
     }
 
     @ViewBuilder private var footerLinks: some View {
-        // Jeder Verweis mindestens 44 Punkt hoch und breit (Tippfläche), der Text bleibt klein.
+        restoreLink
+        legalLinks
+    }
+
+    // Jeder Verweis mindestens 44 Punkt hoch und breit (Tippfläche), der Text bleibt klein.
+    private var restoreLink: some View {
         Button { Task { await restore() } } label: { footerLabel(L("paywall.restore")) }
             .disabled(isRestoring)
+    }
+
+    @ViewBuilder private var legalLinks: some View {
         Button { openURL(core.config.legal.terms) } label: { footerLabel(L("paywall.terms")) }
         Button { openURL(core.config.legal.privacy) } label: { footerLabel(L("paywall.privacy")) }
     }
@@ -644,7 +713,7 @@ public struct PaywallView: View {
         if offer.trialDays > 0 {
             let today = CoreClock.now
             let chargeDay = Calendar.current.date(byAdding: .day, value: offer.trialDays, to: today) ?? today
-            return L("paywall.fine.trialDate", offer.trialDays, chargeDay.formatted(date: .long, time: .omitted),
+            return L("paywall.fine.trialDate", offer.trialDays, CoreText.longDate(chargeDay),
                      offer.price, offer.period)
         }
         return L("paywall.fine.plain", offer.price, offer.period)
@@ -677,10 +746,11 @@ public struct PaywallView: View {
     private func restore() async {
         isRestoring = true
         defer { isRestoring = false }
-        if await purchases.restore() {
-            Haptics.success()
-        } else {
-            alert = AlertInfo(title: L("paywall.restore.none.title"), message: L("paywall.restore.none.message"))
+        switch await purchases.restorePurchases() {
+        case .restored: Haptics.success()
+        case .cancelled: break
+        case .unreachable: alert = AlertInfo(title: L("paywall.error.title"), message: L("paywall.restore.unreachable"))
+        case .notFound: alert = AlertInfo(title: L("paywall.restore.none.title"), message: L("paywall.restore.none.message"))
         }
     }
 }
@@ -793,12 +863,18 @@ struct PlanOffer: Identifiable {
         (product.price / 52).formatted(product.priceFormatStyle)
     }
 
-    /// Beispielpreise für Bildschirmfotos: dieselben Abo-Arten, die die App anbietet.
     static func yearlyIsCheaperPerMonth(yearly: Decimal, monthly: Decimal) -> Bool {
         yearly > 0 && monthly > 0 && yearly / 12 < monthly
     }
 
-    static func samples(for config: SubscriptionConfig) -> [PlanOffer] {
+    /// Text des Schilds am Jahresabo: Monatspreis in Zahlen, wenn die App einen Satz dafür mitgibt.
+    static func yearlyBadge(perMonth: String, format: String?) -> String {
+        guard let format, format.contains("%@") else { return L("plan.cheaperPerMonth") }
+        return format.replacingOccurrences(of: "%@", with: perMonth)
+    }
+
+    /// Beispielpreise für Bildschirmfotos: dieselben Abo-Arten, die die App anbietet.
+    static func samples(for config: SubscriptionConfig, monthlyPriceFormat: String? = nil) -> [PlanOffer] {
         func money(_ amount: Double) -> String {
             amount.formatted(.currency(code: "EUR"))
         }
@@ -814,7 +890,7 @@ struct PlanOffer: Identifiable {
                                     weeklyEquivalent: nil, trialDays: 0, isYearly: false))
             if let index = result.firstIndex(where: { $0.isYearly }),
                yearlyIsCheaperPerMonth(yearly: Decimal(config.sampleYearlyPrice), monthly: Decimal(config.sampleMonthlyPrice)) {
-                result[index].badge = L("plan.cheaperPerMonth")
+                result[index].badge = yearlyBadge(perMonth: money(config.sampleYearlyPrice / 12), format: monthlyPriceFormat)
             }
         }
         var oneTime: [PlanOffer] = []
@@ -847,7 +923,7 @@ struct PlanRow: View {
         Button(action: action) {
             HStack(alignment: stacksPrice ? .top : .center, spacing: 14) {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .font(.title2)
+                    .font(theme.text(.title2))
                     .foregroundStyle(selected ? theme.accent : Color.readableSecondary)
                 VStack(alignment: .leading, spacing: 3) {
                     if stacksPrice {
@@ -857,7 +933,7 @@ struct PlanRow: View {
                         // Preis und Zeitraum dürfen umbrechen, aber nie abgeschnitten werden („29,99 € pro Jahr").
                         (Text(offer.price).font(theme.font(.headline, weight: .bold)).monospacedDigit()
                             + Text(" ")
-                            + Text(offer.priceNote).font(.subheadline).foregroundColor(Color.readableSecondary))
+                            + Text(offer.priceNote).font(theme.text(.subheadline)).foregroundColor(Color.readableSecondary))
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         // Passt das Abzeichen nicht ungekürzt neben den Titel (größere Schrift), rutscht es darunter.
@@ -876,13 +952,13 @@ struct PlanRow: View {
                         }
                     }
                     if trialDays > 0 {
-                        Text(L("plan.trialNote", trialDays)).font(.subheadline).foregroundStyle(theme.accent)
+                        Text(L("plan.trialNote", trialDays)).font(theme.text(.subheadline)).foregroundStyle(theme.accentInk ?? theme.accent)
                             .fixedSize(horizontal: false, vertical: true)
                     } else if let perWeek = offer.weeklyEquivalent {
-                        Text(L("plan.perWeek", perWeek)).font(.subheadline).foregroundStyle(Color.readableSecondary)
+                        Text(L("plan.perWeek", perWeek)).font(theme.text(.subheadline)).foregroundStyle(Color.readableSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     } else if let detail = offer.detail {
-                        Text(detail).font(.subheadline).foregroundStyle(Color.readableSecondary)
+                        Text(detail).font(theme.text(.subheadline)).foregroundStyle(Color.readableSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -892,7 +968,7 @@ struct PlanRow: View {
                         Text(offer.price).font(theme.font(.headline, weight: .bold)).monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
-                        Text(offer.priceNote).font(.caption).foregroundStyle(Color.readableSecondary)
+                        Text(offer.priceNote).font(theme.text(.caption)).foregroundStyle(Color.readableSecondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
@@ -914,7 +990,7 @@ struct PlanRow: View {
                 .lineLimit(stacksPrice ? 2 : 1)
                 .minimumScaleFactor(0.7)
                 .fixedSize(horizontal: false, vertical: true)
-                .font(.caption2.weight(.bold))
+                .font(theme.text(.caption2, weight: .bold))
                 .foregroundStyle(theme.onAccent)
                 .padding(.horizontal, stacksPrice ? 12 : 8)
                 .padding(.vertical, 3)
@@ -937,7 +1013,7 @@ struct PlanTile: View {
         Button(action: action) {
             VStack(spacing: 6) {
                 Text(offer.badge ?? " ")
-                    .font(.caption2.weight(.bold))
+                    .font(theme.text(.caption2, weight: .bold))
                     .foregroundStyle(theme.onAccent)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -954,10 +1030,10 @@ struct PlanTile: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Text(offer.priceNote)
-                    .font(.caption)
+                    .font(theme.text(.caption))
                     .foregroundStyle(Color.readableSecondary)
                 Text(trialDays > 0 ? L("plan.trialShort", trialDays) : " ")
-                    .font(.caption2.weight(.semibold))
+                    .font(theme.text(.caption2, weight: .semibold))
                     .foregroundStyle(theme.accent)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -997,7 +1073,7 @@ struct TrialTimeline: View {
         HStack(alignment: .top, spacing: 14) {
             VStack(spacing: 0) {
                 Image(systemName: icon)
-                    .font(.footnote.weight(.bold))
+                    .font(theme.text(.footnote, weight: .bold))
                     .foregroundStyle(theme.onAccent)
                     .frame(width: 32, height: 32)
                     .background(theme.actionFill, in: Circle())

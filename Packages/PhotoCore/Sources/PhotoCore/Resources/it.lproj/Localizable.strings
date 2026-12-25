@@ -290,3 +290,4 @@
 "report.chain.ok" = "Catena di checksum verificata: invariata. Checksum di testa %@";
 "report.chain.broken" = "Catena di checksum verificata: modificata o danneggiata dalla riga %d.";
 "due.many" = "%d scadenze";
+"paywall.restore.unreachable" = "L’App Store non è raggiungibile al momento: non possiamo ancora sapere se esiste un acquisto. Riprova più tardi.";
