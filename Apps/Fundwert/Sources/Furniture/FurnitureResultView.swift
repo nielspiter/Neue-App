@@ -2,13 +2,13 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis für Möbel im selben Aufbau wie bei Fundstücken: Foto, Wert mit Regler (so lassen, auffrischen, restaurieren),
-/// darunter aufklappbare Zeilen.
+/// Ergebnis für Möbel im selben Aufbau wie bei Fundstücken: Wert, das Möbel auf seinem Brett und die Wege im Vergleich, darunter aufklappbare Zeilen.
 struct AppraisalResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(ScanRequest.self) private var request
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     let images: [UIImage]
     let analysis: FurnitureAppraisal
@@ -56,13 +56,9 @@ struct AppraisalResultView: View {
             Group {
                 if analysis.isUsable { content } else { notUsable }
             }
+            .safeAreaInset(edge: .top, spacing: 0) { Kopfzeile(onClose: { onDone(saved != nil) }) { EmptyView() } }
             .background(Inv.paper.ignoresSafeArea())
-            .solidHeader()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("mw.common.close")) { onDone(saved != nil) }
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showDetail) {
                 if let saved { PieceDetailView(piece: saved) }
             }
@@ -82,20 +78,27 @@ struct AppraisalResultView: View {
 
     // MARK: Nicht auswertbar
 
+    private var gross: Bool { typeSize.isAccessibilitySize }
+
     private var notUsable: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            StueckFoto(image: images[0], height: 280)
-            Text(analysis.isFurniture ? T("mw.result.poor.title") : T("mw.result.none.title"))
-                .font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink).fixedSize(horizontal: false, vertical: true)
-            Text(analysis.note.isEmpty ? (analysis.isFurniture ? T("mw.result.poor.body") : T("mw.result.none.body")) : analysis.note)
-                .font(InvFont.text(17)).foregroundStyle(Inv.blue).fixedSize(horizontal: false, vertical: true)
-            Text(T("mw.result.none.free")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
-            Spacer(minLength: 0)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                StueckAufBrett(foto: StueckFoto(image: images[0]), art: nil, hoehe: 260)
+                Text(analysis.isFurniture ? T("mw.result.poor.title") : T("mw.result.none.title"))
+                    .font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
+                    .accessibilityAddTraits(.isHeader).padding(.top, 8)
+                Text(analysis.note.isEmpty ? (analysis.isFurniture ? T("mw.result.poor.body") : T("mw.result.none.body")) : analysis.note)
+                    .font(InvFont.text(17)).foregroundStyle(Inv.blue)
+                Text(T("mw.result.none.free")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                if gross { Button(T("mw.result.none.retake"), action: retake).buttonStyle(.haupt).padding(.top, 12) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Inv.edge)
+            .padding(.bottom, 24)
         }
-        .padding(.horizontal, Inv.edge)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .safeAreaInset(edge: .bottom) {
-            KnopfLeiste { Button(T("mw.result.none.retake"), action: retake).buttonStyle(.primary) }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !gross { KnopfLeiste(linie: false) { Button(T("mw.result.none.retake"), action: retake).buttonStyle(.haupt) } }
         }
     }
 
@@ -104,13 +107,9 @@ struct AppraisalResultView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                StueckFoto(image: images[0], height: 212)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(analysis.piece.title).font(InvFont.head(20, relativeTo: .title3)).foregroundStyle(Inv.ink)
-                        .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-                    AttributionLine(attribution: analysis.attribution)
-                }
-                DecisionCard(analysis: analysis, skill: skill, goal: goal, diy: $diy)
+                DecisionCard(foto: StueckFoto(image: images[0]), titel: analysis.piece.title, analysis: analysis, photoCount: photoCount,
+                             skill: skill, goal: goal, diy: $diy, waechst: true)
+                if gross { speichern.padding(.top, 8) }
                 VStack(spacing: 0) {
                     Rectangle().fill(Inv.line).frame(height: 1)
                     InvAbschnitt(title: T("short.why")) { identification }
@@ -126,15 +125,15 @@ struct AppraisalResultView: View {
             .padding(.horizontal, Inv.edge)
             .padding(.bottom, 24)
         }
-        .safeAreaInset(edge: .bottom) {
-            KnopfLeiste {
-                Button(saved == nil ? T("mw.result.save") : T("mw.result.open")) {
-                    if saved == nil { save() }
-                    showDetail = true
-                }
-                .buttonStyle(.primary)
-            }
+        .safeAreaInset(edge: .bottom, spacing: 0) { if !gross { KnopfLeiste(linie: false) { speichern } } }
+    }
+
+    private var speichern: some View {
+        Button(saved == nil ? T("mw.result.save") : T("mw.result.open")) {
+            if saved == nil { save() }
+            showDetail = true
         }
+        .buttonStyle(.haupt)
     }
 
     /// Bestimmung mit Gründen, Spuren und Zustand.

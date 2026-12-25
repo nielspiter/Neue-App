@@ -102,7 +102,7 @@ struct RefineSheet: View {
             .safeAreaInset(edge: .bottom) {
                 KnopfLeiste {
                     Button(isWorking ? T("refine.working") : T("refine.run")) { Task { await run() } }
-                        .buttonStyle(.primary)
+                        .buttonStyle(.haupt)
                         .disabled(facts.isEmpty || isWorking || find.photo == nil)
                 }
             }
@@ -114,9 +114,7 @@ struct RefineSheet: View {
             .interactiveDismissDisabled(isWorking)
             // Hier im Blatt zeigen: Aus dem Ergebnis heraus läge die Bezahlseite der App sonst unsichtbar hinter dem Ergebnis.
             .fullScreenCover(isPresented: $showPaywall) {
-                PaywallView(content: core.paywall) { showPaywall = false }
-                    .environment(\.theme, core.config.theme)
-                    .environment(core)
+                FundPaywall { showPaywall = false }.environment(core)
             }
             .onAppear(perform: prefill)
         }

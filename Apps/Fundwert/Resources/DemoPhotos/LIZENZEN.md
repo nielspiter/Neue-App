@@ -8,4 +8,9 @@ Nur gemeinfreie Fotos (CC0 oder Public Domain), vom Test-Strang einzeln angesehe
 | demo-uhr.jpg | CC0 | photo-nic.co.uk nic chiro | https://commons.wikimedia.org/wiki/File:Antique_pocket_watch_(Unsplash).jpg |
 | demo-stuhl.jpg | CC0 | Antonio Borrillo | https://commons.wikimedia.org/wiki/File:Chair.JPG |
 | demo-scan.jpg | CC0 | Manufacture nationale de Sèvres | Kopie von demo-vase.jpg (Beispielfoto für das Demo-Ergebnis) |
-| demo-scan-frei.png | CC0 | Manufacture nationale de Sèvres | demo-scan.jpg ohne Hintergrund, vorab freigestellt (nur Bildschirmfotos: der Simulator kann nicht freistellen, das iPhone macht es selbst) |
+| frei-vase.png | CC0 | Manufacture nationale de Sèvres | demo-vase.jpg ohne Hintergrund |
+| frei-stuhl.png | CC0 | Antonio Borrillo | demo-stuhl.jpg ohne Hintergrund |
+| frei-uhr.png | CC0 | photo-nic.co.uk nic chiro | demo-uhr.jpg ohne Hintergrund |
+
+Die drei freigestellten Bilder zeigen Beispiele im Einstieg, auf dem leeren Start, auf der Bezahlseite und im Profil, immer mit dem Wort „Beispiel“.
+Eigene Fotos stellt das iPhone selbst frei.

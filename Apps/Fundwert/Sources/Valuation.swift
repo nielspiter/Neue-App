@@ -210,18 +210,18 @@ enum Valuation {
         }
     }
 
-    // MARK: Wertspanne mit Zustands-Regler
+    // MARK: Wert je Zustand
 
-    /// Rasten des Reglers von links (beschädigt) nach rechts (sehr gut).
+    /// Zustände von schlecht nach gut.
     static let stages = ["damaged", "used", "very_good"]
 
-    /// Regler nur, wenn die Auswertung für alle drei Zustände eine Spanne nennt.
+    /// Vergleich nur, wenn die Auswertung für alle drei Zustände eine Spanne nennt.
     static func hasStages(_ analysis: AntiqueAnalysis) -> Bool {
         guard let ladder = analysis.valueByCondition else { return false }
         return ladder.veryGood.high > 0 && ladder.used.high > 0 && ladder.damaged.high > 0
     }
 
-    /// Spanne für eine Raste. Für den Zustand des Stücks gilt immer die Hauptschätzung, damit dieselbe Zahl überall steht.
+    /// Spanne für einen Zustand. Für den Zustand des Stücks gilt immer die Hauptschätzung, damit dieselbe Zahl überall steht.
     static func range(for analysis: AntiqueAnalysis, stage: String) -> PriceEstimate {
         let value = analysis.value.normalized
         guard stage != conditionStage(analysis.condition), hasStages(analysis), let ladder = analysis.valueByCondition else { return value }
@@ -235,18 +235,29 @@ enum Valuation {
         return PriceEstimate(low: low, typical: (low + high) / 2, high: high, currency: value.currency)
     }
 
-    /// Ende der Skala: fest für alle Rasten, damit sich nur das Band bewegt.
-    static func scaleMax(for analysis: AntiqueAnalysis, asking: Double = 0) -> Double {
-        var top = max(analysis.value.normalized.high, asking)
-        if hasStages(analysis) { for stage in stages { top = max(top, range(for: analysis, stage: stage).high) } }
-        return niceMax(top * 1.2)
+    /// Die Bretter des Vergleichs: alle drei Zustände oder nur der vom Foto.
+    static func stufen(_ analysis: AntiqueAnalysis) -> [Brettstufe] {
+        let ids = hasStages(analysis) ? stages : [conditionStage(analysis.condition)]
+        return ids.map { Brettstufe(id: $0, titel: stufentitel($0, analysis.condition), wert: range(for: analysis, stage: $0)) }
     }
 
-    /// Nächste runde Zahl: 1, 2, 4, 5, 8 oder 10 mal Zehnerpotenz.
+    /// Wort für einen Zustand. „Mit Gebrauchsspuren“ laut Foto heißt auch hier so und nicht „gut“.
+    static func stufentitel(_ stage: String, _ condition: ObjectCondition) -> String {
+        stage == "used" && condition.grade == "fair" ? T("condition.fair") : T("vitrine.\(stage)")
+    }
+
+    /// Ende der Skala: fest für alle Zustände, die nächste runde Zahl über dem höchsten Betrag.
+    static func scaleMax(for analysis: AntiqueAnalysis, asking: Double = 0) -> Double {
+        var top = max(analysis.value.normalized.high, asking * 1.1)
+        if hasStages(analysis) { for stage in stages { top = max(top, range(for: analysis, stage: stage).high) } }
+        return niceMax(top)
+    }
+
+    /// Nächste runde Zahl: 1, 2, 3, 4, 5, 6, 8 oder 10 mal Zehnerpotenz.
     static func niceMax(_ value: Double) -> Double {
         guard value.isFinite, value > 0 else { return 10 }
         let magnitude = pow(10, floor(log10(value)))
-        for step in [1.0, 2, 4, 5, 8, 10] where step * magnitude >= value - 0.0001 { return step * magnitude }
+        for step in [1.0, 2, 3, 4, 5, 6, 8, 10] where step * magnitude >= value - 0.0001 { return step * magnitude }
         return 10 * magnitude
     }
 

@@ -2,65 +2,49 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
+/// Hauptbereich: vier Reiter, die Kamera und die Blätter „Preis prüfen“ und „Unter Erben aufteilen“.
 struct RootView: View {
+    /// Was die Kamera gerade aufnimmt. Umgeschaltet wird mit den Wörtern unter dem Bild.
+    enum Aufnahme: String { case moebel, stueck, marke }
+
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
     /// Liegt in der App, damit ein Sprachwechsel im Profil nicht zum Start springt.
     @Binding var tab: String
     @State private var showScan = false
+    @State private var aufnahme = Aufnahme.stueck
     /// Verlangter Preis am Flohmarkt-Stand für die nächste Einschätzung (0 = normale Einschätzung).
     @State private var askingPrice: Double = 0
-    /// Kurzer Weg „Marke zeigen“: nur die Unterseite oder Marke fotografieren.
-    @State private var markLookup = false
-    /// Bereich „Möbel“: eigener Dienst mit Rezept `furniture` (gleiche Abos, gleiche Gratis-Einschätzungen).
-    @State private var furnitureCore: CoreServices?
-    @State private var showFurniture = false
+    /// Nur für Beispiel-Ergebnisse: Dienst mit dem Möbel-Beispiel. Sonst läuft der Bereich Möbel über den Dienst der App (gleiches Abo,
+    /// gleiche Gratis-Einschätzungen).
+    @State private var furnitureDemo: CoreServices?
     @State private var furnitureRequest = ScanRequest()
     /// Faire Grenze im Abo erreicht: Satz dazu (`FairUse`).
     @State private var fairUseMessage: String?
-    /// Flohmarkt-Preis prüfen: Werkzeug auf Start (Leitbild: Werkzeugkasten), als eigenes Blatt.
+    /// Preis am Stand prüfen, als eigenes Blatt.
     @State private var showFlea = false
     /// Nachlass aufteilen: eigenes Blatt, ohne KI.
     @State private var showSplit = false
 
     var body: some View {
-        TabShell(
-            tabs: [
-                ShellTab(id: "discover", title: T("tab.start"), systemImage: "house") {
-                    DiscoverView(onScan: startScan, onFlea: { showFlea = true }, onCollection: { tab = "collection" }, onFurniture: { startFurniture() }, onMark: startMark, onSplit: { showSplit = true })
-                },
-                ShellTab(id: "questions", title: T("tab.questions"), systemImage: "bubble.left.and.text.bubble.right") {
-                    QuestionsView(onScan: startScan)
-                },
-                ShellTab(id: "collection", title: T("tab.collection"), systemImage: "building.columns") {
-                    CollectionView(onScan: startScan, onFurniture: { startFurniture() }, onSplit: { showSplit = true })
-                },
-                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
-                    ProfileScreen()
-                }
-            ],
-            selection: $tab,
-            scanLabel: T("scan.button"),
-            // Leitbild: Kamera in der Mitte der Leiste, auf allen Seiten gleich (Recipe: shell .quiet).
-            labelsAllTabs: true,
-            onScan: startScan
-        )
+        VStack(spacing: 0) {
+            seiten
+            Leiste(auswahl: $tab)
+        }
+        .background(Inv.paper.ignoresSafeArea())
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .sheet(isPresented: $showFlea) {
             FleaMarketView(onCheck: { price in
                 showFlea = false
                 // Erst das Blatt schließen, dann die Kamera oder den Hinweis zur Grenze zeigen (zwei Blätter gleichzeitig gehen nicht).
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
-                    guard allowsAI() else { return }
-                    askingPrice = price
-                    showScan = true
-                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { oeffne(.stueck, preis: price) }
             })
         }
         .sheet(isPresented: $showSplit) {
             TeilungView(onScan: {
                 // Erst das Blatt schließen, dann die Kamera öffnen.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { startScan() }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { oeffne(.stueck) }
             })
         }
         .badgeCelebration(store: badges)
@@ -69,112 +53,129 @@ struct RootView: View {
         } message: {
             Text(fairUseMessage ?? "")
         }
-        .onAppear {
-            if let start = ScreenshotSupport.startTab {
-                if start == "flea" { showFlea = true } else if start == "split" { showSplit = true } else { tab = start }
-            }
-            ScreenshotSupport.resetSeedIfLanguageChanged(context: context)
-            ScreenshotSupport.seedIfRequested(context: context, badges: badges)
-            ScreenshotSupport.seedPieces(context: context)
-            ScreenshotSupport.seedHeirs(context: context)
-        }
-        .fullScreenCover(isPresented: $showScan, onDismiss: { askingPrice = 0; markLookup = false }) {
-            ScanFlowView<AntiqueAnalysis, FindResultView>(
-                config: AppRecipe.scanConfig(answers: OnboardingStore.load(), askingPrice: askingPrice, markLookup: markLookup),
-                countsAsScan: { output in
-                    // Auch eine erkannte Marke ohne Wert ist ein Ergebnis und zählt.
-                    let usable = output.isShowable
-                    if usable { FairUse.recordIfSubscribed(core) }
-                    return usable
-                },
-                onClose: { showScan = false }
-            ) { scan in
-                FindResultView(
-                    image: scan.image, analysis: Valuation.stabilized(scan.output), isDemo: scan.isDemo,
-                    askingPrice: askingPrice,
-                    markLookup: markLookup,
-                    onRetake: scan.retake,
-                    onDone: { destination in
-                        if destination == "flea" {
-                            tab = "discover"
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showFlea = true }
-                        } else if let destination { tab = destination }
-                        scan.close()
-                    }
-                )
-            }
-        }
-        .fullScreenCover(isPresented: $showFurniture, onDismiss: { furnitureRequest.knownFacts = "" }) {
-            if let furnitureCore {
-                ScanFlowView<FurnitureAppraisal, AppraisalResultView>(
-                    config: FurnitureRecipe.scanConfig(answers: OnboardingStore.load(), knownFacts: furnitureRequest.knownFacts),
-                    countsAsScan: { output in
-                    let usable = output.isUsable
-                    if usable { FairUse.recordIfSubscribed(core) }
-                    return usable
-                },
-                    onClose: { showFurniture = false }
-                ) { scan in
-                    AppraisalResultView(
-                        images: scan.images, analysis: scan.output, isDemo: scan.isDemo,
-                        onRetake: scan.retake,
-                        onDone: { saved in
-                            if saved { UserDefaults.standard.set("furniture", forKey: "fundwert.collectionMode"); tab = "collection" }
-                            scan.close()
-                        }
-                    )
-                }
-                .environment(furnitureCore)
-                .environment(furnitureRequest)
-            }
-        }
-        // Knöpfe und Systemteile wachsen bis zu einer Größe, bei der lange Wörter noch in eine Zeile passen.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .reviewPrompt(core: core, isBusy: showScan || showFurniture || showFlea || showSplit)
+        .fullScreenCover(isPresented: $showScan, onDismiss: { askingPrice = 0; furnitureRequest.knownFacts = "" }) { kamera }
+        .onAppear(perform: prepare)
+        .reviewPrompt(core: core, isBusy: showScan || showFlea || showSplit)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            if ScreenshotSupport.furnitureShot { startFurniture(); return }
-            if ScreenshotSupport.fleaShot { askingPrice = 45 }
-            showScan = true
+            if ScreenshotSupport.furnitureShot { oeffne(.moebel) } else { oeffne(.stueck, preis: ScreenshotSupport.fleaShot ? 45 : 0) }
         }
     }
 
-    /// Möbel-Bereich öffnen. Ohne Gratis-Einschätzung und ohne Abo zuerst die Bezahlseite der App.
-    private func startFurniture(knownFacts: String = "") {
-        guard allowsAI() else { return }
-        guard core.gate.canScan else {
-            core.isPaywallPresented = true
-            return
+    private var seiten: some View {
+        TabView(selection: $tab) {
+            DiscoverView(onScan: { oeffne(.stueck) }, onFlea: { showFlea = true })
+                .toolbar(.hidden, for: .tabBar)
+                .tag("discover")
+            QuestionsView(onScan: { oeffne(.stueck) })
+                .toolbar(.hidden, for: .tabBar)
+                .tag("questions")
+            CollectionView(onScan: { oeffne(.stueck) }, onFurniture: { oeffne(.moebel) }, onSplit: { showSplit = true })
+                .toolbar(.hidden, for: .tabBar)
+                .tag("collection")
+            ProfileScreen()
+                .toolbar(.hidden, for: .tabBar)
+                .tag("profile")
         }
-        // Derselbe Dienst wie für Fundstücke (das Rezept steht in `scanConfig`), damit Abo und Gratis-Zähler überall sofort stimmen.
-        // Nur für Beispiel-Ergebnisse braucht der Bereich einen eigenen, weil dort das Möbel-Beispiel drinsteckt.
-        furnitureCore = core.analysis.isDemo ? FurnitureRecipe.makeCore() : core
-        furnitureRequest.knownFacts = knownFacts
-        showFurniture = true
     }
 
-    /// Faire Grenze im Abo: bei Erreichen ein ruhiger Satz statt Kamera, kein Kaufhinweis.
-    private func allowsAI() -> Bool {
+    private func prepare() {
+        if let start = ScreenshotSupport.startTab {
+            if start == "flea" { showFlea = true } else if start == "split" { showSplit = true } else { tab = start }
+        }
+        ScreenshotSupport.resetSeedIfChanged(context: context)
+        ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+        ScreenshotSupport.seedPieces(context: context)
+        ScreenshotSupport.seedHeirs(context: context)
+    }
+
+    // MARK: Kamera
+
+    /// Kamera öffnen; mit Abo gilt die faire Grenze. Ohne freie Einschätzung zeigt der Foto-Ablauf zuerst die Bezahlseite.
+    private func oeffne(_ was: Aufnahme, preis: Double = 0) {
+        // Erreichte Grenze im Abo: ein ruhiger Satz statt Kamera, kein Kaufhinweis.
         if let message = FairUse.blockedMessage(core) {
             fairUseMessage = message
-            return false
+            return
         }
-        return true
-    }
-
-    private func startScan() {
-        guard allowsAI() else { return }
-        askingPrice = 0
-        markLookup = false
+        askingPrice = preis
+        waehle(was)
         showScan = true
     }
 
-    private func startMark() {
-        guard allowsAI() else { return }
-        askingPrice = 0
-        markLookup = true
-        showScan = true
+    private func waehle(_ was: Aufnahme) {
+        if was == .moebel, core.analysis.isDemo, furnitureDemo == nil { furnitureDemo = FurnitureRecipe.makeCore() }
+        aufnahme = was
+    }
+
+    /// Umschalter unter dem Bild. Am Stand gibt es ihn nicht: Dort geht es um dieses eine Stück und seinen Preis.
+    private var modes: [CaptureFace.Mode] {
+        guard askingPrice <= 0 else { return [] }
+        return [
+            CaptureFace.Mode(title: T("collection.furniture"), isOn: aufnahme == .moebel) { waehle(.moebel) },
+            CaptureFace.Mode(title: T("cam.piece"), isOn: aufnahme == .stueck) { waehle(.stueck) },
+            CaptureFace.Mode(title: T("cam.mark"), isOn: aufnahme == .marke) { waehle(.marke) }
+        ]
+    }
+
+    @ViewBuilder
+    private var kamera: some View {
+        switch aufnahme {
+        case .moebel: moebelScan
+        case .stueck: fundScan(marke: false)
+        case .marke: fundScan(marke: true)
+        }
+    }
+
+    private func fundScan(marke: Bool) -> some View {
+        ScanFlowView<AntiqueAnalysis, FindResultView>(
+            config: AppRecipe.scanConfig(answers: OnboardingStore.load(), askingPrice: askingPrice, markLookup: marke, modes: modes),
+            countsAsScan: { output in
+                // Auch eine erkannte Marke ohne Wert ist ein Ergebnis und zählt.
+                let usable = output.isShowable
+                if usable { FairUse.recordIfSubscribed(core) }
+                return usable
+            },
+            onClose: { showScan = false }
+        ) { scan in
+            FindResultView(
+                image: scan.image, analysis: Valuation.stabilized(scan.output), isDemo: scan.isDemo,
+                askingPrice: askingPrice,
+                markLookup: marke,
+                onRetake: scan.retake,
+                onDone: { destination in
+                    if destination == "flea" {
+                        tab = "discover"
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showFlea = true }
+                    } else if let destination { tab = destination }
+                    scan.close()
+                }
+            )
+        }
+    }
+
+    private var moebelScan: some View {
+        ScanFlowView<FurnitureAppraisal, AppraisalResultView>(
+            config: FurnitureRecipe.scanConfig(answers: OnboardingStore.load(), knownFacts: furnitureRequest.knownFacts, modes: modes),
+            countsAsScan: { output in
+                let usable = output.isUsable
+                if usable { FairUse.recordIfSubscribed(core) }
+                return usable
+            },
+            onClose: { showScan = false }
+        ) { scan in
+            AppraisalResultView(
+                images: scan.images, analysis: scan.output, isDemo: scan.isDemo,
+                onRetake: scan.retake,
+                onDone: { saved in
+                    if saved { UserDefaults.standard.set("furniture", forKey: "fundwert.collectionMode"); tab = "collection" }
+                    scan.close()
+                }
+            )
+        }
+        .environment(core.analysis.isDemo ? furnitureDemo ?? core : core)
+        .environment(furnitureRequest)
     }
 }
 
@@ -197,25 +198,31 @@ enum ScreenshotSupport {
         return url.flatMap { try? Data(contentsOf: $0) }
     }
 
-    /// Zwei Beispiel-Möbel aus `DemoPiece.json` (erfundene Stücke, keine echten Hersteller).
     /// Freies Beispielfoto (gemeinfrei, Herkunft in Resources/DemoPhotos/LIZENZEN.md).
     static func demoPhoto(_ name: String) -> Data? {
         demoData(name, "jpg")
     }
 
-    /// Nur im Foto-Modus: Der Simulator behält die Daten zwischen den Bildern. Wechselt die Sprache, werden die Beispiele
-    /// gelöscht und in der neuen Sprache neu angelegt (sonst zeigen z. B. französische Bilder deutsche Stücke).
-    static func resetSeedIfLanguageChanged(context: ModelContext) {
+    /// Stand der Beispiele: Ändert sich an ihnen etwas, werden alte Beispiele beim nächsten Bild ersetzt.
+    private static let seedVersion = "2"
+
+    /// Nur im Foto-Modus: Der Simulator behält die Daten zwischen den Bildern. Passen Sprache, Aufteilung oder Stand nicht mehr, werden die
+    /// Beispiele gelöscht und neu angelegt (sonst zeigen z. B. französische Bilder deutsche Stücke).
+    static func resetSeedIfChanged(context: ModelContext) {
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: "seedDemo") else { return }
         let key = "fundwert.seedLanguage"
         // `-shotEmpty YES`: leerer Start; danach werden die Beispiele wieder angelegt.
-        let wanted = defaults.bool(forKey: "shotEmpty") ? "" : FundLanguage.effective
+        let wanted = defaults.bool(forKey: "shotEmpty") ? ""
+            : [seedVersion, FundLanguage.effective, defaults.string(forKey: "shotSplit") ?? "", defaults.string(forKey: "shotAsk") ?? ""].joined(separator: "|")
         guard (defaults.string(forKey: key) ?? "-") != wanted else { return }
         try? context.delete(model: Find.self)
         try? context.delete(model: Piece.self)
         try? context.delete(model: Heir.self)
         try? context.save()
+        // Sortierung, Regal und Gruppen aus früheren Bildern nicht mitnehmen.
+        ["fundwert.sort", "fundwert.shelf", "fundwert.group"].forEach { defaults.removeObject(forKey: $0) }
+        Bildlager.leeren()
         defaults.set(wanted, forKey: key)
     }
 
@@ -230,7 +237,7 @@ enum ScreenshotSupport {
         chair.piece.title = T("mw.seed.chair")
         let second = Piece(analysis: chair, photo: demoPhoto("demo-stuhl"), photoCount: 1)
         second.decision = .refresh
-        second.createdAt = Calendar.current.date(byAdding: .day, value: -4, to: .now) ?? .now
+        second.createdAt = Calendar.current.date(byAdding: .day, value: -10, to: .now) ?? .now
         context.insert(second)
         try? context.save()
     }
@@ -278,6 +285,8 @@ enum ScreenshotSupport {
             analysis.value = PriceEstimate(low: sample.low, typical: sample.typical, high: sample.high, currency: demo.value.currency)
             let find = Find(analysis: analysis, photo: sample.photo.flatMap(demoPhoto), askingPrice: sample.asking)
             find.createdAt = Calendar.current.date(byAdding: .day, value: -index * 3, to: .now) ?? .now
+            // Kurzer Name, wie ihn sich ein Besitzer gibt; die ganze Bestimmung steht im Stück.
+            find.title = sample.short
             find.paidPrice = sample.paid
             find.inCollection = sample.asking <= 0 || sample.paid > 0
             find.checked = Set(analysis.checklist.prefix(sample.checked).map(\.id))
@@ -300,6 +309,7 @@ enum ScreenshotSupport {
 /// Beispiel-Stücke für Bildschirmfotos.
 private struct Sample {
     var title: String
+    var short: String
     var category: String
     var period: String
     var from: Int
@@ -316,8 +326,8 @@ private struct Sample {
 
     /// Nur Stücke mit echtem freiem Foto (keine Farbflächen in Bildschirmfotos).
     static let all: [Sample] = [
-        Sample(title: T("sample.1"), category: "porcelain_ceramics", period: T("sample.1.p"), from: 1870, to: 1900, low: 150, typical: 250, high: 400, checked: 3, photo: "demo-vase"),
-        Sample(title: T("sample.2"), category: "furniture", period: T("sample.2.p"), from: 1965, to: 1980, low: 60, typical: 90, high: 150, checked: 1, photo: "demo-stuhl"),
-        Sample(title: T("sample.4"), category: "clock_watch", period: T("sample.4.p"), from: 1970, to: 1990, low: 15, typical: 25, high: 40, asking: 15, paid: 15, photo: "demo-uhr")
+        Sample(title: T("sample.1"), short: T("sample.1.k"), category: "porcelain_ceramics", period: T("sample.1.p"), from: 1870, to: 1900, low: 150, typical: 250, high: 400, checked: 3, photo: "demo-vase"),
+        Sample(title: T("sample.2"), short: T("sample.2.k"), category: "furniture", period: T("sample.2.p"), from: 1965, to: 1980, low: 60, typical: 90, high: 150, checked: 1, photo: "demo-stuhl"),
+        Sample(title: T("sample.4"), short: T("sample.4.k"), category: "clock_watch", period: T("sample.4.p"), from: 1970, to: 1990, low: 15, typical: 25, high: 40, asking: 15, paid: 15, photo: "demo-uhr")
     ]
 }

@@ -1,0 +1,386 @@
+import StoreKit
+import SwiftData
+import SwiftUI
+import PhotoCore
+
+/// Ein Abo, wie es die Bezahlseite zeigt. Preise kommen immer von Apple.
+struct PlanZeile: Identifiable, Equatable {
+    let id: String
+    let jaehrlich: Bool
+    let preis: String
+    /// Preis je Monat beim Jahresabo.
+    let jeMonat: String?
+    let gratisTage: Int
+
+    /// Erste Abbuchung mit Tag und Betrag, Verlängerung, Kündigung. Ohne Gratis-Tage gilt der Betrag ab heute.
+    func bedingungen(ab jetzt: Date) -> String {
+        let betrag = T(jaehrlich ? "paywall.amount.year" : "paywall.amount.month", preis)
+        guard gratisTage > 0 else { return T("paywall.terms.today", betrag) }
+        let tag = Calendar.current.date(byAdding: .day, value: gratisTage, to: jetzt) ?? jetzt
+        return T("paywall.terms.trial", tag.formatted(.dateTime.day().month(.wide).year().locale(FundLanguage.locale)), betrag)
+    }
+
+    /// Nur für Bildschirmfotos.
+    static func beispiel(_ value: Double) -> String { value.formatted(.currency(code: "EUR").locale(FundLanguage.locale)) }
+}
+
+extension CoreServices {
+    /// Schon verbrauchte Gratis-Einschätzungen. `-shotUsed YES` zeigt sie für Bildschirmfotos als verbraucht.
+    var gratisGenutzt: Int {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "shotUsed") { return gate.freeScans }
+        #endif
+        return max(gate.freeScans - gate.freeScansLeft, 0)
+    }
+}
+
+/// Bezahlseite: drei Stücke auf gleich langen Brettern, was das Abo bringt, beide Abos mit vollem Preis, die erste Abbuchung mit Tag
+/// und Betrag, ein Knopf. Ohne Antwort von Apple steht kein Preis da.
+struct FundPaywall: View {
+    let onClose: () -> Void
+    @Environment(CoreServices.self) private var core
+    @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Query(filter: #Predicate<Find> { $0.inCollection == true }, sort: \Find.createdAt, order: .reverse) private var finds: [Find]
+    @State private var gewaehlt: String?
+    @State private var kauft = false
+    @State private var laedt = false
+    @State private var meldung: Kaufmeldung?
+    @State private var erinnerung: Reminders.Promise = .none
+
+    private var gross: Bool { typeSize.isAccessibilitySize }
+
+    /// Nur für Bildschirmfotos (Testfassung mit `-showPaywall YES`), wenn Apple keine oder fremde Preise liefert.
+    private var mitBeispielpreis: Bool {
+        #if DEBUG
+        guard UserDefaults.standard.bool(forKey: "showPaywall") else { return false }
+        let products = core.purchases.products
+        return products.isEmpty || products.contains { $0.priceFormatStyle.currencyCode != "EUR" }
+        #else
+        return false
+        #endif
+    }
+
+    private var angebote: [PlanZeile] {
+        let purchases = core.purchases
+        if mitBeispielpreis {
+            let config = purchases.config
+            return [
+                PlanZeile(id: config.yearlyID, jaehrlich: true, preis: PlanZeile.beispiel(config.sampleYearlyPrice),
+                          jeMonat: PlanZeile.beispiel(config.sampleYearlyPrice / 12), gratisTage: config.trialDays),
+                PlanZeile(id: config.monthlyID ?? "monthly", jaehrlich: false, preis: PlanZeile.beispiel(config.sampleMonthlyPrice),
+                          jeMonat: nil, gratisTage: 0)
+            ]
+        }
+        var list: [PlanZeile] = []
+        if let yearly = purchases.yearly {
+            list.append(PlanZeile(id: yearly.id, jaehrlich: true, preis: yearly.displayPrice,
+                                  jeMonat: (yearly.price / 12).formatted(yearly.priceFormatStyle), gratisTage: purchases.trialDays(for: yearly)))
+        }
+        if let monthly = purchases.monthly {
+            list.append(PlanZeile(id: monthly.id, jaehrlich: false, preis: monthly.displayPrice, jeMonat: nil,
+                                  gratisTage: purchases.trialDays(for: monthly)))
+        }
+        return list
+    }
+
+    private var angebot: PlanZeile? { angebote.first { $0.id == gewaehlt } ?? angebote.first }
+
+    /// Der Satz über die drei Funde steht nur da, wenn die Gratis-Einschätzungen wirklich verbraucht sind.
+    private var titel: String {
+        core.gate.freeScans == 3 && core.gratisGenutzt >= 3 ? T("paywall.used") : T("paywall.headline")
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    kopf
+                    if gross {
+                        plaene.padding(.top, 16)
+                        kleingedrucktes.padding(.top, 14)
+                        kaufknopf.padding(.top, 20)
+                        versprechen.padding(.top, 24)
+                        verweise.padding(.top, 8)
+                    } else {
+                        Schaufenster(finds: finds, hoehe: geo.size.height > 560 ? 142 : 112).padding(.top, geo.size.height > 560 ? 28 : 12)
+                        versprechen.padding(.top, 20)
+                        plaene.padding(.top, 14)
+                        kleingedrucktes.padding(.top, 12)
+                    }
+                }
+                .padding(.horizontal, Inv.edge)
+                .padding(.top, 5)
+                .padding(.bottom, 16)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !gross {
+                VStack(spacing: 4) {
+                    kaufknopf
+                    verweise
+                }
+                .padding(.horizontal, Inv.edge)
+                .padding(.top, 8)
+                .background(Inv.paper.ignoresSafeArea(edges: .bottom))
+            }
+        }
+        .background(Inv.paper.ignoresSafeArea())
+        .task {
+            await core.purchases.loadProducts()
+            erinnerung = await Reminders.promise()
+        }
+        .onChange(of: core.purchases.hasAccess) { _, frei in
+            if frei { onClose() }
+        }
+        .kaufmeldung($meldung)
+    }
+
+    private var kopf: some View {
+        Seitentitel(text: titel) {
+            Button(action: onClose) { Kopfkreis(symbol: "xmark") }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("common.close"))
+                .accessibilityIdentifier("paywall.close")
+        }
+    }
+
+    /// Was das Abo bringt und was ohne Abo frei bleibt.
+    private var versprechen: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(T("paywall.day", FairUse.dailyCap)).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
+            Text(T("paywall.month.limit", FairUse.monthlyCap)).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Abos
+
+    @ViewBuilder
+    private var plaene: some View {
+        if !angebote.isEmpty {
+            VStack(spacing: 0) {
+                ForEach(angebote) { plan in
+                    Rectangle().fill(Inv.line).frame(height: 1)
+                    zeile(plan)
+                }
+                Rectangle().fill(Inv.line).frame(height: 1)
+            }
+        } else if core.purchases.isLoading {
+            ProgressView().frame(maxWidth: .infinity, minHeight: 130)
+        } else {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(CoreText.current("paywall.unavailable")).font(InvFont.text(17)).foregroundStyle(Inv.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(CoreText.current("common.retry")) { Task { await core.purchases.reloadProducts() } }.buttonStyle(.leise)
+                if core.purchases.canUseDeveloperUnlock {
+                    InvLink(title: CoreText.current("paywall.devUnlock")) { core.purchases.setDeveloperUnlock(true) }
+                }
+            }
+        }
+    }
+
+    private func zeile(_ plan: PlanZeile) -> some View {
+        let an = plan.id == angebot?.id
+        return Button {
+            Haptics.tick()
+            gewaehlt = plan.id
+        } label: {
+            HStack(alignment: gross ? .top : .center, spacing: 14) {
+                Haken(an: an).padding(.top, gross ? 6 : 0)
+                Reihe(alignment: .center) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(T(plan.jaehrlich ? "paywall.year" : "paywall.month")).font(InvFont.text(17, weight: .semibold))
+                        neben(plan.gratisTage > 0 ? T("paywall.trial", plan.gratisTage) : T("paywall.noTrial"))
+                    }
+                } trailing: {
+                    VStack(alignment: gross ? .leading : .trailing, spacing: 1) {
+                        Text(plan.preis).font(InvFont.wert(20, relativeTo: .title3))
+                        neben(plan.jeMonat.map { T("paywall.perMonth", $0) } ?? T(plan.jaehrlich ? "paywall.inYear" : "paywall.inMonth"))
+                    }
+                }
+            }
+            .foregroundStyle(Inv.ink)
+            .multilineTextAlignment(.leading)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(an ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func neben(_ text: String) -> some View {
+        Text(text).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+    }
+
+    @ViewBuilder
+    private var kleingedrucktes: some View {
+        if let angebot {
+            Text([angebot.bedingungen(ab: CoreClock.now), erinnerungssatz(angebot)].compactMap { $0 }.joined(separator: " "))
+                .font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Erinnerung nur versprechen, wenn sie kommen kann; der Tag ist der, an dem der Kern sie wirklich plant.
+    private func erinnerungssatz(_ plan: PlanZeile) -> String? {
+        guard plan.gratisTage > 1 else { return nil }
+        let tag = Reminders.trialReminderDay(trialDays: plan.gratisTage)
+        switch erinnerung {
+        case .sure: return T("paywall.reminder", tag)
+        case .ifAllowed: return T("paywall.reminder.ask", tag)
+        case .none: return nil
+        }
+    }
+
+    @ViewBuilder
+    private var kaufknopf: some View {
+        if let angebot {
+            Button { kaufen(angebot) } label: {
+                if kauft { ProgressView().tint(Inv.onStamp) } else { Text(angebot.gratisTage > 0 ? T("paywall.cta.trial", angebot.gratisTage) : T("paywall.cta.start")) }
+            }
+            .buttonStyle(.haupt)
+            .disabled(kauft)
+            .accessibilityIdentifier("paywall.buy")
+        }
+    }
+
+    // MARK: Verweise
+
+    @ViewBuilder
+    private var verweise: some View {
+        if gross {
+            VStack(alignment: .leading, spacing: 0) {
+                laden
+                bedingungen
+                datenschutz
+            }
+        } else {
+            HStack(spacing: 8) {
+                laden
+                Spacer(minLength: 0)
+                bedingungen
+                Spacer(minLength: 0)
+                datenschutz
+            }
+        }
+    }
+
+    private var laden: some View { verweis(CoreText.current("paywall.restore"), wiederherstellen) }
+    private var bedingungen: some View { verweis(T("paywall.terms.link")) { openURL(core.config.legal.terms) } }
+    private var datenschutz: some View { verweis(CoreText.current("paywall.privacy")) { openURL(core.config.legal.privacy) } }
+
+    private func verweis(_ title: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(laedt)
+    }
+
+    // MARK: Kauf
+
+    private func wiederherstellen() {
+        guard !laedt else { return }
+        laedt = true
+        Task { @MainActor in
+            let outcome = await core.purchases.restorePurchases()
+            laedt = false
+            meldung = Kaufmeldung.nach(outcome)
+        }
+    }
+
+    private func kaufen(_ plan: PlanZeile) {
+        // Beispielpreise (nur Bildschirmfotos) lassen sich nicht kaufen.
+        guard !mitBeispielpreis, let product = core.purchases.products.first(where: { $0.id == plan.id }) else { return }
+        kauft = true
+        Task { @MainActor in
+            defer { kauft = false }
+            do {
+                switch try await core.purchases.purchase(product) {
+                case .active:
+                    Haptics.success()
+                    if plan.gratisTage > 1, await Reminders.requestPermission() {
+                        await Reminders.scheduleOnce(id: "core.trial", afterDays: Reminders.trialReminderDay(trialDays: plan.gratisTage), hour: 10,
+                                                     title: core.config.displayName, body: CoreText.current("trial.notification"))
+                    }
+                    onClose()
+                case .pending:
+                    meldung = Kaufmeldung(titel: CoreText.current("paywall.pending.title"), text: CoreText.current("paywall.pending.message"))
+                case .cancelled:
+                    break
+                }
+            } catch {
+                meldung = Kaufmeldung(titel: CoreText.current("paywall.error.title"), text: error.localizedDescription)
+            }
+        }
+    }
+}
+
+/// Rückmeldung zu Kauf und Wiederherstellen.
+struct Kaufmeldung: Equatable {
+    let titel: String
+    let text: String
+
+    /// `nil` = nichts zu sagen: gefunden oder mit Absicht abgebrochen.
+    static func nach(_ outcome: Purchases.RestoreOutcome) -> Kaufmeldung? {
+        switch outcome {
+        case .restored, .cancelled:
+            return nil
+        case .notFound:
+            return Kaufmeldung(titel: CoreText.current("paywall.restore.none.title"), text: CoreText.current("paywall.restore.none.message"))
+        case .unreachable:
+            return Kaufmeldung(titel: CoreText.current("paywall.error.title"), text: CoreText.current("paywall.restore.unreachable"))
+        }
+    }
+}
+
+extension View {
+    func kaufmeldung(_ meldung: Binding<Kaufmeldung?>) -> some View {
+        alert(meldung.wrappedValue?.titel ?? "", isPresented: Binding(get: { meldung.wrappedValue != nil }, set: { if !$0 { meldung.wrappedValue = nil } }),
+              presenting: meldung.wrappedValue) { _ in
+            Button(T("common.ok"), role: .cancel) {}
+        } message: { Text($0.text) }
+    }
+}
+
+/// Drei Stücke auf gleich langen Brettern, vom kleinsten zum größten Preis: eigene Funde oder, wenn es noch keine drei gibt, die Beispiele.
+struct Schaufenster: View {
+    let finds: [Find]
+    /// Höhe des größten Stücks.
+    let hoehe: CGFloat
+
+    static func auswahl(_ finds: [Find]) -> [Schaustueck] {
+        let own = Array(finds.lazy.map { Schaustueck($0) }.filter { $0.wert.enden != nil && !$0.foto.fehlt }.prefix(3))
+        guard own.count == 3 else { return [.beispiel(.uhr), .beispiel(.stuhl), .beispiel(.vase)] }
+        return own.sorted { ($0.wert.spanne?.high ?? 0) < ($1.wert.spanne?.high ?? 0) }
+    }
+
+    var body: some View {
+        let stuecke = Self.auswahl(finds)
+        let anteile: [CGFloat] = [0.59, 0.73, 1]
+        VStack(spacing: 6) {
+            HStack(alignment: .bottom, spacing: 16) {
+                ForEach(Array(stuecke.enumerated()), id: \.element.id) { index, stueck in
+                    VStack(spacing: 7) {
+                        StueckAufBrett(foto: stueck.foto, art: stueck.wert.art, hoehe: hoehe * anteile[min(index, 2)], breite: 104, tiefe: 34, kante: 9)
+                        Text(stueck.wert.text).font(InvFont.text(17)).monospacedDigit().foregroundStyle(Inv.ink)
+                            .lineLimit(1).minimumScaleFactor(0.6)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(stueck.vorlesen)
+                }
+            }
+            if stuecke.contains(where: { $0.find == nil }) {
+                Text(T("sample.word")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}

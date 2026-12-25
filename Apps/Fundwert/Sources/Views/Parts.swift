@@ -1,28 +1,16 @@
 import SwiftUI
 import PhotoCore
 
-/// Vorschaubild eines Fundstücks; ohne Foto das Symbol der Kategorie auf ruhigem Grund.
-struct FindThumb: View {
-    let data: Data?
-    var symbol: String = "shippingbox"
-    var size: CGFloat = 64
+/// Kleines Bild in Listen: das Stück auf einem kurzen Brett.
+struct Kleinbrett: View {
+    let foto: StueckFoto
+    var art: Preisbrett.Art? = .glas
+    var breite: CGFloat = 84
 
     var body: some View {
-        Group {
-            if let data, let image = UIImage(data: data) {
-                Image(uiImage: image).resizable().scaledToFill()
-            } else {
-                ZStack {
-                    Inv.card
-                    Image(systemName: symbol)
-                        .font(.system(size: size * 0.36))
-                        .foregroundStyle(Inv.blue)
-                }
-            }
-        }
-        .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .accessibilityHidden(true)
+        StueckAufBrett(foto: foto, art: art, hoehe: breite * 0.72, breite: breite * 0.84, tiefe: breite * 0.24, kante: max(4, breite * 0.055))
+            .frame(width: breite)
+            .accessibilityHidden(true)
     }
 }
 
@@ -74,32 +62,26 @@ extension Valuation.PriceCall {
     }
 }
 
-/// Flohmarkt-Urteil (D6): eine Zeile „Lohnt sich bis …“, darunter verlangt und bieten, Status nur als Punkt.
+/// Urteil zum Preis am Stand: „Lohnt sich bis …“, darunter die Bedingung mit Statuspunkt.
 struct FleaVerdict: View {
     let analysis: AntiqueAnalysis
     let asking: Double
     let call: Valuation.PriceCall
     var checkedValue: Double = 0
 
-    private var currency: String { analysis.value.normalized.currency }
-
-    private var second: String {
-        let asked = T("flea.asked", Money.format(asking, currency: currency))
-        guard call != .unclear else { return asked }
-        let value = checkedValue > 0
-            ? PriceEstimate(low: checkedValue, typical: checkedValue, high: checkedValue, currency: currency) : analysis.value
-        return asked + " · " + T("flea.offer.short", Money.format(Valuation.offer(asking: asking, value: value), currency: currency))
+    /// „Nur, wenn es echt ist: um 1870 bis 1900“
+    private var bedingung: String {
+        let text = T("flea.status.\(call.rawValue)")
+        return call == .worthIfGenuine && !analysis.period.label.isEmpty ? text + ": " + analysis.period.label : text
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             Text(Valuation.fleaHeadline(for: analysis, asking: asking, call: call, checkedValue: checkedValue))
-                .font(InvFont.head(34, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
-                .lineLimit(2).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
+                .font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
+                .lineLimit(3).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text(second).font(InvFont.text(20, relativeTo: .title3)).foregroundStyle(Inv.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            StatusPunkt(text: T("flea.status.\(call.rawValue)"), color: call.color)
+            StatusPunkt(text: bedingung, color: call.color, size: 17)
         }
         .accessibilityElement(children: .combine)
     }
@@ -130,11 +112,11 @@ extension Valuation {
     }
 }
 
-/// Aufbau aller Listenzeilen: Foto, Text, rechts der Wert; bei sehr großer Schrift alles untereinander. Ohne Karte, mit feiner Linie.
+/// Aufbau der Listenzeilen: Stück auf kurzem Brett, Text, rechts der Wert; bei sehr großer Schrift alles untereinander. Ohne Karte, mit feiner Linie.
 struct StueckZeile<Mitte: View, Ende: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
-    let photo: Data?
-    var symbol: String = "shippingbox"
+    let foto: StueckFoto
+    var art: Preisbrett.Art? = .glas
     @ViewBuilder let mitte: () -> Mitte
     /// Bekommt die Ausrichtung: rechts in der normalen Zeile, links in der gestapelten.
     @ViewBuilder let ende: (HorizontalAlignment) -> Ende
@@ -143,14 +125,14 @@ struct StueckZeile<Mitte: View, Ende: View>: View {
         Group {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) {
-                    FindThumb(data: photo, symbol: symbol, size: 88)
+                    Kleinbrett(foto: foto, art: art, breite: 132)
                     VStack(alignment: .leading, spacing: 4) { mitte() }
                     VStack(alignment: .leading, spacing: 3) { ende(.leading) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 HStack(spacing: 14) {
-                    FindThumb(data: photo, symbol: symbol, size: 64)
+                    Kleinbrett(foto: foto, art: art)
                     VStack(alignment: .leading, spacing: 4) { mitte() }
                     Spacer(minLength: 8)
                     VStack(alignment: .trailing, spacing: 3) { ende(.trailing) }.layoutPriority(1)
@@ -161,31 +143,6 @@ struct StueckZeile<Mitte: View, Ende: View>: View {
         .contentShape(Rectangle())
         .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Zeile eines Stücks in Listen: Foto, Name, Zeit, rechts der Wert.
-struct FindRow: View {
-    let find: Find
-
-    var body: some View {
-        let value = Valuation.rowValue(find)
-        StueckZeile(photo: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox") {
-            Text(find.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
-                .lineLimit(3).multilineTextAlignment(.leading)
-            if let period = find.analysis?.period.label, !period.isEmpty {
-                Text(period).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
-                    .lineLimit(2).multilineTextAlignment(.leading)
-            }
-        } ende: { side in
-            if !value.amount.isEmpty {
-                Text(value.amount).font(InvFont.text(17)).monospacedDigit()
-                    .foregroundStyle(value.unclear ? Inv.blue : Inv.ink)
-                    .lineLimit(1)
-            }
-            Text(value.note).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
-                .multilineTextAlignment(side == .trailing ? .trailing : .leading)
-        }
     }
 }
 

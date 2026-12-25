@@ -76,6 +76,8 @@ public struct ScanFlowConfig {
     /// Wird aufgerufen, wenn die Foto-Prüfung auf dem iPhone die Seite „zu dunkel / unscharf“ zeigt (mit dem Grund).
     /// Die App kann so z. B. einen Entwurf behalten oder mitzählen. `nil` (Standard) = keine Meldung.
     public var onPhotoIssue: ((PhotoIssue) -> Void)?
+    /// Ruhiger Kamera-Bildschirm mit Umriss des Motivs und Umschalter. `nil` (Standard) = bisheriger Aufbau.
+    public var captureFace: CaptureFace?
 
     public init(
         title: String,
@@ -99,7 +101,8 @@ public struct ScanFlowConfig {
         redaction: RedactionConfig? = nil,
         context: @escaping () -> [String: String] = { [:] },
         capturePrivacyLine: String? = nil,
-        onPhotoIssue: ((PhotoIssue) -> Void)? = nil
+        onPhotoIssue: ((PhotoIssue) -> Void)? = nil,
+        captureFace: CaptureFace? = nil
     ) {
         self.title = title
         self.tips = tips
@@ -123,6 +126,70 @@ public struct ScanFlowConfig {
         self.context = context
         self.capturePrivacyLine = capturePrivacyLine
         self.onPhotoIssue = onPhotoIssue
+        self.captureFace = captureFace
+    }
+}
+
+/// Ruhiger Aufbau des Kamera-Bildschirms: Bild zwischen zwei schwarzen Streifen, ein feststehender Umriss mit vier
+/// kurzen Strichen, ein Hinweis, darunter Auslöser und Umschalter (z. B. Karte oder Münze).
+/// Das Beschreibungsfeld erscheint hier erst nach dem ersten Foto.
+public struct CaptureFace {
+    /// Form des Umrisses.
+    public enum Outline: Equatable, Sendable {
+        case card, circle
+        /// Ein Glasbrett am unteren Bildrand, auf dem das Stück steht. Eigener Aufbau: Das Bild reicht bis zum oberen Rand,
+        /// Satz, Umschalter als Wörter und Auslöser stehen darunter auf Schwarz.
+        case shelf
+    }
+
+    /// Eine Seite des Umschalters.
+    public struct Mode {
+        public let title: String
+        public let isOn: Bool
+        public let action: () -> Void
+
+        public init(title: String, isOn: Bool, action: @escaping () -> Void) {
+            self.title = title
+            self.isOn = isOn
+            self.action = action
+        }
+    }
+
+    public var outline: Outline
+    public var modes: [Mode]
+    /// Wort unter der Zahl der Gratis-Auswertungen neben dem Auslöser.
+    public var freeWord: String
+    /// Text über `freeWord` aus der Zahl der Gratis-Auswertungen, z. B. „Noch 1“. `nil` (Standard) = nur die Zahl.
+    public var freeCount: ((Int) -> String)?
+    /// Alles außerhalb des Umrisses abdunkeln, dafür ohne die vier kurzen Striche. `false` (Standard) = wie bisher.
+    public var dimsOutside: Bool
+    /// `false` = der Umriss fehlt, der Aufbau bleibt (z. B. bei einer Nahaufnahme, zu der kein Brett passt). Nur für `.shelf`.
+    public var showsOutline: Bool
+
+    public init(outline: Outline, modes: [Mode] = [], freeWord: String, freeCount: ((Int) -> String)? = nil, dimsOutside: Bool = false,
+                showsOutline: Bool = true) {
+        self.outline = outline
+        self.modes = modes
+        self.freeWord = freeWord
+        self.freeCount = freeCount
+        self.dimsOutside = dimsOutside
+        self.showsOutline = showsOutline
+    }
+
+    /// Größe des Umrisses in einer Bildfläche: Rand links und rechts, Platz für die Striche und den Hinweis.
+    func outlineSize(in size: CGSize) -> CGSize {
+        let width = max(size.width - 84, 40), height = max(size.height - 130, 40)
+        switch outline {
+        case .card:
+            let ratio: CGFloat = 63.0 / 88
+            let fitted = min(width, height * ratio)
+            return CGSize(width: fitted, height: fitted / ratio)
+        case .circle:
+            let side = min(width, height)
+            return CGSize(width: side, height: side)
+        case .shelf:
+            return CGSize(width: max(size.width - 80, 40), height: 44)
+        }
     }
 }
 
@@ -257,6 +324,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.paywallPage) private var paywallPage
     @Environment(\.scenePhase) private var scenePhase
 
     let config: ScanFlowConfig
@@ -370,9 +438,13 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     public var body: some View {
         Group {
             if needsPaywall {
-                PaywallView(content: core.paywall, onClose: {
-                    if !core.gate.canScan { close() }
-                })
+                if let paywallPage {
+                    paywallPage { if !core.gate.canScan { close() } }
+                } else {
+                    PaywallView(content: core.paywall, onClose: {
+                        if !core.gate.canScan { close() }
+                    })
+                }
             } else if needsConsent {
                 AIConsentView(
                     appName: core.config.displayName,
@@ -403,6 +475,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         alternateEntries: config.alternateEntries,
                         measuresDepth: config.measuresDepth,
                         privacyText: config.capturePrivacyLine,
+                        face: config.captureFace,
                         onDepth: { depth = $0 },
                         userDescription: $userDescription,
                         onImages: { images in begin(images) },

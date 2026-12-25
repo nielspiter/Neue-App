@@ -3,7 +3,7 @@ import PhotoCore
 
 /// Grundstil „Porzellanblau“ (22.12.2026, design/Fundwert.md D1 bis D6 und koordination/DESIGN_STANDARD.md):
 /// Weiß, SF Pro, große leichte Zahlen, ein Akzent #1466B8. Keine Verläufe, keine Serifen, kein Weinrot, kein Orange.
-/// Markenzeichen ist die „Wertspanne als Vitrinenglas“ (`WertVitrine`). Alle Stil-Werte stehen nur hier.
+/// Markenzeichen ist das Preisbrett (`Preisbrett`, `StueckAufBrett`, 25.12.2026). Alle Stil-Werte stehen nur hier.
 enum Inv {
     private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -15,6 +15,8 @@ enum Inv {
     static let paper = dynamic(0xFFFFFF, 0x0B0B0F)
     /// Karten, nur wo nötig.
     static let card = dynamic(0xF5F7FA, 0x16171C)
+    /// Fläche der leisen Knöpfe.
+    static let leise = dynamic(0xF5F7FA, 0x1C1E25)
     /// Schrift.
     static let ink = dynamic(0x14181F, 0xF4F4F6)
     /// Feine Linien.
@@ -27,6 +29,12 @@ enum Inv {
     static let blue = dynamic(0x5B6673, 0xA1A6AE)
     /// Neutrale Fläche für Skala und Pillen.
     static let tint = dynamic(0xEAEEF3, 0x26272D)
+    /// Skala unter verglichenen Brettern.
+    static let schiene = dynamic(0xD5DBE4, 0x3A3E48)
+    /// Blauer Schein unter dem Glasbrett.
+    static let schein = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor(Color(hex: 0x3F87D2).opacity(0.35)) : UIColor(Color(hex: 0x5E9FDD).opacity(0.42))
+    })
     /// Statuspunkte (nur als Punkt, nie als Fläche).
     static let warn = dynamic(0xE0A100, 0xF0B93A)
     static let good = dynamic(0x1E8E5A, 0x45C486)
@@ -67,10 +75,41 @@ enum InvFont {
         .system(size: scaled(size, style), weight: weight)
     }
 
+    /// Schrift auf Knöpfen: wächst nur so weit, dass ein langes Wort noch in eine Zeile passt.
+    static var knopf: Font { .system(size: min(scaled(17, .body), 27), weight: .semibold) }
+
     /// Große Zahlen: leicht, mit gleich breiten Ziffern.
     static func wert(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
         .system(size: scaled(size, style), weight: size >= 30 ? .light : .regular).monospacedDigit()
     }
+}
+
+/// Knopf der App: Kapsel, 54 pt hoch. `haupt` = Porzellanblau, je Seite einmal; `leise` = helle Fläche mit schwarzer Schrift.
+struct InvKnopf: ButtonStyle {
+    enum Art { case haupt, leise }
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let art: Art
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(InvFont.knopf)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.7)
+            .foregroundStyle(art == .haupt ? Inv.onStamp : Inv.ink)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 68 : 54)
+            .background(art == .haupt ? Inv.stamp : Inv.leise, in: Capsule())
+            .contentShape(Capsule())
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
+    }
+}
+
+extension ButtonStyle where Self == InvKnopf {
+    static var haupt: InvKnopf { InvKnopf(art: .haupt) }
+    static var leise: InvKnopf { InvKnopf(art: .leise) }
 }
 
 /// Feine Form für Karten (Radius aus `Inv.radius`).
@@ -83,6 +122,7 @@ struct WertZahl: View {
     let estimate: PriceEstimate
     var size: CGFloat = 48
     var style: Font.TextStyle = .largeTitle
+    var color: Color = Inv.ink
 
     private var value: PriceEstimate { estimate.normalized }
     private var text: String { Money.span(value) }
@@ -99,7 +139,7 @@ struct WertZahl: View {
             .font(InvFont.wert(size * 0.62, relativeTo: style))
             .fixedSize(horizontal: false, vertical: true)
         }
-        .foregroundStyle(Inv.ink)
+        .foregroundStyle(color)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(value.low == value.high ? text
             : T("inv.value.a11y", Money.format(value.low, currency: value.currency), Money.format(value.high, currency: value.currency)))
@@ -116,180 +156,6 @@ extension Money {
     static func span(_ estimate: PriceEstimate) -> String {
         let value = estimate.normalized
         return value.low == value.high ? format(value.high, currency: value.currency) : range(value)
-    }
-}
-
-/// Markenzeichen „Wertspanne als Vitrinenglas“ (D3): eine Skala von 0 bis zu einer runden Zahl, darauf ein durchgehendes blaues Band
-/// wie eine Glasscheibe, durch die man die Teilstriche sieht. Der Regler „Zustand“ hat drei Rasten; Band und Preis gleiten mit.
-/// Alle Zahlen stammen aus der Schätzung; die Skala selbst bleibt stehen.
-struct WertVitrine: View {
-    let analysis: AntiqueAnalysis
-    /// Gewählte Raste: `damaged`, `used` oder `very_good`.
-    @Binding var stage: String
-    /// Verlangter Preis am Stand als Strich auf der Skala (0 = keiner).
-    var asking: Double = 0
-    var showsPrice = true
-    var showsControl = true
-
-    var body: some View {
-        Vitrine(
-            value: Valuation.range(for: analysis, stage: stage),
-            maxValue: Valuation.scaleMax(for: analysis, asking: asking),
-            note: showsPrice ? (Valuation.isValueUnclear(analysis) ? T("row.unclear") : T("inv.stamp.estimated")) : nil,
-            stages: showsControl && Valuation.hasStages(analysis) ? Valuation.stages.map { ($0, T("vitrine.\($0)")) } : [],
-            label: T("result.condition"),
-            hint: T("vitrine.here", T("vitrine.\(Valuation.conditionStage(analysis.condition))")),
-            selection: $stage,
-            asking: asking
-        )
-    }
-}
-
-/// Preis, Skala mit Band und Regler mit festen Rasten (`WertVitrine` für Fundstücke, Möbel mit den drei Wegen).
-struct Vitrine: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
-    let value: PriceEstimate
-    let maxValue: Double
-    /// Kleines Wort neben dem Preis; `nil` = Preis nicht zeigen.
-    var note: String?
-    /// Rasten des Reglers von links nach rechts; leer = kein Regler.
-    let stages: [(id: String, title: String)]
-    var label = ""
-    var hint = ""
-    @Binding var selection: String
-    var asking: Double = 0
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if let note {
-                if typeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 2) {
-                        WertZahl(estimate: value, size: 48)
-                        noteText(note)
-                    }
-                } else {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        WertZahl(estimate: value, size: 48)
-                        noteText(note).lineLimit(1).fixedSize()
-                        Spacer(minLength: 0)
-                    }
-                }
-            }
-            skala
-            if stages.count > 1 { regler }
-        }
-        .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.88), value: selection)
-    }
-
-    private func noteText(_ text: String) -> some View {
-        Text(text).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
-    }
-
-    private var skala: some View {
-        VStack(spacing: 4) {
-            GeometryReader { geo in
-                let width = geo.size.width
-                let left = CGFloat(value.low / maxValue) * width
-                let band = max(CGFloat((value.high - value.low) / maxValue) * width, 8)
-                ZStack(alignment: .leading) {
-                    striche(width, color: Inv.blue.opacity(0.45))
-                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Inv.stamp)
-                        .frame(width: band, height: 30)
-                        .offset(x: left)
-                    striche(width, color: Inv.onStamp.opacity(0.55))
-                        .mask(alignment: .leading) {
-                            Rectangle().frame(width: max(band - 8, 0), height: 30).offset(x: left + 4)
-                        }
-                    if asking > 0 {
-                        Capsule().fill(Inv.ink)
-                            .overlay(Capsule().stroke(Inv.paper, lineWidth: 2))
-                            .frame(width: 7, height: 40)
-                            .offset(x: min(max(CGFloat(asking / maxValue) * width - 3.5, 0), width - 7))
-                    }
-                }
-                .frame(width: width, height: 40, alignment: .leading)
-            }
-            .frame(height: 40)
-            HStack {
-                Text(Money.format(0, currency: value.currency))
-                Spacer()
-                Text(Money.format(maxValue, currency: value.currency))
-            }
-            .font(InvFont.text(13, relativeTo: .footnote)).monospacedDigit()
-            .foregroundStyle(Inv.blue)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(asking > 0
-            ? T("inv.ruler.a11y.asking", Money.range(value), Money.format(asking, currency: value.currency))
-            : T("inv.ruler.a11y", Money.range(value)))
-    }
-
-    /// Neun Teilstriche (Achtel der Skala), Mitte und Enden länger.
-    private func striche(_ width: CGFloat, color: Color) -> some View {
-        ZStack(alignment: .leading) {
-            ForEach(0..<9, id: \.self) { index in
-                Capsule().fill(color)
-                    .frame(width: 1.5, height: index % 4 == 0 ? 18 : 10)
-                    .offset(x: CGFloat(index) / 8 * (width - 1.5))
-            }
-        }
-        .frame(width: width, height: 40, alignment: .leading)
-    }
-
-    private var regler: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Reihe {
-                Text(label).font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.ink)
-            } trailing: {
-                Text(hint).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Slider(value: position, in: 0...Double(stages.count - 1), step: 1)
-                .tint(Inv.stamp)
-                .accessibilityLabel(label)
-                .accessibilityValue((stages.first { $0.id == selection }?.title ?? "") + ", " + Money.range(value))
-            // Sehr große Schrift: Drei Wörter passen nicht nebeneinander, dann steht nur die gewählte Raste da.
-            // VoiceOver bedient den Regler selbst.
-            Group {
-                if typeSize.isAccessibilitySize {
-                    Text(stages.first { $0.id == selection }?.title ?? "")
-                        .font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.ink)
-                } else {
-                    rasten
-                }
-            }
-            .accessibilityHidden(true)
-        }
-    }
-
-    private var rasten: some View {
-        HStack(alignment: .top, spacing: 4) {
-            ForEach(stages.indices, id: \.self) { index in
-                let item = stages[index]
-                Button { select(index) } label: {
-                    Text(item.title)
-                        .font(InvFont.text(15, relativeTo: .subheadline, weight: item.id == selection ? .semibold : .regular))
-                        .foregroundStyle(item.id == selection ? Inv.ink : Inv.blue)
-                        .lineLimit(1).minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity, minHeight: 32, alignment: index == 0 ? .leading : index == stages.count - 1 ? .trailing : .center)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-
-    private func select(_ index: Int) {
-        let next = stages[min(max(index, 0), stages.count - 1)].id
-        if next != selection { Haptics.tick(); selection = next }
-    }
-
-    private var position: Binding<Double> {
-        Binding(
-            get: { Double(stages.firstIndex { $0.id == selection } ?? 0) },
-            set: { select(Int($0.rounded())) }
-        )
     }
 }
 
@@ -332,7 +198,7 @@ struct KnopfPaar<Content: View>: View {
     }
 }
 
-/// Waagrechte Auswahl als Text, gewählter Punkt in Schwarz mit blauem Strich.
+/// Waagrechte Auswahl als Text, gewählter Punkt in Schwarz mit schwarzem Strich.
 struct RegisterTabs: View {
     @Binding var selection: String
     let tabs: [(id: String, title: String)]
@@ -358,7 +224,7 @@ struct RegisterTabs: View {
                         .foregroundStyle(selected ? Inv.ink : Inv.blue)
                         .frame(minHeight: 44)
                         .overlay(alignment: .bottom) {
-                            Capsule().fill(selected ? Inv.stamp : Color.clear).frame(height: 3)
+                            Rectangle().fill(selected ? Inv.ink : Color.clear).frame(height: 3)
                         }
                         .contentShape(Rectangle())
                 }
@@ -369,7 +235,7 @@ struct RegisterTabs: View {
     }
 }
 
-/// Zeile von mindestens 56 pt mit Titel, kurzer Angabe und Pfeil; darunter eine feine Linie. Ohne Symbol.
+/// Zeile von mindestens 48 pt mit Titel, kurzer Angabe und Pfeil; darunter eine feine Linie. Ohne Symbol.
 struct InvZeile: View {
     let title: String
     var detail: String = ""
@@ -391,18 +257,20 @@ struct InvZeile: View {
                     .accessibilityHidden(true)
             }
         }
-        .padding(.vertical, 8)
-        .frame(minHeight: 56)
+        .padding(.vertical, 6)
+        .frame(minHeight: 48)
         .contentShape(Rectangle())
         .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
     }
 }
 
-/// Aufklappbare Zeile (56 pt): Titel mit Pfeil, Inhalt erst nach Tippen. Der Zustand kommt von außen.
+/// Aufklappbare Zeile (48 pt): Titel mit Pfeil, Inhalt erst nach Tippen. Der Zustand kommt von außen.
 struct InvFach<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let title: String
     var detail: String = ""
+    /// Statuspunkt vor dem Titel; die Aussage steht immer im Titel.
+    var dot: Color?
     @Binding var open: Bool
     @ViewBuilder let content: () -> Content
 
@@ -412,6 +280,7 @@ struct InvFach<Content: View>: View {
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { open.toggle() }
             } label: {
                 HStack(spacing: 12) {
+                    if let dot { Circle().fill(dot).frame(width: 9, height: 9).padding(.trailing, -3).accessibilityHidden(true) }
                     Reihe(alignment: .center) {
                         Text(title).font(InvFont.text(17, weight: open ? .semibold : .regular)).foregroundStyle(Inv.ink)
                             .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
@@ -425,7 +294,7 @@ struct InvFach<Content: View>: View {
                         .rotationEffect(.degrees(open ? 180 : 0))
                         .accessibilityHidden(true)
                 }
-                .frame(minHeight: 56)
+                .frame(minHeight: 48)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -444,18 +313,20 @@ struct InvFach<Content: View>: View {
 struct InvAbschnitt<Content: View>: View {
     let title: String
     let detail: String
+    let dot: Color?
     let content: () -> Content
     @State private var open: Bool
 
-    init(title: String, detail: String = "", startsOpen: Bool = false, @ViewBuilder content: @escaping () -> Content) {
+    init(title: String, detail: String = "", dot: Color? = nil, startsOpen: Bool = false, @ViewBuilder content: @escaping () -> Content) {
         self.title = title
         self.detail = detail
+        self.dot = dot
         self.content = content
         _open = State(initialValue: startsOpen)
     }
 
     var body: some View {
-        InvFach(title: title, detail: detail, open: $open, content: content)
+        InvFach(title: title, detail: detail, dot: dot, open: $open, content: content)
     }
 }
 
@@ -463,11 +334,12 @@ struct InvAbschnitt<Content: View>: View {
 struct StatusPunkt: View {
     let text: String
     let color: Color
+    var size: CGFloat = 15
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Circle().fill(color).frame(width: 9, height: 9).accessibilityHidden(true)
-            Text(text).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+            Text(text).font(InvFont.text(size, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -491,15 +363,174 @@ struct InvLink: View {
 
 /// Fester Knopfblock am unteren Rand: deckender Grund mit feiner Linie, nichts scheint durch.
 struct KnopfLeiste<Content: View>: View {
+    var linie = true
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        VStack(spacing: 8) { content() }
+        VStack(spacing: 12) { content() }
             .padding(.horizontal, Inv.edge)
             .padding(.top, 12)
             .padding(.bottom, 8)
             .frame(maxWidth: .infinity)
             .background(Inv.paper.ignoresSafeArea(edges: .bottom))
-            .overlay(alignment: .top) { Rectangle().fill(Inv.line).frame(height: 1) }
+            .overlay(alignment: .top) { if linie { Rectangle().fill(Inv.line).frame(height: 1) } }
+    }
+}
+
+/// Runder Kopf-Knopf (Schließen, Mehr), 44 pt.
+struct Kopfkreis: View {
+    let symbol: String
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundStyle(Inv.ink)
+            .frame(width: 44, height: 44)
+            .background(Inv.card, in: Circle())
+            .contentShape(Circle())
+    }
+}
+
+/// Kopf einer Seite ohne Navigationsleiste: Schließen links, Mehr rechts. Deckend, damit nichts durchscheint.
+struct Kopfzeile<Ende: View>: View {
+    let onClose: () -> Void
+    @ViewBuilder let ende: () -> Ende
+
+    var body: some View {
+        HStack {
+            Button(action: onClose) { Kopfkreis(symbol: "xmark") }.buttonStyle(.plain).accessibilityLabel(T("common.close"))
+            Spacer(minLength: 8)
+            ende()
+        }
+        .padding(.horizontal, Inv.edge)
+        .padding(.top, 3)
+        .padding(.bottom, 6)
+        .background(Inv.paper.ignoresSafeArea(edges: .top))
+    }
+}
+
+/// Titel einer Hauptseite, rechts ein runder Knopf oder nichts.
+struct Seitentitel<Ende: View>: View {
+    let text: String
+    @ViewBuilder let ende: () -> Ende
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(text).font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            ende()
+        }
+    }
+}
+
+extension Seitentitel where Ende == EmptyView {
+    init(text: String) { self.init(text: text) { EmptyView() } }
+}
+
+extension View {
+    /// Seite ohne Kopfleiste: Grund der App und ein deckender Streifen hinter Uhr und Batterie, damit nichts darunter durchscheint.
+    func hauptseite() -> some View {
+        background(Inv.paper.ignoresSafeArea())
+            .overlay(alignment: .top) { Color.clear.frame(height: 1).background(Inv.paper, ignoresSafeAreaEdges: .top) }
+            .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+/// Gezeichnete Zeichen der Menüleiste (Fläche 24 mal 24, nur Linien).
+struct Leistenzeichen: Shape {
+    enum Art { case start, fragen, sammlung, profil }
+    let art: Art
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        switch art {
+        case .start:
+            p.move(to: CGPoint(x: 4, y: 10.5))
+            p.addLine(to: CGPoint(x: 12, y: 4))
+            p.addLine(to: CGPoint(x: 20, y: 10.5))
+            p.addLine(to: CGPoint(x: 20, y: 20))
+            p.addLine(to: CGPoint(x: 14.5, y: 20))
+            p.addLine(to: CGPoint(x: 14.5, y: 14.5))
+            p.addLine(to: CGPoint(x: 9.5, y: 14.5))
+            p.addLine(to: CGPoint(x: 9.5, y: 20))
+            p.addLine(to: CGPoint(x: 4, y: 20))
+            p.closeSubpath()
+        case .fragen:
+            p.move(to: CGPoint(x: 5, y: 5))
+            p.addLine(to: CGPoint(x: 19, y: 5))
+            p.addQuadCurve(to: CGPoint(x: 20.5, y: 6.5), control: CGPoint(x: 20.5, y: 5))
+            p.addLine(to: CGPoint(x: 20.5, y: 14.5))
+            p.addQuadCurve(to: CGPoint(x: 19, y: 16), control: CGPoint(x: 20.5, y: 16))
+            p.addLine(to: CGPoint(x: 12, y: 16))
+            p.addLine(to: CGPoint(x: 7.5, y: 19.8))
+            p.addLine(to: CGPoint(x: 7.5, y: 16))
+            p.addLine(to: CGPoint(x: 5, y: 16))
+            p.addQuadCurve(to: CGPoint(x: 3.5, y: 14.5), control: CGPoint(x: 3.5, y: 16))
+            p.addLine(to: CGPoint(x: 3.5, y: 6.5))
+            p.addQuadCurve(to: CGPoint(x: 5, y: 5), control: CGPoint(x: 3.5, y: 5))
+            p.closeSubpath()
+        case .sammlung:
+            // Regal mit zwei Brettern und je einem Stück darauf.
+            p.move(to: CGPoint(x: 3.5, y: 3.5)); p.addLine(to: CGPoint(x: 3.5, y: 20.5))
+            p.move(to: CGPoint(x: 20.5, y: 3.5)); p.addLine(to: CGPoint(x: 20.5, y: 20.5))
+            p.move(to: CGPoint(x: 3.5, y: 12)); p.addLine(to: CGPoint(x: 20.5, y: 12))
+            p.move(to: CGPoint(x: 3.5, y: 20)); p.addLine(to: CGPoint(x: 20.5, y: 20))
+            p.move(to: CGPoint(x: 7, y: 12)); p.addLine(to: CGPoint(x: 7, y: 7.5))
+            p.addLine(to: CGPoint(x: 10, y: 7.5)); p.addLine(to: CGPoint(x: 10, y: 12))
+            p.move(to: CGPoint(x: 13.5, y: 20)); p.addLine(to: CGPoint(x: 13.5, y: 15.5))
+            p.addLine(to: CGPoint(x: 17, y: 15.5)); p.addLine(to: CGPoint(x: 17, y: 20))
+        case .profil:
+            p.addEllipse(in: CGRect(x: 8.3, y: 4.3, width: 7.4, height: 7.4))
+            p.move(to: CGPoint(x: 4.8, y: 20))
+            p.addCurve(to: CGPoint(x: 12, y: 14.4), control1: CGPoint(x: 5.5, y: 16.3), control2: CGPoint(x: 8.4, y: 14.4))
+            p.addCurve(to: CGPoint(x: 19.2, y: 20), control1: CGPoint(x: 15.6, y: 14.4), control2: CGPoint(x: 18.5, y: 16.3))
+        }
+        let scale = min(rect.width, rect.height) / 24
+        return p.applying(CGAffineTransform(translationX: rect.minX, y: rect.minY).scaledBy(x: scale, y: scale))
+    }
+}
+
+/// Menüleiste mit vier Reitern, ohne Kamera in der Mitte: Fotografieren steht als Knopf auf Start und Sammlung.
+struct Leiste: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Binding var auswahl: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 0) {
+            reiter("discover", T("tab.start"), .start)
+            reiter("questions", T("tab.questions"), .fragen)
+            reiter("collection", T("tab.collection"), .sammlung)
+            reiter("profile", T("tab.profile"), .profil)
+        }
+        .padding(.top, 4)
+        .overlay(alignment: .top) { Rectangle().fill(Inv.line).frame(height: 1) }
+        .background(Inv.paper.ignoresSafeArea(edges: .bottom))
+    }
+
+    private func reiter(_ id: String, _ title: String, _ art: Leistenzeichen.Art) -> some View {
+        let selected = auswahl == id
+        return Button {
+            if !selected { Haptics.tick() }
+            auswahl = id
+        } label: {
+            VStack(spacing: 3) {
+                Leistenzeichen(art: art)
+                    .stroke(style: StrokeStyle(lineWidth: selected ? 2.1 : 1.7, lineCap: .round, lineJoin: .round))
+                    .frame(width: 25, height: 25)
+                if !typeSize.isAccessibilitySize {
+                    Text(title).font(.system(size: 11, weight: selected ? .semibold : .medium)).lineLimit(1).minimumScaleFactor(0.8)
+                }
+            }
+            .foregroundStyle(selected ? Inv.ink : Inv.blue)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        // Bei sehr großer Schrift zeigt die Leiste nur Zeichen; gedrückt halten zeigt das Wort groß.
+        .accessibilityShowsLargeContentViewer { Text(title) }
     }
 }

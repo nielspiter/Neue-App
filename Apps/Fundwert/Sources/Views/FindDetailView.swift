@@ -10,7 +10,7 @@ struct FindDetailView: View {
     @Environment(BadgeStore.self) private var badges
     @Bindable var find: Find
 
-    /// Raste des Reglers „Zustand“; leer = Zustand vom Foto.
+    /// Gewählter Zustand im Vergleich; leer = Zustand vom Foto.
     @State private var stage = ""
     @State private var showNextText = false
     @State private var checksOpen = UserDefaults.standard.string(forKey: "shotScroll") == "cards"
@@ -65,8 +65,6 @@ struct FindDetailView: View {
             }
         }
         .solidHeader()
-        // Im Stück gibt es eigene Schritte; der schwebende Aufnahme-Knopf würde Karten verdecken.
-        .hidesShellScanButton()
         .navigationTitle(T("detail.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -184,32 +182,21 @@ struct FindDetailView: View {
         }
     }
 
-    /// Großes Foto, Name und Wert mit demselben Regler wie im Ergebnis. Ein eigener Wert ersetzt die Schätzung.
+    /// Wert und Stück auf dem Brett wie im Ergebnis. Ein eigener Wert ersetzt die Schätzung.
+    @ViewBuilder
     private var header: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            StueckFoto(image: find.photo.flatMap(UIImage.init(data:)), height: 224,
-                       spots: find.analysis?.visibleSpots ?? [], showsSpots: stage == "damaged", key: find.id.uuidString)
-            Text(find.title).font(InvFont.head(20, relativeTo: .title3)).foregroundStyle(Inv.ink)
-                .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-            if let analysis = find.analysis {
-                if Valuation.ownValue(find) > 0 {
-                    let own = Valuation.rowValue(find)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(own.amount).font(InvFont.wert(48)).foregroundStyle(Inv.ink).lineLimit(1).minimumScaleFactor(0.6)
-                        Text(own.note).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .accessibilityElement(children: .combine)
-                } else if Valuation.isUndetermined(analysis) {
-                    StatusPunkt(text: T("row.undetermined"), color: Inv.warn)
-                } else {
-                    WertVitrine(analysis: analysis, stage: Binding(
-                        get: { stage.isEmpty ? Valuation.conditionStage(analysis.condition) : stage },
-                        set: { stage = $0 }
-                    ))
+        let wert = Stueckwert.von(find)
+        if let analysis = find.analysis, !wert.eigen, wert.betrag {
+            Wertblock(analysis: analysis, foto: StueckFoto(find: find, showsSpots: stage == "damaged"), titel: find.title, stage: Binding(
+                get: { stage.isEmpty ? Valuation.conditionStage(analysis.condition) : stage },
+                set: { stage = $0 }
+            ))
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                Festwert(titel: find.title, wert: wert, foto: StueckFoto(find: find))
+                if find.analysis == nil {
+                    Text(T("mw.detail.broken")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                 }
-            } else {
-                Text(T("mw.detail.broken")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
             }
         }
     }
@@ -224,11 +211,11 @@ struct FindDetailView: View {
                 checksOpen = true
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { withAnimation { proxy.scrollTo("checklist", anchor: .top) } }
             }
-            .buttonStyle(.primary)
+            .buttonStyle(.haupt)
         case .documented:
-            Button(T("step.appraised.action"), action: enterAppraisal).buttonStyle(.primary)
+            Button(T("step.appraised.action"), action: enterAppraisal).buttonStyle(.haupt)
         case .appraised:
-            Button(T("step.decided.action")) { showDecision = true }.buttonStyle(.primary)
+            Button(T("step.decided.action")) { showDecision = true }.buttonStyle(.haupt)
         case .decided:
             EmptyView()
         }
@@ -585,8 +572,8 @@ struct PlausibilityRow: View {
             default:
                 Text(T("plaus.question")).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
                 KnopfPaar {
-                    Button(T("plaus.yes")) { set("yes") }.buttonStyle(.secondary)
-                    Button(T("plaus.no")) { set("no") }.buttonStyle(.secondary)
+                    Button(T("plaus.yes")) { set("yes") }.buttonStyle(.leise)
+                    Button(T("plaus.no")) { set("no") }.buttonStyle(.leise)
                 }
             }
         }

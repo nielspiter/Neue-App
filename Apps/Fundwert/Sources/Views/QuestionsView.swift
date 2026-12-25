@@ -31,6 +31,7 @@ struct QuestionsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
+                    Seitentitel(text: T("tab.questions"))
                     if let current = withQuestions.first ?? collection.first {
                         composer(current)
                         if current.questions.isEmpty {
@@ -45,9 +46,10 @@ struct QuestionsView: View {
                             }
                         }
                     } else {
+                        Preisbrett(tiefe: 46, kante: 14).padding(.top, 110).padding(.bottom, 12)
                         Text(T("questions.empty")).font(InvFont.text(17)).foregroundStyle(Inv.blue)
                             .fixedSize(horizontal: false, vertical: true)
-                        Button(T("inv.start.capture"), action: onScan).buttonStyle(.primary)
+                        Button(T("inv.start.capture"), action: onScan).buttonStyle(.haupt)
                     }
                     VStack(spacing: 0) {
                         Rectangle().fill(Inv.line).frame(height: 1)
@@ -55,13 +57,10 @@ struct QuestionsView: View {
                     }
                 }
                 .padding(.horizontal, Inv.edge)
-                .padding(.top, 4)
+                .padding(.top, 3)
                 .padding(.bottom, 24)
             }
-            .background(Inv.paper.ignoresSafeArea())
-            .navigationTitle(T("tab.questions"))
-            .navigationBarTitleDisplayMode(.inline)
-            .solidHeader()
+            .hauptseite()
             .navigationDestination(isPresented: $showGuides) { AntiqueGuidesView() }
             .sheet(item: $asking) { AskSheet(find: $0.find, question: $0.question) }
             .sheet(isPresented: $choosing) { chooser }
@@ -76,7 +75,7 @@ struct QuestionsView: View {
     private func composer(_ find: Find) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 14) {
-                FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox", size: 64)
+                Kleinbrett(foto: StueckFoto(find: find), art: Stueckwert.von(find).art, breite: 84)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(find.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).lineLimit(3)
                     if collection.count > 1 {
@@ -101,7 +100,7 @@ struct QuestionsView: View {
     /// Letzte Frage groß, darunter das Stück.
     private func row(_ find: Find) -> some View {
         HStack(spacing: 14) {
-            FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox", size: 52)
+            Kleinbrett(foto: StueckFoto(find: find), art: Stueckwert.von(find).art)
             VStack(alignment: .leading, spacing: 3) {
                 Text(find.questions.last?.question ?? "").font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
                     .lineLimit(3).multilineTextAlignment(.leading)
@@ -121,16 +120,17 @@ struct QuestionsView: View {
     private var chooser: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 18) {
                     ForEach(collection) { find in
                         Button {
                             choosing = false
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { asking = Asking(find: find) }
-                        } label: { FindRow(find: find) }
+                        } label: { Regalzeile(stueck: Schaustueck(find)) }
                         .buttonStyle(.plain)
                     }
                 }
                 .padding(.horizontal, Inv.edge)
+                .padding(.vertical, 16)
             }
             .background(Inv.paper.ignoresSafeArea())
             .navigationTitle(T("questions.choose"))

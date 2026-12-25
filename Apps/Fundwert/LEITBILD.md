@@ -127,3 +127,9 @@ Einzeldateien geprüft). Was sich gegenüber Abschnitt 2 ändert oder bestätigt
   140 $ für ein Stück, das vergleichbar über 1.000 $ erzielt). Für uns bestätigt: bei hoher Seltenheit oder geringer Sicherheit Hinweis auf Fachleute
   („Ein Gutachter lohnt sich“, schon gebaut) und nie eine scheinbar genaue Zahl.
 - **Einstellungen:** Sprache/Währung in keinem Video bei den Foto-Apps zu sehen; unsere Sprachauswahl (8 Sprachen) ist damit ein Vorsprung.
+
+## 6. Stand der Bedienung (25.12.2026)
+
+Der schwebende Kamera-Knopf (F1) und die Werkzeug-Kacheln (F4) sind wieder entfallen: Fotografieren und „Preis prüfen“ stehen als Knöpfe auf dem
+Start, Möbel und Marke wählt man in der Kamera. Eigenes Zeichen ist das Preisbrett (`APP.md`, „Markenzeichen“); es kommt bei keinem der
+drei Vorbilder vor. Alle übernommenen Funktionen aus Abschnitt 3 sind weiter da.

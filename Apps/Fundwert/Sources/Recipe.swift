@@ -109,10 +109,11 @@ enum AppRecipe {
     ) }
 
     /// Normale Einschätzung mit Zusatzfotos; am Flohmarkt (`askingPrice` > 0) nur ein schnelles Foto.
-    static func scanConfig(answers: OnboardingAnswers, askingPrice: Double = 0, markLookup: Bool = false) -> ScanFlowConfig {
+    static func scanConfig(answers: OnboardingAnswers, askingPrice: Double = 0, markLookup: Bool = false,
+                           modes: [CaptureFace.Mode] = []) -> ScanFlowConfig {
         let flea = askingPrice > 0
         return ScanFlowConfig(
-            title: markLookup ? T("mark.scan.title") : flea ? T("flea.scan.title") : T("scan.title"),
+            title: markLookup ? T("mark.scan.tip.1") : flea ? T("flea.scan.title") : T("scan.title"),
             tips: markLookup ? [T("mark.scan.tip.1"), T("mark.scan.tip.2")]
                 : flea ? [T("flea.scan.tip.1"), T("flea.scan.tip.2")] : [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
@@ -140,7 +141,9 @@ enum AppRecipe {
                 if flea { context["flea_market"] = "yes" }
                 if markLookup { context["mark_lookup"] = "yes" }
                 return context
-            }
+            },
+            // Bei der Marke füllt eine Nahaufnahme das Bild, dazu passt kein Brett.
+            captureFace: kamera(modes: modes, brett: !markLookup)
         )
     }
 
@@ -155,15 +158,9 @@ enum AppRecipe {
         Badge(id: "treasure", title: T("badge.treasure"), detail: T("badge.treasure.d"), systemImage: "crown.fill")
     ] }
 
-    /// Kurze Begrüßung: ein Beispiel, eine Frage, dann direkt das erste Foto. Gefragt wird nur, was die Einschätzung ändert.
+    /// Die eine Frage nach der Begrüßung (`WelcomeView`). Gefragt wird nur, was die Einschätzung ändert.
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .showcase(imageName: "demo-begruessung", lines: [
-                    ShowcaseLine(T("q.show.1")), ShowcaseLine(T("q.show.2")), ShowcaseLine(T("q.show.3"))
-                ], footnote: T("home.example"))
-            ),
             OnboardingQuestion(
                 id: "situation", title: T("q.situation.title"), subtitle: T("q.situation.sub"),
                 kind: .choice([
@@ -174,6 +171,11 @@ enum AppRecipe {
                 ])
             )
         ]
+    }
+
+    /// Aufbau der Kamera: Das Stück steht auf einem gezeichneten Brett, darunter der Umschalter als Wörter.
+    static func kamera(modes: [CaptureFace.Mode], brett: Bool = true) -> CaptureFace {
+        CaptureFace(outline: .shelf, modes: modes, freeWord: T("cam.free"), freeCount: { T("cam.left", $0) }, showsOutline: brett)
     }
 }
 

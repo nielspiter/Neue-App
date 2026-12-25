@@ -46,7 +46,6 @@ struct AntiqueGuidesView: View {
         .solidHeader()
         .navigationTitle(T("guide.list.title"))
         .navigationBarTitleDisplayMode(.inline)
-        .hidesShellScanButton()
     }
 }
 

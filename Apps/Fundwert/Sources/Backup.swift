@@ -19,7 +19,7 @@ enum Ablage {
 /// Bleiben: Sprache, Abo und die schon verbrauchten Gratis-Einschätzungen (steht in der Rückfrage).
 @MainActor
 enum Loeschen {
-    static let ownKeys = ["fundwert.collectionMode", "fundwert.sort", "fundwert.shelf"]
+    static let ownKeys = ["fundwert.collectionMode", "fundwert.sort", "fundwert.shelf", "fundwert.group"]
 
     static func alles(context: ModelContext, badges: BadgeStore, defaults: UserDefaults = .standard) throws {
         for find in try context.fetch(FetchDescriptor<Find>()) { context.delete(find) }
@@ -32,6 +32,7 @@ enum Loeschen {
         badges.reset()
         ownKeys.forEach { defaults.removeObject(forKey: $0) }
         Ablage.clear()
+        Bildlager.leeren()
     }
 }
 

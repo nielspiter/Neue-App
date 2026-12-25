@@ -39,7 +39,6 @@ struct PieceDetailView: View {
         }
         .background(Inv.paper.ignoresSafeArea())
         .solidHeader()
-        .hidesShellScanButton()
         .navigationTitle(T("detail.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -92,13 +91,12 @@ struct PieceDetailView: View {
     private func content(_ analysis: FurnitureAppraisal) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                StueckFoto(image: piece.photo.flatMap(UIImage.init(data:)), height: 260, key: piece.id.uuidString)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(piece.title).font(InvFont.head(20, relativeTo: .title3)).foregroundStyle(Inv.ink)
-                        .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-                    AttributionLine(attribution: analysis.attribution)
+                if piece.decision == .sold {
+                    Festwert(titel: piece.title, wert: .von(piece), foto: StueckFoto(piece: piece))
+                } else {
+                    DecisionCard(foto: StueckFoto(piece: piece), titel: piece.title, analysis: analysis, photoCount: piece.photoCount,
+                                 skill: skill, goal: goal, diy: $piece.doItYourself, ownCost: piece.ownCost)
                 }
-                DecisionCard(analysis: analysis, skill: skill, goal: goal, diy: $piece.doItYourself, ownCost: piece.ownCost)
                 VStack(spacing: 0) {
                     Rectangle().fill(Inv.line).frame(height: 1)
                     decisionRow
@@ -356,12 +354,12 @@ struct PieceDetailView: View {
             }
             .safeAreaInset(edge: .bottom) {
                 KnopfLeiste {
-                    ShareLink(item: analysis.listing.title + "\n\n" + text) { Text(T("mw.detail.share")) }.buttonStyle(.primary)
+                    ShareLink(item: analysis.listing.title + "\n\n" + text) { Text(T("mw.detail.share")) }.buttonStyle(.haupt)
                     Button(copied ? T("mw.detail.copied") : T("mw.detail.copy")) {
                         UIPasteboard.general.string = analysis.listing.title + "\n\n" + text
                         copied = true
                     }
-                    .buttonStyle(.secondary)
+                    .buttonStyle(.leise)
                 }
             }
         }

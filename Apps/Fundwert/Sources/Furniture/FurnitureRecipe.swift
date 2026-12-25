@@ -20,7 +20,7 @@ enum FurnitureRecipe {
     /// Die Reihenfolge der Fotos, damit die KI weiß, was sie sieht.
     static let photoOrder = "1 whole piece, 2 label/stamp/underside, 3 joints/drawer/hardware, 4 damage close-up (each optional after the first)"
 
-    static func scanConfig(answers: OnboardingAnswers, knownFacts: String = "") -> ScanFlowConfig {
+    static func scanConfig(answers: OnboardingAnswers, knownFacts: String = "", modes: [CaptureFace.Mode] = []) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("mw.scan.title"),
             tips: [T("mw.scan.tip.1"), T("mw.scan.tip.2"), T("mw.scan.tip.3")],
@@ -41,7 +41,8 @@ enum FurnitureRecipe {
                 if !channels.isEmpty { context["preferred_channels"] = channels.joined(separator: ", ") }
                 if !knownFacts.isEmpty { context["description"] = knownFacts }
                 return context
-            }
+            },
+            captureFace: AppRecipe.kamera(modes: modes)
         )
     }
 

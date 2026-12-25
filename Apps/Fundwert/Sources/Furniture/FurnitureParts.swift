@@ -41,44 +41,6 @@ struct FactRow: View {
     }
 }
 
-/// Zeile in Listen: Foto, Name, Epoche, rechts Wert und Entscheidung.
-struct PieceRow: View {
-    let piece: Piece
-
-    var body: some View {
-        StueckZeile(photo: piece.photo, symbol: "chair.lounge") {
-            Text(piece.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
-                .lineLimit(3).multilineTextAlignment(.leading)
-            if let analysis = piece.effectiveAnalysis {
-                Text(piece.ownEra.isEmpty ? analysis.piece.era : piece.ownEra)
-                    .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
-                    .lineLimit(2).multilineTextAlignment(.leading)
-            }
-        } ende: { _ in
-            if let v = piece.effectiveAnalysis?.value.asIs.normalized {
-                // Ohne eingetragenen Verkaufspreis steht nur „verkauft“ da, nie „0 €“.
-                if piece.decision != .sold || piece.soldPrice > 0 {
-                    Text(piece.decision == .sold ? Money.format(piece.soldPrice, currency: v.currency) : Money.range(v))
-                        .font(InvFont.text(17)).foregroundStyle(isUnclear ? Inv.blue : Inv.ink).monospacedDigit().lineLimit(1)
-                }
-                Text(note).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
-            }
-        }
-    }
-
-    private var isUnclear: Bool {
-        piece.decision != .sold
-            && FurnitureCertainty.level(piece.effectiveAnalysis?.valueConfidence ?? "low", photoCount: piece.photoCount) == "low"
-    }
-
-    /// Unklarer Wert sieht auch in der Liste nicht sicher aus (Messlatte Nr. 37).
-    private var note: String {
-        if piece.decision == .sold { return T("mw.pieces.sold.for") }
-        if isUnclear { return T("row.unclear") }
-        return piece.decision == .open ? T("row.estimate") : piece.decision.title
-    }
-}
-
 /// Merkmal mit dem, was dafür spricht (Spurensuche).
 struct ClueRow: View {
     let clue: Clue
@@ -95,14 +57,18 @@ struct ClueRow: View {
     }
 }
 
-/// Die Entscheidung für Möbel mit demselben Markenzeichen: Der Regler steht auf „so lassen“, „auffrischen“ oder „restaurieren“;
-/// Band und Preis gleiten mit, darunter Kosten und was übrig bleibt. Rechnet auf dem Gerät.
+/// Wert eines Möbels wie bei Fundstücken: große Spanne, Name, Herkunft, darunter die drei Wege auf einer Skala (so lassen, auffrischen,
+/// herrichten) mit Kosten und dem, was übrig bleibt. Rechnet auf dem Gerät.
 struct DecisionCard: View {
+    let foto: StueckFoto
+    let titel: String
     let analysis: FurnitureAppraisal
+    let photoCount: Int
     let skill: Skill
     let goal: Goal
     @Binding var diy: Bool
     var ownCost: Double = 0
+    var waechst = false
     /// Gewählter Weg; leer = empfohlener Weg.
     @State private var planID = ""
 
@@ -112,19 +78,32 @@ struct DecisionCard: View {
     private var recommended: WorkPlan { RestoreMath.recommendation(analysis, diy: diy, skill: skill, ownCost: ownCost) }
     private var plan: WorkPlan { Self.plans.first { $0.rawValue == planID } ?? (goal == .buy ? .asIs : recommended) }
     private var currency: String { analysis.currency }
-    private var maxValue: Double {
-        Valuation.niceMax((Self.plans.map { analysis.value.estimate(for: $0).normalized.high }.max() ?? 0) * 1.2)
+    private var stufen: [Brettstufe] {
+        Self.plans.map { Brettstufe(id: $0.rawValue, titel: $0.title, wert: analysis.value.estimate(for: $0)) }
     }
+    private var skala: Preisskala { Preisskala(ende: Valuation.niceMax(stufen.map { $0.wert.normalized.high }.max() ?? 0)) }
+    private var unklar: Bool { FurnitureCertainty.level(analysis.valueConfidence, photoCount: photoCount) == "low" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Vitrine(
-                value: analysis.value.estimate(for: plan).normalized, maxValue: maxValue, note: T("inv.stamp.estimated"),
-                stages: Self.plans.map { ($0.rawValue, $0.title) },
-                label: T("mw.plan.label"),
-                hint: goal == .buy ? "" : T("mw.plan.hint", recommended.title),
-                selection: Binding(get: { plan.rawValue }, set: { planID = $0 })
-            )
+            VStack(alignment: .leading, spacing: 0) {
+                WertZahl(estimate: analysis.value.estimate(for: plan).normalized, size: 60, color: unklar ? Inv.blue : Inv.ink)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).accessibilityAddTraits(.isHeader)
+                    if unklar { StatusPunkt(text: T("row.unclear"), color: Inv.warn) }
+                    // Gilt der große Preis nicht für das Foto, steht dabei, wofür er gilt.
+                    if plan != .asIs {
+                        Text(T("vitrine.if", plan.title)).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                    }
+                    AttributionLine(attribution: analysis.attribution)
+                    Text(T("result.hint.short")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+                Brettvergleich(foto: foto, stufen: stufen, eigene: WorkPlan.asIs.rawValue, skala: skala,
+                               auswahl: Binding(get: { plan.rawValue }, set: { planID = $0 }), unklar: unklar, waechst: waechst)
+                    .padding(.top, 14)
+            }
             if let outcome = outcomes.first(where: { $0.plan == plan }) { result(outcome) }
             if analysis.keepOriginalFinish {
                 StatusPunkt(text: analysis.workWarning.isEmpty ? T("mw.decision.finish.warning") : analysis.workWarning, color: Inv.warn)
@@ -141,6 +120,10 @@ struct DecisionCard: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(headline(outcome)).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
                 .fixedSize(horizontal: false, vertical: true)
+            if goal != .buy, plan != recommended {
+                Text(T("mw.plan.hint", recommended.title)).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if outcome.plan != .asIs {
                 Text(T("mw.decision.row.cost", Money.format(outcome.costLow, currency: currency), Money.format(outcome.costHigh, currency: currency))
                     + (outcome.hours > 0 ? " · " + T("mw.decision.row.hours", outcome.hours.whole) : ""))

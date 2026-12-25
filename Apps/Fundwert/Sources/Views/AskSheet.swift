@@ -62,9 +62,7 @@ struct AskSheet: View {
             .interactiveDismissDisabled(isWorking)
             // Hier im Blatt zeigen: Aus dem Ergebnis heraus läge die Bezahlseite der App sonst unsichtbar hinter dem Ergebnis.
             .fullScreenCover(isPresented: $showPaywall) {
-                PaywallView(content: core.paywall) { showPaywall = false }
-                    .environment(\.theme, core.config.theme)
-                    .environment(core)
+                FundPaywall { showPaywall = false }.environment(core)
             }
         }
     }

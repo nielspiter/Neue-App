@@ -164,7 +164,7 @@ struct NextStepPreview: View {
                     ShareLink(item: text, subject: Text(inquiry ? T("inquiry.subject", analysis.object.title) : analysis.object.title)) {
                         Text(T("next.send"))
                     }
-                    .buttonStyle(.primary)
+                    .buttonStyle(.haupt)
                 }
             }
             .background(Inv.paper.ignoresSafeArea())

@@ -14,9 +14,9 @@ was es grob wert ist. Danach die Stücke eines Nachlasses gerecht unter mehreren
 | Proxy-ID | `antique` (`proxy/src/recipes/antique.ts`) |
 | Abos | `fundwert.premium.yearly` (34,99 €, 7 Tage gratis), `fundwert.premium.monthly` (7,99 €), entschieden am 4.12.2026 (umkehrbar, Einspruch im Durchlauf). Bewusst **kein Wochenabo**: in dieser Nische der häufigste Grund für Ärger (`docs/branche/05-besitz-zuhause.md`). Faire Grenze mit Abo: 10 Auswertungen am Tag, 100 im Monat, nur auf dem iPhone gezählt (`Sources/FairUse.swift`, entschieden am 4.12.2026, umkehrbar) |
 | Gratis | 3 Einschätzungen (unbrauchbare Fotos zählen nicht) |
-| Aufbau (22.12.2026) | ruhige Leiste mit flacher Kamera-Taste, Fragebogen mit Balken und Zeilen, direkt zur Kamera, Bezahlseite „ruhig“, ruhiger Analyse-Moment, Fahrplan als Stufen, weißer Grund, Pillen-Knöpfe, SF Pro |
+| Aufbau (25.12.2026) | eigene Leiste mit vier Reitern ohne Kamera in der Mitte, Kamera als Knopf auf jeder Seite, Einstieg mit einer Seite und einer Frage, eigene Bezahlseite (`FundPaywall`), eigenes Profil (`ProfileView`), weißer Grund, Pillen-Knöpfe, SF Pro |
 | Farben | Porzellanblau `#1466B8` (dunkel `#5AA2EC`), Schrift `#14181F`, Nebentext `#5B6673`, Karten `#F5F7FA`, Statuspunkt `#E0A100` |
-| Markenzeichen | Wertspanne als Vitrinenglas: feste Skala, blaues Band, Regler „Zustand“ mit drei Rasten, Schadstelle leuchtet am Foto (`WertVitrine`, `StueckFoto`) |
+| Markenzeichen | Das Preisbrett (`Views/Brett.swift`): Jedes Stück steht freigestellt auf einem Glasbrett, links der kleinste, rechts der größte Preis. Allein ist das Brett immer gleich lang; verglichen (Zustände, Preis am Stand) liegen die Bretter auf einer Skala ab 0. Blasses Brett = Wert unklar oder anderer Zustand, schwarzer Sockel = eigener Betrag, kein Brett = noch nicht bestimmt |
 | Symbol | Amphore mit Lupe |
 
 ## Eigener Nutzen (Pflicht laut Welle 2)
@@ -31,7 +31,7 @@ was es grob wert ist. Danach die Stücke eines Nachlasses gerecht unter mehreren
   Nachbildungs-Risiko erscheint „Ein Gutachter lohnt sich“ mit dem passenden Ansprechpartner. Fahrplan je Stück:
   eingeschätzt → Merkmale prüfen → Belegfotos → Fachmann fragen (Ergebnis eintragen) → behalten/versichern/verkaufen.
   „Mappe für den Gutachter“ als Text zum Teilen.
-- **Sammlung mit Gesamtwert:** Vitrine mit Gesamtspanne, Zeitstrahl nach Jahrhunderten oder Gruppen nach Art.
+- **Sammlung mit Gesamtwert:** Bretter mit Gesamtspanne, auf Wunsch nach Jahrhunderten oder nach Art gruppiert.
   Eingetragene Gutachten ersetzen die Schätzung, verkaufte Stücke zählen nicht mit.
 - **Sicherheit in Worten, getrennt für Bestimmung und Wert:** „sicher / wahrscheinlich / unklar“, dazu „Erkannt an: …“
   und die Grundlage der Spanne. Die große Zahl ist klar als „KI-Schätzung aus Fotos, keine echten Verkaufsdaten“ markiert.
@@ -69,6 +69,19 @@ deshalb Bestimmen, Flohmarkt-Urteil, Checkliste und Aufteilen, nicht allein eine
 - Belegfotos kommen aus der Fotomediathek (Systemauswahl, keine zusätzliche Berechtigung nötig) und bleiben auf dem Gerät.
 - Kein Mindestalter über die App-Store-Einstufung hinaus.
 
+## Umbau „Preisbrett“ (25.12.2026): bewusste Abweichungen vom Entwurf
+- Im Vergleich der Zustände bleibt das Stück auf dem Brett des Zustands, den das Foto zeigt („wie auf dem Foto“). Antippen eines anderen
+  Zustands ändert den großen Preis und färbt dessen Brett blau; das Foto zeigt ja keinen anderen Zustand.
+- Ist die Spanne zu schmal für das Stück oder stünde das Preisschild davor, steht das Stück frei über der Skala.
+- Kamera: Der Satz zum Datenschutz bleibt sichtbar; die Frontkamera entfällt auf dieser Seite.
+- Beispiele sind überall mit „Beispiel“ beschriftet. „Drei Funde geschätzt“ steht auf der Bezahlseite nur, wenn es stimmt.
+- Profil: unter den Zeilen des Entwurfs stehen Kündigen, Wiederherstellen und Fassung offen da.
+- Kern: `CaptureFace` (Kamera mit eigenem Aufbau) und `paywallPage` (eigene Bezahlseite im Foto-Ablauf) sind neu und ohne Angabe wirkungslos.
+
+## Fotos vor dem Store
+Alle Beispielfotos sind CC0 (`BILDNACHWEISE.md`). Es fehlen noch echte freie Fotos: Porzellanboden mit Marke (für „Marke“ in der Kamera),
+zwei weitere Fundstücke für die Sammlung, eine schärfere Taschenuhr ohne Kette im Anschnitt.
+
 ## Offene Punkte (Niels)
 - Name „Estimaro“ auf Marken und Verfügbarkeit im App Store prüfen.
 - Name und Anschrift in `docs/fundwert/privacy.html` und Support-Mail in `docs/fundwert/support.html`.
@@ -76,19 +89,16 @@ deshalb Bestimmen, Flohmarkt-Urteil, Checkliste und Aufteilen, nicht allein eine
 
 ## Wünsche an den Kern
 - Zustimmungs-Seite ohne Schild-Kachel, ruhige Fassung ohne getönte Symbolflächen.
-- Profil: Bildschirmfoto-Einstieg für das Seitenende (`-shotScrollTo legal`), Abzeichen-Raster ohne Kreise.
 - Kern-Texte öffentlich in einer gewünschten Sprache lesbar machen; Estimaro liest dafür die Textdatei des Kern-Pakets (`CoreTexts`).
-- `PriceHero` als Spanne („180–380 €“) statt Einzelpreis; Estimaro nutzt dafür eine eigene Ansicht (`ValueRange`).
 - Kamera-Zusatzfoto direkt aus einer Checklisten-Zeile starten (heute über die Fotomediathek gelöst).
 - Öffentliche Funktion, um eine Neu-Einschätzung als Scan zu zählen (heute zählt „Neu einschätzen“ nicht, ist aber nur
   möglich, solange noch Gratis-Einschätzungen übrig sind oder ein Abo besteht).
 - Analyse darf beim kurzen Wechsel in eine andere App nicht verloren gehen (Bauvorgabe P7).
-- `PriceRangeBar` optional ohne Mittelwert-Zahl (Estimaro zeigt bewusst nur Spannen und nutzt dafür `AskingBar`).
 
 ## Bereich Möbel (aus Möbelwert, Entscheidung des Inhabers vom 28.11.2026)
 
-Möbelwert wird nicht eigenständig eingereicht (Apple 4.3). Estimaro enthält den Bereich „Möbel“: Kachel auf der
-Startseite, Abschnitt „Möbel“ in der Sammlung, eigenes Proxy-Rezept `furniture` (`proxy/src/recipes/furniture.ts`),
+Möbelwert wird nicht eigenständig eingereicht (Apple 4.3). Estimaro enthält den Bereich „Möbel“: Wort „Möbel“ unter
+der Kamera, Abschnitt „Möbel“ in der Sammlung, eigenes Proxy-Rezept `furniture` (`proxy/src/recipes/furniture.ts`),
 eigene Fotos (Etikett/Unterseite, Verbindungen/Beschläge, Schäden), Ergebnis mit Einordnung (Etikett passt zum
 Hersteller / Lizenz-Neuauflage / späterer Nachbau / im Stil von / nicht zu klären), Wert-Leiter (so wie es ist,
 aufgefrischt, restauriert, Händlerpreis), Herrichten-Rechnung auf dem Gerät (selbst oder Werkstatt, Mindestgewinn),

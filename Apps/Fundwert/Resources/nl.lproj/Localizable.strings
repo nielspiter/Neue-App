@@ -7,8 +7,7 @@
 "common.cancel" = "Annuleren";
 "common.done" = "Klaar";
 "common.save" = "Bewaren";
-"scan.button" = "Voorwerp beoordelen";
-"scan.title" = "Fotografeer je vondst";
+"scan.title" = "Zet het stuk op de plank";
 "scan.tip.1" = "Het hele voorwerp voor een rustige achtergrond, bij daglicht en zonder flits.";
 "scan.tip.2" = "Daarna de onderkant of achterkant: merktekens, stempels en signaturen verraden het meest.";
 "scan.tip.3" = "Laat schade gewoon zien. Een eerlijke beoordeling helpt jou het meest.";
@@ -25,11 +24,6 @@
 "flea.scan.tip.1" = "Een snelle foto van het hele voorwerp is genoeg.";
 "flea.scan.tip.2" = "Als het mag: draai het even om en fotografeer het merkteken.";
 "flea.scan.extra.hint" = "Optioneel, maar vaak doorslaggevend voor de waarde.";
-"q.welcome.title" = "Wat is het waard?";
-"q.welcome.sub" = "Estimaro beoordeelt antiek en kunst aan de hand van een foto.";
-"q.welcome.b1" = "Periode en stijl schatten, merktekens en signaturen lezen: wat het is of waar het op lijkt";
-"q.welcome.b2" = "Ruwe waardebandbreedte en een eerlijke tip wanneer een taxateur de moeite waard is";
-"q.welcome.b3" = "Op de rommelmarkt meteen zien of de prijs klopt";
 "q.situation.title" = "Wat brengt je hier?";
 "q.situation.sub" = "Je antwoord helpt de AI bij de inschatting.";
 "q.situation.inherited" = "Erfstukken en een nalatenschap";
@@ -99,7 +93,7 @@
 "result.channel" = "Beste route";
 "result.search" = "Vergelijkbare verkochte stukken bekijken";
 "result.disclaimer" = "AI-beoordeling op basis van foto's, geen echtheidscontrole en geen taxatie. Estimaro is onafhankelijk en niet verbonden aan een veilinghuis.";
-"result.save" = "Aan collectie toevoegen";
+"result.save" = "In de collectie";
 "result.open" = "De details controleren";
 "appraisal.title" = "Een taxateur is de moeite waard";
 "appraisal.who" = "Beste keuze: %@";
@@ -146,7 +140,6 @@
 "home.cabinet" = "Je kabinet";
 "home.cabinet.empty" = "Nog leeg. Je eerste voorwerp laat hier zijn waarde zien.";
 "home.cabinet.count" = "%d voorwerpen, geschatte totaalwaarde";
-"home.cabinet.hint" = "Opent je collectie.";
 "home.mode.scan" = "Voorwerp beoordelen";
 "home.mode.scan.d" = "Met onderkant en details, voor erfstukken en collecties.";
 "home.mode.flea" = "Rommelmarktmodus";
@@ -160,7 +153,6 @@
 "next.appraise" = "Een taxatie invoeren of overslaan";
 "next.decide" = "Beslissen: houden, verzekeren, verkopen";
 "next.first.title" = "Je eerste vondst";
-"next.first.body" = "Het liefst met een foto van de onderkant. Daar zitten merktekens en stempels.";
 "detail.title" = "Vondst";
 "detail.more" = "Meer acties";
 "detail.catalog" = "Volledige beoordeling";
@@ -204,15 +196,14 @@
 "stage.decided" = "Beslist";
 "row.estimate" = "schatting";
 "row.appraised" = "taxatie";
-"collection.empty.title" = "Je kabinet is nog leeg";
-"collection.empty.body" = "Elk beoordeeld voorwerp komt hier terecht, gesorteerd op eeuw, met een totaalwaarde.";
+"collection.empty.title" = "Je planken zijn nog leeg";
+"collection.empty.body" = "Elk geschat stuk komt hier op een plank, met het totaal van alle prijzen.";
 "collection.total" = "Geschatte waarde van de collectie";
 "collection.total.hint" = "Som van de geschatte bandbreedtes, geen vaste waarde. Je eigen waarden (taxatie of zelf gecontroleerd) vervangen de schatting. Verkochte voorwerpen en meubels tellen niet mee; meubels hebben hun eigen totaal onder Meubels.";
 "collection.pieces" = "voorwerpen";
 "collection.openChecks" = "open controles";
 "collection.openChecks.hint" = "Opent het eerste voorwerp waar nog iets te controleren is.";
 "collection.appraised" = "getaxeerd";
-"collection.timeline" = "Tijdlijn";
 "collection.byCategory" = "Per soort";
 "collection.badges" = "Onderscheidingen";
 "era.century" = "%@ eeuw";
@@ -253,7 +244,6 @@
 "badge.centuries_3.d" = "Voorwerpen uit drie eeuwen.";
 "badge.treasure" = "Schat";
 "badge.treasure.d" = "Een voorwerp met een geschatte waarde boven 500.";
-"profile.app" = "Estimaro";
 "profile.independent" = "Estimaro is onafhankelijk en niet verbonden aan veilinghuizen, handelaren of marktplaatsen. Alle waarden zijn schattingen, geen taxaties.";
 "sample.1" = "Dekselvaas in stijl van de 18e eeuw, porselein met vergulding";
 "sample.1.p" = "rond 1870 tot 1900";
@@ -402,7 +392,6 @@
 "mw.clue.strength.2" = "gemiddelde aanwijzing";
 "mw.clue.strength.3" = "sterke aanwijzing";
 "mw.common.cancel" = "Annuleren";
-"mw.common.close" = "Sluiten";
 "mw.common.save" = "Bewaren";
 "mw.condition.damaged" = "Beschadigd";
 "mw.condition.excellent" = "Zeer goed bewaard";
@@ -896,9 +885,7 @@
 "inquiry.photos" = "Foto's van de voorkant, de onderkant en het merkteken zijn bijgevoegd.";
 "inquiry.thanks" = "Hartelijk dank en met vriendelijke groet";
 "listing.hint" = "Een kant-en-klare advertentietekst zonder beloftes over echtheid, om te plakken in eBay, Marktplaats of Vinted.";
-"home.mode.mark" = "Een merkteken laten zien";
 "home.mode.mark.d" = "Fotografeer alleen de onderkant: waar het merkteken op lijkt.";
-"mark.scan.title" = "Fotografeer het merkteken";
 "mark.scan.tip.1" = "Onderkant of merkteken vult het beeld";
 "mark.scan.tip.2" = "Licht van opzij laat gestempelde merktekens zien";
 "mark.scan.extra" = "Het hele stuk";
@@ -934,7 +921,6 @@
 "inv.tool.condition.d" = "Stap voor stap";
 "inv.stamp.estimated" = "geschat";
 "inv.ruler.asking" = "▼ Vraagprijs %@";
-"inv.ruler.a11y" = "Waardeliniaal: geschatte bandbreedte %@";
 "inv.ruler.a11y.asking" = "Waardeliniaal: geschatte bandbreedte %1$@, vraagprijs %2$@";
 "questions.count" = "%d vragen";
 "inv.market.around" = "ca. %@";
@@ -949,10 +935,6 @@
 "inv.start.title" = "Wat heb je gevonden?";
 "inv.start.lead" = "Eén foto is genoeg voor een eerste inschatting.";
 "inv.start.capture" = "Stuk fotograferen";
-"inv.start.capture.d" = "Meer foto's zijn optioneel";
-"inv.start.flea" = "Kraamprijs controleren";
-"inv.start.all" = "Alle %d stukken bekijken";
-"inv.start.footer" = "Schattingen op basis van foto's, geen taxaties.";
 "inv.tool.guides.d" = "Merken, stijlen, onderhoud";
 "inv.first.label" = "Dit vertelt één foto je";
 "inv.first.what" = "Wat het stuk is en waarvan het gemaakt is";
@@ -981,7 +963,6 @@
 "inv.value.from" = "van %@";
 "inv.value.to" = "tot %@";
 "inv.value.a11y" = "Geschatte waarde: %1$@ tot %2$@";
-"inv.start.title.book" = "Je vondstenboek";
 
 /* Rückfrage zur Spanne (16.12.2026) */
 "plaus.question" = "Past de bandbreedte bij wat je over het stuk weet?";
@@ -996,11 +977,10 @@
 "short.missing" = "Wat nog ontbreekt voor zekerheid";
 "short.sell" = "Zo verkoop je";
 "short.why.none" = "Op de foto zijn geen duidelijke kenmerken te zien.";
-"result.hint.short" = "AI-schatting op basis van foto's, geen taxatie en geen bewezen verkoop.";
+"result.hint.short" = "AI-schatting op foto, geen taxatie";
 "vitrine.damaged" = "beschadigd";
-"vitrine.used" = "gebruikt";
+"vitrine.used" = "goed";
 "vitrine.very_good" = "zeer goed";
-"vitrine.here" = "Op de foto: %@";
 "vitrine.photo.a11y" = "Foto van het stuk";
 "vitrine.spot.a11y" = "Foto van het stuk, schade gemarkeerd: %@";
 "rarity.title" = "Zeldzaamheid";
@@ -1010,8 +990,6 @@
 "mark.novalue" = "Alleen een merk geeft geen waarde. Fotografeer het hele stuk voor een prijsrange.";
 "flea.limit" = "De moeite waard tot %@";
 "flea.max" = "Betaal hoogstens %@";
-"flea.asked" = "Gevraagd %@";
-"flea.offer.short" = "bied %@";
 "flea.status.worth" = "De prijs valt binnen de range";
 "flea.status.worthIfGenuine" = "Alleen als het echt is";
 "flea.status.leave" = "Te duur voor de geschatte waarde";
@@ -1020,8 +998,6 @@
 "flea.skip.short" = "Alleen bewaren";
 "count.piece" = "1 stuk";
 "count.pieces" = "%d stuks";
-"count.estimated" = "%@, geschat";
-"home.example" = "Voorbeeldfoto";
 "detail.plan" = "Stappenplan";
 "sold.lead" = "Bekijk wat vergelijkbare stukken opbrachten en vul je eigen waarde in.";
 "delete.failed" = "Verwijderen is niet gelukt. Probeer het opnieuw.";
@@ -1032,9 +1008,6 @@
 "paywall.free.note" = "%d inschattingen zijn gratis. Verzameling, gidsen en back-up blijven altijd gratis.";
 "core.trial.today" = "Ontgrendeld: tot %1$d inschattingen per dag, hooguit %2$d per maand.";
 "core.delete.message" = "Verwijderd worden alle stukken en meubels met foto's, vragen, notities, planken en onderscheidingen, de personen van de verdeling, plus je antwoorden van het begin en je toestemming. Je abonnement, de taal en al gebruikte gratis inschattingen blijven.";
-"q.show.1" = "Wat het is en uit welke tijd";
-"q.show.2" = "Waarderange per staat";
-"q.show.3" = "Of de prijs op de rommelmarkt klopt";
 
 /* Aufteilen, Einzahl, Ergänzungen */
 "inventory.total.one" = "Geschat totaal: %@ (%d voorwerp)";
@@ -1059,7 +1032,7 @@
 "decision.row" = "Jouw beslissing";
 "check.photo.loose" = "Meer bewijsfoto's";
 "split.title" = "Nalatenschap verdelen";
-"split.row" = "Nalatenschap verdelen";
+"split.row" = "Onder erfgenamen verdelen";
 "split.intro.title" = "Wie krijgt wat?";
 "split.intro.body" = "Vul in wie erft en wie welk stuk graag wil. Estimaro doet een voorstel en laat zien wie wie iets bijbetaalt. De namen blijven op je iPhone.";
 "split.person.add" = "Persoon toevoegen";
@@ -1093,3 +1066,59 @@
 "split.nothing" = "nog niets";
 "split.sum" = "Samen: %@";
 "split.note" = "Berekend met het midden van de schatting of je eigen waarde. Het helpt bij het gesprek, maar is geen juridisch of fiscaal advies. Laat waardevolle stukken eerst taxeren.";
+
+/* Preisbrett (25.12.2026) */
+"vitrine.if" = "Prijs voor de staat: %@";
+"vitrine.photo" = "zoals op de foto";
+"flea.sign" = "bij de kraam";
+"flea.retake" = "Nieuwe foto maken";
+"sample.word" = "Voorbeeld";
+"sample.1.k" = "Dekselvaas";
+"sample.2.k" = "Bistrostoel";
+"sample.4.k" = "Zakhorloge";
+"cam.free" = "gratis";
+"cam.left" = "nog %d";
+"cam.piece" = "Vondst";
+"cam.mark" = "Merk";
+"welcome.title" = "Wat is jouw vondst waard?";
+"welcome.text" = "Eén foto is genoeg. Estimaro schat de laagste en de hoogste prijs.";
+"start.title" = "Je laatste vondsten";
+"start.sub" = "Geschat, van de laagste tot de hoogste prijs";
+"start.capture" = "Fotograferen";
+"start.flea" = "Prijs checken";
+"collection.finds" = "Vondsten";
+"collection.sum" = "Alle %d samen";
+"search.start" = "Zoeken";
+"search.end" = "Zoeken stoppen";
+"shelf.title" = "Plank";
+"shelf.clear" = "Toont weer alle stukken";
+"group.title" = "Groeperen";
+"group.none" = "Zonder groepen";
+"group.century" = "Per eeuw";
+"paywall.used" = "Drie vondsten geschat. En de rest?";
+"paywall.day" = "Tot %d schattingen per dag";
+"paywall.month.limit" = "Hoogstens %d per maand, inclusief meubels, rommelmarkt en vragen. Je collectie blijft gratis zonder abonnement.";
+"paywall.year" = "Jaarlijks";
+"paywall.month" = "Maandelijks";
+"paywall.trial" = "%d dagen gratis";
+"paywall.noTrial" = "zonder gratis dagen";
+"paywall.perMonth" = "%@ per maand";
+"paywall.inYear" = "per jaar";
+"paywall.inMonth" = "per maand";
+"paywall.amount.year" = "%@ voor een jaar";
+"paywall.amount.month" = "%@ voor een maand";
+"paywall.terms.trial" = "Eerste afschrijving op %1$@: %2$@. Wordt verlengd tot je opzegt, uiterlijk 24 uur van tevoren in de iPhone-instellingen.";
+"paywall.terms.today" = "Eerste afschrijving vandaag: %@. Wordt verlengd tot je opzegt, uiterlijk 24 uur van tevoren in de iPhone-instellingen.";
+"paywall.reminder" = "Herinnering op dag %d.";
+"paywall.reminder.ask" = "Herinnering op dag %d als je meldingen toestaat.";
+"paywall.cta.trial" = "%d dagen gratis proberen";
+"paywall.cta.start" = "Abonnement starten";
+"paywall.terms.link" = "Voorwaarden";
+"profile.shelf.title" = "Zo lees je een plank";
+"profile.shelf.body" = "Links staat de laagste, rechts de hoogste prijs die de AI mogelijk acht. De echte prijs ligt er meestal tussenin.";
+"profile.free" = "Gratis schattingen";
+"profile.free.used" = "%1$d van %2$d gebruikt";
+"profile.premium" = "Premium bekijken";
+"profile.badges.count" = "%1$d van %2$d";
+"profile.data" = "Gegevens bewaren en wissen";
+"profile.help" = "Privacy en hulp";

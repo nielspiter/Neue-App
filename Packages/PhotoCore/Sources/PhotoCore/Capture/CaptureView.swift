@@ -31,6 +31,8 @@ struct CaptureView: View {
     var measuresDepth = false
     /// Eigener Datenschutz-Satz der App; `nil` = allgemeiner Satz des Kerns.
     var privacyText: String?
+    /// Ruhiger Aufbau mit Umriss und Umschalter; `nil` = bisheriger Aufbau.
+    var face: CaptureFace?
     var onDepth: (DepthReading?) -> Void = { _ in }
     @Binding var userDescription: String
     /// Alle Fotos sind da (das erste ist das Hauptfoto).
@@ -61,7 +63,16 @@ struct CaptureView: View {
         shots.count < referenceImages.count ? referenceImages[shots.count] : nil
     }
 
-    var body: some View {
+    @ViewBuilder
+    private var stage: some View {
+        if let face {
+            if face.outline == .shelf { shelfStage(face) } else { faceStage(face) }
+        } else {
+            classicStage
+        }
+    }
+
+    private var classicStage: some View {
         ZStack {
             Color.black.ignoresSafeArea()
             cameraLayer
@@ -107,6 +118,10 @@ struct CaptureView: View {
                 Color.white.ignoresSafeArea().transition(.opacity)
             }
         }
+    }
+
+    var body: some View {
+        stage
         .foregroundStyle(.white)
         .statusBarHidden()
         .onAppear {
@@ -230,6 +245,343 @@ struct CaptureView: View {
         .opacity(camera.status == .ready ? 1 : 0)
     }
 
+    // MARK: Ruhiger Aufbau
+
+    private func faceStage(_ face: CaptureFace) -> some View {
+        VStack(spacing: 0) {
+            faceTopBar
+            ZStack {
+                cameraLayer
+                faceOutline(face)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
+            .overlay(alignment: .bottom) { faceHint.padding(.horizontal, 16).padding(.bottom, 10) }
+            .overlay { if flashScreen { Color.white.transition(.opacity) } }
+            faceControls(face)
+        }
+        .background(Color.black.ignoresSafeArea())
+    }
+
+    private var faceTopBar: some View {
+        HStack {
+            faceIcon("xmark", label: L("common.close"), action: onClose)
+            Text(currentExtra?.title ?? title)
+                .font(theme.font(.headline, weight: .semibold))
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .accessibilityAddTraits(.isHeader)
+            faceIcon(camera.flashOn ? "bolt.fill" : "bolt.slash", label: L("capture.flash")) { camera.flashOn.toggle() }
+                .opacity(camera.status == .ready || isShotPreview ? 1 : 0)
+                .accessibilityHidden(camera.status != .ready)
+        }
+        .foregroundStyle(.white)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.horizontal, 16)
+        .frame(minHeight: 44)
+        .padding(.bottom, 4)
+    }
+
+    private func faceIcon(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 20, weight: .medium))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(label)
+    }
+
+    private func faceOutline(_ face: CaptureFace) -> some View {
+        GeometryReader { proxy in
+            let size = face.outlineSize(in: proxy.size)
+            let middle = CGPoint(x: proxy.size.width / 2, y: (proxy.size.height - 34) / 2)
+            if face.dimsOutside {
+                FaceDim(size: size, middle: middle, isRound: face.outline == .circle)
+                    .fill(Color.black.opacity(0.4), style: FillStyle(eoFill: true))
+            }
+            ZStack {
+                if face.outline == .card {
+                    RoundedRectangle(cornerRadius: size.width * 0.068, style: .continuous).strokeBorder(.white, lineWidth: face.dimsOutside ? 2.5 : 2)
+                } else {
+                    Circle().strokeBorder(.white, lineWidth: face.dimsOutside ? 2.5 : 2)
+                }
+                if !face.dimsOutside {
+                    Capsule().frame(width: 2, height: 11).offset(y: -(size.height / 2 + 9.5))
+                    Capsule().frame(width: 2, height: 11).offset(y: size.height / 2 + 9.5)
+                    Capsule().frame(width: 11, height: 2).offset(x: -(size.width / 2 + 9.5))
+                    Capsule().frame(width: 11, height: 2).offset(x: size.width / 2 + 9.5)
+                }
+            }
+            .foregroundStyle(.white)
+            .shadow(color: .black.opacity(0.35), radius: 3)
+            .frame(width: size.width, height: size.height)
+            .position(middle)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .opacity(shots.isEmpty && (camera.status == .ready || isShotPreview) ? 1 : 0)
+    }
+
+    @ViewBuilder
+    private var faceHint: some View {
+        if let text = loadFailed ? L("capture.loadFailed") : currentExtra?.hint ?? tips.first,
+           camera.status == .ready || isShotPreview || loadFailed {
+            Text(text)
+                .font(theme.font(.subheadline))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 5)
+                // Fester dunkler Grund: Auf hellem Tisch wäre weiße Schrift sonst nicht zu lesen.
+                .background(Self.scrim.opacity(0.72), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        }
+    }
+
+    private func faceControls(_ face: CaptureFace) -> some View {
+        VStack(spacing: 14) {
+            if !shots.isEmpty {
+                shotStrip
+                if let descriptionPrompt { descriptionField(descriptionPrompt) }
+            }
+            HStack(spacing: 0) {
+                PhotosPicker(selection: $pickerItem, matching: .images) {
+                    Image(systemName: "photo")
+                        .font(.system(size: 19))
+                        .frame(width: 44, height: 44)
+                        .background(Self.faceSurface, in: Circle())
+                }
+                .accessibilityLabel(L("capture.library"))
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                shutter.padding(.horizontal, 48)
+                Group {
+                    if let freeScansLeft {
+                        VStack(spacing: 0) {
+                            Text(verbatim: face.freeCount?(freeScansLeft) ?? "\(freeScansLeft)").font(.system(size: 22, weight: .semibold)).monospacedDigit()
+                                .lineLimit(1).minimumScaleFactor(0.6)
+                            Text(face.freeWord).font(.system(size: 13)).lineLimit(1).minimumScaleFactor(0.7)
+                        }
+                        .frame(minWidth: 44)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(L("capture.freeLeft", freeScansLeft))
+                    } else {
+                        Color.clear.frame(width: 44, height: 44)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if face.modes.count > 1, shots.isEmpty { modeSwitch(face.modes) }
+            if shots.isEmpty { facePrivacy }
+        }
+        .foregroundStyle(.white)
+        .padding(.top, 16)
+        .padding(.bottom, 8)
+        .animation(.easeInOut(duration: 0.2), value: shots.count)
+    }
+
+    private static let faceSurface = Color(red: 0.141, green: 0.149, blue: 0.169)
+
+    private var shutter: some View {
+        Button(action: shoot) {
+            ZStack {
+                Circle().strokeBorder(.white, lineWidth: 3).frame(width: 74, height: 74)
+                Circle().fill(.white).frame(width: 60, height: 60).scaleEffect(isCapturing ? 0.85 : 1)
+            }
+        }
+        .disabled(camera.status != .ready || isCapturing)
+        .opacity(camera.status == .ready || isShotPreview ? 1 : 0.35)
+        .accessibilityLabel(L("capture.shutter"))
+    }
+
+    private func modeSwitch(_ modes: [CaptureFace.Mode]) -> some View {
+        HStack(spacing: 0) {
+            ForEach(modes.indices, id: \.self) { index in
+                let mode = modes[index]
+                Button {
+                    guard !mode.isOn else { return }
+                    Haptics.tick()
+                    mode.action()
+                } label: {
+                    Text(mode.title)
+                        .font(.system(size: 15, weight: .medium))
+                        .lineLimit(1)
+                        .padding(.horizontal, 22)
+                        .frame(minWidth: 76)
+                        .frame(height: 36)
+                        .foregroundStyle(mode.isOn ? Color.black : Color.white)
+                        .background { if mode.isOn { Capsule().fill(.white) } }
+                        .frame(height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(mode.isOn ? .isSelected : [])
+                .accessibilityShowsLargeContentViewer { Text(mode.title) }
+            }
+        }
+        .padding(.horizontal, 4)
+        .background(Self.faceSurface, in: Capsule())
+    }
+
+    private var facePrivacy: some View {
+        Text(privacyLineText)
+            .font(theme.font(.caption2))
+            .foregroundStyle(.white.opacity(0.78))
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.horizontal, 24)
+    }
+
+    // MARK: Aufbau „Brett“
+
+    private func shelfStage(_ face: CaptureFace) -> some View {
+        VStack(spacing: 0) {
+            ZStack {
+                cameraLayer
+                if face.showsOutline { shelfOutline(face) }
+                if flashScreen { Color.white.transition(.opacity) }
+            }
+            .frame(maxWidth: .infinity, minHeight: 160, maxHeight: .infinity)
+            .clipped()
+            .ignoresSafeArea(edges: .top)
+            .overlay(alignment: .top) { shelfTopBar }
+            shelfControls(face)
+        }
+        .background(Color.black.ignoresSafeArea())
+    }
+
+    private var shelfTopBar: some View {
+        HStack {
+            shelfIcon("xmark", label: L("common.close"), action: onClose)
+            Spacer()
+            shelfIcon(camera.flashOn ? "bolt.fill" : "bolt", label: L("capture.flash")) { camera.flashOn.toggle() }
+                .accessibilityAddTraits(camera.flashOn ? .isSelected : [])
+                .opacity(camera.status == .ready || isShotPreview ? 1 : 0)
+                .accessibilityHidden(camera.status != .ready)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+    }
+
+    private func shelfIcon(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(.white)
+                .frame(width: 44, height: 44)
+                .background(.black.opacity(0.55), in: Circle())
+                .contentShape(Circle())
+        }
+        .accessibilityLabel(label)
+    }
+
+    private func shelfOutline(_ face: CaptureFace) -> some View {
+        GeometryReader { proxy in
+            let size = face.outlineSize(in: proxy.size)
+            ZStack(alignment: .bottom) {
+                ShelfTop().stroke(.white.opacity(0.75), lineWidth: 1.5)
+                    .padding(.bottom, 13)
+                RoundedRectangle(cornerRadius: 1.5).fill(.white.opacity(0.34))
+                    .overlay(RoundedRectangle(cornerRadius: 1.5).strokeBorder(.white, lineWidth: 1.5))
+                    .frame(height: 11)
+            }
+            .frame(width: size.width, height: size.height)
+            // Auf hellem Grund bliebe eine weiße Linie sonst unsichtbar.
+            .shadow(color: .black.opacity(0.45), radius: 3)
+            .position(x: proxy.size.width / 2, y: proxy.size.height - 34 - size.height / 2)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .opacity(shots.isEmpty && (camera.status == .ready || isShotPreview) ? 1 : 0)
+    }
+
+    private func shelfControls(_ face: CaptureFace) -> some View {
+        VStack(spacing: 10) {
+            VStack(spacing: 2) {
+                Text(currentExtra?.title ?? title)
+                    .font(theme.font(.headline, weight: .semibold))
+                    .accessibilityAddTraits(.isHeader)
+                if let hint = loadFailed ? L("capture.loadFailed") : currentExtra?.hint {
+                    Text(hint).font(theme.font(.subheadline)).foregroundStyle(.white.opacity(0.78))
+                }
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.horizontal, 20)
+            if face.modes.count > 1, shots.isEmpty { modeWords(face.modes) }
+            if !shots.isEmpty {
+                shotStrip
+                if let descriptionPrompt { descriptionField(descriptionPrompt) }
+            }
+            HStack(spacing: 0) {
+                PhotosPicker(selection: $pickerItem, matching: .images) {
+                    Image(systemName: "photo")
+                        .font(.system(size: 19))
+                        .frame(width: 44, height: 44)
+                        .background(Self.faceSurface, in: Circle())
+                }
+                .accessibilityLabel(L("capture.library"))
+                .frame(maxWidth: .infinity)
+                shutter
+                Group {
+                    if let freeScansLeft {
+                        VStack(spacing: 0) {
+                            Text(verbatim: face.freeCount?(freeScansLeft) ?? "\(freeScansLeft)")
+                            Text(face.freeWord)
+                        }
+                        .font(theme.font(.subheadline))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(L("capture.freeLeft", freeScansLeft))
+                    } else {
+                        Color.clear.frame(width: 44, height: 44)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .padding(.horizontal, 12)
+            if shots.isEmpty { facePrivacy }
+        }
+        .foregroundStyle(.white)
+        .padding(.top, 18)
+        .padding(.bottom, 8)
+        .animation(.easeInOut(duration: 0.2), value: shots.count)
+    }
+
+    /// Umschalter als Wörter nebeneinander, das gewählte weiß und halbfett.
+    private func modeWords(_ modes: [CaptureFace.Mode]) -> some View {
+        HStack(spacing: 0) {
+            ForEach(modes.indices, id: \.self) { index in
+                let mode = modes[index]
+                Button {
+                    guard !mode.isOn else { return }
+                    Haptics.tick()
+                    mode.action()
+                } label: {
+                    Text(mode.title)
+                        .font(theme.font(.subheadline, weight: mode.isOn ? .semibold : .regular))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .foregroundStyle(.white.opacity(mode.isOn ? 1 : 0.7))
+                        .padding(.horizontal, 15)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(mode.isOn ? .isSelected : [])
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.horizontal, 8)
+    }
+
     private var topBar: some View {
         VStack(spacing: 12) {
             HStack {
@@ -347,21 +699,7 @@ struct CaptureView: View {
                 moreShotsChip
             }
             if shots.isEmpty, let descriptionPrompt {
-                // Bricht um statt den Hinweis abzuschneiden (bis drei Zeilen); Zeilenschalter beendet die Eingabe wie bisher.
-                TextField("", text: $userDescription, prompt: Text(descriptionPrompt).foregroundStyle(.white.opacity(0.6)), axis: .vertical)
-                    .lineLimit(1...3)
-                    .focused($descriptionFocused)
-                    .submitLabel(.done)
-                    .onChange(of: userDescription) { _, text in
-                        guard text.contains("\n") else { return }
-                        userDescription = text.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
-                        descriptionFocused = false
-                    }
-                    .accessibilityLabel(descriptionPrompt)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                    .background(Self.scrim, in: Capsule())
-                    .padding(.horizontal, 24)
+                descriptionField(descriptionPrompt)
             }
             HStack {
                 PhotosPicker(selection: $pickerItem, matching: .images) {
@@ -498,6 +836,24 @@ struct CaptureView: View {
         .accessibilityAddTraits(wantsMoreShots ? .isSelected : [])
     }
 
+    /// Bricht um statt den Hinweis abzuschneiden (bis drei Zeilen); Zeilenschalter beendet die Eingabe.
+    private func descriptionField(_ descriptionPrompt: String) -> some View {
+        TextField("", text: $userDescription, prompt: Text(descriptionPrompt).foregroundStyle(.white.opacity(0.6)), axis: .vertical)
+            .lineLimit(1...3)
+            .focused($descriptionFocused)
+            .submitLabel(.done)
+            .onChange(of: userDescription) { _, text in
+                guard text.contains("\n") else { return }
+                userDescription = text.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
+                descriptionFocused = false
+            }
+            .accessibilityLabel(descriptionPrompt)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(Self.scrim, in: Capsule())
+            .padding(.horizontal, 24)
+    }
+
     /// Schon aufgenommene Fotos, antippen entfernt eines wieder.
     private var shotStrip: some View {
         HStack(spacing: 10) {
@@ -529,10 +885,11 @@ struct CaptureView: View {
             } label: {
                 Text(L("capture.analyzeNow"))
                     .font(theme.font(.subheadline, weight: .semibold))
-                    .foregroundStyle(theme.onAccent)
+                    // Im ruhigen Aufbau Weiß auf Schwarz: Der Akzent mancher Apps ist selbst fast schwarz.
+                    .foregroundStyle(face == nil ? theme.onAccent : .black)
                     .padding(.horizontal, 16)
                     .frame(height: 44)
-                    .background(theme.actionFill, in: Capsule())
+                    .background(face == nil ? theme.actionFill : AnyShapeStyle(Color.white), in: Capsule())
             }
             .padding(.leading, 4)
         }
@@ -598,6 +955,40 @@ struct CornerFrame: Shape {
             path.addLine(to: point)
             path.addLine(to: CGPoint(x: point.x + dx * length, y: point.y))
         }
+        return path
+    }
+}
+
+/// Die Bildfläche ohne den Umriss (gerade/ungerade gefüllt), zum Abdunkeln der Umgebung.
+private struct FaceDim: Shape {
+    let size: CGSize
+    let middle: CGPoint
+    let isRound: Bool
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path(rect)
+        let hole = CGRect(x: middle.x - size.width / 2, y: middle.y - size.height / 2, width: size.width, height: size.height)
+        if isRound {
+            path.addEllipse(in: hole)
+        } else {
+            let radius = size.width * 0.068
+            path.addRoundedRect(in: hole, cornerSize: CGSize(width: radius, height: radius), style: .continuous)
+        }
+        return path
+    }
+}
+
+/// Obere Fläche des Bretts als Linie; die hintere Kante ist in der Mitte offen, dort steht das Stück.
+private struct ShelfTop: Shape {
+    func path(in rect: CGRect) -> Path {
+        let inset = rect.height * 0.7, side = (rect.width - 2 * inset) * 0.23
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX + inset, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.minX + inset + side, y: rect.minY))
+        path.move(to: CGPoint(x: rect.maxX - inset - side, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - inset, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
         return path
     }
 }

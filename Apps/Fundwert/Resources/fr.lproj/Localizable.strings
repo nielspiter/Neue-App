@@ -7,8 +7,7 @@
 "common.cancel" = "Annuler";
 "common.done" = "Terminé";
 "common.save" = "Enregistrer";
-"scan.button" = "Estimer un objet";
-"scan.title" = "Photographie ta trouvaille";
+"scan.title" = "Pose l'objet sur l'étagère";
 "scan.tip.1" = "L'objet entier sur un fond uni, à la lumière du jour, sans flash.";
 "scan.tip.2" = "Ensuite le dessous ou le dos : marques, poinçons et signatures en disent le plus.";
 "scan.tip.3" = "Montre les dégâts sans détour. Une estimation honnête t'aide davantage.";
@@ -25,11 +24,6 @@
 "flea.scan.tip.1" = "Une photo rapide de l'objet entier suffit.";
 "flea.scan.tip.2" = "Si c'est permis : retourne-le un instant et photographie la marque.";
 "flea.scan.extra.hint" = "Facultatif, mais souvent décisif pour la valeur.";
-"q.welcome.title" = "Combien ça vaut ?";
-"q.welcome.sub" = "Estimaro estime antiquités et objets d'art à partir d'une photo.";
-"q.welcome.b1" = "Estimer époque et style, lire marques et signatures : ce que c'est ou ce que ça ressemble";
-"q.welcome.b2" = "Fourchette de valeur approximative et un conseil honnête quand un expert vaut le coup";
-"q.welcome.b3" = "Voir tout de suite en brocante si le prix est correct";
 "q.situation.title" = "Qu'est-ce qui t'amène ?";
 "q.situation.sub" = "Ta réponse aide l’IA pour l’estimation.";
 "q.situation.inherited" = "Un héritage et une succession";
@@ -146,7 +140,6 @@
 "home.cabinet" = "Ton cabinet";
 "home.cabinet.empty" = "Encore vide. Ton premier objet affichera sa valeur ici.";
 "home.cabinet.count" = "%d objets, valeur totale estimée";
-"home.cabinet.hint" = "Ouvre ta collection.";
 "home.mode.scan" = "Estimer un objet";
 "home.mode.scan.d" = "Avec le dessous et les détails, pour héritages et collections.";
 "home.mode.flea" = "Mode brocante";
@@ -160,7 +153,6 @@
 "next.appraise" = "Saisir une expertise ou passer";
 "next.decide" = "Décider : garder, assurer, vendre";
 "next.first.title" = "Ta première trouvaille";
-"next.first.body" = "Idéalement avec une photo du dessous. C'est là que se trouvent marques et poinçons.";
 "detail.title" = "Trouvaille";
 "detail.more" = "Plus d'actions";
 "detail.catalog" = "Estimation complète";
@@ -204,15 +196,14 @@
 "stage.decided" = "Décidé";
 "row.estimate" = "estimation";
 "row.appraised" = "expertise";
-"collection.empty.title" = "Ton cabinet est encore vide";
-"collection.empty.body" = "Chaque objet estimé atterrit ici, classé par siècle, avec une valeur totale.";
+"collection.empty.title" = "Tes étagères sont encore vides";
+"collection.empty.body" = "Chaque objet estimé arrive ici sur une étagère, avec la somme de tous les prix.";
 "collection.total" = "Valeur estimée de la collection";
 "collection.total.hint" = "Somme des fourchettes estimées, pas une valeur fixe. Tes propres valeurs (expertise ou vérifiées par toi) remplacent l'estimation. Les objets vendus et les meubles ne sont pas inclus ; les meubles ont leur propre total sous Meubles.";
 "collection.pieces" = "objets";
 "collection.openChecks" = "vérifications ouvertes";
 "collection.openChecks.hint" = "Ouvre le premier objet qui a encore quelque chose à vérifier.";
 "collection.appraised" = "expertisés";
-"collection.timeline" = "Chronologie";
 "collection.byCategory" = "Par type";
 "collection.badges" = "Distinctions";
 "era.century" = "%@ siècle";
@@ -253,7 +244,6 @@
 "badge.centuries_3.d" = "Des objets de trois siècles.";
 "badge.treasure" = "Trésor";
 "badge.treasure.d" = "Un objet d'une valeur estimée de plus de 500.";
-"profile.app" = "Estimaro";
 "profile.independent" = "Estimaro est indépendant et n'est lié à aucune maison de ventes, aucun antiquaire ni aucune place de marché. Toutes les valeurs sont des estimations, pas des expertises.";
 "sample.1" = "Vase à couvercle de style XVIIIe siècle, porcelaine dorée";
 "sample.1.p" = "vers 1870 à 1900";
@@ -402,7 +392,6 @@
 "mw.clue.strength.2" = "indice moyen";
 "mw.clue.strength.3" = "indice fort";
 "mw.common.cancel" = "Annuler";
-"mw.common.close" = "Fermer";
 "mw.common.save" = "Enregistrer";
 "mw.condition.damaged" = "Abîmé";
 "mw.condition.excellent" = "Très bien conservé";
@@ -896,9 +885,7 @@
 "inquiry.photos" = "Des photos de l'avant, du dessous et de la marque sont jointes.";
 "inquiry.thanks" = "Merci d'avance et cordialement";
 "listing.hint" = "Un texte d'annonce prêt, sans promesse d'authenticité, à coller dans eBay, Leboncoin ou Vinted.";
-"home.mode.mark" = "Montrer une marque";
 "home.mode.mark.d" = "Photographie juste le dessous : à quoi la marque ressemble.";
-"mark.scan.title" = "Photographie la marque";
 "mark.scan.tip.1" = "Le dessous ou la marque remplit le cadre";
 "mark.scan.tip.2" = "Une lumière de côté fait ressortir les marques estampées";
 "mark.scan.extra" = "La pièce entière";
@@ -934,7 +921,6 @@
 "inv.tool.condition.d" = "Pas à pas";
 "inv.stamp.estimated" = "estimé";
 "inv.ruler.asking" = "▼ Prix demandé %@";
-"inv.ruler.a11y" = "Règle de valeur : fourchette estimée %@";
 "inv.ruler.a11y.asking" = "Règle de valeur : fourchette estimée %1$@, prix demandé %2$@";
 "questions.count" = "%d questions";
 "inv.market.around" = "env. %@";
@@ -949,10 +935,6 @@
 "inv.start.title" = "Qu'as-tu trouvé ?";
 "inv.start.lead" = "Une photo suffit pour une première estimation.";
 "inv.start.capture" = "Photographier un objet";
-"inv.start.capture.d" = "D'autres photos sont facultatives";
-"inv.start.flea" = "Vérifier un prix de stand";
-"inv.start.all" = "Voir les %d objets";
-"inv.start.footer" = "Estimations d'après photos, pas des expertises.";
 "inv.tool.guides.d" = "Marques, styles, entretien";
 "inv.first.label" = "Ce qu'une photo t'apprend";
 "inv.first.what" = "Ce qu'est l'objet et sa matière";
@@ -981,7 +963,6 @@
 "inv.value.from" = "de %@";
 "inv.value.to" = "à %@";
 "inv.value.a11y" = "Valeur estimée : de %1$@ à %2$@";
-"inv.start.title.book" = "Ton carnet de trouvailles";
 
 /* Rückfrage zur Spanne (16.12.2026) */
 "plaus.question" = "La fourchette correspond-elle à ce que tu sais de l’objet ?";
@@ -996,11 +977,10 @@
 "short.missing" = "Ce qui manque pour être sûr";
 "short.sell" = "Comment vendre";
 "short.why.none" = "La photo ne montre aucun signe distinctif clair.";
-"result.hint.short" = "Estimation par IA d’après photos, ni expertise ni vente attestée.";
+"result.hint.short" = "Estimation IA d'après photos, pas une expertise";
 "vitrine.damaged" = "abîmé";
-"vitrine.used" = "usagé";
+"vitrine.used" = "bon";
 "vitrine.very_good" = "très bon";
-"vitrine.here" = "Sur la photo : %@";
 "vitrine.photo.a11y" = "Photo de l’objet";
 "vitrine.spot.a11y" = "Photo de l’objet, défaut signalé : %@";
 "rarity.title" = "Rareté";
@@ -1010,8 +990,6 @@
 "mark.novalue" = "La marque seule ne donne pas de valeur. Photographie l’objet entier pour obtenir une fourchette.";
 "flea.limit" = "Intéressant jusqu’à %@";
 "flea.max" = "Payer %@ au maximum";
-"flea.asked" = "Demandé %@";
-"flea.offer.short" = "propose %@";
 "flea.status.worth" = "Le prix est dans la fourchette";
 "flea.status.worthIfGenuine" = "Seulement si c’est authentique";
 "flea.status.leave" = "Trop cher par rapport à l’estimation";
@@ -1020,8 +998,6 @@
 "flea.skip.short" = "Mémoriser";
 "count.piece" = "1 objet";
 "count.pieces" = "%d objets";
-"count.estimated" = "%@, estimation";
-"home.example" = "Photo d’exemple";
 "detail.plan" = "Étapes";
 "sold.lead" = "Regarde à combien des objets semblables se sont vendus et note ta valeur.";
 "delete.failed" = "La suppression a échoué. Réessaie.";
@@ -1032,9 +1008,6 @@
 "paywall.free.note" = "%d estimations sont gratuites. Collection, guides et sauvegarde restent toujours gratuits.";
 "core.trial.today" = "Débloqué : jusqu’à %1$d estimations par jour, %2$d par mois au maximum.";
 "core.delete.message" = "Seront supprimés tous les objets et meubles avec photos, questions, notes, étagères et distinctions, les personnes du partage, ainsi que tes réponses d’accueil et ton accord. Ton abonnement, la langue et les estimations gratuites déjà utilisées restent.";
-"q.show.1" = "Ce que c’est et de quelle époque";
-"q.show.2" = "Fourchette de valeur selon l’état";
-"q.show.3" = "Si le prix au marché aux puces est juste";
 
 /* Aufteilen, Einzahl, Ergänzungen */
 "inventory.total.one" = "Total estimé : %@ (%d objet)";
@@ -1059,7 +1032,7 @@
 "decision.row" = "Ta décision";
 "check.photo.loose" = "Autres photos de preuve";
 "split.title" = "Partager un héritage";
-"split.row" = "Partager un héritage";
+"split.row" = "Répartir entre héritiers";
 "split.intro.title" = "Qui reçoit quoi ?";
 "split.intro.body" = "Note qui hérite et qui souhaite quel objet. Estimaro propose un partage et montre qui doit compenser qui. Les noms restent sur ton iPhone.";
 "split.person.add" = "Ajouter une personne";
@@ -1093,3 +1066,59 @@
 "split.nothing" = "rien pour l'instant";
 "split.sum" = "Total : %@";
 "split.note" = "Calculé avec le milieu de l'estimation ou ta propre valeur. C'est une aide pour en parler, pas un conseil juridique ou fiscal. Pour les objets de valeur, demande d'abord une expertise.";
+
+/* Preisbrett (25.12.2026) */
+"vitrine.if" = "Prix pour l'état : %@";
+"vitrine.photo" = "comme sur la photo";
+"flea.sign" = "au stand";
+"flea.retake" = "Prendre une autre photo";
+"sample.word" = "Exemple";
+"sample.1.k" = "Vase couvert";
+"sample.2.k" = "Chaise bistrot";
+"sample.4.k" = "Montre de poche";
+"cam.free" = "gratuit";
+"cam.left" = "reste : %d";
+"cam.piece" = "Objet";
+"cam.mark" = "Marque";
+"welcome.title" = "Que vaut ta trouvaille ?";
+"welcome.text" = "Une photo suffit. Estimaro estime le prix le plus bas et le plus haut.";
+"start.title" = "Tes dernières trouvailles";
+"start.sub" = "Estimés, du prix le plus bas au plus haut";
+"start.capture" = "Photographier";
+"start.flea" = "Vérifier un prix";
+"collection.finds" = "Trouvailles";
+"collection.sum" = "Les %d ensemble";
+"search.start" = "Rechercher";
+"search.end" = "Quitter la recherche";
+"shelf.title" = "Étagère";
+"shelf.clear" = "Affiche de nouveau tous les objets";
+"group.title" = "Regrouper";
+"group.none" = "Sans groupes";
+"group.century" = "Par siècle";
+"paywall.used" = "Trois objets estimés. Et les autres ?";
+"paywall.day" = "Jusqu'à %d estimations par jour";
+"paywall.month.limit" = "Au plus %d par mois, meubles, brocante et questions compris. Ta collection reste gratuite sans abonnement.";
+"paywall.year" = "Annuel";
+"paywall.month" = "Mensuel";
+"paywall.trial" = "%d jours gratuits";
+"paywall.noTrial" = "sans jours gratuits";
+"paywall.perMonth" = "%@ par mois";
+"paywall.inYear" = "par an";
+"paywall.inMonth" = "par mois";
+"paywall.amount.year" = "%@ pour un an";
+"paywall.amount.month" = "%@ pour un mois";
+"paywall.terms.trial" = "Premier paiement le %1$@ : %2$@. Se renouvelle jusqu'à ta résiliation, au plus tard 24 heures avant dans les réglages de l'iPhone.";
+"paywall.terms.today" = "Premier paiement aujourd'hui : %@. Se renouvelle jusqu'à ta résiliation, au plus tard 24 heures avant dans les réglages de l'iPhone.";
+"paywall.reminder" = "Rappel au jour %d.";
+"paywall.reminder.ask" = "Rappel au jour %d si tu autorises les notifications.";
+"paywall.cta.trial" = "Essayer %d jours gratuitement";
+"paywall.cta.start" = "Démarrer l'abonnement";
+"paywall.terms.link" = "Conditions";
+"profile.shelf.title" = "Comment lire une étagère";
+"profile.shelf.body" = "À gauche le prix le plus bas, à droite le plus haut que l'IA juge possible. Le vrai prix se situe le plus souvent entre les deux.";
+"profile.free" = "Estimations gratuites";
+"profile.free.used" = "%1$d sur %2$d utilisées";
+"profile.premium" = "Voir Premium";
+"profile.badges.count" = "%1$d sur %2$d";
+"profile.data" = "Sauvegarder et effacer";
+"profile.help" = "Confidentialité et aide";

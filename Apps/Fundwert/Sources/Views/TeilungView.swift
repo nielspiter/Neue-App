@@ -127,7 +127,7 @@ struct TeilungView: View {
             CatalogHeading(title)
             ForEach(items) { item in
                 Button { assigning = item } label: {
-                    SplitRow(item: item, photo: photo(item.id), people: people)
+                    SplitRow(item: item, foto: foto(item.id), people: people)
                 }
                 .buttonStyle(.plain)
             }
@@ -139,14 +139,14 @@ struct TeilungView: View {
     private func mainButton(_ items: [Teilung.Item], _ people: [Teilung.Person], _ currency: String) -> some View {
         let proposal = Teilung.suggestion(items, people)
         if people.count < 2 {
-            Button(T("split.person.add")) { editing = HeirDraft() }.buttonStyle(.primary)
+            Button(T("split.person.add")) { editing = HeirDraft() }.buttonStyle(.haupt)
         } else if items.isEmpty {
-            Button(T("inv.start.capture")) { dismiss(); onScan() }.buttonStyle(.primary)
+            Button(T("inv.start.capture")) { dismiss(); onScan() }.buttonStyle(.haupt)
         } else if !proposal.isEmpty {
-            Button(T("split.suggest")) { take(proposal) }.buttonStyle(.primary)
+            Button(T("split.suggest")) { take(proposal) }.buttonStyle(.haupt)
         } else {
             ShareLink(item: Teilung.text(items, people, currency: currency), subject: Text(T("split.title"))) { Text(T("split.share")) }
-                .buttonStyle(.primary)
+                .buttonStyle(.haupt)
         }
     }
 
@@ -164,8 +164,8 @@ struct TeilungView: View {
 
     // MARK: Speichern
 
-    private func photo(_ id: UUID) -> Data? {
-        finds.first { $0.id == id }?.photo ?? pieces.first { $0.id == id }?.photo
+    private func foto(_ id: UUID) -> StueckFoto? {
+        finds.first { $0.id == id }.map { StueckFoto(find: $0) } ?? pieces.first { $0.id == id }.map { StueckFoto(piece: $0) }
     }
 
     private func edit(_ id: String) {
@@ -290,7 +290,7 @@ private struct HeirRow: View {
 /// Ein Stück mit Wert und der Person, die es bekommt; ohne Zuteilung stehen die Wünsche da.
 private struct SplitRow: View {
     let item: Teilung.Item
-    let photo: Data?
+    let foto: StueckFoto?
     let people: [Teilung.Person]
 
     private var status: String {
@@ -301,7 +301,7 @@ private struct SplitRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            FindThumb(data: photo, size: 56)
+            if let foto { Kleinbrett(foto: foto, art: item.value == nil ? nil : .glas, breite: 76) }
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)

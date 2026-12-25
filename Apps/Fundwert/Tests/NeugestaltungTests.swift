@@ -4,7 +4,7 @@ import SwiftUI
 import PhotoCore
 @testable import Fundwert
 
-/// Prüft die Wirkung der Aufgaben P1 bis P8 und des Markenzeichens „Wertspanne mit Zustands-Regler“ (22.12.2026).
+/// Prüft die Wirkung der Aufgaben P1 bis P8 (22.12.2026).
 @MainActor
 final class NeugestaltungTests: XCTestCase {
     override func tearDown() async throws {
@@ -194,7 +194,7 @@ final class NeugestaltungTests: XCTestCase {
             }
             XCTAssertEqual(Set(sent).count, options.count, question.id)
         }
-        XCTAssertEqual(AppRecipe.questions.map(\.id), ["welcome", "situation"])
+        XCTAssertEqual(AppRecipe.questions.map(\.id), ["situation"])
     }
 
     // MARK: P8 Seltenheit und Schadstelle
@@ -240,7 +240,7 @@ final class NeugestaltungTests: XCTestCase {
         XCTAssertEqual(box.height, 0.3, accuracy: 0.02)
     }
 
-    // MARK: D3 Wertspanne mit Regler
+    // MARK: Wert je Zustand
 
     func testConditionStageMovesPriceButNotTheScale() throws {
         let analysis = try demo()
@@ -251,7 +251,7 @@ final class NeugestaltungTests: XCTestCase {
         let best = Valuation.range(for: analysis, stage: "very_good")
         XCTAssertLessThan(damaged.high, best.high)
         XCTAssertLessThanOrEqual(best.high, Valuation.scaleMax(for: analysis))
-        XCTAssertEqual(Valuation.scaleMax(for: analysis), 800)
+        XCTAssertEqual(Valuation.scaleMax(for: analysis), 600)
         XCTAssertGreaterThan(Valuation.scaleMax(for: analysis, asking: 2000), 2000)
     }
 
@@ -266,6 +266,8 @@ final class NeugestaltungTests: XCTestCase {
         XCTAssertEqual(Valuation.niceMax(480), 500)
         XCTAssertEqual(Valuation.niceMax(720), 800)
         XCTAssertEqual(Valuation.niceMax(1300), 2000)
+        XCTAssertEqual(Valuation.niceMax(520), 600)
+        XCTAssertEqual(Valuation.niceMax(210), 300)
         XCTAssertEqual(Valuation.niceMax(0), 10)
         XCTAssertEqual(Valuation.niceMax(.nan), 10)
     }
@@ -287,7 +289,8 @@ final class NeugestaltungTests: XCTestCase {
     }
 
     func testCountNeverStandsAlone() {
-        let line = Valuation.countLine(pieces: 3, totals: Valuation.totals(of: []))
-        XCTAssertTrue(line.hasPrefix("3\u{00A0}"), line)
+        UserDefaults.standard.set("de", forKey: FundLanguage.key)
+        XCTAssertEqual(Valuation.sumTitle(3), "Alle 3\u{00A0}zusammen")
+        XCTAssertEqual(Valuation.sumTitle(1), "1 Stück")
     }
 }

@@ -7,8 +7,7 @@
 "common.cancel" = "Cancel";
 "common.done" = "Done";
 "common.save" = "Save";
-"scan.button" = "Assess an object";
-"scan.title" = "Photograph your find";
+"scan.title" = "Place the piece on the shelf";
 "scan.tip.1" = "The whole object against a calm background, in daylight without flash.";
 "scan.tip.2" = "Then the underside or back: marks, stamps and signatures reveal the most.";
 "scan.tip.3" = "Show damage openly. An honest assessment helps you more.";
@@ -25,11 +24,6 @@
 "flea.scan.tip.1" = "A quick photo of the whole object is enough.";
 "flea.scan.tip.2" = "If allowed: turn it over briefly and photograph the mark.";
 "flea.scan.extra.hint" = "Optional, but often decisive for the value.";
-"q.welcome.title" = "What is it worth?";
-"q.welcome.sub" = "Estimaro assesses antiques and art from a photo.";
-"q.welcome.b1" = "Estimate period and style, read marks and signatures: what it is or what it resembles";
-"q.welcome.b2" = "Rough value range and an honest hint when an appraiser is worth it";
-"q.welcome.b3" = "See instantly at the flea market whether the price is right";
 "q.situation.title" = "What brings you here?";
 "q.situation.sub" = "Your answer helps the AI with the assessment.";
 "q.situation.inherited" = "Heirlooms and an estate";
@@ -146,7 +140,6 @@
 "home.cabinet" = "Your cabinet";
 "home.cabinet.empty" = "Still empty. Your first object will show its value here.";
 "home.cabinet.count" = "%d objects, estimated total value";
-"home.cabinet.hint" = "Opens your collection.";
 "home.mode.scan" = "Assess an object";
 "home.mode.scan.d" = "With underside and details, for heirlooms and collections.";
 "home.mode.flea" = "Flea market mode";
@@ -160,7 +153,6 @@
 "next.appraise" = "Enter an appraisal or skip";
 "next.decide" = "Decide: keep, insure, sell";
 "next.first.title" = "Your first find";
-"next.first.body" = "Ideally with a photo of the underside. That's where marks and stamps are.";
 "detail.title" = "Find";
 "detail.more" = "More actions";
 "detail.catalog" = "Full assessment";
@@ -204,15 +196,14 @@
 "stage.decided" = "Decided";
 "row.estimate" = "estimate";
 "row.appraised" = "appraisal";
-"collection.empty.title" = "Your cabinet is still empty";
-"collection.empty.body" = "Every assessed object lands here, ordered by century, with a total value.";
+"collection.empty.title" = "Your shelves are still empty";
+"collection.empty.body" = "Every piece you estimate lands here on a shelf, with the total of all prices.";
 "collection.total" = "Estimated value of the collection";
 "collection.total.hint" = "Sum of the estimated ranges, not a fixed value. Your own values (appraisal or checked yourself) replace the estimate. Sold objects and furniture are not included; furniture has its own total under Furniture.";
 "collection.pieces" = "objects";
 "collection.openChecks" = "open checks";
 "collection.openChecks.hint" = "Opens the first object that still has something to check.";
 "collection.appraised" = "appraised";
-"collection.timeline" = "Timeline";
 "collection.byCategory" = "By type";
 "collection.badges" = "Awards";
 "era.century" = "%@ century";
@@ -253,7 +244,6 @@
 "badge.centuries_3.d" = "Objects from three centuries.";
 "badge.treasure" = "Treasure";
 "badge.treasure.d" = "An object with an estimated value over 500.";
-"profile.app" = "Estimaro";
 "profile.independent" = "Estimaro is independent and not affiliated with auction houses, dealers or marketplaces. All values are estimates, not appraisals.";
 "sample.1" = "Lidded vase in 18th-century style, porcelain with gilding";
 "sample.1.p" = "around 1870 to 1900";
@@ -402,7 +392,6 @@
 "mw.clue.strength.2" = "medium clue";
 "mw.clue.strength.3" = "strong clue";
 "mw.common.cancel" = "Cancel";
-"mw.common.close" = "Close";
 "mw.common.save" = "Save";
 "mw.condition.damaged" = "Damaged";
 "mw.condition.excellent" = "Very well preserved";
@@ -896,9 +885,7 @@
 "inquiry.photos" = "Photos of the front, the underside and the mark are attached.";
 "inquiry.thanks" = "Many thanks and kind regards";
 "listing.hint" = "A ready listing text without promises of authenticity, to paste into eBay, Kleinanzeigen or Vinted.";
-"home.mode.mark" = "Show a mark";
 "home.mode.mark.d" = "Just photograph the underside: what the mark resembles.";
-"mark.scan.title" = "Photograph the mark";
 "mark.scan.tip.1" = "Underside or mark fills the frame";
 "mark.scan.tip.2" = "Light from the side shows stamped marks";
 "mark.scan.extra" = "The whole piece";
@@ -934,7 +921,6 @@
 "inv.tool.condition.d" = "Step by step";
 "inv.stamp.estimated" = "estimated";
 "inv.ruler.asking" = "▼ Asking price %@";
-"inv.ruler.a11y" = "Value ruler: estimated range %@";
 "inv.ruler.a11y.asking" = "Value ruler: estimated range %1$@, asking price %2$@";
 "questions.count" = "%d questions";
 "inv.market.around" = "about %@";
@@ -949,10 +935,6 @@
 "inv.start.title" = "What have you found?";
 "inv.start.lead" = "One photo is enough for a first estimate.";
 "inv.start.capture" = "Photograph a piece";
-"inv.start.capture.d" = "More photos are optional";
-"inv.start.flea" = "Check a stall price";
-"inv.start.all" = "See all %d pieces";
-"inv.start.footer" = "Estimates from photos, not appraisals.";
 "inv.tool.guides.d" = "Marks, styles, care";
 "inv.first.label" = "What one photo tells you";
 "inv.first.what" = "What the piece is and what it's made of";
@@ -981,7 +963,6 @@
 "inv.value.from" = "from %@";
 "inv.value.to" = "to %@";
 "inv.value.a11y" = "Estimated value: %1$@ to %2$@";
-"inv.start.title.book" = "Your find book";
 
 /* Rückfrage zur Spanne (16.12.2026) */
 "plaus.question" = "Does the range match what you know about the piece?";
@@ -996,11 +977,10 @@
 "short.missing" = "What is missing to be sure";
 "short.sell" = "How to sell";
 "short.why.none" = "The photo shows no clear features.";
-"result.hint.short" = "AI estimate from photos, not an appraisal and not a documented sale.";
+"result.hint.short" = "AI estimate from photos, not an appraisal";
 "vitrine.damaged" = "damaged";
-"vitrine.used" = "used";
+"vitrine.used" = "good";
 "vitrine.very_good" = "very good";
-"vitrine.here" = "In the photo: %@";
 "vitrine.photo.a11y" = "Photo of the piece";
 "vitrine.spot.a11y" = "Photo of the piece, damage marked: %@";
 "rarity.title" = "Rarity";
@@ -1010,8 +990,6 @@
 "mark.novalue" = "A mark alone gives no value. Photograph the whole piece to get a range.";
 "flea.limit" = "Worth it up to %@";
 "flea.max" = "Pay %@ at most";
-"flea.asked" = "Asking %@";
-"flea.offer.short" = "offer %@";
 "flea.status.worth" = "The price is within range";
 "flea.status.worthIfGenuine" = "Only if it is genuine";
 "flea.status.leave" = "Too expensive for the estimated value";
@@ -1020,8 +998,6 @@
 "flea.skip.short" = "Just save";
 "count.piece" = "1 piece";
 "count.pieces" = "%d pieces";
-"count.estimated" = "%@, estimated";
-"home.example" = "Sample photo";
 "detail.plan" = "Next steps";
 "sold.lead" = "See what similar pieces sold for and enter your own value.";
 "delete.failed" = "Deleting did not work. Please try again.";
@@ -1032,9 +1008,6 @@
 "paywall.free.note" = "%d assessments are free. Collection, guides and backup always stay free.";
 "core.trial.today" = "Unlocked: up to %1$d assessments a day, %2$d a month at most.";
 "core.delete.message" = "This deletes all pieces and furniture with photos, questions, notes, shelves and awards, the people in your split, plus your welcome answers and your consent. Your subscription, the language and free assessments already used stay.";
-"q.show.1" = "What it is and when it was made";
-"q.show.2" = "Value range by condition";
-"q.show.3" = "Whether the flea market price is right";
 
 /* Aufteilen, Einzahl, Ergänzungen */
 "inventory.total.one" = "Estimated total: %@ (%d object)";
@@ -1059,7 +1032,7 @@
 "decision.row" = "Your decision";
 "check.photo.loose" = "More evidence photos";
 "split.title" = "Divide an estate";
-"split.row" = "Divide an estate";
+"split.row" = "Divide among heirs";
 "split.intro.title" = "Who gets what?";
 "split.intro.body" = "Enter who inherits and who would like which piece. Estimaro suggests a split and shows who should even things out with whom. The names stay on your iPhone.";
 "split.person.add" = "Add person";
@@ -1093,3 +1066,59 @@
 "split.nothing" = "nothing yet";
 "split.sum" = "Total: %@";
 "split.note" = "Based on the middle of the estimate or your own value. This helps the conversation but is not legal or tax advice. Get an appraisal first for valuable pieces.";
+
+/* Preisbrett (25.12.2026) */
+"vitrine.if" = "Price for the condition: %@";
+"vitrine.photo" = "as in the photo";
+"flea.sign" = "at the stall";
+"flea.retake" = "Take a new photo";
+"sample.word" = "Example";
+"sample.1.k" = "Lidded vase";
+"sample.2.k" = "Bistro chair";
+"sample.4.k" = "Pocket watch";
+"cam.free" = "free";
+"cam.left" = "%d left";
+"cam.piece" = "Find";
+"cam.mark" = "Mark";
+"welcome.title" = "What is your find worth?";
+"welcome.text" = "One photo is enough. Estimaro estimates the lowest and the highest price.";
+"start.title" = "Your latest finds";
+"start.sub" = "Estimated, from lowest to highest price";
+"start.capture" = "Take photo";
+"start.flea" = "Check price";
+"collection.finds" = "Finds";
+"collection.sum" = "All %d together";
+"search.start" = "Search";
+"search.end" = "End search";
+"shelf.title" = "Shelf";
+"shelf.clear" = "Shows all pieces again";
+"group.title" = "Group";
+"group.none" = "No groups";
+"group.century" = "By century";
+"paywall.used" = "Three finds estimated. And the rest?";
+"paywall.day" = "Up to %d estimates a day";
+"paywall.month.limit" = "At most %d a month, including furniture, flea market and questions. Your collection stays free without a subscription.";
+"paywall.year" = "Yearly";
+"paywall.month" = "Monthly";
+"paywall.trial" = "%d days free";
+"paywall.noTrial" = "no free days";
+"paywall.perMonth" = "%@ a month";
+"paywall.inYear" = "a year";
+"paywall.inMonth" = "a month";
+"paywall.amount.year" = "%@ for one year";
+"paywall.amount.month" = "%@ for one month";
+"paywall.terms.trial" = "First charge on %1$@: %2$@. Renews until you cancel, at least 24 hours before in your iPhone settings.";
+"paywall.terms.today" = "First charge today: %@. Renews until you cancel, at least 24 hours before in your iPhone settings.";
+"paywall.reminder" = "Reminder on day %d.";
+"paywall.reminder.ask" = "Reminder on day %d if you allow notifications.";
+"paywall.cta.trial" = "Try %d days free";
+"paywall.cta.start" = "Start subscription";
+"paywall.terms.link" = "Terms";
+"profile.shelf.title" = "How to read a shelf";
+"profile.shelf.body" = "On the left is the lowest, on the right the highest price the AI considers possible. The real price usually lies in between.";
+"profile.free" = "Free estimates";
+"profile.free.used" = "%1$d of %2$d used";
+"profile.premium" = "View Premium";
+"profile.badges.count" = "%1$d of %2$d";
+"profile.data" = "Back up and delete data";
+"profile.help" = "Privacy and help";

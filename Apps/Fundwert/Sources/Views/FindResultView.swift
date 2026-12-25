@@ -2,12 +2,13 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis nach dem Foto (D3, D4, D6). Auf dem ersten Bild stehen Foto, Preis, Skala und der Regler „Zustand“.
-/// Darunter höchstens drei aufklappbare Zeilen und ein Hinweis; alles Weitere liegt in der ganzen Einschätzung (Menü oben rechts).
+/// Ergebnis nach dem Foto: große Spanne, was es ist, das Stück auf seinem Brett im Vergleich mit den anderen Zuständen, darunter wenige
+/// Zeilen. Am Stand steht statt der Spanne das Urteil zum verlangten Preis. Alles Weitere liegt in der ganzen Einschätzung (Menü).
 struct FindResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     let image: UIImage
     let analysis: AntiqueAnalysis
@@ -29,7 +30,7 @@ struct FindResultView: View {
     @State private var showCatalog = false
     @State private var page: WebPage?
     @State private var limitMessage: String?
-    /// Raste des Reglers „Zustand“; Start ist der Zustand vom Foto.
+    /// Gewählter Zustand; Start ist der vom Foto.
     @State private var stage: String
 
     init(image: UIImage, analysis: AntiqueAnalysis, isDemo: Bool, askingPrice: Double, markLookup: Bool = false,
@@ -41,7 +42,7 @@ struct FindResultView: View {
         self.markLookup = markLookup
         self.onRetake = onRetake
         self.onDone = onDone
-        // Nur für automatische Bildschirmfotos: `-shotCondition damaged` zeigt den Regler auf einer anderen Raste.
+        // Nur für automatische Bildschirmfotos: `-shotCondition damaged` wählt einen anderen Zustand.
         let shot = UserDefaults.standard.string(forKey: "shotCondition") ?? ""
         _stage = State(initialValue: Valuation.stages.contains(shot) ? shot : Valuation.conditionStage(analysis.condition))
     }
@@ -55,16 +56,13 @@ struct FindResultView: View {
             Group {
                 if analysis.isShowable { content } else { notRecognised }
             }
-            .background(Inv.paper.ignoresSafeArea())
-            .solidHeader()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { onDone(savedFind == nil ? nil : (isFlea ? "flea" : "collection")) }
-                }
-                if analysis.isShowable {
-                    ToolbarItem(placement: .primaryAction) { menu }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Kopfzeile(onClose: { onDone(savedFind == nil ? nil : (isFlea ? "flea" : "collection")) }) {
+                    if analysis.isShowable { menu }
                 }
             }
+            .background(Inv.paper.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showRefine) {
                 if let savedFind {
                     RefineSheet(find: savedFind) {
@@ -110,7 +108,7 @@ struct FindResultView: View {
                 Button(T("sold.button")) { page = WebPage(url: url) }
             }
         } label: {
-            Image(systemName: "ellipsis.circle")
+            Kopfkreis(symbol: "ellipsis")
         }
         .accessibilityLabel(T("detail.more"))
     }
@@ -120,128 +118,138 @@ struct FindResultView: View {
         if let message = FairUse.blockedMessage(core) { limitMessage = message } else { onRetake() }
     }
 
+    private var gross: Bool { typeSize.isAccessibilitySize }
+
     private var notRecognised: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            StueckFoto(image: image, height: 280)
-            Text(T("result.none.title")).font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(analysis.note.isEmpty ? T("result.none.body") : analysis.note)
-                .font(InvFont.text(17)).foregroundStyle(Inv.blue).fixedSize(horizontal: false, vertical: true)
-            Text(T("result.none.free")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
-            Spacer(minLength: 0)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                StueckAufBrett(foto: StueckFoto(image: image), art: nil, hoehe: 260)
+                Text(T("result.none.title")).font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
+                    .accessibilityAddTraits(.isHeader).padding(.top, 8)
+                Text(analysis.note.isEmpty ? T("result.none.body") : analysis.note).font(InvFont.text(17)).foregroundStyle(Inv.blue)
+                Text(T("result.none.free")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                if gross { Button(T("result.none.retake"), action: retake).buttonStyle(.haupt).padding(.top, 12) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Inv.edge)
+            .padding(.bottom, 24)
         }
-        .padding(.horizontal, Inv.edge)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .safeAreaInset(edge: .bottom) {
-            KnopfLeiste { Button(T("result.none.retake"), action: retake).buttonStyle(.primary) }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !gross { KnopfLeiste(linie: false) { Button(T("result.none.retake"), action: retake).buttonStyle(.haupt) } }
         }
     }
 
     private var content: some View {
-        GeometryReader { geo in
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        // Foto, Preis, Skala und Regler passen zusammen auf das erste Bild.
-                        StueckFoto(image: image, height: isFlea ? 220 : min(340, max(220, geo.size.height - 322)),
-                                   spots: analysis.visibleSpots, showsSpots: stage == "damaged" && !isFlea)
-                        if isFlea { fleaBlock } else if undetermined { openBlock } else { valueBlock }
-                        rows.id("rows")
-                        Text(T("result.hint.short")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if isDemo {
-                            Text(CoreText.current("demo.pill")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
-                        }
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if isFlea { fleaBlock } else if undetermined { openBlock } else {
+                        Wertblock(analysis: analysis, foto: StueckFoto(image: image, spots: analysis.visibleSpots, showsSpots: stage == "damaged"),
+                                  titel: analysis.object.title, stage: $stage, waechst: true)
                     }
-                    .padding(.horizontal, Inv.edge)
-                    .padding(.bottom, 24)
+                    if gross { VStack(spacing: 12) { actions }.padding(.top, 24) }
+                    rows.padding(.top, 20).id("rows")
+                    if isDemo {
+                        Text(CoreText.current("demo.pill")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                            .padding(.top, 16)
+                    }
                 }
-                .onAppear {
-                    // Nur für automatische Bildschirmfotos: `-shotScroll rows` zeigt den unteren Teil des Ergebnisses.
-                    if UserDefaults.standard.string(forKey: "shotScroll") == "rows" {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { proxy.scrollTo("rows", anchor: .top) }
-                    }
+                .padding(.horizontal, Inv.edge)
+                .padding(.bottom, 24)
+            }
+            .onAppear {
+                // Nur für automatische Bildschirmfotos: `-shotScroll rows` zeigt den unteren Teil des Ergebnisses.
+                if UserDefaults.standard.string(forKey: "shotScroll") == "rows" {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { proxy.scrollTo("rows", anchor: .top) }
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) { KnopfLeiste { actions } }
+        .safeAreaInset(edge: .bottom, spacing: 0) { if !gross { KnopfLeiste(linie: false) { actions } } }
     }
 
-    // MARK: Wert mit Regler (D3)
-
-    private var valueBlock: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(analysis.object.title).font(InvFont.head(20, relativeTo: .title3)).foregroundStyle(Inv.ink)
-                .lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            WertVitrine(analysis: analysis, stage: $stage)
-            StatusPunkt(text: T("flea.repro.\(risk)"), color: riskColor).padding(.top, 2)
-        }
-    }
-
-    /// Nicht sicher bestimmt: keine Zahl, erst ein weiteres Foto. Bei „Marke zeigen“ steht hier die erkannte Marke.
+    /// Nicht sicher bestimmt: keine Zahl und kein Brett, erst ein weiteres Foto. Bei „Marke“ steht hier die erkannte Marke.
     private var openBlock: some View {
         VStack(alignment: .leading, spacing: 10) {
+            StueckAufBrett(foto: StueckFoto(image: image), art: nil, hoehe: 240).padding(.bottom, 8)
             if let mark = analysis.marks.first, analysis.isMarkOnly || markLookup {
-                Text(mark.name).font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
-                    .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-                Text(mark.meaning).font(InvFont.text(17)).foregroundStyle(Inv.ink).fixedSize(horizontal: false, vertical: true)
+                Text(mark.name).font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink).accessibilityAddTraits(.isHeader)
+                Text(mark.meaning).font(InvFont.text(17)).foregroundStyle(Inv.ink)
                 StatusPunkt(text: T("mark.result.note"), color: Inv.warn)
                 Text(T("mark.novalue")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
-                    .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text(T("result.undetermined")).font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
-                    .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                Text(T("result.undetermined")).font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink).accessibilityAddTraits(.isHeader)
                 Text(analysis.object.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
-                    .fixedSize(horizontal: false, vertical: true)
                 Text(T("result.undetermined.d")).font(InvFont.text(17)).foregroundStyle(Inv.blue)
-                    .fixedSize(horizontal: false, vertical: true)
             }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Preis am Stand
+
+    /// Was jetzt am Stand zu prüfen ist; bei zu hohem Preis nichts mehr.
+    private var pruefung: CheckItem? { priceCall == .leave ? nil : analysis.checklist.first { $0.status != "found" } }
+
+    private var fleaBlock: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            FleaVerdict(analysis: analysis, asking: askingPrice, call: priceCall).padding(.top, 6)
+            Group {
+                if undetermined {
+                    StueckAufBrett(foto: StueckFoto(image: image), art: nil, hoehe: 200)
+                } else {
+                    Standvergleich(foto: StueckFoto(image: image), wert: analysis.value, verlangt: askingPrice, unklar: Valuation.isValueUnclear(analysis))
+                }
+            }
+            .padding(.top, 20)
+            VStack(alignment: .leading, spacing: 3) {
+                if let pruefung {
+                    Text(pruefung.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
+                }
+                Text(fleaText).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 20)
         }
     }
 
-    // MARK: Flohmarkt (D6)
-
-    private var fleaBlock: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            FleaVerdict(analysis: analysis, asking: askingPrice, call: priceCall)
-            if !undetermined {
-                WertVitrine(analysis: analysis, stage: $stage, asking: askingPrice, showsPrice: false, showsControl: false)
-            }
-            if priceCall != .leave, let check = analysis.checklist.first(where: { $0.status != "found" }) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Button(check.title, action: retake).buttonStyle(.primary)
-                    Text(T("flea.task.hint")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
+    /// Warum prüfen, was bieten; und dass ein neues Foto als Einschätzung zählt.
+    private var fleaText: String {
+        var parts: [String] = []
+        if let pruefung { parts.append(Valuation.sentences(pruefung.why, 1)) }
+        if priceCall != .unclear {
+            let offer = Valuation.offer(asking: askingPrice, value: analysis.value)
+            parts.append(T("flea.offer", Money.format(offer, currency: analysis.value.normalized.currency)) + ".")
         }
+        if pruefung != nil { parts.append(T("flea.task.hint")) }
+        return parts.filter { !$0.isEmpty }.joined(separator: " ")
     }
 
     private var risk: String { ["low", "medium", "high"].contains(analysis.reproductionRisk) ? analysis.reproductionRisk : "medium" }
     private var riskColor: Color { risk == "low" ? Inv.good : risk == "high" ? Inv.bad : Inv.warn }
 
-    // MARK: Drei Zeilen (D4)
+    // MARK: Zeilen
 
     private var rows: some View {
         VStack(spacing: 0) {
             Rectangle().fill(Inv.line).frame(height: 1)
+            InvAbschnitt(title: T("flea.repro.\(risk)"), dot: riskColor) {
+                CatalogHeading(T("short.missing"))
+                line(Valuation.missingText(analysis))
+                InvLink(title: T("refine.card.title")) { keep(); showRefine = true }
+                InvLink(title: T("result.none.retake"), action: retake)
+                line(T("flea.task.hint"), secondary: true)
+            }
+            if !undetermined, let url = SoldItems.url(for: analysis) {
+                Button { page = WebPage(url: url) } label: { InvZeile(title: T("sold.button")) }.buttonStyle(.plain)
+            }
             InvAbschnitt(title: T("short.why"), startsOpen: ScreenshotSupport.opensRows) {
                 line(Valuation.whyText(analysis))
                 if let extra = facts { line(extra, secondary: true) }
                 InvLink(title: T("detail.catalog")) { showCatalog = true }
             }
-            InvAbschnitt(title: T("short.missing")) {
-                line(Valuation.missingText(analysis))
-                InvLink(title: T("refine.card.title")) { keep(); showRefine = true }
-            }
             if !undetermined {
-                InvAbschnitt(title: T("short.sell")) {
-                    line(Valuation.sellText(analysis))
-                    if let url = SoldItems.url(for: analysis) {
-                        InvLink(title: T("sold.button")) { page = WebPage(url: url) }
-                    }
-                }
+                InvAbschnitt(title: T("short.sell")) { line(Valuation.sellText(analysis)) }
             }
         }
     }
@@ -262,19 +270,22 @@ struct FindResultView: View {
     @ViewBuilder
     private var actions: some View {
         if isFlea {
+            if pruefung != nil {
+                Button(action: retake) { Label(T("flea.retake"), systemImage: "camera") }.buttonStyle(.haupt)
+            }
             KnopfPaar {
-                Button(T("flea.skip.short")) { saveFlea(bought: false) }.buttonStyle(.secondary)
+                Button(T("flea.skip.short")) { saveFlea(bought: false) }.buttonStyle(.leise)
                 Button(T("flea.bought")) {
                     paidText = Money.plain(askingPrice)
                     showBuyPrice = true
                 }
-                .buttonStyle(.secondary)
+                .buttonStyle(.leise)
             }
         } else if undetermined {
-            Button(T("result.undetermined.retake"), action: retake).buttonStyle(.primary)
-            Button(savedFind == nil ? T("result.save") : T("result.open")) { saveToCollection() }.buttonStyle(.secondary)
+            Button(T("result.undetermined.retake"), action: retake).buttonStyle(.haupt)
+            Button(savedFind == nil ? T("result.save") : T("result.open")) { saveToCollection() }.buttonStyle(.leise)
         } else {
-            Button(savedFind == nil ? T("result.save") : T("result.open")) { saveToCollection() }.buttonStyle(.primary)
+            Button(savedFind == nil ? T("result.save") : T("result.open")) { saveToCollection() }.buttonStyle(.haupt)
         }
     }
 
@@ -319,6 +330,68 @@ struct FindResultView: View {
         }
         evaluate()
         onDone("flea")
+    }
+}
+
+/// Wert eines Fundstücks: große Spanne, Name, Zeit und Herkunft der Zahl, darunter der Vergleich der Zustände. Gleich im Ergebnis und im Stück.
+struct Wertblock: View {
+    let analysis: AntiqueAnalysis
+    let foto: StueckFoto
+    let titel: String
+    /// Gewählter Zustand: `damaged`, `used` oder `very_good`.
+    @Binding var stage: String
+    var waechst = false
+
+    private var eigene: String { Valuation.conditionStage(analysis.condition) }
+    private var unklar: Bool { Valuation.isValueUnclear(analysis) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            WertZahl(estimate: Valuation.range(for: analysis, stage: stage), size: 60, color: unklar ? Inv.blue : Inv.ink)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).accessibilityAddTraits(.isHeader)
+                if unklar { StatusPunkt(text: T("row.unclear"), color: Inv.warn) }
+                Text(zeile).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                Text(T("result.hint.short")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 4)
+            Brettvergleich(foto: foto, stufen: Valuation.stufen(analysis), eigene: eigene,
+                           skala: Preisskala(ende: Valuation.scaleMax(for: analysis)), auswahl: $stage, unklar: unklar, waechst: waechst)
+                .padding(.top, 14)
+        }
+    }
+
+    /// Gilt der große Preis nicht für das Foto, steht dabei, für welchen Zustand er gilt.
+    private var zeile: String {
+        if stage != eigene { return T("vitrine.if", Valuation.stufentitel(stage, analysis.condition)) }
+        return analysis.period.label.isEmpty ? T("era.unknown") : T("inv.result.period", analysis.period.label)
+    }
+}
+
+/// Kopf eines Stücks, dessen Wert nicht geschätzt oder noch offen ist: Betrag auf schwarzem Sockel (Gutachten, selbst nachgesehen,
+/// verkauft); ohne Betrag steht das Stück frei und der Grund an der Stelle der Zahl.
+struct Festwert: View {
+    let titel: String
+    let wert: Stueckwert
+    let foto: StueckFoto
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let spanne = wert.spanne {
+                WertZahl(estimate: spanne, size: 60)
+            } else {
+                Text(wert.hinweis).font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(titel).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).accessibilityAddTraits(.isHeader)
+                if wert.betrag { Text(wert.hinweis).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 4)
+            StueckAufBrett(foto: foto, art: wert.art, hoehe: 200, tiefe: 40, kante: 13).padding(.top, 20)
+        }
     }
 }
 
