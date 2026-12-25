@@ -60,6 +60,32 @@ enum Z2ItemAmounts {
         return nil
     }
 
+    /// GP-0376: Reihenfolge auf der Seite „Stimmen die Mengen?“: meiste Kalorien zuerst, sonst wie erkannt. Nach der
+    /// Schätzung, nicht nach Änderungen, damit beim Einstellen keine Zeile springt.
+    static func order(_ items: [MealItem]) -> [Int] {
+        items.indices.sorted { a, b in items[a].kcal == items[b].kcal ? a < b : items[a].kcal > items[b].kcal }
+    }
+
+    /// Wert am Lineal nach dem Ziehen: nach links ziehen heißt mehr. Rastet auf 5 g, bleibt zwischen 5 und 5000 g.
+    static func ruled(from start: Double, shift: Double, stepWidth: Double) -> Double {
+        guard stepWidth > 0, start.isFinite, shift.isFinite else { return start }
+        let raw: Double = start - shift / stepWidth * roundingStep
+        return min(max((raw / roundingStep).rounded() * roundingStep, minGrams), maxGrams)
+    }
+
+    /// Eine Raste weiter; von einem krummen Wert zur nächsten Raste in dieser Richtung (122 → 125 oder 120).
+    static func stepped(_ grams: Double, up: Bool) -> Double {
+        let steps: Double = grams / roundingStep
+        let next: Double = up ? steps.rounded(.down) + 1 : steps.rounded(.up) - 1
+        return min(max(next * roundingStep, minGrams), maxGrams)
+    }
+
+    /// Eintrag für `gramEdits` aus der gezeigten Menge (Portion mal Anteil); nil, wenn es die geschätzte Menge ist.
+    static func edit(shown: Double, original: Double, amount: Double) -> Double? {
+        guard let base = ItemGrams.baseGrams(shown: shown, amount: amount), abs(base - original) >= 0.5 else { return nil }
+        return base
+    }
+
     /// Summe über die nicht abgewählten Bestandteile, für die gezeigte Menge (Portion mal gegessener Anteil).
     struct Sum: Equatable {
         var grams: Double

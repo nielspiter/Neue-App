@@ -905,64 +905,76 @@ teller-24-mahlzeiten-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceS
 teller-25-bezahlseite-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES
 light
 
-# GP-0375 (25.12.): Meisterentwurf „Kalorama“, Namen wie die Bilder 01 bis 08b in `meister/bilder`; 09 bis 51 dazu (übrige
-# Seiten, dunkel, größte Schrift, Französisch, Polnisch). `-shotPlateDay first|beforeLunch|day|planned|inside|over` ersetzt den
+# GP-0376 (25.12.): Neubau „Kalorama“, Namen 01 bis 09d wie die Bilder in `neun/bilder`, 10 bis 61 dazu (übrige Seiten,
+# dunkel, größte Schrift, Französisch, Polnisch). `-shotPlateDay first|beforeLunch|day|planned|inside|over` ersetzt den
 # Beispielbestand bei jedem Start ganz. Leere Zustände zuerst.
 light
-09-erster-tag -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first
+10-erster-tag -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first
+11-vor-dem-ersten-foto -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotConsent YES
+12-vor-dem-ersten-foto-ganz-genau -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotConsent YES -shotConsentDetails YES -shotConsentScroll middle
+13-vor-dem-ersten-foto-ende -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotConsent YES -shotConsentDetails YES -shotConsentScroll end
 01-einstieg -shotStage 0 -shotWelcome YES -newSurface YES -surfaceStage2 YES
-08-vor-dem-ersten-foto -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotConsent YES
-08b-vor-dem-ersten-foto-ganz-genau -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotConsent YES -shotConsentDetails YES -shotConsentScroll middle
-08c-vor-dem-ersten-foto-ende -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotConsent YES -shotConsentDetails YES -shotConsentScroll end
-06-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first -showPaywall YES
 02-heute -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned
 03-kamera -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotCameraPreview YES
 04-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES
-05-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress
-10-heute-liste -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned -scrollTo eaten
-11-im-zielbereich -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay inside
-12-ueber-dem-zielbereich -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay over
-13-ergebnis-zutaten -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotScrollTo items
-14-eintragen-ohne-premium -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotEntryChoice YES -shotFree YES
-15-kalender-monat -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotCalendarZoom month
-16-kalender-jahr -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotCalendarZoom year
-17-mahlzeiten -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab meals
-18-fortschritt-monat -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress -scrollTo month
-19-fortschritt-messwerte -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress -scrollTo strips
-20-profil -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab profile
+05-zutaten -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotScrollTo items
+06-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress
+06b-fortschritt-weiter -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress -scrollTo month
+07-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first -showPaywall YES
 dark
-21-heute-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned
-22-kamera-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotCameraPreview YES
-23-ergebnis-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES
-24-fortschritt-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress
-25-bezahlseite-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first -showPaywall YES
-26-vor-dem-ersten-foto-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotConsent YES
+08-heute-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned
 light
-07-heute-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-07b-groesste-schrift-ohne-foto-geplant -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned -scrollTo planned -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-07c-groesste-schrift-woche -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned -scrollTo week -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-27-einstieg-groesste-schrift -shotStage 0 -shotWelcome YES -newSurface YES -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-28-vor-dem-ersten-foto-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-29-vor-dem-ersten-foto-groesste-schrift-ende -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotConsent YES -shotConsentScroll end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-kamera-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-31-ergebnis-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-32-ergebnis-groesste-schrift-ende -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotScrollTo end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-33-fortschritt-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-34-mahlzeiten-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab meals -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-35-profil-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-36-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-37-bezahlseite-groesste-schrift-ende -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first -showPaywall YES -shotPaywallScroll end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-38-fr-einstieg -shotStage 0 -shotWelcome YES -newSurface YES -surfaceStage2 YES -AppleLanguages (fr) -AppleLocale fr_FR
-39-fr-heute -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned -AppleLanguages (fr) -AppleLocale fr_FR
-40-fr-kamera -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotCameraPreview YES -AppleLanguages (fr) -AppleLocale fr_FR
-41-fr-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -AppleLanguages (fr) -AppleLocale fr_FR
-42-fr-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress -AppleLanguages (fr) -AppleLocale fr_FR
-43-fr-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
-44-fr-vor-dem-ersten-foto -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotConsent YES -AppleLanguages (fr) -AppleLocale fr_FR
-45-pl-einstieg -shotStage 0 -shotWelcome YES -newSurface YES -surfaceStage2 YES -AppleLanguages (pl) -AppleLocale pl_PL
-46-pl-heute -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned -AppleLanguages (pl) -AppleLocale pl_PL
-47-pl-kamera -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotCameraPreview YES -AppleLanguages (pl) -AppleLocale pl_PL
-48-pl-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -AppleLanguages (pl) -AppleLocale pl_PL
-49-pl-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress -AppleLanguages (pl) -AppleLocale pl_PL
-50-pl-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
-51-pl-vor-dem-ersten-foto -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotConsent YES -AppleLanguages (pl) -AppleLocale pl_PL
+09-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+09b-groesste-schrift-weiter -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned -scrollTo eaten -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+09c-groesste-schrift-woche -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned -scrollTo week -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+09d-groesste-schrift-naehrwerte -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned -scrollTo intake -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+14-heute-liste -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned -scrollTo eaten
+15-im-zielbereich -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay inside
+16-ueber-dem-zielbereich -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay over
+17-eintragen-ohne-premium -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotEntryChoice YES -shotFree YES
+18-kalender-monat -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotCalendarZoom month
+19-kalender-jahr -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -shotCalendarZoom year
+20-mahlzeiten -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab meals
+21-fortschritt-schnitt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress -scrollTo strips
+22-profil -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab profile
+dark
+23-kamera-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotCameraPreview YES
+24-ergebnis-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES
+25-zutaten-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotScrollTo items
+26-fortschritt-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress
+27-fortschritt-weiter-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress -scrollTo month
+28-bezahlseite-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first -showPaywall YES
+29-vor-dem-ersten-foto-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotConsent YES
+light
+30-groesste-schrift-geplant -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned -scrollTo planned -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+31-einstieg-groesste-schrift -shotStage 0 -shotWelcome YES -newSurface YES -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+32-vor-dem-ersten-foto-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+33-vor-dem-ersten-foto-groesste-schrift-ende -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotConsent YES -shotConsentScroll end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+34-kamera-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+35-ergebnis-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+36-zutaten-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotScrollTo items -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+37-ergebnis-groesste-schrift-ende -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotScrollTo end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+38-fortschritt-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+39-fortschritt-groesste-schrift-weiter -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress -scrollTo month -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+40-mahlzeiten-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab meals -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+41-profil-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+42-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+43-bezahlseite-groesste-schrift-ende -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first -showPaywall YES -shotPaywallScroll end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+44-fr-einstieg -shotStage 0 -shotWelcome YES -newSurface YES -surfaceStage2 YES -AppleLanguages (fr) -AppleLocale fr_FR
+45-fr-heute -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned -AppleLanguages (fr) -AppleLocale fr_FR
+46-fr-kamera -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotCameraPreview YES -AppleLanguages (fr) -AppleLocale fr_FR
+47-fr-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -AppleLanguages (fr) -AppleLocale fr_FR
+48-fr-zutaten -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotScrollTo items -AppleLanguages (fr) -AppleLocale fr_FR
+49-fr-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress -AppleLanguages (fr) -AppleLocale fr_FR
+50-fr-fortschritt-weiter -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress -scrollTo month -AppleLanguages (fr) -AppleLocale fr_FR
+51-fr-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
+52-fr-vor-dem-ersten-foto -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotConsent YES -AppleLanguages (fr) -AppleLocale fr_FR
+53-pl-einstieg -shotStage 0 -shotWelcome YES -newSurface YES -surfaceStage2 YES -AppleLanguages (pl) -AppleLocale pl_PL
+54-pl-heute -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay planned -AppleLanguages (pl) -AppleLocale pl_PL
+55-pl-kamera -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotCameraPreview YES -AppleLanguages (pl) -AppleLocale pl_PL
+56-pl-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -AppleLanguages (pl) -AppleLocale pl_PL
+57-pl-zutaten -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotScrollTo items -AppleLanguages (pl) -AppleLocale pl_PL
+58-pl-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress -AppleLanguages (pl) -AppleLocale pl_PL
+59-pl-fortschritt-weiter -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay day -startTab progress -scrollTo month -AppleLanguages (pl) -AppleLocale pl_PL
+60-pl-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay first -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
+61-pl-vor-dem-ersten-foto -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlateDay beforeLunch -shotScan YES -shotConsent YES -AppleLanguages (pl) -AppleLocale pl_PL

@@ -94,7 +94,7 @@ final class Z2Gp0373TellerTests: XCTestCase {
         let content = Recipe.paywall()
         XCTAssertTrue(content.calmBrief)
         XCTAssertTrue(content.calmTiles)
-        XCTAssertEqual(content.subheadline, T("gp375.pay.sub", PremiumGate.trialDailyCap, PremiumGate.dailyCap))
+        XCTAssertEqual(content.subheadline, T("gp376.pay.sub"))
         let shown = content.benefits.prefix(3).map(\.text)
         XCTAssertEqual(shown, [T("pay5.b.estimates", PremiumGate.trialDailyCap, PremiumGate.dailyCap), T("pay5.b.menu"),
                                T("pay5.b.weekplan")])

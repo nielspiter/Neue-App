@@ -58,9 +58,13 @@ struct MealResultView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var bigKcal: CGFloat = 64
     /// Das Foto ist hochgerollt: die runden Knöpfe bekommen einen deckenden Grund.
     @State private var photoGone = false
-    /// Zählt jedes „Ändern“ an der Zeile mit den erkannten Zutaten und rollt zu ihrer Karte.
-    @State private var itemsFocus = 0
-    static let photoHeight: CGFloat = 276
+    /// GP-0376: „Ändern“ an den Zutaten öffnet die Seite „Stimmen die Mengen?“ (`Z2ItemsPage`).
+    @State private var showsItems = false
+    /// Auf jener Seite „Zutat ergänzen“ gewählt: das Blatt öffnet sich, sobald sie zu ist.
+    @State private var addsAfterItems = false
+    /// GP-0376: Auswahl der gegessenen Menge unter „Alles gegessen“ aufgeklappt.
+    @State private var showsEaten = false
+    static let photoHeight: CGFloat = 270
     /// Der Tagesteller ragt rechts so weit über die Oberkante des Blatts.
     static let plateSide: CGFloat = 164
     static let plateLift: CGFloat = 70
@@ -205,6 +209,21 @@ struct MealResultView: View {
                 scan.reanalyze(changes)
             }
         }
+        .fullScreenCover(isPresented: $showsItems, onDismiss: {
+            guard addsAfterItems else { return }
+            addsAfterItems = false
+            showCorrection = true
+        }) {
+            Z2ItemsPage(image: image, items: analysis.items, amount: amount, showsNumbers: showsNumbers,
+                        edits: gramEdits, excluded: excluded,
+                        onAdd: scan.canReanalyze ? { addsAfterItems = true; showsItems = false } : nil,
+                        onApply: { edits, out in
+                            withAnimation(.snappy) {
+                                gramEdits = edits
+                                excluded = out
+                            }
+                        })
+        }
         .sheet(item: $adjustSum) { target in
             DaySummarySheet(day: target.day)
         }
@@ -250,15 +269,17 @@ struct MealResultView: View {
         if usesSheet, !typeSize.isAccessibilitySize { floatingBar }
         }
         .safeAreaInset(edge: .bottom) { actions }
-        .onChange(of: itemsFocus) { _, _ in
-            withAnimation(.snappy) { proxy.scrollTo(Z2ResultScrollShot.itemsID, anchor: .center) }
-        }
         .onChange(of: portionFocus) { _, _ in
             withAnimation(.snappy) { proxy.scrollTo("portion", anchor: .center) }
         }
         // GP-0209: nur im Fotolauf (`-shotScrollTo`), damit Belegfoto 3 das ganze Ergebnis bis zum Ende zeigt.
         .onAppear {
             guard let target = Z2ResultScrollShot.target() else { return }
+            // Die Zutaten haben ihre eigene Seite.
+            if usesSheet, target == Z2ResultScrollShot.itemsID {
+                showsItems = true
+                return
+            }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo(target, anchor: .top) }
         }
         }
@@ -330,7 +351,7 @@ struct MealResultView: View {
 
     private var sheetBody: some View {
         let hasPlate: Bool = sheetPlateDay != nil
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: 24) {
             VStack(alignment: .leading, spacing: 6) {
                 TextField(T("result.name"), text: $name, axis: .vertical)
                     .font(.title2.weight(.semibold))
@@ -340,14 +361,20 @@ struct MealResultView: View {
                     .padding(.trailing, hasPlate ? Self.plateSide + 12 : 0)
                     .frame(minHeight: hasPlate ? Self.plateSide - Self.plateLift - 24 : 0, alignment: .topLeading)
                 sheetFigure
-                foundLine
+                BookingDayOffer()
             }
-            BookingDayOffer()
             // Die eine Frage bleibt nach der Antwort an ihrer Stelle, damit unter dem Finger nichts springt.
             if question != .none { questionCard }
-            if analysis.isFood { eatenRow }
-            // Der Regler erst nach „Andere“.
-            if eaten == .custom { portionCard.id("portion") }
+            VStack(alignment: .leading, spacing: 0) {
+                if analysis.isFood {
+                    // Eine kleine Schätzung bekommt die Mengenfrage sofort offen, mit „Kleiner Teller“.
+                    if isSmallEstimate { eatenRow.padding(.bottom, 12) } else { eatenLine }
+                    // Der Regler erst nach „Andere“.
+                    if eaten == .custom { portionCard.padding(.bottom, 12).id("portion") }
+                }
+                foundLine
+                rowDivider
+            }
             // Sonst steht die Folge fest über dem Knopf (`actions`); in den größten Schriften rollt sie hier mit.
             if typeSize.isAccessibilitySize, let after = afterLine {
                 Text(after)
@@ -355,12 +382,14 @@ struct MealResultView: View {
                     .foregroundColor(SurfaceStyle.current.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if showsNumbers { macroChips }
-            VStack(alignment: .leading, spacing: 8) {
-                explanationButton
-                if showsExplanation { explanation }
+            VStack(alignment: .leading, spacing: 14) {
+                if showsNumbers { macroChips }
+                VStack(alignment: .leading, spacing: 8) {
+                    explanationButton
+                    if showsExplanation { explanation }
+                }
+                resultDetails
             }
-            resultDetails
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -383,24 +412,8 @@ struct MealResultView: View {
     @ViewBuilder private var sheetFigure: some View {
         if showsNumbers {
             VStack(alignment: .leading, spacing: 4) {
-                if eaten != .all {
-                    Text(ResultWording.prefix(eaten: eaten, portion: portion) + ":")
-                        .font(.subheadline)
-                        .foregroundColor(hintColor)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        figureText.fixedSize()
-                        Spacer(minLength: 0)
-                        proteinFigure.fixedSize()
-                    }
-                    VStack(alignment: .leading, spacing: 0) {
-                        figureText.lineLimit(1).minimumScaleFactor(0.45)
-                        proteinFigure
-                    }
-                }
-                .contentTransition(.numericText())
+                figureText.lineLimit(1).minimumScaleFactor(0.45)
+                    .contentTransition(.numericText())
                 if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()),
                    let shortLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: true, showsOrigin: false) {
                     // Die Herkunft steht dabei, wenn sie in die Zeile passt; das Foto darüber sagt sie ohnehin.
@@ -416,6 +429,12 @@ struct MealResultView: View {
                         .font(.footnote.weight(.semibold))
                         .foregroundColor(hintColor)
                 }
+                Text(resultProteinText)
+                    .font(.title3.weight(.semibold))
+                    .foregroundColor(SurfaceStyle.current.primaryText.color)
+                    .contentTransition(.numericText())
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .ignore)
@@ -424,15 +443,6 @@ struct MealResultView: View {
             .accessibilityHint(resultHint)
             if smallShown && eaten != .custom { amountYourselfButton }
         }
-    }
-
-    /// „ca. 38 g Eiweiß“ rechts neben den Kalorien.
-    private var proteinFigure: Text {
-        let parts = Z2FigureParts.split(resultProteinText)
-        let style: SurfaceStyle = SurfaceStyle.current
-        return Text(verbatim: parts.lead).font(.body).foregroundColor(style.secondaryText.color)
-            + Text(verbatim: parts.number).font(.title.weight(.medium)).foregroundColor(style.primaryText.color)
-            + Text(verbatim: "\u{00A0}" + parts.unit).font(.body).foregroundColor(style.secondaryText.color)
     }
 
     /// „ca. 620 kcal“ in einer Zeile: die Zahl groß, das „ca.“ und die Einheit klein, nie allein umgebrochen.
@@ -453,35 +463,68 @@ struct MealResultView: View {
         return T("gp375.found.more", names.prefix(first).joined(separator: ", "), names.count - first)
     }
 
-    /// Was auf dem Foto erkannt wurde, mit dem Weg zum Berichtigen gleich daneben.
-    @ViewBuilder private var foundLine: some View {
-        let all: [String] = includedItems.map(\.name)
-        let names: String = Self.found(all)
-        if !names.isEmpty {
-            Button {
-                Haptics.tick()
-                itemsFocus += 1
-            } label: {
-                Z2TwoPart(alignment: .firstTextBaseline, minGap: 12) {
-                    // Lieber eine Zutat weniger nennen als ein einzelnes „mehr“ in die nächste Zeile brechen.
-                    ViewThatFits(in: .horizontal) {
-                        Text(names).lineLimit(1)
-                        Text(Self.found(all, first: 2)).lineLimit(1)
-                        Text(names).fixedSize(horizontal: false, vertical: true)
-                    }
+    private var rowDivider: some View {
+        Rectangle().fill(SurfaceStyle.current.cardBorder.color).frame(height: 1)
+    }
+
+    /// Zwei gleiche Zeilen unter der Frage: links der Stand, rechts „Ändern“.
+    private func changeRow<Words: View>(isOpen: Bool = false, action: @escaping () -> Void,
+                                        @ViewBuilder label: () -> Words) -> some View {
+        let words: Words = label()
+        return Button {
+            Haptics.tick()
+            action()
+        } label: {
+            Z2TwoPart(alignment: .firstTextBaseline, minGap: 12) {
+                words
                     .foregroundColor(SurfaceStyle.current.primaryText.color)
                     .multilineTextAlignment(.leading)
-                } trailing: {
-                    Text(T("gp374.result.change"))
-                        .fontWeight(.semibold)
-                        .foregroundColor(SurfaceStyle.current.kcalAccent.color)
-                        .fixedSize()
-                }
-                .font(.body)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
+            } trailing: {
+                Text(T("gp374.result.change"))
+                    .fontWeight(.semibold)
+                    .foregroundColor(SurfaceStyle.current.kcalAccent.color)
+                    .fixedSize()
             }
-            .buttonStyle(.plain)
+            .font(.body)
+            .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOpen ? .isSelected : [])
+        .overlay(alignment: .top) { rowDivider }
+    }
+
+    /// „Alles gegessen“; „Ändern“ klappt Alles, Drei Viertel, Hälfte und Andere darunter auf.
+    @ViewBuilder private var eatenLine: some View {
+        changeRow(isOpen: showsEaten, action: { withAnimation(.snappy) { showsEaten.toggle() } }) {
+            Text(Self.eatenText(eaten)).fixedSize(horizontal: false, vertical: true)
+        }
+        if showsEaten {
+            eatenChips.padding(.bottom, 14)
+        }
+    }
+
+    static func eatenText(_ share: EatenShare) -> String {
+        switch share {
+        case .all: return T("gp376.eaten.all")
+        case .threeQuarters: return T("gp376.eaten.threeQuarters")
+        case .half: return T("gp376.eaten.half")
+        case .custom: return T("gp376.eaten.custom")
+        }
+    }
+
+    /// Was auf dem Foto erkannt wurde, die Zutaten mit den meisten Kalorien zuerst; „Ändern“ öffnet ihre Seite.
+    @ViewBuilder private var foundLine: some View {
+        let all: [String] = Z2ItemAmounts.order(analysis.items).filter { !excluded.contains($0) }.map { analysis.items[$0].name }
+        if !analysis.items.isEmpty {
+            changeRow(action: { showsItems = true }) {
+                // Lieber eine Zutat weniger nennen als ein einzelnes „mehr“ in die nächste Zeile brechen.
+                ViewThatFits(in: .horizontal) {
+                    Text(all.isEmpty ? T("gp376.items.none") : Self.found(all)).lineLimit(1)
+                    Text(all.isEmpty ? T("gp376.items.none") : Self.found(all, first: 2)).lineLimit(1)
+                    Text(all.isEmpty ? T("gp376.items.none") : Self.found(all)).fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
     }
 
@@ -515,7 +558,7 @@ struct MealResultView: View {
         return out
     }
 
-    /// „Danach noch 1.090 kcal bis zum Zielbereich“; nur mit Zahlen und Zielbereich.
+    /// „Danach fehlen noch 1.090 kcal bis zum Zielbereich.“; nur mit Zahlen und Zielbereich.
     private var afterLine: String? {
         guard showsNumbers, analysis.isFood, Z2TargetRange.isOn(),
               let target = Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first),
@@ -588,7 +631,8 @@ struct MealResultView: View {
                 // Bei Essstörung kein „iss mehr“: weder Zunehm-Tipp noch „Teller aufwerten“ (G-14).
                 if !analysis.gainTip.isEmpty && NewSurfaceWording.allowsEatMoreNudges(plan: planStore.plan, newSurface: NewSurface.isOn) { tipCard }
                 if showBoost && analysis.isFood && NewSurfaceWording.allowsEatMoreNudges(plan: planStore.plan, newSurface: NewSurface.isOn) { boostCard }
-                itemsCard.id(Z2ResultScrollShot.itemsID)
+                // Mit dem Blatt stehen die Zutaten auf ihrer eigenen Seite (`Z2ItemsPage`).
+                if !usesSheet { itemsCard.id(Z2ResultScrollShot.itemsID) }
                 // Rückmeldung (Entscheidung 2.12.2026): ein Tipp, bleibt auf dem iPhone.
                 if analysis.isFood && !scan.isDemo {
                     EstimateFeedbackRow(kcalShown: scaled.kcal, question: question.rawValue)
@@ -1039,19 +1083,14 @@ struct MealResultView: View {
         }
     }
 
-    /// „Kam noch Öl, Butter oder Soße dazu?“: das größte Loch jeder Foto-Schätzung (Messlatte B1.1). Nichts ist vorausgewählt.
+    /// „War mehr Öl drin, als man sieht?“: das größte Loch jeder Foto-Schätzung (Messlatte B1.1). Nichts ist vorausgewählt.
     private var fatCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("fat.question"))
-                    .font(.headline)
-                    .foregroundColor(SurfaceStyle.current.primaryText.color)
-                    .accessibilityAddTraits(.isHeader)
-                Text(T("gp375.fat.hint"))
-                    .font(.footnote)
-                    .foregroundColor(hintColor)
-            }
-            .fixedSize(horizontal: false, vertical: true)
+            Text(T("fat.question"))
+                .font(.headline)
+                .foregroundColor(SurfaceStyle.current.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
+                .fixedSize(horizontal: false, vertical: true)
             Z2ChoiceRow(items: fatChoices)
             // „Weiß nicht“ rechnet nichts dazu; die Spanne bleibt dann „niedrig“ (breiter).
             if questionState == .skipped, let text = ResultWording.assumption(for: question) {
@@ -1510,7 +1549,10 @@ struct MealResultView: View {
             Z2ChoiceRow.Item(id: share.rawValue, title: typeSize.isAccessibilitySize ? share.spoken : share.short, spoken: share.spoken,
                              isOn: eaten == share) {
                 Haptics.tick()
-                withAnimation(.snappy) { eaten = share }
+                withAnimation(.snappy) {
+                    eaten = share
+                    showsEaten = false
+                }
                 if share == .custom { portionFocus += 1 }
             }
         })

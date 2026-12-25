@@ -91,7 +91,7 @@ enum Z2Intake {
                                 Z2Units.energyNumber(second))
     }
 
-    /// GP-0374: der eine Satz unter der Zahl. „Mit dem geplanten Abendessen erreichst du ihn.“ nur, wenn Gegessenes und
+    /// GP-0374: der eine Satz unter der Zahl. „Dein geplantes Abendessen reicht dafür.“ nur, wenn Gegessenes und
     /// Geplantes zusammen wirklich im Zielbereich liegen; sonst stehen dort die Grenzen des Bereichs. `nil` ohne Bereich.
     enum Sentence: Equatable {
         case reached(String)
@@ -99,15 +99,26 @@ enum Z2Intake {
         case band(low: Double, high: Double)
     }
 
-    static func sentence(_ values: Values, planned: [(kcal: Double, kind: TodayTimeGroups.Kind)] = []) -> Sentence? {
+    /// `reachesProtein`: Das Geplante bringt auch das Eiweiß ans Ziel (`plannedReachesProtein`); dann sagt der Satz das mit.
+    static func sentence(_ values: Values, planned: [(kcal: Double, kind: TodayTimeGroups.Kind)] = [],
+                         reachesProtein: Bool = false) -> Sentence? {
         guard values.hasGoal, let low = values.rangeLow, let high = values.rangeHigh else { return nil }
         if values.isInRange { return .inside(low: low, high: high) }
         let more: Double = planned.reduce(0) { $0 + max($1.kcal, 0) }
         if !values.isOver, more > 0, values.eaten + more >= low, values.eaten + more <= high {
             let kinds: [TodayTimeGroups.Kind] = planned.filter { $0.kcal > 0 }.map { $0.kind }
-            return .reached(kinds.count == 1 ? plannedKey(kinds[0]) : "gp374.planned.reaches")
+            let key: String = kinds.count == 1 ? plannedKey(kinds[0]) : "gp374.planned.reaches"
+            return .reached(reachesProtein ? key + proteinSuffix : key)
         }
         return .band(low: low, high: high)
+    }
+
+    static let proteinSuffix = ".protein"
+
+    /// Nur wenn Gegessenes und Geplantes zusammen das Eiweißziel erreichen und das Gegessene allein noch nicht.
+    static func plannedReachesProtein(eaten: Double, planned: Double, goal: Double?) -> Bool {
+        guard let goal, goal > 0, planned > 0 else { return false }
+        return eaten < goal && eaten + planned >= goal
     }
 
     static func plannedKey(_ kind: TodayTimeGroups.Kind) -> String { "gp374.planned.reaches." + kind.rawValue }
@@ -116,5 +127,6 @@ enum Z2Intake {
                                  "gp355.intake.ax.noGoal", "gp370.plate.left", "gp370.plate.over",
                                  "gp370.plate.open", insideKey,
                                  overRangeKey, "gp374.plate.eaten", "gp374.plate.toRange", "gp374.intake.ax", "gp374.planned.reaches", "gp371.plate.over", "gp371.intake.ax.over"]
-        + TodayTimeGroups.Kind.allCases.map { plannedKey($0) }
+        + ["gp374.planned.reaches" + proteinSuffix]
+        + TodayTimeGroups.Kind.allCases.flatMap { [plannedKey($0), plannedKey($0) + proteinSuffix] }
 }

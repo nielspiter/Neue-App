@@ -139,7 +139,7 @@ final class PremiumGateTests: XCTestCase {
             let suggestion = language == "de" ? "Vorschlag für ein neues Tagesziel" : "suggestion for a new daily goal"
             let free = try XCTUnwrap(strings["paywall.free"], language)
             let help = try XCTUnwrap(strings["help3.subscription.body"], language)
-            let freeNote = try XCTUnwrap(strings["pay5.free.note"], language)
+            let freeNote = try XCTUnwrap(strings["gp376.pay.free"], language)
 
             for (key, text) in [("paywall.free", free), ("help3.subscription.body", help)] {
                 // Nennt den Wochen-Abgleich und macht den Vorschlag ausdrücklich zu Premium.

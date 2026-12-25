@@ -390,11 +390,11 @@ struct NewTodayView: View {
                 Z2RangeSyncNoteCard { Z2Motion.change { rangeSyncNote = false } }
             }
             Z2IntakeCard(values: Z2Intake.values(summary: summary), plate: dayPlate, range: targetRange, photos: platePhotos,
-                         planned: plannedForPlate, isFirstDay: isFirstDay,
+                         planned: plannedForPlate, reachesProtein: reachesProtein, isFirstDay: isFirstDay,
                          onOpenMeal: { id in editMeal = todayMeals.first { $0.id == id } }, onCamera: onCamera) { showsDaySheet = true }
             // GP-0374: am ersten Tag gibt es noch nichts zu vergleichen; die Richtwerte stehen in der Tagesübersicht.
-            // GP-0375: größte Schrift: zuerst Gegessenes und Geplantes, die Nährwerte danach (`largeTypeRows`).
-            if !isFirstDay, !typeSize.isAccessibilitySize { Z2MacroInfoCard(summary: summary) }
+            // GP-0376: auch in größter Schrift gleich nach dem Satz, vor der Liste.
+            if !isFirstDay { Z2MacroInfoCard(summary: summary) }
         }
         // Mit Sollbereich (Vorschau) rückt das Tagesziel wie bisher einmal in den Bereich; „Verbleibend“ rechnet danach.
         .onAppear {
@@ -402,15 +402,10 @@ struct NewTodayView: View {
         }
     }
 
-    /// GP-0375: bei Bedienungshilfen-Schriftgrößen unter Gegessenem und Geplantem: die Nährwerte untereinander und die Woche
-    /// als Zeilen mit großem Teller und Wort. Oben stehen dann gleich Zahl und Teller.
+    /// GP-0375: bei Bedienungshilfen-Schriftgrößen unter Gegessenem und Geplantem die Woche als Zeilen mit Zeichen und Wort.
+    /// Oben stehen dann gleich Zahl und Teller.
     @ViewBuilder private var largeTypeRows: some View {
         if isStage2, typeSize.isAccessibilitySize {
-            if showsNumbers, !archiveBalanceCard, !isFirstDay {
-                Z2MacroInfoCard(summary: summary)
-                    .padding(.top, style.sectionSpacing)
-                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-            }
             if usesDayPlates, !Z2CalendarZoom.isExpanded(calendarZoom) {
                 VStack(alignment: .leading, spacing: style.spacing.m) {
                     Text(T("gp374.week.title"))
@@ -439,6 +434,14 @@ struct NewTodayView: View {
 
     private var plannedForPlate: [(kcal: Double, kind: TodayTimeGroups.Kind)] {
         openPlanned.map { (kcal: $0.item.kcal, kind: TodayTimeGroups.kind(for: $0.item.date)) }
+    }
+
+    /// GP-0376: Das Geplante bringt auch das Eiweiß ans Ziel; nur, wo Nährwerte mit Zielen gezeigt werden.
+    private var reachesProtein: Bool {
+        guard ProtectionGate.showsNumbers(.nutrients, gate) else { return false }
+        return Z2Intake.plannedReachesProtein(eaten: summary.eatenAmount(.protein),
+                                              planned: openPlanned.reduce(0) { $0 + $1.item.protein },
+                                              goal: summary.targetAmount(.protein))
     }
 
     /// GP-0370 (D1/D2): der Tag als Teller, Mahlzeiten in der Reihenfolge des Tages.
@@ -940,26 +943,35 @@ struct NewTodayView: View {
         }
     }
 
-    /// GP-0374: ab Werk ist jeder Tag ein kleiner Teller; Balken und Kapseln nur in der Vorschau.
+    /// GP-0376: ab Werk Wochentag, Tag und ein Zeichen (die Teller der Woche stehen im Fortschritt); Balken und Kapseln nur in
+    /// der Vorschau.
     private var usesDayPlates: Bool { isStage2 && previewWeekStyle == .standard }
 
     @ViewBuilder
     private func weekDayPlate(_ d: Date, mark: Z2OneCount.RingMark, selected: Bool, today: Bool) -> some View {
-        let future: Bool = d > .now && !today
-        let shown: Z2DayMark? = dayMarks([d], withPlates: true, rings: [mark])[Calendar.current.startOfDay(for: d)]
+        let shown: Z2DayMark? = dayMarks([d], withPlates: typeSize.isAccessibilitySize, rings: [mark])[Calendar.current.startOfDay(for: d)]
         let title: String = NewTodayWeek.weekdayLabel(d) + "\u{00A0}" + d.formatted(.dateTime.day())
         if typeSize.isAccessibilitySize {
             Z2DayRow(title: title, mark: shown, isToday: today, isSelected: selected)
         } else {
-            VStack(spacing: style.spacing.s) {
-                Text(title)
+            VStack(spacing: 2) {
+                Text(NewTodayWeek.weekdayLabel(d))
                     .font(.footnote.weight(selected ? .semibold : .regular))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .foregroundColor(selected ? style.accentTint.color : (today ? style.primaryText.color : style.secondaryText.color))
-                Z2DayPlate(mark: shown, side: 42, isFuture: future, isRunning: today && shown?.has == true)
+                    .foregroundColor(selected ? style.accentTint.color : style.secondaryText.color)
+                Text(d.formatted(.dateTime.day()))
+                    .font(.body.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundColor(selected || today ? style.accentTint.color : style.primaryText.color)
+                Z2DaySign(mark: shown, side: 15, isToday: today)
             }
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(maxWidth: .infinity, minHeight: 64)
+            .background {
+                if selected {
+                    RoundedRectangle(cornerRadius: min(style.cardRadius, 16), style: .continuous).fill(Z2PlateTone.accentSoft.color)
+                }
+            }
             .contentShape(Rectangle())
         }
     }
@@ -1600,13 +1612,20 @@ struct NewTodayView: View {
         .padding(.top, style.spacing.m)
     }
 
+    /// GP-0376: die Zahl dunkel, die Einheit grau; die Zeile gilt so auch ohne die Überschrift darüber.
+    private static func rowEnergy(_ text: String) -> Text {
+        let parts = Z2FigureParts.split(text)
+        return Text(verbatim: parts.lead + parts.number).foregroundColor(SurfaceStyle.current.primaryText.color)
+            + Text(verbatim: "\u{00A0}" + parts.unit)
+    }
+
     private func mealRow(_ meal: Meal, isFirst: Bool, isLast: Bool) -> some View {
         let large: Bool = typeSize.isAccessibilitySize
         let name: String = NewTodayRows.displayName(meal.name, date: meal.date)
         // GP-0080 (D250): bei größter Schrift in Stufe 2 steht die Kalorienzahl unter dem Namen statt daneben.
         return Z2TwoPart(spacing: style.spacing.s, minGap: style.spacing.s) {
             Z2XxlStack(spacing: style.spacing.m) {
-                Z2FoodImage(data: meal.photo, name: name, side: large ? 120 : 44)
+                Z2FoodImage(data: meal.photo, name: name, side: large ? 92 : 40)
                 Z2WholeWords.text(name)
                     .font(.body.weight(.medium))
                     .foregroundColor(style.primaryText.color)
@@ -1617,19 +1636,17 @@ struct NewTodayView: View {
             // GP-0371 (D10): „ca.“ vor der geschätzten Zahl statt eines Funkel-Zeichens; ohne Zahlen das Wort.
             if rowsShowNumbers {
                 let number: String = ApproxDisplay.kcalNumber(meal.kcal, estimate: NewTodayRows.isEstimated(meal))
-                // „kcal“ steht einmal über der Liste; untereinander gestapelt und vorgelesen wieder je Zeile.
-                Text(large ? T("nt3.row.kcal", number) : number)
+                Self.rowEnergy(T("nt3.row.kcal", number))
                     .font(.body)
                     .monospacedDigit()
-                    .foregroundColor(large ? style.secondaryText.color : style.primaryText.color)
-                    .accessibilityLabel(T("nt3.row.kcal", number))
+                    .foregroundColor(style.secondaryText.color)
             } else if NewTodayRows.isEstimated(meal) {
                 Text(T("pd1.estimated"))
                     .font(.subheadline)
                     .foregroundColor(style.secondaryText.color)
             }
         }
-        .surfaceListSegment(isFirst: isFirst, isLast: isLast, height: 56)
+        .surfaceListSegment(isFirst: isFirst, isLast: isLast, height: 50)
         .accessibilityElement(children: .combine)
         // Die Reihenfolge zeigt den Tagesablauf; Tageszeit und Uhrzeit stehen im Eintrag und werden vorgelesen.
         .accessibilityValue(T(TodayTimeGroups.kind(for: meal.date).titleKey) + ", " + meal.date.formatted(date: .omitted, time: .shortened))

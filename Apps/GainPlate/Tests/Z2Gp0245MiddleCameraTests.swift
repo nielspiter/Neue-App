@@ -22,11 +22,21 @@ final class Z2Gp0245MiddleCameraTests: XCTestCase {
     func testEntriesUseStage2WordingSymbolsAndReportTheChoice() {
         var picked: [NewEntryChoice] = []
         let entries = Z2MiddleCamera.entries(visible: NewEntryChoice.allCases) { picked.append($0) }
-        XCTAssertEqual(entries.count, 3)
-        XCTAssertEqual(entries.map(\.title), [T("gp375.camera.barcode"), T("s2.np45.choice.search"), T("s2.np45.choice.saved")])
-        XCTAssertEqual(entries.map(\.systemImage), ["barcode.viewfinder", "magnifyingglass", "bookmark"])
+        XCTAssertEqual(entries.count, 2)
+        XCTAssertEqual(entries.map(\.title), [T("gp375.camera.barcode"), T("s2.np45.choice.saved")])
+        XCTAssertEqual(entries.map(\.systemImage), ["barcode.viewfinder", "bookmark"])
         entries.forEach { $0.action() }
-        XCTAssertEqual(picked, [.barcode, .search, .saved])
+        XCTAssertEqual(picked, [.barcode, .saved])
+    }
+
+    /// GP-0376: Die Suche steht als eigene Zeile unter dem Auslöser und darum nicht noch einmal hinter „Mehr“.
+    func testSearchHasItsOwnLineUnderTheShutter() throws {
+        var picked: [NewEntryChoice] = []
+        let search = try XCTUnwrap(Z2MiddleCamera.searchEntry(visible: NewEntryChoice.allCases) { picked.append($0) })
+        XCTAssertEqual(search.title, T("gp376.camera.search"))
+        search.action()
+        XCTAssertEqual(picked, [.search])
+        XCTAssertNil(Z2MiddleCamera.searchEntry(visible: [.photo, .barcode]) { _ in })
     }
 
     func testRootViewWiresMiddleAndRow() throws {

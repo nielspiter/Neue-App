@@ -44,7 +44,7 @@ struct WelcomeDemoView: View {
 
     /// Fast die ganze Breite; auf kleinen iPhones begrenzt die Höhe, damit der Titel darunter sichtbar bleibt.
     static func side(screen: CGSize, isAccessibilitySize: Bool) -> CGFloat {
-        let limit: CGFloat = isAccessibilitySize ? 240 : 349
+        let limit: CGFloat = isAccessibilitySize ? 240 : Z2WelcomeFit.largest
         return max(min(limit, screen.width - 40, screen.height * 0.41), 160)
     }
 
@@ -96,7 +96,7 @@ struct Z2WelcomeFit: Equatable {
     /// Alles ist ohne Rollen zu sehen. Sonst füllen Teller, Titel und Satz genau die Seite, und der Rest beginnt darunter.
     var showsAll: Bool
 
-    static let largest: CGFloat = 349
+    static let largest: CGFloat = 327
     static let smallest: CGFloat = 140
     /// Lieber ein großer Teller und unten etwas zum Rollen als ein kleiner Teller mit allem.
     static let stillLarge: CGFloat = 240

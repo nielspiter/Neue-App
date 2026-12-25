@@ -5,7 +5,7 @@ Alle Fotos sind zugeschnitten und leicht aufgehellt. Sie erscheinen nur auf Will
 
 | Datei | Lizenz | Urheber | Quelle |
 | --- | --- | --- | --- |
-| demo-oats.jpg | Public domain | Renee Comet (Photographer) | https://commons.wikimedia.org/wiki/File:Oatmeal_(1).jpg |
+| demo-oats.jpg | Public domain (enger zugeschnitten, 25.12.2026) | Renee Comet (Photographer) | https://commons.wikimedia.org/wiki/File:Oatmeal_(1).jpg |
 | demo-toast.jpg | CC0 | Joseph Gonzalez miracletwentyone | https://commons.wikimedia.org/wiki/File:Fancy_Toast_(Unsplash).jpg |
 | demo-tofu.jpg | CC0 | Mojmir Churavy | https://commons.wikimedia.org/wiki/File:Horka_Litinova_Panev_Tofu_Zlaty_Klas_2025.jpg |
 | demo-scan.jpg | CC0 | Mojmir Churavy | größerer Ausschnitt von demo-tofu.jpg (Ergebnis-Bildschirmfoto) |

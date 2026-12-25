@@ -1,7 +1,7 @@
 import SwiftUI
 
-// GP-0375: Fortschritt nach dem Meisterentwurf: oben die Tage dieser Woche als Teller, dann das Gewicht mit Kurve, darunter die
-// zwei Wochen davor. Zahlen kommen fertig von der Seite; nur gezeigt, wo sie erlaubt sind.
+// GP-0375: Fortschritt nach dem Meisterentwurf: oben die Tage dieser Woche als Teller, dann das Gewicht mit seinem Weg zum Ziel
+// (`Z2WeightPath`, GP-0376). Zahlen kommen fertig von der Seite; nur gezeigt, wo sie erlaubt sind.
 
 /// Ein Tag für die Teller im Fortschritt.
 struct Z2PlateDate: Identifiable {
@@ -73,61 +73,21 @@ struct Z2WeekPlates: View {
     }
 }
 
-/// „Die zwei Wochen davor“: Legende mit denselben Zeichen wie an den Tellern, dann je Woche eine Reihe, die ältere zuerst.
-struct Z2EarlierWeeks: View {
-    let weeks: [[Z2PlateDate]]
-    let counts: Z2LevelLegend.Counts
-    private var style: SurfaceStyle { SurfaceStyle.current }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: style.spacing.s) {
-            Text(T("gp375.weeks.before"))
-                .font(.title3.weight(.semibold))
-                .foregroundColor(style.primaryText.color)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Z2LevelLegend(counts: counts)
-            VStack(spacing: style.spacing.s) {
-                HStack(spacing: 0) {
-                    ForEach(weeks.first ?? []) { day in
-                        Text(NewTodayWeek.weekdayLabel(day.date)).frame(maxWidth: .infinity)
-                    }
-                }
-                .accessibilityHidden(true)
-                ForEach(Array(weeks.enumerated()), id: \.offset) { _, week in
-                    HStack(alignment: .top, spacing: 0) { ForEach(week) { cell($0) } }
-                }
-            }
-            .font(.footnote)
-            .foregroundColor(style.secondaryText.color)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func cell(_ day: Z2PlateDate) -> some View {
-        VStack(spacing: style.spacing.xs) {
-            Text(day.date.formatted(.dateTime.day()))
-            Z2DayPlate(mark: day.mark, side: 42)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(day.spoken)
-    }
-}
-
-/// „3,2 kg zugenommen“, rechts was bis zum Ziel fehlt, darunter der geglättete Verlauf mit Anfangs- und Endwert.
+/// „3,2 kg zugenommen“, darunter der Monat, in dem der Plan am Ziel ist, und der Weg dorthin. Ohne erlaubte Prognose rechts,
+/// was bis zum Ziel fehlt, und nur der geglättete Verlauf mit Anfangs- und Endwert.
 struct Z2WeightHeadline: View {
     let data: NewProgressSummary
     let changeKg: Double?
+    var plan: GainPlan? = nil
+    var showsForecast: Bool = false
     let onAdd: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
         let points: [Z2ProgressTen.Point] = data.weightPoints.map { Z2ProgressTen.Point(date: $0.date, kg: $0.kg) }
+        let way: Z2WeightPath? = Z2WeightPath.make(points: points, plan: plan, showsForecast: showsForecast,
+                                                   hasMonth: data.targetMonth != nil)
         VStack(alignment: .leading, spacing: style.spacing.s) {
             Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
                 Text(changeKg.map { Self.title(changeKg: $0) } ?? T("gp355c.weight.title"))
@@ -135,12 +95,24 @@ struct Z2WeightHeadline: View {
                     .foregroundColor(style.primaryText.color)
                     .accessibilityAddTraits(.isHeader)
             } trailing: {
-                if let left = Self.left(changeKg: changeKg, currentKg: data.currentKg, goalKg: data.goalKg) {
+                if way == nil, let left = Self.left(changeKg: changeKg, currentKg: data.currentKg, goalKg: data.goalKg) {
                     Text(left).font(.body).foregroundColor(style.secondaryText.color)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            if points.count >= 2 {
+            if let way {
+                Text(T("gp376.weight.month", Z2WeightPath.month(way.goalDate)))
+                    .font(.body)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let way, !typeSize.isAccessibilitySize {
+                Z2WeightPathChart(path: way, lastLabel: Self.lastDay(way.lastDate))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(T("ns.range.a11y", T("gp355c.weight.title"),
+                                          Units.massText(way.currentKg - way.startKg, signed: true), Units.massText(way.currentKg))
+                                        + ", " + T("gp376.weight.goal", Units.massText(way.goalKg)))
+            } else if points.count >= 2 {
                 chart(points)
             } else {
                 Text(T("gp355c.weight.empty"))
@@ -180,12 +152,19 @@ struct Z2WeightHeadline: View {
         date.formatted(.dateTime.day().month(.wide).locale(AppLanguage.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
-    /// Geglättete Punkte als Anteil der Fläche (0…1, y von oben). Anfang und Ende sind die gewogenen Zahlen, die daneben stehen.
-    static func place(_ points: [Z2ProgressTen.Point]) -> [CGPoint] {
+    /// Geglättet; Anfang und Ende sind die gewogenen Zahlen, die daneben stehen. Leer mit weniger als zwei Wiegungen.
+    nonisolated static func smoothed(_ points: [Z2ProgressTen.Point]) -> [(date: Date, kg: Double)] {
         var trend: [(date: Date, kg: Double)] = WeightTrend.smooth(points.map { (date: $0.date, kg: $0.kg) })
         guard trend.count >= 2, let first = points.first, let last = points.last else { return [] }
         trend[0].kg = first.kg
         trend[trend.count - 1].kg = last.kg
+        return trend
+    }
+
+    /// Punkte als Anteil der Fläche (0…1, y von oben).
+    static func place(_ points: [Z2ProgressTen.Point]) -> [CGPoint] {
+        let trend: [(date: Date, kg: Double)] = smoothed(points)
+        guard !trend.isEmpty else { return [] }
         let kilos: [Double] = trend.map { $0.kg }
         let low: Double = kilos.min() ?? 0
         let span: Double = max((kilos.max() ?? 1) - low, 1)
@@ -267,6 +246,8 @@ struct Z2WeightCurve: Shape {
     /// 0…1, y von oben.
     let points: [CGPoint]
     var isArea: Bool = false
+    /// Punkte liegen schon in Bildpunkten (`Z2WeightPathChart`).
+    var isPlaced: Bool = false
 
     /// Links und rechts bleibt Platz für die Endpunkte, sonst läuft die Kurve bis an den Seitenrand.
     static func point(_ point: CGPoint, in size: CGSize) -> CGPoint {
@@ -274,7 +255,7 @@ struct Z2WeightCurve: Shape {
     }
 
     func path(in rect: CGRect) -> Path {
-        let at: [CGPoint] = points.map { Self.point($0, in: rect.size) }
+        let at: [CGPoint] = isPlaced ? points : points.map { Self.point($0, in: rect.size) }
         var path = Path()
         guard at.count >= 2, let first = at.first, let last = at.last else { return path }
         path.move(to: first)

@@ -171,8 +171,9 @@ final class Z2Gp0374EntwurfTests: XCTestCase {
 
     /// Der Satz auf „Willkommen“ nennt Testdauer und Verlängerung; ein Foto ist nirgends „gratis“ ohne diesen Zusatz.
     func testWelcomeNamesTheRenewingSubscription() throws {
-        let words: [String: String] = ["de": "verlängert", "en": "renews", "fr": "renouvelle", "es": "renueva", "it": "rinnova",
-                                       "pt": "renova", "nl": "doorloopt", "pl": "odnawia"]
+        // GP-0376: „danach Abo, bis du kündigst“.
+        let words: [String: String] = ["de": "bis du kündigst", "en": "until you cancel", "fr": "tu le résilies", "es": "la canceles",
+                                       "it": "disdici", "pt": "cancelares", "nl": "tot je opzegt", "pl": "nie zrezygnujesz"]
         XCTAssertEqual(Set(words.keys), Set(AppLanguage.supported))
         for (language, word) in words {
             let url = root.appendingPathComponent("Resources/\(language).lproj/Localizable.strings")
@@ -219,12 +220,13 @@ final class Z2Gp0374EntwurfTests: XCTestCase {
         XCTAssertEqual(sums.filter { (2_740...3_000).contains($0) }.count, 15)
         XCTAssertEqual(sums.filter { $0 < 2_740 }.count, 4)
         XCTAssertEqual(sums.filter { $0 > 3_000 }.count, 2)
-        XCTAssertEqual(sums.suffix(7).reduce(0, +) / 7, 2_800, accuracy: 0.5)
+        XCTAssertEqual(sums.suffix(7).reduce(0, +) / 7, 2_830, accuracy: 0.5)
         for part in ScreenshotSupport.platePast.joined() { XCTAssertNotNil(ScreenshotSupport.plateDishes[part.0], part.0) }
-        let today = try ["oats", "toast", "tofu", "skyr"].map { try XCTUnwrap(ScreenshotSupport.plateDishes[$0]).kcal }.reduce(0, +)
+        let today = try ["oats", "toast", "tofu", "chickpeas"].map { try XCTUnwrap(ScreenshotSupport.plateDishes[$0]).kcal }.reduce(0, +)
         XCTAssertEqual(today, 1_850)
-        // Dasselbe Gericht hat auf jeder Seite dieselben kcal, auch das Ergebnis des Beispielfotos.
-        for part in ScreenshotSupport.platePast.joined() { XCTAssertEqual(part.1, ScreenshotSupport.plateDishes[part.0]?.kcal, part.0) }
+        // GP-0376: Die Tage sind auf ihre Summe gestreckt; heute und das Ergebnis des Beispielfotos haben dieselben kcal.
+        XCTAssertEqual(sums, ScreenshotSupport.platePastSums)
+        for part in ScreenshotSupport.platePast.joined() { XCTAssertGreaterThan(part.1, 0, part.0) }
         let demo = try XCTUnwrap(Bundle.main.url(forResource: "DemoMeal", withExtension: "json"))
         let result = try JSONDecoder().decode(MealAnalysis.self, from: Data(contentsOf: demo))
         XCTAssertEqual(result.total.kcal, ScreenshotSupport.plateDishes["tofu"]?.kcal)

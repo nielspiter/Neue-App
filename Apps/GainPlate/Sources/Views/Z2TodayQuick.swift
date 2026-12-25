@@ -87,7 +87,7 @@ struct Z2TodayQuick: View {
     private func again(_ meal: Meal) -> some View {
         HStack(spacing: style.spacing.s) {
             Z2XxlStack(spacing: style.spacing.s) {
-                Z2FoodImage(data: meal.photo, name: meal.name, side: typeSize.isAccessibilitySize ? 120 : 44)
+                Z2FoodImage(data: meal.photo, name: meal.name, side: typeSize.isAccessibilitySize ? 92 : 44)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("gp370.entry.often"))
                         .font(.footnote)

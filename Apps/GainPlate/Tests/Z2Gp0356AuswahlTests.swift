@@ -106,16 +106,14 @@ final class Z2Gp0356AuswahlTests: XCTestCase {
         let start = try XCTUnwrap(progress.range(of: "private func auswahlContent(_ data: NewProgressSummary) -> some View {"))
         let end = try XCTUnwrap(progress.range(of: "/// Gerechneter Verbrauch (Mitte der Spanne)", range: start.upperBound..<progress.endIndex))
         let body = String(progress[start.upperBound..<end.lowerBound])
-        let goal = try XCTUnwrap(body.range(of: "Z2GoalRangeSummaryCard(")).lowerBound
-        let band = try XCTUnwrap(body.range(of: "Z2KcalBandWeekCard(")).lowerBound
-        let month = try XCTUnwrap(body.range(of: "Z2MonthLevelsCard(")).lowerBound
-        let strips = try XCTUnwrap(body.range(of: "Z2MeasureStripsCard(journey:")).lowerBound
-        let numbers = try XCTUnwrap(body.range(of: "Z2AllNumbersCard(")).lowerBound
-        XCTAssertLessThan(goal, band)
-        XCTAssertLessThan(band, month)
-        XCTAssertLessThan(month, strips)
-        XCTAssertLessThan(strips, numbers)
-        XCTAssertTrue(body.contains("auswahl: true"))
+        // GP-0376: Woche, Gewicht, Tage im Zielbereich, Durchschnitt, alle Zahlen; die Karten davor zeigten dasselbe mehrmals.
+        let places = try ["Z2WeekPlates(", "Z2WeightHeadline(", "Z2DaysInBand(", "Z2WeekAverageRows(", "Z2AllNumbersCard("].map {
+            try XCTUnwrap(body.range(of: $0), $0).lowerBound
+        }
+        XCTAssertEqual(places, places.sorted())
+        for old in ["Z2EarlierWeeks(", "Z2GoalRangeSummaryCard(", "Z2KcalBandWeekCard(", "Z2MonthLevelsCard(", "Z2MeasureStripsCard("] {
+            XCTAssertFalse(body.contains(old), old)
+        }
         XCTAssertFalse(body.contains("Z2EnergyBalanceCard("), "Energiebilanz diese Woche entfällt")
         XCTAssertFalse(body.contains("Z2EnergyOverviewCard("))
         XCTAssertFalse(body.contains("Z2WeightJourneyCard("), "Weg zum Zielgewicht entfällt")

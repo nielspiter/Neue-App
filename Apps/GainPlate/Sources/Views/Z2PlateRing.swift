@@ -3,29 +3,29 @@ import UIKit
 
 /// GP-0374 („Dein Tag auf einem Teller“): ein weißer Teller von oben, überall gleich. Jede Mahlzeit ist ein Stück bis zur Mitte,
 /// so groß wie ihr Anteil am Ende des Zielbereichs, gefüllt mit dem eigenen Foto; ohne Foto eine glatte hellblaue Fläche.
-/// GP-0375: Solange das Ziel offen ist, steht am Rand eine zartgrüne Kapsel mit dem Wort „Ziel“ davor; liegt der Tag darin,
+/// GP-0375: Solange das Ziel offen ist, steht am Rand eine zartgrüne Kapsel; liegt der Tag darin,
 /// ist der ganze Rand grün; darüber ist er bernsteinfarben und der Überschuss ein eigenes Stück. Geplantes ist nur eine
 /// Strichlinie. Alles gezeichnet, kein Tellerbild. Unter 90 pt gibt es die kleine Fassung mit Rand und Zeichen (Haken oder
 /// Pfeil); der laufende Tag hat dort weder Rand noch Wertung, nur einen blauen Punkt.
 struct Z2PlateRing: View {
     let plate: Z2PlateDay
     /// Außenmaß des Porzellans.
-    var side: CGFloat = 261
+    var side: CGFloat = 232
     var photos: [UUID: UIImage] = [:]
     /// Nur diese Mahlzeit kräftig, die übrigen blasser (Ergebnis: „so viel kommt dazu“).
     var highlighted: UUID? = nil
-    /// Worte auf dem Teller: „Ziel“ vor der Kapsel, der Name eines Stücks ohne Foto, „geplant“.
+    /// Worte auf den Stücken: der Name eines Stücks ohne Foto, „geplant“.
     var showsWords: Bool = false
-    /// Nur „Ziel“ vor der Kapsel, keine Namen auf den Stücken.
+    /// „Ziel“ unter der Kapsel (Ergebnis). Auf „Heute“ steht der Zielbereich mit seinen Grenzen neben dem Teller.
     var showsGoal: Bool = false
-    /// Worte in der Größe für Bedienungshilfen-Schriftgrößen (der Teller füllt dann die Seite).
-    var largeWords: Bool = false
     /// Kommender Tag: nur ein leerer Rand.
     var isFuture: Bool = false
     /// Laufender Tag (nur kleine Fassung): noch keine Wertung.
     var isRunning: Bool = false
     /// Dieses Stück liegt ein wenig herausgezogen über dem Teller.
     var pulled: UUID? = nil
+    /// Wie weit es herausliegt; `nil` = ein Zehntel des Tellers.
+    var pullDistance: CGFloat? = nil
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var isSmall: Bool { Self.isSmall(side) }
@@ -39,20 +39,20 @@ struct Z2PlateRing: View {
         isSmall(side) ? side / 2 - rimWidth(side: side) - 1.8 : side / 2 * 0.83
     }
     /// Halbe Fuge zwischen zwei Stücken.
-    static func inset(side: CGFloat) -> CGFloat { isSmall(side) ? 0.75 : max(1, side / 200) }
+    static func inset(side: CGFloat) -> CGFloat { isSmall(side) ? 0.55 : max(1, side / 200) }
 
     var body: some View {
         ZStack {
             ground
             if !isFuture {
-                ForEach(isSmall ? plate.segments : plate.drawnSegments) { segment in
+                ForEach(isSmall ? plate.miniSegments : plate.drawnSegments) { segment in
                     if segment.id != pulled { piece(segment) }
                 }
                 if !isSmall, let excess = plate.excess { excessPiece(excess) }
                 ForEach(plate.planned) { plannedPiece($0) }
             }
             band
-            if showsWords || showsGoal, !isSmall { goalWord }
+            if showsGoal, !isSmall { goalWord }
             if let segment = plate.drawnSegments.first(where: { $0.id == pulled }), !isSmall { pulledPiece(segment) }
             if isSmall, !isFuture { smallMark }
         }
@@ -93,7 +93,7 @@ struct Z2PlateRing: View {
 
     /// Herausgezogen: das Stück mit weißer Kante und Schatten, längs seiner Winkelhalbierenden nach außen geschoben.
     private func pulledPiece(_ segment: Z2PlateDay.Segment) -> some View {
-        let way: CGPoint = Self.point(turn: segment.middle, distance: side * 0.1, middle: 0)
+        let way: CGPoint = Self.point(turn: segment.middle, distance: pullDistance ?? side * 0.1, middle: 0)
         let form = shape(segment, inset: 0)
         return ZStack {
             form.fill(Z2PlateTone.edge.color)
@@ -115,10 +115,10 @@ struct Z2PlateRing: View {
                 picture(image, of: segment).clipShape(form)
             } else {
                 form.fill((isSmall ? Z2PlateTone.pieceSmall : Z2PlateTone.piece).color)
-                if showsWords, let word = Self.word(for: segment, side: side, isLarge: largeWords) {
+                if showsWords, let word = Self.word(for: segment, side: side) {
                     Text(verbatim: word.text)
-                        .font(largeWords ? .headline : .footnote.weight(.semibold))
-                        .dynamicTypeSize(.large) // 13 bzw. 17 pt, passend zu `width(of:)`
+                        .font(.footnote.weight(.semibold))
+                        .dynamicTypeSize(.large) // 13 pt, passend zu `width(of:)`
                         .foregroundColor(style.primaryText.color)
                         .fixedSize()
                         .position(word.center)
@@ -136,10 +136,10 @@ struct Z2PlateRing: View {
         named.name = plate.overKcal.map { "+" + Z2Units.energyNumber($0) } ?? ""
         return ZStack {
             shape(segment).fill(Z2PlateTone.over.color)
-            if showsWords, let word = Self.word(for: named, side: side, isLarge: largeWords) {
+            if showsWords, let word = Self.word(for: named, side: side) {
                 Text(verbatim: word.text)
-                    .font(largeWords ? .headline : .footnote.weight(.semibold))
-                    .dynamicTypeSize(.large) // 13 bzw. 17 pt, passend zu `width(of:)`
+                    .font(.footnote.weight(.semibold))
+                    .dynamicTypeSize(.large) // 13 pt, passend zu `width(of:)`
                     .foregroundColor(Z2PlateTone.onOver.color)
                     .fixedSize()
                     .position(word.center)
@@ -181,16 +181,15 @@ struct Z2PlateRing: View {
 
     /// „Abendessen“ und darunter „geplant“; passt der Name nicht auf das Stück, nur „geplant“.
     private func plannedWords(_ segment: Z2PlateDay.Segment) -> some View {
-        let size: CGFloat = largeWords ? 22 : 15
         let distance: CGFloat = food * 0.53
         let room: CGFloat = 2 * distance * CGFloat(sin(min(segment.length, 0.5) * .pi))
-        let fits: Bool = !segment.name.isEmpty && Self.width(of: segment.name, size: size) <= room
+        let fits: Bool = !segment.name.isEmpty && Self.width(of: segment.name, size: 15) <= room
         return VStack(spacing: 0) {
             if fits { Text(verbatim: segment.name).fontWeight(.semibold) }
             Text(T("gp374.plate.planned"))
         }
-        .font(largeWords ? .title2 : .subheadline)
-        .dynamicTypeSize(.large) // 15 bzw. 22 pt, das Stück wächst nicht mit
+        .font(.subheadline)
+        .dynamicTypeSize(.large) // 15 pt, das Stück wächst nicht mit
         .foregroundColor(style.primaryText.color)
         .fixedSize()
         .position(Self.point(turn: segment.middle, distance: distance, middle: food))
@@ -209,7 +208,7 @@ struct Z2PlateRing: View {
                 Circle().inset(by: width / 2).stroke(smallRim, lineWidth: width)
             }
         } else if plate.level == .inside {
-            Circle().inset(by: side / 2 * 0.085).stroke(Z2PlateTone.range.color, lineWidth: width)
+            Z2ReachedRing(start: plate.bandStart ?? 0, inset: side / 2 * 0.085, width: width)
         } else if plate.level == .over {
             // Derselbe Rand wie auf dem kleinen Teller dieses Tages; eine verschobene Kapsel hieße „noch nicht da“.
             Circle().inset(by: side / 2 * 0.085).stroke(Z2PlateTone.over.color, lineWidth: width)
@@ -247,23 +246,17 @@ struct Z2PlateRing: View {
         }
     }
 
-    /// „Ziel“ vor dem Anfang der Kapsel, auf dem Porzellan. Auf dem kleineren Teller des Ergebnisses nur ein kurzes Wort.
+    /// „Ziel“ unter der Kapsel, auf dem freien Porzellan (davor ragte es über den Rand ins Foto); nur ein kurzes Wort.
     @ViewBuilder private var goalWord: some View {
         let word: String = T("gp374.plate.goal")
-        let size: CGFloat = largeWords ? 17 : 13
-        let wide: CGFloat = Self.width(of: word, size: size)
-        if let start = plate.bandStart, plate.level != .inside, plate.level != .over, side >= 250 || (side >= 150 && wide <= side * 0.22) {
-            let middle: CGFloat = side / 2 * 0.915
-            let way: Double = Double(wide / 2 + Self.rimWidth(side: side) * 0.62 + 5)
+        let wide: CGFloat = Self.width(of: word)
+        if let start = plate.bandStart, plate.level != .inside, plate.level != .over, side >= 150, wide <= side * 0.22 {
             Text(verbatim: word)
-                .font(largeWords ? .headline : .footnote.weight(.semibold))
-                .dynamicTypeSize(.large) // 13 bzw. 17 pt, passend zu `width(of:)`
+                .font(.footnote.weight(.semibold))
+                .dynamicTypeSize(.large) // 13 pt, passend zu `width(of:)`
                 .foregroundColor(style.balanceGood.color)
                 .fixedSize()
-                // Auf dem kleinen Teller ragte das Wort über den Rand ins Foto: Dort steht es unter der Kapsel, auf dem freien Porzellan.
-                .position(side >= 250
-                    ? Self.point(turn: start - way / (2 * .pi * Double(middle)), distance: middle, middle: side / 2)
-                    : Self.point(turn: start, distance: side / 2 * 0.72, middle: side / 2))
+                .position(Self.point(turn: start, distance: side / 2 * 0.72, middle: side / 2))
         }
     }
 
@@ -280,7 +273,7 @@ struct Z2PlateRing: View {
 
     /// Name auf einem Stück ohne Foto: ganz, wenn er passt, sonst sein erstes Wort. Ist das Stück dort schmaler als 40 pt,
     /// bleibt es ohne Wort; antippen öffnet die Mahlzeit mit ihrem Namen.
-    static func word(for segment: Z2PlateDay.Segment, side: CGFloat, isLarge: Bool = false) -> (text: String, center: CGPoint)? {
+    static func word(for segment: Z2PlateDay.Segment, side: CGFloat) -> (text: String, center: CGPoint)? {
         let radius: CGFloat = foodRadius(side: side)
         let distance: CGFloat = radius * (segment.length < 0.125 ? 0.78 : 0.62)
         let half: Double = min(segment.length, 0.5) * .pi
@@ -288,8 +281,28 @@ struct Z2PlateRing: View {
         guard room >= 40 else { return nil }
         let name: String = segment.name.trimmingCharacters(in: .whitespaces)
         let first: String = name.split(separator: " ").first.map(String.init) ?? name
-        guard let text = [name, first].first(where: { !$0.isEmpty && width(of: $0, size: isLarge ? 17 : 13) <= room - 8 }) else { return nil }
+        guard let text = [name, first].first(where: { !$0.isEmpty && width(of: $0, size: 13) <= room - 8 }) else { return nil }
         return (text, point(turn: segment.middle, distance: distance, middle: radius))
+    }
+}
+
+/// GP-0376: Der Zielbereich ist erreicht: Der ganze Rand wird grün und wächst von der Untergrenze einmal herum. Mit
+/// „Bewegung reduzieren“ steht er sofort da.
+struct Z2ReachedRing: View {
+    let start: Double
+    let inset: CGFloat
+    let width: CGFloat
+    @State private var isGrown = false
+
+    var body: some View {
+        Circle()
+            .inset(by: inset)
+            .trim(from: 0, to: isGrown ? 1 : 0)
+            .stroke(Z2PlateTone.range.color, style: StrokeStyle(lineWidth: width, lineCap: .round))
+            // Ein Kreis beginnt rechts, der Teller oben.
+            .rotationEffect(.degrees(start * 360 - 90))
+            .z2FillAnimation(value: isGrown)
+            .onAppear { isGrown = true }
     }
 }
 

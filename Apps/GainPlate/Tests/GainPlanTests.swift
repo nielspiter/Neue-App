@@ -55,7 +55,7 @@ final class GainPlanTests: XCTestCase {
         let data = try Data(contentsOf: try XCTUnwrap(url))
         let analysis = try JSONDecoder().decode(MealAnalysis.self, from: data)
         XCTAssertTrue(analysis.isFood)
-        XCTAssertEqual(analysis.items.count, 5)
+        XCTAssertEqual(analysis.items.count, 8)
         XCTAssertEqual(analysis.total.kcal, analysis.items.reduce(0) { $0 + $1.kcal }, accuracy: 1)
     }
 
@@ -1206,8 +1206,8 @@ final class GainPlanTests: XCTestCase {
         let old = #"{"is_food":true,"meal_name":"Toast","items":[],"total":{"kcal":200,"protein_g":5,"carbs_g":30,"fat_g":5},"confidence":"high","gain_tip":"","note":""}"#
         XCTAssertNil(try JSONDecoder().decode(MealAnalysis.self, from: Data(old.utf8)).sizeAnchor)
         let tips = Recipe.scanConfig(remainingKcal: 800, remainingProtein: 40).tips
-        XCTAssertEqual(tips, [T("scan.tip.anchor")])
-        XCTAssertNotEqual(T("scan.tip.anchor"), "scan.tip.anchor")
+        XCTAssertEqual(tips, [T("gp376.scan.tip")])
+        XCTAssertNotEqual(T("gp376.scan.tip"), "gp376.scan.tip")
     }
 
     // MARK: G-15-Hebel 3: Mindestbreite für kleine Portionen

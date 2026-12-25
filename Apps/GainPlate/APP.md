@@ -454,10 +454,10 @@ Auswahl des Inhabers vom 13.12. bleibt bindend. Geändert ist das Bild der Seite
   Bezahlseite Preise und Bedingungen vor den Vorteilen (Kern, nur bei `PaywallContent.calmBrief`).
 - **Beispielpreise** in `Recipe.swift` und `Config/Store.storekit`: 29,99 € und 8,99 €. Die App zeigt immer den Preis aus dem App Store.
 - **Bildschirmfotos:** `-shotPlateDay first|beforeLunch|day|planned|inside|over` (`ScreenshotPlateDay.swift`) ersetzt den Bestand bei
-  jedem Start ganz, in acht Sprachen. Aktuelle Namen siehe GP-0375.
+  jedem Start ganz, in acht Sprachen. Aktuelle Namen siehe GP-0376.
 - Fotos: `Resources/DemoPhotos`, Quellen und Lizenzen in `LIZENZEN.md` daneben.
 
-## GP-0375 (25.12.2026): Meisterentwurf „Kalorama“ (gültiger Stand der Oberfläche)
+## GP-0375 (25.12.2026): Meisterentwurf „Kalorama“
 
 Wo dieser Abschnitt GP-0373 oder GP-0374 widerspricht, gilt dieser. Preise, 50-kcal-Rundung und Rechenregeln sind unverändert.
 
@@ -476,4 +476,20 @@ Wo dieser Abschnitt GP-0373 oder GP-0374 widerspricht, gilt dieser. Preise, 50-k
 - **Bezahlseite:** zwei Kacheln, der Test als Weg mit Datum und erster Abbuchung; der Kaufknopf nennt weiter den Preis.
 - **Kern, rückwärts verträglich (ab Werk wie bisher):** `ScanFlowConfig.captureStyle/capturePrivacyShort/consentGuide`,
   `PaywallContent.calmTiles`, `TabShell.alignsLabels`.
-- **Bildschirmfotos:** Namen `01-` bis `51-` am Ende von `screenshots.txt`; `-shotConsentDetails YES`, `-shotConsentScroll middle|end`.
+- **Bildschirmfotos:** `-shotConsentDetails YES`, `-shotConsentScroll middle|end`.
+
+## GP-0376 (25.12.2026): Neubau nach dem Entwurf (gültiger Stand der Oberfläche)
+
+Wo dieser Abschnitt älteren widerspricht, gilt dieser. Farben, Preise, Rechenregeln, Zustimmung und Kern sind unverändert.
+
+- **Heute:** „Zielbereich“ mit Grenzen links vom Teller, eine Linie führt zum Bogen; darunter ein Satz. „Auch beim Eiweiß“ steht nur,
+  wenn das Geplante das Eiweißziel wirklich erreicht. Die Wochenleiste zeigt Tag und Zeichen statt kleiner Teller.
+- **Ergebnis:** Kalorien, Eiweiß, Öl-Frage, dann zwei Zeilen mit „Ändern“: gegessene Menge und Zutaten. Zutaten haben eine eigene
+  Seite „Stimmen die Mengen?“ (`Z2ItemsPage`) mit Lineal in 5-g-Schritten; erst „Übernehmen“ ändert das Ergebnis.
+- **Fortschritt:** Woche in Tellern, Gewicht mit gepunktetem Weg zum Zielmonat (`Z2WeightPath`, nur mit erlaubter Prognose), drei
+  Wochen Kalorien im grünen Band (`Z2DaysInBand`), Durchschnitt der Woche mit BMI (`Z2WeekAverageRows`). Die älteren Karten
+  stehen nur noch auf der bisherigen Seite (Archiv). Kleine Teller zeigen höchstens drei Stücke.
+- **Kamera:** „Lebensmittel suchen“ steht unter dem Auslöser, nur Gemerkte und Beschreiben liegen noch hinter „…“.
+- **Bezahlseite:** Tagesgrenzen für Test und Abo stehen beim Gratis-Satz (`gp376.pay.free`).
+- **Größte Schrift:** Teller ohne Worte, Zielbereich, Satz und Nährwerte darunter; die Woche als Zeilen mit Zeichen.
+- **Bildschirmfotos:** Namen `01-` bis `61-` am Ende von `screenshots.txt`; `-shotScrollTo items` öffnet die Zutaten-Seite.

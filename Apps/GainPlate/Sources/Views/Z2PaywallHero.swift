@@ -7,6 +7,7 @@ import PhotoCore
 struct Z2PaywallHero: View {
     /// Maße des Bildes; der Kern gibt Höhe vor, das Bild wird als Ganzes kleiner.
     static let size = CGSize(width: 353, height: 250)
+    static let plateSide: CGFloat = 224
     var showsNumbers: Bool = true
     @Environment(\.dynamicTypeSize) private var typeSize
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -20,10 +21,10 @@ struct Z2PaywallHero: View {
     }
 
     /// Mahlzeiten des Beispieltags: kcal und Foto. Die letzte ist die fotografierte.
-    static let meals: [(kcal: Double, photo: String)] = [(680, "demo-oats"), (460, "demo-toast"), (1_020, "demo-bowl"),
+    static let meals: [(kcal: Double, photo: String)] = [(760, "demo-oats"), (500, "demo-toast"), (1_140, "demo-bowl"),
                                                          (600, "demo-tofu")]
 
-    /// Ein ganzer Tag, der im Zielbereich endet.
+    /// Ein ganzer Tag, der genau am Ende des Zielbereichs endet: Der Teller ist voll, der Rand grün.
     static func examplePlate() -> Z2PlateDay? {
         let portions: [Z2PlateDay.Portion] = meals.map { meal in
             Z2PlateDay.Portion(id: UUID(), name: "", kcal: meal.kcal, protein: 0)
@@ -62,13 +63,14 @@ struct Z2PaywallHero: View {
                 Image(uiImage: photo)
                     .resizable()
                     .scaledToFill()
-                    .frame(width: 176, height: 212)
+                    .frame(width: 164, height: 182)
                     .clipShape(RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous))
                     .shadow(color: Z2PlateTone.shade.color.opacity(0.16), radius: 12, x: 0, y: 10)
-                    .offset(y: 38)
+                    .offset(y: 66)
             }
-            Z2PlateRing(plate: example.plate, side: 250, photos: example.photos, pulled: example.plate.segments.last?.id)
-                .offset(x: Self.size.width - 250)
+            Z2PlateRing(plate: example.plate, side: Self.plateSide, photos: example.photos,
+                        pulled: example.plate.segments.last?.id, pullDistance: 27)
+                .offset(x: Self.size.width - Self.plateSide, y: 24)
             if showsNumbers {
                 Text(ApproxDisplay.kcalText(Self.meals.last?.kcal ?? 0))
                     .font(.callout.weight(.semibold))
@@ -77,7 +79,7 @@ struct Z2PaywallHero: View {
                     .padding(.horizontal, style.spacing.m)
                     .frame(height: 32)
                     .background(style.card.color, in: Capsule())
-                    .offset(x: 10, y: 208)
+                    .offset(x: 10, y: 206)
             }
         }
         .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)

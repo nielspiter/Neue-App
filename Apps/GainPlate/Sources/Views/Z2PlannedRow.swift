@@ -17,7 +17,7 @@ struct Z2PlannedRow: View {
         Z2XxlStack(alignment: .center, spacing: style.spacing.s) {
             Z2XxlStack(spacing: style.spacing.m) {
             // Noch nicht gegessen: blasser als die Zeilen unter „Gegessen“.
-            Z2FoodImage(data: occurrence.item.photo, name: occurrence.item.name, side: typeSize.isAccessibilitySize ? 120 : 44)
+            Z2FoodImage(data: occurrence.item.photo, name: occurrence.item.name, side: typeSize.isAccessibilitySize ? 92 : 40)
                 .opacity(0.5)
             VStack(alignment: .leading, spacing: 2) {
                 Text(occurrence.item.name)

@@ -373,7 +373,8 @@ extension Z2DayMark {
     }
 }
 
-/// Ein Tag als Zeile bei Bedienungshilfen-Schriftgrößen: großer Teller, daneben Tag und Wort.
+/// Ein Tag als Zeile bei Bedienungshilfen-Schriftgrößen: Tag und Zeichen, darunter das Wort. GP-0376: ohne Teller; auf 88 pt
+/// war er nur ein Fleck und machte jede Zeile doppelt so hoch.
 struct Z2DayRow: View {
     let title: String
     let mark: Z2DayMark?
@@ -382,19 +383,20 @@ struct Z2DayRow: View {
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
-        HStack(spacing: style.spacing.l) {
-            Z2DayPlate(mark: mark, side: 88, isRunning: isToday && mark?.has == true)
-            VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: style.spacing.m) {
                 Text(title)
-                    .font(.body)
+                    .font(.body.weight(.semibold))
                     .foregroundColor(isSelected ? style.accentTint.color : style.primaryText.color)
-                if let key = mark?.wordKey(isToday: isToday) {
-                    Text(T(key)).font(.callout).foregroundColor(style.secondaryText.color)
-                }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Z2DaySign(mark: mark, side: 44, isToday: isToday)
             }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
+            if let key = mark?.wordKey(isToday: isToday) {
+                Text(T(key)).font(.callout).foregroundColor(style.secondaryText.color)
+            }
         }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.vertical, style.spacing.m)
         .frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
         .overlay(alignment: .top) { Rectangle().fill(style.cardBorder.color).frame(height: 1) }
@@ -402,7 +404,27 @@ struct Z2DayRow: View {
     }
 }
 
-/// Zeile einer Speisenliste ohne Karte: 76 hoch (auf „Heute“ 56), eine feine Linie nur zwischen den Zeilen.
+/// GP-0376: Lage eines Tages nur als Zeichen (Wochenleiste, Zeilen in größter Schrift). Der laufende Tag und Tage ohne
+/// Wertung (Schutzfall, zahlenarm) haben nur einen blauen Punkt für „eingetragen“; ohne Eintrag bleibt die Stelle leer.
+struct Z2DaySign: View {
+    let mark: Z2DayMark?
+    let side: CGFloat
+    var isToday: Bool = false
+
+    var body: some View {
+        ZStack {
+            if let level = mark?.level, !isToday {
+                Z2LevelMark(level: level, side: side)
+            } else if mark?.has == true {
+                Circle().fill(SurfaceStyle.current.accentTint.color).frame(width: side * 0.42, height: side * 0.42)
+            }
+        }
+        .frame(width: side, height: side)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Zeile einer Speisenliste ohne Karte: 76 hoch (auf „Heute“ 50), eine feine Linie nur zwischen den Zeilen.
 struct SurfaceListSegment: ViewModifier {
     let isFirst: Bool
     let isLast: Bool

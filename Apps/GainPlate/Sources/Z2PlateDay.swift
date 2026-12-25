@@ -57,6 +57,28 @@ struct Z2PlateDay: Equatable {
         }
     }
 
+    /// GP-0376: Was der kleine Teller zeichnet: höchstens die drei größten Mahlzeiten in ihrer Reihenfolge, zusammen so groß
+    /// wie alles Gegessene. Mehr Stücke wären auf 46 pt nur Splitter.
+    var miniSegments: [Segment] {
+        guard segments.count > Self.miniLimit else { return segments }
+        let largest: [Segment] = Array(segments.sorted { $0.length > $1.length }.prefix(Self.miniLimit))
+        let kept: Set<UUID> = Set(largest.map(\.id))
+        let whole: Double = largest.reduce(0) { $0 + $1.length }
+        guard whole > 0 else { return segments }
+        let stretch: Double = segments.reduce(0) { $0 + $1.length } / whole
+        var at: Double = segments.first?.start ?? 0
+        return segments.filter { kept.contains($0.id) }.map { segment in
+            var out: Segment = segment
+            out.start = at
+            out.end = min(at + segment.length * stretch, 1)
+            out.proteinEnd = min(at + (segment.proteinEnd - segment.start) * stretch, out.end)
+            at = out.end
+            return out
+        }
+    }
+
+    static let miniLimit = 3
+
     /// Das Stück hinter dem Zielbereich.
     var excess: Segment? {
         guard level == .over, overKcal != nil, let bandEnd, eatenEnd > bandEnd else { return nil }

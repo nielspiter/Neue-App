@@ -190,7 +190,7 @@ final class CareStateTests: XCTestCase {
         // Bezahlmodell 30.11.2026: keine Gratis-Schätzungen außerhalb des Tests; der Hinweis nennt, was gratis bleibt.
         let free = Recipe.paywall().freeNote ?? ""
         XCTAssertFalse(free.isEmpty)
-        XCTAssertEqual(free, T("pay5.free.note"))
+        XCTAssertEqual(free, T("gp376.pay.free", PremiumGate.trialDailyCap, PremiumGate.dailyCap))
         XCTAssertEqual(Recipe.config.subscriptions.trialDays, 14)
         XCTAssertTrue(HelpCenter.Article.allCases.contains(.subscription))
         XCTAssertFalse(HelpCenter.Article.subscription.body.hasPrefix("help3."))

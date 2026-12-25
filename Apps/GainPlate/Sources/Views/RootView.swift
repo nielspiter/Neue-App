@@ -419,6 +419,11 @@ struct RootView: View {
                 cameraRowChoice = choice
                 showScan = false
             }
+            // GP-0376: Suchen ausgeschrieben unter dem Auslöser.
+            config.alternateEntry = Z2MiddleCamera.searchEntry(visible: visibleEntryChoices) { choice in
+                cameraRowChoice = choice
+                showScan = false
+            }
         }
         // Nur Bildschirmfotos der Kamera: im Fotolauf gibt es kein Abo, der Kern zeigte sonst die Bezahlseite.
         if ScreenshotSupport.showsCameraPreview { config.isFreeOfCharge = true }

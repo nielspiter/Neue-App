@@ -321,13 +321,13 @@ struct NewProgressView: View {
 
     // MARK: GP-0356 Fortschritt nach der Auswahl vom 13.12.
 
-    /// Oben Platz 1 (Ziel und Sollbereich, Tageskalorien gegen das grüne Band, Kalorien im Monat in Farben), darunter die
-    /// Messstreifen aus Platz 3 (Abstand zum Zielgewicht, Tageskalorien gegen den Zielbereich, Verbrauch, BMI; die
-    /// Gewichtsveränderung steht seit GP-0374 groß oben mit Kurve und „Gewicht eintragen“), dann Fortschrittsfotos, am Ende „Alle Zahlen“. „Energiebilanz diese
-    /// Woche“ und „Weg zum Zielgewicht“ entfallen. Schutzfall und zahlenarm: wie bisher ohne Zahlen und ohne Kurven.
+    /// GP-0376: Woche in Tellern, Gewicht mit Weg zum Ziel, drei Wochen Kalorien auf einem Maßstab, die Woche im Schnitt mit
+    /// BMI, dann Fortschrittsfotos, am Ende „Alle Zahlen“. Säulen, Monatsfelder und Messstreifen zeigten dieselben Tage noch
+    /// dreimal; sie stehen nur noch auf der bisherigen Seite (Archiv). Der Zielbereich steht im Band und in „Alle Zahlen“,
+    /// geändert wird er unter Profil und auf „Heute“. Schutzfall und zahlenarm: wie bisher ohne Zahlen und ohne Kurven.
     @ViewBuilder
     private func auswahlContent(_ data: NewProgressSummary) -> some View {
-        // GP-0375: zuerst die Woche in Tellern, dann das Gewicht, dann die zwei Wochen davor.
+        // GP-0375: zuerst die Woche in Tellern, dann das Gewicht.
         if data.showsWeekNumbers, let range = targetRange {
             let days: [Z2ProgressBoard.MonthDay] = plateDays(range)
             let week: [Z2ProgressBoard.MonthDay] = days.filter { isThisWeek($0.date) }
@@ -336,56 +336,36 @@ struct NewProgressView: View {
                 .padding(.bottom, style.spacing.m)
         }
         if data.showsWeightNumbers {
-            Z2WeightHeadline(data: data, changeKg: changeSinceStart(data), onAdd: { showWeight = true })
+            Z2WeightHeadline(data: data, changeKg: changeSinceStart(data), plan: planStore.plan,
+                             showsForecast: ProtectionGate.showsNumbers(.forecast, gate), onAdd: { showWeight = true })
                 .padding(.bottom, style.spacing.m)
         }
         if data.showsWeekNumbers, let range = targetRange {
-            let before: [Z2ProgressBoard.MonthDay] = plateDays(range).filter { !isThisWeek($0.date) }
-            if before.count == 14, before.contains(where: { $0.eaten != nil }) {
-                let dates: [Z2PlateDate] = plateDates(before, range: range)
-                Z2EarlierWeeks(weeks: [Array(dates.prefix(7)), Array(dates.suffix(7))],
-                               counts: Z2LevelLegend.Counts.make(before.map { (date: $0.date, level: Z2MonthLevelsCard.level($0.position)) }))
+            let days: [Z2ProgressBoard.MonthDay] = plateDays(range)
+            if days.contains(where: { $0.position != nil }) {
+                Z2DaysInBand(days: days, range: range)
+                    .id(Z2StoreShots.monthScrollID)
                     .padding(.bottom, style.spacing.m)
             }
-        }
-        // Platz 1 oben: Ziel und Sollbereich.
-        if data.showsWeekNumbers, let range = targetRange {
-            let rated: Z2ProgressBoard.RatedWeek = ratedWeek(data, range: range)
-            Z2GoalRangeSummaryCard(range: range, approaching: Z2ProgressBoard.approaching(
-                                       thisWeek: rated.average,
-                                       lastWeek: lastWeekAverage(), range: range))
         } else if data.showsWeekNumbers, let goal = targetGoal(data) {
             Z2TargetGoalSummaryCard(summary: goal)
         }
-        // Platz 1 oben: Tageskalorien gegen das grüne Band und Kalorien im Monat in Farben.
-        if data.showsWeekCard {
-            if data.showsWeekNumbers, let range = targetRange {
-                Z2KcalBandWeekCard(week: data.week, range: range, rated: ratedWeek(data, range: range))
-                Z2MonthLevelsCard(days: Z2ProgressBoard.monthDays(
-                    month: .now, eatenByDay: Z2ProgressBoard.shownByDay(meals),
-                    range: range, today: .now, neutralToday: Z2TargetRange.neutralToday(),
-                    history: Z2RangeHistory.load(),
-                    targetOn: { [book = dayTargetBook] in monthTarget($0, book: book) },
-                    protectionDays: Z2OneCount.protectionDays(),
-                    incomplete: DayCompleteness.incompleteDays(DayCompleteness.load())), month: .now)
-                    .id(Z2StoreShots.monthScrollID)
-            } else if data.showsWeekNumbers {
+        // Ohne Zielbereich bleibt die Wochenkarte, zahlenarm die ruhige Karte mit Tagen statt Zahlen.
+        if data.showsWeekCard, !(data.showsWeekNumbers && targetRange != nil) {
+            if data.showsWeekNumbers {
                 Z2KcalWeekCard(week: data.week, isBudget: Z2OneCount.isBudget(planStore.plan), counted: targetWeek(data))
             } else {
                 weekCard(data)
             }
         }
         if data.showsWeightNumbers {
-            // Platz 3: die Messstreifen mit den Wünschen aus Punkt 5; die Veränderung seit dem Start steht schon groß oben.
-            if Z2MeasureStripsCard.hasContent(journey: stripJourney(data), averageEaten: stripAverage(data),
-                                              balance: stripBalance(data), bmi: data.bmi) {
-                Z2MeasureStripsCard(journey: stripJourney(data), averageEaten: stripAverage(data),
-                                    range: data.showsWeekNumbers ? targetRange : nil,
-                                    target: stripTarget(data),
-                                    balance: stripBalance(data), bmi: data.bmi,
-                                    onExplainBmi: Z2BmiExplain.isAvailable(gate: gate) ? { showBmiExplain = true } : nil,
-                                    auswahl: true)
+            let eaten: Double? = stripAverage(data)
+            let balance: Z2ProgressBoard.Balance? = stripBalance(data)
+            if Z2WeekAverageRows.hasContent(eaten: eaten, balance: balance, bmi: data.bmi) {
+                Z2WeekAverageRows(eaten: eaten, balance: balance, goal: targetRange?.goal, bmi: data.bmi,
+                                  onExplainBmi: Z2BmiExplain.isAvailable(gate: gate) ? { showBmiExplain = true } : nil)
                     .id(Z2StoreShots.stripsScrollID)
+                    .padding(.bottom, style.spacing.m)
             }
         } else {
             // Schutzfall und zahlenarm: die ruhige Karte der alten Seite, ohne Zahl und ohne Kurve.

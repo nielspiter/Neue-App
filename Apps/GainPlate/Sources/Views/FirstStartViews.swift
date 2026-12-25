@@ -49,6 +49,7 @@ struct WelcomeStartView: View {
     @State private var showDataSheet = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 36
     /// Gemessene Höhen der Texte über und unter dem Teller (`Z2WelcomeFit`).
     @State private var headHeight: CGFloat = 34
     @State private var titleHeight: CGFloat = 148
@@ -139,11 +140,11 @@ struct WelcomeStartView: View {
     private var titleTexts: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(T("own4.start.title"))
-                .font(.largeTitle.weight(.semibold))
+                .font(.system(size: titleSize, weight: .semibold))
                 .foregroundColor(SurfaceStyle.current.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
                 // Zwei gleich lange Zeilen statt eines einzelnen letzten Worts.
-                .frame(maxWidth: typeSize > .large ? .infinity : 285, alignment: .leading)
+                .frame(maxWidth: typeSize > .large ? .infinity : 300, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
             Text(T("own4.start.purpose"))
                 .font(.body)

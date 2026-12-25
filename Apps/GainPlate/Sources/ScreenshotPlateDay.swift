@@ -5,9 +5,10 @@ import PhotoCore
 /// GP-0374: Beispielbestand der Bildschirmfotos „Dein Tag auf einem Teller“. Nur mit `-seedDemo YES -shotPlateDay …`, im
 /// normalen Betrieb ohne Wirkung. Jeder Start ersetzt den vorigen Bestand ganz, damit die Reihenfolge der Bilder egal ist.
 ///
-/// Werte: Haferbrei 640, Toast 410, Tofu-Pfanne ca. 600, Skyr 200 (ohne Foto), zusammen 1.850 wie gezeigt; geplant
-/// Bolognese ca. 940; Gewicht 64,6 auf 67,8 kg, Ziel 74 kg; daraus Bedarf 2.610 und Zielbereich 2.740 bis 3.000 kcal.
-/// Die 21 Tage davor: 15 im Bereich, 4 darunter, 2 darüber.
+/// Werte: Haferbrei 640, Toast 410, Tofu-Pfanne ca. 600, Kichererbsen-Curry 200, zusammen 1.850 kcal und 91 g Eiweiß; geplant
+/// Bolognese ca. 940 (dann 2.790 kcal, 137 g Eiweiß); Gewicht 64,6 auf 67,8 kg, Ziel 74 kg bei 0,2 kg je Woche; daraus Bedarf
+/// 2.610 und Zielbereich 2.740 bis 3.000 kcal. An einem Freitag stehen in den drei Kalenderwochen 18 ganze Tage: 13 im Bereich,
+/// 2 darüber, 3 darunter.
 extension ScreenshotSupport {
     enum PlateDay: String {
         /// Vor dem Mittag (Haferbrei und Toast), nach dem Mittag, mit geplantem Abendessen, im Zielbereich, darüber.
@@ -46,26 +47,39 @@ extension ScreenshotSupport {
     }
 
     nonisolated static let plateDishes: [String: PlateDish] = [
-        "oats": PlateDish(nameKey: "gp374.shot.oats", photo: "demo-oats", kcal: 640, protein: 24, carbs: 92, fat: 18),
-        "toast": PlateDish(nameKey: "gp374.shot.toast", photo: "demo-toast", kcal: 410, protein: 18, carbs: 29, fat: 24),
+        "oats": PlateDish(nameKey: "gp374.shot.oats", photo: "demo-oats", kcal: 640, protein: 25, carbs: 111, fat: 11),
+        "toast": PlateDish(nameKey: "gp374.shot.toast", photo: "demo-toast", kcal: 410, protein: 19, carbs: 50, fat: 15),
         "tofu": PlateDish(nameKey: "gp374.shot.tofu", photo: "demo-tofu", kcal: 600, protein: 38, carbs: 30, fat: 35, estimated: true),
-        "skyr": PlateDish(nameKey: "gp374.shot.skyr", photo: "", kcal: 200, protein: 24, carbs: 22, fat: 2),
-        "pasta": PlateDish(nameKey: "gp374.shot.pasta", photo: "demo-pasta", kcal: 940, protein: 46, carbs: 108, fat: 36, estimated: true),
+        "chickpeas": PlateDish(nameKey: "gp376.shot.chickpeas", photo: "demo-curry", kcal: 200, protein: 9, carbs: 30, fat: 5),
+        "pasta": PlateDish(nameKey: "gp374.shot.pasta", photo: "demo-pasta", kcal: 940, protein: 46, carbs: 144, fat: 20, estimated: true),
         "salad": PlateDish(nameKey: "gp374.shot.salad", photo: "demo-salad", kcal: 765, protein: 30, carbs: 58, fat: 45, estimated: true),
         "bowl": PlateDish(nameKey: "gp374.shot.bowl", photo: "demo-bowl", kcal: 905, protein: 40, carbs: 112, fat: 32, estimated: true),
         "curry": PlateDish(nameKey: "gp374.shot.curry", photo: "demo-curry", kcal: 980, protein: 42, carbs: 118, fat: 36, estimated: true),
         "chicken": PlateDish(nameKey: "gp375.shot.chicken", photo: "demo-chicken", kcal: 600, protein: 45, carbs: 33, fat: 32)
     ]
 
-    /// Die 21 Tage vor heute, der älteste zuerst, bis zu vier Gerichte je Tag. Jedes Gericht hat überall dieselben kcal, damit
-    /// Vorschläge, Listen und Tage einander nicht widersprechen.
-    nonisolated static let platePast: [[(String, Double)]] = platePastNames.map { day in
-        day.map { name in (name, plateDishes[name]?.kcal ?? 0) }
+    /// Summe je Tag, der älteste zuerst; die letzten vier sind Montag bis Donnerstag der laufenden Woche.
+    nonisolated static let platePastSums: [Double] = [
+        2_810, 2_640, 2_830, 2_685, 2_790, 2_935, 2_850, 2_610, 2_875, 2_815,
+        2_780, 3_120, 2_965, 2_895, 2_835, 2_905, 2_590, 2_790, 3_060, 2_775, 2_855
+    ]
+
+    /// Die 21 Tage vor heute, bis zu vier Gerichte je Tag. Die Mengen sind auf die Tagessumme gestreckt (auf 5 kcal, der Rest
+    /// beim letzten Gericht), damit die Punkte im Fortschritt nicht nur auf wenigen Höhen liegen.
+    nonisolated static let platePast: [[(String, Double)]] = zip(platePastNames, platePastSums).map { names, sum in
+        let whole: Double = names.reduce(0) { $0 + (plateDishes[$1]?.kcal ?? 0) }
+        var rest: Double = sum
+        return names.enumerated().map { index, name in
+            let share: Double = (plateDishes[name]?.kcal ?? 0) / max(whole, 1) * sum
+            let kcal: Double = index == names.count - 1 ? rest : (share / 5).rounded() * 5
+            rest -= kcal
+            return (name, kcal)
+        }
     }
 
     private nonisolated static let platePastNames: [[String]] = [
         ["oats", "toast", "salad", "pasta"],
-        ["oats", "chicken", "pasta", "skyr"],
+        ["oats", "chicken", "pasta", "chickpeas"],
         ["oats", "chicken", "tofu", "curry"],
         ["oats", "toast", "salad", "bowl"],
         ["toast", "chicken", "salad", "curry"],
@@ -73,12 +87,12 @@ extension ScreenshotSupport {
         ["oats", "toast", "salad", "curry"],
         ["oats", "toast", "tofu", "curry"],
         ["toast", "salad", "tofu", "curry"],
-        ["oats", "curry", "pasta", "skyr"],
+        ["oats", "curry", "pasta", "chickpeas"],
         ["oats", "chicken", "bowl", "tofu"],
         ["oats", "tofu", "curry", "pasta"],
         ["oats", "chicken", "salad", "pasta"],
         ["oats", "toast", "curry", "pasta"],
-        ["oats", "curry", "pasta", "skyr"],
+        ["oats", "curry", "pasta", "chickpeas"],
         ["oats", "chicken", "bowl", "tofu"],
         ["oats", "chicken", "salad", "tofu"],
         ["toast", "salad", "tofu", "curry"],
@@ -151,6 +165,8 @@ extension ScreenshotSupport {
             ]),
             now: start
         )
+        // So schnell steigt das Beispielgewicht wirklich; mit den 0,3 aus dem Fragebogen läge der Zielmonat zu früh.
+        plan.weeklyGainKg = 0.2
         // Richtwerte des Entwurfs (119 g, 393 g, 88 g ergeben 2.840 kcal).
         plan.kcalTarget = 2_840
         plan.proteinTarget = 119
@@ -183,7 +199,7 @@ extension ScreenshotSupport {
 
     private static func seedPlateToday(_ kind: PlateDay, context: ModelContext, now: Date, calendar: Calendar) {
         var today: [(String, (Int, Int))] = [("oats", (8, 10)), ("toast", (10, 45))]
-        if kind != .beforeLunch { today += [("tofu", (13, 15)), ("skyr", (14, 5))] }
+        if kind != .beforeLunch { today += [("tofu", (13, 15)), ("chickpeas", (14, 5))] }
         if kind == .inside || kind == .over { today.append(("pasta", (19, 20))) }
         for (name, time) in today {
             guard let dish = plateDishes[name] else { continue }
@@ -221,7 +237,8 @@ extension MealAnalysis {
     /// lesen, bleibt sie, wie sie ist.
     static func localizedDemo(_ data: Data) -> Data {
         guard var meal = try? JSONDecoder().decode(MealAnalysis.self, from: data) else { return data }
-        let keys: [String] = ["gp374.demo.tofu", "gp374.demo.broccoli", "gp374.demo.cauliflower", "gp374.demo.zucchini", "gp374.demo.sauce"]
+        let keys: [String] = ["gp374.demo.tofu", "gp374.demo.sauce", "gp374.demo.broccoli", "gp374.demo.cauliflower",
+                              "gp376.demo.mushrooms", "gp376.demo.pepper", "gp374.demo.zucchini", "gp376.demo.onions"]
         guard meal.items.count == keys.count else { return data }
         meal.mealName = T("gp374.shot.tofu")
         for (index, key) in keys.enumerated() { meal.items[index].name = T(key) }

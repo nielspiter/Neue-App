@@ -249,7 +249,7 @@ struct Z2MacroInfoCard: View {
             + Text(T("gp374.macro.of", Int(guide.rounded()))).font(.footnote).foregroundColor(style.secondaryText.color)
     }
 
-    /// Spur 4 hoch, eine ruhige Farbe für alle drei; keine Wertung.
+    /// Spur 4 hoch (größte Schrift 8), eine ruhige Farbe für alle drei; keine Wertung.
     private func bar(_ share: Double) -> some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
@@ -257,7 +257,7 @@ struct Z2MacroInfoCard: View {
                 Capsule().fill(style.primaryText.color).frame(width: geo.size.width * CGFloat(share))
             }
         }
-        .frame(height: 4)
+        .frame(height: typeSize.isAccessibilitySize ? 8 : 4)
     }
 }
 
