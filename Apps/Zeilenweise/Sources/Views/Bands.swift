@@ -109,6 +109,8 @@ struct SourceClip: View {
     let slots: Range<Int>?
     /// Größte Höhe; schmale Ausschnitte werden bis dahin vergrößert.
     var maxHeight: CGFloat = 72
+    /// Größte Breite für einzelne Wörter, die dafür höher werden dürfen; `nil` = Breite des Inhalts.
+    var maxWidth: CGFloat? = nil
     @State private var cut: LineCut?
     @State private var ink: InkLine?
     @State private var isReady = false
@@ -117,7 +119,10 @@ struct SourceClip: View {
         ZStack(alignment: .topLeading) {
             if isReady, let cut {
                 let part = Self.part(slots, ink: ink, size: cut.image.size)
-                let scale = min(maxHeight / max(1, cut.image.size.height), StyleMetrics.contentWidth / max(1, part.upperBound - part.lowerBound))
+                let high = max(1, cut.image.size.height), wide = max(1, part.upperBound - part.lowerBound)
+                // Ein kurzes Wort darf höher werden, sonst ist die Schrift kaum zu erkennen.
+                let grown = maxWidth == nil ? maxHeight / high : max(maxHeight / high, min(108 / high, 140 / wide))
+                let scale = min(grown, (maxWidth ?? StyleMetrics.contentWidth) / wide)
                 Image(uiImage: cut.image).resizable()
                     .frame(width: cut.image.size.width * scale, height: cut.image.size.height * scale)
                     .offset(x: -part.lowerBound * scale)

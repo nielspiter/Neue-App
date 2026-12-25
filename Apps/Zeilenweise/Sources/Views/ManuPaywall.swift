@@ -271,13 +271,23 @@ struct ManuPaywall: View {
             }
             .buttonStyle(.plain)
         } else {
-            FlowTabs(spacing: 24) {
-                link(coreText("paywall.restore")) { restore() }.disabled(isRestoring)
-                link(coreText("paywall.terms")) { openURL(core.config.legal.terms) }
-                link(coreText("paywall.privacy")) { openURL(core.config.legal.privacy) }
+            // Über die ganze Breite verteilt; passt das nicht, umbrechen.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 0) {
+                    restoreLink
+                    Spacer(minLength: 12)
+                    termsLink
+                    Spacer(minLength: 12)
+                    privacyLink
+                }
+                FlowTabs(spacing: 24) { restoreLink; termsLink; privacyLink }
             }
         }
     }
+
+    private var restoreLink: some View { link(coreText("paywall.restore")) { restore() }.disabled(isRestoring) }
+    private var termsLink: some View { link(coreText("paywall.terms")) { openURL(core.config.legal.terms) } }
+    private var privacyLink: some View { link(coreText("paywall.privacy")) { openURL(core.config.legal.privacy) } }
 
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {

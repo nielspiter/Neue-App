@@ -42,7 +42,7 @@ struct FolderView: View {
     }
 
     private func open(_ source: PageSource) {
-        if let document = source.document { opened = document } else { sample = source }
+        if let document = source.saved { opened = document } else { sample = source }
     }
 
     private func head(people: [String], selected: String, sources: [PageSource]) -> some View {
@@ -101,8 +101,12 @@ private struct FolderRow: View {
                     HStack(alignment: .firstTextBaseline, spacing: 12) { title; Spacer(minLength: 0); year }
                 }
                 if let line {
-                    Text(Passage.find(at: line, in: source.page.reading.lines) { source.shown.text($0, in: source.page) }.text)
-                        .font(Typo.small).foregroundStyle(Ink.muted).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                    let text = Passage.find(at: line, in: source.page.reading.lines) { source.shown.text($0, in: source.page) }.text
+                    if typeSize.isAccessibilitySize {
+                        Text(text).font(Typo.small).foregroundStyle(Ink.muted).lineLimit(3)
+                    } else {
+                        OneLine(text: text)
+                    }
                 }
             }
             .padding(.horizontal, StyleMetrics.margin)
@@ -173,7 +177,7 @@ struct FactsView: View {
 
     private func row(_ item: Item) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            SourceClip(source: item.source, line: item.fact.line, slots: item.fact.slots)
+            SourceClip(source: item.source, line: item.fact.line, slots: item.fact.slots, maxHeight: 62)
             Text(item.fact.shownTitle).font(Typo.bold(22, .title2)).foregroundStyle(Ink.text)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
             Text([item.fact.label, T("line.number", item.fact.line.line), sources.count > 1 ? item.source.sourceTitle : ""].filter { !$0.isEmpty }.joined(separator: ", "))

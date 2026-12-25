@@ -109,6 +109,28 @@ struct FittedLine: View {
     }
 }
 
+/// Vorschau in einer Zeile. Was nicht passt, endet nach einem ganzen Wort, nicht mitten darin („Dr. Schm…“).
+struct OneLine: View {
+    let text: String
+
+    var body: some View {
+        let words = text.split(separator: " ")
+        ViewThatFits(in: .horizontal) {
+            line(text)
+            // Mehr als zwölf Wörter passen nie in eine Zeile.
+            ForEach((1...12).reversed().filter { $0 < words.count }, id: \.self) { count in
+                line(words.prefix(count).joined(separator: " ").trimmingCharacters(in: CharacterSet(charactersIn: ",;:")) + "\u{00A0}…")
+            }
+            Text(text).lineLimit(1)
+        }
+        .font(Typo.small).foregroundStyle(Ink.muted)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
+    }
+
+    private func line(_ text: String) -> some View { Text(text).lineLimit(1).fixedSize() }
+}
+
 /// Foto-Knopf, fest über der Menüleiste.
 struct ScanBar: View {
     @Environment(\.dynamicTypeSize) private var typeSize

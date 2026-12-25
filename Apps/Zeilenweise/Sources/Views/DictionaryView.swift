@@ -41,7 +41,7 @@ struct DictionaryView: View {
 
     private var searchField: some View {
         HStack(spacing: 10) {
-            TextField(T("dict.search"), text: $query)
+            TextField(T("dict.search"), text: $query, prompt: Text(T("dict.search")).foregroundStyle(Ink.muted))
                 .font(Typo.body)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
@@ -80,7 +80,7 @@ struct DictionaryView: View {
 
     private func finding(_ item: Finding) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            SourceClip(source: item.source, line: item.place.line, slots: item.place.slots)
+            SourceClip(source: item.source, line: item.place.line, slots: item.place.slots, maxWidth: 240)
             Text(item.term).font(Typo.bold(24, .title2)).foregroundStyle(Ink.text).padding(.top, 8)
             Text(item.meaning).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true).padding(.top, 2)
             Text("\(item.source.title), \(T("line.number", item.place.line.line))").font(Typo.small).foregroundStyle(Ink.muted)

@@ -43,7 +43,7 @@ struct HomeView: View {
 
     private func lesson(_ source: PageSource) -> some View {
         let lines = source.page.reading.lines
-        let saved = source.document
+        let saved = source.saved
         let line = SavedDocument.current(in: lines, page: saved?.lastPage ?? 1, line: saved?.lastLine ?? 1)
         let passage = line.map { Passage.find(at: $0, in: lines) { source.shown.text($0, in: source.page) } }
         return VStack(alignment: .leading, spacing: 0) {
@@ -84,7 +84,7 @@ struct HomeView: View {
     }
 
     private func open(_ source: PageSource) {
-        if let document = source.document { opened = document } else { sample = source }
+        if let document = source.saved { opened = document } else { sample = source }
     }
 
     /// „Zeile 10 von 14“, bei mehreren Seiten mit der Seite.

@@ -99,16 +99,19 @@ struct PageSource: Identifiable {
     init?(_ document: SavedDocument) {
         guard let page = document.page else { return nil }
         self.init(id: "doc-\(document.persistentModelID.hashValue)", title: document.title, page: page, sampleID: document.sampleID, document: document) {
-            document.images
+            // Die Ausschnitte laden erst später: Ist die Seite inzwischen gelöscht, gibt es kein Foto mehr, statt dass die App abstürzt.
+            document.isGone ? [] : document.images
         }
     }
 
     var isSample: Bool { !sampleID.isEmpty }
     var year: String { page.reading.approximateYear }
-    var shown: ShownText { ShownText.first(for: page, chosen: document?.shownLanguage) }
+    var shown: ShownText { ShownText.first(for: page, chosen: saved?.shownLanguage) }
+    /// Die Seite in der Mappe, solange es sie noch gibt.
+    var saved: SavedDocument? { document.flatMap { $0.isGone ? nil : $0 } }
 
     /// „Beispiel, 1829“, bei eigenen Seiten Person und Jahr.
-    var subtitle: String { [isSample ? T("sample.label") : (document?.person ?? ""), year].filter { !$0.isEmpty }.joined(separator: ", ") }
+    var subtitle: String { [isSample ? T("sample.label") : (saved?.person ?? ""), year].filter { !$0.isEmpty }.joined(separator: ", ") }
     /// Titel in Quellenangaben: „Brief aus Aarau, Beispiel“.
     var sourceTitle: String { isSample ? "\(title), \(T("sample.label"))" : title }
 

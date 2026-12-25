@@ -455,4 +455,7 @@ final class SavedDocument {
     var reading: HandwritingReading? { try? JSONDecoder().decode(HandwritingReading.self, from: readingData) }
 
     var images: [UIImage] { pagesData.compactMap(UIImage.init(data:)) }
+
+    /// Aus der Mappe gelöscht; ihre Angaben lassen sich dann nicht mehr lesen.
+    var isGone: Bool { isDeleted || modelContext == nil }
 }

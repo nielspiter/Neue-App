@@ -106,6 +106,30 @@ final class PageLogicTests: XCTestCase {
         XCTAssertEqual(text.modern(line), line.modern)
     }
 
+    /// Ausschnitte laden erst nach dem Anzeigen. Wird die Seite dazwischen gelöscht, darf die App nicht abstürzen.
+    func testDeletedPageStillShownDoesNotCrash() async throws {
+        let container = try ModelContainer(for: SavedDocument.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let photo = try XCTUnwrap(Samples.sources().first?.images().first?.jpegData(compressionQuality: 0.5))
+        let document = SavedDocument(reading: try demo(), pages: [photo], targetLanguage: "en")
+        document.person = "Fanny"
+        container.mainContext.insert(document)
+        try container.mainContext.save()
+        let source = try XCTUnwrap(PageSource(document))
+        XCTAssertEqual(source.images().count, 1)
+        XCTAssertTrue(source.subtitle.contains("Fanny"))
+
+        CutStore.clear()
+        container.mainContext.delete(document)
+        try container.mainContext.save()
+        XCTAssertNil(source.saved)
+        XCTAssertTrue(source.images().isEmpty)
+        XCTAssertFalse(source.subtitle.contains("Fanny"))
+        _ = source.shown
+        let line = try XCTUnwrap(source.page.reading.lines.first)
+        let cut = await CutStore.cut(source, [line])
+        XCTAssertNil(cut)
+    }
+
     func testMovedStripIsSavedAndCutElsewhere() throws {
         let page = try demo()
         let line = page.lines[3]
