@@ -238,7 +238,9 @@ final class WerkstattTests: XCTestCase {
         XCTAssertEqual(Korrektur.vorschlag(fuer: beides).stufe(fuer: beides), 2)
         XCTAssertEqual(Korrektur(drehungGrad: -2.4, belichtung: 3).stufe(fuer: beides), 3)
         XCTAssertEqual(Korrektur(drehungGrad: -4.8).stufe(fuer: beides), 4, "Licht gelassen: Der Horizont zählt")
-        XCTAssertEqual(Korrektur(schatten: 2.5).stufe(fuer: [Befund(art: .gesichtImSchatten, wert: 1.5)]), 3)
+        let gesicht = [Befund(art: .gesichtImSchatten, wert: 1.5)]
+        XCTAssertEqual(Korrektur(schatten: 2.25).stufe(fuer: gesicht), 3)
+        XCTAssertEqual(Korrektur(schatten: 2.5).stufe(fuer: gesicht), 4, "Schatten enden bei 2,5: Das ist genau der letzte Streifen")
         XCTAssertNil(Korrektur().stufe(fuer: beides))
         XCTAssertNil(Korrektur(belichtung: 1).stufe(fuer: []))
     }
