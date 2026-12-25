@@ -14,9 +14,11 @@ enum DeadlineFinder {
         var page: Int
         var line: Int
         var certainty: Certainty
+        /// Nur, wenn gerechnet wurde.
+        var reckoning: Reckoning? = nil
 
         var deadline: Deadline {
-            Deadline(kind: kind, date: date, quote: quote, page: page, line: line, certainty: certainty)
+            Deadline(kind: kind, date: date, quote: quote, page: page, line: line, certainty: certainty, reckoning: reckoning)
         }
     }
 
@@ -99,7 +101,7 @@ enum DeadlineFinder {
                     }
                     if r.usesNext { quote += " " + lines[i + 1].trimmingCharacters(in: .whitespaces) }
                     hits.append(Hit(kind: kind, date: r.date, quote: quote, page: p + 1, line: first + 1,
-                                    certainty: r.sure ? .sure : .likely))
+                                    certainty: r.sure ? .sure : .likely, reckoning: r.reckoning))
                     break
                 }
             }
@@ -271,6 +273,17 @@ enum DeadlineFinder {
         /// „verlängert sich um ein Jahr“: Verlängerung, keine Kündigungsfrist.
         var isRenewal: Bool
 
+        func reckoning(base: Date, isAfter: Bool, _ calendar: Calendar) -> Reckoning {
+            let part: Reckoning.Unit
+            switch unit {
+            case .day: part = .day
+            case .weekOfYear: part = .week
+            case .year: part = .year
+            default: part = .month
+            }
+            return Reckoning(value: value, unit: part, base: DayCode.string(base, calendar: calendar), isAfter: isAfter)
+        }
+
         func apply(to date: Date, sign: Int, _ calendar: Calendar) -> Date? {
             unit == .weekOfYear ? calendar.date(byAdding: .day, value: sign * 7 * value, to: date)
                 : calendar.date(byAdding: unit, value: sign * value, to: date)
@@ -328,6 +341,7 @@ enum DeadlineFinder {
         var sure: Bool
         var usesPrev = false
         var usesNext = false
+        var reckoning: Reckoning? = nil
     }
 
     /// Eine Zeile mit Nachbarzeilen; Stellen zählen im zusammengesetzten Text „vorige ⏎ Zeile ⏎ nächste“.
@@ -484,13 +498,18 @@ enum DeadlineFinder {
                 return !DeadlineFinder.hasBreak(between) && !between.contains(",")
             }
             if let bound {
-                guard var date = bound.apply(to: c.found.date, sign: -1, calendar) else { return nil }
+                var base = c.found.date
+                guard var date = bound.apply(to: base, sign: -1, calendar) else { return nil }
                 // Ohne Jahr im Papier: Ist die Kündigungsfrist dieses Jahr schon vorbei, gilt die nächste.
                 if !c.found.hasYear, date < today,
                    let end = calendar.date(byAdding: .year, value: 1, to: c.found.date),
-                   let later = bound.apply(to: end, sign: -1, calendar) { date = later }
+                   let later = bound.apply(to: end, sign: -1, calendar) {
+                    date = later
+                    base = end
+                }
                 let usesPrev = bound.location < lineRange.location
-                return Result(date: date, sure: clean && !usesPrev, usesPrev: usesPrev)
+                return Result(date: date, sure: clean && !usesPrev, usesPrev: usesPrev,
+                              reckoning: bound.reckoning(base: base, isAfter: false, calendar))
             }
             // Eine Spanne ohne klaren Bezug zum Datum: nicht raten.
             if spans.contains(where: { $0.location >= lineRange.location && $0.location < lineEnd }) { return nil }
@@ -519,7 +538,8 @@ enum DeadlineFinder {
                 if ends { return Result(date: c.found.date, sure: clean) }
                 guard link == .cue(.start) || (link == .none || link == .filler) && c.found.date <= today,
                       let date = span.apply(to: c.found.date, sign: 1, calendar) else { return nil }
-                return Result(date: date, sure: clean && link == .cue(.start))
+                return Result(date: date, sure: clean && link == .cue(.start),
+                              reckoning: span.reckoning(base: c.found.date, isAfter: true, calendar))
             }
             if link == .cue(.start) || (!c.found.sameLine && link == .filler) { return nil }
             return Result(date: c.found.date, sure: clean && ends)

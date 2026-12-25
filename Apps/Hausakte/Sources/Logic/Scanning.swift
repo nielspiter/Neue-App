@@ -8,20 +8,45 @@ struct TextLine: Equatable, Sendable {
     var box: CGRect
     /// Wie sicher die Erkennung ist (0…1). Text aus der Textebene einer PDF ist immer sicher.
     var confidence: Float = 1
+    /// Andere Lesarten der Erkennung, die wahrscheinlichste zuerst.
+    var others: [String] = []
 
     /// Darunter gilt eine Zeile als unsicher gelesen.
     static let sureFrom: Float = 0.8
+
+    /// Beschriftung und Wert einer Tabelle („Kündigungsfrist    3 Monate zum 31.03.2028“) meldet die Erkennung als zwei Stücke.
+    /// Stehen sie auf gleicher Höhe und nah beieinander, gehören sie in eine Zeile; getrennte Spalten bleiben getrennt.
+    static func mergeRows(_ lines: [TextLine]) -> [TextLine] {
+        var out: [TextLine] = []
+        for line in lines {
+            let i = out.lastIndex { left in
+                let overlap = min(left.box.maxY, line.box.maxY) - max(left.box.minY, line.box.minY)
+                let gap = line.box.minX - left.box.maxX
+                let small = min(left.box.height, line.box.height), large = max(left.box.height, line.box.height)
+                return overlap > 0.6 * small && small > 0.65 * large && gap > -0.01 && gap < 0.1
+                    && left.text.filter(\.isLetter).count >= 4
+            }
+            guard let i else { out.append(line); continue }
+            out[i] = TextLine(text: out[i].text + " " + line.text, box: out[i].box.union(line.box),
+                              confidence: min(out[i].confidence, line.confidence))
+        }
+        return out
+    }
 }
 
 /// Gelesener Text je Seite und die Zeilen, bei denen die Erkennung unsicher war.
 struct Reading: Equatable, Sendable {
     var texts: [String] = []
     var unsure: Set<String> = []
+    /// Andere Lesarten unsicherer Zeilen.
+    var others: [String: [String]] = [:]
 
     mutating func add(_ lines: [TextLine]) {
         texts.append(lines.map(\.text).joined(separator: "\n"))
         for line in lines where line.confidence < TextLine.sureFrom {
-            unsure.insert(line.text.trimmingCharacters(in: .whitespaces))
+            let text = line.text.trimmingCharacters(in: .whitespaces)
+            unsure.insert(text)
+            if !line.others.isEmpty { others[text] = line.others }
         }
     }
 }
@@ -47,12 +72,13 @@ enum TextRecognizer {
                 let handler = VNImageRequestHandler(cgImage: cg, orientation: orientation, options: [:])
                 try? handler.perform([request])
                 let found: [TextLine] = (request.results ?? []).compactMap { r in
-                    guard let top = r.topCandidates(1).first else { return nil }
+                    let candidates = r.topCandidates(3)
+                    guard let top = candidates.first else { return nil }
                     let b = r.boundingBox
                     return TextLine(text: top.string, box: CGRect(x: b.minX, y: 1 - b.maxY, width: b.width, height: b.height),
-                                    confidence: top.confidence)
+                                    confidence: top.confidence, others: candidates.dropFirst().map(\.string))
                 }
-                continuation.resume(returning: found)
+                continuation.resume(returning: TextLine.mergeRows(found))
             }
         }
     }
@@ -269,7 +295,7 @@ extension DocStore {
 
     /// Trägt erkannten Text ein und füllt nur Felder, die der Nutzer nicht selbst gesetzt hat. Unsicher gelesene Namen kommen
     /// nicht in den Titel.
-    func applyText(_ texts: [String], unsure: Set<String> = [], to id: UUID, now: Date = .now) {
+    func applyText(_ texts: [String], unsure: Set<String> = [], to id: UUID, now: Date = AppClock.now) {
         guard var doc = docs.first(where: { $0.id == id }) else { return }
         // Papiere aus früheren Fassungen ohne Vermerk: „Sonstiges“ war dort nie eine bewusste Wahl.
         let again = doc.openFields == nil
@@ -281,7 +307,7 @@ extension DocStore {
         if open.contains(.folder), draft.kind != .other { doc.folder = draft.folder }
         if open.contains(.title) {
             let parts = Classifier.titleParts(text: texts.joined(separator: "\n"), kind: doc.kind, unsure: unsure)
-            let title = parts.prefix(2).joined(separator: " · ")
+            let title = parts.prefix(2).joined(separator: ", ")
             if !title.isEmpty { doc.title = title }
         }
         if doc.deadline == nil, doc.noDeadline != true, open.contains(.deadline) || again { doc.deadline = draft.deadline }

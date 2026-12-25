@@ -4,11 +4,29 @@ import PDFKit
 import PhotoCore
 
 /// Schrift: Hanken Grotesk (SIL OFL 1.1, Resources/Fonts/OFL-HankenGrotesk.txt). Titel halbfett 32, Abschnitte halbfett 19,
-/// die eine Hauptzahl je Bildschirm groß und leicht; ihre Ziffern sind gleich breit. Alle Größen wachsen mit der Textgröße
+/// die eine Hauptzahl je Bildschirm groß und leicht (`BigText`). Alle Größen wachsen mit der Textgröße
 /// des iPhones mit, bis `largest` (rund das Doppelte). Darüber passte kaum noch ein deutsches Wort in eine Zeile.
 enum Typo {
     static let largest: DynamicTypeSize = .accessibility2
     private static let largestTraits = UITraitCollection(preferredContentSizeCategory: .accessibilityLarge)
+
+    /// Breite des Inhalts zwischen den Rändern von je 20.
+    @MainActor
+    static var contentWidth: CGFloat { max(pageWidth - 40, 240) }
+
+    /// Größe der großen leichten Zahlen: wächst mit bis `limit` und passt immer in eine Zeile der angegebenen Breite.
+    static func bigSize(_ text: String, _ size: CGFloat, limit: CGFloat, width: CGFloat) -> CGFloat {
+        let grown = min(scaled(size, .largeTitle), limit)
+        let needed = (text as NSString).size(withAttributes: [.font: uiFont(grown, .light), .kern: -grown * 0.026]).width
+        return needed > width ? (grown * width / needed).rounded(.down) : grown
+    }
+
+    /// Leerer Raum links in der ersten Ziffer (Anteil der Schriftgröße), damit große Zahlen bündig mit dem Text darüber stehen.
+    static func bearing(_ text: String) -> CGFloat {
+        let share: [Character: CGFloat] = ["0": 0.062, "1": 0.118, "2": 0.053, "3": 0.032, "4": 0.02, "5": 0.043,
+                                           "6": 0.031, "7": 0.029, "8": 0.047, "9": 0.044]
+        return text.first.flatMap { share[$0] } ?? 0
+    }
 
     /// Name des Schriftschnitts in Resources/Fonts.
     static func face(_ weight: Font.Weight) -> String {
@@ -98,9 +116,6 @@ enum Typo {
     /// Abschnittstitel (halbfett 19).
     static var section: Font { text(19, .semibold, .title3) }
 
-    /// Die eine große Zahl je Bildschirm (Datum, Anzahl): leicht.
-    static func hero(_ size: CGFloat = 62) -> Font { text(size, .light, .largeTitle) }
-
     /// Titel in Leisten und Blättern, die iOS selbst zeichnet.
     @MainActor
     static func styleSystemBars() {
@@ -112,7 +127,7 @@ enum Typo {
 
 /// Eigene Strich-Symbole (Entwurf „Klammer“: Linien mit runden Enden, keine SF-Symbole in der Leiste).
 enum Glyph: String {
-    case shelf, deadlines, scan, emergency, person, search, share, check, back, mark
+    case shelf, deadlines, scan, emergency, person, search, share, back, next, close, addSheet
 
     /// Pfade im 24er-Raster (aus den Entwürfen übernommen).
     var path: String {
@@ -124,9 +139,10 @@ enum Glyph: String {
         case .person: return ""
         case .search: return "M15.5 15.5L21 21"
         case .share: return "M12 3v12M7 8l5-5 5 5M5 12v9h14v-9"
-        case .check: return "M5 12l4 4 10-10"
         case .back: return "M15 5l-7 7 7 7"
-        case .mark: return "M9 4H5v16h4M15 4h4v16h-4"
+        case .next: return "M9 5l7 7-7 7"
+        case .close: return "M5 5l14 14M19 5L5 19"
+        case .addSheet: return "M6 3h8l4 4v14H6zM12 10v7M8.5 13.5h7"
         }
     }
 }
@@ -233,426 +249,270 @@ enum SVGPath {
     }
 }
 
-/// Kopf eines Hauptbildschirms: Titel halbfett 32, rechts optional die Marke, darunter eine graue Nebenzeile.
+/// Kopf eines Hauptbildschirms: Titel halbfett 32 in einer 44 hohen Zeile, rechts optional ein Knopf, darunter eine Nebenzeile.
 struct ScreenHeader<Trailing: View>: View {
-    let meta: String
     let title: String
+    var meta = ""
     @ViewBuilder var trailing: () -> Trailing
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    private var titleText: some View {
-        Text(title).font(Typo.title).foregroundStyle(Palette.ink)
-            .lineLimit(1).minimumScaleFactor(0.6)
-            .accessibilityAddTraits(.isHeader)
-    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if typeSize.isAccessibilitySize {
-                titleText
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .center, spacing: 8) {
+                Text(title).font(Typo.fitting(title, 32, .semibold, .largeTitle, inset: Trailing.self == EmptyView.self ? 40 : 110))
+                    .tracking(-0.5)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
                 trailing()
-            } else {
-                HStack(alignment: .center) {
-                    titleText
-                    Spacer(minLength: 8)
-                    trailing()
-                }
             }
+            .frame(minHeight: 44)
             if !meta.isEmpty {
-                Text(meta).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                Text(meta).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 5)
     }
 }
 
 extension ScreenHeader where Trailing == EmptyView {
-    init(meta: String, title: String) {
-        self.init(meta: meta, title: title) { EmptyView() }
+    init(title: String, meta: String = "") {
+        self.init(title: title, meta: meta) { EmptyView() }
     }
 }
 
-/// Marke „Textstellen-Klammer“ als Zeichen (Sperrbild).
-struct BrandMark: View {
-    var size: CGFloat = 24
+/// Große leichte Zahl (Datum, Anzahl), optisch bündig mit dem linken Rand.
+struct BigText: View {
+    let text: String
+    let size: CGFloat
+    /// Größe bei der größten Schrift.
+    var limit: CGFloat = 94
+    /// Breite, die zur Verfügung steht; ohne Angabe die ganze Zeile.
+    var width: CGFloat?
+    var color: Color = Palette.ink
+    /// Gelesen, damit sich die Zahl beim Ändern der Schriftgröße neu misst.
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        GlyphView(glyph: .mark, size: size, weight: 2.4)
-            .foregroundStyle(Palette.tab)
+        let _ = typeSize
+        let points = Typo.bigSize(text, size, limit: limit, width: width ?? Typo.contentWidth)
+        Text(text).font(Typo.fixed(points, .light))
+            .tracking(-points * 0.026)
+            .foregroundStyle(color)
+            .lineLimit(1).fixedSize()
+            .frame(height: points)
+            .padding(.leading, -points * Typo.bearing(text))
     }
 }
 
-/// Abschnittstitel (halbfett 19) mit ruhiger Nebenangabe rechts (z. B. „Mappen · 3 von 7 vollständig“).
+struct Hairline: View {
+    var body: some View { Rectangle().fill(Palette.hair).frame(height: 1).accessibilityHidden(true) }
+}
+
+struct Chevron: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        GlyphView(glyph: .next, size: typeSize.isAccessibilitySize ? 24 : 14, weight: 2).foregroundStyle(Palette.sub)
+    }
+}
+
+/// Abschnittstitel (halbfett 19) mit ruhiger Nebenangabe rechts („Mappen“, „3 von 7 vollständig“).
 struct SectionLabel: View {
     let title: String
-    var detail: String? = nil
+    var detail: String?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
         layout {
             Text(title).font(Typo.fitting(title, 19, .semibold, .title3, inset: 40)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            if !typeSize.isAccessibilitySize { Spacer() }
-            if let detail { Text(detail).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.quiet) }
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+            if let detail {
+                Text(detail).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 20)
     }
 }
 
-/// Hauptknopf: violette Pille, Höhe 56. `filled: false` = weiße Pille mit feinem Rand (Nebenknopf).
-/// Ausgeschaltet: graue Pille.
+// MARK: Knöpfe
+
+/// Hauptknopf: Kapsel in der Textfarbe, 56 hoch. Violett nur „Papier scannen“. Ausgeschaltet: grau.
 struct SlabButtonStyle: ButtonStyle {
-    var filled = true
+    var isScan = false
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(Typo.text(17, .semibold, .headline))
-            .foregroundStyle(!isEnabled ? Palette.sub : filled ? Palette.onTab : Palette.ink)
-            .frame(maxWidth: .infinity, minHeight: filled ? 56 : 48)
-            .padding(.horizontal, 12)
-            .background(!isEnabled ? Palette.off : filled ? Palette.tab : Palette.card, in: Capsule())
-            .overlay { if !filled { Capsule().stroke(Palette.hair, lineWidth: 1) } }
+        let isLarge = typeSize.isAccessibilitySize
+        let ground: Color = !isEnabled ? Palette.off : isScan ? Palette.tab : Palette.ink
+        let label: Color = !isEnabled ? Palette.onOff : isScan ? Palette.onTab : Palette.onInk
+        return configuration.label
+            .font(Typo.capped(17, limit: 28, .semibold, .headline))
+            .foregroundStyle(label)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, minHeight: isLarge ? 72 : 56)
+            .padding(.horizontal, 20).padding(.vertical, isLarge ? 6 : 0)
+            .background(ground, in: RoundedRectangle(cornerRadius: isLarge ? 36 : 28, style: .continuous))
+            .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.75 : 1)
+    }
+}
+
+/// Helle Pille mit feinem Rand, 44 hoch.
+struct PillButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 18).padding(.vertical, 4)
+            .frame(minHeight: 44)
+            .background(Palette.card, in: Capsule())
+            .overlay(Capsule().strokeBorder(Palette.hair, lineWidth: 1))
+            .contentShape(Capsule())
+            .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
 
 extension ButtonStyle where Self == SlabButtonStyle {
     static var slab: SlabButtonStyle { SlabButtonStyle() }
-    static var slabOutline: SlabButtonStyle { SlabButtonStyle(filled: false) }
+    static var slabScan: SlabButtonStyle { SlabButtonStyle(isScan: true) }
 }
 
-/// Eine Seite der Textstellen-Klammer: offene eckige Klammer mit leicht runden Ecken.
-struct BracketShape: Shape {
-    var leading = true
+extension ButtonStyle where Self == PillButtonStyle {
+    static var pill: PillButtonStyle { PillButtonStyle() }
+}
 
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        let r = min(4, rect.width, rect.height / 2)
-        let edge = leading ? rect.minX : rect.maxX
-        let open = leading ? rect.maxX : rect.minX
-        let dir: CGFloat = leading ? 1 : -1
-        p.move(to: CGPoint(x: open, y: rect.minY))
-        p.addLine(to: CGPoint(x: edge + dir * r, y: rect.minY))
-        p.addQuadCurve(to: CGPoint(x: edge, y: rect.minY + r), control: CGPoint(x: edge, y: rect.minY))
-        p.addLine(to: CGPoint(x: edge, y: rect.maxY - r))
-        p.addQuadCurve(to: CGPoint(x: edge + dir * r, y: rect.maxY), control: CGPoint(x: edge, y: rect.maxY))
-        p.addLine(to: CGPoint(x: open, y: rect.maxY))
-        return p
+/// Runder Knopf 44 mit einem Zeichen; bei sehr großer Schrift 56.
+struct RoundLabel: View {
+    let glyph: Glyph
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let size: CGFloat = typeSize.isAccessibilitySize ? 56 : 44
+        GlyphView(glyph: glyph, size: size * 0.48, weight: 2).foregroundStyle(Palette.ink)
+            .frame(width: size, height: size)
+            .background(Palette.card, in: Circle())
+            .overlay(Circle().strokeBorder(Palette.hair, lineWidth: 1))
+            .contentShape(Circle())
     }
 }
 
-/// Marke der App, die „Textstellen-Klammer“: eine wörtliche Stelle aus dem Papier in eckigen Klammern. Violett nur an
-/// der einen wichtigsten Stelle je Bildschirm (`accent`), in Listen grau.
-struct QuoteBracket: View {
-    let text: String
-    /// Mit „…“ (Zitat) oder ohne (hervorgehobene Zeile im Textauszug).
-    var quoted = true
-    /// Größer und halbfett (Textauszug beim Ablegen).
-    var emphasized = false
-    var accent = false
-    /// Hintergrund in der Klammer (z. B. weiß auf der getönten Hauptkarte).
-    var fill: Color? = nil
-
+/// Leiser Textknopf über die ganze Breite.
+struct QuietLabel: View {
+    let title: String
     var body: some View {
-        Text(quoted ? "„" + text + "“" : text)
-            .font(emphasized ? Typo.text(17, .semibold) : Typo.text(14, .regular, .subheadline))
-            .foregroundStyle(Palette.ink)
+        Text(title).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.quiet)
+            .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.leading, 12).padding(.trailing, 10).padding(.vertical, emphasized ? 7 : 5)
-            .background(fill ?? Color.clear, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
-            .overlay(alignment: .leading) {
-                BracketShape(leading: true)
-                    .stroke(accent ? Palette.tab : Palette.sub.opacity(0.55), lineWidth: 2)
-                    .frame(width: 7)
-                    .padding(.vertical, 1).padding(.leading, 1)
-            }
-            .overlay(alignment: .trailing) {
-                BracketShape(leading: false)
-                    .stroke(accent ? Palette.tab : Palette.sub.opacity(0.55), lineWidth: 2)
-                    .frame(width: 7)
-                    .padding(.vertical, 1).padding(.trailing, 1)
-            }
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
     }
 }
 
-/// Kleines Etikett in einer Kapsel (z. B. „sicher erkannt“, „noch 3 Tage“).
-struct TagChip: View {
-    let text: String
-    var color: Color = Palette.sub
-    var fill: Color = Palette.surface
-
-    var body: some View {
-        Text(text).font(Typo.text(12.5, .medium, .caption)).foregroundStyle(color)
-            .lineLimit(1).minimumScaleFactor(0.8)
-            .padding(.horizontal, 9).padding(.vertical, 4)
-            .background(fill, in: Capsule())
-    }
-}
-
-/// Kästchen zum Ankreuzen (Notfallmappe): leer mit grauem Rand, gewählt dunkel mit Haken.
-struct CheckSquare: View {
+/// Runde Auswahl: gewählt ein dunkler Ring, sonst ein feiner Kreis.
+struct RadioMark: View {
     let on: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .fill(on ? Palette.ink : Color.clear)
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .stroke(on ? Palette.ink : Palette.sub.opacity(0.45), lineWidth: 1.6)
-            if on {
-                GlyphView(glyph: .check, size: 16, weight: 2.4).foregroundStyle(Palette.onInk)
+        let size: CGFloat = typeSize.isAccessibilitySize ? 34 : 24
+        Circle().strokeBorder(on ? Palette.ink : Palette.empty, lineWidth: on ? size * 0.31 : 1.75)
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Schalter in der Textfarbe; der Knopf darin bleibt auch im Dunkeln sichtbar.
+struct InkToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 12) {
+            configuration.label
+            Spacer(minLength: 0)
+            Button { withAnimation(.easeOut(duration: 0.18)) { configuration.isOn.toggle() } } label: {
+                Capsule().fill(configuration.isOn ? Palette.ink : Palette.empty.opacity(0.5))
+                    .frame(width: 51, height: 31)
+                    .overlay(alignment: configuration.isOn ? .trailing : .leading) {
+                        Circle().fill(configuration.isOn ? Palette.onInk : Color.white).padding(2)
+                    }
+                    .tapArea()
             }
+            .buttonStyle(.plain)
         }
-        .frame(width: 24, height: 24)
-        .accessibilityHidden(true)
+        .accessibilityRepresentation {
+            Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch)
+        }
     }
 }
 
-/// Kopf eines Papiers als kleines Bild: der obere Teil der Seite, damit Ausweis, Police und Mietvertrag schon ohne
-/// Titel zu unterscheiden sind. Quer liegende Papiere (Ausweis, Karte) bleiben quer.
-final class HeadShot: @unchecked Sendable {
-    let image: UIImage
-    let isLandscape: Bool
-    init(image: UIImage, isLandscape: Bool) { self.image = image; self.isLandscape = isLandscape }
+extension ToggleStyle where Self == InkToggleStyle {
+    static var ink: InkToggleStyle { InkToggleStyle() }
 }
 
-/// Kleine Bilder der ersten Seite einer abgelegten PDF (nur auf dem Gerät erzeugt, im Speicher zwischengelagert).
-enum PageThumbs {
-    private static let cache = NSCache<NSURL, HeadShot>()
-    /// So viel der Seitenhöhe zeigt die Vorschau.
-    static let headPart: CGFloat = 0.42
-    static let aspect: CGFloat = 64.0 / 80.0
+// MARK: Erinnerungen
 
-    static func clear() {
-        cache.removeAllObjects()
-        sheets.removeAllObjects()
-    }
-
-    private static let sheets = NSCache<NSURL, HeadShot>()
-
-    /// Ganze erste Seite; liegt darauf nur eine Karte (Ausweis), nur die Karte.
-    static func sheet(for url: URL) async -> HeadShot? {
-        if let hit = sheets.object(forKey: url as NSURL) { return hit }
-        let made = await Task.detached(priority: .utility) { () -> HeadShot? in
-            guard let page = PDFDocument(url: url)?.page(at: 0) else { return nil }
-            let image = PDFMaker.image(of: page, width: 640)
-            guard let card = cut(image), card.isLandscape else { return HeadShot(image: image, isLandscape: false) }
-            return card
-        }.value
-        if let made { sheets.setObject(made, forKey: url as NSURL) }
-        return made
-    }
-
-    static func head(for url: URL) async -> HeadShot? {
-        if let hit = cache.object(forKey: url as NSURL) { return hit }
-        let made = await Task.detached(priority: .utility) { () -> HeadShot? in
-            guard let page = PDFDocument(url: url)?.page(at: 0) else { return nil }
-            return cut(PDFMaker.image(of: page, width: 900))
-        }.value
-        if let made { cache.setObject(made, forKey: url as NSURL) }
-        return made
-    }
-
-    static func cut(_ page: UIImage) -> HeadShot? {
-        guard let cg = page.cgImage else { return nil }
-        let (rect, landscape) = headRect(of: page)
-        guard rect.width > 1, rect.height > 1, let part = cg.cropping(to: rect) else { return nil }
-        return HeadShot(image: UIImage(cgImage: part), isLandscape: landscape)
-    }
-
-    /// Ausschnitt in Pixeln. Grundlage ist ein grobes Graubild: Was ist nicht weiß, und wo steht das meiste?
-    static func headRect(of page: UIImage) -> (rect: CGRect, isLandscape: Bool) {
-        let size = page.size
-        let cols = 60, rows = max(1, Int((60 * size.height / max(size.width, 1)).rounded()))
-        var gray = [UInt8](repeating: 255, count: cols * rows)
-        let drawn: Bool = gray.withUnsafeMutableBytes { buffer in
-            guard let cg = page.cgImage,
-                  let ctx = CGContext(data: buffer.baseAddress, width: cols, height: rows, bitsPerComponent: 8, bytesPerRow: cols,
-                                      space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
-            ctx.interpolationQuality = .medium
-            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: cols, height: rows))
-            return true
-        }
-        let whole = CGRect(x: 0, y: 0, width: size.width, height: size.height)
-        guard drawn else { return (whole, false) }
-        var minX = cols, maxX = -1, minY = rows, maxY = -1
-        for y in 0..<rows {
-            for x in 0..<cols where gray[y * cols + x] < 246 {
-                minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y)
-            }
-        }
-        guard maxX >= minX, maxY >= minY else { return (whole, false) }
-        let unit = size.width / CGFloat(cols)
-        let ink = CGRect(x: CGFloat(minX) * unit, y: CGFloat(minY) * unit, width: CGFloat(maxX - minX + 1) * unit,
-                         height: CGFloat(maxY - minY + 1) * unit)
-        // Quer liegende Karte allein auf dem Blatt (eine gefüllte Fläche, kein Text auf Weiß): ganz zeigen.
-        var filled = 0
-        for y in minY...maxY { for x in minX...maxX where gray[y * cols + x] < 246 { filled += 1 } }
-        let isCard = Double(filled) > 0.75 * Double((maxX - minX + 1) * (maxY - minY + 1))
-        if isCard, ink.width > ink.height * 1.25, ink.width > size.width * 0.4, ink.height > size.height * 0.15 {
-            return (ink.intersection(whole), true)
-        }
-        // Oberer Teil der Seite, ab dem linken Rand der Schrift, damit der Titel vorn nicht angeschnitten ist. Steht links
-        // fast nichts (schmaler Bon in der Blattmitte), dort, wo am meisten steht.
-        let height = min(size.height * headPart, size.height)
-        let width = min(height * aspect, size.width)
-        let top = max(0, min(ink.minY - unit * 1.5, size.height - height))
-        let windowCols = max(1, Int(width / unit))
-        let rowRange = Int(top / unit)..<min(rows, Int((top + height) / unit))
-        let leftX = max(0, minX - 1)
-        var bestX = 0, bestInk = -1, leftInk = -1
-        for start in 0...max(0, cols - windowCols) {
-            var sum = 0
-            for y in rowRange { for x in start..<(start + windowCols) where gray[y * cols + x] < 200 { sum += 255 - Int(gray[y * cols + x]) } }
-            if start == leftX { leftInk = sum }
-            if sum > bestInk { bestInk = sum; bestX = start }
-        }
-        if leftInk >= 0, Double(leftInk) >= 0.55 * Double(bestInk) { bestX = leftX }
-        let left = min(max(0, CGFloat(bestX) * unit), size.width - width)
-        return (CGRect(x: left, y: top, width: width, height: height).integral.intersection(whole), false)
-    }
-}
-
-/// Vorschau eines Papiers, 64 × 80: Kopf der ersten Seite (abgelegtes PDF) oder ein Bild. Ohne Papier ein leerer Platz.
-struct PageThumb: View {
-    var url: URL? = nil
-    var image: UIImage? = nil
-    var width: CGFloat = 64
-    var height: CGFloat = 80
-    @State private var head: HeadShot?
+/// Glocke und Satz zur Erinnerung. Sind Erinnerungen aus, steht an derselben Stelle der eine Schritt dagegen; gilt für alle Seiten
+/// gleich, weil der Stand aus `AppNav.reminders` kommt.
+struct ReminderLine: View {
+    let text: String
+    @Environment(AppNav.self) private var nav
+    @Environment(DocStore.self) private var store
+    @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 5, style: .continuous)
-        ZStack {
-            if let image {
-                page(image).clipShape(shape).overlay(shape.stroke(Palette.hair, lineWidth: 1))
-            } else if let head, head.isLandscape {
-                Image(uiImage: head.image).resizable().scaledToFit()
-                    .frame(width: width)
-                    .clipShape(shape)
-                    .overlay(shape.stroke(Palette.hair, lineWidth: 1))
-            } else if let head {
-                page(head.image).clipShape(shape).overlay(shape.stroke(Palette.hair, lineWidth: 1))
-            } else if url != nil {
-                shape.fill(Palette.surface)
-            } else {
-                shape.stroke(Palette.sub.opacity(0.45), style: StrokeStyle(lineWidth: 1.2, dash: [4, 4]))
-            }
-        }
-        .frame(width: width, height: height)
-        .accessibilityHidden(true)
-        .task(id: url) {
-            guard image == nil, let url else { return }
-            head = await PageThumbs.head(for: url)
-        }
-    }
-
-    private func page(_ image: UIImage) -> some View {
-        Image(uiImage: image).resizable().scaledToFill()
-            .frame(width: width, height: height, alignment: .top)
-            .background(Color.white)
-            .clipped()
-    }
-}
-
-/// Markenzeichen (design/Hausakte.md D1): der echte Ausschnitt des Papiers, die Fundstelle von der
-/// violetten Klammer umfasst, die beim Öffnen einrastet. Lässt sich die Stelle nicht finden, steht der Text da.
-struct QuoteSnippet: View {
-    enum Source {
-        case file(URL)
-        /// Noch nicht abgelegt.
-        case draft(Data)
-
-        var name: String {
-            switch self {
-            case .file(let url): return url.lastPathComponent
-            case .draft(let data): return String(data.count)
-            }
-        }
-    }
-
-    let source: Source
-    let quote: String
-    let page: Int
-    var height: CGFloat = 118
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var snippet: QuoteLocator.Snippet?
-    @State private var missing = false
-    @State private var closed = false
-
-    var body: some View {
-        Group {
-            if missing {
-                QuoteBracket(text: quote, accent: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                GeometryReader { geo in
-                    ZStack(alignment: .topLeading) {
-                        Color.white
-                        if let snippet {
-                            Image(uiImage: snippet.image).resizable()
-                                .frame(width: geo.size.width, height: geo.size.height)
-                            bracket(snippet.box, in: geo.size)
+        let isLarge = typeSize.isAccessibilitySize
+        if let status = nav.reminders, status != .on {
+            let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+            layout {
+                sentence(T("deadlines.off"), symbol: "bell.slash")
+                if !isLarge { Spacer(minLength: 0) }
+                Button(status == .denied ? T("deadlines.allow") : T("deadlines.turnOn")) {
+                    Task {
+                        await nav.enableReminders(store: store) {
+                            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                         }
                     }
-                    .task(id: "\(source.name)\(quote)\(Int(geo.size.width))") { await load(geo.size) }
                 }
-                .frame(height: height)
-                .paperSheet()
+                .buttonStyle(.pill)
+                .accessibilityIdentifier("turnOnReminders")
             }
+        } else {
+            sentence(text, symbol: "bell").opacity(nav.reminders == nil ? 0 : 1)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(quote)
     }
 
-    private func bracket(_ box: CGRect, in size: CGSize) -> some View {
-        let r = CGRect(x: box.minX * size.width, y: box.minY * size.height, width: box.width * size.width,
-                       height: box.height * size.height).insetBy(dx: -14, dy: -8)
-            .intersection(CGRect(origin: .zero, size: size).insetBy(dx: 3, dy: 3))
-        return HStack {
-            BracketShape(leading: true).stroke(Palette.mark, lineWidth: 3).frame(width: 9)
-            Spacer(minLength: 0)
-            BracketShape(leading: false).stroke(Palette.mark, lineWidth: 3).frame(width: 9)
+    private func sentence(_ text: String, symbol: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 7) {
+            if !typeSize.isAccessibilitySize {
+                Image(systemName: symbol).font(.system(size: 15)).accessibilityHidden(true)
+            }
+            Text(text).font(Typo.text(15, .regular, .subheadline)).fixedSize(horizontal: false, vertical: true)
         }
-        .frame(width: max(r.width, 20), height: max(r.height, 14))
-        .scaleEffect(x: closed ? 1 : 1.35, y: closed ? 1 : 1.2)
-        .opacity(closed ? 1 : 0)
-        .position(x: r.midX, y: r.midY)
-    }
-
-    private func load(_ size: CGSize) async {
-        guard size.width > 40 else { return }
-        let found: QuoteLocator.Snippet?
-        switch source {
-        case .file(let url): found = await QuoteLocator.snippet(url: url, quote: quote, page: page, size: size)
-        case .draft(let data): found = await QuoteLocator.snippet(data: data, quote: quote, page: page, size: size)
-        }
-        guard !Task.isCancelled else { return }
-        snippet = found
-        missing = found == nil
-        guard found != nil, !closed else { return }
-        if reduceMotion { closed = true } else { withAnimation(.easeOut(duration: 0.3)) { closed = true } }
+        .foregroundStyle(Palette.quiet)
+        .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : nil, alignment: .leading)
     }
 }
 
-/// Reiht Chips um, statt sie am Rand abzuschneiden.
+/// Reiht Wörter und Pillen um, statt sie am Rand abzuschneiden.
 struct FlowRow: Layout {
     var spacing: CGFloat = 8
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let frames = arrange(proposal.width ?? .infinity, subviews)
-        return CGSize(width: proposal.width ?? (frames.map(\.maxX).max() ?? 0), height: frames.map(\.maxY).max() ?? 0)
+        return CGSize(width: frames.map(\.maxX).max() ?? 0, height: frames.map(\.maxY).max() ?? 0)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        for (view, frame) in zip(subviews, arrange(bounds.width, subviews)) {
+        for (view, frame) in zip(subviews, arrange(bounds.width + 0.5, subviews)) {
             view.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
                        proposal: ProposedViewSize(width: frame.width, height: frame.height))
         }
@@ -664,7 +524,7 @@ struct FlowRow: Layout {
         for view in subviews {
             var size = view.sizeThatFits(.unspecified)
             if size.width > width { size = view.sizeThatFits(ProposedViewSize(width: width, height: nil)) }
-            if x > 0, x + size.width > width { x = 0; y += line + spacing; line = 0 }
+            if x > 0, x + size.width > width { x = 0; y += line + spacing / 2; line = 0 }
             out.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
             x += size.width + spacing
             line = max(line, size.height)
@@ -684,58 +544,37 @@ extension View {
         overlay(alignment: .top) { Color.clear.frame(height: 1).background(color, ignoresSafeAreaEdges: .top) }
     }
 
-    /// Fester Knopf unten: Haarlinie darüber, damit Text, der darunter hindurchscrollt, nicht abgeschnitten wirkt.
-    func footerBar() -> some View {
-        padding(.horizontal, 20).padding(.vertical, 10)
-            .frame(maxWidth: .infinity)
-            .background(Palette.paper)
-            .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
+    /// Hauptknopf unten. Bei sehr großer Schrift (`isPinned: false`) steht er stattdessen am Ende des Inhalts, damit er nichts
+    /// verdeckt.
+    func bottomButton<Bar: View>(isPinned: Bool, @ViewBuilder _ bar: () -> Bar) -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            if isPinned {
+                bar()
+                    .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 4)
+                    .frame(maxWidth: .infinity)
+                    .background(Palette.paper.ignoresSafeArea(edges: .bottom))
+            }
+        }
     }
 
-    /// Offener, gestrichelter Rahmen in der angegebenen Farbe (z. B. Rot für „Bitte eintragen“).
-    func dashedBox(_ color: Color) -> some View {
-        background(Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(color, style: StrokeStyle(lineWidth: 1.2, dash: [6, 4])))
-    }
-
-    /// Weiße Karte mit feinem Rand (Listen, Hauptkarte, Felder).
+    /// Weiße Gruppe mit feinem Rand („Ich“, Felder).
     func surfaceBox(_ radius: CGFloat = Palette.radius) -> some View {
         background(Palette.card, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Palette.hair, lineWidth: 1))
     }
-
-}
-
-/// Text des Ortes einer Textstelle, z. B. „Seite 2, Zeile 14 · sicher erkannt“.
-func sourceLine(_ d: Deadline) -> String {
-    var parts: [String] = []
-    if let page = d.page, let line = d.line { parts.append(T("source.pageLine", page, line)) }
-    parts.append(d.certainty.label)
-    return parts.joined(separator: " · ")
 }
 
 /// Tage von heute bis zum Datum (heute = 0, gestern = -1).
-func daysUntil(_ date: Date, from now: Date = .now) -> Int {
+func daysUntil(_ date: Date, from now: Date = AppClock.now) -> Int {
     let cal = Calendar.current
     return cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: date)).day ?? 0
 }
 
 /// „heute“, „noch 1 Tag“, „noch 12 Tage“, „vor 3 Tagen abgelaufen“.
 func daysLeftText(_ days: Int) -> String {
-    if days < 0 { return T("doc.daysAgo", -days) }
-    if days == 0 { return T("days.today") }
-    return days == 1 ? T("days.one") : T("days.left", days)
+    if days < 0 { return T("doc.daysAgo", count: -days) }
+    return days == 0 ? T("days.today") : T("days.left", count: days)
 }
 
-extension Date {
-    /// Tag und Monat für die große Zahl, z. B. „18. Dez.“ bzw. „Dec 18“.
-    var dayMonthShort: String {
-        formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale))
-    }
-
-    /// Nur der Tag, zweistellig, z. B. „03“.
-    var dayNumber: String {
-        formatted(.dateTime.day(.twoDigits).locale(AppLang.locale))
-    }
-}
+/// Bis zu sieben Tagen vor dem Ende steht das Datum in Rot.
+func isUrgent(_ days: Int) -> Bool { days <= 7 }

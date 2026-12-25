@@ -66,6 +66,7 @@ struct AppRoot: View {
         .fullScreenCover(isPresented: $core.isPaywallPresented) {
             FullAccessView { core.isPaywallPresented = false }
                 .environment(core)
+                .environment(store)
                 .environment(\.locale, AppLang.locale)
                 .dynamicTypeSize(...Typo.largest)
         }
@@ -129,18 +130,47 @@ final class AppNav {
     var request: Request?
     /// Das Papier, das in einer Mappe fehlt und gerade gescannt wird. Hilft beim Ablegen, wenn der Text nichts verrät.
     var expected: DocKind?
-    /// Eine Mappe ist aufgeschlagen: Hinter der Uhr steht dann die Farbe der Mappe.
-    var isFolderOpen = false
+    /// Mappe, aus der heraus gescannt wird („Weiteres Papier hinzufügen“). Gilt wie `expected` nur ohne Hinweis im Text.
+    var hint: Folder?
 
     /// „Scannen“ an der Lücke in einer Mappe.
     func scanMissing(_ kind: DocKind) {
         expected = kind
         request = .scan
     }
-    /// Heute, 0 Uhr. Ansichten mit Resttagen lesen diesen Wert, damit sie sich nach Mitternacht neu zeichnen.
-    private(set) var today = Calendar.current.startOfDay(for: .now)
 
-    func refreshDay(now: Date = .now) {
+    /// Weiteres Papier für diese Mappe.
+    func scan(into folder: Folder) {
+        hint = folder
+        request = .scan
+    }
+
+    /// Ob Erinnerungen wirklich kommen: eine Quelle für alle Seiten. `nil` = noch nicht bekannt, dann steht nirgends etwas dazu.
+    private(set) var reminders: ReminderStatus?
+
+    func refreshReminders() async { reminders = await ReminderStatus.current() }
+
+    /// Der eine Schritt, damit Erinnerungen kommen: Schalter an, um Erlaubnis bitten oder in die iPhone-Einstellungen.
+    func enableReminders(store: DocStore, openSettings: () -> Void) async {
+        reminders = await ReminderPlanner.enable(reminders ?? .notAsked, store: store, openSettings: openSettings)
+    }
+
+    func turnOffReminders(store: DocStore) async {
+        UserDefaults.standard.set(false, forKey: Prefs.remindersKey)
+        reminders = .off
+        await ReminderPlanner.refresh(store: store)
+    }
+
+    /// Nach einer neuen Frist um Erlaubnis bitten und planen.
+    func askForReminders(store: DocStore) async {
+        await ReminderPlanner.askAndPlan(store: store)
+        await refreshReminders()
+    }
+
+    /// Heute, 0 Uhr. Ansichten mit Resttagen lesen diesen Wert, damit sie sich nach Mitternacht neu zeichnen.
+    private(set) var today = Calendar.current.startOfDay(for: AppClock.now)
+
+    func refreshDay(now: Date = AppClock.now) {
         let day = Calendar.current.startOfDay(for: now)
         if day != today { today = day }
     }

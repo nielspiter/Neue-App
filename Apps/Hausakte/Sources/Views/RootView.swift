@@ -44,11 +44,15 @@ struct RootView: View {
     @State private var notice: ScanNotice?
     /// Lücke in einer Mappe, für die gerade gescannt wird; `nil` beim gewöhnlichen Scannen.
     @State private var expected: DocKind?
+    /// Mappe, in die das nächste Papier soll, wenn sein Text nichts verrät.
+    @State private var hint: Folder?
     @State private var wasInBackground = false
     /// Zeitzone beim letzten Lesen: Fristen sind Kalendertage und werden für die neue Zone neu gelesen.
     @State private var zone = TimeZone.current.identifier
     @AppStorage(Prefs.lockKey) private var lockEnabled = false
+    #if DEBUG
     @MainActor private static var didSeed = false
+    #endif
     private static let barHeight: CGFloat = 64
     private let guardian = LockGuard.shared
 
@@ -90,7 +94,7 @@ struct RootView: View {
                 if case .success(let url) = result { importFile(url) }
             }
             .fullScreenCover(item: $scanned) { pages in
-                FilingView(source: pages.source, expected: expected) {
+                FilingView(source: pages.source, expected: expected, folderHint: hint) {
                     ScanInbox.queue.async { ScanInbox.clear() }
                     scanned = nil
                 }
@@ -100,7 +104,7 @@ struct RootView: View {
                 .dynamicTypeSize(...Typo.largest)
             }
             .sheet(item: $nav.openDoc) { doc in
-                NavigationStack { DocumentView(docID: doc.id) }
+                DocumentView(docID: doc.id)
                     .environment(store)
                     .environment(nav)
                     .dynamicTypeSize(...Typo.largest)
@@ -120,7 +124,7 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.paper.ignoresSafeArea())
-            .coversStatusBar(nav.tab == .archive && nav.isFolderOpen ? Palette.folderFront : Palette.paper)
+            .coversStatusBar()
 
             bar
         }
@@ -142,6 +146,7 @@ struct RootView: View {
             zone = now
             nav.refreshDay()
             replan()
+            Task { await nav.refreshReminders() }
         }
     }
 
@@ -150,6 +155,8 @@ struct RootView: View {
         nav.request = nil
         expected = nav.expected
         nav.expected = nil
+        hint = nav.hint
+        nav.hint = nil
         switch request {
         case .scan: startScan()
         case .photos: pickPhotos()
@@ -157,36 +164,53 @@ struct RootView: View {
         }
     }
 
-    /// Flache weiße Leiste mit Haarlinie oben; Scannen als Amethyst-Kreis in der Mitte (Entwurf „Klammer“).
+    /// Fünf gleiche Fünftel, auf jeder Seite dieselbe Leiste. Scannen ist überall der eine violette Knopf.
     private var bar: some View {
-        HStack(alignment: .center, spacing: 0) {
+        HStack(alignment: .top, spacing: 0) {
             tabButton(.archive, T("tab.archive"), .shelf)
             tabButton(.deadlines, T("tab.deadlines"), .deadlines)
-            Menu {
-                Button { nav.request = .scan } label: { Label(T("import.camera"), systemImage: "camera") }
-                Button { nav.request = .photos } label: { Label(T("import.photos"), systemImage: "photo") }
-                Button { nav.request = .files } label: { Label(T("import.files"), systemImage: "folder") }
-            } label: {
-                GlyphView(glyph: .scan, size: 24, weight: 2)
-                    .foregroundStyle(Palette.onTab)
-                    .frame(width: 54, height: 54)
-                    .background(Palette.tab, in: Circle())
-                    .frame(maxWidth: .infinity)
-                    .contentShape(Rectangle())
-            } primaryAction: {
-                nav.request = .scan
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("tab.scan"))
-            .accessibilityIdentifier("scanButton")
+            scanButton
             tabButton(.emergency, T("tab.emergency.short"), .emergency, spoken: T("tab.emergency"))
             tabButton(.me, T("tab.me"), .person)
         }
-        .padding(.horizontal, 6)
+        .padding(.top, 8)
         .frame(maxWidth: .infinity)
-        .frame(height: Self.barHeight)
+        .frame(height: Self.barHeight, alignment: .top)
         .background(Palette.card.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
+        .overlay(alignment: .top) { Hairline() }
+    }
+
+    private var scanButton: some View {
+        Menu {
+            Button { nav.request = .scan } label: { Label(T("import.camera"), systemImage: "camera") }
+            Button { nav.request = .photos } label: { Label(T("import.photos"), systemImage: "photo") }
+            Button { nav.request = .files } label: { Label(T("import.files"), systemImage: "folder") }
+        } label: {
+            VStack(spacing: 4) {
+                GlyphView(glyph: .scan, size: 21, weight: 2.1)
+                    .foregroundStyle(Palette.onTab)
+                    .frame(width: 56, height: 30)
+                    .background(Palette.tab, in: Capsule())
+                    .padding(.vertical, -3)
+                barLabel(T("tab.scan"), on: false)
+            }
+            .padding(.top, 3)
+            .frame(maxWidth: .infinity, minHeight: 50, alignment: .top)
+            .contentShape(Rectangle())
+        } primaryAction: {
+            nav.request = .scan
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("tab.scan"))
+        .accessibilityIdentifier("scanButton")
+    }
+
+    /// Die Leiste wächst nicht mit; beim langen Drücken zeigt iOS den Namen groß.
+    private func barLabel(_ title: String, on: Bool) -> some View {
+        Text(title).font(Typo.fixed(11, on ? .semibold : .medium))
+            .foregroundStyle(on ? Palette.ink : Palette.sub)
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .padding(.horizontal, 2)
     }
 
     private func tabButton(_ tab: AppNav.Tab, _ title: String, _ glyph: Glyph, spoken: String? = nil) -> some View {
@@ -196,16 +220,18 @@ struct RootView: View {
             nav.tab = tab
         } label: {
             VStack(spacing: 4) {
-                GlyphView(glyph: glyph, size: 24)
-                Text(title).font(Typo.capped(11, limit: 14, .medium, .caption2)).lineLimit(1).minimumScaleFactor(0.6)
+                GlyphView(glyph: glyph, size: 24, weight: on ? 2.1 : 1.7)
+                    .foregroundStyle(on ? Palette.ink : Palette.sub)
+                barLabel(title, on: on)
             }
-            .foregroundStyle(on ? Palette.tab : Palette.quiet)
-            .frame(maxWidth: .infinity, minHeight: 50)
+            .padding(.top, 3)
+            .frame(maxWidth: .infinity, minHeight: 50, alignment: .top)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(spoken ?? title)
         .accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityShowsLargeContentViewer { Text(spoken ?? title) }
     }
 
     /// Gratis-Grenze vor jedem neuen Papier (Scannen und Einlesen gleich).
@@ -218,7 +244,7 @@ struct RootView: View {
     /// Scannen (Tipp 1 von höchstens 4, SOLL.md P2). Ohne Dokumentkamera (Simulator) aus Fotos wählen.
     private func startScan() {
         guard mayAdd() else { return }
-        if UserDefaults.standard.bool(forKey: "seedDemo") { return }
+        if AppClock.isDemo { return }
         guard VNDocumentCameraViewController.isSupported else {
             pickPhotos()
             return
@@ -274,36 +300,37 @@ struct RootView: View {
     private func start() {
         let defaults = UserDefaults.standard
         if let raw = defaults.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }
-        if defaults.bool(forKey: "seedDemo") {
-            if !Self.didSeed {
-                Self.didSeed = true
-                // Fotos mit und ohne abgelaufene Frist brauchen je eine frische Beispiel-Akte.
-                if defaults.bool(forKey: "shotOverdue") == store.overdue().isEmpty { store.wipe() }
-                if defaults.string(forKey: "shotScreen") == "leer" { store.wipe() } else { DemoData.seed(into: store) }
-                showForPhoto(defaults.string(forKey: "shotScreen"))
-            }
-        } else if scanned == nil, let pending = ScanInbox.load() {
-            scanned = ScannedPages(source: pending)
+        #if DEBUG
+        if AppClock.isDemo, !Self.didSeed {
+            Self.didSeed = true
+            // Immer frisch: Eine Beispiel-Akte von einem früheren Start (andere Sprache, anderer Stand) wird ersetzt.
+            store.wipe()
+            if defaults.string(forKey: "shotScreen") != "leer" { DemoData.seed(into: store) }
+            showForPhoto(defaults.string(forKey: "shotScreen"))
         }
+        #endif
+        if !AppClock.isDemo, scanned == nil, let pending = ScanInbox.load() { scanned = ScannedPages(source: pending) }
         nav.refreshDay()
         guardian.start(enabled: lockEnabled)
         // Reste vom letzten Teilen (App dabei beendet) entfernen.
         if scanned == nil, defaults.string(forKey: "shotScreen") != "export" { Cleanup.sharedCopies() }
         replan()
-        Task { await store.recognizePending() }
+        Task {
+            await nav.refreshReminders()
+            await store.recognizePending()
+        }
     }
 
-    /// Nur für Bildschirmfotos der CI: Startargument `-shotScreen papier|ablegen|sperre|leer` (weitere in den Ansichten) mit der Beispiel-Akte.
+    #if DEBUG
+    /// Nur für Bildschirmfotos der CI: Startargument `-shotScreen papier|ablegen|name|sperre|leer` (weitere in den Ansichten) mit der
+    /// Beispiel-Akte.
     private func showForPhoto(_ name: String?) {
         switch name {
-        case "name":
-            // Ein Scan mit verlesenem Firmennamen: Er darf nicht von selbst im Titel stehen.
-            scanned = ScannedPages(source: .images([DemoPaper.scan(issuer: "Nordsem Versicherung Af")]))
-        case "papier": nav.openDoc = store.upcoming().first
-        case "ablegen": scanned = ScannedPages(source: .images([DemoPaper.scan()]))
+        case "papier": nav.openDoc = store.upcoming(from: AppClock.now).first
+        case "ablegen", "name": scanned = ScannedPages(source: .images([DemoPaper.scan(.liability)]))
         case "sperre":
             // Papier offen und gesperrt: Es darf nur das Sperrbild zu sehen sein.
-            nav.openDoc = store.upcoming().first
+            nav.openDoc = store.upcoming(from: AppClock.now).first
             guardian.authenticate = { false }
             Task {
                 try? await Task.sleep(for: .seconds(1))
@@ -312,6 +339,7 @@ struct RootView: View {
         default: break
         }
     }
+    #endif
 
     private func replan() {
         Task { await ReminderPlanner.refresh(store: store) }
@@ -348,27 +376,46 @@ private struct Notices: ViewModifier {
     }
 }
 
-/// Sperrbildschirm (Face ID / Code). Zeigt nichts von der Akte.
+/// Sperrbildschirm: nur die geschlossene Klammer mit dem Schloss. Zeigt nichts aus der Akte. Beim Entsperren öffnet sie sich.
 struct LockView: View {
     let onUnlock: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var unlockTitle: String {
+        switch AppLock.method {
+        case .faceID: return T("lock.faceID")
+        case .touchID: return T("lock.touchID")
+        case .code: return T("lock.code")
+        }
+    }
 
     var body: some View {
-        VStack(spacing: 18) {
-            Spacer()
-            FolderStage(visible: 22, backTop: 0) { EmptyView() } front: {
-                BrandMark(size: 46).frame(maxWidth: .infinity, minHeight: 138)
+        GeometryReader { geo in
+            VStack(spacing: 0) {
+                Spacer(minLength: 0).frame(height: geo.size.height * 0.34)
+                HStack(spacing: 12) {
+                    Image(systemName: "lock").font(.system(size: typeSize.isAccessibilitySize ? 32 : 24, weight: .medium))
+                        .foregroundStyle(Palette.mark)
+                        .accessibilityHidden(true)
+                    Text(T("lock.title")).font(Typo.fitting(T("lock.title"), 23, .semibold, .title2, inset: 130))
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                .padding(.horizontal, 24).padding(.vertical, 14)
+                .frame(maxWidth: .infinity, minHeight: 76)
+                .lensCard(closed: !LockGuard.shared.isOpening, ground: Palette.card)
+                .animation(.easeOut(duration: 0.24), value: LockGuard.shared.isOpening)
+                Text(T("lock.local")).font(Typo.text(16)).foregroundStyle(Palette.quiet)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 22)
+                Spacer(minLength: 20)
+                Button(unlockTitle, action: onUnlock).buttonStyle(.slab).padding(.bottom, 4)
             }
-            .frame(width: 216)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.bottom, 14)
-            .accessibilityHidden(true)
-            Text(AppBrand.displayName).font(Typo.title).foregroundStyle(Palette.ink)
-            Text(T("lock.title")).font(Typo.text(17)).foregroundStyle(Palette.sub).multilineTextAlignment(.center)
-            Spacer()
-            Button(T("lock.unlock"), action: onUnlock).buttonStyle(.slab).padding(.horizontal, 20)
-            Spacer().frame(height: 30)
+            .padding(.horizontal, 20)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette.paper.ignoresSafeArea())
         .dynamicTypeSize(...Typo.largest)
     }

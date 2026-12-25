@@ -7,9 +7,9 @@ struct SharedFile: Identifiable {
     let url: URL
 }
 
-/// „Notfallmappe“: oben die Mappe mit dem Titelblatt, wie es im PDF aussieht, vorn Seitenzahl und Kontaktblatt.
-/// „Für die Familie“ ist vorgewählt (design/Hausakte.md D5); geteilt wird trotzdem erst, wenn der Nutzer das PDF
-/// erstellt und selbst wählt, wohin. Gratis: die Mappe „Für die Familie“; weitere mit „Voll“ (kleines Schloss).
+/// „Notfallmappe“: oben das Titelblatt, wie es im PDF aussieht, mit Seitenzahl und den Seiten dahinter, darunter die Frage, für wen
+/// sie ist. „Familie“ ist vorgewählt; geteilt wird trotzdem erst, wenn der Nutzer das PDF erstellt und selbst wählt, wohin.
+/// Gratis ist die Mappe für die Familie; die weiteren gehören zu „Voll“. Fehlt etwas darin, steht es über dem Knopf.
 struct EmergencyView: View {
     enum Choice: Hashable {
         case recipient(EmergencyBinder.Recipient)
@@ -18,16 +18,26 @@ struct EmergencyView: View {
 
     @Environment(DocStore.self) private var store
     @Environment(CoreServices.self) private var core
+    @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var choice: Choice = .recipient(.family)
     @State private var custom: Set<Folder> = []
     @State private var shared: SharedFile?
     @State private var editContacts = false
+    @State private var showMissing = false
+    /// Fehlendes Papier, das nach dem Schließen der Liste gescannt wird.
+    @State private var scanNext: DocKind?
     @State private var failed = false
     @State private var isBuilding = false
-    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+    private var hasFull: Bool { core.purchases.hasAccess }
+
+    /// Ohne „Voll“ gibt es nur die Mappe für die Familie (SOLL.md 11).
+    private var current: Choice { hasFull ? choice : .recipient(.family) }
 
     private var folders: [Folder] {
-        switch choice {
+        switch current {
         case .recipient(let r): return r.folders
         case .custom: return Folder.allCases.filter { custom.contains($0) }
         }
@@ -36,203 +46,270 @@ struct EmergencyView: View {
     /// Mappen der Auswahl, in denen wirklich etwas liegt.
     private var sections: [EmergencyBinder.Section] { EmergencyBinder.sections(for: folders, in: store.docs) }
 
-    /// Gratis ist eine Notfallmappe (Für die Familie); alle anderen mit „Voll“ (SOLL.md 11).
-    private var isLocked: Bool { choice != .recipient(.family) && !core.purchases.hasAccess }
-
-    var body: some View {
-        let plan = currentPlan
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                ScreenHeader(meta: T("emergency.meta"), title: T("tab.emergency"))
-
-                overview(plan).padding(.horizontal, 20).padding(.top, 18)
-
-                SectionLabel(title: T("emergency.forWhom")).padding(.top, 22)
-                VStack(spacing: 0) {
-                    ForEach(Array(EmergencyBinder.Recipient.allCases.enumerated()), id: \.element.id) { i, r in
-                        optionRow(title: r.title, detail: r.folders.map(\.title).joined(separator: ", "),
-                                  selected: choice == .recipient(r),
-                                  locked: r != .family && !core.purchases.hasAccess, divider: i > 0) {
-                            choice = .recipient(r)
-                        }
-                    }
-                    optionRow(title: T("emergency.custom"), detail: T("emergency.custom.detail"), selected: choice == .custom,
-                              locked: !core.purchases.hasAccess, divider: true) {
-                        choice = .custom
-                    }
-                }
-                .openRows()
-                .padding(.top, 2)
-
-                if choice == .custom {
-                    SectionLabel(title: T("emergency.whatInside")).padding(.top, 22)
-                    customPicker.padding(.top, 2)
-                }
-
-                Text(T("emergency.note")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 20).padding(.top, 12)
-            }
-            .padding(.bottom, 20)
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            Button(action: share) {
-                Text(isLocked ? T("emergency.unlock") : isBuilding ? T("emergency.creating") : T("emergency.create")).lineLimit(1).minimumScaleFactor(0.7)
-            }
-            .buttonStyle(.slab)
-            .disabled(isBuilding || (sections.isEmpty && !isLocked))
-            .accessibilityIdentifier("shareEmergency")
-            .footerBar()
-        }
-        .background(Palette.paper.ignoresSafeArea())
-        .sheet(item: $shared, onDismiss: EmergencyBinder.clear) { file in ActivitySheet(items: [file.url]).ignoresSafeArea() }
-        .sheet(isPresented: $editContacts) { ContactsEditor() }
-        .alert(T("emergency.failed"), isPresented: $failed) { Button(T("common.close"), role: .cancel) {} }
-    }
-
-    /// Die Mappe selbst: Das Titelblatt schaut heraus, vorn stehen Seitenzahl und Kontaktblatt.
-    private func overview(_ plan: EmergencyBinder.Plan) -> some View {
-        FolderStage(visible: typeSize.isAccessibilitySize ? 26 : 152, backTop: typeSize.isAccessibilitySize ? 8 : 36) {
-            if !typeSize.isAccessibilitySize { titlePage(plan).padding(.leading, 24) }
-        } front: {
-            VStack(alignment: .leading, spacing: 2) {
-                if sections.isEmpty {
-                    Text(T("emergency.nothing")).font(Typo.text(16)).foregroundStyle(Palette.folderInk)
-                } else {
-                    Text(T("emergency.pages", plan.totalPages)).font(Typo.hero(32)).foregroundStyle(Palette.folderInk)
-                        .lineLimit(1).minimumScaleFactor(0.5)
-                }
-                Button { editContacts = true } label: {
-                    HStack(spacing: 6) {
-                        Text(store.index.contacts.isEmpty ? T("emergency.addContacts") : T("emergency.editContacts", store.index.contacts.count))
-                            .multilineTextAlignment(.leading)
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
-                    }
-                    .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.folderSub)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 6)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// Titelblatt der Mappe: Name, Stand und Inhalt mit den echten Seitenzahlen.
-    private func titlePage(_ plan: EmergencyBinder.Plan) -> some View {
-        let entries = Array(plan.entries.filter(\.isSection).prefix(5))
-        return VStack(alignment: .leading, spacing: 0) {
-            Text(binderTitle).font(Typo.fixed(19, .semibold)).foregroundStyle(Palette.sheetInk).lineLimit(2).minimumScaleFactor(0.7)
-            Text(T("emergency.pdf.asof", Date.now.numeric)).font(Typo.fixed(12)).foregroundStyle(Palette.sheetSub).padding(.top, 3)
-            Rectangle().fill(Palette.sheetInk).frame(height: 1.5).padding(.top, 9).padding(.bottom, 6)
-            ForEach(Array(entries.enumerated()), id: \.offset) { _, e in
-                HStack(spacing: 6) {
-                    Text(e.title).lineLimit(1).minimumScaleFactor(0.7)
-                    Spacer(minLength: 2)
-                    Text("\(e.page)").monospacedDigit()
-                }
-                .font(Typo.fixed(13))
-                .foregroundStyle(Palette.sheetInk)
-                .padding(.vertical, 2)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(16)
-        .frame(width: 214, height: 206, alignment: .topLeading)
-        .background(Palette.sheet)
-        .paperSheet()
-        .accessibilityHidden(true)
-    }
-
-    private var currentPlan: EmergencyBinder.Plan {
+    private var plan: EmergencyBinder.Plan {
         let contacts = store.index.contacts
         return EmergencyBinder.plan(sections: sections, hasContacts: !contacts.isEmpty,
                                     contactPages: EmergencyBinder.contactPages(contacts).count) { $0.pageCount }
     }
 
-    private func optionRow(title: String, detail: String, selected: Bool, locked: Bool, divider: Bool,
-                           action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(title).font(Typo.fitting(title, 17, selected ? .semibold : .regular, inset: 130)).foregroundStyle(Palette.ink)
-                        if locked {
-                            Image(systemName: "lock.fill").font(.caption).foregroundStyle(Palette.sub)
-                                .accessibilityLabel(T("emergency.voll"))
-                        }
-                    }
-                    Text(detail).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer()
-                if selected {
-                    Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-                }
-            }
-            .padding(.horizontal, 16).padding(.vertical, 12)
-            .contentShape(Rectangle())
-            .overlay(alignment: .top) {
-                if divider { Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 16) }
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+    private var household: String {
+        store.index.household.isEmpty ? "" : T("me.householdNamed", store.index.household)
     }
 
-    /// Mappen selbst ankreuzen: Kästchen, Mappe, die ersten Papiere darin, Anzahl.
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                ScreenHeader(title: T("tab.emergency"))
+                overview.padding(.top, 14)
+                SectionLabel(title: T("emergency.forWhom")).padding(.top, 24)
+                options.padding(.top, 4)
+                if current == .custom {
+                    SectionLabel(title: T("emergency.whatInside")).padding(.top, 24)
+                    customPicker.padding(.top, 4)
+                }
+                if isLarge { bottom.padding(.top, 24) }
+            }
+            .padding(.horizontal, 20).padding(.bottom, 20)
+        }
+        .bottomButton(isPinned: !isLarge) { bottom.padding(.bottom, 20) }
+        .background(Palette.paper.ignoresSafeArea())
+        .sheet(item: $shared, onDismiss: EmergencyBinder.clear) { file in ActivitySheet(items: [file.url]).ignoresSafeArea() }
+        .sheet(isPresented: $editContacts) { ContactsEditor().dynamicTypeSize(...Typo.largest) }
+        .sheet(isPresented: $showMissing, onDismiss: scanChosen) {
+            MissingPapers(folders: folders) { kind in
+                scanNext = kind
+                showMissing = false
+            }
+            .dynamicTypeSize(...Typo.largest)
+        }
+        .alert(T("emergency.failed"), isPresented: $failed) { Button(T("common.close"), role: .cancel) {} }
+    }
+
+    // MARK: Oben
+
+    @ViewBuilder private var overview: some View {
+        let plan = self.plan
+        if sections.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(T("emergency.nothing")).font(Typo.text(16)).foregroundStyle(Palette.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
+                contactsButton
+            }
+        } else if isLarge {
+            VStack(alignment: .leading, spacing: 6) {
+                pageCount(plan)
+                contactsButton
+            }
+        } else {
+            HStack(alignment: .top, spacing: 22) {
+                BinderCover(title: T("emergency.pdf.titlePlain"), household: household, plan: plan, width: 138)
+                VStack(alignment: .leading, spacing: 0) {
+                    pageCount(plan)
+                    Spacer(minLength: 12)
+                    pages(plan)
+                    Spacer(minLength: 6)
+                    contactsButton
+                }
+                .frame(height: 138 * Paper.ratio)
+            }
+        }
+    }
+
+    private func pageCount(_ plan: EmergencyBinder.Plan) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            BigText(text: "\(plan.totalPages)", size: 60, limit: 80, width: 160)
+            Text(T("emergency.pages", count: plan.totalPages)).font(Typo.text(16)).foregroundStyle(Palette.quiet)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(plan.totalPages) " + T("emergency.pages", count: plan.totalPages))
+    }
+
+    /// Was hinter dem Titelblatt kommt, in einer Reihe; was nicht hineinpasst, als „+8“.
+    private func pages(_ plan: EmergencyBinder.Plan) -> some View {
+        let docs = sections.flatMap(\.docs)
+        let contacts = store.index.contacts
+        let rest = plan.totalPages - plan.tocPages
+        let slots = docs.count + (contacts.isEmpty ? 0 : 1)
+        let fits = slots <= 5 && rest == slots
+        let shown = Array(docs.prefix(fits ? 5 : 4))
+        return HStack(spacing: 6) {
+            ForEach(shown) { PageMini(url: store.pdfURL(for: $0), width: 33) }
+            if fits, !contacts.isEmpty { ContactMini(contacts: contacts, width: 33) }
+            if !fits {
+                Text("+\(rest - shown.count)").font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub).fixedSize()
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var contactsButton: some View {
+        let count = store.index.contacts.count
+        return Button { editContacts = true } label: {
+            Text(count == 0 ? T("emergency.addContacts") : T("emergency.editContacts", count: count))
+                .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.quiet)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .tapArea()
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("editContacts")
+    }
+
+    // MARK: Für wen
+
+    private struct Option: Identifiable {
+        let choice: Choice
+        let title: String
+        let detail: String
+        var id: Choice { choice }
+    }
+
+    private var others: [Option] {
+        let ready = EmergencyBinder.Recipient.allCases.filter { $0 != .family }.map(option)
+        return ready + [Option(choice: .custom, title: T("emergency.custom"), detail: T("emergency.custom.detail"))]
+    }
+
+    private func option(_ r: EmergencyBinder.Recipient) -> Option {
+        Option(choice: .recipient(r), title: r.title, detail: r.folders.map(\.title).joined(separator: ", "))
+    }
+
+    private var options: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            optionRow(option(.family))
+            Hairline()
+            if !hasFull {
+                Text(T("emergency.moreWithFull", AppBrand.displayName)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 13).padding(.bottom, 2)
+            }
+            ForEach(Array(others.enumerated()), id: \.element.id) { i, item in
+                optionRow(item).overlay(alignment: .top) { if i > 0 { Hairline().padding(.leading, isLarge ? 0 : 38) } }
+            }
+        }
+    }
+
+    private func optionRow(_ item: Option) -> some View {
+        let isLocked = !hasFull && item.choice != .recipient(.family)
+        let isOn = current == item.choice
+        return Button {
+            if isLocked {
+                core.isPaywallPresented = true
+            } else if !isOn {
+                Haptics.tick()
+                choice = item.choice
+            }
+        } label: {
+            HStack(spacing: 14) {
+                if isLocked {
+                    Image(systemName: "lock").font(.system(size: isLarge ? 26 : 16, weight: .medium)).foregroundStyle(Palette.sub)
+                        .frame(width: isLarge ? 34 : 24)
+                        .accessibilityHidden(true)
+                } else {
+                    RadioMark(on: isOn)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(item.title).font(Typo.fitting(item.title, 17, .medium, inset: isLarge ? 90 : 80)).foregroundStyle(Palette.ink)
+                    Text(item.detail).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(isLocked ? T("emergency.onlyFull", AppBrand.displayName) : "")
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    /// Mappen selbst wählen: Kästchen, Mappe, die ersten Papiere darin, Anzahl.
     private var customPicker: some View {
         VStack(spacing: 0) {
             ForEach(Array(Folder.allCases.enumerated()), id: \.element.id) { i, folder in
-                let on = custom.contains(folder)
-                let docs = store.docs(in: folder)
-                Button {
-                    if on { custom.remove(folder) } else { custom.insert(folder) }
-                } label: {
-                    HStack(spacing: 12) {
-                        CheckSquare(on: on)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(folder.title).font(Typo.fitting(folder.title, 17, inset: 160)).foregroundStyle(Palette.ink)
-                            if !docs.isEmpty {
-                                Text(docs.prefix(2).map(\.title).joined(separator: ", "))
-                                    .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                                    .lineLimit(1)
-                            }
-                        }
-                        Spacer()
-                        Text("\(docs.count)").font(Typo.text(15).monospacedDigit()).foregroundStyle(Palette.sub)
-                    }
-                    .padding(.horizontal, 16).padding(.vertical, 12)
-                    .contentShape(Rectangle())
-                    .overlay(alignment: .top) {
-                        if i > 0 { Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 16) }
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(folder.title + ", " + T("emergency.papers", docs.count))
-                .accessibilityAddTraits(on ? .isSelected : [])
+                customRow(folder).overlay(alignment: .top) { if i > 0 { Hairline() } }
             }
         }
-        .openRows()
     }
 
-    private var binderTitle: String {
-        store.index.household.isEmpty ? T("emergency.pdf.titlePlain") : T("emergency.pdf.title", store.index.household)
+    private func customRow(_ folder: Folder) -> some View {
+        let isOn = custom.contains(folder)
+        let docs = store.docs(in: folder)
+        return Button {
+            Haptics.tick()
+            if isOn { custom.remove(folder) } else { custom.insert(folder) }
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: isOn ? "checkmark.square.fill" : "square").font(.system(size: isLarge ? 32 : 23))
+                    .foregroundStyle(isOn ? Palette.ink : Palette.empty)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(folder.title).font(Typo.fitting(folder.title, 17, .medium, inset: 110)).foregroundStyle(Palette.ink)
+                    if !docs.isEmpty {
+                        Text(docs.prefix(2).map(\.title).joined(separator: ", "))
+                            .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                            .lineLimit(isLarge ? nil : 1)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Text("\(docs.count)").font(Typo.text(15, .regular, .subheadline).monospacedDigit()).foregroundStyle(Palette.sub)
+            }
+            .padding(.vertical, 8)
+            .frame(minHeight: 58)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(folder.title + ", " + T("me.papers", count: docs.count))
+        .accessibilityAddTraits(isOn ? AccessibilityTraits([.isButton, .isSelected]) : AccessibilityTraits.isButton)
+    }
+
+    // MARK: Unten
+
+    private var bottom: some View {
+        let missing = store.missingKinds(in: folders).count
+        return VStack(spacing: 6) {
+            if missing > 0 {
+                Button { showMissing = true } label: {
+                    HStack(spacing: 8) {
+                        Text(T("emergency.missing", count: missing)).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.ink)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        Chevron()
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("missingPapers")
+            }
+            Button(isBuilding ? T("emergency.creating") : T("emergency.create"), action: share)
+                .buttonStyle(.slab)
+                .disabled(isBuilding || sections.isEmpty)
+                .accessibilityIdentifier("shareEmergency")
+        }
+    }
+
+    private func scanChosen() {
+        guard let kind = scanNext else { return }
+        scanNext = nil
+        nav.scanMissing(kind)
     }
 
     /// Erstellt das PDF erst jetzt, legt es kurz in den Zwischenspeicher der App und öffnet das Teilen-Menü.
     private func share() {
-        guard !isLocked else {
-            core.isPaywallPresented = true
-            return
-        }
-        let title = binderTitle, sections = self.sections, contacts = store.index.contacts, root = store.root
+        let title = T("emergency.pdf.titlePlain"), household = self.household
+        let sections = self.sections, contacts = store.index.contacts, root = store.root
         isBuilding = true
         Task {
             let url = await Task.detached(priority: .userInitiated) {
-                try? EmergencyBinder.write(title: title, sections: sections, contacts: contacts) { root.appendingPathComponent($0.fileName) }
+                try? EmergencyBinder.write(title: title, household: household, sections: sections, contacts: contacts) {
+                    root.appendingPathComponent($0.fileName)
+                }
             }.value
             isBuilding = false
             guard let url else {
@@ -242,6 +319,105 @@ struct EmergencyView: View {
             shared = SharedFile(url: url)
             core.notePositiveMoment()
         }
+    }
+}
+
+/// Das Titelblatt als kleines Bild, gezeichnet wie die erste Seite des PDFs.
+private struct BinderCover: View {
+    let title: String
+    let household: String
+    let plan: EmergencyBinder.Plan
+    let width: CGFloat
+
+    var body: some View {
+        let data = EmergencyBinder.cover(title: title, household: household, date: AppClock.now, plan: plan)
+        PageMini(source: .draft(data), width: width, radius: 6)
+            // Gleich lange PDFs mit anderem Inhalt: Der Inhalt entscheidet, ob neu gezeichnet wird.
+            .id(household + plan.entries.map { "\($0.page)\($0.title)" }.joined(separator: "|"))
+    }
+}
+
+private struct ContactMini: View {
+    let contacts: [String]
+    let width: CGFloat
+
+    var body: some View {
+        PageMini(source: .draft(EmergencyBinder.contactSheet(contacts)), width: width).id(contacts)
+    }
+}
+
+/// Was in den gewählten Mappen noch fehlt, mit dem Weg zum Scannen gleich daneben.
+struct MissingPapers: View {
+    let folders: [Folder]
+    let onScan: (DocKind) -> Void
+    @Environment(DocStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var open: [Folder] { folders.filter { !store.completeness(of: $0).missing.isEmpty } }
+
+    var body: some View {
+        let count = store.missingKinds(in: folders).count
+        VStack(alignment: .leading, spacing: 0) {
+            Button { dismiss() } label: {
+                Text(T("common.close")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 14)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("emergency.missing", count: count)).font(Typo.title(for: T("emergency.missing", count: count))).tracking(-0.5)
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.top, 6)
+                    Text(T("emergency.missing.body")).font(Typo.text(16)).foregroundStyle(Palette.quiet)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 6)
+                    ForEach(open) { folder in
+                        SectionLabel(title: folder.title).padding(.top, 26).padding(.bottom, 4)
+                        ForEach(store.completeness(of: folder).missing) { kind in row(kind) }
+                    }
+                }
+                .padding(.bottom, 24)
+            }
+        }
+        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.paper.ignoresSafeArea())
+        .onChange(of: count) { _, left in if left == 0 { dismiss() } }
+    }
+
+    private func row(_ kind: DocKind) -> some View {
+        let isLarge = typeSize.isAccessibilitySize
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(kind.title).font(Typo.fitting(kind.title, 17, .medium, inset: isLarge ? 40 : 180)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button { store.toggleDismissed(kind) } label: {
+                    Text(T("check.markNotNeeded")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("check.markNotNeeded") + ": " + kind.title)
+            }
+            if !isLarge { Spacer(minLength: 0) }
+            Button { onScan(kind) } label: {
+                HStack(spacing: 7) {
+                    GlyphView(glyph: .scan, size: 18, weight: 2)
+                    Text(T("tab.scan"))
+                }
+            }
+            .buttonStyle(.pill)
+            .accessibilityLabel(T("tab.scan") + ": " + kind.title)
+        }
+        .padding(.top, 12).padding(.bottom, isLarge ? 12 : 2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .top) { Hairline() }
     }
 }
 
@@ -264,7 +440,7 @@ struct ContactsEditor: View {
             }
             .padding(20)
             .background(Palette.paper.ignoresSafeArea())
-            .tint(Palette.tab)
+            .tint(Palette.ink)
             .navigationTitle(T("emergency.pdf.contacts"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

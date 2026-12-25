@@ -50,3 +50,8 @@ Abgleich: Adobe Scan, Genius Scan, Scanner Pro (Readdle), Apple Notizen/Dateien 
 appgoblin.info/apps/388627783 · apps.apple.com/us/app/id388627783 (Preise US) · capterra.com/p/210426/CamScanner/reviews ·
 softwareadvice.com/ocr/camscanner-profile/reviews · nz.trustpilot.com/review/camscanner.com · sikayetvar.com/en/camscanner-us ·
 unstar.app (Vergleich Adobe Scan, CamScanner, Microsoft Lens, Genius Scan 2026) · Video „How to Scan Documents with CamScanner (2025 UPDATED)“ (Auftrag gestellt).
+
+## 6. Was Folenda anders macht (Entwurf „Klammer“, 25.12.2026)
+- Nicht die Datei steht im Mittelpunkt, sondern die Frist: Jedes Datum steht neben der Stelle im echten Papier, aus der es stammt.
+- Leere Plätze zeigen, was in einer Mappe noch fehlt. Unsicher Gelesenes wird gefragt, nie still übernommen.
+- Kein Wasserzeichen, keine Werbung, kein Konto. Der Preis steht auch bei größter Schrift gleich oben.

@@ -47,6 +47,28 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: AppLang.locale, arguments: args)
 }
 
+/// Text mit Einzahl und Mehrzahl: `key.one`, `key.few` (Polnisch 2 bis 4) und `key` für alle übrigen Zahlen.
+/// Ohne weitere Angaben steht die Zahl selbst im Text.
+func T(_ key: String, count: Int, _ args: CVarArg...) -> String {
+    let form = key + Plural.suffix(count, language: AppLang.current)
+    let found = T(form)
+    let values: [CVarArg] = args.isEmpty ? [count] : args
+    return String(format: found == form ? T(key) : found, locale: AppLang.locale, arguments: values)
+}
+
+enum Plural {
+    static func suffix(_ n: Int, language: String) -> String {
+        let count = abs(n)
+        switch language {
+        case "fr": return count < 2 ? ".one" : ""
+        case "pl":
+            if count == 1 { return ".one" }
+            let isTeen = (12...14).contains(count % 100)
+            return (2...4).contains(count % 10) && !isTeen ? ".few" : ""
+        default: return count == 1 ? ".one" : ""
+        }
+    }
+}
 
 extension Date {
     /// Datum kurz in Ziffern, z. B. „30.09.2027“ (Reihenfolge je nach Sprache).
@@ -54,14 +76,19 @@ extension Date {
         formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(AppLang.locale))
     }
 
-    /// Tag und Monat, z. B. „30.09.“ bzw. „30/09“.
-    var dayMonth: String {
-        formatted(.dateTime.day(.twoDigits).month(.twoDigits).locale(AppLang.locale))
+    /// Tag und Monat für die großen Zahlen, z. B. „15. Feb“ (ohne Abkürzungspunkt, bricht nicht um).
+    var shortDay: String {
+        Self.tidy(formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)))
     }
 
-    /// Monat ausgeschrieben kurz, z. B. „Feb“.
-    var monthShort: String {
-        formatted(.dateTime.month(.abbreviated).locale(AppLang.locale))
+    /// Dasselbe mit Jahr, z. B. „31. Dez 2027“.
+    var shortDate: String {
+        Self.tidy(formatted(.dateTime.day().month(.abbreviated).year().locale(AppLang.locale)))
+    }
+
+    static func tidy(_ text: String) -> String {
+        text.replacingOccurrences(of: "(?<=\\p{L})\\.", with: "", options: .regularExpression)
+            .replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     /// Monat und Jahr, z. B. „Februar 2027“.

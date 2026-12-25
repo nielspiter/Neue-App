@@ -9,6 +9,8 @@ final class LockGuard {
     static let shared = LockGuard()
 
     private(set) var isLocked = false
+    /// Geöffnet: Die Klammer auf dem Sperrbild fährt auseinander, danach verschwindet es.
+    private(set) var isOpening = false
     @ObservationIgnored private(set) var window: UIWindow?
     @ObservationIgnored private var asking = false
     @ObservationIgnored private var started = false
@@ -28,6 +30,7 @@ final class LockGuard {
     /// Sofort sperren (beim Wechsel in den Hintergrund, noch bevor iOS das Vorschaubild der App macht).
     func lock() {
         isLocked = true
+        isOpening = false
         showWindow()
     }
 
@@ -37,7 +40,14 @@ final class LockGuard {
         Task {
             let ok = await authenticate()
             asking = false
-            if ok { release() }
+            guard ok else { return }
+            if !UIAccessibility.isReduceMotionEnabled {
+                isOpening = true
+                try? await Task.sleep(for: .milliseconds(240))
+                // Inzwischen wieder gesperrt (App ging in den Hintergrund): bleibt zu.
+                guard isOpening else { return }
+            }
+            release()
         }
     }
 
@@ -47,6 +57,7 @@ final class LockGuard {
 
     func release() {
         isLocked = false
+        isOpening = false
         window?.isHidden = true
         window = nil
     }

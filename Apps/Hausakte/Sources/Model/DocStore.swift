@@ -62,14 +62,14 @@ final class DocStore {
     func canAdd(hasAccess: Bool) -> Bool { hasAccess || index.docs.count < Self.freeDocuments }
 
     /// Alle Fristen, die noch kommen (ab heute), nach Datum.
-    func upcoming(from now: Date = .now, calendar: Calendar = .current) -> [Doc] {
+    func upcoming(from now: Date = AppClock.now, calendar: Calendar = .current) -> [Doc] {
         let today = calendar.startOfDay(for: now)
         return index.docs.filter { ($0.deadline?.date ?? .distantPast) >= today && $0.deadline?.isDone != true }
             .sorted { ($0.deadline?.date ?? .distantFuture) < ($1.deadline?.date ?? .distantFuture) }
     }
 
     /// Fristen, deren Tag vorbei ist und die niemand abgehakt hat, die jüngste zuerst. Sie verschwinden nicht still.
-    func overdue(from now: Date = .now, calendar: Calendar = .current) -> [Doc] {
+    func overdue(from now: Date = AppClock.now, calendar: Calendar = .current) -> [Doc] {
         let today = calendar.startOfDay(for: now)
         return index.docs.filter { ($0.deadline?.date ?? .distantFuture) < today && $0.deadline?.isDone != true }
             .sorted { ($0.deadline?.date ?? .distantPast) > ($1.deadline?.date ?? .distantPast) }
@@ -82,7 +82,7 @@ final class DocStore {
     }
 
     /// Frist abhaken oder zurückholen. Erinnerungen werden danach neu geplant (Aufrufer).
-    func setDone(_ doc: Doc, _ done: Bool, now: Date = .now) {
+    func setDone(_ doc: Doc, _ done: Bool, now: Date = AppClock.now) {
         guard var d = doc.deadline else { return }
         d.doneAt = done ? now : nil
         var doc = doc
@@ -136,6 +136,39 @@ final class DocStore {
         return Completeness(present: expected.filter { home[$0] != nil }, missing: expected.filter { home[$0] == nil },
                             elsewhere: home.filter { expected.contains($0.key) && $0.value != folder })
     }
+
+    /// Stand einer Mappe, überall mit denselben Worten (Start, Mappe). Eine fehlende Frist zählt wie ein fehlendes Papier.
+    struct FolderState: Equatable {
+        var count: Int
+        var missing: [DocKind]
+        var missingDeadlines: Int
+
+        var isOpen: Bool { !missing.isEmpty || missingDeadlines > 0 }
+        var isComplete: Bool { count > 0 && !isOpen }
+        /// Rot steht nur für Fristen.
+        var isWarning: Bool { missingDeadlines > 0 }
+
+        var text: String {
+            if missingDeadlines > 0 { return T("folder.deadlines", count: missingDeadlines) }
+            if missing.count == 1, let only = missing.first { return T("folder.gap.named", only.title) }
+            if !missing.isEmpty { return T("folder.gaps", count: missing.count) }
+            return count > 0 ? T("folder.complete") : T("folder.empty")
+        }
+    }
+
+    func state(of folder: Folder) -> FolderState {
+        let docs = docs(in: folder)
+        return FolderState(count: docs.count, missing: completeness(of: folder).missing,
+                           missingDeadlines: docs.filter(\.missingDeadline).count)
+    }
+
+    /// Zuerst Mappen, in denen etwas offen ist, dann die übrigen; innerhalb der Gruppen in fester Reihenfolge.
+    var foldersByNeed: [Folder] {
+        Folder.allCases.filter { state(of: $0).isOpen } + Folder.allCases.filter { !state(of: $0).isOpen }
+    }
+
+    /// Übliche Papiere, die in diesen Mappen fehlen (Hinweis in der Notfallmappe).
+    func missingKinds(in folders: [Folder]) -> [DocKind] { folders.flatMap { completeness(of: $0).missing } }
 
     // MARK: Schreiben
 

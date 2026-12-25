@@ -101,19 +101,22 @@ enum DocKind: String, Codable, CaseIterable, Identifiable, Sendable {
     }
 }
 
+extension DocKind {
+    /// Diese Papiere haben üblicherweise eine Frist; fehlt sie, fragt die App danach.
+    var expectsDeadline: Bool {
+        switch self {
+        case .idCard, .passport, .lease, .liability, .contents, .carInsurance, .registration, .warrantyCard, .utility:
+            return true
+        default:
+            return false
+        }
+    }
+}
+
 /// Wie sicher eine Erkennung ist (sichtbar auf Laufzettel und Deckblatt, SOLL.md 4).
 enum Certainty: String, Codable, Sendable {
     /// `checked`: erkannt, unklar und dann vom Nutzer bestätigt.
     case sure, likely, manual, checked
-
-    var label: String {
-        switch self {
-        case .sure: return T("certainty.sure")
-        case .likely: return T("certainty.likely")
-        case .manual: return T("certainty.manual")
-        case .checked: return T("certainty.checked")
-        }
-    }
 }
 
 /// Eine Frist aus dem Papier. Erkannte Fristen tragen immer die Textstelle, aus der sie stammen.
@@ -128,6 +131,15 @@ struct Deadline: Codable, Hashable, Sendable {
             case .contractEnd: return T("deadline.contractEnd")
             case .inspection: return T("deadline.inspection")
             case .warrantyEnd: return T("deadline.warrantyEnd")
+            }
+        }
+
+        /// Kurz hinter einem Titel, der die Sache schon nennt: „Garantie Waschmaschine“ „endet“.
+        var shortLabel: String {
+            switch self {
+            case .inspection: return T("deadline.inspection.short")
+            case .warrantyEnd: return T("deadline.warrantyEnd.short")
+            default: return label
             }
         }
 
@@ -155,11 +167,13 @@ struct Deadline: Codable, Hashable, Sendable {
     var remind: Bool
     /// Wann der Nutzer die Frist als erledigt abgehakt hat (z. B. gekündigt, TÜV gemacht). `nil` = offen.
     var doneAt: Date?
+    /// Woraus das Datum gerechnet wurde; `nil`, wenn es wörtlich im Papier steht oder selbst eingetragen ist.
+    var reckoning: Reckoning?
 
     var isDone: Bool { doneAt != nil }
 
     init(kind: Kind, date: Date, quote: String? = nil, page: Int? = nil, line: Int? = nil,
-         certainty: Certainty, leadDays: Int? = nil, remind: Bool = true) {
+         certainty: Certainty, leadDays: Int? = nil, remind: Bool = true, reckoning: Reckoning? = nil) {
         self.kind = kind
         self.date = DateScan.calendar.startOfDay(for: date)
         self.quote = quote
@@ -168,6 +182,7 @@ struct Deadline: Codable, Hashable, Sendable {
         self.certainty = certainty
         self.leadDays = leadDays ?? kind.defaultLeadDays
         self.remind = remind
+        self.reckoning = reckoning
     }
 
     /// Gewünschter Tag der Erinnerung (9 Uhr). Liegt er schon zurück, holt `ReminderPlanner` sie am nächsten Tag nach.
@@ -177,11 +192,36 @@ struct Deadline: Codable, Hashable, Sendable {
     }
 }
 
+/// Rechenweg einer Frist: „3 Monate vor dem 15.05.2027“ oder „24 Monate ab 19.03.2025“.
+struct Reckoning: Codable, Hashable, Sendable {
+    enum Unit: String, Codable, Sendable { case day, week, month, year }
+    var value: Int
+    var unit: Unit
+    /// Bezugsdatum als Kalendertag, z. B. „2027-05-15“.
+    var base: String
+    /// `true`: ab dem Bezugsdatum gezählt (Garantie), sonst davor (Kündigung).
+    var isAfter: Bool
+
+    var text: String? {
+        guard let date = DayCode.date(base) else { return nil }
+        return T(isAfter ? "reckon.from" : "reckon.before", span, date.numeric)
+    }
+
+    private var span: String {
+        switch unit {
+        case .day: return T("span.days", count: value)
+        case .week: return T("span.weeks", count: value)
+        case .month: return T("span.months", count: value)
+        case .year: return T("span.years", count: value)
+        }
+    }
+}
+
 /// Eine Frist ist ein Kalendertag, kein Zeitpunkt: Gespeichert wird „2027-09-30“. Als Zeitpunkt gespeichert, stünde auf einer
 /// Reise nach Westen der Vortag da. Ältere Verzeichnisse mit Zeitpunkt (`date`) bleiben lesbar.
 extension Deadline {
     private enum CodingKeys: String, CodingKey {
-        case kind, date, day, quote, page, line, certainty, leadDays, remind, doneAt
+        case kind, date, day, quote, page, line, certainty, leadDays, remind, doneAt, reckoning
     }
 
     init(from decoder: Decoder) throws {
@@ -202,6 +242,7 @@ extension Deadline {
                   leadDays: try c.decodeIfPresent(Int.self, forKey: .leadDays),
                   remind: try c.decodeIfPresent(Bool.self, forKey: .remind) ?? true)
         doneAt = try c.decodeIfPresent(Date.self, forKey: .doneAt)
+        reckoning = try c.decodeIfPresent(Reckoning.self, forKey: .reckoning)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -215,6 +256,7 @@ extension Deadline {
         try c.encode(leadDays, forKey: .leadDays)
         try c.encode(remind, forKey: .remind)
         try c.encodeIfPresent(doneAt, forKey: .doneAt)
+        try c.encodeIfPresent(reckoning, forKey: .reckoning)
     }
 }
 
@@ -302,13 +344,7 @@ struct Doc: Codable, Identifiable, Hashable, Sendable {
 
     /// Braucht dieses Papier eine Frist, die nicht erkannt wurde? (Fristen-Bildschirm: „nicht erkannt – bitte eintragen“)
     var missingDeadline: Bool {
-        guard deadline == nil, noDeadline != true else { return false }
-        switch kind {
-        case .idCard, .passport, .lease, .liability, .contents, .carInsurance, .registration, .warrantyCard, .utility:
-            return true
-        default:
-            return false
-        }
+        deadline == nil && noDeadline != true && kind.expectsDeadline
     }
 }
 

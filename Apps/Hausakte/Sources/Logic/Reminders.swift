@@ -74,7 +74,7 @@ enum ReminderPlanner {
     }
 
     /// So viele Erinnerungen kommen wirklich (0, solange sie aus oder nicht erlaubt sind).
-    static func activeCount(docs: [Doc], status: ReminderStatus, now: Date = .now, ledger: [String: Date] = [:]) -> Int {
+    static func activeCount(docs: [Doc], status: ReminderStatus, now: Date = AppClock.now, ledger: [String: Date] = [:]) -> Int {
         status == .on ? plans(docs: docs, now: now, ledger: ledger).count : 0
     }
 
@@ -88,7 +88,7 @@ enum ReminderPlanner {
 
     /// Wann wirklich erinnert wird: am gewünschten Tag um 9 Uhr. Ist der schon vorbei, am nächsten Tag um 9 Uhr
     /// (einmal, spätestens am Tag der Frist). `nil` = dafür ist es zu spät oder es wurde schon erinnert.
-    static func date(for d: Deadline, docID: UUID, now: Date = .now, calendar: Calendar = .current,
+    static func date(for d: Deadline, docID: UUID, now: Date = AppClock.now, calendar: Calendar = .current,
                      ledger: [String: Date] = [:]) -> Date? {
         guard d.remind, !d.isDone else { return nil }
         let wanted = d.reminderDate(calendar: calendar)
@@ -103,7 +103,7 @@ enum ReminderPlanner {
     }
 
     /// Welche Erinnerungen gelten (ohne Seiteneffekte, testbar).
-    static func plans(docs: [Doc], now: Date = .now, calendar: Calendar = .current, ledger: [String: Date] = [:]) -> [Plan] {
+    static func plans(docs: [Doc], now: Date = AppClock.now, calendar: Calendar = .current, ledger: [String: Date] = [:]) -> [Plan] {
         docs.compactMap { doc -> Plan? in
             guard let d = doc.deadline, let at = date(for: d, docID: doc.id, now: now, calendar: calendar, ledger: ledger)
             else { return nil }
@@ -142,7 +142,7 @@ enum ReminderPlanner {
     private static func run(docs: [Doc], center: ReminderCenter, defaults: UserDefaults, keepLedger: Bool) async {
         center.remove(await center.pendingIDs().filter { $0.hasPrefix(prefix) })
         guard !keepLedger else { return }
-        let now = Date.now
+        let now = AppClock.now
         // Schon Erinnertes merken, noch Geplantes neu eintragen, Gelöschtes vergessen.
         let live = Set(docs.compactMap { doc in doc.deadline.map { key(doc.id, $0) } })
         let known = ledger(defaults).filter { live.contains($0.key) }
@@ -178,18 +178,31 @@ extension ReminderPlanner {
     }
 }
 
-/// Zeile zur Erinnerung einer Frist: das Datum, an dem wirklich erinnert wird, sonst ehrlich „keine“ oder „zu spät“.
+/// Zeile zur Erinnerung einer Frist: der Tag, an dem wirklich erinnert wird, sonst ehrlich „Keine Erinnerung“ oder „zu spät“.
 /// Ohne Erlaubnis oder bei ausgeschaltetem Schalter nennt sie nie ein Datum.
-func reminderText(_ d: Deadline, docID: UUID, status: ReminderStatus, _ key: String) -> String {
+func reminderText(_ d: Deadline, docID: UUID, status: ReminderStatus) -> String {
     guard status == .on, d.remind else { return T("remind.off") }
     let ledger = ReminderPlanner.ledger()
-    if let at = ReminderPlanner.date(for: d, docID: docID, ledger: ledger) { return T(key, at.numeric) }
-    if let sent = ledger[ReminderPlanner.key(docID, d)] { return T(key, sent.numeric) }
+    if let at = ReminderPlanner.date(for: d, docID: docID, ledger: ledger) { return T("remind.on", at.numeric) }
+    if let sent = ledger[ReminderPlanner.key(docID, d)] { return T("remind.on", sent.numeric) }
     return T("remind.tooLate")
 }
 
 /// Sperre mit Face ID (SOLL.md P8). Fällt auf den iPhone-Code zurück, wenn Face ID nicht geht.
 enum AppLock {
+    /// So öffnet dieses iPhone die Akte; danach heißt der Knopf auf dem Sperrbild.
+    enum Method { case faceID, touchID, code }
+
+    static var method: Method {
+        let context = LAContext()
+        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else { return .code }
+        switch context.biometryType {
+        case .faceID: return .faceID
+        case .touchID: return .touchID
+        default: return .code
+        }
+    }
+
     static var isAvailable: Bool {
         LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
     }

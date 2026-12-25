@@ -74,51 +74,38 @@ enum AppRecipe {
     static var paywall: PaywallContent { PaywallContent(headline: T("paywall.headline"), benefits: []) }
 }
 
-/// Grundstil „Klammer“ (überarbeitet 22.12.2026, design/Hausakte.md D3): kühler heller Grund, darauf echtes Papier und
-/// Mappen aus Karton statt weißer Karten. Violett steht nur für Klammer, Hauptknopf und aktiven Reiter, damit der Blick auf der Fundstelle landet.
-/// Rot nur für dringende Fristen, Bernstein für Fehlendes. Alle Farben nur hier.
+/// Grundstil „Klammer“ (Entwurf 25.12.2026, BAU.md): kühler heller Grund, darauf nur echte Papiere. Violett heißt „lesen“:
+/// Klammer und Scannen, sonst nichts (Ausnahme: der Platz für „Voll“ auf der Bezahlseite). Rot nur für Fristen, die fehlen,
+/// abgelaufen sind oder in höchstens sieben Tagen enden. Alle Farben nur hier.
 enum Palette {
     /// Grund jedes Bildschirms.
-    static let paper = dynamic(0xF7F8FB, 0x0B0B0F)
-    /// Kleine Flächen auf Karten und Grund (Etiketten, Chips).
-    static let surface = dynamic(0xEDEFF4, 0x24262E)
-    /// Karte mit Rand (`surfaceBox`).
+    static let paper = dynamic(0xF6F7F9, 0x0B0B0F)
+    /// Suchfeld.
+    static let surface = dynamic(0xECEEF2, 0x23252C)
+    /// Leiste, Gruppen, helle Pillen.
     static let card = dynamic(0xFFFFFF, 0x16171C)
+    /// Text, Hauptknopf, Schalter an.
     static let ink = dynamic(0x16171C, 0xF2F3F5)
     static let onInk = dynamic(0xFFFFFF, 0x0B0B0F)
-    static let sub = dynamic(0x646B79, 0x9CA3AF)
-    /// Nebenaktionen und Zählungen („alle 5“, „3 von 7 vollständig“, „ändern“).
+    /// Nebentext, Suchtext, Nebenaktionen.
     static let quiet = dynamic(0x4A5060, 0xB9BFCC)
-    static let hair = dynamic(0xE4E6EC, 0x2A2C33)
-    /// Violett: nur Klammer, Hauptknopf und aktiver Reiter.
-    static let tab = dynamic(0x7A2BC4, 0xB784EE)
+    /// Beschriftung von Zeilen.
+    static let sub = dynamic(0x5F6675, 0x9CA3AF)
+    static let hair = dynamic(0xE3E5EA, 0x2A2C33)
+    /// Scannen.
+    static let tab = dynamic(0x9A3BD9, 0xC58BF2)
     static let onTab = dynamic(0xFFFFFF, 0x1A0E24)
-    /// Rot: nur für dringende Fristen und „Bitte eintragen“.
-    static let warn = dynamic(0xD92D45, 0xFF6B7F)
-    /// Bernstein: etwas fehlt noch in einer Mappe.
-    static let missing = dynamic(0xB45F00, 0xF0A450)
-    static let ok = dynamic(0x1E8A5A, 0x5BD69B)
-    /// Ausgeschalteter Knopf.
-    static let off = dynamic(0xE4E6EC, 0x24252B)
-
-    /// Mappen aus Karton: Rückseite, Vorderseite, Kante und Schrift darauf.
-    static let folderBack = dynamic(0xDDD3BF, 0x3A342A)
-    static let folderFront = dynamic(0xEDE5D5, 0x4A4336)
-    static let folderEdge = dynamic(0xCFC4AD, 0x5A5142)
-    static let folderInk = dynamic(0x2B2620, 0xF4EEE2)
-    static let folderSub = dynamic(0x6A6152, 0xC4B9A3)
-    static let folderMissing = dynamic(0x8F4A00, 0xF5B469)
-
-    /// Gezeichnetes Papier bleibt auch im Dunkeln hell; Schrift darauf ist deshalb immer dunkel.
-    static let sheet = dynamic(0xFFFFFF, 0xECECEF)
-    static let sheetInk = dynamic(0x16171C, 0x16171C)
-    static let sheetSub = dynamic(0x59606D, 0x4F5561)
-    static let sheetLine = dynamic(0xE3E6EC, 0xD2D4DB)
-    /// Violett der Klammer auf Papier, hell wie dunkel gleich.
-    static let mark = dynamic(0x7A2BC4, 0x7A2BC4)
-
+    /// Klammer.
+    static let mark = dynamic(0x9A3BD9, 0xC58BF2)
+    /// Zitat als Text (sehr große Schrift).
+    static let tint = dynamic(0xF5ECFD, 0x2A1C38)
+    static let warn = dynamic(0xCB2340, 0xFF6B7F)
+    /// Gesperrter Hauptknopf.
+    static let off = dynamic(0xE3E5EA, 0x23252C)
+    static let onOff = dynamic(0x5A6070, 0x9CA3AF)
+    /// Rand leerer Plätze und nicht gewählter Kreise.
+    static let empty = dynamic(0x8B92A1, 0x8B92A1)
     static let radius: CGFloat = 20
-    static let rule: CGFloat = 1
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in

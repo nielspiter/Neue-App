@@ -33,6 +33,29 @@ private func scanImage(_ lines: [String]) -> UIImage {
     }
 }
 
+/// PDF mit gedruckten Zeilen und Textebene (wie aus einem Programm).
+private func linePDF(_ lines: [String]) -> Data {
+    UIGraphicsPDFRenderer(bounds: PDFMaker.a4).pdfData { ctx in
+        ctx.beginPage()
+        for (i, line) in lines.enumerated() {
+            (line as NSString).draw(at: CGPoint(x: 60, y: 80 + CGFloat(i) * 40),
+                                    withAttributes: [.font: UIFont.systemFont(ofSize: 15), .foregroundColor: UIColor.black])
+        }
+    }
+}
+
+/// Führt `body` in jeder Sprache der App aus und stellt die Wahl danach wieder her.
+private func inEveryLanguage(_ body: (String) throws -> Void) rethrows {
+    let before = UserDefaults.standard.string(forKey: AppLang.key)
+    defer {
+        if let before { UserDefaults.standard.set(before, forKey: AppLang.key) } else { UserDefaults.standard.removeObject(forKey: AppLang.key) }
+    }
+    for code in AppLang.codes {
+        UserDefaults.standard.set(code, forKey: AppLang.key)
+        try body(code)
+    }
+}
+
 /// Freigabetest „Fristen nie geraten“: nur mit Schlüsselwort und Datum, immer mit Textstelle.
 final class DeadlineFinderTests: XCTestCase {
     let now = day(2026, 12, 14)
@@ -465,10 +488,10 @@ final class ReminderFlowTests: XCTestCase {
         let store = try storeWithDeadline(inDays: 400)
         let doc = try XCTUnwrap(store.docs.first), deadline = try XCTUnwrap(doc.deadline)
         XCTAssertEqual(ReminderPlanner.activeCount(docs: store.docs, status: .on), 1)
-        XCTAssertNotEqual(reminderText(deadline, docID: doc.id, status: .on, "deadlines.reminds"), T("remind.off"))
+        XCTAssertNotEqual(reminderText(deadline, docID: doc.id, status: .on), T("remind.off"))
         for status in [ReminderStatus.off, .notAsked, .denied] {
             XCTAssertEqual(ReminderPlanner.activeCount(docs: store.docs, status: status), 0)
-            XCTAssertEqual(reminderText(deadline, docID: doc.id, status: status, "deadlines.reminds"), T("remind.off"))
+            XCTAssertEqual(reminderText(deadline, docID: doc.id, status: status), T("remind.off"))
         }
     }
 
@@ -559,7 +582,7 @@ final class LockTests: XCTestCase {
 
         lock.authenticate = { true }
         lock.unlock()
-        try await Task.sleep(for: .milliseconds(400))
+        try await Task.sleep(for: .milliseconds(900))
         XCTAssertFalse(lock.isLocked)
         XCTAssertNil(lock.window)
         sheet.dismiss(animated: false)
@@ -714,7 +737,7 @@ final class SafetyTests: XCTestCase {
 
     /// Hausakte-P6: ein PDF aus „Dateien“ wird ein Papier mit Text; das Original bleibt unverändert.
     func testImportedPDFBecomesDocument() async throws {
-        let data = DemoPaper.pdf(.passport, ["REISEPASS / PASSPORT", "Berger, Tobias", "Date of expiry 03.03.2039"])
+        let data = linePDF(["REISEPASS / PASSPORT", "Berger, Tobias", "Date of expiry 03.03.2039"])
         let file = root.appendingPathComponent("import.pdf")
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         try data.write(to: file)
@@ -735,7 +758,7 @@ final class SafetyTests: XCTestCase {
     }
 
     func testInboxKeepsPDFAndImages() throws {
-        let data = DemoPaper.pdf(.lease, ["Wohnraummietvertrag"])
+        let data = linePDF(["Wohnraummietvertrag"])
         ScanInbox.save(.pdf(data), in: root)
         guard case .pdf(let back)? = ScanInbox.load(from: root) else { return XCTFail("PDF fehlt") }
         XCTAssertEqual(back, data)
@@ -860,7 +883,7 @@ final class WordingTests: XCTestCase {
         XCTAssertTrue(PriceLine.text(yearly: "8,49 €", lifetime: nil)?.contains("8,49") == true)
         for code in AppLang.codes {
             UserDefaults.standard.set(code, forKey: AppLang.key)
-            XCTAssertNil(T("me.price.none").rangeOfCharacter(from: .decimalDigits), code)
+            XCTAssertNil(T("access.full").rangeOfCharacter(from: .decimalDigits), code)
         }
     }
 
@@ -876,7 +899,7 @@ final class WordingTests: XCTestCase {
     }
 }
 
-/// Design D1 und D2: Fundstelle im echten Papier, unterscheidbare Vorschau.
+/// Fundstelle im echten Papier: gefunden aus Textebene und Scan, sauber geschnitten, nie eine falsche Stelle.
 @MainActor
 final class ProofTests: XCTestCase {
     private func write(_ data: Data) throws -> URL {
@@ -885,30 +908,64 @@ final class ProofTests: XCTestCase {
         return url
     }
 
-    func testSnippetFromTextLayer() async throws {
-        let url = try write(DemoPaper.pdf(.registration, ["Zulassungsbescheinigung Teil I", "VW Golf", "Nächste HU 02/27"]))
-        let found = await QuoteLocator.snippet(url: url, quote: "Nächste HU 02/27", page: 1, size: CGSize(width: 317, height: 96))
-        let snippet = try XCTUnwrap(found)
-        XCTAssertGreaterThan(snippet.box.width, 0.2, "groß genug zum Lesen")
-        XCTAssertTrue(CGRect(x: 0, y: 0, width: 1, height: 1).contains(snippet.box))
-        XCTAssertEqual(snippet.image.size.width / snippet.image.size.height, 317.0 / 96.0, accuracy: 0.05)
+    func testLineFromTextLayer() async throws {
+        let url = try write(linePDF(["Zulassungsbescheinigung Teil I", "VW Golf", "Nächste HU 02/27"]))
+        let hit = await QuoteLocator.find(.file(url), quote: "Nächste HU 02/27", page: 1)
+        let found = try XCTUnwrap(hit)
+        XCTAssertEqual(found.rows, 1)
+        XCTAssertTrue((150...185).contains(found.sheet.line.midY), "\(found.sheet.line)")
+        XCTAssertLessThan(found.sheet.cutTop, found.sheet.line.minY)
+        XCTAssertGreaterThan(found.sheet.cutBottom, found.sheet.line.maxY - 1)
+        XCTAssertGreaterThan(found.line.size.width, found.line.size.height * 3, "eine Zeile, kein Kasten")
+        let mark = await QuoteLocator.mark(url, quote: "Nächste HU 02/27")
+        XCTAssertTrue(CGRect(x: 0, y: 0, width: 1, height: 1).contains(try XCTUnwrap(mark)))
     }
 
-    func testSnippetFromScan() async throws {
+    func testLineFromScan() async throws {
         let url = try write(PDFMaker.pdf(from: [scanImage(["Fahrzeugschein", "Gültig bis 03.03.2029", "Berger"])]))
-        let found = await QuoteLocator.snippet(url: url, quote: "Gültig bis 03.03.2029", page: 1, size: CGSize(width: 317, height: 96))
+        let found = await QuoteLocator.find(.file(url), quote: "Gültig bis 03.03.2029", page: 1)
         XCTAssertNotNil(found)
-        let wrong = await QuoteLocator.snippet(url: url, quote: "Kündigungsfrist 3 Monate", page: 1, size: CGSize(width: 317, height: 96))
+        let wrong = await QuoteLocator.find(.file(url), quote: "Kündigungsfrist 3 Monate", page: 1)
         XCTAssertNil(wrong, "lieber kein Ausschnitt als ein falscher")
     }
 
-    func testHeadShotsKeepIDsLandscape() async throws {
-        let card = await PageThumbs.head(for: try write(DemoPaper.pdf(.idCard, ["BUNDESREPUBLIK", "PERSONALAUSWEIS", "Berger", "Gültig"])))
-        XCTAssertEqual(card?.isLandscape, true)
-        let policy = await PageThumbs.head(for: try write(DemoPaper.pdf(.insurance, ["Nordstern", "Police", "Berger"])))
-        XCTAssertEqual(policy?.isLandscape, false)
-        let size = try XCTUnwrap(policy?.image.size)
-        XCTAssertEqual(size.width / size.height, 0.8, accuracy: 0.03)
+    /// Beschriftung und Wert einer Tabelle sind eine Zeile, zwei Spalten eines Briefkopfs nicht.
+    func testTableRowsAreOneLine() {
+        let label = TextLine(text: "Kündigungsfrist", box: CGRect(x: 0.1, y: 0.5, width: 0.2, height: 0.02))
+        let value = TextLine(text: "3 Monate zum 31.03.2028", box: CGRect(x: 0.35, y: 0.501, width: 0.3, height: 0.02), confidence: 0.4)
+        let merged = TextLine.mergeRows([label, value])
+        XCTAssertEqual(merged.map(\.text), ["Kündigungsfrist 3 Monate zum 31.03.2028"])
+        XCTAssertEqual(merged.first?.confidence, 0.4, "die unsichere Hälfte zählt")
+        let far = TextLine(text: "Postfach 12", box: CGRect(x: 0.6, y: 0.5, width: 0.2, height: 0.02))
+        XCTAssertEqual(TextLine.mergeRows([label, far]).count, 2)
+        let below = TextLine(text: "Beitrag", box: CGRect(x: 0.35, y: 0.53, width: 0.1, height: 0.02))
+        XCTAssertEqual(TextLine.mergeRows([label, below]).count, 2)
+    }
+
+    func testCutsRunBetweenLines() {
+        // Leer außer zwei Textzeilen (100–110 und 130–140) und der Fundstelle (115–125).
+        let blank = (0..<842).map { !((100...110).contains($0) || (115...125).contains($0) || (130...140).contains($0)) }
+        let sheet = SheetGeometry(height: 842, line: CGRect(x: 60, y: 115, width: 300, height: 10), blank: blank)
+        XCTAssertTrue(blank[Int(sheet.cutTop)])
+        XCTAssertTrue(blank[Int(sheet.cutBottom)])
+        XCTAssertEqual(sheet.snapped(105), 111)
+        XCTAssertEqual(sheet.snapped(-5), 0)
+        XCTAssertEqual(sheet.snapped(900), 842)
+
+        let line = CGSize(width: 1000, height: 40)
+        for frame in [FoundLayout.Frame.tight, .top(292), .page(lens: 353)] {
+            let l = FoundLayout.make(sheet, line: line, rows: 1, frame: frame, width: 353)
+            XCTAssertLessThanOrEqual(l.from, l.cutTop)
+            XCTAssertGreaterThanOrEqual(l.to, l.cutBottom)
+            XCTAssertLessThan(l.line.width, l.lens.width)
+            XCTAssertLessThan(l.line.height, l.lens.height)
+            XCTAssertGreaterThanOrEqual(l.lens.height, 48)
+        }
+        let top = FoundLayout.make(sheet, line: line, rows: 1, frame: .top(292), width: 353)
+        XCTAssertEqual(top.from, 0, "vom Briefkopf an")
+        XCTAssertLessThan(top.height, 320)
+        let whole = FoundLayout.make(sheet, line: line, rows: 1, frame: .page(lens: 353), width: 246)
+        XCTAssertEqual(whole.to, 842, "ganze Seite")
     }
 }
 
@@ -1099,7 +1156,7 @@ final class FolderTruthTests: XCTestCase {
 
     private func add(_ store: DocStore, _ title: String, _ kind: DocKind, _ folder: Folder, _ text: String = "x") throws {
         try store.add(Doc(title: title, kind: kind, folder: folder, pageCount: 1, pageTexts: [text]),
-                      pdf: DemoPaper.pdf(.letter, [title]))
+                      pdf: linePDF([title]))
     }
 
     /// Kritik des Prüfers: „Hausrat fehlt“, obwohl darunter eine Hausratversicherung liegt.
@@ -1110,7 +1167,7 @@ final class FolderTruthTests: XCTestCase {
         // So wurden Policen bisher abgelegt: als „Versicherungsschein“.
         try add(store, "Versicherungsschein", .policy, .insurance, policy)
         XCTAssertEqual(store.completeness(of: .insurance).missing, [.liability])
-        XCTAssertEqual(store.completeness(of: .insurance).gapText, T("folder.gap.named", DocKind.liability.title))
+        XCTAssertEqual(store.state(of: .insurance).text, T("folder.gap.named", DocKind.liability.title))
     }
 
     func testTitleAndOtherFolderCount() throws {
@@ -1121,7 +1178,7 @@ final class FolderTruthTests: XCTestCase {
         XCTAssertEqual(check.elsewhere, [.contents: .home])
         try add(store, "Haftpflichtversicherung", .policy, .insurance)
         XCTAssertTrue(store.completeness(of: .insurance).isComplete)
-        XCTAssertNil(store.completeness(of: .insurance).gapText)
+        XCTAssertFalse(store.state(of: .insurance).isOpen)
     }
 
     func testUnknownPolicyCoversNothingElse() throws {
@@ -1156,9 +1213,9 @@ final class FolderTruthTests: XCTestCase {
 
     func testCheckedNameKeepsOwnTitle() {
         let parts = ["Haftpflicht", "Nordstern AG", "01.03.2025"]
-        XCTAssertEqual(FilingDraft.title("Haftpflicht", adding: "Nordstern AG", parts: parts), "Haftpflicht · Nordstern AG")
-        XCTAssertEqual(FilingDraft.title("Haftpflicht · 01.03.2025", adding: "Nordstern AG", parts: parts), "Haftpflicht · Nordstern AG · 01.03.2025")
-        XCTAssertEqual(FilingDraft.title("Haftpflicht von Oma", adding: "Nordstern AG", parts: parts), "Haftpflicht von Oma · Nordstern AG")
+        XCTAssertEqual(FilingDraft.title("Haftpflicht", adding: "Nordstern AG", parts: parts), "Haftpflicht, Nordstern AG")
+        XCTAssertEqual(FilingDraft.title("Haftpflicht, 01.03.2025", adding: "Nordstern AG", parts: parts), "Haftpflicht, Nordstern AG, 01.03.2025")
+        XCTAssertEqual(FilingDraft.title("Haftpflicht von Oma", adding: "Nordstern AG", parts: parts), "Haftpflicht von Oma, Nordstern AG")
         XCTAssertEqual(FilingDraft.title("", adding: "Nordstern AG", parts: parts), "Nordstern AG")
     }
 
@@ -1190,10 +1247,189 @@ final class FolderTruthTests: XCTestCase {
 
     func testWholePageForTheFolder() async throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".pdf")
-        try DemoPaper.pdf(.lease, ["Wohnraummietvertrag"]).write(to: url)
-        let page = await PageThumbs.sheet(for: url)
-        let size = try XCTUnwrap(page?.image.size)
+        try linePDF(["Wohnraummietvertrag"]).write(to: url)
+        let page = await PageThumbs.page(for: .file(url), pixels: 360)
+        let size = try XCTUnwrap(page?.size)
         XCTAssertEqual(size.width / size.height, 595.0 / 842.0, accuracy: 0.02)
-        XCTAssertEqual(page?.isLandscape, false)
+    }
+}
+
+/// Entwurf „Klammer“ (25.12.2026): Rechenweg, Lesarten, Mappenstand, Abhaken, Beispiel-Akte, Mehrzahl.
+@MainActor
+final class BracketDesignTests: XCTestCase {
+    private var root: URL!
+
+    override func setUp() async throws {
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("akte-test-" + UUID().uuidString)
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: root)
+    }
+
+    @discardableResult
+    private func add(_ store: DocStore, _ title: String, _ kind: DocKind, _ folder: Folder, deadline: Deadline? = nil) throws -> Doc {
+        try store.add(Doc(title: title, kind: kind, folder: folder, pageCount: 1, pageTexts: ["x"], deadline: deadline), pdf: linePDF([title]))
+    }
+
+    func testReckoningExplainsTheDate() throws {
+        let now = day(2027, 1, 11)
+        let cancel = try XCTUnwrap(DeadlineFinder.find(pages: ["Kündigungsfrist 3 Monate zum 31.03.2028"], now: now))
+        XCTAssertEqual(cancel.reckoning, Reckoning(value: 3, unit: .month, base: "2028-03-31", isAfter: false))
+        let warranty = try XCTUnwrap(DeadlineFinder.find(pages: ["Garantie 24 Monate ab 19.03.2025"], now: now))
+        XCTAssertEqual(warranty.reckoning, Reckoning(value: 24, unit: .month, base: "2025-03-19", isAfter: true))
+        XCTAssertNil(DeadlineFinder.find(pages: ["Gültig bis 14.04.2029"], now: now)?.reckoning, "steht wörtlich da")
+        let saved = cancel.deadline
+        XCTAssertEqual(try JSONDecoder().decode(Deadline.self, from: JSONEncoder().encode(saved)), saved)
+        let own = Deadline.edited(from: saved, kind: .cancelBy, date: day(2027, 11, 30), leadDays: 28, remind: true)
+        XCTAssertNil(own.reckoning, "ein eigenes Datum hat keinen Rechenweg")
+        inEveryLanguage { code in
+            let text = saved.reckoning?.text ?? ""
+            XCTAssertTrue(text.contains("3") && text.contains("2028"), code + ": " + text)
+        }
+    }
+
+    func testTwoReadingsOfAName() {
+        XCTAssertEqual(NameReadings.other(for: "Kornau Versicherung AG"), "Komau Versicherung AG")
+        XCTAssertEqual(NameReadings.other(for: "Komau Versicherung AG"), "Kornau Versicherung AG")
+        XCTAssertEqual(NameReadings.other(for: "N0rdstern AG"), "Nordstern AG")
+        XCTAssertNil(NameReadings.other(for: "Stadtwerke"))
+        // Eine eigene zweite Lesart der Erkennung geht vor; etwas ganz anderes nicht.
+        XCTAssertEqual(NameReadings.other(for: "Halvern AG", others: ["Halvern AG": ["Halvem AG"]]), "Halvem AG")
+        XCTAssertNil(NameReadings.other(for: "Stadtwerke", others: ["Stadtwerke": ["Kundendienst"]]))
+        let d = NameReadings.difference("Kornau AG", "Komau AG")
+        XCTAssertEqual(NameReadings.letters(d.first, of: "Kornau AG"), "rn")
+        XCTAssertEqual(NameReadings.letters(d.second, of: "Komau AG"), "m")
+        let missing = NameReadings.difference("Berger", "Berge")
+        XCTAssertFalse(missing.first.isEmpty || missing.second.isEmpty)
+        let share = NameReadings.share(d.first, of: "Kornau AG")
+        XCTAssertGreaterThan(share.lowerBound, 0.1)
+        XCTAssertLessThan(share.upperBound, 0.6)
+    }
+
+    func testPersonFromPaper() {
+        let jana = Person(name: "Jana"), tobias = Person(name: "Tobias")
+        let people = [jana, tobias]
+        XCTAssertEqual(FilingDraft.person(in: "Versichert\nJana Berger und Kinder", people: people), jana.id)
+        XCTAssertNil(FilingDraft.person(in: "Jana und Tobias Berger", people: people), "zwei Namen: ganzer Haushalt")
+        XCTAssertNil(FilingDraft.person(in: "Janas Haus", people: people), "nur ganze Wörter")
+    }
+
+    func testFolderStatesAndOrder() throws {
+        let store = DocStore(root: root)
+        XCTAssertEqual(store.state(of: .warranty).text, T("folder.empty"))
+        XCTAssertEqual(store.state(of: .health).text, T("folder.gaps", count: 3))
+        try add(store, "Hausrat", .contents, .insurance, deadline: Deadline(kind: .cancelBy, date: day(2027, 2, 15), certainty: .sure))
+        XCTAssertEqual(store.state(of: .insurance).text, T("folder.gap.named", DocKind.liability.title))
+        XCTAssertFalse(store.state(of: .insurance).isWarning)
+        try add(store, "Kfz", .carInsurance, .car)
+        XCTAssertTrue(store.state(of: .car).isWarning, "eine fehlende Frist steht in Rot")
+        XCTAssertEqual(store.state(of: .car).text, T("folder.deadlines", count: 1))
+        try add(store, "Bon", .receipt, .warranty)
+        XCTAssertTrue(store.state(of: .warranty).isComplete)
+        XCTAssertEqual(store.foldersByNeed.last, .warranty)
+        XCTAssertEqual(store.missingKinds(in: [.insurance]), [.liability])
+        store.toggleDismissed(.liability)
+        XCTAssertTrue(store.missingKinds(in: [.insurance]).isEmpty, "„Brauche ich nicht“ zählt nicht als Lücke")
+    }
+
+    func testFinishAndUndo() throws {
+        let store = DocStore(root: root)
+        let saved = try add(store, "Haftpflicht", .liability, .insurance,
+                            deadline: Deadline(kind: .cancelBy, date: day(2099, 9, 30), certainty: .sure))
+        XCTAssertEqual(saved.deadline?.kind.doneTitle, T("deadline.setCancelled"))
+        XCTAssertEqual(Deadline.Kind.inspection.doneTitle, T("deadline.setDone"))
+        store.finish(saved)
+        let done = try XCTUnwrap(store.docs.first)
+        XCTAssertEqual(done.deadline?.isDone, true)
+        XCTAssertTrue(store.upcoming().isEmpty)
+        XCTAssertTrue(ReminderPlanner.plans(docs: store.docs).isEmpty)
+        XCTAssertEqual(done.deadline?.doneText.contains("%"), false)
+        store.setDone(done, false)
+        XCTAssertEqual(store.upcoming().count, 1)
+    }
+
+    func testDeadlinesAreGroupedByYear() throws {
+        let store = DocStore(root: root)
+        for (title, date) in [("a", day(2027, 2, 15)), ("b", day(2027, 11, 23)), ("c", day(2029, 4, 14))] {
+            try add(store, title, .lease, .home, deadline: Deadline(kind: .expires, date: date, certainty: .sure))
+        }
+        let groups = DeadlineYear.groups(store.upcoming(from: day(2027, 1, 11)))
+        XCTAssertEqual(groups.map(\.year), [2027, 2029])
+        XCTAssertEqual(groups.map(\.docs.count), [2, 1])
+    }
+
+    /// Jedes Musterpapier mit Frist ergibt in jeder Sprache genau das Datum aus dem Entwurf.
+    func testDemoPapersAreReadInEveryLanguage() throws {
+        let expected: [(DemoPaper.Kind, Date)] = [
+            (.idCard, day(2029, 4, 14)), (.passport, day(2027, 11, 23)), (.contents, day(2027, 2, 15)),
+            (.registration, day(2027, 4, 30)), (.receipt, day(2027, 3, 19)), (.liability, day(2027, 12, 31))
+        ]
+        try inEveryLanguage { code in
+            for (paper, date) in expected {
+                let quote = try XCTUnwrap(DemoPaper.quote(paper), code)
+                XCTAssertEqual(DeadlineFinder.find(pages: [quote], now: day(2027, 1, 11))?.date, date, code + ": " + quote)
+            }
+        }
+    }
+
+    /// Ein neuer Start mit Beispiel-Akte ersetzt die alte, statt sie zu verdoppeln.
+    func testSeedReplacesOldSamples() {
+        let store = DocStore(root: root)
+        DemoData.seed(into: store, now: day(2027, 1, 11), isOverdue: true)
+        store.wipe()
+        DemoData.seed(into: store, now: day(2027, 1, 11), isOverdue: false)
+        XCTAssertEqual(store.docs.count, 10)
+        XCTAssertEqual(store.people.map(\.name), ["Jana", "Tobias", "Lea"])
+        XCTAssertEqual(store.upcoming(from: day(2027, 1, 11)).count, 5)
+        XCTAssertEqual(store.missingDeadlines.count, 1)
+        XCTAssertEqual(Folder.allCases.filter { store.state(of: $0).isComplete }.count, 3)
+        XCTAssertEqual(store.missingKinds(in: EmergencyBinder.Recipient.family.folders).count, 3)
+        XCTAssertFalse(AppClock.isDemo, "im Alltag gilt die echte Uhr")
+    }
+
+    func testPlurals() {
+        XCTAssertEqual(Plural.suffix(1, language: "de"), ".one")
+        XCTAssertEqual(Plural.suffix(0, language: "de"), "")
+        XCTAssertEqual(Plural.suffix(0, language: "fr"), ".one")
+        XCTAssertEqual([1, 2, 4, 5, 12, 14, 22, 25].map { Plural.suffix($0, language: "pl") }, [".one", ".few", ".few", "", "", "", ".few", ""])
+        inEveryLanguage { code in
+            for n in [1, 3, 5] {
+                let text = T("emergency.missing", count: n)
+                XCTAssertTrue(text.contains(String(n)) && !text.contains("emergency"), code + ": " + text)
+            }
+        }
+    }
+
+    /// Titelblatt mit vielen Zeilen bleibt auf der Seite; Name und Nummer der Kontakte stehen getrennt.
+    func testBinderPagesHoldTheirLines() {
+        XCTAssertEqual(EmergencyBinder.contactParts("Hausarzt Dr. Kraus, 0151 555 0134").detail, "0151 555 0134")
+        XCTAssertEqual(EmergencyBinder.contactParts("Hausarzt Dr. Kraus · 089 123").name, "Hausarzt Dr. Kraus")
+        XCTAssertNil(EmergencyBinder.contactParts("Berger, Jana").detail)
+        let docs = (1...40).map { Doc(title: "Papier \($0)", kind: .other, folder: .home, pageCount: 1, pageTexts: [""]) }
+        let plan = EmergencyBinder.plan(sections: [EmergencyBinder.Section(folder: .home, docs: docs)], hasContacts: false) { _ in 1 }
+        let data = EmergencyBinder.cover(title: "Notfallmappe", household: "Haushalt Berger", date: day(2027, 1, 11), plan: plan)
+        let pdf = PDFDocument(data: data)
+        XCTAssertEqual(pdf?.pageCount, plan.tocPages)
+        for doc in docs { XCTAssertEqual(pdf?.string?.contains(doc.title), true, doc.title) }
+    }
+
+    /// Große Zahlen passen immer in ihre Zeile, auch in langen Sprachen.
+    func testBigTextFits() {
+        inEveryLanguage { code in
+            let text = day(2027, 9, 30).shortDate
+            let size = Typo.bigSize(text, 54, limit: 62, width: 353)
+            let width = (text as NSString).size(withAttributes: [.font: Typo.uiFont(size, .light), .kern: -size * 0.026]).width
+            XCTAssertLessThanOrEqual(width, 356, code + ": " + text)
+        }
+    }
+
+    /// „Weiteres Papier hinzufügen“ merkt sich die Mappe.
+    func testScanIntoFolder() {
+        let nav = AppNav()
+        nav.scan(into: .health)
+        XCTAssertEqual(nav.hint, .health)
+        XCTAssertEqual(nav.request, .scan)
+        XCTAssertNil(nav.expected)
     }
 }

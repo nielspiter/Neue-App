@@ -1,311 +1,401 @@
 import SwiftUI
 import UIKit
-import PDFKit
 import PhotoCore
 
-// Bildwelt der App: echtes Papier in Mappen aus Karton. Die violette Klammer hält die eine Stelle fest, auf die es ankommt.
+// Echte Papiere: die geteilte Seite mit der Fundstelle in der Klammer (`FoundLine`), kleine ganze Seiten (`PageMini`) und leere
+// Plätze (`PageGap`).
 
-/// Rückseite einer Mappe mit Reiter rechts oben; die Papiere stehen davor.
-struct FolderBackShape: Shape {
-    /// Breite des Reiters im Verhältnis zur Mappe.
-    var tab: CGFloat = 0.36
-    var step: CGFloat = 13
+/// Eine Seite der Klammer: offene eckige Klammer mit runden Ecken.
+struct BracketShape: Shape {
+    var leading = true
+    var radius: CGFloat = 6
 
     func path(in rect: CGRect) -> Path {
-        let r = min(10, rect.width / 4, rect.height / 4)
-        let left = rect.maxX - rect.width * tab
         var p = Path()
-        p.move(to: CGPoint(x: rect.minX, y: rect.minY + step + r))
-        p.addQuadCurve(to: CGPoint(x: rect.minX + r, y: rect.minY + step), control: CGPoint(x: rect.minX, y: rect.minY + step))
-        p.addLine(to: CGPoint(x: left - 12, y: rect.minY + step))
-        p.addCurve(to: CGPoint(x: left + 8, y: rect.minY), control1: CGPoint(x: left - 2, y: rect.minY + step),
-                   control2: CGPoint(x: left - 2, y: rect.minY))
-        p.addLine(to: CGPoint(x: rect.maxX - r, y: rect.minY))
-        p.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + r), control: CGPoint(x: rect.maxX, y: rect.minY))
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - r))
-        p.addQuadCurve(to: CGPoint(x: rect.maxX - r, y: rect.maxY), control: CGPoint(x: rect.maxX, y: rect.maxY))
-        p.addLine(to: CGPoint(x: rect.minX + r, y: rect.maxY))
-        p.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.maxY - r), control: CGPoint(x: rect.minX, y: rect.maxY))
-        p.closeSubpath()
+        let r = min(radius, rect.width, rect.height / 2)
+        let edge = leading ? rect.minX : rect.maxX
+        let open = leading ? rect.maxX : rect.minX
+        let dir: CGFloat = leading ? 1 : -1
+        p.move(to: CGPoint(x: open, y: rect.minY))
+        p.addLine(to: CGPoint(x: edge + dir * r, y: rect.minY))
+        p.addQuadCurve(to: CGPoint(x: edge, y: rect.minY + r), control: CGPoint(x: edge, y: rect.minY))
+        p.addLine(to: CGPoint(x: edge, y: rect.maxY - r))
+        p.addQuadCurve(to: CGPoint(x: edge + dir * r, y: rect.maxY), control: CGPoint(x: edge, y: rect.maxY))
+        p.addLine(to: CGPoint(x: open, y: rect.maxY))
         return p
     }
 }
 
-/// Mappe mit Papieren: oben schauen die Papiere heraus, vorn steht die Beschriftung. `papers` darf höher sein als
-/// `visible`; der Rest steckt hinter der Vorderseite.
-struct FolderStage<Papers: View, Front: View>: View {
-    /// So viel Höhe ist über der Vorderseite zu sehen.
-    let visible: CGFloat
-    /// Ab hier beginnt die Rückseite der Mappe.
-    var backTop: CGFloat = 26
-    @ViewBuilder let papers: () -> Papers
-    @ViewBuilder let front: () -> Front
+/// Die Klammer um eine Zeile. Der Grund hat denselben Eckradius, damit in den Ecken nichts Dunkles durchscheint.
+struct LensCard: ViewModifier {
+    enum Size { case normal, small, text }
+    var size: Size = .normal
+    /// Zu = um die Zeile gelegt; offen steht sie links und rechts daneben.
+    var closed = true
+    var ground: Color = .white
+    var tinted = true
+    var hasShadow = true
+    @Environment(\.colorScheme) private var scheme
 
-    var body: some View {
-        VStack(spacing: 0) {
-            ZStack(alignment: .topLeading) { papers() }
-                .frame(maxWidth: .infinity, alignment: .topLeading)
-                .frame(height: visible, alignment: .top)
-            front()
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .background {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Palette.folderFront)
-                        .overlay(alignment: .top) { Rectangle().fill(Palette.folderEdge).frame(height: 1).padding(.horizontal, 9) }
+    private var radius: CGFloat { size == .small ? 5 : size == .text ? 8 : 6 }
+    private var stroke: CGFloat { size == .small ? 2.25 : size == .text ? 4 : 3 }
+    private var arm: CGFloat { size == .small ? 7 : size == .text ? 13 : 11 }
+
+    func body(content: Content) -> some View {
+        let isDark = scheme == .dark
+        let shape = RoundedRectangle(cornerRadius: radius, style: .circular)
+        content
+            .background {
+                ZStack {
+                    shape.fill(ground)
+                    if tinted { shape.fill(Paper.violet.opacity(isDark ? 0.14 : 0.075)) }
                 }
-        }
-        .background { FolderBackShape().fill(Palette.folderBack).padding(.top, backTop) }
+                .shadow(color: hasShadow && !isDark ? Color(red: 60 / 255, green: 30 / 255, blue: 90 / 255).opacity(0.17) : .clear, radius: 11, y: 8)
+            }
+            .overlay {
+                HStack(spacing: 0) {
+                    BracketShape(leading: true, radius: radius).stroke(Palette.mark, lineWidth: stroke).frame(width: arm)
+                    Spacer(minLength: 0)
+                    BracketShape(leading: false, radius: radius).stroke(Palette.mark, lineWidth: stroke).frame(width: arm)
+                }
+                .padding(.horizontal, closed ? 0 : -16)
+                .opacity(closed ? 1 : 0)
+                .accessibilityHidden(true)
+            }
     }
 }
 
 extension View {
-    /// Papier: helle Fläche mit weichem Schatten statt Rahmen.
-    func paperSheet(_ radius: CGFloat = 3) -> some View {
-        clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .shadow(color: Color.black.opacity(0.14), radius: 1, x: 0, y: 1)
-            .shadow(color: Color.black.opacity(0.09), radius: 8, x: 0, y: 4)
+    func lensCard(_ size: LensCard.Size = .normal, closed: Bool = true, ground: Color = .white, tinted: Bool = true,
+                  hasShadow: Bool = true) -> some View {
+        modifier(LensCard(size: size, closed: closed, ground: ground, tinted: tinted, hasShadow: hasShadow))
     }
 
-    /// Zeilen ohne Karte: Der Einzug der Zeilen (16) und dieser Rand (4) ergeben den Seitenrand von 20.
-    func openRows() -> some View { padding(.horizontal, 4) }
+    /// Ein Blatt Papier: feiner Rand und weicher Schatten; im Dunkeln etwas gedämpft und ohne Schatten.
+    func paperSheet(_ radius: CGFloat, isMini: Bool = false) -> some View {
+        modifier(PaperLook(radius: radius, isMini: isMini))
+    }
+}
 
-    /// Violette Klammer um eine Textstelle auf einem Papier. `closed: false` = noch offen, beim Setzen rastet sie ein.
-    func bracketed(closed: Bool = true) -> some View {
-        overlay {
-            HStack {
-                BracketShape(leading: true).stroke(Palette.mark, lineWidth: 3).frame(width: 9)
-                Spacer(minLength: 0)
-                BracketShape(leading: false).stroke(Palette.mark, lineWidth: 3).frame(width: 9)
-            }
-            .scaleEffect(x: closed ? 1 : 1.08, y: closed ? 1 : 1.2)
-            .opacity(closed ? 1 : 0)
-            .accessibilityHidden(true)
+enum Paper {
+    /// Violett auf echten Papieren; sie sind auch im Dunkeln weiß.
+    static let violet = Color(red: 154 / 255, green: 59 / 255, blue: 217 / 255)
+    /// Höhe zu Breite von DIN A4.
+    static let ratio: CGFloat = 842.0 / 595.0
+}
+
+private struct PaperLook: ViewModifier {
+    let radius: CGFloat
+    let isMini: Bool
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        let isDark = scheme == .dark
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        content
+            .clipShape(shape)
+            .overlay(shape.stroke(Color.black.opacity(isDark ? 0 : isMini ? 0.16 : 0.1), lineWidth: isMini ? 0.75 : 0.5))
+            .brightness(isDark ? -0.07 : 0)
+            .shadow(color: .black.opacity(isDark ? 0 : isMini ? 0.08 : 0.06), radius: isMini ? 1.5 : 7, y: isMini ? 1 : 4)
+    }
+}
+
+/// Maße der geteilten Seite: was über und unter der Klammer zu sehen ist (Papierpunkte) und wie groß die Klammer wird. Ohne
+/// Oberfläche, damit es sich prüfen lässt.
+struct FoundLayout: Equatable {
+    enum Frame: Equatable {
+        /// Zwei Zeilen davor, eine danach (Start).
+        case tight
+        /// Vom Briefkopf bis kurz unter die Fundstelle, höchstens so hoch (Ablegen).
+        case top(CGFloat)
+        /// Ganze Seite, die Klammer breiter als das Papier.
+        case page(lens: CGFloat)
+    }
+
+    var scale: CGFloat
+    var from: CGFloat
+    var to: CGFloat
+    var cutTop: CGFloat
+    var cutBottom: CGFloat
+    var lens: CGSize
+    var air: CGFloat
+    /// So groß steht die Fundstelle in der Klammer.
+    var line: CGSize
+
+    var upper: CGFloat { max(0, cutTop - from) * scale }
+    var lower: CGFloat { max(0, to - cutBottom) * scale }
+    var gap: CGFloat { lens.height + 2 * air }
+    var height: CGFloat { upper + gap + lower }
+
+    static func make(_ sheet: SheetGeometry, line pixels: CGSize, rows: Int, frame: Frame, width: CGFloat, minLens: CGFloat = 48) -> FoundLayout {
+        let scale = width / SheetGeometry.width
+        var lensWidth = width + 16
+        if case .page(let wide) = frame { lensWidth = wide }
+        let isSmall = lensWidth < 240
+        let pad: CGFloat = isSmall ? 11 : 22, air: CGFloat = isSmall ? 3 : 7
+        // Die Zeile füllt die Klammer, aber nie größer als rund 26 Punkt Schrift.
+        let tallest = CGFloat(max(rows, 1)) * 36
+        let ratio = pixels.height / max(pixels.width, 1)
+        var line = CGSize(width: lensWidth - 2 * pad, height: (lensWidth - 2 * pad) * ratio)
+        if line.height > tallest { line = CGSize(width: tallest / ratio, height: tallest) }
+        let lens = CGSize(width: lensWidth, height: max(isSmall ? 25 : minLens, line.height + (isSmall ? 6 : 14)))
+        var from: CGFloat = 0, to = sheet.height
+        switch frame {
+        case .page: break
+        case .tight:
+            from = sheet.snapped(max(0, sheet.line.minY - 56))
+            to = sheet.snapped(min(sheet.height, sheet.cutBottom + 26))
+        case .top(let limit):
+            let free = max(0, limit - lens.height - 2 * air) / max(scale, 0.01)
+            from = sheet.snapped(max(0, sheet.cutTop - max(0, free - 27)))
+            to = sheet.snapped(min(sheet.height, sheet.cutBottom + max(12, free - (sheet.cutTop - from))))
         }
+        return FoundLayout(scale: scale, from: min(from, sheet.cutTop), to: max(to, sheet.cutBottom), cutTop: sheet.cutTop, cutBottom: sheet.cutBottom,
+                           lens: lens, air: air, line: line)
     }
 }
 
-/// Ganze erste Seite eines abgelegten Papiers im Format A4. Ein Ausweis liegt als Karte da, nicht auf einem leeren Blatt.
-struct PageSheet: View {
-    let url: URL
-    @State private var shot: HeadShot?
-
-    var body: some View {
-        Color.clear
-            .aspectRatio(595.0 / 842.0, contentMode: .fit)
-            .overlay {
-                if let shot, shot.isLandscape {
-                    Image(uiImage: shot.image).resizable().scaledToFit().paperSheet(7)
-                } else {
-                    ZStack(alignment: .top) {
-                        Palette.sheet
-                        if let shot { Image(uiImage: shot.image).resizable().scaledToFit() }
-                    }
-                    .paperSheet()
-                }
-            }
-            .accessibilityHidden(true)
-            .task(id: url) { shot = await PageThumbs.sheet(for: url) }
-    }
-}
-
-/// Oberer Teil eines Papiers, wie er aus einer Mappe schaut.
-struct PaperPeek: View {
-    let url: URL
+/// Erkennungszeichen der App: Das echte Papier öffnet sich an der Fundstelle, sie steht vergrößert in der violetten Klammer.
+/// Nichts wird verdeckt. Bei sehr großer Schrift steht die Stelle als Text in derselben Klammer; lässt sie sich im Bild nicht
+/// finden, auch.
+struct FoundLine: View {
+    let source: PaperSource
+    let quote: String
+    var page = 1
+    var frame: FoundLayout.Frame = .tight
     let width: CGFloat
-    let height: CGFloat
-    @State private var head: HeadShot?
+    /// Diese Stelle der Zeile ist unterstrichen (0…1, Namensfrage).
+    var underline: ClosedRange<CGFloat>?
+    var minLens: CGFloat = 48
+    /// Auch bei sehr großer Schrift das Bild zeigen, dann nur die Klammer ohne Seite.
+    var keepsImage = false
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var found: QuoteLocator.Found?
+    @State private var missing = false
+    @State private var open = false
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         Group {
-            if let head, head.isLandscape {
-                Image(uiImage: head.image).resizable().scaledToFit().frame(width: width).paperSheet(6)
+            if isLarge && !keepsImage || missing {
+                fallback
+            } else if let found {
+                if isLarge { lensOnly(found) } else { split(found) }
             } else {
-                ZStack(alignment: .top) {
-                    Palette.sheet
-                    if let head { Image(uiImage: head.image).resizable().scaledToFill() }
-                }
-                .frame(width: width, height: height, alignment: .top)
-                .paperSheet()
+                Color.white.frame(width: width, height: waitingHeight).paperSheet(sheetRadius)
             }
         }
-        .frame(width: width, height: height, alignment: .top)
-        .accessibilityHidden(true)
-        .task(id: url) { head = await PageThumbs.head(for: url) }
-    }
-}
-
-/// Ein abgelegtes Papier in der aufgeschlagenen Mappe: die echte Seite, darunter Titel und Frist.
-struct SheetTile: View {
-    let doc: Doc
-    /// Spalten nebeneinander; bestimmt nur, wie groß lange Titel werden dürfen.
-    let columns: Int
-    var showsDetail = true
-    @Environment(DocStore.self) private var store
-    @Environment(AppNav.self) private var nav
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            PageSheet(url: store.pdfURL(for: doc)).frame(maxWidth: columns == 1 ? 220 : .infinity).padding(.bottom, 8)
-            Text(doc.title).font(Typo.inColumn(doc.title, columns > 2 ? 14 : 16, columns: columns)).foregroundStyle(Palette.ink)
-                .lineLimit(columns > 2 ? 2 : 4)
-            if showsDetail {
-                Text(detail).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                deadline
-            } else {
-                Text(doc.created.dayMonth).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
-            }
-        }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-
-    private var detail: String {
-        let person: String = store.person(doc.personID)?.name ?? T("person.household")
-        return person + " · " + T("doc.pages", doc.pageCount)
-    }
-
-    @ViewBuilder private var deadline: some View {
-        if let d = doc.deadline {
-            Text(d.kind.label.capitalizedFirst + " " + d.date.numeric).font(Typo.text(14, .semibold, .subheadline))
-                .foregroundStyle(!d.isDone && daysUntil(d.date, from: nav.today) <= 30 ? Palette.warn : Palette.quiet)
-        } else if doc.missingDeadline {
-            Text(T("deadline.enterRow")).font(Typo.text(14, .semibold, .subheadline)).foregroundStyle(Palette.warn)
-        }
-    }
-}
-
-/// Beispielblatt mit der einen Stelle, um die es geht. Graue Zeilen statt Blindtext.
-struct SamplePaper: View {
-    let quote: String
-    var closed = true
-
-    private func bar(_ width: CGFloat) -> some View {
-        Capsule().fill(Palette.sheetLine).frame(maxWidth: .infinity).frame(height: 6)
-            .scaleEffect(x: width, y: 1, anchor: .leading)
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 11) {
-            bar(0.92)
-            bar(0.6)
-            Text(quote)
-                .font(Typo.text(17, .semibold)).foregroundStyle(Palette.sheetInk)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 15).padding(.vertical, 9)
-                .bracketed(closed: closed)
-                .padding(.horizontal, -6).padding(.vertical, 5)
-            bar(0.88)
-            bar(0.4)
-            Spacer(minLength: 0)
-        }
-        .padding(22)
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-        .background(Palette.sheet)
-        .paperSheet()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(quote)
+        .accessibilityLabel(T("found.spoken", quote))
+        .task(id: "\(source.key)|\(page)|\(quote)|\(isLarge)") { await load() }
+    }
+
+    @ViewBuilder private var fallback: some View {
+        if case .page = frame, !isLarge, case .file(let url) = source {
+            VStack(spacing: 14) {
+                PageMini(url: url, width: width, radius: sheetRadius)
+                if width > 200 { QuoteText(text: quote) }
+            }
+        } else {
+            QuoteText(text: quote)
+        }
+    }
+
+    private var sheetRadius: CGFloat {
+        if case .page = frame { return width < 200 ? 5 : 6 }
+        return 14
+    }
+
+    /// Solange die Stelle gesucht wird, steht schon ein leeres Blatt in etwa dieser Höhe da.
+    private var waitingHeight: CGFloat {
+        switch frame {
+        case .tight: return 118
+        case .top(let limit): return limit
+        case .page: return width * Paper.ratio + (width < 200 ? 24 : 58)
+        }
+    }
+
+    private func split(_ found: QuoteLocator.Found) -> some View {
+        let l = FoundLayout.make(found.sheet, line: found.line.size, rows: found.rows, frame: frame, width: width, minLens: minLens)
+        return ZStack(alignment: .top) {
+            VStack(spacing: 0) {
+                piece(found, l, from: l.from, to: l.cutTop)
+                Color.white.frame(width: width, height: open ? l.gap : 0)
+                piece(found, l, from: l.cutBottom, to: l.to)
+            }
+            .background(Color.white)
+            .paperSheet(sheetRadius)
+            lens(found, l.line)
+                .frame(width: l.lens.width, height: l.lens.height)
+                .lensCard(l.lens.width < 240 ? .small : .normal, closed: open)
+                .opacity(open ? 1 : 0)
+                .offset(y: l.upper + l.air)
+        }
+        .frame(width: width, height: l.height, alignment: .top)
+    }
+
+    private func piece(_ found: QuoteLocator.Found, _ l: FoundLayout, from: CGFloat, to: CGFloat) -> some View {
+        Image(uiImage: found.page).resizable().interpolation(.high)
+            .frame(width: width, height: found.sheet.height * l.scale)
+            .offset(y: -from * l.scale)
+            .frame(width: width, height: max(0, to - from) * l.scale, alignment: .top)
+            .clipped()
+    }
+
+    /// Nur die Klammer mit dem Ausschnitt des Namens (Namensfrage bei sehr großer Schrift).
+    private func lensOnly(_ found: QuoteLocator.Found) -> some View {
+        let ratio = found.line.size.height / max(found.line.size.width, 1)
+        let size = CGSize(width: width - 36, height: (width - 36) * ratio)
+        return lens(found, size)
+            .frame(width: width, height: max(72, size.height + 20))
+            .lensCard(closed: open)
+    }
+
+    private func lens(_ found: QuoteLocator.Found, _ size: CGSize) -> some View {
+        Image(uiImage: found.line).resizable().interpolation(.high)
+            .frame(width: size.width, height: size.height)
+            .blendMode(.multiply)
+            .overlay(alignment: .bottomLeading) {
+                if let underline {
+                    Rectangle().fill(Paper.violet)
+                        .frame(width: max(8, (underline.upperBound - underline.lowerBound) * size.width), height: 2.5)
+                        .offset(x: underline.lowerBound * size.width, y: 2)
+                }
+            }
+    }
+
+    private func load() async {
+        guard !isLarge || keepsImage else { return }
+        let hit = await QuoteLocator.find(source, quote: quote, page: page)
+        guard !Task.isCancelled else { return }
+        found = hit
+        missing = hit == nil
+        guard hit != nil, !open else { return }
+        if reduceMotion { open = true } else { withAnimation(.easeOut(duration: 0.3)) { open = true } }
     }
 }
 
-/// Gezeichnete Papierarten für die Begrüßung, ohne Worte und deshalb in jeder Sprache gleich.
-struct PaperSketch: View {
-    enum Style { case card, policy, lease, receipt }
-    let style: Style
+/// Die Fundstelle als Text in der Klammer.
+struct QuoteText: View {
+    let text: String
 
     var body: some View {
-        switch style {
-        case .card:
-            canvas(card).aspectRatio(1.58, contentMode: .fit).background(Color(red: 0.83, green: 0.91, blue: 0.93)).paperSheet(9)
-        case .policy:
-            canvas(policy).background(Palette.sheet).paperSheet()
-        case .lease:
-            canvas(lease).background(Palette.sheet).paperSheet()
-        case .receipt:
-            canvas(receipt).background(Palette.sheet).paperSheet().padding(.horizontal, 26)
-        }
+        Text(text).font(Typo.fitting(text, 15, .medium, .subheadline, inset: 84)).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 18).padding(.vertical, 12)
+            .lensCard(.text, ground: Palette.tint, tinted: false, hasShadow: false)
+            .padding(.horizontal, 2)
+    }
+}
+
+/// Ganze erste Seite, nie beschnitten. Mit `quote` ist die Zeile mit der Frist hell violett hinterlegt.
+struct PageMini: View {
+    let source: PaperSource
+    let width: CGFloat
+    var radius: CGFloat = 2.5
+    var quote: String?
+    @State private var image: UIImage?
+    @State private var mark: CGRect?
+
+    init(source: PaperSource, width: CGFloat, radius: CGFloat = 2.5, quote: String? = nil) {
+        self.source = source
+        self.width = width
+        self.radius = radius
+        self.quote = quote
     }
 
-    private func canvas(_ draw: @escaping (inout GraphicsContext, CGFloat) -> Void) -> some View {
-        Canvas { context, size in
-            // Gezeichnet wird auf 160 Einheiten Breite.
-            context.scaleBy(x: size.width / 160, y: size.width / 160)
-            var inner = context
-            draw(&inner, size.height * 160 / max(size.width, 1))
+    init(url: URL, width: CGFloat, radius: CGFloat = 2.5, quote: String? = nil) {
+        self.init(source: .file(url), width: width, radius: radius, quote: quote)
+    }
+
+    var body: some View {
+        ZStack {
+            Color.white
+            if let image {
+                Image(uiImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                    .overlay { GeometryReader { geo in highlight(geo.size) } }
+            }
         }
+        .frame(width: width, height: width * Paper.ratio)
+        .paperSheet(radius, isMini: width < 200)
         .accessibilityHidden(true)
-    }
-
-    private static let gray = Color(red: 0.86, green: 0.87, blue: 0.90)
-    private static let dark = Color(red: 0.30, green: 0.32, blue: 0.37)
-
-    private func bar(_ c: inout GraphicsContext, _ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat = 4, _ color: Color = PaperSketch.gray) {
-        c.fill(Path(roundedRect: CGRect(x: x, y: y, width: w, height: h), cornerRadius: h / 2), with: .color(color))
-    }
-
-    private func card(_ c: inout GraphicsContext, _ height: CGFloat) {
-        let blue = Color(red: 0.10, green: 0.31, blue: 0.45)
-        for i in 0..<6 {
-            let ring = CGRect(x: 74 + CGFloat(i) * 9, y: 16, width: 78, height: 78)
-            c.stroke(Path(ellipseIn: ring), with: .color(Color(red: 0.62, green: 0.77, blue: 0.84).opacity(0.6)), lineWidth: 0.8)
-        }
-        bar(&c, 12, 11, 62, 7, blue)
-        let face = CGRect(x: 12, y: 27, width: 44, height: 58)
-        c.fill(Path(roundedRect: face, cornerRadius: 3), with: .color(Color(red: 0.74, green: 0.80, blue: 0.85)))
-        var portrait = c
-        portrait.clip(to: Path(roundedRect: face, cornerRadius: 3))
-        let shade = Color(red: 0.42, green: 0.48, blue: 0.54)
-        portrait.fill(Path(ellipseIn: CGRect(x: 24, y: 36, width: 20, height: 24)), with: .color(shade))
-        portrait.fill(Path(ellipseIn: CGRect(x: 16, y: 64, width: 36, height: 40)), with: .color(shade))
-        bar(&c, 66, 32, 60, 6, Self.dark)
-        bar(&c, 66, 46, 42, 4, blue.opacity(0.35))
-        bar(&c, 66, 66, 52, 5, Self.dark)
-    }
-
-    private func policy(_ c: inout GraphicsContext, _ height: CGFloat) {
-        let blue = Color(red: 0.05, green: 0.27, blue: 0.55)
-        // Schirm als Zeichen der Versicherung, als einfache Fläche.
-        var umbrella = Path()
-        umbrella.addArc(center: CGPoint(x: 26, y: 28), radius: 11, startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
-        umbrella.closeSubpath()
-        c.fill(umbrella, with: .color(blue))
-        var handle = Path()
-        handle.move(to: CGPoint(x: 26, y: 28))
-        handle.addLine(to: CGPoint(x: 26, y: 38))
-        c.stroke(handle, with: .color(blue), style: StrokeStyle(lineWidth: 2, lineCap: .round))
-        bar(&c, 44, 23, 72, 6, blue)
-        bar(&c, 14, 46, 132, 2, blue)
-        bar(&c, 14, 60, 84, 7, Self.dark)
-        for i in 0..<5 { bar(&c, 14, 80 + CGFloat(i) * 12, [128, 116, 124, 70, 120][i]) }
-    }
-
-    private func lease(_ c: inout GraphicsContext, _ height: CGFloat) {
-        bar(&c, 14, 18, 100, 9, Self.dark)
-        bar(&c, 14, 36, 132, 1.5, Self.dark)
-        for i in 0..<4 {
-            let y = 50 + CGFloat(i) * 32
-            c.draw(Text(verbatim: "§").font(Typo.fixed(15, .semibold)).foregroundColor(Self.dark), at: CGPoint(x: 20, y: y + 5))
-            bar(&c, 36, y, 108)
-            bar(&c, 36, y + 11, [92, 104, 60, 96][i])
+        .task(id: source.key + (quote ?? "")) {
+            image = await PageThumbs.page(for: source, pixels: width > 60 ? 760 : 360)
+            if let quote, case .file(let url) = source { mark = await QuoteLocator.mark(url, quote: quote) }
         }
     }
 
-    private func receipt(_ c: inout GraphicsContext, _ height: CGFloat) {
-        bar(&c, 34, 20, 92, 9, Self.dark)
-        for i in 0..<4 {
-            let y = 46 + CGFloat(i) * 17
-            bar(&c, 18, y, [74, 58, 66, 48][i], 6)
-            bar(&c, 118, y, 24, 6)
+    @ViewBuilder private func highlight(_ size: CGSize) -> some View {
+        if let mark {
+            let box = CGRect(x: mark.minX * size.width, y: mark.minY * size.height, width: mark.width * size.width, height: mark.height * size.height)
+                .insetBy(dx: -1, dy: -0.75)
+            Rectangle().fill(Paper.violet.opacity(0.32))
+                .blendMode(.multiply)
+                .frame(width: box.width, height: box.height)
+                .position(x: box.midX, y: box.midY)
         }
-        bar(&c, 18, 118, 124, 1.5, Self.dark)
-        bar(&c, 18, 130, 46, 9, Self.dark)
-        bar(&c, 102, 130, 40, 9, Self.dark)
-        var x: CGFloat = 20
-        for i in 0..<26 {
-            let w: CGFloat = [1.6, 3.2, 2.2, 4][(i * 7) % 4]
-            c.fill(Path(CGRect(x: x, y: 154, width: w, height: 34)), with: .color(Self.dark))
-            x += w + 2.1
+    }
+}
+
+/// Leerer Platz für ein Papier: gestrichelt, ohne Zeichen.
+struct PageGap: View {
+    let width: CGFloat
+    var radius: CGFloat = 3
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .strokeBorder(Palette.empty, style: StrokeStyle(lineWidth: width < 25 ? 1 : 1.25, dash: width < 25 ? [2.5, 2] : [3.5, 3]))
+            .frame(width: width, height: width * Paper.ratio)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Ein Name, in dem die unsicheren Buchstaben violett unterstrichen sind. Bricht zwischen Wörtern um, nie in ihnen.
+struct MarkedName: View {
+    let name: String
+    let mark: Range<Int>?
+    var size: CGFloat = 19
+
+    private struct Word: Identifiable {
+        let id: Int
+        let before: String, marked: String, after: String
+    }
+
+    private var words: [Word] {
+        var out: [Word] = [], at = 0
+        for part in name.components(separatedBy: " ") {
+            let letters = Array(part)
+            let whole = 0..<letters.count
+            let hit = mark.map { ($0.lowerBound - at)..<($0.upperBound - at) }?.clamped(to: whole) ?? 0..<0
+            out.append(Word(id: at, before: String(letters[0..<hit.lowerBound]), marked: String(letters[hit]),
+                            after: String(letters[hit.upperBound...])))
+            at += letters.count + 1
         }
+        return out
+    }
+
+    var body: some View {
+        let font = Typo.fitting(name, size, .medium, inset: 130)
+        FlowRow(spacing: 6) {
+            ForEach(words) { word in
+                HStack(spacing: 0) {
+                    Text(word.before)
+                    if !word.marked.isEmpty {
+                        Text(word.marked).overlay(alignment: .bottom) {
+                            Rectangle().fill(Palette.mark).frame(height: 2.5).offset(y: 1)
+                        }
+                    }
+                    Text(word.after)
+                }
+                .font(font).foregroundStyle(Palette.ink)
+                .fixedSize()
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(name)
     }
 }

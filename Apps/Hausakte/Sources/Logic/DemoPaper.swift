@@ -1,22 +1,43 @@
 import UIKit
 
-/// Gezeichnete Musterpapiere für die Beispiel-Akte (nur Bildschirmfotos). Alle Namen, Nummern und Firmen sind erfunden.
-/// Jede Art hat einen eigenen Kopf, damit sich Papiere in der kleinen Vorschau unterscheiden wie echte.
+/// Gezeichnete Musterpapiere: für die Begrüßung, die leere Akte und die Beispiel-Akte der Bildschirmfotos. Alle Namen, Nummern und
+/// Firmen sind erfunden. Jede Art hat ihre eigene Form, damit sich Papiere auch klein unterscheiden wie echte. Die Texte folgen der
+/// gewählten Sprache (`DemoWords`).
 enum DemoPaper {
-    enum Style { case idCard, passport, registration, insurance, receipt, lease, handover, will, payslip, letter }
+    enum Kind: CaseIterable {
+        case idCard, passport, lease, handover, contents, registration, carInsurance, livingWill, payslip, receipt, liability, electricity
+    }
 
-    private static let ink = UIColor(white: 0.12, alpha: 1)
-    private static let soft = UIColor(white: 0.45, alpha: 1)
-
-    static func pdf(_ style: Style, _ lines: [String]) -> Data {
-        UIGraphicsPDFRenderer(bounds: PDFMaker.a4).pdfData { ctx in
-            ctx.beginPage()
-            draw(style, lines, ctx.cgContext)
+    /// Die Zeile mit der Frist, wörtlich wie auf dem Papier; `nil`, wenn dieses Papier keine nennt.
+    static func quote(_ kind: Kind) -> String? {
+        switch kind {
+        case .idCard: return DemoWords.text("validUntil") + " " + day(14, 4, 2029)
+        case .passport: return DemoWords.text("validUntil") + " " + day(23, 11, 2027)
+        case .contents: return T("q.sample", day(15, 5, 2027))
+        case .liability: return T("q.sample", day(31, 3, 2028))
+        case .registration: return DemoWords.text("inspection") + " 04/27"
+        case .receipt: return DemoWords.text("warranty") + " " + day(19, 3, 2025)
+        case .electricity: return WelcomeSample.make()?.quote
+        default: return nil
         }
     }
 
-    /// Ein „Scan“ (Bild ohne Textebene) für das Foto des Laufzettels: Hier liest die echte Texterkennung.
-    static func scan(issuer: String = "Nordstern Versicherung AG") -> UIImage {
+    static func pdf(_ kind: Kind) -> Data {
+        UIGraphicsPDFRenderer(bounds: PDFMaker.a4).pdfData { ctx in
+            ctx.beginPage()
+            draw(kind)
+        }
+    }
+
+    /// Text der Seite, Zeile für Zeile (für Suche und Fristen der Beispiel-Akte).
+    static func text(_ kind: Kind) -> String {
+        written = []
+        _ = pdf(kind)
+        return written.joined(separator: "\n")
+    }
+
+    /// Ein „Scan“ (Bild ohne Textebene): Hier liest die echte Texterkennung.
+    static func scan(_ kind: Kind) -> UIImage {
         let scale: CGFloat = 3
         let size = CGSize(width: PDFMaker.a4.width * scale, height: PDFMaker.a4.height * scale)
         let format = UIGraphicsImageRendererFormat()
@@ -26,182 +47,371 @@ enum DemoPaper {
             UIColor.white.setFill()
             ctx.fill(CGRect(origin: .zero, size: size))
             ctx.cgContext.scaleBy(x: scale, y: scale)
-            draw(.insurance, [issuer, "Privathaftpflichtversicherung", "Versicherungsschein Nr. PH-2210-846",
-                              "Versicherungsnehmerin Jana Berger, Lindenstraße 12", "Der Vertrag beginnt am 01.03.2025.",
-                              "Kündigungsfrist 3 Monate zum 28.02.2028"], ctx.cgContext)
+            draw(kind)
         }
     }
 
-    // MARK: Zeichnen
+    // MARK: Werkzeug
 
-    private static func text(_ s: String, _ x: CGFloat, _ y: CGFloat, _ size: CGFloat, _ weight: UIFont.Weight = .regular,
-                             _ color: UIColor = ink, width: CGFloat = 480, mono: Bool = false) {
+    private static var written: [String] = []
+    private static let ink = UIColor(red: 0.110, green: 0.118, blue: 0.141, alpha: 1)
+    private static let gray = UIColor(red: 0.357, green: 0.376, blue: 0.420, alpha: 1)
+    private static let pen = UIColor(red: 0.114, green: 0.247, blue: 0.541, alpha: 1)
+
+    private static func hex(_ v: UInt32) -> UIColor {
+        UIColor(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255, blue: CGFloat(v & 0xFF) / 255, alpha: 1)
+    }
+
+    static func day(_ d: Int, _ m: Int, _ y: Int) -> String {
+        DateScan.make(d, m, y, DateScan.calendar)?.numeric ?? ""
+    }
+
+    private static func w(_ key: String) -> String { DemoWords.text(key) }
+
+    private static func put(_ s: String, _ x: CGFloat, _ y: CGFloat, _ size: CGFloat, bold: Bool = false, _ color: UIColor = ink,
+                            width: CGFloat = 480, right: Bool = false, mono: Bool = false, leading: CGFloat = 0, log: Bool = true) {
+        let weight: UIFont.Weight = bold ? .bold : .regular
         let font = mono ? UIFont.monospacedSystemFont(ofSize: size, weight: weight) : UIFont.systemFont(ofSize: size, weight: weight)
-        NSAttributedString(string: s, attributes: [.font: font, .foregroundColor: color])
-            .draw(in: CGRect(x: x, y: y, width: width, height: 200))
+        let style = NSMutableParagraphStyle()
+        style.alignment = right ? .right : .left
+        style.lineSpacing = leading
+        let shown = NSAttributedString(string: s, attributes: [.font: font, .foregroundColor: color, .paragraphStyle: style])
+        shown.draw(with: CGRect(x: x, y: y, width: width, height: 400), options: [.usesLineFragmentOrigin], context: nil)
+        if log { written.append(s) }
     }
 
-    private static func box(_ r: CGRect, _ color: UIColor, radius: CGFloat = 0) {
+    private static func box(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat, _ color: UIColor, radius: CGFloat = 0) {
         color.setFill()
-        UIBezierPath(roundedRect: r, cornerRadius: radius).fill()
+        UIBezierPath(roundedRect: CGRect(x: x, y: y, width: width, height: height), cornerRadius: radius).fill()
     }
 
-    private static func frame(_ r: CGRect, _ color: UIColor, _ width: CGFloat = 1, radius: CGFloat = 0) {
-        color.setStroke()
-        let p = UIBezierPath(roundedRect: r, cornerRadius: radius)
+    private static func rule(_ y: CGFloat, _ color: UIColor = UIColor(red: 0.788, green: 0.808, blue: 0.839, alpha: 1), x: CGFloat = 60, width: CGFloat = 475,
+                             height: CGFloat = 1) {
+        box(x, y, width, height, color)
+    }
+
+    private static func line(_ points: [CGPoint], _ color: UIColor, _ width: CGFloat) {
+        guard let first = points.first else { return }
+        let p = UIBezierPath()
+        p.move(to: first)
+        points.dropFirst().forEach { p.addLine(to: $0) }
         p.lineWidth = width
+        p.lineCapStyle = .round
+        p.lineJoinStyle = .round
+        color.setStroke()
         p.stroke()
     }
 
-    private static func portrait(_ r: CGRect) {
-        box(r, UIColor(red: 0.80, green: 0.84, blue: 0.87, alpha: 1), radius: 4)
-        let shade = UIColor(red: 0.42, green: 0.48, blue: 0.54, alpha: 1)
-        shade.setFill()
-        UIBezierPath(ovalIn: CGRect(x: r.midX - r.width * 0.2, y: r.minY + r.height * 0.16, width: r.width * 0.4, height: r.height * 0.38)).fill()
-        UIBezierPath(ovalIn: CGRect(x: r.midX - r.width * 0.38, y: r.minY + r.height * 0.6, width: r.width * 0.76, height: r.height * 0.7))
-            .addClipAndFill(in: r)
+    private static func fill(_ points: [CGPoint], _ color: UIColor) {
+        guard let first = points.first else { return }
+        let p = UIBezierPath()
+        p.move(to: first)
+        points.dropFirst().forEach { p.addLine(to: $0) }
+        p.close()
+        color.setFill()
+        p.fill()
     }
 
-    private static let filler = ["Dieses Muster zeigt, wie ein Schreiben dieser Art aufgebaut ist. Es enthält keine echten Angaben.",
-                                 "Bitte bewahren Sie die Unterlagen auf. Bei Rückfragen hilft Ihnen unser Büro werktags von 9 bis 17 Uhr.",
-                                 "Änderungen und Ergänzungen bedürfen der Schriftform. Mündliche Nebenabreden bestehen nicht."]
-
-    private static func paragraphs(_ count: Int, x: CGFloat, y: CGFloat, width: CGFloat) {
-        for i in 0..<count { text(filler[i % filler.count], x, y + CGFloat(i) * 46, 11, .regular, soft, width: width) }
-    }
-
-    private static func draw(_ style: Style, _ lines: [String], _ cg: CGContext) {
-        let a4 = PDFMaker.a4
-        func line(_ i: Int) -> String { i < lines.count ? lines[i] : "" }
-        switch style {
-        case .idCard:
-            let card = CGRect(x: 40, y: 230, width: 515, height: 325)
-            box(card, UIColor(red: 0.83, green: 0.91, blue: 0.93, alpha: 1), radius: 20)
-            for i in 0..<7 {
-                frame(CGRect(x: card.minX + 150 + CGFloat(i) * 24, y: card.minY + 60, width: 220, height: 220),
-                      UIColor(red: 0.62, green: 0.77, blue: 0.84, alpha: 0.55), 1, radius: 110)
-            }
-            text(line(0), 64, 250, 13, .medium, soft)
-            text(line(1), 64, 268, 26, .bold, UIColor(red: 0.10, green: 0.31, blue: 0.45, alpha: 1))
-            portrait(CGRect(x: 64, y: 316, width: 140, height: 180))
-            text(line(2), 230, 330, 22, .semibold)
-            text("Nr. L01X00T47 (Muster)", 230, 366, 14, .regular, soft)
-            text(line(3), 230, 420, 20, .semibold)
-        case .passport:
-            box(CGRect(x: 0, y: 0, width: a4.width, height: 150), UIColor(red: 0.44, green: 0.11, blue: 0.18, alpha: 1))
-            text(line(0), 60, 58, 30, .bold, UIColor(red: 0.93, green: 0.80, blue: 0.52, alpha: 1))
-            portrait(CGRect(x: 60, y: 190, width: 150, height: 195))
-            text(line(1), 240, 200, 22, .semibold)
-            text("Nr. C01X00T47 (Muster)", 240, 236, 14, .regular, soft)
-            text(line(2), 240, 300, 18, .semibold)
-            text("P<D<<BERGER<<TOBIAS<<<<<<<<<<<<<<<<<<", 60, 430, 18, .regular, ink, mono: true)
-        case .registration:
-            box(CGRect(x: 0, y: 0, width: a4.width, height: a4.height), UIColor(red: 0.89, green: 0.95, blue: 0.89, alpha: 1))
-            text(line(0), 50, 50, 14.5, .bold, UIColor(red: 0.10, green: 0.35, blue: 0.22, alpha: 1))
-            for row in 0..<9 {
-                for col in 0..<3 {
-                    frame(CGRect(x: 50 + CGFloat(col) * 165, y: 96 + CGFloat(row) * 46, width: 165, height: 46),
-                          UIColor(red: 0.45, green: 0.64, blue: 0.51, alpha: 1), 0.8)
-                }
-            }
-            text(line(1), 58, 110, 15, .semibold, ink, width: 320)
-            text("Hubraum 1498", 58, 158, 12, .regular, soft)
-            text("Farbe Grau", 223, 158, 12, .regular, soft)
-            text(line(2), 58, 201, 17, .bold)
-        case .insurance:
-            let blue = UIColor(red: 0.05, green: 0.27, blue: 0.55, alpha: 1)
-            box(CGRect(x: 60, y: 44, width: 46, height: 46), blue, radius: 23)
-            let star = UIBezierPath()
-            for i in 0..<8 {
-                let r: CGFloat = i % 2 == 0 ? 17 : 5, a = CGFloat(i) * .pi / 4 - .pi / 2
-                let p = CGPoint(x: 83 + r * cos(a), y: 67 + r * sin(a))
-                if i == 0 { star.move(to: p) } else { star.addLine(to: p) }
-            }
-            star.close()
-            UIColor.white.setFill()
-            star.fill()
-            text(line(0), 118, 57, 16, .bold, blue)
-            box(CGRect(x: 60, y: 104, width: 475, height: 3), blue)
-            text(line(1), 60, 136, 17, .bold)
-            for i in 2..<max(3, lines.count) { text(line(i), 60, 136 + CGFloat(i - 1) * 40, 13, .regular, ink, width: 470) }
-            paragraphs(3, x: 60, y: 420, width: 470)
-        case .receipt:
-            let strip = CGRect(x: 170, y: 30, width: 255, height: 560)
-            box(CGRect(x: 0, y: 0, width: a4.width, height: a4.height), UIColor(white: 0.90, alpha: 1))
-            box(strip, .white)
-            text(line(0), 186, 50, 15, .bold, ink, width: 225, mono: true)
-            text(line(1), 186, 92, 11, .regular, ink, width: 225, mono: true)
-            text("1 x Kalmo W7      499,00\nLieferung           0,00\n------------------------\nSUMME EUR         499,00", 186, 140, 11, .regular,
-                 ink, width: 235, mono: true)
-            text(line(2), 186, 216, 11, .semibold, ink, width: 232)
-            var x: CGFloat = 190
-            for i in 0..<38 { let w: CGFloat = [1.5, 3, 2, 4][i * 7 % 4]; box(CGRect(x: x, y: 262, width: w, height: 54), ink); x += w + 2 }
-        case .lease:
-            text(line(0), 60, 60, 24, .bold, ink, width: 475)
-            box(CGRect(x: 60, y: 98, width: 475, height: 1.5), ink)
-            text(line(1), 60, 116, 14)
-            text(line(2), 60, 140, 14)
-            for i in 0..<5 {
-                let y = 184 + CGFloat(i) * 100
-                text("§ \(i + 1)", 60, y, 16, .bold)
-                paragraphs(1, x: 100, y: y + 2, width: 430)
-                paragraphs(1, x: 100, y: y + 42, width: 430)
-            }
-        case .handover:
-            box(CGRect(x: 0, y: 0, width: a4.width, height: 84), UIColor(red: 0.96, green: 0.62, blue: 0.20, alpha: 1))
-            text(line(0), 50, 28, 24, .bold, .white)
-            text(line(1), 50, 100, 13)
-            for (i, room) in ["Küche", "Bad", "Wohnzimmer", "Schlafzimmer", "Flur", "Keller", "Zähler Strom", "Schlüssel"].enumerated() {
-                let y = 136 + CGFloat(i) * 42
-                frame(CGRect(x: 50, y: y, width: 495, height: 42), UIColor(white: 0.7, alpha: 1), 0.8)
-                frame(CGRect(x: 64, y: y + 11, width: 20, height: 20), ink, 1.6, radius: 3)
-                if i != 5 { text("✓", 66, y + 8, 18, .bold, UIColor(red: 0.10, green: 0.45, blue: 0.30, alpha: 1)) }
-                text(room, 100, y + 11, 15, .medium)
-                text("in Ordnung", 400, y + 12, 13, .regular, soft)
-            }
-        case .will:
-            box(CGRect(x: 0, y: 0, width: 18, height: a4.height), UIColor(red: 0.18, green: 0.55, blue: 0.55, alpha: 1))
-            text(line(0), 60, 64, 24, .regular, UIColor(red: 0.10, green: 0.40, blue: 0.42, alpha: 1))
-            text(line(1), 60, 108, 14)
-            paragraphs(9, x: 60, y: 150, width: 460)
-            let sign = UIBezierPath()
-            sign.move(to: CGPoint(x: 70, y: 640))
-            sign.addCurve(to: CGPoint(x: 210, y: 630), controlPoint1: CGPoint(x: 110, y: 570), controlPoint2: CGPoint(x: 140, y: 690))
-            sign.lineWidth = 2
-            UIColor(red: 0.10, green: 0.20, blue: 0.55, alpha: 1).setStroke()
-            sign.stroke()
-        case .payslip:
-            text(line(1), 50, 44, 13, .semibold, soft)
-            text(line(0), 50, 64, 21, .bold)
-            text(line(2), 50, 98, 13)
-            box(CGRect(x: 50, y: 128, width: 495, height: 28), UIColor(white: 0.22, alpha: 1))
-            text("Lohnart", 60, 133, 13, .semibold, .white)
-            text("Betrag", 460, 133, 13, .semibold, .white)
-            for (i, row) in [("Grundgehalt", "3.150,00"), ("Zulage", "120,00"), ("Lohnsteuer", "−412,30"), ("Krankenversicherung", "−262,80"),
-                             ("Rentenversicherung", "−304,10"), ("Auszahlung", "2.290,80")].enumerated() {
-                let y = 156 + CGFloat(i) * 30
-                if i % 2 == 0 { box(CGRect(x: 50, y: y, width: 495, height: 30), UIColor(white: 0.94, alpha: 1)) }
-                text(row.0, 60, y + 6, 13, i == 5 ? .bold : .regular)
-                text(row.1, 460, y + 6, 13, i == 5 ? .bold : .regular, ink, width: 90, mono: true)
-            }
-        case .letter:
-            box(CGRect(x: 400, y: 44, width: 135, height: 40), UIColor(red: 0.80, green: 0.16, blue: 0.20, alpha: 1), radius: 4)
-            text("Muster Kfz", 414, 52, 18, .bold, .white)
-            text("Tobias Berger\nLindenstraße 12", 60, 100, 13, .regular, soft)
-            text(line(0), 60, 170, 16, .bold)
-            text(line(1), 60, 204, 14)
-            paragraphs(4, x: 60, y: 240, width: 470)
+    private static func paragraphs(_ keys: [String], y: CGFloat, size: CGFloat = 11.5, gap: CGFloat = 10, _ color: UIColor = gray) {
+        var top = y
+        for key in keys {
+            let text = w(key)
+            put(text, 60, top, size, color, width: 475, leading: 3)
+            let style = NSMutableParagraphStyle()
+            style.lineSpacing = 3
+            let box = NSAttributedString(string: text, attributes: [.font: UIFont.systemFont(ofSize: size), .paragraphStyle: style])
+                .boundingRect(with: CGSize(width: 475, height: 400), options: [.usesLineFragmentOrigin], context: nil)
+            top += box.height.rounded(.up) + gap
         }
     }
-}
 
-private extension UIBezierPath {
-    /// Füllt die Form, aber nur innerhalb des Rechtecks.
-    func addClipAndFill(in rect: CGRect) {
+    /// Beschriftung grau, Wert daneben.
+    private static func fields(_ rows: [(String, String)], y: CGFloat, x: CGFloat = 60, column: CGFloat = 138) {
+        for (i, row) in rows.enumerated() {
+            let top = y + CGFloat(i) * 27
+            put(row.0, x, top, 13, gray, width: column, log: false)
+            put(row.1, x + column, top, 13, width: 330, log: false)
+            written.append(row.0 + " " + row.1)
+        }
+    }
+
+    /// Die Zeile mit der Frist: Beschriftung bis zur ersten Zahl, Rest fett.
+    private static func deadline(_ quote: String, y: CGFloat, x: CGFloat = 60, column: CGFloat = 138) {
+        let split = quote.firstIndex(where: \.isNumber) ?? quote.startIndex
+        let label = String(quote[..<split]).trimmingCharacters(in: .whitespaces)
+        put(label, x, y, 13, gray, width: 200, log: false)
+        let width = (label as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: 13)]).width
+        put(String(quote[split...]), x + max(column, width + 8), y, 13, bold: true, width: 330, log: false)
+        written.append(quote)
+    }
+
+    private static func letterhead(_ lines: String, x: CGFloat = 410, y: CGFloat = 50) {
+        put(lines, x, y, 9.5, gray, width: 160, leading: 2)
+    }
+
+    private static func address(_ name: String) {
+        put(name + "\nLindenstraße 12\n20099 Musterstadt", 60, 150, 12.5, width: 240, leading: 3)
+    }
+
+    private static func signature(x: CGFloat, y: CGFloat) {
+        let p = UIBezierPath()
+        p.move(to: CGPoint(x: x + 4, y: y + 32))
+        p.addCurve(to: CGPoint(x: x + 22, y: y + 30), controlPoint1: CGPoint(x: x + 20, y: y + 2), controlPoint2: CGPoint(x: x + 26, y: y + 6))
+        p.addCurve(to: CGPoint(x: x + 52, y: y + 30), controlPoint1: CGPoint(x: x + 30, y: y + 8), controlPoint2: CGPoint(x: x + 44, y: y + 4))
+        p.addCurve(to: CGPoint(x: x + 88, y: y + 26), controlPoint1: CGPoint(x: x + 62, y: y + 44), controlPoint2: CGPoint(x: x + 72, y: y + 10))
+        p.addCurve(to: CGPoint(x: x + 136, y: y + 22), controlPoint1: CGPoint(x: x + 100, y: y + 42), controlPoint2: CGPoint(x: x + 116, y: y + 16))
+        p.lineWidth = 1.8
+        p.lineCapStyle = .round
+        pen.setStroke()
+        p.stroke()
+    }
+
+    /// Umriss statt eines Gesichts.
+    private static func portrait(_ x: CGFloat, _ y: CGFloat) {
+        let size = CGSize(width: 150, height: 193)
+        box(x, y, size.width, size.height, hex(0xF4F7F9))
         guard let cg = UIGraphicsGetCurrentContext() else { return }
         cg.saveGState()
-        UIBezierPath(rect: rect).addClip()
-        fill()
+        UIBezierPath(rect: CGRect(origin: CGPoint(x: x, y: y), size: size)).addClip()
+        hex(0xA9B6C1).setFill()
+        UIBezierPath(ovalIn: CGRect(x: x + 42, y: y + 46, width: 66, height: 66)).fill()
+        UIBezierPath(ovalIn: CGRect(x: x + 15, y: y + 128, width: 120, height: 130)).fill()
         cg.restoreGState()
+    }
+
+    /// Kleine Beschriftung mit dem Wert darunter (Ausweis, Fahrzeugschein).
+    private static func stacked(_ label: String, _ value: String, _ x: CGFloat, _ y: CGFloat, _ size: CGFloat, bold: Bool = false,
+                                small: CGFloat = 11, _ color: UIColor = gray) {
+        put(label, x, y, small, color, width: 175)
+        put(value, x, y + small + 2, size, bold: bold, width: 175)
+    }
+
+    private static func table(_ rows: [(String, String)], y: CGFloat, step: CGFloat = 30, striped: Bool = true) {
+        for (i, row) in rows.enumerated() {
+            let top = y + CGFloat(i) * step
+            if striped, i % 2 == 0 { box(60, top, 475, step, hex(0xF3F5F8)) }
+            put(row.0, 72, top + 7, 12.5, width: 300)
+            put(row.1, 405, top + 7, 12.5, width: 120, right: true)
+            if !striped { rule(top + step - 1, hex(0xE3E6EA)) }
+        }
+    }
+
+    // MARK: Papiere
+
+    private static func draw(_ kind: Kind) {
+        box(0, 0, PDFMaker.a4.width, PDFMaker.a4.height, .white)
+        let quote = self.quote(kind) ?? ""
+        switch kind {
+        case .idCard: idCard(quote)
+        case .passport: passport(quote)
+        case .registration: registration()
+        case .contents: contents(quote)
+        case .liability: liability(quote)
+        case .electricity: electricity(quote)
+        case .receipt: receipt(quote)
+        case .lease: lease()
+        case .handover: handover()
+        case .livingWill: livingWill()
+        case .payslip: payslip()
+        case .carInsurance: carInsurance()
+        }
+    }
+
+    private static func idCard(_ quote: String) {
+        box(30, 250, 535, 337, hex(0xDDE9EE), radius: 20)
+        if let cg = UIGraphicsGetCurrentContext() {
+            cg.saveGState()
+            UIBezierPath(roundedRect: CGRect(x: 30, y: 250, width: 535, height: 337), cornerRadius: 20).addClip()
+            hex(0x8FB9CA).withAlphaComponent(0.38).setStroke()
+            for i in 0..<12 {
+                let r = 20 + CGFloat(i) * 18
+                UIBezierPath(ovalIn: CGRect(x: 360 - r, y: 440 - r, width: 2 * r, height: 2 * r)).stroke()
+            }
+            cg.restoreGState()
+        }
+        put(w("idCard"), 60, 274, 22, bold: true, hex(0x1F506D), width: 390)
+        put(w("specimen"), 452, 280, 13, hex(0x1F506D), width: 100, right: true)
+        portrait(60, 324)
+        stacked(w("surname"), "BERGER", 234, 322, 19, bold: true)
+        stacked(w("firstName"), "JANA", 234, 368, 19, bold: true)
+        stacked(w("birthday"), day(6, 9, 1986), 234, 414, 17)
+        stacked(w("validUntil"), day(14, 4, 2029), 234, 462, 19, bold: true)
+        put("L01X00T47", 420, 535, 17, width: 130, mono: true)
+    }
+
+    private static func passport(_ quote: String) {
+        box(30, 215, 535, 392, hex(0xE8E9F3), radius: 14)
+        put(w("passport"), 60, 237, 20, bold: true, hex(0x7B2436), width: 260)
+        put("MUSTER", 452, 241, 13, hex(0x7B2436), width: 100, right: true)
+        portrait(60, 281)
+        stacked(w("surname"), "BERGER", 234, 281, 18, bold: true)
+        stacked(w("firstName"), "TOBIAS", 234, 325, 18, bold: true)
+        stacked(w("issued"), day(24, 11, 2017), 234, 369, 16)
+        stacked(w("validUntil"), day(23, 11, 2027), 234, 415, 18, bold: true)
+        box(30, 515, 535, 92, .white)
+        put("P<MUSBERGER<<TOBIAS<<<<<<<<<<<<<<<<<<", 60, 533, 16, mono: true)
+        put("C01X00T478MUS8409217M2711239<<<<<<<<", 60, 561, 16, mono: true)
+    }
+
+    private static func registration() {
+        let green = hex(0x4D7460), edge = hex(0x9AB8A6)
+        box(0, 200, 596, 420, hex(0xE6EFE9))
+        for i in 0..<3 {
+            let r = CGRect(x: 24 + CGFloat(i) * 184, y: 220, width: 178, height: 380)
+            box(r.minX, r.minY, r.width, r.height, hex(0xEFF5F1))
+            edge.setStroke()
+            UIBezierPath(rect: r).stroke()
+        }
+        put(w("registration"), 36, 232, 11.5, bold: true, hex(0x235A3B), width: 158)
+        let left = [(w("plate"), "MU SB 204"), (w("keeper"), "Tobias Berger"), (w("street"), "Lindenstraße 12"), (w("city"), "Musterstadt"),
+                    (w("registered"), day(12, 4, 2022))]
+        for (i, row) in left.enumerated() { stacked(row.0, row.1, 36, 292 + CGFloat(i) * 50, 14, small: 9, green) }
+        let middle = [(w("make"), "Kalda"), (w("model"), "Viso Kombi"), (w("engine"), "1498 cm³"), (w("power"), "96 kW"),
+                      (w("colour"), w("greyColour")), (w("seats"), "5")]
+        for (i, row) in middle.enumerated() { stacked(row.0, row.1, 220, 234 + CGFloat(i) * 50, 14, small: 9, green) }
+        stacked(w("inspection"), "04/27", 404, 234, 17, bold: true, small: 10, green)
+        rule(300, edge, x: 404, width: 142)
+        rule(350, edge, x: 404, width: 142)
+    }
+
+    private static func contents(_ quote: String) {
+        let blue = hex(0x0F5B8C)
+        fill([CGPoint(x: 63, y: 83), CGPoint(x: 63, y: 65), CGPoint(x: 79, y: 52), CGPoint(x: 95, y: 65), CGPoint(x: 95, y: 83)], blue)
+        box(73, 71, 12, 12, .white)
+        put("Halvern Versicherung AG", 110, 56, 17, bold: true, blue, width: 270)
+        letterhead("Halvern Versicherung AG\n" + w("service") + "\nPostfach 12 04\n20001 Musterstadt")
+        address(w("family") + " Berger")
+        put("Musterstadt, " + day(2, 5, 2025), 375, 206, 11, gray, width: 160, right: true)
+        put(w("policy"), 60, 262, 20, bold: true)
+        put(w("contents"), 60, 290, 14)
+        rule(326)
+        fields([(w("policyNo"), "HR 4471 208"), (w("area"), "92 m²"), (w("start"), day(15, 5, 2025))], y: 346)
+        deadline(quote, y: 427)
+        fields([(w("premium"), "84,20 € " + w("perYear")), (w("payment"), w("debit"))], y: 454)
+        paragraphs(["contents1", "report", "renewal"], y: 530)
+        signature(x: 60, y: 704)
+        rule(790)
+    }
+
+    private static func liability(_ quote: String) {
+        let teal = hex(0x14776F)
+        box(0, 0, 596, 10, teal)
+        box(56, 46, 42, 42, teal, radius: 21)
+        line([CGPoint(x: 69, y: 57), CGPoint(x: 69, y: 77)], .white, 3.6)
+        line([CGPoint(x: 83, y: 57), CGPoint(x: 70, y: 68), CGPoint(x: 84, y: 77)], .white, 3.6)
+        put("Kornau Versicherung AG", 112, 54, 19, bold: true, teal)
+        put(w("liability"), 112, 80, 12, gray)
+        address("Jana Berger")
+        put(day(10, 3, 2025), 375, 206, 11, gray, width: 160, right: true)
+        put(w("policy"), 60, 258, 20, bold: true)
+        rule(300, teal)
+        fields([(w("policyNo"), "PH 2210 846"), (w("insured"), "Jana Berger"), (w("start"), day(1, 4, 2025))], y: 318)
+        deadline(quote, y: 399)
+        fields([(w("premium"), "61,50 € " + w("perYear")), (w("cover"), "10.000.000 €")], y: 426)
+        rule(484)
+        paragraphs(["liability1", "report", "renewal"], y: 512)
+        signature(x: 60, y: 668)
+    }
+
+    private static func electricity(_ quote: String) {
+        let blue = hex(0x1F4FBF)
+        box(60, 44, 44, 44, blue, radius: 12)
+        fill([CGPoint(x: 84, y: 51), CGPoint(x: 72, y: 69), CGPoint(x: 81, y: 69), CGPoint(x: 79, y: 81), CGPoint(x: 92, y: 62), CGPoint(x: 83, y: 62)],
+             .white)
+        put("Lumera Strom", 118, 52, 21, bold: true, blue)
+        letterhead("Lumera Strom GmbH\n" + w("service") + "\nPostfach 40 10\n20001 Musterstadt", y: 46)
+        put("Alex Muster\nMusterstraße 1\n20099 Musterstadt", 60, 150, 12.5, width: 240, leading: 3)
+        put(w("electricity"), 60, 262, 20, bold: true)
+        rule(300)
+        fields([(w("customerNo"), "40 118 27"), (w("specimen"), "1.900 kWh")], y: 318)
+        deadline(quote, y: 372)
+        fields([(w("premium"), "62,00 € " + w("perMonth")), (w("payment"), w("debit"))], y: 399)
+        paragraphs(["electricity1", "renewal"], y: 480)
+    }
+
+    private static func receipt(_ quote: String) {
+        put("Elektro Lindner", 60, 54, 26, bold: true, hex(0xC2321F))
+        letterhead("Bahnhofstraße 8\n20099 Musterstadt", y: 56)
+        address("Jana Berger")
+        put(w("invoice") + " 25-0318", 60, 262, 20, bold: true)
+        put(day(19, 3, 2025), 375, 268, 11, gray, width: 160, right: true)
+        box(60, 310, 475, 28, hex(0xF2F3F5))
+        put(w("item"), 72, 316, 12, bold: true)
+        put(w("amount"), 405, 316, 12, bold: true, width: 120, right: true)
+        table([(w("washer") + " Kalmo W7, 8 kg", "499,00 €"), (w("delivery"), "39,00 €"), (w("oldDevice"), "0,00 €")], y: 344, striped: false)
+        put(w("total"), 72, 448, 15, bold: true)
+        put("538,00 €", 405, 448, 15, bold: true, width: 120, right: true)
+        put(quote, 60, 510, 13, bold: true)
+        paragraphs(["receipt1", "receipt2"], y: 546)
+    }
+
+    private static func lease() {
+        put(w("lease"), 60, 56, 26, bold: true)
+        rule(108, ink, height: 1.5)
+        fields([(w("landlord"), "Hausverwaltung Sommer"), (w("tenant"), "Jana & Tobias Berger"), (w("home"), "Lindenstraße 12")], y: 130)
+        for i in 1...5 {
+            let y = 240 + CGFloat(i - 1) * 110
+            put("§ \(i)  " + w("lease.h\(i)"), 60, y, 13.5, bold: true)
+            paragraphs(["lease.p\(i)", "written"], y: y + 22, gap: 3)
+        }
+    }
+
+    private static func handover() {
+        put(w("handover"), 60, 56, 24, bold: true)
+        put("Lindenstraße 12, " + day(1, 8, 2019), 60, 92, 12.5, gray)
+        box(60, 130, 475, 30, hex(0x2F5FA7))
+        put(w("room"), 74, 137, 12, bold: true, .white, width: 200)
+        put(w("condition"), 300, 137, 12, bold: true, .white, width: 220)
+        let rooms = [("kitchen", "good"), ("bath", "joint"), ("living", "good"), ("bedroom", "good"), ("child", "scratch"), ("hall", "good"),
+                     ("cellar", "good"), ("keys", "three")]
+        for (i, room) in rooms.enumerated() {
+            let y = 160 + CGFloat(i) * 42
+            box(60, y, 475, 42, i % 2 == 0 ? .white : hex(0xF4F6FA))
+            put(w(room.0), 74, y + 13, 13, width: 200)
+            put(w(room.1), 300, y + 13, 13, gray, width: 225)
+        }
+        fields([(w("power1"), "18.402 kWh"), (w("gas"), "6.215 m³"), (w("water"), "311 m³")], y: 530)
+        signature(x: 60, y: 660)
+        signature(x: 310, y: 660)
+        rule(712, gray, width: 180)
+        rule(712, gray, x: 310, width: 180)
+        put(w("landlord"), 60, 718, 10, gray, width: 180)
+        put(w("tenant"), 310, 718, 10, gray, width: 180)
+    }
+
+    private static func livingWill() {
+        box(60, 58, 42, 4, hex(0x2B8C8C))
+        put(w("will"), 60, 74, 24, bold: true, hex(0x17605F))
+        put("Jana Berger, " + day(6, 9, 1986), 60, 112, 13)
+        paragraphs(["will1", "will2", "will3", "will4", "will5"], y: 156, size: 13, gap: 18, hex(0x33363E))
+        signature(x: 60, y: 620)
+        rule(672, gray, width: 220)
+        put("Musterstadt, " + day(14, 3, 2024), 60, 678, 10.5, gray)
+    }
+
+    private static func payslip() {
+        put("Muster Logistik GmbH", 60, 50, 13, bold: true)
+        put(w("payslip"), 60, 78, 22, bold: true)
+        put("12/2026", 60, 110, 13, gray)
+        put("Tobias Berger, Nr. 1184", 60, 150, 12.5)
+        box(60, 186, 475, 28, hex(0x35506E))
+        put(w("payItem"), 72, 192, 12, bold: true, .white, width: 250)
+        put(w("amount"), 405, 192, 12, bold: true, .white, width: 120, right: true)
+        table([(w("basePay"), "3.150,00 €"), (w("bonus"), "120,00 €"), (w("tax"), "−412,30 €"), (w("health"), "−262,80 €"),
+               (w("pension"), "−304,10 €"), (w("jobless"), "−42,51 €"), (w("care"), "−58,86 €")], y: 214)
+        rule(430, ink, height: 1.5)
+        put(w("payout"), 72, 442, 15, bold: true, width: 300)
+        put("2.189,43 €", 385, 442, 15, bold: true, width: 140, right: true)
+        paragraphs(["payslip1"], y: 490)
+    }
+
+    private static func carInsurance() {
+        box(0, 0, 596, 92, hex(0x1C2F6B))
+        put("Tarno", 60, 26, 30, bold: true, .white, width: 200)
+        put(w("carInsurance"), 275, 36, 15, .white, width: 260, right: true)
+        address("Tobias Berger")
+        put(w("carInsurance"), 60, 262, 20, bold: true)
+        fields([(w("plate"), "MU SB 204"), (w("policyNo"), "KF 7790 031"), (w("cover"), w("partial")), (w("premium"), "318,40 € " + w("perYear"))], y: 310)
+        paragraphs(["car1", "questions"], y: 450)
     }
 }
