@@ -55,3 +55,6 @@ Leitidee: eine Sonne auf einem Horizont in der ganzen App. Daten: `daten.md`, Qu
 - 04, 05, 10, 11 zurück auf den Stand e1b4f0d1: Sonne bleibt beim Stellen stehen, Tarife als Liste, 30 Tage nach vor und nach Mitternacht mit gezeichneter Legende. Hinweis: ein Satz, 18 halbfett, unter „Wecker gestellt“.
 - 02, 04: Tonringe um die Sonne (Radius 112), grau = nicht gestellt, Bernstein = gestellt, je vier Minuten Anstieg einer. Nebenwege als Wort mit Pfeil statt Pillen.
 - 02b: „Es klingelt nur, solange Tintono offen ist.“ statt „Keine Sicherung“. 12: Protokoll mit seinen 14 Nächten als Sonnen. 10b, 19: größte Schrift mit Hauptknopf im ersten Bild.
+
+## Nachtrag 3: Weg zur 9
+- 11: je Gruppe eine große Durchschnittssonne; Legende und kleine Sonnen entfallen. Mittlere Nacht als Linie statt drei Zeilen. 12, 13: Ton als fünf steigende Sonnen. 14: volle Sonnenfarbe. 10b, 20, 21: Hauptknopf fest unten. 19: Leiste schneidet keine Zeile.
