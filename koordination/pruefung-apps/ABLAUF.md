@@ -166,3 +166,10 @@ Verlauf bei Paketlotse: drei Baurunden lang 9/9/9/8/8; am Bild in fünf Durchgä
 - Ungetestete Umbauten auf einen Nebenzweig `<zweig>-neu` legen: wartende TestFlight-Läufe nehmen den neuesten Stand des Hauptzweigs der App.
 - Beide Zugänge messen verschieden streng; Noten nur innerhalb derselben Prüfreihe vergleichen.
 - Entwürfe und Baupläne liegen auf `claude/meisterentwuerfe`.
+
+### Nachtrag 25.12. abends: Was eine dritte Runde bringt
+- Lucevia, dritte Runde: 7,8/7,8 statt 8,0/7,8, also kein Gewinn. Runde 2 brachte über zehn Apps nur 0 bis 0,4. Weiteres Umordnen derselben Seiten lohnt nicht.
+- Immer Seite für Seite blind gegen den Hauptzweig vergleichen und je Seite die bessere behalten, nie die ganze Runde übernehmen.
+- Bilder ohne Aussage (dasselbe Motiv auf jeder Seite) werden als Schmuck gewertet und drücken die Liste nach unten.
+- Vor jedem Umbau `docs/auftraege/` zur App lesen: Bei Kalorama hatte eine Runde drei Entscheidungen des Inhabers überstimmt (am selben Tag zurückgeholt).
+- Runde „auf 8“ für die 15 zuletzt umgebauten Apps liegt auf `<zweig>-neu`, Kern-Kamera ruhiger auf `claude/kern-kamera` (beides noch nicht übersetzt).
