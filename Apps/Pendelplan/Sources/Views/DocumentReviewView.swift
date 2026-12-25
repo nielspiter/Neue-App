@@ -343,7 +343,10 @@ private struct ValueQuestion: View {
         VStack(alignment: .leading, spacing: 2) {
             if !draft.missingDay {
                 Text(draft.hasTime ? Fmt.time(draft.minutes) : Fmt.dayMonth(draft.day))
-                    .font(Style.number(size: min(valueSize, 128), weight: .light))
+                    // Eine einzelne Zahl, die nicht zählt: echte Ziffernbreiten, sonst klafft „1 9“.
+                    .font(.system(size: min(valueSize, 128), weight: .light))
+                    .tracking(-min(valueSize, 128) * 0.03)
+                    .padding(.leading, -6)
                     .lineLimit(1)
                     .minimumScaleFactor(0.35)
             }

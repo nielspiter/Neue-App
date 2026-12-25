@@ -277,6 +277,24 @@ final class DesignLogicTests: XCTestCase {
         XCTAssertNil(LetterFinder.bestLine(quote: "", pattern: pattern, lines: lines))
     }
 
+    /// Verwischte Uhrzeit: Der Rahmen steht hinter „um“, nicht um die ganze Zeile.
+    func testUnreadableValueStandsBehindTheWordBeforeIt() throws {
+        let quote = "Elternabend am Donnerstag, 18. März, um 19 Uhr im Klassenzimmer."
+        let pattern = LetterFinder.timePattern(minutes: 19 * 60)
+        func tail(_ line: String) -> String? { LetterFinder.gap(in: line, quote: quote, pattern: pattern).map { String(line[$0.start...]) } }
+        XCTAssertEqual(tail("Elternabend am Donnerstag, 18. März, um"), "")
+        XCTAssertEqual(tail("Elternabend am Donnerstag, 18. März, um I9 Uhr"), " I9 Uhr")
+        XCTAssertNil(tail("im Klassenzimmer."))
+        XCTAssertEqual(LetterFinder.gap(in: "18. März, um", quote: quote, pattern: pattern)?.count, 6)
+        let line = CGRect(x: 0.1, y: 0.5, width: 0.6, height: 0.02)
+        let spot = LetterFinder.extended(line: line, length: 40, count: 6, rise: 0)
+        let value = try XCTUnwrap(spot.value)
+        XCTAssertGreaterThan(value.minX, line.maxX)
+        XCTAssertLessThanOrEqual(value.maxX, 1)
+        XCTAssertEqual(spot.line.maxX, value.maxX, accuracy: 0.001, "die Zeile reicht bis zur Uhrzeit, also schneidet der Ausschnitt sie nicht ab")
+        XCTAssertNil(LetterFinder.extended(line: CGRect(x: 0, y: 0, width: 1, height: 0.02), length: 40, count: 6, rise: 0).value)
+    }
+
     func testValueInLine() {
         func hit(_ line: String, _ pattern: String) -> String? { LetterFinder.valueRange(in: line, pattern: pattern).map { String(line[$0]) } }
         let evening = LetterFinder.timePattern(minutes: 19 * 60)

@@ -42,6 +42,42 @@ enum LetterFinder {
         return longest.flatMap { Range($0.range, in: line) }
     }
 
+    /// Wo die Angabe steht, wenn die Erkennung sie nicht lesen konnte (verwischt, geknickt): gleich hinter dem Wort, das im gelesenen
+    /// Satz davor steht. `start` ist das Ende dieses Worts, `count` die Zahl der Zeichen der Angabe.
+    static func gap(in line: String, quote: String, pattern: String) -> (start: String.Index, count: Int)? {
+        guard let value = valueRange(in: quote, pattern: pattern) else { return nil }
+        let before = Array(words(String(quote[..<value.lowerBound])).suffix(2))
+        guard !before.isEmpty else { return nil }
+        var tokens: [(word: String, end: String.Index)] = []
+        var index = line.startIndex
+        while index < line.endIndex {
+            guard line[index].isLetter || line[index].isNumber else { index = line.index(after: index); continue }
+            let start = index
+            while index < line.endIndex, line[index].isLetter || line[index].isNumber { index = line.index(after: index) }
+            tokens.append((line[start..<index].lowercased(), index))
+        }
+        guard tokens.count >= before.count else { return nil }
+        for last in stride(from: tokens.count - 1, through: before.count - 1, by: -1)
+        where tokens[(last - before.count + 1)...last].map(\.word) == before {
+            return (tokens[last].end, quote.distance(from: value.lowerBound, to: value.upperBound))
+        }
+        return nil
+    }
+
+    /// Die Zeile samt der Stelle rechts neben ihr, wo die Angabe steht, die Vision ausgelassen hat. Folgt der Neigung der Zeile.
+    static func extended(line: CGRect, length: Int, count: Int, rise: CGFloat) -> LetterSpot {
+        let letter = line.width / CGFloat(max(length, 1))
+        let start = line.maxX + letter * 0.7
+        let width = min(letter * CGFloat(count), 1 - start)
+        guard width > letter else { return LetterSpot(line: line, value: nil) }
+        // `rise`: wie weit die Zeile über ihre Breite steigt; der Kasten der Zeile enthält diese Höhe mit.
+        let slope = rise / max(line.width, 0.01)
+        let height = max(line.height - abs(rise), line.height * 0.4)
+        let middle = line.midY - slope * (line.width / 2 + letter * 0.7 + width / 2)
+        let value = CGRect(x: start, y: middle - height / 2, width: width, height: height)
+        return LetterSpot(line: line.union(value), value: value)
+    }
+
     /// „19:00“, „19.00 Uhr“, „19 Uhr“, „19h“, „7 pm“; eine Zahl allein nur, wenn kein Datum daraus wird.
     static func timePattern(minutes: Int) -> String {
         let hour = minutes / 60
@@ -83,13 +119,21 @@ enum LetterFinder {
         let wanted = [language, "de", "en"].compactMap { code in supported.first { $0.hasPrefix(code) } }
         if !wanted.isEmpty { request.recognitionLanguages = wanted }
         guard (try? VNImageRequestHandler(cgImage: source, orientation: orientation).perform([request])) != nil else { return nil }
-        var found: [(box: CGRect, text: VNRecognizedText)] = []
+        var found: [(box: CGRect, rise: CGFloat, text: VNRecognizedText)] = []
         for result in request.results ?? [] {
-            if let text = result.topCandidates(1).first { found.append((box: result.boundingBox, text: text)) }
+            if let text = result.topCandidates(1).first { found.append((box: result.boundingBox, rise: result.topRight.y - result.topLeft.y, text: text)) }
         }
         guard let index = bestLine(quote: quote, pattern: pattern, lines: found.map { $0.text.string }) else { return nil }
         let hit = found[index]
-        let value = valueRange(in: hit.text.string, pattern: pattern).flatMap { try? hit.text.boundingBox(for: $0) }
+        let string = hit.text.string
+        var range = valueRange(in: string, pattern: pattern)
+        if range == nil, let gap = gap(in: string, quote: quote, pattern: pattern) {
+            let rest = string[gap.start...].drop { !$0.isLetter && !$0.isNumber }
+            // Steht hinter dem Wort nichts mehr, hat Vision die Angabe ganz ausgelassen.
+            guard rest.count > 1 else { return extended(line: flipped(hit.box), length: string.count, count: gap.count, rise: hit.rise) }
+            range = rest.startIndex..<(string.index(rest.startIndex, offsetBy: gap.count, limitedBy: string.endIndex) ?? string.endIndex)
+        }
+        let value = range.flatMap { try? hit.text.boundingBox(for: $0) }
         return LetterSpot(line: flipped(hit.box), value: value.map { flipped($0.boundingBox) })
     }
 

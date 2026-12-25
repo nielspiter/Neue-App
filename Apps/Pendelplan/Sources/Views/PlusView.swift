@@ -284,7 +284,7 @@ struct PlusView: View {
         }
     }
 
-    /// In einer Reihe, wenn alle drei in voller Größe hineinpassen, sonst untereinander. Nie einzeln verkleinert.
+    /// In einer Reihe, wenn alle drei in voller Größe hineinpassen, sonst in zweien, zuletzt untereinander. Nie einzeln verkleinert.
     private var links: some View {
         Group {
             if large {
@@ -292,6 +292,11 @@ struct PlusView: View {
             } else {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 14) { linkButtons(isFixed: true) }
+                    // Zwei Zeilen: So bleibt „Datenschutz“ auf dem ersten Blick.
+                    VStack(alignment: .leading, spacing: 0) {
+                        restoreLink(isFixed: true)
+                        HStack(spacing: 20) { legalLinks(isFixed: true) }
+                    }
                     VStack(alignment: .leading, spacing: 0) { linkButtons(isFixed: false) }
                 }
             }
@@ -301,7 +306,16 @@ struct PlusView: View {
 
     @ViewBuilder
     private func linkButtons(isFixed: Bool) -> some View {
+        restoreLink(isFixed: isFixed)
+        legalLinks(isFixed: isFixed)
+    }
+
+    private func restoreLink(isFixed: Bool) -> some View {
         link("paywall.restore", isFixed: isFixed) { Task { await restore() } }
+    }
+
+    @ViewBuilder
+    private func legalLinks(isFixed: Bool) -> some View {
         link("paywall.terms", isFixed: isFixed) { openURL(core.config.legal.terms) }
         link("paywall.privacy", isFixed: isFixed) { openURL(core.config.legal.privacy) }
     }

@@ -823,11 +823,13 @@ struct MonthGrid: View {
             .padding(.bottom, 4)
     }
 
+    /// Höchstens so weit wie ein Tag breit ist, sonst schiene das Licht bei großer Schrift auf das Haus nebenan.
     private var shine: some View {
+        let reach = min(sign * 0.9, 26)
         let stops = [Gradient.Stop(color: Style.light.opacity(0.7), location: 0.3), Gradient.Stop(color: Style.light.opacity(0), location: 1)]
         return Circle()
-            .fill(RadialGradient(gradient: Gradient(stops: stops), center: .center, startRadius: 0, endRadius: sign * 0.9))
-            .frame(width: sign * 1.8, height: sign * 1.8)
+            .fill(RadialGradient(gradient: Gradient(stops: stops), center: .center, startRadius: 0, endRadius: reach))
+            .frame(width: reach * 2, height: reach * 2)
     }
 
     private func color(_ day: CivilDay, isToday: Bool, isEvent: Bool) -> Color {
