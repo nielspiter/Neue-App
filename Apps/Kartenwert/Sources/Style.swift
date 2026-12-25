@@ -279,6 +279,8 @@ extension EnvironmentValues {
 struct KWPage<Content: View, Dock: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var settledHeight: CGFloat = 0
+    /// Nur solange getippt wird, bleibt die alte Höhe: Beim Öffnen meldet eine Seite kurz eine viel zu große.
+    @State private var isTyping = false
     @State private var isRolled = false
     var top: CGFloat = 8
     /// Besteht der feste Teil nur aus einem Knopf, bleibt er auch bei großer Schrift stehen.
@@ -294,7 +296,7 @@ struct KWPage<Content: View, Dock: View>: View {
         let rolls = typeSize.isAccessibilitySize && !pinsAlways
         let top = typeSize.isAccessibilitySize ? self.top : self.top - lift
         GeometryReader { proxy in
-            let height = KWPageSpace.settled(old: settledHeight, new: proxy.size.height)
+            let height = KWPageSpace.settled(old: isTyping ? settledHeight : 0, new: proxy.size.height)
             ScrollViewReader { reader in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
@@ -315,8 +317,10 @@ struct KWPage<Content: View, Dock: View>: View {
                 .scrollDismissesKeyboard(.interactively)
             }
             .onChange(of: proxy.size.height, initial: true) { _, new in
-                settledHeight = KWPageSpace.settled(old: settledHeight, new: new)
+                settledHeight = KWPageSpace.settled(old: isTyping ? settledHeight : 0, new: new)
             }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in isTyping = true }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidHideNotification)) { _ in isTyping = false }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !rolls {
