@@ -8,7 +8,7 @@ struct ParentSetupView: View {
     let onContinue: () -> Void
 
     var body: some View {
-        ParentGated(reason: T("gate.reason.setup"), onCancel: onContinue) {
+        ParentGated(reason: T("gate.reason.setup"), onCancel: onContinue, speaks: false) {
             ConsentView(showsLater: true, onDone: onContinue)
         }
     }

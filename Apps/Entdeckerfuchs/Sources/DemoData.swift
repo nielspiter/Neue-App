@@ -38,6 +38,7 @@ enum ScreenshotSupport {
         if let first = old.first, first.analysis?.language == demo.language { return }
         for find in old { context.delete(find) }
         QuizLog.clear()
+        MissionLog.clear()
         if !ParentConsent.isGiven, !ShotArgs.flag("shotConsent") { ParentConsent.give(core: nil) }
         struct Sample {
             let id: String
@@ -97,7 +98,12 @@ enum PendingPhotos {
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let name = String(format: "%013.0f.jpg", now.timeIntervalSince1970 * 1000)
-            try data.write(to: folder.appending(path: name), options: .atomic)
+            // Bei gesperrtem iPhone verschlüsselt und nicht im Backup: Das ist noch das ganze Foto.
+            try data.write(to: folder.appending(path: name), options: [.atomic, .completeFileProtection])
+            var place = folder
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try? place.setResourceValues(values)
             return true
         } catch {
             return false

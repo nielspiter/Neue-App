@@ -20,7 +20,7 @@ struct ParentsView: View {
     @State private var showManage = false
     @State private var confirmDelete = false
     @State private var confirmPhotos = false
-    @State private var restored: Bool?
+    @State private var restored: Purchases.RestoreOutcome?
     @State private var versionTaps = 0
     let onClose: () -> Void
 
@@ -78,22 +78,32 @@ struct ParentsView: View {
             Button(T("parents.photos.confirm"), role: .destructive) {
                 for find in finds { find.photo = nil }
                 PendingPhotos.clear()
+                StickerCache.clear()
                 try? context.save()
             }
             Button(T("common.cancel"), role: .cancel) {}
         } message: {
             Text(T("parents.photos.message"))
         }
-        .alert(T(restored == true ? "parents.restore.yes" : "parents.restore.no"),
+        .alert(restoreText,
                isPresented: Binding(get: { restored != nil }, set: { if !$0 { restored = nil } })) {
             Button(T("common.ok")) { restored = nil }
+        }
+    }
+
+    /// Ist der App Store nicht erreichbar, wird nie behauptet, es gäbe kein Abo.
+    private var restoreText: String {
+        switch restored {
+        case .restored: return T("parents.restore.yes")
+        case .unreachable: return C("paywall.restore.unreachable")
+        default: return T("parents.restore.no")
         }
     }
 
     // MARK: Diese Woche
 
     private var weekSection: some View {
-        let report = WeekReport.make(finds: finds, quiz: QuizLog.load())
+        let report = WeekReport.make(finds: finds, quiz: QuizLog.load(), missions: MissionLog.load())
         return Section {
             HStack(alignment: .top) {
                 number("\(report.finds)", T("parents.week.finds"))
@@ -250,7 +260,10 @@ struct ParentsView: View {
                 Button(T("parents.plan.show")) { cover = .plan }
             }
             Button(T("parents.restore")) {
-                Task { restored = await core.purchases.restore() }
+                Task {
+                    let outcome = await core.purchases.restorePurchases()
+                    restored = outcome == .cancelled ? nil : outcome
+                }
             }
             Button(C("settings.cancel")) { showManage = true }
         } header: {
@@ -269,6 +282,8 @@ struct ParentsView: View {
                 ForEach(AppLang.options, id: \.id) { Text($0.name).tag($0.id) }
             }
             Button(T("parents.restart")) {
+                // Die Einrichtung fragt neu nach der Erlaubnis; bis dahin gilt keine alte.
+                ParentConsent.withdraw(core: core)
                 OnboardingStore.reset()
                 onClose()
             }
@@ -333,6 +348,9 @@ struct ParentsView: View {
         badges.reset()
         PendingPhotos.clear()
         QuizLog.clear()
+        MissionLog.clear()
+        ParentGatePause.clear()
+        StickerCache.clear()
         DailyAllowance.clear()
         ExplorerBook.removeOldFiles()
         ParentConsent.withdraw(core: core)

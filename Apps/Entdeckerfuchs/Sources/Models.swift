@@ -147,6 +147,8 @@ enum Certainty: String, CaseIterable {
     case sure, fairlySure = "fairly_sure", guess
 
     var title: String { T("certainty.\(rawValue)") }
+    /// Pfoten auf der Ergebnisseite: So sieht auch ein Kind, das nicht liest, wie sicher der Fuchs ist.
+    var paws: Int { self == .sure ? 3 : self == .fairlySure ? 2 : 1 }
 }
 
 enum FindCategory: String, CaseIterable, Identifiable {
@@ -587,7 +589,8 @@ struct WeekReport: Equatable {
     var missionsDone: Int
 
     /// - Parameter quiz: Antworten je Tag (`QuizLog.load()`), damit wirklich die Woche zählt und nicht der Fund.
-    static func make(finds: [Find], quiz: [String: QuizLog.Day]? = nil, now: Date = .now, calendar: Calendar = .current) -> WeekReport {
+    static func make(finds: [Find], quiz: [String: QuizLog.Day]? = nil, missions: Set<String> = [], now: Date = .now,
+                     calendar: Calendar = .current) -> WeekReport {
         let start = calendar.date(byAdding: .day, value: -6, to: calendar.startOfDay(for: now)) ?? now
         let week = finds.filter { $0.date >= start && $0.date <= now }
         let cats = FindCategory.allCases.filter { cat in week.contains { $0.category == cat } }
@@ -601,7 +604,8 @@ struct WeekReport: Equatable {
                 asked += log.asked
                 correct += log.correct
             }
-            if Mission.isDone(Mission.ofTheDay(day, calendar: calendar), finds: week, on: day, calendar: calendar) { days += 1 }
+            let logged = missions.contains(DailyAllowance.dayStamp(day, calendar: calendar))
+            if logged || Mission.isDone(Mission.ofTheDay(day, calendar: calendar), finds: week, on: day, calendar: calendar) { days += 1 }
         }
         return WeekReport(finds: week.count, categories: cats, quizRate: asked > 0 ? Double(correct) / Double(asked) : nil, missionsDone: days)
     }
@@ -630,6 +634,21 @@ enum QuizLog {
         let keep = Set((-30..<30).compactMap { Calendar.current.date(byAdding: .day, value: -$0, to: now) }.map { DailyAllowance.dayStamp($0) })
         log = log.filter { keep.contains($0.key) }
         if let data = try? JSONEncoder().encode(log) { defaults.set(data, forKey: key) }
+    }
+
+    static func clear(defaults: UserDefaults = .standard) { defaults.removeObject(forKey: key) }
+}
+
+/// Tage, an denen die Aufgabe des Tages geschafft wurde, nur auf dem iPhone, höchstens 30 Tage.
+enum MissionLog {
+    private static let key = "kids.missionLog"
+
+    static func load(defaults: UserDefaults = .standard) -> Set<String> { Set(defaults.stringArray(forKey: key) ?? []) }
+
+    static func record(now: Date = .now, defaults: UserDefaults = .standard) {
+        let keep = Set((-30..<30).compactMap { Calendar.current.date(byAdding: .day, value: -$0, to: now) }.map { DailyAllowance.dayStamp($0) })
+        let days = load(defaults: defaults).union([DailyAllowance.dayStamp(now)]).intersection(keep)
+        defaults.set(days.sorted(), forKey: key)
     }
 
     static func clear(defaults: UserDefaults = .standard) { defaults.removeObject(forKey: key) }

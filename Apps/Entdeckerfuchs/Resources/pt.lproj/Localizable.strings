@@ -45,6 +45,9 @@
 "gate.placeholder" = "Resultado em algarismos";
 "gate.confirm" = "Continuar";
 "gate.wrong" = "Não está certo. Aqui vai outra conta.";
+"gate.reason.name" = "O nome escrito vai outra vez para a IA com a foto. Um adulto tem de autorizar. Por favor, sem nomes de pessoas.";
+"gate.voice" = "Chama um adulto, por favor.";
+"gate.pause" = "Uma pausa curta. Daqui a um minuto há uma conta nova.";
 "gate.reason.setup" = "É a vez dos pais: decidam se as fotos são analisadas.";
 "gate.reason.parents" = "Aqui estão o resumo da semana, as definições e a assinatura.";
 "gate.reason.consent" = "Antes de a raposa ver uma foto, um adulto tem de dizer que sim.";
@@ -69,7 +72,7 @@
 "consent.photo.title" = "A foto vai para uma IA";
 "consent.photo" = "Cada foto é enviada de forma cifrada, através do nosso intermediário (Cloudflare), ao serviço de IA %@, sem dados de localização. Seguem também a faixa etária, os temas preferidos, a língua, o país e a vossa dica quando corrigem um nome. O intermediário vê ainda um identificador aleatório do dispositivo. Não guardamos a foto. O serviço de IA pode guardar os pedidos por pouco tempo para detetar abusos.";
 "consent.people.title" = "Não fotografem pessoas";
-"consent.people" = "Antes de enviar, o próprio iPhone procura rostos e pessoas e retém essas fotos. Funciona quase sempre, mas nem sempre.";
+"consent.people" = "Antes de enviar, o próprio iPhone procura rostos e pessoas e retém essas fotos. Funciona quase sempre, mas nem sempre. Também nada de cartas, documentos de identificação ou etiquetas com nomes.";
 "consent.ai.title" = "A raposa pode enganar-se";
 "consent.ai" = "As explicações são escritas por uma IA. Nunca confiem nela para cogumelos, bagas, plantas e animais.";
 "consent.price.title" = "Quanto custa";
@@ -126,7 +129,7 @@
 "result.wrong.placeholder" = "Nome certo";
 "result.wrong.reask" = "Perguntar outra vez à raposa";
 "result.wrong.rename" = "Mudar só o nome";
-"result.wrong.note" = "Ao perguntar, a foto e o nome vão outra vez para a IA. Não gasta nenhuma descoberta. Só com o nome mudado, o autocolante vai para o álbum sem explicação.";
+"result.wrong.note" = "Ao perguntar, a foto e o nome vão outra vez para a IA. Não gasta nenhuma descoberta. Só com o nome mudado, o autocolante vai para o álbum sem explicação. Um nome escrito à mão é enviado por um adulto.";
 "result.wrong.noteNoReask" = "A raposa já voltou a ver esta foto duas vezes. Com outro nome, o autocolante vai para o álbum sem explicação.";
 "result.save" = "Colar no álbum";
 "result.saved" = "Está no álbum!";
@@ -261,8 +264,8 @@
 "paywall.active" = "A assinatura familiar está ativa.";
 "paywall.restore" = "Restaurar";
 "paywall.terms" = "Condições";
-"trial.title" = "O teste grátis termina amanhã";
-"trial.body" = "Depois, a assinatura familiar custa %@ por %@. Pode cancelar nas Definições do iPhone.";
+"trial.title" = "O teste grátis termina em breve";
+"trial.body" = "Para os pais: quem não quiser continuar cancela pelo menos 24 horas antes do fim: Definições do iPhone, o vosso nome, Assinaturas.";
 "parents.week" = "Últimos 7 dias";
 "parents.week.finds" = "Achados";
 "parents.week.pages" = "Temas";
@@ -308,7 +311,7 @@
 "parents.delete" = "Apagar todos os dados";
 "parents.delete.title" = "Apagar tudo?";
 "parents.delete.confirm" = "Apagar tudo";
-"parents.delete.message" = "São apagados todos os autocolantes e explicações, emblemas, resultados do quiz, fotos à espera, respostas da IA guardadas, os dados da criança, a autorização e o lembrete. Uma assinatura continua e cancela-se na Apple.";
+"parents.delete.message" = "São apagados todos os autocolantes e explicações, emblemas, resultados do quiz, fotos à espera, respostas da IA guardadas, os dados da criança, a autorização e o lembrete. Uma assinatura continua e cancela-se na Apple. Ficam: o idioma, um identificador aleatório do dispositivo e o lembrete antes do fim de um teste grátis, para poder cancelar a tempo.";
 "parents.version" = "Entdeckerfuchs %@";
 "parents.demo" = "Versão de teste sem IA: a raposa mostra sempre o mesmo exemplo.";
 "parents.testAccess" = "Acesso de teste ativo.";

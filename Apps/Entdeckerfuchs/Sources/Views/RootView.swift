@@ -25,7 +25,7 @@ struct RootView: View {
 
     /// Was gerade über dem Hauptbereich liegt.
     enum Cover: Identifiable, Equatable {
-        case discover(URL?), consent, sleeping, plan, parents
+        case discover(URL?), consent(URL?), sleeping, plan, parents
         var id: String {
             switch self {
             case .discover: return "discover"
@@ -76,10 +76,11 @@ struct RootView: View {
                     cover = nil
                     if saved { tab = .album }
                 }
-            case .consent:
+            case .consent(let waiting):
                 ParentGated(reason: T("gate.reason.consent"), onCancel: { cover = nil }) {
                     ConsentView(showsLater: false) {
-                        cover = ParentConsent.isGiven ? .discover(nil) : nil
+                        // Das Foto, das gerade angeschaut werden sollte, geht dabei nicht verloren.
+                        if ParentConsent.isGiven { discover(waiting) } else { cover = nil }
                     }
                 }
             case .sleeping:
@@ -102,7 +103,7 @@ struct RootView: View {
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            cover = ShotArgs.flag("shotConsent") ? .consent : .discover(nil)
+            cover = ShotArgs.flag("shotConsent") ? .consent(nil) : .discover(nil)
         }
     }
 
@@ -119,7 +120,7 @@ struct RootView: View {
     /// Entdecken: erst Zustimmung der Eltern, dann Tageskontingent, dann der Ablauf.
     private func discover(_ waiting: URL?) {
         if !ParentConsent.isGiven {
-            cover = .consent
+            cover = .consent(waiting)
         } else if !core.purchases.hasAccess && DailyAllowance.left() == 0 {
             cover = .sleeping
         } else {

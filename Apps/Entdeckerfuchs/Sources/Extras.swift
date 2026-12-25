@@ -134,7 +134,9 @@ enum WeekendReminder {
     /// Fragt beim ersten Einschalten nach der Erlaubnis für Mitteilungen und gibt zurück, was jetzt wirklich gilt.
     static func set(_ on: Bool) async -> State {
         guard on else {
-            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
+            let center = UNUserNotificationCenter.current()
+            center.removePendingNotificationRequests(withIdentifiers: [id])
+            center.removeDeliveredNotifications(withIdentifiers: [id])
             return .off
         }
         guard await Reminders.requestPermission() else { return .blocked }

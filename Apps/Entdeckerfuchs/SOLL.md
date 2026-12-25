@@ -286,6 +286,7 @@ Einige Punkte gelten hier anders, weil ein Kind die App bedient:
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut; Marktdaten fehlen; Grundsatzfrage offen |
+| 6 | 2026-12-24 | noch nicht geprüft | Eigenes Bildmotiv: Fuchs auf dem Hügel, neun Album-Landschaften, Nacht im Dunkeln; Quiz-Antworten nicht mehr abgeschnitten; Elternsperre mit Pause und Ansage; getippter Name nur mit Elternsperre an die KI; geschaffte Aufgaben bleiben im Wochenbericht; ungebaut, Fotos fehlen noch |
 | 5 | 2026-11-28 | noch nicht geprüft | Vorlagen-Blatt (Seek, BioSnap, ChatKids); Nachfragen „Frag den Fuchs“, Entdecker-Rang, Verlauf nach Datum, Entdecker-Buch als PDF, Samstags-Erinnerung |
 | 4 | 2026-11-28 | Gegenprüfung 69,2 (vor Runde 4) | Antworten auf die Prüfung: nur noch ein Entdecken-Knopf (rund in der Leiste, Aufbau „dock“), nichts mehr verdeckt; Menschen-Sperre als testbare Regel mit Tests (Gesicht, von hinten, Körper, große Hand, kleine Hand erlaubt, unlesbares Bild, echtes Porträt, Spiegelbild, Plakat); Zustimmungs-Abgleich mit dem Kern getestet; Gesprächsideen nie doppelt; Lücke behoben: Bilder ohne CGImage wurden ungeprüft gesendet; alle Fotos neu |
 | 3 | 2026-11-28 | Gegenprüfung 69,4 (Fassung 3.0, vor Runde 3) | Strengere Menschen-Sperre, schwerere Elternsperre, Platz unter dem Knopf, Monats-Aufgabe, Abzeichen je Seite, Gruppe statt Art, Messlatte-3.0-Abschnitte; CI grün auf e36304a |

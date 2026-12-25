@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import UIKit
 
@@ -71,13 +72,15 @@ struct SkyButtonStyle: ButtonStyle {
 
 /// Unauffälliger Textknopf mit voller Tippfläche.
 struct QuietButtonStyle: ButtonStyle {
+    /// Auf der Wiese in voller Schriftfarbe, sonst wäre der Kontrast zu schwach.
+    var onScene = false
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.fox(.body, .semibold))
             .multilineTextAlignment(.center)
-            .foregroundStyle(Color.foxQuiet)
+            .foregroundStyle(onScene ? Color.foxInk : Color.foxQuiet)
             .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(Rectangle())
             .opacity(!isEnabled ? 0.45 : configuration.isPressed ? 0.6 : 1)
@@ -87,6 +90,8 @@ struct QuietButtonStyle: ButtonStyle {
 /// Runder Schließen-Knopf (44 Punkt).
 struct CloseButton: View {
     var onPhoto = false
+    /// Auf einem gemalten Bild: heller Kreis statt Himmelblau auf Himmelblau.
+    var onScene = false
     let action: () -> Void
 
     var body: some View {
@@ -95,7 +100,7 @@ struct CloseButton: View {
                 .font(.system(size: 17, weight: .bold))
                 .foregroundStyle(onPhoto ? Color.white : Color.foxInk)
                 .frame(width: 44, height: 44)
-                .background(onPhoto ? Color.black.opacity(0.45) : Color.foxSky, in: Circle())
+                .background(onPhoto ? Color.black.opacity(0.45) : onScene ? Color.foxPaper : Color.foxSky, in: Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("common.close"))
@@ -104,6 +109,14 @@ struct CloseButton: View {
 
 extension View {
     func foxBackground() -> some View { background(Color.foxPaper.ignoresSafeArea()) }
+
+    /// Farbe hinter der Uhr, damit beim Blättern kein Text darunter durchläuft.
+    func topBar(_ color: Color) -> some View {
+        overlay(alignment: .top) { Color.clear.frame(height: 1).background(color, ignoresSafeAreaEdges: .top) }
+    }
+
+    /// Hält das Datum aktuell: um Mitternacht und wenn die App wieder nach vorn kommt.
+    func followsTheDay(_ today: Binding<Date>) -> some View { modifier(FollowsTheDay(today: today)) }
 
     /// Inhalt mittig, solange er passt; bei großer Schrift wird gescrollt statt abgeschnitten.
     func fillsScreenOrScrolls() -> some View { modifier(FillOrScroll()) }
@@ -118,5 +131,18 @@ private struct FillOrScroll: ViewModifier {
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
         }
+    }
+}
+
+private struct FollowsTheDay: ViewModifier {
+    @Environment(\.scenePhase) private var scenePhase
+    @Binding var today: Date
+
+    func body(content: Content) -> some View {
+        content
+            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in today = Date() }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { today = Date() }
+            }
     }
 }

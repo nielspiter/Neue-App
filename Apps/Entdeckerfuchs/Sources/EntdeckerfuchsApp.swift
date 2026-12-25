@@ -19,6 +19,8 @@ struct EntdeckerfuchsApp: App {
     /// Dienste des Kerns mit Texten in der gewählten Sprache.
     @MainActor
     private static func makeCore() -> CoreServices {
+        // Kern-Texte, Datum und die Sprache der KI-Antworten folgen sofort der Wahl in der App.
+        CoreText.apply(language: AppLang.effective)
         let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: DemoData.result())
         // Die Bezahlseite des Kerns bleibt immer zu: Diese App zeigt ihre eigene, nur hinter der Elternsperre.
         core.isPaywallPresented = false
@@ -44,7 +46,10 @@ struct EntdeckerfuchsApp: App {
             .onChange(of: language) { _, _ in
                 core = Self.makeCore()
                 badges = BadgeStore(badges: AppRecipe.badges)
-                Task { await WeekendReminder.refreshTexts() }
+                Task {
+                    await WeekendReminder.refreshTexts()
+                    await TrialReminder.refreshTexts()
+                }
             }
         }
         .modelContainer(for: Find.self)

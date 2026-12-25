@@ -26,6 +26,8 @@ struct FindResultView: View {
     @State private var sticker: StickerMaker.Result?
     @State private var saving = false
     @State private var savedFind: Find?
+    /// Das Foto ist weggeblättert: Dann liegt hinter der Uhr Papier statt Bild.
+    @State private var photoGone = false
     @ScaledMetric(relativeTo: .largeTitle) private var nameSize: CGFloat = 36
     @ScaledMetric(relativeTo: .title3) private var textSize: CGFloat = 20
 
@@ -78,6 +80,7 @@ struct FindResultView: View {
         }
         .scrollIndicators(.hidden)
         .ignoresSafeArea(edges: .top)
+        .topBar(photoGone ? .foxPaper : .clear)
         .overlay(alignment: .topTrailing) {
             CloseButton(onPhoto: true) { onDone(false) }.padding(.trailing, 16).padding(.top, 8)
         }
@@ -123,9 +126,16 @@ struct FindResultView: View {
 
     private var photo: some View {
         Color.foxSky
-            .frame(height: 300)
+            .frame(height: 350)
             .overlay { Image(uiImage: image).resizable().scaledToFill() }
             .clipped()
+            .overlay(alignment: .bottom) { HillEdge().fill(Color.foxPaper).frame(height: 40) }
+            .overlay(alignment: .bottomTrailing) { FoxView(size: 104).padding(.trailing, 16).offset(y: 10) }
+            .background {
+                GeometryReader { place in
+                    Color.clear.onChange(of: place.frame(in: .global).maxY < 90) { _, gone in photoGone = gone }
+                }
+            }
             .accessibilityElement()
             .accessibilityLabel(analysis.name)
             .accessibilityAddTraits(.isImage)
@@ -134,16 +144,8 @@ struct FindResultView: View {
     private var title: some View {
         VStack(alignment: .leading, spacing: 4) {
             if isDemo { DemoPill() }
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    name.fixedSize()
-                    certainty.fixedSize()
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    name
-                    certainty
-                }
-            }
+            name
+            certainty
         }
     }
 
@@ -158,9 +160,18 @@ struct FindResultView: View {
     }
 
     private var certainty: some View {
-        Text(analysis.certainty.title)
-            .font(.fox(.subheadline, .semibold))
-            .foregroundStyle(Color.foxQuiet)
+        HStack(spacing: 5) {
+            ForEach(1...3, id: \.self) { step in
+                Image(systemName: "pawprint.fill")
+                    .foregroundStyle(step <= analysis.certainty.paws ? Color.foxAccentText : Color.foxLine)
+            }
+            Text(analysis.certainty.title)
+                .foregroundStyle(Color.foxQuiet)
+                .padding(.leading, 4)
+        }
+        .font(.fox(.headline, .bold))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(analysis.certainty.title)
     }
 
     private var explanation: some View {
@@ -252,6 +263,8 @@ struct FindResultView: View {
             find.firstDate = now
             context.insert(find)
         }
+        // Wird das Ding später wiedergefunden, bekommt es ein neues Datum. Die geschaffte Aufgabe von heute bleibt gemerkt.
+        if Mission.ofTheDay(now).isMet(by: find) { MissionLog.record(now: now) }
         try? context.save()
         return find
     }
@@ -277,6 +290,13 @@ struct WrongNameSheet: View {
     let onReask: (String) -> Void
     let onRename: (String) -> Void
     @State private var name = ""
+    @State private var showGate = false
+    @State private var approved = false
+
+    /// Die eigene zweite Vermutung des Fuchses darf jedes Kind antippen. Einen selbst getippten Text schickt nur ein Erwachsener ab.
+    static func needsGrownUp(_ name: String, alternative: String) -> Bool {
+        alternative.isEmpty || name.caseInsensitiveCompare(FindResultView.stripArticle(alternative)) != .orderedSame
+    }
 
     private var clean: String { String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)) }
     /// Nur Namen, die auch der Fuchs sagen dürfte.
@@ -308,7 +328,7 @@ struct WrongNameSheet: View {
                     .frame(minHeight: 56)
                     .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.foxLine, lineWidth: 1.5))
                 if canReask {
-                    Button(T("result.wrong.reask")) { finish(onReask) }
+                    Button(T("result.wrong.reask")) { ask() }
                         .buttonStyle(FoxButtonStyle(height: 56))
                         .disabled(!isAllowed)
                     Button(T("result.wrong.rename")) { finish(onRename) }
@@ -328,6 +348,18 @@ struct WrongNameSheet: View {
         .foxBackground()
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
+        .fullScreenCover(isPresented: $showGate, onDismiss: {
+            if approved { finish(onReask) }
+        }) {
+            ParentGateView(reason: T("gate.reason.name"), onPass: {
+                approved = true
+                showGate = false
+            }, onCancel: { showGate = false })
+        }
+    }
+
+    private func ask() {
+        if Self.needsGrownUp(clean, alternative: analysis.alternative) { showGate = true } else { finish(onReask) }
     }
 
     private func finish(_ action: (String) -> Void) {

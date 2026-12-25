@@ -74,17 +74,12 @@ struct DiscoverFlow: View {
             }
             .ignoresSafeArea()
         case .cameraDenied:
-            VStack(spacing: 0) {
-                closeRow
-                MessageBody(title: T("camera.denied.title"), message: T("camera.denied.body"))
-                VStack(spacing: 4) {
-                    PhotosPicker(selection: $pickerItem, matching: .images) { Text(T("intro.library")) }
-                        .buttonStyle(FoxButtonStyle())
-                    Button(T("camera.denied.settings")) { showSettingsGate = true }
-                        .buttonStyle(QuietButtonStyle())
-                }
-                .padding(24)
-            }
+            MessagePage(title: T("camera.denied.title"), message: T("camera.denied.body"), top: { closeRow }, extra: { EmptyView() }, buttons: {
+                PhotosPicker(selection: $pickerItem, matching: .images) { Text(T("intro.library")) }
+                    .buttonStyle(FoxButtonStyle())
+                Button(T("camera.denied.settings")) { showSettingsGate = true }
+                    .buttonStyle(QuietButtonStyle(onScene: true))
+            })
         case .person:
             RefusalView(title: T("person.title"), message: T("person.body"), sleeping: false,
                         mainTitle: T("refusal.again"), main: { phase = .intro }, secondTitle: T("common.close"), second: { onClose(false) })
@@ -112,7 +107,7 @@ struct DiscoverFlow: View {
     private var closeRow: some View {
         HStack {
             Spacer()
-            CloseButton { onClose(false) }
+            CloseButton(onScene: true) { onClose(false) }
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
@@ -121,53 +116,42 @@ struct DiscoverFlow: View {
     // MARK: Vor der Kamera
 
     private var intro: some View {
-        VStack(spacing: 0) {
-            closeRow
-            VStack(spacing: 24) {
-                Spacer(minLength: 0)
-                FoxView(size: 150)
-                Text(T("intro.title"))
-                    .font(.fox(.largeTitle, .heavy))
+        MessagePage(title: T("intro.title"), stand: 0.36, top: { closeRow }, extra: {
+            VStack(alignment: .leading, spacing: 14) {
+                rule("camera.fill", T("intro.rule.things"))
+                rule("person.fill.xmark", T("intro.rule.people"))
+                rule("hand.raised.fill", T("intro.rule.touch"))
+            }
+            .padding(.top, 4)
+        }, buttons: {
+            if hasCamera {
+                Button(T("intro.camera"), action: openCamera).buttonStyle(FoxButtonStyle())
+                PhotosPicker(selection: $pickerItem, matching: .images) { Text(T("intro.library")) }
+                    .buttonStyle(QuietButtonStyle(onScene: true))
+            } else {
+                PhotosPicker(selection: $pickerItem, matching: .images) { Text(T("intro.library")) }
+                    .buttonStyle(FoxButtonStyle())
+            }
+            if !core.purchases.hasAccess {
+                Text(T("intro.left", DailyAllowance.left()))
+                    .font(.fox(.footnote, .semibold))
                     .foregroundStyle(Color.foxInk)
-                    .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
-                VStack(alignment: .leading, spacing: 16) {
-                    rule("camera.fill", T("intro.rule.things"))
-                    rule("person.fill.xmark", T("intro.rule.people"))
-                    rule("hand.raised.fill", T("intro.rule.touch"))
-                }
-                Spacer(minLength: 0)
             }
-            .padding(.horizontal, 28)
-            .fillsScreenOrScrolls()
-            VStack(spacing: 4) {
-                if hasCamera {
-                    Button(T("intro.camera"), action: openCamera).buttonStyle(FoxButtonStyle())
-                    PhotosPicker(selection: $pickerItem, matching: .images) { Text(T("intro.library")) }
-                        .buttonStyle(QuietButtonStyle())
-                } else {
-                    PhotosPicker(selection: $pickerItem, matching: .images) { Text(T("intro.library")) }
-                        .buttonStyle(FoxButtonStyle())
-                }
-                if !core.purchases.hasAccess {
-                    Text(T("intro.left", DailyAllowance.left()))
-                        .font(.fox(.footnote, .medium))
-                        .foregroundStyle(Color.foxQuiet)
-                }
-            }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 12)
-        }
+        })
     }
 
     private func rule(_ symbol: String, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 14) {
             Image(systemName: symbol)
                 .font(.fox(.title3, .semibold))
-                .foregroundStyle(Color.foxAccentText)
-                .frame(width: 32)
-            Text(text).font(.fox(.title3, .semibold)).foregroundStyle(Color.foxInk)
+                .frame(minWidth: 32)
+                .accessibilityHidden(true)
+            Text(text)
+                .font(.fox(.title3, .semibold))
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .foregroundStyle(Color.foxInk)
         .accessibilityElement(children: .combine)
     }
 
@@ -313,57 +297,37 @@ struct ThinkingView: View {
     private var lines: [String] { [T("think.1"), T("think.2"), T("think.3")] }
 
     var body: some View {
-        VStack(spacing: 32) {
-            Spacer()
-            ZStack(alignment: .bottomTrailing) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 240, height: 240)
-                    .clipShape(Circle())
-                    .overlay(Circle().strokeBorder(.white, lineWidth: 9))
-                    .shadow(color: Color(uiColor: UIColor(rgb: 0x1B1F3B)).opacity(0.18), radius: 6, x: 0, y: 3)
-                    .rotationEffect(.degrees(-4))
-                    .accessibilityHidden(true)
-                FoxView(size: 120, thinking: true).offset(x: 34, y: 34)
+        GeometryReader { proxy in
+            let foot = proxy.size.height * 0.6
+            VStack(spacing: 20) {
+                ZStack(alignment: .bottomTrailing) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 230, height: 230)
+                        .clipShape(Circle())
+                        .overlay(Circle().strokeBorder(.white, lineWidth: 9))
+                        .shadow(color: Color(uiColor: UIColor(rgb: 0x1B1F3B)).opacity(0.18), radius: 6, x: 0, y: 3)
+                        .rotationEffect(.degrees(-4))
+                        .padding(.bottom, 60)
+                        .accessibilityHidden(true)
+                    FoxView(size: 140, thinking: true).offset(x: 44)
+                }
+                .frame(height: foot, alignment: .bottom)
+                Text(lines[line % lines.count])
+                    .font(.fox(.title2, .heavy))
+                    .foregroundStyle(Color.foxInk)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.6)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                Button(T("common.cancel"), action: onCancel).buttonStyle(QuietButtonStyle(onScene: true))
             }
-            Text(lines[line % lines.count])
-                .font(.fox(.title2, .heavy))
-                .foregroundStyle(Color.foxInk)
-                .multilineTextAlignment(.center)
-                .frame(minHeight: 70, alignment: .top)
-                .padding(.top, 20)
-            Spacer()
-            Button(T("common.cancel"), action: onCancel).buttonStyle(QuietButtonStyle())
+            .padding(.horizontal, 28)
+            .padding(.bottom, 12)
+            .frame(width: proxy.size.width, height: proxy.size.height)
+            .background { Meadow(horizon: foot + proxy.safeAreaInsets.top - 22).ignoresSafeArea() }
         }
-        .padding(28)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onReceive(timer) { _ in line += 1 }
-    }
-}
-
-/// Fuchs, Überschrift und ein Satz, mittig.
-struct MessageBody: View {
-    let title: String
-    let message: String
-    var sleeping = false
-
-    var body: some View {
-        VStack(spacing: 20) {
-            Spacer(minLength: 0)
-            FoxView(size: 170, sleeping: sleeping)
-            Text(title)
-                .font(.fox(.title, .heavy))
-                .foregroundStyle(Color.foxInk)
-                .accessibilityAddTraits(.isHeader)
-            Text(message)
-                .font(.fox(.title3))
-                .foregroundStyle(Color.foxQuiet)
-            Spacer(minLength: 0)
-        }
-        .multilineTextAlignment(.center)
-        .padding(.horizontal, 28)
-        .fillsScreenOrScrolls()
     }
 }
 
@@ -378,16 +342,12 @@ struct RefusalView: View {
     let second: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            MessageBody(title: title, message: message, sleeping: sleeping)
-            VStack(spacing: 4) {
-                Button(mainTitle, action: main).buttonStyle(FoxButtonStyle())
-                Button(secondTitle, action: second).buttonStyle(QuietButtonStyle())
-            }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 12)
-        }
-        .foxBackground()
+        MessagePage(title: title, message: message, sleeping: sleeping, top: { EmptyView() }, extra: { EmptyView() }, buttons: {
+            Button(mainTitle, action: main).buttonStyle(FoxButtonStyle())
+            Button(secondTitle, action: second).buttonStyle(QuietButtonStyle(onScene: true))
+        })
+        // Schläft der Fuchs, ist es auf seiner Wiese immer Nacht.
+        .preferredColorScheme(sleeping ? .dark : nil)
     }
 }
 
@@ -401,23 +361,18 @@ struct FailedView: View {
     let close: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            MessageBody(title: T("failed.title"), message: (error.errorDescription ?? "") + " " + T("failed.notCounted"), sleeping: true)
-            VStack(spacing: 8) {
-                if error == .notConfigured {
-                    Button(T("common.close"), action: close).buttonStyle(FoxButtonStyle())
-                } else {
-                    Button(T("common.retry"), action: retry).buttonStyle(FoxButtonStyle())
-                    if let keep { Button(T("failed.keep"), action: keep).buttonStyle(SkyButtonStyle()) }
-                    HStack {
-                        Button(T("refusal.again"), action: retake).buttonStyle(QuietButtonStyle())
-                        Button(T("common.close"), action: close).buttonStyle(QuietButtonStyle())
-                    }
+        MessagePage(title: T("failed.title"), message: (error.errorDescription ?? "") + " " + T("failed.notCounted"),
+                    top: { EmptyView() }, extra: { EmptyView() }, buttons: {
+            if error == .notConfigured {
+                Button(T("common.close"), action: close).buttonStyle(FoxButtonStyle())
+            } else {
+                Button(T("common.retry"), action: retry).buttonStyle(FoxButtonStyle())
+                if let keep { Button(T("failed.keep"), action: keep).buttonStyle(SkyButtonStyle()).padding(.top, 4) }
+                HStack {
+                    Button(T("refusal.again"), action: retake).buttonStyle(QuietButtonStyle(onScene: true))
+                    Button(T("common.close"), action: close).buttonStyle(QuietButtonStyle(onScene: true))
                 }
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 12)
-        }
-        .foxBackground()
+        })
     }
 }

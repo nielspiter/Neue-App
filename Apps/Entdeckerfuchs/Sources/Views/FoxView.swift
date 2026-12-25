@@ -120,7 +120,7 @@ enum FoxArt {
     }
 }
 
-/// Sprechblase des Fuchses; die Spitze zeigt nach unten zum Fuchs.
+/// Sprechblase des Fuchses am Himmel; die Spitze zeigt nach unten zum Fuchs.
 struct FoxBubble<Content: View>: View {
     var pointsDown = true
     @ViewBuilder var content: Content
@@ -129,10 +129,10 @@ struct FoxBubble<Content: View>: View {
         content
             .padding(20)
             .frame(maxWidth: .infinity)
-            .background(Color.foxSky, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .background(Color.foxBubble, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
             .overlay(alignment: pointsDown ? .bottom : .topLeading) {
                 BubbleTip()
-                    .fill(Color.foxSky)
+                    .fill(Color.foxBubble)
                     .frame(width: 30, height: 16)
                     .rotationEffect(.degrees(pointsDown ? 0 : 180))
                     .offset(x: pointsDown ? 0 : 34, y: pointsDown ? 15 : -15)

@@ -45,6 +45,9 @@
 "gate.placeholder" = "Wynik cyframi";
 "gate.confirm" = "Dalej";
 "gate.wrong" = "To nie to. Oto nowe zadanie.";
+"gate.reason.name" = "Wpisana nazwa trafi razem ze zdjęciem jeszcze raz do AI. Musi się na to zgodzić ktoś dorosły. Prosimy nie wpisywać imion ani nazwisk.";
+"gate.voice" = "Zawołaj kogoś dorosłego.";
+"gate.pause" = "Krótka przerwa. Za minutę będzie nowe zadanie.";
 "gate.reason.setup" = "Teraz rodzice: decydujecie, czy zdjęcia będą analizowane.";
 "gate.reason.parents" = "Tu są raport tygodnia, ustawienia i subskrypcja.";
 "gate.reason.consent" = "Zanim lis obejrzy zdjęcie, dorosły musi się zgodzić.";
@@ -69,7 +72,7 @@
 "consent.photo.title" = "Zdjęcie trafia do AI";
 "consent.photo" = "Każde zdjęcie jest wysyłane w postaci zaszyfrowanej przez naszego pośrednika (Cloudflare) do usługi AI %@, bez danych o lokalizacji. Dołączane są przedział wieku, ulubione tematy, język, kraj i wasza podpowiedź, gdy poprawiacie nazwę. Pośrednik widzi też losowy identyfikator urządzenia. Nie przechowujemy zdjęcia. Usługa AI może krótko przechowywać zapytania, aby wykrywać nadużycia.";
 "consent.people.title" = "Prosimy nie fotografować ludzi";
-"consent.people" = "Przed wysłaniem iPhone sam szuka twarzy i ludzi i zatrzymuje takie zdjęcia. Zwykle się to udaje, ale nie zawsze.";
+"consent.people" = "Przed wysłaniem iPhone sam szuka twarzy i ludzi i zatrzymuje takie zdjęcia. Zwykle się to udaje, ale nie zawsze. Prosimy też nie fotografować listów, dokumentów ani etykiet z nazwiskiem.";
 "consent.ai.title" = "Lis może się mylić";
 "consent.ai" = "Wyjaśnienia pisze AI. Nigdy nie polegajcie na niej przy grzybach, jagodach, roślinach i zwierzętach.";
 "consent.price.title" = "Ile to kosztuje";
@@ -126,7 +129,7 @@
 "result.wrong.placeholder" = "Prawidłowa nazwa";
 "result.wrong.reask" = "Zapytaj lisa ponownie";
 "result.wrong.rename" = "Zmień tylko nazwę";
-"result.wrong.note" = "Przy pytaniu zdjęcie i nazwa trafiają jeszcze raz do AI. Nie zużywa to odkrycia. Po samej zmianie nazwy naklejka trafi do albumu bez wyjaśnienia.";
+"result.wrong.note" = "Przy pytaniu zdjęcie i nazwa trafiają jeszcze raz do AI. Nie zużywa to odkrycia. Po samej zmianie nazwy naklejka trafi do albumu bez wyjaśnienia. Wpisaną samodzielnie nazwę wysyła ktoś dorosły.";
 "result.wrong.noteNoReask" = "Lis obejrzał to zdjęcie już dwa razy. Po zmianie nazwy naklejka trafi do albumu bez wyjaśnienia.";
 "result.save" = "Wklej do albumu";
 "result.saved" = "Jest w albumie!";
@@ -261,8 +264,8 @@
 "paywall.active" = "Subskrypcja rodzinna jest aktywna.";
 "paywall.restore" = "Przywróć";
 "paywall.terms" = "Warunki";
-"trial.title" = "Darmowy okres kończy się jutro";
-"trial.body" = "Potem subskrypcja rodzinna kosztuje %@ za okres: %@. Anulujesz ją w Ustawieniach iPhone'a.";
+"trial.title" = "Darmowy okres wkrótce się kończy";
+"trial.body" = "Dla rodziców: jeśli nie chcecie kontynuować, anulujcie najpóźniej 24 godziny przed końcem: Ustawienia iPhone'a, imię i nazwisko, Subskrypcje.";
 "parents.week" = "Ostatnie 7 dni";
 "parents.week.finds" = "Odkrycia";
 "parents.week.pages" = "Tematy";
@@ -308,7 +311,7 @@
 "parents.delete" = "Usuń wszystkie dane";
 "parents.delete.title" = "Usunąć wszystko?";
 "parents.delete.confirm" = "Usuń wszystko";
-"parents.delete.message" = "Usunięte zostaną wszystkie naklejki i opisy, odznaki, wyniki quizu, czekające zdjęcia, zapisane odpowiedzi AI, dane o dziecku, zgoda i przypomnienie. Subskrypcja trwa dalej, anuluje się ją u Apple.";
+"parents.delete.message" = "Usunięte zostaną wszystkie naklejki i opisy, odznaki, wyniki quizu, czekające zdjęcia, zapisane odpowiedzi AI, dane o dziecku, zgoda i przypomnienie. Subskrypcja trwa dalej, anuluje się ją u Apple. Zostają: język, losowy identyfikator urządzenia i przypomnienie przed końcem darmowego okresu, żeby można było anulować na czas.";
 "parents.version" = "Entdeckerfuchs %@";
 "parents.demo" = "Wersja testowa bez AI: lis pokazuje zawsze ten sam przykład.";
 "parents.testAccess" = "Dostęp testowy jest włączony.";

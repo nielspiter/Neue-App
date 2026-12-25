@@ -20,13 +20,11 @@ struct QuizView: View {
     let onParents: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            PageHeader(title: T("tab.quiz"), onParents: onParents)
+        Group {
             if items.isEmpty {
-                MessageBody(title: T("quiz.empty.title"), message: T("quiz.empty.body"))
-                Button(T("home.go"), action: onDiscover)
-                    .buttonStyle(FoxButtonStyle())
-                    .padding(24)
+                MessagePage(title: T("quiz.empty.title"), message: T("quiz.empty.body"), top: { PageHeader(onParents: onParents) }, extra: { EmptyView() }, buttons: {
+                    Button(T("home.go"), action: onDiscover).buttonStyle(FoxButtonStyle())
+                })
             } else if index < items.count {
                 question(items[index])
             } else {
@@ -68,44 +66,60 @@ struct QuizView: View {
     }
 
     private func question(_ item: AlbumQuizItem) -> some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 18) {
-                steps
-                Spacer(minLength: 0)
-                if let find = finds.first(where: { $0.name == item.findName }) {
-                    FindSticker(find: find, size: 220)
+        let find = finds.first { $0.name == item.findName }
+        return GeometryReader { proxy in
+            // Auf kleinen iPhones wird der Sticker kleiner, damit alle drei Antworten zu sehen sind.
+            let side = min(210, max(120, proxy.size.height * 0.27))
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(spacing: 14) {
+                        StickerStage(theme: find?.category ?? .home, height: side + 78) {
+                            if let find { FindSticker(find: find, size: side).padding(.top, 34) }
+                        }
+                        HStack(alignment: .center, spacing: 8) {
+                            Text(item.question)
+                                .font(.system(size: questionSize, weight: .heavy, design: .rounded))
+                                .foregroundStyle(Color.foxInk)
+                                .minimumScaleFactor(0.7)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .accessibilityAddTraits(.isHeader)
+                            SpeakerButton { reader.toggle(parts(item)) }
+                        }
+                        .padding(.horizontal, 24)
+                        AnswerArea(options: item.options, correct: item.correct, language: item.language, pick: pick) { choice in
+                            answer(item, choice: choice)
+                        }
+                        .padding(.horizontal, 24)
+                    }
+                    .padding(.bottom, 12)
                 }
-                Text(item.question)
-                    .font(.system(size: questionSize, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color.foxInk)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                SpeakerButton { reader.toggle(parts(item)) }
-                Spacer(minLength: 0)
-                AnswerArea(options: item.options, correct: item.correct, language: item.language, pick: pick) { choice in
-                    answer(item, choice: choice)
-                }
+                .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.basedOnSize)
+                if pick != nil { resultBar(item) }
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 8)
-            .fillsScreenOrScrolls()
-            // Platz ist immer reserviert, damit beim Antworten nichts springt.
-            VStack(spacing: 8) {
-                Text(feedback(item) ?? " ")
-                    .font(.fox(.headline, .bold))
-                    .foregroundStyle(Color.foxInk)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                Button(T(index + 1 < items.count ? "quiz.next" : "quiz.finish"), action: next)
-                    .buttonStyle(FoxButtonStyle(height: 60))
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 12)
-            .opacity(pick == nil ? 0 : 1)
-            .disabled(pick == nil)
-            .accessibilityHidden(pick == nil)
         }
+        .overlay(alignment: .top) {
+            PageHeader(onParents: onParents).overlay(alignment: .leading) { steps.padding(.leading, 24) }
+        }
+        .topBar((find?.category ?? .home).sky)
+    }
+
+    /// Erst nach der Antwort: ob sie stimmt und der Knopf zur nächsten Frage.
+    private func resultBar(_ item: AlbumQuizItem) -> some View {
+        VStack(spacing: 8) {
+            Text(feedback(item) ?? " ")
+                .font(.fox(.headline, .bold))
+                .foregroundStyle(Color.foxInk)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T(index + 1 < items.count ? "quiz.next" : "quiz.finish"), action: next)
+                .buttonStyle(FoxButtonStyle(height: 60))
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 10)
+        .background(Color.foxPaper)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
     /// Kleine Punkte: wie viele Fragen noch kommen.
@@ -113,7 +127,7 @@ struct QuizView: View {
         HStack(spacing: 10) {
             ForEach(items.indices, id: \.self) { step in
                 Circle()
-                    .fill(step <= index ? Color.foxOrange : Color.foxLine)
+                    .fill(step <= index ? Color.foxOrange : Color.foxPaper)
                     .frame(width: 12, height: 12)
             }
         }
@@ -151,33 +165,22 @@ struct QuizView: View {
     }
 
     private var finished: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 20) {
-                Spacer(minLength: 0)
-                FoxView(size: 180)
-                Text(T("quiz.done", stars, items.count))
-                    .font(.fox(.largeTitle, .heavy))
-                    .foregroundStyle(Color.foxInk)
-                    .multilineTextAlignment(.center)
-                HStack(spacing: 8) {
-                    ForEach(items.indices, id: \.self) { step in
-                        Image(systemName: step < stars ? "star.fill" : "star")
-                            .font(.fox(.title, .bold))
-                            .foregroundStyle(step < stars ? Color.foxAccentText : Color.foxLine)
-                    }
+        MessagePage(title: T("quiz.done", stars, items.count), top: { PageHeader(onParents: onParents) }, extra: {
+            HStack(spacing: 8) {
+                ForEach(items.indices, id: \.self) { step in
+                    Image(systemName: "star.fill")
+                        .font(.fox(.title, .bold))
+                        .foregroundStyle(step < stars ? Color.foxOrange : Color.slotOnScene.opacity(0.6))
                 }
-                .accessibilityHidden(true)
-                Spacer(minLength: 0)
             }
-            .padding(.horizontal, 24)
-            .fillsScreenOrScrolls()
+            .accessibilityHidden(true)
+        }, buttons: {
             Button(T("quiz.again")) {
                 round += 1
                 start()
             }
             .buttonStyle(FoxButtonStyle())
-            .padding(24)
-        }
+        })
     }
 }
 

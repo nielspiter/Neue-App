@@ -6,26 +6,31 @@ enum AppRecipe {
     static let appID = "kids"
 
     /// Eine Aktionsfarbe, weißer Grund, runde Schrift. Zweite Farbe gleich der ersten = nirgends ein Verlauf.
-    static let theme = Theme(
-        accent: Color(hex: 0xD9480F),
-        accentSecondary: Color(hex: 0xD9480F),
-        onAccent: .white,
-        fontDesign: .rounded,
-        cornerRadius: 22,
-        scanSymbol: "camera.fill",
-        surface: .filled,
-        buttonShape: .rounded,
-        buttonFill: .solid,
-        backdrop: .plain,
-        headingWeight: .heavy,
-        layout: LayoutVariants(
-            onboardingProgress: .bar,
-            onboardingOptions: .rows,
-            onboardingCentered: false,
-            entry: .planThenMain,
-            paywall: .comparison
+    static let theme: Theme = {
+        var theme = Theme(
+            accent: Color(hex: 0xD9480F),
+            accentSecondary: Color(hex: 0xD9480F),
+            onAccent: .white,
+            fontDesign: .rounded,
+            cornerRadius: 22,
+            scanSymbol: "camera.fill",
+            surface: .filled,
+            buttonShape: .rounded,
+            buttonFill: .solid,
+            backdrop: .plain,
+            headingWeight: .heavy,
+            layout: LayoutVariants(
+                onboardingProgress: .bar,
+                onboardingOptions: .rows,
+                onboardingCentered: false,
+                entry: .planThenMain,
+                paywall: .comparison
+            )
         )
-    )
+        theme.page = .foxPaper
+        theme.accentInk = .foxAccentText
+        return theme
+    }()
 
     /// Gratis-Entdeckungen pro Tag (die App zählt selbst, siehe `DailyAllowance`).
     static let freePerDay = 3

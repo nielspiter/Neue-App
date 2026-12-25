@@ -150,6 +150,9 @@ enum StickerCache {
         return image
     }
 
+    /// Nach dem Löschen bleibt auch im Arbeitsspeicher kein Bild zurück.
+    static func clear() { cache.removeAllObjects() }
+
     static func drawn(for category: FindCategory) -> UIImage {
         drawn(symbol: category.symbol, color: category.stickerColor)
     }
@@ -192,10 +195,11 @@ struct FindSticker: View {
 /// Noch freier Platz: gestrichelter Umriss.
 struct EmptySlot: View {
     var size: CGFloat = 104
+    var color = Color.foxLine
 
     var body: some View {
         RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
-            .strokeBorder(Color.foxLine, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [7, 7]))
+            .strokeBorder(color, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [7, 7]))
             .frame(width: size * 0.86, height: size * 0.86)
             .frame(width: size, height: size)
             .accessibilityHidden(true)

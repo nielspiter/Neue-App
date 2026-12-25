@@ -1,5 +1,6 @@
 import StoreKit
 import SwiftUI
+import UserNotifications
 import PhotoCore
 
 /// Bezahlseite, nur hinter der Elternsperre. Preise kommen immer von Apple; „gratis testen“ steht nur da, wenn Apple für
@@ -64,41 +65,48 @@ struct FamilyPlanView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                CloseButton(action: onClose)
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
             ScrollView {
-                VStack(spacing: 20) {
+                VStack(spacing: 0) {
                     hero
-                    Text(T("paywall.headline"))
-                        .font(.fox(.title, .heavy))
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    VStack(alignment: .leading, spacing: 10) {
-                        line(T("paywall.l1"))
-                        line(T("paywall.l2", AppRecipe.freePerDay))
-                        line(T("paywall.l3"))
+                    VStack(spacing: 14) {
+                        Text(T("paywall.headline"))
+                            .font(.fox(.title, .heavy))
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                        VStack(alignment: .leading, spacing: 10) {
+                            comparison(["ladybird", "cat", "perch", "dandelion", "watch"], T("paywall.l1"), .bold)
+                            comparison(["ladybird", "cat", "perch"], T("paywall.l2", AppRecipe.freePerDay), .medium)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(T("paywall.l3"))
+                            .font(.fox(.subheadline, .medium))
+                            .foregroundStyle(Color.foxQuiet)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                        plans
+                        if typeSize.isAccessibilitySize { smallPrint }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    plans
-                    if typeSize.isAccessibilitySize { smallPrint }
+                    .foregroundStyle(Color.foxInk)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 12)
+                    .background(Color.foxPaper)
                 }
-                .foregroundStyle(Color.foxInk)
-                .padding(.horizontal, 24)
-                .padding(.bottom, 12)
             }
+            .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
-            VStack(spacing: 8) {
+            VStack(spacing: 6) {
                 buyButton
                 if !typeSize.isAccessibilitySize { smallPrint }
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 10)
-            .padding(.bottom, 6)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 4)
+            .background(Color.foxPaper.ignoresSafeArea())
+        }
+        .topBar(.meadowSky)
+        .overlay(alignment: .topTrailing) {
+            CloseButton(onScene: true, action: onClose).padding(.trailing, 16).padding(.top, 4)
         }
         .foxBackground()
         .task {
@@ -116,30 +124,49 @@ struct FamilyPlanView: View {
         }
     }
 
-    /// Der Fuchs mit drei Stickern: dieselben, die jedes Kind sammelt.
+    /// Der Fuchs auf seiner Wiese mit zwei Stickern: dieselben, die jedes Kind sammelt.
     private var hero: some View {
-        ZStack {
-            HStack(spacing: 96) {
-                heroSticker("dandelion", tilt: -6)
-                heroSticker("cat", tilt: 6)
+        Meadow(horizon: 128)
+            .frame(height: 188)
+            .overlay(alignment: .bottom) { HillEdge().fill(Color.foxPaper).frame(height: 34) }
+            .overlay(alignment: .top) {
+                ZStack(alignment: .bottom) {
+                    HStack {
+                        heroSticker("ladybird", size: 76, tilt: -6)
+                        Spacer(minLength: 0)
+                        heroSticker("cat", size: 82, tilt: 5)
+                    }
+                    .padding(.horizontal, 34)
+                    FoxView(size: 142)
+                }
+                .padding(.top, 14)
             }
-            FoxView(size: 140)
-            heroSticker("ladybird", tilt: -4).scaleEffect(0.8).offset(x: 62, y: 44)
-        }
-        .frame(height: 150)
-        .accessibilityHidden(true)
+            .accessibilityHidden(true)
     }
 
-    @ViewBuilder private func heroSticker(_ name: String, tilt: Double) -> some View {
-        if let image = HeroStickers.image(name) { StickerImage(image: image, size: 92, tilt: tilt) }
+    @ViewBuilder private func heroSticker(_ name: String, size: CGFloat, tilt: Double) -> some View {
+        if let image = HeroStickers.image(name) { StickerImage(image: image, size: size, tilt: tilt) }
     }
 
-    private func line(_ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Image(systemName: "checkmark").font(.fox(.body, .heavy)).foregroundStyle(Color.foxAccentText)
-            Text(text).font(.fox(.body, .medium)).fixedSize(horizontal: false, vertical: true)
+    /// Viele Sticker gegen drei: Der Unterschied ist zu sehen, bevor man ihn liest.
+    @ViewBuilder private func comparison(_ stickers: [String], _ text: String, _ weight: Font.Weight) -> some View {
+        let label = Text(text).font(.fox(.body, weight)).fixedSize(horizontal: false, vertical: true)
+        let pile = HStack(spacing: -25) {
+            ForEach(Array(stickers.enumerated()), id: \.offset) { index, name in
+                heroSticker(name, size: 42, tilt: StickerMaker.tilt(seed: index))
+            }
         }
-        .accessibilityElement(children: .combine)
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 4) {
+                pile
+                label
+            }
+        } else {
+            HStack(spacing: 12) {
+                pile.frame(width: 112, alignment: .leading)
+                label
+            }
+        }
     }
 
     // MARK: Auswahl
@@ -167,7 +194,9 @@ struct FamilyPlanView: View {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            HStack(spacing: 12) {
+            let big = typeSize.isAccessibilitySize
+            let row = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
+            row {
                 Image(systemName: active ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 24, weight: .semibold))
                     .foregroundStyle(active ? Color.foxAccentText : Color.foxLine)
@@ -177,18 +206,20 @@ struct FamilyPlanView: View {
                         Text(offer.trialDays > 0 ? C("plan.trialNote", offer.trialDays) : C("plan.cheaperPerMonth"))
                             .font(.fox(.subheadline))
                             .foregroundStyle(Color.foxQuiet)
+                            .multilineTextAlignment(.leading)
                     }
                 }
-                Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 2) {
+                if !big { Spacer(minLength: 8) }
+                VStack(alignment: big ? .leading : .trailing, spacing: 2) {
                     Text(offer.price).font(.fox(.headline, .bold))
                     Text(C("plan.per", offer.period)).font(.fox(.subheadline)).foregroundStyle(Color.foxQuiet)
                 }
+                .fixedSize(horizontal: !big, vertical: false)
             }
             .foregroundStyle(Color.foxInk)
             .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: 64)
+            .padding(.vertical, 9)
+            .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
             .background {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .strokeBorder(active ? Color.foxOrange : Color.foxLine, lineWidth: active ? 2.5 : 1.5)
@@ -218,6 +249,8 @@ struct FamilyPlanView: View {
             }
         }
         .buttonStyle(FoxButtonStyle(height: 60))
+        // Der Knopf bleibt ein Knopf: Bei den größten Schriften füllt er nicht die halbe Seite und kürzt keinen Preis.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .disabled(busy || selected == nil || (purchases.hasAccess && !showsSamples))
     }
 
@@ -271,9 +304,10 @@ struct FamilyPlanView: View {
     /// Die Erinnerung wird nur zugesagt, wenn sie auch kommen kann.
     private func reminderText(_ offer: Offer) -> String? {
         guard offer.trialDays > 1 else { return nil }
+        let day = Reminders.trialReminderDay(trialDays: offer.trialDays)
         switch promise {
-        case .sure: return C("paywall.trialNote", offer.trialDays - 1)
-        case .ifAllowed: return C("paywall.trialNote.ask", offer.trialDays - 1)
+        case .sure: return C("paywall.trialNote", day)
+        case .ifAllowed: return C("paywall.trialNote.ask", day)
         case .none: return nil
         }
     }
@@ -287,7 +321,7 @@ struct FamilyPlanView: View {
                 switch try await purchases.purchase(product) {
                 case .active:
                     Haptics.success()
-                    await TrialReminder.schedule(trialDays: offer.trialDays, price: offer.price, period: offer.period)
+                    await TrialReminder.schedule(trialDays: offer.trialDays)
                     onClose()
                 case .pending:
                     notice = Notice(title: C("paywall.pending.title"), message: C("paywall.pending.message"), closes: true)
@@ -304,11 +338,16 @@ struct FamilyPlanView: View {
         busy = true
         Task {
             defer { busy = false }
-            if await purchases.restore() {
+            switch await purchases.restorePurchases() {
+            case .restored:
                 Haptics.success()
                 onClose()
-            } else {
+            case .notFound:
                 notice = Notice(title: C("paywall.restore.none.title"), message: C("paywall.restore.none.message"))
+            case .unreachable:
+                notice = Notice(title: C("paywall.error.title"), message: C("paywall.restore.unreachable"))
+            case .cancelled:
+                break
             }
         }
     }
@@ -326,12 +365,22 @@ enum HeroStickers {
     }
 }
 
-/// Erinnerung am Tag vor der ersten Abbuchung, wie auf der Bezahlseite zugesagt.
+/// Erinnerung zwei Tage vor der ersten Abbuchung, wie auf der Bezahlseite zugesagt: Apple verlangt die Kündigung
+/// spätestens 24 Stunden vorher. Ohne Preis im Text, denn die Mitteilung kann auch ein Kind sehen.
 enum TrialReminder {
     static let id = "kids.trialEnds"
 
-    static func schedule(trialDays: Int, price: String, period: String) async {
+    static func schedule(trialDays: Int) async {
         guard trialDays > 1, await Reminders.requestPermission() else { return }
-        await Reminders.scheduleOnce(id: id, afterDays: trialDays - 1, hour: 10, title: T("trial.title"), body: T("trial.body", price, period))
+        await Reminders.scheduleOnce(id: id, afterDays: Reminders.trialReminderDay(trialDays: trialDays), hour: 10,
+                                     title: T("trial.title"), body: T("trial.body"))
+    }
+
+    /// Nach einem Sprachwechsel: gleicher Zeitpunkt, neue Sprache.
+    static func refreshTexts() async {
+        let center = UNUserNotificationCenter.current()
+        let planned = await center.pendingNotificationRequests().first { $0.identifier == id }
+        guard let trigger = planned?.trigger as? UNCalendarNotificationTrigger, let date = trigger.nextTriggerDate() else { return }
+        await Reminders.scheduleOnce(id: id, at: date, title: T("trial.title"), body: T("trial.body"))
     }
 }

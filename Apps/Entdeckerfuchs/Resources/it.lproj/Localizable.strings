@@ -45,6 +45,9 @@
 "gate.placeholder" = "Risultato in cifre";
 "gate.confirm" = "Avanti";
 "gate.wrong" = "Non è giusto. Ecco un altro calcolo.";
+"gate.reason.name" = "Il nome scritto va di nuovo all'IA insieme alla foto. Deve permetterlo un adulto. Niente nomi di persone, per favore.";
+"gate.voice" = "Chiama un adulto, per favore.";
+"gate.pause" = "Una breve pausa. Tra un minuto c'è un nuovo calcolo.";
 "gate.reason.setup" = "Tocca ai genitori: decidete voi se le foto vengono analizzate.";
 "gate.reason.parents" = "Qui trovi il resoconto, le impostazioni e l'abbonamento.";
 "gate.reason.consent" = "Prima che la volpe guardi una foto, un adulto deve dire di sì.";
@@ -69,7 +72,7 @@
 "consent.photo.title" = "La foto va a un'IA";
 "consent.photo" = "Ogni foto viene inviata cifrata, tramite il nostro intermediario (Cloudflare), al servizio di IA %@, senza dati di posizione. Si aggiungono fascia d'età, temi preferiti, lingua, Paese e il vostro suggerimento se correggete un nome. L'intermediario vede anche un identificativo casuale del dispositivo. Noi non salviamo la foto. Il servizio di IA può conservare brevemente le richieste per rilevare abusi.";
 "consent.people.title" = "Non fotografate persone";
-"consent.people" = "Prima dell'invio l'iPhone cerca da solo volti e persone e blocca quelle foto. Funziona quasi sempre, ma non sempre.";
+"consent.people" = "Prima dell'invio l'iPhone cerca da solo volti e persone e blocca quelle foto. Funziona quasi sempre, ma non sempre. Niente lettere, documenti o targhette con il nome.";
 "consent.ai.title" = "La volpe può sbagliare";
 "consent.ai" = "Le spiegazioni sono scritte da un'IA. Non fidatevi mai per funghi, bacche, piante e animali.";
 "consent.price.title" = "Quanto costa";
@@ -126,7 +129,7 @@
 "result.wrong.placeholder" = "Nome giusto";
 "result.wrong.reask" = "Chiedi di nuovo alla volpe";
 "result.wrong.rename" = "Cambia solo il nome";
-"result.wrong.note" = "Chiedendo, foto e nome vanno di nuovo all'IA. Non consuma scoperte. Se cambi solo il nome, l'adesivo va nell'album senza spiegazione.";
+"result.wrong.note" = "Chiedendo, foto e nome vanno di nuovo all'IA. Non consuma scoperte. Se cambi solo il nome, l'adesivo va nell'album senza spiegazione. Un nome scritto a mano lo invia un adulto.";
 "result.wrong.noteNoReask" = "La volpe ha già riguardato questa foto due volte. Con un altro nome, l'adesivo va nell'album senza spiegazione.";
 "result.save" = "Attacca nell'album";
 "result.saved" = "È nell'album!";
@@ -261,8 +264,8 @@
 "paywall.active" = "L'abbonamento famiglia è attivo.";
 "paywall.restore" = "Ripristina";
 "paywall.terms" = "Condizioni";
-"trial.title" = "La prova gratuita finisce domani";
-"trial.body" = "Poi l'abbonamento famiglia costa %@ per %@. Puoi disdire nelle Impostazioni dell'iPhone.";
+"trial.title" = "La prova gratuita sta per finire";
+"trial.body" = "Per i genitori: chi non vuole continuare disdice almeno 24 ore prima della fine: Impostazioni dell'iPhone, il vostro nome, Abbonamenti.";
 "parents.week" = "Ultimi 7 giorni";
 "parents.week.finds" = "Scoperte";
 "parents.week.pages" = "Temi";
@@ -308,7 +311,7 @@
 "parents.delete" = "Elimina tutti i dati";
 "parents.delete.title" = "Eliminare tutto?";
 "parents.delete.confirm" = "Elimina tutto";
-"parents.delete.message" = "Vengono eliminati adesivi e spiegazioni, distintivi, risultati dei quiz, foto in attesa, risposte dell'IA salvate, dati del bambino, consenso e promemoria. Un abbonamento resta attivo e si disdice presso Apple.";
+"parents.delete.message" = "Vengono eliminati adesivi e spiegazioni, distintivi, risultati dei quiz, foto in attesa, risposte dell'IA salvate, dati del bambino, consenso e promemoria. Un abbonamento resta attivo e si disdice presso Apple. Restano: la lingua, un codice casuale del dispositivo e il promemoria prima della fine di una prova gratuita, per disdire in tempo.";
 "parents.version" = "Entdeckerfuchs %@";
 "parents.demo" = "Versione di prova senza IA: la volpe mostra sempre lo stesso esempio.";
 "parents.testAccess" = "Accesso di prova attivo.";

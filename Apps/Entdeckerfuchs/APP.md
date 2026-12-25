@@ -14,7 +14,8 @@ Eltern** (Familien-App, nicht Apples Kinder-Kategorie, siehe „Offene Punkte“
 | Abos | `entdeckerfuchs.premium.yearly` (Vorschlag 24,99 €, 7 Tage gratis), `entdeckerfuchs.premium.monthly` (3,99 €). **Kein Wochenabo.** |
 | Gratis | 3 Entdeckungen pro Tag, für immer (die App zählt selbst). Album, Quiz, Vorlesen, Wochenbericht immer frei. Abgelehnte, unklare und wiederholte Fotos zählen nicht. |
 | Aufbau | Flache Leiste mit drei Zielen (Start, Album, Quiz), Schloss für Eltern oben rechts, eigener Entdecken-Ablauf, eigene Bezahlseite hinter der Elternsperre |
-| Farben | Weißer Grund, eine Aktionsfarbe `#D9480F` (flach), Himmelblau `#E6F4FF` nur für Sprechblasen und zweite Knöpfe; SF Rounded; Dunkelmodus |
+| Farben | Eine Aktionsfarbe `#D9480F` (flach), Wiese und neun Themen-Landschaften in hellen Flächen (`Sources/Scenes.swift`), Text auf Papier; SF Rounded; dunkel = Nacht mit Mond |
+| Bildmotiv | Der Hügel: Der Fuchs steht auf seiner Wiese, jedes Album-Thema ist eine Landschaft, auf der die Sticker kleben, Bilder enden unten mit einer Hügelkante. Schläft der Fuchs, ist es Nacht |
 | Markenzeichen | Ausgeschnittene Sticker: Das iPhone schneidet das Motiv aus (Apple Vision), weißer Rand, leicht schief. Findet es kein sauberes Motiv: runder Ausschnitt mit gleichem Rand |
 | Sprachen | Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch; Auswahl im Elternbereich (`entdeckerfuchs.language`), auch für Vorlesen und Antworten |
 
@@ -39,15 +40,15 @@ Zur Auswertung werden Foto und die hier genannten Angaben übertragen. Album, Qu
 | Foto (verkleinert, als JPEG neu erzeugt, ohne Ort und Kameradaten) | nur nach Foto machen/aussuchen, nur mit Eltern-Erlaubnis, nur wenn das iPhone keinen Menschen erkannt hat | Vermittler (Cloudflare Worker) → OpenAI | Erkennen und Erklären |
 | Altersstufe (`3-5`, `6-8`, `9-11`) | mit jedem Foto | dito | Satzlänge |
 | Lieblingsthemen (englische Wörter, z. B. „animals“) | mit jedem Foto, falls gewählt | dito | Beispiele |
-| Eingetippter Name nach „Das stimmt nicht“ (höchstens 60 Zeichen) | nur beim erneuten Fragen | dito | bessere Erkennung |
+| Eingetippter Name nach „Das stimmt nicht“ (höchstens 60 Zeichen) | nur beim erneuten Fragen, nur nach der Elternsperre | dito | bessere Erkennung |
 | Sprache, Land (z. B. `de`, `DE`) | mit jedem Foto (Kern) | dito | Sprache der Antwort |
 | Zufällige Gerätekennung | mit jedem Foto (Kern) | nur Vermittler | Missbrauchsbremse |
 
 Nicht übertragen: Name, genaues Alter, Ort, Album, Quizergebnisse, Erlaubnis-Datum.
 
 ## Schutz (in der App selbst gelöst)
-- **Elternsperre** (Rechenaufgabe mit Zahlwörtern, nach drei falschen Antworten zu, im Hintergrund wieder zu) vor: Zustimmung,
-  Bezahlseite, Elternbereich, Löschen eines Stickers, iPhone-Einstellungen, allen Links nach außen. Ein Kind sieht nie einen Preis;
+- **Elternsperre** (Rechenaufgabe mit Zahlwörtern, nach drei falschen Antworten eine Minute zu, im Hintergrund wieder zu, wird vorgelesen) vor: Zustimmung,
+  Bezahlseite, Elternbereich, Senden eines selbst getippten Namens, Löschen eines Stickers, iPhone-Einstellungen, allen Links nach außen. Ein Kind sieht nie einen Preis;
   sind die Gratis-Entdeckungen weg, „schläft der Fuchs“ bis morgen.
 - **Zustimmung vor dem ersten Foto** (Apple 5.1.2(i)) mit Namen der Dienste, jederzeit zurücknehmbar.
 - **Keine Menschen:** Das iPhone sucht vor dem Senden nach Gesichtern und Menschen (Apple Vision, ohne Internet) und hält solche Fotos
@@ -61,13 +62,13 @@ Nicht übertragen: Name, genaues Alter, Ort, Album, Quizergebnisse, Erlaubnis-Da
   Apple erlaubt in der Kinder-Kategorie kaum Weitergabe an fremde Dienste; außerhalb darf im Store-Text nicht
   „für Kinder“ stehen. Dazu: Reicht die Eltern-Zustimmung für Fotos, die ein Kind macht, nach DSGVO und den
   Nutzungsbedingungen von OpenAI? Vorschlag: vor dem Start kurz von einer Fachperson für Datenschutz prüfen lassen.
-- Name „Entdeckerfuchs“ im App Store prüfen.
+- Name „Entdeckerfuchs“ im App Store prüfen. In Name, Untertitel und Beschreibung nie „für Kinder“ (Apple 2.3.8, nur in der Kinder-Kategorie erlaubt).
+- Datenschutz-Angaben im App Store: „Fotos“ und „Andere Benutzerinhalte“ (getippter Name, Altersstufe, Themen), nicht mit der Person verknüpft, kein Tracking.
 - Name, Anschrift und Support-Adresse in `docs/entdeckerfuchs/privacy.html` und `support.html`.
 - App-ID, App in App Store Connect und zwei Abos (ohne Wochenabo) anlegen, wie in `docs/EINRICHTUNG.md`.
 - Altersfreigabe im App Store: 4+.
 - In App Store Connect bei beiden Abos **Familienfreigabe** einschalten (gilt dann für die ganze Familie).
 - Echtes Foto eines Baggers mit Rechten für das Beispiel-Album (bis dahin: Marienkäfer, Pusteblume, Katze, Taschenuhr, Stuhl, Barsch).
-- `docs/entdeckerfuchs/support.html`: Dort steht, Fotos mit Menschen würden „nie“ gesendet. Das ist zu viel versprochen.
 
 ## Wünsche an den Kern
 - `ScanFlowView`: Prüfschritt vor dem Senden (`beforeUpload: (UIImage) async -> Bool`), z. B. Gesichter-Sperre, damit
@@ -76,7 +77,5 @@ Nicht übertragen: Name, genaues Alter, Ort, Album, Quizergebnisse, Erlaubnis-Da
 - `AccessGate`: Gratis-Auswertungen **pro Tag** statt insgesamt (Messlatte B6.4); bis dahin zählt die App selbst und
   der Kern-Profilbereich zeigt die Tageszahl als „Gratis übrig“ an.
 - `CoreSettingsView`: Bereich „Abo“ ohne Kaufknopf, wenn die App die Bezahlseite selbst öffnet.
-- Sprachwechsel zur Laufzeit für Kern-Texte (bis dahin gibt die App dem Kern alle Texte über `AppConfig.texts` mit).
 - Zufällige Gerätekennung löschbar machen (öffentliche Funktion), damit „Alle Daten löschen“ sie mitnehmen kann.
-- Erinnerung vor Ende des Gratis-Tests öffentlich anbieten (die App plant sie bis dahin selbst).
 - `languageName` im Vermittler um Niederländisch und Polnisch ergänzen (kids.ts hat bis dahin eine eigene Liste).

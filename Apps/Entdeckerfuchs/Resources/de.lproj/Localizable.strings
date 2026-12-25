@@ -45,6 +45,9 @@
 "gate.placeholder" = "Ergebnis als Zahl";
 "gate.confirm" = "Weiter";
 "gate.wrong" = "Das war nicht richtig. Hier ist eine neue Aufgabe.";
+"gate.reason.name" = "Der eingetippte Name geht mit dem Foto noch einmal an die KI. Das gibt ein Erwachsener frei. Bitte keine Namen von Menschen.";
+"gate.voice" = "Hol bitte einen Erwachsenen dazu.";
+"gate.pause" = "Kurze Pause. In einer Minute gibt es eine neue Aufgabe.";
 "gate.reason.setup" = "Jetzt sind die Eltern dran: Ihr entscheidet, ob Fotos ausgewertet werden.";
 "gate.reason.parents" = "Hier stehen Wochenbericht, Einstellungen und das Abo.";
 "gate.reason.consent" = "Bevor der Fuchs ein Foto anschaut, muss ein Erwachsener Ja sagen.";
@@ -69,7 +72,7 @@
 "consent.photo.title" = "Das Foto geht an eine KI";
 "consent.photo" = "Jedes Foto wird verschlüsselt über unseren Vermittler (Cloudflare) an den KI-Dienst %@ geschickt, ohne Standortdaten. Dazu kommen Altersstufe, Lieblingsthemen, Sprache, Land und euer Hinweis, wenn ihr einen Namen berichtigt. Der Vermittler sieht außerdem eine zufällige Geräte-Kennung. Wir speichern das Foto nicht. Der KI-Dienst kann Anfragen kurz aufbewahren, um Missbrauch zu erkennen.";
 "consent.people.title" = "Bitte keine Menschen fotografieren";
-"consent.people" = "Das iPhone sucht vor dem Senden selbst nach Gesichtern und Menschen und hält solche Fotos zurück. Das klappt meistens, aber nicht immer.";
+"consent.people" = "Das iPhone sucht vor dem Senden selbst nach Gesichtern und Menschen und hält solche Fotos zurück. Das klappt meistens, aber nicht immer. Bitte auch keine Briefe, Ausweise oder Namensschilder.";
 "consent.ai.title" = "Der Fuchs kann sich irren";
 "consent.ai" = "Die Erklärungen schreibt eine KI. Verlasst euch bei Pilzen, Beeren, Pflanzen und Tieren nie auf sie.";
 "consent.price.title" = "Was es kostet";
@@ -126,7 +129,7 @@
 "result.wrong.placeholder" = "Richtiger Name";
 "result.wrong.reask" = "Fuchs nochmal fragen";
 "result.wrong.rename" = "Nur den Namen ändern";
-"result.wrong.note" = "Beim Fragen gehen Foto und Name noch einmal an die KI. Das kostet keine Entdeckung. Nur umbenannt klebt der Sticker ohne Erklärung im Album.";
+"result.wrong.note" = "Beim Fragen gehen Foto und Name noch einmal an die KI. Das kostet keine Entdeckung. Nur umbenannt klebt der Sticker ohne Erklärung im Album. Einen selbst getippten Namen schickt ein Erwachsener ab.";
 "result.wrong.noteNoReask" = "Der Fuchs hat dieses Foto schon zweimal neu angeschaut. Nur umbenannt klebt der Sticker ohne Erklärung im Album.";
 "result.save" = "Ins Album kleben";
 "result.saved" = "Klebt im Album!";
@@ -261,8 +264,8 @@
 "paywall.active" = "Das Familien-Abo ist aktiv.";
 "paywall.restore" = "Wiederherstellen";
 "paywall.terms" = "Bedingungen";
-"trial.title" = "Der Gratis-Test endet morgen";
-"trial.body" = "Danach kostet das Familien-Abo %@ pro %@. Kündigen geht in den iPhone-Einstellungen.";
+"trial.title" = "Der Gratis-Test endet bald";
+"trial.body" = "Für Eltern: Wer nicht weitermachen will, kündigt spätestens 24 Stunden vor dem Ende: iPhone-Einstellungen, euer Name, Abonnements.";
 "parents.week" = "Letzte 7 Tage";
 "parents.week.finds" = "Funde";
 "parents.week.pages" = "Themen";
@@ -308,7 +311,7 @@
 "parents.delete" = "Alle Daten löschen";
 "parents.delete.title" = "Alles löschen?";
 "parents.delete.confirm" = "Alles löschen";
-"parents.delete.message" = "Gelöscht werden alle Sticker und Erklärungen, Abzeichen, Quiz-Ergebnisse, wartende Fotos, gemerkte KI-Antworten, die Angaben zum Kind, die Erlaubnis und die Erinnerung. Ein Abo läuft weiter und wird bei Apple gekündigt.";
+"parents.delete.message" = "Gelöscht werden alle Sticker und Erklärungen, Abzeichen, Quiz-Ergebnisse, wartende Fotos, gemerkte KI-Antworten, die Angaben zum Kind, die Erlaubnis und die Erinnerung. Ein Abo läuft weiter und wird bei Apple gekündigt. Es bleiben: die Sprache, eine zufällige Geräte-Kennung und die Erinnerung vor dem Ende eines Gratis-Tests, damit ihr rechtzeitig kündigen könnt.";
 "parents.version" = "Entdeckerfuchs %@";
 "parents.demo" = "Test-Fassung ohne KI: Der Fuchs zeigt immer dasselbe Beispiel.";
 "parents.testAccess" = "Testzugang ist an.";

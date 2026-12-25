@@ -7,9 +7,14 @@ struct ParentGateView: View {
     let reason: String
     let onPass: () -> Void
     let onCancel: () -> Void
+    /// Bei der Einrichtung sitzen die Eltern schon da, sonst sagt der Fuchs Kindern, die nicht lesen, dass jetzt ein Erwachsener dran ist.
+    var speaks = true
 
     /// Nach so vielen falschen Antworten schließt sich die Sperre.
     static let maxTries = 3
+
+    @State private var reader = ReadAloud()
+    @State private var paused = ParentGatePause.isActive()
 
     @State private var task = ParentGateTask.random()
     @State private var input = ""
@@ -30,17 +35,21 @@ struct ParentGateView: View {
                         .font(.fox(.largeTitle, .heavy))
                         .accessibilityAddTraits(.isHeader)
                     Text(reason).font(.fox(.body)).foregroundStyle(Color.foxQuiet)
-                    Text(task.prompt).font(.fox(.title2, .bold)).padding(.top, 12)
-                    TextField(T("gate.placeholder"), text: $input)
-                        .keyboardType(.numberPad)
-                        .font(.fox(.title2, .bold))
-                        .padding(.horizontal, 16)
-                        .frame(minHeight: 56)
-                        .background(Color.foxPaper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.foxLine, lineWidth: 1.5))
-                        .focused($focused)
-                    if misses > 0 {
-                        Text(T("gate.wrong")).font(.fox(.subheadline, .semibold)).foregroundStyle(Color.foxAccentText)
+                    if paused {
+                        Text(T("gate.pause")).font(.fox(.title2, .bold)).padding(.top, 12)
+                    } else {
+                        Text(task.prompt).font(.fox(.title2, .bold)).padding(.top, 12)
+                        TextField(T("gate.placeholder"), text: $input)
+                            .keyboardType(.numberPad)
+                            .font(.fox(.title2, .bold))
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 56)
+                            .background(Color.foxPaper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.foxLine, lineWidth: 1.5))
+                            .focused($focused)
+                        if misses > 0 {
+                            Text(T("gate.wrong")).font(.fox(.subheadline, .semibold)).foregroundStyle(Color.foxAccentText)
+                        }
                     }
                 }
                 .foregroundStyle(Color.foxInk)
@@ -51,12 +60,25 @@ struct ParentGateView: View {
             .scrollBounceBehavior(.basedOnSize)
             Button(T("gate.confirm")) { check() }
                 .buttonStyle(FoxButtonStyle(height: 56))
-                .disabled(input.trimmingCharacters(in: .whitespaces).isEmpty)
+                .disabled(paused || input.trimmingCharacters(in: .whitespaces).isEmpty)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)
         }
         .foxBackground()
-        .onAppear { focused = true }
+        .onAppear {
+            focused = !paused
+            if speaks, FamilyProfile(answers: OnboardingStore.load()).autoRead {
+                reader.speak([.init(T("gate.title") + "."), .init(T("gate.voice"))])
+            }
+        }
+        .onDisappear { reader.stop() }
+        .task(id: paused) {
+            guard paused else { return }
+            while ParentGatePause.isActive(), !Task.isCancelled { try? await Task.sleep(nanoseconds: 500_000_000) }
+            guard !Task.isCancelled else { return }
+            paused = false
+            focused = true
+        }
     }
 
     private func check() {
@@ -69,8 +91,27 @@ struct ParentGateView: View {
         misses += 1
         input = ""
         task = ParentGateTask.random()
-        if misses >= Self.maxTries { onCancel() }
+        if misses >= Self.maxTries {
+            ParentGatePause.start()
+            onCancel()
+        }
     }
+}
+
+/// Nach drei falschen Antworten ist die Sperre eine Minute zu: Durchprobieren lohnt sich nicht.
+enum ParentGatePause {
+    static let seconds: TimeInterval = 60
+    private static let key = "kids.gatePauseStart"
+
+    static func start(now: Date = .now, defaults: UserDefaults = .standard) { defaults.set(now.timeIntervalSince1970, forKey: key) }
+
+    /// Eine verstellte Uhr sperrt niemanden länger aus.
+    static func isActive(now: Date = .now, defaults: UserDefaults = .standard) -> Bool {
+        let passed = now.timeIntervalSince1970 - defaults.double(forKey: key)
+        return passed >= 0 && passed < seconds
+    }
+
+    static func clear(defaults: UserDefaults = .standard) { defaults.removeObject(forKey: key) }
 }
 
 /// Aufgabe "Was ist dreizehn mal sieben?" mit Zahlwörtern, Antwort als Ziffern (für Grundschulkinder zu schwer).
@@ -86,7 +127,7 @@ struct ParentGateTask: Equatable {
     }
 
     static func random() -> ParentGateTask {
-        ParentGateTask(a: Int.random(in: 12...19), b: Int.random(in: 3...8))
+        ParentGateTask(a: Int.random(in: 12...19), b: Int.random(in: 6...8))
     }
 
     static func word(_ n: Int) -> String { T("num.\(n)") }
@@ -98,11 +139,13 @@ struct ParentGated<Content: View>: View {
     let reason: String
     let onCancel: () -> Void
     let content: () -> Content
+    private let speaks: Bool
     @State private var passed: Bool
     @Environment(\.scenePhase) private var scenePhase
 
-    init(reason: String, onCancel: @escaping () -> Void, passedAtStart: Bool = false, @ViewBuilder content: @escaping () -> Content) {
+    init(reason: String, onCancel: @escaping () -> Void, passedAtStart: Bool = false, speaks: Bool = true, @ViewBuilder content: @escaping () -> Content) {
         self.reason = reason
+        self.speaks = speaks
         self.onCancel = onCancel
         self.content = content
         // Für Bildschirmfotos ist die Sperre schon gelöst (nur in Test-Fassungen, siehe `ShotArgs`).
@@ -117,7 +160,7 @@ struct ParentGated<Content: View>: View {
             } else {
                 ParentGateView(reason: reason, onPass: {
                     withAnimation { passed = true }
-                }, onCancel: onCancel)
+                }, onCancel: onCancel, speaks: speaks)
             }
         }
         .onChange(of: scenePhase) { _, phase in

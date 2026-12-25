@@ -45,6 +45,9 @@
 "gate.placeholder" = "Answer as a number";
 "gate.confirm" = "Continue";
 "gate.wrong" = "That wasn't right. Here is a new one.";
+"gate.reason.name" = "The name you typed goes to the AI again together with the photo. A grown-up has to allow this. Please no names of people.";
+"gate.voice" = "Please fetch a grown-up.";
+"gate.pause" = "Short break. There will be a new sum in a minute.";
 "gate.reason.setup" = "Parents, your turn: you decide whether photos are analysed.";
 "gate.reason.parents" = "The weekly report, settings and subscription are in here.";
 "gate.reason.consent" = "Before the fox looks at a photo, a grown-up has to say yes.";
@@ -69,7 +72,7 @@
 "consent.photo.title" = "The photo goes to an AI";
 "consent.photo" = "Each photo is sent encrypted through our relay (Cloudflare) to the AI service %@, without location data. The age band, favourite topics, language, country and your hint when you correct a name are sent along. The relay also sees a random device ID. We don't store the photo. The AI service may keep requests briefly to detect abuse.";
 "consent.people.title" = "Please don't photograph people";
-"consent.people" = "Before sending, the iPhone itself looks for faces and people and holds such photos back. This works most of the time, but not always.";
+"consent.people" = "Before sending, the iPhone itself looks for faces and people and holds such photos back. This works most of the time, but not always. Please no letters, ID cards or name tags either.";
 "consent.ai.title" = "The fox can be wrong";
 "consent.ai" = "An AI writes the explanations. Never rely on it for mushrooms, berries, plants and animals.";
 "consent.price.title" = "What it costs";
@@ -126,7 +129,7 @@
 "result.wrong.placeholder" = "Correct name";
 "result.wrong.reask" = "Ask the fox again";
 "result.wrong.rename" = "Only change the name";
-"result.wrong.note" = "Asking sends the photo and name to the AI once more. It doesn't use up a discovery. If only renamed, the sticker goes into the album without an explanation.";
+"result.wrong.note" = "Asking sends the photo and name to the AI once more. It doesn't use up a discovery. If only renamed, the sticker goes into the album without an explanation. A name you typed yourself is sent by a grown-up.";
 "result.wrong.noteNoReask" = "The fox already looked at this photo twice more. If only renamed, the sticker goes into the album without an explanation.";
 "result.save" = "Stick into the album";
 "result.saved" = "It's in the album!";
@@ -261,8 +264,8 @@
 "paywall.active" = "The family subscription is active.";
 "paywall.restore" = "Restore";
 "paywall.terms" = "Terms";
-"trial.title" = "Your free trial ends tomorrow";
-"trial.body" = "After that, the family subscription costs %@ per %@. You can cancel in the iPhone settings.";
+"trial.title" = "Your free trial ends soon";
+"trial.body" = "For parents: if you don't want to continue, cancel at least 24 hours before the end: iPhone Settings, your name, Subscriptions.";
 "parents.week" = "Last 7 days";
 "parents.week.finds" = "Finds";
 "parents.week.pages" = "Topics";
@@ -308,7 +311,7 @@
 "parents.delete" = "Delete all data";
 "parents.delete.title" = "Delete everything?";
 "parents.delete.confirm" = "Delete everything";
-"parents.delete.message" = "This deletes all stickers and explanations, badges, quiz results, waiting photos, saved AI answers, your child's details, the permission and the reminder. A subscription keeps running and is cancelled with Apple.";
+"parents.delete.message" = "This deletes all stickers and explanations, badges, quiz results, waiting photos, saved AI answers, your child's details, the permission and the reminder. A subscription keeps running and is cancelled with Apple. What stays: the language, a random device ID and the reminder before a free trial ends, so you can cancel in time.";
 "parents.version" = "Entdeckerfuchs %@";
 "parents.demo" = "Test version without AI: the fox always shows the same example.";
 "parents.testAccess" = "Test access is on.";

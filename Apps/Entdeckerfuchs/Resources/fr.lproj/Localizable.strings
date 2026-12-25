@@ -45,6 +45,9 @@
 "gate.placeholder" = "Résultat en chiffres";
 "gate.confirm" = "Continuer";
 "gate.wrong" = "Ce n'est pas ça. Voici un autre calcul.";
+"gate.reason.name" = "Le nom saisi repart vers l'IA avec la photo. Un adulte doit l'autoriser. Pas de noms de personnes, s'il vous plaît.";
+"gate.voice" = "Va chercher un adulte, s'il te plaît.";
+"gate.pause" = "Petite pause. Un nouveau calcul arrive dans une minute.";
 "gate.reason.setup" = "Aux parents : vous décidez si les photos sont analysées.";
 "gate.reason.parents" = "Ici : bilan de la semaine, réglages et abonnement.";
 "gate.reason.consent" = "Avant que le renard regarde une photo, un adulte doit dire oui.";
@@ -69,7 +72,7 @@
 "consent.photo.title" = "La photo est envoyée à une IA";
 "consent.photo" = "Chaque photo est envoyée chiffrée, via notre relais (Cloudflare), au service d'IA %@, sans données de localisation. S'y ajoutent la tranche d'âge, les thèmes préférés, la langue, le pays et votre indication si vous corrigez un nom. Le relais voit aussi un identifiant d'appareil aléatoire. Nous ne conservons pas la photo. Le service d'IA peut garder brièvement les requêtes pour détecter les abus.";
 "consent.people.title" = "Merci de ne pas photographier de personnes";
-"consent.people" = "Avant l'envoi, l'iPhone cherche lui-même des visages et des personnes et bloque ces photos. Cela marche le plus souvent, mais pas toujours.";
+"consent.people" = "Avant l'envoi, l'iPhone cherche lui-même des visages et des personnes et bloque ces photos. Cela marche le plus souvent, mais pas toujours. Pas de lettres, de papiers d'identité ni d'étiquettes avec un nom non plus.";
 "consent.ai.title" = "Le renard peut se tromper";
 "consent.ai" = "Les explications sont écrites par une IA. Ne vous y fiez jamais pour les champignons, baies, plantes et animaux.";
 "consent.price.title" = "Combien ça coûte";
@@ -126,7 +129,7 @@
 "result.wrong.placeholder" = "Le bon nom";
 "result.wrong.reask" = "Redemander au renard";
 "result.wrong.rename" = "Changer seulement le nom";
-"result.wrong.note" = "Redemander renvoie la photo et le nom à l'IA. Cela ne coûte pas de découverte. Avec seulement un nouveau nom, l'autocollant va dans l'album sans explication.";
+"result.wrong.note" = "Redemander renvoie la photo et le nom à l'IA. Cela ne coûte pas de découverte. Avec seulement un nouveau nom, l'autocollant va dans l'album sans explication. Un nom saisi à la main est envoyé par un adulte.";
 "result.wrong.noteNoReask" = "Le renard a déjà revu cette photo deux fois. Avec un nouveau nom, l'autocollant va dans l'album sans explication.";
 "result.save" = "Coller dans l'album";
 "result.saved" = "C'est dans l'album !";
@@ -261,8 +264,8 @@
 "paywall.active" = "L'abonnement famille est actif.";
 "paywall.restore" = "Restaurer";
 "paywall.terms" = "Conditions";
-"trial.title" = "L'essai gratuit se termine demain";
-"trial.body" = "Ensuite, l'abonnement famille coûte %@ par %@. Résiliation dans les Réglages de l'iPhone.";
+"trial.title" = "L'essai gratuit se termine bientôt";
+"trial.body" = "Pour les parents : pour arrêter, résiliez au moins 24 heures avant la fin : Réglages de l'iPhone, votre nom, Abonnements.";
 "parents.week" = "7 derniers jours";
 "parents.week.finds" = "Trouvailles";
 "parents.week.pages" = "Thèmes";
@@ -308,7 +311,7 @@
 "parents.delete" = "Supprimer toutes les données";
 "parents.delete.title" = "Tout supprimer ?";
 "parents.delete.confirm" = "Tout supprimer";
-"parents.delete.message" = "Seront supprimés : autocollants et explications, badges, résultats du quiz, photos en attente, réponses de l'IA enregistrées, informations sur l'enfant, autorisation et rappel. Un abonnement continue et se résilie chez Apple.";
+"parents.delete.message" = "Seront supprimés : autocollants et explications, badges, résultats du quiz, photos en attente, réponses de l'IA enregistrées, informations sur l'enfant, autorisation et rappel. Un abonnement continue et se résilie chez Apple. Restent : la langue, un identifiant d'appareil aléatoire et le rappel avant la fin d'un essai gratuit, pour pouvoir résilier à temps.";
 "parents.version" = "Entdeckerfuchs %@";
 "parents.demo" = "Version de test sans IA : le renard montre toujours le même exemple.";
 "parents.testAccess" = "Accès de test activé.";

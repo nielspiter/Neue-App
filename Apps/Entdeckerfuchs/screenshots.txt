@@ -20,10 +20,17 @@
 7-eltern-unten -shotStage 2 -seedDemo YES -startTab parents -shotScrollTo bottom
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 a-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -entdeckerfuchs.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+5-verlauf -shotStage 2 -seedDemo YES -startTab album -albumMode timeline
 a-en-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -entdeckerfuchs.language en -AppleLanguages (en) -AppleLocale en_GB
 a-fr-album -shotStage 2 -seedDemo YES -startTab album -entdeckerfuchs.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 b-gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+b-gross-start -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+b-gross-album -shotStage 2 -seedDemo YES -startTab album -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 b-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+b-gross-elternsperre -shotStage 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 c-dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 c-dunkel-start -shotStage 2 -seedDemo YES
+c-dunkel-album -shotStage 2 -seedDemo YES -startTab album
+c-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+c-dunkel-quiz -shotStage 2 -seedDemo YES -startTab quiz -shotQuiz name

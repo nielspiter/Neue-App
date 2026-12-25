@@ -19,21 +19,37 @@ struct FindDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
-                head
-                if let analysis = find.analysis { details(analysis) }
-                if !isNew {
-                    Button(T("detail.delete")) { showDeleteGate = true }.buttonStyle(QuietButtonStyle())
+            VStack(spacing: 0) {
+                stage
+                VStack(alignment: .leading, spacing: 28) {
+                    head
+                    if let analysis = find.analysis { details(analysis) }
+                    if !isNew {
+                        Button(T("detail.delete")) { showDeleteGate = true }.buttonStyle(QuietButtonStyle())
+                    }
                 }
+                .padding(.horizontal, 24)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
+                .frame(maxWidth: .infinity)
+                .background(Color.foxPaper)
             }
-            .padding(24)
         }
         .scrollIndicators(.hidden)
+        .topBar(find.category.sky)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if isNew { newButtons }
         }
-        .foxBackground()
-        .toolbarBackground(Color.foxPaper, for: .navigationBar)
+        .background {
+            // Oben Himmel, falls die Seite über den Anfang hinaus gezogen wird, sonst Papier.
+            VStack(spacing: 0) {
+                find.category.sky.frame(height: 240)
+                Color.foxPaper
+            }
+            .ignoresSafeArea()
+        }
+        .toolbarBackground(find.category.sky, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .onAppear {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.55).delay(isNew ? 0.15 : 0)) { stuck = true }
         }
@@ -48,11 +64,17 @@ struct FindDetailView: View {
         }
     }
 
-    private var head: some View {
-        VStack(spacing: 10) {
-            FindSticker(find: find, size: 220)
+    /// Der Sticker in der Landschaft seines Themas.
+    private var stage: some View {
+        StickerStage(theme: find.category, height: isNew ? 290 : 270) {
+            FindSticker(find: find, size: 210)
                 .scaleEffect(stuck || !isNew ? 1 : 1.5)
                 .opacity(stuck || !isNew ? 1 : 0)
+        }
+    }
+
+    private var head: some View {
+        VStack(spacing: 6) {
             Text(find.name)
                 .font(.fox(.largeTitle, .heavy))
                 .foregroundStyle(Color.foxInk)
@@ -195,15 +217,10 @@ private struct DeleteFindView: View {
     let onCancel: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            MessageBody(title: T("detail.delete.title", name), message: T("detail.delete.body"))
-            VStack(spacing: 4) {
-                Button(T("detail.delete.confirm"), action: onDelete).buttonStyle(FoxButtonStyle())
-                Button(T("common.cancel"), action: onCancel).buttonStyle(QuietButtonStyle())
-            }
-            .padding(24)
-        }
-        .foxBackground()
+        MessagePage(title: T("detail.delete.title", name), message: T("detail.delete.body"), top: { EmptyView() }, extra: { EmptyView() }, buttons: {
+            Button(T("detail.delete.confirm"), action: onDelete).buttonStyle(FoxButtonStyle())
+            Button(T("common.cancel"), action: onCancel).buttonStyle(QuietButtonStyle(onScene: true))
+        })
     }
 }
 

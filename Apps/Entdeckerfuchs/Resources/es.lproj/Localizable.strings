@@ -45,6 +45,9 @@
 "gate.placeholder" = "Resultado en cifras";
 "gate.confirm" = "Continuar";
 "gate.wrong" = "No es correcto. Aquí va otra.";
+"gate.reason.name" = "El nombre escrito va otra vez a la IA junto con la foto. Un adulto tiene que permitirlo. Por favor, sin nombres de personas.";
+"gate.voice" = "Llama a un adulto, por favor.";
+"gate.pause" = "Una pausa corta. En un minuto habrá otro cálculo.";
 "gate.reason.setup" = "Turno de los padres: decidís si se analizan las fotos.";
 "gate.reason.parents" = "Aquí están el informe semanal, los ajustes y la suscripción.";
 "gate.reason.consent" = "Antes de que el zorro mire una foto, un adulto debe decir que sí.";
@@ -69,7 +72,7 @@
 "consent.photo.title" = "La foto se envía a una IA";
 "consent.photo" = "Cada foto se envía cifrada, a través de nuestro intermediario (Cloudflare), al servicio de IA %@, sin datos de ubicación. Se añaden la franja de edad, los temas favoritos, el idioma, el país y tu pista si corriges un nombre. El intermediario ve además un identificador aleatorio del dispositivo. No guardamos la foto. El servicio de IA puede conservar las solicitudes un tiempo breve para detectar abusos.";
 "consent.people.title" = "No fotografiéis a personas";
-"consent.people" = "Antes de enviar, el propio iPhone busca caras y personas y retiene esas fotos. Casi siempre funciona, pero no siempre.";
+"consent.people" = "Antes de enviar, el propio iPhone busca caras y personas y retiene esas fotos. Casi siempre funciona, pero no siempre. Tampoco cartas, documentos de identidad ni etiquetas con nombres.";
 "consent.ai.title" = "El zorro puede equivocarse";
 "consent.ai" = "Las explicaciones las escribe una IA. No os fiéis nunca de ella con setas, bayas, plantas y animales.";
 "consent.price.title" = "Cuánto cuesta";
@@ -126,7 +129,7 @@
 "result.wrong.placeholder" = "Nombre correcto";
 "result.wrong.reask" = "Preguntar otra vez al zorro";
 "result.wrong.rename" = "Cambiar solo el nombre";
-"result.wrong.note" = "Al preguntar, la foto y el nombre van otra vez a la IA. No gasta ningún descubrimiento. Si solo cambias el nombre, la pegatina va al álbum sin explicación.";
+"result.wrong.note" = "Al preguntar, la foto y el nombre van otra vez a la IA. No gasta ningún descubrimiento. Si solo cambias el nombre, la pegatina va al álbum sin explicación. Un nombre escrito a mano lo envía un adulto.";
 "result.wrong.noteNoReask" = "El zorro ya ha vuelto a mirar esta foto dos veces. Con otro nombre, la pegatina va al álbum sin explicación.";
 "result.save" = "Pegar en el álbum";
 "result.saved" = "¡Ya está en el álbum!";
@@ -261,8 +264,8 @@
 "paywall.active" = "La suscripción familiar está activa.";
 "paywall.restore" = "Restaurar";
 "paywall.terms" = "Condiciones";
-"trial.title" = "La prueba gratis termina mañana";
-"trial.body" = "Después, la suscripción familiar cuesta %@ por %@. Puedes cancelarla en los Ajustes del iPhone.";
+"trial.title" = "La prueba gratis termina pronto";
+"trial.body" = "Para padres: si no queréis seguir, cancelad al menos 24 horas antes del final: Ajustes del iPhone, vuestro nombre, Suscripciones.";
 "parents.week" = "Últimos 7 días";
 "parents.week.finds" = "Hallazgos";
 "parents.week.pages" = "Temas";
@@ -308,7 +311,7 @@
 "parents.delete" = "Borrar todos los datos";
 "parents.delete.title" = "¿Borrar todo?";
 "parents.delete.confirm" = "Borrar todo";
-"parents.delete.message" = "Se borran todas las pegatinas y explicaciones, insignias, resultados del quiz, fotos en espera, respuestas guardadas de la IA, los datos del niño, el permiso y el recordatorio. Una suscripción sigue activa y se cancela en Apple.";
+"parents.delete.message" = "Se borran todas las pegatinas y explicaciones, insignias, resultados del quiz, fotos en espera, respuestas guardadas de la IA, los datos del niño, el permiso y el recordatorio. Una suscripción sigue activa y se cancela en Apple. Se quedan: el idioma, un identificador aleatorio del dispositivo y el aviso antes de que acabe una prueba gratis, para poder cancelar a tiempo.";
 "parents.version" = "Entdeckerfuchs %@";
 "parents.demo" = "Versión de prueba sin IA: el zorro muestra siempre el mismo ejemplo.";
 "parents.testAccess" = "Acceso de prueba activado.";

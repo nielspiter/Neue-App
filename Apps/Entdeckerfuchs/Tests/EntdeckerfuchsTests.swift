@@ -586,4 +586,73 @@ final class EntdeckerfuchsTests: XCTestCase {
             XCTAssertFalse(text.contains("%@") || text.contains("€"), key)
         }
     }
+
+    // MARK: Schutz und Ehrlichkeit, Dezember 2026
+
+    func testGatePausesAfterTooManyWrongAnswers() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "kids-gate"))
+        defaults.removePersistentDomain(forName: "kids-gate")
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertFalse(ParentGatePause.isActive(now: now, defaults: defaults))
+        ParentGatePause.start(now: now, defaults: defaults)
+        XCTAssertTrue(ParentGatePause.isActive(now: now.addingTimeInterval(59), defaults: defaults))
+        XCTAssertFalse(ParentGatePause.isActive(now: now.addingTimeInterval(60), defaults: defaults))
+        XCTAssertFalse(ParentGatePause.isActive(now: now.addingTimeInterval(-3600), defaults: defaults), "Zurückgestellte Uhr sperrt nicht aus")
+        ParentGatePause.clear(defaults: defaults)
+        XCTAssertFalse(ParentGatePause.isActive(now: now, defaults: defaults))
+    }
+
+    func testGateTaskIsNeverSmall() {
+        for _ in 0..<50 { XCTAssertGreaterThanOrEqual(ParentGateTask.random().answer, 72) }
+    }
+
+    /// Freier Text eines Kindes verlässt das iPhone nur mit einem Erwachsenen; die Vermutung des Fuchses ist kein freier Text.
+    func testTypedNamesNeedAGrownUp() {
+        XCTAssertFalse(WrongNameSheet.needsGrownUp("Kartoffelkäfer", alternative: "ein Kartoffelkäfer"))
+        XCTAssertFalse(WrongNameSheet.needsGrownUp("kartoffelkäfer", alternative: "ein Kartoffelkäfer"))
+        XCTAssertTrue(WrongNameSheet.needsGrownUp("Mia Muster", alternative: "ein Kartoffelkäfer"))
+        XCTAssertTrue(WrongNameSheet.needsGrownUp("Käfer", alternative: ""))
+    }
+
+    /// Wiedergefunden bekommt ein Fund ein neues Datum; die Aufgabe von damals bleibt trotzdem geschafft.
+    @MainActor
+    func testFinishedTaskSurvivesFindingAgain() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "kids-missions"))
+        defaults.removePersistentDomain(forName: "kids-missions")
+        let now = Date()
+        let twoDaysAgo = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -2, to: now))
+        MissionLog.record(now: twoDaysAgo, defaults: defaults)
+        MissionLog.record(now: twoDaysAgo, defaults: defaults)
+        XCTAssertEqual(MissionLog.load(defaults: defaults).count, 1)
+        XCTAssertEqual(WeekReport.make(finds: [], quiz: [:], missions: MissionLog.load(defaults: defaults), now: now).missionsDone, 1)
+        MissionLog.record(now: try XCTUnwrap(Calendar.current.date(byAdding: .day, value: 45, to: now)), defaults: defaults)
+        XCTAssertEqual(MissionLog.load(defaults: defaults).count, 1, "Alte Tage verschwinden")
+        MissionLog.clear(defaults: defaults)
+        XCTAssertTrue(MissionLog.load(defaults: defaults).isEmpty)
+    }
+
+    func testCertaintyIsShownInPaws() {
+        XCTAssertEqual([Certainty.guess, .fairlySure, .sure].map(\.paws), [1, 2, 3])
+    }
+
+    /// Die Mitteilung vor dem Testende kommt früh genug zum Kündigen und nennt keinen Preis: Auch ein Kind kann sie sehen.
+    func testTrialReminderIsEarlyAndWithoutPrice() throws {
+        XCTAssertEqual(Reminders.trialReminderDay(trialDays: AppRecipe.subscriptions.trialDays), 5)
+        for (code, _) in AppLang.options {
+            let texts = try table(code)
+            let text = (texts["trial.title"] ?? "") + (texts["trial.body"] ?? "")
+            XCTAssertTrue(text.contains("24"), code)
+            XCTAssertFalse(text.contains("%") || text.contains("€"), code)
+        }
+    }
+
+    /// Auch der Kern (und damit die Sprache der KI-Antworten) folgt sofort der Wahl in der App.
+    @MainActor
+    func testCoreFollowsTheChosenLanguage() {
+        defer { CoreText.apply(language: AppLang.effective) }
+        CoreText.apply(language: "pl")
+        XCTAssertEqual(AppLang.answerLanguage, "pl")
+        CoreText.apply(language: "fr")
+        XCTAssertEqual(AppLang.answerLanguage, "fr")
+    }
 }

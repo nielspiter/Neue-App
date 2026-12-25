@@ -45,6 +45,9 @@
 "gate.placeholder" = "Antwoord als getal";
 "gate.confirm" = "Verder";
 "gate.wrong" = "Dat klopt niet. Hier is een nieuwe som.";
+"gate.reason.name" = "De getypte naam gaat met de foto nog eens naar de AI. Een volwassene moet dat goedvinden. Geen namen van mensen, alsjeblieft.";
+"gate.voice" = "Haal er een volwassene bij.";
+"gate.pause" = "Even pauze. Over een minuut komt er een nieuwe som.";
 "gate.reason.setup" = "Nu de ouders: jullie beslissen of foto's worden bekeken door AI.";
 "gate.reason.parents" = "Hier staan het weekoverzicht, de instellingen en het abonnement.";
 "gate.reason.consent" = "Voordat de vos een foto bekijkt, moet een volwassene ja zeggen.";
@@ -69,7 +72,7 @@
 "consent.photo.title" = "De foto gaat naar een AI";
 "consent.photo" = "Elke foto gaat versleuteld via onze tussendienst (Cloudflare) naar de AI-dienst %@, zonder locatiegegevens. Leeftijdsgroep, lievelingsthema's, taal, land en jullie hint bij een verbeterde naam gaan mee. De tussendienst ziet ook een willekeurige toestelcode. Wij bewaren de foto niet. De AI-dienst kan verzoeken kort bewaren om misbruik te herkennen.";
 "consent.people.title" = "Fotografeer geen mensen";
-"consent.people" = "Voor het versturen zoekt de iPhone zelf naar gezichten en mensen en houdt zulke foto's tegen. Dat lukt meestal, maar niet altijd.";
+"consent.people" = "Voor het versturen zoekt de iPhone zelf naar gezichten en mensen en houdt zulke foto's tegen. Dat lukt meestal, maar niet altijd. Fotografeer ook geen brieven, identiteitskaarten of naamlabels.";
 "consent.ai.title" = "De vos kan zich vergissen";
 "consent.ai" = "De uitleg komt van een AI. Vertrouw er nooit op bij paddenstoelen, bessen, planten en dieren.";
 "consent.price.title" = "Wat het kost";
@@ -126,7 +129,7 @@
 "result.wrong.placeholder" = "Juiste naam";
 "result.wrong.reask" = "Vraag de vos opnieuw";
 "result.wrong.rename" = "Alleen de naam wijzigen";
-"result.wrong.note" = "Bij vragen gaan foto en naam nog eens naar de AI. Dat kost geen ontdekking. Alleen hernoemd komt de sticker zonder uitleg in het album.";
+"result.wrong.note" = "Bij vragen gaan foto en naam nog eens naar de AI. Dat kost geen ontdekking. Alleen hernoemd komt de sticker zonder uitleg in het album. Een zelf getypte naam verstuurt een volwassene.";
 "result.wrong.noteNoReask" = "De vos heeft deze foto al twee keer opnieuw bekeken. Alleen hernoemd komt de sticker zonder uitleg in het album.";
 "result.save" = "In het album plakken";
 "result.saved" = "Zit in het album!";
@@ -261,8 +264,8 @@
 "paywall.active" = "Het gezinsabonnement is actief.";
 "paywall.restore" = "Herstellen";
 "paywall.terms" = "Voorwaarden";
-"trial.title" = "De gratis proef eindigt morgen";
-"trial.body" = "Daarna kost het gezinsabonnement %@ per %@. Opzeggen kan in de iPhone-instellingen.";
+"trial.title" = "De gratis proef eindigt bijna";
+"trial.body" = "Voor ouders: wil je stoppen, zeg dan minstens 24 uur voor het einde op: iPhone-instellingen, je naam, Abonnementen.";
 "parents.week" = "Laatste 7 dagen";
 "parents.week.finds" = "Vondsten";
 "parents.week.pages" = "Thema's";
@@ -308,7 +311,7 @@
 "parents.delete" = "Alle gegevens wissen";
 "parents.delete.title" = "Alles wissen?";
 "parents.delete.confirm" = "Alles wissen";
-"parents.delete.message" = "Gewist worden alle stickers en uitleg, badges, quizresultaten, wachtende foto's, bewaarde AI-antwoorden, de gegevens van je kind, de toestemming en de herinnering. Een abonnement loopt door en zeg je op bij Apple.";
+"parents.delete.message" = "Gewist worden alle stickers en uitleg, badges, quizresultaten, wachtende foto's, bewaarde AI-antwoorden, de gegevens van je kind, de toestemming en de herinnering. Een abonnement loopt door en zeg je op bij Apple. Wat blijft: de taal, een willekeurige apparaatcode en de herinnering voor het einde van een gratis proef, zodat je op tijd kunt opzeggen.";
 "parents.version" = "Entdeckerfuchs %@";
 "parents.demo" = "Testversie zonder AI: de vos toont altijd hetzelfde voorbeeld.";
 "parents.testAccess" = "Testtoegang staat aan.";
