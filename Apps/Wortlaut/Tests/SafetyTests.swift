@@ -463,11 +463,16 @@ final class LanguageAndPlusTests: XCTestCase {
         }
     }
 
-    /// Der Tag der Abbuchung steht auf der Seite einmal, im Zeitstrahl; die Zeile unter dem Knopf nennt Betrag und Zeitraum.
+    /// Die Zeile unter dem Knopf nennt in jeder Sprache Betrag, Zeitraum und den vollen Tag der ersten Abbuchung mit Jahr.
     func testLineBelowTheButtonNamesTheWholePrice() {
         for code in AppLanguageChoice.codes {
             UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
-            let yearly = PlusPlan.dueBelowLine(isYearly: true, price: "29,99", trialDays: 7)
+            // Vom 22. Dezember fünf Tage weiter, dann zwölf: über den Jahreswechsel.
+            let today = Date(timeIntervalSince1970: 1_797_940_800)
+            let yearly = PlusPlan.dueBelowLine(isYearly: true, price: "29,99", trialDays: 5, today: today)
+            XCTAssertTrue(yearly.contains("27") && yearly.contains("2026"), "\(code): \(yearly)")
+            XCTAssertTrue(PlusPlan.dueBelowLine(isYearly: true, price: "29,99", trialDays: 12, today: today).contains("2027"), code)
+            XCTAssertFalse(yearly.contains("%") || yearly.contains("plus."), "\(code): \(yearly)")
             XCTAssertTrue(yearly.contains(T("plus.perYear", "29,99")), "\(code): \(yearly)")
             XCTAssertTrue(PlusPlan.dueBelowLine(isYearly: false, price: "4,99", trialDays: 7).contains(T("plus.perMonth", "4,99")), code)
             XCTAssertEqual(PlusPlan.dueBelowLine(isYearly: false, price: "4,99", trialDays: 0),

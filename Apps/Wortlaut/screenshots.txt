@@ -20,6 +20,8 @@ ordner -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab folders
 unterbrochen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState call
 abschrift-anfang -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES
 06-wer-spricht -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker
+wer-spricht-wechsel -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -shotTurns YES
+wer-spricht-griffe -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -shotGrips YES
 luecke -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoBreak YES -shotTime 298
 suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -shotSearch Tabletten
 profil -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me

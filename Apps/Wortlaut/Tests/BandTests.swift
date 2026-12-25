@@ -217,6 +217,54 @@ final class BandTests: XCTestCase {
         }
     }
 
+    /// Die Linien der Griffe stehen in den Lücken: Kein Nachbar ist angeschnitten, auch nicht bei kurzen Absätzen.
+    func testGripLinesNeverCutANeighbour() {
+        let talk = band([(0, 40, .unknown), (40, 48, .unknown), (48, 90, .unknown), (90, 300, .unknown)], duration: 300)
+        let layout = BandLayout(talk)
+        let pieces = layout.pieces(of: talk)
+        let edges = BandGrips.edges(of: 40...48, in: layout, width: 353)
+        XCTAssertGreaterThanOrEqual(edges.lowerBound, 353 * CGFloat(pieces[0].to) - 1.8, "Das Stück davor endet 1,8 vor seinem Ende")
+        XCTAssertLessThan(edges.upperBound, 353 * CGFloat(pieces[2].from))
+        XCTAssertGreaterThan(edges.upperBound, edges.lowerBound)
+    }
+
+    /// „Unterbrochen 8:14“ steht über der Lücke und weicht Fähnchen aus; ohne Platz steht nichts da.
+    func testCutLabelFindsRoomOrStaysAway() throws {
+        XCTAssertEqual(try XCTUnwrap(CutLabels.place(at: 200, width: 100, total: 353, taken: [])), 150)
+        XCTAssertEqual(try XCTUnwrap(CutLabels.place(at: 10, width: 100, total: 353, taken: [])), 0, "Nie über den Rand hinaus")
+        let beside = try XCTUnwrap(CutLabels.place(at: 200, width: 100, total: 353, taken: [240...259]))
+        XCTAssertLessThan(beside + 100, 240)
+        XCTAssertNil(CutLabels.place(at: 200, width: 100, total: 353, taken: [150...250]))
+        let cut = Band(spans: [Band.Span(start: 0, end: 100, voice: .first)], marks: [], duration: 100, holes: [Band.Hole(start: 50, end: 50)])
+        XCTAssertEqual(try XCTUnwrap(CutLabels.middle(of: 50, in: BandLayout(cut))), 0.5, accuracy: 0.03)
+        XCTAssertNil(CutLabels.middle(of: 50, in: BandLayout(band([(0, 100, .first)], duration: 100))))
+    }
+
+    func testCutLabelTellsKindAndTime() throws {
+        let start = Date(timeIntervalSince1970: 1_797_940_800)
+        let pause = Gap(kind: .pause, start: 60, missing: 120), call = Gap(kind: .interruption, start: 120, missing: 30)
+        let gaps = [pause, call]
+        XCTAssertEqual(GapText.label(pause, among: gaps, startedAt: start), T("gap.label.pause", DayText.time(start.addingTimeInterval(60))))
+        XCTAssertEqual(GapText.label(call, among: gaps, startedAt: start), T("gap.label", DayText.time(start.addingTimeInterval(240))),
+                       "Die Pause davor zählt mit")
+        XCTAssertNil(GapText.label(Gap(kind: .text, start: 5, end: 9), among: gaps, startedAt: start))
+    }
+
+    /// „Markiert“: jede Stelle mit dem Satz davor und danach; nebeneinander liegende bilden eine Stelle.
+    func testMarkedPassagesKeepTheirNeighbours() {
+        let segments = (0..<12).map { Segment(start: Double($0), end: Double($0 + 1), text: "\($0)", marked: [0, 5, 6, 11].contains($0)) }
+        XCTAssertEqual(MarkedPassage.list(segments).map { $0.segments.map(\.text) }, [["0", "1"], ["4", "5", "6", "7"], ["10", "11"]])
+        XCTAssertTrue(MarkedPassage.list([]).isEmpty)
+        XCTAssertTrue(MarkedPassage.list(segments.map { var plain = $0; plain.marked = false; return plain }).isEmpty)
+    }
+
+    /// Der Faden im Profil beginnt unter der Mitte des gewählten Balkens.
+    func testThreadStartsUnderItsBar() {
+        XCTAssertEqual(TalkBars.middle(of: 5, count: 6, in: 353), 353 - (353 - 40) / 12, accuracy: 0.01)
+        XCTAssertLessThan(TalkBars.middle(of: 7, count: 8, in: 353), 353)
+        XCTAssertEqual(TalkBars.middle(of: 0, count: 1, in: 353), TalkBars.middle(of: 0, count: 6, in: 353), "Wenige Balken werden nicht breiter")
+    }
+
     /// Das Bild im Profil: Redezeit der anderen, die eigene und die ohne Namen.
     func testTalkShareAddsUpTheTimes() {
         let share = TalkShare(band([(0, 5, .first), (5, 9, .me), (9, 12, .third), (12, 14, .unknown)], duration: 14))

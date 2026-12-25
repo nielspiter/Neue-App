@@ -20,17 +20,21 @@ Ton und Text werden von der App nie übertragen.
 - Der Faden (`SoundThread`): Vom Ring im Streifen läuft eine Linie zu genau dem Satz, der dort gesagt wurde. Auf der Startseite zur
   markierten Stelle, in der Abschrift zum laufenden Absatz
   (er steht größer, die anderen bleiben dunkel), in der Zusammenfassung bis ins Kästchen der nächsten Aufgabe. Ohne eindeutige
-  Stelle kein Ring und kein Faden.
-- Bezahlseite in zwei Fassungen: Kann das iPhone zusammenfassen, zeigt sie eine Aufgabe und nennt die Voraussetzung (Apple
+  Stelle kein Ring und kein Faden. Im Profil führt er vom gewählten Balken zum Namen des Gesprächs.
+- Bezahlseite in zwei Fassungen: Kann das iPhone zusammenfassen, zeigt sie die Aufgaben einer Zusammenfassung und nennt die Voraussetzung (Apple
   Intelligence, ab iOS 26); sonst wirbt sie nicht damit und sagt es vor dem Kauf.
-- Der Tag der Abbuchung steht einmal, im Zeitstrahl (`ChargeLine`) über den Preisen; unter dem Kaufknopf steht der Betrag
-  (`PlusPlan.dueBelowLine`). Bei großer Schrift und für VoiceOver nennt die Zeile am Knopf beides.
-- Abschrift, Markiert und Zusammenfassung haben denselben Kopf (Titel, Reiter, Legende, Streifen) und denselben Abspieler.
-- Listen ohne Legende zeigen nur zwei Farben: alle anderen und „Ich“ (`Band.meAndOthers`). Profil: `TalkBars`, je Gespräch ein Balken.
+- Der Zeitstrahl (`ChargeLine`) über den Preisen zeigt Tage und Betrag; unter dem Kaufknopf stehen Betrag und voller Tag der ersten
+  Abbuchung mit Jahr (`PlusPlan.dueBelowLine`).
+- Abschrift, Markiert und Zusammenfassung haben denselben Kopf und denselben Abspieler: Titel zwischen den oberen Knöpfen, Reiter,
+  Streifen. Keine Legende: Der Name steht an jedem Absatz. Lücken ohne Ton tragen im Streifen Grund und Uhrzeit (`CutLabels`).
+- „Markiert“ zeigt jede Stelle groß, dazu leise den Satz davor und danach (`MarkedPassage`); im Streifen bleiben nur die Stellen gefärbt.
+- Listen ohne Legende zeigen nur zwei Farben: alle anderen und „Ich“ (`Band.meAndOthers`). Profil: `TalkBars`, je Gespräch ein Balken
+  mit Tag (die letzten acht), antippbar.
 - Größte Schrift: Startseite, Abschrift, Zusammenfassung und Bezahlseite wachsen bis zur letzten Stufe mit; `FitText` macht einen
   Text nur so viel kleiner, dass sein längstes Wort in eine Zeile passt. Die übrigen Seiten sind weiter begrenzt.
 - „Wer spricht?“: „Weiß ich nicht“ lässt einen Absatz offen und geht weiter, das Kreuz schließt das Blatt; Vergebenes ist gesichert.
-  Zurück ist der Pfeil oben. Mehrere Absätze benennt, wer die zwei Griffe im Streifen (`BandGrips`) zieht.
+  Zurück ist der Pfeil oben. Mehrere Absätze benennt, wer in den Streifen tippt und die zwei Griffe
+  (`BandGrips`) zieht. „Ab hier abwechselnd“ erscheint erst nach zwei von Hand benannten Absätzen, mit der Reihenfolge darunter.
 - Technik: `AVAudioEngine` → m4a (mono, 44,1 kHz, 64 kbit/s, bleibt bei Kopfhörer-Wechsel gleich); Abschrift nur auf dem Gerät:
   ab iOS 26 `SpeechAnalyzer`, wenn das Sprachpaket geladen ist, sonst `SFSpeechRecognizer` mit
   `requiresOnDeviceRecognition = true`. Zusammenfassung über `FoundationModels` (iOS 26), Abschnitt für Abschnitt.
@@ -50,7 +54,7 @@ Ton und Text werden von der App nie übertragen.
 - Bildschirmfotos: `screenshots.txt`, 01 bis 14 heißen wie die Bilder des Entwurfs „neun“. Beispiele: `-seedDemo YES` (ersetzt immer alles
   Frühere), leer: `-seedEmpty YES`, fester Tag: `-shotDay 2026-12-17`; dazu `-startTab`, `-openFirst`, `-openNumber`, `-shotTime`,
   `-shotTab`, `-shotSheet`, `-shotRecord`, `-shotConsent`, `-shotEnd`,
-  `-shotMiddle`, `-shotPlan monthly` (Bezahlseite), `-shotScrolled`, `-shotAI` (Bezahlseite mit Zusammenfassung), `-demoBreak` (Unterbrechung ohne Ton).
+  `-shotMiddle`, `-shotPlan monthly` (Bezahlseite), `-shotScrolled`, `-shotAI` (Bezahlseite mit Zusammenfassung), `-shotGrips`, `-shotTurns` („Wer spricht?“), `-demoBreak` (Unterbrechung ohne Ton).
 
 ## Offen
 - Live-Aktivität (Pause/Stopp auf dem Sperrbildschirm), Widget, Kurzbefehl für den Action-Button (eigenes Ziel).

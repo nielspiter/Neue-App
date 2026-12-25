@@ -341,7 +341,6 @@
 
 /* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
 "plus.choose" = "Elegir precio";
-"plus.line.charge" = "Cargo";
 "plus.line.firstCharge" = "primer cargo %@";
 "plus.due.trial" = "Hoy gratis, desde el %1$@ %2$@";
 "plus.due.trial.short" = "desde el %1$@\n%2$@";
@@ -353,9 +352,14 @@
 "plus.renews.monthly" = "Se renueva cada mes. Puede cancelar con Apple hasta 24 horas antes del próximo cargo.";
 "speaker.listen" = "Escuchar";
 "speaker.later" = "Seguir luego";
-"plus.f.ai" = "Resúmenes con Apple Intelligence";
 "plus.f.talks" = "Conversaciones sin límite, no %d por semana";
 "plus.f.more" = "Más de %d carpetas, PDF y subtítulos";
-"plus.due.after" = "Después, %@";
 "me.bars.others" = "Los demás";
-"me.bars.each" = "una barra por conversación";
+
+/* Dritte Runde (25.12.2026): Lücke mit Uhrzeit, Griffe erst nach Tipp, voller Tag am Knopf */
+"plus.f.ai" = "Resúmenes con Apple Intelligence, desde iOS 26";
+"plus.due.from" = "Desde el %1$@: %2$@";
+"gap.label" = "Interrumpido %@";
+"gap.label.pause" = "Pausa %@";
+"speaker.alternate.how" = "Hasta el final: %@";
+"speaker.grips" = "Arrastre los tiradores y toque un nombre para todos.";

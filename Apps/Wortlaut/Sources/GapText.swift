@@ -31,10 +31,21 @@ enum GapText {
     /// Echte Uhrzeiten einer Stelle ohne Ton: „8:22 bis 8:24 Uhr.“. Die Zeiten in der Abschrift zählen nur aufgenommenen Ton,
     /// deshalb kommen frühere Unterbrechungen dazu.
     static func clock(_ gap: Gap, among gaps: [Gap], startedAt: Date) -> String? {
+        guard let from = beginning(gap, among: gaps, startedAt: startedAt) else { return nil }
+        return T("gap.clock", DayText.time(from), DayText.time(from.addingTimeInterval(gap.missing)))
+    }
+
+    /// Kurz über der Lücke im Streifen: „Unterbrochen 8:14“ oder „Pause 8:14“.
+    static func label(_ gap: Gap, among gaps: [Gap], startedAt: Date) -> String? {
+        guard let from = beginning(gap, among: gaps, startedAt: startedAt) else { return nil }
+        let time = DayText.time(from)
+        return gap.kind == .pause ? T("gap.label.pause", time) : T("gap.label", time)
+    }
+
+    private static func beginning(_ gap: Gap, among gaps: [Gap], startedAt: Date) -> Date? {
         guard hasNoAudio(gap) else { return nil }
         let earlier = gaps.filter { $0.id != gap.id && hasNoAudio($0) && $0.start <= gap.start }.reduce(0) { $0 + $1.missing }
-        let from = startedAt.addingTimeInterval(gap.start + earlier)
-        return T("gap.clock", DayText.time(from), DayText.time(from.addingTimeInterval(gap.missing)))
+        return startedAt.addingTimeInterval(gap.start + earlier)
     }
 
     /// Hier fehlt der Ton selbst, und die Länge ist bekannt.

@@ -57,21 +57,24 @@ struct WelcomeView: View {
     // MARK: 1 – Was die App tut
 
     /// Der Anfang eines Beispielgesprächs. Der Ring sitzt im ersten Stück, der Faden führt zu dem Satz, der dort gesagt wurde.
-    /// Dass die Namen nicht von selbst kommen, steht am Fuß.
+    /// Wer oben und wer unten steht, sagt die Zeile direkt über dem Streifen; dass die Namen nicht von selbst kommen, der Fuß.
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Zwei kurze Sätze, je einer am Zeilenanfang.
             PageTitle(text: T("q.welcome.title").replacingOccurrences(of: ". ", with: ".\n")).padding(.top, 8)
             if let opening = DemoData.openingLine {
+                Text(T("home.sample")).font(.subheadline).foregroundStyle(P.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .quietText()
+                    .padding(.top, 34)
                 SoundThread(band: ConversationBand.sample, ring: 6, lane: 30, showsFlags: false, depth: 24) {
                     VStack(alignment: .leading, spacing: 6) {
                         ThreadCaption(name: Speaker.display(opening.speaker))
                         ThreadSentence(text: opening.text, size: 30)
                     }
                 }
-                .padding(.top, 60)
+                .padding(.top, 14)
                 .accessibilityElement(children: .combine)
-                .accessibilityHint(T("home.sample"))
             }
             answer.padding(.top, 28)
         }

@@ -116,7 +116,7 @@ Gesamtbild) zwei Entwürfe aus Satz A (dieser Chat) und zwei aus Satz B (unabhä
 nach der Wahl des Inhabers.**
 
 Fassung „neun“ (25.12.2026): eine Reihe je Stimme, der Faden endet im Kästchen der nächsten Aufgabe, Rot nur für die laufende
-Aufnahme, Betrag und Tag am Kaufknopf, größte Schriftstufe auf Start, Abschrift, Zusammenfassung und Bezahlseite.
+Aufnahme, Betrag und voller Tag am Kaufknopf, größte Schriftstufe auf Start, Abschrift, Zusammenfassung und Bezahlseite.
 
 ## Quellen (gelesen 13.12.2026, Stand der Seiten meist unbekannt)
 apps.apple.com/app/id1276437113 und /de/app/id1276437113 (Suchauszüge) · help.otter.ai/hc/en-us/articles/360048269733 ·

@@ -89,6 +89,11 @@ struct PlusPlan: Identifiable {
         date.formatted(Date.FormatStyle(locale: AppLanguageChoice.locale).day().month(.wide)).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
+    /// „24. Dezember 2026“, nie umbrochen.
+    private static func fullDay(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(locale: AppLanguageChoice.locale).day().month(.wide).year()).replacingOccurrences(of: " ", with: "\u{00A0}")
+    }
+
     /// Die Pflichtzeile am Kaufknopf: wann wie viel abgebucht wird. Ganz in der Sprache der App.
     static func due(isYearly: Bool, price: String, trialDays: Int, today: Date = AppClock.now) -> String {
         guard trialDays > 0 else { return T(isYearly ? "plus.due.yearly" : "plus.due.monthly", price) }
@@ -103,11 +108,10 @@ struct PlusPlan: Identifiable {
         return T("plus.due.trial.short", longDay(chargeDay(after: trialDays, from: today)), amount)
     }
 
-    /// Die Zeile unter dem Knopf, wenn der Zeitstrahl darüber den Tag schon nennt: „Danach 29,99 € pro Jahr“. Ohne Gratis-Tage die
-    /// ganze Pflichtzeile.
-    static func dueBelowLine(isYearly: Bool, price: String, trialDays: Int) -> String {
+    /// Die Zeile unter dem Knopf: „Ab 24. Dezember 2026: 29,99 € pro Jahr“. Ohne Gratis-Tage die ganze Pflichtzeile.
+    static func dueBelowLine(isYearly: Bool, price: String, trialDays: Int, today: Date = AppClock.now) -> String {
         guard trialDays > 0 else { return due(isYearly: isYearly, price: price, trialDays: 0) }
-        return T("plus.due.after", T(isYearly ? "plus.perYear" : "plus.perMonth", price))
+        return T("plus.due.from", fullDay(chargeDay(after: trialDays, from: today)), T(isYearly ? "plus.perYear" : "plus.perMonth", price))
     }
 
     /// Verlängerung und Kündigung, das Kleingedruckte darunter.
@@ -120,11 +124,11 @@ struct PlusPlan: Identifiable {
 /// Bezahlseite von Fonotinta. Eigene Seite statt der des Kerns: Deren Texte und Datumsangaben folgen immer dem iPhone,
 /// hier gilt die in der App gewählte Sprache. Käufe laufen weiter über `core.purchases`.
 ///
-/// Zwei Fassungen: Kann dieses iPhone zusammenfassen, führt der Faden im Beispiel zu einer Aufgabe; die Voraussetzung steht
-/// gleich darunter. Kann es das nicht, wirbt die Seite nicht damit und sagt es vor dem Kauf.
+/// Zwei Fassungen: Kann dieses iPhone zusammenfassen, zeigt die Seite ein Stück einer Zusammenfassung, der Faden führt zur ersten
+/// Aufgabe; die Voraussetzung steht gleich darunter. Kann es das nicht, wirbt die Seite nicht damit und sagt es vor dem Kauf.
 ///
 /// Es gelten dieselben Regeln wie im Kern: Groß steht nur der Betrag, den Apple abbucht. Das Jahr ist vorausgewählt.
-/// Am Knopf steht immer der Betrag; den Tag nennt der Zeitstrahl direkt darüber, bei großer Schrift die Zeile am Knopf selbst. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
+/// Am Knopf stehen immer Betrag und voller Tag der ersten Abbuchung, der Zeitstrahl zeigt beides im Verlauf. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
 struct PlusView: View {
     let onClose: () -> Void
     @Environment(CoreServices.self) private var core
@@ -201,8 +205,8 @@ struct PlusView: View {
     /// `isTight`: Das Beispiel steht enger, damit es neben dem Zeitstrahl Platz behält.
     private func page(showsSample: Bool, isTight: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if showsSample { example(size: isTight ? 20 : 25).padding(.top, isTight ? 12 : 24) }
-            benefits(spacing: isTight ? 5 : 9).padding(.top, isTight ? 12 : 24)
+            if showsSample { example(size: isTight ? 20 : 22).padding(.top, isTight ? 10 : 20) }
+            included.padding(.top, isTight ? 12 : 20)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, AppRecipe.margin)
@@ -215,8 +219,10 @@ struct PlusView: View {
             // Die Überschrift bricht hier selbst um.
             FitText(text: titleText.replacingOccurrences(of: "\n", with: " "), size: 34, weight: .semibold, style: .largeTitle).foregroundStyle(P.ink)
                 .accessibilityAddTraits(.isHeader)
-            benefits(spacing: 26).padding(.top, 26)
-            example(size: 25).padding(.top, 40)
+            if canSummarize { needs.padding(.top, 16) }
+            example(size: 25).padding(.top, 32)
+            extras.padding(.top, 28)
+            if !canSummarize { needs.padding(.top, 20) }
             FitText(text: T("plus.choose"), size: 34, weight: .semibold, style: .largeTitle).foregroundStyle(P.ink)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 48).padding(.bottom, 14)
@@ -245,64 +251,74 @@ struct PlusView: View {
         .accessibilityIdentifier("plus.close")
     }
 
-    /// Vom Streifen zum Ergebnis: eine Aufgabe aus der Zusammenfassung oder, wo es die nicht gibt, ein markierter Satz.
+    /// Vom Streifen zum Ergebnis: die Aufgaben aus der Zusammenfassung des Beispiels, dieselben wie in der App, oder, wo es die nicht gibt, ein markierter Satz.
     @ViewBuilder
     private func example(size: CGFloat) -> some View {
         let band = Band.make(segments: sample, duration: DemoData.appointmentLength)
-        if canSummarize {
-            if let task = SummaryLine.parse(T("demo.1.summary")).first(where: { !$0.isBullet })?.text {
-                SoundThread(band: band, ring: SummaryLine.time(of: task, in: sample).map { band.middle(at: $0) }, showsFlags: false) {
-                    TaskAtThread(text: task, size: size) { TaskBox().accessibilityHidden(true) } detail: { sampleNote }
+        VStack(alignment: .leading, spacing: 12) {
+            sampleNote
+            if canSummarize {
+                let tasks = SummaryLine.parse(T("demo.1.summary")).filter { !$0.isBullet }.map(\.text)
+                if let task = tasks.first {
+                    SoundThread(band: band, ring: SummaryLine.time(of: task, in: sample).map { band.middle(at: $0) }, showsFlags: false, depth: 14) {
+                        VStack(alignment: .leading, spacing: 10) {
+                            TaskAtThread(text: task, size: size) { TaskBox().accessibilityHidden(true) } detail: { EmptyView() }
+                            if tasks.count > 1, !typeSize.isAccessibilitySize { secondTask(tasks[1]) }
+                        }
+                    }
                 }
-                .accessibilityElement(children: .combine)
-            }
-        } else if let highlight = Highlight.make(from: sample) {
-            SoundThread(band: band, ring: highlight.time, showsFlags: false) {
-                VStack(alignment: .leading, spacing: 4) {
-                    ThreadCaption(name: highlight.speaker.map { Speaker.display($0) } ?? "")
-                    ThreadSentence(text: highlight.text, size: min(size, 22))
-                    sampleNote
+            } else if let highlight = Highlight.make(from: sample) {
+                SoundThread(band: band, ring: highlight.time, showsFlags: false) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ThreadCaption(name: highlight.speaker.map { Speaker.display($0) } ?? "")
+                        ThreadSentence(text: highlight.text, size: size)
+                    }
                 }
             }
-            .accessibilityElement(children: .combine)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func secondTask(_ text: String) -> some View {
+        HStack(spacing: 14) {
+            TaskBox().accessibilityHidden(true)
+            Text(text).font(.body).foregroundStyle(P.ink).fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private var sampleNote: some View {
-        FitText(text: T("plus.sample"), style: .subheadline, isStyleSize: true, inset: ThreadPath.indent).foregroundStyle(P.muted)
+        FitText(text: T("plus.sample"), style: .subheadline, isStyleSize: true).foregroundStyle(P.muted)
     }
 
-    /// Was sich gegenüber gratis ändert, je eine Zeile. Kann das iPhone nicht zusammenfassen, steht das als letzte Zeile da.
-    private func benefits(spacing: CGFloat) -> some View {
-        let texts = (canSummarize ? [T("plus.f.ai")] : [])
-            + [T("plus.f.talks", Allowance.freePerWeek), T("plus.f.more", FoldersView.freeFolders)]
-        return VStack(alignment: .leading, spacing: spacing) {
-            if scrollsAll {
-                ForEach(texts, id: \.self) { text in
-                    FitText(text: text, isStyleSize: true, peers: texts).foregroundStyle(P.ink).multilineTextAlignment(.leading)
-                }
-            } else {
-                // Alle Zeilen gleich groß: Passt eine nicht, werden alle etwas kleiner.
-                ViewThatFits(in: .horizontal) {
-                    ForEach([Font.body, .callout, .subheadline], id: \.self) { checks(texts, font: $0, spacing: spacing) }
-                }
+    /// Unter dem Beispiel: was die Zusammenfassung voraussetzt und was sonst noch dazugehört. Kann das iPhone nicht zusammenfassen, steht
+    /// das als Letztes da.
+    private var included: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if canSummarize { needs }
+            extras
+            if !canSummarize { needs }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var needs: some View {
+        if canSummarize, !typeSize.isAccessibilitySize {
+            // In einer Zeile, solange es geht.
+            ViewThatFits(in: .horizontal) {
+                Text(T("plus.f.ai")).lineLimit(1)
+                Text(T("plus.f.ai")).lineLimit(1).font(.footnote.weight(.semibold))
+                Text(T("plus.f.ai")).fixedSize(horizontal: false, vertical: true)
             }
-            if !canSummarize {
-                FitText(text: T("plus.f.noSummary"), style: .subheadline, isStyleSize: true).foregroundStyle(P.ink)
-            }
+            .font(.subheadline.weight(.semibold)).foregroundStyle(P.ink)
+        } else {
+            FitText(text: canSummarize ? T("plus.f.ai") : T("plus.f.noSummary"), style: .subheadline, isStyleSize: true).foregroundStyle(P.ink)
         }
     }
 
-    private func checks(_ texts: [String], font: Font, spacing: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: spacing) {
-            ForEach(texts, id: \.self) { text in
-                HStack(spacing: 10) {
-                    Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold)).frame(width: 18).accessibilityHidden(true)
-                    Text(text).font(font).lineLimit(1).minimumScaleFactor(0.8)
-                }
-            }
-        }
-        .foregroundStyle(P.ink)
+    private var extras: some View {
+        FitText(text: T("plus.f.talks", Allowance.freePerWeek) + ". " + T("plus.f.more", FoldersView.freeFolders) + ".", style: .subheadline, isStyleSize: true)
+            .foregroundStyle(P.muted)
     }
 
     // MARK: Wann wie viel
@@ -314,7 +330,7 @@ struct PlusView: View {
                     ChargeLine.Moment(day: PlusPlan.nextDay(isYearly: plan.isYearly), text: plan.price, start: ChargeLine.free)]
         }
         var result = [ChargeLine.Moment(day: T("day.today"), text: T("plus.line.free"), start: 0),
-                      ChargeLine.Moment(day: PlusPlan.shortDay(after: plan.trialDays), text: T("plus.line.charge"), start: ChargeLine.free)]
+                      ChargeLine.Moment(day: PlusPlan.shortDay(after: plan.trialDays), text: plan.price, start: ChargeLine.free)]
         if reminder == .sure, let day = PlusPlan.reminderDay(trialDays: plan.trialDays) {
             let moment = ChargeLine.Moment(day: PlusPlan.shortDay(after: day), text: T("plus.line.reminder"),
                                            start: ChargeLine.free * CGFloat(day) / CGFloat(plan.trialDays))
@@ -463,7 +479,7 @@ struct PlusView: View {
         .overlay(alignment: .top) { if scrollsAll { edge } }
     }
 
-    /// Der Betrag, immer am Knopf und nie blass: Das Kleingedruckte darf ihn nicht allein tragen. Der Tag steht genau einmal.
+    /// Betrag und Tag, immer am Knopf und nie blass: Das Kleingedruckte darf sie nicht allein tragen.
     @ViewBuilder
     private var dueLine: some View {
         if let selected {

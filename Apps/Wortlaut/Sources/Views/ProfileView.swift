@@ -4,7 +4,8 @@ import Speech
 import StoreKit
 import PhotoCore
 
-/// Profil: groß die Dauer aller Gespräche, darunter ihr Bild: je Gespräch ein Balken, oben die anderen, unten „Ich“ (`TalkBars`). Dann eine
+/// Profil: groß die Dauer aller Gespräche, darunter ihr Bild: je Gespräch ein Balken mit seinem Tag, vom gewählten führt der
+/// Faden zu seinem Namen (`TalkBars`). Dann eine
 /// kurze Liste: Abo, Sprachen, Teilen und die Frage nach dem Einverständnis; darunter Rechtliches als Wörter und ganz unten Löschen.
 /// Eigene Seite statt `CoreSettingsView`, weil deren Datenschutz-Block von Fotos und einem KI-Dienst spricht
 /// (Wunsch an den Kern in APP.md).
@@ -90,7 +91,7 @@ struct ProfileView: View {
                     .font(.body).foregroundStyle(P.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if !talks.isEmpty { TalkBars(talks: talks).padding(.top, 20) }
+            if !talks.isEmpty { TalkBars(talks: talks) { path.append($0) }.padding(.top, 20) }
             Text(T("me.backup")).font(.subheadline).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, conversations.isEmpty ? 4 : 18)
@@ -117,8 +118,8 @@ struct ProfileView: View {
     }
 
     /// Die letzten Gespräche, ältestes links.
-    private var talks: [TalkShare] {
-        conversations.sorted { $0.createdAt < $1.createdAt }.suffix(TalkBars.most).map { TalkShare(BandCache.band(for: $0), id: $0.id) }
+    private var talks: [Conversation] {
+        Array(conversations.sorted { $0.createdAt < $1.createdAt }.suffix(TalkBars.most))
     }
 
     // MARK: Liste
@@ -281,48 +282,133 @@ struct TalkShare: Identifiable, Equatable {
 }
 
 /// Das Bild des Profils: je Gespräch ein Balken, so lang wie gesprochen wurde. Über der Linie die anderen, darunter „Ich“, in den
-/// Farben des Streifens; ohne Namen liegt er grau auf der Linie.
+/// Farben des Streifens; ohne Namen liegt er grau auf der Linie. Unter jedem Balken steht sein Tag. Ein Tipp wählt einen Balken: Der
+/// Faden führt von ihm zum Namen des Gesprächs und wer wie lange sprach; ein Tipp darauf öffnet es. Gewählt ist zuerst das neueste.
 struct TalkBars: View {
-    let talks: [TalkShare]
-    static let most = 12
+    let talks: [Conversation]
+    let onOpen: (Conversation) -> Void
+    @State private var chosen: UUID?
+    static let most = 8
     private static let height: CGFloat = 116
     private static let gap: CGFloat = 8
+    /// Höhe des Bogens zwischen den Tagen und dem Namen.
+    private static let bend: CGFloat = 20
     private typealias P = AppRecipe.Palette
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Canvas { context, size in draw(in: context, size: size) }.frame(height: Self.height)
-            ChipLayout(spacing: 18, rowSpacing: 2) {
-                if talks.contains(where: { $0.others > 0 }) { key(.first, T("me.bars.others")) }
-                if talks.contains(where: { $0.me > 0 }) { key(.me, T("speaker.me")) }
-                if talks.contains(where: { $0.unknown > 0 }) { key(.unknown, T("home.unnamed")) }
-                Text(T("me.bars.each")).font(.subheadline).foregroundStyle(P.muted)
-            }
-            .quietText()
+        let shares = talks.map { TalkShare(BandCache.band(for: $0), id: $0.id) }
+        let index = talks.firstIndex { $0.id == chosen } ?? talks.count - 1
+        return VStack(alignment: .leading, spacing: 0) {
+            Canvas { context, size in Self.draw(shares, in: context, size: size) }
+                .frame(height: Self.height)
+                .accessibilityHidden(true)
+            days(index).padding(.top, 6)
+            if talks.indices.contains(index) { name(talks[index], share: shares[index], index: index) }
         }
+        // Die Tippfläche eines Balkens reicht über seine ganze Höhe.
+        .overlay(alignment: .top) { keys(index) }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Wenige Gespräche werden keine breiten Klötze.
+    private static func barWidth(_ count: Int, in width: CGFloat) -> CGFloat {
+        let places = CGFloat(max(count, 6))
+        return max(1, (width - (places - 1) * gap) / places)
+    }
+
+    /// Mitte eines Balkens.
+    nonisolated static func middle(of index: Int, count: Int, in width: CGFloat) -> CGFloat {
+        let places = CGFloat(max(count, 6))
+        let bar = max(1, (width - (places - 1) * 8) / places)
+        return CGFloat(index) * (bar + 8) + bar / 2
+    }
+
+    /// „17. Dez.“ unter jedem Balken, der gewählte kräftig.
+    private func days(_ selected: Int) -> some View {
+        HStack(spacing: Self.gap) {
+            ForEach(Array(talks.enumerated()), id: \.element.id) { index, talk in
+                Text(PlusPlan.shortDay(talk.createdAt))
+                    .font(.footnote.weight(index == selected ? .semibold : .regular)).monospacedDigit()
+                    .foregroundStyle(index == selected ? P.ink : P.muted)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity)
+            }
+            // Dieselben Plätze wie die Balken.
+            ForEach(talks.count..<max(talks.count, 6), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.large)
         .accessibilityHidden(true)
     }
 
-    private func key(_ voice: Band.Voice, _ name: String) -> some View {
-        HStack(spacing: 7) {
-            RoundedRectangle(cornerRadius: 3).fill(ConversationBand.color(voice)).frame(width: 16, height: 9)
-            Text(name).font(.subheadline).foregroundStyle(P.muted)
+    private func keys(_ selected: Int) -> some View {
+        HStack(spacing: 0) {
+            ForEach(Array(talks.enumerated()), id: \.element.id) { index, talk in
+                Button { Haptics.tick(); chosen = talk.id } label: { Color.clear.contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(talk.title + ", " + DayText.row(talk.createdAt, now: AppClock.now) + ", " + DurationText.full(talk.duration))
+                    .accessibilityAddTraits(index == selected ? .isSelected : [])
+            }
+            ForEach(talks.count..<max(talks.count, 6), id: \.self) { _ in Color.clear.allowsHitTesting(false) }
+        }
+        .frame(height: Self.height + 26)
+        .padding(.horizontal, -Self.gap / 2)
+    }
+
+    /// Der gewählte Balken in Worten; zugleich die Legende der Farben.
+    private func name(_ talk: Conversation, share: TalkShare, index: Int) -> some View {
+        Button { onOpen(talk) } label: {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(talk.title).font(.body.weight(.semibold)).foregroundStyle(P.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    ChipLayout(spacing: 16, rowSpacing: 2) {
+                        if share.others > 0 { key(.first, T("me.bars.others"), share.others) }
+                        if share.me > 0 { key(.me, T("speaker.me"), share.me) }
+                        if share.unknown > 0 { key(.unknown, T("home.unnamed"), share.unknown) }
+                    }
+                    .quietText()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(P.muted).iconSize()
+                    .frame(width: 16)
+                    .accessibilityHidden(true)
+            }
+            .padding(.leading, ThreadPath.indent)
+            .padding(.top, Self.bend + 8)
+            .frame(minHeight: 44)
+            .background { thread(index) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func thread(_ index: Int) -> some View {
+        Canvas { context, size in
+            let path = ThreadPath.path(from: CGPoint(x: Self.middle(of: index, count: talks.count, in: size.width), y: 2), turn: Self.bend - 4, to: size.height - 3)
+            context.stroke(path, with: .color(P.muted), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
         }
     }
 
-    private func draw(in context: GraphicsContext, size: CGSize) {
+    private func key(_ voice: Band.Voice, _ name: String, _ seconds: Double) -> some View {
+        HStack(spacing: 7) {
+            RoundedRectangle(cornerRadius: 3).fill(ConversationBand.color(voice)).frame(width: 16, height: 9)
+            Text(name + " " + DurationText.full(seconds)).font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
+        }
+    }
+
+    private static func draw(_ talks: [TalkShare], in context: GraphicsContext, size: CGSize) {
         // Ohne Namen zählt je zur Hälfte nach oben und unten.
         let above = talks.map { $0.others + $0.unknown / 2 }.max() ?? 0, below = talks.map { $0.me + $0.unknown / 2 }.max() ?? 0
         guard above + below > 0 else { return }
         let scale = (size.height - 3) / CGFloat(above + below)
         let line = CGFloat(above) * scale + 1.5
-        // Wenige Gespräche werden keine breiten Klötze.
-        let count = CGFloat(max(talks.count, 6))
-        let width = (size.width - (count - 1) * Self.gap) / count
+        let width = barWidth(talks.count, in: size.width)
         context.fill(Path(CGRect(x: 0, y: line - 0.75, width: size.width, height: 1.5)), with: .color(P.line))
         for (index, talk) in talks.enumerated() {
-            let x = CGFloat(index) * (width + Self.gap)
+            let x = CGFloat(index) * (width + gap)
             func bar(_ y: CGFloat, _ height: CGFloat, _ voice: Band.Voice) {
                 let rect = CGRect(x: x, y: y, width: width, height: height)
                 context.fill(Path(roundedRect: rect, cornerRadius: min(4, height / 2)), with: .color(ConversationBand.color(voice)))

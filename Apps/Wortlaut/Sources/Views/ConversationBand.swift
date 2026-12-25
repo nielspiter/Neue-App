@@ -34,6 +34,8 @@ struct ConversationBand: View {
     var ring: Double?
     /// Fundstellen in Sekunden: Ihre Stücke bleiben voll gefärbt, alle anderen verblassen.
     var hits: [Double] = []
+    /// Ein Absatz, um den es gerade geht: Sein Stück wird kräftiger, alle anderen bleiben, wie sie sind.
+    var focus: Double?
     /// Höhe einer Reihe bei zwei Stimmen.
     var lane: CGFloat = 14
     var showsFlags = true
@@ -75,6 +77,7 @@ struct ConversationBand: View {
         let middle = top + rows.height / 2
         context.fill(Path(CGRect(x: 0, y: middle - 0.75, width: size.width, height: 1.5)), with: .color(P.line))
         let lit = hits.isEmpty ? nil : Set(hits.compactMap { layout.piece(at: $0, voice: band.voice(at: $0), in: pieces) })
+        let aimed = focus.flatMap { layout.piece(at: $0, voice: band.voice(at: $0), in: pieces) }
         let ringPlace = shownRing.map { Self.place(of: $0, in: band, layout: layout, width: size.width, rows: rows, top: top) }
         let ringVoice = shownRing.map { band.voice(at: $0) ?? .unknown }
         let ringTop = shownRing.map { top + rows.top(of: band.voice(at: $0) ?? .unknown) }
@@ -96,7 +99,7 @@ struct ConversationBand: View {
                 return (place.x - half)...(place.x + half)
             }
             for part in Self.parts(of: rect, without: hidden) {
-                draw(piece.voice, in: part, isLit: lit.map { $0.contains(index) }, context: context)
+                draw(piece.voice, in: part, isLit: index == aimed ? true : lit.map { $0.contains(index) }, context: context)
             }
         }
         drawEmptyPlaces(layout, in: context, width: size.width, top: top, height: rows.height)
@@ -166,9 +169,14 @@ struct ConversationBand: View {
 
     private func drawFlags(_ layout: BandLayout, in context: GraphicsContext, width: CGFloat, top: CGFloat) {
         for mark in band.marks {
-            let x = min(width - 10, max(0, width * CGFloat(layout.position(of: band.middle(at: mark))) - 0.9))
+            let x = Self.flagPlace(mark, in: band, layout: layout, width: width)
             context.fill(Self.flag(x: x, foot: top - 5, top: top - Self.flagRoom), with: .color(P.ink))
         }
+    }
+
+    /// Linke Kante eines Fähnchens.
+    static func flagPlace(_ mark: Double, in band: Band, layout: BandLayout, width: CGFloat) -> CGFloat {
+        min(width - 10, max(0, width * CGFloat(layout.position(of: band.middle(at: mark))) - 0.9))
     }
 
     /// Wo der Ring sitzt: in der Reihe dessen, der dort spricht, und nie am Rand abgeschnitten.
@@ -235,6 +243,56 @@ struct ConversationBand: View {
         case .third: return P.voiceThird
         case .unknown: return P.voice3
         }
+    }
+}
+
+/// Über jeder Lücke im Streifen, was dort war und wann: „Unterbrochen 8:14“. Weicht den Fähnchen aus; wo kein Platz ist, bleibt nur
+/// die gestrichelte Lücke, und der Text darunter sagt es.
+struct CutLabels: View {
+    struct Label: Equatable {
+        /// Stelle in der Aufnahme.
+        var time: Double
+        var text: String
+    }
+
+    let band: Band
+    let labels: [Label]
+
+    var body: some View {
+        Canvas { context, size in
+            let layout = BandLayout(band)
+            var taken = band.marks.map { mark -> ClosedRange<CGFloat> in
+                let x = ConversationBand.flagPlace(mark, in: band, layout: layout, width: size.width)
+                return (x - 5)...(x + 14)
+            }
+            for label in labels {
+                guard let middle = Self.middle(of: label.time, in: layout) else { continue }
+                let text = context.resolve(Text(label.text).font(.caption.weight(.medium)).monospacedDigit().foregroundColor(AppRecipe.Palette.muted))
+                let wide = text.measure(in: CGSize(width: size.width, height: 100)).width
+                guard let x = Self.place(at: size.width * middle, width: wide, total: size.width, taken: taken) else { continue }
+                context.draw(text, at: CGPoint(x: x, y: (ConversationBand.flagRoom - 5) / 2), anchor: .leading)
+                taken.append((x - 6)...(x + wide + 6))
+            }
+        }
+        .frame(height: ConversationBand.flagRoom)
+        // Das Feld über dem Streifen wächst nicht mit.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// Mitte der gestrichelten Lücke als Anteil der Breite.
+    nonisolated static func middle(of time: Double, in layout: BandLayout) -> CGFloat? {
+        let place = layout.position(of: time) * Double(layout.fields)
+        guard let cut = layout.cuts.last(where: { Double($0.lowerBound) <= place + 0.001 }) else { return nil }
+        return CGFloat(cut.lowerBound + cut.upperBound) / 2 / CGFloat(layout.fields)
+    }
+
+    /// Linke Kante: mittig über der Lücke, sonst nach rechts oder links versetzt; `nil` = kein freier Platz.
+    nonisolated static func place(at middle: CGFloat, width: CGFloat, total: CGFloat, taken: [ClosedRange<CGFloat>]) -> CGFloat? {
+        guard width <= total else { return nil }
+        return [middle - width / 2, middle - 6, middle - width + 6].map { min(max(0, $0), total - width) }
+            .first { x in !taken.contains { $0.overlaps(x...(x + width)) } }
     }
 }
 
