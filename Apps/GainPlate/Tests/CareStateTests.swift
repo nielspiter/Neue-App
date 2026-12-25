@@ -178,7 +178,7 @@ final class CareStateTests: XCTestCase {
             XCTAssertTrue(T(key).contains(GainPrivacy.steps), key)
         }
         // Keine pauschale Behauptung mehr in den Texten vor dem ersten Foto.
-        for key in ["kern.consent.local.title", "kern.capture.private", "q.welcome.foot", "text.consent.short"] {
+        for key in ["gp375.consent.back.d", "gp375.consent.not.d", "gp375.consent.why.diary", "gp375.camera.short", "kern.capture.private", "q.welcome.foot", "text.consent.short"] {
             let text = T(key).lowercased()
             for phrase in ["bleiben auf dem iphone", "bleibt auf dem iphone", "remain on your iphone", "stays on your iphone"] {
                 XCTAssertFalse(text.contains(phrase), "\(key): \(phrase)")

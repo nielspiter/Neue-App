@@ -54,7 +54,7 @@ extension ScreenshotSupport {
         "salad": PlateDish(nameKey: "gp374.shot.salad", photo: "demo-salad", kcal: 765, protein: 30, carbs: 58, fat: 45, estimated: true),
         "bowl": PlateDish(nameKey: "gp374.shot.bowl", photo: "demo-bowl", kcal: 905, protein: 40, carbs: 112, fat: 32, estimated: true),
         "curry": PlateDish(nameKey: "gp374.shot.curry", photo: "demo-curry", kcal: 980, protein: 42, carbs: 118, fat: 36, estimated: true),
-        "soup": PlateDish(nameKey: "gp374.shot.soup", photo: "", kcal: 600, protein: 27, carbs: 85, fat: 15)
+        "chicken": PlateDish(nameKey: "gp375.shot.chicken", photo: "demo-chicken", kcal: 600, protein: 45, carbs: 33, fat: 32)
     ]
 
     /// Die 21 Tage vor heute, der älteste zuerst, bis zu vier Gerichte je Tag. Jedes Gericht hat überall dieselben kcal, damit
@@ -65,26 +65,26 @@ extension ScreenshotSupport {
 
     private nonisolated static let platePastNames: [[String]] = [
         ["oats", "toast", "salad", "pasta"],
-        ["oats", "soup", "pasta", "skyr"],
-        ["oats", "soup", "tofu", "curry"],
+        ["oats", "chicken", "pasta", "skyr"],
+        ["oats", "chicken", "tofu", "curry"],
         ["oats", "toast", "salad", "bowl"],
-        ["toast", "soup", "salad", "curry"],
-        ["oats", "soup", "salad", "pasta"],
+        ["toast", "chicken", "salad", "curry"],
+        ["oats", "chicken", "salad", "pasta"],
         ["oats", "toast", "salad", "curry"],
         ["oats", "toast", "tofu", "curry"],
         ["toast", "salad", "tofu", "curry"],
         ["oats", "curry", "pasta", "skyr"],
-        ["oats", "soup", "bowl", "tofu"],
+        ["oats", "chicken", "bowl", "tofu"],
         ["oats", "tofu", "curry", "pasta"],
-        ["oats", "soup", "salad", "pasta"],
+        ["oats", "chicken", "salad", "pasta"],
         ["oats", "toast", "curry", "pasta"],
         ["oats", "curry", "pasta", "skyr"],
-        ["oats", "soup", "bowl", "tofu"],
-        ["oats", "soup", "salad", "tofu"],
+        ["oats", "chicken", "bowl", "tofu"],
+        ["oats", "chicken", "salad", "tofu"],
         ["toast", "salad", "tofu", "curry"],
         ["oats", "bowl", "tofu", "pasta"],
-        ["toast", "soup", "salad", "curry"],
-        ["toast", "soup", "bowl", "curry"]
+        ["toast", "chicken", "salad", "curry"],
+        ["toast", "chicken", "bowl", "curry"]
     ]
 
     /// Beginn des Beispiels: 112 Tage (16 Wochen) vor heute, erste Wiegung 64,6 kg.
@@ -173,8 +173,8 @@ extension ScreenshotSupport {
         for daysAgo in (platePast.count + 1)...(plateWeeks * 7) {
             guard let total = plateOlderKcal(daysAgo: daysAgo),
                   let day = calendar.date(byAdding: .day, value: -daysAgo, to: now),
-                  let oats = plateDishes["oats"], let soup = plateDishes["soup"], let toast = plateDishes["toast"] else { continue }
-            let parts: [PlateDish] = [oats.scaled(to: 700), soup.scaled(to: 1_000), toast.scaled(to: total - 1_700)]
+                  let oats = plateDishes["oats"], let chicken = plateDishes["chicken"], let toast = plateDishes["toast"] else { continue }
+            let parts: [PlateDish] = [oats.scaled(to: 700), chicken.scaled(to: 1_000), toast.scaled(to: total - 1_700)]
             for (slot, dish) in parts.enumerated() {
                 context.insert(plateMeal(dish, at: hours[slot], day: day, photo: nil, calendar: calendar))
             }
@@ -189,9 +189,9 @@ extension ScreenshotSupport {
             guard let dish = plateDishes[name] else { continue }
             context.insert(plateMeal(dish, at: time, day: now, photo: platePhoto(dish.photo), calendar: calendar))
         }
-        // Darüber: noch eine Suppe am Abend, zusammen ca. 3.400 kcal (400 über dem Zielbereich).
-        if kind == .over, let soup = plateDishes["soup"] {
-            context.insert(plateMeal(soup, at: (21, 0), day: now, photo: nil, calendar: calendar))
+        // Darüber: noch ein Hähnchen am Abend, zusammen ca. 3.400 kcal (400 über dem Zielbereich).
+        if kind == .over, let chicken = plateDishes["chicken"] {
+            context.insert(plateMeal(chicken, at: (21, 0), day: now, photo: platePhoto(chicken.photo), calendar: calendar))
         }
         if kind == .planned, let pasta = plateDishes["pasta"] {
             let meal: Meal = plateMeal(pasta, at: (19, 20), day: now, photo: platePhoto(pasta.photo), calendar: calendar)

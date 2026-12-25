@@ -302,8 +302,9 @@ struct SurfaceStyle: Equatable {
         cardBorder: SurfaceColor(light: 0xE6EAF1, dark: 0x262E41),
         primaryButtonFill: SurfaceColor(light: 0x2447D6, dark: 0x8AA2FF),
         primaryButtonText: SurfaceColor(light: 0xFFFFFF, dark: 0x0B1020),
-        secondaryButtonFill: SurfaceColor(light: 0xFFFFFF, dark: 0x171D2C),
-        secondaryButtonText: SurfaceColor(light: 0x111A33, dark: 0xEEF1F8),
+        // GP-0375: Nebenknopf überall zartblau mit blauer Schrift.
+        secondaryButtonFill: SurfaceColor(light: 0xE9EEFD, dark: 0x222C4D),
+        secondaryButtonText: SurfaceColor(light: 0x2447D6, dark: 0x8AA2FF),
         primaryText: SurfaceColor(light: 0x111A33, dark: 0xEEF1F8),
         secondaryText: SurfaceColor(light: 0x56607A, dark: 0xA3ADC4),
         secondaryTextOnTint: SurfaceColor(light: 0x56607A, dark: 0xA3ADC4),
@@ -419,7 +420,19 @@ enum Z2PlateTone {
     static let onOver = SurfaceColor(light: 0x111A33, dark: 0x0C101B)
     static let piece = SurfaceColor(light: 0xCBD6FA, dark: 0x43579F)
     static let pieceSmall = SurfaceColor(light: 0xAFC0F7, dark: 0x5A72C8)
-    static let dash = SurfaceColor(light: 0x8D98B0, dark: 0x7C88A5)
+    static let dash = SurfaceColor(light: 0x76819B, dark: 0x8E9AB5)
+    /// GP-0375: untere Seite des Porzellans (Licht von oben links) und die Kante eines herausgezogenen Stücks.
+    static let porcelainShade = SurfaceColor(light: 0xE9EDF4, dark: 0x182031)
+    static let edge = SurfaceColor(light: 0xFFFFFF, dark: 0xE4E9F3)
+    /// Fläche des noch offenen Zielbereichs; sein Rand hat die Farbe `range`.
+    static let goal = SurfaceColor(light: 0xD3ECDC, dark: 0x1F4A33)
+    /// Rand eines Tages unter dem Zielbereich und die feine Kante des laufenden Tages.
+    static let open = SurfaceColor(light: 0x8E9AB3, dark: 0x7C88A5)
+    /// Zeichen „darunter“ und die Zeichnung auf den Zeichen „darunter“ und „im Zielbereich“.
+    static let below = SurfaceColor(light: 0x6B7690, dark: 0x9CA8C2)
+    static let onMark = SurfaceColor(light: 0xFFFFFF, dark: 0x0C101B)
+    /// Leere Strecke der Nährwert-Balken.
+    static let bar = SurfaceColor(light: 0xDDE3EC, dark: 0x2B3550)
     static let accentSoft = SurfaceColor(light: 0xE9EEFD, dark: 0x222C4D)
     /// Schlagschatten (Teller, gewähltes Feld im Umschalter); die Deckkraft steht an der Stelle.
     static let shade = SurfaceColor(light: 0x172246, dark: 0x000000)

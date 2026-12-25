@@ -24,6 +24,8 @@ struct Z2PageTitle: View {
 struct Z2BigNumber: View {
     let number: String
     let words: String
+    /// Letzte Worte in Grün und halbfett („im Zielbereich“).
+    var good: String? = nil
     @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 64
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -31,20 +33,25 @@ struct Z2BigNumber: View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
                 figure.fixedSize()
-                Text(words).fixedSize()
+                label.fixedSize()
             }
             HStack(alignment: .lastTextBaseline, spacing: style.spacing.s) {
                 figure.fixedSize()
-                Text(words).lineLimit(2).frame(minWidth: 120, alignment: .leading)
+                label.lineLimit(2).frame(minWidth: 120, alignment: .leading)
             }
             VStack(alignment: .leading, spacing: 0) {
                 figure
-                Text(words).fixedSize(horizontal: false, vertical: true)
+                label.fixedSize(horizontal: false, vertical: true)
             }
         }
         .font(.body)
-        .foregroundColor(style.secondaryText.color)
+        .foregroundColor(style.primaryText.color)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var label: Text {
+        guard let good else { return Text(words) }
+        return Text(words) + Text(verbatim: " ") + Text(good).fontWeight(.semibold).foregroundColor(style.balanceGood.color)
     }
 
     private var figure: some View {
@@ -120,22 +127,85 @@ struct Z2Segments<Value: Hashable>: View {
     }
 }
 
-/// Runder Knopf 44 pt im Kopf einer Seite, überall gleich groß.
+/// Eine Antwort auf eine Frage: Knöpfe als Kapseln nebeneinander, 46 hoch, die Wahl mit kräftiger Kante. Passen sie nicht in
+/// eine Zeile (lange Sprache), stehen sie zu zweit, bei Bedienungshilfen-Schriftgrößen untereinander.
+struct Z2ChoiceRow: View {
+    struct Item: Identifiable {
+        let id: String
+        let title: String
+        var spoken: String? = nil
+        let isOn: Bool
+        let action: () -> Void
+    }
+
+    let items: [Item]
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    var body: some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                column
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: style.spacing.s) { ForEach(items) { option($0, isWhole: true) } }
+                    VStack(spacing: style.spacing.s) {
+                        ForEach(Array(stride(from: 0, to: items.count, by: 2)), id: \.self) { start in
+                            HStack(spacing: style.spacing.s) {
+                                ForEach(items[start..<min(start + 2, items.count)]) { option($0, isWhole: true) }
+                            }
+                        }
+                    }
+                    column
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private var column: some View {
+        VStack(spacing: style.spacing.s) { ForEach(items) { option($0, isWhole: false) } }
+    }
+
+    private func option(_ item: Item, isWhole: Bool) -> some View {
+        Button(action: item.action) {
+            Text(item.title)
+                .font(.callout.weight(item.isOn ? .semibold : .medium))
+                .foregroundColor(style.primaryText.color)
+                .multilineTextAlignment(.center)
+                .lineLimit(isWhole ? 1 : nil)
+                .fixedSize(horizontal: isWhole, vertical: true)
+                .padding(.horizontal, style.spacing.s)
+                .frame(maxWidth: .infinity, minHeight: isWhole ? 46 : 60)
+                .background(style.card.color, in: Capsule())
+                .overlay(Capsule().strokeBorder(item.isOn ? style.accentTint.color : Z2PlateTone.ring.color,
+                                                lineWidth: item.isOn ? 2 : 1))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(item.spoken ?? item.title)
+        .accessibilityAddTraits(item.isOn ? .isSelected : [])
+    }
+}
+
+/// Runder Knopf 44 pt im Kopf einer Seite, überall gleich groß. `isOn`: gerade aufgeklappt.
 struct Z2RoundIcon: View {
     let symbol: String
+    var isOn: Bool = false
 
     var body: some View {
         Image(systemName: symbol)
             .font(.body.weight(.semibold))
             .dynamicTypeSize(.large) // 17 pt, der Kreis bleibt 44
-            .foregroundColor(SurfaceStyle.current.primaryText.color)
+            .foregroundColor(isOn ? SurfaceStyle.current.accentTint.color : SurfaceStyle.current.primaryText.color)
             .frame(width: 44, height: 44)
             .background(SurfaceStyle.current.card.color, in: Circle())
+            .shadow(color: Z2PlateTone.shade.color.opacity(0.1), radius: 4, x: 0, y: 2)
             .contentShape(Circle())
     }
 }
 
-/// Farben der Tage, einmal erklärt: ein Punkt im Bereich, ein Ring darunter, Bernstein mit Strich darüber, je mit Anzahl.
+/// Farben und Zeichen der Tage, einmal erklärt (dieselben Zeichen wie an den kleinen Tellern), je mit Anzahl.
 struct Z2LevelLegend: View {
     struct Counts: Equatable {
         var inside: Int = 0
@@ -183,7 +253,7 @@ struct Z2LevelLegend: View {
 
     private func item(_ level: Z2PlateDay.Level, _ text: String) -> some View {
         HStack(spacing: style.spacing.s) {
-            Z2LevelDot(level: level, side: 12)
+            Z2LevelMark(level: level, side: 14)
             Text(text)
                 .font(.subheadline)
                 .foregroundColor(style.primaryText.color)
@@ -191,22 +261,64 @@ struct Z2LevelLegend: View {
     }
 }
 
-/// Ein Tag als Punkt (Jahr, Legende). Form und Farbe zusammen: voll, Ring, voll mit Strich.
+/// Wie ein Tag liegt, als Zeichen: Haken im Zielbereich, Pfeil hoch darüber, Pfeil runter darunter. Farbe und Form zusammen.
+struct Z2LevelMark: View {
+    let level: Z2PlateDay.Level
+    var side: CGFloat = 14
+
+    var body: some View {
+        Circle()
+            .fill(fill)
+            .overlay {
+                Glyph(level: level)
+                    .stroke(level == .over ? Z2PlateTone.onOver.color : Z2PlateTone.onMark.color,
+                            style: StrokeStyle(lineWidth: side * 0.14, lineCap: .round, lineJoin: .round))
+            }
+            .frame(width: side, height: side)
+            .accessibilityHidden(true)
+    }
+
+    private var fill: Color {
+        switch level {
+        case .inside: return SurfaceStyle.current.balanceGood.color
+        case .over: return Z2PlateTone.over.color
+        case .below: return Z2PlateTone.below.color
+        }
+    }
+
+    /// Maße auf einen Kreis von 12 Punkten bezogen, Mitte 0.
+    struct Glyph: Shape {
+        let level: Z2PlateDay.Level
+
+        func path(in rect: CGRect) -> Path {
+            let unit: CGFloat = min(rect.width, rect.height) / 12
+            func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.midX + x * unit, y: rect.midY + y * unit) }
+            var path = Path()
+            switch level {
+            case .inside:
+                path.addLines([at(-2.7, 0.1), at(-0.8, 2), at(2.8, -1.9)])
+            case .over:
+                path.addLines([at(0, 3), at(0, -3)])
+                path.addLines([at(-2.4, -0.7), at(0, -3), at(2.4, -0.7)])
+            case .below:
+                path.addLines([at(0, -3), at(0, 3)])
+                path.addLines([at(-2.4, 0.7), at(0, 3), at(2.4, 0.7)])
+            }
+            return path
+        }
+    }
+}
+
+/// Ein Tag im Jahr: dasselbe Zeichen; ohne Wertung nur ein kleiner Punkt.
 struct Z2LevelDot: View {
     let level: Z2PlateDay.Level?
     let side: CGFloat
 
     var body: some View {
         ZStack {
-            switch level {
-            case .inside:
-                Circle().fill(Z2PlateTone.range.color)
-            case .below:
-                Circle().strokeBorder(Z2PlateTone.dash.color, lineWidth: max(1.5, side * 0.15))
-            case .over:
-                Circle().fill(Z2PlateTone.over.color)
-                Capsule().fill(SurfaceStyle.current.card.color).frame(width: side * 0.5, height: max(1.5, side * 0.15))
-            case nil:
+            if let level {
+                Z2LevelMark(level: level, side: side)
+            } else {
                 Circle().fill(Z2PlateTone.ring.color).frame(width: 4, height: 4)
             }
         }
@@ -222,15 +334,84 @@ struct Z2DayMark {
     var photos: [UUID: UIImage] = [:]
 }
 
-/// Zeile einer Speisenliste ohne Karte: mindestens 76 hoch, eine feine Linie nur zwischen den Zeilen.
+extension Z2DayMark {
+    /// Tage mit Lage und kleinem Teller, für „Heute“, Kalender und Fortschritt dieselbe Rechnung. `level` kommt aus der einen
+    /// Zählung; `nil` = nicht gewertet (Schutz, unvollständig, laufender Tag).
+    static func plate(of meals: [Meal], level: Z2PlateDay.Level?, range: Z2TargetRange.Range?, target: Double) -> Z2PlateDay? {
+        let portions: [Z2PlateDay.Portion] = meals.map {
+            Z2PlateDay.Portion(id: $0.id, name: $0.name, kcal: $0.kcal, protein: $0.protein)
+        }
+        let eaten: Double = Z2OneCount.shownKcal(meals.totals.kcal, hasEstimates: meals.hasEstimates)
+        let goal: Double = max(range?.high ?? 0, target, 1)
+        var plate = Z2PlateDay.make(portions: portions, shownEaten: eaten, goal: goal, low: range?.low, high: range?.high)
+        plate?.countedLevel = level
+        plate?.isRated = level != nil
+        return plate
+    }
+
+    static func make(meals: [Meal], level: Z2PlateDay.Level?, range: Z2TargetRange.Range?, target: Double) -> Z2DayMark {
+        let list: [Meal] = meals.sorted { $0.date < $1.date }
+        var mark = Z2DayMark(has: !list.isEmpty, level: level, plate: nil)
+        guard !list.isEmpty else { return mark }
+        mark.plate = plate(of: list, level: level, range: range, target: target)
+        for meal in list {
+            if let image = Z2PlateImages.mini(id: meal.id, load: { meal.photo }) { mark.photos[meal.id] = image }
+        }
+        return mark
+    }
+
+    /// Wort zum Teller eines Tages; ohne Wertung (Schutzfall, zahlenarm, unvollständig) keins.
+    func wordKey(isToday: Bool) -> String? {
+        guard has, plate != nil else { return nil }
+        if isToday { return "gp375.day.running" }
+        switch level {
+        case .inside: return "gp300.word.inside"
+        case .below: return "gp375.day.below"
+        case .over: return "gp375.day.over"
+        case nil: return nil
+        }
+    }
+}
+
+/// Ein Tag als Zeile bei Bedienungshilfen-Schriftgrößen: großer Teller, daneben Tag und Wort.
+struct Z2DayRow: View {
+    let title: String
+    let mark: Z2DayMark?
+    let isToday: Bool
+    var isSelected: Bool = false
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    var body: some View {
+        HStack(spacing: style.spacing.l) {
+            Z2DayPlate(mark: mark, side: 88, isRunning: isToday && mark?.has == true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title)
+                    .font(.body)
+                    .foregroundColor(isSelected ? style.accentTint.color : style.primaryText.color)
+                if let key = mark?.wordKey(isToday: isToday) {
+                    Text(T(key)).font(.callout).foregroundColor(style.secondaryText.color)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, style.spacing.m)
+        .frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
+        .overlay(alignment: .top) { Rectangle().fill(style.cardBorder.color).frame(height: 1) }
+        .contentShape(Rectangle())
+    }
+}
+
+/// Zeile einer Speisenliste ohne Karte: 76 hoch (auf „Heute“ 56), eine feine Linie nur zwischen den Zeilen.
 struct SurfaceListSegment: ViewModifier {
     let isFirst: Bool
     let isLast: Bool
+    var height: CGFloat = 76
 
     func body(content: Content) -> some View {
         content
-            .padding(.vertical, SurfaceStyle.current.spacing.s)
-            .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
+            .padding(.vertical, height < 76 ? SurfaceStyle.current.spacing.xs : SurfaceStyle.current.spacing.s)
+            .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
             .overlay(alignment: .bottom) {
                 if !isLast {
                     Rectangle().fill(SurfaceStyle.current.cardBorder.color).frame(height: 1)
@@ -241,8 +422,19 @@ struct SurfaceListSegment: ViewModifier {
 }
 
 extension View {
-    func surfaceListSegment(isFirst: Bool, isLast: Bool) -> some View {
-        modifier(SurfaceListSegment(isFirst: isFirst, isLast: isLast))
+    func surfaceListSegment(isFirst: Bool, isLast: Bool, height: CGFloat = 76) -> some View {
+        modifier(SurfaceListSegment(isFirst: isFirst, isLast: isLast, height: height))
+    }
+
+    /// Hauptseiten laufen über der Menüleiste weich aus: Man sieht, dass es darunter weitergeht.
+    func z2BottomFade() -> some View {
+        overlay(alignment: .bottom) {
+            LinearGradient(colors: [SurfaceStyle.current.background.color.opacity(0), SurfaceStyle.current.background.color],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(height: 48)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
     }
 
     /// Meldet die Höhe dieser Ansicht, anfangs und bei jeder Änderung.
@@ -277,14 +469,16 @@ struct Z2DayPlate: View {
     let mark: Z2DayMark?
     var side: CGFloat = 42
     var isFuture: Bool = false
+    /// Der laufende Tag ist noch nicht gewertet.
+    var isRunning: Bool = false
 
     var body: some View {
         if let plate = mark?.plate {
-            Z2PlateRing(plate: plate, side: side, photos: mark?.photos ?? [:])
+            Z2PlateRing(plate: plate, side: side, photos: mark?.photos ?? [:], isRunning: isRunning)
         } else {
             ZStack {
-                Z2PlateRing(plate: Z2PlateDay(segments: []), side: side, isFuture: true)
-                if mark?.has == true, !isFuture {
+                Z2PlateRing(plate: Z2PlateDay(segments: []), side: side, isFuture: !isRunning, isRunning: isRunning)
+                if mark?.has == true, !isFuture, !isRunning {
                     Circle().fill(SurfaceStyle.current.accentTint.color).frame(width: side * 0.2, height: side * 0.2)
                 }
             }

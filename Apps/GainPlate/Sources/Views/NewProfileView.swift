@@ -467,7 +467,10 @@ struct NewProfileView: View {
             Z2PlateDay.make(portions: [], shownEaten: 0, goal: $0.high, low: $0.low, high: $0.high)
         }
         return HStack(spacing: style.spacing.m) {
-            Z2PlateRing(plate: plate ?? Z2PlateDay(segments: []), side: 52)
+            // Als großer Teller gezeichnet und verkleinert: Die kleine Fassung hat keine Zielkapsel, sondern eine Wertung.
+            Z2PlateRing(plate: plate ?? Z2PlateDay(segments: []), side: 104)
+                .scaleEffect(0.5)
+                .frame(width: 52, height: 52)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.body).foregroundStyle(style.primaryText.color)
@@ -529,6 +532,7 @@ struct NewProfileView: View {
         case .moreSettings: return (T("gp194.title"), "slider.horizontal.3", nil, T("gp194.d"))
         case .settingsExtras: return (T("gp355c.profile.extras"), "paintbrush", nil, T("gp355c.profile.extras.d"))
         case .sources: return (T("np13.legal.sources"), "books.vertical", nil, T("gp355c.profile.sources.d"))
+        case .privacy: return (T("gp375.privacy.title"), "hand.raised", nil, T("gp375.privacy.d"))
         default:
             if let extra = entry.extra { return (T(extra.titleKey), extra.symbol, nil, T(extra.purposeKey)) }
             if let row = entry.row { return (T(row.titleKey), row.stage2Symbol, nil, T(row.purposeKey)) }
@@ -545,7 +549,7 @@ struct NewProfileView: View {
 
     private func openCompact(_ entry: Z2ProfileTen.Entry) {
         switch entry {
-        case .units, .fewNumbers, .moreSettings, .settingsExtras, .nutritionGoals, .goalWeight, .sources: tenPage = entry
+        case .units, .fewNumbers, .moreSettings, .settingsExtras, .nutritionGoals, .goalWeight, .sources, .privacy: tenPage = entry
         case .language: break
         case .deleteAll: confirmDelete = true
         default:
@@ -596,6 +600,8 @@ struct NewProfileView: View {
             tenRow(entry, title: T("gp355c.profile.goalWeight"), purpose: T("gp355c.profile.goalWeight.d"), symbol: "target")
         case .sources:
             tenRow(entry, title: T("np13.legal.sources"), purpose: T("gp355c.profile.sources.d"), symbol: "books.vertical")
+        case .privacy:
+            tenRow(entry, title: T("gp375.privacy.title"), purpose: T("gp375.privacy.d"), symbol: "hand.raised")
         case .data:
             dataCard
             if let row = entry.row { rowCard(row, titleKey: row.titleKey) }
@@ -664,6 +670,7 @@ struct NewProfileView: View {
             }
         case .goalWeight: SettingsDestination(page: .goalEditor, anchor: nil)
         case .sources: SettingsDestination(page: .sources, anchor: nil)
+        case .privacy: Z2PrivacyPage()
         default: EmptyView()
         }
     }

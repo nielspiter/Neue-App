@@ -122,6 +122,15 @@ extension Z2ProgressBoard {
                           incomplete: Set<String> = [],
                           calendar: Calendar = .current) -> [MonthDay] {
         guard let interval = calendar.dateInterval(of: .month, for: month) else { return [] }
+        return days(in: interval, eatenByDay: eatenByDay, range: range, today: today, neutralToday: neutralToday, history: history,
+                    targetOn: targetOn, protectionDays: protectionDays, incomplete: incomplete, calendar: calendar)
+    }
+
+    /// GP-0375: dieselbe Wertung für jeden Zeitraum (Monat, Kalenderwochen im Fortschritt), Tage bis heute.
+    static func days(in interval: DateInterval, eatenByDay: [Date: Double], range: Z2TargetRange.Range, today: Date,
+                     neutralToday: Bool = false, history: [Z2RangeHistory.Entry] = [],
+                     targetOn: ((Date) -> Double)? = nil, protectionDays: Set<String> = [],
+                     incomplete: Set<String> = [], calendar: Calendar = .current) -> [MonthDay] {
         var out: [MonthDay] = []
         var day: Date = interval.start
         let end: Date = min(interval.end, calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: today)) ?? interval.end)
@@ -141,6 +150,12 @@ extension Z2ProgressBoard {
             day = next
         }
         return out
+    }
+
+    /// Anfang der Kalenderwoche, `weeksAgo` Wochen vor der laufenden, bis zu ihrem Ende.
+    static func calendarWeek(weeksAgo: Int, today: Date, calendar: Calendar) -> DateInterval? {
+        guard let day = calendar.date(byAdding: .day, value: -7 * weeksAgo, to: today) else { return nil }
+        return calendar.dateInterval(of: .weekOfYear, for: day)
     }
 
     /// GP-0316: Gesamtansage des Monats: Tage im Bereich von den gewerteten Tagen (mit Eintrag, ohne den neutralen Tag).

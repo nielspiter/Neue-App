@@ -31,6 +31,11 @@ public enum CoreText {
         date.formatted(Date.FormatStyle(date: .long, time: .omitted).locale(locale))
     }
 
+    /// „30. Dezember“ in der Sprache der Kern-Texte.
+    static func dayAndMonth(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(locale: locale).day().month(.wide))
+    }
+
     static func template(_ key: String) -> String {
         if let own = overrides[key], !own.isEmpty { return own }
         if let languageBundle { return languageBundle.localizedString(forKey: key, value: nil, table: nil) }

@@ -173,15 +173,19 @@ struct Z2RangeCard: View {
 /// Feld 2: Eiweiß, Kohlenhydrate, Fett nur zur Orientierung (keine Wertung „im Ziel“), Balken bis zum Richtwert.
 struct Z2MacroInfoCard: View {
     let summary: NewTodaySummary
+    @Environment(\.dynamicTypeSize) private var typeSize
     private var style: SurfaceStyle { SurfaceStyle.current }
 
-    /// Der Richtwert steht bei drei Vierteln der Spur; darüber hinaus läuft der Balken bis ein Drittel mehr weiter.
-    static let guideShare: Double = 0.75
+    /// Volle Spur = Richtwert; mehr sagt die Zahl darüber, nicht der Balken.
+    static func share(_ eaten: Double, of guide: Double?) -> Double {
+        guard let guide, guide > 0, eaten.isFinite else { return 0 }
+        return min(max(eaten / guide, 0), 1)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
             // GP-0370 (D1): drei schmale Spalten nebeneinander; bei Bedienungshilfen-Schriftgrößen untereinander.
-            Z2XxlStack(alignment: .top, spacing: style.spacing.m) {
+            Z2XxlStack(alignment: .top, spacing: typeSize.isAccessibilitySize ? style.spacing.l : style.spacing.m) {
                 ForEach(style.macroOrder, id: \.self) { macro in
                     column(macro)
                 }
@@ -219,58 +223,41 @@ struct Z2MacroInfoCard: View {
     private func column(_ macro: SurfaceMacro) -> some View {
         let eaten: Double = summary.eatenAmount(macro)
         let guide: Double? = summary.targetAmount(macro).flatMap { $0 > 0 ? $0 : nil }
-        let ratio: Double = guide.map { max(eaten / $0, 0) } ?? 0
         return VStack(alignment: .leading, spacing: style.spacing.xs) {
             Text(title(macro))
-                .font(.footnote)
+                .font(.subheadline)
                 .foregroundColor(style.secondaryText.color)
-                .lineLimit(1)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                 .minimumScaleFactor(0.7)
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) { amount(eaten).fixedSize(); target(guide).fixedSize() }
-                VStack(alignment: .leading, spacing: 0) { amount(eaten); target(guide) }
-            }
-            bar(macro, ratio: ratio, hasGuide: guide != nil)
-                .padding(.top, style.spacing.xs)
+            amount(eaten, guide: guide)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                .minimumScaleFactor(0.7)
+            bar(Self.share(eaten, of: guide))
+                .padding(.top, 2)
                 .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func amount(_ eaten: Double) -> some View {
-        Text(T("gp291.grams", Int(eaten.rounded())))
-            .font(.title3)
+    /// „104 g von 119“ als ein Text: So geht in keiner Schriftgröße der Abstand vor „von“ verloren.
+    private func amount(_ eaten: Double, guide: Double?) -> Text {
+        let number: Text = Text(T("gp291.grams", Int(eaten.rounded())))
+            .font(.title3.weight(.medium))
             .foregroundColor(style.primaryText.color)
+        guard let guide else { return number }
+        return number + Text(verbatim: " ").font(.footnote)
+            + Text(T("gp374.macro.of", Int(guide.rounded()))).font(.footnote).foregroundColor(style.secondaryText.color)
     }
 
-    @ViewBuilder private func target(_ guide: Double?) -> some View {
-        if let guide {
-            Text(T("gp374.macro.of", Int(guide.rounded())))
-                .font(.footnote)
-                .foregroundColor(style.secondaryText.color)
-        }
-    }
-
-    /// Spur 4 hoch, Strich am Richtwert; was darüber hinausgeht, blasser dahinter. Keine Wertung.
-    private func bar(_ macro: SurfaceMacro, ratio: Double, hasGuide: Bool) -> some View {
+    /// Spur 4 hoch, eine ruhige Farbe für alle drei; keine Wertung.
+    private func bar(_ share: Double) -> some View {
         GeometryReader { geo in
-            let width: CGFloat = geo.size.width
-            let filled: CGFloat = width * CGFloat(min(ratio, 1) * Self.guideShare)
-            let beyond: CGFloat = width * CGFloat(min(ratio * Self.guideShare, 1))
             ZStack(alignment: .leading) {
-                Capsule().fill(Z2PlateTone.track.color).frame(height: 4)
-                if ratio > 1 {
-                    Capsule().fill(style.accent(for: macro).color.opacity(0.42)).frame(width: beyond, height: 4)
-                }
-                Capsule().fill(style.accent(for: macro).color).frame(width: filled, height: 4)
-                if hasGuide {
-                    Rectangle().fill(style.primaryText.color).frame(width: 2, height: 12)
-                        .offset(x: width * CGFloat(Self.guideShare) - 1)
-                }
+                Capsule().fill(Z2PlateTone.bar.color)
+                Capsule().fill(style.primaryText.color).frame(width: geo.size.width * CGFloat(share))
             }
-            .frame(height: 12)
         }
-        .frame(height: 12)
+        .frame(height: 4)
     }
 }
 

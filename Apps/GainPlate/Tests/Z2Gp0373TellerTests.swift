@@ -30,12 +30,11 @@ final class Z2Gp0373TellerTests: XCTestCase {
             .appendingPathComponent("Sources/Design/FoodArt.swift").path))
     }
 
-    /// Ohne Foto zeigt die Zeile nur den Anteil am Tag; ohne Zahl bleibt der Teller leer.
-    func testRowImageShowsAShareAndInventsNothing() throws {
-        XCTAssertNil(Z2FoodImage.share(kcal: nil), "Schutzfall und zahlenarm: leerer Teller")
-        XCTAssertNil(Z2FoodImage.share(kcal: 0))
-        XCTAssertEqual(try XCTUnwrap(Z2FoodImage.share(kcal: 750, full: 3_000)), 0.25, accuracy: 0.0001)
-        XCTAssertEqual(try XCTUnwrap(Z2FoodImage.share(kcal: 9_000, full: 3_000)), 1, accuracy: 0.0001)
+    /// Ohne Foto zeigt die Zeile den Anfangsbuchstaben des Gerichts; ohne Namen bleibt der Teller leer.
+    func testRowImageShowsTheInitialAndInventsNothing() {
+        XCTAssertEqual(Z2FoodImage.initial("skyr mit Beeren"), "S")
+        XCTAssertEqual(Z2FoodImage.initial("  Äpfel"), "Ä")
+        XCTAssertEqual(Z2FoodImage.initial(""), "")
     }
 
     // MARK: Teller
@@ -55,8 +54,9 @@ final class Z2Gp0373TellerTests: XCTestCase {
 
     func testExampleDayUsesTheAppsOwnPhotos() throws {
         let day = try XCTUnwrap(Z2PaywallHero.exampleDay())
-        XCTAssertEqual(day.photos.count, 4, "vier Mahlzeiten mit Foto, eine ohne")
-        XCTAssertNil(day.photos[day.plate.segments[3].id], "so sieht eine Mahlzeit ohne Foto aus")
+        XCTAssertEqual(day.photos.count, Z2PaywallHero.meals.count, "jede Mahlzeit des Beispiels hat ihr Foto")
+        XCTAssertNotNil(Z2PaywallHero.examplePhoto(), "das Foto, aus dem das Stück herausgezogen wird")
+        XCTAssertEqual(day.plate.level, .inside)
         XCTAssertGreaterThanOrEqual(day.plate.eatenEnd, day.plate.bandStart ?? 1, "der Beispieltag endet im Zielbereich")
     }
 
@@ -93,9 +93,12 @@ final class Z2Gp0373TellerTests: XCTestCase {
     func testPaywallIsBriefAndNamesTheLimitFirst() throws {
         let content = Recipe.paywall()
         XCTAssertTrue(content.calmBrief)
+        XCTAssertTrue(content.calmTiles)
+        XCTAssertEqual(content.subheadline, T("gp375.pay.sub", PremiumGate.trialDailyCap, PremiumGate.dailyCap))
         let shown = content.benefits.prefix(3).map(\.text)
         XCTAssertEqual(shown, [T("pay5.b.estimates", PremiumGate.trialDailyCap, PremiumGate.dailyCap), T("pay5.b.menu"),
                                T("pay5.b.weekplan")])
         XCTAssertFalse(PaywallContent(headline: "x", benefits: []).calmBrief, "andere Apps unverändert")
+        XCTAssertFalse(PaywallContent(headline: "x", benefits: []).calmTiles)
     }
 }

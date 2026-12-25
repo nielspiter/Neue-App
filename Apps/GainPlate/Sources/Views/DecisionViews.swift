@@ -428,8 +428,7 @@ struct RecipeImportView: View {
                 Text(T("text.consent.short")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 DisclosureGroup(T("text.consent.more")) {
-                    Text(T("kern.consent.details")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    ConsentDetails(sections: Z2ConsentGuide.sections())
                 }
                 .font(.footnote)
             }

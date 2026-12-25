@@ -59,7 +59,10 @@ extension Recipe {
             // Speisekarte, Packungen und Rezeptseiten haben kleine Schrift.
             sendsFineDetail: true,
             context: { analysisContext(mode: mode) },
-            capturePrivacyLine: Z2CapturePrivacy.line(fineDetail: true)
+            capturePrivacyLine: Z2CapturePrivacy.line(fineDetail: true),
+            captureStyle: .framed(circle: false),
+            capturePrivacyShort: Z2CapturePrivacy.short(fineDetail: true),
+            consentGuide: Z2ConsentGuide.guide()
         )
     }
 }

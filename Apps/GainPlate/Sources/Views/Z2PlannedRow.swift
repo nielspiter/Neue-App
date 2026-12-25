@@ -10,13 +10,15 @@ struct Z2PlannedRow: View {
     let onSkip: () -> Void
     let onReopen: () -> Void
     let onEdit: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
         Z2XxlStack(alignment: .center, spacing: style.spacing.s) {
             Z2XxlStack(spacing: style.spacing.m) {
-            Z2FoodImage(data: occurrence.item.photo,
-                        kcal: showsNumbers && occurrence.item.hasValues ? occurrence.item.kcal : nil)
+            // Noch nicht gegessen: blasser als die Zeilen unter „Gegessen“.
+            Z2FoodImage(data: occurrence.item.photo, name: occurrence.item.name, side: typeSize.isAccessibilitySize ? 120 : 44)
+                .opacity(0.5)
             VStack(alignment: .leading, spacing: 2) {
                 Text(occurrence.item.name)
                     .font(.body.weight(.medium))

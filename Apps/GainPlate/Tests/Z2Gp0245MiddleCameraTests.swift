@@ -2,7 +2,7 @@ import XCTest
 import PhotoCore
 @testable import GainPlate
 
-/// GP-0245: Mitte öffnet in Stufe 2 die Kamera (Foto = 3 Tipper, gemessen nach GP-0266), die übrigen Wege stehen als Reihe darunter (2 Tipper).
+/// GP-0245: Mitte öffnet in Stufe 2 die Kamera (Foto = 3 Tipper, gemessen nach GP-0266), die übrigen Wege stehen neben dem Auslöser (Strichcode) und hinter „Mehr“.
 final class Z2Gp0245MiddleCameraTests: XCTestCase {
     func testMiddleOpensCameraOnlyInStage2WhenEstimateMayStart() {
         XCTAssertEqual(Z2MiddleCamera.middleAction(stage2: true, start: .allowed), .camera)
@@ -23,7 +23,7 @@ final class Z2Gp0245MiddleCameraTests: XCTestCase {
         var picked: [NewEntryChoice] = []
         let entries = Z2MiddleCamera.entries(visible: NewEntryChoice.allCases) { picked.append($0) }
         XCTAssertEqual(entries.count, 3)
-        XCTAssertEqual(entries.map(\.title), [T("s2.np45.choice.barcode"), T("s2.np45.choice.search"), T("s2.np45.choice.saved")])
+        XCTAssertEqual(entries.map(\.title), [T("gp375.camera.barcode"), T("s2.np45.choice.search"), T("s2.np45.choice.saved")])
         XCTAssertEqual(entries.map(\.systemImage), ["barcode.viewfinder", "magnifyingglass", "bookmark"])
         entries.forEach { $0.action() }
         XCTAssertEqual(picked, [.barcode, .search, .saved])
@@ -33,7 +33,7 @@ final class Z2Gp0245MiddleCameraTests: XCTestCase {
         let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         let root = try String(contentsOf: app.appendingPathComponent("Sources/Views/RootView.swift"), encoding: .utf8)
         XCTAssertTrue(root.contains("onScan: { middleTapped() }"))
-        XCTAssertTrue(root.contains("config.alternateEntries = Z2MiddleCamera.entries(visible: visibleEntryChoices, typeSize: typeSize)"))
+        XCTAssertTrue(root.contains("config.alternateEntries = Z2MiddleCamera.entries(visible: visibleEntryChoices) { choice in"))
         XCTAssertTrue(root.contains("if let choice = cameraRowChoice"))
     }
 }

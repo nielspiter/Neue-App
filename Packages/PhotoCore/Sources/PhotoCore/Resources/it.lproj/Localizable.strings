@@ -291,3 +291,16 @@
 "report.chain.broken" = "Catena di checksum verificata: modificata o danneggiata dalla riga %d.";
 "due.many" = "%d scadenze";
 "paywall.restore.unreachable" = "L’App Store non è raggiungibile al momento: non possiamo ancora sapere se esiste un acquisto. Riprova più tardi.";
+"capture.describe" = "Descrivi";
+"capture.more" = "Altro";
+"capture.photos" = "Foto";
+"capture.turn" = "Ruota";
+"capture.privacy.more" = "Altro";
+"consent.details.open" = "espanso";
+"consent.details.closed" = "compresso";
+"plan.monthly.note" = "disdici ogni mese";
+"trial.path.today" = "Oggi";
+"trial.path.reminder" = "Promemoria";
+"trial.path.reminder.ask" = "Promemoria, se lo consenti";
+"trial.path.charge" = "%@, primo addebito";
+"paywall.renews" = "Si rinnova automaticamente finché non disdici. Puoi disdire quando vuoi; per il periodo in corso, fino a 24 ore prima della scadenza.";

@@ -2,15 +2,15 @@ import Foundation
 
 /// GP-0355 (Video 10.12., B3): Kopfzeile von „Heute“ (neue Oberfläche, Stufe 2). Von links nach rechts: das Datum wie bei
 /// Apple („Donnerstag, 11. Dezember“, Sprache und Reihenfolge aus der Gerätesprache, nicht fest geschrieben), dann das
-/// Kalender-Symbol, ganz rechts Zeichen und Name der App. Darunter die runden Tage der Woche (B4).
+/// Kalender-Symbol ganz rechts (GP-0375: Zeichen und Name stehen nur auf „Willkommen“). Darunter die Tage der Woche (B4).
 /// Der Name kommt nur aus `AppName.display` (Anzeigename der App); eine Umbenennung ändert ihn an einer Stelle.
 enum Z2TodayHeader {
     enum Part: String, CaseIterable {
-        case date, calendar, mark
+        case date, calendar
     }
 
     /// Reihenfolge der Kopfzeile (links nach rechts).
-    static let order: [Part] = [.date, .calendar, .mark]
+    static let order: [Part] = [.date, .calendar]
 
     /// Vorlage für den Wochentag ausgeschrieben, Tag und Monat ausgeschrieben, ohne Jahr. Das Gerät setzt daraus die
     /// übliche Form seiner Sprache („Donnerstag, 11. Dezember“ bzw. „Thursday, December 11“).

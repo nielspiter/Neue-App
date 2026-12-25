@@ -106,7 +106,7 @@
 
 /* Scan */
 "scan.title" = "Fotografeer je eten";
-"scan.tip.anchor" = "Fotografeer je hele bord schuin van boven, met een vork of je hand ernaast";
+"scan.tip.anchor" = "Hele bord, schuin van boven, met vork";
 "scan.describe" = "Wat zit erin? (optioneel, bijv. met kaas)";
 "scan.step.1" = "Eten herkennen …";
 "scan.step.2" = "Portie schatten …";
@@ -250,7 +250,7 @@
 "s2.items.more" = "Meer";
 "s2.items.nudge.a11y" = "%1$@: %2$@";
 "s2.items.sum" = "Totaal";
-"fat.question" = "Zat er olie, boter of saus bij?";
+"fat.question" = "Kwam er nog olie, boter of saus bij?";
 "fat.hint" = "Vet zie je nauwelijks op foto’s. Een eetlepel olie levert zo’n 90 kcal.";
 "fat.hint.likely" = "Het lijkt gebakken of romig, of er zit saus bij. Vet zie je nauwelijks op foto’s: een eetlepel olie levert zo’n 90 kcal.";
 "fat.none" = "Nee";
@@ -280,11 +280,7 @@
 "meal.again.hint" = "Voegt dezelfde maaltijd opnieuw toe op het huidige tijdstip. Je hoeft geen nieuwe foto te maken.";
 
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
-"kern.consent.title" = "Voordat je je eerste maaltijd fotografeert";
-"kern.consent.send.title" = "Voor de schatting versturen we je maaltijdfoto of je tekst, samen met de afgeronde waarden die je vandaag nog nodig hebt";
-"kern.consent.send.detail" = "Dat zijn de kcal en grammen eiwit die je vandaag nog nodig hebt, afgerond op hele getallen. We versturen deze gegevens versleuteld, zonder locatie- of cameragegevens. Je gewicht, leeftijd en doel sturen we niet mee.";
-"kern.consent.local.title" = "Je dagboek staat op deze iPhone";
-"kern.consent.local.detail" = "We versturen foto's en beschrijvingen van je eten (bord, menukaart, verpakking, recept) alleen voor analyse als je daarvoor kiest en toestemming hebt gegeven. Je hebt geen account nodig. Je kunt je toestemming altijd intrekken via Plan › App en gegevens of Profiel › Gegevens › Export en back-up.";
+"kern.consent.title" = "Voor je eerste foto";
 "kern.consent.agree" = "Oké, maak een foto";
 "kern.capture.private" = "Je dagboek staat op deze iPhone. We versturen foto's en beschrijvingen van je eten (bord, menukaart, verpakking, recept) alleen voor analyse als je daarvoor kiest en toestemming hebt gegeven.";
 "export.button" = "Dagboek exporteren als tabel";
@@ -694,9 +690,7 @@
 "entry.barcode" = "Barcode scannen";
 "slot.add" = "%@ invoeren zonder foto";
 /* Ergebnis, Zustimmung, Abgleich (30.11.) */
-"kern.consent.who.title" = "Via onze tussenserver naar %@";
 "kern.consent.who.detail" = "Wij en de tussenserver slaan hier niets van op. Volgens de eigen voorwaarden gebruikt %@ je aanvragen niet om AI te trainen. De dienst kan ze wel kort bewaren om misbruik op te sporen.";
-"kern.consent.details" = "Bij elke schatting versturen we een foto van je maaltijd (maximaal 1280 pixels, zonder locatie- of cameragegevens), je tekst (maximaal 200 tekens) of, als je een gerecht via een link deelt, alleen het adres van die link. We sturen ook hoeveel kcal en eiwitten je nog over hebt (afgerond), je eventuele beschrijving of correctie, je taal en regio, een vaste appsleutel en een willekeurige apparaat-ID die niet aan jou is gekoppeld (alleen om te veel aanvragen te voorkomen). De gegevens gaan via onze tussenserver (Cloudflare, die niets opslaat) naar de AI-dienst. Ze worden alleen voor deze schatting gebruikt. Alleen als je de dieptesensor (test) hebt aangezet, sturen we bij een foto van je bord ook een korte tekst over de beeldgrootte en de afstand tot de camera (bijv. ‘Beeld toont ca. 38 × 29 cm, camera op 41 cm afstand’). De dieptekaart zelf wordt nooit verstuurd. Producten en barcodes zoeken we apart op bij Open Food Facts, zonder foto of apparaat-ID.";
 "kern.consent.decline" = "Nee, invoeren zonder foto";
 "kern.consent.fine" = "Zonder toestemming versturen we niets. Je kunt nog steeds iets invoeren via de zoekfunctie, met een barcode of met je eigen waarden.";
 "kern.failure.notCounted" = "Deze poging telt niet mee als schatting. Na het sluiten kun je je maaltijd meteen invoeren via de zoekfunctie of door het aantal kcal op te geven. De tijd blijft hetzelfde.";
@@ -2984,7 +2978,7 @@
 "own4.share.p.ingredientValues" = "%1$@ · %2$@ g · %3$@ kcal";
 "own4.step.planned.d" = "Noteer als gegeten. Je vindt ‘Overslaan’ in je dagboek.";
 "own4.start.title" = "Je dag op één bord.";
-"own4.start.purpose" = "Elke maaltijd wordt een stuk. Is de rand groen, dan zit je in je streefbereik.";
+"own4.start.purpose" = "Fotografeer je eten, elke maaltijd wordt een stuk. Is de rand groen, dan zit je in je streefbereik voor calorieën.";
 "own4.start.new" = "Aan de slag";
 "own4.start.restore" = "Back-up importeren";
 "own4.start.restore.d" = "Nieuwe iPhone? Zet je dagboek, doelen en eigen gerechten over vanuit je back-up.";
@@ -3303,7 +3297,7 @@
 "astra1.result.loggedIn" = "Toegevoegd aan %@";
 "astra1.result.loggedInKcal" = "Toegevoegd aan %1$@ · %2$@";
 "astra1.result.loggedShort" = "Toegevoegd";
-"astra1.result.eatenTitle" = "Hoeveel heb je gegeten van wat er op je bord lag?";
+"astra1.result.eatenTitle" = "Hoeveel heb je ervan gegeten?";
 "astra1.detail.servedPlate" = "Alles op mijn bord";
 "astra1.share.before" = "Tot nu toe: %@ van wat er op je bord lag. Als je dit aanpast, worden de waarden opnieuw berekend.";
 "astra1.share.change" = "Eerst: %1$@, nu: %2$@ – van wat er op je bord lag.";
@@ -5892,7 +5886,7 @@
 "gp374.planned.reaches.dinner" = "Met het geplande avondeten kom je er.";
 "gp374.planned.reaches.snack" = "Met de geplande maaltijd kom je er.";
 "gp374.first.plate" = "Leg je eerste maaltijd op het bord";
-"gp374.first.sentence" = "Tik op de camera. Elke maaltijd wordt een stuk, tot aan de groene boog.";
+"gp374.first.sentence" = "Tik op de camera. Elke maaltijd wordt een stuk, tot het doel op de rand.";
 "gp374.first.other" = "Liever zoeken of scannen";
 "gp374.level.inside" = "%d in bereik";
 "gp374.level.below" = "%d eronder";
@@ -5902,20 +5896,18 @@
 "gp374.macro.of" = "van %d";
 "gp374.entry.free" = "Zoeken, barcode en dagboek zijn altijd gratis.";
 "gp374.search.clear" = "Zoekopdracht wissen";
-"gp374.progress.since" = "%1$@ sinds %2$@";
 "gp374.week.title" = "Je week";
 "gp374.fold.open" = "uitgevouwen";
 "gp374.fold.closed" = "ingevouwen";
 "gp374.strip.goal.left" = "nog %@";
 "gp374.result.change" = "Wijzigen";
-"gp374.result.for" = "Invoeren bij";
 "gp374.result.after" = "Daarna nog %@ kcal tot je streefbereik";
 "gp374.result.after.inside" = "Daarna zit je in je streefbereik";
 "gp374.result.after.over" = "Daarna %@ kcal boven je streefbereik";
 "gp374.eaten.threeQuarters" = "Driekwart";
 "gp374.eaten.half" = "De helft";
 "gp374.eaten.other" = "Anders";
-"gp374.welcome.a11y" = "Voorbeeld: het dagbord vult zich met drie maaltijden tot aan het groene streefbereik.";
+"gp374.welcome.a11y" = "Voorbeeld: het dagbord vult zich met vier maaltijden, dan wordt de rand groen.";
 "gp374.welcome.price" = "Schatten via foto hoort bij Premium: 14 dagen gratis proberen, daarna een abonnement dat doorloopt tot je opzegt. Zoeken en barcode blijven gratis.";
 "gp374.shot.oats" = "Havermout met melk";
 "gp374.shot.toast" = "Toast met gebakken ei";
@@ -5925,7 +5917,6 @@
 "gp374.shot.salad" = "Grote salade";
 "gp374.shot.bowl" = "Rijstbowl met groente";
 "gp374.shot.curry" = "Curry met rijst";
-"gp374.shot.soup" = "Linzensoep met brood";
 "gp374.demo.tofu" = "Tofu, gebakken";
 "gp374.demo.broccoli" = "Broccoli";
 "gp374.demo.cauliflower" = "Bloemkool";
@@ -5933,3 +5924,57 @@
 "gp374.demo.sauce" = "Saus en olie";
 "gp374.demo.tip" = "Een portie rijst geeft ongeveer 350 kcal extra, een glas volle melk 130 kcal en 7 g eiwit.";
 "gp374.demo.reason" = "De stukjes zijn goed te zien; hoeveel olie er in de pan zat, is op de foto onzeker.";
+
+"gp375.range.band" = "Je streefbereik: %1$@ tot %2$@ kcal.";
+"gp375.day.running" = "loopt";
+"gp375.day.below" = "eronder";
+"gp375.day.over" = "erboven";
+"gp375.week.of" = "van %d dagen";
+"gp375.week.of.one" = "van %d dag";
+"gp375.week.none" = "Nog geen hele dag deze week.";
+"gp375.week.kcal" = "Calorieën per dag";
+"gp375.strip.spent.tick" = "Klein streepje: gemiddeld gegeten, %@ kcal.";
+"gp375.weeks.before" = "De twee weken ervoor";
+"gp375.weight.up" = "%@ aangekomen";
+"gp375.weight.down" = "%@ afgevallen";
+"gp375.weight.same" = "Gewicht gelijk gebleven";
+"gp375.weight.left" = "nog %1$@ tot %2$@";
+"gp375.found.more" = "%1$@ en nog %2$d";
+"gp375.fat.hint" = "Met je antwoord wordt de marge kleiner.";
+"gp375.fat.unknown" = "Weet ik niet";
+"gp375.shot.chicken" = "Gegrilde kip";
+"gp375.camera.barcode" = "Barcode";
+"gp375.camera.short" = "Voor de schatting gaan de foto en je afgeronde resterende dagwaarden via onze tussenserver naar %@.";
+"gp375.camera.short.fine" = "Voor de analyse gaat de foto via onze tussenserver naar %@.";
+"gp375.privacy.title" = "Privacy";
+"gp375.privacy.d" = "Wat er voor analyse wordt verstuurd, en je toestemming.";
+"gp375.consent.exact" = "Heel precies";
+"gp375.consent.send.t" = "Je maaltijdfoto gaat naar %@";
+"gp375.consent.send.d" = "Of je tekst, altijd via onze tussenserver. Plus, afgerond, hoeveel kcal en gram eiwit je vandaag nog nodig hebt.";
+"gp375.consent.not.t" = "Dit gaat niet mee";
+"gp375.consent.not.d" = "Gewicht, leeftijd en doel. Locatie en cameragegevens halen we eerst uit de foto.";
+"gp375.consent.keep.t" = "Wij slaan er niets van op";
+"gp375.consent.keep.d" = "%@ kan het kort bewaren om misbruik op te sporen.";
+"gp375.consent.back.t" = "Toestemming altijd intrekken";
+"gp375.consent.back.d" = "In je profiel onder ‘Privacy’.";
+"gp375.consent.out.h" = "Wat er wordt verstuurd";
+"gp375.consent.out.photo" = "Je maaltijdfoto, verkleind tot maximaal 1280 pixels; bij een menukaart, verpakking of recept maximaal 2048, zodat kleine letters leesbaar blijven. Locatie en cameragegevens zijn eruit gehaald. Tot 4 foto’s als je er meer maakt.";
+"gp375.consent.out.text" = "In plaats van een foto je tekst: maximaal 200 tekens, bij recepten 600. Bij een gerecht via een link alleen het adres en een korte titel.";
+"gp375.consent.out.open" = "Bij een bord of beschreven maaltijd: hoeveel kcal en gram eiwit je vandaag nog nodig hebt, afgerond op hele getallen.";
+"gp375.consent.out.note" = "Wat je er zelf bij schrijft: een beschrijving of correctie.";
+"gp375.consent.out.kind" = "Het soort analyse, bijvoorbeeld menukaart.";
+"gp375.consent.out.locale" = "Taal en regio zoals ingesteld op je iPhone, niet je locatie.";
+"gp375.consent.out.ids" = "De ID van de app, een vaste appsleutel, de dienst waarmee je hebt ingestemd en een willekeurige apparaat-ID die niet aan jou is gekoppeld, alleen om te veel aanvragen te voorkomen.";
+"gp375.consent.who.h" = "Naar wie";
+"gp375.consent.who.relay" = "Versleuteld naar onze tussenserver (Cloudflare), dan naar %@. Regio, sleutel en apparaat-ID ziet alleen de tussenserver. Wij en de tussenserver slaan er niets van op.";
+"gp375.consent.who.train" = "Volgens de eigen voorwaarden gebruikt %@ aanvragen niet om AI te trainen en kan ze kort bewaren om misbruik op te sporen.";
+"gp375.consent.why.h" = "Waarvoor en wanneer";
+"gp375.consent.why.only" = "Alleen voor deze schatting, alleen als je daarvoor kiest en toestemming hebt gegeven.";
+"gp375.consent.why.diary" = "Je dagboek staat op deze iPhone. Je hebt geen account nodig.";
+"gp375.consent.depth.h" = "Alleen met dieptesensor (test)";
+"gp375.consent.depth" = "Heb je de dieptesensor aangezet, dan sturen we bij een foto van je bord ook een korte tekst over beeldgrootte en afstand mee, bijvoorbeeld ‘Beeld toont ca. 38 × 29 cm, camera op 41 cm afstand’. De dieptekaart zelf wordt nooit verstuurd.";
+"gp375.consent.off.h" = "Toestemming intrekken";
+"gp375.consent.off" = "Altijd in je profiel onder ‘Privacy’. Daarna verstuurt Kalorama niets meer voor analyse tot je opnieuw toestemming geeft. Je invoer blijft bewaard.";
+"gp375.consent.search.h" = "Zoeken en barcode";
+"gp375.consent.search" = "Die vragen apart Open Food Facts, zonder foto en zonder apparaat-ID.";
+"gp375.pay.sub" = "Tot %1$d schattingen per dag in de proef, %2$d met abonnement. Plus menukaart via foto en weekplan.";

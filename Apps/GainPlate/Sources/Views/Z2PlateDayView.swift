@@ -9,9 +9,9 @@ struct Z2PlateDayView: View {
     var onOpenDay: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    static let standardSide: CGFloat = 305
+    static let standardSide: CGFloat = 261
 
-    /// 305 pt; bei Bedienungshilfen-Schriftgrößen die ganze Breite der Seite (höchstens 353).
+    /// 261 pt; bei Bedienungshilfen-Schriftgrößen die ganze Breite der Seite (höchstens 353).
     static func side(isAccessibilitySize: Bool, screen: CGFloat = UIScreen.main.bounds.width) -> CGFloat {
         let room: CGFloat = max(screen - 40, 200)
         return min(isAccessibilitySize ? 353 : standardSide, room)
@@ -19,7 +19,7 @@ struct Z2PlateDayView: View {
 
     var body: some View {
         let side: CGFloat = Self.side(isAccessibilitySize: typeSize.isAccessibilitySize)
-        Z2PlateRing(plate: plate, side: side, photos: photos, showsWords: true)
+        Z2PlateRing(plate: plate, side: side, photos: photos, showsWords: true, largeWords: typeSize.isAccessibilitySize)
             .contentShape(Circle())
             .gesture(SpatialTapGesture().onEnded { tap in
                 if let id = Self.meal(at: tap.location, plate: plate, side: side) {

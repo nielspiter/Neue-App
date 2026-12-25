@@ -208,7 +208,7 @@ struct Z2PlusSheetContent: View {
 
     private func quickRow(_ item: Quick) -> some View {
         HStack(spacing: style.spacing.m) {
-            Z2FoodImage(data: item.photo, kcal: item.kcal)
+            Z2FoodImage(data: item.photo, name: item.name)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.name)
                     .font(.body.weight(.medium))

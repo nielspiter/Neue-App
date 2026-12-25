@@ -113,7 +113,7 @@ final class Z2Gp0351SollSevenTests: XCTestCase {
                        "gp291.delta", "gp300.word", "gp349.day", "checkmark", "xmark"] {
             XCTAssertFalse(card.contains(rating), "keine Wertung im Nährwerte-Feld: \(rating)")
         }
-        XCTAssertTrue(card.contains("style.accent(for: macro)"), "Balken in der Farbe des Nährwerts, nicht nach Lage")
+        XCTAssertTrue(card.contains("style.primaryText.color"), "ruhige dunkle Balken, nie eine Farbe nach Lage")
         XCTAssertEqual(T("gp300.macros.note").isEmpty, false)
     }
 

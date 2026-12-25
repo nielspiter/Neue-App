@@ -209,7 +209,11 @@ struct Z2CalendarPanel: View {
         let isSelected: Bool = cal.isDate(d, inSameDayAs: selected)
         let selectable: Bool = Z2CalendarZoom.isSelectable(d, today: .now, calendar: cal)
         var label: String = Z2MonthDots.label(date: d, hasEntry: mark?.has == true, calendar: cal)
-        if let level = mark?.level { label += ", " + T(Self.levelKey(level)) }
+        if cal.isDateInToday(d), mark?.has == true {
+            label += ", " + T("gp375.day.running")
+        } else if let level = mark?.level {
+            label += ", " + T(Self.levelKey(level))
+        }
         return Button { pick(d) } label: {
             VStack(spacing: 2) {
                 Text(d.formatted(.dateTime.day()))
@@ -219,7 +223,7 @@ struct Z2CalendarPanel: View {
                     .foregroundColor(isSelected ? style.accentTint.color
                                      : (selectable ? style.primaryText.color : style.secondaryText.color))
                 if selectable {
-                    Z2DayPlate(mark: mark, side: 42)
+                    Z2DayPlate(mark: mark, side: 42, isRunning: cal.isDateInToday(d) && mark?.has == true)
                 } else {
                     Color.clear.frame(width: 42, height: 14)
                 }
@@ -304,10 +308,10 @@ struct Z2CalendarPanel: View {
         .accessibilityValue(T("gp292.year.days", entries))
     }
 
-    /// Ohne Wertung (Schutzfall, zahlenarm) bleibt „eingetragen“ ein blauer Punkt.
+    /// Ohne Wertung (Schutzfall, zahlenarm, laufender Tag) bleibt „eingetragen“ ein blauer Punkt.
     @ViewBuilder private func dayDot(_ d: Date, mark: Z2DayMark?, side: CGFloat) -> some View {
         ZStack {
-            if mark?.has == true, mark?.level == nil {
+            if mark?.has == true, mark?.level == nil || cal.isDateInToday(d) {
                 Circle().fill(style.accentTint.color).frame(width: side * 0.5, height: side * 0.5)
             } else {
                 Z2LevelDot(level: mark?.level, side: side)

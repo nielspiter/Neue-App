@@ -85,15 +85,13 @@ final class Z2Gp0355VideoTenTests: XCTestCase {
 
     // MARK: B2–B4 Kopfzeile
 
-    func testHeaderOrderDateCalendarMark() throws {
-        XCTAssertEqual(Z2TodayHeader.order, [.date, .calendar, .mark])
+    func testHeaderOrderDateCalendar() throws {
+        XCTAssertEqual(Z2TodayHeader.order, [.date, .calendar])
         let today = try source("Sources/Views/NewTodayView.swift")
         let bar = try block(today, from: "private var topBar: some View {", to: "private var calendarToggle: some View {")
         let date = try XCTUnwrap(bar.range(of: "dateTitle")).lowerBound
         let calendar = try XCTUnwrap(bar.range(of: "if calendarOn { calendarToggle }")).lowerBound
-        let mark = try XCTUnwrap(bar.range(of: "Z2HeaderMark()")).lowerBound
         XCTAssertLessThan(date, calendar)
-        XCTAssertLessThan(calendar, mark)
         // Darunter die runden Tage (B4): die Kopfzeile steht vor der Wochenleiste.
         XCTAssertTrue(today.contains("topBar\n                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)\n                    if !weekOnTop {\n                        calendarRow"))
     }

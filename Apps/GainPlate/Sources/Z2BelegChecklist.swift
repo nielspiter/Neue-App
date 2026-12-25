@@ -9,9 +9,9 @@ enum Z2BelegChecklist {
     /// Texte der Grundfotos, die auch dunkel und in größter Schrift zu sehen sein müssen.
     private static let grundfotos: [Int: [String]] = [
         // Zustimmung vor dem ersten Foto: Titel, Empfänger mit Namen des Dienstes, Zusatz zu Speichern und Training.
-        1: ["kern.consent.title", "kern.consent.who.title", "kern.consent.who.detail"],
-        // Kamera: einheitlicher Satz, Fakten aus dem Datenblatt, Zusatz der Zustimmung (GP-0201, GP-0205).
-        2: ["priv9.sentence", "gp201.capture.privacy", "kern.consent.who.detail"],
+        1: ["kern.consent.title", "gp375.consent.send.t", "gp375.consent.keep.d", "gp375.consent.exact"],
+        // Kamera: kurzer Satz mit Tageswerten, Vermittler und Dienst (GP-0375); der volle Satz steht hinter „Mehr“.
+        2: ["gp375.camera.short"],
         // Korrigieren: Blatt „Mahlzeit ergänzen“ mit Gericht und Posten (GP-0206).
         4: ["correct.title", "correct.meal", "correct.items"],
         // Profil › Ich › Abo: kündigen sichtbar.

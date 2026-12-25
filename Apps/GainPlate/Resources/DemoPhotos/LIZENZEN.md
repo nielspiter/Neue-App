@@ -13,3 +13,4 @@ Alle Fotos sind zugeschnitten und leicht aufgehellt. Sie erscheinen nur auf Will
 | demo-salad.jpg | CC0 | Henrique Félix henriquefelix | https://commons.wikimedia.org/wiki/File:Salad_Bowl_(Unsplash).jpg |
 | demo-bowl.jpg | CC0 | Andy Li | https://commons.wikimedia.org/wiki/File:Tasty_Buddha_Bowl_with_Falafel_-_Dyke_Road_Park_Cafe_2025-05-09.jpg |
 | demo-curry.jpg | CC0 | Andy Li | https://commons.wikimedia.org/wiki/File:Chana_Masala_-_Mohammed_-_Spice_Of_Life_2024-05-27.jpg |
+| demo-chicken.jpg | CC0 | NeONBRAND neonbrand | https://commons.wikimedia.org/wiki/File:Dinner_is_served_(Unsplash).jpg |

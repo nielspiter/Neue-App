@@ -106,7 +106,7 @@
 
 /* Scan */
 "scan.title" = "Fotografa a tua refeição";
-"scan.tip.anchor" = "Fotografa o prato inteiro ligeiramente de cima, com um garfo ou a mão ao lado";
+"scan.tip.anchor" = "Prato inteiro, em ângulo, com um garfo";
 "scan.describe" = "O que é? (opcional, ex.: com queijo)";
 "scan.step.1" = "A identificar os alimentos …";
 "scan.step.2" = "A estimar a porção …";
@@ -250,7 +250,7 @@
 "s2.items.more" = "Mais";
 "s2.items.nudge.a11y" = "%1$@: %2$@";
 "s2.items.sum" = "Total";
-"fat.question" = "Tinha óleo, manteiga ou molho?";
+"fat.question" = "Levou ainda óleo, manteiga ou molho?";
 "fat.hint" = "A gordura mal se vê nas fotos. Uma colher de sopa de óleo tem cerca de 90 kcal.";
 "fat.hint.likely" = "O prato parece frito, cremoso ou com molho. A gordura mal se vê nas fotos: uma colher de sopa de óleo tem cerca de 90 kcal.";
 "fat.none" = "Não";
@@ -280,11 +280,7 @@
 "meal.again.hint" = "Volta a registar a mesma refeição à hora atual, sem precisares de tirar outra foto.";
 
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
-"kern.consent.title" = "Antes de fotografares o teu primeiro prato";
-"kern.consent.send.title" = "Para fazer a estimativa, enviamos a foto da refeição ou o teu texto, juntamente com os valores arredondados do que te falta para hoje.";
-"kern.consent.send.detail" = "São as kcal e os gramas de proteína que ainda te faltam hoje, arredondados a números inteiros. O envio é encriptado e não inclui dados de localização nem da câmara. O teu peso, a tua idade e o teu objetivo não são enviados.";
-"kern.consent.local.title" = "O teu diário fica neste iPhone";
-"kern.consent.local.detail" = "As fotos e descrições do que comes (prato, ementa, embalagem, receita) só são enviadas para análise se escolheres essa opção e deres o teu consentimento. Não precisas de conta. Podes retirar o consentimento a qualquer momento em Plano › App e dados ou em Perfil › Dados › Exportação e cópia de segurança.";
+"kern.consent.title" = "Antes da tua primeira foto";
 "kern.consent.agree" = "Entendido, fotografar o prato";
 "kern.capture.private" = "O teu diário fica neste iPhone. As fotos e descrições do que comes (prato, ementa, embalagem, receita) só são enviadas para análise se escolheres essa opção e deres o teu consentimento.";
 "export.button" = "Exportar o diário em tabela";
@@ -694,9 +690,7 @@
 "entry.barcode" = "Ler código de barras";
 "slot.add" = "Registar %@ sem foto";
 /* Ergebnis, Zustimmung, Abgleich (30.11.) */
-"kern.consent.who.title" = "Para %@ através do nosso servidor intermediário";
 "kern.consent.who.detail" = "Nem nós nem o servidor intermediário guardamos estes dados. De acordo com os seus termos, %@ não usa os pedidos para treinar os seus modelos e pode guardá-los por pouco tempo para detetar abusos.";
-"kern.consent.details" = "Para cada estimativa, são enviados: a foto da refeição (até 1280 píxeis, sem dados de localização ou da câmara), o teu texto (até 200 caracteres) ou, se o prato vier de um link, só o endereço do link. São ainda enviados os valores arredondados das kcal e da proteína que faltam para o teu objetivo, a tua descrição ou correção (opcional), o idioma e a região, uma chave fixa da app e um identificador aleatório do dispositivo que não está associado a ti (apenas para limitar o número de pedidos). Destinatários: o nosso servidor intermediário (Cloudflare, que não guarda nada) e depois o serviço de IA. Finalidade: apenas fazer esta estimativa. Só se tiveres ativado o sensor de profundidade (teste) é que a foto do prato segue acompanhada de um texto breve sobre as dimensões e a distância (por exemplo, «A imagem abrange cerca de 38 × 29 cm, com a câmara a 41 cm»). O mapa de profundidade nunca é enviado. A pesquisa de produtos e códigos de barras consulta o Open Food Facts em separado, sem enviar a foto nem o identificador do dispositivo.";
 "kern.consent.decline" = "Não, registar sem foto";
 "kern.consent.fine" = "Sem o teu consentimento, não é enviado nada. Podes continuar a registar refeições através da pesquisa, do código de barras ou dos teus próprios valores.";
 "kern.failure.notCounted" = "Esta tentativa não conta como estimativa. Ao fechar, podes registar logo a refeição através da pesquisa ou indicar o valor em kcal. A hora mantém-se.";
@@ -2984,7 +2978,7 @@
 "own4.share.p.ingredientValues" = "%1$@ · %2$@ g · %3$@ kcal";
 "own4.step.planned.d" = "Regista a refeição como consumida. A opção «Saltar» está no diário.";
 "own4.start.title" = "O teu dia num prato.";
-"own4.start.purpose" = "Cada refeição é uma fatia. Se a borda estiver verde, estás dentro do teu intervalo-alvo.";
+"own4.start.purpose" = "Fotografa o que comes: cada refeição é uma fatia. Se a borda estiver verde, estás no teu intervalo-alvo de calorias.";
 "own4.start.new" = "Começar";
 "own4.start.restore" = "Importar cópia de segurança";
 "own4.start.restore.d" = "iPhone novo? Recupera o diário, os objetivos e os teus pratos a partir da cópia de segurança.";
@@ -3303,7 +3297,7 @@
 "astra1.result.loggedIn" = "Registado em %@";
 "astra1.result.loggedInKcal" = "Registado em %1$@ · %2$@";
 "astra1.result.loggedShort" = "Registado";
-"astra1.result.eatenTitle" = "Quanto do que te serviram comeste?";
+"astra1.result.eatenTitle" = "Quanto comeste?";
 "astra1.detail.servedPlate" = "Toda a porção servida";
 "astra1.share.before" = "Até agora: %@ da porção servida. Se alterares a quantidade, os valores são recalculados.";
 "astra1.share.change" = "Antes: %1$@, agora: %2$@ – da porção servida.";
@@ -5892,7 +5886,7 @@
 "gp374.planned.reaches.dinner" = "Com o jantar previsto, chegas lá.";
 "gp374.planned.reaches.snack" = "Com a refeição prevista, chegas lá.";
 "gp374.first.plate" = "Põe a tua primeira refeição no prato";
-"gp374.first.sentence" = "Toca na câmara. Cada refeição é uma fatia, até ao arco verde.";
+"gp374.first.sentence" = "Toca na câmara. Cada refeição é uma fatia, até à meta na borda.";
 "gp374.first.other" = "Prefiro procurar ou ler o código";
 "gp374.level.inside" = "%d no intervalo";
 "gp374.level.below" = "%d abaixo";
@@ -5902,20 +5896,18 @@
 "gp374.macro.of" = "de %d";
 "gp374.entry.free" = "Pesquisa, código de barras e diário são sempre grátis.";
 "gp374.search.clear" = "Limpar pesquisa";
-"gp374.progress.since" = "%1$@ desde %2$@";
 "gp374.week.title" = "A tua semana";
 "gp374.fold.open" = "expandido";
 "gp374.fold.closed" = "recolhido";
 "gp374.strip.goal.left" = "faltam %@";
 "gp374.result.change" = "Alterar";
-"gp374.result.for" = "Registar em";
 "gp374.result.after" = "Depois faltam %@ kcal para o teu intervalo-alvo";
 "gp374.result.after.inside" = "Depois ficas dentro do teu intervalo-alvo";
 "gp374.result.after.over" = "Depois, %@ kcal acima do teu intervalo-alvo";
 "gp374.eaten.threeQuarters" = "Três quartos";
 "gp374.eaten.half" = "Metade";
 "gp374.eaten.other" = "Outra";
-"gp374.welcome.a11y" = "Exemplo: o prato do dia enche-se com três refeições até ao intervalo-alvo verde.";
+"gp374.welcome.a11y" = "Exemplo: o prato do dia enche-se com quatro refeições e a borda fica verde.";
 "gp374.welcome.price" = "As estimativas por foto fazem parte do Premium: 14 dias grátis e depois uma assinatura que se renova até cancelares. A pesquisa e o código de barras continuam grátis.";
 "gp374.shot.oats" = "Papas de aveia com leite";
 "gp374.shot.toast" = "Torrada com ovo estrelado";
@@ -5925,7 +5917,6 @@
 "gp374.shot.salad" = "Salada grande";
 "gp374.shot.bowl" = "Taça de arroz com legumes";
 "gp374.shot.curry" = "Caril com arroz";
-"gp374.shot.soup" = "Sopa de lentilhas com pão";
 "gp374.demo.tofu" = "Tofu salteado";
 "gp374.demo.broccoli" = "Brócolos";
 "gp374.demo.cauliflower" = "Couve-flor";
@@ -5933,3 +5924,57 @@
 "gp374.demo.sauce" = "Molho e óleo";
 "gp374.demo.tip" = "Uma porção de arroz acrescenta cerca de 350 kcal, um copo de leite gordo 130 kcal e 7 g de proteína.";
 "gp374.demo.reason" = "Os pedaços veem-se bem; pela foto não é certo quanto óleo foi usado.";
+
+"gp375.range.band" = "O teu intervalo-alvo: de %1$@ a %2$@ kcal.";
+"gp375.day.running" = "em curso";
+"gp375.day.below" = "abaixo";
+"gp375.day.over" = "acima";
+"gp375.week.of" = "de %d dias";
+"gp375.week.of.one" = "de %d dia";
+"gp375.week.none" = "Ainda não há nenhum dia completo esta semana.";
+"gp375.week.kcal" = "Calorias por dia";
+"gp375.strip.spent.tick" = "Traço pequeno: %@ kcal consumidas em média.";
+"gp375.weeks.before" = "As duas semanas anteriores";
+"gp375.weight.up" = "Mais %@";
+"gp375.weight.down" = "Menos %@";
+"gp375.weight.same" = "Peso sem alterações";
+"gp375.weight.left" = "faltam %1$@ para %2$@";
+"gp375.found.more" = "%1$@ e mais %2$d";
+"gp375.fat.hint" = "A tua resposta reduz a margem.";
+"gp375.fat.unknown" = "Não sei";
+"gp375.shot.chicken" = "Frango grelhado";
+"gp375.camera.barcode" = "Código";
+"gp375.camera.short" = "Para a estimativa, a foto e os valores que faltam hoje, arredondados, passam pelo nosso servidor intermediário até à %@.";
+"gp375.camera.short.fine" = "Para a análise, a foto passa pelo nosso servidor intermediário até à %@.";
+"gp375.privacy.title" = "Privacidade";
+"gp375.privacy.d" = "O que é enviado para análise e o teu consentimento.";
+"gp375.consent.exact" = "Ao pormenor";
+"gp375.consent.send.t" = "A foto da refeição vai para a %@";
+"gp375.consent.send.d" = "Ou o teu texto, sempre através do nosso servidor intermediário. E ainda, arredondados, as kcal e os gramas de proteína que te faltam hoje.";
+"gp375.consent.not.t" = "Isto não é enviado";
+"gp375.consent.not.d" = "Peso, idade e objetivo. Antes retiramos da foto a localização e os dados da câmara.";
+"gp375.consent.keep.t" = "Não guardamos nada disto";
+"gp375.consent.keep.d" = "A %@ pode guardá-lo por pouco tempo para detetar abusos.";
+"gp375.consent.back.t" = "Retira o consentimento quando quiseres";
+"gp375.consent.back.d" = "No teu perfil, em «Privacidade».";
+"gp375.consent.out.h" = "O que é enviado";
+"gp375.consent.out.photo" = "A foto da refeição, reduzida a 1280 píxeis no máximo; para ementas, embalagens e receitas, 2048 no máximo, para que as letras pequenas se leiam. A localização e os dados da câmara são retirados. Até 4 fotos, se tirares várias.";
+"gp375.consent.out.text" = "Em vez de uma foto, o teu texto: 200 caracteres no máximo, 600 nas receitas. Num prato a partir de um link, só o endereço e um título curto.";
+"gp375.consent.out.open" = "Num prato ou numa refeição descrita: quantas kcal e gramas de proteína te faltam hoje, arredondados a números inteiros.";
+"gp375.consent.out.note" = "O que acrescentares por tua vontade: uma descrição ou correção.";
+"gp375.consent.out.kind" = "O tipo de análise, por exemplo, ementa.";
+"gp375.consent.out.locale" = "O idioma e a região definidos no iPhone, não a tua localização.";
+"gp375.consent.out.ids" = "O identificador da app, uma chave fixa da app, o serviço que aceitaste e um identificador aleatório do dispositivo que não está associado a ti, apenas para limitar o número de pedidos.";
+"gp375.consent.who.h" = "Quem recebe";
+"gp375.consent.who.relay" = "Encriptado para o nosso servidor intermediário (Cloudflare) e depois para a %@. A região, a chave e o identificador do dispositivo só são vistos pelo servidor intermediário. Nem nós nem o servidor intermediário guardamos nada.";
+"gp375.consent.who.train" = "De acordo com os seus termos, a %@ não usa os pedidos para treinar os seus modelos e pode guardá-los por pouco tempo para detetar abusos.";
+"gp375.consent.why.h" = "Para quê e quando";
+"gp375.consent.why.only" = "Só para esta estimativa, só se o escolheres e tiveres dado o teu consentimento.";
+"gp375.consent.why.diary" = "O teu diário fica guardado neste iPhone. Não precisas de conta.";
+"gp375.consent.depth.h" = "Só com o sensor de profundidade (teste)";
+"gp375.consent.depth" = "Se tiveres ativado o sensor de profundidade, com a foto do prato segue também um texto breve sobre as dimensões e a distância, por exemplo, «A imagem abrange cerca de 38 × 29 cm, com a câmara a 41 cm». O mapa de profundidade nunca é enviado.";
+"gp375.consent.off.h" = "Retirar o consentimento";
+"gp375.consent.off" = "Quando quiseres no teu perfil, em «Privacidade». Depois disso, a Kalorama não envia mais nada para análise até voltares a dar o teu consentimento. Os teus registos mantêm-se.";
+"gp375.consent.search.h" = "Pesquisa e código de barras";
+"gp375.consent.search" = "Consultam o Open Food Facts em separado, sem foto e sem identificador do dispositivo.";
+"gp375.pay.sub" = "Até %1$d estimativas por dia no teste, %2$d com a subscrição. E ainda ementa por foto e plano semanal.";

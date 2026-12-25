@@ -15,8 +15,9 @@ struct BookingHeader: View {
     @AppStorage(MealSlots.storageKey) private var slotsRaw = ""
     /// „Für einen künftigen Tag planen“ (→ `PL-PLAN`); ohne Weg dorthin fehlt die Zeile.
     var onPlanFuture: (() -> Void)? = nil
-    /// GP-0374: als Zeile „Eintragen für … Heute, Mittag“ statt als kleiner Kopf.
-    var isRow: Bool = false
+    /// GP-0375: als Kapsel „Mittagessen“ oben auf der Ergebnisseite; das Angebot für den Tag des Fotos steht dort im Blatt
+    /// (`BookingDayOffer`).
+    var isCapsule: Bool = false
     @State private var choosing = false
 
     var body: some View {
@@ -26,7 +27,7 @@ struct BookingHeader: View {
                 Button {
                     if !draft.isFixed { choosing = true }
                 } label: {
-                    if isRow { rowLabel(draft, slots: slots) } else {
+                    if isCapsule { capsuleLabel(draft, slots: slots) } else {
                     HStack(spacing: 6) {
                         Image(systemName: draft.mode == .pick ? "calendar.badge.clock" : "calendar")
                             .foregroundStyle(Color.surfaceSecondary)
@@ -49,19 +50,7 @@ struct BookingHeader: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(draft.headerText(slots: slots))
                 .accessibilityHint(draft.isFixed ? T("book4.header.fixed") : T("book4.header.hint"))
-                if let offered = draft.offeredDay {
-                    // Mediathek: anderer Aufnahmetag wird angeboten, nie still gesetzt.
-                    Button {
-                        draft.setDay(offered)
-                        Haptics.tick()
-                    } label: {
-                        Label(T("book4.header.offer", BookingDraft.dayText(offered)), systemImage: "photo.on.rectangle")
-                            .font(.footnote)
-                            .frame(minHeight: 36, alignment: .leading)
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(theme.accent)
-                }
+                if !isCapsule { BookingDayOffer() }
             }
             .sheet(isPresented: $choosing) {
                 BookingTargetSheet(draft: draft, onPlanFuture: onPlanFuture)
@@ -69,24 +58,47 @@ struct BookingHeader: View {
         }
     }
 
-    private func rowLabel(_ draft: BookingDraft, slots: [MealSlotDef]) -> some View {
-        Z2TwoPart(minGap: 12) {
-            Text(T("gp374.result.for")).foregroundStyle(.primary)
-        } trailing: {
-            HStack(spacing: 8) {
-                Text(BookingDraft.dayText(draft.day) + ", " + MealSlots.title(forID: draft.slotID, in: slots))
-                    .foregroundStyle(Color.surfaceSecondary)
-                    .multilineTextAlignment(.leading)
-                if !draft.isFixed {
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.surfaceSecondary)
-                }
+    /// Heute genügt der Platz; ein anderer Tag steht davor.
+    private func capsuleLabel(_ draft: BookingDraft, slots: [MealSlotDef]) -> some View {
+        let slot: String = MealSlots.title(forID: draft.slotID, in: slots)
+        let style: SurfaceStyle = SurfaceStyle.current
+        return HStack(spacing: 6) {
+            Text(Calendar.current.isDateInToday(draft.day) ? slot : BookingDraft.dayText(draft.day) + ", " + slot)
+                .font(.body.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            if !draft.isFixed {
+                Image(systemName: "chevron.down").font(.footnote.weight(.semibold))
             }
         }
-        .font(.body)
-        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-        .contentShape(Rectangle())
+        .foregroundColor(style.primaryText.color)
+        .padding(.horizontal, 16)
+        .frame(minHeight: 44)
+        .background(style.card.color, in: Capsule())
+        .shadow(color: Z2PlateTone.shade.color.opacity(0.1), radius: 4, x: 0, y: 2)
+        .contentShape(Capsule())
+    }
+}
+
+/// Foto aus der Mediathek mit anderem Aufnahmetag: Der Tag wird angeboten, nie still gesetzt.
+struct BookingDayOffer: View {
+    @Environment(BookingDraft.self) private var draft: BookingDraft?
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        if let draft, let offered = draft.offeredDay {
+            Button {
+                draft.setDay(offered)
+                Haptics.tick()
+            } label: {
+                Label(T("book4.header.offer", BookingDraft.dayText(offered)), systemImage: "photo.on.rectangle")
+                    .font(.footnote)
+                    .frame(minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(theme.accent)
+        }
     }
 }
 

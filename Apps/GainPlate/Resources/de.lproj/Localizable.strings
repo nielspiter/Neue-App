@@ -105,7 +105,7 @@
 
 /* Scannen */
 "scan.title" = "Essen fotografieren";
-"scan.tip.anchor" = "Ganzen Teller von schräg oben, Gabel oder Hand daneben";
+"scan.tip.anchor" = "Ganzer Teller von schräg oben, mit Gabel";
 "scan.describe" = "Was ist es? (optional, z. B. mit Käse)";
 "scan.step.1" = "Erkenne Lebensmittel …";
 "scan.step.2" = "Schätze die Portion …";
@@ -249,7 +249,7 @@
 "s2.items.more" = "Mehr";
 "s2.items.nudge.a11y" = "%1$@: %2$@";
 "s2.items.sum" = "Summe";
-"fat.question" = "War Öl, Butter oder Soße dabei?";
+"fat.question" = "Kam noch Öl, Butter oder Soße dazu?";
 "fat.hint" = "Fett sieht man auf Fotos kaum. Ein Esslöffel Öl sind rund 90 kcal.";
 "fat.hint.likely" = "Sieht gebraten, cremig oder mit Soße aus. Fett sieht man auf Fotos kaum: Ein Esslöffel Öl sind rund 90 kcal.";
 "fat.none" = "Nein";
@@ -279,11 +279,7 @@
 "meal.again.hint" = "Trägt dieselbe Mahlzeit mit der jetzigen Uhrzeit neu ein, ohne neues Foto.";
 
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
-"kern.consent.title" = "Bevor du deinen ersten Teller fotografierst";
-"kern.consent.send.title" = "Zur Schätzung senden wir das Essensfoto oder deinen Text und gerundete offene Tageswerte";
-"kern.consent.send.detail" = "Offene Tageswerte heißt: wie viele kcal und Gramm Eiweiß dir heute noch fehlen, auf ganze Zahlen gerundet. Verschlüsselt, ohne Ort und Kameradaten. Gewicht, Alter und Ziel gehen nicht mit.";
-"kern.consent.local.title" = "Dein Tagebuch wird auf diesem iPhone geführt";
-"kern.consent.local.detail" = "Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Ohne Konto. Die Zustimmung nimmst du jederzeit unter Plan › App und Daten oder Profil › Daten › Export und Sicherung zurück.";
+"kern.consent.title" = "Vor deinem ersten Foto";
 "kern.consent.agree" = "Passt, Teller fotografieren";
 "kern.capture.private" = "Dein Tagebuch wird auf diesem iPhone geführt. Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast.";
 "export.button" = "Tagebuch als Tabelle exportieren";
@@ -693,9 +689,7 @@
 "entry.barcode" = "Strichcode scannen";
 "slot.add" = "%@ ohne Foto eintragen";
 /* Ergebnis, Zustimmung, Abgleich (30.11.) */
-"kern.consent.who.title" = "Über unseren Vermittler an %@";
 "kern.consent.who.detail" = "Wir und der Vermittler speichern nichts davon. Nach seinen Bedingungen nutzt %@ Anfragen nicht zum Training und kann sie kurz vorhalten, um Missbrauch zu erkennen.";
-"kern.consent.details" = "Pro Schätzung gehen hinaus: das Essensfoto (höchstens 1280 Pixel, ohne Ort und Kameradaten) oder dein Text (höchstens 200 Zeichen) oder beim Gericht aus Link nur die Adresse des Links, gerundete offene kcal und Eiweiß, deine freiwillige Beschreibung oder Ergänzung, Sprache und Region, ein fester App-Schlüssel und eine zufällige Geräte-Kennung ohne Bezug zu deiner Person (nur gegen zu viele Anfragen). Empfänger: unser Vermittler (Cloudflare, speichert nichts), dann der KI-Dienst. Zweck: nur diese Schätzung. Nur wenn du den Tiefensensor (Test) eingeschaltet hast, geht beim Teller-Foto zusätzlich ein kurzer Text zu Bildgröße und Entfernung mit (z. B. „Bild zeigt ca. 38 × 29 cm, Kamera 41 cm entfernt“); die Tiefendaten selbst bleiben auf dem iPhone. Die Suche nach Produkten und Strichcodes fragt getrennt Open Food Facts, ohne Foto und ohne Geräte-Kennung.";
 "kern.consent.decline" = "Nein, ohne Foto eintragen";
 "kern.consent.fine" = "Ohne Zustimmung geht nichts hinaus. Eintragen kannst du trotzdem: mit Suche, Strichcode oder eigenen Zahlen.";
 "kern.failure.notCounted" = "Dieser Versuch zählt nicht als Schätzung. Nach dem Schließen trägst du die Mahlzeit direkt per Suche oder kcal-Zahl ein, die Uhrzeit bleibt.";
@@ -2983,7 +2977,7 @@
 "own4.share.p.ingredientValues" = "%1$@ · %2$@ g · %3$@ kcal";
 "own4.step.planned.d" = "Gegessen eintragen. „Entfällt“ steht im Tagebuch.";
 "own4.start.title" = "Dein Tag auf einem Teller.";
-"own4.start.purpose" = "Jede Mahlzeit wird ein Stück. Ist der Rand grün, liegst du im Zielbereich.";
+"own4.start.purpose" = "Fotografiere dein Essen, jede Mahlzeit wird ein Stück. Ist der Rand grün, liegst du im Zielbereich deiner Kalorien.";
 "own4.start.new" = "Loslegen";
 "own4.start.restore" = "Sicherung einlesen";
 "own4.start.restore.d" = "Neues iPhone? Tagebuch, Ziele und eigene Gerichte aus deiner Sicherungsdatei übernehmen.";
@@ -3302,7 +3296,7 @@
 "astra1.result.loggedIn" = "Eingetragen in %@";
 "astra1.result.loggedInKcal" = "Eingetragen in %1$@ · %2$@";
 "astra1.result.loggedShort" = "Eingetragen";
-"astra1.result.eatenTitle" = "Wie viel vom servierten Teller hast du gegessen?";
+"astra1.result.eatenTitle" = "Wie viel davon hast du gegessen?";
 "astra1.detail.servedPlate" = "Ganzer servierter Teller";
 "astra1.share.before" = "Bisher: %@ vom servierten Teller. Werte werden beim Ändern mit umgerechnet.";
 "astra1.share.change" = "Vorher: %1$@, jetzt: %2$@ – bezogen auf den servierten Teller.";
@@ -5891,7 +5885,7 @@
 "gp374.planned.reaches.dinner" = "Mit dem geplanten Abendessen erreichst du ihn.";
 "gp374.planned.reaches.snack" = "Mit der geplanten Mahlzeit erreichst du ihn.";
 "gp374.first.plate" = "Leg dein erstes Essen auf den Teller";
-"gp374.first.sentence" = "Tippe auf die Kamera. Jede Mahlzeit wird ein Stück, bis zum grünen Bogen.";
+"gp374.first.sentence" = "Tippe auf die Kamera. Jede Mahlzeit wird ein Stück, bis zum Ziel am Rand.";
 "gp374.first.other" = "Lieber suchen oder scannen";
 "gp374.level.inside" = "%d im Zielbereich";
 "gp374.level.below" = "%d darunter";
@@ -5901,20 +5895,18 @@
 "gp374.macro.of" = "von %d";
 "gp374.entry.free" = "Suche, Strichcode und Tagebuch sind immer gratis.";
 "gp374.search.clear" = "Suche löschen";
-"gp374.progress.since" = "%1$@ seit dem %2$@";
 "gp374.week.title" = "Deine Woche";
 "gp374.fold.open" = "aufgeklappt";
 "gp374.fold.closed" = "zugeklappt";
 "gp374.strip.goal.left" = "noch %@";
 "gp374.result.change" = "Ändern";
-"gp374.result.for" = "Eintragen für";
 "gp374.result.after" = "Danach noch %@ kcal bis zum Zielbereich";
 "gp374.result.after.inside" = "Danach bist du im Zielbereich";
 "gp374.result.after.over" = "Danach %@ kcal über dem Zielbereich";
 "gp374.eaten.threeQuarters" = "Drei Viertel";
 "gp374.eaten.half" = "Hälfte";
 "gp374.eaten.other" = "Andere";
-"gp374.welcome.a11y" = "Beispiel: Ein Tagesteller füllt sich mit drei Mahlzeiten bis an den grünen Zielbereich.";
+"gp374.welcome.a11y" = "Beispiel: Ein Tagesteller füllt sich mit vier Mahlzeiten, dann wird der Rand grün.";
 "gp374.welcome.price" = "Fotos schätzen gehört zu Premium: 14 Tage gratis testen, danach ein Abo, das sich verlängert, bis du kündigst. Suche und Strichcode bleiben gratis.";
 "gp374.shot.oats" = "Haferbrei mit Milch";
 "gp374.shot.toast" = "Toast mit Spiegelei";
@@ -5924,7 +5916,6 @@
 "gp374.shot.salad" = "Großer Salat";
 "gp374.shot.bowl" = "Reis-Bowl mit Gemüse";
 "gp374.shot.curry" = "Curry mit Reis";
-"gp374.shot.soup" = "Linsensuppe mit Brot";
 "gp374.demo.tofu" = "Tofu, gebraten";
 "gp374.demo.broccoli" = "Brokkoli";
 "gp374.demo.cauliflower" = "Blumenkohl";
@@ -5932,3 +5923,58 @@
 "gp374.demo.sauce" = "Soße und Öl";
 "gp374.demo.tip" = "Eine Portion Reis dazu bringt dir rund +350 kcal, ein Glas Vollmilch +130 kcal und 7 g Eiweiß.";
 "gp374.demo.reason" = "Die Stücke sind gut zu sehen; wie viel Öl in der Pfanne war, ist auf dem Foto unsicher.";
+
+/* GP-0375: Meisterentwurf (Teller, Kamera, Zustimmung, Bezahlseite) */
+"gp375.range.band" = "Dein Zielbereich: %1$@ bis %2$@ kcal.";
+"gp375.day.running" = "läuft";
+"gp375.day.below" = "darunter";
+"gp375.day.over" = "darüber";
+"gp375.week.of" = "von %d Tagen";
+"gp375.week.of.one" = "von %d Tag";
+"gp375.week.none" = "Noch kein ganzer Tag in dieser Woche.";
+"gp375.week.kcal" = "Kalorien je Tag";
+"gp375.strip.spent.tick" = "Kleiner Strich: im Schnitt gegessen, %@ kcal.";
+"gp375.weeks.before" = "Die zwei Wochen davor";
+"gp375.weight.up" = "%@ zugenommen";
+"gp375.weight.down" = "%@ abgenommen";
+"gp375.weight.same" = "Gewicht gleich geblieben";
+"gp375.weight.left" = "noch %1$@ bis %2$@";
+"gp375.found.more" = "%1$@ und %2$d mehr";
+"gp375.fat.hint" = "Deine Antwort macht die Spanne enger.";
+"gp375.fat.unknown" = "Weiß nicht";
+"gp375.shot.chicken" = "Gegrilltes Hähnchen";
+"gp375.camera.barcode" = "Strichcode";
+"gp375.camera.short" = "Foto und gerundete offene Tageswerte gehen zur Schätzung über unseren Vermittler an %@.";
+"gp375.camera.short.fine" = "Das Foto geht zur Auswertung über unseren Vermittler an %@.";
+"gp375.privacy.title" = "Datenschutz";
+"gp375.privacy.d" = "Was zur Auswertung hinausgeht, und deine Zustimmung.";
+"gp375.consent.exact" = "Ganz genau";
+"gp375.consent.send.t" = "Dein Essensfoto geht an %@";
+"gp375.consent.send.d" = "Oder dein Text, immer über unseren Vermittler. Dazu gerundet, was dir heute an kcal und Gramm Eiweiß fehlt.";
+"gp375.consent.not.t" = "Das geht nicht mit";
+"gp375.consent.not.d" = "Gewicht, Alter und Ziel. Ort und Kameradaten entfernen wir vorher aus dem Foto.";
+"gp375.consent.keep.t" = "Wir speichern nichts davon";
+"gp375.consent.keep.d" = "%@ kann es kurz vorhalten, um Missbrauch zu erkennen.";
+"gp375.consent.back.t" = "Zustimmung jederzeit zurücknehmen";
+"gp375.consent.back.d" = "Im Profil unter „Datenschutz“.";
+"gp375.consent.out.h" = "Was hinausgeht";
+"gp375.consent.out.photo" = "Dein Essensfoto, neu gerechnet auf höchstens 1280 Pixel; bei Speisekarte, Packung und Rezept höchstens 2048, damit kleine Schrift lesbar bleibt. Ort und Kameradaten sind daraus entfernt. Bis zu 4 Fotos, wenn du mehrere machst.";
+"gp375.consent.out.text" = "Statt eines Fotos dein Text: höchstens 200 Zeichen, bei Rezepten 600. Beim Gericht aus Link nur die Adresse und ein kurzer Titel.";
+"gp375.consent.out.open" = "Beim Teller und beim beschriebenen Essen: wie viele kcal und Gramm Eiweiß dir heute noch fehlen, auf ganze Zahlen gerundet.";
+"gp375.consent.out.note" = "Was du freiwillig dazuschreibst: Beschreibung oder Berichtigung.";
+"gp375.consent.out.kind" = "Die Art der Auswertung, zum Beispiel Speisekarte.";
+"gp375.consent.out.locale" = "Sprache und Region, wie sie auf dem iPhone eingestellt sind, nicht dein Standort.";
+"gp375.consent.out.ids" = "Die Kennung der App, ein fester App-Schlüssel, der zugestimmte Dienst und eine zufällige Geräte-Kennung ohne Bezug zu deiner Person, nur gegen zu viele Anfragen.";
+"gp375.consent.who.h" = "An wen";
+"gp375.consent.who.relay" = "Verschlüsselt an unseren Vermittler (Cloudflare), dann an %@. Region, Schlüssel und Geräte-Kennung sieht nur der Vermittler. Wir und der Vermittler speichern nichts davon.";
+"gp375.consent.who.train" = "Nach seinen Bedingungen nutzt %@ Anfragen nicht zum Training und kann sie kurz vorhalten, um Missbrauch zu erkennen.";
+"gp375.consent.why.h" = "Wozu und wann";
+"gp375.consent.why.only" = "Nur für diese Schätzung, nur wenn du das wählst und zugestimmt hast.";
+"gp375.consent.why.diary" = "Dein Tagebuch wird auf diesem iPhone geführt. Ein Konto brauchst du nicht.";
+"gp375.consent.depth.h" = "Nur mit Tiefensensor (Test)";
+"gp375.consent.depth" = "Hast du den Tiefensensor eingeschaltet, geht beim Teller-Foto ein kurzer Text zu Bildgröße und Abstand mit, zum Beispiel „Bild zeigt ca. 38 × 29 cm, Kamera 41 cm entfernt“. Die Tiefendaten selbst bleiben auf dem iPhone.";
+"gp375.consent.off.h" = "Zustimmung zurücknehmen";
+"gp375.consent.off" = "Jederzeit im Profil unter „Datenschutz“. Danach sendet Kalorama nichts mehr zur Auswertung, bis du wieder zustimmst. Deine Einträge bleiben.";
+"gp375.consent.search.h" = "Suche und Strichcode";
+"gp375.consent.search" = "Sie fragen getrennt Open Food Facts, ohne Foto und ohne Geräte-Kennung.";
+"gp375.pay.sub" = "Im Test bis %1$d, mit Abo bis %2$d Schätzungen am Tag. Dazu Speisekarte per Foto und Wochenplan.";

@@ -33,8 +33,8 @@ final class Z2Gp0298TodayHeadTests: XCTestCase {
     }
 
     /// GP-0346 (Paket 1): eine Kopfzeile; die eigene Datumszeile unter der Wochenleiste entfällt.
-    /// GP-0355 (Video 10.12., B3): Reihenfolge Datum, Kalender-Symbol (beide links), Zeichen und Name ganz rechts.
-    func testTopBarHasTitleLeftAndMarkRight() throws {
+    /// GP-0375 (Meisterentwurf): Titel links, Kalender als runder Knopf ganz rechts; das Zeichen steht nur auf „Willkommen“.
+    func testTopBarHasTitleLeftAndCalendarRight() throws {
         let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         let today = try String(contentsOf: app.appendingPathComponent("Sources/Views/NewTodayView.swift"), encoding: .utf8)
         let start = try XCTUnwrap(today.range(of: "private var topBar: some View {"))
@@ -42,13 +42,10 @@ final class Z2Gp0298TodayHeadTests: XCTestCase {
         let bar = String(today[start.upperBound..<end.lowerBound])
         let title = try XCTUnwrap(bar.range(of: "dateTitle"))
         let toggle = try XCTUnwrap(bar.range(of: "if calendarOn { calendarToggle }"))
-        let trailing = try XCTUnwrap(bar.range(of: "} trailing: {"), "Z2TwoPart setzt den Platzhalter zwischen die Teile")
-        let mark = try XCTUnwrap(bar.range(of: "Z2HeaderMark()"))
-        XCTAssertLessThan(title.lowerBound, toggle.lowerBound, "Datum ganz links, dann Kalender")
-        XCTAssertLessThan(toggle.lowerBound, trailing.lowerBound, "Kalender links neben dem Datum")
-        XCTAssertLessThan(trailing.lowerBound, mark.lowerBound, "Zeichen ganz rechts")
-        XCTAssertTrue(bar.contains("if !typeSize.isAccessibilitySize, typeSize <= .large {"), "ab großer Schrift ohne Zeichen")
-        XCTAssertTrue(bar.contains(".accessibilityHidden(true)"), "Zeichen ist Schmuck")
+        let gap = try XCTUnwrap(bar.range(of: "Spacer(minLength: 0)"))
+        XCTAssertLessThan(title.lowerBound, gap.lowerBound, "Titel ganz links")
+        XCTAssertLessThan(gap.lowerBound, toggle.lowerBound, "Kalender ganz rechts")
+        XCTAssertFalse(bar.contains("Z2HeaderMark()"))
         // Der Platzhalter steht in `Z2TwoPart` zwischen den beiden Teilen.
         let layout = try String(contentsOf: app.appendingPathComponent("Sources/Z2XxlLayout.swift"), encoding: .utf8)
         XCTAssertTrue(layout.contains("leading()\n                Spacer(minLength: minGap)\n                trailing()"))

@@ -501,7 +501,7 @@ struct Z2MealsTabView: View {
     private func row(name: String, detail: String?, count: Int?, kcal: Double? = nil,
                      edge: (first: Bool, last: Bool) = (true, true), log: @escaping () -> Void) -> some View {
         HStack(alignment: .center, spacing: style.spacing.m) {
-            Z2FoodImage(data: photo(of: name), kcal: showsNumbers ? kcal : nil)
+            Z2FoodImage(data: photo(of: name), name: name)
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 Text(name)
                     .font(.body.weight(.medium))

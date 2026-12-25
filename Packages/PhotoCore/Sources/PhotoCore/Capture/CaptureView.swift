@@ -31,6 +31,12 @@ struct CaptureView: View {
     var measuresDepth = false
     /// Eigener Datenschutz-Satz der App; `nil` = allgemeiner Satz des Kerns.
     var privacyText: String?
+    /// Kurzfassung für die Kamera; der volle Satz steht dann hinter „Mehr“.
+    var privacyShort: String?
+    /// Eigene Einzelheiten der App für das Blatt hinter „Mehr“.
+    var guide: ConsentGuide?
+    /// Aufbau des Bildschirms.
+    var style: CaptureStyle = .fullScreen
     var onDepth: (DepthReading?) -> Void = { _ in }
     @Binding var userDescription: String
     /// Alle Fotos sind da (das erste ist das Hauptfoto).
@@ -47,6 +53,8 @@ struct CaptureView: View {
     @State private var loadFailed = false
     @State private var showsReference = true
     @State private var wantsMoreShots = false
+    @State private var showsPrivacy = false
+    @State private var showsDescription = false
     @FocusState private var descriptionFocused: Bool
 
     private var maxShots: Int { 1 + extraShots.count }
@@ -62,9 +70,50 @@ struct CaptureView: View {
     }
 
     var body: some View {
+        Group {
+            if case .framed(let circle) = style {
+                framedScreen(circle: circle)
+            } else {
+                fullScreen
+            }
+        }
+        .foregroundStyle(.white)
+        .statusBarHidden()
+        .onAppear {
+            camera.wantsFront = startsWithFrontCamera
+            camera.wantsDepth = measuresDepth
+            camera.start()
+        }
+        .onDisappear { camera.stop() }
+        .sheet(isPresented: $showsPrivacy) { privacySheet }
+        .task {
+            guard tips.count > 1 else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 3_200_000_000)
+                withAnimation(.easeInOut) { tipIndex = (tipIndex + 1) % tips.count }
+            }
+        }
+        .onChange(of: pickerItem) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self),
+                   let image = ImagePrep.downsampled(data: data) {
+                    add(image)
+                } else {
+                    Haptics.warning()
+                    withAnimation { loadFailed = true }
+                    try? await Task.sleep(nanoseconds: 2_500_000_000)
+                    withAnimation { loadFailed = false }
+                }
+                pickerItem = nil
+            }
+        }
+    }
+
+    private var fullScreen: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            cameraLayer
+            cameraLayer(edges: .all)
             if showsReference, let reference = currentReference {
                 Color.clear
                     .overlay {
@@ -107,44 +156,15 @@ struct CaptureView: View {
                 Color.white.ignoresSafeArea().transition(.opacity)
             }
         }
-        .foregroundStyle(.white)
-        .statusBarHidden()
-        .onAppear {
-            camera.wantsFront = startsWithFrontCamera
-            camera.wantsDepth = measuresDepth
-            camera.start()
-        }
-        .onDisappear { camera.stop() }
-        .task {
-            guard tips.count > 1 else { return }
-            while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 3_200_000_000)
-                withAnimation(.easeInOut) { tipIndex = (tipIndex + 1) % tips.count }
-            }
-        }
-        .onChange(of: pickerItem) { _, item in
-            guard let item else { return }
-            Task {
-                if let data = try? await item.loadTransferable(type: Data.self),
-                   let image = ImagePrep.downsampled(data: data) {
-                    add(image)
-                } else {
-                    Haptics.warning()
-                    withAnimation { loadFailed = true }
-                    try? await Task.sleep(nanoseconds: 2_500_000_000)
-                    withAnimation { loadFailed = false }
-                }
-                pickerItem = nil
-            }
-        }
     }
 
     /// Nur für Bildschirmfotos im Simulator (`-shotCameraPreview YES`): Beispielfoto statt Kamerabild, ohne Kamera-Abfrage.
     /// Auch mit `-qaShutter YES` (nur Debug) steht das Beispielfoto statt eines leeren Kamerabilds da.
     private var isShotPreview: Bool { UserDefaults.standard.bool(forKey: "shotCameraPreview") || QA.simulatedShutter }
 
+    /// `edges`: Seiten, an denen das Kamerabild bis unter Uhrzeit und Bildschirmrand reicht (im Sucher keine).
     @ViewBuilder
-    private var cameraLayer: some View {
+    private func cameraLayer(edges: Edge.Set) -> some View {
         if isShotPreview {
             Color.black
                 .overlay {
@@ -153,19 +173,19 @@ struct CaptureView: View {
                         .scaledToFill()
                 }
                 .clipped()
-                .ignoresSafeArea()
+                .ignoresSafeArea(edges: edges)
                 .accessibilityHidden(true)
         } else {
-            liveCameraLayer
+            liveCameraLayer(edges: edges)
         }
     }
 
     @ViewBuilder
-    private var liveCameraLayer: some View {
+    private func liveCameraLayer(edges: Edge.Set) -> some View {
         switch camera.status {
         case .ready:
             CameraPreview(session: camera.session, onLayer: { camera.attach(previewLayer: $0) }, onFocus: { camera.focus(at: $0) })
-                .ignoresSafeArea()
+                .ignoresSafeArea(edges: edges)
                 .gesture(
                     MagnificationGesture()
                         .onChanged { camera.zoom(scale: $0, ended: false) }
@@ -430,6 +450,350 @@ struct CaptureView: View {
         .padding(.bottom, 14)
     }
 
+    // MARK: Sucher im Fotoformat (`CaptureStyle.framed`)
+
+    /// Ruhiger dunkler Grund unter dem Sucher; Weiß darauf etwa 19:1.
+    static let ground = Color(red: 0.043, green: 0.059, blue: 0.098)
+    /// Halb durchsichtige Fläche unter Zeichen und Hinweis im Sucher. Auch über einem weißen Foto bleibt weiße Schrift
+    /// darauf gut lesbar (über 7:1, `CaptureFramedTests`).
+    static let glass = Color(red: 0.067, green: 0.086, blue: 0.141).opacity(0.72)
+    /// Durchmesser des Kreises im Verhältnis zur Breite des Suchers.
+    static let circleShare: CGFloat = 0.906
+
+    private func framedScreen(circle: Bool) -> some View {
+        ZStack {
+            Self.ground.ignoresSafeArea()
+            VStack(spacing: 0) {
+                finder(circle: circle)
+                    // Bei großer Schrift gibt der Sucher nach, nie die Bedienung darunter.
+                    .layoutPriority(-1)
+                Spacer(minLength: 0).layoutPriority(-2)
+                framedControls
+                Spacer(minLength: 0).layoutPriority(-2)
+            }
+            if flashScreen {
+                Color.white.ignoresSafeArea().transition(.opacity)
+            }
+        }
+    }
+
+    private func finder(circle: Bool) -> some View {
+        ZStack {
+            Color.black
+            cameraLayer(edges: [])
+            if showsReference, let reference = currentReference {
+                Color.clear
+                    .overlay { Image(uiImage: reference).resizable().scaledToFill() }
+                    .clipped()
+                    .opacity(0.35)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            if circle, showsCameraTools {
+                CircleGuide(share: Self.circleShare)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            if showsLevel { LevelGuide() }
+        }
+        .overlay(alignment: .top) { framedTopBar }
+        .overlay(alignment: .bottom) { finderNote.padding(12) }
+        .aspectRatio(3 / 4, contentMode: .fit)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .frame(maxWidth: .infinity)
+    }
+
+    /// Blitz, Kreis und Kamerawechsel nur, wenn es ein Kamerabild gibt (Bildschirmfotos: Beispielfoto).
+    private var showsCameraTools: Bool { camera.status == .ready || isShotPreview }
+
+    private var framedTopBar: some View {
+        HStack(spacing: 10) {
+            glassButton("xmark", label: L("common.close"), action: onClose)
+            Spacer(minLength: 0)
+            if let freeScansLeft {
+                Text(L("capture.freeLeft", freeScansLeft))
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(Self.glass, in: Capsule())
+                Spacer(minLength: 0)
+            }
+            if showsCameraTools, !camera.isFront {
+                glassButton(camera.flashOn ? "bolt.fill" : "bolt.slash.fill", label: L("capture.flash")) {
+                    camera.flashOn.toggle()
+                }
+            }
+            if shots.isEmpty, hasMore { moreMenu }
+        }
+        .padding(14)
+    }
+
+    private func glassButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { glassSymbol(symbol) }
+            .accessibilityLabel(label)
+    }
+
+    private func glassSymbol(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: 44, height: 44)
+            .background(Self.glass, in: Circle())
+            .contentShape(Circle())
+    }
+
+    /// Gibt es hinter „Mehr“ etwas auszuwählen?
+    private var hasMore: Bool {
+        alternateEntries.count > 1 || descriptionPrompt != nil || showsCameraTools || currentReference != nil
+            || (analyzesAfterFirstShot && !extraShots.isEmpty)
+    }
+
+    /// Alles, was seltener gebraucht wird: weitere Wege ohne Foto, Beschreibung, mehr Fotos, Kamera wechseln, Vorlage.
+    private var moreMenu: some View {
+        Menu {
+            ForEach(Array(alternateEntries.enumerated().dropFirst()), id: \.offset) { _, entry in
+                Button {
+                    Haptics.tap()
+                    entry.action()
+                } label: {
+                    if let symbol = entry.systemImage {
+                        Label(entry.title, systemImage: symbol)
+                    } else {
+                        Text(entry.title)
+                    }
+                }
+            }
+            if descriptionPrompt != nil {
+                Button {
+                    showsDescription = true
+                    descriptionFocused = true
+                } label: {
+                    Label(L("capture.describe"), systemImage: "text.bubble")
+                }
+            }
+            if analyzesAfterFirstShot, !extraShots.isEmpty {
+                Button {
+                    wantsMoreShots.toggle()
+                } label: {
+                    Label(L("capture.moreShots"), systemImage: wantsMoreShots ? "checkmark" : "plus")
+                }
+            }
+            if showsCameraTools {
+                Button {
+                    camera.switchCamera()
+                } label: {
+                    Label(L("capture.switch"), systemImage: "arrow.triangle.2.circlepath.camera")
+                }
+            }
+            if currentReference != nil {
+                Button {
+                    showsReference.toggle()
+                } label: {
+                    Label(L(showsReference ? "capture.reference.hide" : "capture.reference.show"),
+                          systemImage: "square.on.square.dashed")
+                }
+            }
+        } label: {
+            glassSymbol("ellipsis")
+        }
+        .accessibilityLabel(L("capture.more"))
+    }
+
+    /// Unten im Sucher: ein Hinweis, das Beschreibungsfeld oder die schon gemachten Fotos.
+    @ViewBuilder
+    private var finderNote: some View {
+        if !shots.isEmpty {
+            VStack(spacing: 10) {
+                if let extra = currentExtra {
+                    glassNote(extra.title + "\n" + extra.hint)
+                }
+                shotStrip
+            }
+        } else if loadFailed {
+            glassNote(L("capture.loadFailed"))
+        } else if let descriptionPrompt, showsDescription || !userDescription.isEmpty {
+            descriptionField(descriptionPrompt)
+        } else if showsCameraTools, !tips.isEmpty {
+            glassNote(tips[tipIndex])
+                .id(tipIndex)
+                .transition(.opacity)
+        }
+    }
+
+    private func glassNote(_ text: String) -> some View {
+        Text(text)
+            .font(theme.font(.subheadline, weight: .semibold))
+            .foregroundStyle(.white)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 9)
+            .background(Self.glass, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    private func descriptionField(_ prompt: String) -> some View {
+        TextField("", text: $userDescription, prompt: Text(prompt).foregroundStyle(.white.opacity(0.75)), axis: .vertical)
+            .lineLimit(1...3)
+            .focused($descriptionFocused)
+            .submitLabel(.done)
+            .onChange(of: userDescription) { _, text in
+                guard text.contains("\n") else { return }
+                userDescription = text.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
+                descriptionFocused = false
+            }
+            .accessibilityLabel(prompt)
+            .foregroundStyle(.white)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(Self.scrim, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+
+    private var framedControls: some View {
+        VStack(spacing: 14) {
+            HStack(alignment: .center, spacing: 8) {
+                PhotosPicker(selection: $pickerItem, matching: .images) {
+                    controlLabel("photo.on.rectangle", title: L("capture.photos"))
+                }
+                .accessibilityLabel(L("capture.library"))
+                .frame(maxWidth: .infinity)
+                Button(action: shoot) {
+                    ZStack {
+                        Circle().stroke(.white, lineWidth: 4).frame(width: 88, height: 88)
+                        Circle().fill(.white).frame(width: 72, height: 72)
+                            .scaleEffect(isCapturing ? 0.85 : 1)
+                    }
+                    .frame(width: 92, height: 92)
+                    .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .disabled(camera.status != .ready || isCapturing)
+                .opacity(showsCameraTools ? 1 : 0.35)
+                .accessibilityLabel(L("capture.shutter"))
+                framedRightControl
+                    .frame(maxWidth: .infinity)
+            }
+            // Anderer Weg ohne Foto (`alternateEntry`), als Zeile wie im bisherigen Aufbau.
+            if shots.isEmpty, let alternateEntry {
+                Button(alternateEntry.title) { alternateEntry.action() }
+                    .font(theme.font(.body, weight: .semibold))
+                    .frame(minHeight: 44)
+            }
+            framedPrivacy
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 18)
+        .padding(.bottom, 10)
+        .readableWidth()
+    }
+
+    @ViewBuilder
+    private var framedRightControl: some View {
+        if !shots.isEmpty {
+            Button {
+                Haptics.tap()
+                finish(shots, depth: depths.first ?? nil)
+            } label: {
+                controlLabel("arrow.right.circle.fill", title: L("capture.analyzeNow"))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L("capture.analyze"))
+        } else if let first = alternateEntries.first {
+            Button {
+                Haptics.tap()
+                first.action()
+            } label: {
+                controlLabel(first.systemImage ?? "square.and.pencil", title: first.title)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(first.title)
+        } else {
+            Button {
+                Haptics.tick()
+                camera.switchCamera()
+            } label: {
+                controlLabel("arrow.triangle.2.circlepath.camera", title: L("capture.turn"))
+            }
+            .buttonStyle(.plain)
+            .opacity(showsCameraTools ? 1 : 0)
+            .accessibilityLabel(L("capture.switch"))
+        }
+    }
+
+    /// Zeichen mit Wort, neben dem Auslöser.
+    private func controlLabel(_ symbol: String, title: String) -> some View {
+        VStack(spacing: 6) {
+            Image(systemName: symbol)
+                .font(.system(size: 26, weight: .regular))
+                .frame(height: 32)
+            Text(title)
+                .font(theme.font(.subheadline))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                // Neben dem Auslöser ist die Breite fest: Das Wort wächst nur, solange es ganz bleibt.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
+        .foregroundStyle(.white)
+        .frame(minWidth: 64, minHeight: 64)
+        .contentShape(Rectangle())
+        .accessibilityShowsLargeContentViewer { Label(title, systemImage: symbol) }
+    }
+
+    /// Kurzer Datenschutz-Satz; antippen öffnet den vollen Text. Ohne Kurzfassung steht der volle Satz da.
+    @ViewBuilder
+    private var framedPrivacy: some View {
+        if let privacyShort {
+            Button {
+                Haptics.tick()
+                showsPrivacy = true
+            } label: {
+                (Text(privacyShort + " ") + Text(L("capture.privacy.more")).fontWeight(.semibold).underline())
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(Color(red: 0.79, green: 0.82, blue: 0.88))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            // Größer schöbe der Satz den Sucher aus dem Bild. „Mehr“ öffnet denselben Inhalt in voller Größe.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        } else {
+            privacyLine
+        }
+    }
+
+    /// Blatt hinter „Mehr“: der volle Satz und die Einzelheiten der App.
+    private var privacySheet: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    Text(privacyLineText)
+                        .font(theme.font(.body))
+                        .foregroundStyle(Color.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if let guide { ConsentDetails(sections: guide.sections) }
+                }
+                .padding(22)
+                .readableWidth()
+            }
+            .screenBackground()
+            .navigationTitle(L("paywall.privacy"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L("common.close")) { showsPrivacy = false }
+                }
+            }
+        }
+        .foregroundStyle(Color.primary)
+        .presentationDragIndicator(.visible)
+    }
+
     /// Reihe der Ausweich-Wege: nebeneinander, wenn alle in eine Zeile passen, sonst untereinander in voller Breite
     /// (große Schrift). Jeder Knopf mindestens 44 Punkt hoch; VoiceOver liest den Titel.
     private var alternateRow: some View {
@@ -599,5 +963,26 @@ struct CornerFrame: Shape {
             path.addLine(to: CGPoint(x: point.x + dx * length, y: point.y))
         }
         return path
+    }
+}
+
+/// Heller Kreis für ein rundes Motiv; außerhalb ist das Bild leicht abgedunkelt. Mitte etwas über der Bildmitte, damit
+/// unten Platz für den Hinweis bleibt.
+struct CircleGuide: View {
+    let share: CGFloat
+
+    static func rect(in size: CGSize, share: CGFloat) -> CGRect {
+        let side: CGFloat = min(size.width, size.height) * share
+        return CGRect(x: (size.width - side) / 2, y: size.height * 0.466 - side / 2, width: side, height: side)
+    }
+
+    var body: some View {
+        Canvas { context, size in
+            let circle = Path(ellipseIn: Self.rect(in: size, share: share))
+            var outside = Path(CGRect(origin: .zero, size: size))
+            outside.addPath(circle)
+            context.fill(outside, with: .color(CaptureView.ground.opacity(0.34)), style: FillStyle(eoFill: true))
+            context.stroke(circle, with: .color(.white), lineWidth: 3)
+        }
     }
 }

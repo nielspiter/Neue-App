@@ -59,7 +59,10 @@ struct Z2MeasureStripsCard: View {
             if let balance {
                 strip(title: T("gp336.spent.title"), value: kcalText(balance.expenditure),
                       scale: Z2MeasureStrips.spent(balance),
-                      caption: Z2ProgressBoard.balanceText(balance) + "\n" + T("gp295.balance.note"),
+                      // GP-0375: der zweite Strich ist das Gegessene; ohne Worte blieb er rätselhaft.
+                      caption: [Z2ProgressBoard.balanceText(balance),
+                                Z2Units.sentence("gp375.strip.spent.tick", Z2Balance.energy(balance.intake)),
+                                T("gp295.balance.note")].joined(separator: "\n"),
                       ends: kcalEnds(Z2MeasureStrips.spentTop(balance)))
             }
             if let bmi, let scale = Z2MeasureStrips.bmi(bmi) {

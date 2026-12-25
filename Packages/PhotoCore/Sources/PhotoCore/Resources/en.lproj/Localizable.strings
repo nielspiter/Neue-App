@@ -291,3 +291,16 @@
 "report.chain.broken" = "Checksum chain verified: changed or damaged from line %d.";
 "due.many" = "%d deadlines";
 "paywall.restore.unreachable" = "The App Store can’t be reached right now, so we can’t tell yet whether there is a purchase. Please try again later.";
+"capture.describe" = "Describe it";
+"capture.more" = "More";
+"capture.photos" = "Photos";
+"capture.turn" = "Flip";
+"capture.privacy.more" = "More";
+"consent.details.open" = "expanded";
+"consent.details.closed" = "collapsed";
+"plan.monthly.note" = "cancel any month";
+"trial.path.today" = "Today";
+"trial.path.reminder" = "Reminder";
+"trial.path.reminder.ask" = "Reminder, if allowed";
+"trial.path.charge" = "%@, first charge";
+"paywall.renews" = "Renews automatically until you cancel. You can cancel any time; for the current period, up to 24 hours before it ends.";

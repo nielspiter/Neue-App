@@ -219,6 +219,7 @@ struct NewProgressView: View {
                 .gpReadableWidth()
             }
             .background(style.background.color)
+            .z2BottomFade()
             .surfaceStatusBarCover()
             .toolbar(.hidden, for: .navigationBar)
             .progressDestinations()
@@ -325,6 +326,27 @@ struct NewProgressView: View {
     /// Woche“ und „Weg zum Zielgewicht“ entfallen. Schutzfall und zahlenarm: wie bisher ohne Zahlen und ohne Kurven.
     @ViewBuilder
     private func auswahlContent(_ data: NewProgressSummary) -> some View {
+        // GP-0375: zuerst die Woche in Tellern, dann das Gewicht, dann die zwei Wochen davor.
+        if data.showsWeekNumbers, let range = targetRange {
+            let days: [Z2ProgressBoard.MonthDay] = plateDays(range)
+            let week: [Z2ProgressBoard.MonthDay] = days.filter { isThisWeek($0.date) }
+            let count: (inside: Int, rated: Int) = Z2ProgressBoard.monthSummary(week)
+            Z2WeekPlates(days: plateDates(week, range: range, fillsWeek: true), inside: count.inside, rated: count.rated)
+                .padding(.bottom, style.spacing.m)
+        }
+        if data.showsWeightNumbers {
+            Z2WeightHeadline(data: data, changeKg: changeSinceStart(data), onAdd: { showWeight = true })
+                .padding(.bottom, style.spacing.m)
+        }
+        if data.showsWeekNumbers, let range = targetRange {
+            let before: [Z2ProgressBoard.MonthDay] = plateDays(range).filter { !isThisWeek($0.date) }
+            if before.count == 14, before.contains(where: { $0.eaten != nil }) {
+                let dates: [Z2PlateDate] = plateDates(before, range: range)
+                Z2EarlierWeeks(weeks: [Array(dates.prefix(7)), Array(dates.suffix(7))],
+                               counts: Z2LevelLegend.Counts.make(before.map { (date: $0.date, level: Z2MonthLevelsCard.level($0.position)) }))
+                    .padding(.bottom, style.spacing.m)
+            }
+        }
         // Platz 1 oben: Ziel und Sollbereich.
         if data.showsWeekNumbers, let range = targetRange {
             let rated: Z2ProgressBoard.RatedWeek = ratedWeek(data, range: range)
@@ -333,12 +355,6 @@ struct NewProgressView: View {
                                        lastWeek: lastWeekAverage(), range: range))
         } else if data.showsWeekNumbers, let goal = targetGoal(data) {
             Z2TargetGoalSummaryCard(summary: goal)
-        }
-        // GP-0374: die eine große Zahl der Seite mit Kurve; „Gewicht eintragen“ gleich darunter.
-        if data.showsWeightNumbers {
-            Z2WeightHeadline(data: data, changeKg: changeSinceStart(data), since: planStore.plan?.startDate,
-                             onAdd: { showWeight = true })
-                .padding(.bottom, style.spacing.m)
         }
         // Platz 1 oben: Tageskalorien gegen das grüne Band und Kalorien im Monat in Farben.
         if data.showsWeekCard {
@@ -403,6 +419,59 @@ struct NewProgressView: View {
         // GP-0370 (P4): Verbrauch, Alltag (Wasser, Schritte), Rückblick und Abzeichen hatten hier keinen Weg mehr; die
         // Bezahlseite verspricht die Auswertungen.
         if Z2MoreAreas.isOn() { Z2MoreAreasCard(gate: gate).id(Z2StoreShots.areasScrollID) }
+    }
+
+    // MARK: GP-0375 Tage als Teller
+
+    private var plateCalendar: Calendar { Z2CalendarZoom.calendar() }
+
+    private func isThisWeek(_ day: Date) -> Bool {
+        Z2ProgressBoard.calendarWeek(weeksAgo: 0, today: .now, calendar: plateCalendar)?.contains(day) ?? false
+    }
+
+    /// Diese Kalenderwoche bis heute und die zwei davor, gewertet wie „Kalorien im Monat“.
+    private func plateDays(_ range: Z2TargetRange.Range) -> [Z2ProgressBoard.MonthDay] {
+        let cal: Calendar = plateCalendar
+        guard let first = Z2ProgressBoard.calendarWeek(weeksAgo: 2, today: .now, calendar: cal),
+              let last = Z2ProgressBoard.calendarWeek(weeksAgo: 0, today: .now, calendar: cal) else { return [] }
+        return Z2ProgressBoard.days(in: DateInterval(start: first.start, end: last.end), eatenByDay: Z2ProgressBoard.shownByDay(meals),
+                                    range: range, today: .now, neutralToday: Z2TargetRange.neutralToday(),
+                                    history: Z2RangeHistory.load(),
+                                    targetOn: { [book = dayTargetBook] in monthTarget($0, book: book) },
+                                    protectionDays: Z2OneCount.protectionDays(),
+                                    incomplete: DayCompleteness.incompleteDays(DayCompleteness.load()), calendar: cal)
+    }
+
+    /// `fillsWeek`: kommende Tage der Woche als leere Teller dazu.
+    private func plateDates(_ days: [Z2ProgressBoard.MonthDay], range: Z2TargetRange.Range, fillsWeek: Bool = false) -> [Z2PlateDate] {
+        guard let first = days.first?.date, let last = days.last?.date else { return [] }
+        let cal: Calendar = plateCalendar
+        let end: Date = cal.date(byAdding: .day, value: 1, to: last) ?? last
+        let byDay: [Date: [Meal]] = Dictionary(grouping: meals.filter { $0.date >= first && $0.date < end }) { cal.startOfDay(for: $0.date) }
+        let history: [Z2RangeHistory.Entry] = Z2RangeHistory.load()
+        var out: [Z2PlateDate] = days.map { day in
+            let isToday: Bool = cal.isDateInToday(day.date)
+            let mark: Z2DayMark = Z2DayMark.make(meals: byDay[cal.startOfDay(for: day.date)] ?? [],
+                                                 level: Z2MonthLevelsCard.level(day.position),
+                                                 range: Z2RangeHistory.pastRange(on: day.date, in: history) ?? range,
+                                                 target: planStore.plan?.kcalTarget ?? 0)
+            return Z2PlateDate(date: day.date, mark: mark, isFuture: false, isToday: isToday, spoken: plateSpoken(day, mark: mark, isToday: isToday))
+        }
+        guard fillsWeek else { return out }
+        var next: Date = end
+        while out.count < 7 {
+            out.append(Z2PlateDate(date: next, mark: nil, isFuture: true, isToday: false, spoken: ""))
+            guard let after = cal.date(byAdding: .day, value: 1, to: next) else { break }
+            next = after
+        }
+        return out
+    }
+
+    private func plateSpoken(_ day: Z2ProgressBoard.MonthDay, mark: Z2DayMark, isToday: Bool) -> String {
+        let name: String = day.date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale))
+        guard let eaten = day.eaten else { return name + ", " + T("gp300.progress.cell.none") }
+        guard let key = mark.wordKey(isToday: isToday) else { return name + ", " + Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(eaten)) }
+        return name + ", " + Z2Units.sentence("gp300.progress.cell.a11y", Z2Balance.energy(eaten), T(key))
     }
 
     /// Gerechneter Verbrauch (Mitte der Spanne) zu einem Zeitpunkt, wie für „Änderungen im Energieverbrauch“.

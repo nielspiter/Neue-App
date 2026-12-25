@@ -61,13 +61,15 @@ enum Recipe {
         [
         // Zustimmung: genau sagen, was hinausgeht (Urteil Astra 2, Punkt 5). Schlüssel wie im Kern (`AIConsentView`).
         "consent.title": T("kern.consent.title"),
-        "consent.what.title": T("kern.consent.send.title"),
-        "consent.what.lead": T("kern.consent.send.detail"),
-        "consent.who.title": T("kern.consent.who.title"),
+        // GP-0375: Der Bildschirm selbst zeigt `Z2ConsentGuide`; diese Schlüssel bleiben gleichlautend, falls der Kern seine
+        // eigene Fassung zeigt.
+        "consent.what.title": T("gp375.consent.send.t", Z2ConsentGuide.serviceName),
+        "consent.what.lead": T("gp375.consent.send.d") + " " + T("gp375.consent.not.d"),
+        "consent.who.title": T("gp375.consent.keep.t"),
         "consent.who.lead": T("kern.consent.who.detail"),
-        "consent.stays.title": T("kern.consent.local.title"),
-        "consent.stays.lead": T("kern.consent.local.detail"),
-        "consent.details.text": T("kern.consent.details"),
+        "consent.stays.title": T("gp375.consent.back.t"),
+        "consent.stays.lead": T("gp375.consent.back.d"),
+        "consent.details.text": Z2ConsentGuide.plainText(),
         "consent.agree": T("kern.consent.agree"),
         // Ablehnen führt in GainPlate zu „Schnell eintragen“ (Suche, Strichcode, eigene Zahlen), siehe `RootView`.
         "consent.decline": T("kern.consent.decline"),
@@ -119,6 +121,8 @@ enum Recipe {
     static func paywall() -> PaywallContent {
         var content = PaywallContent(
             headline: T("pay5.headline"),
+            // GP-0375: ein Satz statt einer Liste; die Zahlen kommen aus `PremiumGate`.
+            subheadline: T("gp375.pay.sub", PremiumGate.trialDailyCap, PremiumGate.dailyCap),
             // Speisekarte, Packungen und Rezept per Foto sind gebaut (`PhotoModes`, Entscheidung 30.11.2026) und gehen über
             // dieselbe Prüfung `PremiumGate.estimateStart`.
             benefits: [
@@ -139,6 +143,8 @@ enum Recipe {
         content.monthlyPriceFormat = T("gp372.pay.perMonth")
         // GP-0373: drei Vorteile als ruhige Zeilen vor dem Preis; Test, Abbuchung und Kündigen stehen genau einmal unten.
         content.calmBrief = true
+        // GP-0375: zwei Kacheln nebeneinander, darunter der Test des gewählten Abos als Weg mit Datum und Betrag.
+        content.calmTiles = true
         return content
     }
 
@@ -164,7 +170,10 @@ enum Recipe {
             depthContext: depthContext,
             context: { analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein) },
             // GP-0201: eigener Datenschutz-Satz auf dem Kamera-Bildschirm, wörtlich nach dem Datenblatt.
-            capturePrivacyLine: Z2CapturePrivacy.line(fineDetail: false)
+            capturePrivacyLine: Z2CapturePrivacy.line(fineDetail: false),
+            captureStyle: .framed(circle: true),
+            capturePrivacyShort: Z2CapturePrivacy.short(fineDetail: false),
+            consentGuide: Z2ConsentGuide.guide()
         )
     }
 

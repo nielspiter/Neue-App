@@ -54,7 +54,7 @@ struct Z2KcalBandWeekCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: style.spacing.m) {
             Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
-                Text(T("gp374.week.title"))
+                Text(T("gp375.week.kcal"))
                     .font(.title3.weight(.semibold))
                     .foregroundColor(style.primaryText.color)
                     .accessibilityAddTraits(.isHeader)
@@ -221,8 +221,8 @@ enum Z2MonthCells {
     }
 }
 
-/// Kalorien im Monat: je Tag ein Ring mit seiner Zahl in denselben Farben wie der Kalender auf „Heute“: grün im Zielbereich,
-/// grau darunter, Bernstein mit Strich darüber. Kommende Tage nur als Zahl.
+/// Kalorien im Monat: je Tag ein Ring mit seiner Zahl in denselben Farben und mit denselben Zeichen wie die kleinen Teller
+/// (Haken, Pfeil hoch, Pfeil runter). Kommende Tage nur als Zahl.
 struct Z2MonthLevelsCard: View {
     let days: [Z2ProgressBoard.MonthDay]
     let month: Date
@@ -295,6 +295,13 @@ struct Z2MonthLevelsCard: View {
                 .padding(style.spacing.xs)
         }
         .aspectRatio(1, contentMode: .fit)
+        .overlay(alignment: .bottomTrailing) {
+            if let level = Self.level(day.position) {
+                Z2LevelMark(level: level, side: 14)
+                    .padding(1)
+                    .background(style.background.color, in: Circle())
+            }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(day.date.formatted(.dateTime.day().month(.wide)))
         .accessibilityValue(day.eaten.map { Z2Units.sentence("gp300.progress.cell.a11y", Z2Balance.energy($0), word(day.position)) }
@@ -312,12 +319,10 @@ struct Z2MonthLevelsCard: View {
                 Circle().strokeBorder(Z2PlateTone.range.color, lineWidth: 4)
             case .below:
                 Circle().fill(style.card.color)
-                Circle().strokeBorder(Z2PlateTone.ring.color, lineWidth: 4)
+                Circle().strokeBorder(Z2PlateTone.open.color, lineWidth: 4)
             case .over:
                 Circle().fill(style.card.color)
                 Circle().strokeBorder(Z2PlateTone.over.color, lineWidth: 4)
-                Capsule().fill(style.primaryText.color).frame(width: 2, height: 7)
-                    .frame(maxHeight: .infinity, alignment: .top)
             case nil:
                 EmptyView()
             }

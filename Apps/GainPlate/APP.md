@@ -454,5 +454,26 @@ Auswahl des Inhabers vom 13.12. bleibt bindend. Geändert ist das Bild der Seite
   Bezahlseite Preise und Bedingungen vor den Vorteilen (Kern, nur bei `PaywallContent.calmBrief`).
 - **Beispielpreise** in `Recipe.swift` und `Config/Store.storekit`: 29,99 € und 8,99 €. Die App zeigt immer den Preis aus dem App Store.
 - **Bildschirmfotos:** `-shotPlateDay first|beforeLunch|day|planned|inside|over` (`ScreenshotPlateDay.swift`) ersetzt den Bestand bei
-  jedem Start ganz, in acht Sprachen. Namen `01-` bis `40-` am Ende von `screenshots.txt`.
+  jedem Start ganz, in acht Sprachen. Aktuelle Namen siehe GP-0375.
 - Fotos: `Resources/DemoPhotos`, Quellen und Lizenzen in `LIZENZEN.md` daneben.
+
+## GP-0375 (25.12.2026): Meisterentwurf „Kalorama“ (gültiger Stand der Oberfläche)
+
+Wo dieser Abschnitt GP-0373 oder GP-0374 widerspricht, gilt dieser. Preise, 50-kcal-Rundung und Rechenregeln sind unverändert.
+
+- **Teller:** Der offene Zielbereich ist eine zartgrüne Kapsel mit dem Wort „Ziel“ davor; ist der Tag darin, ist der ganze Rand
+  grün, darüber bernsteinfarben mit eigenem Stück „+400“. Kleine Teller tragen Haken, Pfeil hoch oder Pfeil runter; der laufende
+  Tag hat keinen Rand und keine Wertung, nur einen blauen Punkt.
+- **Heute:** Titel links, Kalender rechts als runder Knopf. Bei größter Schrift erst Zahl, Teller, Gegessenes und Geplantes, dann
+  Nährwerte und die Woche als Zeilen mit Wort. Einträge ohne Foto zeigen den Anfangsbuchstaben, keine erfundene Speise.
+- **Kamera:** Sucher 3:4 mit Kreis, darunter Fotos, Auslöser, Strichcode. Suchen, Gemerkte, Beschreiben und Kamerawechsel liegen
+  hinter „…“. Unter dem Auslöser steht ein kurzer Datenschutz-Satz (`Z2CapturePrivacy.short`) mit „Mehr“ zum vollen Text.
+- **Zustimmung:** vier Aussagen, „Ganz genau“ klappt alle Einzelheiten auf. Eine Quelle für Zustimmung, Kamera, Textfelder und
+  Profil › Datenschutz: `Z2ConsentGuide`. Ändert sich das Datenblatt oben, ändern sich die Texte `gp375.consent.*` mit.
+- **Ergebnis:** Tagesteller mit herausgezogenem neuem Stück am Foto, Eiweiß neben den Kalorien, Fett-Frage ohne Vorauswahl.
+- **Fortschritt:** Tage im Zielbereich als sieben Teller, Gewicht mit Kurve, die zwei Wochen davor; Messwerte und alle Zahlen
+  zum Aufklappen darunter.
+- **Bezahlseite:** zwei Kacheln, der Test als Weg mit Datum und erster Abbuchung; der Kaufknopf nennt weiter den Preis.
+- **Kern, rückwärts verträglich (ab Werk wie bisher):** `ScanFlowConfig.captureStyle/capturePrivacyShort/consentGuide`,
+  `PaywallContent.calmTiles`, `TabShell.alignsLabels`.
+- **Bildschirmfotos:** Namen `01-` bis `51-` am Ende von `screenshots.txt`; `-shotConsentDetails YES`, `-shotConsentScroll middle|end`.

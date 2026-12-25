@@ -119,16 +119,20 @@ final class Z2Gp0374EntwurfTests: XCTestCase {
 
     // MARK: Fortschritt
 
-    func testWeightChartNamesMonthsAndLeavesRoom() throws {
+    /// GP-0375: Anfang und Ende der Kurve liegen genau auf den gewogenen Zahlen, die daneben stehen.
+    func testWeightCurveStartsAndEndsAtTheWeighedValues() throws {
         let start = Date(timeIntervalSince1970: 1_788_000_000)
-        let points = [Z2ProgressTen.Point(date: start, kg: 64.6), Z2ProgressTen.Point(date: start.addingTimeInterval(112 * 86_400), kg: 67.8)]
-        XCTAssertEqual(Z2WeightHeadline.monthStep(points, labels: 4), 1)
-        XCTAssertEqual(Z2WeightHeadline.monthStep(points, labels: 2), 2, "größte Schrift: jeder zweite Monat")
-        XCTAssertEqual(Z2WeightHeadline.monthStep([], labels: 4), 1)
-        let domain = Z2WeightHeadline.domain([64.6, 67.8])
-        XCTAssertLessThan(domain.lowerBound, Units.displayMass(64.6))
-        XCTAssertGreaterThan(domain.upperBound, Units.displayMass(67.8))
-        XCTAssertGreaterThan(Z2WeightHeadline.domain([70, 70]).upperBound, Z2WeightHeadline.domain([70, 70]).lowerBound)
+        let points = [Z2ProgressTen.Point(date: start, kg: 64.6), Z2ProgressTen.Point(date: start.addingTimeInterval(56 * 86_400), kg: 66.0),
+                      Z2ProgressTen.Point(date: start.addingTimeInterval(112 * 86_400), kg: 67.8)]
+        let places = Z2WeightHeadline.place(points)
+        XCTAssertEqual(places.count, 3)
+        let first = try XCTUnwrap(places.first), last = try XCTUnwrap(places.last)
+        XCTAssertEqual(first.x, 0, accuracy: 0.0001)
+        XCTAssertEqual(first.y, 1, accuracy: 0.0001)
+        XCTAssertEqual(last.x, 1, accuracy: 0.0001)
+        XCTAssertEqual(last.y, 0, accuracy: 0.0001)
+        XCTAssertTrue(Z2WeightHeadline.place([]).isEmpty)
+        XCTAssertTrue(Z2WeightHeadline.place([points[0], points[0]]).allSatisfy { $0.x.isFinite && $0.y.isFinite })
     }
 
     // MARK: Ergebnis
@@ -270,6 +274,7 @@ final class Z2Gp0374EntwurfTests: XCTestCase {
         XCTAssertEqual(Z2StoreShots.todayScroll("eaten")?.id, Z2StoreShots.eatenScrollID)
         XCTAssertEqual(Z2StoreShots.todayScroll("intake")?.anchor, .bottom)
         XCTAssertEqual(Z2StoreShots.todayScroll("planned")?.id, Z2StoreShots.plannedScrollID)
+        XCTAssertEqual(Z2StoreShots.todayScroll("week")?.id, Z2StoreShots.weekScrollID)
         XCTAssertNil(Z2StoreShots.todayScroll("meals"))
         XCTAssertNil(Z2StoreShots.todayScroll(nil))
         XCTAssertEqual(Z2StoreShots.progressScrollID("strips"), "strips")

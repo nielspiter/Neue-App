@@ -1,23 +1,27 @@
 import SwiftUI
 import PhotoCore
 
-/// GP-0374: der Teller von „Heute“ als Bild der Bezahlseite: ein Beispieltag mit vier Fotos und einem Stück ohne Foto, der Rand
-/// ist grün. Keine Daten der Person und keine Zahlen (die Seite kann auch im Schutzfall offen sein). Bei Bedienungshilfen-
-/// Schriftgrößen entfällt er: Preis, Bedingungen und Knopf gehen vor.
+/// GP-0375: das Bild der Bezahlseite: links ein Essensfoto mit seiner Schätzung, rechts der Tagesteller, auf dem genau diese
+/// Mahlzeit als herausgezogenes Stück liegt. Ein Beispieltag, keine Daten der Person. Im Schutzfall ohne die Zahl. Bei
+/// Bedienungshilfen-Schriftgrößen entfällt das Bild: Preis, Bedingungen und Knopf gehen vor.
 struct Z2PaywallHero: View {
-    static let side: CGFloat = 171
+    /// Maße des Bildes; der Kern gibt Höhe vor, das Bild wird als Ganzes kleiner.
+    static let size = CGSize(width: 353, height: 250)
+    var showsNumbers: Bool = true
     @Environment(\.dynamicTypeSize) private var typeSize
+    private var style: SurfaceStyle { SurfaceStyle.current }
     /// Einmal geladen und einmal gerechnet, damit ein Neuzeichnen weder Bild noch Teller neu aufbaut.
     static let example: (plate: Z2PlateDay, photos: [UUID: UIImage])? = exampleDay()
+    static let photo: UIImage? = examplePhoto()
 
-    /// Das Foto, mit dem die App das Schätzen zeigt (Willkommen, Fotolauf).
+    /// Das Foto, mit dem die App das Schätzen zeigt (Bezahlseite, Fotolauf).
     static func examplePhoto(main: Bundle = .main) -> UIImage? {
         main.path(forResource: "demo-scan", ofType: "jpg").flatMap { UIImage(contentsOfFile: $0) }
     }
 
-    /// Mahlzeiten des Beispieltags: kcal und Foto (`nil` = ohne Foto, so sieht auch das aus).
-    static let meals: [(kcal: Double, photo: String?)] = [(640, "demo-oats"), (390, "demo-toast"), (620, "demo-tofu"),
-                                                          (200, nil), (940, "demo-pasta")]
+    /// Mahlzeiten des Beispieltags: kcal und Foto. Die letzte ist die fotografierte.
+    static let meals: [(kcal: Double, photo: String)] = [(680, "demo-oats"), (460, "demo-toast"), (1_020, "demo-bowl"),
+                                                         (600, "demo-tofu")]
 
     /// Ein ganzer Tag, der im Zielbereich endet.
     static func examplePlate() -> Z2PlateDay? {
@@ -32,8 +36,7 @@ struct Z2PaywallHero: View {
         guard let plate = examplePlate() else { return nil }
         var photos: [UUID: UIImage] = [:]
         for (segment, meal) in zip(plate.segments, meals) {
-            guard let name = meal.photo, let path = main.path(forResource: name, ofType: "jpg"),
-                  let image = UIImage(contentsOfFile: path) else { continue }
+            guard let path = main.path(forResource: meal.photo, ofType: "jpg"), let image = UIImage(contentsOfFile: path) else { continue }
             photos[segment.id] = image
         }
         return (plate, photos)
@@ -41,13 +44,42 @@ struct Z2PaywallHero: View {
 
     var body: some View {
         if !typeSize.isAccessibilitySize, let example = Self.example {
-            // So groß, wie der Kern Platz gibt (`PaywallView.briefFit`), höchstens 171.
             GeometryReader { area in
-                Z2PlateRing(plate: example.plate, side: min(Self.side, area.size.width, area.size.height), photos: example.photos)
+                let scale: CGFloat = min(area.size.width / Self.size.width, area.size.height / Self.size.height, 1)
+                picture(example)
+                    .frame(width: Self.size.width, height: Self.size.height)
+                    .scaleEffect(max(scale, 0.1))
                     .frame(width: area.size.width, height: area.size.height)
             }
-            .frame(idealHeight: Self.side, maxHeight: Self.side)
+            .frame(idealHeight: Self.size.height, maxHeight: Self.size.height)
             .accessibilityHidden(true)
         }
+    }
+
+    private func picture(_ example: (plate: Z2PlateDay, photos: [UUID: UIImage])) -> some View {
+        ZStack(alignment: .topLeading) {
+            if let photo = Self.photo {
+                Image(uiImage: photo)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 176, height: 212)
+                    .clipShape(RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous))
+                    .shadow(color: Z2PlateTone.shade.color.opacity(0.16), radius: 12, x: 0, y: 10)
+                    .offset(y: 38)
+            }
+            Z2PlateRing(plate: example.plate, side: 250, photos: example.photos, pulled: example.plate.segments.last?.id)
+                .offset(x: Self.size.width - 250)
+            if showsNumbers {
+                Text(ApproxDisplay.kcalText(Self.meals.last?.kcal ?? 0))
+                    .font(.callout.weight(.semibold))
+                    .dynamicTypeSize(.large) // Teil des Bildes, wächst mit ihm
+                    .foregroundColor(style.primaryText.color)
+                    .padding(.horizontal, style.spacing.m)
+                    .frame(height: 32)
+                    .background(style.card.color, in: Capsule())
+                    .offset(x: 10, y: 208)
+            }
+        }
+        .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
     }
 }

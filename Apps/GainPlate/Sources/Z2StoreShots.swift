@@ -14,6 +14,7 @@ enum Z2StoreShots {
     /// GP-0374: Ende der Tageszahl mit den Nährwerten und Überschrift „Gegessen“ auf Heute; Messstreifen im Fortschritt.
     static let intakeScrollID = "intake"
     static let eatenScrollID = "eaten"
+    static let weekScrollID = "week"
     static let stripsScrollID = "strips"
     /// GP-0371: „Kalorien im Monat“ im Fortschritt.
     static let monthScrollID = "month"
@@ -49,6 +50,7 @@ enum Z2StoreShots {
         switch target {
         case plannedScrollID: return (plannedScrollID, .top)
         case eatenScrollID: return (eatenScrollID, .top)
+        case weekScrollID: return (weekScrollID, .top)
         case intakeScrollID: return (intakeScrollID, .bottom)
         default: return nil
         }

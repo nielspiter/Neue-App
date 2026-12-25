@@ -66,7 +66,7 @@ struct GainPlateApp: App {
             .environment(\.theme, Recipe.theme)
             // GP-0357: Sprache in der App wählen; Wechsel wirkt sofort (zeichnet alles neu).
             // GP-0372: Bezahlseite und Kamera wechseln mit (vorher erst beim nächsten Öffnen).
-            .environment(\.paywallHero, AnyView(Z2PaywallHero()))
+            .environment(\.paywallHero, AnyView(Z2PaywallHero(showsNumbers: !GateState.current(plan: planStore.plan).numberFree)))
             .appLanguageRoot { core.paywall = Recipe.paywall() }
             // GP-0120: „Sprache ändern“ im Fragebogen öffnet die iPhone-Einstellungen der App.
             .z2LanguageStepOpener()

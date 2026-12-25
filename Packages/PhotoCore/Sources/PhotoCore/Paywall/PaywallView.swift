@@ -56,6 +56,11 @@ public struct PaywallContent: Sendable {
     /// Abbuchung, Verlängerung und Kündigen stehen nur einmal, gleich unter den Preisen und damit vor dem Kaufknopf.
     /// Bei großer Schrift kommen die Preise zuerst. Ab Werk aus (Aufbau wie bisher).
     public var calmBrief: Bool = false
+    /// Nur mit `calmBrief`: Die Abos stehen als zwei gleich große Kacheln nebeneinander, darunter der Gratis-Test des
+    /// gewählten Abos als Weg mit Datum (heute, Erinnerung, erste Abbuchung mit Betrag) und ein Satz zu Verlängerung und
+    /// Kündigen. Statt der Vorteile steht `subheadline` unter der Überschrift, `freeNote` direkt unter dem Kaufknopf.
+    /// Ab Werk aus (Aufbau wie bisher).
+    public var calmTiles: Bool = false
 
     public init(headline: String, subheadline: String? = nil, benefits: [PaywallBenefit], symbol: String = "sparkles", freeNote: String? = nil) {
         self.headline = headline
@@ -204,7 +209,7 @@ public struct PaywallView: View {
                         }
                     case .calm:
                         // Preis, Abbuchungstag und „was gratis bleibt" stehen ohne Scrollen sichtbar oben.
-                        calmTop
+                        if usesTiles { tilesTop } else { calmTop }
                         if content.calmBrief {
                             ForEach(Self.briefParts(largeType: scrollsPurchaseArea), id: \.self) { briefPart($0) }
                         } else {
@@ -300,7 +305,8 @@ public struct PaywallView: View {
                 .multilineTextAlignment(isBrief ? .leading : .center)
                 .frame(maxWidth: isBrief ? .infinity : nil, alignment: isBrief ? .leading : .center)
                 .fixedSize(horizontal: false, vertical: true)
-            if let subheadline = content.subheadline {
+            // Mit Kacheln steht der Satz an der Stelle der Vorteile.
+            if let subheadline = content.subheadline, !usesTiles {
                 Text(subheadline)
                     .font(theme.font(.body))
                     .foregroundStyle(Color.readableSecondary)
@@ -327,6 +333,18 @@ public struct PaywallView: View {
             if !content.bars.isEmpty { comparisonBars }
         }
         .padding(.top, -12)
+    }
+
+    /// Kopf mit Kacheln bei großer Schrift: frei unter dem Schließen-Knopf; ab den Bedienungshilfe-Größen ohne Bild,
+    /// damit der Preis im ersten Bild steht.
+    private var tilesTop: some View {
+        VStack(spacing: 16) {
+            if let hero = paywallHero, !dynamicTypeSize.isAccessibilitySize {
+                hero.frame(height: 140).accessibilityHidden(true)
+            }
+            headlineTexts
+        }
+        .padding(.top, 4)
     }
 
     /// Zwei oder mehr Balken (12 pt) mit Beschriftung und Betrag.
@@ -383,6 +401,8 @@ public struct PaywallView: View {
     static let briefGap: CGFloat = 14
     /// Kleinstes und größtes Bild über der Überschrift.
     static let briefHeroRange: ClosedRange<CGFloat> = 88...171
+    /// Größtes Bild im Aufbau mit Kacheln.
+    static let tilesHeroMax: CGFloat = 250
 
     /// Aufteilung der ersten Seite: Preise und Bedingungen sind ohne Rollen ganz zu lesen, das Bild nimmt den Rest.
     struct BriefFit: Equatable {
@@ -396,14 +416,15 @@ public struct PaywallView: View {
         var top: CGFloat { hero > 0 ? 8 : 56 }
     }
 
-    static func briefFit(room: CGFloat, head: CGFloat, benefits: CGFloat, offer: CGFloat, notes: CGFloat) -> BriefFit {
+    static func briefFit(room: CGFloat, head: CGFloat, benefits: CGFloat, offer: CGFloat, notes: CGFloat,
+                         heroMax: CGFloat = 171) -> BriefFit {
         guard room > 0, offer > 0 else { return BriefFit(hero: 0, priceFirst: false, showsAll: true) }
         let gap: CGFloat = briefGap
         let main: CGFloat = head + gap + benefits + gap + offer
         /// Was für das Bild samt Abstand bleibt, wenn darunter `content` und ein Abstand zur Leiste stehen.
         func hero(_ content: CGFloat) -> CGFloat {
             let free: CGFloat = room - 8 - gap - content - gap
-            return free >= briefHeroRange.lowerBound ? min(free, briefHeroRange.upperBound) : 0
+            return free >= briefHeroRange.lowerBound ? min(free, heroMax) : 0
         }
         let whole: CGFloat = hero(main + gap + notes)
         if whole > 0 { return BriefFit(hero: whole, priceFirst: false, showsAll: true) }
@@ -417,7 +438,7 @@ public struct PaywallView: View {
 
     private var currentBriefFit: BriefFit {
         Self.briefFit(room: briefRoom, head: briefHeadHeight, benefits: briefBenefitsHeight, offer: briefOfferHeight,
-                      notes: briefNotesHeight)
+                      notes: briefNotesHeight, heroMax: usesTiles ? Self.tilesHeroMax : Self.briefHeroRange.upperBound)
     }
 
     private var briefPage: some View {
@@ -430,8 +451,8 @@ public struct PaywallView: View {
                 headlineTexts.onHeight { briefHeadHeight = $0 }
                 if !fit.priceFirst { measuredBriefBenefits }
                 VStack(spacing: Self.briefGap) {
-                    plans(sideBySide: false)
-                    finePrintText
+                    briefPlans
+                    briefTerms
                 }
                 .onHeight { briefOfferHeight = $0 }
             }
@@ -459,14 +480,67 @@ public struct PaywallView: View {
     @ViewBuilder private func briefPart(_ part: BriefPart) -> some View {
         switch part {
         case .benefits: briefBenefits
-        case .plans: plans(sideBySide: false)
-        case .terms: finePrintText
+        case .plans: briefPlans
+        case .terms: briefTerms
         case .notes: briefNotes
         }
     }
 
+    private var usesTiles: Bool { isBrief && content.calmTiles }
+
+    @ViewBuilder private var briefPlans: some View {
+        if usesTiles, !offers.isEmpty, !dynamicTypeSize.isAccessibilitySize {
+            HStack(alignment: .top, spacing: 11) {
+                ForEach(offers) { offer in
+                    PlanChoiceTile(offer: offer, selected: offer.id == selected?.id) {
+                        Haptics.tick()
+                        selectedID = offer.id
+                    }
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        } else {
+            plans(sideBySide: false)
+        }
+    }
+
+    /// Bedingungen des gewählten Abos. Mit Kacheln und Gratis-Test: der Weg mit Datum und Betrag, dann Verlängerung und
+    /// Kündigen; sonst der bisherige Absatz.
+    @ViewBuilder private var briefTerms: some View {
+        if usesTiles, let selected, selected.trialDays > 0, !selected.isOneTime {
+            VStack(spacing: Self.briefGap) {
+                TrialPath(steps: trialSteps(for: selected))
+                Text((showsSamplePrices ? L("paywall.fine.sample") + " " : "") + L("paywall.renews"))
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(Color.readableSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.top, 4)
+        } else {
+            finePrintText
+        }
+    }
+
+    private func trialSteps(for offer: PlanOffer) -> [TrialPath.Step] {
+        TrialPath.steps(price: offer.price, freePrice: offer.freePrice, trialDays: offer.trialDays,
+                        promise: reminderPromise, today: CoreClock.now)
+    }
+
     /// Kurzfassung: die ersten drei Vorteile mit einem schlichten Haken, ohne Karte und ohne Trennlinien.
-    private var briefBenefits: some View {
+    @ViewBuilder private var briefBenefits: some View {
+        if usesTiles, let subheadline = content.subheadline {
+            Text(subheadline)
+                .font(theme.font(.subheadline))
+                .foregroundStyle(Color.readableSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            benefitLines
+        }
+    }
+
+    private var benefitLines: some View {
         VStack(alignment: .leading, spacing: 10) {
             ForEach(Array(content.benefits.prefix(3))) { benefit in
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -486,9 +560,10 @@ public struct PaywallView: View {
     /// Kurzfassung: nur, was nicht schon unter den Preisen steht: die Erinnerung vor Testende und was gratis bleibt.
     private var briefNotes: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let reminderText { briefNote(reminderText) }
+            // Mit Kacheln steht die Erinnerung im Weg des Gratis-Tests und `freeNote` unter dem Kaufknopf.
+            if let reminderText, !usesTiles { briefNote(reminderText) }
             if let freeNote = content.freeNote {
-                briefNote(freeNote)
+                if !usesTiles || scrollsPurchaseArea { briefNote(freeNote) }
             } else if core.gate.freeScans > 0 {
                 briefNote(L("paywall.calm.free", core.gate.freeScans))
             }
@@ -764,6 +839,9 @@ public struct PaywallView: View {
         VStack(spacing: 10) {
             buyButton
             if !isBrief { finePrintText }
+            if usesTiles, let freeNote = content.freeNote {
+                briefNote(freeNote).multilineTextAlignment(.center)
+            }
             linksRow
         }
         .padding(.horizontal, 22)
@@ -948,6 +1026,11 @@ struct PlanOffer: Identifiable {
     }
 
     var isOneTime: Bool { oneTime != nil }
+    /// „0 €“ in der Währung des Angebots (Apple), beim Beispiel in Euro.
+    var freePrice: String {
+        if let product { return Decimal(0).formatted(product.priceFormatStyle.precision(.fractionLength(0))) }
+        return Decimal(0).formatted(.currency(code: "EUR").precision(.fractionLength(0)))
+    }
     /// Zeile unter dem Preis: "pro Jahr" oder "einmalig".
     var priceNote: String { isOneTime ? L("plan.once") : L("plan.per", period) }
     /// Kurze Erklärung unter dem Titel bei Käufen ohne Verlängerung.
@@ -1211,6 +1294,143 @@ struct PlanTile: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// Abo als Kachel mit Wahlkreis: Name, Preis mit Zeitraum, eine Zeile dazu. Zwei stehen gleich hoch nebeneinander.
+struct PlanChoiceTile: View {
+    @Environment(\.theme) private var theme
+    let offer: PlanOffer
+    let selected: Bool
+    let action: () -> Void
+
+    /// Dritte Zeile: beim Jahr der umgerechnete Monatspreis, beim Monat die kurze Bindung.
+    static func note(for offer: PlanOffer) -> String? {
+        if let badge = offer.badge { return badge }
+        if let detail = offer.detail { return detail }
+        return offer.period == L("period.month") ? L("plan.monthly.note") : nil
+    }
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(offer.title)
+                        .font(theme.font(.headline, weight: .semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Spacer(minLength: 0)
+                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                        .font(theme.text(.title3))
+                        .foregroundStyle(selected ? theme.accent : Color.readableSecondary)
+                        .accessibilityHidden(true)
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 5) { priceTexts }
+                    VStack(alignment: .leading, spacing: 0) { priceTexts }
+                }
+                if let note = Self.note(for: offer) {
+                    Text(note)
+                        .font(theme.font(.footnote))
+                        .foregroundStyle(Color.readableSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .foregroundStyle(.primary)
+            .multilineTextAlignment(.leading)
+            .padding(14)
+            .frame(maxWidth: .infinity, minHeight: 92, maxHeight: .infinity, alignment: .topLeading)
+            .cardSurface(selected: selected)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    @ViewBuilder private var priceTexts: some View {
+        Text(offer.price)
+            .font(theme.font(.title3, weight: .medium))
+            .monospacedDigit()
+            .lineLimit(1)
+        Text(offer.priceNote)
+            .font(theme.font(.footnote))
+            .foregroundStyle(Color.readableSecondary)
+            .lineLimit(1)
+    }
+}
+
+/// Der Gratis-Test als Weg mit Datum: heute, Erinnerung (nur wenn sie kommen kann), erste Abbuchung mit Betrag.
+struct TrialPath: View {
+    struct Step: Equatable {
+        let title: String
+        let detail: String
+    }
+
+    @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let steps: [Step]
+
+    static func steps(price: String, freePrice: String, trialDays: Int, promise: Reminders.Promise, today: Date,
+                      calendar: Calendar = .current) -> [Step] {
+        func date(_ days: Int) -> String {
+            let day = calendar.date(byAdding: .day, value: days, to: today) ?? today
+            return CoreText.dayAndMonth(day)
+        }
+        var steps: [Step] = [Step(title: L("trial.path.today"), detail: freePrice)]
+        if trialDays > 1, promise != .none {
+            steps.append(Step(title: date(Reminders.trialReminderDay(trialDays: trialDays)),
+                              detail: L(promise == .sure ? "trial.path.reminder" : "trial.path.reminder.ask")))
+        }
+        steps.append(Step(title: date(trialDays), detail: L("trial.path.charge", price)))
+        return steps
+    }
+
+    var body: some View {
+        if dynamicTypeSize >= .xxLarge {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        dot(filled: index == 0)
+                        texts(step)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+                    VStack(alignment: .leading, spacing: 7) {
+                        ZStack(alignment: .leading) {
+                            if index < steps.count - 1 {
+                                Rectangle().fill(Color.readableSecondary.opacity(0.35)).frame(height: 2)
+                            }
+                            dot(filled: index == 0)
+                        }
+                        texts(step).padding(.trailing, 8)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+
+    private func dot(filled: Bool) -> some View {
+        Circle()
+            .fill(filled ? Color.primary : (theme.page ?? PaywallView.barBackground))
+            .overlay(Circle().strokeBorder(Color.primary, lineWidth: 2))
+            .frame(width: 14, height: 14)
+            .accessibilityHidden(true)
+    }
+
+    private func texts(_ step: Step) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(step.title).font(theme.font(.subheadline, weight: .semibold))
+            Text(step.detail).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 

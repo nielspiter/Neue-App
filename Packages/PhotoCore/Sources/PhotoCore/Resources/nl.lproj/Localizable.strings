@@ -291,3 +291,16 @@
 "report.chain.broken" = "Controlesomketen gecontroleerd: vanaf regel %d gewijzigd of beschadigd.";
 "due.many" = "%d termijnen";
 "paywall.restore.unreachable" = "De App Store is nu niet bereikbaar, dus we weten nog niet of er een aankoop is. Probeer het later opnieuw.";
+"capture.describe" = "Beschrijven";
+"capture.more" = "Meer";
+"capture.photos" = "Foto’s";
+"capture.turn" = "Draaien";
+"capture.privacy.more" = "Meer";
+"consent.details.open" = "uitgeklapt";
+"consent.details.closed" = "ingeklapt";
+"plan.monthly.note" = "per maand opzegbaar";
+"trial.path.today" = "Vandaag";
+"trial.path.reminder" = "Herinnering";
+"trial.path.reminder.ask" = "Herinnering, als je het toestaat";
+"trial.path.charge" = "%@, eerste afschrijving";
+"paywall.renews" = "Wordt automatisch verlengd tot je opzegt. Opzeggen kan altijd; voor de huidige periode tot 24 uur voor het einde.";

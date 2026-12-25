@@ -291,3 +291,16 @@
 "report.chain.broken" = "Łańcuch sum kontrolnych sprawdzony: od wiersza %d zmieniony lub uszkodzony.";
 "due.many" = "Terminy: %d";
 "paywall.restore.unreachable" = "App Store jest teraz niedostępny, więc nie wiadomo jeszcze, czy istnieje zakup. Spróbuj ponownie później.";
+"capture.describe" = "Opisz";
+"capture.more" = "Więcej";
+"capture.photos" = "Zdjęcia";
+"capture.turn" = "Odwróć";
+"capture.privacy.more" = "Więcej";
+"consent.details.open" = "rozwinięte";
+"consent.details.closed" = "zwinięte";
+"plan.monthly.note" = "rezygnacja co miesiąc";
+"trial.path.today" = "Dzisiaj";
+"trial.path.reminder" = "Przypomnienie";
+"trial.path.reminder.ask" = "Przypomnienie, jeśli zezwolisz";
+"trial.path.charge" = "%@, pierwsza płatność";
+"paywall.renews" = "Odnawia się automatycznie, dopóki nie zrezygnujesz. Zrezygnować możesz w każdej chwili, a dla bieżącego okresu do 24 godzin przed jego końcem.";

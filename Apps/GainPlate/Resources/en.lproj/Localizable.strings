@@ -105,7 +105,7 @@
 
 /* Scan */
 "scan.title" = "Snap your food";
-"scan.tip.anchor" = "Whole plate from slightly above, fork or hand next to it";
+"scan.tip.anchor" = "Whole plate at an angle, with a fork";
 "scan.describe" = "What is it? (optional, e.g. with cheese)";
 "scan.step.1" = "Recognising foods …";
 "scan.step.2" = "Estimating the portion …";
@@ -249,7 +249,7 @@
 "s2.items.more" = "More";
 "s2.items.nudge.a11y" = "%1$@: %2$@";
 "s2.items.sum" = "Total";
-"fat.question" = "Was there oil, butter or sauce?";
+"fat.question" = "Was any oil, butter or sauce added?";
 "fat.hint" = "Fat barely shows on photos. One tablespoon of oil is about 90 kcal.";
 "fat.hint.likely" = "Looks fried, creamy or sauced. Fat barely shows on photos: one tablespoon of oil is about 90 kcal.";
 "fat.none" = "No";
@@ -279,11 +279,7 @@
 "meal.again.hint" = "Logs the same meal again at the current time, no new photo needed.";
 
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
-"kern.consent.title" = "Before you snap your first plate";
-"kern.consent.send.title" = "For the estimate we send the meal photo or your text and rounded open day values";
-"kern.consent.send.detail" = "Open day values means: how many kcal and grams of protein you still need today, rounded to whole numbers. Encrypted, without location or camera data. Weight, age and goal are not sent.";
-"kern.consent.local.title" = "Your diary is kept on this iPhone";
-"kern.consent.local.detail" = "Photos and descriptions of your food (plate, menu, package, recipe) are only sent for analysis if you choose that and have agreed. No account. You can withdraw your consent anytime under Plan › App and data or Profile › Data › Export and backup.";
+"kern.consent.title" = "Before your first photo";
 "kern.consent.agree" = "Got it, snap my plate";
 "kern.capture.private" = "Your diary is kept on this iPhone. Photos and descriptions of your food (plate, menu, package, recipe) are only sent for analysis if you choose that and have agreed.";
 "export.button" = "Export diary as a table";
@@ -693,9 +689,7 @@
 "entry.barcode" = "Scan barcode";
 "slot.add" = "Log %@ without a photo";
 /* Ergebnis, Zustimmung, Abgleich (30.11.) */
-"kern.consent.who.title" = "Through our relay server to %@";
 "kern.consent.who.detail" = "Neither we nor the relay server store any of it. Under its terms, %@ does not use requests for training and may keep them briefly to detect abuse.";
-"kern.consent.details" = "Each estimate sends: the meal photo (at most 1280 pixels, without location or camera data) or your text (at most 200 characters) or, for a dish from a link, only the link address, rounded open kcal and protein, your optional description or correction, language and region, a fixed app key and a random device ID not linked to you (only to limit too many requests). Recipients: our relay server (Cloudflare, stores nothing), then the AI service. Purpose: this estimate only. Only if you have switched on the depth sensor (test), a plate photo also sends a short text about picture size and distance (e.g. “Bild zeigt ca. 38 × 29 cm, Kamera 41 cm entfernt”); the depth map itself is never sent. Product and barcode search asks Open Food Facts separately, without photo and without device ID.";
 "kern.consent.decline" = "No, log without photo";
 "kern.consent.fine" = "Without consent nothing is sent. You can still log: with search, barcode or your own numbers.";
 "kern.failure.notCounted" = "This attempt does not count as an estimate. After closing, log the meal right away by search or a kcal number; the time stays.";
@@ -2983,7 +2977,7 @@
 "own4.share.p.ingredientValues" = "%1$@ · %2$@ g · %3$@ kcal";
 "own4.step.planned.d" = "Log as eaten. “Skip” is in the diary.";
 "own4.start.title" = "Your day on one plate.";
-"own4.start.purpose" = "Every meal becomes a slice. When the rim is green, you’re in your target range.";
+"own4.start.purpose" = "Snap your food and every meal becomes a slice. When the rim is green, you’re in your calorie target range.";
 "own4.start.new" = "Get started";
 "own4.start.restore" = "Restore a backup";
 "own4.start.restore.d" = "New iPhone? Take over diary, goals and own dishes from your backup file.";
@@ -3302,7 +3296,7 @@
 "astra1.result.loggedIn" = "Logged to %@";
 "astra1.result.loggedInKcal" = "Logged to %1$@ · %2$@";
 "astra1.result.loggedShort" = "Logged";
-"astra1.result.eatenTitle" = "How much of the served plate did you eat?";
+"astra1.result.eatenTitle" = "How much of it did you eat?";
 "astra1.detail.servedPlate" = "Whole served plate";
 "astra1.share.before" = "So far: %@ of the served plate. Values are recalculated when you change it.";
 "astra1.share.change" = "Before: %1$@, now: %2$@ – of the served plate.";
@@ -5891,7 +5885,7 @@
 "gp374.planned.reaches.dinner" = "Your planned dinner gets you there.";
 "gp374.planned.reaches.snack" = "Your planned meal gets you there.";
 "gp374.first.plate" = "Put your first meal on the plate";
-"gp374.first.sentence" = "Tap the camera. Every meal becomes a slice, up to the green arc.";
+"gp374.first.sentence" = "Tap the camera. Every meal becomes a slice, up to the goal on the rim.";
 "gp374.first.other" = "Search or scan instead";
 "gp374.level.inside" = "%d in range";
 "gp374.level.below" = "%d below";
@@ -5901,20 +5895,18 @@
 "gp374.macro.of" = "of %d";
 "gp374.entry.free" = "Search, barcode and diary are always free.";
 "gp374.search.clear" = "Clear search";
-"gp374.progress.since" = "%1$@ since %2$@";
 "gp374.week.title" = "Your week";
 "gp374.fold.open" = "expanded";
 "gp374.fold.closed" = "collapsed";
 "gp374.strip.goal.left" = "%@ to go";
 "gp374.result.change" = "Change";
-"gp374.result.for" = "Log for";
 "gp374.result.after" = "%@ kcal to your target range after this";
 "gp374.result.after.inside" = "This puts you in your target range";
 "gp374.result.after.over" = "%@ kcal above your target range after this";
 "gp374.eaten.threeQuarters" = "Three quarters";
 "gp374.eaten.half" = "Half";
 "gp374.eaten.other" = "Other";
-"gp374.welcome.a11y" = "Example: a day’s plate fills with three meals up to the green target range.";
+"gp374.welcome.a11y" = "Example: a day’s plate fills with four meals, then the rim turns green.";
 "gp374.welcome.price" = "Photo estimates are part of Premium: try 14 days free, then a subscription that renews until you cancel. Search and barcode stay free.";
 "gp374.shot.oats" = "Porridge with milk";
 "gp374.shot.toast" = "Toast with fried egg";
@@ -5924,7 +5916,6 @@
 "gp374.shot.salad" = "Large salad";
 "gp374.shot.bowl" = "Rice bowl with vegetables";
 "gp374.shot.curry" = "Curry with rice";
-"gp374.shot.soup" = "Lentil soup with bread";
 "gp374.demo.tofu" = "Tofu, fried";
 "gp374.demo.broccoli" = "Broccoli";
 "gp374.demo.cauliflower" = "Cauliflower";
@@ -5932,3 +5923,57 @@
 "gp374.demo.sauce" = "Sauce and oil";
 "gp374.demo.tip" = "A portion of rice adds about 350 kcal, a glass of whole milk 130 kcal and 7 g protein.";
 "gp374.demo.reason" = "The pieces are easy to see; how much oil was in the pan is uncertain from the photo.";
+
+"gp375.range.band" = "Your target range: %1$@ to %2$@ kcal.";
+"gp375.day.running" = "so far";
+"gp375.day.below" = "below";
+"gp375.day.over" = "above";
+"gp375.week.of" = "of %d days";
+"gp375.week.of.one" = "of %d day";
+"gp375.week.none" = "No full day this week yet.";
+"gp375.week.kcal" = "Calories per day";
+"gp375.strip.spent.tick" = "Small tick: average eaten, %@ kcal.";
+"gp375.weeks.before" = "The two weeks before";
+"gp375.weight.up" = "%@ gained";
+"gp375.weight.down" = "%@ lost";
+"gp375.weight.same" = "Weight unchanged";
+"gp375.weight.left" = "%1$@ to go to %2$@";
+"gp375.found.more" = "%1$@ and %2$d more";
+"gp375.fat.hint" = "Your answer narrows the range.";
+"gp375.fat.unknown" = "Not sure";
+"gp375.shot.chicken" = "Grilled chicken";
+"gp375.camera.barcode" = "Barcode";
+"gp375.camera.short" = "For the estimate, the photo and your rounded open day values go through our relay server to %@.";
+"gp375.camera.short.fine" = "For analysis, the photo goes through our relay server to %@.";
+"gp375.privacy.title" = "Privacy";
+"gp375.privacy.d" = "What is sent for analysis, and your consent.";
+"gp375.consent.exact" = "In detail";
+"gp375.consent.send.t" = "Your meal photo goes to %@";
+"gp375.consent.send.d" = "Or your text, always through our relay server. Plus, rounded, the kcal and grams of protein you still need today.";
+"gp375.consent.not.t" = "This is not sent";
+"gp375.consent.not.d" = "Weight, age and goal. We remove location and camera data from the photo first.";
+"gp375.consent.keep.t" = "We store none of it";
+"gp375.consent.keep.d" = "%@ may keep it briefly to detect abuse.";
+"gp375.consent.back.t" = "Withdraw your consent any time";
+"gp375.consent.back.d" = "In your profile under “Privacy”.";
+"gp375.consent.out.h" = "What is sent";
+"gp375.consent.out.photo" = "Your meal photo, resized to at most 1280 pixels; for a menu, package or recipe at most 2048, so small print stays readable. Location and camera data are removed. Up to 4 photos if you take more than one.";
+"gp375.consent.out.text" = "Instead of a photo, your text: at most 200 characters, 600 for recipes. For a dish from a link, only the address and a short title.";
+"gp375.consent.out.open" = "For a plate or a described meal: how many kcal and grams of protein you still need today, rounded to whole numbers.";
+"gp375.consent.out.note" = "Anything you choose to add: a description or correction.";
+"gp375.consent.out.kind" = "The kind of analysis, for example menu.";
+"gp375.consent.out.locale" = "Language and region as set on your iPhone, not your location.";
+"gp375.consent.out.ids" = "The app’s identifier, a fixed app key, the service you agreed to and a random device ID not linked to you, only to limit too many requests.";
+"gp375.consent.who.h" = "Who receives it";
+"gp375.consent.who.relay" = "Encrypted to our relay server (Cloudflare), then to %@. Only the relay server sees the region, key and device ID. Neither we nor the relay server store any of it.";
+"gp375.consent.who.train" = "Under its terms, %@ does not use requests for training and may keep them briefly to detect abuse.";
+"gp375.consent.why.h" = "Why and when";
+"gp375.consent.why.only" = "Only for this estimate, only if you choose it and have agreed.";
+"gp375.consent.why.diary" = "Your diary is kept on this iPhone. You don’t need an account.";
+"gp375.consent.depth.h" = "Only with the depth sensor (test)";
+"gp375.consent.depth" = "If you have switched on the depth sensor, a plate photo also sends a short text about picture size and distance, for example “Picture shows about 38 × 29 cm, camera 41 cm away”. The depth map itself is never sent.";
+"gp375.consent.off.h" = "Withdraw consent";
+"gp375.consent.off" = "Any time in your profile under “Privacy”. After that Kalorama sends nothing more for analysis until you agree again. Your entries stay.";
+"gp375.consent.search.h" = "Search and barcode";
+"gp375.consent.search" = "These ask Open Food Facts separately, without photo and without device ID.";
+"gp375.pay.sub" = "Up to %1$d estimates a day in the trial, %2$d with a subscription. Plus menu by photo and weekly plan.";

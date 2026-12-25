@@ -13,6 +13,17 @@ public struct ExtraShot: Sendable {
     }
 }
 
+/// Aufbau des Kamera-Bildschirms.
+public enum CaptureStyle: Equatable, Sendable {
+    /// Kamerabild über den ganzen Bildschirm, alles liegt darauf (Standard, wie bisher).
+    case fullScreen
+    /// Sucher im Fotoformat 3:4 wie in der iPhone-Kamera; Auslöser, Wege und Datenschutz stehen ruhig darunter auf dunklem
+    /// Grund. `circle`: heller Kreis im Sucher für ein rundes Motiv (z. B. einen Teller), außen leicht abgedunkelt.
+    /// Der erste Weg aus `alternateEntries` steht mit Wort neben dem Auslöser; alles Übrige (weitere Wege, Beschreibung,
+    /// Kamera wechseln, weitere Fotos) liegt hinter dem Knopf „Mehr“ oben.
+    case framed(circle: Bool)
+}
+
 /// Einstellungen für den Analyse-Ablauf einer App.
 public struct ScanFlowConfig {
     public var title: String
@@ -76,6 +87,14 @@ public struct ScanFlowConfig {
     /// Wird aufgerufen, wenn die Foto-Prüfung auf dem iPhone die Seite „zu dunkel / unscharf“ zeigt (mit dem Grund).
     /// Die App kann so z. B. einen Entwurf behalten oder mitzählen. `nil` (Standard) = keine Meldung.
     public var onPhotoIssue: ((PhotoIssue) -> Void)?
+    /// Aufbau des Kamera-Bildschirms. Standard: `.fullScreen`, wie bisher.
+    public var captureStyle: CaptureStyle
+    /// Kurzfassung des Datenschutz-Satzes für die Kamera. Ist sie gesetzt, steht nur sie im Bild, mit „Mehr“ dahinter:
+    /// Das öffnet den vollen Satz (`capturePrivacyLine`) und die Abschnitte aus `consentGuide`. Die App setzt sie nur,
+    /// wenn der volle Text schon vor der ersten Zustimmung steht. `nil` (Standard) = voller Satz im Bild wie bisher.
+    public var capturePrivacyShort: String?
+    /// Eigener Inhalt des Zustimmungs-Bildschirms (Aussagen und Einzelheiten der App). `nil` (Standard) = wie bisher.
+    public var consentGuide: ConsentGuide?
 
     public init(
         title: String,
@@ -99,7 +118,10 @@ public struct ScanFlowConfig {
         redaction: RedactionConfig? = nil,
         context: @escaping () -> [String: String] = { [:] },
         capturePrivacyLine: String? = nil,
-        onPhotoIssue: ((PhotoIssue) -> Void)? = nil
+        onPhotoIssue: ((PhotoIssue) -> Void)? = nil,
+        captureStyle: CaptureStyle = .fullScreen,
+        capturePrivacyShort: String? = nil,
+        consentGuide: ConsentGuide? = nil
     ) {
         self.title = title
         self.tips = tips
@@ -123,6 +145,9 @@ public struct ScanFlowConfig {
         self.context = context
         self.capturePrivacyLine = capturePrivacyLine
         self.onPhotoIssue = onPhotoIssue
+        self.captureStyle = captureStyle
+        self.capturePrivacyShort = capturePrivacyShort
+        self.consentGuide = consentGuide
     }
 }
 
@@ -379,6 +404,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                     service: core.config.aiService,
                     privacy: core.config.legal.privacy,
                     note: config.consentNote,
+                    guide: config.consentGuide,
                     onAgree: { withAnimation { core.giveAIConsent() } },
                     onDecline: close
                 )
@@ -403,6 +429,9 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         alternateEntries: config.alternateEntries,
                         measuresDepth: config.measuresDepth,
                         privacyText: config.capturePrivacyLine,
+                        privacyShort: config.capturePrivacyShort,
+                        guide: config.consentGuide,
+                        style: config.captureStyle,
                         onDepth: { depth = $0 },
                         userDescription: $userDescription,
                         onImages: { images in begin(images) },

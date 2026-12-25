@@ -26,7 +26,10 @@ enum OwnFoodPhoto {
             extraShots: [ExtraShot(title: T("p2.ai.label.title"), hint: T("p2.ai.label.hint"))],
             sendsFineDetail: true,
             context: { analysisContext() },
-            capturePrivacyLine: Z2CapturePrivacy.line(fineDetail: true)
+            capturePrivacyLine: Z2CapturePrivacy.line(fineDetail: true),
+            captureStyle: .framed(circle: false),
+            capturePrivacyShort: Z2CapturePrivacy.short(fineDetail: true),
+            consentGuide: Z2ConsentGuide.guide()
         )
     }
 

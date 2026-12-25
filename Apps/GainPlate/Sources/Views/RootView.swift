@@ -8,8 +8,6 @@ struct RootView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
-    /// GP-0258: Schriftgröße für die Reihe unter dem Auslöser (`Z2MiddleCamera.showsRow`).
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
     @State private var tab = "today"
@@ -123,6 +121,8 @@ struct RootView: View {
             scanLabel: showsPremiumMark ? T("pay5.scan.a11y") : T("scan.title"),
             scanTitle: NewSurface.isOn ? nil : (showsPremiumMark ? T("pay5.scan.short") : T("scan.short")),
             rimsScanButton: NewSurface.isOn,
+            // GP-0375: alle Beschriftungen der Leiste stehen auf einer Linie, auch wenn die Zeichen verschieden hoch sind.
+            alignsLabels: NewSurface.isOn,
             onScan: { middleTapped() }
         )
         .badgeCelebration(store: badges)
@@ -413,9 +413,9 @@ struct RootView: View {
             remainingKcal: (planStore.plan?.kcalTarget(on: .now) ?? 2500) - todayTotals.kcal,
             remainingProtein: (planStore.plan?.proteinTarget(on: .now) ?? 120) - todayTotals.protein
         )
-        // GP-0245: Wege ohne Foto als Reihe unter dem Auslöser (nur Stufe 2; GP-0258: nicht bei den Bedienungshilfen-Größen).
+        // GP-0245: Wege ohne Foto direkt an der Kamera (nur Stufe 2; GP-0375: neben dem Auslöser und hinter „Mehr“).
         if Z2MiddleCamera.isOn() {
-            config.alternateEntries = Z2MiddleCamera.entries(visible: visibleEntryChoices, typeSize: typeSize) { choice in
+            config.alternateEntries = Z2MiddleCamera.entries(visible: visibleEntryChoices) { choice in
                 cameraRowChoice = choice
                 showScan = false
             }

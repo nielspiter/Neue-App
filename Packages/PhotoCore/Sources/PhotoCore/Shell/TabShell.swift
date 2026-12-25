@@ -27,6 +27,7 @@ public struct TabShell: View {
     let scanTitle: String?
     let labelsAllTabs: Bool
     let rimsScanButton: Bool
+    let alignsLabels: Bool
     @Binding var selection: String
 
     /// `tabs`: zwei bis vier Einträge. Bei der Leiste mit Mittelknopf am besten vier (zwei links, zwei rechts).
@@ -40,8 +41,11 @@ public struct TabShell: View {
     /// (Zeichen allein sind nicht für alle verständlich). Die anderen Leisten beschriften ohnehin alle Reiter.
     /// `rimsScanButton`: Der Mittelknopf der Leiste `.dock` (ohne Wort) trägt einen schmalen Rand in der Farbe der Leiste, damit er
     /// sich von gleichfarbigem Inhalt abhebt, der hinter ihm durchrollt. Standard: `false`, wie bisher.
-    public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, scanTitle: String? = nil, hidesScanButtonOn: Set<String> = [], hidesDockScan: Bool = false, labelsAllTabs: Bool = false, rimsScanButton: Bool = false, onScan: @escaping () -> Void) {
+    /// `alignsLabels`: Alle Zeichen der Leiste `.dock` belegen dieselbe Höhe, damit die Wörter darunter auf einer Linie stehen.
+    /// Standard: `false`, wie bisher.
+    public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, scanTitle: String? = nil, hidesScanButtonOn: Set<String> = [], hidesDockScan: Bool = false, labelsAllTabs: Bool = false, rimsScanButton: Bool = false, alignsLabels: Bool = false, onScan: @escaping () -> Void) {
         self.rimsScanButton = rimsScanButton
+        self.alignsLabels = alignsLabels
         self.scanTitle = scanTitle
         self.labelsAllTabs = labelsAllTabs
         self.hidesScanButtonOn = hidesScanButtonOn
@@ -225,6 +229,7 @@ public struct TabShell: View {
                 Image(systemName: tab.systemImage)
                     .font(.system(size: 20, weight: isSelected ? .semibold : .regular))
                     .symbolVariant(isSelected ? .fill : .none)
+                    .frame(height: alignsLabels ? 24 : nil)
                 TabTitle(tab.title)
                     .font(.system(.caption2, design: theme.fontDesign, weight: .medium))
                     .lineLimit(2)

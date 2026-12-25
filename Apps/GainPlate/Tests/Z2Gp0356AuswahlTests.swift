@@ -47,7 +47,7 @@ final class Z2Gp0356AuswahlTests: XCTestCase {
     func testCalendarToggleUsesCycleInView() throws {
         let today = try source("Sources/Views/NewTodayView.swift")
         XCTAssertTrue(today.contains("switch Z2TodayCalendar.nextZoom(calendarZoom) {"))
-        XCTAssertTrue(today.contains("Image(systemName: Z2TodayCalendar.symbol(calendarZoom))"))
+        XCTAssertTrue(today.contains("Z2RoundIcon(symbol: Z2TodayCalendar.symbol(calendarZoom)"))
     }
 
     // MARK: Punkt 4 Mahlzeiten
@@ -131,7 +131,7 @@ final class Z2Gp0356AuswahlTests: XCTestCase {
         XCTAssertEqual(Set(all), Set(Z2ProfileTen.Entry.allCases))
         XCTAssertEqual(Z2ProfileTen.frequentOrder, [.nutritionGoals, .goalWeight, .reminders, .units])
         XCTAssertEqual(Array(Z2ProfileTen.rareOrder.prefix(3)), [.angaben, .data, .help])
-        XCTAssertEqual(Z2ProfileTen.legalOrder, [.legal, .deleteAll])
+        XCTAssertEqual(Z2ProfileTen.legalOrder, [.privacy, .legal, .deleteAll])
     }
 
     func testProfileFrequentFirstAndHelpFirstInProtection() {

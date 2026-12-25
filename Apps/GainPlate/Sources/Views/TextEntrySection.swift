@@ -72,8 +72,7 @@ struct TextEntrySection: View {
                 Text(T("text.consent.short")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 DisclosureGroup(T("text.consent.more")) {
-                    Text(T("kern.consent.details")).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    ConsentDetails(sections: Z2ConsentGuide.sections())
                 }
                 .font(GPText.caption.font)
             }

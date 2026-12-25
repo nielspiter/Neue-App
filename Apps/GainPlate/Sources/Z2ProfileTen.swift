@@ -37,7 +37,7 @@ enum Z2ProfileTen {
         // Ziele und Tracking
         case nutritionGoals, goalWeight, health, reminders, weightHistory, rings
         // Sonstiges
-        case sources, help, supportMail, featureRequest, report, legal, subscription, data, deleteAll
+        case sources, help, supportMail, featureRequest, report, legal, subscription, data, privacy, deleteAll
 
         var id: String { rawValue }
 
@@ -46,7 +46,7 @@ enum Z2ProfileTen {
             case .angaben: return .personal
             case .units, .language, .fewNumbers, .moreSettings, .settingsExtras: return .settings
             case .nutritionGoals, .goalWeight, .health, .reminders, .weightHistory, .rings: return .goals
-            case .sources, .help, .supportMail, .featureRequest, .report, .legal, .subscription, .data, .deleteAll:
+            case .sources, .help, .supportMail, .featureRequest, .report, .legal, .subscription, .data, .privacy, .deleteAll:
                 return .other
             }
         }
@@ -118,7 +118,7 @@ enum Z2ProfileTen {
         case .nutritionGoals: return NewProfileRows.pageShown(.dailyTargets, for: audience)
         case .goalWeight: return NewProfileRows.pageShown(.goalEditor, for: audience)
         case .language: return context.language
-        case .units, .fewNumbers, .moreSettings, .sources: return true
+        case .units, .fewNumbers, .moreSettings, .sources, .privacy: return true
         case .settingsExtras: return context.settingsExtras
         // I34: Gewichtsverlauf wie bisher nur, wo Gewichtszahlen gezeigt werden.
         case .weightHistory: return ProtectionGate.showsNumbers(.progressTrend, gate)
@@ -145,8 +145,9 @@ enum Z2ProfileTen {
     /// Selten gebraucht: zuerst Meine Angaben, Export und Sicherung, Hilfe und Fragen, dann der Rest.
     static let rareOrder: [Entry] = [.angaben, .data, .help, .health, .weightHistory, .language, .fewNumbers, .moreSettings,
                                      .settingsExtras, .rings, .sources, .supportMail, .featureRequest, .report, .subscription]
-    /// Rechtliches und Löschen, „Alle Daten löschen“ zuletzt.
-    static let legalOrder: [Entry] = [.legal, .deleteAll]
+    /// Rechtliches und Löschen, „Alle Daten löschen“ zuletzt. GP-0375: davor „Datenschutz“ mit der Zustimmung (steht so auch im
+    /// Zustimmungstext).
+    static let legalOrder: [Entry] = [.privacy, .legal, .deleteAll]
 
     /// GP-0371 (D12): nur in der Anzeige zusammengelegt. „Mein Ziel“ führt zu Ziel, Sollbereich, Tagesmengen und Zielgewicht;
     /// die zweite Ziel-Zeile entfällt darum, sobald die erste zu sehen ist. Die Liste selbst bleibt, wie der Inhaber sie wählte.
