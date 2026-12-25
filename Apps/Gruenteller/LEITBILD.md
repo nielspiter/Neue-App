@@ -10,7 +10,6 @@ Platz, kein Fehler. Derselbe Teller trägt jede Seite: Einstieg, Kamera, Ergebni
 - Foto im Feld = vom Foto geschätzt. Grün im Feld = von dir angegeben (abgehakt, ohne Foto eingetragen, Jodsalz angetippt).
 - Am Wochenteller steht an jedem Feld der Stand („gut“, „etwas“, „noch Platz“). Ein Tipp nennt zuerst, was das Feld füllt: Mahlzeit und
   Beitrag oder die abgehakte Ergänzung.
-- Über dem Fragebogen steht ein kleiner Teller: dunkel = Richtwert steht, grau = hängt noch an einer Antwort, grün = deckst du mit einer Ergänzung.
 - Pluszeichen = der Platz, um den es gerade geht. Schwarzer Rand = blieb vier Wochen leer.
 
 **Farbe** (`Sources/Style.swift`): Porzellan und Tinte. Seite Weiß `#FFFFFF`, dunkel `#0E0F13`; Schrift und Hauptknopf Tinte `#14161B`,

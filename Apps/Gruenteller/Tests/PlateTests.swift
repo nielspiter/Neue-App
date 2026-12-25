@@ -56,15 +56,6 @@ final class PlateTests: XCTestCase {
         XCTAssertNil(PlateFill.share(of: .b12, field: .empty, week: status, meals: meals, calendar: calendar))
     }
 
-    /// Der kleine Teller über den Fragen: Ein Feld gilt erst als bestimmt, wenn seine Antwort da ist.
-    func testAnswerPlateSettlesFieldsWithTheAnswers() {
-        XCTAssertEqual(AnswerPlate.settled(OnboardingAnswers()), [.b12, .iodine])
-        XCTAssertEqual(AnswerPlate.settled(OnboardingAnswers(values: ["sex": "female"])), [.b12, .iodine, .omega3])
-        XCTAssertEqual(AnswerPlate.settled(OnboardingAnswers(values: ["birthYear": "1997", "weight": "62"])), Set(Nutrient.allCases))
-        XCTAssertEqual(AnswerPlate.caption(open: 3, covered: false, language: "de"), T("answer.many", "drei"))
-        XCTAssertEqual(AnswerPlate.caption(open: 0, covered: true), T("answer.done.green"))
-    }
-
     func testMealsFromOtherWeeksDoNotFillFields() {
         let now = meal("Curry", NutrientAmounts(protein: 62))
         let old = PlateFill.Meal(id: UUID(), name: "Alt", date: calendar.date(byAdding: .day, value: -10, to: day)!,

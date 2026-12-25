@@ -303,8 +303,9 @@ struct NutrientDetailSheet: View {
                     RowText(title: light.label, detail: average)
                 }
                 .padding(.top, 10)
-                if let story {
-                    Text(T(light.fill > 0 ? "field.fills" : "field.sofar")).font(.footnote).foregroundStyle(Gruen.mute).padding(.top, 18)
+                // Nur wo schon etwas liegt. Bei einem leeren Feld stehen sofort die Quellen mit dem Listenknopf.
+                if let story, light.fill > 0 {
+                    Text(T("field.fills")).font(.footnote).foregroundStyle(Gruen.mute).padding(.top, 18)
                     FieldStoryRow(nutrient: nutrient, story: story).padding(.top, 6)
                 }
                 Text(nutrient.why).foregroundStyle(Gruen.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 16)

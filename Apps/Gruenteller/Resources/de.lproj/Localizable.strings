@@ -474,13 +474,7 @@
 "light.short.some" = "etwas";
 "row.little" = "wenig %@";
 "field.fills" = "Das füllt das Feld";
-"field.sofar" = "Bisher am meisten";
 "field.times" = "%@ je Mahlzeit, %d-mal diese Woche";
 "field.once" = "%@, %d-mal diese Woche";
 "field.ticked" = "von dir abgehakt, %d-mal diese Woche";
 "field.ticked.once" = "von dir abgehakt, %d-mal diese Woche";
-"answer.start" = "Vier der sechs Richtwerte hängen von deinen Antworten ab.";
-"answer.many" = "Noch %@ Richtwerte, dann steht dein Teller.";
-"answer.one" = "Noch ein Richtwert, dann steht dein Teller.";
-"answer.done" = "Alle sechs Richtwerte stehen.";
-"answer.done.green" = "Alle sechs Richtwerte stehen. Grün deckst du mit einer Ergänzung.";

@@ -474,13 +474,7 @@
 "light.short.some" = "some";
 "row.little" = "a little %@";
 "field.fills" = "What fills this spot";
-"field.sofar" = "Most so far";
 "field.times" = "%@ per meal, %d times this week";
 "field.once" = "%@, %d time this week";
 "field.ticked" = "ticked off by you, %d times this week";
 "field.ticked.once" = "ticked off by you, %d time this week";
-"answer.start" = "Four of the six values depend on your answers.";
-"answer.many" = "%@ more values and your plate is set.";
-"answer.one" = "One more value and your plate is set.";
-"answer.done" = "All six values are set.";
-"answer.done.green" = "All six values are set. Green is covered by a supplement.";

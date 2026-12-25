@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Einkaufsliste: füllt die leeren Plätze. Jede Zeile zeigt mit einem kleinen Teller, für welches Feld sie gedacht ist; erst die
-/// Liste, darunter der Wochenteller mit den Plätzen, die sie füllt.
+/// Liste, darunter der Wochenteller mit den Plätzen, die sie füllt. Ohne Einträge steht der Teller groß oben.
 struct ShoppingView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -27,6 +27,7 @@ struct ShoppingView: View {
         List {
             Group {
                 header.listRowSeparator(.hidden)
+                if items.isEmpty { picture(plate, isLead: true).listRowSeparator(.hidden) }
                 ForEach(open + done) { item in
                     row(item, level: item.nutrient.flatMap { plate.levels[$0] })
                         .swipeActions(edge: .trailing) {
@@ -41,7 +42,7 @@ struct ShoppingView: View {
                         .listRowSeparator(.hidden)
                 }
                 if !ideas.isEmpty { suggestions(ideas) }
-                picture(plate).listRowSeparator(.hidden)
+                if !items.isEmpty { picture(plate, isLead: false).listRowSeparator(.hidden) }
                 SmallPrint(T("shop.source")).padding(.vertical, 16).listRowSeparator(.hidden)
             }
             .listRowInsets(EdgeInsets(top: 0, leading: Gruen.margin, bottom: 0, trailing: Gruen.margin))
@@ -69,13 +70,15 @@ struct ShoppingView: View {
     }
 
     @ViewBuilder
-    private func picture(_ plate: WeekPlate) -> some View {
+    private func picture(_ plate: WeekPlate, isLead: Bool) -> some View {
         let wanted = Set(open.compactMap(\.nutrient)).filter { (plate.levels[$0] ?? 0) < 2 }
-        let view = plate.view(radius: isLarge ? 94 : 72, plus: wanted, plusRadius: 11, plusAt: 0.78)
+        let view = plate.view(radius: isLarge ? 94 : isLead ? 104 : 72, plus: wanted, plusRadius: isLead ? 14 : 11, plusAt: isLead ? 0.8 : 0.78)
         if isLarge {
             view.frame(maxWidth: .infinity).padding(.vertical, 20)
         } else {
-            NamedPlate(plate: view, nameFont: .footnote.weight(.semibold)).padding(.top, 12).padding(.bottom, 6)
+            NamedPlate(plate: view, nameFont: (isLead ? Font.subheadline : .footnote).weight(.semibold))
+                .padding(.top, isLead ? 6 : 12)
+                .padding(.bottom, isLead ? 10 : 6)
         }
     }
 
