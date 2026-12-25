@@ -42,13 +42,9 @@ aber keine Zeit für ein ganzes Ausmist-Wochenende haben.
   „Datenschutz und Hilfe“).
 
 ## Fotos vor dem Store
-Alle Beispielbilder sind gerechnet und als „Beispiel“ beschriftet (`BILDNACHWEISE.md`). Für die Store-Seite werden echte Aufnahmen gebraucht:
-- ein voller Kleiderschrank, gerade von vorn, Türen offen, und derselbe Schrank danach von derselben Stelle,
-- ein voller Schreibtisch und derselbe danach.
-
-Im ganzen Projekt gibt es kein lizenziertes echtes Schrankfoto (geprüft 2026-12-25). Es fehlen also vier Aufnahmen, je Hochformat etwa 4:5,
-Tageslicht, gleicher Standpunkt, ohne Personen, Marken und Unterlagen; der Schrank wirklich unordentlich (schiefe Bügel, kippende Stapel,
-Sachen am Boden), die Tür höchstens ein Zehntel der Breite. Danach die Lagen in `DemoPlan` und `DemoDesk` (je DE und EN) neu messen.
+Die Beispielbilder (Zimmerecke und Küchenschublade, je vorher und nachher) sind seit dem 25.12.2026 mit KI erzeugt und als „Beispiel“
+beschriftet (`BILDNACHWEISE.md`). Wer sie tauscht, misst die Lagen in `DemoPlan` und `DemoDrawer` (je DE und EN) und die Schnitte in
+`Welcome.swift` neu.
 
 ## Offene Punkte
 - Vermittler `declutter` Fassung 2 veröffentlichen und die Lage der Zonen an 20 echten Fotos prüfen.

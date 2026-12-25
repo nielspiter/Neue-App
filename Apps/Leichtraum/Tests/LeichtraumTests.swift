@@ -11,7 +11,7 @@ final class LeichtraumTests: XCTestCase {
     func testDemoDecodes() throws {
         let plan = try load("DemoPlan")
         XCTAssertTrue(plan.isUsable)
-        XCTAssertEqual(plan.space.kind, "wardrobe")
+        XCTAssertEqual(plan.space.kind, "bedroom")
         XCTAssertFalse(plan.space.hiddenNote.isEmpty)
         XCTAssertEqual(plan.items.count, 8)
         // Der Mensch entscheidet: zu Beginn ist nichts entschieden.
@@ -67,11 +67,11 @@ final class LeichtraumTests: XCTestCase {
     func testStackedZonesBecomeBandsWithoutGaps() throws {
         let layout = ZoneLayout.of(try load("DemoPlan").zones)
         guard case .bands(let bands) = layout else { return XCTFail("keine Streifen") }
-        XCTAssertEqual(bands.map(\.zone), ["Oberes Fach", "Kleiderstange", "Schrankboden"])
+        XCTAssertEqual(bands.map(\.zone), ["Regal oben", "Stuhl und Regal", "Boden"])
         XCTAssertEqual(bands.map(\.height).reduce(0, +), 1, accuracy: 0.0001)
-        XCTAssertEqual(layout.place(of: "Oberes Fach"), .top)
-        XCTAssertEqual(layout.place(of: "Kleiderstange"), .middle)
-        XCTAssertEqual(layout.place(of: "Schrankboden"), .bottom)
+        XCTAssertEqual(layout.place(of: "Regal oben"), .top)
+        XCTAssertEqual(layout.place(of: "Stuhl und Regal"), .middle)
+        XCTAssertEqual(layout.place(of: "Boden"), .bottom)
         XCTAssertEqual(layout.place(of: "Keller"), .unknown)
     }
 
@@ -152,7 +152,7 @@ final class LeichtraumTests: XCTestCase {
 
     /// Die Beispieldinge haben alle eine Lage, sonst zeigte „Losgelassen“ nur den ganzen Raum.
     func testDemoItemsHaveAPlace() throws {
-        for name in ["DemoPlan", "DemoDesk", "DemoPlan-en", "DemoDesk-en"] {
+        for name in ["DemoPlan", "DemoDrawer", "DemoPlan-en", "DemoDrawer-en"] {
             XCTAssertTrue(try load(name).items.allSatisfy { $0.box != nil }, name)
         }
     }
@@ -185,19 +185,19 @@ final class LeichtraumTests: XCTestCase {
     // MARK: Beispiele
 
     func testDemoFilesMatchInBothLanguages() throws {
-        for name in ["DemoPlan", "DemoAfter", "DemoDesk"] {
+        for name in ["DemoPlan", "DemoAfter", "DemoDrawer"] {
             let german = try load(name), english = try load(name + "-en")
             XCTAssertEqual(german.tasks.map(\.minutesMax), english.tasks.map(\.minutesMax), name)
             XCTAssertEqual(german.items.map(\.suggestion), english.items.map(\.suggestion), name)
             XCTAssertEqual(german.zones.map(\.box), english.zones.map(\.box), name)
             XCTAssertEqual(german.changes.count, english.changes.count, name)
         }
-        // Die Bezahlseite nennt für den Beispiel-Schreibtisch 35 Minuten.
-        XCTAssertEqual(try load("DemoDesk").tasks.map(\.minutesMax).reduce(0, +), 35)
+        // Die Bezahlseite nennt für den Beispiel-Schublade 35 Minuten.
+        XCTAssertEqual(try load("DemoDrawer").tasks.map(\.minutesMax).reduce(0, +), 35)
     }
 
     func testDemoPhotosExist() {
-        for photo in [Demo.Photo.wardrobeBefore, .wardrobeAfter, .deskBefore, .deskAfter] {
+        for photo in [Demo.Photo.cornerBefore, .cornerAfter, .drawerBefore, .drawerAfter] {
             XCTAssertNotNil(Demo.image(photo), photo.rawValue)
         }
     }

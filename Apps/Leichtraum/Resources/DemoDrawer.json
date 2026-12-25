@@ -1,0 +1,143 @@
+{
+ "is_space": true,
+ "photo_problem": "none",
+ "space": {
+  "name": "Küchenschublade",
+  "kind": "kitchen",
+  "summary": "Eine volle Küchenschublade: Kochbesteck, dazwischen Batterien, Klebeband, Stifte und Schlüssel.",
+  "hidden_note": ""
+ },
+ "zones": [
+  {
+   "name": "Hinten",
+   "note": "",
+   "left": 0,
+   "top": 0,
+   "width": 100,
+   "height": 50
+  },
+  {
+   "name": "Mitte",
+   "note": "",
+   "left": 0,
+   "top": 50,
+   "width": 100,
+   "height": 20
+  },
+  {
+   "name": "Vorn",
+   "note": "",
+   "left": 0,
+   "top": 70,
+   "width": 100,
+   "height": 30
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Batterien und Stifte herausnehmen",
+   "zone": "Vorn",
+   "why": "weil vorn am schnellsten Platz wird",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Batterien prüfen, leere in die Sammelbox",
+    "Stifte ins Arbeitszimmer legen"
+   ]
+  },
+  {
+   "title": "Kleinkram in der Mitte durchsehen",
+   "zone": "Mitte",
+   "why": "weil du dann jedes Teil wiederfindest",
+   "minutes_min": 10,
+   "minutes_max": 15,
+   "steps": [
+    "Alles auf ein Tuch legen",
+    "Stück für Stück ansehen"
+   ]
+  },
+  {
+   "title": "Kochbesteck nebeneinander einordnen",
+   "zone": "Hinten",
+   "why": "weil du es jeden Tag brauchst",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Einteilung hineinlegen, Besteck hineinsortieren"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "name": "Batterien",
+   "zone": "Vorn",
+   "sure": true,
+   "question": "Weißt du, welche noch voll sind?",
+   "suggestion": "trash",
+   "reason": "leere Batterien gehören in die Sammelbox",
+   "worth_a_look": false,
+   "left": 37.7,
+   "top": 64.8,
+   "width": 17,
+   "height": 17.8
+  },
+  {
+   "name": "Gummibänder",
+   "zone": "Mitte",
+   "sure": true,
+   "question": "Wann hast du zuletzt eins gebraucht?",
+   "suggestion": "trash",
+   "reason": "sie liegen lose zwischen dem Besteck",
+   "worth_a_look": false,
+   "left": 54.7,
+   "top": 51.2,
+   "width": 16.9,
+   "height": 11.2
+  },
+  {
+   "name": "Klebeband",
+   "zone": "Mitte",
+   "sure": true,
+   "question": "Brauchst du beide Rollen?",
+   "suggestion": "donate",
+   "reason": "es liegen zwei Rollen in der Schublade",
+   "worth_a_look": false,
+   "left": 47.4,
+   "top": 57.9,
+   "width": 13.2,
+   "height": 11
+  },
+  {
+   "name": "Kugelschreiber",
+   "zone": "Vorn",
+   "sure": true,
+   "question": "Schreiben sie noch?",
+   "suggestion": "donate",
+   "reason": "in der Küche brauchst du höchstens einen",
+   "worth_a_look": false,
+   "left": 22.4,
+   "top": 66.4,
+   "width": 22.6,
+   "height": 26.6
+  },
+  {
+   "name": "Schlüssel",
+   "zone": "Mitte",
+   "sure": true,
+   "question": "Wozu gehören sie?",
+   "suggestion": "keep",
+   "reason": "sie bekommen einen festen Haken",
+   "worth_a_look": false,
+   "left": 71.6,
+   "top": 52,
+   "width": 12.9,
+   "height": 12
+  }
+ ],
+ "changes": [
+  "In der Schublade liegt nur noch Küchenzeug.",
+  "Jedes Teil hat sein Fach."
+ ],
+ "storage_tip": "",
+ "encouragement": ""
+}

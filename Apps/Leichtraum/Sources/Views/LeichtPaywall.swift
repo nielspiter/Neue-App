@@ -143,8 +143,8 @@ struct LeichtPaywall: View {
 
     private var photos: some View {
         let room = ownRoom
-        let before = room.flatMap { PhotoStore.image($0.beforePhoto) } ?? Demo.image(.deskBefore)
-        let after = room.flatMap { PhotoStore.image($0.afterPhoto) } ?? Demo.image(.deskAfter)
+        let before = room.flatMap { PhotoStore.image($0.beforePhoto) } ?? Demo.image(.drawerBefore)
+        let after = room.flatMap { PhotoStore.image($0.afterPhoto) } ?? Demo.image(.drawerAfter)
         return HStack(spacing: 2) {
             half(before).overlay(alignment: .bottomLeading) { PhotoTag(text: T("compare.before")).padding(12) }
             half(after).overlay(alignment: .bottomTrailing) { PhotoTag(text: T("compare.after")).padding(12) }

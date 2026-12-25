@@ -1,15 +1,15 @@
 # Bildnachweise Leichtraum
 
-Alle Bilder in der App sind selbst gerechnet (Blender, Cycles). Es sind keine Fotos echter Wohnungen: ohne Personen, Marken oder
-Unterlagen, ohne fremde Vorlagen. Fremde oder lizenzpflichtige Bilder sind nicht enthalten.
+Die vier Beispielbilder sind mit KI erzeugt (OpenAI), Dezember 2026. Es sind keine Fotos echter Wohnungen und kein echter Vorher-Nachher-Erfolg:
+ohne Personen, Marken oder lesbare Unterlagen. Lizenzpflichtige Bilder sind nicht enthalten.
 
 | Datei | Was es zeigt | Quelle, Lizenz |
 |---|---|---|
-| `Resources/demo-scan.jpg` | voller Kleiderschrank (Einstieg, Beispiel-Ergebnis) | selbst gerechnet, eigenes Bild |
-| `Resources/demo-schrank-nachher.jpg` | derselbe Schrank, ausgemistet | selbst gerechnet, eigenes Bild |
-| `Resources/demo-tisch-vorher.jpg` | voller Schreibtisch (Bezahlseite, erster Start) | selbst gerechnet, eigenes Bild |
-| `Resources/demo-tisch-nachher.jpg` | derselbe Schreibtisch, aufgeräumt (Bezahlseite) | selbst gerechnet, eigenes Bild |
+| `Resources/demo-scan.jpg` | volle Zimmerecke (Einstieg, Beispiel-Ergebnis) | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
+| `Resources/demo-ecke-nachher.jpg` | dieselbe Ecke, aufgeräumt | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
+| `Resources/demo-schublade-vorher.jpg` | volle Küchenschublade (Bezahlseite, erster Start) | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
+| `Resources/demo-schublade-nachher.jpg` | dieselbe Schublade, aufgeräumt (Bezahlseite) | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 |
 | `Resources/Assets.xcassets/AppIcon` | drei Streifen auf Gelb | selbst gezeichnet (`icon_motif.py`) |
 
-Beispielbilder tragen in der App das Wort „Beispiel“. Die Lage der Zonen und Dinge darauf steht in `Resources/DemoPlan.json` und
-`DemoPlan-en.json` (ganze Prozent des Fotos).
+Beispielbilder tragen in der App das Wort „Beispiel“. Die Lage der Zonen und Dinge darauf steht in `Resources/DemoPlan.json`,
+`DemoDrawer.json` und den englischen Fassungen (`-en`), in Prozent des Fotos.

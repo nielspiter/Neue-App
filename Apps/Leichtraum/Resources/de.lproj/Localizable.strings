@@ -23,7 +23,7 @@
 "tab.profile" = "Ich";
 
 /* Einstieg und Fragen */
-"welcome.photo.a11y" = "Beispiel: ein voller Kleiderschrank. Der geschaffte Schrankboden verblasst aus dem Foto.";
+"welcome.photo.a11y" = "Beispiel: eine volle Zimmerecke. Der geschaffte Boden verblasst aus dem Foto.";
 "q.welcome.title" = "Was geschafft ist, verschwindet.";
 "q.welcome.sub" = "Ein Foto vom vollen Schrank oder Zimmer. Leichtraum macht kleine Aufgaben daraus, Fach für Fach.";
 "q.goal.title" = "Warum möchtest du ausmisten?";
@@ -42,7 +42,7 @@
 "q.finish" = "Weiter";
 "q.goal.guests" = "Gäste ohne Stress";
 "intro.title" = "So wird es leichter";
-"intro.example" = "Beispiel: ein voller Kleiderschrank";
+"intro.example" = "Beispiel: eine volle Zimmerecke";
 "intro.s1" = "Foto von einer Ecke";
 "intro.s1.d" = "Zimmer, Schrank, Schreibtisch oder Keller. Klein anfangen ist erlaubt.";
 "intro.s2" = "Vier Stapel";
@@ -282,7 +282,7 @@
 "paywall.free.none" = "Deine Gratis-Fotos sind verbraucht.";
 "paywall.free.one" = "Gratis hast du noch eins.";
 "paywall.free.many" = "Gratis hast du noch %d.";
-"paywall.example" = "Beispiel: Schreibtisch, 35 Minuten";
+"paywall.example" = "Beispiel: Küchenschublade, 35 Minuten";
 "paywall.year" = "Jährlich";
 "paywall.month" = "Monatlich";
 "paywall.perYear" = "%@ pro Jahr";

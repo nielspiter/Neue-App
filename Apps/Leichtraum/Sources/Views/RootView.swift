@@ -77,7 +77,7 @@ struct RootView: View {
             guard wants else { return }
             core.wantsImmediateScan = false
             #if DEBUG
-            // Nur für Bildschirmfotos: `-shotAfter YES` macht aus dem Beispiel das Nachher-Foto des Kleiderschranks.
+            // Nur für Bildschirmfotos: `-shotAfter YES` macht aus dem Beispiel das Nachher-Foto der Zimmerecke.
             if UserDefaults.standard.bool(forKey: "shotAfter") {
                 _ = ScreenshotSeed.run(context: context, badges: badges, core: core)
                 let all = (try? context.fetch(FetchDescriptor<Space>())) ?? []

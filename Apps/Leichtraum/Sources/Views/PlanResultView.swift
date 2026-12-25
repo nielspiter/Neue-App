@@ -284,8 +284,8 @@ struct PlanResultView: View {
 
     private func photoToSave() -> Data? {
         #if DEBUG
-        // Nur für Bildschirmfotos: Das Beispielfoto des Kerns zeigt den vollen Schrank, hier wird der leere gebraucht.
-        if afterFor != nil, UserDefaults.standard.bool(forKey: "shotAfter") { return Demo.data(.wardrobeAfter) }
+        // Nur für Bildschirmfotos: Das Beispielfoto des Kerns zeigt die volle Ecke, hier wird die aufgeräumte gebraucht.
+        if afterFor != nil, UserDefaults.standard.bool(forKey: "shotAfter") { return Demo.data(.cornerAfter) }
         #endif
         return ImagePrep.resized(image, maxSide: 1400).jpegData(compressionQuality: 0.72)
     }

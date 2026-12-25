@@ -2,18 +2,18 @@
  "is_space": true,
  "photo_problem": "none",
  "space": {
-  "name": "Wardrobe",
-  "kind": "wardrobe",
-  "summary": "A few stacks on top, two boxes at the bottom.",
+  "name": "Bedroom corner",
+  "kind": "bedroom",
+  "summary": "The chair is clear, nothing is left on the floor.",
   "hidden_note": ""
  },
  "zones": [],
  "tasks": [],
  "items": [],
  "changes": [
-  "Only two boxes are left at the bottom.",
-  "There is room on the rail again.",
-  "On the top shelf the shirts stand upright, each one visible."
+  "The floor is clear.",
+  "Only a cushion and a blanket are left on the chair.",
+  "The books on the shelf stand upright again."
  ],
  "storage_tip": "Five minutes once a month: one thing in, one thing out.",
  "encouragement": "Done. Enjoy the space!"

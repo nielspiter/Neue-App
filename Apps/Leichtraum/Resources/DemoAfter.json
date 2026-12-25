@@ -2,18 +2,18 @@
  "is_space": true,
  "photo_problem": "none",
  "space": {
-  "name": "Kleiderschrank",
-  "kind": "wardrobe",
-  "summary": "Oben liegen wenige Stapel, unten stehen zwei Kisten.",
+  "name": "Zimmerecke",
+  "kind": "bedroom",
+  "summary": "Der Stuhl ist frei, am Boden liegt nichts mehr.",
   "hidden_note": ""
  },
  "zones": [],
  "tasks": [],
  "items": [],
  "changes": [
-  "Unten stehen nur noch zwei Kisten.",
-  "An der Stange ist wieder Luft.",
-  "Im oberen Fach stehen die Shirts hochkant, jedes ist sichtbar."
+  "Der Boden ist frei.",
+  "Auf dem Stuhl liegen nur noch Kissen und Decke.",
+  "Im Regal stehen die Bücher wieder gerade."
  ],
  "storage_tip": "Einmal im Monat fünf Minuten: ein Teil rein, ein Teil raus.",
  "encouragement": "Geschafft. Genieß den Platz!"

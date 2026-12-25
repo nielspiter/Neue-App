@@ -1,0 +1,143 @@
+{
+ "is_space": true,
+ "photo_problem": "none",
+ "space": {
+  "name": "Kitchen drawer",
+  "kind": "kitchen",
+  "summary": "A full kitchen drawer: cooking utensils with batteries, tape, pens and keys in between.",
+  "hidden_note": ""
+ },
+ "zones": [
+  {
+   "name": "Back",
+   "note": "",
+   "left": 0,
+   "top": 0,
+   "width": 100,
+   "height": 50
+  },
+  {
+   "name": "Middle",
+   "note": "",
+   "left": 0,
+   "top": 50,
+   "width": 100,
+   "height": 20
+  },
+  {
+   "name": "Front",
+   "note": "",
+   "left": 0,
+   "top": 70,
+   "width": 100,
+   "height": 30
+  }
+ ],
+ "tasks": [
+  {
+   "title": "Take out batteries and pens",
+   "zone": "Front",
+   "why": "because the front is free fastest",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Check the batteries, empty ones go to the collection box",
+    "Put the pens in the study"
+   ]
+  },
+  {
+   "title": "Go through the odds and ends in the middle",
+   "zone": "Middle",
+   "why": "because then you can find every item again",
+   "minutes_min": 10,
+   "minutes_max": 15,
+   "steps": [
+    "Put everything on a cloth",
+    "Look at each item"
+   ]
+  },
+  {
+   "title": "Arrange the utensils side by side",
+   "zone": "Back",
+   "why": "because you need them every day",
+   "minutes_min": 5,
+   "minutes_max": 10,
+   "steps": [
+    "Put a divider in and sort the utensils"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "name": "Batteries",
+   "zone": "Front",
+   "sure": true,
+   "question": "Do you know which ones still work?",
+   "suggestion": "trash",
+   "reason": "empty batteries belong in the collection box",
+   "worth_a_look": false,
+   "left": 37.7,
+   "top": 64.8,
+   "width": 17,
+   "height": 17.8
+  },
+  {
+   "name": "Rubber bands",
+   "zone": "Middle",
+   "sure": true,
+   "question": "When did you last need one?",
+   "suggestion": "trash",
+   "reason": "they lie loose between the utensils",
+   "worth_a_look": false,
+   "left": 54.7,
+   "top": 51.2,
+   "width": 16.9,
+   "height": 11.2
+  },
+  {
+   "name": "Tape",
+   "zone": "Middle",
+   "sure": true,
+   "question": "Do you need both rolls?",
+   "suggestion": "donate",
+   "reason": "there are two rolls in the drawer",
+   "worth_a_look": false,
+   "left": 47.4,
+   "top": 57.9,
+   "width": 13.2,
+   "height": 11
+  },
+  {
+   "name": "Ballpoint pens",
+   "zone": "Front",
+   "sure": true,
+   "question": "Do they still write?",
+   "suggestion": "donate",
+   "reason": "you need one in the kitchen at most",
+   "worth_a_look": false,
+   "left": 22.4,
+   "top": 66.4,
+   "width": 22.6,
+   "height": 26.6
+  },
+  {
+   "name": "Keys",
+   "zone": "Middle",
+   "sure": true,
+   "question": "What are they for?",
+   "suggestion": "keep",
+   "reason": "they get a fixed hook",
+   "worth_a_look": false,
+   "left": 71.6,
+   "top": 52,
+   "width": 12.9,
+   "height": 12
+  }
+ ],
+ "changes": [
+  "Only kitchen things are left in the drawer.",
+  "Every item has its place."
+ ],
+ "storage_tip": "",
+ "encouragement": ""
+}

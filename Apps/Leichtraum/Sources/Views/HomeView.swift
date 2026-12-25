@@ -105,7 +105,7 @@ struct HomeView: View {
         .task(id: Progress(space: space.persistentModelID, gone: space.goneZones, isCovered: isCovered)) { await settle(space) }
     }
 
-    /// „Nur noch: Kleiderstange“, bei mehreren offenen Zonen „Jetzt: Schrankboden“.
+    /// „Nur noch: Stuhl“, bei mehreren offenen Zonen „Jetzt: Boden“.
     private func title(_ space: Space, _ task: PlanTask) -> String {
         let zone = task.zone.isEmpty ? space.name : task.zone
         let openZones = Set(space.tasks.filter { !$0.isDone }.map(\.zone))
@@ -211,8 +211,8 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 PageTitle(text: T("home.first.title")).padding(.horizontal, Style.gutter).padding(.top, 8)
-                if let image = Demo.image(.deskBefore) {
-                    PhotoSlice(image: image, top: 0.14, height: 0.8)
+                if let image = Demo.image(.drawerBefore) {
+                    PhotoSlice(image: image, top: 0.1, height: 0.9)
                         .overlay(alignment: .topTrailing) { PhotoTag(text: T("example")).padding(12) }
                         .accessibilityHidden(true)
                         .padding(.top, 14)

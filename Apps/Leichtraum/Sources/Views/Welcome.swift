@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Erste Seite: Der geschaffte Schrankboden verblasst gerade aus dem Foto. Danach folgen die zwei Fragen.
+/// Erste Seite: Der geschaffte Zimmerboden verblasst gerade aus dem Foto. Danach folgen die zwei Fragen.
 struct WelcomePage: View {
     static let key = "leichtraum.welcomed"
 
@@ -12,10 +12,10 @@ struct WelcomePage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if let image = Demo.image(.wardrobeBefore) {
+                if let image = Demo.image(.cornerBefore) {
                     VStack(spacing: 0) {
-                        PhotoSlice(image: image, top: 0, height: 0.757)
-                        PhotoSlice(image: image, top: 0.757, height: 0.243).opacity(floor)
+                        PhotoSlice(image: image, top: 0, height: 0.625)
+                        PhotoSlice(image: image, top: 0.625, height: 0.375).opacity(floor)
                     }
                     .overlay(alignment: .topTrailing) { PhotoTag(text: T("example")).padding(12) }
                     .accessibilityElement(children: .ignore)
@@ -56,9 +56,9 @@ struct PlanIntroView: View {
                 PageTitle(text: T("intro.title")).padding(.top, 20)
                 Text(T("intro.example")).font(.body).foregroundStyle(Style.mute).padding(.top, 8).padding(.bottom, 12)
                 step(T("intro.s1"), T("intro.s1.d")) { slice(height: 1) }
-                step(T("intro.s2"), T("intro.s2.d")) { ItemThumb(image: photo, box: Self.bag, side: 72, highlights: true) }
+                step(T("intro.s2"), T("intro.s2.d")) { ItemThumb(image: photo, box: Self.carton, side: 72, highlights: true) }
                 step(T("intro.s3", minutes), T("intro.s3.d")) { ItemThumb(image: photo, box: Self.floor, side: 72) }
-                step(T("intro.s4"), T("intro.s4.d")) { doneCloset }
+                step(T("intro.s4"), T("intro.s4.d")) { doneCorner }
                 Text(T("intro.note")).font(.footnote).foregroundStyle(Style.mute).padding(.top, 16)
                 // Der volle Wortlaut steht einen Tipp tiefer und noch einmal vor dem ersten Foto.
                 Button { showsPrivacy = true } label: {
@@ -78,24 +78,24 @@ struct PlanIntroView: View {
         .sheet(isPresented: $showsPrivacy) { NavigationStack { ConsentPage(isSheet: true) }.tint(Style.ink) }
     }
 
-    // MARK: Der Beispiel-Schrank zeigt jeden Schritt
+    // MARK: Die Beispiel-Ecke zeigt jeden Schritt
 
-    private static let bag = PhotoBox(left: 0.35, top: 0.763, width: 0.108, height: 0.177)
-    private static let floor = PhotoBox(left: 0.02, top: 0.76, width: 0.6, height: 0.22)
+    private static let carton = PhotoBox(left: 0.539, top: 0.629, width: 0.403, height: 0.357)
+    private static let floor = PhotoBox(left: 0.12, top: 0.63, width: 0.4, height: 0.3)
 
-    private var photo: UIImage? { Demo.image(.wardrobeBefore) }
+    private var photo: UIImage? { Demo.image(.cornerBefore) }
 
     @ViewBuilder
     private func slice(height: Double) -> some View {
         if let photo { PhotoSlice(image: photo, height: height).frame(width: 72) }
     }
 
-    /// Derselbe Schrank, der Boden ist schon ein leeres Fach.
-    private var doneCloset: some View {
+    /// Dieselbe Ecke, der Boden ist schon ein leeres Fach.
+    private var doneCorner: some View {
         VStack(spacing: 1) {
-            slice(height: 0.757)
+            slice(height: 0.625)
             Image(systemName: "checkmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(Style.ink)
-                .frame(width: 72, height: 21)
+                .frame(width: 72, height: 33)
                 .background(Style.soft)
         }
     }

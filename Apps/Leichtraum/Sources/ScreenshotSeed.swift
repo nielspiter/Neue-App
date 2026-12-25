@@ -33,35 +33,35 @@ enum ScreenshotSeed {
         try? context.delete(model: Space.self)
         try? context.delete(model: FocusSession.self)
         badges.reset()
-        guard let plan = Demo.plan("DemoPlan"), let deskPlan = Demo.plan("DemoDesk") else { return }
+        guard let plan = Demo.plan("DemoPlan"), let drawerPlan = Demo.plan("DemoDrawer") else { return }
 
-        // Kleiderschrank in Arbeit: nur noch die Kleiderstange.
-        let wardrobe = Space(plan: plan, photo: Demo.data(.wardrobeBefore))
-        wardrobe.createdAt = day(-3)
-        wardrobe.tasks = wardrobe.tasks.enumerated().map { index, task in
+        // Zimmerecke in Arbeit: nur noch der Stuhl.
+        let corner = Space(plan: plan, photo: Demo.data(.cornerBefore))
+        corner.createdAt = day(-3)
+        corner.tasks = corner.tasks.enumerated().map { index, task in
             var task = task
             task.isDone = index < 3
             return task
         }
         let choices: [(Decision, Bool)] = [(.trash, true), (.sell, false), (.donate, true), (.keep, false), (.donate, true), (.keep, false)]
-        wardrobe.items = wardrobe.items.enumerated().map { index, item in
+        corner.items = corner.items.enumerated().map { index, item in
             var item = item
             if index < choices.count { (item.decision, item.isDone) = (choices[index].0, choices[index].1) }
             return item
         }
-        context.insert(wardrobe)
+        context.insert(corner)
 
-        // Schreibtisch geschafft, mit Vorher und Nachher.
-        let desk = Space(plan: deskPlan, photo: Demo.data(.deskBefore))
-        desk.createdAt = day(-8)
-        desk.tasks = desk.tasks.map { var task = $0; task.isDone = true; return task }
-        desk.items = desk.items.map { var item = $0; item.decision = item.suggestion; item.isDone = true; return item }
-        desk.changes = deskPlan.changes
-        desk.afterPhoto = Demo.data(.deskAfter)
-        desk.finishedAt = day(-6)
-        context.insert(desk)
+        // Küchenschublade geschafft, mit Vorher und Nachher.
+        let drawer = Space(plan: drawerPlan, photo: Demo.data(.drawerBefore))
+        drawer.createdAt = day(-8)
+        drawer.tasks = drawer.tasks.map { var task = $0; task.isDone = true; return task }
+        drawer.items = drawer.items.map { var item = $0; item.decision = item.suggestion; item.isDone = true; return item }
+        drawer.changes = drawerPlan.changes
+        drawer.afterPhoto = Demo.data(.drawerAfter)
+        drawer.finishedAt = day(-6)
+        context.insert(drawer)
 
-        for (space, days) in [(desk, [-8, -7, -6]), (wardrobe, [-3, -2, -1])] {
+        for (space, days) in [(drawer, [-8, -7, -6]), (corner, [-3, -2, -1])] {
             for (task, back) in zip(space.tasks, days) {
                 context.insert(FocusSession(date: day(back), minutes: task.minutesMax, spaceName: space.name, taskTitle: task.title))
             }

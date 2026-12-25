@@ -1,13 +1,13 @@
 import UIKit
 import PhotoCore
 
-/// Mitgelieferte Beispiele: selbst gerechnete Bilder (keine Kundenfotos) und die passenden Pläne in der Sprache der App.
+/// Mitgelieferte Beispiele: mit KI erzeugte Beispielbilder (keine Kundenfotos) und die passenden Pläne in der Sprache der App.
 enum Demo {
     enum Photo: String {
-        case wardrobeBefore = "demo-scan"
-        case wardrobeAfter = "demo-schrank-nachher"
-        case deskBefore = "demo-tisch-vorher"
-        case deskAfter = "demo-tisch-nachher"
+        case cornerBefore = "demo-scan"
+        case cornerAfter = "demo-ecke-nachher"
+        case drawerBefore = "demo-schublade-vorher"
+        case drawerAfter = "demo-schublade-nachher"
     }
 
     static func data(_ photo: Photo) -> Data? {
