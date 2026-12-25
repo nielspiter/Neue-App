@@ -4,7 +4,7 @@ import UIKit
 import PhotoCore
 
 /// Das Zeichen dieser App: an jeder Seite der Karte ein kurzer Strich, dahinter die Zahl, wie der Rand verteilt ist
-/// (links 56, rechts 44). Zahlen gibt es nur, wenn der Nutzer selbst gemessen hat.
+/// (links 56, rechts 44). Beides gibt es nur, wenn der Nutzer selbst gemessen hat.
 struct EdgeMeasure<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var guides: CenteringGuides?
@@ -46,9 +46,12 @@ struct EdgeMeasure<Content: View>: View {
             }
     }
 
+    @ViewBuilder
     private func tick(isUpright: Bool) -> some View {
-        Capsule().fill(KWStyle.ac).frame(width: isUpright ? 2 : 8, height: isUpright ? 8 : 2)
-            .accessibilityHidden(true)
+        if guides != nil {
+            Capsule().fill(KWStyle.ac).frame(width: isUpright ? 2 : 8, height: isUpright ? 8 : 2)
+                .accessibilityHidden(true)
+        }
     }
 
     @ViewBuilder
@@ -91,7 +94,8 @@ struct InspectionScores: View {
                             }
                             .layoutPriority(1)
                         }
-                        .foregroundStyle(selection == part ? KWStyle.ac : KWStyle.fg)
+                        .fontWeight(selection == part ? .semibold : nil)
+                        .foregroundStyle(KWStyle.fg)
                         .frame(maxWidth: .infinity, minHeight: 66, alignment: .leading)
                     }
                     KWHairline()
@@ -112,12 +116,12 @@ struct InspectionScores: View {
         return VStack(spacing: 0) {
             Text(verbatim: "\(part.score(condition))")
                 .font(KWStyle.figure(22, relativeTo: .title3))
-                .foregroundStyle(isOn ? KWStyle.ac : KWStyle.fg)
+                .foregroundStyle(KWStyle.fg)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(part.title)
                 .font(KWStyle.body(13, weight: isOn ? .medium : .regular, relativeTo: .footnote))
-                .foregroundStyle(isOn ? KWStyle.ac : KWStyle.mute)
+                .foregroundStyle(isOn ? KWStyle.fg : KWStyle.mute)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             if let ratio = Self.ratio(part, guides) {
@@ -129,7 +133,7 @@ struct InspectionScores: View {
         .padding(.bottom, 11)
         .frame(maxWidth: .infinity, minHeight: 60, alignment: .top)
         .overlay(alignment: .bottom) {
-            if isOn { Capsule().fill(KWStyle.ac).frame(width: 28, height: 2.5).padding(.bottom, 2) }
+            if isOn { Capsule().fill(KWStyle.fg).frame(width: 28, height: 2.5).padding(.bottom, 2) }
         }
     }
 
@@ -294,8 +298,8 @@ struct InspectionPage<Tools: View>: View {
     }
 }
 
-/// Eine Ecke des eigenen Fotos groß, darunter alle vier zum Antippen. Los geht es mit der auffälligsten; dort zeigen zwei
-/// Striche am Bildrand auf die hellste Stelle, so wie die Striche am Kartenrand das Maß zeigen.
+/// Eine Ecke des eigenen Fotos groß, darunter alle vier zum Antippen. Los geht es mit der auffälligsten; dort liegt
+/// ein Kreis um die hellste Stelle.
 struct CornerLoupe: View {
     let images: [UIImage]
     @State private var selected: Int?
@@ -334,15 +338,13 @@ struct CornerLoupe: View {
         }
     }
 
-    /// Ein Strich am seitlichen, einer am oberen oder unteren Bildrand, auf der Höhe der hellen Stelle.
+    /// Weißer Kreis um die helle Stelle, mit dunklem Saum, damit er auf hellen und dunklen Karten zu sehen ist.
     private func pointer(to spot: UnitPoint, corner: Int) -> some View {
         GeometryReader { proxy in
-            let image = images[corner].size
-            let point = Self.place(spot, corner: corner, image: image, frame: proxy.size)
-            Capsule().fill(KWStyle.ac).frame(width: 14, height: 2.5)
-                .position(x: corner % 2 == 0 ? 0 : proxy.size.width, y: point.y)
-            Capsule().fill(KWStyle.ac).frame(width: 2.5, height: 14)
-                .position(x: point.x, y: corner < 2 ? 0 : proxy.size.height)
+            Circle().strokeBorder(.white, lineWidth: 2.5)
+                .frame(width: 52, height: 52)
+                .shadow(color: .black.opacity(0.6), radius: 2)
+                .position(Self.place(spot, corner: corner, image: images[corner].size, frame: proxy.size))
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -362,13 +364,13 @@ struct CornerLoupe: View {
             isZoomed = false
             withAnimation(.easeOut(duration: 0.15)) { selected = index }
         } label: {
-            // Gewählt: Strich darunter wie bei den Prüfpunkten. Striche am Bildrand zeigen nur auf die helle Stelle.
+            // Gewählt: Strich darunter wie bei den Prüfpunkten.
             VStack(spacing: 7) {
                 crop(index, zoom: 1.4)
                     .frame(maxWidth: .infinity)
                     .frame(height: 62)
                     .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
-                Capsule().fill(KWStyle.ac).frame(width: 28, height: 2.5).opacity(isOn ? 1 : 0)
+                Capsule().fill(KWStyle.fg).frame(width: 28, height: 2.5).opacity(isOn ? 1 : 0)
             }
             .contentShape(Rectangle())
         }

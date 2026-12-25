@@ -13,15 +13,15 @@ Verkaufen oder Grading lohnt.
 | Proxy-IDs | `cards` und `coins` (`proxy/src/recipes/`) |
 | Abos | `kartenwert.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `kartenwert.premium.monthly` (Vorschlag 5,99 €), kein Wochenabo |
 | Gratis | 5 Auswertungen insgesamt; Sammlung, Marktpreise, „Preis ohne Foto nachsehen“ und Tabelle immer |
-| Aufbau | Eigene Leiste mit vier Reitern (Start, Sammlung, Wert, Profil) und Kamera-Knopf in der Mitte, Begrüßung auf drei Seiten, direkt zur Kamera, eigene Bezahlseite (`CardPaywall`): eigene Stücke als Fächer, der abgebuchte Betrag groß, der Monatswert klein |
-| Aussehen | Weißer Grund `#FFFFFF` (dunkel `#0B0B0F`), Knöpfe `#111317`, Randmaß, Auswahl und Links `#4F5BFF`, Systemschrift, große leichte Zahlen, keine Kästen und keine Verläufe auf Flächen. Bunt sind nur Karten und Münzen |
-| Markenzeichen | Das **Randmaß**: an jeder Seite der freiliegenden Karte ein kurzer Strich, dahinter die gemessene Zahl (56, 44, 48, 52). Zahlen stehen dort nur, wenn der Nutzer selbst gemessen hat. Dazu Bilder statt Balken: „Wo der Wert steckt“ zeigt die eigenen Stücke, je größer, desto mehr wert. Und die Ordnerseite mit 3 × 3 Taschen: fehlende Nummern als leere Tasche, Holo-Karten glänzen beim Kippen des iPhones |
+| Aufbau | Eigene Leiste mit vier Reitern (Start, Sammlung, Wert, Profil) und Kamera-Knopf mit Wort in der Mitte, erste Seite mit Foto und zwei kurzen Fragen, direkt zur Kamera, eigene Bezahlseite (`CardPaywall`): eigene Karten offen, der Rest verdeckt im Fächer, der abgebuchte Betrag groß, der Monatswert klein |
+| Aussehen | Weißer Grund `#FFFFFF` (dunkel `#0B0B0F`), Knöpfe, Auswahl und Links `#111317`, Gemessenes (Randmaß, Lage des Marktpreises, Verlauf) `#4F5BFF`, Systemschrift, große leichte Zahlen, keine Kästen und keine Verläufe auf Flächen. Bunt sind nur Karten und Münzen |
+| Markenzeichen | **Umdrehen und einordnen:** Auf dem Start liegen die eigenen Stücke als Bilder, die Bildfläche entspricht dem Betrag (Preis mal Anzahl, Münzen mit gleicher Fläche), nach demselben Betrag sind sie geordnet (`ValueWall`, `ValueSize`). Im Ergebnis dreht sich die Karte um, dahinter liegen zwei noch verdeckt, darunter steht ihr Platz nach Wert. Dazu die Ordnerseite mit 3 × 3 Taschen, fehlenden Nummern und einem Streifen aller Seiten, und das **Randmaß**: vier Striche mit Zahlen, nur wenn der Nutzer selbst gemessen hat |
 
 ## Preisregel (Kern der App)
 1. **Marktpreis:** genau die Zahl der Datenbank, mit Quelle, Datum und Link. Nur für Magic (Scryfall), Pokémon (TCGdex) und
    Yu-Gi-Oh! (YGOPRODeck), nur in Euro und nur, wenn Name, Nummer, Set und Ausführung zusammenpassen. Im Zweifel kein Preis.
    Nennt die Datenbank mehrere Durchschnitte (TCGdex: gestern, 7 und 30 Tage), steht dort die Spanne daraus und der Marktpreis darin.
-   Nennt sie nur einen Wert, steht nur dieser da; die App rechnet nie selbst eine Spanne.
+   Die Skala heißt darum „Letzte 30 Tage“. Nennt sie nur einen Wert, steht nur dieser da; die App rechnet nie selbst eine Spanne.
 2. **Eigener Preis:** vom Nutzer eingetragen, mit Datum. Er geht vor.
 3. Sonst **„Preis unbekannt“**. Ist die Ausgabe nicht bestätigt: „offen“.
 
@@ -35,7 +35,7 @@ Stücke einen Preis haben. Fremde Währungen werden nicht umgerechnet und nicht 
 - **Karte unter der Lupe:** Ecken und Kanten des eigenen Fotos stark vergrößert; die Zentrierung misst der Nutzer mit vier Linien selbst
   (z. B. 56:44). Gemessen wird nur auf dem iPhone.
 - **Ordner:** je Set nach Nummern, neun Taschen je Seite, Lücken sichtbar; dazu Liste mit Suche und ein Münztablett.
-- **Wert:** Zuwachs seit dem Kauf (nur Stücke mit Preis und Kaufpreis), eigene Bilder nach Wert, Verlauf derselben Karten aus derselben
+- **Wert:** Zuwachs seit dem Kauf (nur Stücke mit Preis und Kaufpreis), Verlauf derselben Karten aus derselben
   Quelle, Verkaufsliste, Abzeichen mit dem nächsten Schritt.
 - **Lohnt sich Grading?** Gerechnet aus dem Preis der Karte, dem selbst gefundenen Preis mit Note und den eigenen Kosten.
 - **Verkaufen:** Inserat für eine Karte oder ein Paket; einen Preis setzt der Nutzer oder er kommt aus einem belegten Preis.

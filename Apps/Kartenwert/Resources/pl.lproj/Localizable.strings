@@ -64,7 +64,6 @@
 /* center */
 "center.again" = "Zmierz ponownie";
 "center.help" = "Przeciągnij linie na brzeg obrazka. Idealne wyśrodkowanie to 50:50.";
-"center.leftRight" = "lewa do prawej";
 "center.measure" = "Zmierz wyśrodkowanie";
 "center.none" = "Oszacowano ze zdjęcia. Czterema liniami zmierzysz to dokładnie.";
 "center.result" = "Twój pomiar: %1$@ lewa do prawej, %2$@ góra do dołu.";
@@ -285,7 +284,7 @@
 "inspect.notCut" = "Brzeg karty nie był wyraźny na tym zdjęciu. Na ciemnym, gładkim tle zbliżenie zadziała.";
 "inspect.score" = "%1$@: %2$d na 10";
 "inspect.surface" = "Powiększ kartę dwoma palcami. Drobne rysy lepiej widać pod lampą.";
-"inspect.spot" = "Dwie kreski przy krawędzi wskazują najjaśniejsze miejsce.";
+"inspect.spot" = "Okrąg zaznacza najjaśniejsze miejsce.";
 "inspect.tap" = "Dotknij, aby powiększyć.";
 
 /* kind */
@@ -356,15 +355,15 @@
 
 /* paywall */
 "paywall.free" = "Kolekcja i ceny rynkowe są darmowe bez subskrypcji.";
-"paywall.headline" = "Przejrzyj całe pudełko";
-"paywall.perMonth" = "czyli %@ miesięcznie";
+"paywall.headline" = "Odkryj resztę";
+"paywall.perMonth" = "%@ miesięcznie";
 "paywall.sub" = "Rozpoznawaj ze zdjęć dowolnie wiele kart i monet.";
-"paywall.year" = "Rok";
-"paywall.month" = "Miesiąc";
+"paywall.year" = "Roczny";
+"paywall.month" = "Miesięczny";
 "paywall.inYear" = "rocznie";
 "paywall.inMonth" = "miesięcznie";
-"paywall.terms.year" = "Od %1$@: %2$@ rocznie. Anuluj, kiedy chcesz.";
-"paywall.terms.month" = "Od %1$@: %2$@ miesięcznie. Anuluj, kiedy chcesz.";
+"paywall.terms.year" = "Od %1$@: %2$@ rocznie";
+"paywall.terms.month" = "Od %1$@: %2$@ miesięcznie";
 "paywall.plain.year" = "%@ rocznie. Odnawia się automatycznie, możesz anulować w każdej chwili.";
 "paywall.plain.month" = "%@ miesięcznie. Odnawia się automatycznie, możesz anulować w każdej chwili.";
 "paywall.used" = "Darmowe rozpoznania wykorzystane (%d). Z Premium rozpoznajesz bez limitu.";
@@ -423,8 +422,6 @@
 "q.goal.title" = "Jaki masz plan?";
 "q.goal.value" = "Poznać wartość";
 "q.goal.value.sub" = "Śledzić moją kolekcję";
-"q.welcome.sub" = "Fotografuj karty i monety i wkładaj je do albumu.";
-"q.welcome.title" = "Rozpoznaj kartę i zmierz jej margines";
 
 /* quote */
 "quote.asOf" = "%1$@, stan na %2$@";
@@ -463,7 +460,6 @@
 "result.none.title" = "Nie rozpoznano karty kolekcjonerskiej";
 "result.open" = "Zobacz";
 "result.quantity" = "Egzemplarze: %d";
-"result.conditionNote" = "ze zdjęcia, do 10";
 
 /* road */
 "road.fifty" = "50 różnych kart";
@@ -550,7 +546,6 @@
 "value.foreign.other" = "%d sztuk w innej walucie nie jest liczonych.";
 "value.sources" = "%1$d z baz danych, %2$d wpisane przez ciebie";
 "value.trade.title" = "Na sprzedaż";
-"value.where" = "Gdzie kryje się wartość";
 "value.where.sub" = "Im większe zdjęcie, tym większa wartość";
 "value.paidLine" = "Zapłacono %1$@, dziś %2$@";
 "price.range.condition" = "Stan nie jest uwzględniony.";
@@ -563,10 +558,7 @@
 "value.bought.few" = "%d sztuki z ceną zakupu";
 "value.bought.other" = "%d sztuk z ceną zakupu";
 "price.how" = "Skąd bierze się cena";
-"price.noCondition" = "Bez uwzględnienia stanu";
 "price.sum" = "razem %@";
-"quote.day.asOf" = "stan na %@";
-"quote.day.fetched" = "pobrano %@";
 "history.others" = "Pozostałych sztuk tu nie ma, bo na początku linii nie miały ceny rynkowej.";
 "center.wide.left" = "Lewy margines jest szerszy niż prawy.";
 "center.wide.right" = "Prawy margines jest szerszy niż lewy.";
@@ -574,3 +566,33 @@
 "center.wide.top" = "Górny margines jest szerszy niż dolny.";
 "center.wide.bottom" = "Dolny margines jest szerszy niż górny.";
 "center.wide.ends" = "Górny i dolny margines są równe.";
+
+/* Wertwand, Ergebnis, Bezahlseite */
+"start.unpriced.one" = "%1$d sztuka, %2$d bez ceny";
+"start.unpriced.few" = "%1$d sztuki, %2$d bez ceny";
+"start.unpriced.other" = "%1$d sztuk, %2$d bez ceny";
+"start.more.one" = "jeszcze %d";
+"start.more.few" = "jeszcze %d";
+"start.more.other" = "jeszcze %d";
+"start.withoutPrice" = "Bez ceny";
+"start.moreTitle" = "Pozostałe sztuki";
+"welcome.example" = "Przykład";
+"welcome.go" = "Zaczynamy";
+"welcome.sub" = "Fotografuj karty i monety. Przy wielu kartach zobaczysz cenę rynkową ze źródłem.";
+"result.rank" = "Miejsce %d według wartości";
+"result.rank.sub" = "w twojej kolekcji";
+"price.range.title" = "Ostatnie 30 dni";
+"quote.asOf.full" = "Cena rynkowa według %1$@, stan na %2$@";
+"quote.fetched.full" = "Cena rynkowa według %1$@, pobrano %2$@";
+"cond.byPhoto" = "Oszacowany ze zdjęcia";
+"cond.byYou" = "Ustawiony przez ciebie";
+"kind.cards" = "Karty";
+"shell.photo" = "Zdjęcie";
+"scan.freeLeft" = "Jeszcze %d";
+"paywall.trialDays.one" = "%d dzień za darmo";
+"paywall.trialDays.few" = "%d dni za darmo";
+"paywall.trialDays.other" = "%d dni za darmo";
+"paywall.noTrial" = "bez darmowych dni";
+"paywall.cancel" = "Anuluj, kiedy chcesz.";
+"paywall.remind" = "Na życzenie przypomnienie w dniu %d.";
+"paywall.last" = "Ostatnio odkryta: %@";

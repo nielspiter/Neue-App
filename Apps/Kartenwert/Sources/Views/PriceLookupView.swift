@@ -49,7 +49,7 @@ struct PriceLookupView: View {
                     TextField(T("lookup.number.\(game.rawValue)"), text: $number)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
-                    if game != .yugioh { Toggle(T("lookup.foil"), isOn: $foil).tint(KWStyle.ac) }
+                    if game != .yugioh { Toggle(T("lookup.foil"), isOn: $foil).tint(KWStyle.gain) }
                 } footer: {
                     Text(T("lookup.footer"))
                 }
@@ -64,7 +64,7 @@ struct PriceLookupView: View {
                             if isLoading { ProgressView() }
                         }
                     }
-                    .tint(KWStyle.ac)
+                    .tint(KWStyle.fg)
                     .disabled(facts.name.isEmpty || isLoading)
                 }
                 .listRowBackground(KWStyle.soft)

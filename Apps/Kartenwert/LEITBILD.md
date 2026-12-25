@@ -4,8 +4,8 @@
 > Preise gibt es nur noch als Marktpreis mit Quelle, Datum und Link oder als eigene Eingabe mit Datum, sonst „Preis unbekannt“.
 > KI-Spannen, Urteil-Stempel, Neubewertung nach Korrektur und Zustands-Faktoren sind entfernt. Verbindlich sind `APP.md` (Preisregel,
 > Abstand zu Wiederwert, Fundwert, Habgut, Datenblatt) und `STORE.md`.
-> Aussehen: Die Karte liegt frei auf Weiß und ist das einzig Bunte; vier kurze Striche mit Zahlen sagen, wie der Rand sitzt.
-> Systemschrift, ein Blau `#4F5BFF`. Petrol, Gold, runde Schrift und Menü-Pille weiter unten gelten nicht mehr.
+> Aussehen: Die Karte liegt frei auf Weiß und ist das einzig Bunte. Bildgröße, Reihenfolge und Zahl folgen demselben Betrag; was noch
+> nicht bestimmt ist, liegt verdeckt. Systemschrift, Schwarz für Knöpfe und Auswahl, ein Blau `#4F5BFF` nur für Gemessenes. Petrol, Gold, runde Schrift und Menü-Pille weiter unten gelten nicht mehr.
 
 Stand 14.12.2026 · Verfahren: `docs/LEITBILD_VERFAHREN.md` (Zweig `claude/project-thread-cznay1`) · Alles in eigenen Worten.
 Keine fremde App installiert. Nichts aus dem Leitbild (Bilder, Logos, Texte, Name) wird übernommen.

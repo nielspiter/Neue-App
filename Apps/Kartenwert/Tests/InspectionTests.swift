@@ -126,28 +126,68 @@ final class InspectionTests: XCTestCase {
     func testPaywallFanUsesOnlyOwnCards() {
         XCTAssertEqual(PieceFan.pictures((0..<5).map { Data(repeating: UInt8($0), count: 1) }).count, 4)
         XCTAssertTrue(PieceFan.pictures([]).isEmpty, "Ohne eigene Karten keine fremden als eigene ausgeben")
-        XCTAssertEqual((0..<4).map { PieceFan.angle($0, of: 4) }, [-19.5, -6.5, 6.5, 19.5])
-        XCTAssertEqual(PieceFan.angle(0, of: 1), 0)
+        for open in 0...4 {
+            let places = PieceFan.places(open: open)
+            XCTAssertEqual(places.count, open + PieceFan.hiddenCount)
+            XCTAssertEqual(places.first ?? 0, -1, accuracy: 0.001)
+            XCTAssertEqual(places.last ?? 0, 1, accuracy: 0.001)
+            XCTAssertEqual(places, places.sorted())
+        }
+        let four = PieceFan.places(open: 4)
+        XCTAssertGreaterThan(four[1] - four[0], four[8] - four[7], "Offene Karten zeigen mehr von sich als verdeckte")
     }
 
-    func testPictureSizeShowsTheValue() {
-        let shares = ValueShares.make(values: [96, 43, 34, 9, 8.8, 7, 4.2, 1], available: 353)
-        XCTAssertEqual(shares.lead.map(\.index), [0, 1, 2])
-        XCTAssertEqual(shares.rest.map(\.index), [3, 4, 5, 6], "Höchstens sieben Bilder")
-        let widths = (shares.lead + shares.rest).map(\.width)
-        XCTAssertEqual(widths, widths.sorted(by: >))
-        let gaps = ValueShares.leadGap * 2 + ValueShares.groupGap + ValueShares.restGap * 3
-        XCTAssertLessThanOrEqual(widths.reduce(0, +) + gaps, 353)
-        // Viermal so viel wert: doppelt so breit, also viermal so viel Fläche.
-        let pair = ValueShares.make(values: [100, 25], available: 353).lead
-        XCTAssertEqual(pair[0].width / pair[1].width, 2, accuracy: 0.02)
-        XCTAssertTrue(ValueShares.make(values: [], available: 353).lead.isEmpty)
+    /// Die Bildfläche entspricht dem Betrag, bei Karten und Münzen gleich.
+    func testPictureAreaShowsTheValue() {
+        func area(_ value: Double, isCoin: Bool) -> CGFloat {
+            let width = ValueSize.width(value, isCoin: isCoin, highest: 100, largest: 160)
+            return isCoin ? .pi * width * width / 4 : width * width / cardAspect
+        }
+        XCTAssertEqual(area(100, isCoin: false) / area(25, isCoin: false), 4, accuracy: 0.01)
+        XCTAssertEqual(area(50, isCoin: true), area(50, isCoin: false), accuracy: 1)
+        XCTAssertEqual(ValueSize.width(0.1, isCoin: false, highest: 100, largest: 160), ValueSize.smallest)
+        XCTAssertEqual(ValueSize.width(5, isCoin: false, highest: 0, largest: 160), ValueSize.smallest)
     }
 
-    func testMostValuableCardSitsInTheMiddle() {
-        XCTAssertEqual(Valuation.fromMiddle([1, 2, 3, 4, 5]), [5, 3, 1, 2, 4])
-        XCTAssertEqual(Valuation.fromMiddle([1]), [1])
-        XCTAssertTrue(Valuation.fromMiddle([Int]()).isEmpty)
+    /// Beide Reihen passen auf den Bildschirm, auch auf einem schmalen iPhone und bei gleich teuren Stücken.
+    func testWallFitsTheScreen() {
+        let examples: [[[(value: Double, isCoin: Bool)]]] = [
+            [[(96, false), (58, false)], [(42, false), (27, false), (6, true)]],
+            [[(10, true), (10, true)], [(10, false), (10, false), (10, false)]],
+            [[(5, false)], []]
+        ]
+        for rows in examples {
+            for available in [CGFloat(335), 353, 400] {
+                let largest = ValueSize.largest(rows: rows, available: available, wanted: 176)
+                let highest = rows.joined().map(\.value).max() ?? 0
+                for row in rows where !row.isEmpty {
+                    let widths = row.map { max(ValueSize.width($0.value, isCoin: $0.isCoin, highest: highest, largest: largest), ValueSize.column) }
+                    XCTAssertLessThanOrEqual(widths.reduce(0, +) + ValueSize.gap * CGFloat(row.count - 1), available + 0.01)
+                }
+            }
+        }
+        XCTAssertEqual(ValueSize.largest(rows: examples[0], available: 353, wanted: 176), 176, "Das Beispiel nutzt die volle Größe")
+        XCTAssertEqual(ValueWall<EmptyView>.shown(5), 5)
+        XCTAssertEqual(ValueWall<EmptyView>.shown(6), 4, "Vier Stücke und eine Gruppe für den Rest")
+    }
+
+    func testRankFollowsTheSameAmount() throws {
+        func piece(_ unit: Double, _ count: Int = 1) -> ValuePiece {
+            ValuePiece(id: UUID(), name: "", photo: nil, isCoin: false, count: count, unit: unit, isOwnPrice: false)
+        }
+        let own = [piece(96), piece(21, 2), piece(9, 3), piece(6)], new = piece(58)
+        let rank = try XCTUnwrap(ValueRank.of(new, among: own))
+        XCTAssertEqual(rank.rank, 2)
+        XCTAssertEqual(rank.shown.map(\.value), [96, 58, 42, 27, 6])
+        XCTAssertNil(ValueRank.of(new, among: []), "Beim ersten Stück gibt es nichts zu vergleichen")
+        let many = (1...20).map { piece(Double($0)) }
+        for value in [0.5, 10.5, 30] {
+            let found = piece(value)
+            let part = try XCTUnwrap(ValueRank.of(found, among: many))
+            XCTAssertEqual(part.shown.count, 5)
+            XCTAssertTrue(part.shown.contains { $0.id == found.id })
+        }
+        XCTAssertEqual(ValueRank.of(piece(10.5), among: many)?.rank, 11)
     }
 
     // MARK: Spanne
@@ -181,23 +221,24 @@ final class InspectionTests: XCTestCase {
         }
     }
 
-    /// Auf der Seite nur eine Zeile mit Stand; die Erklärung folgt erst nach Antippen. Sichtbare Spuren stehen immer auf der Seite.
-    func testPriceLineStaysShort() {
+    /// Unter dem Preis stehen Quelle und Tag; die Erklärung folgt erst nach Antippen.
+    func testPriceLineNamesSourceAndDay() {
         var dated = quote(96, low: 91, high: 102)
         dated.asOf = .now
-        let line = PriceBlock.summary(dated, isWorn: false)
-        XCTAssertTrue(line.contains(T("price.noCondition")) && line.contains(dateText(.now)), line)
-        XCTAssertFalse(line.contains(T("price.range.note")), line)
-        XCTAssertEqual(PriceBlock.summary(dated, isWorn: true), dated.stamp)
-        XCTAssertNotEqual(quote(96).day, dated.day, "Ohne Stand der Quelle steht dort der Tag des Abrufs")
+        XCTAssertTrue(dated.line.contains("Quelle A") && dated.line.contains(dateText(.now)), dated.line)
+        XCTAssertFalse(dated.line.contains(T("price.range.note")), dated.line)
+        XCTAssertNotEqual(quote(96).line, dated.line, "Ohne Stand der Quelle steht dort der Tag des Abrufs")
     }
 
-    /// An den Enden der Skala stehen dieselben Zahlen wie in der Spanne.
+    /// An den Enden der Skala stehen die Beträge der Spanne, mit Währung und ohne Umbruch.
     func testScaleEndsMatchTheRange() {
         for range in [91.2...102.0, 2.1...2.9, 1_100.0...1_250.0] {
             let ends = rangeEnds(range), text = rangeText(range)
-            XCTAssertTrue(text.contains(ends.low) && text.contains(ends.high), "\(text): \(ends)")
-            XCTAssertTrue(ends.low.allSatisfy { $0 != "€" } && ends.high.allSatisfy { $0 != "€" })
+            for end in [ends.low, ends.high] {
+                let number = String(end.filter { $0.isNumber })
+                XCTAssertTrue(text.filter { $0.isNumber }.contains(number), "\(text): \(ends)")
+                XCTAssertTrue(end.contains("€") && !end.contains(" "), end)
+            }
         }
     }
 

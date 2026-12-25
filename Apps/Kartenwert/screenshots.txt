@@ -6,34 +6,35 @@
 # Die Store-Fotos der übrigen Sprachen stehen in store/screenshots-sprachen.txt.
 light
 # Leere Zustände zuerst
-25-begruessung -shotStage 0
-12-start-leer -shotStage 2 -shotEmpty YES -startTab start
-# Hauptzustand
-01-start -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab start
-02-kamera -shotStage 2 -seedDemo YES -core.devUnlock YES -shotCameraPreview YES -kartenwert.kind card
-03-ausgabe -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet edition
+01-einstieg -shotStage 0
+08-start-leer -shotStage 2 -shotEmpty YES -startTab start
+# Verbindliche Entwurfsbilder 01 bis 07
+02-start -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab start
+03-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES -kartenwert.kind card
 04-ergebnis -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -kartenwert.kind card
-05-messen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet detail -shotInspect centering -shotMeasure YES
-06-abgelegt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -kartenwert.kind card -shotFiled YES
-07-karte -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet detail
-08-karte-ecken -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet detail -shotInspect corners
-09-sammlung -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab binder -kartenwert.binderLayout pages
-26-liste -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab binder -kartenwert.binderLayout list
-10-muenze -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet coin
-11-wert -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab value
-13-profil -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab profile
-14-bezahlseite -shotStage 2 -seedDemo YES -shotFreeUsed YES -showPaywall YES
+05-sammlung -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab binder -kartenwert.binderLayout pages
+06-bezahlseite -shotStage 2 -seedDemo YES -shotFreeUsed YES -showPaywall YES
+# Übrige Seiten
+09-ausgabe -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet edition
+10-abgelegt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -kartenwert.kind card -shotFiled YES
+11-karte -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet detail
+12-karte-ecken -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet detail -shotInspect corners
+13-messen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet detail -shotInspect centering -shotMeasure YES
+14-muenze -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet coin
+15-wert -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab value
+16-profil -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab profile
+17-liste -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab binder -kartenwert.binderLayout list
 # Engste Seiten in langen Sprachen
-22-fr-ergebnis -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -kartenwert.kind card -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr
-23-pl-bezahlseite -shotStage 2 -seedDemo YES -shotFreeUsed YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL -kartenwert.language pl
-24-fr-wert -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab value -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr
+18-fr-ergebnis -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -kartenwert.kind card -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr
+19-pl-bezahlseite -shotStage 2 -seedDemo YES -shotFreeUsed YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL -kartenwert.language pl
 # Größte Schrift
-17-gross-start -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab start -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-18-gross-ergebnis -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -kartenwert.kind card -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-19-gross-ergebnis-unten -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -kartenwert.kind card -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-20-gross-bezahlseite -shotStage 2 -seedDemo YES -shotFreeUsed YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-21-gross-bezahlseite-unten -shotStage 2 -seedDemo YES -shotFreeUsed YES -showPaywall YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-start-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab start -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-ergebnis-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -kartenwert.kind card -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+21-sammlung-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab binder -kartenwert.binderLayout pages -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+22-bezahlseite-gross -shotStage 2 -seedDemo YES -shotFreeUsed YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-15-start-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab start
-16-karte-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotSheet detail
+23-start-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab start
+24-ergebnis-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -kartenwert.kind card
+25-sammlung-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab binder -kartenwert.binderLayout pages
+26-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotFreeUsed YES -showPaywall YES
 light

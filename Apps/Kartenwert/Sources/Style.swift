@@ -3,7 +3,7 @@ import UIKit
 import PhotoCore
 
 /// Grundstil von Valtago: Die Karte liegt frei auf Weiß und ist das einzig Bunte. Systemschrift, große Zahlen sehr leicht,
-/// fast schwarze Knöpfe, ein Blau nur für Randmaß, Auswahl, Links und die Verlaufslinie. Keine Kästen, keine Farbverläufe auf Flächen.
+/// fast schwarze Knöpfe, ein Blau nur für Gemessenes: Randmaß, Lage des Marktpreises und Verlaufslinie. Keine Kästen, keine Farbverläufe auf Flächen.
 /// Alle Farben, Schriften und Maße stehen nur hier und in `AppRecipe.theme`.
 enum KWStyle {
     // MARK: Farben (hell / dunkel)
@@ -22,7 +22,7 @@ enum KWStyle {
     static let mute = dynamic(0x5F6673, 0xA0A6B2)
     /// Trennlinien.
     static let line = dynamic(0xE9EAEE, 0x26282F)
-    /// Akzent: Randmaß, Auswahl (dieselben vier Striche wie am Kartenrand), Links, Verlaufslinie.
+    /// Akzent, nur für Gemessenes: Randmaß, Lage des Marktpreises, Verlaufslinie.
     static let ac = dynamic(0x4F5BFF, 0x8F98FF)
     /// Schrift auf `ac`.
     static let onAc = dynamic(0xFFFFFF, 0x0B0B0F)
@@ -171,18 +171,14 @@ extension View {
         shadow(color: KWStyle.shade.opacity(0.3 * strength), radius: 17 * strength, y: 20 * strength)
     }
 
-    /// Auswahl: dieselben vier Striche, mit denen die App den Rand einer Karte misst.
-    func kwPicked(_ isOn: Bool) -> some View {
+    /// Auswahl: schwarzer Rahmen um die ganze Zeile.
+    func kwPicked(_ isOn: Bool, radius: CGFloat = KWStyle.radius) -> some View {
         overlay {
             if isOn {
-                ZStack {
-                    KWPickMark(edge: .leading)
-                    KWPickMark(edge: .trailing)
-                    KWPickMark(edge: .top)
-                    KWPickMark(edge: .bottom)
-                }
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(KWStyle.fg, lineWidth: 2)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
         }
     }
@@ -196,30 +192,6 @@ extension View {
             .frame(maxWidth: .infinity)
             .background(KWStyle.bg.ignoresSafeArea(edges: .bottom))
             .overlay(alignment: .top) { KWHairline() }
-    }
-}
-
-/// Ein Strich mitten auf einer Seite, halb innen, halb außen.
-private struct KWPickMark: View {
-    let edge: Edge
-
-    var body: some View {
-        let isSide = edge == .leading || edge == .trailing
-        let shift: CGFloat = edge == .leading || edge == .top ? -7 : 7
-        Capsule()
-            .fill(KWStyle.ac)
-            .frame(width: isSide ? 14 : 2.5, height: isSide ? 2.5 : 14)
-            .offset(x: isSide ? shift : 0, y: isSide ? 0 : shift)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: place)
-    }
-
-    private var place: Alignment {
-        switch edge {
-        case .leading: return .leading
-        case .trailing: return .trailing
-        case .top: return .top
-        case .bottom: return .bottom
-        }
     }
 }
 
@@ -533,6 +505,8 @@ struct KWSwitch<Value: Hashable>: View {
     let label: String
     let options: [(value: Value, title: String)]
     @Binding var selection: Value
+    /// `true`: so breit wie der Platz; `false`: so breit wie die Wörter.
+    var fillsWidth = true
 
     var body: some View {
         HStack(spacing: 0) {
@@ -548,8 +522,8 @@ struct KWSwitch<Value: Hashable>: View {
                         .foregroundStyle(isOn ? KWStyle.fg : KWStyle.mute)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
-                        .padding(.horizontal, 6)
-                        .frame(maxWidth: .infinity, minHeight: 30)
+                        .padding(.horizontal, fillsWidth ? 6 : 18)
+                        .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: 30)
                         .background {
                             if isOn { Capsule().fill(KWStyle.lift).shadow(color: KWStyle.shade.opacity(0.14), radius: 2, y: 1) }
                         }
@@ -570,7 +544,7 @@ struct KWSwitch<Value: Hashable>: View {
 
 // MARK: - Knöpfe
 
-/// Hauptknopf: fast schwarze Pille, 54 hoch.
+/// Hauptknopf: fast schwarze Pille, 56 hoch.
 struct KWFilledButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
@@ -582,8 +556,8 @@ struct KWFilledButtonStyle: ButtonStyle {
             .minimumScaleFactor(0.7)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(isEnabled ? KWStyle.fg : KWStyle.off, in: RoundedRectangle(cornerRadius: 27, style: .continuous))
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(isEnabled ? KWStyle.fg : KWStyle.off, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
@@ -600,13 +574,28 @@ struct KWSoftButtonStyle: ButtonStyle {
             .minimumScaleFactor(0.7)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(KWStyle.soft, in: RoundedRectangle(cornerRadius: 27, style: .continuous))
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(KWStyle.soft, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 
-/// Textlink im Akzent, 44 hoch.
+/// Kleine graue Pille für eine Änderung in einer Zeile, 44 hoch.
+struct KWPillButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+            .foregroundStyle(KWStyle.fg)
+            .lineLimit(1)
+            .padding(.horizontal, 18)
+            .frame(minWidth: 44, minHeight: 44)
+            .background(KWStyle.soft, in: Capsule())
+            .contentShape(Capsule())
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+/// Textlink, 44 hoch.
 struct KWLinkButtonStyle: ButtonStyle {
     var size: CGFloat = 15
     var isCentered = false
@@ -614,7 +603,7 @@ struct KWLinkButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(KWStyle.body(size, weight: .semibold, relativeTo: .subheadline))
-            .foregroundStyle(KWStyle.ac)
+            .foregroundStyle(KWStyle.fg)
             .multilineTextAlignment(isCentered ? .center : .leading)
             .frame(maxWidth: isCentered ? .infinity : nil, minHeight: 44)
             .contentShape(Rectangle())
@@ -628,6 +617,10 @@ extension ButtonStyle where Self == KWFilledButtonStyle {
 
 extension ButtonStyle where Self == KWSoftButtonStyle {
     static var kwSoft: KWSoftButtonStyle { KWSoftButtonStyle() }
+}
+
+extension ButtonStyle where Self == KWPillButtonStyle {
+    static var kwPill: KWPillButtonStyle { KWPillButtonStyle() }
 }
 
 extension ButtonStyle where Self == KWLinkButtonStyle {

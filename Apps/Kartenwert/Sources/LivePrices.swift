@@ -31,10 +31,10 @@ struct LiveQuote: Equatable {
         return T("quote.fetched", source, dateText(fetchedAt))
     }
 
-    /// Nur der Tag, ohne Quelle: „Stand 24.12.2026“ oder „abgerufen am 24.12.2026“.
-    var day: String {
-        if let asOf { return T("quote.day.asOf", dateText(asOf)) }
-        return T("quote.day.fetched", dateText(fetchedAt))
+    /// Dasselbe als Zeile unter dem Preis: „Marktpreis laut TCGdex, Stand 25.12.2026“.
+    var line: String {
+        if let asOf { return T("quote.asOf.full", source, dateText(asOf)) }
+        return T("quote.fetched.full", source, dateText(fetchedAt))
     }
 }
 

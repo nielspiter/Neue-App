@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Wert: oben die Summe, dann die eigenen Bilder nach Wert. Darunter je eine Gruppe: Karten mit Preisverlauf (im ersten Bild ganz zu
-/// sehen), Stücke mit Kaufpreis, Verkaufsliste und die Abzeichen. Gerechnet wird nur mit belegten Preisen.
+/// Wert: oben die Summe, darunter der Preisverlauf. Dann je eine Gruppe: Stücke mit Kaufpreis, Verkaufsliste und die Abzeichen.
+/// Welches Stück wie viel ausmacht, zeigt der Start. Gerechnet wird nur mit belegten Preisen.
 struct ValueView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \CollectedCard.createdAt) private var cards: [CollectedCard]
@@ -32,9 +32,6 @@ struct ValueView: View {
     private var filled: some View {
         let summary = Valuation.summary(of: Valuation.pieces(cards, coins))
         ValueHeadline(summary: summary)
-        if summary.pricedCount > 0 {
-            gallery(summary).padding(.top, 24)
-        }
         if cards.contains(where: { $0.liveQuote != nil }) {
             KWHairline().padding(.top, 20).padding(.bottom, 16)
             ValueHistoryChart(cards: cards, coinCount: coins.count)
@@ -46,34 +43,29 @@ struct ValueView: View {
         sources(summary).padding(.top, 24)
     }
 
-    private func gallery(_ summary: Valuation.Summary) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            KWSectionTitle(T("value.where"))
-            Text(T("value.where.sub")).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
-                .fixedSize(horizontal: false, vertical: true)
-            ValueGallery(pieces: ValueGallery.pieces(cards: cards, coins: coins, currency: summary.currency), currency: summary.currency)
-                .padding(.top, 14)
-        }
-    }
-
-    /// Stücke mit Kaufpreis: Zuwachs, die Bilder dazu und die Rechnung.
+    /// Stücke mit Kaufpreis: der Zuwachs als eine Zeile; je Karte steht er auf der nächsten Seite.
     @ViewBuilder
     private func bought(_ summary: Valuation.Summary) -> some View {
         if summary.hasGain {
             let gain = summary.shownGain
-            let paid = Valuation.paidCards(cards, currency: summary.currency)
-            KWHairline().padding(.top, 24).padding(.bottom, 20)
-            KWSectionTitle(TN("value.bought", summary.investedCount), trailing: signedMoney(gain, currency: summary.currency),
-                           trailingColor: gain > 0 ? KWStyle.gain : KWStyle.mute)
-            HStack(spacing: 9) {
-                ForEach(paid.prefix(6)) { CardThumb(data: $0.photo, name: $0.name, width: 41) }
+            KWHairline().padding(.top, 24).padding(.bottom, 8)
+            NavigationLink { PaidPage(cards: cards, currency: summary.currency) } label: {
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        KWSectionTitle(TN("value.bought", summary.investedCount), trailing: signedMoney(gain, currency: summary.currency),
+                                       trailingColor: gain > 0 ? KWStyle.gain : KWStyle.mute)
+                        Text(T("value.paidLine", valueText(shownAmount(summary.invested), currency: summary.currency),
+                               valueText(shownAmount(summary.investedNow), currency: summary.currency)))
+                            .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(KWStyle.mute).accessibilityHidden(true)
+                }
+                .padding(.vertical, 12)
+                .contentShape(Rectangle())
             }
-            .padding(.top, 12)
-            Text(T("value.paidLine", valueText(shownAmount(summary.invested), currency: summary.currency),
-                   valueText(shownAmount(summary.investedNow), currency: summary.currency)))
-                .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
+            .buttonStyle(.plain)
         }
     }
 
@@ -83,7 +75,7 @@ struct ValueView: View {
         let offered = cards.filter(\.forTrade)
         if !offered.isEmpty {
             let summary = Valuation.summary(of: offered)
-            KWHairline().padding(.top, 20).padding(.bottom, 20)
+            KWHairline().padding(.top, 8).padding(.bottom, 20)
             KWSectionTitle(T("value.trade.title"),
                            trailing: summary.offeredPricedCount > 0 ? valueText(summary.offeredValue, currency: summary.currency) : nil)
             ForEach(offered) { card in
@@ -156,6 +148,49 @@ struct ValueHeadline: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Karten mit Kaufpreis: bezahlt, heute und der Unterschied.
+private struct PaidPage: View {
+    let cards: [CollectedCard]
+    let currency: String
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(Valuation.paidCards(cards, currency: currency)) { card in
+                    NavigationLink { CardDetailView(card: card) } label: { row(card) }.buttonStyle(.plain)
+                    KWHairline()
+                }
+            }
+            .foregroundStyle(KWStyle.fg)
+            .padding(.horizontal, KWStyle.side)
+            .padding(.bottom, 24)
+        }
+        .kwScreen()
+        .navigationTitle(T("csv.paid"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Alle Stücke der Karte zusammen, wie in der Summe davor.
+    private func row(_ card: CollectedCard) -> some View {
+        let count = Double(card.pieces)
+        let paid = shownAmount(card.paidPerPiece * count), now = shownAmount((card.priceBasis.unit ?? 0) * count)
+        let gain = now - paid
+        return HStack(spacing: 14) {
+            CardThumb(data: card.photo, name: card.name, width: 41)
+            VStack(alignment: .leading, spacing: 1) {
+                KWSectionTitle(card.pieces > 1 ? "\(card.pieces)\u{00A0}×\u{00A0}\(card.name)" : card.name,
+                               trailing: signedMoney(gain, currency: currency), trailingColor: gain > 0 ? KWStyle.gain : KWStyle.mute)
+                Text(T("value.paidLine", valueText(paid, currency: currency), valueText(now, currency: currency)))
+                    .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
     }
 }
 

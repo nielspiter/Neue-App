@@ -64,7 +64,6 @@
 /* center */
 "center.again" = "Opnieuw meten";
 "center.help" = "Sleep de lijnen naar de rand van de afbeelding. Precies gecentreerd is 50:50.";
-"center.leftRight" = "links tegen rechts";
 "center.measure" = "Centrering meten";
 "center.none" = "Geschat op basis van de foto. Met vier lijnen meet je het precies na.";
 "center.result" = "Door jou gemeten: %1$@ links tegen rechts, %2$@ boven tegen onder.";
@@ -285,7 +284,7 @@
 "inspect.notCut" = "De rand van de kaart was op deze foto niet duidelijk. Op een donkere, rustige ondergrond werkt de close-up.";
 "inspect.score" = "%1$@: %2$d van 10";
 "inspect.surface" = "Vergroot de kaart met twee vingers. Fijne krasjes zie je beter onder een lamp.";
-"inspect.spot" = "De twee streepjes aan de rand wijzen naar de lichtste plek.";
+"inspect.spot" = "De cirkel markeert de lichtste plek.";
 "inspect.tap" = "Tik om te vergroten.";
 
 /* kind */
@@ -356,15 +355,15 @@
 
 /* paywall */
 "paywall.free" = "Verzameling en marktprijzen blijven gratis zonder abonnement.";
-"paywall.headline" = "De hele doos nalopen";
-"paywall.perMonth" = "dat is %@ per maand";
+"paywall.headline" = "Draai de rest om";
+"paywall.perMonth" = "%@ per maand";
 "paywall.sub" = "Herken zoveel kaarten en munten per foto als je wilt.";
-"paywall.year" = "Jaar";
-"paywall.month" = "Maand";
+"paywall.year" = "Jaarlijks";
+"paywall.month" = "Maandelijks";
 "paywall.inYear" = "per jaar";
 "paywall.inMonth" = "per maand";
-"paywall.terms.year" = "Vanaf %1$@: %2$@ per jaar. Altijd opzegbaar.";
-"paywall.terms.month" = "Vanaf %1$@: %2$@ per maand. Altijd opzegbaar.";
+"paywall.terms.year" = "Vanaf %1$@: %2$@ per jaar";
+"paywall.terms.month" = "Vanaf %1$@: %2$@ per maand";
 "paywall.plain.year" = "%@ per jaar. Wordt automatisch verlengd, altijd opzegbaar.";
 "paywall.plain.month" = "%@ per maand. Wordt automatisch verlengd, altijd opzegbaar.";
 "paywall.used" = "Je %d gratis herkenningen zijn op. Met Premium herken je onbeperkt.";
@@ -423,8 +422,6 @@
 "q.goal.title" = "Wat ben je van plan?";
 "q.goal.value" = "De waarde weten";
 "q.goal.value.sub" = "Mijn collectie bijhouden";
-"q.welcome.sub" = "Fotografeer verzamelkaarten en munten en stop ze in je map.";
-"q.welcome.title" = "Herken je kaart en meet de rand";
 
 /* quote */
 "quote.asOf" = "%1$@, stand %2$@";
@@ -463,7 +460,6 @@
 "result.none.title" = "Geen verzamelkaart herkend";
 "result.open" = "Bekijken";
 "result.quantity" = "Exemplaren: %d";
-"result.conditionNote" = "volgens de foto, tot 10";
 
 /* road */
 "road.fifty" = "50 verschillende kaarten";
@@ -550,7 +546,6 @@
 "value.foreign.other" = "%d stuks in een andere valuta tellen niet mee.";
 "value.sources" = "%1$d uit databases, %2$d door jou ingevuld";
 "value.trade.title" = "Te koop gemarkeerd";
-"value.where" = "Waar de waarde zit";
 "value.where.sub" = "Hoe groter de foto, hoe meer waard";
 "value.paidLine" = "%1$@ betaald, nu %2$@";
 "price.range.condition" = "De staat is niet meegerekend.";
@@ -563,10 +558,7 @@
 "value.bought.few" = "%d stuks met aankoopprijs";
 "value.bought.other" = "%d stuks met aankoopprijs";
 "price.how" = "Zo ontstaat de prijs";
-"price.noCondition" = "Staat niet meegerekend";
 "price.sum" = "samen %@";
-"quote.day.asOf" = "stand %@";
-"quote.day.fetched" = "opgehaald op %@";
 "history.others" = "De andere stuks ontbreken hier, omdat ze aan het begin van de lijn geen marktprijs hadden.";
 "center.wide.left" = "Links is de rand breder dan rechts.";
 "center.wide.right" = "Rechts is de rand breder dan links.";
@@ -574,3 +566,33 @@
 "center.wide.top" = "Boven is de rand breder dan onder.";
 "center.wide.bottom" = "Onder is de rand breder dan boven.";
 "center.wide.ends" = "Boven en onder zijn even breed.";
+
+/* Wertwand, Ergebnis, Bezahlseite */
+"start.unpriced.one" = "%1$d stuk, %2$d zonder prijs";
+"start.unpriced.few" = "%1$d stuks, %2$d zonder prijs";
+"start.unpriced.other" = "%1$d stuks, %2$d zonder prijs";
+"start.more.one" = "nog %d";
+"start.more.few" = "nog %d";
+"start.more.other" = "nog %d";
+"start.withoutPrice" = "Zonder prijs";
+"start.moreTitle" = "Meer stukken";
+"welcome.example" = "Voorbeeld";
+"welcome.go" = "Aan de slag";
+"welcome.sub" = "Fotografeer kaarten en munten. Bij veel kaarten zie je de marktprijs met bron.";
+"result.rank" = "Plaats %d naar waarde";
+"result.rank.sub" = "in je verzameling";
+"price.range.title" = "Laatste 30 dagen";
+"quote.asOf.full" = "Marktprijs volgens %1$@, stand %2$@";
+"quote.fetched.full" = "Marktprijs volgens %1$@, opgehaald op %2$@";
+"cond.byPhoto" = "Ingeschat volgens de foto";
+"cond.byYou" = "Door jou ingesteld";
+"kind.cards" = "Kaarten";
+"shell.photo" = "Foto";
+"scan.freeLeft" = "Nog %d";
+"paywall.trialDays.one" = "%d dag gratis";
+"paywall.trialDays.few" = "%d dagen gratis";
+"paywall.trialDays.other" = "%d dagen gratis";
+"paywall.noTrial" = "zonder gratis dagen";
+"paywall.cancel" = "Altijd opzegbaar.";
+"paywall.remind" = "Als je wilt een herinnering op dag %d.";
+"paywall.last" = "Laatst omgedraaid: %@";

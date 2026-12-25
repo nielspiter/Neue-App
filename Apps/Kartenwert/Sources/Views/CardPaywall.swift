@@ -10,8 +10,8 @@ func coreText(_ key: String, _ args: CVarArg...) -> String {
     String(format: CoreText.current(key), locale: AppLang.locale, arguments: args)
 }
 
-/// Bezahlseite: die eigenen Stücke als Fächer, zwei Preiszeilen mit dem abgebuchten Betrag groß, ein Knopf, darunter Tag und
-/// Betrag der ersten Abbuchung. Preise kommen immer von Apple; ohne Antwort steht keiner da.
+/// Bezahlseite: links im Fächer offen die eigenen Karten, rechts verdeckt der Rest. Darunter zwei Preiszeilen mit dem abgebuchten
+/// Betrag groß, Tag und Betrag der ersten Abbuchung und ein Knopf. Preise kommen immer von Apple; ohne Antwort steht keiner da.
 struct CardPaywall: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
@@ -68,12 +68,13 @@ struct CardPaywall: View {
     private var offers: [Offer] {
         let purchases = core.purchases
         if isSample {
+            // Wie in STORE.md: Gratis-Tage gibt es nur beim Jahresabo.
             let config = purchases.config
             return [
                 Offer(id: config.yearlyID, isYearly: true, price: money(config.sampleYearlyPrice, cents: true),
                       perMonth: money(config.sampleYearlyPrice / 12, cents: true), trialDays: config.trialDays),
                 Offer(id: config.monthlyID ?? "monthly", isYearly: false, price: money(config.sampleMonthlyPrice, cents: true),
-                      perMonth: nil, trialDays: config.trialDays)
+                      perMonth: nil, trialDays: 0)
             ]
         }
         var list: [Offer] = []
@@ -99,11 +100,19 @@ struct CardPaywall: View {
                     finePrint.padding(.top, 14)
                 } else {
                     // Der Fächer wird kleiner oder entfällt, bevor Preise oder Bedingungen abgeschnitten würden.
-                    KWFirstScreen(sizes: [94, 82, 70, 58, 0]) { width in offer(fan: width) }
+                    KWFirstScreen(sizes: [108, 94, 82, 70, 0]) { width in offer(fan: width) }
                 }
             } dock: {
                 VStack(spacing: 0) {
-                    if let offer = selected { buyButton(offer) }
+                    if let offer = selected {
+                        Text(offer.terms(now: CoreClock.now))
+                            .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline)).foregroundStyle(KWStyle.fg)
+                            .multilineTextAlignment(isLarge ? .leading : .center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
+                            .padding(.bottom, 10)
+                        buyButton(offer)
+                    }
                     if !isLarge { finePrint.padding(.top, 8) }
                 }
             }
@@ -131,14 +140,18 @@ struct CardPaywall: View {
         } message: { Text($0.message) }
     }
 
-    /// Fächer, Titel, beide Preise und der Hinweis auf die Erinnerung.
+    /// Fächer, Titel und beide Preise.
     @ViewBuilder
     private func offer(fan width: CGFloat) -> some View {
         if width > 0 {
-            PieceFan(photos: Array(cards.suffix(4)).compactMap(\.photo), coin: coins.first?.photo, width: width).padding(.bottom, 14)
+            PieceFan(photos: cards.suffix(4).reversed().compactMap(\.photo), coin: coins.first?.photo, width: width)
+            if let last = cards.last {
+                small(T("paywall.last", Self.lastLine(last))).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.top, 8)
+            }
+            Color.clear.frame(height: 14)
         }
         VStack(spacing: 6) {
-            Text(T("paywall.headline")).font(KWStyle.head(30)).tracking(-0.6).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
+            Text(T("paywall.headline")).font(KWStyle.head(32)).tracking(-0.9).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
             if !isLarge {
                 Text(keepTogether(promiseLine)).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
             }
@@ -147,9 +160,15 @@ struct CardPaywall: View {
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
         plans.padding(.top, isLarge ? 18 : 24)
-        if let note = reminderNote {
-            small(note).frame(maxWidth: .infinity).multilineTextAlignment(isLarge ? .leading : .center).padding(.top, 16)
-        }
+    }
+
+    /// „Vulcanus, Marktpreis 58 €“; ohne Preis nur der Name.
+    static func lastLine(_ card: CollectedCard) -> String {
+        let basis = card.priceBasis
+        guard let unit = basis.unit else { return card.name }
+        let amount = valueText(unit, currency: card.currencyCode)
+        if case .market = basis { return card.name + ", " + T("price.market", amount) }
+        return card.name + ", " + amount
     }
 
     /// Was Premium bringt; wer alle Gratis-Bestimmungen verbraucht hat, liest das zuerst.
@@ -157,14 +176,18 @@ struct CardPaywall: View {
         core.gate.freeScansLeft == 0 || ScreenshotSupport.showsFreeUsed ? T("paywall.used", core.gate.freeScans) : T("paywall.sub")
     }
 
-    private var reminderNote: String? {
-        guard let offer = selected, offer.trialDays > 1 else { return nil }
-        let day = Reminders.trialReminderDay(trialDays: offer.trialDays)
-        switch promise {
-        case .sure: return coreText("paywall.trialNote", day)
-        case .ifAllowed: return coreText("paywall.trialNote.ask", day)
-        case .none: return nil
-        }
+    /// Kündigen und, nur wenn sie wirklich möglich ist, die Erinnerung vor dem Ende der Gratis-Tage.
+    private var cancelNote: String? {
+        // Ohne Gratis-Tage steht „jederzeit kündbar“ schon in der Zeile über dem Knopf.
+        guard let offer = selected, offer.trialDays > 0 else { return nil }
+        guard offer.trialDays > 1, promise != .none else { return T("paywall.cancel") }
+        return T("paywall.cancel") + " " + T("paywall.remind", Reminders.trialReminderDay(trialDays: offer.trialDays))
+    }
+
+    /// „7 Tage gratis“; hat nur das andere Abo Gratis-Tage, steht hier das Gegenteil.
+    private func trialLine(_ offer: Offer) -> String? {
+        if offer.trialDays > 0 { return TN("paywall.trialDays", offer.trialDays) }
+        return offers.contains { $0.trialDays > 0 } ? T("paywall.noTrial") : nil
     }
 
     // MARK: Preise
@@ -184,8 +207,7 @@ struct CardPaywall: View {
                 }
             }
         } else {
-            // Platz für die Striche der Auswahl.
-            VStack(spacing: 18) {
+            VStack(spacing: 10) {
                 ForEach(offers) { planRow($0) }
             }
         }
@@ -204,8 +226,8 @@ struct CardPaywall: View {
             .foregroundStyle(KWStyle.fg)
             .padding(.horizontal, 18)
             .padding(.vertical, isLarge ? 14 : 8)
-            .frame(maxWidth: .infinity, minHeight: offer.isYearly ? 70 : 62)
-            .background(isOn ? KWStyle.soft : KWStyle.bg, in: shape)
+            .frame(maxWidth: .infinity, minHeight: 68)
+            .background(KWStyle.bg, in: shape)
             .overlay { shape.strokeBorder(KWStyle.line, lineWidth: KWStyle.hairline).opacity(isOn ? 0 : 1) }
             .kwPicked(isOn)
             .contentShape(Rectangle())
@@ -215,42 +237,60 @@ struct CardPaywall: View {
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 
-    /// Links der Zeitraum, rechts groß der Betrag, der wirklich abgebucht wird.
+    /// Links Auswahl und Zeitraum, rechts groß der Betrag, der wirklich abgebucht wird.
     private func plan(_ offer: Offer, isOn: Bool) -> some View {
         HStack(spacing: 14) {
+            pickMark(isOn)
             VStack(alignment: .leading, spacing: 0) {
-                Text(offer.title).font(KWStyle.body(17, weight: isOn ? .semibold : .medium, relativeTo: .headline))
-                if let perMonth = offer.perMonth {
-                    Text(T("paywall.perMonth", perMonth)).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
-                        .fixedSize(horizontal: false, vertical: true)
+                Text(offer.title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
+                if let line = trialLine(offer) {
+                    Text(line).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
                 }
             }
-            .multilineTextAlignment(.leading)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 0) {
-                Text(offer.price).font(KWStyle.figure(24, relativeTo: .title2)).foregroundStyle(isOn ? KWStyle.ac : KWStyle.fg).lineLimit(1).minimumScaleFactor(0.7)
-                Text(offer.period).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                Text(offer.price).font(KWStyle.figure(24, relativeTo: .title2)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(periodLine(offer)).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).lineLimit(1).minimumScaleFactor(0.7)
             }
             .layoutPriority(1)
         }
     }
 
+    /// „im Jahr, 2,50 € je Monat“.
+    private func periodLine(_ offer: Offer) -> String {
+        offer.perMonth.map { offer.period + ", " + T("paywall.perMonth", $0) } ?? offer.period
+    }
+
+    private func pickMark(_ isOn: Bool) -> some View {
+        ZStack {
+            Circle().strokeBorder(isOn ? KWStyle.fg : KWStyle.mute, lineWidth: 1.5)
+            if isOn {
+                Circle().fill(KWStyle.fg)
+                Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(KWStyle.onFg)
+            }
+        }
+        .frame(width: 24, height: 24)
+        .accessibilityHidden(true)
+    }
+
     private func largePlan(_ offer: Offer, isOn: Bool) -> some View {
-        let tint = isOn ? KWStyle.ac : KWStyle.fg
-        return VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 2) {
+            pickMark(isOn).padding(.bottom, 4)
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(offer.title).fontWeight(.semibold).fixedSize()
                     Spacer(minLength: 0)
-                    Text(offer.price).monospacedDigit().foregroundStyle(tint).fixedSize()
+                    Text(offer.price).monospacedDigit().fixedSize()
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(offer.title).fontWeight(.semibold)
-                    Text(offer.price).monospacedDigit().foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(offer.price).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                 }
             }
             .font(KWStyle.body(17))
-            Text(offer.perMonth.map { offer.period + ", " + T("paywall.perMonth", $0) } ?? offer.period)
+            Text([periodLine(offer), trialLine(offer) ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
                 .font(KWStyle.body(15, relativeTo: .subheadline))
                 .foregroundStyle(KWStyle.mute)
                 .fixedSize(horizontal: false, vertical: true)
@@ -275,7 +315,7 @@ struct CardPaywall: View {
 
     private var finePrint: some View {
         VStack(alignment: isLarge ? .leading : .center, spacing: isLarge ? 14 : 0) {
-            if let offer = selected { small(offer.terms(now: CoreClock.now)) }
+            if let cancelNote { small(cancelNote) }
             small(T("paywall.free"))
             if isSample { small(coreText("paywall.fine.sample")) }
             if isLarge {

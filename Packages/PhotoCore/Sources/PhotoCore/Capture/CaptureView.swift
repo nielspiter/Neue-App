@@ -297,21 +297,28 @@ struct CaptureView: View {
     private func faceOutline(_ face: CaptureFace) -> some View {
         GeometryReader { proxy in
             let size = face.outlineSize(in: proxy.size)
+            let middle = CGPoint(x: proxy.size.width / 2, y: (proxy.size.height - 34) / 2)
+            if face.dimsOutside {
+                FaceDim(size: size, middle: middle, isRound: face.outline == .circle)
+                    .fill(Color.black.opacity(0.4), style: FillStyle(eoFill: true))
+            }
             ZStack {
                 if face.outline == .card {
-                    RoundedRectangle(cornerRadius: size.width * 0.068, style: .continuous).strokeBorder(.white, lineWidth: 2)
+                    RoundedRectangle(cornerRadius: size.width * 0.068, style: .continuous).strokeBorder(.white, lineWidth: face.dimsOutside ? 2.5 : 2)
                 } else {
-                    Circle().strokeBorder(.white, lineWidth: 2)
+                    Circle().strokeBorder(.white, lineWidth: face.dimsOutside ? 2.5 : 2)
                 }
-                Capsule().frame(width: 2, height: 11).offset(y: -(size.height / 2 + 9.5))
-                Capsule().frame(width: 2, height: 11).offset(y: size.height / 2 + 9.5)
-                Capsule().frame(width: 11, height: 2).offset(x: -(size.width / 2 + 9.5))
-                Capsule().frame(width: 11, height: 2).offset(x: size.width / 2 + 9.5)
+                if !face.dimsOutside {
+                    Capsule().frame(width: 2, height: 11).offset(y: -(size.height / 2 + 9.5))
+                    Capsule().frame(width: 2, height: 11).offset(y: size.height / 2 + 9.5)
+                    Capsule().frame(width: 11, height: 2).offset(x: -(size.width / 2 + 9.5))
+                    Capsule().frame(width: 11, height: 2).offset(x: size.width / 2 + 9.5)
+                }
             }
             .foregroundStyle(.white)
             .shadow(color: .black.opacity(0.35), radius: 3)
             .frame(width: size.width, height: size.height)
-            .position(x: proxy.size.width / 2, y: (proxy.size.height - 34) / 2)
+            .position(middle)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -354,7 +361,8 @@ struct CaptureView: View {
                 Group {
                     if let freeScansLeft {
                         VStack(spacing: 0) {
-                            Text(verbatim: "\(freeScansLeft)").font(.system(size: 22, weight: .semibold)).monospacedDigit()
+                            Text(verbatim: face.freeCount?(freeScansLeft) ?? "\(freeScansLeft)").font(.system(size: 22, weight: .semibold)).monospacedDigit()
+                                .lineLimit(1).minimumScaleFactor(0.6)
                             Text(face.freeWord).font(.system(size: 13)).lineLimit(1).minimumScaleFactor(0.7)
                         }
                         .frame(minWidth: 44)
@@ -800,6 +808,25 @@ struct CornerFrame: Shape {
             path.move(to: CGPoint(x: point.x, y: point.y + dy * length))
             path.addLine(to: point)
             path.addLine(to: CGPoint(x: point.x + dx * length, y: point.y))
+        }
+        return path
+    }
+}
+
+/// Die Bildfläche ohne den Umriss (gerade/ungerade gefüllt), zum Abdunkeln der Umgebung.
+private struct FaceDim: Shape {
+    let size: CGSize
+    let middle: CGPoint
+    let isRound: Bool
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path(rect)
+        let hole = CGRect(x: middle.x - size.width / 2, y: middle.y - size.height / 2, width: size.width, height: size.height)
+        if isRound {
+            path.addEllipse(in: hole)
+        } else {
+            let radius = size.width * 0.068
+            path.addRoundedRect(in: hole, cornerSize: CGSize(width: radius, height: radius), style: .continuous)
         }
         return path
     }

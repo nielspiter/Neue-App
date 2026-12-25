@@ -69,7 +69,7 @@ struct RootView: View {
         CaptureFace(outline: outline, modes: [
             CaptureFace.Mode(title: T("kind.card"), isOn: outline == .card) { kindRaw = ItemKind.card.rawValue },
             CaptureFace.Mode(title: T("kind.coin"), isOn: outline == .circle) { kindRaw = ItemKind.coin.rawValue }
-        ], freeWord: T("scan.freeWord"))
+        ], freeWord: T("scan.freeWord"), freeCount: { T("scan.freeLeft", $0) }, dimsOutside: true)
     }
 
     private var cardScan: some View {
@@ -123,7 +123,7 @@ struct RootView: View {
         case "bundle": BundleListingSheet(cards: shotCards)
         case "lookup": PriceLookupView()
         case "listing": if let card = shotCards.first { SingleListingSheet(card: card) }
-        case "detail": if let card = shotCards.first { ShotPage { CardDetailView(card: card) } }
+        case "detail": if let card = shotCards.first(where: { $0.centering != nil }) ?? shotCards.first { ShotPage { CardDetailView(card: card) } }
         case "edition": if let card = shotCards.first(where: { !$0.identityConfirmed }) { ShotPage { CardDetailView(card: card) } }
         case "coin": if let coin = shotCoins.first { ShotPage { CoinDetailView(coin: coin) } }
         default: EmptyView()
@@ -144,7 +144,7 @@ private struct ShotPage<Content: View>: View {
     }
 }
 
-/// Menüleiste der App: vier Reiter mit Wort, in der Mitte die Kamera als dunkle Pille. Undurchsichtig mit feiner Linie,
+/// Menüleiste der App: vier Reiter mit Wort, in der Mitte die Kamera als dunkle Pille mit Wort. Undurchsichtig mit feiner Linie,
 /// damit nie Inhalt durchscheint. Die Wörter wachsen nicht mit; langes Drücken zeigt sie groß.
 struct KWShell: View {
     let tabs: [ShellTab]
@@ -197,12 +197,15 @@ struct KWShell: View {
             Haptics.tap()
             onScan()
         } label: {
-            Image(systemName: "camera")
-                .font(.system(size: 19, weight: .medium))
-                .foregroundStyle(KWStyle.onFg)
-                .frame(width: 62, height: 46)
-                .background(KWStyle.fg, in: Capsule())
-                .frame(width: 74, height: 50)
+            HStack(spacing: 6) {
+                Image(systemName: "camera").font(.system(size: 17, weight: .medium))
+                Text(T("shell.photo")).font(.system(size: 15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(KWStyle.onFg)
+            .padding(.horizontal, 8)
+            .frame(width: 90, height: 50)
+            .background(KWStyle.fg, in: Capsule())
+            .frame(width: 98)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

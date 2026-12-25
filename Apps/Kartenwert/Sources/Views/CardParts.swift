@@ -178,7 +178,7 @@ struct PieceRow: View {
         isCoin = false
         title = card.name
         let count = asLot || card.pieces > 1 ? TN("count.pieces", card.pieces) : ""
-        detail = (asLot ? [count] : [card.setName, card.number, count]).filter { !$0.isEmpty }.joined(separator: " · ")
+        detail = (asLot ? [count] : [card.setName, card.number, count]).filter { !$0.isEmpty }.joined(separator: ", ")
         let amount = Self.price(basis, currency: card.currencyCode, quantity: asLot ? card.pieces : 1)
         // Bei mehreren gleichen Karten sagt „je“, dass der Preis für eine gilt.
         let isEach = !asLot && card.pieces > 1 && basis.isProven
@@ -247,7 +247,7 @@ struct PieceRow: View {
         VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 1) {
             Text(price)
                 .font(hasPrice ? KWStyle.price(17, relativeTo: .headline) : KWStyle.body(15, relativeTo: .subheadline))
-                .foregroundStyle(hasPrice ? KWStyle.fg : KWStyle.ac)
+                .foregroundStyle(KWStyle.fg)
             if let sum {
                 Text(sum).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
             }

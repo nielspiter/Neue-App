@@ -154,11 +154,17 @@ public struct CaptureFace {
     public var modes: [Mode]
     /// Wort unter der Zahl der Gratis-Auswertungen neben dem Auslöser.
     public var freeWord: String
+    /// Text über `freeWord` aus der Zahl der Gratis-Auswertungen, z. B. „Noch 1“. `nil` (Standard) = nur die Zahl.
+    public var freeCount: ((Int) -> String)?
+    /// Alles außerhalb des Umrisses abdunkeln, dafür ohne die vier kurzen Striche. `false` (Standard) = wie bisher.
+    public var dimsOutside: Bool
 
-    public init(outline: Outline, modes: [Mode] = [], freeWord: String) {
+    public init(outline: Outline, modes: [Mode] = [], freeWord: String, freeCount: ((Int) -> String)? = nil, dimsOutside: Bool = false) {
         self.outline = outline
         self.modes = modes
         self.freeWord = freeWord
+        self.freeCount = freeCount
+        self.dimsOutside = dimsOutside
     }
 
     /// Größe des Umrisses in einer Bildfläche: Rand links und rechts, Platz für die Striche und den Hinweis.

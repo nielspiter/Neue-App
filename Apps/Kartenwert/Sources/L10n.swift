@@ -123,15 +123,12 @@ func rangeText(_ range: ClosedRange<Double>, currency: String = "EUR") -> String
     return (low + "\u{2060}–\u{2060}" + high).replacingOccurrences(of: " ", with: "\u{00A0}")
 }
 
-/// Die beiden Zahlen einer Spanne ohne Währungszeichen, gerundet wie in `rangeText`.
+/// Die beiden Enden einer Spanne als Beträge, gerundet wie in `rangeText`: „55 €“ und „62 €“. Brechen nicht um.
 func rangeEnds(_ range: ClosedRange<Double>, currency: String = "EUR") -> (low: String, high: String) {
-    func plain(_ value: Double) -> String {
-        var text = money(value, currency: currency, cents: range.upperBound < 10)
-        while let first = text.first, !first.isNumber { text.removeFirst() }
-        while let last = text.last, !last.isNumber { text.removeLast() }
-        return text
+    func amount(_ value: Double) -> String {
+        money(value, currency: currency, cents: range.upperBound < 10).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
-    return (plain(range.lowerBound), plain(range.upperBound))
+    return (amount(range.lowerBound), amount(range.upperBound))
 }
 
 /// Datum in der Sprache der App, z. B. „24.12.2026“.

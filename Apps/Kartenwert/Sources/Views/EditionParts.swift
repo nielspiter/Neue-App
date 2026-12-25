@@ -175,8 +175,7 @@ struct EditionPage: View {
                 rowLabel(decided, isOn: true).accessibilityElement(children: .combine)
             } else {
                 heading(pickTitle)
-                // Platz für die Striche der Auswahl.
-                VStack(spacing: 18) {
+                VStack(spacing: 12) {
                     ForEach(options.filter { remaining.contains($0.id) }) { row($0) }
                 }
                 .padding(.vertical, 2)
@@ -273,11 +272,10 @@ struct EditionPage: View {
                         .font(KWStyle.number(32, relativeTo: .title))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                        .foregroundStyle(isOn ? KWStyle.ac : KWStyle.fg)
                         .frame(minWidth: 46, alignment: .leading)
                         .layoutPriority(1)
                 }
-                Text([option.title, option.detail, option.hint].filter { !$0.isEmpty }.joined(separator: " · "))
+                Text([option.title, option.detail, option.hint].filter { !$0.isEmpty }.joined(separator: ", "))
                     .font(KWStyle.body(15, weight: isOn ? .semibold : .regular, relativeTo: .subheadline))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -290,7 +288,7 @@ struct EditionPage: View {
         .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
         .background(isOn ? KWStyle.soft : KWStyle.bg, in: shape)
         .overlay { shape.strokeBorder(KWStyle.line, lineWidth: KWStyle.hairline).opacity(isOn ? 0 : 1) }
-        .kwPicked(isOn)
+        .kwPicked(isOn, radius: 18)
         .contentShape(Rectangle())
     }
 }

@@ -79,19 +79,19 @@ struct CoinFacts: Codable, Equatable {
         case name, country, year, mintMark = "mint_mark", denomination, series, variant, metal, fineness, weightGrams = "weight_grams"
     }
 
-    /// „Deutschland · 1972 · Prägezeichen D“.
+    /// „Deutschland, 1972, Prägezeichen D“.
     var issueLine: String {
         // Geschütztes Leerzeichen: „Prägezeichen A“ bricht nicht um, das „A“ steht nie allein (Blindtest 2 Nr. 4).
         [country, year, mintMark.isEmpty ? "" : T("coin.mintMark", mintMark).replacingOccurrences(of: " ", with: "\u{00A0}")]
-            .filter { !$0.isEmpty }.joined(separator: " · ")
+            .filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
-    /// „Silber · 900/1000 · 11,2 g“ oder leer.
+    /// „Silber, 900/1000, 11,2 g“ oder leer.
     var metalLine: String {
         guard metal != "unknown", !metal.isEmpty else { return "" }
         let weight = weightGrams > 0 ? T("coin.grams", weightGrams.oneDecimal) : ""
         let known = ["gold", "silver", "platinum", "copper", "nickel", "base_alloy"].contains(metal)
-        return [known ? T("metal.\(metal)") : "", fineness, weight].filter { !$0.isEmpty }.joined(separator: " · ")
+        return [known ? T("metal.\(metal)") : "", fineness, weight].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }
 
@@ -106,7 +106,7 @@ struct CoinCandidate: Codable, Equatable, Hashable {
     }
 
     var label: String {
-        [name, year, mintMark, variant].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " · ")
+        [name, year, mintMark, variant].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }
 

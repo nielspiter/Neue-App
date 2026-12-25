@@ -64,7 +64,6 @@
 /* center */
 "center.again" = "Mesurer à nouveau";
 "center.help" = "Fais glisser les lignes sur le bord de l’image. Un centrage parfait donnerait 50:50.";
-"center.leftRight" = "gauche / droite";
 "center.measure" = "Mesurer le centrage";
 "center.none" = "Estimé d’après la photo. Quatre lignes suffisent pour le mesurer précisément.";
 "center.result" = "Mesuré par toi : %1$@ gauche / droite, %2$@ haut / bas.";
@@ -285,7 +284,7 @@
 "inspect.notCut" = "Le bord de la carte n’était pas net sur cette photo. Sur un fond sombre et uni, la vue rapprochée fonctionne.";
 "inspect.score" = "%1$@ : %2$d sur 10";
 "inspect.surface" = "Agrandis la carte avec deux doigts. Les fines rayures se voient mieux sous une lampe.";
-"inspect.spot" = "Les deux traits au bord indiquent le point le plus clair.";
+"inspect.spot" = "Le cercle marque le point le plus clair.";
 "inspect.tap" = "Touche pour agrandir.";
 
 /* kind */
@@ -356,15 +355,15 @@
 
 /* paywall */
 "paywall.free" = "La collection et les prix du marché restent gratuits sans abonnement.";
-"paywall.headline" = "Passer toute la boîte en revue";
-"paywall.perMonth" = "soit %@ par mois";
+"paywall.headline" = "Révèle le reste";
+"paywall.perMonth" = "%@ par mois";
 "paywall.sub" = "Identifie autant de cartes et de pièces que tu veux par photo.";
-"paywall.year" = "Année";
-"paywall.month" = "Mois";
+"paywall.year" = "Annuel";
+"paywall.month" = "Mensuel";
 "paywall.inYear" = "par an";
 "paywall.inMonth" = "par mois";
-"paywall.terms.year" = "À partir du %1$@ : %2$@ par an. Résiliable à tout moment.";
-"paywall.terms.month" = "À partir du %1$@ : %2$@ par mois. Résiliable à tout moment.";
+"paywall.terms.year" = "À partir du %1$@ : %2$@ par an";
+"paywall.terms.month" = "À partir du %1$@ : %2$@ par mois";
 "paywall.plain.year" = "%@ par an. Renouvellement automatique, résiliable à tout moment.";
 "paywall.plain.month" = "%@ par mois. Renouvellement automatique, résiliable à tout moment.";
 "paywall.used" = "Tes %d identifications gratuites sont épuisées. Avec Premium, tu identifies sans limite.";
@@ -423,8 +422,6 @@
 "q.goal.title" = "Quel est ton projet ?";
 "q.goal.value" = "Connaître la valeur";
 "q.goal.value.sub" = "Suivre ma collection";
-"q.welcome.sub" = "Photographie tes cartes et tes pièces et range-les dans ton classeur.";
-"q.welcome.title" = "Identifie ta carte et mesure ses bords";
 
 /* quote */
 "quote.asOf" = "%1$@, au %2$@";
@@ -463,7 +460,6 @@
 "result.none.title" = "Aucune carte à collectionner reconnue";
 "result.open" = "Voir";
 "result.quantity" = "Exemplaires : %d";
-"result.conditionNote" = "d’après la photo, sur 10";
 
 /* road */
 "road.fifty" = "50 cartes différentes";
@@ -550,7 +546,6 @@
 "value.foreign.other" = "%d pièces dans une autre devise ne sont pas comptées.";
 "value.sources" = "%1$d issus de bases de données, %2$d saisis par toi";
 "value.trade.title" = "À vendre";
-"value.where" = "Où se trouve la valeur";
 "value.where.sub" = "Plus l’image est grande, plus la valeur est élevée";
 "value.paidLine" = "%1$@ payés, %2$@ aujourd’hui";
 "price.range.condition" = "L’état n’est pas pris en compte.";
@@ -563,10 +558,7 @@
 "value.bought.few" = "%d pièces avec prix d’achat";
 "value.bought.other" = "%d pièces avec prix d’achat";
 "price.how" = "D’où vient le prix";
-"price.noCondition" = "État non pris en compte";
 "price.sum" = "%@ au total";
-"quote.day.asOf" = "au %@";
-"quote.day.fetched" = "consulté le %@";
 "history.others" = "Les autres pièces manquent ici, car elles n’avaient pas de prix du marché au début de la courbe.";
 "center.wide.left" = "Le bord gauche est plus large que le droit.";
 "center.wide.right" = "Le bord droit est plus large que le gauche.";
@@ -574,3 +566,33 @@
 "center.wide.top" = "Le bord du haut est plus large que celui du bas.";
 "center.wide.bottom" = "Le bord du bas est plus large que celui du haut.";
 "center.wide.ends" = "Les bords du haut et du bas sont égaux.";
+
+/* Wertwand, Ergebnis, Bezahlseite */
+"start.unpriced.one" = "%1$d pièce, %2$d sans prix";
+"start.unpriced.few" = "%1$d pièces, %2$d sans prix";
+"start.unpriced.other" = "%1$d pièces, %2$d sans prix";
+"start.more.one" = "%d autre";
+"start.more.few" = "%d autres";
+"start.more.other" = "%d autres";
+"start.withoutPrice" = "Sans prix";
+"start.moreTitle" = "Autres pièces";
+"welcome.example" = "Exemple";
+"welcome.go" = "C’est parti";
+"welcome.sub" = "Photographie tes cartes et pièces. Pour beaucoup de cartes, tu vois le prix du marché avec sa source.";
+"result.rank" = "N° %d en valeur";
+"result.rank.sub" = "dans ta collection";
+"price.range.title" = "30 derniers jours";
+"quote.asOf.full" = "Prix du marché selon %1$@, au %2$@";
+"quote.fetched.full" = "Prix du marché selon %1$@, consulté le %2$@";
+"cond.byPhoto" = "Estimé d’après la photo";
+"cond.byYou" = "Choisi par toi";
+"kind.cards" = "Cartes";
+"shell.photo" = "Photo";
+"scan.freeLeft" = "Encore %d";
+"paywall.trialDays.one" = "%d jour gratuit";
+"paywall.trialDays.few" = "%d jours gratuits";
+"paywall.trialDays.other" = "%d jours gratuits";
+"paywall.noTrial" = "sans jours gratuits";
+"paywall.cancel" = "Résiliable à tout moment.";
+"paywall.remind" = "Rappel au jour %d si tu veux.";
+"paywall.last" = "Dernière révélée : %@";

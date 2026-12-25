@@ -47,7 +47,10 @@ struct CardAnalysis: Codable, Equatable {
             copy.searchQuery = ""
         }
         copy.alternatives = []
-        if let grade, CardCondition.grades.contains(grade) { copy.condition.grade = grade }
+        if let grade, CardCondition.grades.contains(grade), grade != condition.safeGrade {
+            copy.condition.grade = grade
+            copy.condition.isOwn = true
+        }
         return copy
     }
 
@@ -81,7 +84,7 @@ struct OtherCard: Codable, Equatable, Hashable {
     }
 
     var label: String {
-        [name, setName, number].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " · ")
+        [name, setName, number].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }
 
@@ -96,9 +99,9 @@ struct CardCandidate: Codable, Equatable, Hashable {
         case name, setName = "set_name", number, variant
     }
 
-    /// Kurzer Text, z. B. "Glurak · Basis-Set · 4/102 · Holo".
+    /// Kurzer Text, z. B. "Glurak, Basis-Set, 4/102, Holo".
     var label: String {
-        [name, setName, number, variant].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " · ")
+        [name, setName, number, variant].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }
 
@@ -181,6 +184,8 @@ struct CardCondition: Codable, Equatable {
     var surface: Int
     var flaws: [String]
     var summary: String
+    /// Die Stufe hat der Nutzer selbst eingestellt (fehlt bei Antworten der Auswertung).
+    var isOwn: Bool?
 
     static let grades = ["mint", "near_mint", "excellent", "good", "light_played", "played", "poor"]
 

@@ -64,7 +64,6 @@
 /* center */
 "center.again" = "Medir otra vez";
 "center.help" = "Arrastra las líneas hasta el borde de la imagen. Centrada del todo sería 50:50.";
-"center.leftRight" = "izquierda / derecha";
 "center.measure" = "Medir el centrado";
 "center.none" = "Estimado por la foto. Con cuatro líneas lo mides con precisión.";
 "center.result" = "Medido por ti: %1$@ izquierda / derecha, %2$@ arriba / abajo.";
@@ -285,7 +284,7 @@
 "inspect.notCut" = "El borde de la carta no se veía claro en esta foto. Sobre un fondo oscuro y liso funciona la vista de cerca.";
 "inspect.score" = "%1$@: %2$d de 10";
 "inspect.surface" = "Amplía la carta con dos dedos. Los arañazos finos se ven mejor bajo una lámpara.";
-"inspect.spot" = "Las dos marcas del borde señalan el punto más claro.";
+"inspect.spot" = "El círculo marca el punto más claro.";
 "inspect.tap" = "Toca para ampliar.";
 
 /* kind */
@@ -356,15 +355,15 @@
 
 /* paywall */
 "paywall.free" = "La colección y los precios de mercado siguen siendo gratis sin suscripción.";
-"paywall.headline" = "Revisa la caja entera";
-"paywall.perMonth" = "es decir, %@ al mes";
+"paywall.headline" = "Descubre el resto";
+"paywall.perMonth" = "%@ al mes";
 "paywall.sub" = "Identifica por foto todas las cartas y monedas que quieras.";
-"paywall.year" = "Año";
-"paywall.month" = "Mes";
+"paywall.year" = "Anual";
+"paywall.month" = "Mensual";
 "paywall.inYear" = "al año";
 "paywall.inMonth" = "al mes";
-"paywall.terms.year" = "Desde el %1$@: %2$@ al año. Cancela cuando quieras.";
-"paywall.terms.month" = "Desde el %1$@: %2$@ al mes. Cancela cuando quieras.";
+"paywall.terms.year" = "Desde el %1$@: %2$@ al año";
+"paywall.terms.month" = "Desde el %1$@: %2$@ al mes";
 "paywall.plain.year" = "%@ al año. Se renueva automáticamente, cancela cuando quieras.";
 "paywall.plain.month" = "%@ al mes. Se renueva automáticamente, cancela cuando quieras.";
 "paywall.used" = "Has usado tus %d identificaciones gratis. Con Premium identificas sin límite.";
@@ -423,8 +422,6 @@
 "q.goal.title" = "¿Qué planes tienes?";
 "q.goal.value" = "Saber el valor";
 "q.goal.value.sub" = "Controlar mi colección";
-"q.welcome.sub" = "Fotografía cartas y monedas y guárdalas en tu carpeta.";
-"q.welcome.title" = "Identifica tu carta y mide sus bordes";
 
 /* quote */
 "quote.asOf" = "%1$@, a fecha de %2$@";
@@ -463,7 +460,6 @@
 "result.none.title" = "No se ha reconocido ninguna carta coleccionable";
 "result.open" = "Ver";
 "result.quantity" = "Copias: %d";
-"result.conditionNote" = "según la foto, sobre 10";
 
 /* road */
 "road.fifty" = "50 cartas distintas";
@@ -550,7 +546,6 @@
 "value.foreign.other" = "%d piezas en otra moneda no se cuentan.";
 "value.sources" = "%1$d de bases de datos, %2$d introducidos por ti";
 "value.trade.title" = "Para vender";
-"value.where" = "Dónde está el valor";
 "value.where.sub" = "Cuanto más grande la imagen, más vale";
 "value.paidLine" = "%1$@ pagados, hoy %2$@";
 "price.range.condition" = "No incluye el estado.";
@@ -563,10 +558,7 @@
 "value.bought.few" = "%d piezas con precio de compra";
 "value.bought.other" = "%d piezas con precio de compra";
 "price.how" = "Cómo se forma el precio";
-"price.noCondition" = "Sin contar el estado";
 "price.sum" = "%@ en total";
-"quote.day.asOf" = "a fecha de %@";
-"quote.day.fetched" = "consultado el %@";
 "history.others" = "Las demás piezas faltan aquí porque no tenían precio de mercado al inicio de la línea.";
 "center.wide.left" = "El borde izquierdo es más ancho que el derecho.";
 "center.wide.right" = "El borde derecho es más ancho que el izquierdo.";
@@ -574,3 +566,33 @@
 "center.wide.top" = "El borde superior es más ancho que el inferior.";
 "center.wide.bottom" = "El borde inferior es más ancho que el superior.";
 "center.wide.ends" = "Arriba y abajo son igual de anchos.";
+
+/* Wertwand, Ergebnis, Bezahlseite */
+"start.unpriced.one" = "%1$d pieza, %2$d sin precio";
+"start.unpriced.few" = "%1$d piezas, %2$d sin precio";
+"start.unpriced.other" = "%1$d piezas, %2$d sin precio";
+"start.more.one" = "%d más";
+"start.more.few" = "%d más";
+"start.more.other" = "%d más";
+"start.withoutPrice" = "Sin precio";
+"start.moreTitle" = "Más piezas";
+"welcome.example" = "Ejemplo";
+"welcome.go" = "Empezar";
+"welcome.sub" = "Fotografía cartas y monedas. En muchas cartas ves el precio de mercado con su fuente.";
+"result.rank" = "N.º %d por valor";
+"result.rank.sub" = "en tu colección";
+"price.range.title" = "Últimos 30 días";
+"quote.asOf.full" = "Precio de mercado según %1$@, a fecha de %2$@";
+"quote.fetched.full" = "Precio de mercado según %1$@, consultado el %2$@";
+"cond.byPhoto" = "Estimado según la foto";
+"cond.byYou" = "Elegido por ti";
+"kind.cards" = "Cartas";
+"shell.photo" = "Foto";
+"scan.freeLeft" = "Quedan %d";
+"paywall.trialDays.one" = "%d día gratis";
+"paywall.trialDays.few" = "%d días gratis";
+"paywall.trialDays.other" = "%d días gratis";
+"paywall.noTrial" = "sin días gratis";
+"paywall.cancel" = "Cancela cuando quieras.";
+"paywall.remind" = "Si quieres, aviso el día %d.";
+"paywall.last" = "Última descubierta: %@";

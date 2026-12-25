@@ -37,7 +37,7 @@ enum ScreenshotSupport {
     /// Freie Sätze der Beispiele in der Sprache der App.
     static func localized(_ analysis: CardAnalysis) -> CardAnalysis {
         var copy = analysis
-        copy.condition.flaws = [T("demo.flaw")]
+        copy.condition.flaws = []
         return copy
     }
 
@@ -51,7 +51,7 @@ enum ScreenshotSupport {
     }
 
     /// Beispiel-Marktpreis im Vorführmodus; die Quelle heißt sichtbar „Beispiel-Datenbank“.
-    static var demoQuote: LiveQuote { quote(96, at: .now) }
+    static var demoQuote: LiveQuote { quote(58, at: .now) }
 
     private static func quote(_ price: Double, at date: Date) -> LiveQuote {
         LiveQuote(trend: price, currency: "EUR", source: T("demo.source"), fetchedAt: date, asOf: date, low: price * 0.95, high: price * 1.0625)
@@ -74,9 +74,10 @@ enum ScreenshotSupport {
     /// Nahaufnahmen der vier Ecken von sample-1.jpg auf dem Tisch.
     static var demoCorners: [Data] { (0..<4).compactMap { photo("corner-\($0)") } }
 
+    /// Die Karte von demo-scan.jpg ohne Tisch.
     static var demoCut: CardCut? {
-        guard let card = photo("sample-1").flatMap({ UIImage(data: $0) }) else { return nil }
-        return CardCut(card: card, corners: demoCorners.compactMap { UIImage(data: $0) })
+        guard let card = photo("sample-7").flatMap({ UIImage(data: $0) }) else { return nil }
+        return CardCut(card: card, corners: [])
     }
 
     struct Sample {
@@ -96,34 +97,28 @@ enum ScreenshotSupport {
     }
 
     /// Erfundene Karten mit selbst erstellten Bildern: keine echten Karten, keine Marken. Neueste zuerst.
+    /// Zusammen mit der Münze 229 €, acht Stück. Die Bezahlseite zeigt genau diese fünf Bestimmungen.
     static let samples: [Sample] = [
+        Sample(image: 7, name: "Vulcanus", number: "110/180", holo: true, market: 58),
+        Sample(image: 2, name: "Lacus Stella", number: "114/180", quantity: 2, paid: 15, market: 21),
         Sample(image: 1, name: "Pharos Ignis", number: "112/180", holo: true, paid: 60, storage: "toploader", market: 96),
-        Sample(image: 6, name: "Mons Albus", number: "116/180", holo: true, market: 34),
-        Sample(image: 3, name: "N° 9 Rookie", set: "Liga 96/97", number: "45", game: "sports", paid: 35, own: 43),
-        Sample(image: 5, name: "Crystallum", number: "113/180", grade: "excellent", paid: 4, storage: "binder", market: 7),
-        Sample(image: 7, name: "Vulcanus", number: "110/180", quantity: 4, storage: "binder", market: 2.2),
-        Sample(image: 4, name: "Ventus Viridis", number: "117/180", quantity: 3, storage: "binder", market: 1.4),
-        Sample(image: 2, name: "Lacus Stella", number: "114/180", storage: "binder"),
-        Sample(image: 8, name: "Flammula", number: "109/180", quantity: 2, storage: "binder"),
-        Sample(image: 9, name: "N° 1", set: "Liga 98/99", number: "12", game: "sports", grade: "good", storage: "binder", isOpen: true)
+        Sample(image: 4, name: "Ventus Viridis", number: "117/180", quantity: 3, storage: "binder", market: 9)
     ]
 
-    /// Karten des Nutzers ohne Abo auf der Bezahlseite, neueste zuerst.
-    static let freeSampleNames = ["Crystallum", "Flammula", "N° 1", "N° 9 Rookie"]
+    /// Karte mit offener Ausgabe, nur für das Bildschirmfoto dieser Seite.
+    static let openSample = Sample(image: 9, name: "N° 1", set: "Liga 98/99", number: "12", game: "sports", grade: "good", storage: "binder", isOpen: true)
 
-    /// Marktwert der vier Karten mit Verlauf (heute 54 €) vor fünf bis null Monaten.
-    static let monthlyShares: [Double] = [48, 49.5, 49.2, 52, 51.4, 54].map { $0 / 54 }
+    /// Marktwert der drei Karten mit Verlauf (heute 165 €) vor fünf bis null Monaten.
+    static let monthlyShares: [Double] = [148, 151, 150, 158, 157, 165].map { $0 / 165 }
 
     /// Setzt für Bildschirmfotos genau die Beispieldaten ein. Vorhandene Stücke werden ersetzt, damit zwei Fotos
     /// hintereinander nie gemischte Daten zeigen. In der Fassung für den App Store geschieht hier nichts.
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         #if DEBUG
         guard isOn("seedDemo") || isOn("shotEmpty") else { return }
-        seed(isOn("shotEmpty") ? [] : showsFreeUsed ? freeSamples : samples, context: context, badges: badges)
+        seed(isOn("shotEmpty") ? [] : sheet == "edition" ? samples + [openSample] : samples, context: context, badges: badges)
         #endif
     }
-
-    static var freeSamples: [Sample] { freeSampleNames.compactMap { name in samples.first { $0.name == name } } }
 
     /// Ohne Karten bleibt die Sammlung ganz leer, sonst liegt auch die Beispielmünze darin.
     static func seed(_ chosen: [Sample], context: ModelContext, badges: BadgeStore) {
@@ -137,8 +132,8 @@ enum ScreenshotSupport {
         }
         if let analysis = demoCoin {
             let coin = CollectedCoin(analysis: localized(analysis), photo: photo("demo-coin"))
-            coin.createdAt = Date(timeIntervalSinceNow: -5 * 86_400)
-            coin.ownPrice = 9
+            coin.createdAt = Date(timeIntervalSinceNow: -7 * 86_400)
+            coin.ownPrice = 6
             coin.ownPriceAt = coin.createdAt
             context.insert(coin)
         }
@@ -177,11 +172,11 @@ enum ScreenshotSupport {
         card.purchasePrice = sample.paid
         card.storage = sample.storage
         card.isFavorite = isMain
-        card.forTrade = ["Vulcanus", "Ventus Viridis"].contains(sample.name)
+        card.forTrade = ["Lacus Stella", "Ventus Viridis"].contains(sample.name)
         card.identityConfirmed = !sample.isOpen
         if sample.market > 0 {
-            // Die Hauptkarte ist gerade erst dazugekommen; die anderen haben einen Verlauf aus derselben Beispiel-Quelle.
-            let months = isMain ? 1 : monthlyShares.count
+            // Die neueste Karte ist gerade erst dazugekommen; die anderen haben einen Verlauf aus derselben Beispiel-Quelle.
+            let months = index == 0 ? 1 : monthlyShares.count
             for (offset, share) in monthlyShares.suffix(months).enumerated() {
                 let monthsAgo = months - 1 - offset
                 let date = monthsAgo == 0 ? Date(timeIntervalSinceNow: -60)

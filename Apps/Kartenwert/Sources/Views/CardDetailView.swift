@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Eine Karte der Sammlung: groß mit gemessenem Rand, Ausgabe, Preis, Zustand; beim Rollen das eigene Exemplar und Grading.
+/// Eine Karte der Sammlung: groß mit gemessenem Rand, Ausgabe, Preis, änderbarer Zustand; beim Rollen das eigene Exemplar und Grading.
 /// Die Prüfpunkte öffnen die Nahansicht.
 struct CardDetailView: View {
     @Environment(\.modelContext) private var context
@@ -137,8 +137,14 @@ struct CardDetailView: View {
             KWJump(title: T("coin.price.add"), target: "own")
         }
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 8) }
-        KWHairline().padding(.top, 16).padding(.bottom, 10)
-        InspectionScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }
+        KWHairline().padding(.top, 6).padding(.bottom, 12)
+        ConditionRow(condition: analysis.condition, hasMarketPrice: Self.isMarket(card.priceBasis)) { showEdit = true }
+        InspectionScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }.padding(.top, 10)
+    }
+
+    static func isMarket(_ basis: Valuation.PriceBasis) -> Bool {
+        if case .market = basis { return true }
+        return false
     }
 
     /// Alles Weitere folgt beim Rollen.
@@ -164,7 +170,7 @@ struct CardDetailView: View {
                 }
                 .padding(.top, 10)
             }
-            Text([card.gameKind.title, T("detail.added", dateText(card.createdAt))].joined(separator: " · "))
+            Text([card.gameKind.title, T("detail.added", dateText(card.createdAt))].joined(separator: ", "))
                 .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -205,7 +211,7 @@ struct CardDetailView: View {
             }
             KWHairline()
             Toggle(T("detail.forTrade"), isOn: Binding(get: { card.forTrade }, set: { card.forTrade = $0; save() }))
-                .tint(KWStyle.ac)
+                .tint(KWStyle.gain)
         }
         .font(KWStyle.body(17))
     }

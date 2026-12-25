@@ -24,6 +24,16 @@ final class CaptureFaceTests: XCTestCase {
         XCTAssertEqual(outline.width, outline.height)
     }
 
+    /// Ohne Angabe bleiben die vier Striche und die bloße Zahl; beides lässt sich einzeln ändern.
+    func testFocusAndFreeCountAreOptional() {
+        let plain = CaptureFace(outline: .card, freeWord: "gratis")
+        XCTAssertFalse(plain.dimsOutside)
+        XCTAssertNil(plain.freeCount)
+        let own = CaptureFace(outline: .card, freeWord: "gratis", freeCount: { "Noch \($0)" }, dimsOutside: true)
+        XCTAssertTrue(own.dimsOutside)
+        XCTAssertEqual(own.freeCount?(1), "Noch 1")
+    }
+
     func testModesKeepOrderAndAction() {
         var tapped = ""
         let face = CaptureFace(outline: .card, modes: [

@@ -197,15 +197,6 @@ enum Valuation {
         return Array(priced.sorted { ($0.priceBasis.unit ?? 0) > ($1.priceBasis.unit ?? 0) }.prefix(limit))
     }
 
-    /// Reihenfolge im Karussell: das erste Stück in der Mitte, die nächsten abwechselnd rechts und links davon.
-    static func fromMiddle<Item>(_ items: [Item]) -> [Item] {
-        var result: [Item] = []
-        for (index, item) in items.enumerated() {
-            if index % 2 == 1 { result.append(item) } else { result.insert(item, at: 0) }
-        }
-        return result
-    }
-
     /// Wertvolle Karte, die noch ungeschützt im Ordner steckt.
     static func unprotectedValuable(_ cards: [CollectedCard]) -> CollectedCard? {
         topCards(cards.filter { $0.storage == "binder" }, limit: 1).first { ($0.priceBasis.unit ?? 0) >= valuableFrom }

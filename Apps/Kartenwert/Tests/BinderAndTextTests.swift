@@ -50,12 +50,24 @@ final class BinderAndTextTests: XCTestCase {
     }
 
     func testNinePocketsFitOnTheScreen() {
-        // Freie Fläche auf iPhone 16 und SE (ohne Titelleiste, Menüleiste und Umschalter).
-        for size in [CGSize(width: 393, height: 580), CGSize(width: 375, height: 470)] {
-            let pocket = BinderBook.pocketWidth(in: size)
-            XCTAssertLessThanOrEqual(pocket * 3 + 26, size.width - 40 + 0.01)
+        // Freie Fläche auf iPhone 16 und SE (ohne Kopfzeile und Menüleiste).
+        for size in [CGSize(width: 393, height: 649), CGSize(width: 375, height: 533)] {
+            let pocket = BinderBook.pocketWidth(in: size, caption: 20)
+            XCTAssertLessThanOrEqual(pocket * 3 + 2 * BinderBook.columnGap(size.width, pocket: pocket), size.width - 40 + 0.01)
             XCTAssertGreaterThan(pocket, 70)
         }
+        XCTAssertGreaterThan(BinderBook.pocketWidth(in: CGSize(width: 393, height: 649), caption: 20), 88)
+    }
+
+    /// Der Streifen zeigt alle Seiten des Sets und öffnet nur solche mit Karten.
+    func testStripKnowsThePagesOfItsSet() throws {
+        let sheets = BinderPages.sheets([entry("1/180"), entry("112/180"), entry("5/20", set: "Anderes"), entry("LOB-EN005")])
+        let sheet = try XCTUnwrap(sheets.first { $0.page == 13 })
+        let own = BinderBook.pages(of: sheet, in: sheets)
+        XCTAssertEqual(own.keys.sorted(), [1, 13])
+        XCTAssertEqual(BinderBook.filled(own[1]), [true] + Array(repeating: false, count: 8))
+        XCTAssertEqual(BinderBook.filled(nil).count, 9)
+        XCTAssertEqual(BinderBook.firstSheets(sheets).count, 2, "Zwei Sets zur Auswahl")
     }
 
     /// 180 Nummern stecken auf 20 Seiten; Nummer 112 liegt auf Seite 13.
@@ -89,7 +101,7 @@ final class BinderAndTextTests: XCTestCase {
         for code in AppLang.codes {
             let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
             let bundle = try XCTUnwrap(Bundle(path: path))
-            for key in ["start.free", "start.priced", "count.cards", "count.coins", "count.pieces", "history.cards", "value.bought", "pile.title", "bundle.title", "binder.refreshed", "next.refresh.title", "value.foreign", "detail.total"] {
+            for key in ["start.free", "start.priced", "start.unpriced", "start.more", "paywall.trialDays", "count.cards", "count.coins", "count.pieces", "history.cards", "value.bought", "pile.title", "bundle.title", "binder.refreshed", "next.refresh.title", "value.foreign", "detail.total"] {
                 for form in ["one", "few", "other"] {
                     XCTAssertNotEqual(bundle.localizedString(forKey: "\(key).\(form)", value: "FEHLT", table: nil), "FEHLT", "\(code) \(key).\(form)")
                 }
@@ -178,6 +190,7 @@ final class BinderAndTextTests: XCTestCase {
         XCTAssertTrue(text.contains("29,99 €") && text.contains("Januar") && text.contains("2027"), text)
         let month = CardPaywall.Offer(id: "m", isYearly: false, price: "5,99 €", perMonth: nil, trialDays: 7)
         XCTAssertTrue(month.terms(now: now).contains("5,99 € im Monat"), month.terms(now: now))
+        XCTAssertFalse(text.contains("kündbar"), "Kündigen steht einmal, unter dem Knopf")
         // Ohne Gratis-Tage wird sofort abgebucht: kein späteres Datum versprechen.
         let direct = CardPaywall.Offer(id: "y", isYearly: true, price: "29,99 €", perMonth: "2,50 €", trialDays: 0)
         XCTAssertFalse(direct.terms(now: now).contains("2027"))
@@ -194,9 +207,9 @@ final class BinderAndTextTests: XCTestCase {
     func testContrast() {
         let pairs: [(String, Color, Color, Double)] = [
             ("Knopf", KWStyle.onFg, KWStyle.fg, 4.5), ("Akzentknopf", KWStyle.onAc, KWStyle.ac, 4.5),
-            ("gesperrter Knopf", KWStyle.onOff, KWStyle.off, 4.5), ("Link", KWStyle.ac, KWStyle.bg, 4.5),
+            ("gesperrter Knopf", KWStyle.onOff, KWStyle.off, 4.5), ("Messwert", KWStyle.ac, KWStyle.bg, 4.5),
             ("Text", KWStyle.fg, KWStyle.bg, 7), ("Nebentext", KWStyle.mute, KWStyle.bg, 4.5),
-            ("Nebentext auf Fläche", KWStyle.mute, KWStyle.soft, 4.5), ("Akzent auf Auswahl", KWStyle.ac, KWStyle.soft, 4.5),
+            ("Nebentext auf Fläche", KWStyle.mute, KWStyle.soft, 4.5), ("Pille", KWStyle.fg, KWStyle.soft, 4.5),
             ("Löschen", KWStyle.red, KWStyle.bg, 4.5), ("Zuwachs", KWStyle.gain, KWStyle.bg, 4.5)
         ]
         for style in [UIUserInterfaceStyle.light, .dark] {
