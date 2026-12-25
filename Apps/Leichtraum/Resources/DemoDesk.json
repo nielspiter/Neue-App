@@ -75,7 +75,11 @@
    "question": "Steht bald ein Umzug an?",
    "suggestion": "trash",
    "reason": "sie sind leer",
-   "worth_a_look": false
+   "worth_a_look": false,
+   "left": 17.5,
+   "top": 70,
+   "width": 21.5,
+   "height": 22
   },
   {
    "name": "Alte Zeitschriften",
@@ -84,7 +88,11 @@
    "question": "Liest du sie noch einmal?",
    "suggestion": "trash",
    "reason": "sie sind älter als ein Jahr",
-   "worth_a_look": false
+   "worth_a_look": false,
+   "left": 70.5,
+   "top": 53.5,
+   "width": 14,
+   "height": 7.5
   },
   {
    "name": "Kaffeebecher",
@@ -93,7 +101,11 @@
    "question": "Wie viele brauchst du am Tisch?",
    "suggestion": "donate",
    "reason": "es stehen drei auf dem Tisch",
-   "worth_a_look": false
+   "worth_a_look": false,
+   "left": 30.5,
+   "top": 56,
+   "width": 8,
+   "height": 5.5
   },
   {
    "name": "Bücherstapel",
@@ -102,7 +114,11 @@
    "question": "Welche liest du noch einmal?",
    "suggestion": "donate",
    "reason": "sie liegen schon länger",
-   "worth_a_look": false
+   "worth_a_look": false,
+   "left": 17,
+   "top": 50.5,
+   "width": 14.5,
+   "height": 10
   },
   {
    "name": "Lexika",
@@ -111,7 +127,11 @@
    "question": "Wann hast du zuletzt nachgeschlagen?",
    "suggestion": "sell",
    "reason": "sie sind gut erhalten",
-   "worth_a_look": false
+   "worth_a_look": false,
+   "left": 21,
+   "top": 19.5,
+   "width": 23.5,
+   "height": 10
   }
  ],
  "changes": [

@@ -97,7 +97,11 @@ struct SpacesView: View {
                 ForEach(shown) { entry in
                     if entry.id != shown.first?.id { Hairline() }
                     NavigationLink(value: SpacesRoute.item(entry.space, entry.item.id)) {
-                        ItemLine(item: entry.item, spaceName: entry.space.name)
+                        HStack(spacing: 12) {
+                            if !typeSize.isAccessibilitySize { ItemThumb(item: entry.item, in: entry.space, side: 44) }
+                            ItemLine(item: entry.item, spaceName: entry.space.name)
+                        }
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }

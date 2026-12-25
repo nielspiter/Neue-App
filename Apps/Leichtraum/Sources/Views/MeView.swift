@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Ich“: das Warum, Erinnerung, Zeit pro Block, Premium, Zustimmung, Datenschutz und Löschen.
+/// „Ich“: das Warum, Zeit pro Block, Erinnerung, Premium. Zustimmung und Löschen liegen unter „Datenschutz und Hilfe“.
 struct MeView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
@@ -10,7 +10,8 @@ struct MeView: View {
     @Query(sort: \Space.finishedAt, order: .reverse) private var spaces: [Space]
     @AppStorage("leichtraum.reminder") private var reminder = false
     @AppStorage("leichtraum.reminderHour") private var hour = 18
-    @State private var confirmDelete = false
+    @AppStorage(AppRecipe.limitKey) private var storedLimit = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var afterPhoto: UIImage? {
         spaces.first { $0.isFinished && $0.afterPhoto != nil }.flatMap { PhotoStore.image($0.afterPhoto) }
@@ -31,28 +32,19 @@ struct MeView: View {
                     }
                     .padding(.top, 8)
                     .padding(.horizontal, Style.gutter)
-                    rows.padding(.horizontal, Style.gutter).padding(.top, 14)
+                    timeChoice.padding(.horizontal, Style.gutter).padding(.top, 20)
+                    rows.padding(.horizontal, Style.gutter).padding(.top, 12)
                 }
                 .padding(.bottom, 28)
             }
             .leichtPage()
             .toolbar(.hidden, for: .navigationBar)
         }
-        .confirmationDialog(CoreText.current("settings.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(CoreText.current("settings.delete.confirm"), role: .destructive) {
-                deleteAll()
-                core.resetOnboarding()
-            }
-        } message: { Text(CoreText.current("settings.delete.message")) }
     }
 
     private var rows: some View {
         VStack(alignment: .leading, spacing: 0) {
             reminderRow
-            Hairline()
-            LimitMenu { ValueRow(title: T("profile.session"), value: TimeText.limit($0)) }
-            Hairline()
-            Button { OnboardingStore.reset() } label: { ValueRow(title: T("profile.redo")) }.buttonStyle(.plain)
             Hairline()
             if core.purchases.hasAccess {
                 NavigationLink { settings } label: { ValueRow(title: T("me.premium"), value: T("me.premium.active")) }.buttonStyle(.plain)
@@ -63,15 +55,47 @@ struct MeView: View {
                 .buttonStyle(.plain)
             }
             Hairline()
-            NavigationLink { ConsentPage() } label: {
-                ValueRow(title: T("me.consent"), value: T(core.hasAIConsent ? "me.consent.given" : "me.consent.none"))
-            }
-            .buttonStyle(.plain)
+            Button { OnboardingStore.reset() } label: { ValueRow(title: T("profile.redo")) }.buttonStyle(.plain)
             Hairline()
-            NavigationLink { settings } label: { ValueRow(title: T("me.privacy")) }.buttonStyle(.plain)
-            Hairline()
-            Button { confirmDelete = true } label: { ValueRow(title: CoreText.current("settings.delete")) }.buttonStyle(.plain)
+            NavigationLink { settings } label: { ValueRow(title: T("me.privacy"), detail: T("me.privacy.d")) }.buttonStyle(.plain)
         }
+    }
+
+    // MARK: Zeit pro Block
+
+    /// Drei Fächer nebeneinander, das gewählte ist dunkel. Bei sehr großer Schrift eine Zeile mit Auswahl.
+    @ViewBuilder private var timeChoice: some View {
+        if typeSize.isAccessibilitySize {
+            LimitMenu { ValueRow(title: T("profile.session"), value: TimeText.limit($0), symbol: "chevron.down") }
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(T("profile.session")).font(.body.weight(.semibold)).foregroundStyle(Style.ink)
+                    .accessibilityAddTraits(.isHeader)
+                HStack(spacing: 2) {
+                    ForEach(AppRecipe.limits, id: \.self) { minutes in timeShelf(minutes) }
+                }
+            }
+        }
+    }
+
+    private func timeShelf(_ minutes: Int) -> some View {
+        let isOn = minutes == (storedLimit > 0 ? storedLimit : AppRecipe.sessionMinutes)
+        return Button {
+            Haptics.tick()
+            storedLimit = minutes
+        } label: {
+            Text(TimeText.limit(minutes))
+                .font(.body.weight(isOn ? .semibold : .regular))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(isOn ? Style.page : Style.ink)
+                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .background(isOn ? Style.ink : Style.soft)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     // MARK: Erinnerung
@@ -120,7 +144,17 @@ struct MeView: View {
     // MARK: Datenschutz, Hilfe, Abo
 
     private var settings: some View {
-        CoreSettingsView(onDeleteAllData: deleteAll) { EmptyView() }
+        CoreSettingsView(onDeleteAllData: deleteAll) {
+            Section {
+                NavigationLink { ConsentPage() } label: {
+                    HStack {
+                        Text(T("me.consent"))
+                        Spacer(minLength: 8)
+                        Text(T(core.hasAIConsent ? "me.consent.given" : "me.consent.none")).foregroundStyle(Style.mute)
+                    }
+                }
+            }
+        }
             .scrollContentBackground(.hidden)
             .background(Style.soft.ignoresSafeArea())
             .navigationTitle(T("me.privacy"))

@@ -75,7 +75,11 @@
    "question": "Are you moving soon?",
    "suggestion": "trash",
    "reason": "they are empty",
-   "worth_a_look": false
+   "worth_a_look": false,
+   "left": 17.5,
+   "top": 70,
+   "width": 21.5,
+   "height": 22
   },
   {
    "name": "Old magazines",
@@ -84,7 +88,11 @@
    "question": "Will you read them again?",
    "suggestion": "trash",
    "reason": "they are more than a year old",
-   "worth_a_look": false
+   "worth_a_look": false,
+   "left": 70.5,
+   "top": 53.5,
+   "width": 14,
+   "height": 7.5
   },
   {
    "name": "Coffee mugs",
@@ -93,7 +101,11 @@
    "question": "How many do you need at the desk?",
    "suggestion": "donate",
    "reason": "there are three on the desk",
-   "worth_a_look": false
+   "worth_a_look": false,
+   "left": 30.5,
+   "top": 56,
+   "width": 8,
+   "height": 5.5
   },
   {
    "name": "Stack of books",
@@ -102,7 +114,11 @@
    "question": "Which will you read again?",
    "suggestion": "donate",
    "reason": "they have been there a while",
-   "worth_a_look": false
+   "worth_a_look": false,
+   "left": 17,
+   "top": 50.5,
+   "width": 14.5,
+   "height": 10
   },
   {
    "name": "Encyclopaedias",
@@ -111,7 +127,11 @@
    "question": "When did you last look something up?",
    "suggestion": "sell",
    "reason": "they are well kept",
-   "worth_a_look": false
+   "worth_a_look": false,
+   "left": 21,
+   "top": 19.5,
+   "width": 23.5,
+   "height": 10
   }
  ],
  "changes": [

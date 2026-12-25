@@ -27,6 +27,7 @@ light
 10-nachher -shotStage 2 -seedDemo YES -shotScan YES -shotAfter YES
 11-losgelassen -shotStage 2 -seedDemo YES -startTab progress
 12-ich -shotStage 2 -seedDemo YES -startTab profile -leichtraum.reminder YES
+01f-ablauf-gross -shotStage 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g3-block-gross -shotStage 2 -seedDemo YES -shotTimer YES -shotRunning YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g4-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 g5-raeume-gross -shotStage 2 -seedDemo YES -startTab spaces -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

@@ -69,7 +69,51 @@ struct NoPhoto: View {
     }
 }
 
-/// Das Foto als Fortschritt: Geschaffte Zonen verschwinden, was noch zu sehen ist, ist noch zu tun.
+/// Kleiner Ausschnitt mit einem Ding, damit man es wiedererkennt. Ohne Foto das Zeichen des Raums.
+struct ItemThumb: View {
+    @Environment(\.colorScheme) private var scheme
+    let image: UIImage?
+    let box: PhotoBox?
+    let kind: String
+    let side: CGFloat
+
+    var body: some View {
+        Group {
+            if let image {
+                let crop = ThumbCrop(photo: image.size, box: box, side: side)
+                Image(uiImage: image)
+                    .resizable()
+                    .frame(width: crop.size.width, height: crop.size.height)
+                    .offset(x: crop.offset.x, y: crop.offset.y)
+                    .frame(width: side, height: side, alignment: .topLeading)
+                    .clipped()
+                    .photoTone(scheme)
+            } else {
+                Image(systemName: AppRecipe.spaceSymbol(kind)).font(.system(size: 18)).foregroundStyle(Style.mute)
+                    .frame(width: side, height: side)
+                    .background(Style.soft)
+            }
+        }
+        // Das Foto ragt über das Quadrat hinaus und darf keine Tipps der Nachbarzeilen annehmen.
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// Ding aus einem Raum: seine Lage im Vorher-Foto, sonst die seiner Zone.
+    init(item: PlanItem, in space: Space, side: CGFloat = 56) {
+        self.init(image: PhotoStore.image(space.beforePhoto), box: item.box ?? space.zones.first { $0.name == item.zone }?.box,
+                  kind: space.kind, side: side)
+    }
+
+    init(image: UIImage?, box: PhotoBox?, kind: String = "other", side: CGFloat = 56) {
+        self.image = image
+        self.box = box
+        self.kind = kind
+        self.side = side
+    }
+}
+
+/// Das Foto als Fortschritt: Geschaffte Zonen werden zu leeren Fächern, was noch zu sehen ist, ist noch zu tun.
 struct ZonePhoto: View {
     let name: String
     let kind: String
@@ -78,7 +122,7 @@ struct ZonePhoto: View {
     let gone: Set<String>
     /// Zonen, die gerade verblassen, aber noch ihren Platz haben.
     var fading: Set<String> = []
-    /// `true` = geschaffte Zonen lassen eine leere Fläche stehen (Raster), `false` = der Platz schließt sich.
+    /// `true` = leere Fächer behalten ihre Höhe (Raster), `false` = sie werden flach.
     var keepsPlace = false
     var gap: CGFloat = 0
     /// Reihenfolge der Zonen; leer = keine Schilder.
@@ -132,20 +176,21 @@ struct ZonePhoto: View {
                 EmptyView()
             } else if keepsPlace {
                 Color.clear.aspectRatio(aspect, contentMode: .fit).frame(maxWidth: .infinity)
-                    .overlay(alignment: .leading) { if height > 0.1 { label(zone) } }
+                    .overlay { if height > 0.1 { FreeShelf(name: zone, isNarrow: true, inset: labelInset) } else { Style.soft } }
             } else {
-                label(zone).frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
+                shelf(zone)
             }
         } else {
             PhotoSlice(image: image, top: top, height: height)
                 .opacity(fading.contains(zone) ? 0 : 1)
+                .background(Style.soft)
                 .overlay(alignment: .topTrailing) { sign(zone).padding(12) }
                 .transition(.opacity)
         }
     }
 
-    private func label(_ zone: String) -> some View {
-        DoneLabel(text: zone).padding(.leading, labelInset).padding(.trailing, 8)
+    private func shelf(_ zone: String) -> some View {
+        FreeShelf(name: zone, inset: labelInset).frame(height: typeSize.isAccessibilitySize ? 84 : 60)
     }
 
     @ViewBuilder
@@ -165,7 +210,7 @@ struct ZonePhoto: View {
                         let size = CGSize(width: geo.size.width * CGFloat(item.box.width), height: geo.size.height * CGFloat(part.height))
                         ZStack(alignment: .topLeading) {
                             if gone.contains(item.zone) || fading.contains(item.zone) {
-                                Rectangle().fill(Style.page)
+                                Rectangle().fill(Style.soft)
                                 if size.width > 90, size.height > 28 { DoneLabel(text: item.zone).padding(8) }
                             } else {
                                 Color.clear
@@ -188,8 +233,8 @@ struct ZonePhoto: View {
         if keepsPlace {
             PhotoSlice(image: image).opacity(everythingGone ? 0.2 : 1)
         } else {
-            VStack(alignment: .leading, spacing: 0) {
-                if !hidesDone { ForEach(done, id: \.self) { zone in label(zone).frame(minHeight: 30) } }
+            VStack(alignment: .leading, spacing: 2) {
+                if !hidesDone { ForEach(done, id: \.self) { zone in shelf(zone) } }
                 if !everythingGone { PhotoSlice(image: image) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

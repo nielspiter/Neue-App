@@ -72,12 +72,10 @@ struct HomeView: View {
                     }
                     .padding(.horizontal, Style.gutter)
                     .padding(.top, 20)
-                    VStack(spacing: 12) {
-                        limitField(task)
-                        Button(action: onScan) { Label(T("home.camera.short"), systemImage: "camera") }.buttonStyle(.soft)
-                    }
-                    .padding(.horizontal, Style.gutter)
-                    .padding(.top, 24)
+                    Button(action: onScan) { Label(T("home.camera.short"), systemImage: "camera") }
+                        .buttonStyle(.soft)
+                        .padding(.horizontal, Style.gutter)
+                        .padding(.top, 24)
                 }
                 if let ready = readyForAfter {
                     Button { onAfter(ready) } label: { ValueRow(title: T("home.after.row", ready.name), symbol: "camera") }
@@ -90,7 +88,7 @@ struct HomeView: View {
         }
         .leichtPage()
         .bottomArea {
-            if !large { limitField(task) }
+            // Die einzige Zeitangabe der Seite; das Limit selbst wird unter „Ich“ gewählt.
             Button { onStart(space) } label: {
                 Text(large ? T("home.start.short", min(task.timerMinutes, limit)) : startText(min(task.timerMinutes, limit)))
             }
@@ -109,7 +107,7 @@ struct HomeView: View {
     private func picture(_ space: Space) -> some View {
         let isKnown = shownSpace == space.persistentModelID
         return ZonePhoto(name: space.name, kind: space.kind, image: PhotoStore.image(space.beforePhoto), zones: space.zones,
-                         gone: isKnown ? gone : space.goneZones, fading: isKnown ? fading : [])
+                         gone: isKnown ? gone : space.goneZones, fading: isKnown ? fading : [], gap: 2)
     }
 
     private struct Progress: Equatable {
@@ -118,7 +116,7 @@ struct HomeView: View {
         let isCovered: Bool
     }
 
-    /// Neu geschaffte Zonen verblassen erst, dann schließt sich ihr Platz.
+    /// Neu geschaffte Zonen verblassen erst, dann bleibt ein leeres Fach.
     @MainActor private func settle(_ space: Space) async {
         guard !isCovered else {
             if shownSpace == nil { shownSpace = space.persistentModelID; gone = space.goneZones }
@@ -142,39 +140,6 @@ struct HomeView: View {
         withAnimation(.easeInOut(duration: 0.5)) { gone = target }
     }
 
-    /// „Diese Aufgabe: 10 Min.“ links, „Mein Limit: 15 Min.“ rechts zum Ändern.
-    private func limitField(_ task: PlanTask) -> some View {
-        LimitMenu { value in
-            Group {
-                if typeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(T("limit.title")).font(.body)
-                        HStack(spacing: 12) {
-                            Text(TimeText.limit(value)).font(.body.weight(.semibold))
-                            Image(systemName: "chevron.down").font(.headline)
-                        }
-                    }
-                    .padding(18)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    HStack(spacing: 8) {
-                        Text(T("home.this", TimeText.limit(task.timerMinutes))).foregroundStyle(Style.mute)
-                        Spacer(minLength: 4)
-                        Text(T("home.limit", TimeText.limit(value))).fontWeight(.semibold)
-                        Image(systemName: "chevron.down").font(.footnote.weight(.semibold))
-                    }
-                    .font(.subheadline)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 44)
-                }
-            }
-            .foregroundStyle(Style.ink)
-            .background(Style.soft, in: RoundedRectangle(cornerRadius: typeSize.isAccessibilitySize ? 28 : 14, style: .continuous))
-        }
-    }
-
     private var cameraButton: some View { RoundButton(symbol: "camera", label: T("scan.title"), action: onScan) }
 
     // MARK: Leerstände
@@ -184,10 +149,11 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 PageHeader(title: T("after.finished", space.name)) { cameraButton }
-                VStack(alignment: .leading, spacing: 10) {
-                    ForEach(space.zones, id: \.name) { DoneLabel(text: $0.name) }
+                VStack(spacing: 2) {
+                    ForEach(space.zones, id: \.name) { zone in
+                        FreeShelf(name: zone.name).frame(height: typeSize.isAccessibilitySize ? 84 : 60)
+                    }
                 }
-                .padding(.horizontal, Style.gutter)
                 .padding(.top, 16)
                 Text(T("home.after.sub")).font(.body).foregroundStyle(Style.ink)
                     .fixedSize(horizontal: false, vertical: true)

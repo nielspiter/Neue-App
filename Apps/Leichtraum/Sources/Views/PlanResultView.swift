@@ -86,16 +86,19 @@ struct PlanResultView: View {
     private func beforeContent(_ plan: DeclutterPlan) -> some View {
         let tasks = space?.tasks ?? plan.tasks
         let first = tasks.first { !$0.isDone }
+        let large = typeSize.isAccessibilitySize
         let order = Tally.zoneOrder(zones: plan.zones, tasks: tasks)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 PageHeader(title: beginText(plan.zones, first?.zone)) { closeButton }
+                // In größter Schrift kommt die Aufgabe vor dem Foto, sonst stünde sie erst nach dem Rollen da.
+                if large, let first { firstTask(first).padding(.horizontal, Style.gutter).padding(.top, 14) }
                 ZonePhoto(name: plan.space.name, kind: plan.space.kind, image: image, zones: plan.zones,
                           gone: space?.goneZones ?? [], gap: 5, numbers: order)
                     .overlay(alignment: .bottomLeading) { if isDemo { PhotoTag(text: T("example")).padding(12) } }
                     .padding(.top, 14)
                 VStack(alignment: .leading, spacing: 0) {
-                    if let first { firstTask(first) }
+                    if !large, let first { firstTask(first) }
                     summary(plan, tasks)
                     rest(plan, order, tasks)
                     things
@@ -133,12 +136,11 @@ struct PlanResultView: View {
     private func firstTask(_ task: PlanTask) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             SectionTitle(task.title)
-            // Der Grund steht nur dabei, wenn er in die Zeile passt; auf „Heute“ steht er immer.
-            ViewThatFits(in: .horizontal) {
-                Text(TimeText.timed(task)).lineLimit(1)
-                Text(TimeText.range(task))
+            // Die Zeit steht auf dem Knopf, die Spanne je Aufgabe weiter unten im Plan.
+            if !task.why.isEmpty {
+                Text(TimeText.sentence(task.why)).font(.body).foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .font(.body).foregroundStyle(Style.ink)
         }
         .padding(.bottom, 10)
     }

@@ -2,6 +2,7 @@
 "common.close" = "Schließen";
 "next.label" = "Als Nächstes";
 "example" = "Beispiel";
+"shelf.free" = "wieder Platz";
 "minutes.one" = "1 Minute";
 "minutes.many" = "%d Minuten";
 "limit.title" = "Mein Limit";
@@ -41,7 +42,7 @@
 "q.finish" = "Weiter";
 "q.goal.guests" = "Gäste ohne Stress";
 "intro.title" = "So wird es leichter";
-"intro.sub" = "Ein Foto, eine kleine Aufgabe, höchstens %d Minuten am Stück.";
+"intro.example" = "Beispiel: ein voller Kleiderschrank";
 "intro.s1" = "Foto von einer Ecke";
 "intro.s1.d" = "Zimmer, Schrank, Schreibtisch oder Keller. Klein anfangen ist erlaubt.";
 "intro.s2" = "Vier Stapel";
@@ -156,8 +157,6 @@
 "home.after.sub" = "Alle Aufgaben sind erledigt. Ein Foto von derselben Stelle zeigt dir den Unterschied.";
 "home.left.one" = "Nur noch: %@";
 "home.now" = "Jetzt: %@";
-"home.this" = "Diese Aufgabe: %@";
-"home.limit" = "Mein Limit: %@";
 "home.open" = "Raum öffnen";
 "home.open.hint" = "Öffnet den Raum";
 "home.start" = "%d Minuten starten";
@@ -263,6 +262,7 @@
 "me.consent.given" = "erteilt";
 "me.consent.none" = "nicht erteilt";
 "me.privacy" = "Datenschutz und Hilfe";
+"me.privacy.d" = "Zustimmung, Abo, alle Daten löschen";
 "profile.reminder" = "Tägliche Erinnerung";
 "profile.reminder.time" = "Uhrzeit ändern";
 "profile.session" = "Zeit pro Block";

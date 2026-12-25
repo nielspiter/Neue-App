@@ -130,7 +130,8 @@ struct LeichtPaywall: View {
     }
 
     private var header: some View {
-        PageHeader(title: T("paywall.headline"), size: 36) {
+        // In größter Schrift bleibt die Überschrift kleiner, damit Preis und Knopf im ersten Bild stehen.
+        PageHeader(title: T("paywall.headline"), size: 36, tallest: 40) {
             RoundButton(symbol: "xmark", label: T("common.close"), action: onClose).accessibilityIdentifier("paywall.close")
         }
     }

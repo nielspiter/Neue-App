@@ -29,11 +29,13 @@ struct PageTitle: View {
     var size: CGFloat = 42
     /// Platz rechts für einen Knopf.
     var trailing: CGFloat = 0
+    /// So groß wird die Überschrift höchstens.
+    var tallest: CGFloat = 56
     @ScaledMetric(relativeTo: .largeTitle) private var unit: CGFloat = 1
 
     var body: some View {
         let width = UIScreen.main.bounds.width - 2 * Style.gutter - trailing
-        let fitted = TitleFit.size(text, wanted: min(size * unit, 56), width: width)
+        let fitted = TitleFit.size(text, wanted: min(size * unit, tallest), width: width)
         Text(text)
             .font(.system(size: fitted))
             .tracking(-0.03 * fitted)
@@ -147,15 +149,43 @@ struct RoundButton: View {
 struct PageHeader<Trailing: View>: View {
     let title: String
     var size: CGFloat = 42
+    var tallest: CGFloat = 56
     @ViewBuilder let trailing: () -> Trailing
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            PageTitle(text: title, size: size, trailing: 56)
+            PageTitle(text: title, size: size, trailing: 56, tallest: tallest)
             trailing()
         }
         .padding(.horizontal, Style.gutter)
         .padding(.top, 8)
+    }
+}
+
+/// Ein leeres Fach: Haken und Name, rechts „wieder Platz“. Zeigt den Erfolg statt einer Lücke.
+struct FreeShelf: View {
+    let name: String
+    /// Schmale Kachel in „Räume“: nur Haken und Name.
+    var isNarrow = false
+    var inset: CGFloat = Style.gutter
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "checkmark").font(.footnote.weight(.semibold))
+            Text(name).lineLimit(1).minimumScaleFactor(0.7)
+            Spacer(minLength: 0)
+            if !isNarrow, !typeSize.isAccessibilitySize {
+                Text(T("shelf.free")).foregroundStyle(Style.mute).lineLimit(1)
+            }
+        }
+        .font(.subheadline)
+        .foregroundStyle(Style.ink)
+        .padding(.leading, inset)
+        .padding(.trailing, isNarrow ? 8 : Style.gutter)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Style.soft)
+        .accessibilityElement(children: .combine)
     }
 }
 

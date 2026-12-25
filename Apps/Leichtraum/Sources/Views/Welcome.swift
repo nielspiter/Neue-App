@@ -42,6 +42,7 @@ struct WelcomePage: View {
 
 /// Nach den Fragen: so läuft es ab, dazu der Satz, was übertragen wird.
 struct PlanIntroView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let answers: OnboardingAnswers
     let onContinue: () -> Void
 
@@ -51,14 +52,11 @@ struct PlanIntroView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 PageTitle(text: T("intro.title")).padding(.top, 20)
-                Text(T("intro.sub", minutes)).font(.body).foregroundStyle(Style.mute).padding(.top, 8).padding(.bottom, 16)
-                step(1, T("intro.s1"), T("intro.s1.d"))
-                Hairline()
-                step(2, T("intro.s2"), T("intro.s2.d"))
-                Hairline()
-                step(3, T("intro.s3", minutes), T("intro.s3.d"))
-                Hairline()
-                step(4, T("intro.s4"), T("intro.s4.d"))
+                Text(T("intro.example")).font(.body).foregroundStyle(Style.mute).padding(.top, 8).padding(.bottom, 12)
+                step(T("intro.s1"), T("intro.s1.d")) { slice(height: 1) }
+                step(T("intro.s2"), T("intro.s2.d")) { ItemThumb(image: photo, box: Self.bag, side: 72) }
+                step(T("intro.s3", minutes), T("intro.s3.d")) { ItemThumb(image: photo, box: Self.floor, side: 72) }
+                step(T("intro.s4"), T("intro.s4.d")) { doneCloset }
                 Text(T("intro.note")).font(.footnote).foregroundStyle(Style.mute).padding(.vertical, 20)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -68,16 +66,40 @@ struct PlanIntroView: View {
         .bottomArea { Button(T("intro.cta"), action: onContinue).buttonStyle(.yellow) }
     }
 
-    private func step(_ number: Int, _ title: String, _ detail: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 14) {
-            Text("\(number)").font(.body.weight(.semibold)).foregroundStyle(Style.mute).monospacedDigit()
+    // MARK: Der Beispiel-Schrank zeigt jeden Schritt
+
+    private static let bag = PhotoBox(left: 0.25, top: 0.76, width: 0.23, height: 0.18)
+    private static let floor = PhotoBox(left: 0.02, top: 0.76, width: 0.6, height: 0.22)
+
+    private var photo: UIImage? { Demo.image(.wardrobeBefore) }
+
+    @ViewBuilder
+    private func slice(height: Double) -> some View {
+        if let photo { PhotoSlice(image: photo, height: height).frame(width: 72) }
+    }
+
+    /// Derselbe Schrank, der Boden ist schon ein leeres Fach.
+    private var doneCloset: some View {
+        VStack(spacing: 1) {
+            slice(height: 0.757)
+            Image(systemName: "checkmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(Style.ink)
+                .frame(width: 72, height: 21)
+                .background(Style.soft)
+        }
+    }
+
+    private func step<Picture: View>(_ title: String, _ detail: String, @ViewBuilder picture: () -> Picture) -> some View {
+        let shape = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 16))
+        return shape {
+            picture().accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.body.weight(.semibold)).foregroundStyle(Style.ink)
                 Text(detail).font(.subheadline).foregroundStyle(Style.mute)
             }
-            Spacer(minLength: 0)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, 12)
         .accessibilityElement(children: .combine)
     }
 }

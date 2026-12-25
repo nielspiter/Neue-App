@@ -133,6 +133,30 @@ final class LeichtraumTests: XCTestCase {
         }
     }
 
+    /// Das kleine Bild eines Dings füllt sein Quadrat und zeigt die Mitte des Dings.
+    func testThumbFillsItsSquare() {
+        let photo = CGSize(width: 800, height: 977)
+        let boxes: [PhotoBox?] = [nil, PhotoBox(left: 0, top: 0, width: 0.05, height: 0.05), PhotoBox(left: 0.95, top: 0.95, width: 0.05, height: 0.05),
+                                  PhotoBox(left: 0.3, top: 0.4, width: 0.1, height: 0.5)]
+        for box in boxes {
+            let crop = ThumbCrop(photo: photo, box: box, side: 56)
+            XCTAssertLessThanOrEqual(crop.offset.x, 0.01)
+            XCTAssertLessThanOrEqual(crop.offset.y, 0.01)
+            XCTAssertGreaterThanOrEqual(crop.offset.x + crop.size.width, 55.99)
+            XCTAssertGreaterThanOrEqual(crop.offset.y + crop.size.height, 55.99)
+        }
+        let middle = ThumbCrop(photo: photo, box: PhotoBox(left: 0.45, top: 0.45, width: 0.1, height: 0.1), side: 56)
+        XCTAssertEqual(middle.offset.x + middle.size.width / 2, 28, accuracy: 0.01)
+        XCTAssertEqual(middle.offset.y + middle.size.height / 2, 28, accuracy: 0.01)
+    }
+
+    /// Die Beispieldinge haben alle eine Lage, sonst zeigte „Losgelassen“ nur den ganzen Raum.
+    func testDemoItemsHaveAPlace() throws {
+        for name in ["DemoPlan", "DemoDesk", "DemoPlan-en", "DemoDesk-en"] {
+            XCTAssertTrue(try load(name).items.allSatisfy { $0.box != nil }, name)
+        }
+    }
+
     // MARK: Texte
 
     func testLongWordsShrinkInsteadOfBreaking() {

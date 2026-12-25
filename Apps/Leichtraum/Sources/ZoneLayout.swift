@@ -120,3 +120,23 @@ struct FocusCrop: Equatable {
                width: CGFloat(box.width) * size.width, height: CGFloat(box.height) * size.height)
     }
 }
+
+/// Quadratischer Ausschnitt um ein Ding, für kleine Bilder in Listen.
+struct ThumbCrop: Equatable {
+    /// Größe, in der das ganze Foto gezeichnet wird, und seine Verschiebung im Quadrat.
+    let size: CGSize
+    let offset: CGPoint
+
+    init(photo: CGSize, box: PhotoBox?, side: CGFloat) {
+        let ratio = photo.width > 0 && photo.height > 0 ? photo.height / photo.width : 1
+        let area = box ?? PhotoBox(left: 0, top: 0, width: 1, height: 1)
+        let width = CGFloat(area.width), height = CGFloat(area.height) * ratio
+        // Alles in Fotobreiten. Sehr kleine Dinge bekommen Umgebung, sonst wird das Bild unscharf.
+        let edge = min(max(1.2 * (width * height).squareRoot(), 0.16), min(1, ratio))
+        let left = min(max(0, CGFloat(area.left) + width / 2 - edge / 2), 1 - edge)
+        let top = min(max(0, CGFloat(area.top) * ratio + height / 2 - edge / 2), ratio - edge)
+        let scale = side / edge
+        size = CGSize(width: scale, height: scale * ratio)
+        offset = CGPoint(x: -left * scale, y: -top * scale)
+    }
+}

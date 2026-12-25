@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Losgelassen“: die Dinge beim Namen, darunter Verlauf und Abzeichen.
+/// „Losgelassen“: die Dinge mit Bild und Namen, je Ziel ein Fach, darunter Verlauf und Abzeichen.
 struct GoneView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Space.createdAt, order: .reverse) private var spaces: [Space]
@@ -13,14 +13,19 @@ struct GoneView: View {
 
     private struct Gone: Identifiable {
         let id: String
-        let name: String
-        let word: String
+        let decision: Decision
+        let item: PlanItem
+        let space: Space
     }
+
+    /// Reihenfolge der Ziele auf der Seite.
+    private static let targets: [Decision] = [.donate, .trash, .sell]
 
     private var gone: [Gone] {
         spaces.flatMap { space in
             space.items.filter(\.isGone).map { item in
-                Gone(id: "\(space.persistentModelID.hashValue)|\(item.id)", name: item.name, word: item.decision?.gone ?? "")
+                Gone(id: "\(space.persistentModelID.hashValue)|\(item.id)", decision: item.decision ?? .trash,
+                     item: item, space: space)
             }
         }
     }
@@ -43,14 +48,10 @@ struct GoneView: View {
                             .padding(.horizontal, Style.gutter)
                             .padding(.top, 14)
                     }
-                    VStack(alignment: .leading, spacing: 0) {
-                        ForEach(things) { thing in
-                            if thing.id != things.first?.id { Hairline() }
-                            GoneRow(name: thing.name, word: thing.word)
-                        }
+                    ForEach(Self.targets) { target in
+                        group(target, things.filter { $0.decision == target })
                     }
                     .padding(.horizontal, Style.gutter)
-                    .padding(.top, 16)
                     VStack(alignment: .leading, spacing: 0) {
                         if !sessions.isEmpty {
                             NavigationLink { HistoryPage() } label: { ValueRow(title: T("progress.history")) }.buttonStyle(.plain)
@@ -73,6 +74,18 @@ struct GoneView: View {
         }
     }
 
+    /// Ein Ziel („Gespendet“) mit seinen Dingen; leere Ziele fehlen.
+    @ViewBuilder
+    private func group(_ target: Decision, _ things: [Gone]) -> some View {
+        if !things.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionTitle(target.gone.prefix(1).uppercased() + target.gone.dropFirst())
+                ForEach(things) { thing in GoneRow(item: thing.item, space: thing.space) }
+            }
+            .padding(.top, 24)
+        }
+    }
+
     @ViewBuilder
     private func header(hasThings: Bool) -> some View {
         if hasThings {
@@ -87,22 +100,20 @@ struct GoneView: View {
     }
 }
 
-/// Name groß, rechts wohin es ging; bei sehr großer Schrift untereinander.
+/// Bild des Dings und sein Name; bei sehr großer Schrift nur der Name.
 private struct GoneRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .title) private var size: CGFloat = 26
-    let name: String
-    let word: String
+    let item: PlanItem
+    let space: Space
 
     var body: some View {
-        let shape = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
-        shape {
-            Text(name).font(.system(size: min(size, 44))).tracking(-0.5).foregroundStyle(Style.ink)
+        HStack(spacing: 14) {
+            if !typeSize.isAccessibilitySize { ItemThumb(item: item, in: space) }
+            Text(item.name).font(.system(size: min(size, 44))).tracking(-0.5).foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(word).font(.subheadline).foregroundStyle(Style.mute)
         }
-        .padding(.vertical, 9)
         .accessibilityElement(children: .combine)
     }
 }
