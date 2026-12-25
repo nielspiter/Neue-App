@@ -301,10 +301,11 @@ struct FacilityPin: View {
 
     /// Name, darunter höchstens eine Zeile: „Passt ab 16 Uhr“ oder „Braucht N/NO“. Beim gewählten Sitz steht alles Weitere im Blatt.
     static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, large: Bool) -> [Line] {
-        guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 17 : 11.5)] }
+        // Bei sehr großer Schrift nur die Namen der Sitze: Farbe und Zeichen sagen, ob der Wind passt, der Rest steht nach dem Antippen.
+        guard f.kind.isSeat else { return large ? [] : [Line(text: f.name, size: 11.5)] }
         var result = [Line(text: f.name, size: large ? 20 : isChosen ? 17 : 14)]
-        if !isChosen, let note = SeatText.mapNote(outlook, good: f.goodWinds, wind: wind) {
-            result.append(Line(text: note, size: large ? 17 : 13, isNote: true))
+        if !isChosen, !large, let note = SeatText.mapNote(outlook, good: f.goodWinds, wind: wind) {
+            result.append(Line(text: note, size: 13, isNote: true))
         }
         return result
     }
@@ -516,7 +517,9 @@ enum NameLayout {
             }
             let options = tries.map(inside)
             // Etwas Luft ringsum, damit kein fremder Punkt am Namen klebt.
-            let open = options.filter { offset in !taken.contains { $0.intersects(box(offset).insetBy(dx: -5, dy: -2)) } }
+            let clear = options.filter { offset in !taken.contains { $0.intersects(box(offset).insetBy(dx: -5, dy: -2)) } }
+            // Zuerst die Plätze, die oben und unten ganz im Freien liegen.
+            let open = clear.filter { box($0).minY >= bounds.minY && box($0).maxY <= bounds.maxY } + clear
             let free = open.first { offset in !borders.contains { crosses($0, box(offset).insetBy(dx: -4, dy: -3)) } } ?? open.first
             guard let spot = free else { continue }
             result[item.id] = spot

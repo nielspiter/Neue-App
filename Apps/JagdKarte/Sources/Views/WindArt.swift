@@ -183,6 +183,11 @@ struct RevierFit {
     }
 }
 
+/// Ton über der Apple-Karte im Dunkeln: gedämpftes Waldgrün statt Petrol, auf der laufenden Karte wie auf jedem Kartenbild.
+enum MapTone {
+    static let night = Color(red: 0.10, green: 0.125, blue: 0.105).opacity(0.56)
+}
+
 /// Kartenbilder von Apple für die Ausschnitte des Reviers, einmal geholt und gemerkt.
 @MainActor
 final class MapImages {
@@ -231,7 +236,13 @@ final class MapImages {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 3
         format.opaque = true
-        let picture = UIGraphicsImageRenderer(size: size, format: format).image { _ in shot.image.draw(in: target) }
+        let picture = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            shot.image.draw(in: target)
+            guard dark, kind == .standard else { return }
+            UIColor(MapTone.night).setFill()
+            context.cgContext.setBlendMode(.normal)
+            context.cgContext.fill(CGRect(origin: .zero, size: size))
+        }
         if cache.count > 40 { cache.removeAll() }
         cache[key] = picture
         return picture
@@ -720,7 +731,7 @@ struct LightBand: View {
             func dot(_ x: CGFloat, _ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: x - r, y: mid - r, width: 2 * r, height: 2 * r)) }
             let x = scale.x(chosen?.date ?? scale.start)
             // Neben dem Griff kein halber Punkt.
-            for s in timeline.slots where abs(scale.x(s.date) - x) >= 19 { ctx.fill(dot(scale.x(s.date), 3), with: .color(AppRecipe.onYellow)) }
+            for s in timeline.slots where abs(scale.x(s.date) - x) >= 19 { ctx.fill(dot(scale.x(s.date), s.id == timeline.turn?.id ? 5 : 3), with: .color(AppRecipe.onYellow)) }
             ctx.fill(dot(x, 14.5), with: .color(AppRecipe.page))
             ctx.fill(dot(x, 11.5), with: .color(AppRecipe.ink))
         }
@@ -729,9 +740,9 @@ struct LightBand: View {
     private func captions(_ scale: LightScale, _ end: Date) -> some View {
         var texts: [Caption] = captioned.map { Caption(id: $0.date, top: Self.title($0), bottom: SeatText.wind($0.direction, $0.strength)) }
         texts.append(Caption(id: end, top: end.clock, bottom: T("light.dark")))
-        // Vorrang: gewählte Stunde, Lichtende, jetzt, dann die übrigen.
-        let first: [Date] = [chosen?.date, end].compactMap { $0 }
-        let important: [Caption] = first.compactMap { id in texts.first(where: { $0.id == id }) }
+        // Vorrang: gewählte Stunde, dann die Stunde, in der der Wind dreht (davon hängt die Wahl ab), Lichtende, jetzt, die übrigen.
+        let first: [Date] = [chosen?.date, timeline.turn?.date, end].compactMap { $0 }
+        let important: [Caption] = Set(first).sorted { first.firstIndex(of: $0)! < first.firstIndex(of: $1)! }.compactMap { id in texts.first(where: { $0.id == id }) }
         let order: [Caption] = important + texts.filter { !first.contains($0.id) }
         let wanted = order.map { (id: $0.id, x: scale.x($0.id), width: Self.width($0.top, $0.bottom)) }
         let places = LightScale.labels(wanted, in: scale.width)
@@ -757,11 +768,11 @@ struct LightBand: View {
         let bottom: String
     }
 
-    /// Jetzt, die gewählte Stunde und die Stunden in gleichem Abstand.
+    /// Jetzt, die Stunden in gleichem Abstand, die gewählte und die, in der der Wind dreht.
     private var captioned: [WindSlot] {
-        let picks = timeline.picks
-        guard let chosen, !picks.contains(chosen) else { return picks }
-        return picks + [chosen]
+        var picks = timeline.picks
+        for extra in [chosen, timeline.turn].compactMap({ $0 }) where !picks.contains(extra) { picks.append(extra) }
+        return picks
     }
 
     /// Breite einer Beschriftung; Ziffern sind gleich breit.

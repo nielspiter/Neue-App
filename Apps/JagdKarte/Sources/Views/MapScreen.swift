@@ -232,6 +232,8 @@ struct MapScreen: View {
             let reach = plumeReach(proxy)
             Map(position: $position, scope: scope) {
                 UserAnnotation()
+                // Dunkel ist Apples Wald sattes Petrol: Ein ruhiger Ton darüber holt ihn zum Waldgrün zurück, Wege bleiben sichtbar.
+                if scheme == .dark, let shade { MapPolygon(shade).foregroundStyle(MapTone.night) }
                 if let veil { MapPolygon(veil).foregroundStyle(AppRecipe.page.opacity(scheme == .dark ? 0.42 : 0.58)) }
                 ForEach(reviere) { r in
                     if r.boundary.count >= 3 {
@@ -276,7 +278,7 @@ struct MapScreen: View {
             .mapControls { MapScaleView() }
             // Karten-Zeichen und „Rechtliche Informationen“ von Apple stehen dadurch frei über der unteren Karte.
             // Beim Zeichnen und Verschieben oben und unten gleich viel: Nur dann ist die gemeldete Kartenmitte genau die Bildmitte mit dem Fadenkreuz.
-            .safeAreaPadding(EdgeInsets(top: isAiming ? 266 : headBottom + 10, leading: 16, bottom: isAiming ? 266 : mapBottom, trailing: 16))
+            .safeAreaPadding(EdgeInsets(top: isAiming ? 266 : headBottom + (big ? 34 : 10), leading: 16, bottom: isAiming ? 266 : mapBottom + (big ? 34 : 0), trailing: 16))
             .onMapCameraChange(frequency: .continuous) { ctx in
                 let c = Coord(ctx.camera.centerCoordinate)
                 mapCenter = c
@@ -338,9 +340,20 @@ struct MapScreen: View {
             let corners = points.map(\.clCoordinate)
             return MKPolygon(coordinates: corners, count: corners.count)
         }
-        // Gut 200 km in jede Richtung: Weiter hinaus zoomt niemand, der ein Revier ansieht.
-        let outer = [(2.0, -3.0), (2.0, 3.0), (-2.0, 3.0), (-2.0, -3.0)].map { CLLocationCoordinate2D(latitude: first.lat + $0.0, longitude: first.lon + $0.1) }
+        let outer = Self.surroundings(first)
         return MKPolygon(coordinates: outer, count: outer.count, interiorPolygons: holes)
+    }
+
+    /// Dieselbe Fläche ohne Aussparung, für den Nachtton der Karte.
+    private var shade: MKPolygon? {
+        guard kind == .standard, !isAiming, let first = reviere.first(where: { $0.boundary.count >= 3 })?.boundary.first else { return nil }
+        let outer = Self.surroundings(first)
+        return MKPolygon(coordinates: outer, count: outer.count)
+    }
+
+    /// Gut 200 km in jede Richtung: Weiter hinaus zoomt niemand, der ein Revier ansieht.
+    private static func surroundings(_ c: Coord) -> [CLLocationCoordinate2D] {
+        [(2.0, -3.0), (2.0, 3.0), (-2.0, 3.0), (-2.0, -3.0)].map { CLLocationCoordinate2D(latitude: c.lat + $0.0, longitude: c.lon + $0.1) }
     }
 
     private func scentColor(_ f: Facility, _ w: WindDir?) -> Color {
@@ -383,7 +396,10 @@ struct MapScreen: View {
         let borders = reviere.map(\.boundary).filter { $0.count >= 3 }.map { points in
             points.compactMap { proxy.convert($0.clCoordinate, to: .named(Self.space)) }
         }
-        return NameLayout.spots(items, short: short, in: CGRect(origin: .zero, size: mapSize).insetBy(dx: 8, dy: 0), avoiding: borders)
+        // Nur wo die Karte frei liegt: nicht unter dem Kopf mit seinem Verlauf und nicht unter dem Blatt.
+        let top = headBottom + (big ? 40 : 0)
+        let open = CGRect(x: 8, y: top, width: mapSize.width - 16, height: max(mapSize.height - top - mapBottom - (big ? 84 : 0), 1))
+        return NameLayout.spots(items, short: short, in: open, avoiding: borders)
     }
 
     // MARK: Kopf
@@ -639,7 +655,8 @@ struct MapScreen: View {
         .frame(maxWidth: .infinity)
         .overlay(alignment: .bottom) {
             // Dieselbe Grundlinie wie Apples Zeichen links.
-            if !isAiming { credits.padding(.horizontal, 16).padding(.bottom, mapBottom + 8) }
+            // Bei sehr großer Schrift steht Apples Angabe höher, die Quelle des Winds darunter statt mitten darin.
+            if !isAiming { credits.padding(.horizontal, 16).padding(.bottom, mapBottom + (big ? -18 : 8)) }
         }
         .ignoresSafeArea(edges: .bottom)
     }

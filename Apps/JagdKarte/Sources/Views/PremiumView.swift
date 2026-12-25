@@ -526,7 +526,7 @@ private struct TrialLine: View {
     var body: some View {
         VStack(spacing: 7) {
             Canvas { ctx, size in
-                let y = size.height / 2, from: CGFloat = 5, whole = size.width - 10
+                let y = size.height / 2, from: CGFloat = 6, whole = size.width - 12
                 ctx.stroke(Path { $0.move(to: CGPoint(x: from, y: y)); $0.addLine(to: CGPoint(x: from + whole, y: y)) }, with: .color(AppRecipe.ink), lineWidth: 2)
                 for p in points {
                     let isLast = p.share == 1, r: CGFloat = isLast ? 5 : 4

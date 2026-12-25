@@ -94,6 +94,8 @@ private struct FormPage<Title: View, Content: View>: View {
                             .padding(.horizontal, 20)
                             .padding(.top, 10)
                             .jkSheet()
+                            // Schatten nur oben über der Karte: Unten geht das Blatt ohne Kante in die Seite über.
+                            .mask(Rectangle().padding(.top, -40).padding(.horizontal, -40))
                             .padding(.top, -PlaceCard.overlap)
                     } else {
                         head.padding(.horizontal, 20)
@@ -380,10 +382,12 @@ private struct PlaceCard: View {
     private var moveButton: some View {
         Button { Haptics.tap(); onMove() } label: {
             Text(T(coord == nil ? "place.pick" : "form.place.move")).jk(15, .semibold).foregroundStyle(AppRecipe.ink)
-                .lineLimit(1).minimumScaleFactor(0.7)
+                .lineLimit(big ? 2 : 1).minimumScaleFactor(0.7)
+                .multilineTextAlignment(.leading)
                 .padding(.horizontal, 16)
+                .padding(.vertical, big ? 6 : 0)
                 .frame(minHeight: 44)
-                .jkFloat(Capsule())
+                .jkFloat(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -617,8 +621,8 @@ struct HarvestForm: View {
             }
             if weightInvalid { Text(T("form.weight.invalid")).jk(13).foregroundStyle(AppRecipe.bad) }
         }
-        .padding(.top, 32)
-        .padding(.bottom, 22)
+        .padding(.top, 24)
+        .padding(.bottom, 12)
     }
 
     /// Foto und Notiz: zwei Textknöpfe, mit Inhalt zeigen sie ihn.
