@@ -36,13 +36,15 @@ enum UITestSupport {
         guard isOn, !UserDefaults.standard.bool(forKey: "uiTestSeeded") else { return }
         let day: TimeInterval = 86_400
         let base = Date.now.addingTimeInterval(-40 * day)
+        // Jeder Lauf malt eigene Motive: Reste eines abgebrochenen Laufs wären sonst exakte Kopien und fielen aus der neuen Serie.
+        let run = Int(Date.now.timeIntervalSince1970) * 10
         // Zwei Serien zu je drei Bildern (das mittlere ist das schärfste), eine exakte Kopie, ein Video.
         for (n, start) in [base, base.addingTimeInterval(-5 * day)].enumerated() {
             for i in 0..<3 {
-                await add(picture(seed: n + 1, shift: CGFloat(i) * 4, blurred: i != 1), at: start.addingTimeInterval(Double(i)))
+                await add(picture(seed: run + n + 1, shift: CGFloat(i) * 4, blurred: i != 1), at: start.addingTimeInterval(Double(i)))
             }
         }
-        let copy = picture(seed: 9, shift: 0, blurred: false)
+        let copy = picture(seed: run + 9, shift: 0, blurred: false)
         await add(copy, at: base.addingTimeInterval(-10 * day))
         await add(copy, at: base.addingTimeInterval(-9 * day))
         if let movie = await video() {
@@ -72,7 +74,7 @@ enum UITestSupport {
             return CGFloat((state >> 33) % 10_000) / 10_000 * max
         }
         let sharp = UIGraphicsImageRenderer(size: size, format: format).image { context in
-            UIColor(hue: CGFloat(seed) * 0.23, saturation: 0.35, brightness: 0.9, alpha: 1).setFill()
+            UIColor(hue: (CGFloat(seed % 100) * 0.23).truncatingRemainder(dividingBy: 1), saturation: 0.35, brightness: 0.9, alpha: 1).setFill()
             context.fill(CGRect(origin: .zero, size: size))
             for _ in 0..<60 {
                 UIColor(hue: next(1), saturation: 0.7, brightness: 0.3 + next(0.6), alpha: 1).setFill()
