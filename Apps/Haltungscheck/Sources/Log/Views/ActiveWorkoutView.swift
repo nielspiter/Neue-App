@@ -2,12 +2,12 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Laufendes Training: oben groß die aktuelle Übung mit dem Bewegungsbogen (zugleich Pausen-Uhr), zwei großen Zahlen und
-/// einem Knopf „Satz erledigt“; darunter die übrigen Übungen als einfache Zeilen. Trainingszeit und Volumen stehen klein
-/// unter dem Namen. Die Satz-Tabelle (jeden Satz einzeln bearbeiten) bleibt aufklappbar.
+/// Laufendes Training: oben die Übung, ihre Sätze und die Stange mit dem Gewicht (in der Pause zugleich die Uhr). Unten,
+/// im Daumenbereich, fest Gewicht, Wiederholungen und „Satz erledigt“: Ein Satz ist mit einem Daumen eingetragen. Die
+/// übrigen Übungen und die Satz-Tabelle stehen darunter im Scrollbereich.
 struct ActiveWorkoutView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(WorkoutSession.self) private var session
     @Environment(TechniqueLauncher.self) private var launcher
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
@@ -115,8 +115,9 @@ struct ActiveWorkoutView: View {
             } message: {
                 Text((session.current?.openFilledCount ?? 0) > 0 ? T("workout.short.msg.open") : T("workout.short.msg"))
             }
-            .confirmationDialog(T("workout.discard.q"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+            .confirmationDialog(T("workout.discard.q", session.current?.title ?? ""), isPresented: $confirmDiscard, titleVisibility: .visible) {
                 Button(T("workout.discard"), role: .destructive) { session.discard() }
+                Button(T("common.cancel"), role: .cancel) {}
             } message: {
                 Text(T("workout.discard.msg"))
             }
@@ -152,20 +153,117 @@ struct ActiveWorkoutView: View {
             if let current = session.current {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        entryList(current)
-                        addExerciseRow
+                        if current.entries.isEmpty {
+                            emptyWorkout
+                        } else {
+                            entryList(current)
+                            addExerciseRow
+                        }
                         Button(T("workout.discard"), role: .destructive) { confirmDiscard = true }
+                            .font(Brand.font(.body))
                             .frame(maxWidth: .infinity)
                             .frame(minHeight: 48)
-                            .padding(.top, 16)
+                            .padding(.top, 24)
                     }
                     .padding(.horizontal, 20)
                     .padding(.bottom, 24)
                 }
                 .scrollDismissesKeyboard(.interactively)
+                .safeAreaInset(edge: .bottom, spacing: 0) { bottomPanel(current) }
             } else {
                 Color.clear
             }
+        }
+    }
+
+    /// Leeres Training: die leere Stange und ein Satz, was als Nächstes kommt.
+    private var emptyWorkout: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            LoadBar(plates: [], bend: 0, style: .large, colors: .app)
+                .frame(height: 150)
+            Text(T("workout.empty.title"))
+                .font(Brand.heading(.title))
+                .foregroundStyle(Brand.ink)
+            Text(T("workout.empty.msg"))
+                .font(Brand.font(.body))
+                .foregroundStyle(.secondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 24)
+    }
+
+    // MARK: Daumenbereich
+
+    /// Fest am unteren Rand: Gewicht, Wiederholungen, „Satz erledigt“. Bei sehr großer Schrift bleibt nur der Knopf fest,
+    /// die Zahlen stehen dann im Scrollbereich. Ist alles erledigt, steht hier „Beenden“.
+    @ViewBuilder
+    private func bottomPanel(_ current: ActiveWorkout) -> some View {
+        if let entry = current.entries.first(where: { $0.id == focusEntryID(current) }),
+           let step = currentStep(entry, start: current.start) {
+            VStack(spacing: 14) {
+                if !typeSize.isAccessibilitySize {
+                    controls(entry, step: step)
+                }
+                SetDoneButton(ready: step.ready, measure: step.lift.measure) { complete($0, in: entry.id) }
+            }
+            .thumbPanel()
+        } else if current.entries.isEmpty {
+            Button(T("workout.add")) { picking = true }
+                .buttonStyle(AccentButtonStyle(fullWidth: true))
+                .thumbPanel()
+        } else if current.doneSetCount > 0, current.entries.allSatisfy({ entry in entry.sets.allSatisfy(\.done) }) {
+            Button(T("workout.finish")) { finishTapped() }
+                .buttonStyle(AccentButtonStyle(fullWidth: true))
+                .thumbPanel()
+        }
+    }
+
+    /// Alles, was die Anzeige des aktuellen Satzes braucht, einmal gerechnet.
+    private struct CurrentStep {
+        let lift: Lift
+        let index: Int
+        let set: LoggedSet
+        let ready: LoggedSet
+        let before: LoggedSet?
+        let advice: LogMath.Advice?
+        /// Vorschlag, solange er noch nicht übernommen ist.
+        let offer: AdviceOffer?
+        let easy: Bool
+    }
+
+    private func currentStep(_ entry: LoggedExercise, start: Date) -> CurrentStep? {
+        guard let index = entry.sets.firstIndex(where: { !$0.done }) else { return nil }
+        let lift = LiftLibrary.lift(entry.liftID, custom: custom)
+        let previous = LogMath.previousSets(liftID: entry.liftID, before: start, in: workouts)
+        let before = LogMath.previousSet(at: index, in: entry.sets, previous: previous, fallbackToLast: true)
+        let set = entry.sets[index]
+        var advice: LogMath.Advice?
+        if set.kind.isWorking { advice = LogMath.advice(lift: lift, previous: previous, target: entry.targetReps) }
+        var offer: AdviceOffer?
+        if let advice { offer = AdviceOffer(advice, measure: lift.measure, previous: previous) }
+        if let found = offer, found.isApplied(to: set) { offer = nil }
+        return CurrentStep(lift: lift, index: index, set: set,
+                           ready: FocusSetValues.filled(set, previous: before, lift: lift, target: entry.targetReps),
+                           before: before, advice: advice, offer: offer, easy: rpeOn && LogMath.allSetsEasy(previous))
+    }
+
+    private func controls(_ entry: LoggedExercise, step: CurrentStep) -> some View {
+        SetControls(set: step.set, ready: step.ready, lift: step.lift, target: entry.targetReps, offer: step.offer,
+                    onApply: { session.applyAdvice(kg: $0.kg, reps: $0.reps, to: entry.id) },
+                    onChange: { session.update($0, in: entry.id) })
+            .id(step.set.id)
+    }
+
+    /// Nur eine Frage: bei sehr kurzem Training die Kurz-Frage (sie zählt eingetragene Sätze mit),
+    /// sonst die Frage nach Sätzen ohne Haken.
+    private func finishTapped() {
+        hideKeyboard()
+        if session.current?.isVeryShort() == true {
+            confirmShort = true
+        } else if (session.current?.openFilledCount ?? 0) > 0 {
+            confirmOpenSets = true
+        } else {
+            finishing = true
         }
     }
 
@@ -188,18 +286,7 @@ struct ActiveWorkoutView: View {
             .accessibilityHint(T("workout.rename"))
         }
         ToolbarItem(placement: .confirmationAction) {
-            Button(T("workout.finish")) {
-                hideKeyboard()
-                // Nur eine Frage: bei sehr kurzem Training die Kurz-Frage (sie zählt eingetragene Sätze mit),
-                // sonst wie bisher die Frage nach Sätzen ohne Haken.
-                if session.current?.isVeryShort() == true {
-                    confirmShort = true
-                } else if (session.current?.openFilledCount ?? 0) > 0 {
-                    confirmOpenSets = true
-                } else {
-                    finishing = true
-                }
-            }
+            Button(T("workout.finish")) { finishTapped() }
             .fontWeight(.semibold)
             .tint(Brand.ink)
             .disabled((session.current?.doneSetCount ?? 0) == 0 && (session.current?.openFilledCount ?? 0) == 0)
@@ -247,8 +334,10 @@ struct ActiveWorkoutView: View {
                     .padding(.bottom, 20)
             } else if session.restEnd != nil {
                 // Letzter Satz des Trainings: Die Pause läuft noch, eine offene Übung gibt es nicht mehr.
-                MotionArcBoard(done: current.entries.last?.doneSets ?? [], current: nil, target: nil, title: "", detail: "")
-                RestActions()
+                RestClock().padding(.top, 8)
+                let last = current.entries.last(where: { !$0.doneSets.isEmpty })
+                SetStage(set: last?.doneSets.last, previousKg: nil,
+                         equipment: last.map { LiftLibrary.lift($0.liftID, custom: custom).equipment } ?? .barbell, target: nil)
                 restHint
             }
             // Alle Übungen fertig (keine offene Übung): RPE-Auswahl für den letzten Satz trotzdem anbieten.
@@ -367,19 +456,16 @@ struct ActiveWorkoutView: View {
         return text
     }
 
-    /// Aktuelle Übung: Name, Bogen, zwei große Zahlen, Knopf. Kein Rahmen, keine Zwischenüberschriften.
+    /// Aktuelle Übung: Name, Sätze, eine Zeile (oder die Pausen-Uhr) und die Stange. Eingetragen wird unten im Daumenbereich.
     private func focusBlock(_ entry: LoggedExercise, start: Date) -> some View {
         let lift = LiftLibrary.lift(entry.liftID, custom: custom)
-        let previous = LogMath.previousSets(liftID: entry.liftID, before: start, in: workouts)
-        let advice = LogMath.advice(lift: lift, previous: previous, target: entry.targetReps)
-        let currentIndex = entry.sets.firstIndex { !$0.done }
-        let before = currentIndex.flatMap { LogMath.previousSet(at: $0, in: entry.sets, previous: previous, fallbackToLast: true) }
+        let step = currentStep(entry, start: start)
         let showsTable = tables.contains(entry.id)
-        return VStack(alignment: .leading, spacing: 16) {
+        return VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 focusTitle(entry, lift: lift)
                 if isInSuperset(entry) {
-                    Label(T("superset.chip"), systemImage: "link")
+                    Text(T("superset.chip"))
                         .font(Brand.font(.subheadline))
                         .foregroundStyle(.secondary)
                 }
@@ -387,32 +473,29 @@ struct ActiveWorkoutView: View {
                     Text(entry.note).font(Brand.font(.footnote)).foregroundStyle(.secondary)
                 }
             }
-            VStack(spacing: 0) {
-                MotionArcBoard(done: entry.doneSets,
-                               current: currentIndex.map { FocusSetValues.filled(entry.sets[$0], previous: before, lift: lift, target: entry.targetReps) },
-                               target: entry.targetReps ?? entry.sets.compactMap(\.reps).max(),
-                               title: chipText(entry, currentIndex: currentIndex),
-                               detail: before.map { T("focus.last") + " " + SetText.short($0, measure: lift.measure) } ?? "")
-                if session.restEnd != nil {
-                    RestActions()
-                    restHint
-                }
+            if !entry.sets.isEmpty {
+                SetTrack(sets: entry.sets, currentIndex: step?.index, measure: lift.measure,
+                         summary: chipText(entry, currentIndex: step?.index))
             }
-            if let index = currentIndex {
-                FocusSetPanel(set: entry.sets[index], previous: before, lift: lift, target: entry.targetReps,
-                              onChange: { session.update($0, in: entry.id) },
-                              onDone: { complete($0, in: entry.id) }) {
-                    if let advice, entry.sets[index].kind.isWorking {
-                        AdviceLine(advice: advice, measure: lift.measure, previous: previous, current: entry.sets[index],
-                                   easy: rpeOn && LogMath.allSetsEasy(previous)) { kg, reps in
-                            session.applyAdvice(kg: kg, reps: reps, to: entry.id)
-                        }
-                    }
-                }
-                .id(entry.sets[index].id)
-            } else if entry.sets.isEmpty {
+            if session.restEnd != nil {
+                RestClock()
+                restHint
+            } else if let step {
+                Text(AdviceText.line(advice: step.advice, offer: step.offer, measure: lift.measure, last: step.before, easy: step.easy))
+                    .font(Brand.font(.subheadline))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 40, alignment: .topLeading)
+            }
+            SetStage(set: step?.ready ?? entry.doneSets.last, previousKg: step?.before?.kg, equipment: lift.equipment,
+                     target: entry.targetReps)
+            if let step, typeSize.isAccessibilitySize {
+                controls(entry, step: step)
+            }
+            if entry.sets.isEmpty {
                 addSetButton(entry)
-            } else {
+            } else if step == nil {
                 Text(T("focus.alldone.d")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                 addSetButton(entry)
             }
@@ -428,12 +511,12 @@ struct ActiveWorkoutView: View {
                 Text(showsTable ? T("focus.table.hide") : T("focus.table.show"))
                     .font(Brand.font(.subheadline, weight: .medium))
                     .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             if showsTable {
-                setTable(entry, lift: lift, previous: previous)
+                setTable(entry, lift: lift, previous: LogMath.previousSets(liftID: entry.liftID, before: start, in: workouts))
             }
         }
     }
@@ -492,7 +575,7 @@ struct ActiveWorkoutView: View {
                     if entry.doneSets.isEmpty { session.remove(entry: entry.id) } else { removing = entry }
                 } label: { Label(T("workout.remove"), systemImage: "trash") }
             } label: {
-                Image(systemName: "ellipsis.circle").font(.title3).foregroundStyle(.secondary)
+                Image(systemName: "ellipsis").font(.title3).foregroundStyle(.secondary)
                     .frame(minWidth: 44, minHeight: 32)
             }
             .accessibilityLabel(T("routine.more"))
@@ -661,238 +744,27 @@ struct ActiveWorkoutView: View {
     }
 }
 
-/// Schrittweises Ändern einer Zahl (Knöpfe und Wischen), mit Rasten in lb.
-enum StepMath {
-    /// `steps` Schritte weiter, nie unter 0. `snap`: auf das Raster springen (132,3 lb → 135 bzw. 130).
-    static func advance(_ base: Double, steps: Int, step: Double, snap: Bool) -> Double {
-        guard steps != 0, step > 0 else { return base }
-        guard snap else { return max(0, base + Double(steps) * step) }
-        let start = steps > 0 ? (base / step).rounded(.down) : (base / step).rounded(.up)
-        return max(0, (start + Double(steps)) * step)
-    }
-
-    /// Wie viele Schritte ein Wisch bedeutet: nach oben mehr, je 26 pt ein Schritt.
-    static func steps(forDrag height: CGFloat) -> Int {
-        Int((-height / 26).rounded(.towardZero))
+extension View {
+    /// Fester Bereich am unteren Rand: Seitengrund mit Haarlinie, der Inhalt darüber läuft nicht hart dagegen.
+    func thumbPanel() -> some View {
+        self
+            .padding(.horizontal, 20)
+            .padding(.top, 14)
+            .padding(.bottom, 10)
+            .frame(maxWidth: .infinity)
+            .background(Brand.page, ignoresSafeAreaEdges: .bottom)
+            .overlay(alignment: .top) { SoftEdge() }
     }
 }
 
-/// Aktueller Satz: zwei große Zahlen nebeneinander (Gewicht und Wiederholungen), der Steigerungs-Vorschlag und „Satz erledigt“.
-/// Die Werte vom letzten Mal stehen schon drin; es gibt nichts zu „übernehmen“.
-struct FocusSetPanel<Hint: View>: View {
-    @Environment(\.theme) private var theme
-    let set: LoggedSet
-    let previous: LoggedSet?
-    let lift: Lift
-    let target: Int?
-    let onChange: (LoggedSet) -> Void
-    let onDone: (LoggedSet) -> Void
-    @ViewBuilder let hint: () -> Hint
-
-    /// Zusatzgewicht bei Übungen mit dem eigenen Körper erst auf Wunsch zeigen.
-    @State private var showsWeight = false
-
-    private var ready: LoggedSet { FocusSetValues.filled(set, previous: previous, lift: lift, target: target) }
-
-    private var canFinish: Bool { (ready.reps ?? 0) > 0 }
-
-    private var hasWeight: Bool {
-        switch lift.measure {
-        case .weightReps: return true
-        case .time: return false
-        case .reps: return showsWeight || (ready.kg ?? 0) > 0
-        }
-    }
-
+/// Weicher Übergang über einer festen Kante: Zeilen laufen in den Seitengrund aus statt abgeschnitten zu werden.
+struct SoftEdge: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            AdaptiveStack(spacing: 16, vertical: .top) {
-                if hasWeight {
-                    // Anzeige und Eingabe in der gewählten Einheit, gespeichert in kg.
-                    let unit = WeightUnit.current
-                    BigNumber(title: unit.symbol, value: ready.kg.map(unit.value), step: unit.step(kgIncrement: lift.increment),
-                              decimals: true, snap: unit == .lb) { value in
-                        var changed = set
-                        changed.kg = unit.kilograms(from: value)
-                        onChange(changed)
-                    }
-                }
-                BigNumber(title: lift.amountTitle, value: ready.reps.map { SetAmount.shown($0, inMinutes: lift.countsMinutes) },
-                          step: lift.measure == .time && !lift.countsMinutes ? 5 : 1, decimals: lift.countsMinutes) { value in
-                    var changed = set
-                    changed.reps = SetAmount.stored(value, inMinutes: lift.countsMinutes)
-                    onChange(changed)
-                }
-            }
-            if lift.measure == .reps, !hasWeight {
-                Button {
-                    withAnimation(.easeInOut(duration: 0.2)) { showsWeight = true }
-                } label: {
-                    Text(T("focus.addweight"))
-                        .font(Brand.font(.subheadline, weight: .medium))
-                        .foregroundStyle(Brand.accentText)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-            hint()
-            Button {
-                onDone(ready)
-            } label: {
-                // Gesperrt: graue Fläche mit dunkler Schrift, damit das Wort lesbar bleibt.
-                Text(T("set.done"))
-                    .font(Brand.heading(.title3))
-                    .foregroundStyle(canFinish ? theme.onAccent : Brand.ink.opacity(0.7))
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity, minHeight: 64)
-                    .background(canFinish ? theme.accent : Brand.surface2,
-                                in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            }
-            .buttonStyle(.plain)
-            .disabled(!canFinish)
-        }
-    }
-}
-
-/// Dauer bei Ausdauer-Übungen: Anzeige und Eingabe in Minuten, gespeichert in Sekunden. Sonst unverändert.
-enum SetAmount {
-    static func shown(_ stored: Int, inMinutes: Bool) -> Double {
-        inMinutes ? (Double(stored) / 60 * 100).rounded() / 100 : Double(stored)
-    }
-
-    static func stored(_ typed: Double, inMinutes: Bool) -> Int {
-        inMinutes ? Int((typed * 60).rounded()) : Int(typed)
-    }
-}
-
-/// Werte des aktuellen Satzes: eingetragen, sonst vom letzten Mal, sonst das Ziel der Routine.
-enum FocusSetValues {
-    static func filled(_ set: LoggedSet, previous: LoggedSet?, lift: Lift, target: Int?) -> LoggedSet {
-        var result = set
-        if result.kg == nil, lift.measure != .time { result.kg = previous?.kg }
-        if result.reps == nil { result.reps = previous?.reps ?? target }
-        return result
-    }
-}
-
-/// Große Zahl mit − und + darunter. Wischen nach oben oder unten ändert sie, Tippen öffnet die Tastatur.
-struct BigNumber: View {
-    let title: String
-    let value: Double?
-    let step: Double
-    let decimals: Bool
-    var snap = false
-    let onCommit: (Double) -> Void
-
-    @State private var isEditing = false
-    @State private var text = ""
-    /// Wert und Schrittzahl zu Beginn des Wischens.
-    @State private var dragBase: Double?
-    @State private var dragSteps = 0
-    @FocusState private var fieldFocused: Bool
-    @ScaledMetric(relativeTo: .largeTitle) private var numberHeight: CGFloat = 80
-
-    private var display: String { value.map { NumberCell.format($0, decimals: decimals) } ?? "0" }
-
-    var body: some View {
-        VStack(spacing: 6) {
-            number
-                .frame(maxWidth: .infinity)
-                .frame(height: numberHeight)
-            Text(title)
-                .font(Brand.font(.subheadline))
-                .foregroundStyle(.secondary)
-            HStack(spacing: 12) {
-                stepButton("minus", label: T("focus.minus", title)) { change(-1) }
-                stepButton("plus", label: T("focus.plus", title)) { change(1) }
-            }
-            .padding(.top, 4)
-        }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-    }
-
-    @ViewBuilder
-    private var number: some View {
-        if isEditing {
-            TextField(display, text: $text)
-                .keyboardType(decimals ? .decimalPad : .numberPad)
-                .multilineTextAlignment(.center)
-                .font(Brand.big(56))
-                .monospacedDigit()
-                .focused($fieldFocused)
-                .onAppear { DispatchQueue.main.async { fieldFocused = true } }
-                .onChange(of: text) { _, new in
-                    if let parsed = NumberCell.parse(new) { onCommit(parsed) }
-                }
-                .onChange(of: fieldFocused) { _, now in
-                    if !now { isEditing = false }
-                }
-                .accessibilityLabel(title)
-        } else {
-            Text(display)
-                .font(Brand.big(72))
-                .monospacedDigit()
-                .foregroundStyle(value == nil ? Color.secondary : Brand.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.45)
-                .contentTransition(.numericText())
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .contentShape(Rectangle())
-                .onTapGesture { startEditing() }
-                .highPriorityGesture(drag)
-                .accessibilityElement()
-                .accessibilityLabel(title)
-                .accessibilityValue(display)
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { startEditing() }
-                .accessibilityAdjustableAction { direction in
-                    switch direction {
-                    case .increment: change(1)
-                    case .decrement: change(-1)
-                    @unknown default: break
-                    }
-                }
-        }
-    }
-
-    private var drag: some Gesture {
-        DragGesture(minimumDistance: 10)
-            .onChanged { gesture in
-                let base = dragBase ?? value ?? 0
-                dragBase = base
-                let steps = StepMath.steps(forDrag: gesture.translation.height)
-                guard steps != dragSteps else { return }
-                dragSteps = steps
-                onCommit(StepMath.advance(base, steps: steps, step: step, snap: snap))
-                Haptics.tick()
-            }
-            .onEnded { _ in
-                dragBase = nil
-                dragSteps = 0
-            }
-    }
-
-    private func startEditing() {
-        text = ""
-        isEditing = true
-    }
-
-    private func change(_ steps: Int) {
-        onCommit(StepMath.advance(value ?? 0, steps: steps, step: step, snap: snap))
-        Haptics.tick()
-    }
-
-    private func stepButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.title3)
-                .foregroundStyle(Brand.ink)
-                .frame(maxWidth: .infinity, minHeight: 56)
-                .background(Brand.surface2, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        LinearGradient(colors: [Brand.page.opacity(0), Brand.page], startPoint: .top, endPoint: .bottom)
+            .frame(height: 28)
+            .offset(y: -28)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
@@ -1137,86 +1009,6 @@ struct NumberCell: View {
     static func format(_ value: Double?, decimals: Bool) -> String {
         guard let value else { return "" }
         return decimals ? LogMath.kg(value) : "\(Int(value))"
-    }
-}
-
-/// Steigerungs-Vorschlag: ein Link („70 kg probieren“), der alle offenen Sätze umstellt, darunter klein der Grund.
-struct AdviceLine: View {
-    let advice: LogMath.Advice
-    let measure: Measure
-    let previous: [LoggedSet]
-    /// Aktueller Satz; steht der Vorschlag dort schon, verschwindet der Link.
-    let current: LoggedSet
-    /// Letztes Mal alle Arbeitssätze mit RPE bis 8 (nur bei eingeschalteter RPE-Erfassung).
-    var easy = false
-    let onApply: (Double?, Int?) -> Void
-
-    var body: some View {
-        if let offer = AdviceOffer(advice, measure: measure, previous: previous) {
-            if !offer.isApplied(to: current) {
-                VStack(spacing: 2) {
-                    Button {
-                        Haptics.tick()
-                        onApply(offer.kg, offer.reps)
-                    } label: {
-                        Text(offer.title)
-                            .font(Brand.font(.body, weight: .medium))
-                            .foregroundStyle(Brand.accentText)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    reason(easy ? offer.reason + " " + T("advice.rpe.easy") : offer.reason)
-                }
-            }
-        } else if case let .hold(setNumber, got, target) = advice {
-            reason(measure == .time ? T("advice.hold.time", setNumber, got, target) : T("advice.hold.reps", setNumber, got, target))
-        }
-    }
-
-    private func reason(_ text: String) -> some View {
-        Text(text)
-            .font(Brand.font(.footnote))
-            .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity)
-    }
-}
-
-/// Vorschlag als fertige Zahl zum Antippen. `nil` bei „halten“.
-struct AdviceOffer: Equatable {
-    var kg: Double?
-    var reps: Int?
-    let title: String
-    let reason: String
-
-    init?(_ advice: LogMath.Advice, measure: Measure, previous: [LoggedSet], unit: WeightUnit = .current) {
-        // Mehr geht vom schwächsten Arbeitssatz des letzten Mals aus, nicht vom besten.
-        let least = previous.filter { $0.kind.isWorking && $0.kind != .drop && $0.done }.compactMap(\.reps).min() ?? 0
-        switch advice {
-        case let .increase(from, step, sets, reps):
-            let next = unit.increased(from, kgIncrement: step)
-            kg = next
-            title = T("advice.try", unit.format(next))
-            reason = T("advice.why.kg", sets, reps, unit.format(from))
-        case let .moreReps(more):
-            reps = least + more
-            title = T("advice.try", T("set.text.reps", least + more))
-            reason = T("advice.why.reps", least)
-        case let .moreTime(seconds):
-            reps = least + seconds
-            title = T("advice.try", SetText.time(least + seconds))
-            reason = T("advice.why.time", least)
-        case .hold:
-            return nil
-        }
-    }
-
-    func isApplied(to set: LoggedSet) -> Bool {
-        if let kg { return (set.kg ?? 0) >= kg - 0.01 }
-        if let reps { return (set.reps ?? 0) >= reps }
-        return true
     }
 }
 

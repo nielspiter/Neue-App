@@ -4,7 +4,6 @@ import PhotoCore
 
 /// Korrekturen: offene Fehler aus den jüngsten Aufnahmen mit Merksatz und Übung, darunter behobene Fehler.
 struct FaultsView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \TechniqueCheck.date, order: .reverse) private var checks: [TechniqueCheck]
@@ -42,32 +41,30 @@ struct FaultsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if checks.isEmpty {
-                        Card {
-                            EmptyStateView(systemImage: "list.bullet.clipboard", title: T("faults.empty.title"),
-                                           message: Features.aiPhotoCheck ? T("faults.empty.body") : T("faults.empty.body.video"), actionTitle: T("train.first.cta"),
-                                           action: { onCheck(nil) })
-                        }
+                        TechniqueEmpty(exercise: .squat, title: T("faults.empty.title"),
+                                       message: Features.aiPhotoCheck ? T("faults.empty.body") : T("faults.empty.body.video"),
+                                       action: T("train.first.cta"), onAction: { onCheck(nil) })
                     } else {
                         filterBar
                         Text(T("faults.intro")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                         SectionHeader(T("faults.open"), trailing: "\(open.count)")
                         if showsVideoLimits {
                             // Grenze der Video-Prüfung immer sichtbar, sobald Video-Ergebnisse gezeigt werden (A12).
-                            Label(T("video.limits"), systemImage: "info.circle")
+                            Text(T("video.limits"))
                                 .font(Brand.font(.footnote))
                                 .foregroundStyle(.secondary)
                         }
                         switch openState {
                         case .photoNothingOpen:
                             Card {
-                                Label(T("faults.none"), systemImage: "checkmark.seal.fill")
-                                    .font(Brand.font(.subheadline, weight: .semibold))
-                                    .foregroundStyle(.green)
+                                Text(T("faults.none"))
+                                    .font(Brand.font(.body, weight: .medium))
+                                    .foregroundStyle(Brand.ink)
                             }
                         case .videoNoDeviation:
                             // Kein grünes „Keine offenen Fehler“: Das Video schätzt nur Winkel (Freigabe-Befund A12).
                             Card {
-                                Label(T("video.noDeviation"), systemImage: "eye")
+                                Text(T("video.noDeviation"))
                                     .font(Brand.font(.subheadline))
                                     .foregroundStyle(.secondary)
                             }
@@ -77,7 +74,6 @@ struct FaultsView: View {
                         ForEach(open) { status in
                             VStack(alignment: .leading, spacing: 6) {
                                 HStack(spacing: 6) {
-                                    Image(systemName: Exercise.symbol(for: status.exercise))
                                     Text(Exercise.title(for: status.exercise))
                                     if status.seen > 1 {
                                         Text("·")
@@ -85,9 +81,11 @@ struct FaultsView: View {
                                     }
                                     Spacer()
                                     Button(T("faults.recheck")) { onCheck(Exercise(rawValue: status.exercise)) }
-                                        .font(.caption.weight(.bold))
+                                        .font(Brand.font(.subheadline, weight: .medium))
+                                        .foregroundStyle(Brand.accentText)
+                                        .frame(minHeight: 44)
                                 }
-                                .font(.caption.weight(.semibold))
+                                .font(Brand.font(.subheadline))
                                 .foregroundStyle(.secondary)
                                 FaultCard(fault: status.fault,
                                           estimated: status.fromVideo,
@@ -102,7 +100,6 @@ struct FaultsView: View {
                                     Text(T("faults.fixed.video.d")).font(.caption).foregroundStyle(.secondary)
                                     ForEach(fixedVideo) { status in
                                         HStack(spacing: 12) {
-                                            Image(systemName: "video").foregroundStyle(.secondary).font(.title3)
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(status.fault.title).font(Brand.font(.subheadline, weight: .semibold))
                                                 Text(Exercise.title(for: status.exercise)).font(.caption).foregroundStyle(.secondary)
@@ -118,7 +115,6 @@ struct FaultsView: View {
                                 VStack(alignment: .leading, spacing: 12) {
                                     ForEach(fixedPhoto) { status in
                                         HStack(spacing: 12) {
-                                            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).font(.title3)
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(status.fault.title).font(Brand.font(.subheadline, weight: .semibold))
                                                 Text(Exercise.title(for: status.exercise)).font(.caption).foregroundStyle(.secondary)
@@ -131,7 +127,7 @@ struct FaultsView: View {
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 110)
+                .padding(.bottom, 32)
             }
             .screenBackground()
             .navigationTitle(T("tab.faults"))
@@ -156,11 +152,11 @@ struct FaultsView: View {
             filter = id
         } label: {
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .font(Brand.font(.subheadline, weight: .medium))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .foregroundStyle(active ? theme.onAccent : .primary)
-                .background(active ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.12)), in: Capsule())
+                .foregroundStyle(active ? Brand.page : Brand.ink)
+                .background(active ? Brand.ink : Brand.surface2, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(active ? .isSelected : [])
@@ -170,5 +166,34 @@ struct FaultsView: View {
         context.insert(DrillLog(exercise: status.exercise, faultCode: status.fault.code))
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
+    }
+}
+
+/// Leere Seite der Technik-Prüfung: die gezeichnete Haltung statt eines Symbols, ein Satz, ein Knopf.
+struct TechniqueEmpty: View {
+    let exercise: Exercise
+    let title: String
+    let message: String
+    let action: String
+    let onAction: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            PoseSketch(pose: DemoArt.pose(for: exercise))
+                .frame(width: 180, height: 240)
+                .frame(maxWidth: .infinity)
+            Text(title)
+                .font(Brand.heading(.title))
+                .foregroundStyle(Brand.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(message)
+                .font(Brand.font(.body))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(action, action: onAction)
+                .buttonStyle(AccentButtonStyle(fullWidth: true))
+                .padding(.top, 8)
+        }
+        .padding(.top, 12)
     }
 }

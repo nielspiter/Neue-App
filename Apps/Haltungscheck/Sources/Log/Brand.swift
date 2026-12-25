@@ -4,8 +4,8 @@ import PhotoCore
 
 /// Grundstil „Bogen“ (v3, gemeinsamer Platz 1 von Claude und Astra nach blinder Abstimmung, entwuerfe/bewertung.md, abstimmung.md):
 /// alle Stil-Werte an einer Stelle, damit ein späterer Wechsel nur diese Datei und `AppRecipe.theme` betrifft.
-/// Kühles Hellgrau und weiße Karten, ein Orange als einziger Akzent, Rekorde in Petrol; jeder Satz/jedes Training wird als kleiner Bogen gezeichnet
-/// (Markenzeichen in Symbol, Wochenziel und Satzanzeige). Titel Plus Jakarta Sans, Text und Zahlen Outfit (Zahlen dünn und groß); Lizenzen Resources/Fonts/OFL-*.txt.
+/// Weißer Grund ohne Karten, ein Orange als einziger Akzent. Das eigene Bild ist die geladene Stange (`LoadBar`): dunkel das letzte Mal,
+/// orange was dazugekommen ist (Start, Training, Verlauf, Abschluss, Bezahlseite, Symbol, Widget). Titel Plus Jakarta Sans, Text und Zahlen Outfit (Zahlen dünn und groß); Lizenzen Resources/Fonts/OFL-*.txt.
 enum Brand {
     // MARK: Farben
     /// Akzent (Hauptknopf, aktueller Satz, Wochenziel); weiße Schrift darauf (5,2:1).
@@ -16,7 +16,7 @@ enum Brand {
     static let record = adaptive(light: 0x087467, dark: 0x65D7C5)
     /// Schrift auf dem Akzent: Weiß, im Dunkeln fast Schwarz, weil Weiß auf dem hellen Orange nicht lesbar wäre.
     static let onAccent = adaptive(light: 0xFFFFFF, dark: 0x1A0E07)
-    /// Bögen vergangener Sätze (feines Grau).
+    /// Frühere Stufen und noch nicht gefüllte Stange (feines Grau).
     static let oldArc = adaptive(light: 0xCBD2DA, dark: 0x46515F)
     static let ink = adaptive(light: 0x19212D, dark: 0xF1F5FA)
     /// Grundfläche (kühles Hellgrau) hinter weißen Karten.
@@ -27,7 +27,7 @@ enum Brand {
     static let line = adaptive(light: 0xE3E8EF, dark: 0x303945)
     /// Zweite Fläche (Felder, Stepper; „Eisgrau“).
     static let surface2 = adaptive(light: 0xEBEFF5, dark: 0x26303D)
-    static let corner: CGFloat = 24
+    static let corner: CGFloat = 16
 
     // Scheibenfarben im Scheibenrechner (Wettkampf-Farbcode, keine Markenfarben).
     static let plateRed = Color(hex: 0xE0262B)
@@ -118,42 +118,5 @@ enum Brand {
     /// Kleine Etiketten (z. B. „Woche“).
     static func label(_ style: Font.TextStyle = .caption) -> Font {
         custom(.outfitMedium, style, scale: 1, fallback: .system(style, weight: .medium))
-    }
-}
-
-/// Markenzeichen „Bogen“: Wochenziel als Reihe kleiner Bögen, ein Bogen je Training.
-/// Erledigt = durchgezogener Bogen in Tinte, nächstes = gestrichelt im Akzent, weitere offen = feiner grauer Bogen.
-struct BarbellGoal: View {
-    let done: Int
-    let goal: Int
-    var color: Color = Brand.accent
-
-    var body: some View {
-        Canvas { context, size in
-            let goal = max(goal, 1)
-            let gap: CGFloat = 6
-            let w = min(30, (size.width - gap * CGFloat(goal - 1)) / CGFloat(goal))
-            let total = w * CGFloat(goal) + gap * CGFloat(goal - 1)
-            var x = (size.width - total) / 2
-            let base = size.height - 2
-            let h = min(size.height - 4, w * 1.1)
-            for index in 0..<goal {
-                var arc = Path()
-                arc.move(to: CGPoint(x: x, y: base))
-                arc.addCurve(to: CGPoint(x: x + w, y: base),
-                             control1: CGPoint(x: x, y: base - h * 1.33),
-                             control2: CGPoint(x: x + w, y: base - h * 1.33))
-                if index < done {
-                    context.stroke(arc, with: .color(Brand.ink), style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                } else if index == done {
-                    context.stroke(arc, with: .color(color), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [3, 3]))
-                } else {
-                    context.stroke(arc, with: .color(.secondary.opacity(0.45)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
-                }
-                x += w + gap
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("me.goal.a11y", done, goal))
     }
 }

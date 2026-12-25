@@ -5,7 +5,6 @@ import PhotoCore
 /// Auswertung eines Videos auf dem iPhone: Schlüssel-Position automatisch gefunden, Winkel über die ganze Bewegung,
 /// Wiederholungen. Nichts davon verlässt das Gerät.
 struct VideoReportView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \TechniqueCheck.date, order: .reverse) private var checks: [TechniqueCheck]
@@ -78,7 +77,7 @@ struct VideoReportView: View {
 
     private func failed(_ failure: VideoAnalyzer.Failure) -> some View {
         VStack(spacing: 18) {
-            Image(systemName: "video.slash").font(.system(size: 40, weight: .light)).foregroundStyle(.secondary)
+            PoseSketch(pose: DemoArt.pose(for: exercise), color: Brand.oldArc).frame(width: 150, height: 200)
             Text(failure == .tooFewFrames ? T("video.fail.pose") : T("video.fail.read")).font(Brand.heading(.title3))
                 .multilineTextAlignment(.center)
             Text(T("video.fail.tip")).font(Brand.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
@@ -194,7 +193,7 @@ struct VideoReportView: View {
                 if Features.aiPhotoCheck {
                     Card {
                         VStack(alignment: .leading, spacing: 10) {
-                            Label(T("video.ai.title"), systemImage: "list.bullet.clipboard").font(Brand.heading(.headline))
+                            Text(T("video.ai.title")).font(Brand.heading(.headline))
                             Text(T("video.ai.body", exercise.checkpoint)).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                             if let onAnalyzeStill {
                                 Button(T("video.analyzeStill")) { onAnalyzeStill(exercise, output.keyImage) }.buttonStyle(.primary)
@@ -216,9 +215,7 @@ struct VideoReportView: View {
             }
             .buttonStyle(.primary)
             .disabled(saved)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 10)
-            .background(.bar)
+            .thumbPanel()
         }
     }
 

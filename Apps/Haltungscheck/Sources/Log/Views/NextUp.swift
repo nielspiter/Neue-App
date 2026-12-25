@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Schrift für große Zahlen im Grunddesign „Nachtstudio“: kräftig und schmal (entwuerfe/empfehlung.json).
+/// Schrift für große Zahlen: dünn und groß (Outfit Light).
 extension Theme {
     func number(_ style: Font.TextStyle) -> Font {
         Brand.number(style)
@@ -83,6 +83,89 @@ struct NextUp {
     }
 }
 
+/// Eine Übung der nächsten Routine, so wie sie auf der Startseite steht: das letzte Mal und was heute dazukommt.
+struct PlannedLift: Identifiable, Equatable {
+    let id: UUID
+    let name: String
+    let equipment: Equipment
+    /// Gewicht vom letzten Mal, sonst aus der Routine.
+    let lastKg: Double?
+    /// Gewicht für heute; gleich wie `lastKg`, wenn nichts dazukommt.
+    let todayKg: Double?
+    /// „65 kg“, „12 Wdh.“, „30 s“ oder „3 × 8“ vor dem ersten Mal.
+    let value: String
+    /// „+5“, wenn das letzte Mal alle Sätze geschafft sind, sonst `nil`.
+    let plus: String?
+
+    static func list(_ items: [RoutineItem], workouts: [Workout], custom: [CustomLift], now: Date = .now,
+                     unit: WeightUnit = .current) -> [PlannedLift] {
+        items.map { item in
+            let lift = LiftLibrary.lift(item.liftID, custom: custom)
+            let previous = LogMath.previousSets(liftID: item.liftID, before: now, in: workouts)
+            let best = LogMath.bestSet(previous)
+            let bestKg = (best?.kg ?? 0) > 0 ? best?.kg : nil
+            let last = bestKg ?? item.kg
+            var today = last
+            var plus: String?
+            if let advice = LogMath.advice(lift: lift, previous: previous, target: item.reps),
+               let offer = AdviceOffer(advice, measure: lift.measure, previous: previous, unit: unit) {
+                if let kg = offer.kg, let last {
+                    today = kg
+                    plus = LoadText.plus(from: last, to: kg, unit: unit)
+                } else if case let .moreReps(more) = advice {
+                    plus = "+\(more)"
+                } else if case let .moreTime(seconds) = advice {
+                    plus = "+\(seconds)"
+                }
+            }
+            return PlannedLift(id: item.id, name: lift.name, equipment: lift.equipment, lastKg: last, todayKg: today,
+                               value: text(item, lift: lift, kg: last, best: best, unit: unit), plus: plus)
+        }
+    }
+
+    private static func text(_ item: RoutineItem, lift: Lift, kg: Double?, best: LoggedSet?, unit: WeightUnit) -> String {
+        if let kg, kg > 0 { return unit.format(kg) }
+        if lift.measure == .time { return SetText.time(best?.reps ?? item.reps) }
+        if let reps = best?.reps, reps > 0 { return T("set.text.reps", reps) }
+        return T("routine.sets.reps", item.sets, item.reps)
+    }
+}
+
+/// Zeile der nächsten Routine: Stange, Name, Gewicht vom letzten Mal, orange was heute dazukommt.
+struct PlannedRow: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let item: PlannedLift
+
+    var body: some View {
+        HStack(spacing: 14) {
+            LiftBar(kg: item.todayKg, previous: item.lastKg, equipment: item.equipment)
+                .frame(width: 82, height: 38)
+            AdaptiveStack(spacing: 8, vertical: .firstTextBaseline) {
+                Text(item.name)
+                    .font(Brand.font(.body, weight: .medium))
+                    .foregroundStyle(Brand.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(item.value)
+                        .font(Brand.number(.headline))
+                        .foregroundStyle(Brand.ink)
+                    Text(item.plus ?? "")
+                        .font(Brand.font(.body, weight: .medium))
+                        .foregroundStyle(Brand.accentText)
+                        .frame(minWidth: typeSize.isAccessibilitySize ? 0 : 38, alignment: .trailing)
+                }
+                .monospacedDigit()
+                .lineLimit(1)
+                .fixedSize()
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// Wochenziel (Entwurf Ich-3): Trainings pro Woche aus dem Fragebogen, sonst eigener Wert (Standard 3).
 enum WeeklyGoal {
     static let storageKey = "satzbuch.weeklyGoal"
@@ -114,29 +197,8 @@ struct AccentButtonStyle: ButtonStyle {
             .minimumScaleFactor(0.8)
             .padding(.vertical, 6)
             .padding(.horizontal, 20)
-            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: fullWidth ? 54 : 44)
-            .background(isEnabled ? theme.accent : Brand.surface2, in: RoundedRectangle(cornerRadius: fullWidth ? 18 : 14, style: .continuous))
+            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: fullWidth ? 56 : 44)
+            .background(isEnabled ? theme.accent : Brand.surface2, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1)
-    }
-}
-
-/// Kleiner eckiger Chip (4–6 pt Ecken) für Zahlen wie „Satz 3 von 4“ oder „2 Rekorde“.
-struct SmallChip: View {
-    @Environment(\.theme) private var theme
-    let text: String
-    var systemImage: String?
-    var highlighted = true
-
-    var body: some View {
-        HStack(spacing: 4) {
-            if let systemImage {
-                Image(systemName: systemImage).font(.caption2.weight(.bold))
-            }
-            Text(text).font(Brand.font(.caption, weight: .bold)).lineLimit(1)
-        }
-        .foregroundStyle(highlighted ? Brand.accentText : Color.secondary)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background((highlighted ? theme.accent : Color.secondary).opacity(0.16), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
     }
 }

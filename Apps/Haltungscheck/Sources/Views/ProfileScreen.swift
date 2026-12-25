@@ -56,7 +56,7 @@ struct ProfileScreen: View {
                             planStore.plan?.exercises = list
                         }
                     )) {
-                        Label(exercise.title, systemImage: exercise.symbol)
+                        Text(exercise.title)
                     }
                 }
                 Button(T("profile.redo")) {
@@ -108,10 +108,10 @@ struct ProfileScreen: View {
         Section {
             if let exportURL {
                 ShareLink(item: exportURL) {
-                    Label(T("profile.export"), systemImage: "tablecells")
+                    Text(T("profile.export"))
                 }
             } else {
-                Label(T("profile.export.empty"), systemImage: "tablecells").foregroundStyle(.secondary)
+                Text(T("profile.export.empty")).foregroundStyle(.secondary)
             }
         } header: {
             Text(T("profile.export.header"))
@@ -123,9 +123,9 @@ struct ProfileScreen: View {
 
     private var safetySection: some View {
         Section {
-            Label(T("profile.safety.1"), systemImage: "hand.raised.fill")
-            Label(T("profile.safety.2"), systemImage: "cross.case.fill")
-            Label(Features.aiPhotoCheck ? T("profile.safety.3") : T("profile.safety.3.video"), systemImage: "lock.shield.fill")
+            Text(T("profile.safety.1"))
+            Text(T("profile.safety.2"))
+            Text(Features.aiPhotoCheck ? T("profile.safety.3") : T("profile.safety.3.video"))
         } header: {
             Text(T("profile.safety"))
         }

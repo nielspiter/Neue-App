@@ -4,7 +4,6 @@ import PhotoCore
 
 /// Speichern-Seite: Titel, Notiz, Gefühl 1–5. Keine Sichtbarkeit: das Tagebuch ist privat.
 struct FinishWorkoutSheet: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(WorkoutSession.self) private var session
     let onSave: (String, String, Int) -> Void
@@ -30,7 +29,7 @@ struct FinishWorkoutSheet: View {
                     let open = current.entries.reduce(0) { $0 + $1.sets.filter { !$0.done }.count }
                     if open > 0 {
                         Section {
-                            Label(T("finish.open", open), systemImage: "info.circle").foregroundStyle(.secondary)
+                            Text(T("finish.open", open)).foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -40,18 +39,21 @@ struct FinishWorkoutSheet: View {
                     TextField(T("finish.note"), text: $note, axis: .vertical).lineLimit(2...6)
                 }
                 Section(T("finish.feeling")) {
-                    AdaptiveStack(spacing: 8) {
+                    AdaptiveStack(spacing: 6) {
                         ForEach(1...5, id: \.self) { value in
                             Button {
                                 feeling = feeling == value ? 0 : value
                                 Haptics.tick()
                             } label: {
-                                VStack(spacing: 4) {
-                                    Image(systemName: Feeling.symbols[value]).font(.title3)
-                                    Text(Feeling.label(value)).font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
-                                }
-                                .foregroundStyle(feeling == value ? Brand.accentText : Color.secondary)
-                                .frame(maxWidth: .infinity, minHeight: 52)
+                                Text(Feeling.label(value))
+                                    .font(Brand.font(.subheadline, weight: feeling == value ? .medium : .regular))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.6)
+                                    .padding(.horizontal, 4)
+                                    .foregroundStyle(feeling == value ? Brand.page : Brand.ink)
+                                    .frame(maxWidth: .infinity, minHeight: 48)
+                                    .background(feeling == value ? Brand.ink : Brand.surface2,
+                                                in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(feeling == value ? .isSelected : [])
@@ -59,6 +61,8 @@ struct FinishWorkoutSheet: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Brand.page)
             .navigationTitle(T("finish.nav"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -72,16 +76,16 @@ struct FinishWorkoutSheet: View {
                 .buttonStyle(.primary)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
-                .background(.bar)
+                .background(Brand.page, ignoresSafeAreaEdges: .bottom)
             }
             .onAppear { if title.isEmpty { title = session.current?.title ?? "" } }
         }
     }
 }
 
-/// Zusammenfassung nach dem Speichern: n-tes Training, Wochen-Serie, Dauer, Volumen, neue Rekorde.
+/// Nach dem Speichern: was heute bewegt wurde, groß und ruhig. Darunter die Stange der besten Steigerung, dann alle Übungen.
 struct WorkoutSummaryView: View {
-    @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
     @Query private var custom: [CustomLift]
     @Query private var routines: [Routine]
@@ -89,6 +93,8 @@ struct WorkoutSummaryView: View {
     @Environment(CoreServices.self) private var core
     @State private var savedAsRoutine = false
     @State private var limitAlert = false
+    /// Die Stange biegt sich beim Erscheinen einmal unter dem Gewicht.
+    @State private var loaded = false
     let workoutID: UUID
     let onClose: () -> Void
 
@@ -100,70 +106,70 @@ struct WorkoutSummaryView: View {
                 }
             }
             .screenBackground()
-            .safeAreaInset(edge: .bottom) {
+            .safeAreaInset(edge: .bottom, spacing: 0) {
                 Button(T("common.done"), action: onClose)
-                    .buttonStyle(.primary)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 10)
-                    .background(.bar)
+                    .buttonStyle(AccentButtonStyle(fullWidth: true))
+                    .thumbPanel()
             }
         }
+    }
+
+    /// Übung für das große Bild: die mit der größten Steigerung, sonst die schwerste.
+    static func highlight(_ lifted: [LiftLoad.Lifted]) -> LiftLoad.Lifted? {
+        func gain(_ item: LiftLoad.Lifted) -> Double {
+            guard let kg = item.kg, let before = item.before, before > 0 else { return 0 }
+            return (kg - before) / before
+        }
+        if let best = lifted.filter(\.isMore).max(by: { gain($0) < gain($1) }) { return best }
+        return lifted.filter { $0.kg != nil }.max { ($0.kg ?? 0) < ($1.kg ?? 0) }
     }
 
     private func content(_ workout: Workout) -> some View {
         let number = workouts.filter { $0.start <= workout.start }.count
         let records = LogMath.newRecords(in: workout, all: workouts, custom: custom)
-        let streak = LogMath.weekStreak(workouts)
-        return VStack(alignment: .leading, spacing: 16) {
-            VStack(spacing: 8) {
-                MotionArcShape(height: 1)
-                    .stroke(theme.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                    .frame(width: 120, height: 64)
-                    .accessibilityHidden(true)
-                Text(T("summary.number", number)).font(Brand.heading(.title2)).multilineTextAlignment(.center)
-                Text(streak == 1 ? T("streak.one") : T("streak.many", streak))
-                    .font(Brand.font(.subheadline))
+        let lifted = LiftLoad.byWorkout(workouts)[workout.id] ?? []
+        let top = Self.highlight(lifted)
+        return VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("summary.number", number))
+                    .font(Brand.font(.body))
                     .foregroundStyle(.secondary)
+                Text(workout.volume > 0 ? LogMath.volume(workout.volume) : LogMath.duration(workout.duration))
+                    .font(Brand.big(76))
+                    .monospacedDigit()
+                    .foregroundStyle(Brand.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                Text(workout.volume > 0 ? T("summary.moved") : T("summary.trained"))
+                    .font(Brand.font(.title3))
+                    .foregroundStyle(Brand.ink)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 24)
+            .padding(.top, 28)
+            .accessibilityElement(children: .combine)
 
-            AdaptiveStack(spacing: 10) {
-                StatTile(value: LogMath.duration(workout.duration), label: T("detail.duration"), systemImage: "clock")
-                StatTile(value: LogMath.volume(workout.volume), label: T("detail.volume"), systemImage: "scalemass")
-                StatTile(value: "\(workout.doneSetCount)", label: T("detail.sets"), systemImage: "checkmark.circle")
-            }
+            if let top { hero(top) }
+            otherRecords(records)
 
-            if !records.isEmpty {
-                SectionHeader(T("summary.records"))
-                Card {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(Array(records.enumerated()), id: \.offset) { _, record in
-                            Label {
-                                Text(LiftLibrary.lift(record.liftID, custom: custom).name + " · " + T("record.kind.\(record.kind)"))
-                            } icon: {
-                                Image(systemName: "trophy").foregroundStyle(Brand.record)
-                            }
-                        }
-                    }
-                }
-            } else if number > 1 {
-                Text(T("summary.norecords")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
-            }
-
-            SectionHeader(T("summary.exercises"))
-            WorkoutCard(workout: workout, custom: custom, records: records.count)
+            Text(T("summary.line", LogMath.duration(workout.duration), workout.doneSetCount))
+                .font(Brand.font(.subheadline))
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .padding(.top, 24)
+                .padding(.bottom, 6)
+            WorkoutLifts(workout: workout, lifted: lifted, custom: custom)
 
             // Freies Training als Vorlage behalten (wie im Video-Katalog bei Strong: „Save as Template?“).
             if workout.routineID == nil, !LogMath.routineItems(from: workout.entries).isEmpty {
                 Button {
                     saveAsRoutine(workout)
                 } label: {
-                    Label(savedAsRoutine ? T("summary.routine.saved") : T("summary.routine.save"),
-                          systemImage: savedAsRoutine ? "checkmark" : "square.and.arrow.down")
-                        .frame(maxWidth: .infinity)
+                    Text(savedAsRoutine ? T("summary.routine.saved") : T("summary.routine.save"))
+                        .font(Brand.font(.body, weight: .medium))
+                        .foregroundStyle(savedAsRoutine ? Color.secondary : Brand.accentText)
+                        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.plain)
                 .disabled(savedAsRoutine)
                 .alert(T("limit.routines.title"), isPresented: $limitAlert) {
                     Button(T("limit.show")) { core.isPaywallPresented = true }
@@ -179,6 +185,44 @@ struct WorkoutSummaryView: View {
 }
 
 extension WorkoutSummaryView {
+    fileprivate func hero(_ item: LiftLoad.Lifted) -> some View {
+        let lift = LiftLibrary.lift(item.liftID, custom: custom)
+        let kg = item.kg ?? 0
+        return VStack(alignment: .leading, spacing: 4) {
+            LoadBar(plates: LiftLoad.plates(kg: item.kg, previous: item.before, equipment: lift.equipment),
+                    bend: loaded || reduceMotion ? LiftLoad.bend(kg: item.kg) : 0, style: .large, colors: .app)
+                .frame(height: 170)
+                .onAppear {
+                    withAnimation(.spring(response: 0.7, dampingFraction: 0.55).delay(0.25)) { loaded = true }
+                }
+            Text(lift.name + ": " + WeightUnit.current.format(kg))
+                .font(Brand.heading(.title2))
+                .foregroundStyle(Brand.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if item.isMore, let before = item.before {
+                Text(T("summary.more", LoadText.difference(from: before, to: kg)))
+                    .font(Brand.font(.body, weight: .medium))
+                    .foregroundStyle(Brand.accentText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.top, 12)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Weitere Rekorde ohne mehr Gewicht (Wiederholungen, Zeit, geschätztes Maximum) als ruhige Zeilen.
+    @ViewBuilder
+    fileprivate func otherRecords(_ records: [(liftID: String, kind: String)]) -> some View {
+        let rest = records.filter { $0.kind != "heaviest" }
+        ForEach(Array(rest.enumerated()), id: \.offset) { _, record in
+            Text(LiftLibrary.lift(record.liftID, custom: custom).name + ": " + T("record.kind.\(record.kind)"))
+                .font(Brand.font(.subheadline, weight: .medium))
+                .foregroundStyle(Brand.accentText)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+        }
+    }
+
     fileprivate func saveAsRoutine(_ workout: Workout) {
         guard core.purchases.hasAccess || routines.count < FreeLimits.routines else {
             limitAlert = true

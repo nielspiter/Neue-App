@@ -5,7 +5,6 @@ import PhotoCore
 /// Seite nach dem Fragebogen: schlägt einen Einsteiger-Plan passend zu Ort, Erfahrung und Tagen vor
 /// und legt ihn auf Wunsch als Routinen an. Kein Versprechen über Ergebnisse (Vermeiden X4).
 struct DiaryPlanView: View {
-    @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
@@ -23,24 +22,19 @@ struct DiaryPlanView: View {
         return [byID["full_a"], byID["full_b"]].compactMap { $0 }
     }
 
-    private func howRow(_ number: Int, _ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text("\(number)").font(Brand.number(.title3)).foregroundStyle(Brand.accentText).frame(width: 20, alignment: .leading)
-            Text(text).font(Brand.font(.subheadline)).foregroundStyle(Brand.ink).fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
     var body: some View {
         let plan = planStore.plan
         let plans = Self.suggestion(for: plan)
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                // Vor dem ersten Training ist die Stange leer.
+                LoadBar(plates: [], bend: 0, style: .large, colors: .app)
+                    .frame(height: 110)
+                    .padding(.top, 20)
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(T("dplan.title")).font(Brand.heading(.largeTitle))
+                    Text(T("dplan.title")).font(Brand.headingBig(34)).foregroundStyle(Brand.ink)
                     Text(T("dplan.sub", plan?.sessionsPerWeek ?? 3)).font(Brand.font(.title3)).foregroundStyle(.secondary)
                 }
-                .padding(.top, 28)
 
                 ForEach(plans) { starter in
                     VStack(alignment: .leading, spacing: 6) {
@@ -57,14 +51,7 @@ struct DiaryPlanView: View {
                 if plans.count > 1 {
                     Text(T("dplan.alternate")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
                 }
-                Toggle(T("dplan.save"), isOn: $saveRoutines).tint(theme.accent)
-
-                SectionHeader(T("dplan.how"))
-                VStack(alignment: .leading, spacing: 10) {
-                    howRow(1, T("dplan.how.1"))
-                    howRow(2, T("dplan.how.2"))
-                    howRow(3, T("dplan.how.3"))
-                }
+                Toggle(T("dplan.save"), isOn: $saveRoutines).tint(Brand.accent)
 
                 if plan?.painCaution == true {
                     PainCard(text: T("pain.onboarding"))
@@ -75,10 +62,7 @@ struct DiaryPlanView: View {
             .padding(.bottom, 24)
         }
         .screenBackground()
-        .overlay(alignment: .top) {
-            // Beim Scrollen läuft nichts unter die Uhr (diese Seite hat keine Navigationsleiste).
-            Color.clear.frame(height: 1).background(Brand.page, ignoresSafeAreaEdges: .top)
-        }
+        .statusBarGuard()
         .safeAreaInset(edge: .bottom) {
             Button(T("plan.cta")) {
                 if saveRoutines, routines.isEmpty {
@@ -89,10 +73,9 @@ struct DiaryPlanView: View {
                 }
                 onContinue()
             }
-            .buttonStyle(.primary)
-            .padding(.horizontal, 22)
-            .padding(.vertical, 10)
-            .background(.bar)
+            .buttonStyle(AccentButtonStyle(fullWidth: true))
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .thumbPanel()
         }
         .task {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges, freshPlan: true)

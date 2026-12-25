@@ -5,7 +5,6 @@ import PhotoCore
 
 /// Verlauf: 4-Wochen-Technikplan als Zeitleiste, Fortschritt je Übung, Abzeichen.
 struct ProgressScreen: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
@@ -39,10 +38,10 @@ struct ProgressScreen: View {
                         RoadmapView(steps: roadmapSteps(plan))
                     }
                     SectionHeader(T("progress.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
-                    Card { BadgeGrid(store: badges) }
+                    BadgeRows(store: badges)
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 110)
+                .padding(.bottom, 32)
             }
             .screenBackground()
             .navigationTitle(T("tab.progress"))
@@ -72,8 +71,8 @@ struct ProgressScreen: View {
                 }
             }
             AdaptiveStack {
-                StatTile(value: "\(checks.count)", label: T("progress.checks"), systemImage: "camera.viewfinder")
-                StatTile(value: "\(drills.count)", label: T("progress.drills"), systemImage: "repeat")
+                StatTile(value: "\(checks.count)", label: T("progress.checks"))
+                StatTile(value: "\(drills.count)", label: T("progress.drills"))
             }
         }
     }
@@ -99,7 +98,6 @@ struct ProgressScreen: View {
 
 /// Säulen je Aufnahme: Höhe = Zahl der Fehlerbilder, Zahl über jeder Säule. Kleiner werdende Säulen = besser.
 struct FaultBars: View {
-    @Environment(\.theme) private var theme
     /// Älteste zuerst.
     let checks: [TechniqueCheck]
     let height: CGFloat
@@ -142,7 +140,6 @@ struct FaultBars: View {
 
 /// Karte je Übung: letzte Punktzahl, Veränderung, kleiner Verlauf.
 struct ExerciseProgressCard: View {
-    @Environment(\.theme) private var theme
     let exercise: Exercise
     let checks: [TechniqueCheck]
 
@@ -150,7 +147,7 @@ struct ExerciseProgressCard: View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
-                    Image(systemName: exercise.symbol).foregroundStyle(Brand.accentText).font(.title3)
+                    PoseSketch(pose: DemoArt.pose(for: exercise)).frame(width: 36, height: 46)
                     Text(exercise.title).font(Brand.font(.headline))
                     Spacer()
                     if let stats = ProgressMath.stats(for: exercise.rawValue, in: checks) {
@@ -180,7 +177,6 @@ struct ExerciseProgressCard: View {
 
 /// Fortschritt einer Übung: Verlauf, Kennzahlen, häufigste Fehler, alle Aufnahmen.
 struct ExerciseDetailView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Query(sort: \TechniqueCheck.date, order: .reverse) private var allChecks: [TechniqueCheck]
 
@@ -211,10 +207,10 @@ struct ExerciseDetailView: View {
             VStack(alignment: .leading, spacing: 16) {
                 if let stats = ProgressMath.stats(for: exercise.rawValue, in: allChecks) {
                     AdaptiveStack(spacing: 10) {
-                        StatTile(value: "\(stats.last)", label: T("detail.last"), systemImage: "camera.viewfinder")
-                        StatTile(value: "\(stats.fewest)", label: T("detail.fewest"), systemImage: "star.fill")
+                        StatTile(value: "\(stats.last)", label: T("detail.last"))
+                        StatTile(value: "\(stats.fewest)", label: T("detail.fewest"))
                         StatTile(value: stats.fewerThanStart > 0 ? "−\(stats.fewerThanStart)" : "\(-stats.fewerThanStart)",
-                                 label: T("detail.delta"), systemImage: "arrow.down.right")
+                                 label: T("detail.delta"))
                     }
                     if checks.count >= 2 {
                         Card {
@@ -251,11 +247,9 @@ struct ExerciseDetailView: View {
                         historyRow(check)
                     }
                 } else {
-                    Card {
-                        EmptyStateView(systemImage: exercise.symbol, title: T("detail.empty.title"),
-                                       message: Features.aiPhotoCheck ? exercise.checkpoint : T("setup.3.video"),
-                                       actionTitle: T("detail.empty.cta"), action: { onCheck(exercise) })
-                    }
+                    TechniqueEmpty(exercise: exercise, title: T("detail.empty.title"),
+                                   message: Features.aiPhotoCheck ? exercise.checkpoint : T("setup.3.video"),
+                                   action: T("detail.empty.cta"), onAction: { onCheck(exercise) })
                 }
             }
             .padding(.horizontal, 20)
@@ -290,9 +284,7 @@ struct ExerciseDetailView: View {
                 FaultCountBadge(count: check.faultCount, size: 38)
             }
         }
-        .padding(10)
         .frame(maxWidth: .infinity)
-        .cardSurface()
     }
 
     private func historyRow(_ check: TechniqueCheck) -> some View {
@@ -306,7 +298,7 @@ struct ExerciseDetailView: View {
                 HStack(spacing: 6) {
                     Text(check.date.text(date: .abbreviated, time: .omitted)).font(Brand.font(.subheadline, weight: .semibold))
                     if check.source == "video" {
-                        Label(T("detail.video"), systemImage: "video.fill").font(.caption2.weight(.bold)).foregroundStyle(Brand.accentText)
+                        Text(T("detail.video")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
                     }
                 }
                 Text(check.analysis?.sortedFaults.first?.title ?? T(check.source == VideoHonesty.videoSource ? "video.noDeviation" : "result.noFaults"))
@@ -323,8 +315,8 @@ struct ExerciseDetailView: View {
             Spacer()
             FaultCountBadge(count: check.faultCount, size: 44)
         }
-        .padding(12)
-        .cardSurface()
+        .padding(.vertical, 10)
+        .overlay(alignment: .bottom) { Rectangle().fill(Brand.line).frame(height: 0.5) }
         .contentShape(Rectangle())
         .onTapGesture { editing = check }
         .accessibilityAction(named: T("diary.edit")) { editing = check }
@@ -374,6 +366,39 @@ struct DiaryEditor: View {
                         dismiss()
                     }
                 }
+            }
+        }
+    }
+}
+
+/// Meilensteine als Zeilen: erreicht in Tinte mit Haken, offen in Grau.
+struct BadgeRows: View {
+    let store: BadgeStore
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(store.all) { badge in
+                let done = store.isUnlocked(badge.id)
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(badge.title)
+                            .font(Brand.font(.body, weight: .medium))
+                            .foregroundStyle(done ? Brand.ink : Color.secondary)
+                        Text(badge.detail)
+                            .font(Brand.font(.subheadline))
+                            .foregroundStyle(.secondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    if done {
+                        Image(systemName: "checkmark").foregroundStyle(Brand.accentText).accessibilityHidden(true)
+                    }
+                }
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .bottom) { Rectangle().fill(Brand.line).frame(height: 0.5) }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(done ? .isSelected : [])
             }
         }
     }

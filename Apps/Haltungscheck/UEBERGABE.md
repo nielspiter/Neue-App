@@ -1,5 +1,12 @@
 # Übergabe: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck)
 
+## Stand 25.12.2026 (neues Aussehen „Die Stange“, NICHT kompiliert)
+- Sätze werden im Daumenbereich eingetragen (`SetControls.swift`): Gewicht mit − und +, fünf Zahlen zum Antippen, „Satz erledigt“.
+- Eigener Einstieg, eigene Menüleiste (`SetfolioRoot.swift`) und eigene Bezahlseite (`SetPaywall.swift`) statt der Fassungen des Kerns.
+- `Sources/Views/Flat.swift` ersetzt `Card` und `StatTile` des Kerns in dieser App (Haarlinien statt Kacheln).
+- `screenshots.txt` hat höchstens 26 Fotos. Die Store-Fotos je Sprache (`s-<sprache>-…`) stehen nur noch in der Git-Geschichte.
+- Neu: `Tests/LoadBarTests.swift`.
+
 ## Stand 24.12.2026 (Gesamtprüfung, NICHT kompiliert)
 - Behoben: vergessenes Training endet mit dem letzten Satz, Tausch behält erledigte Sätze, Supersätze bleiben beim Verschieben heil,
   Haken übernimmt die blassen Vorwerte, Ausdauer in Minuten, CSV und Sicherung mit der Uhr des iPhones, Veränderung nur aus vollen Wochen,

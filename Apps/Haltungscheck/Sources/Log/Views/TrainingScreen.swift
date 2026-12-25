@@ -8,10 +8,9 @@ enum FreeLimits {
     static let customLifts = 7
 }
 
-/// Reiter „Training“: oben groß die nächste fällige Routine mit dem einen gefüllten Knopf „Starten“, darunter zwei Zeilen
-/// (Leeres Training, Technik prüfen), die Routinen als schlichte Liste und die Einsteiger-Pläne.
+/// Reiter „Training“: die nächste fällige Routine mit ihren Stangen (dunkel das letzte Mal, orange was heute dazukommt) und
+/// dem einen Knopf „Starten“, darunter Leeres Training, Technik prüfen, die Routinen und die Einsteiger-Pläne als Zeilen.
 struct TrainingScreen: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
     @Environment(WorkoutSession.self) private var session
@@ -43,17 +42,20 @@ struct TrainingScreen: View {
                         ResumeCard().padding(.top, 8)
                     } else if let next = NextUp.find(routines: routines, workouts: workouts) {
                         nextHero(next)
+                    } else {
+                        firstHero
                     }
                     VStack(spacing: 0) {
-                        Button {
-                            Haptics.tap()
-                            session.startEmpty()
-                        } label: {
-                            textRow(T("train.tile.empty"))
+                        // Ohne Routine ist das leere Training schon der große Knopf oben.
+                        if session.current == nil, !routines.isEmpty {
+                            Button {
+                                Haptics.tap()
+                                session.startEmpty()
+                            } label: {
+                                textRow(T("train.tile.empty"))
+                            }
+                            Divider().overlay(Brand.line)
                         }
-                        .disabled(session.current != nil)
-                        .opacity(session.current != nil ? 0.4 : 1)
-                        Divider().overlay(Brand.line)
                         // Version 1.0 ohne KI-Foto-Prüfung (`Features`): die Zeile öffnet die Auswahl im Video-Modus.
                         Button(action: onTechnique) { textRow(T("train.technique")) }
                         Divider().overlay(Brand.line)
@@ -93,12 +95,13 @@ struct TrainingScreen: View {
                         Text(T("train.starters.free")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                     }
                     .padding(.top, 28)
-                    .padding(.bottom, 12)
-                    FlowLayout(spacing: 8) {
-                        ForEach(StarterPlan.all) { plan in
-                            Button { starter = plan } label: { starterChip(plan) }
-                                .buttonStyle(.plain)
+                    .padding(.bottom, 4)
+                    ForEach(StarterPlan.all) { plan in
+                        Button { starter = plan } label: {
+                            textRow(plan.title, value: T("starter.count", plan.items.count))
                         }
+                        .buttonStyle(.plain)
+                        Divider().overlay(Brand.line)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -168,22 +171,40 @@ struct TrainingScreen: View {
     // MARK: Als Nächstes
 
     private func nextHero(_ next: NextUp) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            VStack(alignment: .leading, spacing: 6) {
+        let planned = PlannedLift.list(next.routine.items, workouts: workouts, custom: custom)
+        let shown = planned.prefix(6)
+        return VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(T("next.title"))
-                    .font(Brand.font(.footnote))
+                    .font(Brand.font(.subheadline))
                     .foregroundStyle(.secondary)
                 Text(next.routine.name)
-                    .font(Brand.headingBig(44))
+                    .font(Brand.headingBig(40))
                     .foregroundStyle(Brand.ink)
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(next.shortDetail)
                     .font(Brand.font(.body))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
             }
             .accessibilityElement(children: .combine)
+            .padding(.bottom, 12)
+            ForEach(shown) { PlannedRow(item: $0) }
+            if planned.count > shown.count {
+                Text(T("history.more", planned.count - shown.count))
+                    .font(Brand.font(.subheadline))
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 4)
+            }
+            if planned.contains(where: { $0.plus != nil }) {
+                Text(T("next.orange"))
+                    .font(Brand.font(.footnote))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
+            }
             Button(T("routine.start")) {
                 NextUp.start(next.routine, session: session, workouts: workouts)
             }
@@ -191,19 +212,49 @@ struct TrainingScreen: View {
             .padding(.top, 16)
             .accessibilityLabel(T("next.start.a11y", next.routine.name))
         }
-        .padding(.top, 20)
+        .padding(.top, 16)
     }
 
-    private func textRow(_ title: String) -> some View {
+    /// Ohne Routine: die leere Stange und der schnellste Weg zum ersten Satz.
+    private var firstHero: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            LoadBar(plates: [], bend: 0, style: .large, colors: .app)
+                .frame(height: 130)
+            Text(T("workout.empty.title"))
+                .font(Brand.heading(.title))
+                .foregroundStyle(Brand.ink)
+            Text(T("train.first.hint"))
+                .font(Brand.font(.body))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("train.tile.empty")) {
+                Haptics.tap()
+                session.startEmpty()
+            }
+            .buttonStyle(AccentButtonStyle(fullWidth: true))
+            .padding(.top, 12)
+        }
+        .padding(.top, 8)
+    }
+
+    private func textRow(_ title: String, value: String = "") -> some View {
         HStack {
-            Text(title).font(Brand.font(.body, weight: .medium)).foregroundStyle(Brand.ink)
-            Spacer(minLength: 8)
+            AdaptiveStack(spacing: 6, vertical: .firstTextBaseline) {
+                Text(title).font(Brand.font(.body, weight: .medium)).foregroundStyle(Brand.ink)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                if !value.isEmpty {
+                    Text(value).font(Brand.font(.subheadline)).monospacedDigit().foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary).accessibilityHidden(true)
         }
         .padding(.vertical, 6)
         .frame(minHeight: 56)
         .contentShape(Rectangle())
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Routinen
@@ -238,10 +289,12 @@ struct TrainingScreen: View {
             Button {
                 start(title: routine.name, routineID: routine.id, items: items)
             } label: {
-                Image(systemName: "play")
-                    .font(.title3)
-                    .foregroundStyle(Brand.ink)
-                    .frame(width: 44, height: 44)
+                Text(T("routine.start"))
+                    .font(Brand.font(.body, weight: .medium))
+                    .foregroundStyle(Brand.accentText)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -253,23 +306,10 @@ struct TrainingScreen: View {
         .frame(minHeight: 64)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
-
-    private func starterChip(_ plan: StarterPlan) -> some View {
-        Text(plan.title)
-            .font(Brand.font(.subheadline, weight: .medium))
-            .foregroundStyle(Brand.ink)
-            .lineLimit(1)
-            .padding(.horizontal, 16)
-            .frame(minHeight: 44)
-            .background(Brand.surface2, in: Capsule())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(plan.title + ", " + T("starter.count", plan.items.count))
-    }
 }
 
 /// Einsteiger-Plan ansehen, starten oder als eigene Routine übernehmen.
 struct StarterPlanSheet: View {
-    @Environment(\.theme) private var theme
     @Environment(WorkoutSession.self) private var session
     let plan: StarterPlan
     let onStart: () -> Void
@@ -285,7 +325,7 @@ struct StarterPlanSheet: View {
                     ForEach(plan.items) { item in
                         let lift = LiftLibrary.lift(item.liftID)
                         HStack {
-                            Label(lift.name, systemImage: lift.symbol)
+                            Text(lift.name)
                             Spacer()
                             Text(lift.measure == .time ? "\(item.sets) × " + SetText.time(item.reps) : T("routine.sets.reps", item.sets, item.reps))
                                 .foregroundStyle(.secondary)
@@ -305,7 +345,7 @@ struct StarterPlanSheet: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
-                .background(.bar)
+                .background(Brand.page, ignoresSafeAreaEdges: .bottom)
             }
         }
     }
@@ -348,7 +388,7 @@ struct RoutineEditor: View {
                     ForEach($items) { $item in
                         let lift = LiftLibrary.lift(item.liftID, custom: custom)
                         VStack(alignment: .leading, spacing: 6) {
-                            Label(lift.name, systemImage: lift.symbol)
+                            Text(lift.name).font(Brand.font(.body, weight: .medium))
                             Stepper(T("routine.sets", item.sets), value: $item.sets, in: 1...10)
                             if lift.countsMinutes {
                                 Stepper(T("routine.minutes", item.reps / 60), value: $item.reps, in: 60...10_800, step: 60)

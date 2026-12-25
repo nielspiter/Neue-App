@@ -1,9 +1,11 @@
 import SwiftUI
 
-/// Markenzeichen „Bewegungsbogen“: ein Satz als Bogen über die ganze Breite. `height` (0–1) ist der Anteil der Höhe.
-/// Gemeinsam für App und Sperrbildschirm-Anzeige.
+/// Die Linie der Hantelstange: ein Bogen über die ganze Breite. `height` (0–1) ist der Anteil der Höhe, also wie weit sich
+/// die Stange biegt. Gezeichnet wird sie zusammen mit den Scheiben in `LoadBar`. Gemeinsam für App und Widget.
 struct MotionArcShape: Shape {
     var height: Double
+    /// Rand, damit runde Enden und dicke Striche nicht abgeschnitten werden.
+    var inset: CGFloat = 5
 
     var animatableData: Double {
         get { height }
@@ -11,15 +13,14 @@ struct MotionArcShape: Shape {
     }
 
     func path(in rect: CGRect) -> Path {
-        // Rand, damit runde Enden und dicke Striche nicht abgeschnitten werden.
-        let inset: CGFloat = 5
         let left = rect.minX + inset
         let right = rect.maxX - inset
         let base = rect.maxY - inset
         let peak = max(0, rect.height - 2 * inset) * CGFloat(min(max(height, 0), 1))
         // Bei einer kubischen Kurve liegt der Scheitel auf drei Vierteln der Griffhöhe.
         let handle = peak / 0.75
-        let lean = (right - left) * 0.18
+        // Mit einem Drittel der Breite ist die Kurve genau eine Parabel; darauf sitzen die Scheiben (`LoadBarDrawing`).
+        let lean = (right - left) / 3
         var path = Path()
         path.move(to: CGPoint(x: left, y: base))
         path.addCurve(to: CGPoint(x: right, y: base),

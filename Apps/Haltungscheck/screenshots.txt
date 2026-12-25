@@ -1,111 +1,28 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-# Fotos des KI-Foto-Ablaufs brauchen `-featureAIPhoto YES` (Version 1.0 ohne KI-Foto-Prüfung, Sources/Features.swift).
-# Das Ergebnis-Foto kommt zuletzt: es öffnet die Kamera, und die Kamera-Frage von iOS bliebe sonst auf allen folgenden Fotos.
-1-fragebogen -shotStage 0 -shotQuestion 3
-1b-fragebogen-ort -shotStage 0 -shotQuestion 2
-1c-fragebogen-letzte-frage-preis -shotStage 0 -shotQuestion 5
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26 Fotos.
+1-begruessung -shotStage 0 -shotQuestion 0
+1b-fragebogen -shotStage 0 -shotQuestion 2
 2-plan -shotStage 1 -seedDemo YES
 3-training -shotStage 2 -seedDemo YES
 3b-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES
+3c-pause -shotStage 2 -seedDemo YES -shotWorkout YES -shotRest YES
 5-verlauf -shotStage 2 -seedDemo YES -startTab history
 6-ich -shotStage 2 -seedDemo YES -startTab me
-7-uebung-waehlen -shotStage 2 -seedDemo YES -showPicker YES
-9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-4b-nicht-beurteilbar -shotStage 2 -seedDemo YES -shotView notjudge -featureAIPhoto YES
-4c-nur-figur -shotStage 2 -seedDemo YES -shotView figure -featureAIPhoto YES
-4d-schmerz-hinweis -shotStage 2 -seedDemo YES -shotView pain -featureAIPhoto YES
-4e-selbstausloeser -shotStage 2 -seedDemo YES -shotView timer -featureAIPhoto YES
-3c-training-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-4f-ergebnis-groesste-schrift -shotStage 2 -seedDemo YES -shotView result -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -featureAIPhoto YES
-6b-verlauf-groesste-schrift -shotStage 2 -seedDemo YES -startTab history -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-# App-Store-Fotos je Sprache (Sprachauswahl der App per Startargument -app.language)
-s-de-1-verlauf -shotStage 2 -seedDemo YES -startTab history -app.language de -AppleLanguages (de)
-s-de-2-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES -app.language de -AppleLanguages (de)
-s-de-3-ich -shotStage 2 -seedDemo YES -startTab me -app.language de -AppleLanguages (de)
-s-de-4-uebung-waehlen -shotStage 2 -seedDemo YES -showPicker YES -app.language de -AppleLanguages (de)
-s-de-5-training -shotStage 2 -seedDemo YES -app.language de -AppleLanguages (de)
-s-en-1-verlauf -shotStage 2 -seedDemo YES -startTab history -app.language en -AppleLanguages (en)
-s-en-2-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES -app.language en -AppleLanguages (en)
-s-en-3-ich -shotStage 2 -seedDemo YES -startTab me -app.language en -AppleLanguages (en)
-s-en-4-uebung-waehlen -shotStage 2 -seedDemo YES -showPicker YES -app.language en -AppleLanguages (en)
-s-en-5-training -shotStage 2 -seedDemo YES -app.language en -AppleLanguages (en)
-s-fr-1-verlauf -shotStage 2 -seedDemo YES -startTab history -app.language fr -AppleLanguages (fr)
-s-fr-2-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES -app.language fr -AppleLanguages (fr)
-s-fr-3-ich -shotStage 2 -seedDemo YES -startTab me -app.language fr -AppleLanguages (fr)
-s-fr-4-uebung-waehlen -shotStage 2 -seedDemo YES -showPicker YES -app.language fr -AppleLanguages (fr)
-s-fr-5-training -shotStage 2 -seedDemo YES -app.language fr -AppleLanguages (fr)
-s-es-1-verlauf -shotStage 2 -seedDemo YES -startTab history -app.language es -AppleLanguages (es)
-s-es-2-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES -app.language es -AppleLanguages (es)
-s-es-3-ich -shotStage 2 -seedDemo YES -startTab me -app.language es -AppleLanguages (es)
-s-es-4-uebung-waehlen -shotStage 2 -seedDemo YES -showPicker YES -app.language es -AppleLanguages (es)
-s-es-5-training -shotStage 2 -seedDemo YES -app.language es -AppleLanguages (es)
-s-it-1-verlauf -shotStage 2 -seedDemo YES -startTab history -app.language it -AppleLanguages (it)
-s-it-2-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES -app.language it -AppleLanguages (it)
-s-it-3-ich -shotStage 2 -seedDemo YES -startTab me -app.language it -AppleLanguages (it)
-s-it-4-uebung-waehlen -shotStage 2 -seedDemo YES -showPicker YES -app.language it -AppleLanguages (it)
-s-it-5-training -shotStage 2 -seedDemo YES -app.language it -AppleLanguages (it)
-s-pt-1-verlauf -shotStage 2 -seedDemo YES -startTab history -app.language pt -AppleLanguages (pt)
-s-pt-2-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES -app.language pt -AppleLanguages (pt)
-s-pt-3-ich -shotStage 2 -seedDemo YES -startTab me -app.language pt -AppleLanguages (pt)
-s-pt-4-uebung-waehlen -shotStage 2 -seedDemo YES -showPicker YES -app.language pt -AppleLanguages (pt)
-s-pt-5-training -shotStage 2 -seedDemo YES -app.language pt -AppleLanguages (pt)
-s-nl-1-verlauf -shotStage 2 -seedDemo YES -startTab history -app.language nl -AppleLanguages (nl)
-s-nl-2-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES -app.language nl -AppleLanguages (nl)
-s-nl-3-ich -shotStage 2 -seedDemo YES -startTab me -app.language nl -AppleLanguages (nl)
-s-nl-4-uebung-waehlen -shotStage 2 -seedDemo YES -showPicker YES -app.language nl -AppleLanguages (nl)
-s-nl-5-training -shotStage 2 -seedDemo YES -app.language nl -AppleLanguages (nl)
-s-pl-1-verlauf -shotStage 2 -seedDemo YES -startTab history -app.language pl -AppleLanguages (pl)
-s-pl-2-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES -app.language pl -AppleLanguages (pl)
-s-pl-3-ich -shotStage 2 -seedDemo YES -startTab me -app.language pl -AppleLanguages (pl)
-s-pl-4-uebung-waehlen -shotStage 2 -seedDemo YES -showPicker YES -app.language pl -AppleLanguages (pl)
-s-pl-5-training -shotStage 2 -seedDemo YES -app.language pl -AppleLanguages (pl)
-# Belegfotos für die Freigabe (FREIGABE.md Blocker a1), Beispieldaten ohne Kamera und ohne Netz (Sources/ScreenshotSupport.swift).
-# Stehen hinter den Store-Fotos: `-shotScreen faults` legt eine Video-Aufnahme an, die sonst auf `s-*-3`/`s-*-4` zu sehen wäre.
-4g-video-abweichung -shotStage 2 -seedDemo YES -shotVideo deviation
-4h-video-ohne-abweichung -shotStage 2 -seedDemo YES -shotVideo clean
-4i-video-nicht-erkannt -shotStage 2 -seedDemo YES -shotVideo unrecognised
-4j-fehlerbilder-nach-video -shotStage 2 -seedDemo YES -shotScreen faults
-7b-uebungsliste-filter -shotStage 2 -seedDemo YES -shotScreen lifts -shotFilter chest:barbell
-7c-uebung-so-gehts -shotStage 2 -seedDemo YES -shotScreen liftpage:squat
-7d-uebung-technik -shotStage 2 -seedDemo YES -shotScreen liftpage:squat:technique
-3d-pausen-uhr -shotStage 2 -seedDemo YES -shotWorkout YES -shotRest YES
+6b-statistik -shotStage 2 -seedDemo YES -shotScreen stats
+7-uebung -shotStage 2 -seedDemo YES -shotScreen liftpage:bench_press
+7b-uebungsliste -shotStage 2 -seedDemo YES -shotScreen lifts -shotFilter chest:barbell
+7c-technik-uebung-waehlen -shotStage 2 -seedDemo YES -showPicker YES
 8-speichern -shotStage 2 -seedDemo YES -shotScreen finish
 8b-zusammenfassung -shotStage 2 -seedDemo YES -shotScreen summary
-6c-statistik -shotStage 2 -seedDemo YES -shotScreen stats
-6d-koerpermasse -shotStage 2 -seedDemo YES -shotScreen measures
-6e-einstellungen -shotStage 2 -seedDemo YES -shotScreen settings
-4k-video-abweichung-englisch -shotStage 2 -seedDemo YES -shotVideo deviation -app.language en -AppleLanguages (en)
-3e-training-bearbeiten -shotStage 2 -seedDemo YES -shotScreen edit
-5b-training-details -shotStage 2 -seedDemo YES -shotScreen history
-6f-daten-sichern -shotStage 2 -seedDemo YES -shotScreen backup
-3f-pause-groesste-schrift -shotStage 2 -seedDemo YES -shotWorkout YES -shotRest YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9b-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl -AppleLanguages (pl)
-6g-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-6h-einstellungen-groesste-schrift -shotStage 2 -seedDemo YES -shotScreen settings -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-6i-statistik-groesste-schrift -shotStage 2 -seedDemo YES -shotScreen stats -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-8c-zusammenfassung-groesste-schrift -shotStage 2 -seedDemo YES -shotScreen summary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9d-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-2b-plan-groesste-schrift -shotStage 1 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-3g-training-laeuft-groesste-schrift -shotStage 2 -seedDemo YES -shotWorkout YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-5c-kalender -shotStage 2 -seedDemo YES -shotScreen calendar
-6j-sprache -shotStage 2 -seedDemo YES -shotScreen language
-7e-uebung-ueberblick -shotStage 2 -seedDemo YES -shotScreen liftpage:bench_press
-1d-fragebogen-start -shotStage 0 -shotQuestion 0
-6k-einstellungen-polnisch -shotStage 2 -seedDemo YES -shotScreen settings -app.language pl -AppleLanguages (pl)
-2c-plan-franzoesisch -shotStage 1 -seedDemo YES -app.language fr -AppleLanguages (fr)
-9c-bezahlseite-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (fr)
+9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+11-gross-training -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11b-gross-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11c-gross-zusammenfassung -shotStage 2 -seedDemo YES -shotScreen summary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11d-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+12-polnisch-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES -app.language pl -AppleLanguages (pl)
+12b-franzoesisch-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (fr)
+12c-englisch-verlauf -shotStage 2 -seedDemo YES -startTab history -app.language en -AppleLanguages (en)
 dark
-10-training-dunkel -shotStage 2 -seedDemo YES -shotWorkout YES
-10b-pause-dunkel -shotStage 2 -seedDemo YES -shotWorkout YES -shotRest YES
-10c-start-dunkel -shotStage 2 -seedDemo YES
-10d-verlauf-dunkel -shotStage 2 -seedDemo YES -startTab history
-10e-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
-10f-video-dunkel -shotStage 2 -seedDemo YES -shotVideo deviation
-10g-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
-10h-statistik-dunkel -shotStage 2 -seedDemo YES -shotScreen stats
-10i-einstellungen-dunkel -shotStage 2 -seedDemo YES -shotScreen settings
-10j-fragebogen-dunkel -shotStage 0 -shotQuestion 3
-10k-plan-dunkel -shotStage 1 -seedDemo YES
-light
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -featureAIPhoto YES
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -featureAIPhoto YES
+10-dunkel-training -shotStage 2 -seedDemo YES
+10b-dunkel-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES
+10c-dunkel-verlauf -shotStage 2 -seedDemo YES -startTab history
+10d-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

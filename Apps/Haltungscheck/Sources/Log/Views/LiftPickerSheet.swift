@@ -4,7 +4,6 @@ import PhotoCore
 
 /// Übung wählen: Suche, Filter nach Muskel und Gerät, Mehrfachauswahl, eigene Übung anlegen (gratis bis 7).
 struct LiftPickerSheet: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(CoreServices.self) private var core
     @Query(sort: \CustomLift.created) private var custom: [CustomLift]
@@ -58,7 +57,7 @@ struct LiftPickerSheet: View {
                     Button {
                         creating = true
                     } label: {
-                        Label(T("lift.custom.new"), systemImage: "plus.circle")
+                        Text(T("lift.custom.new")).font(Brand.font(.body, weight: .medium)).foregroundStyle(Brand.accentText)
                     }
                 }
                 Section {
@@ -75,23 +74,18 @@ struct LiftPickerSheet: View {
                             }
                         } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: lift.symbol)
-                                    .foregroundStyle(Brand.accentText)
-                                    .frame(width: 32, height: 32)
-                                    .background(theme.accent.opacity(0.12), in: Circle())
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(lift.name).foregroundStyle(.primary)
+                                    Text(lift.name).font(Brand.font(.body)).foregroundStyle(Brand.ink)
                                     Text(lift.muscle.title + " · " + lift.equipment.title + (lift.technique != nil ? " · " + T("picker.hastechnique") : ""))
-                                        .font(.caption)
+                                        .font(Brand.font(.subheadline))
                                         .foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 if let index = selected.firstIndex(of: lift.id) {
                                     Text("\(index + 1)")
-                                        .font(.caption.weight(.bold))
-                                        .foregroundStyle(theme.onAccent)
-                                        .frame(width: 24, height: 24)
-                                        .background(theme.accent, in: Circle())
+                                        .font(Brand.number(.title3))
+                                        .monospacedDigit()
+                                        .foregroundStyle(Brand.accentText)
                                 }
                             }
                         }
@@ -99,6 +93,7 @@ struct LiftPickerSheet: View {
                     }
                 }
             }
+            .listStyle(.plain)
             .searchable(text: $search, prompt: T("picker.search"))
             .navigationTitle(T("workout.add"))
             .navigationBarTitleDisplayMode(.inline)
@@ -113,10 +108,8 @@ struct LiftPickerSheet: View {
                         onAdd(selected)
                         dismiss()
                     }
-                    .buttonStyle(.primary)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 10)
-                    .background(.bar)
+                    .buttonStyle(AccentButtonStyle(fullWidth: true))
+                    .thumbPanel()
                 }
             }
             .sheet(isPresented: $creating) {
@@ -139,10 +132,10 @@ struct LiftPickerSheet: View {
         } label: {
             Text(title)
                 .font(Brand.font(.subheadline, weight: active ? .semibold : .regular))
-                .foregroundStyle(active ? theme.onAccent : Color.primary)
+                .foregroundStyle(active ? Brand.page : Brand.ink)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
-                .background(active ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.12)), in: Capsule())
+                .background(active ? Brand.ink : Brand.surface2, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(active ? .isSelected : [])

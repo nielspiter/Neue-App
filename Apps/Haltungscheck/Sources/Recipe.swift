@@ -22,7 +22,7 @@ enum AppRecipe {
         cornerRadius: Brand.corner,
         scanSymbol: "figure.strengthtraining.functional",
         surface: .outlined,
-        buttonShape: .capsule,
+        buttonShape: .rounded,
         buttonFill: .solid,
         backdrop: .plain,
         headingWeight: .semibold,
@@ -195,16 +195,9 @@ enum AppRecipe {
         Badge(id: "all_green", title: T("badge.all_green"), detail: T("badge.all_green.d"), systemImage: "checkmark.seal.fill")
     ] }
 
+    /// Fragen nach der Begrüßung (`WelcomeView`): Alter, Ort, Tage, Erfahrung, Schmerzen.
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "dumbbell.fill", bullets: [
-                    T("q.welcome.b1"), T("q.welcome.b2"),
-                    // Version 1.0 ohne KI-Foto-Prüfung (`Features`): nur die Video-Prüfung auf dem iPhone.
-                    Features.aiPhotoCheck ? T("q.welcome.b3") : T("q.welcome.b3.video")
-                ])
-            ),
             OnboardingQuestion(id: "birthYear", title: T("q.birth.title"), subtitle: T("q.birth.sub"), kind: .birthYear),
             OnboardingQuestion(
                 id: "equipment", title: T("q.equipment.title"), subtitle: T("q.equipment.sub"),

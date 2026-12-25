@@ -35,29 +35,13 @@ struct HaltungscheckApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in
-                    let plan = TechniquePlan.make(from: answers)
-                    planStore.plan = plan
-                    core.paywall = AppRecipe.paywall()
-                },
-                plan: { _, next in
-                    DiaryPlanView(onContinue: next)
-                },
-                main: {
-                    RootView()
-                }
-            )
+            SetfolioRoot()
             .environment(core)
             .environment(planStore)
             .environment(badges)
             .environment(session)
             .environment(launcher)
             .environment(\.theme, AppRecipe.theme)
-            .environment(\.onboardingHero, AnyView(ArcHero()))
-            .environment(\.paywallHero, AnyView(ArcHero(width: 132)))
             .environment(\.locale, AppLanguage.locale)
             .tint(Brand.accentText)
             .id(language)

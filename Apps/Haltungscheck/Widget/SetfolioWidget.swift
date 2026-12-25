@@ -54,14 +54,14 @@ struct WorkoutLiveActivity: Widget {
                     }
                 }
             } compactLeading: {
-                MiniArc().accessibilityHidden(true)
+                MiniBar()
             } compactTrailing: {
                 WorkoutClock(state: context.state, isOver: context.isStale)
                     .font(.system(size: 14, weight: .medium).monospacedDigit())
                     .foregroundStyle(Live.accent)
                     .frame(maxWidth: 48)
             } minimal: {
-                MiniArc().accessibilityHidden(true)
+                MiniBar()
             }
             .keylineTint(Live.accent)
         }
@@ -76,12 +76,12 @@ private enum LiveText {
     }
 }
 
-/// Kleiner Bogen (Markenzeichen) für die Dynamic Island.
-private struct MiniArc: View {
+/// Die geladene Stange (Markenzeichen): weiß, die äußere Scheibe orange.
+private struct MiniBar: View {
     var body: some View {
-        MotionArcShape(height: 1)
-            .stroke(Live.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-            .frame(width: 26, height: 22)
+        LoadBar(plates: [LoadPlate(kg: 20), LoadPlate(kg: 10, tone: .added)], bend: 0.7, style: .tiny,
+                colors: LoadBarColors(ink: .white, added: Live.accent, open: Live.sub))
+            .frame(width: 34, height: 22)
     }
 }
 
@@ -133,7 +133,8 @@ private struct WorkoutLockView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .lastTextBaseline) {
+            HStack(alignment: .center, spacing: 12) {
+                MiniBar()
                 VStack(alignment: .leading, spacing: 2) {
                     Text(LiveText.headline(title: title, state: state, isOver: isOver))
                         .font(.headline)

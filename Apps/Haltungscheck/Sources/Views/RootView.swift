@@ -20,7 +20,8 @@ struct RootView: View {
     @Query private var customLifts: [CustomLift]
     @Environment(\.scenePhase) private var scenePhase
 
-    @State private var tab = "training"
+    @State private var tab: DiaryTab = .training
+    @State private var keyboardShown = false
     @State private var summaryID: SummaryRoute?
     @State private var exercise: Exercise = .squat
     @State private var showPicker = false
@@ -32,29 +33,33 @@ struct RootView: View {
     /// Standbild aus dem Video für die KI-Fehlerliste (statt Kamera).
     @State private var stillImages: [UIImage] = []
 
+    /// Die drei Reiter mit eigener Menüleiste. Eigene Eigenschaft, damit `body` für den Übersetzer kurz bleibt.
+    private var tabs: some View {
+        VStack(spacing: 0) {
+            TabView(selection: $tab) {
+                HistoryScreen(onStart: { tab = .training })
+                    .id(unitRaw)
+                    .toolbar(.hidden, for: .tabBar)
+                    .tag(DiaryTab.history)
+                TrainingScreen(onTechnique: { startCheck(nil) })
+                    .toolbar(.hidden, for: .tabBar)
+                    .tag(DiaryTab.training)
+                MeScreen()
+                    .id(unitRaw)
+                    .toolbar(.hidden, for: .tabBar)
+                    .tag(DiaryTab.me)
+            }
+            // Über der Tastatur stünde die Leiste nur im Weg.
+            if !keyboardShown { DiaryTabBar(selection: $tab) }
+        }
+        .background(Brand.page.ignoresSafeArea())
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardShown = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardShown = false }
+    }
+
     var body: some View {
         @Bindable var session = session
-        TabShell(
-            tabs: [
-                ShellTab(id: "history", title: T("tab.history"), systemImage: "clock.arrow.circlepath") {
-                    HistoryScreen(onStart: { tab = "training" })
-                        .id(unitRaw)
-                },
-                ShellTab(id: "training", title: T("tab.training"), systemImage: "dumbbell.fill") {
-                    TrainingScreen(onTechnique: { startCheck(nil) })
-                },
-                ShellTab(id: "me", title: T("tab.me"), systemImage: "person.crop.circle") {
-                    MeScreen()
-                        .id(unitRaw)
-                }
-            ],
-            selection: $tab,
-            scanLabel: T("scan.button"),
-            // Kein schwebender Knopf: Training startet über den großen Knopf auf „Training“,
-            // die Technik-Prüfung über die Übungs-Seite (Soll P1, V1).
-            hidesScanButtonOn: ["history", "training", "me"],
-            onScan: { startCheck(nil) }
-        )
+        tabs
         .fullScreenCover(isPresented: $session.isPresented) {
             ActiveWorkoutView(onSaved: { workout in
                 let id = workout.id
@@ -173,7 +178,7 @@ struct RootView: View {
             showScan = true
         }
         .onAppear {
-            if let start = ScreenshotSupport.startTab { tab = start }
+            if let start = ScreenshotSupport.startTab.flatMap(DiaryTab.init(rawValue:)) { tab = start }
             // Nach dem Fragebogen geht es zum Tagebuch, nicht mehr direkt zur Kamera (Tagebuch zuerst).
             FirstCheck.pending = false
         }
@@ -272,7 +277,6 @@ struct SummaryRoute: Identifiable {
 
 /// Auswahl der Übung und Aufbau-Hilfe, bevor die Kamera aufgeht.
 struct ExercisePickerSheet: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \TechniqueCheck.date, order: .reverse) private var checks: [TechniqueCheck]
@@ -288,7 +292,6 @@ struct ExercisePickerSheet: View {
     @State private var showVideoLibrary = false
     @State private var timerMode: TimerCamera.Mode?
 
-    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
     /// Version 1.0 ohne KI-Foto-Prüfung: nur Video (Aufnahme mit Selbstauslöser oder aus Fotos), ausgewertet auf dem iPhone.
     private var videoOnly: Bool { !Features.aiPhotoCheck }
 
@@ -302,15 +305,20 @@ struct ExercisePickerSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(videoOnly ? T("picker.sub.video") : T("picker.sub")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
-                    LazyVGrid(columns: columns, spacing: 12) {
+                    VStack(spacing: 0) {
                         ForEach(ordered) { exercise in
-                            tile(exercise)
+                            row(exercise)
+                            Divider().overlay(Brand.line)
                         }
                     }
-                    SectionHeader(T("picker.setup"))
-                    Card { SetupGuide(exercise: selected, videoMode: videoOnly) }
+                    Text(T("picker.setup"))
+                        .font(Brand.heading(.title3))
+                        .foregroundStyle(Brand.ink)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.top, 12)
+                    SetupGuide(exercise: selected, videoMode: videoOnly)
                     if !videoOnly {
-                        Label(T("privacy.photo"), systemImage: "lock.shield")
+                        Text(T("privacy.photo"))
                             .font(Brand.font(.footnote))
                             .foregroundStyle(.secondary)
                     }
@@ -331,14 +339,14 @@ struct ExercisePickerSheet: View {
                     if videoOnly {
                         // Ohne KI-Foto-Prüfung ist das Video der Hauptweg (Aufnahme oder Auswahl aus Fotos).
                         videoMenu(T("picker.primary.video"))
-                            .buttonStyle(.primary)
+                            .buttonStyle(AccentButtonStyle(fullWidth: true))
                     } else {
                         Button {
                             if let selected { onStart(selected) }
                         } label: {
                             Label(T("picker.start"), systemImage: "camera.fill")
                         }
-                        .buttonStyle(.primary)
+                        .buttonStyle(AccentButtonStyle(fullWidth: true))
                         HStack(spacing: 10) {
                             if TimerCamera.isAvailable {
                                 Button {
@@ -355,9 +363,8 @@ struct ExercisePickerSheet: View {
                     Text(T("picker.video.d")).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
                 .disabled(selected == nil)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 10)
-                .background(.bar)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .thumbPanel()
             }
             .photosPicker(isPresented: $showVideoLibrary, selection: $videoItem, matching: .videos)
             .fullScreenCover(item: $timerMode) { mode in
@@ -411,36 +418,41 @@ struct ExercisePickerSheet: View {
         .disabled(loadingVideo)
     }
 
-    private func tile(_ exercise: Exercise) -> some View {
+    /// Eine Übung als Zeile: die gezeichnete Haltung, der Name, die letzte Prüfung. Orange heißt gewählt.
+    private func row(_ exercise: Exercise) -> some View {
         let last = checks.first { $0.exercise == exercise.rawValue }
         let isSelected = selected == exercise
         return Button {
             Haptics.tick()
             selected = exercise
         } label: {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Image(systemName: exercise.symbol)
-                        .font(.title2.weight(.semibold))
-                        .foregroundStyle(isSelected ? theme.onAccent : Brand.accentText)
-                        .frame(width: 44, height: 44)
-                        .background(isSelected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.12)), in: Circle())
-                    Spacer()
-                    if let last {
-                        FaultCountBadge(count: last.faultCount, size: 30)
-                    }
+            HStack(spacing: 16) {
+                PoseSketch(pose: DemoArt.pose(for: exercise), color: isSelected ? Brand.accent : Brand.ink)
+                    .frame(width: 48, height: 60)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(exercise.title)
+                        .font(Brand.font(.body, weight: .medium))
+                        .foregroundStyle(isSelected ? Brand.accentText : Brand.ink)
+                    Text(last.map { T("picker.last", $0.date.relativeNamed) } ?? T("picker.new"))
+                        .font(Brand.font(.subheadline))
+                        .foregroundStyle(.secondary)
                 }
-                Text(exercise.title).font(Brand.font(.headline)).foregroundStyle(.primary)
-                Text(last.map { T("picker.last", $0.date.relativeNamed) } ?? T("picker.new"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 4)
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Brand.accentText)
+                        .accessibilityHidden(true)
+                }
             }
-            .padding(14)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .cardSurface(selected: isSelected)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

@@ -165,7 +165,6 @@ struct AngleRow: View {
 
 /// Ein Technik-Fehler mit Grund, Merksatz und Übung zum Korrigieren.
 struct FaultCard: View {
-    @Environment(\.theme) private var theme
     let fault: TechniqueFault
     var index: Int?
     /// Aus dem Video geschätzt: nie „Sicher gesehen“ (Freigabe-Befund A12).
@@ -185,29 +184,19 @@ struct FaultCard: View {
         }
     }
 
-    private var certaintySymbol: String {
-        switch certainty {
-        case .sure: return "eye.fill"
-        case .check: return "arrow.clockwise"
-        case .estimate: return "ruler"
-        }
-    }
-
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
                 if index == 1 {
-                    Label(T("result.first"), systemImage: "1.circle.fill")
-                        .font(.caption.weight(.bold))
+                    Text(T("result.first"))
+                        .font(Brand.font(.footnote, weight: .medium))
                         .foregroundStyle(Brand.accentText)
                 }
                 HStack(alignment: .top, spacing: 10) {
                     if let index {
                         Text("\(index)")
-                            .font(.subheadline.weight(.heavy))
-                            .foregroundStyle(theme.onAccent)
-                            .frame(width: 28, height: 28)
-                            .background(theme.accent, in: Circle())
+                            .font(Brand.number(.title3))
+                            .foregroundStyle(.secondary)
                     }
                     VStack(alignment: .leading, spacing: 3) {
                         Text(fault.title).font(Brand.heading(.headline))
@@ -218,26 +207,22 @@ struct FaultCard: View {
                     Spacer(minLength: 0)
                     VStack(alignment: .trailing, spacing: 4) {
                         SeverityTag(severity: fault.severity)
-                        Label(certaintyText, systemImage: certaintySymbol)
-                            .font(.caption2.weight(.semibold))
+                        Text(certaintyText)
+                            .font(Brand.font(.caption))
                             .foregroundStyle(certainty == .check ? Color.orange : Color.secondary)
                     }
                 }
                 if !fault.cue.isEmpty {
-                    HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "quote.opening").foregroundStyle(Brand.accentText)
-                        Text(fault.cue).font(Brand.font(.subheadline, weight: .semibold))
-                    }
-                    .padding(10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(theme.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    Text(fault.cue)
+                        .font(Brand.heading(.headline))
+                        .foregroundStyle(Brand.accentText)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if !fault.drill.isEmpty {
-                    Label {
-                        Text(fault.drill).font(Brand.font(.footnote))
-                    } icon: {
-                        Image(systemName: "figure.cooldown").foregroundStyle(theme.accentSecondary)
-                    }
+                    Text(fault.drill)
+                        .font(Brand.font(.subheadline))
+                        .foregroundStyle(Brand.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if let onDrill {
                     Button {
@@ -287,24 +272,17 @@ struct SeverityTag: View {
 
 /// Zahl der Fehlerbilder einer Aufnahme (weniger ist besser). Bewusst keine Note für die Person.
 struct FaultCountBadge: View {
-    @Environment(\.theme) private var theme
     let count: Int
     var size: CGFloat = 54
 
     var body: some View {
-        ZStack {
-            // Null Fehlerbilder ist kein grünes „alles gut“: nur „nichts Auffälliges gesehen“ (neutral).
-            Circle().fill((count == 0 ? Color.secondary : theme.accent).opacity(0.14))
-            if count == 0 {
-                Image(systemName: "eye").font(.system(size: size * 0.36, weight: .semibold)).foregroundStyle(.secondary)
-            } else {
-                Text("\(count)").font(.system(size: size * 0.4, weight: .bold, design: theme.fontDesign).monospacedDigit())
-                    .foregroundStyle(Brand.accentText)
-            }
-        }
-        .frame(width: size, height: size)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("faultcount.a11y", count))
+        Text("\(count)")
+            .font(size >= 44 ? Brand.number(.title) : Brand.number(.title2))
+            .monospacedDigit()
+            // Null Fehlerbilder ist kein grünes „alles gut“: nur eine ruhige Null.
+            .foregroundStyle(count == 0 ? Color.secondary : Brand.ink)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("faultcount.a11y", count))
     }
 }
 
@@ -332,7 +310,6 @@ struct PainCard: View {
 
 /// Kurzer, immer sichtbarer Hinweis bei Schmerzen.
 struct PainLine: View {
-    @Environment(\.theme) private var theme
 
     var body: some View {
         Label(T("pain.line"), systemImage: "hand.raised.fill")
@@ -343,51 +320,54 @@ struct PainLine: View {
 
 /// Kurze Anleitung, wie das Handy aufgestellt wird: seitlich, auf Hüfthöhe, ganzer Körper im Bild.
 struct SetupGuide: View {
-    @Environment(\.theme) private var theme
     let exercise: Exercise?
     /// Video statt Foto (Version 1.0 ohne KI-Foto-Prüfung, `Features`): Schritte fürs Filmen.
     var videoMode = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 14) {
-                Image(systemName: "iphone")
-                    .font(.system(size: 30, weight: .semibold))
-                    .foregroundStyle(Brand.accentText)
-                Image(systemName: "arrow.right")
-                    .foregroundStyle(.secondary)
-                Text(T("setup.distance")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                Image(systemName: "arrow.left")
-                    .foregroundStyle(.secondary)
+            HStack(alignment: .bottom, spacing: 12) {
+                // Das Handy steht seitlich auf Hüfthöhe: Umriss links, Abstand als Maßlinie, Haltung rechts.
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .strokeBorder(Brand.ink, lineWidth: 2)
+                    .frame(width: 22, height: 42)
+                    .padding(.bottom, 34)
+                VStack(spacing: 6) {
+                    Text(T("setup.distance")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
+                    Rectangle().fill(Brand.oldArc).frame(height: 1.5)
+                }
+                .padding(.bottom, 54)
                 PoseSketch(pose: DemoArt.pose(for: exercise ?? .squat))
-                    .frame(width: 84, height: 112)
+                    .frame(width: 96, height: 128)
             }
             .frame(maxWidth: .infinity)
-            step("1.circle.fill", T("setup.1"))
-            step("2.circle.fill", T("setup.2"))
-            if videoMode {
-                step("3.circle.fill", T("setup.3.video"))
-                step("timer", T("setup.timer.video"))
-            } else {
-                step("3.circle.fill", exercise?.checkpoint ?? T("setup.3"))
-                step("timer", T("setup.timer"))
-            }
+            .accessibilityElement(children: .combine)
+            step(1, T("setup.1"))
+            step(2, T("setup.2"))
+            step(3, videoMode ? T("setup.3.video") : exercise?.checkpoint ?? T("setup.3"))
+            step(4, videoMode ? T("setup.timer.video") : T("setup.timer"))
         }
     }
 
-    private func step(_ icon: String, _ text: String) -> some View {
-        Label {
-            Text(text).font(Brand.font(.subheadline))
-        } icon: {
-            Image(systemName: icon).foregroundStyle(Brand.accentText)
+    private func step(_ number: Int, _ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text("\(number)")
+                .font(Brand.number(.title3))
+                .foregroundStyle(.secondary)
+                .frame(minWidth: 18, alignment: .leading)
+            Text(text)
+                .font(Brand.font(.body))
+                .foregroundStyle(Brand.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
 /// Kleine Linien-Skizze der Position, die fotografiert wird (Aufbau-Hilfe je Übung).
 struct PoseSketch: View {
-    @Environment(\.theme) private var theme
     let pose: BodyPose
+    var color: Color = Brand.ink
 
     var body: some View {
         Canvas { context, size in
@@ -397,10 +377,11 @@ struct PoseSketch: View {
                 limbs.move(to: point(a))
                 limbs.addLine(to: point(b))
             }
-            context.stroke(limbs, with: .color(theme.accentSecondary), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+            context.stroke(limbs, with: .color(color), style: StrokeStyle(lineWidth: size.width / 17, lineCap: .round, lineJoin: .round))
             if let head = pose.head {
                 let c = point(head)
-                context.fill(Path(ellipseIn: CGRect(x: c.x - 7, y: c.y - 7, width: 14, height: 14)), with: .color(theme.accentSecondary))
+                let r = size.width / 12
+                context.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)), with: .color(color))
             }
             let floorY = (max(pose.ankle?.y ?? 0.86, pose.wrist?.y ?? 0) * size.height) + 4
             context.fill(Path(CGRect(x: 0, y: floorY, width: size.width, height: 2)), with: .color(.secondary.opacity(0.4)))

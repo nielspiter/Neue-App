@@ -23,8 +23,8 @@ Fortschritt je Übung. Keine Note für die Person.
 | Abos | `haltungscheck.premium.yearly` (21,99 €, 7 Tage gratis), `haltungscheck.premium.monthly` (2,99 €) – Annahme 14.12.2026, siehe unten; kein Wochen-Abo, kein Einmalkauf (Entscheidung Niels 28.11.: 7 Tage gratis, dann Abo, etwa 10 % unter der Konkurrenz) |
 | Gratis | Version 1.0: keine KI-Checks (Foto-Prüfung aus), Video-Auswertung auf dem iPhone immer gratis. Ab 1.1: 3 Technik-Checks mit KI-Fehlerliste |
 | Aufbau | Zeile „Haltungscheck“ aus `docs/VARIANTEN.md`: klassische Menüleiste mit Wörtern unter allen Zeichen, ohne schwebenden Knopf (Aufnahme über einen großen Knopf auf „Training“), Fortschritt in Abschnitten, Kacheln, linksbündig, Plan dann Hauptbereich (keine Bezahlseite vor dem ersten Ergebnis, Messlatte A1), Bezahlseite „ruhig“, Analyse mit Ringen, Ecken-Rahmen, Fahrplan als Zeitleiste, Haarlinien ohne Schatten, Knöpfe einfarbig, schlichter Hintergrund, Schrift normal/fett |
-| Aussehen | Grundstil „Bogen“ (gemeinsamer Platz 1 Claude + Astra, `entwuerfe/bewertung.md`): Grundfläche kühles Hellgrau `#F3F6FA`, weiße Karten, Text Tinte `#19212D`, ein Akzent Orange `#C2410C` (Dunkelmodus `#FF9562`), Rekorde in Petrol `#087467` (Dunkelmodus `#65D7C5`), Ecken 24 pt, Kapsel-Knöpfe, keine Verläufe; Schriften Plus Jakarta Sans (Titel) und Outfit (Text, dünne große Zahlen); Markenzeichen: ein Bogen je Satz bzw. Training (Wochenziel, Satzanzeige, Verlauf, Symbol). Alle Werte in `Sources/Log/Brand.swift` und `Sources/Recipe.swift` |
-| Symbol | Drei flache Satz-Bögen auf einer Grundlinie, die ersten zwei in Tinte, der letzte in Orange, auf Weiß (`icon_motif.py`) |
+| Aussehen | Motiv „Die Stange“ (25.12.2026): geladene Stange mit echten Scheiben, dunkel das letzte Mal, orange was dazugekommen ist, sie biegt sich mit der Last; leer = leere Seite; in der Pause füllt sie sich. Weißer Grund ohne Karten, Haarlinien, Tinte `#19212D`, ein Orange `#C2410C` (dunkel `#FF9562`), Ecken 16 pt; Plus Jakarta Sans (Titel) und Outfit (Text, dünne große Zahlen). Zeichnung `Shared/LoadBar.swift`, Rechnung `Sources/Log/LoadViews.swift`, Farben `Sources/Log/Brand.swift` |
+| Symbol | Die geladene, gebogene Stange, äußere Scheibe orange, auf Weiß (`icon_motif.py`) |
 
 ## Eigener Nutzen
 - **Gelenkwinkel auf dem iPhone geschätzt:** Das iPhone erkennt Schulter, Ellbogen, Handgelenk, Hüfte, Knie und Knöchel selbst
@@ -121,7 +121,7 @@ Trainerin oder einem Trainer gegenlesen lassen). Bis dahin heißen die Bereiche 
   und Wiederholungen, nutzt in 1.0 keine KI, macht keine Körperfotos und sagt nichts über das Aussehen.
 - **Hausrunde (Laufen):** zeichnet Strecke und Zeit unterwegs auf. Setfolio nutzt keinen Standort; Laufen oder Radfahren lässt
   sich nur als Dauer in Minuten neben dem Krafttraining notieren.
-- Eigen sind: Vorwert vom letzten Mal je Satz, Pausen-Uhr mit Bogen, Supersätze, Scheibenrechner, Steigern-Hinweis mit Grund.
+- Eigen sind: Vorwert vom letzten Mal je Satz, Pausen-Uhr, die die Stange füllt, Supersätze, Scheibenrechner, Steigern-Hinweis mit Grund.
 
 ## Schutz
 - Ab 16 über das Geburtsjahr; die KI wertet keine Fotos aus, auf denen jemand jünger wirken könnte.

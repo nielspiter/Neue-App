@@ -94,6 +94,15 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: AppLanguage.locale, arguments: args)
 }
 
+/// Text des Kerns in der gewählten Sprache (Bezahlseite).
+func coreText(_ key: String) -> String {
+    CoreText.current(key)
+}
+
+func coreText(_ key: String, _ args: CVarArg...) -> String {
+    String(format: CoreText.current(key), locale: AppLanguage.locale, arguments: args)
+}
+
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
     var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppLanguage.locale)) }
@@ -109,7 +118,19 @@ extension Double {
 extension Date {
     /// Datum in der App-Sprache (`formatted(date:time:)` nähme immer die des iPhones).
     func text(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
-        formatted(Date.FormatStyle(date: date, time: time, locale: AppLanguage.locale))
+        let text = formatted(Date.FormatStyle(date: date, time: time, locale: AppLanguage.locale))
+        // Kurzes Datum ohne Umbruch („19. Dez. 2026“).
+        return time == .omitted && date == .abbreviated ? text.replacingOccurrences(of: " ", with: "\u{00A0}") : text
+    }
+
+    /// Tag und Monat mit festen Leerzeichen, damit das Datum nie umbricht: „19. Dezember“.
+    var dayMonth: String {
+        formatted(.dateTime.day().month(.wide).locale(AppLanguage.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
+    }
+
+    /// Kurz mit festen Leerzeichen: „19. Dez.“
+    var dayMonthShort: String {
+        formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     /// Abstand zu heute in Worten („gestern“, „letzte Woche“, „vor 3 Tagen“) in der App-Sprache, nicht der des iPhones.
