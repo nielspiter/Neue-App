@@ -57,60 +57,24 @@ enum FocusSetValues {
     }
 }
 
-/// Die Hauptsache des Satzes: große Zahl zwischen − und +, das letzte Mal darunter und die beladene Stange.
-/// Bei Übungen ohne Gewicht stehen hier Wiederholungen oder Sekunden.
+/// Die Hauptsache des Satzes: große Zahl zwischen − und +. Bei Übungen ohne Gewicht Wiederholungen oder Sekunden.
+/// Das Bild dazu steht in `SetLoad`.
 struct SetHero: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let set: LoggedSet
     /// Satz mit übernommenen Werten (`FocusSetValues.filled`).
     let ready: LoggedSet
     let lift: Lift
-    let target: Int?
-    let previousKg: Double?
-    /// „zuletzt 65“ oder der Grund, warum heute nichts dazukommt.
-    let caption: String
     let showsWeight: Bool
-    let onPlates: () -> Void
     let onChange: (LoggedSet) -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            Group {
-                if showsWeight { weight } else { AmountNumber(set: set, ready: ready, lift: lift, size: 112, onChange: onChange) }
-            }
-            .padding(.horizontal, 20)
-            Text(caption)
-                .font(Brand.font(.body))
-                .monospacedDigit()
-                .foregroundStyle(Brand.muted)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 28)
-                .padding(.top, 2)
-            ArrivingBar(kg: ready.kg, previous: previousKg, equipment: lift.equipment, reps: ready.reps, target: target,
-                        style: typeSize.isAccessibilitySize ? .tile : .large)
-                .frame(height: typeSize.isAccessibilitySize ? 60 : 190)
-                .padding(.top, 8)
-            if let side = SideLoad.of(kg: ready.kg, previous: previousKg, equipment: lift.equipment) {
-                Button(action: onPlates) { sideText(side) }
-                    .buttonStyle(.plain)
-                    .accessibilityHint(T("plates.title"))
-            }
+        Group {
+            if showsWeight { weight } else { AmountNumber(set: set, ready: ready, lift: lift, size: 112, onChange: onChange) }
         }
-    }
-
-    private func sideText(_ side: SideLoad) -> some View {
-        let base = Text(T("load.side", side.base.joined(separator: " + "))).foregroundStyle(Brand.muted)
-        let start = side.base.isEmpty ? "" : " + "
-        let added = Text(start + side.added.joined(separator: " + ")).foregroundStyle(Brand.accent)
-        return (side.added.isEmpty ? base : base + added)
-            .font(Brand.font(.body))
-            .monospacedDigit()
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 20)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .contentShape(Rectangle())
+        // Über und unter den Ziffern lässt die Schrift viel Luft; die braucht hier niemand.
+        .padding(.vertical, typeSize.isAccessibilitySize ? 0 : -12)
+        .padding(.horizontal, 20)
     }
 
     private var weight: some View {
@@ -122,6 +86,64 @@ struct SetHero: View {
             changed.kg = unit.kilograms(from: value)
             onChange(changed)
         })
+    }
+}
+
+/// Das Bild zum Satz: das letzte Mal, die beladene Stange und direkt darunter, was auf jede Seite kommt.
+struct SetLoad: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let ready: LoggedSet
+    let lift: Lift
+    let target: Int?
+    let previousKg: Double?
+    /// „zuletzt 65“ oder der Grund, warum heute nichts dazukommt.
+    let caption: String
+    let onPlates: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(caption)
+                .font(Brand.font(.body))
+                .monospacedDigit()
+                .foregroundStyle(Brand.muted)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 28)
+            bar
+            if let side = SideLoad.of(kg: ready.kg, previous: previousKg, equipment: lift.equipment) {
+                Button(action: onPlates) { sideText(side) }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(T("plates.title"))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var bar: some View {
+        let isLarge = typeSize.isAccessibilitySize
+        let drawing = ArrivingBar(kg: ready.kg, previous: previousKg, equipment: lift.equipment, reps: ready.reps, target: target,
+                                  style: isLarge ? .tile : .large)
+        if isLarge {
+            drawing.frame(height: 60).padding(.top, 8)
+        } else {
+            // So hoch, wie auf dem iPhone Platz ist; auf kleinen Geräten niedriger, damit „Je Seite“ immer ganz zu sehen ist.
+            drawing.frame(minHeight: 150, idealHeight: 150, maxHeight: 200).padding(.top, 4)
+        }
+    }
+
+    private func sideText(_ side: SideLoad) -> some View {
+        let base = Text(T("load.side", side.base.joined(separator: " + "))).foregroundStyle(Brand.muted)
+        let start = side.base.isEmpty ? "" : " + "
+        let added = Text(start + side.added.joined(separator: " + ")).foregroundStyle(Brand.accent)
+        return (side.added.isEmpty ? base : base + added)
+            .font(Brand.font(.body))
+            .monospacedDigit()
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 20)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
     }
 }
 
@@ -172,7 +194,7 @@ struct RepsPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if typeSize.isAccessibilitySize {
-                Text(T("set.reps")).font(Brand.font(.body)).foregroundStyle(Brand.muted)
+                // Das Wort steht unter der Zahl (`BigNumber`), nicht zweimal.
                 AmountNumber(set: set, ready: ready, lift: lift, size: 56, cap: 88, onChange: onChange)
             } else {
                 HStack(alignment: .firstTextBaseline) {
@@ -264,6 +286,11 @@ struct BigNumber: View {
     @State private var dragSteps = 0
     @FocusState private var fieldFocused: Bool
 
+    /// „kg“ und „lb“ stehen immer neben der Zahl; nur lange Wörter rücken bei größter Schrift darunter.
+    static func unitBelow(_ unit: String, largeType: Bool) -> Bool { largeType && unit.count > 2 }
+
+    private var isUnitBelow: Bool { Self.unitBelow(unit, largeType: typeSize.isAccessibilitySize) }
+
     private var display: String { value.map { NumberCell.format($0, decimals: decimals) } ?? "0" }
 
     var body: some View {
@@ -275,10 +302,12 @@ struct BigNumber: View {
                         number
                         plus
                     }
-                    Text(unit)
-                        .font(Brand.font(.body))
-                        .foregroundStyle(Brand.muted)
-                        .accessibilityHidden(true)
+                    if isUnitBelow {
+                        Text(unit)
+                            .font(Brand.font(.body))
+                            .foregroundStyle(Brand.muted)
+                            .accessibilityHidden(true)
+                    }
                 }
                 .frame(maxWidth: .infinity)
             } else {
@@ -319,7 +348,7 @@ struct BigNumber: View {
                 }
                 .accessibilityLabel(title)
         } else {
-            NumberUnit(value: display, unit: typeSize.isAccessibilitySize ? "" : unit, size: size, cap: cap, color: value == nil ? Brand.muted : Brand.ink)
+            NumberUnit(value: display, unit: isUnitBelow ? "" : unit, size: size, cap: cap, color: value == nil ? Brand.muted : Brand.ink)
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
                 .onTapGesture { startEditing() }

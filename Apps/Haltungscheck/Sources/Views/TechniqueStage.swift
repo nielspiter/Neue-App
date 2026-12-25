@@ -3,8 +3,8 @@ import PhotoCore
 
 /// Dreht ein Glied um sein Gelenk bis an die Grenze des Zielbereichs. Reine Rechnung, testbar.
 enum TargetLimb {
-    /// Gelenk (fest) und das Ende, das sich bewegen müsste, in Bildkoordinaten 0 bis 1.
-    static func points(for result: AngleResult, pose: BodyPose, aspect: Double) -> (pivot: PosePoint, end: PosePoint)? {
+    /// Gelenk (fest), das Ziel des beweglichen Endes und wo es jetzt ist, in Bildkoordinaten 0 bis 1.
+    static func points(for result: AngleResult, pose: BodyPose, aspect: Double) -> (pivot: PosePoint, end: PosePoint, now: PosePoint)? {
         guard let target = result.check?.target, (result.status ?? .ok) != .ok, aspect > 0 else { return nil }
         let goal = min(result.degrees > target.upperBound ? target.upperBound : target.lowerBound, 180)
         let limb: (pivot: PosePoint?, moving: PosePoint?, reference: PosePoint?)
@@ -18,7 +18,19 @@ enum TargetLimb {
         case .bodyLine: return nil
         }
         guard let pivot = limb.pivot, let moving = limb.moving, let reference = limb.reference else { return nil }
-        return (pivot, rotated(moving, around: pivot, reference: reference, to: goal, aspect: aspect))
+        return (pivot, rotated(moving, around: pivot, reference: reference, to: goal, aspect: aspect), moving)
+    }
+
+    /// Bogen am Gelenk vom jetzigen Winkel zum Ziel, immer auf dem kurzen Weg. Punkte im Bild.
+    static func arc(center: CGPoint, from: CGPoint, to: CGPoint, radius: CGFloat, parts: Int = 12) -> [CGPoint] {
+        let start = atan2(from.y - center.y, from.x - center.x)
+        var turn = atan2(to.y - center.y, to.x - center.x) - start
+        while turn > .pi { turn -= 2 * .pi }
+        while turn <= -.pi { turn += 2 * .pi }
+        return (0...max(parts, 1)).map { step in
+            let angle = start + turn * CGFloat(step) / CGFloat(max(parts, 1))
+            return CGPoint(x: center.x + radius * cos(angle), y: center.y + radius * sin(angle))
+        }
     }
 
     /// `moving` so um `pivot` gedreht, dass der Winkel zu `reference` genau `degrees` ist. Länge und Seite bleiben.
@@ -34,8 +46,39 @@ enum TargetLimb {
     }
 }
 
+/// Ausschnitt des Standbilds. Reine Rechnung, testbar.
+enum StageFrame {
+    /// Ohne Haltung ganz eingepasst und mittig. Mit Haltung so weit vergrößert (höchstens 1,6-fach), dass der Körper den
+    /// Platz füllt, und so verschoben, dass er in der Mitte steht. Kopf und Füße bleiben immer im Bild.
+    static func rect(in size: CGSize, aspect: CGFloat, pose: BodyPose?) -> CGRect {
+        let fitted = min(size.width, size.height * aspect)
+        var scale: CGFloat = 1
+        var middle = CGPoint(x: 0.5, y: 0.5)
+        if let pose {
+            let points = [pose.head, pose.shoulder, pose.elbow, pose.wrist, pose.hip, pose.knee, pose.ankle].compactMap { $0 }
+            let xs = points.map(\.x)
+            let ys = points.map(\.y)
+            if let left = xs.min(), let right = xs.max(), let top = ys.min(), let bottom = ys.max() {
+                let room = CGFloat(max(bottom - top, right - left, 0.1))
+                scale = min(max(0.74 / room, 1), 1.6)
+                middle = CGPoint(x: (left + right) / 2, y: (top + bottom) / 2)
+            }
+        }
+        let wide = fitted * scale
+        let high = wide / max(aspect, 0.01)
+        return CGRect(x: start(middle: middle.x, length: wide, room: size.width),
+                      y: start(middle: middle.y, length: high, room: size.height), width: wide, height: high)
+    }
+
+    /// Kleiner als der Platz: mittig. Größer: der Körper in die Mitte, aber nie eine Lücke am Rand.
+    private static func start(middle: CGFloat, length: CGFloat, room: CGFloat) -> CGFloat {
+        guard length > room else { return (room - length) / 2 }
+        return min(max(room / 2 - middle * length, room - length), 0)
+    }
+}
+
 /// Das Bild im Technik-Check: Standbild auf dem Ruhegrund, das Skelett darüber und orange gepunktet, wo das Glied hin soll.
-/// Beschriftet ist nur der eine Winkel, um den es geht; alle Werte stehen darunter noch einmal als Text.
+/// Beschriftet ist nur der eine Winkel, um den es geht, samt Ziel direkt am Gelenk; alle Werte stehen darunter noch einmal als Text.
 struct TechniqueStage: View {
     let image: UIImage
     let pose: BodyPose
@@ -44,7 +87,7 @@ struct TechniqueStage: View {
     /// Gezeichnete Figur (Beispiel): läuft ohne Bildkante in den Grund über.
     var drawn = false
 
-    private static let height: CGFloat = 300
+    private static let height: CGFloat = 220
 
     var body: some View {
         GeometryReader { geo in
@@ -70,11 +113,9 @@ struct TechniqueStage: View {
 
     private var aspect: Double { image.size.height > 0 ? Double(image.size.width / image.size.height) : 1 }
 
-    /// Ganz eingepasst, mittig.
+    /// Die gezeichnete Figur füllt ihr Bild schon; bei echten Videos rückt der Körper näher heran.
     private func imageFrame(in size: CGSize) -> CGRect {
-        let wide = min(size.width, size.height * CGFloat(aspect))
-        let high = wide / CGFloat(aspect)
-        return CGRect(x: (size.width - wide) / 2, y: (size.height - high) / 2, width: wide, height: high)
+        StageFrame.rect(in: size, aspect: CGFloat(aspect), pose: drawn ? nil : pose)
     }
 
     private var main: AngleResult? { AngleVerdict.mostImportant(results) }
@@ -96,6 +137,14 @@ struct TechniqueStage: View {
                 Canvas { context, size in
                     let a = CGPoint(x: goal.pivot.x * size.width, y: goal.pivot.y * size.height)
                     let b = CGPoint(x: goal.end.x * size.width, y: goal.end.y * size.height)
+                    let now = CGPoint(x: goal.now.x * size.width, y: goal.now.y * size.height)
+                    // Das Stück Winkel, das noch fehlt, als Fächer am Gelenk.
+                    let radius = min(hypot(b.x - a.x, b.y - a.y) * 0.62, 44)
+                    var wedge = Path()
+                    wedge.move(to: a)
+                    wedge.addLines([a] + TargetLimb.arc(center: a, from: now, to: b, radius: radius))
+                    wedge.closeSubpath()
+                    context.fill(wedge, with: .color(Brand.accent.opacity(0.45)))
                     var path = Path()
                     path.move(to: a)
                     path.addLine(to: b)
@@ -115,22 +164,21 @@ struct TechniqueStage: View {
         if let main, let anchor = pose.anchor(for: main.joint) {
             let goal = TargetLimb.points(for: main, pose: pose, aspect: aspect)
             let spot = point(anchor, frame)
-            // Das Ziel steht auf der Seite, auf die das Glied zeigt, der Winkel gegenüber.
+            // Winkel und Ziel stehen zusammen am Gelenk, auf der Seite gegenüber dem Glied. An der Hüfte läse sich
+            // „Ziel“ als Ziel für die Hüfte.
             let end = goal.map { point($0.end, frame) }
             let goalLeft = end.map { $0.x <= spot.x } ?? true
             VStack(alignment: goalLeft ? .leading : .trailing, spacing: 0) {
                 Text(main.joint.title).foregroundStyle(Brand.ink)
                 Text(T("angle.short", AngleText.shown(main))).foregroundStyle(Brand.muted)
+                if let text = AngleVerdict.goalLabel(exercise: exercise, result: main) {
+                    Text(text)
+                        .foregroundStyle(Brand.accent)
+                        .multilineTextAlignment(goalLeft ? .leading : .trailing)
+                }
             }
             .modifier(StageLabel(plain: drawn))
-            .modifier(Placed(x: spot.x, y: spot.y, onLeft: !goalLeft, width: width))
-            if let end, let text = AngleVerdict.goalLabel(exercise: exercise, result: main) {
-                Text(text)
-                    .foregroundStyle(Brand.accent)
-                    .multilineTextAlignment(goalLeft ? .trailing : .leading)
-                    .modifier(StageLabel(plain: drawn))
-                    .modifier(Placed(x: end.x, y: end.y, onLeft: goalLeft, width: width))
-            }
+            .modifier(Placed(x: spot.x, y: spot.y, onLeft: !goalLeft, width: width, lowest: Self.height - 72))
         }
     }
 
@@ -159,12 +207,13 @@ private struct Placed: ViewModifier {
     let y: CGFloat
     let onLeft: Bool
     let width: CGFloat
+    let lowest: CGFloat
 
     func body(content: Content) -> some View {
         let gap: CGFloat = 26
         let room = max(onLeft ? x - gap - 12 : width - x - gap - 12, 70)
         content
             .frame(width: room, alignment: onLeft ? .trailing : .leading)
-            .offset(x: onLeft ? max(x - gap - room, 4) : min(x + gap, width - room - 4), y: min(max(y - 18, 8), 250))
+            .offset(x: onLeft ? max(x - gap - room, 4) : min(x + gap, width - room - 4), y: min(max(y - 18, 8), lowest))
     }
 }

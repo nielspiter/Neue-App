@@ -96,41 +96,23 @@ struct SetPaywall: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                PageTitle(core.paywall.headline.softHyphens)
-                    .padding(.trailing, typeSize.isAccessibilitySize ? 44 : 0)
-                    .padding(.horizontal, 20)
-                    .padding(.top, typeSize.isAccessibilitySize ? 12 : 52)
-                if typeSize.isAccessibilitySize {
-                    // Größte Schrift: Preis und Knopf stehen vor der Erklärung und rollen mit.
-                    VStack(alignment: .leading, spacing: 0) {
-                        plans
-                        footer.padding(.top, 16)
-                        explanation.padding(.top, 28)
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 16)
-                } else {
-                    RoutineShelf(plates: Self.plates(own: routines.map(\.name)))
-                        .frame(height: 232)
-                        .padding(.top, 10)
-                    VStack(alignment: .leading, spacing: 0) {
-                        explanation.padding(.top, 8)
-                        plans.padding(.top, 20)
-                    }
-                    .padding(.horizontal, 20)
+        Group {
+            if typeSize.isAccessibilitySize {
+                ScrollView { largeColumn }
+            } else {
+                // Alles auf einer Seite: Bild, beide Preise, Knopf und Bedingungen. Passt es nicht, wird erst das Bild kleiner;
+                // reicht auch das nicht, rollt die ganze Seite. So wird nie etwas vom Fuß angeschnitten.
+                ViewThatFits(in: .vertical) {
+                    column(shelf: 172)
+                    column(shelf: 136)
+                    ScrollView { column(shelf: 136) }
                 }
             }
-            .padding(.bottom, 20)
         }
-        .scrollBounceBehavior(.basedOnSize)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .screenBackground()
         .statusBarGuard()
         .overlay(alignment: .topTrailing) { closeButton }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !typeSize.isAccessibilitySize { footer.thumbPanel() }
-        }
         .task { await core.purchases.loadProducts() }
         .onChange(of: core.purchases.hasAccess) { _, active in
             if active { onClose() }
@@ -142,6 +124,44 @@ struct SetPaywall: View {
                presenting: restoreNotice) { _ in
             Button(coreText("common.ok"), role: .cancel) {}
         } message: { Text($0.message) }
+    }
+
+    private func column(shelf: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            title
+            RoutineShelf(plates: Self.plates(own: routines.map(\.name)), height: shelf)
+                .padding(.top, 12)
+            VStack(alignment: .leading, spacing: 0) {
+                explanation.padding(.top, 6)
+                plans.padding(.top, 14)
+                Spacer(minLength: 14)
+                footer
+            }
+            .padding(.horizontal, 20)
+        }
+    }
+
+    /// Größte Schrift: Preis und Knopf stehen vor der Erklärung und rollen mit.
+    private var largeColumn: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            title
+            VStack(alignment: .leading, spacing: 0) {
+                plans
+                footer.padding(.top, 16)
+                explanation.padding(.top, 28)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 16)
+        }
+        .padding(.bottom, 20)
+    }
+
+    /// Titel auf Höhe des Schließen-Knopfs, daneben bleibt Platz für ihn.
+    private var title: some View {
+        PageTitle(core.paywall.headline.softHyphens)
+            .padding(.leading, 20)
+            .padding(.trailing, 72)
+            .padding(.top, 6)
     }
 
     private var explanation: some View {
@@ -162,15 +182,10 @@ struct SetPaywall: View {
 
     private var closeButton: some View {
         Button(action: onClose) {
-            Image(systemName: "xmark")
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(Brand.ink)
-                .frame(width: 44, height: 44)
-                .background(Brand.page, in: Circle())
-                .contentShape(Rectangle())
+            HeadIcon("xmark")
         }
         .buttonStyle(.plain)
-        .padding(.trailing, 12)
+        .padding(.trailing, 16)
         .padding(.top, 4)
         .accessibilityLabel(T("common.close"))
     }
@@ -197,7 +212,7 @@ struct SetPaywall: View {
                 ForEach(offers) { planRow($0) }
             }
             if isSample {
-                Text(coreText("paywall.fine.sample")).font(Brand.font(.caption)).foregroundStyle(Brand.muted).padding(.top, 8)
+                Text(coreText("paywall.fine.sample")).font(Brand.font(.caption)).foregroundStyle(Brand.muted).padding(.top, 6)
             }
         }
     }
@@ -233,9 +248,9 @@ struct SetPaywall: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.vertical, 10)
+            .padding(.vertical, 8)
             .padding(.horizontal, 18)
-            .frame(minHeight: 72)
+            .frame(minHeight: 66)
             .overlay { shape.strokeBorder(isOn ? Brand.ink : Brand.line, lineWidth: 1.5) }
             .contentShape(shape)
         }
@@ -264,7 +279,7 @@ struct SetPaywall: View {
     }
 
     private var footer: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 8) {
             if let offer = selected {
                 Button { buy(offer) } label: {
                     if isBuying {
@@ -285,7 +300,7 @@ struct SetPaywall: View {
         }
         .frame(maxWidth: .infinity)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .padding(.bottom, 8)
+        .padding(.bottom, 4)
     }
 
     /// Ein Satz: erster Abbuchungstag, Preis, Verlängerung und Kündigung.
@@ -360,17 +375,19 @@ struct SetPaywall: View {
 /// Routinen als beschriftete Scheiben auf dem rechten Ende einer gebogenen Stange.
 struct RoutineShelf: View {
     let plates: [SetPaywall.Plate]
+    let height: CGFloat
 
     /// Die Stange fällt nach rechts ab, die Scheiben stehen senkrecht darauf.
-    private static let drop: CGFloat = 26
-    private static let top: CGFloat = 104
+    private var drop: CGFloat { height * 0.11 }
+    private var tall: CGFloat { height - drop - 10 }
+    private var top: CGFloat { tall / 2 + 4 }
 
-    private static func height(_ x: CGFloat, width: CGFloat) -> CGFloat {
+    private func line(_ x: CGFloat, width: CGFloat) -> CGFloat {
         let u = (x - 20) / max(width - 20, 1)
         return top + u * u * drop
     }
 
-    private static func angle(_ x: CGFloat, width: CGFloat) -> Angle {
+    private func angle(_ x: CGFloat, width: CGFloat) -> Angle {
         let run = max(width - 20, 1)
         return .radians(Double(atan(2 * (x - 20) / run / run * drop)))
     }
@@ -384,42 +401,44 @@ struct RoutineShelf: View {
                 ForEach(Array(plates.enumerated()), id: \.offset) { index, item in
                     let x = 34 + (CGFloat(index) + 0.5) * step
                     plate(item, width: step - 6)
-                        .rotationEffect(Self.angle(x, width: width))
-                        .position(x: x, y: Self.height(x, width: width))
+                        .rotationEffect(angle(x, width: width))
+                        .position(x: x, y: line(x, width: width))
                 }
             }
         }
+        .frame(height: height)
         .accessibilityHidden(true)
     }
 
     private func bar(width: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
             Path { path in
-                path.move(to: CGPoint(x: -10, y: Self.top))
-                path.addLine(to: CGPoint(x: 20, y: Self.top))
+                path.move(to: CGPoint(x: -10, y: top))
+                path.addLine(to: CGPoint(x: 20, y: top))
                 for part in 1...20 {
                     let x = 20 + (width - 10) * CGFloat(part) / 20
-                    path.addLine(to: CGPoint(x: x, y: Self.height(x, width: width)))
+                    path.addLine(to: CGPoint(x: x, y: line(x, width: width)))
                 }
             }
             .stroke(Brand.ink, style: StrokeStyle(lineWidth: 11, lineJoin: .round))
             RoundedRectangle(cornerRadius: 3)
                 .fill(Brand.ink)
                 .frame(width: 9, height: 44)
-                .position(x: 22, y: Self.top)
+                .position(x: 22, y: top)
         }
     }
 
     private func plate(_ item: SetPaywall.Plate, width: CGFloat) -> some View {
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         return Text(item.name)
-            .font(Brand.fixed(18, medium: true))
+            .font(Brand.fixed(15, medium: true))
             .foregroundStyle(item.isFree ? Brand.onInk : Brand.ink)
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .frame(width: 172)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.7)
+            .frame(width: max(tall - 16, 1), height: max(width - 6, 1))
             .rotationEffect(.degrees(-90))
-            .frame(width: width, height: 196)
+            .frame(width: width, height: tall)
             .background { shape.fill(item.isFree ? Brand.ink : Brand.page) }
             .overlay { if !item.isFree { shape.strokeBorder(Brand.ink, lineWidth: 2) } }
     }

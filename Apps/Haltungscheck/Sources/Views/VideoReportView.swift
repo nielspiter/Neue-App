@@ -135,40 +135,57 @@ struct VideoReportView: View {
     private func report(_ output: VideoAnalyzer.Output) -> some View {
         let results = results(output)
         let findings = MotionRules.findings(exercise: exercise, key: output.keySample, samples: output.samples)
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                TechniqueStage(image: output.keyImage, pose: output.keySample.pose, exercise: exercise, results: results,
-                               drawn: preset != nil)
+        return GeometryReader { geo in
+            ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    verdict(results: results, findings: findings)
-                    if typeSize.isAccessibilitySize {
-                        buttons(output, findings: findings, results: results).padding(.top, 20)
+                    VStack(alignment: .leading, spacing: 0) {
+                        TechniqueStage(image: output.keyImage, pose: output.keySample.pose, exercise: exercise, results: results,
+                                       drawn: preset != nil)
+                        head(output, results: results, findings: findings)
+                            .padding(.horizontal, 20)
                     }
-                    VStack(alignment: .leading, spacing: 18) {
-                        ForEach(results) { AngleSpanScale(result: $0) }
-                    }
-                    .padding(.top, 20)
-                    // Die Grenze der Video-Prüfung steht auf der ersten Seite, über den Einzelheiten (Freigabe-Befund A12).
-                    // Kein grünes Gesamturteil, keine Entwarnung.
-                    VStack(alignment: .leading, spacing: 6) {
-                        ForEach(VideoHonesty.reportHeadNoteKeys(hasFindings: !findings.isEmpty), id: \.self) { key in
-                            Text(T(key))
+                    // Bild, Urteil, Winkel und die Grenze der Prüfung füllen genau eine Seite; alles Weitere beginnt darunter.
+                    .frame(minHeight: typeSize.isAccessibilitySize ? nil : geo.size.height, alignment: .top)
+                    VStack(alignment: .leading, spacing: 0) {
+                        if !typeSize.isAccessibilitySize {
+                            Button(T("video.retake"), action: retake).buttonStyle(QuietButtonStyle())
                         }
+                        details(output)
                     }
-                    .font(Brand.font(.footnote))
-                    .foregroundStyle(Brand.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 18)
-                    details(output)
+                    .padding(.horizontal, 20)
                 }
-                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
             }
-            .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !typeSize.isAccessibilitySize {
-                buttons(output, findings: findings, results: results).thumbPanel()
+                saveButton(output, findings: findings, results: results).thumbPanel()
             }
+        }
+    }
+
+    private func head(_ output: VideoAnalyzer.Output, results: [AngleResult], findings: [MotionFinding]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            verdict(results: results, findings: findings)
+            if typeSize.isAccessibilitySize {
+                saveButton(output, findings: findings, results: results).padding(.top, 20)
+                Button(T("video.retake"), action: retake).buttonStyle(QuietButtonStyle())
+            }
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach(results) { AngleSpanScale(result: $0) }
+            }
+            .padding(.top, 14)
+            // Die Grenze der Video-Prüfung steht auf der ersten Seite, über den Einzelheiten (Freigabe-Befund A12).
+            // Kein grünes Gesamturteil, keine Entwarnung.
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(VideoHonesty.reportHeadNoteKeys(hasFindings: !findings.isEmpty), id: \.self) { key in
+                    Text(T(key))
+                }
+            }
+            .font(Brand.font(.footnote))
+            .foregroundStyle(Brand.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 14)
         }
     }
 
@@ -184,19 +201,15 @@ struct VideoReportView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.top, 20)
+        .padding(.top, 14)
     }
 
-    private func buttons(_ output: VideoAnalyzer.Output, findings: [MotionFinding], results: [AngleResult]) -> some View {
-        VStack(spacing: 0) {
-            Button(saved ? T("result.saved") : T("result.save")) {
-                save(output, findings: findings, results: results)
-            }
-            .buttonStyle(MainButtonStyle())
-            .disabled(saved)
-            Button(T("video.retake"), action: retake)
-                .buttonStyle(QuietButtonStyle())
+    private func saveButton(_ output: VideoAnalyzer.Output, findings: [MotionFinding], results: [AngleResult]) -> some View {
+        Button(saved ? T("result.saved") : T("result.save")) {
+            save(output, findings: findings, results: results)
         }
+        .buttonStyle(MainButtonStyle())
+        .disabled(saved)
     }
 
     /// Alles Weitere unter dem Urteil: Standbild, Startposition, Spannen, Datenschutz, medizinischer Hinweis.

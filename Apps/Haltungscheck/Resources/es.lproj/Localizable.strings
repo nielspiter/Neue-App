@@ -887,3 +887,5 @@
 "workout.alldone" = "Todo hecho";
 "workout.alldone.d" = "Termina el entrenamiento o añade otro ejercicio.";
 "workout.open.q.one" = "Una serie sin marcar";
+"me.group.progress" = "Tu progreso";
+"me.group.setup" = "Objetivo y ajustes";

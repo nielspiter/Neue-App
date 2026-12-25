@@ -94,11 +94,6 @@ struct LiftDetailView: View {
             .padding(.bottom, 24)
         }
         .subpage()
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if page == .overview, !typeSize.isAccessibilitySize, let exercise = lift.technique {
-                checkButton(exercise).thumbPanel()
-            }
-        }
         .onAppear { if let startPage { page = startPage } }
     }
 
@@ -143,7 +138,8 @@ struct LiftDetailView: View {
                 .foregroundStyle(Brand.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        if typeSize.isAccessibilitySize, let exercise = lift.technique { checkButton(exercise) }
+        // Der Knopf rollt mit: Die Seite ist zum Lesen, ein fester Fuß schnitte die Anleitung an.
+        if let exercise = lift.technique { checkButton(exercise) }
         if !lift.isCustom, let howTo = ExerciseHowTo.forLift(liftID) {
             howToCard(howTo)
         }

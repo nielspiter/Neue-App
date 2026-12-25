@@ -169,7 +169,7 @@ struct BodyFigure: Equatable {
 // MARK: Zeichnung
 
 extension BodyFigure {
-    enum Tone { case back, body, front, ink }
+    enum Tone { case back, body, front, cloth, ink }
 
     /// Eine Fläche der Zeichnung; mit `line` nur der Rand.
     struct Part {
@@ -207,7 +207,7 @@ extension BodyFigure {
     }
 }
 
-/// Sammelt die Flächen einer Figur. Glieder sind Kapseln, die sich verjüngen.
+/// Sammelt die Flächen einer Figur: Mensch im Profil mit T-Shirt, kurzer Hose, Haar und Schuhen.
 private struct FigurePen {
     typealias Point = BodyFigure.Point
     typealias Tone = BodyFigure.Tone
@@ -249,19 +249,27 @@ private struct FigurePen {
         return Point(x: -(b.y - a.y) / length, y: (b.x - a.x) / length)
     }
 
+    /// Bein mit Hose bis über die Mitte des Oberschenkels, Wade und Schuh. Das hintere Bein ist ganz in einem Ton.
     mutating func leg(hip: Point, knee: Point, ankle: Point, toe: Point?, tone: Tone) {
-        let side = normal(ankle, knee)
-        let calf = knee.toward(ankle, 0.36).moved(side.x * 0.012, side.y * 0.012)
-        capsule(hip, 0.066, knee, 0.041, tone)
-        capsule(knee, 0.040, calf, 0.038, tone)
-        capsule(calf, 0.038, ankle, 0.021, tone)
+        let cloth: Tone = tone == .back ? .back : .cloth
+        let shin = normal(ankle, knee)
+        let calf = knee.toward(ankle, 0.30).moved(shin.x * 0.016, shin.y * 0.016)
+        let low = knee.toward(ankle, 0.72)
+        let front = normal(knee, hip)
+        let quad = hip.toward(knee, 0.45).moved(-front.x * 0.008, -front.y * 0.008)
+        capsule(knee, 0.036, calf, 0.037, tone)
+        capsule(calf, 0.037, low, 0.024, tone)
+        capsule(low, 0.024, ankle, 0.019, tone)
+        capsule(quad, 0.052, knee, 0.036, tone)
         if let toe {
             // Fuß auf dem Ballen, die Ferse oben.
-            capsule(ankle.moved(-0.02, -0.012), 0.024, toe, 0.014, tone)
-            capsule(ankle, 0.022, ankle.toward(toe, 0.7), 0.018, tone)
+            capsule(ankle.moved(-0.02, -0.012), 0.022, toe, 0.013, cloth)
+            capsule(ankle, 0.020, ankle.toward(toe, 0.7), 0.017, cloth)
         } else {
-            shoe(ankle, tone: tone)
+            shoe(ankle, tone: cloth)
         }
+        capsule(hip, 0.064, quad, 0.056, cloth)
+        capsule(quad, 0.056, hip.toward(knee, 0.62), 0.050, cloth)
     }
 
     /// Schuh flach auf dem Boden.
@@ -270,55 +278,96 @@ private struct FigurePen {
         let center = frame.point(ankle)
         let floor = center.y + 0.04 * s
         var path = Path()
-        var pen = CGPoint(x: center.x - 0.045 * s, y: floor)
+        var pen = CGPoint(x: center.x - 0.042 * s, y: floor)
         path.move(to: pen)
         func curve(_ cx: CGFloat, _ cy: CGFloat, _ x: CGFloat, _ y: CGFloat) {
             let end = CGPoint(x: pen.x + x * s, y: pen.y + y * s)
             path.addQuadCurve(to: end, control: CGPoint(x: pen.x + cx * s, y: pen.y + cy * s))
             pen = end
         }
-        curve(-0.012, -0.045, 0.016, -0.062)
-        pen = CGPoint(x: pen.x + 0.055 * s, y: pen.y)
+        curve(-0.012, -0.035, 0.012, -0.050)
+        pen = CGPoint(x: pen.x + 0.052 * s, y: pen.y)
         path.addLine(to: pen)
-        curve(0.03, 0.03, 0.085, 0.034)
-        curve(0.018, 0.004, 0.016, 0.028)
+        curve(0.03, 0.024, 0.085, 0.027)
+        curve(0.018, 0.004, 0.016, 0.023)
         path.closeSubpath()
         parts.append(.init(path: path, tone: tone))
     }
 
+    /// Arm mit kurzem Ärmel.
     mutating func arm(shoulder: Point, elbow: Point, wrist: Point, hand: Point?, tone: Tone) {
-        capsule(shoulder, 0.036, elbow, 0.026, tone)
-        capsule(elbow, 0.0265, wrist, 0.017, tone)
+        let upper = shoulder.toward(elbow, 0.55)
+        let fore = elbow.toward(wrist, 0.3)
+        capsule(shoulder, 0.030, upper, 0.030, tone)
+        capsule(upper, 0.030, elbow, 0.023, tone)
+        capsule(elbow, 0.023, fore, 0.025, tone)
+        capsule(fore, 0.025, wrist, 0.015, tone)
         if let hand {
-            capsule(wrist, 0.017, hand, 0.020, tone)
+            capsule(wrist, 0.016, hand, 0.019, tone)
         } else {
-            dot(wrist, radius: 0.023, tone: tone)
+            dot(wrist, radius: 0.022, tone: tone)
         }
+        capsule(shoulder, 0.040, shoulder.toward(elbow, 0.42), 0.034, tone == .back ? .back : .body)
     }
 
-    /// Hals, Kopf, Kinn und Nase.
+    /// Weiche geschlossene Linie durch alle Punkte (Catmull-Rom).
+    private mutating func blob(_ points: [Point], tone: Tone) {
+        let spots = points.map { frame.point($0) }
+        let count = spots.count
+        guard count > 2 else { return }
+        var path = Path()
+        path.move(to: spots[0])
+        for i in 0..<count {
+            let before = spots[(i + count - 1) % count]
+            let from = spots[i]
+            let to = spots[(i + 1) % count]
+            let after = spots[(i + 2) % count]
+            let first = CGPoint(x: from.x + (to.x - before.x) / 6, y: from.y + (to.y - before.y) / 6)
+            let second = CGPoint(x: to.x - (after.x - from.x) / 6, y: to.y - (after.y - from.y) / 6)
+            path.addCurve(to: to, control1: first, control2: second)
+        }
+        path.closeSubpath()
+        parts.append(.init(path: path, tone: tone))
+    }
+
+    /// Umriss des Gesichts und des Haars, um die Mitte des Kopfes, x nach vorn.
+    private static let face: [Point] = [
+        Point(x: -0.050, y: 0.020), Point(x: -0.030, y: 0.058), Point(x: 0.008, y: 0.066), Point(x: 0.038, y: 0.048),
+        Point(x: 0.047, y: 0.018), Point(x: 0.058, y: -0.008), Point(x: 0.046, y: -0.018), Point(x: 0.045, y: -0.038),
+        Point(x: 0.030, y: -0.056), Point(x: 0.004, y: -0.046), Point(x: -0.020, y: -0.040), Point(x: -0.044, y: -0.018)
+    ]
+    private static let hair: [Point] = [
+        Point(x: -0.056, y: 0.012), Point(x: -0.040, y: 0.058), Point(x: 0.000, y: 0.076), Point(x: 0.036, y: 0.062),
+        Point(x: 0.044, y: 0.040), Point(x: 0.018, y: 0.040), Point(x: 0.002, y: 0.020), Point(x: -0.008, y: -0.004),
+        Point(x: -0.020, y: -0.028), Point(x: -0.044, y: -0.026)
+    ]
+
+    /// Hals, Gesicht im Profil und kurzes Haar.
     mutating func head(_ figure: BodyFigure) {
         let angle = CGFloat(figure.tilt * .pi / 180)
-        func place(_ x: CGFloat, _ y: CGFloat) -> Point {
-            figure.head.moved(x * cos(angle) - y * sin(angle), x * sin(angle) + y * cos(angle))
+        func place(_ p: Point) -> Point {
+            figure.head.moved(p.x * cos(angle) - p.y * sin(angle), p.x * sin(angle) + p.y * cos(angle))
         }
         let side = normal(figure.hip, figure.shoulder)
         let neck = figure.shoulder.moved(side.y * 0.012, -side.x * 0.012)
-        capsule(neck, 0.044, place(-0.012, -0.03), 0.031, .body)
-        dot(place(-0.004, 0.012), radius: 0.053, tone: .body)
-        capsule(place(0.006, 0), 0.045, place(0.026, -0.044), 0.020, .body)
-        capsule(place(0.042, -0.004), 0.010, place(0.053, -0.012), 0.006, .body)
+        capsule(neck, 0.036, place(Point(x: -0.014, y: -0.03)), 0.028, .front)
+        blob(Self.face.map(place), tone: .front)
+        blob(Self.hair.map(place), tone: .cloth)
     }
 
-    /// Becken, Taille und Brustkorb; die Brust wölbt sich leicht nach vorn.
+    /// Rumpf als eine Linie: Anteil von der Hüfte zur Schulter und Abstand nach vorn (minus: nach hinten).
+    private static let trunkLine: [(share: CGFloat, forward: CGFloat)] = [
+        (-0.02, 0.050), (0.25, 0.052), (0.50, 0.054), (0.74, 0.068), (0.94, 0.052), (1.12, 0.022), (1.13, -0.018),
+        (1.0, -0.050), (0.78, -0.062), (0.50, -0.046), (0.24, -0.050), (-0.02, -0.062), (-0.10, 0)
+    ]
+
+    /// Oberteil in einem Stück: Brust nach vorn, Taille schmaler, der Rücken leicht geschwungen.
     mutating func torso(_ figure: BodyFigure) {
         let side = normal(figure.hip, figure.shoulder)
-        func at(_ share: CGFloat, _ forward: CGFloat) -> Point {
-            figure.hip.toward(figure.shoulder, share).moved(-side.x * forward, -side.y * forward)
+        let line: [Point] = Self.trunkLine.map { spot in
+            figure.hip.toward(figure.shoulder, spot.share).moved(-side.x * spot.forward, -side.y * spot.forward)
         }
-        capsule(at(0, -0.004), 0.066, at(0.45, 0.004), 0.057, .body)
-        capsule(at(0.42, 0.004), 0.057, at(0.8, 0.008), 0.064, .body)
-        capsule(at(0.8, 0.008), 0.064, at(1, 0), 0.050, .body)
+        blob(line, tone: .body)
     }
 
     /// Scheibe von der Seite als Ring, dahinter bleibt der Körper sichtbar.
@@ -326,8 +375,8 @@ private struct FigurePen {
         let c = frame.point(center)
         let r = BodyFigure.plateRadius * frame.scale
         let circle = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
-        parts.append(.init(path: circle, tone: .ink, opacity: 0.14))
-        parts.append(.init(path: circle, tone: .ink, line: 0.026 * frame.scale))
+        parts.append(.init(path: circle, tone: .ink, opacity: 0.10))
+        parts.append(.init(path: circle, tone: .ink, line: 0.022 * frame.scale))
     }
 
     mutating func dumbbell(_ center: Point) {
@@ -373,7 +422,8 @@ struct BodyFigureView: View {
         switch tone {
         case .back: return Brand.figureBack
         case .body: return quiet ? Brand.oldArc : Brand.figureBody
-        case .front: return quiet ? Brand.figureBody : Brand.figureFront
+        case .front: return quiet ? Brand.oldArc : Brand.figureFront
+        case .cloth: return quiet ? Brand.steel : Brand.figureCloth
         case .ink: return quiet ? Brand.steel : Brand.ink
         }
     }

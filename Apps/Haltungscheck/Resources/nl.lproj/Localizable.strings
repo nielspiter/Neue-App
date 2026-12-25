@@ -887,3 +887,5 @@
 "workout.alldone" = "Alles gedaan";
 "workout.alldone.d" = "Rond de training af of voeg nog een oefening toe.";
 "workout.open.q.one" = "Eén set niet afgevinkt";
+"me.group.progress" = "Je voortgang";
+"me.group.setup" = "Doel en instellingen";

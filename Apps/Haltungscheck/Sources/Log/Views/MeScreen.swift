@@ -4,7 +4,7 @@ import Charts
 import PhotoCore
 
 /// Reiter „Ich“: in einem Satz, was insgesamt bewegt wurde, die drei besten Gewichte und darunter ruhige Zeilen zu allem,
-/// was die Person betrifft. Premium steht als letzte Zeile.
+/// was die Person betrifft, in zwei benannten Gruppen. Premium steht als letzte Zeile.
 struct MeScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(CoreServices.self) private var core
@@ -41,11 +41,8 @@ struct MeScreen: View {
                             .padding(.top, 2)
                     }
                     bests.padding(.top, 26)
-                    results.padding(.top, 20)
-                    options.padding(.top, 20)
-                    if !core.purchases.hasAccess {
-                        premium.padding(.top, 20)
-                    }
+                    results.padding(.top, 28)
+                    options.padding(.top, 28)
                     Text(Features.aiPhotoCheck ? T("me.footer") : T("me.footer.video"))
                         .font(Brand.font(.footnote))
                         .foregroundStyle(Brand.muted)
@@ -129,8 +126,16 @@ struct MeScreen: View {
     private var results: some View {
         let used = Set(workouts.flatMap { $0.entries.map(\.liftID) }).count
         let weight = measures.first(where: { $0.measureKind == .weight })
+        let open = ProgressMath.openFaults(checks).count
         return VStack(alignment: .leading, spacing: 0) {
-            NavigationLink { StatsScreen() } label: { RegisterRow(title: T("me.stats")) }
+            SectionTitle(T("me.group.progress"))
+            NavigationLink { StatsScreen() } label: {
+                if workouts.isEmpty {
+                    RegisterRow(title: T("me.stats"))
+                } else {
+                    StatsPreview(workouts: workouts, custom: custom, unit: WeightUnit(rawValue: unitRaw) ?? .current)
+                }
+            }
             Hairline()
             NavigationLink { LiftsListScreen() } label: {
                 RegisterRow(title: T("me.lifts"), value: used > 0 ? T("me.lifts.used", used) : "")
@@ -144,20 +149,20 @@ struct MeScreen: View {
                 RegisterRow(title: T("me.calendar"),
                             value: Date.now.formatted(.dateTime.month(.wide).locale(AppLanguage.locale)).firstUppercased)
             }
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var options: some View {
-        let open = ProgressMath.openFaults(checks).count
-        return VStack(alignment: .leading, spacing: 0) {
+            Hairline()
             Menu {
                 Button(T("me.faults")) { sheet = .faults }
                 Button(T("me.techprogress")) { sheet = .techniqueProgress }
             } label: {
                 RegisterRow(title: T("me.technique"), value: open == 0 ? "" : open == 1 ? T("me.tech.open.one") : T("me.tech.open", open))
             }
-            Hairline()
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var options: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(T("me.group.setup"))
             Menu {
                 Picker(T("me.goal.change"), selection: Binding(get: { goal }, set: { setGoal($0) })) {
                     ForEach(1...7, id: \.self) { value in
@@ -171,6 +176,10 @@ struct MeScreen: View {
             NavigationLink { BackupScreen() } label: { RegisterRow(title: T("backup.title")) }
             Hairline()
             Button { sheet = .settings } label: { RegisterRow(title: T("me.settings")) }
+            if !core.purchases.hasAccess {
+                Hairline()
+                premium
+            }
         }
         .buttonStyle(.plain)
     }
@@ -179,6 +188,64 @@ struct MeScreen: View {
         Button { core.isPaywallPresented = true } label: { RegisterRow(title: T("me.premium"), strong: true) }
             .buttonStyle(.plain)
             .accessibilityHint(T("me.plus"))
+    }
+}
+
+/// Statistik als Vorschau: was diese Woche bewegt wurde und die letzten vier Wochen als Scheiben, wie auf der eigenen Seite.
+struct StatsPreview: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let workouts: [Workout]
+    let custom: [CustomLift]
+    /// Von außen, damit ein Wechsel der Einheit die Vorschau neu zeichnet.
+    let unit: WeightUnit
+
+    private static let tallest: CGFloat = 60
+
+    var body: some View {
+        let metric = LogMath.WeeklyMetric.volume
+        let values = LogMath.weeklyMetric(workouts, metric: metric, custom: custom, weeks: 4, unit: unit).map(\.value)
+        let number = metric.number(values.last ?? 0)
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                NumberUnit(value: number.value, unit: number.unit, size: 36, cap: 60)
+                Text(metric.thisWeek)
+                    .font(Brand.font(.subheadline))
+                    .foregroundStyle(Brand.muted)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if !typeSize.isAccessibilitySize { discs(values) }
+            RowArrow()
+        }
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("me.stats"))
+        .accessibilityValue(metric.text(values.last ?? 0) + " " + metric.thisWeek)
+    }
+
+    /// Orange ist wieder nur, was diese Woche mehr ist als letzte.
+    private func discs(_ values: [Double]) -> some View {
+        let top = max(values.max() ?? 0, 1)
+        return ZStack {
+            Rectangle().fill(Brand.ink).frame(height: 4)
+            HStack(spacing: 6) {
+                ForEach(Array(values.enumerated()), id: \.offset) { index, value in
+                    let tall = value > 0 ? max(CGFloat(value / top) * Self.tallest, 8) : 0
+                    let gain = index == values.count - 1 ? WeekDiscs.gain(values) : 0
+                    ZStack(alignment: .top) {
+                        Brand.ink
+                        Brand.accent.frame(height: tall * CGFloat(gain))
+                    }
+                    .frame(width: 20, height: tall)
+                    .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                }
+            }
+        }
+        .frame(width: 124, height: Self.tallest)
+        .accessibilityHidden(true)
     }
 }
 

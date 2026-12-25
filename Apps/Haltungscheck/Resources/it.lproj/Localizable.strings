@@ -887,3 +887,5 @@
 "workout.alldone" = "Tutto fatto";
 "workout.alldone.d" = "Termina l’allenamento o aggiungi un altro esercizio.";
 "workout.open.q.one" = "Una serie non spuntata";
+"me.group.progress" = "I tuoi progressi";
+"me.group.setup" = "Obiettivo e impostazioni";

@@ -887,3 +887,5 @@
 "workout.alldone" = "All done";
 "workout.alldone.d" = "Finish the workout or add another exercise.";
 "workout.open.q.one" = "One set not ticked";
+"me.group.progress" = "Your progress";
+"me.group.setup" = "Goal and settings";

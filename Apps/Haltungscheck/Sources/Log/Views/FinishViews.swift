@@ -23,17 +23,17 @@ struct FinishWorkoutSheet: View {
                     PageTitle(T("finish.feeling"))
                         .padding(.horizontal, 20)
                     FeelingPicker(feeling: $feeling)
-                        .padding(.top, 24)
+                        .padding(.top, 20)
                     fields
                         .padding(.horizontal, 20)
-                        .padding(.top, 28)
+                        .padding(.top, 16)
                     if let current = session.current {
                         numbers(current)
                             .padding(.horizontal, 20)
-                            .padding(.top, 36)
+                            .padding(.top, 24)
                         hints(current)
                             .padding(.horizontal, 20)
-                            .padding(.top, 20)
+                            .padding(.top, 14)
                     }
                     if typeSize.isAccessibilitySize {
                         saveButton
@@ -81,15 +81,24 @@ struct FinishWorkoutSheet: View {
     }
 
     private func field(_ name: String, placeholder: String, text: Binding<String>) -> some View {
-        AdaptiveStack(spacing: 12, vertical: .firstTextBaseline) {
+        // Oben bündig: Ein mehrzeiliges Feld meldet keine Grundlinie, sonst steht „freiwillig“ tiefer als „Notiz“.
+        AdaptiveStack(spacing: 12, vertical: .top) {
             Text(name)
                 .foregroundStyle(Brand.muted)
                 .accessibilityHidden(true)
-            TextField(name, text: text, prompt: Text(placeholder).foregroundStyle(Brand.muted), axis: .vertical)
-                .lineLimit(1...5)
-                .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
-                .foregroundStyle(Brand.ink)
-                .tint(Brand.ink)
+            ZStack(alignment: typeSize.isAccessibilitySize ? .topLeading : .topTrailing) {
+                if text.wrappedValue.isEmpty {
+                    Text(placeholder)
+                        .foregroundStyle(Brand.muted)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+                TextField(name, text: text, prompt: Text(verbatim: ""), axis: .vertical)
+                    .lineLimit(1...5)
+                    .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                    .foregroundStyle(Brand.ink)
+                    .tint(Brand.ink)
+            }
         }
         .font(Brand.font(.body))
         .padding(.vertical, 12)
@@ -138,12 +147,14 @@ struct FinishWorkoutSheet: View {
     }
 }
 
-/// „Wie war es?“ als fünf wachsende Scheiben auf einer Stange. Tippfläche ist die ganze Spalte samt Wort.
+/// „Wie war es?“ als fünf wachsende Scheiben auf einer Stange: Umriss heißt wählbar, die gewählte sitzt voll und angehoben.
+/// Nicht orange, denn das heißt überall „mehr als letztes Mal“. Tippfläche ist die ganze Spalte samt Wort.
 struct FeelingPicker: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var feeling: Int
 
-    private static let heights: [CGFloat] = [70, 92, 114, 138, 162]
+    private static let heights: [CGFloat] = [62, 80, 98, 118, 138]
+    private static let tallest: CGFloat = 138
 
     var body: some View {
         if typeSize.isAccessibilitySize {
@@ -174,7 +185,7 @@ struct FeelingPicker: View {
                 Rectangle()
                     .fill(Brand.oldArc)
                     .frame(height: 9)
-                    .padding(.top, (162 - 9) / 2)
+                    .padding(.top, (Self.tallest - 9) / 2)
             }
         }
     }
@@ -183,9 +194,11 @@ struct FeelingPicker: View {
         let isOn = feeling == value
         return VStack(spacing: 14) {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(isOn ? Brand.ink : Brand.oldArc)
+                .fill(isOn ? Brand.ink : Brand.page)
+                .strokeBorder(isOn ? Brand.ink : Brand.steel, lineWidth: 2)
                 .frame(width: 44, height: Self.heights[value - 1])
-                .frame(height: 162)
+                .offset(y: isOn ? -10 : 0)
+                .frame(height: Self.tallest)
             Text(Feeling.label(value))
                 .font(Brand.font(.body, weight: isOn ? .medium : .regular))
                 .foregroundStyle(isOn ? Brand.ink : Brand.muted)

@@ -95,6 +95,8 @@ final class EntwurfTests: XCTestCase {
         XCTAssertTrue(QuestionsView.plates(OnboardingAnswers()).isEmpty)
         XCTAssertEqual(QuestionsView.plates(OnboardingAnswers(values: ["sessions": "3"])).count, 3)
         XCTAssertTrue(QuestionsView.plates(OnboardingAnswers(values: ["sessions": "5"])).allSatisfy { $0.tone == .base })
+        XCTAssertEqual(QuestionsView.plates(4).count, 4)
+        XCTAssertEqual(QuestionsView.plates(12).count, 7)
     }
 
     func testAgeLimitCannotBePassed() throws {
@@ -137,6 +139,38 @@ final class EntwurfTests: XCTestCase {
         XCTAssertEqual(AngleMath.angle(at: limb.pivot, limb.end, ankle, aspect: DemoArt.aspect), 100, accuracy: 0.5)
         XCTAssertGreaterThan(limb.end.y, try XCTUnwrap(pose.hip).y, "tiefer heißt im Bild weiter unten")
         XCTAssertNil(TargetLimb.points(for: angle(.knee, 90), pose: pose, aspect: DemoArt.aspect))
+    }
+
+    /// Ein kleiner Körper im hohen Video rückt heran, bleibt aber von Kopf bis Fuß im Bild.
+    func testStageMovesCloserToTheBody() {
+        let size = CGSize(width: 393, height: 220)
+        let whole = StageFrame.rect(in: size, aspect: 0.75, pose: nil)
+        XCTAssertEqual(whole.height, 220, accuracy: 0.01)
+        XCTAssertEqual(whole.midX, size.width / 2, accuracy: 0.01)
+        let pose = BodyPose(head: PosePoint(x: 0.5, y: 0.45), hip: PosePoint(x: 0.45, y: 0.7), ankle: PosePoint(x: 0.5, y: 0.95))
+        let near = StageFrame.rect(in: size, aspect: 0.75, pose: pose)
+        XCTAssertGreaterThan(near.height, whole.height)
+        XCTAssertGreaterThanOrEqual(near.minY + 0.45 * near.height, 0)
+        XCTAssertLessThanOrEqual(near.minY + 0.95 * near.height, size.height)
+        XCTAssertGreaterThanOrEqual(near.maxY, size.height - 0.01, "keine Lücke unter dem Bild")
+    }
+
+    /// Der Fächer am Gelenk geht auf dem kurzen Weg vom jetzigen Glied zum Ziel, auch über die Achse hinweg.
+    func testArcTakesTheShortWay() throws {
+        let center = CGPoint(x: 50, y: 50)
+        let points = TargetLimb.arc(center: center, from: CGPoint(x: 0, y: 45), to: CGPoint(x: 0, y: 55), radius: 20)
+        XCTAssertEqual(points.count, 13)
+        XCTAssertTrue(points.allSatisfy { $0.x < center.x }, "nie außen herum")
+        XCTAssertEqual(try XCTUnwrap(points.first).y, 48, accuracy: 0.1)
+        XCTAssertEqual(try XCTUnwrap(points.last).y, 52, accuracy: 0.1)
+    }
+
+    /// „kg“ steht auch bei größter Schrift neben der Zahl, nur lange Wörter darunter.
+    func testShortUnitsStayBesideTheNumber() {
+        XCTAssertFalse(BigNumber.unitBelow("kg", largeType: true))
+        XCTAssertFalse(BigNumber.unitBelow("lb", largeType: true))
+        XCTAssertTrue(BigNumber.unitBelow(T("set.reps"), largeType: true))
+        XCTAssertFalse(BigNumber.unitBelow(T("set.reps"), largeType: false))
     }
 
     /// Die Hände liegen in jeder Übung an der Stange, an der Hantel oder am Boden.

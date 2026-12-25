@@ -63,10 +63,13 @@ struct SetfolioRoot: View {
                 .environment(\.locale, AppLanguage.locale)
                 .tint(Brand.ink)
         }
+        // Bis zur dritten Stufe der Bedienungshilfen (Fließtext 40 pt). Darüber wüchse der Text über die Überschriften hinaus,
+        // und lange Wörter zerbrächen.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 }
 
-/// Begrüßung: vier Trainings als Stufen, jede Stange etwas schwerer, ein Satz, ein Knopf.
+/// Begrüßung: eine große Stange, auf die sich die Scheibe von heute schiebt, ein Satz, ein Knopf.
 struct WelcomeView: View {
     let onStart: () -> Void
 
@@ -88,22 +91,23 @@ struct WelcomeView: View {
                     .foregroundStyle(Brand.ink)
                     .padding(.top, 16)
                     .padding(.bottom, 32)
-                LoadLadder(steps: steps, equipment: .barbell, height: 250, barHeight: 78)
-                HStack(alignment: .firstTextBaseline) {
-                    if let first = steps.first {
-                        Text(WeightUnit.current.format(first.kg)).foregroundStyle(Brand.muted)
+                if let last = steps.last {
+                    HStack(alignment: .firstTextBaseline, spacing: 14) {
+                        NumberUnit(value: WeightUnit.current.number(last.kg), unit: WeightUnit.current.symbol, size: 96)
+                        if let before = last.before {
+                            Text(LoadText.plus(from: before, to: last.kg))
+                                .font(Brand.font(.title2, weight: .medium))
+                                .foregroundStyle(Brand.accent)
+                                .fixedSize()
+                        }
                     }
-                    Spacer(minLength: 8)
-                    if let last = steps.last {
-                        Text(WeightUnit.current.format(last.kg)).foregroundStyle(Brand.ink)
-                    }
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .accessibilityHidden(true)
+                    ArrivingBar(kg: last.kg, previous: last.before, equipment: .barbell)
+                        .frame(height: 210)
+                        .padding(.horizontal, -20)
+                        .padding(.bottom, 28)
                 }
-                .font(Brand.number(.title2))
-                .monospacedDigit()
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .accessibilityHidden(true)
-                .padding(.top, 10)
-                .padding(.bottom, 32)
                 Text(T("welcome.title"))
                     .font(Brand.headingBig(34))
                     .foregroundStyle(Brand.ink)

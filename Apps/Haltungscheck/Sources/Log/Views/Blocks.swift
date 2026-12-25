@@ -122,6 +122,30 @@ struct RowArrow: View {
     }
 }
 
+/// Runder Kopfknopf (Zurück, Schließen, Plus, Mehr) für Seiten ohne Leiste. Er sieht aus wie die Knöpfe, die iOS selbst in
+/// die Leiste setzt: ab iOS 26 im runden Glas, davor nur das Zeichen. So gibt es in der ganzen App eine Form.
+struct HeadIcon: View {
+    let symbol: String
+
+    init(_ symbol: String) { self.symbol = symbol }
+
+    private var icon: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 17, weight: .medium))
+            .foregroundStyle(Brand.ink)
+            .frame(width: 44, height: 44)
+            .contentShape(Circle())
+    }
+
+    var body: some View {
+        if #available(iOS 26.0, *) {
+            icon.glassEffect(.regular.interactive(), in: Circle())
+        } else {
+            icon.background(Brand.page, in: Circle())
+        }
+    }
+}
+
 extension View {
     /// Unterseite: nur der Pfeil zurück in der Leiste, der Titel steht groß im Inhalt.
     func subpage() -> some View {

@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Reiter „Verlauf“: oben das Wochenziel als Stange, darunter je Monat die Trainings. Jede Zeile zeigt die Hauptübung des
-/// Tages mit Namen, Gewicht und Stange. Über das Plus lässt sich ein vergessenes Training nachtragen.
+/// Tages mit Namen und Gewicht, bei einer Steigerung mit Stange. Über das Plus lässt sich ein vergessenes Training nachtragen.
 struct HistoryScreen: View {
     @Environment(WorkoutSession.self) private var session
     @Environment(PlanStore.self) private var planStore
@@ -44,16 +44,12 @@ struct HistoryScreen: View {
                     PageTitle(T("tab.history"))
                     Spacer(minLength: 8)
                     Button { adding = true } label: {
-                        Image(systemName: "plus")
-                            .font(.system(size: 20, weight: .medium))
-                            .foregroundStyle(Brand.ink)
-                            .frame(width: 44, height: 44, alignment: .trailing)
-                            .contentShape(Rectangle())
+                        HeadIcon("plus")
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("edit.add.title"))
                 }
-                .padding(.top, 14)
+                .padding(.top, 16)
                 if session.current != nil {
                     ResumeCard().padding(.top, 20)
                 }
@@ -145,7 +141,8 @@ struct StreakBand: View {
     }
 }
 
-/// Zeile im Verlauf: Tag, Titel, bewegtes Gewicht; rechts die Hauptübung des Tages mit Namen, Gewicht und Stange.
+/// Zeile im Verlauf: Tag, Titel, bewegtes Gewicht; rechts die Hauptübung des Tages mit Namen und Gewicht. Die Stange steht
+/// nur dabei, wenn sie etwas sagt: an Tagen, an denen mehr drauf lag als je zuvor.
 struct TimelineRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let workout: Workout
@@ -175,14 +172,16 @@ struct TimelineRow: View {
                     if let main {
                         VStack(alignment: .trailing, spacing: 4) {
                             mainText(main)
-                            LiftBar(kg: main.kg, previous: main.before, equipment: lift(main).equipment)
-                                .frame(width: 124, height: 42)
+                            if main.isMore {
+                                LiftBar(kg: main.kg, previous: main.before, equipment: lift(main).equipment)
+                                    .frame(width: 124, height: 42)
+                            }
                         }
                         .fixedSize(horizontal: true, vertical: false)
                         .layoutPriority(1)
                     }
                 }
-                .frame(minHeight: 92)
+                .frame(minHeight: main?.isMore == true ? 92 : 72)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

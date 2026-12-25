@@ -83,10 +83,10 @@ struct TrainingScreen: View {
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 8)
+                .padding(.top, 12)
                 .padding(.bottom, 4)
                 .background(Brand.page)
-                .overlay(alignment: .top) { SoftEdge() }
+                .overlay(alignment: .top) { Hairline() }
             }
         }
     }

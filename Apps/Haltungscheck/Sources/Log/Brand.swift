@@ -5,7 +5,8 @@ import PhotoCore
 /// Grundstil „Die Stange ist die Anzeige“: alle Stil-Werte an einer Stelle.
 /// Weißer Grund ohne Karten, alles in Tinte und Grau. Orange heißt immer „mehr als letztes Mal“ und sonst nichts; Knöpfe sind dunkel.
 /// Das eigene Bild ist die geladene Stange (`LoadBar`). Einzige Schrift ist Outfit (Zahlen dünn und groß, Titel SemiBold);
-/// Lizenz Resources/Fonts/OFL-Outfit.txt.
+/// Lizenz Resources/Fonts/OFL-Outfit.txt. In den Dateien ist die Tabellen-Eins (`one.tf`) angeglichen: Im Original trägt sie einen
+/// Fuß, die normale nicht, und beide Formen standen nebeneinander. Beim Tauschen der Schrift wieder angleichen.
 enum Brand {
     // MARK: Farben
     /// Nur für „mehr“: neue Scheiben, „+5“, „5 kg mehr“ und im Technik-Bild der Weg zum Ziel.
@@ -30,9 +31,10 @@ enum Brand {
     static let surface2 = adaptive(light: 0xEBEFF5, dark: 0x222A35)
     /// Tasten auf dem Ruhegrund.
     static let calmKey = adaptive(light: 0xE6EBF2, dark: 0x222A35)
-    /// Figur im Technik-Bild: Glieder vorn, Körper, Glieder hinten.
-    static let figureFront = adaptive(light: 0x8F9BAB, dark: 0x758294)
-    static let figureBody = adaptive(light: 0xA9B3C1, dark: 0x5E6A7A)
+    /// Figur im Technik-Bild: Haut, Oberteil, Hose mit Haar und Schuhen, Glieder hinten.
+    static let figureFront = adaptive(light: 0xBCC5D0, dark: 0x758294)
+    static let figureBody = adaptive(light: 0xA9B3C1, dark: 0x94A1B1)
+    static let figureCloth = adaptive(light: 0x6E7B8C, dark: 0x4C5868)
     static let figureBack = adaptive(light: 0xCDD4DD, dark: 0x3C4653)
     static let corner: CGFloat = 24
 

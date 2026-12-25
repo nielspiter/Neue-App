@@ -41,7 +41,11 @@ struct QuestionsView: View {
 
     /// Scheiben je Seite: so viele wie gewählte Trainings, ohne Antwort keine.
     static func plates(_ answers: OnboardingAnswers) -> [LoadPlate] {
-        Array(repeating: LoadPlate(kg: 20), count: min(max(answers.int("sessions") ?? 0, 0), 7))
+        plates(answers.int("sessions") ?? 0)
+    }
+
+    static func plates(_ count: Int) -> [LoadPlate] {
+        Array(repeating: LoadPlate(kg: 20), count: min(max(count, 0), 7))
     }
 
     /// Ob es weitergehen darf. Das Geburtsjahr ist nie vorbelegt und lässt sich nicht überspringen.
@@ -60,17 +64,13 @@ struct QuestionsView: View {
         VStack(spacing: 0) {
             HStack {
                 Button(action: back) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 20, weight: .medium))
-                        .foregroundStyle(Brand.ink)
-                        .frame(width: 44, height: 44, alignment: .leading)
-                        .contentShape(Rectangle())
+                    HeadIcon("chevron.left")
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("common.back"))
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 16)
             if blockedByAge {
                 tooYoung
             } else {
@@ -121,7 +121,7 @@ struct QuestionsView: View {
     private var bar: some View {
         let plates = Self.plates(answers)
         let isSessions = question.id == "sessions"
-        let height: CGFloat = typeSize.isAccessibilitySize ? 60 : isSessions ? 170 : 96
+        let height: CGFloat = typeSize.isAccessibilitySize ? 60 : isSessions ? 136 : 96
         return LoadBar(plates: plates, bend: plates.isEmpty ? 0.10 : 0.35 + 0.12 * Double(plates.count),
                        style: plates.isEmpty ? .large : .goal, colors: .app)
             .frame(height: height)
@@ -181,11 +181,17 @@ struct QuestionsView: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "checkmark")
-                    .font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(Brand.ink)
-                    .opacity(isOn ? 1 : 0)
-                    .accessibilityHidden(true)
+                if question.id == "sessions", !typeSize.isAccessibilitySize, let count = Int(option.id) {
+                    // Die Antwort als Stange: je Training eine Scheibe auf jeder Seite.
+                    LoadBar(plates: Self.plates(count), bend: 0.35 + 0.12 * Double(count), style: .goal, colors: isOn ? .app : .past)
+                        .frame(width: 128, height: 40)
+                } else {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 17, weight: .medium))
+                        .foregroundStyle(Brand.ink)
+                        .opacity(isOn ? 1 : 0)
+                        .accessibilityHidden(true)
+                }
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 9)

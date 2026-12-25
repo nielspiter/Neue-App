@@ -190,13 +190,18 @@ struct ActiveWorkoutView: View {
                     .font(Brand.font(.headline, weight: .medium))
                     .foregroundStyle(Brand.ink)
                     .lineLimit(1)
+                    // Die Leiste wächst nicht mit; so bleibt der Name auch bei größter Schrift in der Mitte.
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
             }
             .accessibilityHint(resting ? "" : T("workout.rename"))
         }
         if !resting {
             ToolbarItem(placement: .confirmationAction) {
-                Button(T("workout.finish")) { finishTapped() }
-                    .font(Brand.font(.body, weight: .medium))
+                Button { finishTapped() } label: {
+                    Text(T("workout.finish"))
+                        .font(Brand.font(.body, weight: .medium))
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                }
                     .tint(Brand.ink)
                     .disabled((session.current?.doneSetCount ?? 0) == 0 && (session.current?.openFilledCount ?? 0) == 0)
             }
@@ -233,37 +238,48 @@ struct ActiveWorkoutView: View {
     private func workPage(_ current: ActiveWorkout) -> some View {
         let focus = current.entries.first { $0.id == focusEntryID(current) }
         let step = focus.flatMap { currentStep($0) }
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if session.restEnd != nil {
-                    RestStrip { looksAhead = false }
+        return GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        currentPart(current, focus: focus, step: step)
+                    }
+                    // Der Satz füllt genau eine Seite; die übrigen Übungen beginnen darunter und werden nie vom Fuß angeschnitten.
+                    .frame(minHeight: step != nil && !typeSize.isAccessibilitySize ? geo.size.height : nil, alignment: .top)
+                    others(current, focus: focus?.id)
                         .padding(.horizontal, 20)
+                        .padding(.top, 28)
                 }
-                if current.entries.isEmpty {
-                    emptyWorkout
-                } else if let focus {
-                    focusBlock(focus, step: step, in: current)
-                } else {
-                    allDone
-                }
-                if rpeOn, session.restEnd == nil, let pending = rpePending {
-                    rpePrompt(pending)
-                        .padding(.horizontal, 20)
-                        .padding(.top, 16)
-                }
-                others(current, focus: focus?.id)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 28)
+                .padding(.bottom, 24)
             }
-            .padding(.bottom, 24)
+            .scrollDismissesKeyboard(.interactively)
         }
-        .scrollDismissesKeyboard(.interactively)
         .screenBackground()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // Bei sehr großer Schrift rollt der Knopf mit, damit er nichts verdeckt.
             if !typeSize.isAccessibilitySize {
                 actions(current, focus: focus, step: step).thumbPanel()
             }
+        }
+    }
+
+    @ViewBuilder
+    private func currentPart(_ current: ActiveWorkout, focus: LoggedExercise?, step: CurrentStep?) -> some View {
+        if session.restEnd != nil {
+            RestStrip { looksAhead = false }
+                .padding(.horizontal, 20)
+        }
+        if current.entries.isEmpty {
+            emptyWorkout
+        } else if let focus {
+            focusBlock(focus, step: step, in: current)
+        } else {
+            allDone
+        }
+        if rpeOn, session.restEnd == nil, let pending = rpePending {
+            rpePrompt(pending)
+                .padding(.horizontal, 20)
+                .padding(.top, 16)
         }
     }
 
@@ -366,16 +382,20 @@ struct ActiveWorkoutView: View {
                     .padding(.top, 4)
             }
             if let step {
-                SetHero(set: step.set, ready: step.ready, lift: step.lift, target: entry.targetReps, previousKg: step.before?.kg,
-                        caption: step.caption, showsWeight: showsWeight(entry, step: step),
-                        onPlates: { platesFor = entry }, onChange: { session.update($0, in: entry.id) })
+                SetHero(set: step.set, ready: step.ready, lift: step.lift, showsWeight: showsWeight(entry, step: step),
+                        onChange: { session.update($0, in: entry.id) })
                     .id(step.set.id)
-                    .padding(.top, typeSize.isAccessibilitySize ? 12 : 20)
+                    .padding(.top, typeSize.isAccessibilitySize ? 8 : 4)
+                // Größte Schrift: erst Gewicht, Wiederholungen und Knopf, dann das Bild dazu.
                 if typeSize.isAccessibilitySize {
                     actions(current, focus: entry, step: step)
                         .padding(.horizontal, 20)
-                        .padding(.top, 20)
+                        .padding(.top, 16)
                 }
+                SetLoad(ready: step.ready, lift: step.lift, target: entry.targetReps, previousKg: step.before?.kg, caption: step.caption,
+                        onPlates: { platesFor = entry })
+                    .id(step.set.id)
+                    .padding(.top, typeSize.isAccessibilitySize ? 20 : 0)
             } else {
                 Text(T("focus.alldone.d"))
                     .font(Brand.font(.body))
@@ -407,7 +427,8 @@ struct ActiveWorkoutView: View {
             }
             .monospacedDigit()
             Spacer(minLength: 0)
-            if let after = following(entry, in: current) {
+            // Bei größter Schrift stehen die übrigen Übungen ohnehin als Zeilen darunter.
+            if !typeSize.isAccessibilitySize, let after = following(entry, in: current) {
                 Button {
                     hideKeyboard()
                     withAnimation(.easeInOut(duration: 0.2)) { focusID = after.id }
@@ -415,7 +436,7 @@ struct ActiveWorkoutView: View {
                     Text(T("focus.after", LiftLibrary.lift(after.liftID, custom: custom).name))
                         .font(Brand.font(.body))
                         .foregroundStyle(Brand.muted)
-                        .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                        .multilineTextAlignment(.trailing)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
@@ -684,11 +705,7 @@ struct ActiveWorkoutView: View {
                 } label: { Label(T("workout.remove"), systemImage: "trash") }
                 Button(role: .destructive) { confirmDiscard = true } label: { Label(T("workout.discard"), systemImage: "xmark") }
             } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 20, weight: .medium))
-                    .foregroundStyle(Brand.ink)
-                    .frame(width: 44, height: 44, alignment: .trailing)
-                    .contentShape(Rectangle())
+                HeadIcon("ellipsis")
             }
             .accessibilityLabel(T("routine.more"))
         }
@@ -816,7 +833,7 @@ struct ActiveWorkoutView: View {
 }
 
 extension View {
-    /// Fester Bereich am unteren Rand: Seitengrund mit Haarlinie, der Inhalt darüber läuft nicht hart dagegen.
+    /// Fester Bereich am unteren Rand: deckender Seitengrund mit Haarlinie als klarer Oberkante. Kein Verlauf über Text.
     func thumbPanel() -> some View {
         self
             .padding(.horizontal, 20)
@@ -824,7 +841,7 @@ extension View {
             .padding(.bottom, 10)
             .frame(maxWidth: .infinity)
             .background(Brand.page, ignoresSafeAreaEdges: .bottom)
-            .overlay(alignment: .top) { SoftEdge() }
+            .overlay(alignment: .top) { Hairline() }
     }
 }
 
@@ -932,17 +949,6 @@ struct SetTableSheet: View {
                       onDelete: { session.removeSet(set.id, from: entry.id) },
                       showsRPE: showsRPE,
                       canToggle: set.done || (ready.reps ?? 0) > 0)
-    }
-}
-
-/// Weicher Übergang über einer festen Kante: Zeilen laufen in den Seitengrund aus statt abgeschnitten zu werden.
-struct SoftEdge: View {
-    var body: some View {
-        LinearGradient(colors: [Brand.page.opacity(0), Brand.page], startPoint: .top, endPoint: .bottom)
-            .frame(height: 28)
-            .offset(y: -28)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
     }
 }
 
