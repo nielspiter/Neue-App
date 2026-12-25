@@ -106,8 +106,8 @@ struct InvoiceListView: View {
         .padding(.top, 10)
     }
 
-    /// Tippen öffnet die Rechnung. Überfällige haben „Kunden erinnern“ direkt darunter, die älteste schwarz und mit „Zahlung erfassen“
-    /// daneben. Bei den anderen steckt die Zahlung in der Rechnung und im langen Druck, sonst stünde die Seite voller Knöpfe.
+    /// Tippen öffnet die Rechnung. Überfällige haben „Kunden erinnern“ und „Zahlung erfassen“ direkt darunter: bei der ältesten
+    /// schwarz und mit Rand, bei den übrigen leiser (Rand und nur Text).
     private func tapeRow(_ doc: BillingDocument, isOldest: Bool) -> some View {
         let group = store.invoiceGroup(of: doc)
         return VStack(alignment: .leading, spacing: 10) {
@@ -122,39 +122,52 @@ struct InvoiceListView: View {
             if group == .overdue {
                 overdueButtons(doc, isOldest: isOldest).accessibilityHint(name(doc))
             } else if group == .drafts {
-                pill(T("send.title"), isSolid: false, inset: 18) { sendID = doc.id }.accessibilityHint(name(doc))
+                pill(T("send.title"), look: .outline, inset: 18) { sendID = doc.id }.accessibilityHint(name(doc))
             }
         }
     }
 
     @ViewBuilder
     private func overdueButtons(_ doc: BillingDocument, isOldest: Bool) -> some View {
-        let remind = pill(T("invoices.remind"), isSolid: isOldest) { sendID = doc.id }
-        if isOldest, store.rights(for: doc).pay {
-            let pay = pill(T("pay.add"), isSolid: false) { askPaid = PaidQuestion(doc: doc, name: name(doc)) }
-            if typeSize.isAccessibilitySize {
-                VStack(spacing: 12) { remind; pay }
-            } else {
+        let canPay = store.rights(for: doc).pay
+        if typeSize.isAccessibilitySize {
+            // Kurz und in einer Zeile, damit „Heute“ noch auf die erste Seite passt.
+            HStack(spacing: 10) {
+                pill(T("invoices.remind.short"), look: isOldest ? .solid : .outline) { sendID = doc.id }
+                if canPay {
+                    PaidCircle { askPaid = PaidQuestion(doc: doc, name: name(doc)) }
+                }
+            }
+        } else {
+            let remind = pill(T("invoices.remind"), look: isOldest ? .solid : .outline) { sendID = doc.id }
+            if canPay {
+                let pay = pill(T("pay.add"), look: isOldest ? .outline : .quiet) { askPaid = PaidQuestion(doc: doc, name: name(doc)) }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) { remind; pay }
                     VStack(alignment: .leading, spacing: 8) { remind; pay }
                 }
+            } else {
+                remind
             }
-        } else {
-            remind
         }
     }
 
+    private enum PillLook { case solid, outline, quiet }
+
     /// Kapsel in einer Zeile; bei sehr großer Schrift über die ganze Breite.
     @ViewBuilder
-    private func pill(_ title: String, isSolid: Bool, inset: CGFloat = 12, action: @escaping () -> Void) -> some View {
+    private func pill(_ title: String, look: PillLook, inset: CGFloat = 12, action: @escaping () -> Void) -> some View {
+        let isLarge = typeSize.isAccessibilitySize
         let button = Button(action: action) {
-            Text(title).frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : nil)
+            Text(title)
+                .lineLimit(1)
+                .minimumScaleFactor(isLarge ? 0.5 : 1)
+                .frame(maxWidth: isLarge ? .infinity : nil)
         }
-        if isSolid {
-            button.buttonStyle(SolidPillStyle(inset: inset))
-        } else {
-            button.buttonStyle(OutlinePillStyle(inset: inset))
+        switch look {
+        case .solid: button.buttonStyle(SolidPillStyle(inset: inset))
+        case .outline: button.buttonStyle(OutlinePillStyle(inset: inset))
+        case .quiet: button.buttonStyle(OutlinePillStyle(inset: inset, showsBorder: false))
         }
     }
 
@@ -219,7 +232,7 @@ struct InvoiceListView: View {
         let days = overdueText(doc)
         return LedgerRow(title: name(doc), subtitle: isLarge ? days : amount + " · " + days, subtitleColor: Palette.alert,
                          amount: isLarge ? amount : "", amountColor: Palette.alert, showsDivider: !isLast) {
-            Button(T("invoices.remind")) { sendID = doc.id }
+            Button(T(isLarge ? "invoices.remind.short" : "invoices.remind")) { sendID = doc.id }
                 .buttonStyle(OutlinePillStyle())
                 .padding(.top, isLarge ? 10 : 0)
                 .accessibilityHint(name(doc))
@@ -304,14 +317,35 @@ struct InvoiceListView: View {
                 Text(T("start.firstInvoice")).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
                 if days > 1 {
                     Text(T("more.grid.days", days))
-                        .font(.appSize(34, .light, relativeTo: .title))
+                        .font(.appSize(46, .light, relativeTo: .title))
+                        .tracking(-0.8)
                         .foregroundStyle(Palette.ink)
-                        .padding(.top, max(16, (model.stops.first?.minHeight ?? 0) / 2 - 54))
+                        .padding(.top, max(16, (model.stops.first?.minHeight ?? 0) / 2 - 62))
                     Text(T("start.term")).font(.app(.body)).foregroundStyle(Palette.muted)
                 }
             }
             .accessibilityElement(children: .combine)
         })
+    }
+}
+
+/// „Zahlung erfassen“ bei sehr großer Schrift: ein Haken neben „Erinnern“; die Rückfrage danach nennt Kunde und Betrag.
+private struct PaidCircle: View {
+    let action: () -> Void
+    @ScaledMetric(relativeTo: .subheadline) private var scaled: CGFloat = 22
+
+    var body: some View {
+        let size = max(44, scaled)
+        Button(action: action) {
+            Image(systemName: "checkmark")
+                .font(.system(size: size * 0.42, weight: .semibold))
+                .foregroundStyle(Palette.ink)
+                .frame(width: size, height: size)
+                .overlay(Circle().strokeBorder(Palette.tick, lineWidth: 2))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("pay.add"))
     }
 }
 

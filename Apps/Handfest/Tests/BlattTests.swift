@@ -143,17 +143,51 @@ final class BlattTests: XCTestCase {
         XCTAssertNil(TapeModel([entry(0, 900)], today: today).oldestLate, "heute fällig ist noch nicht zu spät")
     }
 
-    /// Ein Strich steht nur da, wo ein Tag genau so hoch ist wie überall auf dem Band; gedehnte Stücke bleiben glatt.
-    func testTicksOnlyWhereTheScaleIsTrue() {
-        XCTAssertEqual(TapeModel.tickedDays(height: 64, days: 4, pace: 16), [1, 2, 3])
-        XCTAssertEqual(TapeModel.tickedDays(height: 122, days: 3, pace: 16), [], "gedehnt")
-        XCTAssertEqual(TapeModel.tickedDays(height: 16, days: 1, pace: 16), [], "morgen: kein Tag dazwischen")
-        XCTAssertEqual(TapeModel.tickedDays(height: 200, days: nil, pace: 16), [], "nach dem letzten Datum misst das Band nichts")
+    /// Auf der ganzen Leiste ist ein Tag gleich hoch und jeder Tag hat seinen Strich; wird es dicht, wächst das Maß für alle.
+    func testEveryDayIsEquallyHighAndTicked() {
+        let calm = TapeModel([entry(-9, 100), entry(4, 100), entry(8, 100)], today: today)
+        let plain = calm.scale(contents: [122, 0, 60, 60], isEven: true)
+        XCTAssertEqual(plain.pace, 16)
+        XCTAssertEqual(plain.heights, [144, 64, 64, 60])
+        XCTAssertEqual(plain.isCut, [false, false, false, false])
+        // Die Rechnungen des Beispiels „dense“: 62 und 3 Tage zu spät, drei morgen fällig.
+        let dense = TapeModel([entry(-62, 100), entry(-3, 100), entry(1, 100), entry(1, 200)], today: today)
+        let scale = dense.scale(contents: [122, 123, 0, 190], isEven: true)
+        XCTAssertEqual(scale.pace, 41)
+        XCTAssertEqual(scale.heights, [122, 123, 41, 190])
+        XCTAssertEqual(scale.isCut, [true, false, false, false], "nur die 59 Tage davor sind durchtrennt")
+        XCTAssertEqual(TapeModel.ticks(height: 123, days: 3, pace: 41).map(\.y), [41, 82])
+        XCTAssertEqual(TapeModel.ticks(height: 41, days: 1, pace: 41), [], "morgen: kein Tag dazwischen")
+        XCTAssertEqual(TapeModel.ticks(height: 190, days: nil, pace: 41).count, 4, "nach dem letzten Datum läuft das Maß weiter")
         // Angebote: bis zum 15.12. sind es fünf Tage zu 8 Punkten, genau so viel, wie die Kapsel „Heute“ braucht.
         let offers = TapeModel([entry(5, 100), entry(23, 100)], today: today, pace: 8, longest: 30)
-        XCTAssertEqual(offers.stops.map(\.minHeight), [40, 144, 0])
-        for stop in offers.stops.dropLast() {
-            XCTAssertEqual(TapeModel.tickedDays(height: stop.minHeight, days: stop.daysToNext, pace: 8).count, (stop.daysToNext ?? 0) - 1)
+        XCTAssertEqual(offers.scale(contents: [0, 138, 84], isEven: true).heights, [40, 144, 84])
+        XCTAssertEqual(TapeModel.ticks(height: 144, days: 18, pace: 8).count, 17)
+    }
+
+    /// Was nicht ins Maß passt, ist durchtrennt: Es zieht die übrigen Tage nicht mit und trägt keinen falschen Strich.
+    func testPiecesOutOfScaleAreCut() {
+        let model = TapeModel([entry(1, 100), entry(2, 100), entry(10, 100)], today: today)
+        let scale = model.scale(contents: [0, 190, 60, 60], isEven: true)
+        XCTAssertEqual(scale.pace, 40, "so viel braucht „Heute“ bis morgen, die 190 zählen nicht")
+        XCTAssertEqual(scale.isCut, [false, true, true, false], "drei Rechnungen an einem Tag und eine zu lange Strecke")
+        XCTAssertEqual(scale.heights, [40, 190, 96, 60])
+        for tick in TapeModel.ticks(height: 122, days: 59, pace: 41, isCut: true) {
+            XCTAssertGreaterThan(abs(tick.y - 61), TapeModel.hole, "in der Lücke steht kein Strich")
+        }
+    }
+
+    /// Das Band zeichnet aus den fertigen Höhen dasselbe Maß, das die Anordnung gewählt hat.
+    func testScaleOfTheFinishedTapeIsTheSame() {
+        let days: [[Int]] = [[-62, -3, 0, 1, 1, 2], [-9, 4, 8, 14], [-2, -1, 3, 30], [1, 2, 3, 12]]
+        for index in 0..<(2 * days.count) {
+            let list = days[index / 2], isEven = index % 2 == 0
+            let model = TapeModel(list.map { entry($0, 100) }, today: today)
+            let first = model.scale(contents: model.stops.map { stop -> CGFloat in stop.isLate ? 122 : 61 * CGFloat(stop.entries.count) }, isEven: isEven)
+            let again = model.scale(contents: first.heights, isEven: isEven)
+            XCTAssertEqual(again.isCut, first.isCut, "\(list)")
+            XCTAssertEqual(again.pace, first.pace, accuracy: 0.01, "\(list)")
+            for (new, old) in zip(again.heights, first.heights) { XCTAssertEqual(new, old, accuracy: 0.1, "\(list)") }
         }
     }
 
@@ -182,8 +216,8 @@ final class BlattTests: XCTestCase {
         let long = PaidSpan(due: due, paid: Cases.date(2027, 1, 30))
         XCTAssertTrue(long.isSqueezed)
         XCTAssertEqual(long.height, late.height, "höher wird der Block nicht")
-        XCTAssertEqual(long.tickedDays, [], "und trägt dann keine falschen Striche")
-        XCTAssertEqual(PaidSpan(due: due, paid: Cases.date(2026, 12, 4)).tickedDays, [], "drei Tage auf der Mindesthöhe sind nicht im Maß")
+        XCTAssertEqual(long.tickedDays, [], "und trägt dann keine Striche")
+        XCTAssertEqual(PaidSpan(due: due, paid: Cases.date(2026, 12, 4)).tickedDays, [1, 2], "auch drei Tage haben ihre Striche")
         let early = PaidSpan(due: due, paid: Cases.date(2026, 11, 28))
         XCTAssertEqual(early.text, T("paid.early.days", 3))
         XCTAssertEqual(early.height, PaidSpan.least)
@@ -299,23 +333,34 @@ final class BlattTests: XCTestCase {
             let doc = sample.document
             let excerpt = SendExcerpt(doc), sums = DocumentSums(doc)
             XCTAssertEqual(excerpt.total, sums.total, sample.name)
+            let items = doc.items.filter { !$0.isSuggestion }
+            XCTAssertEqual(excerpt.lines.count + excerpt.hidden, items.count, sample.name)
+            XCTAssertEqual(excerpt.lines.map(\.cents), Array(items.map(\.netCents).prefix(excerpt.lines.count)), sample.name)
+            XCTAssertNotEqual(excerpt.hidden, 1, "eine einzelne Position wird nicht zusammengefasst")
             for row in sums.head + sums.rest { XCTAssertTrue(excerpt.sums.contains(row), sample.name + ": " + row.title) }
         }
     }
 
-    /// Neben das Blatt passt nur Netto mit höchstens einem Steuersatz; alles andere steht vollständig darunter.
-    func testOnlySimpleSumsStandBesideTheSheet() throws {
+    func testExcerptSumsUpLongLists() {
+        var doc = BillingDocument(kind: .invoice, number: "RE-1", issueDate: today)
+        doc.items = (1...60).map { LineItem(title: "Leistung Nr. \($0)", unitPriceCents: 1_000) }
+        let excerpt = SendExcerpt(doc)
+        XCTAssertEqual(excerpt.lines.count, 3)
+        XCTAssertEqual(excerpt.hidden, 57)
+        XCTAssertEqual(excerpt.lines[0].detail, "", "ein Stück: der Preis steht schon rechts")
+        doc.items = Array(doc.items.prefix(4))
+        XCTAssertEqual(SendExcerpt(doc).lines.count, 4)
+        XCTAssertEqual(SendExcerpt(doc).hidden, 0)
+    }
+
+    /// Ohne „Rechnungsbetrag“ darunter ist die große Zahl genau Netto plus Steuer.
+    func testExcerptNamesTheTotalWhenItIsNotJustNetPlusTax() throws {
         for sample in Cases.all() {
             let excerpt = SendExcerpt(sample.document)
-            if excerpt.fitsBeside {
-                XCTAssertEqual(excerpt.sums.reduce(0) { $0 + $1.cents }, excerpt.total.cents, sample.name + ": Netto plus Steuer ist der große Betrag")
-            }
+            if !excerpt.showsTotal { XCTAssertEqual(excerpt.sums.reduce(0) { $0 + $1.cents }, excerpt.total.cents, sample.name) }
         }
-        let simple = Cases.document(.invoice, in: Cases.store(), items: Cases.simpleItems())
-        XCTAssertTrue(SendExcerpt(simple).fitsBeside)
-        // „standard“ hat zwei Steuersätze.
-        for name in ["standard", "schlussrechnung", "schlussrechnung-zwei-abschlaege", "storno"] {
-            XCTAssertFalse(SendExcerpt(try sample(name).document).fitsBeside, name)
+        for name in ["schlussrechnung", "schlussrechnung-zwei-abschlaege", "storno"] {
+            XCTAssertTrue(SendExcerpt(try sample(name).document).showsTotal, name)
         }
     }
 

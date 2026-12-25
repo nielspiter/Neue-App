@@ -387,12 +387,9 @@ private struct PaidStrip: View, Animatable {
             }
             context.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: size.height * turned)), with: .color(Palette.lime))
             guard span.late > 0, !isLarge, let due else { return }
-            // Braucht der Inhalt mehr Platz als die Tage, bleibt das Band glatt wie auf der Startseite.
-            if abs(length - span.height) < 1 {
-                for day in span.tickedDays {
-                    TapePen.day(context, y: top + CGFloat(day) * PaidSpan.pace, width: size.width,
-                                isMonday: TapePen.isMonday(due, plus: day), color: Palette.onLime.opacity(0.6))
-                }
+            for day in span.tickedDays {
+                TapePen.day(context, y: top + CGFloat(day) * length / CGFloat(span.late), width: size.width,
+                            isMonday: TapePen.isMonday(due, plus: day), color: Palette.onLime.opacity(0.6))
             }
             let date = Text(ScalePen.shortDate(due)).font(.appFixed(15, .semibold)).foregroundColor(turned > 0.1 ? Palette.onLime : Palette.alert)
             context.draw(date, at: CGPoint(x: Tape.margin, y: top), anchor: .leading)

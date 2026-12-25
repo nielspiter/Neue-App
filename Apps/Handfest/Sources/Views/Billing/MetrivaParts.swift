@@ -173,6 +173,8 @@ extension LedgerRow where Trailing == EmptyView {
 struct OutlinePillStyle: ButtonStyle {
     /// Weniger Rand, wenn zwei Kapseln nebeneinander passen sollen.
     var inset: CGFloat = 18
+    /// Ohne Rand: die leisere von zwei Aktionen.
+    var showsBorder = true
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -182,7 +184,7 @@ struct OutlinePillStyle: ButtonStyle {
             .padding(.horizontal, inset)
             .padding(.vertical, 6)
             .frame(minHeight: 44)
-            .overlay(Capsule().strokeBorder(Palette.tick, lineWidth: 1.2))
+            .overlay(Capsule().strokeBorder(showsBorder ? Palette.tick : Color.clear, lineWidth: 1.2))
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.6 : 1)
     }

@@ -608,3 +608,8 @@
 "offers.answer.no" = "Odrzucona";
 "send.view" = "Zobacz";
 "welcome.wall" = "4,80 × 2,50 m, bez drzwi";
+"invoices.remind.short" = "Przypomnij";
+"send.more" = "kolejne pozycje: %d";
+"send.payBy" = "Płatne do %@";
+"tape.day.one" = "1 dzień";
+"customers.settled" = "Nic do zapłaty";

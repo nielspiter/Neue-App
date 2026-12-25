@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Die erste Seite: die gemessene Wand, maßstäblich über die ganze Breite, und der Betrag, der daraus wird. Versprochen wird nur,
+/// Die erste Seite: die gemessene, geflieste Wand, maßstäblich über die ganze Breite, und der Betrag, der daraus wird. Versprochen wird nur,
 /// was die App kann: Maße eintippen, sie rechnet. Danach beginnt der Fragebogen des Kerns.
 struct WelcomePage: View {
     let onContinue: () -> Void
@@ -101,10 +101,10 @@ private struct WallPrice: View {
     }
 }
 
-/// Die Wand 4,80 × 2,50 m mit einer Tür von 0,90 × 2,10 m, 0,45 m vor dem rechten Rand; darunter das Maßband, ein Strich je 10 cm.
+/// Die geflieste Wand 4,80 × 2,50 m mit einer Tür von 0,90 × 2,10 m, 0,45 m vor dem rechten Rand; darunter das Maßband, ein Strich je 10 cm.
 /// Alles ist aus der Breite gerechnet: Sie ist genau 4,80 m.
 private struct WallPicture: View {
-    private static let wall = CGSize(width: 4.8, height: 2.5)
+    private static let wall = CGSize(width: WallPen.width, height: 2.5)
     private static let door = CGRect(x: 4.8 - 0.45 - 0.9, y: 0, width: 0.9, height: 2.1)
     private static let handle: CGFloat = 1.05
     private static let tape: CGFloat = 36
@@ -114,7 +114,7 @@ private struct WallPicture: View {
             Canvas { context, size in drawWall(context, size: size) }
                 .aspectRatio(Self.wall.width / Self.wall.height, contentMode: .fit)
                 .overlay { GeometryReader { proxy in words(scale: proxy.size.width / 393) } }
-            Canvas { context, size in drawTape(context, size: size) }
+            Canvas { context, size in WallPen.tape(context, size: size) }
                 .frame(height: Self.tape)
         }
         .environment(\.layoutDirection, .leftToRight)
@@ -137,7 +137,7 @@ private struct WallPicture: View {
 
     private func drawWall(_ context: GraphicsContext, size: CGSize) {
         let metre = size.width / Self.wall.width
-        context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.lime))
+        WallPen.tiles(context, size: size)
         let door = CGRect(x: Self.door.minX * metre, y: size.height - Self.door.height * metre,
                           width: Self.door.width * metre, height: Self.door.height * metre)
         context.fill(Path(door), with: .color(Palette.canvas))
@@ -150,18 +150,5 @@ private struct WallPicture: View {
         let y = size.height - Self.handle * metre
         context.fill(Path(roundedRect: CGRect(x: door.minX + 13, y: y - 1.3, width: 15, height: 2.6), cornerRadius: 1.3), with: .color(Palette.ink))
         context.fill(Path(ellipseIn: CGRect(x: door.minX + 11, y: y - 3.4, width: 6.8, height: 6.8)), with: .color(Palette.ink))
-    }
-
-    private func drawTape(_ context: GraphicsContext, size: CGSize) {
-        context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.band))
-        let metre = size.width / Self.wall.width
-        for index in 1..<48 {
-            let length: CGFloat = index % 10 == 0 ? 14 : (index % 5 == 0 ? 9 : 5)
-            ScalePen.tick(context, x: CGFloat(index) * metre / 10, y: 0, length: length, color: Palette.muted)
-        }
-        for number in 1...4 {
-            let text = Text(verbatim: number == 4 ? "4\u{00A0}m" : "\(number)").font(.appFixed(13)).foregroundColor(Palette.ink)
-            context.draw(text, at: CGPoint(x: CGFloat(number) * metre, y: 25), anchor: .center)
-        }
     }
 }

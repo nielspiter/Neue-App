@@ -1,16 +1,33 @@
 import Foundation
 
-/// Was neben dem Blatt vor dem Senden steht: die Summen aus genau dem Dokument, das verschickt wird.
+/// Der lesbare Auszug vor dem Senden: Empfänger, Positionen und Summen aus genau dem Dokument, das verschickt wird.
 /// Nur Anzeige; PDF und XRechnung entstehen unabhängig davon. Ohne Oberfläche, damit er getestet werden kann.
 struct SendExcerpt: Equatable {
+    struct Line: Equatable {
+        var title: String
+        /// Menge × Preis; leer bei genau einem Stück, dann steht der Preis schon rechts.
+        var detail: String
+        var cents: Int
+    }
+
+    /// So viele Positionen stehen da, bevor der Rest zusammengefasst wird.
+    static let limit = 4
+
+    let lines: [Line]
+    /// Positionen, die nur auf der ganzen Rechnung stehen (0 oder mindestens 2).
+    let hidden: Int
     let sums: [DocumentSums.Row]
     let total: DocumentSums.Row
     /// Die große Zahl oben ist dann nicht einfach Netto plus Steuer und braucht ihren Namen.
     let showsTotal: Bool
-    /// Nur Netto und höchstens ein Steuersatz: passt neben das Blatt. Alles andere steht vollständig darunter.
-    var fitsBeside: Bool { !showsTotal && sums.count <= 2 }
 
     init(_ doc: BillingDocument) {
+        let all = doc.items.filter { !$0.isSuggestion }.map { item in
+            Line(title: item.title.isEmpty ? T("item.untitled") : item.title,
+                        detail: item.quantityMilli == 1000 ? "" : item.quantityText + " × " + item.unitPriceCents.euro.unbroken, cents: item.netCents)
+        }
+        lines = all.count > Self.limit ? Array(all.prefix(Self.limit - 1)) : all
+        hidden = all.count - lines.count
         let parts = DocumentSums(doc) { $0.euroInText }
         var rows = parts.head
         if !parts.deductions.isEmpty {

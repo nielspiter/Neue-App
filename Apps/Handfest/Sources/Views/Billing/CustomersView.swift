@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Bereich „Kunden“: Verzeichnis mit Suche; je Kunde Anschrift, Dokumente und „Neue Rechnung“.
+/// Bereich „Kunden“: zuerst, wer noch zahlen muss (mit Summe), dann alle übrigen; mit Suche; je Kunde Anschrift, Dokumente und „Neue Rechnung“.
 struct CustomersView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
@@ -56,8 +56,36 @@ struct CustomersView: View {
         }
     }
 
+    /// Wer noch etwas schuldet, steht oben, mit der größten überfälligen Summe zuerst.
+    @ViewBuilder
     private var rows: some View {
-        ForEach(list) { customer in
+        let owing = list.map { (customer: $0, sums: CustomerSums(store.documents(for: $0), store: store)) }
+            .filter { $0.sums.open > 0 }
+            .sorted { ($0.sums.overdue, $0.sums.open) > ($1.sums.overdue, $1.sums.open) }
+        if owing.isEmpty {
+            customerRows(list)
+        } else {
+            let ids = Set(owing.map { $0.customer.id })
+            let others = list.filter { !ids.contains($0.id) }
+            title(T("start.outstanding"), trailing: owing.reduce(0) { $0 + $1.sums.open }.euro)
+            customerRows(owing.map { $0.customer })
+            if !others.isEmpty {
+                title(T("customers.settled"))
+                customerRows(others)
+            }
+        }
+    }
+
+    private func title(_ text: String, trailing: String = "") -> some View {
+        GroupTitle(title: text.prefix(1).uppercased() + String(text.dropFirst()), trailing: trailing)
+            .padding(.bottom, 4)
+            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+    }
+
+    private func customerRows(_ customers: [Customer]) -> some View {
+        ForEach(customers) { customer in
             NavigationLink(value: CustomerRoute.customer(customer.id)) {
                 CustomerRow(customer: customer, docs: store.documents(for: customer))
             }

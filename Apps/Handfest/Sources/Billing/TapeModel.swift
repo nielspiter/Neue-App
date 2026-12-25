@@ -4,10 +4,10 @@ import Foundation
 ///
 /// Die Regeln für echte Daten:
 /// - Gleicher Tag: ein Datum, die Einträge stehen untereinander.
-/// - Ein Tag ist je Leiste immer gleich hoch (`pace`), und nur dann stehen Striche da.
-/// - Dicht beieinander: Eine Haltestelle ist nie niedriger als ihr Inhalt (`frame(minHeight:)` in `TapeList`). Braucht er
-///   mehr Platz als seine Tage, bleibt das ganze Stück glatt; ein Strich mit falschem Abstand stünde für nichts.
-/// - Weit auseinander (mehr als `longest` Tage, z. B. 60 Tage Verzug): auf eine feste Höhe gestaucht und sichtbar unterbrochen.
+/// - Ein Tag ist auf der ganzen Leiste gleich hoch, und jeder Tag hat seinen Strich.
+/// - Dicht beieinander: Braucht ein Eintrag mehr Platz als seine Tage, wächst das Maß der ganzen Leiste mit (`scale`).
+/// - Was trotzdem nicht ins Maß passt (viele Tage, z. B. 60 Tage Verzug, oder zu viel Inhalt für einen Tag), ist sichtbar
+///   durchtrennt und nennt seine Tage.
 struct TapeModel: Equatable {
     struct Entry: Identifiable, Equatable {
         var id: UUID
@@ -24,7 +24,7 @@ struct TapeModel: Equatable {
         /// Tage bis zur nächsten Haltestelle; `nil` bei der letzten.
         let daysToNext: Int?
         let isSqueezed: Bool
-        /// So hoch ist das Stück mindestens; braucht der Inhalt mehr, wächst es.
+        /// So hoch ist das Stück im Grundmaß.
         let minHeight: CGFloat
         var id: Int { day }
         var isToday: Bool { day == 0 }
@@ -35,12 +35,17 @@ struct TapeModel: Equatable {
     static let clearance: CGFloat = 40
 
     let stops: [Stop]
-    /// Punkte je Tag.
+    /// Punkte je Tag im Grundmaß; dicht gedrängt wird es größer.
     let pace: CGFloat
+    /// So viele Tage am Stück stehen höchstens im Maß da.
+    let longest: Int
+    /// Höher wird ein Tag nie: eine Zeile ohne Knopf.
+    static let most: CGFloat = 66
 
     /// `pace`: Punkte je Tag, `longest`: so viele Tage am Stück stehen im Maßstab da.
     init(_ entries: [Entry], today: Date, pace: CGFloat = 16, longest: Int = 12) {
         self.pace = pace
+        self.longest = longest
         var byDay: [Int: [Entry]] = [0: []]
         for entry in entries {
             // Ohne Datum (nur bei alten Daten) zählt der Eintrag zu heute; ein Entwurf ist nie überfällig.
@@ -59,10 +64,82 @@ struct TapeModel: Equatable {
         }
     }
 
-    /// Die Tage, die auf einem Stück einen Strich bekommen: alle zwischen den beiden Enden, wenn es genau im Maß liegt, sonst keiner.
-    static func tickedDays(height: CGFloat, days: Int?, pace: CGFloat) -> [Int] {
-        guard let days, days > 1, abs(height - CGFloat(days) * pace) < 1 else { return [] }
-        return Array(1..<days)
+    /// Das Maß der Leiste und die Höhe jedes Stücks.
+    struct Scale: Equatable {
+        /// Punkte je Tag auf allen Stücken, die nicht durchtrennt sind.
+        let pace: CGFloat
+        let heights: [CGFloat]
+        let isCut: [Bool]
+    }
+
+    /// Aus dem Platz, den die Einträge brauchen, das Maß der ganzen Leiste. Mit den fertigen Höhen gerufen kommt dasselbe heraus;
+    /// so zeichnet das Band genau, was `TapeColumn` angeordnet hat.
+    /// - `isEven`: ein Maß für alle. Bei sehr großer Schrift hat jedes Stück sein eigenes, sonst wäre die Leiste endlos lang.
+    /// - `startsFree`: Das erste Stück beginnt nicht genau an seinem Tag (Seite „… hat bezahlt.“) und trägt kein Maß.
+    func scale(contents: [CGFloat], isEven: Bool, startsFree: Bool = false) -> Scale {
+        func isFree(_ index: Int) -> Bool { startsFree && index == 0 }
+        let needs = stops.enumerated().map { index, stop -> CGFloat in
+            let content = index < contents.count ? contents[index] : 0
+            return stop.isToday && !isFree(index) ? max(content, Self.clearance) : content
+        }
+        let short = CGFloat(longest / 2) * pace
+        guard isEven else {
+            let heights = stops.enumerated().map { index, stop -> CGFloat in
+                guard let days = stop.daysToNext, !isFree(index) else { return needs[index] }
+                return max(needs[index], stop.isSqueezed ? short : CGFloat(days) * pace)
+            }
+            return Scale(pace: pace, heights: heights, isCut: stops.enumerated().map { $1.isSqueezed && !isFree($0) })
+        }
+        func fits(_ index: Int) -> Bool {
+            guard let days = stops[index].daysToNext, !isFree(index), days <= longest else { return false }
+            return needs[index] <= CGFloat(days) * Self.most + 0.5
+        }
+        var day = pace
+        for index in stops.indices where fits(index) {
+            day = max(day, needs[index] / CGFloat(stops[index].daysToNext ?? 1))
+        }
+        day = min(day, max(pace, Self.most))
+        let limit = max(CGFloat(longest) * pace, 3 * Self.most)
+        var heights: [CGFloat] = [], isCut: [Bool] = []
+        for (index, stop) in stops.enumerated() {
+            let need = needs[index]
+            guard let days = stop.daysToNext, !isFree(index) else {
+                heights.append(need)
+                isCut.append(false)
+                continue
+            }
+            let full = CGFloat(days) * day
+            let isLong = days > longest || full > max(limit, need) + 1
+            let cuts = isLong || !fits(index)
+            heights.append(cuts ? (isLong ? max(need, short) : need) : max(full, need))
+            isCut.append(cuts)
+        }
+        return Scale(pace: day, heights: heights, isCut: isCut)
+    }
+
+    struct Tick: Equatable {
+        let y: CGFloat
+        /// Tage nach der Haltestelle.
+        let day: Int
+    }
+
+    /// Halbe Höhe der Lücke, wo das Band durchtrennt ist.
+    static let hole: CGFloat = 14
+
+    /// Die Striche eines Stücks: jeder Tag einer. Durchtrennt zählen sie von beiden Enden bis an die Lücke.
+    static func ticks(height: CGFloat, days: Int?, pace: CGFloat, isCut: Bool = false) -> [Tick] {
+        guard pace > 0 else { return [] }
+        guard let days else {
+            // Nach dem letzten Datum läuft das Band im Maß weiter.
+            return stride(from: 1, to: max(1, Int(height / pace) + 1), by: 1).map { Tick(y: CGFloat($0) * pace, day: $0) }
+        }
+        guard days > 1 else { return [] }
+        let all = (1..<days).map { Tick(y: CGFloat($0) * pace, day: $0) }
+        guard isCut else { return all }
+        let reach = height / 2 - hole - 4
+        let above = all.prefix { $0.y < reach }
+        let below = all.map { Tick(y: height - CGFloat(days - $0.day) * pace, day: $0.day) }.drop { $0.y < height - reach }
+        return Array(above) + below.filter { $0.day > (above.last?.day ?? 0) }
     }
 
     /// Was mitzählt; immer die große Zahl darüber.
@@ -105,8 +182,8 @@ struct PaidSpan: Equatable {
     var isSqueezed: Bool { late > Self.longest }
     /// Punkte vom Strich des Fälligkeitstags bis zum Zahltag.
     var height: CGFloat { max(Self.least, CGFloat(min(max(late, 0), Self.longest)) * Self.pace) }
-    /// Nur im Maß stehen Tagesstriche am Block.
-    var tickedDays: [Int] { TapeModel.tickedDays(height: height, days: max(late, 0), pace: Self.pace) }
+    /// Jeder Tag hat seinen Strich, gleichmäßig über den Block verteilt; ein zu langer Zeitraum bleibt glatt.
+    var tickedDays: [Int] { late > 1 && !isSqueezed ? Array(1..<late) : [] }
 
     var text: String {
         switch late {
