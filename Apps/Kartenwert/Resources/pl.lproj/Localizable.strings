@@ -354,7 +354,6 @@
 /* paywall */
 "paywall.free" = "Kolekcja i ceny rynkowe są darmowe bez subskrypcji.";
 "paywall.headline" = "Odkryj resztę";
-"paywall.last" = "Ostatnio odkryta: %@";
 "paywall.perMonth" = "%@ miesięcznie";
 "paywall.sub" = "Rozpoznawaj ze zdjęć dowolnie wiele kart i monet.";
 "paywall.year" = "Roczny";
@@ -586,7 +585,7 @@
 "paywall.noTrial" = "bez darmowych dni";
 "paywall.remind" = "Na życzenie przypomnienie w dniu %d.";
 "paywall.renews" = "Odnawia się automatycznie, możesz anulować w każdej chwili.";
-"price.market.noCondition" = "Cena rynkowa, bez uwzględnienia stanu";
+"price.market.wellKept" = "Cena rynkowa dobrze zachowanych kart";
 "cond.look" = "Zobacz rogi i krawędzie";
 "value.paid.more" = "Warte więcej niż zapłacono";
 "value.paid.less" = "Warte mniej niż zapłacono";

@@ -416,7 +416,7 @@ struct ValueRank {
     }
 }
 
-/// „Platz 2 nach Wert“, rechts die Nachbarn als kleine Bilder; das neue Stück ist voll zu sehen, die anderen blass. Steht unter der abgelegten Karte.
+/// „Platz 2 nach Wert“, rechts die Nachbarn als kleine Bilder; das neue Stück ist voll zu sehen, die anderen blass. Steht im Ergebnis unter „Mehr“.
 struct RankRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var colorScheme

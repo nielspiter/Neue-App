@@ -24,6 +24,8 @@ struct CardResultView: View {
     @State private var isLoading = false
     @State private var cut: CardCut?
     @State private var guides: CenteringGuides?
+    /// Kleines Bild der neuen Karte für die Reihe „Platz nach Wert“.
+    @State private var thumb: Data?
     @Query private var allCards: [CollectedCard]
     @Query private var allCoins: [CollectedCoin]
     /// Umdrehen der Karte: erst die Rückseite bis 90 Grad, dann die Vorderseite.
@@ -56,6 +58,18 @@ struct CardResultView: View {
         let new = ValuePiece(id: card.id, name: card.name, photo: card.photo, isCoin: false, count: card.pieces, unit: unit, isOwnPrice: false)
         return ValueRank.of(new, among: own)
     }
+
+    /// Derselbe Platz vor dem Ablegen, unter „Mehr“.
+    private var expectedRank: ValueRank? {
+        guard let unit = basis.unit else { return nil }
+        // Auf Bildschirmfotos liegt dieselbe Beispielkarte schon in der Sammlung.
+        let others = ScreenshotSupport.isShotScan ? allCards.filter { $0.name != analysis.card.name } : allCards
+        let own = ValuePiece.all(cards: others, coins: allCoins, currency: currency)
+        let new = ValuePiece(id: Self.newID, name: analysis.card.name, photo: thumb, isCoin: false, count: quantity, unit: unit, isOwnPrice: false)
+        return ValueRank.of(new, among: own)
+    }
+
+    private static let newID = UUID()
 
     var body: some View {
         NavigationStack {
@@ -129,6 +143,7 @@ struct CardResultView: View {
         if ScreenshotSupport.isShotScan {
             // Bildschirmfotos zeigen immer dieselbe Beispielkarte, auch wenn der Simulator keine Kanten findet.
             cut = ScreenshotSupport.demoCut
+            thumb = ImagePrep.thumbnailJPEG(picture)
             if ScreenshotSupport.showsCorrection { showEdit = true }
             if ScreenshotSupport.showsFiled {
                 saved = (try? context.fetch(FetchDescriptor<CollectedCard>()))?.first { $0.name == analysis.card.name }
@@ -137,6 +152,7 @@ struct CardResultView: View {
         }
         #endif
         cut = await CardCutout.cut(image)
+        thumb = ImagePrep.thumbnailJPEG(picture)
     }
 
     /// Die Karte dreht sich einmal um, zusammen knapp eine halbe Sekunde.
@@ -176,7 +192,8 @@ struct CardResultView: View {
         PriceBlock(basis: basis, currency: currency, isLoading: isLoading, isWorn: !analysis.condition.isLikeNew,
                    unknownText: UnknownPrice.text(analysis), condition: analysis.condition,
                    onCondition: { inspected = InspectionPart.weakest(analysis.condition) })
-            .padding(.top, basis.isProven ? 0 : 12)
+            // Sehr große Schrift: Die Zahl hält Abstand vom Schatten der Karte.
+            .padding(.top, typeSize.isAccessibilitySize ? 24 : basis.isProven ? 0 : 12)
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 12) }
         // Mit Marktpreis steht der Zustand schon im Satz unter dem Preis; ändern lässt er sich dann unter „Mehr“.
         if !basis.isProven {
@@ -186,7 +203,8 @@ struct CardResultView: View {
     }
 
     private var conditionRow: some View {
-        ConditionRow(condition: analysis.condition, hasMarketPrice: basis.isProven,
+        // Dass der Preis bei Spuren nur eingeschränkt gilt, steht schon oben am Preis.
+        ConditionRow(condition: analysis.condition, hasMarketPrice: false,
                      onInspect: { inspected = InspectionPart.weakest(analysis.condition) }, onEdit: { showEdit = true })
     }
 
@@ -197,6 +215,10 @@ struct CardResultView: View {
             if basis.isProven { conditionRow }
             InspectionScores(condition: analysis.condition, guides: guides) { inspected = $0 }
             ConditionNotes(condition: analysis.condition)
+            if let rank = expectedRank {
+                KWHairline()
+                RankRow(rank: rank)
+            }
             KWHairline()
             PriceNotes(basis: basis, currency: currency, quantity: quantity, languageCaveat: Valuation.languageCaveat(analysis.card))
             if let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url).padding(.vertical, -10) }

@@ -245,7 +245,7 @@ final class InspectionTests: XCTestCase {
         XCTAssertTrue(large.contains(T("cond.byPhoto")) && large.contains(InspectionPart.sentence(condition)), large)
         for code in AppLang.codes {
             let bundle = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))))
-            let meaning = bundle.localizedString(forKey: "price.market.noCondition", value: "", table: nil)
+            let meaning = bundle.localizedString(forKey: "price.market.wellKept", value: "", table: nil)
             XCTAssertEqual(meaning.first?.isUppercase, true, "\(code): Die Zeile beginnt groß")
             for key in ["cond.byPhoto.scores", "cond.byYou.scores"] {
                 XCTAssertTrue(bundle.localizedString(forKey: key, value: "", table: nil).contains("10"), "\(code) \(key)")
@@ -440,12 +440,23 @@ final class InspectionTests: XCTestCase {
         }
     }
 
-    /// Auf den Karten zur Auswahl ist die gelesene Nummer nie zu sehen, der größere Teil der Karte bleibt.
-    func testEditionCardsLeaveOutTheNumber() {
-        for spot in [ScreenshotSupport.openNumberSpot, CGRect(x: 0.75, y: 0.9, width: 0.2, height: 0.03), CGRect(x: 0.4, y: 0.02, width: 0.05, height: 0.03)] {
-            let part = EditionCards.part(without: spot)
-            XCTAssertTrue(part.upperBound <= spot.minY || part.lowerBound >= spot.maxY)
-            XCTAssertGreaterThan(part.upperBound - part.lowerBound, 0.8)
+    /// Der leere Streifen verdeckt die gelesene Nummer ganz und lässt den größten Teil der Karte stehen.
+    func testBlankStripCoversTheNumber() {
+        for spot in [ScreenshotSupport.openNumberSpot, CGRect(x: 0.75, y: 0.9, width: 0.2, height: 0.03),
+                     CGRect(x: 0.4, y: 0.02, width: 0.05, height: 0.03), CGRect(x: 0.4, y: 0.6, width: 0.05, height: 0.03)] {
+            let strip = EditionCards.strip(over: spot)
+            XCTAssertTrue(strip.lowerBound <= spot.minY && strip.upperBound >= spot.maxY)
+            XCTAssertLessThan(strip.upperBound - strip.lowerBound, 0.2)
+        }
+    }
+
+    /// Je schlechter die Stufe, desto flacher das Relief; die eigene und bessere zeigen das Foto unverändert.
+    func testWornCoinsLoseRelief() {
+        for current in 1...5 {
+            let steps = (0...5).map { CoinGradeLadder.relief($0, current: current) }
+            XCTAssertEqual(steps.first ?? 1, 0.1, accuracy: 0.001)
+            for index in 1...current { XCTAssertGreaterThan(steps[index], steps[index - 1]) }
+            XCTAssertTrue(steps[current...].allSatisfy { $0 == 1 })
         }
     }
 

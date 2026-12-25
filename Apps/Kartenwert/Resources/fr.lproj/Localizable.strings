@@ -354,7 +354,6 @@
 /* paywall */
 "paywall.free" = "La collection et les prix du marché restent gratuits sans abonnement.";
 "paywall.headline" = "Révèle le reste";
-"paywall.last" = "Dernière révélée : %@";
 "paywall.perMonth" = "%@ par mois";
 "paywall.sub" = "Identifie autant de cartes et de pièces que tu veux par photo.";
 "paywall.year" = "Annuel";
@@ -586,7 +585,7 @@
 "paywall.noTrial" = "sans jours gratuits";
 "paywall.remind" = "Rappel au jour %d si tu veux.";
 "paywall.renews" = "Renouvellement automatique, résiliable à tout moment.";
-"price.market.noCondition" = "Prix du marché, sans tenir compte de l’état";
+"price.market.wellKept" = "Prix du marché pour des cartes bien conservées";
 "cond.look" = "Voir les coins et les bords";
 "value.paid.more" = "Valent plus que le prix payé";
 "value.paid.less" = "Valent moins que le prix payé";

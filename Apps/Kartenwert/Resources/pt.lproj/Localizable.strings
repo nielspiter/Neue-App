@@ -354,7 +354,6 @@
 /* paywall */
 "paywall.free" = "A coleção e os preços de mercado continuam grátis sem subscrição.";
 "paywall.headline" = "Descobre o resto";
-"paywall.last" = "Última revelada: %@";
 "paywall.perMonth" = "%@ por mês";
 "paywall.sub" = "Identifica por foto todas as cartas e moedas que quiseres.";
 "paywall.year" = "Anual";
@@ -586,7 +585,7 @@
 "paywall.noTrial" = "sem dias grátis";
 "paywall.remind" = "Se quiseres, lembrete no dia %d.";
 "paywall.renews" = "Renova-se automaticamente, cancela quando quiseres.";
-"price.market.noCondition" = "Preço de mercado, sem contar o estado";
+"price.market.wellKept" = "Preço de mercado para cartas bem conservadas";
 "cond.look" = "Ver cantos e bordas";
 "value.paid.more" = "Valem mais do que pagaste";
 "value.paid.less" = "Valem menos do que pagaste";

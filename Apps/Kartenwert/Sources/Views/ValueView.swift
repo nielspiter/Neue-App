@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Wert: oben die Summe und was seit dem Anfang der Linie dazukam, darunter die Karten, die das ausmachen; dann drei Wege zu bezahlt,
-/// Verkaufen und Abzeichen. Welches Stück wie viel ausmacht, zeigt der Start. Gerechnet wird nur mit belegten Preisen.
+/// Wert: oben die Summe und was seit dem Anfang der Linie dazukam, darunter groß die Karten, die das ausmachen, und der Unterschied zum
+/// Kaufpreis; das füllt genau das erste Bild. Beim Rollen folgen Verkaufen und Abzeichen. Gerechnet wird nur mit belegten Preisen.
 struct ValueView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \CollectedCard.createdAt) private var cards: [CollectedCard]
@@ -12,16 +12,22 @@ struct ValueView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if cards.isEmpty && coins.isEmpty { empty } else { filled }
+            GeometryReader { proxy in
+                ScrollViewReader { reader in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 0) {
+                            if cards.isEmpty && coins.isEmpty { empty } else { filled }
+                        }
+                        .foregroundStyle(KWStyle.fg)
+                        // 3 oben, 8 unten: „Mehr“ steht so über dem weichen Auslauf der Seite.
+                        .environment(\.kwPage, KWPageSpace(height: max(proxy.size.height - 11, 0), reader: reader))
+                        .padding(.horizontal, KWStyle.side)
+                        .padding(.top, 3)
+                        .padding(.bottom, 24)
+                    }
+                    .kwFade()
                 }
-                .foregroundStyle(KWStyle.fg)
-                .padding(.horizontal, KWStyle.side)
-                .padding(.top, 3)
-                .padding(.bottom, 24)
             }
-            .kwFade()
             .kwScreen()
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -34,7 +40,12 @@ struct ValueView: View {
         let steady = Valuation.steadyCards(cards.filter { CardDetailView.isMarket($0.priceBasis) })
         let points = Valuation.history(steady)
         if points.count >= 2 {
-            ValueHistoryChart(summary: summary, steady: steady, points: points)
+            ValueFirstScreen { cardWidth in
+                VStack(alignment: .leading, spacing: 0) {
+                    ValueHistoryChart(summary: summary, steady: steady, points: points, cardWidth: cardWidth)
+                    bought(summary).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+                }
+            }
         } else {
             ValueHeadline(summary: summary)
             if cards.contains(where: { $0.liveQuote != nil }) {
@@ -43,38 +54,43 @@ struct ValueView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 12)
             }
+            bought(summary).padding(.top, 16)
         }
         VStack(alignment: .leading, spacing: 0) {
-            bought(summary)
             saleList
             milestones
         }
-        .padding(.top, 16)
+        .id("more")
         sources(summary).padding(.top, 20)
     }
 
-    /// Stücke mit Kaufpreis: eine Zeile; der Unterschied steht zusammen und je Karte auf der nächsten Seite.
+    /// Stücke mit Kaufpreis: der Unterschied als eine Zeile; je Karte steht er auf der nächsten Seite.
     @ViewBuilder
     private func bought(_ summary: Valuation.Summary) -> some View {
         if summary.hasGain {
             let gain = summary.shownGain
-            KWHairline()
-            NavigationLink { PaidPage(cards: cards, currency: summary.currency, gain: gain) } label: {
-                ValueRow(title: T(gain > 0 ? "value.paid.more" : "value.paid.less"),
-                         detail: Self.names(Valuation.paidCards(cards, currency: summary.currency)), value: "")
+            VStack(spacing: 0) {
+                KWHairline()
+                NavigationLink { PaidPage(cards: cards, currency: summary.currency, gain: gain) } label: {
+                    ValueRow(title: T(gain > 0 ? "value.paid.more" : "value.paid.less"),
+                             detail: Self.names(Valuation.paidCards(cards, currency: summary.currency)),
+                             value: signedMoney(gain, currency: summary.currency))
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
         }
     }
 
-    /// Zum Verkaufen vorgemerkte Karten; ihr Betrag und das Paket-Inserat warten auf der nächsten Seite.
+    /// Zum Verkaufen vorgemerkte Karten; das Paket-Inserat wartet auf der nächsten Seite.
     @ViewBuilder
     private var saleList: some View {
         let offered = cards.filter(\.forTrade)
         if !offered.isEmpty {
+            let summary = Valuation.summary(of: offered)
             KWHairline()
             NavigationLink { SalePage(cards: cards) } label: {
-                ValueRow(title: T("value.trade.title"), detail: Self.names(offered.sorted { Self.lot($0) > Self.lot($1) }), value: "")
+                ValueRow(title: T("value.trade.title"), detail: Self.names(offered.sorted { Self.lot($0) > Self.lot($1) }),
+                         value: summary.offeredPricedCount > 0 ? valueText(shownAmount(summary.offeredValue), currency: summary.currency) : "")
             }
             .buttonStyle(.plain)
         }
@@ -125,6 +141,30 @@ struct ValueView: View {
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// Erstes Bild der Wertseite: Es endet genau über der Menüleiste, darum ist dort nie eine Zeile durchgeschnitten. Die Karten sind so groß,
+/// wie es passt; was übrig bleibt, bekommt die Linie. In sehr großer Schrift rollt alles frei.
+private struct ValueFirstScreen<Content: View>: View {
+    @Environment(\.kwPage) private var page
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Bekommt die größte Kartenbreite.
+    @ViewBuilder let content: (CGFloat) -> Content
+
+    private static var widths: [CGFloat] { [140, 134, 128, 124, 120, 116, 112, 106, 100, 92, 84, 76] }
+
+    var body: some View {
+        if typeSize.isAccessibilitySize || page.height <= 0 {
+            content(Self.widths[0])
+        } else {
+            KWFirstScreenLayout(height: page.height) {
+                ViewThatFits(in: .vertical) {
+                    ForEach(Self.widths, id: \.self) { content($0) }
+                }
+                KWJump(title: T("detail.more"), target: "more", isCentered: true)
+            }
+        }
     }
 }
 

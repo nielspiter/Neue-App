@@ -354,7 +354,6 @@
 /* paywall */
 "paywall.free" = "Collection and market prices stay free without a subscription.";
 "paywall.headline" = "Reveal the rest";
-"paywall.last" = "Last revealed: %@";
 "paywall.perMonth" = "%@ per month";
 "paywall.sub" = "Identify as many cards and coins by photo as you like.";
 "paywall.year" = "Yearly";
@@ -586,7 +585,7 @@
 "paywall.noTrial" = "no free days";
 "paywall.remind" = "Optional reminder on day %d.";
 "paywall.renews" = "Renews automatically, cancel anytime.";
-"price.market.noCondition" = "Market price, condition not included";
+"price.market.wellKept" = "Market price for well-kept cards";
 "cond.look" = "Look at corners and edges";
 "value.paid.more" = "Worth more than you paid";
 "value.paid.less" = "Worth less than you paid";

@@ -594,8 +594,6 @@ struct CenteringSheet: View {
     private func board(width: CGFloat) -> some View {
         let size = CGSize(width: width, height: (width / cardAspect).rounded())
         return CardFace(image: image, name: T("choose.photo"), width: width)
-            // Blasser als das Foto, damit nur die blauen Linien ins Auge fallen; die Lupe zeigt die echten Farben.
-            .saturation(0.45).contrast(0.8).brightness(0.05)
             .overlay { tint(size) }
             .clipShape(RoundedRectangle(cornerRadius: width * 0.05, style: .continuous))
             .background { RoundedRectangle(cornerRadius: width * 0.05, style: .continuous).fill(KWStyle.bg).kwShade() }

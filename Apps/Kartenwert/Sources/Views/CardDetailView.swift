@@ -141,8 +141,7 @@ struct CardDetailView: View {
         CardHeader(image: image, name: card.name, parts: analysis.card.parts, width: width,
                    onPicture: { inspected = .surface })
         PriceBlock(basis: card.priceBasis, currency: card.currencyCode, isLoading: loadingLive, isWorn: !analysis.condition.isLikeNew,
-                   unknownText: UnknownPrice.text(analysis), size: 64, condition: analysis.condition,
-                   onCondition: { inspected = InspectionPart.weakest(analysis.condition) })
+                   unknownText: UnknownPrice.text(analysis), size: 64)
             .padding(.top, card.priceBasis.isProven ? 4 : 12)
         // Mit Preis steht der Weg zu den Verkäufen unter „Mehr“, ohne Preis ist er hier der nächste Schritt.
         if !card.priceBasis.isProven, !loadingLive {
@@ -150,11 +149,9 @@ struct CardDetailView: View {
             KWJump(title: T("coin.price.add"), target: "own")
         }
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 8) }
-        // Am Marktpreis steht der Zustand schon im Satz darunter; die Noten folgen dann unter „Mehr“.
-        if !Self.isMarket(card.priceBasis) {
-            KWHairline().padding(.top, 6).padding(.bottom, 12)
-            conditionBlock(analysis)
-        }
+        // Der Preis nennt den Zustand, für den er gilt; gleich darunter steht der eigene mit den Noten.
+        KWHairline().padding(.top, 6).padding(.bottom, 12)
+        conditionBlock(analysis)
     }
 
     /// Zustand mit „Ändern“, darunter die vier Noten.
@@ -177,7 +174,6 @@ struct CardDetailView: View {
     /// Alles Weitere folgt beim Rollen.
     private func more(_ analysis: CardAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 20) {
-            if Self.isMarket(card.priceBasis) { conditionBlock(analysis) }
             ConditionNotes(condition: analysis.condition)
             PriceNotes(basis: card.priceBasis, currency: card.currencyCode, quantity: card.quantity,
                        languageCaveat: Valuation.languageCaveat(analysis.card), alsoMarket: card.liveQuote,

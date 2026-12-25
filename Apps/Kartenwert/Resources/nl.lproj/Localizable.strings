@@ -354,7 +354,6 @@
 /* paywall */
 "paywall.free" = "Verzameling en marktprijzen blijven gratis zonder abonnement.";
 "paywall.headline" = "Draai de rest om";
-"paywall.last" = "Laatst omgedraaid: %@";
 "paywall.perMonth" = "%@ per maand";
 "paywall.sub" = "Herken zoveel kaarten en munten per foto als je wilt.";
 "paywall.year" = "Jaarlijks";
@@ -586,7 +585,7 @@
 "paywall.noTrial" = "zonder gratis dagen";
 "paywall.remind" = "Als je wilt een herinnering op dag %d.";
 "paywall.renews" = "Wordt automatisch verlengd, altijd opzegbaar.";
-"price.market.noCondition" = "Marktprijs, staat niet meegerekend";
+"price.market.wellKept" = "Marktprijs voor goed bewaarde kaarten";
 "cond.look" = "Hoeken en randen bekijken";
 "value.paid.more" = "Meer waard dan betaald";
 "value.paid.less" = "Minder waard dan betaald";

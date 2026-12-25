@@ -10,7 +10,7 @@ func coreText(_ key: String, _ args: CVarArg...) -> String {
     String(format: CoreText.current(key), locale: AppLang.locale, arguments: args)
 }
 
-/// Bezahlseite: links im Fächer offen die eigenen Karten, rechts verdeckt der Rest, darunter das zuletzt bestimmte Stück.
+/// Bezahlseite: links im Fächer offen die eigenen Karten, rechts verdeckt der Rest.
 /// Dann zwei Preiszeilen ohne Kästen mit dem abgebuchten Betrag groß, Tag und Betrag der ersten Abbuchung und ein Knopf. Preise kommen immer von Apple; ohne Antwort steht keiner da.
 struct CardPaywall: View {
     @Environment(CoreServices.self) private var core
@@ -106,7 +106,12 @@ struct CardPaywall: View {
                 VStack(spacing: 0) {
                     if let offer = selected {
                         // Betrag und Tag stehen immer fest über dem Knopf, auch bei großer Schrift.
-                        terms(offer).padding(.bottom, isLarge ? 6 : 10)
+                        VStack(spacing: 1) {
+                            terms(offer)
+                            if !isLarge, let line = Self.reminder(trialDays: offer.trialDays, canRemind: promise != .none) { small(line) }
+                        }
+                        .multilineTextAlignment(isLarge ? .leading : .center)
+                        .padding(.bottom, isLarge ? 6 : 10)
                         buyButton(offer)
                     }
                     if !isLarge { finePrint.padding(.top, 8) }
@@ -154,10 +159,7 @@ struct CardPaywall: View {
         if width > 0 {
             PieceFan(photos: cards.suffix(4).reversed().compactMap(\.photo), coin: coins.first?.photo, width: width)
                 .padding(.top, 10)
-            if let last = cards.last {
-                lastText(Self.lastLine(last)).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.top, 8)
-            }
-            Color.clear.frame(height: 14)
+            Color.clear.frame(height: 18)
         }
         VStack(spacing: 8) {
             let headline = T("paywall.headline")
@@ -174,24 +176,15 @@ struct CardPaywall: View {
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
         plans.padding(.top, isLarge ? 8 : 16)
-    }
-
-    /// „Zuletzt aufgedeckt:“ leise, das Stück selbst kräftig.
-    private func lastText(_ piece: String) -> some View {
-        let parts = T("paywall.last", "\u{1}").components(separatedBy: "\u{1}")
-        return (Text(parts.first ?? "").foregroundColor(KWStyle.mute) + Text(piece).fontWeight(.medium).foregroundColor(KWStyle.fg)
-            + Text(parts.count > 1 ? parts[1] : "").foregroundColor(KWStyle.mute))
-            .font(KWStyle.body(15, relativeTo: .subheadline))
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// „Vulcanus, 58 € Marktpreis“; ohne Preis nur der Name.
-    static func lastLine(_ card: CollectedCard) -> String {
-        let basis = card.priceBasis
-        guard let unit = basis.unit else { return card.name }
-        let amount = valueText(unit, currency: card.currencyCode)
-        if case .market = basis { return card.name + ", " + amount + " " + T("price.market.word") }
-        return card.name + ", " + amount
+        // Was ohne Abo frei bleibt, steht bei den Preisen, nicht im Kleingedruckten.
+        if !isLarge {
+            Text(keepTogether(T("paywall.free")))
+                .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 10)
+        }
     }
 
     /// Was Premium bringt; wer alle Gratis-Bestimmungen verbraucht hat, liest das zuerst.
@@ -199,12 +192,17 @@ struct CardPaywall: View {
         core.gate.freeScansLeft == 0 || ScreenshotSupport.showsFreeUsed ? T("paywall.used", core.gate.freeScans) : T("paywall.sub")
     }
 
-    /// Was unter dem Knopf stehen muss, je eine Zeile: Das Abo verlängert sich von selbst (auch nach Gratis-Tagen), die Erinnerung vor
+    /// Erinnerung vor dem Ende der Gratis-Tage; `nil`, wenn sie nicht möglich ist. Steht beim Tag der Abbuchung.
+    static func reminder(trialDays: Int, canRemind: Bool) -> String? {
+        trialDays > 1 && canRemind ? T("paywall.remind", Reminders.trialReminderDay(trialDays: trialDays)) : nil
+    }
+
+    /// Alle Bedingungen, je eine Zeile (sehr große Schrift; sonst steht unter dem Knopf nur die Verlängerung): Das Abo verlängert sich von selbst (auch nach Gratis-Tagen), die Erinnerung vor
     /// ihrem Ende, nur wenn sie wirklich möglich ist, und was ohne Abo frei bleibt.
     static func notes(trialDays: Int, canRemind: Bool) -> [String] {
         // Ohne Gratis-Tage steht die Verlängerung schon in der Zeile über dem Knopf.
         var lines = trialDays > 0 ? [T("paywall.renews")] : []
-        if trialDays > 1, canRemind { lines.append(T("paywall.remind", Reminders.trialReminderDay(trialDays: trialDays))) }
+        if let line = reminder(trialDays: trialDays, canRemind: canRemind) { lines.append(line) }
         return lines + [T("paywall.free")]
     }
 
@@ -336,7 +334,11 @@ struct CardPaywall: View {
 
     private var finePrint: some View {
         VStack(alignment: isLarge ? .leading : .center, spacing: isLarge ? 14 : 0) {
-            ForEach(Self.notes(trialDays: selected?.trialDays ?? 0, canRemind: promise != .none), id: \.self) { small($0) }
+            if isLarge {
+                ForEach(Self.notes(trialDays: selected?.trialDays ?? 0, canRemind: promise != .none), id: \.self) { small($0) }
+            } else if (selected?.trialDays ?? 0) > 0 {
+                small(T("paywall.renews"))
+            }
             if isSample { small(coreText("paywall.fine.sample")) }
             if isLarge {
                 VStack(spacing: 0) {

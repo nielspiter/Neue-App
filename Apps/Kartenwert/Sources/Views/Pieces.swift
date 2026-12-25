@@ -15,7 +15,7 @@ struct FiledMoment: View {
     var body: some View {
         let entries = cards.map { BinderEntry(id: $0.id, game: $0.game, set: $0.setName, number: $0.number) }
         let sheet = BinderPages.sheets(entries).first { $0.pockets.contains(.card(card.id)) }
-        KWFirstScreen(sizes: typeSize.isAccessibilitySize ? [74] : [98, 90, 82, 78, 74, 70, 64, 58]) { pocket in
+        KWFirstScreen(sizes: typeSize.isAccessibilitySize ? [74] : [98, 90, 82, 74, 64]) { pocket in
             moment(sheet, pocket: pocket)
         }
         .task {
@@ -38,15 +38,13 @@ struct FiledMoment: View {
             }
             if let sheet {
                 PocketGrid(width: pocket, gap: 13) { slot in pocketView(sheet.pockets[slot], width: pocket) }
-                    .padding(.vertical, rank == nil ? 36 : 26)
+                    .padding(.vertical, 36)
                     .accessibilityHidden(true)
             }
             Text(card.name).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
-            Text(PriceWords.short(card.priceBasis, currency: card.currencyCode)).font(KWStyle.body(17)).foregroundStyle(KWStyle.mute)
-            if let rank {
-                KWHairline().padding(.top, 14).padding(.bottom, 12)
-                RankRow(rank: rank).multilineTextAlignment(.leading)
-            }
+            Text([PriceWords.short(card.priceBasis, currency: card.currencyCode), rank.map { T("result.rank", $0.rank) } ?? ""]
+                .filter { !$0.isEmpty }.joined(separator: ", "))
+                .font(KWStyle.body(17)).foregroundStyle(KWStyle.mute)
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)

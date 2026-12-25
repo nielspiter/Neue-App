@@ -276,17 +276,44 @@ struct CoinGradeLadder: View {
         .accessibilityLabel(T("coin.condition") + ": " + T("coin.grade.\(grade)"))
     }
 
-    /// Je schlechter die Stufe, desto flacher das Relief. Es ist immer das eigene Foto, kein Vergleichsstück; bessere Stufen
-    /// als die eigene sind deshalb nie unschärfer als sie.
+    /// Es ist immer das eigene Foto, kein Vergleichsstück: Bessere Stufen sehen aus wie die eigene, nur blasser.
     private func step(_ index: Int, of count: Int, isOn: Bool) -> some View {
         let current = CoinCondition.grades.firstIndex(of: grade) ?? count - 1
-        let wear = Double(max(current - index, 0)) / Double(max(count - 1, 1))
-        return CoinFace(image: image, size: isOn ? 50 : 42)
-            .blur(radius: isOn ? 0 : wear * 1.6)
-            .contrast(isOn ? 1 : 1 - wear * 0.5)
-            .opacity(isOn ? 1 : 0.6)
+        return WornCoin(image: image, size: isOn ? 50 : 42, relief: Self.relief(index, current: current))
+            .opacity(index > current ? 0.6 : 1)
             .padding(5)
             .overlay { if isOn { Circle().strokeBorder(KWStyle.fg, lineWidth: 2) } }
+    }
+
+    /// Wie viel vom Relief noch steht: die eigene Stufe ganz, jede schlechtere deutlich weniger, die schlechteste fast nichts.
+    static func relief(_ index: Int, current: Int) -> Double {
+        guard index < current else { return 1 }
+        return 0.1 + 0.65 * Double(index) / Double(current)
+    }
+}
+
+/// Dieselbe Münze mit abgeflachtem Relief: Zeichnung und Schrift werden blasser und bleiben scharf, der Rand bleibt stehen.
+private struct WornCoin: View {
+    let image: UIImage?
+    let size: CGFloat
+    /// 1 = wie auf dem Foto, 0 = ganz glatt.
+    let relief: Double
+
+    var body: some View {
+        if relief >= 1 {
+            CoinFace(image: image, size: size)
+        } else {
+            ZStack {
+                // Der glatte Grund: nur noch Farbe und Licht des Metalls. Etwas größer, damit der weiche Rand außerhalb liegt.
+                CoinFace(image: image, size: size * 1.25).blur(radius: size * 0.14)
+                    .frame(width: size, height: size)
+                    .clipShape(Circle())
+                CoinFace(image: image, size: size).opacity(relief)
+                CoinFace(image: image, size: size)
+                    .mask { Circle().strokeBorder(.black, lineWidth: size * 0.06) }
+            }
+            .frame(width: size, height: size)
+        }
     }
 }
 

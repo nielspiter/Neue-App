@@ -15,7 +15,7 @@ struct PriceBlock: View {
     var unknownText = T("price.unknown.detail")
     /// Schriftgröße des Betrags.
     var size: CGFloat = 84
-    /// Zustand der eigenen Karte: steht am Marktpreis gleich dabei, weil er dort nicht eingerechnet ist (Ergebnis und Kartenseite).
+    /// Zustand der eigenen Karte: steht im Ergebnis gleich unter dem Zustand, für den der Marktpreis gilt.
     var condition: CardCondition?
     /// Der Weg zur Nahansicht, wenn `condition` gesetzt ist.
     var onCondition: () -> Void = {}
@@ -35,7 +35,7 @@ struct PriceBlock: View {
                     if let condition {
                         // In sehr großer Schrift eigene Blöcke: Skala und Text kleben sonst aneinander.
                         meaning(condition).padding(.top, typeSize.isAccessibilitySize ? 16 : 6)
-                        source(quote)
+                        source(quote).padding(.top, typeSize.isAccessibilitySize ? 20 : 0)
                     } else {
                         sourceLine(quote)
                     }
@@ -102,19 +102,20 @@ struct PriceBlock: View {
             .foregroundStyle(isQuiet ? KWStyle.mute : KWStyle.fg)
     }
 
-    /// „Marktpreis, Zustand nicht eingerechnet“ und „Deine Karte: fast neu“; antippen zeigt die Karte von Nahem.
+    /// „Marktpreis für gut erhaltene Karten“ und „Deine Karte: fast neu“; antippen zeigt die Karte von Nahem. Hat sie Spuren, steht da,
+    /// dass der Preis für andere Karten gilt. Wie viel Spuren kosten, nennt keine Quelle, darum steht hier kein Abzug.
     private func meaning(_ condition: CardCondition) -> some View {
         let isLarge = typeSize.isAccessibilitySize
-        let market = T("price.market.noCondition"), own = T("cond.yours", condition.word)
+        let market = T(condition.isLikeNew ? "price.market.wellKept" : "live.caveat.condition"), own = T("cond.yours", condition.word)
         return Button(action: onCondition) {
             VStack(alignment: .leading, spacing: isLarge ? 6 : 1) {
                 Text(market)
-                    .font(KWStyle.body(17, relativeTo: .body, fitting: market))
-                    .lineLimit(isLarge ? nil : 1)
+                    .font(isLarge ? .system(size: large(market)) : KWStyle.body(17, relativeTo: .body))
+                    .lineLimit(isLarge ? nil : condition.isLikeNew ? 1 : 2)
                     .minimumScaleFactor(isLarge ? 1 : 0.8)
                 // Der Pfeil gehört zum letzten Wort und bricht mit ihm um.
                 (Text(own) + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")))
-                    .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: own, width: KWStyle.narrowest - 40))
+                    .font(isLarge ? .system(size: large(own), weight: .semibold) : KWStyle.body(17, weight: .semibold, relativeTo: .headline))
             }
             .foregroundStyle(KWStyle.fg)
             .multilineTextAlignment(.leading)
@@ -125,6 +126,11 @@ struct PriceBlock: View {
         .buttonStyle(.plain)
         .accessibilityLabel(market + ". " + own)
         .accessibilityHint(T("cond.look"))
+    }
+
+    /// Sehr große Schrift: höchstens 30, damit der ganze Satz zum Zustand noch über dem festen Knopf steht.
+    private func large(_ text: String) -> CGFloat {
+        KWStyle.fitted(text, size: min(KWStyle.scaled(17, .body), 30), width: KWStyle.narrowest - 40)
     }
 
     /// Klein darunter Quelle und Stand, in einer Zeile; antippen erklärt den Preis.
@@ -147,7 +153,7 @@ struct PriceBlock: View {
 
     /// Zwei Zeilen: was der Marktpreis bedeutet, darunter Quelle und Stand.
     private func sourceLine(_ quote: LiveQuote) -> some View {
-        let meaning = T("price.market.noCondition")
+        let meaning = T("price.market.wellKept")
         return Button { showsSource = true } label: {
             VStack(alignment: .leading, spacing: 0) {
                 Text(meaning)
@@ -468,13 +474,15 @@ func signedMoney(_ value: Double, currency: String) -> String {
 }
 
 /// Kopf der Wertseite: was die Sammlung wert ist, wie viel davon seit dem Anfang der Linie dazukam, die Linie und groß die Karten, deren
-/// Preis sich bewegt hat. Nur die ersten zwei sind Beträge; danach zeigt die Bildfläche den Wert, wie auf dem Start.
+/// Preis sich bewegt hat, jede mit ihrem Zuwachs. Die Beträge ergeben zusammen die Summe: Linie heute und Stücke ohne Verlauf.
 struct ValueHistoryChart: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let summary: Valuation.Summary
     /// Karten der Linie und ihre Monatswerte (mindestens zwei).
     let steady: [CollectedCard]
     let points: [Valuation.MonthValue]
+    /// So breit darf die wertvollste Karte höchstens werden.
+    var cardWidth: CGFloat = 150
     /// Breite der Seite ohne Ränder.
     @State private var width: CGFloat = 353
 
@@ -484,8 +492,9 @@ struct ValueHistoryChart: View {
             ValueHeadline(summary: summary, rise: rise, scope: scope)
             HistoryLine(points: points, isLarge: isLarge)
                 .padding(.top, 12)
-                .accessibilityHint(spokenHint)
-            movers.padding(.top, isLarge ? 28 : 16)
+                .accessibilityHint(Self.names(steady))
+            restRow
+            movers.fixedSize(horizontal: false, vertical: true).padding(.top, isLarge ? 28 : 16)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
@@ -509,17 +518,27 @@ struct ValueHistoryChart: View {
         included < summary.pieceCount ? T("history.pieces", included, summary.pieceCount) : ""
     }
 
-    /// Zum Vorlesen: welche Karten in der Linie stecken und welcher Betrag nicht.
-    private var spokenHint: String {
-        let names = Self.names(steady)
-        guard summary.currency == "EUR", let rest = Self.rest(summary: summary, included: included, last: points.last?.value ?? 0) else { return names }
-        return names + ". " + TN("history.without", rest.count) + ", " + valueText(rest.value)
-    }
-
     /// Was in der Summe steht, aber nicht in der Linie. Gerechnet aus den gezeigten Beträgen: Linie und Rest ergeben die Summe.
     static func rest(summary: Valuation.Summary, included: Int, last: Double) -> (count: Int, value: Double)? {
         let count = summary.pricedCount - included, value = shownAmount(summary.value) - shownAmount(last)
         return count > 0 && value > 0 ? (count, value) : nil
+    }
+
+    /// „2 Stück ohne Verlauf  64 €“; der Betrag steht rechts wie der letzte Wert der Linie.
+    @ViewBuilder
+    private var restRow: some View {
+        if summary.currency == "EUR", let rest = Self.rest(summary: summary, included: included, last: points.last?.value ?? 0) {
+            // In sehr großer Schrift höchstens 26, damit beides nebeneinander passt.
+            let size = min(KWStyle.scaled(15, .subheadline), 26)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(TN("history.without", rest.count)).font(.system(size: size)).foregroundStyle(KWStyle.mute)
+                Spacer(minLength: 0)
+                Text(valueText(rest.value)).font(.system(size: size, weight: .semibold)).monospacedDigit().fixedSize()
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 8)
+            .accessibilityElement(children: .combine)
+        }
     }
 
     // MARK: Karten, die sich bewegt haben
@@ -537,7 +556,7 @@ struct ValueHistoryChart: View {
             let title = T(Self.moversTitle(moves.map(\.change)))
             let shown = Array(moves.prefix(3))
             let highest = shown.map(\.now).max() ?? 0
-            let largest = isLarge ? Self.largeWidth : Self.largest(shown.map(\.now), available: width)
+            let largest = isLarge ? Self.largeWidth : Self.largest(shown.map(\.now), available: width, wanted: cardWidth)
             let gap = Self.gap(shown.map(\.now), largest: largest, available: width)
             let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 20)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: gap))
             VStack(alignment: .leading, spacing: 12) {
@@ -565,8 +584,8 @@ struct ValueHistoryChart: View {
     private static let largeWidth: CGFloat = 122
 
     /// Breite der wertvollsten Karte, bei der alle nebeneinander passen. Gerechnet wie auf dem Start.
-    static func largest(_ values: [Double], available: CGFloat) -> CGFloat {
-        ValueSize.largest(rows: [values.map { (value: $0, isCoin: false) }], available: available, wanted: 150)
+    static func largest(_ values: [Double], available: CGFloat, wanted: CGFloat = 150) -> CGFloat {
+        ValueSize.largest(rows: [values.map { (value: $0, isCoin: false) }], available: available, wanted: wanted)
     }
 
     /// Lücke zwischen den Karten: Drei reichen bis zum rechten Rand, eine oder zwei beginnen links.
@@ -576,7 +595,7 @@ struct ValueHistoryChart: View {
         return ValueSize.spread(widths, available: available)
     }
 
-    /// Die Bildfläche entspricht wie auf dem Start dem Betrag; Mehrfache liegen als Stapel. Die Veränderung liest VoiceOver vor.
+    /// Die Bildfläche entspricht wie auf dem Start dem Betrag; Mehrfache liegen als Stapel. Darunter Name und Veränderung.
     private func mover(_ move: Valuation.Move, highest: Double, largest: CGFloat) -> some View {
         let isLarge = typeSize.isAccessibilitySize
         let size = ValueSize.width(move.now, isCoin: false, highest: highest, largest: largest)
@@ -586,12 +605,19 @@ struct ValueHistoryChart: View {
             CardStack(photo: move.card.photo, name: move.card.name, count: move.card.pieces, width: size)
                 .padding(.top, ValueSize.step * CGFloat(ValueSize.behind(move.card.pieces, isCoin: false, width: size)))
                 .frame(width: isLarge ? Self.largeWidth : nil, alignment: .leading)
-            Text(name)
-                .font(isLarge ? KWStyle.body(15, relativeTo: .subheadline, fitting: name, width: room) : KWStyle.body(13, relativeTo: .footnote))
-                .foregroundStyle(KWStyle.mute)
-                .lineLimit(isLarge ? nil : 1)
-                .minimumScaleFactor(0.8)
-                .multilineTextAlignment(.leading)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(name)
+                    .font(isLarge ? KWStyle.body(15, relativeTo: .subheadline, fitting: name, width: room) : KWStyle.body(13, relativeTo: .footnote))
+                    .foregroundStyle(KWStyle.mute)
+                    .lineLimit(isLarge ? nil : 1)
+                    .minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.leading)
+                Text(signedMoney(move.change, currency: "EUR"))
+                    .font(KWStyle.price(17, relativeTo: .headline))
+                    .foregroundStyle(KWStyle.fg)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
         }
         .frame(width: isLarge ? nil : max(size, ValueSize.column), alignment: .leading)
         .contentShape(Rectangle())
@@ -630,23 +656,25 @@ struct ValueHistoryChart: View {
 }
 
 /// Die Verlaufslinie über die volle Breite: jeder Monat steht mittig unter seinem Punkt, die gepunktete Linie hält die Höhe des
-/// Anfangs. Sie zeigt nur die Richtung: Wie viel dazukam, steht über ihr, die Beträge von Anfang und Ende liest VoiceOver vor.
+/// Anfangs. An Anfang und Ende steht der Betrag. Sie füllt die Höhe, die auf der Seite übrig ist.
 struct HistoryLine: View {
     let points: [Valuation.MonthValue]
     let isLarge: Bool
 
     /// Platz links und rechts, damit auch der erste und letzte Monatsname mittig unter seinem Punkt passt.
     static let inset: CGFloat = 16
-    private static let plotTop: CGFloat = 10, plotHeight: CGFloat = 98
-    /// Unter der Linie ist Platz für den Monat.
-    private var height: CGFloat { isLarge ? 146 : 138 }
+    private static let plotTop: CGFloat = 18
+    /// Unter der Linie ist Platz für den Monat und für einen Betrag, der unter seinem Punkt steht.
+    private var foot: CGFloat { isLarge ? 52 : 40 }
+    private var least: CGFloat { isLarge ? 180 : 138 }
 
     var body: some View {
         GeometryReader { proxy in
-            let spots = Self.spots(points, width: proxy.size.width)
+            let plot = max(proxy.size.height - Self.plotTop - foot, 1)
+            let spots = Self.spots(points, width: proxy.size.width, height: plot)
             ZStack(alignment: .topLeading) {
                 if let first = spots.first, let last = spots.last, spots.count > 1 {
-                    area(spots, from: first, to: last)
+                    area(spots, from: first, to: last, floor: Self.plotTop + plot)
                     Path { path in
                         path.move(to: first)
                         path.addLine(to: CGPoint(x: last.x, y: first.y))
@@ -657,17 +685,36 @@ struct HistoryLine: View {
                     Circle().fill(KWStyle.bg).overlay { Circle().strokeBorder(KWStyle.ac, lineWidth: 2.5) }
                         .frame(width: 13, height: 13).position(first)
                     Circle().fill(KWStyle.ac).frame(width: 13, height: 13).position(last)
+                    ends(spots, width: proxy.size.width)
                 }
-                months(spots)
+                months(spots, y: proxy.size.height - 11)
             }
         }
-        .frame(height: height)
+        .frame(minHeight: least, idealHeight: least, maxHeight: isLarge ? least : least + 70)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(TN("history.a11y", points.count))
         .accessibilityValue(amount(points.first) + " → " + amount(points.last))
     }
 
-    /// Auf welcher Seite des ersten und letzten Punkts die Linie nicht verläuft (`true` = darunter ist frei).
+    /// Betrag am Anfang (leise, linksbündig) und am Ende (kräftig, rechtsbündig).
+    @ViewBuilder
+    private func ends(_ spots: [CGPoint], width: CGFloat) -> some View {
+        let below = Self.labelsBelow(spots)
+        let gap: CGFloat = isLarge ? 22 : 19
+        let size: CGFloat = isLarge ? 20 : 15
+        if let first = spots.first, let last = spots.last {
+            Text(amount(points.first))
+                .font(.system(size: size)).monospacedDigit().foregroundStyle(KWStyle.mute)
+                .frame(width: width, alignment: .leading)
+                .position(x: width / 2, y: first.y + (below.first ? gap : -gap))
+            Text(amount(points.last))
+                .font(.system(size: size, weight: .semibold)).monospacedDigit().foregroundStyle(KWStyle.fg)
+                .frame(width: width, alignment: .trailing)
+                .position(x: width / 2, y: last.y + (below.last ? gap : -gap))
+        }
+    }
+
+    /// Ob der Betrag unter seinem Punkt steht: immer auf der Seite, auf der die Linie nicht verläuft.
     static func labelsBelow(_ spots: [CGPoint]) -> (first: Bool, last: Bool) {
         guard spots.count > 1 else { return (false, false) }
         return (spots[1].y <= spots[0].y, spots[spots.count - 2].y < spots[spots.count - 1].y)
@@ -675,9 +722,8 @@ struct HistoryLine: View {
 
     private func amount(_ point: Valuation.MonthValue?) -> String { valueText(shownAmount(point?.value ?? 0)) }
 
-    private func area(_ spots: [CGPoint], from first: CGPoint, to last: CGPoint) -> some View {
-        let floor = Self.plotTop + Self.plotHeight
-        return Path { path in
+    private func area(_ spots: [CGPoint], from first: CGPoint, to last: CGPoint, floor: CGFloat) -> some View {
+        Path { path in
             path.addLines(spots)
             path.addLine(to: CGPoint(x: last.x, y: floor))
             path.addLine(to: CGPoint(x: first.x, y: floor))
@@ -686,7 +732,7 @@ struct HistoryLine: View {
         .fill(LinearGradient(colors: [KWStyle.ac.opacity(0.13), KWStyle.ac.opacity(0)], startPoint: .top, endPoint: .bottom))
     }
 
-    private func months(_ spots: [CGPoint]) -> some View {
+    private func months(_ spots: [CGPoint], y: CGFloat) -> some View {
         let named = Set(ValueHistoryChart.axisDates(points.map(\.date), isLarge: isLarge))
         return ForEach(Array(points.enumerated()), id: \.element.id) { index, point in
             if named.contains(point.date), spots.indices.contains(index) {
@@ -695,20 +741,20 @@ struct HistoryLine: View {
                     .font(.system(size: isLarge ? 17 : 13, weight: isLast ? .semibold : .regular))
                     .foregroundStyle(isLast ? KWStyle.fg : KWStyle.mute)
                     .fixedSize()
-                    .position(x: spots[index].x, y: height - 11)
+                    .position(x: spots[index].x, y: y)
             }
         }
     }
 
     /// Lage der Punkte: nach Datum verteilt, vom linken bis zum rechten Rand.
-    static func spots(_ points: [Valuation.MonthValue], width: CGFloat) -> [CGPoint] {
+    static func spots(_ points: [Valuation.MonthValue], width: CGFloat, height: CGFloat = 80) -> [CGPoint] {
         guard let first = points.first?.date, let last = points.last?.date else { return [] }
         let domain = ValueHistoryChart.yDomain(points.map(\.value))
         let span = max(domain.upperBound - domain.lowerBound, 0.01), time = max(last.timeIntervalSince(first), 1)
         let room = max(width - 2 * inset, 1)
         return points.map { point in
             CGPoint(x: inset + room * CGFloat(point.date.timeIntervalSince(first) / time),
-                    y: plotTop + plotHeight * CGFloat(1 - (point.value - domain.lowerBound) / span))
+                    y: plotTop + height * CGFloat(1 - (point.value - domain.lowerBound) / span))
         }
     }
 }

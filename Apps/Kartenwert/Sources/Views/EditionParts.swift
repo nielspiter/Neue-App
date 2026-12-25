@@ -200,7 +200,8 @@ struct EditionPage: View {
                     }
                     .padding(.vertical, 2)
                 } else {
-                    EditionCards(options: shown, photo: photo, numberSpot: numberSpot, selected: $selected)
+                    EditionCards(options: shown, photo: photo, numberSpot: numberSpot,
+                                 recognized: options.first?.imprint ?? "", selected: $selected)
                         .padding(.vertical, 6)
                 }
             }
@@ -356,13 +357,15 @@ struct NumberCloseUp: View {
     }
 }
 
-/// Die möglichen Ausgaben als Karten nebeneinander, darunter groß das Merkmal, das sie unterscheidet. Es gibt nur das eigene Foto; der Rand
-/// mit der aufgedruckten Nummer bleibt darum auf allen weg, statt auf den anderen Ausgaben die falsche zu zeigen.
+/// Die möglichen Ausgaben als Karten nebeneinander, darunter groß das Merkmal, das sie unterscheidet. Es gibt nur das eigene Foto: Die
+/// erkannte Ausgabe zeigt es ganz, mit ihrer echten Nummer; auf den anderen liegt dort ein leerer Streifen, statt die falsche zu zeigen.
 struct EditionCards: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let options: [EditionOption]
     let photo: UIImage?
     var numberSpot: CGRect?
+    /// Gelesene Nummer.
+    var recognized = ""
     @Binding var selected: Int?
 
     var body: some View {
@@ -372,7 +375,7 @@ struct EditionCards: View {
             ForEach(Array(stride(from: 0, to: options.count, by: perRow)), id: \.self) { start in
                 HStack(alignment: .top, spacing: 14) {
                     ForEach(start..<min(start + perRow, options.count), id: \.self) { index in
-                        card(options[index], mark: marks[index], width: options.count > 2 ? 92 : 128)
+                        card(options[index], mark: marks[index], width: options.count > 2 ? 92 : 146)
                     }
                 }
             }
@@ -440,25 +443,29 @@ struct EditionCards: View {
     private func picture(_ option: EditionOption, width: CGFloat) -> some View {
         let shape = RoundedRectangle(cornerRadius: width * 0.05, style: .continuous)
         let isShiny = CardFinish.of(option.hint) != .normal
-        let part = visiblePart, height = width / cardAspect
+        let height = width / cardAspect
         CardFace(image: photo, name: option.title, width: width)
-            .offset(y: -part.lowerBound * height)
-            .frame(width: width, height: height * (part.upperBound - part.lowerBound), alignment: .top)
+            .overlay(alignment: .top) {
+                if let blank = blankPart(option) {
+                    KWStyle.off.frame(width: width, height: height * (blank.upperBound - blank.lowerBound)).offset(y: blank.lowerBound * height)
+                }
+            }
             .overlay { if isShiny, !reduceMotion { HoloShine() } }
             .clipShape(shape)
             .background { shape.fill(KWStyle.bg).kwShade(0.5) }
     }
 
-    /// Welcher Teil der Karte zu sehen ist, von oben (0) bis unten (1).
-    private var visiblePart: ClosedRange<CGFloat> {
-        guard let photo, let numberSpot, Self.isCardShaped(photo.size) else { return 0...1 }
-        return Self.part(without: numberSpot)
+    /// Welcher Teil des Fotos leer bleibt, von oben (0) bis unten (1): nur bei anderen Ausgaben, deren Nummer nicht die gelesene ist.
+    private func blankPart(_ option: EditionOption) -> ClosedRange<CGFloat>? {
+        // Die erste Ausgabe (0) ist die erkannte; nur sie steht so auf dem Foto.
+        guard option.id != 0, option.imprint != recognized, let photo, let numberSpot, Self.isCardShaped(photo.size) else { return nil }
+        return Self.strip(over: numberSpot)
     }
 
-    /// Alles über oder unter der Nummer, je nachdem, was größer ist.
-    static func part(without spot: CGRect) -> ClosedRange<CGFloat> {
-        let above = min(max(spot.minY - 0.012, 0), 1), below = min(max(spot.maxY + 0.012, 0), 1)
-        return above >= 1 - below ? 0...above : below...1
+    /// Streifen über der Nummer; liegt sie nah am oberen oder unteren Rand, reicht er bis dorthin.
+    static func strip(over spot: CGRect) -> ClosedRange<CGFloat> {
+        let top = min(max(spot.minY - 0.012, 0), 1), bottom = max(min(max(spot.maxY + 0.012, 0), 1), top)
+        return (top < 0.12 ? 0 : top)...(bottom > 0.88 ? 1 : bottom)
     }
 
     /// Nur auf einem Foto, das genau die Karte zeigt, liegt die Nummer im Kartenbild an derselben Stelle.
