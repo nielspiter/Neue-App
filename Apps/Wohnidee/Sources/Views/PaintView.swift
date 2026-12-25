@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Farbprobe: Wand im eigenen Foto antippen, sofort in der neuen Farbe sehen, darunter den Farbbedarf rechnen.
+/// Farbprobe: Wand im eigenen Foto antippen, sofort in der neuen Farbe sehen, darunter wie viel Farbe sie braucht.
 /// Läuft ganz auf dem iPhone, ohne KI, ohne Netz und ohne Gratis-Zähler.
 struct PaintView: View {
     let photo: UIImage
@@ -10,7 +10,10 @@ struct PaintView: View {
     /// Fertige Probe; beides `nil`, wenn der Nutzer sie entfernt hat.
     let onSave: (PaintDraft?, UIImage?) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var draft: PaintDraft
+    /// Gefärbter Anteil des Fotos, 0 bis 1.
+    @State private var share = 0.0
     @State private var pixels: PixelImage?
     @State private var rendered: UIImage?
     @State private var showsBefore = false
@@ -37,141 +40,149 @@ struct PaintView: View {
         _need = State(initialValue: start)
     }
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
-        VStack(spacing: 0) {
-            Kopfleiste(title: T("paint.title"), leading: .init(title: T("common.cancel")) { dismiss() },
-                       trailing: Kopfleiste.Knopf(title: T("common.save"), isStrong: true, isEnabled: !isWorking, identifier: "paint.save") { save() })
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        picture
-                        VStack(alignment: .leading, spacing: 12) {
-                            tools
-                            Text(hint).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .padding(.horizontal, Grundriss.gutter)
-                        colours
-                    }
-                    fineTuning.padding(.horizontal, Grundriss.gutter)
-                    calculator.padding(.horizontal, Grundriss.gutter)
+        FotoSeite(height: isLarge ? .fixed(300) : .fills(least: 230, most: 470)) { height in
+            picture(height)
+                .overlay(alignment: .top) { controls }
+        } content: {
+            VStack(alignment: .leading, spacing: 0) {
+                colours
+                VStack(alignment: .leading, spacing: 0) {
+                    paintNeed
+                    Hairline()
+                    range
+                    tools.padding(.top, 14)
                 }
-                .padding(.bottom, PremiumMetrics.section)
+                .padding(.horizontal, Grundriss.gutter)
+                .padding(.top, 18)
             }
+            .padding(.bottom, 14)
+        }
+        .festerFuss {
+            Button(T("common.save")) { save() }
+                .buttonStyle(.grundriss)
+                .disabled(isWorking)
+                .accessibilityIdentifier("paint.save")
         }
         .grundrissScreen()
         .task(id: draft) { await render() }
+        .sheet(isPresented: $showsNeed) { BedarfBlatt(need: $need) }
     }
 
     // MARK: Foto
 
-    private var picture: some View {
-        Image(uiImage: showsBefore ? photo : (rendered ?? photo))
-            .resizable()
-            .scaledToFit()
-            .frame(maxWidth: .infinity)
-            .overlay {
-                GeometryReader { geo in
-                    Color.clear
-                        .contentShape(Rectangle())
-                        .onTapGesture { location in
-                            add(x: location.x / max(geo.size.width, 1), y: location.y / max(geo.size.height, 1))
-                        }
-                }
+    /// Das ganze Foto in voller Höhe; was breiter oder höher ist als der Bildschirm, lässt sich herschieben.
+    private func picture(_ height: CGFloat) -> some View {
+        GeometryReader { geo in
+            let size = SpotMap.fill(photo.size, geo.size, SpotMap.center).size
+            ScrollView(axes(size, in: geo.size), showsIndicators: false) {
+                Image(uiImage: showsBefore ? photo : (rendered ?? photo))
+                    .resizable()
+                    .frame(width: size.width, height: size.height)
+                    .contentShape(Rectangle())
+                    .onTapGesture { location in add(x: location.x / max(size.width, 1), y: location.y / max(size.height, 1)) }
             }
-            .overlay(alignment: .bottomLeading) {
-                if rendered != nil { FotoSchild(text: showsBefore ? T("room.before.label") : T("paint.tag")).padding(12) }
-            }
-            .overlay(alignment: .topTrailing) {
-                if isWorking { ProgressView().padding(10).background(.regularMaterial, in: Circle()).padding(10) }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("paint.photo.a11y"))
-            // Ohne Zielen: färbt die Wand oben in der Mitte des Fotos.
-            .accessibilityAction(named: Text(T("paint.a11y.top"))) { add(x: 0.5, y: 0.25) }
+            .defaultScrollAnchor(.center)
+        }
+        .frame(height: height)
+        .clipped()
+        .overlay(alignment: .top) { UhrSchleier() }
+        .overlay(alignment: .bottomLeading) { caption.padding(.horizontal, Grundriss.gutter).padding(.bottom, 14) }
+        .overlay { if isWorking { ProgressView().padding(12).background(.regularMaterial, in: Circle()).allowsHitTesting(false) } }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("paint.photo.a11y"))
+        // Ohne Zielen: färbt die Wand oben in der Mitte des Fotos.
+        .accessibilityAction(named: Text(T("paint.a11y.top"))) { add(x: 0.5, y: 0.25) }
     }
 
-    /// Drei gleiche Werkzeuge unter dem Bild; auf dem Foto liegt nichts als das Schild.
-    private var tools: some View {
-        let isEmpty = draft.points.isEmpty
-        return HStack(spacing: 10) {
-            tool("arrow.uturn.backward", T("paint.undo"), isEnabled: !isEmpty) { draft.points.removeLast() }
-            tool("lasso", T("paint.keep"), isOn: keeps, isEnabled: !isEmpty) {
-                keeps.toggle()
-                showsBefore = false
-            }
-            tool("square.lefthalf.filled", T("room.before.label"), isOn: showsBefore, isEnabled: rendered != nil) { showsBefore.toggle() }
+    private func axes(_ size: CGSize, in frame: CGSize) -> Axis.Set {
+        var result: Axis.Set = []
+        if size.width > frame.width + 1 { result.insert(.horizontal) }
+        if size.height > frame.height + 1 { result.insert(.vertical) }
+        return result
+    }
+
+    /// Solange etwas anzutippen ist, steht das im Bild; danach nur noch, was es zeigt.
+    @ViewBuilder private var caption: some View {
+        if draft.points.isEmpty || keeps {
+            Text(keeps ? T("paint.hint.keep") : T("paint.hint"))
+                .font(Grundriss.noteStrong)
+                .foregroundStyle(Color(hex: Grundriss.inkHex))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 9)
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.white))
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .allowsHitTesting(false)
+        } else if rendered != nil {
+            FotoSchild(text: showsBefore ? T("room.before.label") : T("paint.tag"))
         }
     }
 
-    private func tool(_ symbol: String, _ title: String, isOn: Bool = false, isEnabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 4) {
-                Image(systemName: symbol).font(.system(size: 17, weight: .semibold))
-                Text(title).font(Grundriss.smallStrong).lineLimit(1).minimumScaleFactor(0.6)
+    private var controls: some View {
+        HStack {
+            RundKnopf(symbol: "xmark", label: T("common.cancel"), isOnPhoto: true) { dismiss() }
+            Spacer(minLength: 0)
+            RundKnopf(symbol: "arrow.uturn.backward", label: T("paint.undo"), isEnabled: !draft.points.isEmpty, isOnPhoto: true) {
+                draft.points.removeLast()
             }
-            .foregroundStyle(isOn ? Grundriss.accent : (isEnabled ? Grundriss.ink : Grundriss.mute))
-            .padding(.horizontal, 6)
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(isOn ? Grundriss.tint : Grundriss.card))
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .disabled(!isEnabled)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
-    }
-
-    private var hint: String {
-        if draft.points.isEmpty { return T("paint.hint") }
-        return keeps ? T("paint.hint.keep") : T("paint.hint.more")
+        .padding(.horizontal, Grundriss.gutter)
+        .modifier(UnterUhr())
     }
 
     // MARK: Farbe
 
+    /// Farben als Felder von Rand zu Rand; das angeschnittene letzte zeigt, dass es weitergeht. Am Ende die eigene Farbe.
     private var colours: some View {
         let choices = PaintColor.choices(palette)
         let isOwn = !choices.contains { $0.hex == draft.hex }
         return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .top, spacing: 14) {
+            HStack(alignment: .top, spacing: 2) {
                 ForEach(choices) { color in
                     Button {
                         draft.hex = color.hex
                         draft.name = color.name
-                    } label: { chip(color.name, Color(hexString: color.hex), isOn: draft.hex == color.hex) }
+                    } label: { colourField(color.name, Color(hexString: color.hex), isOn: draft.hex == color.hex) }
                     .buttonStyle(.plain)
                     .accessibilityLabel(color.name)
                     .accessibilityAddTraits(draft.hex == color.hex ? .isSelected : [])
                 }
-                chip(T("paint.own"), isOwn ? Color(hexString: draft.hex) : Grundriss.card, isOn: isOwn)
+                colourField(T("paint.own"), isOwn ? Color(hexString: draft.hex) : Grundriss.card, isOn: isOwn)
                     .overlay(alignment: .top) {
                         ColorPicker(T("paint.own"), selection: ownColor, supportsOpacity: false)
                             .labelsHidden()
-                            .frame(width: 60, height: 60)
+                            .frame(width: 60, height: 64)
                     }
                     .accessibilityElement(children: .contain)
             }
-            .padding(.horizontal, Grundriss.gutter)
         }
+        .padding(.top, 2)
     }
 
-    private func chip(_ name: String, _ color: Color, isOn: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
-        return VStack(spacing: 5) {
-            shape.fill(color)
-                .frame(width: 52, height: 52)
-                .overlay(shape.strokeBorder(Color.black.opacity(0.08), lineWidth: Grundriss.hairline))
-                .padding(4)
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(isOn ? Grundriss.accent : Color.clear, lineWidth: 2.5))
+    private func colourField(_ name: String, _ color: Color, isOn: Bool) -> some View {
+        VStack(spacing: 8) {
+            Rectangle().fill(color)
+                .frame(height: 64)
+                .overlay {
+                    if isOn {
+                        // Schwarzer Rahmen mit weißer Fuge, auf jeder Farbe zu sehen.
+                        Rectangle().strokeBorder(Grundriss.bg, lineWidth: 5)
+                        Rectangle().strokeBorder(Grundriss.ink, lineWidth: 3)
+                    }
+                }
             Text(name)
                 .font(isOn ? Grundriss.smallStrong : Grundriss.small)
                 .foregroundStyle(isOn ? Grundriss.ink : Grundriss.mute)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
+                .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .frame(width: 66)
+                .padding(.horizontal, 3)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
+        .containerRelativeFrame(.horizontal) { length, _ in length / (isLarge ? 3.4 : 5.35) }
+        .contentShape(Rectangle())
     }
 
     private var ownColor: Binding<Color> {
@@ -181,69 +192,77 @@ struct PaintView: View {
         })
     }
 
-    /// Läuft die Farbe auf Möbel oder Decke, nach links; bleiben Lücken, nach rechts.
-    private var fineTuning: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(T("paint.range")).font(Grundriss.strong)
+    // MARK: Bedarf
+
+    /// Große Literzahl; Antippen öffnet die Rechnung mit Wandlänge, Höhe und Anstrichen.
+    private var paintNeed: some View {
+        Button { showsNeed = true } label: {
+            AdaptiveRow(alignment: .firstTextBaseline, spacing: 12) {
+                LiterZahl(litres: need.litres)
+                if !isLarge { Spacer(minLength: 0) }
+                HStack(spacing: 10) {
+                    Text(need.coats == 1 ? T("need.for.one", need.area.short) : T("need.for", need.area.short, need.coats))
+                        .font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                        .multilineTextAlignment(isLarge ? .leading : .trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).accessibilityHidden(true)
+                }
+            }
+            .foregroundStyle(Grundriss.ink)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T("need.title"))
+        .accessibilityIdentifier("need.toggle")
+        .padding(.bottom, 8)
+    }
+
+    // MARK: Fläche
+
+    /// Läuft die Farbe auf Möbel oder Decke, nach links; bleiben Lücken, nach rechts. Der Wert ist der gefärbte Anteil am Foto.
+    private var range: some View {
+        AdaptiveRow(alignment: .center, spacing: 16) {
+            Text(T("paint.range")).font(Grundriss.body).accessibilityHidden(true)
             Slider(value: $draft.tolerance, in: WallPaint.toleranceRange, step: 2) { Text(T("paint.range")) }
-                .tint(Grundriss.accentFill)
-            HStack {
-                Text(T("paint.range.less"))
-                Spacer(minLength: 12)
-                Text(T("paint.range.more"))
+                .tint(Grundriss.control)
+                .accessibilityValue(shareText)
+            Text(shareText).font(Grundriss.strong).monospacedDigit()
+                .frame(minWidth: 44, alignment: .trailing)
+                .accessibilityHidden(true)
+        }
+        .frame(minHeight: 60)
+        .disabled(draft.points.isEmpty)
+    }
+
+    private var shareText: String {
+        (draft.points.isEmpty ? 0 : share).formatted(.percent.precision(.fractionLength(0)).locale(AppLanguage.locale))
+    }
+
+    private var tools: some View {
+        AdaptiveRow(alignment: .center, spacing: 12) {
+            tool("lasso", T("paint.keep"), isOn: keeps, isEnabled: !draft.points.isEmpty) {
+                keeps.toggle()
+                showsBefore = false
             }
-            .font(Grundriss.small)
-            .foregroundStyle(Grundriss.mute)
-            .accessibilityHidden(true)
+            tool("square.lefthalf.filled", T("room.before.label"), isOn: showsBefore, isEnabled: rendered != nil) { showsBefore.toggle() }
         }
     }
 
-    // MARK: Farbbedarf
-
-    private var calculator: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(need.coats == 1 ? T("need.for.one", need.area.short) : T("need.for", need.area.short, need.coats))
-                    .font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                Text(need.litres == 1 ? T("need.litres.one") : T("need.litres", need.litres.short))
-                    .font(Grundriss.bigFigure).tracking(-1.6).minimumScaleFactor(0.6)
+    private func tool(_ symbol: String, _ title: String, isOn: Bool, isEnabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: symbol).font(.system(size: 16, weight: .semibold))
+                Text(title).font(Grundriss.noteStrong).lineLimit(1).minimumScaleFactor(0.6)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityElement(children: .combine)
-            VStack(alignment: .leading, spacing: 0) {
-                Hairline()
-                Button { showsNeed.toggle() } label: {
-                    AngabeZeile(title: showsNeed ? T("need.title") : T("need.walls"), value: showsNeed ? "" : metres(need.wallLength),
-                                arrow: showsNeed ? "chevron.up" : "chevron.down")
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("need.toggle")
-                if showsNeed {
-                    row(T("need.walls"), metres(need.wallLength), $need.wallLength, in: 50...6000, step: 25)
-                    row(T("need.height"), metres(need.height), $need.height, in: 150...500, step: 5)
-                    row(T("need.openings"), T("unit.sqm", (Double(need.halfOpenings) / 2).short), $need.halfOpenings, in: 0...80, step: 1)
-                    row(T("need.coats"), "\(need.coats)", $need.coats, in: 1...4, step: 1)
-                    row(T("need.coverage"), T("unit.sqm", "\(need.coverage)"), $need.coverage, in: 3...14, step: 1)
-                }
-                Hairline()
-            }
-            Text(T("need.note")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
+            .foregroundStyle((isOn ? Grundriss.onInk : Grundriss.ink).opacity(isEnabled ? 1 : 0.4))
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(Capsule().fill(isOn ? Grundriss.ink : Grundriss.card))
+            .contentShape(Capsule())
         }
-    }
-
-    private func metres(_ cm: Int) -> String {
-        T("unit.m", (Double(cm) / 100).formatted(.number.precision(.fractionLength(2)).locale(AppLanguage.locale)))
-    }
-
-    private func row(_ title: String, _ text: String, _ value: Binding<Int>, in range: ClosedRange<Int>, step: Int) -> some View {
-        VStack(spacing: 0) {
-            Hairline()
-            StufenZeile(title: title, value: text, canLower: value.wrappedValue > range.lowerBound, canRaise: value.wrappedValue < range.upperBound) { sign in
-                value.wrappedValue = min(max(value.wrappedValue + sign * step, range.lowerBound), range.upperBound)
-            }
-        }
+        .buttonStyle(.plain)
+        .disabled(!isEnabled)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     // MARK: Rechnen
@@ -283,9 +302,12 @@ struct PaintView: View {
         try? await Task.sleep(for: .milliseconds(120))
         guard !Task.isCancelled else { return }
         let current = draft
-        let image = await Task.detached(priority: .userInitiated) { WallPaint.preview(of: pixels, draft: current, field: field)?.uiImage }.value
+        let result = await Task.detached(priority: .userInitiated) { () -> (UIImage?, Double)? in
+            WallPaint.result(of: pixels, draft: current, field: field).map { ($0.image.uiImage, $0.share) }
+        }.value
         guard !Task.isCancelled else { return }
-        rendered = image
+        rendered = result?.0
+        share = result?.1 ?? 0
         isWorking = false
     }
 
@@ -298,6 +320,69 @@ struct PaintView: View {
             onSave(nil, nil)
         }
         dismiss()
+    }
+}
+
+/// „3,5 Liter“, die Zahl groß.
+private struct LiterZahl: View {
+    let litres: Double
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            Text(litres.short).font(.custom(Grundriss.regularFont, size: 52, relativeTo: .largeTitle)).tracking(-2)
+            Text(litres == 1 ? T("need.unit.one") : T("need.unit")).font(.custom(Grundriss.regularFont, size: 20, relativeTo: .title3))
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Rechnung zum Farbbedarf.
+private struct BedarfBlatt: View {
+    @Binding var need: PaintNeed
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            RundKnopf(symbol: "xmark", label: coreText("common.close")) { dismiss() }
+                .padding(.horizontal, Grundriss.gutter)
+                .padding(.top, 16)
+                .padding(.bottom, 8)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    GrundrissTitle(title: T("need.title"), font: Grundriss.page)
+                    LiterZahl(litres: need.litres)
+                    VStack(spacing: 0) {
+                        row(T("need.walls"), metres(need.wallLength), $need.wallLength, in: 50...6000, step: 25)
+                        row(T("need.height"), metres(need.height), $need.height, in: 150...500, step: 5)
+                        row(T("need.openings"), T("unit.sqm", (Double(need.halfOpenings) / 2).short), $need.halfOpenings, in: 0...80, step: 1)
+                        row(T("need.coats"), "\(need.coats)", $need.coats, in: 1...4, step: 1)
+                        row(T("need.coverage"), T("unit.sqm", "\(need.coverage)"), $need.coverage, in: 3...14, step: 1)
+                        Hairline()
+                    }
+                    Text(T("need.note")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, Grundriss.gutter)
+                .padding(.bottom, PremiumMetrics.section)
+            }
+        }
+        .grundrissScreen()
+    }
+
+    private func metres(_ cm: Int) -> String {
+        T("unit.m", (Double(cm) / 100).formatted(.number.precision(.fractionLength(2)).locale(AppLanguage.locale)))
+    }
+
+    private func row(_ title: String, _ text: String, _ value: Binding<Int>, in range: ClosedRange<Int>, step: Int) -> some View {
+        VStack(spacing: 0) {
+            Hairline()
+            StufenZeile(title: title, value: text, canLower: value.wrappedValue > range.lowerBound, canRaise: value.wrappedValue < range.upperBound) { sign in
+                value.wrappedValue = min(max(value.wrappedValue + sign * step, range.lowerBound), range.upperBound)
+            }
+        }
     }
 }
 

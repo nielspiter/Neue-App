@@ -5,13 +5,13 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "interior"
 
-    /// Helles Aussehen: Weiß und kühles Grau, eine Akzentfarbe, eigene Schrift (Schibsted Grotesk), feine Linien.
+    /// Helles Aussehen: Weiß und kühles Grau, schwarze Hauptknöpfe, Blau nur für Erledigtes, eigene Schrift (Schibsted Grotesk), feine Linien.
     /// Farben und Maße der app-eigenen Bausteine stehen in `Views/Grundriss.swift`.
     static let theme: Theme = {
         var theme = Theme(
-            accent: Grundriss.accentFill,
-            accentSecondary: Grundriss.accentFill,
-            onAccent: Grundriss.onAccent,
+            accent: Grundriss.ink,
+            accentSecondary: Grundriss.ink,
+            onAccent: Grundriss.onInk,
             fontDesign: .default,
             cornerRadius: 20,
             scanSymbol: "camera.fill",
@@ -23,8 +23,8 @@ enum AppRecipe {
             layout: LayoutVariants(
                 // Klassische Leiste mit vier gleich breiten Feldern. Die Kamera steckt nicht in der Leiste, sondern im Hauptknopf der Seite.
                 shell: .classic,
-                // „1 von 2“ steht mittig; ein Balken begänne neben dem leeren Platz des Zurück-Pfeils.
-                onboardingProgress: .counter,
+                // Eine einzige Frage: „1 von 1“ wäre Unsinn, ein voller Strich genügt.
+                onboardingProgress: .segments,
                 onboardingOptions: .rows,
                 onboardingCentered: false,
                 entry: .straightToScan,
@@ -38,6 +38,15 @@ enum AppRecipe {
         )
         theme.typeface = Theme.Typeface(regular: Grundriss.regularFont, strong: Grundriss.strongFont)
         return theme
+    }()
+
+    /// Für Kamera, Zustimmung und Auswertung: Dort liegen die Knöpfe teils auf Schwarz, darum das Blau der App.
+    static let cameraTheme: Theme = {
+        var copy = AppRecipe.theme
+        copy.accent = Grundriss.done
+        copy.accentSecondary = Grundriss.done
+        copy.onAccent = Grundriss.onDone
+        return copy
     }()
 
     static let config = AppConfig(
@@ -118,13 +127,9 @@ enum AppRecipe {
         Badge(id: "finished", title: T("badge.finished"), detail: T("badge.finished.d"), systemImage: "house.fill")
     ]
 
-    /// Kurze Begrüßung, eine Frage, dann sofort das erste Foto.
+    /// Eine Frage, dann sofort das erste Foto. Die Begrüßung davor ist `EinstiegView`.
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "sofa.fill", bullets: [])
-            ),
             OnboardingQuestion(
                 id: "housing", title: T("q.housing.title"), subtitle: T("q.housing.sub"),
                 kind: .choice([

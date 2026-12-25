@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Start: EIN Zimmer groß, das zuletzt bearbeitete, mit seinen Schritten an der richtigen Stelle im Foto.
-/// Darunter genau ein Schritt und ein Knopf. Ohne Räume ein klar beschriftetes Beispiel.
+/// Start: EIN Zimmer groß, das zuletzt bearbeitete, mit dem nächsten Schritt an der richtigen Stelle im Foto.
+/// Darunter genau dieser Schritt und ein Knopf. Ohne Räume ein klar beschriftetes Beispiel.
 struct IdeasView: View {
     let rooms: [SavedRoom]
     let onNew: () -> Void
@@ -10,13 +10,17 @@ struct IdeasView: View {
     let onOpen: (SavedRoom) -> Void
     /// Schritt abhaken oder wieder öffnen.
     let onToggle: (SavedRoom, Int) -> Void
+    /// Nach dem Bearbeiten eines Schritts.
+    let onChange: () -> Void
     /// Neues Foto vom Stand der Arbeit.
     let onProgressPhoto: (SavedRoom, Data) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var newPhoto: SavedRoom?
-    /// Im Foto angetippter Schritt; ohne Auswahl der nächste offene.
+    /// In der Strecke angetippter Schritt; ohne Auswahl der nächste offene.
     @State private var picked: Int?
+    @State private var viewing: StepTarget?
+    @State private var paying: StepTarget?
 
     /// Zuletzt bearbeiteter offener Raum, sonst der zuletzt fertig gewordene.
     static func current(_ rooms: [SavedRoom]) -> SavedRoom? {
@@ -31,92 +35,86 @@ struct IdeasView: View {
         return room.nextIndex
     }
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if let room = Self.current(rooms) {
-                        roomPage(room)
-                    } else {
-                        firstStart
-                    }
+            Group {
+                if let room = Self.current(rooms) {
+                    if room.isFinished { finished(room) } else { working(room) }
+                } else {
+                    firstStart
                 }
-                .padding(.top, 4)
-                .padding(.bottom, PremiumMetrics.section)
             }
             .onChange(of: Self.current(rooms)?.id) { _, _ in picked = nil }
             .toolbar(.hidden, for: .navigationBar)
-            .statusBarShield()
             .grundrissScreen()
         }
         .sheet(item: $newPhoto) { room in
             StandFotoSheet(room: room) { data in onProgressPhoto(room, data) }
         }
-    }
-
-    // MARK: Ein Raum
-
-    @ViewBuilder
-    private func roomPage(_ room: SavedRoom) -> some View {
-        if room.isFinished {
-            Geschafft(room: room)
-            Button(T("ideas.open")) { onOpen(room) }
-                .buttonStyle(.grundrissLink)
-                .padding(.horizontal, Grundriss.gutter)
-                .accessibilityIdentifier("ideas.active")
-        } else {
-            let focus = Self.focus(room, picked: picked)
-            VStack(alignment: .leading, spacing: 8) {
-                header(room)
-                RoomHero(room: room, selected: focus) { picked = $0 }
-            }
-            Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done, selected: focus) { picked = $0 }
-                .padding(.horizontal, Grundriss.gutter)
-            VStack(alignment: .leading, spacing: 16) {
-                step(room, focus)
-                action(room, focus)
-            }
-            .padding(.horizontal, Grundriss.gutter)
-            if room.photo != nil, room.currentPhoto == nil, !room.done.isEmpty {
-                Button(T("photo.progress")) { newPhoto = room }
-                    .buttonStyle(.grundrissLink)
-                    .padding(.horizontal, Grundriss.gutter)
-            }
+        .sheet(item: $viewing) { target in SchrittBlatt(target: target, onChange: onChange) }
+        .sheet(item: $paying) { target in
+            BezahltBlatt(target: target) { if let index = target.index { toggle(target.room, index) } }
         }
+        .task { await openForShot() }
     }
 
-    /// Name des Raums; rechts steht, was der Pfeil tut.
-    private func header(_ room: SavedRoom) -> some View {
-        Button { onOpen(room) } label: {
-            AdaptiveRow(alignment: .center, spacing: 12) {
-                GrundrissTitle(title: room.name)
-                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                HStack(spacing: 6) {
-                    Text(T("ideas.open")).font(Grundriss.note)
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
+    // MARK: Raum in Arbeit
+
+    private func working(_ room: SavedRoom) -> some View {
+        let focus = Self.focus(room, picked: picked)
+        return FotoSeite(height: isLarge ? .fixed(300) : .fills(least: 230, most: 560)) { height in
+            RoomHero(room: room, selected: focus, marks: .selected, height: height, isUnderClock: true)
+                .overlay(alignment: .topLeading) { roomPill(room) }
+        } content: {
+            VStack(alignment: .leading, spacing: 0) {
+                Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done, selected: focus, onSelect: pick)
+                VStack(alignment: .leading, spacing: 0) {
+                    if room.stepCount > 0 { BudgetZeile(stand: room.budgetStand) }
+                    step(room, focus).padding(.top, isLarge ? 16 : 24)
+                    more(room, focus).padding(.top, 14)
                 }
-                .foregroundStyle(Grundriss.mute)
-                .fixedSize()
+                .padding(.horizontal, Grundriss.gutter)
+                .padding(.top, 10)
             }
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, minHeight: PremiumMetrics.tapTarget, alignment: .leading)
-            .contentShape(Rectangle())
+            .padding(.bottom, 4)
+        }
+        .festerFuss { action(room, focus) }
+    }
+
+    /// Name des Raums als Pille auf dem Foto; öffnet den Raum.
+    private func roomPill(_ room: SavedRoom) -> some View {
+        Button { onOpen(room) } label: {
+            HStack(spacing: 8) {
+                Text(room.name).font(Grundriss.strong).lineLimit(1).minimumScaleFactor(0.6)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).accessibilityHidden(true)
+            }
+            .foregroundStyle(Color(hex: Grundriss.inkHex))
+            .padding(.horizontal, 16)
+            .frame(minHeight: PremiumMetrics.tapTarget)
+            .background(Capsule().fill(Color.white).shadow(color: .black.opacity(0.16), radius: 6, y: 1))
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, Grundriss.gutter)
-        .accessibilityElement(children: .combine)
+        .modifier(UnterUhr())
+        .accessibilityHint(T("ideas.open"))
         .accessibilityIdentifier("ideas.active")
+    }
+
+    private func pick(_ index: Int) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { picked = index }
     }
 
     private func step(_ room: SavedRoom, _ focus: Int?) -> some View {
         let changes = room.proposal?.changes ?? []
-        return VStack(alignment: .leading, spacing: 4) {
+        return VStack(alignment: .leading, spacing: 6) {
             if let focus, changes.indices.contains(focus) {
                 let change = changes[focus]
-                Text(T("start.step", focus + 1, room.stepCount)).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                Text(change.title).font(Grundriss.name).tracking(-0.4)
-                if !change.detail.isEmpty { Text(change.detail).font(Grundriss.body).foregroundStyle(Grundriss.mute) }
-                Text(change.paid.map { T("step.paid.v", $0.euro) } ?? change.priceText).font(Grundriss.strong).padding(.top, 2)
+                Text(change.title).font(isLarge ? Grundriss.heading : Grundriss.name).tracking(-0.4)
+                Text(change.paid.map { T("step.paid.v", $0.euro) } ?? change.priceText).font(Grundriss.body).foregroundStyle(Grundriss.mute)
             } else if changes.isEmpty {
                 Text(T("ideas.next.first")).font(Grundriss.name)
             } else {
@@ -129,14 +127,33 @@ struct IdeasView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Einzelheiten des Schritts und, wenn schon etwas erledigt ist, ein Foto vom heutigen Stand.
+    @ViewBuilder private func more(_ room: SavedRoom, _ focus: Int?) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let focus, let change = room.proposal?.changes[focus] {
+                Hairline()
+                Button { viewing = StepTarget(room: room, index: focus) } label: {
+                    AngabeZeile(title: change.isPurchase ? T("step.view") : T("step.view.free"))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("ideas.view")
+            }
+            if room.photo != nil, room.currentPhoto == nil, !room.done.isEmpty {
+                Hairline()
+                Button { newPhoto = room } label: { AngabeZeile(title: T("photo.progress")) }.buttonStyle(.plain)
+            }
+        }
+    }
+
     @ViewBuilder
     private func action(_ room: SavedRoom, _ focus: Int?) -> some View {
         if let focus {
             if room.done.contains(focus) {
                 Button(T("plan.undo")) { toggle(room, focus) }.buttonStyle(.grundrissQuiet)
             } else {
-                Button(T("plan.done")) { toggle(room, focus) }
-                    .buttonStyle(.grundriss)
+                Button(isLarge ? T("plan.tick") : T("plan.done")) { check(room, focus) }
+                    .buttonStyle(.grundrissDone)
+                    .accessibilityLabel(T("plan.done"))
                     .accessibilityIdentifier("ideas.done")
             }
         } else {
@@ -144,30 +161,87 @@ struct IdeasView: View {
         }
     }
 
+    /// Kostet der Schritt etwas und fehlt der Preis, fragt die App erst danach.
+    private func check(_ room: SavedRoom, _ index: Int) {
+        if room.asksForPrice(index) { paying = StepTarget(room: room, index: index) } else { toggle(room, index) }
+    }
+
     private func toggle(_ room: SavedRoom, _ index: Int) {
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) {
             onToggle(room, index)
             picked = nil
         }
     }
 
+    // MARK: Fertiger Raum
+
+    private func finished(_ room: SavedRoom) -> some View {
+        FotoSeite(height: isLarge ? .fixed(300) : .fills(least: 260, most: 640)) { height in
+            GeschafftBild(room: room, height: height - (isLarge ? 48 : 36), isUnderClock: true)
+        } content: {
+            GeschafftText(room: room) { onOpen(room) }
+                .padding(.horizontal, Grundriss.gutter)
+                .padding(.top, 24)
+                .padding(.bottom, 28)
+        }
+        .festerFuss { VorherNachherTeilen(room: room) }
+    }
+
     // MARK: Erststart
 
     private var firstStart: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            GrundrissTitle(title: T("ideas.first.title")).padding(.horizontal, Grundriss.gutter)
-            BeispielZimmer(isCard: false)
+        FotoSeite(height: isLarge ? .fixed(300) : .fills(least: 230, most: 520)) { height in
+            BeispielZimmer(height: height)
+        } content: {
             VStack(alignment: .leading, spacing: 8) {
+                GrundrissTitle(title: T("ideas.first.title"))
                 Text(T("ideas.first.d")).font(Grundriss.body).fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, 12)
-                Button(action: onNew) { Label(T("ideas.first.photo"), systemImage: "camera") }
-                    .buttonStyle(.grundriss)
-                    .accessibilityIdentifier("tool.room")
                 Button(T("manual.open"), action: onManual)
-                    .buttonStyle(.grundrissLink)
+                    .buttonStyle(GrundrissLinkButtonStyle(alignment: .leading))
                     .accessibilityIdentifier("manual.open")
             }
             .padding(.horizontal, Grundriss.gutter)
+            .padding(.top, 24)
+        }
+        .festerFuss {
+            Button(action: onNew) { Label(T("ideas.first.photo"), systemImage: "camera") }
+                .buttonStyle(.grundriss)
+                .accessibilityIdentifier("tool.room")
+        }
+    }
+
+    /// Nur für Bildschirmfotos (`-shotStart ansehen|bezahlt`): öffnet das Blatt zum nächsten Schritt.
+    private func openForShot() async {
+        guard let shot = UserDefaults.standard.string(forKey: "shotStart") else { return }
+        try? await Task.sleep(for: .milliseconds(1200))
+        guard let room = Self.current(rooms), let index = room.nextIndex else { return }
+        switch shot {
+        case "ansehen": viewing = StepTarget(room: room, index: index)
+        case "bezahlt": paying = StepTarget(room: room, index: index)
+        default: break
+        }
+    }
+}
+
+/// Setzt einen Knopf, der auf dem Foto liegt, direkt unter die Uhrzeile.
+struct UnterUhr: ViewModifier {
+    @Environment(\.uhrHoehe) private var clock
+
+    func body(content: Content) -> some View { content.padding(.top, clock + 3) }
+}
+
+/// Beispielzimmer mit allen Schritten und Kosten für den ersten Start, immer als Beispiel beschriftet.
+struct BeispielZimmer: View {
+    var height: CGFloat = 270
+    static let budget = 800
+
+    var body: some View {
+        if let image = UIImage(named: "DemoBefore") {
+            let changes = DemoProposal.proposal?.changes ?? []
+            VStack(spacing: 0) {
+                RaumFoto(image: image, changes: changes, tag: T("ideas.example.label"), height: height - 36, isUnderClock: true)
+                Budgetstrecke(changes: changes, budget: Self.budget)
+            }
         }
     }
 }

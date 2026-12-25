@@ -44,28 +44,33 @@ enum PhotoData {
     }
 }
 
-/// Der Vorhang: links das echte Vorher, rechts das echte Nachher, dazwischen eine weiße Linie mit Griff.
-struct Vorhang: View {
+/// Der Vorhang: links das echte Vorher, rechts das echte Nachher oder die Farbprobe, dazwischen eine weiße Linie mit Griff.
+struct Vorhang<Marks: View>: View {
     let before: UIImage
     let after: UIImage
-    var height: CGFloat = 360
+    var height: CGFloat
     /// Was rechts zu sehen ist: das echte Nachher oder eine berechnete Farbprobe.
     var afterLabel: String
-    /// Marke eines Schritts an seiner Stelle im Foto.
-    var mark: (number: Int, spot: PhotoSpot)?
+    var showsBeforeLabel: Bool
+    var isUnderClock: Bool
+    /// Höhe des Griffs, 0 oben bis 1 unten.
+    var handleAt: CGFloat
+    /// Schritte an ihrer Stelle im Foto.
+    let marks: (CGSize) -> Marks
     /// Anteil des alten Bildes von links, 0 bis 1.
     @State private var share: CGFloat
     @State private var dragStart: CGFloat?
-    var isInteractive = true
 
-    init(before: UIImage, after: UIImage, height: CGFloat = 360, share: Double = 0.5, isInteractive: Bool = true,
-         afterLabel: String = T("room.after.label"), mark: (number: Int, spot: PhotoSpot)? = nil) {
+    init(before: UIImage, after: UIImage, height: CGFloat, share: Double, isUnderClock: Bool = false, handleAt: CGFloat = 0.61,
+         afterLabel: String = T("room.after.label"), showsBeforeLabel: Bool = true, @ViewBuilder marks: @escaping (CGSize) -> Marks) {
         self.before = before
         self.after = after
         self.height = height
-        self.isInteractive = isInteractive
+        self.isUnderClock = isUnderClock
+        self.handleAt = handleAt
         self.afterLabel = afterLabel
-        self.mark = mark
+        self.showsBeforeLabel = showsBeforeLabel
+        self.marks = marks
         _share = State(initialValue: CGFloat(min(max(share, 0.04), 0.96)))
     }
 
@@ -76,63 +81,74 @@ struct Vorhang: View {
                 fill(after, width)
                 fill(before, width)
                     .mask(alignment: .leading) { Rectangle().frame(width: width * share) }
+                if isUnderClock { UhrSchleier().frame(width: width, height: height, alignment: .top) }
                 Rectangle()
                     .fill(Color.white)
-                    .frame(width: 3)
-                    .shadow(color: .black.opacity(0.3), radius: 3)
-                    .offset(x: width * share - 1.5)
-                if let mark {
-                    let size = CGSize(width: width, height: height)
-                    let raw = SpotMap.position(mark.spot, image: before.size, frame: size)
-                    SchrittMarke(number: mark.number, isSelected: true)
-                        .position(SpotMap.spread([raw], distance: 38, frame: size, inset: 24).first ?? raw)
-                        .allowsHitTesting(false)
-                }
-                if isInteractive { handle(width) }
+                    .frame(width: 2)
+                    .offset(x: width * share - 1)
+                    .allowsHitTesting(false)
+                marks(CGSize(width: width, height: height))
+                handle(width)
             }
             .frame(width: width, height: height)
             .clipped()
-            .overlay(alignment: .topLeading) { FotoSchild(text: T("room.before.label")).padding(12).opacity(share > 0.25 ? 1 : 0) }
-            .overlay(alignment: .topTrailing) { FotoSchild(text: afterLabel).padding(12).opacity(share < 0.75 ? 1 : 0) }
+            .overlay(alignment: .bottom) {
+                HStack(spacing: 12) {
+                    if showsBeforeLabel { FotoSchild(text: T("room.before.label")).opacity(share > 0.25 ? 1 : 0) }
+                    Spacer(minLength: 0)
+                    FotoSchild(text: afterLabel).opacity(share < 0.75 ? 1 : 0)
+                }
+                .padding(.horizontal, Grundriss.gutter)
+                .padding(.bottom, 14)
+            }
         }
         .frame(height: height)
+    }
+
+    private func fill(_ image: UIImage, _ width: CGFloat) -> some View {
+        Image(uiImage: image).resizable().scaledToFill().frame(width: width, height: height).clipped()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    private func handle(_ width: CGFloat) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: "chevron.left")
+            Image(systemName: "chevron.right")
+        }
+        .font(.system(size: 12, weight: .bold))
+        .foregroundStyle(Color(hex: Grundriss.inkHex))
+        .frame(width: 44, height: 44)
+        .background(Circle().fill(Color.white).shadow(color: .black.opacity(0.16), radius: 6, y: 1))
+        .padding(10)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("vorhang.a11y"))
         .accessibilityValue("\(Int((share * 100).rounded())) %")
         .accessibilityAdjustableAction { direction in
-            guard isInteractive else { return }
             switch direction {
             case .increment: share = min(share + 0.1, 0.96)
             case .decrement: share = max(share - 0.1, 0.04)
             @unknown default: break
             }
         }
+        .offset(x: width * share - 32, y: height * (handleAt - 0.5))
+        // Nur der Griff fängt das Ziehen, damit die Seite sonst normal rollt.
+        .highPriorityGesture(
+            DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                .onChanged { value in
+                    let start = dragStart ?? share
+                    dragStart = start
+                    share = min(max(start + value.translation.width / width, 0.04), 0.96)
+                }
+                .onEnded { _ in dragStart = nil }
+        )
     }
+}
 
-    private func fill(_ image: UIImage, _ width: CGFloat) -> some View {
-        Image(uiImage: image).resizable().scaledToFill().frame(width: width, height: height).clipped()
-    }
-
-    private func handle(_ width: CGFloat) -> some View {
-        Image(systemName: "arrow.left.and.right")
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(Color(hex: Grundriss.inkHex))
-            .frame(width: 44, height: 44)
-            .background(Circle().fill(Color.white))
-            .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
-            .padding(10)
-            .contentShape(Rectangle())
-            .offset(x: width * share - 32, y: height * 0.22)
-            // Nur der Griff fängt das Ziehen, damit die Seite sonst normal rollt.
-            .highPriorityGesture(
-                DragGesture(minimumDistance: 1, coordinateSpace: .global)
-                    .onChanged { value in
-                        let start = dragStart ?? share
-                        dragStart = start
-                        share = min(max(start + value.translation.width / width, 0.04), 0.96)
-                    }
-                    .onEnded { _ in dragStart = nil }
-            )
+extension Vorhang where Marks == EmptyView {
+    init(before: UIImage, after: UIImage, height: CGFloat, share: Double, isUnderClock: Bool = false) {
+        self.init(before: before, after: after, height: height, share: share, isUnderClock: isUnderClock) { _ in EmptyView() }
     }
 }
 

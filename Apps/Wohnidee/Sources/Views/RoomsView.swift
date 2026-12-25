@@ -15,29 +15,29 @@ struct RoomsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                    AdaptiveRow(alignment: .center) {
-                        GrundrissTitle(title: T("tab.rooms"))
-                        Spacer(minLength: 0)
-                        if !rooms.isEmpty { newMenu }
-                    }
+                    GrundrissTitle(title: T("tab.rooms"))
                     if rooms.isEmpty {
                         LeererSucher().clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
                         Text(T("rooms.empty.d")).font(Grundriss.body).fixedSize(horizontal: false, vertical: true)
-                        VStack(spacing: 8) {
-                            Button(T("ideas.new"), action: onNew).buttonStyle(.grundriss)
-                            Button(T("manual.open"), action: onManual).buttonStyle(.grundrissLink)
-                                .accessibilityIdentifier("rooms.manual")
-                        }
                     } else {
                         ForEach(rooms.sorted { $0.lastWorkedAt > $1.lastWorkedAt }, id: \.id) { room in
                             Button { openRoom = room } label: { RoomCard(room: room) }
                                 .buttonStyle(.plain)
                         }
                     }
+                    Button(T("manual.open"), action: onManual)
+                        .buttonStyle(.grundrissLink)
+                        .accessibilityIdentifier("rooms.manual")
                 }
                 .padding(.horizontal, Grundriss.gutter)
                 .padding(.top, 4)
-                .padding(.bottom, PremiumMetrics.section)
+                .rollEnde()
+                .padding(.bottom, 12)
+            }
+            .festerFuss {
+                Button(action: onNew) { Label(T("ideas.new"), systemImage: "camera") }
+                    .buttonStyle(.grundriss)
+                    .accessibilityIdentifier("rooms.new")
             }
             .toolbar(.hidden, for: .navigationBar)
             .statusBarShield()
@@ -47,25 +47,13 @@ struct RoomsView: View {
             .grundrissScreen()
         }
     }
-
-    private var newMenu: some View {
-        Menu {
-            Button(T("ideas.new"), action: onNew)
-            Button(T("manual.open"), action: onManual).accessibilityIdentifier("rooms.manual")
-        } label: {
-            Label(T("rooms.new"), systemImage: "plus")
-                .font(Grundriss.strong)
-                .foregroundStyle(Grundriss.accent)
-                .frame(minHeight: PremiumMetrics.tapTarget)
-                .contentShape(Rectangle())
-        }
-        .accessibilityIdentifier("rooms.new")
-    }
 }
 
-/// Ein Raum in der Liste: das eigene Foto mit den Schritten darin, darunter Name, Stand und Strecke.
+/// Ein Raum in der Liste: das eigene Foto mit der Strecke daran, darunter Name, Stand und was bezahlt ist.
 struct RoomCard: View {
     let room: SavedRoom
+
+    private var stand: BudgetStand { room.budgetStand }
 
     private var state: String {
         if room.isFinished { return T("ideas.state.finished") }
@@ -74,16 +62,22 @@ struct RoomCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            RoomHero(room: room, selected: room.nextIndex, minRatio: RaumFoto.flat)
-                .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
-                .accessibilityHidden(true)
-            AdaptiveRow {
-                Text(room.name).font(Grundriss.heading).foregroundStyle(Grundriss.ink)
-                Spacer(minLength: 0)
-                Text(state).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+            VStack(spacing: 0) {
+                RoomHero(room: room, marks: .none, height: 190, showsTag: room.isExample)
+                Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done, selected: room.nextIndex, isSlim: true)
             }
-            Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done, selected: room.nextIndex, isSlim: true)
-                .accessibilityHidden(true)
+            .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                AdaptiveRow {
+                    Text(room.name).font(Grundriss.heading).foregroundStyle(Grundriss.ink)
+                    Spacer(minLength: 0)
+                    Text(state).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                }
+                if room.stepCount > 0, stand.budget > 0 || stand.paid > 0 {
+                    Text(stand.paidLine).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                }
+            }
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
@@ -108,6 +102,8 @@ struct RoomDetailView: View {
     @State private var paints = false
     @State private var plans = false
     @State private var editing: StepTarget?
+    @State private var viewing: StepTarget?
+    @State private var paying: StepTarget?
     @State private var shared: SharedImage?
     @State private var showsDone = false
     @State private var newPhoto = false
@@ -125,11 +121,6 @@ struct RoomDetailView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     picture
                     tools.padding(.horizontal, Grundriss.gutter)
-                    if !room.isFinished {
-                        Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done, selected: room.nextIndex,
-                                      onSelect: { editing = StepTarget(room: room, index: $0) })
-                            .padding(.horizontal, Grundriss.gutter)
-                    }
                     steps.padding(.horizontal, Grundriss.gutter)
                 }
                 if let proposal = room.proposal {
@@ -183,6 +174,10 @@ struct RoomDetailView: View {
             }
         }
         .sheet(item: $editing) { target in StepEditor(target: target, onDone: saveChanges) }
+        .sheet(item: $viewing) { target in SchrittBlatt(target: target, onChange: saveChanges) }
+        .sheet(item: $paying) { target in
+            BezahltBlatt(target: target) { if let index = target.index { toggle(index) } }
+        }
         .sheet(item: $shared) { ShareSheet(items: [$0.image]) }
         .sheet(isPresented: $newPhoto) {
             StandFotoSheet(room: room) { data in
@@ -214,9 +209,23 @@ struct RoomDetailView: View {
 
     @ViewBuilder private var picture: some View {
         if room.isFinished {
-            Geschafft(room: room)
+            VStack(alignment: .leading, spacing: 16) {
+                GeschafftBild(room: room, height: 360)
+                GeschafftText(room: room).padding(.horizontal, Grundriss.gutter)
+                VorherNachherTeilen(room: room).padding(.horizontal, Grundriss.gutter)
+            }
         } else {
-            RoomHero(room: room, selected: room.nextIndex, minRatio: RaumFoto.flat) { editing = StepTarget(room: room, index: $0) }
+            VStack(alignment: .leading, spacing: 10) {
+                VStack(spacing: 0) {
+                    RoomHero(room: room, selected: room.nextIndex) { viewing = StepTarget(room: room, index: $0) }
+                    Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done, selected: room.nextIndex) {
+                        viewing = StepTarget(room: room, index: $0)
+                    }
+                }
+                if room.stepCount > 0 {
+                    BudgetZeile(stand: room.budgetStand, showsPlanned: true).padding(.horizontal, Grundriss.gutter)
+                }
+            }
         }
         if room.photo == nil {
             VStack(alignment: .leading, spacing: 10) {
@@ -278,7 +287,12 @@ struct RoomDetailView: View {
                 Text(T("step.none")).font(Grundriss.body).foregroundStyle(Grundriss.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if !open.isEmpty { Abschnitt(stepsLeftText(open.count)) }
+            if !open.isEmpty {
+                // „2 von 5 erledigt“
+                Text(T("plan.progress", finished.count, changes.count)).font(Grundriss.heading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            }
             ForEach(open, id: \.self) { row($0, changes[$0], isDone: false, isFirst: $0 == open.first) }
             if !finished.isEmpty {
                 ErledigtZeile(count: finished.count, isOpen: $showsDone)
@@ -293,8 +307,8 @@ struct RoomDetailView: View {
     /// Der nächste Schritt steht mit Beschreibung da, die übrigen knapp mit Preis und Dauer.
     private func row(_ index: Int, _ change: InteriorProposal.Change, isDone: Bool, isFirst: Bool = false) -> some View {
         VStack(spacing: 0) {
-            StepRow(change: change, number: index + 1, image: room.stageImage, isDone: isDone, showsDetail: isFirst, showsMinutes: !isDone,
-                    onToggle: { toggle(index) }, onEdit: { editing = StepTarget(room: room, index: index) })
+            StepRow(change: change, number: index + 1, isDone: isDone, isNow: isFirst, showsDetail: isFirst, showsMinutes: !isDone,
+                    onToggle: { check(index) }, onOpen: { viewing = StepTarget(room: room, index: index) })
             Hairline()
         }
     }
@@ -358,6 +372,11 @@ struct RoomDetailView: View {
         guard let before = room.photoImage, let after = room.afterImage ?? room.previewImage else { return }
         shared = SharedImage(image: BeforeAfterImage.make(
             before: before, after: after, afterLabel: room.afterPhoto == nil ? T("paint.tag") : T("room.after.label")))
+    }
+
+    /// Kostet der Schritt etwas und fehlt der Preis, fragt die App erst danach.
+    private func check(_ index: Int) {
+        if !room.done.contains(index), room.asksForPrice(index) { paying = StepTarget(room: room, index: index) } else { toggle(index) }
     }
 
     private func toggle(_ index: Int) {
@@ -424,7 +443,7 @@ private struct PlanZeichen: View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Grundriss.bg)
             RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Grundriss.ink, lineWidth: 1.6)
-            RoundedRectangle(cornerRadius: 2).fill(Grundriss.accentFill).frame(width: 14, height: 7).offset(x: 9, y: 5)
+            RoundedRectangle(cornerRadius: 2).fill(Grundriss.ink).frame(width: 14, height: 7).offset(x: 9, y: 5)
             RoundedRectangle(cornerRadius: 1.5).fill(Grundriss.outline).frame(width: 6, height: 5).offset(x: 13, y: 15)
             RoundedRectangle(cornerRadius: 1.5).fill(Grundriss.outline).frame(width: 5, height: 9).offset(x: 23, y: 18)
         }

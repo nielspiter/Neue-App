@@ -14,6 +14,8 @@ struct StepTarget: Identifiable {
 struct StepEditor: View {
     let target: StepTarget
     let onDone: () -> Void
+    /// Zusätzlich nach dem Löschen, damit eine Seite darunter schließen kann.
+    let onDelete: () -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var title: String
     @State private var detail: String
@@ -28,9 +30,10 @@ struct StepEditor: View {
     @State private var confirmsDelete = false
     private let original: InteriorProposal.Change?
 
-    init(target: StepTarget, onDone: @escaping () -> Void) {
+    init(target: StepTarget, onDone: @escaping () -> Void, onDelete: @escaping () -> Void = {}) {
         self.target = target
         self.onDone = onDone
+        self.onDelete = onDelete
         let changes = target.room.proposal?.changes ?? []
         let change = target.index.flatMap { changes.indices.contains($0) ? changes[$0] : nil }
         original = change
@@ -77,6 +80,7 @@ struct StepEditor: View {
         .confirmationDialog(T("step.delete.q", original?.title ?? ""), isPresented: $confirmsDelete, titleVisibility: .visible) {
             Button(T("step.delete"), role: .destructive) {
                 if let index = target.index { target.room.removeStep(at: index) }
+                onDelete()
                 onDone()
                 dismiss()
             }
@@ -140,7 +144,7 @@ struct StepEditor: View {
     private func toggle(_ title: String, _ value: Binding<Bool>) -> some View {
         Toggle(title, isOn: value)
             .font(Grundriss.body)
-            .tint(Grundriss.accentFill)
+            .tint(Grundriss.control)
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .frame(minHeight: 54)
@@ -199,9 +203,11 @@ struct SpotPicker: View {
                         .contentShape(Rectangle())
                         .onTapGesture { point in spot = SpotMap.spot(at: point, image: image.size, frame: geo.size) }
                     if let spot {
-                        SchrittMarke(number: number, isSelected: true)
-                            .position(SpotMap.position(spot, image: image.size, frame: geo.size))
+                        let change = InteriorProposal.Change(title: "", kind: "", detail: "", diy: true, priceMin: 0, priceMax: 0, minutes: 0, spot: spot)
+                        FotoMarken(changes: Array(repeating: change, count: number), selected: number - 1, showsOnlySelected: true,
+                                   image: image.size, frame: geo.size)
                             .allowsHitTesting(false)
+                            .accessibilityHidden(true)
                     }
                 }
             }
@@ -306,7 +312,6 @@ struct ManualRoomSheet: View {
                         }
                         PhotoButtons { photo = $0 }
                     }
-                    Rollfuss { createButton }.padding(.horizontal, -Grundriss.gutter)
                 }
                 .padding(.horizontal, Grundriss.gutter)
                 .rollEnde()
@@ -329,7 +334,7 @@ struct ManualRoomSheet: View {
         return AdaptiveRow(alignment: .center) {
             Text(title).font(Grundriss.body)
             Spacer(minLength: 0)
-            Picker(title, selection: selection) { choices }.labelsHidden().tint(Grundriss.accent)
+            Picker(title, selection: selection) { choices }.labelsHidden().tint(Grundriss.ink)
         }
         .frame(minHeight: 52)
     }

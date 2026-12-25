@@ -1,33 +1,46 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Nummern und Namen wie im Entwurf.
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). 01 bis 12 heißen wie im Entwurf.
 # -seedDemo YES (zwei Beispielräume), -seedDone YES (fertiger Raum), -seedEmpty YES (kein Raum): alle drei löschen vorher, was da ist.
+# -shotPick YES öffnet die Auswahl vor der Kamera, -shotStart ansehen|bezahlt ein Blatt der Startseite.
 light
 # Leere Zustände zuerst
-19-begruessung -shotStage 0
-11-leer -shotStage 2 -seedEmpty YES
-02-vorhaben -shotStage 2 -seedEmpty YES -shotCamera denied
+01-einstieg -shotStage 0
+13-frage -shotStage 0 -shotIntro YES
+14-leer -shotStage 2 -seedEmpty YES
+03-vorhaben -shotStage 2 -seedEmpty YES -shotPick YES
 # Hauptzustand
-01-start -shotStage 2 -seedDemo YES
-03-vorschlag -shotStage 2 -seedEmpty YES -shotScan YES
-04-raum -shotStage 2 -seedDemo YES -shotOpen raum
-05-farbe-testen -shotStage 2 -seedDemo YES -shotOpen farbe
-06-moebel-stellen -shotStage 2 -seedDemo YES -shotOpen stellprobe
-07-fahrplan -shotStage 2 -seedDemo YES -startTab plan
-08-einkauf -shotStage 2 -seedDemo YES -startTab plan -shotPlan einkauf
-09-raeume -shotStage 2 -seedDemo YES -startTab rooms
-10-geschafft -shotStage 2 -seedDone YES
-12-profil -shotStage 2 -seedDemo YES -startTab profile
-13-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-20-schritt -shotStage 2 -seedDemo YES -shotOpen schritt
+02-start -shotStage 2 -seedDemo YES
+04-vorschlag -shotStage 2 -seedEmpty YES -shotScan YES
+05-raeume -shotStage 2 -seedDemo YES -startTab rooms
+06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+08-farbe-testen -shotStage 2 -seedDemo YES -shotOpen farbe
+09-geschafft -shotStage 2 -seedDone YES
+11-schritt-ansehen -shotStage 2 -seedDemo YES -shotStart ansehen
+12-bezahlt -shotStage 2 -seedDemo YES -shotStart bezahlt
+15-raum -shotStage 2 -seedDemo YES -shotOpen raum
+16-schritt-bearbeiten -shotStage 2 -seedDemo YES -shotOpen schritt
+17-moebel-stellen -shotStage 2 -seedDemo YES -shotOpen stellprobe
+18-fahrplan -shotStage 2 -seedDemo YES -startTab plan
+19-einkauf -shotStage 2 -seedDemo YES -startTab plan -shotPlan einkauf
+20-profil -shotStage 2 -seedDemo YES -startTab profile
 # Engste Seiten in langen Sprachen
 21-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -wohnidee.language fr
-22-pl-start -shotStage 2 -seedDemo YES -wohnidee.language pl
+22-fr-farbe-testen -shotStage 2 -seedDemo YES -shotOpen farbe -wohnidee.language fr
+23-pl-start -shotStage 2 -seedDemo YES -wohnidee.language pl
+24-pl-vorschlag -shotStage 2 -seedEmpty YES -shotScan YES -wohnidee.language pl
 # Größte Schrift
-16-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-17-fahrplan-groesste-schrift -shotStage 2 -seedDemo YES -startTab plan -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-18-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-23-vorschlag-groesste-schrift -shotStage 2 -seedEmpty YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+25-einstieg-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+26-vorhaben-groesste-schrift -shotStage 2 -seedEmpty YES -shotPick YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+27-vorschlag-groesste-schrift -shotStage 2 -seedEmpty YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+28-farbe-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen farbe -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+29-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-fahrplan-groesste-schrift -shotStage 2 -seedDemo YES -startTab plan -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+31-ansehen-groesste-schrift -shotStage 2 -seedDemo YES -shotStart ansehen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+32-bezahlt-groesste-schrift -shotStage 2 -seedDemo YES -shotStart bezahlt -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-14-start-dunkel -shotStage 2 -seedDemo YES
-15-fahrplan-dunkel -shotStage 2 -seedDemo YES -startTab plan
-24-vorschlag-dunkel -shotStage 2 -seedEmpty YES -shotScan YES
+10-start-dunkel -shotStage 2 -seedDemo YES
+33-vorschlag-dunkel -shotStage 2 -seedEmpty YES -shotScan YES
+34-raum-dunkel -shotStage 2 -seedDemo YES -shotOpen raum
+35-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+36-farbe-dunkel -shotStage 2 -seedDemo YES -shotOpen farbe
 light

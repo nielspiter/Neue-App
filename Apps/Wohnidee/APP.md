@@ -12,19 +12,21 @@ Grundriss bleiben, wie sie sind. Leitbild: Home AI (HUBX), Abgleich AI Decor (`L
 | Proxy-ID | `interior` (`proxy/src/recipes/interior.ts`, neu) |
 | Abos | `wohnidee.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `wohnidee.premium.monthly` (5,99 €); kein Wochenabo (Messlatte A4) |
 | Gratis | 3 Vorschläge; Farbe testen, Möbel stellen, eigene Räume und Schritte, Einkaufsliste, Ausgaben, Teilen ohne Abo |
-| Aufbau | klassische Leiste mit vier gleich breiten Feldern ohne Kamera-Knopf (`.classic`), Fragebogen mit Balken, Zeilen, linksbündig, kurze Begrüßung mit Beispielzimmer → sofort erstes Foto, eigene Bezahlseite (`EtapioPaywall`: dasselbe Zimmer in drei Stilen), Analyse ruhig, ohne Kamerarahmen, eigenes Profil mit Feldern für die Gratisvorschläge zuerst |
-| Farben | Weiß und kühles Grau, eine Akzentfarbe Ultramarin `#2B3BE8`; Schrift Schibsted Grotesk (OFL, `Resources/Fonts`) |
+| Aufbau | klassische Leiste mit vier gleich breiten Feldern ohne Kamera-Knopf (`.classic`), Begrüßung in der App (`EinstiegView`: ein Zimmer in drei Etappen) → eine Frage (Zeilen, linksbündig) → sofort erstes Foto, eigene Bezahlseite (`EtapioPaywall`: Schlafzimmer mit drei Schritten und Preisen), Analyse ruhig, ohne Kamerarahmen, eigenes Profil mit Feldern für die Gratisvorschläge zuerst |
+| Farben | Weiß und kühles Grau. Ultramarin `#2B3BE8` = erledigt (und der Knopf, der erledigt), Schwarz = jetzt dran, gewählt, Hauptknöpfe, Grau mit Zahl = kommt noch, ganz hell = bleibt übrig; Schrift Schibsted Grotesk (OFL, `Resources/Fonts`) |
 | Bereiche | Start (ein Raum groß, ein Schritt, ein Knopf) · Räume · Fahrplan (Schritte und Einkauf) · Profil |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Profil → Sprache (Wie das iPhone + 8) |
 
 ## Eigener Nutzen (Apple 4.2 und 4.3)
-- **Die Schritte im eigenen Foto** (Markenzeichen): Nummern liegen dort im Raumfoto, wo etwas geschieht. Die KI schätzt die Stelle (`spot` im Proxy-Rezept), der Nutzer kann sie verschieben oder selbst setzen. Listen zeigen den Ausschnitt aus dem eigenen Foto.
-- **Budgetstrecke**: Die volle Breite ist das Budget. Ein Feld je Schritt, breit nach Kosten, blau mit Haken wenn erledigt; der graue Rest bleibt übrig. Darunter bezahlt, geplant, übrig.
+- **Die Schritte im eigenen Foto** (Markenzeichen): Nummern liegen dort im Raumfoto, wo etwas geschieht. Die KI schätzt die Stelle (`spot` im Proxy-Rezept), der Nutzer kann sie verschieben oder selbst setzen.
+- **Budgetstrecke**: Die volle Breite ist das Budget. Ein Feld je Schritt, breit nach Kosten, blau mit Haken wenn erledigt; ohne bezahlten Preis zählt der obere geschätzte. So ist das helle Ende genau das, was laut Zeile darunter mindestens übrig bleibt.
+- **Maße und Suche je Schritt** (`SchrittBlatt`): worauf es ankommt, Suchwörter zum Kopieren (die App öffnet keinen Shop), eigene Maße und Notizen.
+- **Bezahlter Preis beim Abhaken** (`BezahltBlatt`): fragt einmal bei Schritten, die etwas kosten; das Feld darf leer bleiben.
 - **Neues Foto vom Stand**: ersetzt während der Arbeit das erste Foto; ohne es heißt das alte Foto „Vor dem Start“.
 - **Geschafft**: fertiger Raum groß als Vorhang aus echtem Vorher und Nachher. Eine berechnete Farbprobe heißt überall „Farbprobe“, nie „Nachher“.
-- **Farbe testen**: Wand im eigenen Foto antippen, neue Farbe sehen, Licht und Schatten bleiben; Farbbedarf in Litern; Farbton und Liter gehen als Notiz in den Schritt und auf die Einkaufsliste. Läuft ohne Netz und ohne KI (`WallPaint.swift`). Auch weiße Wände werden an Decke und Wandecken begrenzt (geprüft an den Beispielbildern; je nach Licht nicht immer mit einem Tipp); nachbessern mit weiteren Tipps, „Ausnehmen“ und dem Regler „Farbfläche“.
+- **Farbe testen**: Wand im eigenen Foto antippen, neue Farbe sehen, Licht und Schatten bleiben; Farbbedarf in Litern; Farbton und Liter gehen als Notiz in den Schritt und auf die Einkaufsliste. Läuft ohne Netz und ohne KI (`WallPaint.swift`). Auch weiße Wände werden an Decke und Wandecken begrenzt (geprüft an den Beispielbildern; je nach Licht nicht immer mit einem Tipp); nachbessern mit weiteren Tipps, „Ausnehmen“ und dem Regler „Fläche im Foto“, der den gefärbten Anteil in Prozent zeigt. Dunklere oder sattere Gegenstände am Rand der Wand werden zurückgenommen.
 - **Möbel stellen**: Raum von oben im Maßstab, Abstände in cm, Überschneidungen und blockierte Tür in Rot (`RoomPlan.swift`).
-- **Vorschlag mit Farbprobe**: Ist die Wand farbig und die Farbe im Vorschlag eindeutig, zeigt der Vorschlag sofort Vorher und neue Wandfarbe im eigenen Foto (Schild „Farbprobe, nur die Wand“); bei weißen Wänden tippt der Nutzer selbst.
+- **Vorschlag mit Farbprobe**: Ist die Wand farbig und die Farbe im Vorschlag eindeutig, zeigt der Vorschlag sofort Vorher und neue Wandfarbe im eigenen Foto (das Schild sagt, dass nur die Wand gefärbt ist). Titel „5 Schritte zu …“, weil das Bild den Stil nicht zeigt; bei weißen Wänden tippt der Nutzer selbst.
 - **Einkauf und Ausgaben**: aus den Schritten aller Räume, geordnet nach Art der Anschaffung mit Maß oder Menge, mit echtem Preis gegen das Budget.
 - Vorschlag nur für diesen Raum: nennt, was bleibt; Raumart, Wunsch und Korrektur möglich; anderer Stil mit demselben Foto.
 - Räume auch ohne Vorschlag anlegen. Nachher-Foto mit durchscheinendem altem Foto.

@@ -3,98 +3,128 @@ import UIKit
 import SwiftData
 import PhotoCore
 
-/// Marke eines Schritts: weiße Scheibe mit Nummer, erledigt blau mit Haken, der gewählte Schritt größer mit blauem Rand.
-/// Dieselbe Marke steht im Foto und am Ausschnitt in den Listen.
-struct SchrittMarke: View {
+/// Nummer eines Schritts in Listen: grau „kommt noch“, schwarz „jetzt dran“ oder gewählt, blau mit Haken „erledigt“.
+/// Dieselbe Nummer steht im Foto und in der Strecke.
+struct NummerKreis: View {
     let number: Int
     var isDone = false
-    var isSelected = false
-    var size: CGFloat = 30
+    var isNow = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let side = isSelected ? size * 1.27 : size
+        let side: CGFloat = typeSize.isAccessibilitySize ? 44 : 26
         ZStack {
-            Circle().fill(isDone ? Color(hex: Grundriss.accentHex) : Color.white)
+            Circle().fill(isDone ? Grundriss.done : (isNow ? Grundriss.ink : Grundriss.later))
             if isDone {
-                Image(systemName: "checkmark").font(.system(size: side * 0.42, weight: .bold)).foregroundStyle(Grundriss.onAccent)
+                Image(systemName: "checkmark").font(.system(size: side * 0.46, weight: .bold)).foregroundStyle(Grundriss.onDone)
             } else {
-                Text("\(number)").font(.custom(Grundriss.strongFont, fixedSize: side * 0.5)).foregroundStyle(Color(hex: Grundriss.inkHex))
+                Text("\(number)").font(.custom(Grundriss.strongFont, fixedSize: side * 0.54))
+                    .foregroundStyle(isNow ? Grundriss.onInk : Grundriss.ink)
             }
         }
         .frame(width: side, height: side)
-        .overlay(Circle().strokeBorder(isDone ? Color.white : Color(hex: Grundriss.accentHex), lineWidth: isSelected ? 3.5 : (isDone ? 1.5 : 0)))
-        .shadow(color: .black.opacity(0.28), radius: 3, y: 1)
     }
 }
 
-/// Der Held der App: das eigene Zimmer, darin an der richtigen Stelle die Schritte.
-struct RaumFoto: View {
-    let image: UIImage
-    var changes: [InteriorProposal.Change] = []
+/// Scheibe eines Schritts auf dem Foto.
+struct SchrittMarke: View {
+    let number: Int
+    var isDone = false
+    var isNow = false
+    var size: CGFloat = 28
+
+    var body: some View {
+        ZStack {
+            Circle().fill(SchrittMarke.fill(isDone: isDone, isNow: isNow))
+            if isDone {
+                Image(systemName: "checkmark").font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(Grundriss.onDone)
+            } else {
+                Text("\(number)").font(.custom(Grundriss.strongFont, fixedSize: size * 0.5))
+                    .foregroundStyle(isNow ? Grundriss.onInk : Color(hex: Grundriss.inkHex))
+            }
+        }
+        .frame(width: size, height: size)
+        .shadow(color: .black.opacity(0.22), radius: 4, y: 1)
+    }
+
+    static func fill(isDone: Bool, isNow: Bool) -> Color { isDone ? Grundriss.done : (isNow ? Grundriss.ink : Color.white) }
+}
+
+/// Schritte auf einem Foto: ein Punkt genau an der Stelle, ein Strich und die Scheibe mit der Nummer daneben.
+struct FotoMarken: View {
+    let changes: [InteriorProposal.Change]
     var done: Set<Int> = []
     var selected: Int?
-    /// Was das Bild zeigt, wenn es nicht einfach das eigene Foto ist, z. B. „Farbprobe“ oder „Beispiel“.
-    var tag: String?
-    /// Kleinstes Verhältnis Breite zu Höhe: hohe Fotos werden darauf beschnitten.
-    var minRatio: CGFloat = 0.92
+    /// Nur der gewählte Schritt, dafür groß.
+    var showsOnlySelected = false
+    let image: CGSize
+    let frame: CGSize
+    var anchor = SpotMap.center
+    /// Hier liegen Uhr oder Knöpfe.
+    var blocked: [CGRect] = []
     var onSelect: ((Int) -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var ratio: CGFloat {
-        let own = image.size.width / max(image.size.height, 1)
-        // Bei sehr großer Schrift flacher, damit der Text darunter noch auf den ersten Bildschirm passt.
-        return min(max(own, typeSize.isAccessibilitySize ? max(minRatio, RaumFoto.flat) : minRatio), 2.2)
+    private var size: CGFloat {
+        if showsOnlySelected { return typeSize.isAccessibilitySize ? 56 : 46 }
+        return typeSize.isAccessibilitySize ? 36 : 28
     }
-    /// Flacher Ausschnitt für Karten: gerade so hoch, dass Deckenlampe und Teppich im Bild bleiben.
-    static let flat: CGFloat = 1.6
-    /// Flache Ausschnitte verlieren unten mehr als oben: Sonst wäre die Deckenlampe angeschnitten.
-    private var anchor: CGFloat { ratio > 1.4 ? 0.2 : 0.5 }
-    private var visible: [Int] { changes.indices.filter { changes[$0].spot?.isVisible ?? false } }
-    private var pin: CGFloat { typeSize.isAccessibilitySize ? 36 : 30 }
+    private var reach: CGFloat { size / 2 + (showsOnlySelected ? 34 : 18) }
+
+    private struct Place {
+        let index: Int
+        let point: CGPoint
+        let disc: CGPoint
+    }
+
+    private var places: [Place] {
+        let shown = changes.indices.filter { index in
+            (changes[index].spot?.isVisible ?? false) && (!showsOnlySelected || index == selected)
+        }
+        let points = shown.map { SpotMap.position(changes[$0].spot ?? PhotoSpot(x: 50, y: 50), image: image, frame: frame, anchor: anchor) }
+        let wanted = points.map { SpotMap.disc(for: $0, reach: reach, radius: size / 2, frame: frame, blocked: blocked) }
+        let discs = SpotMap.spread(wanted, distance: size * 1.2, frame: frame, inset: size * 0.6)
+        return shown.indices.map { Place(index: shown[$0], point: points[$0], disc: discs[$0]) }
+    }
 
     var body: some View {
-        Color.clear
-            .aspectRatio(ratio, contentMode: .fit)
-            .frame(maxWidth: .infinity)
-            .overlay {
-                GeometryReader { geo in
-                    Image(uiImage: image).resizable()
-                        .frame(width: filled(geo.size).width, height: filled(geo.size).height)
-                        .position(x: geo.size.width / 2, y: geo.size.height * 0.5 + (filled(geo.size).height - geo.size.height) * (0.5 - anchor))
-                        .allowsHitTesting(false)
-                        .accessibilityLabel([T("result.photo"), tag ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
-                    marks(in: geo.size)
-                }
+        let places = self.places
+        ZStack {
+            ForEach(places, id: \.index) { place in
+                if CGRect(origin: .zero, size: frame).contains(place.point) { line(place) }
             }
-            .overlay(alignment: .bottomLeading) {
-                if let tag { FotoSchild(text: tag).padding(12) }
-            }
-            .clipped()
-    }
-
-    /// Größe des ganzen Bildes, wenn es den Rahmen füllt.
-    private func filled(_ frame: CGSize) -> CGSize {
-        let scale = max(frame.width / max(image.size.width, 1), frame.height / max(image.size.height, 1))
-        return CGSize(width: image.size.width * scale, height: image.size.height * scale)
-    }
-
-    private func marks(in frame: CGSize) -> some View {
-        let shown = visible
-        let raw = shown.map { SpotMap.position(changes[$0].spot ?? PhotoSpot(x: 50, y: 50), image: image.size, frame: frame, anchor: anchor) }
-        let places = SpotMap.spread(raw, distance: pin * 1.25, frame: frame, inset: pin * 0.8)
-        return ZStack {
-            ForEach(Array(shown.enumerated()), id: \.element) { position, index in
-                mark(index).position(places[position])
+            ForEach(places, id: \.index) { place in
+                disc(place.index).position(place.disc)
             }
         }
         .frame(width: frame.width, height: frame.height)
     }
 
-    @ViewBuilder private func mark(_ index: Int) -> some View {
-        let face = SchrittMarke(number: index + 1, isDone: done.contains(index), isSelected: selected == index, size: pin)
+    private func line(_ place: Place) -> some View {
+        let isNow = selected == place.index
+        let color = SchrittMarke.fill(isDone: done.contains(place.index), isNow: isNow)
+        let dot: CGFloat = showsOnlySelected ? 12 : 8
+        return ZStack {
+            Path { path in
+                path.move(to: place.point)
+                path.addLine(to: place.disc)
+            }
+            .stroke(color, lineWidth: showsOnlySelected ? 3 : 2)
+            .shadow(color: .black.opacity(0.3), radius: 1.5)
+            Circle().fill(Color.white)
+                .overlay(Circle().strokeBorder(Color(hex: Grundriss.inkHex), lineWidth: showsOnlySelected ? 3 : 1))
+                .frame(width: dot, height: dot)
+                .position(place.point)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func disc(_ index: Int) -> some View {
+        let face = SchrittMarke(number: index + 1, isDone: done.contains(index), isNow: selected == index, size: size)
         if let onSelect {
             Button { onSelect(index) } label: {
-                face.frame(width: PremiumMetrics.tapTarget, height: PremiumMetrics.tapTarget).contentShape(Circle())
+                face.frame(width: max(size, PremiumMetrics.tapTarget), height: max(size, PremiumMetrics.tapTarget)).contentShape(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(index + 1), \(changes[index].title)")
@@ -105,28 +135,76 @@ struct RaumFoto: View {
     }
 }
 
+/// Der Held der App: das eigene Zimmer, darin an der richtigen Stelle die Schritte.
+struct RaumFoto: View {
+    enum Marks { case none, selected, all }
+
+    let image: UIImage
+    var changes: [InteriorProposal.Change] = []
+    var done: Set<Int> = []
+    var selected: Int?
+    var marks: Marks = .all
+    /// Was das Bild zeigt, wenn es nicht einfach das eigene Foto ist, z. B. „Farbprobe“ oder „Beispiel“.
+    var tag: String?
+    var height: CGFloat = 270
+    /// Das Foto reicht bis unter die Uhr: Schleier oben, und die Nummern weichen Uhr und Knöpfen aus.
+    var isUnderClock = false
+    var onSelect: ((Int) -> Void)?
+
+    var body: some View {
+        GeometryReader { geo in
+            let spot = marks == .selected ? selected.flatMap { changes.indices.contains($0) ? changes[$0].spot : nil } : nil
+            let anchor = SpotMap.anchor(showing: spot, image: image.size, frame: geo.size, inset: 44)
+            let area = SpotMap.fill(image.size, geo.size, anchor)
+            ZStack(alignment: .topLeading) {
+                Image(uiImage: image).resizable()
+                    .frame(width: area.width, height: area.height)
+                    .offset(x: area.minX, y: area.minY)
+                    .allowsHitTesting(false)
+                    .accessibilityLabel([T("result.photo"), tag ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
+                if marks != .none {
+                    FotoMarken(changes: changes, done: done, selected: selected, showsOnlySelected: marks == .selected,
+                               image: image.size, frame: geo.size, anchor: anchor,
+                               blocked: isUnderClock ? RaumFoto.controls(geo.size.width, isWide: marks == .selected) : [], onSelect: onSelect)
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+            .clipped()
+        }
+        .frame(height: height)
+        .overlay(alignment: .top) { if isUnderClock { UhrSchleier() } }
+        .overlay(alignment: .bottomLeading) {
+            if let tag { FotoSchild(text: tag).padding(.horizontal, Grundriss.gutter).padding(.bottom, 14) }
+        }
+    }
+
+    /// Uhrzeile und die beiden runden Knöpfe darunter; `isWide`: dort liegt der Name des Raums über die Breite.
+    static func controls(_ width: CGFloat, isWide: Bool = false) -> [CGRect] {
+        if isWide { return [CGRect(x: 0, y: 0, width: width, height: 112)] }
+        return [CGRect(x: 0, y: 0, width: width, height: 58), CGRect(x: 0, y: 58, width: 72, height: 54), CGRect(x: width - 72, y: 58, width: 72, height: 54)]
+    }
+}
+
 /// Kleines Schild auf einem Bild.
 struct FotoSchild: View {
     let text: String
-    /// 12 pt, wenn mehrere Schilder auf einem Bild liegen.
-    var isSmall = false
 
     var body: some View {
         Text(text)
-            .font(isSmall ? .custom(Grundriss.strongFont, size: 12, relativeTo: .caption) : Grundriss.smallStrong)
+            .font(Grundriss.smallStrong)
             .foregroundStyle(Color(hex: Grundriss.inkHex))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .padding(.horizontal, isSmall ? 8 : 10)
-            .padding(.vertical, isSmall ? 4 : 5)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
             .background(Capsule().fill(Color.white.opacity(0.94)))
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .allowsHitTesting(false)
     }
 }
 
-/// Die Strecke: ein Feld je Schritt, breit nach Kosten; die volle Breite ist das Budget, der graue Rest bleibt übrig.
-/// Dieselben Nummern wie im Foto. Darunter, was bezahlt, geplant und übrig ist.
+/// Die Strecke, randlos unter dem Foto: ein Feld je Schritt, breit nach Kosten; die volle Breite ist das Budget, das helle Ende
+/// bleibt übrig. Dieselben Nummern wie im Foto.
 struct Budgetstrecke: View {
     let changes: [InteriorProposal.Change]
     /// Budget in Euro, 0 = frei.
@@ -139,138 +217,113 @@ struct Budgetstrecke: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    private var height: CGFloat { isSlim ? (isLarge ? 20 : 12) : (isLarge ? 44 : 32) }
+    private var height: CGFloat { isSlim ? 18 : (isLarge ? 46 : 34) }
     private var stand: BudgetStand { BudgetStand(changes: changes, done: done, budget: budget) }
 
     var body: some View {
         if !changes.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                GeometryReader { geo in band(geo.size.width) }.frame(height: height)
-                if !isSlim { figures }
-            }
+            if onSelect == nil { strip } else { strip.accessibilityAdjustableAction { step($0) } }
+        }
+    }
+
+    private var strip: some View {
+        GeometryReader { geo in band(geo.size.width) }
+            .frame(height: height)
+            .padding(.top, 2)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("plan.progress", done.count, changes.count))
-            .accessibilityValue(stand.spoken)
+            .accessibilityValue(value)
+    }
+
+    /// Mit Auswahl nennt VoiceOver zuerst den gewählten Schritt.
+    private var value: String {
+        guard onSelect != nil, let selected, changes.indices.contains(selected) else { return stand.spoken }
+        return [T("start.step", selected + 1, changes.count), changes[selected].title, stand.spoken].joined(separator: ", ")
+    }
+
+    private func step(_ direction: AccessibilityAdjustmentDirection) {
+        guard let onSelect else { return }
+        let now = selected ?? 0
+        switch direction {
+        case .increment: onSelect(min(now + 1, changes.count - 1))
+        case .decrement: onSelect(max(now - 1, 0))
+        @unknown default: break
         }
     }
 
     private func band(_ total: CGFloat) -> some View {
-        let minimum: CGFloat = isSlim ? 14 : (isLarge ? 44 : 26)
+        let minimum: CGFloat = isSlim ? 14 : (isLarge ? 42 : 26)
         let layout = BandLayout(changes.map(BandLayout.value), budget: budget, total: total, minimum: minimum)
-        return HStack(spacing: 3) {
+        return HStack(spacing: 2) {
             ForEach(changes.indices, id: \.self) { index in
                 field(index).frame(width: layout.widths[index])
             }
-            if layout.rest > 0 {
-                RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Grundriss.free).frame(width: layout.rest)
-            }
+            if layout.rest > 0 { Rectangle().fill(Grundriss.card).frame(width: layout.rest) }
         }
         .overlay(alignment: .leading) {
             if let mark = layout.budgetMark {
-                Rectangle().fill(Grundriss.warn).frame(width: 2, height: height + 8).offset(x: mark - 1)
+                Rectangle().fill(Grundriss.warn).frame(width: 3).offset(x: min(max(mark - 1.5, 0), total - 3))
             }
         }
     }
-
-    private var radius: CGFloat { isSlim ? 4 : 7 }
 
     private func field(_ index: Int) -> some View {
         let isDone = done.contains(index)
-        let isSelected = selected == index
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        return shape.fill(isDone ? Grundriss.accentFill : Grundriss.tint)
-            .overlay(shape.strokeBorder(isSelected && !isDone ? Grundriss.accent : Color.clear, lineWidth: isSlim ? 1.5 : 2))
+        let isNow = selected == index
+        return Rectangle().fill(isDone ? Grundriss.done : (isNow ? Grundriss.ink : Grundriss.later))
+            .overlay {
+                // Ein erledigter Schritt, der gerade angesehen wird, bekommt einen Rahmen.
+                if isDone, isNow, !isSlim { Rectangle().inset(by: 3).stroke(Grundriss.onDone, lineWidth: 2) }
+            }
             .overlay {
                 if !isSlim {
                     if isDone {
-                        Image(systemName: "checkmark").font(.system(size: isLarge ? 18 : 13, weight: .bold)).foregroundStyle(Grundriss.onAccent)
+                        Image(systemName: "checkmark").font(.system(size: isLarge ? 18 : 13, weight: .bold)).foregroundStyle(Grundriss.onDone)
                     } else {
-                        Text("\(index + 1)").font(.custom(Grundriss.strongFont, fixedSize: isLarge ? 22 : 14)).foregroundStyle(Grundriss.accent)
+                        Text("\(index + 1)").font(.custom(Grundriss.strongFont, fixedSize: isLarge ? 22 : 15))
+                            .foregroundStyle(isNow ? Grundriss.onInk : Grundriss.ink)
                     }
                 }
             }
-            .contentShape(Rectangle().inset(by: isSlim ? 0 : -6))
+            .contentShape(Rectangle().inset(by: isSlim ? 0 : -5))
             .onTapGesture { onSelect?(index) }
             .allowsHitTesting(onSelect != nil)
     }
-
-    // MARK: Angaben
-
-    private struct Figure: Identifiable {
-        let id: Int
-        let amount: String
-        let word: String
-        var color: Color = Grundriss.ink
-    }
-
-    private var list: [Figure] {
-        let stand = stand
-        var result: [Figure] = []
-        if let paid = stand.paidText { result.append(Figure(id: 0, amount: paid, word: T("money.paid"), color: Grundriss.accent)) }
-        if let open = stand.openText { result.append(Figure(id: 1, amount: open, word: T("money.planned"))) }
-        if let left = stand.leftText { result.append(Figure(id: 2, amount: left, word: T("money.left"))) }
-        if let over = stand.overText { result.append(Figure(id: 3, amount: over, word: T("money.over"), color: Grundriss.warn)) }
-        return result
-    }
-
-    private var figures: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 12) {
-                ForEach(list) { item in
-                    if item.id >= 2 { Spacer(minLength: 0) }
-                    column(item)
-                }
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(list) { item in line(item) }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func column(_ item: Figure) -> some View {
-        let isRight = item.id >= 2
-        return VStack(alignment: isRight ? .trailing : .leading, spacing: 0) {
-            Text(item.amount).font(Grundriss.noteStrong).foregroundStyle(item.color)
-            Text(item.word).font(Grundriss.small).foregroundStyle(Grundriss.mute)
-        }
-        .fixedSize()
-        // „geplant“ beginnt immer an derselben Stelle.
-        .frame(minWidth: item.id == 0 ? 74 : nil, alignment: isRight ? .trailing : .leading)
-    }
-
-    private func line(_ item: Figure) -> some View {
-        (Text(item.amount).font(Grundriss.noteStrong).foregroundColor(item.color)
-            + Text(" " + item.word).font(Grundriss.note).foregroundColor(Grundriss.mute))
-            .fixedSize(horizontal: false, vertical: true)
-    }
 }
 
-/// Ausschnitt aus dem eigenen Foto: zeigt in Listen, wo im Zimmer der Schritt passiert.
-struct StellenBild: View {
-    let image: UIImage?
-    let spot: PhotoSpot?
-    let number: Int
-    var isDone = false
-    var side: CGFloat = 56
+/// Zeile unter der Strecke: links was bezahlt ist, rechts was sicher übrig bleibt. Bei sehr großer Schrift untereinander.
+struct BudgetZeile: View {
+    let stand: BudgetStand
+    /// Zusätzlich, was noch geplant ist.
+    var showsPlanned = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        if let image, let spot, spot.isVisible {
-            let area = SpotMap.crop(around: spot, image: image.size)
-            let scale = side / max(area.width, 1)
-            let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
-            Image(uiImage: image).resizable()
-                .frame(width: image.size.width * scale, height: image.size.height * scale)
-                .offset(x: -area.minX * scale, y: -area.minY * scale)
-                .frame(width: side, height: side, alignment: .topLeading)
-                .clipShape(shape)
-                .overlay(alignment: .bottomTrailing) { SchrittMarke(number: number, isDone: isDone, size: 20).padding(4) }
-                .accessibilityHidden(true)
-        } else {
-            SchrittMarke(number: number, isDone: isDone, size: 26)
-                .padding(4)
-                .accessibilityHidden(true)
+        let isLarge = typeSize.isAccessibilitySize
+        VStack(alignment: .leading, spacing: 2) {
+            if stand.budget > 0 || stand.paid > 0 || stand.restLine != nil {
+                ViewThatFits(in: .horizontal) {
+                    if !isLarge { HStack(alignment: .firstTextBaseline, spacing: 12) { paid.lineLimit(1); Spacer(minLength: 0); rest.lineLimit(1) } }
+                    VStack(alignment: .leading, spacing: 2) { paid; rest }
+                }
+            }
+            if showsPlanned, stand.budget > 0, let planned = stand.plannedLine {
+                Text(planned).foregroundStyle(Grundriss.mute)
+            }
         }
+        .font(isLarge ? Grundriss.small : Grundriss.note)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var paid: some View {
+        if stand.budget > 0 || stand.paid > 0 { Text(stand.paidLine).foregroundStyle(Grundriss.ink) }
+    }
+
+    @ViewBuilder private var rest: some View {
+        if let line = stand.restLine { Text(line).foregroundStyle(stand.isOver ? Grundriss.warn : Grundriss.mute) }
     }
 }
 
@@ -278,17 +331,21 @@ struct StellenBild: View {
 struct RoomHero: View {
     let room: SavedRoom
     var selected: Int?
-    var minRatio: CGFloat = 0.92
+    var marks: RaumFoto.Marks = .all
+    var height: CGFloat = 270
+    var isUnderClock = false
+    /// In der Liste steht der Stand in Worten darunter.
+    var showsTag = true
     var onSelect: ((Int) -> Void)?
 
     var body: some View {
         if let image = room.stageImage {
-            RaumFoto(image: image, changes: room.proposal?.changes ?? [], done: room.done, selected: selected,
-                     tag: tag, minRatio: minRatio, onSelect: onSelect)
+            RaumFoto(image: image, changes: room.proposal?.changes ?? [], done: room.done, selected: selected, marks: marks,
+                     tag: showsTag ? tag : nil, height: height, isUnderClock: isUnderClock, onSelect: onSelect)
         } else if let after = room.afterImage {
-            RaumFoto(image: after, tag: T("room.after.label"), minRatio: minRatio)
+            RaumFoto(image: after, marks: .none, tag: T("room.after.label"), height: height, isUnderClock: isUnderClock)
         } else {
-            LeererSucher()
+            LeererSucher(height: height, isUnderClock: isUnderClock)
         }
     }
 
@@ -303,19 +360,27 @@ struct RoomHero: View {
 
 /// Noch kein Foto: die vier Ecken eines Suchers, in der Mitte ein Satz.
 struct LeererSucher: View {
+    var height: CGFloat = 210
+    var isUnderClock = false
+
     var body: some View {
-        Color.clear
-            .aspectRatio(1.7, contentMode: .fit)
+        Grundriss.card
             .frame(maxWidth: .infinity)
-            .background(Grundriss.card)
-            .overlay { SucherEcken().stroke(Grundriss.mute, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)).padding(28) }
+            .frame(height: height)
+            .overlay {
+                SucherEcken().stroke(Grundriss.mute, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                    .padding(28)
+                    .padding(.top, isUnderClock ? 92 : 0)
+            }
             .overlay {
                 Text(T("room.nophoto"))
                     .font(Grundriss.strong)
                     .foregroundStyle(Grundriss.mute)
                     .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.6)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     .padding(44)
+                    .padding(.top, isUnderClock ? 92 : 0)
             }
             .accessibilityElement(children: .combine)
     }
@@ -338,27 +403,78 @@ private struct SucherEcken: Shape {
     }
 }
 
-/// Beispielzimmer mit allen Schritten und Kosten (Begrüßung und erster Start), immer als Beispiel beschriftet.
-struct BeispielZimmer: View {
-    /// Im Einstieg steht das Bild als Karte, auf der leeren Startseite randlos.
-    var isCard = true
-    static let budget = 800
+/// Der schönste Moment: Raum fertig, das eigene Vorher und Nachher.
+struct GeschafftBild: View {
+    let room: SavedRoom
+    var height: CGFloat = 360
+    var isUnderClock = false
 
     var body: some View {
-        if let image = UIImage(named: "DemoBefore") {
-            let changes = DemoProposal.proposal?.changes ?? []
-            VStack(spacing: 16) {
-                RaumFoto(image: image, changes: changes, tag: T("ideas.example.label"), minRatio: isCard ? 0.92 : 1.4)
-                    .clipShape(RoundedRectangle(cornerRadius: isCard ? Grundriss.radius : 0, style: .continuous))
-                Budgetstrecke(changes: changes, budget: Self.budget)
-                    .padding(.horizontal, isCard ? 0 : Grundriss.gutter)
+        VStack(spacing: 0) {
+            if let before = room.photoImage, let after = room.afterImage {
+                // Links das alte, rechts das neue Bild; der Griff steht so, dass vom neuen das meiste zu sehen ist.
+                Vorhang(before: before, after: after, height: height, share: 0.4, isUnderClock: isUnderClock)
+            } else if let after = room.afterImage {
+                RaumFoto(image: after, marks: .none, height: height, isUnderClock: isUnderClock)
             }
+            Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done)
         }
     }
 }
 
-/// Der schönste Moment: Raum fertig. Groß, ruhig, mit dem eigenen Vorher und Nachher.
-struct Geschafft: View {
+/// „Geschafft.“ und darunter, was der Raum gekostet hat.
+struct GeschafftText: View {
+    let room: SavedRoom
+    /// Öffnet den Raum; ohne Ziel steht kein Pfeil da.
+    var onOpen: (() -> Void)?
+
+    private var facts: String {
+        let stand = room.budgetStand
+        var parts: [String] = []
+        if stand.paid > 0 { parts.append(T("money.paid.sum", stand.paid.euro)) }
+        if let rest = stand.restLine { parts.append(rest) }
+        if parts.isEmpty, room.stepCount > 0 { parts.append(stepsText(room.stepCount)) }
+        return parts.joined(separator: ", ")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("done.title"))
+                .font(Grundriss.finale)
+                .tracking(-1.4)
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+                .accessibilityAddTraits(.isHeader)
+            if let onOpen {
+                Button(action: onOpen) { line(hasArrow: true) }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(T("ideas.open"))
+                    .accessibilityIdentifier("ideas.active")
+            } else {
+                line(hasArrow: false)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func line(hasArrow: Bool) -> some View {
+        HStack(spacing: 8) {
+            (Text(room.name).foregroundColor(Grundriss.ink) + Text(facts.isEmpty ? "" : ", " + facts).foregroundColor(Grundriss.mute))
+                .font(Grundriss.body)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if hasArrow {
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).accessibilityHidden(true)
+            }
+        }
+        .frame(minHeight: PremiumMetrics.tapTarget)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Teilt das Vorher und Nachher als ein Bild. Ohne beide Fotos gibt es nichts zu teilen.
+struct VorherNachherTeilen: View {
     let room: SavedRoom
     @State private var shared: SharedImage?
 
@@ -367,45 +483,20 @@ struct Geschafft: View {
         let image: UIImage
     }
 
-    private var facts: String {
-        let steps = room.proposal?.changes.count ?? 0
-        return [room.name, steps == 0 ? "" : stepsText(steps)].filter { !$0.isEmpty }.joined(separator: ", ")
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("done.title"))
-                    .font(Grundriss.finale)
-                    .tracking(-1.4)
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
-                    .accessibilityAddTraits(.isHeader)
-                Text(facts).font(Grundriss.body).foregroundStyle(Grundriss.mute).fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.horizontal, Grundriss.gutter)
-            if let before = room.photoImage, let after = room.afterImage {
-                // Links das alte, rechts das neue Bild; der Griff steht so, dass vom neuen das meiste zu sehen ist.
-                Vorhang(before: before, after: after, height: 360, share: 0.36)
-            } else if let after = room.afterImage {
-                RaumFoto(image: after)
-            }
-            Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done)
-                .padding(.horizontal, Grundriss.gutter)
-            if let before = room.photoImage, let after = room.afterImage {
-                Button(T("done.share")) {
-                    shared = SharedImage(image: BeforeAfterImage.make(before: before, after: after))
-                }
+        if let before = room.photoImage, let after = room.afterImage {
+            Button(T("done.share")) { shared = SharedImage(image: BeforeAfterImage.make(before: before, after: after)) }
                 .buttonStyle(.grundriss)
-                .padding(.horizontal, Grundriss.gutter)
-            }
+                .sheet(item: $shared) { ShareSheet(items: [$0.image]) }
         }
-        .sheet(item: $shared) { ShareSheet(items: [$0.image]) }
     }
 }
 
 /// „5 Schritte“, „1 Schritt“.
 func stepsText(_ count: Int) -> String { count == 1 ? T("done.steps.one") : T("done.steps", count) }
 
-/// „noch 3 Schritte“, „noch 1 Schritt“.
-func stepsLeftText(_ count: Int) -> String { count == 1 ? T("plan.left.one") : T("plan.left", count) }
+/// Überschrift eines Vorschlags. Der Stil steht nur da, wenn einer gewählt war; die Schritte führen dorthin, das Bild zeigt ihn nicht.
+func proposalTitle(steps: Int, style: Style?) -> String {
+    guard let style else { return steps == 1 ? T("result.steps.room.one") : T("result.steps.room", steps) }
+    return steps == 1 ? T("result.steps.to.one", style.title) : T("result.steps.to", steps, style.title)
+}

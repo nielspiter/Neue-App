@@ -236,6 +236,39 @@ final class WohnideeTests: XCTestCase {
         XCTAssertLessThan(bed.at(0.35, 0.62), 50)
     }
 
+    /// Der Regler zeigt den gefärbten Anteil am Foto.
+    func testPaintReportsItsShareOfThePhoto() throws {
+        let draft = PaintDraft(hex: "#9DAA8F", name: "Salbei", points: [PaintPoint(x: 0.2, y: 0.5)])
+        let result = try XCTUnwrap(WallPaint.result(of: wall(), draft: draft))
+        // 50 von 80 Spalten sind Wand.
+        XCTAssertEqual(result.share, 0.625, accuracy: 0.05)
+        XCTAssertEqual(WallPaint.share(of: []), 0)
+        XCTAssertNil(WallPaint.result(of: wall(), draft: PaintDraft(hex: "#9DAA8F", name: "")))
+    }
+
+    /// Ein dunkler Gegenstand in fast derselben Farbe, der an die farbige Wand stößt, bleibt ungefärbt.
+    func testDarkThingInTheWallColourStaysUnpainted() throws {
+        let width = 200, height = 150
+        var data: [UInt8] = []
+        for y in 0..<height {
+            for x in 0..<width {
+                if y >= 110 {
+                    data += [90, 90, 95, 255]
+                } else if y >= 106, (80..<120).contains(x) {
+                    data += [92, 80, 44, 255]
+                } else {
+                    data += [230, 200, 112, 255]
+                }
+            }
+        }
+        let image = PixelImage(width: width, height: height, rgba: data)
+        let mask = WallPaint.mask(in: image, points: [PaintPoint(x: 0.3, y: 0.3)], tolerance: WallPaint.defaultTolerance)
+        XCTAssertGreaterThan(mask[40 * width + 100], 200)
+        XCTAssertGreaterThan(mask[107 * width + 40], 200)
+        XCTAssertLessThan(mask[108 * width + 100], 50)
+        XCTAssertLessThan(mask[130 * width + 100], 50)
+    }
+
     /// Ein Bildpunkt halb Wand, halb Schrank wird halb neue Farbe, halb Schrank: kein Saum in alter Farbe.
     func testMixedEdgePixelGetsNoRimOfTheOldColour() {
         let width = 20, height = 9
@@ -483,14 +516,38 @@ final class WohnideeTests: XCTestCase {
         XCTAssertEqual(SpotMap.spot(at: CGPoint(x: -20, y: 900), image: image, frame: frame), PhotoSpot(x: 0, y: 100))
     }
 
-    func testCropStaysInsideThePhoto() {
-        let image = CGSize(width: 900, height: 600)
-        for spot in [PhotoSpot(x: 0, y: 0), PhotoSpot(x: 100, y: 100), PhotoSpot(x: 50, y: 50)] {
-            let area = SpotMap.crop(around: spot, image: image)
-            XCTAssertEqual(area.width, 300, accuracy: 0.01)
-            XCTAssertTrue(CGRect(origin: .zero, size: image).contains(area))
+    /// Der gewählte Schritt steht nie am Rand oder außerhalb des Ausschnitts; mittige Stellen verschieben nichts.
+    func testCropMovesOnlyAsFarAsTheStepNeeds() {
+        let image = CGSize(width: 1200, height: 900)
+        let frame = CGSize(width: 393, height: 452)
+        let middle = SpotMap.anchor(showing: PhotoSpot(x: 48, y: 72), image: image, frame: frame, inset: 44)
+        XCTAssertEqual(middle.x, 0.5, accuracy: 0.001)
+        XCTAssertEqual(middle.y, 0.5, accuracy: 0.001)
+        XCTAssertEqual(SpotMap.anchor(showing: nil, image: image, frame: frame, inset: 44), SpotMap.center)
+        for x in [0, 14, 83, 100] {
+            let spot = PhotoSpot(x: x, y: 50)
+            let anchor = SpotMap.anchor(showing: spot, image: image, frame: frame, inset: 44)
+            XCTAssertTrue((0...1).contains(anchor.x))
+            let place = SpotMap.position(spot, image: image, frame: frame, anchor: anchor)
+            XCTAssertTrue((-0.1...393.1).contains(place.x), "\(x)")
+            if (14...83).contains(x) { XCTAssertTrue((43.9...349.1).contains(place.x), "\(x)") }
         }
-        XCTAssertEqual(SpotMap.crop(around: PhotoSpot(x: 50, y: 50), image: image).midX, 450, accuracy: 0.01)
+    }
+
+    /// Die Nummer steht oben im Bild über der Stelle, unten darunter, und weicht Uhr und Knöpfen aus.
+    func testNumberAvoidsTheClockAndButtons() {
+        let frame = CGSize(width: 393, height: 336)
+        let blocked = RaumFoto.controls(frame.width)
+        func disc(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            SpotMap.disc(for: CGPoint(x: x, y: y), reach: 32, radius: 14, frame: frame, blocked: blocked)
+        }
+        XCTAssertEqual(disc(200, 120).y, 88)
+        XCTAssertEqual(disc(188, 242).y, 274)
+        // Unter der Uhr und neben dem runden Knopf ist kein Platz: auf die andere Seite.
+        XCTAssertEqual(disc(270, 84).y, 116)
+        XCTAssertEqual(disc(30, 140).y, 172)
+        // Ganz unten bleibt die Nummer im Bild.
+        XCTAssertEqual(disc(200, 330).y, 298)
     }
 
     func testMarkersNeverHideEachOther() {
@@ -512,13 +569,13 @@ final class WohnideeTests: XCTestCase {
 
     // MARK: Budgetstrecke
 
-    private func total(_ band: BandLayout, gap: CGFloat = 3) -> CGFloat {
+    private func total(_ band: BandLayout, gap: CGFloat = 2) -> CGFloat {
         let parts = band.widths.count + (band.rest > 0 ? 1 : 0)
         return band.widths.reduce(0, +) + band.rest + gap * CGFloat(parts - 1)
     }
 
     func testBandFillsTheWidthAndLeavesTheRestOfTheBudget() {
-        let band = BandLayout([85, 75, 225, 120, 60], budget: 800, total: 353)
+        let band = BandLayout([85, 75, 300, 160, 80], budget: 800, total: 353)
         XCTAssertEqual(band.widths.count, 5)
         XCTAssertEqual(total(band), 353, accuracy: 0.01)
         XCTAssertGreaterThan(band.rest, 40)
@@ -568,11 +625,73 @@ final class WohnideeTests: XCTestCase {
         XCTAssertNil(open.overText)
     }
 
+    /// Das helle Ende der Strecke ist genau das, was laut Zeile darunter mindestens übrig bleibt.
+    func testBandRestMatchesTheLineBelow() throws {
+        var changes = try demo().changes
+        for (index, paid) in [(0, 85), (1, 75)] { changes[index].paid = paid }
+        let stand = BudgetStand(changes: changes, done: [0, 1], budget: 800)
+        let band = BandLayout(changes.map(BandLayout.value), budget: 800, total: 1000)
+        XCTAssertEqual(Double(band.rest) / 1000 * 800, Double(stand.left ?? 0), accuracy: 6)
+        XCTAssertEqual(stand.paidLine, T("money.paid.of", 160.euro, 800.euro))
+        XCTAssertEqual(stand.restLine, T("money.left.sum", T("money.atLeast", 100.euro)))
+    }
+
+    /// Erledigt ohne Preis: Die Schätzung zählt weiter, sonst sähe das Budget zu gut aus.
+    func testDoneWithoutPriceStillUsesTheEstimate() throws {
+        let changes = try demo().changes
+        let stand = BudgetStand(changes: changes, done: Set(0..<5), budget: 800)
+        XCTAssertEqual(stand.paid, 0)
+        XCTAssertEqual(stand.openHigh, 0)
+        XCTAssertEqual(stand.left, 90)
+        XCTAssertEqual(stand.leftText, T("money.atLeast", 90.euro))
+        XCTAssertNil(stand.plannedLine)
+        XCTAssertEqual(BudgetStand(changes: changes, done: Set(0..<5), budget: 600).overText, T("money.upTo", 110.euro))
+    }
+
+    func testTickingAsksOnceForThePrice() {
+        let room = planRoom()
+        XCTAssertTrue(room.asksForPrice(0))
+        // Kostenloses und Schritte, die es nicht gibt: keine Frage.
+        XCTAssertFalse(room.asksForPrice(2))
+        XCTAssertFalse(room.asksForPrice(9))
+        room.recordPrice(StepEditor.amount("52 €"), at: 0)
+        XCTAssertFalse(room.asksForPrice(0))
+        XCTAssertEqual(room.paidTotal, 52)
+        // Leer gelassen: gekauft, aber ohne Betrag.
+        room.recordPrice(StepEditor.amount(""), at: 1)
+        XCTAssertEqual(room.paidTotal, 52)
+        XCTAssertTrue(room.proposal?.changes[1].isBought ?? false)
+        XCTAssertNil(room.proposal?.changes[1].paid)
+        room.recordPrice(10, at: 9)
+        XCTAssertEqual(room.stepCount, 3)
+    }
+
     func testSingularAndPlural() {
         XCTAssertEqual(stepsText(1), T("done.steps.one"))
-        XCTAssertEqual(stepsLeftText(1), T("plan.left.one"))
         XCTAssertTrue(stepsText(5).contains("5"))
-        XCTAssertTrue(stepsLeftText(3).contains("3"))
+    }
+
+    /// Der Stil steht nur im Titel, wenn einer gewählt war.
+    func testProposalTitleIsHonest() {
+        let before = UserDefaults.standard.string(forKey: AppLanguage.storageKey) ?? ""
+        defer { AppLanguage.select(before) }
+        for language in AppLanguage.all.map(\.code) {
+            AppLanguage.select(language)
+            let title = proposalTitle(steps: 5, style: .japandi)
+            XCTAssertTrue(title.contains("5") && title.contains(Style.japandi.title), title)
+            XCTAssertFalse(proposalTitle(steps: 5, style: nil).contains(Style.japandi.title), language)
+            XCTAssertNotEqual(proposalTitle(steps: 1, style: nil), T("result.steps.room", 1), language)
+        }
+        AppLanguage.select("de")
+        XCTAssertEqual(proposalTitle(steps: 5, style: .japandi), "5 Schritte zu Japandi")
+        XCTAssertEqual(proposalTitle(steps: 1, style: .japandi), "1 Schritt zu Japandi")
+    }
+
+    func testIntroComesOnceBeforeTheFirstQuestion() {
+        XCTAssertTrue(EinstiegView.isDue(stage: 0, isSeen: false))
+        XCTAssertFalse(EinstiegView.isDue(stage: 0, isSeen: true))
+        XCTAssertFalse(EinstiegView.isDue(stage: 2, isSeen: false))
+        XCTAssertEqual(AppRecipe.questions.map(\.id), ["housing"])
     }
 
     func testStartFollowsThePickedStep() {

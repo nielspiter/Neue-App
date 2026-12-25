@@ -10,6 +10,8 @@ struct ProposalView: View {
     let isDemo: Bool
     let request: ScanRequest
     let onRetake: () -> Void
+    /// Vorschlag verwerfen.
+    let onClose: () -> Void
     /// Dieselben Fotos mit einer Korrektur neu auswerten; `nil`, wenn das nicht mehr geht.
     var onCorrect: (([String: String]) -> Void)?
     let onSave: (SavedRoom) -> Void
@@ -20,40 +22,49 @@ struct ProposalView: View {
     @State private var paints = false
     @State private var triedColour = false
     @State private var corrects = false
+    @State private var confirmsLeave = false
     @State private var saved = false
     @State private var selected: Int?
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
         if proposal.isUsable {
-            VStack(spacing: 0) {
-                header
-                ScrollView {
-                    VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                        VStack(alignment: .leading, spacing: 16) {
-                            picture
-                            intro.padding(.horizontal, Grundriss.gutter)
-                            Budgetstrecke(changes: proposal.changes, budget: request.budget, selected: selected, onSelect: select)
-                                .padding(.horizontal, Grundriss.gutter)
+            FotoSeite(height: .fixed(isLarge ? 300 : 336)) { height in
+                picture(height)
+                    .overlay(alignment: .top) { controls }
+            } content: {
+                VStack(alignment: .leading, spacing: 0) {
+                    Budgetstrecke(changes: proposal.changes, budget: request.budget, selected: selected, onSelect: select)
+                    VStack(alignment: .leading, spacing: 28) {
+                        VStack(alignment: .leading, spacing: 14) {
+                            intro
+                            steps
                         }
-                        steps.padding(.horizontal, Grundriss.gutter)
-                        VorschlagRest(proposal: proposal).padding(.horizontal, Grundriss.gutter)
-                        Button(preview == nil ? T("paint.open") : T("paint.change")) { paints = true }
-                            .buttonStyle(.grundrissQuiet)
-                            .padding(.horizontal, Grundriss.gutter)
-                            .accessibilityIdentifier("result.paint")
+                        VorschlagRest(proposal: proposal)
+                        VStack(spacing: 8) {
+                            Button(preview == nil ? T("paint.open") : T("paint.change")) { paints = true }
+                                .buttonStyle(.grundrissQuiet)
+                                .accessibilityIdentifier("result.paint")
+                            Button(T("result.retake"), action: onRetake).buttonStyle(.grundrissLink)
+                        }
                         VStack(alignment: .leading, spacing: 8) {
                             Text(T("result.tap")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
                                 .fixedSize(horizontal: false, vertical: true)
                             VorschlagHinweise(proposal: proposal)
                         }
-                        .padding(.horizontal, Grundriss.gutter)
-                        Rollfuss { saveButton }
                     }
-                    .rollEnde()
+                    .padding(.horizontal, Grundriss.gutter)
+                    .padding(.top, 12)
                     .padding(.bottom, PremiumMetrics.section)
                 }
             }
-            .festerFuss { saveButton }
+            .festerFuss {
+                Button(T("result.save")) { save() }
+                    .buttonStyle(.grundriss)
+                    .disabled(saved)
+                    .accessibilityIdentifier("result.save")
+            }
             .grundrissScreen()
             .task { await showColour() }
             .fullScreenCover(isPresented: $paints) {
@@ -70,24 +81,49 @@ struct ProposalView: View {
                     if !changes.isEmpty { onCorrect?(changes) }
                 }
             }
+            .confirmationDialog(T("result.leave.q"), isPresented: $confirmsLeave, titleVisibility: .visible) {
+                Button(T("result.retake"), action: onRetake)
+                Button(T("layout.discard"), role: .destructive, action: onClose)
+                Button(T("common.cancel"), role: .cancel) {}
+            }
         } else {
             unusable
         }
     }
 
-    /// Mit Farbprobe: links das Zimmer heute, rechts dieselbe Wand in der vorgeschlagenen Farbe. Der gewählte Schritt steht als Marke darin.
-    @ViewBuilder private var picture: some View {
+    /// Mit Farbprobe: links das Zimmer heute, rechts dieselbe Wand in der vorgeschlagenen Farbe. Die Nummern zeigen, wo die Schritte
+    /// passieren; mehr als die Wandfarbe ändert das Bild nicht, und das steht auch darauf.
+    @ViewBuilder private func picture(_ height: CGFloat) -> some View {
         if let preview {
-            Vorhang(before: photo, after: preview, height: typeSize.isAccessibilitySize ? 204 : 270, share: 0.3,
-                    afterLabel: T("paint.wall.only"), mark: selectedMark)
+            Vorhang(before: photo, after: preview, height: height, share: Self.curtain, isUnderClock: true, handleAt: Self.handle,
+                    afterLabel: T("paint.wall.only"), showsBeforeLabel: false) { frame in
+                FotoMarken(changes: proposal.changes, selected: selected, image: photo.size, frame: frame,
+                           blocked: RaumFoto.controls(frame.width) + [grip(frame)], onSelect: select)
+            }
         } else {
-            RaumFoto(image: photo, changes: proposal.changes, selected: selected, minRatio: RaumFoto.flat, onSelect: select)
+            RaumFoto(image: photo, changes: proposal.changes, selected: selected, height: height, isUnderClock: true, onSelect: select)
         }
     }
 
-    private var selectedMark: (number: Int, spot: PhotoSpot)? {
-        guard let selected, proposal.changes.indices.contains(selected), let spot = proposal.changes[selected].spot, spot.isVisible else { return nil }
-        return (selected + 1, spot)
+    private static let curtain = 0.31
+    private static let handle: CGFloat = 0.71
+
+    /// Platz des Griffs am Vorhang, damit keine Nummer darunter liegt.
+    private func grip(_ frame: CGSize) -> CGRect {
+        CGRect(x: frame.width * CGFloat(Self.curtain) - 26, y: frame.height * Self.handle - 26, width: 52, height: 52)
+    }
+
+    private var controls: some View {
+        HStack {
+            RundKnopf(symbol: "xmark", label: coreText("common.close"), isOnPhoto: true) { confirmsLeave = true }
+                .accessibilityIdentifier("result.close")
+            Spacer(minLength: 0)
+            if onCorrect != nil {
+                RundKnopf(symbol: "pencil", label: T("result.correct"), isOnPhoto: true) { corrects = true }
+            }
+        }
+        .padding(.horizontal, Grundriss.gutter)
+        .modifier(UnterUhr())
     }
 
     /// Die vorgeschlagene Wandfarbe gleich im eigenen Foto zeigen. Rechnet auf dem iPhone; geht es nicht sicher, bleibt das Foto, wie es ist.
@@ -102,45 +138,39 @@ struct ProposalView: View {
         preview = found.image
     }
 
-    private var header: some View {
-        Kopfleiste(
-            leading: .init(title: T("result.retake"), action: onRetake),
-            trailing: onCorrect == nil ? nil : Kopfleiste.Knopf(title: T("result.correct"), action: { corrects = true })
-        )
-    }
-
-    private var saveButton: some View {
-        Button(T("result.save")) { save() }
-            .buttonStyle(.grundriss)
-            .disabled(saved)
-            .accessibilityIdentifier("result.save")
-    }
-
     private func select(_ index: Int) { selected = selected == index ? nil : index }
 
-    /// Herkunft und Name des Vorschlags.
+    /// Wohin die Schritte führen, von wem der Vorschlag kommt und was alles zusammen kostet; rechts ein kleines Bild des Stils.
     private var intro: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(isDemo ? T("result.demo") : T("result.ai")).font(Grundriss.note).foregroundStyle(isDemo ? Grundriss.accent : Grundriss.mute)
-            if !proposal.styleTitle.isEmpty {
-                Text(proposal.styleTitle).font(Grundriss.name).tracking(-0.4).accessibilityAddTraits(.isHeader)
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(proposalTitle(steps: proposal.changes.count, style: request.style))
+                    .font(isLarge ? Grundriss.heading : Grundriss.name).tracking(-0.4).accessibilityAddTraits(.isHeader)
+                Text(isDemo ? T("result.demo") : (proposal.totalMax > 0 ? T("result.ai.sum", proposal.totalText) : T("result.ai")))
+                    .font(Grundriss.note).foregroundStyle(Grundriss.mute)
+            }
+            .minimumScaleFactor(0.8)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if !isLarge, let style = request.style {
+                Color.clear.frame(width: 60, height: 60)
+                    .overlay { Image(style.imageName).resizable().scaledToFill() }
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .accessibilityHidden(true)
             }
         }
-        .minimumScaleFactor(0.8)
-        .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Alle Schritte als Zeilen. Die Zahl steht darüber, damit klar ist, wie viele es sind, auch wenn der letzte erst beim Rollen kommt.
+    /// Alle Schritte als Zeilen; Antippen zeigt Beschreibung und Dauer.
     private var steps: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Abschnitt(stepsText(proposal.changes.count)).padding(.bottom, 2)
             ForEach(proposal.changes.indices, id: \.self) { index in
                 Button { select(index) } label: {
                     VorschlagZeile(change: proposal.changes[index], number: index + 1, isOpen: selected == index)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected == index ? .isSelected : [])
-                Hairline()
+                if index < proposal.changes.count - 1 { Hairline().padding(.leading, isLarge ? 0 : 38) }
             }
         }
     }
@@ -186,21 +216,15 @@ private struct VorschlagZeile: View {
     let isOpen: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var facts: String {
-        var parts = [change.diy ? T("result.diy") : T("result.pro")]
-        if change.minutes > 0 { parts.append(T("result.minutes", change.minutes)) }
-        return parts.joined(separator: " · ")
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if typeSize.isAccessibilitySize {
-                tile
+                NummerKreis(number: number, isNow: isOpen)
                 title
                 price
             } else {
                 HStack(alignment: .center, spacing: 12) {
-                    tile
+                    NummerKreis(number: number, isNow: isOpen)
                     title.frame(maxWidth: .infinity, alignment: .leading)
                     price
                 }
@@ -208,7 +232,7 @@ private struct VorschlagZeile: View {
             if isOpen {
                 VStack(alignment: .leading, spacing: 2) {
                     if !change.detail.isEmpty { Text(change.detail) }
-                    Text(facts)
+                    Text(change.facts)
                 }
                 .font(Grundriss.note)
                 .foregroundStyle(Grundriss.mute)
@@ -217,23 +241,18 @@ private struct VorschlagZeile: View {
             }
         }
         .multilineTextAlignment(.leading)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    private var tile: some View {
-        let side: CGFloat = typeSize.isAccessibilitySize ? 44 : 26
-        return Text("\(number)")
-            .font(.custom(Grundriss.strongFont, fixedSize: side * 0.54))
-            .foregroundStyle(isOpen ? Grundriss.onAccent : Grundriss.accent)
-            .frame(width: side, height: side)
-            .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(isOpen ? Grundriss.accentFill : Grundriss.tint))
+    private var title: some View {
+        Text(change.title).font(Self.titleFont(isOpen)).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
     }
 
-    private var title: some View {
-        Text(change.title).font(isOpen ? Grundriss.strong : Grundriss.body).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
+    private static func titleFont(_ isOpen: Bool) -> Font {
+        .custom(isOpen ? Grundriss.strongFont : Grundriss.regularFont, size: 16, relativeTo: .body)
     }
 
     private var price: some View {
@@ -246,7 +265,7 @@ struct VorschlagRest: View {
     let proposal: InteriorProposal
 
     var body: some View {
-        if !proposal.idea.isEmpty { block(T("result.idea"), proposal.idea) }
+        if !proposal.idea.isEmpty { block(proposal.styleTitle.isEmpty ? T("result.idea") : proposal.styleTitle, proposal.idea) }
         if !proposal.palette.isEmpty { FarbStreifen(palette: proposal.palette, shareText: proposal.paletteText) }
         if !proposal.keeps.isEmpty { block(T("result.keeps"), proposal.keeps.joined(separator: ", ")) }
     }
@@ -277,59 +296,64 @@ struct VorschlagHinweise: View {
     }
 }
 
-/// Ein Schritt: Kreis zum Abhaken, Text, rechts der Ausschnitt aus dem eigenen Foto; tippen auf den Text öffnet das Bearbeiten.
+/// Ein Schritt: Kreis zum Abhaken, Text, rechts die Nummer aus dem Foto; tippen auf den Text öffnet Maße, Suche und Bearbeiten.
 struct StepRow: View {
     let change: InteriorProposal.Change
     let number: Int
-    var image: UIImage?
     var isDone = false
+    /// Der nächste Schritt: Nummer schwarz.
+    var isNow = false
     var showsDetail = false
     var showsMinutes = false
     let onToggle: () -> Void
-    let onEdit: () -> Void
+    let onOpen: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
-
-    private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         Group {
-            if isLarge {
-                // Kreis und Ausschnitt oben, der Text darunter in voller Breite: So bleibt jedes Wort ganz.
+            if typeSize.isAccessibilitySize {
+                // Kreis und Nummer oben, der Text darunter in voller Breite: So bleibt jedes Wort ganz.
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 12) {
                         circle
-                        Button(action: onEdit) { picture(64) }.buttonStyle(.plain).accessibilityHidden(true)
+                        badge
                     }
-                    edit
+                    text
                 }
             } else {
-                HStack(alignment: .center, spacing: 4) {
+                HStack(alignment: .center, spacing: 0) {
                     circle
-                    edit
-                    Button(action: onEdit) { picture(56) }.buttonStyle(.plain).accessibilityHidden(true)
+                    text
+                    badge.padding(.leading, 12)
                 }
             }
         }
-        .padding(.vertical, 9)
-        .frame(maxWidth: .infinity, minHeight: 74, alignment: .leading)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+    }
+
+    private var badge: some View {
+        Button(action: onOpen) {
+            NummerKreis(number: number, isNow: isNow)
+                .frame(minWidth: 30, minHeight: PremiumMetrics.tapTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHidden(true)
     }
 
     private var circle: some View {
         HakenKreis(isDone: isDone, label: (isDone ? T("plan.undo") : T("plan.done")) + ": " + change.title, action: onToggle)
     }
 
-    private func picture(_ side: CGFloat) -> some View {
-        StellenBild(image: image, spot: change.spot, number: number, isDone: isDone, side: side)
-    }
-
-    private var edit: some View {
-        Button(action: onEdit) {
+    private var text: some View {
+        Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(change.title).font(Grundriss.strong).foregroundStyle(isDone ? Grundriss.mute : Grundriss.ink)
                 if showsDetail, !change.detail.isEmpty {
                     Text(change.detail).font(Grundriss.note).foregroundStyle(Grundriss.mute)
                 }
-                Text(facts).font(Grundriss.note).foregroundStyle(change.paid == nil ? Grundriss.mute : Grundriss.accent)
+                Text(facts).font(Grundriss.note).foregroundStyle(change.paid == nil ? Grundriss.mute : Grundriss.ink)
                 if let note = change.note, !note.isEmpty {
                     Text(note).font(Grundriss.note).foregroundStyle(Grundriss.mute)
                 }
@@ -342,7 +366,7 @@ struct StepRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityHint(T("step.edit"))
+        .accessibilityHint(T("step.view"))
     }
 
     private var facts: String {
@@ -364,14 +388,14 @@ struct HakenKreis: View {
         Button(action: action) {
             ZStack {
                 if isDone {
-                    Circle().fill(Grundriss.accentFill)
-                    Image(systemName: "checkmark").font(.system(size: side * 0.5, weight: .bold)).foregroundStyle(Grundriss.onAccent)
+                    Circle().fill(Grundriss.done)
+                    Image(systemName: "checkmark").font(.system(size: side * 0.5, weight: .bold)).foregroundStyle(Grundriss.onDone)
                 } else {
                     Circle().strokeBorder(Grundriss.outline, lineWidth: 1.8)
                 }
             }
             .frame(width: side, height: side)
-            .frame(minWidth: 40, minHeight: PremiumMetrics.tapTarget, alignment: .leading)
+            .frame(minWidth: PremiumMetrics.tapTarget, minHeight: PremiumMetrics.tapTarget, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -398,7 +422,7 @@ struct EinkaufZeile: View {
                     edit
                 }
             } else {
-                HStack(alignment: .top, spacing: 4) {
+                HStack(alignment: .top, spacing: 0) {
                     circle
                     edit.padding(.top, 10)
                 }
@@ -418,7 +442,7 @@ struct EinkaufZeile: View {
                 AdaptiveRow(alignment: .firstTextBaseline, spacing: 12) {
                     Text(entry.change.title).font(Grundriss.strong).foregroundStyle(isBought ? Grundriss.mute : Grundriss.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(price).font(Grundriss.noteStrong).foregroundStyle(isBought ? Grundriss.accent : Grundriss.ink)
+                    Text(price).font(Grundriss.noteStrong).foregroundStyle(Grundriss.ink)
                         .lineLimit(1).fixedSize()
                 }
                 if !entry.size.isEmpty { Text(entry.size).font(Grundriss.note).foregroundStyle(Grundriss.mute) }
@@ -433,7 +457,7 @@ struct EinkaufZeile: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityHint(T("step.edit"))
+        .accessibilityHint(T("step.view"))
     }
 }
 

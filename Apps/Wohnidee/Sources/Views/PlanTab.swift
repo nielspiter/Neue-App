@@ -14,6 +14,11 @@ struct PlanTab: View {
     /// Räume, deren erledigte Schritte aufgeklappt sind.
     @State private var expanded: Set<UUID> = []
     @State private var editing: StepTarget?
+    @State private var viewing: StepTarget?
+    /// Schritt, der nach dem Preis abgehakt wird.
+    @State private var paying: StepTarget?
+    /// Sache aus der Einkaufsliste, die nach dem Preis als gekauft gilt.
+    @State private var buying: StepTarget?
     @State private var showsBought = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -52,6 +57,11 @@ struct PlanTab: View {
             .grundrissScreen()
         }
         .sheet(item: $editing) { target in StepEditor(target: target, onDone: saveChanges) }
+        .sheet(item: $viewing) { target in SchrittBlatt(target: target, onChange: saveChanges) }
+        .sheet(item: $paying) { target in
+            BezahltBlatt(target: target) { if let index = target.index { toggle(target.room, index) } }
+        }
+        .sheet(item: $buying) { target in BezahltBlatt(target: target, onDone: saveChanges) }
     }
 
     private var empty: some View {
@@ -76,8 +86,9 @@ struct PlanTab: View {
         let rest = changes.indices.filter { !done.contains($0) }
         let finished = changes.indices.filter { done.contains($0) }
         return VStack(alignment: .leading, spacing: 0) {
-            roomHeader(room, left: rest.count)
+            roomHeader(room, state: changes.isEmpty ? "" : T("plan.progress", finished.count, changes.count))
             Budgetstrecke(changes: changes, budget: room.budget, done: done, selected: rest.first, isSlim: true)
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .padding(.bottom, 6)
             if changes.isEmpty {
                 Button { editing = StepTarget(room: room) } label: { Label(T("step.add"), systemImage: "plus") }
@@ -86,7 +97,7 @@ struct PlanTab: View {
                 Button(T("plan.after.next")) { onOpen(room) }
                     .buttonStyle(GrundrissLinkButtonStyle(alignment: .leading))
             }
-            ForEach(rest, id: \.self) { stepRow(room, $0, changes[$0], isDone: false) }
+            ForEach(rest, id: \.self) { stepRow(room, $0, changes[$0], isDone: false, isNow: $0 == rest.first) }
             if !finished.isEmpty {
                 ErledigtZeile(count: finished.count, isOpen: isExpanded(room.id))
                 if expanded.contains(room.id) {
@@ -96,10 +107,10 @@ struct PlanTab: View {
         }
     }
 
-    private func stepRow(_ room: SavedRoom, _ index: Int, _ change: InteriorProposal.Change, isDone: Bool) -> some View {
+    private func stepRow(_ room: SavedRoom, _ index: Int, _ change: InteriorProposal.Change, isDone: Bool, isNow: Bool = false) -> some View {
         VStack(spacing: 0) {
-            StepRow(change: change, number: index + 1, image: room.stageImage, isDone: isDone,
-                    onToggle: { toggle(room, index) }, onEdit: { editing = StepTarget(room: room, index: index) })
+            StepRow(change: change, number: index + 1, isDone: isDone, isNow: isNow,
+                    onToggle: { check(room, index) }, onOpen: { viewing = StepTarget(room: room, index: index) })
             Hairline()
         }
     }
@@ -110,14 +121,14 @@ struct PlanTab: View {
         })
     }
 
-    /// Name des Raums, rechts wie viele Schritte noch kommen.
-    private func roomHeader(_ room: SavedRoom, left: Int = 0) -> some View {
+    /// Name des Raums, rechts „2 von 5 erledigt“.
+    private func roomHeader(_ room: SavedRoom, state: String = "") -> some View {
         Button { onOpen(room) } label: {
             AdaptiveRow {
                 Text(room.name).font(Grundriss.heading)
                 Spacer(minLength: 0)
                 HStack(spacing: 6) {
-                    if left > 0 { Text(stepsLeftText(left)).font(Grundriss.note) }
+                    if !state.isEmpty { Text(state).font(Grundriss.note) }
                     Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).accessibilityHidden(true)
                 }
                 .foregroundStyle(Grundriss.mute)
@@ -168,9 +179,9 @@ struct PlanTab: View {
                 HStack(spacing: 10) {
                     Image(systemName: part.group.symbol)
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Grundriss.accent)
+                        .foregroundStyle(Grundriss.ink)
                         .frame(width: 32, height: 32)
-                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Grundriss.tint))
+                        .background(Circle().fill(Grundriss.card))
                         .accessibilityHidden(true)
                     Abschnitt(part.group.title)
                 }
@@ -194,18 +205,37 @@ struct PlanTab: View {
     private func shoppingRow(_ entry: ShoppingEntry, isBought: Bool) -> some View {
         VStack(spacing: 0) {
             EinkaufZeile(entry: entry, isBought: isBought,
-                    onToggle: {
-                        var change = entry.change
-                        change.bought = !isBought
-                        entry.room.replaceStep(at: entry.index, with: change)
-                        saveChanges()
-                    },
-                    onEdit: { editing = StepTarget(room: entry.room, index: entry.index) })
+                    onToggle: { toggleBought(entry, isBought: isBought) },
+                    // Gekauftes: gleich dorthin, wo der Preis steht. Offenes: erst Maße und Suchwörter.
+                    onEdit: {
+                        let target = StepTarget(room: entry.room, index: entry.index)
+                        if isBought { editing = target } else { viewing = target }
+                    })
             Hairline()
         }
     }
 
     // MARK: Ändern
+
+    /// Beim Kaufen einmal nach dem Preis fragen; zurücknehmen geht ohne Frage, ein eingetragener Preis bleibt stehen.
+    private func toggleBought(_ entry: ShoppingEntry, isBought: Bool) {
+        if !isBought, entry.room.asksForPrice(entry.index) {
+            buying = StepTarget(room: entry.room, index: entry.index)
+            return
+        }
+        var change = entry.change
+        change.bought = !isBought
+        entry.room.replaceStep(at: entry.index, with: change)
+        saveChanges()
+    }
+
+    private func check(_ room: SavedRoom, _ index: Int) {
+        if !room.done.contains(index), room.asksForPrice(index) {
+            paying = StepTarget(room: room, index: index)
+        } else {
+            toggle(room, index)
+        }
+    }
 
     private func toggle(_ room: SavedRoom, _ index: Int) {
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {

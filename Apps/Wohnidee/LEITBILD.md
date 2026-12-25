@@ -93,4 +93,5 @@ Sieben Links aus echter Suche (14.12.2026), Ablage `docs/leitbild/videos/Wohnide
 ## 9 Gestaltung seit 25.12.2026: „Foto und Strecke“
 
 Das eigene Foto zeigt, wo etwas passiert, die Strecke darunter, was es kostet: Ihre volle Breite ist das Budget. Beide tragen dieselben Nummern.
-Weiß, kühles Grau, eine Akzentfarbe; je Seite eine Aussage und ein Hauptknopf. Zeichen und Maße: `Sources/Views/Grundriss.swift`.
+Weiß und kühles Grau; Blau heißt erledigt, Schwarz jetzt dran oder gewählt. Seiten beginnen mit dem Foto bis unter die Uhr;
+je Seite eine Aussage und ein fester Hauptknopf unten. Zeichen und Maße: `Sources/Views/Grundriss.swift`.

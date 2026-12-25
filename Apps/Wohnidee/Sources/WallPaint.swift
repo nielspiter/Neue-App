@@ -189,9 +189,19 @@ enum WallPaint {
 
     /// Fertige Farbprobe; `nil` ohne gültige Farbe oder ohne angetippte Stelle.
     static func preview(of image: PixelImage, draft: PaintDraft, field: WallField? = nil) -> PixelImage? {
+        result(of: image, draft: draft, field: field)?.image
+    }
+
+    /// Farbprobe mit dem gefärbten Anteil am Foto (0 bis 1). Den Anteil zeigt der Regler als Wert.
+    static func result(of image: PixelImage, draft: PaintDraft, field: WallField? = nil) -> (image: PixelImage, share: Double)? {
         guard !draft.points.isEmpty, let color = rgb(draft.hex) else { return nil }
         let area = mask(in: field ?? WallField(image), points: draft.points, tolerance: draft.tolerance)
-        return painted(image, mask: area, red: color.red, green: color.green, blue: color.blue)
+        return (painted(image, mask: area, red: color.red, green: color.green, blue: color.blue), share(of: area))
+    }
+
+    /// Anteil der gefärbten Bildpunkte.
+    static func share(of mask: [UInt8]) -> Double {
+        Double(mask.reduce(0) { $0 + ($1 > 127 ? 1 : 0) }) / Double(max(mask.count, 1))
     }
 
     /// Farbprobe ohne Antippen für den fertigen Vorschlag: die Wand an der Stelle des Streich-Schritts in der vorgeschlagenen Farbe.
@@ -202,8 +212,7 @@ enum WallPaint {
         let field = WallField(pixels)
         guard field.isColoured(at: field.index(of: point)) else { return nil }
         let area = mask(in: field, points: draft.points, tolerance: draft.tolerance)
-        let share = Double(area.reduce(0) { $0 + ($1 > 127 ? 1 : 0) }) / Double(max(area.count, 1))
-        guard (0.05...0.5).contains(share),
+        guard (0.05...0.5).contains(share(of: area)),
               let image = painted(pixels, mask: area, red: color.red, green: color.green, blue: color.blue).uiImage else { return nil }
         return (draft, image)
     }
@@ -420,7 +429,50 @@ struct WallField: Sendable {
             let part = Self.connected(from: start, in: &spots, width: width)
             if part.count < count / 8_000 { for index in part { area[index] = false } }
         }
+        if isColoured { removeLeaks(from: &area, blue: b0 / strength, red: r0 / strength) }
         for index in 0..<count { mark[index] = area[index] ? Self.paint : Self.other }
+    }
+
+    /// Gegenstände in fast derselben Farbe (Korbrand, Buchrücken, Decke) zurücknehmen: Sie sind deutlich dunkler oder satter als die
+    /// Wand direkt daneben und liegen am Rand der Fläche. Schatten mitten auf der Wand bleiben gefärbt.
+    private func removeLeaks(from area: inout [Bool], blue toneBlue: Float, red toneRed: Float) {
+        let count = width * height
+        let radius = max(6, max(width, height) / 42)
+        var inside = [Float](repeating: 0, count: count)
+        var lights = [Float](repeating: 0, count: count)
+        var tones = [Float](repeating: 0, count: count)
+        var tone = [Float](repeating: 0, count: count)
+        for index in 0..<count {
+            let y = max(sharpLight[index], 20)
+            tone[index] = (sharpBlue[index] * toneBlue + sharpRed[index] * toneRed) / y
+            guard area[index] else { continue }
+            inside[index] = 1
+            lights[index] = sharpLight[index]
+            tones[index] = tone[index]
+        }
+        inside = Self.box(inside, width: width, height: height, radius: radius)
+        lights = Self.box(lights, width: width, height: height, radius: radius)
+        tones = Self.box(tones, width: width, height: height, radius: radius)
+        var odd = [Bool](repeating: false, count: count)
+        for index in 0..<count where area[index] {
+            let isDarker = sharpLight[index] * inside[index] < 0.62 * lights[index]
+            let isRicher = tone[index] * inside[index] > 1.45 * tones[index]
+            odd[index] = isDarker || isRicher
+        }
+        let before = area
+        for start in 0..<count where odd[start] {
+            let part = Self.connected(from: start, in: &odd, width: width)
+            var atEdge = 0
+            for index in part {
+                let x = index % width
+                let left = x > 0 && !before[index - 1]
+                let right = x < width - 1 && !before[index + 1]
+                let above = index >= width && !before[index - width]
+                let below = index + width < count && !before[index + width]
+                if left || right || above || below { atEdge += 1 }
+            }
+            if atEdge * 7 >= part.count { for index in part { area[index] = false } }
+        }
     }
 
     /// Glatte Stellen ohne Möbelkante und ohne langen Knick.

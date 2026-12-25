@@ -39,7 +39,6 @@ struct LayoutPlanView: View {
                 ScrollView {
                     canvas.frame(height: 300).padding(.vertical, 8).padding(.horizontal, Grundriss.gutter)
                     details
-                    Rollfuss { addMenu }
                 }
             } else {
                 canvas
@@ -118,7 +117,7 @@ struct LayoutPlanView: View {
         var spoken = item.kind.title + ", " + T("layout.size", item.width, item.depth)
         if let gaps = plan.gaps(of: item.id) { spoken += ", " + T("layout.gaps", gaps.left, gaps.right, gaps.top, gaps.bottom) }
         if isBad { spoken += ", " + T("layout.conflict") }
-        let color = isBad ? Grundriss.warn : (isSelected ? Grundriss.accent : Grundriss.outline)
+        let color = isBad ? Grundriss.warn : (isSelected ? Grundriss.ink : Grundriss.outline)
         return ZStack {
             if item.kind.isOpening {
                 opening(item, width: width, height: height, scale: scale, color: isBad || isSelected ? color : Grundriss.ink)
@@ -149,7 +148,7 @@ struct LayoutPlanView: View {
         let shape = RoundedRectangle(cornerRadius: isRound ? min(width, height) / 2 : (isRug ? 2 : 6), style: .continuous)
         let line: CGFloat = isSelected || isBad ? 1.8 : (isRug ? 0 : 1.2)
         return ZStack {
-            shape.fill(isSelected ? Grundriss.tint : (isRug ? Grundriss.card : Grundriss.bg))
+            shape.fill(isSelected ? Grundriss.later : (isRug ? Grundriss.card : Grundriss.bg))
             PieceLines(kind: item.kind)
                 .stroke(color.opacity(0.7), lineWidth: 1)
                 .frame(width: item.turned ? height : width, height: item.turned ? width : height)
@@ -335,8 +334,8 @@ private struct MassLinie {
             path.move(to: CGPoint(x: end.x - (isFlat ? 0 : tick), y: end.y - (isFlat ? tick : 0)))
             path.addLine(to: CGPoint(x: end.x + (isFlat ? 0 : tick), y: end.y + (isFlat ? tick : 0)))
         }
-        context.stroke(path, with: .color(Grundriss.accent), lineWidth: 1.2)
-        let text = context.resolve(Text("\(value)").font(.custom(Grundriss.strongFont, fixedSize: 13)).foregroundColor(Grundriss.accent))
+        context.stroke(path, with: .color(Grundriss.ink), lineWidth: 1.2)
+        let text = context.resolve(Text("\(value)").font(.custom(Grundriss.strongFont, fixedSize: 15)).foregroundColor(Grundriss.ink))
         let size = text.measure(in: CGSize(width: 80, height: 30))
         var middle = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
         let length = isFlat ? abs(b.x - a.x) : abs(b.y - a.y)

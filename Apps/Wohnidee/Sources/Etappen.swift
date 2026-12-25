@@ -11,30 +11,51 @@ struct PhotoSpot: Codable, Equatable, Hashable, Sendable {
 
 /// Rechnet zwischen der Stelle im Foto und dem Punkt auf dem Bildschirm um (Foto füllt den Rahmen, Überstand ist abgeschnitten).
 enum SpotMap {
-    /// `anchor`: welcher Teil des senkrechten Überstands oben wegfällt (0 = nichts, 0,5 = mittig).
-    private static func fill(_ image: CGSize, _ frame: CGSize, _ anchor: CGFloat) -> CGRect {
+    /// Mittiger Ausschnitt.
+    static let center = CGPoint(x: 0.5, y: 0.5)
+
+    /// Lage des ganzen Bildes im Rahmen. `anchor`: welcher Teil des Überstands links und oben wegfällt (0 = nichts, 0,5 = mittig).
+    static func fill(_ image: CGSize, _ frame: CGSize, _ anchor: CGPoint) -> CGRect {
         let scale = max(frame.width / max(image.width, 1), frame.height / max(image.height, 1))
         let size = CGSize(width: image.width * scale, height: image.height * scale)
-        return CGRect(x: (frame.width - size.width) / 2, y: (frame.height - size.height) * anchor, width: size.width, height: size.height)
+        return CGRect(x: (frame.width - size.width) * anchor.x, y: (frame.height - size.height) * anchor.y, width: size.width, height: size.height)
     }
 
-    static func position(_ spot: PhotoSpot, image: CGSize, frame: CGSize, anchor: CGFloat = 0.5) -> CGPoint {
+    /// Ausschnitt, in dem die Stelle mit Abstand zum Rand zu sehen ist; er weicht nur so weit von der Mitte ab wie nötig.
+    static func anchor(showing spot: PhotoSpot?, image: CGSize, frame: CGSize, inset: CGFloat) -> CGPoint {
+        guard let spot, spot.isVisible else { return center }
+        let area = fill(image, frame, center)
+        func share(_ length: CGFloat, _ room: CGFloat, _ percent: Int) -> CGFloat {
+            let over = length - room
+            guard over > 0.5 else { return 0.5 }
+            let place = length * CGFloat(percent) / 100
+            let shown = min(max(place - over / 2, inset), max(room - inset, inset))
+            return min(max((place - shown) / over, 0), 1)
+        }
+        return CGPoint(x: share(area.width, frame.width, spot.x), y: share(area.height, frame.height, spot.y))
+    }
+
+    /// Mitte der Nummer zu einer Stelle: im oberen Teil darüber, unten darunter. Liegt dort die Uhr, ein Knopf oder der Bildrand,
+    /// auf der anderen Seite.
+    static func disc(for point: CGPoint, reach: CGFloat, radius: CGFloat, frame: CGSize, blocked: [CGRect] = []) -> CGPoint {
+        func place(_ isUp: Bool) -> CGPoint { CGPoint(x: point.x, y: point.y + (isUp ? -reach : reach)) }
+        func isFree(_ center: CGPoint) -> Bool {
+            let area = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
+            return area.minY >= 0 && area.maxY <= frame.height && !blocked.contains { $0.intersects(area) }
+        }
+        let isUp = point.y < frame.height * 0.6
+        return isFree(place(isUp)) || !isFree(place(!isUp)) ? place(isUp) : place(!isUp)
+    }
+
+    static func position(_ spot: PhotoSpot, image: CGSize, frame: CGSize, anchor: CGPoint = SpotMap.center) -> CGPoint {
         let area = fill(image, frame, anchor)
         return CGPoint(x: area.minX + area.width * CGFloat(spot.x) / 100, y: area.minY + area.height * CGFloat(spot.y) / 100)
     }
 
     static func spot(at point: CGPoint, image: CGSize, frame: CGSize) -> PhotoSpot {
-        let area = fill(image, frame, 0.5)
+        let area = fill(image, frame, center)
         func percent(_ value: CGFloat, _ length: CGFloat) -> Int { min(max(Int((value / max(length, 1) * 100).rounded()), 0), 100) }
         return PhotoSpot(x: percent(point.x - area.minX, area.width), y: percent(point.y - area.minY, area.height))
-    }
-
-    /// Quadratischer Ausschnitt um die Stelle, ganz im Bild. `share`: Seitenlänge als Anteil der kurzen Bildseite.
-    static func crop(around spot: PhotoSpot, image: CGSize, share: CGFloat = 0.5) -> CGRect {
-        let side = min(image.width, image.height) * min(max(share, 0.05), 1)
-        let x = image.width * CGFloat(spot.x) / 100 - side / 2
-        let y = image.height * CGFloat(spot.y) / 100 - side / 2
-        return CGRect(x: min(max(x, 0), image.width - side), y: min(max(y, 0), image.height - side), width: side, height: side)
     }
 
     /// Schiebt Marken auseinander, die zu dicht liegen, und hält alle mit Abstand zum Rand im Rahmen.
@@ -79,13 +100,13 @@ struct BandLayout: Equatable {
     /// Stelle des Budgets, wenn die Schritte zusammen teurer sind.
     var budgetMark: CGFloat?
 
-    /// Was ein Schritt auf der Strecke zählt: der bezahlte Betrag, sonst die Mitte der Schätzung.
+    /// Was ein Schritt auf der Strecke zählt: der bezahlte Betrag, sonst der obere Preis. So ist das helle Ende genau das,
+    /// was laut Zeile darunter „mind.“ übrig bleibt.
     static func value(_ change: InteriorProposal.Change) -> Double {
-        if let paid = change.paid { return Double(max(paid, 0)) }
-        return Double(change.low + change.high) / 2
+        Double(change.paid.map { max($0, 0) } ?? change.high)
     }
 
-    init(_ values: [Double], budget: Int, total: CGFloat, gap: CGFloat = 3, minimum: CGFloat = 26) {
+    init(_ values: [Double], budget: Int, total: CGFloat, gap: CGFloat = 2, minimum: CGFloat = 26) {
         let count = values.count
         guard count > 0, total > 0 else {
             widths = []
@@ -125,6 +146,9 @@ struct BudgetStand: Equatable {
     var paid: Int
     var openLow: Int
     var openHigh: Int
+    /// Erledigt oder gekauft, aber ohne bezahlten Betrag: Dafür zählt weiter die Schätzung.
+    var unknownLow: Int
+    var unknownHigh: Int
     /// 0 = frei.
     var budget: Int
 
@@ -132,31 +156,48 @@ struct BudgetStand: Equatable {
         paid = changes.reduce(0) { $0 + max(0, $1.paid ?? 0) }
         openLow = 0
         openHigh = 0
-        for (index, change) in changes.enumerated() where !change.isBought && change.paid == nil && !done.contains(index) {
-            openLow += change.low
-            openHigh += change.high
+        unknownLow = 0
+        unknownHigh = 0
+        for (index, change) in changes.enumerated() where change.paid == nil {
+            if change.isBought || done.contains(index) {
+                unknownLow += change.low
+                unknownHigh += change.high
+            } else {
+                openLow += change.low
+                openHigh += change.high
+            }
         }
         self.budget = budget
     }
 
     /// Bleibt mindestens übrig, auch wenn alles Offene den oberen Preis kostet; `nil`, wenn es nicht reicht oder kein Budget gilt.
     var left: Int? {
-        let value = budget - paid - openHigh
+        let value = budget - paid - openHigh - unknownHigh
         return budget > 0 && value >= 0 ? value : nil
     }
 
-    var paidText: String? { paid > 0 ? paid.euro : nil }
     var openText: String? { openHigh > 0 ? InteriorProposal.rangeText(openLow, openHigh) : nil }
-    /// „mind. 180 €“, solange noch etwas offen ist, sonst der genaue Betrag.
+    /// „160 € von 800 € bezahlt“; ohne Budget nur der Betrag.
+    var paidLine: String { budget > 0 ? T("money.paid.of", paid.euro, budget.euro) : T("money.paid.sum", paid.euro) }
+    /// Rechts daneben: was sicher übrig bleibt oder wie weit es darüber liegt; ohne Budget, was noch geplant ist.
+    var restLine: String? {
+        if let overText { return overText + " " + T("money.over") }
+        if let leftText { return T("money.left.sum", leftText) }
+        return budget == 0 ? plannedLine : nil
+    }
+    var plannedLine: String? { openText.map { $0 + " " + T("money.planned") } }
+    var isOver: Bool { overText != nil }
+
+    /// „mind. 180 €“, solange ein Preis nur geschätzt ist, sonst der genaue Betrag.
     var leftText: String? {
         guard let left, left > 0 else { return nil }
-        return openHigh > openLow ? T("money.atLeast", left.euro) : left.euro
+        return openHigh + unknownHigh > openLow + unknownLow ? T("money.atLeast", left.euro) : left.euro
     }
     /// Betrag über dem Budget: „120 €“; bei einer Spanne „bis zu …“ oder „mind. …“.
     var overText: String? {
         guard budget > 0, left == nil else { return nil }
-        let high = paid + openHigh - budget
-        let low = paid + openLow - budget
+        let high = paid + openHigh + unknownHigh - budget
+        let low = paid + openLow + unknownLow - budget
         if high == low { return high.euro }
         return low > 0 ? T("money.atLeast", low.euro) : T("money.upTo", high.euro)
     }
@@ -164,10 +205,9 @@ struct BudgetStand: Equatable {
     /// Alle Angaben in einem Satz für VoiceOver.
     var spoken: String {
         var parts: [String] = []
-        if let paidText { parts.append(paidText + " " + T("money.paid")) }
-        if let openText { parts.append(openText + " " + T("money.planned")) }
-        if let leftText { parts.append(leftText + " " + T("money.left")) }
-        if let overText { parts.append(overText + " " + T("money.over")) }
+        if paid > 0 || budget > 0 { parts.append(paidLine) }
+        if budget > 0, let plannedLine { parts.append(plannedLine) }
+        if let restLine { parts.append(restLine) }
         return parts.joined(separator: ", ")
     }
 }

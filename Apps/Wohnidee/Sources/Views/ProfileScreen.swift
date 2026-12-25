@@ -80,7 +80,7 @@ struct ProfileScreen: View {
                             Text(T("profile.look")).font(Grundriss.noteStrong)
                             Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).accessibilityHidden(true)
                         }
-                        .foregroundStyle(Grundriss.accent)
+                        .foregroundStyle(Grundriss.ink)
                     }
                     .multilineTextAlignment(.leading)
                     .frame(minHeight: PremiumMetrics.tapTarget)
@@ -102,20 +102,21 @@ struct ProfileScreen: View {
     private var freeFields: some View {
         let total = max(core.gate.freeScans, 1)
         let used = total - core.gate.freeScansLeft
-        return HStack(spacing: 4) {
+        return HStack(spacing: 2) {
             ForEach(0..<total, id: \.self) { index in
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(index < used ? Grundriss.accentFill : Grundriss.tint)
+                Rectangle()
+                    .fill(index < used ? Grundriss.done : Grundriss.later)
                     .overlay {
                         if index < used {
-                            Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Grundriss.onAccent)
+                            Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Grundriss.onDone)
                         } else {
-                            Text("\(index + 1)").font(.custom(Grundriss.strongFont, fixedSize: 14)).foregroundStyle(Grundriss.accent)
+                            Text("\(index + 1)").font(.custom(Grundriss.strongFont, fixedSize: 15)).foregroundStyle(Grundriss.ink)
                         }
                     }
             }
         }
-        .frame(height: 32)
+        .frame(height: 34)
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         .accessibilityHidden(true)
     }
 
@@ -239,10 +240,10 @@ struct ProfileScreen: View {
                     let isDone = badges.isUnlocked(badge.id)
                     HStack(alignment: .center, spacing: 12) {
                         ZStack {
-                            Circle().fill(isDone ? Grundriss.accentFill : Grundriss.tint)
+                            Circle().fill(isDone ? Grundriss.done : Grundriss.later)
                             Image(systemName: isDone ? "checkmark" : badge.systemImage)
                                 .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(isDone ? Grundriss.onAccent : Grundriss.accent)
+                                .foregroundStyle(isDone ? Grundriss.onDone : Grundriss.ink)
                         }
                         .frame(width: 36, height: 36)
                         .accessibilityHidden(true)
@@ -370,6 +371,7 @@ private struct HelpPage: View {
     /// Zeigt die Begrüßung noch einmal, wie `CoreSettingsView` des Kerns. Antworten und Räume bleiben erhalten.
     private static func restartIntro() {
         UserDefaults.standard.set(0, forKey: "core.onboarding.index")
+        UserDefaults.standard.set(false, forKey: EinstiegView.storageKey)
         UserDefaults.standard.set(0, forKey: "core.stage")
     }
 }

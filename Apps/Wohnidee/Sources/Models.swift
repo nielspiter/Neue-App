@@ -58,6 +58,12 @@ struct InteriorProposal: Codable, Equatable {
         /// Kostet etwas, gehört also auf die Einkaufsliste.
         var isPurchase: Bool { high > 0 }
         var isBought: Bool { bought ?? false }
+        /// „Selbst machbar · 60 Min.“
+        var facts: String {
+            var parts = [diy ? T("result.diy") : T("result.pro")]
+            if minutes > 0 { parts.append(T("result.minutes", minutes)) }
+            return parts.joined(separator: " · ")
+        }
         var symbol: String {
             switch kind {
             case "paint": return "paintbrush.fill"
@@ -294,6 +300,20 @@ extension SavedRoom {
         done = next
         finishedAt = isFinished ? (finishedAt ?? Date()) : nil
         return isDone
+    }
+
+    /// Vor dem Abhaken nach dem bezahlten Preis fragen: nur bei Schritten, die etwas kosten und noch keinen haben.
+    func asksForPrice(_ index: Int) -> Bool {
+        guard let changes = proposal?.changes, changes.indices.contains(index) else { return false }
+        return changes[index].isPurchase && changes[index].paid == nil
+    }
+
+    /// Bezahlten Preis festhalten; ohne Angabe bleibt es bei der Schätzung. Gekauft ist die Sache in beiden Fällen.
+    func recordPrice(_ amount: Int?, at index: Int) {
+        guard var change = proposal.flatMap({ $0.changes.indices.contains(index) ? $0.changes[index] : nil }) else { return }
+        change.bought = true
+        if let amount { change.paid = amount }
+        replaceStep(at: index, with: change)
     }
 
     /// Farbprobe übernehmen. Farbname, Farbcode und Liter landen als Notiz beim Schritt „Streichen“ und damit auf der Einkaufsliste.

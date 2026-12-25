@@ -3,42 +3,41 @@ import UIKit
 import PhotoCore
 
 /// Grundstil „Foto und Strecke“: Das eigene Foto zeigt, wo etwas passiert, die Strecke darunter, was es kostet.
-/// Weiß und kühles Hellgrau, eigene Schrift, feine Linien, Radius 20, ein Ultramarin für Erledigtes und die eine Haupthandlung.
-/// Alle Stilwerte stehen nur hier, damit ein späterer Stilwechsel an einer Stelle passiert.
+/// Weiß und kühles Hellgrau, eigene Schrift, feine Linien. Jede Farbe hat eine Bedeutung:
+/// Blau heißt „erledigt“ (und der Knopf, der erledigt), Schwarz heißt „jetzt dran“ oder „gewählt“, Grau mit Zahl „kommt noch“,
+/// die ganz helle Fläche „bleibt übrig“. Alle Stilwerte stehen nur hier.
 enum Grundriss {
     // MARK: Farben (hell wie im Entwurf, dunkel passend abgeleitet)
 
-    /// Akzent als feste Farbe (Theme des Kerns, Knopf-Flächen mit weißer Schrift, Kontrast etwa 6,6:1).
-    static let accentHex: UInt32 = 0x2B3BE8
+    /// Erledigt (Schrift darauf ist weiß, Kontrast etwa 6,6:1).
+    static let done = dynamic(light: 0x2B3BE8, dark: 0x3E4DF0)
+    static let onDone = Color.white
     static let inkHex: UInt32 = 0x111318
-    static let accentFill = dynamic(light: accentHex, dark: 0x3E4DF0)
 
     /// Hintergrund: Weiß, im Dunkeln echtes Dunkel.
     static let bg = dynamic(light: 0xFFFFFF, dark: 0x0B0B0F)
-    /// Tusche (Text, Linien).
+    /// Tusche: Text, Gewähltes, „jetzt dran“ und die Hauptknöpfe. Im Dunkeln fast Weiß.
     static let ink = dynamic(light: inkHex, dark: 0xF2F3F5)
+    /// Schrift auf einer Tusche-Fläche.
+    static let onInk = dynamic(light: 0xFFFFFF, dark: inkHex)
     /// Grau für Nebentexte (auf dem Hintergrund mindestens 4,5:1).
-    static let mute = dynamic(light: 0x5F6672, dark: 0xA0A6B2)
+    static let mute = dynamic(light: 0x5F6672, dark: 0xA3A9B5)
+    /// Kommt noch: Felder und Nummern offener Schritte.
+    static let later = dynamic(light: 0xDFE2E9, dark: 0x2C2F39)
+    /// Bleibt übrig; dieselbe helle Fläche haben Kästen und ruhige Knöpfe.
+    static let card = dynamic(light: 0xF1F2F6, dark: 0x17181E)
     /// Feine Linien.
-    static let line = dynamic(light: 0xE8EAEE, dark: 0x26282F)
-    /// Helle Fläche für Kästen.
-    static let card = dynamic(light: 0xF5F6F9, dark: 0x17181E)
+    static let line = dynamic(light: 0xE4E6EB, dark: 0x24262D)
     /// Gesperrter Knopf: ruhige Fläche, Schrift bleibt lesbar.
     static let disabled = dynamic(light: 0xE6E8EC, dark: 0x2A2C33)
-    /// Hinweis auf ein Problem (Möbel überschneiden sich).
+    /// Hinweis auf ein Problem (über dem Budget, Möbel überschneiden sich).
     static let warn = dynamic(light: 0xB42318, dark: 0xFF9A8F)
-    /// Heller Akzentgrund: geplante Schritte, gewähltes Möbel.
-    static let tint = dynamic(light: 0xE9EBFD, dark: 0x232A66)
-    /// Rest der Strecke und Bahn des Reglers.
-    static let free = dynamic(light: 0xF0F1F5, dark: 0x1B1C23)
+    /// Schalter und Regler: im Dunkeln grau, damit der weiße Griff sichtbar bleibt.
+    static let control = dynamic(light: inkHex, dark: 0x6B7280)
     /// Gewählte Hälfte des Umschalters.
     static let raised = dynamic(light: 0xFFFFFF, dark: 0x30323B)
     /// Rand leerer Kreise, Umriss der Möbel von oben.
     static let outline = dynamic(light: 0x8A91A0, dark: 0x7D8494)
-    /// Akzent für Schrift und Linien (im Dunkeln aufgehellt, damit lesbar).
-    static let accent = dynamic(light: accentHex, dark: 0x98A1FF)
-    /// Schrift auf der Akzentfläche.
-    static let onAccent = Color.white
 
     // MARK: Maße
 
@@ -55,11 +54,11 @@ enum Grundriss {
 
     static let title = Font.custom(strongFont, size: 33, relativeTo: .largeTitle)
     /// „Geschafft.“
-    static let finale = Font.custom(strongFont, size: 46, relativeTo: .largeTitle)
+    static let finale = Font.custom(strongFont, size: 48, relativeTo: .largeTitle)
     /// Überschrift eines Blatts.
     static let page = Font.custom(strongFont, size: 30, relativeTo: .title)
     /// Name des Schritts, Name des Vorschlags.
-    static let name = Font.custom(strongFont, size: 24, relativeTo: .title2)
+    static let name = Font.custom(strongFont, size: 25, relativeTo: .title2)
     static let heading = Font.custom(strongFont, size: 20, relativeTo: .title3)
     static let strong = Font.custom(strongFont, size: 17, relativeTo: .body)
     static let body = Font.custom(regularFont, size: 17, relativeTo: .body)
@@ -71,7 +70,7 @@ enum Grundriss {
     /// Große Zahl (Einkaufssumme, Liter).
     static let bigFigure = Font.custom(regularFont, size: 44, relativeTo: .largeTitle)
     /// Preis auf der Bezahlseite.
-    static let price = Font.custom(regularFont, size: 30, relativeTo: .title)
+    static let price = Font.custom(regularFont, size: 22, relativeTo: .title3)
 
     private static func dynamic(light: UInt32, dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -99,8 +98,8 @@ extension View {
         background(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).fill(Grundriss.card))
     }
 
-    /// Fester Fuß: deckend; die Oberkante erscheint nur, solange Inhalt darunter durchrollt (`rollEnde`).
-    /// Bei sehr großer Schrift rollt der Inhalt des Fußes mit (`Rollfuss`).
+    /// Fester Fuß mit dem einen Hauptknopf der Seite, bei jeder Schriftgröße im ersten Blick. Deckend; die Oberkante erscheint nur,
+    /// solange Inhalt darunter durchrollt (`rollEnde`).
     func festerFuss<Foot: View>(@ViewBuilder _ foot: () -> Foot) -> some View {
         modifier(FesterFuss(foot: foot()))
     }
@@ -134,38 +133,119 @@ private struct FesterFuss<Foot: View>: ViewModifier {
     }
 }
 
-/// Fuß einer Seite. Bei sehr großer Schrift leer: Dort steht derselbe Inhalt am Ende der Seite.
 private struct FussLeiste<Content: View>: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
     let contentEnd: CGFloat
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        if !typeSize.isAccessibilitySize {
-            content()
-                .padding(.horizontal, Grundriss.gutter)
-                .padding(.vertical, 12)
-                .frame(maxWidth: .infinity)
-                .background(Grundriss.bg)
-                .overlay {
-                    GeometryReader { geo in
-                        Hairline().opacity(contentEnd > geo.frame(in: .global).minY + 1 ? 1 : 0)
-                    }
-                    .allowsHitTesting(false)
+        content()
+            .padding(.horizontal, Grundriss.gutter)
+            .padding(.top, 12)
+            .padding(.bottom, 16)
+            .frame(maxWidth: .infinity)
+            .background(Grundriss.bg)
+            .overlay {
+                GeometryReader { geo in
+                    Hairline().opacity(contentEnd > geo.frame(in: .global).minY + 1 ? 1 : 0)
                 }
+                .allowsHitTesting(false)
+            }
+    }
+}
+
+/// Höhe des Fotos auf einer Seite, die oben mit einem Foto beginnt.
+enum FotoHoehe {
+    /// Das Foto bekommt den Platz, den der Inhalt darunter frei lässt.
+    case fills(least: CGFloat, most: CGFloat)
+    /// Feste Höhe auf einem Bildschirm mit 852 Punkten, auf kleineren anteilig kürzer.
+    case fixed(CGFloat)
+}
+
+/// Seite, die mit einem Foto bis an die Oberkante beginnt, die Uhr liegt darauf. Auf kleinen iPhones wird nur das Foto kürzer.
+/// Rollt der Inhalt höher, deckt eine ruhige Fläche die Uhrzeile ab.
+struct FotoSeite<Bild: View, Inhalt: View>: View {
+    let height: FotoHoehe
+    @ViewBuilder let photo: (CGFloat) -> Bild
+    @ViewBuilder let content: () -> Inhalt
+    @State private var below: CGFloat = 0
+    @State private var isPast = false
+
+    var body: some View {
+        GeometryReader { geo in
+            let top = geo.safeAreaInsets.top
+            ZStack(alignment: .top) {
+                ScrollView {
+                    VStack(spacing: 0) {
+                        photo(photoHeight(geo.size.height + top))
+                            .environment(\.uhrHoehe, top)
+                            .background {
+                                GeometryReader { area in
+                                    Color.clear.preference(key: FotoEnde.self, value: area.frame(in: .global).maxY)
+                                }
+                            }
+                        content()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background {
+                                GeometryReader { area in Color.clear.preference(key: InhaltHoehe.self, value: area.size.height) }
+                            }
+                            .rollEnde()
+                    }
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollDismissesKeyboard(.interactively)
+                .ignoresSafeArea(edges: .top)
+                Color.clear.frame(height: 1)
+                    .background(Grundriss.bg, ignoresSafeAreaEdges: .top)
+                    .opacity(isPast ? 1 : 0)
+                    .allowsHitTesting(false)
+            }
+            .onPreferenceChange(FotoEnde.self) { isPast = $0 < top + 12 }
+            .onPreferenceChange(InhaltHoehe.self) { below = $0 }
+        }
+    }
+
+    private func photoHeight(_ page: CGFloat) -> CGFloat {
+        switch height {
+        case .fills(let least, let most): return min(max(page - below, least), most)
+        case .fixed(let value): return value * min(max(page / 660, 0.7), 1)
         }
     }
 }
 
-/// Derselbe Fuß am Ende der Seite, nur bei sehr großer Schrift.
-struct Rollfuss<Content: View>: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @ViewBuilder let content: () -> Content
+/// Höhe der Uhrzeile über dem Foto (0 in einem Blatt).
+private struct UhrHoehe: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
+extension EnvironmentValues {
+    var uhrHoehe: CGFloat {
+        get { self[UhrHoehe.self] }
+        set { self[UhrHoehe.self] = newValue }
+    }
+}
+
+/// Unterkante des Fotos auf dem Bildschirm.
+private struct FotoEnde: PreferenceKey {
+    static let defaultValue: CGFloat = .infinity
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = min(value, nextValue()) }
+}
+
+private struct InhaltHoehe: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+/// Weicher Schleier unter der Uhr: So bleibt sie auf jedem Foto lesbar.
+struct UhrSchleier: View {
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        if typeSize.isAccessibilitySize {
-            content().padding(.horizontal, Grundriss.gutter).padding(.top, 8)
-        }
+        let isDark = scheme == .dark
+        LinearGradient(colors: [Grundriss.bg.opacity(isDark ? 0.55 : 0.72), Grundriss.bg.opacity(isDark ? 0.36 : 0.5), Grundriss.bg.opacity(0)],
+                       startPoint: .top, endPoint: .bottom)
+            .frame(height: 96)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
@@ -223,7 +303,7 @@ struct Kopfleiste: View {
         Button(action: item.action) {
             Text(item.title)
                 .font(item.isStrong ? Grundriss.strong : Grundriss.body)
-                .foregroundStyle(item.isEnabled ? (item.isStrong ? Grundriss.accent : Grundriss.ink) : Grundriss.mute)
+                .foregroundStyle(item.isEnabled ? Grundriss.ink : Grundriss.mute)
                 .lineLimit(1)
                 .frame(minHeight: PremiumMetrics.tapTarget)
                 .contentShape(Rectangle())
@@ -239,10 +319,12 @@ struct RundKnopf: View {
     let symbol: String
     let label: String
     var isEnabled = true
+    /// Auf einem Foto: weiß mit weichem Schatten, auch im Dunkeln.
+    var isOnPhoto = false
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) { RundZeichen(symbol: symbol, isEnabled: isEnabled) }
+        Button(action: action) { RundZeichen(symbol: symbol, isEnabled: isEnabled, isOnPhoto: isOnPhoto) }
             .buttonStyle(.plain)
             .disabled(!isEnabled)
             .accessibilityLabel(label)
@@ -253,13 +335,20 @@ struct RundKnopf: View {
 struct RundZeichen: View {
     let symbol: String
     var isEnabled = true
+    var isOnPhoto = false
 
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(isEnabled ? Grundriss.ink : Grundriss.mute.opacity(0.5))
+            .foregroundStyle((isOnPhoto ? Color(hex: Grundriss.inkHex) : Grundriss.ink).opacity(isEnabled ? 1 : 0.35))
             .frame(width: PremiumMetrics.tapTarget, height: PremiumMetrics.tapTarget)
-            .background(Circle().fill(Grundriss.card))
+            .background {
+                if isOnPhoto {
+                    Circle().fill(Color.white).shadow(color: .black.opacity(0.16), radius: 6, y: 1)
+                } else {
+                    Circle().fill(Grundriss.card)
+                }
+            }
             .contentShape(Circle())
     }
 }
@@ -442,21 +531,29 @@ struct EingabeFeld: View {
     }
 }
 
-/// Breiter Pillen-Knopf in Ultramarin.
+/// Breiter Pillen-Knopf: schwarz für den nächsten Schritt der Seite, blau nur für den Knopf, der etwas erledigt.
 struct GrundrissButtonStyle: ButtonStyle {
+    var isDone = false
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var front: Color { isEnabled ? (isDone ? Grundriss.onDone : Grundriss.onInk) : Grundriss.mute }
+    private var fill: Color { isEnabled ? (isDone ? Grundriss.done : Grundriss.ink) : Grundriss.disabled }
 
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 8) {
             configuration.label
                 .font(Grundriss.strong)
                 .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
         }
-        .foregroundStyle(isEnabled ? Grundriss.onAccent : Grundriss.mute)
+        .foregroundStyle(front)
         .padding(.horizontal, 20)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 54)
-        .background(Capsule().fill(isEnabled ? Grundriss.accentFill : Grundriss.disabled))
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity)
+        .frame(height: typeSize.isAccessibilitySize ? 78 : 54)
+        .background(Capsule().fill(fill))
         .contentShape(Capsule())
         .opacity(configuration.isPressed ? 0.82 : 1)
     }
@@ -478,14 +575,14 @@ struct GrundrissQuietButtonStyle: ButtonStyle {
     }
 }
 
-/// Dritter Knopf: nur Schrift in Ultramarin, mittig.
+/// Dritter Knopf: nur Schrift, mittig.
 struct GrundrissLinkButtonStyle: ButtonStyle {
     var alignment: Alignment = .center
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Grundriss.strong)
-            .foregroundStyle(Grundriss.accent)
+            .foregroundStyle(Grundriss.ink)
             .multilineTextAlignment(alignment == .center ? .center : .leading)
             .frame(maxWidth: .infinity, minHeight: PremiumMetrics.tapTarget, alignment: alignment)
             .contentShape(Rectangle())
@@ -495,6 +592,8 @@ struct GrundrissLinkButtonStyle: ButtonStyle {
 
 extension ButtonStyle where Self == GrundrissButtonStyle {
     static var grundriss: GrundrissButtonStyle { GrundrissButtonStyle() }
+    /// Hakt etwas ab: blau.
+    static var grundrissDone: GrundrissButtonStyle { GrundrissButtonStyle(isDone: true) }
 }
 
 extension ButtonStyle where Self == GrundrissQuietButtonStyle {

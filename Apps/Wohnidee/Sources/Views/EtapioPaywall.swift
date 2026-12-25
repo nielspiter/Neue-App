@@ -2,7 +2,7 @@ import StoreKit
 import SwiftUI
 import PhotoCore
 
-/// Bezahlseite: dasselbe Zimmer in drei Stilen, was Etapio Plus bringt, beide Abos, ein Knopf und die erste Abbuchung
+/// Bezahlseite: ein Beispielzimmer mit Schritten und Preisen, was Etapio Plus bringt, beide Abos, ein Knopf und die erste Abbuchung
 /// mit Tag und Betrag. Preise kommen immer von Apple; ohne Antwort steht keiner da.
 struct EtapioPaywall: View {
     let onClose: () -> Void
@@ -73,20 +73,8 @@ struct EtapioPaywall: View {
 
     var body: some View {
         Group {
-            if isLarge {
-                largePage
-            } else {
-                // Das Bild wird kleiner, bevor Preise oder Bedingungen aus dem Bildschirm fallen; danach rollt die Seite.
-                ViewThatFits(in: .vertical) {
-                    page(image: 238)
-                    page(image: 196)
-                    page(image: 150)
-                    ScrollView { page(image: 150) }
-                }
-                .frame(maxHeight: .infinity, alignment: .top)
-            }
+            if isLarge { largePage } else { page }
         }
-        .statusBarShield()
         .grundrissScreen()
         .task {
             await core.purchases.loadProducts()
@@ -102,79 +90,75 @@ struct EtapioPaywall: View {
 
     // MARK: Aufbau
 
-    private func page(image height: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            DreiStile()
-                .frame(height: height)
-                .overlay(alignment: .topLeading) { closeButton(isOnPhoto: true).padding(12) }
+    /// Das Bild wird kürzer, bevor Preise oder Bedingungen aus dem Bildschirm fallen; danach rollt die Seite.
+    private var page: some View {
+        FotoSeite(height: .fills(least: 200, most: 360)) { height in
+            VStack(spacing: 0) {
+                BeispielSchritte(height: height - 36)
+                Budgetstrecke(changes: BeispielSchritte.changes, budget: BeispielSchritte.budget).accessibilityHidden(true)
+            }
+            .overlay(alignment: .topLeading) {
+                closeButton(isOnPhoto: true).padding(.leading, Grundriss.gutter).modifier(UnterUhr())
+            }
+        } content: {
             VStack(alignment: .leading, spacing: 0) {
                 headline
-                benefits.padding(.top, 12)
                 plans.padding(.top, 20)
-                buyButton.padding(.top, 12)
-                finePrint.padding(.top, 10)
-                HStack(spacing: 24) { linkButtons }
-                    .frame(maxWidth: .infinity)
+                buyButton.padding(.top, 14)
+                finePrint.padding(.top, 14)
+                links(isRow: true).padding(.top, 8)
             }
             .padding(.horizontal, Grundriss.gutter)
-            .padding(.top, 16)
-            .padding(.bottom, 4)
+            .padding(.top, 20)
+            .padding(.bottom, 8)
         }
     }
 
-    /// Größte Schrift: ohne Bild, erst Preise und Knopf, dann Bedingungen, Vorteile und Pflichtlinks.
+    /// Größte Schrift: ohne Bild, erst die Preise, der Knopf fest unten, dann Bedingungen, Vorteile und Pflichtlinks.
     private var largePage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                closeButton(isOnPhoto: false).padding(.leading, -8)
+                closeButton(isOnPhoto: false)
                 headline
                 plans
-                buyButton
                 finePrint
                 Hairline()
                 benefits
-                VStack(alignment: .leading, spacing: 0) { linkButtons }
+                links(isRow: false)
             }
             .padding(.horizontal, Grundriss.gutter)
+            .rollEnde()
             .padding(.bottom, PremiumMetrics.section)
         }
+        .festerFuss { buyButton }
+        .statusBarShield()
     }
 
     private func closeButton(isOnPhoto: Bool) -> some View {
-        Button {
+        RundKnopf(symbol: "xmark", label: coreText("common.close"), isOnPhoto: isOnPhoto) {
             Haptics.tap()
             onClose()
-        } label: {
-            Image(systemName: "xmark")
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(isOnPhoto ? Color(hex: Grundriss.inkHex) : Grundriss.ink)
-                .frame(width: PremiumMetrics.tapTarget, height: PremiumMetrics.tapTarget)
-                .background(Circle().fill(isOnPhoto ? Color.white : Grundriss.card))
-                .contentShape(Circle())
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(coreText("common.close"))
         .accessibilityIdentifier("paywall.close")
     }
 
     private var headline: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
             Text(isLarge ? T("paywall.headline.short") : T("paywall.headline"))
-                .font(.custom(Grundriss.strongFont, size: 27, relativeTo: .title))
-                .tracking(-0.6)
+                .font(Grundriss.name)
+                .tracking(-0.5)
                 .minimumScaleFactor(0.7)
                 .accessibilityAddTraits(.isHeader)
-            if !isLarge { Text(T("paywall.sub")).font(Grundriss.note).foregroundStyle(Grundriss.mute) }
+            if !isLarge { Text(T("paywall.sub")).font(Grundriss.note) }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
     private var benefits: some View {
-        VStack(alignment: .leading, spacing: isLarge ? 14 : 6) {
+        VStack(alignment: .leading, spacing: 14) {
             ForEach(AppRecipe.benefits, id: \.self) { text in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Image(systemName: "checkmark").font(.system(size: isLarge ? 24 : 14, weight: .semibold)).foregroundStyle(Grundriss.accent)
-                        .accessibilityHidden(true)
+                    Image(systemName: "checkmark").font(.system(size: 24, weight: .semibold)).accessibilityHidden(true)
                     Text(text).font(Grundriss.body).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -196,58 +180,39 @@ struct EtapioPaywall: View {
                     }
                 }
             }
-        } else if isLarge {
-            VStack(spacing: 12) { ForEach(offers) { card($0) } }
         } else {
-            HStack(alignment: .top, spacing: 10) { ForEach(offers) { card($0) } }
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 0) {
+                ForEach(offers) { offer in
+                    Hairline()
+                    row(offer)
+                }
+                if isLarge { Hairline() }
+            }
         }
     }
 
-    private func card(_ offer: Offer) -> some View {
+    /// Ein Abo als Zeile: Ring, Name, was dazugehört, rechts der Preis.
+    private func row(_ offer: Offer) -> some View {
         let isOn = offer.id == selected?.id
-        let shape = RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous)
         return Button {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            VStack(alignment: .leading, spacing: 1) {
-                HStack(spacing: 8) {
+            HStack(alignment: isLarge ? .top : .center, spacing: 12) {
+                WahlPunkt(isOn: isOn).padding(.top, isLarge ? 8 : 0)
+                VStack(alignment: .leading, spacing: 1) {
                     Text(T(offer.isYearly ? "paywall.year" : "paywall.monthly")).font(Grundriss.strong)
-                    Spacer(minLength: 0)
-                    ZStack {
-                        if isOn {
-                            Circle().fill(Grundriss.accentFill)
-                            Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Grundriss.onAccent)
-                        } else {
-                            Circle().strokeBorder(Grundriss.outline, lineWidth: 1.6)
-                        }
-                    }
-                    .frame(width: 24, height: 24)
-                    .accessibilityHidden(true)
+                    if isLarge { Text(T(offer.isYearly ? "paywall.inYear" : "paywall.month", offer.price)).font(Grundriss.body) }
+                    Text(detail(offer)).font(Grundriss.note).foregroundStyle(Grundriss.mute)
                 }
-                if isLarge {
-                    // Betrag und Zeitraum in einem Satz, damit nichts nur als Zahl dasteht.
-                    Text(T(offer.isYearly ? "paywall.inYear" : "paywall.month", offer.price)).font(Grundriss.body)
-                    Text(offer.trialDays > 0 ? T("paywall.trial", offer.trialDays) : T("paywall.trial.none"))
-                        .font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                } else {
-                    Text(offer.price).font(Grundriss.price).tracking(-0.8).lineLimit(1).minimumScaleFactor(0.6)
-                    Text(offer.perMonth.map { T("paywall.month", $0) } ?? T("paywall.everyMonth"))
-                        .font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                    if offer.trialDays > 0 {
-                        Text(T("paywall.trial", offer.trialDays)).font(Grundriss.noteStrong)
-                    } else {
-                        Text(T("paywall.trial.none")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                    }
-                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if !isLarge { Text(offer.price).font(Grundriss.price).lineLimit(1).fixedSize() }
             }
             .multilineTextAlignment(.leading)
             .foregroundStyle(Grundriss.ink)
-            .padding(14)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(shape.fill(Grundriss.bg))
-            .overlay(shape.strokeBorder(isOn ? Grundriss.accent : Grundriss.line, lineWidth: isOn ? 2 : 1))
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -255,11 +220,17 @@ struct EtapioPaywall: View {
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 
+    /// „2,50 € im Monat, 7 Tage gratis“
+    private func detail(_ offer: Offer) -> String {
+        let trial = offer.trialDays > 0 ? T("paywall.trial", offer.trialDays) : T("paywall.trial.none")
+        return [offer.perMonth.map { T("paywall.month", $0) } ?? "", trial].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
     @ViewBuilder private var buyButton: some View {
         if let offer = selected {
             Button { buy(offer) } label: {
                 if isBuying {
-                    ProgressView().tint(Grundriss.onAccent)
+                    ProgressView().tint(Grundriss.mute)
                 } else {
                     Text(offer.trialDays > 0 ? T("paywall.cta.trial", offer.trialDays) : T("paywall.cta.start"))
                 }
@@ -273,18 +244,17 @@ struct EtapioPaywall: View {
     // MARK: Kleingedrucktes
 
     private var finePrint: some View {
-        VStack(alignment: isLarge ? .leading : .center, spacing: isLarge ? 12 : 0) {
+        VStack(alignment: .leading, spacing: isLarge ? 12 : 2) {
             if let offer = selected {
                 Text(offer.terms(now: CoreClock.now))
                 if let note = reminderNote(offer) { Text(note) }
             }
-            Text(T("paywall.free"))
+            if isLarge { Text(T("paywall.free")) }
         }
         .font(isLarge ? Grundriss.note : Grundriss.small)
         .foregroundStyle(Grundriss.mute)
-        .multilineTextAlignment(isLarge ? .leading : .center)
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func reminderNote(_ offer: Offer) -> String? {
@@ -297,10 +267,25 @@ struct EtapioPaywall: View {
         }
     }
 
-    @ViewBuilder private var linkButtons: some View {
-        link(T("paywall.link.restore")) { restore() }
-        link(T("paywall.link.terms")) { openURL(core.config.legal.terms) }
-        link(T("paywall.link.privacy")) { openURL(core.config.legal.privacy) }
+    @ViewBuilder private func links(isRow: Bool) -> some View {
+        let restoreLink = link(T("paywall.link.restore")) { restore() }
+        let terms = link(T("paywall.link.terms")) { openURL(core.config.legal.terms) }
+        let privacy = link(T("paywall.link.privacy")) { openURL(core.config.legal.privacy) }
+        if isRow {
+            HStack(spacing: 8) {
+                restoreLink
+                Spacer(minLength: 0)
+                terms
+                Spacer(minLength: 0)
+                privacy
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                restoreLink
+                terms
+                privacy
+            }
+        }
     }
 
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
@@ -356,35 +341,74 @@ struct EtapioPaywall: View {
     }
 }
 
-/// Dasselbe Zimmer in drei Stilen, je ein Drittel. Immer als Beispielbilder beschriftet: Die App schreibt Vorschläge und erzeugt kein Bild.
-private struct DreiStile: View {
-    private let styles: [Style] = [.classic, .japandi, .midcentury]
+/// Was ein Vorschlag bringt, an einem anderen Zimmer als dem ersten: drei Schritte an ihrer Stelle, jeder mit seinem Preis.
+/// Immer als Beispiel beschriftet.
+private struct BeispielSchritte: View {
+    let height: CGFloat
+    static let budget = 500
+
+    static var changes: [InteriorProposal.Change] {
+        let steps: [(String, Int, Int, PhotoSpot)] = [
+            (T("paywall.demo.1"), 50, 120, PhotoSpot(x: 8, y: 43)),
+            (T("paywall.demo.2"), 40, 90, PhotoSpot(x: 53, y: 46)),
+            (T("paywall.demo.3"), 60, 140, PhotoSpot(x: 73, y: 61))
+        ]
+        return steps.map { title, low, high, spot in
+            InteriorProposal.Change(title: title, kind: "decor", detail: "", diy: true, priceMin: low, priceMax: high, minutes: 0, spot: spot)
+        }
+    }
 
     var body: some View {
-        GeometryReader { geo in
-            let part = geo.size.width / 3
-            ZStack(alignment: .topLeading) {
-                ForEach(styles.indices, id: \.self) { index in
-                    Image(styles[index].imageName).resizable().scaledToFill()
-                        .frame(width: geo.size.width, height: geo.size.height)
-                        .clipped()
-                        .mask(alignment: .leading) { Rectangle().frame(width: part).offset(x: part * CGFloat(index)) }
-                }
-                ForEach(1..<3, id: \.self) { index in
-                    Rectangle().fill(Color.white).frame(width: 2).offset(x: part * CGFloat(index) - 1)
-                }
-                HStack(spacing: 0) {
-                    ForEach(styles) { style in
-                        FotoSchild(text: style.title, isSmall: true).frame(width: part)
-                    }
-                }
-                .padding(.bottom, 10)
-                .frame(height: geo.size.height, alignment: .bottom)
+        let image = UIImage(named: "DemoBedroom") ?? UIImage()
+        let changes = Self.changes
+        // Auf kleinen iPhones ist das Bild zu kurz für Schilder: Dann stehen nur die Nummern darin.
+        let hasLabels = height >= 236
+        RaumFoto(image: image, changes: changes, marks: hasLabels ? .none : .all, tag: T("ideas.example.label"), height: height, isUnderClock: true)
+            .overlay { if hasLabels { GeometryReader { geo in labels(changes, image: image.size, frame: geo.size) } } }
+            .clipped()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("ideas.example.label") + ": " + changes.map { $0.title + ", " + $0.priceText }.joined(separator: "; "))
+    }
+
+    private func labels(_ changes: [InteriorProposal.Change], image: CGSize, frame: CGSize) -> some View {
+        // Oberkante der drei Schilder: das erste unter seiner Stelle, die beiden anderen darüber.
+        let tops: [CGFloat] = [frame.height * 0.58, max(frame.height * 0.242, 62), frame.height * 0.412]
+        return ZStack(alignment: .topLeading) {
+            ForEach(changes.indices, id: \.self) { index in
+                let point = SpotMap.position(changes[index].spot ?? PhotoSpot(x: 50, y: 50), image: image, frame: frame)
+                Rectangle().fill(Color(hex: Grundriss.inkHex))
+                    .frame(width: 2, height: abs(tops[index] + 24 - point.y))
+                    .offset(x: point.x - 1, y: min(tops[index] + 24, point.y))
+                Circle().fill(Color(hex: Grundriss.inkHex))
+                    .overlay(Circle().strokeBorder(Color.white, lineWidth: 2))
+                    .frame(width: 11, height: 11)
+                    .offset(x: point.x - 5.5, y: point.y - 5.5)
             }
+            label(1, changes[0]).padding(.leading, 20).offset(y: tops[0])
+            label(2, changes[1]).padding(.leading, frame.width * 0.25).offset(y: tops[1])
+            label(3, changes[2]).padding(.trailing, 12).frame(width: frame.width, alignment: .trailing).offset(y: tops[2])
         }
-        .overlay(alignment: .topTrailing) { FotoSchild(text: T("paywall.examples"), isSmall: true).padding(12) }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("paywall.examples") + ": " + styles.map(\.title).joined(separator: ", "))
+        .frame(width: frame.width, height: frame.height, alignment: .topLeading)
+        .dynamicTypeSize(...DynamicTypeSize.large)
+    }
+
+    private func label(_ number: Int, _ change: InteriorProposal.Change) -> some View {
+        HStack(spacing: 8) {
+            Text("\(number)").font(.custom(Grundriss.strongFont, fixedSize: 13))
+                .frame(width: 24, height: 24)
+                .background(Circle().fill(Color(hex: 0xDFE2E9)))
+            VStack(alignment: .leading, spacing: 0) {
+                Text(change.title).font(Grundriss.smallStrong)
+                Text(change.priceText).font(Grundriss.small)
+            }
+            .lineLimit(1)
+            .fixedSize()
+        }
+        .foregroundStyle(Color(hex: Grundriss.inkHex))
+        .padding(.leading, 9)
+        .padding(.trailing, 12)
+        .frame(height: 48)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.white).shadow(color: .black.opacity(0.14), radius: 6, y: 1))
     }
 }
 

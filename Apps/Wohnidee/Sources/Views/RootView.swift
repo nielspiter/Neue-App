@@ -44,7 +44,7 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "ideas", title: T("tab.ideas"), systemImage: "house") {
-                    IdeasView(rooms: rooms, onNew: chooseNew, onManual: { addsManualRoom = true }, onOpen: open, onToggle: toggle,
+                    IdeasView(rooms: rooms, onNew: chooseNew, onManual: { addsManualRoom = true }, onOpen: open, onToggle: toggle, onChange: saveChanges,
                               onProgressPhoto: { room, data in
                                   room.updateProgress(photo: data)
                                   try? context.save()
@@ -63,12 +63,12 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
-            // Jede Seite hat ihren eigenen einen Hauptknopf; ein zweiter blauer Knopf in der Leiste entfällt.
+            // Jede Seite hat ihren eigenen einen Hauptknopf; ein zweiter Knopf in der Leiste entfällt.
             hidesScanButtonOn: ["ideas", "rooms", "plan", "profile"],
             onScan: chooseNew
         )
         .badgeCelebration(store: badges)
-        .sheet(item: $choosing, onDismiss: startChosen) { choice in
+        .fullScreenCover(item: $choosing, onDismiss: startChosen) { choice in
             StylePickerView(room: choice.room) { request in
                 chosen = request
                 choosing = nil
@@ -88,8 +88,10 @@ struct RootView: View {
                 countsAsScan: { $0.isUsable },
                 onClose: { scan = nil }
             ) { result in
-                AnyView(resultView(result, request))
+                AnyView(resultView(result, request).environment(\.theme, AppRecipe.theme))
             }
+            // Auf dem schwarzen Grund der Kamera wäre der schwarze Knopf der App nicht zu sehen.
+            .environment(\.theme, AppRecipe.cameraTheme)
         }
         .reviewPrompt(core: core, isBusy: scan != nil)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
@@ -111,6 +113,7 @@ struct RootView: View {
             photo: Self.storePhoto(result.isDemo) ?? result.image, proposal: result.output, isDemo: result.isDemo && !Self.isScreenshotRun,
             request: request,
             onRetake: result.retake,
+            onClose: result.close,
             onCorrect: result.canReanalyze && !result.isDemo ? result.reanalyze : nil,
             onSave: { room in
                 result.close()
@@ -132,6 +135,10 @@ struct RootView: View {
     private func toggle(_ room: SavedRoom, _ index: Int) {
         // Erledigter Schritt = gelungener Moment; die Bewertungsbitte kommt so erst nach echtem Fortschritt.
         if room.toggleStep(index) { core.notePositiveMoment() }
+        saveChanges()
+    }
+
+    private func saveChanges() {
         try? context.save()
         Achievements.evaluate(rooms: rooms, badges: badges)
     }
@@ -156,6 +163,7 @@ struct RootView: View {
         for room in rooms { context.delete(room) }
         try? context.save()
         badges.reset()
+        UserDefaults.standard.removeObject(forKey: EinstiegView.storageKey)
         AppLanguage.select("")
     }
 
@@ -164,7 +172,8 @@ struct RootView: View {
     /// Nur für automatische Bildschirmfotos: `-startTab rooms|plan|profile` öffnet einen Reiter. `-seedDemo YES` legt zwei
     /// Beispielräume an, `-seedDone YES` einen fertigen Raum, `-seedEmpty YES` keinen; alle drei löschen vorher, was da ist, damit
     /// jedes Foto denselben Stand zeigt. `-shotOpen raum` öffnet den Raum (`farbe`, `stellprobe`, `schritt`, `erledigt` zusätzlich
-    /// das jeweilige Blatt, siehe `RoomDetailView`).
+    /// das jeweilige Blatt, siehe `RoomDetailView`), `-shotStart ansehen|bezahlt` ein Blatt der Startseite (`IdeasView`),
+    /// `-shotPick YES` die Auswahl vor der Kamera.
     private func prepareScreenshotRun() {
         let defaults = UserDefaults.standard
         if let start = defaults.string(forKey: "startTab"), ["ideas", "rooms", "plan", "profile"].contains(start) { tab = start }
@@ -177,6 +186,7 @@ struct RootView: View {
             if core.gate.freeScansUsed == 0 { core.gate.recordSuccessfulScan() }
         }
         if defaults.bool(forKey: "shotManual") { addsManualRoom = true }
+        if defaults.bool(forKey: "shotPick") { chooseNew() }
         guard !shot.isEmpty else { return }
         let all = (try? context.fetch(FetchDescriptor<SavedRoom>())) ?? []
         if let room = all.max(by: { $0.lastWorkedAt < $1.lastWorkedAt }) { open(room) }
