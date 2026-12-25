@@ -21,10 +21,10 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
 
 ## Eigener Nutzen (Apple 4.3)
 - **„Beste Wahl heute“:** Karte mit der Geruchsfahne an jedem Sitz in der Farbe seines Urteils, darunter genau eine Empfehlung und das maßstäbliche Band des
-  Büchsenlichts. Der empfohlene Sitz trägt den schwarzen Ring, unter den übrigen steht eine Zeile in derselben Richtung wie das Zeichen: beim Haken
+  Büchsenlichts. Der empfohlene Sitz trägt den schwarzen Ring, die übrigen eine kürzere, blassere Fahne und nur ihren Namen. Ist keiner empfohlen, steht unter jedem eine Zeile in derselben Richtung wie das Zeichen: beim Haken
   „Passt bis 16 Uhr“, sonst „Passt ab 16 Uhr“ oder „Braucht N/NO“ (`SeatText.mapLine`, getestet). Kirrung, Suhle und Co. tragen Zeichen und Namen.
   Dicht stehende Sitze: Zeichen rücken höchstens 16 Punkte zur Seite, eine Fahne endet vor dem nächsten Zeichen (`PlumeRoom`), Namen gehen vor Zeilen.
-  Unter dem Lichtband steht der Wind nur dort, wo er dreht.
+  Unter dem Lichtband steht der Wind nur dort, wo er dreht; sein dunkles Ende heißt „Ende Büchsenlicht“, mit Uhrzeit nur, wenn die grüne Zeile sie nicht nennt.
   „Am längsten“ nur, wenn es genau einen solchen Sitz gibt. Kartengrund: Apple Standard in vollen Farben mit Gelände, darüber der eigene Moos- bzw. Waldton (`MapTone`);
   außerhalb des Reviers ein Schleier, auf Luftbildern ein dunkler. Luftbild mit und ohne Namen bleiben wählbar (auch beim Wählen einer Stelle, mit einem Tipp), beides Apple-Karten.
   Regel (`SeatOutlook.swift`, getestet): Der Sitz muss jetzt passen („knapp“ zählt nicht), dann gewinnt der, der am längsten passt, dann der nähere

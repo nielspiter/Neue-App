@@ -259,6 +259,7 @@
 "wind.asOf.hand" = "ręcznie · stan na %@";
 "light.from" = "Światło od %@";
 "light.until" = "Światło do %@";
+"light.end" = "Koniec światła";
 "light.again" = "Światło znów od %@";
 "light.over" = "Koniec światła";
 "sit.lightFrom" = "Światło strzeleckie od";
@@ -403,6 +404,7 @@
 "me.lookLanguage" = "Wygląd i język";
 "me.wins.title" = "Wiatr w dni udanych polowań";
 "me.wins.dot" = "Sukces";
+"me.wins.days" = "Jedna kropka to jeden udany dzień.";
 "me.wins.none" = "jeszcze bez sukcesu z zapisanym wiatrem";
 "me.wins.empty" = "Jeszcze pusto: gdy zapiszesz odstrzał z amboną i wiatrem, pojawi się przy niej punkt.";
 "me.wins.noWind" = "Bez zapisanego wiatru: %d";

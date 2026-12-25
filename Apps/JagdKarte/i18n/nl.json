@@ -252,6 +252,7 @@
  "wind.asOf.hand": "handmatig · stand %@",
  "light.from": "Schietlicht vanaf %@",
  "light.until": "Schietlicht tot %@",
+ "light.end": "Einde schietlicht",
  "light.again": "Schietlicht weer vanaf %@",
  "light.over": "Schietlicht voorbij",
  "sit.lightFrom": "Schietlicht vanaf",
@@ -460,6 +461,7 @@
  "me.lookLanguage": "Weergave en taal",
  "me.wins.title": "Wind bij jouw successen",
  "me.wins.dot": "Succes",
+ "me.wins.days": "Eén punt is één dag met succes.",
  "me.wins.none": "nog geen succes met wind",
  "me.wins.empty": "Nog leeg: noteer je een afschot met hoogzit en wind, dan verschijnt daar een punt.",
  "me.wins.noWind": "Zonder wind genoteerd: %d"

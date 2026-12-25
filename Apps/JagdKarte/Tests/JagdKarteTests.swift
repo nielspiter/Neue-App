@@ -1180,6 +1180,8 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(lines(seat), ["Bachsitz", SeatText.mapLine(outlook, good: [.w], wind: .sw) ?? ""])
         XCTAssertEqual(lines(seat, chosen: true), ["Bachsitz"])
         XCTAssertEqual(lines(seat, large: true), ["Bachsitz"])
+        XCTAssertEqual(FacilityPin.lines(seat, outlook: outlook, wind: .sw, isChosen: false, isQuiet: true, large: false).map(\.text), ["Bachsitz"],
+                       "neben der Empfehlung steht der Rest auf der Sitzseite")
         XCTAssertEqual(lines(bait), ["Kirrung"])
         let bare = NameLayout.Item(id: UUID(), isSeat: false, point: CGPoint(x: 100, y: 100), radius: 6, size: FacilityPin.size([]))
         XCTAssertTrue(NameLayout.spots([bare], short: [bare.id: .zero], in: CGRect(x: 0, y: 0, width: 390, height: 800)).isEmpty)
@@ -1196,6 +1198,31 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(length(150, 200), 80, accuracy: 0.001, "liegt daneben")
         XCTAssertEqual(length(130, 100), 30, accuracy: 0.001, "dicht daran bleibt ein Rest")
         XCTAssertEqual(PlumeRoom.trimmed(east, from: seat, start: 14, others: []).dx, 80, accuracy: 0.001)
+    }
+
+    /// Neben dem empfohlenen Sitz ist eine Fahne kürzer, zeigt in dieselbe Richtung und schaut immer noch unter dem Zeichen hervor.
+    func testQuietPlumeIsShorter() {
+        let quiet = PlumeRoom.quiet(CGVector(dx: 60, dy: -80), start: 14)
+        XCTAssertEqual(quiet.dx, 37.2, accuracy: 0.001)
+        XCTAssertEqual(quiet.dy, -49.6, accuracy: 0.001)
+        XCTAssertEqual(PlumeRoom.quiet(CGVector(dx: 40, dy: 0), start: 14).dx, 30, accuracy: 0.001)
+        XCTAssertEqual(PlumeRoom.quiet(CGVector(dx: 20, dy: 0), start: 14).dx, 20, accuracy: 0.001, "nie länger als die volle")
+    }
+
+    /// Strecke: Marken weichen einander aus, ohne über die Reviergrenze zu ragen.
+    @MainActor
+    func testMarksStayInsideTheBorder() throws {
+        let fit = try XCTUnwrap(RevierFit(DemoData.boundary, size: CGSize(width: 196, height: 204), padding: 1.5))
+        let border = DemoData.boundary.map { fit.point($0) }, lat = DemoData.center.lat, lon = DemoData.center.lon
+        let places = [Coord(lat: lat + 0.0050, lon: lon - 0.0085), Coord(lat: lat + 0.0072, lon: lon + 0.0088), Coord(lat: lat + 0.0078, lon: lon + 0.0058),
+                      Coord(lat: lat + 0.0057, lon: lon - 0.0085)]
+        let radii: [CGFloat] = [15, 11, 11, 11]
+        let marks = SpotLayout.kept(places.map { fit.point($0) }, radii: radii, fixed: 0, inside: border)
+        for (p, r) in zip(marks, radii) {
+            XCTAssertTrue(Geo.contains(DemoData.boundary, fit.coord(at: p)))
+            XCTAssertFalse(NameLayout.crosses(border, CGRect(x: p.x - r * 0.7, y: p.y - r * 0.7, width: r * 1.4, height: r * 1.4)))
+        }
+        XCTAssertEqual(marks[0], fit.point(places[0]), "das jüngste Stück bleibt an seinem Ort")
     }
 
     /// Zeichen, die sich verdecken, rücken auseinander, aber nie weit; der gewählte Sitz bleibt an seinem Ort.

@@ -144,6 +144,7 @@ struct ProfileScreen: View {
                     legend(T("me.wins.dot")) { Circle().fill(AppRecipe.ink).frame(width: 11, height: 11) }
                     legend(T("seat.goodWind")) { Rectangle().fill(AppRecipe.flagGood).frame(width: 18, height: 5) }
                 }
+                Text(T("me.wins.days")).jk(13).foregroundStyle(AppRecipe.caption)
                 // Bei sehr großer Schrift ist der Kranz klein: Dann steht jeder Sitz auch in Worten da.
                 if big {
                     ForEach(Array(seats.enumerated()), id: \.element.id) { item in

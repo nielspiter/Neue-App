@@ -351,10 +351,11 @@ struct MapScreen: View {
         return MKPolygon(coordinates: outer, count: outer.count, interiorPolygons: holes)
     }
 
-    /// Auf Luftbildern immer dunkel: Heller Schleier sähe dort wie Nebel aus.
+    /// Auf Luftbildern immer dunkel: Heller Schleier sähe dort wie Nebel aus. Am Tag so dicht, dass Apples Ortsnamen, die sich nicht abschalten lassen,
+    /// neben der Grenze kaum noch zu sehen sind.
     private var veilColor: Color {
         if kind != .standard { return Color.black.opacity(0.45) }
-        return AppRecipe.page.opacity(scheme == .dark ? 0.55 : 0.64)
+        return AppRecipe.page.opacity(scheme == .dark ? 0.55 : 0.74)
     }
 
     /// Gut die halbe Breite der Grenzlinie in Kartenpunkten bei der jetzigen Größe. Grob gestuft, damit nicht jeder Zoom einen neuen Schleier baut.
@@ -412,17 +413,17 @@ struct MapScreen: View {
         var shifts: [UUID: CGPoint] = [:]
     }
 
-    /// Jeder Sitz trägt seine Fahne; der, von dem unten die Rede ist, die kräftigste und den Ring.
+    /// Jeder Sitz trägt seine Fahne; nur der, von dem unten die Rede ist, die volle und den Ring. Neben ihm treten die übrigen zurück.
     private func pin(_ f: Facility, day: WindTimeline, chosen: UUID?, marks: Marks) -> FacilityPin {
         let plume: ScentPlumeView? = marks.plumes[f.id].map { plumeView(f, $0, isQuiet: chosen != nil && f.id != chosen) }
-        return FacilityPin(facility: f, wind: slot?.direction, outlook: day.outlook(good: f.goodWinds), isChosen: f.id == chosen, name: marks.names[f.id],
+        return FacilityPin(facility: f, wind: slot?.direction, outlook: day.outlook(good: f.goodWinds), isChosen: f.id == chosen, isQuiet: chosen != nil && f.id != chosen, name: marks.names[f.id],
                            plume: plume, shift: marks.shifts[f.id] ?? .zero)
     }
 
     private func plumeView(_ f: Facility, _ reach: CGVector, isQuiet: Bool) -> ScentPlumeView {
         let color = scentColor(f, slot?.direction), isDrawn = kind == .standard
         // Auf dem Luftbild bleiben alle Fahnen kräftig, sonst gehen sie im Wald unter.
-        return ScentPlumeView(reach: reach, color: color, threadColor: isDrawn ? color.opacity(0.85) : .white.opacity(0.9), strength: isQuiet && isDrawn ? 0.8 : 1)
+        return ScentPlumeView(reach: reach, color: color, threadColor: isDrawn ? color.opacity(0.85) : .white.opacity(0.9), strength: isQuiet && isDrawn ? 0.55 : 1)
     }
 
     /// Wie weit und wohin die Fahne eines Sitzes auf dem Bildschirm reicht. Gemessen wird nur der Abstand zweier Punkte, ein Versatz der Karte hebt sich auf.
@@ -440,9 +441,9 @@ struct MapScreen: View {
         // Der gewählte Sitz zuerst: Sein Name bekommt den besten Platz.
         for f in facilities.filter({ $0.id == chosen }) + facilities.filter({ $0.id != chosen }) {
             guard let p = proxy.convert(f.coord.clCoordinate, to: .named(Self.space)) else { continue }
-            let isSeat = f.kind.isSeat, isChosen = f.id == chosen
+            let isSeat = f.kind.isSeat, isChosen = f.id == chosen, isQuiet = chosen != nil && !isChosen
             let outlook = day.outlook(good: f.goodWinds)
-            let lines = FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, large: big)
+            let lines = FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, isQuiet: isQuiet, large: big)
             short[f.id] = FacilityPin.shortSize(lines, large: big)
             if isSeat { reaches[f.id] = plumeReach(f, from: p, proxy) }
             items.append(NameLayout.Item(id: f.id, isSeat: isSeat, point: p,
@@ -458,6 +459,7 @@ struct MapScreen: View {
         for item in items {
             guard var reach = reaches[item.id] else { continue }
             if item.id != chosen {
+                if chosen != nil { reach = PlumeRoom.quiet(reach, start: item.radius) }
                 let others = items.filter { $0.id != item.id }.map { (point: $0.point, radius: $0.radius) }
                 reach = PlumeRoom.trimmed(reach, from: item.point, start: item.radius, others: others)
             }
@@ -778,7 +780,7 @@ struct MapScreen: View {
         } else {
             VStack(spacing: 14) {
                 choice(chosen)
-                lightPart(day)
+                lightPart(day, chosen)
             }
             .padding(.horizontal, 20)
             .padding(.top, 14)
@@ -822,16 +824,31 @@ struct MapScreen: View {
     }
 
     /// Büchsenlicht: mit Vorhersage das maßstäbliche Band, sonst nur die Uhrzeit.
-    @ViewBuilder private func lightPart(_ day: WindTimeline) -> some View {
+    @ViewBuilder private func lightPart(_ day: WindTimeline, _ chosen: WindTimeline) -> some View {
         if let light {
             // Nur bis wann; wie lange noch, steht auf der Sitzseite und im Reiter „Ansitz“.
             VStack(alignment: .leading, spacing: 6) {
-                Text(light.line).jk(15).monospacedDigit().foregroundStyle(AppRecipe.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                if day.hasForecast, case .until(let dusk) = light {
+                    // Beschriftet das dunkle Ende des Bands: Gelb ist Büchsenlicht, nicht die Eignung. Vorgelesen wird es mit dem Band.
+                    lightText(lightEnd(dusk, chosen), .trailing).accessibilityHidden(true)
+                } else {
+                    lightText(light.line, .leading)
+                }
                 if day.hasForecast { LightBand(timeline: day, hour: $hour) }
             }
         }
+    }
+
+    private func lightText(_ text: String, _ side: Alignment) -> some View {
+        Text(text).jk(15).monospacedDigit().foregroundStyle(AppRecipe.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: side)
+    }
+
+    /// „Ende Büchsenlicht“, mit Uhrzeit nur, wenn sie nicht schon in der grünen Zeile darüber steht.
+    private func lightEnd(_ dusk: Date, _ chosen: WindTimeline) -> String {
+        let state = best.map { SeatText.lead(revierSeats, timeline: chosen, best: $0).state } ?? ""
+        return state.contains(dusk.clock) ? T("light.end") : T("light.end") + " " + dusk.clock
     }
 
     /// Es fehlt noch etwas: ein Satz und der Knopf dazu.

@@ -259,6 +259,7 @@
 "wind.asOf.hand" = "von Hand · Stand %@";
 "light.from" = "Büchsenlicht ab %@";
 "light.until" = "Büchsenlicht bis %@";
+"light.end" = "Ende Büchsenlicht";
 "light.again" = "Büchsenlicht wieder ab %@";
 "light.over" = "Büchsenlicht vorbei";
 "sit.lightFrom" = "Büchsenlicht ab";
@@ -403,6 +404,7 @@
 "me.lookLanguage" = "Aussehen und Sprache";
 "me.wins.title" = "Wind bei deinen Erfolgen";
 "me.wins.dot" = "Erfolg";
+"me.wins.days" = "Ein Punkt ist ein Tag mit Erfolg.";
 "me.wins.none" = "noch kein Erfolg mit Wind";
 "me.wins.empty" = "Noch leer: Trägst du einen Abschuss mit Sitz und Wind ein, steht hier bei diesem Sitz ein Punkt.";
 "me.wins.noWind" = "Ohne Windangabe: %d";

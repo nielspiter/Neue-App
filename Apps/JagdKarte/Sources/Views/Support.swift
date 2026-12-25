@@ -21,6 +21,12 @@ enum ScreenshotSupport {
     static var offline: Bool { UserDefaults.standard.bool(forKey: "shotOffline") }
     /// `-shotScroll YES`: Bezahlseite bis zum Ende gerollt.
     static var scrolled: Bool { UserDefaults.standard.bool(forKey: "shotScroll") }
+    /// `-shotGround 50.505/9.252`: Mitte des Beispiel-Reviers für dieses Foto. So lässt sich eine Gegend suchen, in der Apple keinen Ortsnamen anschneidet.
+    static var ground: Coord? {
+        guard isShot, let raw = UserDefaults.standard.string(forKey: "shotGround") else { return nil }
+        let parts = raw.split(separator: "/").compactMap { Double($0) }
+        return parts.count == 2 ? Coord(lat: parts[0], lon: parts[1]) : nil
+    }
 
     /// Fotos zeigen immer den 20. Dezember des laufenden Jagdjahres, 9:41 wie in der Statusleiste. So passen Licht, Wind und Strecke zusammen.
     static var now: Date {
@@ -42,7 +48,7 @@ enum ScreenshotSupport {
 
 /// Beispiel-Revier für Bildschirmfotos und den ersten Blick (Vogelsberg, Hessen; frei erfundene Namen und Zahlen).
 enum DemoData {
-    static let center = Coord(lat: 50.5050, lon: 9.2400)
+    static let center = ScreenshotSupport.ground ?? Coord(lat: 50.5050, lon: 9.2400)
 
     private static func p(_ dLat: Double, _ dLon: Double) -> Coord { Coord(lat: center.lat + dLat, lon: center.lon + dLon) }
 
@@ -261,8 +267,8 @@ struct MapCredit: View {
     }
 }
 
-/// Zeichen einer Einrichtung auf der Karte. Jeder Sitz trägt seine Geruchsfahne in der Farbe seines Urteils, Namen und eine Zeile dazu; der empfohlene
-/// dazu Hochsitz, Haken und schwarzen Ring. Andere Einrichtungen (Kirrung, Suhle …) sind eine kleine helle Scheibe mit ihrem Zeichen und Namen.
+/// Zeichen einer Einrichtung auf der Karte. Jeder Sitz trägt seine Geruchsfahne in der Farbe seines Urteils und seinen Namen; der empfohlene
+/// dazu Hochsitz, Haken und schwarzen Ring. Die Zeile unter dem Namen steht nur, wenn kein Sitz empfohlen ist, sonst erst nach dem Antippen. Andere Einrichtungen (Kirrung, Suhle …) sind eine kleine helle Scheibe mit ihrem Zeichen und Namen.
 /// Die Tippfläche ist größer als das Zeichen (Handschuhe).
 struct FacilityPin: View {
     let facility: Facility
@@ -271,6 +277,8 @@ struct FacilityPin: View {
     let outlook: SeatOutlook
     /// Der Sitz, von dem unten die Rede ist.
     var isChosen = false
+    /// Ein anderer Sitz ist empfohlen: Dieser zeigt nur Zeichen und Namen.
+    var isQuiet = false
     /// Lage der Beschriftung unter dem Zeichen, `nil` = kein Platz.
     var name: NameLayout.Spot?
     /// Geruchsfahne in Bildpunkten, `nil` = keine.
@@ -303,13 +311,13 @@ struct FacilityPin: View {
     }
 
     /// Name, darunter eine Zeile in derselben Richtung wie das Zeichen: „Passt bis 16 Uhr“, „Passt ab 16 Uhr“, „Braucht N/NO“.
-    /// Beim gewählten Sitz steht alles Weitere im Blatt.
-    static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, large: Bool) -> [Line] {
+    /// Beim gewählten Sitz steht alles Weitere im Blatt, bei den übrigen neben ihm (`isQuiet`) nach dem Antippen.
+    static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, isQuiet: Bool = false, large: Bool) -> [Line] {
         // Bei sehr großer Schrift nur die Namen: Farbe und Zeichen sagen, ob der Wind passt, der Rest steht nach dem Antippen.
-        // Kirrung, Suhle und Kamera heißen immer beim Namen, etwas leiser als die Sitze.
-        guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 18 : 12.5, isNote: !large)] }
+        // Kirrung, Suhle und Kamera heißen immer beim Namen, etwas kleiner als die Sitze, aber ebenso dunkel.
+        guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 18 : 12.5)] }
         var result = [Line(text: f.name, size: large ? 22 : isChosen ? 17 : 14)]
-        if !isChosen, !large, let note = SeatText.mapLine(outlook, good: f.goodWinds, wind: wind) {
+        if !isChosen, !isQuiet, !large, let note = SeatText.mapLine(outlook, good: f.goodWinds, wind: wind) {
             result.append(Line(text: note, size: 13, isNote: true))
         }
         return result
@@ -357,7 +365,7 @@ struct FacilityPin: View {
     }
 
     private func caption(_ spot: NameLayout.Spot, _ large: Bool) -> some View {
-        let all = Self.lines(facility, outlook: outlook, wind: wind, isChosen: isChosen, large: large)
+        let all = Self.lines(facility, outlook: outlook, wind: wind, isChosen: isChosen, isQuiet: isQuiet, large: large)
         let lines = spot.isShort ? Self.shortened(all, large: large) : all
         return VStack(spacing: 0) {
             ForEach(Array(lines.enumerated()), id: \.offset) { item in
@@ -442,6 +450,16 @@ struct ScentPlumeView: View {
 enum PlumeRoom {
     /// Kürzer wird keine Fahne: So weit schaut sie über den Rand ihres Zeichens hinaus.
     static let least: CGFloat = 16
+    /// So lang ist eine Fahne neben dem empfohlenen Sitz, gemessen an ihrer vollen Länge.
+    static let quietShare: CGFloat = 0.62
+
+    /// Fahne eines Sitzes neben dem empfohlenen: kürzer, Richtung bleibt. Die volle Länge zeigt seine Seite.
+    static func quiet(_ reach: CGVector, start: CGFloat) -> CGVector {
+        let whole = hypot(reach.dx, reach.dy)
+        guard whole > 0.1 else { return reach }
+        let share = max(whole * quietShare, min(whole, start + least)) / whole
+        return CGVector(dx: reach.dx * share, dy: reach.dy * share)
+    }
 
     /// Die Fahne eines Sitzes, gekürzt vor dem ersten Zeichen, das sie sonst verdecken würde. Richtung und Farbe bleiben.
     /// `start`: Rand des eigenen Zeichens, vom Mittelpunkt aus.
@@ -588,8 +606,12 @@ enum NameLayout {
                 return CGPoint(x: offset.x + dx, y: offset.y)
             }
             let options = tries.map(inside)
-            // Etwas Luft ringsum, damit kein fremder Punkt am Namen klebt.
-            let clear = options.filter { offset in !taken.contains { $0.intersects(box(offset).insetBy(dx: -5, dy: -2)) } }
+            // Etwas Luft ringsum, damit kein fremder Punkt am Namen klebt. Bei sehr großer Schrift brauchen Kirrung und Suhle mehr davon:
+            // Lieber steht dort nur ihr Zeichen als ein Name dicht an einem Sitz.
+            let isRoomy = strict && !item.isSeat
+            let air = isRoomy ? CGSize(width: 14, height: 10) : CGSize(width: 5, height: 2)
+            let others = isRoomy ? taken.filter { !$0.contains(item.point) } : taken
+            let clear = options.filter { offset in !others.contains { $0.intersects(box(offset).insetBy(dx: -air.width, dy: -air.height)) } }
             // Zuerst die Plätze, die oben und unten ganz im Freien liegen.
             let open = clear.filter { box($0).minY >= bounds.minY && box($0).maxY <= bounds.maxY } + clear
             let inland = open.filter { offset in !borders.contains { crosses($0, box(offset).insetBy(dx: -4, dy: -3)) } }

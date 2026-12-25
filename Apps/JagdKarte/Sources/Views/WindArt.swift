@@ -411,7 +411,8 @@ struct RevierCutout: View {
     }
 
     private func drawSpots(_ ctx: GraphicsContext, _ fit: RevierFit) {
-        let points = SpotLayout.spread(spots.map { fit.point($0.coord) }, radii: spots.map { $0.isLatest ? 15 : 11 }, fixed: spots.firstIndex { $0.isLatest })
+        let radii: [CGFloat] = spots.map { $0.isLatest ? 15 : 11 }
+        let points = SpotLayout.kept(spots.map { fit.point($0.coord) }, radii: radii, fixed: spots.firstIndex { $0.isLatest }, inside: boundary.map { fit.point($0) })
         let all = Array(zip(spots, points))
         // Das jüngste Stück zuletzt, damit es obenauf liegt.
         for (spot, p) in all where !spot.isLatest { TrackArt.disc(ctx, spot.species, at: p, radius: 11, isLatest: false) }
@@ -486,6 +487,40 @@ enum SpotLayout {
             guard far > limit else { return to }
             return CGPoint(x: from.x + dx / far * limit, y: from.y + dy / far * limit)
         }
+    }
+
+    /// Wie `spread`, aber keine Marke ragt über die Reviergrenze: Was hinausgeschoben würde, rückt nach innen und die Nachbarn weichen.
+    /// Reicht der Platz nicht, zählt die Grenze mehr als die Luft zwischen den Marken.
+    static func kept(_ points: [CGPoint], radii: [CGFloat], fixed: Int?, inside border: [CGPoint]) -> [CGPoint] {
+        var result = spread(points, radii: radii, fixed: fixed)
+        guard border.count >= 3, radii.count == points.count else { return result }
+        var area = Path()
+        area.addLines(border)
+        area.closeSubpath()
+        for round in 0..<12 {
+            // Drei Punkte Rand: halbe Grenzlinie und etwas Luft.
+            let pulled: [CGPoint] = zip(result, radii).map { inland($0, room: $1 + 3, border: border, area: area) }
+            let isDone = zip(result, pulled).allSatisfy { hypot($0.x - $1.x, $0.y - $1.y) < 0.1 }
+            result = isDone || round == 11 ? pulled : spread(pulled, radii: radii, fixed: fixed)
+            if isDone { break }
+        }
+        return result
+    }
+
+    /// Der Punkt, mindestens `room` von der Grenze nach innen gerückt.
+    private static func inland(_ p: CGPoint, room: CGFloat, border: [CGPoint], area: Path) -> CGPoint {
+        var nearest = p, distance = CGFloat.infinity
+        for i in border.indices {
+            let a = border[i], b = border[(i + 1) % border.count]
+            let dx = b.x - a.x, dy = b.y - a.y, whole = dx * dx + dy * dy
+            let part = whole > 0 ? min(max(((p.x - a.x) * dx + (p.y - a.y) * dy) / whole, 0), 1) : 0
+            let q = CGPoint(x: a.x + part * dx, y: a.y + part * dy), far = hypot(p.x - q.x, p.y - q.y)
+            if far < distance { nearest = q; distance = far }
+        }
+        let side: CGFloat = area.contains(p) ? 1 : -1
+        // Genau auf der Linie gibt es keine Richtung: Dann bleibt die Marke, wo sie ist.
+        guard distance > 0.01, side * distance < room - 0.05 else { return p }
+        return CGPoint(x: nearest.x + (p.x - nearest.x) / distance * side * room, y: nearest.y + (p.y - nearest.y) / distance * side * room)
     }
 
     private static func separate(_ points: [CGPoint], fixed: Int?, _ need: (Int, Int) -> CGFloat) -> [CGPoint] {

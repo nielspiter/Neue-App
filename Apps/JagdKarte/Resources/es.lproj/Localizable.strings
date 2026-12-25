@@ -259,6 +259,7 @@
 "wind.asOf.hand" = "a mano · a las %@";
 "light.from" = "Luz de tiro desde las %@";
 "light.until" = "Luz de tiro hasta las %@";
+"light.end" = "Fin de la luz de tiro";
 "light.again" = "Luz de tiro de nuevo desde las %@";
 "light.over" = "Ya no hay luz de tiro";
 "sit.lightFrom" = "Luz de tiro desde";
@@ -403,6 +404,7 @@
 "me.lookLanguage" = "Aspecto e idioma";
 "me.wins.title" = "Viento en tus días con éxito";
 "me.wins.dot" = "Éxito";
+"me.wins.days" = "Un punto es un día con éxito.";
 "me.wins.none" = "aún sin éxito con viento anotado";
 "me.wins.empty" = "Aún vacío: cuando anotes una captura con puesto y viento, aparecerá un punto en ese puesto.";
 "me.wins.noWind" = "Sin viento anotado: %d";

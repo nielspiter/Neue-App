@@ -1039,6 +1039,10 @@
   "de": "Büchsenlicht bis %@",
   "en": "Shooting light until %@"
  },
+ "light.end": {
+  "de": "Ende Büchsenlicht",
+  "en": "End of shooting light"
+ },
  "light.again": {
   "de": "Büchsenlicht wieder ab %@",
   "en": "Shooting light again from %@"
@@ -1614,6 +1618,10 @@
  "me.wins.dot": {
   "de": "Erfolg",
   "en": "Success"
+ },
+ "me.wins.days": {
+  "de": "Ein Punkt ist ein Tag mit Erfolg.",
+  "en": "One dot is one successful day."
  },
  "me.wins.none": {
   "de": "noch kein Erfolg mit Wind",
