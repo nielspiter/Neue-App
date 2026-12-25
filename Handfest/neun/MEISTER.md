@@ -36,3 +36,9 @@ Stand: nach zwei Prüferantworten überarbeitet, selbst geprüft, noch keine neu
 
 ## Nach Runde 2
 Alle „muss“-Punkte beider Prüfer eingearbeitet, siehe letzter Abschnitt in BAUPLAN.md. Nicht übernommen: „Alle Pflichtangaben vollständig“ (klingt nach rechtlicher Zusage, die App nennt nur die Zahl) und „Nachfragen“ bei Angeboten (dafür gibt es noch keinen Text und keine Funktion).
+
+## Ursachenrunde (gilt vor allem oben; vorher: `arbeit/vor_ursache/`)
+- **01, 07:** geflieste Wand (60 × 60 cm, vom Boden aus) mit Maßband, beide Male 4,80 m breit; auf 07 steht die Rechnung schmaler davor.
+- **02, 11:** ein Maß je Leiste, jeder Tag hat seinen Strich. Dicht gedrängt wächst das Maß für alle; was nicht passt, ist durchtrennt und nennt seine Tage. „Zahlung erfassen“ bei jeder Überfälligen, ab der zweiten nur als Text.
+- **04:** echtes Blatt klein (72 breit), darunter jede Position und die Summen, E-Mail direkt über „Senden“.
+- **09, 10:** „Erinnern“ in einer Zeile, Haken für die Zahlung, Tagesstriche, „Heute“ im ersten Bild.
