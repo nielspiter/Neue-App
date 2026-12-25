@@ -2,7 +2,7 @@ import XCTest
 import SwiftData
 @testable import SchlafTagebuch
 
-/// „Wecker stellen“ und „Gute Nacht“ sind zwei Schritte. Geklingelt wird in jedem Fall, auch wenn der zweite ausbleibt.
+/// „Wecker stellen“ und „Nacht eintragen“ sind zwei Schritte. Geklingelt wird in jedem Fall, auch wenn der zweite ausbleibt.
 @MainActor
 final class StellenTests: XCTestCase {
     private let calendar = Calendar.current
@@ -63,7 +63,7 @@ final class StellenTests: XCTestCase {
         XCTAssertNil(NightStart.begin(in: context, engine: engine, defaults: defaults, now: tap.addingTimeInterval(0.3)))
         XCTAssertTrue(engine.isSet, "Gestellt bleibt gestellt")
         XCTAssertEqual(try count(context), 0)
-        // „Gute Nacht“ doppelt getippt: eine Nacht.
+        // „Nacht eintragen“ doppelt getippt: eine Nacht.
         XCTAssertNotNil(NightStart.begin(in: context, engine: engine, defaults: defaults, now: tap.addingTimeInterval(2)))
         XCTAssertNil(NightStart.begin(in: context, engine: engine, defaults: defaults, now: tap.addingTimeInterval(2.2)))
         XCTAssertNil(NightStart.beginWithoutAlarm(in: context, engine: engine, defaults: defaults, now: tap.addingTimeInterval(3)))
@@ -85,7 +85,7 @@ final class StellenTests: XCTestCase {
         NightStart.set(engine: engine, defaults: defaults, now: at(1, 0, 40))
         XCTAssertEqual(engine.currentAlarm, at(1, 7, 0), "Heute, nicht morgen")
         XCTAssertEqual(engine.currentWindow, 20)
-        // „Gute Nacht“ vergessen: Wer um 0:40 stellt, liegt schon.
+        // „Nacht eintragen“ vergessen: Wer um 0:40 stellt, liegt schon.
         let night = try XCTUnwrap(NightStart.wake(in: context, engine: engine, defaults: defaults, now: at(1, 7, 2)))
         XCTAssertEqual(night.bedtime, at(1, 0, 40))
         XCTAssertEqual(night.wakeTime, at(1, 7, 2))
@@ -103,7 +103,7 @@ final class StellenTests: XCTestCase {
         engine.stop()
     }
 
-    // MARK: „Gute Nacht“ vergessen
+    // MARK: „Nacht eintragen“ vergessen
 
     func testForgottenGoodNightRingsAndAsksForTheBedtime() throws {
         let defaults = try suite("test.vergessen"), context = try store()
@@ -113,7 +113,7 @@ final class StellenTests: XCTestCase {
         engine.tick(now: at(1, 6, 39))
         XCTAssertFalse(engine.isSounding)
         engine.tick(now: at(1, 6, 45))
-        XCTAssertTrue(engine.isSounding, "Klingelt leise auch ohne „Gute Nacht“")
+        XCTAssertTrue(engine.isSounding, "Klingelt leise auch ohne „Nacht eintragen“")
         XCTAssertTrue(engine.rings)
         XCTAssertTrue(engine.hasRung)
         engine.tick(now: at(1, 7, 0, 5))
@@ -347,7 +347,7 @@ final class StellenTests: XCTestCase {
             XCTAssertEqual(facts(false, level).first?.title, closed)
         }
         XCTAssertFalse((facts(true, nil) + facts(false, nil)).contains { $0.title == closed }, "Vor der Antwort von iOS")
-        XCTAssertTrue(facts(true, nil).contains { $0.title == T("facts.forgot") }, "Klingelt auch ohne „Gute Nacht“")
+        XCTAssertTrue(facts(true, nil).contains { $0.title == T("facts.forgot") }, "Klingelt auch ohne „Nacht eintragen“")
     }
 
     // MARK: Verlauf
@@ -396,6 +396,36 @@ final class StellenTests: XCTestCase {
         }
     }
 
+    func testEveryClockTimeHasItsOwnArcAndTheyGetThicker() {
+        let sunX = LouderGeometry(width: 353).sunX
+        for window in 1...AlarmSettings.maxWindow {
+            let steps = LoudSteps.steps(window: window), arcs = LoudSteps.arcs(steps, sunX: sunX)
+            XCTAssertEqual(arcs.count, steps.count)
+            XCTAssertEqual(arcs.map(\.width), arcs.map(\.width).sorted(), "Später heißt nie dünner")
+            XCTAssertEqual(arcs.last?.width, LouderGeometry.widths.first, "Zur Weckzeit am dicksten")
+            for index in steps.indices.dropLast() {
+                XCTAssertEqual(sunX - arcs[index].radius, LoudSteps.x(index, of: steps.count, sunX: sunX), accuracy: 0.01, "Bogen über seiner Uhrzeit")
+            }
+        }
+        XCTAssertTrue(LoudSteps.arcs(LoudSteps.steps(window: 0), sunX: sunX).isEmpty, "Sofort laut: nur die Sonne, wie auf der Weckzeit-Seite")
+    }
+
+    func testTheWeekShowsTheTappedNightOrTheLatest() {
+        let nights = (1...3).map { day -> NightFacts in
+            let bed = at(day, 23, 0)
+            return NightFacts(bedtime: bed, wakeTime: bed.addingTimeInterval(8 * 3600), feeling: day)
+        }
+        let items = SunGroup.items(nights, calendar: calendar)
+        XCTAssertEqual(WeekSuns.shown(items, selected: nil)?.id, nights[2].bedtime)
+        XCTAssertEqual(WeekSuns.shown(items, selected: nights[0].bedtime)?.id, nights[0].bedtime)
+        XCTAssertEqual(WeekSuns.shown(items, selected: at(20, 23, 0))?.id, nights[2].bedtime, "Gelöschte Nacht")
+        XCTAssertNil(WeekSuns.shown([], selected: nil))
+        for item in items { XCTAssertTrue(item.spoken.contains(Feeling.title(Int(item.feeling))) && item.spoken.contains(item.detail), "VoiceOver liest alles") }
+        let empty = WeekSuns.emptyWeek(now: at(3, 9, 0), calendar: calendar)
+        XCTAssertEqual(empty.count, 7)
+        XCTAssertEqual(Set(empty.map(\.feeling)), [0], "Ohne Einträge keine erfundene Sonne")
+    }
+
     func testRingsOnTheHomeSunCountTheGentleRise() {
         XCTAssertEqual([0, 1, 4, 5, 12, 20, 40].map { SunScene.rings(window: $0) }, [0, 1, 1, 2, 3, 5, 5], "Je vier Minuten ein Ring")
         for window in [0, 5, 20, 40] {
@@ -414,7 +444,7 @@ final class StellenTests: XCTestCase {
 
     func testLongWordsOnTheSunShrinkInsteadOfBreaking() {
         XCTAssertEqual(NightHomeView.sunLines("Welterusten"), 1)
-        XCTAssertEqual(NightHomeView.sunLines("Gute Nacht"), 2)
+        XCTAssertEqual(NightHomeView.sunLines("Nacht eintragen"), 2)
     }
 
     func testProtocolPictureShowsTheNightsOfThePDF() {

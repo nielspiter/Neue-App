@@ -192,7 +192,7 @@ struct SoundPage: View {
     }
 }
 
-/// „So klingelt der Wecker“: der Ton Schritt für Schritt als wachsende Ringe, darunter, wann er klingelt und wann nicht. Was die Sicherung kann, hängt an der Erlaubnis;
+/// „So klingelt der Wecker“: der Ton Schritt für Schritt als dicker werdende Bögen, darunter, wann er klingelt und wann nicht. Was die Sicherung kann, hängt an der Erlaubnis;
 /// versprochen wird nur, was sie hergibt.
 struct AlarmFactsSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -240,7 +240,7 @@ struct AlarmFactsSheet: View {
             VStack(alignment: .leading, spacing: 0) {
                 RoundHeadButton(label: T("common.done")) { dismiss() }.padding(.top, 4)
                 PageTitle(T("facts.title"), size: 28).padding(.top, 14)
-                picture.padding(.top, 28)
+                LoudSteps(alarm: alarm, window: window).padding(.top, 20)
                 list(T("facts.also"), Self.facts(rings: true, level: level, backup: backup)).padding(.top, 28)
                 list(T("facts.not"), Self.facts(rings: false, level: level, backup: backup)).padding(.top, 28)
                 InlineAction { action.padding(.top, 24) }
@@ -252,19 +252,6 @@ struct AlarmFactsSheet: View {
         .coversStatusBar()
         .nachtBackground()
         .task(id: scenePhase) { level = await SafetyLevel.current() }
-    }
-
-    // MARK: Bild
-
-    /// Der Horizont reicht von Rand zu Rand.
-    private var picture: some View {
-        LoudSteps(alarm: alarm, window: window)
-            .overlay(alignment: .top) {
-                Rectangle().fill(Palette.skyline).frame(height: 2)
-                    .padding(.horizontal, -Metrics.side)
-                    .padding(.top, LoudSteps.height - 2)
-                    .accessibilityHidden(true)
-            }
     }
 
     // MARK: Listen

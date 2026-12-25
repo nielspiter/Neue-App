@@ -5,7 +5,7 @@
 "alarm.discard.title" = "Le modifiche non sono ancora salvate.";
 "alarm.keep" = "Continua a modificare";
 "alarm.set" = "Imposta sveglia: %@";
-"bed.ask.sub" = "Basta un’ora approssimativa. Ieri non hai toccato “Buonanotte”.";
+"bed.ask.sub" = "Basta un’ora approssimativa. Ieri non hai toccato “Annota la notte”.";
 "bed.ask.title" = "A che ora sei andato/a a letto?";
 "common.cancel" = "Annulla";
 "common.done" = "Fine";
@@ -26,7 +26,7 @@
 "diary.add.text" = "Aggiungi";
 "diary.bed.missing" = "Manca l’ora in cui sei andato/a a letto";
 "diary.day.missing" = "Nessuna voce, tocca per aggiungerla";
-"diary.empty.body" = "La sera imposta la sveglia e tocca “Buonanotte” quando ti corichi.";
+"diary.empty.body" = "La sera imposta la sveglia e tocca “Annota la notte” quando ti corichi.";
 "diary.empty.go" = "Vai a Notte";
 "diary.empty.title" = "La tua prima notte inizia stasera";
 "diary.foot" = "Data del risveglio · dati inseriti da te";
@@ -40,7 +40,7 @@
 "evening.note" = "Annota la serata";
 "evening.one" = "Serata: %@";
 "evening.sub" = "Scegli che cosa c’è stato oggi. Aiuta nei confronti. Puoi anche saltare.";
-"evening.tip" = "Quando ti corichi tocca “Buonanotte”. Metti l’iPhone in carica e bloccalo, lascia Tintono aperto.";
+"evening.tip" = "Quando ti corichi tocca “Annota la notte”. Metti l’iPhone in carica e bloccalo, lascia Tintono aperto.";
 "evening.title" = "Com’è andata la serata?";
 "facts.allow" = "Consenti la sveglia di riserva";
 "facts.also" = "Suona anche se";
@@ -48,7 +48,7 @@
 "facts.closed.missing" = "Manca l’autorizzazione.";
 "facts.closed.notification" = "Allora arrivano solo notifiche con suono. Se l’iPhone è in silenzioso, restano mute anche quelle.";
 "facts.closed.system" = "Allora suona la sveglia di riserva, subito forte: %@.";
-"facts.forgot" = "non hai toccato “Buonanotte”";
+"facts.forgot" = "non hai toccato “Annota la notte”";
 "facts.loud" = "forte";
 "facts.not" = "Non suona se";
 "facts.off" = "l’iPhone è spento o scarico";
@@ -75,7 +75,7 @@
 "home.day.tomorrow" = "Domani, %@";
 "home.free" = "Notte senza sveglia";
 "home.last.add" = "Annota l’ultima notte";
-"home.sun.night" = "Per il diario. La sveglia suona comunque.";
+"home.sun.night" = "Facoltativo, a letto";
 "home.sun.sub" = "Imposta la sveglia";
 "home.unset" = "Non ancora impostata";
 "home.without" = "Stanotte senza sveglia";
@@ -173,7 +173,7 @@
 "pdf.filename" = "Registro del sonno";
 "pdf.footer" = "Tintono non fornisce alcuna diagnosi.";
 "pdf.nights" = "Notti";
-"pdf.note" = "Tutti i dati provengono dalle annotazioni della persona; non è stato misurato nulla. “In letto” va da “Buonanotte” al momento di alzarsi. “Sonno” è questo tempo meno quello stimato per addormentarsi; il tempo sveglio di notte non è sottratto. “–” significa: non indicato.";
+"pdf.note" = "Tutti i dati provengono dalle annotazioni della persona; non è stato misurato nulla. “In letto” va da “Annota la notte” al momento di alzarsi. “Sonno” è questo tempo meno quello stimato per addormentarsi; il tempo sveglio di notte non è sottratto. “–” significa: non indicato.";
 "pdf.subtitle" = "Creato con Tintono il %@";
 "pdf.title" = "Registro del sonno";
 "plan.bed" = "A letto verso le";
@@ -246,7 +246,7 @@
 "q.wake.title" = "A che ora vuoi alzarti?";
 "ramp.handle" = "Inizio del suono piano";
 "reminder.at" = "alle %@";
-"reminder.body" = "È ora di rilassarti. Imposta la sveglia e tocca “Buonanotte” quando ti corichi.";
+"reminder.body" = "È ora di rilassarti. Imposta la sveglia e tocca “Annota la notte” quando ti corichi.";
 "reminder.denied" = "Le notifiche sono disattivate per Tintono. Consentile in Impostazioni";
 "reminder.offer" = "L’ora della sveglia o il sonno necessario è cambiato. Spostare il promemoria alle %@?";
 "reminder.offer.keep" = "Lascia l’ora";
@@ -263,7 +263,7 @@
 "settings.sound" = "Suono della sveglia";
 "settings.sound.hint" = "Sceglie il suono e ne riproduce un estratto";
 "settings.vibrate" = "Vibrazione";
-"sleep.button" = "Buonanotte";
+"sleep.button" = "Annota la notte";
 "sound.bells" = "Campane del mattino";
 "sound.bowl" = "Campana tibetana";
 "sound.wood" = "Marimba";

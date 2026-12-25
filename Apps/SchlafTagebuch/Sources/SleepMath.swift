@@ -2,7 +2,7 @@ import Foundation
 
 /// Rechnungen für Tagebuch und Verlauf. Die App misst nichts: alles beruht auf den Einträgen und auf Start und Stopp der Nacht.
 enum SleepMath {
-    /// Zeit von „Gute Nacht“ bis zum Aufstehen, abzüglich der geschätzten Einschlafdauer. Nie negativ.
+    /// Zeit von „Nacht eintragen“ bis zum Aufstehen, abzüglich der geschätzten Einschlafdauer. Nie negativ.
     static func sleepDuration(bed: Date, wake: Date, latencyMinutes: Int = 0) -> TimeInterval {
         max(0, wake.timeIntervalSince(bed) - Double(latencyMinutes) * 60)
     }
@@ -69,7 +69,7 @@ enum SleepMath {
         return values.reduce(0, +) / Double(values.count)
     }
 
-    /// Mittlere Zeit im Bett (von „Gute Nacht“ bis zum Aufstehen, ohne Abzug).
+    /// Mittlere Zeit im Bett (von „Nacht eintragen“ bis zum Aufstehen, ohne Abzug).
     static func averageInBed(_ nights: [NightFacts]) -> TimeInterval? {
         let values = nights.compactMap(\.inBed)
         guard !values.isEmpty else { return nil }
@@ -253,7 +253,7 @@ enum NightRecovery: Equatable {
     /// Kurz nach der Weckzeit = jetzt aufgestanden, viel später = Weckzeit als bester Anhalt.
     static func wakeTime(now: Date, alarm: Date) -> Date { now.timeIntervalSince(alarm) < 3 * 3600 ? now : alarm }
 
-    /// Wecker gestellt, „Gute Nacht“ nie getippt: weiter bis zur Weckzeit oder den Morgen öffnen. `nil` = nicht dieser Fall.
+    /// Wecker gestellt, „Nacht eintragen“ nie getippt: weiter bis zur Weckzeit oder den Morgen öffnen. `nil` = nicht dieser Fall.
     static func decide(set state: NightState?, now: Date = .now) -> NightRecovery? {
         guard let state, state.isOnlySet, let alarm = state.alarm else { return nil }
         if let stopped = state.stoppedAt { return .finish(wake: stopped) }

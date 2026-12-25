@@ -3,10 +3,10 @@ import SwiftData
 import PhotoCore
 
 /// Eine laufende Nacht: Nachtbildschirm (dunkel, Weckzeit, Wecker) → Wecker aus → Morgen-Eintrag. Der Wecker läuft schon, wenn diese
-/// Ansicht erscheint (`NightStart`). Klingelt es, ohne dass „Gute Nacht“ getippt war, dient sie ab dem ersten Ton (`night == nil`).
+/// Ansicht erscheint (`NightStart`). Klingelt es, ohne dass „Nacht eintragen“ getippt war, dient sie ab dem ersten Ton (`night == nil`).
 struct NightFlowView: View {
     let night: Night?
-    /// Gerade mit „Gute Nacht“ begonnen; sonst läuft die Nacht nach einem Neustart der App weiter.
+    /// Gerade mit „Nacht eintragen“ begonnen; sonst läuft die Nacht nach einem Neustart der App weiter.
     let isNew: Bool
     let onFinish: (Night?) -> Void
 
@@ -79,7 +79,7 @@ struct NightFlowView: View {
     }
 }
 
-/// Abend-Notizen, die schon vor „Gute Nacht“ gewählt sind. Gelten nur für den laufenden Abend und wandern dann in die Nacht.
+/// Abend-Notizen, die schon vor „Nacht eintragen“ gewählt sind. Gelten nur für den laufenden Abend und wandern dann in die Nacht.
 enum EveningDraft {
     static let hours = 18.0
 

@@ -3,11 +3,12 @@ import SwiftData
 import PhotoCore
 
 /// Startseite „Nacht“ mit zwei Zuständen und einer Sonne als Knopf. Nicht gestellt: Uhrzeit und Tonringe grau, die Sonne stellt den
-/// Wecker. Gestellt: Uhrzeit kräftig, Haken, Ringe in Bernstein, und dieselbe Sonne heißt „Gute Nacht“. Erst dieser Tipp beginnt die Nacht.
+/// Wecker. Gestellt: Uhrzeit kräftig, Haken, Ringe in Bernstein, und dieselbe Sonne heißt „Nacht eintragen“. Erst dieser Tipp
+/// beginnt die Nacht; er ist freiwillig.
 struct NightHomeView: View {
     /// Wecker stellen oder die gestellte Zeit ändern (nach dem Speichern der Einstellungen).
     let onAlarm: () -> Void
-    /// „Gute Nacht“.
+    /// „Nacht eintragen“.
     let onNight: () -> Void
     /// Nur diese Nacht ohne Wecker.
     let onFree: () -> Void
@@ -107,21 +108,17 @@ struct NightHomeView: View {
             .padding(.horizontal, Metrics.side)
             Spacer(minLength: 14)
             sun(radius: radius)
-            VStack(alignment: .leading, spacing: 0) {
-                // Oben ist alles erledigt, die Sonne ist nur fürs Tagebuch. Danach die eine Bedingung, damit er auch klingelt.
-                if isSet { keepText }
-                ways
-            }
-            .padding(.horizontal, Metrics.side)
-            .padding(.top, isSet ? 12 : 14)
-            .frame(minHeight: below, alignment: .top)
+            ways
+                .padding(.horizontal, Metrics.side)
+                .padding(.top, 14)
+                .frame(minHeight: below, alignment: .top)
         }
         .padding(.top, 4)
         .frame(minHeight: size.height, alignment: .top)
     }
 
     /// Sehr große Schrift: Die Seite rollt, Nebenwege stehen als Liste. Gestellt sind die Zeilen kleiner und die Zeiten stehen unter der
-    /// Sonne: „Gute Nacht“ gehört ins erste Bild. Dieses füllt den Bildschirm genau, damit die Menüleiste keine Zeile durchschneidet.
+    /// Sonne: „Nacht eintragen“ gehört ins erste Bild. Dieses füllt den Bildschirm genau, damit die Menüleiste keine Zeile durchschneidet.
     private func big(size: CGSize) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
@@ -211,9 +208,9 @@ struct NightHomeView: View {
                     StateCircle(on: true, size: isBig ? 40 : 32)
                     stateText(T("night.set"), limit: 36).lineLimit(isBig ? 1 : nil)
                 }
+                // Reihenfolge: Er steht, App offen lassen und nur sperren, danach freiwillig die Sonne.
                 if !isBig { times.padding(.top, 6) }
-                // Sehr große Schrift: hier oben, damit der Satz sicher im ersten Bild steht.
-                if isBig { keepText.padding(.top, 6) }
+                keepText.padding(.top, 6)
                 if !AlarmWarnings.texts(engine).isEmpty {
                     AlarmWarnings(ink: Palette.ink, mark: Palette.accent).padding(.top, 12)
                 }
@@ -252,7 +249,7 @@ struct NightHomeView: View {
         }
     }
 
-    /// Sehr große Schrift: Auf der Sonne ist kein Platz, darum steht der Satz zu „Gute Nacht“ gleich darunter.
+    /// Sehr große Schrift: Auf der Sonne ist kein Platz, darum steht „Freiwillig, beim Hinlegen“ gleich darunter.
     private var diaryText: some View {
         Text(T("home.sun.night")).font(Typo.scaled(17, weight: .regular, limit: 26)).foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -308,8 +305,8 @@ struct NightHomeView: View {
         VStack(spacing: 4) {
             Text(sunTitle).font(Typo.scaled(32, weight: .semibold, limit: isBig ? 53 : 38)).lineLimit(Self.sunLines(sunTitle))
             if isSet, !isBig {
-                // Auf kleinen iPhones ist die Sonne schmaler: dort drei Zeilen statt winziger Schrift.
-                Text(T("home.sun.night")).font(Typo.scaled(16, weight: .regular, limit: 20)).lineLimit(radius < 100 ? 3 : 2)
+                // Eine kurze Zeile; auf kleinen iPhones ist die Sonne schmaler, dort zwei statt winziger Schrift.
+                Text(T("home.sun.night")).font(Typo.scaled(16, weight: .regular, limit: 20)).lineLimit(radius < 100 ? 2 : 1)
             }
         }
         .minimumScaleFactor(0.5)

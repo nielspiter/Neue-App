@@ -254,8 +254,9 @@ extension View {
         return safeAreaInset(edge: .bottom, spacing: 0) { FixedAction(content: content, staysFixed: staysFixed) }
     }
 
-    /// Unterer Rand einer Rollfläche: Zeilen laufen weich aus, statt an Leiste oder Knopf durchgeschnitten zu werden. Der Inhalt braucht
-    /// unten `Metrics.softEdge` Abstand, damit die letzte Zeile ganz zu lesen ist.
+    /// Unterer Rand einer Rollfläche: Zeilen laufen weich aus, statt an Leiste oder Knopf durchgeschnitten zu werden. Bei sehr großer Schrift
+    /// bliebe davon ein blasser halber Buchstabe stehen: Dort endet die Fläche klar an der Leiste, außer auf Seiten, deren erstes Bild
+    /// genau aufgeht (`onlyBig`). Der Inhalt braucht unten `Metrics.softEdge` Abstand, damit die letzte Zeile ganz zu lesen ist.
     func softBottom(onlyBig: Bool = false) -> some View { modifier(SoftBottom(onlyBig: onlyBig)) }
 
     /// Deckt den Streifen unter Uhr und Statusleiste: Beim Scrollen läuft kein Text dahinter durch.
@@ -305,7 +306,7 @@ struct SoftBottom: ViewModifier {
     func body(content: Content) -> some View {
         let isBig = typeSize.isAccessibilitySize
         content.overlay(alignment: .bottom) {
-            if isBig || !onlyBig {
+            if isBig == onlyBig {
                 LinearGradient(colors: [pageGround.opacity(0), pageGround], startPoint: .top, endPoint: .bottom)
                     .frame(height: Metrics.softEdge(isBig: isBig))
                     .allowsHitTesting(false)
@@ -331,7 +332,7 @@ struct FixedAction<Content: View>: View {
                 .padding(.vertical, 10)
                 .frame(maxWidth: .infinity)
                 .background(pageGround)
-                .overlay(alignment: .top) { if !isBig { Hairline() } }
+                .overlay(alignment: .top) { Hairline() }
         }
     }
 }

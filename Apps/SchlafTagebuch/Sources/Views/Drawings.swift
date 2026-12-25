@@ -3,7 +3,7 @@ import PhotoCore
 
 // Ein Zeichen in der ganzen App: eine Sonne auf einem Horizont, mit zwei Bedeutungen. Mit Tonringen steht sie für den Wecker: Ihre Höhe
 // bleibt gleich, mehr Ringe = lauter (grau noch nicht gestellt, Bernstein gestellt oder klingend). Ohne Ringe steht sie für einen Morgen:
-// je höher, desto besser geschlafen. Bei „Gute Nacht“ geht sie unter. Voller Punkt = ins Bett.
+// je höher, desto besser geschlafen. Beginnt die Nacht, geht sie unter. Voller Punkt = ins Bett.
 
 /// Sonne über dem Horizont: ein Kreis, unten waagrecht abgeschnitten. `visible` = sichtbarer Anteil der Höhe, 0…1.
 struct SunShape: Shape {
@@ -288,13 +288,12 @@ struct SunItem: Identifiable, Equatable {
     var isPale = false
 }
 
-/// Sonnen mehrerer Nächte auf Horizonten von Rand zu Rand. Wenige Nächte stehen groß mit Wort und Uhrzeit, ein ganzer Monat klein mit
-/// Datum. Zehn in einer Reihe: Sieben sähen aus wie eine Kalenderwoche und wären keine.
+/// Sonnen auf Horizonten von Rand zu Rand. Wenige Monate stehen groß mit Wort, dreißig Nächte klein mit Datum. Zehn in einer Reihe:
+/// Sieben sähen aus wie eine Kalenderwoche und wären keine.
 struct SunRows: View {
     let items: [SunItem]
     /// 30 Tage.
     var isDense = false
-    var isExample = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     static let denseColumns = 10
@@ -344,7 +343,7 @@ struct SunRows: View {
             HStack(alignment: .bottom, spacing: 0) {
                 ForEach(items) { item in
                     // Steht ein Wort darunter, gehört zu jedem Wort eine Höhe.
-                    SunMark(average: isDense ? item.feeling : item.feeling.rounded(), radius: radius, tint: isExample || item.isPale ? Palette.quiet : nil, horizon: nil, width: radius * 2)
+                    SunMark(average: isDense ? item.feeling : item.feeling.rounded(), radius: radius, tint: item.isPale ? Palette.quiet : nil, horizon: nil, width: radius * 2)
                         .accessibilityLabel(item.label + ", " + item.day.local(.dateTime.day().month(.wide)) + ", " + item.spoken)
                         .frame(maxWidth: .infinity)
                 }
@@ -374,7 +373,6 @@ struct SunRows: View {
             Text(Feeling.title(Int(item.feeling.rounded()))).font(Typo.scaled(16, weight: .semibold, limit: 26)).foregroundStyle(Palette.ink)
                 .padding(.bottom, 1)
             Text(item.label)
-            if !item.detail.isEmpty { Text(item.detail).monospacedDigit() }
         }
         .font(Typo.scaled(14, weight: .regular, limit: 24)).foregroundStyle(Palette.muted)
         .lineLimit(1).minimumScaleFactor(0.6)
@@ -382,6 +380,86 @@ struct SunRows: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(item.label)
         .accessibilityValue(item.spoken)
+    }
+}
+
+/// Die letzten sieben Nächte in einer Reihe, je nur Sonne und Tag; Gefühl und Uhrzeit nennt die Zeile unter der Reihe für die angetippte.
+/// Ohne Nächte (`isEmpty`) stehen nur der Horizont und die Tage da.
+struct WeekSuns: View {
+    let items: [SunItem]
+    let selected: Date?
+    var isEmpty = false
+    var onSelect: (Date) -> Void = { _ in }
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var isBig: Bool { typeSize.isAccessibilitySize }
+    private var columns: Int { isBig ? 4 : 7 }
+    private var radius: CGFloat { isBig ? 30 : 20 }
+    /// Mit Platz für die ganz aufgegangene Sonne, die leicht über dem Horizont schwebt.
+    private var slot: CGFloat { radius * 2.36 }
+
+    /// Die angetippte Nacht, sonst die jüngste.
+    static func shown(_ items: [SunItem], selected: Date?) -> SunItem? { items.first { $0.id == selected } ?? items.last }
+
+    /// Die letzten sieben Tage ohne Einträge.
+    static func emptyWeek(now: Date, calendar: Calendar = .current) -> [SunItem] {
+        let today = calendar.startOfDay(for: now)
+        let nights = (0..<7).compactMap { back in
+            calendar.date(byAdding: .day, value: -back, to: today).map {
+                NightFacts(bedtime: $0.addingTimeInterval(-3600), wakeTime: $0.addingTimeInterval(7 * 3600), feeling: 0)
+            }
+        }
+        return SunGroup.items(nights, calendar: calendar)
+    }
+
+    var body: some View {
+        let rows = SunRows.rows(items, columns: columns)
+        VStack(spacing: 14) {
+            ForEach(rows.indices, id: \.self) { index in row(rows[index]) }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private func row(_ items: [SunItem]) -> some View {
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(items) { item in
+                if isEmpty { cell(item, on: false) } else { button(item) }
+            }
+            // Leere Plätze: Der Horizont reicht immer über die ganze Breite.
+            ForEach(0..<max(0, columns - items.count), id: \.self) { _ in
+                horizon.padding(.top, slot).frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    private func button(_ item: SunItem) -> some View {
+        let on = item.id == selected
+        let date = item.day.local(.dateTime.day().month(.wide))
+        return Button { onSelect(item.id) } label: { cell(item, on: on) }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(item.label + ", " + date + ", " + item.spoken)
+            .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction { onSelect(item.id) }
+    }
+
+    private var horizon: some View { Rectangle().fill(Palette.skyline).frame(height: 2) }
+
+    private func cell(_ item: SunItem, on: Bool) -> some View {
+        VStack(spacing: 0) {
+            SunDisc(visible: SunShape.visible(item.feeling), radius: radius).frame(height: slot, alignment: .bottom)
+            horizon
+            Text(item.label).font(Typo.scaled(14, weight: on ? .semibold : .regular, limit: 24))
+                .foregroundStyle(on ? Palette.onPick : Palette.muted)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .padding(.horizontal, 5)
+                .frame(maxWidth: .infinity, minHeight: isBig ? 38 : 26)
+                .background(on ? Palette.pick : .clear, in: Capsule())
+                .padding(.horizontal, 1)
+                .padding(.top, 8)
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
     }
 }
 
@@ -423,8 +501,8 @@ struct ExampleNights: View {
     }
 }
 
-/// So klingelt der Wecker, Schritt für Schritt: zu jeder Uhrzeit die Tonringe, die der Nachtbildschirm dann zeigt. Je mehr Ringe, desto
-/// lauter; die Sonne bleibt gleich hoch. Ohne sanften Anstieg nur ein Bild: sofort laut.
+/// So klingelt der Wecker, Schritt für Schritt: dieselbe Zeichnung wie auf der Weckzeit-Seite (`ToneArcs`), nur steht jeder Bogen auf seiner
+/// Uhrzeit. Je dicker, desto lauter; der dickste liegt an der Sonne. Ohne sanften Anstieg nur die Sonne: sofort laut.
 struct LoudSteps: View {
     /// Weckzeit in Minuten ab Mitternacht.
     let alarm: Int
@@ -451,10 +529,28 @@ struct LoudSteps: View {
         return result
     }
 
-    private static let radius: CGFloat = 14
-    private static let ringScale: CGFloat = 0.17
-    /// Platz für die volle Sonne mit allen Ringen.
-    static let height: CGFloat = radius * 2 + 110 * ringScale
+    private static let height: CGFloat = 84
+    /// Mitte der ersten Uhrzeit.
+    private static let first: CGFloat = 42
+    /// Breite einer Uhrzeit.
+    private static let labelWidth: CGFloat = 66
+
+    /// Mitte der Uhrzeit eines Schritts; die letzte steht unter der Sonne.
+    static func x(_ index: Int, of count: Int, sunX: CGFloat) -> CGFloat {
+        guard count > 1 else { return sunX }
+        return first + (sunX - first) * CGFloat(index) / CGFloat(count - 1)
+    }
+
+    /// Ein Bogen je Schritt, so dick wie der Ton dann laut ist.
+    static func arcs(_ steps: [Step], sunX: CGFloat) -> [LouderGeometry.Arc] {
+        guard steps.count > 1 else { return [] }
+        return steps.indices.map { index in
+            let ring = LouderGeometry.widths.count - SunScene.rings(share: steps[index].share)
+            let radius = index == steps.count - 1 ? ToneSun.steps[0].radius : sunX - x(index, of: steps.count, sunX: sunX)
+            return LouderGeometry.Arc(radius: radius, width: LouderGeometry.widths[ring],
+                                      angle: LouderGeometry.angle(ring, radius: radius, height: height))
+        }
+    }
 
     private func clock(_ before: Int) -> String { SleepMath.clockLabel(minutesOfDay: alarm - before) }
     private var quiet: String { T("window.quiet", clock(window)) }
@@ -463,12 +559,11 @@ struct LoudSteps: View {
     var body: some View {
         let steps = Self.steps(window: window)
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 0) {
-                ForEach(steps) { step in
-                    SunScene(visible: NightHomeView.sunVisible, radius: Self.radius, rings: SunScene.rings(share: step.share),
-                             ringScale: Self.ringScale, height: Self.height)
-                }
+            GeometryReader { proxy in
+                let geometry = LouderGeometry(width: proxy.size.width)
+                ToneArcs(arcs: Self.arcs(steps, sunX: geometry.sunX), geometry: geometry, height: Self.height)
             }
+            .frame(height: Self.height + 2)
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 4) {
                     if window > 0 { Text(quiet) }
@@ -476,9 +571,15 @@ struct LoudSteps: View {
                 }
                 .font(Typo.text(17, bold: true)).monospacedDigit().foregroundStyle(Palette.ink)
             } else {
-                HStack(alignment: .top, spacing: 0) {
-                    ForEach(steps) { step in label(step).frame(maxWidth: .infinity) }
+                GeometryReader { proxy in
+                    let sunX = LouderGeometry(width: proxy.size.width).sunX
+                    ForEach(steps.indices, id: \.self) { index in
+                        label(steps[index])
+                            .frame(width: Self.labelWidth, height: 46, alignment: .top)
+                            .position(x: Self.x(index, of: steps.count, sunX: sunX), y: 23)
+                    }
                 }
+                .frame(height: 46)
             }
         }
         .environment(\.layoutDirection, .leftToRight)
@@ -558,6 +659,39 @@ struct AverageNight: View {
 
     private func note(_ text: String) -> some View {
         Text(text).font(Typo.text(15)).monospacedDigit().foregroundStyle(Palette.muted)
+    }
+}
+
+/// „Ich“: die Nächte, die im Protokoll stehen, als Sonnen auf einer Linie. Man sieht, was man teilt, bevor man es öffnet.
+struct ProtocolSuns: View {
+    let nights: [NightFacts]
+    private static let radius: CGFloat = 10.5
+
+    private func day(_ night: NightFacts) -> String { (night.wakeTime ?? night.bedtime).local(.dateTime.day().month(.abbreviated)) }
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack(alignment: .bottom, spacing: 0) {
+                ForEach(nights, id: \.bedtime) { night in
+                    SunMark(night.feeling, radius: Self.radius, horizon: nil, width: Self.radius * 2).frame(maxWidth: .infinity)
+                }
+                // Gleiche Plätze, auch wenn es noch keine 14 Nächte sind.
+                ForEach(0..<max(0, SleepProtocol.nightsCount - nights.count), id: \.self) { _ in
+                    Color.clear.frame(height: 1).frame(maxWidth: .infinity)
+                }
+            }
+            .frame(minHeight: Self.radius * 2.4, alignment: .bottom)
+            .overlay(alignment: .bottom) { Capsule().fill(Palette.skyline).frame(height: 2).offset(y: 0.5) }
+            HStack {
+                if let first = nights.first { Text(day(first)) }
+                Spacer(minLength: 8)
+                if nights.count > 1, let last = nights.last { Text(day(last)) }
+            }
+            .font(Typo.scaled(13, weight: .regular, limit: 22)).foregroundStyle(Palette.muted)
+            .lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
     }
 }
 

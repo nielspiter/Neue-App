@@ -5,7 +5,7 @@
 "alarm.discard.title" = "Zmiany nie są jeszcze zapisane.";
 "alarm.keep" = "Edytuj dalej";
 "alarm.set" = "Ustaw budzik na %@";
-"bed.ask.sub" = "Wystarczy w przybliżeniu. Wczoraj nie stuknięto „Dobranoc”.";
+"bed.ask.sub" = "Wystarczy w przybliżeniu. Wczoraj nie stuknięto „Wpisz noc”.";
 "bed.ask.title" = "O której byłeś/aś w łóżku?";
 "common.cancel" = "Anuluj";
 "common.done" = "Gotowe";
@@ -26,7 +26,7 @@
 "diary.add.text" = "Dodaj";
 "diary.bed.missing" = "Brak pory położenia się";
 "diary.day.missing" = "Brak wpisu, stuknij, aby dodać";
-"diary.empty.body" = "Wieczorem ustaw budzik, a gdy się kładziesz, stuknij „Dobranoc”.";
+"diary.empty.body" = "Wieczorem ustaw budzik, a gdy się kładziesz, stuknij „Wpisz noc”.";
 "diary.empty.go" = "Przejdź do Noc";
 "diary.empty.title" = "Twoja pierwsza noc zaczyna się dziś";
 "diary.foot" = "Data wstania · własne wpisy";
@@ -40,7 +40,7 @@
 "evening.note" = "Zapisz wieczór";
 "evening.one" = "Wieczór: %@";
 "evening.sub" = "Wybierz, co dziś było. Pomoże to w porównaniach. Możesz też to pominąć.";
-"evening.tip" = "Gdy się kładziesz, stuknij „Dobranoc”. Podłącz i zablokuj iPhone’a, zostaw Tintono otwarte.";
+"evening.tip" = "Gdy się kładziesz, stuknij „Wpisz noc”. Podłącz i zablokuj iPhone’a, zostaw Tintono otwarte.";
 "evening.title" = "Jak minął wieczór?";
 "facts.allow" = "Zezwól na budzik zapasowy";
 "facts.also" = "Zadzwoni także, gdy";
@@ -48,7 +48,7 @@
 "facts.closed.missing" = "Brakuje na to zgody.";
 "facts.closed.notification" = "Wtedy przyjdą tylko powiadomienia z dźwiękiem. Gdy iPhone jest wyciszony, one też milczą.";
 "facts.closed.system" = "Wtedy o %@ zadzwoni budzik zapasowy, od razu głośno.";
-"facts.forgot" = "nie stuknięto „Dobranoc”";
+"facts.forgot" = "nie stuknięto „Wpisz noc”";
 "facts.loud" = "głośno";
 "facts.not" = "Nie zadzwoni, gdy";
 "facts.off" = "iPhone jest wyłączony lub rozładowany";
@@ -75,7 +75,7 @@
 "home.day.tomorrow" = "Jutro, %@";
 "home.free" = "Noc bez budzika";
 "home.last.add" = "Wpisz ostatnią noc";
-"home.sun.night" = "Do dziennika. Budzik i tak zadzwoni.";
+"home.sun.night" = "Opcjonalnie, przed snem";
 "home.sun.sub" = "Ustaw budzik";
 "home.unset" = "Jeszcze nieustawiony";
 "home.without" = "Tej nocy bez budzika";
@@ -173,7 +173,7 @@
 "pdf.filename" = "Zapis snu";
 "pdf.footer" = "Tintono nie stawia diagnozy.";
 "pdf.nights" = "Noce";
-"pdf.note" = "Wszystkie dane pochodzą z własnych wpisów; niczego nie mierzono. „W łóżku” to czas od „Dobranoc” do wstania. „Sen” to ten czas minus szacowany czas zasypiania; nocne czuwanie nie jest odjęte. „–” oznacza: nie podano.";
+"pdf.note" = "Wszystkie dane pochodzą z własnych wpisów; niczego nie mierzono. „W łóżku” to czas od „Wpisz noc” do wstania. „Sen” to ten czas minus szacowany czas zasypiania; nocne czuwanie nie jest odjęte. „–” oznacza: nie podano.";
 "pdf.subtitle" = "Utworzono w Tintono dnia %@";
 "pdf.title" = "Zapis snu";
 "plan.bed" = "Do łóżka około";
@@ -246,7 +246,7 @@
 "q.wake.title" = "O której chcesz wstawać?";
 "ramp.handle" = "Początek cichego dźwięku";
 "reminder.at" = "o %@";
-"reminder.body" = "Czas się wyciszyć. Ustaw budzik i stuknij „Dobranoc”, gdy się kładziesz.";
+"reminder.body" = "Czas się wyciszyć. Ustaw budzik i stuknij „Wpisz noc”, gdy się kładziesz.";
 "reminder.denied" = "Powiadomienia dla Tintono są wyłączone. Włącz je w Ustawieniach";
 "reminder.offer" = "Zmieniła się pora pobudki lub potrzeba snu. Przenieść przypomnienie na %@?";
 "reminder.offer.keep" = "Zostaw godzinę";
@@ -263,7 +263,7 @@
 "settings.sound" = "Dźwięk budzika";
 "settings.sound.hint" = "Wybiera dźwięk i odtwarza krótki fragment";
 "settings.vibrate" = "Wibracje";
-"sleep.button" = "Dobranoc";
+"sleep.button" = "Wpisz noc";
 "sound.bells" = "Poranne dzwonki";
 "sound.bowl" = "Misa dźwiękowa";
 "sound.wood" = "Marimba";

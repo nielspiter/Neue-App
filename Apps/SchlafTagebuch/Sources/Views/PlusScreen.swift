@@ -478,15 +478,33 @@ struct PaywallSuns: View {
         sides.indices.map { sides[$0].caption + ": " + words[$0] }.joined(separator: ". ")
     }
 
-    private func sun(_ height: Double, _ word: String) -> some View {
+    /// In einer flachen Sonne stieße das Wort an den Rand: Dort steht es darüber, gleich groß.
+    private static let flat = 0.4
+
+    @ViewBuilder private func sun(_ height: Double, _ word: String) -> some View {
         let visible = SunShape.visible(height)
-        return SunDisc(visible: visible, radius: radius)
-            .overlay(alignment: .bottom) {
-                SunWord(text: word, visible: visible, radius: radius, size: radius > 54 ? 30 : 22)
-                    .offset(y: visible > 0.995 ? -radius * 0.16 : 0)
+        let size: CGFloat = radius > 54 ? 30 : 22
+        Group {
+            if visible < Self.flat {
+                VStack(spacing: 4) {
+                    Text(word).font(.system(size: size, weight: .semibold)).foregroundStyle(Palette.ink)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .padding(.horizontal, 4)
+                    disc(visible)
+                }
+            } else {
+                disc(visible)
+                    .overlay(alignment: .bottom) {
+                        SunWord(text: word, visible: visible, radius: radius, size: size)
+                            .offset(y: visible > 0.995 ? -radius * 0.16 : 0)
+                    }
             }
-            .frame(height: radius * 2 * CGFloat(visible), alignment: .bottom)
-            .frame(maxWidth: .infinity)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func disc(_ visible: Double) -> some View {
+        SunDisc(visible: visible, radius: radius).frame(height: radius * 2 * CGFloat(visible), alignment: .bottom)
     }
 
     private func caption(_ text: String) -> some View {

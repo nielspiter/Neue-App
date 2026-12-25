@@ -15,7 +15,7 @@ struct MorningDraft: Identifiable, Equatable {
     var wakeups: Int?
     var memo = ""
     var notes: Set<EveningNote> = []
-    /// „Gute Nacht“ war vergessen: Vor dem Eintrag fragt die App nach der Bettzeit.
+    /// „Nacht eintragen“ war vergessen: Vor dem Eintrag fragt die App nach der Bettzeit.
     var asksBedtime = false
     /// Gerade aufgestanden: Hier wird nicht gelöscht, nur eingetragen.
     var isFresh = false
@@ -116,36 +116,18 @@ struct MorningEntryView: View {
         }
     }
 
+    private var isBig: Bool { typeSize.isAccessibilitySize }
+
     private var entry: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                header
-                question.padding(.top, 14)
-                if usesList {
-                    feelingList.padding(.top, 12)
-                } else {
-                    sun.padding(.top, 12)
-                    feelingBar.padding(.top, 20)
-                }
-                rows.padding(.top, usesList ? 24 : 14)
-                if !isNew, !draft.isFresh {
-                    Button { confirmDelete = true } label: {
-                        Text(T("morning.delete")).font(Typo.text(16)).foregroundStyle(Palette.danger)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.top, 20)
-                }
+        GeometryReader { proxy in
+            ScrollView {
+                if isBig { page(height: proxy.size.height).steadyIndicator(height: proxy.size.height) } else { page(height: 0) }
             }
-            .padding(.horizontal, Metrics.side)
-            .padding(.top, 12)
-            .padding(.bottom, typeSize.isAccessibilitySize ? Metrics.softEdge(isBig: true) : 20)
+            .shotScroll()
+            // Sehr große Schrift: Der eigene Rollbalken bleibt stehen und zeigt, dass es weitergeht.
+            .scrollIndicators(isBig ? .hidden : .automatic)
+            .coordinateSpace(name: SteadyIndicator.space)
         }
-        .softBottom(onlyBig: true)
-        .shotScroll()
-        // Sehr große Schrift: Der Auslauf unten zeigt schon, dass es weitergeht; ein Rollbalken bliebe als Strich am Rand stehen.
-        .scrollIndicators(typeSize.isAccessibilitySize ? .hidden : .automatic)
         .bottomAction(staysFixed: true) { saveButton }
         .nachtBackground()
         .nachtSheet()
@@ -171,6 +153,38 @@ struct MorningEntryView: View {
         }
         // Mit begonnenem Eintrag schließt ein Wischen nicht versehentlich.
         .interactiveDismissDisabled(isChanged)
+    }
+
+    /// `height` = sichtbare Höhe bei sehr großer Schrift: Die Frage mit ihren fünf Wörtern füllt dann das erste Bild, damit der Knopf unten
+    /// keine Zeile durchschneidet.
+    private func page(height: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                header
+                question.padding(.top, 14)
+                if usesList {
+                    feelingList.padding(.top, 12)
+                } else {
+                    sun.padding(.top, 12)
+                    feelingBar.padding(.top, 20)
+                }
+            }
+            .frame(minHeight: max(0, height - 12), alignment: .top)
+            rows.padding(.top, usesList ? 24 : 14)
+            if !isNew, !draft.isFresh { deleteButton.padding(.top, 20) }
+        }
+        .padding(.horizontal, Metrics.side)
+        .padding(.top, 12)
+        .padding(.bottom, isBig ? Metrics.softEdge(isBig: true) : 20)
+    }
+
+    private var deleteButton: some View {
+        Button { confirmDelete = true } label: {
+            Text(T("morning.delete")).font(Typo.text(16)).foregroundStyle(Palette.danger)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private var header: some View {

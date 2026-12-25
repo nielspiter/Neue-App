@@ -28,20 +28,56 @@ struct LouderGeometry: Equatable {
         let angle: Double
     }
 
+    /// Dicke und Länge der Bögen, vom lautesten an der Sonne nach außen zum leisesten; überall dieselben.
+    static let widths: [CGFloat] = [11, 8.5, 6.5, 4.5, 2.5]
+    static let angles: [Double] = [80, 64, 50, 37, 26]
+
+    /// Weite Bögen bleiben flach genug für eine Zeichenfläche dieser Höhe.
+    static func angle(_ index: Int, radius: CGFloat, height: CGFloat) -> Double {
+        min(angles[index], Double(asin(min(1, (height - 14) / radius))) * 180 / Double.pi)
+    }
+
     /// Je vier Minuten ein Bogen, höchstens fünf; ohne Vorlauf keiner.
     func arcs(window: Int) -> [Arc] {
         guard window > 0 else { return [] }
         let count = SunScene.rings(window: window)
         let room = sunX - handleX(window: window) - Self.knob / 2 - 6 - Self.sun
-        let widths: [CGFloat] = [11, 8.5, 6.5, 4.5, 2.5], angles: [Double] = [80, 64, 50, 37, 26]
         let thin = min(1, max(0.45, room / 104))
         return (0..<count).map { index in
             let share = count == 1 ? 1 : 0.16 + 0.84 * CGFloat(index) / CGFloat(count - 1)
             let radius = Self.sun + max(6, room * share)
-            // Weite Bögen bleiben flach genug für die Zeichenfläche.
-            let limit = Double(asin(min(1, 96 / radius))) * 180 / Double.pi
-            return Arc(radius: radius, width: widths[index] * thin, angle: min(angles[index], limit))
+            return Arc(radius: radius, width: Self.widths[index] * thin, angle: Self.angle(index, radius: radius, height: ToneArcs.height))
         }
+    }
+}
+
+/// Der Ton als Bild, auf der Weckzeit-Seite und auf „So klingelt der Wecker“ gleich: Bögen, die zur Sonne hin dicker, also lauter werden,
+/// auf einer Linie. Die Linie liegt mittig auf dem unteren Rand.
+struct ToneArcs: View {
+    let arcs: [LouderGeometry.Arc]
+    let geometry: LouderGeometry
+    var height: CGFloat = ToneArcs.height
+    static let height: CGFloat = 110
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            ZStack(alignment: .topLeading) {
+                ForEach(arcs.indices, id: \.self) { index in
+                    Path { path in
+                        path.addRelativeArc(center: CGPoint(x: geometry.sunX, y: height), radius: arcs[index].radius,
+                                            startAngle: .degrees(180), delta: .degrees(arcs[index].angle))
+                    }
+                    .stroke(Palette.accent, style: StrokeStyle(lineWidth: arcs[index].width, lineCap: .round))
+                }
+                SunDisc(visible: 0.5, radius: LouderGeometry.sun)
+                    .position(x: geometry.sunX, y: height - LouderGeometry.sun)
+            }
+            .frame(width: geometry.width, height: height)
+            .clipped()
+            Capsule().fill(Palette.ink).frame(width: geometry.width, height: 2).position(x: geometry.width / 2, y: height)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
@@ -54,7 +90,7 @@ struct LouderEditor: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.pageGround) private var pageGround
 
-    private static let height: CGFloat = 110
+    private static let height = ToneArcs.height
     private var isBig: Bool { typeSize.isAccessibilitySize }
     private var quiet: String { T("window.quiet", SleepMath.clockLabel(minutesOfDay: alarmMinutes - window)) }
     private var loud: String { T("window.loud", SleepMath.clockLabel(minutesOfDay: alarmMinutes)) }
@@ -67,7 +103,7 @@ struct LouderEditor: View {
                 .accessibilityAddTraits(.isHeader)
             GeometryReader { proxy in
                 let geometry = LouderGeometry(width: proxy.size.width)
-                drawing(geometry)
+                ToneArcs(arcs: geometry.arcs(window: window), geometry: geometry)
                 handle
                     .accessibilityElement()
                     .accessibilityLabel(T("ramp.handle"))
@@ -83,28 +119,6 @@ struct LouderEditor: View {
             .environment(\.layoutDirection, .leftToRight)
             labels
         }
-    }
-
-    private func drawing(_ geometry: LouderGeometry) -> some View {
-        let arcs = geometry.arcs(window: window)
-        return ZStack(alignment: .topLeading) {
-            ZStack(alignment: .topLeading) {
-                ForEach(arcs.indices, id: \.self) { index in
-                    Path { path in
-                        path.addRelativeArc(center: CGPoint(x: geometry.sunX, y: Self.height), radius: arcs[index].radius,
-                                            startAngle: .degrees(180), delta: .degrees(arcs[index].angle))
-                    }
-                    .stroke(Palette.accent, style: StrokeStyle(lineWidth: arcs[index].width, lineCap: .round))
-                }
-                SunDisc(visible: 0.5, radius: LouderGeometry.sun)
-                    .position(x: geometry.sunX, y: Self.height - LouderGeometry.sun)
-            }
-            .frame(width: geometry.width, height: Self.height)
-            .clipped()
-            Capsule().fill(Palette.ink).frame(width: geometry.width, height: 2).position(x: geometry.width / 2, y: Self.height)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 
     /// Kreis mit Pfeilen nach beiden Seiten; die Tippfläche ist größer.

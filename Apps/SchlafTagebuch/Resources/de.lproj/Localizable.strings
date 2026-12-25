@@ -5,7 +5,7 @@
 "alarm.discard.title" = "Ihre Änderungen sind noch nicht gespeichert.";
 "alarm.keep" = "Weiter bearbeiten";
 "alarm.set" = "Wecker auf %@ stellen";
-"bed.ask.sub" = "Ungefähr genügt. Sie haben gestern nicht auf „Gute Nacht“ getippt.";
+"bed.ask.sub" = "Ungefähr genügt. Sie haben gestern nicht auf „Nacht eintragen“ getippt.";
 "bed.ask.title" = "Wann waren Sie im Bett?";
 "common.cancel" = "Abbrechen";
 "common.done" = "Fertig";
@@ -26,7 +26,7 @@
 "diary.add.text" = "Nachtragen";
 "diary.bed.missing" = "Bettzeit fehlt";
 "diary.day.missing" = "Kein Eintrag, tippen zum Nachtragen";
-"diary.empty.body" = "Stellen Sie abends den Wecker und tippen Sie beim Hinlegen auf „Gute Nacht“.";
+"diary.empty.body" = "Stellen Sie abends den Wecker und tippen Sie beim Hinlegen auf „Nacht eintragen“.";
 "diary.empty.go" = "Zur Nacht";
 "diary.empty.title" = "Ihre erste Nacht beginnt heute Abend";
 "diary.foot" = "Datum des Aufstehens · eigene Angaben";
@@ -40,7 +40,7 @@
 "evening.note" = "Abend notieren";
 "evening.one" = "Abend: %@";
 "evening.sub" = "Wählen Sie, was heute war. Das hilft später beim Vergleich. Sie können es auch überspringen.";
-"evening.tip" = "Beim Hinlegen tippen Sie auf „Gute Nacht“. iPhone laden und sperren, Tintono offen lassen.";
+"evening.tip" = "Beim Hinlegen tippen Sie auf „Nacht eintragen“. iPhone laden und sperren, Tintono offen lassen.";
 "evening.title" = "Wie war der Abend?";
 "facts.allow" = "Sicherung erlauben";
 "facts.also" = "Er klingelt auch, wenn";
@@ -48,7 +48,7 @@
 "facts.closed.missing" = "Dafür fehlt die Erlaubnis.";
 "facts.closed.notification" = "Dann kommen nur Mitteilungen mit Ton. Ist das iPhone stumm, bleiben auch sie still.";
 "facts.closed.system" = "Dann weckt der Ersatzwecker um %@, sofort laut.";
-"facts.forgot" = "Sie „Gute Nacht“ nicht getippt haben";
+"facts.forgot" = "Sie „Nacht eintragen“ nicht getippt haben";
 "facts.loud" = "laut";
 "facts.not" = "Er klingelt nicht, wenn";
 "facts.off" = "das iPhone aus oder der Akku leer ist";
@@ -75,7 +75,7 @@
 "home.day.tomorrow" = "Morgen, %@";
 "home.free" = "Nacht ohne Wecker";
 "home.last.add" = "Letzte Nacht eintragen";
-"home.sun.night" = "Fürs Tagebuch, der Wecker klingelt auch so.";
+"home.sun.night" = "Freiwillig, beim Hinlegen";
 "home.sun.sub" = "Wecker stellen";
 "home.unset" = "Noch nicht gestellt";
 "home.without" = "Heute ohne Wecker";
@@ -173,7 +173,7 @@
 "pdf.filename" = "Schlafprotokoll";
 "pdf.footer" = "Tintono stellt keine Diagnose.";
 "pdf.nights" = "Nächte";
-"pdf.note" = "Alle Angaben stammen aus den eigenen Einträgen; es wurde nichts gemessen. „Im Bett“ ist die Zeit von „Gute Nacht“ bis zum Aufstehen. „Schlaf“ ist diese Zeit abzüglich der geschätzten Einschlafdauer; nächtliche Wachzeiten sind nicht abgezogen. „–“ bedeutet: keine Angabe.";
+"pdf.note" = "Alle Angaben stammen aus den eigenen Einträgen; es wurde nichts gemessen. „Im Bett“ ist die Zeit von „Nacht eintragen“ bis zum Aufstehen. „Schlaf“ ist diese Zeit abzüglich der geschätzten Einschlafdauer; nächtliche Wachzeiten sind nicht abgezogen. „–“ bedeutet: keine Angabe.";
 "pdf.subtitle" = "Erstellt mit Tintono am %@";
 "pdf.title" = "Schlafprotokoll";
 "plan.bed" = "Ins Bett gegen";
@@ -246,7 +246,7 @@
 "q.wake.title" = "Wann möchten Sie aufstehen?";
 "ramp.handle" = "Beginn des leisen Tons";
 "reminder.at" = "um %@";
-"reminder.body" = "Zeit, langsam zur Ruhe zu kommen. Stellen Sie den Wecker und tippen Sie beim Hinlegen auf „Gute Nacht“.";
+"reminder.body" = "Zeit, langsam zur Ruhe zu kommen. Stellen Sie den Wecker und tippen Sie beim Hinlegen auf „Nacht eintragen“.";
 "reminder.denied" = "Mitteilungen sind für Tintono aus. In den Einstellungen erlauben";
 "reminder.offer" = "Weckzeit oder Schlafbedarf sind neu. Soll die Erinnerung um %@ kommen?";
 "reminder.offer.keep" = "Zeit so lassen";
@@ -263,7 +263,7 @@
 "settings.sound" = "Weckton";
 "settings.sound.hint" = "Wählt den Ton und spielt ihn kurz an";
 "settings.vibrate" = "Vibrieren";
-"sleep.button" = "Gute Nacht";
+"sleep.button" = "Nacht eintragen";
 "sound.bells" = "Morgenglocken";
 "sound.bowl" = "Klangschale";
 "sound.wood" = "Holzklang";

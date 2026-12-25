@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Menü: vier Text-Reiter Nacht · Tagebuch · Verlauf · Ich. Auf der Seite Nacht wird erst der Wecker gestellt, dann beginnt mit
-/// „Gute Nacht“ die Nacht. Klingelt es, ohne dass „Gute Nacht“ getippt war, tritt der Morgen an die Stelle des Menüs.
+/// „Nacht eintragen“ die Nacht. Klingelt es, ohne dass „Nacht eintragen“ getippt war, tritt der Morgen an die Stelle des Menüs.
 struct RootView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
@@ -119,7 +119,7 @@ struct RootView: View {
         UIAccessibility.post(notification: .announcement, argument: words.joined(separator: ", "))
     }
 
-    /// „Gute Nacht“: Erst jetzt beginnt die Nacht.
+    /// „Nacht eintragen“: Erst jetzt beginnt die Nacht.
     private func beginNight() {
         guard evening == nil, let night = NightStart.begin(in: context, engine: engine) else { return }
         showNight(night)
@@ -221,7 +221,7 @@ struct RootView: View {
             }
         case "bedtime":
             guard let latest else { break }
-            // „Gute Nacht“ vergessen: Der Vorschlag kommt aus dem Schlafplan.
+            // „Nacht eintragen“ vergessen: Der Vorschlag kommt aus dem Schlafplan.
             latest.feeling = 0
             latest.bedtimeIsOpen = true
             latest.bedtime = AlarmPlan.lastTime(hour: 23, minute: 15, before: latest.wakeTime ?? .now)
@@ -246,7 +246,7 @@ struct RootView: View {
         }
     }
 
-    /// „Gute Nacht“ auf einem Foto, ohne die Sperre gegen den Doppeltipp abzuwarten.
+    /// „Nacht eintragen“ auf einem Foto, ohne die Sperre gegen den Doppeltipp abzuwarten.
     private func shotNight(_ prepare: (Night) -> Void = { _ in }) {
         guard let night = NightStart.begin(in: context, engine: engine, now: .now.addingTimeInterval(NightStart.tapLock + 1)) else { return }
         prepare(night)

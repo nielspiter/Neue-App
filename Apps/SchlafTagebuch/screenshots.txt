@@ -1,5 +1,5 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-# 04 = gestellt, Nacht noch nicht begonnen; 05 = nach „Gute Nacht“; 13 und 15 wie im Entwurf. Leere Zustände zuerst.
+# 04 = gestellt, Nacht noch nicht begonnen; 05 = nach „Nacht eintragen“; 13 und 15 wie im Entwurf. Leere Zustände zuerst.
 # Mit -seedDemo YES zeigt die App überall 9:41 wie die Statusleiste (ShotClock).
 # „Abends dunkel“ gilt auf Fotos nur mit -shotEveningDark YES, sonst hinge das Aussehen von der Uhrzeit des Rechners ab.
 light
