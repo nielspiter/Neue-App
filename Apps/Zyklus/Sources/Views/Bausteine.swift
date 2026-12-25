@@ -77,15 +77,17 @@ extension View {
 }
 
 /// Seite, die rollt, mit Knöpfen am unteren Rand. Bei sehr großer Schrift rollen die Knöpfe mit, sonst nähmen sie den
-/// halben Schirm ein.
+/// halben Schirm ein. Mit `footAtEnd: false` setzt die Seite sie dann selbst weiter oben in ihren Inhalt.
 struct FootPage<Content: View, Foot: View>: View {
+    let footAtEnd: Bool
     let content: Content
     let foot: Foot
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var contentHeight: CGFloat = 0
     @State private var pageHeight: CGFloat = 0
 
-    init(@ViewBuilder content: () -> Content, @ViewBuilder foot: () -> Foot) {
+    init(footAtEnd: Bool = true, @ViewBuilder content: () -> Content, @ViewBuilder foot: () -> Foot) {
+        self.footAtEnd = footAtEnd
         self.content = content()
         self.foot = foot()
     }
@@ -95,7 +97,7 @@ struct FootPage<Content: View, Foot: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 content
-                if rolls {
+                if rolls, footAtEnd {
                     VStack(spacing: 12) { foot }
                         .padding(.horizontal, Metrics.gutter)
                         .padding(.top, 26)
@@ -718,14 +720,18 @@ struct FlowRows: Layout {
 // MARK: Monat zum Antippen
 
 /// Monatskalender, in dem man einen Tag wählt. Anders als der des iPhones beginnt er ohne Auswahl: Niemand übernimmt
-/// aus Versehen einen vorgeschlagenen Tag.
+/// aus Versehen einen vorgeschlagenen Tag. Nach der Wahl zeigt das Band des Kalenders, welche Tage die App als Periode
+/// einträgt.
 struct MonthPick: View {
     @Binding var day: Date?
     let range: ClosedRange<Date>
+    /// Tage, die ab dem gewählten eingetragen werden (`Diary.logFirstPeriod`), höchstens bis heute.
+    let periodLength: Int
     @State private var month: Date
 
-    init(day: Binding<Date?>, range: ClosedRange<Date>) {
+    init(day: Binding<Date?>, range: ClosedRange<Date>, periodLength: Int) {
         _day = day
+        self.periodLength = max(1, periodLength)
         self.range = CycleMath.day(range.lowerBound)...CycleMath.day(range.upperBound)
         _month = State(initialValue: CycleMath.monthStart(day.wrappedValue ?? range.upperBound))
     }
@@ -758,19 +764,28 @@ struct MonthPick: View {
             ForEach(CycleMath.weeks(of: month), id: \.self) { monday in
                 HStack(spacing: 0) {
                     ForEach(0..<7, id: \.self) { i in
-                        cell(CycleMath.add(i, to: monday))
+                        cell(CycleMath.add(i, to: monday), column: i)
                     }
                 }
             }
+            // Der Platz ist immer frei: Beim Antippen springt nichts.
+            HStack(spacing: 6) {
+                PeriodSign(scale: 0.75)
+                Text(T("legend.period")).font(Typo.note).foregroundStyle(Palette.mute)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .opacity(day == nil ? 0 : 1)
+            .accessibilityHidden(true)
         }
         // Sieben Spalten: Größere Ziffern passten nicht mehr nebeneinander.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
-    @ViewBuilder private func cell(_ d: Date) -> some View {
+    @ViewBuilder private func cell(_ d: Date, column: Int) -> some View {
         if CycleMath.calendar.isDate(d, equalTo: month, toGranularity: .month) {
             let isOn = d == day
             let isOpen = range.contains(d)
+            let isPeriod = self.isPeriod(d)
             Button {
                 day = d
                 Haptics.tick()
@@ -781,15 +796,42 @@ struct MonthPick: View {
                     .frame(width: 40, height: 40)
                     .background(isOn ? Palette.ink : Color.clear, in: Circle())
                     .frame(maxWidth: .infinity, minHeight: 44)
+                    .background { if isPeriod { band(d, column: column) } }
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .disabled(!isOpen)
-            .accessibilityLabel(d.longDay)
+            .accessibilityLabel(isPeriod ? d.longDay + ", " + T("legend.period") : d.longDay)
             .accessibilityAddTraits(isOn ? [.isSelected] : [])
         } else {
             Color.clear.frame(maxWidth: .infinity, minHeight: 44).accessibilityHidden(true)
         }
+    }
+
+    private func isPeriod(_ d: Date) -> Bool {
+        guard let day, d <= range.upperBound else { return false }
+        return (0..<periodLength).contains(CycleMath.days(from: day, to: d))
+    }
+
+    /// Ein Stück des Bandes: rund am ersten und letzten Tag und am Rand der Zeile, sonst ohne Lücke zum Nachbartag.
+    private func band(_ d: Date, column: Int) -> some View {
+        let before = CycleMath.add(-1, to: d), after = CycleMath.add(1, to: d)
+        let isFirst = !isPeriod(before), isLast = !isPeriod(after)
+        let opens = isFirst || column == 0 || !CycleMath.calendar.isDate(before, equalTo: month, toGranularity: .month)
+        let closes = isLast || column == 6 || !CycleMath.calendar.isDate(after, equalTo: month, toGranularity: .month)
+        return Canvas { context, size in
+            let height: CGFloat = 40
+            let side: CGFloat = max(0, (size.width - height) / 2)
+            let left: CGFloat = isFirst ? side : opens ? 3 : 0
+            let right: CGFloat = isLast ? side : closes ? 3 : 0
+            let rect = CGRect(x: left, y: (size.height - height) / 2, width: size.width - left - right, height: height)
+            let start: CGFloat = opens ? height / 2 : 0
+            let end: CGFloat = closes ? height / 2 : 0
+            let shape = UnevenRoundedRectangle(topLeadingRadius: start, bottomLeadingRadius: start, bottomTrailingRadius: end,
+                                               topTrailingRadius: end)
+            context.fill(shape.path(in: rect), with: .color(Palette.band))
+        }
+        .accessibilityHidden(true)
     }
 
     private func canShift(_ by: Int) -> Bool {

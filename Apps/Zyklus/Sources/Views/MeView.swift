@@ -10,7 +10,7 @@ enum MePage: String, Hashable {
 }
 
 /// „Ich“: oben die beiden Werte, mit denen die App rechnet, darunter eine Zeile je Thema. Was man selten braucht (Daten mit
-/// dem Löschen, Quellen), liegt auf eigenen Unterseiten. Eigene Ansicht statt `CoreSettingsView`, weil Calendula nichts
+/// dem Löschen, Quellen), liegt auf eigenen Unterseiten; der Bericht steht im Verlauf. Eigene Ansicht statt `CoreSettingsView`, weil Calendula nichts
 /// überträgt und dessen Datenschutz-Block von Fotos spricht.
 struct MeView: View {
     @Environment(CoreServices.self) private var core
@@ -22,7 +22,6 @@ struct MeView: View {
     @Query(sort: \DayLog.day) private var logs: [DayLog]
     @AppStorage(AppLanguageChoice.storageKey) private var language = AppLanguageChoice.system.rawValue
     @State private var showManage = false
-    @State private var showReport = false
     @State private var confirmDelete = false
     @State private var restoreNote: String?
     @State private var isRestoring = false
@@ -55,7 +54,6 @@ struct MeView: View {
             .coversStatusBar()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: MePage.self) { page(for: $0) }
-            .sheet(isPresented: $showReport) { ReportSheet(values: logs.map(\.value)) }
         }
         .tint(Palette.ink)
         .onChange(of: path, initial: true) { _, path in
@@ -122,10 +120,6 @@ struct MeView: View {
                 }
             }
             link(.reminders, T("me.reminders"), value: reminderState)
-            Button { showReport = true } label: { RowLabel(title: T("hist.report"), detail: T("hist.report.free")) }
-                .buttonStyle(.plain)
-                .disabled(spans.isEmpty)
-                .opacity(spans.isEmpty ? 0.6 : 1)
             languageRow
         }
     }

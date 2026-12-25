@@ -298,7 +298,7 @@ private struct PlantLabels: View {
             today
             fertile
             period
-            if showsStart { start }
+            if showsStart, !labelsPeriod { start }
         }
         .frame(width: width, height: layout.height)
     }
@@ -333,14 +333,20 @@ private struct PlantLabels: View {
 
     @ViewBuilder private var topLabels: some View {
         ForEach(layout.tops, id: \.day) { top in
-            // In der Spanne: Tage, die schon ohne Periode vorbei sind, heißen auch so.
-            let word = top.day < model.today ? T("plant.passed") : top.day == model.today ? T("today.rel.today")
-                : top.isLikely ? T("plant.likely") : T("plant.possible")
+            let word = self.word(top)
             let room = min(130, 2 * min(top.center.x, width - top.center.x) - 2 * Metrics.gutter)
             place(ink(NoBreak.all(model.date(top.day).dayMonth), strong: top.isLikely, size: Typo.body),
-                  x: top.center.x, y: top.center.y - top.radius - 32, width: room, anchor: .center)
-            place(mute(word), x: top.center.x, y: top.center.y - top.radius - 13, width: room, anchor: .center)
+                  x: top.center.x, y: top.center.y - top.radius - (word == nil ? 14 : 32), width: room, anchor: .center)
+            if let word { place(mute(word), x: top.center.x, y: top.center.y - top.radius - 13, width: room, anchor: .center) }
         }
+    }
+
+    /// In der Spanne: Tage, die schon ohne Periode vorbei sind, heißen auch so. „möglich“ steht nicht da: Das sagt der
+    /// Umriss, und nur der wahrscheinlichste Tag braucht ein Wort.
+    private func word(_ top: PlantLayout.Top) -> String? {
+        if top.day < model.today { return T("plant.passed") }
+        if top.day == model.today { return T("today.rel.today") }
+        return top.isLikely ? T("plant.likely") : nil
     }
 
     @ViewBuilder private var lateLabels: some View {
@@ -367,10 +373,12 @@ private struct PlantLabels: View {
         .position(x: rightX + rightWidth / 2, y: layout.todayY)
     }
 
-    /// Wo der Zyklus beginnt und dass er nach oben wächst.
+    /// Die Zeit läuft nach oben.
+    private var arrow: Text { Text(Image(systemName: "arrow.up")).font(Typo.label).foregroundColor(Palette.mute) }
+
+    /// Wo der Zyklus beginnt und dass er nach oben wächst, wenn neben den Blüten kein Platz für „Periode, ab …“ ist.
     private var start: some View {
         let right = layout.x - 54
-        let arrow = Text(Image(systemName: "arrow.up")).font(Typo.label).foregroundColor(Palette.mute)
         return place(arrow + mute(" " + T("today.cycleDay", 1)), x: right, y: layout.y(1), width: right - Metrics.gutter,
                      anchor: .trailing)
     }
@@ -398,6 +406,9 @@ private struct PlantLabels: View {
 
     private var showsPeriod: Bool { fertilePlace.map { $0.y + ($0.hasDates ? 60 : 44) < periodY } ?? true }
 
+    /// Neben den Blüten steht „Periode, ↑ ab 2. Dez.“.
+    private var labelsPeriod: Bool { model.stage != .period && !layout.labelsPeriodDays && showsPeriod }
+
     private var aheadMiddle: CGFloat? {
         guard let first = model.fertileAhead.first, let last = model.fertileAhead.last else { return nil }
         return (layout.aheadY(first) + layout.aheadY(last)) / 2
@@ -424,11 +435,11 @@ private struct PlantLabels: View {
             ForEach(1..<max(2, model.today), id: \.self) { day in
                 if day <= model.periodDays, day < model.today { periodDay(day) }
             }
-        } else if model.stage != .period, showsPeriod {
+        } else if labelsPeriod {
             let x = layout.x + 58
             place(ink(T("legend.period")), x: x, y: periodY - 3, width: width - x - Metrics.gutter, anchor: .leading)
-            place(mute(T("plant.from", NoBreak.all(model.start.dayMonthLong))), x: x, y: periodY + 15, width: width - x - Metrics.gutter,
-                  anchor: .leading)
+            place(arrow + mute(" " + T("plant.from", NoBreak.all(model.start.dayMonth))), x: x, y: periodY + 15,
+                  width: width - x - Metrics.gutter, anchor: .leading)
         }
     }
 

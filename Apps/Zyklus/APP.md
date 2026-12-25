@@ -21,11 +21,11 @@ geschätzt sehen und der Frauenärztin einen Bericht (PDF/CSV) mitgeben. Nur Tag
 
 ## Stand der Bildschirme (25.12.2026): „Der Zyklus wächst, die Periode ist die Blüte“
 Vier Zeichen, überall gleich: volle Blüte = eingetragene Periode (Größe = Stärke), Blüte als Umriss = möglich, blauer Punkt = fruchtbar (geschätzt), Blatt = eigener Eintrag; Punkt in Tinte = heute (`Views/Bloom.swift`).
-- Fünf kurze Startseiten (`Views/StartFlow.swift`), dann eine Frage: Wann begann die letzte Periode? („Weiß ich nicht“ geht auch).
-- Heute: große Spanne („5–7 Tage“), darunter die Pflanze (`Plant.swift`, `Views/PlantView.swift`), Eintragen, Beginn/Ende mit Rückgängig den ganzen Tag. Am ersten Tag der Periode öffnet sich die Blüte. Größte Schrift: Liste derselben Zeichen.
+- Fünf kurze Startseiten (`Views/StartFlow.swift`), dann eine Frage: Wann begann die letzte Periode? („Weiß ich nicht“ geht auch). Zykluslänge und Periodenlänge wachsen neben dem Zahlenrad als Pflanze mit; nach der Wahl des ersten Tags zeigt das Band, welche Tage als Periode eingetragen werden.
+- Heute: große Spanne („5–7 Tage“), darunter die Pflanze (`Plant.swift`, `Views/PlantView.swift`), Eintragen, Beginn/Ende mit Rückgängig den ganzen Tag. Am ersten Tag der Periode öffnet sich die Blüte. Größte Schrift: Knöpfe gleich unter der Spanne, dann eine Liste derselben Zeichen.
 - Eintragen: „Wie gestern“ zum Übernehmen, Blutung als Blüten, Stimmung als kleine Blumen, Knopf zählt mit.
 - Kalender mit denselben Tagen wie Heute, Zeichenerklärung hinter dem Info-Zeichen. Verlauf: ein Stiel je Zyklus ab null; Muster (Premium) und Tabelle auf eigenen Unterseiten; Bericht.
-- Ich: Werte, Ziel, Erinnerungen mit Vorschau (anfangs aus, neutraler Text), sichern und einlesen, alles löschen, Quellen.
+- Ich: Werte, Ziel, Erinnerungen mit Vorschau (anfangs aus, neutraler Text), sichern und einlesen, alles löschen, Quellen. Der Bericht steht nur im Verlauf.
 - Mit Pille und bei überfälliger Periode keine fruchtbaren Tage.
 
 ## Eigener Nutzen (Apple 4.3)

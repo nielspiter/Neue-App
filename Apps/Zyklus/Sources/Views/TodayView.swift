@@ -29,11 +29,12 @@ struct TodayView: View {
     var body: some View {
         let spans = Diary.periodSpans(logs)
         let forecast = store.forecast(spans)
-        FootPage {
+        // Bei sehr großer Schrift stehen die Knöpfe gleich unter der Hauptsache (`largeFoot`), nicht erst nach der Liste.
+        FootPage(footAtEnd: false) {
             if settings.paused {
-                paused
+                paused(forecast, spans)
             } else if spans.isEmpty {
-                empty
+                empty(forecast, spans)
             } else if forecast.periodDay == 1 {
                 firstDay(forecast, spans)
             } else {
@@ -110,6 +111,7 @@ struct TodayView: View {
            let model = PlantModel.make(spans: spans, flows: flows, forecast: f, showFertile: store.showsFertile(logs),
                                        focusFertile: fertile != nil) {
             self.head(head, detail: chosenDay.map { PlantText.day($0, model) } ?? head.detail, isChosen: chosenDay != nil, info: true)
+            largeFoot(f, spans)
             if head.isLate {
                 NoteText(LateText.make(f))
                     .padding(.horizontal, Metrics.gutter)
@@ -130,6 +132,8 @@ struct TodayView: View {
                     .padding(.horizontal, Metrics.gutter)
                     .padding(.top, 12)
             }
+        } else {
+            largeFoot(f, spans)
         }
     }
 
@@ -175,6 +179,7 @@ struct TodayView: View {
         if let head = TodayHead.make(f, today: today) {
             self.head(head, detail: head.detail, isChosen: false, info: true)
         }
+        largeFoot(f, spans)
         openFlower(lastCycle: CycleMath.cycleLengths(spans).last)
         VStack(alignment: .leading, spacing: 10) {
             SectionTitle(T("today.strength"))
@@ -226,17 +231,18 @@ struct TodayView: View {
 
     // MARK: Leer und angehalten
 
-    private var empty: some View {
+    @ViewBuilder private func empty(_ f: Forecast, _ spans: [PeriodSpan]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             dateLine
             AppTitle(T("plan.title"))
             NoteText(T("today.first.body"), font: Typo.body)
-            bud
-                .frame(maxWidth: .infinity)
-                .padding(.top, 14)
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.top, 8)
+        largeFoot(f, spans)
+        bud
+            .frame(maxWidth: .infinity)
+            .padding(.top, 22)
     }
 
     /// Die Blüte ist noch leer.
@@ -248,7 +254,7 @@ struct TodayView: View {
         .accessibilityHidden(true)
     }
 
-    private var paused: some View {
+    @ViewBuilder private func paused(_ f: Forecast, _ spans: [PeriodSpan]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             dateLine
             AppTitle(T("paused.title"))
@@ -256,9 +262,19 @@ struct TodayView: View {
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.top, 8)
+        largeFoot(f, spans)
     }
 
     // MARK: Knöpfe
+
+    /// Dieselben Knöpfe bei sehr großer Schrift: im ersten Bild, gleich unter dem Satz.
+    @ViewBuilder private func largeFoot(_ f: Forecast, _ spans: [PeriodSpan]) -> some View {
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 12) { foot(f, spans) }
+                .padding(.horizontal, Metrics.gutter)
+                .padding(.top, 20)
+        }
+    }
 
     /// Ein breiter Knopf, darunter als Schrift die zweite Handlung. Meist ist der Knopf „Eintragen“; ist die Periode fällig
     /// oder überfällig, ist es „Periode hat heute begonnen“, vor der ersten Periode ihr erster Tag.
@@ -430,7 +446,8 @@ struct FirstPeriodPicker: View {
         NavigationStack {
             FootPage {
                 VStack(alignment: .leading, spacing: 16) {
-                    MonthPick(day: $start, range: CycleMath.add(-PlanView.daysBack, to: store.today)...store.today)
+                    MonthPick(day: $start, range: CycleMath.add(-PlanView.daysBack, to: store.today)...store.today,
+                              periodLength: store.settings.usualPeriod)
                     NoteText(T("first.footer", store.settings.usualPeriod))
                 }
                 .padding(Metrics.gutter)

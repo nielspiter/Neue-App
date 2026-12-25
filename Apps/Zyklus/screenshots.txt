@@ -3,6 +3,8 @@
 light
 01-begruessung -shotStage 0
 02-ziel -shotStage 0 -shotQuestion 1
+frage-zyklus -shotStage 0 -shotQuestion 2
+frage-periode -shotStage 0 -shotQuestion 3
 10-heute-leer -shotStage 2 -seedDemo YES -seedCase empty
 11-verlauf-leer -shotStage 2 -seedDemo YES -seedCase empty -startTab history
 letzte-periode -shotStage 1 -seedDemo YES

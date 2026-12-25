@@ -43,6 +43,7 @@ struct StartFlow: View {
     enum Page: Int, CaseIterable { case welcome, goal, cycle, period, birth }
 
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
     let onFinish: (OnboardingAnswers) -> Void
     @State private var page: Page
     @State private var answers: OnboardingAnswers
@@ -190,11 +191,18 @@ struct StartFlow: View {
     private func lengthPage(_ title: String, _ sub: String, key: String, range: ClosedRange<Int>, usual: Int) -> some View {
         VStack(alignment: .leading, spacing: 20) {
             heading(title, sub)
-            Picker(title, selection: Binding(get: { answers.int(key) ?? usual }, set: { answers[key] = "\($0)" })) {
-                ForEach(Array(range), id: \.self) { days in Text(T("hist.days", days)).tag(days) }
+            HStack(spacing: 12) {
+                if !typeSize.isAccessibilitySize {
+                    LengthPicture(days: answers.int(key) ?? usual, isPeriod: page == .period)
+                }
+                Picker(title, selection: Binding(get: { answers.int(key) ?? usual }, set: { answers[key] = "\($0)" })) {
+                    ForEach(Array(range), id: \.self) { days in Text(T("hist.days", days)).tag(days) }
+                }
+                .pickerStyle(.wheel)
+                .labelsHidden()
+                .frame(maxWidth: .infinity)
+                .clipped()
             }
-            .pickerStyle(.wheel)
-            .labelsHidden()
         }
         .padding(.horizontal, Metrics.gutter)
         .padding(.top, 12)
@@ -246,6 +254,50 @@ struct StartFlow: View {
 
     private func priceText(_ price: String, _ period: String, trial: Int) -> String {
         trial > 0 ? T("core.onboarding.price.nofree.trial", price, period, trial) : T("core.onboarding.price.nofree", price, period)
+    }
+}
+
+/// Die gewählte Zahl als Pflanze: beim Zyklus der Stiel von einer Periode bis zur nächsten, je länger, desto höher; bei der
+/// Periode je Tag eine Blüte.
+private struct LengthPicture: View {
+    let days: Int
+    let isPeriod: Bool
+    private static let width: CGFloat = 140
+    private static let height: CGFloat = 296
+
+    var body: some View {
+        Canvas { context, _ in
+            if isPeriod { period(context) } else { cycle(context) }
+        }
+        .frame(width: Self.width, height: Self.height)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// Unten die Periode, mit der der Zyklus beginnt, oben als Umriss die nächste. 5,4 Punkte je Tag, ab null.
+    private func cycle(_ c: GraphicsContext) {
+        let x = Self.width / 2, base = Self.height - 22
+        let top = base - CGFloat(days) * 5.4
+        c.stem(from: CGPoint(x: x, y: base - 26), to: CGPoint(x: x, y: top + 34))
+        c.bloom(CGPoint(x: x, y: base), 20)
+        c.bloom(CGPoint(x: x, y: top), 28, outline: true)
+    }
+
+    /// Je Tag eine Blüte, abwechselnd rechts und links wie auf „Heute“; heller geht der Zyklus weiter.
+    private func period(_ c: GraphicsContext) {
+        let x = Self.width / 2, base = Self.height - 6, step: CGFloat = 24
+        let last = base - 10 - CGFloat(days - 1) * step
+        c.stem(from: CGPoint(x: x, y: last), to: CGPoint(x: x, y: 8), color: Palette.stemSoft)
+        c.stem(from: CGPoint(x: x, y: base), to: CGPoint(x: x, y: last))
+        for index in 0..<days {
+            let y = base - 10 - CGFloat(index) * step
+            let side: CGFloat = index.isMultiple(of: 2) ? 1 : -1
+            var twig = Path()
+            twig.move(to: CGPoint(x: x, y: y + 5))
+            twig.addQuadCurve(to: CGPoint(x: x + side * 17, y: y - 2), control: CGPoint(x: x + side * 8, y: y + 4))
+            c.stem(twig, width: 2.2, color: Palette.stem)
+            c.bloom(CGPoint(x: x + side * 26, y: y - 3), 12)
+        }
     }
 }
 

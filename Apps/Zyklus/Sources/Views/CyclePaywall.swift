@@ -115,7 +115,8 @@ struct CyclePaywall: View {
             VStack(alignment: .leading, spacing: 0) {
                 intro
                 plans
-                // Bei sehr großer Schrift rollt alles mit; der Umfang steht dann unter dem Knopf, damit der Preis früh kommt.
+                // Bei sehr großer Schrift rollt alles mit. Nutzen, Preis und Knopf stehen im ersten Bild, das Beispiel und der
+                // Umfang darunter.
                 if isLarge {
                     VStack(alignment: .leading, spacing: 18) {
                         purchase
@@ -155,15 +156,24 @@ struct CyclePaywall: View {
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: 0) {
-            AppTitle(T("pay.headline"))
-            PatternPicture(days: Self.exampleDays, pitch: isLarge ? 13 : 14, radius: isLarge ? 22 : 24)
-                .padding(.horizontal, -Metrics.gutter)
-                .padding(.top, 14)
-            found
-                .padding(.top, 8)
-            if !isLarge { scope.padding(.top, 8) }
+            if isLarge {
+                SectionTitle(T("pay.headline"))
+            } else {
+                AppTitle(T("pay.headline"))
+                example(pitch: 14, radius: 24).padding(.top, 14)
+                scope.padding(.top, 8)
+            }
         }
         .padding(.bottom, 16)
+    }
+
+    /// Das Beispiel als Bild und in Worten.
+    private func example(pitch: CGFloat, radius: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            PatternPicture(days: Self.exampleDays, pitch: pitch, radius: radius)
+                .padding(.horizontal, -Metrics.gutter)
+            found
+        }
     }
 
     /// „Heißhunger in 4 von 5 Zyklen“ mit dem Wort „Beispiel“: Die Zyklen im Bild sind erfunden.
@@ -206,17 +216,15 @@ struct CyclePaywall: View {
         }
     }
 
-    /// Bei sehr großer Schrift steht der Umfang weit weg vom Bild, unter dem Preis: mit eigener Überschrift und für sich
-    /// verständlich.
+    /// Bei sehr großer Schrift steht der Umfang unter Preis und Knopf: mit eigener Überschrift und für sich verständlich.
     private var largeScope: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionTitle(T("me.premium"))
-            ForEach([T("pay.title"), T("paywall.b.reportAll")], id: \.self) { line in
-                Text(line)
-                    .font(Typo.body)
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            example(pitch: 13, radius: 22)
+            Text(T("paywall.b.reportAll"))
+                .font(Typo.body)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
             NoteText(T("pay.free"), font: Typo.body)
                 .padding(.top, 10)
                 .ruled()
@@ -266,7 +274,8 @@ struct CyclePaywall: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(offer.title).font(Typo.bodyStrong).foregroundStyle(Palette.ink)
                         planPrice(offer, isOn, alignment: .leading)
-                        Text(offer.detail).font(Typo.body).foregroundStyle(Palette.mute)
+                        // „monatlich kündbar“ steht hier nicht: Wann sich kündigen lässt, sagt der Satz unter dem Knopf.
+                        if offer.perMonth != nil { Text(offer.detail).font(Typo.body).foregroundStyle(Palette.mute) }
                     }
                 } else {
                     ViewThatFits(in: .horizontal) {

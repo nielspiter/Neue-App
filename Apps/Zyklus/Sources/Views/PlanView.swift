@@ -18,7 +18,8 @@ struct PlanView: View {
             VStack(alignment: .leading, spacing: 8) {
                 AppTitle(T("plan.title"))
                 NoteText(T("plan.sub"), font: Typo.body)
-                MonthPick(day: $start, range: CycleMath.add(-Self.daysBack, to: store.today)...store.today)
+                MonthPick(day: $start, range: CycleMath.add(-Self.daysBack, to: store.today)...store.today,
+                          periodLength: store.settings.usualPeriod)
                     .padding(.top, 20)
             }
             .padding(.horizontal, Metrics.gutter)
