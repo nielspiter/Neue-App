@@ -514,8 +514,8 @@
 "offers.waitingSum" = "waiting for a reply";
 "offers.rest" = "Balance";
 "offer.valid.today" = "valid until today";
-"offer.valid.one" = "valid for 1 more day";
-"offer.valid.days" = "valid for %d more days";
+"offer.valid.one" = "valid for 1 more day";
+"offer.valid.days" = "valid for %d more days";
 "job.step.due" = "Invoice due";
 "job.step.partialSent" = "Progress invoice %d %% sent";
 "job.step.invoiceSent" = "Invoice sent";
@@ -613,3 +613,6 @@
 "send.more" = "and %d more items";
 "send.payBy" = "Pay by %@";
 "customers.settled" = "No open invoice";
+"tape.day.one" = "1 day";
+"send.items.one" = "1 item, %@ net";
+"send.items" = "%d items, %@ net";

@@ -514,8 +514,8 @@
 "offers.waitingSum" = "wachten op antwoord";
 "offers.rest" = "Rest";
 "offer.valid.today" = "alleen vandaag geldig";
-"offer.valid.one" = "nog 1 dag geldig";
-"offer.valid.days" = "nog %d dagen geldig";
+"offer.valid.one" = "nog 1 dag geldig";
+"offer.valid.days" = "nog %d dagen geldig";
 "job.step.due" = "Factuur vervalt";
 "job.step.partialSent" = "Termijn %d %% verstuurd";
 "job.step.invoiceSent" = "Factuur verstuurd";
@@ -613,3 +613,6 @@
 "send.more" = "en nog %d posten";
 "send.payBy" = "Te betalen tot %@";
 "customers.settled" = "Geen open factuur";
+"tape.day.one" = "1 dag";
+"send.items.one" = "1 post, %@ netto";
+"send.items" = "%d posten, %@ netto";

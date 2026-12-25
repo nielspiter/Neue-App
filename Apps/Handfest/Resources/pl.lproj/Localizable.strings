@@ -514,8 +514,8 @@
 "offers.waitingSum" = "czeka na odpowiedź";
 "offers.rest" = "Reszta";
 "offer.valid.today" = "ważna tylko dziś";
-"offer.valid.one" = "ważna jeszcze 1 dzień";
-"offer.valid.days" = "ważna jeszcze %d dni";
+"offer.valid.one" = "ważna jeszcze 1 dzień";
+"offer.valid.days" = "ważna jeszcze %d dni";
 "job.step.due" = "Termin płatności faktury";
 "job.step.partialSent" = "Faktura częściowa %d %% wysłana";
 "job.step.invoiceSent" = "Faktura wysłana";
@@ -613,3 +613,6 @@
 "send.more" = "kolejne pozycje: %d";
 "send.payBy" = "Płatne do %@";
 "customers.settled" = "Brak otwartych faktur";
+"tape.day.one" = "1 dzień";
+"send.items.one" = "1 pozycja, %@ netto";
+"send.items" = "Liczba pozycji: %d, netto %@";

@@ -1,10 +1,11 @@
 import SwiftUI
 import PhotoCore
 
-/// Bereich „Kunden“: zuerst, wer noch zahlen muss (mit Summe), dann alle übrigen; mit Suche; je Kunde Anschrift, Dokumente und „Neue Rechnung“.
+/// Bereich „Kunden“: zuerst, wer noch zahlen muss (mit Summe), dann noch nicht abgerechnete Arbeit, dann alle übrigen; mit Suche; je Kunde Anschrift, Dokumente und „Neue Rechnung“.
 struct CustomersView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var search = ""
     @State private var isSearching = false
     @State private var newCustomer: Customer?
@@ -56,24 +57,51 @@ struct CustomersView: View {
         }
     }
 
-    /// Wer noch etwas schuldet, steht oben, mit der größten überfälligen Summe zuerst.
+    /// Wer noch etwas schuldet, steht oben, mit der größten überfälligen Summe zuerst; dann, wo noch eine Rechnung zu schreiben ist.
     @ViewBuilder
     private var rows: some View {
-        let owing = list.map { (customer: $0, sums: CustomerSums(store.documents(for: $0), store: store)) }
-            .filter { $0.sums.open > 0 }
-            .sorted { ($0.sums.overdue, $0.sums.open) > ($1.sums.overdue, $1.sums.open) }
-        if owing.isEmpty {
-            customerRows(list)
+        let groups = CustomerGroups(list, store: store)
+        if groups.owing.isEmpty, groups.unbilled.isEmpty {
+            settledRows(groups.settled)
         } else {
-            let ids = Set(owing.map { $0.customer.id })
-            let others = list.filter { !ids.contains($0.id) }
-            title(T("start.outstanding"), trailing: owing.reduce(0) { $0 + $1.sums.open }.euro)
-            customerRows(owing.map { $0.customer })
-            if !others.isEmpty {
+            if !groups.owing.isEmpty {
+                title(T("start.outstanding"), trailing: groups.owing.reduce(0) { $0 + $1.sums.open }.euro)
+                if isMeasured { todayRow }
+                ForEach(groups.owing) { entry in
+                    row(entry.customer, crossesToday: isMeasured) { OwingRow(entry: entry, isMeasured: isMeasured) }
+                }
+            }
+            if !groups.unbilled.isEmpty {
+                title(T("job.toBill"), trailing: groups.unbilled.reduce(0) { $0 + $1.work.cents }.euro)
+                ForEach(groups.unbilled) { entry in
+                    row(entry.customer) {
+                        LedgerRow(title: entry.customer.party.name, subtitle: entry.work.title, amount: entry.work.cents.euro, showsDivider: false)
+                    }
+                }
+            }
+            if !groups.settled.isEmpty {
                 title(T("customers.settled"))
-                customerRows(others)
+                settledRows(groups.settled)
             }
         }
+    }
+
+    /// Neben der Linie „Heute“ braucht der Satz seinen Platz; bei großer Schrift steht er ohne Zeichnung in eigener Zeile.
+    private var isMeasured: Bool { typeSize < .xxLarge }
+
+    /// „Heute“ über allen, die noch zahlen müssen. Die Linie darunter läuft durch jede Zeile bis zur letzten.
+    private var todayRow: some View {
+        TapeCapsule(text: T("scale.today"))
+            .frame(maxWidth: .infinity)
+            .accessibilityHidden(true)  // steht in jeder Zeile als Satz
+            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+            .listRowBackground(
+                VStack(spacing: 0) {
+                    Color.clear
+                    TodayLine()
+                }
+            )
+            .listRowSeparator(.hidden)
     }
 
     private func title(_ text: String, trailing: String = "") -> some View {
@@ -84,19 +112,29 @@ struct CustomersView: View {
             .listRowSeparator(.hidden)
     }
 
-    private func customerRows(_ customers: [Customer]) -> some View {
+    private func settledRows(_ customers: [Customer]) -> some View {
         ForEach(customers) { customer in
-            NavigationLink(value: CustomerRoute.customer(customer.id)) {
-                CustomerRow(customer: customer, docs: store.documents(for: customer))
-            }
+            row(customer) { CustomerRow(customer: customer, docs: store.documents(for: customer)) }
+        }
+    }
+
+    /// Ein Knopf statt eines Links: Die Liste setzte sonst einen Pfeil an den Rand, und die Linie „Heute“ stünde nicht in der Mitte.
+    private func row<Content: View>(_ customer: Customer, crossesToday: Bool = false, @ViewBuilder content: () -> Content) -> some View {
+        Button { navigator.customerPath.append(.customer(customer.id)) } label: { content() }
+            .buttonStyle(.plain)
             .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
-            // Eigene Linie: Die der Liste ragt rechts über den Seitenrand.
-            .listRowBackground(Hairline().padding(.horizontal, 20).frame(maxHeight: .infinity, alignment: .bottom))
+            // Eigene Linien: Die der Liste ragt rechts über den Seitenrand, und „Heute“ läuft ohne Lücke von Zeile zu Zeile.
+            .listRowBackground(
+                ZStack(alignment: .bottom) {
+                    Color.clear
+                    Hairline().padding(.horizontal, 20)
+                    if crossesToday { TodayLine() }
+                }
+            )
             .listRowSeparator(.hidden)
             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                 Button(T("editor.delete")) { deleting = customer }.tint(Palette.alert)
             }
-        }
     }
 
     private var header: some View {
@@ -133,31 +171,109 @@ struct CustomersView: View {
     }
 }
 
+/// Kunde ohne offene Rechnung: die letzte Arbeit, sonst Ort und Dokumente.
 struct CustomerRow: View {
-    @Environment(BillingStore.self) private var store
     let customer: Customer
     let docs: [BillingDocument]
 
     var body: some View {
-        let sums = CustomerSums(docs, store: store)
         let count = docs.count == 1 ? T("customers.doc.one") : T("customers.docs", docs.count)
         let place = [customer.party.city, count].filter { !$0.isEmpty }.joined(separator: " · ")
-        let isLate = sums.overdue > 0 || (sums.nextDue ?? 0) < 0
-        // Wer noch zahlen muss: wann, als Satz und als Strecke. Ort und Dokumente stehen beim Kunden selbst.
-        LedgerRow(title: customer.party.name,
-                  subtitle: sums.nextDue.map(TapeModel.dueText) ?? place,
-                  subtitleColor: sums.nextDue != nil && isLate ? Palette.alert : Palette.muted,
-                  amount: sums.open > 0 ? sums.open.euro : "",
-                  amountColor: isLate ? Palette.alert : Palette.ink, showsDivider: false) {
-            if let days = sums.nextDue {
-                DayStrip(days: days).padding(.top, 5)
-            } else if sums.open > 0 {
-                Text(sums.overdue > 0 ? T("start.overdue") : T("customers.open"))
-                    .font(.app(.subheadline))
-                    .foregroundStyle(sums.overdue > 0 ? Palette.alert : Palette.muted)
+        let work = docs.lastWork
+        LedgerRow(title: customer.party.name, subtitle: work.isEmpty ? place : work, showsDivider: false)
+            .accessibilityElement(children: .combine)
+    }
+}
+
+/// Die Linie „Heute“, die durch alle offenen Kunden läuft.
+private struct TodayLine: View {
+    var body: some View {
+        Rectangle().fill(Palette.ink).frame(width: 1.5).frame(maxHeight: .infinity).accessibilityHidden(true)
+    }
+}
+
+/// Wer noch zahlen muss: Name, Betrag und Arbeit, darunter die Tage an der gemeinsamen Linie „Heute“. Links ist Verzug, rechts die
+/// Zeit bis zur Fälligkeit; der Satz steht jeweils auf der freien Seite.
+private struct OwingRow: View {
+    let entry: CustomerGroups.Owing
+    let isMeasured: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+    private var isLate: Bool { entry.sums.overdue > 0 || (entry.sums.nextDue ?? 0) < 0 }
+    private var words: String { entry.sums.nextDue.map(TapeModel.dueText) ?? T("customers.open") }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            SideBySide(alignment: .firstTextBaseline) {
+                name
+            } trailing: {
+                amount
             }
+            if !isMeasured { due }
+            if !entry.sums.work.isEmpty { work }
+            if isMeasured { axis.padding(.top, 6) }
         }
+        .padding(.top, isLarge ? 16 : 11)
+        .padding(.bottom, isLarge ? 16 : 13)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    /// Lange Namen und Arbeiten unterbrechen die Linie „Heute“, statt von ihr durchgestrichen zu werden.
+    private var name: some View {
+        Text(entry.customer.party.name)
+            .font(.app(.body, .medium))
+            .foregroundStyle(Palette.ink)
+            .lineLimit(isLarge ? nil : 2)
+            .multilineTextAlignment(.leading)
+            .padding(.trailing, 6)
+            .background(Palette.canvas)
+    }
+
+    private var amount: some View {
+        Text(entry.sums.open.euro)
+            .font(.app(.body))
+            .monospacedDigit()
+            .foregroundStyle(isLate ? Palette.alert : Palette.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .layoutPriority(1)
+    }
+
+    private var work: some View {
+        Text(entry.sums.work)
+            .font(.app(.subheadline))
+            .foregroundStyle(Palette.muted)
+            .lineLimit(isLarge ? 2 : 1)
+            .multilineTextAlignment(.leading)
+            .padding(.trailing, 6)
+            .background(Palette.canvas)
+    }
+
+    private var due: some View {
+        Text(words)
+            .font(.app(.subheadline))
+            .monospacedDigit()
+            .foregroundStyle(isLate ? Palette.alert : Palette.muted)
+            .multilineTextAlignment(.leading)
+    }
+
+    /// Zwei gleich breite Hälften; dazwischen läuft die Linie im Hintergrund der Zeile.
+    private var axis: some View {
+        let days = entry.sums.nextDue ?? 0
+        let label = due.lineLimit(1).minimumScaleFactor(0.7)
+        return HStack(spacing: 0) {
+            ZStack(alignment: .trailing) {
+                if days < 0 { DayStrip(days: days) } else { label.padding(.trailing, 10) }
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            ZStack(alignment: .leading) {
+                if days < 0 { label.padding(.leading, 10) } else { DayStrip(days: days) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }
 
@@ -168,12 +284,16 @@ struct CustomerSums {
     let overdue: Int
     /// Tage bis zur frühesten offenen Fälligkeit, negativ danach; `nil`, wenn nichts offen ist.
     let nextDue: Int?
+    /// Die Arbeit der Rechnung, die zuerst fällig ist oder war.
+    let work: String
 
     init(_ docs: [BillingDocument], store: BillingStore) {
         let owing = docs.filter { [.sent, .overdue, .partlyPaid].contains(store.status(of: $0)) && $0.kind != .offer }
             .filter { $0.totals.dueCents > 0 }
         open = owing.reduce(0) { $0 + $1.totals.dueCents }
-        nextDue = owing.compactMap(\.dueDate).min().map { store.today.days(to: $0) }
+        let first = owing.filter { $0.dueDate != nil }.min { ($0.dueDate ?? .distantFuture) < ($1.dueDate ?? .distantFuture) } ?? owing.first
+        nextDue = first?.dueDate.map { store.today.days(to: $0) }
+        work = first?.workTitle ?? ""
         overdue = docs.filter { store.status(of: $0) == .overdue }.reduce(0) { $0 + $1.totals.dueCents }
     }
 }
@@ -319,7 +439,8 @@ struct CustomerDetailView: View {
         let days = doc.dueDate.map { store.today.days(to: $0) }
         let isLate = store.invoiceGroup(of: doc) == .overdue
         return Button { navigator.open(doc) } label: {
-            TapeText(title: (doc.kind.title + " " + doc.number).unbroken, amount: doc.totals.dueCents.euro,
+            // Was für eine Arbeit es war; die Nummer steht unten bei den Dokumenten.
+            TapeText(title: doc.workTitle.isEmpty ? (doc.kind.title + " " + doc.number).unbroken : doc.workTitle, amount: doc.totals.dueCents.euro,
                      details: days.map { [TapeText.Detail(text: TapeModel.dueText($0), tone: isLate ? .alert : .quiet)] } ?? [])
                 .contentShape(Rectangle())
                 .accessibilityElement(children: .combine)

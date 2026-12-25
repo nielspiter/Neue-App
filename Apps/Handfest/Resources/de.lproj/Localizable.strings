@@ -514,8 +514,8 @@
 "offers.waitingSum" = "warten auf Antwort";
 "offers.rest" = "Rest";
 "offer.valid.today" = "nur noch heute gültig";
-"offer.valid.one" = "noch 1 Tag gültig";
-"offer.valid.days" = "noch %d Tage gültig";
+"offer.valid.one" = "noch 1 Tag gültig";
+"offer.valid.days" = "noch %d Tage gültig";
 "job.step.due" = "Rechnung fällig";
 "job.step.partialSent" = "Abschlag %d %% gesendet";
 "job.step.invoiceSent" = "Rechnung gesendet";
@@ -613,3 +613,6 @@
 "send.more" = "und %d weitere Positionen";
 "send.payBy" = "Zahlbar bis %@";
 "customers.settled" = "Keine offene Rechnung";
+"tape.day.one" = "1 Tag";
+"send.items.one" = "1 Position, %@ netto";
+"send.items" = "%d Positionen, %@ netto";

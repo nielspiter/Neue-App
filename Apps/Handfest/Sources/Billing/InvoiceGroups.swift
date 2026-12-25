@@ -60,13 +60,20 @@ extension BillingDocument {
     /// Was für eine Arbeit ist das? Die erste Zeile der Notiz, wenn sie ein Titel ist (kein ganzer Satz und kein Steuerhinweis),
     /// sonst die Position mit dem höchsten Betrag, die weder Stunden noch Pauschale ist, sonst die erste Position.
     var workTitle: String {
+        let named = namedWork
+        if !named.isEmpty { return named }
+        return items.first(where: { !$0.isSuggestion && !$0.title.isEmpty })?.title ?? ""
+    }
+
+    /// Dasselbe, aber leer, wenn nur Stunden und Pauschalen dastehen.
+    var namedWork: String {
         let first = note.split(separator: "\n").first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
         let isSentence = first.count > 60 || first.hasSuffix(".") || first.hasSuffix("!")
         let isTaxNote = TaxNote.allCases.contains { $0.knownTextKeys.flatMap(allTexts).contains(first) }
         if !first.isEmpty, !isSentence, !isTaxNote { return first }
         let items = items.filter { !$0.isSuggestion && !$0.title.isEmpty }
         let work = items.filter { $0.unit != .hour && $0.unit != .lumpSum }.max { $0.netCents < $1.netCents }
-        return work?.title ?? items.first?.title ?? ""
+        return work?.title ?? ""
     }
 }
 

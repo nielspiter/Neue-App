@@ -7,7 +7,7 @@ import Foundation
 /// - Ein Tag ist auf der ganzen Leiste gleich hoch, und jeder Tag hat seinen Strich.
 /// - Dicht beieinander: Braucht ein Eintrag mehr Platz als seine Tage, wächst das Maß der ganzen Leiste mit (`scale`).
 /// - Was trotzdem nicht ins Maß passt (viele Tage, z. B. 60 Tage Verzug, oder zu viel Inhalt für einen Tag), ist sichtbar
-///   durchtrennt. Eine Zahl steht dort nicht: Wie weit etwas zurückliegt, sagen nur sein Datum und seine Zeile.
+///   durchtrennt und nennt seine Tage (`gapText`).
 struct TapeModel: Equatable {
     struct Entry: Identifiable, Equatable {
         var id: UUID
@@ -154,6 +154,10 @@ struct TapeModel: Equatable {
 
     /// Die am längsten überfällige Rechnung: Nur ihr Knopf ist schwarz.
     var oldestLate: UUID? { stops.first(where: \.isLate)?.entries.first?.id }
+
+    /// Steht in der Lücke des durchtrennten Bands: „59 Tage“. Auch ein einziger Tag wird genannt, wenn mehrere Rechnungen
+    /// desselben Tages sein Stück länger machen, als er im Maß wäre.
+    static func gapText(_ days: Int) -> String { days == 1 ? T("tape.day.one") : T("more.grid.days", days) }
 
     /// „heute fällig“, „in 4 Tagen fällig“ oder „9 Tage über Ziel“.
     static func dueText(_ days: Int) -> String {

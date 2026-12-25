@@ -265,8 +265,6 @@ private struct TapeBand: View {
             let strip = CGRect(x: size.width - Tape.late, y: 0, width: Tape.late, height: size.height)
             context.fill(Path(strip), with: .color(Palette.alert))
         }
-        // Ein einziger Tag ist keine Lücke: Das Band läuft durch.
-        let isCut = isCut && stop.daysToNext != 1
         // Große Schrift: Die Stücke sind so hoch wie ihr Text, darum trägt das Band dort keine Tagesstriche.
         if !isLarge {
             let start = Calendar.current.date(byAdding: .day, value: stop.day, to: today) ?? today
@@ -286,7 +284,7 @@ private struct TapeBand: View {
         if isLarge {
             TapePen.gap(context, x: size.width / 2, y: middle)
         } else {
-            let text = context.resolve(Text(T("more.grid.days", days)).font(.appFixed(13, .medium)).foregroundColor(Palette.muted))
+            let text = context.resolve(Text(TapeModel.gapText(days)).font(.appFixed(13, .medium)).foregroundColor(Palette.muted))
             let width = text.measure(in: CGSize(width: 200, height: 40)).width
             context.draw(text, at: CGPoint(x: max(3, min(Tape.margin, size.width - 3 - width)), y: middle), anchor: .leading)
         }

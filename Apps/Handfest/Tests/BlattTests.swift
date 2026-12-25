@@ -172,6 +172,9 @@ final class BlattTests: XCTestCase {
         XCTAssertEqual(scale.pace, 40, "so viel braucht „Heute“ bis morgen, die 190 zählen nicht")
         XCTAssertEqual(scale.isCut, [false, true, true, false], "drei Rechnungen an einem Tag und eine zu lange Strecke")
         XCTAssertEqual(scale.heights, [40, 190, 96, 60])
+        XCTAssertEqual(model.stops[1].daysToNext, 1, "auch ein einziger Tag ist durchtrennt und genannt")
+        XCTAssertEqual(TapeModel.gapText(1), T("tape.day.one"))
+        XCTAssertEqual(TapeModel.gapText(59), T("more.grid.days", 59))
         for tick in TapeModel.ticks(height: 122, days: 59, pace: 41, isCut: true) {
             XCTAssertGreaterThan(abs(tick.y - 61), TapeModel.hole, "in der Lücke steht kein Strich")
         }
@@ -212,6 +215,34 @@ final class BlattTests: XCTestCase {
         XCTAssertEqual(CustomerSums(store.documents(for: late), store: store).nextDue, -9)
         let settled = try XCTUnwrap(store.customers.first { $0.party.name == SampleData.finalCustomer })
         XCTAssertNil(CustomerSums(store.documents(for: settled), store: store).nextDue)
+    }
+
+    /// Jeder Kunde steht in genau einer Gruppe; „Noch abzurechnen“ nennt den Betrag, den auch der Auftrag selbst nennt.
+    func testCustomersWithUnbilledWorkHaveTheirOwnGroup() throws {
+        let store = BillingStore(fileURL: nil)
+        store.replaceAll(with: SampleData.make())
+        let groups = CustomerGroups(store.customers, store: store)
+        XCTAssertEqual(groups.owing.map { $0.customer.party.name }, ["Lenz Immobilien", "Petra Wagner", "Kita Sonnenhang"])
+        XCTAssertEqual(groups.unbilled.map { $0.customer.party.name }, [SampleData.draftCustomer, SampleData.finalCustomer])
+        XCTAssertEqual(groups.settled.map(\.party.name), ["Autohaus Brenner", "Hotel Drusel", "Zahnarztpraxis Seidel"])
+        let offer = try XCTUnwrap(store.offers.first { $0.customer.name == SampleData.finalCustomer })
+        let job = try XCTUnwrap(groups.unbilled.last)
+        XCTAssertEqual(job.work.cents, store.timeline(forOffer: offer.id)?.unbilledCents)
+        XCTAssertEqual(job.work.title, T("sample.work.backsplash"))
+        let draft = try XCTUnwrap(store.convertToInvoice(offer.id))
+        XCTAssertNil(draft.sentAt)
+        XCTAssertEqual(store.unbilledWork(for: job.customer), job.work, "der Entwurf zum Auftrag zählt nicht doppelt")
+    }
+
+    /// Unter dem Namen steht die Arbeit der Rechnung, die zuerst fällig war; sonst die letzte mit einem Namen, nie nur „Arbeitsstunde“.
+    func testCustomersNameTheirWork() throws {
+        let store = BillingStore(fileURL: nil)
+        store.replaceAll(with: SampleData.make())
+        let late = try XCTUnwrap(store.customers.first { $0.party.name == "Lenz Immobilien" })
+        XCTAssertEqual(CustomerSums(store.documents(for: late), store: store).work, T("sample.tiles"))
+        let settled = try XCTUnwrap(store.customers.first { $0.party.name == "Autohaus Brenner" })
+        XCTAssertEqual(store.documents(for: settled).lastWork, T("sample.work.tap"))
+        XCTAssertEqual([BillingDocument]().lastWork, "")
     }
 
     /// Die Beispielrechnung der Bezahlseite: zwei Posten, die mit der Steuer genau die Summe ergeben.
@@ -395,6 +426,9 @@ final class BlattTests: XCTestCase {
         doc.items = Array(doc.items.prefix(4))
         XCTAssertEqual(SendExcerpt(doc).lines.count, 4)
         XCTAssertEqual(SendExcerpt(doc).hidden, 0)
+        XCTAssertEqual(SendExcerpt(doc).summary, T("send.items", 4, 4_000.euro.unbroken))
+        doc.items = []
+        XCTAssertEqual(SendExcerpt(doc).summary, "")
     }
 
     /// Ohne „Rechnungsbetrag“ darunter ist die große Zahl genau Netto plus Steuer.

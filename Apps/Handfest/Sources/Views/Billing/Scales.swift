@@ -79,8 +79,8 @@ struct TermRuler: View {
     }
 }
 
-/// Wie lange noch oder wie lange schon, im selben Maß für jeden Kunden: ein Teil je Tag, rot über das Ziel hinaus.
-/// Mehr als `longest` Tage sind durchtrennt.
+/// Tage an der gemeinsamen Linie „Heute“ der Kundenliste, im selben Maß für jeden Kunden: ein Teil je Tag. Verzug reicht rot nach links
+/// und endet rechts an der Linie, die Zeit bis zur Fälligkeit reicht grau nach rechts. Mehr als `longest` Tage sind sichtbar durchtrennt.
 struct DayStrip: View {
     /// Tage bis zur Fälligkeit, negativ danach.
     let days: Int
@@ -90,17 +90,27 @@ struct DayStrip: View {
     static func width(_ days: Int) -> CGFloat { CGFloat(min(abs(days), longest)) * pace }
 
     var body: some View {
+        let isLate = days < 0
         Canvas { context, size in
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(days < 0 ? Palette.alert : Palette.term))
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(isLate ? Palette.alert : Palette.term))
+            let tick = isLate ? Palette.canvas.opacity(0.85) : Palette.tickOnTerm
             for x in stride(from: Self.pace, to: size.width - 1, by: Self.pace) {
-                ScalePen.tick(context, x: x, y: 0, length: 5, color: days < 0 ? Color.white.opacity(0.85) : Palette.tickOnTerm)
+                ScalePen.tick(context, x: x, y: 0, length: 6, color: tick)
             }
-            if abs(days) > Self.longest {
-                context.fill(Path(CGRect(x: size.width / 2 - 3, y: 0, width: 6, height: size.height)), with: .color(Palette.canvas))
-            }
+            if abs(days) > Self.longest { cut(context, size: size) }
         }
-        .frame(width: Self.width(days), height: 10)
+        .frame(width: Self.width(days), height: 12)
         .accessibilityHidden(true)
+    }
+
+    /// Die Lücke mit drei Punkten sitzt im äußeren Drittel, damit an der Linie „Heute“ das Maß stimmt.
+    private func cut(_ context: GraphicsContext, size: CGSize) {
+        let middle = days < 0 ? size.width / 3 : size.width * 2 / 3
+        context.fill(Path(CGRect(x: middle - 9, y: 0, width: 18, height: size.height)), with: .color(Palette.canvas))
+        for offset in [CGFloat(-5), 0, 5] {
+            let dot = CGRect(x: middle + offset - 1.5, y: size.height / 2 - 1.5, width: 3, height: 3)
+            context.fill(Path(ellipseIn: dot), with: .color(Palette.muted))
+        }
     }
 }
 

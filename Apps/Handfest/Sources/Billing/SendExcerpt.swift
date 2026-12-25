@@ -18,6 +18,8 @@ struct SendExcerpt: Equatable {
     let lines: [Line]
     /// Positionen, die nur auf der ganzen Rechnung stehen (0 oder mindestens 2).
     let hidden: Int
+    /// Summe der Positionen nach Rabatt, ohne Steuer.
+    let netCents: Int
     let sums: [DocumentSums.Row]
     let total: DocumentSums.Row
     /// Die große Zahl oben ist dann nicht einfach Netto plus Steuer und braucht ihren Namen.
@@ -30,6 +32,7 @@ struct SendExcerpt: Equatable {
         }
         lines = all.count > Self.limit ? Array(all.prefix(Self.limit - 1)) : all
         hidden = all.count - lines.count
+        netCents = doc.totals.taxBasisCents
         let parts = DocumentSums(doc) { $0.euroInText }
         var rows = parts.head
         if !parts.deductions.isEmpty {
@@ -39,6 +42,14 @@ struct SendExcerpt: Equatable {
         sums = rows + parts.rest
         total = parts.total
         showsTotal = !parts.deductions.isEmpty || !parts.rest.isEmpty || parts.head.contains(where: \.strong) || doc.cancelsNumber != nil
+    }
+
+    /// Alle Positionen in einer Zeile: „3 Positionen, 977,58 € netto“. Leer ohne Positionen.
+    var summary: String {
+        let count = lines.count + hidden
+        guard count > 0 else { return "" }
+        let net = netCents.euro.unbroken
+        return count == 1 ? T("send.items.one", net) : T("send.items", count, net)
     }
 }
 

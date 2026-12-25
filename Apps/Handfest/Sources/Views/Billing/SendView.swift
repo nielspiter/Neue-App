@@ -3,7 +3,7 @@ import PDFKit
 import PhotoCore
 
 /// Senden (Prüfbericht D5): oben Betrag und Empfänger, darunter klein die erste Seite des echten PDFs (ein Tipp zeigt es ganz) und
-/// lesbar das Zahlungsziel als Maßband und jede Position mit den Summen. Dann die Pflichtangaben (oder rot die Lücke mit dem Weg dorthin) und der Schalter
+/// lesbar das Zahlungsziel als Maßband und die Positionen in einer Zeile, die sich aufklappen lässt. Dann die Pflichtangaben (oder rot die Lücke mit dem Weg dorthin) und der Schalter
 /// für die XRechnung. Unten die E-Mail und direkt darunter EIN Hauptknopf: fehlende Angabe ergänzen, senden oder erinnern. „Nur PDF teilen“ liegt im „…“-Menü.
 struct SendView: View {
     @Environment(BillingStore.self) private var store
@@ -30,6 +30,7 @@ struct SendView: View {
     @State private var sheetImage: UIImage?
     @State private var showPreview = false
     @State private var showAllChecks = false
+    @State private var showItems = false
     @State private var mailDraft: MailDraft?
     @State private var share: ShareTarget?
     @State private var fixing: FixTarget?
@@ -55,7 +56,7 @@ struct SendView: View {
         return FooterPage {
             VStack(alignment: .leading, spacing: 0) {
                 excerpt(doc, now)
-                Hairline().padding(.top, 14)
+                Hairline()
                 if now.isInvoice { checkLines(doc, now) }
             }
             .padding(.horizontal, 20)
@@ -126,7 +127,7 @@ struct SendView: View {
 
     // MARK: Auszug und Empfänger
 
-    /// Betrag und Empfänger groß, dann das Blatt, die Positionen und die Summen. Alle Zahlen kommen aus dem Dokument, das verschickt wird.
+    /// Betrag und Empfänger groß, dann das Blatt, die Frist und die Positionen. Alle Zahlen kommen aus dem Dokument, das verschickt wird.
     private func excerpt(_ doc: BillingDocument, _ now: SendSituation) -> some View {
         let issued = doc.asIssued
         let content = SendExcerpt(issued)
@@ -144,18 +145,54 @@ struct SendView: View {
             }
             sheetRow(doc, isReminder: isReminder).padding(.top, 10)
             if !isReminder, let due = termEnd(doc) { term(doc, due: due).padding(.top, 8) }
-            Hairline().padding(.top, 10).padding(.bottom, 4)
+            Hairline().padding(.top, 14)
+            positions(content, received: received)
+        }
+        .padding(.top, 4)
+    }
+
+    /// Eine Zeile für alle Positionen; ein Tipp zeigt sie mit Netto und Steuer. Ist die große Zahl nicht einfach Netto plus Steuer
+    /// (Abschläge, Storno, Zahlungen), stehen die Summen immer da.
+    @ViewBuilder
+    private func positions(_ content: SendExcerpt, received: Int) -> some View {
+        let showsTotal = content.showsTotal || received > 0
+        let summary = content.summary
+        if !summary.isEmpty { positionsButton(summary) }
+        if showItems {
             ForEach(Array(content.lines.enumerated()), id: \.offset) { _, line in excerptLine(line) }
             if content.hidden > 0 {
                 Text(T("send.more", content.hidden)).font(.app(.subheadline)).foregroundStyle(Palette.muted).padding(.vertical, 5)
             }
+        }
+        if showItems || showsTotal || summary.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(content.sums.enumerated()), id: \.offset) { _, row in sumRow(row, isTotal: false) }
-                if content.showsTotal || received > 0 { sumRow(content.total, isTotal: true).padding(.top, 4) }
+                if showsTotal { sumRow(content.total, isTotal: true).padding(.top, 4) }
             }
             .padding(.top, 2)
+            .padding(.bottom, 14)
         }
-        .padding(.top, 4)
+    }
+
+    private func positionsButton(_ summary: String) -> some View {
+        Button {
+            withAnimation(.snappy) { showItems.toggle() }
+        } label: {
+            HStack(spacing: 12) {
+                Text(summary)
+                    .font(.app(.body))
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 8)
+                RowArrow(symbol: showItems ? "chevron.up" : "chevron.down")
+            }
+            .padding(.vertical, 11)
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(showItems ? T("offers.collapse") : T("offers.expand"))
     }
 
     /// Klein das echte Blatt, daneben Nummer, Frist und „Ansehen“. Bei sehr großer Schrift untereinander.
