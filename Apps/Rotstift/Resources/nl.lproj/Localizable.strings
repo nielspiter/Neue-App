@@ -312,7 +312,6 @@
 "source.hint" = "Het hele blad zoals het is verstuurd (zwartgemaakt). Daaronder staat wat Margino heeft gelezen. Knijp met twee vingers om te vergroten.";
 "source.hint.preview" = "Van dit oudere werk is alleen een kleine voorvertoning van de eerste pagina bewaard, niet het hele verstuurde blad. Daaronder staat wat Margino heeft gelezen. Knijp met twee vingers om te vergroten.";
 "source.transcript" = "Zo heeft Margino gelezen";
-"source.done" = "Klaar";
 "result.counts" = "%d goed · %d fout · %d open";
 "result.save.child" = "Samen oefenen";
 "sheet.title.draft" = "Nakijkblad (concept)";
@@ -497,3 +496,10 @@
 "progress.texts" = "%d vrije teksten tellen hier niet mee.";
 "progress.texts.one" = "1 vrije tekst telt hier niet mee.";
 "progress.column.wrong" = "fout: %@";
+
+/* Geräteprüfung 1 */
+"home.scan.short" = "Fotograferen";
+"sign.improved" = "Verbeterd";
+"result.rest" = "De rest van het werk bekijken";
+"detail.then" = "Toen: %@";
+"redact.example" = "Voorbeeld: naam en klas zijn zwart gemaakt.";

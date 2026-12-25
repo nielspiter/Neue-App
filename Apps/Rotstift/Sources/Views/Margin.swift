@@ -94,11 +94,83 @@ enum Raster {
     static func textInset(large: Bool) -> CGFloat { large ? 14 : 16 }
 }
 
+// MARK: - Menüleiste und schlichte Seiten
+
+private struct ShellBarInsetKey: EnvironmentKey { static let defaultValue: CGFloat = 0 }
+private struct PlainMarginKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    /// Platz, den die Menüleiste unten braucht (mit Home-Strich); 0 = Seite ohne Menüleiste (Fenster über der App).
+    var shellBarInset: CGFloat {
+        get { self[ShellBarInsetKey.self] }
+        set { self[ShellBarInsetKey.self] = newValue }
+    }
+
+    /// Seite ohne Randspalte (Profil): Dort gibt es keine Zeichen, eine leere Spalte wäre nur verlorener Platz.
+    var plainMargin: Bool {
+        get { self[PlainMarginKey.self] }
+        set { self[PlainMarginKey.self] = newValue }
+    }
+}
+
+enum ShellBar {
+    /// Was einer Seite unten noch fehlt: Der `NavigationStack` reicht den Platz der Menüleiste nicht (überall) an seine Seiten
+    /// weiter. Kommt er an, bleibt nichts zu tun, es wird nie doppelt gerechnet.
+    static func missing(needed: CGFloat, received: CGFloat?) -> CGFloat {
+        guard let received else { return 0 }
+        return max(0, needed - received)
+    }
+}
+
+/// Misst außerhalb des `NavigationStack`, wie viel Platz die Menüleiste braucht, und gibt es ausdrücklich an die Seiten weiter.
+struct ShellBarAware<Content: View>: View {
+    @State private var inset: CGFloat = 0
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) { self.content = content() }
+
+    var body: some View {
+        ZStack {
+            BottomInsetProbe { inset = $0 }
+            content.environment(\.shellBarInset, inset)
+        }
+    }
+}
+
+private struct BottomInsetProbe: View {
+    let report: (CGFloat) -> Void
+
+    var body: some View {
+        GeometryReader { geo in
+            Color.clear
+                .onAppear { report(geo.safeAreaInsets.bottom) }
+                .onChange(of: geo.safeAreaInsets.bottom) { _, value in report(value) }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Hält unten den Platz der Menüleiste frei, soweit er nicht schon ankommt.
+private struct ShellBarClearance: ViewModifier {
+    @Environment(\.shellBarInset) private var needed
+    @State private var received: CGFloat?
+    let fill: Color
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                fill.frame(height: ShellBar.missing(needed: needed, received: received)).allowsHitTesting(false)
+            }
+            .background { BottomInsetProbe { received = $0 } }
+    }
+}
+
 // MARK: - Zeichen am Rand
 
 /// Ein Zeichen, eine Bedeutung, auf allen Seiten gleich. Ein Kreuz gibt es nur noch zum Schließen.
 enum MarginSign: Equatable {
-    case right, again, partly, open, practise, stepDone, notGraded
+    case right, again, improved, partly, open, practise, stepDone, notGraded
     case label(String, current: Bool)
 
     init(_ kind: PhotoMark.Kind) {
@@ -120,6 +192,7 @@ enum MarginSign: Equatable {
         switch self {
         case .right: return T("verdict.correct")
         case .again: return T("sign.again")
+        case .improved: return T("sign.improved")
         case .partly: return T("verdict.partly")
         case .open: return T("state.notGraded")
         case .stepDone: return T("a11y.done")
@@ -154,6 +227,11 @@ struct MarginGlyph: View {
         case .again:
             Circle().fill(Color.marker)
                 .overlay { symbol("arrow.counterclockwise", 13, .semibold).foregroundStyle(Color.onMarker) }
+        case .improved:
+            // Haken auf einem Strich Textmarker: war gelb, stimmt jetzt.
+            symbol("checkmark", 14, .semibold).foregroundStyle(Color.ink)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay(alignment: .bottom) { Capsule().fill(Color.marker).frame(width: size * 0.7, height: max(size * 0.16, 3)) }
         case .partly:
             partly
         case .open:
@@ -192,6 +270,7 @@ struct MarginGlyph: View {
 /// Zeile einer Seite: Zeichen mittig in der Randspalte, Text daneben. Die Randlinie selbst zeichnet `MarginPage`.
 struct MarginRow<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.plainMargin) private var plain
     let sign: MarginSign?
     let vertical: CGFloat
     let signOffset: CGFloat
@@ -207,17 +286,19 @@ struct MarginRow<Content: View>: View {
     var body: some View {
         let large = typeSize.isLarge
         HStack(alignment: .top, spacing: 0) {
-            Group {
-                if let sign {
-                    MarginGlyph(sign: sign, size: large ? 38 : 26).padding(.top, max(0, vertical - (large ? -3 : 2) + signOffset))
-                } else {
-                    Color.clear.frame(height: 1)
+            if !plain {
+                Group {
+                    if let sign {
+                        MarginGlyph(sign: sign, size: large ? 38 : 26).padding(.top, max(0, vertical - (large ? -3 : 2) + signOffset))
+                    } else {
+                        Color.clear.frame(height: 1)
+                    }
                 }
+                .frame(width: Raster.margin)
             }
-            .frame(width: Raster.margin)
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, Raster.textInset(large: large))
+                .padding(.leading, plain ? Raster.side : Raster.textInset(large: large))
                 .padding(.trailing, Raster.side)
                 .padding(.vertical, vertical)
         }
@@ -240,6 +321,7 @@ struct RowChevron: View {
 
 /// Zeile, die irgendwohin führt: Titel, Unterzeile, Pfeil.
 struct MarginLinkLabel: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let title: String
     var detail: String?
     var value: String?
@@ -247,9 +329,9 @@ struct MarginLinkLabel: View {
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(title.keepingSlashTogether).sized(17, detail == nil ? .regular : .semibold).foregroundStyle(Color.ink).wraps()
+                Text(shownTitle).sized(17, detail == nil ? .regular : .semibold).foregroundStyle(Color.ink).wraps()
                 if let detail, !detail.isEmpty {
-                    Text(detail).sized(15).foregroundStyle(Color.subtleText).wraps()
+                    Text(detail.keepingSums).sized(15).foregroundStyle(Color.subtleText).wraps()
                 }
             }
             .multilineTextAlignment(.leading)
@@ -259,6 +341,12 @@ struct MarginLinkLabel: View {
         }
         .frame(minHeight: 44)
         .contentShape(Rectangle())
+    }
+
+    /// Bei großer Schrift passen lange Wörter nicht in eine Zeile: dann mit Trennstrich statt mitten im Wort gebrochen.
+    private var shownTitle: String {
+        let text = title.keepingSlashTogether.keepingSums
+        return typeSize.isLarge ? text.softHyphenated : text
     }
 }
 
@@ -351,12 +439,15 @@ struct MarginPage<Head: View, Lined: View, Foot: View>: View {
     private let lined: Lined
     private let foot: Foot
     private let hasFoot: Bool
+    private let plain: Bool
 
     /// `showsFoot`: aus, wenn die Seite gerade keinen Hauptknopf hat (sonst bliebe unten ein leerer Streifen).
-    init(showsFoot: Bool = true, @ViewBuilder head: () -> Head, @ViewBuilder lined: () -> Lined, @ViewBuilder foot: () -> Foot) {
+    /// `plain`: ohne Randspalte und Randlinie, für Seiten ohne Zeichen.
+    init(showsFoot: Bool = true, plain: Bool = false, @ViewBuilder head: () -> Head, @ViewBuilder lined: () -> Lined, @ViewBuilder foot: () -> Foot) {
         self.head = head()
         self.lined = lined()
         self.foot = foot()
+        self.plain = plain
         hasFoot = showsFoot && Foot.self != EmptyView.self
     }
 
@@ -368,8 +459,9 @@ struct MarginPage<Head: View, Lined: View, Foot: View>: View {
                 VStack(alignment: .leading, spacing: 0) {
                     head
                     VStack(alignment: .leading, spacing: 0) { lined }
+                        .environment(\.plainMargin, plain)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                        .background(alignment: .topLeading) { MarginLine() }
+                        .background(alignment: .topLeading) { if !plain { MarginLine() } }
                     if hasFoot && !pinsFoot {
                         foot.padding(.horizontal, Raster.side).padding(.top, 16).padding(.bottom, 20)
                     }
@@ -386,21 +478,38 @@ struct MarginPage<Head: View, Lined: View, Foot: View>: View {
                     .padding(.vertical, 12)
                     .frame(maxWidth: .infinity)
                     .background(Color.ground)
+                    // Klare Oberkante: Was darunter weiterrollt, endet an einer Linie statt im Nichts.
+                    .overlay(alignment: .top) { HairLine() }
             }
         }
+        .modifier(ShellBarClearance(fill: pinsFoot ? Color.ground : Color.clear))
         .background(Color.ground.ignoresSafeArea())
     }
 }
 
 extension MarginPage where Foot == EmptyView {
-    init(@ViewBuilder head: () -> Head, @ViewBuilder lined: () -> Lined) {
-        self.init(head: head, lined: lined) { EmptyView() }
+    init(plain: Bool = false, @ViewBuilder head: () -> Head, @ViewBuilder lined: () -> Lined) {
+        self.init(plain: plain, head: head, lined: lined) { EmptyView() }
     }
 }
 
 extension MarginPage where Head == EmptyView, Foot == EmptyView {
-    init(@ViewBuilder lined: () -> Lined) {
-        self.init(head: { EmptyView() }, lined: lined) { EmptyView() }
+    init(plain: Bool = false, @ViewBuilder lined: () -> Lined) {
+        self.init(plain: plain, head: { EmptyView() }, lined: lined) { EmptyView() }
+    }
+}
+
+/// Feine waagerechte Linie.
+struct HairLine: View {
+    var body: some View { Rectangle().fill(Color.hairline).frame(height: 1).accessibilityHidden(true) }
+}
+
+/// Bei großer Schrift rollt viel Text unter die Kopfzeile: Dort zeigt eine Linie, dass es darüber weitergeht.
+private struct HeadLine: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .top) { if typeSize.isLarge { HairLine() } }
     }
 }
 
@@ -425,7 +534,8 @@ extension View {
 
     /// Unterseite mit Systemleiste in Seitenfarbe.
     func childPage(_ title: String) -> some View {
-        navigationTitle(title)
+        modifier(HeadLine())
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Color.ground, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
@@ -434,6 +544,18 @@ extension View {
 }
 
 // MARK: - Knöpfe
+
+/// „Neue Arbeit fotografieren“; bei großer Schrift nur „Fotografieren“, damit der Knopf eine Zeile bleibt.
+struct ScanButton: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let action: () -> Void
+
+    var body: some View {
+        Button(typeSize.isLarge ? T("home.scan.short") : T("home.scan"), action: action)
+            .buttonStyle(InkButtonStyle())
+            .accessibilityLabel(T("home.scan"))
+    }
+}
 
 /// Hauptknopf: 54 hoch, Kapsel in Tinte. `compact`: 46 hoch und nur so breit wie nötig (aktueller Schritt).
 struct InkButtonStyle: ButtonStyle {

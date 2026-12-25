@@ -312,7 +312,6 @@
 "source.hint" = "A folha inteira, tal como foi enviada (tapada). Por baixo está o que o Margino leu. Para ampliar, afasta dois dedos.";
 "source.hint.preview" = "Deste trabalho mais antigo só está guardada uma pequena pré-visualização da primeira página, não a folha inteira enviada. Por baixo está o que o Margino leu. Para ampliar, afasta dois dedos.";
 "source.transcript" = "Assim leu o Margino";
-"source.done" = "Concluído";
 "result.counts" = "%d certos · %d errados · %d pendentes";
 "result.save.child" = "Praticar juntos";
 "sheet.title.draft" = "Ficha de correção (rascunho)";
@@ -497,3 +496,10 @@
 "progress.texts" = "%d textos livres não contam aqui.";
 "progress.texts.one" = "1 texto livre não conta aqui.";
 "progress.column.wrong" = "errados: %@";
+
+/* Geräteprüfung 1 */
+"home.scan.short" = "Fotografar";
+"sign.improved" = "Corrigido";
+"result.rest" = "Ver o resto do trabalho";
+"detail.then" = "Na altura: %@";
+"redact.example" = "Exemplo: o nome e a turma estão ocultados.";

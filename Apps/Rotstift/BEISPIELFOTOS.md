@@ -11,5 +11,5 @@ Künstliche Heftseiten (gezeichnete Handschrift auf Papier), keine echten Schül
 | demo-diktat.jpg | eigene Erzeugung (fünf Sätze mit ie, 1200 × 1600), selbst gezeichnete Striche, keine Schriftart | Rotstift-Strang | Antworten und Zeichenpositionen passen zur zugehörigen Demo-JSON |
 | demo-englisch.jpg | eigene Erzeugung (englischer Text mit Fehlern, 1200 × 1600), selbst gezeichnete Striche, keine Schriftart | Rotstift-Strang | Antworten und Zeichenpositionen passen zur zugehörigen Demo-JSON |
 
-- `qa-schwaerzen.jpg`: frühere Fassung von `demo-rechnen.jpg` mit erfundenem Namen, Klasse und Datum (Schrift Kalam, SIL Open Font License), nur für das Bildschirmfoto der Schwärz-Vorschau.
+- `qa-schwaerzen.jpg`: frühere Fassung von `demo-rechnen.jpg` mit erfundenem Namen, Klasse und Datum (Schrift Kalam, SIL Open Font License), für das Bildschirmfoto der Schwärz-Vorschau und, mit abgedecktem Namen und als Beispiel beschriftet, auf der Zustimmung und im Profil.
 - `demo-rechnen.jpg` nicht über `beispielfotos.yml` neu erzeugen: die Zeichen in `DemoRechnen.json` gehören genau zu diesem Bild.

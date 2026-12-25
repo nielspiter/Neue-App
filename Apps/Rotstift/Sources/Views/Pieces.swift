@@ -80,10 +80,60 @@ extension String {
         replacingOccurrences(of: "/", with: "/\u{2060}")
     }
 
+    /// Rechnungen nicht am Zeilenende zerreißen („7 · / 8 weniger“): geschützte Leerzeichen um das Rechenzeichen, „=“ bleibt
+    /// beim Ergebnis.
+    var keepingSums: String {
+        replacingOccurrences(of: "(?<=[0-9]) ([·×∙⋅:÷+−–-]) (?=[0-9])", with: "\u{00A0}$1\u{00A0}", options: .regularExpression)
+            .replacingOccurrences(of: "= (?=[0-9])", with: "=\u{00A0}", options: .regularExpression)
+            .replacingOccurrences(of: " =$", with: "\u{00A0}=", options: .regularExpression)
+    }
+
+    /// Weiche Trennstellen in langen Wörtern, nach den Regeln der gewählten Sprache; sichtbar nur, wo wirklich getrennt wird.
+    var softHyphenated: String {
+        let locale = Locale(identifier: AppSprache.code) as CFLocale
+        guard CFStringIsHyphenationAvailableForLocale(locale) else { return self }
+        return split(separator: " ", omittingEmptySubsequences: false).map { part -> String in
+            let word = String(part)
+            guard word.count >= 10 else { return word }
+            let result = NSMutableString(string: word)
+            let length = result.length
+            var index = length
+            while index > 0 {
+                let found = CFStringGetHyphenationLocationBeforeIndex(word as CFString, index, CFRange(location: 0, length: length), 0, locale, nil)
+                guard found > 0, found < index else { break }
+                if found >= 3 && length - found >= 3 { result.insert("\u{00AD}", at: found) }
+                index = found
+            }
+            return result as String
+        }
+        .joined(separator: " ")
+    }
+
     /// Aufgabe ohne das „=“ am Ende („7 · 8“).
     var withoutEquals: String {
         let text = trimmingCharacters(in: .whitespacesAndNewlines)
         return text.hasSuffix("=") ? String(text.dropLast()).trimmingCharacters(in: .whitespaces) : text
+    }
+}
+
+/// Angaben mit Trennpunkt. Passt nicht alles in eine Zeile, wechselt die letzte Angabe ganz in die nächste; ein Punkt
+/// steht nie allein am Zeilenende.
+struct DotLine: View {
+    let parts: [String]
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Text(parts.joined(separator: " · ")).lineLimit(1)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(parts.dropLast().joined(separator: " · ")).lineLimit(1)
+                Text(parts.last ?? "").lineLimit(1)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(parts.indices, id: \.self) { Text(parts[$0]).fixedSize(horizontal: false, vertical: true) }
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -154,7 +204,7 @@ struct TaskCard: View {
                 if strip == nil { Text(task.label + " · " + task.question).sized(15).foregroundStyle(Color.subtleText).wraps() }
             }
             layout {
-                Text(title).sized(17, isMistake ? .semibold : .regular).foregroundStyle(Color.ink).wraps()
+                Text(title.keepingSums).sized(17, isMistake ? .semibold : .regular).foregroundStyle(Color.ink).wraps()
                     .frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 8) {
                     Text(pointsLabel).sized(15).monospacedDigit().foregroundStyle(Color.subtleText)
@@ -162,7 +212,7 @@ struct TaskCard: View {
                 }
             }
             if isMistake && !task.noteAdult.isEmpty {
-                Text(task.noteAdult).sized(15).foregroundStyle(Color.subtleText).wraps()
+                Text(task.noteAdult.keepingSums).sized(15).foregroundStyle(Color.subtleText).wraps()
             }
         }
         .multilineTextAlignment(.leading)
@@ -346,9 +396,9 @@ struct PracticeCard: View {
     var body: some View {
         MarginRow(isDone ? .right : .label("\(index + 1)", current: false)) {
             VStack(alignment: .leading, spacing: 10) {
-                Text(item.question).sized(17, .semibold)
+                Text(item.question.keepingSums).sized(17, .semibold)
                     .foregroundStyle(isDone ? Color.subtleText : Color.ink).wraps()
-                if showHint && !item.hint.isEmpty { Text(item.hint).sized(17).wraps() }
+                if showHint && !item.hint.isEmpty { Text(item.hint.keepingSums).sized(17).wraps() }
                 if showAnswer { Text(T("task.right.is", item.answer)).sized(17).monospacedDigit().wraps() }
                 FlowLayout(spacing: 8) {
                     if !item.hint.isEmpty && !showHint {
@@ -525,7 +575,7 @@ struct AnswerCard: View {
         MarginRow {
             VStack(alignment: .leading, spacing: 8) {
                 Text(question).sized(15).foregroundStyle(Color.subtleText).wraps()
-                Text(parts.main).textSelection(.enabled).sized(20, .semibold).wraps()
+                Text(parts.main.keepingSums).textSelection(.enabled).sized(20, .semibold).wraps()
                 if !parts.more.isEmpty {
                     if showMore { Text(parts.more).textSelection(.enabled).sized(17).wraps() }
                     Button(showMore ? T("answer.less") : T("answer.more")) {

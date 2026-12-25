@@ -24,6 +24,8 @@ struct CorrectionDetailView: View {
     @State private var askError: String?
     /// Aufgaben mit Lösungen und Punkten, nur für Eltern: erst auf Tippen.
     @State private var showTasks = false
+    /// Übungen, bevor sie an der Reihe sind: zugeklappt, damit oben nur EIN nächster Schritt steht.
+    @State private var showPractice = false
 
     var body: some View {
         Group {
@@ -121,6 +123,7 @@ struct CorrectionDetailView: View {
         let source = self.source(analysis)
         let done = FollowUp.isComplete(correction)
         SheetPhotoStrip(source: source, signSize: 22, air: done ? 0.2 : 0.17, solved: done ? solved(analysis) : [:],
+                        review: analysis.shownTextReview,
                         onMarkTap: { jump($0, analysis: analysis, proxy: proxy) }) { showSheet = true }
         Group {
             if done { finished(analysis) } else { score(analysis) }
@@ -132,10 +135,10 @@ struct CorrectionDetailView: View {
                 AnswerCard(question: correction.lastQuestion, answer: analysis.answer)
             }
             if !done { steps(analysis, proxy: proxy) }
-            goalRow
         }
         if let review = analysis.shownTextReview { TextReviewCard(review: review).id("text") }
         if !analysis.practice.isEmpty && !done { practice(analysis).id("practice") }
+        goalRow
         if !analysis.isOpenWork { tasks(analysis, source: source).id("tasks") }
         if !analysis.strengths.isEmpty || !analysis.practiceFocus.isEmpty {
             StrengthsCard(strengths: analysis.strengths, focus: analysis.practiceFocus)
@@ -149,11 +152,16 @@ struct CorrectionDetailView: View {
         return SheetSource(images: images, marks: PhotoMark.from(analysis.tasks, pageCount: images.count))
     }
 
-    /// Geschafft: neben der früheren Fehlerstelle steht die richtige Lösung (nur kurze Antworten haben dort Platz).
+    /// Geschafft: Neben der früheren Antwort steht die richtige Lösung (nur kurze haben dort Platz, sonst leer = nur das Zeichen).
     private func solved(_ analysis: CorrectionAnalysis) -> [Int: String] {
         var result: [Int: String] = [:]
-        for index in ThinkFlow.order(analysis.tasks) where analysis.tasks[index].correctAnswer.count <= 8 {
-            result[index] = analysis.tasks[index].correctAnswer
+        if analysis.isOpenWork {
+            for index in (analysis.shownTextReview?.corrections ?? []).indices { result[index] = "" }
+            return result
+        }
+        for index in ThinkFlow.order(analysis.tasks) {
+            let answer = analysis.tasks[index].correctAnswer
+            result[index] = answer.count <= 8 ? answer : ""
         }
         return result
     }
@@ -214,7 +222,28 @@ struct CorrectionDetailView: View {
                     MarginRow(.right, vertical: 12) { doneLine(item) }.accessibilityElement(children: .combine)
                 }
             }
-            MarginRow { ScoreHead(analysis: analysis, date: correction.createdAt) }
+            MarginRow { thenLine(analysis) }
+        }
+    }
+
+    /// Nach dem Üben zählt der Erfolg: Die alte Note steht nur noch klein da („Damals: 3+“) und führt zum Notenschlüssel.
+    @ViewBuilder private func thenLine(_ analysis: CorrectionAnalysis) -> some View {
+        let grade = analysis.gradeHold == nil
+            ? GradingScale.current.grade(percent: analysis.percent, passMark: GradingScale.currentPassMark) : nil
+        let count = ScoreHead.count(analysis)
+        let value = grade?.short ?? count.number + " " + count.word
+        let points: String? = grade == nil ? nil : pointsText(analysis.pointsAwarded, analysis.pointsMax)
+        let parts: [String?] = [T("detail.then", value), points, correction.createdAt.longDay]
+        let line = DotLine(parts: parts.compactMap { $0 })
+            .sized(15).foregroundStyle(Color.subtleText).monospacedDigit()
+        if let grade, grade.scale != .percent {
+            NavigationLink {
+                GradingKeyView(scale: GradingScale.current, passMark: GradingScale.currentPassMark)
+            } label: { line.frame(minHeight: 44, alignment: .leading).contentShape(Rectangle()) }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("result.key.link"))
+        } else {
+            line
         }
     }
 
@@ -290,7 +319,7 @@ struct CorrectionDetailView: View {
 
     // MARK: Nachbereitung
 
-    /// Vier Schritte am Rand: erledigte mit Haken, der nächste mit dem einen schwarzen Knopf, spätere still.
+    /// Vier Schritte am Rand: erledigte mit Haken, der nächste mit Erklärung und dem einen schwarzen Knopf, spätere nur als Name.
     private func steps(_ analysis: CorrectionAnalysis, proxy: ScrollViewProxy) -> some View {
         ForEach(FollowUpStep.allCases, id: \.self) { step in
             stepRow(step, analysis: analysis, proxy: proxy)
@@ -303,8 +332,8 @@ struct CorrectionDetailView: View {
         return MarginRow(done ? .stepDone : .label("\(step.rawValue + 1)", current: current), vertical: 11) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(stepTitle(step)).sized(17, current ? .semibold : .regular)
-                    .foregroundStyle(done ? Color.subtleText : Color.ink).wraps()
-                if !done { Text(stepDetail(step, analysis)).sized(15).foregroundStyle(Color.subtleText).wraps() }
+                    .foregroundStyle(current ? Color.ink : Color.subtleText).wraps()
+                if current { Text(stepDetail(step, analysis)).sized(15).foregroundStyle(Color.subtleText).wraps() }
                 if current, let label = stepButton(step) {
                     Button(label) { act(step, analysis: analysis, proxy: proxy) }
                         .buttonStyle(InkButtonStyle(compact: true))
@@ -389,14 +418,21 @@ struct CorrectionDetailView: View {
     }
 
     private func practice(_ analysis: CorrectionAnalysis) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            MarginRow {
-                VStack(alignment: .leading, spacing: 4) {
-                    BlockTitle(T("detail.practice"))
-                    Text(T("detail.practice.body")).sized(15).foregroundStyle(Color.subtleText).wraps()
+        let next = FollowUp.nextStep(correction)
+        let isTurn = next == .practice || next == .repeatLater
+        let shown = isTurn || showPractice ? Array(analysis.practice.enumerated()) : []
+        return VStack(alignment: .leading, spacing: 0) {
+            if isTurn {
+                MarginRow {
+                    VStack(alignment: .leading, spacing: 4) {
+                        BlockTitle(T("detail.practice"))
+                        Text(T("detail.practice.body")).sized(15).foregroundStyle(Color.subtleText).wraps()
+                    }
                 }
+            } else {
+                practiceFold
             }
-            ForEach(Array(analysis.practice.enumerated()), id: \.offset) { index, item in
+            ForEach(shown, id: \.offset) { index, item in
                 PracticeCard(index: index, item: item, isDone: correction.practiceDone.contains(index)) {
                     mark {
                         var done = correction.practiceDone
@@ -405,6 +441,24 @@ struct CorrectionDetailView: View {
                     }
                 }
             }
+        }
+    }
+
+    private var practiceFold: some View {
+        MarginRow(vertical: 10) {
+            Button {
+                withAnimation(.easeOut(duration: 0.22)) { showPractice.toggle() }
+            } label: {
+                HStack(spacing: 10) {
+                    Text(T("detail.practice")).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    RowChevron(name: "chevron.down", flipped: showPractice)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(showPractice ? T("a11y.collapse") : T("a11y.expand"))
         }
     }
 

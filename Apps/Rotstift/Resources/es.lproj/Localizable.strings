@@ -312,7 +312,6 @@
 "source.hint" = "La hoja entera tal como se envió (con datos tapados). Debajo, lo que ha leído Margino. Pellizca para ampliar.";
 "source.hint.preview" = "De este trabajo antiguo solo se guardó una vista previa pequeña de la primera página, no la hoja entera enviada. Debajo, lo que ha leído Margino. Pellizca para ampliar.";
 "source.transcript" = "Lo que ha leído Margino";
-"source.done" = "Listo";
 "result.counts" = "%d bien · %d mal · %d pendientes";
 "result.save.child" = "Practicar juntos";
 "sheet.title.draft" = "Hoja de corrección (borrador)";
@@ -497,3 +496,10 @@
 "progress.texts" = "%d textos libres no se cuentan aquí.";
 "progress.texts.one" = "1 texto libre no se cuenta aquí.";
 "progress.column.wrong" = "mal: %@";
+
+/* Geräteprüfung 1 */
+"home.scan.short" = "Fotografiar";
+"sign.improved" = "Corregido";
+"result.rest" = "Ver el resto del trabajo";
+"detail.then" = "Entonces: %@";
+"redact.example" = "Ejemplo: el nombre y la clase están tachados.";

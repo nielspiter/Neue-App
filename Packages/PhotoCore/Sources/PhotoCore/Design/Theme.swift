@@ -447,6 +447,10 @@ private struct OnboardingHeroKey: EnvironmentKey {
     nonisolated(unsafe) static let defaultValue: AnyView? = nil
 }
 
+private struct ConsentHeroKey: EnvironmentKey {
+    nonisolated(unsafe) static let defaultValue: AnyView? = nil
+}
+
 private struct PaywallHeroKey: EnvironmentKey {
     nonisolated(unsafe) static let defaultValue: AnyView? = nil
 }
@@ -469,6 +473,12 @@ public extension EnvironmentValues {
     var paywallHero: AnyView? {
         get { self[PaywallHeroKey.self] }
         set { self[PaywallHeroKey.self] = newValue }
+    }
+
+    /// Eigenes Bild der App auf der Zustimmungsseite, zwischen Überschrift und Aussagen. `nil` (Standard) = keines.
+    var consentHero: AnyView? {
+        get { self[ConsentHeroKey.self] }
+        set { self[ConsentHeroKey.self] = newValue }
     }
 
     /// Eigenes Bild der App auf der Begrüßungsseite (`.info`) statt des großen Symbols.

@@ -25,7 +25,7 @@ struct FolderView: View {
             } lined: {
                 if corrections.isEmpty { empty } else { shelves }
             } foot: {
-                Button(T("home.scan"), action: onScan).buttonStyle(InkButtonStyle())
+                ScanButton(action: onScan)
             }
             .rootPage()
             .navigationDestination(for: Correction.self) { CorrectionDetailView(correction: $0) }

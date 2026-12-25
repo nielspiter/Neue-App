@@ -15,16 +15,16 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "home", title: T("tab.home"), systemImage: "doc.text") {
-                    HomeView(onScan: { showScan = true })
+                    ShellBarAware { HomeView(onScan: { showScan = true }) }
                 },
                 ShellTab(id: "folder", title: T("tab.folder"), systemImage: "folder") {
-                    FolderView(onScan: { showScan = true })
+                    ShellBarAware { FolderView(onScan: { showScan = true }) }
                 },
                 ShellTab(id: "progress", title: T("tab.progress"), systemImage: "chart.line.uptrend.xyaxis") {
-                    ProgressScreen(onScan: { showScan = true })
+                    ShellBarAware { ProgressScreen(onScan: { showScan = true }) }
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
-                    ProfileScreen()
+                    ShellBarAware { ProfileScreen() }
                 }
             ],
             selection: $tab,

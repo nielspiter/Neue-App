@@ -8,6 +8,13 @@ final class PaywallPageTests: XCTestCase {
         XCTAssertNil(EnvironmentValues().paywallPage)
     }
 
+    func testConsentHeroIsOptional() {
+        var values = EnvironmentValues()
+        XCTAssertNil(values.consentHero, "ohne Angabe bleibt die Zustimmung wie bisher")
+        values.consentHero = AnyView(EmptyView())
+        XCTAssertNotNil(values.consentHero)
+    }
+
     func testOwnPageReceivesTheCloseAction() {
         var values = EnvironmentValues()
         var closed = 0

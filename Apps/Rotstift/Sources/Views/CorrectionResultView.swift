@@ -70,6 +70,8 @@ struct CorrectionResultView: View {
     @State private var confirmClose = false
     /// Richtige Aufgaben stehen in einer Zeile; aufgeklappt einzeln (auch dort lassen sich Punkte ändern).
     @State private var showRight = false
+    /// Solange eine Stelle offen ist, steht nur sie da; der Rest der Arbeit klappt auf Wunsch auf.
+    @State private var showRest = ScreenshotSupport.focus != nil
     /// Welche Denkfrage das Kind gerade sieht; am Ende steht die Schlussseite.
     @State private var thinkPosition = 0
     /// Tippen auf eine Zeile im Foto: diese Aufgabe aufklappen und dorthin rollen (Rotstift-D1).
@@ -208,10 +210,15 @@ struct CorrectionResultView: View {
                 if let question, !analysis.answer.isEmpty {
                     AnswerCard(question: question, answer: analysis.answer).id("answer")
                 }
-                if let review = analysis.shownTextReview { TextReviewCard(review: review).id("text") }
-                adultTasks.id("tasks")
-                adultClosing
-                extras
+                if analysis.openCount > 0 { restRow }
+                if analysis.openCount == 0 || showRest {
+                    if let review = analysis.shownTextReview { TextReviewCard(review: review).id("text") }
+                    adultTasks.id("tasks")
+                    adultClosing
+                    extras
+                } else {
+                    smallPrint
+                }
             } foot: {
                 adultFoot
             }
@@ -229,6 +236,25 @@ struct CorrectionResultView: View {
         }
     }
 
+    private var restRow: some View {
+        MarginRow(vertical: 8) {
+            Button {
+                withAnimation(.easeOut(duration: 0.22)) { showRest.toggle() }
+            } label: {
+                HStack(spacing: 10) {
+                    Text(T("result.rest")).sized(17, .semibold).foregroundStyle(Color.ink)
+                        .multilineTextAlignment(.leading).wraps()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    RowChevron(name: "chevron.down", flipped: showRest)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(showRest ? T("a11y.collapse") : T("a11y.expand"))
+        }
+    }
+
     /// Solange etwas offen ist, steht nur die offene Zeile da; danach das ganze Blatt mit Note oder Stand.
     @ViewBuilder private var adultTop: some View {
         if let checking = analysis.tasksToCheck.first {
@@ -236,7 +262,7 @@ struct CorrectionResultView: View {
                           onChange: { syncSaved() }, source: source, index: checking, fitting: focusMarks)
                 .id("open")
         } else {
-            SheetPhotoStrip(source: source, animated: true, onMarkTap: jump(toTask:)) { showSource = true }
+            SheetPhotoStrip(source: source, animated: true, review: analysis.shownTextReview, onMarkTap: jump(toTask:)) { showSource = true }
             MarginRow { ScoreHead(analysis: analysis) }
         }
     }
@@ -333,7 +359,7 @@ struct CorrectionResultView: View {
         MarginPage {
             EmptyView()
         } lined: {
-            SheetPhotoStrip(source: source, animated: false) { showSource = true }
+            SheetPhotoStrip(source: source, animated: false, review: analysis.shownTextReview) { showSource = true }
             MarginRow {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(CorrectionResultView.childHeadline(correct: analysis.correctCount, graded: analysis.gradedCount))
@@ -370,7 +396,7 @@ struct CorrectionResultView: View {
                     let task = analysis.tasks[index]
                     MarginRow(.right, vertical: 10) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(task.question + " " + task.studentAnswer).sized(17).monospacedDigit().wraps()
+                            Text((task.question + " " + task.studentAnswer).keepingSums).sized(17).monospacedDigit().wraps()
                             if !task.explanationChild.isEmpty {
                                 Text(task.explanationChild).sized(15).foregroundStyle(Color.subtleText).wraps()
                             }
@@ -550,11 +576,6 @@ struct ScoreHead: View {
         return (String(analysis.correctCount), word)
     }
 
-    static func topic(_ analysis: CorrectionAnalysis) -> String {
-        let subject = analysis.subjectKind.title
-        return analysis.topic.isEmpty ? subject : analysis.topic.keepingSlashTogether + " · " + subject
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             if let grade {
@@ -571,20 +592,21 @@ struct ScoreHead: View {
             } else {
                 let count = ScoreHead.count(analysis)
                 BigNumber(number: count.number, word: count.word)
-                Text(second).sized(15).foregroundStyle(Color.subtleText).wraps()
+                DotLine(parts: second).sized(15).foregroundStyle(Color.subtleText)
             }
         }
     }
 
-    private var second: String {
-        [ScoreHead.topic(analysis), date?.longDay].compactMap { $0 }.joined(separator: " · ")
+    private var second: [String] {
+        let subject = analysis.subjectKind.title
+        let topic: String? = analysis.topic.isEmpty ? nil : analysis.topic.keepingSlashTogether
+        return [topic, subject, date?.longDay].compactMap { $0 }
     }
 
     private var meta: some View {
         let points = pointsText(analysis.pointsAwarded, analysis.pointsMax)
         let parts: [String?] = [points, analysis.percent.percentExact, date?.longDay]
-        return Text(parts.compactMap { $0 }.joined(separator: " · "))
-            .sized(15).foregroundStyle(Color.subtleText).monospacedDigit().multilineTextAlignment(.leading).wraps()
+        return DotLine(parts: parts.compactMap { $0 }).sized(15).foregroundStyle(Color.subtleText).monospacedDigit()
     }
 }
 

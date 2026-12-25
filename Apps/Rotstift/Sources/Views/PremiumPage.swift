@@ -56,44 +56,52 @@ struct PremiumPage: View {
                     .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 56)
             }
             HStack {
-                CloseButton(action: onClose)
+                CloseButton(filled: true, action: onClose)
                 Spacer()
             }
-            .padding(.leading, 7)
+            .padding(.leading, 12)
         }
-        .frame(minHeight: 44)
+        .frame(minHeight: 52)
+        .overlay(alignment: .bottom) { if typeSize.isLarge { HairLine() } }
     }
 
     // MARK: Aufbau
 
+    /// Mit dem echten Beispiel zu jedem Schritt, wenn dann noch alles bis zu den Links auf den Bildschirm passt; sonst ohne,
+    /// und auf kleinen Geräten rollt die ganze Seite. Preise und Bedingungen werden nie angeschnitten.
     private func normalLayout(_ plans: [PremiumPlan], _ selected: PremiumPlan?) -> some View {
-        GeometryReader { geo in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        sheet
-                        MarginRow(vertical: 16) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                title
-                                Text(T("paywall.sub")).sized(17).foregroundStyle(Color.subtleText).wraps()
-                            }
-                        }
-                        steps
-                    }
-                    .frame(maxHeight: .infinity, alignment: .top)
-                    .background(alignment: .topLeading) { MarginLine() }
-                    VStack(spacing: 0) {
-                        planList(plans, selected).padding(.top, 16)
-                        buyButton(selected).padding(.top, 14)
-                        charge(selected).padding(.top, 10)
-                        freeNote.padding(.top, 8)
-                        links
-                    }
-                    .padding(.horizontal, Raster.side)
-                }
-                .frame(minHeight: geo.size.height, alignment: .top)
+        ViewThatFits(in: .vertical) {
+            page(plans, selected, example: PayExample.shown(own?.analysis))
+            page(plans, selected, example: nil)
+            GeometryReader { geo in
+                ScrollView { page(plans, selected, example: nil).frame(minHeight: geo.size.height, alignment: .top) }
+                    .scrollBounceBehavior(.basedOnSize)
             }
-            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    private func page(_ plans: [PremiumPlan], _ selected: PremiumPlan?, example: PayExample?) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                sheet
+                MarginRow(vertical: 16) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        title
+                        Text(T("paywall.sub")).sized(17).foregroundStyle(Color.subtleText).wraps()
+                    }
+                }
+                steps(example)
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
+            .background(alignment: .topLeading) { MarginLine() }
+            VStack(spacing: 0) {
+                planList(plans, selected).padding(.top, 16)
+                buyButton(selected).padding(.top, 14)
+                charge(selected).padding(.top, 10)
+                freeNote.padding(.top, 8)
+                links
+            }
+            .padding(.horizontal, Raster.side)
         }
     }
 
@@ -107,7 +115,7 @@ struct PremiumPage: View {
                     buyButton(selected)
                 }
                 .padding(.horizontal, Raster.side)
-                steps.background(alignment: .topLeading) { MarginLine() }
+                steps(nil).background(alignment: .topLeading) { MarginLine() }
                 VStack(alignment: .leading, spacing: 18) {
                     freeNote
                     links
@@ -134,16 +142,22 @@ struct PremiumPage: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private var steps: some View {
+    private func steps(_ example: PayExample?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            step("1", T("pay.step.1"))
-            step("2", T("pay.step.2"))
-            step("3", T("pay.step.3"))
+            step("1", T("pay.step.1"), example?.think)
+            step("2", T("pay.step.2"), example?.hint)
+            step("3", T("pay.step.3"), example?.way)
         }
     }
 
-    private func step(_ number: String, _ text: String) -> some View {
-        MarginRow(.label(number, current: false), vertical: 8) { Text(text).sized(16).foregroundStyle(Color.ink).wraps() }
+    private func step(_ number: String, _ text: String, _ example: String?) -> some View {
+        MarginRow(.label(number, current: false), vertical: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(text).sized(16, example == nil ? .regular : .semibold).foregroundStyle(Color.ink).wraps()
+                if let example { Text(example.keepingSums).sized(15).foregroundStyle(Color.subtleText).wraps() }
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private func planList(_ plans: [PremiumPlan], _ selected: PremiumPlan?) -> some View {
@@ -219,6 +233,8 @@ struct PremiumPage: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        // Rechtliches ist oft ein einziges langes Wort („Nutzungsbedingungen“): nur so groß, dass es ganz in eine Zeile passt.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     // MARK: Kauf
@@ -251,6 +267,31 @@ struct PremiumPage: View {
         let outcome = await purchases.restorePurchases()
         if outcome == .restored { Haptics.success() }
         if let text = RestoreText(outcome) { notice = Notice(title: text.title, text: text.text) }
+    }
+}
+
+/// Frage, Tipp und Weg zu einem echten Fehler: aus der letzten eigenen Arbeit, sonst aus dem mitgelieferten Beispiel.
+struct PayExample: Equatable {
+    let think: String
+    let hint: String
+    let way: String
+
+    /// Erster Fehler, zu dem es alle drei Stufen gibt und dessen Tipp die Lösung nicht verrät.
+    init?(_ analysis: CorrectionAnalysis?) {
+        let found = analysis?.mistakes.first { task in
+            !task.thinkQuestion.isEmpty && !task.explanationChild.isEmpty
+                && !PracticeSheet.safeHint(task.hintChild, answer: task.correctAnswer).isEmpty
+        }
+        guard let usable = found else { return nil }
+        think = usable.question.withoutEquals + ": " + usable.thinkQuestion
+        hint = usable.hintChild
+        way = usable.explanationChild
+    }
+
+    /// Steht das eigene Blatt oben, gehört auch das Beispiel dazu; ohne eigene Arbeit gilt das Beispielblatt.
+    @MainActor
+    static func shown(_ own: CorrectionAnalysis?) -> PayExample? {
+        own == nil ? PayExample(ScreenshotSupport.demo()) : PayExample(own)
     }
 }
 

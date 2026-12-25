@@ -121,7 +121,7 @@ struct ThinkPage: View {
             MarginRow(MarginSign.of(task)) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(task.label).sized(15).foregroundStyle(Color.subtleText)
-                    Text(task.question).sized(20).wraps()
+                    Text(task.question.keepingSums).sized(20).wraps()
                     if !task.studentAnswer.isEmpty {
                         Text(T("collection.wrote", task.studentAnswer)).sized(15).foregroundStyle(Color.subtleText).wraps()
                     }
@@ -137,7 +137,7 @@ struct ThinkPage: View {
     private var question: some View {
         MarginRow(vertical: 20) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(thinkText).lineSpacing(2).sized(27, .semibold).wraps().id("question")
+                Text(thinkText.keepingSums).lineSpacing(2).sized(27, .semibold).wraps().id("question")
                     .accessibilityAddTraits(.isHeader)
                 if state.hasField { field.padding(.top, 20).id("field") }
                 if state.attempts > 0 {
@@ -154,7 +154,7 @@ struct ThinkPage: View {
             : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
         let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         return layout {
-            Text(task.question).sized(26).monospacedDigit().wraps()
+            Text(task.question.keepingSums).sized(26).monospacedDigit().wraps()
             TextField("", text: $input)
                 .keyboardType(keyboard)
                 .focused($focused)
@@ -180,7 +180,7 @@ struct ThinkPage: View {
     private func note(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).sized(15).foregroundStyle(Color.subtleText)
-            Text(text).sized(17).wraps()
+            Text(text.keepingSums).sized(17).wraps()
         }
         .accessibilityElement(children: .combine)
     }
@@ -191,14 +191,14 @@ struct ThinkPage: View {
         VStack(alignment: .leading, spacing: 0) {
             MarginRow(vertical: 18) {
                 VStack(alignment: .leading, spacing: 20) {
-                    Text(thinkText).sized(20, .semibold).wraps()
+                    Text(thinkText.keepingSums).sized(20, .semibold).wraps()
                     if state.hintShown { note(T("practice.hint"), hint) }
                 }
             }
             if state.solved {
                 MarginRow(.right, vertical: 10, signOffset: 4) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(task.question + " " + task.correctAnswer).sized(26).monospacedDigit().wraps()
+                        Text((task.question + " " + task.correctAnswer).keepingSums).sized(26).monospacedDigit().wraps()
                         Text(T("think.found")).sized(15).foregroundStyle(Color.subtleText).wraps()
                     }
                 }
@@ -296,6 +296,8 @@ struct ThinkFlow: View {
                 ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } }
             }
         }
+        // Eigenes Fenster über der App: Hier gibt es keine Menüleiste.
+        .environment(\.shellBarInset, 0)
         .onAppear { if order.count <= 1 { onAllSeen() } }
         .onChange(of: position) { _, now in
             if now >= order.count - 1 { onAllSeen() }
@@ -310,6 +312,8 @@ struct ThinkFlow: View {
 
 /// Kreuz zum Schließen – das einzige Kreuz der App.
 struct CloseButton: View {
+    /// Runde Fläche, wenn der Knopf nicht in einer Kopfleiste steht (Bezahlseite).
+    var filled = false
     let action: () -> Void
 
     var body: some View {
@@ -318,6 +322,7 @@ struct CloseButton: View {
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(Color.ink)
                 .frame(width: 44, height: 44)
+                .background { if filled { Circle().fill(Color.surface) } }
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(T("common.close"))

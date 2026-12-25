@@ -24,6 +24,7 @@ public enum AIConsent {
 struct AIConsentView: View {
     @Environment(\.theme) private var theme
     @Environment(\.openURL) private var openURL
+    @Environment(\.consentHero) private var hero
 
     let appName: String
     let service: AIService
@@ -57,6 +58,7 @@ struct AIConsentView: View {
         ScrollView {
             VStack(alignment: centered ? .center : .leading, spacing: 22) {
                 header
+                if let hero { hero }
                 switch theme.layout.resolvedConsent {
                 case .rows:
                     VStack(alignment: .leading, spacing: 18) {

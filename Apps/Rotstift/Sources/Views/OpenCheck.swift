@@ -220,7 +220,7 @@ struct SourceCompareSheet: View {
             .navigationTitle(T("source.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(T("source.done")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } }
             }
         }
         // Gleicher Untergrund wie die übrigen Fenster der App (Rotstift-D28).

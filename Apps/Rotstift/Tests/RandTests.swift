@@ -263,6 +263,64 @@ final class RandTests: XCTestCase {
         XCTAssertNil(PremiumStatus.none.line)
     }
 
+    // MARK: Geräteprüfung 1
+
+    func testMainButtonClearsTheTabBarExactlyOnce() {
+        XCTAssertEqual(ShellBar.missing(needed: 106, received: 34), 72, "Platz der Leiste kommt nicht an: ganz ergänzen")
+        XCTAssertEqual(ShellBar.missing(needed: 106, received: 106), 0, "kommt er an: nichts doppelt")
+        XCTAssertEqual(ShellBar.missing(needed: 0, received: 34), 0, "Fenster ohne Leiste")
+        XCTAssertEqual(ShellBar.missing(needed: 106, received: nil), 0)
+    }
+
+    func testSumsStayInOneLine() {
+        XCTAssertEqual("8 · 8 = 64. Wie viele Achter hat 7 · 8 weniger?".keepingSums,
+                       "8\u{00A0}·\u{00A0}8 =\u{00A0}64. Wie viele Achter hat 7\u{00A0}·\u{00A0}8 weniger?")
+        XCTAssertEqual("12. Nov. · 4 von 6".keepingSums, "12. Nov. · 4 von 6")
+        XCTAssertEqual("7 · 8 =".keepingSums, "7\u{00A0}·\u{00A0}8\u{00A0}=")
+    }
+
+    func testHyphensNeverChangeTheWords() {
+        for text in ["Nutzungsbedingungen", "Hilfe, Rechtliches, Daten löschen", ""] {
+            XCTAssertEqual(text.softHyphenated.replacingOccurrences(of: "\u{00AD}", with: ""), text)
+        }
+    }
+
+    func testNightPaperDisappearsIntoThePage() {
+        for channel in 0..<3 {
+            XCTAssertEqual(NightPaper.value([0.97, 0.98, 0.99], channel: channel), NightPaper.ground[channel], accuracy: 0.001, "Papier = Seite")
+            XCTAssertGreaterThan(NightPaper.value([0.2, 0.25, 0.55], channel: channel), 0.6, "blaue Tinte wird hell")
+        }
+        let ink = (0..<3).map { NightPaper.value([0.2, 0.25, 0.55], channel: $0) }
+        XCTAssertGreaterThan(ink[2], ink[0], "Tintenblau bleibt blau")
+    }
+
+    @MainActor
+    func testPaywallExampleShowsAllThreeSteps() throws {
+        let example = try XCTUnwrap(PayExample(try load("DemoRechnen")))
+        XCTAssertTrue(example.think.hasPrefix("7 · 8: "))
+        XCTAssertFalse(example.hint.contains("56"), "der Tipp verrät die Lösung nicht")
+        XCTAssertTrue(example.way.contains("56"))
+        XCTAssertNil(PayExample(nil))
+    }
+
+    @MainActor
+    func testWrongWordsAreMarkedOnlyWhereTheyAreCertain() throws {
+        let review = try XCTUnwrap(try load("DemoText").shownTextReview)
+        let texts = review.originalText.split(separator: "\n").map(String.init)
+        let lines = texts.enumerated().map { index, text in
+            WordFinder.Line(text: text) { range in
+                let from = Double(text.distance(from: text.startIndex, to: range.lowerBound)) / 60
+                let length = Double(text.distance(from: range.lowerBound, to: range.upperBound)) / 60
+                return CGRect(x: from, y: 0.2 + 0.06 * Double(index), width: length, height: 0.04)
+            }
+        }
+        let marks = WordFinder.marks(lines: lines, review: review, page: 0)
+        XCTAssertEqual(marks.count, review.markedRanges().count, "jede Stelle steht genau einmal in ihrer Zeile")
+        XCTAssertEqual(WordFinder.onePerLine(marks).count, 3, "ein Zeichen je Zeile mit Fehlern")
+        XCTAssertTrue(WordFinder.marks(lines: [], review: review, page: 0).isEmpty, "nichts erkannt, nichts markiert")
+        XCTAssertEqual(WordFinder.wholeWords("go", in: "good go").count, 1)
+    }
+
     private func load(_ name: String) throws -> CorrectionAnalysis {
         let url = try XCTUnwrap(Bundle.main.url(forResource: name, withExtension: "json"), name)
         return try JSONDecoder().decode(CorrectionAnalysis.self, from: Data(contentsOf: url))

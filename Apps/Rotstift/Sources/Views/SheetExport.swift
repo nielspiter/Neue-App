@@ -340,7 +340,7 @@ struct SheetPreview<Page: View>: View {
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } }
                 ToolbarItem(placement: .primaryAction) {
                     if let url {
                         ShareLink(item: url) { Label(T("sheet.share"), systemImage: "square.and.arrow.up") }

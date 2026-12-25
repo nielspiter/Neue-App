@@ -312,7 +312,6 @@
 "source.hint" = "Das ganze Blatt, wie es gesendet wurde (geschwärzt). Darunter steht, was Margino gelesen hat. Zum Vergrößern mit zwei Fingern ziehen.";
 "source.hint.preview" = "Bei dieser älteren Arbeit ist nur eine kleine Vorschau der ersten Seite gespeichert, nicht das ganze gesendete Blatt. Darunter steht, was Margino gelesen hat. Zum Vergrößern mit zwei Fingern ziehen.";
 "source.transcript" = "So hat Margino gelesen";
-"source.done" = "Fertig";
 "result.counts" = "%d richtig · %d falsch · %d offen";
 "result.save.child" = "Zusammen üben";
 "sheet.title.draft" = "Korrekturbogen (Entwurf)";
@@ -497,3 +496,10 @@
 "progress.texts" = "%d freie Texte sind hier nicht mitgezählt.";
 "progress.texts.one" = "1 freier Text ist hier nicht mitgezählt.";
 "progress.column.wrong" = "falsch: %@";
+
+/* Geräteprüfung 1 */
+"home.scan.short" = "Fotografieren";
+"sign.improved" = "Verbessert";
+"result.rest" = "Rest der Arbeit ansehen";
+"detail.then" = "Damals: %@";
+"redact.example" = "Beispiel: Name und Klasse sind geschwärzt.";

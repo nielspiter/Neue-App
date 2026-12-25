@@ -26,7 +26,7 @@ struct HomeView: View {
             } lined: {
                 if let latest = corrections.first { latestWork(latest) } else { firstTime }
             } foot: {
-                Button(T("home.scan"), action: onScan).buttonStyle(InkButtonStyle())
+                ScanButton(action: onScan)
             }
             .rootPage()
             .navigationDestination(for: Correction.self) { CorrectionDetailView(correction: $0) }
@@ -69,7 +69,7 @@ struct HomeView: View {
 
     @ViewBuilder private func latestWork(_ work: Correction) -> some View {
         if let analysis = work.analysis {
-            SheetPhotoStrip(source: HomeView.source(of: work, analysis), onMarkTap: { tapped($0, work: work, analysis: analysis) }) {
+            SheetPhotoStrip(source: HomeView.source(of: work, analysis), review: analysis.shownTextReview, onMarkTap: { tapped($0, work: work, analysis: analysis) }) {
                 path = [work]
             }
             NavigationLink(value: work) {

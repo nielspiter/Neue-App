@@ -312,7 +312,6 @@
 "source.hint" = "La feuille entière telle qu'elle a été envoyée (masquée). En dessous, ce que Margino a lu. Écartez deux doigts pour zoomer.";
 "source.hint.preview" = "Pour ce travail plus ancien, seul un petit aperçu de la première page est enregistré, pas toute la feuille envoyée. En dessous, ce que Margino a lu. Écartez deux doigts pour zoomer.";
 "source.transcript" = "Ce que Margino a lu";
-"source.done" = "Terminé";
 "result.counts" = "%d justes · %d faux · %d en attente";
 "result.save.child" = "S'entraîner ensemble";
 "sheet.title.draft" = "Fiche de correction (brouillon)";
@@ -497,3 +496,10 @@
 "progress.texts" = "%d textes libres ne sont pas comptés ici.";
 "progress.texts.one" = "1 texte libre n’est pas compté ici.";
 "progress.column.wrong" = "faux : %@";
+
+/* Geräteprüfung 1 */
+"home.scan.short" = "Photographier";
+"sign.improved" = "Corrigé";
+"result.rest" = "Voir le reste du travail";
+"detail.then" = "À l’époque : %@";
+"redact.example" = "Exemple : le nom et la classe sont masqués.";

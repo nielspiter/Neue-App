@@ -312,7 +312,6 @@
 "source.hint" = "Il foglio intero, come è stato inviato (oscurato). Sotto c'è ciò che Margino ha letto. Per ingrandire allarga con due dita.";
 "source.hint.preview" = "Di questo lavoro meno recente è salvata solo una piccola anteprima della prima pagina, non l'intero foglio inviato. Sotto c'è ciò che Margino ha letto. Per ingrandire allarga con due dita.";
 "source.transcript" = "Così ha letto Margino";
-"source.done" = "Fine";
 "result.counts" = "%d giusti · %d sbagliati · %d da fare";
 "result.save.child" = "Esercitiamoci insieme";
 "sheet.title.draft" = "Scheda di correzione (bozza)";
@@ -497,3 +496,10 @@
 "progress.texts" = "%d testi liberi non sono contati qui.";
 "progress.texts.one" = "1 testo libero non è contato qui.";
 "progress.column.wrong" = "sbagliati: %@";
+
+/* Geräteprüfung 1 */
+"home.scan.short" = "Fotografa";
+"sign.improved" = "Corretto";
+"result.rest" = "Vedi il resto del compito";
+"detail.then" = "Allora: %@";
+"redact.example" = "Esempio: nome e classe sono oscurati.";

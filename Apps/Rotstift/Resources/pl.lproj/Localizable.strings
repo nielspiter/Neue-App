@@ -312,7 +312,6 @@
 "source.hint" = "Cała kartka tak, jak została wysłana (zaczerniona). Poniżej to, co odczytał Margino. Aby powiększyć, rozsuń dwoma palcami.";
 "source.hint.preview" = "Przy tej starszej pracy zapisano tylko mały podgląd pierwszej strony, a nie całą wysłaną kartkę. Poniżej to, co odczytał Margino. Aby powiększyć, rozsuń dwoma palcami.";
 "source.transcript" = "Tak odczytał Margino";
-"source.done" = "Gotowe";
 "result.counts" = "%d dobrze · %d źle · %d otwarte";
 "result.save.child" = "Ćwiczymy razem";
 "sheet.title.draft" = "Arkusz oceny (szkic)";
@@ -497,3 +496,10 @@
 "progress.texts" = "Wypowiedzi pisemne, których tu nie liczymy: %d.";
 "progress.texts.one" = "1 wypowiedź pisemna nie jest tu liczona.";
 "progress.column.wrong" = "źle: %@";
+
+/* Geräteprüfung 1 */
+"home.scan.short" = "Zrób zdjęcie";
+"sign.improved" = "Poprawione";
+"result.rest" = "Zobacz resztę pracy";
+"detail.then" = "Wtedy: %@";
+"redact.example" = "Przykład: imię, nazwisko i klasa są zamazane.";

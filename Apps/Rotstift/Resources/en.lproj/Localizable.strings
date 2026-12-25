@@ -312,7 +312,6 @@
 "source.hint" = "The whole sheet as it was sent (blacked out). Below is what Margino read. Pinch to zoom.";
 "source.hint.preview" = "For this older work only a small preview of the first page is stored, not the whole sheet that was sent. Below is what Margino read. Pinch to zoom.";
 "source.transcript" = "What Margino read";
-"source.done" = "Done";
 "result.counts" = "%d correct · %d wrong · %d open";
 "result.save.child" = "Practise together";
 "sheet.title.draft" = "Marking sheet (draft)";
@@ -497,3 +496,10 @@
 "progress.texts" = "%d free texts are not counted here.";
 "progress.texts.one" = "1 free text is not counted here.";
 "progress.column.wrong" = "wrong: %@";
+
+/* Geräteprüfung 1 */
+"home.scan.short" = "Take photo";
+"sign.improved" = "Improved";
+"result.rest" = "See the rest of the work";
+"detail.then" = "Back then: %@";
+"redact.example" = "Example: name and class are blacked out.";

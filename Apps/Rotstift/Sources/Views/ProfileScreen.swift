@@ -23,13 +23,16 @@ struct ProfileScreen: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            MarginPage {
+            MarginPage(plain: true) {
                 PageTitle(T("tab.profile"))
             } lined: {
                 grading
                 general
+                divider
                 premium
+                divider
                 privacy
+                divider
                 MarginRow(vertical: 6) {
                     NavigationLink(value: Route.help) { MarginLinkLabel(title: T("profile.help")) }.buttonStyle(.plain)
                 }
@@ -52,6 +55,8 @@ struct ProfileScreen: View {
             if !open { Task { status = await PremiumStatus.load(core.purchases) } }
         }
     }
+
+    private var divider: some View { HairLine().padding(.horizontal, Raster.side).padding(.vertical, 12) }
 
     // MARK: Notenschlüssel
 
@@ -130,7 +135,6 @@ struct ProfileScreen: View {
                 Button { showManage = true } label: { MarginLinkLabel(title: T("premium.manage")) }.buttonStyle(.plain)
             }
         }
-        .padding(.top, 20)
     }
 
     private var premiumLine: String {
@@ -145,10 +149,11 @@ struct ProfileScreen: View {
     private var privacy: some View {
         VStack(alignment: .leading, spacing: 0) {
             MarginRow(vertical: 4) {
-                VStack(alignment: .leading, spacing: 6) {
-                    BlockTitle(T("privacy.leaves"))
-                    Text(T("home.privacy", core.config.aiService.name)).sized(15).foregroundStyle(Color.subtleText).wraps()
-                }
+                BlockTitle(T("privacy.leaves"))
+            }
+            RedactedHead()
+            MarginRow(vertical: 4) {
+                Text(T("home.privacy", core.config.aiService.name)).sized(15).foregroundStyle(Color.ink).wraps()
             }
             MarginRow(vertical: 3) {
                 if core.hasAIConsent {
@@ -160,7 +165,6 @@ struct ProfileScreen: View {
                 }
             }
         }
-        .padding(.top, 20)
     }
 }
 
@@ -261,7 +265,7 @@ struct GradingPage: View {
 
     var body: some View {
         let current = scale.wrappedValue
-        MarginPage {
+        MarginPage(plain: true) {
             MarginRow(vertical: 10) {
                 Menu {
                     Picker(T("profile.scale"), selection: scale) {
@@ -304,7 +308,7 @@ struct LearnersPage: View {
     @AppStorage(Learner.countKey) private var learnerCount = 1
 
     var body: some View {
-        MarginPage {
+        MarginPage(plain: true) {
             MarginRow(vertical: 12) {
                 Stepper(value: $learnerCount, in: 1...Learner.allCases.count) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -335,7 +339,7 @@ struct GradingKeyView: View {
     @State private var custom = false
 
     var body: some View {
-        MarginPage {
+        MarginPage(plain: true) {
             if scale.isLinear {
                 linear
             } else {
@@ -455,7 +459,7 @@ struct HelpPage: View {
     }
 
     var body: some View {
-        MarginPage {
+        MarginPage(plain: true) {
             if let support = core.config.legal.support {
                 row(CoreText.current("settings.support")) { openURL(support) }
             }

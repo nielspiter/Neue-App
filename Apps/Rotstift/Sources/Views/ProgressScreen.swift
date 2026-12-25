@@ -53,7 +53,7 @@ struct ProgressScreen: View {
                 }
                 links
             } foot: {
-                Button(T("home.scan"), action: onScan).buttonStyle(InkButtonStyle())
+                ScanButton(action: onScan)
             }
             .rootPage()
             .navigationDestination(for: Route.self) { route in

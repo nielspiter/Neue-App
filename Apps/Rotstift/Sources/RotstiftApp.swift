@@ -40,6 +40,7 @@ struct RotstiftApp: App {
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppSprache.locale)
             .environment(\.onboardingHero, AnyView(WelcomeHero()))
+            .environment(\.consentHero, AnyView(ConsentHero()))
             // Eigene Bezahlseite; Kauf, Wiederherstellen und Erinnerung laufen über den Kern.
             .environment(\.paywallPage, { close in AnyView(PremiumPage(onClose: close)) })
             .id(language)
