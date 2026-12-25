@@ -218,9 +218,12 @@ struct PracticeView: View {
 
     private func playingHead(_ piece: Piece, _ section: PieceSection, isCountIn: Bool) -> some View {
         HStack(spacing: 12) {
-            Text(large ? (isWhole ? piece.allBarsText : section.barsText) : title(piece, section)).font(Stil.text(.body, weight: .medium)).foregroundStyle(Stil.ink)
-                .lineLimit(1)
-                .accessibilityAddTraits(.isHeader)
+            // Bei größter Schrift ist nur für eines Platz.
+            if !large || !isCountIn {
+                Text(large ? (isWhole ? piece.allBarsText : section.barsText) : title(piece, section)).font(Stil.text(.body, weight: .medium)).foregroundStyle(Stil.ink)
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+            }
             Spacer(minLength: 0)
             if isCountIn {
                 Text(T("practice.countIn")).font(Stil.text(.subheadline)).foregroundStyle(Stil.accent).lineLimit(1).fixedSize().accessibilityIdentifier("countIn")
@@ -317,7 +320,7 @@ struct PracticeView: View {
                 } else {
                     HStack(spacing: 12) {
                         if !mine.isEmpty {
-                            PassLine(passes: mine.suffix(3).map { ($0.clean, $0.bpm) }, spacing: 12)
+                            PassLine(passes: mine.suffix(2).map { ($0.clean, $0.bpm) }, spacing: 12)
                             Spacer(minLength: 0)
                         }
                         withoutClick
@@ -517,7 +520,8 @@ struct PracticeView: View {
     private func head(_ news: String?) -> some View {
         HStack(spacing: 12) {
             if let news {
-                Text(news).font(Stil.text(.subheadline, weight: .medium)).foregroundStyle(Stil.ink).lineLimit(2).accessibilityIdentifier("practiceLine")
+                // Zwei Zeilen haben Platz; was länger ist, sagt sein erster Satz.
+                Text(TextFit.oneLine(news, 15, width: 460)).font(Stil.text(.subheadline, weight: .medium)).foregroundStyle(Stil.ink).lineLimit(2).accessibilityIdentifier("practiceLine")
             } else {
                 TimelineView(.periodic(from: .now, by: 20)) { context in
                     Text(T("practice.elapsed", clock.minutes(at: context.date))).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted).lineLimit(1)
