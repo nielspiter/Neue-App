@@ -20,6 +20,9 @@ struct ProfileScreen: View {
     @State private var versionTaps = 0
     let onScan: () -> Void
 
+    /// Breite der Liste: Bis dorthin laufen die Trennlinien, also bis unter Pfeile und Werte.
+    @State private var listWidth: CGFloat = 0
+
     private static let bottomID = "profile.bottom"
     private static let subscriptionID = "profile.subscription"
 
@@ -39,7 +42,9 @@ struct ProfileScreen: View {
                     }
                     // Listen und Überschriften beginnen auf derselben Kante wie der Seitentitel.
                     .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: 10, trailing: 0))
+                    .alignmentGuide(.listRowSeparatorTrailing) { listWidth > 0 ? listWidth : $0[.trailing] }
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { listWidth = $0 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
                 .scrollIndicators(.hidden)

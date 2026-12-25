@@ -23,10 +23,11 @@ private struct Strand {
     /// Start, erster Griff, zweiter Griff, Ende, je x und y.
     let values: [CGFloat]
 
-    static let parting = (inner: Strand(values: [-0.07, -0.845, 0.10, -0.85, 0.285, -0.77, 0.335, -0.46]),
-                          outer: Strand(values: [-0.045, -1.0, 0.22, -1.05, 0.455, -0.90, 0.385, -0.43]))
-    static let partingLeft = (inner: Strand(values: [-0.07, -0.845, -0.20, -0.82, -0.315, -0.72, -0.335, -0.46]),
-                              outer: Strand(values: [-0.045, -1.0, -0.24, -1.03, -0.45, -0.88, -0.385, -0.43]))
+    /// Innen und außen treffen sich hinter dem Ohr in einer Spitze, sonst endet das Haar in einer Schnittkante.
+    static let parting = (inner: Strand(values: [-0.07, -0.845, 0.10, -0.85, 0.285, -0.77, 0.375, -0.41]),
+                          outer: Strand(values: [-0.045, -1.0, 0.22, -1.05, 0.455, -0.90, 0.375, -0.41]))
+    static let partingLeft = (inner: Strand(values: [-0.07, -0.845, -0.20, -0.82, -0.315, -0.72, -0.375, -0.41]),
+                              outer: Strand(values: [-0.045, -1.0, -0.24, -1.03, -0.45, -0.88, -0.375, -0.41]))
 
     /// Haar hinter dem Ohr bis auf die Schulter; `side` 1 = rechts, -1 = links.
     static func behind(_ side: CGFloat) -> (inner: Strand, outer: Strand) {
