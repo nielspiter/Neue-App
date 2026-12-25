@@ -69,8 +69,7 @@ struct ProfileView: View {
 
     static func stand(sendungen: Int, retouren: Int, plus: Bool) -> (lage: Lage, satz: String) {
         if plus {
-            let teile = [sendungen == 1 ? T("start.open.one") : T("start.open.many", sendungen),
-                         retouren == 1 ? T("returns.open.one") : T("returns.open.many", retouren)]
+            let teile = [Mehrzahl("start.open", sendungen), Mehrzahl("returns.open", retouren)]
             return (Lage(text: T("ich.plusActive"), haken: true), teile.joined(separator: ", "))
         }
         let offen = T(sendungen == 1 ? "me.lage.shipments.one" : "me.lage.shipments", sendungen, Ledger.freeOpenShipments)

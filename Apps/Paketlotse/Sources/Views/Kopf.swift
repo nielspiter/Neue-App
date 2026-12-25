@@ -115,7 +115,7 @@ struct KopfSatz {
 
         let zeile = s.satz(stufe).zeile, lageZeile = Stil.lage.satz(stufe).zeile, unterZeile = Stil.unterzeile.satz(stufe).zeile
         var lageText = lage?.text ?? "", daneben = n == 1 && lage != nil, unterDaneben = false
-        let mitHaken: CGFloat = lage?.haken == true ? 26 : 0
+        let mitHaken: CGFloat = lage?.haken == true || lage?.pfeil == true ? 26 : 0
 
         if n == 1, let lage {
             h = s == .titel ? 74 : 68
@@ -173,7 +173,8 @@ struct Kopf<Unter: View>: View {
     let titel: String
     var lage: Lage?
     var unterText: String
-    var rat: Bool
+    /// Eine Zeile in Textfarbe ganz unten: was jetzt hilft. Leer = keine.
+    var rat: String
     let motiv: KopfMotiv?
     /// Danach steht „…“.
     var hoechstens: Int?
@@ -182,7 +183,7 @@ struct Kopf<Unter: View>: View {
     @Environment(\.dynamicTypeSize) private var stufe
     @Environment(\.kopfTippen) private var tippen
 
-    init(titel: String, lage: Lage? = nil, unterText: String = "", rat: Bool = false, motiv: KopfMotiv?, hoechstens: Int? = nil,
+    init(titel: String, lage: Lage? = nil, unterText: String = "", rat: String = "", motiv: KopfMotiv?, hoechstens: Int? = nil,
          @ViewBuilder unter: () -> Unter) {
         self.titel = titel
         self.lage = lage
@@ -210,12 +211,12 @@ struct Kopf<Unter: View>: View {
                 .modifier(Tippbar(aktion: tippen.titel))
             if let lage { LageText(lage: lage).padding(.top, Mass.eng).modifier(Tippbar(aktion: tippen.lage)) }
             unter
-            if rat { ratText }
+            if !rat.isEmpty { ratText }
         }
     }
 
     private var normal: some View {
-        let s = KopfSatz(titel: titel, lage: lage, unter: unterText, rat: rat, motiv: motiv, breite: Mass.textBreite, stufe: stufe, hoechstens: hoechstens)
+        let s = KopfSatz(titel: titel, lage: lage, unter: unterText, rat: !rat.isEmpty, motiv: motiv, breite: Mass.textBreite, stufe: stufe, hoechstens: hoechstens)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -236,7 +237,7 @@ struct Kopf<Unter: View>: View {
             }
             if !s.lageNeben { lageZeile(s.lage) }
             if !s.unterNeben { unter }
-            if rat { ratText }
+            if !rat.isEmpty { ratText }
         }
     }
 
@@ -247,21 +248,21 @@ struct Kopf<Unter: View>: View {
         }
     }
 
-    private var ratText: some View { Text(T("returns.advice")).schrift(.unterzeile).foregroundStyle(Palette.text) }
+    private var ratText: some View { Text(rat).schrift(.unterzeile).foregroundStyle(Palette.text) }
 }
 
 extension Kopf where Unter == UnterText {
     /// Mit einer Unterzeile in Nebentextfarbe.
-    init(titel: String, lage: Lage? = nil, unter: String = "", rat: Bool = false, motiv: KopfMotiv?, hoechstens: Int? = nil) {
+    init(titel: String, lage: Lage? = nil, unter: String = "", rat: String = "", motiv: KopfMotiv?, hoechstens: Int? = nil) {
         self.init(titel: titel, lage: lage, unterText: unter, rat: rat, motiv: motiv, hoechstens: hoechstens) { UnterText(text: unter) }
     }
 }
 
 /// Der Kopf in einem Satz für VoiceOver: „Laufschuhe, Kommt heute, DPD“.
 enum KopfWorte {
-    static func satz(titel: String, lage: Lage? = nil, unter: String = "", rat: Bool = false) -> String {
+    static func satz(titel: String, lage: Lage? = nil, unter: String = "", rat: String = "") -> String {
         let name = titel.replacingOccurrences(of: "\n", with: " ")
-        return [name, lage?.text ?? "", unter.replacingOccurrences(of: "\n", with: ", "), rat ? T("returns.advice") : ""]
+        return [name, lage?.text ?? "", unter.replacingOccurrences(of: "\n", with: ", "), rat]
             .filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }
@@ -292,7 +293,9 @@ struct LageText: View {
 
     private var zeile: Text {
         let worte = Text(satz)
-        return lage.haken ? worte + Text(verbatim: " ") + Text(Image(systemName: "checkmark")) : worte
+        if lage.haken { return worte + Text(verbatim: " ") + Text(Image(systemName: "checkmark")) }
+        guard lage.pfeil else { return worte }
+        return worte + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "chevron.right")).font(.system(size: Zeichen.punkte(15, stufe))).foregroundStyle(Palette.neben)
     }
 
     static func farbe(_ ton: Lage.Ton) -> Color {

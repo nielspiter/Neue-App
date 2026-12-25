@@ -138,6 +138,11 @@ struct NebenMass: Equatable {
         platz = rest(schmal ? 16 : 20)
         darunter = platz < Self.mindestens
     }
+
+    /// Das breiteste Stück zwischen zwei Leerzeichen, an denen die Zeile umbrechen darf.
+    static func laengstesStueck(_ text: String, _ stufe: DynamicTypeSize) -> String {
+        text.components(separatedBy: " ").max { Stil.neben.breite($0, stufe) < Stil.neben.breite($1, stufe) } ?? ""
+    }
 }
 
 /// Weitere Abholung oder Retoure: Tippen auf den Text öffnet sie, der Knopf erledigt genau diese.
@@ -793,7 +798,10 @@ struct UndoZeile: View {
     var body: some View {
         if let u = nav.undo {
             HStack(spacing: 16) {
-                was(u)
+                HStack(spacing: 10) {
+                    if u.band { BandRest().fill(Palette.band).frame(width: 28, height: 12).accessibilityHidden(true) }
+                    was(u)
+                }
                 Spacer(minLength: 0)
                 Button {
                     Haptics.tap()
@@ -815,25 +823,23 @@ struct UndoZeile: View {
         }
     }
 
-    /// „Kaffeebohnen abgeholt“: Wird es eng, kürzt sich der Name, nie die Worte davor und dahinter.
-    @ViewBuilder
     private func was(_ u: AppNav.Undo) -> some View {
-        Group {
-            if stufe.isAccessibilitySize {
-                Text(u.ganz).lineLimit(3)
-            } else {
-                HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    if !u.teile.vor.isEmpty { Text(u.teile.vor).lineLimit(1).fixedSize() }
-                    Text(u.name).lineLimit(1).truncationMode(.tail)
-                    if !u.teile.nach.isEmpty { Text(u.teile.nach).lineLimit(1).fixedSize() }
-                }
-            }
-        }
-        .schrift(.text)
-        .foregroundStyle(Palette.text)
-        .padding(.vertical, stufe.isAccessibilitySize ? 8 : 0)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(u.ganz)
+        Text(UndoSatz.text(u, stufe: stufe))
+            .schrift(.text)
+            .foregroundStyle(Palette.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, stufe.isAccessibilitySize ? 8 : 0)
+            .accessibilityLabel(u.ganz)
+    }
+}
+
+/// „Kaffeebohnen abgeholt“. Passt das nicht neben „Rückgängig“ in eine Zeile (bei sehr großer Schrift zwei), nur „Abgeholt“.
+@MainActor
+enum UndoSatz {
+    static func text(_ u: AppNav.Undo, breite: CGFloat = Mass.textBreite, stufe: DynamicTypeSize) -> String {
+        let gilt = min(stufe, .accessibility1)
+        let platz = breite - 16 - Stil.stark.breite(T("action.undo"), gilt) - (u.band ? 38 : 0)
+        return Stil.text.zeilen(u.ganz, in: platz, gilt) <= (gilt.isAccessibilitySize ? 2 : 1) ? u.ganz : u.kurz
     }
 }
 
@@ -938,6 +944,7 @@ struct StartZeile: View {
 /// Code, Ort und Frist einer Abholung in einer Zeile, darunter das kleine Band; bei sehr großer Schrift erst Code, dann Frist, dann Ort.
 struct AbholAngaben: View {
     let sendung: Shipment
+    var gerissen = false
     @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var stufe
 
@@ -954,7 +961,7 @@ struct AbholAngaben: View {
         } else {
             ort
             frist
-            KleinesBand(bis: sendung.pickupDeadline)
+            KleinesBand(bis: sendung.pickupDeadline, gerissen: gerissen)
         }
     }
 

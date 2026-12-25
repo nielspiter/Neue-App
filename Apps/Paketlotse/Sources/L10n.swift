@@ -47,6 +47,13 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: AppLang.locale, arguments: args)
 }
 
+/// Text mit einer Zahl davor, in der richtigen Beugung: `key.one`, sonst `key.many`; im Polnischen bei 2 bis 4 (22, 23 …) `key.few`.
+func Mehrzahl(_ key: String, _ n: Int) -> String {
+    if n == 1 { return T(key + ".one") }
+    let wenige = AppLang.current == "pl" && (2...4).contains(n % 10) && !(12...14).contains(n % 100)
+    return T(key + (wenige ? ".few" : ".many"), n)
+}
+
 extension Double {
     /// Betrag in Euro (oder der Währung des Falls), z. B. „84,90 €“.
     func money(_ currency: String = "EUR") -> String {

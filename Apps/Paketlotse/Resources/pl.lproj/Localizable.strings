@@ -195,12 +195,14 @@
 "day.tomorrow" = "jutro";
 "date.take" = "Wybierz: %@";
 "start.today.one" = "Dziś: %@";
-"start.today.many" = "Dziś przesyłki: %d";
+"start.today.many" = "Dziś: %d przesyłek";
+"start.today.few" = "Dziś: %d przesyłki";
 "start.pickup" = "Do odbioru: %@";
 "start.pickup.more" = "Do odbioru jeszcze: %d";
 "start.pickup.more.one" = "Do odbioru jeszcze: 1";
-"start.open.one" = "Otwarte paczki: 1";
-"start.open.many" = "Otwarte paczki: %d";
+"start.open.one" = "1 otwarta paczka";
+"start.open.many" = "%d otwartych paczek";
+"start.open.few" = "%d otwarte paczki";
 "start.overdue" = "Po terminie";
 "start.archive" = "Dostarczone (%d)";
 "detail.status" = "Status";
@@ -214,8 +216,9 @@
 "add.rescan" = "Skanuj ponownie";
 "add.carrier.change" = "Wybierz innego przewoźnika";
 "add.carrier.which" = "Który przewoźnik?";
-"returns.open.one" = "Otwarte zwroty: 1";
-"returns.open.many" = "Otwarte zwroty: %d";
+"returns.open.one" = "1 otwarty zwrot";
+"returns.open.many" = "%d otwartych zwrotów";
+"returns.open.few" = "%d otwarte zwroty";
 "pay.unlimited" = "bez limitu";
 "demo.floorlamp" = "Lampa stojąca";
 "demo.headphones" = "Słuchawki";
@@ -257,7 +260,7 @@
 
 /* Oberfläche „Aushang“ */
 "start.when.check" = "Sprawdź";
-"returns.refund.by" = "Pieniądze do: %@";
+"returns.refund.by" = "Pieniądze oczekiwane do %@";
 "pickup.done.long" = "Już odebrana";
 "pickup.done.short" = "Mam już paczkę";
 "returns.done.sent.short" = "Już wysłane";
@@ -273,7 +276,7 @@
 "returns.sum.row" = "Jeszcze do odzyskania";
 "start.when.new" = "Nowa";
 "detail.comes" = "Dotrze %@";
-"detail.comes.on" = "Dotrze: %@";
+"detail.expects.on" = "Oczekiwana: %@";
 "detail.delivered.on" = "Dostarczona: %@";
 "add.scan.title" = "Umieść etykietę w ramce";
 "add.scan.auto" = "Numer odczyta się sam. Jeśli nie, dotknij go na obrazie.";
@@ -287,3 +290,9 @@
 "me.lage.shipments.one" = "Otwarte przesyłki: %1$d z %2$d";
 "me.lage.returns.one" = "Otwarte zwroty: %1$d z %2$d.";
 "action.copy" = "Kopiuj";
+"returns.refund.about" = "Pieniądze oczekiwane ok. %@";
+"returns.estimate" = "Szacunek: 14 dni";
+"returns.refund.due" = "Pieniądze powinny już być.";
+"returns.refund.look" = "Sprawdź.";
+"remind.refund.none" = "Czy pieniądze za „%@” wróciły? Sprawdź teraz.";
+"detail.expects" = "Oczekiwana %@";

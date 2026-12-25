@@ -196,11 +196,13 @@
 "date.take" = "Use %@";
 "start.today.one" = "Today: %@";
 "start.today.many" = "Today: %d parcels";
+"start.today.few" = "Today: %d parcels";
 "start.pickup" = "Pick up: %@";
 "start.pickup.more" = "%d more to pick up";
 "start.pickup.more.one" = "1 more to pick up";
 "start.open.one" = "1 parcel open";
 "start.open.many" = "%d parcels open";
+"start.open.few" = "%d parcels open";
 "start.overdue" = "Overdue";
 "start.archive" = "Delivered (%d)";
 "detail.status" = "Status";
@@ -216,6 +218,7 @@
 "add.carrier.which" = "Which carrier?";
 "returns.open.one" = "1 return open";
 "returns.open.many" = "%d returns open";
+"returns.open.few" = "%d returns open";
 "pay.unlimited" = "unlimited";
 "demo.floorlamp" = "Floor lamp";
 "demo.headphones" = "Headphones";
@@ -257,7 +260,7 @@
 
 /* Oberfläche „Aushang“ */
 "start.when.check" = "Check";
-"returns.refund.by" = "Money by %@";
+"returns.refund.by" = "Money expected by %@";
 "pickup.done.long" = "I picked it up";
 "pickup.done.short" = "Picked it up";
 "returns.done.sent.short" = "Sent it back";
@@ -273,7 +276,7 @@
 "returns.sum.row" = "Still to come back";
 "start.when.new" = "New";
 "detail.comes" = "Arriving %@";
-"detail.comes.on" = "Arriving %@";
+"detail.expects.on" = "Expected %@";
 "detail.delivered.on" = "Delivered on %@";
 "add.scan.title" = "Hold the label in the frame";
 "add.scan.auto" = "The number is read automatically. If not, tap it in the image.";
@@ -287,3 +290,9 @@
 "me.lage.shipments.one" = "%1$d of %2$d shipments open";
 "me.lage.returns.one" = "%1$d of %2$d returns open.";
 "action.copy" = "Copy";
+"returns.refund.about" = "Money expected by about %@";
+"returns.estimate" = "Estimate: 14 days";
+"returns.refund.due" = "Money should be here.";
+"returns.refund.look" = "Take a look.";
+"remind.refund.none" = "Is the money for “%@” back? Check now.";
+"detail.expects" = "Expected %@";

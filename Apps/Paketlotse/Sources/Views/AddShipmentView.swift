@@ -13,6 +13,7 @@ struct AddShipmentView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var phase
     @Environment(\.dynamicTypeSize) private var stufe
+    @Environment(\.accessibilityReduceMotion) private var ruhig
     @Environment(AppNav.self) private var nav
     @State private var number = ""
     @State private var carrierID: String?
@@ -22,6 +23,8 @@ struct AddShipmentView: View {
     @State private var canPaste = UIPasteboard.general.hasStrings
     /// Eingesetzt oder angetippt, aber ohne Nummer darin: Das Feld bleibt leer, darunter steht warum.
     @State private var fehler: Herkunft?
+    /// Etikett gelesen: Der Klebestreifen läuft über die Oberkante, dann erst steht die Nummer da.
+    @State private var gelesen = false
     @FocusState private var feld: Feld?
 
     private enum Feld { case nummer, name }
@@ -131,11 +134,12 @@ struct AddShipmentView: View {
             ZStack {
                 Palette.einfuegen
                 if scannerAvailable {
-                    LabelScanner { take($0, .antippen) }.accessibilityLabel(T("add.scan"))
-                    SucherEcken(farbe: .white).shadow(color: .black.opacity(0.4), radius: 3, y: 1)
+                    LabelScanner { vomEtikett($0) }.accessibilityLabel(T("add.scan"))
+                    EtikettFeld(farbe: .white, gelesen: gelesen).shadow(color: .black.opacity(0.4), radius: 3, y: 1)
                 } else {
-                    if fehler == nil { Foto.Etikett() }
-                    SucherEcken(farbe: Palette.text)
+                    // Kleiner als der Rahmen: Man sieht, wohin das Etikett soll.
+                    if fehler == nil { Foto.Etikett().scaleEffect(0.8) }
+                    EtikettFeld(farbe: Palette.text, gelesen: gelesen)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 200, maxHeight: .infinity)
@@ -279,6 +283,18 @@ struct AddShipmentView: View {
             .padding(.vertical, Mass.luecke)
     }
 
+    private func vomEtikett(_ text: String) {
+        guard !gelesen else { return }
+        guard !ruhig, !Carriers.fieldText(from: text).isEmpty else { return take(text, .antippen) }
+        withAnimation(.easeOut(duration: 0.3)) { gelesen = true }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(300))
+            gelesen = false
+            // Inzwischen von Hand eingetragen: Das gilt.
+            if clean.isEmpty { take(text, .antippen) }
+        }
+    }
+
     private func take(_ text: String, _ herkunft: Herkunft) {
         let found = Carriers.fieldText(from: text)
         guard !found.isEmpty else {
@@ -364,26 +380,20 @@ private enum Foto {
     }
 }
 
-/// Vier Ecken des Suchers: je 38 lang, 3 stark, 24 vom Rand.
-private struct SucherEcken: View {
+/// Rahmen für das Etikett: 300 mal 150, an der Oberkante mit einem Stück Klebeband.
+private struct EtikettFeld: View {
     let farbe: Color
+    let gelesen: Bool
+    private static let breite: CGFloat = 300
 
     var body: some View {
-        Ecken().stroke(farbe, style: StrokeStyle(lineWidth: 3, lineCap: .butt)).padding(25.5).allowsHitTesting(false).accessibilityHidden(true)
-    }
-
-    private struct Ecken: Shape {
-        func path(in r: CGRect) -> Path {
-            let lang: CGFloat = 36.5, rund: CGFloat = 16.5
-            var p = Path()
-            for (x, y, dx, dy) in [(r.minX, r.minY, 1.0, 1.0), (r.maxX, r.minY, -1.0, 1.0), (r.minX, r.maxY, 1.0, -1.0), (r.maxX, r.maxY, -1.0, -1.0)] as [(CGFloat, CGFloat, CGFloat, CGFloat)] {
-                p.move(to: CGPoint(x: x, y: y + dy * lang))
-                p.addLine(to: CGPoint(x: x, y: y + dy * rund))
-                p.addQuadCurve(to: CGPoint(x: x + dx * rund, y: y), control: CGPoint(x: x, y: y))
-                p.addLine(to: CGPoint(x: x + dx * lang, y: y))
+        RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(farbe, lineWidth: 2)
+            .frame(width: Self.breite, height: 150)
+            .overlay(alignment: .top) {
+                BandRest().fill(Palette.band).frame(width: gelesen ? Self.breite : 64, height: 16).offset(y: -7)
             }
-            return p
-        }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

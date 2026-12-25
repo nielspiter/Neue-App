@@ -75,7 +75,7 @@ struct RootView: View {
             Task { @MainActor in
                 // Nach fünf Sekunden verschwindet die Zeile, das Foto braucht länger: immer wieder zeigen.
                 while !Task.isCancelled {
-                    nav.anbieten(T("undo.pickedUp"), name: T(wunsch == "lang" ? "demo.sparepart" : "demo.coffee")) {}
+                    nav.anbieten(T("undo.pickedUp"), name: T(wunsch == "lang" ? "demo.sparepart" : "demo.coffee"), band: true) {}
                     try? await Task.sleep(for: .seconds(4))
                 }
             }

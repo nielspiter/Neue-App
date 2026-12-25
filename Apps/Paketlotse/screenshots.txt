@@ -31,6 +31,9 @@
 29-neue-sendung-ohne-kamera -shotStage 2 -shotAdd YES -shotCamera denied -shotPaste 1Z999AA10123456784
 30-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 31-ich -shotStage 2 -seedDemo YES -startTab me
+32-sendung-unterwegs -shotStage 2 -seedDemo YES -demo ohne -shotDetail way
+33-sendung-erwartet -shotStage 2 -seedDemo YES -shotDetail day
+34-retouren-geld-eigener-tag -shotStage 2 -seedDemo YES -startTab returns -demoReturns eigenertag
 # Proben aus dem Entwurf
 40-code-4-zeichen -shotStage 2 -seedDemo YES -startTab pickup -demoCode 4829
 41-code-5-zeichen -shotStage 2 -seedDemo YES -startTab pickup -demoCode 48291
@@ -130,3 +133,6 @@ klein
 148-klein-abholen-nl -shotStage 2 -seedDemo YES -startTab pickup -app.language nl
 149-klein-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 150-klein-abholen-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+151-klein-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+152-klein-retouren-groesste-schrift -shotStage 2 -seedDemo YES -startTab returns -demoReturns frist2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+153-klein-start-pl -shotStage 2 -seedDemo YES -demo drei -app.language pl

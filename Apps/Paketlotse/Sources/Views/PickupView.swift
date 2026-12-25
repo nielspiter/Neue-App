@@ -42,6 +42,7 @@ struct AbholTeil: View {
         if sendung.pickupDeadline == nil {
             FristFehlt { aendern(false) }
         } else {
+            if !gross, let satz = sendung.fristNebenProblem(now: nav.heute) { LageText(lage: satz).fixedSize(horizontal: false, vertical: true).accessibilityHidden(true) }
             // Bei sehr großer Schrift steht der Satz hier unter dem Code, damit Code und Knopf ohne Rollen zu sehen sind.
             if gross, let satz = sendung.fristKurz(now: nav.heute) {
                 VStack(alignment: .leading, spacing: Mass.eng) {
@@ -86,6 +87,8 @@ struct PickupView: View {
     /// „Ich hab’s abgeholt“ getippt: erst reißt das Band, dann gleitet der Code weg, dann erst gilt es.
     @State private var gerissen = false
     @State private var weg = false
+    /// „Hab’s abgeholt“ in einer Zeile getippt: Ihr kleines Band reißt.
+    @State private var reisst: UUID?
     @State private var bearbeiten: Bearbeitung?
     /// „Paket auswählen“ auf der leeren Seite.
     @State private var waehlt = false
@@ -176,7 +179,7 @@ struct PickupView: View {
         .buttonStyle(.plain)
         .accessibilityLabel(s.vorlesenAbholung(now: nav.heute))
         .accessibilityAddTraits(.isHeader)
-        .accessibilityAction(named: T("action.copy")) { UIPasteboard.general.string = s.codeZumKopieren }
+        .modifier(CodeKopieren(sendung: s))
         .accessibilityFocused($fokus)
         .accessibilityIdentifier("pickupName")
         .modifier(SendungsMenue(sendung: s))
@@ -186,8 +189,8 @@ struct PickupView: View {
     /// oder solange „Rückgängig“ zu sehen ist auf eine Zeile.
     private func passtZweizeilig(_ s: Shipment) -> Bool {
         guard s.codeInZweiZeilen else { return false }
-        guard !gross else { return true }
         let breite = Mass.textBreite
+        if gross { return passtBeiGrosserSchrift(s, breite) }
         let kopf = KopfSatz(titel: s.displayTitle, lage: s.abholLage(now: nav.heute), unter: s.abholUnterzeile(now: nav.heute), motiv: KopfMotiv(s),
                             breite: breite, stufe: stufe, hoechstens: 3)
         let code = GrosserCode.hoehe(s.codeText, breite: breite, zweizeilig: true)
@@ -196,15 +199,29 @@ struct PickupView: View {
         return Mass.statusleiste + Mass.titelOben + kopf.hoehe + code + frist + 48 + luecken <= platzBis
     }
 
+    /// Dasselbe bei sehr großer Schrift: „Ich hab’s abgeholt“ steht ganz über der Leiste, mindestens zwölf darüber.
+    private func passtBeiGrosserSchrift(_ s: Shipment, _ breite: CGFloat) -> Bool {
+        let name = Silben.getrennt(s.displayTitle) { $0.count <= 7 || Stil.titel.breite($0, stufe) <= breite } ?? s.displayTitle
+        let titel = CGFloat(Stil.titel.zeilen(name, in: breite, stufe)) * Stil.titel.satz(stufe).zeile
+        let code = GrosserCode.hoehe(s.codeText, breite: breite, zweizeilig: true)
+        var frist = 2 * Stil.zeile.satz(stufe).zeile + 28
+        if let satz = s.fristKurz(now: nav.heute) {
+            frist = CGFloat(Stil.lage.zeilen(satz.text, in: breite, stufe)) * Stil.lage.satz(stufe).zeile + Mass.eng + FristGross.hoehe(s.pickupDeadline, now: nav.heute, stufe: stufe)
+        }
+        let knopf = max(84, CGFloat(Stil.knopf.zeilen(T("pickup.done.long"), in: breite - 40, stufe)) * Stil.knopf.satz(stufe).zeile + 16)
+        return Mass.statusleiste + Mass.titelOben + titel + code + frist + knopf + 3 * 20 + 12 <= platzBis
+    }
+
     private func abholen(_ s: Shipment) {
-        Haptics.success()
+        guard nav.tippFrei() else { return }
+        Haptics.tap()
         Task { @MainActor in
             if ruhig {
                 withAnimation(.easeInOut(duration: 0.2)) { weg = true }
                 try? await Task.sleep(for: .milliseconds(200))
             } else {
-                withAnimation(.easeIn(duration: 0.25)) { gerissen = true }
-                try? await Task.sleep(for: .milliseconds(200))
+                withAnimation(.easeIn(duration: 0.45)) { gerissen = true }
+                try? await Task.sleep(for: .milliseconds(450))
                 withAnimation(.easeInOut(duration: 0.25)) { weg = true }
                 try? await Task.sleep(for: .milliseconds(300))
             }
@@ -214,6 +231,7 @@ struct PickupView: View {
                 gerissen = false
                 weg = false
             }
+            nav.tippPauseNeu()
             fokus = true
         }
     }
@@ -226,7 +244,7 @@ struct PickupView: View {
                 NebenZeile(name: s.displayTitle, knopf: knopf, frist: s.fristKurz(now: nav.heute)?.text ?? "", vorlesen: s.vorlesenAbholung(now: nav.heute),
                            tippen: { tauschen(s) }, erledigen: { erledigt(s) }) {
                     Text(s.displayTitle).schrift(.text).foregroundStyle(Palette.text).lineLimit(gross ? nil : 2)
-                    AbholAngaben(sendung: s)
+                    AbholAngaben(sendung: s, gerissen: reisst == s.uuid)
                 }
                 .modifier(SendungsMenue(sendung: s))
             }
@@ -241,8 +259,30 @@ struct PickupView: View {
     }
 
     private func erledigt(_ s: Shipment) {
-        Haptics.success()
-        withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { nav.angekommen(s, in: context) }
+        guard nav.tippFrei() else { return }
+        Haptics.tap()
+        Task { @MainActor in
+            if !ruhig, !gross, FristBand.kleineFelder(bis: s.pickupDeadline, now: nav.heute) != nil {
+                withAnimation(.easeIn(duration: 0.45)) { reisst = s.uuid }
+                try? await Task.sleep(for: .milliseconds(450))
+            }
+            withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { nav.angekommen(s, in: context) }
+            reisst = nil
+            nav.tippPauseNeu()
+        }
+    }
+}
+
+/// VoiceOver-Aktion „Kopieren“, nur wenn es einen Code gibt: Sonst leerte sie die Zwischenablage.
+struct CodeKopieren: ViewModifier {
+    let sendung: Shipment
+
+    func body(content: Content) -> some View {
+        content.accessibilityActions {
+            if sendung.needsPickup, !sendung.codeZumKopieren.isEmpty {
+                Button(T("action.copy")) { UIPasteboard.general.string = sendung.codeZumKopieren }
+            }
+        }
     }
 }
 
@@ -303,13 +343,16 @@ struct PaketWahl: View {
     }
 }
 
-/// „Angaben ändern“: Code, Ort, Adresse und Frist. Gilt erst mit „Speichern“.
+/// „Angaben ändern“: Code, Ort, Adresse und Frist. Gilt erst mit „Speichern“. Fehlt der Code noch, heißt das Blatt „Code eintragen“
+/// und beginnt mit einem großen Feld dafür.
 struct PickupEditor: View {
     let shipment: Shipment
     /// Gleich im Feld „Abholcode“ beginnen.
     let mitCode: Bool
     /// Speichern trägt auch „Liegt zur Abholung“ ein.
     let bereit: Bool
+    /// Beim Öffnen festgehalten, damit das Blatt beim Speichern nicht umspringt.
+    private let ohneCode: Bool
     @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -320,6 +363,7 @@ struct PickupEditor: View {
         self.shipment = shipment
         self.mitCode = mitCode
         self.bereit = bereit
+        ohneCode = shipment.codeNoetig
         _angaben = State(initialValue: Abholangaben(shipment))
     }
 
@@ -328,19 +372,22 @@ struct PickupEditor: View {
             Kopfzeile(links: .schliessen) { dismiss() }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Kopf(titel: T("pickup.edit").zweizeilig, motiv: .paket(PaketForm(shipment.uuid), etikett: true))
+                    let titel = T(ohneCode ? "pickup.enterCode" : "pickup.edit")
+                    Kopf(titel: titel.zweizeilig, motiv: .paket(PaketForm(shipment.uuid), etikett: true))
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(T("pickup.edit"))
+                        .accessibilityLabel(titel)
                         .accessibilityAddTraits(.isHeader)
-                        .padding(.top, Mass.eng).padding(.bottom, Mass.luecke)
-                    Zeile {
-                        Text(T("pickup.code")).accessibilityHidden(true)
-                        ClearField(T("ticket.noCode"), text: $angaben.code)
-                            .textInputAutocapitalization(.characters).autocorrectionDisabled()
-                            .modifier(RechtsImFeld())
-                            .focused($schreibtCode)
-                            .accessibilityLabel(T("pickup.code"))
-                            .accessibilityIdentifier("pickupCode")
+                        .padding(.top, Mass.eng).padding(.bottom, ohneCode ? Mass.knopf : Mass.luecke)
+                    if ohneCode {
+                        codeFeld(T("pickup.code")).schrift(.titel).padding(.vertical, 6).frame(minHeight: 52)
+                            // Liegt auf der hellen Linie der nächsten Zeile.
+                            .overlay(alignment: .bottom) { Rectangle().fill(Palette.text).frame(height: 1).offset(y: 1).accessibilityHidden(true) }
+                            .zIndex(1)
+                    } else {
+                        Zeile {
+                            Text(T("pickup.code")).accessibilityHidden(true)
+                            codeFeld(T("pickup.enterCode")).modifier(RechtsImFeld())
+                        }
                     }
                     AuswahlZeile(T("pickup.place"), wahl: $angaben.ort, werte: PickupPlace.allCases) { T($0.titleKey) }
                     Zeile {
@@ -373,6 +420,14 @@ struct PickupEditor: View {
             try? await Task.sleep(for: .milliseconds(450))
             schreibtCode = true
         }
+    }
+
+    private func codeFeld(_ platzhalter: String) -> some View {
+        ClearField(platzhalter, text: $angaben.code)
+            .textInputAutocapitalization(.characters).autocorrectionDisabled()
+            .focused($schreibtCode)
+            .accessibilityLabel(T("pickup.code"))
+            .accessibilityIdentifier("pickupCode")
     }
 
     private var geaendert: Bool { angaben != Abholangaben(shipment) }

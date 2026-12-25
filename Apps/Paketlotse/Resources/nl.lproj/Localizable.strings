@@ -196,11 +196,13 @@
 "date.take" = "%@ kiezen";
 "start.today.one" = "Vandaag: %@";
 "start.today.many" = "Vandaag: %d pakketten";
+"start.today.few" = "Vandaag: %d pakketten";
 "start.pickup" = "Ophalen: %@";
 "start.pickup.more" = "Nog %d op te halen";
 "start.pickup.more.one" = "Nog 1 op te halen";
 "start.open.one" = "1 pakket open";
 "start.open.many" = "%d pakketten open";
+"start.open.few" = "%d pakketten open";
 "start.overdue" = "Te laat";
 "start.archive" = "Bezorgd (%d)";
 "detail.status" = "Status";
@@ -216,6 +218,7 @@
 "add.carrier.which" = "Welke vervoerder?";
 "returns.open.one" = "1 retour open";
 "returns.open.many" = "%d retouren open";
+"returns.open.few" = "%d retouren open";
 "pay.unlimited" = "onbeperkt";
 "demo.floorlamp" = "Staande lamp";
 "demo.headphones" = "Koptelefoon";
@@ -257,7 +260,7 @@
 
 /* Oberfläche „Aushang“ */
 "start.when.check" = "Nakijken";
-"returns.refund.by" = "Geld uiterlijk %@";
+"returns.refund.by" = "Geld verwacht t/m %@";
 "pickup.done.long" = "Ik heb het opgehaald";
 "pickup.done.short" = "Heb ’t opgehaald";
 "returns.done.sent.short" = "Heb ’t verstuurd";
@@ -273,7 +276,7 @@
 "returns.sum.row" = "Komt nog terug";
 "start.when.new" = "Nieuw";
 "detail.comes" = "Komt %@";
-"detail.comes.on" = "Komt %@";
+"detail.expects.on" = "Verwacht %@";
 "detail.delivered.on" = "Bezorgd op %@";
 "add.scan.title" = "Houd het etiket in het kader";
 "add.scan.auto" = "Het nummer wordt vanzelf gelezen. Lukt het niet, tik het aan in beeld.";
@@ -287,3 +290,9 @@
 "me.lage.shipments.one" = "%1$d van %2$d zendingen open";
 "me.lage.returns.one" = "%1$d van %2$d retouren open.";
 "action.copy" = "Kopiëren";
+"returns.refund.about" = "Geld verwacht rond %@";
+"returns.estimate" = "Schatting: 14 dagen";
+"returns.refund.due" = "Het geld zou er moeten zijn.";
+"returns.refund.look" = "Kijk even na.";
+"remind.refund.none" = "Is het geld voor “%@” terug? Controleer het nu.";
+"detail.expects" = "Verwacht %@";
