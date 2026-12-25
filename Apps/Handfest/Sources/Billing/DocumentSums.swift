@@ -18,7 +18,8 @@ struct DocumentSums: Equatable, Sendable {
     /// Die letzte, große Zahl.
     var total: Row
 
-    init(_ doc: BillingDocument) {
+    /// `money` schreibt den Betrag in der Steuerzeile: auf dem Blatt immer deutsch, in der App in der gewählten Sprache.
+    init(_ doc: BillingDocument, money: (Int) -> String = { Money.germanText($0) + " €" }) {
         let t = doc.totals
         if t.allowanceCents != 0 {
             head.append(Row(title: T("sum.subtotal"), cents: t.lineNetCents))
@@ -27,7 +28,7 @@ struct DocumentSums: Equatable, Sendable {
         head.append(Row(title: T("sum.net"), cents: t.taxBasisCents))
         // Jede berechnete Steuer steht da, auch wenn der Betrieb inzwischen Kleinunternehmer ist: Die Zeilen ergeben die Summe.
         for part in t.breakdown where part.rate.category == .standard {
-            head.append(Row(title: T("sum.vat", part.rate.percentText, Money.germanText(part.basisCents) + " €"), cents: part.taxCents))
+            head.append(Row(title: T("sum.vat", part.rate.percentText, money(part.basisCents)), cents: part.taxCents))
         }
         // Dokumente aus älteren Fassungen kennen nur die Summe der Abschläge; sie steht weiter unter „Bereits bezahlt“.
         let paid = doc.paidCents + (doc.deductions == nil ? doc.prepaidCents : 0)
@@ -39,7 +40,7 @@ struct DocumentSums: Equatable, Sendable {
             let parts = doc.remainder
             rest.append(Row(title: T("sum.restNet"), cents: parts.reduce(0) { $0 + $1.netCents }))
             for part in parts where part.rate.category == .standard {
-                rest.append(Row(title: T("sum.vat", part.rate.percentText, Money.germanText(part.netCents) + " €"), cents: part.taxCents))
+                rest.append(Row(title: T("sum.vat", part.rate.percentText, money(part.netCents)), cents: part.taxCents))
             }
             if paid != 0 { rest.append(Row(title: T("sum.restGross"), cents: doc.claimCents, strong: true)) }
         }

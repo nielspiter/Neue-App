@@ -39,8 +39,9 @@ struct TapeModel: Equatable {
     /// Der größte Betrag, der mitzählt; er bekommt den längsten Balken.
     let largest: Int
 
-    /// `pace`: Punkte je Tag, `longest`: so viele Tage am Stück stehen im Maßstab da.
-    init(_ entries: [Entry], today: Date, pace: CGFloat = 19, longest: Int = 12) {
+    /// `pace`: Punkte je Tag, `longest`: so viele Tage am Stück stehen im Maßstab da,
+    /// `scale`: ein Betrag, der den Maßstab der Balken mitbestimmt, ohne selbst dazustehen.
+    init(_ entries: [Entry], today: Date, pace: CGFloat = 19, longest: Int = 12, scale: Int = 0) {
         self.pace = pace
         var byDay: [Int: [Entry]] = [0: []]
         for entry in entries {
@@ -59,7 +60,7 @@ struct TapeModel: Equatable {
             return Stop(day: day, entries: byDay[day] ?? [], daysToNext: gap, isSqueezed: isSqueezed, minHeight: height)
         }
         let counted = entries.filter { !$0.isPlanned }.map(\.cents).max() ?? 0
-        largest = counted > 0 ? counted : (entries.map(\.cents).max() ?? 0)
+        largest = max(scale, counted > 0 ? counted : (entries.map(\.cents).max() ?? 0))
     }
 
     /// Was mitzählt; immer die große Zahl darüber.

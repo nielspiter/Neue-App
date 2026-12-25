@@ -29,7 +29,7 @@ struct SendExcerpt: Equatable {
         }
         lines = all.count > Self.limit ? Array(all.prefix(Self.limit - 1)) : all
         hidden = all.count - lines.count
-        let parts = DocumentSums(doc)
+        let parts = DocumentSums(doc) { $0.euroInText }
         var rows = parts.head
         if !parts.deductions.isEmpty {
             let covered = parts.deductions.reduce(0) { $0 + $1.grossCents }

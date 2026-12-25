@@ -336,7 +336,7 @@
 "new.nextNumber" = "siguiente número";
 "item.addLong" = "Añadir partida";
 "item.photoSuggest" = "Sugerir partidas desde una foto";
-"item.qtyAt" = "%1$@ a %2$@";
+"item.qtyAt" = "%1$@ × %2$@";
 "send.advice.short" = "Para dudas fiscales, consulte a su asesor fiscal.";
 "send.markSentLong" = "¿Ya enviado? Marcar como enviado";
 "send.missingItem" = "Falta: %@";

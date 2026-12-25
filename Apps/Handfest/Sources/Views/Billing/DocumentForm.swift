@@ -286,7 +286,7 @@ private struct DocumentTotals: View {
     let isSmallBusiness: Bool
 
     var body: some View {
-        let sums = DocumentSums(doc)
+        let sums = DocumentSums(doc) { $0.euroInText }
         VStack(alignment: .leading, spacing: 7) {
             ForEach(Array(sums.head.enumerated()), id: \.offset) { _, row in sumRow(row) }
             if isSmallBusiness {

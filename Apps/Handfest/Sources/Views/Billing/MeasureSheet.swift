@@ -252,21 +252,30 @@ struct MeasureSheet: View {
         }
     }
 
-    /// Große Schrift: Beschriftung und Feld nebeneinander, sonst untereinander.
+    /// Große Schrift: Beschriftung und Feld nebeneinander, bei sehr großer immer untereinander, damit alle Felder gleich breit sind.
+    @ViewBuilder
     private func wideField(_ part: SiteMeasurement.Part, isHeight: Bool, label: String) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                fieldLabel(label).fixedSize()
-                Spacer(minLength: 0)
-                input(part, isHeight: isHeight, label: label).frame(width: isLarge ? 170 : 130)
-                Text(verbatim: "m").font(.app(.body)).foregroundStyle(Palette.muted).accessibilityHidden(true)
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                fieldLabel(label)
+        if isLarge {
+            stackedField(part, isHeight: isHeight, label: label)
+        } else {
+            ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
-                    input(part, isHeight: isHeight, label: label)
+                    fieldLabel(label).fixedSize()
+                    Spacer(minLength: 0)
+                    input(part, isHeight: isHeight, label: label).frame(width: 130)
                     Text(verbatim: "m").font(.app(.body)).foregroundStyle(Palette.muted).accessibilityHidden(true)
                 }
+                stackedField(part, isHeight: isHeight, label: label)
+            }
+        }
+    }
+
+    private func stackedField(_ part: SiteMeasurement.Part, isHeight: Bool, label: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            fieldLabel(label)
+            HStack(spacing: 12) {
+                input(part, isHeight: isHeight, label: label)
+                Text(verbatim: "m").font(.app(.body)).foregroundStyle(Palette.muted).accessibilityHidden(true)
             }
         }
     }

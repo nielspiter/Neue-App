@@ -134,7 +134,7 @@ struct SendView: View {
             if received > 0 {
                 Text(T("row.partlyPaid", received.euro.unbroken)).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
             }
-            Hairline().padding(.top, 14)
+            Hairline().padding(.top, 10)
             SideBySide(alignment: .firstTextBaseline) {
                 Text(DocumentPDF.title(doc) + " " + doc.number).font(.app(.body, .semibold)).foregroundStyle(Palette.ink)
             } trailing: {
@@ -195,7 +195,7 @@ struct SendView: View {
                 Text(line.detail).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
             }
         }
-        .padding(.vertical, 9)
+        .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
     }
 
@@ -225,14 +225,14 @@ struct SendView: View {
                     RowArrow()
                 }
                 .padding(.vertical, 11)
-                .frame(minHeight: 53)
+                .frame(minHeight: 48)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("send.preview.hint"))
             Hairline()
         }
-        .padding(.top, 12)
+        .padding(.top, 8)
     }
 
     /// Die E-Mail gleich über dem Knopf. Ein Tipp ändert oder ergänzt sie; auf einer ausgestellten Rechnung steht sie fest.
@@ -313,7 +313,7 @@ struct SendView: View {
                 }
                 .foregroundStyle(missing.isEmpty ? Palette.ink : Palette.alert)
                 .padding(.vertical, 11)
-                .frame(minHeight: 53)
+                .frame(minHeight: 48)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -349,7 +349,7 @@ struct SendView: View {
                 }
             }
             .toggleStyle(InkSwitchStyle())
-            .padding(.vertical, 11)
+            .padding(.vertical, 8)
             Hairline()
         }
     }

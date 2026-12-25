@@ -60,7 +60,8 @@ struct PaidView: View {
         let open = store.outstandingEntries
         let next = open.filter { entry in entry.due.map { moment.date.days(to: $0) >= 0 } ?? false }.prefix(Self.shown)
         let isToday = store.today.days(to: moment.date) == 0
-        return TapeList(model: TapeModel(Array(next), today: moment.date), today: moment.date, showsLead: false,
+        // Gleicher Maßstab wie auf der Startseite davor: Die Balken der anderen bleiben, wie sie waren.
+        return TapeList(model: TapeModel(Array(next), today: moment.date, scale: moment.cents), today: moment.date, showsLead: false,
                         nowText: isToday ? nil : ScalePen.shortDate(moment.date)) { entry in
             if let doc = store.document(entry.id) { nextRow(doc) }
         } now: {

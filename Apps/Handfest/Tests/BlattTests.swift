@@ -95,6 +95,10 @@ final class BlattTests: XCTestCase {
         XCTAssertEqual(model.stops.filter(\.isLate).count, 2)
         XCTAssertEqual(model.largest, 134_887)
         XCTAssertEqual(TapeModel([], today: today).stops.map(\.day), [0])
+        // „… hat bezahlt.“: Der bezahlte Betrag hält den Maßstab, die Balken der anderen springen nicht.
+        let rest = TapeModel([entry(8, 101_471)], today: today, scale: 134_887)
+        XCTAssertEqual(rest.share(of: rest.stops[1].entries[0]), 101_471.0 / 134_887, accuracy: 0.001)
+        XCTAssertEqual(rest.totalCents, 101_471)
     }
 
     func testSameDayIsOneStopWithEveryInvoice() {

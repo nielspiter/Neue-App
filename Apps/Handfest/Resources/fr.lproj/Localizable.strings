@@ -336,7 +336,7 @@
 "new.nextNumber" = "prochain numéro";
 "item.addLong" = "Ajouter une ligne";
 "item.photoSuggest" = "Proposer des lignes à partir d’une photo";
-"item.qtyAt" = "%1$@ à %2$@";
+"item.qtyAt" = "%1$@ × %2$@";
 "send.advice.short" = "Pour les questions fiscales, consultez votre conseiller fiscal.";
 "send.markSentLong" = "Déjà envoyé ? Marquer comme envoyé";
 "send.missingItem" = "Manquant : %@";

@@ -336,7 +336,7 @@
 "new.nextNumber" = "następny numer";
 "item.addLong" = "Dodaj pozycję";
 "item.photoSuggest" = "Zaproponuj pozycje ze zdjęcia";
-"item.qtyAt" = "%1$@ po %2$@";
+"item.qtyAt" = "%1$@ × %2$@";
 "send.advice.short" = "W sprawach podatkowych proszę pytać doradcę podatkowego.";
 "send.markSentLong" = "Już wysłane? Oznacz jako wysłane";
 "send.missingItem" = "Brakuje: %@";

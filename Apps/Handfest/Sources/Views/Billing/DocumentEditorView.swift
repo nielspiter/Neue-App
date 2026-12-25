@@ -430,7 +430,7 @@ struct DocumentEditorView: View {
     }
 
     private func sumAndButton(_ value: BillingDocument) -> some View {
-        let sums = DocumentSums(value)
+        let sums = DocumentSums(value) { $0.euroInText }
         return SumAndButton(title: sums.total.title, amount: sums.total.cents.euro) {
             switch primary(value) {
             case .send:

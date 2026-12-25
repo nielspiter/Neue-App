@@ -336,7 +336,7 @@
 "new.nextNumber" = "volgend nummer";
 "item.addLong" = "Regel toevoegen";
 "item.photoSuggest" = "Regels voorstellen uit een foto";
-"item.qtyAt" = "%1$@ à %2$@";
+"item.qtyAt" = "%1$@ × %2$@";
 "send.advice.short" = "Voor belastingvragen kunt u terecht bij uw belastingadviseur.";
 "send.markSentLong" = "Al verstuurd? Markeren als verstuurd";
 "send.missingItem" = "Ontbreekt: %@";

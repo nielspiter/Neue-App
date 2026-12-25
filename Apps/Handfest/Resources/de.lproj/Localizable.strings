@@ -336,7 +336,7 @@
 "new.nextNumber" = "nächste Nummer";
 "item.addLong" = "Position hinzufügen";
 "item.photoSuggest" = "Positionen aus Foto vorschlagen";
-"item.qtyAt" = "%1$@ à %2$@";
+"item.qtyAt" = "%1$@ × %2$@";
 "send.advice.short" = "Steuerliche Fragen klärt Ihr Steuerberater.";
 "send.markSentLong" = "Schon verschickt? Als gesendet markieren";
 "send.missingItem" = "Fehlt: %@";

@@ -81,6 +81,9 @@ extension Int {
     /// Betrag in Cent als Euro-Text der Gerätesprache, z. B. „1.234,50 €“.
     var euro: String { (Decimal(self) / 100).formatted(.currency(code: "EUR").locale(LanguageSettings.shared.locale)).plainSpaces }
 
+    /// Betrag in einem Satz der App: Zahlen der gewählten Sprache, vor dem € wie auf dem Blatt ein gewöhnliches Leerzeichen.
+    var euroInText: String { euro.replacingOccurrences(of: "\u{00A0}€", with: " €") }
+
     /// Runder Betrag ohne Nachkommastellen, z. B. „500 €“.
     var wholeEuro: String {
         (Decimal(self) / 100).formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(LanguageSettings.shared.locale)).plainSpaces

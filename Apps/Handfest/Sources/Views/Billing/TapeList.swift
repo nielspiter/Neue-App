@@ -126,7 +126,8 @@ struct TapeList<Row: View, Now: View>: View {
         .padding(.top, isLarge ? 16 : 11)
         .padding(.leading, Tape.text(isLarge) - Tape.band(isLarge))
         .padding(.trailing, Tape.margin)
-        .padding(.bottom, isLarge ? 28 : 19)
+        // Groß ragt die Kapsel „Heute“ 28 Punkt in den Eintrag darüber.
+        .padding(.bottom, isLarge ? 46 : 19)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .topLeading) { bar(entry, at: stop) }
         .padding(.leading, Tape.band(isLarge))

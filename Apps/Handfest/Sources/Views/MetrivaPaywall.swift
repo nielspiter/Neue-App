@@ -177,9 +177,10 @@ struct MetrivaPaywall: View {
             plans.padding(.top, 14)
         }
         .padding(.horizontal, 20)
+        // Das Bild steht nach dem Text: Über dem festen Knopf bliebe sonst nur ein grüner Streifen davon stehen.
+        benefits.padding(.horizontal, 20).padding(.top, 36)
         BilledWall(top: 11).padding(.top, 28)
         VStack(alignment: .leading, spacing: 20) {
-            benefits
             if let offer = selected {
                 Text(terms(offer)).font(.appFixed(planFont)).foregroundStyle(Palette.muted)
             }

@@ -336,7 +336,7 @@
 "new.nextNumber" = "next number";
 "item.addLong" = "Add item";
 "item.photoSuggest" = "Suggest items from a photo";
-"item.qtyAt" = "%1$@ at %2$@";
+"item.qtyAt" = "%1$@ × %2$@";
 "send.advice.short" = "For tax questions, ask your tax advisor.";
 "send.markSentLong" = "Already sent? Mark as sent";
 "send.missingItem" = "Missing: %@";
