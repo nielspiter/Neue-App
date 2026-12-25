@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// „Akten“: oben groß, was dieses Jahr zurückkam; darunter jede Akte mit ihrem Pfeil, alle im selben Maßstab (`BandRule`).
+/// „Akten“: oben groß, was dieses Jahr zurückkam; darunter jede Akte mit ihrem Band, alle im selben Maßstab (`BandRule`).
 /// Offene zuerst, die dringendste oben; erledigte mit schmalem Pfeil danach.
 @MainActor
 struct FilesView: View {
@@ -9,6 +9,7 @@ struct FilesView: View {
     @Query(sort: \CaseFile.createdAt, order: .reverse) private var cases: [CaseFile]
 
     @Environment(\.today) private var today
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var catalog = CatalogStore.shared
     /// Gewähltes Jahr; nil = laufendes Jahr.
     @State private var chosenYear: Int?
@@ -29,6 +30,7 @@ struct FilesView: View {
             .padding(.horizontal, BandMetrics.edge)
             .padding(.bottom, 32)
         }
+        .fixedFooter(shown: cases.isEmpty && !typeSize.isAccessibilitySize) { checkButton }
         .background(Palette.paper)
         .statusBarShield(Palette.paper)
     }
@@ -46,14 +48,23 @@ struct FilesView: View {
         }
     }
 
+    /// Ein Satz und das blasse Band: der Weg, den eine Akte nimmt.
     private var emptyBlock: some View {
-        VStack(alignment: .leading, spacing: 28) {
+        let big = typeSize.isAccessibilitySize
+        return VStack(alignment: .leading, spacing: big ? 28 : 40) {
             Text(T("files.empty")).font(Typo.lead()).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            MainButton(title: T("deadlines.check")) { nav.tab = .check }
-                .accessibilityIdentifier("filesCheck")
+            if big { checkButton }
+            BandView(metrics: big ? .low : .large, look: .pale, backText: big ? "" : T("empty.lane.start"), backSize: 17,
+                     frontText: big ? "" : T("deadlines.paid"))
+                .padding(.horizontal, -BandMetrics.edge)
         }
         .padding(.top, 6)
+    }
+
+    private var checkButton: some View {
+        MainButton(title: T("deadlines.check")) { nav.tab = .check }
+            .accessibilityIdentifier("filesCheck")
     }
 
     /// „2026 zurückgeholt“; gibt es Auszahlungen aus mehreren Jahren, ist das Jahr wählbar.

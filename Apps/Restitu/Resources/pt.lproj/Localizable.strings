@@ -176,7 +176,7 @@
 "letter.copy" = "Copiar";
 "letter.copied" = "Copiado";
 "files.recovered" = "Recuperado em %@";
-"files.empty" = "Ainda não há processos. Crie o primeiro em «Verificar».";
+"files.empty" = "Aqui verá que dinheiro ainda falta receber e o que já chegou.";
 "files.line.paid" = "pago %@";
 "files.line.deadline" = "prazo %@";
 "remind.first" = "O prazo terminou. Está na hora de um lembrete.";

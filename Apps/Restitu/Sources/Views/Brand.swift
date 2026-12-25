@@ -17,7 +17,45 @@ extension EnvironmentValues {
 extension View {
     /// Deckt die Kopfleiste (oder nur den Streifen unter der Uhr) ab, damit gescrollter Text dort nicht durchscheint.
     func statusBarShield(_ color: Color) -> some View {
-        overlay(alignment: .top) { Color.clear.frame(height: 1).background(color, ignoresSafeAreaEdges: .top) }
+        modifier(TopShield(color: color))
+    }
+}
+
+private struct TopShield: ViewModifier {
+    let color: Color
+    @State private var isScrolled = false
+
+    func body(content: Content) -> some View {
+        content
+            .modifier(ScrolledDown(isScrolled: $isScrolled))
+            .overlay(alignment: .top) {
+                VStack(spacing: 0) {
+                    Color.clear.frame(height: 1).background(color, ignoresSafeAreaEdges: .top)
+                    // Gerollter Text läuft weich aus, statt mitten im Buchstaben abzubrechen.
+                    if isScrolled {
+                        LinearGradient(colors: [color, color.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 28)
+                    }
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+    }
+}
+
+/// Meldet, ob oben schon etwas hinausgerollt ist. Vor iOS 18 nicht messbar, dort bleibt die feste Kante.
+private struct ScrolledDown: ViewModifier {
+    @Binding var isScrolled: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.onScrollGeometryChange(for: Bool.self) { geo in
+                geo.contentOffset.y + geo.contentInsets.top > 12
+            } action: { _, new in
+                isScrolled = new
+            }
+        } else {
+            content
+        }
     }
 }
 
@@ -115,27 +153,16 @@ struct PressStyle: ButtonStyle {
     }
 }
 
-/// Der eine Schließen-Knopf, in jedem Blatt oben rechts.
-struct CloseButton: View {
-    var id = "close"
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) { Image(systemName: "xmark") }
-            .accessibilityLabel(T("common.close"))
-            .accessibilityIdentifier(id)
-    }
-}
-
-/// Derselbe Knopf auf Seiten mit großem Titel statt Kopfleiste.
+/// Der eine runde Knopf in jedem Kopf: Schließen oben rechts, Zurück oben links.
 struct RoundCloseButton: View {
+    var symbol = "xmark"
     var id = "close"
     var label = T("common.close")
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "xmark").font(.system(size: 17, weight: .medium)).foregroundStyle(Palette.ink)
+            Image(systemName: symbol).font(.system(size: 17, weight: .medium)).foregroundStyle(Palette.ink)
                 .frame(width: 44, height: 44)
                 .background(Palette.card, in: Circle())
                 .contentShape(Circle())

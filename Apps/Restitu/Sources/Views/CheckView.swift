@@ -21,6 +21,7 @@ struct CheckView: View {
     @State private var fromScan = false
     @State private var notAPass = false
     @State private var showsHowTo = false
+    @State private var showsReasons = false
     @Environment(\.today) private var today
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -38,11 +39,15 @@ struct CheckView: View {
                     startBlock
                 } else {
                     if let r { followBlock(r) } else { missingBlock }
-                    if let r, big, r.canClaim { reasons(r).padding(.top, 20) }
-                    Hairline().padding(.top, 14)
+                    if let r, big, r.canClaim { reasoning(r).padding(.top, 20) }
+                    Hairline().padding(.top, 16)
+                    if let r, Self.isClear(r) {
+                        reasonsRow(r)
+                        Hairline()
+                    }
                     detailsRow
-                    // Abstand: Quelle und Provision beginnen als eigener Absatz und stehen nie halb über dem Knopf.
-                    if let r { smallPrint(r).padding(.top, 22) }
+                    // Bei einem klaren Ergebnis steht das Kleingedruckte im Rechenweg.
+                    if let r, !Self.isClear(r) { smallPrint(r).padding(.top, 22) }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -57,6 +62,9 @@ struct CheckView: View {
         }
         .sheet(isPresented: $showsHowTo) {
             HowToSheet(rows: ClaimRates.rows(input.mode), texts: Self.exceptions(input.mode, on: today))
+        }
+        .sheet(isPresented: $showsReasons) {
+            if let r = result { CheckReasonsSheet(keys: r.reasonKeys, notes: notes(r)) }
         }
         .fullScreenCover(isPresented: $scanning, onDismiss: afterScan) {
             PassScanner { raw in
@@ -128,13 +136,11 @@ struct CheckView: View {
                     .padding(.top, 18)
                     .accessibilityIdentifier("notAPass")
             }
-            // Größte Schrift: erst Satz und Knöpfe, das Beispiel ganz unten.
-            if !big { SampleCard(mode: input.mode).padding(.top, 14) }
+            SampleCard(mode: input.mode).padding(.top, 14)
             Text(T("check.sentence.\(input.mode.rawValue)")).font(Typo.text(22, .regular, .title2)).tracking(-0.4).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 26)
                 .accessibilityIdentifier("modeSentence")
-            if big { footer(nil).padding(.vertical, 20) }
             Button { showsHowTo = true } label: {
                 HStack(spacing: 4) {
                     Text(T("check.howto")).font(Typo.text(15, .semibold, .subheadline))
@@ -145,7 +151,7 @@ struct CheckView: View {
             }
             .buttonStyle(PressStyle())
             .accessibilityIdentifier("howTo")
-            if big { SampleCard(mode: input.mode).padding(.top, 20) }
+            if big { footer(nil).padding(.top, 24) }
         }
     }
 
@@ -191,7 +197,8 @@ struct CheckView: View {
 
     // MARK: Ergebnis
 
-    /// Oben, was möglich ist, groß der Betrag und seine Grundlage; der helle Pfeil sagt, dass noch nichts gefordert ist.
+    /// Das Band vom Eintippen wendet und bringt den möglichen Betrag; hell, denn gefordert ist noch nichts. Bei größter Schrift steht der
+    /// Betrag darüber.
     private func followBlock(_ r: Assessment) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if r.high > 0 {
@@ -199,21 +206,69 @@ struct CheckView: View {
                 if r.verdict == .unlikely {
                     header(T("verdict.\(r.verdict.rawValue)"), Typo.title)
                 } else {
-                    header(T("check.possible"), Typo.question)
+                    header(T("check.possible"), big ? Typo.question : Typo.title)
                 }
-                BigNumber(text: amountText(r), size: r.isFixed ? 84 : r.low > 0 ? 44 : 60)
-                    .accessibilityIdentifier("resultAmount")
-                Text(T(r.sourceKey) + (input.mode == .flight ? ", " + T("check.perPerson") : ""))
-                    .font(Typo.text(17)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+                if big {
+                    BigNumber(text: amountText(r), size: r.isFixed ? 84 : r.low > 0 ? 44 : 60)
+                        .accessibilityIdentifier("resultAmount")
+                    basis(r)
+                    resultBand(r).padding(.top, 20)
+                } else {
+                    resultBand(r).padding(.top, 20)
+                    Text(T("check.notClaimed")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 10)
+                        .accessibilityHidden(true)
+                    basis(r).padding(.top, 2)
+                }
                 if r.verdict == .uncertain { verdictText(r).padding(.top, 12) }
-                resultBand.padding(.top, 20)
             } else {
                 header(T("verdict.\(r.verdict.rawValue)"), Typo.title)
             }
             // Größte Schrift: Betrag und Hauptknopf stehen im ersten Bild, die Gründe folgen darunter.
-            if big, r.canClaim { footer(r).padding(.top, 20) } else { reasons(r).padding(.top, 20) }
+            if big, r.canClaim { footer(r).padding(.top, 20) } else { reasoning(r).padding(.top, 20) }
         }
+    }
+
+    private func basis(_ r: Assessment) -> some View {
+        Text(T(r.sourceKey) + (input.mode == .flight ? ", " + T("check.perPerson") : ""))
+            .font(big ? Typo.text(17) : Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Klares Ergebnis: Ein Satz genügt, die Prüfpunkte stehen einen Tipp tiefer. Ist etwas offen oder dagegen, stehen alle Gründe da.
+    static func isClear(_ r: Assessment) -> Bool { r.verdict == .likely && r.canClaim }
+
+    /// Der eine Satz „Warum“: der erste erfüllte Grund, der den Vorfall nennt (dass EU-Recht gilt, sagt schon die Verordnung darüber).
+    static func why(_ keys: [String]) -> String? {
+        let met = keys.filter { ReasonKind.of($0) == .met }
+        return met.first { $0 != "why.flight.scope" } ?? met.first
+    }
+
+    @ViewBuilder private func reasoning(_ r: Assessment) -> some View {
+        if Self.isClear(r) { shortReason(r) } else { reasons(r) }
+    }
+
+    /// Warum, und darunter leiser jeder Vorbehalt: Der bleibt immer ohne Tippen sichtbar.
+    private func shortReason(_ r: Assessment) -> some View {
+        let limits = r.reasonKeys.filter { ReasonKind.of($0) == .limit }
+        return VStack(alignment: .leading, spacing: 4) {
+            if let key = Self.why(r.reasonKeys) { Text(T(key)).font(Typo.text(17)).foregroundStyle(Palette.ink) }
+            ForEach(limits, id: \.self) { key in
+                Text(T(key + ".short")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("resultWhy")
+    }
+
+    private func reasonsRow(_ r: Assessment) -> some View {
+        Button { showsReasons = true } label: {
+            LinkRow(title: T("case.why"), value: TPlural("case.reasons", count: r.reasonKeys.count, r.reasonKeys.count))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("resultReasonsRow")
     }
 
     /// Haken nur für Erfülltes, Strich für Vorbehalte (Lauf 6). Die ganzen Sätze stehen in der Akte unter „Rechenweg“.
@@ -234,15 +289,15 @@ struct CheckView: View {
             .accessibilityIdentifier("verdict")
     }
 
-    private var resultBand: some View {
+    private func resultBand(_ r: Assessment) -> some View {
         let trip = Self.tripLines(input)
         let whole = [trip.route, trip.detail].filter { !$0.isEmpty }.joined(separator: ", ")
         // Passt nicht alles in das Band, steht dort nur die Strecke und der Rest darunter.
-        let fits = Typo.width(whole, Typo.fixedUI(15, .semibold, max: 20)) <= 285
+        let fits = Typo.width(whole, Typo.fixedUI(15, .semibold, max: 20)) <= 280
         let below = big ? whole : fits || trip.route.isEmpty ? "" : trip.detail
         return VStack(alignment: .leading, spacing: 8) {
-            BandView(metrics: big ? .low : .result, look: .open, backText: big ? "" : fits || trip.route.isEmpty ? whole : trip.route,
-                     frontText: big ? "" : T("check.notClaimed"), run: 0.6)
+            BandView(metrics: big ? .low : .large, look: .open, backText: big ? "" : fits || trip.route.isEmpty ? whole : trip.route,
+                     amount: big ? "" : amountText(r), run: 0.6, turnsOnly: true)
                 .padding(.horizontal, -BandMetrics.edge)
             if big { Text(T("check.notClaimed")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink) }
             if !below.isEmpty {
@@ -251,7 +306,7 @@ struct CheckView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([whole, T("check.notClaimed")].filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityLabel([whole, big ? "" : amountText(r), T("check.notClaimed")].filter { !$0.isEmpty }.joined(separator: ", "))
         .accessibilityIdentifier("resultBand")
     }
 
@@ -271,9 +326,7 @@ struct CheckView: View {
 
     /// Alle Angaben, zum Ändern.
     private var detailsRow: some View {
-        let code = input.mode == .flight ? Carriers.code(for: input.carrier) : ""
-        let number = input.flightNumber.trimmingCharacters(in: .whitespaces)
-        let ref = [code.count <= 3 ? code : "", number].filter { !$0.isEmpty }.joined(separator: "\u{00A0}")
+        let ref = Self.reference(input)
         return Button { editing = true } label: {
             LinkRow(title: T("check.read"), value: ref.isEmpty ? input.date.dayMonthYear : ref)
         }
@@ -281,10 +334,21 @@ struct CheckView: View {
         .accessibilityIdentifier("editButton")
     }
 
+    /// „EW 7582“, „ICE 597“ oder leer.
+    static func reference(_ input: CheckInput) -> String {
+        let code = input.mode == .flight ? Carriers.code(for: input.carrier) : ""
+        let number = input.flightNumber.trimmingCharacters(in: .whitespaces)
+        return [code.count <= 3 ? code : "", number].filter { !$0.isEmpty }.joined(separator: "\u{00A0}")
+    }
+
+    /// Quelle mit Sicherheit und, was ein Portal behielte.
+    private func notes(_ r: Assessment) -> [String] {
+        [T("check.source", T(r.sourceKey), T(r.certaintyKey))] + (r.canClaim ? [T("check.create.note", Commission.saved(on: r.high).money())] : [])
+    }
+
     private func smallPrint(_ r: Assessment) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("check.source", T(r.sourceKey), T(r.certaintyKey)))
-            if r.canClaim { Text(T("check.create.note", Commission.saved(on: r.high).money())) }
+            ForEach(notes(r), id: \.self) { Text($0) }
         }
         .font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
         .fixedSize(horizontal: false, vertical: true)
@@ -411,11 +475,40 @@ struct HowToSheet: View {
             }
             .background(Palette.paper)
             .statusBarShield(Palette.paper)
-            .navigationTitle(T("check.howto"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { CloseButton { dismiss() } } }
+            .fixedHeader { SheetHeader(title: T("check.howto"), font: Typo.lead(.semibold), lines: 2) { dismiss() } }
         }
         .presentationDetents([.large])
+    }
+}
+
+/// „Rechenweg“ zum Ergebnis: alle Prüfpunkte in ganzen Sätzen, darunter Quelle und Provision.
+struct CheckReasonsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let keys: [String]
+    let notes: [String]
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    RowStack(items: keys) { ReasonRow(key: $0) }
+                        .accessibilityIdentifier("resultReasons")
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(notes, id: \.self) { Text($0) }
+                    }
+                    .font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 20)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20).padding(.bottom, 24)
+            }
+            .background(Palette.paper)
+            .statusBarShield(Palette.paper)
+            .fixedHeader { SheetHeader(title: T("case.why"), font: Typo.lead(.semibold), lines: 2) { dismiss() } }
+        }
+        .presentationDetents([.fraction(0.65), .large])
+        .presentationBackground(Palette.paper)
     }
 }
 
@@ -486,49 +579,102 @@ struct CheckEditor: View {
         }
     }
 
+    /// Eine Seite, mindestens so hoch wie der freie Platz `height`.
+    private func page(_ height: CGFloat) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                // Sonst zeigt das Band, wie weit man ist.
+                if big {
+                    Text(stepText).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                        .accessibilityIdentifier("editorStep")
+                }
+                Text(question).font(Typo.title).tracking(-0.4).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 2)
+                    .accessibilityAddTraits(.isHeader)
+                Group {
+                    switch steps[index] {
+                    case .route: routeBlock
+                    case .what: whatBlock
+                    case .details: detailBlock
+                    }
+                }
+                // Felder dürfen nicht in den freien Platz wachsen, der gehört dem Band.
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
+                if big {
+                    forward.padding(.top, 24)
+                } else {
+                    // Immer unten über dem Knopf, damit es von Schritt zu Schritt an derselben Stelle wächst.
+                    Spacer(minLength: 16)
+                    stepBand
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 4)
+            .padding(.bottom, 12)
+            .frame(maxWidth: .infinity, minHeight: height, alignment: .topLeading)
+        }
+    }
+
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(T("check.step", index + 1, steps.count)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
-                        .accessibilityIdentifier("editorStep")
-                    Text(question).font(Typo.title).tracking(-0.4).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 2)
-                        .accessibilityAddTraits(.isHeader)
-                    Group {
-                        switch steps[index] {
-                        case .route: routeBlock
-                        case .what: whatBlock
-                        case .details: detailBlock
-                        }
-                    }
-                    .padding(.top, 20)
-                    if big { forward.padding(.top, 24) }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 24)
+            GeometryReader { geo in
+                page(geo.size.height)
+                    // Jeder Schritt beginnt oben, und eine offene Tastatur schließt sich.
+                    .id(index)
+                    .scrollDismissesKeyboard(.interactively)
             }
-            // Jeder Schritt beginnt oben, und eine offene Tastatur schließt sich.
-            .id(index)
-            .scrollDismissesKeyboard(.interactively)
             .fixedFooter(shown: !big) { forward }
             .background(Palette.paper)
             .statusBarShield(Palette.paper)
+            // Nur noch für den Zurück-Knopf der Flughafensuche.
             .navigationTitle(T("check.title.\(draft.mode.rawValue)"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    if index > 0 {
-                        Button { index -= 1 } label: { Image(systemName: "chevron.left") }
-                            .accessibilityLabel(T("common.back"))
-                            .accessibilityIdentifier("editorBack")
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) { CloseButton { dismiss() } }
+            .fixedHeader { editorHeader }
+        }
+    }
+
+    private var editorHeader: some View {
+        HStack(alignment: .top, spacing: 12) {
+            if index > 0 {
+                RoundCloseButton(symbol: "chevron.left", id: "editorBack", label: T("common.back")) { index -= 1 }
             }
+            SheetHeader(title: T("check.title.\(draft.mode.rawValue)"), font: Typo.question, lines: 1) { dismiss() }
+        }
+    }
+
+    private var stepText: String { T("check.step", index + 1, steps.count) }
+
+    // MARK: Band
+
+    /// Je Schritt ein Stück mit der Antwort darin; es wird dunkel, sobald der Schritt beantwortet ist.
+    private var stepBand: some View {
+        let pieces = steps.indices.map { k in
+            CheckBand.Piece(text: Self.answer(steps[k], draft), isDone: k <= index && Self.isAnswered(steps[k], draft))
+        }
+        return CheckBand(pieces: pieces, current: index)
+            .padding(.horizontal, -BandMetrics.edge)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(stepText)
+            .accessibilityIdentifier("editorStep")
+    }
+
+    static func isAnswered(_ step: EditorStep, _ input: CheckInput) -> Bool {
+        (step != .route || hasRoute(input)) && !input.missing.contains { EditorStep.of($0) == step }
+    }
+
+    /// „HAM → PMI“, „3 Std. 40 Min.“, „EW 7582“.
+    static func answer(_ step: EditorStep, _ input: CheckInput) -> String {
+        switch step {
+        case .route:
+            let ends = [input.from, input.to].map { $0.trimmingCharacters(in: .whitespaces) }
+            return ends.map { input.mode == .flight ? $0.uppercased() : $0 }.joined(separator: " → ")
+        case .what:
+            guard input.disruption == .delay, let minutes = input.delayMinutes else { return T("disruption.\(input.disruption.rawValue)") }
+            return LetterBuilder.duration(minutes)
+        case .details:
+            let ref = CheckView.reference(input)
+            return ref.isEmpty ? input.date.dayMonth : ref
         }
     }
 
@@ -615,8 +761,14 @@ struct CheckEditor: View {
         if big {
             VStack(alignment: .leading, spacing: 2) {
                 endTitle(title)
-                endCode(sign)
-                endName(name, isOpen: sign.isEmpty)
+                // Der Winkel steht am Rand des Feldes, in einer Linie mit den Feldern darunter.
+                HStack(spacing: 6) {
+                    endCode(sign)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.down").font(Typo.fixed(14, .semibold, max: 22)).foregroundStyle(Palette.subtle)
+                }
+                Text(name).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(sign.isEmpty ? Palette.accent : Palette.muted)
+                    .multilineTextAlignment(.leading)
             }
             .fixedSize(horizontal: false, vertical: true)
             .editorField()

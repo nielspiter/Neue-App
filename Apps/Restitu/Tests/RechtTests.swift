@@ -603,6 +603,46 @@ final class RechtTests: XCTestCase {
         }
     }
 
+    /// Bei 12 bis 16 Tagen läge der Strich genau auf der Kante der Biegung: Er bleibt sichtbar innerhalb des Bandes, sonst steht er am Tag.
+    func testTodayMarkKeepsOffTheEdge() {
+        for m in [BandMetrics.deadline, .low] {
+            for width in [375.0, 393, 440] as [CGFloat] {
+                for open in 1...29 {
+                    let day = m.slice(open: open, width: width), mark = m.mark(open: open, width: width)
+                    XCTAssertLessThanOrEqual(mark.x, m.bendX(width) + 0.8 * m.radius + 0.01, "\(open)")
+                    XCTAssertEqual(mark.isFront, day.isFront, "\(open)")
+                    if day.x <= m.bendX(width) + 0.8 * m.radius { XCTAssertEqual(mark, day, "\(open)") }
+                }
+            }
+        }
+        XCTAssertGreaterThan(BandMetrics.step.clearance, 0)
+    }
+
+    /// Beim Eintippen trägt jedes Stück des Bandes die Antwort seines Schritts und gilt erst dann als fertig.
+    func testCheckBandFollowsTheAnswers() {
+        inLanguage("de") {
+            var input = DemoData.newCheck()
+            for step in [EditorStep.route, .what, .details] { XCTAssertTrue(CheckEditor.isAnswered(step, input)) }
+            XCTAssertEqual(CheckEditor.answer(.route, input), "HAM → PMI")
+            XCTAssertEqual(CheckEditor.answer(.what, input), LetterBuilder.duration(220))
+            XCTAssertEqual(CheckEditor.answer(.details, input), "EW\u{00A0}7582")
+            input.delayMinutes = nil
+            XCTAssertFalse(CheckEditor.isAnswered(.what, input))
+            XCTAssertFalse(CheckEditor.isAnswered(.route, CheckInput()))
+        }
+    }
+
+    /// Das Ergebnis nennt in einem Satz den Vorfall; nur ein klares Ergebnis versteckt die Prüfpunkte hinter einem Tipp.
+    func testShortResultNamesTheIncident() throws {
+        let clear = try XCTUnwrap(DemoData.newCheck().assess())
+        XCTAssertTrue(CheckView.isClear(clear))
+        XCTAssertEqual(CheckView.why(clear.reasonKeys), "why.flight.over3h")
+        var open = clear
+        open.markLate("why.flight.expired")
+        XCTAssertFalse(CheckView.isClear(open))
+        XCTAssertNil(CheckView.why(["why.cause.unknown"]))
+    }
+
     func testAnswersShareOneRow() throws {
         let widths = try XCTUnwrap(EvenRow.widths([90, 80, 110], total: 353, spacing: 8))
         XCTAssertEqual(widths.reduce(0, +) + 16, 353, accuracy: 0.001)

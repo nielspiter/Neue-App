@@ -656,9 +656,7 @@ struct StepDateSheet: View {
             }
             .background(Palette.paper)
             .statusBarShield(Palette.paper)
-            .navigationTitle(RegistrationFields.actionTitle(action))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { CloseButton { dismiss() } } }
+            .fixedHeader { SheetHeader(title: RegistrationFields.actionTitle(action), font: Typo.lead(.semibold), lines: 2) { dismiss() } }
             .fixedFooter {
                 MainButton(title: T("common.save")) {
                     StepDateSheet.apply(action, to: file, on: day.noon)
@@ -669,7 +667,7 @@ struct StepDateSheet: View {
                 .accessibilityIdentifier("stepSave")
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.fraction(0.6), .large])
         .presentationBackground(Palette.paper)
     }
 

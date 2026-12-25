@@ -176,7 +176,7 @@
 "letter.copy" = "Kopiuj";
 "letter.copied" = "Skopiowano";
 "files.recovered" = "Odzyskano w %@";
-"files.empty" = "Brak spraw. Pierwszą można utworzyć w zakładce „Sprawdź”.";
+"files.empty" = "Tu zobaczysz, które pieniądze są jeszcze do odzyskania, a które już wpłynęły.";
 "files.line.paid" = "wypłacono %@";
 "files.line.deadline" = "termin %@";
 "remind.first" = "Termin minął. Czas na ponaglenie.";

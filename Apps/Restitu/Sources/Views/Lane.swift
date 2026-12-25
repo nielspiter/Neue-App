@@ -33,6 +33,9 @@ struct BandTone {
     static let pastBack = BandTone(base: (0x132C70, 0x34509F), light: (0x1D3C8F, 0x34509F), dark: (0x0C1D4C, 0x263C7B))
     static let open = BandTone(base: (0x8799D3, 0x4A5A8C), light: (0xA9B7E2, 0x5E70A8), dark: (0x6E82C2, 0x3B4972))
     static let openBack = BandTone(base: (0x5F73B5, 0x343B55), light: (0x5F73B5, 0x343B55), dark: (0x465A9C, 0x2A3046))
+    /// Noch gar nichts: der Weg, der erst entsteht (Prüfen, leere Akten).
+    static let pale = BandTone(base: (0xDCE4F5, 0x1F2538), light: (0xEAF0FB, 0x29304A), dark: (0xCBD6EE, 0x191E2E))
+    static let paleBack = BandTone(base: (0xCCD7EF, 0x191E2E), light: (0xCCD7EF, 0x191E2E), dark: (0xB9C7E6, 0x131724))
     static let paid = BandTone(base: (0x15803D, 0x4ADE80), light: (0x2FA05A, 0x86EFAC), dark: (0x0E5F2C, 0x22A851))
     /// Geht an andere oder ist zu Ende (Provision, abgelehnt).
     static let gone = BandTone(base: (0x5A6272, 0x7C8494), light: (0x5A6272, 0x7C8494), dark: (0x434A58, 0x5E6675))
@@ -102,6 +105,9 @@ struct BandMetrics: Equatable {
     /// Größte Schrift: niedrig, damit Betrag und Antworten ins erste Bild passen.
     static let low = BandMetrics(radius: 44, backTop: 0, backHeight: 22, frontTop: 40, frontHeight: 42, headLength: 38, headOver: 12)
 
+    /// Beim Eintippen: Alle drei Schritte passen mit dem Band auf eine Seite.
+    static let step = BandMetrics(radius: 56, backTop: 0, backHeight: 34, frontTop: 52, frontHeight: 52, headLength: 38, headOver: 15)
+
     var tip: CGFloat { Self.edge }
     var neck: CGFloat { tip + headLength }
     var height: CGFloat { frontTop + frontHeight + headOver }
@@ -136,6 +142,17 @@ struct BandMetrics: Equatable {
         at -= x
         if at < arc { return bend(-.pi / 2 + .pi * at / arc, width: width) }
         return Slice(x: max(x - (at - arc), neck), y: frontTop, height: frontHeight, isFront: true)
+    }
+}
+
+extension BandMetrics {
+    /// Wo der Strich „heute“ steht. In der Biegung liegen die Tage am äußersten Rand dicht hintereinander: Dort rückt er höchstens
+    /// einen guten Tag nach innen, damit er im Band steht und nicht an der Kante klemmt.
+    func mark(open: Int, width: CGFloat) -> Slice {
+        let s = slice(open: open, width: width)
+        guard s.x > bendX(width) + 0.8 * radius else { return s }
+        let angle: CGFloat = acos(0.8)
+        return bend(s.isFront ? angle : -angle, width: width)
     }
 }
 
@@ -208,6 +225,10 @@ struct BandView: View {
     enum Look: Equatable {
         /// Ganz in einer Farbe: Beispiel, noch nicht gefordert, ausgezahlt.
         case whole, open, paid
+        /// Hinten und vorn hell, ohne Tage: Noch ist nichts geschickt.
+        case ahead
+        /// Ganz blass: Es gibt noch nichts.
+        case pale
         /// So viele helle Tage (`BandRule.openDays`); 0 = Frist um.
         case days(Int)
     }
@@ -221,10 +242,12 @@ struct BandView: View {
     var frontText = ""
     /// Großer Betrag vorn.
     var amount = ""
-    /// Das Wort „Heute“ am Strich.
+    /// Der Strich „Heute“ mit seinem Wort. In der Liste der Akten stehen die Tage schon in der Zeile darüber.
     var showsToday = true
     /// Beim Erscheinen läuft das Band in so vielen Sekunden durch; 0 = steht sofort.
     var run: Double = 0
+    /// Der hintere Schenkel steht schon (er ist beim Eintippen gewachsen): Es läuft nur noch die Wendung.
+    var turnsOnly = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var progress: Double = 0
@@ -258,15 +281,15 @@ struct BandView: View {
     /// Wo „heute“ liegt; nil, wenn alles offen oder die Frist um ist.
     private func todaySlice(_ w: CGFloat) -> BandMetrics.Slice? {
         guard let n = openDays, n > 0, n < BandRule.days else { return nil }
-        return metrics.slice(open: n, width: w)
+        return metrics.mark(open: n, width: w)
     }
 
     private func drawing(_ w: CGFloat) -> some View {
         let slice = todaySlice(w)
         let shown = run > 0 ? progress : 1
         return ZStack(alignment: .topLeading) {
-            back(w, slice).mask { BandReveal(isFront: false, share: isRunning ? shown : 1) }
-            front(w, slice).mask { BandReveal(isFront: true, share: isRunning ? shown : 1) }
+            back(w, slice).mask { BandReveal(isFront: false, share: isRunning && !turnsOnly ? shown : 1) }
+            front(w, slice).mask { BandReveal(isFront: true, share: isRunning ? (turnsOnly ? 0.5 + shown / 2 : shown) : 1) }
             labels(w, slice).opacity(shown)
         }
         .opacity(run > 0 && reduceMotion ? shown : 1)
@@ -277,8 +300,9 @@ struct BandView: View {
         let n = openDays ?? 0
         // Hell ist hier nur, was hinter „heute“ liegt; sind alle 30 Tage offen, der ganze Schenkel.
         let start: CGFloat? = n >= BandRule.days ? 0 : slice.flatMap { $0.isFront ? nil : $0.x }
+        let tone: BandTone = look == .pale ? .paleBack : look == .ahead ? .openBack : .pastBack
         return ZStack(alignment: .topLeading) {
-            shape.fill(BandTone.pastBack.back(bend: x, radius: r, width: w))
+            shape.fill(tone.back(bend: x, radius: r, width: w))
             if let start {
                 shape.fill(BandTone.openBack.back(bend: x, radius: r, width: w)).mask { Rectangle().padding(.leading, start) }
                 BandSeams(metrics: metrics, open: n, isFront: false).fill(Palette.paper)
@@ -288,7 +312,7 @@ struct BandView: View {
 
     private func front(_ w: CGFloat, _ slice: BandMetrics.Slice?) -> some View {
         let shape = BandShape(metrics: metrics, isFront: true), x = metrics.bendX(w), r = metrics.radius
-        let tone: BandTone = look == .open ? .open : look == .paid ? .paid : .past
+        let tone = frontTone
         let n = openDays ?? 0
         // Rechts von „heute“ ist vorn alles vergangen; liegt „heute“ hinten, ist vorn alles offen.
         let past = slice.map { $0.isFront ? max(w - $0.x, 0) : 0 } ?? 0
@@ -298,6 +322,24 @@ struct BandView: View {
                 shape.fill(BandTone.open.front(bend: x, radius: r, width: w)).mask { Rectangle().padding(.trailing, past) }
                 BandSeams(metrics: metrics, open: n, isFront: true).fill(Palette.paper)
             }
+        }
+    }
+
+    private var frontTone: BandTone {
+        switch look {
+        case .open, .ahead: return .open
+        case .paid: return .paid
+        case .pale: return .pale
+        case .whole, .days: return .past
+        }
+    }
+
+    /// Schrift vorn: dunkel auf hellem Band.
+    private var frontInk: Color {
+        switch look {
+        case .open, .ahead: return Palette.ink
+        case .pale: return Palette.muted
+        case .whole, .paid, .days: return Palette.onAccent
         }
     }
 
@@ -311,23 +353,23 @@ struct BandView: View {
         // Sind alle Tage offen, liefen sonst die weißen Fugen durch die Schrift.
         let isAbove = slice.map { !$0.isFront && $0.x < metrics.tip + long + 10 } ?? (openDays == BandRule.days)
         if !backText.isEmpty {
-            Text(backText).font(Font(font)).foregroundStyle(isAbove ? Palette.ink : Color.white)
+            Text(backText).font(Font(font)).foregroundStyle(isAbove ? Palette.ink : look == .pale ? Palette.muted : Color.white)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .frame(width: max(x + 0.35 * metrics.radius - metrics.tip, 0), height: metrics.backHeight, alignment: .leading)
                 .offset(x: metrics.tip, y: isAbove ? metrics.backTop - metrics.backHeight / 2 - labelFont.lineHeight / 2 - 5 : metrics.backTop)
         }
         if !frontText.isEmpty {
-            Text(frontText).font(Font(labelFont)).foregroundStyle(look == .open ? Palette.ink : Palette.onAccent)
+            Text(frontText).font(Font(labelFont)).foregroundStyle(frontInk)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .frame(width: max(x + 0.3 * metrics.radius - metrics.neck - 14, 0), height: metrics.frontHeight, alignment: .leading)
                 .offset(x: metrics.neck + 14, y: metrics.frontTop)
         }
         if !amount.isEmpty {
-            BigNumber(text: amount, size: 66, color: Palette.onAccent)
+            BigNumber(text: amount, size: 66, color: frontInk)
                 .frame(width: max(w - metrics.edgeOfAmount - metrics.tip - 14, 0), height: metrics.frontHeight, alignment: .leading)
                 .offset(x: metrics.edgeOfAmount, y: metrics.frontTop)
         }
-        if let slice, !isAbove { mark(slice, w) }
+        if showsToday, let slice, !isAbove { mark(slice, w) }
     }
 
     /// Der Strich „heute“ und sein Wort: vorn rechts daneben, wenn dort Platz ist, in der Biegung darunter, hinten darüber.
@@ -339,13 +381,11 @@ struct BandView: View {
         let up: CGFloat = place == .below ? 0 : isLow ? 6 : 10, down: CGFloat = isLow ? 8 : 16
         Capsule().fill(Palette.ink).frame(width: isLow ? 4 : 3, height: s.height + up + down)
             .offset(x: s.x - (isLow ? 2 : 1.5), y: s.y - up)
-        if showsToday {
-            let y = Self.todayY(place, s, metrics: metrics, up: up, down: down, line: line)
-            let x = place == .inside ? s.x + 12 : min(max(s.x - long / 2, metrics.tip), w - BandMetrics.edge - long)
-            Text(word).font(Font(labelFont)).foregroundStyle(place == .inside ? Palette.onAccent : Palette.ink)
-                .lineLimit(1).fixedSize()
-                .offset(x: x, y: y)
-        }
+        let y = Self.todayY(place, s, metrics: metrics, up: up, down: down, line: line)
+        let x = place == .inside ? s.x + 12 : min(max(s.x - long / 2, metrics.tip), w - BandMetrics.edge - long)
+        Text(word).font(Font(labelFont)).foregroundStyle(place == .inside ? Palette.onAccent : Palette.ink)
+            .lineLimit(1).fixedSize()
+            .offset(x: x, y: y)
     }
 
     enum TodayPlace: Equatable { case inside, below, above }
@@ -367,6 +407,76 @@ struct BandView: View {
 extension BandMetrics {
     /// Wo der Betrag vorn beginnt: am Ansatz der Spitze, damit er im Pfeil steht.
     var edgeOfAmount: CGFloat { neck - 20 }
+}
+
+/// Das Band beim Eintippen: Mit jeder beantworteten Frage wird ein Stück des hinteren Schenkels dunkel und trägt die Antwort. Die
+/// Wendung zum Betrag bleibt blass, bis das Ergebnis da ist.
+struct CheckBand: View {
+    struct Piece: Equatable {
+        let text: String
+        let isDone: Bool
+    }
+
+    let pieces: [Piece]
+    /// Das Stück des laufenden Schritts wächst beim Erscheinen, die davor stehen schon.
+    let current: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isReady = false
+
+    var body: some View {
+        let m = BandMetrics.step
+        GeometryReader { geo in
+            drawing(m, geo.size.width)
+        }
+        .frame(height: m.height)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.45), value: pieces)
+        .onAppear {
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.45)) { isReady = true }
+        }
+    }
+
+    /// Wo Stück `k` beginnt; das letzte reicht bis an den Rand der Biegung.
+    static func start(_ k: Int, of count: Int, width: CGFloat) -> CGFloat {
+        (width - BandMetrics.edge) * CGFloat(k) / CGFloat(max(count, 1))
+    }
+
+    private func drawing(_ m: BandMetrics, _ w: CGFloat) -> some View {
+        let x = m.bendX(w), r = m.radius, long = Self.start(1, of: pieces.count, width: w)
+        let back = BandShape(metrics: m, isFront: false)
+        return ZStack(alignment: .topLeading) {
+            back.fill(BandTone.paleBack.back(bend: x, radius: r, width: w))
+            back.fill(BandTone.pastBack.back(bend: x, radius: r, width: w)).mask(alignment: .topLeading) { filled(long) }
+            ForEach(1..<max(pieces.count, 1), id: \.self) { k in
+                Rectangle().fill(Palette.paper).frame(width: 3, height: m.backHeight + 2)
+                    .offset(x: CGFloat(k) * long - 1.5, y: -1)
+            }
+            BandShape(metrics: m, isFront: true).fill(BandTone.pale.front(bend: x, radius: r, width: w))
+            ForEach(pieces.indices, id: \.self) { k in label(k, m, long) }
+            Text(T("check.possible")).font(Typo.fixed(15, .semibold, max: 20)).foregroundStyle(Palette.muted)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(width: max(x - m.neck - 14, 0), height: m.frontHeight, alignment: .leading)
+                .offset(x: m.neck + 14, y: m.frontTop)
+        }
+    }
+
+    private func isFilled(_ k: Int) -> Bool { pieces[k].isDone && (k < current || isReady) }
+
+    private func filled(_ long: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            ForEach(pieces.indices, id: \.self) { k in
+                Rectangle().frame(width: isFilled(k) ? long : 0).frame(width: long, alignment: .leading)
+            }
+        }
+    }
+
+    private func label(_ k: Int, _ m: BandMetrics, _ long: CGFloat) -> some View {
+        let lead: CGFloat = k == 0 ? m.tip : 11
+        return Text(pieces[k].text).font(Typo.fixed(15, .semibold, max: 20)).foregroundStyle(Color.white)
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .frame(width: max(long - lead - 8, 0), height: m.backHeight, alignment: .leading)
+            .offset(x: CGFloat(k) * long + lead)
+            .opacity(isFilled(k) ? 1 : 0)
+    }
 }
 
 /// Großer Betrag oder „13 Tage“, eine Zeile.
@@ -493,7 +603,7 @@ struct ClaimBand: View {
     }
 }
 
-// MARK: - Gerade, für Akten und Brief
+// MARK: - Akten und Brief
 
 /// Was der Pfeil einer Akte zeigt.
 enum FileBand: Equatable {
@@ -540,48 +650,30 @@ struct DayArrowShape: Shape {
     }
 }
 
-/// Der Pfeil einer Akte, gleicher Maßstab in jeder Zeile (`BandRule`). Er läuft rechts aus dem Bild; den Rand gleicht die Seite aus.
+/// Der Stand einer Akte. Solange etwas läuft oder aussteht, dasselbe Band wie auf „Fristen“ in niedrig: 13 Tage füllen überall
+/// denselben Teil. Erledigtes ist ein schmaler gerader Pfeil, der rechts aus dem Bild läuft; den rechten Rand gleicht die Seite aus.
 struct DayArrow: View {
     let look: FileBand
-    private var band: CGFloat { look == .paid || look == .ended ? 14 : 30 }
 
     var body: some View {
-        let shape = DayArrowShape(band: band), tip = DayArrowShape.tip(band)
-        let open = Self.open(look)
-        GeometryReader { geo in
-            let bright = BandRule.openLength(open, total: geo.size.width, tip: tip)
-            ZStack(alignment: .topLeading) {
-                shape.fill(tone.straight)
-                if open > 0 {
-                    shape.fill(BandTone.open.color).mask(alignment: .leading) { Rectangle().frame(width: bright) }
-                    if case .days(let n) = look { seams(n, width: geo.size.width, tip: tip) }
-                }
-            }
-        }
-        .frame(height: band + 2 * DayArrowShape.over(band))
-        .accessibilityHidden(true)
-    }
-
-    static func open(_ look: FileBand) -> Int {
         switch look {
-        case .days(let n): return n
-        case .ahead: return BandRule.days
-        case .waiting: return 1
-        case .paid, .ended: return 0
+        case .days(let n): bent(.days(n))
+        case .ahead: bent(.ahead)
+        case .waiting: bent(.days(1))
+        case .paid: straight(.paid)
+        case .ended: straight(.gone)
         }
     }
 
-    private var tone: BandTone { look == .paid ? .paid : look == .ended ? .gone : .past }
+    private func bent(_ look: BandView.Look) -> some View {
+        BandView(metrics: .low, look: look, showsToday: false).padding(.leading, -BandMetrics.edge)
+    }
 
-    private func seams(_ n: Int, width: CGFloat, tip: CGFloat) -> some View {
-        Path { path in
-            for k in 1...max(n, 1) where n < BandRule.days || k < n {
-                let x = BandRule.openLength(k, total: width, tip: tip)
-                path.addRect(CGRect(x: x - 0.75, y: 0, width: k == n ? 2 : 1.5, height: 100))
-            }
-        }
-        .fill(Palette.paper)
-        .clipped()
+    private func straight(_ tone: BandTone) -> some View {
+        let band: CGFloat = 14
+        return DayArrowShape(band: band).fill(tone.straight)
+            .frame(height: band + 2 * DayArrowShape.over(band))
+            .accessibilityHidden(true)
     }
 }
 

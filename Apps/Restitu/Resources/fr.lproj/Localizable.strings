@@ -176,7 +176,7 @@
 "letter.copy" = "Copier";
 "letter.copied" = "Copié";
 "files.recovered" = "Récupéré en %@";
-"files.empty" = "Aucun dossier pour l’instant. Créez le premier sous « Vérifier ».";
+"files.empty" = "Vous verrez ici l’argent encore attendu et celui déjà reçu.";
 "files.line.paid" = "versé %@";
 "files.line.deadline" = "délai %@";
 "remind.first" = "Le délai est dépassé. Il est temps d’envoyer une relance.";

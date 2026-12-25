@@ -176,7 +176,7 @@
 "letter.copy" = "Kopieren";
 "letter.copied" = "Kopiert";
 "files.recovered" = "%@ zurückgeholt";
-"files.empty" = "Noch keine Akte. Unter „Prüfen“ legen Sie die erste an.";
+"files.empty" = "Hier steht später, welches Geld noch aussteht und was schon da ist.";
 "files.line.paid" = "ausgezahlt %@";
 "files.line.deadline" = "Frist bis %@";
 "remind.first" = "Die Frist ist um. Zeit für eine Erinnerung.";

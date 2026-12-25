@@ -389,9 +389,7 @@ struct PaidSheet: View {
             .scrollDismissesKeyboard(.interactively)
             .background(Palette.paper)
             .statusBarShield(Palette.paper)
-            .navigationTitle(file.listTitle)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { CloseButton { dismiss() } } }
+            .fixedHeader { SheetHeader(title: file.listTitle, font: Typo.lead(.semibold), lines: 2) { dismiss() } }
             .fixedFooter {
                 if amount <= 0 {
                     Text(T("paid.amount.missing")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
@@ -464,9 +462,7 @@ struct OtherAnswerSheet: View {
             }
             .background(Palette.paper)
             .statusBarShield(Palette.paper)
-            .navigationTitle(T("other.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { CloseButton { dismiss() } } }
+            .fixedHeader { SheetHeader(title: T("other.title"), font: Typo.lead(.semibold), lines: 2) { dismiss() } }
         }
         .sheet(isPresented: $paying, onDismiss: { if file.stage == .paid { dismiss() } }) { PaidSheet(file: file) }
     }

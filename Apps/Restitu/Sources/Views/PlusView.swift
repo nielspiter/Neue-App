@@ -105,7 +105,7 @@ struct RestituPlusView: View {
     private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                SheetHeader(title: T("paywall.sub"), font: Typo.text(28, .semibold, .title), closeID: "plusClose", onClose: onClose)
+                SheetHeader(title: T("paywall.sub"), font: Typo.text(28, .semibold, .title), lines: big ? nil : 2, closeID: "plusClose", onClose: onClose)
                 if big {
                     offer.padding(.top, 14)
                     comparison.padding(.top, 28)

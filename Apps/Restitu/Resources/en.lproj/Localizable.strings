@@ -176,7 +176,7 @@
 "letter.copy" = "Copy";
 "letter.copied" = "Copied";
 "files.recovered" = "Recovered in %@";
-"files.empty" = "No files yet. Create the first one under “Check”.";
+"files.empty" = "This is where you will see which money is still owed and what has arrived.";
 "files.line.paid" = "paid out %@";
 "files.line.deadline" = "deadline %@";
 "remind.first" = "The deadline has passed. Time for a reminder.";

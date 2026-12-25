@@ -176,7 +176,7 @@
 "letter.copy" = "Kopiëren";
 "letter.copied" = "Gekopieerd";
 "files.recovered" = "Teruggekregen in %@";
-"files.empty" = "Nog geen dossiers. Maak het eerste aan onder ‘Controleren’.";
+"files.empty" = "Hier ziet u straks welk geld nog openstaat en wat al binnen is.";
 "files.line.paid" = "uitbetaald %@";
 "files.line.deadline" = "termijn %@";
 "remind.first" = "De termijn is verstreken. Tijd voor een herinnering.";
