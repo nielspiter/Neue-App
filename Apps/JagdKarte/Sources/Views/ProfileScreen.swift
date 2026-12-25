@@ -4,22 +4,20 @@ import StoreKit
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Profil „Ich“: die eigenen Reviere als Ausschnitt mit drei Zahlen, darunter fünf Einstellungen.
+/// Profil „Ich“: das eigene Revier als Ausschnitt; an jedem Sitz steht, wie oft man dieses Jagdjahr dort saß. Darunter drei Zahlen und drei Einstellungen.
 /// Eigene Seite statt `CoreSettingsView`, damit die Reviere vorne stehen.
 struct ProfileScreen: View {
     /// Unterseiten.
-    enum Page: String, Hashable { case look, language, data, about, help }
+    enum Page: String, Hashable { case look, data, about, help }
 
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
     @Environment(MapFocus.self) private var focus
-    @Environment(WindStore.self) private var wind
+    @Environment(SittingLog.self) private var sittings
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Revier.created) private var reviere: [Revier]
     @Query private var facilities: [Facility]
     @Query private var harvests: [Harvest]
-    @AppStorage(DuskMode.storageKey) private var dusk = DuskMode.auto.rawValue
-    @AppStorage(LanguageChoice.storageKey) private var language = ""
     @AppStorage("map.revier") private var revierRaw = ""
     @State private var path: [Page] = []
     @State private var manage = false
@@ -34,15 +32,13 @@ struct ProfileScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     PageHead(title: T("tab.me")) { EmptyView() }.padding(.horizontal, 20)
-                    grounds.padding(.top, 14)
+                    grounds.padding(.top, 4)
                     VStack(alignment: .leading, spacing: 0) {
                         premiumRow
                         JKLine()
-                        row(.look, T("look.title"), (DuskMode(rawValue: dusk) ?? .auto).title)
-                        row(.language, T("me.language"), language.isEmpty ? T("me.language.system") : LanguageChoice.ownName(language))
-                        row(.data, T("me.data"), nil)
-                        row(.about, T("about.title"), nil)
-                        row(.help, T("me.help"), nil)
+                        row(.look, T("me.lookLanguage"))
+                        row(.data, T("me.data"))
+                        row(.help, T("me.help"))
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 16)
@@ -55,7 +51,6 @@ struct ProfileScreen: View {
             .navigationDestination(for: Page.self) { page in
                 switch page {
                 case .look: LookView()
-                case .language: LanguageView()
                 case .data: DataView()
                 case .about: AboutView()
                 case .help: HelpView()
@@ -65,6 +60,7 @@ struct ProfileScreen: View {
                 if ScreenshotSupport.open == "about", path.isEmpty { path = [.about] }
                 if ScreenshotSupport.open == "data", path.isEmpty { path = [.data] }
             }
+            .onChange(of: facilities.count, initial: true) { _, _ in showSampleSittings() }
         }
         .tint(AppRecipe.ink)
         .manageSubscriptionsSheet(isPresented: $manage)
@@ -116,31 +112,77 @@ struct ProfileScreen: View {
         let seats = facilities.filter { $0.revierID == r.id && $0.kind.isSeat }
         let year = HuntingYear.range(startYear: HuntingYear.startYear(of: ScreenshotSupport.now))
         let pieces = harvests.filter { $0.revierID == r.id && year.contains($0.date) }.count
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16)) : AnyLayout(HStackLayout(alignment: .top, spacing: 20))
-        return layout {
-            VStack(alignment: .leading, spacing: 4) {
-                RevierCutout(boundary: r.boundary, seats: seats.map { SeatMark($0) }, wind: wind.direction, strength: wind.strength)
-                    .frame(width: 226, height: 232)
-                MapCredit()
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                Menu {
-                    Button { newName = r.name; renaming = r } label: { Label(T("me.rename"), systemImage: "pencil") }
-                    Button(role: .destructive) { deleting = r } label: { Label(T("me.revier.delete"), systemImage: "trash") }
-                } label: {
-                    HStack(spacing: 6) {
-                        Text(r.name).jk(18, .semibold).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.leading)
-                        Image(systemName: "chevron.down").jk(12, .semibold).foregroundStyle(AppRecipe.muted)
-                    }
-                    .foregroundStyle(AppRecipe.ink)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+        // Beendete Ansitze dieses Jagdjahres, auch an Sitzen, die es nicht mehr gibt.
+        let ids = Set(seats.map(\.id))
+        let sat = sittings.finished.filter { year.contains($0.start) && ($0.revierID == r.id || ids.contains($0.seatID)) }
+        let tallies: [Int] = seats.map { seat in sat.filter { $0.seatID == seat.id }.count }
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        return VStack(alignment: .leading, spacing: 0) {
+            nameMenu(r)
+            Button { focus.logPart = .sittings; open(r, "log") } label: {
+                VStack(spacing: 8) {
+                    RevierCutout(boundary: r.boundary, seats: seats.map { SeatMark($0) }, tallies: tallies)
+                        .frame(width: 280, height: 276)
+                    Text(Self.sittingLine(sat.count)).jk(17, .semibold).foregroundStyle(AppRecipe.ink)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spoken(seats, sat))
+            .accessibilityAddTraits(.isButton)
+            MapCredit().padding(.top, 4)
+            layout {
                 figure(r.hectares.whole, T("me.unit.hectares")) { open(r, "map") }
                 figure("\(seats.count)", T(seats.count == 1 ? "me.unit.seat" : "me.unit.seats")) { open(r, "sit") }
-                figure("\(pieces)", T("me.unit.harvest")) { open(r, "log") }
+                figure("\(pieces)", T("me.unit.harvest")) { focus.logPart = .harvests; open(r, "log") }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 10)
+        }
+    }
+
+    private func nameMenu(_ r: Revier) -> some View {
+        Menu {
+            Button { newName = r.name; renaming = r } label: { Label(T("me.rename"), systemImage: "pencil") }
+            Button(role: .destructive) { deleting = r } label: { Label(T("me.revier.delete"), systemImage: "trash") }
+        } label: {
+            HStack(spacing: 6) {
+                Text(r.name).jk(20, .semibold).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.leading)
+                Image(systemName: "chevron.down").jk(12, .semibold).foregroundStyle(AppRecipe.muted)
+            }
+            .foregroundStyle(AppRecipe.ink)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+    }
+
+    /// „10 Ansitze im Jagdjahr“
+    static func sittingLine(_ count: Int) -> String {
+        count == 0 ? T("me.sittings.none") : count == 1 ? T("me.sittings.one") : T("me.sittings.many", count)
+    }
+
+    /// Vorgelesen: die Summe, dann jeder Sitz mit seiner Zahl.
+    private func spoken(_ seats: [Facility], _ sat: [Sitting]) -> String {
+        let each = seats.map { seat in "\(seat.name) \(sat.filter { $0.seatID == seat.id }.count)" }
+        return ([Self.sittingLine(sat.count)] + each).joined(separator: ", ")
+    }
+
+    /// Nur für das Foto dieser Seite: beendete Ansitze an den Beispiel-Sitzen. Gespeichert wird dabei nichts.
+    private func showSampleSittings() {
+        guard ScreenshotSupport.isShot, ScreenshotSupport.startTab == "me", sittings.finished.isEmpty else { return }
+        let plan: [(String, Int)] = [("demo.oak", 5), ("demo.thicket", 3), ("demo.stream", 2)]
+        var days = 30
+        for (key, count) in plan {
+            guard let seat = facilities.first(where: { $0.name == T(key) }) else { continue }
+            for _ in 0..<count {
+                let start = ScreenshotSupport.now.addingTimeInterval(-Double(days) * 86_400)
+                days -= 2
+                sittings.begin(seatID: seat.id, name: seat.name, revierID: seat.revierID, at: start)
+                sittings.finish(at: start.addingTimeInterval(110 * 60))
+            }
         }
     }
 
@@ -152,7 +194,7 @@ struct ProfileScreen: View {
     private func figure(_ value: String, _ unit: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(value).jk(40, .light).foregroundStyle(AppRecipe.ink).lineLimit(1).minimumScaleFactor(0.6)
+                Text(value).jk(30, .light).foregroundStyle(AppRecipe.ink).lineLimit(1).minimumScaleFactor(0.6)
                 Text(unit).jk(13).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -188,8 +230,8 @@ struct ProfileScreen: View {
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder private func row(_ page: Page, _ title: String, _ value: String?) -> some View {
-        NavigationLink(value: page) { JKRow(title: title, value: value) }.buttonStyle(.plain)
+    @ViewBuilder private func row(_ page: Page, _ title: String) -> some View {
+        NavigationLink(value: page) { JKRow(title: title) }.buttonStyle(.plain)
         if page != .help { JKLine() }
     }
 }
@@ -215,33 +257,21 @@ private struct ChoiceRow: View {
     }
 }
 
-/// Unterseite „Aussehen“.
+/// Unterseite „Aussehen und Sprache“.
 private struct LookView: View {
     @AppStorage(DuskMode.storageKey) private var dusk = DuskMode.auto.rawValue
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(DuskMode.allCases) { mode in
-                    ChoiceRow(title: mode.title, isOn: dusk == mode.rawValue) { dusk = mode.rawValue }
-                    JKLine()
-                }
-                Text(T("look.footer")).jk(13).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 14)
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, TabStrip.reserve)
-        }
-        .jkSubpage(T("look.title"))
-    }
-}
-
-/// Unterseite „Sprache“.
-private struct LanguageView: View {
     @AppStorage(LanguageChoice.storageKey) private var code = ""
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                heading("look.title")
+                ForEach(DuskMode.allCases) { mode in
+                    ChoiceRow(title: mode.title, isOn: dusk == mode.rawValue) { dusk = mode.rawValue }
+                    JKLine()
+                }
+                Text(T("look.footer")).jk(13).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 14)
+                heading("me.language").padding(.top, 26)
                 ChoiceRow(title: T("me.language.system"), isOn: code.isEmpty) { code = "" }
                 ForEach(LanguageChoice.codes, id: \.self) { c in
                     JKLine()
@@ -251,7 +281,11 @@ private struct LanguageView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, TabStrip.reserve)
         }
-        .jkSubpage(T("me.language"))
+        .jkSubpage(T("me.lookLanguage"))
+    }
+
+    private func heading(_ key: String) -> some View {
+        Text(T(key)).jk(20, .semibold).foregroundStyle(AppRecipe.ink).padding(.top, 10).padding(.bottom, 4).accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -265,6 +299,8 @@ private struct HelpView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                NavigationLink(value: ProfileScreen.Page.about) { JKRow(title: T("about.title")) }.buttonStyle(.plain)
+                JKLine()
                 if let support = core.config.legal.support { link(T("me.support"), support) }
                 link(T("me.privacy"), core.config.legal.privacy)
                 Button { Task { await restore() } } label: { JKRow(title: T("me.restore")) }.buttonStyle(.plain).disabled(isRestoring)

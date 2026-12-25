@@ -20,20 +20,23 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
 | Leitbild | Jagdgefährte (DACH), Abgleich onX Hunt, Gegner Waidly (`LEITBILD.md`); Entwürfe `entwuerfe/`, Seite https://claude.ai/artifact/EC5T4SgGJZWNZYGr4n7igT |
 
 ## Eigener Nutzen (Apple 4.3)
-- **„Beste Wahl heute“:** Karte mit der Geruchsfahne an jedem Sitz, darunter genau eine Empfehlung und das maßstäbliche Band des
-  Büchsenlichts. Der empfohlene Sitz trägt den schwarzen Ring, unter den übrigen steht eine Zeile in derselben
-  Richtung wie das Zeichen: beim Haken „Passt bis 16 Uhr“, sonst „Passt ab 16 Uhr“ oder „Braucht N/NO“ (`SeatText.mapLine`, getestet).
+- **„Beste Wahl heute“:** Karte mit der Geruchsfahne am empfohlenen Sitz und einem kurzen Pfeil (Zug des Geruchs) an den übrigen, darunter genau eine Empfehlung und das maßstäbliche Band des
+  Büchsenlichts. Der empfohlene Sitz trägt den schwarzen Ring, die übrigen ihr Zeichen und den Namen; erst aus der Nähe (etwa 1 km) steht eine Zeile in derselben
+  Richtung wie das Zeichen darunter und die anderen Einrichtungen tragen ihren Namen: beim Haken „Passt bis 16 Uhr“, sonst „Passt ab 16 Uhr“ oder „Braucht N/NO“ (`SeatText.mapLine`, getestet).
   Unter dem Lichtband steht der Wind nur dort, wo er dreht.
-  „Am längsten“ nur, wenn es genau einen solchen Sitz gibt. Außerhalb des Reviers liegt ein heller Schleier.
+  „Am längsten“ nur, wenn es genau einen solchen Sitz gibt. Kartengrund: Apple Standard in vollen Farben mit Gelände, darüber der eigene Moos- bzw. Waldton (`MapTone`);
+  außerhalb des Reviers ein Schleier, auf Luftbildern ein dunkler. Hybrid und Satellit bleiben wählbar.
   Regel (`SeatOutlook.swift`, getestet): Der Sitz muss jetzt passen („knapp“ zählt nicht), dann gewinnt der, der am längsten passt, dann der nähere
   (nur bis 20 km), dann der Name. Aussagen über später nur mit lückenloser Apple-Vorhersage bis zum Lichtende; bei Handwind, ohne Netz oder mit
   Lücke heißt es „Beste Wahl jetzt“ ohne „bis“. Passt keiner, nennt die App den nächsten passenden Sitz mit Uhrzeit oder sagt, dass keiner passt.
 - **Ansitz als Zeitplan:** Die Karte sagt, wo es jetzt passt, der Reiter Ansitz, wann: je Sitz ein Balken über derselben Tagesachse von jetzt bis zum
-  letzten Licht, direkt unter dem besten Sitz „Ansitz beginnen“ (hoch grün passt, halbhoch orange knapp, graue Linie passt nicht, Strich = Wind dreht). Ohne lückenlose Vorhersage nur das Urteil für jetzt.
+  letzten Licht, direkt unter dem besten Sitz „Ansitz beginnen“ (das Wort steht im Balken, „passt nicht“ ist nur eine graue Linie; ist ein Stück zu kurz, steht die Änderung darunter; Strich = Wind dreht). Ohne lückenlose Vorhersage nur das Urteil für jetzt.
 - **Büchsenlicht, Nachtzeit (§ 19 BJagdG), Mondphase, Mondauf- und -untergang auf dem Gerät gerechnet**, ohne Netz.
 - **Sitz-Karte:** Windrose mit Zeiger für jetzt und nach dem Drehen, Entfernungsringe 100/200/300 m (Menü, Vorgabe aus), jüngster Eintrag von hier; Hauptknopf „Ansitz beginnen“.
   Läuft hier ein Ansitz: keine Rose, sondern die Fahne jetzt und gepunktet die nach dem Drehen; darunter die Dauer groß mit Lichtstreifen,
   Abschuss und Sichtung als Haupttasten, Beenden leise.
+  Passt er erst später, steht „Passt ab 16 Uhr“ groß und „Jetzt knapp“ darunter.
+- **Ich:** das Revier als Ausschnitt, an jedem Sitz die Zahl der Ansitze in diesem Jagdjahr.
 - **Eintragen (Plus):** Kartenstück mit der Stelle, an die der Eintrag kommt (Sitz, Revier), darunter Abschuss und Sichtung groß, Einrichtung und Revier
   als ruhige Zeilen. Orte heißen wie Sitz oder Revier, Koordinaten stehen nur außerhalb.
 - **Größte Schrift:** Auch Kirrung, Suhle und Co. tragen auf der Karte ihr Zeichen und, wo Platz ist, ihren Namen.

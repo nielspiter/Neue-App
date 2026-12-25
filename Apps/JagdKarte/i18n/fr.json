@@ -458,5 +458,11 @@
  "log.sittings.open": "Vers la carte",
  "plist.NSLocationWhenInUseUsageDescription": "VentoMap affiche ta position sur la carte et la reprend pour les nouvelles entrées. Elle est enregistrée uniquement sur ton iPhone.",
  "plist.NSPhotoLibraryUsageDescription": "Pour les photos d’un prélèvement (uniquement sur ton iPhone).",
- "plist.NSCameraUsageDescription": "L’appareil photo sert uniquement aux photos prises dans l’app."
+ "plist.NSCameraUsageDescription": "L’appareil photo sert uniquement aux photos prises dans l’app.",
+ "seat.now.tight": "Limite maintenant",
+ "seat.now.bad": "Mauvais maintenant",
+ "me.lookLanguage": "Apparence et langue",
+ "me.sittings.none": "Pas encore d’affût cette saison",
+ "me.sittings.one": "1 affût cette saison",
+ "me.sittings.many": "%d affûts cette saison"
 }

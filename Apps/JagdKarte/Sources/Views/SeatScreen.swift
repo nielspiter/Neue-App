@@ -219,6 +219,7 @@ struct SeatScreen: View {
                     }
                 }
                 if !isRunningHere {
+                    letterGround(frame.ring)
                     WindRing(good: seat.goodWinds, wind: slot?.direction, radius: frame.ring, labelSize: big ? 20 : 15, later: turn?.direction, notes: notes)
                         .modifier(Halo())
                 }
@@ -236,6 +237,18 @@ struct SeatScreen: View {
         }
         .fixedSize()
         .allowsHitTesting(false)
+    }
+
+    /// Weicher Grund unter den Buchstaben außen am Kranz: Dort stünden sonst Apples Ortsnamen dicht an „W“ oder „NO“.
+    private func letterGround(_ ring: CGFloat) -> some View {
+        let edge = ring + (big ? 58 : 46), calm = AppRecipe.page.opacity(0.78), clear = AppRecipe.page.opacity(0)
+        let stops: [Gradient.Stop] = [
+            .init(color: clear, location: (ring - 2) / edge), .init(color: calm, location: (ring + 6) / edge),
+            .init(color: calm, location: (ring + 30) / edge), .init(color: clear, location: 1)
+        ]
+        return Circle()
+            .fill(RadialGradient(stops: stops, center: .center, startRadius: 0, endRadius: edge))
+            .frame(width: 2 * edge, height: 2 * edge)
     }
 
     /// Wo „guter Wind“ in der Rose steht; `nil` = kein Platz, dann erklärt eine Zeile im Blatt den grünen Bogen.
@@ -290,7 +303,13 @@ struct SeatScreen: View {
     }
 
     @ViewBuilder private var restingPart: some View {
-        if isSeat {
+        if isSeat, let later = SeatText.later(outlook) {
+            // Die Antwort zuerst: ab wann. Dass es jetzt noch nicht so weit ist, steht gleich darunter mit Zeichen und Farbe.
+            Text(later).jk(30, .semibold).foregroundStyle(AppRecipe.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            FitLabel(fit: outlook.fit, text: SeatText.atPresent(outlook.fit, slot: slot), size: 17).padding(.top, 4)
+        } else if isSeat {
             FitLabel(fit: outlook.fit, text: outlook.fit == .unknown ? seat.kind.title : SeatText.headline(outlook), size: 24)
                 .accessibilityAddTraits(.isHeader)
         } else {
@@ -300,7 +319,7 @@ struct SeatScreen: View {
         if big, isSeat { beginPart.padding(.top, 14) }
         Group {
             if let lightLine { lightLine.jk(17).padding(.top, big ? 14 : 5) }
-            if let line { Text(line).jk(17).foregroundStyle(AppRecipe.ink).padding(.top, 2) }
+            if let restingLine { Text(restingLine).jk(17).foregroundStyle(AppRecipe.ink).padding(.top, 2) }
             if isSeat, !seat.goodWinds.isEmpty, big || goodWindBearing(SeatFrame.maxRing) == nil { legend.padding(.top, 10) }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -364,6 +383,12 @@ struct SeatScreen: View {
     private var line: String? {
         guard isSeat else { return seat.lastCheck.map { T("seat.checkedOn", $0.shortDay) } }
         return SeatText.advice(outlook, good: seat.goodWinds, wind: slot?.direction, turn: turn)
+    }
+
+    /// Steht „Passt ab“ schon groß darüber, sagt die Zeile nur noch, welcher Wind fehlt.
+    private var restingLine: String? {
+        guard isSeat, SeatText.later(outlook) != nil else { return line }
+        return SeatText.advice(outlook, good: seat.goodWinds, wind: slot?.direction, turn: turn, tellsWhen: false)
     }
 
     /// Der jüngste Eintrag von hier.

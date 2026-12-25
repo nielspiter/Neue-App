@@ -398,6 +398,12 @@
 "me.help" = "Ajuda e privacidade";
 "me.premium.active" = "Premium, ativo";
 "me.free" = "Grátis: 1 zona de caça, %1$d de %2$d instalações";
+"seat.now.tight" = "Agora à justa";
+"seat.now.bad" = "Agora não serve";
+"me.lookLanguage" = "Aspeto e idioma";
+"me.sittings.none" = "Ainda sem esperas nesta época";
+"me.sittings.one" = "1 espera nesta época";
+"me.sittings.many" = "%d esperas nesta época";
 "me.unit.hectares" = "hectares";
 "me.unit.seat" = "posto";
 "me.unit.seats" = "postos";

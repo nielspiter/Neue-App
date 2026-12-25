@@ -398,6 +398,12 @@
 "me.help" = "Hilfe und Datenschutz";
 "me.premium.active" = "Premium, aktiv";
 "me.free" = "Gratis: 1 Revier, %1$d von %2$d Einrichtungen";
+"seat.now.tight" = "Jetzt knapp";
+"seat.now.bad" = "Passt jetzt nicht";
+"me.lookLanguage" = "Aussehen und Sprache";
+"me.sittings.none" = "Noch kein Ansitz im Jagdjahr";
+"me.sittings.one" = "1 Ansitz im Jagdjahr";
+"me.sittings.many" = "%d Ansitze im Jagdjahr";
 "me.unit.hectares" = "Hektar";
 "me.unit.seat" = "Sitz";
 "me.unit.seats" = "Sitze";

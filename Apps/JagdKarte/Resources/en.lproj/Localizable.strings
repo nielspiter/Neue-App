@@ -398,6 +398,12 @@
 "me.help" = "Help and privacy";
 "me.premium.active" = "Premium, active";
 "me.free" = "Free: 1 ground, %1$d of %2$d facilities";
+"seat.now.tight" = "Borderline now";
+"seat.now.bad" = "No fit now";
+"me.lookLanguage" = "Appearance and language";
+"me.sittings.none" = "No sittings yet this season";
+"me.sittings.one" = "1 sitting this season";
+"me.sittings.many" = "%d sittings this season";
 "me.unit.hectares" = "hectares";
 "me.unit.seat" = "stand";
 "me.unit.seats" = "stands";

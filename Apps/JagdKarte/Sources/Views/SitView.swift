@@ -469,7 +469,7 @@ private struct PlanAxis: View {
                 let scale = PlanScale(start: first.date, end: end, width: g.size.width)
                 let marks = self.marks
                 let wanted = marks.map { (id: $0.id, x: scale.x($0.id), width: Self.width($0, size, small)) }
-                let places = LightScale.labels(wanted, in: g.size.width, gap: 12, slack: 20)
+                let places = LightScale.labels(wanted, in: g.size.width, gap: 18, slack: 20)
                 ForEach(marks) { mark in
                     if let x = places[mark.id] {
                         VStack(spacing: 1) {
@@ -504,14 +504,16 @@ private struct PlanAxis: View {
     }
 }
 
-/// Ein Sitz im Plan: Name, ein Satz zu jetzt und darunter der Tag als Balken. Hoch und grün heißt passt, halb so hoch und orange knapp, eine graue
-/// Linie passt nicht. Der feine Strich ist die Stunde, in der der Wind dreht.
+/// Ein Sitz im Plan: Name, ein Satz zu jetzt und darunter der Tag als Balken. Jedes Stück trägt sein Wort („passt“, „knapp“), „passt nicht“ ist nur
+/// eine graue Linie. Ist ein Stück zu kurz für sein Wort, steht darunter, was sich wann ändert. Der feine Strich ist die Stunde, in der der Wind dreht.
 private struct SeatPlanRow: View {
     let name: String
     let good: [WindDir]
     let timeline: WindTimeline
     let action: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Gemessene Breite des Balkens: Davon hängt ab, ob jedes Stück sein Wort trägt.
+    @State private var barWidth: CGFloat = 0
 
     var body: some View {
         let big = typeSize.isAccessibilitySize, outlook = timeline.outlook(good: good)
@@ -564,23 +566,61 @@ private struct SeatPlanRow: View {
     }
 
     @ViewBuilder private var bar: some View {
-        let spans = timeline.spans(good: good)
+        let spans = timeline.spans(good: good), big = typeSize.isAccessibilitySize
         if let start = spans.first?.from, let end = spans.last?.to {
-            Canvas { ctx, size in
-                let scale = PlanScale(start: start, end: end, width: size.width), mid = size.height / 2
-                for span in spans {
-                    let height: CGFloat = span.fit == .good ? 14 : span.fit == .borderline ? 7 : 2
-                    // Zwischen zwei Stücken eine schmale Lücke, damit die Grenze auch ohne Farbe zu sehen ist.
-                    let from = scale.x(span.from) + (span == spans.first ? 0 : 1.5)
-                    let box = CGRect(x: from, y: mid - height / 2, width: max(scale.x(span.to) - from, 2), height: height)
-                    ctx.fill(Path(roundedRect: box, cornerRadius: min(height / 2, 4)), with: .color(span.fit == .bad ? AppRecipe.other : AppRecipe.flagColor(span.fit)))
+            let size: CGFloat = big ? 20 : 13
+            let hasWords = Self.hasWords(spans, PlanScale(start: start, end: end, width: barWidth), size)
+            VStack(alignment: .leading, spacing: 3) {
+                Canvas { ctx, area in
+                    let scale = PlanScale(start: start, end: end, width: area.width)
+                    for span in spans { draw(ctx, span, scale, area, size, isFirst: span == spans.first, hasWord: hasWords || span == spans.first) }
+                    if let turn = timeline.turn {
+                        ctx.fill(Path(CGRect(x: scale.x(turn.date) - 0.75, y: 0, width: 1.5, height: area.height)), with: .color(AppRecipe.ink))
+                    }
                 }
-                if let turn = timeline.turn {
-                    ctx.fill(Path(CGRect(x: scale.x(turn.date) - 0.75, y: 0, width: 1.5, height: size.height)), with: .color(AppRecipe.ink))
+                .frame(height: size + 12)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barWidth = $0 }
+                if barWidth > 0, !hasWords, let change = timeline.outlook(good: good).change {
+                    Text(Self.changeText(change)).jk(big ? 17 : 13).foregroundStyle(AppRecipe.muted)
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
-            .frame(height: 24)
         }
+    }
+
+    /// Ein Stück des Balkens mit seinem Wort am Anfang; bei „passt nicht“ läuft die graue Linie hinter dem Wort weiter.
+    private func draw(_ ctx: GraphicsContext, _ span: FitSpan, _ scale: PlanScale, _ area: CGSize, _ size: CGFloat, isFirst: Bool, hasWord: Bool) {
+        let mid = area.height / 2, isBad = span.fit == .bad
+        // Zwischen zwei Stücken eine schmale Lücke, damit die Grenze auch ohne Farbe zu sehen ist.
+        let from = scale.x(span.from) + (isFirst ? 0 : 1.5), to = scale.x(span.to)
+        let word = Self.wordWidth(span.fit, size), inset: CGFloat = isBad && isFirst ? 0 : Self.inset
+        let shows = hasWord && word + inset + Self.inset <= to - from
+        let height: CGFloat = isBad ? 2 : size + 7
+        let begin = isBad && shows ? from + inset + word + 6 : from
+        let box = CGRect(x: begin, y: mid - height / 2, width: max(to - begin, isBad && shows ? 0 : 2), height: height)
+        let corner = min(height / 2, box.width / 2, 4)
+        ctx.fill(Path(roundedRect: box, cornerRadius: corner), with: .color(isBad ? AppRecipe.other : AppRecipe.flagColor(span.fit)))
+        guard shows else { return }
+        let text = Text(span.fit.title).font(.system(size: size, weight: .semibold)).foregroundColor(isBad ? AppRecipe.muted : AppRecipe.page)
+        ctx.draw(text, at: CGPoint(x: from + inset, y: mid), anchor: .leading)
+    }
+
+    private static let inset: CGFloat = 5
+
+    private static func wordWidth(_ fit: WindFit, _ size: CGFloat) -> CGFloat {
+        (fit.title as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: .semibold)]).width
+    }
+
+    /// Hat jedes Stück Platz für sein Wort?
+    private static func hasWords(_ spans: [FitSpan], _ scale: PlanScale, _ size: CGFloat) -> Bool {
+        spans.allSatisfy { wordWidth($0.fit, size) + 2 * inset + 1.5 <= scale.x($0.to) - scale.x($0.from) }
+    }
+
+    /// „Ab 16 Uhr knapp“
+    private static func changeText(_ change: SeatOutlook.Change) -> String {
+        let key = change.fit == .good ? "seat.fitsFrom" : change.fit == .borderline ? "seat.tightFrom" : "seat.badFrom"
+        return T(key, SeatText.hour(change.date))
     }
 
     /// Vorgelesen: erst jetzt, dann was sich heute noch ändert.

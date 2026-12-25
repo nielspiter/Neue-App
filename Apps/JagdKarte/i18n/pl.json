@@ -458,5 +458,11 @@
  "log.sittings.open": "Do mapy",
  "plist.NSLocationWhenInUseUsageDescription": "VentoMap pokazuje twoją lokalizację na mapie i używa jej w nowych wpisach. Jest zapisywana tylko na twoim iPhonie.",
  "plist.NSPhotoLibraryUsageDescription": "Do zdjęć odstrzału (tylko na twoim iPhonie).",
- "plist.NSCameraUsageDescription": "Aparat służy tylko do zdjęć robionych w aplikacji."
+ "plist.NSCameraUsageDescription": "Aparat służy tylko do zdjęć robionych w aplikacji.",
+ "seat.now.tight": "Teraz na granicy",
+ "seat.now.bad": "Teraz nie pasuje",
+ "me.lookLanguage": "Wygląd i język",
+ "me.sittings.none": "Brak zasiadek w tym sezonie",
+ "me.sittings.one": "1 zasiadka w tym sezonie",
+ "me.sittings.many": "Zasiadki w tym sezonie: %d"
 }

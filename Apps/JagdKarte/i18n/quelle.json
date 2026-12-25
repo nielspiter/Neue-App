@@ -1595,6 +1595,30 @@
   "de": "Gratis: 1 Revier, %1$d von %2$d Einrichtungen",
   "en": "Free: 1 ground, %1$d of %2$d facilities"
  },
+ "seat.now.tight": {
+  "de": "Jetzt knapp",
+  "en": "Borderline now"
+ },
+ "seat.now.bad": {
+  "de": "Passt jetzt nicht",
+  "en": "No fit now"
+ },
+ "me.lookLanguage": {
+  "de": "Aussehen und Sprache",
+  "en": "Appearance and language"
+ },
+ "me.sittings.none": {
+  "de": "Noch kein Ansitz im Jagdjahr",
+  "en": "No sittings yet this season"
+ },
+ "me.sittings.one": {
+  "de": "1 Ansitz im Jagdjahr",
+  "en": "1 sitting this season"
+ },
+ "me.sittings.many": {
+  "de": "%d Ansitze im Jagdjahr",
+  "en": "%d sittings this season"
+ },
  "me.unit.hectares": {
   "de": "Hektar",
   "en": "hectares"

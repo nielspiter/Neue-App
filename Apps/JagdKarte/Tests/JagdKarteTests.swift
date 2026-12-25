@@ -1149,6 +1149,45 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(SeatText.now(onlyNow.outlook(good: [.sw])), SeatText.capital(T("fit.good")), "ohne Vorhersage kein „bis“")
     }
 
+    /// Wird ein Sitz später passend, steht das als Antwort oben und danach nicht noch einmal im Satz.
+    func testLaterComesFirst() throws {
+        let four = at(2026, 12, 20, 16, 0)
+        let slots = [WindSlot(date: at(2026, 12, 20, 14, 5), isNow: true, direction: .sw, strength: 3), WindSlot(date: four, isNow: false, direction: .w, strength: 4)]
+        let timeline = WindTimeline(slots: slots, lightEnd: at(2026, 12, 20, 16, 59))
+        let good: [WindDir] = [.w, .nw], outlook = timeline.outlook(good: good)
+        let later = try XCTUnwrap(SeatText.later(outlook))
+        XCTAssertEqual(later, T("seat.fitsFrom", SeatText.hour(four)))
+        XCTAssertFalse(SeatText.advice(outlook, good: good, wind: .sw, tellsWhen: false).contains(later))
+        XCTAssertTrue(SeatText.advice(outlook, good: good, wind: .sw).contains(later))
+        XCTAssertNil(SeatText.later(timeline.outlook(good: [.sw])), "passt schon jetzt")
+        XCTAssertNil(SeatText.later(timeline.outlook(good: [.n, .ne])), "passt heute nicht mehr")
+        XCTAssertNil(SeatText.later(timeline.outlook(good: [])))
+        XCTAssertEqual(SeatText.atPresent(.borderline, slot: slots[0]), T("seat.now.tight"))
+        XCTAssertEqual(SeatText.atPresent(.bad, slot: slots[0]), T("seat.now.bad"))
+        XCTAssertTrue(SeatText.atPresent(.borderline, slot: slots[1]).hasPrefix(SeatText.hour(four)))
+    }
+
+    /// Von weitem nur die Namen der Sitze; ein Zeichen ohne Namen hält nur seinen eigenen Platz frei.
+    @MainActor
+    func testFewerNamesFromAfar() {
+        let place = Coord(lat: 50.5, lon: 9.2)
+        let seat = Facility(name: "Bachsitz", kind: .highSeat, at: place, goodWinds: [.w], revierID: nil)
+        let bait = Facility(name: "Kirrung", kind: .bait, at: place, goodWinds: [], revierID: nil)
+        let outlook = SeatOutlook(fit: .borderline)
+        func count(_ f: Facility, near: Bool) -> Int {
+            FacilityPin.lines(f, outlook: outlook, wind: .sw, isChosen: false, isNear: near, large: false).count
+        }
+        XCTAssertEqual(count(seat, near: false), 1)
+        XCTAssertEqual(count(seat, near: true), 2)
+        XCTAssertEqual(count(bait, near: false), 0)
+        XCTAssertEqual(count(bait, near: true), 1)
+        let bare = NameLayout.Item(id: UUID(), isSeat: false, point: CGPoint(x: 100, y: 100), radius: 6, size: FacilityPin.size([]))
+        XCTAssertTrue(NameLayout.spots([bare], short: [bare.id: .zero], in: CGRect(x: 0, y: 0, width: 390, height: 800)).isEmpty)
+        let far = DriftArrow.reach(CGVector(dx: 0, dy: -300), from: 14)
+        XCTAssertEqual(far.dx, 0, accuracy: 0.001)
+        XCTAssertEqual(far.dy, -37, accuracy: 0.001)
+    }
+
     /// Die Zeile auf der Karte: beim Haken bis wann, sonst ab wann oder welcher Wind fehlt. Nie „knapp“ unter dem Haken.
     func testMapLineMatchesTheMark() throws {
         let four = at(2026, 12, 20, 16, 0), dusk = at(2026, 12, 20, 16, 59)

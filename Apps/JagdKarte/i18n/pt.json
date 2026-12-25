@@ -458,5 +458,11 @@
  "log.sittings.open": "Ir para o mapa",
  "plist.NSLocationWhenInUseUsageDescription": "A VentoMap mostra a tua localização no mapa e usa-a em novos registos. Só é guardada no teu iPhone.",
  "plist.NSPhotoLibraryUsageDescription": "Para fotos de um abate (só no teu iPhone).",
- "plist.NSCameraUsageDescription": "A câmara serve apenas para fotografias tiradas na app."
+ "plist.NSCameraUsageDescription": "A câmara serve apenas para fotografias tiradas na app.",
+ "seat.now.tight": "Agora à justa",
+ "seat.now.bad": "Agora não serve",
+ "me.lookLanguage": "Aspeto e idioma",
+ "me.sittings.none": "Ainda sem esperas nesta época",
+ "me.sittings.one": "1 espera nesta época",
+ "me.sittings.many": "%d esperas nesta época"
 }

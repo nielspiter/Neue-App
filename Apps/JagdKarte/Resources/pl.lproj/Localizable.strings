@@ -398,6 +398,12 @@
 "me.help" = "Pomoc i prywatność";
 "me.premium.active" = "Premium, aktywne";
 "me.free" = "Za darmo: 1 łowisko, urządzenia: %1$d z %2$d";
+"seat.now.tight" = "Teraz na granicy";
+"seat.now.bad" = "Teraz nie pasuje";
+"me.lookLanguage" = "Wygląd i język";
+"me.sittings.none" = "Brak zasiadek w tym sezonie";
+"me.sittings.one" = "1 zasiadka w tym sezonie";
+"me.sittings.many" = "Zasiadki w tym sezonie: %d";
 "me.unit.hectares" = "ha";
 "me.unit.seat" = "ambona";
 "me.unit.seats" = "ambony";

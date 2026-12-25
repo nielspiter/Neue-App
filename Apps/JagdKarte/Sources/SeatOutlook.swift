@@ -249,8 +249,21 @@ enum SeatText {
         return T("seat.goodWith", andList(good.map(\.title)))
     }
 
+    /// Passt er jetzt nicht, aber später: „Passt ab 16 Uhr“. Das ist die Antwort und steht auf der Sitzseite groß über dem Urteil für jetzt.
+    static func later(_ outlook: SeatOutlook) -> String? {
+        guard outlook.fit == .borderline || outlook.fit == .bad else { return nil }
+        return outlook.nextGood.map { T("seat.fitsFrom", hour($0.date)) }
+    }
+
+    /// Darunter das Urteil für jetzt: „Jetzt knapp“; zu einer gewählten Stunde „14 Uhr: knapp“.
+    static func atPresent(_ fit: WindFit, slot: WindSlot?) -> String {
+        if let slot, !slot.isNow { return hour(slot.date) + ": " + fit.title }
+        return T(fit == .borderline ? "seat.now.tight" : "seat.now.bad")
+    }
+
     /// Der eine Satz im Sitzblatt. `turn`: erste Stunde mit einer anderen Windrichtung; passt sie auch, steht das dabei.
-    static func advice(_ outlook: SeatOutlook, good: [WindDir], wind: WindDir?, turn: WindSlot? = nil) -> String {
+    /// `tellsWhen` = false, wenn „Passt ab“ schon als Überschrift dasteht.
+    static func advice(_ outlook: SeatOutlook, good: [WindDir], wind: WindDir?, turn: WindSlot? = nil, tellsWhen: Bool = true) -> String {
         guard !good.isEmpty else { return T("seat.noWinds") }
         guard let wind, outlook.fit != .unknown else { return T("seat.goodWinds", orList(good.map(\.title))) }
         if outlook.fit == .good {
@@ -260,6 +273,7 @@ enum SeatText {
         }
         // Erst warum, dann ab wann.
         let why = T(outlook.fit == .borderline ? "seat.nearMiss" : "seat.better", orList(good.map(\.title))) + "."
+        guard tellsWhen else { return why }
         return outlook.nextGood.map { why + " " + T("seat.fitsFrom", hour($0.date)) + "." } ?? why
     }
 

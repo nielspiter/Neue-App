@@ -398,6 +398,12 @@
 "me.help" = "Hulp en privacy";
 "me.premium.active" = "Premium, actief";
 "me.free" = "Gratis: 1 jachtveld, %1$d van %2$d voorzieningen";
+"seat.now.tight" = "Nu krap";
+"seat.now.bad" = "Past nu niet";
+"me.lookLanguage" = "Weergave en taal";
+"me.sittings.none" = "Nog geen aanzit dit jachtjaar";
+"me.sittings.one" = "1 aanzit dit jachtjaar";
+"me.sittings.many" = "%d keer aangezeten dit jachtjaar";
 "me.unit.hectares" = "hectare";
 "me.unit.seat" = "zitplaats";
 "me.unit.seats" = "zitplaatsen";

@@ -9,19 +9,21 @@ enum MapKind: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String { T("map.kind.\(rawValue)") }
     /// Dieselbe Kartenart für stehende Bilder.
-    func imageType(dark: Bool) -> MKMapType {
+    var imageType: MKMapType {
         switch self {
-        case .standard: return dark ? .standard : .mutedStandard
+        case .standard: return .standard
         case .hybrid: return .hybrid
         case .imagery: return .satellite
         }
     }
-    func style(dark: Bool) -> MapStyle {
+    /// `relief`: mit Gelände. Beim Zielen flach, damit jeder Punkt genau unter dem Fadenkreuz liegt.
+    func style(relief: Bool) -> MapStyle {
+        let ground: MapStyle.Elevation = relief ? .realistic : .flat
         switch self {
-        // Gedämpft und flach: Fahnen, Sitze und Grenze stehen vorne. Im Dunkeln ungedämpft, sonst sind Wald, Feld und Wege kaum zu unterscheiden.
-        case .standard: return .standard(elevation: .flat, emphasis: dark ? .automatic : .muted, pointsOfInterest: .excludingAll)
-        case .hybrid: return .hybrid(elevation: .flat, pointsOfInterest: .excludingAll)
-        case .imagery: return .imagery(elevation: .flat)
+        // Volle Farben: Wald, Feld und Wasser sind auf einen Blick zu unterscheiden. Den eigenen Ton gibt `MapTone` darüber.
+        case .standard: return .standard(elevation: ground, emphasis: .automatic, pointsOfInterest: .excludingAll)
+        case .hybrid: return .hybrid(elevation: ground, pointsOfInterest: .excludingAll)
+        case .imagery: return .imagery(elevation: ground)
         }
     }
 }
@@ -232,9 +234,10 @@ struct MapScreen: View {
             let names = nameSpots(proxy, chosen: chosen, day: day, plumes: reach)
             Map(position: $position, scope: scope) {
                 UserAnnotation()
-                // Dunkel ist Apples Wald sattes Petrol: Ein ruhiger Ton darüber holt ihn zum Waldgrün zurück, Wege bleiben sichtbar.
-                if scheme == .dark, let shade { MapPolygon(shade).foregroundStyle(MapTone.night) }
-                if let veil { MapPolygon(veil).foregroundStyle(AppRecipe.page.opacity(scheme == .dark ? 0.42 : 0.58)).mapOverlayLevel(level: .aboveLabels) }
+                // Der eigene Ton der Karte: am Tag Moosgrün, nachts Waldgrün statt Apples Petrol. Unter den Namen, damit sie klar bleiben.
+                if let shade { MapPolygon(shade).foregroundStyle(scheme == .dark ? MapTone.night : MapTone.day).mapOverlayLevel(level: .aboveRoads) }
+                // Nachts liegt auch der Schleier unter den Namen: Flüsse und Orte wären sonst nicht zu lesen.
+                if let veil { MapPolygon(veil).foregroundStyle(veilColor).mapOverlayLevel(level: scheme == .dark ? .aboveRoads : .aboveLabels) }
                 ForEach(reviere) { r in
                     if r.boundary.count >= 3 {
                         // Nur die Linie: Jede Fläche mit derselben Kante zeigte auf dem Gerät einen grauen zweiten Rand daneben.
@@ -265,8 +268,7 @@ struct MapScreen: View {
                     ForEach(facilities) { f in
                         Annotation(f.name, coordinate: f.coord.clCoordinate) {
                             Button { focus.seatID = f.id } label: {
-                                FacilityPin(facility: f, wind: slot?.direction, outlook: day.outlook(good: f.goodWinds), isChosen: f.id == chosen, name: names[f.id],
-                                            plume: reach[f.id].map { plumeView(f, $0, isQuiet: chosen != nil && f.id != chosen) })
+                                pin(f, day: day, isChosen: f.id == chosen, name: names[f.id], reach: reach[f.id])
                             }
                             .buttonStyle(.plain)
                             .allowsHitTesting(!drawing && moving == nil)
@@ -275,7 +277,7 @@ struct MapScreen: View {
                     }
                 }
             }
-            .mapStyle(kind.style(dark: scheme == .dark))
+            .mapStyle(kind.style(relief: !isAiming))
             // Der Maßstab erscheint nur beim Zoomen, der Kompass nur beim Drehen; er steht unter den Knöpfen oben rechts.
             .mapControls { MapScaleView() }
             // Karten-Zeichen und „Rechtliche Informationen“ von Apple stehen dadurch frei über der unteren Karte.
@@ -338,16 +340,22 @@ struct MapScreen: View {
         }
     }
 
-    /// Schleier über allem außerhalb der eigenen Reviere: Er hebt sie hervor, ohne die Karte zu verdecken. Nicht auf Luftbildern und nicht beim Zielen.
+    /// Schleier über allem außerhalb der eigenen Reviere: Er hebt sie hervor, ohne die Karte zu verdecken. Nicht beim Zielen.
     private var veil: MKPolygon? {
         let grounds = reviere.map(\.boundary).filter { $0.count >= 3 }
-        guard kind == .standard, !isAiming, let first = grounds.first?.first else { return nil }
+        guard !isAiming, let first = grounds.first?.first else { return nil }
         let holes = grounds.map { points -> MKPolygon in
             let corners = Self.widened(points, by: borderHalf(points))
             return MKPolygon(points: corners, count: corners.count)
         }
         let outer = Self.surroundings(first)
         return MKPolygon(coordinates: outer, count: outer.count, interiorPolygons: holes)
+    }
+
+    /// Auf Luftbildern immer dunkel: Heller Schleier sähe dort wie Nebel aus.
+    private var veilColor: Color {
+        if kind != .standard { return Color.black.opacity(0.45) }
+        return AppRecipe.page.opacity(scheme == .dark ? 0.55 : 0.64)
     }
 
     /// Gut die halbe Breite der Grenzlinie in Kartenpunkten bei der jetzigen Größe. Grob gestuft, damit nicht jeder Zoom einen neuen Schleier baut.
@@ -381,7 +389,7 @@ struct MapScreen: View {
         }
     }
 
-    /// Dieselbe Fläche ohne Aussparung, für den Nachtton der Karte.
+    /// Dieselbe Fläche ohne Aussparung, für den eigenen Ton der Karte.
     private var shade: MKPolygon? {
         guard kind == .standard, !isAiming, let first = reviere.first(where: { $0.boundary.count >= 3 })?.boundary.first else { return nil }
         let outer = Self.surroundings(first)
@@ -398,9 +406,16 @@ struct MapScreen: View {
         return fit == .unknown ? lineColor : AppRecipe.flagColor(fit)
     }
 
-    private func plumeView(_ f: Facility, _ reach: CGVector, isQuiet: Bool) -> ScentPlumeView {
+    /// Nur der Sitz, von dem unten die Rede ist, trägt die ganze Fahne; die anderen einen kurzen Pfeil.
+    private func pin(_ f: Facility, day: WindTimeline, isChosen: Bool, name: NameLayout.Spot?, reach: CGVector?) -> FacilityPin {
+        let plume: ScentPlumeView? = isChosen ? reach.map { plumeView(f, $0) } : nil
+        return FacilityPin(facility: f, wind: slot?.direction, outlook: day.outlook(good: f.goodWinds), isChosen: isChosen, isNear: near, name: name,
+                           plume: plume, drift: isChosen ? nil : reach)
+    }
+
+    private func plumeView(_ f: Facility, _ reach: CGVector) -> ScentPlumeView {
         let color = scentColor(f, slot?.direction)
-        return ScentPlumeView(reach: reach, color: color, threadColor: kind == .standard ? color.opacity(0.85) : .white.opacity(0.9), strength: isQuiet ? 0.62 : 1)
+        return ScentPlumeView(reach: reach, color: color, threadColor: kind == .standard ? color.opacity(0.85) : .white.opacity(0.9))
     }
 
     /// Wie weit und wohin die Fahne jedes Sitzes auf dem Bildschirm reicht. Gemessen wird nur der Abstand zweier Punkte, ein Versatz der Karte hebt sich auf.
@@ -427,10 +442,14 @@ struct MapScreen: View {
             guard let p = proxy.convert(f.coord.clCoordinate, to: .named(Self.space)) else { return nil }
             let isSeat = f.kind.isSeat, isChosen = f.id == chosen
             let outlook = day.outlook(good: f.goodWinds)
-            let lines = FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, large: big)
+            let lines = FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, isNear: near, large: big)
             short[f.id] = FacilityPin.shortSize(lines, large: big)
-            if let r = plumes[f.id] { flags.append(ScentPlumeView.outline(at: p, reach: CGVector(dx: r.dx / grown, dy: r.dy / grown))) }
-            return NameLayout.Item(id: f.id, isSeat: isSeat, point: p, radius: FacilityPin.radius(isSeat: isSeat, isChosen: isChosen, hasFit: outlook.fit != .unknown, large: big),
+            let radius = FacilityPin.radius(isSeat: isSeat, isChosen: isChosen, hasFit: outlook.fit != .unknown, large: big)
+            if let r = plumes[f.id] {
+                let whole = isChosen ? CGVector(dx: r.dx / grown, dy: r.dy / grown) : DriftArrow.reach(r, from: radius)
+                flags.append(ScentPlumeView.outline(at: p, reach: whole))
+            }
+            return NameLayout.Item(id: f.id, isSeat: isSeat, point: p, radius: radius,
                                    size: FacilityPin.size(lines))
         }
         let borders = reviere.map(\.boundary).filter { $0.count >= 3 }.map { points in

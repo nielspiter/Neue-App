@@ -183,9 +183,30 @@ struct RevierFit {
     }
 }
 
-/// Ton über der Apple-Karte im Dunkeln: gedämpftes Waldgrün statt Petrol, auf der laufenden Karte wie auf jedem Kartenbild.
+/// Der eigene Ton der App über der Apple-Karte: am Tag Moosgrün wie auf einer Forstkarte, nachts gedämpftes Waldgrün statt Petrol.
+/// Auf der laufenden Karte wie auf jedem Kartenbild.
 enum MapTone {
+    static let day = Color(red: 0.40, green: 0.46, blue: 0.11).opacity(0.20)
     static let night = Color(red: 0.10, green: 0.125, blue: 0.105).opacity(0.56)
+
+    /// Derselbe Ton auf einem fertigen Kartenbild. Dort sind die Namen schon eingezeichnet, darum darf er sie nicht überdecken:
+    /// am Tag wird malgenommen (Schwarz bleibt schwarz), nachts nur der Farbton getauscht und Helles etwas gehoben.
+    static func paint(_ context: CGContext, _ area: CGRect, dark: Bool) {
+        context.saveGState()
+        if dark {
+            context.setBlendMode(.color)
+            context.setFillColor(UIColor(red: 0.15, green: 0.24, blue: 0.16, alpha: 0.6).cgColor)
+            context.fill(area)
+            context.setBlendMode(.colorDodge)
+            context.setFillColor(UIColor(white: 0.18, alpha: 1).cgColor)
+            context.fill(area)
+        } else {
+            context.setBlendMode(.multiply)
+            context.setFillColor(UIColor(red: 0.88, green: 0.89, blue: 0.82, alpha: 1).cgColor)
+            context.fill(area)
+        }
+        context.restoreGState()
+    }
 }
 
 /// Kartenbilder von Apple für die Ausschnitte des Reviers, einmal geholt und gemerkt.
@@ -224,7 +245,7 @@ final class MapImages {
         options.mapRect = MKMapRect(x: min(p.x, q.x), y: min(p.y, q.y), width: abs(p.x - q.x),
                                     height: abs(p.y - q.y) * Double((size.height + Self.markStrip) / size.height))
         options.size = CGSize(width: size.width, height: size.height + Self.markStrip)
-        options.mapType = kind.imageType(dark: dark)
+        options.mapType = kind.imageType
         options.pointOfInterestFilter = .excludingAll
         options.traitCollection = UITraitCollection(traitsFrom: [
             UITraitCollection(userInterfaceStyle: dark ? .dark : .light), UITraitCollection(displayScale: 3)
@@ -238,10 +259,7 @@ final class MapImages {
         format.opaque = true
         let picture = UIGraphicsImageRenderer(size: size, format: format).image { context in
             shot.image.draw(in: target)
-            guard dark, kind == .standard else { return }
-            UIColor(MapTone.night).setFill()
-            context.cgContext.setBlendMode(.normal)
-            context.cgContext.fill(CGRect(origin: .zero, size: size))
+            if kind == .standard { MapTone.paint(context.cgContext, CGRect(origin: .zero, size: size), dark: dark) }
         }
         if cache.count > 40 { cache.removeAll() }
         cache[key] = picture
@@ -308,6 +326,8 @@ struct RevierCutout: View {
     var strength: Int?
     var spots: [SpotMark] = []
     var markRadius: CGFloat = 10
+    /// Zahl der Ansitze je Sitz, in der Reihenfolge von `seats`: Dann steht sie im Zeichen und der Name darunter, ohne Fahnen. Leer = wie sonst.
+    var tallies: [Int] = []
     /// Fahnen dürfen über den Rand des Bildes stehen.
     private static let over: CGFloat = 30
 
@@ -320,7 +340,7 @@ struct RevierCutout: View {
                     var c = ctx
                     c.translateBy(x: Self.over, y: Self.over)
                     c.stroke(border, with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: 2.2, lineJoin: .round))
-                    drawSeats(c, fit)
+                    if tallies.count == seats.count, !seats.isEmpty { drawTallies(c, fit, g.size) } else { drawSeats(c, fit) }
                     drawSpots(c, fit)
                 }
                 .padding(-Self.over)
@@ -338,6 +358,36 @@ struct RevierCutout: View {
             }
         }
         for s in seats { WindArt.seat(ctx, at: fit.point(s.coord), radius: markRadius, fit: WindFit.rate(wind: wind, good: s.goodWinds)) }
+    }
+
+    /// Schwarz mit Zahl: hier wurde gesessen. Leerer Kreis mit 0: noch nie in diesem Jagdjahr.
+    private func drawTallies(_ ctx: GraphicsContext, _ fit: RevierFit, _ size: CGSize) {
+        let r: CGFloat = 16
+        let points = SpotLayout.spread(seats.map { fit.point($0.coord) }, radii: seats.map { _ in r + 2 }, fixed: nil)
+        let font = UIFont.systemFont(ofSize: 13, weight: .semibold)
+        let items = zip(seats, points).map { seat, p -> NameLayout.Item in
+            let box = (seat.name as NSString).size(withAttributes: [.font: font])
+            return NameLayout.Item(id: UUID(), isSeat: true, point: p, radius: r + 2, size: box)
+        }
+        let border = boundary.map { fit.point($0) }
+        let names = NameLayout.place(items, in: CGRect(origin: .zero, size: size), avoiding: [border])
+        for i in seats.indices {
+            let p = points[i], isUsed = tallies[i] > 0
+            func disc(_ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)) }
+            ctx.fill(disc(r + 2.5), with: .color(AppRecipe.page))
+            if isUsed { ctx.fill(disc(r), with: .color(AppRecipe.ink)) } else { ctx.stroke(disc(r - 1), with: .color(AppRecipe.other), lineWidth: 2) }
+            let number = Text("\(tallies[i])").font(.system(size: tallies[i] > 99 ? 13 : 17, weight: .semibold)).monospacedDigit()
+            ctx.draw(number.foregroundColor(isUsed ? AppRecipe.onInk : AppRecipe.muted), at: p)
+            guard let offset = names[items[i].id] else { continue }
+            let place = CGPoint(x: p.x + offset.x, y: p.y + offset.y)
+            let name = Text(seats[i].name).font(.system(size: 13, weight: .semibold))
+            // Heller Rand wie an jeder Schrift auf der Karte.
+            for step in 0..<12 {
+                let a = CGFloat(step) * .pi / 6
+                ctx.draw(name.foregroundColor(AppRecipe.page), at: CGPoint(x: place.x + 2 * cos(a), y: place.y + 2 * sin(a)))
+            }
+            ctx.draw(name.foregroundColor(AppRecipe.ink), at: place)
+        }
     }
 
     private func drawSpots(_ ctx: GraphicsContext, _ fit: RevierFit) {
@@ -782,10 +832,10 @@ struct LightBand: View {
         let first: [Date] = [chosen?.date, timeline.turn?.date].compactMap { $0 }
         let order: [Caption] = first.compactMap { id in texts.first { $0.id == id } } + texts.filter { !first.contains($0.id) }
         // Nur die Uhrzeiten brauchen Platz nebeneinander: Der Wind steht in der zweiten Zeile meist allein.
-        let places = LightScale.labels(order.map { (id: $0.id, x: scale.x($0.id), width: Self.width($0.top, 17, .semibold)) }, in: scale.width, slack: 14)
+        let places = LightScale.labels(order.map { (id: $0.id, x: scale.x($0.id), width: Self.width($0.top, 17, .semibold)) }, in: scale.width, gap: 18, slack: 16)
         let notes = LightScale.labels(order.compactMap { text in
             text.bottom.map { (id: text.id, x: scale.x(text.id), width: Self.width($0, 14, .regular)) }
-        }, in: scale.width)
+        }, in: scale.width, gap: 14)
         return ZStack(alignment: .topLeading) {
             ForEach(texts) { text in
                 if let x = places[text.id] {

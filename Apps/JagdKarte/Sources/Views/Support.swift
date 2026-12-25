@@ -262,7 +262,7 @@ struct MapCredit: View {
 }
 
 /// Zeichen einer Einrichtung auf der Karte. Der empfohlene Sitz trägt Hochsitz, Haken und schwarzen Ring; alle anderen nur ihr Urteil als Zeichen,
-/// darunter Name und was sich heute noch ändert. Andere Einrichtungen sind ein kleiner Ring,
+/// einen kurzen Pfeil für den Zug des Geruchs und den Namen; was sich heute noch ändert, erst aus der Nähe. Andere Einrichtungen sind ein kleiner Ring,
 /// bei sehr großer Schrift eine Scheibe mit ihrem Zeichen. Die Tippfläche ist größer als das Zeichen (Handschuhe).
 struct FacilityPin: View {
     let facility: Facility
@@ -271,10 +271,14 @@ struct FacilityPin: View {
     let outlook: SeatOutlook
     /// Der Sitz, von dem unten die Rede ist.
     var isChosen = false
+    /// Nah genug für die zweite Zeile und die Namen der anderen Einrichtungen.
+    var isNear = false
     /// Lage der Beschriftung unter dem Zeichen, `nil` = kein Platz.
     var name: NameLayout.Spot?
     /// Geruchsfahne in Bildpunkten, `nil` = keine.
     var plume: ScentPlumeView?
+    /// Alle anderen Sitze: nur wohin der Geruch zieht, `nil` = kein Pfeil.
+    var drift: CGVector?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Halber Durchmesser der Scheibe ohne Ring und Rand.
@@ -302,11 +306,12 @@ struct FacilityPin: View {
 
     /// Name, darunter eine Zeile in derselben Richtung wie das Zeichen: „Passt bis 16 Uhr“, „Passt ab 16 Uhr“, „Braucht N/NO“.
     /// Beim gewählten Sitz steht alles Weitere im Blatt.
-    static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, large: Bool) -> [Line] {
+    static func lines(_ f: Facility, outlook: SeatOutlook, wind: WindDir?, isChosen: Bool, isNear: Bool, large: Bool) -> [Line] {
         // Bei sehr großer Schrift nur die Namen: Farbe und Zeichen sagen, ob der Wind passt, der Rest steht nach dem Antippen.
-        guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 18 : 11.5)] }
+        // Kirrung, Suhle und Kamera heißen erst aus der Nähe: Von weitem zählen nur die Sitze.
+        guard f.kind.isSeat else { return !isNear ? [] : [Line(text: f.name, size: large ? 18 : 11.5)] }
         var result = [Line(text: f.name, size: large ? 22 : isChosen ? 17 : 14)]
-        if !isChosen, !large, let note = SeatText.mapLine(outlook, good: f.goodWinds, wind: wind) {
+        if !isChosen, !large, isNear, let note = SeatText.mapLine(outlook, good: f.goodWinds, wind: wind) {
             result.append(Line(text: note, size: 13, isNote: true))
         }
         return result
@@ -347,14 +352,17 @@ struct FacilityPin: View {
         }
         .frame(width: touch, height: touch)
         .contentShape(Circle())
-        .background { plume }
+        .background {
+            plume
+            if let drift { DriftArrow(reach: drift, start: Self.radius(isSeat: isSeat, isChosen: false, hasFit: fit != .unknown, large: large), color: AppRecipe.flagColor(fit)) }
+        }
         .overlay { if let name { caption(name, large) } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken(isSeat, fit))
     }
 
     private func caption(_ spot: NameLayout.Spot, _ large: Bool) -> some View {
-        let all = Self.lines(facility, outlook: outlook, wind: wind, isChosen: isChosen, large: large)
+        let all = Self.lines(facility, outlook: outlook, wind: wind, isChosen: isChosen, isNear: isNear, large: large)
         let lines = spot.isShort ? Self.shortened(all, large: large) : all
         return VStack(spacing: 0) {
             ForEach(Array(lines.enumerated()), id: \.offset) { item in
@@ -384,8 +392,6 @@ struct ScentPlumeView: View {
     let reach: CGVector
     let color: Color
     let threadColor: Color
-    /// Deckkraft: Neben dem gewählten Sitz treten die übrigen Fahnen zurück.
-    var strength = 1.0
 
     /// Kürzer ist nichts zu erkennen. Ganz nah wäre die Zeichnung größer als nötig, dann zeigt sie nur die ersten 900 Punkte.
     static let shortest: CGFloat = 6
@@ -426,12 +432,59 @@ struct ScentPlumeView: View {
                 .stroke(threadColor, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
             }
         }
-        .opacity(strength)
         .frame(width: size.width, height: size.height)
         .offset(x: reach.dx / 2, y: reach.dy / 2)
         .fixedSize()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// Kurzer Pfeil statt der Fahne an jedem Sitz, von dem gerade nicht die Rede ist: Er zeigt, wohin der Geruch zieht, und verdeckt nichts.
+struct DriftArrow: View {
+    /// Richtung auf dem Bildschirm; die Länge zählt nicht.
+    let reach: CGVector
+    /// Rand des Zeichens, vom Mittelpunkt aus.
+    let start: CGFloat
+    let color: Color
+
+    static let gap: CGFloat = 5
+    static let length: CGFloat = 15
+
+    /// So weit reicht der Pfeil vom Sitz aus: Dort steht kein Name.
+    static func reach(_ direction: CGVector, from start: CGFloat) -> CGVector {
+        let whole = max(hypot(direction.dx, direction.dy), 0.1), far = start + gap + length + 3
+        return CGVector(dx: direction.dx / whole * far, dy: direction.dy / whole * far)
+    }
+
+    var body: some View {
+        let line = Line(angle: atan2(reach.dy, reach.dx), start: start + Self.gap, end: start + Self.gap + Self.length)
+        ZStack {
+            line.stroke(AppRecipe.page, style: StrokeStyle(lineWidth: 6.5, lineCap: .round, lineJoin: .round))
+            line.stroke(color, style: StrokeStyle(lineWidth: 2.8, lineCap: .round, lineJoin: .round))
+        }
+        .frame(width: 2, height: 2)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private struct Line: Shape {
+        let angle: CGFloat
+        let start: CGFloat
+        let end: CGFloat
+
+        func path(in rect: CGRect) -> Path {
+            func point(_ length: CGFloat, _ turn: CGFloat, from p: CGPoint) -> CGPoint {
+                CGPoint(x: p.x + length * cos(angle + turn), y: p.y + length * sin(angle + turn))
+            }
+            let mid = CGPoint(x: rect.midX, y: rect.midY)
+            let tip = point(end, 0, from: mid)
+            var path = Path()
+            path.move(to: point(start, 0, from: mid))
+            path.addLine(to: tip)
+            path.addLines([point(-7, 0.73, from: tip), tip, point(-7, -0.73, from: tip)])
+            return path
+        }
     }
 }
 
@@ -530,7 +583,9 @@ enum NameLayout {
                       strict: Bool = false) -> [UUID: CGPoint] {
         var taken = items.map { CGRect(x: $0.point.x - $0.radius, y: $0.point.y - $0.radius, width: 2 * $0.radius, height: 2 * $0.radius) }
         var result: [UUID: CGPoint] = [:]
-        for item in items.filter(\.isSeat) + items.filter({ !$0.isSeat }) {
+        // Ohne Namen bleibt das Zeichen selbst frei, mehr nicht.
+        let named = items.filter { $0.size.width > 0 }
+        for item in named.filter(\.isSeat) + named.filter({ !$0.isSeat }) {
             let down = item.radius + 5 + item.size.height / 2
             let side = max(item.size.width / 2 - item.radius, 0)
             let tries = [CGPoint(x: 0, y: down), CGPoint(x: -side / 2, y: down), CGPoint(x: side / 2, y: down), CGPoint(x: -side, y: down),

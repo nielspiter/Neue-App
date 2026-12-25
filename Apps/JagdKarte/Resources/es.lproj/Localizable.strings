@@ -398,6 +398,12 @@
 "me.help" = "Ayuda y privacidad";
 "me.premium.active" = "Premium, activo";
 "me.free" = "Gratis: 1 coto, %1$d de %2$d instalaciones";
+"seat.now.tight" = "Ahora, justo";
+"seat.now.bad" = "Ahora no va bien";
+"me.lookLanguage" = "Aspecto e idioma";
+"me.sittings.none" = "Aún sin esperas esta temporada";
+"me.sittings.one" = "1 espera esta temporada";
+"me.sittings.many" = "%d esperas esta temporada";
 "me.unit.hectares" = "hectáreas";
 "me.unit.seat" = "puesto";
 "me.unit.seats" = "puestos";

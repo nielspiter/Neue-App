@@ -458,5 +458,11 @@
  "log.sittings.open": "Naar de kaart",
  "plist.NSLocationWhenInUseUsageDescription": "VentoMap toont je locatie op de kaart en neemt die over voor nieuwe invoer. Hij wordt alleen op je iPhone bewaard.",
  "plist.NSPhotoLibraryUsageDescription": "Voor foto's bij een afschot (alleen op je iPhone).",
- "plist.NSCameraUsageDescription": "De camera wordt alleen gebruikt voor foto’s die in de app worden gemaakt."
+ "plist.NSCameraUsageDescription": "De camera wordt alleen gebruikt voor foto’s die in de app worden gemaakt.",
+ "seat.now.tight": "Nu krap",
+ "seat.now.bad": "Past nu niet",
+ "me.lookLanguage": "Weergave en taal",
+ "me.sittings.none": "Nog geen aanzit dit jachtjaar",
+ "me.sittings.one": "1 aanzit dit jachtjaar",
+ "me.sittings.many": "%d keer aangezeten dit jachtjaar"
 }
