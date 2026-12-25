@@ -14,7 +14,11 @@ protocol ReminderCenter: Sendable {
 
 struct SystemReminderCenter: ReminderCenter {
     func isAuthorized() async -> Bool { await Reminders.isAuthorized() }
-    func requestPermission() async -> Bool { await Reminders.requestPermission() }
+    func requestPermission() async -> Bool {
+        // Beispiel-Akte (nur Testbau): keine Systemfrage, sie läge auf jedem Bildschirmfoto.
+        if AppClock.isDemo { return false }
+        return await Reminders.requestPermission()
+    }
     func pendingIDs() async -> [String] {
         await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier)
     }

@@ -118,7 +118,7 @@ struct ArchiveView: View {
     }
 
     @ViewBuilder private var folders: some View {
-        FolderGrid(onEnter: enter).padding(.top, isLarge ? 10 : 16)
+        FolderGrid(onEnter: enter).padding(.top, isLarge ? 10 : 12)
         if isLarge { importMenu.padding(.top, 20) }
     }
 
@@ -197,8 +197,8 @@ struct NextDeadline: View {
             VStack(alignment: .leading, spacing: 0) {
                 Button { nav.openDoc = doc } label: {
                     VStack(alignment: .leading, spacing: 0) {
-                        DeadlineHead(doc: doc, deadline: d, today: today)
-                        proof(d).padding(.top, 14)
+                        DeadlineHead(doc: doc, deadline: d, today: today, hasTimeLeft: true)
+                        proof(d).padding(.top, 10)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
@@ -206,7 +206,7 @@ struct NextDeadline: View {
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .combine)
                 .modifier(DeadlineActions(doc: doc, onEdit: onEdit))
-                ReminderLine(text: reminderText(d, docID: doc.id, status: .on)).padding(.top, 12)
+                ReminderLine(text: reminderText(d, docID: doc.id, status: .on)).padding(.top, 9)
             }
         }
     }
@@ -289,7 +289,7 @@ struct FolderGrid: View {
         } else {
             let width = ((Typo.contentWidth - 2 * Self.gap) / 3).rounded(.down)
             let all = Folder.allCases
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 10) {
                 ForEach(Array(stride(from: 0, to: all.count, by: 3)), id: \.self) { start in
                     HStack(alignment: .top, spacing: Self.gap) {
                         ForEach(Array(all[start..<min(start + 3, all.count)])) { tile($0, width: width) }

@@ -111,7 +111,7 @@
 "sheet.never.1" = "Kein Konto, keine Werbung, kein Tracking, keine eigene Cloud.";
 "paywall.headline" = "Ihre Akte ohne Papierlimit";
 "paywall.free" = "Gratis: %d Papiere und die Notfallmappe für die Familie.";
-"q.welcome.title" = "%@ findet Fristen in Ihren Papieren";
+"q.welcome.title" = "%@ findet Fristen in Ihren Papieren";
 "q.first.title" = "Was legen Sie zuerst ab?";
 "q.first.ids" = "Ausweis oder Pass";
 "q.first.insurance" = "Eine Versicherung";

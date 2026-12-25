@@ -89,9 +89,10 @@ struct FullAccessView: View {
             } else {
                 // Passt die Seite nicht (lange Sprachen, kleine iPhones), wird der Fächer kleiner; erst danach rollt sie.
                 ViewThatFits(in: .vertical) {
-                    padded { page(isCompact: false) }
-                    padded { page(isCompact: true) }
-                    rolling { page(isCompact: true) }
+                    padded { page(sheet: 150) }
+                    padded { page(sheet: 134) }
+                    padded { page(sheet: 116) }
+                    rolling { page(sheet: 116) }
                 }
                 .frame(maxHeight: .infinity, alignment: .top)
             }
@@ -117,10 +118,12 @@ struct FullAccessView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private func page(isCompact: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+    /// `sheet`: Breite des vordersten Papiers im Fächer.
+    private func page(sheet: CGFloat) -> some View {
+        let isCompact = sheet < 150
+        return VStack(alignment: .leading, spacing: 0) {
             headline
-            fan(isCompact: isCompact).padding(.top, isCompact ? 8 : 12)
+            fan(sheet: sheet).padding(.top, isCompact ? 8 : 12)
             benefits.padding(.top, 6)
             plans.padding(.top, isCompact ? 14 : 18)
         }
@@ -179,10 +182,10 @@ struct FullAccessView: View {
                 others.map { PaperSource.file(store.pdfURL(for: $0)) }, false)
     }
 
-    private func fan(isCompact: Bool) -> some View {
+    private func fan(sheet: CGFloat) -> some View {
         let papers = self.papers
         return VStack(spacing: 4) {
-            PaperFan(front: papers.front, others: papers.others, sheet: isCompact ? 116 : 150, height: isCompact ? 160 : 214)
+            PaperFan(front: papers.front, others: papers.others, sheet: sheet, height: sheet == 150 ? 214 : (sheet * 1.38).rounded())
             if papers.isSample {
                 Text(T("common.sample")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
             }

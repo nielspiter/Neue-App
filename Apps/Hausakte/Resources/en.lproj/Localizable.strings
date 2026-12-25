@@ -156,7 +156,7 @@
 
 /* Eigene Begrüßung, Bezahlseite und „Ich“ (zweiter Durchgang, 22.12.2026) */
 "common.continue" = "Continue";
-"q.sample" = "Notice period: 3 months before %@";
+"q.sample" = "Notice period 3 months before %@";
 "q.welcome.local" = "No account. Text is read right on the iPhone.";
 "q.first.sub" = "The camera opens next.";
 "q.first.later" = "Look around first";
@@ -364,7 +364,7 @@
 "paywall.places" = "%d filed, %d still free";
 
 /* Meister-Entwurf (25.12.2026) */
-"q.sample.month" = "Notice period: 1 month before %@";
+"q.sample.month" = "Notice period 1 month before %@";
 "common.sample" = "Example";
 "common.done" = "Done";
 "filing.paper" = "Document";

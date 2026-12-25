@@ -68,7 +68,16 @@ struct FolderView: View {
     }
 
     /// Höhe des Papiers samt geöffneter Stelle; danach richten sich alle Plätze, damit die Titel auf einer Höhe stehen.
-    private var sheetHeight: CGFloat { (tile * Paper.ratio + 25).rounded() }
+    /// Ohne Fundstelle in der Mappe entfällt der Platz für die Klammer.
+    private var sheetHeight: CGFloat {
+        let hasFound = store.docs(in: folder).contains(where: showsFound)
+        return (tile * Paper.ratio + (hasFound ? 25 : 0)).rounded()
+    }
+
+    private func showsFound(_ doc: Doc) -> Bool {
+        guard let d = doc.deadline else { return false }
+        return !d.isDone && d.quote != nil && (d.page ?? 1) == 1
+    }
 
     private func paper(_ doc: Doc) -> some View {
         VStack(alignment: .leading, spacing: 0) {
