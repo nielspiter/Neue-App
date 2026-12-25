@@ -169,7 +169,7 @@ struct LiftDetailView: View {
 
     /// Gewicht links, rechts der Mensch in der Übung; beide stehen auf einer Bodenlinie. Ohne gezeichnete Figur steht dort das Gerät.
     @ViewBuilder
-    private func stage<Number: View>(kg: Double?, before: Double?, @ViewBuilder number: () -> Number) -> some View {
+    private func stage<Number: View>(kg: Double?, before: Double?, @ViewBuilder number: @escaping () -> Number) -> some View {
         if let figure = BodyFigure.key(liftID) {
             VStack(alignment: .leading, spacing: 12) {
                 AdaptiveStack(spacing: 8, vertical: .bottom) {

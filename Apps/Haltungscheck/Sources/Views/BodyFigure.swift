@@ -244,6 +244,8 @@ struct BodyFigure: Equatable {
         for point in points {
             box = box.union(CGRect(x: point.x - 0.068, y: max(point.y - 0.068, 0), width: 0.136, height: 0.136))
         }
+        // Der Kopf ist größer als ein Gelenk, sonst schnitte der Bildrand den Scheitel ab.
+        box = box.union(CGRect(x: head.x - 0.08, y: max(head.y - 0.08, 0), width: 0.16, height: 0.16))
         if load == .barbell {
             let r = Self.plateRadius + 0.013
             box = box.union(CGRect(x: grip.x - r, y: max(grip.y - r, 0), width: 2 * r, height: 2 * r))

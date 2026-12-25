@@ -28,7 +28,7 @@ enum OutlineArt {
             let frame = figure.frame(in: area)
             for part in figure.parts(frame) {
                 switch part.tone {
-                case .body, .ink:
+                case .body, .cloth, .shoe, .muscle:
                     cg.addPath(part.path.cgPath)
                     cg.fillPath()
                 case .plateEdge:
@@ -36,7 +36,7 @@ enum OutlineArt {
                     cg.addPath(part.path.cgPath)
                     cg.setLineWidth(0.022 * frame.scale)
                     cg.strokePath()
-                case .back, .gap, .plateFace, .plateWell, .plateHub:
+                case .back, .gap, .steel, .pad, .plateFace, .plateWell, .plateHub:
                     break
                 }
             }
