@@ -9,37 +9,46 @@ struct VorfahrtApp: App {
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLang.key) private var language = ""
     @AppStorage(ContentLang.key) private var contentLanguage = ""
+    /// Erste Seite schon gesehen? „Alle Daten löschen“ zeigt sie wieder.
+    @AppStorage(WelcomeView.seenKey) private var welcomeSeen = false
 
     @MainActor init() {
         _core = State(initialValue: AppRecipe.services())
         let s = LearningStore(bank: QuestionBank.load(language: ContentLang.current))
         s.practiceLimit = FreeLimits.legQuestions
-        // Nur für automatische Bildschirmfotos in der CI.
-        if UserDefaults.standard.bool(forKey: "seedDemo") { s.deleteAll(); s.seedDemo() }
+        // Nur für automatische Bildschirmfotos in der CI: Beispieldaten ersetzen immer den ganzen Lernstand.
+        if UserDefaults.standard.bool(forKey: "seedDemo") { s.seedDemo() }
+        if UserDefaults.standard.bool(forKey: "seedNext") { s.seedNext() }
+        if UserDefaults.standard.bool(forKey: "seedStart") { s.seedStart() }
+        if UserDefaults.standard.bool(forKey: "seedPlan") { s.seedPlan() }
         if UserDefaults.standard.bool(forKey: "seedEmpty") { s.deleteAll() }
-        if UserDefaults.standard.bool(forKey: "seedPlan") { s.deleteAll(); s.seedPlan() }
         if UserDefaults.standard.bool(forKey: "shotLimit") { s.seedLimitReached() }
         _store = State(initialValue: s)
     }
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in
-                    store.setExamKind(AppRecipe.examKind(answers))
-                    store.setExamDate(AppRecipe.examDate(answers), rough: true)
-                },
-                plan: { _, next in FirstPlanView(onContinue: next) },
-                main: { RootView() }
-            )
+            Group {
+                if WelcomeView.isNeeded(seen: welcomeSeen, shotStage: UserDefaults.standard.string(forKey: "shotStage")) {
+                    WelcomeView { welcomeSeen = true }
+                } else {
+                    CoreRoot(
+                        questions: AppRecipe.questions,
+                        finishTitle: T("q.finish"),
+                        onAnswers: { answers in
+                            store.setExamKind(AppRecipe.examKind(answers))
+                            store.setExamDate(AppRecipe.examDate(answers), rough: true)
+                        },
+                        plan: { _, next in FirstPlanView(onContinue: next) },
+                        main: { RootView() }
+                    )
+                }
+            }
             // Nebentexte des Fragebogens im selben, gut lesbaren Grau wie in der App.
             .foregroundStyle(Palette.ink, Palette.muted)
             .environment(core)
             .environment(store)
             .environment(nav)
-            .environment(\.onboardingHero, AnyView(WelcomeRoad()))
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)
             .id(language)
@@ -59,7 +68,7 @@ struct VorfahrtApp: App {
     }
 }
 
-/// Nach dem Fragebogen: wie viele Fragen heute, die Strecke bis zur Prüfung, wie weit man damit kommt (mit Wahl für mehr am Tag)
+/// Nach dem Fragebogen: wie viele Fragen heute, alle Tage bis zur Prüfung, wie weit man damit kommt (mit Wahl für mehr am Tag)
 /// und woraus die erste Etappe besteht.
 struct FirstPlanView: View {
     let onContinue: () -> Void
@@ -82,7 +91,9 @@ struct FirstPlanView: View {
                         .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                         .accessibilityAddTraits(.isHeader)
-                    ExamRoad().padding(.top, 20)
+                    Text(RoadText.days(store)).font(AppFont.text(17)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+                    DayGrid().padding(.top, 22)
                     if !choices.isEmpty { pace.padding(.top, 26) }
                     LegParts().padding(.top, 18)
                     if let limit = store.practiceLimit {

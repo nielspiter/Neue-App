@@ -1,13 +1,16 @@
 import SwiftUI
 
-/// Themen: oben die Suche, dann der Weg bis zur Prüfung, die vier Stufen des Lernkastens mit Erklärung, die Themenbereiche
-/// und zwei gezielte Übungsarten. Jede Zeile startet eine Runde.
+/// Themen: ein Balken mit den vier Stufen des Lernkastens, ein Knopf für das Unsichere, darunter die Themenbereiche und zwei
+/// gezielte Übungsarten. Die Suche steckt hinter der Lupe. Jede Zeile und jede Zahl startet eine Runde.
 struct TopicsView: View {
     @Environment(LearningStore.self) private var store
     @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var query = ""
-    @State private var editDate = false
+    @State private var searching = false
+    @FocusState private var typing: Bool
+
+    private var big: Bool { typeSize.isAccessibilitySize }
 
     private var ordered: [Topic] {
         var shaky: [Topic: Int] = [:]
@@ -23,42 +26,40 @@ struct TopicsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                ScreenTitle(text: T("tab.topics"))
-                Text(T("topics.count", store.bank.count)).font(AppFont.body).foregroundStyle(Palette.muted).padding(.top, 2)
-                searchField.padding(.top, 16)
+                HStack(spacing: 8) {
+                    ScreenTitle(text: T("tab.topics"))
+                    Spacer(minLength: 0)
+                    IconButton(symbol: searching ? "xmark" : "magnifyingglass", label: searching ? T("common.close") : T("topics.search")) {
+                        searching.toggle()
+                        query = ""
+                    }
+                    .padding(.trailing, -12)
+                }
+                Text(T("topics.own", store.bank.count)).font(AppFont.text(15)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                if searching { searchField.padding(.top, 16).onAppear { typing = true } }
                 if isSearching { searchResults.padding(.top, 14) } else { overview }
             }
-            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 32)
+            .padding(.horizontal, 24).padding(.top, 2).padding(.bottom, 32)
         }
         .shotScroll()
         .scrollDismissesKeyboard(.interactively)
-        .sheet(isPresented: $editDate) { ExamDateSheet().environment(store) }
     }
 
     private var overview: some View {
         let counts = store.counts
         return VStack(alignment: .leading, spacing: 0) {
-            ExamRoad(height: 128).padding(.top, 14)
-            let layout = typeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
-            layout {
-                Text(RoadText.caption(store)).font(AppFont.small).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                UnderlineButton(title: T("me.change")) { editDate = true }
-            }
-            .padding(.top, 2)
-
-            VStack(spacing: 0) {
-                ForEach(Stage.allCases, id: \.self) { s in
-                    stageRow(s, count: counts[s] ?? 0)
-                    StopLine()
+            stages(counts).padding(.top, 20)
+            mainButton(shaky: counts[.shaky] ?? 0, fresh: counts[.new] ?? 0).padding(.top, 18)
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("topics.byTopic")).font(AppFont.section).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                if !big {
+                    Text(T("stage.solid")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                        .padding(.trailing, 30).accessibilityHidden(true)
                 }
             }
-            .padding(.top, 8)
-            mainButton(shaky: counts[.shaky] ?? 0, fresh: counts[.new] ?? 0).padding(.top, 22)
-
-            heading(T("topics.byTopic"))
+            .padding(.top, 22)
             ForEach(ordered) { t in
                 topicRow(t)
                 StopLine()
@@ -68,6 +69,65 @@ struct TopicsView: View {
             Text(T("legal.practice")).font(AppFont.small).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 24)
         }
+    }
+
+    // MARK: Lernkasten
+
+    private static let stageOrder: [Stage] = [.shaky, .new, .almost, .solid]
+
+    private static func color(_ s: Stage) -> Color {
+        switch s {
+        case .shaky: Palette.marker
+        case .new: Palette.unseen
+        case .almost: Palette.outline
+        case .solid: Palette.ink
+        }
+    }
+
+    /// Balken im Verhältnis der Fragen, darunter vier antippbare Zahlen; bei sehr großer Schrift untereinander.
+    private func stages(_ counts: [Stage: Int]) -> some View {
+        let total = max(1, counts.values.reduce(0, +))
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+        return VStack(alignment: .leading, spacing: 14) {
+            GeometryReader { geo in
+                let shown = Self.stageOrder.filter { (counts[$0] ?? 0) > 0 }
+                let room = geo.size.width - 3 * CGFloat(max(0, shown.count - 1))
+                HStack(spacing: 3) {
+                    ForEach(shown, id: \.self) { s in
+                        Rectangle().fill(Self.color(s)).frame(width: max(0, room * CGFloat(counts[s] ?? 0) / CGFloat(total)))
+                    }
+                }
+            }
+            .frame(height: 12).clipShape(Capsule()).accessibilityHidden(true)
+            layout {
+                ForEach(Array(Self.stageOrder.enumerated()), id: \.element) { i, s in
+                    if i > 0, !big { Spacer(minLength: 0) }
+                    stageNumber(s, count: counts[s] ?? 0)
+                }
+            }
+        }
+    }
+
+    private func stageNumber(_ s: Stage, count: Int) -> some View {
+        let layout = big ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 14)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+        return Button { practice(s) } label: {
+            layout {
+                Text(verbatim: "\(count)").font(AppFont.number(34)).tracking(-1).foregroundStyle(Palette.ink).lineLimit(1)
+                    .frame(minWidth: big ? 90 : 0, alignment: .leading)
+                HStack(spacing: 6) {
+                    Circle().fill(Self.color(s)).frame(width: 8, height: 8)
+                    Text(T(s.titleKey)).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                        .lineLimit(1).minimumScaleFactor(0.75)
+                }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .frame(minWidth: 44, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+        }
+        .buttonStyle(QuietPress())
+        .disabled(count == 0)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("topics.stage.a11y", T(s.titleKey), count) + " " + T("\(s.titleKey).sub"))
+        .accessibilityAddTraits(.isButton)
     }
 
     private func heading(_ t: String) -> some View {
@@ -103,45 +163,37 @@ struct TopicsView: View {
 
     private func practice(_ stage: Stage) { start(store.bank.filter { store.state($0.id).stage == stage }.shuffled()) }
 
-    private func stageTitle(_ s: Stage) -> String {
-        let t = T(s.titleKey)
-        return t.prefix(1).uppercased(with: AppLang.locale) + String(t.dropFirst())
-    }
-
-    private func stageRow(_ s: Stage, count: Int) -> some View {
-        Button { practice(s) } label: {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(stageTitle(s)).font(AppFont.text(18)).foregroundStyle(Palette.ink)
-                    Text(T("\(s.titleKey).sub")).font(AppFont.small).foregroundStyle(Palette.muted)
-                    if typeSize.isAccessibilitySize { stageCount(count) }
-                }
-                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                if !typeSize.isAccessibilitySize { stageCount(count) }
-                Chevron().opacity(count == 0 ? 0 : 1)
-            }
-            .padding(.vertical, 10).frame(minHeight: 66).contentShape(Rectangle())
-        }
-        .buttonStyle(QuietPress())
-        .disabled(count == 0)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("topics.stage.a11y", stageTitle(s), count))
-        .accessibilityAddTraits(.isButton)
-    }
-
-    private func stageCount(_ count: Int) -> some View {
-        Text("\(count)").font(AppFont.number(32)).foregroundStyle(count == 0 ? Palette.muted : Palette.ink).lineLimit(1)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-    }
-
+    /// Themenbereich: gelbe Zahl = unsichere Fragen, rechts, wie viele schon sicher sitzen.
     private func topicRow(_ t: Topic) -> some View {
         let c = store.counts(topic: t)
         let all = store.questions(topic: t)
-        return row(T(t.titleKey), T("topics.row", c[.shaky] ?? 0, c[.solid] ?? 0, all.count)) {
-            start(all.shuffled(), kind: .topic(t))
+        let shaky = c[.shaky] ?? 0, solid = c[.solid] ?? 0
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
+        return Button { start(all.shuffled(), kind: .topic(t)) } label: {
+            HStack(spacing: 14) {
+                layout {
+                    HStack(spacing: 10) {
+                        Text(T(t.titleKey)).font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        if shaky > 0 {
+                            Text(verbatim: "\(shaky)").font(AppFont.text(14, weight: .semibold, relativeTo: .footnote)).foregroundStyle(Palette.signInk)
+                                .padding(.horizontal, 7).frame(minWidth: 22, minHeight: 22).background(Palette.marker, in: Capsule())
+                        }
+                    }
+                    if !big { Spacer(minLength: 0) }
+                    Text(T(big ? "topics.solidLong" : "quiz.count", solid, all.count)).font(AppFont.body).foregroundStyle(Palette.muted)
+                        .lineLimit(1).minimumScaleFactor(0.7).layoutPriority(big ? 0 : 1)
+                }
+                if big { Spacer(minLength: 0) }
+                Chevron()
+            }
+            .padding(.vertical, 8).frame(minHeight: 52).contentShape(Rectangle())
         }
+        .buttonStyle(QuietPress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T(t.titleKey) + ", " + T("topics.row", shaky, solid, all.count))
         .accessibilityHint(T("topics.a11y.hint"))
+        .accessibilityAddTraits(.isButton)
     }
 
     /// Eine Zeile mit Pfeil; ohne Aktion nur Auskunft.
@@ -170,7 +222,7 @@ struct TopicsView: View {
             Image(systemName: "magnifyingglass").foregroundStyle(Palette.muted).accessibilityHidden(true)
             TextField(T("topics.search"), text: $query)
                 .font(AppFont.body).foregroundStyle(Palette.ink)
-                .textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.search)
+                .textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.search).focused($typing)
             if !query.isEmpty {
                 Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.muted) }
                     .buttonStyle(.plain).frame(minWidth: 44, minHeight: 44).accessibilityLabel(T("common.cancel"))

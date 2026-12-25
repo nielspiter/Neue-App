@@ -10,7 +10,17 @@ Erweiterung 20 Fragen/6 Punkte, zweimal 5 Punkte = nicht bestanden), Prüfungsre
 - Schilder-Übersicht: `tools/schilder.py`, gezeichnet in `Sources/Views/SignView.swift`. Texte: `tools/texte.py` (8 Sprachen).
 - `kern.*`-Texte ersetzen Texte des Kerns (Einmalkauf statt Abo, Anrede „Sie“) und bringen den Kern in die gewählte App-Sprache (`KernTexts`).
 - Regeln, Reife, Plan: `Sources/Logic/Exam.swift`; laufende Prüfung: `ExamDraft.swift`; Lernstand und Gratis-Grenze: `Store.swift`.
-- Markenzeichen: die Straße (`Sources/Views/RoadView.swift`) mit gelbem Punkt und Zielflagge.
+- Markenzeichen: die Etappe als Straße (`Sources/Views/RoadView.swift`): eine Markierung = eine Frage, das gelbe Auto steht hinter der letzten
+  Antwort. Fünf Straßen im Wechsel (`RoadForm`). Übungsprüfungen als Fahrspuren mit Haltelinie: `ExamLanes.swift`. Tage bis zur Prüfung: `DayGrid.swift`.
+  Kreuzungen mit Reihenfolge: `JunctionView.swift`. Schrift: Nata Sans.
+- App-Texte nur in `tools/texte.py` ändern, dann das Skript laufen lassen (nie die `.strings` von Hand).
+
+## Fachlicher Stand (geprüft 25.12.2026)
+- FeV Anlage 7 (gesetze-im-internet.de/fev_2010/anlage_7.html): Ersterwerb 30 Fragen/10 Punkte, Erweiterung 20/6; zwei falsche 5-Punkte-Fragen = nicht
+  bestanden, auch bei genau 10 Punkten (Test `testTwoFivesFailWithTenPoints`). Eine Prüfungszeit steht dort nicht: 45 Minuten heißen in der App „Übungszeit“.
+- **Frist 1. Juli 2027:** Reform (BR-Drs. 365/26) mit 30 Fragen und höchstens 3 Fehlern. Bei Verkündung `ExamRules`, `exam.fiveRule`, `exam.stand`,
+  `exam.laneNote` und die Haltelinie anpassen.
+- § 19 Abs. 1 StVO: Kraftfahrzeuge nicht überholen ab Zeichen 151/156 bis über den Bahnübergang (Frage g06).
 
 ## Kern-Wünsche (nicht hier gebaut)
 1. Bezahlseite `.calm`: Beispielpreis des Einmalkaufs ist fest 19,99 € (nur Testbau); die App soll ihn angeben können (hier 9,99 €).

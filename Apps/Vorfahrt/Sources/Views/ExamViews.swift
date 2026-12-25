@@ -1,63 +1,69 @@
 import SwiftUI
 import PhotoCore
 
-/// Prüfung: oben die Prüfungsreife als Spanne (nach der ersten Übungsprüfung) mit einem Satz, was am meisten fehlt,
-/// dann Start und Verlauf. Rechenweg und Regeln stehen hinter „So rechnen wir“.
+/// Prüfung: ein Satz, wie sicher man ist, mit der Spanne darunter, dann die letzten drei Übungsprüfungen als Fahrspuren und der
+/// Start. Rechenweg, Regeln und deren Stand stehen hinter „So rechnen wir“.
 struct ExamHomeView: View {
     @Environment(LearningStore.self) private var store
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var review: ExamRecord?
     @State private var showHow = false
+    @State private var showAll = false
+
+    private static let laneCount = 3
+
+    private var big: Bool { typeSize.isAccessibilitySize }
 
     private var freeUsedUp: Bool {
         !core.purchases.hasAccess && store.data.openExam == nil && store.examsToday() >= FreeLimits.examsPerDay
     }
 
     var body: some View {
-        let rules = store.examRules
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                ScreenTitle(text: T("tab.exam"))
-                readiness.padding(.top, 20)
-                UnderlineButton(title: showHow ? T("topics.less") : T("exam.how")) {
-                    withAnimation(.easeOut(duration: 0.2)) { showHow.toggle() }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("tab.exam")).font(AppFont.text(17, weight: .semibold)).foregroundStyle(Palette.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    readiness.padding(.top, 15)
+                    UnderlineButton(title: showHow ? T("topics.less") : T("exam.how")) {
+                        withAnimation(.easeOut(duration: 0.2)) { showHow.toggle() }
+                    }
+                    if showHow { how.padding(.bottom, 8) }
                 }
-                .padding(.top, 4)
-                if showHow { how.padding(.bottom, 8) }
-                button.padding(.top, 12)
-                Text(freeUsedUp ? T("exam.freeUsed") : T("exam.rules", rules.count, rules.maxPoints, rules.minutes))
-                    .font(AppFont.small).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
-                Text(T("exam.history")).font(AppFont.section).foregroundStyle(Palette.ink)
-                    .accessibilityAddTraits(.isHeader).padding(.top, 34).padding(.bottom, 4)
-                if store.data.exams.isEmpty {
-                    Text(T("exam.none")).font(AppFont.body).foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+                .padding(.horizontal, 24)
+                results.padding(.top, 22)
+                VStack(spacing: 12) {
+                    button
+                    Text(freeUsedUp ? T("exam.freeUsed") : T("exam.own", store.examRules.count))
+                        .font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity)
                 }
-                ForEach(store.data.exams.reversed()) { e in
-                    historyRow(e)
-                    StopLine()
-                }
+                .padding(.horizontal, 24).padding(.top, 28)
             }
-            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 32)
+            .padding(.top, 8).padding(.bottom, 32)
         }
         .shotScroll()
         .sheet(item: $review) { r in
             ExamResultView(record: r, before: nil) { review = nil }
                 .asphalt().environment(store).environment(nav).environment(core)
         }
+        .sheet(isPresented: $showAll) { allExams }
     }
 
     private var how: some View {
+        let rules = store.examRules
         var lines: [String] = []
         if !store.data.exams.isEmpty {
             let r = store.readiness
             lines.append(T("exam.basis", r.answers) + " " + T("today.certainty", T("certainty.\(r.confidence)")) + ".")
             lines.append(T("today.estimateNote"))
         }
+        lines.append(T("exam.rules", rules.count, rules.maxPoints))
         lines.append(T("exam.fiveRule"))
-        lines.append(T("exam.timeNote"))
+        lines.append(T("exam.stand"))
+        lines.append(T("exam.timeNote", rules.minutes))
         return VStack(alignment: .leading, spacing: 8) {
             ForEach(lines, id: \.self) { l in
                 Text(l).font(AppFont.text(15)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
@@ -67,30 +73,96 @@ struct ExamHomeView: View {
 
     // MARK: Prüfungsreife
 
-    @ViewBuilder private var readiness: some View {
-        if store.data.exams.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(T("today.noEstimate")).font(AppFont.head(24)).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(T("today.noEstimateText")).font(AppFont.body).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+    private var readiness: some View {
+        let empty = store.data.exams.isEmpty
+        let r = store.readiness
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(empty ? T("today.noEstimate") : T("exam.level.\(Readiness.level(low: r.low, high: r.high).rawValue)"))
+                .font(AppFont.number(38)).tracking(-0.95).foregroundStyle(Palette.ink)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            Text(empty ? T("today.noEstimateText") : T("exam.chance", r.low, r.high))
+                .font(AppFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 12)
+            if !empty, let topic = store.mostShaky {
+                Text(T("exam.shaky", T(topic.titleKey))).font(AppFont.body).foregroundStyle(Palette.muted).padding(.top, 4)
             }
-        } else {
-            let r = store.readiness
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Bisherige Prüfungen
+
+    private var results: some View {
+        let last = Array(store.data.exams.suffix(Self.laneCount))
+        return VStack(alignment: .leading, spacing: 0) {
+            if big {
+                // Sehr große Schrift: Zeilen untereinander, die Spuren wären zu eng.
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("exam.lanes")).font(AppFont.section).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+                    ForEach(last.reversed()) { e in
+                        examRow(e) { review = e }
+                        StopLine()
+                    }
+                }
+                .padding(.horizontal, 24)
+            } else {
+                let limits = Set(last.map(\.rules.maxPoints))
+                LimitLabel(limit: last.isEmpty ? store.examRules.maxPoints : limits.count == 1 ? limits.first : nil, title: T("exam.lanes"))
+                ExamLanes(lanes: last.map { ExamLanes.Lane($0) }, slots: Self.laneCount) { id in
+                    review = store.data.exams.first { $0.id == id }
+                }
+            }
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("exam.readiness")).font(AppFont.body).foregroundStyle(Palette.muted)
-                Text("\(r.low)–\(r.high) %").font(AppFont.number(60)).foregroundStyle(Palette.ink)
-                    .lineLimit(1).minimumScaleFactor(0.5)
-                    .accessibilityLabel(T("today.range.a11y", r.low, r.high))
-                RangeBar(low: r.low, high: r.high).padding(.top, 6)
-                Text(r.weakest.map { T("exam.next", T($0.titleKey)) } ?? T("today.reason.none"))
-                    .font(AppFont.text(18)).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 14)
+                Text(T("exam.laneNote")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                if store.data.exams.count > Self.laneCount {
+                    UnderlineButton(title: T("exam.all", store.data.exams.count)) { showAll = true }
+                }
             }
+            .padding(.horizontal, 24).padding(.top, 10)
         }
     }
 
-    // MARK: Start und Verlauf
+    private var allExams: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text(T("exam.history")).font(AppFont.head(26)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    IconButton(symbol: "xmark", label: T("common.close")) { showAll = false }
+                }
+                ForEach(store.data.exams.reversed()) { e in
+                    examRow(e) {
+                        showAll = false
+                        // Erst schließen, dann öffnen: Zwei Fenster gleichzeitig zeigt iOS nicht.
+                        Task { try? await Task.sleep(nanoseconds: 450_000_000); review = e }
+                    }
+                    StopLine()
+                }
+            }
+            .padding(24)
+        }
+        .asphalt()
+        .presentationDragIndicator(.visible)
+    }
+
+    private func examRow(_ e: ExamRecord, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(e.date.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))).font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                    Text((e.passed ? T("exam.passedShort") : T("exam.failedShort")) + ", " + T("result.ruler.a11y", e.errorPoints, e.rules.maxPoints))
+                        .font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                }
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Chevron()
+            }
+            .padding(.vertical, 12).contentShape(Rectangle())
+        }
+        .buttonStyle(QuietPress())
+    }
+
+    // MARK: Start
 
     @ViewBuilder private var button: some View {
         if let open = store.data.openExam {
@@ -105,50 +177,6 @@ struct ExamHomeView: View {
                 nav.session = Session(kind: .exam(store.startExam()), questions: [])
             }
         }
-    }
-
-    private func historyRow(_ e: ExamRecord) -> some View {
-        Button { review = e } label: {
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(e.passed ? T("exam.passedShort") : T("exam.failedShort"))
-                        .font(AppFont.bodyBold).foregroundStyle(e.passed ? Palette.ok : Palette.bad)
-                    Text(e.date.formatted(.dateTime.day().month().hour().minute().locale(AppLang.locale)))
-                        .font(AppFont.small).foregroundStyle(Palette.muted)
-                }
-                Spacer(minLength: 8)
-                Text(T("exam.points", e.errorPoints)).font(AppFont.text(17)).foregroundStyle(Palette.ink)
-                Chevron()
-            }
-            .padding(.vertical, 12).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-/// Spanne auf einem Stück Straße, die Enden heißen 0 und 100.
-struct RangeBar: View {
-    let low: Int
-    let high: Int
-    var body: some View {
-        VStack(spacing: 4) {
-            GeometryReader { geo in
-                let w = geo.size.width - 20
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Palette.asphalt)
-                    Capsule().fill(Palette.marker).frame(width: max(6, w * CGFloat(high - low) / 100), height: 6)
-                        .offset(x: 10 + w * CGFloat(low) / 100)
-                }
-            }
-            .frame(height: 20)
-            HStack {
-                Text(verbatim: "0")
-                Spacer()
-                Text(verbatim: "100")
-            }
-            .font(AppFont.small).foregroundStyle(Palette.muted)
-        }
-        .accessibilityHidden(true)
     }
 }
 
@@ -185,9 +213,9 @@ struct ExamRunView: View {
                             Label(marked ? T("exam.unmark") : T("exam.mark"), systemImage: marked ? "flag.fill" : "flag")
                                 .font(AppFont.small).foregroundStyle(Palette.ink).frame(minHeight: 44).contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.plain).padding(.horizontal, 24)
                     }
-                    .padding(.horizontal, 24).padding(.top, 20).padding(.bottom, 28)
+                    .padding(.bottom, 28)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .id(q.id)
@@ -261,7 +289,7 @@ struct ExamRunView: View {
     private var header: some View {
         TimelineView(.periodic(from: .now, by: 1)) { t in
             let left = draft.secondsLeft(now: t.date)
-            let points = q.map { " · \($0.points)\u{00A0}" + T("quiz.points") } ?? ""
+            let points = q.map { ", \($0.points)\u{00A0}" + T("quiz.points") } ?? ""
             QuestionHeader(index: draft.index, total: draft.questionIDs.count,
                            detail: T("quiz.minutesLeft", (left + 59) / 60) + points,
                            detailColor: left <= 300 ? Palette.bad : Palette.muted,
@@ -351,89 +379,98 @@ struct ExamRunView: View {
     }
 }
 
-/// Ergebnis einer Übungsprüfung: bestanden oder nicht, Fehlerpunkte auf einem Lineal mit Grenze, jede falsche Frage mit eigener
-/// und richtiger Antwort. Dieselbe Seite öffnet sich auch aus dem Verlauf.
+/// Ergebnis einer Übungsprüfung: bestanden oder nicht, die Fehlerpunkte als Auto vor oder hinter der Haltelinie und jede falsche
+/// Frage mit eigener und richtiger Antwort. Dieselbe Seite öffnet sich auch aus dem Verlauf.
 struct ExamResultView: View {
     let record: ExamRecord
     let before: Readiness.Estimate?
     let onDone: () -> Void
     @Environment(LearningStore.self) private var store
-    @Environment(CoreServices.self) private var core
     @Environment(AppNav.self) private var nav
 
     var body: some View {
         let wrong = record.wrong(in: store.bank).sorted { $0.points > $1.points }
         let isLatest = store.data.exams.last?.id == record.id
         VStack(spacing: 0) {
+            HStack { IconButton(symbol: "xmark", label: T("common.close"), action: onDone); Spacer(minLength: 0) }
+                .padding(.horizontal, 12).padding(.top, 6)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(T("result.kicker", record.date.formatted(.dateTime.day().month().locale(AppLang.locale)), record.questionIDs?.count ?? record.rules.count))
-                        .font(AppFont.body).foregroundStyle(Palette.muted).padding(.top, 28)
-                    Text(record.passed ? T("result.passed") : T("result.failed"))
-                        .font(AppFont.head(40, relativeTo: .largeTitle)).foregroundStyle(record.passed ? Palette.ok : Palette.bad)
-                        .minimumScaleFactor(0.6).padding(.top, 6).accessibilityAddTraits(.isHeader)
-                    Text(summary(wrong)).font(AppFont.text(18)).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
-                    if record.timeUp == true {
-                        Text(T("exam.timeUp")).font(AppFont.body).foregroundStyle(Palette.warn)
-                            .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
-                    }
-                    PointsRuler(points: record.errorPoints, limit: record.rules.maxPoints).padding(.top, 24)
-                    if isLatest {
-                        Text(readinessLine(store.readiness)).font(AppFont.body).foregroundStyle(Palette.ink)
-                            .fixedSize(horizontal: false, vertical: true).padding(.top, 18)
-                    }
-                    details(wrong, isLatest: isLatest)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 24).padding(.bottom, 28)
-            }
-            VStack(spacing: 4) {
-                if !wrong.isEmpty {
-                    LaneButton(title: T("result.practice", wrong.count)) {
-                        if nav.session == nil {
-                            // Aus dem Verlauf (Blatt): erst schließen, dann starten.
-                            onDone()
-                            Task { try? await Task.sleep(nanoseconds: 500_000_000); nav.practice(wrong, store: store) }
-                        } else {
-                            nav.practice(wrong, store: store)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(T("result.kicker", record.date.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))))
+                            .font(AppFont.body).foregroundStyle(Palette.muted)
+                        Text(record.passed ? T("result.passed") : T("result.failed"))
+                            .font(AppFont.number(52)).tracking(-1.5).foregroundStyle(Palette.ink)
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility1).minimumScaleFactor(0.6)
+                            .padding(.top, 2).accessibilityAddTraits(.isHeader)
+                        Text(Self.summary(record)).font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+                        if record.timeUp == true {
+                            Text(T("exam.timeUp")).font(AppFont.body).foregroundStyle(Palette.warn)
+                                .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
                         }
                     }
-                    UnderlineButton(title: T("common.done"), action: onDone)
-                } else {
-                    LaneButton(title: T("common.done"), systemImage: "checkmark", action: onDone)
+                    .padding(.horizontal, 24)
+                    LimitLabel(limit: record.rules.maxPoints).padding(.top, 16)
+                    ExamLanes(lanes: [ExamLanes.Lane(record, showsDate: false)], slots: 1, laneHeight: 72)
+                    details(wrong, isLatest: isLatest).padding(.horizontal, 24)
+                }
+                .padding(.bottom, 36)
+            }
+            .shotScroll()
+            footer(wrong)
+        }
+    }
+
+    private func footer(_ wrong: [Question]) -> some View {
+        Group {
+            if wrong.isEmpty {
+                LaneButton(title: T("common.done"), systemImage: "checkmark", action: onDone)
+            } else {
+                LaneButton(title: T("result.practice", wrong.count)) {
+                    if nav.session == nil {
+                        // Aus dem Verlauf (Blatt): erst schließen, dann starten.
+                        onDone()
+                        Task { try? await Task.sleep(nanoseconds: 500_000_000); nav.practice(wrong, store: store) }
+                    } else {
+                        nav.practice(wrong, store: store)
+                    }
                 }
             }
-            .padding(.horizontal, 24).padding(.vertical, 10)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .softFooter()
         }
+        .padding(.horizontal, 24).padding(.vertical, 10)
+        .softFooter()
     }
 
     @ViewBuilder private func details(_ wrong: [Question], isLatest: Bool) -> some View {
         if record.questionIDs == nil {
             Text(T("result.noDetail")).font(AppFont.body).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true).padding(.top, 24)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 28)
         } else if wrong.isEmpty {
-            Text(T("result.noMistakes")).font(AppFont.body).foregroundStyle(Palette.ink).padding(.top, 24)
+            Text(T("result.noMistakes")).font(AppFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 28)
         } else {
             Text(T("result.cost")).font(AppFont.section).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader).padding(.top, 32)
-            if isLatest, wrong.contains(where: { !(record.answers?[$0.id] ?? ExamAnswer()).isEmpty }) {
-                Text(T("result.back")).font(AppFont.small).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
-            }
             ForEach(wrong) { q in
                 MistakeRow(question: q, answer: record.answers?[q.id] ?? ExamAnswer())
                 StopLine()
             }
+            if isLatest, wrong.contains(where: { !(record.answers?[$0.id] ?? ExamAnswer()).isEmpty }) {
+                Text(T("result.back")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
+            }
+        }
+        if isLatest {
+            Text(readinessLine(store.readiness)).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
         }
     }
 
-    private func summary(_ wrong: [Question]) -> String {
+    /// Ein Satz zum Ergebnis. Zwei falsche Fragen mit 5 Punkten heißen nicht bestanden, auch wenn die Punkte noch erlaubt wären.
+    static func summary(_ record: ExamRecord) -> String {
         let limit = record.rules.maxPoints
         if record.passed { return T(limit - record.errorPoints <= 2 ? "result.tight" : "result.ok", record.errorPoints, limit) }
-        return record.errorPoints <= limit ? T("result.twoFives") : T("result.tooMany", record.errorPoints, limit)
+        return record.failedByFives ? T("result.twoFives", record.errorPoints) : T("result.tooMany", record.errorPoints, limit)
     }
 
     private func readinessLine(_ r: Readiness.Estimate) -> String {
@@ -442,70 +479,70 @@ struct ExamResultView: View {
     }
 }
 
-/// Eine falsche Frage: was angekreuzt war, was richtig ist und warum.
+/// Eine falsche Frage: was angekreuzt war und was richtig ist; Antippen zeigt Zeichen und Begründung.
 struct MistakeRow: View {
+    enum Kind: Equatable { case wrong, right, missed }
+    struct Line: Equatable { let text: String; let kind: Kind }
+
     let question: Question
     let answer: ExamAnswer
+    @State private var open = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(T(question.topic.titleKey)).font(AppFont.small).foregroundStyle(Palette.muted)
-                Spacer(minLength: 8)
-                Text("\(question.points)\u{00A0}" + T("quiz.points")).font(AppFont.smallBold).foregroundStyle(Palette.bad)
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 14))
+        Button { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                layout {
+                    Text(question.text).font(AppFont.text(17, weight: .semibold)).foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text("\(question.points)\u{00A0}" + T("quiz.points")).font(AppFont.body).foregroundStyle(Palette.muted)
+                        .lineLimit(1).fixedSize()
+                    Chevron(symbol: open ? "chevron.up" : "chevron.down")
+                }
+                ForEach(Array(Self.lines(question, answer).enumerated()), id: \.offset) { _, l in line(l) }
+                if open {
+                    if let sign = question.sign { SignView(number: sign, size: 72).padding(.top, 4) }
+                    Text(question.explanation).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                }
             }
-            HStack(alignment: .top, spacing: 12) {
-                if let sign = question.sign { SignView(number: sign, size: 44) }
-                Text(question.text).font(AppFont.bodyBold).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-            }
-            block(T("result.own"), Self.own(question, answer), color: Palette.bad, symbol: "xmark")
-            block(T("result.solution"), Self.solution(question), color: Palette.ok, symbol: "checkmark")
-            Text(question.explanation).font(AppFont.small).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 16).contentShape(Rectangle())
         }
-        .padding(.vertical, 18)
+        .buttonStyle(QuietPress())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
-    private func block(_ title: String, _ lines: [String], color: Color, symbol: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Label(title, systemImage: symbol).font(AppFont.smallBold).foregroundStyle(color)
-            ForEach(Array(lines.enumerated()), id: \.offset) { _, l in
-                Text(l).font(AppFont.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+    private func line(_ l: Line) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: l.kind == .wrong ? "xmark" : "checkmark").font(.system(size: 13, weight: .bold))
+                .foregroundStyle(l.kind == .wrong ? Palette.bad : Palette.ink).frame(width: 18)
+                .accessibilityLabel(l.kind == .wrong ? T("result.own") : T("result.solution"))
+            VStack(alignment: .leading, spacing: 0) {
+                Text(l.text).font(AppFont.body).foregroundStyle(l.kind == .wrong ? Palette.muted : Palette.ink)
+                if l.kind == .missed {
+                    Text(T("quiz.state.missed")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                }
             }
         }
     }
 
-    static func own(_ q: Question, _ a: ExamAnswer) -> [String] {
-        if a.isEmpty { return [T("result.unanswered")] }
-        if let n = a.number { return [number(n, q.unit)] }
-        return a.picks.compactMap { p in q.answers.enumerated().first { ($1.origin ?? $0) == p }?.element.text }
-    }
-
-    static func solution(_ q: Question) -> [String] {
-        if let n = q.number { return [number(n, q.unit)] }
-        return q.answers.filter(\.correct).map(\.text)
+    /// Falsch Angekreuztes, dann alles Richtige; Übersehenes nur vermerkt, wenn ein Teil schon richtig war.
+    static func lines(_ q: Question, _ a: ExamAnswer) -> [Line] {
+        if let n = q.number {
+            let own = a.number.map { number($0, q.unit) } ?? T("result.unanswered")
+            return [Line(text: own, kind: .wrong), Line(text: number(n, q.unit), kind: .right)]
+        }
+        let all = q.answers.enumerated().map { (answer: $1, picked: a.picks.contains($1.origin ?? $0)) }
+        let wrong = a.isEmpty ? [Line(text: T("result.unanswered"), kind: .wrong)]
+            : all.filter { $0.picked && !$0.answer.correct }.map { Line(text: $0.answer.text, kind: .wrong) }
+        let partly = all.contains { $0.picked && $0.answer.correct }
+        let right = all.filter { $0.answer.correct }.map { Line(text: $0.answer.text, kind: partly && !$0.picked ? .missed : .right) }
+        return wrong + right
     }
 
     private static func number(_ n: Double, _ unit: String?) -> String {
         [n.formatted(.number.locale(AppLang.locale)), unit ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
-    }
-}
-
-/// Fehlerpunkte als Fahrt auf der Straße: eine Markierung je Punkt, die Haltelinie ist die erlaubte Grenze.
-struct PointsRuler: View {
-    let points: Int
-    let limit: Int
-    var body: some View {
-        let total = max(limit + 4, points)
-        VStack(alignment: .leading, spacing: 4) {
-            RoadStrip(total: total, done: points, stop: limit)
-            GeometryReader { geo in
-                Text(T("result.limit", limit)).font(AppFont.small).foregroundStyle(Palette.muted).fixedSize()
-                    .position(x: 12 + (geo.size.width - 24) * CGFloat(limit) / CGFloat(total), y: 11)
-            }
-            .frame(height: 22)
-        }
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .accessibilityElement()
-        .accessibilityLabel(T("result.ruler.a11y", points, limit))
     }
 }

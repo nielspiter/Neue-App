@@ -178,13 +178,81 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertEqual(store.data.exams.count, 1)
     }
 
-    func testMistakeShowsOwnAndRightAnswer() {
+    @MainActor func testMistakeShowsOwnAndRightAnswer() {
         let q = Question(id: "x", topic: .danger, basis: .basic, points: 4, text: "?",
                          answers: [.init(text: "a", correct: true, origin: 0), .init(text: "b", correct: false, origin: 1)],
                          number: nil, unit: nil, explanation: "e", sign: nil)
-        XCTAssertEqual(MistakeRow.own(q, ExamAnswer(picks: [1])), ["b"])
-        XCTAssertEqual(MistakeRow.solution(q), ["a"])
-        XCTAssertEqual(MistakeRow.own(q, ExamAnswer()), [T("result.unanswered")])
+        XCTAssertEqual(MistakeRow.lines(q, ExamAnswer(picks: [1])), [.init(text: "b", kind: .wrong), .init(text: "a", kind: .right)])
+        XCTAssertEqual(MistakeRow.lines(q, ExamAnswer()), [.init(text: T("result.unanswered"), kind: .wrong), .init(text: "a", kind: .right)])
+        // Teilweise richtig: Das Übersehene ist als solches vermerkt, das richtig Gewählte steht nicht als Fehler da.
+        let two = Question(id: "y", topic: .danger, basis: .basic, points: 4, text: "?",
+                           answers: [.init(text: "a", correct: true, origin: 0), .init(text: "b", correct: true, origin: 1)],
+                           number: nil, unit: nil, explanation: "e", sign: nil)
+        XCTAssertEqual(MistakeRow.lines(two, ExamAnswer(picks: [0])), [.init(text: "a", kind: .right), .init(text: "b", kind: .missed)])
+        XCTAssertEqual(MistakeRow.lines(question(3), ExamAnswer(number: 2)).map(\.kind), [.wrong, .right])
+    }
+
+    /// FeV Anlage 7 Nr. 1.2.3: Zwei falsche Fragen mit 5 Punkten heißen nicht bestanden, obwohl 10 Punkte sonst erlaubt sind.
+    /// Geprüft auf dem ganzen Weg: abgeben, Verlauf, Satz im Ergebnis, graues Auto vor der Linie.
+    @MainActor func testTwoFivesFailWithTenPoints() throws {
+        let store = LearningStore(bank: bank("de"), url: nil)
+        let sample = store.sampleExam(wrong: ["e01", "p01"], date: noon)
+        var draft = ExamDraft(kind: .first, questions: store.bank.filter { sample.questionIDs?.contains($0.id) == true }, start: noon)
+        draft.answers = try XCTUnwrap(sample.answers)
+        let rec = store.submitExam(draft, now: noon)
+        XCTAssertEqual(rec.errorPoints, 10)
+        XCTAssertEqual(rec.wrong(in: store.bank).map(\.points), [5, 5])
+        XCTAssertFalse(rec.passed)
+        XCTAssertTrue(rec.failedByFives)
+        XCTAssertEqual(ExamResultView.summary(rec), T("result.twoFives", 10))
+        let lane = ExamLanes.Lane(rec)
+        XCTAssertFalse(lane.passed)
+        XCTAssertLessThan(ExamLanes.nose(points: lane.points, limit: lane.limit), ExamLanes.stopLine)
+        // Zehn Punkte ohne zwei Fünfer sind bestanden, elf Punkte scheitern an den Punkten.
+        XCTAssertTrue(ExamRules().evaluate(wrong: [question(5), question(3), question(2)]).passed)
+        let eleven = store.sampleExam(wrong: ["g01", "g02", "t03"], date: noon)
+        XCTAssertEqual(eleven.errorPoints, 11)
+        XCTAssertFalse(eleven.failedByFives)
+        XCTAssertEqual(ExamResultView.summary(eleven), T("result.tooMany", 11, 10))
+    }
+
+    /// Über der Grenze steht das ganze Auto hinter der Haltelinie, sonst ganz davor; mehr Punkte nie weiter links.
+    @MainActor func testCarsStandClearOfTheStopLine() {
+        for limit in [10, 6] {
+            for points in 0...40 {
+                let nose = ExamLanes.nose(points: points, limit: limit)
+                if points > limit { XCTAssertGreaterThan(nose - 39, ExamLanes.stopLine) } else { XCTAssertLessThan(nose, ExamLanes.stopLine - 4) }
+                if points > 0 { XCTAssertGreaterThanOrEqual(nose, ExamLanes.nose(points: points - 1, limit: limit)) }
+                XCTAssertLessThanOrEqual(nose, 330)
+            }
+        }
+    }
+
+    /// Die App nennt keine Prüfungszeit als amtlich: Vor dem Start steht keine, im Rechenweg heißt sie „unsere Übungszeit“.
+    func testExamTimeIsNotSoldAsOfficial() {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        for lang in AppLang.codes {
+            UserDefaults.standard.set(lang, forKey: AppLang.key)
+            let r = ExamRules()
+            XCTAssertFalse(T("exam.own", r.count).contains("45"), lang)
+            XCTAssertFalse(T("exam.rules", r.count, r.maxPoints).contains("45"), lang)
+            XCTAssertTrue(T("exam.timeNote", r.minutes).contains("45"), lang)
+            XCTAssertTrue(T("exam.stand").contains("2027"), lang)
+        }
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        XCTAssertTrue(T("exam.timeNote", 45).contains("unsere Übungszeit"))
+        // Überall, wo Fragen beworben werden, steht, dass es eigene sind.
+        for s in [T("q.welcome.own", 253), T("topics.own", 253), T("exam.own", 30)] {
+            XCTAssertTrue(s.contains("eigene") && s.contains("amtlichen"), s)
+        }
+    }
+
+    func testReadinessLevelIsCautious() {
+        XCTAssertEqual(Readiness.level(low: 10, high: 34), .early)
+        XCTAssertEqual(Readiness.level(low: 34, high: 58), .unsure)
+        XCTAssertEqual(Readiness.level(low: 59, high: 99), .unsure, "Das untere Ende der Spanne entscheidet")
+        XCTAssertEqual(Readiness.level(low: 60, high: 80), .good)
     }
 
     // MARK: Lernkasten, Plan, Reife
@@ -364,7 +432,7 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertFalse(store.todayQuestions(now: noon).isEmpty)
     }
 
-    /// Die Straße: Der Punkt rückt mit jeder Antwort vor und nach der Etappe auf den nächsten Tag.
+    /// Die Etappen-Nummer: rückt mit jeder Antwort vor und nach der Etappe auf den nächsten Tag.
     @MainActor func testRoadMovesForward() {
         let store = LearningStore(bank: bank("de"), url: nil)
         store.setExamDate(day(10))
@@ -382,10 +450,69 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertGreaterThan(end.progress, mid)
         XCTAssertEqual(end.progress, 0.1, accuracy: 0.0001)
         XCTAssertEqual(store.road(now: day(1)).stage, 2)
-        // Der gelbe Punkt bleibt zwischen Start und Zielflagge.
-        XCTAssertGreaterThan(RoadView.shown(0), 0)
-        XCTAssertLessThan(RoadView.shown(1), 0.9)
-        XCTAssertLessThanOrEqual(RoadView.milestoneSteps(total: 365).count, 61)
+    }
+
+    /// Auf jeder Straße fährt das Auto mit jeder Antwort weiter, steht vor der ersten Markierung noch auf dem Bild und hat die
+    /// Ziellinie immer vor sich.
+    @MainActor func testCarFollowsAnswersOnEveryRoad() {
+        for (i, form) in (RoadForm.all + [RoadForm.large]).enumerated() {
+            for marks in [1, 10, 15, 40] {
+                var last = -CGFloat.infinity
+                for done in 0...marks {
+                    let s = RoadView.carPosition(form: form, marks: marks, done: Double(done))
+                    XCTAssertGreaterThan(s, last, "Straße \(i)")
+                    last = s
+                }
+                let step = form.track.length * (form.last - form.first) / CGFloat(marks)
+                XCTAssertLessThan(last, form.track.length * form.last + step * 0.62)
+                XCTAssertEqual(RoadView.carPosition(form: form, marks: marks, done: 99), last, "Nie über die letzte Markierung hinaus")
+            }
+            let start = form.track.point(RoadView.carPosition(form: form, marks: 15, done: 0))
+            let finish = form.track.point(form.track.length * form.last + form.track.length * (form.last - form.first) / 15 * 0.62)
+            for p in [start, finish] {
+                XCTAssertTrue((12...RoadForm.designWidth - 12).contains(p.x) && (0...form.height).contains(p.y), "Straße \(i): \(p)")
+            }
+        }
+        XCTAssertNotEqual(RoadForm.of(stage: 1), RoadForm.of(stage: 2))
+        XCTAssertEqual(RoadForm.of(stage: 1), RoadForm.of(stage: 1 + RoadForm.all.count))
+    }
+
+    /// „12 von 15 richtig“ zählt die ganze Etappe, auch wenn sie in zwei Runden gefahren wurde.
+    @MainActor func testLegScoreCountsWholeLeg() {
+        let store = LearningStore(bank: bank("de"), url: nil)
+        XCTAssertNil(store.legScore(now: noon))
+        let qs = store.todayQuestions(now: noon)
+        for (i, q) in qs.enumerated() { store.record(q, correct: i > 1, leg: true, now: noon) }
+        store.record(store.bank[0], correct: true, now: noon)
+        XCTAssertEqual(store.legScore(now: noon)?.right, qs.count - 2)
+        XCTAssertEqual(store.legScore(now: noon)?.count, qs.count)
+        XCTAssertNil(store.legScore(now: day(1)))
+    }
+
+    /// Tage-Bild: geschaffte Tage, heute, verpasste und der Prüfungstag an der richtigen Stelle.
+    @MainActor func testDayGrid() throws {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = Calendar.current.timeZone
+        // 15.01.2027 ist ein Freitag.
+        let weeks = DayGrid.weeks(done: [day(-2), day(-1)], today: noon, exam: day(10), calendar: cal)
+        XCTAssertEqual(weeks.count, 3)
+        XCTAssertEqual(weeks[0].days, [nil, nil, .done, .done, .today, .open, .open])
+        XCTAssertEqual(weeks[2].days, [.exam, nil, nil, nil, nil, nil, nil])
+        let missed = DayGrid.weeks(done: [day(-3), day(-1)], today: noon, exam: day(3), calendar: cal)
+        XCTAssertEqual(missed[0].days[2], .missed)
+        // Ohne Termin vier Wochen, vergangener Termin zählt wie keiner, nie mehr als acht Spalten.
+        XCTAssertEqual(DayGrid.weeks(done: [], today: noon, exam: nil, calendar: cal).count, 5)
+        XCTAssertEqual(DayGrid.weeks(done: [], today: noon, exam: day(-5), calendar: cal).count, 5)
+        XCTAssertFalse(DayGrid.weeks(done: [], today: noon, exam: day(-5), calendar: cal).flatMap(\.days).contains(.exam))
+        XCTAssertEqual(DayGrid.weeks(done: [day(-30)], today: noon, exam: day(200), calendar: cal).count, DayGrid.maxWeeks)
+        XCTAssertEqual(DayGrid.weeks(done: [day(-30)], today: noon, exam: day(200), calendar: cal)[0].days[4], .today)
+    }
+
+    @MainActor func testWelcomeOnlyOnce() {
+        XCTAssertTrue(WelcomeView.isNeeded(seen: false, shotStage: nil))
+        XCTAssertFalse(WelcomeView.isNeeded(seen: true, shotStage: nil))
+        XCTAssertFalse(WelcomeView.isNeeded(seen: false, shotStage: "2"))
+        XCTAssertTrue(WelcomeView.isNeeded(seen: false, shotStage: "0"))
     }
 
     @MainActor func testExamDay() {
@@ -449,14 +576,49 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertNil(store.data.exams.first?.questionIDs)
     }
 
+    /// Alle Bildschirmfotos zeigen dieselben Zahlen, und Lernkasten, Etappe und Verlauf passen zusammen.
     @MainActor func testDemoIsConsistent() {
         let store = LearningStore(bank: bank("de"), url: nil)
+        store.practiceLimit = FreeLimits.legQuestions
         store.seedDemo(now: noon)
-        XCTAssertEqual(store.data.exams.count, 3)
+        XCTAssertEqual(store.counts, [.shaky: 9, .new: 118, .almost: 84, .solid: 42])
+        XCTAssertEqual(store.counts(topic: .priority)[.shaky], 3)
+        XCTAssertEqual(store.mostShaky, .priority)
+        XCTAssertEqual(store.data.exams.map(\.errorPoints), [19, 14, 9])
+        XCTAssertEqual(store.data.exams.map(\.passed), [false, false, true])
+        for e in store.data.exams { XCTAssertEqual(Set(e.questionIDs ?? []).count, 30) }
         XCTAssertEqual(store.data.doneDays.count, 11)
+        XCTAssertEqual(store.streak(now: noon), 11)
+        XCTAssertEqual(store.road(now: noon).stage, 12)
+        XCTAssertEqual(store.examDay(now: noon), .ahead(38))
         XCTAssertEqual(store.legProgress(now: noon).done, 7)
-        let exams = store.data.exams.reduce(0) { $0 + ($1.answers?.count ?? 0) }
-        XCTAssertGreaterThan(store.readiness.answers, exams)
+        XCTAssertEqual(store.legProgress(now: noon).total, 15)
+        XCTAssertEqual(store.todayQuestions(now: noon).count, 8)
+        XCTAssertEqual(Readiness.level(low: store.readiness.low, high: store.readiness.high), .unsure)
+        store.seedLegDone(now: noon)
+        XCTAssertTrue(store.isLegDone(now: noon))
+        XCTAssertEqual(store.legScore(now: noon)?.right, 12)
+        XCTAssertEqual(store.streak(now: noon), 12)
+        XCTAssertEqual(store.road(now: noon).stage, 12)
+    }
+
+    /// Beispieldaten ersetzen den Lernstand ganz, sie mischen sich nie mit echten Antworten.
+    @MainActor func testSeedsReplaceEverything() {
+        let store = LearningStore(bank: bank("de"), url: nil)
+        for q in store.bank { store.record(q, correct: true, now: noon) }
+        store.seedDemo(now: noon)
+        XCTAssertEqual(store.data.cards.count, 135)
+        store.seedNext(now: noon)
+        XCTAssertEqual(store.road(now: noon).stage, 13)
+        XCTAssertEqual(store.examDay(now: noon), .ahead(37))
+        XCTAssertEqual(store.data.exams.count, 3)
+        store.seedStart(now: noon)
+        XCTAssertTrue(store.data.cards.isEmpty && store.data.exams.isEmpty)
+        XCTAssertEqual(store.road(now: noon).stage, 1)
+        XCTAssertEqual(store.legProgress(now: noon).total, 10)
+        store.seedDemo(now: noon)
+        store.seedPlan(now: noon)
+        XCTAssertTrue(store.data.cards.isEmpty)
     }
 
     // MARK: Schilder
@@ -490,16 +652,55 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertNil(AppRecipe.services().analysis.demoResult)
     }
 
-    func testQuestionsShowTheirJunction() {
+    @MainActor func testQuestionsShowTheirJunction() {
         let scenes = Set(bank("de").compactMap(\.scene))
         XCTAssertEqual(scenes, Set(JunctionScene.allCases))
-        for s in JunctionScene.allCases { XCTAssertTrue(JunctionView.cars(s).contains { $0.car == .own }, s.rawValue) }
+        for s in JunctionScene.allCases {
+            XCTAssertTrue(JunctionView.cars(s).contains { $0.car == .own }, s.rawValue)
+            XCTAssertEqual(Set(JunctionView.cars(s).map { $0.car }), Set(JunctionView.order(s, sign: nil).keys), s.rawValue)
+        }
+    }
+
+    /// § 8 und § 9 StVO: rechts vor links, Linksabbieger warten auf den Gegenverkehr. Bei p35 kommt für Blau das graue Auto von rechts.
+    @MainActor func testJunctionOrder() throws {
+        XCTAssertEqual(JunctionView.order(.rightAndOncoming, sign: nil), [.oncoming: 1, .fromRight: 2, .own: 3])
+        XCTAssertEqual(JunctionView.order(.right, sign: nil), [.fromRight: 1, .own: 2])
+        XCTAssertEqual(JunctionView.order(.right, sign: "306"), [.own: 1, .fromRight: 2])
+        XCTAssertEqual(JunctionView.order(.left, sign: nil), [.own: 1, .fromLeft: 2])
+        XCTAssertEqual(JunctionView.order(.oncomingLeft, sign: nil), [.oncoming: 1, .own: 2])
+        // Die gezeichnete Reihenfolge widerspricht keiner Frage: Wer selbst warten muss, steht nie auf Platz 1.
+        for lang in ["de", "en"] {
+            let p35 = try XCTUnwrap(bank(lang).first { $0.id == "p35" })
+            XCTAssertEqual(p35.scene, .rightAndOncoming)
+            XCTAssertEqual(p35.answers.map(\.correct), [true, true, false])
+            let blueFirst = lang == "de" ? "Blau zuerst" : "blue goes first"
+            XCTAssertFalse(([p35.explanation] + p35.answers.compactMap(\.why)).joined(separator: " ").contains(blueFirst), lang)
+        }
+    }
+
+    /// § 19 Abs. 1 StVO: Vor und auf dem Bahnübergang dürfen Kraftfahrzeuge nicht überholt werden.
+    func testNoOvertakingAtLevelCrossing() throws {
+        for lang in ["de", "en"] {
+            let q = try XCTUnwrap(bank(lang).first { $0.id == "g06" })
+            XCTAssertEqual(q.sign, "201")
+            XCTAssertEqual(q.topic, .signs)
+            let answer = try XCTUnwrap(q.answers.first { $0.text.contains(lang == "de" ? "überholen" : "overtake") })
+            XCTAssertTrue(answer.correct)
+            XCTAssertTrue((answer.why ?? "").contains("19"), lang)
+        }
+    }
+
+    @MainActor func testAnswerStates() {
+        XCTAssertEqual(AnswerRow.outcome(chosen: true, correct: true), .right)
+        XCTAssertEqual(AnswerRow.outcome(chosen: false, correct: true), .missed)
+        XCTAssertEqual(AnswerRow.outcome(chosen: true, correct: false), .wrong)
+        XCTAssertEqual(AnswerRow.outcome(chosen: false, correct: false), .neutral)
     }
 
     // MARK: Erinnerung und Sprachen
 
     /// „Aktiv“ nur, wenn erlaubt und wirklich vorgemerkt.
-    func testReminderStatusIsHonest() {
+    @MainActor func testReminderStatusIsHonest() {
         XCTAssertEqual(StageReminder.status(wanted: nil, authorized: true, scheduled: true), .off)
         XCTAssertEqual(StageReminder.status(wanted: 1080, authorized: true, scheduled: true), .active)
         XCTAssertEqual(StageReminder.status(wanted: 1080, authorized: false, scheduled: true), .blocked)
@@ -531,12 +732,6 @@ final class VorfahrtTests: XCTestCase {
         }
     }
 
-    func testRoadDashesEndBeforeFlag() {
-        XCTAssertLessThan(RoadView.dashEnd(length: 345), 0.9)
-        XCTAssertGreaterThan(RoadView.dashEnd(length: 345), RoadView.shown(1))
-        XCTAssertGreaterThanOrEqual(RoadView.dashEnd(length: 10), 0)
-    }
-
     func testContentLanguage() {
         XCTAssertEqual(ContentLang.resolve(choice: "", app: "de"), "de")
         XCTAssertEqual(ContentLang.resolve(choice: "", app: "en"), "en")
@@ -552,7 +747,7 @@ final class VorfahrtTests: XCTestCase {
             XCTAssertEqual(T("topics.flagged", 1), String(format: T("topics.flagged.one"), 1), lang)
             if lang != "pl" { XCTAssertNotEqual(T("topics.flagged", 1), String(format: T("topics.flagged"), 1), lang) }
             XCTAssertEqual(T("topics.flagged", 2), String(format: T("topics.flagged"), 2), lang)
-            XCTAssertFalse(T("road.caption", 1, "31/01").contains(".one"), lang)
+            XCTAssertFalse(T("today.days", 1).contains(".one"), lang)
         }
         UserDefaults.standard.set("en", forKey: AppLang.key)
         let day = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 31))!
@@ -615,13 +810,6 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertEqual(SignCatalog.ofTheDay(language: "de", now: noon), SignCatalog.ofTheDay(language: "de", now: noon.addingTimeInterval(3600)))
     }
 
-    /// Am Ziel steht das Auto hinter der letzten Markierung, nie außerhalb der Straße.
-    func testCarStopsBehindFinish() {
-        XCTAssertGreaterThan(RoadView.shown(RoadView.past), RoadView.shown(1))
-        XCTAssertLessThan(RoadView.shown(5), 1)
-        XCTAssertEqual(RoadView.shown(-1), RoadView.shown(0))
-    }
-
     /// Die Bezahlseite des Kerns bleibt zu, auch wenn ein Startschalter sie öffnen will: Etavo zeigt die eigene.
     @MainActor func testOwnPaywallOnly() {
         XCTAssertFalse(AppRecipe.services().isPaywallPresented)
@@ -629,7 +817,7 @@ final class VorfahrtTests: XCTestCase {
 
     // MARK: Hilfen
 
-    func testTipSplit() {
+    @MainActor func testTipSplit() {
         let a = QuizView.split("Wo ein Ball rollt, ist ein Kind oft nicht weit. Bremsbereit sein und langsamer fahren.")
         XCTAssertEqual(a.tip, "Wo ein Ball rollt, ist ein Kind oft nicht weit.")
         XCTAssertEqual(a.rest, "Bremsbereit sein und langsamer fahren.")
@@ -637,7 +825,7 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertEqual(b.rest, "")
     }
 
-    func testNumberInput() {
+    @MainActor func testNumberInput() {
         XCTAssertEqual(QuestionBody.parse("1,6"), 1.6)
         XCTAssertEqual(QuestionBody.parse(" 50 "), 50)
         XCTAssertNil(QuestionBody.parse(","))

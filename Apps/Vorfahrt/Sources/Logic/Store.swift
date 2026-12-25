@@ -16,6 +16,8 @@ struct LearningData: Codable, Equatable {
     var legDay: Date?
     var legTotal: Int?
     var legDone: Int?
+    /// Davon richtig beantwortet (für „12 von 15 richtig“ am Ende).
+    var legRight: Int?
     /// Etappe wurde auf die Gratis-Grenze gekürzt.
     var legCapped: Bool?
     /// Voller Umfang der Etappe ohne Gratis-Grenze, festgehalten bei der ersten Antwort (für den Kauf mitten am Tag).
@@ -50,6 +52,8 @@ struct ExamRecord: Codable, Equatable, Identifiable {
     var timeUp: Bool?
 
     var rules: ExamRules { ExamRules(kind ?? .first) }
+    /// Nicht bestanden, obwohl die Fehlerpunkte noch erlaubt wären: zwei Fragen mit 5 Punkten waren falsch (FeV Anlage 7).
+    var failedByFives: Bool { !passed && errorPoints <= rules.maxPoints }
 
     func wrong(in bank: [Question]) -> [Question] {
         guard let ids = questionIDs else { return [] }
@@ -131,9 +135,10 @@ final class LearningStore {
                 data.legCapped = plan.total < full ? true : nil
                 data.legFull = full
                 data.legTotal = plan.total
-                data.legDay = legDay; data.legDone = 0
+                data.legDay = legDay; data.legDone = 0; data.legRight = 0
             }
             data.legDone = (data.legDone ?? 0) + 1
+            if correct { data.legRight = data.legRight.map { $0 + 1 } }
         }
         if data.practiceDay != day { data.practiceDay = day; data.practiceCount = 0 }
         data.practiceCount = (data.practiceCount ?? 0) + 1
@@ -196,6 +201,13 @@ final class LearningStore {
         guard p.total > 0, p.done >= p.total else { return }
         let day = Calendar.current.startOfDay(for: now)
         if !data.doneDays.contains(day) { data.doneDays.append(day); save() }
+    }
+
+    /// Richtige und alle Antworten der heutigen Etappe; nil, solange keine beantwortet ist.
+    func legScore(now: Date = .now) -> (right: Int, count: Int)? {
+        guard let d = data.legDay, Calendar.current.isDate(d, inSameDayAs: now), let right = data.legRight,
+              let count = data.legDone, count > 0 else { return nil }
+        return (right, count)
     }
 
     func isLegDone(now: Date = .now) -> Bool {
@@ -274,19 +286,24 @@ final class LearningStore {
     @discardableResult
     func submitExam(_ draft: ExamDraft, timeUp: Bool = false, now: Date = .now) -> ExamRecord {
         let questions = draft.questions(from: bank)
-        let wrong = draft.wrong(in: questions)
-        let r = draft.rules.evaluate(wrong: wrong)
-        var by: [String: Int] = [:]
-        for q in wrong { by[q.topic.rawValue, default: 0] += q.points }
-        let rec = ExamRecord(date: now, started: draft.start, errorPoints: r.errorPoints, passed: r.passed, byTopic: by, kind: draft.kind,
-                             questionIDs: draft.questionIDs, answers: draft.answers, timeUp: timeUp ? true : nil)
+        let rec = evaluate(draft, timeUp: timeUp, now: now)
         data.exams.append(rec)
-        let wrongIDs = Set(wrong.map(\.id))
+        let wrongIDs = Set(draft.wrong(in: questions).map(\.id))
         // Offene Fragen kosten Punkte, sagen aber nichts über das Können: Lernkasten und Trefferquote bleiben.
         for q in questions where !draft.answer(q.id).isEmpty { apply(q, correct: !wrongIDs.contains(q.id), now: now) }
         data.openExam = nil
         save()
         return rec
+    }
+
+    /// Bewertung einer Prüfung als Eintrag für den Verlauf, ohne etwas zu speichern.
+    private func evaluate(_ draft: ExamDraft, timeUp: Bool, now: Date) -> ExamRecord {
+        let wrong = draft.wrong(in: draft.questions(from: bank))
+        let r = draft.rules.evaluate(wrong: wrong)
+        var by: [String: Int] = [:]
+        for q in wrong { by[q.topic.rawValue, default: 0] += q.points }
+        return ExamRecord(date: now, started: draft.start, errorPoints: r.errorPoints, passed: r.passed, byTopic: by, kind: draft.kind,
+                          questionIDs: draft.questionIDs, answers: draft.answers, timeUp: timeUp ? true : nil)
     }
 
     /// Eine offene Prüfung, deren Zeit abgelaufen ist, wird beim nächsten Öffnen abgegeben (wie in der echten Prüfung).
@@ -331,6 +348,16 @@ final class LearningStore {
 
     func counts(topic: Topic) -> [Stage: Int] {
         Leitner.counts(data.cards, ids: bank.filter { $0.topic == topic }.map(\.id))
+    }
+
+    /// Thema mit den meisten unsicheren Fragen, nil = nichts unsicher.
+    var mostShaky: Topic? {
+        var best: (topic: Topic, count: Int)?
+        for t in Topic.allCases {
+            let n = counts(topic: t)[.shaky] ?? 0
+            if n > (best?.count ?? 0) { best = (t, n) }
+        }
+        return best?.topic
     }
 
     func examDay(now: Date = .now) -> ExamDay {
@@ -398,50 +425,85 @@ final class LearningStore {
         return n
     }
 
-    /// Nur für automatische Bildschirmfotos (`-seedDemo YES`): Ein Lernender übt elf Tage lang über dieselben Wege wie in der
-    /// App (`record`, `submitExam`), dazu drei Übungsprüfungen nachmittags; heute sind sieben Fragen beantwortet.
-    /// So passen Lernkasten, Verlauf und Prüfungsreife zusammen. Nur bei leerem Lernstand.
-    func seedDemo(now: Date = .now) {
-        guard data.cards.isEmpty, data.exams.isEmpty else { return }
+    // MARK: Beispieldaten für Bildschirmfotos (ersetzen immer den ganzen Lernstand)
+
+    /// `-seedDemo YES`: Etappe 12 nach elf Lerntagen, sieben von 15 Fragen beantwortet, noch 38 Tage; dazu drei Übungsprüfungen mit
+    /// 19, 14 und 9 Fehlerpunkten. Feste Zahlen, damit jedes Foto dasselbe zeigt: 9 unsicher, 118 neu, 84 fast sicher, 42 sicher.
+    func seedDemo(days: Int = 11, answered: Int = 7, examIn: Int = 38, now: Date = .now) {
+        deleteAll()
         let cal = Calendar.current
         let today = cal.startOfDay(for: now)
-        func at(_ offset: Int, _ hour: Int, _ minute: Int) -> Date {
-            cal.date(bySettingHour: hour, minute: minute, second: 0, of: cal.date(byAdding: .day, value: offset, to: today)!)!
+        func day(_ n: Int) -> Date { cal.date(byAdding: .day, value: n, to: today) ?? today }
+        let plan: [(topic: Topic, shaky: [String], shakyCount: Int, solid: Int, almost: Int)] = [
+            (.priority, ["p35"], 3, 7, 12), (.behaviour, ["v08"], 2, 9, 18), (.technique, ["t03", "t15"], 2, 3, 9),
+            (.danger, [], 1, 8, 12), (.fitness, ["e01"], 1, 3, 7), (.signs, [], 0, 6, 10), (.environment, [], 0, 2, 6), (.operation, [], 0, 4, 10)
+        ]
+        for p in plan {
+            let all = questions(topic: p.topic).map(\.id)
+            var ids = p.shaky + all.filter { !p.shaky.contains($0) }
+            for id in ids.prefix(p.shakyCount) { data.cards[id] = CardState(stage: .shaky, due: day(-1), right: 1, wrong: 1) }
+            ids.removeFirst(min(p.shakyCount, ids.count))
+            for id in ids.prefix(p.solid) { data.cards[id] = CardState(stage: .solid, due: day(4), right: 3) }
+            ids.removeFirst(min(p.solid, ids.count))
+            for id in ids.prefix(p.almost) { data.cards[id] = CardState(stage: .almost, streak: 1, due: day(2), right: 2) }
         }
-        data.examDate = cal.date(byAdding: .day, value: 38, to: today)
-        var rng = SeededRNG(seed: 7)
-        func knows(_ q: Question) -> Bool {
-            let chance: Double = switch state(q.id).stage { case .new: 0.74; case .shaky: 0.84; case .almost: 0.93; case .solid: 0.97 }
-            return Double.random(in: 0..<1, using: &rng) < chance
-        }
-        for offset in -11 ... -1 {
-            let time = at(offset, 17, 20)
-            for q in todayQuestions(now: time) { record(q, correct: knows(q), leg: true, now: time) }
-            finishLeg(now: time)
-            if [-7, -4, -1].contains(offset) {
-                let questions = examRules.draw(from: bank, using: &rng)
-                var draft = ExamDraft(kind: .first, questions: questions, start: at(offset, 18, 5 + offset + 11))
-                for q in questions {
-                    let right = q.answers.filter(\.correct).compactMap(\.origin)
-                    // Mit jeder Prüfung sicherer.
-                    let ok = Double.random(in: 0..<1, using: &rng) < 0.96 + Double(offset) * 0.018
-                    if q.isNumber { draft.setNumber(ok ? q.number : (q.number ?? 0) + 5, in: q.id) }
-                    else if ok { right.forEach { draft.toggle($0, in: q.id) } }
-                    else { draft.toggle(q.answers.first { !$0.correct }?.origin ?? 0, in: q.id) }
-                }
-                submitExam(draft, now: at(offset, 18, 33 + offset + 11))
-            }
-        }
-        for q in todayQuestions(now: now).prefix(7) { record(q, correct: knows(q), leg: true, now: now) }
+        data.tallies = [
+            String(Stage.new.rawValue): HitTally(right: 114, total: 135), String(Stage.shaky.rawValue): HitTally(right: 20, total: 24),
+            String(Stage.almost.rawValue): HitTally(right: 60, total: 65), String(Stage.solid.rawValue): HitTally(right: 40, total: 42)
+        ]
+        data.doneDays = (1...max(1, days)).reversed().map { day(-$0) }
+        data.examDate = day(examIn)
+        data.legDay = today
+        data.legTotal = 15; data.legFull = 15; data.legDone = answered; data.legRight = answered
+        data.practiceDay = today; data.practiceCount = answered
+        data.reminderMinutes = 18 * 60
+        func evening(_ n: Int) -> Date { cal.date(bySettingHour: 18, minute: 30, second: 0, of: day(n)) ?? day(n) }
+        data.exams = [
+            sampleExam(wrong: ["p10", "e05", "v25", "g01"], date: evening(-7)),
+            sampleExam(wrong: ["p13", "e08", "v04"], date: evening(-4)),
+            sampleExam(wrong: ["e01", "t15"], date: evening(-1))
+        ]
         save()
     }
 
+    /// Eine Übungsprüfung, in der genau diese Fragen falsch beantwortet sind.
+    func sampleExam(wrong: [String], date: Date) -> ExamRecord {
+        var rng = SeededRNG(seed: 7)
+        var list = ExamRules().draw(from: bank, using: &rng)
+        for q in bank where wrong.contains(q.id) && !list.contains(where: { $0.id == q.id }) {
+            if let i = list.lastIndex(where: { $0.basis == q.basis && !wrong.contains($0.id) }) { list[i] = q }
+        }
+        var draft = ExamDraft(kind: .first, questions: list, start: date.addingTimeInterval(-1500))
+        for q in list {
+            let isWrong = wrong.contains(q.id)
+            if q.isNumber {
+                draft.setNumber(isWrong ? (q.number ?? 0) + 5 : q.number, in: q.id)
+            } else {
+                let picks = isWrong ? Array(q.answers.filter { !$0.correct }.prefix(1)) : q.answers.filter(\.correct)
+                for a in picks { if let origin = a.origin { draft.toggle(origin, in: q.id) } }
+            }
+        }
+        return evaluate(draft, timeUp: false, now: date)
+    }
+
+    /// `-seedNext YES`: der Tag danach, Etappe 13 mit vier Antworten.
+    func seedNext(now: Date = .now) { seedDemo(days: 12, answered: 4, examIn: 37, now: now) }
+
+    /// `-seedStart YES`: erste Etappe, noch keine Antwort, Prüfung in 49 Tagen.
+    func seedStart(now: Date = .now) {
+        deleteAll()
+        setExamDate(Calendar.current.date(byAdding: .day, value: 49, to: now))
+    }
+
     /// Nur für Bildschirmfotos (`-seedPlan YES`): eben ausgefüllter Fragebogen, Prüfung in etwa zwei Wochen.
-    func seedPlan(now: Date = .now) { setExamDate(Calendar.current.date(byAdding: .day, value: 14, to: now), rough: true) }
+    func seedPlan(now: Date = .now) {
+        deleteAll()
+        setExamDate(Calendar.current.date(byAdding: .day, value: 14, to: now), rough: true)
+    }
 
     /// Nur für Bildschirmfotos (`-shotOpen legdone`): den Rest der heutigen Etappe beantworten.
     func seedLegDone(now: Date = .now) {
-        for (i, q) in todayQuestions(now: now).enumerated() { record(q, correct: i > 1, leg: true, now: now) }
+        for (i, q) in todayQuestions(now: now).enumerated() { record(q, correct: i > 2, leg: true, now: now) }
     }
 
     /// Nur für Bildschirmfotos: Gratis-Fragen des Tages sind verbraucht (`-shotLimit YES`).

@@ -112,7 +112,7 @@
  },
  {
   "id": "g06",
-  "topic": "danger",
+  "topic": "signs",
   "basis": "G",
   "points": 4,
   "text": "You approach this sign. What applies?",
@@ -128,12 +128,12 @@
     "why": "The St Andrew’s cross applies even without a barrier."
    },
    {
-    "text": "I must not overtake here",
+    "text": "I must not overtake motor vehicles here",
     "correct": true,
-    "why": "When overtaking you could get stuck on the tracks."
+    "why": "The ban applies from sign 151 or 156 until you are across the level crossing (§ 19 StVO)."
    }
   ],
-  "explanation": "St Andrew's cross: rail vehicles have priority. No overtaking before level crossings (StVO § 19).",
+  "explanation": "St Andrew's cross: rail vehicles have priority. You must not overtake motor vehicles from sign 151 (level crossing) or 156 (marker post with three stripes) until you are across the level crossing (StVO § 19 para. 1).",
   "sign": "201"
  },
  {
@@ -5729,7 +5729,7 @@
    {
     "text": "The blue car from the right",
     "correct": true,
-    "why": "Traffic from the right goes first, so blue goes first."
+    "why": "Priority to the right: blue goes before you."
    },
    {
     "text": "The grey car coming towards me",
@@ -5742,7 +5742,7 @@
     "why": "Two rules apply against you here."
    }
   ],
-  "explanation": "Blue comes from the right (StVO § 8), grey comes towards you and you turn left (StVO § 9 para. 3). You wait for both.",
+  "explanation": "You wait for both: blue comes from your right (StVO § 8), grey comes towards you while you turn left (StVO § 9 para. 3). Grey goes first, because for blue, grey comes from the right.",
   "scene": "rightAndOncoming"
  }
 ]

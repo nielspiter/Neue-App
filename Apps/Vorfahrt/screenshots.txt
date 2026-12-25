@@ -1,38 +1,43 @@
-# Name und Startargumente je Bildschirmfoto (Store-Reihenfolge; "dark"/"light" schaltet das Aussehen um).
-# -seedDemo YES = frischer Beispiel-Lernstand, -seedPlan YES = eben ausgefüllter Fragebogen, -seedEmpty YES = ganz neu,
-# -shotLimit YES = Gratis-Grenze erreicht, -shotOpen quiz|legdone|exam|overview|result (-shotID <Frage>, -shotFeedback YES),
-# -shotScroll bottom = Seite ganz unten. Höchstens 26 Fotos.
-1-fragebogen -shotStage 0 -seedEmpty YES
-2-plan -shotStage 1 -seedPlan YES
-3-heute -shotStage 2 -seedDemo YES
-4-themen -shotStage 2 -seedDemo YES -startTab topics
-5-schild-erkannt -shotStage 2 -seedDemo YES -startTab signs -shotSign YES
-6-pruefung -shotStage 2 -seedDemo YES -startTab exam
-7-ich -shotStage 2 -seedDemo YES -startTab me
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-9-frage-kreuzung -shotStage 2 -seedDemo YES -shotOpen quiz -shotID p35
-10-frage-rueckmeldung -shotStage 2 -seedDemo YES -shotOpen quiz -shotID g06 -shotFeedback YES
-11-etappe-geschafft -shotStage 2 -seedDemo YES -shotOpen legdone
-12-pruefung-laeuft -shotStage 2 -seedDemo YES -startTab exam -shotOpen exam
-13-pruefung-ergebnis -shotStage 2 -seedDemo YES -startTab exam -shotOpen result
-14-schilder -shotStage 2 -seedDemo YES -startTab signs -shotScroll bottom
-15-zustimmung -shotStage 2 -seedDemo YES -startTab signs -shotAlert consent
+# Name und Startargumente je Bildschirmfoto, gleiche Namen wie im Entwurf ("dark"/"light" schaltet das Aussehen um).
+# Beispieldaten ersetzen immer den ganzen Lernstand: -seedDemo YES = Etappe 12, 7 von 15; -seedNext YES = Etappe 13, 4 von 15;
+# -seedStart YES = Etappe 1, 0 von 10; -seedPlan YES = eben ausgefüllter Fragebogen; -seedEmpty YES = ganz neu.
+# -shotOpen quiz|legdone|exam|overview|result|fives (-shotID <Frage>, -shotNumber <Platz>, -shotPick YES, -shotFeedback right|missed|wrong),
+# -shotGroup <Gruppe>, -shotSign YES, -shotLimit YES = Gratis-Grenze erreicht, -shotScroll bottom = Seite ganz unten.
+light
 
-# Größte Schrift
-gross-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-themen -shotStage 2 -seedDemo YES -startTab topics -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-frage -shotStage 2 -seedDemo YES -shotOpen quiz -shotID p35 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-ich -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Leere Zustände zuerst
+01-einstieg -shotStage 0 -seedEmpty YES
+12-erste-etappe -shotStage 2 -seedStart YES
+13-pruefung-leer -shotStage 2 -seedStart YES -startTab exam
+plan -shotStage 1 -seedPlan YES
+
+02-heute -shotStage 2 -seedDemo YES
+03-frage-kreuzung -shotStage 2 -seedDemo YES -shotOpen quiz -shotID p35 -shotNumber 8
+04-rueckmeldung -shotStage 2 -seedDemo YES -shotOpen quiz -shotID p35 -shotNumber 8 -shotFeedback missed
+05-schildfrage -shotStage 2 -seedDemo YES -shotOpen quiz -shotID g06 -shotNumber 9 -shotFeedback right
+06-etappe-geschafft -shotStage 2 -seedDemo YES -shotOpen legdone
+07-themen -shotStage 2 -seedDemo YES -startTab topics
+08-pruefung -shotStage 2 -seedDemo YES -startTab exam
+09-pruefung-ergebnis -shotStage 2 -seedDemo YES -startTab exam -shotOpen result
+10-schilder -shotStage 2 -seedDemo YES -startTab signs -shotGroup priority
+11-schild-erkannt -shotStage 2 -seedDemo YES -startTab signs -shotSign YES
+14-ich -shotStage 2 -seedDemo YES -startTab me
+15-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+22-falsch-gewaehlt -shotStage 2 -seedDemo YES -shotOpen quiz -shotID v08 -shotNumber 12 -shotFeedback wrong
+23-pruefung-zwei-fuenfer -shotStage 2 -seedDemo YES -startTab exam -shotOpen fives
 
 # Dunkel
 dark
-dunkel-heute -shotStage 2 -seedDemo YES
-dunkel-frage -shotStage 2 -seedDemo YES -shotOpen quiz -shotID p02 -shotFeedback YES
-dunkel-schilder -shotStage 2 -seedDemo YES -startTab signs
-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+16-heute-dunkel -shotStage 2 -seedNext YES
 light
 
-# Andere Sprachen
-en-heute -shotStage 2 -seedDemo YES -app.language en
+# Größte Schrift
+17-gross-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18-gross-frage -shotStage 2 -seedDemo YES -shotOpen quiz -shotID p35 -shotNumber 8 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+19-gross-frage-antworten -shotStage 2 -seedDemo YES -shotOpen quiz -shotID p35 -shotNumber 8 -shotPick YES -shotScroll bottom -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+21-gross-bezahlseite-unten -shotStage 2 -seedDemo YES -showPaywall YES -shotScroll bottom -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+
+# Engste Seiten in Französisch und Polnisch
 fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
 pl-themen -shotStage 2 -seedDemo YES -startTab topics -app.language pl

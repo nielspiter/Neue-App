@@ -63,7 +63,7 @@
   "number": "151",
   "group": "danger",
   "name": "Bahnübergang",
-  "meaning": "Ein Bahnübergang kommt. Schienenfahrzeuge haben Vorrang, ab hier nicht überholen."
+  "meaning": "Ein Bahnübergang kommt. Schienenfahrzeuge haben Vorrang. Ab hier bis über den Bahnübergang keine Kraftfahrzeuge überholen."
  },
  {
   "number": "201",

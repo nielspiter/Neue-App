@@ -38,7 +38,7 @@ struct SignView: View {
 
     @ViewBuilder private var drawing: some View {
         if base.hasPrefix("1") { danger }
-        else if ["201", "205", "206", "208", "301", "306", "307", "308", "720"].contains(base) { priority }
+        else if PrioritySigns.numbers.contains(base) { priority }
         else if base.hasPrefix("3") { guide }
         else if ["209", "215", "220", "222", "224", "237", "239", "240", "242.1", "244.1", "245"].contains(base) { mandatory }
         else { forbidden }
@@ -80,46 +80,17 @@ struct SignView: View {
         }
     }
 
+    /// Vorfahrt und Bahnübergang: auf einem Raster von 100 × 100 gezeichnet (`PrioritySigns`).
     @ViewBuilder private var priority: some View {
-        let s = size
-        switch base {
-        case "201":
-            ForEach([45.0, -45.0], id: \.self) { a in
-                Rectangle().fill(Palette.signRed).frame(width: s * 0.98, height: s * 0.16)
-                    .overlay(Rectangle().fill(.white).frame(width: s * 0.62, height: s * 0.16))
-                    .overlay(Rectangle().stroke(Color.black.opacity(0.25), lineWidth: 0.5))
-                    .rotationEffect(.degrees(a))
-            }
-        case "205":
-            SignFormShape(form: .triangle).fill(Palette.signRed).rotationEffect(.degrees(180))
-            SignFormShape(form: .triangle).fill(.white).rotationEffect(.degrees(180)).scaleEffect(0.62).offset(y: -s * 0.07)
-        case "206":
-            SignFormShape(form: .octagon).fill(.white)
-            SignFormShape(form: .octagon).fill(Palette.signRed).scaleEffect(0.94)
-            Text(verbatim: "STOP").font(.system(size: s * 0.29, weight: .heavy)).foregroundStyle(.white)
-        case "208":
-            prohibition { HStack(spacing: s * 0.05) { arrow(0.2, 0.46, up: false); arrow(0.2, 0.46, Palette.signRed) } }
-        case "301":
-            warning {
-                ZStack {
-                    arrow(0.17, 0.4)
-                    Rectangle().fill(.black).frame(width: s * 0.28, height: s * 0.05).offset(y: s * 0.04)
-                }
-            }
-        case "306": mainRoad
-        case "307":
-            mainRoad
-            ForEach([-0.06, 0.0, 0.06], id: \.self) { d in
-                Rectangle().fill(Color.black.opacity(0.75)).frame(width: s * 0.025, height: s * 0.66)
-                    .rotationEffect(.degrees(45)).offset(x: s * d, y: s * d)
-            }
-        case "308":
-            blueSquare { HStack(spacing: s * 0.04) { arrow(0.2, 0.38, Palette.signRed, up: false); arrow(0.28, 0.62, .white) } }
-        case "720":
-            Rectangle().fill(.black).frame(width: s * 0.8, height: s * 0.6)
-            symbol(.right, 0.52, 0.44, Color(hex: 0x23A455))
-        default: unknown
+        let number = base
+        Canvas { base, size in
+            var ctx = base
+            let k = size.width / 106
+            ctx.scaleBy(x: k, y: k)
+            ctx.translateBy(x: 3, y: 3)
+            PrioritySigns.draw(number, ctx)
         }
+        .frame(width: size, height: size)
     }
 
     @ViewBuilder private var mandatory: some View {
@@ -220,7 +191,7 @@ struct SignView: View {
         case "331.1": blueSquare { symbol(.car, 0.66, 0.54, .white) }
         case "350": blueSquare {
             ZStack {
-                SignFormShape(form: .triangle).fill(.white).frame(width: s * 0.8, height: s * 0.74)
+                TriangleShape().fill(.white).frame(width: s * 0.8, height: s * 0.74)
                 symbol(.walk, 0.3, 0.36).offset(y: s * 0.1)
             }
         }
@@ -243,12 +214,6 @@ struct SignView: View {
             Text(verbatim: number).font(.system(size: size * 0.2, weight: .semibold)).foregroundStyle(Palette.muted)
                 .lineLimit(1).minimumScaleFactor(0.5).padding(4)
         }
-    }
-
-    @ViewBuilder private var mainRoad: some View {
-        SignFormShape(form: .diamond).fill(.white)
-        SignFormShape(form: .diamond).fill(Palette.signYellow).scaleEffect(0.7)
-        SignFormShape(form: .diamond).stroke(Color.black.opacity(0.6), lineWidth: 1)
     }
 
     private var road: Path {
@@ -284,15 +249,22 @@ struct SignView: View {
     private func dot(_ c: Color) -> some View { Circle().fill(c).frame(width: size * 0.085, height: size * 0.085) }
 
     private func wedge(_ angle: Double) -> some View {
-        SignFormShape(form: .triangle).fill(.black).frame(width: size * 0.12, height: size * 0.12).rotationEffect(.degrees(angle))
+        TriangleShape().fill(.black).frame(width: size * 0.12, height: size * 0.12).rotationEffect(.degrees(angle))
     }
 
     private func warning<C: View>(@ViewBuilder _ content: () -> C) -> some View {
         ZStack {
-            SignFormShape(form: .triangle).fill(Palette.signRed)
-            SignFormShape(form: .triangle).fill(.white).scaleEffect(0.72).offset(y: size * 0.05)
+            Canvas { base, size in
+                var ctx = base
+                let k = size.width / 106
+                ctx.scaleBy(x: k, y: k)
+                ctx.translateBy(x: 3, y: 3)
+                PrioritySigns.warningFrame(ctx)
+            }
+            .frame(width: size, height: size)
             // Das Bild steht auf einer Grundlinie knapp über dem roten Rand, dort ist das Dreieck am breitesten.
-            content().frame(width: size, height: size * 0.6, alignment: .bottom).offset(y: size * 0.035)
+            content().frame(width: size, height: size * 0.6, alignment: .bottom)
+                .scaleEffect(0.86, anchor: .bottom).offset(y: -size * 0.04)
         }
     }
 
@@ -374,79 +346,124 @@ struct LongArrow: Shape {
     }
 }
 
-/// Kreuzung von oben: eigenes Auto gelb (von unten), andere Autos blau oder grau, Pfeile zeigen, wohin jeder will.
-struct JunctionView: View {
-    let scene: JunctionScene
-    var height: CGFloat = 210
+/// Zeichen 201 bis 308 und Grünpfeil auf einem Raster von 100 × 100, nach StVO Anlage 1 bis 3.
+enum PrioritySigns {
+    static let numbers: Set<String> = ["201", "205", "206", "208", "301", "306", "307", "308", "720"]
 
-    enum Car { case own, fromRight, fromLeft, oncoming }
-
-    /// Wer steht wo und biegt links ab?
-    static func cars(_ s: JunctionScene) -> [(car: Car, turnsLeft: Bool)] {
-        switch s {
-        case .right: [(.own, false), (.fromRight, false)]
-        case .left: [(.own, false), (.fromLeft, false)]
-        case .oncomingLeft: [(.own, true), (.oncoming, false)]
-        case .tee: [(.own, true), (.fromRight, false)]
-        case .bothLeft: [(.own, true), (.oncoming, true)]
-        case .rightAndOncoming: [(.own, true), (.fromRight, false), (.oncoming, false)]
+    static func draw(_ number: String, _ ctx: GraphicsContext) {
+        switch number {
+        case "201": cross(ctx)
+        case "205": giveWay(ctx)
+        case "206": stop(ctx)
+        case "208":
+            ring(ctx)
+            arrow(ctx, x: 37, y: 51, width: 20, height: 46, shaft: 8, .black, up: false)
+            arrow(ctx, x: 63, y: 49, width: 20, height: 46, shaft: 8, Palette.signRed, up: true)
+        case "301":
+            warningFrame(ctx)
+            fill(ctx, [(50, 32), (59.5, 46.5), (54, 46.5), (54, 75), (46, 75), (46, 46.5), (40.5, 46.5)], .black)
+            ctx.fill(Path(CGRect(x: 34.5, y: 57.5, width: 31, height: 5)), with: .color(.black))
+        case "306": diamond(ctx)
+        case "307":
+            diamond(ctx)
+            for k in [-8.0, -4, 0, 4, 8] {
+                var p = Path()
+                p.move(to: CGPoint(x: 26.5 + k, y: 73.5 + k)); p.addLine(to: CGPoint(x: 73.5 + k, y: 26.5 + k))
+                ctx.stroke(p, with: .color(.black), lineWidth: 2)
+            }
+        case "308":
+            ctx.fill(Path(roundedRect: CGRect(x: 3, y: 3, width: 94, height: 94), cornerRadius: 6), with: .color(Palette.signBlue))
+            arrow(ctx, x: 33, y: 58, width: 20, height: 50, shaft: 8, Palette.signRed, up: false)
+            arrow(ctx, x: 64, y: 50, width: 30, height: 72, shaft: 13, .white, up: true)
+        case "720":
+            ctx.fill(Path(roundedRect: CGRect(x: 8, y: 8, width: 84, height: 84), cornerRadius: 3), with: .color(.black))
+            fill(ctx, [(20, 44), (52, 44), (52, 29), (82, 50), (52, 71), (52, 56), (20, 56)], Color(hex: 0x12A150))
+        default: break
         }
     }
 
-    var body: some View {
-        Canvas { ctx, size in
-            let c = CGPoint(x: size.width / 2, y: size.height / 2)
-            let half: CGFloat = height < 180 ? 26 : 38
-            let ground = Path(CGRect(origin: .zero, size: size))
-            ctx.fill(ground, with: .color(Palette.card))
-            var road = Path(CGRect(x: 0, y: c.y - half, width: size.width, height: 2 * half))
-            let top = scene == .tee ? c.y : 0
-            road.addPath(Path(CGRect(x: c.x - half, y: top, width: 2 * half, height: size.height - top)))
-            ctx.fill(road, with: .color(Palette.asphalt))
-            var dashes = Path()
-            dashes.move(to: CGPoint(x: 0, y: c.y)); dashes.addLine(to: CGPoint(x: c.x - half, y: c.y))
-            dashes.move(to: CGPoint(x: c.x + half, y: c.y)); dashes.addLine(to: CGPoint(x: size.width, y: c.y))
-            dashes.move(to: CGPoint(x: c.x, y: c.y + half)); dashes.addLine(to: CGPoint(x: c.x, y: size.height))
-            if scene != .tee { dashes.move(to: CGPoint(x: c.x, y: 0)); dashes.addLine(to: CGPoint(x: c.x, y: c.y - half)) }
-            ctx.stroke(dashes, with: .color(.white.opacity(0.85)), style: StrokeStyle(lineWidth: 2, dash: [9, 7]))
-            for item in Self.cars(scene) { draw(item.car, turnsLeft: item.turnsLeft, in: ctx, size: size, half: half) }
-        }
-        .frame(height: height)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.card))
-        .accessibilityElement()
-        .accessibilityLabel(T("quiz.scene.a11y"))
+    /// Rotes Dreieck mit runden Ecken, Spitze oben.
+    static func warningFrame(_ ctx: GraphicsContext) {
+        rounded(ctx, [(50, 7), (97, 88.5), (3, 88.5)], Palette.signRed, 6)
+        rounded(ctx, [(50, 25), (80.5, 78), (19.5, 78)], .white, 2)
     }
 
-    /// Zeichnet jedes Auto so, als käme es von unten, und dreht die Fläche passend.
-    private func draw(_ car: Car, turnsLeft: Bool, in base: GraphicsContext, size: CGSize, half: CGFloat) {
+    private static func polygon(_ list: [(Double, Double)]) -> Path {
+        var p = Path()
+        p.addLines(list.map { CGPoint(x: $0.0, y: $0.1) })
+        p.closeSubpath()
+        return p
+    }
+
+    private static func fill(_ ctx: GraphicsContext, _ list: [(Double, Double)], _ color: Color) {
+        ctx.fill(polygon(list), with: .color(color))
+    }
+
+    private static func rounded(_ ctx: GraphicsContext, _ list: [(Double, Double)], _ color: Color, _ width: CGFloat) {
+        let p = polygon(list)
+        ctx.fill(p, with: .color(color))
+        ctx.stroke(p, with: .color(color), style: StrokeStyle(lineWidth: width, lineJoin: .round))
+    }
+
+    /// Andreaskreuz: erst die Umrisse beider Balken, dann die Flächen. So bleibt der Umriss an der Kreuzung geschlossen.
+    private static func cross(_ base: GraphicsContext) {
+        func turned(_ draw: (GraphicsContext) -> Void) {
+            for angle in [56.0, -56.0] {
+                var ctx = base
+                ctx.translateBy(x: 50, y: 50)
+                ctx.rotate(by: .degrees(angle))
+                draw(ctx)
+            }
+        }
+        let bar = CGRect(x: -53, y: -8, width: 106, height: 16)
+        turned { $0.stroke(Path(bar), with: .color(Color(hex: 0x7A828C)), lineWidth: 2.6) }
+        turned { $0.fill(Path(bar), with: .color(.white)) }
+        turned { ctx in
+            ctx.fill(Path(CGRect(x: -53, y: -8, width: 25, height: 16)), with: .color(Palette.signRed))
+            ctx.fill(Path(CGRect(x: 28, y: -8, width: 25, height: 16)), with: .color(Palette.signRed))
+        }
+    }
+
+    private static func giveWay(_ ctx: GraphicsContext) {
+        rounded(ctx, [(50, 93), (3, 11.5), (97, 11.5)], Palette.signRed, 6)
+        rounded(ctx, [(50, 74), (20.5, 22.5), (79.5, 22.5)], .white, 2)
+    }
+
+    private static func stop(_ ctx: GraphicsContext) {
+        func octagon(_ r: Double) -> Path {
+            polygon((0..<8).map { i in
+                let a = (22.5 + 45 * Double(i)) * Double.pi / 180
+                return (50 + r * cos(a), 50 + r * sin(a))
+            })
+        }
+        ctx.fill(octagon(52), with: .color(.white))
+        ctx.stroke(octagon(52), with: .color(Color(hex: 0x9BA2AB)), lineWidth: 0.8)
+        ctx.fill(octagon(48.5), with: .color(Palette.signRed))
+        ctx.draw(Text(verbatim: "STOP").font(.system(size: 31, weight: .bold)).foregroundColor(.white), at: CGPoint(x: 50, y: 50))
+    }
+
+    private static func ring(_ ctx: GraphicsContext) {
+        ctx.fill(Path(ellipseIn: CGRect(x: 2, y: 2, width: 96, height: 96)), with: .color(Palette.signRed))
+        ctx.fill(Path(ellipseIn: CGRect(x: 12, y: 12, width: 76, height: 76)), with: .color(.white))
+    }
+
+    private static func diamond(_ base: GraphicsContext) {
         var ctx = base
-        ctx.translateBy(x: size.width / 2, y: size.height / 2)
-        let angle: Double = switch car { case .own: 0; case .fromRight: -90; case .oncoming: 180; case .fromLeft: 90 }
-        ctx.rotate(by: .degrees(angle))
-        let lane = half / 2
-        let color: Color = switch car { case .own: Palette.marker; case .oncoming: Color(hex: 0xC3C8CE); default: Color(hex: 0x6FA8F0) }
-        var way = Path()
-        way.move(to: CGPoint(x: lane, y: half + 6))
-        let end: CGPoint
-        if turnsLeft {
-            // Weiter innen in der Spur und ein Stück länger: Sonst liegt die Spitze auf der des Autos, das dieselbe Spur geradeaus fährt.
-            end = CGPoint(x: -half - 32, y: -lane + 11)
-            way.addQuadCurve(to: end, control: CGPoint(x: lane * 0.2, y: -lane * 0.6))
-        } else {
-            end = CGPoint(x: lane, y: -half - 6)
-            way.addLine(to: end)
-        }
-        ctx.stroke(way, with: .color(color), style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
-        var head = Path()
-        if turnsLeft {
-            head.move(to: CGPoint(x: end.x + 6, y: end.y - 6)); head.addLine(to: end); head.addLine(to: CGPoint(x: end.x + 6, y: end.y + 6))
-        } else {
-            head.move(to: CGPoint(x: end.x - 7, y: end.y + 7)); head.addLine(to: end); head.addLine(to: CGPoint(x: end.x + 7, y: end.y + 7))
-        }
-        ctx.stroke(head, with: .color(color), style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
-        let body = CGRect(x: lane - 11, y: half + 12, width: 22, height: 40)
-        ctx.fill(Path(roundedRect: body, cornerRadius: 6), with: .color(color))
-        ctx.fill(Path(roundedRect: CGRect(x: body.minX + 3, y: body.minY + 9, width: 16, height: 8), cornerRadius: 2), with: .color(Palette.asphalt.opacity(0.8)))
-        ctx.fill(Path(roundedRect: CGRect(x: body.minX + 3, y: body.maxY - 8, width: 16, height: 4), cornerRadius: 1.5), with: .color(Palette.asphalt.opacity(0.8)))
+        ctx.translateBy(x: 50, y: 50)
+        ctx.rotate(by: .degrees(45))
+        let outer = Path(roundedRect: CGRect(x: -34.5, y: -34.5, width: 69, height: 69), cornerRadius: 3.5)
+        ctx.fill(outer, with: .color(.white))
+        ctx.stroke(outer, with: .color(Color(hex: 0x4A4F57)), lineWidth: 1)
+        ctx.fill(Path(roundedRect: CGRect(x: -24.5, y: -24.5, width: 49, height: 49), cornerRadius: 2.5), with: .color(Palette.signYellow))
+    }
+
+    /// Gerader Pfeil um seine Mitte.
+    private static func arrow(_ ctx: GraphicsContext, x: Double, y: Double, width: Double, height: Double, shaft: Double, _ color: Color, up: Bool) {
+        let f: Double = up ? 1 : -1
+        let head = min(height * 0.45, width * 0.75)
+        let tip = -height / 2, neck = tip + head
+        let list: [(Double, Double)] = [(0, tip), (width / 2, neck), (shaft / 2, neck), (shaft / 2, height / 2),
+                                        (-shaft / 2, height / 2), (-shaft / 2, neck), (-width / 2, neck)]
+        fill(ctx, list.map { (x + $0.0, y + f * $0.1) }, color)
     }
 }

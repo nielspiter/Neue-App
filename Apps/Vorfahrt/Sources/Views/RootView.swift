@@ -7,6 +7,8 @@ struct Session: Identifiable {
     let id = UUID()
     let kind: Kind
     let questions: [Question]
+    /// Schon beantwortete Fragen der Etappe vor dieser Runde: Balken und Zähler zeigen immer die ganze Etappe.
+    var offset = 0
     /// Beginn der Runde (eine Etappe über Mitternacht zählt für diesen Tag).
     let started = Date.now
 }
@@ -24,6 +26,8 @@ final class AppNav {
     var paywall = UserDefaults.standard.bool(forKey: "showPaywall")
     /// Von selbst abgegebene Prüfung, deren Ergebnis noch gezeigt werden soll.
     var finished: ExamRecord?
+    /// Eine Seite braucht den ganzen Bildschirm (Schild erkannt): Leiste und oberer Rand treten zurück.
+    var fullPage = false
 
     /// Startet eine Übungsrunde. Ist die Gratis-Grenze für heute erreicht, öffnet sich stattdessen die Bezahlseite.
     func practice(_ questions: [Question], kind: Session.Kind = .mixed, store: LearningStore) {
@@ -33,7 +37,7 @@ final class AppNav {
             if session == nil { paywall = true } else { paywallNext = true; session = nil }
             return
         }
-        let s = Session(kind: kind, questions: round)
+        let s = Session(kind: kind, questions: round, offset: kind == .leg ? store.legProgress().done : 0)
         if session == nil { session = s } else { next = s; session = nil }
     }
 }
@@ -75,7 +79,7 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .id(today)
-            bar
+            if !nav.fullPage { bar }
         }
         .asphalt()
         // Beim Scrollen verschwindet der Inhalt unter Uhr und Kamera, statt hindurchzuscheinen.
@@ -84,6 +88,7 @@ struct RootView: View {
                 Color.clear.frame(height: 1).background(Palette.bg, ignoresSafeAreaEdges: .top)
                 SoftEdge(toTop: true)
             }
+            .opacity(nav.fullPage ? 0 : 1)
             .allowsHitTesting(false)
         }
         .fullScreenCover(item: $nav.session, onDismiss: {
@@ -125,15 +130,22 @@ struct RootView: View {
         Task { await StageReminder.refresh(store) }
     }
 
-    /// Nur für automatische Bildschirmfotos: `-shotOpen quiz|legdone|exam|overview|result`, `-shotID <Frage>`.
+    /// Nur für automatische Bildschirmfotos: `-shotOpen quiz|legdone|exam|overview|result|fives`, `-shotID <Frage>`,
+    /// `-shotNumber 9` = neunte Frage der Etappe.
     private func openShotIfRequested() {
         guard let what = UserDefaults.standard.string(forKey: "shotOpen"), nav.session == nil else { return }
         let id = UserDefaults.standard.string(forKey: "shotID") ?? "p01"
         switch what {
-        case "quiz", "legdone":
-            nav.session = Session(kind: .leg, questions: store.bank.filter { $0.id == id } + store.todayQuestions().prefix(9))
+        case "quiz":
+            let number = max(1, UserDefaults.standard.integer(forKey: "shotNumber"))
+            let rest = store.bank.filter { $0.id != id }.prefix(max(0, 15 - number))
+            nav.session = Session(kind: .leg, questions: store.bank.filter { $0.id == id } + rest, offset: number - 1)
+        case "legdone":
+            let offset = store.legProgress().done
+            nav.session = Session(kind: .leg, questions: store.todayQuestions(), offset: offset)
         case "exam", "overview": nav.session = Session(kind: .exam(store.data.openExam ?? store.startExam()), questions: [])
-        case "result": nav.finished = store.data.exams.last { !$0.passed } ?? store.data.exams.last
+        case "result": nav.finished = store.data.exams.last { $0.passed } ?? store.data.exams.last
+        case "fives": nav.finished = store.sampleExam(wrong: ["e01", "p01"], date: .now)
         default: break
         }
     }
@@ -147,7 +159,7 @@ struct RootView: View {
                     nav.tab = item.id
                 } label: {
                     VStack(spacing: 6) {
-                        Image(systemName: item.symbol).symbolVariant(on ? .fill : .none)
+                        Image(systemName: item.symbol)
                             .font(.system(size: 20, weight: on ? .semibold : .regular))
                             .foregroundStyle(on ? Palette.ink : Palette.muted)
                             .frame(height: 22)
@@ -158,7 +170,7 @@ struct RootView: View {
                     }
                     .padding(.top, 10)
                     .frame(maxWidth: .infinity, minHeight: 56, alignment: .top)
-                    .overlay(alignment: .top) { if on { Capsule().fill(Palette.marker).frame(width: 22, height: 4) } }
+                    .overlay(alignment: .top) { if on { UnevenRoundedRectangle(bottomLeadingRadius: 2, bottomTrailingRadius: 2).fill(Palette.marker).frame(width: 24, height: 4) } }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -188,8 +200,7 @@ struct SessionView: View {
     @State private var record: ExamRecord?
     @State private var wrong: [Question]?
     @State private var readinessBefore: Readiness.Estimate?
-    /// Anteil der Etappe vor dieser Runde: Von dort fährt das Auto am Ende weiter.
-    @State private var roadBefore = 0.0
+    /// Gab es vor dieser Prüfung schon eine? Nur dann lohnt der Vergleich mit vorher.
     @State private var hadExam = false
 
     var body: some View {
@@ -205,9 +216,9 @@ struct SessionView: View {
                     }
                 }
             } else if let wrong {
-                LegDoneView(session: session, wrong: wrong, roadBefore: roadBefore) { dismiss() }
+                LegDoneView(session: session, wrong: wrong) { dismiss() }
             } else {
-                QuizView(questions: session.questions, countsForLeg: session.kind == .leg, started: session.started) { w in
+                QuizView(questions: session.questions, offset: session.offset, countsForLeg: session.kind == .leg, started: session.started) { w in
                     if session.kind == .leg { store.finishLeg(now: session.started) }
                     wrong = w
                 }
@@ -215,77 +226,91 @@ struct SessionView: View {
         }
         .asphalt()
         .onAppear {
-            let p = store.legProgress(now: session.started)
-            roadBefore = p.total == 0 ? 0 : Double(p.done) / Double(p.total)
             if UserDefaults.standard.string(forKey: "shotOpen") == "legdone" {
                 store.seedLegDone()
-                store.finishLeg()
-                wrong = Array(session.questions.prefix(2))
+                wrong = ["p35", "v08", "t03"].compactMap { id in store.bank.first { $0.id == id } }
             }
         }
     }
 }
 
-/// Nach einer Übungsrunde. Ist die Etappe geschafft, fährt das Auto über die Ziellinie und die Tage in Folge stehen groß da;
-/// sonst zeigt die Zahl, wie viele richtig waren, und das Auto rückt auf der Etappe vor.
+/// Nach einer Übungsrunde. Ist die Etappe geschafft, fährt das Auto über die Ziellinie; darunter, wie viele richtig waren, die
+/// Tage in Folge und jede falsche Frage zum Nachlesen.
 struct LegDoneView: View {
     let session: Session
     let wrong: [Question]
-    let roadBefore: Double
     let onDone: () -> Void
     @Environment(LearningStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var position: Double?
+    @State private var position: Double = Self.start
+    @State private var review: Question?
+
+    private static let start = 0.36
+    private static let goal = 0.7
 
     private var legDone: Bool { session.kind == .leg && store.isLegDone(now: session.started) }
 
-    /// Wo das Auto nach dieser Runde steht.
-    private var target: Double {
-        if legDone { return RoadView.past }
-        let p = store.legProgress(now: session.started)
-        return p.total == 0 ? 0 : p.done >= p.total ? RoadView.past : Double(p.done) / Double(p.total)
+    /// Richtige Antworten der ganzen Etappe, nicht nur dieser Runde.
+    private var score: (right: Int, count: Int) {
+        if session.kind == .leg { return store.legScore(now: session.started) ?? roundScore }
+        return roundScore
     }
 
+    private var roundScore: (right: Int, count: Int) { (session.questions.count - wrong.count, session.questions.count) }
+
     var body: some View {
-        let count = session.questions.count, right = count - wrong.count
-        let streak = store.streak()
-        let showsStreak = legDone && streak > 1
-        let p = store.legProgress(now: session.started)
-        let stage = store.road(now: session.started).stage
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(legDone ? T("done.leg") : T("done.round")).font(AppFont.head(28, relativeTo: .title)).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                    RoadView(form: .goal, marks: 5, done: 5, showsFinish: legDone, finishGap: 0.45, carAt: position, carScale: 1.6)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: "\(showsStreak ? streak : right)").font(AppFont.number(148)).foregroundStyle(Palette.ink)
-                            .lineLimit(1).minimumScaleFactor(0.5).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                        Text(showsStreak ? T("done.days", streak) : T("done.ofRight", count)).font(AppFont.text(20)).foregroundStyle(Palette.muted)
-                            .fixedSize(horizontal: false, vertical: true)
+                        Text(legDone ? T("done.leg", store.road(now: session.started).stage) : T("done.round"))
+                            .font(AppFont.number(44)).tracking(-1.3).foregroundStyle(Palette.ink)
+                            .frame(maxWidth: 320, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility2).minimumScaleFactor(0.7)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(scoreLine).font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                        mistakes.padding(.top, 26)
                     }
-                    .accessibilityElement(children: .combine)
-                    .padding(.top, 20)
-                    RoadView(marks: max(1, p.total), progress: position ?? roadBefore, label: T("road.stage.a11y", stage, p.done, p.total), height: 170)
-                        .padding(.horizontal, -24).padding(.top, 28)
-                    RoadLabels(left: T("road.of", p.done, p.total), right: T("road.stage", stage))
-                    if showsStreak {
-                        Text(T("done.title", right, count)).font(AppFont.bodyBold).foregroundStyle(Palette.ink).padding(.top, 26)
-                    }
-                    Text(wrong.isEmpty ? T("done.allRight") : T("done.wrongBack", wrong.count))
-                        .font(AppFont.body).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, showsStreak ? 4 : 26)
+                    .padding(.horizontal, 24).padding(.top, 4).padding(.bottom, 36)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 24).padding(.top, 40).padding(.bottom, 24)
             }
+            .ignoresSafeArea(edges: .top)
             LaneButton(title: T("common.done"), systemImage: "checkmark", action: onDone)
-                .padding(.horizontal, 24).padding(.vertical, 12).softFooter()
+                .padding(.horizontal, 24).padding(.vertical, 10).softFooter()
         }
+        .sheet(item: $review) { q in QuestionReview(question: q) { review = nil } }
         .onAppear {
-            guard position == nil else { return }
-            if reduceMotion { position = target } else {
-                position = roadBefore
-                withAnimation(.easeInOut(duration: 1.6).delay(0.35)) { position = target }
+            if reduceMotion { position = Self.goal } else {
+                withAnimation(.easeInOut(duration: 1.6).delay(0.35)) { position = Self.goal }
+            }
+        }
+    }
+
+    private var scoreLine: String {
+        let s = score, streak = store.streak(now: session.started)
+        let first = T("done.score", s.right, s.count)
+        return legDone && streak > 1 ? first + ", " + T("done.streak", streak) + "." : first + "."
+    }
+
+    @ViewBuilder private var mistakes: some View {
+        if wrong.isEmpty {
+            Text(T("done.allRight")).font(AppFont.body).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+        } else {
+            Text(T("done.back", wrong.count)).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(wrong) { q in
+                Button { review = q } label: {
+                    HStack(spacing: 14) {
+                        Text(q.text).font(AppFont.body).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Chevron()
+                    }
+                    .padding(.vertical, 7).frame(minHeight: 60).contentShape(Rectangle())
+                }
+                .buttonStyle(QuietPress())
+                StopLine()
             }
         }
     }

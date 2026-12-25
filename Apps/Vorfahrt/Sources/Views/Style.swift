@@ -2,12 +2,12 @@ import SwiftUI
 import UIKit
 
 /// Grundstil „Etappe“: Weiß, viel Luft, Haarlinien statt Rahmen, Knöpfe in Tinte als Pille, dazu als Markenzeichen
-/// die Straße (`RoadView`) mit dem gelben Auto. Dunkel: echtes Dunkel (#0B0B0F), Tinte und Papier tauschen.
+/// die Straße (`RoadView`) mit dem gelben Auto. Gelb heißt beantwortet, eigenes Auto oder „hier noch üben“. Dunkel: echtes Dunkel (#0B0B0F), Tinte und Papier tauschen.
 /// Alle Farben und Schriften nur hier.
 enum Palette {
     static let bg = Color(light: 0xFFFFFF, dark: 0x0B0B0F)
     static let ink = Color(light: 0x121417, dark: 0xF2F3F5)
-    static let muted = Color(light: 0x666C74, dark: 0xA3A8B0)
+    static let muted = Color(light: 0x626870, dark: 0xA3A8B0)
     /// Hauptknöpfe und aktive Elemente (Tinte); Text darauf `onAccent`.
     static let accent = Color(light: 0x121417, dark: 0xF2F3F5)
     static let onAccent = Color(light: 0xFFFFFF, dark: 0x121417)
@@ -20,11 +20,18 @@ enum Palette {
     static let bad = Color(light: 0xC9343A, dark: 0xFF7A7E)
     /// Ruhige Umrisse, die noch gut zu sehen sind (leere Punkte, Kästchen).
     static let outline = Color(light: 0x9AA0A6, dark: 0x6F757D)
-    /// Straße: deutlich heller als die schwarzen Knöpfe, damit es je Seite nur eine kräftige Fläche gibt.
-    static let asphalt = Color(light: 0x5B626B, dark: 0x3F444C)
-    static let signRed = Color(hex: 0xD7262B)
+    /// Noch nicht gesehene Fragen im Balken auf „Themen“.
+    static let unseen = Color(light: 0xD3D7DC, dark: 0x4A4E57)
+    /// Eingeschalteter Schalter: Sein Knopf ist immer weiß, darum im Dunkeln nicht die helle Tinte.
+    static let toggle = Color(light: 0x121417, dark: 0x6F757D)
+    static let asphalt = Color(light: 0x41464E, dark: 0x363B43)
+    /// Neben der Fahrbahn einer gezeichneten Kreuzung.
+    static let ground = Color(light: 0xEAEDF1, dark: 0x1C1E24)
+    /// Hinter einem Schild in der Frage.
+    static let sky = Color(light: 0xD9E1EA, dark: 0x2A3038)
+    static let signRed = Color(hex: 0xC1121C)
     static let signYellow = Color(hex: 0xFFC400)
-    static let signBlue = Color(hex: 0x1F5FAF)
+    static let signBlue = Color(hex: 0x154889)
     static let signInk = Color(hex: 0x121417)
 }
 
@@ -48,7 +55,6 @@ enum AppFont {
         let name = weight == .heavy || weight == .black || weight == .bold || weight == .semibold ? "NataSans-SemiBold" : "NataSans-Regular"
         return .custom(name, size: size, relativeTo: style)
     }
-    static let hero = number(52)
     static let pageTitle = head(32, relativeTo: .largeTitle)
     static let section = head(19, relativeTo: .title3)
     static let body = text(16)
@@ -77,7 +83,7 @@ struct StopLine: View {
 
 /// Weicher Übergang vom Inhalt zur Seitenfarbe.
 struct SoftEdge: View {
-    static let height: CGFloat = 18
+    static let height: CGFloat = 32
     static let topHeight: CGFloat = 10
     /// true = deckend oben (unter der Uhr), false = deckend unten (über einem Fuß).
     let toTop: Bool
@@ -98,16 +104,16 @@ struct LaneButton: View {
         Button(action: { Haptic.tap(); action() }) {
             HStack {
                 Text(title).font(AppFont.text(17, weight: .semibold, relativeTo: .headline)).multilineTextAlignment(.leading)
+                    .minimumScaleFactor(0.7)
                 Spacer(minLength: 12)
-                Image(systemName: systemImage).font(.system(size: 18, weight: .regular)).accessibilityHidden(true)
+                Image(systemName: systemImage).font(.headline.weight(.regular)).accessibilityHidden(true)
             }
-            .padding(.horizontal, 22)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            // Gesperrt: ruhige Fläche mit lesbarer Schrift statt eines durchscheinenden Knopfs.
+            .padding(.horizontal, 24).padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            // Gesperrt: nur die Kontur mit lesbarer Schrift, keine Füllung.
             .foregroundStyle(!enabled ? Palette.muted : filled ? Palette.onAccent : Palette.ink)
-            .padding(.vertical, 6)
-            .background(!enabled ? Palette.card : filled ? Palette.accent : Palette.bg, in: Capsule())
-            .overlay { if !filled { Capsule().stroke(Palette.outline, lineWidth: 1) } }
+            .background(enabled && filled ? Palette.accent : Palette.bg, in: Capsule())
+            .overlay { if !filled || !enabled { Capsule().strokeBorder(Palette.outline, lineWidth: 1.2) } }
             .contentShape(Rectangle())
         }
         .buttonStyle(QuietPress())
@@ -136,6 +142,20 @@ struct ScreenTitle: View {
     var body: some View {
         Text(text).font(AppFont.pageTitle).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
             .fixedSize(horizontal: false, vertical: true)
+            // Darüber würden lange Wörter wie „Onderwerpen“ zerbrechen.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+}
+
+/// Kreis zum Schließen auf einem Foto.
+struct RoundClose: View {
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.ink)
+                .frame(width: 44, height: 44).background(Palette.bg, in: Circle())
+        }
+        .buttonStyle(.plain).accessibilityLabel(T("common.close"))
     }
 }
 
@@ -152,29 +172,15 @@ struct UnderlineButton: View {
     }
 }
 
-/// Grundformen der Verkehrszeichen.
-enum SignForm { case diamond, octagon, triangle }
-
-struct SignFormShape: Shape {
-    let form: SignForm
+/// Gleichseitiges Dreieck, Spitze oben (Teil einiger gezeichneter Schilder).
+struct TriangleShape: Shape {
     func path(in r: CGRect) -> Path {
-        var p = Path()
-        let c = CGPoint(x: r.midX, y: r.midY), w = r.width, h = r.height
-        switch form {
-        case .diamond:
-            p.move(to: CGPoint(x: c.x, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX, y: c.y))
-            p.addLine(to: CGPoint(x: c.x, y: r.maxY)); p.addLine(to: CGPoint(x: r.minX, y: c.y)); p.closeSubpath()
-        case .octagon:
-            let k = w * 0.29
-            p.move(to: CGPoint(x: r.minX + k, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX - k, y: r.minY))
-            p.addLine(to: CGPoint(x: r.maxX, y: r.minY + k)); p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - k))
-            p.addLine(to: CGPoint(x: r.maxX - k, y: r.maxY)); p.addLine(to: CGPoint(x: r.minX + k, y: r.maxY))
-            p.addLine(to: CGPoint(x: r.minX, y: r.maxY - k)); p.addLine(to: CGPoint(x: r.minX, y: r.minY + k)); p.closeSubpath()
-        case .triangle:
-            p.move(to: CGPoint(x: c.x, y: r.minY + h * 0.05)); p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - h * 0.05))
-            p.addLine(to: CGPoint(x: r.minX, y: r.maxY - h * 0.05)); p.closeSubpath()
+        Path { p in
+            p.move(to: CGPoint(x: r.midX, y: r.minY + r.height * 0.05))
+            p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - r.height * 0.05))
+            p.addLine(to: CGPoint(x: r.minX, y: r.maxY - r.height * 0.05))
+            p.closeSubpath()
         }
-        return p
     }
 }
 

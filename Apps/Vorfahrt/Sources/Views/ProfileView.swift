@@ -2,7 +2,7 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Ich: Prüfungstermin groß, darunter gleich gebaute Zeilen in Gruppen: Lernen, Vollversion, Datenschutz, Hilfe.
+/// Ich: Prüfungstermin groß, alle Tage bis dahin als Bild, darunter gleich gebaute Zeilen in Gruppen: Lernen, Vollversion, Datenschutz, Hilfe.
 struct ProfileView: View {
     @Environment(LearningStore.self) private var store
     @Environment(CoreServices.self) private var core
@@ -20,6 +20,8 @@ struct ProfileView: View {
     @State private var notice: Notice?
     @State private var reminder = StageReminder.Status.off
     @State private var taps = 0
+    @State private var showTime = false
+    @AppStorage(WelcomeView.seenKey) private var welcomeSeen = false
 
     var body: some View {
         ScrollView {
@@ -30,8 +32,8 @@ struct ProfileView: View {
                 row(T("me.perDay"), store.data.dailyGoal.map { "\($0)" } ?? T("me.auto")) { showGoal = true }
                 reminderBlock
                 StopLine()
-                row(T("me.language"), language.isEmpty ? T("me.language.device") : AppLang.nativeName(language)) { showLanguages = true }
                 row(T("me.contentLanguage"), AppLang.nativeName(ContentLang.resolve(choice: content, app: AppLang.current))) { showContent = true }
+                row(T("me.language"), language.isEmpty ? T("me.language.device") : AppLang.nativeName(language)) { showLanguages = true }
                 purchaseBlock
                 privacyBlock
                 title(T("me.section.help"))
@@ -41,7 +43,7 @@ struct ProfileView: View {
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 20)
                 version
             }
-            .padding(.horizontal, 24).padding(.top, 12).padding(.bottom, 32)
+            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 32)
         }
         .shotScroll()
         .sheet(isPresented: $editDate) { ExamDateSheet().environment(store) }
@@ -76,7 +78,7 @@ struct ProfileView: View {
 
     private func title(_ t: String) -> some View {
         Text(t).font(AppFont.section).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-            .padding(.top, 32).padding(.bottom, 4)
+            .padding(.top, 24).padding(.bottom, 2)
     }
 
     private func row(_ title: String, _ value: String = "", symbol: String = "chevron.right", color: Color = Palette.ink,
@@ -85,7 +87,7 @@ struct ProfileView: View {
             Button(action: action) {
                 HStack(spacing: 10) {
                     pair {
-                        Text(title).font(AppFont.body).foregroundStyle(color).multilineTextAlignment(.leading)
+                        Text(title).font(AppFont.text(17)).foregroundStyle(color).multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         if !big { Spacer(minLength: 8) }
                         if !value.isEmpty {
@@ -95,9 +97,9 @@ struct ProfileView: View {
                     if big { Spacer(minLength: 8) }
                     if !symbol.isEmpty { Chevron(symbol: symbol) }
                 }
-                .padding(.vertical, 8).frame(minHeight: 54).contentShape(Rectangle())
+                .padding(.vertical, 8).frame(minHeight: 52).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(QuietPress())
             StopLine()
         }
     }
@@ -116,7 +118,7 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("me.yourExam")).font(AppFont.body).foregroundStyle(Palette.muted)
             pair {
-                Text(examDate).font(AppFont.hero).foregroundStyle(Palette.ink).minimumScaleFactor(0.5).lineLimit(big ? 2 : 1)
+                Text(examDate).font(AppFont.number(46)).tracking(-1.4).foregroundStyle(Palette.ink).minimumScaleFactor(0.5).lineLimit(big ? 2 : 1)
                     .accessibilityAddTraits(.isHeader)
                 if !big { Spacer(minLength: 0); changeDate }
             }
@@ -124,6 +126,7 @@ struct ProfileView: View {
                 .fixedSize(horizontal: false, vertical: true)
             // Bei großer Schrift erst Datum und Resttage, dann der Knopf: Die beiden gehören zusammen.
             if big { changeDate }
+            DayGrid().padding(.top, 20)
         }
     }
 
@@ -138,25 +141,43 @@ struct ProfileView: View {
         case .none: return T("plan.noDate")
         case .past: return T("road.captionPast")
         case .today: return T("road.captionToday")
-        case .ahead(let n): return T("me.daysLeft", n) + (store.data.examDateIsRough == true ? " · " + T("me.about") : "")
+        case .ahead(let n):
+            let done = store.data.doneDays.count
+            let days = T("me.daysLeft", n) + (store.data.examDateIsRough == true ? " (" + T("me.about") + ")" : "")
+            return done > 0 ? days + ", " + T("me.legsDone", done) : days
         }
     }
 
     // MARK: Erinnerung
 
+    /// Uhrzeit neben dem Schalter; Antippen klappt die Wahl der Uhrzeit auf.
     private var reminderBlock: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Toggle(isOn: Binding { store.data.reminderMinutes != nil } set: { setReminder($0 ? 18 * 60 : nil) }) {
-                Text(T("remind.title")).font(AppFont.body).foregroundStyle(Palette.ink)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 14) {
+                pair {
+                    Text(T("remind.title")).font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
+                    if !big { Spacer(minLength: 0) }
+                    if let minutes = store.data.reminderMinutes, isReminderOn {
+                        Button { withAnimation(.easeOut(duration: 0.2)) { showTime.toggle() } } label: {
+                            Text(Self.time(minutes).formatted(.dateTime.hour().minute().locale(AppLang.locale)))
+                                .font(AppFont.body).foregroundStyle(Palette.muted).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain).accessibilityHint(T("remind.time"))
+                    }
+                }
+                if big { Spacer(minLength: 0) }
+                Toggle(T("remind.title"), isOn: Binding { store.data.reminderMinutes != nil } set: { setReminder($0 ? 18 * 60 : nil) })
+                    .labelsHidden().tint(Palette.toggle).padding(.trailing, 2)
             }
-            .tint(Palette.ok).padding(.trailing, 2).frame(minHeight: 54)
+            .frame(minHeight: 52)
             if let minutes = store.data.reminderMinutes {
-                if reminder == .blocked {
+                if !isReminderOn {
                     Text(T("remind.blocked")).font(AppFont.small).foregroundStyle(Palette.warn).fixedSize(horizontal: false, vertical: true)
                     UnderlineButton(title: T("common.openSettings")) {
                         if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) }
                     }
-                } else {
+                } else if showTime {
                     DatePicker(T("remind.time"), selection: Binding { Self.time(minutes) } set: { setReminder(Self.minutes($0)) },
                                displayedComponents: .hourAndMinute)
                         .font(AppFont.body).foregroundStyle(Palette.ink).environment(\.locale, AppLang.locale).padding(.bottom, 10)
@@ -164,6 +185,9 @@ struct ProfileView: View {
             }
         }
     }
+
+    /// Im Simulator sind Mitteilungen gesperrt; Bildschirmfotos mit Beispieldaten zeigen die Zeile wie bei erlaubten Mitteilungen.
+    private var isReminderOn: Bool { reminder != .blocked || FullVersion.isSample }
 
     static func time(_ minutes: Int) -> Date {
         Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now) ?? .now
@@ -176,7 +200,7 @@ struct ProfileView: View {
 
     private func setReminder(_ minutes: Int?) {
         store.setReminder(minutes: minutes)
-        guard minutes != nil else { StageReminder.disable(); reminder = .off; return }
+        guard minutes != nil else { StageReminder.disable(); reminder = .off; showTime = false; return }
         reminder = .active
         Task { reminder = await StageReminder.enable(store) }
     }
@@ -195,17 +219,18 @@ struct ProfileView: View {
             .padding(.vertical, 8).frame(minHeight: 54)
             StopLine()
         } else {
-            row(T("buy.title"), core.purchases.lifetime?.displayPrice ?? "") { nav.paywall = true }
-            Text(T("buy.free", FreeLimits.legQuestions, FreeLimits.examsPerDay, FreeLimits.signPhotos))
-                .font(AppFont.small).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.vertical, 12)
-            StopLine()
+            row(T("buy.title"), FullVersion.samplePrice ?? core.purchases.lifetime?.displayPrice ?? "") { nav.paywall = true }
         }
-        row(T("buy.restore"), symbol: "") {
+        row(T("buy.restore")) {
             Task {
                 if let text = await FullVersion.restore(core.purchases) {
                     notice = Notice(title: T("buy.title"), text: text, cancel: T("common.close"))
                 }
             }
+        }
+        if !core.purchases.hasAccess {
+            Text(T("buy.free", FreeLimits.legQuestions, FreeLimits.examsPerDay, FreeLimits.signPhotos))
+                .font(AppFont.small).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
         }
     }
 
@@ -237,6 +262,7 @@ struct ProfileView: View {
         StageReminder.disable()
         reminder = .off
         nav.tab = "today"
+        welcomeSeen = false
         core.resetOnboarding()
     }
 

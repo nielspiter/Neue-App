@@ -112,7 +112,7 @@
  },
  {
   "id": "g06",
-  "topic": "danger",
+  "topic": "signs",
   "basis": "G",
   "points": 4,
   "text": "Sie nähern sich diesem Zeichen. Was gilt?",
@@ -128,12 +128,12 @@
     "why": "Das Andreaskreuz gilt auch ohne Schranke."
    },
    {
-    "text": "Ich darf hier nicht überholen",
+    "text": "Ich darf hier keine Kraftfahrzeuge überholen",
     "correct": true,
-    "why": "Beim Überholen könnten Sie auf den Gleisen festsitzen."
+    "why": "Das Verbot gilt ab Zeichen 151 oder 156 bis über den Bahnübergang (§ 19 StVO)."
    }
   ],
-  "explanation": "Andreaskreuz: Schienenfahrzeuge haben Vorrang. Vor Bahnübergängen ist Überholen verboten (StVO § 19).",
+  "explanation": "Andreaskreuz: Schienenfahrzeuge haben Vorrang. Kraftfahrzeuge dürfen Sie ab Zeichen 151 (Bahnübergang) oder 156 (dreistreifige Bake) bis über den Bahnübergang nicht überholen (StVO § 19 Abs. 1).",
   "sign": "201"
  },
  {
@@ -5729,7 +5729,7 @@
    {
     "text": "Das blaue Auto von rechts",
     "correct": true,
-    "why": "Rechts vor links, darum fährt Blau zuerst."
+    "why": "Rechts vor links: Blau fährt vor Ihnen."
    },
    {
     "text": "Das graue Auto, das entgegenkommt",
@@ -5742,7 +5742,7 @@
     "why": "Hier gelten gleich zwei Regeln gegen Sie."
    }
   ],
-  "explanation": "Blau kommt von rechts (StVO § 8), Grau kommt entgegen, und Sie biegen links ab (StVO § 9 Abs. 3). Sie warten auf beide.",
+  "explanation": "Sie warten auf beide: Blau kommt für Sie von rechts (StVO § 8), Grau kommt Ihnen beim Linksabbiegen entgegen (StVO § 9 Abs. 3). Grau fährt zuerst, denn für Blau kommt Grau von rechts.",
   "scene": "rightAndOncoming"
  }
 ]

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Heute: ein ruhiger Satz „Noch N Fragen, dann ist die Etappe geschafft“, darunter die Etappe als Straße, der Knopf und
-/// das Schild des Tages. Der Weg bis zur Prüfung steht auf „Themen“, die Prüfungsreife auf „Prüfung“.
+/// Heute: Datum, „Etappe 12“, Resttage, die Etappe als Straße mit der Zahl der beantworteten Fragen, der Knopf und das Schild
+/// des Tages. Ist die Etappe geschafft oder die Gratis-Grenze erreicht, steht das statt der Zahl in der Straße.
 struct TodayView: View {
     @Environment(LearningStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -11,24 +11,29 @@ struct TodayView: View {
     @State private var daySign: SignInfo?
     @State private var detail: SignInfo?
 
+    private var big: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
         let progress = store.legProgress()
         let remaining = max(0, progress.total - progress.done)
         let blocked = store.practiceLeft() == 0
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(dayLine).font(AppFont.body).foregroundStyle(Palette.muted).padding(.top, 12)
-                headline(remaining: remaining, blocked: blocked).padding(.top, 10)
-                StageRoad().padding(.top, 24)
-                button(remaining: remaining, done: progress.done, blocked: blocked).padding(.top, 26)
-                // Erst kurz vor der Grenze: Vorher stört die Zahl nur neben „noch N Fragen“.
-                if !blocked, let left = store.practiceLeft(), left <= 3 {
-                    Text(T("limit.left", left)).font(AppFont.small).foregroundStyle(Palette.muted).padding(.top, 10)
+                header.padding(.horizontal, 24)
+                StageRoad(statement: statement(remaining: remaining, blocked: blocked)).padding(.top, big ? 0 : -6)
+                VStack(alignment: .leading, spacing: 0) {
+                    if blocked || remaining == 0 { ending(blocked: blocked).padding(.bottom, 18) }
+                    button(remaining: remaining, done: progress.done, blocked: blocked)
+                    // Erst kurz vor der Grenze: Vorher stört die Zahl nur neben „7 von 15“.
+                    if !blocked, let left = store.practiceLeft(), left <= 3 {
+                        Text(T("limit.left", left)).font(AppFont.small).foregroundStyle(Palette.muted).padding(.top, 10)
+                    }
+                    if !hintSeen, !["de", "en"].contains(AppLang.current) { ContentHint { hintSeen = true }.padding(.top, 20) }
+                    if let daySign { signOfTheDay(daySign).padding(.top, 12) }
                 }
-                if !hintSeen, !["de", "en"].contains(AppLang.current) { ContentHint { hintSeen = true }.padding(.top, 24) }
-                if let daySign { signOfTheDay(daySign).padding(.top, 34) }
+                .padding(.horizontal, 24).padding(.top, big ? 12 : 20)
             }
-            .padding(.horizontal, 24).padding(.bottom, 32)
+            .padding(.top, 6).padding(.bottom, 24)
         }
         .shotScroll()
         .task(id: content) { daySign = SignCatalog.ofTheDay(language: ContentLang.resolve(choice: content, app: AppLang.current)) }
@@ -40,50 +45,64 @@ struct TodayView: View {
         }
     }
 
-    // MARK: Schild des Tages
-
-    /// Jeden Tag ein anderes Zeichen, erst raten, dann auflösen.
-    private func signOfTheDay(_ s: SignInfo) -> some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .center, spacing: 20))
-        return VStack(alignment: .leading, spacing: 22) {
-            StopLine()
-            layout {
-                SignView(number: s.number, size: 104)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("today.sign")).font(AppFont.small).foregroundStyle(Palette.muted)
-                    Text(T("today.signAsk")).font(AppFont.section).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-                    UnderlineButton(title: T("today.signShow")) { detail = s }
-                }
-            }
-        }
-    }
-
     // MARK: Kopf
 
-    private var dayLine: String {
-        T("today.dayLine", store.road().stage, Date.now.formatted(.dateTime.weekday(.wide).locale(AppLang.locale)))
+    /// Bei sehr großer Schrift nur die Resttage und die Etappe, sonst rutscht der Knopf aus dem ersten Bild.
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if big {
+                Text(RoadText.days(store, short: true)).font(AppFont.text(17)).foregroundStyle(Palette.muted)
+            } else {
+                Text(RoadText.glued(date)).font(AppFont.body).foregroundStyle(Palette.muted)
+            }
+            Text(T("road.stage", store.road().stage)).font(AppFont.pageTitle).tracking(-0.6).foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader).padding(.top, 1)
+            if !big { Text(RoadText.days(store)).font(AppFont.text(15)).foregroundStyle(Palette.muted) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    private func headline(remaining: Int, blocked: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Group {
-                if blocked { Text(T("limit.title", FreeLimits.legQuestions)) }
-                else if remaining > 0 {
-                    let s = T("today.remaining", remaining)
-                    Text((try? AttributedString(markdown: s)) ?? AttributedString(s.replacingOccurrences(of: "**", with: "")))
-                } else { Text(store.isLegDone() ? T("done.leg") : T("today.free")) }
-            }
-            .font(AppFont.text(32, relativeTo: .largeTitle)).foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .accessibilityAddTraits(.isHeader)
-            if blocked || remaining == 0 {
-                Text(blocked ? T("limit.text", FreeLimits.legQuestions) : restLine)
-                    .font(AppFont.body).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-            }
+    private var date: String { Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)) }
+
+    /// Aussage statt der Zahl in der Straße; nil = es ist noch etwas zu tun.
+    private func statement(remaining: Int, blocked: Bool) -> String? {
+        if blocked { return T("today.limitDone") }
+        guard remaining == 0 else { return nil }
+        return store.isLegDone() ? T("today.legDone") : T("today.free")
+    }
+
+    /// Ein Satz unter der Straße, wenn für heute Schluss ist.
+    private func ending(blocked: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if blocked { Text(T("limit.title", FreeLimits.legQuestions)).font(AppFont.text(17)).foregroundStyle(Palette.ink) }
+            Text(blocked ? T("limit.text", FreeLimits.legQuestions) : restLine).font(AppFont.body).foregroundStyle(Palette.muted)
         }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Schild des Tages
+
+    /// Jeden Tag ein anderes Zeichen: erst raten, dann antippen.
+    private func signOfTheDay(_ s: SignInfo) -> some View {
+        Button { detail = s } label: {
+            HStack(spacing: big ? 22 : 18) {
+                SignView(number: s.number, size: big ? 92 : 64)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("today.sign")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                    Text(T(big ? "today.signAskShort" : "today.signAsk")).font(AppFont.text(17, weight: .semibold)).foregroundStyle(Palette.ink)
+                }
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                Spacer(minLength: 8)
+                Chevron()
+            }
+            .padding(.vertical, 16).contentShape(Rectangle())
+        }
+        .buttonStyle(QuietPress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("today.sign") + ". " + T("today.signAsk"))
+        .accessibilityAddTraits(.isButton)
     }
 
     /// Etappe zu Ende: sagt ehrlich, was noch offen ist. „Nichts fällig“ steht nur da, wenn es stimmt.

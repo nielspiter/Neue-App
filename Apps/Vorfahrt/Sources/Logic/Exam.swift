@@ -10,7 +10,8 @@ enum ExamKind: String, Codable, CaseIterable, Sendable {
 /// Regeln der Übungsprüfung Klasse B nach FeV Anlage 7:
 /// Ersterwerb 30 Fragen (20 Grundstoff, 10 Zusatzstoff), höchstens 10 Fehlerpunkte;
 /// Erweiterung 20 Fragen (10 + 10), höchstens 6 Fehlerpunkte.
-/// In beiden Fällen nicht bestanden, wenn zwei Fragen mit 5 Fehlerpunkten falsch sind.
+/// In beiden Fällen nicht bestanden, wenn zwei Fragen mit 5 Fehlerpunkten falsch sind (Anlage 7 Nr. 1.2.3), auch bei genau 10 Punkten.
+/// Stand Dezember 2026; ab 1. Juli 2027 sind neue Regeln geplant (BR-Drs. 365/26: 30 Fragen, höchstens 3 Fehler), dann hier ändern.
 struct ExamRules: Equatable, Sendable {
     let kind: ExamKind
     init(_ kind: ExamKind = .first) { self.kind = kind }
@@ -19,7 +20,7 @@ struct ExamRules: Equatable, Sendable {
     var classCount: Int { 10 }
     var count: Int { basicCount + classCount }
     var maxPoints: Int { kind == .first ? 10 : 6 }
-    /// Übungszeit dieser App (die FeV nennt keine Minuten; in der App steht darum „Übungszeit“).
+    /// Eigene Übungszeit dieser App, keine amtliche Prüfungszeit: Die FeV nennt keine Minuten (geprüft am 25.12.2026).
     var minutes: Int { kind == .first ? 45 : 30 }
 
     struct Result: Equatable, Sendable {
@@ -77,6 +78,11 @@ enum Readiness {
         /// Anzahl eigener Antworten, auf denen die Schätzung beruht.
         let answers: Int
     }
+
+    /// Aussage über der Spanne. „Sieht gut aus“ steht nur da, wenn auch das untere Ende der Spanne dafür spricht.
+    enum Level: String, CaseIterable, Sendable { case early, unsure, good }
+
+    static func level(low: Int, high: Int) -> Level { high < 35 ? .early : low >= 60 ? .good : .unsure }
 
     /// Startannahme, solange es kaum eigene Antworten gibt. Zählt nur wie `priorWeight` Antworten.
     static func prior(_ s: Stage) -> Double {

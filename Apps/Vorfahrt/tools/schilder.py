@@ -15,7 +15,7 @@ Z = [
 ("133","danger","Fußgänger","Hier sind Menschen zu Fuß auf oder an der Fahrbahn. Langsamer fahren.","Pedestrians","People on foot are on or near the road. Slow down."),
 ("136","danger","Kinder","Kinder können plötzlich auf die Fahrbahn laufen. Langsam und bremsbereit fahren.","Children","Children may run into the road suddenly. Drive slowly and be ready to brake."),
 ("138","danger","Radverkehr","Hier kreuzen oder fahren viele Radfahrer. Auf den toten Winkel und Abstand achten.","Cyclists","Many cyclists cross or ride here. Watch your blind spot and keep your distance."),
-("151","danger","Bahnübergang","Ein Bahnübergang kommt. Schienenfahrzeuge haben Vorrang, ab hier nicht überholen.","Level crossing","A level crossing is ahead. Rail vehicles have priority, no overtaking from here."),
+("151","danger","Bahnübergang","Ein Bahnübergang kommt. Schienenfahrzeuge haben Vorrang. Ab hier bis über den Bahnübergang keine Kraftfahrzeuge überholen.","Level crossing","A level crossing is ahead. Rail vehicles have priority. Do not overtake motor vehicles from here until you are across the crossing."),
 # Vorfahrt und Vorrang
 ("201","priority","Andreaskreuz","Schienenfahrzeuge haben Vorrang. Warten, wenn sich ein Zug nähert, Schranken sich senken oder rotes Licht blinkt.","St Andrew's cross","Rail vehicles have priority. Wait if a train approaches, barriers close or a red light flashes."),
 ("205","priority","Vorfahrt gewähren","Der Verkehr auf der anderen Straße fährt zuerst. Anhalten nur, wenn nötig.","Give way","Traffic on the other road goes first. Stop only if necessary."),

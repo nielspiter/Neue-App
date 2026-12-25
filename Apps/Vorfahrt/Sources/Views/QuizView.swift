@@ -1,46 +1,41 @@
 import SwiftUI
 import PhotoCore
 
-/// Eine Frage: Schild oder gezeichnete Kreuzung (nur wenn die Frage eines hat), Text, Antworten oder Zahlenfeld.
-/// Gemeinsam für Übung, Übungsprüfung und Nachlesen.
+/// Eine Frage: Kreuzung oder Schild randlos oben (nur wenn die Frage eines hat), Text, Antworten oder Zahlenfeld.
+/// Nach dem Prüfen: die Frage klein, das Urteil groß, bei Kreuzungen die Reihenfolge. Gemeinsam für Übung, Übungsprüfung und Nachlesen.
 struct QuestionBody: View {
     let question: Question
     @Binding var selected: Set<Int>
     @Binding var number: String
-    /// Richtig und falsch einfärben (nach dem Prüfen).
+    /// Nach dem Prüfen.
     var revealed = false
     var focus: FocusState<Bool>.Binding
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var showsWholeQuestion = false
+
+    private var hasFigure: Bool { question.scene != nil || question.sign != nil }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            if revealed, question.scene == nil, let sign = question.sign {
-                // Nach dem Prüfen: Schild klein neben der Frage, damit Bild, Urteil und Antworten zusammen zu sehen sind.
-                HStack(alignment: .center, spacing: 16) {
-                    SignView(number: sign, size: 72)
-                    title
-                }
-            } else {
-                QuestionFigure(question: question, small: revealed || typeSize.isAccessibilitySize)
-                title
+        VStack(alignment: .leading, spacing: 0) {
+            QuestionFigure(question: question, revealed: revealed, large: typeSize.isAccessibilitySize)
+            VStack(alignment: .leading, spacing: 0) {
+                if revealed { verdict } else { ask }
+                if question.isNumber { numberField.padding(.top, 14) } else { answers.padding(.top, revealed ? 12 : 2) }
             }
-            if revealed { verdict } else {
-                Text(question.isNumber ? T("quiz.enterNumber") : T("quiz.tapAll"))
-                    .font(AppFont.small).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            }
-            if question.isNumber { numberField } else { answers }
+            .padding(.horizontal, 24).padding(.top, hasFigure ? 16 : 10)
         }
     }
 
-    /// Der Fragetext wächst nur bis etwa 30 pt, sonst passt bei größter Schrift keine Antwort mehr auf den Bildschirm.
-    private var title: some View {
-        Text(question.text)
-            .font(AppFont.head(revealed ? 20 : 24, relativeTo: .title2)).foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .accessibilityAddTraits(.isHeader)
+    /// Der Fragetext wächst nur bis etwa 27 pt, sonst passt bei größter Schrift keine Antwort mehr auf den Bildschirm.
+    private var ask: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(question.text).font(AppFont.head(20, relativeTo: .title3)).foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text(question.isNumber ? T("quiz.enterNumber") : T("quiz.several"))
+                .font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private var isRight: Bool {
@@ -48,12 +43,26 @@ struct QuestionBody: View {
     }
 
     private var verdict: some View {
-        Label(isRight ? T("quiz.right") : T("quiz.wrong"), systemImage: isRight ? "checkmark" : "xmark")
-            .font(AppFont.head(20, relativeTo: .title3)).foregroundStyle(isRight ? Palette.ok : Palette.bad)
+        VStack(alignment: .leading, spacing: 0) {
+            Button { withAnimation(.easeOut(duration: 0.2)) { showsWholeQuestion.toggle() } } label: {
+                Text(question.text).font(AppFont.text(15)).foregroundStyle(Palette.muted)
+                    .lineLimit(hasFigure && !showsWholeQuestion ? 2 : nil).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            Text(isRight ? T("quiz.right") : T("quiz.wrong")).font(AppFont.head(28)).foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader).padding(.top, 8)
+            if let scene = question.scene {
+                Text(JunctionView.orderText(scene, sign: question.sign)).font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 2)
+            }
+        }
     }
 
     private var answers: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 0) {
+            if revealed { StopLine() }
             ForEach(Array(question.answers.enumerated()), id: \.offset) { i, a in
                 let on = selected.contains(i)
                 Button {
@@ -63,23 +72,24 @@ struct QuestionBody: View {
                 } label: {
                     AnswerRow(text: a.text, chosen: on, correct: revealed ? a.correct : nil, why: revealed ? a.why : nil)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(QuietPress())
                 .accessibilityAddTraits(on ? .isSelected : [])
+                StopLine()
             }
         }
     }
 
     private var numberField: some View {
-        HStack(spacing: 12) {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
             TextField("0", text: $number)
                 .keyboardType(.decimalPad)
                 .focused(focus)
-                .font(AppFont.head(34)).foregroundStyle(Palette.ink)
-                .padding(.horizontal, 16).frame(minHeight: 64)
-                .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.small))
-                .overlay(RoundedRectangle(cornerRadius: Radius.small).stroke(Palette.outline, lineWidth: 1))
+                .font(AppFont.number(48)).foregroundStyle(Palette.ink)
+                .frame(maxWidth: 180).frame(minHeight: 64)
+                .overlay(alignment: .bottom) { Rectangle().fill(Palette.ink).frame(height: 1.5) }
                 .disabled(revealed)
-            if let unit = question.unit { Text(unit).font(AppFont.head(24)).foregroundStyle(Palette.muted) }
+            if let unit = question.unit { Text(unit).font(AppFont.text(20)).foregroundStyle(Palette.muted) }
+            Spacer(minLength: 0)
         }
     }
 
@@ -88,83 +98,125 @@ struct QuestionBody: View {
     }
 }
 
-/// Schild und/oder Kreuzung einer Frage.
+/// Kreuzung oder Schild am Mast, randlos über der Frage.
 struct QuestionFigure: View {
     let question: Question
-    /// Niedriger: nach dem Prüfen und bei sehr großer Schrift.
-    var small = false
+    var revealed = false
+    /// Sehr große Schrift: niedriger, alle Autos bleiben ganz zu sehen.
+    var large = false
+
     var body: some View {
         if let scene = question.scene {
-            JunctionView(scene: scene, height: small ? 160 : 210)
+            JunctionView(scene: scene, sign: question.sign, showsOrder: revealed, size: large ? .large : revealed ? .checked : .normal)
                 .overlay(alignment: .topTrailing) {
-                    if let sign = question.sign { SignView(number: sign, size: small ? 44 : 58).padding(12) }
+                    if let sign = question.sign { SignView(number: sign, size: large ? 48 : 56).padding(12) }
                 }
         } else if let sign = question.sign {
-            SignView(number: sign, size: small ? 92 : 128)
-                .frame(maxWidth: .infinity).padding(.vertical, small ? 14 : 22)
-                .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.card))
+            let height: CGFloat = revealed || large ? 180 : 214
+            let size: CGFloat = revealed || large ? 138 : 166
+            ZStack(alignment: .top) {
+                Palette.sky
+                Rectangle().fill(Color(hex: 0x9AA3AD)).frame(width: 8, height: height / 2).offset(y: height / 2)
+                SignView(number: sign, size: size).padding(.top, (height - size) / 2 - 4)
+            }
+            .frame(height: height).clipped()
         }
     }
 }
 
-/// Eine Antwort mit Kästchen. Nach dem Prüfen: richtig = Haken grün, falsch angekreuzt = Kreuz rot (nie nur Farbe).
-/// Gefüllt ist nur das Kästchen, das man selbst angekreuzt hat; darunter steht es auch in Worten.
+/// Eine Antwort mit Kästchen, nur Haarlinien, keine Kästen. Nach dem Prüfen gibt es vier Zustände, jeder mit einem Wort:
+/// gewählt und richtig, übersehen (Gelb), falsch gewählt (rotes Kreuz), sonst zurückhaltend.
 struct AnswerRow: View {
+    enum Outcome: Equatable { case right, missed, wrong, neutral }
+
     let text: String
     let chosen: Bool
     /// nil = noch nicht geprüft.
     let correct: Bool?
     /// Ein Satz Begründung, erst nach dem Prüfen.
     var why: String?
-    var showsNote = true
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var tone: Color? {
-        guard let correct else { return nil }
-        return correct ? Palette.ok : chosen ? Palette.bad : nil
+    static func outcome(chosen: Bool, correct: Bool) -> Outcome {
+        correct ? (chosen ? .right : .missed) : (chosen ? .wrong : .neutral)
     }
 
-    /// Was nach dem Prüfen unter der Antwort steht: die eigene Wahl oder die übersehene richtige Antwort.
+    private var outcome: Outcome? { correct.map { Self.outcome(chosen: chosen, correct: $0) } }
+
     private var note: String? {
-        guard let correct, showsNote else { return nil }
-        return chosen ? T("quiz.yours") : correct ? T("quiz.missed") : nil
+        switch outcome {
+        case .right: T("quiz.state.right")
+        case .missed: T("quiz.state.missed")
+        case .wrong: T("quiz.state.wrong")
+        case .neutral, nil: nil
+        }
     }
-
-    /// Falsch und nicht gewählt: tritt zurück, hier war nichts zu tun.
-    private var quiet: Bool { correct == false && !chosen }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 14) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 7).fill(chosen ? tone ?? Palette.accent : .clear)
-                RoundedRectangle(cornerRadius: 7).stroke(tone ?? (chosen ? Palette.accent : Palette.outline), lineWidth: 1.5)
-                if let tone {
-                    Image(systemName: tone == Palette.ok ? "checkmark" : "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(chosen ? Palette.bg : tone)
-                } else if chosen {
-                    Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.onAccent)
+        HStack(alignment: outcome == nil ? .center : .top, spacing: 14) {
+            AnswerBox(outcome: outcome, chosen: chosen)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(text).font(AppFont.text(17)).foregroundStyle(outcome == .neutral ? Palette.muted : Palette.ink)
+                if let note {
+                    Text(note).font(AppFont.text(14, weight: .semibold, relativeTo: .footnote))
+                        .foregroundStyle(outcome == .wrong ? Palette.bad : Palette.ink)
                 }
-            }
-            .frame(width: 26, height: 26).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(text).font(AppFont.text(17)).foregroundStyle(quiet ? Palette.muted : Palette.ink)
-                if let note { Text(note).font(AppFont.smallBold).foregroundStyle(tone ?? Palette.muted) }
                 if let why { Text(why).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted) }
             }
             .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            .padding(.top, outcome == nil ? 0 : 2)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 16).padding(.vertical, 13)
-        .frame(minHeight: 60)
+        .padding(.vertical, 11)
+        .frame(minHeight: 56)
         // Etwas unter der größten Stufe: Drei Antworten sollen noch als Auswahl zu erkennen sein.
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.card))
-        .overlay(RoundedRectangle(cornerRadius: Radius.card).stroke(tone ?? (chosen ? Palette.accent : .clear), lineWidth: 2))
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityValue(correct == nil ? "" : (correct == true ? T("result.solution") : chosen ? T("quiz.wrong") : ""))
     }
 }
 
-/// Kopf einer Frage: Schließen, Nummer mit Thema und Punkten, rechts eine Aktion, darunter der Straßenstreifen.
+/// Das Kästchen vor einer Antwort.
+struct AnswerBox: View {
+    let outcome: AnswerRow.Outcome?
+    let chosen: Bool
+    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 26
+
+    var body: some View {
+        let s = min(side, 40)
+        let shape = RoundedRectangle(cornerRadius: s * 0.3)
+        ZStack {
+            if let fill { shape.fill(fill) } else { shape.strokeBorder(outcome == .wrong ? Palette.bad : Palette.outline, lineWidth: 1.6) }
+            if let symbol {
+                Image(systemName: symbol).font(.system(size: s * 0.5, weight: .bold))
+                    .foregroundStyle(outcome == .wrong ? Palette.bad : outcome == .missed ? Palette.signInk : Palette.onAccent)
+            }
+        }
+        .frame(width: s, height: s)
+        .opacity(outcome == .neutral ? 0.5 : 1)
+        .accessibilityHidden(true)
+    }
+
+    private var fill: Color? {
+        switch outcome {
+        case .right: Palette.accent
+        case .missed: Palette.marker
+        case .wrong, .neutral: nil
+        case nil: chosen ? Palette.accent : nil
+        }
+    }
+
+    private var symbol: String? {
+        switch outcome {
+        case .right, .missed: "checkmark"
+        case .wrong: "xmark"
+        case .neutral: nil
+        case nil: chosen ? "checkmark" : nil
+        }
+    }
+}
+
+/// Kopf einer Frage: Schließen, Straßenbalken, rechts eine Aktion; darunter „8 von 15“, Thema und Punkte.
 struct QuestionHeader<Trailing: View>: View {
     let index: Int
     let total: Int
@@ -175,30 +227,38 @@ struct QuestionHeader<Trailing: View>: View {
     let closeLabel: String
     let onClose: () -> Void
     @ViewBuilder let trailing: () -> Trailing
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 6) {
             HStack(spacing: 8) {
                 IconButton(symbol: "xmark", label: closeLabel, action: onClose)
-                Spacer(minLength: 4)
-                VStack(spacing: 1) {
-                    Text("\(index + 1) / \(total)").font(AppFont.bodyBold).foregroundStyle(Palette.ink)
-                        .accessibilityLabel(T("exam.question", index + 1, total))
-                    Text(detail).font(AppFont.small).foregroundStyle(detailColor).lineLimit(1).minimumScaleFactor(0.6)
-                }
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                Spacer(minLength: 4)
+                Spacer(minLength: 0)
+                RoadStrip(total: total, done: done)
+                Spacer(minLength: 0)
                 trailing()
             }
-            RoadStrip(total: total, done: done).padding(.horizontal, 12)
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+            layout {
+                Text(T("quiz.count", index + 1, total)).font(AppFont.text(15, weight: .semibold)).foregroundStyle(Palette.ink)
+                    .accessibilityLabel(T("exam.question", index + 1, total))
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                Text(detail).font(AppFont.text(15)).foregroundStyle(detailColor).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.horizontal, 12)
         }
-        .padding(.horizontal, 12).padding(.top, 4)
+        .padding(.horizontal, 12).padding(.bottom, 12)
     }
 }
 
 /// Übungsrunde: Tagesetappe, Thema, gemerkte Fragen, Fragen zu einem Schild. Nach jeder Antwort Rückmeldung und Erklärung.
 struct QuizView: View {
     let questions: [Question]
+    /// Schon vor dieser Runde beantwortete Fragen der Etappe: Der Balken zählt überall dieselbe Etappe.
+    var offset = 0
     /// Antworten zählen für den Fortschritt der Tagesetappe (Heute: „noch N Fragen“).
     var countsForLeg = false
     var started = Date.now
@@ -222,13 +282,14 @@ struct QuizView: View {
                 header(q)
                 ScrollViewReader { proxy in
                     ScrollView {
-                        VStack(alignment: .leading, spacing: 18) {
+                        VStack(alignment: .leading, spacing: 16) {
                             QuestionBody(question: q, selected: $selected, number: $numberText, revealed: checked, focus: $typing)
-                            if checked { feedback(q) }
+                            if checked { Explanation(question: q, showsNumber: !isRight(q)).padding(.horizontal, 24) }
                         }
-                        .padding(.horizontal, 24).padding(.top, 16).padding(.bottom, 28)
+                        .padding(.bottom, 36)
                         .id("top")
                     }
+                    .shotScroll()
                     .scrollDismissesKeyboard(.interactively)
                     .id(q.id)
                     .onChange(of: checked) { _, on in
@@ -245,9 +306,9 @@ struct QuizView: View {
 
     private func header(_ q: Question) -> some View {
         let flagged = store.state(q.id).flagged
-        return QuestionHeader(index: index, total: questions.count,
-                              detail: T(q.topic.titleKey) + " · \(q.points)\u{00A0}" + T("quiz.points"),
-                              done: index + (checked ? 1 : 0), closeLabel: T("quiz.quit.title"), onClose: close) {
+        return QuestionHeader(index: offset + index, total: offset + questions.count,
+                              detail: T(q.topic.titleKey) + ", \(q.points)\u{00A0}" + T("quiz.points"),
+                              done: offset + index + (checked ? 1 : 0), closeLabel: T("quiz.quit.title"), onClose: close) {
             IconButton(symbol: flagged ? "bookmark.fill" : "bookmark", label: flagged ? T("quiz.unflag") : T("quiz.flag")) { store.toggleFlag(q) }
         }
     }
@@ -259,26 +320,9 @@ struct QuizView: View {
                         actions: [.init(title: T("quiz.quit.yes"), weight: .danger) { dismiss() }])
     }
 
-    /// Unter den Antworten: bei Zahlenfragen der richtige Wert, dann die Regel dahinter mit Fundstelle.
-    private func feedback(_ q: Question) -> some View {
-        let parts = Self.split(q.explanation)
-        return VStack(alignment: .leading, spacing: 6) {
-            if q.isNumber, !isRight(q), let n = q.number {
-                Text(T("quiz.correctNumber", n.formatted(.number.locale(AppLang.locale)), q.unit ?? ""))
-                    .font(AppFont.bodyBold).foregroundStyle(Palette.ink)
-            }
-            Text(parts.tip).font(AppFont.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-            if !parts.rest.isEmpty {
-                Text(parts.rest).font(AppFont.body).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
     private func footer(_ q: Question) -> some View {
         LaneButton(title: checked ? (index + 1 == questions.count ? T("quiz.finish") : T("quiz.next")) : T("quiz.check")) { advance(q) }
             .disabled(!hasInput(q))
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .padding(.horizontal, 24).padding(.vertical, 10)
             .softFooter()
     }
@@ -308,10 +352,18 @@ struct QuizView: View {
         }
     }
 
-    /// Nur für automatische Bildschirmfotos (`-shotFeedback YES`): Rückmeldung nach einer falschen Antwort, ohne etwas zu speichern.
+    /// Nur für automatische Bildschirmfotos: `-shotFeedback right|missed|wrong` = Rückmeldung, `-shotPick YES` = erste Antwort gewählt.
+    /// Es wird nichts gespeichert.
     private func showShot() {
-        guard UserDefaults.standard.bool(forKey: "shotFeedback"), let q else { return }
-        selected = [q.answers.firstIndex { !$0.correct } ?? 0]
+        guard let q else { return }
+        if UserDefaults.standard.bool(forKey: "shotPick") { selected = [0] }
+        guard let what = UserDefaults.standard.string(forKey: "shotFeedback") else { return }
+        let right = q.answers.indices.filter { q.answers[$0].correct }
+        switch what {
+        case "right": selected = Set(right)
+        case "missed": selected = Set(right.prefix(1))
+        default: selected = Set(q.answers.indices.filter { !q.answers[$0].correct } + right.suffix(1))
+        }
         checked = true
     }
 
@@ -334,6 +386,60 @@ struct QuizView: View {
             i = n
         }
         return (t, "")
+    }
+}
+
+/// Unter den Antworten: bei Zahlenfragen der richtige Wert, dann die Regel dahinter mit Fundstelle.
+struct Explanation: View {
+    let question: Question
+    var showsNumber = false
+
+    var body: some View {
+        let parts = QuizView.split(question.explanation)
+        VStack(alignment: .leading, spacing: 6) {
+            if showsNumber, let n = question.number {
+                Text(T("quiz.correctNumber", n.formatted(.number.locale(AppLang.locale)), question.unit ?? ""))
+                    .font(AppFont.bodyBold).foregroundStyle(Palette.ink)
+            }
+            Text(parts.tip).font(AppFont.body).foregroundStyle(Palette.ink)
+            if !parts.rest.isEmpty { Text(parts.rest).font(AppFont.body).foregroundStyle(Palette.muted) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Eine Frage zum Nachlesen: richtige Antworten und Begründung, ohne neu zu zählen.
+struct QuestionReview: View {
+    let question: Question
+    let onClose: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack { Spacer(); IconButton(symbol: "xmark", label: T("common.close"), action: onClose) }
+                    .padding(.horizontal, 12).padding(.top, 12)
+                QuestionFigure(question: question, revealed: true)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(question.text).font(AppFont.head(20, relativeTo: .title3)).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                    if let scene = question.scene {
+                        Text(JunctionView.orderText(scene, sign: question.sign)).font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+                    }
+                    ForEach(Array(question.answers.enumerated()), id: \.offset) { i, a in
+                        if i == 0 { StopLine().padding(.top, 14) }
+                        // Hier zählt nur, was stimmt: richtige Antworten mit Haken, die anderen zurückhaltend.
+                        AnswerRow(text: a.text, chosen: a.correct, correct: a.correct, why: a.why)
+                        StopLine()
+                    }
+                    Explanation(question: question, showsNumber: true).padding(.top, 16)
+                }
+                .padding(.horizontal, 24).padding(.top, 16).padding(.bottom, 32)
+            }
+        }
+        .asphalt()
+        .presentationDragIndicator(.visible)
     }
 }
 

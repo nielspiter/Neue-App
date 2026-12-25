@@ -20,9 +20,9 @@ Q = [
 ("g05","danger","G",4,None,None,None,
  ("Nachts steht plötzlich ein Reh am Straßenrand. Was ist richtig?",[("Abblenden und hupen",Y),("Bremsen und das Lenkrad gerade halten",Y),("Ruckartig ausweichen",N)],"Ausweichen endet oft am Baum oder im Gegenverkehr. Bremsen, abblenden, hupen."),
  ("At night a deer suddenly stands at the roadside. What is right?",[("Dip the headlights and sound the horn",Y),("Brake and keep the wheel straight",Y),("Swerve sharply",N)],"Swerving often ends at a tree or in oncoming traffic. Brake, dip lights, sound the horn.")),
-("g06","danger","G",4,"201",None,None,
- ("Sie nähern sich diesem Zeichen. Was gilt?",[("Schienenfahrzeuge haben Vorrang",Y),("Ich habe Vorrang, wenn keine Schranke da ist",N),("Ich darf hier nicht überholen",Y)],"Andreaskreuz: Schienenfahrzeuge haben Vorrang. Vor Bahnübergängen ist Überholen verboten (StVO § 19)."),
- ("You approach this sign. What applies?",[("Rail vehicles have priority",Y),("I have priority if there is no barrier",N),("I must not overtake here",Y)],"St Andrew's cross: rail vehicles have priority. No overtaking before level crossings (StVO § 19).")),
+("g06","signs","G",4,"201",None,None,
+ ("Sie nähern sich diesem Zeichen. Was gilt?",[("Schienenfahrzeuge haben Vorrang",Y),("Ich habe Vorrang, wenn keine Schranke da ist",N),("Ich darf hier keine Kraftfahrzeuge überholen",Y)],"Andreaskreuz: Schienenfahrzeuge haben Vorrang. Kraftfahrzeuge dürfen Sie ab Zeichen 151 (Bahnübergang) oder 156 (dreistreifige Bake) bis über den Bahnübergang nicht überholen (StVO § 19 Abs. 1)."),
+ ("You approach this sign. What applies?",[("Rail vehicles have priority",Y),("I have priority if there is no barrier",N),("I must not overtake motor vehicles here",Y)],"St Andrew's cross: rail vehicles have priority. You must not overtake motor vehicles from sign 151 (level crossing) or 156 (marker post with three stripes) until you are across the level crossing (StVO § 19 para. 1).")),
 ("v01","behaviour","G",3,None,15,"m",
  ("Faustregel: Wie lang ist der Reaktionsweg bei 50 km/h (in Metern)?",[],"(Geschwindigkeit ÷ 10) × 3 = 5 × 3 = 15 m."),
  ("Rule of thumb: how long is the reaction distance at 50 km/h (in metres)?",[],"(speed ÷ 10) × 3 = 5 × 3 = 15 m.")),
@@ -763,8 +763,8 @@ Q = [
  ("Kreuzung ohne Zeichen und ohne Ampel. Sie fahren das gelbe Auto geradeaus, das blaue kommt von links. Was gilt?",[("Ich darf zuerst fahren",Y),("Das blaue Auto darf zuerst fahren",N),("Ich bleibe bremsbereit",Y)],"Von Blau aus gesehen kommen Sie von rechts, also muss Blau warten (rechts vor links, StVO § 8). Vorfahrt nie erzwingen."),
  ("Junction without signs or lights. You drive the yellow car straight on, the blue one comes from the left. What applies?",[("I may go first",Y),("The blue car may go first",N),("I stay ready to brake",Y)],"Seen from the blue car you come from the right, so blue must wait (priority to the right, StVO § 8). Never force your priority.")),
 ("p35","priority","G",5,None,None,None,
- ("Kreuzung ohne Zeichen und ohne Ampel. Sie fahren das gelbe Auto und wollen links abbiegen. Wen müssen Sie durchfahren lassen?",[("Das blaue Auto von rechts",Y),("Das graue Auto, das entgegenkommt",Y),("Niemanden",N)],"Blau kommt von rechts (StVO § 8), Grau kommt entgegen, und Sie biegen links ab (StVO § 9 Abs. 3). Sie warten auf beide."),
- ("Junction without signs or lights. You drive the yellow car and want to turn left. Whom must you let pass?",[("The blue car from the right",Y),("The grey car coming towards me",Y),("Nobody",N)],"Blue comes from the right (StVO § 8), grey comes towards you and you turn left (StVO § 9 para. 3). You wait for both.")),
+ ("Kreuzung ohne Zeichen und ohne Ampel. Sie fahren das gelbe Auto und wollen links abbiegen. Wen müssen Sie durchfahren lassen?",[("Das blaue Auto von rechts",Y),("Das graue Auto, das entgegenkommt",Y),("Niemanden",N)],"Sie warten auf beide: Blau kommt für Sie von rechts (StVO § 8), Grau kommt Ihnen beim Linksabbiegen entgegen (StVO § 9 Abs. 3). Grau fährt zuerst, denn für Blau kommt Grau von rechts."),
+ ("Junction without signs or lights. You drive the yellow car and want to turn left. Whom must you let pass?",[("The blue car from the right",Y),("The grey car coming towards me",Y),("Nobody",N)],"You wait for both: blue comes from your right (StVO § 8), grey comes towards you while you turn left (StVO § 9 para. 3). Grey goes first, because for blue, grey comes from the right.")),
 ]
 # Gezeichnete Kreuzung von oben (Views/SceneView.swift); Gelb ist immer das eigene Auto.
 SCENES={"p01":"right","p31":"right","p30":"right","p34":"left","p06":"oncomingLeft","p33":"oncomingLeft","p23":"tee","p29":"bothLeft","p35":"rightAndOncoming"}

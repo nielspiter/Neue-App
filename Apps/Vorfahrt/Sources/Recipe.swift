@@ -85,13 +85,9 @@ enum AppRecipe {
         freeNote: T("paywall.free", FreeLimits.legQuestions, FreeLimits.examsPerDay, FreeLimits.signPhotos)
     ) }
 
+    /// Die erste Seite davor ist `WelcomeView`.
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.b1"),
-                // Statt einer Häkchenliste zeigt `WelcomeRoad` eine echte Etappe und eine echte Frage.
-                kind: .info(systemImage: "road.lanes", bullets: [])
-            ),
             OnboardingQuestion(
                 id: "kind", title: T("q.kind.title"), subtitle: T("q.kind.sub"),
                 kind: .choice([

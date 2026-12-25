@@ -70,3 +70,8 @@ Prüfungssimulation, Ampel, Bezahlseite). Bis zur Auswertung gilt der Aufbau obe
 - https://apps.apple.com/de/app/fahrschule-de-2026/id413246093, https://apps.apple.com/de/app/id452014707 (iTheorie), https://apps.apple.com/DE/app/id1568455846 (Fahren Lernen)
 - https://apps.apple.com/US/app/id1394069110 (Zutobi), https://adapty.io/paywall-library/zutobi-practice-test/, https://screensdesign.com/apps/zutobi-permit-driving-prep/, https://appgoblin.info/apps/1394069110
 - https://www.mobile.de/magazin/artikel/fuehrerscheintest-app-das-solltest-du-wissen-12772
+
+## 6. Aussehen (Stand 25.12.2026)
+
+Leitidee: **Die Etappe ist eine Straße.** Eine Markierung = eine Frage, das gelbe Auto steht hinter der letzten Antwort; dieselbe Zählung auf Heute,
+in der Fragerunde und am Ende. Gelb heißt beantwortet, eigenes Auto oder „hier noch üben“. Weiß, viel Luft, Haarlinien, ein Knopf je Seite.
