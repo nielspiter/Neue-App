@@ -310,7 +310,9 @@ struct OfferView: View {
     private var terms: some View {
         if let selected {
             // Beispielpreise (nur Bildschirmfotos) sind hier so benannt.
-            Text(Self.terms(selected, promise: promise) + (isSample ? " " + coreText("paywall.fine.sample") : "")).font(Praxis.text(15, relativeTo: .footnote))
+            // Größte Schrift, begrenzt: Der Preis nach der Probezeit steht noch über dem Knopf, statt an ihm abgeschnitten zu sein.
+            Text(Self.terms(selected, promise: promise) + (isSample ? " " + coreText("paywall.fine.sample") : ""))
+                .font(Praxis.text(15, relativeTo: .footnote, max: 28))
                 .foregroundStyle(isLarge ? Praxis.ink : Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }

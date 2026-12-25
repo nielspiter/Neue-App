@@ -67,6 +67,8 @@ struct EntryView: View {
         let keyText: CGFloat
         /// Abstand zwischen den Zahlen.
         let gap: CGFloat
+        /// Größte Schrift auf hohen iPhones: Luft zwischen „mmHg“ und „Puls“.
+        let beforePulse: CGFloat
 
         init(height: CGFloat, isLarge: Bool) {
             let isRoomy = height > 700
@@ -75,12 +77,13 @@ struct EntryView: View {
             key = isLarge ? (isRoomy ? 59 : 46) : (isRoomy ? 56 : 48)
             keyText = isLarge ? 38 : 28
             gap = isRoomy ? 28 : 20
+            beforePulse = isLarge && isRoomy ? gap + 18 : gap
         }
 
         var digit: CGFloat { InkMetrics("0", size: digits).height }
         /// Oberer und unterer Wert zusammen, zugleich das Feld des Strichs.
         var field: CGFloat { 2 * digit + gap }
-        var full: CGFloat { field + gap + InkMetrics("0", size: pulse).height + 12 }
+        var full: CGFloat { field + beforePulse + InkMetrics("0", size: pulse).height + 12 }
     }
 
     private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
@@ -222,7 +225,7 @@ struct EntryView: View {
                 numberField(.diastolic, sample: "00", size: sizes.digits, width: room, column: column)
                     .offset(y: sizes.digit + sizes.gap)
                 numberField(.pulse, sample: "00", size: sizes.pulse, width: geo.size.width, column: column)
-                    .offset(y: sizes.field + sizes.gap)
+                    .offset(y: sizes.field + sizes.beforePulse)
             }
         }
         .frame(height: sizes.full)
