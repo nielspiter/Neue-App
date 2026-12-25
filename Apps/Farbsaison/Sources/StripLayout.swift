@@ -58,6 +58,8 @@ enum PinLayout {
         var chosen: [Int] = []
         for row in candidates where !chosen.contains(row) {
             let next = (chosen + [row]).sorted()
+            // Alle Fotos zusammen müssen in den Streifen passen, sonst ragte das letzte unten hinaus.
+            guard CGFloat(next.count) * (photo + gap) - gap <= total else { continue }
             let places = tops(rows: next, rowHeight: rowHeight, photo: photo, gap: gap, total: total)
             let isClose = zip(next, places).allSatisfy { row, top in
                 abs(top + photo / 2 - (CGFloat(row) + 0.5) * rowHeight) <= photo / 2 + 1
