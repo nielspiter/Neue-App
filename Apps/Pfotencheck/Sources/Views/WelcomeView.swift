@@ -51,7 +51,7 @@ struct WelcomeView: View {
                         }
                         Text(T("q.welcome.title")).font(AppFont.text(.largeTitle, .semibold)).foregroundStyle(Palette.ink)
                             .accessibilityAddTraits(.isHeader)
-                        Text(T("q.welcome.sub")).font(AppFont.body).foregroundStyle(Palette.ink)
+                        Text(T("q.welcome.sub").keepingVetWhole).font(AppFont.body).foregroundStyle(Palette.ink)
                         if isLarge { note }
                     }
                     .fixedSize(horizontal: false, vertical: true)

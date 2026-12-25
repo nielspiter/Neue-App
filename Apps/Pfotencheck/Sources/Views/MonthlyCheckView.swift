@@ -86,7 +86,7 @@ struct MonthlyCheckView: View {
                 if !typeSize.isAccessibilitySize { PetStateFace(pet: pet, state: state, diameter: 72) }
                 VStack(alignment: .leading, spacing: 1) {
                     if !state.place.isEmpty { Text(state.place).font(AppFont.small).foregroundStyle(Palette.muted) }
-                    Text(state.text).font(AppFont.strong).foregroundStyle(Palette.ink)
+                    Text(state.text.keepingVetWhole).font(AppFont.strong).foregroundStyle(Palette.ink)
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }

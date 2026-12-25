@@ -67,13 +67,22 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     return String(format: format, locale: AppLang.locale, arguments: args)
 }
 
+extension String {
+    /// Für die Anzeige: „Tierarzt“ bleibt am Zeilenende ganz, statt als „Tier-arzt“ zu brechen.
+    var keepingVetWhole: String { replacingOccurrences(of: "Tierarzt", with: "Tier\u{2060}arzt") }
+}
+
 /// Datum und Abstände in der Sprache der App.
 enum Dates {
     static func short(_ date: Date) -> String { date.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)) }
     static func medium(_ date: Date) -> String { date.formatted(.dateTime.day().month(.abbreviated).year().locale(AppLang.locale)) }
     static func weekday(_ date: Date) -> String { date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)) }
     /// „12. April“
-    static func day(_ date: Date) -> String { date.formatted(.dateTime.day().month(.wide).locale(AppLang.locale)) }
+    static func day(_ date: Date) -> String {
+        let text = date.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))
+        // Französisch schreibt den Monatsersten „1er janvier“.
+        return AppLang.locale.language.languageCode == .french && text.hasPrefix("1 ") ? "1er" + text.dropFirst() : text
+    }
     /// „Dezember“
     static func monthName(_ date: Date) -> String { date.formatted(.dateTime.month(.wide).locale(AppLang.locale)) }
     static func month(_ date: Date) -> String { date.formatted(.dateTime.month(.wide).year().locale(AppLang.locale)) }
