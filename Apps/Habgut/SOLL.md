@@ -2,6 +2,17 @@
 
 Stand: 2026-11-28 · Punktzahl nach Fassung 1.2: 79,9 (nur Code, Runde 1, Stand 972dcb0) · **nicht nach Fassung 3.0 bewertet**, gibt nichts frei
 
+## Neuer Stand 25.12.2026 (gilt vor allem Folgenden, noch nicht unabhängig geprüft)
+
+- Leitbild **Der Grundriss** auf allen Seiten, vier Bereiche: Zuhause, Liste, Versicherung, Ich. Abzeichen, schwebender
+  Kamera-Knopf und „Wo der Wert steckt“ sind weg.
+- Aus dem Schadensfall-Modus ist eine **Schadensakte** geworden, die gespeichert bleibt.
+- Acht Sprachen mit Umschalter; Beträge werden in jeder Schreibweise gelesen.
+- „Alle Daten löschen“ löscht alles, die Sperre liegt über jedem Blatt, eine Sicherung überschreibt nichts ungefragt,
+  Erinnerungen werden nur zugesagt, wenn iOS sie erlaubt.
+- Es gibt keinen Status „belegt“ mehr: eigener Wert, KI-Schätzung, Kaufpreis und Beleg stehen getrennt.
+- Offen: Lauf mit echten Raumfotos (Trefferquote, Lage der Nummern), Fotos aus dem ersten Bau, andere Währungen.
+
 ## Geprüft (unabhängige Gegenprüfung)
 
 Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `0bcc7e6` (App-Code `7247181`, 19:44 UTC) · 11 Bildschirmfotos, 9 davon neuer als der Code (20:45 UTC); Plan und Raum-Frage sind von 18:57 UTC und zählen nicht neu

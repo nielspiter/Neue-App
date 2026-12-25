@@ -2,164 +2,226 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Übersicht: Summe des Hausrats, ein nächster Schritt, Räume mit Stand.
+/// Zuhause: die Wohnung als Grundriss mit einer Zahl, höchstens drei Zeilen und einem Knopf.
 struct HomeView: View {
-    @Environment(\.theme) private var theme
-    @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(ClaimBook.self) private var claim
     @Query(sort: \Room.createdAt) private var rooms: [Room]
+    /// Raum, in den gerade neue Sachen kamen (seine Möbel fallen einmal herein).
+    let fresh: UUID?
     let onScan: (Room?) -> Void
     let onOpen: (Room) -> Void
-    let onCheck: () -> Void
+    let onItem: (Item) -> Void
+    let onCheckList: () -> Void
+    let onInsurance: () -> Void
+    let onClaim: () -> Void
 
     @State private var shared: SharedFile?
     @State private var lastBackup = BackupFile.lastBackup
+    @State private var asked = Yearly.isAsked
+    @State private var editRooms = false
+    @State private var notice: String?
 
-    private var totals: Totals { Totals(items: rooms.flatMap(\.items)) }
-    private var next: NextStep { NextStep.compute(rooms: rooms, lastBackup: lastBackup, insuredSum: Household.insured) }
+    private var items: [Item] { rooms.flatMap(\.items) }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 18) {
-                    Card { TotalsBlock(totals: totals) }
-                    nextCard
-                    VStack(alignment: .leading, spacing: 10) {
-                        SectionHeader(T("home.rooms"), trailing: T("home.rooms.count", "\(rooms.filter { !$0.items.isEmpty }.count)", "\(rooms.count)"))
-                        ForEach(rooms) { room in
-                            Button { onOpen(room) } label: { RoomRow(room: room) }
-                                .buttonStyle(.plain)
-                        }
-                    }
-                    warrantyCard
-                    categoryCard
-                    Text(T("home.honest")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(20)
-                .padding(.bottom, 80)
+        let all = items
+        let totals = Totals(items: all)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                head(totals)
+                home.padding(.top, 22)
+                Button(T("rooms.edit")) { editRooms = true }
+                    .font(.subheadline).foregroundStyle(Tone.line)
+                    .frame(minHeight: 44)
+                rows(all).padding(.top, 6)
             }
-            .screenBackground()
-            .navigationTitle(T("tab.home"))
-            .shareSheet($shared)
-            .onAppear { lastBackup = BackupFile.lastBackup }
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+        }
+        .bottomAction {
+            Button(T("scan.button")) { onScan(nil) }.buttonStyle(MainButton())
+                .accessibilityIdentifier("home.scan")
+        }
+        .planPage()
+        .toolbar(.hidden, for: .navigationBar)
+        .shareSheet($shared) { _ in
+            BackupFile.noteSaved()
+            lastBackup = BackupFile.lastBackup
+        }
+        .sheet(isPresented: $editRooms) { RoomsEditor() }
+        .alert(notice ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
+            Button(T("common.ok"), role: .cancel) {}
+        }
+        .onAppear { lastBackup = BackupFile.lastBackup }
+    }
+
+    @ViewBuilder private func head(_ totals: Totals) -> some View {
+        if totals.itemCount == 0 {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(T("home.empty.title")).font(.largeTitle.weight(.semibold)).foregroundStyle(Tone.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Text(T("home.empty.body")).font(.body).foregroundStyle(Tone.mute)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        } else {
+            let filled = rooms.filter { !$0.items.isEmpty }.count
+            HeadNumber(above: totals.isApproximate ? T("home.value.about") : T("home.value"),
+                       number: totals.all.isZero ? T("value.none") : totals.all.headline(approximate: totals.isApproximate),
+                       below: "\(T("n.pieces", totals.pieceCount)) \(T("home.inrooms", "\(filled)", "\(rooms.count)"))")
         }
     }
 
-    /// Garantien, die bald enden: rechtzeitig reklamieren statt neu kaufen.
-    @ViewBuilder private var warrantyCard: some View {
-        let soon = WarrantyReminder.endingSoon(rooms.flatMap(\.items))
-        if !soon.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                SectionHeader(T("home.warranty"))
-                VStack(spacing: 8) {
-                    ForEach(soon.prefix(4)) { item in
-                        KeyValueRow(item.name.isEmpty ? T("item.unnamed") : item.name,
-                                    value: item.warrantyUntil?.formatted(date: .abbreviated, time: .omitted) ?? "",
-                                    systemImage: "checkmark.seal")
-                    }
+    /// Grundriss; bei sehr großer Schrift dieselben Räume als Zeilen.
+    @ViewBuilder private var home: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 0) {
+                ForEach(rooms) { room in
+                    LineRow(title: room.name, detail: room.items.isEmpty ? T("room.empty") : PlanRoom(room: room).value) { onOpen(room) }
                 }
-                .padding(14)
-                .cardSurface()
             }
-        }
-    }
-
-    /// Auswertung nach Warengruppe: wo der Wert steckt.
-    @ViewBuilder private var categoryCard: some View {
-        let groups = CategoryBreakdown.make(rooms.flatMap(\.items))
-        if groups.count >= 2 {
-            VStack(alignment: .leading, spacing: 10) {
-                SectionHeader(T("home.categories"))
-                VStack(spacing: 10) {
-                    ForEach(groups.prefix(5), id: \.category) { group in
-                        VStack(alignment: .leading, spacing: 4) {
-                            KeyValueRow(group.category.title, value: group.range.text, systemImage: group.category.symbol)
-                            ShareBar(value: group.share, tint: theme.accent)
-                        }
-                    }
-                }
-                .padding(14)
-                .cardSurface()
+        } else {
+            FloorPlanView(rooms: rooms.map { PlanRoom(room: $0) }, fresh: fresh) { id in
+                if let room = rooms.first(where: { $0.id == id }) { onOpen(room) }
             }
         }
     }
 
-    @ViewBuilder private var nextCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Label(T("next.title"), systemImage: "arrow.right.circle.fill")
-                    .font(theme.font(.caption, weight: .semibold))
-                    .foregroundStyle(theme.accent)
-                switch next {
-                case .scanRoom(let id, let name):
-                    Text(T("next.scan", name)).font(theme.heading(.title3))
-                    Text(T("next.scan.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    Button(T("next.scan.button")) { onScan(rooms.first { $0.id == id }) }.buttonStyle(.primary)
-                case .addReceipts(let names):
-                    Text(T("next.receipts")).font(theme.heading(.title3))
-                    Text(names.joined(separator: " · ")).font(theme.font(.subheadline, weight: .semibold))
-                    Text(T("next.receipts.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    if let room = rooms.first(where: { room in room.items.contains { names.contains($0.name) && !$0.hasReceipt } }) {
-                        Button(T("next.receipts.button")) { onOpen(room) }.buttonStyle(.primary)
-                    }
-                case .backup:
-                    Text(T("next.backup")).font(theme.heading(.title3))
-                    Text(T("next.backup.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    Button(T("next.backup.button")) {
-                        if let url = BackupFile.write(rooms: rooms) {
-                            shared = SharedFile(url: url)
-                            lastBackup = BackupFile.lastBackup
-                        }
-                    }
-                    .buttonStyle(.primary)
-                case .check:
-                    Text(T("next.check")).font(theme.heading(.title3))
-                    Text(T("next.check.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    Button(T("next.check.button"), action: onCheck).buttonStyle(.primary)
-                case .done:
-                    Text(T("next.done")).font(theme.heading(.title3))
-                    Text(T("next.done.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    Button(T("next.done.button")) { onScan(nil) }.buttonStyle(.secondary)
+    @ViewBuilder private func rows(_ items: [Item]) -> some View {
+        if claim.draft != nil {
+            LineRow(title: T("home.claim"), detail: T("home.claim.d"), tint: Tone.hit, action: onClaim)
+        }
+        let open = items.filter(\.needsCheck).count
+        if open > 0 {
+            LineRow(title: T("home.check", open), tint: Tone.warn, action: onCheckList)
+                .accessibilityIdentifier("home.check")
+        }
+        if let soon = WarrantyReminder.endingSoon(items).first, let until = soon.warrantyUntil {
+            LineRow(title: T("home.warranty", soon.displayName), detail: T("home.warranty.d", until.shortText)) { onItem(soon) }
+        }
+        nextRow(items)
+    }
+
+    @ViewBuilder private func nextRow(_ items: [Item]) -> some View {
+        switch NextStep.compute(rooms: rooms, lastBackup: lastBackup, insuredSum: Household.insured,
+                                lastChange: ChangeLog.last, yearlyAsked: asked) {
+        case .scanRoom, .done:
+            // Der Grundriss zeigt leere Räume schon mit einem Plus; ist alles erledigt, braucht es keine Zeile.
+            EmptyView()
+        case .addReceipts:
+            if let item = NextStep.receiptItems(items).first {
+                LineRow(title: T("next.receipt", item.displayName), detail: T("next.receipt.d")) { onItem(item) }
+            }
+        case .backup:
+            LineRow(title: T("next.backup"), detail: T("next.backup.d")) {
+                if let url = BackupFile.write(rooms: rooms) { shared = SharedFile(url: url) } else { notice = T("export.failed") }
+            }
+            .accessibilityIdentifier("home.backup")
+        case .check:
+            LineRow(title: T("next.check"), detail: T("next.check.d"), action: onInsurance)
+        case .yearly:
+            LineRow(title: T("next.yearly"), detail: T("next.yearly.d")) {
+                Task {
+                    let on = await Yearly.set(true)
+                    asked = true
+                    notice = on ? T("yearly.on") : T("reminder.denied")
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
 
-/// Eine Zeile je Raum: Symbol, Name, Anzahl, Summe, wann zuletzt geprüft.
-struct RoomRow: View {
-    @Environment(\.theme) private var theme
-    let room: Room
+/// Räume ordnen, umbenennen, ergänzen und löschen. Die Reihenfolge ist die im Grundriss.
+struct RoomsEditor: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Query(sort: \Room.createdAt) private var rooms: [Room]
+    @State private var renaming: Room?
+    @State private var newName = ""
+    @State private var deleting: Room?
 
     var body: some View {
-        let totals = room.totals
-        HStack(spacing: 12) {
-            Image(systemName: room.kind.symbol)
-                .font(.title3)
-                .foregroundStyle(theme.accent)
-                .frame(width: 40, height: 40)
-                .background(theme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(room.name).font(theme.font(.body, weight: .semibold))
-                Text(subtitle(totals)).font(theme.font(.caption)).foregroundStyle(.secondary)
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(rooms) { room in
+                        HStack {
+                            Text(room.name).foregroundStyle(Tone.ink)
+                            Spacer(minLength: 8)
+                            Menu {
+                                Button(T("roomdetail.rename")) {
+                                    newName = room.name
+                                    renaming = room
+                                }
+                                Button(T("roomdetail.delete"), role: .destructive) { deleting = room }
+                            } label: {
+                                Image(systemName: "ellipsis").frame(width: 44, height: 44)
+                                    .accessibilityLabel(T("rooms.more", room.name))
+                            }
+                        }
+                        .listRowBackground(Tone.room)
+                    }
+                    .onMove(perform: move)
+                } footer: {
+                    Text(T("rooms.edit.footer")).foregroundStyle(Tone.mute)
+                }
+                Section(T("rooms.add")) {
+                    ForEach(RoomKind.allCases) { kind in
+                        Button(kind.title) { RoomSetup.add(kind, to: rooms, context: context) }
+                            .foregroundStyle(Tone.line)
+                            .listRowBackground(Tone.room)
+                    }
+                }
             }
-            Spacer()
-            Text(totals.itemCount == 0 ? "–" : totals.allText)
-                .font(theme.font(.subheadline, weight: .semibold))
-                .multilineTextAlignment(.trailing)
-            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary).accessibilityHidden(true)
+            .scrollContentBackground(.hidden)
+            .background(Tone.page.ignoresSafeArea())
+            .navigationTitle(T("rooms.edit"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
+            }
+            .modifier(RoomRename(room: $renaming, name: $newName))
+            .confirmationDialog(T("roomdetail.delete.title"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                                titleVisibility: .visible, presenting: deleting) { room in
+                Button(T("roomdetail.delete"), role: .destructive) { RoomSetup.delete(room, context: context) }
+            } message: { room in
+                Text(T("roomdetail.delete.message", room.items.count))
+            }
         }
-        .padding(12)
-        .cardSurface()
     }
 
-    private func subtitle(_ totals: Totals) -> String {
-        guard totals.itemCount > 0 else { return T("room.empty") }
-        let checked = room.lastScanAt.map { T("room.checked", $0.formatted(date: .abbreviated, time: .omitted)) } ?? ""
-        let base = T("room.summary", "\(totals.itemCount)", "\(totals.receiptCount)")
-        return checked.isEmpty ? base : "\(base) · \(checked)"
+    /// Reihenfolge = Anlagezeit; beim Verschieben werden die vorhandenen Zeiten neu verteilt.
+    private func move(_ from: IndexSet, _ to: Int) {
+        let times = rooms.map(\.createdAt).sorted()
+        var order = rooms
+        order.move(fromOffsets: from, toOffset: to)
+        for (index, room) in order.enumerated() {
+            room.createdAt = times[index].addingTimeInterval(Double(index) * 0.001)
+        }
+        try? context.save()
+    }
+}
+
+/// Eingabe für einen neuen Raumnamen.
+struct RoomRename: ViewModifier {
+    @Environment(\.modelContext) private var context
+    @Binding var room: Room?
+    @Binding var name: String
+
+    func body(content: Content) -> some View {
+        content.alert(T("roomdetail.rename"), isPresented: Binding(get: { room != nil }, set: { if !$0 { room = nil } }),
+                      presenting: room) { target in
+            TextField(T("roomdetail.rename"), text: $name)
+            Button(T("common.save")) {
+                let trimmed = name.trimmingCharacters(in: .whitespaces)
+                if !trimmed.isEmpty {
+                    target.name = trimmed
+                    try? context.save()
+                    ChangeLog.note()
+                }
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        }
     }
 }

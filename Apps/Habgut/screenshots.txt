@@ -1,15 +1,50 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-fragebogen -shotStage 0
-1-fragebogen-raeume -shotStage 0 -shotQuestion 1
+1-begruessung -shotStage 0
+1-begruessung-raeume -shotStage 0 -shotQuestion 1
 2-plan -shotStage 1 -seedDemo YES
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-3-raumliste -shotStage 2 -seedDemo YES -shotScan YES
-4-uebersicht -shotStage 2 -seedDemo YES
-5-raum -shotStage 2 -seedDemo YES -startTab rooms -openRoom YES
+3-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES
+3-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+4-zuhause -shotStage 2 -seedDemo YES -startTab home
+4-zuhause-leer -shotStage 2 -seedEmpty YES -startTab home
+5-raum -shotStage 2 -seedDemo YES -startTab home -openRoom YES
+5-liste -shotStage 2 -seedDemo YES -startTab rooms
+5-sache -shotStage 2 -seedDemo YES -startTab rooms -openItem YES
 6-versicherung -shotStage 2 -seedDemo YES -startTab check
-7-profil -shotStage 2 -seedDemo YES -startTab profile
+7-ich -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-10-schadensliste -shotStage 2 -seedDemo YES -startTab check -openClaim YES
+10-schadensakte -shotStage 2 -seedDemo YES -startTab check -openClaim YES
 11-bericht-pdf -shotStage 2 -seedDemo YES -startTab check -showReport YES
 dark
-9-uebersicht-dunkel -shotStage 2 -seedDemo YES -startTab home
+9-zuhause-dunkel -shotStage 2 -seedDemo YES -startTab home
+9-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+9-versicherung-dunkel -shotStage 2 -seedDemo YES -startTab check
+9-schadensakte-dunkel -shotStage 2 -seedDemo YES -startTab check -openClaim YES
+9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+light
+
+# Größte Schrift
+12-begruessung-groesste -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+12-plan-groesste -shotStage 1 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+12-zuhause-groesste -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+12-ergebnis-groesste -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+12-liste-groesste -shotStage 2 -seedDemo YES -startTab rooms -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+12-sache-groesste -shotStage 2 -seedDemo YES -startTab rooms -openItem YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+12-versicherung-groesste -shotStage 2 -seedDemo YES -startTab check -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+12-schadensakte-groesste -shotStage 2 -seedDemo YES -startTab check -openClaim YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+12-bezahlseite-groesste -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+
+# Andere Sprachen (App-Sprache per Startschalter)
+fr-1-begruessung -shotStage 0 -app.language fr
+fr-4-zuhause -shotStage 2 -seedDemo YES -startTab home -app.language fr
+fr-5-sache -shotStage 2 -seedDemo YES -startTab rooms -openItem YES -app.language fr
+fr-6-versicherung -shotStage 2 -seedDemo YES -startTab check -app.language fr
+fr-10-schadensakte -shotStage 2 -seedDemo YES -startTab check -openClaim YES -app.language fr
+fr-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
+pl-1-begruessung -shotStage 0 -app.language pl
+pl-4-zuhause -shotStage 2 -seedDemo YES -startTab home -app.language pl
+pl-5-sache -shotStage 2 -seedDemo YES -startTab rooms -openItem YES -app.language pl
+pl-6-versicherung -shotStage 2 -seedDemo YES -startTab check -app.language pl
+pl-10-schadensakte -shotStage 2 -seedDemo YES -startTab check -openClaim YES -app.language pl
+pl-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
+en-4-zuhause -shotStage 2 -seedDemo YES -startTab home -app.language en

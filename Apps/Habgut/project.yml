@@ -33,11 +33,11 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
-        CFBundleLocalizations: [de, en]
+        CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Habgut fotografiert Räume und Gegenstände, um daraus deine Inventarliste mit Neuwerten zu erstellen."
-        NSFaceIDUsageDescription: "Habgut kann deine Inventarliste mit Face ID sperren, damit niemand sonst deine Wertsachen sieht."
+        NSCameraUsageDescription: "Damit du Räume und Sachen für deine Inventarliste fotografieren kannst."
+        NSFaceIDUsageDescription: "Damit nur du deine Inventarliste öffnen kannst."
         ITSAppUsesNonExemptEncryption: false
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true

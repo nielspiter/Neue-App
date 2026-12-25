@@ -2,71 +2,75 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil mit Sperre, jährlicher Erinnerung, Abzeichen und den gemeinsamen Einstellungen.
+/// Ich: Sprache, Sperre, jährliche Erinnerung und die gemeinsamen Einstellungen.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
-    @Environment(BadgeStore.self) private var badges
+    @Environment(\.scenePhase) private var phase
     @Environment(AppLock.self) private var lock
+    @Environment(ClaimBook.self) private var claim
+    @AppStorage(AppLang.key) private var language = ""
     @AppStorage(Yearly.key) private var yearly = false
+    @State private var showLanguages = false
+    @State private var denied = false
 
     var body: some View {
-        NavigationStack {
-            CoreSettingsView(onDeleteAllData: deleteAll) {
-                Section {
-                    Toggle(isOn: Binding(get: { lock.isEnabled }, set: { on in Task { await lock.setEnabled(on) } })) {
-                        Label(T("profile.lock"), systemImage: "faceid")
+        CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]), onDeleteAllData: deleteAll) {
+            Section {
+                Button { showLanguages = true } label: {
+                    HStack {
+                        Text(T("me.language")).foregroundStyle(Tone.ink)
+                        Spacer(minLength: 12)
+                        Text(language.isEmpty ? T("me.language.device") : AppLang.nativeName(language)).foregroundStyle(Tone.mute)
+                            .multilineTextAlignment(.trailing)
                     }
-                    .disabled(!AppLock.isAvailable && !lock.isEnabled)
-                    Toggle(isOn: Binding(get: { yearly }, set: { on in Task { await Yearly.set(on); yearly = Yearly.isOn } })) {
-                        Label(T("profile.yearly"), systemImage: "calendar.badge.clock")
-                    }
-                } header: {
-                    Text(T("profile.safety"))
-                } footer: {
-                    Text(AppLock.isAvailable ? T("profile.safety.footer") : T("profile.lock.unavailable"))
                 }
-                Section {
-                    BadgeGrid(store: badges)
-                        .padding(.vertical, 6)
-                } header: {
-                    Text(T("profile.badges", "\(badges.unlocked.count)", "\(badges.all.count)"))
+                .accessibilityIdentifier("me.language")
+                .confirmationDialog(T("me.language"), isPresented: $showLanguages, titleVisibility: .visible) {
+                    Button(T("me.language.device")) { language = "" }
+                    ForEach(AppLang.codes, id: \.self) { code in Button(AppLang.nativeName(code)) { language = code } }
                 }
             }
-            .navigationTitle(T("tab.profile"))
+            Section {
+                Toggle(T("profile.lock"), isOn: Binding(get: { lock.isEnabled }, set: { on in Task { await lock.setEnabled(on) } }))
+                    .disabled(!AppLock.isAvailable && !lock.isEnabled)
+                    .accessibilityIdentifier("me.lock")
+            } footer: {
+                Text(AppLock.isAvailable ? T("profile.lock.footer") : T("profile.lock.unavailable"))
+            }
+            Section {
+                Toggle(T("profile.yearly"), isOn: Binding(get: { yearly }, set: setYearly))
+                    .accessibilityIdentifier("me.yearly")
+            } footer: {
+                Text(denied ? T("reminder.denied") : T("profile.yearly.footer"))
+            }
         }
+        .scrollContentBackground(.hidden)
+        .background(Tone.page.ignoresSafeArea())
+        .navigationTitle(T("tab.profile"))
+        .task(id: phase) { await readPermission() }
+    }
+
+    private func setYearly(_ on: Bool) {
+        Task {
+            await Yearly.set(on)
+            await readPermission(asked: on)
+        }
+    }
+
+    /// Eingeschaltet, aber in den iPhone-Einstellungen gesperrt: Das steht dann dabei, statt still nichts zu tun.
+    private func readPermission(asked: Bool = false) async {
+        guard yearly || asked, case .none = await Reminders.promise() else {
+            denied = false
+            return
+        }
+        denied = true
     }
 
     private func deleteAll() {
-        try? context.delete(model: Item.self)
-        try? context.delete(model: Room.self)
-        try? context.save()
-        badges.reset()
-        Household.area = 0
-        Household.insured = 0
-        Reminders.cancel([Yearly.id])
-        UserDefaults.standard.set(false, forKey: Yearly.key)
-        UserDefaults.standard.removeObject(forKey: BackupFile.lastBackupKey)
-    }
-}
-
-/// Einmal im Jahr: "Neues dazugekommen?" Danach plant die App die nächste Erinnerung beim Öffnen neu.
-enum Yearly {
-    static let key = "habgut.yearly"
-    static let id = "habgut.yearly"
-
-    static var isOn: Bool { UserDefaults.standard.bool(forKey: key) }
-
-    static func set(_ on: Bool) async {
-        if on {
-            guard await Reminders.requestPermission() else {
-                UserDefaults.standard.set(false, forKey: key)
-                return
-            }
-            await Reminders.scheduleOnce(id: id, afterDays: 365, hour: 18, title: T("yearly.title"), body: T("yearly.body"))
-            UserDefaults.standard.set(true, forKey: key)
-        } else {
-            Reminders.cancel([id])
-            UserDefaults.standard.set(false, forKey: key)
-        }
+        claim.set(nil)
+        lock.reset()
+        language = ""
+        let store = context
+        Task { await DataWipe.run(context: store) }
     }
 }

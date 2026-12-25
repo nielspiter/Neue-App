@@ -20,17 +20,23 @@ struct ValueRange: Equatable {
 
     /// Wie `text`, aber eine Schätzung wird auch dann mit „etwa“ gezeigt, wenn untere und obere Grenze gleich sind.
     func text(approximate: Bool) -> String {
-        if !approximate { return isExact ? Euro.euro(high) : "\(Euro.euro(low)) – \(Euro.euro(high))" }
+        if !approximate { return isExact ? Euro.euro(high) : T("range.to", Euro.lower(low), Euro.euro(high)) }
         let r = rounded
         if r.isExact { return T("approx.one", Euro.euro(r.high)) }
-        return T("approx.range", Euro.number(r.low), Euro.euro(r.high))
+        return T("approx.range", Euro.lower(r.low), Euro.euro(r.high))
     }
 
-    /// Kurzform ohne „etwa“ für Stellen, an denen „etwa“ schon daneben steht: "4.700 – 7.500 €".
-    func short(approximate: Bool) -> String {
-        guard approximate else { return text(approximate: false) }
+    /// Große Zahl ohne „etwa“ (steht dann daneben): "4.700 bis 7.500 €".
+    func headline(approximate: Bool) -> String {
+        guard approximate else { return isExact ? Euro.euro(high) : T("range.to", Euro.lower(low), Euro.euro(high)) }
         let r = rounded
-        return r.isExact ? Euro.euro(r.high) : "\(Euro.euro(r.low)) – \(Euro.euro(r.high))"
+        return r.isExact ? Euro.euro(r.high) : T("range.to", Euro.lower(r.low), Euro.euro(r.high))
+    }
+
+    /// Kürzeste Form für den Grundriss: "4.700–7.500 €".
+    func compact(approximate: Bool) -> String {
+        let r = approximate ? rounded : self
+        return r.isExact ? Euro.euro(r.high) : "\(Euro.lower(r.low))–\(Euro.euro(r.high))"
     }
 
     /// Auf glatte Beträge gerundet; die Stufe wächst mit der Größe (5, 10, 100, 1.000 €).
@@ -53,18 +59,30 @@ struct ValueRange: Equatable {
 enum Euro {
     /// Ganze Euro, z. B. "1.250 €".
     static func euro(_ value: Double) -> String {
-        value.formatted(.currency(code: "EUR").precision(.fractionLength(0)))
+        value.formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(AppLang.locale))
     }
 
     /// Ganze Zahl ohne Währungszeichen, z. B. "4.700".
     static func number(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(0)))
+        value.formatted(.number.precision(.fractionLength(0)).locale(AppLang.locale))
+    }
+
+    /// Untere Grenze einer Spanne: ohne Euro-Zeichen, wenn es hinter der oberen Zahl steht; sonst mit ("€4,700 to €7,500").
+    static func lower(_ value: Double) -> String {
+        let full = euro(value)
+        return full.first?.isNumber == true ? number(value) : full
+    }
+
+    /// Betrag mit Cent, wenn er welche hat, z. B. "668,99 €".
+    static func exact(_ value: Double) -> String {
+        let cents = abs(value - value.rounded()) > 0.004
+        return value.formatted(.currency(code: "EUR").precision(.fractionLength(cents ? 2 : 0)).locale(AppLang.locale))
     }
 
     /// Zahl für Tabellen (CSV), mit dem Dezimalzeichen der Sprache, ohne Tausenderpunkt.
     static func plain(_ value: Double) -> String {
         let text = String(format: "%.2f", value)
-        return Locale.current.decimalSeparator == "," ? text.replacingOccurrences(of: ".", with: ",") : text
+        return AppLang.locale.decimalSeparator == "," ? text.replacingOccurrences(of: ".", with: ",") : text
     }
 }
 
@@ -81,15 +99,6 @@ enum ValueSource: String {
     case none
 
     var title: String { T("source.\(rawValue)") }
-
-    var symbol: String {
-        switch self {
-        case .own: return "pencil.circle.fill"
-        case .estimated: return "sparkles"
-        case .purchase: return "cart.fill"
-        case .none: return "questionmark.circle"
-        }
-    }
 }
 
 extension Item {
@@ -143,6 +152,19 @@ extension Item {
         if isCountEstimated { return T("qty.about", "\(count)", name) }
         return count > 1 ? "\(count) × \(name)" : name
     }
+    /// Hier sollte der Nutzer noch einmal hinschauen: kein Wert, unsichere Schätzung, gezählte Menge oder kein Name.
+    var needsCheck: Bool { valueSource == .none || isUnsureEstimate || isCountEstimated || name.isEmpty }
+    /// Name für Listen, auch wenn noch keiner eingetragen ist.
+    var displayName: String { name.trimmingCharacters(in: .whitespaces).isEmpty ? T("item.unnamed") : name }
+    /// Wert mit Herkunft in Worten: "geschätzt 900 bis 1.400 €", "1.199 €", "Kaufpreis 80 €", "noch ohne Wert".
+    var valueLine: String {
+        switch valueSource {
+        case .own where !isCountEstimated: return valueText
+        case .own, .estimated: return T("value.estimated", totalRange.headline(approximate: true))
+        case .purchase: return T("value.purchase", totalRange.headline(approximate: isCountEstimated))
+        case .none: return T("value.none")
+        }
+    }
     /// KI-Schätzung, bei der die KI selbst unsicher war (oder keine Angabe machte).
     var isUnsureEstimate: Bool { valueSource == .estimated && (aiLevel ?? .low) == .low }
     /// Bezeichnung der Wertquelle für Listen, PDF und Tabelle; eine unsichere Schätzung heißt überall so.
@@ -160,7 +182,7 @@ extension Item {
         if photo == nil { missing.append(T("missing.photo")) }
         if purchaseDate == nil { missing.append(T("missing.date")) }
         if (purchasePrice ?? 0) <= 0 { missing.append(T("missing.price")) }
-        if receipt == nil, unitRange.high >= Valuables.receiptWorthFrom { missing.append(T("missing.receipt")) }
+        if receipt == nil, !receiptUnavailable, unitRange.high >= Valuables.receiptWorthFrom { missing.append(T("missing.receipt")) }
         return missing
     }
 }
@@ -250,15 +272,13 @@ struct Totals: Equatable {
     /// Eine Zeile für Übersicht, Raum, Versicherung, Schadensliste und PDF, damit überall dasselbe steht.
     var openNote: String? {
         var parts: [String] = []
-        if withoutValue > 0 { parts.append(T("open.novalue", "\(withoutValue)")) }
-        if unsureCount > 0 { parts.append(T("open.unsure", "\(unsureCount)")) }
-        if countEstimated > 0 { parts.append(T("open.count", "\(countEstimated)")) }
+        if withoutValue > 0 { parts.append(T("open.novalue", withoutValue)) }
+        if unsureCount > 0 { parts.append(T("open.unsure", unsureCount)) }
+        if countEstimated > 0 { parts.append(T("open.count", countEstimated)) }
         guard !parts.isEmpty else { return nil }
         return T("open.note", parts.joined(separator: ", "))
     }
 
-    /// Anteil der Einträge mit Beleg (0…1).
-    var receiptShare: Double { itemCount == 0 ? 0 : Double(receiptCount) / Double(itemCount) }
 }
 
 /// Liste neben der Versicherungssumme. Habgut fällt bewusst kein Urteil, ob die Summe reicht:
@@ -277,28 +297,31 @@ struct SumComparison: Equatable {
 
 /// Beträge eintippen und anzeigen.
 enum Amount {
-    /// Liest "1.299,50", "1299.5" oder "1299" als Zahl.
+    /// Liest "1.299,50", "1,299.50", "45 000", "1'299" oder "12.5" als Zahl, egal in welcher Schreibweise.
+    /// Das letzte Trennzeichen mit ein oder zwei Ziffern dahinter ist das Komma; alles andere trennt Tausender.
     static func parse(_ text: String) -> Double? {
-        var clean = text.replacingOccurrences(of: "€", with: "").replacingOccurrences(of: " ", with: "")
-        if clean.contains(",") {
-            clean = clean.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
-        } else if clean.filter({ $0 == "." }).count > 1 {
-            clean = clean.replacingOccurrences(of: ".", with: "")
-        } else if let dot = clean.firstIndex(of: "."), clean[clean.index(after: dot)...].count == 3 {
-            // "1.299" ist im Deutschen eintausendzweihundertneunundneunzig.
-            clean = clean.replacingOccurrences(of: ".", with: "")
+        let kept = text.filter { ("0"..."9").contains($0) || $0 == "." || $0 == "," }
+        guard !kept.isEmpty else { return nil }
+        var whole = kept
+        var cents = ""
+        if let mark = kept.lastIndex(where: { $0 == "." || $0 == "," }) {
+            let tail = kept[kept.index(after: mark)...]
+            let sameMarks = kept.filter { $0 == kept[mark] }.count
+            if (1...2).contains(tail.count), sameMarks == 1 {
+                whole = String(kept[..<mark])
+                cents = String(tail)
+            }
         }
-        guard let value = Double(clean), value > 0 else { return nil }
+        let digits = whole.filter(\.isNumber)
+        guard let value = Double("\(digits.isEmpty ? "0" : digits).\(cents.isEmpty ? "0" : cents)"), value > 0, value < 100_000_000 else { return nil }
         return value
     }
 
-    /// Ganze Zahl mit Tausenderpunkt, z. B. "45.000" (wird von parse wieder gelesen).
-    static func grouped(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(0)))
-    }
+    /// Ganze Zahl mit Tausendertrennung der Sprache, z. B. "45.000" (wird von parse wieder gelesen).
+    static func grouped(_ value: Double) -> String { Euro.number(value) }
 
     static func format(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never))
+        value.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(AppLang.locale))
     }
 }
 

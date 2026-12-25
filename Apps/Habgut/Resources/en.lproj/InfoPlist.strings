@@ -1,2 +1,3 @@
-"NSCameraUsageDescription" = "Habgut photographs rooms and items to build your inventory list with replacement values.";
-"NSFaceIDUsageDescription" = "Habgut can lock your inventory with Face ID so nobody else sees your valuables.";
+"CFBundleDisplayName" = "Habgut";
+"NSCameraUsageDescription" = "So you can photograph rooms and items for your inventory.";
+"NSFaceIDUsageDescription" = "So only you can open your inventory.";

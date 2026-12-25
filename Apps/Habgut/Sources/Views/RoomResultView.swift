@@ -2,12 +2,11 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis nach dem Foto: eine Liste zum Abhaken. Die KI schlägt vor, der Mensch entscheidet,
-/// was in die Inventarliste kommt.
+/// Ergebnis nach dem Foto: das Foto mit Nummern, darunter dieselben Nummern als Liste zum Abhaken.
+/// Die KI schlägt vor, der Mensch entscheidet, was in die Liste kommt.
 struct RoomResultView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
-    @Environment(BadgeStore.self) private var badges
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Room.createdAt) private var rooms: [Room]
 
     let images: [UIImage]
@@ -19,11 +18,14 @@ struct RoomResultView: View {
     let onDone: (Room?) -> Void
 
     @State private var selected: Set<Int> = []
-    @State private var roomID: UUID?
+    @State private var choice: RoomChoice = .new(.other)
     @State private var expanded: Int?
     @State private var prepared = false
     /// Vom Nutzer berichtigte oder bestätigte Anzahl je Vorschlag.
     @State private var counts: [Int: Int] = [:]
+    @State private var leaving: Leave?
+
+    enum Leave { case close, retake }
 
     /// Vorschlag mit der Anzahl, die der Nutzer gesehen und ggf. berichtigt hat.
     private func item(_ index: Int) -> DetectedItem {
@@ -31,221 +33,224 @@ struct RoomResultView: View {
         if let count = counts[index] { item.quantity = count }
         return item
     }
-    private var chosen: [DetectedItem] {
-        analysis.items.indices.filter { selected.contains($0) }.map(item)
+
+    private var roomName: String {
+        switch choice {
+        case .existing(let id): return rooms.first { $0.id == id }?.name ?? analysis.room.title
+        case .new(let kind): return kind.title
+        }
     }
-    private var chosenRange: ValueRange { chosen.reduce(ValueRange.zero) { $0 + $1.range } }
-    private var room: Room? { rooms.first { $0.id == roomID } }
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if analysis.isUsable { content } else { notRecognised }
+        Group {
+            if analysis.isUsable { content } else { notRecognised }
+        }
+        .background(Tone.page.ignoresSafeArea())
+        .onAppear(perform: prepare)
+        // Das Foto ist schon ausgewertet: Schließen ohne Übernehmen darf es nicht wortlos wegwerfen.
+        .confirmationDialog(T("result.leave.title"), isPresented: Binding(get: { leaving != nil }, set: { if !$0 { leaving = nil } }),
+                            titleVisibility: .visible, presenting: leaving) { way in
+            Button(T("result.leave.yes"), role: .destructive) {
+                if way == .close { onDone(nil) } else { onRetake() }
             }
-            .screenBackground()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { onDone(nil) }
-                }
-            }
-            .onAppear(perform: prepare)
+            Button(T("result.leave.no"), role: .cancel) {}
+        } message: { _ in
+            Text(T("result.leave.message"))
         }
     }
 
+    // MARK: Nichts erkannt
+
     private var notRecognised: some View {
-        VStack(spacing: 16) {
-            Spacer()
-            if let image = images.first {
-                Image(uiImage: image).resizable().scaledToFill()
-                    .frame(width: 150, height: 200)
-                    .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-                    .accessibilityHidden(true)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                photo(dots: false)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(T("result.none.title")).font(.title2.weight(.semibold)).foregroundStyle(Tone.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(analysis.note.isEmpty ? T("result.none.body") : analysis.note).font(.body).foregroundStyle(Tone.ink)
+                    Text(T("result.none.free")).font(.callout).foregroundStyle(Tone.mute)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(24)
             }
-            Text(T("result.none.title")).font(theme.heading(.title2)).multilineTextAlignment(.center)
-            Text(analysis.note.isEmpty ? T("result.none.body") : analysis.note)
-                .font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Text(T("result.none.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-            Spacer()
-            Button(T("result.none.retake"), action: onRetake).buttonStyle(.primary)
         }
-        .padding(28)
+        .ignoresSafeArea(edges: .top)
+        .overlay(alignment: .topTrailing) { closeButton { onDone(nil) } }
+        .bottomAction { Button(T("result.none.retake"), action: onRetake).buttonStyle(MainButton()) }
     }
+
+    // MARK: Liste
 
     private var content: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                header
-                roomPicker
-                VStack(spacing: 0) {
-                    ForEach(analysis.items.indices, id: \.self) { index in
-                        row(index: index, item: item(index))
-                        if index < analysis.items.count - 1 { Divider().padding(.leading, 52) }
+            VStack(alignment: .leading, spacing: 0) {
+                photo(dots: true)
+                VStack(alignment: .leading, spacing: 0) {
+                    if isDemo { Text(T("result.demo")).font(.footnote).foregroundStyle(Tone.warn).padding(.bottom, 4) }
+                    Text(T("result.title", analysis.items.count)).font(.title.weight(.semibold)).foregroundStyle(Tone.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    roomPicker
+                    ForEach(analysis.items.indices, id: \.self) { index in row(index) }
+                    Rule()
+                    if !analysis.missedHint.isEmpty {
+                        Text(analysis.missedHint).font(.callout).foregroundStyle(Tone.ink).padding(.top, 18)
                     }
-                }
-                .cardSurface()
-                if !analysis.missedHint.isEmpty {
-                    Card {
-                        Label {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(T("result.missed")).font(theme.font(.subheadline, weight: .semibold))
-                                Text(analysis.missedHint).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        } icon: {
-                            Image(systemName: "eye.slash").foregroundStyle(theme.accentSecondary)
-                        }
+                    if !analysis.note.isEmpty {
+                        Text(analysis.note).font(.callout).foregroundStyle(Tone.mute).padding(.top, 8)
                     }
+                    Text(T("result.honest")).font(.footnote).foregroundStyle(Tone.mute).padding(.top, 14)
+                    Button(T("result.retake")) { leaving = .retake }.font(.body).foregroundStyle(Tone.line)
+                        .frame(minHeight: 48).padding(.top, 4)
                 }
-                if !analysis.note.isEmpty {
-                    Text(analysis.note).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                }
-                Text(T("result.honest")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 24)
+                .padding(.top, 18)
+                .padding(.bottom, 20)
             }
-            .padding(20)
         }
-        .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 8) {
-                Button(T("result.save", "\(chosen.count)", room?.name ?? analysis.room.title), action: save)
-                    .buttonStyle(.primary)
-                    .disabled(chosen.isEmpty)
-                Button(T("result.retake"), action: onRetake).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity)
-            // Eigene Leiste mit Trennlinie: der Knopf liegt nicht über einer Zeile.
-            .background(.bar)
-            .overlay(alignment: .top) { Divider() }
+        .ignoresSafeArea(edges: .top)
+        .overlay(alignment: .topTrailing) { closeButton { leaving = .close } }
+        .bottomAction {
+            Button(selected.isEmpty ? T("result.save.none") : T("result.save", selected.count), action: save)
+                .buttonStyle(MainButton())
+                .disabled(selected.isEmpty)
+                .accessibilityIdentifier("result.save")
         }
     }
 
-    private var header: some View {
-        HStack(alignment: .top, spacing: 14) {
-            if let image = images.first {
-                Image(uiImage: image).resizable().scaledToFill()
-                    .frame(width: 84, height: 112)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .accessibilityHidden(true)
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                if isDemo { DemoPill() }
-                Text(T("result.title", "\(analysis.items.count)")).font(theme.heading(.title2))
-                Text(T("result.selected", chosenRange.isZero ? Euro.euro(0) : chosenRange.text(approximate: true))).font(theme.font(.subheadline, weight: .semibold))
-                HStack(spacing: 8) {
-                    SourceTag(source: .estimated)
-                    ConfidenceTag(level: analysis.level)
-                }
-                Text(T("result.tap.sure")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+    private func closeButton(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: "xmark").font(.body.weight(.semibold)).foregroundStyle(Tone.ink)
+                .frame(width: 44, height: 44)
+                .background(Tone.page.opacity(0.94), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
+        .padding(.trailing, 16)
+        .padding(.top, 8)
+        .accessibilityLabel(T("common.close"))
+        .accessibilityIdentifier("result.close")
+    }
+
+    /// Foto über die ganze Breite; die Nummern sitzen auf den Gegenständen.
+    @ViewBuilder private func photo(dots: Bool) -> some View {
+        if let image = images.first {
+            GeometryReader { proxy in
+                ZStack(alignment: .topLeading) {
+                    Image(uiImage: image).resizable().scaledToFill()
+                        .frame(width: proxy.size.width, height: proxy.size.height)
+                        .clipped()
+                        .accessibilityLabel(T("result.photo.a11y"))
+                    if dots {
+                        ForEach(analysis.items.indices, id: \.self) { index in
+                            if let point = spot(index, image: image.size, area: proxy.size) {
+                                Button { toggle(index) } label: {
+                                    NumberMark(number: index + 1, isOn: selected.contains(index), onPhoto: true)
+                                        .frame(width: 44, height: 44)
+                                }
+                                .buttonStyle(PressDim())
+                                .position(point)
+                                .accessibilityHidden(true)
+                            }
+                        }
+                    }
+                }
+            }
+            .frame(height: typeSize.isAccessibilitySize ? 220 : 300)
+        }
+    }
+
+    private func spot(_ index: Int, image: CGSize, area: CGSize) -> CGPoint? {
+        let entry = analysis.items[index]
+        guard let x = entry.spotX, let y = entry.spotY,
+              let point = Photo.place(spotX: x, spotY: y, image: image, in: area) else { return nil }
+        // Unter Uhr und Akku ist eine Nummer nicht zu lesen.
+        return CGPoint(x: min(max(point.x, 20), area.width - 20), y: min(max(point.y, 70), area.height - 20))
     }
 
     private var roomPicker: some View {
         Menu {
             ForEach(rooms) { option in
-                Button {
-                    roomID = option.id
-                } label: {
-                    Label(option.name, systemImage: option.id == roomID ? "checkmark" : option.kind.symbol)
-                }
+                Button(option.name) { choice = .existing(option.id) }
+            }
+            if !rooms.contains(where: { $0.kind == analysis.room }) {
+                Button(T("result.room.new", analysis.room.title)) { choice = .new(analysis.room) }
             }
         } label: {
-            HStack {
-                Image(systemName: room?.kind.symbol ?? analysis.room.symbol).foregroundStyle(theme.accent)
-                Text(T("result.room", room?.name ?? analysis.room.title)).font(theme.font(.body, weight: .semibold))
-                Spacer()
-                Image(systemName: "chevron.up.chevron.down").font(.caption).foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                Text(choice.isNew ? T("result.room.new", roomName) : T("result.room", roomName))
+                Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold)).accessibilityHidden(true)
             }
-            .padding(12)
-            .cardSurface()
+            .font(.body)
+            .foregroundStyle(Tone.line)
+            .frame(minHeight: 48)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(T("result.room", room?.name ?? analysis.room.title))
+        .accessibilityIdentifier("result.room")
     }
 
-    private func row(index: Int, item: DetectedItem) -> some View {
+    private func row(_ index: Int) -> some View {
+        let entry = item(index)
         let isOn = selected.contains(index)
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .top, spacing: 12) {
-                Button {
-                    toggle(index)
-                } label: {
-                    Image(systemName: isOn ? "checkmark.square.fill" : "square")
-                        .font(.title2)
-                        .foregroundStyle(isOn ? theme.accent : .secondary)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(isOn ? T("result.a11y.on", item.name) : T("result.a11y.off", item.name))
-
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(item.name)
-                        .font(theme.font(.body, weight: .semibold))
-                        .foregroundStyle(isOn ? .primary : .secondary)
-                    if item.count > 1 {
-                        // Aus dem Foto gezählt: „etwa 60“, antippen zum Berichtigen.
-                        Button {
-                            withAnimation(.snappy) { expanded = index }
-                        } label: {
-                            Label(counts[index] == nil ? T("qty.about.short", "\(item.count)") : T("qty.exact", "\(item.count)"),
-                                  systemImage: counts[index] == nil ? "number.circle" : "checkmark.circle")
-                                .font(theme.font(.caption, weight: .semibold))
+        return VStack(alignment: .leading, spacing: 0) {
+            Rule()
+            HStack(alignment: .top, spacing: 14) {
+                Button { toggle(index) } label: {
+                    HStack(alignment: .top, spacing: 14) {
+                        NumberMark(number: index + 1, isOn: isOn)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(title(entry, index)).font(.body).foregroundStyle(Tone.ink)
+                            Text(entry.range.isZero ? T("value.none") : T("value.estimated", entry.range.headline(approximate: true)))
+                                .font(.subheadline).foregroundStyle(Tone.mute)
+                            if entry.level != .high, !isOn {
+                                Text(T("item.check")).font(.subheadline).foregroundStyle(Tone.warn)
+                            }
                         }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(theme.accent)
-                        .accessibilityHint(T("qty.a11y"))
+                        .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
                     }
-                    Text(item.brandModel.isEmpty ? T("result.nobrand") : item.brandModel)
-                        .font(theme.font(.caption)).foregroundStyle(.secondary)
-                    HStack(spacing: 8) {
-                        ConfidenceTag(level: item.level)
-                        if item.isValuable {
-                            Label(T("result.valuable"), systemImage: "diamond.fill")
-                                .font(theme.font(.caption2, weight: .semibold))
-                                .foregroundStyle(theme.accentSecondary)
-                        }
-                    }
+                    .padding(.vertical, 12)
+                    .contentShape(Rectangle())
                 }
-                Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(item.range.isZero ? "–" : item.range.text(approximate: true))
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .multilineTextAlignment(.trailing)
-                    Button {
-                        withAnimation(.snappy) { expanded = expanded == index ? nil : index }
-                    } label: {
-                        Text(expanded == index ? T("result.less") : T("result.why"))
-                            .font(theme.font(.caption))
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(theme.accent)
+                .buttonStyle(PressDim())
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+                .accessibilityIdentifier("result.item.\(index + 1)")
+                Button { withAnimation(.easeOut(duration: 0.2)) { expanded = expanded == index ? nil : index } } label: {
+                    Image(systemName: expanded == index ? "chevron.up" : "chevron.down").font(.footnote.weight(.semibold))
+                        .foregroundStyle(Tone.mute).frame(width: 44, height: 48)
                 }
+                .buttonStyle(PressDim())
+                .accessibilityLabel(T("result.more", entry.name))
             }
-            if expanded == index {
-                VStack(alignment: .leading, spacing: 4) {
-                    if item.count > 1 || counts[index] != nil {
-                        Stepper(T("qty.correct", "\(item.count)"), value: Binding(
-                            get: { counts[index] ?? analysis.items[index].count },
-                            set: { counts[index] = max(1, $0) }
-                        ), in: 1...999)
-                        .font(theme.font(.subheadline))
-                        Button(T("qty.confirm")) { counts[index] = item.count }
-                            .font(theme.font(.caption, weight: .semibold))
-                            .disabled(counts[index] != nil)
-                    }
-                    Text(item.reason).font(theme.font(.footnote))
-                    if item.isValuable { Text(T("result.valuable.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary) }
-                    if !item.serialHint.isEmpty {
-                        Label(item.serialHint, systemImage: "barcode").font(theme.font(.caption)).foregroundStyle(.secondary)
-                    }
+            if expanded == index { details(index, entry) }
+        }
+    }
+
+    private func title(_ entry: DetectedItem, _ index: Int) -> String {
+        guard entry.count > 1 else { return entry.name }
+        return counts[index] == nil ? T("qty.about", "\(entry.count)", entry.name) : "\(entry.count) × \(entry.name)"
+    }
+
+    private func details(_ index: Int, _ entry: DetectedItem) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if !entry.brandModel.isEmpty { Text(entry.brandModel).foregroundStyle(Tone.ink) }
+            Text(entry.reason).foregroundStyle(Tone.mute)
+            if entry.isValuable { Text(T("result.valuable.hint")).foregroundStyle(Tone.mute) }
+            if !entry.serialHint.isEmpty { Text(T("result.serial", entry.serialHint)).foregroundStyle(Tone.mute) }
+            if entry.count > 1 || counts[index] != nil {
+                Stepper(T("qty.correct", "\(entry.count)"), value: Binding(
+                    get: { counts[index] ?? analysis.items[index].count },
+                    set: { counts[index] = max(1, $0) }
+                ), in: 1...999)
+                .foregroundStyle(Tone.ink)
+                if counts[index] == nil {
+                    Button(T("qty.confirm")) { counts[index] = entry.count }.foregroundStyle(Tone.line).frame(minHeight: 44)
                 }
-                .padding(.leading, 40)
-                .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(12)
-        .contentShape(Rectangle())
+        .font(.subheadline)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.leading, 40)
+        .padding(.bottom, 14)
     }
 
     private func toggle(_ index: Int) {
@@ -256,58 +261,77 @@ struct RoomResultView: View {
     private func prepare() {
         guard !prepared else { return }
         prepared = true
-        // Nur „sicher erkannt“ ist vorab angehakt; „recht sicher“ und „unsicher“ hakt der Nutzer einzeln ab (Messlatte Nr. 37).
+        // Nur „sicher erkannt“ ist vorab angehakt; alles andere hakt der Nutzer einzeln ab (Messlatte Nr. 37).
         selected = ResultSelection.initial(analysis.items)
-        if let target {
-            roomID = target.id
-        } else if let match = rooms.first(where: { $0.kind == analysis.room }) {
-            roomID = match.id
-        } else {
-            roomID = rooms.first(where: { $0.items.isEmpty })?.id ?? rooms.first?.id
-        }
+        choice = RoomChoice.suggested(rooms: rooms, target: target, guess: analysis.room)
     }
 
     private func save() {
         let destination: Room
-        if let room {
-            destination = room
-        } else {
-            destination = Room(kind: analysis.room)
-            context.insert(destination)
+        switch choice {
+        case .existing(let id):
+            destination = rooms.first { $0.id == id } ?? RoomSetup.add(analysis.room, to: rooms, context: context)
+        case .new(let kind):
+            destination = RoomSetup.add(kind, to: rooms, context: context)
         }
-        let photo = images.first.flatMap { Photo.small($0) }
+        let whole = images.first.flatMap { Photo.small($0) }
         for index in analysis.items.indices where selected.contains(index) {
-            let item = Item(detected: self.item(index), photo: photo)
+            let entry = item(index)
+            var picture = whole
+            if let image = images.first, let x = entry.spotX, let y = entry.spotY, (0...1000).contains(x), (0...1000).contains(y) {
+                picture = Photo.crop(image, spotX: x, spotY: y) ?? whole
+            }
+            let new = Item(detected: entry, photo: picture)
             // Angesehene oder berichtigte Anzahl gilt als bestätigt.
-            if counts[index] != nil { item.quantityConfirmed = true }
-            context.insert(item)
-            item.room = destination
+            if counts[index] != nil { new.quantityConfirmed = true }
+            context.insert(new)
+            new.room = destination
+        }
+        if let whole {
+            let overview = RoomPhoto(data: whole)
+            context.insert(overview)
+            overview.room = destination
         }
         destination.lastScanAt = .now
         try? context.save()
+        ChangeLog.note()
         Haptics.success()
-        Achievements.evaluate(rooms: rooms, badges: badges)
-        // Einmal nach dem ersten Raum: jährliche Erinnerung "Neues dazugekommen?" anbieten.
-        if !UserDefaults.standard.bool(forKey: "habgut.yearlyAsked"), !isDemo {
-            UserDefaults.standard.set(true, forKey: "habgut.yearlyAsked")
-            Task { await Yearly.set(true) }
-        }
         onDone(destination)
     }
 }
 
-/// Fotos klein speichern: reicht für Liste und PDF und spart Platz.
-enum Photo {
-    static func small(_ image: UIImage, maxSide: CGFloat = 900) -> Data? {
-        let longest = max(image.size.width, image.size.height)
-        let scale = longest > maxSide ? maxSide / longest : 1
-        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        let resized = UIGraphicsImageRenderer(size: size, format: format).image { _ in
-            image.draw(in: CGRect(origin: .zero, size: size))
-        }
-        return resized.jpegData(compressionQuality: 0.75)
+/// Wohin die Sachen kommen.
+enum RoomChoice: Equatable {
+    case existing(UUID)
+    case new(RoomKind)
+
+    var isNew: Bool { if case .new = self { return true } else { return false } }
+
+    /// Gewählter Raum, sonst der passende, sonst ein neuer. Nie einfach irgendein leerer: Ein Rasenmäher gehört nicht in die Küche.
+    static func suggested(rooms: [Room], target: Room?, guess: RoomKind) -> RoomChoice {
+        if let target { return .existing(target.id) }
+        let matching = rooms.filter { $0.kind == guess }
+        if let match = matching.first(where: { $0.items.isEmpty }) ?? matching.first { return .existing(match.id) }
+        return .new(guess)
+    }
+}
+
+/// Nummer eines Fundstücks; gefüllt = wird übernommen. Dieselbe Marke auf dem Foto und in der Liste.
+struct NumberMark: View {
+    @ScaledMetric(relativeTo: .footnote) private var scaled: CGFloat = 26
+    let number: Int
+    let isOn: Bool
+    var onPhoto = false
+
+    var body: some View {
+        let size = onPhoto ? 28 : min(scaled, 40)
+        Text("\(number)")
+            .font(.system(size: size * 0.5, weight: .semibold))
+            .monospacedDigit()
+            .foregroundStyle(isOn ? Tone.onLine : Tone.line)
+            .frame(width: size, height: size)
+            .background(isOn ? Tone.line : Tone.room, in: Circle())
+            .overlay(Circle().stroke(onPhoto && isOn ? Tone.room : Tone.line, lineWidth: 1.5))
     }
 }
 

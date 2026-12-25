@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Habgut";
+"NSCameraUsageDescription" = "Aby można było fotografować pokoje i rzeczy do listy inwentarza.";
+"NSFaceIDUsageDescription" = "Aby tylko właściciel mógł otworzyć listę inwentarza.";

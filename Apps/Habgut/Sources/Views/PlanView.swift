@@ -2,111 +2,133 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Seite nach dem Fragebogen: was am Ende herauskommt, Räume als Fahrplan, was gratis ist.
+/// Seite nach der Begrüßung: der Grundriss der gewählten Räume, noch leer. Der erste Raum wird gleich fotografiert.
 struct PlanView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     let answers: OnboardingAnswers
     let onContinue: () -> Void
 
-    private var rooms: [RoomKind] { Household.chosenRooms(answers) }
+    private var kinds: [RoomKind] { Household.chosenRooms(answers) }
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
-                VStack(spacing: 8) {
-                    Image(systemName: "house.lodge.fill")
-                        .font(.system(size: 44))
-                        .foregroundStyle(theme.accent)
-                        .accessibilityHidden(true)
-                    Text(T("plan.title")).font(theme.heading(.largeTitle)).multilineTextAlignment(.center)
-                    Text(T("plan.sub", "\(rooms.count)")).font(theme.font(.body)).foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("plan.title")).font(.largeTitle.weight(.semibold)).foregroundStyle(Tone.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Text(T("plan.sub")).font(.body).foregroundStyle(Tone.mute).padding(.top, 6)
+                if typeSize.isAccessibilitySize {
+                    ForEach(kinds) { Text($0.title).font(.body).foregroundStyle(Tone.ink).padding(.top, 12) }
+                } else {
+                    let rooms = kinds.map { PlanRoom(kind: $0, name: $0.title, pieces: []) }
+                    FloorPlanView(rooms: rooms) { _ in start() }.padding(.top, 24)
                 }
-                .padding(.top, 24)
-
-                Card {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Label(T("plan.result.title"), systemImage: "checklist")
-                            .font(theme.font(.headline, weight: .semibold))
-                        ForEach([T("plan.result.list"), T("plan.result.backup"), T("plan.result.claim")], id: \.self) { line in
-                            Label {
-                                Text(line).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
-                            } icon: {
-                                Image(systemName: "checkmark").foregroundStyle(theme.accent)
-                            }
-                        }
-                    }
-                }
-
-                VStack(alignment: .leading, spacing: 10) {
-                    SectionHeader(T("plan.rooms"))
-                    RoadmapView(steps: steps)
-                }
-
-                Card {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label(T("plan.free.title"), systemImage: "gift.fill").font(theme.font(.headline, weight: .semibold))
-                        Text(T("plan.free.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-
-                Label {
-                    Text(T("privacy.photo")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                } icon: {
-                    Image(systemName: "lock.iphone").foregroundStyle(theme.accent)
-                }
-                .padding(.horizontal, 4)
+                Text(T("plan.free")).font(.callout).foregroundStyle(Tone.ink).padding(.top, 24)
+                Text(T("privacy.photo")).font(.footnote).foregroundStyle(Tone.mute).padding(.top, 10)
             }
-            .padding(20)
-            .padding(.bottom, 90)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 24)
+            .padding(.top, 20)
+            .padding(.bottom, 24)
         }
-        .safeAreaInset(edge: .bottom) {
-            Button(T("plan.start", rooms.first?.title ?? "")) { start() }
-                .buttonStyle(.primary)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 8)
-                .background(Color(uiColor: .systemBackground).opacity(0.94))
+        .bottomAction {
+            Button(T("plan.start"), action: start).buttonStyle(MainButton())
+                .accessibilityIdentifier("plan.start")
         }
-        .screenBackground()
-    }
-
-    private var steps: [RoadmapStep] {
-        var list: [RoadmapStep] = []
-        for (index, room) in rooms.enumerated() {
-            let first = index == 0
-            list.append(RoadmapStep(
-                id: room.rawValue, title: room.title,
-                detail: first ? T("plan.step.first") : T("plan.step.later"),
-                state: first ? .current : .upcoming
-            ))
-        }
-        list.append(RoadmapStep(id: "receipts", title: T("plan.step.receipts"), detail: T("plan.step.receipts.d"), state: .upcoming))
-        list.append(RoadmapStep(id: "export", title: T("plan.step.export"), detail: T("plan.step.export.d"), state: .upcoming))
-        return list
+        .planPage()
     }
 
     private func start() {
-        RoomSetup.ensureRooms(context: context, kinds: rooms)
+        RoomSetup.addMissing(context: context, kinds: kinds)
         onContinue()
     }
 }
 
-/// Legt die gewählten Räume an, falls es noch keine gibt.
+/// Anlegen, Ergänzen und Löschen von Räumen an einer Stelle.
+@MainActor
 enum RoomSetup {
-    @MainActor
-    static func ensureRooms(context: ModelContext, kinds: [RoomKind]) {
-        let count = (try? context.fetchCount(FetchDescriptor<Room>())) ?? 0
-        guard count == 0 else { return }
+    /// Die Räume aus der Begrüßung wurden schon einmal angelegt; später Gelöschtes kommt nicht von selbst zurück.
+    nonisolated static let createdKey = "habgut.roomsCreated"
+
+    static func all(_ context: ModelContext) -> [Room] {
+        (try? context.fetch(FetchDescriptor<Room>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
+    }
+
+    /// Beim Start: nur, wenn noch nie Räume angelegt wurden.
+    static func ensureRooms(context: ModelContext, kinds: [RoomKind], defaults: UserDefaults = .standard) {
+        guard !defaults.bool(forKey: createdKey) else { return }
+        guard all(context).isEmpty else {
+            defaults.set(true, forKey: createdKey)
+            return
+        }
+        addMissing(context: context, kinds: kinds, defaults: defaults)
+    }
+
+    /// Nach der Begrüßung (auch nach einer wiederholten): gewählte Räume, die es noch nicht gibt, kommen dazu.
+    static func addMissing(context: ModelContext, kinds: [RoomKind], defaults: UserDefaults = .standard) {
+        let have = Set(all(context).map(\.kind))
         let now = Date.now
-        for (index, kind) in kinds.enumerated() {
+        for (index, kind) in kinds.enumerated() where !have.contains(kind) {
             let room = Room(kind: kind)
             // Reihenfolge wie gewählt.
             room.createdAt = now.addingTimeInterval(Double(index))
             context.insert(room)
         }
         try? context.save()
+        defaults.set(true, forKey: createdKey)
+    }
+
+    @discardableResult
+    static func add(_ kind: RoomKind, to rooms: [Room], context: ModelContext) -> Room {
+        let names = Set(rooms.map(\.name))
+        var name = kind.title
+        var number = 2
+        while names.contains(name) {
+            name = "\(kind.title) \(number)"
+            number += 1
+        }
+        let room = Room(kind: kind, name: name)
+        // Immer ans Ende, auch wenn die Räume aus der Begrüßung ein paar Sekunden voraus sind.
+        if let last = rooms.map(\.createdAt).max(), last >= room.createdAt { room.createdAt = last.addingTimeInterval(1) }
+        context.insert(room)
+        try? context.save()
+        return room
+    }
+
+    static func delete(_ room: Room, context: ModelContext) {
+        // Erst im nächsten Moment: Bis dahin ist die Ansicht des Raums geschlossen.
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 450_000_000)
+            guard !room.isGone else { return }
+            context.delete(room)
+            try? context.save()
+            ChangeLog.note()
+            refreshReminders(context)
+        }
+    }
+
+    static func refreshReminders(_ context: ModelContext) {
+        let items = (try? context.fetch(FetchDescriptor<Item>())) ?? []
+        Task { await WarrantyReminder.refresh(items) }
+    }
+
+    /// Räume mit Standardnamen („Küche“, „Bad 2“) heißen nach einem Sprachwechsel wie in der neuen Sprache;
+    /// selbst vergebene Namen bleiben.
+    static func translateNames(_ rooms: [Room], to language: String = AppLang.current) {
+        for room in rooms {
+            if let name = translated(room.name, kind: room.kind, to: language), name != room.name { room.name = name }
+        }
+    }
+
+    nonisolated static func translated(_ name: String, kind: RoomKind, to language: String) -> String? {
+        func title(_ code: String) -> String {
+            AppLang.bundle(for: code).localizedString(forKey: "room.\(kind.rawValue)", value: nil, table: nil)
+        }
+        for code in AppLang.codes {
+            let standard = title(code)
+            if name == standard { return title(language) }
+            if name.hasPrefix(standard + " "), let number = Int(name.dropFirst(standard.count + 1)) { return "\(title(language)) \(number)" }
+        }
+        return nil
     }
 }

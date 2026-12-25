@@ -11,7 +11,7 @@ final class HabgutTests: XCTestCase {
 
     @MainActor
     private func container() throws -> ModelContainer {
-        try ModelContainer(for: Room.self, Item.self, ItemPhoto.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        try ModelContainer(for: Room.self, Item.self, ItemPhoto.self, RoomPhoto.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
     }
 
     func testDemoDecodes() throws {
@@ -466,5 +466,328 @@ final class HabgutTests: XCTestCase {
         XCTAssertEqual(groups.map(\.category), [.furniture, .electronics])
         XCTAssertEqual(groups.first?.range, ValueRange(low: 1_200, high: 1_200))
         XCTAssertEqual(groups.first?.share ?? 0, 1_200.0 / 2_000.0, accuracy: 0.0001)
+    }
+
+    private func temporaryDefaults(_ name: String = #function) throws -> UserDefaults {
+        let suite = "habgut.test.\(name)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        return defaults
+    }
+
+    // MARK: Beträge
+
+    /// Die Versicherungssumme kommt so zurück, wie jede Sprache sie anzeigt (früher wurden aus 45,000 € nur 45 €).
+    func testAmountsInEveryLanguage() {
+        XCTAssertEqual(Amount.parse("45,000"), 45_000)
+        XCTAssertEqual(Amount.parse("45.000"), 45_000)
+        XCTAssertEqual(Amount.parse("45 000"), 45_000)
+        XCTAssertEqual(Amount.parse("45\u{202F}000 €"), 45_000)
+        XCTAssertEqual(Amount.parse("1'299.90"), 1_299.9)
+        XCTAssertEqual(Amount.parse("1,299.50"), 1_299.5)
+        XCTAssertEqual(Amount.parse("1.234.567"), 1_234_567)
+        XCTAssertEqual(Amount.parse("0,5"), 0.5)
+        XCTAssertNil(Amount.parse("abc"))
+        for code in ["de", "en_GB", "fr", "es", "it", "pt", "nl", "pl"] {
+            let shown = 45_000.0.formatted(.number.precision(.fractionLength(0)).locale(Locale(identifier: code)))
+            XCTAssertEqual(Amount.parse(shown), 45_000, code)
+        }
+    }
+
+    // MARK: Beleg lesen
+
+    func testReceiptJoinsPiecesOnOneLine() {
+        let pieces = [
+            ReceiptReader.Piece(text: "668,99", x: 0.8, midY: 0.301, height: 0.02),
+            ReceiptReader.Piece(text: "Fernseher", x: 0.1, midY: 0.5, height: 0.02),
+            ReceiptReader.Piece(text: "Summe", x: 0.1, midY: 0.3, height: 0.02),
+            ReceiptReader.Piece(text: "649,00", x: 0.8, midY: 0.5, height: 0.02)
+        ]
+        XCTAssertEqual(ReceiptReader.rows(pieces), ["Fernseher 649,00", "Summe 668,99"])
+    }
+
+    func testReceiptInOtherLanguagesAndWithoutTraps() {
+        XCTAssertEqual(ReceiptReader.amount(in: ["TV 1,299.00", "Subtotal 1,299.00", "Total 1,299.00", "Cash 1,300.00", "Change 1.00"]), 1_299)
+        XCTAssertEqual(ReceiptReader.amount(in: ["Canapé 1 299,00", "TVA 216,50", "TOTAL TTC 1 299,00"]), 1_299)
+        XCTAssertEqual(ReceiptReader.amount(in: ["Sofa 899,00", "PTU 168,10", "DO ZAPŁATY 899,00", "Gotówka 1000,00", "Reszta 101,00"]), 899)
+        XCTAssertEqual(ReceiptReader.amount(in: ["Zwischensumme 700,00", "Summe 649,00", "Gegeben 700,00", "Rückgeld 51,00"]), 649)
+        XCTAssertNil(ReceiptReader.amount(in: ["Kunden-Nr. 4711", "14.03.2025"]))
+    }
+
+    // MARK: Sicherung
+
+    /// Raumfotos und Schadensakte gehören zur Sicherung; „nur Neues“ lässt Geändertes auf dem iPhone in Ruhe.
+    @MainActor
+    func testRestoreKeepsLocalChangesAndMergesEmptyRooms() throws {
+        let phone = ModelContext(try container())
+        let living = Room(kind: .living, name: "Wohnzimmer")
+        phone.insert(living)
+        let sofa = Item(name: "Sofa", category: .furniture)
+        phone.insert(sofa)
+        sofa.room = living
+        let overview = RoomPhoto(data: Data([9, 9]))
+        phone.insert(overview)
+        overview.room = living
+        var claim = ClaimDraft()
+        claim.setCause(.water)
+        claim.toggle(sofa.id)
+        let file = try BackupFile.decode(BackupFile.make(rooms: [living], livingArea: 0, insuredSum: 0, claim: claim).encoded())
+        XCTAssertEqual(file.claim?.cause, .water)
+        XCTAssertEqual(file.claim?.damage(of: sofa.id), .damaged)
+
+        // Neues iPhone: Die leeren Räume aus der Begrüßung werden gefüllt, nicht verdoppelt.
+        let second = ModelContext(try container())
+        let empty = Room(kind: .living)
+        second.insert(empty)
+        XCTAssertEqual(file.preview(existing: [empty]).added, 1)
+        XCTAssertEqual(file.restore(into: second, existing: [empty]).added, 1)
+        let rooms = try second.fetch(FetchDescriptor<Room>())
+        XCTAssertEqual(rooms.count, 1)
+        XCTAssertEqual(rooms.first?.id, living.id)
+        XCTAssertEqual(rooms.first?.overviewPhotos, [Data([9, 9])])
+
+        // Auf dem iPhone geändert: „nur Neues“ überschreibt nichts, „alles“ schon.
+        let copy = try XCTUnwrap(rooms.first?.items.first)
+        copy.name = "Ecksofa"
+        XCTAssertEqual(file.preview(existing: rooms).updated, 1)
+        XCTAssertEqual(file.restore(into: second, existing: rooms, overwriting: false).updated, 0)
+        XCTAssertEqual(copy.name, "Ecksofa")
+        XCTAssertEqual(file.restore(into: second, existing: rooms, overwriting: true).updated, 1)
+        XCTAssertEqual(copy.name, "Sofa")
+    }
+
+    /// Eine Datei aus einer neueren Fassung wird als solche erkannt, auch wenn ihr Inhalt unbekannt ist.
+    func testNewerBackupIsNamedAsSuch() {
+        let json = "{\"version\":\(BackupFile.currentVersion + 1),\"etwas\":true}"
+        XCTAssertThrowsError(try BackupFile.decode(Data(json.utf8))) { error in
+            XCTAssertEqual(error as? BackupFile.Failure, .newerVersion)
+        }
+        XCTAssertThrowsError(try BackupFile.decode(Data("kein json".utf8))) { error in
+            XCTAssertEqual(error as? BackupFile.Failure, .unreadable)
+        }
+    }
+
+    // MARK: Schadensakte
+
+    func testClaimDraftFollowsCauseAndKeepsManualChoices() {
+        let sofa = Item(name: "Sofa", category: .furniture)
+        let tv = Item(name: "TV", category: .electronics)
+        var draft = ClaimDraft()
+        XCTAssertTrue(draft.isEmpty)
+        draft.setCause(.burglary)
+        XCTAssertEqual(draft.steps.first, .police)
+        draft.toggle(tv.id)
+        XCTAssertEqual(draft.damage(of: tv.id), .stolen)
+        draft.toggle(sofa.id)
+        draft.affected[sofa.id.uuidString] = .destroyed
+        draft.setCause(.fire)
+        XCTAssertEqual(draft.damage(of: tv.id), .damaged, "Vorgabe zieht mit der Ursache mit")
+        XCTAssertEqual(draft.damage(of: sofa.id), .destroyed, "Von Hand Gewähltes bleibt")
+        XCTAssertEqual(draft.steps.first, .limit)
+        XCTAssertFalse(draft.steps.contains(.police))
+        XCTAssertTrue(draft.extent(of: [sofa, tv]) == .all)
+        draft.toggle(tv.id)
+        XCTAssertTrue(draft.extent(of: [sofa, tv]) == .some)
+        draft.toggleRoom([sofa, tv])
+        XCTAssertTrue(draft.extent(of: [sofa, tv]) == .none)
+        draft.toggleRoom([sofa, tv])
+        XCTAssertTrue(draft.extent(of: [sofa, tv]) == .all)
+        let open = draft.openSteps
+        draft.done.insert(.insurer)
+        XCTAssertEqual(draft.openSteps, open - 1)
+    }
+
+    /// Die Akte übersteht einen Neustart; eine leere wird gar nicht erst gespeichert.
+    func testClaimDraftSurvivesRestart() throws {
+        let defaults = try temporaryDefaults()
+        var draft = ClaimDraft()
+        draft.setCause(.storm)
+        draft.claimNumber = "S-1"
+        draft.done = [.limit]
+        ClaimBook.store(draft, defaults)
+        let loaded = try XCTUnwrap(ClaimBook.load(defaults))
+        XCTAssertEqual(loaded.cause, .storm)
+        XCTAssertEqual(loaded.claimNumber, "S-1")
+        XCTAssertEqual(loaded.done, [.limit])
+        ClaimBook.store(ClaimDraft(), defaults)
+        XCTAssertNil(ClaimBook.load(defaults))
+    }
+
+    func testDamagePDF() {
+        let sofa = Item(name: "Sofa", category: .furniture)
+        sofa.ownNewValue = 900
+        var draft = ClaimDraft()
+        draft.setCause(.burglary)
+        draft.toggle(sofa.id)
+        let data = Export.pdfData(kind: .damage(draft), sections: [Export.Section(title: "Wohnzimmer", items: [sofa])], check: nil)
+        XCTAssertEqual(String(data: data.prefix(4), encoding: .ascii), "%PDF")
+    }
+
+    // MARK: Nächster Schritt und Erinnerungen
+
+    @MainActor
+    func testNextStepDoesNotGetStuckOnLostReceipts() throws {
+        let context = ModelContext(try container())
+        let living = Room(kind: .living)
+        context.insert(living)
+        let tv = Item(name: "TV", category: .electronics)
+        tv.ownNewValue = 900
+        context.insert(tv)
+        tv.room = living
+        XCTAssertEqual(NextStep.compute(rooms: [living], lastBackup: .now, insuredSum: 40_000), .addReceipts(["TV"]))
+        tv.receiptUnavailable = true
+        XCTAssertEqual(NextStep.compute(rooms: [living], lastBackup: .now, insuredSum: 40_000), .done)
+        XCTAssertEqual(NextStep.compute(rooms: [living], lastBackup: .now, insuredSum: 40_000, yearlyAsked: false), .yearly)
+        // Vor 40 Tagen gesichert, danach ein Eintrag geändert: wieder sichern.
+        let old = Date.now.addingTimeInterval(-40 * 86_400)
+        tv.createdAt = old.addingTimeInterval(-86_400)
+        XCTAssertEqual(NextStep.compute(rooms: [living], lastBackup: old, insuredSum: 40_000), .done)
+        XCTAssertEqual(NextStep.compute(rooms: [living], lastBackup: old, insuredSum: 40_000, lastChange: .now), .backup)
+    }
+
+    /// Nur künftige Garantien, die nächsten zuerst und nie mehr, als iOS sich merkt.
+    func testWarrantyPlans() {
+        let calendar = Calendar.current
+        var items: [Item] = []
+        for index in 0..<50 {
+            let item = Item(name: "Gerät \(index)", category: .appliance)
+            item.warrantyUntil = calendar.date(byAdding: .day, value: 400 - index, to: .now)
+            items.append(item)
+        }
+        let past = Item(name: "Alt", category: .appliance)
+        past.warrantyUntil = calendar.date(byAdding: .day, value: 5, to: .now)
+        let plans = WarrantyReminder.plans(items + [past])
+        XCTAssertEqual(plans.count, WarrantyReminder.maxPending)
+        XCTAssertEqual(plans.first?.name, "Gerät 49")
+        XCTAssertFalse(plans.contains { $0.name == "Alt" })
+        XCTAssertTrue(plans.allSatisfy { $0.id.hasPrefix(WarrantyReminder.prefix) })
+    }
+
+    // MARK: Grundriss und Fotos
+
+    /// Jede Zusammenstellung von Räumen ergibt einen lückenlosen Grundriss ohne Überschneidung.
+    func testFloorPlanFillsTheWidthWithoutOverlap() {
+        let all = RoomKind.allCases
+        for count in 1...all.count {
+            let kinds = Array(all.prefix(count))
+            let frames = PlanLayout.frames(kinds, width: 345)
+            XCTAssertEqual(frames.count, count)
+            let area = frames.reduce(CGFloat(0)) { $0 + $1.width * $1.height }
+            XCTAssertEqual(area, 345 * PlanLayout.height(kinds), accuracy: 1, "\(count) Räume")
+            for (index, frame) in frames.enumerated() {
+                XCTAssertGreaterThan(frame.width, 60)
+                for other in frames.dropFirst(index + 1) {
+                    XCTAssertFalse(frame.insetBy(dx: 0.5, dy: 0.5).intersects(other.insetBy(dx: 0.5, dy: 0.5)))
+                }
+            }
+        }
+        XCTAssertTrue(PlanLayout.frames([], width: 345).isEmpty)
+    }
+
+    func testFurnitureShowsTheMostValuableThreeKinds() {
+        let sofa = Item(name: "Sofa", category: .furniture); sofa.ownNewValue = 1_000
+        let chair = Item(name: "Sessel", category: .furniture); chair.ownNewValue = 900
+        let tv = Item(name: "TV", category: .electronics); tv.ownNewValue = 800
+        let books = Item(name: "Bücher", category: .booksMedia); books.ownNewValue = 300
+        let lamp = Item(name: "Lampe", category: .decor); lamp.ownNewValue = 50
+        XCTAssertEqual(Furniture.pieces([lamp, books, tv, chair, sofa], in: .living), [.sofa, .screen, .shelf])
+        XCTAssertEqual(Furniture.of(.furniture, in: .bedroom), .bed)
+        XCTAssertTrue(Furniture.pieces([], in: .living).isEmpty)
+    }
+
+    func testPhotoSpots() throws {
+        let rect = Photo.cropRect(size: CGSize(width: 1_200, height: 900), spotX: 0, spotY: 1_000)
+        XCTAssertTrue(CGRect(x: 0, y: 0, width: 1_200, height: 900).insetBy(dx: -0.01, dy: -0.01).contains(rect), "Ausschnitt bleibt im Bild")
+        let image = CGSize(width: 1_200, height: 900)
+        let area = CGSize(width: 300, height: 300)
+        let middle = try XCTUnwrap(Photo.place(spotX: 500, spotY: 500, image: image, in: area))
+        XCTAssertEqual(middle.x, 150, accuracy: 0.1)
+        XCTAssertEqual(middle.y, 150, accuracy: 0.1)
+        XCTAssertNil(Photo.place(spotX: 10, spotY: 500, image: image, in: area), "am Rand abgeschnitten")
+        XCTAssertNil(Photo.place(spotX: -1, spotY: -1, image: image, in: area), "Ort unbekannt")
+        // Das Beispiel nennt für jede Sache einen Ort; ältere Antworten ohne Ort bleiben lesbar.
+        let sample = try demo()
+        XCTAssertTrue(sample.items.allSatisfy { $0.spotX != nil && $0.spotY != nil })
+    }
+
+    @MainActor
+    func testRoomChoiceNeverPutsThingsIntoTheWrongRoom() throws {
+        let context = ModelContext(try container())
+        let kitchen = Room(kind: .kitchen)
+        context.insert(kitchen)
+        XCTAssertEqual(RoomChoice.suggested(rooms: [kitchen], target: nil, guess: .kitchen), .existing(kitchen.id))
+        XCTAssertEqual(RoomChoice.suggested(rooms: [kitchen], target: nil, guess: .bathroom), .new(.bathroom))
+        XCTAssertEqual(RoomChoice.suggested(rooms: [kitchen], target: kitchen, guess: .bathroom), .existing(kitchen.id))
+    }
+
+    // MARK: Räume
+
+    @MainActor
+    func testRoomSetupAddsOnlyWhatIsMissing() throws {
+        let defaults = try temporaryDefaults()
+        let context = ModelContext(try container())
+        RoomSetup.ensureRooms(context: context, kinds: [.living, .kitchen], defaults: defaults)
+        XCTAssertEqual(RoomSetup.all(context).map(\.kind), [.living, .kitchen])
+        RoomSetup.addMissing(context: context, kinds: [.living, .office], defaults: defaults)
+        XCTAssertEqual(RoomSetup.all(context).count, 3)
+        // Gelöschte Räume kommen beim nächsten Start nicht zurück.
+        for room in RoomSetup.all(context) { context.delete(room) }
+        try context.save()
+        RoomSetup.ensureRooms(context: context, kinds: [.living], defaults: defaults)
+        XCTAssertTrue(RoomSetup.all(context).isEmpty)
+        let first = RoomSetup.add(.bathroom, to: [], context: context)
+        let second = RoomSetup.add(.bathroom, to: [first], context: context)
+        XCTAssertEqual(second.name, "\(RoomKind.bathroom.title) 2")
+    }
+
+    // MARK: Sprachen
+
+    func testLanguageChoice() {
+        XCTAssertEqual(AppLang.resolve(choice: "pl", preferred: ["de-DE"]), "pl")
+        XCTAssertEqual(AppLang.resolve(choice: "", preferred: ["sv-SE", "fr-CA"]), "fr")
+        XCTAssertEqual(AppLang.resolve(choice: "", preferred: ["ja-JP"]), "en")
+        XCTAssertEqual(AppLang.pluralSuffix(1, language: "de"), ".one")
+        XCTAssertNil(AppLang.pluralSuffix(2, language: "de"))
+        XCTAssertEqual(AppLang.pluralSuffix(3, language: "pl"), ".few")
+        XCTAssertEqual(AppLang.pluralSuffix(23, language: "pl"), ".few")
+        XCTAssertNil(AppLang.pluralSuffix(12, language: "pl"))
+        XCTAssertNil(AppLang.pluralSuffix(5, language: "pl"))
+        XCTAssertEqual(AppLang.nativeName("fr"), "Français")
+    }
+
+    /// Räume, Arten, Schritte: Alle zusammengesetzten Schlüssel gibt es in allen acht Sprachen.
+    func testEveryLanguageHasEveryBuiltKey() {
+        var keys = RoomKind.allCases.map { "room.\($0.rawValue)" }
+        keys += ItemCategory.allCases.map { "cat.\($0.rawValue)" }
+        keys += ItemCondition.allCases.map { "cond.\($0.rawValue)" }
+        keys += Certainty.allCases.map { "conf.\($0.rawValue)" }
+        keys += ItemFilter.allCases.map { "filter.\($0.rawValue)" }
+        keys += Export.Options.Grouping.allCases.map { "report.group.\($0.rawValue)" }
+        keys += ClaimDraft.Cause.allCases.map { "claim.cause.\($0.rawValue)" }
+        keys += ClaimDraft.Damage.allCases.map { "claim.damage.\($0.rawValue)" }
+        keys += ClaimDraft.Step.allCases.flatMap { ["claim.step.\($0.rawValue)", "claim.step.\($0.rawValue).d"] }
+        keys += ["own", "estimated", "purchase", "none"].map { "source.\($0)" }
+        for code in AppLang.codes {
+            let bundle = AppLang.bundle(for: code)
+            XCTAssertNotEqual(bundle, .main, code)
+            for key in keys {
+                XCTAssertNotEqual(bundle.localizedString(forKey: key, value: nil, table: nil), key, "\(code): \(key)")
+            }
+            XCTAssertFalse(KernTexts.own(language: code).isEmpty, code)
+        }
+    }
+
+    func testRoomNamesFollowTheLanguage() {
+        XCTAssertEqual(RoomSetup.translated("Küche", kind: .kitchen, to: "en"), "Kitchen")
+        XCTAssertEqual(RoomSetup.translated("Kitchen 2", kind: .kitchen, to: "de"), "Küche 2")
+        XCTAssertNil(RoomSetup.translated("Omas Küche", kind: .kitchen, to: "en"), "eigene Namen bleiben")
+    }
+
+    /// „Alle Daten löschen“ erfasst jeden Schlüssel, unter dem Habgut etwas ablegt.
+    func testDeleteAllKnowsEveryKey() {
+        for key in [Household.insuredKey, Household.areaKey, BackupFile.lastBackupKey, ClaimBook.key, ChangeLog.key,
+                    RoomSetup.createdKey, Yearly.key, Yearly.askedKey, AutoBackup.lastKey] {
+            XCTAssertTrue(DataWipe.keys.contains(key), key)
+        }
     }
 }

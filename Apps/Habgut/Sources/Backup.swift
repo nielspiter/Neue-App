@@ -1,5 +1,7 @@
-import Foundation
+import UIKit
 import SwiftData
+import UserNotifications
+import PhotoCore
 
 /// Vollständige Sicherungsdatei mit allen Räumen, Einträgen, Fotos und Belegen.
 /// Der Nutzer legt sie selbst ab (z. B. in "Dateien" oder iCloud Drive), Habgut hat keinen Server.
@@ -13,6 +15,8 @@ struct BackupFile: Codable, Equatable {
     var livingArea: Double
     var insuredSum: Double
     var rooms: [RoomRecord]
+    /// Offene Schadensakte; ältere Sicherungen haben das Feld nicht.
+    var claim: ClaimDraft? = nil
 
     struct RoomRecord: Codable, Equatable {
         var id: UUID
@@ -21,6 +25,8 @@ struct BackupFile: Codable, Equatable {
         var createdAt: Date
         var lastScanAt: Date?
         var items: [ItemRecord]
+        /// Raumfotos; ältere Sicherungen haben das Feld nicht.
+        var photos: [Data]? = nil
     }
 
     struct ItemRecord: Codable, Equatable {
@@ -50,19 +56,23 @@ struct BackupFile: Codable, Equatable {
         var createdAt: Date
         /// false, wenn die Anzahl nur aus dem Foto gezählt ist; fehlt (nil) bei bestätigter Anzahl und in älteren Sicherungen.
         var quantityConfirmed: Bool? = nil
+        /// true, wenn es den Beleg nicht mehr gibt; sonst nicht in der Datei.
+        var receiptUnavailable: Bool? = nil
     }
 
     enum Failure: Error { case unreadable, newerVersion }
 
-    static func make(rooms: [Room], livingArea: Double, insuredSum: Double) -> BackupFile {
+    static func make(rooms: [Room], livingArea: Double, insuredSum: Double, claim: ClaimDraft? = nil) -> BackupFile {
         BackupFile(
             version: currentVersion, createdAt: .now, livingArea: livingArea, insuredSum: insuredSum,
             rooms: rooms.map { room in
                 RoomRecord(
                     id: room.id, kind: room.kindRaw, name: room.name, createdAt: room.createdAt, lastScanAt: room.lastScanAt,
-                    items: room.items.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }.map { ItemRecord($0) }
+                    items: room.items.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }.map { ItemRecord($0) },
+                    photos: room.photos.isEmpty ? nil : room.overviewPhotos
                 )
-            }
+            },
+            claim: claim
         )
     }
 
@@ -76,41 +86,72 @@ struct BackupFile: Codable, Equatable {
     static func decode(_ data: Data) throws -> BackupFile {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
+        // Erst die Fassung lesen: Eine neuere Datei kann Felder haben, die diese App nicht kennt.
+        struct Head: Decodable { var version: Int }
+        guard let head = try? decoder.decode(Head.self, from: data) else { throw Failure.unreadable }
+        guard head.version <= currentVersion else { throw Failure.newerVersion }
         guard let file = try? decoder.decode(BackupFile.self, from: data) else { throw Failure.unreadable }
-        guard file.version <= currentVersion else { throw Failure.newerVersion }
         return file
     }
 
+    /// Datei zum Teilen. Als gesichert gilt die Liste erst, wenn das Teilen wirklich abgeschlossen ist (`noteSaved`).
     static func write(rooms: [Room]) -> URL? {
-        let file = make(rooms: rooms, livingArea: Household.area, insuredSum: Household.insured)
+        let file = make(rooms: rooms, livingArea: Household.area, insuredSum: Household.insured, claim: ClaimBook.load())
         let url = Export.fileURL(T("file.backup"), ext: fileExtension)
         do {
-            try file.encoded().write(to: url)
-            UserDefaults.standard.set(Date.now, forKey: lastBackupKey)
+            try file.encoded().write(to: url, options: .atomic)
             return url
         } catch {
             return nil
         }
     }
 
+    static func noteSaved() { UserDefaults.standard.set(Date.now, forKey: lastBackupKey) }
+
     static let lastBackupKey = "habgut.lastBackup"
     static var lastBackup: Date? { UserDefaults.standard.object(forKey: lastBackupKey) as? Date }
 
-    /// Liest eine Sicherung ein, z. B. auf einem zweiten iPhone. Neue Einträge werden angelegt; Einträge mit gleicher
-    /// Kennung bekommen den Stand der Sicherung (so kommen Berichtigungen an), ohne doppelt zu entstehen.
+    /// Was das Einlesen ändern würde, ohne etwas zu ändern.
+    func preview(existing: [Room]) -> (added: Int, updated: Int) {
+        let known = Dictionary(existing.flatMap(\.items).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var added = 0
+        var updated = 0
+        for entry in rooms.flatMap(\.items) {
+            if let found = known[entry.id] {
+                if !entry.matches(found) { updated += 1 }
+            } else {
+                added += 1
+            }
+        }
+        return (added, updated)
+    }
+
+    /// Liest eine Sicherung ein, z. B. auf einem zweiten iPhone. Neue Einträge werden angelegt. Einträge mit gleicher
+    /// Kennung bekommen den Stand der Sicherung, wenn `overwriting` gesetzt ist; sonst bleibt der Stand auf dem iPhone.
     @discardableResult
-    func restore(into context: ModelContext, existing: [Room]) -> (added: Int, updated: Int) {
+    func restore(into context: ModelContext, existing: [Room], overwriting: Bool = true) -> (added: Int, updated: Int) {
         var added = 0
         var updated = 0
         var knownRooms = Dictionary(existing.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let knownItems = Dictionary(existing.flatMap(\.items).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let fileIDs = Set(rooms.map(\.id))
+        // Leere Räume aus der Begrüßung: Der gleiche Raum aus der Sicherung füllt sie, statt doppelt zu erscheinen.
+        var emptyRooms = existing.filter { $0.items.isEmpty && !fileIDs.contains($0.id) }
         for record in rooms {
             let room: Room
             if let found = knownRooms[record.id] {
                 room = found
+                if overwriting {
+                    room.name = record.name
+                    room.kindRaw = record.kind
+                    room.lastScanAt = record.lastScanAt
+                }
+            } else if let index = emptyRooms.firstIndex(where: { $0.kindRaw == record.kind }) {
+                room = emptyRooms.remove(at: index)
+                room.id = record.id
                 room.name = record.name
-                room.kindRaw = record.kind
                 room.lastScanAt = record.lastScanAt
+                knownRooms[record.id] = room
             } else {
                 room = Room(kind: RoomKind(rawValue: record.kind) ?? .other, name: record.name)
                 room.id = record.id
@@ -120,19 +161,28 @@ struct BackupFile: Codable, Equatable {
                 context.insert(room)
                 knownRooms[record.id] = room
             }
+            if room.photos.isEmpty {
+                for (index, data) in (record.photos ?? []).enumerated() {
+                    let photo = RoomPhoto(data: data)
+                    photo.createdAt = record.createdAt.addingTimeInterval(Double(index + 1))
+                    context.insert(photo)
+                    photo.room = room
+                }
+            }
             for entry in record.items {
-                let item: Item
                 if let found = knownItems[entry.id] {
-                    item = found
-                    if !entry.matches(found) { updated += 1 }
+                    guard overwriting, !entry.matches(found) else { continue }
+                    updated += 1
+                    entry.apply(to: found)
+                    found.room = room
                 } else {
-                    item = Item(name: entry.name, category: .other)
+                    let item = Item(name: entry.name, category: .other)
                     item.id = entry.id
                     context.insert(item)
                     added += 1
+                    entry.apply(to: item)
+                    item.room = room
                 }
-                entry.apply(to: item)
-                item.room = room
             }
         }
         if Household.area <= 0, livingArea > 0 { Household.area = livingArea }
@@ -152,7 +202,8 @@ extension BackupFile.ItemRecord {
             ownNewValue: item.ownNewValue, purchasePrice: item.purchasePrice, purchaseDate: item.purchaseDate,
             warrantyUntil: item.warrantyUntil, note: item.note, photo: item.photo,
             morePhotos: item.morePhotos.isEmpty ? nil : item.morePhotos, receipt: item.receipt, createdAt: item.createdAt,
-            quantityConfirmed: item.quantityConfirmed ? nil : false
+            quantityConfirmed: item.quantityConfirmed ? nil : false,
+            receiptUnavailable: item.receiptUnavailable ? true : nil
         )
     }
 
@@ -165,6 +216,7 @@ extension BackupFile.ItemRecord {
         item.serialHint = serialHint
         item.quantity = max(quantity, 1)
         item.quantityConfirmed = quantityConfirmed ?? true
+        item.receiptUnavailable = receiptUnavailable ?? false
         item.conditionRaw = condition
         item.aiLow = aiLow
         item.aiHigh = aiHigh
@@ -204,5 +256,114 @@ extension BackupFile.ItemRecord {
         copy.warrantyUntil = cut(warrantyUntil)
         copy.createdAt = cut(createdAt) ?? createdAt
         return copy
+    }
+}
+
+/// Stille Sicherung in den Ordner der App (in der Dateien-App unter „Auf meinem iPhone“ sichtbar).
+/// Schützt vor Fehlern in der App, nicht vor Verlust des iPhones; dafür die Sicherungsdatei außer Haus ablegen.
+enum AutoBackup {
+    static let fileName = "Habgut-Sicherung.habgut"
+    static let lastKey = "habgut.autoBackup"
+    static var last: Date? { UserDefaults.standard.object(forKey: lastKey) as? Date }
+
+    static var url: URL? {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?.appendingPathComponent(fileName)
+    }
+
+    /// Beim Verlassen der App. Die Datei entsteht nebenbei, damit das Wechseln nicht ruckelt; iOS gibt dafür kurz Zeit.
+    @MainActor
+    static func write(context: ModelContext) {
+        guard let url, let rooms = try? context.fetch(FetchDescriptor<Room>(sortBy: [SortDescriptor(\.createdAt)])) else { return }
+        guard rooms.contains(where: { !$0.items.isEmpty }) else {
+            // Liste ist leer (z. B. alles gelöscht): keine alte Kopie zurücklassen.
+            remove()
+            return
+        }
+        let file = BackupFile.make(rooms: rooms, livingArea: Household.area, insuredSum: Household.insured, claim: ClaimBook.load())
+        let task = UIApplication.shared.beginBackgroundTask(withName: "habgut.autobackup")
+        Task.detached(priority: .utility) {
+            var saved = false
+            if let data = try? file.encoded() {
+                saved = (try? data.write(to: url, options: [.atomic, .completeFileProtectionUnlessOpen])) != nil
+            }
+            await MainActor.run { [saved] in
+                if saved { UserDefaults.standard.set(Date.now, forKey: lastKey) }
+                if task != .invalid { UIApplication.shared.endBackgroundTask(task) }
+            }
+        }
+    }
+
+    static func remove() {
+        if let url { try? FileManager.default.removeItem(at: url) }
+        UserDefaults.standard.removeObject(forKey: lastKey)
+    }
+}
+
+/// „Alle Daten löschen“: Liste, Fotos, Belege, Schadensakte, automatische Sicherung, Erinnerungen und Einstellungen.
+/// Dateien, die der Nutzer selbst geteilt oder abgelegt hat, gehören ihm und bleiben.
+enum DataWipe {
+    static let keys = [Household.areaKey, Household.insuredKey, BackupFile.lastBackupKey, AutoBackup.lastKey, Yearly.key,
+                       Yearly.askedKey, ChangeLog.key, ClaimBook.key, RoomSetup.createdKey]
+
+    @MainActor
+    static func run(context: ModelContext, defaults: UserDefaults = .standard) async {
+        // Über die Räume löschen, damit alles Zugehörige (Fotos, Belege) sicher mitgeht; danach, was ohne Raum übrig ist.
+        for room in (try? context.fetch(FetchDescriptor<Room>())) ?? [] { context.delete(room) }
+        for item in (try? context.fetch(FetchDescriptor<Item>())) ?? [] { context.delete(item) }
+        for photo in (try? context.fetch(FetchDescriptor<ItemPhoto>())) ?? [] { context.delete(photo) }
+        for photo in (try? context.fetch(FetchDescriptor<RoomPhoto>())) ?? [] { context.delete(photo) }
+        try? context.save()
+        AutoBackup.remove()
+        for key in keys { defaults.removeObject(forKey: key) }
+        clearExports()
+        Reminders.cancel([Yearly.id])
+        await WarrantyReminder.cancelAll()
+    }
+
+    /// Dateien, die nur zum Teilen erzeugt wurden (PDF, Tabelle, ZIP, Sicherung).
+    static func clearExports() {
+        let manager = FileManager.default
+        let endings = ["pdf", "csv", "zip", BackupFile.fileExtension]
+        let files = (try? manager.contentsOfDirectory(at: manager.temporaryDirectory, includingPropertiesForKeys: nil)) ?? []
+        for file in files where endings.contains(file.pathExtension) { try? manager.removeItem(at: file) }
+    }
+}
+
+/// Einmal im Jahr: „Neues dazugekommen?“ Beim Öffnen der App wird die nächste Erinnerung vorgemerkt, falls keine mehr aussteht.
+enum Yearly {
+    static let key = "habgut.yearly"
+    static let id = "habgut.yearly"
+    /// Das Angebot auf der Startseite wurde beantwortet.
+    static let askedKey = "habgut.yearlyAsked"
+
+    static var isOn: Bool { UserDefaults.standard.bool(forKey: key) }
+    static var isAsked: Bool { isOn || UserDefaults.standard.bool(forKey: askedKey) }
+
+    /// Gibt zurück, ob die Erinnerung danach an ist (aus, wenn iOS keine Mitteilungen erlaubt).
+    @discardableResult
+    static func set(_ on: Bool) async -> Bool {
+        UserDefaults.standard.set(true, forKey: askedKey)
+        guard on else {
+            Reminders.cancel([id])
+            UserDefaults.standard.set(false, forKey: key)
+            return false
+        }
+        guard await Reminders.requestPermission() else {
+            UserDefaults.standard.set(false, forKey: key)
+            return false
+        }
+        await schedule()
+        UserDefaults.standard.set(true, forKey: key)
+        return true
+    }
+
+    static func refresh() async {
+        guard isOn, await Reminders.isAuthorized() else { return }
+        let pending = await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier)
+        if !pending.contains(id) { await schedule() }
+    }
+
+    private static func schedule() async {
+        await Reminders.scheduleOnce(id: id, afterDays: 365, hour: 18, title: T("yearly.title"), body: T("yearly.body"))
     }
 }

@@ -14,7 +14,9 @@ export const CATEGORIES = [
 /**
  * Habgut: Raum oder Gegenstand fotografieren → Liste der sichtbaren Gegenstände mit heutigem Neuwert als Spanne.
  * Die App rechnet Summen, Versicherungs-Check und Wertsachen-Grenze selbst und kennzeichnet jeden KI-Wert als
- * Schätzung. Ein Kaufbeleg des Nutzers ersetzt die Schätzung.
+ * Schätzung. Ein eigener Wert des Nutzers ersetzt die Schätzung; Kaufpreis und Beleg bleiben als Nachweis daneben stehen.
+ * spot_x/spot_y: Mitte des Gegenstands im ersten Foto (0 bis 1000 von links/oben), -1 wenn dort nicht zu sehen.
+ * Daraus setzt die App Nummern auf das Foto und schneidet je Eintrag ein kleines Bild aus.
  */
 export const recipe: AnalysisRecipe = {
   id: "inventory",
@@ -35,13 +37,15 @@ export const recipe: AnalysisRecipe = {
       reason: str,
       valuable: bool,
       serial_hint: str,
+      spot_x: int,
+      spot_y: int,
     })),
     missed_hint: str,
     confidence: oneOf("low", "medium", "high"),
     note: str,
   }),
   system: (language) => `You help private households in Germany, Austria and Switzerland build a home contents inventory for their household insurance ("Hausratversicherung").
-You get one to three photos: usually a room or part of a room, sometimes a single object, sometimes a close-up of a type plate or label. Sometimes the user adds a short description.
+You get one to four photos: usually a room or part of a room, sometimes a single object, sometimes a close-up of a type plate or label. Sometimes the user adds a short description.
 
 Your job: list the movable household items that are clearly visible and estimate for each what it would cost to buy a comparable NEW item today ("Neuwert", replacement value), as a range in euros. Insurance pays the replacement value, not the old purchase price.
 
@@ -59,6 +63,7 @@ What to return:
   - reason: one short sentence why this range (size, material, visible brand, typical price class). No made-up sources, no "based on recent sales".
   - valuable: true for jewellery, watches, precious metals, art, antiques, collections (stamps, coins), furs, silver cutlery. Never for furniture, electronics or appliances, however expensive. These count as "Wertsachen" with a lower insurance limit.
   - serial_hint: where the owner can find the serial or model number on this kind of item (e.g. "Type plate on the back of the TV, bottom right"), or an empty string for items without one.
+  - spot_x / spot_y: where the centre of the item is in the FIRST photo, as whole numbers from 0 to 1000 (x from the left edge, y from the top edge). For several identical pieces use the centre of the clearest one. Both -1 if the item is not visible in the first photo or you are not sure where it is.
 - missed_hint: one sentence on what is probably there but not visible and worth adding by hand (e.g. "Contents of the closed wardrobe: clothing is often the largest item in a bedroom"). Empty string if nothing.
 - confidence: overall confidence for the whole photo.
 - note: one short sentence on what limited the assessment (dark, blurry, cut off, only part of the room) or what to photograph next, or an empty string.

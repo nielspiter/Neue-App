@@ -36,8 +36,12 @@ struct DetectedItem: Codable, Equatable, Hashable {
     var reason: String
     var valuable: Bool
     var serialHint: String
+    /// Mitte des Gegenstands im ersten Foto, 0 bis 1000 von links und von oben; fehlt oder ist negativ, wenn unklar.
+    var spotX: Int? = nil
+    var spotY: Int? = nil
 
     enum CodingKeys: String, CodingKey {
+        case spotX = "spot_x", spotY = "spot_y"
         case name, category, brandModel = "brand_model", quantity, condition
         case newValueLow = "new_value_low", newValueHigh = "new_value_high", confidence, reason, valuable
         case serialHint = "serial_hint"
@@ -58,13 +62,6 @@ struct DetectedItem: Codable, Equatable, Hashable {
 enum Certainty: String, CaseIterable {
     case low, medium, high
     var title: String { T("conf.\(rawValue)") }
-    var symbol: String {
-        switch self {
-        case .low: return "questionmark.circle"
-        case .medium: return "circle.lefthalf.filled"
-        case .high: return "checkmark.circle"
-        }
-    }
 }
 
 /// Räume (gleiche Liste wie ROOMS im Proxy).
@@ -73,21 +70,6 @@ enum RoomKind: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
     var title: String { T("room.\(rawValue)") }
-
-    var symbol: String {
-        switch self {
-        case .living: return "sofa.fill"
-        case .kitchen: return "refrigerator.fill"
-        case .bedroom: return "bed.double.fill"
-        case .kids: return "teddybear.fill"
-        case .bathroom: return "shower.fill"
-        case .office: return "desktopcomputer"
-        case .hallway: return "door.left.hand.open"
-        case .basement: return "archivebox.fill"
-        case .garage: return "car.fill"
-        case .other: return "square.dashed"
-        }
-    }
 
     /// Englischer Name für die KI.
     var aiName: String {
@@ -114,26 +96,6 @@ enum ItemCategory: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
     var title: String { T("cat.\(rawValue)") }
-
-    var symbol: String {
-        switch self {
-        case .furniture: return "chair.lounge.fill"
-        case .electronics: return "tv.fill"
-        case .appliance: return "washer.fill"
-        case .kitchenware: return "fork.knife"
-        case .textiles: return "bed.double"
-        case .clothing: return "tshirt.fill"
-        case .booksMedia: return "books.vertical.fill"
-        case .decor: return "lamp.table.fill"
-        case .jewelryWatches: return "clock.fill"
-        case .artCollectibles: return "paintpalette.fill"
-        case .sportsLeisure: return "bicycle"
-        case .tools: return "wrench.and.screwdriver.fill"
-        case .kidsToys: return "puzzlepiece.fill"
-        case .instruments: return "guitars.fill"
-        case .other: return "shippingbox.fill"
-        }
-    }
 }
 
 /// Zustand laut Foto.
@@ -151,6 +113,8 @@ final class Room {
     var createdAt: Date = Date()
     var lastScanAt: Date?
     @Relationship(deleteRule: .cascade, inverse: \Item.room) var items: [Item] = []
+    /// Fotos vom ganzen Raum: zeigen im Schadensfall, wie es dort aussah.
+    @Relationship(deleteRule: .cascade, inverse: \RoomPhoto.room) var photos: [RoomPhoto] = []
 
     init(kind: RoomKind, name: String? = nil) {
         self.kindRaw = kind.rawValue
@@ -160,6 +124,23 @@ final class Room {
     var kind: RoomKind { RoomKind(rawValue: kindRaw) ?? .other }
     var sortedItems: [Item] { items.sorted { $0.totalRange.high > $1.totalRange.high } }
     var totals: Totals { Totals(items: items) }
+    /// Raumfotos in Aufnahme-Reihenfolge.
+    var overviewPhotos: [Data] {
+        photos.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }.compactMap(\.data)
+    }
+}
+
+/// Ein Foto vom ganzen Raum.
+@Model
+final class RoomPhoto {
+    var id: UUID = UUID()
+    @Attribute(.externalStorage) var data: Data?
+    var createdAt: Date = Date()
+    var room: Room?
+
+    init(data: Data?) {
+        self.data = data
+    }
 }
 
 @Model
@@ -187,6 +168,8 @@ final class Item {
     var purchaseDate: Date?
     /// Garantie oder Gewährleistung bis (eigene Angabe).
     var warrantyUntil: Date?
+    /// Vom Nutzer gesagt: Den Beleg gibt es nicht mehr. Dann fragt Habgut nicht weiter danach.
+    var receiptUnavailable: Bool = false
     var note: String = ""
     @Attribute(.externalStorage) var photo: Data?
     @Attribute(.externalStorage) var receipt: Data?
@@ -248,4 +231,9 @@ extension Item {
 
     /// Alle Fotos, Hauptfoto zuerst.
     var allPhotos: [Data] { (photo.map { [$0] } ?? []) + morePhotos }
+}
+
+/// Ist der Eintrag noch da? Nach dem Löschen darf keine Ansicht mehr Felder lesen.
+extension PersistentModel {
+    var isGone: Bool { isDeleted || modelContext == nil }
 }

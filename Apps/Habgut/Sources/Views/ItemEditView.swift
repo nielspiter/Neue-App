@@ -3,268 +3,375 @@ import SwiftData
 import PhotosUI
 import PhotoCore
 
-/// Alle Angaben, die ein Versicherer sehen will. Jedes Feld ist frei änderbar, ohne Abo.
+/// Alle Angaben, die ein Versicherer sehen will. Oben Foto und Name, dann Wert, Beleg und der Rest. Jedes Feld ist frei änderbar.
 struct ItemEditView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @Environment(BadgeStore.self) private var badges
+    @Environment(\.scenePhase) private var phase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Room.createdAt) private var rooms: [Room]
     @Bindable var item: Item
 
     @State private var photoPick: PhotosPickerItem?
     @State private var receiptPick: PhotosPickerItem?
-    @State private var hasDate = false
+    @State private var morePicks: [PhotosPickerItem] = []
     @State private var date = Date.now
+    @State private var hasDate = false
+    @State private var warranty = Date.now
+    @State private var hasWarranty = false
     @State private var price = ""
     @State private var ownValue = ""
     @State private var showReceipt = false
     @State private var loaded = false
     @State private var deleted = false
-    @State private var hasWarranty = false
-    @State private var warranty = Date.now
+    @State private var confirmDelete = false
     @State private var suggestion: ReceiptReader.Suggestion?
+    @State private var nothingRead = false
     @State private var shared: SharedFile?
-    @State private var morePicks: [PhotosPickerItem] = []
+    /// Darf iOS Mitteilungen zeigen? Danach richtet sich, was unter der Garantie steht.
+    @State private var mayRemind = false
+    @State private var denied = false
+    /// Stand beim Öffnen; nur bei einer echten Änderung wird an eine frische Sicherung erinnert.
+    @State private var before: BackupFile.ItemRecord?
 
     var body: some View {
-        Form {
-            Section {
-                HStack(spacing: 14) {
-                    ItemThumb(data: item.photo, category: item.category, size: 72)
-                    PhotosPicker(selection: $photoPick, matching: .images) {
-                        Label(item.photo == nil ? T("edit.photo.add") : T("edit.photo.change"), systemImage: "photo")
-                    }
-                }
-                if !item.extraPhotos.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(item.extraPhotos.sorted { $0.createdAt < $1.createdAt }) { extra in
-                                ItemThumb(data: extra.data, category: item.category, size: 56)
-                                    .contextMenu {
-                                        Button(T("edit.photos.remove"), role: .destructive) {
-                                            context.delete(extra)
-                                            try? context.save()
-                                        }
-                                    }
-                            }
-                        }
-                    }
-                }
-                PhotosPicker(selection: $morePicks, maxSelectionCount: 6, matching: .images) {
-                    Label(T("edit.photos.more"), systemImage: "photo.on.rectangle.angled")
-                }
-                TextField(T("edit.name"), text: $item.name)
-                    .font(theme.font(.body, weight: .semibold))
-                TextField(T("edit.brand"), text: $item.brandModel)
-                TextField(T("edit.serial"), text: $item.serial)
-                if !item.serialHint.isEmpty {
-                    Label(item.serialHint, systemImage: "barcode").font(theme.font(.caption)).foregroundStyle(.secondary)
-                }
-                Picker(T("edit.category"), selection: $item.category) {
-                    ForEach(ItemCategory.allCases) { Text($0.title).tag($0) }
-                }
-                Stepper(item.isCountEstimated ? T("edit.qty.about", "\(item.count)") : T("edit.qty", "\(item.count)"),
-                        value: $item.quantity, in: 1...999)
-                    .onChange(of: item.quantity) { _, _ in item.quantityConfirmed = true }
-                if item.isCountEstimated {
-                    Button(T("qty.confirm")) { item.quantityConfirmed = true }
-                }
-                Picker(T("edit.condition"), selection: $item.condition) {
-                    ForEach(ItemCondition.allCases) { Text($0.title).tag($0) }
-                }
-                Picker(T("edit.room"), selection: Binding(get: { item.room?.id }, set: { id in item.room = rooms.first { $0.id == id } })) {
-                    ForEach(rooms) { Text($0.name).tag(Optional($0.id)) }
-                }
-            } header: {
-                Text(T("edit.what"))
-            }
-
-            Section {
-                Toggle(T("edit.date.known"), isOn: $hasDate)
-                if hasDate {
-                    DatePicker(T("edit.date"), selection: $date, in: ...Date.now, displayedComponents: .date)
-                }
-                euroField(T("edit.price"), text: $price)
-                if let receipt = item.receipt, let image = UIImage(data: receipt) {
-                    Button { showReceipt = true } label: {
-                        HStack {
-                            Image(uiImage: image).resizable().scaledToFill().frame(width: 44, height: 58)
-                                .clipShape(RoundedRectangle(cornerRadius: 6))
-                            Text(T("edit.receipt.show"))
-                        }
-                    }
-                    Button(T("edit.receipt.remove"), role: .destructive) { item.receipt = nil }
-                }
-                if let suggestion, !suggestion.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Label(T("edit.receipt.read"), systemImage: "text.viewfinder").font(theme.font(.subheadline, weight: .semibold))
-                        if let found = suggestion.date {
-                            Text(T("edit.receipt.read.date", found.formatted(date: .long, time: .omitted))).font(theme.font(.footnote))
-                        }
-                        if let found = suggestion.amount {
-                            Text(T("edit.receipt.read.amount", Euro.euro(found))).font(theme.font(.footnote))
-                        }
-                        if let found = suggestion.merchant {
-                            Text(T("edit.receipt.read.merchant", found)).font(theme.font(.footnote))
-                        }
-                        HStack {
-                            Button(T("edit.receipt.read.apply")) { apply(suggestion) }.buttonStyle(.borderless)
-                            Spacer()
-                            Button(T("edit.receipt.read.ignore")) { self.suggestion = nil }
-                                .buttonStyle(.borderless).foregroundStyle(.secondary)
-                        }
-                        Text(T("edit.receipt.read.check")).font(theme.font(.caption2)).foregroundStyle(.secondary)
-                    }
-                    .padding(.vertical, 4)
-                }
-                PhotosPicker(selection: $receiptPick, matching: .images) {
-                    Label(item.receipt == nil ? T("edit.receipt.add") : T("edit.receipt.change"), systemImage: "doc.text.viewfinder")
-                }
-                Toggle(T("edit.warranty.known"), isOn: $hasWarranty)
-                if hasWarranty {
-                    DatePicker(T("edit.warranty"), selection: $warranty, displayedComponents: .date)
-                    if warranty < Calendar.current.startOfDay(for: .now) {
-                        Label(T("edit.warranty.expired"), systemImage: "exclamationmark.circle")
-                            .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.red)
-                    } else {
-                        Text(T("edit.warranty.reminder", "\(WarrantyReminder.leadDays)"))
-                            .font(theme.font(.caption)).foregroundStyle(.secondary)
-                    }
-                }
-            } header: {
-                Text(T("edit.purchase"))
-            } footer: {
-                Text(T("edit.receipt.local"))
-            }
-
-            Section {
-                if item.aiHigh > 0 {
-                    HStack {
-                        SourceTag(source: .estimated)
-                        Spacer()
-                        Text(ValueRange(low: item.aiLow * Double(item.count), high: item.aiHigh * Double(item.count)).text(approximate: true))
-                            .font(theme.font(.body, weight: .semibold))
-                    }
-                    if !item.aiReason.isEmpty {
-                        Text(item.aiReason).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    }
-                    if let level = item.aiLevel { ConfidenceTag(level: level) }
-                }
-                euroField(T("edit.own"), text: $ownValue)
-                HStack {
-                    Text(T("edit.counts"))
-                    Spacer()
-                    SourceTag(source: item.valueSource)
-                    if item.isUnsureEstimate { ConfidenceTag(level: .low) }
-                    Text(item.valueText).font(theme.font(.body, weight: .semibold))
-                }
-            } header: {
-                Text(T("edit.value"))
-            } footer: {
-                Text(T("edit.value.footer"))
-            }
-
-            Section(T("edit.note")) {
-                TextField(T("edit.note.placeholder"), text: $item.note, axis: .vertical)
-                    .lineLimit(2...5)
-            }
-
-            Section {
-                Button {
-                    let section = Export.Section(title: item.room?.name ?? "", items: [item])
-                    if let url = Export.writePDF(kind: .inventory, sections: [section], check: nil) { shared = SharedFile(url: url) }
-                } label: {
-                    Label(T("edit.pdf"), systemImage: "doc.richtext")
-                }
-                Button(action: duplicate) {
-                    Label(T("edit.duplicate"), systemImage: "plus.square.on.square")
-                }
-            } footer: {
-                Text(T("edit.duplicate.footer"))
-            }
-
-            Section {
-                Button(T("edit.delete"), role: .destructive) {
-                    deleted = true
-                    WarrantyReminder.cancel(item.id)
-                    context.delete(item)
-                    try? context.save()
-                    dismiss()
-                }
-            }
+        if deleted || item.isGone {
+            Tone.page.ignoresSafeArea()
+        } else {
+            form
         }
+    }
+
+    private var form: some View {
+        Form {
+            Group {
+                photoSection
+                valueSection
+                receiptSection
+                detailSection
+                warrantySection
+                moreSection
+            }
+            .listRowBackground(Tone.room)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Tone.page.ignoresSafeArea())
+        .scrollDismissesKeyboard(.interactively)
         .navigationTitle(item.name.isEmpty ? T("item.new") : item.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button(T("common.done")) { dismiss() }
+                Button(T("common.done")) { dismiss() }.accessibilityIdentifier("item.done")
             }
         }
-        .sheet(isPresented: $showReceipt) {
-            if let data = item.receipt, let image = UIImage(data: data) {
-                ScrollView { Image(uiImage: image).resizable().scaledToFit().padding() }
-            }
-        }
+        .sheet(isPresented: $showReceipt) { receiptSheet }
         .shareSheet($shared)
+        .confirmationDialog(T("edit.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("edit.delete"), role: .destructive, action: remove)
+        } message: {
+            Text(T("edit.delete.message"))
+        }
         .onAppear(perform: fillFields)
         .onDisappear(perform: store)
         .onChange(of: photoPick) { _, pick in
-            Task { if let data = await Self.load(pick) { item.photo = data } }
+            Task { if let data = await Self.load(pick), !item.isGone { item.photo = data } }
         }
-        .onChange(of: morePicks) { _, picks in
-            guard !picks.isEmpty else { return }
-            Task {
-                // Weitere Fotos (Rückseite, Typenschild, Schaden): bleiben auf dem iPhone, keine KI.
-                for (index, pick) in picks.enumerated() {
-                    guard let data = await Self.load(pick) else { continue }
-                    let extra = ItemPhoto(data: data)
-                    extra.createdAt = Date.now.addingTimeInterval(Double(index) / 1_000)
-                    context.insert(extra)
-                    extra.item = item
-                }
-                try? context.save()
-                morePicks = []
-            }
-        }
-        .onChange(of: receiptPick) { _, pick in
-            Task {
-                guard let data = await Self.load(pick) else { return }
-                item.receipt = data
-                // Datum und Betrag vom Beleg lesen, nur auf dem iPhone; der Nutzer entscheidet.
-                if let image = UIImage(data: data) {
-                    let found = await ReceiptReader.read(image)
-                    suggestion = found.isEmpty ? nil : found
-                }
-            }
-        }
-        .onChange(of: price) { _, _ in item.purchasePrice = Amount.parse(price) }
-        .onChange(of: ownValue) { _, _ in item.ownNewValue = Amount.parse(ownValue) }
-        .onChange(of: hasDate) { _, on in item.purchaseDate = on ? date : nil }
-        .onChange(of: date) { _, value in if hasDate { item.purchaseDate = value } }
-        .onChange(of: hasWarranty) { _, on in
-            item.warrantyUntil = on ? warranty : nil
-            // Erinnerung vor Ende der Garantie: Erlaubnis erst fragen, wenn jemand sie wirklich braucht.
-            if on { Task { _ = await Reminders.requestPermission() } }
-        }
-        .onChange(of: warranty) { _, value in if hasWarranty { item.warrantyUntil = value } }
+        .onChange(of: morePicks) { _, picks in addPhotos(picks) }
+        .onChange(of: receiptPick) { _, pick in readReceipt(pick) }
+        .onChange(of: price) { _, text in if loaded { item.purchasePrice = Amount.parse(text) } }
+        .onChange(of: ownValue) { _, text in if loaded { item.ownNewValue = Amount.parse(text) } }
+        .task(id: phase) { await readPermission() }
     }
 
-    private func euroField(_ title: String, text: Binding<String>) -> some View {
-        HStack {
-            Text(title)
-            Spacer()
+    // MARK: Foto und Name
+
+    private var photoSection: some View {
+        Section {
+            if let data = item.photo, let image = UIImage(data: data) {
+                Color.clear.frame(height: 220)
+                    .overlay { Image(uiImage: image).resizable().scaledToFill() }
+                    .clipped()
+                    .listRowInsets(EdgeInsets())
+                    .accessibilityLabel(T("edit.photo.a11y"))
+            }
+            TextField(T("edit.name"), text: $item.name, axis: .vertical)
+                .font(.title3.weight(.semibold))
+                .accessibilityIdentifier("item.name")
+            PhotosPicker(item.photo == nil ? T("edit.photo.add") : T("edit.photo.change"), selection: $photoPick, matching: .images)
+            if !item.extraPhotos.isEmpty { extraPhotos }
+            PhotosPicker(T("edit.photos.more"), selection: $morePicks, maxSelectionCount: 6, matching: .images)
+        }
+    }
+
+    private var extraPhotos: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(item.extraPhotos.sorted { $0.createdAt < $1.createdAt }) { extra in
+                    Menu {
+                        Button(T("edit.photos.remove"), role: .destructive) {
+                            context.delete(extra)
+                            try? context.save()
+                        }
+                    } label: {
+                        ItemThumb(data: extra.data, piece: .chest, size: 64)
+                    }
+                    .accessibilityLabel(T("edit.photo.a11y"))
+                }
+            }
+            .padding(.vertical, 4)
+        }
+    }
+
+    // MARK: Wert
+
+    private var valueSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.valueSource == .none ? T("value.none") : item.valueLine).font(.title3).foregroundStyle(Tone.ink)
+                if item.count > 1, item.valueSource != .none {
+                    Text(T("edit.value.all", item.count)).font(.subheadline).foregroundStyle(Tone.mute)
+                }
+                if item.valueSource == .estimated, !item.aiReason.isEmpty {
+                    Text(item.aiReason).font(.subheadline).foregroundStyle(Tone.mute)
+                }
+                if item.isUnsureEstimate {
+                    Text(T("edit.unsure")).font(.subheadline).foregroundStyle(Tone.warn)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 4)
+            euroField(T("edit.own"), text: $ownValue).accessibilityIdentifier("item.own")
+            Stepper(item.isCountEstimated ? T("edit.qty.about", "\(item.count)") : T("edit.qty", "\(item.count)"), value: count, in: 1...999)
+            if item.isCountEstimated {
+                Button(T("qty.confirm")) { item.quantityConfirmed = true }
+            }
+        } header: {
+            header(T("edit.value"))
+        } footer: {
+            footer(T("edit.value.footer"))
+        }
+    }
+
+    private var count: Binding<Int> {
+        Binding(get: { item.count }, set: {
+            item.quantity = $0
+            item.quantityConfirmed = true
+        })
+    }
+
+    // MARK: Kauf und Beleg
+
+    private var receiptSection: some View {
+        Section {
+            if let data = item.receipt, let image = UIImage(data: data) {
+                Button { showReceipt = true } label: {
+                    HStack(spacing: 14) {
+                        Image(uiImage: image).resizable().scaledToFill().frame(width: 48, height: 64)
+                            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        Text(T("edit.receipt.show"))
+                    }
+                }
+            }
+            if let suggestion { reading(suggestion) }
+            if nothingRead { Text(T("edit.receipt.read.nothing")).font(.subheadline).foregroundStyle(Tone.mute) }
+            PhotosPicker(item.receipt == nil ? T("edit.receipt.add") : T("edit.receipt.change"), selection: $receiptPick, matching: .images)
+            if item.receipt == nil {
+                Toggle(T("edit.receipt.gone"), isOn: $item.receiptUnavailable)
+            } else {
+                Button(T("edit.receipt.remove"), role: .destructive) {
+                    item.receipt = nil
+                    suggestion = nil
+                }
+            }
+            euroField(T("edit.price"), text: $price).accessibilityIdentifier("item.price")
+            Toggle(T("edit.date.known"), isOn: Binding(get: { hasDate }, set: { on in
+                hasDate = on
+                item.purchaseDate = on ? Self.noon(date) : nil
+            }))
+            if hasDate {
+                DatePicker(T("edit.date"), selection: Binding(get: { date }, set: { new in
+                    date = new
+                    item.purchaseDate = Self.noon(new)
+                }), in: ...Date.now, displayedComponents: .date)
+            }
+        } header: {
+            header(T("edit.purchase"))
+        } footer: {
+            footer(T("edit.receipt.local"))
+        }
+    }
+
+    /// Was auf dem Beleg stand. Gilt erst, wenn der Nutzer es übernimmt.
+    private func reading(_ found: ReceiptReader.Suggestion) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("edit.receipt.read")).font(.body.weight(.semibold)).foregroundStyle(Tone.ink)
+            if let merchant = found.merchant { Text(merchant) }
+            if let day = found.date { Text(day.longText) }
+            if let amount = found.amount { Text(Euro.exact(amount)) }
+            Text(T("edit.receipt.read.check")).font(.footnote).foregroundStyle(Tone.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 24) {
+                Button(T("edit.receipt.read.apply")) { apply(found) }.fontWeight(.semibold)
+                Button(T("edit.receipt.read.ignore")) { suggestion = nil }
+            }
+            .buttonStyle(.borderless)
+            .frame(minHeight: 44)
+        }
+        .font(.subheadline)
+        .foregroundStyle(Tone.ink)
+        .padding(.vertical, 4)
+    }
+
+    @ViewBuilder private var receiptSheet: some View {
+        NavigationStack {
+            ScrollView {
+                if let data = item.receipt, let image = UIImage(data: data) {
+                    Image(uiImage: image).resizable().scaledToFit().padding(24)
+                }
+            }
+            .background(Tone.page.ignoresSafeArea())
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { showReceipt = false } } }
+        }
+    }
+
+    // MARK: Angaben
+
+    private var detailSection: some View {
+        Section {
+            TextField(T("edit.brand"), text: $item.brandModel)
+            TextField(T("edit.serial"), text: $item.serial).autocorrectionDisabled().textInputAutocapitalization(.characters)
+            if !item.serialHint.isEmpty, item.serial.isEmpty {
+                Text(item.serialHint).font(.subheadline).foregroundStyle(Tone.mute)
+            }
+            Picker(T("edit.category"), selection: $item.category) {
+                ForEach(ItemCategory.allCases) { Text($0.title).tag($0) }
+            }
+            Picker(T("edit.condition"), selection: $item.condition) {
+                ForEach(ItemCondition.allCases) { Text($0.title).tag($0) }
+            }
+            Picker(T("edit.room"), selection: Binding(get: { item.room?.id }, set: { id in item.room = rooms.first { $0.id == id } })) {
+                ForEach(rooms) { Text($0.name).tag(Optional($0.id)) }
+            }
+            TextField(T("edit.note.placeholder"), text: $item.note, axis: .vertical).lineLimit(1...6)
+        } header: {
+            header(T("edit.details"))
+        }
+    }
+
+    // MARK: Garantie
+
+    private var warrantySection: some View {
+        Section {
+            Toggle(T("edit.warranty.known"), isOn: Binding(get: { hasWarranty }, set: setWarranty))
+            if hasWarranty {
+                DatePicker(T("edit.warranty"), selection: Binding(get: { warranty }, set: { new in
+                    warranty = new
+                    item.warrantyUntil = Self.noon(new)
+                }), displayedComponents: .date)
+                Text(warrantyNote).font(.subheadline).foregroundStyle(isExpired ? Tone.warn : Tone.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var isExpired: Bool { warranty < Calendar.current.startOfDay(for: .now) }
+
+    /// Sagt nur zu, was wirklich kommt.
+    private var warrantyNote: String {
+        if isExpired { return T("edit.warranty.expired") }
+        if WarrantyReminder.remindDate(until: warranty) == nil { return T("edit.warranty.soon", WarrantyReminder.leadDays) }
+        if mayRemind { return T("edit.warranty.reminder", WarrantyReminder.leadDays) }
+        return denied ? T("reminder.denied") : T("edit.warranty.ask")
+    }
+
+    private func setWarranty(_ on: Bool) {
+        hasWarranty = on
+        guard on else {
+            item.warrantyUntil = nil
+            return
+        }
+        if item.warrantyUntil == nil {
+            // Zwei Jahre ab Kauf ist die gesetzliche Gewährleistung in der EU und die häufigste Frist; der Nutzer prüft sie.
+            warranty = Calendar.current.date(byAdding: .year, value: 2, to: item.purchaseDate ?? .now) ?? .now
+        }
+        item.warrantyUntil = Self.noon(warranty)
+        // Nur hier, nach dem eigenen Fingertipp, fragt iOS nach Mitteilungen.
+        Task {
+            await Reminders.requestPermission()
+            await readPermission()
+        }
+    }
+
+    // MARK: Rest
+
+    private var moreSection: some View {
+        Section {
+            Button(T("edit.pdf")) {
+                let section = Export.Section(title: item.room?.name ?? "", items: [item])
+                if let url = Export.writePDF(kind: .inventory, sections: [section], check: nil) { shared = SharedFile(url: url) }
+            }
+            Button(T("edit.duplicate"), action: duplicate)
+            Button(T("edit.delete"), role: .destructive) { confirmDelete = true }
+                .accessibilityIdentifier("item.delete")
+        } footer: {
+            footer(T("edit.duplicate.footer"))
+        }
+    }
+
+    private func header(_ text: String) -> some View {
+        Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink).textCase(nil)
+    }
+
+    private func footer(_ text: String) -> some View {
+        Text(text).font(.footnote).foregroundStyle(Tone.mute)
+    }
+
+    @ViewBuilder private func euroField(_ title: String, text: Binding<String>) -> some View {
+        let field = HStack(spacing: 6) {
             TextField("0", text: text)
                 .keyboardType(.decimalPad)
-                .multilineTextAlignment(.trailing)
-                .frame(maxWidth: 120)
-            Text("€").foregroundStyle(.secondary)
+                .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                .accessibilityLabel(title)
+            Text("€").foregroundStyle(Tone.mute)
+        }
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                field
+            }
+        } else {
+            HStack {
+                Text(title)
+                Spacer(minLength: 12)
+                field.frame(maxWidth: 130)
+            }
+        }
+    }
+
+    // MARK: Ablauf
+
+    /// Tag ohne Uhrzeit: Mittag, damit ein Wechsel der Zeitzone den Tag nicht verschiebt.
+    static func noon(_ date: Date, calendar: Calendar = .current) -> Date {
+        calendar.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date
+    }
+
+    private func readPermission() async {
+        switch await Reminders.promise() {
+        case .sure:
+            mayRemind = true
+            denied = false
+        case .ifAllowed:
+            mayRemind = false
+            denied = false
+        case .none:
+            mayRemind = false
+            denied = true
         }
     }
 
     private func fillFields() {
         guard !loaded else { return }
-        loaded = true
+        before = BackupFile.ItemRecord(item)
         if let value = item.purchaseDate {
             hasDate = true
             date = value
@@ -275,6 +382,57 @@ struct ItemEditView: View {
         }
         price = item.purchasePrice.map(Amount.format) ?? ""
         ownValue = item.ownNewValue.map(Amount.format) ?? ""
+        // Erst nach dem Füllen zählen Änderungen als Eingabe des Nutzers.
+        DispatchQueue.main.async { loaded = true }
+    }
+
+    private func addPhotos(_ picks: [PhotosPickerItem]) {
+        guard !picks.isEmpty else { return }
+        Task {
+            // Weitere Fotos (Rückseite, Typenschild, Schaden): nur für die Liste, keine KI.
+            for (index, pick) in picks.enumerated() {
+                guard let data = await Self.load(pick), !item.isGone else { continue }
+                let extra = ItemPhoto(data: data)
+                extra.createdAt = Date.now.addingTimeInterval(Double(index) / 1_000)
+                context.insert(extra)
+                extra.item = item
+            }
+            try? context.save()
+            morePicks = []
+        }
+    }
+
+    private func readReceipt(_ pick: PhotosPickerItem?) {
+        Task {
+            guard let data = await Self.load(pick), !item.isGone else { return }
+            item.receipt = data
+            item.receiptUnavailable = false
+            suggestion = nil
+            nothingRead = false
+            // Datum und Betrag vom Beleg lesen, nur auf dem iPhone; der Nutzer entscheidet.
+            if let image = UIImage(data: data) {
+                let found = await ReceiptReader.read(image)
+                suggestion = found.isEmpty ? nil : found
+                nothingRead = found.isEmpty
+            }
+        }
+    }
+
+    private func apply(_ found: ReceiptReader.Suggestion) {
+        if let value = found.date {
+            date = value
+            hasDate = true
+            item.purchaseDate = Self.noon(value)
+        }
+        if let value = found.amount {
+            // Der Belegbetrag gilt für alle Stücke zusammen; je Stück wird geteilt.
+            price = Amount.format((value / Double(item.count)).rounded(toPlaces: 2))
+        }
+        if let merchant = found.merchant, !item.note.localizedCaseInsensitiveContains(merchant) {
+            let line = T("edit.merchant.note", merchant)
+            item.note = item.note.isEmpty ? line : "\(line)\n\(item.note)"
+        }
+        suggestion = nil
     }
 
     /// Gleiches Stück noch einmal (z. B. zweiter Stuhl): alles außer Seriennummer und Beleg.
@@ -282,7 +440,9 @@ struct ItemEditView: View {
         let copy = Item(name: item.name, category: item.category)
         copy.brandModel = item.brandModel
         copy.quantity = item.quantity
+        copy.quantityConfirmed = item.quantityConfirmed
         copy.conditionRaw = item.conditionRaw
+        copy.serialHint = item.serialHint
         copy.aiLow = item.aiLow
         copy.aiHigh = item.aiHigh
         copy.aiConfidence = item.aiConfidence
@@ -295,56 +455,57 @@ struct ItemEditView: View {
         context.insert(copy)
         copy.room = item.room
         try? context.save()
+        ChangeLog.note()
         Haptics.success()
         dismiss()
     }
 
-    private func apply(_ found: ReceiptReader.Suggestion) {
-        if let value = found.date {
-            date = value
-            hasDate = true
-            item.purchaseDate = value
+    /// Erst die Ansicht leeren, dann löschen: Sonst liest sie noch Felder des gelöschten Eintrags.
+    private func remove() {
+        let gone = item
+        let store = context
+        deleted = true
+        dismiss()
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 450_000_000)
+            guard !gone.isGone else { return }
+            store.delete(gone)
+            try? store.save()
+            ChangeLog.note()
+            RoomSetup.refreshReminders(store)
         }
-        if let value = found.amount {
-            // Der Belegbetrag gilt für alle Stücke zusammen; je Stück wird geteilt.
-            let perPiece = value / Double(item.count)
-            price = Amount.format(perPiece.rounded(toPlaces: 2))
-            item.purchasePrice = perPiece
-        }
-        if let merchant = found.merchant, !item.note.localizedCaseInsensitiveContains(merchant) {
-            let line = T("edit.merchant.note", merchant)
-            item.note = item.note.isEmpty ? line : "\(line)\n\(item.note)"
-        }
-        suggestion = nil
     }
 
     private func store() {
-        guard !deleted else { return }
+        guard !deleted, !item.isGone else { return }
         // Ein leerer Eintrag, der nie ausgefüllt wurde, wird nicht gespeichert.
-        let empty = item.name.trimmingCharacters(in: .whitespaces).isEmpty && item.photo == nil && item.receipt == nil
-            && item.extraPhotos.isEmpty
-            && item.aiHigh == 0 && (item.purchasePrice ?? 0) == 0 && (item.ownNewValue ?? 0) == 0
-        if empty {
-            WarrantyReminder.cancel(item.id)
+        if item.isBlank {
             context.delete(item)
-        } else {
-            let id = item.id, name = item.name, until = item.warrantyUntil
-            Task { await WarrantyReminder.update(itemID: id, name: name, until: until) }
+        } else if let before, before != BackupFile.ItemRecord(item) {
+            ChangeLog.note()
         }
         try? context.save()
-        Achievements.evaluate(rooms: rooms, badges: badges)
+        RoomSetup.refreshReminders(context)
     }
 
     static func load(_ pick: PhotosPickerItem?) async -> Data? {
         guard let pick, let data = try? await pick.loadTransferable(type: Data.self), let image = UIImage(data: data) else { return nil }
         return Photo.small(image, maxSide: 1_400)
     }
-
 }
 
-/// Gegenstand-Seite mit Blättern zum vorigen und nächsten Eintrag des Raums.
+extension Item {
+    /// Nichts eingetragen, kein Foto, kein Wert.
+    var isBlank: Bool {
+        let noText = [name, brandModel, serial, note].allSatisfy { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        let noPictures = photo == nil && receipt == nil && extraPhotos.isEmpty
+        let noValue = aiHigh == 0 && (purchasePrice ?? 0) == 0 && (ownNewValue ?? 0) == 0
+        return noText && noPictures && noValue && purchaseDate == nil && warrantyUntil == nil
+    }
+}
+
+/// Gegenstand-Seite mit Blättern zum vorigen und nächsten Eintrag.
 struct ItemPager: View {
-    @Environment(\.theme) private var theme
     let items: [Item]
     @State private var index: Int
 
@@ -356,13 +517,13 @@ struct ItemPager: View {
 
     private func step(_ delta: Int) {
         var next = index + delta
-        while items.indices.contains(next), items[next].isDeleted { next += delta }
+        while items.indices.contains(next), items[next].isGone { next += delta }
         if items.indices.contains(next) { index = next }
     }
 
     var body: some View {
         NavigationStack {
-            if items.indices.contains(index), !items[index].isDeleted {
+            if items.indices.contains(index), !items[index].isGone {
                 ItemEditView(item: items[index])
                     .id(items[index].id)
                     .toolbar {
@@ -372,8 +533,7 @@ struct ItemPager: View {
                                     .disabled(index == 0)
                                     .accessibilityLabel(T("pager.previous"))
                                 Spacer()
-                                Text(T("pager.position", "\(index + 1)", "\(items.count)"))
-                                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                Text(T("pager.position", "\(index + 1)", "\(items.count)")).font(.footnote).foregroundStyle(Tone.mute)
                                 Spacer()
                                 Button { step(1) } label: { Image(systemName: "chevron.down") }
                                     .disabled(index >= items.count - 1)
@@ -383,5 +543,6 @@ struct ItemPager: View {
                     }
             }
         }
+        .tint(Tone.line)
     }
 }

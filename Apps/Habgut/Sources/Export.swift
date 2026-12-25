@@ -8,12 +8,16 @@ enum Export {
         case inventory
         /// Nur betroffene Stücke, mit Schadensdatum und Frist.
         case claim(date: Date)
+        /// Schadensakte: Ursache, Aktenzeichen und je Stück, was damit passiert ist.
+        case damage(ClaimDraft)
     }
 
     /// Ein Raum mit seinen Einträgen, so wie er in der Datei stehen soll.
     struct Section {
         var title: String
         var items: [Item]
+        /// Fotos vom ganzen Raum.
+        var photos: [Data] = []
     }
 
     /// Wie der Bericht aufgebaut ist (wie bei den besten Inventar-Apps einstellbar).
@@ -47,12 +51,13 @@ enum Export {
     static func sections(rooms: [Room], only selected: Set<UUID>? = nil) -> [Section] {
         rooms.compactMap { room in
             let items = room.sortedItems.filter { selected?.contains($0.id) ?? true }
-            return items.isEmpty ? nil : Section(title: room.name, items: items)
+            return items.isEmpty ? nil : Section(title: room.name, items: items, photos: room.overviewPhotos)
         }
     }
 
     static func fileURL(_ base: String, ext: String) -> URL {
-        let day = Date.now.formatted(.iso8601.year().month().day())
+        // Tag nach der Uhr des Nutzers, nicht nach Greenwich: abends stand sonst schon der nächste Tag im Namen.
+        let day = Date.now.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
         return FileManager.default.temporaryDirectory.appendingPathComponent("\(base)-\(day).\(ext)")
     }
 
@@ -70,12 +75,12 @@ enum Export {
                 let row: [String] = [
                     section.title, item.name, item.brandModel, item.serial, item.category.title,
                     item.isCountEstimated ? T("qty.about.cell", "\(item.count)") : "\(item.count)",
-                    item.purchaseDate.map { $0.formatted(date: .numeric, time: .omitted) } ?? "",
+                    item.purchaseDate.map { $0.numericText } ?? "",
                     item.purchaseTotal.map(Euro.plain) ?? "",
                     Euro.plain(range.low), Euro.plain(range.high), item.valueLabel,
                     item.hasReceipt ? T("common.yes") : T("common.no"),
                     item.isValuableByHintOnly ? T("valuable.hint.short") : (item.isValuable ? T("common.yes") : T("common.no")),
-                    item.warrantyUntil.map { $0.formatted(date: .numeric, time: .omitted) } ?? "", item.note
+                    item.warrantyUntil.map { $0.numericText } ?? "", item.note
                 ]
                 lines.append(row.map(cell).joined(separator: ";"))
             }
@@ -85,7 +90,8 @@ enum Export {
     }
 
     static func cell(_ value: String) -> String {
-        let clean = value.replacingOccurrences(of: "\n", with: " ")
+        var clean = value
+        for mark in ["\r\n", "\n", "\r", "\t"] { clean = clean.replacingOccurrences(of: mark, with: " ") }
         guard clean.contains(";") || clean.contains("\"") || clean.hasPrefix("=") || clean.hasPrefix("+") || clean.hasPrefix("-") || clean.hasPrefix("@") else {
             return clean
         }
@@ -123,6 +129,7 @@ enum Export {
         }
         for section in sections {
             let folder = fileName(section.title)
+            for (number, photo) in section.photos.enumerated() { zip.add(unique("\(folder)/00 \(T("zip.room")) \(number + 1).jpg"), photo) }
             for (index, item) in section.items.enumerated() {
                 let base = "\(folder)/\(String(format: "%02d", index + 1)) \(fileName(item.name.isEmpty ? T("item.unnamed") : item.name))"
                 if let photo = item.photo { zip.add(unique("\(base).jpg"), photo) }
@@ -157,7 +164,7 @@ enum Export {
         let base: String
         switch kind {
         case .inventory: base = T("file.inventory")
-        case .claim: base = T("file.claim")
+        case .claim, .damage: base = T("file.claim")
         }
         let url = fileURL(base, ext: "pdf")
         let data = pdfData(kind: kind, sections: sections, check: check, options: options)
@@ -166,6 +173,20 @@ enum Export {
             return url
         } catch {
             return nil
+        }
+    }
+
+    private static func damage(of item: Item, in kind: Kind) -> ClaimDraft.Damage? {
+        if case .damage(let draft) = kind { return draft.damage(of: item.id) }
+        return nil
+    }
+
+    /// Die Polizei bekommt eine Liste bei Einbruch; bei Wasser oder Sturm gehört sie nicht in die Akte.
+    static func wantsPoliceList(_ kind: Kind) -> Bool {
+        switch kind {
+        case .inventory: return false
+        case .claim: return true
+        case .damage(let draft): return draft.cause == .burglary
         }
     }
 
@@ -181,9 +202,9 @@ enum Export {
             switch kind {
             case .inventory:
                 writer.title(T("pdf.inventory.title"))
-                writer.line(T("pdf.created", Date.now.formatted(date: .long, time: .omitted)), style: .small)
+                writer.line(T("pdf.created", Date.now.longText), style: .small)
                 writer.gap(8)
-                writer.line(T("pdf.total", totals.allText, "\(totals.itemCount)", "\(totals.pieceCount)"), style: .bold)
+                writer.line(T("pdf.total", totals.allText, T("n.things", totals.itemCount), T("n.pieces", totals.pieceCount)), style: .bold)
                 writer.line(T("pdf.split", Euro.euro(totals.own), totals.estimatedText), style: .body)
                 if totals.purchaseOnly > 0 {
                     writer.line(T("pdf.split.purchase", Euro.euro(totals.purchaseOnly)), style: .body)
@@ -194,8 +215,15 @@ enum Export {
                 }
             case .claim(let date):
                 writer.title(T("pdf.claim.title"))
-                writer.line(T("pdf.claim.date", date.formatted(date: .long, time: .omitted)), style: .bold)
-                writer.line(T("pdf.claim.count", "\(totals.itemCount)", "\(totals.pieceCount)", totals.allText), style: .body)
+                writer.line(T("pdf.claim.date", date.longText), style: .bold)
+                writer.line(T("pdf.claim.count", T("n.things", totals.itemCount), T("n.pieces", totals.pieceCount), totals.allText), style: .body)
+            case .damage(let draft):
+                writer.title(T("pdf.claim.title"))
+                writer.line(T("pdf.claim.date", draft.date.longText), style: .bold)
+                if let cause = draft.cause { writer.line(T("pdf.claim.cause", cause.title), style: .body) }
+                if !draft.claimNumber.isEmpty { writer.line(T("pdf.claim.number", draft.claimNumber), style: .body) }
+                if !draft.policeReference.isEmpty { writer.line(T("pdf.claim.police", draft.policeReference), style: .body) }
+                writer.line(T("pdf.claim.count", T("n.things", totals.itemCount), T("n.pieces", totals.pieceCount), totals.allText), style: .body)
             }
             if let open = totals.openNote { writer.line(open, style: .body) }
             writer.gap(6)
@@ -205,11 +233,12 @@ enum Export {
             for section in sections {
                 let sum = Totals(items: section.items)
                 writer.heading("\(section.title) · \(sum.allText)")
-                for item in section.items { writer.item(item, options: options) }
+                if options.allPhotos { writer.strip(section.photos) }
+                for item in section.items { writer.item(item, options: options, damage: damage(of: item, in: kind)) }
                 writer.gap(10)
             }
 
-            if case .claim = kind {
+            if wantsPoliceList(kind) {
                 // Liste für die Polizei: gleiche Stücke, gleiche Anzahl, nur Beschreibung.
                 writer.newPage()
                 writer.title(T("pdf.police.title"))
@@ -219,14 +248,14 @@ enum Export {
                 for item in all {
                     let brand = item.brandModel.isEmpty ? "" : ", \(item.brandModel)"
                     let serial = item.serial.isEmpty ? "" : ", \(T("pdf.serial")) \(item.serial)"
-                    writer.line("\(number). \(item.titleWithCount(item.name))\(brand)\(serial)", style: .body)
+                    writer.line("\(number). \(item.titleWithCount(item.displayName))\(brand)\(serial)", style: .body)
                     number += 1
                 }
             }
 
             var receipts: [(String, UIImage)] = []
             for item in all {
-                if let data = item.receipt, let image = UIImage(data: data) { receipts.append((item.name, image)) }
+                if let data = item.receipt, let image = UIImage(data: data) { receipts.append((item.displayName, image)) }
             }
             if options.receipts, !receipts.isEmpty {
                 writer.newPage()
@@ -294,7 +323,7 @@ struct PDFWriter {
     }
 
     /// Ein Eintrag: kleines Foto links, rechts Bezeichnung und alle Angaben, die ein Versicherer sehen will.
-    mutating func item(_ item: Item, options: Export.Options = Export.Options()) {
+    mutating func item(_ item: Item, options: Export.Options = Export.Options(), damage: ClaimDraft.Damage? = nil) {
         let thumb: CGFloat = options.largePhotos ? 110 : 54
         ensure(thumb + 8)
         let top = y
@@ -303,23 +332,25 @@ struct PDFWriter {
         }
         let indent = thumb + 10
         let brand = item.brandModel.isEmpty ? "" : " · \(item.brandModel)"
-        line("\(item.titleWithCount(item.name))\(brand)", style: .bold, indent: indent)
+        let state = damage.map { " · \($0.title)" } ?? ""
+        line("\(item.titleWithCount(item.displayName))\(brand)\(state)", style: .bold, indent: indent)
         var facts: [String] = []
         // Je Zeile die Herkunft: Schätzung, eigene Angabe, Kaufpreis mit oder ohne Beleg; nie ein Wert ohne Zusatz.
         facts.append("\(T("pdf.newvalue")) \(item.valueText) (\(item.valueLabel))")
         if let paid = item.purchaseTotal {
             facts.append("\(T("pdf.price")) \(Euro.euro(paid)) (\(item.hasReceipt ? T("pdf.origin.receipt") : T("pdf.origin.own")))")
         }
-        if let date = item.purchaseDate { facts.append("\(T("pdf.date")) \(date.formatted(.dateTime.month(.twoDigits).year()))") }
-        facts.append(item.hasReceipt ? T("pdf.receipt.yes") : T("pdf.receipt.no"))
-        if let until = item.warrantyUntil { facts.append("\(T("pdf.warranty")) \(until.formatted(date: .numeric, time: .omitted))") }
+        if let date = item.purchaseDate { facts.append("\(T("pdf.date")) \(date.numericText)") }
+        // „Im Anhang“ nur, wenn die Belege wirklich angehängt werden.
+        facts.append(item.hasReceipt ? (options.receipts ? T("pdf.receipt.yes") : T("item.hasreceipt")) : T("pdf.receipt.no"))
+        if let until = item.warrantyUntil { facts.append("\(T("pdf.warranty")) \(until.numericText)") }
         line(facts.joined(separator: " · "), style: .body, indent: indent)
         var extra: [String] = [item.category.title, item.condition.title]
         if !item.serial.isEmpty { extra.append("\(T("pdf.serial")) \(item.serial)") }
         if item.isValuable { extra.append(item.valuableLabel) }
         if !item.note.isEmpty { extra.append(item.note) }
         let more = item.morePhotos
-        if !more.isEmpty { extra.append(T("pdf.photos", "\(more.count + (item.photo == nil ? 0 : 1))")) }
+        if !more.isEmpty { extra.append(T("pdf.photos", more.count + (item.photo == nil ? 0 : 1))) }
         if item.isCountEstimated { extra.append(T("pdf.count.estimated")) }
         line(extra.joined(separator: " · "), style: .small, indent: indent)
         y = max(y, top + thumb) + 8
@@ -342,6 +373,25 @@ struct PDFWriter {
         }
     }
 
+    /// Reihe kleiner Raumfotos.
+    mutating func strip(_ photos: [Data]) {
+        guard !photos.isEmpty else { return }
+        let size = CGSize(width: 120, height: 90)
+        ensure(size.height + 10)
+        var x = margin
+        for data in photos {
+            guard let image = UIImage(data: data) else { continue }
+            if x + size.width > margin + width {
+                y += size.height + 6
+                ensure(size.height + 10)
+                x = margin
+            }
+            draw(image, in: CGRect(origin: CGPoint(x: x, y: y), size: size))
+            x += size.width + 6
+        }
+        y += size.height + 10
+    }
+
     mutating func image(_ image: UIImage, caption: String) {
         let maxHeight: CGFloat = 320
         let scale = min(width / max(image.size.width, 1), maxHeight / max(image.size.height, 1))
@@ -358,6 +408,9 @@ struct PDFWriter {
         UIBezierPath(roundedRect: rect, cornerRadius: 4).addClip()
         // Seitenverhältnis halten und mittig zuschneiden.
         let ratio = max(rect.width / max(image.size.width, 1), rect.height / max(image.size.height, 1))
+        // Klein gezeichnete Fotos vorher verkleinern: Sonst steckt jedes Bild in voller Größe im PDF und es wird riesig.
+        let target = CGSize(width: image.size.width * ratio * 3, height: image.size.height * ratio * 3)
+        let image = target.width < image.size.width ? (image.preparingThumbnail(of: target) ?? image) : image
         let drawSize = CGSize(width: image.size.width * ratio, height: image.size.height * ratio)
         image.draw(in: CGRect(x: rect.midX - drawSize.width / 2, y: rect.midY - drawSize.height / 2,
                               width: drawSize.width, height: drawSize.height))

@@ -1,8 +1,10 @@
 import SwiftUI
 import LocalAuthentication
 import Observation
+import PhotoCore
 
 /// Sperre mit Face ID oder Gerätecode. Die Liste zeigt, was wo an Wertsachen steht, deshalb auf Wunsch gesperrt.
+/// Der Sperrbildschirm liegt in einem eigenen Fenster über allem, auch über Kamera, Bezahlseite und offenen Blättern.
 @MainActor
 @Observable
 final class AppLock {
@@ -10,6 +12,10 @@ final class AppLock {
 
     private(set) var isEnabled: Bool
     private(set) var isLocked: Bool
+    /// Verdeckt, solange die App nicht vorn ist (sonst zeigt die App-Übersicht des iPhones die Liste).
+    private(set) var isCovered = false
+    @ObservationIgnored private var askedSinceLock = false
+    @ObservationIgnored private var window: UIWindow?
 
     init() {
         let enabled = UserDefaults.standard.bool(forKey: Self.key)
@@ -17,28 +23,71 @@ final class AppLock {
         isLocked = enabled && !UserDefaults.standard.bool(forKey: "seedDemo")
     }
 
-    /// Einschalten nur nach erfolgreicher Prüfung, damit sich niemand aussperrt.
+    /// Einschalten nur nach erfolgreicher Prüfung, damit sich niemand aussperrt; Ausschalten ebenso, damit es kein Fremder tut.
     func setEnabled(_ on: Bool) async {
-        if on {
-            guard await authenticate() else { return }
-        }
+        guard on != isEnabled, await authenticate() else { return }
         isEnabled = on
         UserDefaults.standard.set(on, forKey: Self.key)
     }
 
-    func lockIfEnabled() {
-        if isEnabled { isLocked = true }
+    /// Beim Löschen aller Daten: Es gibt nichts mehr zu schützen.
+    func reset() {
+        isEnabled = false
+        isLocked = false
+        UserDefaults.standard.removeObject(forKey: Self.key)
+        updateWindow()
+    }
+
+    func phaseChanged(_ phase: ScenePhase) {
+        switch phase {
+        case .background:
+            if isEnabled {
+                isLocked = true
+                askedSinceLock = false
+            }
+            isCovered = isEnabled
+        case .inactive:
+            isCovered = isEnabled
+        case .active:
+            isCovered = false
+            // Einmal von selbst fragen; bricht der Nutzer ab, wartet der Knopf (sonst käme die Frage endlos wieder).
+            if isLocked, !askedSinceLock { Task { await unlock() } }
+        @unknown default:
+            break
+        }
+        updateWindow()
     }
 
     func unlock() async {
+        askedSinceLock = true
         if await authenticate() { isLocked = false }
+        updateWindow()
+    }
+
+    private func updateWindow() {
+        guard isLocked || isCovered else {
+            window?.isHidden = true
+            window = nil
+            return
+        }
+        guard window == nil else { return }
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard let scene = scenes.first else { return }
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        let cover = UIWindow(windowScene: scene)
+        cover.windowLevel = .alert + 1
+        cover.rootViewController = UIHostingController(rootView: LockScreen(lock: self))
+        cover.isHidden = false
+        window = cover
     }
 
     private func authenticate() async -> Bool {
         let context = LAContext()
         var error: NSError?
-        // Ohne Gerätecode gibt es keine Sperre; dann nicht aussperren.
-        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else { return true }
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+            // Nur wenn das iPhone gar keinen Code mehr hat, gibt es nichts zu prüfen; sonst bleibt es zu.
+            return error?.code == LAError.Code.passcodeNotSet.rawValue
+        }
         do {
             return try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: T("lock.reason"))
         } catch {
@@ -51,25 +100,27 @@ final class AppLock {
     }
 }
 
-/// Bildschirm vor der gesperrten Liste.
+/// Bildschirm vor der gesperrten Liste: der leere Grundriss, ohne Namen und Beträge.
 struct LockScreen: View {
-    @Environment(\.theme) private var theme
-    let onUnlock: () -> Void
+    let lock: AppLock
 
     var body: some View {
-        VStack(spacing: 18) {
-            Spacer()
-            Image(systemName: "lock.shield.fill")
-                .font(.system(size: 64))
-                .foregroundStyle(theme.accent)
-                .accessibilityHidden(true)
-            Text(T("lock.title")).font(theme.heading(.title2))
-            Text(T("lock.body")).font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Spacer()
-            Button(T("lock.button"), action: onUnlock).buttonStyle(.primary)
+        VStack(alignment: .leading, spacing: 0) {
+            Spacer(minLength: 24)
+            PlanPicture(empty: true).frame(maxWidth: 360)
+            if lock.isLocked {
+                Text(T("lock.title")).font(.title2.weight(.semibold)).foregroundStyle(Tone.ink).padding(.top, 28)
+                Text(T("lock.body")).font(.body).foregroundStyle(Tone.mute).padding(.top, 6)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 24)
+            if lock.isLocked {
+                Button(T("lock.button")) { Task { await lock.unlock() } }.buttonStyle(MainButton())
+            }
         }
-        .padding(28)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(uiColor: .systemBackground).ignoresSafeArea())
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(Tone.page.ignoresSafeArea())
+        .environment(\.locale, AppLang.locale)
     }
 }

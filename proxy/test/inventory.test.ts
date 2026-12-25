@@ -21,3 +21,13 @@ test("inventory: schema lists the rooms and categories the app knows", () => {
   assert.match(recipe.system("en"), /English/);
   assert.match(recipe.system("de"), /Never list people/);
 });
+
+test("inventory: every item carries its place in the first photo", () => {
+  const item = (recipe.schema as any).properties.items.items;
+  for (const key of ["spot_x", "spot_y"]) {
+    assert.equal(item.properties[key].type, "integer");
+    assert.ok(item.required.includes(key));
+  }
+  assert.match(recipe.system("de"), /FIRST photo, as whole numbers from 0 to 1000/);
+  assert.match(recipe.system("de"), /Both -1/);
+});

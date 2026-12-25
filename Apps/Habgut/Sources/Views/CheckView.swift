@@ -3,235 +3,245 @@ import SwiftData
 import UniformTypeIdentifiers
 import PhotoCore
 
-/// Versicherung: Abgleich mit der Summe, Wertsachen-Grenze, Export, Sicherung und Schadensfall.
-/// Alles wird auf dem Gerät gerechnet; die Faustwerte stehen mit Quelle dabei.
+/// Versicherung: wie viel der Summe schon erfasst ist, dann melden, teilen, sichern.
+/// Alles wird auf dem iPhone gerechnet; ob die Summe reicht, sagt Habgut bewusst nicht.
 struct CheckView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
-    @Environment(BadgeStore.self) private var badges
+    @Environment(ClaimBook.self) private var claim
     @Query(sort: \Room.createdAt) private var rooms: [Room]
-        @AppStorage(Household.insuredKey) private var insured: Double = 0
+    @AppStorage(Household.insuredKey) private var insured: Double = 0
+    @Binding var showClaim: Bool
+    let onValuables: () -> Void
 
-    @State private var insuredText = ""
+    @State private var editSum = false
+    @State private var sumText = ""
     @State private var shared: SharedFile?
-    @State private var showClaim = false
-    @State private var importing = false
-    @State private var showReport = false
-    @State private var report = Export.Options()
-    @State private var message: String?
     @State private var previewed: SharedFile?
+    @State private var showReport = false
+    @State private var wantsPreview: URL?
+    @State private var importing = false
+    @State private var incoming: BackupFile?
+    @State private var message: String?
+    @State private var lastBackup = BackupFile.lastBackup
 
     private var check: SumComparison {
         SumComparison(totals: Totals(items: rooms.flatMap(\.items)), insuredSum: insured)
     }
 
     var body: some View {
-        NavigationStack {
-            List {
-                compareSection
-                claimSection
-                exportSection
-                valuablesSection
-            }
-            .contentMargins(.bottom, 24, for: .scrollContent)
-            // Hier wird nichts fotografiert: kein schwebender Knopf über Export und Sicherung.
-            .hidesShellScanButton()
-            .navigationTitle(T("tab.check"))
-            .shareSheet($shared)
-            .pdfPreview($previewed)
-            .sheet(isPresented: $showReport) {
-                NavigationStack {
-                    Form {
-                        Picker(T("report.group"), selection: $report.grouping) {
-                            ForEach(Export.Options.Grouping.allCases) { Text($0.title).tag($0) }
-                        }
-                        .pickerStyle(.inline)
-                        Section {
-                            Toggle(T("report.large"), isOn: $report.largePhotos)
-                            Toggle(T("report.all"), isOn: $report.allPhotos)
-                            Toggle(T("report.receipts"), isOn: $report.receipts)
-                        }
-                    }
-                    .navigationTitle(T("report.title"))
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(T("common.cancel")) { showReport = false }
-                        }
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button(T("report.create")) {
-                                showReport = false
-                                let url = Export.writePDF(kind: .inventory, sections: Export.sections(rooms: rooms, grouping: report.grouping),
-                                                          check: check, options: report)
-                                // Erst das Blatt schließen, dann ansehen und teilen.
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { preview(url) }
-                            }
-                        }
-                    }
+        page
+            .toolbar(.hidden, for: .navigationBar)
+            .planPage()
+            .shareSheet($shared) { url in
+                // Als gesichert zählt nur die vollständige Datei, nicht ein PDF.
+                if url.pathExtension == BackupFile.fileExtension {
+                    BackupFile.noteSaved()
+                    lastBackup = BackupFile.lastBackup
                 }
-                .presentationDetents([.medium, .large])
             }
-            .sheet(isPresented: $showClaim) {
-                NavigationStack { ClaimView() }
+            .pdfPreview($previewed)
+            .sheet(isPresented: $showReport, onDismiss: openPreview) {
+                ReportSheet { options in
+                    wantsPreview = Export.writePDF(kind: .inventory, sections: Export.sections(rooms: rooms, grouping: options.grouping),
+                                                   check: check, options: options)
+                    if wantsPreview == nil { message = T("export.failed") }
+                }
             }
-            .fileImporter(isPresented: $importing, allowedContentTypes: [.data, .json]) { result in
-                restore(result)
+            .sheet(isPresented: $showClaim) { NavigationStack { ClaimView() } }
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.data, .json]) { read($0) }
+            .alert(T("check.insured.field"), isPresented: $editSum) {
+                TextField("45.000", text: $sumText).keyboardType(.numberPad)
+                Button(T("common.save")) { insured = Amount.parse(sumText) ?? 0 }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: {
+                Text(T("check.insured.help"))
             }
             .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
                 Button(T("common.ok"), role: .cancel) {}
             }
-            .onAppear {
-                insuredText = insured > 0 ? Amount.grouped(insured) : ""
-                badges.evaluate("checked", when: insured > 0 && !check.totals.all.isZero)
-                // Nur für automatische Bildschirmfotos: `-openClaim YES` oder `-showReport YES`.
-                if UserDefaults.standard.bool(forKey: "openClaim") { showClaim = true }
-                if UserDefaults.standard.bool(forKey: "showReport") {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        preview(Export.writePDF(kind: .inventory, sections: Export.sections(rooms: rooms, grouping: .room), check: check))
-                    }
+            .confirmationDialog(T("restore.title"), isPresented: Binding(get: { incoming != nil }, set: { if !$0 { incoming = nil } }),
+                                titleVisibility: .visible, presenting: incoming) { file in
+                Button(T("restore.new")) { apply(file, overwriting: false) }
+                Button(T("restore.all"), role: .destructive) { apply(file, overwriting: true) }
+            } message: { file in
+                let change = file.preview(existing: rooms)
+                Text(T("restore.message", "\(change.added)", "\(change.updated)", file.createdAt.longText))
+            }
+            .onAppear(perform: appear)
+    }
+
+    private var page: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                head
+                Text(T("check.noverdict")).font(.footnote).foregroundStyle(Tone.mute).padding(.top, 12)
+                rows.padding(.top, 24)
+                PartTitle(T("backup.title")).padding(.top, 34)
+                Text(T("backup.body")).font(.callout).foregroundStyle(Tone.mute).padding(.top, 6).padding(.bottom, 12)
+                backup
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+        }
+    }
+
+    /// Eine Zahl: was von der Versicherungssumme schon in der Liste steht.
+    private var head: some View {
+        let now = self.check
+        return VStack(alignment: .leading, spacing: 14) {
+            HeadNumber(above: now.totals.isApproximate ? T("check.head.about") : T("check.head"),
+                       number: now.totals.all.isZero ? Euro.euro(0) : now.totals.all.headline(approximate: now.totals.isApproximate),
+                       below: insured > 0 ? T("check.of", Euro.euro(insured)) : T("check.nosum"))
+            if insured > 0 {
+                ShareBar(value: now.coverage)
+                if now.isAvailable {
+                    Text(T("check.coverage", now.percentText)).font(.callout).foregroundStyle(Tone.ink)
                 }
+            }
+            if let open = now.totals.openNote {
+                Text(open).font(.callout).foregroundStyle(Tone.warn)
             }
         }
     }
 
-    /// Liste und Versicherungssumme nebeneinander, ohne Urteil: ob die Summe reicht, entscheidet der Vertrag.
-    private var compareSection: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 10) {
-                KeyValueRow(T("check.listed"), value: check.totals.allText, systemImage: "list.bullet.rectangle")
-                if let open = check.totals.openNote {
-                    Text(open).font(theme.font(.footnote)).foregroundStyle(.orange)
-                }
-                HStack {
-                    Label(T("check.insured.field"), systemImage: "shield.lefthalf.filled")
-                    Spacer()
-                    TextField(T("plan.check.unknown"), text: $insuredText)
-                        .keyboardType(.numberPad)
-                        .multilineTextAlignment(.trailing)
-                        .frame(maxWidth: 130)
-                    Text("€").foregroundStyle(.secondary)
-                }
-                .onChange(of: insuredText) { _, text in insured = Amount.parse(text) ?? 0 }
-                if check.isAvailable {
-                    ShareBar(value: check.coverage, tint: theme.accent)
-                    Text(T("check.coverage", "\(Int((check.coverage * 100).rounded()))"))
-                        .font(theme.font(.footnote, weight: .semibold))
-                }
-                Text(T("check.noverdict")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+    private var rows: some View {
+        let valuables = check.totals.valuables
+        return VStack(spacing: 0) {
+            LineRow(title: T("check.insured.field"), value: insured > 0 ? Euro.euro(insured) : T("check.enter")) {
+                sumText = insured > 0 ? Amount.grouped(insured) : ""
+                editSum = true
             }
-            .padding(.vertical, 6)
-        } header: {
-            Text(T("check.compare"))
-        } footer: {
-            Text(T("check.inputs.footer"))
-        }
-    }
-
-    private var valuablesSection: some View {
-        Section {
-            KeyValueRow(T("check.valuables.listed"), value: check.totals.valuables.isZero ? "–" : check.totals.valuables.text, systemImage: "diamond.fill")
-            if check.totals.valuableHints > 0 {
-                Text(T("check.valuables.hints", "\(check.totals.valuableHints)"))
-                    .font(theme.font(.footnote)).foregroundStyle(.orange)
-                    .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("check.sum")
+            if !valuables.isZero {
+                LineRow(title: T("check.valuables"), detail: valuablesDetail, value: valuables.compact(approximate: true), action: onValuables)
             }
-            if insured > 0, !check.totals.valuables.isZero {
-                Text(T("check.valuables.share", "\(Int((check.valuablesShare * 100).rounded()))"))
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        } header: {
-            Text(T("check.valuables"))
-        } footer: {
-            Text(T("check.valuables.footer"))
-        }
-    }
-
-    private var claimSection: some View {
-        Section {
-            Button { showClaim = true } label: {
-                Label(T("claim.open"), systemImage: "exclamationmark.triangle.fill")
-                    .font(theme.font(.body, weight: .semibold))
-            }
-        } footer: {
-            Text(T("claim.open.footer"))
-        }
-    }
-
-    private var exportSection: some View {
-        Section {
-            Button {
-                showReport = true
-            } label: {
-                Label(T("export.pdf"), systemImage: "doc.richtext")
-            }
-            Button {
+            LineRow(title: claim.draft == nil ? T("claim.open") : T("home.claim"), detail: T("claim.open.d"), tint: Tone.hit) { showClaim = true }
+                .accessibilityIdentifier("check.claim")
+            LineRow(title: T("export.pdf"), detail: T("export.pdf.d")) { showReport = true }
+                .accessibilityIdentifier("check.report")
+            LineRow(title: T("export.csv"), symbol: "square.and.arrow.up") {
                 share(Export.writeCSV(sections: Export.sections(rooms: rooms)))
-            } label: {
-                Label(T("export.csv"), systemImage: "tablecells")
             }
-            Button {
+            LineRow(title: T("export.zip"), symbol: "square.and.arrow.up") {
                 share(Export.writePhotoArchive(sections: Export.sections(rooms: rooms)))
-            } label: {
-                Label(T("export.zip"), systemImage: "photo.on.rectangle.angled")
             }
-            Button {
-                share(BackupFile.write(rooms: rooms))
-            } label: {
-                Label(T("export.backup"), systemImage: "externaldrive.fill.badge.checkmark")
-            }
-            Button { importing = true } label: {
-                Label(T("export.restore"), systemImage: "arrow.down.doc")
-            }
-            if let last = BackupFile.lastBackup {
-                Text(T("export.last", last.formatted(date: .abbreviated, time: .omitted)))
-                    .font(theme.font(.caption)).foregroundStyle(.secondary)
-            }
-            if let auto = AutoBackup.last {
-                Text(T("export.auto", auto.formatted(date: .abbreviated, time: .shortened)))
-                    .font(theme.font(.caption)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        } header: {
-            Text(T("export.title"))
-        } footer: {
-            Text(T("export.footer"))
         }
+    }
+
+    private var valuablesDetail: String {
+        insured > 0 ? T("check.valuables.share", "\(Int((check.valuablesShare * 100).rounded()))") : T("check.valuables.d")
+    }
+
+    private var backup: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            LineRow(title: T("export.backup"), detail: lastBackup.map { T("export.last", $0.shortText) } ?? T("export.never"),
+                    symbol: "square.and.arrow.up") { share(BackupFile.write(rooms: rooms)) }
+                .accessibilityIdentifier("check.backup")
+            LineRow(title: T("export.restore")) { importing = true }
+            Rule()
+            if let auto = AutoBackup.last {
+                Text(T("export.auto", auto.shortText)).font(.footnote).foregroundStyle(Tone.mute).padding(.top, 12)
+            }
+        }
+    }
+
+    private func appear() {
+        lastBackup = BackupFile.lastBackup
+        // Nur für automatische Bildschirmfotos: `-openClaim YES` oder `-showReport YES`.
+        if UserDefaults.standard.bool(forKey: "openClaim") { showClaim = true }
+        if UserDefaults.standard.bool(forKey: "showReport"), previewed == nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                let sections = Export.sections(rooms: rooms, grouping: .room)
+                if let url = Export.writePDF(kind: .inventory, sections: sections, check: check) { previewed = SharedFile(url: url) }
+            }
+        }
+    }
+
+    /// Erst das Blatt schließen, dann ansehen und teilen.
+    private func openPreview() {
+        guard let url = wantsPreview else { return }
+        wantsPreview = nil
+        previewed = SharedFile(url: url)
     }
 
     private func share(_ url: URL?) {
-        guard let url else {
-            message = T("export.failed")
-            return
-        }
-        shared = SharedFile(url: url)
-        badges.evaluate("exported", when: true)
+        if let url { shared = SharedFile(url: url) } else { message = T("export.failed") }
     }
 
-    private func preview(_ url: URL?) {
-        guard let url else {
-            message = T("export.failed")
-            return
-        }
-        previewed = SharedFile(url: url)
-        badges.evaluate("exported", when: true)
-    }
-
-    private func restore(_ result: Result<URL, Error>) {
+    private func read(_ result: Result<URL, Error>) {
         guard case .success(let url) = result else { return }
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
         do {
-            let data = try Data(contentsOf: url)
-            let file = try BackupFile.decode(data)
-            let added = file.restore(into: context, existing: rooms)
-            message = T("export.restored", "\(added.added)", "\(added.updated)")
-            if insured > 0 { insuredText = Amount.grouped(insured) }
+            let file = try BackupFile.decode(Data(contentsOf: url))
+            // Nur nachfragen, wenn etwas auf dem iPhone überschrieben würde.
+            if file.preview(existing: rooms).updated > 0 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { incoming = file }
+            } else {
+                apply(file, overwriting: false)
+            }
         } catch BackupFile.Failure.newerVersion {
             message = T("export.restore.newer")
         } catch {
             message = T("export.restore.failed")
         }
+    }
+
+    private func apply(_ file: BackupFile, overwriting: Bool) {
+        let done = file.restore(into: context, existing: rooms, overwriting: overwriting)
+        if claim.draft == nil, let saved = file.claim { claim.set(saved) }
+        ChangeLog.note()
+        RoomSetup.refreshReminders(context)
+        message = T("export.restored", "\(done.added)", "\(done.updated)")
+    }
+}
+
+extension SumComparison {
+    /// Anteil als Zahl; auch ein kleiner Anteil ist mehr als 0.
+    var percentText: String {
+        let percent = coverage * 100
+        return percent > 0 && percent < 1 ? "1" : "\(Int(percent.rounded()))"
+    }
+}
+
+/// Wie die Liste aussehen soll, bevor das PDF entsteht.
+struct ReportSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var options = Export.Options()
+    let onCreate: (Export.Options) -> Void
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Group {
+                    Picker(T("report.group"), selection: $options.grouping) {
+                        ForEach(Export.Options.Grouping.allCases) { Text($0.title).tag($0) }
+                    }
+                    Toggle(T("report.large"), isOn: $options.largePhotos)
+                    Toggle(T("report.all"), isOn: $options.allPhotos)
+                    Toggle(T("report.receipts"), isOn: $options.receipts)
+                }
+                .listRowBackground(Tone.room)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Tone.page.ignoresSafeArea())
+            .bottomAction {
+                Button(T("report.create")) {
+                    onCreate(options)
+                    dismiss()
+                }
+                .buttonStyle(MainButton())
+                .accessibilityIdentifier("report.create")
+            }
+            .navigationTitle(T("export.pdf"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+            }
+        }
+        .tint(Tone.line)
+        .presentationDetents([.medium, .large])
     }
 }

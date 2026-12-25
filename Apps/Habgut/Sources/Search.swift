@@ -1,26 +1,18 @@
 import Foundation
+import UserNotifications
 import PhotoCore
 
 /// Suche und Filter über alle Einträge, wie in guten Inventar-Apps: Name, Marke, Seriennummer, Notiz, Warengruppe, Raum.
 enum ItemFilter: String, CaseIterable, Identifiable {
-    case all, noReceipt, valuables, noValue, warranty
+    case all, check, noReceipt, valuables, noValue, warranty
 
     var id: String { rawValue }
     var title: String { T("filter.\(rawValue)") }
 
-    var symbol: String {
-        switch self {
-        case .all: return "line.3.horizontal.decrease.circle"
-        case .noReceipt: return "doc.badge.plus"
-        case .valuables: return "diamond"
-        case .noValue: return "questionmark.circle"
-        case .warranty: return "checkmark.seal"
-        }
-    }
-
     func matches(_ item: Item, now: Date = .now) -> Bool {
         switch self {
         case .all: return true
+        case .check: return item.needsCheck
         case .noReceipt: return !item.hasReceipt
         case .valuables: return item.isValuable
         case .noValue: return item.valueSource == .none
@@ -48,7 +40,7 @@ enum ItemSearch {
 enum WarrantyReminder {
     static let leadDays = 30
 
-    static func id(_ itemID: UUID) -> String { "habgut.warranty.\(itemID.uuidString)" }
+    static func id(_ itemID: UUID) -> String { prefix + itemID.uuidString }
 
     /// 30 Tage vor Ende, 18 Uhr; nil, wenn das schon vorbei ist.
     static func remindDate(until: Date, now: Date = .now, calendar: Calendar = .current) -> Date? {
@@ -66,16 +58,42 @@ enum WarrantyReminder {
             .sorted { ($0.warrantyUntil ?? .distantFuture) < ($1.warrantyUntil ?? .distantFuture) }
     }
 
-    @MainActor
-    static func update(itemID: UUID, name: String, until: Date?) async {
-        Reminders.cancel([id(itemID)])
-        guard let until, let at = remindDate(until: until), await Reminders.isAuthorized() else { return }
-        let label = name.isEmpty ? T("item.unnamed") : name
-        await Reminders.scheduleOnce(id: id(itemID), at: at, title: T("warranty.reminder.title"),
-                                     body: T("warranty.reminder.body", label, until.formatted(date: .long, time: .omitted)))
+    /// iOS merkt sich höchstens 64 Mitteilungen je App; die nächsten 40 reichen und werden bei jedem Öffnen aufgefüllt.
+    static let maxPending = 40
+    static let prefix = "habgut.warranty."
+
+    struct Plan: Equatable {
+        var id: String
+        var name: String
+        var until: Date
+        var at: Date
     }
 
-    static func cancel(_ itemID: UUID) { Reminders.cancel([id(itemID)]) }
+    /// Welche Erinnerungen vorgemerkt gehören: nur künftige, die nächsten zuerst.
+    static func plans(_ items: [Item], now: Date = .now, calendar: Calendar = .current) -> [Plan] {
+        let all = items.compactMap { item -> Plan? in
+            guard let until = item.warrantyUntil, let at = remindDate(until: until, now: now, calendar: calendar) else { return nil }
+            return Plan(id: id(item.id), name: item.displayName, until: until, at: at)
+        }
+        return Array(all.sorted { $0.at < $1.at }.prefix(maxPending))
+    }
+
+    /// Gleicht die vorgemerkten Erinnerungen mit der Liste ab: Gelöschtes verschwindet, Geändertes wird neu geplant.
+    @MainActor
+    static func refresh(_ items: [Item]) async {
+        let wanted = plans(items)
+        await cancelAll()
+        guard !wanted.isEmpty, await Reminders.isAuthorized() else { return }
+        for plan in wanted {
+            await Reminders.scheduleOnce(id: plan.id, at: plan.at, title: T("warranty.reminder.title"),
+                                         body: T("warranty.reminder.body", plan.name, plan.until.longText))
+        }
+    }
+
+    static func cancelAll() async {
+        let pending = await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier)
+        Reminders.cancel(pending.filter { $0.hasPrefix(prefix) })
+    }
 }
 
 /// Summen je Warengruppe, größte zuerst; share ist der Anteil an der oberen Grenze der ganzen Liste.

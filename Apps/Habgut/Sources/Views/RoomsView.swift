@@ -3,224 +3,271 @@ import SwiftData
 import PhotosUI
 import PhotoCore
 
-/// Alle Räume; ein Raum öffnet seine Liste.
+/// Liste: alles, was es gibt, nach Räumen. Suche und Filter über die ganze Wohnung.
 struct RoomsView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Query(sort: \Room.createdAt) private var rooms: [Room]
-    @Binding var openRoom: Room?
-    let onScan: (Room?) -> Void
+    @Binding var filter: ItemFilter
+    let onOpen: (Room) -> Void
 
-    @State private var showAdd = false
     @State private var query = ""
-    @State private var filter: ItemFilter = .all
     @State private var editing: Item?
 
-    private var searching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty || filter != .all }
     private var results: [Item] { ItemSearch.results(rooms.flatMap(\.items), query: query, filter: filter) }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                if searching {
-                    resultList
+        let found = results
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("tab.rooms")).font(.largeTitle.weight(.semibold)).foregroundStyle(Tone.ink)
+                    .accessibilityAddTraits(.isHeader)
+                search.padding(.top, 14)
+                filterMenu(found)
+                if found.isEmpty {
+                    empty.padding(.top, 24)
                 } else {
-                    roomList
-                }
-            }
-            .screenBackground()
-            .navigationTitle(T("tab.rooms"))
-            .searchable(text: $query, prompt: T("search.prompt"))
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Picker(T("filter.title"), selection: $filter) {
-                            ForEach(ItemFilter.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
-                        }
-                    } label: {
-                        Image(systemName: filter == .all ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
-                            .accessibilityLabel(T("filter.title"))
-                    }
-                }
-            }
-            .navigationDestination(item: $openRoom) { room in
-                RoomDetailView(room: room, onScan: { onScan(room) })
-            }
-            .sheet(item: $editing) { item in
-                NavigationStack { ItemEditView(item: item) }
-            }
-            .confirmationDialog(T("rooms.add"), isPresented: $showAdd, titleVisibility: .visible) {
-                ForEach(RoomKind.allCases) { kind in
-                    Button(kind.title) { add(kind) }
-                }
-            }
-        }
-    }
-
-    /// Treffer über alle Räume, mit Raum und Summe der Treffer.
-    private var resultList: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            let found = results
-            SectionHeader(T("search.count", "\(found.count)"), trailing: found.isEmpty ? nil : Totals(items: found).allText)
-            if found.isEmpty {
-                Text(T("search.none")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    .padding(.vertical, 20)
-            }
-            ForEach(found) { item in
-                Button { editing = item } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        ItemRow(item: item)
-                        if let room = item.room {
-                            Label(room.name, systemImage: room.kind.symbol)
-                                .font(theme.font(.caption2)).foregroundStyle(.secondary)
-                                .padding(.leading, 60)
-                        }
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .cardSurface()
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(20)
-        .padding(.bottom, 80)
-    }
-
-    private var roomList: some View {
-                VStack(spacing: 10) {
                     ForEach(rooms) { room in
-                        Button { openRoom = room } label: { RoomRow(room: room) }
-                            .buttonStyle(.plain)
+                        let mine = found.filter { $0.room?.id == room.id }
+                        if !mine.isEmpty { group(room, mine) }
                     }
-                    Button { showAdd = true } label: {
-                        Label(T("rooms.add"), systemImage: "plus")
-                            .font(theme.font(.body, weight: .semibold))
-                            .frame(maxWidth: .infinity)
-                            .padding(14)
-                            .overlay(RoundedRectangle(cornerRadius: theme.cornerRadius).stroke(style: StrokeStyle(lineWidth: 1, dash: [5])).foregroundStyle(theme.accent.opacity(0.6)))
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(theme.accent)
+                    let loose = found.filter { $0.room == nil }
+                    ForEach(loose) { item in row(item) }
                 }
-                .padding(20)
-                .padding(.bottom, 80)
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+        }
+        .scrollDismissesKeyboard(.immediately)
+        .planPage()
+        .toolbar(.hidden, for: .navigationBar)
+        .sheet(item: $editing) { item in ItemPager(items: results, start: item) }
     }
 
-    private func add(_ kind: RoomKind) {
-        let sameKind = rooms.filter { $0.kind == kind }.count
-        let room = Room(kind: kind, name: sameKind == 0 ? kind.title : "\(kind.title) \(sameKind + 1)")
-        context.insert(room)
-        try? context.save()
-        openRoom = room
+    private var search: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass").foregroundStyle(Tone.mute).accessibilityHidden(true)
+            TextField(T("search.prompt"), text: $query)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .accessibilityIdentifier("list.search")
+            if !query.isEmpty {
+                Button { query = "" } label: {
+                    Image(systemName: "xmark").font(.footnote.weight(.semibold)).foregroundStyle(Tone.mute).frame(width: 32, height: 44)
+                }
+                .accessibilityLabel(T("search.clear"))
+            }
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 48)
+        .background(Tone.room, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Tone.rule, lineWidth: 1))
+    }
+
+    private func filterMenu(_ found: [Item]) -> some View {
+        HStack(spacing: 12) {
+            Text(T("n.things", found.count)).font(.subheadline).foregroundStyle(Tone.mute)
+            Spacer(minLength: 0)
+            Menu {
+                Picker(T("filter.title"), selection: $filter) {
+                    ForEach(ItemFilter.allCases) { Text($0.title).tag($0) }
+                }
+            } label: {
+                HStack(spacing: 6) {
+                    Text(filter.title)
+                    Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).accessibilityHidden(true)
+                }
+                .font(.subheadline.weight(filter == .all ? .regular : .semibold))
+                .foregroundStyle(Tone.line)
+                .frame(minHeight: 44)
+            }
+            .accessibilityIdentifier("list.filter")
+        }
+        .padding(.top, 4)
+    }
+
+    private func group(_ room: Room, _ items: [Item]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { onOpen(room) } label: {
+                HStack {
+                    Text(room.name).font(.title3.weight(.semibold)).foregroundStyle(Tone.ink)
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Tone.mute).accessibilityHidden(true)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressDim())
+            ForEach(items) { item in row(item) }
+        }
+        .padding(.top, 16)
+    }
+
+    private func row(_ item: Item) -> some View {
+        Button { editing = item } label: { ItemRow(item: item) }
+            .buttonStyle(PressDim())
+            .overlay(alignment: .top) { Rule() }
+    }
+
+    private var empty: some View {
+        let nothingYet = query.isEmpty && filter == .all
+        return Text(nothingYet ? T("list.empty") : T("search.none"))
+            .font(.body).foregroundStyle(Tone.mute)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
-/// Liste eines Raums mit Summe, Foto-Erfassung und Eintragen von Hand.
+/// Ein Raum: seine Summe, seine Fotos, seine Sachen.
 struct RoomDetailView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @Bindable var room: Room
+    let room: Room
     let onScan: () -> Void
 
     @State private var editing: Item?
     @State private var confirmDelete = false
-    @State private var renaming = false
+    @State private var renaming: Room?
     @State private var newName = ""
+    @State private var showPicks = false
     @State private var quickPicks: [PhotosPickerItem] = []
     @State private var series = false
-    @State private var otherWays = false
+    @State private var photo: RoomPhoto?
+    /// Erst nach dem Schließen löschen: Eine Ansicht darf keine Felder eines gelöschten Raums mehr lesen.
+    @State private var removing = false
 
     var body: some View {
-        List {
-            Section {
-                TotalsBlock(totals: room.totals, title: T("totals.title.room", room.name))
-                    .padding(.vertical, 6)
-                // Ein Hauptweg; die übrigen Wege eingeklappt.
-                Button(action: onScan) {
-                    Label(room.items.isEmpty ? T("roomdetail.scan.first") : T("roomdetail.scan.more"), systemImage: "camera.viewfinder")
-                        .font(theme.font(.body, weight: .semibold))
-                }
-                DisclosureGroup(T("roomdetail.other"), isExpanded: $otherWays) {
-                    Button(action: addManually) {
-                        Label(T("roomdetail.manual"), systemImage: "square.and.pencil")
-                    }
-                    Button { series = true } label: {
-                        Label(T("roomdetail.series"), systemImage: "camera.on.rectangle")
-                    }
-                    PhotosPicker(selection: $quickPicks, maxSelectionCount: 20, matching: .images) {
-                        Label(T("roomdetail.quick"), systemImage: "photo.stack")
-                    }
-                }
-            } footer: {
-                Text(T("roomdetail.manual.free"))
-            }
-
-            if !room.items.isEmpty {
-                Section(T("roomdetail.items")) {
-                    ForEach(room.sortedItems) { item in
-                        Button { editing = item } label: { ItemRow(item: item) }
-                            .buttonStyle(.plain)
-                    }
-                    .onDelete { offsets in
-                        let list = room.sortedItems
-                        for index in offsets { context.delete(list[index]) }
-                        try? context.save()
-                    }
-                }
-            }
-
-            Section {
-                Button(T("roomdetail.rename")) {
-                    newName = room.name
-                    renaming = true
-                }
-                Button(T("roomdetail.delete"), role: .destructive) { confirmDelete = true }
-            }
+        if removing || room.isGone {
+            Tone.page.ignoresSafeArea()
+        } else {
+            page
         }
-        .contentMargins(.bottom, 24, for: .scrollContent)
-        // Hier gibt es schon „Weiteres Foto von diesem Raum“: kein zweiter schwebender Knopf.
-        .hidesShellScanButton()
+    }
+
+    private var page: some View {
+        let totals = room.totals
+        let items = room.sortedItems
+        return List {
+            VStack(alignment: .leading, spacing: 0) {
+                head(totals)
+                if !room.photos.isEmpty { photos.padding(.top, 18) }
+            }
+            .padding(.bottom, 10)
+            .plainRow()
+            ForEach(items) { item in
+                Button { editing = item } label: { ItemRow(item: item) }
+                    .buttonStyle(PressDim())
+                    .overlay(alignment: .top) { Rule() }
+                    .plainRow()
+                    .swipeActions(edge: .trailing) {
+                        Button(T("common.delete"), role: .destructive) { remove(item) }
+                    }
+            }
+            if items.isEmpty {
+                Text(T("room.empty.body")).font(.body).foregroundStyle(Tone.mute).plainRow()
+            }
+            Button(T("roomdetail.manual"), action: addManually)
+                .font(.body).foregroundStyle(Tone.line)
+                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                .overlay(alignment: .top) { Rule() }
+                .plainRow()
+                .accessibilityIdentifier("room.manual")
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .environment(\.defaultMinListRowHeight, 0)
+        .bottomAction {
+            Button(items.isEmpty ? T("scan.button") : T("roomdetail.scan.more"), action: onScan).buttonStyle(MainButton())
+                .accessibilityIdentifier("room.scan")
+        }
+        .background(Tone.page.ignoresSafeArea())
         .navigationTitle(room.name)
-        .onChange(of: quickPicks) { _, picks in
-            guard !picks.isEmpty else { return }
-            Task {
-                // Erst aufnehmen, später ordnen: je Foto ein Eintrag ohne Pflichtfelder, keine KI.
-                for pick in picks {
-                    guard let data = await ItemEditView.load(pick) else { continue }
-                    let item = Item(name: "", category: .other)
-                    item.photo = data
-                    context.insert(item)
-                    item.room = room
-                }
-                try? context.save()
-                quickPicks = []
-            }
-        }
-        .sheet(item: $editing) { item in
-            ItemPager(items: room.sortedItems, start: item)
-        }
-        .fullScreenCover(isPresented: $series) {
-            SeriesCaptureView(room: room)
-        }
-        .alert(T("roomdetail.rename"), isPresented: $renaming) {
-            TextField(T("roomdetail.rename"), text: $newName)
-            Button(T("common.save")) {
-                let trimmed = newName.trimmingCharacters(in: .whitespaces)
-                if !trimmed.isEmpty { room.name = trimmed }
-                try? context.save()
-            }
-            Button(T("common.cancel"), role: .cancel) {}
-        }
+        .navigationBarTitleDisplayMode(.large)
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { moreMenu } }
+        .photosPicker(isPresented: $showPicks, selection: $quickPicks, maxSelectionCount: 20, matching: .images)
+        .onChange(of: quickPicks) { _, picks in addPhotos(picks) }
+        .sheet(item: $editing) { item in ItemPager(items: room.sortedItems, start: item) }
+        .sheet(item: $photo) { photo in RoomPhotoSheet(photo: photo) }
+        .fullScreenCover(isPresented: $series) { SeriesCaptureView(room: room) }
+        .modifier(RoomRename(room: $renaming, name: $newName))
         .confirmationDialog(T("roomdetail.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("roomdetail.delete"), role: .destructive) {
-                context.delete(room)
-                try? context.save()
+                removing = true
                 dismiss()
+                RoomSetup.delete(room, context: context)
             }
         } message: {
-            Text(T("roomdetail.delete.message", "\(room.items.count)"))
+            Text(T("roomdetail.delete.message", items.count))
+        }
+    }
+
+    private var moreMenu: some View {
+        Menu {
+            Button(T("roomdetail.series")) { series = true }
+            Button(T("roomdetail.quick")) { showPicks = true }
+            Divider()
+            Button(T("roomdetail.rename")) {
+                newName = room.name
+                renaming = room
+            }
+            Button(T("roomdetail.delete"), role: .destructive) { confirmDelete = true }
+        } label: {
+            Image(systemName: "ellipsis").frame(width: 44, height: 44)
+                .accessibilityLabel(T("rooms.more", room.name))
+        }
+    }
+
+    @ViewBuilder private func head(_ totals: Totals) -> some View {
+        if totals.itemCount > 0 {
+            HeadNumber(above: totals.isApproximate ? T("home.value.about") : T("home.value"),
+                       number: totals.all.isZero ? T("value.none") : totals.all.headline(approximate: totals.isApproximate),
+                       below: T("n.pieces", totals.pieceCount))
+        }
+    }
+
+    private var photos: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(room.photos.sorted { $0.createdAt < $1.createdAt }) { entry in
+                    Button { photo = entry } label: {
+                        if let data = entry.data, let image = UIImage(data: data) {
+                            Image(uiImage: image).resizable().scaledToFill()
+                                .frame(width: 128, height: 88)
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        }
+                    }
+                    .buttonStyle(PressDim())
+                    .accessibilityLabel(T("room.photo.a11y", entry.createdAt.longText))
+                }
+            }
+        }
+    }
+
+    private func remove(_ item: Item) {
+        context.delete(item)
+        finishEdit()
+    }
+
+    private func finishEdit() {
+        try? context.save()
+        ChangeLog.note()
+        RoomSetup.refreshReminders(context)
+    }
+
+    private func addPhotos(_ picks: [PhotosPickerItem]) {
+        guard !picks.isEmpty else { return }
+        Task {
+            // Erst aufnehmen, später ordnen: je Foto ein Eintrag ohne Pflichtfelder, keine KI.
+            for pick in picks {
+                guard let data = await ItemEditView.load(pick), !room.isGone else { continue }
+                let item = Item(name: "", category: .other)
+                item.photo = data
+                context.insert(item)
+                item.room = room
+            }
+            try? context.save()
+            ChangeLog.note()
+            quickPicks = []
         }
     }
 
@@ -232,42 +279,51 @@ struct RoomDetailView: View {
     }
 }
 
-/// Zeile eines Eintrags: Foto, Name, Wert mit Herkunft, was noch fehlt.
-struct ItemRow: View {
-    @Environment(\.theme) private var theme
-    let item: Item
+/// Ein Raumfoto groß, mit Datum; hier lässt es sich auch entfernen.
+struct RoomPhotoSheet: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    let photo: RoomPhoto
+    @State private var removing = false
 
     var body: some View {
-        HStack(spacing: 12) {
-            ItemThumb(data: item.photo, category: item.category)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(item.titleWithCount(displayName))
-                    .font(theme.font(.body, weight: .semibold))
-                    .lineLimit(2)
-                HStack(spacing: 6) {
-                    SourceTag(source: item.valueSource)
-                    if item.hasReceipt {
-                        Image(systemName: "doc.text.fill").font(.caption2).foregroundStyle(theme.accent)
-                            .accessibilityLabel(T("item.hasreceipt"))
+        NavigationStack {
+            Group {
+                if !removing, !photo.isGone, let data = photo.data, let image = UIImage(data: data) {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Image(uiImage: image).resizable().scaledToFit()
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                .accessibilityLabel(T("room.photo.a11y", photo.createdAt.longText))
+                            Text(photo.createdAt.longText).font(.callout).foregroundStyle(Tone.mute)
+                        }
+                        .padding(24)
                     }
-                    if item.isValuable {
-                        Image(systemName: "diamond.fill").font(.caption2).foregroundStyle(theme.accentSecondary)
-                            .accessibilityLabel(T("result.valuable"))
-                    }
-                }
-                if !item.missingForClaim.isEmpty {
-                    Text(T("item.missing", item.missingForClaim.joined(separator: ", ")))
-                        .font(theme.font(.caption2)).foregroundStyle(.secondary).lineLimit(2)
+                } else {
+                    Color.clear
                 }
             }
-            Spacer(minLength: 6)
-            Text(item.valueText)
-                .font(theme.font(.subheadline, weight: .semibold))
-                .multilineTextAlignment(.trailing)
+            .background(Tone.page.ignoresSafeArea())
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("edit.photos.remove"), role: .destructive) {
+                        removing = true
+                        context.delete(photo)
+                        try? context.save()
+                        dismiss()
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
+            }
         }
-        .padding(.vertical, 4)
-        .contentShape(Rectangle())
     }
+}
 
-    private var displayName: String { item.name.isEmpty ? T("item.unnamed") : item.name }
+extension View {
+    /// Listenzeile ohne eigene Fläche und Trennlinie, bündig mit dem Seitenrand.
+    func plainRow() -> some View {
+        listRowBackground(Tone.page)
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 0, leading: 24, bottom: 0, trailing: 24))
+    }
 }
