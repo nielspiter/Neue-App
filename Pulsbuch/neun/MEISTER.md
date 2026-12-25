@@ -1,5 +1,14 @@
 # TensiNote, Entwurf „neun“, Runde 3
-## Runde 4 (Ursachen aus der Geräteprüfung): gilt vor allem darunter
+## Runde 5 (Ursachen, zweite Geräteprüfung): gilt vor allem darunter
+Stand davor: `arbeit/runde4/`.
+1. **Heute:** der neueste Strich groß auf seiner Skala („unter 135“, „unter 85“), links die zwei Zahlen untereinander mit Name und mmHg, wie beim Eintragen. Puls in der Zeile unter dem Urteil. Die Woche flach, ohne Zahlen über den Strichen und ohne Grenzzahlen rechts.
+2. **Zu hoch:** Pfeil nach oben neben jeder Zahl, die nicht im Ziel ist, auch neben der unteren. Unten ist das rote Zeichen das Strichende, kein Punkt. Legende überall: „Nicht im Ziel: oben ab 135 oder unten ab 85“ (Zahlen aus dem eigenen Ziel).
+3. **Messwoche:** Kreis über die ganze Breite, ohne Legende. In den ersten sieben Tagen steht er statt der Woche auf Heute und füllt sich, daneben „10 von 28 Messungen“ (z12, leer z0).
+4. **Eintragen:** Zahlen nicht im Ziel sind auch hier Himbeere, sobald beide Werte stehen.
+5. **Größte Schrift:** mmHg an beiden Zahlen; Bezahlseite: Titel, Preise, Bedingungen, Nutzen, Bild; kein Verweis auf „dieser Vergleich“.
+6. **Leer:** „Oben“ und „Unten“ klein neben dem Umriss.
+
+## Runde 4 (Ursachen aus der Geräteprüfung)
 Stand davor: `arbeit/runde3/`.
 1. **Himbeere = nur der Abstand zum Ziel.** Oben das Stück über der Linie (mindestens 3), unten Punkt am Wert und dünne Strecke bis zur Linie. Ohne Linie im Bild (Verlauf, Personen) nur der Punkt.
 2. **Messwoche: geschlossener Kreis** aus denselben Strichen, Ergebnis in der Mitte (46). Ersetzt die Wochenzeichnung, die gleich aussah wie Heute.
