@@ -222,7 +222,8 @@ struct CatchResultView: View {
             .padding(.bottom, 8)
         } else {
             HangingCard(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight, note: lengthNote,
-                        action: offersMeasure && !warnsOfGuess ? { openMeasure() } : nil, tapsNumber: true) { speciesHead }
+                        action: offersMeasure && !warnsOfGuess ? { openMeasure() } : nil, tapsNumber: true,
+                        showsNote: LengthLabel(lengthInfo).origin != .measured) { speciesHead }
         }
     }
 
@@ -434,7 +435,7 @@ struct CatchResultView: View {
             measure = MeasureDraft(isOn: true, typed: analysis.lengthCm)
             released = !clear
         case "short":
-            measure = MeasureDraft(isOn: true, typed: 23)
+            measure = MeasureDraft(isOn: true, typed: analysis.fishSpecies == .pike ? analysis.lengthCm : 23)
             chosenSpecies = analysis.fishSpecies
             released = !clear
         case "measure":

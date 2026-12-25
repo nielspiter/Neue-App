@@ -488,6 +488,9 @@
 "me.place" = "Bundesland und Sprache";
 "me.plus" = "Finmetra Plus";
 "me.since" = "seit %@";
+"me.shoal.hung" = "%d am Lineal";
+"me.shoal.without" = "%d ohne Länge";
+"me.shoal.latest" = "Am Lineal: die letzten %d";
 "measure.apply.empty" = "Länge eintragen";
 "measure.asEstimate" = "Als Schätzung speichern";
 "measure.counts" = "Nur Gemessenes zählt als Rekord.";
@@ -538,6 +541,7 @@
 "verdict.size.d" = "Mindestens %@ in %@";
 "manual.more" = "Datum und Foto";
 "waters.longest" = "Längster: %@";
+"waters.last" = "zuletzt %@";
 "species.search" = "Art suchen";
 "scan.short" = "Fotografieren";
 "length.estimated.word" = "geschätzt";
@@ -558,8 +562,8 @@
 "verdict.season.day.none" = "%@, am Fangtag keine Schonzeit";
 "verdict.season.today" = "Heute Schonzeit, bis %@";
 "verdict.season.day" = "Schonzeit am Fangtag, bis %@";
-"verdict.season.line.today" = "Heute keine Schonzeit (%@)";
-"verdict.season.line.day" = "Am Fangtag keine Schonzeit (%@)";
+"verdict.season.line.today" = "Heute keine Schonzeit. Sie gilt vom %@.";
+"verdict.season.line.day" = "Am Fangtag keine Schonzeit. Sie gilt vom %@.";
 "verdict.noRules" = "Kein Schonmaß, keine Schonzeit";
 "verdict.noSize.short" = "Kein Schonmaß";
 "verdict.above.guess" = "Geschätzt über dem Schonmaß";

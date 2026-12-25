@@ -36,15 +36,15 @@ struct FangPaywall: View {
         let selected = plans.first { $0.id == selectedID } ?? plans.first
         Group {
             if large {
-                // Am Ende steht die letzte Zeile frei über dem weichen Auslauf.
-                ScrollView { largePage(plans, selected).padding(.bottom, 44) }
+                ScrollView { largePage(plans, selected) }
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         VStack(spacing: 0) {
                             Rectangle().fill(FangStyle.hairline).frame(height: 1)
                             buyButton(selected).padding(.horizontal, FangStyle.gutter).padding(.top, 10).padding(.bottom, 4)
                         }
                         .background(FangStyle.paper.ignoresSafeArea(edges: .bottom))
-                        .fadesAbove()
+                        // Kurz: Die letzte Zeile vor dem Knopf bleibt lesbar.
+                        .fadesAbove(height: 18)
                     }
             } else {
                 // Beide Preise, Knopf und Bedingungen stehen immer ganz da: Wird es eng, wird zuerst das Bild kleiner und fällt dann weg, dann rollt alles.
@@ -107,7 +107,7 @@ struct FangPaywall: View {
                 charge(selected).padding(.top, 10)
                 promise.padding(.top, 20)
                 // Die Umrechnung auf den Monat steht bei großer Schrift hier statt in der Preiszeile.
-                if let selected {
+                if let selected, selected.showsDetail {
                     Text(selected.detail)
                         .font(FangStyle.font(15))
                         .foregroundStyle(FangStyle.sub)
@@ -126,20 +126,23 @@ struct FangPaywall: View {
 
     @ViewBuilder private func hero(_ height: CGFloat) -> some View {
         if let own = Self.shown(catches) {
-            stage(.of(own), info: own.shownLength, name: own.displaySpecies, note: nil, height: height)
+            stage(.of(own), info: own.shownLength, name: own.displaySpecies, note: LengthLabel(own.shownLength).word, height: height)
         } else {
-            stage(ExampleCatch.picture, info: ExampleCatch.info, name: ExampleCatch.species.title, note: T("hero.example"), height: height)
+            stage(ExampleCatch.picture, info: ExampleCatch.info, name: ExampleCatch.species.title, note: Self.exampleNote, height: height)
         }
     }
 
+    /// „Beispiel, am Maßband geschätzt“: ein Hinweis statt zwei.
+    private static var exampleNote: String {
+        let origin = T("hero.length")
+        return CatchTable.list(T("hero.example"), origin.prefix(1).lowercased() + origin.dropFirst())
+    }
+
     /// Der Fisch am Lineal, rechts daneben, was die App dazu sagt: Art, Spanne und woher sie kommt.
-    private func stage(_ picture: FishPicture, info: LengthInfo, name: String, note: String?, height: CGFloat) -> some View {
-        HangingCard(picture: picture, info: info, height: height, note: note == nil ? LengthLabel(info).word : T("hero.length"), action: nil) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(name).font(FangStyle.font(22, .semibold)).foregroundStyle(FangStyle.ink).wholeWords(name)
-                if let note { Text(note).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub) }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+    private func stage(_ picture: FishPicture, info: LengthInfo, name: String, note: String, height: CGFloat) -> some View {
+        HangingCard(picture: picture, info: info, height: height, note: note, action: nil) {
+            Text(name).font(FangStyle.font(22, .semibold)).foregroundStyle(FangStyle.ink).wholeWords(name)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
     }
@@ -202,7 +205,8 @@ struct FangPaywall: View {
     @ViewBuilder private func charge(_ plan: FangPlan?) -> some View {
         if let plan {
             VStack(alignment: .leading, spacing: 4) {
-                Text(plan.charge).font(FangStyle.font(13))
+                // Was abgebucht wird, ist kein leiser Hinweis: Schriftfarbe und Textgröße.
+                Text(plan.charge).font(FangStyle.font(large ? 13 : 15)).foregroundStyle(FangStyle.ink)
                 if FangPlan.showsSamples { Text(CoreText.current("paywall.fine.sample")).font(FangStyle.axis(11)) }
             }
             .foregroundStyle(FangStyle.sub)
@@ -300,7 +304,7 @@ private struct PlanRow: View {
                         price(large: large)
                     }
                     // Die Umrechnung hat die Zeile unter Name und Preis für sich und bricht nicht um.
-                    if !large { detail }
+                    if !large, plan.showsDetail { detail }
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)

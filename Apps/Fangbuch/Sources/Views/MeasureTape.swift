@@ -410,6 +410,8 @@ struct HangingCard<Head: View>: View {
     var action: (() -> Void)? = nil
     /// Zahl und Herkunft führen zum Nachmessen, das Wort steht als Verweis daneben; sonst steht darunter ein Knopf.
     var tapsNumber = false
+    /// Aus: Die Herkunft wird nur vorgelesen, weil die Zahl allein schon sagt, dass selbst gemessen ist.
+    var showsNote = true
     @ViewBuilder let head: Head
 
     var body: some View {
@@ -505,12 +507,14 @@ struct HangingCard<Head: View>: View {
         let word = Text(T("result.measure.action")).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.chartreuse)
         return ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                origin.lineLimit(1)
-                Spacer(minLength: 0)
+                if showsNote {
+                    origin.lineLimit(1)
+                    Spacer(minLength: 0)
+                }
                 word.lineLimit(1)
             }
             VStack(alignment: .leading, spacing: 0) {
-                origin.fixedSize(horizontal: false, vertical: true)
+                if showsNote { origin.fixedSize(horizontal: false, vertical: true) }
                 word
             }
         }
@@ -723,87 +727,6 @@ extension View {
                     .onChange(of: geo.size.width) { _, new in width.wrappedValue = new }
             }
         }
-    }
-}
-
-// MARK: - Mehrere Fische
-
-/// Ein Fisch in einer Reihe: Bild, Länge, Name und leise Zeilen.
-struct ShelfItem: Identifiable {
-    let id: String
-    let picture: FishPicture
-    let info: LengthInfo
-    let name: String
-    let detail: String
-    let spoken: String
-}
-
-/// Fische im selben Maßstab nebeneinander, höchstens drei je Anschlag. Ihre Worte stehen auf einer Linie unter dem längsten. Antippen
-/// öffnet, wofür der Fisch steht; darum ist sein Name in Petrol.
-struct HangingShelves: View {
-    let items: [ShelfItem]
-    let onOpen: (String) -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var width: CGFloat = 393
-
-    private static let least: CGFloat = 84
-    private static let spacing: CGFloat = 10
-
-    var body: some View {
-        let large = typeSize.isAccessibilitySize
-        let lengths = items.map { CGFloat($0.info.best ?? 0) }
-        let scale = min(3.4, 300 / max(lengths.max() ?? 0, 1))
-        let fish = zip(items, lengths).map { $0.picture.ratio * $1 * scale }
-        let room = width - HangMath.fish - FangStyle.gutter
-        let rows = HangMath.shelves(fish, room: room, least: Self.least, spacing: Self.spacing, most: large ? 1 : 3)
-        VStack(alignment: .leading, spacing: 28) {
-            ForEach(rows, id: \.lowerBound) { range in shelf(range, fish: fish, scale: scale, room: room, large: large) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .readsWidth($width)
-    }
-
-    private func shelf(_ range: Range<Int>, fish: [CGFloat], scale: CGFloat, room: CGFloat, large: Bool) -> some View {
-        let longest = range.map { items[$0].info.best ?? 0 }.max() ?? 0
-        let base = range.map { max(fish[$0], Self.least) }
-        let used = base.reduce(0, +) + Self.spacing * CGFloat(range.count - 1)
-        let extra = max(room - used, 0) / CGFloat(range.count)
-        return ZStack(alignment: .topLeading) {
-            HangingScale(top: HangMath.shelfTop(longest), scale: scale, marks: range.map { items[$0].info.best ?? 0 })
-            HStack(alignment: .top, spacing: Self.spacing) {
-                ForEach(range, id: \.self) { index in
-                    Button { onOpen(items[index].id) } label: {
-                        VStack(alignment: large ? .leading : .center, spacing: HangMath.air) {
-                            HungFish(picture: items[index].picture, length: CGFloat(items[index].info.best ?? 0) * scale)
-                                .frame(height: CGFloat(longest) * scale, alignment: .top)
-                            words(items[index], large: large)
-                        }
-                        .frame(width: large ? room : max(fish[index], Self.least) + min(extra, 40), alignment: large ? .leading : .center)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(items[index].spoken)
-                }
-            }
-            .padding(.leading, HangMath.fish)
-            .padding(.top, HangMath.zero)
-        }
-    }
-
-    private func words(_ item: ShelfItem, large: Bool) -> some View {
-        VStack(alignment: large ? .leading : .center, spacing: 0) {
-            BigNumber(number: LengthLabel(item.info).number, unit: T("table.cm"), size: 28)
-            Text(item.name)
-                .font(FangStyle.font(15, .semibold))
-                .foregroundStyle(FangStyle.chartreuse)
-                .wholeWords(item.name)
-            Text(item.detail)
-                .font(FangStyle.font(13))
-                .foregroundStyle(FangStyle.sub)
-                .lineLimit(large ? nil : 3)
-                .minimumScaleFactor(0.8)
-        }
-        .multilineTextAlignment(large ? .leading : .center)
     }
 }
 

@@ -488,6 +488,9 @@
 "me.place" = "Région et langue";
 "me.plus" = "Finmetra Plus";
 "me.since" = "depuis %@";
+"me.shoal.hung" = "%d sur la règle";
+"me.shoal.without" = "%d sans longueur";
+"me.shoal.latest" = "Sur la règle : les %d dernières";
 "measure.apply.empty" = "Saisir la longueur";
 "measure.asEstimate" = "Enregistrer comme estimation";
 "measure.counts" = "Seules les prises mesurées comptent comme records.";
@@ -538,6 +541,7 @@
 "verdict.size.d" = "Au moins %@, %@";
 "manual.more" = "Date et photo";
 "waters.longest" = "Le plus long : %@";
+"waters.last" = "dernière : %@";
 "species.search" = "Chercher une espèce";
 "scan.short" = "Photographier";
 "length.estimated.word" = "estimé";
@@ -558,8 +562,8 @@
 "verdict.season.day.none" = "%@, pas de fermeture le jour de la prise";
 "verdict.season.today" = "Fermeture aujourd'hui, jusqu'au %@";
 "verdict.season.day" = "Fermeture le jour de la prise, jusqu'au %@";
-"verdict.season.line.today" = "Pas de fermeture aujourd'hui (%@)";
-"verdict.season.line.day" = "Pas de fermeture le jour de la prise (%@)";
+"verdict.season.line.today" = "Pas de fermeture aujourd'hui. Elle va du %@.";
+"verdict.season.line.day" = "Pas de fermeture le jour de la prise. Elle va du %@.";
 "verdict.noRules" = "Ni taille minimale ni fermeture";
 "verdict.noSize.short" = "Pas de taille minimale";
 "verdict.above.guess" = "Selon l'estimation, au-dessus de la taille minimale";

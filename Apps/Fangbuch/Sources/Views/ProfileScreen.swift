@@ -41,7 +41,12 @@ struct ProfileScreen: View {
                 }
                 .padding(.top, 10)
                 .accessibilityElement(children: .combine)
-                if !large { OwnShoal(catches: catches).padding(.top, 18) }
+                if !large {
+                    if let text = Self.shoalText(catches) {
+                        Text(text).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub).padding(.top, 8)
+                    }
+                    OwnShoal(catches: catches).padding(.top, 14)
+                }
             }
         }
     }
@@ -52,6 +57,15 @@ struct ProfileScreen: View {
     /// Monat des ersten Fangs („April 2026“), ohne Fänge `nil`.
     static func since(_ catches: [Catch]) -> String? {
         catches.map(\.date).min()?.formatted(.dateTime.month(.wide).year().locale(FangLanguage.locale))
+    }
+
+    /// „11 am Lineal, 1 ohne Länge“: warum weniger Fische hängen, als oben gezählt sind. Hängen alle da, `nil` (reine Logik, getestet).
+    static func shoalText(_ catches: [Catch]) -> String? {
+        let hung = OwnShoal(catches: catches).fish.count
+        guard hung > 0, hung < catches.count else { return nil }
+        let without = catches.filter { $0.lengthCm <= 0 }.count
+        guard hung + without == catches.count else { return T("me.shoal.latest", hung) }
+        return CatchTable.list(T("me.shoal.hung", hung), T("me.shoal.without", without))
     }
 
     /// „Hecht, 78 cm“: der längste gemessene Fang mit bestätigter Art, sonst leer.

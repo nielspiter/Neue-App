@@ -24,6 +24,9 @@ struct FangPlan: Identifiable {
         return trialDays > 0 ? T("pay.trial.short", trialDays) : T("pay.now")
     }
 
+    /// „Startet sofort“ steht nicht in der Zeile, es sagt nichts Neues.
+    var showsDetail: Bool { perMonth != nil || trialDays > 0 }
+
     /// „7 Tage gratis testen“, ohne Probezeit „Jahresabo starten“; bei großer Schrift kürzer.
     func button(short: Bool = false) -> String {
         if trialDays > 0 { return short ? T("pay.trial.short", trialDays) : T("pay.trial", trialDays) }

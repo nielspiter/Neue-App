@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start „Heute“: Die Fänge des Tages hängen am Lineal, unter jedem Schwanzende stehen Länge, eigenes Foto, Art und Zeit. Ohne Fang von
-/// heute hängt dort der letzte. Danach Gewässer und Köder, eine Zeile Schonzeiten. Der volle Knopf ist die Kamera.
+/// Start „Heute“: Die eigenen Fotos des Tages stehen groß oben, darunter Länge, Art und Zeit, dann hängen die Fische am gemeinsamen
+/// Lineal. Ohne Foto hängen die Fische gleich oben. Ohne Fang von heute steht dort der letzte. Danach Gewässer und Köder, eine Zeile Schonzeiten. Der volle Knopf ist die Kamera.
 struct WaterView: View {
     static let waterKey = "fangbuch.water"
 
@@ -106,6 +106,10 @@ struct WaterView: View {
                 }
             }
             more(measured.isEmpty ? Array(shown.dropFirst()) : shown.filter { $0.lengthCm <= 0 })
+        } else if measured.count > 1, measured.contains(where: { FangPhoto.image($0.photo) != nil }) {
+            CatchMemories(items: measured, records: Set(measured.filter { CatchInsights.isRecord($0, among: catches) }.map(\.persistentModelID)),
+                          now: now, height: min(260, max(room.height * 0.33, 170)), width: room.width) { opened = $0 }
+            more(shown.filter { $0.lengthCm <= 0 })
         } else if measured.count > 1 {
             CatchColumns(items: measured, records: Set(measured.filter { CatchInsights.isRecord($0, among: catches) }.map(\.persistentModelID)),
                          now: now, height: min(460, max(room.height * 0.665, 240)), width: room.width) { opened = $0 }
@@ -116,13 +120,17 @@ struct WaterView: View {
         }
     }
 
-    /// Ein Fang allein am Lineal, darunter das eigene Foto neben Art und Zeit. Ohne Länge steht das Foto groß da.
+    /// Ein Fang allein: das eigene Foto groß, darunter der Fisch am Lineal. Ohne Foto gehört der ganze Platz dem Lineal, bei großer Schrift
+    /// steht das Foto klein darunter.
     private func single(_ item: Catch, height: CGFloat) -> some View {
-        Button { opened = item } label: {
+        let large = typeSize.isAccessibilitySize
+        let leads = !large && item.lengthCm > 0 && FangPhoto.image(item.photo) != nil
+        return Button { opened = item } label: {
             VStack(alignment: .leading, spacing: 0) {
-                CatchPicture(item: item, height: height, showsPhoto: false)
+                if leads { CatchPhotoStrip(item: item, height: height * 0.56) }
+                CatchPicture(item: item, height: leads ? height * 0.5 : height, showsPhoto: false)
                 FangStack(alignment: .top, spacing: 12) {
-                    if item.lengthCm > 0 { CatchPhoto(item.photo, width: 56, height: 56) }
+                    if large, item.lengthCm > 0 { CatchPhoto(item.photo, width: 56, height: 56) }
                     CatchHeadline(item: item, now: now, isRecord: CatchInsights.isRecord(item, among: catches), showsMeasured: false)
                 }
                 .padding(.horizontal, FangStyle.gutter)
@@ -224,8 +232,8 @@ enum FreePhotos {
     }
 }
 
-/// Mehrere Fänge eines Tages nebeneinander am selben Lineal. Jede Längenlinie endet mit ihrer Spalte, darunter stehen mit 16 Punkten Luft
-/// Länge und eigenes Foto, Art, Rekord und Zeit. Auf der Latte zeigt je ein kräftiger Strich die Länge. Passen nicht alle, rollt die Reihe.
+/// Mehrere Fänge ohne Foto eines Tages nebeneinander am selben Lineal. Jede Längenlinie endet mit ihrer Spalte, darunter stehen mit 16 Punkten Luft
+/// Länge, Art, Rekord und Zeit. Auf der Latte zeigt je ein kräftiger Strich die Länge. Passen nicht alle, rollt die Reihe.
 struct CatchColumns: View {
     let items: [Catch]
     let records: Set<PersistentIdentifier>
@@ -283,18 +291,113 @@ struct CatchColumns: View {
                 if span == nil { Rectangle().fill(FangStyle.ink).frame(height: 1) }
             }
             .accessibilityHidden(true)
-            HStack(alignment: .center, spacing: 10) {
-                BigNumber(number: label.number, unit: T("table.cm"), size: 48)
-                // Das Foto zeigt, was die Zeichnung nicht kann: den eigenen Fisch.
-                CatchPhoto(item.photo)
-                Spacer(minLength: 0)
-            }
-            .padding(.top, HangMath.air)
+            BigNumber(number: label.number, unit: T("table.cm"), size: 48)
+                .padding(.top, HangMath.air)
             CatchHeadline(item: item, now: now, isRecord: records.contains(item.persistentModelID), showsMeasured: false)
         }
         .frame(width: width, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Mehrere Fänge eines Tages, mindestens einer mit Foto: Die Fotos stehen groß nebeneinander, darunter Länge, Art und Zeit. Dann hängt
+/// jeder Fisch unter seinem Foto am gemeinsamen Lineal. Ab drei Fängen rollt die Reihe, die Latte bleibt stehen.
+struct CatchMemories: View {
+    let items: [Catch]
+    let records: Set<PersistentIdentifier>
+    let now: Date
+    /// Höhe der Latte.
+    let height: CGFloat
+    let width: CGFloat
+    let onOpen: (Catch) -> Void
+
+    private static let gap: CGFloat = 12
+
+    var body: some View {
+        let ends = items.map { $0.shownLength.span?.upperBound ?? $0.lengthCm }
+        let top = TapeMath.top(length: ends.max() ?? 0)
+        let scale = height / CGFloat(top)
+        let scrolls = items.count > 2
+        let column: CGFloat = scrolls ? 172 : max((width - FangStyle.gutter * 2 - Self.gap) / 2, 120)
+        let scaleView = HangingScale(top: top, scale: scale, marks: items.map(\.lengthCm))
+        Group {
+            if scrolls {
+                ScrollView(.horizontal, showsIndicators: false) { page(column: column, top: top, scale: scale) }
+                    .overlay(alignment: .bottomLeading) {
+                        // Die Latte bleibt stehen, die Fische rollen unter ihr durch.
+                        scaleView.frame(width: HangMath.fish - 6, alignment: .leading)
+                            .background(FangStyle.paper)
+                            .allowsHitTesting(false)
+                    }
+            } else {
+                page(column: column, top: top, scale: scale)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(alignment: .bottomLeading) { scaleView }
+    }
+
+    private func page(column: CGFloat, top: Double, scale: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: Self.gap) {
+                ForEach(items, id: \.persistentModelID) { item in
+                    Button { onOpen(item) } label: { card(item, column: column) }.buttonStyle(.plain)
+                }
+            }
+            HStack(alignment: .top, spacing: Self.gap) {
+                ForEach(Array(items.enumerated()), id: \.element.persistentModelID) { index, item in
+                    Button { onOpen(item) } label: {
+                        // Der erste Fisch macht der Latte Platz.
+                        hung(item, scale: scale, indent: index == 0 ? HangMath.fish - FangStyle.gutter : 0)
+                            .frame(width: column, height: HangMath.zero + CGFloat(top) * scale + HangingScale.foot, alignment: .topLeading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHidden(true)
+                }
+            }
+        }
+        .padding(.horizontal, FangStyle.gutter)
+    }
+
+    private func card(_ item: Catch, column: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            picture(item, column: column)
+                .frame(width: column, height: column / 1.3)
+                .clipShape(RoundedRectangle(cornerRadius: FangStyle.corner, style: .continuous))
+                .accessibilityHidden(true)
+            BigNumber(number: item.lengthLabel.number, unit: T("table.cm"), size: 40).padding(.top, 6)
+            CatchHeadline(item: item, now: now, isRecord: records.contains(item.persistentModelID), showsMeasured: false)
+        }
+        .frame(width: column, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Das eigene Foto; ein Fang ohne Foto zeigt an derselben Stelle seine Zeichnung.
+    @ViewBuilder private func picture(_ item: Catch, column: CGFloat) -> some View {
+        if let photo = FangPhoto.image(item.photo) {
+            Color.clear.overlay { Image(uiImage: photo).resizable().scaledToFill() }
+        } else {
+            FangStyle.shade.overlay { FishView(picture: .of(item), width: column * 0.76) }
+        }
+    }
+
+    private func hung(_ item: Catch, scale: CGFloat, indent: CGFloat) -> some View {
+        let span = item.shownLength.span
+        let low = CGFloat(span?.lowerBound ?? item.lengthCm) * scale
+        let high = CGFloat(span?.upperBound ?? item.lengthCm) * scale
+        return ZStack(alignment: .topLeading) {
+            if span == nil {
+                Rectangle().fill(FangStyle.ink).frame(height: 1).offset(y: high - 0.5)
+            } else {
+                Rectangle().fill(FangStyle.band).frame(height: max(high - low, 1)).offset(y: low)
+            }
+            HungFish(picture: .of(item), length: CGFloat(item.lengthCm) * scale)
+        }
+        .padding(.leading, indent)
+        .padding(.top, HangMath.zero)
     }
 }
 
@@ -321,12 +424,13 @@ struct CatchPicture: View {
 /// Das eigene Foto über die volle Breite, ohne Foto nichts.
 struct CatchPhotoStrip: View {
     let item: Catch
+    var height: CGFloat = 200
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         if let photo = FangPhoto.image(item.photo) {
             Color.clear
-                .frame(height: typeSize.isAccessibilitySize ? 156 : 200)
+                .frame(height: typeSize.isAccessibilitySize ? 156 : height)
                 .frame(maxWidth: .infinity)
                 .overlay { Image(uiImage: photo).resizable().scaledToFill() }
                 .clipped()

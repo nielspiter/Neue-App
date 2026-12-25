@@ -412,6 +412,12 @@ enum CatchTable {
         date.formatted(.dateTime.day().month(.wide).locale(FangLanguage.locale)).glued
     }
 
+    /// „13. Juni“, aus einem anderen Jahr mit Jahr.
+    static func shortDay(_ date: Date, now: Date = FangClock.now, calendar: Calendar = .current) -> String {
+        guard !calendar.isDate(date, equalTo: now, toGranularity: .year) else { return dayText(date) }
+        return date.formatted(.dateTime.day().month(.abbreviated).year().locale(FangLanguage.locale)).glued
+    }
+
     static func timeText(_ date: Date) -> String {
         date.formatted(.dateTime.hour().minute().locale(FangLanguage.locale))
     }

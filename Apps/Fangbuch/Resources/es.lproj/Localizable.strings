@@ -488,6 +488,9 @@
 "me.place" = "Región e idioma";
 "me.plus" = "Finmetra Plus";
 "me.since" = "desde %@";
+"me.shoal.hung" = "%d en la regla";
+"me.shoal.without" = "%d sin longitud";
+"me.shoal.latest" = "En la regla: las últimas %d";
 "measure.apply.empty" = "Introduce la longitud";
 "measure.asEstimate" = "Guardar como estimación";
 "measure.counts" = "Solo lo medido cuenta como récord.";
@@ -538,6 +541,7 @@
 "verdict.size.d" = "Mínimo %@, %@";
 "manual.more" = "Fecha y foto";
 "waters.longest" = "El más largo: %@";
+"waters.last" = "última: %@";
 "species.search" = "Buscar especie";
 "scan.short" = "Fotografiar";
 "length.estimated.word" = "estimado";
@@ -558,8 +562,8 @@
 "verdict.season.day.none" = "%@, sin veda el día de la captura";
 "verdict.season.today" = "Hoy en veda, hasta el %@";
 "verdict.season.day" = "En veda el día de la captura, hasta el %@";
-"verdict.season.line.today" = "Hoy sin veda (%@)";
-"verdict.season.line.day" = "Sin veda el día de la captura (%@)";
+"verdict.season.line.today" = "Hoy no hay veda. La veda va %@.";
+"verdict.season.line.day" = "El día de la captura no había veda. La veda va %@.";
 "verdict.noRules" = "Sin talla mínima ni veda";
 "verdict.noSize.short" = "Sin talla mínima";
 "verdict.above.guess" = "Según la estimación, por encima de la talla mínima";

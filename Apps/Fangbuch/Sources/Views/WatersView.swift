@@ -3,34 +3,35 @@ import SwiftData
 import MapKit
 import PhotoCore
 
-/// Reiter „Gewässer“: Je Gewässer hängt der längste selbst gemessene Fisch am Lineal, darunter Name, Art und Zahl der Fänge. Jedes
-/// Gewässer steht nur einmal da: Als Zeile folgen nur die ohne gemessenen Fisch. Ohne Karte und ohne Standort. Antippen zeigt die Fänge dort.
+/// Reiter „Gewässer“: Jedes Gewässer ist eine Zeile mit großem Namen, daneben Zahl der Fänge und Tag des letzten. Darunter trägt das
+/// neueste eigene Foto die Zeile; ohne Foto liegt dort klein der längste selbst gemessene Fisch am Lineal, alle im selben Maßstab. Ab vier
+/// Gewässern stehen Foto oder Fisch klein neben dem Namen. Ohne Karte und ohne Standort. Antippen zeigt die Fänge dort.
 struct WatersView: View {
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
     @State private var opened: WaterStat?
     let onScan: () -> Void
 
-    private var stats: [WaterStat] { CatchInsights.waterStats(catches) }
+    /// Punkte je Zentimeter, für alle Zeilen gleich: Der längste Fisch wird höchstens 170 Punkte lang.
+    private static func scale(_ rows: [WaterLine]) -> CGFloat {
+        min(170 / CGFloat(max(rows.compactMap { $0.longest?.lengthCm }.max() ?? 1, 1)), 2)
+    }
 
     var body: some View {
+        let rows = CatchInsights.waterStats(catches).map {
+            WaterLine(stat: $0, longest: WaterStat.longest(catches, at: $0.id), pictured: WaterStat.newestPhoto(catches, at: $0.id))
+        }
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     FangTabTitle(text: T("tab.waters"), onScan: onScan)
                         .padding(.horizontal, FangStyle.gutter)
                         .padding(.bottom, 14)
-                    if stats.isEmpty {
+                    if rows.isEmpty {
                         EmptyTape(title: T("waters.empty.title"), message: T("waters.empty.body"), actionTitle: T("scan.button"), action: onScan)
                     } else {
-                        let longest = Dictionary(uniqueKeysWithValues: stats.map { ($0.id, WaterStat.longest(catches, at: $0.id)) })
-                        let fish = stats.compactMap { stat in (longest[stat.id] ?? nil).map { shelfItem(stat, $0) } }
-                        let rest = stats.filter { (longest[$0.id] ?? nil) == nil }
-                        if !fish.isEmpty {
-                            HangingShelves(items: fish) { id in opened = stats.first { $0.id == id } }.padding(.bottom, 14)
-                        }
                         VStack(alignment: .leading, spacing: 0) {
-                            ForEach(rest) { stat in
-                                Button { opened = stat } label: { WaterRow(stat: stat) }
+                            ForEach(rows) { row in
+                                Button { opened = row.stat } label: { WaterRow(row: row, scale: Self.scale(rows), isCompact: rows.count > 3) }
                                     .buttonStyle(.plain)
                             }
                             Text(T("waters.footer"))
@@ -52,25 +53,150 @@ struct WatersView: View {
             .navigationDestination(item: $opened) { stat in WaterCatchesView(stat: stat) }
         }
     }
+}
 
-    /// Unter dem Fisch steht das Gewässer, darunter die Art und die Zahl der Fänge.
-    private func shelfItem(_ stat: WaterStat, _ item: Catch) -> ShelfItem {
-        let count = T("records.bait.count", stat.count)
-        return ShelfItem(id: stat.id, picture: .of(item), info: item.shownLength, name: stat.name,
-                         detail: item.displaySpecies + "\n" + count,
-                         spoken: CatchTable.list(stat.name, T("waters.longest", item.displaySpecies), item.lengthLabel.text, count))
+/// Was eine Zeile zeigt.
+private struct WaterLine: Identifiable {
+    let stat: WaterStat
+    let longest: Catch?
+    let pictured: Catch?
+    var id: String { stat.id }
+}
+
+/// Ein Gewässer als Zeile. Bei großer Schrift nur Worte, damit jeder Name im ersten Bild steht.
+private struct WaterRow: View {
+    let row: WaterLine
+    let scale: CGFloat
+    let isCompact: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var count: String { T("records.bait.count", row.stat.count) }
+    private var last: String { T("waters.last", CatchTable.shortDay(row.stat.lastDate)) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if typeSize.isAccessibilitySize {
+                name(24)
+                quiet(CatchTable.list(count, last))
+            } else if isCompact {
+                compact
+            } else {
+                head
+                if let item = row.pictured {
+                    photo(item)
+                } else if let item = row.longest {
+                    WaterFish(item: item, scale: scale)
+                }
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: 1) }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var head: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            name(24).frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(count).font(FangStyle.font(17)).foregroundStyle(FangStyle.ink)
+                quiet(last)
+            }
+            .lineLimit(1)
+            .fixedSize()
+        }
+    }
+
+    private var compact: some View {
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 0) {
+                name(22)
+                quiet(CatchTable.list(count, last))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let item = row.pictured, let photo = CatchPhoto(item.photo, width: 88, height: 62) {
+                photo
+            } else if let item = row.longest {
+                FishView(picture: .of(item), width: min(88, 56 / FishPicture.of(item).ratio)).frame(width: 88, height: 62)
+            }
+        }
+    }
+
+    /// Das eigene Foto über die ganze Zeile. Darunter, was es zeigt, und der längste Fisch von hier, wenn das ein anderer ist.
+    @ViewBuilder private func photo(_ item: Catch) -> some View {
+        if let image = FangPhoto.image(item.photo) {
+            Color.clear
+                .frame(height: 150)
+                .frame(maxWidth: .infinity)
+                .overlay { Image(uiImage: image).resizable().scaledToFill() }
+                .clipShape(RoundedRectangle(cornerRadius: FangStyle.corner, style: .continuous))
+                .accessibilityHidden(true)
+        }
+        let shown = Text(Self.words(item)).font(FangStyle.font(15)).foregroundStyle(FangStyle.ink)
+        if let longest = row.longest, longest.persistentModelID != item.persistentModelID {
+            let other = Text(T("waters.longest", Self.words(longest))).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    shown.lineLimit(1)
+                    Spacer(minLength: 0)
+                    other.lineLimit(1)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    shown
+                    other
+                }
+            }
+        } else {
+            shown
+        }
+    }
+
+    /// „Flussbarsch, 36 cm“, ohne Länge nur die Art.
+    private static func words(_ item: Catch) -> String {
+        CatchTable.list(item.displaySpecies, item.lengthCm > 0 ? item.lengthLabel.text.glued : "")
+    }
+
+    private func name(_ size: CGFloat) -> some View {
+        Text(row.stat.name)
+            .font(FangStyle.font(size, .semibold))
+            .foregroundStyle(FangStyle.ink)
+            .wholeWords(row.stat.name)
+    }
+
+    private func quiet(_ text: String) -> some View {
+        Text(text).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub)
     }
 }
 
-/// Ein Gewässer ohne gemessenen Fisch als Zeile: Name, Arten, Köder, Zahl der Fänge.
-private struct WaterRow: View {
-    let stat: WaterStat
+/// Der längste Fisch eines Gewässers liegt klein am Lineal, rechts daneben seine Länge und Art.
+private struct WaterFish: View {
+    let item: Catch
+    let scale: CGFloat
+    /// So weit läuft die Latte über ihre letzte Zahl hinaus.
+    private static let rest: CGFloat = 12
 
     var body: some View {
-        FangRow(title: stat.name, detail: WaterStat.detail(stat)) {
-            FangValue(text: T("records.bait.count", stat.count))
+        let top = HangMath.shelfTop(item.lengthCm)
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                FishView(picture: .of(item), width: CGFloat(item.lengthCm) * scale).padding(.leading, FangStyle.gutter)
+                LyingScale(top: top, scale: scale, step: 20)
+            }
+            .frame(width: FangStyle.gutter + CGFloat(top) * scale + Self.rest)
+            // Das Lineal beginnt wie überall am Bildschirmrand, sein Nullpunkt liegt unter dem Namen.
+            .padding(.leading, -FangStyle.gutter)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                BigNumber(number: item.lengthLabel.number, unit: T("table.cm"), size: 34)
+                Text(T("waters.longest", item.displaySpecies))
+                    .font(FangStyle.font(15))
+                    .foregroundStyle(FangStyle.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -212,6 +338,11 @@ struct WaterStat: Identifiable, Hashable {
     static func longest(_ catches: [Catch], at id: String) -> Catch? {
         catches.filter { CatchInsights.speciesKey($0.water) == id && $0.countsAsRecord && $0.lengthCm > 0 }
             .max { $0.lengthCm < $1.lengthCm }
+    }
+
+    /// Neuester Fang mit eigenem Foto an einem Gewässer, sonst `nil` (reine Logik, getestet).
+    static func newestPhoto(_ catches: [Catch], at id: String) -> Catch? {
+        catches.filter { CatchInsights.speciesKey($0.water) == id && !($0.photo ?? Data()).isEmpty }.max { $0.date < $1.date }
     }
 }
 

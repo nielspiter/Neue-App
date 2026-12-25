@@ -328,13 +328,13 @@ enum PageFit {
 }
 
 extension View {
-    /// Sehr große Schrift: Eine durchlaufende Zeile läuft über der festen Leiste weich aus, statt hart abzubrechen. Eine Zeile hoch.
-    func fadesAbove(_ isOn: Bool = true) -> some View {
+    /// Sehr große Schrift: Eine durchlaufende Zeile läuft über der festen Leiste weich aus, statt hart abzubrechen. Üblich eine Zeile hoch.
+    func fadesAbove(_ isOn: Bool = true, height: CGFloat = 60) -> some View {
         overlay(alignment: .top) {
             if isOn {
                 LinearGradient(colors: [FangStyle.paper.opacity(0), FangStyle.paper], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 60)
-                    .offset(y: -60)
+                    .frame(height: height)
+                    .offset(y: -height)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }

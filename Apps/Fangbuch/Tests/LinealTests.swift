@@ -580,6 +580,27 @@ final class LinealTests: XCTestCase {
         XCTAssertNil(WaterStat.longest([], at: "ammersee"))
     }
 
+    /// Das neueste eigene Foto trägt die Zeile eines Gewässers; Fänge ohne Foto oder von woanders zählen nicht.
+    func testWaterShowsItsNewestPhoto() {
+        let old = entry(.pike, 78, water: "Ammersee", date: date(hour: 6, day: 1))
+        let new = entry(.perch, 0, water: "ammersee ", date: date(hour: 7, day: 2))
+        let bare = entry(.zander, 58, water: "Ammersee", date: date(hour: 8, day: 3))
+        XCTAssertNil(WaterStat.newestPhoto([old, new, bare], at: "ammersee"))
+        for item in [old, new] { item.photo = Data([1]) }
+        XCTAssertEqual(WaterStat.newestPhoto([old, new, bare], at: "ammersee")?.fishSpecies, .perch)
+        XCTAssertNil(WaterStat.newestPhoto([old, new, bare], at: "loisach"))
+    }
+
+    /// Zahl und Bild auf „Ich“ passen zusammen: Fehlt an der Latte ein Fang, steht da, warum.
+    func testShoalTextExplainsMissingFish() {
+        XCTAssertNil(ProfileScreen.shoalText([]))
+        XCTAssertNil(ProfileScreen.shoalText([entry(.perch, 31)]))
+        XCTAssertEqual(ProfileScreen.shoalText([entry(.perch, 31), entry(.pike, 78), entry(.roach, 0)]),
+                       CatchTable.list(T("me.shoal.hung", 2), T("me.shoal.without", 1)))
+        let many = (0..<14).map { _ in entry(.perch, 31) }
+        XCTAssertEqual(ProfileScreen.shoalText(many), T("me.shoal.latest", 12))
+    }
+
     // MARK: Seiten
 
     /// Passt der Inhalt nicht über die Knöpfe, rollen sie mit; vor der ersten Messung bleiben sie unten.

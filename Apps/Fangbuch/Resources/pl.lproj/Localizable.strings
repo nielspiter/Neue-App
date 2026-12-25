@@ -488,6 +488,9 @@
 "me.place" = "Region i język";
 "me.plus" = "Finmetra Plus";
 "me.since" = "od: %@";
+"me.shoal.hung" = "%d przy linijce";
+"me.shoal.without" = "%d bez długości";
+"me.shoal.latest" = "Przy linijce: %d ostatnich";
 "measure.apply.empty" = "Wpisz długość";
 "measure.asEstimate" = "Zapisz jako szacunek";
 "measure.counts" = "Rekordem jest tylko zmierzona ryba.";
@@ -538,6 +541,7 @@
 "verdict.size.d" = "Co najmniej %@, %@";
 "manual.more" = "Data i zdjęcie";
 "waters.longest" = "Najdłuższa: %@";
+"waters.last" = "ostatnio %@";
 "species.search" = "Szukaj gatunku";
 "scan.short" = "Zrób zdjęcie";
 "length.estimated.word" = "szacunek";
@@ -558,8 +562,8 @@
 "verdict.season.day.none" = "%@, w dniu połowu bez okresu ochronnego";
 "verdict.season.today" = "Dziś okres ochronny, do %@";
 "verdict.season.day" = "Okres ochronny w dniu połowu, do %@";
-"verdict.season.line.today" = "Dziś bez okresu ochronnego (%@)";
-"verdict.season.line.day" = "W dniu połowu bez okresu ochronnego (%@)";
+"verdict.season.line.today" = "Dziś bez okresu ochronnego. Okres ochronny trwa %@.";
+"verdict.season.line.day" = "W dniu połowu bez okresu ochronnego. Okres ochronny trwa %@.";
 "verdict.noRules" = "Bez wymiaru i okresu ochronnego";
 "verdict.noSize.short" = "Bez wymiaru ochronnego";
 "verdict.above.guess" = "Według szacunku powyżej wymiaru ochronnego";

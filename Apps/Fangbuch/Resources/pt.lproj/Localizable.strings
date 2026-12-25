@@ -488,6 +488,9 @@
 "me.place" = "Região e idioma";
 "me.plus" = "Finmetra Plus";
 "me.since" = "desde %@";
+"me.shoal.hung" = "%d na régua";
+"me.shoal.without" = "%d sem comprimento";
+"me.shoal.latest" = "Na régua: as últimas %d";
 "measure.apply.empty" = "Introduz o comprimento";
 "measure.asEstimate" = "Guardar como estimativa";
 "measure.counts" = "Só o que é medido conta como recorde.";
@@ -538,6 +541,7 @@
 "verdict.size.d" = "Pelo menos %@, %@";
 "manual.more" = "Data e foto";
 "waters.longest" = "O maior: %@";
+"waters.last" = "última: %@";
 "species.search" = "Procurar espécie";
 "scan.short" = "Fotografar";
 "length.estimated.word" = "estimado";
@@ -558,8 +562,8 @@
 "verdict.season.day.none" = "%@, sem defeso no dia da captura";
 "verdict.season.today" = "Hoje em defeso, até %@";
 "verdict.season.day" = "Em defeso no dia da captura, até %@";
-"verdict.season.line.today" = "Hoje sem defeso (%@)";
-"verdict.season.line.day" = "Sem defeso no dia da captura (%@)";
+"verdict.season.line.today" = "Hoje não há defeso. O defeso vai de %@.";
+"verdict.season.line.day" = "Sem defeso no dia da captura. O defeso vai de %@.";
 "verdict.noRules" = "Sem tamanho mínimo nem defeso";
 "verdict.noSize.short" = "Sem tamanho mínimo";
 "verdict.above.guess" = "Segundo a estimativa, acima do tamanho mínimo";

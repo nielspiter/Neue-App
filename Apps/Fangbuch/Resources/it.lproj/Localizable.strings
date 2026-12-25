@@ -488,6 +488,9 @@
 "me.place" = "Regione e lingua";
 "me.plus" = "Finmetra Plus";
 "me.since" = "da %@";
+"me.shoal.hung" = "%d sul righello";
+"me.shoal.without" = "%d senza lunghezza";
+"me.shoal.latest" = "Sul righello: le ultime %d";
 "measure.apply.empty" = "Inserisci la lunghezza";
 "measure.asEstimate" = "Salva come stima";
 "measure.counts" = "Solo ciò che è misurato vale come record.";
@@ -538,6 +541,7 @@
 "verdict.size.d" = "Almeno %@, %@";
 "manual.more" = "Data e foto";
 "waters.longest" = "Il più lungo: %@";
+"waters.last" = "ultima: %@";
 "species.search" = "Cerca specie";
 "scan.short" = "Fotografa";
 "length.estimated.word" = "stimato";
@@ -558,8 +562,8 @@
 "verdict.season.day.none" = "%@, nessun divieto il giorno della cattura";
 "verdict.season.today" = "Oggi divieto di pesca, fino al %@";
 "verdict.season.day" = "Divieto il giorno della cattura, fino al %@";
-"verdict.season.line.today" = "Oggi nessun divieto (%@)";
-"verdict.season.line.day" = "Nessun divieto il giorno della cattura (%@)";
+"verdict.season.line.today" = "Oggi nessun divieto. Il divieto vale %@.";
+"verdict.season.line.day" = "Nessun divieto il giorno della cattura. Il divieto vale %@.";
 "verdict.noRules" = "Nessuna misura minima, nessun divieto";
 "verdict.noSize.short" = "Nessuna misura minima";
 "verdict.above.guess" = "Secondo la stima, sopra la misura minima";

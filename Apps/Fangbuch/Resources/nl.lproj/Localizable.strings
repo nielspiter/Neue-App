@@ -488,6 +488,9 @@
 "me.place" = "Regio en taal";
 "me.plus" = "Finmetra Plus";
 "me.since" = "sinds %@";
+"me.shoal.hung" = "%d aan de liniaal";
+"me.shoal.without" = "%d zonder lengte";
+"me.shoal.latest" = "Aan de liniaal: de laatste %d";
 "measure.apply.empty" = "Vul de lengte in";
 "measure.asEstimate" = "Als schatting opslaan";
 "measure.counts" = "Alleen gemeten vangsten tellen als record.";
@@ -538,6 +541,7 @@
 "verdict.size.d" = "Minstens %@, %@";
 "manual.more" = "Datum en foto";
 "waters.longest" = "Langste: %@";
+"waters.last" = "laatst %@";
 "species.search" = "Soort zoeken";
 "scan.short" = "Fotograferen";
 "length.estimated.word" = "geschat";
@@ -558,8 +562,8 @@
 "verdict.season.day.none" = "%@, op de vangstdag geen gesloten tijd";
 "verdict.season.today" = "Vandaag gesloten tijd, tot en met %@";
 "verdict.season.day" = "Gesloten tijd op de vangstdag, tot en met %@";
-"verdict.season.line.today" = "Vandaag geen gesloten tijd (%@)";
-"verdict.season.line.day" = "Op de vangstdag geen gesloten tijd (%@)";
+"verdict.season.line.today" = "Vandaag geen gesloten tijd. Die geldt van %@.";
+"verdict.season.line.day" = "Op de vangstdag geen gesloten tijd. Die geldt van %@.";
 "verdict.noRules" = "Geen minimummaat, geen gesloten tijd";
 "verdict.noSize.short" = "Geen minimummaat";
 "verdict.above.guess" = "Naar schatting boven de minimummaat";

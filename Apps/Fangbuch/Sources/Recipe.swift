@@ -84,8 +84,10 @@ enum AppRecipe {
     static func demoResult() -> Data? {
         guard let url = Bundle.main.url(forResource: "DemoCatch", withExtension: "json"), let data = try? Data(contentsOf: url),
               var demo = try? JSONDecoder().decode(CatchAnalysis.self, from: data) else { return nil }
-        // Mit dem Barschfoto (`-qaPhoto demo-barsch.jpg`) passt das Beispiel zum Bild, sonst ist es die Forelle.
-        let perch = UserDefaults.standard.string(forKey: "qaPhoto") == "demo-barsch.jpg"
+        // Mit dem Barsch- oder Hechtfoto (`-qaPhoto demo-barsch.jpg`) passt das Beispiel zum Bild, sonst ist es die Forelle.
+        let photo = UserDefaults.standard.string(forKey: "qaPhoto")
+        if photo == "demo-hecht.jpg" { return demoPike(demo) ?? data }
+        let perch = photo == "demo-barsch.jpg"
         let species: FishSpecies = perch ? .perch : .brown_trout
         demo.species = SpeciesInfo(speciesID: species.rawValue, commonName: species.title,
                                    latinName: perch ? "Perca fluviatilis" : "Salmo trutta fario", confidence: "high")
@@ -98,6 +100,21 @@ enum AppRecipe {
         demo.funFact = ""
         demo.tip = T("demo.tip")
         return (try? JSONEncoder().encode(demo)) ?? data
+    }
+
+    /// Kleiner Hecht für das Bild „untermaßig“.
+    private static func demoPike(_ base: CatchAnalysis) -> Data? {
+        var demo = base
+        demo.species = SpeciesInfo(speciesID: FishSpecies.pike.rawValue, commonName: FishSpecies.pike.title, latinName: "Esox lucius", confidence: "high")
+        demo.lengthCm = 44
+        demo.lengthLowCm = 42
+        demo.lengthHighCm = 46
+        demo.features = []
+        demo.sizeBasis = T("demo.basis")
+        demo.handling = T("demo.handling")
+        demo.funFact = ""
+        demo.tip = ""
+        return try? JSONEncoder().encode(demo)
     }
 
     /// Der Kern verlangt einen Inhalt; gezeigt wird überall die eigene Bezahlseite (`FangPaywall`).

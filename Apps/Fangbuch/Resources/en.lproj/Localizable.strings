@@ -488,6 +488,9 @@
 "me.place" = "Region and language";
 "me.plus" = "Finmetra Plus";
 "me.since" = "since %@";
+"me.shoal.hung" = "%d on the ruler";
+"me.shoal.without" = "%d without a length";
+"me.shoal.latest" = "On the ruler: the last %d";
 "measure.apply.empty" = "Enter the length";
 "measure.asEstimate" = "Save as an estimate";
 "measure.counts" = "Only measured catches count as records.";
@@ -538,6 +541,7 @@
 "verdict.size.d" = "At least %@, %@";
 "manual.more" = "Date and photo";
 "waters.longest" = "Longest: %@";
+"waters.last" = "last on %@";
 "species.search" = "Search species";
 "scan.short" = "Take photo";
 "length.estimated.word" = "estimated";
@@ -558,8 +562,8 @@
 "verdict.season.day.none" = "%@, no closed season on the day of the catch";
 "verdict.season.today" = "Closed season today, until %@";
 "verdict.season.day" = "Closed season on the day of the catch, until %@";
-"verdict.season.line.today" = "No closed season today (%@)";
-"verdict.season.line.day" = "No closed season on the day of the catch (%@)";
+"verdict.season.line.today" = "No closed season today. It runs from %@.";
+"verdict.season.line.day" = "No closed season on the day of the catch. It runs from %@.";
 "verdict.noRules" = "No minimum size, no closed season";
 "verdict.noSize.short" = "No minimum size";
 "verdict.above.guess" = "Estimated above the minimum size";
