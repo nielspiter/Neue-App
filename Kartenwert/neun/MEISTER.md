@@ -33,3 +33,8 @@ Farbe: Blau #4F5BFF nur für Gemessenes (Lage des Marktpreises, Verlauf) und Rü
 - 11 (neu): Kartenseite, Karte 214 breit, Noten in einem Satz, Randmaße nur in der Nahansicht.
 - 01: früherer Text. 02: „Je größer das Bild, desto mehr wert.“ Helle Ecke auch im Kartenbild (`serien/ecke_auf_karte.py`).
 - 06: Nur auf diesem Bild liegen zwei Solara-Karten mehr (Crystallum, Mons Albus), sonst wäre die Seite fast leer.
+
+## Dritte Runde (25.12.2026, geht allem oben vor)
+- Karten: alle gezeichnet. Serien Solara (Vulcanus 110, Pharos Ignis 112, Lepus Magus 114) und Liga. Quelle `serien3/serien.js`, Fotos `serien3/fotos.py`. Crystallum und Mons Albus entfallen: jede Seite zeigt dieselben 8 Stück, 229 €.
+- 04: eine Preiszeile, Zustand als eine Zeile mit einem Ziel, „Ändern“ nur noch über den Stift. 11: Noten als Reihe, „Ändern“ ohne Pfeil daneben.
+- 07: Karten in Wertgröße, blauer Rand = seit Juli dazugekommen (flächengenau), Linie klein. 08: „Deck den Rest auf“, Zeile zu Vulcanus, Preise ohne Kästen. 12: Bezahlseite in größter Schrift.
