@@ -158,6 +158,7 @@
 "pass.progress" = "encore %1$d sur %2$d";
 "series.keepAll" = "Tout garder";
 "balance.helpLine" = "Jusqu’à %@ seront libérés dès que « Supprimés récemment » sera vide.";
+"balance.free" = "peuvent être libérés dès que « Supprimés récemment » sera vide.";
 "balance.helpLink" = "Récupérer ou vider";
 "balance.share" = "Partager le résultat";
 "delete.changed.title" = "Rien n’a été supprimé";
@@ -242,7 +243,7 @@
 "intro.series" = "7 photos, la plus nette reste";
 "intro.goal.sub" = "FotoSaldo commencera par là.";
 "start.since" = "Supprimés depuis %@";
-"videos.pick" = "à choisir";
+"videos.pick" = "non comptées";
 "gesture.hint" = "Touche pour choisir, maintiens pour voir en grand.";
 "pass.marked.note" = "mis de côté, pas encore supprimés";
 "pay.yearly" = "Par an";

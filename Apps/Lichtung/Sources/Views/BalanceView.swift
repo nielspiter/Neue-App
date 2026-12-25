@@ -20,7 +20,13 @@ struct BalanceView: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("balance.count")
             StrokeBar(sections: result.strokes, height: 56, rows: 4, fall: reduceMotion ? 1 : fall).padding(.top, 18)
-            Text(result.freeLine).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 20)
+            VStack(alignment: .leading, spacing: 2) {
+                BigNumber(bytes: result.bytes, isEstimate: result.isEstimate)
+                Text(T("balance.free")).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.top, 16)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(result.freeLine)
             Button { showsHelp = true } label: { Text(T("balance.helpLink")).frame(maxWidth: .infinity) }
                 .buttonStyle(LButtonStyle(kind: .soft))
                 .padding(.top, 14)

@@ -158,6 +158,7 @@
 "pass.progress" = "zostało %1$d z %2$d";
 "series.keepAll" = "Zachowaj wszystkie";
 "balance.helpLine" = "Do %@ zwolni się, gdy „Ostatnio usunięte” będzie puste.";
+"balance.free" = "może się zwolnić, gdy „Ostatnio usunięte” będzie puste.";
 "balance.helpLink" = "Przywróć lub opróżnij";
 "balance.share" = "Udostępnij wynik";
 "delete.changed.title" = "Nic nie usunięto";
@@ -242,7 +243,7 @@
 "intro.series" = "7 zdjęć, najostrzejsze zostaje";
 "intro.goal.sub" = "Od tego zacznie FotoSaldo.";
 "start.since" = "Usunięte od: %@";
-"videos.pick" = "do wyboru";
+"videos.pick" = "nie wliczone";
 "gesture.hint" = "Stuknij, aby zaznaczyć, przytrzymaj, aby powiększyć.";
 "pass.marked.note" = "zaznaczone, jeszcze nieusunięte";
 "pay.yearly" = "Rocznie";

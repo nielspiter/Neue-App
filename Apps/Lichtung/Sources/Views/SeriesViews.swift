@@ -209,10 +209,9 @@ struct SeriesDetailView: View {
         // Die Wahl steht im Bericht selbst: Sie gilt auch für „Alle löschen“ und bleibt gemerkt.
         let k = s.keepIndex
         return LPage(title: T("series.ask"), head: .sub, trailing: AnyView(position(s, k)), foot: AnyView(foot(s))) {
-            if large { Hint(T("series.hint")).padding(.top, 4).padding(.bottom, 8) }
+            Hint(T("series.hint")).padding(.top, large ? 4 : 0).padding(.bottom, large ? 8 : 0)
             keeper(s, k).padding(.top, 8)
             others(s, k).padding(.top, 14)
-            if !large { Hint(T("series.hint")).padding(.top, 12) }
         }
         .id(s.id)
         .saldoDialog($showsWhy, title: T("series.why"), message: explanation(s, k))

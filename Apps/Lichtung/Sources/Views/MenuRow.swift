@@ -30,7 +30,7 @@ struct MenuRow: View {
                 // Der Name steht immer da, auch bei größter Schrift; dort wächst er nur wenig, langes Drücken zeigt ihn groß.
                 Text(title).font(.custom(on ? LType.strong : LType.regular, size: 12, relativeTo: .caption2))
                     .lineLimit(1).minimumScaleFactor(0.7)
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
             }
             .foregroundStyle(on ? LStyle.fg : LStyle.mute)
             .frame(maxWidth: .infinity, minHeight: 46)

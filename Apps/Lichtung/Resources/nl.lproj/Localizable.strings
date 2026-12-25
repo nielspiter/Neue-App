@@ -158,6 +158,7 @@
 "pass.progress" = "nog %1$d van %2$d";
 "series.keepAll" = "Alles houden";
 "balance.helpLine" = "Tot %@ komt vrij zodra ‘Recent verwijderd’ leeg is.";
+"balance.free" = "kan vrijkomen zodra ‘Recent verwijderd’ leeg is.";
 "balance.helpLink" = "Terughalen of legen";
 "balance.share" = "Resultaat delen";
 "delete.changed.title" = "Niets verwijderd";
@@ -242,7 +243,7 @@
 "intro.series" = "7 foto’s, de scherpste blijft";
 "intro.goal.sub" = "Hiermee begint FotoSaldo.";
 "start.since" = "Verwijderd sinds %@";
-"videos.pick" = "om te kiezen";
+"videos.pick" = "niet meegeteld";
 "gesture.hint" = "Tik om te kiezen, houd vast voor groot.";
 "pass.marked.note" = "gemarkeerd, nog niet verwijderd";
 "pay.yearly" = "Per jaar";

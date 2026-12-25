@@ -154,7 +154,8 @@ struct StartView: View {
         BigNumber(bytes: main.bytes, isEstimate: main.isEstimate)
             .padding(.top, 6)
             .accessibilityLabel(T("start.saldo.a11y", Fmt.size(main)))
-        infoButton(onlyVideos ? T("start.onlyVideos") : T("start.canGo"))
+        // Die Zahl der Bilder erklärt das Strichband darunter: je Bild ein Strich.
+        infoButton(onlyVideos ? T("start.onlyVideos") : T("start.canGo") + ", " + count(report))
         if onlyVideos {
             SpaceField(areas: [FieldArea(id: AreaKind.videos.rawValue, bytes: main.bytes, items: FieldArea.pictures(.videos, report))],
                        height: LStyle.fieldHeight, onTap: { _ in open(.videos) })
@@ -164,6 +165,16 @@ struct StartView: View {
         }
         ForEach(Self.rows(report).filter { report.bytes($0) == 0 }, id: \.self) { unread($0, report) }
         if report.count(.videos) > 0, !onlyVideos { videos(report) }
+    }
+
+    /// „386 Bilder“; beginnt die Sprache mit dem Wort („zdjęcia: 386“), steht es mitten im Satz klein.
+    private func count(_ report: LibraryReport) -> String {
+        let text = TCount("series.count", photoCount(report))
+        return text.prefix(1).lowercased() + text.dropFirst()
+    }
+
+    private func photoCount(_ report: LibraryReport) -> Int {
+        FieldArea.all(report).compactMap { AreaKind(rawValue: $0.id) }.reduce(0) { $0 + report.photos($1).count }
     }
 
     private func infoButton(_ title: String) -> some View {
@@ -239,6 +250,7 @@ struct StartView: View {
                     if !typeSize.isAccessibilitySize { videoSum(report) }
                     Chevron()
                 }
+                .padding(.vertical, 6)
                 .frame(minHeight: 58)
                 .contentShape(Rectangle())
             }
@@ -253,19 +265,15 @@ struct StartView: View {
         Text(Fmt.size(report.sum(.videos))).lFont(.strong).foregroundStyle(LStyle.fg).lineLimit(1).minimumScaleFactor(0.7)
     }
 
-    /// Nichts gefunden: Das ganze Feld ist frei, und das ist ein gutes Ergebnis.
+    /// Nichts gefunden: Das ganze Band ist schwarz, jedes Bild bleibt, und das ist ein gutes Ergebnis.
     private func empty(_ report: LibraryReport) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                BigNumber(bytes: 0)
-                Spacer(minLength: 24)
-                Text(T("start.empty.title")).lFont(.section).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
-                Text(T("start.empty.body")).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
-            }
-            .padding(22)
-            .frame(maxWidth: .infinity, minHeight: 280, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: LStyle.fieldRadius, style: .continuous).fill(LStyle.tint))
-            .padding(.top, 12).padding(.bottom, 12)
+            BigNumber(bytes: 0).padding(.top, 6)
+            Text(T("start.empty.title")).lFont(.section).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+            Text(T("start.empty.body")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+            // Dasselbe Band wie sonst, nur ohne Blau: Alle angesehenen Bilder bleiben.
+            StrokeBar(sections: [[PassMark](repeating: .stays, count: min(report.scannedCount, 5000))], height: 104, rows: 8)
+                .padding(.top, 24).padding(.bottom, 24)
             if let first = store.ledger.firstMonth.flatMap({ Ledger.date(ofMonth: $0) }) {
                 LineRow(title: T("start.since", Fmt.month(first)),
                         value: Fmt.size(ByteSum(bytes: store.ledger.totalFreed, isEstimate: store.ledger.totalIsEstimate)), mutedTitle: true, minHeight: 36)

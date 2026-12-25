@@ -158,6 +158,7 @@
 "pass.progress" = "%1$d of %2$d left";
 "series.keepAll" = "Keep all";
 "balance.helpLine" = "Up to %@ will be freed once “Recently Deleted” is empty.";
+"balance.free" = "can be freed once “Recently Deleted” is empty.";
 "balance.helpLink" = "Restore or empty";
 "balance.share" = "Share result";
 "delete.changed.title" = "Nothing deleted";
@@ -242,7 +243,7 @@
 "intro.series" = "7 photos, the sharpest stays";
 "intro.goal.sub" = "FotoSaldo starts with this.";
 "start.since" = "Deleted since %@";
-"videos.pick" = "for you to choose";
+"videos.pick" = "not counted";
 "gesture.hint" = "Tap to select, hold to view large.";
 "pass.marked.note" = "marked, not deleted yet";
 "pay.yearly" = "Yearly";

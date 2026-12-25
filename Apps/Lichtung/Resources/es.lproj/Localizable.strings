@@ -158,6 +158,7 @@
 "pass.progress" = "quedan %1$d de %2$d";
 "series.keepAll" = "Conservar todas";
 "balance.helpLine" = "Se liberarán hasta %@ cuando «Eliminado» esté vacío.";
+"balance.free" = "se pueden liberar cuando «Eliminado» esté vacío.";
 "balance.helpLink" = "Recuperar o vaciar";
 "balance.share" = "Compartir resultado";
 "delete.changed.title" = "No se ha borrado nada";
@@ -242,7 +243,7 @@
 "intro.series" = "7 fotos, se queda la más nítida";
 "intro.goal.sub" = "FotoSaldo empezará por aquí.";
 "start.since" = "Eliminados desde %@";
-"videos.pick" = "para elegir";
+"videos.pick" = "no incluidos";
 "gesture.hint" = "Toca para elegir, mantén pulsado para ver en grande.";
 "pass.marked.note" = "marcados, aún sin borrar";
 "pay.yearly" = "Al año";

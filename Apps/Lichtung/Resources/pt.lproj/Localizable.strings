@@ -158,6 +158,7 @@
 "pass.progress" = "faltam %1$d de %2$d";
 "series.keepAll" = "Manter todas";
 "balance.helpLine" = "Serão libertados até %@ quando «Apagados recentemente» estiver vazio.";
+"balance.free" = "podem ser libertados quando «Apagados recentemente» estiver vazio.";
 "balance.helpLink" = "Recuperar ou esvaziar";
 "balance.share" = "Partilhar resultado";
 "delete.changed.title" = "Nada foi apagado";
@@ -242,7 +243,7 @@
 "intro.series" = "7 fotos, fica a mais nítida";
 "intro.goal.sub" = "O FotoSaldo começa por aqui.";
 "start.since" = "Apagados desde %@";
-"videos.pick" = "para escolher";
+"videos.pick" = "não contados";
 "gesture.hint" = "Toca para escolher, mantém premido para ver em grande.";
 "pass.marked.note" = "marcados, ainda não apagados";
 "pay.yearly" = "Por ano";
