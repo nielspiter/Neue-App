@@ -28,7 +28,7 @@ struct ReceiptPage: View {
 
     private var explanation: String {
         switch hint {
-        case .post4: return T("receipt.body.post4", letterDate?.dayMonthShort ?? "")
+        case .post4: return T("receipt.body.post4", letterDate?.dayMonthShort ?? "").replacingOccurrences(of: "..", with: ".")
         case .formal: return T("receipt.body.formal")
         case .plain: return T("receipt.body")
         }

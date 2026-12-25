@@ -281,7 +281,8 @@ struct LetterRow: View {
                 VStack(alignment: .leading, spacing: 9) { tag }
                     .frame(width: isLarge ? nil : 128, alignment: .leading)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(item.title).font(.post(size: 17, strong: !item.isClosed)).foregroundStyle(Palette.ink)
+                    Text(item.title.softHyphenated).font(.post(size: 17, strong: !item.isClosed)).foregroundStyle(Palette.ink)
+                        .accessibilityLabel(item.title)
                     if item.title != item.sender {
                         Text(item.sender).font(.post(.subheadline)).foregroundStyle(Palette.soft)
                     }
@@ -379,5 +380,25 @@ final class ReadAloud: NSObject, AVSpeechSynthesizerDelegate {
 
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
         isSpeaking = false
+    }
+}
+
+extension String {
+    /// Sehr lange Wörter (Betreffzeilen sind meist deutsch) bekommen weiche Trennstellen; sonst brechen sie mitten in der Silbe um.
+    var softHyphenated: String {
+        let german = Locale(identifier: "de") as CFLocale
+        return components(separatedBy: " ").map { word in
+            guard word.count > 18 else { return word }
+            let text = word as NSString
+            let out = NSMutableString(string: word)
+            var end = text.length - 2
+            while end > 3 {
+                let spot = CFStringGetHyphenationLocationBeforeIndex(text, end, CFRange(location: 0, length: text.length), 0, german, nil)
+                guard spot != kCFNotFound, spot > 2 else { break }
+                out.insert("\u{00AD}", at: spot)
+                end = spot
+            }
+            return out as String
+        }.joined(separator: " ")
     }
 }

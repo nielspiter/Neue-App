@@ -45,8 +45,10 @@ struct HomeView: View {
             .background(Palette.surface)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Stop.self) { StopView(stop: $0, path: $path) }
-            .onAppear {
-                if ScreenshotSupport.opensLetter, path.isEmpty, let tax = open.first(where: { $0.senderKind == "tax_office" }) {
+            .task(id: open.map(\.id)) {
+                // Erst wenn die Beispielbriefe neu angelegt sind: Der vorherige Satz wird dabei gelöscht, die Seite bliebe leer.
+                guard ScreenshotSupport.opensLetter, (try? await Task.sleep(for: .milliseconds(800))) != nil else { return }
+                if path.isEmpty, let tax = open.first(where: { $0.senderKind == "tax_office" }) {
                     path = [.letter(tax)] + ScreenshotSupport.firstStops
                 }
             }
