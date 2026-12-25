@@ -105,7 +105,7 @@ struct MorningEntryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header
-                PageTitle(T("morning.feeling"), size: 29).padding(.top, 2)
+                question.padding(.top, 2)
                 if usesList { feelingList.padding(.top, 12) } else { feelingSuns.padding(.top, 24) }
                 times.padding(.top, usesList ? 24 : 34)
                 latency.padding(.top, 30)
@@ -171,6 +171,17 @@ struct MorningEntryView: View {
         }
     }
 
+    /// Eine Zeile, solange die Schrift dafür nur wenig kleiner werden muss; sonst umbrochen in voller Größe.
+    private var question: some View {
+        let text = T("morning.feeling")
+        return ViewThatFits(in: .horizontal) {
+            PageTitle(text, size: 29).lineLimit(1).fixedSize()
+            PageTitle(text, size: 26).lineLimit(1).fixedSize()
+            PageTitle(text, size: 24).lineLimit(1).fixedSize()
+            PageTitle(text, size: 29)
+        }
+    }
+
     private var saveButton: some View {
         Button(T("morning.save"), action: save)
             .buttonStyle(MainButtonStyle())
@@ -194,20 +205,24 @@ struct MorningEntryView: View {
 
     /// Fünf Sonnen auf einem durchgehenden Horizont; die ganze Spalte ist antippbar.
     private var feelingSuns: some View {
-        HStack(spacing: 0) {
+        // Alle fünf Wörter gleich groß, auch in Sprachen mit langen Wörtern.
+        let column = (UIScreen.main.bounds.width - 2 * Metrics.side) / 5
+        let size = Typo.uniformSize(Feeling.range.map { Feeling.title($0) }, width: column - 14, size: 15)
+        return HStack(alignment: .top, spacing: 0) {
             ForEach(Array(Feeling.range), id: \.self) { value in
                 let on = draft.feeling == value
                 Button { choose(value) } label: {
                     VStack(spacing: 14) {
                         SunMark(value, radius: 28, color: on ? Palette.accent : Palette.quiet, horizon: nil, width: 56)
                         Text(Feeling.title(value))
-                            .font(Typo.scaled(15, weight: on ? .semibold : .regular))
+                            .font(Typo.scaled(size, weight: on ? .semibold : .regular))
                             .foregroundStyle(on ? Palette.onPick : Palette.muted)
-                            .lineLimit(1).minimumScaleFactor(0.6)
-                            .padding(.horizontal, on ? 6 : 1)
+                            .lineLimit(2).multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 5).padding(.vertical, 5)
                             .frame(maxWidth: .infinity, minHeight: 30)
-                            .background(on ? Palette.pick : .clear, in: Capsule())
-                            .padding(.horizontal, 2)
+                            .background(on ? Palette.pick : .clear, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                            .padding(.horizontal, 1)
                     }
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
@@ -288,7 +303,7 @@ struct MorningEntryView: View {
             if editTimes {
                 VStack(spacing: 4) {
                     DatePicker(T("morning.times.bed"), selection: $draft.bed, in: ...draft.wake, displayedComponents: [.date, .hourAndMinute])
-                    DatePicker(T("morning.times.wake"), selection: $draft.wake, in: draft.bed...max(draft.bed, .now), displayedComponents: [.date, .hourAndMinute])
+                    DatePicker(T("morning.times.wake"), selection: $draft.wake, in: draft.bed...max(draft.bed, ShotClock.now()), displayedComponents: [.date, .hourAndMinute])
                 }
                 .font(Typo.text(16))
                 .tint(Palette.ink)
@@ -303,12 +318,12 @@ struct MorningEntryView: View {
         VStack(alignment: .leading, spacing: 12) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    PageTitle(T("pdf.col.latency"), size: 21).fixedSize()
+                    PageTitle(T("morning.asleep"), size: 21).fixedSize()
                     Spacer(minLength: 0)
                     optional.fixedSize()
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    PageTitle(T("pdf.col.latency"), size: 21)
+                    PageTitle(T("morning.asleep"), size: 21)
                     optional
                 }
             }
@@ -319,7 +334,7 @@ struct MorningEntryView: View {
                     }
                 }
             } else {
-                HStack(spacing: 6) {
+                EvenRow(spacing: 6) {
                     ForEach(latencies) { value in
                         let on = draft.latency == value
                         Button { toggle(value) } label: { ChipLabel(text: value.title, on: on, wide: true, size: 15) }
@@ -378,7 +393,7 @@ struct WakeupsSheet: View {
     private var step: Binding<Int> { Binding(get: { count ?? -1 }, set: { count = $0 < 0 ? nil : $0 }) }
 
     var body: some View {
-        ScrollView {
+        FittedSheet {
             VStack(alignment: .leading, spacing: 24) {
                 SheetHeader(title: T("morning.wakeups")) { dismiss() }
                 Stepper(value: step, in: -1...20) {
@@ -389,10 +404,6 @@ struct WakeupsSheet: View {
             .padding(.horizontal, Metrics.side)
             .padding(.vertical, 20)
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .nachtBackground()
-        .presentationDetents([.fraction(0.35), .large])
-        .presentationBackground(Palette.ground)
     }
 }
 

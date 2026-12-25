@@ -30,7 +30,7 @@ struct RootView: View {
         ]) { id in
             switch id {
             case "diary": DiaryView(fresh: fresh, onEdit: { morning = $0 }, onNight: { tab = "night" })
-            case "trend": TrendView()
+            case "trend": TrendView(onNight: { tab = "night" })
             case "me": ProfileScreen()
             default: NightHomeView(onSleep: { evening = NightEntry(withAlarm: $0) }, onOpenNight: { morning = MorningDraft(night: $0) })
             }
@@ -128,7 +128,7 @@ struct RootView: View {
         case "edit":
             morning = latest.map { MorningDraft(night: $0) }
         case "add":
-            morning = .missed(existing: ((try? context.fetch(FetchDescriptor<Night>())) ?? []).compactMap(\.wakeTime))
+            morning = .missed(existing: ((try? context.fetch(FetchDescriptor<Night>())) ?? []).compactMap(\.wakeTime), now: ShotClock.now())
         case "empty":
             for night in (try? context.fetch(FetchDescriptor<Night>())) ?? [] { context.delete(night) }
             try? context.save()
@@ -138,12 +138,13 @@ struct RootView: View {
     }
 }
 
-/// Eigene Menüleiste: vier Wörter ohne Symbole, aktiver Reiter mit Strich. Bleibt bei jeder Schriftgröße eine Zeile;
-/// gedrückt halten zeigt das Wort groß.
+/// Eigene Menüleiste: vier Wörter ohne Symbole, aktiver Reiter mit Strich. Bleibt bei jeder Schriftgröße eine Zeile und
+/// wächst so weit mit, wie alle vier Wörter gleich groß hineinpassen; gedrückt halten zeigt das Wort groß.
 struct NachtShell<Content: View>: View {
     @Binding var selection: String
     let tabs: [(String, String)]
     @ViewBuilder let content: (String) -> Content
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(spacing: 0) {
@@ -151,7 +152,19 @@ struct NachtShell<Content: View>: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .coversStatusBar()
             Hairline()
-            HStack(spacing: 0) { items }
+            Group {
+                if typeSize.isAccessibilitySize {
+                    ViewThatFits(in: .horizontal) {
+                        bigItems(24)
+                        bigItems(22)
+                        bigItems(20)
+                        bigItems(18)
+                        HStack(spacing: 0) { items }
+                    }
+                } else {
+                    HStack(spacing: 0) { items }
+                }
+            }
                 .padding(.horizontal, 12)
                 .padding(.top, 5)
                 .background(Palette.ground.ignoresSafeArea(edges: .bottom))
@@ -159,25 +172,40 @@ struct NachtShell<Content: View>: View {
         .background(Palette.ground.ignoresSafeArea())
     }
 
+    /// Natürliche Breiten mit gleichen Lücken.
+    private func bigItems(_ size: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            ForEach(tabs.indices, id: \.self) { index in
+                if index > 0 { Spacer(minLength: 10) }
+                item(index, size: size).fixedSize()
+            }
+        }
+        .padding(.horizontal, 8)
+    }
+
     @ViewBuilder private var items: some View {
         ForEach(tabs.indices, id: \.self) { index in
-            let id = tabs[index].0
-            let on = id == selection
-            Button { selection = id } label: {
-                VStack(spacing: 4) {
-                    Text(tabs[index].1)
-                        .font(.system(size: 16, weight: on ? .semibold : .regular))
-                        .foregroundStyle(on ? Palette.ink : Palette.muted)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    Capsule().fill(on ? Palette.accent : .clear).frame(width: 24, height: 3)
-                }
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityShowsLargeContentViewer { Text(tabs[index].1) }
-            .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
+            item(index, size: 16).frame(maxWidth: .infinity)
         }
+    }
+
+    private func item(_ index: Int, size: CGFloat) -> some View {
+        let id = tabs[index].0
+        let on = id == selection
+        return Button { selection = id } label: {
+            VStack(spacing: 4) {
+                Text(tabs[index].1)
+                    .font(.system(size: size, weight: on ? .semibold : .regular))
+                    .foregroundStyle(on ? Palette.ink : Palette.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Capsule().fill(on ? Palette.accent : .clear).frame(width: 24, height: 3)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityShowsLargeContentViewer { Text(tabs[index].1) }
+        .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
     }
 }

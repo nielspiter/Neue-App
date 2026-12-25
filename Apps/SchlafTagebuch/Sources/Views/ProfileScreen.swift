@@ -3,12 +3,13 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// „Ich“: oben der Schlafplan als Nachtlinie, dann das Protokoll, darunter vier Zeilen zu Unterseiten.
+/// „Ich“: oben der Schlafplan als Nachtlinie, dann das Protokoll als Ausschnitt, darunter Zeilen zu Unterseiten.
 /// Eigene Seite statt `CoreSettingsView`, weil dessen Datenschutz-Teil eine Foto- und KI-Übertragung beschreibt, die es hier nicht gibt.
 struct ProfileScreen: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Night.bedtime, order: .reverse) private var nights: [Night]
     @AppStorage(AlarmSettings.hourKey) private var hour = 7
     @AppStorage(AlarmSettings.minuteKey) private var minute = 0
@@ -77,7 +78,7 @@ struct ProfileScreen: View {
     private var overview: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                PageTitle(T("tab.me")).frame(minHeight: 44)
+                TabHeader(title: T("tab.me")) {}
                 PageTitle(T("plan.title"), size: 21).padding(.top, 12)
                 PlanOverview(bedtime: bedtime, wake: hour * 60 + minute,
                              reminder: reminderOn ? reminderHour * 60 + reminderMinute : nil,
@@ -85,18 +86,19 @@ struct ProfileScreen: View {
                     .padding(.top, 4)
                 VStack(spacing: 0) {
                     link(.need) { ListRow(T("profile.need"), IntroView.needTitle(need)) }
-                    Button { showFacts = true } label: { ListRow(T("facts.title"), safetyValue) }
-                    protocolRow
+                    Button { showFacts = true } label: { ListRow(T("facts.title"), safetyValue) }.keepsWhole()
                 }
                 .padding(.top, 20)
+                protocolRow.keepsWhole().padding(.top, 8)
                 VStack(spacing: 0) {
-                    link(.plus) { ListRow(T("paywall.headline"), core.purchases.hasAccess ? T("profile.plus.on") : nil) }
+                    link(.plus) { ListRow(T("paywall.headline"), core.purchases.hasAccess ? T("profile.plus.on") : nil, line: false) }.keepsWhole()
                     link(.language) {
                         ListRow(T("profile.section.language"), language.isEmpty ? T("language.system") : AppSprache.nativeName(language))
                     }
-                    link(.data) { ListRow(T("profile.section.privacy")) }
+                    .keepsWhole()
+                    link(.data) { ListRow(T("profile.section.privacy")) }.keepsWhole()
                 }
-                .padding(.top, 28)
+                .padding(.top, 14)
             }
             .buttonStyle(.plain)
             .padding(.horizontal, Metrics.side)
@@ -104,7 +106,6 @@ struct ProfileScreen: View {
             .padding(.bottom, 28)
         }
         .shotScroll()
-        .softBottom()
         .nachtBackground()
     }
 
@@ -125,24 +126,26 @@ struct ProfileScreen: View {
     }
 
     private func protocolLabel(_ detail: String, locked: Bool, arrow: Bool) -> some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(T("profile.pdf.title")).font(Typo.text(17)).foregroundStyle(Palette.ink)
-                HStack(alignment: .firstTextBaseline, spacing: 7) {
-                    if locked { Image(systemName: "lock.fill").font(Typo.scaled(12, weight: .regular, limit: 20)).accessibilityHidden(true) }
-                    Text(detail)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(T("profile.pdf.title")).font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
+                    HStack(alignment: .firstTextBaseline, spacing: 7) {
+                        if locked { Image(systemName: "lock.fill").font(Typo.scaled(12, weight: .regular, limit: 20)).accessibilityHidden(true) }
+                        Text(detail)
+                    }
+                    .font(Typo.text(15)).foregroundStyle(Palette.muted)
                 }
-                .font(Typo.text(15)).foregroundStyle(Palette.muted)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if arrow { RowArrow() }
             }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            if arrow { RowArrow() }
+            // Die eigenen jüngsten Nächte, so wie sie im Protokoll stehen.
+            if !finished.isEmpty, !typeSize.isAccessibilitySize { ProtocolExcerpt(facts: finished.prefix(ProtocolExcerpt.nights).map(\.facts)) }
         }
-        .padding(.vertical, 14)
+        .nachtCard(padding: 14)
         .contentShape(Rectangle())
-        .overlay(alignment: .top) { Hairline() }
-        .overlay(alignment: .bottom) { Hairline() }
     }
 
     // MARK: Unterseiten

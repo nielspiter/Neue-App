@@ -1,6 +1,23 @@
 import Foundation
 import SwiftData
 
+/// Uhrzeit der gezeigten Seiten. Nur auf Bildschirmfotos (`-seedDemo YES`, nie in der App aus dem App Store) steht sie fest auf
+/// 9:41, passend zur Statusleiste. Der Wecker selbst rechnet immer mit der echten Zeit.
+enum ShotClock {
+    static func now(_ real: Date = .now, calendar: Calendar = .current) -> Date {
+        #if DEBUG
+        guard UserDefaults.standard.bool(forKey: "seedDemo") else { return real }
+        return fixed(on: real, calendar: calendar)
+        #else
+        return real
+        #endif
+    }
+
+    static func fixed(on day: Date, calendar: Calendar = .current) -> Date {
+        calendar.date(bySettingHour: 9, minute: 41, second: 0, of: day) ?? day
+    }
+}
+
 /// Beispielnächte für Bildschirmfotos (nur mit `-seedDemo YES`) und für die klar benannte Beispiel-Vorschau von Tintono Plus.
 enum DemoNights {
     struct Sample {

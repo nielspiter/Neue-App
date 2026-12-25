@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite „Nacht“: Weckzeit groß, darunter der leere Kreis „Noch nicht gestellt“ und die Regel, dass der Wecker jeden
-/// Abend mit „Gute Nacht“ gestellt wird. Die Rampe ist nur umrandet, also geplant; gefüllt ist sie erst auf dem Nachtbildschirm.
+/// Startseite „Nacht“: Die Weckzeit steht grau, solange sie nur geplant ist, darunter groß der leere Kreis „Noch nicht gestellt“.
+/// Volle Farbe, Haken und gefüllte Rampe gibt es erst auf dem Nachtbildschirm. Die Regel „jeden Abend“ steht nur im Einstieg.
 struct NightHomeView: View {
     /// `true` = mit Wecker, `false` = nur diese Nacht ohne.
     let onSleep: (Bool) -> Void
@@ -40,14 +40,14 @@ struct NightHomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 alarmBlock
-                state.padding(.top, 8)
+                state.padding(.top, 10)
                 InlineAction { goodNight.padding(.top, 20) }
                 RampEditor(alarmMinutes: hour * 60 + minute, window: $window).padding(.top, 20)
                 VStack(alignment: .leading, spacing: 0) {
                     SafetyLine()
-                    if isBig { changeRow }
-                    eveningRow
-                    lastNightRow
+                    if isBig { changeRow.keepsWhole() }
+                    eveningRow.keepsWhole()
+                    lastNightRow.keepsWhole()
                 }
                 .padding(.top, 18)
                 ReminderOffer().padding(.top, 8)
@@ -58,6 +58,7 @@ struct NightHomeView: View {
             .padding(.bottom, 12)
         }
         .shotScroll()
+        .scrollIndicatorsFlash(onAppear: isBig)
         .scrollBounceBehavior(.basedOnSize)
         .bottomAction {
             VStack(spacing: 6) {
@@ -94,9 +95,10 @@ struct NightHomeView: View {
             VStack(alignment: .leading, spacing: 0) {
                 // Jede Minute neu: Nach dem Klingeln und über Mitternacht steht sofort der richtige Tag da.
                 TimelineView(.everyMinute) { timeline in
-                    let alarm = AlarmPlan.nextAlarm(hour: hour, minute: minute, after: timeline.date)
+                    let now = ShotClock.now(timeline.date)
+                    let alarm = AlarmPlan.nextAlarm(hour: hour, minute: minute, after: now)
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(Self.dayTitle(alarm: alarm, now: timeline.date))
+                        Text(Self.dayTitle(alarm: alarm, now: now))
                             .font(Typo.title(21)).foregroundStyle(Palette.ink)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
@@ -107,7 +109,7 @@ struct NightHomeView: View {
                     }
                 }
                 .frame(minHeight: 44)
-                BigClock(text: clock)
+                BigClock(text: clock, color: Palette.horizon)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
@@ -117,15 +119,10 @@ struct NightHomeView: View {
     }
 
     private var state: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 10) {
-                StateCircle(on: false, size: isBig ? 32 : 24)
-                Text(T("home.unset")).font(Typo.title(20)).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Text(T("home.rule")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+        HStack(spacing: 12) {
+            StateCircle(on: false, size: isBig ? 34 : 28)
+            Text(T("home.unset")).font(Typo.scaled(26, weight: .semibold, limit: 36)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.leading, isBig ? 0 : 34)
         }
         .accessibilityElement(children: .combine)
     }

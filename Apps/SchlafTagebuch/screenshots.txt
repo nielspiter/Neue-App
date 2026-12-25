@@ -1,5 +1,6 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 # 01 bis 18 heißen wie die Bilder des Entwurfs. Leere Zustände zuerst.
+# Mit -seedDemo YES zeigt die App überall 9:41 wie die Statusleiste (ShotClock).
 light
 09-tagebuch-leer -shotStage 2 -seedDemo YES -startTab diary -shotOpen empty
 02-start-leer -shotStage 2 -seedDemo YES -shotOpen empty

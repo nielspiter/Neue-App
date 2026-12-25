@@ -36,8 +36,8 @@ struct PlusOffer: Identifiable, Equatable {
     }
 }
 
-/// Bezahlseite von Tintono Plus: ein Bild (30 Nächte, die letzten sieben dunkel, weil gratis), ein Satz, zwei Abos.
-/// Wo es geht, aus den eigenen Einträgen, sonst als Beispiel benannt.
+/// Bezahlseite von Tintono Plus: oben, was man bekommt (ein Vergleich der Abende, ein Ausschnitt des Protokolls, der Verlauf),
+/// als Beispiel benannt, darunter zwei Abos. Passt alles auf den Bildschirm, steht es fest; sonst rollt alles bis auf den Knopf.
 /// Preis, Laufzeit, erste Abbuchung, Kündigung, Wiederherstellen und Schließen sind immer da.
 struct PlusScreen: View {
     let onClose: () -> Void
@@ -45,7 +45,6 @@ struct PlusScreen: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Query(sort: \Night.bedtime, order: .reverse) private var nights: [Night]
     @State private var selectedID: String?
     @State private var isBuying = false
     @State private var isRestoring = false
@@ -94,41 +93,19 @@ struct PlusScreen: View {
     private var selected: PlusOffer? { offers.first { $0.id == selectedID } ?? offers.first }
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
-    /// Bei großer Schrift bleibt unten nur der Knopf fest, der Rest rollt mit; bei sehr großer auch der Knopf.
-    private var scrollsFinePrint: Bool { typeSize >= .xxLarge }
 
     var body: some View {
-        let preview = PlusPreview.make(nights.map(\.facts), days: MonthOfNights.days)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                PageTitle(T("plus.title")).padding(.top, 4)
-                if isBig {
-                    // Preis und Knopf zuerst, das Bild danach.
-                    plans.padding(.top, 12)
-                    buyButton.padding(.top, 16)
-                    finePrint.padding(.top, 20)
-                    picture(preview).padding(.top, 34)
-                } else {
-                    Text(T("plus.free")).font(Typo.text(17)).foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 6)
-                    picture(preview).padding(.top, 20)
-                    plans.padding(.top, 26)
-                    if scrollsFinePrint { finePrint.padding(.top, 20) }
+        Group {
+            if isBig {
+                scrolling
+            } else {
+                ViewThatFits(in: .vertical) {
+                    still
+                    scrolling
                 }
             }
-            .padding(.horizontal, Metrics.side)
-            .padding(.bottom, 20)
         }
-        .shotScroll()
-        .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .top, spacing: 0) { topBar }
-        .bottomAction {
-            VStack(spacing: 10) {
-                buyButton
-                if !scrollsFinePrint { finePrint }
-            }
-        }
         .coversStatusBar()
         .nachtBackground()
         .task { await purchases.loadProducts() }
@@ -138,6 +115,59 @@ struct PlusScreen: View {
         .alert(item: $message) { info in
             Alert(title: Text(info.title), message: Text(info.text), dismissButton: .cancel(Text(T("common.done"))))
         }
+    }
+
+    // MARK: Aufbau
+
+    /// Alles auf einen Blick, nichts ist angeschnitten.
+    private var still: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            offerHead
+            picture.padding(.top, 18)
+            Spacer(minLength: 16)
+            plans
+            buyButton.padding(.top, 14)
+            finePrint.padding(.top, 10)
+        }
+        .padding(.horizontal, Metrics.side)
+        .padding(.bottom, 4)
+    }
+
+    private var scrolling: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                offerHead
+                if isBig {
+                    // Erst der Nutzen in einem Satz, dann Preis und Knopf, danach das Beispiel.
+                    Text(T("paywall.b.history") + " · " + T("paywall.b.compare") + " · " + T("paywall.b.pdf"))
+                        .font(Typo.text(17))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 12)
+                    plans.padding(.top, 20)
+                    buyButton.padding(.top, 16)
+                    finePrint.padding(.top, 20)
+                    picture.padding(.top, 34)
+                } else {
+                    picture.padding(.top, 18)
+                    plans.padding(.top, 24)
+                    finePrint.padding(.top, 16)
+                }
+            }
+            .padding(.horizontal, Metrics.side)
+            .padding(.bottom, 20)
+        }
+        .shotScroll()
+        .scrollBounceBehavior(.basedOnSize)
+        .bottomAction { buyButton }
+    }
+
+    private var offerHead: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            PageTitle(T("plus.title"), size: 28)
+            Text(T("plus.free")).font(Typo.text(17)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, 4)
     }
 
     // MARK: Teile
@@ -158,29 +188,42 @@ struct PlusScreen: View {
         }
         .padding(.horizontal, Metrics.side)
         .background(Palette.ground)
+        // Klare Kante, an der gerollter Text endet.
+        .overlay(alignment: .bottom) { if isBig { Hairline() } }
     }
 
-    private func picture(_ preview: PlusPreview) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            MonthOfNights(facts: preview.facts)
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline) {
-                    legendPlus.fixedSize()
-                    Spacer(minLength: 12)
-                    legendFree.fixedSize()
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    legendPlus
-                    legendFree
+    private var picture: some View {
+        let example = PlusPreview.paywallExample()
+        return VStack(alignment: .leading, spacing: 14) {
+            if let comparison = example.comparison {
+                if isBig {
+                    statement(comparison)
+                    CompareSuns(item: comparison, isSmall: true)
+                } else {
+                    HStack(alignment: .center, spacing: 12) {
+                        statement(comparison)
+                        Spacer(minLength: 0)
+                        CompareSuns(item: comparison, isSmall: true).fixedSize()
+                    }
                 }
             }
-            if preview.isExample { Text(T("preview.example")).font(Typo.text(15)).foregroundStyle(Palette.muted) }
-            Text(T("plus.also")).font(Typo.text(17)).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("profile.pdf.title")).font(Typo.text(17, bold: true))
+                    .fixedSize(horizontal: false, vertical: true)
+                if !isBig { ProtocolExcerpt(facts: example.facts) }
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("paywall.b.history")).font(Typo.text(17, bold: true))
+                Text(T("preview.example")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private var legendPlus: some View { Text(T("plus.legend.plus")).font(Typo.text(15, bold: true)) }
-    private var legendFree: some View { Text(T("plus.legend.free")).font(Typo.text(15)).foregroundStyle(Palette.muted) }
+    private func statement(_ item: SleepMath.NoteComparison) -> some View {
+        Text(T("plus.example.better", item.note.title)).font(Typo.title(21))
+            .fixedSize(horizontal: false, vertical: true)
+    }
 
     @ViewBuilder private var plans: some View {
         if offers.isEmpty {
@@ -332,7 +375,6 @@ struct PlusScreen: View {
             parts.append(T("plus.fine.first", charge.local(date: .long, time: .omitted)))
         }
         parts.append(selected.isYearly ? T("plus.fine.yearly") : T("plus.fine.monthly"))
-        if isBig { parts.append(T("plus.free")) }
         return parts.joined(separator: " ")
     }
 

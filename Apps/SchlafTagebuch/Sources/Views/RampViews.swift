@@ -76,57 +76,66 @@ struct SoundStroke: View {
     }
 }
 
-/// Der klingende Weckton als aufgehende Sonne aus Strichen: So viele sind gefüllt, wie der Ton schon laut ist.
+/// Es klingelt: Die Sonne steigt mit der Lautstärke über den Horizont. Ganz oben steht sie erst, wenn der Ton voll laut ist.
 struct ToneSun: View {
     /// 0…1, 1 = volle Lautstärke.
     let share: Double
-    static let radius: CGFloat = 121
-    static let strokes = 17
+    var radius: CGFloat = 112
 
-    static func filled(share: Double) -> Int { min(strokes, max(1, Int((share * Double(strokes)).rounded()))) }
+    /// Sichtbarer Anteil der Sonne; beim ersten leisen Ton schon ein schmaler Rand.
+    static func visible(share: Double) -> Double { min(1, max(0.12, share)) }
 
     var body: some View {
-        let on = Self.filled(share: share)
         VStack(spacing: 6) {
-            HStack(alignment: .bottom, spacing: 6) {
-                ForEach(0..<Self.strokes, id: \.self) { index in
-                    let side = CGFloat(index - Self.strokes / 2) * 14
-                    // Halbe Sehne des Kreises plus Höhe der Mitte über dem Horizont: Alle Striche stehen auf der Linie.
-                    let tall = (Self.radius * Self.radius - side * side).squareRoot() + Self.radius / 2
-                    SoundStroke(color: Palette.nightAccent, filled: index < on).frame(width: 8, height: tall)
-                }
-            }
+            SunShape(visible: Self.visible(share: share)).fill(Palette.nightAccent)
+                .frame(width: radius * 2, height: radius * 2)
             Capsule().fill(Palette.nightInk).frame(maxWidth: .infinity).frame(height: 2.5)
         }
-        .environment(\.layoutDirection, .leftToRight)
+        .frame(maxWidth: .infinity)
         .accessibilityHidden(true)
     }
 }
 
-/// Text mittig unter dem Griff, zweiter Text rechts bündig. Ist kein Platz für beide, entfällt der zweite.
+/// Text mittig unter dem Griff, zweiter Text rechts bündig. Ist daneben kein Platz, entfällt der zweite; mit `stacks`
+/// (sehr große Schrift) steht er stattdessen immer in einer eigenen Zeile darunter.
 struct UnderHandle: Layout {
     let window: Int
+    var stacks = false
+
+    private func width(_ proposal: ProposedViewSize) -> CGFloat {
+        guard let width = proposal.width, width.isFinite else { return 353 }
+        return width
+    }
+
+    /// Eine Zeile, wenn sie passt, sonst umbrochen.
+    private func size(_ view: LayoutSubview, width: CGFloat) -> CGSize {
+        let natural = view.sizeThatFits(.unspecified)
+        return natural.width <= width ? natural : view.sizeThatFits(ProposedViewSize(width: width, height: nil))
+    }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        CGSize(width: proposal.width ?? 353, height: subviews.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0)
+        let total = width(proposal)
+        let heights = subviews.map { size($0, width: total).height }
+        return CGSize(width: total, height: stacks ? heights.reduce(0, +) : (heights.max() ?? 0))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         guard let first = subviews.first else { return }
-        let size = first.sizeThatFits(.unspecified)
+        let own = size(first, width: bounds.width)
         let middle = RampGeometry.handleX(window: window, width: bounds.width)
-        let left = max(0, min(middle - size.width / 2, bounds.width - size.width))
-        first.place(at: CGPoint(x: bounds.minX + left, y: bounds.minY), anchor: .topLeading, proposal: .unspecified)
+        let left = max(0, min(middle - own.width / 2, bounds.width - own.width))
+        first.place(at: CGPoint(x: bounds.minX + left, y: bounds.minY), anchor: .topLeading, proposal: ProposedViewSize(own))
         guard subviews.count > 1 else { return }
-        let other = subviews[1].sizeThatFits(.unspecified)
+        let other = size(subviews[1], width: bounds.width)
         let x = bounds.width - other.width
-        let fits = left + size.width + 12 <= x
-        // Außerhalb des Bildschirms statt übereinander.
-        subviews[1].place(at: CGPoint(x: bounds.minX + (fits ? x : 5000), y: bounds.minY), anchor: .topLeading, proposal: .unspecified)
+        // Ohne eigene Zeile und ohne Platz daneben: außerhalb des Bildschirms statt übereinander.
+        let fits = stacks || left + own.width + 12 <= x
+        subviews[1].place(at: CGPoint(x: bounds.minX + (fits ? x : 5000), y: bounds.minY + (stacks ? own.height : 0)),
+                          anchor: .topLeading, proposal: ProposedViewSize(other))
     }
 }
 
-/// „leise ab 6:40“ unter dem Beginn der Rampe, „voll laut“ rechts. Bei sehr großer Schrift eine Zeile links.
+/// „leise ab 6:40“ unter dem Beginn der Rampe, „voll laut“ rechts. Bei sehr großer Schrift in zwei Zeilen.
 struct RampLabels: View {
     let window: Int
     let start: String
@@ -137,17 +146,14 @@ struct RampLabels: View {
     private var first: String { window > 0 ? T("ramp.from", start) : T("ramp.none") }
 
     var body: some View {
-        if typeSize.isAccessibilitySize {
-            Text(first).font(Typo.text(15)).monospacedDigit().foregroundStyle(ink)
-                .fixedSize(horizontal: false, vertical: true)
-        } else {
-            UnderHandle(window: window) {
-                Text(first).foregroundStyle(ink)
-                Text(T("ramp.full")).foregroundStyle(muted)
-            }
-            .font(Typo.scaled(15, weight: .regular, limit: 22)).monospacedDigit()
-            .lineLimit(1)
+        let isBig = typeSize.isAccessibilitySize
+        UnderHandle(window: window, stacks: isBig) {
+            Text(first).foregroundStyle(ink)
+            // „ohne Anlauf, sofort laut“ sagt schon alles.
+            if window > 0 { Text(T("ramp.full")).foregroundStyle(muted) }
         }
+        .font(isBig ? Typo.text(15) : Typo.scaled(15, weight: .regular, limit: 22)).monospacedDigit()
+        .lineLimit(isBig ? 3 : 1)
     }
 }
 

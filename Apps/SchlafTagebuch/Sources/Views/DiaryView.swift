@@ -41,25 +41,14 @@ struct DiaryView: View {
                     .scrollBounceBehavior(.basedOnSize)
                     .bottomAction { emptyActions }
             } else {
-                ScrollView { filled(finished) }.softBottom()
+                ScrollView { filled(finished) }
             }
         }
         .nachtBackground()
     }
 
     private func title(_ add: Bool) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                PageTitle(T("tab.diary")).fixedSize()
-                Spacer(minLength: 0)
-                if add { addButton }
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                PageTitle(T("tab.diary"))
-                if add { addButton }
-            }
-        }
-        .frame(minHeight: 44)
+        TabHeader(title: T("tab.diary")) { if add { addButton } }
     }
 
     private var addButton: some View {
@@ -72,8 +61,8 @@ struct DiaryView: View {
     private var empty: some View {
         VStack(alignment: .leading, spacing: 0) {
             title(false)
-            EmptyNight().padding(.top, 64)
-            PageTitle(T("diary.empty.title"), size: 28).padding(.top, 44)
+            ExampleNights().padding(.top, 28)
+            PageTitle(T("diary.empty.title"), size: 28).padding(.top, 36)
             Text(T("diary.empty.body")).font(Typo.text(17)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
@@ -135,6 +124,7 @@ struct DiaryView: View {
             Group {
                 if isBig { bigRow(night) } else { lineRow(night, axis: axis) }
             }
+            .keepsWhole()
             .contentShape(Rectangle())
             .overlay(alignment: .top) { Hairline() }
         }

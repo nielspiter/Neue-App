@@ -66,9 +66,30 @@ final class WakeTests: XCTestCase {
             XCTAssertLessThanOrEqual(covered.count, 3)
             XCTAssertGreaterThanOrEqual(RampGeometry.handleX(window: window, width: 353), 15)
         }
-        XCTAssertEqual(ToneSun.filled(share: 0), 1)
-        XCTAssertEqual(ToneSun.filled(share: 0.75), 13)
-        XCTAssertEqual(ToneSun.filled(share: 1), ToneSun.strokes)
+        // Die Sonne beim Klingeln steigt mit der Lautstärke und steht erst bei vollem Ton ganz oben.
+        XCTAssertEqual(ToneSun.visible(share: 0), 0.12, "Der erste leise Ton ist schon zu sehen")
+        XCTAssertEqual(ToneSun.visible(share: 0.75), 0.75)
+        XCTAssertEqual(ToneSun.visible(share: 1), 1)
+        XCTAssertLessThan(ToneSun.visible(share: 0.99), 1)
+    }
+
+    func testRowsKeepOneTextSize() {
+        XCTAssertEqual(EvenRow.widths([60, 40], total: 146, spacing: 6), [80, 60])
+        XCTAssertNil(EvenRow.widths([100, 100], total: 150, spacing: 6), "Passt nicht: zwei Spalten statt kleiner Schrift")
+        XCTAssertEqual(Typo.uniformSize(["Gut"], width: 300, size: 15), 15)
+        XCTAssertLessThan(Typo.uniformSize(["Gut", "Benissimobenissimo"], width: 60, size: 15), 15)
+    }
+
+    func testShotClockIsNineFortyOne() {
+        XCTAssertEqual(ShotClock.fixed(on: date(14, 4, 21), calendar: calendar), date(14, 9, 41))
+        let real = date(14, 4, 21)
+        XCTAssertEqual(ShotClock.now(real, calendar: calendar), real, "Ohne Fotoschalter gilt die echte Zeit")
+    }
+
+    func testBackupTextNamesTheSystemAlarmOnlyWhereItExists() {
+        let time = SleepMath.clockLabel(minutesOfDay: 421)
+        XCTAssertTrue(WakePoints.backup(alarm: 420, hasSystemAlarm: true).contains(time), "Eine Minute nach der Weckzeit")
+        XCTAssertFalse(WakePoints.backup(alarm: 420, hasSystemAlarm: false).contains(time))
     }
 
     func testSunRisesWithTheFeeling() {

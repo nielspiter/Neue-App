@@ -9,7 +9,7 @@ Daten bleiben auf dem Gerät. Zweig `claude/schlaf-leitbild` (vom Sammelzweig `c
   bei naher Weckzeit), `SystemAlarm.swift` (iOS 26: System-Wecker 1 Min nach der Weckzeit mit Aufstehen/Schlummern), sechs Mitteilungen.
   `NightState` merkt die laufende Nacht, `NightRecovery` setzt sie nach einem Neustart fort oder schließt sie ab.
 - Ehrlichkeit: `SafetyLevel` (Zeile auf der Startseite) und „So klingelt der Wecker“ (`AlarmFactsSheet`, mit Probe) sagen nur, was erlaubt ist.
-- Aussehen: Weckrampe aus 20 Strichen (`RampViews.swift`) nur für den Weckton; Nächte als Linie mit Sonne (`Drawings.swift`); weißer/schwarzer Grund; eigener Einstieg `IntroView`.
+- Aussehen: Weckrampe aus 20 Strichen (`RampViews.swift`) nur für die Planung des Wecktons; beim Klingeln steigt die Sonne (`ToneSun`); Nächte als Linie mit Sonne (`Drawings.swift`); weißer/schwarzer Grund; eigener Einstieg `IntroView`.
 - Neu: Tabelle (CSV) gratis (`SleepExport.swift`), drei Töne, Verlauf „Alle“ nach Monaten, Eintrag als Entwurf (`MorningDraft`).
 - Tests der Wirkung: `Tests/WakeTests.swift`. Nur am echten iPhone prüfbar: Liste in `APP.md`, Offene Punkte.
 

@@ -40,9 +40,9 @@ struct NightFlowView: View {
 
     private func begin() {
         let isRingingShot = shot == "ringing"
-        var alarm = withAlarm ? AlarmPlan.nextAlarm(hour: hour, minute: minute) : nil
+        var alarm = withAlarm ? AlarmPlan.nextAlarm(hour: hour, minute: minute, after: ShotClock.now()) : nil
         // Nur für das Bildschirmfoto: fünf Minuten vor der Weckzeit, der Ton ist zu drei Vierteln laut.
-        if isRingingShot { alarm = Date.now.addingTimeInterval(300) }
+        if isRingingShot { alarm = ShotClock.now().addingTimeInterval(300) }
         let night = Night(bedtime: .now, alarmTime: alarm, windowMinutes: withAlarm ? window : 0, notes: EveningDraft.take())
         context.insert(night)
         try? context.save()
@@ -112,7 +112,7 @@ struct EveningSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        ScrollView {
+        FittedSheet {
             VStack(alignment: .leading, spacing: 18) {
                 SheetHeader(title: title) { dismiss() }
                 if let detail {
@@ -125,10 +125,6 @@ struct EveningSheet: View {
             .padding(.vertical, 20)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .nachtBackground()
-        .presentationDetents([.fraction(0.55), .large])
-        .presentationBackground(Palette.ground)
     }
 }
 
@@ -150,7 +146,7 @@ struct NoteChips: View {
     }
 }
 
-/// Nachtbildschirm: „Wecker 7:00“ mit Haken und gefüllter Rampe. Klingelt es, stehen dieselben Striche als Sonne auf.
+/// Nachtbildschirm: „Wecker 7:00“ mit Haken und gefüllter Rampe. Klingelt es, steigt die Sonne mit der Lautstärke.
 struct NightScreen: View {
     let snooze: Int
     /// Gerade mit „Gute Nacht“ begonnen: Die Umrisse füllen sich, dann kommt der Haken.
@@ -177,7 +173,7 @@ struct NightScreen: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { timeline in
-            let now = timeline.date
+            let now = ShotClock.now(timeline.date)
             let ringing = isRinging(now)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -327,10 +323,11 @@ struct NightScreen: View {
         let rising = AlarmPlan.isRising(at: now, alarm: alarm, windowMinutes: engine.currentWindow)
         return VStack(alignment: .leading, spacing: 0) {
             BigClock(text: clock(now), color: Palette.nightInk)
-            ToneSun(share: rising ? share : 1)
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.4), value: ToneSun.filled(share: share))
-                .padding(.top, 34)
-            PageTitleNight(text: T("alarm.backup.title")).padding(.top, 26)
+            // Auf kleinen iPhones eine kleinere Sonne, damit der Gruß ohne Rollen über den Knöpfen steht.
+            ToneSun(share: rising ? share : 1, radius: UIScreen.main.bounds.height < 700 ? 84 : 112)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.4), value: share)
+                .padding(.top, 26)
+            PageTitleNight(text: T("alarm.backup.title")).padding(.top, 24)
             if rising {
                 Text(T("night.rising", clock(alarm))).font(Typo.text(17)).monospacedDigit().foregroundStyle(Palette.nightMuted)
                     .fixedSize(horizontal: false, vertical: true)

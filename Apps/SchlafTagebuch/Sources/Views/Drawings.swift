@@ -1,7 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-// Zwei Zeichen, zwei Bedeutungen: Striche = nur der Weckton. Linie mit voller Sonne = nur Nächte.
+// Hauptzeichen ist die Sonne: Morgens steigt sie mit dem Ton, danach zeigt ihre Höhe das Gefühl. Striche = nur die Planung des
+// Wecktons, also wie er lauter wird.
 
 /// Sonne über dem Horizont: ein Kreis, unten waagrecht abgeschnitten. `visible` = sichtbarer Anteil der Höhe, 0…1.
 struct SunShape: Shape {
@@ -90,6 +91,8 @@ struct NightLine: View {
     var radius: CGFloat = 10
     /// Gerade gespeichert: Die Linie wächst, dann geht die Sonne auf.
     var grows = false
+    /// Blasses Beispiel auf leeren Seiten.
+    var isExample = false
     @State private var grown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -110,13 +113,14 @@ struct NightLine: View {
             let from = 5 + room * CGFloat((start - axis.lowerBound) / hours)
             let to = max(from + 4, 5 + room * CGFloat((end - axis.lowerBound) / hours))
             let length = isDrawn ? to + radius + 5 - from : 1
-            Capsule().fill(Palette.ink)
+            let ink = isExample ? Palette.quiet : Palette.ink
+            Capsule().fill(ink)
                 .frame(width: length, height: 2.5)
                 .offset(x: from, y: base - 1.25)
-            Circle().fill(Palette.ink)
+            Circle().fill(ink)
                 .frame(width: 9, height: 9)
                 .offset(x: from - 4.5, y: base - 4.5)
-            SunShape(visible: isDrawn ? SunShape.visible(Double(feeling)) : 0).fill(Palette.accent)
+            SunShape(visible: isDrawn ? SunShape.visible(Double(feeling)) : 0).fill(isExample ? Palette.quiet : Palette.accent)
                 .frame(width: radius * 2, height: radius * 2)
                 .offset(x: to - radius, y: base - 3 - radius * 2)
         }
@@ -130,13 +134,15 @@ struct NightLine: View {
     }
 }
 
-/// Nächte senkrecht nebeneinander: unten ins Bett, oben die Sonne des Morgens. Zwei Hilfslinien: 0 Uhr und 6 Uhr.
+/// Nächte senkrecht nebeneinander: unten ins Bett, oben die Sonne des Morgens. Drei Hilfslinien: 0, 6 und 8 Uhr.
 struct NightColumns: View {
     let spans: [BedSpan]
     /// Vor Mitternacht dunkel, danach heller mit hohlem Punkt. Sonst alle gleich.
     var twoTone = false
     /// Ältere Nächte nur als Umriss-Grau (Vorschau von Tintono Plus).
     var paleBefore: Date?
+    /// Blasses Beispiel auf leeren Seiten.
+    var isExample = false
 
     static let axisWidth: CGFloat = 54
     private let plot: CGFloat = 226
@@ -177,7 +183,7 @@ struct NightColumns: View {
 
     private func grid(_ axis: ClosedRange<Double>) -> some View {
         GeometryReader { proxy in
-            ForEach([6.0, 12.0], id: \.self) { hour in
+            ForEach([6.0, 12.0, 14.0], id: \.self) { hour in
                 let level = y(hour, axis)
                 let isMidnight = hour == 6
                 let dash: [CGFloat] = isMidnight ? [0.5, 5] : []
@@ -200,13 +206,13 @@ struct NightColumns: View {
     private func column(_ span: BedSpan, axis: ClosedRange<Double>) -> some View {
         let late = twoTone && !span.isEarly
         let pale = late || (paleBefore.map { span.id < $0 } ?? false)
-        let color = pale ? Palette.horizon : Palette.ink
+        let color = isExample ? Palette.quiet : (pale ? Palette.horizon : Palette.ink)
         let top = y(span.end, axis)
         let bottom = max(top + 8, y(span.start, axis))
         return ZStack(alignment: .top) {
             Color.clear
             Rectangle().fill(color).frame(width: 2, height: bottom - top).offset(y: top)
-            SunMark(average: span.feeling, radius: 16, horizon: color, width: 36).offset(y: top - 34.7)
+            SunMark(average: span.feeling, radius: 16, color: isExample ? Palette.quiet : Palette.accent, horizon: color, width: 36).offset(y: top - 34.7)
             ZStack {
                 if late {
                     Circle().fill(Palette.ground)
@@ -294,30 +300,41 @@ struct MonthOfNights: View {
     }
 }
 
-/// Noch keine Nacht: heute Abend steht der Punkt, die Sonne ist erst ein Umriss.
-struct EmptyNight: View {
+/// Noch keine Nacht: drei blasse Zeilen zeigen, wie das Tagebuch aussehen wird, und heißen auch Beispiel.
+struct ExampleNights: View {
+    private struct Line: Identifiable {
+        let span: BedSpan
+        let feeling: Int
+        var id: Date { span.id }
+    }
+
+    private var lines: [Line] {
+        let nights = PlusPreview.example(days: 3, step: 1).sorted { $0.bedtime < $1.bedtime }
+        return zip(BedSpan.nights(nights, short: true), nights).map { Line(span: $0, feeling: $1.feeling) }.reversed()
+    }
+
     var body: some View {
-        VStack(spacing: 10) {
-            ZStack(alignment: .bottomLeading) {
-                HStack {
-                    Spacer()
-                    Circle().strokeBorder(Palette.horizon, lineWidth: 2.5).frame(width: 104, height: 104).padding(.trailing, 12)
+        let lines = self.lines
+        let axis = NightLine.axis(lines.map(\.span))
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(lines) { line in
+                HStack(spacing: 14) {
+                    Text(line.span.label).frame(width: 40, alignment: .leading)
+                    NightLine(start: line.span.start, end: line.span.end, feeling: line.feeling, axis: axis, isExample: true)
+                    Text(SleepMath.durationText(line.span.length)).monospacedDigit().fixedSize()
                 }
-                .padding(.bottom, 17)
-                Capsule().fill(Palette.horizon).frame(height: 2.5).padding(.bottom, 7.75)
-                Circle().fill(Palette.ink).frame(width: 18, height: 18)
+                .font(Typo.scaled(15, weight: .regular, limit: 20))
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .foregroundStyle(Palette.horizon)
+                .frame(minHeight: 66)
+                .overlay(alignment: .top) { Hairline() }
+                .accessibilityHidden(true)
             }
-            HStack {
-                Text(T("evening.row")).foregroundStyle(Palette.ink)
-                Spacer()
-                Text(T("empty.morning")).foregroundStyle(Palette.muted).padding(.trailing, 36)
-            }
-            .font(Typo.scaled(16, weight: .regular, limit: 24))
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            Hairline()
+            Text(T("preview.example")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
         }
-        .environment(\.layoutDirection, .leftToRight)
-        .accessibilityHidden(true)
     }
 }
 
@@ -338,6 +355,9 @@ struct PlanLine: View {
                 }
                 .stroke(Palette.horizon, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0.5, 5]))
                 Circle().strokeBorder(Palette.horizon, lineWidth: 2.2).frame(width: 12, height: 12).position(x: 6, y: base)
+            } else {
+                // Aus: Der Platz bleibt sichtbar, aber ohne Verbindung zur Nacht.
+                Circle().strokeBorder(Palette.quiet, lineWidth: 2.2).frame(width: 12, height: 12).position(x: 6, y: base)
             }
             Capsule().fill(Palette.ink).frame(width: max(1, width - Self.bedX), height: 2.5)
                 .position(x: (width + Self.bedX) / 2, y: base)
@@ -440,9 +460,11 @@ struct CompareSuns: View {
     let item: SleepMath.NoteComparison
     /// Vorschau ohne Zahlen (gesperrt).
     var locked = false
+    /// Nur „mit“ und „ohne“, kleiner (Bezahlseite).
+    var isSmall = false
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 28) {
+        HStack(alignment: .bottom, spacing: isSmall ? 10 : 28) {
             side(T("trend.compare.on"), item.withNote)
             side(T("trend.compare.off"), item.withoutNote)
         }
@@ -450,12 +472,45 @@ struct CompareSuns: View {
 
     private func side(_ title: String, _ value: Double) -> some View {
         VStack(spacing: 8) {
-            SunMark(average: value, radius: 22, color: locked ? Palette.quiet : Palette.accent, width: 80)
+            SunMark(average: value, radius: isSmall ? 19 : 22, color: locked ? Palette.quiet : Palette.accent, width: isSmall ? 60 : 80)
             HStack(spacing: 6) {
                 Text(title).foregroundStyle(Palette.muted)
-                if !locked { Text(value.oneDecimal).fontWeight(.semibold).monospacedDigit().foregroundStyle(Palette.ink) }
+                if !locked, !isSmall { Text(value.oneDecimal).fontWeight(.semibold).monospacedDigit().foregroundStyle(Palette.ink) }
             }
             .font(Typo.text(15))
         }
+    }
+}
+
+/// Ausschnitt des Protokolls: die jüngsten zwei Nächte mit vier der neun Spalten.
+struct ProtocolExcerpt: View {
+    let facts: [NightFacts]
+    static let nights = 2
+    static let columns = 4
+
+    /// Kopfzeile und die jüngsten Nächte zuerst, wörtlich wie im PDF.
+    static func table(_ facts: [NightFacts]) -> [[String]] {
+        let head = [T("pdf.col.day"), T("pdf.col.bed"), T("pdf.col.wake"), T("pdf.col.inbed")]
+        return [head] + SleepProtocol.rows(facts).suffix(nights).reversed().map { Array($0.prefix(columns)) }
+    }
+
+    var body: some View {
+        let table = Self.table(facts)
+        VStack(spacing: 0) {
+            ForEach(table.indices, id: \.self) { row in
+                HStack(spacing: 8) {
+                    ForEach(table[row].indices, id: \.self) { column in
+                        Text(table[row][column])
+                            .frame(maxWidth: .infinity, alignment: column == 0 ? .leading : .trailing)
+                    }
+                }
+                .foregroundStyle(row == 0 ? Palette.muted : Palette.ink)
+                .frame(minHeight: 24)
+                .overlay(alignment: .top) { if row > 0 { Hairline() } }
+            }
+        }
+        .font(Typo.scaled(13, weight: .regular, limit: 16)).monospacedDigit()
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .accessibilityHidden(true)
     }
 }

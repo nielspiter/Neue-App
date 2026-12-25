@@ -36,6 +36,12 @@ struct PlusPreview {
         }
     }
 
+    /// Beispiel der Bezahlseite: immer erfunden und so benannt, damit sie keine eigene Auswertung vorwegnimmt.
+    static func paywallExample(now: Date = .now, calendar: Calendar = .current) -> (facts: [NightFacts], comparison: SleepMath.NoteComparison?) {
+        let facts = example(days: 30, step: 1, now: now, calendar: calendar)
+        return (facts, SleepMath.compare(facts, note: .sport))
+    }
+
     /// Der deutlichste Vergleich; fehlt er in den eigenen Einträgen, `nil`.
     var comparison: SleepMath.NoteComparison? { SleepMath.comparisons(facts).first }
 }

@@ -240,6 +240,12 @@ final class EhrlichkeitTests: XCTestCase {
         XCTAssertTrue(few.isExample, "Ohne ältere Nächte ein Beispiel, das so heißt")
         XCTAssertEqual(few.facts.count, DemoNights.month.compactMap { $0 }.count, "Tage ohne Eintrag bleiben leer")
         XCTAssertNotNil(few.comparison)
+        // Der Beispielsatz der Bezahlseite („ging es besser“) muss zu den gezeigten Beispielnächten passen.
+        let paywall = PlusPreview.paywallExample(now: now, calendar: calendar())
+        XCTAssertGreaterThan(paywall.comparison?.withNote ?? 0, (paywall.comparison?.withoutNote ?? 5) + TrendStatement.minimumDifference)
+        let table = ProtocolExcerpt.table(paywall.facts)
+        XCTAssertEqual(table.count, 1 + ProtocolExcerpt.nights)
+        XCTAssertTrue(table.allSatisfy { $0.count == ProtocolExcerpt.columns })
     }
 
     func testCalendarShowsEveryDayAndTheRightNight() {
@@ -281,6 +287,9 @@ final class EhrlichkeitTests: XCTestCase {
         let few = [night(1, 23, 0, 5), night(2, 23, 30, 5), night(4, 0, 0, 1)]
         XCTAssertEqual(TrendStatement.make(few, calendar: calendar()), .typical(23 * 60 + 30))
         XCTAssertNil(TrendStatement.make(few, calendar: calendar()).compared)
+        XCTAssertNil(TrendStatement.halves(few, calendar: calendar()), "Ohne Vergleich auch keine zwei Sonnen")
+        XCTAssertEqual(TrendStatement.halves(early + late, calendar: calendar())?.early, 4.5)
+        XCTAssertEqual(TrendStatement.halves(early + late, calendar: calendar())?.late, 2.5)
         XCTAssertEqual(TrendStatement.make(early, calendar: calendar()), .tooFew)
         XCTAssertEqual(TrendStatement.make([], calendar: calendar()), .tooFew)
     }

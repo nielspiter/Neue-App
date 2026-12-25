@@ -6,6 +6,8 @@ import PhotoCore
 /// Verlauf: ein Satz aus den eigenen Einträgen, darunter die Nächte als stehende Linien mit der Sonne des Morgens, dann
 /// Mittelwerte und der Vergleich der Abende.
 struct TrendView: View {
+    var onNight: () -> Void = {}
+
     @Environment(CoreServices.self) private var core
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scenePhase) private var scenePhase
@@ -56,12 +58,12 @@ struct TrendView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                PageTitle(T("tab.trend")).frame(minHeight: 44)
+                TabHeader(title: T("tab.trend")) {}
                 rangeTabs.padding(.top, 12)
                 if isLocked {
                     lockedPreview.padding(.top, 24)
                 } else if facts.isEmpty {
-                    empty.padding(.top, 48)
+                    empty.padding(.top, 24)
                 } else {
                     content.padding(.top, 24)
                 }
@@ -70,10 +72,11 @@ struct TrendView: View {
             .padding(.top, 8)
             .padding(.bottom, 28)
         }
-        .softBottom()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if isLocked {
                 FixedAction(content: plusButton)
+            } else if facts.isEmpty {
+                FixedAction(content: nightButton)
             }
         }
         .nachtBackground()
@@ -86,6 +89,8 @@ struct TrendView: View {
     private var plusButton: some View {
         Button(T("trend.locked.button")) { core.isPaywallPresented = true }.buttonStyle(MainButtonStyle())
     }
+
+    private var nightButton: some View { Button(T("diary.empty.go"), action: onNight).buttonStyle(MainButtonStyle()) }
 
     private var rangeTabs: some View {
         // Sehr große Schrift: untereinander, damit kein Wort gequetscht wird.
@@ -110,8 +115,9 @@ struct TrendView: View {
         VStack(alignment: .leading, spacing: 0) {
             PageTitle(statement.text, size: 25)
             if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, 6) }
+            if let halves = TrendStatement.halves(facts) { proof(halves).padding(.top, 18) }
             chart(facts, twoTone: statement.compared != nil).padding(.top, 18)
-            if statement.compared != nil, range != .month { legend.padding(.top, 8) }
+            footnote(T("diary.legend")).padding(.top, 8)
             values(facts).padding(.top, 20)
             comparison.padding(.top, 34)
         }
@@ -125,23 +131,31 @@ struct TrendView: View {
         }
     }
 
-    private var legend: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 22) { legendItems }
-            VStack(alignment: .leading, spacing: 6) { legendItems }
+    /// Der Satz darüber als Bild: die mittlere Sonne beider Gruppen. Die Punkte erklären zugleich die zwei Töne der Linien.
+    private func proof(_ halves: (early: Double, late: Double)) -> some View {
+        let isBig = typeSize.isAccessibilitySize
+        let layout = isBig ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+        return layout {
+            half(halves.early, T("trend.legend.early")) { Circle().fill(Palette.ink) }
+            half(halves.late, T("trend.legend.late")) { Circle().strokeBorder(Palette.horizon, lineWidth: 2.2) }
         }
-        .font(Typo.text(15)).foregroundStyle(Palette.muted)
     }
 
-    @ViewBuilder private var legendItems: some View {
-        HStack(spacing: 8) {
-            Circle().fill(Palette.ink).frame(width: 10, height: 10)
-            Text(T("trend.legend.early"))
+    private func half<Dot: View>(_ feeling: Double, _ title: String, @ViewBuilder dot: () -> Dot) -> some View {
+        let mark = dot()
+        return VStack(alignment: .leading, spacing: 8) {
+            SunMark(average: feeling, radius: 22, width: 72)
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                // Im 30-Tage-Bild sind alle Linien gleich, dort hätte der Punkt keine Bedeutung.
+                if range != .month { mark.frame(width: 10, height: 10) }
+                Text(title).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
-        HStack(spacing: 8) {
-            Circle().strokeBorder(Palette.horizon, lineWidth: 2.2).frame(width: 11, height: 11)
-            Text(T("trend.legend.late"))
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(Feeling.title(Int(feeling.rounded())))
     }
 
     private func values(_ facts: [NightFacts]) -> some View {
@@ -173,6 +187,7 @@ struct TrendView: View {
             .monospacedDigit()
         }
         .accessibilityElement(children: .combine)
+        .keepsWhole()
     }
 
     private func footnote(_ text: String) -> some View {
@@ -181,13 +196,17 @@ struct TrendView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Leer: eine blasse Beispielwoche, die auch so heißt, und der Weg zur ersten Nacht.
     private var empty: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            EmptyNight()
-            PageTitle(T("trend.empty"), size: 28).padding(.top, 44)
-            Text(T("trend.empty.sub")).font(Typo.text(17)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
+        let example = PlusPreview.example(days: 7, step: 1, now: today)
+        return VStack(alignment: .leading, spacing: 0) {
+            PageTitle(T("trend.empty"), size: 25)
+            footnote(T("trend.empty.sub")).padding(.top, 6)
+            NightColumns(spans: BedSpan.nights(example, short: true), isExample: true)
+                .accessibilityHidden(true)
+                .padding(.top, 20)
+            footnote(T("preview.example")).padding(.top, 8)
+            InlineAction { nightButton.padding(.top, 24) }
         }
     }
 
@@ -234,7 +253,7 @@ struct TrendView: View {
 
     // MARK: Gesperrter Zeitraum
 
-    /// Dieselbe Zeichnung wie später und wie auf der Bezahlseite: freie Nächte dunkel, ältere hell. Eigene Nächte, sonst ein Beispiel.
+    /// Dieselbe Zeichnung wie später: freie Nächte dunkel, ältere hell. Eigene Nächte, sonst ein Beispiel.
     private var lockedPreview: some View {
         let preview = PlusPreview.make(nights.map(\.facts), days: range.days, now: today)
         let edge = preview.freeFrom.addingTimeInterval(-12 * 3600)

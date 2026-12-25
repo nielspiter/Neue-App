@@ -74,17 +74,24 @@ enum TrendStatement: Equatable {
     /// Unterschied im Gefühl, ab dem der Vergleich etwas sagt.
     static let minimumDifference = 0.5
 
-    static func make(_ nights: [NightFacts], calendar: Calendar = .current) -> TrendStatement {
+    /// Mittleres Gefühl nach Nächten vor und ab Mitternacht; `nil`, wenn der Unterschied nichts sagt.
+    static func halves(_ nights: [NightFacts], calendar: Calendar = .current) -> (early: Double, late: Double)? {
         func isEarly(_ night: NightFacts) -> Bool {
             night.bedtime.timeIntervalSince(BedSpan.evening(for: night.bedtime, calendar: calendar)) < 6 * 3600
         }
         let rated = nights.filter { Feeling.range.contains($0.feeling) }
         let early = rated.filter(isEarly)
         let late = rated.filter { !isEarly($0) }
-        if early.count >= 2, late.count >= 2,
-           let a = SleepMath.averageFeeling(early), let b = SleepMath.averageFeeling(late),
-           abs(a - b) >= minimumDifference {
-            return a > b ? .earlyBetter(rated.count) : .lateBetter(rated.count)
+        guard early.count >= 2, late.count >= 2,
+              let a = SleepMath.averageFeeling(early), let b = SleepMath.averageFeeling(late),
+              abs(a - b) >= minimumDifference else { return nil }
+        return (a, b)
+    }
+
+    static func make(_ nights: [NightFacts], calendar: Calendar = .current) -> TrendStatement {
+        if let sides = halves(nights, calendar: calendar) {
+            let count = nights.filter { Feeling.range.contains($0.feeling) }.count
+            return sides.early > sides.late ? .earlyBetter(count) : .lateBetter(count)
         }
         if nights.count >= 3, let bed = SleepMath.bedtimeRegularity(nights, calendar: calendar) {
             let minutes = Int((Double(bed.eveningMinutes) / 10).rounded()) * 10 + 18 * 60

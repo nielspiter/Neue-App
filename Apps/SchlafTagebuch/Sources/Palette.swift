@@ -60,6 +60,16 @@ enum Typo {
         let largest = limit ?? (size >= 28 ? max(36, size * 1.1) : (size >= 18 ? 34 : size * 2))
         return Font(UIFontMetrics(forTextStyle: .body).scaledFont(for: font, maximumPointSize: largest))
     }
+
+    /// Größte Schrift bis `size`, bei der jedes Wort aller Texte in `width` passt. So bleibt eine Reihe gleich groß,
+    /// statt dass nur das längste Wort schrumpft.
+    static func uniformSize(_ texts: [String], width: CGFloat, size: CGFloat) -> CGFloat {
+        let font = UIFontMetrics(forTextStyle: .body).scaledFont(for: UIFont.systemFont(ofSize: size, weight: .semibold))
+        let words = texts.flatMap { $0.split(separator: " ").map { String($0) } }
+        let widest = words.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        guard widest > width, width > 0 else { return size }
+        return max(9, size * width / widest)
+    }
 }
 
 /// Große Uhrzeit: dünn, gleich breite Ziffern, optisch bündig mit dem Seitenrand. Bleibt bei jeder Schriftgröße gleich groß.
@@ -172,9 +182,12 @@ extension View {
         defaultScrollAnchor(UserDefaults.standard.string(forKey: "shotScroll") == "bottom" ? UnitPoint.bottom : nil)
     }
 
-    /// Inhalt läuft vor der Menüleiste weich aus statt mitten in einer Zeile abgeschnitten zu werden.
-    func softBottom() -> some View {
-        overlay(alignment: .bottom) { SoftEdge() }
+    /// Zeile einer Seite, die unter die Menüleiste läuft: Sie erscheint erst, wenn sie fast ganz zu sehen ist. So steht unten
+    /// nie eine halbe Textzeile. Ganz unsichtbar wird sie nicht, damit VoiceOver sie weiter findet.
+    func keepsWhole() -> some View {
+        scrollTransition(.animated(.easeOut(duration: 0.15)).threshold(.visible(0.9))) { content, phase in
+            content.opacity(phase == .bottomTrailing ? 0.02 : 1)
+        }
     }
 }
 
@@ -190,7 +203,7 @@ struct FixedAction<Content: View>: View {
                 .padding(.vertical, 10)
                 .frame(maxWidth: .infinity)
                 .background(Palette.ground)
-                .overlay(alignment: .top) { SoftEdge().offset(y: -SoftEdge.height) }
+                .overlay(alignment: .top) { Hairline() }
         }
     }
 }
@@ -205,14 +218,96 @@ struct InlineAction<Content: View>: View {
     }
 }
 
-struct SoftEdge: View {
-    static let height: CGFloat = 20
+/// Blatt genau so hoch wie sein Inhalt; passt er nicht auf den Bildschirm, rollt er.
+struct FittedSheet<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+    @State private var height: CGFloat = 340
 
     var body: some View {
-        LinearGradient(colors: [Palette.ground.opacity(0), Palette.ground], startPoint: .top, endPoint: .bottom)
-            .frame(height: Self.height)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+        ScrollView {
+            content()
+                .background {
+                    GeometryReader { proxy in
+                        Color.clear
+                            .onAppear { height = proxy.size.height }
+                            .onChange(of: proxy.size.height) { _, new in height = new }
+                    }
+                }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .nachtBackground()
+        .presentationDetents([.height(max(180, height))])
+        .presentationBackground(Palette.ground)
+    }
+}
+
+/// Reihe von Pillen über die ganze Breite: Jede bekommt ihre natürliche Breite, der Rest wird gleich verteilt. Passen sie nicht
+/// nebeneinander, stehen sie in zwei Spalten. Keine Schrift wird kleiner als die der Nachbarn.
+struct EvenRow: Layout {
+    var spacing: CGFloat = 6
+
+    /// Breiten in einer Reihe; `nil` = passt nicht.
+    static func widths(_ natural: [CGFloat], total: CGFloat, spacing: CGFloat) -> [CGFloat]? {
+        guard !natural.isEmpty else { return [] }
+        let need = natural.reduce(0, +) + spacing * CGFloat(natural.count - 1)
+        guard need <= total else { return nil }
+        let extra = (total - need) / CGFloat(natural.count)
+        return natural.map { $0 + extra }
+    }
+
+    private func width(_ proposal: ProposedViewSize) -> CGFloat {
+        guard let width = proposal.width, width.isFinite else { return 353 }
+        return width
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let total = width(proposal)
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let line = sizes.map(\.height).max() ?? 0
+        if Self.widths(sizes.map(\.width), total: total, spacing: spacing) != nil { return CGSize(width: total, height: line) }
+        let rows = CGFloat((subviews.count + 1) / 2)
+        return CGSize(width: total, height: rows * line + max(0, rows - 1) * spacing)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let line = sizes.map(\.height).max() ?? 0
+        if let widths = Self.widths(sizes.map(\.width), total: bounds.width, spacing: spacing) {
+            var x = bounds.minX
+            for (index, view) in subviews.enumerated() {
+                view.place(at: CGPoint(x: x, y: bounds.minY), anchor: .topLeading,
+                           proposal: ProposedViewSize(width: widths[index], height: line))
+                x += widths[index] + spacing
+            }
+            return
+        }
+        let half = (bounds.width - spacing) / 2
+        for (index, view) in subviews.enumerated() {
+            let x = bounds.minX + CGFloat(index % 2) * (half + spacing)
+            let y = bounds.minY + CGFloat(index / 2) * (line + spacing)
+            view.place(at: CGPoint(x: x, y: y), anchor: .topLeading, proposal: ProposedViewSize(width: half, height: line))
+        }
+    }
+}
+
+/// Kopf der Reiter-Seiten: Titel überall auf derselben Höhe, rechts höchstens ein tippbares Wort.
+struct TabHeader<Action: View>: View {
+    let title: String
+    @ViewBuilder let action: () -> Action
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: 12) {
+                PageTitle(title).fixedSize()
+                Spacer(minLength: 0)
+                action()
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(title)
+                action()
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }
 }
 
@@ -313,6 +408,11 @@ extension ListRow where Value == RowText {
     init(_ title: String, _ text: String? = nil, height: CGFloat = 54, arrow: Bool = true, line: Bool = true) {
         self.init(title: title, height: height, arrow: arrow, line: line) { RowText(text: text) }
     }
+}
+
+/// Abstand rechts neben Schaltern: iOS zeichnet sie ein paar Punkte breiter, als sie im Aufbau gelten.
+extension View {
+    func toggleFlush() -> some View { padding(.trailing, 3) }
 }
 
 /// Kreis: leer = noch nicht, mit Haken = gestellt oder gewählt.

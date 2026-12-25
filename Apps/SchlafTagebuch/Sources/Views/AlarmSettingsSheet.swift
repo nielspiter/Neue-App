@@ -1,10 +1,11 @@
 import SwiftUI
 import PhotoCore
 
-/// Weckerblatt: Uhrzeit am Rad, „Langsam lauter“ in fünf Stufen, Weckton, Schlummern, Vibrieren. Stellt noch nichts:
-/// Gestellt wird jeden Abend mit „Gute Nacht“, und das steht hier auch.
+/// Weckerblatt: Uhrzeit am Rad, „Langsam lauter“ mit demselben Griff wie auf der Startseite, Weckton, Schlummern, Vibrieren.
+/// Stellt noch nichts: Darum steht hier derselbe leere Kreis „Noch nicht gestellt“.
 struct AlarmSettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(AlarmEngine.self) private var engine
     @AppStorage(AlarmSettings.hourKey) private var hour = 7
     @AppStorage(AlarmSettings.minuteKey) private var minute = 0
     @AppStorage(AlarmSettings.windowKey) private var window = 20
@@ -14,29 +15,31 @@ struct AlarmSettingsSheet: View {
 
     private enum Page: Hashable { case sound, snooze }
 
-    private var startText: String {
-        window > 0 ? T("ramp.from", SleepMath.clockLabel(minutesOfDay: hour * 60 + minute - window)) : T("ramp.none")
-    }
+    private var chosenSound: AlarmSound { AlarmSound(rawValue: sound) ?? .bells }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     SheetHeader(title: T("settings.alarm.title")) { dismiss() }
+                    HStack(spacing: 8) {
+                        StateCircle(on: false, size: 18, ring: Palette.muted, ringWidth: 1.7)
+                        Text(T("home.unset")).font(Typo.text(16)).foregroundStyle(Palette.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .combine)
                     TimeWheel(hour: $hour, minute: $minute)
-                    Text(T("home.rule")).font(Typo.text(15)).foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 6)
-                    louder.padding(.top, 26)
+                    louder.padding(.top, 20)
                     VStack(spacing: 0) {
                         NavigationLink(value: Page.sound) {
-                            ListRow(T("settings.sound"), (AlarmSound(rawValue: sound) ?? .bells).title, height: 56)
+                            ListRow(T("settings.sound"), chosenSound.title, height: 56)
                         }
                         NavigationLink(value: Page.snooze) {
                             ListRow(T("profile.snooze"), T("window.minutes", snooze), height: 56)
                         }
                         Toggle(isOn: $vibrate) { Text(T("settings.vibrate")).fixedSize(horizontal: false, vertical: true) }
                             .tint(Palette.toggle)
+                            .toggleFlush()
                             .frame(minHeight: 56)
                             .overlay(alignment: .top) { Hairline() }
                     }
@@ -60,25 +63,24 @@ struct AlarmSettingsSheet: View {
     }
 
     private var louder: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     PageTitle(T("settings.louder"), size: 21).fixedSize()
                     Spacer(minLength: 0)
-                    start.fixedSize()
+                    listen
                 }
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 0) {
                     PageTitle(T("settings.louder"), size: 21)
-                    start
+                    listen
                 }
             }
-            WindowPicker(value: $window)
+            RampEditor(alarmMinutes: hour * 60 + minute, window: $window)
         }
     }
 
-    private var start: some View {
-        Text(startText).font(Typo.text(15)).monospacedDigit().foregroundStyle(Palette.muted)
-    }
+    /// Spielt den gewählten Weckton kurz an.
+    private var listen: some View { WordButton(text: T("settings.listen")) { engine.preview(chosenSound) } }
 }
 
 /// Unterseite mit Titel und Zurück-Pfeil.
@@ -161,72 +163,6 @@ struct TimeWheel: View {
             .datePickerStyle(.wheel)
             .labelsHidden()
             .frame(maxWidth: .infinity)
-    }
-}
-
-/// „Langsam lauter“ in fünf Stufen, jede mit ihrer kleinen Rampe (der Griff auf der Startseite kann feiner).
-struct WindowPicker: View {
-    @Binding var value: Int
-    static let steps = [0, 10, 20, 30, 40]
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    private func title(_ step: Int) -> String { step == 0 ? T("window.off.short") : T("window.minutes", step) }
-
-    var body: some View {
-        if typeSize >= .xxLarge {
-            VStack(spacing: 0) {
-                ForEach(Self.steps, id: \.self) { step in
-                    Button { value = step } label: { OptionRow(title: title(step), on: value == step) }.buttonStyle(.plain)
-                }
-            }
-        } else {
-            HStack(spacing: 7) {
-                ForEach(Self.steps, id: \.self) { step in field(step) }
-            }
-        }
-    }
-
-    private func field(_ step: Int) -> some View {
-        let on = value == step
-        return Button { value = step } label: {
-            VStack(spacing: 7) {
-                MiniRamp(step: step / 10, on: on)
-                Text(title(step)).font(Typo.text(15, bold: on)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-            }
-            .foregroundStyle(on ? Palette.onPick : Palette.ink)
-            .padding(.horizontal, 4)
-            .frame(maxWidth: .infinity, minHeight: 76)
-            .background(on ? Palette.pick : Palette.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(step == 0 ? T("ramp.none") : T("window.minutes", step))
-        .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
-        .accessibilityAction { value = step }
-    }
-}
-
-/// Fünf Striche: Die letzten `step + 1` klingen.
-struct MiniRamp: View {
-    let step: Int
-    let on: Bool
-
-    var body: some View {
-        HStack(alignment: .bottom, spacing: 4) {
-            ForEach(0..<5, id: \.self) { index in
-                let place = index - (4 - step)
-                if place < 0 {
-                    Circle().fill(on ? Palette.onPick : Palette.horizon).frame(width: 3, height: 3).frame(width: 4)
-                } else {
-                    let tall: CGFloat = step == 0 ? 24 : 6 + 18 * CGFloat(place) / CGFloat(step)
-                    Capsule().fill(on ? Palette.accent : Palette.ink).frame(width: 4, height: tall)
-                }
-            }
-        }
-        .frame(height: 26, alignment: .bottom)
-        .environment(\.layoutDirection, .leftToRight)
-        .accessibilityHidden(true)
     }
 }
 
