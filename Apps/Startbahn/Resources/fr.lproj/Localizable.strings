@@ -51,7 +51,6 @@
 "edit.notes" = "Note";
 "edit.what" = "Que s’est-il passé ?";
 "edit.arrived" = "Arrivé";
-"edit.notice" = "Annoncé %d jours avant";
 "edit.cause" = "Motif de la compagnie";
 "edit.rightsFooter" = "Avec un vol de remplacement, son arrivée compte.";
 "disruption.none" = "Rien";
@@ -75,7 +74,6 @@
 "rights.check.arriveEU" = "Arrivée dans l’UE avec une compagnie de l’UE";
 "rights.check.distance" = "Distance %d km";
 "rights.check.delay" = "Arrivée avec %@ de retard";
-"rights.check.notice" = "Annulé, %d jours avant";
 "rights.check.reroute" = "Remplacement %@ plus tard";
 "rights.check.denied" = "Refus d’embarquement";
 "rights.check.cause" = "Motif de la compagnie";
@@ -127,7 +125,7 @@
 "paywall.headline" = "Avinota Plus";
 "paywall.sub" = "Le vérificateur de droits reste toujours gratuit.";
 "paywall.b.unlimited" = "Vols à venir";
-"paywall.b.reminders" = "Rappels avant le départ";
+"paywall.b.reminders" = "Rappels";
 "paywall.b.export" = "Carnet en tableau";
 "add.next" = "Continuer";
 "add.handNote" = "Vous saisissez ensuite vous-même le trajet et les horaires.";
@@ -169,8 +167,6 @@
 "pay.trial.note" = "Essai gratuit de %d jours";
 "pay.period.year" = "an";
 "pay.period.month" = "mois";
-"pay.fine.trial" = "%1$d jours gratuits. Premier prélèvement le %2$@ : %3$@ par %4$@. Renouvellement automatique. Résiliable à tout moment, au plus tard 24 heures avant la fin de la période.";
-"pay.fine.plain" = "%1$@ par %2$@. Renouvellement automatique, résiliable à tout moment dans les Réglages.";
 "pay.reminder" = "Nous vous rappellerons au jour %d par notification, avant la fin de l’essai gratuit.";
 "pay.reminder.ask" = "Si vous autorisez les notifications, nous vous rappellerons au jour %d, avant la fin de l’essai gratuit.";
 "pay.unavailable" = "Les abonnements n’ont pas pu être chargés. Vérifiez votre connexion Internet.";
@@ -188,7 +184,7 @@
 "pay.terms" = "Conditions";
 "pay.privacy" = "Confidentialité";
 "pay.line.trial" = "Premier prélèvement %1$@ : %2$@ par %3$@";
-"pay.line" = "%1$@ par %2$@, résiliable à tout moment";
+"pay.line" = "À payer aujourd’hui : %1$@ par %2$@";
 "onb.price.trial" = "Utilisation gratuite. Plus est facultatif : %1$d jours gratuits, puis %2$@ par %3$@.";
 "onb.price" = "Utilisation gratuite. Plus est facultatif : %1$@ par %2$@.";
 "onb.price.none" = "Utilisation gratuite. Plus est facultatif.";
@@ -313,7 +309,7 @@
 "flights.landed.row" = "%1$@, arrivée prévue %2$@";
 "flights.landed.rowAsk" = "Quand êtes-vous arrivé ?";
 "action.enter" = "Saisir";
-"flights.connecting" = "Correspondance %@ · atterri";
+"flights.connecting" = "Correspondance %@ · arrivée prévue";
 "flights.cancelled.text" = "Selon la cause et le vol de remplacement, une indemnité est possible.";
 "flights.cancelled.new" = "Ajouter le vol de remplacement";
 "flights.nextUp" = "Toujours prévu";
@@ -337,9 +333,8 @@
 "steps.copy" = "Copier le texte";
 "steps.copied" = "Copié";
 "steps.new" = "Saisir la nouvelle liaison";
-"steps.newText" = "Remplace %@ dans vos vols.";
+"steps.newText" = "%@ reste sous « Droits » comme manqué.";
 "steps.rightsText" = "Avec une seule réservation, c’est l’arrivée à la destination finale qui compte, pas celle à %@.";
-"action.open" = "Ouvrir";
 "steps.unknown" = "Avinota ne sait pas comment vous avez réservé ni si %@ attendra. Demandez à la compagnie.";
 "steps.maybe" = "Le repère est une estimation. Cela peut suffire, demandez à l’équipage.";
 "steps.letter" = "Mon vol %1$@ du %2$@ arrive en retard et je vais probablement manquer ma correspondance %3$@. Merci de m’indiquer la prochaine possibilité de poursuivre mon voyage. Code de réservation : %4$@";
@@ -399,9 +394,6 @@
 "rights.rerouteText" = "Par rapport au départ prévu à %1$@. Il est arrivé %2$@ plus tard.";
 "rights.ukTextTo" = "Le règlement britannique UK 261 peut s’appliquer si une compagnie britannique ou de l’UE a effectué le vol. Avinota ne le calcule pas. Vérifiez auprès de la compagnie ou de la CAA.";
 "rights.alone" = "Pour ce vol seul : indemnité dès 3 heures de retard à l’arrivée.";
-"rights.missed" = "Correspondance %@ manquée ?";
-"rights.missedText" = "Avec une seule réservation, l’arrivée à la destination finale compte. Saisissez-la pour %@.";
-"rights.openFlight" = "Ouvrir %@";
 "rights.unknownText" = "Avinota ne connaît pas l’aéroport %@. Choisissez-le sous « Trajet et horaires ».";
 "rights.chooseAirport" = "Choisir l’aéroport";
 "rights.check.departArea" = "Départ : %@";
@@ -421,3 +413,43 @@
 "steps.sub.short" = "%1$@ %2$@ → %3$@ à %4$@";
 "rights.byCause.short" = "selon la cause";
 "manual.airportAt" = "aéroport pour « %@ »";
+
+/* Runde 10 */
+"state.missed" = "manqué";
+"conn.guideValue" = "repère de %d min";
+"conn.guideText" = "Une hypothèse d’Avinota, pas une donnée de l’aéroport. Votre compagnie peut vendre des correspondances plus courtes.";
+"conn.guideWhy" = "Expliquer le repère";
+"conn.goneLanded" = "%@ devait déjà être parti";
+"conn.goneAsk" = "Avant d’embarquer, demandez un autre vol à la compagnie.";
+"conn.goneAskLanding" = "À l’arrivée, demandez un autre vol à la compagnie.";
+"conn.goneAskNow" = "Demandez maintenant un autre vol à la compagnie.";
+"steps.first" = "Demandez d’abord à la compagnie.";
+"rights.bookingQuestion" = "Tous les vols dans une réservation ?";
+"rights.bookingText" = "Avec une seule réservation, tout le voyage compte (jusqu’à %@), sinon chaque vol séparément. Le code de réservation est alors souvent commun.";
+"rights.bookingAsk" = "Préciser la réservation";
+"rights.booking" = "Une seule réservation";
+"rights.booking.yes" = "Oui, une réservation";
+"rights.booking.no" = "Non, réservés séparément";
+"rights.trip" = "Calculé pour tout le voyage, car vous avez indiqué une seule réservation.";
+"rights.head.before" = "Seule l’arrivée compte";
+"rights.estimatePlan" = "Estimé %@ plus tard, d’après les horaires saisis. Seule l’arrivée réelle à la destination finale compte.";
+"rights.afterLanding" = "après l’arrivée";
+"rights.noticeQuestion" = "Quand l’avez-vous appris ?";
+"rights.noticeText" = "À partir de 14 jours avant le départ, il n’y a pas d’indemnisation.";
+"rights.noticeAsk" = "Préciser le délai";
+"rights.notice" = "Annoncé";
+"notice.week" = "moins de 7 jours avant";
+"notice.two" = "7 à 13 jours avant";
+"notice.more" = "14 jours avant ou plus tôt";
+"rights.head.unclear" = "Droit européen : incertain";
+"rights.unclearText" = "Dans une seule réservation, tout le voyage compte. Avinota ne peut pas dire avec certitude si le règlement européen couvre ce trajet. Demandez à la compagnie ou à un service de conseil.";
+"rights.unclearTag" = "incertain";
+"rights.missedAlone" = "Vous n’étiez pas à bord. Avec des réservations séparées, seul le vol précédent compte.";
+"rights.promiseAlone" = "Pour ce vol seul : dès %1$d h de retard, probablement %2$@";
+"detail.rightsDepends" = "Indemnisation probable : %d €, selon la cause";
+"edit.arrivalFuture" = "Cette arrivée est dans le futur et ne sera pas enregistrée.";
+"log.addPast" = "Ajouter un vol passé";
+"letter.trip" = "mon voyage de %1$@ à %2$@ du %3$@ avec les vols %4$@ faisait l’objet d’une seule réservation. %5$@ Je demande l’indemnisation de %6$@ par personne. Code de réservation : %7$@.";
+"letter.trip.delayed" = "Je suis arrivé à la destination finale avec %@ de retard.";
+"letter.trip.cancelled" = "Le vol %@ a été annulé.";
+"letter.trip.denied" = "Le vol %@ est parti sans moi contre ma volonté (refus d’embarquement).";

@@ -358,6 +358,8 @@ struct Line: View {
 struct Row<Label: View, Value: View>: View {
     var stacks = false
     var line = true
+    /// 44 statt 52 hoch, wo auf kleinen iPhones sonst eine Zeile angeschnitten wäre.
+    var tight = false
     @ViewBuilder let label: () -> Label
     @ViewBuilder let value: () -> Value
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -371,8 +373,8 @@ struct Row<Label: View, Value: View>: View {
                 label().frame(maxWidth: .infinity, alignment: .leading)
                 value().layoutPriority(under ? 0 : 1)
             }
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .padding(.vertical, tight ? 10 : 14)
+            .frame(maxWidth: .infinity, minHeight: tight ? 44 : 52, alignment: .leading)
         }
         .contentShape(Rectangle())
     }

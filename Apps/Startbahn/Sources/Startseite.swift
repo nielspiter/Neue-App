@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 /// Was der Start zeigt: die Regeln, ohne Aussehen. Eine Seite hat genau ein Thema.
 enum StartPage {
@@ -7,12 +8,15 @@ enum StartPage {
     case cancelled(Flight)
     /// Am Ziel, laut Plan gelandet, und niemand hat gesagt, wann wirklich. Höchstens zwölf Stunden lang.
     case landed(Flight)
+    /// Gelandet, aber der Anschluss war laut Plan schon weg: bis zu dessen geplanter Ankunft geht es darum, wie man weiterkommt.
+    case stranded(Flight, next: Flight)
     case next(Flight)
 
     static func of(_ flights: [Flight], now: Date) -> StartPage {
         let coming = upcoming(flights, now: now)
         let leaves: Date = coming.first?.departure ?? .distantFuture
-        if let c = cancellations(flights, now: now).first, c.scheduledDeparture <= leaves, !isReplaced(c, by: coming) { return .cancelled(c) }
+        if let c = cancellations(flights, now: now).first, c.scheduledDeparture <= leaves, Plan.replacement(for: c, in: coming) == nil { return .cancelled(c) }
+        if let next = coming.first, let first = Plan.lost(next, in: flights), first.arrival <= now { return .stranded(first, next: next) }
         let soon = now.addingTimeInterval(86_400)
         if !coming.contains(where: { $0.departure < soon }), let l = lastLanded(flights, now: now) { return .landed(l) }
         guard let first = coming.first else { return .empty }
@@ -33,17 +37,9 @@ enum StartPage {
         flights.filter { !$0.isSample && $0.isCancelled && $0.scheduledArrival > now }.sorted { $0.scheduledDeparture < $1.scheduledDeparture }
     }
 
-    /// Ein Ersatzflug auf derselben Strecke ist schon eingetragen: Dann zählt dessen Abflug, nicht mehr die Absage.
-    private static func isReplaced(_ c: Flight, by coming: [Flight]) -> Bool {
-        coming.contains { f in
-            guard !f.isSample, f.origin == c.origin, f.destination == c.destination else { return false }
-            return abs(f.departure.timeIntervalSince(c.scheduledDeparture)) < 2 * 86_400
-        }
-    }
-
     private static func lastLanded(_ flights: [Flight], now: Date) -> Flight? {
         flights.filter { f in
-            guard !f.isSample, !f.isCancelled, f.actualArrival == nil, f.arrival <= now else { return false }
+            guard !f.isSample, !f.isCancelled, !f.isMissed, f.actualArrival == nil, f.arrival <= now, Plan.lost(f, in: flights) == nil else { return false }
             return now.timeIntervalSince(f.arrival) <= 12 * 3600
         }
         .max { $0.arrival < $1.arrival }
@@ -53,7 +49,7 @@ enum StartPage {
     static func feeder(of flight: Flight, in flights: [Flight], now: Date) -> Flight? {
         guard now < flight.departure else { return nil }
         return flights.filter { f in
-            guard !f.isCancelled, f.uuid != flight.uuid, f.arrival <= now, let link = Plan.connection(from: f, to: flight) else { return false }
+            guard !f.isCancelled, !f.isMissed, f.uuid != flight.uuid, f.arrival <= now, let link = Plan.connection(from: f, to: flight) else { return false }
             return link.gapMinutes > 0
         }
         .max { $0.arrival < $1.arrival }
@@ -62,7 +58,7 @@ enum StartPage {
 
 /// Die Zeile unter dem Titel: wozu die große Zahl gehört, und was daran nicht stimmt. Es gilt genau der erste zutreffende Fall.
 struct HeadLine: Equatable {
-    enum Tone: Equatable { case plain, strong, bad }
+    enum Tone: Equatable { case plain, strong, caution, bad }
 
     /// „Heute“, nur vor der Verspätung; fällt weg, wenn es eng wird.
     var day = ""
@@ -82,7 +78,7 @@ struct HeadLine: Equatable {
         switch link.buffer {
         case .gone: return ("state.gone", .bad)
         case .short: return ("state.short", .bad)
-        case .tight: return ("state.tight", .strong)
+        case .tight: return ("state.tight", .caution)
         case .good, .planned: return nil
         }
     }
@@ -131,6 +127,16 @@ enum NextSteps {
         case .short: return T("steps.maybe")
         case .cancelled: return T("steps.riskNote", first.displayNumber)
         }
+    }
+
+    /// Der neue Anschluss kommt dazu; der verpasste bleibt unter „Rechte“, weil seine geplante Ankunft zählt.
+    @MainActor
+    static func replace(_ missed: Flight, with draft: FlightDraft, flights: [Flight], context: ModelContext) {
+        guard let new = draft.flight() else { return }
+        new.sourceRaw = missed.sourceRaw
+        context.insert(new)
+        Plan.replace(missed, with: new, in: flights)
+        try? context.save()
     }
 
     /// Bitte an die Airline zum Kopieren. Ohne Buchungscode entfällt der letzte Satz.

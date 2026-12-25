@@ -15,7 +15,7 @@ struct LogbookView: View {
 
     private var stats: LogbookStats { LogbookStats.make(flights, year: allYears ? nil : year, now: now) }
     private var flown: [Flight] {
-        flights.filter { !$0.isSample && $0.isFlown(now: now) }
+        Plan.flown(flights, now: now)
             .filter { allYears || Calendar.current.component(.year, from: $0.scheduledDeparture) == year }
     }
 
@@ -27,12 +27,15 @@ struct LogbookView: View {
                     counters
                     if flown.isEmpty {
                         Text(T("log.empty")).schrift(.t17).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 24)
+                        Button(T("log.addPast")) { nav.past = true; nav.tab = .add }
+                            .buttonStyle(BlockButtonStyle()).padding(.top, 24).accessibilityIdentifier("addPast")
                     } else {
                         places.padding(.top, 24)
                         let shown = Array(flown.prefix(30))
                         let longest = shown.compactMap(\.distanceKm).max() ?? 0
+                        let days = Timeline(flights)
                         VStack(spacing: 0) {
-                            ForEach(shown, id: \.uuid) { entry($0, longest: longest) }
+                            ForEach(shown, id: \.uuid) { entry($0, claim: Claim.of($0, in: days.around($0)), longest: longest) }
                             Line()
                         }
                         .padding(.top, 24)
@@ -52,7 +55,7 @@ struct LogbookView: View {
     }
 
     /// Ohne einen einzigen geflogenen Flug gibt es kein Jahr zu wählen.
-    private var hasFlown: Bool { flights.contains { !$0.isSample && $0.isFlown(now: now) } }
+    private var hasFlown: Bool { !Plan.flown(flights, now: now).isEmpty }
 
     private var years: [Int] {
         let ys = Set(flights.filter { !$0.isSample }.map { Calendar.current.component(.year, from: $0.scheduledDeparture) })
@@ -128,7 +131,7 @@ struct LogbookView: View {
     }
 
     /// Ein Flug, immer gleich hoch: Strecke und Kilometer, darunter die Linie so lang, wie der Flug weit war, dann Tag und Nummer.
-    private func entry(_ f: Flight, longest: Double) -> some View {
+    private func entry(_ f: Flight, claim: Claim, longest: Double) -> some View {
         let stack = typeSize.isAccessibilitySize
         let ends = stack ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
         let day = f.scheduledDeparture.day(.dateTime.day().month(.abbreviated), in: f.originAirport?.timeZone) + " · " + f.displayNumber.unbroken
@@ -155,9 +158,10 @@ struct LogbookView: View {
                 .buttonStyle(.plain)
                 ends {
                     Text(day).schrift(.t15).foregroundStyle(Palette.muted).frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
-                    if f.rights.amount > 0, f.claimedAt == nil {
+                    // Bei einer Reise in einer Buchung nur am letzten Flug.
+                    if claim.rights.amount > 0, claim.claimedAt == nil, claim.booking == .alone || claim.arriving.uuid == f.uuid {
                         // Dieselbe Handlung und dasselbe Wort wie unter „Rechte“; die Fläche ragt über die Zeile hinaus und dehnt nichts.
-                        Button(f.awaitsArrival ? T("rights.addArrival") : T("rights.demand", Double(f.rights.amount).money())) {
+                        Button(claim.awaitsArrival ? T("rights.addArrival") : T("rights.demand", Double(claim.rights.amount).money())) {
                             nav.rightsFlight = f.uuid
                             nav.tab = .rights
                         }

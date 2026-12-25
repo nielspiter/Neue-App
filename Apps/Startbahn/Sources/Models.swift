@@ -61,6 +61,10 @@ final class Flight {
     /// Letzter Tag, bis zu dem das Schreiben um Antwort bittet. Nur gesetzt, wenn das Schreiben kopiert und danach als gefordert markiert
     /// wurde. `nil` bei allen Flügen aus älteren Fassungen: Dann steht kein Datum da.
     var replyBy: Date?
+    /// Gehört dieser Flug zur selben Buchung wie der davor? Laut Nutzer, `nil` = nicht beantwortet (auch bei allen älteren Flügen).
+    var bookedTogether: Bool?
+    /// Anschluss verpasst: Mit diesem Flug ging es stattdessen weiter. Der verpasste bleibt unter „Rechte“, weil seine geplante Ankunft zählt.
+    var replacedBy: UUID?
 
     init(number: String, origin: String, destination: String, scheduledDeparture: Date, scheduledArrival: Date,
          source: FlightSource = .user) {
@@ -137,10 +141,13 @@ final class Flight {
     /// Annulliert laut Nutzer („Was ist passiert?“) oder laut Stand. Überall diese eine Regel: Start, Erinnerungen, Rechte, Logbuch.
     var isCancelled: Bool { disruption == .cancellation || (disruption == .none && status == .cancelled) }
 
-    func isUpcoming(now: Date = .now) -> Bool { arrival > now && !isCancelled }
+    /// Ein anderer Flug ist an seiner Stelle eingetragen: nicht mehr auf dem Start, nicht im Logbuch, keine Erinnerung.
+    var isMissed: Bool { replacedBy != nil }
 
-    /// Zählt im Logbuch: gelandet, und bei einer Annullierung nur mit Ersatzflug.
-    func isFlown(now: Date = .now) -> Bool { arrival <= now && (!isCancelled || rerouted == true) }
+    func isUpcoming(now: Date = .now) -> Bool { arrival > now && !isCancelled && !isMissed }
+
+    /// Zählt im Logbuch: gelandet, und bei einer Annullierung nur mit Ersatzflug. Was andere Flüge daran ändern, weiß `Plan.flown`.
+    func isFlown(now: Date = .now) -> Bool { arrival <= now && !isMissed && (!isCancelled || rerouted == true) }
 
     /// Gehört in die Rechte-Liste: vorbei, annulliert, nicht mitgenommen oder verspätet. Nie Beispiele.
     func isRightsCase(now: Date = .now) -> Bool {
@@ -162,22 +169,19 @@ final class Flight {
                            carrier: carrier, departureEarlierMinutes: departureEarlierMinutes)
     }
 
-    var rights: Eu261.Result { Eu261.evaluate(rightsInput) }
+    /// Für sich allein gerechnet. Im verpassten Flug saß man nicht, darum gibt es für ihn allein nichts zu prüfen.
+    var rights: Eu261.Result { isMissed ? Eu261.nothing(rightsInput) : Eu261.evaluate(rightsInput) }
 
     /// Verspätung für die Bahn mit der Drei-Stunden-Schwelle: nur mit bekannter Ankunft und nur, wo ab drei Stunden wirklich Geld zusteht.
     var delayOnRunway: Int? {
         let input = rightsInput
-        guard [.none, .delay].contains(input.disruption), let late = input.arrivalDelayMinutes, Eu261.delayRule(input) == .counts, rights.verdict != .movedForward else { return nil }
-        return max(0, late)
+        return isMissed ? nil : Eu261.runwayDelay(input, rights.verdict, Eu261.delayRule(input))
     }
 
     /// Dieselbe Bahn, solange noch offen ist, wer flog: Sie misst dann nur die Verspätung und verspricht kein Geld.
     var delayMeasured: Int? {
-        if let late = delayOnRunway { return late }
         let input = rightsInput
-        guard [.none, .delay].contains(input.disruption), let late = input.arrivalDelayMinutes, departureEarlierMinutes <= 60,
-              Eu261.delayRule(input) == .unclear, originAirport != nil, destinationAirport != nil else { return nil }
-        return max(0, late)
+        return isMissed ? nil : Eu261.measuredDelay(input, rights.verdict, Eu261.delayRule(input))
     }
 
     /// Die Ankunft ist nur aus dem neuen Abflug geschätzt.
@@ -188,6 +192,7 @@ final class Flight {
     /// Es fehlt die echte Ankunft: Niemand hat sie genannt, oder sie ist nur geschätzt und entscheidet über Geld.
     /// Solange steht in der Liste weder „kein Anspruch“ noch zählt der Fall zur Summe.
     var awaitsArrival: Bool {
+        if isMissed { return false }
         if rights.verdict == .needsArrival { return true }
         // Über eine Stunde früher geht es um die Vorverlegung, nicht um die Ankunft.
         let early = departureEarlierMinutes > 60 && arrivalDelayMinutes < 180

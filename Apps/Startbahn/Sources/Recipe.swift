@@ -88,6 +88,8 @@ enum Palette {
     static let ink = dynamic(0x142338, 0xEEF2F8)
     static let muted = dynamic(0x55617A, 0x9AA8BB)
     static let danger = dynamic(0xB3261E, 0xFF8A80)
+    /// Zwischen gut und zu kurz: knapper Umstieg (hell 4,9:1, dunkel 11:1), immer mit dem Wort „Knapp“.
+    static let caution = dynamic(0xA85A00, 0xFFB454)
     static let hair = dynamic(0xDCE3EC, 0x253041)
     static let tint = dynamic(0xEEF6E9, 0x1B2A14)
     static let surface = dynamic(0xEEF2F7, 0x161C26)

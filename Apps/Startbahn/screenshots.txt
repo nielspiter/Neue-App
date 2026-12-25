@@ -1,4 +1,5 @@
 # Je Bild des Entwurfs H2 ein Foto, gleiche Nummer: 01 bis 71 die Seiten, p01 bis p60 die Proben. Name und Startargumente je Zeile
+# wartet auf: shot-visible (die App legt diese Datei an, sobald sie vorn steht; scripts/screenshots.sh wartet darauf)
 # ("dark"/"light" schaltet das Aussehen um, "klein" wechselt auf 375 pt Breite). Was die Argumente tun, steht in Sources/Fotos.swift.
 01-begruessung -shotStage 0
 02-fluege-leer -shotStage 2 -startTab flights
@@ -58,7 +59,7 @@
 56-fall-abflug-des-ersatzflugs -shotStage 2 -seedDemo YES -startTab rights -shotCase OS205 -shotRerouted YES
 57-fall-nicht-mitgenommen -shotStage 2 -seedDemo YES -startTab rights -shotCase VY8711
 58-fall-britische-regelung -shotStage 2 -seedDemo YES -startTab rights -shotCase AA100
-59-fall-anschluss-verpasst -shotStage 2 -startTab rights -shotTrip missed -shotCase OS111
+59-fall-eine-buchung-frage -shotStage 2 -startTab rights -shotTrip missed -shotCase OS111
 60-fall-nicht-pruefbar -shotStage 2 -seedDemo YES -startTab rights -shotCase EW4021
 61-logbuch -shotStage 2 -seedDemo YES -startTab logbook
 62-logbuch-leer -shotStage 2 -startTab logbook
@@ -71,6 +72,19 @@
 69-schreiben-luecken-ausfuellen -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotLetter typing
 70-schreiben-ausgefuellt-kopiert -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotLetter done
 71-fall-gefordert-ohne-datum -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotClaimed plain
+# Runde 10: Anschluss weg nach der Landung, neuer Anschluss, eine Buchung
+72-gelandet-anschluss-weg -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 12:20
+73-neuer-anschluss-eingetragen -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotRebooked YES -shotDay 1 -shotClock 12:30
+74-neuer-anschluss-frage-buchung -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotCase OS111
+75-ganze-reise-ergebnis -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked YES -shotCase OS111
+76-ganze-reise-liste -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked YES
+77-ganze-reise-schreiben -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked YES -shotCase OS111 -shotLetter open
+78-getrennt-gebucht -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked NO -shotCase OS111
+79-ganze-reise-in-die-eu -shotStage 2 -startTab rights -shotTrip inbound -shotBooked YES -shotCase OS811
+80-ganze-reise-unklar -shotStage 2 -startTab rights -shotTrip transit -shotBooked YES -shotCase EK48
+81-fall-vorlauf-offen -shotStage 2 -seedDemo YES -startTab rights -shotCase OS205 -shotNotice YES
+82-richtwert-erklaert -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 3:50 -shotGuide YES
+83-frueheren-flug-eintragen -shotStage 2 -startTab add -shotPast YES
 # Proben: lange Namen, Mitternacht, Datumsgrenze, Französisch, Polnisch
 p26-lange-namen-start -shotStage 2 -startTab flights -shotTrip long -shotDay 1 -shotClock 10:20
 p27-lange-namen-flug -shotStage 2 -startTab flights -shotTrip longcity -shotFlight EW9583 -shotDay 0 -shotClock 15:25
@@ -104,6 +118,12 @@ p53-groesste-schrift-wer-flog -shotStage 2 -seedDemo YES -startTab rights -shotC
 p54-groesste-schrift-fall -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p55-groesste-schrift-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p56-groesste-schrift-ich -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p61-groesste-schrift-eine-buchung -shotStage 2 -startTab rights -shotTrip missed -shotCase OS111 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p62-groesste-schrift-ganze-reise -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked YES -shotCase OS111 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p63-groesste-schrift-im-flug -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 7:32 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p64-franzoesisch-eine-buchung -shotStage 2 -startTab rights -shotTrip missed -shotCase OS111 -app.language fr
+p65-polnisch-ganze-reise -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked YES -shotCase OS111 -app.language pl
+p66-franzoesisch-knapp -shotStage 2 -startTab flights -shotTrip munich -shotDay 0 -shotClock 10:55 -app.language fr
 dark
 p01-dunkel-boarding -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 6:05
 p02-dunkel-verspaetet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05
@@ -119,6 +139,10 @@ p11-dunkel-schreiben -shotStage 2 -seedDemo YES -startTab rights -shotCase EW958
 p12-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 p59-dunkel-schreiben-luecken -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotLetter typing
 p60-dunkel-bordkarte-gelesen -shotStage 2 -seedDemo YES -startTab add -shotManual pass
+p67-dunkel-umstieg-knapp -shotStage 2 -seedDemo YES -startTab flights -shotDelay 35 -shotDay 1 -shotClock 6:40
+p68-dunkel-im-flug -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 7:32
+p69-dunkel-gelandet-anschluss-weg -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 12:20
+p70-dunkel-ganze-reise -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked YES -shotCase OS111
 light
 klein
 p13-klein-begruessung -shotStage 0
@@ -136,3 +160,8 @@ p24-klein-wer-flog -shotStage 2 -seedDemo YES -startTab rights -shotCase LH401 -
 p25-klein-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 p57-klein-schreiben -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotLetter open
 p58-klein-bezahlseite-gerollt -shotStage 2 -seedDemo YES -showPaywall YES -shotBottom YES
+p71-klein-im-flug -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 7:32
+p72-klein-gelandet-anschluss-weg -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 12:20
+p73-klein-ganze-reise -shotStage 2 -startTab rights -shotTrip missed -shotRebooked YES -shotBooked YES -shotCase OS111
+p74-klein-franzoesisch-zu-kurz -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -app.language fr
+p75-klein-polnisch-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl

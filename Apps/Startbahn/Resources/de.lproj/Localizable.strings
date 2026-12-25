@@ -51,7 +51,6 @@
 "edit.notes" = "Notiz";
 "edit.what" = "Was ist passiert?";
 "edit.arrived" = "Angekommen";
-"edit.notice" = "Mitgeteilt %d Tage vorher";
 "edit.cause" = "Grund laut Airline";
 "edit.rightsFooter" = "Mit Ersatzflug zählt dessen Ankunft.";
 "disruption.none" = "Nichts";
@@ -75,7 +74,6 @@
 "rights.check.arriveEU" = "Ankunft in der EU mit EU-Airline";
 "rights.check.distance" = "Strecke %d km";
 "rights.check.delay" = "Ankunft %@ später";
-"rights.check.notice" = "Annulliert, %d Tage vorher";
 "rights.check.reroute" = "Ersatzflug %@ später";
 "rights.check.denied" = "Nicht mitgenommen";
 "rights.check.cause" = "Grund laut Airline";
@@ -127,7 +125,7 @@
 "paywall.headline" = "Avinota Plus";
 "paywall.sub" = "Der Rechte-Prüfer bleibt immer gratis.";
 "paywall.b.unlimited" = "Kommende Flüge";
-"paywall.b.reminders" = "Erinnerungen vor Abflug";
+"paywall.b.reminders" = "Erinnerungen";
 "paywall.b.export" = "Logbuch als Tabelle";
 "add.next" = "Weiter";
 "add.handNote" = "Strecke und Zeiten tragen Sie danach selbst ein.";
@@ -169,8 +167,6 @@
 "pay.trial.note" = "%d Tage gratis testen";
 "pay.period.year" = "Jahr";
 "pay.period.month" = "Monat";
-"pay.fine.trial" = "%1$d Tage gratis. Erste Abbuchung am %2$@: %3$@ pro %4$@. Verlängert sich automatisch. Jederzeit kündbar, spätestens 24 Stunden vor Ablauf.";
-"pay.fine.plain" = "%1$@ pro %2$@. Verlängert sich automatisch, jederzeit in den Einstellungen kündbar.";
 "pay.reminder" = "Wir erinnern Sie an Tag %d per Mitteilung, bevor der Gratis-Test endet.";
 "pay.reminder.ask" = "Wenn Sie Mitteilungen erlauben, erinnern wir Sie an Tag %d, bevor der Gratis-Test endet.";
 "pay.unavailable" = "Die Abos konnten gerade nicht geladen werden. Prüfen Sie Ihre Internetverbindung.";
@@ -188,7 +184,7 @@
 "pay.terms" = "Bedingungen";
 "pay.privacy" = "Datenschutz";
 "pay.line.trial" = "Erste Abbuchung %1$@: %2$@ pro %3$@";
-"pay.line" = "%1$@ pro %2$@, jederzeit kündbar";
+"pay.line" = "Heute fällig: %1$@ pro %2$@";
 "onb.price.trial" = "Kostenlos nutzbar. Plus ist freiwillig: %1$d Tage gratis, danach %2$@ pro %3$@.";
 "onb.price" = "Kostenlos nutzbar. Plus ist freiwillig: %1$@ pro %2$@.";
 "onb.price.none" = "Kostenlos nutzbar. Plus ist freiwillig.";
@@ -337,9 +333,8 @@
 "steps.copy" = "Text kopieren";
 "steps.copied" = "Kopiert";
 "steps.new" = "Neuen Anschluss eintragen";
-"steps.newText" = "Ersetzt %@ in Ihren Flügen.";
+"steps.newText" = "%@ bleibt als verpasst unter „Rechte“.";
 "steps.rightsText" = "Bei einer Buchung zählt die Ankunft am letzten Ziel, nicht die in %@.";
-"action.open" = "Öffnen";
 "steps.unknown" = "Avinota weiß nicht, wie Sie gebucht haben und ob %@ wartet. Fragen Sie die Airline.";
 "steps.maybe" = "Der Richtwert ist geschätzt. Vielleicht reicht es trotzdem, fragen Sie die Crew.";
 "steps.letter" = "Mein Flug %1$@ am %2$@ kommt später an, den Anschluss %3$@ erreiche ich voraussichtlich nicht. Bitte nennen Sie mir die nächste Möglichkeit zur Weiterreise. Buchungscode: %4$@";
@@ -399,9 +394,6 @@
 "rights.rerouteText" = "Verglichen mit dem geplanten Abflug um %1$@. Er kam %2$@ später an.";
 "rights.ukTextTo" = "Hier kann die britische Regelung UK 261 gelten, wenn eine britische oder EU-Airline flog. Avinota rechnet sie nicht aus. Bitte bei der Airline oder der Behörde CAA prüfen.";
 "rights.alone" = "Für diesen Flug allein: Geld gibt es erst ab 3 Stunden Verspätung bei der Ankunft.";
-"rights.missed" = "Anschluss %@ verpasst?";
-"rights.missedText" = "Bei einer Buchung zählt die Ankunft am letzten Ziel. Tragen Sie sie bei %@ ein.";
-"rights.openFlight" = "%@ öffnen";
 "rights.unknownText" = "Den Flughafen %@ kennt Avinota nicht. Wählen Sie ihn unter „Strecke und Zeiten“.";
 "rights.chooseAirport" = "Flughafen wählen";
 "rights.check.departArea" = "Abflug: %@";
@@ -421,3 +413,43 @@
 "steps.sub.short" = "%1$@ %2$@ → %3$@ um %4$@";
 "rights.byCause.short" = "je nach Grund";
 "manual.airportAt" = "Flughafen bei „%@“";
+
+/* Runde 10 */
+"state.missed" = "verpasst";
+"conn.guideValue" = "Richtwert %d min";
+"conn.guideText" = "Eine Annahme von Avinota, kein Wert des Flughafens. Ihre Airline kann auch kürzere Umstiege verkaufen.";
+"conn.guideWhy" = "Richtwert erklären";
+"conn.goneLanded" = "%@ ist laut Plan schon weg";
+"conn.goneAsk" = "Fragen Sie vor dem Einsteigen die Airline nach einer Umbuchung.";
+"conn.goneAskLanding" = "Fragen Sie nach der Landung die Airline nach einer Umbuchung.";
+"conn.goneAskNow" = "Fragen Sie jetzt die Airline nach einer Umbuchung.";
+"steps.first" = "Fragen Sie zuerst die Airline.";
+"rights.bookingQuestion" = "Alle Flüge in einer Buchung?";
+"rights.bookingText" = "Bei einer Buchung zählt die ganze Reise bis %@, sonst jeder Flug für sich. Meist erkennen Sie sie am gemeinsamen Buchungscode.";
+"rights.bookingAsk" = "Buchung angeben";
+"rights.booking" = "Eine Buchung";
+"rights.booking.yes" = "Ja, eine Buchung";
+"rights.booking.no" = "Nein, getrennt gebucht";
+"rights.trip" = "Gerechnet für die ganze Reise, weil es laut Ihrer Angabe eine Buchung war.";
+"rights.head.before" = "Erst die Ankunft zählt";
+"rights.estimatePlan" = "Geschätzt %@ später, nach den eingetragenen Zeiten. Für Geld zählt die echte Ankunft am letzten Ziel.";
+"rights.afterLanding" = "nach der Landung";
+"rights.noticeQuestion" = "Wann erfuhren Sie davon?";
+"rights.noticeText" = "Ab 14 Tagen vor dem Abflug gibt es keine Entschädigung.";
+"rights.noticeAsk" = "Vorlauf angeben";
+"rights.notice" = "Mitgeteilt";
+"notice.week" = "unter 7 Tage vorher";
+"notice.two" = "7 bis 13 Tage vorher";
+"notice.more" = "14 Tage vorher oder früher";
+"rights.head.unclear" = "Unklar, ob EU-Recht gilt";
+"rights.unclearText" = "In einer Buchung zählt die ganze Reise. Ob die EU-Verordnung für diese Strecke gilt, kann Avinota nicht sicher sagen. Fragen Sie die Airline oder eine Beratungsstelle.";
+"rights.unclearTag" = "unklar";
+"rights.missedAlone" = "Sie sind nicht mitgeflogen. Bei getrennter Buchung zählt nur der Flug davor.";
+"rights.promiseAlone" = "Für diesen Flug allein: ab %1$d h Verspätung voraussichtlich %2$@";
+"detail.rightsDepends" = "Voraussichtlich %d € Entschädigung, je nach Grund";
+"edit.arrivalFuture" = "Diese Ankunft liegt in der Zukunft und wird nicht übernommen.";
+"log.addPast" = "Früheren Flug eintragen";
+"letter.trip" = "meine Reise von %1$@ nach %2$@ am %3$@ mit den Flügen %4$@ stand in einer Buchung. %5$@ Ich fordere die Ausgleichszahlung von %6$@ pro Person. Buchungscode: %7$@.";
+"letter.trip.delayed" = "Am letzten Ziel kam ich %@ später an als geplant.";
+"letter.trip.cancelled" = "Der Flug %@ wurde annulliert.";
+"letter.trip.denied" = "Der Flug %@ flog ohne meine Zustimmung ohne mich ab (Nichtbeförderung).";

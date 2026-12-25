@@ -42,7 +42,10 @@ enum Plan {
 
     /// Darf dieser Flug gespeichert werden? Vergangene Flüge fürs Logbuch sind immer frei.
     static func canSave(_ flight: Flight, among flights: [Flight], hasAccess: Bool, now: Date = .now) -> Bool {
-        !flight.isUpcoming(now: now) || canAdd(upcomingCount: used(flights, now: now), hasAccess: hasAccess)
+        guard flight.isUpcoming(now: now) else { return true }
+        // Der neue Anschluss nimmt den Platz des verlorenen ein.
+        let freed = lostFlight(replacedBy: flight, in: flights)?.isUpcoming(now: now) == true ? 1 : 0
+        return canAdd(upcomingCount: used(flights, now: now) - freed, hasAccess: hasAccess)
     }
 
     static func canAdd(upcomingCount: Int, hasAccess: Bool) -> Bool {
@@ -55,7 +58,7 @@ enum Plan {
     /// Gateschluss, wenn nichts bekannt ist (übliche Angabe 15–20 min vor Abflug).
     static let gateCloseMinutes = 20
 
-    /// Wie es um den Umstieg steht. Rot sind nur `short` und `gone`.
+    /// Wie es um den Umstieg steht. Rot sind nur `short` und `gone`, dazwischen eigene Farbe: `tight` und `planned`.
     enum Buffer: Equatable {
         /// Mindestens 30 Minuten mehr als der Richtwert.
         case good
@@ -72,7 +75,8 @@ enum Plan {
         var isAlarm: Bool { self == .short || self == .gone }
     }
 
-    struct Connection: Equatable {
+    struct Connection: Equatable, Identifiable {
+        var id: String { airport }
         let airport: String
         /// Zeit zwischen Ankunft und nächstem Abflug.
         let gapMinutes: Int
@@ -113,12 +117,12 @@ enum Plan {
     /// Der annullierte Zubringer, der `flight` gefährdet. `nil`, sobald ein anderer eigener Flug rechtzeitig dort landet oder die Ankunft mit
     /// dem Ersatzflug vor dem Abflug eingetragen ist.
     static func risk(for flight: Flight, in flights: [Flight]) -> Flight? {
-        guard !flight.isSample, !flight.isCancelled else { return nil }
-        let feeders = flights.filter { !$0.isSample && belongs($0, before: flight) }
+        guard !flight.isSample, !flight.isCancelled, !flight.isMissed else { return nil }
+        let feeders = flights.filter { !$0.isSample && !$0.isMissed && belongs($0, before: flight) }
         guard !feeders.contains(where: { !$0.isCancelled }) else { return nil }
         return feeders.first { c -> Bool in
             if let arrived = c.actualArrival, arrived < flight.departure { return false }
-            let later = flights.filter { !$0.isSample && !$0.isCancelled && belongs(c, before: $0) }
+            let later = flights.filter { !$0.isSample && !$0.isCancelled && !$0.isMissed && belongs(c, before: $0) }
             return later.min { $0.scheduledDeparture < $1.scheduledDeparture }?.uuid == flight.uuid
         }
     }
@@ -147,7 +151,7 @@ struct LogbookStats: Equatable {
 
     static func make(_ flights: [Flight], year: Int? = nil, now: Date = .now, calendar: Calendar = .current) -> LogbookStats {
         var s = LogbookStats()
-        for f in flights where !f.isSample && f.isFlown(now: now) {
+        for f in Plan.flown(flights, now: now) {
             if let year, calendar.component(.year, from: f.scheduledDeparture) != year { continue }
             s.flights += 1
             s.km += f.distanceKm ?? 0

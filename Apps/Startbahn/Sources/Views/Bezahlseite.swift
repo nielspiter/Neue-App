@@ -118,6 +118,8 @@ struct Bezahlseite: View {
     }
 
     private var big: Bool { schriftgroesse.isAccessibilitySize }
+    /// Wenig Platz über dem Fuß: engere Abstände, damit keine Zeile angeschnitten ist.
+    private var eng: Bool { big || Screen.isSmall }
 
     var body: some View {
         let tarife = Tarif.alle(core.purchases)
@@ -127,15 +129,15 @@ struct Bezahlseite: View {
                 kopf
                 // Bei größter Schrift stehen beide Preise vor allem anderen.
                 if !big { untertitel.padding(.top, 2) }
-                tarifListe(tarife, wahl: wahl).padding(.top, 16)
-                if big { untertitel.padding(.top, 16) }
+                tarifListe(tarife, wahl: wahl).padding(.top, eng ? 10 : 16)
+                if big { untertitel.padding(.top, 8) }
                 if let wahl { hinweise(wahl) }
-                vorteile.padding(.top, 16)
-                kleingedrucktes(wahl)
+                vorteile.padding(.top, eng ? 8 : 16)
+                kleingedrucktes
             }
             // Text höchstens rund 36 pt, damit ganze Wörter in die Zeile passen.
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .titlePlace().rand().padding(.bottom, 24)
+            .titlePlace().rand().padding(.bottom, Screen.isSmall ? 0 : 24)
             .frame(maxWidth: 640)
             .frame(maxWidth: .infinity)
         }
@@ -217,7 +219,7 @@ struct Bezahlseite: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 12)
+            .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, Screen.isSmall ? 8 : 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(spacing: 0) {
                 Text(tarif.preis).schrift(.light(26, 32)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
@@ -226,7 +228,7 @@ struct Bezahlseite: View {
             .padding(.horizontal, 8)
             .frame(width: Self.abriss)
         }
-        .frame(minHeight: tarif.testTage > 0 ? 92 : 68)
+        .frame(minHeight: (tarif.testTage > 0 ? 92 : 68) - (Screen.isSmall ? 8 : 0))
         .overlay(alignment: .trailing) {
             // Lochlinie zwischen den Kerben.
             GeometryReader { geo in
@@ -299,7 +301,7 @@ struct Bezahlseite: View {
                     }
                     .accessibilityElement(children: .combine)
                 } else {
-                    Row { RowText(text: b.text) } value: {
+                    Row(tight: Screen.isSmall) { RowText(text: b.text) } value: {
                         HStack(spacing: 12) {
                             Text(b.freeValue ?? "–").schrift(.t17).foregroundStyle(Palette.muted).frame(width: Self.gratisBreite)
                             Group {
@@ -317,8 +319,8 @@ struct Bezahlseite: View {
         }
     }
 
-    /// Kurz, was sich verlängert, die drei Verweise, danach alles mit Tag und Betrag.
-    private func kleingedrucktes(_ tarif: Tarif?) -> some View {
+    /// Verlängerung und Kündigung, dann die drei Verweise. Betrag, Zeitraum und Tag der Abbuchung stehen am Knopf; jede Aussage genau einmal.
+    private var kleingedrucktes: some View {
         VStack(alignment: .leading, spacing: 0) {
             Note(text: T("pay.fine.short"))
             // 8 bis zum Text; die Tippfläche ragt darüber hinaus.
@@ -327,7 +329,6 @@ struct Bezahlseite: View {
                 VStack(alignment: .leading, spacing: 0) { verweise }
             }
             .padding(.top, -5)
-            if let tarif { Text(kleinText(tarif)).schrift(.t13).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true) }
         }
     }
 
@@ -339,11 +340,6 @@ struct Bezahlseite: View {
 
     private func verweis(_ text: String) -> some View {
         Text(text).underline().schrift(.t13).foregroundStyle(Palette.muted).lineLimit(1).fixedSize().frame(minHeight: 44).contentShape(Rectangle())
-    }
-
-    private func kleinText(_ tarif: Tarif) -> String {
-        guard tarif.testTage > 0 else { return T("pay.fine.plain", tarif.preis, tarif.zeitraum) }
-        return T("pay.fine.trial", tarif.testTage, tarif.ersteAbbuchung(ab: jetzt).fullDay(in: nil), tarif.preis, tarif.zeitraum)
     }
 
     // MARK: Fester Fuß: Knopf und eine Preiszeile
