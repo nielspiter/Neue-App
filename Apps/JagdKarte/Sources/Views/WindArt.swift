@@ -186,11 +186,12 @@ struct RevierFit {
 /// Der eigene Ton der App über der Apple-Karte: am Tag Moosgrün wie auf einer Forstkarte, nachts gedämpftes Waldgrün statt Petrol.
 /// Auf der laufenden Karte wie auf jedem Kartenbild.
 enum MapTone {
-    static let day = Color(red: 0.40, green: 0.46, blue: 0.11).opacity(0.20)
+    /// Am Tag ein heller Schleier: Wald, Feld und Wasser bleiben zu unterscheiden, Fahnen, Grenze und Zeichen stehen davor.
+    static let day = Color(red: 0.97, green: 0.98, blue: 0.94).opacity(0.50)
     static let night = Color(red: 0.10, green: 0.125, blue: 0.105).opacity(0.56)
 
-    /// Derselbe Ton auf einem fertigen Kartenbild. Dort sind die Namen schon eingezeichnet, darum darf er sie nicht überdecken:
-    /// am Tag wird malgenommen (Schwarz bleibt schwarz), nachts nur der Farbton getauscht und Helles etwas gehoben.
+    /// Derselbe Ton auf einem fertigen Kartenbild. Am Tag derselbe Schleier; er nimmt auch fremde Ortsnamen zurück.
+    /// Nachts wird nur der Farbton getauscht und Helles etwas gehoben, damit die Namen lesbar bleiben.
     static func paint(_ context: CGContext, _ area: CGRect, dark: Bool) {
         context.saveGState()
         if dark {
@@ -201,8 +202,7 @@ enum MapTone {
             context.setFillColor(UIColor(white: 0.18, alpha: 1).cgColor)
             context.fill(area)
         } else {
-            context.setBlendMode(.multiply)
-            context.setFillColor(UIColor(red: 0.88, green: 0.89, blue: 0.82, alpha: 1).cgColor)
+            context.setFillColor(UIColor(red: 0.97, green: 0.98, blue: 0.94, alpha: 0.50).cgColor)
             context.fill(area)
         }
         context.restoreGState()
