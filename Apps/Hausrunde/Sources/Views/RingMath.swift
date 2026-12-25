@@ -262,7 +262,17 @@ struct RingPicture: Sendable, Equatable {
 struct RingField {
     private let xs: [Double]
     private let ys: [Double]
+    /// Je zwölf Stücke ein Kreis, der sie umschließt: Liegt er weiter weg als der beste Fund, braucht keins von ihnen geprüft zu werden.
+    private let blocks: [Block]
     let isClosed: Bool
+
+    private struct Block {
+        var x: Double
+        var y: Double
+        var reach: Double
+        var from: Int
+        var to: Int
+    }
 
     struct Foot {
         var away: Double
@@ -272,9 +282,19 @@ struct RingField {
 
     init(_ line: [CGPoint], closed: Bool) {
         let all = closed && line.count > 2 ? line + [line[0]] : line
-        xs = all.map { Double($0.x) }
-        ys = all.map { Double($0.y) }
+        let xs = all.map { Double($0.x) }, ys = all.map { Double($0.y) }
+        self.xs = xs
+        self.ys = ys
         isClosed = closed && line.count > 2
+        var blocks: [Block] = [], from = 0
+        while from < all.count - 1 {
+            let to = min(from + 12, all.count - 1), x = (xs[from...to].min()! + xs[from...to].max()!) / 2, y = (ys[from...to].min()! + ys[from...to].max()!) / 2
+            var reach = 0.0
+            for i in from...to { reach = max(reach, hypot(xs[i] - x, ys[i] - y)) }
+            blocks.append(Block(x: x, y: y, reach: reach, from: from, to: to))
+            from = to
+        }
+        self.blocks = blocks
     }
 
     var bounds: (x: ClosedRange<Double>, y: ClosedRange<Double>) {
@@ -283,34 +303,44 @@ struct RingField {
 
     /// Der nächste Ort auf der Strecke.
     func foot(_ x: Double, _ y: Double) -> Foot {
-        var best = Double.infinity, bx = 0.0, by = 0.0
-        xs.withUnsafeBufferPointer { px in
-            ys.withUnsafeBufferPointer { py in
-                for i in 1..<px.count {
-                    let ax = px[i - 1], ay = py[i - 1]
-                    let dx = px[i] - ax, dy = py[i] - ay
-                    let long = dx * dx + dy * dy
-                    var t = 0.0
-                    if long > 0 { t = min(1, max(0, ((x - ax) * dx + (y - ay) * dy) / long)) }
-                    let cx = ax + t * dx, cy = ay + t * dy
-                    let away = (x - cx) * (x - cx) + (y - cy) * (y - cy)
-                    if away < best { best = away; bx = cx; by = cy }
-                }
-            }
+        // Zuerst der Kreis, der am nächsten liegt: Danach fallen fast alle anderen weg.
+        var first = 0, least = Double.infinity
+        for i in blocks.indices {
+            let dx = blocks[i].x - x, dy = blocks[i].y - y, away = (dx * dx + dy * dy).squareRoot() - blocks[i].reach
+            if away < least { least = away; first = i }
         }
-        return Foot(away: best.squareRoot(), x: bx, y: by)
+        var best = Foot(away: .infinity, x: 0, y: 0)
+        search(blocks[first], x, y, &best)
+        for i in blocks.indices where i != first {
+            let dx = blocks[i].x - x, dy = blocks[i].y - y, near = best.away + blocks[i].reach
+            if dx * dx + dy * dy < near * near { search(blocks[i], x, y, &best) }
+        }
+        return best
     }
 
-    /// Umlaufzahl ungleich 0.
-    func contains(_ x: Double, _ y: Double) -> Bool {
-        var turns = 0
-        for i in 1..<xs.count {
-            let ax = xs[i - 1], ay = ys[i - 1], bx = xs[i], by = ys[i]
-            guard (ay <= y) != (by <= y) else { continue }
-            let side = (bx - ax) * (y - ay) - (by - ay) * (x - ax)
-            if by > ay, side > 0 { turns += 1 } else if by <= ay, side < 0 { turns -= 1 }
+    private func search(_ block: Block, _ x: Double, _ y: Double, _ best: inout Foot) {
+        var least = best.away * best.away
+        for i in (block.from + 1)...block.to {
+            let ax = xs[i - 1], ay = ys[i - 1], dx = xs[i] - ax, dy = ys[i] - ay
+            let long = dx * dx + dy * dy
+            var t = 0.0
+            if long > 0 { t = ((x - ax) * dx + (y - ay) * dy) / long }
+            if t < 0 { t = 0 } else if t > 1 { t = 1 }
+            let cx = ax + t * dx, cy = ay + t * dy
+            let away = (x - cx) * (x - cx) + (y - cy) * (y - cy)
+            if away < least { least = away; best = Foot(away: away.squareRoot(), x: cx, y: cy) }
         }
-        return turns != 0
+    }
+
+    /// Wo eine waagrechte Linie die Runde kreuzt, von links nach rechts, mit der Richtung (+1 oder −1). Innen ist, wo die Summe rechts davon nicht 0 ist.
+    func crossings(_ y: Double) -> [(x: Double, turn: Int)] {
+        var out: [(x: Double, turn: Int)] = []
+        for i in 1..<xs.count {
+            let ay = ys[i - 1], by = ys[i]
+            guard (ay <= y) != (by <= y) else { continue }
+            out.append((x: xs[i - 1] + (xs[i] - xs[i - 1]) * (y - ay) / (by - ay), turn: by > ay ? 1 : -1))
+        }
+        return out.sorted { $0.x < $1.x }
     }
 }
 
@@ -338,9 +368,12 @@ struct RingGrid {
         rows = Int((bounds.y.upperBound - bounds.y.lowerBound + 2 * margin) / cell) + 2
         away = Array(repeating: 0, count: columns * rows)
         for j in 0..<rows {
+            let y = y0 + Double(j) * cell, edges = field.isClosed ? field.crossings(y) : []
+            var passed = 0, turns = edges.reduce(0) { $0 + $1.turn }
             for i in 0..<columns {
-                let x = x0 + Double(i) * cell, y = y0 + Double(j) * cell
-                if field.isClosed, field.contains(x, y) { continue }
+                let x = x0 + Double(i) * cell
+                while passed < edges.count, edges[passed].x <= x { turns -= edges[passed].turn; passed += 1 }
+                if turns != 0 { continue }
                 away[j * columns + i] = field.foot(x, y).away
             }
         }

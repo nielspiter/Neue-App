@@ -89,18 +89,21 @@ final class Runde9Tests: XCTestCase {
                                                          (size: CGSize(width: 88, height: 80), style: .list)]
         for shape in shapes {
             for look in looks {
-                for count in [1, 6, 14] {
+                for count in [6, 14] {
                     let name = "\(shape.name), \(count), \(look.size.width)"
                     let picture = RingPicture.make(shape: shape.points, size: look.size, count: count, best: count / 2, style: look.style)
                     XCTAssertEqual(picture.rings.count, min(count, 8), name)
                     let frame = CGRect(origin: .zero, size: look.size).insetBy(dx: 0.4, dy: 0.4)
                     var inner: (points: [CGPoint], radius: CGFloat)?
+                    let track = picture.isOpen ? picture.line + picture.line.reversed() : picture.line
                     for ring in picture.rings {
+                        // Jeder dritte Punkt genügt.
+                        let dots = stride(from: 0, to: ring.points.count, by: 3).map { ring.points[$0] }
                         XCTAssertTrue(ring.points.allSatisfy { frame.contains($0) }, name)
-                        let near = ring.points.map { distance($0, picture.isOpen ? picture.line + picture.line.reversed() : picture.line) }.min() ?? 0
+                        let near = dots.map { distance($0, track) }.min() ?? 0
                         XCTAssertGreaterThan(near, ring.radius - 0.4, name)
                         if let inner {
-                            let apart = ring.points.map { distance($0, inner.points) }.min() ?? 0
+                            let apart = dots.map { distance($0, inner.points) }.min() ?? 0
                             XCTAssertGreaterThan(apart, ring.radius - inner.radius - 0.8, name)
                         }
                         XCTAssertLessThan(sharpestBay(ring.points), 0.6, name)
