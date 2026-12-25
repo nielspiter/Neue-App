@@ -4,13 +4,17 @@ import Foundation
 /// Kein Betrag, solange eine Frage offen ist, die über ja oder nein entscheidet; einzige Ausnahme ist der Grund, dann steht die Bedingung dabei.
 struct RightsCase {
     /// Offene Frage mit Antworten auf der Seite.
-    enum Question: Equatable { case booking, carrier, seat, notice, rerouted, rerouteDeparture }
+    enum Question: Equatable { case stay, booking, carrier, seat, notice, rerouted, rerouteDeparture }
 
     /// Der eine volle Knopf.
     enum Action: Equatable { case letter, enterArrival, whatHappened, chooseAirport }
 
     enum Line: Equatable {
         case carrier, seat, cause, notice, rerouted, rerouteDeparture, booking
+        /// Wer eine weitere Strecke auf dem Weg in die EU flog.
+        case otherCarrier(UUID)
+        /// Ob man vor diesem Flug nur umstieg.
+        case stay(UUID)
         case deadline
         /// Tatsache mit Haken oder Kreuz.
         case check(String, Bool)
@@ -24,7 +28,7 @@ struct RightsCase {
     var amount = 0
     /// Unter dem Betrag die Bedingung, sonst die Erklärung.
     var note = ""
-    /// Bis wann um Antwort gebeten wurde; leer, wenn die App es nicht weiß.
+    /// Bis wann um Antwort gebeten wurde; leer, wenn die App es nicht weiß. Steht der Vermerk nicht schon im Titel, auch wann gefordert.
     var reply = ""
     /// Nur bei einer Reise in einer Buchung: worauf das Ergebnis beruht.
     var basis = ""
@@ -40,17 +44,33 @@ struct RightsCase {
         c.delay = r.verdict == .ukRules || c.question == .rerouted || c.question == .rerouteDeparture ? nil : claim.delayMeasured
         c.lines = lines(claim, question: c.question)
         if claim.booking == .together, c.question == nil, r.verdict != .unclear { c.basis = T("rights.trip") }
+        guard let asked = claimedTitle(claim) else { return c }
+        if claim.booking == .open {
+            // Der Vermerk verschwindet nicht hinter der Frage.
+            c = RightsCase(title: asked, note: c.title + " " + c.note, reply: reply(claim, now: now), question: c.question, lines: c.lines)
+        } else if c.amount == 0 {
+            c.reply = asked
+        } else if !claim.claimedPart.isEmpty { c.basis = T("rights.claimedPart") }
         return c
+    }
+
+    /// „Gefordert am 26. Dez.“, bei einem Teil der Reise „Für OS 111 am 26. Dez. gefordert“.
+    static func claimedTitle(_ c: Claim) -> String? {
+        guard let at = c.claimedAt?.dayMonth() else { return nil }
+        return c.claimedPart.isEmpty ? T("rights.head.claimed", at) : T("rights.head.claimedPart", Claim.numbers(c.claimedPart), at)
     }
 
     // MARK: Offene Fragen
 
-    /// Erst der Flughafen, dann die Buchung, dann die Ankunft, dann wer flog, dann Vorlauf und Ersatzflug. `nil`, wenn nichts mehr offen ist.
+    /// Erst der Flughafen, dann der Aufenthalt, dann die Buchung, dann die Ankunft, dann wer flog, dann Vorlauf und Ersatzflug. `nil`, wenn nichts mehr offen ist.
     private static func pending(_ c: Claim, now: Date) -> RightsCase? {
         let r = c.rights
         if r.verdict == .unknown {
             let code = c.first.originAirport == nil ? c.first.origin : c.last.destination
             return RightsCase(title: T("rights.head.unknown"), note: T("rights.unknownText", code), action: .chooseAirport)
+        }
+        if let next = c.stayAt {
+            return RightsCase(title: T("rights.stayQuestion", next.originAirport?.city ?? next.origin), note: T("rights.stayText"), question: .stay)
         }
         if r.verdict == .needsBooking {
             return RightsCase(title: T("rights.bookingQuestion"), note: T("rights.bookingText", c.last.destinationAirport?.city ?? c.last.destination), question: .booking)
@@ -70,7 +90,9 @@ struct RightsCase {
 
     private static func airline(_ c: Claim) -> RightsCase {
         guard c.carrierLeg.carrier != nil else {
-            return RightsCase(title: T("rights.carrierQuestion"), note: T("rights.carrierNote"), question: .carrier)
+            // Bei mehreren Strecken steht dabei, um welche es geht.
+            let which = c.outside.count > 1 ? c.carrierLeg.displayNumber.unbroken + ": " : ""
+            return RightsCase(title: which + T("rights.carrierQuestion"), note: T("rights.carrierNote"), question: .carrier)
         }
         return RightsCase(title: T("rights.seat.title", c.carrierLeg.airlineCode), note: T("rights.seat.text"), question: .seat)
     }
@@ -95,8 +117,8 @@ struct RightsCase {
                 out = RightsCase(title: T("rights.head.cause"), amount: r.amount, note: T("rights.perPersonDepends"), action: .letter)
             }
             if r.reduced { out.note += ", " + T(reducedKey(c.input.disruption), Double(r.tier).money()) }
-            guard let claimed = c.claimedAt else { return out }
-            var done = RightsCase(title: T("rights.head.claimed", claimed.dayMonth()), amount: r.amount, note: out.note)
+            guard let claimed = claimedTitle(c) else { return out }
+            var done = RightsCase(title: claimed, amount: r.amount, note: out.note)
             done.reply = reply(c, now: now)
             return done
         case .movedForward:
@@ -129,18 +151,21 @@ struct RightsCase {
 
     /// Zuerst Menüs, dann die Frist, dann Tatsachen, am Ende die Flüge der Reise.
     private static func lines(_ c: Claim, question: Question?) -> [Line] {
-        let r = c.rights, input = c.input, flights = c.booking == .alone ? [] : c.shown.map { Line.leg($0.uuid) }
-        guard r.verdict != .unknown, r.verdict != .needsBooking else { return flights }
+        let r = c.rights, input = c.input, flights = c.flights.count == 1 ? [] : c.flights.map { Line.leg($0.uuid) }
+        let stays = c.stays.map { Line.stay($0.uuid) }
+        guard r.verdict != .unknown, c.booking != .open else { return stays + flights }
         var out: [Line] = []
         let cancelled = input.disruption == .cancellation, answered = c.asksCarrier && c.carrierLeg.carrier != nil
         if answered { out.append(.carrier) }
         if answered, c.carrierLeg.carrier == .ticket, c.carrierLeg.airline == nil, c.carrierLeg.airlineInEU != nil { out.append(.seat) }
+        out += c.outside.filter { $0.carrier != nil && $0.uuid != c.carrierLeg.uuid }.map { Line.otherCarrier($0.uuid) }
         // Der Grund entscheidet über Geld, außer bei Nichtbeförderung; „außergewöhnlich“ bleibt immer änderbar.
         let causeMatters = (r.amount > 0 || question == .rerouted || input.cause == .extraordinary) && input.disruption != .deniedBoarding
         if causeMatters, !c.awaitsArrival { out.append(.cause) }
         if cancelled, input.cancellationNoticeDays != nil { out.append(.notice) }
         if cancelled, input.rerouted != nil, question != .rerouted { out.append(.rerouted) }
-        if cancelled, input.rerouteEarlierMinutes != nil, Eu261.asksForReroute(input) { out.append(.rerouteDeparture) }
+        if cancelled, c.subject.rerouteEarlierMinutes != nil, Eu261.asksForReroute(input) { out.append(.rerouteDeparture) }
+        out += stays
         if c.linked.count > 1 { out.append(.booking) }
         if r.amount > 0, !c.awaitsArrival { out.append(.deadline) }
         return out + facts(c, question: question, answered: answered) + flights
@@ -225,9 +250,10 @@ struct ClaimLetter: Equatable {
         case .deniedBoarding: what = T("letter.denied")
         default: what = T("letter.delayed", max(0, claim.input.arrivalDelayMinutes ?? 0).hoursMinutes)
         }
-        return T("letter.body", airline(flight), flight.displayNumber.unbroken, flight.scheduledDeparture.fullDay(in: flight.originAirport?.timeZone),
+        let text = T("letter.body", airline(flight), flight.displayNumber.unbroken, flight.scheduledDeparture.fullDay(in: flight.originAirport?.timeZone),
                  flight.originAirport?.city ?? flight.origin, flight.destinationAirport?.city ?? flight.destination,
-                 what, Double(amount).money(), flight.bookingCode.ifEmpty("—")).components(separatedBy: "\n\n")
+                 what, Double(amount).money(), flight.bookingCode.ifEmpty(gap))
+        return withoutGap(text).components(separatedBy: "\n\n")
     }
 
     /// Eine Reise in einer Buchung: alle geplanten Flüge, die ganze Strecke und was schiefging.
@@ -238,10 +264,20 @@ struct ClaimLetter: Equatable {
         case .deniedBoarding: what = T("letter.trip.denied", number)
         default: what = T("letter.trip.delayed", max(0, claim.input.arrivalDelayMinutes ?? 0).hoursMinutes)
         }
-        let numbers = claim.legs.map { $0.displayNumber.unbroken }.formatted(.list(type: .and).locale(AppLang.locale))
+        // Kam der Ersatzflug aus eigenem Grund zu spät, gehört er dazu.
+        let all = claim.legs + (claim.legs.contains { $0.uuid == claim.subject.uuid } ? [] : [claim.subject])
+        let numbers = all.map { $0.displayNumber.unbroken }.formatted(.list(type: .and).locale(AppLang.locale))
         let from = claim.first.originAirport?.city ?? claim.first.origin, to = claim.last.destinationAirport?.city ?? claim.last.destination
-        let code = claim.legs.first { !$0.bookingCode.isEmpty }?.bookingCode ?? "—"
-        return T("letter.trip", from, to, claim.first.scheduledDeparture.fullDay(in: claim.first.originAirport?.timeZone), numbers, what, Double(amount).money(), code)
+        let code = claim.legs.first { !$0.bookingCode.isEmpty }?.bookingCode ?? gap
+        return withoutGap(T("letter.trip", from, to, claim.first.scheduledDeparture.fullDay(in: claim.first.originAirport?.timeZone), numbers, what, Double(amount).money(), code))
+    }
+
+    private static let gap = "\u{1}"
+
+    /// Ohne Buchungscode entfällt der ganze Satz dazu.
+    private static func withoutGap(_ text: String) -> String {
+        guard let hole = text.range(of: gap), let stop = text.range(of: ". ", options: .backwards, range: text.startIndex..<hole.lowerBound) else { return text }
+        return String(text[..<stop.lowerBound]) + String(text[hole.upperBound...])
     }
 
     /// Flog eine andere, richtet sich die Forderung an sie. Ihren Namen kennt die App nicht.

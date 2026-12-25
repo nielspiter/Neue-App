@@ -18,7 +18,8 @@ import Foundation
 ///   als 4 h später ankommt; unter 7 Tagen bei höchstens 1 h früher und weniger als 2 h später.
 /// - Ohne Angabe, wie lange vorher die Annullierung mitgeteilt wurde, fragt die App: Ab 14 Tagen stünde nichts zu.
 /// - Ohne Angabe, ob es einen Ersatzflug gab, nennt die App bei Annullierung keinen festen Betrag, sondern fragt.
-/// - Mehrere Flüge in einer Buchung sind ein Ganzes (`Claim`): EuGH C-537/17 für die Geltung, C-559/16 für die Entfernung.
+/// - Mehrere Flüge in einer Buchung sind ein Ganzes (`Trips`, `Claim`): EuGH C-537/17 für die Geltung, C-559/16 für die Entfernung. Hin- und
+///   Rückflug bleiben zwei (EuGH C-173/07).
 /// - Großbritannien hat seit dem Austritt eine eigene, fast gleiche Regelung (UK 261): dafür nur ein Hinweis, kein Betrag. Bei Ankunft dort aus
 ///   einem Drittland gilt sie, wenn eine britische oder EU-Airline flog. Die Flugnummer sagt das nicht, darum nennt der Hinweis die Bedingung.
 /// - Art. 5(3): keine Entschädigung bei außergewöhnlichen Umständen (Unwetter, Fluglotsenstreik, Sicherheitsrisiko).
@@ -91,6 +92,8 @@ enum Eu261 {
         case needsNotice
         /// Etwas ging schief, und offen ist, ob mehrere Flüge eine Buchung waren (nur `Claim`).
         case needsBooking
+        /// Etwas ging schief, und offen ist, ob man an einem Ort nur umstieg oder dort blieb (nur `Claim`).
+        case needsStay
         /// Eine Buchung mit einer Strecke, bei der nicht sicher ist, ob die Verordnung gilt (nur `Claim`).
         case unclear
         /// EU-Recht gilt nicht, aber die britische Regelung kann gelten.
@@ -106,12 +109,12 @@ enum Eu261 {
         var showsAmount: Bool {
             switch self {
             case .likely, .depends, .none: return true
-            case .needsAirline, .needsReroute, .needsNotice, .needsBooking, .unclear, .needsArrival, .movedForward, .ukRules, .unknown: return false
+            case .needsAirline, .needsReroute, .needsNotice, .needsBooking, .needsStay, .unclear, .needsArrival, .movedForward, .ukRules, .unknown: return false
             }
         }
 
         /// Wartet auf eine Antwort des Nutzers.
-        var isOpenQuestion: Bool { [.needsAirline, .needsReroute, .needsNotice, .needsBooking].contains(self) }
+        var isOpenQuestion: Bool { [.needsAirline, .needsReroute, .needsNotice, .needsBooking, .needsStay].contains(self) }
     }
 
     /// Ein Prüfpunkt mit Text-Schlüssel und Ergebnis (für „Warum“).
@@ -133,7 +136,7 @@ enum Eu261 {
         var amount: Int {
             switch verdict {
             case .likely(let a), .depends(let a): return a
-            case .none, .unknown, .needsAirline, .needsReroute, .needsNotice, .needsBooking, .unclear, .needsArrival, .movedForward, .ukRules: return 0
+            case .none, .unknown, .needsAirline, .needsReroute, .needsNotice, .needsBooking, .needsStay, .unclear, .needsArrival, .movedForward, .ukRules: return 0
             }
         }
     }
@@ -247,8 +250,8 @@ enum Eu261 {
     /// Nicht mitgeflogen: nichts zu prüfen.
     static func nothing(_ input: Input) -> Result { plain(.none, input) }
 
-    /// Erst muss feststehen, ob es eine Buchung war.
-    static func waiting(_ input: Input) -> Result { plain(.needsBooking, input) }
+    /// Erst muss feststehen, ob man nur umstieg (`stay`) und ob es eine Buchung war.
+    static func waiting(_ input: Input, stay: Bool) -> Result { plain(stay ? .needsStay : .needsBooking, input) }
 
     /// Ob die Verordnung gilt, ist nicht sicher: „unklar“ statt Betrag, wo es darauf ankäme; wo auch sonst nichts zustünde, bleibt es dabei.
     static func doubtful(_ input: Input) -> Result {

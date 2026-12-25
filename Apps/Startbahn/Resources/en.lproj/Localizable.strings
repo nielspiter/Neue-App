@@ -453,3 +453,12 @@
 "letter.trip.delayed" = "I arrived at the final destination %@ later than planned.";
 "letter.trip.cancelled" = "Flight %@ was cancelled.";
 "letter.trip.denied" = "Flight %@ left without me against my will (denied boarding).";
+"rights.stayQuestion" = "Only changing planes in %@?";
+"rights.stayText" = "If you stayed there longer, a new trip began afterwards, even in the same booking. Outbound and return count separately.";
+"rights.stay" = "Stop in %@";
+"rights.stay.no" = "Only changed planes";
+"rights.stay.yes" = "Stayed there";
+"rights.stayAsk" = "State your stop";
+"rights.head.claimedPart" = "Claimed for %1$@ on %2$@";
+"rights.claimedPart" = "The amount is due only once for the whole trip. What you already claimed is part of it.";
+"conn.missedAsk" = "Missed your connection?";

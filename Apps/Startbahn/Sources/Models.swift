@@ -63,6 +63,9 @@ final class Flight {
     var replyBy: Date?
     /// Gehört dieser Flug zur selben Buchung wie der davor? Laut Nutzer, `nil` = nicht beantwortet (auch bei allen älteren Flügen).
     var bookedTogether: Bool?
+    /// Lag vor diesem Flug ein Aufenthalt? `true` = dort geblieben, `false` = nur umgestiegen, laut Nutzer. `nil` = nicht beantwortet (auch bei allen
+    /// älteren Flügen).
+    var stayed: Bool?
     /// Anschluss verpasst: Mit diesem Flug ging es stattdessen weiter. Der verpasste bleibt unter „Rechte“, weil seine geplante Ankunft zählt.
     var replacedBy: UUID?
 

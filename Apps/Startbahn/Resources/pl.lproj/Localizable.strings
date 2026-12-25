@@ -453,3 +453,12 @@
 "letter.trip.delayed" = "Przylot do celu podróży nastąpił %@ później niż planowano.";
 "letter.trip.cancelled" = "Lot %@ został odwołany.";
 "letter.trip.denied" = "Lot %@ odleciał beze mnie wbrew mojej woli (odmowa przyjęcia na pokład).";
+"rights.stayQuestion" = "Tylko przesiadka (%@)?";
+"rights.stayText" = "Dłuższy pobyt kończy podróż, a potem zaczyna się nowa, nawet w tej samej rezerwacji. Lot tam i lot powrotny liczą się osobno.";
+"rights.stay" = "Postój: %@";
+"rights.stay.no" = "Tylko przesiadka";
+"rights.stay.yes" = "Dłuższy pobyt";
+"rights.stayAsk" = "Podaj postój";
+"rights.head.claimedPart" = "Zgłoszono za %1$@ dnia %2$@";
+"rights.claimedPart" = "Za całą podróż kwota należy się tylko raz. To, co już zgłoszono, jest jej częścią.";
+"conn.missedAsk" = "Przesiadka stracona?";

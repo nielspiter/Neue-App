@@ -113,6 +113,8 @@ classic · counter · rows · links · planThenMain · comparison · checklist �
 - **Großbritannien:** Ankunft dort von außerhalb der EU zeigt immer den Hinweis auf UK 261 mit der Bedingung „wenn eine britische oder EU-Airline flog“, nie „kein Anspruch“ und nie einen Betrag.
   Die Regel stammt aus einem Suchauszug der Tabelle der Behörde CAA, das Dokument selbst war gesperrt. **Offen:** nachlesen.
 - **Eine Buchung:** Kam der erste Flug zu spät für den Anschluss, sagt sein Fall, dass bei einer Buchung die Ankunft am letzten Ziel zählt. Ob es eine Buchung war, weiß die App nicht und sagt das.
+- **Fälle (Runde 11):** Jeder Flug steht in genau einem Fall, gebildet nur in `Sources/Faelle.swift` (`Trips`; die Regeln stehen dort oben). Hin- und Rückflug sind
+  zwei Reisen, auch in einer Buchung; ist nicht klar, wo der Aufenthalt lag, fragt die App. Geprüft wird das mit `Tests/FallTabelle.swift` (über 500 Reisen).
 - **Antwortdatum** (`replyBy`, freiwillig): nur, wenn das Schreiben kopiert und danach markiert wurde; 14 Tage wie im Text. Ältere Einträge zeigen keines.
 - **Name und IBAN** im Schreiben stehen nur im geöffneten Blatt (`ClaimLetter`), nie in SwiftData, UserDefaults, Protokoll oder Mitteilung. Zwischenablage nur auf diesem iPhone, 10 Minuten.
 - **Bahn maßstäblich** ab dem ersten Halt; Verspätung als Winkel, annulliert als Kreuze. Keine Platzhalter-Uhrzeit mehr: „Eintragen“, bis eine getippt ist.

@@ -453,3 +453,12 @@
 "letter.trip.delayed" = "Llegué al destino final %@ más tarde de lo previsto.";
 "letter.trip.cancelled" = "El vuelo %@ fue cancelado.";
 "letter.trip.denied" = "El vuelo %@ salió sin mí contra mi voluntad (embarque denegado).";
+"rights.stayQuestion" = "¿Solo cambió de avión en %@?";
+"rights.stayText" = "Si se quedó más tiempo, después empezó otro viaje, aunque fuera la misma reserva. La ida y la vuelta cuentan por separado.";
+"rights.stay" = "Parada en %@";
+"rights.stay.no" = "Solo cambio de avión";
+"rights.stay.yes" = "Me quedé allí";
+"rights.stayAsk" = "Indicar la parada";
+"rights.head.claimedPart" = "Reclamado por %1$@ el %2$@";
+"rights.claimedPart" = "El importe solo corresponde una vez por todo el viaje. Lo ya reclamado forma parte de él.";
+"conn.missedAsk" = "¿Perdió la conexión?";

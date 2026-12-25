@@ -233,8 +233,10 @@ final class ReiseTests: XCTestCase {
         XCTAssertEqual(fall(b, [a, b], wien(25, 12, 0)).question, .rerouted)
         a.rerouted = false
         XCTAssertEqual(Claim.of(b, in: [a, b]).rights.verdict, .depends(amount: 600))
+        // Lange vorher annulliert gibt es dafür nichts; LH 400 zählt dann für sich weiter (R3), seine Ankunft fehlt noch.
         a.cancellationNoticeDays = 20
-        XCTAssertEqual(Claim.of(b, in: [a, b]).rights.verdict, .none)
+        XCTAssertEqual(Claim.of(a, in: [a, b]).rights.verdict, .none)
+        XCTAssertEqual(Claim.of(b, in: [a, b]).rights.verdict, .needsArrival)
     }
 
     /// Gefragt wird nur, wenn etwas schiefging; Hin- und Rückflug, Beispiele und alte Flüge ohne Störung sind keine Reise.
@@ -260,7 +262,7 @@ final class ReiseTests: XCTestCase {
         b.setArrival(b.scheduledArrival.addingTimeInterval(400 * 60))
         b.bookedTogether = true
         XCTAssertEqual(RightsView.claims([a, b], now: wien(26, 0, 0)).filter { RightsView.counts($0) }.count, 1)
-        Claim.of(a, in: [a, b]).last.markClaimed(letterCopied: true, now: wien(26, 9, 0))
+        Claim.of(a, in: [a, b]).markClaimed(letterCopied: true, now: wien(26, 9, 0))
         XCTAssertTrue(fall(a, [a, b], wien(26, 10, 0)).title.contains(wien(26, 9, 0).dayMonth()))
         XCTAssertEqual(RightsView.claims([a, b], now: wien(26, 10, 0)).filter { RightsView.counts($0) }.count, 0)
     }

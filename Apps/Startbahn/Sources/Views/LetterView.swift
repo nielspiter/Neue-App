@@ -171,7 +171,7 @@ struct LetterView: View {
     static func pasteOptions(now: Date) -> [UIPasteboard.OptionsKey: Any] { [.localOnly: true, .expirationDate: now.addingTimeInterval(600)] }
 
     private func markClaimed() {
-        claim.last.markClaimed(letterCopied: true, now: now)
+        claim.markClaimed(letterCopied: true, now: now)
         Haptics.success()
         dismiss()
     }

@@ -33,9 +33,9 @@ struct LogbookView: View {
                         places.padding(.top, 24)
                         let shown = Array(flown.prefix(30))
                         let longest = shown.compactMap(\.distanceKm).max() ?? 0
-                        let days = Timeline(flights)
+                        let trips = Trips(flights)
                         VStack(spacing: 0) {
-                            ForEach(shown, id: \.uuid) { entry($0, claim: Claim.of($0, in: days.around($0)), longest: longest) }
+                            ForEach(shown, id: \.uuid) { entry($0, claim: trips.claim(of: $0), longest: longest) }
                             Line()
                         }
                         .padding(.top, 24)
@@ -158,8 +158,8 @@ struct LogbookView: View {
                 .buttonStyle(.plain)
                 ends {
                     Text(day).schrift(.t15).foregroundStyle(Palette.muted).frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
-                    // Bei einer Reise in einer Buchung nur am letzten Flug.
-                    if claim.rights.amount > 0, claim.claimedAt == nil, claim.booking == .alone || claim.arriving.uuid == f.uuid {
+                    // Bei mehreren Flügen nur an dem, mit dem man ankam.
+                    if claim.rights.amount > 0, claim.claimedAt == nil, claim.arriving.uuid == f.uuid {
                         // Dieselbe Handlung und dasselbe Wort wie unter „Rechte“; die Fläche ragt über die Zeile hinaus und dehnt nichts.
                         Button(claim.awaitsArrival ? T("rights.addArrival") : T("rights.demand", Double(claim.rights.amount).money())) {
                             nav.rightsFlight = f.uuid

@@ -61,7 +61,8 @@ extension View {
 #if DEBUG
 extension DemoData {
     /// `-seedDemo YES` die Reise und drei vergangene Flüge, `-shotTrip <Name>` eine andere Reise, `-shotSample YES` als Beispiele,
-    /// `-shotCase <Nummer>` ein Rechte-Fall, `-shotDelay 60` verspäteter erster Flug, `-shotArrived 195` so viel später gelandet, `-shotCancel YES` annulliert, `-shotClaimed letter|plain` gefordert.
+    /// `-shotCase <Nummer>` ein Rechte-Fall, `-shotDelay 60` verspäteter erster Flug, `-shotArrived 195` so viel später gelandet, `-shotCancel YES` annulliert,
+    /// `-shotClaimed letter|plain` gefordert, mit `-shotClaimedFlight OS111` dieser Flug.
     /// `-shotRebooked YES` neuer Anschluss LH 402 statt LH 400, `-shotBooked YES|NO` die Antwort auf „Alle Flüge in einer Buchung?“.
     @MainActor
     static func seedShot(into context: ModelContext) {
@@ -88,8 +89,8 @@ extension DemoData {
         if d.object(forKey: "shotBooked") != nil {
             for f in all where f.number == "LH400" || f.number == "OS811" || f.number == "EK48" { f.bookedTogether = d.bool(forKey: "shotBooked") }
         }
-        if let claimed = d.string(forKey: "shotClaimed"), let f = all.first(where: { $0.number == "EW9581" }) {
-            f.markClaimed(letterCopied: claimed == "letter", now: .now.addingTimeInterval(-3 * 86_400))
+        if let claimed = d.string(forKey: "shotClaimed"), let f = all.first(where: { $0.number == d.string(forKey: "shotClaimedFlight") ?? "EW9581" }) {
+            f.markClaimed(letterCopied: claimed == "letter", now: .now.addingTimeInterval(d.object(forKey: "shotClaimedFlight") == nil ? -3 * 86_400 : -86_400))
         }
         try? context.save()
     }
@@ -142,6 +143,13 @@ extension DemoData {
             let first = make("OS111", "VIE", "FRA", at(-2, 6, 50), 85), next = make("LH400", "FRA", "JFK", at(-2, 10, 5), 530)
             first.actualArrival = first.scheduledArrival.addingTimeInterval(130 * 60)
             return [first, next]
+        case "daytrip":
+            // Morgens Wien–Hamburg vier Stunden zu spät, abends über München zurück, eine Buchung.
+            let out = make("OS171", "VIE", "HAM", at(-2, 7, 0), 95)
+            let back = [make("LH2085", "HAM", "MUC", at(-2, 18, 0), 75), make("LH2332", "MUC", "VIE", at(-2, 20, 30), 60)]
+            out.setArrival(out.scheduledArrival.addingTimeInterval(240 * 60))
+            back.forEach { $0.setArrival($0.scheduledArrival) }
+            return [out] + back
         case "inbound":
             // New York–Frankfurt–Wien mit Lufthansa: Die ganze Strecke zählt, nicht nur die letzten 620 km.
             let first = make("LH401", "JFK", "FRA", at(-3, 16, 0, ny), 440), next = make("OS811", "FRA", "VIE", at(-2, 7, 30), 85)
