@@ -252,7 +252,7 @@ struct TimelineRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if !isLarge, let first = lifted.first {
-                // Ohne Orange: Bei 90 kg wäre die ganze 15er neu und sähe nach viel mehr als „+5“ aus.
+                // Ohne Orange: Der Zuwachs steht schon als Zahl daneben.
                 LiftImage(lift: lift(first), kg: first.kg, place: .row)
                     .frame(width: 96, height: 96)
             }

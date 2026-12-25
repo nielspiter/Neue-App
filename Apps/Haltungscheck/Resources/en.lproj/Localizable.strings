@@ -839,7 +839,6 @@
 "rest.next.set" = "Next: set %1$d of %2$d";
 "routine.sets.one" = "1 set";
 "set.reps" = "Reps";
-"set.reps.other" = "Other number";
 "set.weight" = "Weight";
 "stats.before" = "%@ last week";
 "stats.more" = "%@ more than last week";
@@ -889,6 +888,8 @@
 "paywall.next.fourth" = "Your fourth, for example";
 "paywall.next.other" = "Your next one, for example";
 "paywall.next.more" = "and %d more";
+"paywall.slot.free" = "free";
+"paywall.slot.open" = "No routine yet";
 "paywall.row.notrial" = "no free trial";
 "set.log" = "Log set";
 "set.log.short" = "Log";

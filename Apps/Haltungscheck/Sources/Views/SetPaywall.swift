@@ -3,7 +3,7 @@ import StoreKit
 import SwiftData
 import PhotoCore
 
-/// Bezahlseite: ein Beispiel für die nächste Routine mit ihren Übungen und dem Gerät der ersten, darunter, was gratis bleibt.
+/// Bezahlseite: die eigenen Routinen durchgezählt, drei davon gratis, darunter groß als Beispiel die nächste mit ihren Übungen.
 /// Zwei Preise, ein Knopf, ein Satz zu Abbuchung und Kündigung. Preise und Probetage kommen immer von Apple; ohne Antwort
 /// stehen keine da. Orange kommt hier nicht vor, denn es heißt überall „mehr als letztes Mal“.
 struct SetPaywall: View {
@@ -89,12 +89,26 @@ struct SetPaywall: View {
         let next: StarterPlan?
         /// „Als vierte zum Beispiel“ stimmt nur, solange die gratis Plätze noch reichen.
         let isFourth: Bool
+        /// Die Plätze davor, höchstens so viele, wie gratis sind; `name` fehlt, wo noch keine Routine ist.
+        let slots: [Slot]
+        /// Nummer der Routine im Beispiel.
+        var nextNumber: Int { (slots.last?.number ?? 0) + 1 }
+
+        struct Slot: Equatable {
+            let number: Int
+            let name: String?
+            let isFree: Bool
+        }
 
         init(own: [Routine], free: Int = FreeLimits.routines) {
             let names = Set(own.map(\.name))
             let open = StarterPlan.all.filter { !names.contains($0.title) }
             next = open.first { $0.hasBarbell } ?? open.first
             isFourth = own.count <= free
+            let count = max(own.count, free)
+            slots = (max(count - free, 0)..<count).map { index in
+                Slot(number: index + 1, name: own.indices.contains(index) ? own[index].name : nil, isFree: index < free)
+            }
         }
 
         /// Übungen des Beispiels: bis vier alle, sonst die ersten drei und wie viele noch folgen.
@@ -110,14 +124,13 @@ struct SetPaywall: View {
             if typeSize.isAccessibilitySize {
                 ScrollView { largeColumn }
             } else {
-                // Alles auf einer Seite. Passt es nicht, wird erst das Bild kleiner, dann entfällt es; reicht auch das nicht, rollt der obere
-                // Teil, und Preise und Knopf bleiben unten stehen.
+                // Alles auf einer Seite. Passt es nicht, rücken erst die Zeilen zusammen; reicht auch das nicht, rollt der obere Teil, und
+                // Preise und Knopf bleiben unten stehen.
                 ViewThatFits(in: .vertical) {
-                    column(image: 163)
-                    column(image: 130)
-                    column(image: 0)
+                    column(row: 40)
+                    column(row: 32)
                     ScrollView {
-                        intro(image: 0).padding(.bottom, 16)
+                        intro(row: 40).padding(.bottom, 16)
                     }
                     .safeAreaInset(edge: .bottom, spacing: 0) { offer.thumbPanel() }
                 }
@@ -140,21 +153,21 @@ struct SetPaywall: View {
         } message: { Text($0.message) }
     }
 
-    private func column(image: CGFloat) -> some View {
+    private func column(row: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            intro(image: image)
+            intro(row: row)
             Spacer(minLength: 12)
             offer.padding(.horizontal, 20)
         }
     }
 
-    private func intro(image: CGFloat) -> some View {
+    private func intro(row: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             title
-            example(image: image).padding(.top, image > 140 ? 32 : 20)
+            example(row: row).padding(.top, row > 36 ? 20 : 12)
             explanation
                 .padding(.horizontal, 20)
-                .padding(.top, image > 140 ? 28 : 18)
+                .padding(.top, row > 36 ? 22 : 16)
         }
     }
 
@@ -165,12 +178,12 @@ struct SetPaywall: View {
         }
     }
 
-    /// Größte Schrift: Titel, Preis und Knopf, danach das Beispiel ohne Bild und was gratis bleibt.
+    /// Größte Schrift: Titel, Preis und Knopf, danach die Routinen und was gratis bleibt.
     private var largeColumn: some View {
         VStack(alignment: .leading, spacing: 20) {
             title
             offer.padding(.horizontal, 20)
-            example(image: 0)
+            example(row: 40)
             explanation.padding(.horizontal, 20)
         }
         .padding(.bottom, 20)
@@ -186,59 +199,70 @@ struct SetPaywall: View {
 
     // MARK: Beispiel
 
-    /// Die nächste Routine als Beispiel, rechts das Gerät ihrer ersten Übung (`image` 0: ohne). Kein Gewicht und kein Orange, denn
-    /// es gibt sie noch nicht.
-    @ViewBuilder
-    private func example(image: CGFloat) -> some View {
+    /// Eine Liste statt eines Bildes: was es gratis gibt, und die Nummer, um die es hier geht.
+    private func example(row: CGFloat) -> some View {
         let shelf = Shelf(own: routines)
-        if let plan = shelf.next {
-            HStack(alignment: .top, spacing: 0) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(shelf.isFourth ? T("paywall.next.fourth") : T("paywall.next.other"))
-                        .font(Brand.font(.body))
-                        .foregroundStyle(Brand.muted)
-                    Text(plan.title.softHyphens)
-                        .font(Brand.headingBig(26))
-                        .foregroundStyle(Brand.ink)
-                        .padding(.top, 2)
-                    exampleLifts(plan).padding(.top, 8)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if image > 0, let first = plan.items.first {
-                    let lift = LiftLibrary.lift(first.liftID)
-                    LiftImage(lift: lift, kg: lift.equipment == .barbell ? Self.onePlate() : nil, place: .offer)
-                        .frame(width: image * 157 / 163, height: image)
-                        .padding(.top, 32)
-                }
-            }
-            .padding(.leading, 20)
-            .padding(.trailing, image > 0 ? 15 : 20)
-            .accessibilityElement(children: .combine)
-        }
-    }
-
-    private func exampleLifts(_ plan: StarterPlan) -> some View {
-        let list = Shelf.lines(plan)
         return VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(list.names.enumerated()), id: \.offset) { index, name in
-                Text(name.softHyphens)
-                    .font(Brand.font(.body, weight: index == 0 ? .medium : .regular))
-                    .foregroundStyle(Brand.ink)
-                    .frame(minHeight: 30, alignment: .leading)
-            }
-            if list.more > 0 {
-                Text(T("paywall.next.more", list.more))
-                    .font(Brand.font(.body))
-                    .foregroundStyle(Brand.muted)
-                    .frame(minHeight: 30, alignment: .leading)
+            ForEach(shelf.slots, id: \.number) { slotRow($0, height: row) }
+            if let plan = shelf.next {
+                nextRow(plan, shelf: shelf).padding(.top, 12)
             }
         }
+        .padding(.horizontal, 20)
+        // Darüber blieben neben Nummer und „gratis“ nur Wortstücke.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    /// Stange mit der größten Scheibe auf jeder Seite.
-    static func onePlate(unit: WeightUnit = .current) -> Double {
-        unit.kilograms(from: LiftLoad.bar(.barbell, unit: unit) + 2 * (unit.plates.max() ?? 20))
+    private func slotRow(_ slot: Shelf.Slot, height: CGFloat) -> some View {
+        HStack(spacing: 10) {
+            slotNumber(slot.number, size: 26)
+            Text((slot.name ?? T("paywall.slot.open")).softHyphens)
+                .font(Brand.font(.body))
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            if slot.isFree { Text(T("paywall.slot.free")).font(Brand.font(.subheadline)) }
+        }
+        .foregroundStyle(Brand.muted)
+        .frame(minHeight: height)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func nextRow(_ plan: StarterPlan, shelf: Shelf) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            slotNumber(shelf.nextNumber, size: 48)
+                .foregroundStyle(Brand.ink)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(shelf.isFourth ? T("paywall.next.fourth") : T("paywall.next.other"))
+                    .font(Brand.font(.subheadline))
+                    .foregroundStyle(Brand.muted)
+                Text(plan.title.softHyphens)
+                    .font(Brand.heading(.title2))
+                    .foregroundStyle(Brand.ink)
+                Text(Self.liftLine(plan).softHyphens)
+                    .font(Brand.font(.subheadline))
+                    .foregroundStyle(Brand.muted)
+                    .padding(.top, 4)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Alle Nummern stehen in einer Spalte, damit die Namen bündig beginnen.
+    private func slotNumber(_ number: Int, size: CGFloat) -> some View {
+        Text("\(number)")
+            .font(Brand.big(size))
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .frame(width: typeSize.isAccessibilitySize ? 56 : 34, alignment: .leading)
+    }
+
+    /// „Goblet-Kniebeuge, Rumänisches Kreuzheben, Beinpresse und 2 weitere“.
+    static func liftLine(_ plan: StarterPlan) -> String {
+        let list = Shelf.lines(plan)
+        let names = list.names.joined(separator: ", ")
+        return list.more > 0 ? names + " " + T("paywall.next.more", list.more) : names
     }
 
     /// Was das Abo sonst noch bringt und was ohne bleibt.

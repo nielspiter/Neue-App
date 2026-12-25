@@ -512,7 +512,7 @@ struct LiftDetailView: View {
 }
 
 /// Winkel auf einer Skala von 0 bis 180°: grau und beschriftet der Zielbereich („Ziel 50–100°“), ein Punkt für den
-/// geschätzten Wert. Außerhalb des Zielbereichs stehen Punkt und Wert orange da.
+/// geschätzten Wert. Außerhalb des Zielbereichs ist der Punkt offen und der Wert kräftig; Orange bleibt dem Gewicht vorbehalten.
 struct AngleSpanScale: View {
     let result: AngleResult
 
@@ -527,8 +527,8 @@ struct AngleSpanScale: View {
                     .foregroundStyle(Brand.ink)
                 Spacer(minLength: 4)
                 Text(T("angle.short", AngleText.shown(result)))
-                    .font(Brand.font(.body))
-                    .foregroundStyle(isOutside ? Brand.accent : Brand.ink)
+                    .font(Brand.font(.body, weight: isOutside ? .medium : .regular))
+                    .foregroundStyle(isOutside ? Brand.ink : Brand.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             GeometryReader { geo in
@@ -544,7 +544,8 @@ struct AngleSpanScale: View {
                             .offset(x: low * width)
                     }
                     Circle()
-                        .fill(isOutside ? Brand.accent : Brand.ink)
+                        .fill(isOutside ? Brand.page : Brand.ink)
+                        .overlay { if isOutside { Circle().strokeBorder(Brand.ink, lineWidth: 3) } }
                         .frame(width: 12, height: 12)
                         .offset(x: position(result.degrees) * width - 6)
                 }

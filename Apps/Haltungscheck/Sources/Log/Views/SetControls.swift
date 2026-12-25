@@ -11,29 +11,22 @@ enum StepMath {
         return max(0, (start + Double(steps)) * step)
     }
 
+    /// Wie `advance`; steht noch nichts da, setzt der erste Tipp den Startwert, statt bei 0 zu beginnen.
+    static func next(_ value: Double?, start: Double?, steps: Int, step: Double, snap: Bool) -> Double {
+        guard let value else { return start ?? advance(0, steps: steps, step: step, snap: snap) }
+        return advance(value, steps: steps, step: step, snap: snap)
+    }
+
     /// Wie viele Schritte ein Wisch bedeutet: nach oben mehr, je 26 pt ein Schritt.
     static func steps(forDrag height: CGFloat) -> Int {
         Int((-height / 26).rounded(.towardZero))
     }
 }
 
-/// Die fünf Zahlen zum Antippen für Wiederholungen oder Sekunden. Sie bleiben während eines Satzes stehen, damit der
-/// Daumen dieselbe Stelle trifft; nur eine getippte Zahl außerhalb rückt die Reihe nach.
-enum AmountRow {
-    static func values(around base: Int, step: Int) -> [Int] {
-        let step = max(step, 1)
-        let first = max(base - 2 * step, step)
-        return (0..<5).map { first + $0 * step }
-    }
-
-    static func shown(value: Int?, anchor: Int, step: Int) -> [Int] {
-        let row = values(around: anchor, step: step)
-        guard let value, value > 0, !row.contains(value) else { return row }
-        return values(around: value, step: step)
-    }
-
-    /// Mitte der Reihe, solange noch nichts eingetragen ist.
-    static func fallback(measure: Measure) -> Int { measure == .time ? 30 : 10 }
+/// Womit die Zahl beginnt, wenn es weder ein letztes Mal noch ein Ziel gibt: Der erste Tipp auf + oder − setzt sie.
+enum AmountStart {
+    /// In der gespeicherten Größe: Wiederholungen oder Sekunden.
+    static func stored(_ lift: Lift) -> Int { lift.countsMinutes ? 600 : lift.measure == .time ? 30 : 10 }
 }
 
 /// Dauer bei Ausdauer-Übungen: Anzeige und Eingabe in Minuten, gespeichert in Sekunden. Sonst unverändert.
@@ -119,40 +112,41 @@ struct SetLoad: View {
         }
     }
 
+    /// Nur was auf jede Seite kommt. Die Stange und jede Scheibe einzeln stehen im Scheibenrechner, ein Tipp öffnet ihn.
     private func numbers(_ side: SideLoad) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            small(T("plates.perside"))
+        VStack(alignment: .leading, spacing: 3) {
+            Text(T("plates.perside"))
+                .font(Brand.font(.subheadline))
+                .foregroundStyle(Brand.muted)
             Self.chain(side)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .padding(.top, 3)
-            if side.plus > 0.01 {
-                small(T("more.by", WeightUnit.current.label(LogMath.kg(side.plus)))).padding(.top, 2)
-            }
-            small(T("plates.bar.kg", WeightUnit.current.label(LogMath.kg(side.bar)))).padding(.top, 14)
         }
         // Neben dem Bild ist nur die linke Hälfte frei.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .frame(maxWidth: 190, alignment: .leading)
+        .frame(maxWidth: 200, alignment: .leading)
         .padding(.leading, 20)
     }
 
-    private func small(_ text: String) -> some View {
-        Text(text).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
-    }
-
-    /// So viele Scheiben je Seite stehen einzeln da, darüber nur ihre Summe.
+    /// So viele Scheiben je Seite stehen einzeln da, darüber nur ihre Summen.
     static let mostNamed = 3
 
-    /// „20 + 5 kg“, neue Scheiben orange; ab vier Scheiben „42,5 kg“.
+    /// Teile der Rechnung: „20 + 2,5“ und neu „2,5“; ab vier Scheiben „32,5“ und neu „2,5“.
+    static func parts(_ side: SideLoad) -> [(weight: Double, isNew: Bool)] {
+        guard side.plates.count > mostNamed else { return side.plates.map { (weight: $0.weight, isNew: $0.fresh > 0) } }
+        let added = side.plates.filter { $0.fresh > 0 }.reduce(0.0) { $0 + $1.weight }
+        let kept = side.side - added
+        return [(weight: kept, isNew: false), (weight: added, isNew: true)].filter { $0.weight > 0.001 }
+    }
+
+    /// „20 + 2,5 + 2,5 kg“, orange ist, was dazukommt.
     static func chain(_ side: SideLoad) -> Text {
-        let unit = Text("\u{00A0}" + WeightUnit.current.symbol).font(Brand.font(.callout)).foregroundStyle(Brand.muted)
-        guard side.plates.count <= mostNamed else { return number(LogMath.kg(side.side), isNew: false) + unit }
         var line = Text(verbatim: "")
-        for (index, plate) in side.plates.enumerated() {
+        for (index, part) in parts(side).enumerated() {
             if index > 0 { line = line + number(" + ", isNew: false) }
-            line = line + number(LogMath.kg(plate.weight), isNew: plate.fresh > 0)
+            line = line + number(LogMath.kg(part.weight), isNew: part.isNew)
         }
+        let unit = Text("\u{00A0}" + WeightUnit.current.symbol).font(Brand.font(.callout)).foregroundStyle(Brand.muted)
         return line + unit
     }
 
@@ -176,8 +170,6 @@ struct AmountNumber: View {
     let lift: Lift
     var size: CGFloat = 56
     var cap: CGFloat = 128
-    var startsEditing = false
-    var onEndEditing: () -> Void = {}
     let onChange: (LoggedSet) -> Void
 
     /// Ausgeschrieben: „Wiederholungen“ steht bei großer Schrift unter der Zahl.
@@ -193,87 +185,11 @@ struct AmountNumber: View {
         BigNumber(title: lift.amountTitle, unit: fullUnit,
                   value: ready.reps.map { SetAmount.shown($0, inMinutes: lift.countsMinutes) },
                   step: step, decimals: lift.countsMinutes, size: size, cap: cap,
-                  startsEditing: startsEditing, onEndEditing: onEndEditing, onCommit: { value in
+                  start: SetAmount.shown(AmountStart.stored(lift), inMinutes: lift.countsMinutes), onCommit: { value in
             var changed = set
             changed.reps = SetAmount.stored(value, inMinutes: lift.countsMinutes)
             onChange(changed)
         })
-    }
-}
-
-/// Fünf Wiederholungszahlen zum Antippen; „Andere Zahl“ öffnet die Tastatur für alles dazwischen und darüber hinaus.
-struct RepsPicker: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    let set: LoggedSet
-    let ready: LoggedSet
-    let lift: Lift
-    let target: Int?
-    let onChange: (LoggedSet) -> Void
-
-    /// Mitte der Zahlenreihe; bleibt während des Satzes stehen.
-    @State private var anchor: Int?
-    @State private var types = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if typeSize.isAccessibilitySize {
-                // Das Wort steht unter der Zahl (`BigNumber`), nicht zweimal.
-                AmountNumber(set: set, ready: ready, lift: lift, size: 56, cap: 96, onChange: onChange)
-            } else {
-                HStack(spacing: 8) {
-                    Text(T("set.reps"))
-                        .font(Brand.font(.body, weight: .medium))
-                        .foregroundStyle(Brand.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                    Spacer(minLength: 0)
-                    Button(types ? T("common.done") : T("set.reps.other")) { types.toggle() }
-                        .buttonStyle(SoftButtonStyle())
-                        .fixedSize()
-                }
-                if types {
-                    AmountNumber(set: set, ready: ready, lift: lift, size: 48, startsEditing: true,
-                                 onEndEditing: { types = false }, onChange: onChange)
-                        .frame(minHeight: 54)
-                } else {
-                    row
-                }
-            }
-        }
-        .onAppear {
-            if anchor == nil { anchor = ready.reps }
-        }
-    }
-
-    private var row: some View {
-        let middle = anchor ?? ready.reps ?? target ?? AmountRow.fallback(measure: lift.measure)
-        let numbers = AmountRow.shown(value: ready.reps, anchor: middle, step: 1)
-        return HStack(spacing: 8) {
-            ForEach(numbers, id: \.self) { number in capsule(number) }
-        }
-    }
-
-    private func capsule(_ number: Int) -> some View {
-        let isOn = number == ready.reps
-        return Button {
-            Haptics.tick()
-            var changed = set
-            changed.reps = number
-            onChange(changed)
-        } label: {
-            Text("\(number)")
-                .font(isOn ? Brand.font(.title2, weight: .medium) : Brand.big(24))
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .foregroundStyle(isOn ? Brand.onInk : Brand.ink)
-                .frame(maxWidth: .infinity, minHeight: 54)
-                // Dunkel gefüllt wie die Trainingstage im Verlauf.
-                .background(isOn ? Brand.ink : Brand.surface2, in: Capsule())
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(number) " + lift.amountTitle)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
@@ -299,9 +215,8 @@ struct BigNumber: View {
     let size: CGFloat
     var cap: CGFloat = 128
     var snap = false
-    /// Gleich mit offener Tastatur erscheinen.
-    var startsEditing = false
-    var onEndEditing: () -> Void = {}
+    /// Setzt der erste Tipp, solange noch kein Wert dasteht.
+    var start: Double?
     let onCommit: (Double) -> Void
 
     @State private var isEditing = false
@@ -345,7 +260,6 @@ struct BigNumber: View {
                 }
             }
         }
-        .onAppear { if startsEditing { startEditing() } }
     }
 
     private var minus: some View { stepButton("minus", label: T("focus.minus", title)) { change(-1) } }
@@ -367,10 +281,7 @@ struct BigNumber: View {
                     if let parsed = NumberCell.parse(new) { onCommit(parsed) }
                 }
                 .onChange(of: fieldFocused) { _, now in
-                    if !now {
-                        isEditing = false
-                        onEndEditing()
-                    }
+                    if !now { isEditing = false }
                 }
                 .accessibilityLabel(title)
         } else {
@@ -398,7 +309,7 @@ struct BigNumber: View {
     private var drag: some Gesture {
         DragGesture(minimumDistance: 10)
             .onChanged { gesture in
-                let base = dragBase ?? value ?? 0
+                let base = dragBase ?? value ?? start ?? 0
                 dragBase = base
                 let steps = StepMath.steps(forDrag: gesture.translation.height)
                 guard steps != dragSteps else { return }
@@ -418,7 +329,7 @@ struct BigNumber: View {
     }
 
     private func change(_ steps: Int) {
-        onCommit(StepMath.advance(value ?? 0, steps: steps, step: step, snap: snap))
+        onCommit(StepMath.next(value, start: start, steps: steps, step: step, snap: snap))
         Haptics.tick()
     }
 

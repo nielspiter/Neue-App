@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// Eine Scheibe der echten Beladung von heute. Orange ist jede Scheibe, die beim letzten Mal nicht auf der Stange lag, und immer ganz.
+/// Eine Scheibe der Beladung von heute. Orange ist genau das, was seit dem letzten Mal dazukommt, und die Scheibe ist dann ganz orange.
 struct LoadPlate: Equatable {
     /// Aufdruck in der gewählten Einheit: 20 kg oder 45 lb.
     var weight: Double
     /// Gleich große kg-Scheibe; sie bestimmt Durchmesser und Dicke im Bild.
     var size: Double
-    /// 1, wenn die Scheibe heute neu ist, sonst 0.
+    /// 1, wenn die Scheibe heute dazukommt, sonst 0. Nur bei unbekannter Beladung (`Gear.disc`) ein Anteil.
     var fresh: Double
 
     init(_ weight: Double, size: Double? = nil, fresh: Double = 0) {
@@ -16,8 +16,8 @@ struct LoadPlate: Equatable {
     }
 }
 
-/// Rechnung hinter dem Zeichen von Setfolio. Gezeichnet wird, was heute wirklich auf der Stange liegt: immer die größte
-/// Scheibe zuerst, bei 20 kg beginnend, wie man im Studio lädt.
+/// Rechnung hinter dem Zeichen von Setfolio. Ohne Zuwachs die größte Scheibe zuerst, bei 20 kg beginnend, wie man im Studio lädt.
+/// Mit Zuwachs bleibt liegen, was beim letzten Mal auflag, und die neuen Scheiben kommen dazu.
 enum LoadBarMath {
     /// Übliche Scheiben. 25er fehlen bewusst: In den meisten Studios ist 20 die größte, und das Bild muss zum Regal passen.
     static let sizes: [Double] = [20, 15, 10, 5, 2.5, 1.25]
@@ -37,22 +37,22 @@ enum LoadBarMath {
         return result
     }
 
-    /// Scheiben je Seite für `load`, innen die schwerste. Orange ist eine Scheibe, die beim letzten Mal nicht auf der Stange lag; gleiche
-    /// Scheiben zählen gegeneinander auf. Bei gleich viel oder weniger Gewicht ist nichts orange. Lässt sich der Unterschied nicht
-    /// laden (1 kg mehr), kommt keine erfundene Scheibe dazu.
+    /// Scheiben je Seite für `load`, innen die schwerste. Was beim letzten Mal auflag, bleibt dunkel liegen; orange kommt dazu, was heute
+    /// mehr ist. So ist die orange Scheibe immer so schwer wie der Zuwachs je Seite: von 65 auf 70 kg eine 2,5er, keine getauschte 5er.
+    /// Bei gleich viel oder weniger Gewicht ist nichts orange. Lässt sich der Unterschied nicht laden (1 kg mehr), kommt keine
+    /// erfundene Scheibe dazu.
     static func plates(load: Double, previous: Double?, bar: Double, sizes: [Double] = LoadBarMath.sizes,
                        look: (Double) -> Double = { $0 }) -> [LoadPlate] {
         guard load > 0 else { return [] }
-        let today = split(max(0, load - bar) / 2, sizes: sizes)
-        guard let previous, load > previous + 0.01 else { return today.map { LoadPlate($0, size: look($0)) } }
-        var before = split(max(0, previous - bar) / 2, sizes: sizes)
-        return today.map { size in
-            if let index = before.firstIndex(of: size) {
-                before.remove(at: index)
-                return LoadPlate(size, size: look(size))
-            }
-            return LoadPlate(size, size: look(size), fresh: 1)
-        }
+        let side = max(0, load - bar) / 2
+        let whole = split(side, sizes: sizes).map { LoadPlate($0, size: look($0)) }
+        guard let previous, load > previous + 0.01 else { return whole }
+        let before = split(max(0, previous - bar) / 2, sizes: sizes)
+        let added = split(side - before.reduce(0, +), sizes: sizes)
+        // Dazustecken braucht höchstens eine Scheibe mehr als neu laden. Passt es nicht auf die Hülse, wird neu geladen, dann ohne Orange.
+        guard before.count + added.count <= mostPlates + 1 else { return whole }
+        let plates = before.map { LoadPlate($0, size: look($0)) } + added.map { LoadPlate($0, size: look($0), fresh: 1) }
+        return plates.sorted { $0.weight == $1.weight ? $0.fresh < $1.fresh : $0.weight > $1.weight }
     }
 
     /// Anteil von `load`, der über `previous` liegt, für Geräte mit einem einzigen Gewicht (Kurzhantel, Kettlebell).

@@ -25,15 +25,19 @@ enum OutlineArt {
             UIColor.white.setFill()
             cg.fill(CGRect(x: w * 0.08, y: area.maxY, width: w * 0.84, height: 8))
             let figure = BodyFigure.standard(exercise)
-            for part in figure.parts(figure.frame(in: area)) where part.tone != .back {
-                cg.addPath(part.path.cgPath)
-                if let line = part.line {
-                    cg.setLineWidth(line)
-                    cg.strokePath()
-                } else if part.opacity == 1 {
+            let frame = figure.frame(in: area)
+            for part in figure.parts(frame) {
+                switch part.tone {
+                case .body, .ink:
+                    cg.addPath(part.path.cgPath)
                     cg.fillPath()
-                } else {
-                    cg.beginPath()
+                case .plateEdge:
+                    // Von der Scheibe nur der Rand, sonst verdeckte sie in der Kamera den Körper.
+                    cg.addPath(part.path.cgPath)
+                    cg.setLineWidth(0.022 * frame.scale)
+                    cg.strokePath()
+                case .back, .plateFace, .plateWell, .plateHub:
+                    break
                 }
             }
         }

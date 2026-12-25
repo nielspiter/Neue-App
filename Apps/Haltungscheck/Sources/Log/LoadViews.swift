@@ -13,7 +13,7 @@ enum LiftLoad {
         }
     }
 
-    /// Scheiben je Seite, so wie heute geladen wird; orange ist, was beim letzten Mal nicht auf der Stange lag.
+    /// Scheiben je Seite, so wie heute geladen wird; orange ist genau, was seit dem letzten Mal dazukommt.
     static func plates(kg: Double?, previous: Double?, equipment: Equipment, unit: WeightUnit = .current) -> [LoadPlate] {
         guard let kg, kg > 0 else { return [] }
         return LoadBarMath.plates(load: unit.value(kg), previous: previous.map(unit.value), bar: bar(equipment, unit: unit),
@@ -178,8 +178,9 @@ struct LiftDrawing {
                                             sizes: unit.plates, look: unit.kgLookalike)
             return LoadEnd(plates: plates, place: place, isPin: true, unitText: sign)
         case .disc:
+            // Eine Scheibe für das ganze Gewicht: orange ist nur ihr Anteil, der dazukam.
             let share = LoadBarMath.share(load: kg ?? 0, previous: previous)
-            return LoadEnd(plates: [LoadPlate(20, fresh: share > 0 ? 1 : 0)], place: place, isMute: true)
+            return LoadEnd(plates: [LoadPlate(20, fresh: share)], place: place, isMute: true)
         default:
             return LoadEnd(plates: LiftLoad.plates(kg: kg, previous: previous, equipment: lift.equipment, unit: unit), place: place, unitText: sign)
         }
@@ -268,7 +269,7 @@ struct RisingImage: View {
     }
 }
 
-/// Beladung einer Seite in Zahlen: „20 + 5 kg“, davon „2,5 kg mehr“, „Stange 20 kg“.
+/// Beladung einer Seite in Zahlen: „20 + 2,5 + 2,5 kg“, die letzten 2,5 davon neu.
 struct SideLoad: Equatable {
     /// Gewicht je Seite, Zuwachs je Seite und Stange in der gewählten Einheit.
     let side: Double
@@ -286,7 +287,6 @@ struct SideLoad: Equatable {
         let plates = LoadBarMath.plates(load: load, previous: previous.map(unit.value), bar: bar, sizes: unit.plates)
         let side = plates.reduce(0.0) { $0 + $1.weight }
         guard abs(bar + 2 * side - load) < 0.02 else { return nil }
-        // Der Unterschied der beiden Seiten, nicht die neue Scheibe: 5 statt 2,5 kg sind 2,5 kg mehr.
         let before = previous.map { max(unit.value($0), bar) } ?? load
         return SideLoad(side: side, plus: max(0, load - before) / 2, bar: bar, plates: plates)
     }

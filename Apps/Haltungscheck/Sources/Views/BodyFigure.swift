@@ -169,14 +169,37 @@ struct BodyFigure: Equatable {
 // MARK: Zeichnung
 
 extension BodyFigure {
-    enum Tone { case back, body, front, cloth, ink }
+    /// Woraus eine Fläche ist. `plateHub` ist das Ende der Stange in der Mitte der Scheibe.
+    enum Tone { case back, body, ink, plateFace, plateEdge, plateWell, plateHub }
 
     /// Eine Fläche der Zeichnung; mit `line` nur der Rand.
     struct Part {
         let path: Path
         let tone: Tone
-        var opacity: Double = 1
         var line: CGFloat?
+
+        /// Verlauf von oben nach unten, für Körper und Scheibe dasselbe Licht. Über den Körper läuft er als Ganzes (`area`), damit man keine
+        /// Nähte zwischen den Gliedern sieht, über ein Teil der Scheibe für sich.
+        func paint(in area: CGRect, plate: LoadTone, quiet: Bool = false) -> (gradient: Gradient, top: CGFloat, bottom: CGFloat) {
+            let own = path.boundingRect
+            func flat(_ color: Color) -> (gradient: Gradient, top: CGFloat, bottom: CGFloat) {
+                (gradient: Gradient(colors: [color, color]), top: area.minY, bottom: area.maxY)
+            }
+            func round(_ gradient: Gradient) -> (gradient: Gradient, top: CGFloat, bottom: CGFloat) {
+                quiet ? flat(Brand.steel) : (gradient: gradient, top: own.minY, bottom: own.maxY)
+            }
+            switch tone {
+            case .back: return flat(quiet ? Brand.line : Brand.oldArc)
+            case .body:
+                if quiet { return flat(Brand.oldArc) }
+                return (gradient: Gradient(colors: [Brand.figureTop, Brand.figureBottom]), top: area.minY, bottom: area.maxY)
+            case .ink: return flat(quiet ? Brand.steel : Brand.ink)
+            case .plateFace: return round(plate.faces)
+            case .plateEdge: return round(plate.edges)
+            case .plateWell: return round(plate.wells)
+            case .plateHub: return quiet ? flat(Brand.page) : round(LoadColors.steelFace)
+            }
+        }
     }
 
     /// Alle Flächen von hinten nach vorn. Dieselbe Liste zeichnet die Ansicht und das Beispielbild.
@@ -195,19 +218,16 @@ extension BodyFigure {
         }
         pen.head(self)
         pen.torso(self)
-        pen.leg(hip: hip, knee: knee, ankle: ankle, toe: toe, tone: .front)
-        switch load {
-        case .barbell: pen.plate(grip)
-        case .dumbbell: pen.dumbbell(grip)
-        case .none: break
-        }
-        pen.arm(shoulder: shoulder, elbow: elbow, wrist: wrist, hand: hand, tone: .front)
-        if load == .barbell { pen.dot(grip, radius: 0.014, tone: .ink) }
+        pen.leg(hip: hip, knee: knee, ankle: ankle, toe: toe, tone: .body)
+        if load == .dumbbell { pen.dumbbell(grip) }
+        pen.arm(shoulder: shoulder, elbow: elbow, wrist: wrist, hand: hand, tone: .body)
+        // Die Scheibe steckt außen auf der Stange, also vor Körper und Hand.
+        if load == .barbell { pen.plate(grip) }
         return pen.parts
     }
 }
 
-/// Sammelt die Flächen einer Figur: Mensch im Profil mit T-Shirt, kurzer Hose, Haar und Schuhen.
+/// Sammelt die Flächen einer Figur: ein Mensch im Profil als eine Form, ohne Kleidung, Haar oder Gesichtszüge.
 private struct FigurePen {
     typealias Point = BodyFigure.Point
     typealias Tone = BodyFigure.Tone
@@ -249,9 +269,8 @@ private struct FigurePen {
         return Point(x: -(b.y - a.y) / length, y: (b.x - a.x) / length)
     }
 
-    /// Bein mit Hose bis über die Mitte des Oberschenkels, Wade und Schuh. Das hintere Bein ist ganz in einem Ton.
+    /// Bein mit Oberschenkel, Wade und Fuß.
     mutating func leg(hip: Point, knee: Point, ankle: Point, toe: Point?, tone: Tone) {
-        let cloth: Tone = tone == .back ? .back : .cloth
         let shin = normal(ankle, knee)
         let calf = knee.toward(ankle, 0.30).moved(shin.x * 0.016, shin.y * 0.016)
         let low = knee.toward(ankle, 0.72)
@@ -263,17 +282,17 @@ private struct FigurePen {
         capsule(quad, 0.052, knee, 0.036, tone)
         if let toe {
             // Fuß auf dem Ballen, die Ferse oben.
-            capsule(ankle.moved(-0.02, -0.012), 0.022, toe, 0.013, cloth)
-            capsule(ankle, 0.020, ankle.toward(toe, 0.7), 0.017, cloth)
+            capsule(ankle.moved(-0.02, -0.012), 0.022, toe, 0.013, tone)
+            capsule(ankle, 0.020, ankle.toward(toe, 0.7), 0.017, tone)
         } else {
-            shoe(ankle, tone: cloth)
+            foot(ankle, tone: tone)
         }
-        capsule(hip, 0.064, quad, 0.056, cloth)
-        capsule(quad, 0.056, hip.toward(knee, 0.62), 0.050, cloth)
+        capsule(hip, 0.064, quad, 0.056, tone)
+        capsule(quad, 0.056, hip.toward(knee, 0.62), 0.050, tone)
     }
 
-    /// Schuh flach auf dem Boden.
-    private mutating func shoe(_ ankle: Point, tone: Tone) {
+    /// Fuß flach auf dem Boden.
+    private mutating func foot(_ ankle: Point, tone: Tone) {
         let s = frame.scale
         let center = frame.point(ankle)
         let floor = center.y + 0.04 * s
@@ -294,7 +313,7 @@ private struct FigurePen {
         parts.append(.init(path: path, tone: tone))
     }
 
-    /// Arm mit kurzem Ärmel.
+    /// Arm mit runder Schulter.
     mutating func arm(shoulder: Point, elbow: Point, wrist: Point, hand: Point?, tone: Tone) {
         let upper = shoulder.toward(elbow, 0.55)
         let fore = elbow.toward(wrist, 0.3)
@@ -307,7 +326,7 @@ private struct FigurePen {
         } else {
             dot(wrist, radius: 0.022, tone: tone)
         }
-        capsule(shoulder, 0.040, shoulder.toward(elbow, 0.42), 0.034, tone == .back ? .back : .body)
+        capsule(shoulder, 0.040, shoulder.toward(elbow, 0.42), 0.034, tone)
     }
 
     /// Weiche geschlossene Linie durch alle Punkte (Catmull-Rom).
@@ -330,19 +349,19 @@ private struct FigurePen {
         parts.append(.init(path: path, tone: tone))
     }
 
-    /// Umriss des Gesichts und des Haars, um die Mitte des Kopfes, x nach vorn.
+    /// Umriss von Gesicht und Hinterkopf, um die Mitte des Kopfes, x nach vorn.
     private static let face: [Point] = [
         Point(x: -0.050, y: 0.020), Point(x: -0.030, y: 0.058), Point(x: 0.008, y: 0.066), Point(x: 0.038, y: 0.048),
         Point(x: 0.047, y: 0.018), Point(x: 0.058, y: -0.008), Point(x: 0.046, y: -0.018), Point(x: 0.045, y: -0.038),
         Point(x: 0.030, y: -0.056), Point(x: 0.004, y: -0.046), Point(x: -0.020, y: -0.040), Point(x: -0.044, y: -0.018)
     ]
-    private static let hair: [Point] = [
+    private static let skull: [Point] = [
         Point(x: -0.056, y: 0.012), Point(x: -0.040, y: 0.058), Point(x: 0.000, y: 0.076), Point(x: 0.036, y: 0.062),
         Point(x: 0.044, y: 0.040), Point(x: 0.018, y: 0.040), Point(x: 0.002, y: 0.020), Point(x: -0.008, y: -0.004),
         Point(x: -0.020, y: -0.028), Point(x: -0.044, y: -0.026)
     ]
 
-    /// Hals, Gesicht im Profil und kurzes Haar.
+    /// Hals und Kopf im Profil.
     mutating func head(_ figure: BodyFigure) {
         let angle = CGFloat(figure.tilt * .pi / 180)
         func place(_ p: Point) -> Point {
@@ -350,9 +369,9 @@ private struct FigurePen {
         }
         let side = normal(figure.hip, figure.shoulder)
         let neck = figure.shoulder.moved(side.y * 0.012, -side.x * 0.012)
-        capsule(neck, 0.036, place(Point(x: -0.014, y: -0.03)), 0.028, .front)
-        blob(Self.face.map(place), tone: .front)
-        blob(Self.hair.map(place), tone: .cloth)
+        capsule(neck, 0.036, place(Point(x: -0.014, y: -0.03)), 0.028, .body)
+        blob(Self.face.map(place), tone: .body)
+        blob(Self.skull.map(place), tone: .body)
     }
 
     /// Rumpf als eine Linie: Anteil von der Hüfte zur Schulter und Abstand nach vorn (minus: nach hinten).
@@ -361,7 +380,7 @@ private struct FigurePen {
         (1.0, -0.050), (0.78, -0.062), (0.50, -0.046), (0.24, -0.050), (-0.02, -0.062), (-0.10, 0)
     ]
 
-    /// Oberteil in einem Stück: Brust nach vorn, Taille schmaler, der Rücken leicht geschwungen.
+    /// Rumpf in einem Stück: Brust nach vorn, Taille schmaler, der Rücken leicht geschwungen.
     mutating func torso(_ figure: BodyFigure) {
         let side = normal(figure.hip, figure.shoulder)
         let line: [Point] = Self.trunkLine.map { spot in
@@ -370,13 +389,17 @@ private struct FigurePen {
         blob(line, tone: .body)
     }
 
-    /// Scheibe von der Seite als Ring, dahinter bleibt der Körper sichtbar.
+    /// Dieselbe Scheibe wie überall in der App, hier von vorn.
     mutating func plate(_ center: Point) {
         let c = frame.point(center)
         let r = BodyFigure.plateRadius * frame.scale
-        let circle = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
-        parts.append(.init(path: circle, tone: .ink, opacity: 0.10))
-        parts.append(.init(path: circle, tone: .ink, line: 0.022 * frame.scale))
+        func circle(_ share: CGFloat) -> Path {
+            Path(ellipseIn: CGRect(x: c.x - r * share, y: c.y - r * share, width: 2 * r * share, height: 2 * r * share))
+        }
+        parts.append(.init(path: circle(1), tone: .plateFace))
+        parts.append(.init(path: circle(0.99), tone: .plateEdge, line: 0.007 * frame.scale))
+        parts.append(.init(path: circle(0.86), tone: .plateWell))
+        parts.append(.init(path: circle(0.16), tone: .plateHub))
     }
 
     mutating func dumbbell(_ center: Point) {
@@ -394,12 +417,14 @@ private struct FigurePen {
 
 /// Die Figur als Ansicht: passt sich in ihren Rahmen, der Boden liegt unten.
 struct BodyFigureView: View {
+    @Environment(\.colorScheme) private var scheme
     let figure: BodyFigure
     /// Ganz in Grau (nicht gewählt).
     var quiet = false
     var showsFloor = true
 
     var body: some View {
+        let plate = LoadColors.of(scheme).plate
         Canvas { context, size in
             let rect = CGRect(x: 2, y: 2, width: max(size.width - 4, 1), height: max(size.height - 5, 1))
             if showsFloor {
@@ -407,24 +432,16 @@ struct BodyFigureView: View {
                 context.fill(floor, with: .color(Brand.oldArc))
             }
             for part in figure.parts(figure.frame(in: rect)) {
-                let color = Self.color(part.tone, quiet: quiet).opacity(part.opacity)
+                let paint = part.paint(in: rect, plate: plate, quiet: quiet)
+                let shading = GraphicsContext.Shading.linearGradient(paint.gradient, startPoint: CGPoint(x: 0, y: paint.top),
+                                                                     endPoint: CGPoint(x: 0, y: paint.bottom))
                 if let line = part.line {
-                    context.stroke(part.path, with: .color(color), lineWidth: line)
+                    context.stroke(part.path, with: shading, lineWidth: line)
                 } else {
-                    context.fill(part.path, with: .color(color))
+                    context.fill(part.path, with: shading)
                 }
             }
         }
         .accessibilityHidden(true)
-    }
-
-    static func color(_ tone: BodyFigure.Tone, quiet: Bool = false) -> Color {
-        switch tone {
-        case .back: return Brand.figureBack
-        case .body: return quiet ? Brand.oldArc : Brand.figureBody
-        case .front: return quiet ? Brand.oldArc : Brand.figureFront
-        case .cloth: return quiet ? Brand.steel : Brand.figureCloth
-        case .ink: return quiet ? Brand.steel : Brand.ink
-        }
     }
 }

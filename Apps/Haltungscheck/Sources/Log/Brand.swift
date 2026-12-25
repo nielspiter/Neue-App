@@ -11,7 +11,7 @@ import PhotoCore
 /// die Dateien „ft“ und „fft“ zu je einem Zeichen, sonst klafft in „Geschafft“ eine Naht. Beim Tauschen der Schrift beides wiederholen.
 enum Brand {
     // MARK: Farben
-    /// Nur für „mehr“: Scheiben, die heute neu sind, „+5“, „5 kg mehr“ und im Technik-Bild der Weg zum Ziel.
+    /// Nur für „mehr“: Scheiben, die heute dazukommen, „+5“ und „5 kg mehr“.
     static let accent = adaptive(light: 0xBE450F, dark: 0xFF9562)
     /// Schrift, Linien, Stange und Hauptknopf.
     static let ink = adaptive(light: 0x19212D, dark: 0xF1F5FA)
@@ -31,12 +31,9 @@ enum Brand {
     static let line = adaptive(light: 0xE3E8EF, dark: 0x2A323D)
     /// Felder, runde Tasten, Antworten.
     static let surface2 = adaptive(light: 0xEBEFF5, dark: 0x222A35)
-    /// Figur im Technik-Bild: ruhig in den Grautönen früherer Stangen, damit Linien, Scheibe und Ziel vorn stehen.
-    /// Haut, Oberteil, Hose mit Haar und Schuhen, Glieder hinten.
-    static let figureFront = adaptive(light: 0xD3D9E0, dark: 0x566273)
-    static let figureBody = adaptive(light: 0xC3CBD4, dark: 0x4A5666)
-    static let figureCloth = adaptive(light: 0xB1BBC7, dark: 0x3F4A58)
-    static let figureBack = adaptive(light: 0xE2E7EC, dark: 0x2A323D)
+    /// Figur im Technik-Bild: eine einzige ruhige Form im Licht der Hantel, oben heller, unten dunkler; die hinteren Glieder flach.
+    static let figureTop = adaptive(light: 0xD3D9E0, dark: 0x667385)
+    static let figureBottom = adaptive(light: 0xA7B0BD, dark: 0x3C4653)
     static let corner: CGFloat = 24
 
     private static func adaptive(light: UInt32, dark: UInt32) -> Color {

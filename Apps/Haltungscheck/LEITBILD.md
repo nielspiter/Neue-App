@@ -83,7 +83,7 @@ die Video-Prüfung auf dem iPhone, die KI-Foto-Prüfung kommt mit 1.1 (`Sources/
 | --- | --- | --- |
 | Menü: Start · Training · Profil | **Verlauf · Training · Ich** | gleiche drei Plätze; Start zeigt eigene statt fremde Trainings |
 | Start = Strom fremder Trainings | Verlauf = eigene Trainings als Zeilen (zwei Übungen mit Gewicht, die übrigen mit Namen, Bild der ersten), oben die Woche | kein sozialer Strom, Daten bleiben auf dem iPhone |
-| Training: Leeres Training, Routinen, Entdecken | die nächste Routine startklar; unter „Andere Routine“ das leere Training, Routinen in Ordnern, 6 fertige Einsteiger-Pläne (eigene Texte) | gleicher Ablauf |
+| Training: Leeres Training, Routinen, Entdecken | die nächste Routine startklar; darunter direkt „Andere Routine“ und „Leeres Training“; unter „Andere Routine“ Routinen in Ordnern, 6 fertige Einsteiger-Pläne (eigene Texte) | gleicher Ablauf |
 | Satz-Zeilen mit Vorwert, Haken, Pausen-Uhr | gleich; dazu Hinweis „Steigern?“ mit Begründung, wenn alle Sätze erreicht wurden | erklärt, wann man steigert (Klage beim Leitbild) |
 | Speichern: Titel, Fotos, Sichtbarkeit | Titel, Notiz, Gefühl (1–5); keine Sichtbarkeit | privat |
 | Zusammenfassung mit Teilen-Karten | n-tes Training, Wochen-Serie, Rekorde; Teilen als Bild optional | gleiche Stelle |

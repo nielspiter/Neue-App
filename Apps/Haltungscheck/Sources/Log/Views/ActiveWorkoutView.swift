@@ -386,7 +386,7 @@ struct ActiveWorkoutView: View {
                 adviceButton(entry, step: step)
                     .padding(.top, 6)
                 if isLarge {
-                    repsPicker(entry, step: step)
+                    repsNumber(entry, step: step)
                         .padding(.horizontal, 20)
                         .padding(.top, 16)
                     VStack(alignment: .leading, spacing: 10) {
@@ -480,7 +480,7 @@ struct ActiveWorkoutView: View {
     private func actions(_ current: ActiveWorkout, focus: LoggedExercise?, step: CurrentStep?) -> some View {
         if let entry = focus, let step {
             VStack(spacing: 0) {
-                repsPicker(entry, step: step)
+                repsNumber(entry, step: step)
                 doneButton(entry, step: step)
             }
         } else if let entry = focus {
@@ -506,12 +506,13 @@ struct ActiveWorkoutView: View {
     }
 
     @ViewBuilder
-    private func repsPicker(_ entry: LoggedExercise, step: CurrentStep) -> some View {
+    private func repsNumber(_ entry: LoggedExercise, step: CurrentStep) -> some View {
         if showsWeight(entry, step: step) {
-            RepsPicker(set: step.set, ready: step.ready, lift: step.lift, target: entry.targetReps,
-                       onChange: { session.update($0, in: entry.id) })
+            // Dieselbe Bedienung wie beim Gewicht darüber, nur kleiner; Tippen auf die Zahl öffnet die Tastatur.
+            AmountNumber(set: step.set, ready: step.ready, lift: step.lift, size: 64, cap: 96,
+                         onChange: { session.update($0, in: entry.id) })
                 .id(step.set.id)
-                .padding(.bottom, typeSize.isAccessibilitySize ? 10 : 24)
+                .padding(.bottom, typeSize.isAccessibilitySize ? 10 : 20)
         }
     }
 

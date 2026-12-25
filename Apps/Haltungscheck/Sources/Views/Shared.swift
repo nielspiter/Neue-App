@@ -1,15 +1,6 @@
 import SwiftUI
 import PhotoCore
 
-extension AngleStatus {
-    var color: Color {
-        switch self {
-        case .ok: return Brand.ink
-        case .watch, .fix: return Brand.accent
-        }
-    }
-}
-
 /// Eigenes Foto mit erkanntem Skelett und Winkel-Beschriftungen an den Gelenken.
 /// `showsPhoto = false`: nur die Figur auf ruhigem Grund (gleiche Größe, damit nichts springt).
 struct PoseOverlayImage: View {
@@ -49,7 +40,7 @@ struct PoseOverlayImage: View {
     private func label(_ result: AngleResult) -> some View {
         Text(T("angle.short", AngleText.shown(result)))
             .font(Brand.fixed(14, medium: true))
-            .foregroundStyle((result.status ?? .ok) == .ok ? Brand.ink : Brand.accent)
+            .foregroundStyle(Brand.ink)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .background(Brand.page.opacity(0.9), in: Capsule())
@@ -67,8 +58,6 @@ struct Skeleton: View {
     /// Streckenzüge in Bildkoordinaten 0 bis 1.
     let lines: [[PosePoint]]
     let joints: [PosePoint]
-    /// Heller Saum unter den Linien; auf der gezeichneten Figur unnötig.
-    var halo = true
     var weight: CGFloat = 3
 
     var body: some View {
@@ -76,9 +65,7 @@ struct Skeleton: View {
             func point(_ p: PosePoint) -> CGPoint { CGPoint(x: p.x * size.width, y: p.y * size.height) }
             var path = Path()
             for line in lines where line.count > 1 { path.addLines(line.map(point)) }
-            if halo {
-                context.stroke(path, with: .color(Brand.page.opacity(0.85)), style: StrokeStyle(lineWidth: weight + 4, lineCap: .round, lineJoin: .round))
-            }
+            context.stroke(path, with: .color(Brand.page.opacity(0.85)), style: StrokeStyle(lineWidth: weight + 4, lineCap: .round, lineJoin: .round))
             context.stroke(path, with: .color(Brand.ink), style: StrokeStyle(lineWidth: weight, lineCap: .round, lineJoin: .round))
             for joint in joints {
                 let c = point(joint)

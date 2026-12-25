@@ -9,7 +9,7 @@ enum FreeLimits {
 }
 
 /// Reiter „Training“: die nächste fällige Routine mit dem Gewicht von heute auf der Hantel (orange, was dazukommt) und dem
-/// einen Knopf „Training starten“. Alle übrigen Wege stehen hinter „Andere Routine“.
+/// einen Knopf „Training starten“. Darunter leise „Andere Routine“ und „Leeres Training“.
 struct TrainingScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(WorkoutSession.self) private var session
@@ -76,11 +76,11 @@ struct TrainingScreen: View {
         }
     }
 
-    /// Der eine dunkle Knopf, darunter leise der andere Weg.
+    /// Der eine dunkle Knopf, darunter leise die beiden anderen Wege.
     private func footer(_ next: NextUp) -> some View {
         VStack(spacing: 4) {
             startButton(next)
-            otherButton
+            otherWays
         }
         .padding(.horizontal, 20)
         .padding(.top, 10)
@@ -168,8 +168,27 @@ struct TrainingScreen: View {
         .accessibilityLabel(T("next.start.a11y", next.routine.name))
     }
 
-    private var otherButton: some View {
+    /// Beide Wege in einer Zeile, bündig mit den Kanten des Knopfs; passt es nicht, untereinander.
+    private var otherWays: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                otherRoutine.fixedSize()
+                Spacer(minLength: 20)
+                emptyWorkout.fixedSize()
+            }
+            VStack(spacing: 0) {
+                otherRoutine
+                emptyWorkout
+            }
+        }
+    }
+
+    private var otherRoutine: some View {
         Button(T("train.other")) { showsRoutines = true }.buttonStyle(WordButtonStyle())
+    }
+
+    private var emptyWorkout: some View {
+        Button(T("train.tile.empty"), action: startEmpty).buttonStyle(WordButtonStyle())
     }
 
     private func startEmpty() {
@@ -177,7 +196,7 @@ struct TrainingScreen: View {
         session.startEmpty()
     }
 
-    /// Größte Schrift: alles untereinander, der Knopf direkt nach der ersten Übung, er rollt mit. „Je Seite“ steht erst beim Satz.
+    /// Größte Schrift: alles untereinander, der Knopf direkt nach der ersten Übung, er rollt mit. Darunter, was das je Seite heißt.
     private func dueLarge(_ next: NextUp, planned: [PlannedLift]) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -218,13 +237,20 @@ struct TrainingScreen: View {
                 startButton(next)
                     .padding(.top, 20)
                     .padding(.bottom, 12)
+                if let side = planned.first?.side {
+                    Text(side)
+                        .font(Brand.font(.body))
+                        .foregroundStyle(Brand.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, 12)
+                }
                 ForEach(planned.dropFirst()) { item in
                     Hairline()
                     PlannedRow(item: item)
                         .padding(.vertical, 10)
                 }
                 Hairline()
-                otherButton.padding(.top, 12)
+                otherWays.padding(.top, 12)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
@@ -309,7 +335,7 @@ struct EmptyBarPage: View {
     }
 }
 
-/// „Andere Routine“: leeres Training, eigene Routinen, neue Routine, Einsteiger-Pläne und der Weg zur Technik-Prüfung.
+/// „Andere Routine“: eigene Routinen, neue Routine, Einsteiger-Pläne und der Weg zur Technik-Prüfung.
 struct RoutinesSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -338,7 +364,6 @@ struct RoutinesSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    empty
                     own
                     starters
                     // Version 1.0 ohne KI-Foto-Prüfung (`Features`): öffnet die Auswahl im Video-Modus.
@@ -405,22 +430,6 @@ struct RoutinesSheet: View {
                 Text(T("limit.routines.msg", FreeLimits.routines))
             }
         }
-    }
-
-    /// Ohne Routine loslegen, ganz oben, denn auf der Startseite steht dafür kein eigener Knopf.
-    private var empty: some View {
-        VStack(spacing: 0) {
-            Button {
-                Haptics.tap()
-                later { session.startEmpty() }
-            } label: {
-                RegisterRow(title: T("train.tile.empty"), strong: true)
-            }
-            .buttonStyle(.plain)
-            .disabled(session.current != nil)
-            Hairline()
-        }
-        .padding(.bottom, 24)
     }
 
     @ViewBuilder

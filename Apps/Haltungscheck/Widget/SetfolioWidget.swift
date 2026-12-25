@@ -11,9 +11,8 @@ struct SetfolioWidgetBundle: WidgetBundle {
     }
 }
 
-/// Farben wie in der App: ein Orange als Akzent, sonst Weiß auf Tiefschwarz.
+/// Farben wie in der App: Weiß auf Tiefschwarz. Orange heißt dort nur „mehr als letztes Mal“ und kommt hier nicht vor.
 private enum Live {
-    static let accent = Color(red: 0xFF / 255, green: 0x95 / 255, blue: 0x62 / 255)
     static let back = Color(red: 0x10 / 255, green: 0x14 / 255, blue: 0x19 / 255)
     static let sub = Color.white.opacity(0.66)
 
@@ -33,7 +32,7 @@ struct WorkoutLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     Text(LiveText.headline(title: context.attributes.title, state: context.state, isOver: context.isStale))
                         .font(.subheadline.weight(.medium))
-                        .foregroundStyle(Live.accent)
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
@@ -58,12 +57,12 @@ struct WorkoutLiveActivity: Widget {
             } compactTrailing: {
                 WorkoutClock(state: context.state, isOver: context.isStale)
                     .font(.system(size: 14, weight: .medium).monospacedDigit())
-                    .foregroundStyle(Live.accent)
+                    .foregroundStyle(Color.white)
                     .frame(maxWidth: 48)
             } minimal: {
                 MiniBar()
             }
-            .keylineTint(Live.accent)
+            .keylineTint(Color.white)
         }
     }
 }
@@ -127,11 +126,11 @@ private struct RestProgress: View {
                 EmptyView()
             }
             .progressViewStyle(.linear)
-            .tint(Live.accent)
+            .tint(Color.white)
         } else if state.restEnd != nil {
             ProgressView(value: 1)
                 .progressViewStyle(.linear)
-                .tint(Live.accent)
+                .tint(Color.white)
         }
     }
 }
@@ -149,7 +148,7 @@ private struct WorkoutLockView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(LiveText.headline(title: title, state: state, isOver: isOver))
                         .font(.headline)
-                        .foregroundStyle(state.restEnd == nil ? Color.white : Live.accent)
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                     if !state.next.isEmpty {
                         Text(state.next)

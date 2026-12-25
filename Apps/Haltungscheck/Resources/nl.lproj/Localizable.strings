@@ -839,7 +839,6 @@
 "rest.next.set" = "Daarna set %1$d van %2$d";
 "routine.sets.one" = "1 set";
 "set.reps" = "Herhalingen";
-"set.reps.other" = "Ander getal";
 "set.weight" = "Gewicht";
 "stats.before" = "Vorige week %@";
 "stats.more" = "%@ meer dan vorige week";
@@ -889,6 +888,8 @@
 "paywall.next.fourth" = "Als vierde bijvoorbeeld";
 "paywall.next.other" = "Als volgende bijvoorbeeld";
 "paywall.next.more" = "en nog %d";
+"paywall.slot.free" = "gratis";
+"paywall.slot.open" = "Nog geen routine";
 "paywall.row.notrial" = "zonder proefperiode";
 "set.log" = "Set noteren";
 "set.log.short" = "Noteren";

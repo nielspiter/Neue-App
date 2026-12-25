@@ -83,7 +83,7 @@ enum StageFrame {
 }
 
 /// Das Bild im Technik-Check: Standbild auf dem Ruhegrund, darüber die Haltung in Strichen so kräftig wie die Hantel und als
-/// zweite, orange Linie, wo das eine Glied hin soll. Im Bild steht nur „Ziel“; alle Zahlen stehen einmal darunter.
+/// zweite, gestrichelte Linie, wo das eine Glied hin soll. Alles in Tinte, denn Orange heißt nur „mehr als letztes Mal“. Im Bild steht nur „Ziel“; alle Zahlen stehen einmal darunter.
 struct TechniqueStage: View {
     let image: UIImage
     let pose: BodyPose
@@ -148,7 +148,7 @@ struct TechniqueStage: View {
     private func lines(_ frame: CGRect) -> some View {
         ZStack {
             if let goal { goalLine(goal) }
-            Skeleton(lines: bones, joints: bones.flatMap { $0 }, halo: !drawn, weight: 4)
+            Skeleton(lines: bones, joints: bones.flatMap { $0 }, weight: 4)
         }
         .frame(width: frame.width, height: frame.height)
         .offset(x: frame.minX, y: frame.minY)
@@ -164,24 +164,24 @@ struct TechniqueStage: View {
             var wedge = Path()
             wedge.addLines([pivot] + TargetLimb.arc(center: pivot, from: spot(goal.now), to: end, radius: radius))
             wedge.closeSubpath()
-            context.fill(wedge, with: .color(Brand.accent.opacity(0.22)))
+            context.fill(wedge, with: .color(Brand.ink.opacity(0.10)))
             var line = Path()
             line.move(to: pivot)
             line.addLine(to: spot(TargetLimb.beyond(goal.end, from: goal.pivot)))
             if !drawn {
                 context.stroke(line, with: .color(Brand.page.opacity(0.85)), style: StrokeStyle(lineWidth: 8, lineCap: .round))
             }
-            context.stroke(line, with: .color(Brand.accent), style: StrokeStyle(lineWidth: 4, lineCap: .round))
+            context.stroke(line, with: .color(Brand.ink), style: StrokeStyle(lineWidth: 3.5, lineCap: .round, dash: [7, 8]))
         }
     }
 
-    /// „Ziel“ neben dem Ende der orangen Linie, auf der Seite, zu der sie zeigt.
+    /// „Ziel“ neben dem Ende der gestrichelten Linie, auf der Seite, zu der sie zeigt.
     @ViewBuilder
     private func label(_ frame: CGRect, width: CGFloat) -> some View {
         if let goal {
             let end = point(TargetLimb.beyond(goal.end, from: goal.pivot), frame)
             Text(T("angle.goal"))
-                .foregroundStyle(Brand.accent)
+                .foregroundStyle(Brand.ink)
                 .modifier(StageLabel(plain: drawn))
                 .modifier(Placed(x: end.x, y: end.y, onLeft: goal.end.x <= goal.now.x, width: width, lowest: Self.height - 36))
         }

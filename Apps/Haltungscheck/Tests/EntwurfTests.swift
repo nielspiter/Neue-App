@@ -64,19 +64,19 @@ final class EntwurfTests: XCTestCase {
     // MARK: Training
 
     func testSideLoadNamesRealPlates() {
-        XCTAssertEqual(SideLoad.of(kg: 70, previous: 65, equipment: .barbell, unit: .kg), SideLoad(side: 25, plus: 2.5, bar: 20, plates: [LoadPlate(20), LoadPlate(5, fresh: 1)]))
+        XCTAssertEqual(SideLoad.of(kg: 70, previous: 65, equipment: .barbell, unit: .kg), SideLoad(side: 25, plus: 2.5, bar: 20, plates: [LoadPlate(20), LoadPlate(2.5), LoadPlate(2.5, fresh: 1)]))
         XCTAssertEqual(SideLoad.of(kg: 70, previous: nil, equipment: .barbell, unit: .kg)?.plus, 0)
         XCTAssertNil(SideLoad.of(kg: 71, previous: nil, equipment: .barbell, unit: .kg), "geht nicht auf, also keine falsche Angabe")
         XCTAssertNil(SideLoad.of(kg: 20, previous: nil, equipment: .barbell, unit: .kg))
         XCTAssertNil(SideLoad.of(kg: 24, previous: nil, equipment: .dumbbell, unit: .kg))
     }
 
-    /// Überall derselbe Satz mit dem Unterschied je Seite, nie mit dem Gewicht der neuen Scheibe.
+    /// Überall derselbe Satz mit dem Unterschied je Seite; so viel wiegen auch die orangen Scheiben.
     func testSideTextNamesTheDifference() {
         func text(_ kg: Double, _ previous: Double?, _ equipment: Equipment = .barbell) -> String? {
             SideLoad.moreText(kg: kg, previous: previous, equipment: equipment, unit: .kg)
         }
-        XCTAssertEqual(text(70, 65), T("plates.more", WeightUnit.kg.label(LogMath.kg(2.5))), "5 statt 2,5 kg sind 2,5 kg mehr")
+        XCTAssertEqual(text(70, 65), T("plates.more", WeightUnit.kg.label(LogMath.kg(2.5))), "eine 2,5er kommt dazu")
         XCTAssertEqual(text(30, 15), T("plates.more", WeightUnit.kg.label("5")), "unter der leeren Stange zählt die Stange")
         XCTAssertNil(text(70, 70))
         XCTAssertNil(text(65, 70), "weniger ist nie mehr")

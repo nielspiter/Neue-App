@@ -109,7 +109,8 @@ struct LoadPainter {
     }
 
     /// Eine Scheibe: Mantel, Fläche, Kante, Vertiefung, Licht, Nabe, Zahl. `fresh` ist ihr oranger Anteil: außen auf der Fläche und
-    /// vorn am Mantel. Langhantelscheiben sind immer ganz oder gar nicht orange, nur eine Kurzhantel zeigt einen Teil.
+    /// vorn am Mantel. Langhantelscheiben sind immer ganz oder gar nicht orange; eine Scheibe, die für das ganze Gewicht steht
+    /// (Kurzhantel, sonstiges Gerät), zeigt den Anteil, der dazukam.
     func plate(_ x: CGFloat, _ y: CGFloat, width: CGFloat, radius: CGFloat, fresh: Double = 0, number: String? = nil,
                unitText: String? = nil, hasHub: Bool = true) {
         let isNew = fresh > 0.999
@@ -208,8 +209,6 @@ struct LoadPlace: Equatable {
     static let today = LoadPlace(size: CGSize(width: 250, height: 300), diameter: 262, collar: 184, gap: 1.75, sleeve: 58, clear: 0.28)
     /// Im Satz: dieselbe Stange, links daneben steht die Beladung in Zahlen.
     static let set = LoadPlace(size: CGSize(width: 393, height: 236), diameter: 220, collar: 326, gap: 1.5, sleeve: 52, clear: 0.33)
-    /// Bezahlseite, neben den Übungen der nächsten Routine.
-    static let offer = LoadPlace(size: CGSize(width: 160, height: 146), diameter: 144, collar: 122, gap: 16, sleeve: 90)
     /// Größte Schrift, neben der Zahl; ein Aufdruck wäre dort nicht zu lesen.
     static let largeType = LoadPlace(size: CGSize(width: 160, height: 180), diameter: 160, collar: 118, gap: 1.1, sleeve: 40, showsNumbers: false)
     /// Allein in der Mitte: Übungs-Seite und Übungs-Liste.

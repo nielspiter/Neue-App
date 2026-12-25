@@ -839,7 +839,6 @@
 "rest.next.set" = "A seguir, série %1$d de %2$d";
 "routine.sets.one" = "1 série";
 "set.reps" = "Repetições";
-"set.reps.other" = "Outro número";
 "set.weight" = "Peso";
 "stats.before" = "%@ na semana passada";
 "stats.more" = "Mais %@ do que na semana passada";
@@ -889,6 +888,8 @@
 "paywall.next.fourth" = "Como quarta, por exemplo";
 "paywall.next.other" = "Como próxima, por exemplo";
 "paywall.next.more" = "e mais %d";
+"paywall.slot.free" = "grátis";
+"paywall.slot.open" = "Ainda sem rotina";
 "paywall.row.notrial" = "sem período experimental";
 "set.log" = "Registar série";
 "set.log.short" = "Registar";
