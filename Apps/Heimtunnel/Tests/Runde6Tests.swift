@@ -318,10 +318,12 @@ final class Runde6Tests: XCTestCase {
         }
     }
 
-    /// Alle vier Größen der Röhre: nichts berührt eine Linie.
+    /// Alle Größen der Röhre: nichts berührt eine Linie.
     func testRoehreInAllenGroessen() {
         for breite in [320.0, 375, 393, 440] as [CGFloat] {
             for groesse in RoehrenGroesse.allCases {
+                // Die größte gibt es nur auf Plus und Pro Max.
+                if groesse == .sehrGross, breite < 430 { continue }
                 let m = groesse.masse, feld = breite - 2 * HTStyle.Mass.rand, wo = "\(breite) × \(groesse)", s = m.haus / 34, t = m.telefon
                 // „bau“ und „mini“ zeigen nie die undichte Röhre; dort braucht es keine Luft für Punkte.
                 let undicht = groesse != .bau && groesse != .mini
@@ -329,7 +331,7 @@ final class Runde6Tests: XCTestCase {
                 XCTAssertLessThanOrEqual(m.unten + m.strich / 2, groesse.hoehe + 0.01, wo)
                 if undicht { XCTAssertGreaterThanOrEqual(m.riss - m.kante - m.punkt - 1.25, 4, wo) }
                 // H2 gibt für die kleinen Röhren ein größeres Haus vor: Dort sind es 3 statt 6 pt Luft, ohne die Linie zu berühren.
-                let luft: CGFloat = groesse == .gross || groesse == .mittel || groesse == .klein ? 6 : 3
+                let luft: CGFloat = [.winzig, .bau, .mini].contains(groesse) ? 3 : 6
                 for (x, y) in [(-17, -1), (17, -1), (0, -17), (-13, 17), (13, 17)] as [(CGFloat, CGFloat)] {
                     XCTAssertGreaterThanOrEqual(m.luft(x: m.rechts(feld) + x * s, y: m.mitte + y * s, um: m.rechts(feld)), luft, "Haus \(wo)")
                 }
@@ -338,9 +340,15 @@ final class Runde6Tests: XCTestCase {
                 }
                 // Die Lücke des unterbrochenen Tunnels liegt frei zwischen beiden Öffnungen, die Deckel der Notbremse ebenso.
                 XCTAssertGreaterThan(feld / 2 - m.halbeLuecke - (m.links + m.halbBreit), 20, wo)
-                // Die große Röhre gibt es nur ab 375 Breite.
-                if groesse == .gross, breite < 375 { continue }
+                // Diese drei gibt es nur ab 375 Breite.
+                if [.gross, .halbgross, .mittel].contains(groesse), breite < 375 { continue }
                 XCTAssertGreaterThan(feld / 2 - m.deckelAbstand - m.deckel - (m.links + m.halbBreit), 10, wo)
+                // Die gestauten Punkte stehen zwischen Öffnung und Kante, ohne eine zu berühren.
+                let stau = (0..<3).map { TunnelBild.stauPunkt($0, m, loch: feld / 2) }
+                if undicht {
+                    XCTAssertGreaterThan((stau.min() ?? 0) - m.punkt, m.links + m.halbBreit, wo)
+                    XCTAssertLessThan((stau.max() ?? 0) + m.punkt, feld / 2 - m.halbeLuecke, wo)
+                }
             }
         }
     }

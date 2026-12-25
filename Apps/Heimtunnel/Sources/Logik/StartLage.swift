@@ -1,7 +1,8 @@
 import Foundation
 
-/// Was „Unterwegs“ sagt: aus dem Zustand von iOS, dem gemessenen Netz und den Einstellungen die Schlüssel aller Sätze. Rein und als Tabelle
-/// getestet (`KombinationenTests`): Jeder Satz muss in jeder Kombination stimmen. Die Ansicht setzt nur noch Namen ein.
+/// Was „Unterwegs“ und „Ich“ sagen: aus dem Zustand von iOS, dem gemessenen Netz und den Einstellungen die Schlüssel aller Sätze. Beide Seiten
+/// bekommen denselben Wert (`TunnelBedienung.lage`), darum können sie sich nicht widersprechen. Rein und als Tabelle getestet
+/// (`KombinationenTests`): Jeder Satz muss in jeder Kombination stimmen. Die Ansicht setzt nur noch Namen ein.
 @MainActor
 struct StartLage {
     var zustand: TunnelZustand
@@ -18,6 +19,12 @@ struct StartLage {
     var befund: WLANBefund?
     var auto: TunnelBedienung.AutoStand = .aus
     var weg: TunnelController.AnmeldeWeg = .frei
+    /// Der Schalter der Notbremse. Ob sie bei iOS an ist, sagt `notbremse`.
+    var bremseGewaehlt = false
+    /// Gerade ruht etwas, damit sich jemand beim WLAN anmelden kann.
+    var ausnahme: AnmeldeAusnahme?
+    /// Die App gibt iOS gerade neue Einstellungen; bis dahin ist nichts verloren gegangen.
+    var schreibt = false
 
     /// Der letzte Versuch ist gescheitert und gerade läuft keiner.
     var gescheitert: Bool { StartAnsicht.istGescheitert(zustand, fehlerKey: fehlerKey, hatZuhause: hatZuhause) }
@@ -107,6 +114,9 @@ struct StartLage {
         return auto.grundKey
     }
 
+    /// Der Tunnel kommt gleich von selbst: Der Satz ist die Hauptsache, der Knopf nur die Abkürzung.
+    var startetVonSelbst: Bool { autoKey == TunnelBedienung.AutoStand.startetGleich.grundKey }
+
     /// Dasselbe nach einem anderen Fehler, unter dem Bild: Dort nennt der Satz oben nur die Ursache.
     var autoHinweisKey: String? {
         gescheitert && !anmelden && !hotel && fehlerKey != "error.server.noanswer" ? auto.grundKey : nil
@@ -118,5 +128,59 @@ struct StartLage {
     /// Alle Sätze der Seite, die über Netz, Schutz und Auto-Schutz etwas behaupten.
     var alleKeys: [String] {
         [titelKey, schutzZeile?.key, autoKey, satzKey, kostenKey, autoHinweisKey].compactMap { $0 }
+    }
+
+    // MARK: „Ich“
+
+    /// Die Notbremse ruht für die Anmeldung, bei iOS überall.
+    var bremseRuht: Bool { ausnahme?.notbremse == true }
+
+    /// Wo der Auto-Schutz greift, hält die Notbremse das Internet an: Sie ist bei iOS an, und iOS baut den Tunnel dort von selbst auf.
+    var bremseGreift: Bool {
+        guard notbremse, !nurHeimnetz else { return false }
+        switch auto {
+        case .aus, .pausiert, .nichtEingerichtet: return false
+        case .nochAn, .an, .startetGleich, .versucht, .vertraut, .nurWLAN, .amKabel, .ruht, .bereit: return true
+        }
+    }
+
+    /// Was unter „Auto-Schutz“ in Tinte steht: was gerade ruht, sonst was ist, wenn das Zuhause nicht antwortet.
+    var autoSatzKey: String? {
+        switch auto {
+        case .aus, .nochAn: return nil
+        case .pausiert: return "profile.auto.paused"
+        case .nichtEingerichtet: return "profile.auto.missing"
+        case .an, .startetGleich, .versucht, .vertraut, .nurWLAN, .amKabel, .ruht, .bereit: break
+        }
+        if ausnahme != nil { return "profile.auto.rests" }
+        if nurHeimnetz { return "profile.auto.homeonly" }
+        return bremseGreift ? "profile.auto.warn.brake" : "profile.auto.warn"
+    }
+
+    /// Die Zeile unter „Notbremse“.
+    var bremsSatzKey: String {
+        if nurHeimnetz { return "profile.killswitch.homeonly" }
+        if bremseRuht { return "profile.killswitch.rests" }
+        if schutz == .angehalten { return "profile.killswitch.now" }
+        switch auto {
+        case .aus, .nochAn: return "profile.killswitch.needsauto"
+        case .pausiert: return bremseGewaehlt ? "profile.killswitch.paused" : "profile.killswitch.one"
+        case .nichtEingerichtet: return bremseGewaehlt ? "profile.killswitch.missing" : "profile.killswitch.one"
+        case .an, .startetGleich, .versucht, .vertraut, .nurWLAN, .amKabel, .ruht, .bereit:
+            return bremseGewaehlt && !notbremse && !schreibt ? "profile.killswitch.missing" : "profile.killswitch.one"
+        }
+    }
+
+    /// Die Zeile unter „Bescheid, wenn der Schutz endet“: Wo die Notbremse anhält, surft niemand ohne Schutz, dort kommt nichts.
+    var bescheidSatzKey: String { bremseGreift ? "lost.row.sub.brake" : "lost.row.sub" }
+
+    /// „Wann greift er nicht?“
+    func grenzen(auchMobil: Bool) -> [(titel: String, satz: String)] {
+        GrenzenBlatt.faelle(mobilfunk: auchMobil, kommtVonSelbst: wireGuard, bremse: notbremse || bremseRuht, nurHeimnetz: nurHeimnetz)
+    }
+
+    /// Alle Sätze auf „Ich“, die etwas über Schutz und Notbremse behaupten.
+    func ichKeys(auchMobil: Bool) -> [String] {
+        [autoSatzKey, bremsSatzKey, wireGuard ? bescheidSatzKey : nil].compactMap { $0 } + grenzen(auchMobil: auchMobil).map(\.satz)
     }
 }

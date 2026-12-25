@@ -28,27 +28,27 @@ final class AusfallmeldungTests: XCTestCase {
 
     func testEineMitteilungJeAusfall() {
         Ausfallmeldung.einschalten(text)
-        Ausfallmeldung.beendet(.aufgegeben, notbremse: false)
-        Ausfallmeldung.beendet(.aufgegeben, notbremse: false)
+        Ausfallmeldung.beendet(.aufgegeben, angehalten: false)
+        Ausfallmeldung.beendet(.aufgegeben, angehalten: false)
         XCTAssertEqual(zentrale.gezeigt, [text])
         XCTAssertEqual(zentrale.weg, 0)
         // Das Zuhause antwortet wieder: Die Mitteilung verschwindet, der nächste Ausfall ist ein neuer.
         Ausfallmeldung.vergessen()
         Ausfallmeldung.vergessen()
         XCTAssertEqual(zentrale.weg, 1)
-        Ausfallmeldung.beendet(.aufgegeben, notbremse: false)
+        Ausfallmeldung.beendet(.aufgegeben, angehalten: false)
         XCTAssertEqual(zentrale.gezeigt.count, 2)
     }
 
     func testKeineBeiTrennenVonHandMitNotbremseOderOhneJa() {
-        Ausfallmeldung.beendet(.aufgegeben, notbremse: false)
+        Ausfallmeldung.beendet(.aufgegeben, angehalten: false)
         XCTAssertTrue(zentrale.gezeigt.isEmpty, "ohne Ja kommt nichts")
         Ausfallmeldung.einschalten(text)
-        Ausfallmeldung.beendet(.getrennt, notbremse: false)
-        Ausfallmeldung.beendet(.aufgegeben, notbremse: true)
+        Ausfallmeldung.beendet(.getrennt, angehalten: false)
+        Ausfallmeldung.beendet(.aufgegeben, angehalten: true)
         XCTAssertTrue(zentrale.gezeigt.isEmpty)
         // Nichts davon verbraucht die eine Mitteilung des nächsten Ausfalls.
-        Ausfallmeldung.beendet(.aufgegeben, notbremse: false)
+        Ausfallmeldung.beendet(.aufgegeben, angehalten: false)
         XCTAssertEqual(zentrale.gezeigt.count, 1)
         Ausfallmeldung.ausschalten()
         XCTAssertFalse(Ausfallmeldung.istAn)
@@ -59,7 +59,7 @@ final class AusfallmeldungTests: XCTestCase {
     /// „Tagebuch leeren“ nimmt die Mitteilung und ihren Merker mit. Der Wunsch nach Mitteilungen ist eine Einstellung und bleibt.
     func testTagebuchLeerenRaeumtDieMitteilungAuf() {
         Ausfallmeldung.einschalten(text)
-        Ausfallmeldung.beendet(.aufgegeben, notbremse: false)
+        Ausfallmeldung.beendet(.aufgegeben, angehalten: false)
         VerbindungsProtokoll.leeren(laeuft: false)
         XCTAssertEqual(zentrale.weg, 1)
         XCTAssertEqual(VerbindungsProtokoll.testAblage.map { Array($0.keys) }, [Ausfallmeldung.textKonto])
@@ -70,7 +70,7 @@ final class AusfallmeldungTests: XCTestCase {
     @MainActor
     func testHandschlagZiehtZurueck() {
         Ausfallmeldung.einschalten(text)
-        Ausfallmeldung.beendet(.aufgegeben, notbremse: false)
+        Ausfallmeldung.beendet(.aufgegeben, angehalten: false)
         TunnelController().zustandSetzen(.verbunden, seit: Date())
         XCTAssertEqual(zentrale.weg, 1)
     }
@@ -200,7 +200,7 @@ final class Runde7Tests: XCTestCase {
         XCTAssertEqual(RoehrenArt.von(.verbindet, fehler: false, anmelden: true), .baut)
         XCTAssertFalse(RoehrenArt.tuer.istGruen)
         for breite in [320.0, 375, 440] as [CGFloat] {
-            for groesse in [RoehrenGroesse.gross, .mittel, .klein, .winzig] {
+            for groesse in [RoehrenGroesse.gross, .halbgross, .mittel, .kompakt, .klein, .winzig] {
                 let m = groesse.masse, feld = breite - 2 * HTStyle.Mass.rand, tuer = feld / 2 - m.tuerBreite / 2
                 XCTAssertGreaterThan(tuer, m.links + m.halbBreit + 10, "\(breite) \(groesse)")
                 XCTAssertLessThan(tuer + m.tuerBreite, m.rechts(feld) - m.halbBreit - 10, "\(breite) \(groesse)")
@@ -226,10 +226,10 @@ final class Runde7Tests: XCTestCase {
         XCTAssertEqual(treffer(238), nacht.id)
         XCTAssertNil(treffer(5))
         XCTAssertNil(treffer(180))
-        // H2: Ohne Tunnel ist es ein maßstäblicher roter Strich statt eines 40 pt breiten gerissenen Rohrs; er ragt dafür über die Röhre hinaus.
+        // Runde 9 (Design D6): Ohne Tunnel ist es ein Punkt von 8 pt in der Röhre, seine Mitte auf der Uhrzeit, statt eines Strichs darüber hinaus.
         let teil = TagesAbschnitt(von: 0.5, bis: 0.5007, geschuetzt: false)
-        XCTAssertEqual(Tagesstrahl.lage(teil, breite: 320).laenge, 3)
-        XCTAssertEqual(Tagesstrahl.lage(teil, breite: 320).x, 160)
+        XCTAssertEqual(Tagesstrahl.lage(teil, breite: 320).laenge, 8)
+        XCTAssertEqual(Tagesstrahl.lage(teil, breite: 320).x + 4, 160)
         XCTAssertEqual(Tagesstrahl.ueberstand, 4)
         XCTAssertGreaterThanOrEqual(22 + 2 * Tagesstrahl.ueberstand + 2 * 7, 44, "Tippfläche")
     }

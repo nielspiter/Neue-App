@@ -9,6 +9,8 @@ struct ProfilAnsicht: View {
     @AppStorage(AppLanguageChoice.storageKey) private var sprache = AppLanguageChoice.system.rawValue
     let zeigeBezahlseite: () -> Void
     let zeigeZuhause: () -> Void
+    /// WLAN oder Mobilfunk ist da.
+    let netzDa: Bool
     @State private var zeigeGrenzen = UserDefaults.standard.bool(forKey: "demoGrenzen")
     @Environment(\.htPlatz) private var platz
     @Environment(\.dynamicTypeSize) private var schrift
@@ -36,7 +38,7 @@ struct ProfilAnsicht: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         .tint(HTStyle.Farbe.text)
-        .sheet(isPresented: $zeigeGrenzen) { GrenzenBlatt().htBlatt() }
+        .sheet(isPresented: $zeigeGrenzen) { GrenzenBlatt(netzDa: netzDa).htBlatt() }
     }
 
     static var appVersion: String {
@@ -45,10 +47,8 @@ struct ProfilAnsicht: View {
 
     // MARK: Auto-Schutz oben
 
-    /// Hält die Notbremse das Internet an, wenn das Zuhause nicht antwortet? Nicht bei „nur Heimnetz“ und nicht, solange sie ruht.
-    private var bremseWirkt: Bool {
-        daten.autoSchutz.notbremse && daten.aktivesZuhause?.nurHeimnetz != true && tunnel.anmeldung?.notbremse != true
-    }
+    /// Dieselbe Lage wie auf „Unterwegs“: Beide Seiten sagen über Notbremse und Auto-Schutz immer dasselbe.
+    private var lage: StartLage { TunnelBedienung.lage(daten: daten, tunnel: tunnel, plus: plus, netzDa: netzDa) }
 
     @ViewBuilder
     private var autoSchutz: some View {
@@ -66,8 +66,8 @@ struct ProfilAnsicht: View {
                     }
                 }
                 satz(T("profile.auto.one"), HTStyle.Farbe.leise)
-                if daten.autoSchutz.aktiv {
-                    satz(T(bremseWirkt ? "profile.auto.warn.brake" : "profile.auto.warn"), HTStyle.Farbe.text)
+                if let key = lage.autoSatzKey {
+                    satz(T(key), HTStyle.Farbe.text)
                         .padding(.top, 4)
                 }
                 WortKnopf(text: T("profile.auto.limits"), pfeil: true) { zeigeGrenzen = true }
@@ -101,11 +101,9 @@ struct ProfilAnsicht: View {
     private var regelZeilen: some View {
         VStack(alignment: .leading, spacing: 0) {
             if plus.freischaltung.erlaubt(.autoSchutz) {
-                schalter(T("profile.killswitch.row"), T("profile.killswitch.one"), $daten.autoSchutz.notbremse)
-                if daten.autoSchutz.notbremse, let key = notbremseKey { zusatz(T(key)) }
-                schalter(T("profile.cellular.row"), T("profile.auto.cellular"), $daten.autoSchutz.mobilfunkSchuetzen)
-                    .disabled(!daten.autoSchutz.aktiv)
-                    .opacity(daten.autoSchutz.aktiv ? 1 : 0.5)
+                // Ohne Auto-Schutz startet nichts von selbst und nichts wird angehalten: Dann sind beide gesperrt; ihre Stellung bleibt für das nächste Mal.
+                schalter(T("profile.killswitch.row"), T(lage.bremsSatzKey), $daten.autoSchutz.notbremse, gesperrt: !daten.autoSchutz.aktiv)
+                schalter(T("profile.cellular.row"), T("profile.auto.cellular"), $daten.autoSchutz.mobilfunkSchuetzen, gesperrt: !daten.autoSchutz.aktiv)
             }
             if tunnel.kannBescheidGeben { bescheidZeile }
             if plus.freischaltung.erlaubt(.autoSchutz) {
@@ -127,24 +125,20 @@ struct ProfilAnsicht: View {
         }
     }
 
-    /// Nur wenn die Notbremse gerade nicht tut, was die Zeile verspricht.
-    private var notbremseKey: String? {
-        if tunnel.anmeldung?.notbremse == true { return "profile.killswitch.rests" }
-        return daten.aktivesZuhause?.nurHeimnetz == true ? "profile.killswitch.homeonly" : nil
-    }
-
-    private func schalter(_ titel: String, _ unter: String, _ an: Binding<Bool>) -> some View {
+    /// Gesperrt verblassen Name und Schalter; der Satz, der sagt warum, bleibt gut lesbar.
+    private func schalter(_ titel: String, _ unter: String, _ an: Binding<Bool>, gesperrt: Bool = false) -> some View {
         VStack(spacing: 0) {
             Haarlinie()
             Toggle(isOn: an) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(titel.fest).ht(.zeile, HTStyle.Farbe.text)
+                    Text(titel.fest).ht(.zeile, gesperrt ? HTStyle.Farbe.leise : HTStyle.Farbe.text)
                     Text(unter.fest).ht(.zusatz, HTStyle.Farbe.leise)
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             }
-            .toggleStyle(HTSchiebeschalter())
+            .toggleStyle(HTSchiebeschalter(gesperrt: gesperrt))
+            .disabled(gesperrt)
             .padding(.vertical, 8)
         }
     }
@@ -160,7 +154,7 @@ struct ProfilAnsicht: View {
 
     /// Mitteilung, wenn der Tunnel aufgibt. Nur bei WireGuard: Das iOS-eigene VPN sagt keiner App Bescheid.
     @ViewBuilder private var bescheidZeile: some View {
-        schalter(T(tunnelNurHeimnetz ? "lost.row.homeonly" : "lost.row"), T("lost.row.sub"),
+        schalter(T(tunnelNurHeimnetz ? "lost.row.homeonly" : "lost.row"), T(lage.bescheidSatzKey),
                  Binding(get: { tunnel.bescheidAn }, set: { an in Task { await tunnel.bescheidSetzen(an) } }))
         if tunnel.bescheidGesperrt { zusatz(T("lost.blocked")) }
     }
@@ -208,20 +202,23 @@ struct ProfilAnsicht: View {
 struct GrenzenBlatt: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var tunnel: TunnelController
+    @EnvironmentObject private var plus: PlusStore
+    let netzDa: Bool
     @Environment(\.dismiss) private var schliessen
     @Environment(\.htPlatz) private var platz
 
     /// Titel und Satz je Fall. Mobilfunk fehlt, wenn der Auto-Schutz dort auch greift. Bei WireGuard ohne Notbremse kommt er nach der Anmeldung
-    /// von selbst zurück, sonst erst mit der App.
-    static func faelle(mobilfunk: Bool, kommtVonSelbst: Bool) -> [(titel: String, satz: String)] {
-        var alle = [("limit.home", "limit.home.sub"), ("limit.portal", kommtVonSelbst ? "limit.portal.sub.wg" : "limit.portal.sub"), ("profile.trusted", "limit.trusted.sub")]
+    /// von selbst zurück, sonst erst mit der App; die Notbremse ruht so lange überall.
+    static func faelle(mobilfunk: Bool, kommtVonSelbst: Bool, bremse: Bool = false, nurHeimnetz: Bool = false) -> [(titel: String, satz: String)] {
+        let portal = bremse ? "limit.portal.sub.brake" : (kommtVonSelbst ? "limit.portal.sub.wg" : "limit.portal.sub")
+        var alle = [("limit.home", nurHeimnetz ? "limit.home.sub.homeonly" : "limit.home.sub"), ("limit.portal", portal), ("profile.trusted", "limit.trusted.sub")]
         if !mobilfunk { alle.append(("profile.cellular.row", "limit.cell.sub")) }
         alle.append(("limit.pause", "limit.pause.sub"))
         return alle.map { (titel: $0.0, satz: $0.1) }
     }
 
     private var faelle: [(titel: String, satz: String)] {
-        Self.faelle(mobilfunk: daten.autoSchutz.mobilfunkSchuetzen, kommtVonSelbst: tunnel.kannBescheidGeben && !daten.autoSchutz.notbremse)
+        TunnelBedienung.lage(daten: daten, tunnel: tunnel, plus: plus, netzDa: netzDa).grenzen(auchMobil: daten.autoSchutz.mobilfunkSchuetzen)
     }
 
     var body: some View {

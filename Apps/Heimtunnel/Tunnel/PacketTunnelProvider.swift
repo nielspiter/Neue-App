@@ -21,6 +21,9 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     private var zuhauseID: String?
     private var vonHand = false
     private var notbremse = false
+    /// Der Auto-Schutz startet den Tunnel von selbst, und ob auch im Mobilfunk.
+    private var automatisch = true
+    private var auchMobil = true
     /// Kennung des Netzes beim Start.
     private var netz = ""
 
@@ -59,10 +62,13 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         // Ohne Auto-Schutz startet nur ein Mensch (Schalter in den iOS-Einstellungen): Da gibt es keine Pause. Ältere Einträge kennen den
         // Merker nicht, dort gilt die Pause wie bisher.
         let automatisch = (proto.providerConfiguration?[Versuchspause.autoMerker] as? NSNumber)?.boolValue ?? true
+        let auchMobil = (proto.providerConfiguration?[Ausfallmeldung.mobilMerker] as? NSNumber)?.boolValue ?? true
         schlange.async {
             self.zuhauseID = id
             self.vonHand = hand
             self.notbremse = bremse
+            self.automatisch = automatisch
+            self.auchMobil = auchMobil
             self.antwort = completionHandler
             self.netzLesen { [weak self] kennung in
                 // Inzwischen abgebrochen: nichts mehr starten.
@@ -80,23 +86,27 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
 
     /// Kennung des jetzigen Netzes, höchstens eine halbe Sekunde lang gesucht. Antwortet genau einmal, auf `schlange`.
     private func netzLesen(_ fertig: @escaping (String) -> Void) {
+        pfadLesen { fertig($0.map(NetzKennung.aus) ?? "") }
+    }
+
+    private func pfadLesen(_ fertig: @escaping (Network.NWPath?) -> Void) {
         let monitor = NWPathMonitor(), einmal = Einmal(fertig)
-        monitor.pathUpdateHandler = { einmal.antworten(NetzKennung.aus($0)) }
+        monitor.pathUpdateHandler = { einmal.antworten($0) }
         monitor.start(queue: schlange)
         schlange.asyncAfter(deadline: .now() + 0.5) {
             monitor.cancel()
-            einmal.antworten("")
+            einmal.antworten(nil)
         }
     }
 
     /// Gibt die erste Antwort weiter, alle weiteren verfallen. Nur auf `schlange` benutzt.
     private final class Einmal: @unchecked Sendable {
-        private var fertig: ((String) -> Void)?
-        init(_ fertig: @escaping (String) -> Void) { self.fertig = fertig }
-        func antworten(_ kennung: String) {
+        private var fertig: ((Network.NWPath?) -> Void)?
+        init(_ fertig: @escaping (Network.NWPath?) -> Void) { self.fertig = fertig }
+        func antworten(_ pfad: Network.NWPath?) {
             let f = fertig
             fertig = nil
-            f?(kennung)
+            f?(pfad)
         }
     }
 
@@ -126,7 +136,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                 // War die Leitung schon tot, endete die Verbindung mit der letzten Antwort.
                 let ende = waechter.lage == .abgerissen ? waechter.letzteAntwort ?? Date() : Date()
                 VerbindungsProtokoll.sichern(VerbindungsProtokoll.beendet(VerbindungsProtokoll.laden(), jetzt: ende))
-                Ausfallmeldung.beendet(.getrennt, notbremse: self.notbremse)
+                Ausfallmeldung.beendet(.getrennt, angehalten: false)
             }
             self.waechter = nil
             self.adapter.stop { _ in completionHandler() }
@@ -195,7 +205,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         }
     }
 
-    /// 60 s ohne Antwort, obwohl Netz da ist: Tunnel ab, damit das Internet wieder geht. Mit Notbremse hält iOS es weiter an.
+    /// 60 s ohne Antwort, obwohl Netz da ist: Tunnel ab, damit das Internet wieder geht. Mit Notbremse hält iOS es weiter an, wo der
+    /// Auto-Schutz greift; überall sonst surft das iPhone jetzt ohne Schutz, und das sagt die Mitteilung.
     private func aufgeben(_ w: HandschlagWaechter) {
         log.error("Zuhause antwortet seit einer Minute nicht: Tunnel beendet.")
         takt?.cancel()
@@ -203,7 +214,16 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         waechter = nil
         VerbindungsProtokoll.sichern(VerbindungsProtokoll.beendet(VerbindungsProtokoll.laden(), jetzt: w.letzteAntwort ?? Date()))
         fehlversuchMerken(stand: w.standDauer)
-        Ausfallmeldung.beendet(.aufgegeben, notbremse: notbremse)
+        guard notbremse else { return melden(angehalten: false) }
+        pfadLesen { [weak self] pfad in
+            guard let self else { return }
+            let netz = pfad.map { NetzArt.aus($0) } ?? NetzArt.aus(geraete: NetzArt.geraeteMitAdresse())
+            self.melden(angehalten: Ausfallmeldung.haeltAn(notbremse: true, automatisch: self.automatisch, auchMobil: self.auchMobil, netz: netz))
+        }
+    }
+
+    private func melden(angehalten: Bool) {
+        Ausfallmeldung.beendet(.aufgegeben, angehalten: angehalten)
         adapter.stop { [weak self] _ in
             guard let self else { return }
             self.schlange.async {

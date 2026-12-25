@@ -29,6 +29,8 @@ struct EinrichtenAnsicht: View {
     @State private var loeschenFragen = false
     /// Gesichert: Die Röhre ist bis zum Haus gebaut, dann schließt das Blatt.
     @State private var gebaut = false
+    /// Abgehakt beim Vorbereiten am Computer. Gilt, solange das Blatt offen ist.
+    @State private var erledigt: Set<String> = []
     // WireGuard
     @State private var sucherOffen = false
     @State private var dateiOffen = false
@@ -218,36 +220,55 @@ struct EinrichtenAnsicht: View {
     private var anleitung: some View {
         VStack(alignment: .leading, spacing: 0) {
             if istFritz {
-                NummerSchritt(nummer: 1, titel: T("setup.prep.1"), text: T("setup.prep.1.sub")) { EmptyView() }
-                NummerSchritt(nummer: 2, titel: T("setup.prep.2"), text: T("setup.prep.2.path")) { EmptyView() }
-                NummerSchritt(nummer: 3, titel: T("setup.prep.3"), text: nil) { begriffe }
+                NummerSchritt(nummer: 1, titel: T("setup.prep.1"), text: T("setup.prep.1.sub"), fertig: haken(["1"])) { EmptyView() }
+                NummerSchritt(nummer: 2, titel: T("setup.prep.2"), text: T("setup.prep.2.path"), fertig: haken(["2"])) { EmptyView() }
+                NummerSchritt(nummer: 3, titel: T("setup.prep.3"), text: nil, fertig: haken(Self.angaben)) { begriffe }
             } else {
-                NummerSchritt(nummer: 1, titel: "**" + T("setup.ike.address") + "**", text: T("setup.ike.address.sub")) { EmptyView() }
-                NummerSchritt(nummer: 2, titel: "**" + T("setup.ike.login") + "**", text: T("setup.ike.login.sub")) { EmptyView() }
-                NummerSchritt(nummer: 3, titel: "**" + T("setup.ike.remote") + "**", text: T("setup.ike.remote.sub")) { EmptyView() }
+                NummerSchritt(nummer: 1, titel: "**" + T("setup.ike.address") + "**", text: T("setup.ike.address.sub"), fertig: haken(["1"])) { EmptyView() }
+                NummerSchritt(nummer: 2, titel: "**" + T("setup.ike.login") + "**", text: T("setup.ike.login.sub"), fertig: haken(["2"])) { EmptyView() }
+                NummerSchritt(nummer: 3, titel: "**" + T("setup.ike.remote") + "**", text: T("setup.ike.remote.sub"), fertig: haken(["3"])) { EmptyView() }
             }
         }
         .padding(.top, 8)
     }
 
-    /// Genau die Wörter der nächsten Seiten, je mit Fundort.
-    private var begriffe: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            begriff(T("setup.term.address"), T("setup.src.address"))
-            begriff(T("setup.term.account") + " · " + T("setup.access.password"), T("setup.src.user"))
-            begriff(T("setup.term.secret") + " · " + T("setup.access.group"), T("setup.src.vpn"))
-        }
-        .padding(.top, platz.schmal ? 3 : 6)
+    /// Die drei Angaben des dritten Schritts. Sind alle da, ist er fertig.
+    static let angaben: Set<String> = ["adresse", "konto", "schluessel"]
+
+    /// Ein Haken für einen oder mehrere Punkte zugleich.
+    private func haken(_ punkte: Set<String>) -> Binding<Bool> {
+        Binding(get: { punkte.isSubset(of: erledigt) }, set: { an in
+            withAnimation(.easeOut(duration: 0.2)) { if an { erledigt.formUnion(punkte) } else { erledigt.subtract(punkte) } }
+        })
     }
 
-    private func begriff(_ wort: String, _ ort: String) -> some View {
+    /// Genau die Wörter der nächsten Seiten, je mit Fundort. Den Gruppennamen übernimmt Homevia vom Konto, er steht erst dort.
+    private var begriffe: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(wort.fest).ht(.begriff, HTStyle.Farbe.text)
-            Text(ort.fest).ht(.zusatz, HTStyle.Farbe.leise)
+            begriff(T("setup.term.address"), T("setup.src.address"), haken(["adresse"]))
+            begriff(T("setup.term.account") + " · " + T("setup.access.password"), T("setup.src.user"), haken(["konto"]))
+            begriff(T("setup.access.secret"), T("setup.src.vpn"), haken(["schluessel"]))
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.vertical, platz.schmal ? 3 : 5)
+    }
+
+    private func begriff(_ wort: String, _ ort: String, _ fertig: Binding<Bool>) -> some View {
+        Button { fertig.wrappedValue.toggle() } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(wort.fest).ht(.begriff, fertig.wrappedValue ? HTStyle.Farbe.leise : HTStyle.Farbe.text)
+                    if !fertig.wrappedValue { Text(ort.fest).ht(.zusatz, HTStyle.Farbe.leise) }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                HakenKreis(an: fertig.wrappedValue, zu: .begriff)
+            }
+            .frame(minHeight: HTStyle.Mass.minZiel)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(fertig.wrappedValue ? .isSelected : [])
     }
 
     // MARK: Adresse
@@ -611,6 +632,9 @@ struct EinrichtenAnsicht: View {
         }
         switch schritt {
         case "anleitung": seite = .anleitung
+        case "haken":
+            erledigt = ["1", "2", "adresse"]
+            seite = .anleitung
         case "1": seite = .adresse
         case "2": seite = .zugang
         case "3": seite = .name
@@ -687,6 +711,8 @@ private struct NummerSchritt<Zusatz: View>: View {
     let nummer: Int
     let titel: String
     let text: String?
+    /// Abgehakt bleibt nur die Überschrift stehen: Am Computer sieht man auf einen Blick, was noch fehlt.
+    let fertig: Binding<Bool>
     @ViewBuilder var zusatz: Zusatz
     @Environment(\.htPlatz) private var platz
     @Environment(\.dynamicTypeSize) private var schrift
@@ -699,32 +725,72 @@ private struct NummerSchritt<Zusatz: View>: View {
     }
 
     var body: some View {
-        let gross = schrift.isAccessibilitySize
+        let gross = schrift.isAccessibilitySize, spalte: CGFloat = gross ? 40 : 34
         VStack(spacing: 0) {
             Haarlinie()
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text(verbatim: "\(nummer)")
-                    .ht(.nummer, HTStyle.Farbe.text)
-                    // Oberkante der Ziffer auf der Oberkante der Großbuchstaben daneben.
-                    .alignmentGuide(.firstTextBaseline) { d in d[.firstTextBaseline] - tiefer }
-                    .frame(width: gross ? 40 : 34, alignment: .leading)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(titel.mitFett)
-                        .ht(.satz, HTStyle.Farbe.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    if let text {
-                        Text(text.fest)
-                            .ht(.zusatz, HTStyle.Farbe.leise)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    zusatz
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.vertical, platz.schmal ? 7 : (platz.klein || gross ? 9 : 13))
+            Button { fertig.wrappedValue.toggle() } label: { zeile(spalte) }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(fertig.wrappedValue ? .isSelected : [])
+            if !fertig.wrappedValue { zusatz.padding(.leading, spalte) }
         }
+        .padding(.bottom, fertig.wrappedValue || Zusatz.self == EmptyView.self ? 0 : 8)
+    }
+
+    private func zeile(_ spalte: CGFloat) -> some View {
+        let an = fertig.wrappedValue
+        return HStack(alignment: .firstTextBaseline, spacing: 0) {
+            Text(verbatim: "\(nummer)")
+                .ht(.nummer, an ? HTStyle.Farbe.leise : HTStyle.Farbe.text)
+                // Oberkante der Ziffer auf der Oberkante der Großbuchstaben daneben.
+                .alignmentGuide(.firstTextBaseline) { d in d[.firstTextBaseline] - tiefer }
+                .frame(width: spalte, alignment: .leading)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(titel.mitFett)
+                    .ht(.satz, an ? HTStyle.Farbe.leise : HTStyle.Farbe.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let text, !an {
+                    Text(text.fest)
+                        .ht(.zusatz, HTStyle.Farbe.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            HakenKreis(an: an, zu: .satz)
+                .padding(.leading, 10)
+        }
+        .padding(.vertical, platz.schmal ? 7 : (platz.klein || schrift.isAccessibilitySize ? 9 : 13))
+        .frame(minHeight: HTStyle.Mass.minZiel)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Kreis zum Abhaken, mittig zur ersten Zeile daneben. In Tinte: Grün heißt in dieser App immer „geschützt“.
+private struct HakenKreis: View {
+    let an: Bool
+    let zu: HTRolle
+    @Environment(\.htPlatz) private var platz
+    @Environment(\.htGrund) private var grund
+    @Environment(\.dynamicTypeSize) private var schrift
+    @ScaledMetric(relativeTo: .body) private var faktor: CGFloat = 1
+
+    var body: some View {
+        let gross = schrift.isAccessibilitySize, seite: CGFloat = gross ? 32 : 24
+        let kappe = zu.schrift(platz, gross: gross, faktor: faktor).halbeKappe
+        ZStack {
+            Circle().fill(an ? HTStyle.Farbe.text : Color.clear)
+            Circle().strokeBorder(an ? HTStyle.Farbe.text : HTStyle.Farbe.fern, lineWidth: 1.6)
+            if an {
+                HTZeichen(art: .haken)
+                    .stroke(grund, style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+                    .frame(width: seite * 0.62, height: seite * 0.62)
+            }
+        }
+        .frame(width: seite, height: seite)
+        .alignmentGuide(.firstTextBaseline) { d in d[VerticalAlignment.center] + kappe }
+        .accessibilityHidden(true)
     }
 }
 

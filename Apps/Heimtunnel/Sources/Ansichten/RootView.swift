@@ -150,7 +150,7 @@ struct RootView: View {
         }
         .onChange(of: netz.wechsel) { _, _ in
             tunnel.netzGewechselt()
-            if !UserDefaults.standard.bool(forKey: "seedDemo") { daten.netzGewechselt(netz.art) }
+            if !UserDefaults.standard.bool(forKey: "seedDemo") { daten.netzGewechselt(netz.art, neuerOrt: netz.ortGewechselt()) }
             guard phase == .active else { return }
             Task { await neuPruefen() }
         }
@@ -171,7 +171,8 @@ struct RootView: View {
                     TagebuchAnsicht(heute: heute, zeigeBezahlseite: { zeigeBezahlseite = true })
                 case "profile":
                     ProfilAnsicht(zeigeBezahlseite: { zeigeBezahlseite = true },
-                                  zeigeZuhause: { tab = "homes" })
+                                  zeigeZuhause: { tab = "homes" },
+                                  netzDa: netz.netzDa && !demoOhneNetz)
                 default:
                     StartAnsicht(zeigePruefung: $zeigePruefung,
                                  zeigeEinrichten: einrichten,

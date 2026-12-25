@@ -174,10 +174,11 @@ final class AppDaten: ObservableObject {
         await nachPruefung?(befund)
     }
 
-    /// Anderes Netz: Bis die neue Prüfung fertig ist, steht nur da, was schon sicher ist. Sonst hieße es im Mobilfunk noch „Ungeschütztes WLAN“.
-    func netzGewechselt(_ art: NetzArt?) {
+    /// Anderes Netz: Bis die neue Prüfung fertig ist, steht nur da, was schon sicher ist. Sonst hieße es im Mobilfunk noch „Ungeschütztes WLAN“
+    /// und im Café noch „Vertrautes WLAN“.
+    func netzGewechselt(_ art: NetzArt?, neuerOrt: Bool = false) {
         guard let art, let alt = letzterBefund else { return }
-        let neu = alt.imNetz(art)
+        let neu = alt.imNetz(art, neuerOrt: neuerOrt)
         if neu != alt { letzterBefund = neu }
     }
 
@@ -218,7 +219,8 @@ final class AppDaten: ObservableObject {
         // `-demoLeer YES`: Start, bevor ein Zuhause eingerichtet ist, und ein leeres Tagebuch.
         zuhause = leer ? [] : [wien, ferien]
         aktiveID = zuhause.first?.id
-        autoSchutz = AutoSchutzEinstellungen(aktiv: true, vertrauteWLANs: ["FRITZ!Box 7590 AN"], mobilfunkSchuetzen: false, notbremse: demo == "wireguard")
+        autoSchutz = AutoSchutzEinstellungen(aktiv: demo != "autoaus", vertrauteWLANs: ["FRITZ!Box 7590 AN"], mobilfunkSchuetzen: false,
+                                             notbremse: ["wireguard", "autoaus", "pause"].contains(demo))
         let beispiele: [Beispiel] = [
             Beispiel(tage: 0, stunde: 7, minute: 40, dauer: 45, wlan: "Bibliothek Gast", automatisch: true),
             Beispiel(tage: 1, stunde: 23, minute: 56, dauer: 150, wlan: "ÖBB Railjet", automatisch: false),

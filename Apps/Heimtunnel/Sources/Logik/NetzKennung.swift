@@ -12,6 +12,15 @@ enum NetzKennung {
         pfad.availableInterfaces.filter { $0.type != .other && $0.type != .loopback }.map(\.name)
     }
 
+    /// Router des jetzigen Netzes.
+    static func router(_ pfad: NWPath) -> Set<String> { Set(pfad.gateways.map { "\($0)" }) }
+
+    /// Ein anderer Ort: Keiner der bisherigen Router ist noch da. Fehlt die Angabe (die Notbremse hält an, das Netz ist kurz weg) oder kommt
+    /// nur einer dazu (der Tunnel steht), ist es dasselbe Netz: Sonst verschwände der WLAN-Name bei jedem Versuch.
+    static func andererOrt(vorher: Set<String>, jetzt: Set<String>) -> Bool {
+        !vorher.isEmpty && !jetzt.isEmpty && vorher.isDisjoint(with: jetzt)
+    }
+
     /// Kennung des jetzigen Netzes.
     static func jetzt() async -> String { await pfad().map(aus) ?? "" }
 

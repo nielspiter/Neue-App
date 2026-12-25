@@ -21,3 +21,4 @@
 | 24.12.2026 | Zugang 1 | Runde 6 (Funktionsprüfung H1–H6, Design D1–D6) | Abgerissener Tunnel gibt das Internet nach 60 s frei, wachsende Pausen, Schutz-Zeile, Röhre in allen Zuständen gleich, kleine Bezahlseite ganz lesbar |
 | 24.12.2026 | Zugang 1 | Runde 7 (Funktionsprüfung H7–H11, Design D1–D4) | Mitteilung, wenn der Schutz endet, Knopf zur Anmeldeseite mit Tür im Bild, Tagebuch als Tunnel, größte Schrift und Einrichten auf dem kleinen iPhone geordnet |
 | 25.12.2026 | Zugang 1 | Runde 8, Funktion (I1–I6) | Bei der Anmeldung ruht nur noch dieses WLAN und kommt sicher zurück, Netz wird gemessen, Tagebuch über Mitternacht geteilt, alle Kombinationen der Sätze als Test |
+| 26.12.2026 | Zugang 1 | Runde 9 (Funktionsprüfung J1–J5, Design) | „Ich“ und „Unterwegs“ aus einer Lage, Notbremse nur mit Auto-Schutz, Bescheid auch mit Notbremse, wo nichts anhält; Röhre größer und mittig, Licht in der Öffnung, Namen lesbar, Vorbereiten zum Abhaken |

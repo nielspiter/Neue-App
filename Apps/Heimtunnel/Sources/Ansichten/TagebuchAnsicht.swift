@@ -149,7 +149,7 @@ struct TagebuchAnsicht: View {
         tag.formatted(.dateTime.day().month(.wide).locale(AppLanguageChoice.locale))
     }
 
-    /// Was die roten Striche im Balken sind: „ohne Tunnel“, bei mehreren mit Zahl davor.
+    /// Was die roten Punkte im Balken sind: „ohne Tunnel“, bei mehreren mit Zahl davor.
     static func rotText(_ g: TagesGruppe) -> String? {
         let zahl = g.eintraege.filter { !$0.geschuetzt }.count
         guard zahl > 0 else { return nil }
@@ -389,8 +389,8 @@ private struct LueckenBlatt: View {
 }
 
 /// Ein Tag von 0 bis 24 Uhr als schlanke Röhre: Jede Verbindung liegt an ihrer echten Uhrzeit und ist maßstäblich lang. Mit Tunnel ist das
-/// Stück grün und geschlossen wie der Tunnel auf „Unterwegs“, ohne Tunnel ein roter Strich, der über die Röhre hinausragt. Die Einträge
-/// darunter nennen beides in Worten; ein Tipp führt dorthin.
+/// Stück grün und geschlossen wie der Tunnel auf „Unterwegs“, ohne Tunnel ein roter Punkt in der Mitte. Nichts ragt über die Röhre hinaus.
+/// Die Einträge darunter nennen beides in Worten; ein Tipp führt dorthin.
 struct Tagesstrahl: View {
     struct Teil: Equatable, Identifiable {
         let id: UUID
@@ -423,18 +423,25 @@ struct Tagesstrahl: View {
         return min(1, max(0, d.timeIntervalSince(beginn) / max(1, ende.timeIntervalSince(beginn))))
     }
 
-    /// So weit ragt der rote Strich oben und unten hinaus.
+    /// Luft über und unter der Röhre, für den kräftigeren Rand beim Hervorheben.
     static let ueberstand: CGFloat = 4
     /// Halbe Breite der Öffnungen.
     static let ellipse: CGFloat = 5
     /// So weit neben einem Stück trifft ein Tipp noch.
     static let treffer: CGFloat = 22
 
-    /// Lage und Länge in pt, maßstäblich über die ganze Röhre. Mindestens 3 pt, und nie über Mitternacht hinaus.
+    /// Durchmesser des roten Punkts und kleinste Länge mit Tunnel.
+    static let punkt: CGFloat = 8
+    static let kuerzeste: CGFloat = 6
+    /// Außenrand der Röhre links und rechts.
+    static let rand: CGFloat = 1
+
+    /// Lage und Länge in pt, maßstäblich über die ganze Röhre und immer innerhalb ihres Umrisses. Ohne Tunnel hat ein Eintrag keine Dauer:
+    /// Dort ist es ein Punkt mit der Mitte auf der Uhrzeit.
     static func lage(_ t: TagesAbschnitt, breite: CGFloat) -> (x: CGFloat, laenge: CGFloat) {
-        // Ohne Tunnel hat ein Eintrag keine Dauer: Der Strich ist so breit wie sie, mindestens 3.
-        let laenge = max(CGFloat(t.bis - t.von) * breite, 3)
-        return (min(CGFloat(t.von) * breite, breite - laenge), laenge)
+        let innen = breite - 2 * rand, laenge = t.geschuetzt ? min(innen, max(CGFloat(t.bis - t.von) * breite, kuerzeste)) : punkt
+        let x = CGFloat(t.von) * breite - (t.geschuetzt ? 0 : punkt / 2)
+        return (max(rand, min(x, breite - rand - laenge)), laenge)
     }
 
     /// Mitte einer Uhrzeit unter der Röhre; nur 0 steht links- und 24 rechtsbündig.
@@ -456,13 +463,16 @@ struct Tagesstrahl: View {
             GeometryReader { platz in
                 Canvas { ctx, groesse in
                     leereRoehre(ctx, breite: groesse.width)
-                    // Zuerst mit Tunnel, dann die roten Striche: Rot darf nie verdeckt sein.
+                    let innen = umriss(breite: groesse.width)
+                    // Zuerst mit Tunnel, dann die roten Punkte: Rot darf nie verdeckt sein.
                     for t in teile.sorted(by: { $0.abschnitt.geschuetzt && !$1.abschnitt.geschuetzt }) {
                         let (x, laenge) = Self.lage(t.abschnitt, breite: groesse.width)
                         if t.abschnitt.geschuetzt {
-                            gruen(ctx, x: x, laenge: laenge, stark: markiert == t.id)
+                            var feld = ctx
+                            feld.clip(to: innen)
+                            gruen(feld, x: x, laenge: laenge, stark: markiert == t.id)
                         } else {
-                            rot(ctx, x: x, laenge: laenge, stark: markiert == t.id)
+                            rot(ctx, mitte: x + laenge / 2, stark: markiert == t.id)
                         }
                     }
                 }
@@ -492,6 +502,15 @@ struct Tagesstrahl: View {
         Path(ellipseIn: CGRect(x: x - Self.ellipse, y: oben, width: 2 * Self.ellipse, height: unten - oben))
     }
 
+    /// Alles, was zur Röhre gehört, samt ihrem Strich. Ein Stück kurz vor Mitternacht endet so an der rechten Öffnung.
+    private func umriss(breite: CGFloat) -> Path {
+        let e = Self.ellipse + Self.rand, hoch = CGRect(x: 0, y: oben - 1, width: 2 * e, height: unten - oben + 2)
+        var p = Path(ellipseIn: hoch)
+        p.addEllipse(in: hoch.offsetBy(dx: breite - 2 * e, dy: 0))
+        p.addRect(CGRect(x: e, y: oben - 1, width: max(0, breite - 2 * e), height: unten - oben + 2))
+        return p
+    }
+
     private func leereRoehre(_ ctx: GraphicsContext, breite: CGFloat) {
         let farbe = GraphicsContext.Shading.color(HTStyle.Farbe.tagRand), e = Self.ellipse, rechts = breite - e - 1
         let bis = jetzt.map { min(rechts, max(e + 1, CGFloat($0) * breite)) } ?? rechts
@@ -504,15 +523,10 @@ struct Tagesstrahl: View {
         ctx.stroke(oeffnung(e + 1), with: farbe, style: fest)
     }
 
-    /// Mit Tunnel: ab 16 breit eine kleine Röhre mit Öffnung, darunter ein Umriss, unter 6 ein Strich.
+    /// Mit Tunnel: ab 16 breit eine kleine Röhre mit Öffnung, darunter ein Umriss.
     private func gruen(_ ctx: GraphicsContext, x: CGFloat, laenge: CGFloat, stark: Bool) {
         let farbe = GraphicsContext.Shading.color(HTStyle.Farbe.gut), innen = GraphicsContext.Shading.color(HTStyle.Farbe.roehreInnen)
         let e = Self.ellipse, linie: CGFloat = stark ? 3.5 : 2
-        if laenge < 6 {
-            let feld = CGRect(x: x, y: Self.ueberstand, width: laenge, height: hoehe).insetBy(dx: stark ? -1 : 0, dy: stark ? -2 : 0)
-            ctx.fill(Path(roundedRect: feld, cornerRadius: 1.5), with: farbe)
-            return
-        }
         if laenge < 16 {
             let form = Path(roundedRect: CGRect(x: x + 1, y: oben, width: laenge - 2, height: unten - oben), cornerRadius: min(4, laenge / 2 - 1))
             ctx.fill(form, with: innen)
@@ -535,10 +549,13 @@ struct Tagesstrahl: View {
         ctx.stroke(oeffnung(links), with: farbe, lineWidth: linie)
     }
 
-    /// Ohne Tunnel: ein roter Strich, oben und unten über die Röhre hinaus. So fällt er auch ohne Farbe auf.
-    private func rot(_ ctx: GraphicsContext, x: CGFloat, laenge: CGFloat, stark: Bool) {
-        let feld = CGRect(x: x, y: 0, width: laenge, height: hoehe + 2 * Self.ueberstand).insetBy(dx: stark ? -1.5 : 0, dy: 0)
-        ctx.fill(Path(roundedRect: feld, cornerRadius: 1.5), with: .color(HTStyle.Farbe.schlecht))
+    /// Ohne Tunnel: ein Punkt wie die, die auf „Unterwegs“ entweichen. Rund statt Röhre, so unterscheidet er sich auch ohne Farbe; ein Hof in
+    /// der Farbe des Grunds hebt ihn von einem Stück Tunnel darunter ab.
+    private func rot(_ ctx: GraphicsContext, mitte x: CGFloat, stark: Bool) {
+        let r = Self.punkt / 2 + (stark ? 2 : 0), y = (oben + unten) / 2
+        func kreis(_ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r)) }
+        ctx.fill(kreis(r + 1.5), with: .color(HTStyle.Farbe.grund))
+        ctx.fill(kreis(r), with: .color(HTStyle.Farbe.schlecht))
     }
 }
 

@@ -35,6 +35,17 @@ enum TunnelBedienung {
                          mobilfunk: daten.autoSchutz.mobilfunkSchuetzen, fehler: tunnel.fehlerKey != nil, ruht: tunnel.anmeldung != nil)
     }
 
+    /// Alles, was „Unterwegs“, die WLAN-Prüfung und „Ich“ über Schutz, Auto-Schutz und Notbremse sagen, kommt aus diesem einen Wert.
+    static func lage(daten: AppDaten, tunnel: TunnelController, plus: PlusStore, netzDa: Bool) -> StartLage {
+        let ziel = laufendesZiel(daten.zuhause, gewaehlt: daten.aktivesZuhause, eingerichtet: tunnel.eingerichteteID, zustand: tunnel.zustand)
+        return StartLage(zustand: tunnel.zustand, unterbrochen: tunnel.unterbrochen, fehlerKey: tunnel.fehlerKey, hatZuhause: daten.aktivesZuhause != nil,
+                         wireGuard: ziel?.art == .wireGuard, nurHeimnetz: ziel?.nurHeimnetz == true,
+                         belegt: StartAnsicht.istBelegt(ziel, notbremseAktiv: tunnel.bremseGilt), notbremse: tunnel.notbremseAktiv,
+                         netzDa: netzDa, befund: daten.letzterBefund, auto: stand(daten: daten, tunnel: tunnel, plus: plus),
+                         weg: tunnel.anmeldeWeg(daten.letzterBefund), bremseGewaehlt: plus.hatPlus && daten.autoSchutz.notbremse,
+                         ausnahme: tunnel.anmeldung, schreibt: tunnel.schreibt)
+    }
+
     /// War es das eingerichtete, übernimmt das nächste Zuhause den Auto-Schutz: Sonst stünde „an“ da, und iOS täte nichts.
     static func loeschen(_ home: HomeTunnel, daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {
         let warEingerichtet = tunnel.eingerichteteID == home.id
@@ -274,7 +285,7 @@ struct TunnelWippe: View {
     @EnvironmentObject private var tunnel: TunnelController
     @EnvironmentObject private var plus: PlusStore
     let zeigeEinrichten: () -> Void
-    /// Der Tunnel käme gleich von selbst: Der Knopf ist die Abkürzung, kein Muss.
+    /// Der Tunnel käme gleich von selbst: Der Knopf ist die Abkürzung, kein Muss. Darum nur mit Rand.
     var kommtVonSelbst = false
     /// Die Notbremse hält das Internet an: „Notbremse aussetzen …“ fragt damit nach.
     var bremseFragen: (() -> Void)?
@@ -330,11 +341,15 @@ struct TunnelWippe: View {
                 .buttonStyle(HTTrennKnopf())
                 .disabled(true)
         case .aus, .nichtEingerichtet:
-            Button(T(Self.startKey(fehler: tunnel.fehlerKey != nil, kommtVonSelbst: kommtVonSelbst))) {
+            let start = Button(T(Self.startKey(fehler: tunnel.fehlerKey != nil, kommtVonSelbst: kommtVonSelbst))) {
                 Task { await TunnelBedienung.verbinden(home, daten: daten, tunnel: tunnel, plus: plus) }
             }
-            .buttonStyle(HTHauptKnopf())
             .accessibilityHint(Text(T("start.sub.target", home.name)))
+            if kommtVonSelbst, tunnel.fehlerKey == nil {
+                start.buttonStyle(HTTrennKnopf())
+            } else {
+                start.buttonStyle(HTHauptKnopf())
+            }
         }
     }
 }

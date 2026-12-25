@@ -5,6 +5,8 @@ import UIKit
 struct HTPlatz: Equatable {
     var klein = false
     var schmal = false
+    /// Mehr Höhe als sonst in seiner Klasse (iPhone mini, Plus und Pro Max): Die Röhre auf „Unterwegs“ darf eine Stufe größer sein.
+    var hoch = false
 
     init(klein: Bool = false, schmal: Bool = false) {
         self.klein = klein
@@ -144,7 +146,7 @@ enum HTRolle {
         case .eingabe:
             return Mass(normal: Groesse(20, 26), gross: Groesse(26, 32))
         case .name:
-            return Mass(normal: Groesse(13, 17), gross: Groesse(17, 22), gewicht: .medium)
+            return Mass(normal: Groesse(15, 20), schmal: Groesse(14, 19), gross: Groesse(20, 26), gewicht: .semibold)
         case .stunde:
             return Mass(normal: Groesse(13, 17), gross: Groesse(17, 21))
         }

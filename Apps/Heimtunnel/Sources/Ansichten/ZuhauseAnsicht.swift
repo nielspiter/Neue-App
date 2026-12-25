@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Zuhause: Titel wie auf Tagebuch und Ich, rechts ein Plus. Das gewählte Ziel groß und leicht mit seinem Haus und dem einzigen Knopf, darunter die übrigen
-/// Zuhause als ruhige Zeilen; ein Tipp wählt sie als Ziel. Gratis 1 Zuhause, mit Plus mehrere.
+/// Zuhause: Titel wie auf Tagebuch und Ich, rechts ein Plus. Das gewählte Ziel groß und leicht unter seinem Haus, darunter die übrigen Zuhause als
+/// ruhige Zeilen; ein Tipp wählt sie als Ziel. Der Knopf liegt unten an derselben Stelle wie auf „Unterwegs“. Gratis 1 Zuhause, mit Plus mehrere.
 struct ZuhauseAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var tunnel: TunnelController
@@ -16,7 +16,7 @@ struct ZuhauseAnsicht: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            HTSeite {
                 VStack(alignment: .leading, spacing: 0) {
                     kopf
                     if let home = daten.aktivesZuhause {
@@ -28,19 +28,25 @@ struct ZuhauseAnsicht: View {
                     }
                     if !weitere.isEmpty {
                         weitereListe
-                            .padding(.top, gross ? 44 : 20)
+                            .padding(.top, gross ? 44 : (platz.klein ? 24 : 32))
                     }
-                    Text((plus.hatPlus ? T("homes.footer.plus") : T("homes.footer.free")).fest)
-                        .ht(.zusatz, HTStyle.Farbe.leise)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, weitere.isEmpty ? 24 : 14)
+                    if !plus.hatPlus {
+                        Text(T("homes.footer.free").fest)
+                            .ht(.zusatz, HTStyle.Farbe.leise)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, weitere.isEmpty ? 28 : 14)
+                    }
                 }
                 .padding(.horizontal, HTStyle.Mass.rand)
                 .padding(.top, platz.klein ? 2 : 6)
-                .padding(.bottom, HTStyle.Mass.abstand * 2)
+                .padding(.bottom, HTStyle.Mass.eng)
+            } fuss: {
+                fuss
+                    .padding(.horizontal, HTStyle.Mass.rand)
+                    .padding(.top, HTStyle.Mass.eng)
+                    .padding(.bottom, platz.klein ? 10 : 12)
             }
             .htStatusleiste()
-            .background(HTStyle.Farbe.grund)
             .toolbar(.hidden, for: .navigationBar)
             .confirmationDialog(T("homes.delete.title"), isPresented: Binding(get: { zuLoeschen != nil },
                                                                               set: { if !$0 { zuLoeschen = nil } }),
@@ -75,13 +81,28 @@ struct ZuhauseAnsicht: View {
 
     private var leer: some View {
         VStack(alignment: .leading, spacing: HTStyle.Mass.abstand) {
+            HausBild(licht: false, groesse: hausGroesse)
+                .padding(.leading, -2)
             Text(T("homes.empty").fest)
                 .ht(.satz, HTStyle.Farbe.leise)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Fest über der Menüleiste: verbinden, trennen oder das erste Zuhause einrichten.
+    @ViewBuilder private var fuss: some View {
+        if let home = daten.aktivesZuhause {
+            grosserKnopf(home, nutzbar: istNutzbar(home))
+        } else {
             Button(T("start.button.setup"), action: hinzufuegenTippen)
                 .buttonStyle(HTHauptKnopf())
         }
     }
+
+    private func istNutzbar(_ home: HomeTunnel) -> Bool { plus.freischaltung.nutzbar(daten.zuhause).contains(home) }
+
+    /// Das Haus ist der Blickfang der Seite; bei sehr großer Schrift geht der Text vor.
+    private var hausGroesse: CGFloat { gross || platz.schmal ? 64 : (platz.klein ? 80 : 104) }
 
     // MARK: Standard-Ziel
 
@@ -95,7 +116,7 @@ struct ZuhauseAnsicht: View {
     }
 
     private func standardZiel(_ home: HomeTunnel) -> some View {
-        let nutzbar = plus.freischaltung.nutzbar(daten.zuhause).contains(home)
+        let nutzbar = istNutzbar(home)
         let zustand = zielZustand(home, nutzbar: nutzbar, aktiv: true)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
@@ -105,18 +126,18 @@ struct ZuhauseAnsicht: View {
                 WortKnopf(text: T("homes.edit")) { bearbeiten(home) }
                     .accessibilityLabel(Text(T("homes.edit.a11y", home.name)))
             }
-            HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: platz.klein ? 6 : 10) {
                 // Dasselbe Haus wie in der Röhre: Licht nur, solange der Tunnel dorthin steht.
-                HausBild(licht: zustand.punkt == .gruen, groesse: platz.klein ? 44 : 52)
+                HausBild(licht: zustand.punkt == .gruen, groesse: hausGroesse)
+                    .padding(.leading, -2)
                 Text(home.name.nurAmLeerzeichen)
                     .ht(.ziel, nutzbar ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel(Text(home.name))
                     .accessibilityAddTraits(.isHeader)
             }
-            .padding(.leading, -2)
-            .padding(.top, 4)
-            .padding(.bottom, 12)
+            .padding(.top, platz.klein ? 6 : 14)
+            .padding(.bottom, 10)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 if let punkt = zustand.punkt { ZustandsPunkt(farbe: punkt.farbe) }
                 Text(zustand.wort.fest)
@@ -134,8 +155,6 @@ struct ZuhauseAnsicht: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
             }
-            grosserKnopf(home, nutzbar: nutzbar)
-                .padding(.top, 22)
         }
         .contextMenu {
             Button(T("homes.edit")) { bearbeiten(home) }
@@ -153,9 +172,15 @@ struct ZuhauseAnsicht: View {
     private var weitereListe: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("homes.more").fest)
-                .ht(.zusatz, HTStyle.Farbe.leise)
-                .padding(.bottom, 6)
+                .ht(.zeileStark, HTStyle.Farbe.text)
                 .accessibilityAddTraits(.isHeader)
+            // Der Satz steht, wo er gebraucht wird: über der Liste.
+            if plus.hatPlus {
+                Text(T("homes.footer.plus").fest)
+                    .ht(.zusatz, HTStyle.Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Color.clear.frame(height: 8)
             ForEach(weitere) { home in
                 Haarlinie()
                 weitereZeile(home)
@@ -165,7 +190,7 @@ struct ZuhauseAnsicht: View {
     }
 
     private func weitereZeile(_ home: HomeTunnel) -> some View {
-        let nutzbar = plus.freischaltung.nutzbar(daten.zuhause).contains(home)
+        let nutzbar = istNutzbar(home)
         let zustand = zielZustand(home, nutzbar: nutzbar, aktiv: false)
         // „Nicht geprüft“ steht nur beim gewählten Ziel: Geprüft wird immer nur dieses.
         let unter = zustand.wort == T("homes.state.unchecked") ? artText(home) : zustand.wort + " · " + artText(home)
@@ -273,7 +298,7 @@ struct ZuhauseAnsicht: View {
         eng || name.count > 18 ? T("start.button.on") : T("homes.connect.named", name)
     }
 
-    /// Großer Knopf unter dem Standard-Ziel.
+    /// Großer Knopf für das Standard-Ziel.
     @ViewBuilder
     private func grosserKnopf(_ home: HomeTunnel, nutzbar: Bool) -> some View {
         let a = aktion(home, nutzbar: nutzbar)

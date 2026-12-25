@@ -18,12 +18,14 @@ light
 1k-notbremse-ausgesetzt -seedDemo YES -plus YES -demoZustand ausgesetzt
 1l-mobilfunk -seedDemo YES -plus YES -demoZustand mobilfunk
 1m-kein-netz -seedDemo YES -plus YES -demoZustand keinnetz
+1n-pause -seedDemo YES -plus YES -demoZustand pause
 2-wlan-pruefung -seedDemo YES -plus YES -startTab check
 3-zuhause -seedDemo YES -plus YES -startTab homes
 3b-zuhause-verbunden -seedDemo YES -plus YES -demoVerbunden YES -startTab homes
 4-aufklaerung -seedDemo YES -showSetup YES
 4a-was-steht-zuhause -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES
 4b-fritzbox-vorbereiten -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt anleitung
+4b2-abgehakt -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt haken
 4c-adresse -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 1
 4d-zugang -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2
 4e-name -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 3
@@ -37,6 +39,8 @@ light
 6-profil -seedDemo YES -plus YES -startTab profile
 6a-profil-notbremse-an -seedDemo YES -plus YES -startTab profile -demoZustand wireguard
 6b-wann-nicht -seedDemo YES -plus YES -startTab profile -demoGrenzen YES
+6c-ohne-autoschutz -seedDemo YES -plus YES -startTab profile -demoZustand autoaus
+6d-pause -seedDemo YES -plus YES -startTab profile -demoZustand pause
 7-bezahlseite -seedDemo YES -showPaywall YES
 9-en-start -seedDemo YES -plus YES -appLanguage en
 9b-en-einrichten -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt anleitung -appLanguage en
@@ -53,6 +57,10 @@ light
 10j-profil-groesste-schrift -seedDemo YES -plus YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10k-einrichten-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt anleitung -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10l-zugang-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10m-zuhause-groesste-schrift -seedDemo YES -plus YES -startTab homes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10n-wann-nicht-groesste-schrift -seedDemo YES -plus YES -startTab profile -demoGrenzen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10o-notbremse-groesste-schrift -seedDemo YES -plus YES -startTab profile -demoZustand autoaus -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10p-pause-groesste-schrift -seedDemo YES -plus YES -demoZustand pause -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-pl-start -seedDemo YES -plus YES -appLanguage pl
 11b-pl-pruefung -seedDemo YES -plus YES -startTab check -appLanguage pl
 11c-pl-bezahlseite -seedDemo YES -showPaywall YES -appLanguage pl

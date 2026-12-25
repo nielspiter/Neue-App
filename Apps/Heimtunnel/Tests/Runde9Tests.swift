@@ -132,10 +132,15 @@ final class Runde9Tests: XCTestCase {
     /// Namen unter der Röhre: kein Überlappen, nichts über dem Rand, der Ort so nah an der Mitte wie möglich.
     func testNamenUnterDerRoehre() {
         for breite in [280.0, 335, 353] as [CGFloat] {
-            for (telefon, ziel, eine, wort) in [(43.0, 100.0, 86.0, 45.0), (43, 128, 240, 95), (43, 60, 200, 200), (43, 128, 30, 30)] as [(CGFloat, CGFloat, CGFloat, CGFloat)] {
+            for (telefon, ziel, eine) in [(43.0, 100.0, 86.0), (43, 128, 240), (43, 60, 200), (43, 128, 30)] as [(CGFloat, CGFloat, CGFloat)] {
                 let links = telefon + 12, rechts = breite - 12 - min(ziel, breite * 0.4 - 12) - 12
-                let b = NamenReihe.mitte(breite: breite, links: links, rechts: rechts, eine: eine, wort: wort)
+                let b = NamenReihe.mitte(breite: breite, links: links, rechts: rechts, eine: eine)
                 XCTAssertGreaterThan(b, 0)
+                // Er liegt zwischen den Nachbarn; ist es dort eng, mitten im freien Platz statt dicht an einem.
+                let m = NamenReihe.ortMitte(breite: breite, links: links, rechts: rechts, weite: b)
+                XCTAssertGreaterThanOrEqual(m - b / 2, links - 0.01)
+                XCTAssertLessThanOrEqual(m + b / 2, rechts + 0.01)
+                if m != breite / 2 { XCTAssertEqual(m - b / 2 - links, rechts - m - b / 2, accuracy: 0.01) }
                 XCTAssertLessThanOrEqual(b, rechts - links + 0.01)
                 XCTAssertLessThanOrEqual(b, breite * 0.4 + 0.01)
             }

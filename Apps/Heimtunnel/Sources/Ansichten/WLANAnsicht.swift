@@ -161,7 +161,7 @@ struct WLANAnsicht: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             TunnelWippe(zeigeEinrichten: zeigeEinrichten,
-                        kommtVonSelbst: TunnelBedienung.stand(daten: daten, tunnel: tunnel, plus: plus) == .startetGleich)
+                        kommtVonSelbst: TunnelBedienung.lage(daten: daten, tunnel: tunnel, plus: plus, netzDa: true).startetVonSelbst)
         }
     }
 

@@ -36,7 +36,7 @@ struct StreckeAnsicht: View {
     private var ruhig: Bool { wenigBewegung || UserDefaults.standard.bool(forKey: "seedDemo") }
 
     var body: some View {
-        VStack(spacing: 9) {
+        VStack(spacing: 10) {
             TimelineView(.animation(minimumInterval: 1 / 30, paused: ruhig || !art.bewegt)) { zeit in
                 bild(phase: ruhig ? nil : zeit.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 8) / 8)
             }
@@ -45,8 +45,12 @@ struct StreckeAnsicht: View {
             .frame(height: groesse.hoehe)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(vorleseText)
-            // Bei sehr großer Schrift ohne Wörter: Das Ziel steht dann als eigene Zeile darunter.
-            if mitNamen, !schriftGroesse.isAccessibilitySize { namen }
+            // Die Namen darunter liest VoiceOver nicht einzeln vor.
+            .accessibilityValue(Text(mitNamen && art != .tuer ? ortName : ""))
+            // Bei sehr großer Schrift passen drei Spalten nicht: Dort steht „Café Hawelka → FRITZ!Box Wien“ in einer Zeile.
+            if mitNamen {
+                if schriftGroesse.isAccessibilitySize { wegZeile } else { namen }
+            }
         }
     }
 
@@ -89,7 +93,7 @@ struct StreckeAnsicht: View {
     private var namen: some View {
         let ziel = zuhauseName ?? T("route.home")
         return NamenReihe {
-            NamenWort(text: T("route.phone"), seite: .leading)
+            NamenWort(text: T("route.phone"), seite: .leading, leise: true)
             NamenWort(text: ortName, seite: .center)
             NamenWort(text: ziel, seite: .trailing)
             if zumZiel != nil {
@@ -111,44 +115,70 @@ struct StreckeAnsicht: View {
             }
         }
     }
+
+    @ViewBuilder private var wegZeile: some View {
+        let ziel = zuhauseName ?? T("route.home")
+        if let zumZiel {
+            Button(action: zumZiel) { wegText(ziel, pfeil: true) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: ziel + ", " + T("start.target.change.cap")))
+        } else {
+            wegText(ziel, pfeil: false).accessibilityHidden(true)
+        }
+    }
+
+    private func wegText(_ ziel: String, pfeil: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
+            Text(Self.weg(von: ortName, nach: ziel))
+                .ht(.name, HTStyle.Farbe.text)
+                .lineLimit(3)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if pfeil { WeiterPfeil(zu: .name) }
+        }
+        .frame(minHeight: HTStyle.Mass.minZiel)
+        .contentShape(Rectangle())
+    }
+
+    /// Der Pfeil hängt am Ziel: Bricht die Zeile um, steht er vor dem zweiten Namen.
+    static func weg(von ort: String, nach ziel: String) -> String { ort.unterRoehre + " →\u{00A0}" + ziel.unterRoehre }
 }
 
-/// Ein Name unter der Röhre: 13 pt, höchstens zwei Zeilen, gekürzt mit einem Zeichen „…“.
+/// Ein Name unter der Röhre: 15 pt halbfett, höchstens zwei Zeilen, gekürzt mit einem Zeichen „…“. Das iPhone kennt jeder: Es steht leiser da.
 private struct NamenWort: View {
     let text: String
     let seite: Alignment
-    @Environment(\.htPlatz) private var platz
-    @ScaledMetric(relativeTo: .body) private var faktor: CGFloat = 1
+    var leise = false
 
     var body: some View {
-        let s = HTRolle.name.schrift(platz, gross: false, faktor: faktor), umbruch = text.unterRoehre
-        Text(umbruch)
-            .ht(.name, HTStyle.Farbe.text)
+        Text(text.unterRoehre)
+            .fontWeight(leise ? .regular : nil)
+            .ht(.name, leise ? HTStyle.Farbe.leise : HTStyle.Farbe.text)
             .lineLimit(2)
             .truncationMode(.tail)
             .multilineTextAlignment(seite == .leading ? .leading : (seite == .trailing ? .trailing : .center))
-            .layoutValue(key: WortBreite.self, value: HTMessung.laengstesWort(umbruch, punkt: s.punkt, gewicht: .medium) + 1)
     }
 }
 
-private struct WortBreite: LayoutValueKey {
-    static let defaultValue: CGFloat = 0
-}
-
-/// Unter der Röhre: links das iPhone, rechts das Ziel mit festem Platz für den Pfeil, dazwischen das WLAN so nah an der Mitte wie möglich.
+/// Unter der Röhre: links das iPhone, rechts das Ziel mit festem Platz für den Pfeil, dazwischen das WLAN, wenn es geht in der Mitte.
 /// Nichts ragt über den Rand, und keiner reicht in den Nachbarn.
 struct NamenReihe: Layout {
     /// Platz des Pfeils am rechten Rand: 6 breit, 6 Luft.
     static let pfeil: CGFloat = 12
     static let abstand: CGFloat = 12
 
-    /// Lage des WLAN-Namens: linke Grenze, rechte Grenze und seine Breite. `eine` = Breite in einer Zeile, `wort` = längstes Wort.
-    static func mitte(breite: CGFloat, links: CGFloat, rechts: CGFloat, eine: CGFloat, wort: CGFloat) -> CGFloat {
-        let platz = max(0, min(breite * 0.4, rechts - links))
-        let mittig = 2 * min(breite / 2 - links, rechts - breite / 2)
-        // Bis 6 je Seite darf er in einer Zeile überstehen, sonst bricht er um.
-        if eine <= mittig + 12, eine <= platz { return eine }
-        return min(platz, max(wort, mittig))
+    /// Breite des WLAN-Namens zwischen linker und rechter Grenze. `eine` = Breite in einer Zeile; passt die nicht, bricht er um.
+    static func mitte(breite: CGFloat, links: CGFloat, rechts: CGFloat, eine: CGFloat) -> CGFloat {
+        min(eine, max(0, min(breite * 0.4, rechts - links)))
+    }
+
+    /// Mitte des WLAN-Namens: unter der Mitte der Röhre. Rückte er dort bis auf weniger als `eng` an einen Nachbarn, steht er mitten im
+    /// freien Platz zwischen beiden.
+    static let eng: CGFloat = 20
+    static func ortMitte(breite: CGFloat, links: CGFloat, rechts: CGFloat, weite: CGFloat) -> CGFloat {
+        let luft = min(breite / 2 - weite / 2 - (links - abstand), rechts + abstand - breite / 2 - weite / 2)
+        return luft >= eng ? breite / 2 : (links + rechts) / 2
     }
 
     private struct Lage {
@@ -170,9 +200,9 @@ struct NamenReihe: Layout {
         l.ziel = teile[2].sizeThatFits(ProposedViewSize(width: l.platzZiel, height: nil))
         let links = l.telefon.width + Self.abstand, rechts = breite - l.pfeil - l.ziel.width - Self.abstand
         let eine = teile[1].sizeThatFits(ProposedViewSize(width: nil, height: nil)).width
-        l.platzOrt = Self.mitte(breite: breite, links: links, rechts: rechts, eine: eine, wort: teile[1][WortBreite.self]).rounded(.up)
+        l.platzOrt = Self.mitte(breite: breite, links: links, rechts: rechts, eine: eine).rounded(.up)
         l.ort = teile[1].sizeThatFits(ProposedViewSize(width: l.platzOrt, height: nil))
-        let mitte = min(breite / 2, rechts - l.ort.width / 2)
+        let mitte = Self.ortMitte(breite: breite, links: links, rechts: rechts, weite: l.ort.width)
         l.ortX = max(links, mitte - l.ort.width / 2)
         return l
     }
@@ -254,12 +284,17 @@ enum RoehrenArt: Equatable, CaseIterable {
 
 /// Alle Größen der Röhre. Welche gilt, entscheiden Gerät, Schrift und wie viel darunter stehen muss, nie der Zustand allein.
 enum RoehrenGroesse: CaseIterable {
-    case gross, mittel, klein, winzig, bau, mini
+    /// `sehrGross` auf Plus und Pro Max, `gross` auf den übrigen und dem iPhone mini, `mittel` auf dem iPhone SE. `halbgross` und `kompakt`
+    /// machen Platz, wo mehr darunter steht oder die Schrift sehr groß ist.
+    case sehrGross, gross, halbgross, mittel, kompakt, klein, winzig, bau, mini
 
     var masse: TunnelMasse {
         switch self {
-        case .gross: return TunnelMasse(halbBreit: 40, halbHoch: 96, luft: 24, haus: 54, telefon: CGSize(width: 28, height: 50), punkt: 5.5, riss: 25, kante: 10, strich: 3)
-        case .mittel: return TunnelMasse(halbBreit: 29, halbHoch: 58, luft: 20, haus: 38, telefon: CGSize(width: 20, height: 36), punkt: 4.5, riss: 20, kante: 8, strich: 2.6)
+        case .sehrGross: return TunnelMasse(halbBreit: 58, halbHoch: 158, luft: 24, haus: 76, telefon: CGSize(width: 40, height: 71), punkt: 6.5, riss: 27, kante: 10, strich: 3)
+        case .gross: return TunnelMasse(halbBreit: 48, halbHoch: 132, luft: 24, haus: 66, telefon: CGSize(width: 34, height: 61), punkt: 6, riss: 26, kante: 10, strich: 3)
+        case .halbgross: return TunnelMasse(halbBreit: 40, halbHoch: 96, luft: 24, haus: 54, telefon: CGSize(width: 28, height: 50), punkt: 5.5, riss: 25, kante: 10, strich: 3)
+        case .mittel: return TunnelMasse(halbBreit: 38, halbHoch: 90, luft: 20, haus: 49, telefon: CGSize(width: 26, height: 47), punkt: 5, riss: 22, kante: 8, strich: 2.8)
+        case .kompakt: return TunnelMasse(halbBreit: 29, halbHoch: 58, luft: 20, haus: 38, telefon: CGSize(width: 20, height: 36), punkt: 4.5, riss: 20, kante: 8, strich: 2.6)
         case .klein: return TunnelMasse(halbBreit: 23, halbHoch: 45, luft: 14, haus: 30, telefon: CGSize(width: 15, height: 27), punkt: 4, riss: 16, kante: 5, strich: 2.4)
         case .winzig: return TunnelMasse(halbBreit: 17, halbHoch: 30, luft: 12, haus: 22, telefon: CGSize(width: 11, height: 20), punkt: 3.5, riss: 14, kante: 4, strich: 2.2)
         case .bau: return TunnelMasse(halbBreit: 21, halbHoch: 37, luft: 2, haus: 28, telefon: CGSize(width: 13, height: 24), punkt: 3.5, riss: 14, kante: 4, strich: 2.4)
@@ -269,13 +304,16 @@ enum RoehrenGroesse: CaseIterable {
 
     var hoehe: CGFloat { masse.hoehe }
 
-    /// Unterwegs. `mehrDarunter`: Statt der Prüf-Zeile steht die Bescheid-Frage oder der Hotel-Satz.
+    /// Unterwegs. `mehrDarunter`: Unter der Röhre steht mehr als sonst, zum Beispiel die Bescheid-Frage oder der Hotel-Satz.
     static func start(_ platz: HTPlatz, gross: Bool, mehrDarunter: Bool, steht: Bool) -> RoehrenGroesse {
-        let sonst: RoehrenGroesse = gross ? (platz.klein ? .winzig : .mittel) : (platz.schmal ? .klein : (platz.klein ? .mittel : .gross))
-        guard mehrDarunter else { return sonst }
-        if platz.schmal { return steht ? .mini : .winzig }
-        guard gross else { return sonst }
-        return steht && !platz.klein ? .klein : .winzig
+        if gross {
+            guard mehrDarunter else { return platz.klein ? .winzig : .kompakt }
+            return platz.schmal && steht ? .mini : (platz.klein ? .winzig : .klein)
+        }
+        if platz.schmal { return mehrDarunter ? (steht ? .mini : .winzig) : .klein }
+        if platz.klein, !platz.hoch { return mehrDarunter ? .kompakt : .mittel }
+        if platz.hoch, !platz.klein { return mehrDarunter ? .gross : .sehrGross }
+        return mehrDarunter ? .halbgross : .gross
     }
 
     /// Einrichten.
@@ -313,10 +351,10 @@ struct TunnelMasse: Equatable {
     /// Geschlossene Tür mitten im Weg.
     var tuerBreite: CGFloat { halbBreit * 1.15 }
     /// Halbe Lücke des abgerissenen Tunnels.
-    var halbeLuecke: CGFloat { self == RoehrenGroesse.gross.masse ? 22 : 16 }
+    var halbeLuecke: CGFloat { halbBreit >= 38 ? 22 : 16 }
     /// Halbe Breite eines Deckels und sein Abstand von der Mitte.
-    var deckel: CGFloat { halbBreit * 0.62 }
-    var deckelAbstand: CGFloat { deckel + (self == RoehrenGroesse.gross.masse ? 16 : 10) }
+    var deckel: CGFloat { min(24, halbBreit * 0.62) }
+    var deckelAbstand: CGFloat { deckel + (halbBreit >= 38 ? 11 : 10) }
     var takt: CGFloat { halbBreit >= 40 ? 8 : 6 }
 
     /// Abstand einer Stelle zur Linie der Öffnung um `x` (innen positiv), waagrecht gemessen.
@@ -409,9 +447,11 @@ struct RoehrenStift {
         ctx.fill(Path(CGRect(x: von, y: oben, width: max(0, bis - von), height: 2 * hoch)), with: .color(farbe))
     }
 
-    func oeffnung(_ x: CGFloat, _ farbe: Color, _ stil: StrokeStyle) {
+    /// `schein`: So hell fällt das Licht aus dem Fenster in die Öffnung.
+    func oeffnung(_ x: CGFloat, _ farbe: Color, _ stil: StrokeStyle, schein: CGFloat = 0) {
         let form = ellipse(x, m.halbBreit)
         ctx.fill(form, with: .color(grund))
+        if schein > 0 { ctx.fill(form, with: .color(HTStyle.Farbe.schein.opacity(Double(schein)))) }
         ctx.stroke(form, with: .color(farbe), style: stil)
     }
 
@@ -466,7 +506,7 @@ struct RoehrenStift {
 }
 
 /// Zeichnung der Röhre auf „Unterwegs“. `zeit` läuft beim Verbinden von 0 nach 1: in 0,9 s wächst das Grün bis ans Haus, dann geht dort in
-/// 0,4 s das Licht an. `deckel` schließt sie bei gezogener Notbremse.
+/// 0,4 s das Licht an und fällt in die rechte Öffnung: angekommen. `deckel` schließt sie bei gezogener Notbremse.
 struct TunnelBild: View, Animatable {
     let art: RoehrenArt
     let masse: TunnelMasse
@@ -577,7 +617,7 @@ struct TunnelBild: View, Animatable {
         }
 
         s.oeffnung(links, linkeFarbe, linkerStil)
-        if rechtsOffen { s.oeffnung(rechts, rechteFarbe, rechterStil) }
+        if rechtsOffen { s.oeffnung(rechts, rechteFarbe, rechterStil, schein: licht) }
         if art == .offen || art == .unterbrochen { entweichen(s, loch) }
         if art == .still { stau(s, loch) }
         s.telefon(links)
@@ -650,10 +690,15 @@ struct TunnelBild: View, Animatable {
         }
     }
 
+    /// Mitte des Punkts `i` vor der Kante; der letzte bleibt frei von der linken Öffnung.
+    static func stauPunkt(_ i: Int, _ m: TunnelMasse, loch: CGFloat) -> CGFloat {
+        loch - m.halbeLuecke - 10 - CGFloat(i) * (m.punkt * 2 + 3)
+    }
+
     /// Drei Punkte in Tinte stehen vor der Kante, keiner kommt hinaus.
     private func stau(_ s: RoehrenStift, _ loch: CGFloat) {
         for i in 0..<3 {
-            s.punkt(loch - masse.halbeLuecke - 18 - CGFloat(i) * (masse.punkt * 2 + 7), masse.mitte, HTStyle.Farbe.text)
+            s.punkt(TunnelBild.stauPunkt(i, masse, loch: loch), masse.mitte, HTStyle.Farbe.text)
         }
     }
 }

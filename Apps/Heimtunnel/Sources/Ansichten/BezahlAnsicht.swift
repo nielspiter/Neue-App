@@ -58,7 +58,7 @@ struct BezahlAnsicht: View {
         // Lange Wörter in einer halben Breite brechen um: Dann braucht die Liste den Platz.
         let spalte: CGFloat = 146
         let bricht = Self.gibt.contains { HTMessung.breite(T($0), punkt: 16, gewicht: .semibold) > spalte }
-        return bricht ? .klein : .mittel
+        return bricht ? .klein : .kompakt
     }
 
     // MARK: Beispiel

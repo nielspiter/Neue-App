@@ -481,7 +481,7 @@ final class KombinationenTests: XCTestCase {
                                               vertraut: b.vertraut, laeuft: ausnahme)
         return StartLage(zustand: zustand, unterbrochen: f.stand == .unterbrochen, fehlerKey: fehler, wireGuard: f.weg != .ipsec,
                          nurHeimnetz: f.weg == .nurHeim, belegt: f.belegt, notbremse: f.bremseAn, netzDa: f.ort != .keines, befund: b,
-                         auto: auto, weg: weg)
+                         auto: auto, weg: weg, bremseGewaehlt: f.bremse, ausnahme: ausnahme)
     }
 
     /// Stimmt dieser Satz in dieser Lage? nil: Der Satz ist hier nicht vorgesehen, dann schlägt der Test fehl.
@@ -537,6 +537,89 @@ final class KombinationenTests: XCTestCase {
         case "start.portal.back.all.brake": return f.ort == .portal && f.regeln && !f.name && f.bremse && f.weg != .nurHeim
         default: return nil
         }
+    }
+
+    /// Dasselbe für „Ich“ und „Wann greift er nicht?“: auch diese Sätze gegen das, was iOS in dieser Lage wirklich tut.
+    private func wahrIch(_ key: String, _ f: Fall) -> Bool? {
+        let bremseMoeglich = f.bremse && f.weg != .nurHeim
+        switch key {
+        // Auto-Schutz
+        case "profile.auto.paused": return f.auto == .pausiert && !f.iOSVerbindet && !f.angehalten
+        case "profile.auto.rests": return f.ruht
+        case "profile.auto.homeonly", "profile.killswitch.homeonly", "limit.home.sub.homeonly": return f.weg == .nurHeim
+        case "profile.auto.warn.brake": return f.regeln && f.bremseAn
+        case "profile.auto.warn": return f.regeln && !f.bremseAn && f.weg != .nurHeim && !f.ruht
+        // Notbremse
+        case "profile.killswitch.now": return f.angehalten
+        case "profile.killswitch.needsauto": return !f.regeln && f.auto == .aus && !f.angehalten
+        case "profile.killswitch.paused": return f.auto == .pausiert && bremseMoeglich && !f.angehalten
+        case "profile.killswitch.rests": return f.ruht && bremseMoeglich && !f.angehalten
+        case "profile.killswitch.one": return f.auto != .aus && f.weg != .nurHeim && !f.angehalten && !(f.ruht && f.bremse) && !(f.auto == .pausiert && f.bremse)
+        // Bescheid
+        case "lost.row.sub.brake": return f.bremseAn && f.regeln
+        case "lost.row.sub": return !(f.bremseAn && f.regeln)
+        // Wann greift er nicht?
+        case "limit.home.sub": return f.weg != .nurHeim
+        case "limit.portal.sub.brake": return bremseMoeglich
+        case "limit.portal.sub.wg": return f.weg != .ipsec && !bremseMoeglich
+        case "limit.portal.sub": return f.weg == .ipsec && !bremseMoeglich
+        case "limit.trusted.sub", "limit.pause.sub": return true
+        case "limit.cell.sub": return f.auto != .anAuchMobil
+        default: return nil
+        }
+    }
+
+    /// J1 bis J3: „Ich“ und „Unterwegs“ reden in jeder Lage gleich, und die Mitteilung fehlt nur, wo wirklich angehalten wird.
+    func testIchSagtDasselbeWieUnterwegs() {
+        var gesehen: Set<String> = []
+        for f in alle() {
+            let l = lage(f), ich = l.ichKeys(auchMobil: f.auto == .anAuchMobil)
+            for key in ich {
+                gesehen.insert(key)
+                if wahrIch(key, f) != true { XCTFail("Ich: \(key) stimmt nicht: \(f)") }
+            }
+            XCTAssertEqual(ich.count, Set(ich).count, "nichts doppelt: \(f)")
+            // Hält „Unterwegs“ das Internet an, sagt es „Ich“ auch, und umgekehrt.
+            let unterwegs = l.alleKeys.contains("start.brake.title") || l.alleKeys.contains("schutz.angehalten")
+            XCTAssertEqual(unterwegs, ich.contains("profile.killswitch.now"), "\(f)")
+            XCTAssertEqual(unterwegs, f.angehalten, "\(f)")
+            // Hotel: Was das Freigeben kostet, steht nur, wo es etwas freizugeben gibt.
+            if l.kostenKey != nil { XCTAssertTrue(ich.contains("limit.portal.sub.brake") && f.angehalten, "\(f)") }
+            // Ruht die Notbremse, sagt es „Unterwegs“ vor der Anmeldeseite und „Ich“ überall.
+            if l.schutz == .ausgesetzt { XCTAssertTrue(ich.contains("profile.killswitch.rests"), "\(f)") }
+            // Gibt die Erweiterung auf: Bescheid genau dann, wenn danach ungeschützt gesurft wird.
+            if f.weg != .ipsec, f.ort != .vertraut {
+                let netz: NetzArt = f.imWLAN ? .wlan : (f.ort == .mobilfunk ? .mobilfunk : (f.ort == .kabel ? .kabel : .keines))
+                XCTAssertEqual(Ausfallmeldung.haeltAn(notbremse: f.bremseAn, automatisch: f.regeln && !f.ruht, auchMobil: f.auto == .anAuchMobil, netz: netz),
+                               f.bremseAn && f.iOSVerbindet, "\(f)")
+            }
+            // „Startet gleich von selbst“ und ein auffordernder Knopf stehen nie zusammen.
+            XCTAssertEqual(l.startetVonSelbst, l.alleKeys.contains("start.auto.soon"), "\(f)")
+        }
+        for key in gesehen { XCTAssertNotEqual(T(key), key, "Text fehlt") }
+        for key in ["profile.killswitch.now", "profile.killswitch.needsauto", "profile.killswitch.paused", "profile.killswitch.rests", "profile.killswitch.one",
+                    "profile.auto.paused", "profile.auto.warn.brake", "lost.row.sub.brake", "limit.portal.sub.brake"] {
+            XCTAssertTrue(gesehen.contains(key), key)
+        }
+    }
+
+    /// J1, die beiden Abläufe des Prüfers und was sonst nicht greift: Nirgends steht, das Internet sei angehalten.
+    func testNotbremseOhneAutoSchutz() {
+        for weg in [Weg.ipsec, .wireGuard] {
+            for stand in Stand.allCases {
+                XCTAssertEqual(lage(Fall(weg: weg, auto: .aus, bremse: true, ort: .offen, stand: stand)).bremsSatzKey, "profile.killswitch.needsauto")
+                let pause = lage(Fall(weg: weg, auto: .pausiert, bremse: true, ort: .offen, stand: stand))
+                XCTAssertEqual([pause.autoSatzKey, pause.bremsSatzKey], ["profile.auto.paused", "profile.killswitch.paused"])
+            }
+        }
+        // Eingeschaltet, aber bei iOS nicht angekommen: Das steht da, außer während die App gerade schreibt.
+        var l = StartLage(zustand: .aus, auto: .bereit, bremseGewaehlt: true)
+        XCTAssertEqual(l.bremsSatzKey, "profile.killswitch.missing")
+        l.schreibt = true
+        XCTAssertEqual(l.bremsSatzKey, "profile.killswitch.one")
+        l.auto = .nichtEingerichtet
+        XCTAssertEqual([l.autoSatzKey, l.bremsSatzKey], ["profile.auto.missing", "profile.killswitch.missing"])
+        for key in ["profile.killswitch.missing", "profile.auto.missing"] { XCTAssertNotEqual(T(key), key) }
     }
 
     private func alle() -> [Fall] {

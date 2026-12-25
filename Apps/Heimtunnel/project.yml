@@ -91,6 +91,7 @@ targets:
       - path: Sources/Logik/HandschlagWaechter.swift
       - path: Sources/Logik/Versuchspause.swift
       - path: Sources/Logik/NetzKennung.swift
+      - path: Sources/Logik/NetzArt.swift
       - path: Sources/Logik/Ausfallmeldung.swift
     dependencies:
       - target: WireGuardGoBridge

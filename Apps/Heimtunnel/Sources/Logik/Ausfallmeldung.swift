@@ -11,7 +11,7 @@ protocol MeldeZentrale {
 /// wenn die App zu ist. Sie entsteht auf dem iPhone, nichts geht hinaus. Diese Datei gehört zu App und Erweiterung.
 /// - Nur wenn der Nutzer es wollte: Dann liegt der Satz in seiner Sprache in der gemeinsamen Ablage (die Erweiterung hat keine Texte).
 /// - Einmal je Ausfall: Der Merker bleibt, bis das Zuhause wieder antwortet; dann verschwindet auch die Mitteilung.
-/// - Nie nach Trennen von Hand und nie mit Notbremse: Da ist das Internet angehalten, niemand surft ohne Schutz.
+/// - Nie nach Trennen von Hand und nie, wo die Notbremse das Internet wirklich anhält (`haeltAn`): Da surft niemand ohne Schutz.
 enum Ausfallmeldung {
     struct Text: Codable, Equatable {
         var titel: String
@@ -45,8 +45,22 @@ enum Ausfallmeldung {
 
     // MARK: Ablauf (Erweiterung)
 
-    static func beendet(_ ende: Ende, notbremse: Bool) {
-        guard ende == .aufgegeben, !notbremse, VerbindungsProtokoll.daten(merkerKonto) == nil,
+    /// Steht so in der VPN-Konfiguration: Der Auto-Schutz greift auch im Mobilfunk.
+    static let mobilMerker = "auchMobilfunk"
+
+    /// Hält iOS das Internet weiter an, wenn die Erweiterung aufgibt? Nur mit Notbremse und nur, wo iOS den Tunnel gleich wieder von selbst
+    /// aufbaut. In einem vertrauten WLAN trennt iOS schon selbst; seinen Namen kennt die Erweiterung nicht.
+    static func haeltAn(notbremse: Bool, automatisch: Bool, auchMobil: Bool, netz: NetzArt) -> Bool {
+        guard notbremse, automatisch else { return false }
+        switch netz {
+        case .wlan: return true
+        case .mobilfunk: return auchMobil
+        case .kabel, .keines: return false
+        }
+    }
+
+    static func beendet(_ ende: Ende, angehalten: Bool) {
+        guard ende == .aufgegeben, !angehalten, VerbindungsProtokoll.daten(merkerKonto) == nil,
               let text = VerbindungsProtokoll.daten(textKonto).flatMap({ try? JSONDecoder().decode(Text.self, from: $0) }) else { return }
         VerbindungsProtokoll.ablegen(Data([1]), konto: merkerKonto)
         zentrale.zeigen(text)

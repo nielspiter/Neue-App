@@ -240,6 +240,8 @@ enum HTStyle {
         static let roehreInnen = farbe(HTFarbPaar(0xEEF7E4, 0x1D2A10))
         /// Licht im Fenster: das Haus ist erreicht. Dieses Gelb kommt nur in Fenstern vor, die gerade leuchten.
         static let licht = farbe(HTFarbPaar(0xFFC233, 0xFFC93C))
+        /// Schein dieses Lichts in der Öffnung, in der das Haus steht. Nur bei stehendem Tunnel.
+        static let schein = farbe(HTFarbPaar(0xFEF3C7, 0x3B3214))
         /// Noch nicht gebaute Wand und ein Haus, das nicht erreicht wurde.
         static let fern = farbe(HTFarbPaar(0x9AA3AD, 0x737A85))
 
@@ -327,7 +329,8 @@ struct HTHauptKnopf: ButtonStyle {
     }
 }
 
-/// „Trennen“, „Verbinden abbrechen“, „Tunnel beenden“: kräftiger Rand statt Fläche, damit er klar ein Knopf ist und keine Statuszeile.
+/// „Trennen“, „Verbinden abbrechen“, „Tunnel sofort starten“: kräftiger Rand statt Fläche, damit er klar ein Knopf ist und keine Statuszeile,
+/// aber keine Aufforderung.
 struct HTTrennKnopf: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         HTKnopfText { configuration.label }
@@ -379,6 +382,15 @@ struct HTZeilenKnopf: ButtonStyle {
 
 /// Schiebeschalter 58 × 30 pt, eckig: an = schwarzer Schieber rechts + grüne Leuchte links.
 struct HTSchiebeschalter: ToggleStyle {
+    /// Der Schalter wirkt gerade nicht und lässt sich nicht umlegen: Nur er selbst verblasst, nicht der Text daneben.
+    var gesperrt = false
+
+    private struct Fest: ButtonStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            configuration.label.opacity(configuration.isPressed ? 0.7 : 1)
+        }
+    }
+
     func makeBody(configuration: Configuration) -> some View {
         Button {
             configuration.isOn.toggle()
@@ -388,12 +400,13 @@ struct HTSchiebeschalter: ToggleStyle {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 schalterBild(an: configuration.isOn)
                 .frame(width: HTStyle.Mass.schalterBreite, height: HTStyle.Mass.schalterHoehe)
+                .opacity(gesperrt ? 0.4 : 1)
                 .accessibilityHidden(true)
             }
             .frame(minHeight: HTStyle.Mass.minZiel)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(Fest())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isToggle)
         .accessibilityValue(Text(configuration.isOn ? T("common.on") : T("common.off")))

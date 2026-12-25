@@ -321,14 +321,14 @@ final class Runde5Tests: XCTestCase {
     func testRoehreBeruehrtNichts() {
         for breite in [320.0, 375, 393, 402, 440] as [CGFloat] {
             // H2: feste Größen statt einer Höhe; gezeichnet wird in der Breite des Inhalts, der Rand von 20 gehört der Seite.
-            for groesse in [RoehrenGroesse.gross, .mittel, .klein] {
+            for groesse in [RoehrenGroesse.gross, .halbgross, .mittel, .kompakt, .klein] {
                 let m = groesse.masse, feld = breite - 2 * HTStyle.Mass.rand, wo = "\(breite) × \(groesse)"
                 // Bündig mit der Überschrift, samt Strichstärke; oben Luft für die Punkte, unten nichts abgeschnitten.
                 XCTAssertEqual(m.links - m.halbBreit - m.strich / 2, 0, accuracy: 0.01, wo)
                 XCTAssertEqual(m.rechts(feld) + m.halbBreit + m.strich / 2, feld, accuracy: 0.01, wo)
                 XCTAssertGreaterThanOrEqual(m.oben - m.kante * 1.6 - 2, 0, wo)
                 XCTAssertLessThanOrEqual(m.unten + m.strich / 2, groesse.hoehe + 0.01, wo)
-                let luft: CGFloat = groesse == .gross ? 10 : 6
+                let luft: CGFloat = groesse == .gross || groesse == .halbgross ? 10 : 6
                 // iPhone: seine vier Ecken. Haus: Dachkanten, First, Wände.
                 let t = m.telefon, s = m.haus / 34
                 for (x, y) in [(-1.0, -1.0), (1, -1), (-1, 1), (1, 1)] as [(CGFloat, CGFloat)] {
@@ -347,21 +347,23 @@ final class Runde5Tests: XCTestCase {
         }
     }
 
-    /// Die Größe der Röhre hängt an Gerät und Schrift, nicht am Zustand. H2: größere Röhre (218 statt 176), und nur wo unten statt der einen Zeile
-    /// ein ganzer Absatz steht (Bescheid-Frage, Hotel), wird sie bei wenig Platz kleiner.
+    /// Die Größe der Röhre hängt an Gerät und Schrift, nicht am Zustand. Runde 9: noch einmal größer (291 statt 219), damit unter ihr kein Loch
+    /// klafft; wo unten statt der einen Zeile mehr steht (Bescheid-Frage, Hotel, Pause), macht sie eine Stufe Platz.
     func testRoehreMachtPlatzAufDemKleinenIPhone() {
         let normal = HTPlatz(), klein = HTPlatz(klein: true), schmal = HTPlatz(klein: true, schmal: true)
         for steht in [false, true] {
             XCTAssertEqual(RoehrenGroesse.start(normal, gross: false, mehrDarunter: false, steht: steht), .gross)
-            XCTAssertEqual(RoehrenGroesse.start(normal, gross: true, mehrDarunter: false, steht: steht), .mittel)
+            XCTAssertEqual(RoehrenGroesse.start(normal, gross: true, mehrDarunter: false, steht: steht), .kompakt)
             XCTAssertEqual(RoehrenGroesse.start(klein, gross: false, mehrDarunter: false, steht: steht), .mittel)
             XCTAssertEqual(RoehrenGroesse.start(klein, gross: true, mehrDarunter: false, steht: steht), .winzig)
             XCTAssertEqual(RoehrenGroesse.start(schmal, gross: false, mehrDarunter: false, steht: steht), .klein)
-            XCTAssertEqual(RoehrenGroesse.start(normal, gross: false, mehrDarunter: true, steht: steht), .gross)
+            XCTAssertEqual(RoehrenGroesse.start(normal, gross: false, mehrDarunter: true, steht: steht), .halbgross)
+            XCTAssertEqual(RoehrenGroesse.start(klein, gross: false, mehrDarunter: true, steht: steht), .kompakt)
         }
         XCTAssertEqual(RoehrenGroesse.start(schmal, gross: false, mehrDarunter: true, steht: true), .mini)
         XCTAssertEqual(RoehrenGroesse.start(normal, gross: true, mehrDarunter: true, steht: true), .klein)
-        XCTAssertEqual(RoehrenGroesse.gross.hoehe, 219, accuracy: 1.5)
+        XCTAssertEqual(RoehrenGroesse.gross.hoehe, 291, accuracy: 1.5)
+        XCTAssertEqual(RoehrenGroesse.halbgross.hoehe, 219, accuracy: 1.5)
         // iPhone SE und mini klein, ab 6,1 Zoll groß (gemessen von oben bis zur Menüleiste).
         for hoehe in [590.0, 671] as [CGFloat] { XCTAssertTrue(StartAnsicht.istKlein(hoehe)) }
         for hoehe in [702.0, 721, 800] as [CGFloat] { XCTAssertFalse(StartAnsicht.istKlein(hoehe)) }

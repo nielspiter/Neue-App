@@ -29,6 +29,10 @@ final class TunnelController: ObservableObject {
     @Published private(set) var unterbrochen = false
     /// So steht es bei iOS: Aller Verkehr nur durch den Tunnel (Notbremse).
     @Published private(set) var notbremseAktiv = false
+    /// Seit wann sie bei iOS an ist. nil: schon immer, oder aus.
+    @Published private(set) var bremseSeit: Date? = UserDefaults.standard.object(forKey: TunnelController.bremseSchluessel) as? Date
+    /// Gerade gehen neue Einstellungen an iOS.
+    @Published private(set) var schreibt = false
     /// Letzter Fehler als Text-Schlüssel (siehe `Fehlertexte`).
     @Published var fehlerKey: String?
     /// Name der Konfiguration in den iOS-Einstellungen; enthält die ID des eingerichteten Zuhauses.
@@ -62,7 +66,7 @@ final class TunnelController: ObservableObject {
     /// Nur für Bildschirmfotos (`-demoVerbunden YES`): zeigt den verbundenen Zustand, ohne zu verbinden.
     private let demoVerbunden = UserDefaults.standard.bool(forKey: "demoVerbunden")
     /// Weitere Belegbilder: `-demoZustand verbindet | unterbrochen | still | keinnetz | notbremse | fehler | mobilfunk | anmeldeseite |
-    /// wartet | ausgesetzt | hotel | bescheid | wireguard`.
+    /// wartet | ausgesetzt | hotel | bescheid | wireguard | autoaus | pause`.
     private let demoZustand = UserDefaults.standard.string(forKey: "demoZustand")
     private let beispiel = UserDefaults.standard.bool(forKey: "seedDemo")
 
@@ -73,13 +77,14 @@ final class TunnelController: ObservableObject {
         }
         if demoZustand == "verbindet" { zustand = .verbindet }
         if ["unterbrochen", "still", "keinnetz", "notbremse"].contains(demoZustand) { zustand = .verbindet; unterbrochen = true }
-        if demoZustand == "notbremse" || demoZustand == "hotel" { notbremseAktiv = true }
+        if ["notbremse", "hotel", "wireguard", "autoaus", "pause"].contains(demoZustand) { notbremseAktiv = true }
+        if demoZustand == "pause" { autoPausiert = true }
         if ["fehler", "anmeldeseite", "wartet", "hotel", "mobilfunk"].contains(demoZustand) { fehlerKey = "error.server.noanswer" }
         if demoZustand == "ausgesetzt" { anmeldung = AnmeldeAusnahme(wlan: "Café Hawelka", jetzt: Date(), notbremse: true) }
         if demoZustand == "wireguard" { bescheidAn = true }
         if beispiel {
             // Ohne Plus gibt es keine Regeln: Sonst stünde „in iOS noch an“ da.
-            regelnAktiv = UserDefaults.standard.bool(forKey: "plus")
+            regelnAktiv = UserDefaults.standard.bool(forKey: "plus") && demoZustand != "autoaus" && demoZustand != "pause"
             if zustand == .nichtEingerichtet { zustand = .aus }
         }
         beobachter = NotificationCenter.default.addObserver(forName: .NEVPNStatusDidChange, object: nil, queue: .main) { [weak self] _ in
@@ -142,6 +147,9 @@ final class TunnelController: ObservableObject {
     @discardableResult
     func uebernehmen(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?, pausiert: Bool = false) async -> Bool {
         fehlerKey = nil
+        schreibt = true
+        defer { schreibt = false }
+        let bremseVorher = notbremseAktiv
         do {
             if home.art == .wireGuard {
                 // Eigene Erweiterung: Konfiguration liegt schon im Schlüsselbund (AppDaten.anlegenWireGuard).
@@ -166,6 +174,7 @@ final class TunnelController: ObservableObject {
             anmeldungSetzen(nil)
             pauseAbgleichen(regelnVorhanden: !(manager.onDemandRules ?? []).isEmpty, eingeschaltet: manager.isOnDemandEnabled)
             regelnLesen()
+            bremseMerken(vorher: bremseVorher)
             statusUebernehmen()
             // Der Satz der Mitteilung hängt am Zuhause (nur Heimnetz oder alles).
             await bescheidAbgleichen()
@@ -222,7 +231,9 @@ final class TunnelController: ObservableObject {
             eingerichteteID = nil
             anmeldungSetzen(nil)
             regelnAktiv = false
+            let bremseVorher = notbremseAktiv
             notbremseAktiv = false
+            bremseMerken(vorher: bremseVorher)
             pauseAbgleichen(regelnVorhanden: false, eingeschaltet: false)
             manager = NEVPNManager.shared()
             statusUebernehmen()
@@ -432,6 +443,7 @@ final class TunnelController: ObservableObject {
     private func ausnahmeSchreiben(_ a: AnmeldeAusnahme, _ e: AutoSchutzEinstellungen) async {
         anmeldungSetzen(a)
         fehlerKey = nil
+        let bremseVorher = notbremseAktiv
         do {
             if !geladen { try await ladenRoh(); geladen = true }
             manager.onDemandRules = AutoSchutzRegeln.waehrendAnmeldung(e, wlan: a.wlan).map(AutoSchutzRegeln.onDemandRegel)
@@ -443,6 +455,7 @@ final class TunnelController: ObservableObject {
             try await speichernRoh()
             try await ladenRoh()
             regelnLesen()
+            bremseMerken(vorher: bremseVorher)
             // Ein begonnener Versuch hinge sonst noch bis zu 15 Sekunden vor der Seite.
             if ![.disconnected, .invalid].contains(manager.connection.status) { manager.connection.stopVPNTunnel() }
             await anmeldungErinnern(a)
@@ -563,6 +576,23 @@ final class TunnelController: ObservableObject {
         regelnAktiv = eingerichteteID != nil && manager.isEnabled && manager.isOnDemandEnabled && !(manager.onDemandRules ?? []).isEmpty
         notbremseAktiv = eingerichteteID != nil && manager.isEnabled && manager.protocolConfiguration?.includeAllNetworks == true
     }
+
+    static let bremseSchluessel = "notbremseSeit"
+
+    private func bremseMerken(vorher: Bool) {
+        guard notbremseAktiv != vorher else { return }
+        bremseSeit = notbremseAktiv ? Date() : nil
+        if let bremseSeit { UserDefaults.standard.set(bremseSeit, forKey: Self.bremseSchluessel) } else { UserDefaults.standard.removeObject(forKey: Self.bremseSchluessel) }
+    }
+
+    /// Trägt der stehende Tunnel die Notbremse? Begann er, bevor sie eingeschaltet wurde, ist nicht belegt, dass iOS sie auf ihn anwendet:
+    /// erst wieder nach einer neuen Verbindung.
+    static func bremseGilt(aktiv: Bool, seit: Date?, verbundenSeit: Date?) -> Bool {
+        guard aktiv, let seit, let verbundenSeit else { return aktiv }
+        return verbundenSeit > seit
+    }
+
+    var bremseGilt: Bool { Self.bremseGilt(aktiv: notbremseAktiv, seit: bremseSeit, verbundenSeit: verbundenSeit) }
 
     /// Nach einem Fehlversuch fragt iOS immer wieder an, und die Erweiterung lehnt in der Pause sofort ab. Solche Blitzversuche bleiben
     /// unsichtbar, sonst flackerte der Bildschirm zwischen „Verbindet …“ und dem Fehler.

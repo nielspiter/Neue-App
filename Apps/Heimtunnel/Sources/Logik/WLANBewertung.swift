@@ -63,9 +63,10 @@ struct WLANBefund: Equatable {
                           netz: netz)
     }
 
-    /// Das Netz hat gewechselt, die neue Prüfung läuft noch: Vom alten Ort bleibt nichts stehen.
-    func imNetz(_ neu: NetzArt) -> WLANBefund {
-        guard (netz ?? (sicherheit == .keinWLAN ? .mobilfunk : .wlan)) != neu else { return self }
+    /// Das Netz hat gewechselt, die neue Prüfung läuft noch: Vom alten Ort bleibt nichts stehen. `neuerOrt`: ein anderes Netz derselben Art,
+    /// zum Beispiel von einem WLAN ins nächste.
+    func imNetz(_ neu: NetzArt, neuerOrt: Bool = false) -> WLANBefund {
+        guard neuerOrt || (netz ?? (sicherheit == .keinWLAN ? .mobilfunk : .wlan)) != neu else { return self }
         return WLANBefund(name: nil, sicherheit: neu == .wlan ? .unbekannt : .keinWLAN, anmeldeseite: neu == .keines ? .keinInternet : .keine,
                           zuhause: zuhause, netz: neu)
     }

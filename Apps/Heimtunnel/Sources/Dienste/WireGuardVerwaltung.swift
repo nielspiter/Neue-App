@@ -44,7 +44,8 @@ final class WireGuardVerwaltung {
         let regeln = autoSchutz.map(AutoSchutzRegeln.regeln) ?? []
         // Für die Erweiterung: die Kennung fürs Protokoll und ob der Auto-Schutz startet. Keine Zugangsdaten.
         p.providerConfiguration = ["id": home.id.uuidString, Versuchspause.autoMerker: !regeln.isEmpty && !pausiert,
-                                   TunnelController.heimnetzMerker: home.nurHeimnetz == true]
+                                   TunnelController.heimnetzMerker: home.nurHeimnetz == true,
+                                   Ausfallmeldung.mobilMerker: autoSchutz?.mobilfunkSchuetzen == true]
         m.protocolConfiguration = p
         m.onDemandRules = regeln
         m.isOnDemandEnabled = !regeln.isEmpty && !pausiert
