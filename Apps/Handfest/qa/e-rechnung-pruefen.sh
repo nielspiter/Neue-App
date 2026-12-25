@@ -15,7 +15,7 @@ mkdir -p "$OUT" "$WORK/berichte"
 fail() { echo "error: E-Rechnung: $*" >&2; exit 1; }
 
 # 1. Beispiele mit dem echten Rechnungs-Code der App erzeugen (ohne Simulator).
-SRC=("$APP"/Sources/Billing/{Billing,BillingStore,XRechnung,SharedFiles,SentArchive}.swift "$APP/Tests/EInvoiceCases.swift" "$APP/qa/Erzeuger.swift")
+SRC=("$APP"/Sources/Billing/{Billing,Input,SiteMeasurement,BillingStore,XRechnung,SharedFiles,SentArchive}.swift "$APP/Tests/EInvoiceCases.swift" "$APP/qa/Erzeuger.swift")
 FLAGS=(-swift-version 5 -D EINVOICE_GENERATOR -parse-as-library -o "$WORK/erzeuger")
 if [ "$(uname)" = Darwin ]; then
   # Eigene, leere Umgebung: Xcode setzt im Bauschritt iPhone-Einstellungen (SDKROOT …), hier entsteht ein Mac-Programm.
