@@ -236,7 +236,7 @@
 "add.manual" = "Añadir sin foto";
 "add.manual.sub" = "Escribe compases y tempo, también sin conexión";
 "add.manual.title" = "Obra nueva";
-"counts.clean" = "%1$d de %2$d secciones limpias";
+"counts.clean" = "Secciones limpias: %1$d de %2$d";
 "damaged.title" = "No se pudieron leer tus obras";
 "damaged.text" = "El archivo está dañado. NotaVolta lo ha guardado aparte sin sobrescribirlo y empieza ahora vacío.";
 "days.today" = "hoy";
@@ -361,7 +361,6 @@
 "plan.until" = "al %@";
 "pult.done.title" = "Todas las secciones limpias";
 "pult.done.line" = "Hoy tócala entera una vez.";
-"pieces.noSheet" = "aún sin partitura";
 "setup.minutes" = "minutos";
 "tuner.cents" = "%@ cents · %@ Hz";
 "unit.tooFast" = "Sería %1$d, el máximo es %2$d";
@@ -372,3 +371,5 @@
 "quer.lines" = "Líneas %1$d–%2$d de %3$d";
 "quer.line" = "Línea %1$d de %2$d";
 "a11y.nextLines" = "Toca las notas para seguir";
+"sheet.unsure" = "No se han podido reconocer bien los pentagramas. Aquí tienes la hoja entera.";
+"practice.countIn" = "Un compás previo";

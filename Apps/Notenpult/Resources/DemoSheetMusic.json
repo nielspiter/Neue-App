@@ -21,7 +21,7 @@
       "tip": "Ruhig und gebunden spielen, die halben Noten ganz aushalten.",
       "page": 1,
       "y_top": 10,
-      "y_bottom": 29
+      "y_bottom": 31
     },
     {
       "from_bar": 9,
@@ -31,8 +31,8 @@
       "start_bpm": 64,
       "tip": "Je vier Achtel gehören zusammen. Nach jeder Gruppe kurz anhalten, dann verbinden.",
       "page": 1,
-      "y_top": 31,
-      "y_bottom": 50
+      "y_top": 32,
+      "y_bottom": 51
     },
     {
       "from_bar": 17,
@@ -42,8 +42,8 @@
       "start_bpm": 68,
       "tip": "Laut mitzählen: Die punktierte Viertel dauert bis zur Zwei-und.",
       "page": 1,
-      "y_top": 51,
-      "y_bottom": 69
+      "y_top": 52,
+      "y_bottom": 71
     },
     {
       "from_bar": 25,
@@ -53,8 +53,8 @@
       "start_bpm": 68,
       "tip": "Den Sprung in Takt 30 einzeln üben, dann mit den Takten davor.",
       "page": 1,
-      "y_top": 70,
-      "y_bottom": 89
+      "y_top": 72,
+      "y_bottom": 91
     }
   ],
   "hard_spots": [

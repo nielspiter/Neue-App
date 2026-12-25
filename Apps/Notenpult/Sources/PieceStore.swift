@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import PhotoCore
+import UIKit
 
 /// Alle Daten der App: Stücke, Tagebuch, Aufnahmen. Gespeichert als JSON-Datei in „Application Support/Notenpult“,
 /// nur auf diesem iPhone (kein Konto, kein Server). Aufnahmen liegen als Dateien im Unterordner „Takes“.
@@ -269,19 +270,24 @@ final class PieceStore {
         save()
     }
 
-    private func attachExample(to piece: inout Piece) {
-        guard let photo = DemoContent.photo else { return }
+    private func attachExample(to piece: inout Piece, photo: UIImage? = DemoContent.photo) {
+        guard let photo else { return }
         let ready = SheetStraightener.prepare([photo], piece: piece)
         piece = ready.piece
         attachPhotos(ready.photos, originals: [photo], to: &piece)
     }
 
     /// Nur für Bildschirmfotos (`-seedDemo YES`): Beispielstück mit Übe-Stand, Auftritt und einer Woche Tagebuch.
-    /// `variant` (`-shotDemo`): `many` zwei Stücke ohne Auftritt, `clean` alles sauber, `long` und `longSection` lange Namen, `own` ein eigenes Stück dazu, `bare` ohne Notenfoto.
+    /// `variant` (`-shotDemo`): `many` zwei Stücke ohne Auftritt, `clean` alles sauber, `long` und `longSection` lange Namen, `own` ein eigenes Stück dazu, `bare` ohne Notenfoto,
+    /// `shadow` und `blurred` ein schwieriges Foto (nur Debug).
     func seedDemo(second: Bool = false, variant: String = "", now: Date = CoreClock.now) {
         guard (ownPieces.isEmpty && sessions.isEmpty) || UserDefaults.standard.object(forKey: "shotStage") != nil else { return }
         var piece = DemoContent.etude(now: now, practiced: true)
+        #if DEBUG
+        if ["shadow", "blurred"].contains(variant) { attachExample(to: &piece, photo: DemoContent.hardPhoto(variant)) } else if variant != "bare" { attachExample(to: &piece) }
+        #else
         if variant != "bare" { attachExample(to: &piece) }
+        #endif
         DemoContent.change(&piece, variant)
         pieces = second || ["many", "long", "own"].contains(variant) ? [piece, DemoContent.second(now: now)] : [piece]
         selectedPieceID = piece.id

@@ -361,7 +361,6 @@
 "plan.until" = "bis %@";
 "pult.done.title" = "Alle Abschnitte sauber";
 "pult.done.line" = "Heute einmal ganz durchspielen.";
-"pieces.noSheet" = "noch ohne Noten";
 "setup.minutes" = "Minuten";
 "tuner.cents" = "%@ Cent · %@ Hz";
 "unit.tooFast" = "Tempo wäre %1$d, höchstens %2$d geht";
@@ -372,3 +371,5 @@
 "quer.lines" = "Zeile %1$d–%2$d von %3$d";
 "quer.line" = "Zeile %1$d von %2$d";
 "a11y.nextLines" = "Weiter mit einem Tipp auf die Noten";
+"sheet.unsure" = "Die Notenzeilen waren nicht sicher zu erkennen. Hier ist das ganze Blatt.";
+"practice.countIn" = "Ein Takt vorweg";

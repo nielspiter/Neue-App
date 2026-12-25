@@ -32,8 +32,8 @@ Permissions:
   "Record" on the practice page, to save a recording as a file on the device. Recordings are never uploaded.
 
 How to test: an example piece ("Etude in C", our own composition) is on the "Stand" tab from the first
-launch. Tap "Practise bars 1–8", then "Start" and "Clean" a few times and watch the tempo ladder and metronome speed up. The tuner
-and metronome are on the "Tools" tab; the tuner also opens from "Tune" on the practice page. The practice page is the only one that turns to landscape. To try the photo analysis, open "Pieces", tap "New piece" and photograph any printed
+launch. Tap "Practise bars 1–8", then "Start", play, "Stop" and "Clean", a few times, and watch the tempo ladder and metronome speed up. The tuner
+and metronome are on the "Tools" tab; the tuner also opens from "Tune" on the practice page. Only the practice page and the full sheet turn to landscape; everything else stays upright. To try the photo analysis, open "Pieces", tap "New piece" and photograph any printed
 sheet music. One analysis and one piece are free.
 
 Background audio is used for exactly two things the user has started: the metronome keeps clicking when the screen is locked
@@ -46,5 +46,5 @@ comparing earlier recordings. Metronome, tuner and diary are always free. No log
 ## Deutsch (für den Inhaber)
 NotaVolta ist kein Kurs wie Simply Piano, sondern hilft beim Üben der eigenen Noten, für jedes Instrument. Kamera nur fürs
 Notenblatt; Mikrofon fürs Stimmgerät (bleibt auf dem Gerät) und für Aufnahmen, die nur auf Knopfdruck entstehen und das
-iPhone nie verlassen. Prüfweg: Beispielstück auf dem Pult, „Takte 1–8 üben“, „Start“, dann ein paarmal „Sauber“ tippen.
+iPhone nie verlassen. Prüfweg: Beispielstück auf dem Pult, „Takte 1–8 üben“, dann ein paarmal „Start“, „Stopp“ und „Sauber“.
 Im Hintergrund laufen nur das Metronom und eine bewusst gestartete Aufnahme weiter; das Stimmgerät lässt das Mikrofon los.

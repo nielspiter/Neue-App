@@ -361,7 +361,6 @@
 "plan.until" = "by %@";
 "pult.done.title" = "All sections clean";
 "pult.done.line" = "Play it right through today.";
-"pieces.noSheet" = "no sheet music yet";
 "setup.minutes" = "minutes";
 "tuner.cents" = "%@ cents · %@ Hz";
 "unit.tooFast" = "Would be %1$d, the limit is %2$d";
@@ -372,3 +371,5 @@
 "quer.lines" = "Lines %1$d–%2$d of %3$d";
 "quer.line" = "Line %1$d of %2$d";
 "a11y.nextLines" = "Tap the music to move on";
+"sheet.unsure" = "The staves could not be recognised reliably. Here is the whole sheet.";
+"practice.countIn" = "One bar count-in";

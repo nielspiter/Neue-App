@@ -27,8 +27,13 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
 - Band: jeder Abschnitt ein Strich, so breit wie seine Takte, so weit gefüllt wie sein Tempo steht. Tempo-Leiter als Treppe
   aus Notenlinien vom Start- zum Zieltempo.
 - Stück auch ohne Foto und ohne Netz (Takte, Taktart, Zieltempo); Abschnitte benennen, teilen, verbinden, verschieben.
-- Üben im Querformat (`PracticeLandscape.swift`, `Drehung.swift`): Noten rund doppelt so groß; per Drehen oder Tippen (auch mit Ausrichtungssperre). Alles
-  andere bleibt hochkant. „Ganz durchspielen“, wenn alles sauber ist: das ganze Blatt auf einen Blick, quer weiter mit einem Tipp auf die Noten.
+- Üben: Die Noten stehen in Reihen von wenigen Takten, die Linien mindestens 9 Punkte auseinander (`NoteRows.swift`), umgebrochen an Taktstrichen.
+  Beim Spielen nur Noten, Tempo, Taktlinie und „Stopp“; die Frage „War es sauber?“ kommt danach. Findet die App genau so viele Takte, wie der
+  Abschnitt hat, klickt ein Takt vorweg, ein blauer Strich liegt unter dem laufenden Takt, und die Reihen rücken von selbst weiter; sonst mit einem Wisch.
+- Notenzeilen und Taktstriche liest `PrintMap.swift` auf dem iPhone, auch bei Schatten, Schräglage und Tisch im Bild. Gelingt es nicht sicher,
+  bleibt das Blatt ganz, und die Seite sagt es.
+- Querformat (`PracticeLandscape.swift`, `Drehung.swift`): ganze Notenzeilen über die Breite; per Drehen oder Tippen (auch mit Ausrichtungssperre). Auch
+  „Ganzes Notenblatt“ dreht; alles andere bleibt hochkant. „Ganz durchspielen“, wenn alles sauber ist: vorher das ganze Blatt auf einen Blick.
 - Ganzes Notenblatt beim Üben, zum Vergrößern; die Takte eines Abschnitts lassen sich auf dem Foto einfassen. Seiten lassen sich
   hinzufügen (bis vier), tauschen und entfernen.
 - Notenfotos werden auf dem iPhone gerade gerichtet und zugeschnitten (`SheetStraightener`), nur wenn alle vier Blattkanten sicher
@@ -54,11 +59,11 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
 
 ## Startargumente für Bildschirmfotos
 `-seedDemo YES` (Etüde in C mit Übe-Stand, Auftritt in 41 Tagen, eine Woche Tagebuch, zwei erzeugte Aufnahmen), dazu
-`-shotDemo many|clean|long|longSection|own|bare` (anderer Zustand des Beispiels), `-demo leer`, `-startTab pieces|tools|diary`,
+`-shotDemo many|clean|long|longSection|own|bare|shadow|blurred` (anderer Zustand des Beispiels), `-demo leer`, `-startTab pieces|tools|diary`,
 `-shotOpen practice|whole|sheet|piece|date|editor|new|profile|add|entry|teacher|tuner|reading|rejected|offline`,
-`-shotPractice click1|click2|click3|stopped|again|againStopped|againClick|again2|clean|cleanClick|target|record|wholeLater` (Übe-Seite, nur Debug),
+`-shotPractice click1|click2|click3|clickLast|clickLater|silent|stopped|again|againStopped|againClick|again2|clean|target|record|wholeLater` (Übe-Seite, nur Debug),
 `-shotTool tips|takes|tune|note`, `-shotNote YES`, `-shotLandscape YES` (quer), `-shotPlace YES`, `-shotPhoto YES`, `-shotSection YES`,
-`-shotDelete YES`, `-shotBeat 3`, `-shotBeats 6`, `-shotBpm 96`, `-shotHertz 444.6`, `-shotScroll YES`, `-app.language fr`.
+`-shotDelete YES`, `-shotBeat 3`, `-shotBeats 6`, `-shotBpm 96`, `-shotHertz 444.6`, `-shotScroll YES`, `-shotHop 3.5`, `-app.language fr`.
 Liste: `screenshots.txt` (Nummern wie im Entwurf H2).
 
 ## Wünsche an den Kern

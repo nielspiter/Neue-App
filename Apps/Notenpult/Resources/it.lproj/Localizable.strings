@@ -236,7 +236,7 @@
 "add.manual" = "Aggiungi senza foto";
 "add.manual.sub" = "Inserisci battute e tempo, anche offline";
 "add.manual.title" = "Nuovo brano";
-"counts.clean" = "%1$d sezioni pulite su %2$d";
+"counts.clean" = "Sezioni pulite: %1$d di %2$d";
 "damaged.title" = "Impossibile leggere i tuoi brani";
 "damaged.text" = "Il file è danneggiato. NotaVolta lo ha conservato a parte senza sovrascriverlo e ora riparte da zero.";
 "days.today" = "oggi";
@@ -361,7 +361,6 @@
 "plan.until" = "al %@";
 "pult.done.title" = "Tutte le sezioni pulite";
 "pult.done.line" = "Oggi suonalo tutto una volta.";
-"pieces.noSheet" = "ancora senza spartito";
 "setup.minutes" = "minuti";
 "tuner.cents" = "%@ cent · %@ Hz";
 "unit.tooFast" = "Sarebbe %1$d, il massimo è %2$d";
@@ -372,3 +371,5 @@
 "quer.lines" = "Righe %1$d–%2$d di %3$d";
 "quer.line" = "Riga %1$d di %2$d";
 "a11y.nextLines" = "Tocca le note per continuare";
+"sheet.unsure" = "I righi non sono stati riconosciuti con certezza. Ecco il foglio intero.";
+"practice.countIn" = "Una battuta a vuoto";

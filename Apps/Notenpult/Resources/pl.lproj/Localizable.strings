@@ -361,7 +361,6 @@
 "plan.until" = "do %@";
 "pult.done.title" = "Wszystko czyste";
 "pult.done.line" = "Zagraj dziś całość.";
-"pieces.noSheet" = "jeszcze bez nut";
 "setup.minutes" = "minut";
 "tuner.cents" = "%@ ct · %@ Hz";
 "unit.tooFast" = "Byłoby %1$d, maksimum to %2$d";
@@ -372,3 +371,5 @@
 "quer.lines" = "Wiersze %1$d–%2$d z %3$d";
 "quer.line" = "Wiersz %1$d z %2$d";
 "a11y.nextLines" = "Dotknij nut, aby przejść dalej";
+"sheet.unsure" = "Nie udało się pewnie rozpoznać pięciolinii. Oto cała kartka.";
+"practice.countIn" = "Jeden takt wstępu";

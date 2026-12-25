@@ -1,10 +1,14 @@
 import SwiftUI
 import PhotoCore
 
-/// Stücke: je Stück Name, Stand, die erste Notenzeile des eigenen Blatts und das Band. Unten der Knopf für ein neues.
+/// Stücke: je Stück Name, Stand, die erste Notenzeile des eigenen Blatts und das Band; ohne Noten stattdessen „Foto hinzufügen“.
 struct PiecesView: View {
     @Environment(PieceStore.self) private var store
     @Environment(\.nav) private var nav
+    /// Stück ohne Noten, zu dem ein Foto kommen soll.
+    @State private var adding: PhotoTarget?
+
+    private struct PhotoTarget: Identifiable { let id: UUID }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -16,6 +20,19 @@ struct PiecesView: View {
                         Button { nav.open(piece) } label: { PieceRow(piece: piece) }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("piece")
+                        if (piece.photoFiles ?? []).isEmpty {
+                            Button { adding = PhotoTarget(id: piece.id) } label: {
+                                HStack(spacing: 8) {
+                                    Image(systemName: "camera").accessibilityHidden(true)
+                                    Text(T("sheet.add")).multilineTextAlignment(.leading)
+                                }
+                            }
+                            .buttonStyle(.pultLink)
+                            .accessibilityHint(piece.displayTitle)
+                            .accessibilityIdentifier("addPhoto")
+                            .padding(.top, -8)
+                            .padding(.bottom, 8)
+                        }
                         if piece.id != store.pieces.last?.id { Hairline() }
                     }
                 }
@@ -32,6 +49,7 @@ struct PiecesView: View {
                 .padding(.bottom, 14)
         }
         .pultBackground()
+        .fullScreenCover(item: $adding) { SheetViewer(pieceID: $0.id, sectionID: nil) }
     }
 }
 
@@ -48,7 +66,7 @@ private struct PieceRow: View {
                 Pfeil(art: .next)
             }
             Text(line).stil(.subheadline, .regular, Stil.muted).padding(.top, 2)
-            if large { Color.clear.frame(height: 12) } else { FirstStaff(piece: piece).padding(.top, (piece.photoFiles ?? []).isEmpty ? 11 : 17).padding(.bottom, 14) }
+            if large || (piece.photoFiles ?? []).isEmpty { Color.clear.frame(height: 12) } else { FirstStaff(piece: piece).padding(.top, 17).padding(.bottom, 14) }
             SectionBand(piece: piece, selected: piece.nextSection?.id, showsBars: false)
         }
         .multilineTextAlignment(.leading)
@@ -58,15 +76,14 @@ private struct PieceRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// „Beispiel · 1 von 4 Abschnitten sauber“, ohne Foto mit „noch ohne Noten“ am Ende.
+    /// „Beispiel · 1 von 4 Abschnitten sauber“.
     private var line: String {
-        var parts = [piece.isExample ? T("pult.example") : piece.composer, T("counts.clean", piece.count(.clean), piece.sections.count)]
-        if (piece.photoFiles ?? []).isEmpty { parts.append(T("pieces.noSheet").replacingOccurrences(of: " ", with: "\u{00A0}")) }
+        let parts = [piece.isExample ? T("pult.example") : piece.composer, T("counts.clean", piece.count(.clean), piece.sections.count)]
         return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
 
-/// Die erste Notenzeile des eigenen Blatts über die volle Breite; ohne Foto fünf leere Notenlinien.
+/// Die erste Notenzeile des eigenen Blatts über die volle Breite; bis sie gelesen ist, fünf leere Notenlinien.
 struct FirstStaff: View {
     @Environment(PieceStore.self) private var store
     let piece: Piece
@@ -89,7 +106,6 @@ struct FirstStaff: View {
     }
 
     private var height: CGFloat {
-        guard !(piece.photoFiles ?? []).isEmpty else { return 36 }
         guard let picture, let first = picture.staves.systems.first else { return 46 }
         let width = UIScreen.main.bounds.width
         return min(90, StripLayout(image: picture.size, staves: picture.staves, range: first, width: width, margin: Stil.margin).height)

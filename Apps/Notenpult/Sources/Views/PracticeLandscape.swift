@@ -2,24 +2,28 @@ import SwiftUI
 
 /// Üben im Querformat: die Noten über die ganze Breite, darunter eine Leiste mit Tempo, Taktlinie und einem Knopf. Eine Treppe gibt es
 /// hier nie. Passen nicht alle Zeilen, geht es mit einem Tipp irgendwo auf die Noten oder einem Wisch nach links weiter; von selbst
-/// blättert die App nicht, denn sie kennt die Stelle im Stück nicht sicher.
+/// blättert die App nur, wenn sie jeden Takt sicher erkannt hat.
 struct PracticeLandscape: View {
     /// Was die Leiste zeigt.
     struct Bar {
         let bpm: Int
-        /// Nach „Stopp“ oder ohne Metronom gespielt: das Urteil statt der Taktlinie.
+        let isPlaying: Bool
+        /// Ohne Metronom: keine Taktlinie.
+        let isSilent: Bool
+        /// Nach „Stopp“: das Urteil statt der Taktlinie.
         let asksVerdict: Bool
         let verdict: VerdictText
         let history: [(clean: Bool, bpm: Int)]
-        /// Rückmeldung oder Fehler, kurz anstelle der Taktlinie.
+        /// Rückmeldung, Fehler oder „nicht sicher erkannt“ anstelle der Taktlinie.
         let message: String?
     }
 
-    @Environment(Metronome.self) private var metronome
     @Environment(TakeRecorder.self) private var recorder
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let pictures: [SheetPicture]
     let bar: Bar
+    /// Notenzeile, die gerade dran ist (ab 1); `nil` = nichts läuft oder die Stelle ist nicht sicher.
+    let line: Int?
     @Binding var stretch: Int
     let size: CGSize
     let insets: EdgeInsets
@@ -33,7 +37,7 @@ struct PracticeLandscape: View {
     var body: some View {
         let m = measures
         let stretches = m.stretches(pictures)
-        let index = min(max(stretch, 0), max(0, stretches.count - 1))
+        let index = line.flatMap { now in stretches.firstIndex { $0.lines.contains(now) } } ?? min(max(stretch, 0), max(0, stretches.count - 1))
         let bottom = m.barHeight(stretches, pictures)
         VStack(spacing: 0) {
             notes(stretches, index, m)
@@ -56,7 +60,7 @@ struct PracticeLandscape: View {
     private func notes(_ stretches: [SheetStretch], _ index: Int, _ m: LandscapeMeasures) -> some View {
         if stretches.indices.contains(index), pictures.indices.contains(stretches[index].page) {
             let item = stretches[index]
-            SheetStrip(picture: pictures[item.page], range: item.range, width: size.width, margin: m.margin, limit: m.limit)
+            sheet(item, m)
                 .id(index)
                 .transition(.opacity)
                 .contentShape(Rectangle())
@@ -70,10 +74,20 @@ struct PracticeLandscape: View {
         }
     }
 
+    /// Etwas zu hoch: etwas kleiner. Viel zu hoch, etwa ein ungeteiltes Blatt: in voller Breite, und es rollt.
+    @ViewBuilder
+    private func sheet(_ item: SheetStretch, _ m: LandscapeMeasures) -> some View {
+        if m.rolls(item, pictures[item.page]) {
+            ScrollView(showsIndicators: false) { SheetStrip(picture: pictures[item.page], range: item.range, width: size.width, margin: m.margin) }
+        } else {
+            SheetStrip(picture: pictures[item.page], range: item.range, width: size.width, margin: m.margin, limit: m.limit)
+        }
+    }
+
     /// Am Ende bleibt es stehen; zurück geht es mit einem Wisch nach rechts oder dem nächsten „Start“.
     private func go(_ step: Int, _ count: Int) {
         let next = min(max(stretch + step, 0), count - 1)
-        guard next != stretch else { return }
+        guard line == nil, next != stretch else { return }
         withAnimation(.easeInOut(duration: reduceMotion ? 0.15 : 0.25)) { stretch = next }
     }
 
@@ -126,10 +140,12 @@ struct PracticeLandscape: View {
 
     @ViewBuilder
     private func play(_ stretches: [SheetStretch], _ index: Int) -> some View {
-        let runs = metronome.isRunning
+        let runs = bar.isPlaying
         Group {
             if let message = bar.message {
-                Text(message).stil(.body, .medium).multilineTextAlignment(.center)
+                Text(message).stil(.subheadline, .medium).multilineTextAlignment(.center)
+            } else if bar.isSilent {
+                Color.clear
             } else {
                 BeatLine(tallest: small ? 104 : 95)
             }
@@ -202,8 +218,14 @@ struct LandscapeMeasures {
         StripLayout(image: picture.size, staves: picture.staves, range: 0...1, width: size.width, margin: margin).height
     }
 
+    /// Müsste es unter vier Fünftel der Breite schrumpfen, rollt es lieber.
+    func rolls(_ item: SheetStretch, _ picture: SheetPicture) -> Bool {
+        CGFloat(item.range.upperBound - item.range.lowerBound) * height(picture) * 0.8 > limit
+    }
+
     func stretches(_ pictures: [SheetPicture]) -> [SheetStretch] {
-        SheetPaging.stretches(pictures.map { SheetPaging.Page(staves: $0.staves, height: height($0)) }, limit: limit)
+        // Fehlen zwei Zeilen zusammen nur wenige Punkte, werden sie lieber eine Spur kleiner als einzeln gezeigt.
+        SheetPaging.stretches(pictures.map { SheetPaging.Page(staves: $0.staves, height: height($0)) }, limit: limit * 1.06)
     }
 
     /// Für alle Stellen des Stücks gleich, damit beim Blättern nichts wandert.

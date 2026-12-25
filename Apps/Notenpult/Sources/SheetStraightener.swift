@@ -217,7 +217,7 @@ struct SheetMapping: Equatable {
 /// Wo auf dem Blatt Druck steht: Kanten eines Abschnitts rücken in den weißen Zwischenraum, damit nie ein Notensystem
 /// durchgeschnitten wird, und dann bis knapp an die eigenen Noten heran, damit nichts vom Nachbarn hereinragt.
 struct SheetInk {
-    /// Anteil dunkler Punkte je Zeile.
+    /// Anteil Druck je Bildzeile; Schatten zählen nicht.
     let rows: [Double]
 
     init(rows: [Double]) { self.rows = rows }
@@ -225,13 +225,7 @@ struct SheetInk {
     /// `margin`: Rand links und rechts in Prozent, der nicht zählt (Tischkante auf ungeraden Fotos).
     init?(_ image: UIImage, margin: Int = 4) {
         guard let cg = image.cgImage, let map = GrayMap(cg, width: 450) else { return nil }
-        let limit = GrayMap.level(map.pixels, 0.75) - 40
-        let from = map.width * margin / 100, to = map.width * (100 - margin) / 100
-        rows = (0..<map.height).map { y in
-            var dark = 0
-            for x in from..<to where Int(map.pixels[y * map.width + x]) < limit { dark += 1 }
-            return Double(dark) / Double(max(1, to - from))
-        }
+        rows = PrintMap(map).rows(map.width * margin / 100..<map.width * (100 - margin) / 100)
     }
 
     func whole(_ area: PhotoArea) -> PhotoArea {

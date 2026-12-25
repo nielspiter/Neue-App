@@ -175,7 +175,7 @@ struct SheetCardLayout {
 }
 
 /// Eine Klammer mit ihren Takten. Beim Stück füllt sie sich von unten mit dem Tempo; der heutige Abschnitt ist blau und trägt
-/// die kleine Note der Tempotreppe an der erreichten Höhe.
+/// unter der Taktzahl die kleine Note der Tempotreppe, dort, wo bei sauberen der Haken steht.
 struct SheetBracket: View {
     let section: PieceSection
     let piece: Piece
@@ -209,10 +209,6 @@ struct SheetBracket: View {
             BracketShape().stroke(color, style: Self.line).frame(width: 7, height: height)
                 .mask(alignment: .bottom) { Rectangle().frame(width: 40, height: share <= 0 ? 0 : height * share + (share >= 1 ? 8 : 4)).offset(y: 4) }
                 .offset(x: x)
-            if isToday, section.state.status != .clean {
-                NoteHead(height: 30)
-                    .position(NoteHead.center(foot: CGPoint(x: x - 3, y: height * (1 - share) + 5), height: 30))
-            }
             label(room: x - Stil.margin - 5)
         }
         .frame(width: SheetCardLayout.gutter, height: height, alignment: .topLeading)
@@ -227,6 +223,8 @@ struct SheetBracket: View {
                 .lineLimit(1).minimumScaleFactor(0.6)
             if case .progress = mode, section.state.status == .clean {
                 Image(systemName: "checkmark").font(.system(size: 16, weight: .medium)).padding(.top, 2)
+            } else if isToday {
+                NoteHead(height: 26).padding(.top, 2)
             }
         }
         .font(.custom(NotenpultStyle.face(.medium), fixedSize: 13))

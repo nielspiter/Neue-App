@@ -22,10 +22,14 @@
 20-ueben-zweiter-durchgang -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice againClick
 21-ueben-nach-zweitem-nochmal -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice again2
 22-ueben-nach-sauber -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice clean
-23-ueben-sauber-im-klick -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice cleanClick
+22b-ueben-note-huepft -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice clean -shotHop 3.5
+23-ueben-letzter-takt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice clickLast
+23b-ueben-ohne-metronom -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice silent
+23c-ueben-klickt-spaeter -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice clickLater
 24-ueben-urteil-im-ziel -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice target
 25-durchspielen -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean
 25b-durchspielen-klickt -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -shotPractice click3
+25e-durchspielen-klickt-spaeter -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -shotPractice clickLater
 25c-durchspielen-quer -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -shotLandscape YES
 25d-durchspielen-quer-klickt -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -shotPractice wholeLater -shotLandscape YES
 26-quer-vor-dem-spielen -shotStage 2 -seedDemo YES -shotOpen practice -shotLandscape YES
@@ -34,6 +38,10 @@
 29-quer-urteil-nach-nochmal -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice againStopped -shotLandscape YES
 30-ueben-mit-aufnahme -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice record
 31-ueben-ohne-notenfoto -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo bare
+31b-ueben-ohne-notenfoto-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo bare -shotPractice click3
+31c-ueben-foto-mit-schatten -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo shadow -shotPractice click3
+31d-ueben-noten-nicht-erkannt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo blurred
+31e-quer-noten-nicht-erkannt -shotStage 2 -seedDemo YES -shotOpen practice -shotDemo blurred -shotLandscape YES
 32-aufnahmen -shotStage 2 -seedDemo YES -shotOpen practice -shotTool takes -core.devUnlock YES
 33-aufnahmen-ohne-plus -shotStage 2 -seedDemo YES -shotOpen practice -shotTool takes
 34-tipps -shotStage 2 -seedDemo YES -shotOpen practice -shotTool tips
@@ -95,6 +103,7 @@ p21-gross-pult -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UI
 p22-gross-ueben -shotStage 2 -seedDemo YES -shotOpen practice -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p22b-gross-ueben-urteil -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice stopped -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p23-gross-ueben-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice click3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p23c-gross-ueben-aufnahme-klickt -shotStage 2 -seedDemo YES -shotOpen practice -shotPractice record -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p23b-gross-durchspielen -shotStage 2 -seedDemo YES -shotOpen whole -shotDemo clean -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p24-gross-metronom -shotStage 2 -seedDemo YES -startTab tools -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 p25-gross-stuecke -shotStage 2 -seedDemo YES -startTab pieces -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

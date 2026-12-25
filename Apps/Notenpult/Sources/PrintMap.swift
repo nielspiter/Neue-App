@@ -1,0 +1,329 @@
+import Accelerate
+
+/// Was auf einem Notenfoto Druck ist und was Papier. Dunkel zählt nur, was feiner ist als seine Umgebung: Ein Schatten, der Tisch
+/// oder ein Buchfalz sind große Flächen und fallen heraus, Linien, Hälse und Notenköpfe bleiben. Darum braucht es hier weder
+/// gleichmäßiges Licht noch ein gerade gerichtetes Blatt. Ohne Ansicht, damit es prüfbar ist.
+struct PrintMap {
+    let width: Int
+    let height: Int
+    private let dark: [Bool]
+
+    /// Eine Notenzeile: Zeilen des Bildes und die Spalten, über die ihre Linien laufen.
+    struct Band {
+        var top: Int
+        var bottom: Int
+        let span: ClosedRange<Int>
+    }
+
+    /// Gerade `y = a · x + b`.
+    private struct Slope {
+        let a: Double
+        let b: Double
+        func at(_ x: Int) -> Double { a * Double(x) + b }
+    }
+
+    init(_ map: GrayMap) {
+        width = map.width
+        height = map.height
+        let closed = Self.closed(map)
+        var depth = [UInt8](repeating: 0, count: map.pixels.count)
+        for i in depth.indices {
+            let around = Int(closed[i]), here = Int(map.pixels[i])
+            // Am Papier daneben gemessen: Im Schatten ist auch der Druck schwächer.
+            if around > here { depth[i] = UInt8(min(255, 255 * (around - here) / max(around, 20))) }
+        }
+        // Das Korn des Papiers liegt in der Mitte, der kräftigste Druck ganz oben; Linien sind viel blasser als Notenköpfe.
+        let grain = GrayMap.level(depth, 0.5), ink = GrayMap.level(depth, 0.995)
+        let limit = grain + max(12, (ink - grain) * 18 / 100)
+        dark = depth.map { Int($0) > limit }
+    }
+
+    /// Erst das Hellste, dann davon das Dunkelste der Umgebung: Feines verschwindet, Flächen und ihre Kanten bleiben.
+    private static func closed(_ map: GrayMap) -> [UInt8] {
+        let size = 2 * max(3, map.width / 120) + 1
+        let rows = UInt(map.height), columns = UInt(map.width), bytes = map.width
+        var source = map.pixels
+        var bright = [UInt8](repeating: 0, count: source.count)
+        var out = [UInt8](repeating: 0, count: source.count)
+        source.withUnsafeMutableBytes { a in
+            bright.withUnsafeMutableBytes { b in
+                out.withUnsafeMutableBytes { c in
+                    var from = vImage_Buffer(data: a.baseAddress, height: rows, width: columns, rowBytes: bytes)
+                    var middle = vImage_Buffer(data: b.baseAddress, height: rows, width: columns, rowBytes: bytes)
+                    var to = vImage_Buffer(data: c.baseAddress, height: rows, width: columns, rowBytes: bytes)
+                    _ = vImageMax_Planar8(&from, &middle, nil, 0, 0, numericCast(size), numericCast(size), vImage_Flags(kvImageNoFlags))
+                    _ = vImageMin_Planar8(&middle, &to, nil, 0, 0, numericCast(size), numericCast(size), vImage_Flags(kvImageNoFlags))
+                }
+            }
+        }
+        return out
+    }
+
+    /// Druck an dieser Stelle; außerhalb des Bildes ist Papier.
+    private func isDark(_ x: Int, _ y: Int) -> Bool { x >= 0 && x < width && y >= 0 && y < height && dark[y * width + x] }
+
+    /// Anteil dunkler Punkte in einem Rechteck.
+    private func share(_ xs: ClosedRange<Int>, _ ys: ClosedRange<Int>) -> Double {
+        var count = 0
+        for y in ys { for x in xs where isDark(x, y) { count += 1 } }
+        return Double(count) / Double(xs.count * ys.count)
+    }
+
+    /// Anteil dunkler Punkte je Bildzeile zwischen zwei Spalten.
+    func rows(_ columns: Range<Int>) -> [Double] {
+        (0..<height).map { y in
+            var count = 0
+            for x in columns where dark[y * width + x] { count += 1 }
+            return Double(count) / Double(max(1, columns.count))
+        }
+    }
+
+    // MARK: Notenzeilen
+
+    /// Druck zwischen zwei leeren Zwischenräumen.
+    private struct Strip {
+        var top: Int
+        var bottom: Int
+        /// Spalten, in denen fünf Linien übereinanderliegen; kurz = unter 40 % der Breite, etwa eine halbe letzte Zeile.
+        let span: ClosedRange<Int>?
+        let isShort: Bool
+        var height: Int { bottom - top }
+    }
+
+    func staves() -> [Band] {
+        let all = strips()
+        var out = all.filter { $0.span != nil && !$0.isShort }
+        guard !out.isEmpty else { return [] }
+        // Eine kurze Zeile zählt, wenn ihre Linien denselben Abstand haben wie die der langen.
+        let pitches = out.compactMap { strip in strip.span.flatMap { self.pitch(strip.top..<strip.bottom, $0) } }.sorted()
+        if !pitches.isEmpty {
+            let usual = pitches[pitches.count / 2]
+            for strip in all where strip.isShort {
+                guard let span = strip.span, let own = pitch(strip.top..<strip.bottom, span), abs(own - usual) <= 0.2 * usual,
+                      tops(strip.top..<strip.bottom, span, own) != nil else { continue }
+                out.append(strip)
+            }
+            out.sort { $0.top < $1.top }
+        }
+        let staves = out.map(\.top)
+        // Taktzahlen, Tempo-Angabe und Liedtext gehören zur nächsten Notenzeile, wenn sie dicht daneben stehen; der Titel nicht.
+        for strip in all where !staves.contains(strip.top) {
+            let near = out.indices.map { i -> (index: Int, gap: Int) in (i, max(out[i].top - strip.bottom, strip.top - out[i].bottom)) }
+            guard let next = near.min(by: { $0.gap < $1.gap }), next.gap * 4 < out[next.index].height else { continue }
+            out[next.index].top = min(out[next.index].top, strip.top)
+            out[next.index].bottom = max(out[next.index].bottom, strip.bottom)
+        }
+        return out.compactMap { strip in strip.span.map { Band(top: strip.top, bottom: strip.bottom, span: $0) } }
+    }
+
+    private func strips() -> [Strip] {
+        let margin = width / 100, least = 0.004 * Double(width - 2 * margin)
+        var out: [Strip] = []
+        var first: Int?
+        var crossings = [Int](repeating: 0, count: width), before = [Bool](repeating: false, count: width)
+        dark.withUnsafeBufferPointer { dark in
+            for y in 0...height {
+                var count = 0
+                if y < height { for x in margin..<(width - margin) where dark[y * width + x] { count += 1 } }
+                if y < height, Double(count) >= least {
+                    if first == nil {
+                        first = y
+                        for x in 0..<width {
+                            crossings[x] = 0
+                            before[x] = false
+                        }
+                    }
+                    for x in 0..<width {
+                        let now = dark[y * width + x]
+                        if now, !before[x] { crossings[x] += 1 }
+                        before[x] = now
+                    }
+                } else if let top = first {
+                    let span = Self.span(crossings)
+                    let length = Double(span.map { $0.upperBound - $0.lowerBound } ?? 0)
+                    out.append(Strip(top: top, bottom: y, span: length > 0.12 * Double(width) ? span : nil, isShort: length <= 0.4 * Double(width)))
+                    first = nil
+                }
+            }
+        }
+        return out
+    }
+
+    /// Längste Folge von Spalten mit mindestens vier Linien; Noten dazwischen dürfen kurz verdecken.
+    private static func span(_ crossings: [Int]) -> ClosedRange<Int>? {
+        let gap = max(2, crossings.count * 3 / 100)
+        var best: ClosedRange<Int>?, from: Int?, last = 0
+        for x in crossings.indices where crossings[x] >= 4 {
+            if from == nil || x - last > gap { from = x }
+            last = x
+            if let from, x - from > (best.map { $0.upperBound - $0.lowerBound } ?? 0) { best = from...x }
+        }
+        return best
+    }
+
+    // MARK: Eine Zeile genauer
+
+    func line(_ band: Band) -> StaffLine? {
+        let rows = band.top..<band.bottom
+        guard let pitch = self.pitch(rows, band.span), let tops = self.tops(rows, band.span, pitch) else { return nil }
+        let w = Double(width), left = Double(band.span.lowerBound), right = Double(band.span.upperBound + 1)
+        let inner = bars(band.span, tops, pitch).filter { $0 > left + 1.5 * pitch && $0 < right - 1.2 * pitch }
+        return StaffLine(pitch: pitch / w, left: left / w, right: right / w, bars: inner.map { $0 / w },
+                         free: self.free(band.span, tops, pitch).map { $0 / w }, ink: self.ink(rows))
+    }
+
+    /// Häufigster Abstand von einem dunklen Anfang zum nächsten darunter.
+    private func pitch(_ rows: Range<Int>, _ span: ClosedRange<Int>) -> Double? {
+        var counts = [Int](repeating: 0, count: 202)
+        for x in stride(from: span.lowerBound, through: span.upperBound, by: 2) {
+            var last: Int?
+            for y in rows where isDark(x, y) && !isDark(x, y - 1) {
+                if let last, y - last >= 3, y - last < 200 { counts[y - last] += 1 }
+                last = y
+            }
+        }
+        guard let best = (3..<200).max(by: { counts[$0] + counts[$0 + 1] < counts[$1] + counts[$1 + 1] }) else { return nil }
+        let sum = counts[best] + counts[best + 1]
+        guard sum > 0 else { return nil }
+        return Double(best) + Double(counts[best + 1]) / Double(sum)
+    }
+
+    /// Lage der obersten Linie jedes Systems der Zeile, auch wenn das Blatt etwas schief liegt. `nil` = nicht sicher zu finden.
+    private func tops(_ rows: Range<Int>, _ span: ClosedRange<Int>, _ pitch: Double) -> [Slope]? {
+        var found: [(x: Int, tops: [Double])] = []
+        for x in stride(from: span.lowerBound, through: span.upperBound, by: 3) {
+            var middles: [Double] = []
+            var start: Int?
+            for y in rows.lowerBound...rows.upperBound {
+                if y < rows.upperBound, isDark(x, y) {
+                    if start == nil { start = y }
+                } else if let from = start {
+                    // Dickes ist keine Linie, sondern eine Note.
+                    if Double(y - from) <= 0.45 * pitch + 1 { middles.append(Double(from + y - 1) / 2) }
+                    start = nil
+                }
+            }
+            var tops: [Double] = [], i = 0
+            while i + 4 < middles.count {
+                let isStaff = (0..<4).allSatisfy { abs(middles[i + $0 + 1] - middles[i + $0] - pitch) <= 0.22 * pitch + 0.6 }
+                if isStaff { tops.append(middles[i]) }
+                i += isStaff ? 5 : 1
+            }
+            if !tops.isEmpty { found.append((x, tops)) }
+        }
+        let counts = Dictionary(grouping: found) { $0.tops.count }.mapValues { $0.count }
+        guard let usual = counts.max(by: { ($0.value, $1.key) < ($1.value, $0.key) }), usual.value >= 12 else { return nil }
+        let clear = found.filter { $0.tops.count == usual.key }
+        let slopes = (0..<usual.key).compactMap { j in Self.fit(clear.map { (Double($0.x), $0.tops[j]) }) }
+        return slopes.count == usual.key ? slopes : nil
+    }
+
+    private static func fit(_ all: [(x: Double, y: Double)]) -> Slope? {
+        var points = all
+        var a = 0.0, b = 0.0
+        for _ in 0..<4 {
+            guard points.count >= 12 else { return nil }
+            let n = Double(points.count)
+            let meanX = points.reduce(0) { $0 + $1.x } / n, meanY = points.reduce(0) { $0 + $1.y } / n
+            var over = 0.0, under = 0.0
+            for p in points {
+                over += (p.x - meanX) * (p.y - meanY)
+                under += (p.x - meanX) * (p.x - meanX)
+            }
+            guard under > 0 else { return nil }
+            a = over / under
+            b = meanY - a * meanX
+            let slope = a, shift = b
+            let error = points.reduce(0) { $0 + abs($1.y - slope * $1.x - shift) } / n
+            points = points.filter { abs($0.y - slope * $0.x - shift) <= max(1.2, 2 * error) }
+        }
+        return Slope(a: a, b: b)
+    }
+
+    /// Taktstriche: ohne Lücke von der obersten bis zur untersten Linie, nicht darüber oder darunter hinaus (das wäre ein Notenhals), und
+    /// daneben stehen nur die Linien. Doppelstriche zählen einmal.
+    private func bars(_ span: ClosedRange<Int>, _ tops: [Slope], _ pitch: Double) -> [Double] {
+        guard let firstTop = tops.first else { return [] }
+        let middle = firstTop.at((span.lowerBound + span.upperBound) / 2)
+        var out: [Double] = []
+        var run: (from: Int, to: Int)?
+        let pause = Int(max(2, 0.6 * pitch))
+        for x in span where isBar(x, tops, pitch, middle) {
+            if let now = run, x - now.to <= pause {
+                run = (now.from, x)
+            } else {
+                if let now = run { out.append(Double(now.from + now.to) / 2) }
+                run = (x, x)
+            }
+        }
+        if let now = run { out.append(Double(now.from + now.to) / 2) }
+        return out
+    }
+
+    private func isBar(_ x: Int, _ tops: [Slope], _ pitch: Double, _ middle: Double) -> Bool {
+        let near = max(1, Int((0.5 * pitch).rounded())), far = max(near + 1, Int((0.95 * pitch).rounded()))
+        for (index, top) in tops.enumerated() {
+            let start = top.at(x), end = start + 4 * pitch
+            // Der Strich steht senkrecht auf den Linien: Liegt das Blatt schief, wandert er mit.
+            func column(_ y: Double) -> Int { x - Int((top.a * (y - middle)).rounded()) }
+            func isInk(_ y: Int, _ x: Int) -> Bool { isDark(x - 1, y) || isDark(x, y) || isDark(x + 1, y) }
+            let from = Int(start.rounded()), to = Int(end.rounded())
+            guard from >= 0, to < height, to > from else { return false }
+            let missing = (from...to).filter { !isInk($0, column(Double($0))) }.count
+            guard Double(missing) <= 0.03 * Double(to - from + 1) else { return false }
+            let skip = Int((0.35 * pitch).rounded()), reach = Int((0.8 * pitch).rounded())
+            if reach > skip {
+                if index == 0, (skip..<reach).contains(where: { isInk(from - 1 - $0, column(start)) }) { return false }
+                if index == tops.count - 1, (skip..<reach).contains(where: { isInk(to + 1 + $0, column(end)) }) { return false }
+            }
+            for space in 0..<4 {
+                let above = Int((start + (Double(space) + 0.25) * pitch).rounded(.up)), below = Int(start + (Double(space) + 0.75) * pitch)
+                let here = column(start + (Double(space) + 0.5) * pitch)
+                guard above <= below else { continue }
+                if share((here - far)...(here - near), above...below) > 0.2 || share((here + near)...(here + far), above...below) > 0.2 { return false }
+            }
+        }
+        return true
+    }
+
+    /// Stellen ohne Noten, Hälse, Balken und Bögen, mindestens einen Drittel-Linienabstand breit.
+    private func free(_ span: ClosedRange<Int>, _ tops: [Slope], _ pitch: Double) -> [Double] {
+        func isEmpty(_ x: Int, _ from: Double, _ to: Double) -> Bool {
+            let first = Int(from.rounded(.up)), last = Int(to)
+            return first > last || !(first...last).contains { isDark(x, $0) }
+        }
+        func isFree(_ x: Int) -> Bool {
+            for (index, top) in tops.enumerated() {
+                let start = top.at(x)
+                for space in 0..<4 where !isEmpty(x, start + (Double(space) + 0.3) * pitch, start + (Double(space) + 0.7) * pitch) { return false }
+                let above = index == 0 ? start - 1.6 * pitch : tops[index - 1].at(x) + 4.3 * pitch
+                if !isEmpty(x, above, start - 0.3 * pitch) { return false }
+                if index == tops.count - 1, !isEmpty(x, start + 4.3 * pitch, start + 5.6 * pitch) { return false }
+            }
+            return true
+        }
+        var out: [Double] = [], from: Int?
+        for x in span.lowerBound...(span.upperBound + 1) {
+            if x <= span.upperBound, isFree(x) {
+                if from == nil { from = x }
+            } else if let start = from {
+                if Double(x - start) >= pitch / 3 { out.append(Double(start + x) / 2) }
+                from = nil
+            }
+        }
+        return out
+    }
+
+    private func ink(_ rows: Range<Int>) -> [ClosedRange<Double>?] {
+        let count = 120
+        var tops = [Int](repeating: Int.max, count: count), bottoms = [Int](repeating: -1, count: count)
+        for y in rows {
+            for x in 0..<width where dark[y * width + x] {
+                let column = x * count / width
+                tops[column] = min(tops[column], y)
+                bottoms[column] = y + 1
+            }
+        }
+        return (0..<count).map { bottoms[$0] < 0 ? nil : Double(tops[$0]) / Double(height)...Double(bottoms[$0]) / Double(height) }
+    }
+}

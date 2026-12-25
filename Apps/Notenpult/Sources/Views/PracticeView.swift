@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Üben. Ein Bildplatz, eine Regel: Klickt es, steht dort die Taktlinie, sonst die Tempotreppe. Nach dem Spielen fragt die Seite
-/// „War es sauber?“; jeder Knopf nennt das Tempo, das folgt. Quer (`PracticeLandscape`) sind die Noten doppelt so groß.
+/// Üben. Beim Spielen steht nur das Nötige da: die Noten groß in Reihen von wenigen Takten, Tempo, Taktlinie und „Stopp“. Danach fragt
+/// die Seite „War es sauber?“; jeder Knopf nennt das Tempo, das folgt, und die Note steigt auf der Treppe. Quer: `PracticeLandscape`.
 /// Beide Lagen lesen denselben Stand; Metronom, Aufnahme und Uhr liegen außerhalb der Ansicht und laufen beim Drehen weiter.
 /// Beim Schließen steht die Einheit im Tagebuch, eine laufende Aufnahme ist gesichert.
 struct PracticeView: View {
@@ -37,7 +37,7 @@ struct PracticeView: View {
     @State private var note = ""
     /// Der Ausschnitt des Abschnitts oder, beim Durchspielen, alle Seiten.
     @State private var pictures: [SheetPicture] = []
-    /// Durchspielen: Seite im Hochformat und Stelle im Querformat.
+    /// Welche Reihen oder, beim Durchspielen, welche Seite im Hochformat zu sehen ist; im Querformat die Stelle.
     @State private var page = 0
     @State private var stretch = 0
     @State private var tool: Tool?
@@ -45,14 +45,15 @@ struct PracticeView: View {
     @State private var hasStarted = false
     /// Erst nach „Start“, „Ohne Metronom“ oder einer Aufnahme gibt es etwas zu beurteilen.
     @State private var hasPlayed = false
-    /// Der letzte Durchgang lief mit Metronom: Nach dem Urteil im Stehen geht es dann wieder mit „Start“ los.
-    @State private var hadClick = false
+    /// Es wird ohne Metronom gespielt, bis „Stopp“.
+    @State private var isSilent = false
     /// Wann die App nach hinten ging, während etwas klickte oder aufnahm.
     @State private var leftAt: Date?
     @State private var isDone = false
     /// Bildschirmfotos: keine Übergänge.
     @State private var isStill = false
 
+    private var isPlaying: Bool { metronome.isRunning || isSilent }
     private var large: Bool { typeSize >= .xxLarge }
     private var small: Bool { Stil.isSmall }
     private var piece: Piece? { store.piece(target.pieceID) }
@@ -72,6 +73,8 @@ struct PracticeView: View {
                 if let piece, let section {
                     if wide, !pictures.isEmpty {
                         landscape(piece, section, geo)
+                    } else if isPlaying {
+                        playing(piece, section, geo.size).dynamicTypeSize(large ? min(typeSize, .accessibility2) : .large)
                     } else if large {
                         largePortrait(piece, section, geo.size)
                     } else if isWhole {
@@ -81,7 +84,7 @@ struct PracticeView: View {
                     }
                 } else {
                     VStack(alignment: .leading, spacing: 24) {
-                        head
+                        head(nil)
                         Text(T("practice.missing")).stil(.body, .regular, Stil.muted).pultMargins()
                     }
                 }
@@ -106,7 +109,6 @@ struct PracticeView: View {
         // Wer nur aufnimmt, hat auch gespielt.
         .onChange(of: recorder.status) { old, new in
             guard old == .recording, new != .recording, !isWhole else { return }
-            if !hasPlayed { hadClick = metronome.isRunning }
             hasPlayed = true
         }
         .onChange(of: phase) { _, new in
@@ -132,58 +134,252 @@ struct PracticeView: View {
         leftAt = nil
     }
 
-    // MARK: Hochformat, ein Abschnitt
+    // MARK: Noten
 
-    private func portrait(_ piece: Piece, _ section: PieceSection, _ size: CGSize) -> some View {
-        let hasNotes = !pictures.isEmpty
-        let block: CGFloat = small ? 212 : 251, number: CGFloat = hasNotes ? (small ? 52 : 64) : 112
-        let above: CGFloat = 44 + Stil.underHead + titleHeight(piece, section, size.width) + (small ? 8 : 12)
-        // Das Bild bekommt den Rest, mindestens 100; reicht er nicht, werden die Noten kleiner, nie abgeschnitten.
-        let rest: CGFloat = above + (small ? 9 : 19) + number + 22 + (small ? 8 : 12) + block + 100
-        return VStack(spacing: 0) {
-            head
-            titleRow(piece, section, size.width).padding(.top, Stil.underHead)
-            if let picture = pictures.first {
-                notes(picture, SheetPaging.whole(picture.staves), size.width, limit: max(60, size.height - rest)) { Drehung.turn(landscape: true) }
-                    .padding(.top, small ? 8 : 12)
-            }
-            tempo(piece, section, number: number).padding(.top, hasNotes ? (small ? 9 : 19) : (small ? 14 : 31))
-            Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted).frame(height: 22, alignment: .bottom)
-            PracticeFigure(ladder: piece.ladder(for: section), state: section.state)
-                .frame(maxHeight: .infinity)
-                .pultMargins()
-                .padding(.bottom, small ? 8 : 12)
-            VStack(spacing: 0) {
-                playButtons(piece, section).pultMargins()
-                stateArea(piece, section).frame(height: small ? 100 : 129)
-                toolBar(piece, section)
-            }
-            .frame(height: block)
-        }
+    /// Die Bilder in Reihen von wenigen Takten; leer, wenn die Notenzeilen nicht sicher erkannt sind.
+    private func rows(_ width: CGFloat) -> [NoteRow] {
+        guard isSure else { return [] }
+        return NoteRows.rows(pictures.map { ($0.staves, $0.size) }, width: width)
     }
 
-    private func notes(_ picture: SheetPicture, _ range: ClosedRange<Double>, _ width: CGFloat, limit: CGFloat, action: @escaping () -> Void) -> some View {
-        Button(action: action) { SheetStrip(picture: picture, range: range, width: width, limit: limit) }
+    /// Alle Notenzeilen sicher erkannt. Sonst bleibt das Blatt ganz, und die Seite sagt es.
+    private var isSure: Bool { !pictures.isEmpty && pictures.allSatisfy(\.staves.isSure) }
+
+    /// Takte der gezeigten Noten, wenn sicher ist, wo jeder steht. Nur dann läuft die Anzeige mit.
+    private func knownBars(_ piece: Piece, _ section: PieceSection) -> Int? {
+        let count = isWhole ? piece.totalBars : section.bars
+        return SheetStaves.knowsBars(pictures.map(\.staves), expected: count) ? count : nil
+    }
+
+    private func position(_ clicked: Int?, _ bars: Int?) -> PlayPosition? {
+        guard let clicked, let bars else { return nil }
+        return PlayPosition(clicked: clicked, bars: bars, repeats: !isWhole)
+    }
+
+    /// Ungeteilt: das ganze Blatt oder der ganze Ausschnitt, höchstens so hoch wie `limit`.
+    private func notes(_ picture: SheetPicture, _ width: CGFloat, limit: CGFloat, action: @escaping () -> Void) -> some View {
+        Button(action: action) { SheetStrip(picture: picture, range: SheetPaging.whole(picture.staves), width: width, limit: limit) }
             .buttonStyle(.plain)
             .accessibilityLabel(T("a11y.sheet.large"))
             .accessibilityIdentifier("notes")
     }
 
+    /// Im Stehen: ein Tipp zeigt die Noten quer, ein Wisch die nächsten Takte.
+    @ViewBuilder
+    private func restingNotes(_ width: CGFloat, limit: CGFloat) -> some View {
+        if isSure {
+            NoteRowsView(pictures: pictures, rows: rows(width), width: width, limit: limit, position: nil, page: $page) { Drehung.turn(landscape: true) }
+        } else if let picture = pictures.first {
+            notes(picture, width, limit: limit - Self.unsureHeight) { Drehung.turn(landscape: true) }
+            unsure
+        }
+    }
+
+    private static let unsureHeight: CGFloat = 48
+
+    private var unsure: some View {
+        Text(T("sheet.unsure")).stil(.subheadline, .regular, Stil.muted)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .pultMargins()
+            .padding(.top, 8)
+            .accessibilityIdentifier("unsure")
+    }
+
+    // MARK: Hochformat, beim Spielen
+
+    /// Nur das Nötige: was gespielt wird, die Noten groß, Tempo mit Taktlinie und „Stopp“. Die Frage kommt erst danach.
+    private func playing(_ piece: Piece, _ section: PieceSection, _ size: CGSize) -> some View {
+        let beats: CGFloat = isSilent ? 0 : large ? 112 : small ? 74 : 84
+        let top: CGFloat = 8, air: CGFloat = small ? 10 : 14, button: CGFloat = large ? 60 : Stil.buttonHeight + 4
+        let limit = size.height - 44 - top - air - beats - air - button - 14
+        let bars = knownBars(piece, section)
+        return BarWatch { clicked in
+            let place = position(clicked, bars)
+            VStack(spacing: 0) {
+                playingHead(piece, section, isCountIn: place == .countIn)
+                playingNotes(piece, section, size.width, limit: limit, place: place).padding(.top, top)
+                Spacer(minLength: 0)
+                if !isSilent {
+                    playingBeats.frame(minHeight: beats, maxHeight: pictures.isEmpty ? 220 : large ? 150 : 128).pultMargins().padding(.top, air)
+                    if pictures.isEmpty { Spacer(minLength: 0) }
+                }
+                ButtonRow() {
+                    if recorder.recordingStarted != nil { recordButton(piece, section) }
+                    stopButton
+                }
+                .pultLargeLabel()
+                .pultMargins()
+                .padding(.top, air)
+                .padding(.bottom, 14)
+            }
+        }
+    }
+
+    private func playingHead(_ piece: Piece, _ section: PieceSection, isCountIn: Bool) -> some View {
+        HStack(spacing: 12) {
+            Text(large ? (isWhole ? piece.allBarsText : section.barsText) : title(piece, section)).font(Stil.text(.body, weight: .medium)).foregroundStyle(Stil.ink)
+                .lineLimit(1)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            if isCountIn {
+                Text(T("practice.countIn")).font(Stil.text(.subheadline)).foregroundStyle(Stil.accent).lineLimit(1).fixedSize().accessibilityIdentifier("countIn")
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .frame(height: 44)
+        .pultMargins()
+    }
+
+    @ViewBuilder
+    private func playingNotes(_ piece: Piece, _ section: PieceSection, _ width: CGFloat, limit: CGFloat, place: PlayPosition?) -> some View {
+        if isSure, !isWhole || place != nil {
+            NoteRowsView(pictures: pictures, rows: rows(width), width: width, limit: limit, position: place, page: $page, onTap: nil)
+        } else if pictures.indices.contains(page) {
+            // Ohne sichere Takte bleibt das Blatt beim Durchspielen ganz: So muss niemand mitten im Stück tippen.
+            notes(pictures[page], width, limit: limit) { turnPage(1) }
+                .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { if let step = $0.turn { turnPage(step) } })
+        } else if pictures.isEmpty {
+            Spacer(minLength: 0)
+            if isSilent { LadderStaff(ladder: piece.ladder(for: section), state: section.state).frame(height: 180).pultMargins() }
+        }
+    }
+
+    /// Links das Tempo, daneben die Note, die mit dem Klick hüpft.
+    private var playingBeats: some View {
+        HStack(alignment: .bottom, spacing: 24) {
+            VStack(alignment: .leading, spacing: 0) {
+                figure(metronome.bpm, small ? 48 : 56).frame(height: small ? 48 : 56)
+                if !large { Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted).lineLimit(1) }
+            }
+            .fixedSize()
+            BeatLine(thickness: 4, digits: large ? 24 : 15, tallest: pictures.isEmpty ? 160 : 96, air: large ? 40 : 28)
+        }
+    }
+
+    private var stopButton: some View {
+        Button(action: play) { IconText(title: T("metronome.stop"), symbol: "stop.fill") }
+            .buttonStyle(PultButtonStyle(isTall: !large))
+            .accessibilityIdentifier("metronome")
+    }
+
+    // MARK: Hochformat, ein Abschnitt
+
+    private func portrait(_ piece: Piece, _ section: PieceSection, _ size: CGSize) -> some View {
+        let hasNotes = !pictures.isEmpty
+        let block: CGFloat = small ? 156 : 166, stairs: CGFloat = small ? 70 : 76, top: CGFloat = small ? 6 : 8, air: CGFloat = small ? 6 : 10
+        let limit = size.height - 44 - Stil.underHead - titleHeight(piece, section, size.width) - top - air - 44 - stairs - block
+        return VStack(spacing: 0) {
+            head(feedback)
+            titleRow(piece, section, size.width).padding(.top, Stil.underHead)
+            if hasNotes {
+                restingNotes(size.width, limit: limit).padding(.top, top)
+                Spacer(minLength: 0)
+                HStack(spacing: 12) {
+                    stepper(-1, piece, section)
+                    figure(bpm(section), 44).frame(minWidth: 78)
+                    stepper(1, piece, section)
+                    Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted).lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .frame(height: 44)
+                .pultMargins()
+                .padding(.top, air)
+                LadderStaff(ladder: piece.ladder(for: section), state: section.state, noteHeight: 40, top: small ? 24 : 28).frame(height: stairs).pultMargins()
+            } else {
+                tempo(piece, section, number: 112).padding(.top, small ? 14 : 31)
+                Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted).frame(height: 22, alignment: .bottom)
+                LadderStaff(ladder: piece.ladder(for: section), state: section.state, noteHeight: small ? 46 : 52, top: small ? 30 : 38)
+                    .frame(maxHeight: .infinity)
+                    .pultMargins()
+                if !hasPlayed, mine.isEmpty { intro.pultMargins().padding(.top, 12) }
+            }
+            Group {
+                if hasPlayed { verdict(piece, section) } else { ready(piece, section) }
+            }
+            .frame(height: block, alignment: .bottom)
+        }
+    }
+
+    private var intro: some View {
+        Text(T("practice.intro")).stil(.subheadline, .regular, Stil.muted)
+            .multilineTextAlignment(.center)
+            .accessibilityIdentifier("practiceLine")
+    }
+
+    /// Vor dem Spielen: aufnehmen, starten oder ohne Metronom; darunter die Werkzeuge.
+    private func ready(_ piece: Piece, _ section: PieceSection) -> some View {
+        VStack(spacing: 0) {
+            playButtons(piece, section).pultMargins()
+            Group {
+                if hasProblem {
+                    problem
+                } else {
+                    HStack(spacing: 12) {
+                        if !mine.isEmpty {
+                            PassLine(passes: mine.suffix(3).map { ($0.clean, $0.bpm) }, spacing: 12)
+                            Spacer(minLength: 0)
+                        }
+                        withoutClick
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 44)
+            .pultMargins()
+            toolBar(piece, section)
+        }
+    }
+
+    /// Nach dem Spielen: die Frage und genau zwei Antworten. Wer noch nicht antworten will, spielt weiter unten einfach weiter.
+    private func verdict(_ piece: Piece, _ section: PieceSection) -> some View {
+        VStack(spacing: 0) {
+            if hasProblem {
+                problem
+            } else {
+                QuestionLine(text: T("practice.question"), history: history(section))
+            }
+            ButtonRow() { verdictButtons(piece, section) }.padding(.top, 10)
+            HStack(spacing: 0) {
+                quietRecord(piece, section).frame(maxWidth: .infinity)
+                Button(action: play) { Text(T("metronome.start")).lineLimit(1) }
+                    .buttonStyle(.pultLink)
+                    .accessibilityIdentifier("metronome")
+                    .frame(maxWidth: .infinity)
+            }
+            .padding(.top, small ? 4 : 10)
+        }
+        .pultMargins()
+        .padding(.bottom, small ? 6 : 12)
+    }
+
+    /// Als Textknopf; läuft eine Aufnahme, steht hier ihr Knopf.
+    @ViewBuilder
+    private func quietRecord(_ piece: Piece, _ section: PieceSection) -> some View {
+        if recorder.recordingStarted != nil {
+            recordButton(piece, section)
+        } else {
+            Button { record(piece, section) } label: { Text(T("practice.record")).lineLimit(1) }
+                .buttonStyle(.pultLink)
+                .accessibilityIdentifier("record")
+        }
+    }
+
     // MARK: Hochformat, ganz durchspielen
 
-    /// Das ganze Blatt auf einen Blick, ohne Rollen: Wer spielt, hat keine Hand frei. Die fertige Treppe sagt hier nichts mehr; die
-    /// Taktlinie steht klein neben dem Tempo. Mehrere Seiten: weiter mit einem Tipp oder einem Wisch.
+    /// Vor dem Spielen das ganze Blatt auf einen Blick, ohne Rollen. Die fertige Treppe sagt hier nichts mehr; die Taktlinie steht
+    /// klein neben dem Tempo. Mehrere Seiten: weiter mit einem Tipp oder einem Wisch.
     private func wholePortrait(_ piece: Piece, _ section: PieceSection, _ size: CGSize) -> some View {
         let row: CGFloat = small ? 62 : 74
         let above: CGFloat = 44 + Stil.underHead + 34 + (small ? 8 : 12)
         let below: CGFloat = (small ? 8 : 12) + row + (small ? 8 : 14) + Stil.buttonHeight + (small ? 12 : 16) + (small ? 60 : 66)
         let dots: CGFloat = pictures.count > 1 ? 22 : 0
+        let hint: CGFloat = isSure || pictures.isEmpty ? 0 : Self.unsureHeight
         return VStack(spacing: 0) {
-            head
+            head(nil)
             titleRow(piece, section, size.width).padding(.top, Stil.underHead)
             if pictures.indices.contains(page) {
-                let picture = pictures[page]
-                notes(picture, SheetPaging.whole(picture.staves), size.width, limit: size.height - above - below - dots) {
+                notes(pictures[page], size.width, limit: size.height - above - below - dots - hint) {
                     if pictures.count > 1 { turnPage(1) } else { Drehung.turn(landscape: true) }
                 }
                 .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { if let step = $0.turn { turnPage(step) } })
@@ -191,6 +387,7 @@ struct PracticeView: View {
                 if pictures.count > 1 {
                     Text(T("sheet.page.number", page + 1, pictures.count)).stil(.subheadline, .regular, Stil.muted).frame(height: 22, alignment: .bottom)
                 }
+                if !isSure { unsure }
             }
             Spacer(minLength: 0)
             HStack(alignment: .top, spacing: 24) {
@@ -223,74 +420,71 @@ struct PracticeView: View {
 
     private func landscape(_ piece: Piece, _ section: PieceSection, _ geo: GeometryProxy) -> some View {
         let state = PracticeLandscape.Bar(
-            bpm: bpm(section), asksVerdict: hasPlayed && !metronome.isRunning && !isWhole,
+            bpm: bpm(section), isPlaying: isPlaying, isSilent: isSilent, asksVerdict: hasPlayed && !isPlaying,
             verdict: VerdictText(piece.ladder(for: section), section.state), history: history(section), message: landscapeMessage
         )
-        return PracticeLandscape(pictures: pictures, bar: state, stretch: $stretch, size: geo.size, insets: geo.safeAreaInsets,
-                                 onPlay: play, onMark: { mark(clean: $0) }, onClose: { Drehung.turn(landscape: false) })
-            .dynamicTypeSize(.large)
+        let bars = knownBars(piece, section)
+        return BarWatch { clicked in
+            PracticeLandscape(pictures: pictures, bar: state, line: position(clicked, bars).map { SheetStaves.line(ofBar: $0.bar, in: pictures.map(\.staves)) },
+                              stretch: $stretch, size: geo.size, insets: geo.safeAreaInsets,
+                              onPlay: play, onMark: { mark(clean: $0) }, onClose: { Drehung.turn(landscape: false) })
+        }
+        .dynamicTypeSize(.large)
     }
 
     private var landscapeMessage: String? {
         if metronome.hasFailed { return T("metronome.failed") }
-        return isFresh && !metronome.isRunning && !hasPlayed ? feedback : nil
+        if isPlaying || hasPlayed { return nil }
+        if isFresh, let feedback { return TextFit.oneLine(feedback, 17, width: 300) }
+        return isSure ? nil : T("sheet.unsure")
     }
 
     // MARK: Größte Schrift
 
-    /// Oben Rollendes, unten fest die Handlung. Klickt es, weichen die Werkzeuge der Taktlinie.
+    /// Oben Rollendes, unten fest die Handlung: vor dem Spielen „Start“, danach die Frage mit ihren zwei Antworten und sonst nichts.
     private func largePortrait(_ piece: Piece, _ section: PieceSection, _ size: CGSize) -> some View {
-        let runs = metronome.isRunning
-        return VStack(spacing: 0) {
-            head
-            if runs {
+        VStack(spacing: 0) {
+            head(nil)
+            ScrollView {
                 VStack(spacing: 0) {
-                    largeTop(piece, section, size, limit: max(60, size.height * 0.16))
-                    BeatLine(digits: 24, tallest: 96).frame(maxHeight: 148).pultMargins().padding(.vertical, 8)
-                }
-                .frame(maxHeight: .infinity, alignment: .top)
-            } else {
-                ScrollView {
-                    VStack(spacing: 0) {
-                        largeTop(piece, section, size, limit: isWhole ? size.height * 0.6 : 180)
-                        Group {
-                            if let line = message(section) { Text(line).stil(.subheadline).padding(.top, 8) }
-                            recordButton(piece, section).pultLargeLabel().padding(.top, 12)
-                            toolRows(piece, section).padding(.top, 8)
-                        }
-                        .pultMargins()
+                    titleRow(piece, section, size.width)
+                    if isWhole, pictures.indices.contains(page) {
+                        notes(pictures[page], size.width, limit: size.height * 0.6) { if pictures.count > 1 { turnPage(1) } else { Drehung.turn(landscape: true) } }
+                            .padding(.top, 12)
+                        if !isSure { unsure }
+                    } else if !isWhole, !pictures.isEmpty {
+                        restingNotes(size.width, limit: 230).padding(.top, 12)
                     }
-                    .padding(.bottom, 16)
+                    VStack(spacing: 0) {
+                        tempo(piece, section, number: 72)
+                        Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted)
+                    }
+                    .padding(.top, 24)
+                    if hasProblem { problem.pultMargins().padding(.top, 12) }
+                    if let feedback, !hasPlayed { Text(feedback).stil(.subheadline, .medium).multilineTextAlignment(.center).pultMargins().padding(.top, 12) }
+                    VStack(spacing: 12) {
+                        if hasPlayed { startButton }
+                        recordButton(piece, section)
+                    }
+                    .pultLargeLabel()
+                    .pultMargins()
+                    .padding(.top, 24)
+                    toolRows(piece, section).pultMargins().padding(.top, 24)
                 }
+                .padding(.bottom, 16)
             }
             largeFooter(piece, section)
         }
     }
 
-    private func largeTop(_ piece: Piece, _ section: PieceSection, _ size: CGSize, limit: CGFloat) -> some View {
-        VStack(spacing: 0) {
-            titleRow(piece, section, size.width)
-            if pictures.indices.contains(isWhole ? page : 0) {
-                let picture = pictures[isWhole ? page : 0]
-                notes(picture, SheetPaging.whole(picture.staves), size.width, limit: limit) {
-                    if isWhole, pictures.count > 1 { turnPage(1) } else { Drehung.turn(landscape: true) }
-                }
-                .padding(.top, 6)
-            }
-            tempo(piece, section, number: 72).padding(.top, 12)
-            Text(T("metronome.unit")).stil(.subheadline, .regular, Stil.muted)
-        }
-    }
-
     private func largeFooter(_ piece: Piece, _ section: PieceSection) -> some View {
         VStack(spacing: 8) {
-            startButton
-            if !isWhole {
-                if hasPlayed || metronome.isRunning {
-                    verdictButtons(piece, section)
-                } else {
-                    withoutClick
-                }
+            if hasPlayed {
+                Text(T("practice.question")).stil(.body, .medium).accessibilityIdentifier("practiceLine")
+                verdictButtons(piece, section)
+            } else {
+                startButton
+                if !isWhole { withoutClick }
             }
         }
         .pultLargeLabel()
@@ -319,12 +513,17 @@ struct PracticeView: View {
 
     // MARK: Kopf und Titel
 
-    private var head: some View {
-        HStack(spacing: 8) {
-            TimelineView(.periodic(from: .now, by: 20)) { context in
-                Text(T("practice.elapsed", clock.minutes(at: context.date))).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted).lineLimit(1)
+    /// Links die Zeit am Pult; nach dem Urteil, wie es weitergeht.
+    private func head(_ news: String?) -> some View {
+        HStack(spacing: 12) {
+            if let news {
+                Text(news).font(Stil.text(.subheadline, weight: .medium)).foregroundStyle(Stil.ink).lineLimit(2).accessibilityIdentifier("practiceLine")
+            } else {
+                TimelineView(.periodic(from: .now, by: 20)) { context in
+                    Text(T("practice.elapsed", clock.minutes(at: context.date))).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted).lineLimit(1)
+                }
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: 0)
             Button {
                 finish()
                 dismiss()
@@ -469,9 +668,8 @@ struct PracticeView: View {
 
     /// „Start“ ist blau, solange kein Urteil ansteht; dann ist „Sauber“ die Haupthandlung.
     private var startButton: some View {
-        let runs = metronome.isRunning
-        return Button(action: play) { IconText(title: T(runs ? "metronome.stop" : "metronome.start"), symbol: runs ? "stop.fill" : "play.fill") }
-            .buttonStyle(PultButtonStyle(kind: runs || hasPlayed ? .secondary : .primary))
+        Button(action: play) { IconText(title: T("metronome.start"), symbol: "play.fill") }
+            .buttonStyle(PultButtonStyle(kind: hasPlayed ? .secondary : .primary))
             .accessibilityIdentifier("metronome")
     }
 
@@ -497,76 +695,17 @@ struct PracticeView: View {
 
     private var withoutClick: some View {
         Button(T("practice.noClick")) {
+            recorder.clearProblem()
             feedback = nil
-            hadClick = false
-            hasPlayed = true
+            page = 0
+            hasPlayed = !isWhole
+            isSilent = true
         }
         .buttonStyle(.pultLink)
         .accessibilityIdentifier("noClick")
     }
 
-    // MARK: Zustände unter den Knöpfen
-
-    /// Immer gleich hoch: Nichts darunter verschiebt sich.
-    private func stateArea(_ piece: Piece, _ section: PieceSection) -> some View {
-        ZStack(alignment: .top) {
-            if hasPlayed || metronome.isRunning {
-                VStack(spacing: 8) {
-                    Spacer(minLength: 0)
-                    question(section)
-                    ButtonRow() { verdictButtons(piece, section) }
-                }
-                .padding(.bottom, small ? 8 : 12)
-                .transition(.opacity)
-            } else {
-                VStack(spacing: 0) {
-                    withoutClick.padding(.top, small ? 2 : 4)
-                    resting(section)
-                    Spacer(minLength: 0)
-                }
-                .transition(.opacity)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .pultMargins()
-        .animation(.easeInOut(duration: reduceMotion ? 0.15 : 0.2), value: hasPlayed || metronome.isRunning)
-    }
-
-    /// Vor dem ersten Durchgang, was zu tun ist; danach, wie es weitergeht, und die Durchgänge dieser Einheit.
-    @ViewBuilder
-    private func resting(_ section: PieceSection) -> some View {
-        if hasProblem {
-            problem.padding(.top, small ? 0 : 12)
-        } else if mine.isEmpty {
-            Text(T("practice.intro")).stil(.subheadline, .regular, Stil.muted)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, small ? 12 : 20)
-                .padding(.top, small ? 0 : 12)
-                .accessibilityIdentifier("practiceLine")
-        } else {
-            VStack(spacing: small ? 4 : 6) {
-                Text(shortFeedback ?? " ").stil(.body, .medium).lineLimit(1).accessibilityIdentifier("practiceLine")
-                PassLine(passes: mine.suffix(6).map { ($0.clean, $0.bpm) }, spacing: 16)
-            }
-            .padding(.top, small ? 2 : 18)
-        }
-    }
-
-    /// „War es sauber?“, vier Sekunden lang die Rückmeldung; links das Gezählte.
-    @ViewBuilder
-    private func question(_ section: PieceSection) -> some View {
-        if hasProblem {
-            problem
-        } else {
-            QuestionLine(text: shortFeedback ?? T("practice.question"), history: history(section))
-        }
-    }
-
-    /// Hier ist nur eine Zeile Platz; VoiceOver sagt immer den ganzen Text.
-    private var shortFeedback: String? {
-        let bounds = UIScreen.main.bounds
-        return feedback.map { TextFit.oneLine($0, 17, width: min(bounds.width, bounds.height) - 2 * Stil.margin) }
-    }
+    // MARK: Hinweise und Urteil
 
     private var hasProblem: Bool { metronome.hasFailed || recorder.status == .denied || recorder.status == .failed }
 
@@ -577,12 +716,6 @@ struct PracticeView: View {
         } else if recorder.status == .denied || recorder.status == .failed {
             MicrophoneHint(status: recorder.status)
         }
-    }
-
-    private func message(_ section: PieceSection) -> String? {
-        if metronome.hasFailed { return T("metronome.failed") }
-        if recorder.status == .denied || recorder.status == .failed { return T(recorder.status == .denied ? "takes.denied" : "takes.failed") }
-        return feedback ?? (hasPlayed ? T("practice.question") : nil)
     }
 
     /// Die letzten zwei Durchgänge. Zählt noch ein „Nochmal“ von einem früheren Tag, steht es von Anfang an da: So gibt es nie
@@ -704,7 +837,7 @@ struct PracticeView: View {
         feedback = nil
         page = 0
         stretch = 0
-        hasPlayed = metronome.isRunning && !isWhole
+        hasPlayed = false
     }
 
     private func loadPictures() {
@@ -742,21 +875,22 @@ struct PracticeView: View {
     }
 
     private func play() {
-        if metronome.isRunning {
+        if isPlaying {
+            // Noch im ersten Takt gestoppt: Da gibt es nichts zu beurteilen.
+            if !isSilent, (metronome.moment?.bar ?? 0) == 0 { hasPlayed = false }
             metronome.stop()
+            isSilent = false
+            page = 0
             return
         }
         recorder.clearProblem()
         feedback = nil
         metronome.start()
         guard metronome.isRunning else { return }
-        hadClick = true
         hasPlayed = !isWhole
-        // Am Ende des Stücks angekommen: Der nächste Durchgang beginnt vorn.
-        if isWhole, stretch > 0 || page > 0 {
-            stretch = 0
-            page = 0
-        }
+        // Der nächste Durchgang beginnt vorn.
+        stretch = 0
+        page = 0
     }
 
     private func record(_ piece: Piece, _ section: PieceSection) {
@@ -767,7 +901,7 @@ struct PracticeView: View {
     private func mark(clean: Bool) {
         guard let piece, let section else { return }
         let before = section.state
-        guard let after = withAnimation(reduceMotion || isStill ? nil : .easeInOut(duration: 0.35), {
+        guard let after = withAnimation(reduceMotion || isStill ? nil : .easeInOut(duration: LadderStaff.hop), {
             store.record(clean: clean, pieceID: piece.id, sectionID: section.id)
         }) else { return }
         recorder.clearProblem()
@@ -786,18 +920,17 @@ struct PracticeView: View {
         }
         isFresh = true
         feedbackNumber += 1
-        // Im Stehen und mit Klick gespielt: Der nächste Durchgang beginnt mit „Start“. Ohne Metronom bleibt das Urteil stehen.
-        if !metronome.isRunning, hadClick { hasPlayed = false }
+        // Eine Stufe höher klingt ein Ton höher; nicht in eine laufende Aufnahme hinein.
+        if after.currentBpm > before.currentBpm, recorder.status != .recording, !isStill { AscentTone.play(step: piece.ladder(for: section).stepIndex(after.currentBpm)) }
+        hasPlayed = false
         UIAccessibility.post(notification: .announcement, argument: feedback)
     }
 
-    /// Steht das Urteil weiter da, weicht die Rückmeldung nach vier Sekunden wieder der Frage.
+    /// Im Querformat weicht die Rückmeldung nach vier Sekunden wieder der Taktlinie.
     private func fade() async {
         guard feedback != nil, UserDefaults.standard.object(forKey: "shotStage") == nil else { return }
         try? await Task.sleep(nanoseconds: 4_000_000_000)
-        guard !Task.isCancelled else { return }
-        isFresh = false
-        if hasPlayed || metronome.isRunning { feedback = nil }
+        if !Task.isCancelled { isFresh = false }
     }
 
     /// Einziger Ausgang ist „Fertig“ (ein Vollbild lässt sich nicht wegwischen).
@@ -822,35 +955,34 @@ struct PracticeView: View {
         clock = PracticeClock(start: Date().addingTimeInterval(-12 * 60))
         func done(_ clean: Bool) {
             hasPlayed = true
-            hadClick = true
             mark(clean: clean)
         }
-        func click(_ beat: Int) {
-            metronome.freeze(onBeat: beat)
+        /// `bar`: Takt der gezeigten Noten, 0 = der Takt vorweg.
+        func click(_ beat: Int, bar: Int = 3) {
+            metronome.freeze(onBeat: beat, bar: bar)
             hasPlayed = !isWhole
         }
         isStill = true
         switch values.string(forKey: "shotPractice") ?? "" {
-        case "click1": click(1)
+        case "click1": click(1, bar: 0)
         case "click2": click(2)
         case "click3": click(3)
+        case "clickLast": click(4, bar: 8)
+        // Erst wenn die Seite steht: Auch dann muss die Note auf dem richtigen Schlag stehen.
+        case "clickLater": DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { click(3) }
+        case "silent": isSilent = true
         case "stopped": hasPlayed = true
         case "again": done(false)
         case "againStopped":
             done(false)
-            feedback = nil
             hasPlayed = true
         case "againClick":
             done(false)
-            feedback = nil
-            click(2)
+            click(2, bar: 5)
         case "again2":
             done(false)
             done(false)
         case "clean": done(true)
-        case "cleanClick":
-            click(2)
-            mark(clean: true)
         case "target":
             store.setCurrent(piece.targetBpm, pieceID: piece.id, sectionID: section.id)
             syncMetronome()
@@ -858,9 +990,7 @@ struct PracticeView: View {
         case "record":
             click(4)
             recorder.pretend(seconds: 14)
-        case "wholeLater":
-            click(3)
-            stretch = 2
+        case "wholeLater": click(3, bar: 19)
         default: break
         }
         if values.bool(forKey: "shotNote") { note = T("demo.note1") }

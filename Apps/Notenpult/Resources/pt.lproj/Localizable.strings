@@ -236,7 +236,7 @@
 "add.manual" = "Adicionar sem foto";
 "add.manual.sub" = "Introduza compassos e andamento, mesmo sem internet";
 "add.manual.title" = "Nova peça";
-"counts.clean" = "%1$d de %2$d secções limpas";
+"counts.clean" = "Secções limpas: %1$d de %2$d";
 "damaged.title" = "Não foi possível ler as suas peças";
 "damaged.text" = "O ficheiro está danificado. O NotaVolta guardou-o à parte sem o substituir e começa agora vazio.";
 "days.today" = "hoje";
@@ -361,7 +361,6 @@
 "plan.until" = "até %@";
 "pult.done.title" = "Todas as secções limpas";
 "pult.done.line" = "Hoje toque tudo uma vez.";
-"pieces.noSheet" = "ainda sem partitura";
 "setup.minutes" = "minutos";
 "tuner.cents" = "%@ cents · %@ Hz";
 "unit.tooFast" = "Seria %1$d, o máximo é %2$d";
@@ -372,3 +371,5 @@
 "quer.lines" = "Linhas %1$d–%2$d de %3$d";
 "quer.line" = "Linha %1$d de %2$d";
 "a11y.nextLines" = "Toque nas notas para continuar";
+"sheet.unsure" = "Não foi possível reconhecer bem as pautas. Aqui está a folha inteira.";
+"practice.countIn" = "Um compasso de avanço";

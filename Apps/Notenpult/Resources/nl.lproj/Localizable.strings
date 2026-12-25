@@ -361,7 +361,6 @@
 "plan.until" = "t/m %@";
 "pult.done.title" = "Alle delen zuiver";
 "pult.done.line" = "Speel het vandaag helemaal door.";
-"pieces.noSheet" = "nog zonder bladmuziek";
 "setup.minutes" = "minuten";
 "tuner.cents" = "%@ cent · %@ Hz";
 "unit.tooFast" = "Zou %1$d zijn, maximum is %2$d";
@@ -372,3 +371,5 @@
 "quer.lines" = "Regel %1$d–%2$d van %3$d";
 "quer.line" = "Regel %1$d van %2$d";
 "a11y.nextLines" = "Tik op de noten om verder te gaan";
+"sheet.unsure" = "De notenbalken zijn niet zeker herkend. Hier is het hele blad.";
+"practice.countIn" = "Eén maat vooraf";

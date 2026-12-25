@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Die Tempotreppe, das Zeichen von NotaVolta: jede Stufe eine Notenlinie. Geschafft dunkel, heute blau, offen hell. Auf der heutigen
-/// Stufe steht die Note; nach „Sauber“ springt sie eine Stufe höher.
+/// Stufe steht die Note; nach „Sauber“ hüpft sie im Bogen eine Stufe höher.
 struct LadderStaff: View {
     let ladder: TempoLadder
     let state: SectionState
@@ -12,20 +12,46 @@ struct LadderStaff: View {
     var showsLabels = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// So lange dauert ein Hüpfer.
+    static let hop = 0.45
+
+    /// Nur für Bildschirmfotos (`-shotHop 3.5`): die Note in der Luft.
+    private static var still: CGFloat? {
+        #if DEBUG
+        let place = UserDefaults.standard.double(forKey: "shotHop")
+        return place > 0 ? CGFloat(place) : nil
+        #else
+        return nil
+        #endif
+    }
+
     var body: some View {
         GeometryReader { geo in
             let g = LadderGeometry(count: ladder.steps.count, size: geo.size, noteHeight: noteHeight, top: top, thickness: thickness, hasLabels: showsLabels)
             let step = ladder.stepIndex(state.currentBpm)
             ZStack(alignment: .topLeading) {
                 LadderSteps(ladder: ladder, state: state, g: g)
-                NoteHead(height: noteHeight)
-                    .position(NoteHead.center(foot: g.foot(step), height: noteHeight))
-                    .animation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.3), value: step)
+                HoppingNote(place: Self.still ?? CGFloat(step), g: g, height: noteHeight)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: Self.hop), value: step)
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("a11y.ladder", state.currentBpm, ladder.startBpm, ladder.targetBpm))
     }
+}
+
+/// Die Note auf der Treppe. `place` läuft von Stufe zu Stufe; dazwischen ist sie in der Luft.
+private struct HoppingNote: View, Animatable {
+    var place: CGFloat
+    let g: LadderGeometry
+    let height: CGFloat
+
+    var animatableData: CGFloat {
+        get { place }
+        set { place = newValue }
+    }
+
+    var body: some View { NoteHead(height: height).position(NoteHead.center(foot: g.foot(at: place), height: height)) }
 }
 
 /// Die Stufen und darunter „Start 64“ und „Ziel 120“ auf einer Zeile, damit nie etwas an die Note stößt.
@@ -86,6 +112,14 @@ struct LadderGeometry {
 
     /// Fuß der Note, 1 über dem Strich.
     func foot(_ index: Int) -> CGPoint { CGPoint(x: center(index).x, y: center(index).y - thickness / 2 - 1) }
+
+    /// Zwischen zwei Stufen: ein Bogen, dessen Scheitel gut eine halbe Notenlänge über der Geraden liegt.
+    func foot(at place: CGFloat) -> CGPoint {
+        let from = Int(place.rounded(.down)), share = place - place.rounded(.down)
+        let a = foot(from), b = foot(from + 1)
+        let arc = share > 0 ? noteHeight * 0.55 * 4 * share * (1 - share) : 0
+        return CGPoint(x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share - arc)
+    }
 }
 
 /// Viertelnote: schräger Kopf mit Hals. `height` vom Fuß bis zur Spitze des Halses.
@@ -128,7 +162,7 @@ struct LadderSketch: View {
                     return
                 }
                 for next in stride(from: 64, through: 80, by: 4) {
-                    try? await Task.sleep(nanoseconds: 420_000_000)
+                    try? await Task.sleep(nanoseconds: 520_000_000)
                     guard !Task.isCancelled else { return }
                     bpm = next
                 }
@@ -142,6 +176,7 @@ struct SectionBand: View {
     let piece: Piece
     var selected: UUID?
     var showsBars = true
+    var thickness: CGFloat = 10
     var onSelect: ((PieceSection) -> Void)?
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Taktzahl 13, bei sehr großer Schrift 20.
@@ -158,7 +193,7 @@ struct SectionBand: View {
                 }
             }
         }
-        .frame(height: showsBars ? digits + 20 : 10)
+        .frame(height: showsBars ? digits + thickness + 10 : thickness)
     }
 
     /// Breiten nach Taktzahl; kein Abschnitt unter 10 Punkten, und zusammen nie breiter als das Band.
@@ -180,7 +215,7 @@ struct SectionBand: View {
                 Capsule().fill(on ? Stil.accent : Stil.ink)
                     .frame(width: fill(section, width))
             }
-            .frame(width: width, height: 10)
+            .frame(width: width, height: thickness)
             if showsBars {
                 Text(verbatim: width > 24 ? "\(section.fromBar)" : "")
                     .font(.custom(NotenpultStyle.face(on ? .medium : .regular), fixedSize: digits))
@@ -189,7 +224,7 @@ struct SectionBand: View {
             }
         }
         .frame(width: width, alignment: .leading)
-        .contentShape(Rectangle().inset(by: -8))
+        .contentShape(Rectangle().inset(by: showsBars ? -8 : (thickness - 44) / 2))
         if let onSelect {
             Button { onSelect(section) } label: { content }
                 .buttonStyle(.plain)

@@ -129,10 +129,13 @@ struct BeatMoment: Equatable {
     let beat: Int
     /// Anteil bis zum nächsten Klick (0…1).
     let share: Double
+    /// Volle Takte seit „Start“.
+    let bar: Int
 
-    init(beat: Int, share: Double) {
+    init(beat: Int, share: Double, bar: Int = 0) {
         self.beat = beat
         self.share = share
+        self.bar = bar
     }
 
     /// `heard`: gehörte Sekunden. Gerechnet wird mit der Länge eines Schlags in der Schleife, nicht mit dem gerundeten Tempo.
@@ -141,6 +144,7 @@ struct BeatMoment: Equatable {
         // Vor dem ersten hörbaren Klick wartet die Note auf Schlag 1.
         let position = max(0, heard) / seconds
         beat = Int(position.rounded(.down)) % max(1, beats)
+        bar = Int(position.rounded(.down)) / max(1, beats)
         share = position - position.rounded(.down)
     }
 }
@@ -181,8 +185,8 @@ final class Metronome {
 
     #if DEBUG
     /// Bildschirmfoto „läuft gerade, Schlag 3“ ohne Ton (`-shotBeat 3`).
-    func freeze(onBeat number: Int) {
-        still = BeatMoment(beat: number - 1, share: 0)
+    func freeze(onBeat number: Int, bar: Int = 0) {
+        still = BeatMoment(beat: number - 1, share: 0, bar: bar)
         isRunning = true
     }
     #endif

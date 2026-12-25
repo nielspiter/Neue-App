@@ -52,7 +52,7 @@ struct BeatLineGeometry {
     static func leap(bpm: Int) -> Double { min(0.5, 0.2 * Double(bpm) / 60) }
 }
 
-/// Die Striche mit ihren Zählzahlen: jetzt blau, Schlag 1 sonst dunkel, die übrigen hell.
+/// Die Striche mit ihren Zählzahlen: Farbe hat nur der Schlag, der gerade klingt; Schlag 1 ist an seinem kräftigeren Strich zu erkennen.
 private struct BeatMarks: View {
     let g: BeatLineGeometry
     let now: Int
@@ -60,8 +60,8 @@ private struct BeatMarks: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             ForEach(0..<g.count, id: \.self) { index in
-                Capsule().fill(index == now ? Stil.accent : index == 0 ? Stil.ink : Stil.staff)
-                    .frame(width: g.lineWidth, height: g.thickness)
+                Capsule().fill(index == now ? Stil.accent : Stil.staff)
+                    .frame(width: g.lineWidth, height: index == 0 ? g.thickness * 1.5 : g.thickness)
                     .position(g.line(index))
                 if g.showsDigit(index) {
                     Text(verbatim: "\(index + 1)")
@@ -91,71 +91,21 @@ struct BeatLine: View {
         let leap = reduceMotion ? 0 : BeatLineGeometry.leap(bpm: metronome.bpm)
         GeometryReader { geo in
             let g = BeatLineGeometry(count: count, size: geo.size, thickness: thickness, digits: digits, tallest: tallest, air: air)
-            TimelineView(.animation(paused: !runs)) { _ in
-                let moment = runs ? metronome.moment : nil
-                ZStack(alignment: .topLeading) {
-                    BeatMarks(g: g, now: moment?.beat ?? 0)
-                    NoteHead(height: g.noteHeight).position(NoteHead.center(foot: g.foot(moment, leap: leap), height: g.noteHeight))
-                }
+            // Zwei getrennte Bilder statt einer angehaltenen Uhr: So steht die Note schon im ersten Augenblick auf dem richtigen Schlag,
+            // auch wenn die Uhr noch nicht läuft.
+            if runs {
+                TimelineView(.animation) { _ in beat(g, metronome.moment, leap: leap) }
+            } else {
+                beat(g, nil, leap: leap)
             }
         }
         .accessibilityHidden(true)
     }
-}
 
-/// Der eine Bildplatz beim Üben im Hochformat. Klickt es, steht dort die Taktlinie, sonst die Tempotreppe; die Note gleitet dazwischen.
-struct PracticeFigure: View {
-    @Environment(Metronome.self) private var metronome
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let ladder: TempoLadder
-    let state: SectionState
-
-    var body: some View {
-        let runs = metronome.isRunning
-        let leap = reduceMotion ? 0 : BeatLineGeometry.leap(bpm: metronome.bpm)
-        GeometryReader { geo in
-            let beats = BeatLineGeometry(count: metronome.beatsPerBar, size: geo.size)
-            let stairs = LadderGeometry(count: ladder.steps.count, size: geo.size, noteHeight: Stil.isSmall ? 46 : 52, top: Stil.isSmall ? 30 : 38)
-            let step = ladder.stepIndex(state.currentBpm)
-            ZStack(alignment: .topLeading) {
-                LadderSteps(ladder: ladder, state: state, g: stairs).opacity(runs ? 0 : 1)
-                TimelineView(.animation(paused: !runs)) { _ in
-                    let moment = metronome.moment
-                    ZStack(alignment: .topLeading) {
-                        BeatMarks(g: beats, now: moment?.beat ?? 0).opacity(runs ? 1 : 0)
-                        GlidingNote(share: runs ? 1 : 0, stair: stairs.foot(step), beat: beats.foot(moment, leap: leap),
-                                    small: stairs.noteHeight, tall: beats.noteHeight)
-                    }
-                }
-                .animation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.3), value: step)
-            }
-            .animation(.easeInOut(duration: reduceMotion ? 0.15 : 0.2), value: runs)
+    private func beat(_ g: BeatLineGeometry, _ moment: BeatMoment?, leap: Double) -> some View {
+        ZStack(alignment: .topLeading) {
+            BeatMarks(g: g, now: moment?.beat ?? 0)
+            NoteHead(height: g.noteHeight).position(NoteHead.center(foot: g.foot(moment, leap: leap), height: g.noteHeight))
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("a11y.ladder", state.currentBpm, ladder.startBpm, ladder.targetBpm))
-        .accessibilityHidden(runs)
-    }
-}
-
-/// Dieselbe Note, einmal auf der Treppe, einmal auf der Taktlinie. `share` läuft beim Start von 0 nach 1.
-private struct GlidingNote: View, Animatable {
-    var share: CGFloat
-    var stair: CGPoint
-    let beat: CGPoint
-    let small: CGFloat
-    let tall: CGFloat
-
-    var animatableData: AnimatablePair<CGFloat, AnimatablePair<CGFloat, CGFloat>> {
-        get { AnimatablePair(share, AnimatablePair(stair.x, stair.y)) }
-        set {
-            share = newValue.first
-            stair = CGPoint(x: newValue.second.first, y: newValue.second.second)
-        }
-    }
-
-    var body: some View {
-        let height = small + (tall - small) * share
-        let foot = CGPoint(x: stair.x + (beat.x - stair.x) * share, y: stair.y + (beat.y - stair.y) * share)
-        NoteHead(height: height).position(NoteHead.center(foot: foot, height: height))
     }
 }

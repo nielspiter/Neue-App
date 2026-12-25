@@ -157,7 +157,7 @@ struct SheetPicture {
     init(_ photo: UIImage) {
         self.photo = photo
         page = SheetPaper.page(photo)
-        staves = photo.cgImage.flatMap { GrayMap($0, width: 900) }.map { SheetStaves($0) } ?? SheetStaves(systems: [0...1], left: 0, right: 1)
+        staves = photo.cgImage.flatMap { GrayMap($0, width: 1200) }.map { SheetStaves($0) } ?? SheetStaves(systems: [0...1], left: 0, right: 1)
     }
 
     var size: CGSize { photo.size }

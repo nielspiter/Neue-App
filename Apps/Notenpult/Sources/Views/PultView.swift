@@ -9,7 +9,23 @@ struct PracticeTarget: Identifiable, Equatable {
     var isWhole = false
 }
 
-/// Start: das heutige Stück auf dem Pult. Titel, was drankommt, das Tempo groß, Band, Tempotreppe, ein Knopf. Alles ohne Rollen.
+/// Stand des selbst gewählten Abschnitts. Ohne Ansicht, damit es prüfbar ist.
+struct PultFocus: Equatable {
+    let id: UUID?
+    let status: SectionStatus?
+    let passes: Int
+
+    init(_ section: PieceSection?) {
+        id = section?.id
+        status = section?.state.status
+        passes = section?.state.cleanPasses ?? 0
+    }
+
+    /// Eben im Zieltempo sauber gespielt; einen schon sauberen Abschnitt nur zu wählen zählt nicht.
+    func isDone(since old: PultFocus) -> Bool { id != nil && id == old.id && status == .clean && passes > old.passes }
+}
+
+/// Start: das heutige Stück auf dem Pult. Titel mit dem Stand des ganzen Stücks, was drankommt, das Tempo groß, Tempotreppe, ein Knopf. Alles ohne Rollen.
 struct PultView: View {
     @Environment(PieceStore.self) private var store
     @Environment(\.nav) private var nav
@@ -44,6 +60,10 @@ struct PultView: View {
         .sheet(isPresented: $showDate) {
             if let piece = store.todayPiece { PerformanceDateSheet(pieceID: piece.id) }
         }
+        // Der selbst gewählte Abschnitt sitzt: Jetzt schlägt das Pult wieder selbst vor, was drankommt.
+        .onChange(of: PultFocus(store.todayPiece?.section(focusID))) { old, new in
+            if new.isDone(since: old) { focusID = nil }
+        }
     }
 
     private func focus(_ piece: Piece) -> PieceSection? {
@@ -71,15 +91,20 @@ struct PultView: View {
     @ViewBuilder
     private func content(_ piece: Piece, width: CGFloat) -> some View {
         header(piece, width: width)
+        if !piece.sections.isEmpty {
+            // Oben das ganze Stück, darunter nur, was heute drankommt.
+            SectionBand(piece: piece, selected: playsAll(piece) ? nil : focus(piece)?.id, showsBars: false, thickness: 6) { focusID = $0.id }.padding(.top, 10)
+        }
+        let sub = line(piece)
+        if !sub.isEmpty { Text(sub).stil(.subheadline, .regular, Stil.muted).lineLimit(large ? 2 : 1).padding(.top, piece.sections.isEmpty ? 0 : 8) }
         if let section = focus(piece) {
             let all = playsAll(piece)
             if all {
                 TitleBlock(title: T("pult.done.title"), sub: T("pult.done.line"), style: .title2, subStyle: .body).padding(.top, 28)
             } else {
-                sectionMenu(piece, section).padding(.top, 20)
+                sectionMenu(piece, section).padding(.top, large ? 24 : Stil.isSmall ? 18 : 28)
                 number(piece, section).padding(.top, 4)
             }
-            SectionBand(piece: piece, selected: all ? nil : section.id) { focusID = $0.id }.padding(.top, 11)
             if !large {
                 LadderStaff(ladder: piece.ladder(for: section), state: section.state, noteHeight: Stil.isSmall ? 46 : 58)
                     .frame(minHeight: 100, maxHeight: .infinity)
@@ -149,32 +174,32 @@ struct PultView: View {
     /// steht dann fest daneben.
     private func header(_ piece: Piece, width: CGFloat) -> some View {
         let isLong = !large && TextFit.lines(piece.headline, 28, width: width - 48 - 36 - (store.pieces.count > 1 ? 24 : 0)) > 2
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 6) {
-                if store.pieces.count > 1 {
-                    Menu {
-                        ForEach(store.pieces) { other in
-                            Button {
-                                store.select(other.id)
-                                focusID = nil
-                            } label: {
-                                if other.id == piece.id { Label(other.displayTitle, systemImage: "checkmark") } else { Text(other.displayTitle) }
-                            }
+        return HStack(alignment: .top, spacing: 6) {
+            if store.pieces.count > 1 {
+                Menu {
+                    ForEach(store.pieces) { other in
+                        Button {
+                            store.select(other.id)
+                            focusID = nil
+                        } label: {
+                            if other.id == piece.id { Label(other.displayTitle, systemImage: "checkmark") } else { Text(other.displayTitle) }
                         }
-                    } label: { title(piece, isLong: isLong, hasMenu: true) }
-                        .accessibilityHint(T("pult.switch"))
-                } else {
-                    Button { nav.open(piece) } label: { title(piece, isLong: isLong, hasMenu: false) }.buttonStyle(.plain)
-                }
-                Spacer(minLength: 0)
-                profileButton
+                    }
+                } label: { title(piece, isLong: isLong, hasMenu: true) }
+                    .accessibilityHint(T("pult.switch"))
+            } else {
+                Button { nav.open(piece) } label: { title(piece, isLong: isLong, hasMenu: false) }.buttonStyle(.plain)
             }
-            .frame(minHeight: 44, alignment: .top)
-            // Bei größter Schrift zählt der Platz; „Stücke“ nennt es weiter.
-            if !large, piece.isExample || !piece.composer.isEmpty {
-                Text(piece.isExample ? T("pult.example") : piece.composer).stil(.subheadline, .regular, Stil.muted).lineLimit(1)
-            }
+            Spacer(minLength: 0)
+            profileButton
         }
+        .frame(minHeight: 44, alignment: .top)
+    }
+
+    /// „1 von 4 Abschnitten sauber · Beispiel“. Bei größter Schrift zählt der Platz; den Komponisten nennt „Stücke“ weiter.
+    private func line(_ piece: Piece) -> String {
+        let count = piece.sections.isEmpty ? "" : T("counts.clean", piece.count(.clean), piece.sections.count)
+        return [count, large ? "" : piece.isExample ? T("pult.example") : piece.composer].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private func title(_ piece: Piece, isLong: Bool, hasMenu: Bool) -> some View {

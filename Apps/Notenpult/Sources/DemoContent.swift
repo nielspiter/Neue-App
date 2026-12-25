@@ -12,9 +12,36 @@ enum DemoContent {
         Bundle.main.url(forResource: AppSprache.code == "de" ? "demo-scan-de" : "demo-scan", withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) }
     }
 
+    #if DEBUG
+    /// Nur für Bildschirmfotos und Tests: dasselbe Blatt mit dem Schatten einer Hand (`shadow`) oder so verwackelt, dass die Notenzeilen
+    /// nicht mehr zu erkennen sind (`blurred`).
+    static func hardPhoto(_ kind: String) -> UIImage? {
+        guard let photo else { return nil }
+        let size = photo.size, format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        if kind == "blurred" {
+            let small = UIGraphicsImageRenderer(size: CGSize(width: size.width / 16, height: size.height / 16), format: format).image { _ in
+                photo.draw(in: CGRect(x: 0, y: 0, width: size.width / 16, height: size.height / 16))
+            }
+            return UIGraphicsImageRenderer(size: size, format: format).image { _ in small.draw(in: CGRect(origin: .zero, size: size)) }
+        }
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            photo.draw(in: CGRect(origin: .zero, size: size))
+            let cg = context.cgContext
+            cg.setFillColor(UIColor(white: 0, alpha: 0.38).cgColor)
+            cg.move(to: CGPoint(x: size.width * 0.75, y: 0))
+            cg.addLine(to: CGPoint(x: size.width, y: 0))
+            cg.addLine(to: CGPoint(x: size.width, y: size.height))
+            cg.addLine(to: CGPoint(x: size.width * 0.4, y: size.height))
+            cg.closePath()
+            cg.fillPath()
+        }
+    }
+    #endif
+
     /// Wo die vier Abschnitte auf dem Foto stehen.
-    private static let areas = [PhotoArea(pageIndex: 0, top: 0.105, bottom: 0.290), PhotoArea(pageIndex: 0, top: 0.308, bottom: 0.500),
-                                PhotoArea(pageIndex: 0, top: 0.506, bottom: 0.695), PhotoArea(pageIndex: 0, top: 0.703, bottom: 0.885)]
+    private static let areas = [PhotoArea(pageIndex: 0, top: 0.105, bottom: 0.305), PhotoArea(pageIndex: 0, top: 0.320, bottom: 0.505),
+                                PhotoArea(pageIndex: 0, top: 0.520, bottom: 0.705), PhotoArea(pageIndex: 0, top: 0.719, bottom: 0.905)]
 
     private struct Part {
         let from: Int, to: Int, label: String, difficulty: Int, start: Int, tip: String
@@ -137,21 +164,27 @@ enum DemoContent {
     }
 }
 
-/// Kurzer Klang als WAV-Datei (8 kHz, 16 Bit, ein Kanal), Ton für Ton im Takt.
+/// Klänge als WAV-Datei: für das Beispiel Ton für Ton im Takt (8 kHz).
 enum DemoSound {
     static func wav(seconds: Double, bpm: Int, rate: Int = 8000) -> Data {
         let frames = Int(seconds * Double(rate))
         let beat = 60.0 / Double(max(bpm, 1))
         let scale = [261.6, 293.7, 329.6, 349.2, 392.0, 440.0, 493.9, 523.3]
-        var pcm = Data(capacity: frames * 2)
-        for frame in 0..<frames {
+        let samples = (0..<frames).map { frame -> Int16 in
             let time = Double(frame) / Double(rate)
             let step = Int(time / beat)
             let within = time - Double(step) * beat
             let loud = 0.35 + 0.5 * Double((step * 5) % 7) / 7
             let value = sin(2 * Double.pi * scale[step % scale.count] * time) * exp(-within * 3) * loud
-            append(Int16(value * 30_000), to: &pcm)
+            return Int16(value * 30_000)
         }
+        return file(samples, rate: rate)
+    }
+
+    /// WAV-Datei aus Abtastwerten (16 Bit, ein Kanal).
+    static func file(_ samples: [Int16], rate: Int) -> Data {
+        var pcm = Data(capacity: samples.count * 2)
+        for sample in samples { append(sample, to: &pcm) }
         var out = Data("RIFF".utf8)
         append(UInt32(36 + pcm.count), to: &out)
         out.append(Data("WAVEfmt ".utf8))

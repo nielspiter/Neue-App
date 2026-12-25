@@ -236,7 +236,7 @@
 "add.manual" = "Ajouter sans photo";
 "add.manual.sub" = "Saisissez mesures et tempo, même hors ligne";
 "add.manual.title" = "Nouveau morceau";
-"counts.clean" = "%1$d sections propres sur %2$d";
+"counts.clean" = "Sections propres : %1$d sur %2$d";
 "damaged.title" = "Vos morceaux n’ont pas pu être lus";
 "damaged.text" = "Le fichier est endommagé. NotaVolta l’a conservé à côté au lieu de l’écraser et repart à vide.";
 "days.today" = "aujourd’hui";
@@ -361,7 +361,6 @@
 "plan.until" = "au %@";
 "pult.done.title" = "Toutes les sections propres";
 "pult.done.line" = "Jouez tout d’un trait aujourd’hui.";
-"pieces.noSheet" = "sans partition";
 "setup.minutes" = "minutes";
 "tuner.cents" = "%@ cents · %@ Hz";
 "unit.tooFast" = "Ce serait %1$d, maximum %2$d";
@@ -372,3 +371,5 @@
 "quer.lines" = "Lignes %1$d–%2$d sur %3$d";
 "quer.line" = "Ligne %1$d sur %2$d";
 "a11y.nextLines" = "Touchez les notes pour continuer";
+"sheet.unsure" = "Les portées n’ont pas été reconnues avec certitude. Voici la feuille entière.";
+"practice.countIn" = "Une mesure à vide";
