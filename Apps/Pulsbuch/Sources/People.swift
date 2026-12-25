@@ -7,10 +7,22 @@ struct Person: Codable, Equatable, Identifiable, Sendable {
     var name: String
     /// Das Ziel gilt je Person: Was für die Mutter vereinbart ist, gilt nicht für die Tochter.
     var target: TargetRange?
+    /// Geburtsdatum für den Bericht („1958-03-04“), nur wenn der Nutzer es selbst einträgt. Ein Tag, keine Uhrzeit: Er bleibt auf Reisen gleich.
+    var born: String?
 
     static let mainID = ""
     var isMain: Bool { id == Self.mainID }
     var title: String { name.isEmpty ? T("people.me") : name }
+
+    var birthDate: Date? { born.flatMap { AppClock.parse($0 + "T12:00:00") } }
+
+    static func born(_ date: Date) -> String {
+        let format = DateFormatter()
+        format.calendar = Calendar(identifier: .gregorian)
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.dateFormat = "yyyy-MM-dd"
+        return format.string(from: date)
+    }
 }
 
 /// Alle Personen und wer gerade angezeigt wird. Nur auf dem iPhone gespeichert.
@@ -62,6 +74,13 @@ final class People {
     func rename(_ id: String, to name: String) {
         guard let index = list.firstIndex(where: { $0.id == id }) else { return }
         list[index].name = name
+        save()
+    }
+
+    /// Geburtsdatum für den Bericht; `nil` = keines, dann steht dort eine Schreiblinie.
+    func setBorn(_ date: Date?, for id: String) {
+        guard let index = list.firstIndex(where: { $0.id == id }) else { return }
+        list[index].born = date.map(Person.born)
         save()
     }
 

@@ -13,14 +13,20 @@ enum Praxis {
     static let onAction = dyn(0xFFFFFF, 0xFFFFFF)
     static let accent = dyn(0x4A2FD0, 0xB1A6FF)       // Eingabemarke, aktiver Feldname
     static let onAccent = dyn(0xFFFFFF, 0x0B1420)     // Schrift auf `accent` (Kern-Seiten)
-    static let over = dyn(0xC2255C, 0xF0668F)         // Zahl und Pfeil: „nicht im Ziel“
+    static let over = dyn(0xC2255C, 0xFF7FA5)         // Zahl und Strichende: „nicht im Ziel“
     static let goal = dyn(0x7E8898, 0x8A93A3)         // gepunktete Ziel-Linie
-    static let tick = dyn(0xC3CAD5, 0x4A505E)         // Teilstriche der Skala
     static let data = dyn(0x374151, 0xD5D9E0)         // morgens
     static let dusk = dyn(0x7489A8, 0x6F8098)         // abends
     static let faint = dyn(0xC3CAD5, 0x565D6B)        // andere Zeiten, nicht gewählt, Pfeile rechts
     static let rest = dyn(0xAEB7C5, 0x5A6170)         // Hilfslinien der Begrüßung
-    static let screen = dyn(0xE6EAF0, 0x24262D)       // Anzeige des gezeichneten Messgeräts
+    // Das gezeichnete Messgerät der Begrüßung, je oben und unten
+    static let shellTop = dyn(0xFFFFFF, 0x30333B)
+    static let shellBottom = dyn(0xEBEEF3, 0x1E2026)
+    static let shellEdge = dyn(0xD5DBE4, 0x3B3F49)
+    static let screenTop = dyn(0xD3DAE3, 0x14161B)
+    static let screenBottom = dyn(0xE7ECF2, 0x1B1E24)
+    static let keyTop = dyn(0x4A5568, 0xD5D9E0)
+    static let keyBottom = dyn(0x2F3947, 0xA6ADB9)
     static let line = dyn(0xE3E6EB, 0x282A31)         // feine Linien
     static let soft = dyn(0xE9ECF1, 0x24262D)         // gesperrter Knopf, Auswahlreihe
     static let paper = dyn(0xF6F7F9, 0x0B0B0F)        // Grund

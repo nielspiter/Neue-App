@@ -1,33 +1,33 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26.
-# 01 bis 08 heißen wie die Bilder des Meisterentwurfs.
+# 01 bis 11 heißen wie die Bilder des Entwurfs; z = Zustände, g = größte Schrift, d = dunkel.
 # -shotNow hält die Zeit der App fest (nur Testbau), -seedDemo und -shotEmpty ersetzen vorhandene Werte.
 light
-14-frage-ziel -shotStage 1
-11-heute-leer -shotStage 2 -shotEmpty YES -shotNow 2026-12-10T09:41:00
+z0-heute-leer -shotStage 2 -shotEmpty YES -shotNow 2026-12-10T09:41:00
+z0-frage-ziel -shotStage 1
 01-einstieg -shotStage 0
 02-heute -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00
-02n-heute-nicht-im-ziel -shotStage 2 -seedDemo YES -shotNow 2026-12-09T07:45:00
 03-eintragen -shotStage 2 -seedDemo YES -shotNow 2026-12-10T19:30:30 -shotOpen entry -shotEntry 129/82/67
-05z-zweite-messung -shotStage 2 -seedDemo YES -shotNow 2026-12-10T19:31:12
 04-messwoche-geschafft -shotStage 2 -seedDemo YES -shotNow 2026-12-13T19:36:30 -shotOpen week
 05-verlauf -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history
-09-verlauf-tag -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -shotOpen day
-10-bericht -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab report
-10p-pdf-fuer-die-praxis -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab report -shotOpen pdf
-10v-vergleich -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotLong YES -startTab report -shotOpen compare
-12-einstellungen -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab me
-13-personen -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab me -shotPage people
-06-bezahlseite -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -showPaywall YES
+06-bericht -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotMonth YES -shotPeriod month -startTab report
+07-bezahlseite -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotPeriod month -showPaywall YES
+11-pdf-fuer-die-praxis -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotMonth YES -shotPeriod month -startTab report -shotOpen pdf
+z1-heute-nicht-im-ziel -shotStage 2 -seedDemo YES -shotNow 2026-12-09T07:45:00
+z6-heute-nach-erster-messung -shotStage 2 -seedDemo YES -shotNow 2026-12-10T19:31:12
+z7-eintragen-sehr-hoher-wert -shotStage 2 -seedDemo YES -shotNow 2026-12-10T19:30:30 -shotOpen entry -shotEntry 184/112/88
+z9-verlauf-tag -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -shotOpen day
+z10-vergleich -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotLong YES -startTab report -shotOpen compare
+z11-einstellungen -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab me
 # Größte Schrift
-07-heute-groesste-schrift -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-08-heute-groesste-schrift-gerollt -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotScroll end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+09-heute-groesste-schrift -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-heute-groesste-schrift-gerollt -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotScroll end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 03g-eintragen-groesste-schrift -shotStage 2 -seedDemo YES -shotNow 2026-12-10T19:30:30 -shotOpen entry -shotEntry 129/82/67 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-05g-verlauf-groesste-schrift -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-06g-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-# Fremdsprachen
-06fr-bezahlseite -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -showPaywall YES -pb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-05pl-verlauf -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -pb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+06g-bericht-groesste-schrift -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotMonth YES -shotPeriod month -startTab report -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07g-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotPeriod month -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Fremdsprachen: die engsten Seiten
+07fr-bezahlseite -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotPeriod month -showPaywall YES -pb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+06pl-bericht -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotMonth YES -shotPeriod month -startTab report -pb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 dark
-02d-heute-dunkel -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00
+08-heute-dunkel -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00
 04d-messwoche-dunkel -shotStage 2 -seedDemo YES -shotNow 2026-12-13T19:36:30 -shotOpen week
-06d-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -showPaywall YES
+07d-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotPeriod month -showPaywall YES

@@ -90,7 +90,7 @@ enum AppRecipe {
     /// Was gratis bleibt, sagt der eigene Satz darunter.
     static var paywall: PaywallContent {
         PaywallContent(
-            headline: T("paywall.headline"),
+            headline: T("paywall.headline", 90),
             benefits: [
                 PaywallBenefit(systemImage: "chart.bar.xaxis", text: T("paywall.b.long")),
                 PaywallBenefit(systemImage: "arrow.left.arrow.right", text: T("paywall.b.compare")),

@@ -38,6 +38,14 @@ struct RootView: View {
     /// Messungen der angezeigten Person, neueste zuerst.
     private var readings: [Reading] { everyone.filter { $0.person == people.activeID } }
 
+    /// Neunzig Tage; für automatische Bildschirmfotos auch `-shotPeriod month`.
+    private static var offerPeriod: Period {
+        #if DEBUG
+        if let wanted = UserDefaults.standard.string(forKey: "shotPeriod").flatMap(Period.init(rawValue:)) { return wanted }
+        #endif
+        return .quarter
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             Group {
@@ -57,7 +65,7 @@ struct RootView: View {
         .background(Praxis.paper)
         .tint(Praxis.ink)
         .modifier(MomentNotice(badges: badges))
-        .offerCover($showsOffer)
+        .offerCover($showsOffer, period: Self.offerPeriod)
         .fullScreenCover(item: $cover, onDismiss: celebrateIfDue) { page in
             switch page {
             case .entry: EntryView(existing: nil) { tab = "today" }

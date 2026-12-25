@@ -11,12 +11,15 @@ func coreText(_ key: String, _ args: CVarArg...) -> String {
 
 extension View {
     /// Öffnet die Premium-Seite von `TensiNote` über der Seite, auf der man gerade ist.
-    func offerCover(_ isPresented: Binding<Bool>) -> some View {
-        fullScreenCover(isPresented: isPresented) { OfferView { isPresented.wrappedValue = false } }
+    /// `period`: der Zeitraum, der dort gerade gewählt ist. „Alles“ hat kein Davor, dann stehen neunzig Tage da.
+    func offerCover(_ isPresented: Binding<Bool>, period: Period = .quarter) -> some View {
+        fullScreenCover(isPresented: isPresented) {
+            OfferView(period: period == .all ? .quarter : period) { isPresented.wrappedValue = false }
+        }
     }
 }
 
-/// Premium: das Bild ist das Angebot. Die letzten neunzig Tage neben den neunzig davor, dasselbe Bild wie im Vergleich (`ComparisonSheet`),
+/// Premium: das Bild ist das Angebot. Der gewählte Zeitraum neben dem gleich langen davor, dasselbe Bild wie im Vergleich (`ComparisonSheet`),
 /// mit eigenen Werten, sobald beide Zeiträume Messungen haben, gleich ob besser oder schlechter; sonst ein benanntes Beispiel.
 /// Darunter zwei Preise, die Bedingungen und ein Knopf. Preise kommen immer von Apple.
 struct OfferView: View {
@@ -25,9 +28,13 @@ struct OfferView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Query private var everyone: [Reading]
+    let period: Period
     let onClose: () -> Void
 
-    init(onClose: @escaping () -> Void) { self.onClose = onClose }
+    init(period: Period = .quarter, onClose: @escaping () -> Void) {
+        self.period = period
+        self.onClose = onClose
+    }
 
     struct Offer: Identifiable, Equatable {
         let id: String
@@ -92,14 +99,14 @@ struct OfferView: View {
             head
             ScrollViewReader { proxy in
                 // Preise, Bedingungen und Knopf stehen immer ganz da: Wird es eng, wird das Bild flacher, danach rollt alles mit.
-                FittingPage(sizes: [176, 156, 128], isPinned: isLarge) { height in
-                    VStack(alignment: .leading, spacing: isLarge ? 28 : 18) {
+                FittingPage(sizes: [1.9, 1.5, 1.1], isPinned: isLarge) { unit in
+                    VStack(alignment: .leading, spacing: isLarge ? 28 : 16) {
                         if isLarge {
                             // Größte Schrift: erst Preis und Bedingungen, dann Bild und Umfang. Unten bleibt nur der Knopf fest.
-                            title; plans; terms; picture(176); benefits
+                            title; plans; terms; picture(1.9); benefits
                             linkRows.id("end")
                         } else {
-                            picture(height); benefits; plans; terms
+                            picture(unit); benefits; plans; terms
                         }
                     }
                     .padding(.horizontal, Praxis.gutter)
@@ -143,60 +150,46 @@ struct OfferView: View {
 
     private var title: some View {
         // Größte Schrift: Das feste Leerzeichen („90 Tagen“) kostete dort eine Zeile.
-        Text(isLarge ? T("paywall.headline").replacingOccurrences(of: "\u{00A0}", with: " ") : T("paywall.headline")).font(Praxis.title()).kerning(-0.5).foregroundStyle(Praxis.ink)
+        Text(isLarge ? headline.replacingOccurrences(of: "\u{00A0}", with: " ") : headline).font(Praxis.title()).kerning(-0.5).foregroundStyle(Praxis.ink)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
 
+    private var headline: String { T("paywall.headline", period.days ?? 90) }
+
     // MARK: Das Bild
 
-    /// Erfundene Werte mit einem üblichen Ziel, immer als Beispiel benannt.
-    static let example = PeriodComparison(current: Average(systolic: 133, diastolic: 84), previous: Average(systolic: 139, diastolic: 87),
+    /// Erfundene Werte mit einem üblichen Ziel. „Beispiel“ steht über beiden Seiten.
+    static let example = PeriodComparison(current: Average(systolic: 131, diastolic: 82), previous: Average(systolic: 141, diastolic: 88),
                                           target: TargetRange(systolicBelow: 135, diastolicBelow: 85))
 
     /// Der eigene Vergleich, morgens, sonst abends. `nil`, solange einer der beiden Zeiträume leer ist.
-    static func own(_ readings: [ReadingValue], target: TargetRange?, now: Date = AppClock.now,
+    static func own(_ readings: [ReadingValue], target: TargetRange?, period: Period = .quarter, now: Date = AppClock.now,
                     calendar: Calendar = .current) -> (part: Daypart, result: PeriodComparison)? {
         for part in [Daypart.morning, .evening] {
-            if let result = Insights.comparison(readings, days: Period.quarter.days, daypart: part, target: target, now: now, calendar: calendar) {
+            if let result = Insights.comparison(readings, days: period.days, daypart: part, target: target, now: now, calendar: calendar) {
                 return (part, result)
             }
         }
         return nil
     }
 
-    private func picture(_ height: CGFloat) -> some View {
-        let own = Self.own(everyone.filter { $0.person == people.activeID }.map(\.value), target: people.active.target)
+    private func picture(_ unit: CGFloat) -> some View {
+        let own = Self.own(everyone.filter { $0.person == people.activeID }.map(\.value), target: people.active.target, period: period)
         let shown = own?.result ?? Self.example
         let part = own?.part ?? .morning
         let name = own == nil ? T("paywall.example") : T(part == .morning ? "paywall.own.morning" : "paywall.own.evening")
-        return VStack(alignment: .leading, spacing: 14) {
-            CompareFigure(comparison: shown, part: part, beforeTitle: Period.quarter.beforeTitle, nowTitle: Period.quarter.nowTitle, height: height)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
-                    pictureName(name).lineLimit(1)
-                    Spacer(minLength: 0)
-                    if let target = shown.target { GoalKey(target: target).lineLimit(1) }
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    pictureName(name)
-                    if let target = shown.target { GoalKey(target: target) }
-                }
-            }
+        // Der Name des Bilds steht über beiden Seiten: Auch die rechte ist ein Beispiel.
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(name).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            CompareFigure(comparison: shown, part: part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, unit: unit)
         }
-    }
-
-    private func pictureName(_ text: String) -> some View {
-        Text(text).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
     }
 
     private var benefits: some View {
         VStack(alignment: .leading, spacing: isLarge ? 16 : 6) {
-            VStack(alignment: .leading, spacing: isLarge ? 16 : 0) {
-                Text(T("paywall.b.long"))
-                Text(T("paywall.b.people"))
-            }
-            .font(Praxis.text(17)).foregroundStyle(Praxis.ink)
+            Text(T("paywall.includes")).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
             Text(T("paywall.free")).font(Praxis.text(15, relativeTo: .subheadline)).foregroundStyle(Praxis.mute)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -244,8 +237,8 @@ struct OfferView: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.vertical, 9)
-            .frame(minHeight: 60)
+            .padding(.vertical, 6)
+            .frame(minHeight: 53)
             .overlay(alignment: .top) { Rectangle().fill(Praxis.line).frame(height: 1) }
             .contentShape(Rectangle())
         }

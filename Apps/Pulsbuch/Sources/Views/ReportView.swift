@@ -1,11 +1,10 @@
 import SwiftUI
 import SwiftData
-import Charts
 import PhotoCore
 import PDFKit
 
-/// Bericht: Mittel morgens und abends als Strich mit Zahlen, darunter jede Messung als Strich mit dem eigenen Ziel, eine Zeile zur
-/// Anzahl, eine zum Vergleich mit dem Zeitraum davor (Premium). Der eine Knopf öffnet das PDF; Name, Tabelle und Teilen stehen dort.
+/// Bericht: je Tageszeit das Mittel, an wie vielen Tagen es im Ziel lag, und darunter ein Strich je Tag. Dann eine Zeile zum Vergleich mit
+/// dem Zeitraum davor (Premium). Der eine Knopf öffnet das PDF; Name, Tabelle und Teilen stehen dort. Das PDF ist für jeden Zeitraum gratis.
 struct ReportView: View {
     let readings: [Reading]
     @Environment(CoreServices.self) private var core
@@ -22,41 +21,47 @@ struct ReportView: View {
     var body: some View {
         let everything = readings.map(\.value)
         let values = Insights.within(everything, days: period.days)
+        let shown = parts(values)
+        // Große Schrift: Der Knopf bleibt fest, die zwei Sätze darunter rollen mit der Seite.
+        let isLarge = dynamicTypeSize.isAccessibilitySize
         return VStack(spacing: 0) {
             PageHead(title: T("tab.report")) { EmptyView() }
-            FittingPage(sizes: [116, 104, 92]) { height in
+            FittingPage(sizes: isLarge ? [110] : [74, 60, 46]) { height in
                 VStack(alignment: .leading, spacing: 16) {
                     UnderlineTabs(items: Period.allCases, title: \.title, selection: $period,
                                   isLocked: { $0.needsPremiumForChart && !core.purchases.hasAccess })
                     if values.isEmpty {
                         empty(isFirst: everything.isEmpty)
                     } else {
-                        averages(values, height: height)
-                        if isLocked { locked } else { chart(values, isTall: height > 100) }
-                        if let target { count(values, target: target) }
+                        ForEach(shown, id: \.self) { band($0, all: shown, values: values, height: height) }
+                        if isLocked { locked } else { key(values, shown) }
                         if period != .all, !isLocked { comparison(everything) }
                     }
-                    NotADoctorLine()
+                    if isLarge { notes }
                 }
                 .padding(.horizontal, Praxis.gutter)
                 .padding(.top, 4)
                 .padding(.bottom, 14)
             } foot: {
-                Button { showsPreview = true } label: { Text(T("report.preview")) }
-                    .buttonStyle(ActionButtonStyle())
-                    .disabled(values.isEmpty)
-                    .accessibilityIdentifier("report.preview")
-                    .padding(.horizontal, Praxis.gutter)
-                    .padding(.top, dynamicTypeSize.isAccessibilitySize ? 10 : 0)
-                    .padding(.bottom, 12)
+                VStack(spacing: 8) {
+                    Button { showsPreview = true } label: { Text(T("report.preview")) }
+                        .buttonStyle(ActionButtonStyle())
+                        .disabled(values.isEmpty)
+                        .accessibilityIdentifier("report.preview")
+                    if !isLarge { notes }
+                }
+                .padding(.horizontal, Praxis.gutter)
+                .padding(.top, isLarge ? 10 : 0)
+                .padding(.bottom, isLarge ? 12 : 10)
             }
         }
         .background(Praxis.paper)
-        .offerCover($showsOffer)
+        .offerCover($showsOffer, period: period)
         .fullScreenCover(isPresented: $showsPreview) { ReportPreview(readings: everything, period: period) }
         .sheet(isPresented: $showsComparison) { ComparisonSheet(readings: everything, period: period, target: target) }
         .onAppear {
             #if DEBUG
+            if let wanted = UserDefaults.standard.string(forKey: "shotPeriod").flatMap(Period.init(rawValue:)) { period = wanted }
             // Nur für automatische Bildschirmfotos: das PDF oder der Vergleich über 90 Tage, ohne Kauf.
             switch UserDefaults.standard.string(forKey: "shotOpen") {
             case "pdf": showsPreview = !readings.isEmpty
@@ -79,169 +84,100 @@ struct ReportView: View {
         .padding(.top, 8)
     }
 
-    // MARK: Mittel
+    /// Was gratis ist, steht direkt am Knopf und wörtlich so auf der Premium-Seite.
+    private var notes: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("report.pdf.free")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            NotADoctorLine()
+        }
+    }
+
+    // MARK: Ein Band je Tageszeit
+
+    /// Morgens und abends, dazu tagsüber und nachts, wenn dann gemessen wurde.
+    private func parts(_ values: [ReadingValue]) -> [Daypart] {
+        [Daypart.morning, .evening, .daytime, .night].filter { part in values.contains { $0.daypart == part } }
+    }
+
+    private func name(_ part: Daypart) -> String {
+        switch part {
+        case .morning: return T("report.avg.morning")
+        case .evening: return T("report.avg.evening")
+        case .daytime, .night: return part.title
+        }
+    }
 
     @ViewBuilder
-    private func averages(_ values: [ReadingValue], height: CGFloat) -> some View {
-        let morning = Insights.average(values, .morning)
-        let evening = Insights.average(values, .evening)
-        // Beide Striche auf derselben Skala.
-        let span = [morning, evening].compactMap { $0 }.map { $0.exactSystolic - $0.exactDiastolic }.max() ?? 48
-        let unit = height / CGFloat(max(span, 48))
-        VStack(alignment: .leading, spacing: 10) {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 24) {
-                    averageColumn(.morning, morning, unit: unit, height: height)
-                    averageColumn(.evening, evening, unit: unit, height: height)
-                }
-            } else {
-                HStack(alignment: .top, spacing: 16) {
-                    averageColumn(.morning, morning, unit: unit, height: height)
-                    averageColumn(.evening, evening, unit: unit, height: height)
-                }
-            }
-            if values.contains(where: { $0.daypart == .daytime || $0.daypart == .night }) {
-                HStack(spacing: 8) {
-                    Capsule().fill(Praxis.faint).frame(width: 5, height: 18)
-                    Text(T("daypart.other")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-                }
-                .accessibilityHidden(true)
-            }
-        }
-    }
-
-    /// Strich mit Zahlen, zugleich die Legende: morgens dunkel, abends blaugrau.
-    private func averageColumn(_ part: Daypart, _ average: Average?, unit: CGFloat, height: CGFloat) -> some View {
-        let count = TN("count.readings", average?.count ?? 0)
-        let pulse = average?.pulse ?? 0
-        return VStack(alignment: .leading, spacing: 12) {
-            Text(T(part == .morning ? "report.avg.morning" : "report.avg.evening"))
-                .font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            if let average {
-                SpanNumbers(mean: average, size: 58, height: height,
-                            width: 12, gap: 16, unit: unit, part: part, target: target)
-            } else {
-                GhostBar(width: 12, height: height)
-            }
-            Text(pulse > 0 ? count + "\n" + T("today.pulse", pulse) : count)
-                .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-
-    // MARK: Diagramm
-
-    private var barWidth: CGFloat {
-        switch period {
-        case .week: return 6
-        case .month: return 4
-        case .quarter, .all: return 2
-        }
-    }
-
-    /// Von heute zurück über den ganzen Zeitraum, damit auch Lücken zu sehen sind.
-    private func span(_ values: [ReadingValue]) -> ClosedRange<Date> {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: AppClock.now)
-        let end = calendar.date(byAdding: .day, value: 1, to: today) ?? AppClock.now
-        let first = period.days.map { Insights.start(days: $0) } ?? calendar.startOfDay(for: values.map(\.date).min() ?? today)
-        let last = max(end, values.map(\.date).max() ?? end)
-        return min(first, today)...last
-    }
-
-    /// Drei Tage gleichmäßig über den Zeitraum. Der letzte liegt mit Abstand vor dem Rand, damit kein Datum abgeschnitten wird.
-    private func labelDays(_ values: [ReadingValue]) -> [Date] {
-        let range = span(values)
-        let step = range.upperBound.timeIntervalSince(range.lowerBound) / 3
-        let days = (0..<3).map { Calendar.current.startOfDay(for: range.lowerBound.addingTimeInterval(step * Double($0))) }
-        return Array(Set(days.filter { range.contains($0) })).sorted()
-    }
-
-    /// Eine Woche in derselben Zeichnung wie auf „Heute“, nur größer; längere Zeiträume als Diagramm auf der Zeitachse.
-    @ViewBuilder
-    private func chart(_ values: [ReadingValue], isTall: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Group {
-                if period == .week {
-                    WeekStrokes(days: Insights.weekColumns(values), height: 104, target: target, showsGoals: true)
-                } else {
-                    timeline(values, height: isTall ? 210 : 164)
-                }
+    private func band(_ part: Daypart, all: [Daypart], values: [ReadingValue], height: CGFloat) -> some View {
+        if let mean = Insights.average(values, part) {
+            VStack(alignment: .leading, spacing: 2) {
+                head(part, mean, values: values)
+                if !isLocked { strokes(part, all: all, values: values, height: height) }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("report.chart.title"))
-            .accessibilityValue(spokenAverages(values))
-            if let target { GoalLegend(target: target, hasArrow: period == .week, note: period == .week ? T("report.chart.mean") : nil) }
+            .accessibilityLabel("\(name(part)). \(Spoken.mean(mean, target: target))")
+            .accessibilityValue(details(part, mean, values: values, isSpoken: true))
         }
     }
 
-    private func timeline(_ values: [ReadingValue], height: CGFloat) -> some View {
-        let goals = target.map { [$0.systolicBelow, $0.diastolicBelow] } ?? []
-        let scale = MeasureColumn.scale(values.map { .init(systolic: $0.systolic, diastolic: $0.diastolic) })
-        let axisFont = Praxis.text(15, relativeTo: .footnote, max: 19)
-        return Chart {
-            ForEach(ChartPiece.pieces(values, target: target)) { item in
-                BarMark(x: .value(T("report.col.date"), item.date),
-                        yStart: .value("mmHg", item.from), yEnd: .value("mmHg", item.to),
-                        width: .fixed(barWidth))
-                    .foregroundStyle(item.isOver ? Praxis.over : item.color)
-                    .cornerRadius(barWidth / 2)
-            }
-            ForEach(goals, id: \.self) { goal in
-                RuleMark(y: .value("mmHg", goal))
-                    .lineStyle(Praxis.dots)
-                    .foregroundStyle(Praxis.ink)
-            }
-        }
-        .chartXScale(domain: span(values))
-        .chartYScale(domain: scale)
-        .chartXAxis {
-            AxisMarks(values: labelDays(values)) { _ in
-                AxisGridLine().foregroundStyle(Praxis.line)
-                AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(LanguageChoice.locale))
-                    .font(axisFont)
-                    .foregroundStyle(Praxis.mute)
-            }
-        }
-        .chartYAxis {
-            AxisMarks(position: .leading, values: .stride(by: 40)) { _ in
-                AxisGridLine().foregroundStyle(Praxis.line)
-                AxisValueLabel().font(axisFont).foregroundStyle(Praxis.mute)
-            }
-            // Das eigene Ziel steht nur als Zahl am rechten Rand, nie auf den Strichen.
-            AxisMarks(position: .trailing, values: goals) { _ in
-                AxisValueLabel().font(axisFont.weight(.medium)).foregroundStyle(Praxis.ink)
-            }
-        }
-        .frame(height: height)
-    }
-
-    private func spokenAverages(_ values: [ReadingValue]) -> String {
-        [Daypart.morning, .evening].compactMap { part in
-            Insights.average(values, part).map { "\(part.title) \($0.shown(target).text)" }
-        }.joined(separator: ", ")
-    }
-
-    /// „17 von 24 Messungen im Ziel“: nur gezählt, keine Wertung. Der Streifen zeigt den Anteil; ein Haken stünde auch für die übrigen.
-    private func count(_ values: [ReadingValue], target: TargetRange) -> some View {
-        let hits = Insights.countInTarget(values, target: target)
-        let share = CGFloat(hits) / CGFloat(max(values.count, 1))
-        return VStack(alignment: .leading, spacing: 8) {
-            GeometryReader { g in
-                HStack(spacing: hits == 0 || hits == values.count ? 0 : 3) {
-                    if hits > 0 { Capsule().fill(Praxis.data).frame(width: hits == values.count ? nil : max((g.size.width - 3) * share, 6)) }
-                    if hits < values.count { Capsule().fill(Praxis.over) }
+    /// Links Name und Mittel, rechts die Zählung. Größte Schrift: untereinander.
+    @ViewBuilder
+    private func head(_ part: Daypart, _ mean: Average, values: [ReadingValue]) -> some View {
+        let isLarge = dynamicTypeSize.isAccessibilitySize
+        let text = Text(details(part, mean, values: values, isSpoken: false)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+            .fixedSize(horizontal: false, vertical: true)
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: 24))
+        layout {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 7) {
+                    Capsule().fill(part.color).frame(width: 6, height: 16)
+                    Text(name(part)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                InkNumber(mean.shown(target), size: isLarge ? 84 : 48, check: target?.check(mean) ?? TargetCheck())
             }
-            .frame(height: 6)
-            .accessibilityHidden(true)
-            Text(T("report.count", hits, values.count)).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
-                .fixedSize(horizontal: false, vertical: true)
+            if !isLarge { Spacer(minLength: 0) }
+            text.multilineTextAlignment(isLarge ? .leading : .trailing)
         }
-        .accessibilityElement(children: .combine)
+    }
+
+    /// „20 von 28 Tagen im Ziel“; ohne Ziel die Zahl der Messungen und der Puls. VoiceOver sagt immer alles.
+    private func details(_ part: Daypart, _ mean: Average, values: [ReadingValue], isSpoken: Bool) -> String {
+        var found: [String] = []
+        if let target { found.append(Insights.daysText(Insights.daysInTarget(values, part, target: target))) }
+        if target == nil || isSpoken {
+            found.append(TN("count.readings", mean.count))
+            if mean.pulse > 0 { found.append(T("today.pulse", mean.pulse)) }
+        }
+        return isSpoken ? found.joined(separator: ", ").replacingOccurrences(of: "\n", with: " ") : found.joined(separator: "\n")
+    }
+
+    private func strokes(_ part: Daypart, all: [Daypart], values: [ReadingValue], height: CGFloat) -> some View {
+        let days = Insights.chartDays(values, period: period)
+        let bands = all.map { Insights.dailyMeans(values, $0, first: days.first, count: days.count) }
+        let everything = bands.flatMap { $0 }.compactMap { $0 }
+        let own = all.firstIndex(of: part).map { bands[$0] } ?? []
+        let goal = target
+        return PartBand(means: own, first: days.first, part: part,
+                        layout: { BandLayout(everything, target: goal, count: days.count, width: $0, height: height) },
+                        height: height, target: target, showsDates: part == all.last)
+    }
+
+    /// „Nicht im Ziel: ab 135 oder ab 85“, nur wenn ein solcher Strich im Bild ist, und die Einheit.
+    private func key(_ values: [ReadingValue], _ shown: [Daypart]) -> some View {
+        let missed = target.flatMap { goal -> TargetRange? in
+            let isMissed = shown.contains { part in
+                let found = Insights.daysInTarget(values, part, target: goal)
+                return found.hits < found.days
+            }
+            return isMissed ? goal : nil
+        }
+        return HStack(alignment: .firstTextBaseline, spacing: 12) {
+            if let missed { OverKey(target: missed) }
+            Spacer(minLength: 0)
+            Text(verbatim: "mmHg").font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+        }
     }
 
     // MARK: Vergleich und Premium
@@ -255,8 +191,11 @@ struct ReportView: View {
                 Text(period.comparisonTitle).font(Praxis.text(17)).foregroundStyle(Praxis.ink)
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                Text(value).font(Praxis.text(17)).foregroundStyle(hasAccess ? Praxis.ink : Praxis.mute)
-                    .lineLimit(1).fixedSize()
+                HStack(spacing: 6) {
+                    if !hasAccess { Image(systemName: "lock.fill").font(Praxis.text(12, max: 20)).accessibilityHidden(true) }
+                    Text(value).font(Praxis.text(17)).lineLimit(1).fixedSize()
+                }
+                .foregroundStyle(hasAccess ? Praxis.ink : Praxis.mute)
                 Chevron()
             }
             .padding(.vertical, 8)
@@ -278,36 +217,10 @@ struct ReportView: View {
     }
 }
 
-/// Eine Messung im Diagramm über 30 Tage und länger, genau so lang wie ihr Wert. Nicht im Ziel: in Himbeere.
-struct ChartPiece: Identifiable {
-    let id: Int
-    let date: Date
-    let from: Int
-    let to: Int
-    let color: Color
-    let isOver: Bool
-    /// Die Stücke, die nicht im Ziel sind, in mmHg. Mindestens zwei, damit auch „genau 135“ zu sehen ist.
-    var over: [ClosedRange<Int>] = []
-
-    static func pieces(_ values: [ReadingValue], target: TargetRange?) -> [ChartPiece] {
-        values.enumerated().map { index, item in
-            var over: [ClosedRange<Int>] = []
-            if let target {
-                let check = target.check(systolic: item.systolic, diastolic: item.diastolic)
-                let half = max((item.systolic - item.diastolic) / 2, 1)
-                if check.isLowerOver { over.append(item.diastolic...item.diastolic + min(max(item.diastolic - target.diastolicBelow, 2), half)) }
-                if check.isUpperOver { over.append(item.systolic - min(max(item.systolic - target.systolicBelow, 2), half)...item.systolic) }
-            }
-            return ChartPiece(id: index, date: item.date, from: item.diastolic, to: item.systolic, color: item.daypart.color,
-                              isOver: !over.isEmpty, over: over)
-        }
-    }
-}
-
 extension Period {
-    /// „Vergleich zur Vorwoche“, „Vergleich zu den 30 Tagen davor“
-    var comparisonTitle: String { self == .week ? T("compare.week") : T("compare.days", days ?? 0) }
-    /// Unter den zwei Strichen: „90 Tage davor“ und „Letzte 90 Tage“.
+    /// „Vergleich zur Vorwoche“, „30 Tage davor vergleichen“
+    var comparisonTitle: String { self == .week ? T("compare.week") : T("compare.row", days ?? 0) }
+    /// Über den zwei Strichen: „90 Tage davor“ und „Letzte 90 Tage“.
     var beforeTitle: String { T("compare.before", days ?? 0) }
     var nowTitle: String { T("compare.now", days ?? 0) }
 }
@@ -347,7 +260,6 @@ struct ComparisonSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         ForEach(rows) { row($0) }
-                        if let target { GoalKey(target: target) }
                         Text(T("compare.note")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -373,8 +285,8 @@ struct ComparisonSheet: View {
             }
             .lineLimit(1).minimumScaleFactor(0.5)
             .accessibilityElement(children: .combine)
-            CompareFigure(comparison: row.result, part: row.part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle, height: rows.count > 1 ? 176 : 240)
-                .padding(.top, 28)
+            CompareFigure(comparison: row.result, part: row.part, beforeTitle: period.beforeTitle, nowTitle: period.nowTitle)
+                .padding(.top, 24)
         }
     }
 }
@@ -390,8 +302,7 @@ struct ReportPreview: View {
     @State private var data = Data()
     @State private var sharing: SharedFile?
     @State private var fileFailed = false
-    @State private var asksName = false
-    @State private var name = ""
+    @State private var asksPerson = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -409,11 +320,10 @@ struct ReportPreview: View {
             }
             .presentationDetents([.medium, .large])
         }
-        .alert(T("report.name.field"), isPresented: $asksName) {
-            TextField(T("report.name"), text: $name).textContentType(.name)
-            Button(T("common.cancel"), role: .cancel) {}
-            Button(T("common.ok")) {
-                people.rename(people.activeID, to: name.trimmingCharacters(in: .whitespacesAndNewlines))
+        .sheet(isPresented: $asksPerson) {
+            ReportPersonSheet(person: people.active) { name, born in
+                people.rename(people.activeID, to: name)
+                people.setBorn(born, for: people.activeID)
                 draw()
             }
         }
@@ -446,10 +356,7 @@ struct ReportPreview: View {
     }
 
     private var nameButton: some View {
-        Button(people.active.name.isEmpty ? T("report.name.add") : T("report.name.change")) {
-            name = people.active.name
-            asksName = true
-        }
+        Button(T("report.person")) { asksPerson = true }
         .buttonStyle(QuietButtonStyle())
         .accessibilityIdentifier("report.name")
     }
@@ -459,7 +366,8 @@ struct ReportPreview: View {
     }
 
     private func draw() {
-        data = DoctorReport.pdf(readings: readings, period: period, target: people.active.target, name: people.active.name)
+        data = DoctorReport.pdf(readings: readings, period: period, target: people.active.target, name: people.active.name,
+                                born: people.active.birthDate)
     }
 
     /// Die Datei entsteht erst beim Teilen und wird danach gelöscht.
@@ -477,6 +385,58 @@ struct ReportPreview: View {
         } catch {
             fileFailed = true
         }
+    }
+}
+
+/// Name und Geburtsdatum für den Kopf des PDF. Beides ist freiwillig und wird nur auf dem iPhone gespeichert; ohne Angabe druckt das PDF
+/// eine Schreiblinie.
+struct ReportPersonSheet: View {
+    let onDone: (String, Date?) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var name: String
+    @State private var hasBorn: Bool
+    @State private var born: Date
+
+    init(person: Person, onDone: @escaping (String, Date?) -> Void) {
+        self.onDone = onDone
+        _name = State(initialValue: person.name)
+        _hasBorn = State(initialValue: person.birthDate != nil)
+        _born = State(initialValue: person.birthDate ?? Self.start)
+    }
+
+    /// Nur der Anfang des Rads, keine Vorgabe: Gespeichert wird erst, was der Nutzer eingeschaltet hat.
+    private static var start: Date { AppClock.parse("1960-01-01T12:00:00") ?? AppClock.now }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField(T("report.name"), text: $name).textContentType(.name)
+                        .accessibilityIdentifier("report.person.name")
+                    Toggle(T("report.born"), isOn: $hasBorn).tint(Praxis.action)
+                        .accessibilityIdentifier("report.person.born")
+                    if hasBorn {
+                        DatePicker(T("report.born"), selection: $born, in: ...AppClock.now, displayedComponents: .date)
+                            .datePickerStyle(.wheel).labelsHidden()
+                    }
+                } footer: { Text(T("report.person.note")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute) }
+            }
+            .font(Praxis.text(17))
+            .scrollContentBackground(.hidden)
+            .background(Praxis.paper)
+            .navigationTitle(T("report.person"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.done")) {
+                        onDone(name.trimmingCharacters(in: .whitespacesAndNewlines), hasBorn ? born : nil)
+                        dismiss()
+                    }
+                }
+            }
+        }
+        .tint(Praxis.ink)
     }
 }
 

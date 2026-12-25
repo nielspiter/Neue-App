@@ -1,53 +1,94 @@
 import SwiftUI
 import PhotoCore
 
+/// Maße der Gegenüberstellung: Jede Zahl hängt an ihrer Grenze, über der Linie, wenn sie nicht im Ziel ist, sonst darunter.
+/// Die Linien liegen immer so weit auseinander, dass sich Zahlen und Worte nicht berühren.
+struct CompareLayout: Equatable {
+    static let gap: CGFloat = 10
+
+    let top: Double
+    let unit: CGFloat
+    /// Oberkante der Zeichnung liegt so weit über dem höchsten Wert.
+    let lead: CGFloat
+    let height: CGFloat
+    /// Höhe der Ziffern und der Worte.
+    let digit: CGFloat
+    let label: CGFloat
+    let target: TargetRange?
+
+    init(_ means: [Average], target: TargetRange?, digit: CGFloat, label: CGFloat, unit wanted: CGFloat) {
+        self.target = target
+        self.digit = digit
+        self.label = label
+        let high = max(means.map(\.exactSystolic).max() ?? 140, target.map { Double($0.systolicBelow) } ?? 0)
+        let low = min(means.map(\.exactDiastolic).min() ?? 80, target.map { Double($0.diastolicBelow) } ?? 999)
+        top = high
+        // Schlimmster Fall: eine Zahl unter der oberen und eine über der unteren Linie.
+        let room = 2 * digit + 2 * Self.gap + 14
+        let distance = target.map { CGFloat($0.systolicBelow - $0.diastolicBelow) } ?? CGFloat(max(high - low, 1))
+        unit = max(wanted, room / max(distance, 1))
+        guard let target else {
+            lead = 0
+            height = CGFloat(high - low) * unit
+            return
+        }
+        let isAbove = means.contains { target.check($0).isUpperOver }
+        let above = CGFloat(high - Double(target.systolicBelow)) * unit
+        lead = max((isAbove ? digit : label) + Self.gap + 2 - above, 0)
+        let below = CGFloat(Double(target.diastolicBelow) - low) * unit
+        height = lead + CGFloat(high - Double(target.diastolicBelow)) * unit + max(below, digit + Self.gap)
+    }
+
+    func y(_ value: Double) -> CGFloat { lead + CGFloat(top - value) * unit }
+
+    /// Oberkante einer Zahl.
+    func number(_ mean: Average, isUpper: Bool) -> CGFloat {
+        guard let target else { return isUpper ? y(mean.exactSystolic) : max(y(mean.exactDiastolic) - digit, y(mean.exactSystolic) + digit + 8) }
+        let line = y(Double(isUpper ? target.systolicBelow : target.diastolicBelow))
+        let check = target.check(mean)
+        return (isUpper ? check.isUpperOver : check.isLowerOver) ? line - Self.gap - digit : line + Self.gap
+    }
+
+    /// Oberkante des Worts „Ziel unter 135“: auf der freien Seite der Linie.
+    func word(_ mean: Average, isUpper: Bool) -> CGFloat {
+        guard let target else { return 0 }
+        let line = y(Double(isUpper ? target.systolicBelow : target.diastolicBelow))
+        return number(mean, isUpper: isUpper) < line ? line + 3 : line - label * 1.25 - 4
+    }
+}
+
 /// Zwei gleich lange Zeiträume nebeneinander: links davor, rechts jetzt. Dasselbe Bild auf der Bezahlseite und im Vergleich, den sie
-/// bewirbt. Zahlen und Urteile stehen auf gleicher Höhe, nur die Striche liegen dort, wo ihr Wert liegt.
+/// bewirbt. Größte Schrift: untereinander.
 struct CompareFigure: View {
     let comparison: PeriodComparison
     var part: Daypart = .morning
     let beforeTitle: String
     let nowTitle: String
-    var height: CGFloat = 176
+    /// Punkte je mmHg.
+    var unit: CGFloat = 1.9
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Erst links, dann rechts.
     @State private var grown: [CGFloat] = [0, 0]
 
-    private static let bar: CGFloat = 24
-    private static let strokeWidth: CGFloat = 46
-
-    private struct Scale {
-        let top: Double
-        let unit: CGFloat
-        func y(_ value: Double) -> CGFloat { CGFloat(top - value) * unit }
-    }
-
-    private var scale: Scale {
-        let both = [comparison.previous, comparison.current]
-        var highs = both.map(\.exactSystolic)
-        var lows = both.map(\.exactDiastolic)
-        if let target = comparison.target {
-            highs.append(Double(target.systolicBelow))
-            lows.append(Double(target.diastolicBelow))
-        }
-        let top = highs.max() ?? 140
-        let bottom = min(lows.min() ?? 80, top - 1)
-        return Scale(top: top, unit: height / CGFloat(top - bottom))
-    }
+    private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
+    private var bar: CGFloat { isLarge ? 32 : 22 }
 
     var body: some View {
+        let size: CGFloat = isLarge ? 96 : 50
+        let plan = CompareLayout([comparison.previous, comparison.current], target: comparison.target, digit: InkMetrics("0", size: size).height,
+                                 label: Praxis.size(15, relativeTo: .footnote, max: 34), unit: unit)
         Group {
-            if dynamicTypeSize.isAccessibilitySize {
+            if isLarge {
                 VStack(alignment: .leading, spacing: 32) {
-                    side(comparison.previous, title: beforeTitle, index: 0)
-                    side(comparison.current, title: nowTitle, index: 1)
+                    side(comparison.previous, title: beforeTitle, index: 0, plan: plan, size: size, showsGoal: true)
+                    side(comparison.current, title: nowTitle, index: 1, plan: plan, size: size, showsGoal: true)
                 }
             } else {
-                HStack(alignment: .top, spacing: 8) {
-                    side(comparison.previous, title: beforeTitle, index: 0)
-                    side(comparison.current, title: nowTitle, index: 1)
+                HStack(alignment: .top, spacing: 0) {
+                    side(comparison.previous, title: beforeTitle, index: 0, plan: plan, size: size, showsGoal: false)
+                    side(comparison.current, title: nowTitle, index: 1, plan: plan, size: size, showsGoal: true)
                 }
             }
         }
@@ -58,51 +99,49 @@ struct CompareFigure: View {
         }
     }
 
-    private func side(_ mean: Average, title: String, index: Int) -> some View {
-        let check = comparison.target?.check(mean) ?? TargetCheck()
-        let shown = mean.shown(comparison.target)
-        return HStack(alignment: .top, spacing: 11) {
-            stroke(mean, grown: grown[index])
+    private func side(_ mean: Average, title: String, index: Int, plan: CompareLayout, size: CGFloat, showsGoal: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
+                .lineLimit(isLarge ? nil : 1).minimumScaleFactor(0.7)
+                .padding(.trailing, 6)
             GeometryReader { geo in
-                let size = InkMetrics.fitting(texts, size: min(64, height * 0.36), width: geo.size.width - 2)
-                VStack(alignment: .leading, spacing: 0) {
-                    InkNumber(shown.systolic, size: size, isOver: check.isUpperOver)
-                    Spacer(minLength: 0)
-                    VStack(alignment: .leading, spacing: 1) {
-                        if comparison.target != nil { GoalSentence(isUnder: check.isUnder, base: 17, limit: 28) }
-                        Text(title).font(Praxis.text(15, relativeTo: .footnote, max: 26)).foregroundStyle(Praxis.mute)
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                    Spacer(minLength: 0)
-                    InkNumber(shown.diastolic, size: size, isOver: check.isLowerOver)
-                }
+                drawing(mean, index: index, plan: plan, size: size, width: geo.size.width, showsGoal: showsGoal)
             }
+            .frame(height: plan.height)
         }
-        .frame(height: height)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(MeasureColumn.spokenMean(mean, target: comparison.target, meta: ""))
+        .accessibilityLabel(Spoken.mean(mean, target: comparison.target, meta: verdict(mean)))
         .accessibilityValue(title)
     }
 
-    /// Alle vier Zahlen in derselben Größe.
-    private var texts: [String] {
-        [comparison.previous, comparison.current].flatMap { mean -> [String] in
-            let shown = mean.shown(comparison.target)
-            return ["\(shown.systolic)", "\(shown.diastolic)"]
-        }
+    private func verdict(_ mean: Average) -> String {
+        guard let target = comparison.target else { return "" }
+        return target.check(mean).isUnder ? T("today.under") : T("today.notunder")
     }
 
-    private func stroke(_ mean: Average, grown: CGFloat) -> some View {
-        let scale = self.scale
-        let span = BarSpan(mean, width: Self.bar, target: comparison.target, y: scale.y)
+    private func drawing(_ mean: Average, index: Int, plan: CompareLayout, size: CGFloat, width: CGFloat, showsGoal: Bool) -> some View {
+        let span = BarSpan(mean, width: bar, target: comparison.target, y: plan.y)
+        let shown = mean.shown(comparison.target)
         let goals = comparison.target.map { [$0.systolicBelow, $0.diastolicBelow] } ?? []
-        return ZStack(alignment: .top) {
-            ForEach(goals, id: \.self) { goal in GoalLine().offset(y: scale.y(Double(goal)) - 1) }
-            StrokeBar(span: span, width: Self.bar, part: part)
-                .scaleEffect(x: 1, y: grown, anchor: .top)
+        let x = bar + 16
+        let own = InkMetrics.fitting(["\(shown.systolic)", "\(shown.diastolic)"], size: size, width: width - x - 4)
+        return ZStack(alignment: .topLeading) {
+            ForEach(goals, id: \.self) { goal in GoalLine().offset(y: plan.y(Double(goal)) - 1) }
+            StrokeBar(span: span, part: part)
+                .scaleEffect(x: 1, y: grown[index], anchor: .top)
                 .offset(y: span.top)
+            InkNumber(shown.systolic, size: own, isOver: span.check.isUpperOver).offset(x: x, y: plan.number(mean, isUpper: true))
+            InkNumber(shown.diastolic, size: own, isOver: span.check.isLowerOver).offset(x: x, y: plan.number(mean, isUpper: false))
+            if showsGoal {
+                ForEach(Array(goals.enumerated()), id: \.offset) { place, goal in
+                    Text(T("goal.short", goal)).font(.system(size: plan.label)).foregroundStyle(Praxis.mute)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .frame(width: max(width - x, 1), alignment: .leading)
+                        .offset(x: x, y: plan.word(mean, isUpper: place == 0))
+                }
+            }
         }
-        .frame(width: Self.strokeWidth, height: height, alignment: .top)
+        .frame(width: width, height: plan.height, alignment: .topLeading)
     }
 }

@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 /// Nur im Testbau, für automatische Bildschirmfotos und Prüfläufe: erfundene Beispielwerte. Sie ersetzen alles, was vorher da war.
-/// `-seedDemo YES` eine Woche, dazu `-shotPeople YES` zweite Person, `-shotLong YES` 180 Tage; `-shotEmpty YES` erster Tag.
+/// `-seedDemo YES` eine Woche, dazu `-shotPeople YES` zweite Person, `-shotMonth YES` 30 oder `-shotLong YES` 180 Tage; `-shotEmpty YES` erster Tag.
 @MainActor
 enum DemoData {
     static func seedIfRequested(context: ModelContext, people: People) {
@@ -17,7 +17,9 @@ enum DemoData {
         if isFull {
             people.setTarget(TargetRange(systolicBelow: 135, diastolicBelow: 85), for: Person.mainID)
             for reading in samples() { context.insert(reading) }
+            // `-shotMonth YES`: nur die letzten 30 Tage. `-shotLong YES`: 180 Tage.
             if defaults.bool(forKey: "shotLong") { for reading in older() { context.insert(reading) } }
+            else if defaults.bool(forKey: "shotMonth") { for reading in older(from: monthIndex) { context.insert(reading) } }
             if defaults.bool(forKey: "shotPeople"), let mother = people.add(name: "Helga") {
                 people.setTarget(TargetRange(systolicBelow: 140, diastolicBelow: 90), for: mother.id)
                 for reading in samples().suffix(8) {
@@ -65,22 +67,40 @@ enum DemoData {
     /// Tage für den Vergleich „90 Tage davor“ und „letzte 90 Tage“.
     static let longDays = 180
 
-    /// Die Tage davor, bis 180 Tage zurück: je Tag eine Messung am Morgen, die ersten neunzig etwas höher.
-    static func older(now: Date = AppClock.now, calendar: Calendar = .current) -> [Reading] {
+    /// Ab hier beginnen die letzten 30 Tage.
+    static let monthIndex = longDays - 30
+
+    /// Die Tage davor, bis 180 Tage zurück: je Tag eine Messung am Morgen, die ersten neunzig etwas höher; in den letzten 30 Tagen auch
+    /// abends eine.
+    static func older(from start: Int = 0, now: Date = AppClock.now, calendar: Calendar = .current) -> [Reading] {
         let first = Insights.start(days: longDays, now: now, calendar: calendar)
-        return (0..<longDays - 8).compactMap { index in
-            guard index % 13 != 11, let day = calendar.date(byAdding: .day, value: index, to: first),
-                  let date = calendar.date(bySettingHour: 7, minute: 40, second: 0, of: day) else { return nil }
-            let value = olderDay(index)
-            return Reading(date: date, systolic: value.systolic, diastolic: value.diastolic, pulse: 69, tags: [.sitting, .leftArm])
+        var result: [Reading] = []
+        func add(_ index: Int, hour: Int, minute: Int, _ value: (systolic: Int, diastolic: Int), pulse: Int) {
+            guard let day = calendar.date(byAdding: .day, value: index, to: first),
+                  let date = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day) else { return }
+            result.append(Reading(date: date, systolic: value.systolic, diastolic: value.diastolic, pulse: pulse, tags: [.sitting, .leftArm]))
         }
+        for index in start..<longDays - 8 {
+            if index % 13 != 11 { add(index, hour: 7, minute: 40, olderDay(index), pulse: 69) }
+            if index >= monthIndex, index % 9 != 4 { add(index, hour: 19, minute: 35, olderEvening(index), pulse: 67) }
+        }
+        return result
     }
 
     static func olderDay(_ index: Int) -> (systolic: Int, diastolic: Int) {
         let day = Double(index)
+        if index >= monthIndex {
+            let upper = 132.4 + sin(day * 0.55) * 2.2 + sin(day * 1.9) * 1.8
+            return (Int(upper.rounded()), Int((82.7 + sin(day * 0.8) * 1.9).rounded()))
+        }
         let base = index < longDays / 2 ? 139.0 : 133.0
         let upper = base + sin(day * 0.55) * 2.6 + sin(day * 1.9) * 2.2
         let lower = base * 0.63 - 0.4 + sin(day * 0.8) * 1.8
         return (Int(upper.rounded()), Int(lower.rounded()))
+    }
+
+    static func olderEvening(_ index: Int) -> (systolic: Int, diastolic: Int) {
+        let day = Double(index)
+        return (Int((130 + sin(day * 0.7 + 1) * 2.4).rounded()), Int((81.6 + sin(day * 0.9) * 1.6).rounded()))
     }
 }

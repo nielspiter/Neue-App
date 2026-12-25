@@ -166,9 +166,9 @@ struct DaySheet: View {
         let pulse = item.hasPulse ? T("today.pulse", item.pulse) : ""
         return VStack(alignment: .leading, spacing: 2) {
             ZStack(alignment: .topLeading) {
-                StrokeBar(span: span, width: 12, part: item.daypart).offset(y: span.top)
-                number(item.systolic, isOver: span.overTop > 0, hasArrow: span.isOver).offset(x: 17, y: places.upper)
-                number(item.diastolic, isOver: span.overBottom > 0, hasArrow: false).offset(x: 17, y: places.lower)
+                StrokeBar(span: span, part: item.daypart).offset(y: span.top)
+                number(item.systolic, isOver: span.check.isUpperOver).offset(x: 17, y: places.upper)
+                number(item.diastolic, isOver: span.check.isLowerOver).offset(x: 17, y: places.lower)
             }
             .frame(height: scale.height, alignment: .topLeading)
             .padding(.bottom, 10)
@@ -180,16 +180,13 @@ struct DaySheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(MeasureColumn.spoken(.init(systolic: item.systolic, diastolic: item.diastolic), target: target,
-                                                 meta: pulse.isEmpty ? time : "\(time), \(pulse)"))
+        .accessibilityLabel(Spoken.mean(Average(systolic: item.systolic, diastolic: item.diastolic), target: target,
+                                        meta: pulse.isEmpty ? time : "\(time), \(pulse)"))
         .accessibilityAddTraits(.isButton)
     }
 
-    private func number(_ value: Int, isOver: Bool, hasArrow: Bool) -> some View {
-        HStack(alignment: .top, spacing: 6) {
-            InkNumber(value, size: numberSize, isOver: isOver)
-            if hasArrow { OverArrow(size: isLarge ? 16 : 9) }
-        }
+    private func number(_ value: Int, isOver: Bool) -> some View {
+        InkNumber(value, size: numberSize, isOver: isOver)
         // Die Ziel-Linie macht vor der Zahl Pause, statt sie durchzustreichen.
         .padding(.horizontal, 3)
         .background(Praxis.paper.padding(.vertical, -2))
@@ -222,13 +219,10 @@ struct DaySheet: View {
     }
 
     private func meanValue(_ mean: Average, _ values: [ReadingValue]) -> some View {
-        let isOver = target.map { !$0.check(mean).isUnder } ?? false
+        let check = target?.check(mean) ?? TargetCheck()
         let missed = target.map { Insights.hiddenByMean(values, mean: mean, target: $0) } ?? 0
         return VStack(alignment: .trailing, spacing: 2) {
-            HStack(spacing: 6) {
-                if isOver { OverArrow(size: 12) }
-                Text(mean.shown(target).text).font(Praxis.text(20, max: 40)).foregroundStyle(isOver ? Praxis.over : Praxis.ink)
-            }
+            PairText.make(mean.shown(target), check: check).font(Praxis.text(20, max: 40))
             if missed > 0 {
                 Text(T("history.single", missed, values.count)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
             }

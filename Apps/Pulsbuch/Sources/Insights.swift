@@ -60,7 +60,7 @@ struct TargetRange: Equatable, Codable, Sendable {
     var diastolicBelow: Int
 
     /// Die EINE Regel der App für „unter dem Ziel“: ein Wert ist erst darunter, wenn er kleiner ist als die Zahl vom Arzt.
-    /// Strich, Pfeil, Satz, Zählung, Bericht und PDF fragen alle hier; nirgends sonst wird mit dem Ziel verglichen.
+    /// Strich, Farbe, Satz, Zählung, Bericht und PDF fragen alle hier; nirgends sonst wird mit dem Ziel verglichen.
     func check(systolic: Int, diastolic: Int) -> TargetCheck { check(Average(systolic: systolic, diastolic: diastolic)) }
 
     /// Dieselbe Regel für ein Mittel, ungerundet: 134,5 liegt unter 135.
@@ -345,6 +345,37 @@ enum Insights {
             guard let day = calendar.date(byAdding: .day, value: offset, to: first) else { return nil }
             return average(grouped[calendar.startOfDay(for: day)] ?? [])
         }
+    }
+
+    /// Die Tage eines Zeitraums für das Diagramm: erster Tag und Anzahl. Liegt eine Messung nach einer Reise scheinbar in der Zukunft,
+    /// gehört ihr Tag dazu. „Alles“ beginnt mit der ersten Messung.
+    static func chartDays(_ readings: [ReadingValue], period: Period, now: Date = AppClock.now, calendar: Calendar = .current) -> (first: Date, count: Int) {
+        let today = calendar.startOfDay(for: now)
+        let dates = readings.map(\.date)
+        let first = period.days.map { start(days: $0, now: now, calendar: calendar) } ?? min(calendar.startOfDay(for: dates.min() ?? now), today)
+        let last = max(today, calendar.startOfDay(for: dates.max() ?? now))
+        return (first, max((calendar.dateComponents([.day], from: first, to: last).day ?? 0) + 1, 1))
+    }
+
+    /// Das Mittel EINER Tageszeit je Tag, ältester Tag zuerst; `nil` = nicht gemessen. Bericht und PDF zeichnen daraus denselben Strich.
+    static func dailyMeans(_ readings: [ReadingValue], _ part: Daypart, first: Date, count: Int, calendar: Calendar = .current) -> [Average?] {
+        let grouped = Dictionary(grouping: readings.filter { $0.daypart == part }) { calendar.startOfDay(for: $0.date) }
+        return (0..<count).map { offset in
+            guard let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: first)) else { return nil }
+            return average(grouped[calendar.startOfDay(for: day)] ?? [])
+        }
+    }
+
+    /// An wie vielen Tagen das Mittel dieser Tageszeit im Ziel lag, von wie vielen gemessenen. Verglichen wird ungerundet, wie überall.
+    static func daysInTarget(_ readings: [ReadingValue], _ part: Daypart, target: TargetRange, calendar: Calendar = .current) -> (hits: Int, days: Int) {
+        let grouped = Dictionary(grouping: readings.filter { $0.daypart == part }) { calendar.startOfDay(for: $0.date) }
+        let means = grouped.values.compactMap { average($0) }
+        return (means.filter { target.check($0).isUnder }.count, means.count)
+    }
+
+    /// „20 von 28 Tagen im Ziel“. Auf dem Bildschirm in zwei Zeilen, im PDF in einer.
+    static func daysText(_ found: (hits: Int, days: Int)) -> String {
+        T("report.days.\(Plural(found.days).rawValue)", found.hits, found.days)
     }
 
     /// Ab wann die zweite Messung derselben Sitzung möglich ist. `nil`, wenn keine offen ist. Echte Zeitpunkte, keine Ortszeit.

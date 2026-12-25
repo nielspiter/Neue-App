@@ -10,10 +10,8 @@ struct WelcomeHero: View {
         VStack(alignment: .leading, spacing: 12) {
             DeviceDrawing(progress: progress)
                 .frame(height: DeviceDrawing.size.height)
-                // Bis an den Bildschirmrand: Dort kommt der Schlauch ins Bild.
+                // Bis an den Bildschirmrand: Das Gerät ragt links hinaus.
                 .padding(.horizontal, -Praxis.gutter)
-                // Unten bleibt Platz, damit der Schatten des Geräts ganz ausläuft.
-                .padding(.bottom, 8)
                 .accessibilityHidden(true)
             Text(T("q.welcome.title")).font(Praxis.title(36)).kerning(-0.8).foregroundStyle(Praxis.ink)
                 .accessibilityAddTraits(.isHeader)
@@ -32,7 +30,7 @@ struct WelcomeHero: View {
     }
 }
 
-/// Flach gezeichnetes Blutdruck-Messgerät mit 132 zu 84, daneben derselbe Wert als Strich.
+/// Gezeichnetes Blutdruck-Messgerät mit 132 zu 84, daneben derselbe Wert als Strich.
 private struct DeviceDrawing: View, Animatable {
     /// 0 bis 1: erst laufen die Linien vom Gerät zum Strich, dann wächst er.
     var progress: CGFloat
@@ -42,45 +40,54 @@ private struct DeviceDrawing: View, Animatable {
         set { progress = newValue }
     }
 
-    static let size = CGSize(width: 393, height: 380)
-    private let casing = CGRect(x: 26, y: 12, width: 214, height: 322)
+    static let size = CGSize(width: 393, height: 376)
+    private let casing = CGRect(x: -46, y: 4, width: 282, height: 344)
+    private static let digit = CGSize(width: 37, height: 76)
+    private static let small = CGSize(width: 16, height: 31)
     /// Höhe der oberen und der unteren Kante der Ziffern, zugleich die Enden des Strichs.
-    private let upper: CGFloat = 56
-    private let lower: CGFloat = 228
+    private let upper: CGFloat = 48
+    private let lower: CGFloat = 222
 
     var body: some View {
         Canvas { context, _ in
             drawDevice(in: context)
-            drawNumber([1, 3, 2], top: upper, in: context)
-            drawNumber([8, 4], top: lower - 72, in: context)
+            let right = casing.maxX - 40
+            // Unbenutzte Balken schimmern schwach durch, wie auf einer echten Anzeige.
+            for top in [upper, lower - Self.digit.height] {
+                drawNumber([8, 8, 8], right: right, top: top, digit: Self.digit, color: Praxis.ink.opacity(0.045), in: context)
+            }
+            drawNumber([1, 3, 2], right: right, top: upper, digit: Self.digit, color: Praxis.ink, in: context)
+            drawNumber([8, 4], right: right, top: lower - Self.digit.height, digit: Self.digit, color: Praxis.ink, in: context)
+            drawNumber([6, 8], right: right, top: lower + 18, digit: Self.small, color: Praxis.ink, in: context)
             drawStroke(in: context)
         }
     }
 
+    private func gradient(_ top: Color, _ bottom: Color, in rect: CGRect) -> GraphicsContext.Shading {
+        .linearGradient(Gradient(colors: [top, bottom]), startPoint: CGPoint(x: rect.midX, y: rect.minY), endPoint: CGPoint(x: rect.midX, y: rect.maxY))
+    }
+
     private func drawDevice(in context: GraphicsContext) {
-        var hose = Path()
-        hose.move(to: CGPoint(x: -8, y: 318))
-        hose.addCurve(to: CGPoint(x: 34, y: 262), control1: CGPoint(x: 10, y: 318), control2: CGPoint(x: 14, y: 262))
-        context.stroke(hose, with: .color(Praxis.dusk), style: StrokeStyle(lineWidth: 10, lineCap: .round))
-        context.fill(Path(roundedRect: CGRect(x: 17, y: 252, width: 20, height: 20), cornerRadius: 5), with: .color(Praxis.data))
+        var soft = context
+        soft.addFilter(.blur(radius: 14))
+        soft.fill(Path(roundedRect: CGRect(x: casing.minX + 14, y: casing.minY + 30, width: casing.width - 28, height: casing.height - 26), cornerRadius: 44),
+                  with: .color(Color.black.opacity(0.12)))
+        context.fill(Path(roundedRect: casing, cornerRadius: 50), with: .color(Praxis.shellEdge))
+        let front = CGRect(x: casing.minX, y: casing.minY, width: casing.width - 1.5, height: casing.height - 3)
+        context.fill(Path(roundedRect: front, cornerRadius: 49), with: gradient(Praxis.shellTop, Praxis.shellBottom, in: front))
+        let screen = CGRect(x: casing.minX + 18, y: casing.minY + 18, width: casing.width - 36, height: 256)
+        context.fill(Path(roundedRect: screen, cornerRadius: 28), with: gradient(Praxis.screenTop, Praxis.screenBottom, in: screen))
+        label("SYS", at: CGPoint(x: 20, y: upper), in: context)
+        label("DIA", at: CGPoint(x: 20, y: lower - Self.digit.height), in: context)
+        label("PUL", at: CGPoint(x: 20, y: lower + 34), in: context)
 
-        let shell = Path(roundedRect: casing, cornerRadius: 40)
-        var shaded = context
-        shaded.addFilter(.shadow(color: Color.black.opacity(0.10), radius: 14, x: 0, y: 8))
-        shaded.fill(shell, with: .color(Praxis.card))
-        context.stroke(shell, with: .color(Praxis.tick), lineWidth: 1)
-        let screen = CGRect(x: casing.minX + 18, y: casing.minY + 18, width: casing.width - 36, height: 224)
-        context.fill(Path(roundedRect: screen, cornerRadius: 22), with: .color(Praxis.screen))
-        label("SYS", at: CGPoint(x: casing.minX + 32, y: upper), in: context)
-        label("DIA", at: CGPoint(x: casing.minX + 32, y: lower - 72), in: context)
-
-        let center = CGPoint(x: casing.midX, y: casing.maxY - 40)
-        context.fill(Path(ellipseIn: CGRect(x: center.x - 22, y: center.y - 22, width: 44, height: 44)), with: .color(Praxis.data))
+        let key = CGRect(x: casing.midX - 21, y: casing.maxY - 56, width: 42, height: 42)
+        context.fill(Path(ellipseIn: key), with: gradient(Praxis.keyTop, Praxis.keyBottom, in: key))
         var power = Path()
-        power.addArc(center: CGPoint(x: center.x, y: center.y + 1), radius: 8.5, startAngle: .degrees(-50), endAngle: .degrees(230), clockwise: false)
-        power.move(to: CGPoint(x: center.x, y: center.y - 11))
-        power.addLine(to: CGPoint(x: center.x, y: center.y - 1))
-        context.stroke(power, with: .color(Praxis.paper), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
+        power.addArc(center: CGPoint(x: key.midX, y: key.midY + 1), radius: 8, startAngle: .degrees(-50), endAngle: .degrees(230), clockwise: false)
+        power.move(to: CGPoint(x: key.midX, y: key.midY - 10))
+        power.addLine(to: CGPoint(x: key.midX, y: key.midY - 1))
+        context.stroke(power, with: .color(Praxis.paper), style: StrokeStyle(lineWidth: 2, lineCap: .round))
     }
 
     private func label(_ text: String, at point: CGPoint, in context: GraphicsContext) {
@@ -88,7 +95,7 @@ private struct DeviceDrawing: View, Animatable {
     }
 
     private func drawStroke(in context: GraphicsContext) {
-        let x: CGFloat = 288
+        let x: CGFloat = 290
         let reach = min(progress / 0.4, 1)
         let grown = min(max((progress - 0.4) / 0.6, 0), 1)
         let start = casing.maxX + 9
@@ -114,24 +121,25 @@ private struct DeviceDrawing: View, Animatable {
     // MARK: Ziffern der Anzeige
 
     /// Sieben Balken: oben, rechts oben, rechts unten, unten, links unten, links oben, Mitte.
-    private static let segments: [Int: String] = [1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 8: "abcdefg"]
+    private static let segments: [Int: String] = [1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 6: "afgedc", 8: "abcdefg"]
 
-    private func drawNumber(_ digits: [Int], top: CGFloat, in context: GraphicsContext) {
-        let width: CGFloat = 34
-        let right = casing.maxX - 36
+    private func drawNumber(_ digits: [Int], right: CGFloat, top: CGFloat, digit size: CGSize, color: Color, in context: GraphicsContext) {
+        // Leicht nach rechts geneigt, der Fuß jeder Zahl bleibt stehen.
+        var leaning = context
+        leaning.concatenate(CGAffineTransform(a: 1, b: 0, c: -0.07, d: 1, tx: 0.07 * (top + size.height), ty: 0))
         for (index, digit) in digits.reversed().enumerated() {
-            let x = right - CGFloat(index + 1) * width - CGFloat(index) * width * 0.3
+            let x = right - CGFloat(index + 1) * size.width - CGFloat(index) * size.width * 0.3
             for segment in Self.segments[digit] ?? "" {
-                context.fill(Self.shape(segment, in: CGRect(x: x, y: top, width: width, height: 72)), with: .color(Praxis.ink))
+                leaning.fill(Self.shape(segment, in: CGRect(origin: CGPoint(x: x, y: top), size: size)), with: .color(color))
             }
         }
     }
 
     /// Ein Balken: Sechseck mit spitzen Enden, dazwischen ein schmaler Spalt.
     private static func shape(_ segment: Character, in rect: CGRect) -> Path {
-        let thick: CGFloat = 7.6
+        let thick = rect.height * 0.106
         let half = thick / 2
-        let space: CGFloat = 1.1
+        let space = rect.height * 0.015
         let isFlat = segment == "a" || segment == "g" || segment == "d"
         let left = rect.minX + half
         let right = rect.maxX - half

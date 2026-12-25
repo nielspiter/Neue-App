@@ -102,6 +102,8 @@ Funktionen und Menüführung wie SmartBP in den Kernfunktionen, eigenes Aussehen
 **Stand der Gestaltung 25.12.2026 („Der Strich trägt die Seite“, ersetzt oben Menü und Startseite):** Menü Heute · Verlauf · Bericht,
 Eintragen als ein Knopf auf Heute, Einstellungen oben rechts. Verglichen wird nur mit dem eigenen Ziel, zwei Obergrenzen („Im Ziel“ /
 „Nicht im Ziel“), ohne Stufen, Ampel, Lob oder Tadel. Puls ist freiwillig. Leitlinien-Farben und Foto-Ablesen sind nicht gebaut.
+Eine Zeichnung für alles: ein Strich je Tageszeit, auf Heute, in der Messwoche, im Bericht und im PDF; der Kranz ist entfallen. Das PDF ist für
+jeden Zeitraum gratis; Bericht und Bezahlseite sagen das mit denselben Worten.
 
 ## 4. Nie ähnlich (Apple 4.1)
 Name, Symbol, Farben (Leitbild: Blau/Rot), Texte, Bildschirmfotos und Tarifnamen des Leitbilds werden nicht verwendet.

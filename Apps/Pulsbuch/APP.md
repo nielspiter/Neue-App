@@ -11,12 +11,12 @@ Bericht (PDF/CSV) mitgeben. Nur Tagebuch: misst nicht, deutet nicht, ersetzt kei
 | Bundle-ID | `com.nielspiter.pulsbuch` |
 | Proxy-ID | keine (keine KI-Auswertung) |
 | Abos | `pulsbuch.premium.yearly` 39,99 € (7 Tage gratis), `pulsbuch.premium.monthly` 6,99 €; **kein Wochenabo** |
-| Gratis | eintragen ohne Grenze, Verlauf, Filter, Diagramm 30 Tage, Arzt-Bericht PDF/CSV, Erinnerungen, Apple Health |
+| Gratis | eintragen ohne Grenze, Verlauf, Filter, Diagramm 7 und 30 Tage, Arzt-Bericht PDF/CSV für jeden Zeitraum, Erinnerungen, Apple Health |
 | Abo | mehrere Personen, Vergleich mit dem Zeitraum davor (morgens/abends), 90 Tage/alles im Diagramm |
-| Aufbau | Wort-Leiste Heute · Verlauf · Bericht, Einstellungen oben rechts; Eintragen als ein Knopf unten; Begrüßung → Zeiten → Zielfrage ohne Vorauswahl (`GoalQuestionView`) → Plan → App; Tagesblatt, Messwoche-Abschluss (`WeekDoneView`), PDF-Vorschau mit Name, CSV und Teilen; eigene Bezahlseite (`OfferView`) |
-| Eigenes Bild | „Der Strich“ vom oberen zum unteren Wert in echter Länge: Heute, Eintragen, Verlauf, Tag, Bericht, PDF, Messwoche (Kranz), Vergleich, Personen, Bezahlseite, Leiste (`Sources/Views/Pressure.swift`); Vergleich und Bezahlseite teilen sich `CompareFigure` |
+| Aufbau | Wort-Leiste Heute · Verlauf · Bericht, Einstellungen oben rechts; Eintragen als ein Knopf unten; Begrüßung → Zeiten → Zielfrage ohne Vorauswahl (`GoalQuestionView`) → Plan → App; Tagesblatt, Messwoche-Abschluss (`WeekDoneView`), PDF-Vorschau mit Name und Geburtsdatum (freiwillig, nur lokal gespeichert, sonst Schreiblinie), CSV und Teilen; eigene Bezahlseite (`OfferView`) |
+| Eigenes Bild | „Der Strich“ vom oberen zum unteren Wert in echter Länge: Heute, Eintragen, Verlauf, Tag, Bericht, PDF, Messwoche, Vergleich, Personen, Bezahlseite, Leiste (`Sources/Views/Pressure.swift`); Vergleich und Bezahlseite teilen sich `CompareFigure` |
 | Ziel und Mittel | zwei Obergrenzen („unter 135“, „unter 85“), kein Bereich. Heute, Woche und Verlauf zeigen das Mittel je Tageszeit in ganzen Zahlen, geprüft wird ungerundet; rundet es auf das Ziel, obwohl es darunter liegt, steht Ziel − 1 (`Average.shown`). Der Hinweis bei sehr hohem Wert prüft jede einzelne Messung (`Insights.veryHigh`) |
-| Farben | kühl-heller Grund; morgens dunkelgrau, abends blaugrau; Himbeere (morgens dunkel, abends heller) mit Pfeil nur für „nicht im Ziel“; gepunktet = Ziel, leerer Umriss = noch offen, kurzer Strich = keine Messung; Hauptknopf und Eingabemarke tintenviolett (`Sources/Views/Style.swift`) |
+| Farben | kühl-heller Grund; morgens dunkelgrau, abends blaugrau; Himbeere nur für „nicht im Ziel“: das abgesetzte Ende des Strichs und genau die betroffene Zahl; gepunktet = Ziel, kleiner leerer Umriss = noch offen, kurzer Strich = keine Messung; Hauptknopf und Eingabemarke tintenviolett (`Sources/Views/Style.swift`) |
 
 ## Eigener Nutzen (Apple 4.3)
 Schnellster Eintrage-Ablauf (3 Zahlen + 1 Tipp), Arzt-Bericht gratis, eigenes Ziel statt fremder Ampel, keine Werbung,

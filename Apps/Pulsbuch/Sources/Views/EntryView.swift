@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Kernablauf „Wert eintragen“ auf einer ruhigen Seite: drei Zahlen untereinander, rechts derselbe Strich auf derselben Skala wie auf
-/// Heute; er erscheint, sobald oberer und unterer Wert stehen. Nach jeder Zahl geht es von selbst weiter.
+/// Kernablauf „Wert eintragen“ auf einer ruhigen Seite: drei Zahlen untereinander, rechts wird daraus ein Strich, sobald oberer und
+/// unterer Wert stehen. Beim Tippen wird nichts beurteilt. Nach jeder Zahl geht es von selbst weiter.
 /// Zeit, Arm und Haltung stehen als eine Zeile da; alles Weitere hinter „Ändern“.
 /// Ziel: 3 Zahlen + 1 Tipp bis gespeichert.
 struct EntryView: View {
@@ -144,7 +144,7 @@ struct EntryView: View {
                 detailsRow
                 Keypad(height: sizes.key, textSize: sizes.keyText, onDigit: enter, onDelete: deleteDigit)
                     .padding(.top, 4)
-                Button { save() } label: { Text(isFirstOfTwo ? T("entry.save.next") : T("entry.save")) }
+                Button { save() } label: { Text(T("entry.save")) }
                     .buttonStyle(ActionButtonStyle())
                     .disabled(!canSave)
                     .accessibilityIdentifier("entry.save")
@@ -175,13 +175,6 @@ struct EntryView: View {
         return T("entry.sitting", part, place, Insights.readingsPerSitting)
     }
 
-    /// Nach dieser folgt noch eine: Der Knopf sagt es, und „Heute“ zählt danach die Pause herunter. Nicht nach einem sehr hohen Wert,
-    /// dann gelten die 30 Minuten Ruhe aus dem Hinweis.
-    private var isFirstOfTwo: Bool {
-        guard let s = Int(systolic), let d = Int(diastolic) else { return place == 1 }
-        return place == 1 && !Insights.isVeryHigh(systolic: s, diastolic: d)
-    }
-
     /// „Messung 132/84 von Mi. 24. Dez., 7:42 löschen?“
     private var deleteQuestion: String {
         guard let existing else { return T("entry.delete") }
@@ -209,12 +202,9 @@ struct EntryView: View {
     /// Zahlen an denselben Plätzen wie auf Heute, darunter der freiwillige Puls, rechts der Strich.
     private func numbers(_ sizes: Sizes) -> some View {
         GeometryReader { geo in
-            let room = geo.size.width - ScaleStroke.width - 8
+            let room = geo.size.width - Self.bar - 16
             ZStack(alignment: .topLeading) {
-                ScaleStroke(mean: entered, part: Daypart(date: date), target: people.active.target, height: sizes.field,
-                            progress: entered == nil ? 0 : 1)
-                    .animation(.easeOut(duration: 0.3), value: entered)
-                    .offset(x: geo.size.width - ScaleStroke.width, y: -ScaleStroke.headroom)
+                stroke(sizes, width: geo.size.width, room: room)
                 numberField(.systolic, sample: "000", size: sizes.digits, width: room)
                 numberField(.diastolic, sample: "00", size: sizes.digits, width: room)
                     .offset(y: sizes.digit + sizes.gap)
@@ -223,6 +213,37 @@ struct EntryView: View {
             }
         }
         .frame(height: sizes.full)
+    }
+
+    private static let bar: CGFloat = 24
+
+    /// Die Zahlen werden zum Strich: von jeder läuft eine feine Linie zu seinem Ende.
+    private func stroke(_ sizes: Sizes, width: CGFloat, room: CGFloat) -> some View {
+        let isShown = entered != nil
+        let x = width - Self.bar
+        return ZStack(alignment: .topLeading) {
+            Capsule().fill(Daypart(date: date).color)
+                .frame(width: Self.bar, height: sizes.field)
+                .scaleEffect(x: 1, y: isShown ? 1 : 0.12, anchor: .top)
+                .offset(x: x)
+            lead(.systolic, sizes: sizes, room: room, to: x - 13)
+            lead(.diastolic, sizes: sizes, room: room, to: x - 13).offset(y: sizes.field - 1.6)
+        }
+        .opacity(isShown ? 1 : 0)
+        .animation(.easeOut(duration: 0.3), value: isShown)
+        .accessibilityHidden(true)
+    }
+
+    private func lead(_ field: Field, sizes: Sizes, room: CGFloat, to end: CGFloat) -> some View {
+        let start = InkMetrics(text(of: field), size: fittedSize(field, sample: "000", size: sizes.digits, width: room)).width + 14
+        return Capsule().fill(Praxis.rest).frame(width: max(end - start, 0), height: 1.6).offset(x: start)
+    }
+
+    /// Zahl und Name passen immer nebeneinander: Drei breite Ziffern werden dafür etwas kleiner.
+    private func fittedSize(_ field: Field, sample: String, size: CGFloat, width: CGFloat) -> CGFloat {
+        let value = text(of: field)
+        let names = max(Praxis.width(name(field), Praxis.size(17, max: 26)) * 1.06, Praxis.width(unit(field), Praxis.size(15, relativeTo: .footnote, max: 22)))
+        return InkMetrics.fitting([value.isEmpty ? sample : value], size: size, width: width - names - 24)
     }
 
     /// Diese eine Messung, sobald oberer und unterer Wert stehen und möglich sind.
@@ -254,9 +275,9 @@ struct EntryView: View {
         let isActive = active == field
         let label = Praxis.size(17, max: 26)
         let small = Praxis.size(15, relativeTo: .footnote, max: 22)
-        let names = max(Praxis.width(name(field), label) * 1.06, Praxis.width(unit(field), small))
-        // Zahl und Name passen immer nebeneinander: Drei breite Ziffern werden dafür etwas kleiner.
-        let size = InkMetrics.fitting([value.isEmpty ? sample : value], size: full, width: width - names - 24)
+        let size = fittedSize(field, sample: sample, size: full, width: width)
+        // Die Linie zum Strich läuft auf der Unterkante des unteren Werts: Seine Worte stehen etwas darüber.
+        let lift: CGFloat = field == .diastolic ? 8 : 0
         let height = InkMetrics("0", size: full).height
         let ink = InkMetrics(value, size: size)
         let line = value.isEmpty ? InkMetrics(sample, size: size).width : ink.width
@@ -269,8 +290,8 @@ struct EntryView: View {
                 }
                 if isActive { Caret(height: ink.height).offset(x: value.isEmpty ? 0 : ink.width + 6, y: height - ink.height) }
                 BaseText(text: name(field), size: label, weight: isActive ? .semibold : .regular, color: tint, x: line + 18,
-                         baseline: height - small * 1.35)
-                BaseText(text: unit(field), size: small, color: tint, x: line + 18, baseline: height)
+                         baseline: height - lift - small * 1.35)
+                BaseText(text: unit(field), size: small, color: tint, x: line + 18, baseline: height - lift)
             }
             .frame(width: width, height: height + 12, alignment: .topLeading)
             .contentShape(Rectangle())
@@ -556,7 +577,7 @@ private struct Keypad: View {
                         .frame(maxWidth: .infinity).frame(height: height)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(KeyStyle(filled: false))
+                .buttonStyle(KeyStyle())
                 .accessibilityLabel(T("entry.key.delete"))
                 .accessibilityIdentifier("entry.key.delete")
             }
@@ -571,17 +592,15 @@ private struct Keypad: View {
                 .frame(maxWidth: .infinity).frame(height: height)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(KeyStyle(filled: true))
+        .buttonStyle(KeyStyle())
         .accessibilityIdentifier("entry.key.\(value)")
     }
 }
 
 private struct KeyStyle: ButtonStyle {
-    let filled: Bool
-
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(configuration.isPressed ? Praxis.soft : (filled ? Praxis.card : Color.clear), in: RoundedRectangle(cornerRadius: 16))
+            .background(configuration.isPressed ? Praxis.soft : Praxis.card, in: RoundedRectangle(cornerRadius: 16))
     }
 }
 
