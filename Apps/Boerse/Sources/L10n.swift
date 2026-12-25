@@ -94,6 +94,12 @@ enum Tausender {
 extension String {
     /// Erster Buchstabe groß.
     var satzanfang: String { prefix(1).uppercased(with: AppSprache.locale) + dropFirst() }
+
+    /// Nur zum Anzeigen: Um jeden Bindestrich steht ein unsichtbares Verbindungszeichen, sonst bräche „All-World“ im Wort um.
+    var festeStriche: String { replacingOccurrences(of: "-", with: "\u{2060}-\u{2060}") }
+
+    /// Nur zum Anzeigen: Hier darf nichts umbrechen, z. B. „Stand 18.12.2026“.
+    var zusammen: String { replacingOccurrences(of: " ", with: "\u{00A0}") }
 }
 
 extension Double {
@@ -121,11 +127,11 @@ extension Date {
     }
 }
 
-/// „Beträge ausblenden“ (Auge oben im Depot): alle Geldbeträge erscheinen als „•••• €“, Prozente bleiben sichtbar.
+/// „Beträge ausblenden“ (Auge oben im Depot): alle Geldbeträge erscheinen als „•••“, Prozente bleiben sichtbar.
 enum BetraegeAusblenden {
     static let key = "hideAmounts"
     static var aktiv: Bool { UserDefaults.standard.bool(forKey: key) }
-    static var platzhalter: String { "•••• " + (Locale(identifier: "de_DE@currency=" + Steuerland.aktuell.waehrung).currencySymbol ?? "") }
+    static let platzhalter = "•••"
 }
 
 extension Double {

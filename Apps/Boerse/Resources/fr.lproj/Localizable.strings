@@ -16,11 +16,10 @@
 "plan.tax.at" = "Autriche : aperçu de l’impôt retenu sur les revenus du capital (KESt).";
 "plan.tax.ch" = "Suisse : aperçu de l’impôt anticipé retenu.";
 "plan.start" = "Voir le portefeuille";
-"depot.empty.capture" = "Ajouter un avis d’opération";
+"depot.empty.capture" = "Ajouter un relevé";
 "depot.empty.demo" = "Voir un exemple";
 "plus.show" = "Voir Plus";
 "allowance.title" = "Abattement %@";
-"allowance.left" = "Encore disponible : %@";
 "allowance.order.over" = "Les revenus enregistrés dépassent le montant exonéré (%@). Une retenue d’impôt est possible.";
 "allowance.at.text" = "Revenus enregistrés cette année : %@. De nombreux revenus de placements sont soumis à une KESt de 27,5 %%.";
 "allowance.ch.text" = "Revenus enregistrés cette année : %@. Un remboursement intégral est possible sous certaines conditions.";
@@ -39,8 +38,8 @@
 "common.unknown" = "Non renseigné";
 "payouts.tax" = "Impôt retenu";
 "payouts.none" = "Aucune distribution saisie pour cette année.";
-"payouts.locked.title" = "Calendrier avec Plus";
-"payouts.locked.text" = "Plus affiche vos distributions mois par mois.";
+"payouts.locked.title" = "Chiffres clés avec Plus";
+"payouts.locked.text" = "Plus affiche vos 12 derniers mois, la moyenne mensuelle et le rapport au prix payé.";
 "payouts.year.prev" = "Année précédente";
 "payouts.year.next" = "Année suivante";
 "glossary.intro" = "Les termes de vos documents, expliqués brièvement.";
@@ -76,7 +75,6 @@
 "booking.payout" = "Distribution";
 "booking.fee" = "Frais";
 "booking.tax" = "Impôt";
-"booking.fees.taxes" = "Frais %@ · Impôts %@";
 "sector.broad" = "Plusieurs secteurs";
 "sector.finance" = "Finance";
 "sector.insurance" = "Assurance";
@@ -88,7 +86,6 @@
 "sector.other" = "Autres";
 "position.pieces" = "%@ titres";
 "position.cost" = "Prix de revient";
-"position.edit" = "Informations";
 "position.edit.footer" = "Si vous modifiez le cours, il est daté d’aujourd’hui. Saisissez donc un cours actuel. Code pays : DE ou US, par exemple.";
 "position.price" = "Prix unitaire";
 "position.type" = "Type";
@@ -104,8 +101,8 @@
 "capture.pdf" = "PDF ou image depuis Fichiers";
 "capture.manual" = "Saisir à la main";
 "capture.reading" = "Lecture du document …";
-"capture.failed" = "Trop peu d’informations lisibles sur ce document. Essayez une photo plus nette ou saisissez à la main. Belego lit les avis rédigés en allemand.";
-"capture.tip3" = "La lecture se fait sur cet iPhone. Seules les lignes avec vos chiffres sont enregistrées, pas le nom, l’adresse ni l’IBAN.";
+"capture.failed" = "La photo était peu lisible. Reprenez-la plus nette ou saisissez à la main.";
+"capture.tip3" = "Pour les relevés en allemand. La lecture se fait sur cet iPhone. Seules les lignes avec vos chiffres sont enregistrées, pas votre nom, adresse ou IBAN.";
 "capture.discard" = "Abandonner";
 "field.kind" = "Opération";
 "field.date" = "Date";
@@ -122,7 +119,7 @@
 "common.close" = "Fermer";
 "common.done" = "OK";
 "paywall.headline" = "Belego Plus";
-"paywall.sub" = "Lecture illimitée de documents, avec frais, impôts et distributions en un coup d’œil.";
+"paywall.sub" = "Chaque relevé, tous les frais et impôts.";
 "paywall.b.positions" = "Positions";
 "profile.section.depot" = "Portefeuille et impôts";
 "profile.country" = "Pays de résidence fiscale";
@@ -151,7 +148,6 @@
 "lock.reason" = "Déverrouiller Belego";
 "lock.title" = "Belego est verrouillée";
 "lock.unlock" = "Déverrouiller";
-"profile.lock.footer" = "À l’ouverture, l’app demande Face ID, Touch ID ou votre code. Utile quand d’autres tiennent votre iPhone.";
 "amounts.hide" = "Masquer les montants";
 "amounts.show" = "Afficher les montants";
 "payouts.figures" = "Chiffres";
@@ -212,7 +208,6 @@
 "depot.value.title" = "Valeur du portefeuille";
 "depot.analysis.link" = "Analyse";
 "depot.period" = "%@ · d’après vos justificatifs jusqu’au %@";
-"depot.order.left" = "%@ de la demande de dispense encore inutilisés";
 "depot.fees.title" = "Frais payés directement";
 "depot.fees.period" = "Frais de courtage des 12 derniers mois, d’après vos avis d’opération";
 "position.what.title" = "Qu’est-ce que c’est ?";
@@ -243,7 +238,7 @@
 "demo.remove" = "Retirer";
 "field.withholding" = "Retenue à la source (étranger)";
 "payouts.possible.note" = "En pointillé : paiement possible d'après l'an dernier. Une hypothèse, pas une promesse.";
-"plan.start.first" = "Ajouter le premier avis";
+"plan.start.first" = "Ajouter le premier relevé";
 "position.booking.edit" = "Corriger l'opération";
 "position.bookings.footer" = "Touchez pour corriger, balayez à gauche pour supprimer. La position est ensuite recalculée.";
 
@@ -256,10 +251,8 @@
 "pay.trial.note" = "Essai gratuit de %d jours";
 "pay.period.year" = "an";
 "pay.period.month" = "mois";
-"pay.fine.trial" = "%1$d jours gratuits. Premier prélèvement le %2$@ : %3$@ par %4$@. Renouvellement automatique. Résiliable à tout moment, au plus tard 24 heures avant la fin de la période.";
-"pay.fine.plain" = "%1$@ par %2$@. Renouvellement automatique, résiliable à tout moment dans les Réglages.";
-"pay.reminder" = "Nous vous rappellerons au jour %d par notification, avant la fin de l'essai gratuit.";
-"pay.reminder.ask" = "Si vous autorisez les notifications, nous vous rappellerons au jour %d, avant la fin de l'essai gratuit.";
+"pay.reminder" = "Nous vous envoyons un rappel le jour %d.";
+"pay.reminder.ask" = "Rappel le jour %d si vous autorisez les notifications.";
 "pay.unavailable" = "Les abonnements n'ont pas pu être chargés. Vérifiez votre connexion Internet.";
 "pay.retry" = "Réessayer";
 "pay.dev" = "Débloquer l'accès test (TestFlight uniquement)";
@@ -274,8 +267,8 @@
 "pay.restore" = "Restaurer";
 "pay.terms" = "Conditions";
 "pay.privacy" = "Confidentialité";
-"pay.line.trial" = "Premier prélèvement %1$@ : %2$@ par %3$@";
-"pay.line" = "%1$@ par %2$@, résiliable à tout moment";
+"pay.line.trial" = "Premier débit le %1$@ : %2$@, puis chaque année.";
+"pay.line" = "%1$@ par %2$@, renouvelé automatiquement.";
 "onb.price.trial" = "Utilisation gratuite. Plus est facultatif : %1$d jours gratuits, puis %2$@ par %3$@.";
 "onb.price" = "Utilisation gratuite. Plus est facultatif : %1$@ par %2$@.";
 "onb.price.none" = "Utilisation gratuite. Plus est facultatif.";
@@ -348,15 +341,14 @@
 "cluster.single" = "%@ représente %@ de votre portefeuille.";
 "depot.fees.short" = "Frais de courtage, 12 mois";
 "capture.head" = "Faire lire un relevé";
-"capture.line" = "Lit les avis rédigés en allemand (Allemagne, Autriche, Suisse). Vous vérifiez chaque chiffre avant l’enregistrement.";
+"capture.line" = "Vous vérifiez chaque chiffre avant d’enregistrer.";
 "capture.camera" = "Photographier le relevé";
 "capture.free.left" = "Gratuit : encore %@";
-"capture.free.none" = "Lectures gratuites épuisées";
+"capture.free.none" = "3 relevés gratuits sur 3 utilisés";
 "paywall.unlimited" = "sans limite";
 "paywall.b.documents" = "Lecture des relevés";
 "paywall.b.taxes" = "Impôts et frais";
-"paywall.b.extra" = "Calendrier et export CSV";
-"paywall.free" = "La saisie manuelle (jusqu’à 10 positions) et le lexique sont toujours gratuits.";
+"paywall.b.extra" = "Chiffres clés et export CSV";
 "plan.depot" = "Votre portefeuille";
 "plan.line" = "Vous confirmez chaque chiffre.";
 "glossary.more" = "Autres termes";
@@ -368,7 +360,7 @@
 "count.payouts.few" = "%@ versements";
 "count.payouts.many" = "%@ versements";
 "profile.exemption" = "Exonération (Allemagne)";
-"glossary.own.from" = "De votre avis d’opération « %@ » · %@";
+"glossary.own.from" = "De votre relevé « %@ » · %@";
 "pay.notification" = "Votre essai gratuit se termine dans deux jours. Si vous ne souhaitez pas continuer, résiliez au moins 24 heures avant la fin : dans Belego, « Moi », « Gérer ou résilier l’abonnement ».";
 
 /* Runde 7 */
@@ -381,7 +373,7 @@
 "field.sum" = "Montant";
 "field.taxcredit" = "Impôt recrédité";
 "position.result.title" = "Qu’est-ce que cela a donné ?";
-"depot.next" = "Saisir le document suivant";
+"depot.next" = "Ajouter le relevé suivant";
 "q.welcome.answer" = "Votre banque les facture pour l’exécution de l’achat.";
 "allowance.at.credit" = "Retenu selon vos documents : %1$@. Dont recrédité par compensation des pertes : %2$@.";
 "allowance.note.de" = "Estimation fondée sur les distributions, gains et pertes enregistrés. L’exonération partielle des fonds (30 % pour les fonds en actions) et le revenu forfaitaire (Vorabpauschale) ne sont pas pris en compte. Aucun conseil fiscal.";
@@ -409,8 +401,27 @@
 "field.date.pay" = "Date de paiement";
 "check.math.entered" = "Quantité × cours = %@, la valeur saisie est %@.";
 "check.sum.off" = "Avec les frais et impôts, cela donne %1$@, le relevé indique %2$@. Veuillez vérifier.";
-"check.date.other" = "C’est la date de valeur ou une autre date du relevé. Veuillez vérifier la date d’opération.";
+"check.date.other" = "C’est la date de valeur ou un autre jour. À vérifier.";
 "position.paid.sum" = "payé, avec %@ de frais";
 "position.paid.only" = "payé";
 "depot.order.of" = "%1$@ sur %2$@";
 "profile.tax.note" = "Règles fiscales applicables";
+
+/* Runde 10, Entwurf H2 */
+"profile.lock.sub" = "Avec Face ID, Touch ID ou le code";
+"land.de.sub" = "Abattement et ordre d’exonération";
+"land.at.sub" = "Impôt retenu sur les revenus (KESt)";
+"land.ch.sub" = "Impôt anticipé retenu";
+"paywall.b.hand" = "Saisie manuelle, lexique";
+"pay.cancel" = "Résiliable jusqu’à 24 heures avant l’échéance.";
+"allowance.free" = "Encore disponible";
+"allowance.payouts" = "Distributions %@";
+"allowance.sales" = "Plus-values %@";
+"capture.tap" = "Touchez un chiffre pour le modifier.";
+"capture.withplus" = "Continuer avec Plus";
+"capture.gratis" = "gratuit";
+"booking.incl" = "dont %@ de frais";
+"analysis.locked.example" = "Exemple, pas vos chiffres";
+"common.example" = "Exemple";
+"payouts.figures.same" = "Rien n’a été retenu jusqu’ici, le montant est donc égal au net.";
+"payouts.figures.differ" = "Le montant net est ce qui est arrivé après impôts et frais.";

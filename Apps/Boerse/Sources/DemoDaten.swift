@@ -17,6 +17,17 @@ enum Foto {
         guard an else { return nil }
         return Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 12))
     }
+
+    /// Weitere Schalter der Bildschirmfotos (`-shotOhnePlus YES`, `-shotOhneRest YES`, `-shotAnkunft YES`, `-shotUnten YES`, `-shotMonat YES`).
+    static func schalter(_ name: String) -> Bool { an && UserDefaults.standard.bool(forKey: name) }
+
+    static var ziel: String? { an ? UserDefaults.standard.string(forKey: "shotOpen") : nil }
+
+    /// `-shotBreite 320`: zeichnet die App so schmal wie das kleinste iPhone, das es als Simulator nicht mehr gibt.
+    static var breite: CGFloat? {
+        let b = UserDefaults.standard.double(forKey: "shotBreite")
+        return an && b > 0 ? CGFloat(b) : nil
+    }
 }
 
 /// Nur für Bildschirmfotos: Die App bleibt leer, bis der gewünschte Bildschirm offen ist. So wird nie versehentlich das Depot fotografiert.
@@ -26,11 +37,11 @@ final class FotoZiel {
     static let shared = FotoZiel()
 
     /// Ziele, die im Erfassen liegen.
-    nonisolated static let erfassen = ["erfassen", "pruefen", "pruefen-unsicher", "pruefen-summe", "pruefen-nachfrage", "pruefen-ganz", "pruefen-keine",
+    nonisolated static let erfassen = ["erfassen", "erfassen-liest", "erfassen-unlesbar", "pruefen", "pruefen-zwei-gebuehren", "pruefen-steuer", "pruefen-gebuehr-fehlt", "pruefen-unsicher", "pruefen-summe", "pruefen-nachfrage", "pruefen-ganz", "pruefen-keine",
                                                "pruefen-zwei-summen", "gutschrift",
-                                               "hand", "hand-frage"]
+                                               "hand", "hand-voll", "hand-frage"]
 
-    var wartet = Foto.an && (["auswertung", "kosten", "position", "positionswert", "belege", "belegzeile", "summe"] + FotoZiel.erfassen)
+    var wartet = Foto.an && (["auswertung", "kosten", "position", "positionswert", "angaben", "verkaufte", "steuer", "belege", "belegzeile", "summe"] + FotoZiel.erfassen)
         .contains(UserDefaults.standard.string(forKey: "shotOpen") ?? "")
     var begonnen = false
     var erreicht = false
@@ -57,6 +68,31 @@ enum Beispielbeleg {
     static func seite(verwischt: [String] = [], ersetze: [String: String] = [:]) -> DokumentLeser.GelesenesDokument {
         let zeilen = ersetze.reduce(DemoDaten.zeilen(daten)) { $0.replacingOccurrences(of: $1.key, with: $1.value) }
         return zeichne("Wertpapierabrechnung Kauf\n" + name + "\n" + zeilen, verwischt: verwischt)
+    }
+
+    /// Nur für Bildschirmfotos und Tests: derselbe Beleg als hochkant und schief aufgenommenes Foto, daneben der Tisch. `rahmen` nennt je
+    /// Zeile, wo ihre Ecken auf dem Foto liegen, so wie die Texterkennung es tut.
+    @MainActor
+    static func schiefesFoto(grad: CGFloat = 7) -> (bild: UIImage, zeilen: [Leseblick.Zeile]) {
+        let seite = zeichne("Wertpapierabrechnung Kauf\n" + DemoDaten.zeilen(daten))
+        guard let papier = seite.seiten.first else { return (UIImage(), []) }
+        let groesse = CGSize(width: 1200, height: 1600), winkel = grad * .pi / 180
+        let lage = CGAffineTransform(translationX: groesse.width / 2, y: groesse.height / 2).rotated(by: winkel).scaledBy(x: 1.3, y: 1.3)
+            .translatedBy(x: -papier.size.width / 2, y: -papier.size.height / 2)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let bild = UIGraphicsImageRenderer(size: groesse, format: format).image { kontext in
+            UIColor(red: 0.47, green: 0.38, blue: 0.3, alpha: 1).setFill()
+            kontext.fill(CGRect(origin: .zero, size: groesse))
+            kontext.cgContext.concatenate(lage)
+            papier.draw(at: .zero)
+        }
+        let zeilen = seite.zeilen.map { zeile -> Leseblick.Zeile in
+            let r = DokumentLeser.pixelRahmen(zeile.rahmen, bildgroesse: papier.size)
+            return Leseblick.Zeile(text: zeile.text, links: CGPoint(x: r.minX, y: r.minY).applying(lage), rechts: CGPoint(x: r.maxX, y: r.minY).applying(lage),
+                                   unten: CGPoint(x: r.minX, y: r.maxY).applying(lage))
+        }
+        return (bild, zeilen)
     }
 
     /// Zeichnet einen Belegtext als schmale Seite und gibt dazu, was die Texterkennung liefert: jede Zeile mit ihrer Lage.
@@ -267,6 +303,17 @@ enum DemoDaten {
     Kurs EUR 220,00
     Kurswert EUR 1.100,00
     Provision
+    """
+
+    /// Nur für Bildschirmfotos und Tests: Ausschüttung, deren Steuer nicht zu lesen ist.
+    static let steuerOffenText = """
+    Ausschüttung Investmentfonds
+    Vanguard FTSE All-World UCITS ETF (Dist)
+    ISIN IE00BK5BQT80
+    Zahltag 15.12.2026
+    Stück 85
+    Bruttobetrag EUR 16,15
+    Kapitalertragsteuer
     """
 
     /// Nur für Bildschirmfotos (`-seedSale YES`): zehn Stück der größten Position verkauft.

@@ -42,17 +42,17 @@ struct PositionView: View {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
                     kopf(markiert: g.weg.summe)
-                    entstehung(g).padding(.top, 24)
+                    entstehung(g).padding(.trailing, schriftgroesse.isAccessibilitySize ? 0 : Bandform.platz).padding(.top, 20)
                 }
                 .backgroundPreferenceValue(Bandanker.self) { anker in
                     GeometryReader { geo in
                         if let start = anker[.start], let summe = anker[.summe] {
-                            Bestandsband(start: geo[start], summe: geo[summe], mitWeg: !schriftgroesse.isAccessibilitySize)
+                            Bestandsband(start: geo[start], summe: geo[summe], rand: geo.size.width, mitWeg: !schriftgroesse.isAccessibilitySize)
                         }
                     }
                 }
                 wasHabeIchBezahlt(g).padding(.top, 24)
-                wasIstDas.padding(.top, stil.abstandAbschnitt)
+                wasIstDas.padding(.top, 24)
                 VStack(alignment: .leading, spacing: 0) {
                     NavigationLink {
                         PositionAngabenView(position: position, onLeer: { dismiss() })
@@ -67,7 +67,7 @@ struct PositionView: View {
                     }
                     .buttonStyle(.plain)
                 }
-                .padding(.top, stil.abstandAbschnitt)
+                .padding(.top, 16)
             }
             .textGrenze()
             .padding(.horizontal, stil.rand)
@@ -101,35 +101,33 @@ struct PositionView: View {
         let kurz = Kurzname.teile(position.name).name
         let gesamt = Rechner.depotwert(positionen.map(\.daten))
         return VStack(alignment: .leading, spacing: 0) {
-            Text(kurz)
-                .font(stil.kopf)
-                .foregroundStyle(stil.tinte)
-                .fixedSize(horizontal: false, vertical: true)
-                .nebenbei()
-                .accessibilityAddTraits(.isHeader)
+            Titel(kurz.festeStriche, rang: .abschnitt)
+                .accessibilityLabel(kurz)
             // Bei größter Schrift bleibt oben Platz für den Bestand; die Kennung steht dann unter „Angaben und Buchungen“.
             if !schriftgroesse.isAccessibilitySize {
                 Text((Kurzname.zusatz(position.name) ?? position.art.titel) + "\u{00A0}· " + position.isin)
                     .font(stil.zeile)
                     .foregroundStyle(stil.gedaempft)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 1)
             }
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text(position.wert.geld)
-                    .font(stil.depotwert)
-                    .monospacedDigit()
+                    .font(betraegeAus ? stil.depotwertPunkte : stil.depotwert)
                     .foregroundStyle(stil.tinte)
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
                     .markerStreifen(da: herkunft == nil)
-                // Die Stückzahl steht rechts, weil dort der Marker zu den Belegen hinunterläuft.
+                // Die Stückzahl steht rechts, weil dort der Marker zu den Belegen hinunterläuft. Umbrechen darf die Zeile nur nach dem Punkt.
                 FlexZeile(abstand: 8) {
-                    Text(T("field.price") + " " + position.letzterKurs.geld + "\u{00A0}· " + T("depot.asof", position.kursStand.local(date: .numeric, time: .omitted)))
+                    Text((T("field.price") + " " + position.letzterKurs.geld).zusammen + "\u{00A0}· "
+                         + T("depot.asof", position.kursStand.local(date: .numeric, time: .omitted)).zusammen)
                         .fixedSize(horizontal: false, vertical: true)
-                    FlexLuecke()
-                    Text(Stueckzahl.text(position.stueck))
-                        .font(stil.zeileStark).foregroundStyle(stil.tinte).fixedSize()
-                        .anchorPreference(key: Bandanker.self, value: .bounds) { markiert ? [.start: $0] : [:] }
+                    if !schriftgroesse.isAccessibilitySize {
+                        Spacer(minLength: 8)
+                        // Vor der Rundung des Bands: 10 vor dem Ende der Liste.
+                        stueckzahl(markiert).padding(.trailing, Bandform.platz + 10)
+                    }
                 }
                 .font(stil.zeile)
                 .monospacedDigit()
@@ -138,16 +136,23 @@ struct PositionView: View {
             }
             .accessibilityElement(children: .combine)
             .herkunftAntippbar(hinweis: T("depot.sum.hint")) { herkunft = kursHerkunft }
-            .padding(.top, 16)
+            .padding(.top, 13)
             if gesamt > 0 {
                 Text(T("position.share", (position.wert * 100 / gesamt).prozent))
                     .font(stil.zeile)
                     .monospacedDigit()
                     .foregroundStyle(stil.gedaempft)
                     .nebenbei()
-                    .padding(.top, 4)
+                    .padding(.top, 2)
             }
+            if schriftgroesse.isAccessibilitySize { stueckzahl(markiert).nebenbei().padding(.top, 4) }
         }
+    }
+
+    private func stueckzahl(_ markiert: Bool) -> some View {
+        Text(Stueckzahl.text(position.stueck))
+            .font(stil.zeileStark).monospacedDigit().foregroundStyle(stil.tinte).fixedSize()
+            .anchorPreference(key: Bandanker.self, value: .bounds) { markiert ? [.start: $0] : [:] }
     }
 
     /// Kurz und zuletzt: zwei Zeilen, der Rest mit einem Tipp.
@@ -173,7 +178,7 @@ struct PositionView: View {
     /// Käufe, Verkäufe und Kapitalmaßnahmen als Belegliste, neueste oben. Kurs und Gebühr stehen im Beleg dahinter.
     private func entstehung(_ g: Entstehung) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Marke(T("position.history.title")).padding(.bottom, 12)
+            Marke(T("position.history.title")).padding(.bottom, 9)
             if let fehlt = g.fehlt {
                 Label(T("holding.missing", position.name, fehlt.eingabe), systemImage: "exclamationmark.circle")
                     .font(stil.text)
@@ -194,9 +199,9 @@ struct PositionView: View {
                     HStack(spacing: 8) {
                         Text(T("slips.all", String(g.schritte.count))).font(stil.reiheStark).foregroundStyle(stil.akzent)
                         Spacer(minLength: 0)
-                        Pfeil(nach: "chevron.down", farbe: stil.akzent)
+                        Pfeil(nach: .unten, farbe: stil.akzent)
                     }
-                    .frame(minHeight: 48)
+                    .frame(minHeight: 52)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -218,8 +223,8 @@ struct PositionView: View {
     private func summenZeile(_ g: Entstehung) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Linie(farbe: stil.papierRand)
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 8) {
                     FlexZeile {
                         Text("= " + Stueckzahl.text(position.stueck)).fixedSize(horizontal: false, vertical: true)
                         FlexLuecke()
@@ -239,7 +244,7 @@ struct PositionView: View {
                 // Hält den Betrag genau unter den Beträgen der Belege; der Pfeil selbst fehlt, hier öffnet sich nichts.
                 Pfeil().hidden()
             }
-            .padding(.top, 12)
+            .padding(.top, 15)
             .padding(.bottom, 4)
         }
         .accessibilityElement(children: .ignore)
@@ -286,7 +291,7 @@ struct PositionView: View {
                              g.verlauf.gebuehrenImEinstand > 0 ? T("position.paid.fees", g.verlauf.gebuehrenImEinstand.geld) : nil,
                              position.einstand.geld)
             }
-            betragsZeile(T("position.diff"), T("position.diff.note"), VerkaufteView.mitVorzeichen(position.wert - position.einstand), leicht: true)
+            betragsZeile(T("position.diff"), T("position.diff.note"), VerkaufteView.mitVorzeichen(position.wert - position.einstand))
             if erhalten.anzahl > 0 { betragsZeile(T("position.payouts.received"), nil, erhalten.netto.geld) }
         }
     }
@@ -316,21 +321,21 @@ struct PositionView: View {
         return Herkunft(titel: Kurzname.teile(position.name).name, fuss: T("source.price.hand", position.letzterKurs.geld, tag), rechnungen: weg)
     }
 
-    private func betragsZeile(_ titel: String, _ zusatz: String?, _ wert: String, leicht: Bool = false) -> some View {
+    private func betragsZeile(_ titel: String, _ zusatz: String?, _ wert: String) -> some View {
         VStack(spacing: 0) {
             Linie()
             FlexZeile(ausrichtung: .center) {
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(titel).font(stil.reihe).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
                     if let zusatz {
                         Text(zusatz).font(stil.notiz).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true).nebenbei()
                     }
                 }
                 FlexLuecke()
-                Text(wert).font(leicht ? stil.reihe : stil.reiheStark).monospacedDigit().foregroundStyle(stil.tinte).fixedSize()
+                Text(wert).font(stil.reiheStark).monospacedDigit().foregroundStyle(stil.tinte).fixedSize()
             }
-            .padding(.vertical, 6)
-            .frame(minHeight: zusatz == nil ? 51 : 59)
+            .padding(.vertical, 5)
+            .frame(minHeight: 52)
         }
         .accessibilityElement(children: .combine)
     }
@@ -346,26 +351,23 @@ struct Bandanker: PreferenceKey {
     }
 }
 
-/// Der Marker von der Stückzahl am rechten Rand hinunter zur Summe: 6 neben den Zeilen, 8 breit, er verdeckt nichts.
+/// Der Marker von der Stückzahl am rechten Rand hinunter zur Summe: 14 breit bis zum Rand der Seite. Die Liste daneben ist 26 schmaler, so
+/// verdeckt er nichts.
 struct Bandform: Shape {
-    static let abstand: CGFloat = 6, breite: CGFloat = 8
+    static let platz: CGFloat = 26, breite: CGFloat = 14
 
     let start: CGRect
     let summe: CGRect
-
-    /// Marker hinter der ganzen Zeile an einer Stelle, mindestens 22 hoch.
-    static func strich(_ r: CGRect) -> CGRect {
-        let hoehe = max(22, r.height + 2 * Markerlage.zeile.height)
-        return CGRect(x: r.minX - Markerlage.zeile.width, y: r.midY - hoehe / 2, width: r.width + 2 * Markerlage.zeile.width, height: hoehe)
-    }
+    /// Rechter Rand der Seite.
+    let rand: CGFloat
 
     func path(in rect: CGRect) -> Path {
-        let a = Self.strich(start), b = Self.strich(summe)
-        let innen = max(start.maxX, summe.maxX) + Self.abstand, aussen = innen + Self.breite
+        let a = Markerlage.strich(start), b = Markerlage.strich(summe)
+        let innen = rand - Self.breite, aussen = rand
         var p = Path()
         p.move(to: CGPoint(x: a.minX + a.height * Markerstrich.neigung, y: a.minY))
-        p.addArc(tangent1End: CGPoint(x: aussen, y: a.minY), tangent2End: CGPoint(x: aussen, y: b.maxY), radius: 14)
-        p.addArc(tangent1End: CGPoint(x: aussen, y: b.maxY), tangent2End: CGPoint(x: b.minX, y: b.maxY), radius: 14)
+        p.addArc(tangent1End: CGPoint(x: aussen, y: a.minY), tangent2End: CGPoint(x: aussen, y: b.maxY), radius: 16)
+        p.addArc(tangent1End: CGPoint(x: aussen, y: b.maxY), tangent2End: CGPoint(x: b.minX, y: b.maxY), radius: 16)
         p.addLine(to: CGPoint(x: b.minX, y: b.maxY))
         p.addLine(to: CGPoint(x: b.minX + b.height * Markerstrich.neigung, y: b.minY))
         p.addArc(tangent1End: CGPoint(x: innen, y: b.minY), tangent2End: CGPoint(x: innen, y: a.maxY), radius: 6)
@@ -380,10 +382,11 @@ struct Bandform: Shape {
 private struct Bandlinie: Shape {
     let start: CGRect
     let summe: CGRect
+    let rand: CGFloat
 
     func path(in rect: CGRect) -> Path {
-        let a = Bandform.strich(start), b = Bandform.strich(summe)
-        let x = max(start.maxX, summe.maxX) + Bandform.abstand + Bandform.breite / 2
+        let a = Markerlage.strich(start), b = Markerlage.strich(summe)
+        let x = rand - Bandform.breite / 2
         var p = Path()
         p.addLines([CGPoint(x: a.minX - 2, y: a.midY), CGPoint(x: x, y: a.midY), CGPoint(x: x, y: b.midY), CGPoint(x: b.minX - 2, y: b.midY)])
         return p
@@ -394,6 +397,7 @@ private struct Bandlinie: Shape {
 struct Bestandsband: View {
     let start: CGRect
     let summe: CGRect
+    let rand: CGFloat
     let mitWeg: Bool
     @State private var gezogen: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var ruhig
@@ -401,11 +405,11 @@ struct Bestandsband: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             if mitWeg {
-                Bandform(start: start, summe: summe).fill(stil.markeFlaeche)
-                    .mask { Bandlinie(start: start, summe: summe).trim(from: 0, to: gezogen).stroke(style: StrokeStyle(lineWidth: 44, lineJoin: .miter)) }
+                Bandform(start: start, summe: summe, rand: rand).fill(stil.markeBand)
+                    .mask { Bandlinie(start: start, summe: summe, rand: rand).trim(from: 0, to: gezogen).stroke(style: StrokeStyle(lineWidth: 44, lineJoin: .miter)) }
             } else {
-                strich(Bandform.strich(start))
-                strich(Bandform.strich(summe))
+                strich(Markerlage.strich(start))
+                strich(Markerlage.strich(summe))
             }
         }
         .allowsHitTesting(false)
@@ -416,7 +420,7 @@ struct Bestandsband: View {
     }
 
     private func strich(_ r: CGRect) -> some View {
-        Markerstrich().fill(stil.markeFlaeche).frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
+        Markerstrich().fill(stil.markeBand).frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
     }
 }
 
@@ -435,110 +439,97 @@ struct PositionAngabenView: View {
     @State private var terVorher = ""
     @State private var nameText = ""
     @State private var terText = ""
+    @FocusState private var landAktiv: Bool
 
     private var buchungen: [Buchung] { alleBuchungen.filter { $0.isin == position.isin } }
 
     var body: some View {
         List {
             Section {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("field.name")).font(stil.notiz).foregroundStyle(stil.gedaempft)
-                    TextField(T("field.name"), text: $nameText, axis: .vertical)
-                        .font(stil.zahl)
-                        .autocorrectionDisabled()
-                }
-                FlexZeile {
-                    Text(T("position.price"))
-                    FlexLuecke()
-                    TextField("0", text: $kursText, prompt: blass("0"))
-                        .keyboardType(.decimalPad)
-                        .multilineTextAlignment(schriftgroesse.isAccessibilitySize ? .leading : .trailing)
-                        .font(stil.zahl)
-                        .onSubmit(kursUebernehmen)
-                }
-                FlexZeile {
-                    Text(T("field.isin"))
-                    FlexLuecke()
-                    Text(position.isin).font(stil.zahl).foregroundStyle(stil.gedaempft).textSelection(.enabled)
-                }
-                Picker(T("position.type"), selection: Binding(get: { position.art }, set: { position.art = $0 })) {
-                    ForEach(PapierArt.allCases) { art in
-                        Text(art.titel).tag(art)
-                    }
-                }
-                FlexZeile {
-                    Text(T("position.ter"))
-                    FlexLuecke()
-                    TextField(0.2.feld(), text: $terText, prompt: blass(0.2.feld()))
-                        .keyboardType(.decimalPad)
-                        .multilineTextAlignment(schriftgroesse.isAccessibilitySize ? .leading : .trailing)
-                        .font(stil.zahl)
-                }
-                FlexZeile {
-                    Text(T("position.country"))
-                    FlexLuecke()
-                    TextField("DE", text: Binding(get: { position.land ?? "" },
-                                                  set: { position.land = $0.isEmpty ? nil : String($0.uppercased().prefix(3)) }), prompt: blass("DE"))
-                        .multilineTextAlignment(schriftgroesse.isAccessibilitySize ? .leading : .trailing)
-                        .textInputAutocapitalization(.characters)
-                        .autocorrectionDisabled()
-                }
-                Picker(T("position.sector"), selection: Binding(get: { position.branche ?? "" },
-                                                                set: { position.branche = $0.isEmpty ? nil : $0 })) {
-                    Text(T("common.unknown")).tag("")
-                    ForEach(Branche.allCases) { branche in
-                        Text(branche.titel).tag(branche.rawValue)
-                    }
-                }
-                FlexZeile {
-                    Text(T("position.provider"))
-                    FlexLuecke()
-                    TextField("Vanguard", text: Binding(get: { position.anbieter ?? "" },
-                                                        set: { position.anbieter = $0.isEmpty ? nil : $0 }), prompt: blass("Vanguard"))
-                        .multilineTextAlignment(schriftgroesse.isAccessibilitySize ? .leading : .trailing)
-                        .autocorrectionDisabled()
-                }
-                if !kursDeutungen.isEmpty {
+                angabe(oben: false) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(T("input.which")).font(stil.notiz).foregroundStyle(stil.pruefen)
-                        HStack(spacing: 24) {
-                            ForEach(kursDeutungen, id: \.self) { wert in
-                                Button { kursText = wert.genau } label: {
-                                    Text(wert.feld(2...8)).font(stil.zeileStark).monospacedDigit().foregroundStyle(stil.akzent)
-                                        .frame(minWidth: 44, minHeight: 44, alignment: .leading).contentShape(Rectangle())
-                                }
-                                .buttonStyle(.borderless)
-                            }
-                        }
+                        Text(T("field.name")).font(stil.notiz).foregroundStyle(stil.gedaempft)
+                        TextField(T("field.name"), text: $nameText, axis: .vertical).autocorrectionDisabled()
                     }
                 }
-                Button(T("common.save"), action: speichern)
-                    .disabled(!Eingabe.inOrdnung(kursText) || !kursDeutungen.isEmpty || !Eingabe.inOrdnung(terText))
-            } header: {
-                Text(T("position.edit"))
-            } footer: {
-                Text(T("position.edit.footer"))
+                angabe {
+                    feldZeile(T("position.price")) {
+                        TextField("0", text: $kursText, prompt: blass("0")).keyboardType(.decimalPad).onSubmit(kursUebernehmen)
+                    }
+                }
+                angabe {
+                    feldZeile(T("field.isin")) { Text(position.isin).foregroundStyle(stil.gedaempft).textSelection(.enabled) }
+                }
+                angabe {
+                    wahl(T("position.type"), Binding(get: { position.art }, set: { position.art = $0 }), PapierArt.allCases) { $0.titel }
+                }
+                angabe {
+                    feldZeile(T("position.ter")) {
+                        TextField(0.2.feld(), text: $terText, prompt: blass(0.2.feld())).keyboardType(.decimalPad)
+                    }
+                }
+                angabe {
+                    feldZeile(T("position.country")) {
+                        TextField("DE", text: landText, prompt: blass("DE")).focused($landAktiv)
+                            .textInputAutocapitalization(.characters)
+                            .autocorrectionDisabled()
+                    }
+                }
+                angabe {
+                    wahl(T("position.sector"), Binding(get: { position.branche ?? "" }, set: { position.branche = $0.isEmpty ? nil : $0 }),
+                         [""] + Branche.allCases.map(\.rawValue)) { $0.isEmpty ? T("common.unknown") : Branche.titel($0) }
+                }
+                angabe {
+                    feldZeile(T("position.provider")) {
+                        TextField("Vanguard", text: Binding(get: { position.anbieter ?? "" }, set: { position.anbieter = $0.isEmpty ? nil : $0 }),
+                                  prompt: blass("Vanguard"))
+                            .autocorrectionDisabled()
+                    }
+                }
+                if !kursDeutungen.isEmpty { angabe { deutung } }
+                if geaendert {
+                    angabe {
+                        Button(action: speichern) {
+                            Text(T("common.save")).font(stil.reiheStark).foregroundStyle(speicherbar ? stil.akzent : stil.gedaempft)
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.borderless)
+                        .disabled(!speicherbar)
+                    }
+                }
+                angabe {
+                    Text(T("position.edit.footer")).font(stil.notiz).foregroundStyle(stil.gedaempft).nebenbei()
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Section {
+                angabe(oben: false) { Marke(T("position.bookings")).padding(.top, 16) }
                 if buchungen.isEmpty {
-                    Text(T("position.bookings.none")).foregroundStyle(stil.gedaempft)
+                    angabe { Text(T("position.bookings.none")).font(stil.reihe).foregroundStyle(stil.gedaempft) }
                 }
                 ForEach(buchungen) { buchung in
-                    Button { korrektur = buchung } label: { BuchungsZeile(buchung: buchung).contentShape(Rectangle()) }
-                        .buttonStyle(.plain)
-                        .accessibilityHint(T("position.booking.edit"))
+                    angabe(papier: true) {
+                        Button { korrektur = buchung } label: { BuchungsZeile(buchung: buchung).contentShape(Rectangle()) }
+                            .buttonStyle(.plain)
+                            .accessibilityHint(T("position.booking.edit"))
+                    }
                 }
                 .onDelete { indizes in
                     let liste = buchungen
                     entferne(indizes.filter { $0 < liste.count }.map { liste[$0] })
                 }
-            } header: {
-                Text(T("position.bookings"))
-            } footer: {
-                if !buchungen.isEmpty { Text(T("position.bookings.footer")) }
+                if !buchungen.isEmpty {
+                    angabe(papier: true) {
+                        Text(T("position.bookings.footer")).font(stil.notiz).foregroundStyle(stil.gedaempft).nebenbei()
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
         }
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 20)
         .scrollContentBackground(.hidden)
+        .textGrenze()
         .grundFlaeche()
         .navigationTitle(T("position.more"))
         .navigationBarTitleDisplayMode(.inline)
@@ -550,6 +541,84 @@ struct PositionAngabenView: View {
             merkeStand()
         }
     }
+
+    // MARK: Bausteine
+
+    /// Eine Zeile der Liste mit feiner Linie darüber, ohne Kasten, auf derselben Kante wie jede andere Seite.
+    private func angabe<Inhalt: View>(oben: Bool = true, papier: Bool = false, @ViewBuilder _ inhalt: () -> Inhalt) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if oben { Linie(farbe: papier ? stil.papierRand : stil.linie) }
+            inhalt()
+                .font(stil.reihe)
+                .foregroundStyle(stil.tinte)
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, minHeight: 49, alignment: .leading)
+        }
+        .listRowInsets(EdgeInsets(top: 0, leading: stil.rand, bottom: 0, trailing: stil.rand))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+    }
+
+    private func feldZeile<Feld: View>(_ titel: String, @ViewBuilder _ feld: () -> Feld) -> some View {
+        // Vorab bauen: `FlexZeile` hebt ihren Inhalt auf, die übergebene Funktion darf das nicht.
+        let eingabe = feld()
+        return FlexZeile {
+            Text(titel).fixedSize(horizontal: false, vertical: true)
+            FlexLuecke()
+            eingabe.monospacedDigit().multilineTextAlignment(schriftgroesse.isAccessibilitySize ? .leading : .trailing)
+        }
+    }
+
+    private func wahl<Wert: Hashable>(_ titel: String, _ gewaehlt: Binding<Wert>, _ werte: [Wert], name: @escaping (Wert) -> String) -> some View {
+        FlexZeile(ausrichtung: .center) {
+            Text(titel).fixedSize(horizontal: false, vertical: true)
+            FlexLuecke()
+            Menu {
+                Picker(titel, selection: gewaehlt) { ForEach(werte, id: \.self) { Text(name($0)).tag($0) } }
+            } label: {
+                HStack(spacing: 6) {
+                    Text(name(gewaehlt.wrappedValue)).font(stil.reihe).multilineTextAlignment(.leading)
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold))
+                }
+                .foregroundStyle(stil.akzent)
+                .frame(minHeight: 37)
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel(titel)
+            .accessibilityValue(name(gewaehlt.wrappedValue))
+        }
+    }
+
+    private var deutung: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("input.which")).font(stil.notiz).foregroundStyle(stil.pruefen)
+            HStack(spacing: 24) {
+                ForEach(kursDeutungen, id: \.self) { wert in
+                    Button { kursText = wert.genau } label: {
+                        Text(wert.feld(2...8)).font(stil.zeileStark).monospacedDigit().foregroundStyle(stil.akzent)
+                            .frame(minWidth: 44, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.borderless)
+                }
+            }
+        }
+    }
+
+    /// Das Kürzel zum Bearbeiten; solange niemand tippt, steht für „weltweit“ das Wort statt der Kennung 001.
+    private var landText: Binding<String> {
+        Binding(get: { !landAktiv && position.land == LandName.welt ? LandName.titel(LandName.welt) : position.land ?? "" },
+                set: { neu in
+                    guard landAktiv else { return }
+                    position.land = neu.isEmpty ? nil : String(neu.uppercased().prefix(3))
+                })
+    }
+
+    /// Name, Kurs und TER gelten erst mit „Speichern“; alles andere sofort.
+    private var geaendert: Bool {
+        kursText != kursVorher || terText != terVorher || nameText.trimmingCharacters(in: .whitespacesAndNewlines) != position.name
+    }
+
+    private var speicherbar: Bool { Eingabe.inOrdnung(kursText) && kursDeutungen.isEmpty && Eingabe.inOrdnung(terText) }
 
     /// Platzhalter mit genug Kontrast (der von iOS ist zu hell).
     private func blass(_ text: String) -> Text { Text(verbatim: text).foregroundStyle(stil.gedaempft) }
@@ -638,40 +707,48 @@ struct BuchungKorrektur: View {
             .grundFlaeche()
             .navigationTitle(Text(verbatim: ""))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { SchliessenKnopf(ansage: T("common.cancel")) { dismiss() } } }
         }
     }
 }
 
-/// Eine Buchung in Listen: Art, Datum, Betrag.
+/// Eine Buchung in „Angaben und Buchungen“: rechts der Betrag wie auf dem Kontoauszug, darunter links, was darin steckt.
 struct BuchungsZeile: View {
     let buchung: Buchung
-    @Environment(\.dynamicTypeSize) private var schriftgroesse
+
+    /// „inkl. 1,50 € Gebühren“, mit Steuern dahinter; `nil`, wenn beides fehlt.
+    static func enthalten(_ b: Buchung) -> String? {
+        let steuern = b.steuern + b.quellensteuer
+        let teile = [b.gebuehren > 0 ? T("booking.incl", b.gebuehren.geld) : nil, steuern != 0 ? T("field.taxes") + " " + steuern.geld : nil].compactMap { $0 }
+        return teile.isEmpty ? nil : teile.joined(separator: "\u{00A0}· ")
+    }
 
     var body: some View {
-        FlexZeile {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(buchung.art.titel)
-                    .font(stil.textStark)
-                    .foregroundStyle(stil.tinte)
-                Text(buchung.datum.local(date: .abbreviated, time: .omitted)
-                     + (buchung.art == .kapitalmassnahme ? "\u{00A0}· " + T("field.pieces.after") + " " + buchung.stueck.eingabe
-                        : buchung.stueck > 0 ? "\u{00A0}· " + Stueckzahl.text(buchung.stueck) : ""))
+        HStack(spacing: 8) {
+            FlexZeile(ausrichtung: .center) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(buchung.art.titel).font(stil.reihe).foregroundStyle(stil.tinte)
+                    Group {
+                        Text(tag)
+                        if let enthalten = Self.enthalten(buchung) { Text(enthalten) }
+                    }
                     .font(stil.notiz)
-                    .foregroundStyle(stil.gedaempft)
-            }
-            FlexLuecke()
-            VStack(alignment: schriftgroesse.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
-                Text(buchung.art == .kapitalmassnahme && buchung.betrag == 0 ? "–" : buchung.betrag.geld)
-                    .font(stil.zahl)
                     .monospacedDigit()
-                    .foregroundStyle(stil.tinte)
-                if buchung.gebuehren > 0 || buchung.steuern + buchung.quellensteuer != 0 {
-                    Text(T("booking.fees.taxes", buchung.gebuehren.geld, (buchung.steuern + buchung.quellensteuer).geld))
-                        .font(stil.notiz)
-                        .foregroundStyle(stil.gedaempft)
+                    .foregroundStyle(stil.gedaempft)
+                    .nebenbei()
                 }
+                .fixedSize(horizontal: false, vertical: true)
+                FlexLuecke()
+                Text(buchung.art == .kapitalmassnahme && buchung.betrag == 0 ? "–" : Depotblatt.ausmachend(buchung).geld)
+                    .font(stil.reiheStark).monospacedDigit().foregroundStyle(stil.tinte).fixedSize()
             }
+            Pfeil()
         }
+    }
+
+    private var tag: String {
+        let datum = buchung.datum.local(date: .numeric, time: .omitted)
+        if buchung.art == .kapitalmassnahme { return datum + "\u{00A0}· " + T("field.pieces.after") + " " + buchung.stueck.eingabe }
+        return buchung.stueck > 0 ? datum + "\u{00A0}· " + Stueckzahl.text(buchung.stueck) : datum
     }
 }

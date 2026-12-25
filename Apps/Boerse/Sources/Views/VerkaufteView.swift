@@ -11,7 +11,9 @@ struct VerkaufteView: View {
 
     private var namen: [String: String] {
         var namen: [String: String] = [:]
-        for buchung in buchungen where !buchung.name.isEmpty { namen[buchung.isin.uppercased()] = namen[buchung.isin.uppercased()] ?? buchung.name }
+        for buchung in buchungen where !buchung.name.isEmpty {
+            namen[buchung.isin.uppercased()] = namen[buchung.isin.uppercased()] ?? Kurzname.teile(buchung.name).name
+        }
         return namen
     }
 
@@ -21,48 +23,65 @@ struct VerkaufteView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: stil.abstandAbschnitt) {
+            VStack(alignment: .leading, spacing: 0) {
+                Titel(T("sold.title"))
                 if verkaeufe.isEmpty {
-                    Text(T("sold.empty")).font(stil.text).foregroundStyle(stil.gedaempft).depotKarte()
+                    Text(T("sold.empty")).font(stil.text).foregroundStyle(stil.gedaempft).padding(.top, 20)
                 }
                 ForEach(jahre, id: \.self) { jahr in
-                    jahresBlock(jahr)
+                    jahresBlock(jahr).padding(.top, 20)
                 }
-                Text(T("sold.note")).font(stil.notiz).foregroundStyle(stil.gedaempft)
+                Text(T("sold.note")).font(stil.notiz).foregroundStyle(stil.gedaempft).nebenbei().padding(.top, 28)
             }
-            .padding(stil.rand)
+            .fixedSize(horizontal: false, vertical: true)
+            .textGrenze()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, stil.rand)
+            .padding(.bottom, 24)
         }
         .grundFlaeche()
-        .navigationTitle(T("sold.title"))
+        .unterseite()
     }
 
     private func jahresBlock(_ jahr: Int) -> some View {
         let liste = verkaeufe.filter { Calendar.current.component(.year, from: $0.datum) == jahr }
         let summe = Rechner.runde(liste.reduce(0.0) { $0 + $1.ergebnis })
-        return VStack(alignment: .leading, spacing: 10) {
-            Marke(String(jahr))
+        return VStack(alignment: .leading, spacing: 0) {
+            Marke(String(jahr)).padding(.bottom, 8)
             ForEach(Array(liste.enumerated()), id: \.offset) { _, verkauf in
-                VStack(alignment: .leading, spacing: 2) {
-                    FlexZeile {
-                        Text(namen[verkauf.isin] ?? verkauf.isin)
-                            .font(stil.text).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
-                        FlexLuecke()
-                        Text(VerkaufteView.mitVorzeichen(verkauf.ergebnis))
-                            .font(stil.zahl).monospacedDigit().foregroundStyle(stil.tinte)
-                    }
-                    Text(verkauf.datum.local(.dateTime.day().month().year()) + "\u{00A0}· " + T("sold.proceeds", verkauf.erloes.geld))
-                        .font(stil.notiz).foregroundStyle(stil.gedaempft)
-                }
-                .accessibilityElement(children: .combine)
+                zeile(verkauf)
             }
-            Divider()
+            Linie(farbe: stil.papierRand)
             FlexZeile {
-                Text(T("sold.sum")).font(stil.textStark).foregroundStyle(stil.tinte)
+                Text(T("sold.sum")).fixedSize(horizontal: false, vertical: true)
                 FlexLuecke()
-                Text(VerkaufteView.mitVorzeichen(summe)).font(stil.zahl).fontWeight(.semibold).monospacedDigit().foregroundStyle(stil.tinte)
+                Text(VerkaufteView.mitVorzeichen(summe)).monospacedDigit().fixedSize()
             }
+            .font(stil.reiheStark)
+            .foregroundStyle(stil.tinte)
+            .background { MarkenZug() }
+            .padding(.top, 16)
+            .accessibilityElement(children: .combine)
         }
-        .depotKarte()
+    }
+
+    private func zeile(_ verkauf: Rechner.Verkauf) -> some View {
+        VStack(spacing: 0) {
+            Linie(farbe: stil.papierRand)
+            FlexZeile(ausrichtung: .center) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text((namen[verkauf.isin] ?? verkauf.isin).festeStriche).font(stil.reihe).foregroundStyle(stil.tinte)
+                    Text(verkauf.datum.local(date: .numeric, time: .omitted) + "\u{00A0}· " + T("sold.proceeds", verkauf.erloes.geld))
+                        .font(stil.notiz).monospacedDigit().foregroundStyle(stil.gedaempft).nebenbei()
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                FlexLuecke()
+                Text(VerkaufteView.mitVorzeichen(verkauf.ergebnis)).font(stil.reiheStark).monospacedDigit().foregroundStyle(stil.tinte).fixedSize()
+            }
+            .padding(.vertical, 5)
+            .frame(minHeight: 52)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     static func mitVorzeichen(_ wert: Double) -> String {

@@ -33,8 +33,8 @@ struct ProfilView: View {
             VStack(spacing: 0) {
                 SeitenKopf(T("tab.me"))
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 24) {
-                        bestand
+                    VStack(alignment: .leading, spacing: 28) {
+                        bestand.padding(.top, 4).padding(.bottom, -4)
                         depotTeil
                         appTeil
                         aboTeil
@@ -45,6 +45,7 @@ struct ProfilView: View {
                     .padding(.horizontal, stil.rand)
                     .padding(.bottom, 24)
                 }
+                .fotoUnten()
                 .scrollDismissesKeyboard(.interactively)
             }
             .grundFlaeche()
@@ -122,8 +123,8 @@ struct ProfilView: View {
     }
 
     private var appTeil: some View {
-        teil(T("profile.section.app"), zeigtSperre ? T("profile.lock.footer") : nil) {
-            if zeigtSperre { schalter(T("profile.lock"), $sperre) }
+        teil(T("profile.section.app"), nil) {
+            if zeigtSperre { schalter(T("profile.lock"), unter: T("profile.lock.sub"), $sperre) }
             auswahl(T("profile.section.language"), $language, [""] + AppSprache.supported) {
                 $0.isEmpty ? T("language.system") : AppSprache.nativeName($0)
             }
@@ -174,7 +175,7 @@ struct ProfilView: View {
 
     private func teil<Inhalt: View>(_ titel: String?, _ fuss: String?, @ViewBuilder _ inhalt: () -> Inhalt) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let titel { Marke(titel).padding(.bottom, 8) }
+            if let titel { Marke(titel).padding(.bottom, 10) }
             Linie()
             inhalt()
             if let fuss {
@@ -209,7 +210,7 @@ struct ProfilView: View {
     /// Der Pfeil bleibt in jeder Schriftgröße rechts neben dem Text.
     private func pfeilZeile(_ titel: String) -> some View {
         VStack(spacing: 0) {
-            HStack(spacing: 12) {
+            HStack(spacing: 8) {
                 Text(titel).font(stil.reihe).foregroundStyle(stil.tinte).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                 Pfeil()
@@ -243,9 +244,24 @@ struct ProfilView: View {
         }
     }
 
-    private func schalter(_ titel: String, _ an: Binding<Bool>) -> some View {
-        // Der Schalter von iOS ragt sonst zwei Punkte über die Linie hinaus.
-        zeile(titel) { Toggle(titel, isOn: an).labelsHidden().padding(.trailing, 2) }
+    /// Der Schalter steht in jeder Schriftgröße rechts neben dem Text.
+    private func schalter(_ titel: String, unter: String? = nil, _ an: Binding<Bool>) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(titel).font(stil.reihe).foregroundStyle(stil.tinte)
+                    if let unter { Text(unter).font(stil.notiz).foregroundStyle(stil.gedaempft).nebenbei() }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // Der Schalter von iOS ragt sonst zwei Punkte über die Linie hinaus.
+                Toggle(titel, isOn: an).labelsHidden().padding(.trailing, 2).accessibilityHint(unter ?? "")
+            }
+            .padding(.vertical, 6)
+            .frame(minHeight: unter == nil ? 51 : 61)
+            Linie()
+        }
+        .contentShape(Rectangle())
     }
 
     /// Leer heißt 0. Was sich nicht lesen lässt, steht farbig da, mit dem Betrag, der so lange weiter gilt.

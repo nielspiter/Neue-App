@@ -321,7 +321,10 @@ enum Rechner {
             switch merkmal {
             case .land: schluessel = position.land
             case .branche: schluessel = position.branche
-            case .anbieter: schluessel = position.anbieter
+            case .anbieter:
+                // Eine Einzelaktie hat keinen Anbieter: Da steht ihr Name, geschrieben wie im Depot.
+                let name = Kurzname.teile(position.name).name
+                schluessel = position.art == .aktie && !name.isEmpty ? name : position.anbieter
             }
             let name = (schluessel ?? "").trimmingCharacters(in: .whitespaces)
             summen[name, default: 0] += position.wert

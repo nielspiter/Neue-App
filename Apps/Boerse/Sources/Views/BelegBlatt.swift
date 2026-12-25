@@ -166,6 +166,7 @@ struct PapierZeile: View {
         Group {
             if schriftgroesse.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 2) { beschriftung; betrag.fixedSize(horizontal: false, vertical: true) }
+                    .background { if markiert, !ohneMarke { MarkenZug() } }
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else if rechts.count <= 18 {
                 // Bricht die Beschriftung der markierten Zeile um, steht der Betrag mit ihrer letzten Zeile auf dem Strich.
@@ -181,18 +182,18 @@ struct PapierZeile: View {
         }
         .foregroundStyle(leer ? stil.leerWort : blass ? stil.gedaempft : stil.tinte)
         // Der Marker liegt hinter der ganzen Zeile, auch wenn sie umbricht: Keine Farbkante schneidet einen Buchstaben.
-        .background { if markiert, !ohneMarke { MarkenZug() } }
-        .padding(.horizontal, 16)
+        .background { if markiert, !ohneMarke, !schriftgroesse.isAccessibilitySize { MarkenZug() } }
+        .padding(.horizontal, 17)
         .padding(.vertical, 9)
     }
 
     private var beschriftung: some View {
         VStack(alignment: .leading, spacing: 2) {
             // Lange Fondsnamen brechen um, damit die Anteilsklasse am Ende lesbar bleibt.
-            Text(links).fixedSize(horizontal: false, vertical: true)
+            Text(links.festeStriche).fixedSize(horizontal: false, vertical: true)
             if let klein { Text(klein).font(stil.notiz).monospacedDigit().foregroundStyle(stil.gedaempft).nebenbei() }
         }
-        .font(markiert ? stil.zeileStark : stil.zeile)
+        .font(markiert && !leer ? stil.zeileStark : stil.zeile)
     }
 
     private var betrag: some View { Text(rechts).font(markiert ? stil.zeileStark : stil.zeile).monospacedDigit() }
@@ -230,17 +231,16 @@ struct BelegBlatt: View {
                 if herkunft.titel != nil || herkunft.kopf != nil {
                     VStack(alignment: .leading, spacing: 4) {
                         if let titel = herkunft.titel {
-                            Text(titel).font(stil.kopf).nebenbei().foregroundStyle(stil.tinte)
-                                .accessibilityAddTraits(.isHeader)
+                            Titel(titel, rang: .abschnitt)
                         }
-                        if let kopf = herkunft.kopf { Text(kopf).font(stil.zeile).foregroundStyle(stil.gedaempft).nebenbei() }
+                        if let kopf = herkunft.kopf { Text(kopf.festeStriche).font(stil.zeile).foregroundStyle(stil.gedaempft).nebenbei() }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }
                 if !herkunft.zeilen.isEmpty {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(herkunft.zeilen.enumerated()), id: \.offset) { index, zeile in
-                            if index == herkunft.summenlinie { Linie(farbe: stil.blattRand).padding(.horizontal, 16).padding(.vertical, 4) }
+                            if index == herkunft.summenlinie { Linie(farbe: stil.blattRand).padding(.horizontal, 17).padding(.vertical, 4) }
                             PapierZeile(links: zeile.links,
                                         // „Beträge ausblenden“ gilt auch hier.
                                         rechts: BetraegeAusblenden.aktiv && !zeile.rechts.isEmpty ? BetraegeAusblenden.platzhalter : zeile.rechts,
@@ -249,13 +249,13 @@ struct BelegBlatt: View {
                                         blass: zeile.klein == nil && herkunft.markiert != nil && !herkunft.istMarkiert(index))
                         }
                     }
-                    .padding(.vertical, 8)
+                    .padding(.vertical, 9)
                     .papier(imBlatt: true)
                 }
                 if !herkunft.rechnungen.isEmpty, !BetraegeAusblenden.aktiv {
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(Array(herkunft.rechnungen.enumerated()), id: \.offset) { _, zeile in
-                            Text(zeile).font(stil.abschnitt).monospacedDigit().foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
+                            Text(zeile).font(stil.abschnitt).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }

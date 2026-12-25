@@ -25,23 +25,15 @@ struct AuswertungView: View {
                     hundert
                     kosten.padding(.top, 24)
                     zeilen.padding(.top, 16)
-                    Text(T("analysis.source", (Rechner.stand(daten) ?? jetzt).local(date: .long, time: .omitted)))
+                    Text(T("analysis.source", (Rechner.stand(daten) ?? jetzt).local(date: .numeric, time: .omitted)) + " " + T("disclaimer.line"))
                         .font(stil.notiz)
                         .foregroundStyle(stil.gedaempft)
                         .fixedSize(horizontal: false, vertical: true)
                         .nebenbei()
-                        .padding(.top, 16)
+                        .padding(.top, 12)
                 } else {
-                    PlusHinweis(titel: T("analysis.locked.title"), text: T("analysis.locked.text")) {
-                        Kasse.shared.offen = true
-                    }
+                    ohnePlus
                 }
-                Text(T("disclaimer.line"))
-                    .font(stil.notiz)
-                    .foregroundStyle(stil.gedaempft)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .nebenbei()
-                    .padding(.top, 8)
             }
             .textGrenze()
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -53,9 +45,35 @@ struct AuswertungView: View {
         .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
         .task {
             // Nur für Bildschirmfotos: `-shotOpen kosten` tippt den Betrag je 100 € an.
+            if Foto.schalter("shotAnbieter") { merkmal = .anbieter }
             guard Foto.an, UserDefaults.standard.string(forKey: "shotOpen") == "kosten" else { return }
             try? await Task.sleep(nanoseconds: 700_000_000)
             herkunft = rechnung
+        }
+    }
+
+    // MARK: Ohne Plus
+
+    /// So sieht die Auswertung aus, mit festen Zahlen und dem deutlichen Satz, dass es nicht die eigenen sind.
+    static let beispiel: [(schluessel: String, euro: Int)] = [("world", 64), ("stocks", 36)]
+
+    private var ohnePlus: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Titel(T("analysis.locked.title"))
+            Text(T("analysis.locked.text")).font(stil.reihe).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+            Text(T("analysis.locked.example")).font(stil.zeileStark).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true).padding(.top, 28)
+            HundertPunkte(gruppen: Self.beispiel.enumerated().map { (farbe: stil.streuung[$0.offset], anzahl: $0.element.euro) }).padding(.top, 12)
+            VStack(spacing: 0) {
+                ForEach(Array(Self.beispiel.enumerated()), id: \.offset) { i, teil in
+                    let text = teil.schluessel == "world" ? T("analysis.group.world") : T("analysis.group.stocks", LandName.titel("DE"))
+                    zeile(farbe: stil.streuung[i], text: text, euro: teil.euro, linie: i + 1 < Self.beispiel.count)
+                        .accessibilityLabel(T("common.example") + ", " + text + ", " + Self.euroText(Double(teil.euro), stellen: 0))
+                }
+            }
+            .padding(.top, 10)
+            Button(T("plus.show")) { Kasse.shared.offen = true }.buttonStyle(HauptTaste()).padding(.top, 20)
+            Text(T("disclaimer.line")).font(stil.notiz).foregroundStyle(stil.gedaempft).multilineTextAlignment(.center).nebenbei()
+                .frame(maxWidth: .infinity).padding(.top, 13)
         }
     }
 
@@ -70,12 +88,7 @@ struct AuswertungView: View {
         let bekannt = teile.filter { !$0.name.isEmpty }
         let offen = teile.first { $0.name.isEmpty }?.euro ?? 0
         return VStack(alignment: .leading, spacing: 0) {
-            Text(T("analysis.hundred.title", Self.hundertText))
-                .font(stil.kopf)
-                .foregroundStyle(stil.tinte)
-                .fixedSize(horizontal: false, vertical: true)
-                .nebenbei()
-                .accessibilityAddTraits(.isHeader)
+            Titel(T("analysis.hundred.title", Self.hundertText), rang: .abschnitt)
             reiter.padding(.top, 16)
             if teile.isEmpty {
                 Text(T("analysis.hundred.empty"))
@@ -106,11 +119,11 @@ struct AuswertungView: View {
                         .padding(.top, 8)
                 }
                 Text(gewicht)
-                    .font(stil.zeile)
+                    .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
                     .fixedSize(horizontal: false, vertical: true)
                     .nebenbei()
-                    .padding(.top, 12)
+                    .padding(.top, 13)
             }
         }
     }
@@ -141,9 +154,9 @@ struct AuswertungView: View {
         .accessibilityAddTraits(an ? .isSelected : [])
     }
 
-    private func zeile(farbe: Color, text: String, euro: Int) -> some View {
+    private func zeile(farbe: Color, text: String, euro: Int, linie: Bool = true) -> some View {
         VStack(spacing: 0) {
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Circle().fill(farbe).frame(width: 14, height: 14).accessibilityHidden(true)
                 Text(text)
                     .font(stil.reihe)
@@ -158,7 +171,7 @@ struct AuswertungView: View {
             }
             .padding(.vertical, 6)
             .frame(minHeight: 51)
-            Linie()
+            if linie { Linie() }
         }
         .accessibilityElement(children: .combine)
     }
@@ -188,13 +201,8 @@ struct AuswertungView: View {
 
     private var kosten: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("analysis.costs.hundred", Self.hundertText))
-                .font(stil.kopf)
-                .foregroundStyle(stil.tinte)
-                .fixedSize(horizontal: false, vertical: true)
-                .nebenbei()
-                .accessibilityAddTraits(.isHeader)
-            kostenTaste.padding(.top, 4)
+            Titel(T("analysis.costs.hundred", Self.hundertText), rang: .abschnitt)
+            kostenTaste.padding(.top, 3)
             if !nichtsBekannt {
                 Text(T(jahreskosten.depotgebuehr > 0 ? "analysis.costs.line.all" : "analysis.costs.line", jahreskosten.laufend.geld))
                     .font(stil.zeile)
@@ -222,7 +230,7 @@ struct AuswertungView: View {
                 if nichtsBekannt {
                     Text(text).font(stil.abschnitt).foregroundStyle(stil.pruefen).fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text(text).font(stil.depotwert).monospacedDigit().foregroundStyle(stil.tinte)
+                    Text(text).font(stil.depotwert).foregroundStyle(stil.tinte)
                         .lineLimit(1).minimumScaleFactor(0.4)
                         .markerStreifen()
                 }

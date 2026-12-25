@@ -16,6 +16,8 @@ struct Ausschnittlage: Equatable {
 
     /// `text`: der Bereich der gelesenen Zeilen, `zeile`: die gewählte Zeile, `weitere`: die übrigen Zeilen einer Summe, `alle`: jede Zeile der
     /// Seite, alles in Pixeln der Seite. Die Seite füllt immer die Breite; die gewählte Zeile liegt in der Mitte, soweit der Rand das zulässt.
+    /// Der Text beginnt und endet, wo auch die Zeilen des Blatts darunter beginnen und enden, damit beide Spalten fluchten; nur wenn die Zeile
+    /// dadurch zu hoch würde oder der Seite der Rand fehlt, liegt er mittig.
     /// `mitte`: ohne gewählte Zeile die Stelle, um die es geht (kein Marker). `mindestens`: so hoch muss eine Zeile werden, damit man sie bei
     /// größter Schrift lesen kann. `bisRand`: Der Marker läuft bis an den rechten Rand, wo das Band anschließt.
     static func rechne(seite groesse: CGSize, text: CGRect, zeile: CGRect?, weitere: [CGRect] = [], alle: [CGRect] = [], fenster: CGSize,
@@ -26,12 +28,14 @@ struct Ausschnittlage: Equatable {
         let ziel = zeile ?? mitte
         // Eine sehr kurze Zeile darf nicht riesig werden.
         if let ziel, ziel.height > 0 { faktor = max(ganz, min(faktor, 24 / ziel.height)) }
+        let buendig = mindestens > 0 ? nil : fluchtend(groesse, text: text, zeile: ziel, breite: fenster.width)
+        if let buendig { faktor = buendig.faktor }
         let hoehen = alle.map(\.height).sorted()
         if mindestens > 0, let ueblich = ziel?.height ?? (hoehen.isEmpty ? nil : hoehen[hoehen.count / 2]), ueblich > 0 {
             faktor = max(faktor, mindestens / ueblich)
         }
         let breite = groesse.width * faktor, hoehe = groesse.height * faktor
-        var x = min(0, max(fenster.width - breite, fenster.width / 2 - text.midX * faktor))
+        var x = buendig?.x ?? min(0, max(fenster.width - breite, fenster.width / 2 - text.midX * faktor))
         // Stark vergrößert passt die Zeile nicht mehr ganz hinein: Dann zählt ihr rechtes Ende, dort steht der Wert.
         if mindestens > 0, let ziel, ziel.width * faktor > fenster.width - 16 {
             x = min(0, max(fenster.width - breite, fenster.width - 10 - ziel.maxX * faktor))
@@ -52,10 +56,12 @@ struct Ausschnittlage: Equatable {
         // Von einer Zeile außerhalb des Fensters gibt es nichts zu zeigen.
         let dazu = weitere.compactMap(strich).filter { $0.minY > 0 && $0.maxY < fenster.height }
         var oben: CGFloat = 0, unten = fenster.height
+        let luft: CGFloat = 4
         for r in alle {
             let anfang = y + r.minY * faktor, ende = y + r.maxY * faktor
-            if anfang < 1, ende > 1 { oben = max(oben, ende + 1) }
-            if anfang < fenster.height - 1, ende > fenster.height - 1 { unten = min(unten, anfang - 1) }
+            // Auch eine Zeile, die fast am Rand klebt, bleibt weg: Oben und unten ist immer etwas Luft.
+            if anfang < luft, ende > 1 { oben = max(oben, ende + 1) }
+            if anfang < fenster.height - 1, ende > fenster.height - luft { unten = min(unten, anfang - 1) }
         }
         if let marker {
             oben = min(oben, marker.minY)
@@ -65,15 +71,29 @@ struct Ausschnittlage: Equatable {
     }
 }
 
-/// Maße des Bands, das auf der Prüfseite vom Beleg zum Feld läuft: Beide Blätter lassen rechts Platz, das Band liegt ganz außen.
-enum Prueflage {
-    /// Auf dem kleinen iPhone etwas schmaler, sonst bräche der Name des Wertpapiers auf drei Zeilen um.
-    static var platz: CGFloat { Geraet.klein ? 24 : 32 }
-    static let breite: CGFloat = 14
-    static let aussen: CGFloat = 16, innen: CGFloat = 6
+extension Ausschnittlage {
+    /// Maßstab und linker Rand der Seite, bei denen der Text links und rechts genau so weit vom Rand steht wie im Blatt; `nil`, wenn das nicht geht.
+    static func fluchtend(_ seite: CGSize, text: CGRect, zeile: CGRect?, breite: CGFloat) -> (faktor: CGFloat, x: CGFloat)? {
+        guard text.width > 0 else { return nil }
+        let innen = Prueflage.textrand, faktor = (breite - 2 * innen) / text.width
+        let x = innen - text.minX * faktor
+        guard faktor > 0, x <= 0, x + seite.width * faktor >= breite, (zeile?.height ?? 0) * faktor <= Markerlage.hoehe else { return nil }
+        return (faktor, x)
+    }
 }
 
-/// Oberer Teil des Bands: von jeder markierten Belegzeile nach rechts und außen hinunter bis zum Ende des Belegs.
+/// Maße des Bands, das auf der Prüfseite vom Beleg zum Feld läuft: Beide Blätter lassen rechts Platz, das Band liegt ganz außen.
+enum Prueflage {
+    /// Auf sehr schmalen iPhones etwas weniger, damit Beschriftung und Wert nebeneinander passen.
+    static var platz: CGFloat { Geraet.breite < 370 ? 24 : 32 }
+    static let breite: CGFloat = 14
+    static let aussen: CGFloat = 16, innen: CGFloat = 6
+    /// Vom Rand eines Blatts bis zum Text, im Beleg und im Blatt darunter gleich.
+    static let textrand: CGFloat = 17
+}
+
+/// Oberer Teil des Bands: vom Rand des Belegs nach rechts und außen hinunter bis zum Ende des Belegs. Mehrere markierte Zeilen verlassen das
+/// Papier als eine Fläche von der ersten bis zur letzten.
 struct BandAbgang: Shape {
     /// Oberste markierte Zeile, im Fenster gemessen; `weitere` münden in dasselbe Band.
     var zeile: CGRect
@@ -92,15 +112,15 @@ struct BandAbgang: Shape {
 
     func path(in rect: CGRect) -> Path {
         let aussen = rand + Prueflage.platz, innen = aussen - Prueflage.breite, start = rand - 1
+        let unten = weitere.map(\.maxY).reduce(zeile.maxY, max)
         var p = Path()
         p.move(to: CGPoint(x: start, y: zeile.minY))
         p.addArc(tangent1End: CGPoint(x: aussen, y: zeile.minY), tangent2End: CGPoint(x: aussen, y: ende), radius: Prueflage.aussen)
         p.addLine(to: CGPoint(x: aussen, y: ende))
         p.addLine(to: CGPoint(x: innen, y: ende))
-        p.addArc(tangent1End: CGPoint(x: innen, y: zeile.maxY), tangent2End: CGPoint(x: start, y: zeile.maxY), radius: Prueflage.innen)
-        p.addLine(to: CGPoint(x: start, y: zeile.maxY))
+        p.addArc(tangent1End: CGPoint(x: innen, y: unten), tangent2End: CGPoint(x: start, y: unten), radius: Prueflage.innen)
+        p.addLine(to: CGPoint(x: start, y: unten))
         p.closeSubpath()
-        for r in weitere { p.addRect(CGRect(x: start, y: r.minY, width: innen + 1 - start, height: r.height)) }
         return p
     }
 }
@@ -150,8 +170,10 @@ struct BelegAusschnitt: View {
     @Environment(\.accessibilityReduceMotion) private var ruhig
 
     var body: some View {
-        let stellen = entwurf.belegStellen(feld)
-        let gesucht = stellen.first ?? entwurf.beschrifteteZeile(feld)
+        let band = entwurf.bandStellen(feld)
+        let stellen = band.isEmpty ? entwurf.belegStellen(feld) : band
+        // Steht das Gesuchte nirgends auf dem Beleg, zeigt der Ausschnitt die Gegend des Betrags.
+        let gesucht = stellen.first ?? entwurf.beschrifteteZeile(feld) ?? entwurf.belegStelle(.betrag)
         let nummer = gesucht?.seite ?? entwurf.belegStelle(.betrag)?.seite ?? entwurf.zeilen.first?.seite ?? 0
         if entwurf.seiten.indices.contains(nummer) {
             Button { ganz = true } label: { fenster(nummer, stellen: stellen.filter { $0.seite == nummer }, gesucht: gesucht) }
@@ -165,12 +187,13 @@ struct BelegAusschnitt: View {
                     try? await Task.sleep(nanoseconds: 700_000_000)
                     ganz = true
                 }
-                .sheet(isPresented: $ganz) { GanzerBeleg(seiten: entwurf.seiten, zeilen: entwurf.zeilen, start: nummer) }
+                .sheet(isPresented: $ganz) { GanzerBeleg(seiten: entwurf.seiten, zeilen: entwurf.zeilen, start: nummer, marken: stellen) }
         }
     }
 
     private func vorgelesen(_ stellen: [DokumentLeser.GeleseneZeile]) -> String {
-        stellen.isEmpty ? T("receipt.title") : T("confirm.original") + " " + stellen.map(\.text).joined(separator: ", ")
+        if entwurf.istLeer(feld), entwurf.offenePruefung.contains(feld) { return entwurf.titel(feld) + ": " + T("open.unread") }
+        return stellen.isEmpty ? T("receipt.title") : T("confirm.original") + " " + stellen.map(\.text).joined(separator: ", ")
     }
 
     private func fenster(_ nummer: Int, stellen: [DokumentLeser.GeleseneZeile], gesucht: DokumentLeser.GeleseneZeile?) -> some View {
@@ -222,6 +245,8 @@ struct GanzerBeleg: View {
     let seiten: [UIImage]
     let zeilen: [DokumentLeser.GeleseneZeile]
     let start: Int
+    /// Die Zeilen, von denen man kommt: Dort liegt der Marker, und dorthin rollt die Seite beim Öffnen.
+    var marken: [DokumentLeser.GeleseneZeile] = []
     @State private var zoom: CGFloat = 1
     @GestureState private var zug: CGFloat = 1
     @Environment(\.dismiss) private var dismiss
@@ -236,28 +261,56 @@ struct GanzerBeleg: View {
                     ScrollView([.vertical, .horizontal]) {
                         VStack(spacing: 12) {
                             ForEach(seiten.indices, id: \.self) { i in
-                                seite(i).frame(width: max(1, geo.size.width - 24) * Self.begrenzt(zoom * zug)).id(i)
+                                seite(i, breite: max(1, geo.size.width - 24) * Self.begrenzt(zoom * zug)).id(i)
                             }
                         }
                         .padding(12)
                     }
-                    .onAppear { if start > 0 { leser.scrollTo(start, anchor: .top) } }
+                    .onAppear {
+                        if !marken.isEmpty { leser.scrollTo(Self.marke, anchor: .center) } else if start > 0 { leser.scrollTo(start, anchor: .top) }
+                    }
                 }
                 .gesture(MagnifyGesture().updating($zug) { wert, stand, _ in stand = wert.magnification }
                     .onEnded { zoom = Self.begrenzt(zoom * $0.magnification) })
                 .onTapGesture(count: 2) { withAnimation(ruhig ? nil : .easeInOut(duration: 0.25)) { zoom = zoom > 1 ? 1 : 2.5 } }
             }
-            .background(stil.karte.ignoresSafeArea())
+            .background(stil.grund.ignoresSafeArea())
             .navigationTitle(T("receipt.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { SchliessenKnopf { dismiss() } } }
         }
         .tint(stil.akzent)
     }
 
-    private func seite(_ i: Int) -> some View {
-        Image(uiImage: seiten[i]).resizable().scaledToFit()
+    private static let marke = "marke"
+
+    private func seite(_ i: Int, breite: CGFloat) -> some View {
+        let bild = seiten[i], hoehe = breite * bild.size.height / max(bild.size.width, 1)
+        let hier = marken.filter { $0.seite == i }.map { DokumentLeser.pixelRahmen($0.rahmen, bildgroesse: CGSize(width: breite, height: hoehe)) }
+        return Image(uiImage: bild).resizable()
+            .frame(width: breite, height: hoehe)
+            .overlay(alignment: .topLeading) {
+                ForEach(Array(hier.enumerated()), id: \.offset) { _, r in
+                    let m = r.insetBy(dx: -Markerlage.zeile.width, dy: -Markerlage.zeile.height)
+                    Markerstrich().fill(Color(red: 0xDD / 255, green: 0xF0 / 255, blue: 0xF6 / 255))
+                        .frame(width: m.width, height: m.height)
+                        .offset(x: m.minX, y: m.minY)
+                        .blendMode(.multiply)
+                }
+            }
+            .overlay(alignment: .top) {
+                // Nur ein Halt zum Hinrollen: `offset` verschöbe das Bild, nicht aber die Stelle, die iOS kennt.
+                if let erste = hier.first {
+                    VStack(spacing: 0) {
+                        Color.clear.frame(width: 1, height: max(0, erste.minY))
+                        Color.clear.frame(width: 1, height: max(1, erste.height)).id(Self.marke)
+                    }
+                    .accessibilityHidden(true)
+                }
+            }
+            .compositingGroup()
             .overlay(Rectangle().strokeBorder(stil.papierRand, lineWidth: 1))
+            .accessibilityElement()
             .accessibilityLabel(zeilen.filter { $0.seite == i }.map(\.text).joined(separator: ", "))
     }
 }

@@ -15,13 +15,12 @@ struct BelegeView: View {
         let namen = Depotblatt.namen(positionen, buchungen)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(belege.isEmpty ? T("depot.from.hand") : Anzahl.text(belege.count, "count.slips"))
-                    .font(stil.titel).foregroundStyle(stil.tinte).nebenbei().accessibilityAddTraits(.isHeader)
+                Titel(belege.isEmpty ? T("depot.from.hand") : Anzahl.text(belege.count, "count.slips"))
                 if let kurse = Self.kurssatz(positionen) {
-                    Text(kurse).font(stil.zeile).monospacedDigit().foregroundStyle(stil.gedaempft).nebenbei()
+                    Text(kurse).font(stil.zeile).monospacedDigit().foregroundStyle(stil.gedaempft).nebenbei().padding(.top, 5)
                 }
                 ForEach(Array(Self.jahre(belege).enumerated()), id: \.element.jahr) { rang, gruppe in
-                    abschnitt(String(gruppe.jahr), gruppe.belege, namen, mitJahr: false).padding(.top, rang == 0 ? 16 : 24)
+                    abschnitt(String(gruppe.jahr), gruppe.belege, namen, mitJahr: false).padding(.top, rang == 0 ? 20 : 26)
                 }
                 if !eigene.isEmpty {
                     abschnitt(belege.isEmpty ? nil : T("depot.from.hand"), eigene, namen, mitJahr: true).padding(.top, 24)
@@ -46,7 +45,7 @@ struct BelegeView: View {
 
     private func abschnitt(_ titel: String?, _ liste: [Buchung], _ namen: [String: String], mitJahr: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let titel { Marke(titel).padding(.bottom, 8) }
+            if let titel { Marke(titel).padding(.bottom, 7) }
             ForEach(liste) { b in
                 BelegListenZeile(titel: namen[b.isin.uppercased()] ?? b.isin, zusatz: Self.zusatz(b, mitJahr: mitJahr),
                                  betrag: b.art == .kapitalmassnahme && b.betrag == 0 ? nil : Depotblatt.ausmachend(b).geld)

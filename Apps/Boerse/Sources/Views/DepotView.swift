@@ -23,16 +23,28 @@ struct DepotView: View {
 
     @State private var herkunft: Herkunft?
     @Namespace private var raum
+    @ScaledMetric(relativeTo: .body) private var massstab: CGFloat = 1
     @State private var alleOffen = false
     @State private var weg: Weg?
     /// Stand vor dem Erfassen; steht noch auf dem Blatt, bis der neue Beleg angekommen ist.
     @State private var vorher: Stand?
-    @State private var gleitet = false
-    @State private var angekommen = false
-    @State private var zug: CGFloat = 1
+    /// Welche Buchungen es vor dem Erfassen schon gab.
+    @State private var bekannt: Set<PersistentIdentifier>?
+    /// Der neue Beleg über dem Depotblatt, nur kurz nach dem Speichern.
+    @State private var streifen: Streifen?
+    @State private var ankunft: Task<Void, Never>?
+    @State private var bandZug: CGFloat = 1
+    @State private var bandDa = true
 
     private struct Stand: Equatable { var wert: Double, belege: Int }
-    enum Weg: Hashable { case auswertung, position, belege }
+
+    /// Was auf dem Streifen steht: Name und Stück, bei mehreren Belegen ihre Zahl.
+    struct Streifen: Equatable {
+        var links: String
+        var rechts: String?
+        var ansage: String
+    }
+    enum Weg: Hashable { case auswertung, position, belege, angaben, verkaufte }
 
     static let hoechstens = 5
 
@@ -53,15 +65,30 @@ struct DepotView: View {
                             leer
                             verkauft
                         } else {
-                            stapel
+                            VStack(spacing: 16) {
+                                if let streifen { streifenBlatt(streifen).transition(.offset(y: 40).combined(with: .opacity)) }
+                                stapel
+                            }
+                            .backgroundPreferenceValue(Depotanker.self) { anker in
+                                GeometryReader { geo in belegweg(anker, geo) }.accessibilityHidden(true)
+                            }
                             zeilen
                         }
                     }
                     .textGrenze()
                     .padding(.horizontal, stil.rand)
-                    .padding(.top, 12)
+                    .padding(.top, beispiel ? 0 : 12)
                     .padding(.bottom, 24)
+                    .background {
+                        // Rollen kürzt den Moment nach dem Speichern ab.
+                        GeometryReader { geo in
+                            Color.clear.onChange(of: geo.frame(in: .named("depotRollen")).minY) { alt, neu in if abs(neu - alt) > 2 { beendeAnkunft() } }
+                        }
+                    }
                 }
+                .coordinateSpace(name: "depotRollen")
+                .fotoUnten()
+                .simultaneousGesture(TapGesture().onEnded { beendeAnkunft() }, including: streifen == nil ? .subviews : .all)
             }
             .navigationDestination(item: $weg) { ziel in
                 Group {
@@ -69,6 +96,8 @@ struct DepotView: View {
                     case .auswertung: AuswertungView()
                     case .belege: BelegeView()
                     case .position: if let p = positionen.max(by: { $0.wert < $1.wert }) { PositionView(position: p) }
+                    case .angaben: if let p = positionen.max(by: { $0.wert < $1.wert }) { PositionAngabenView(position: p) }
+                    case .verkaufte: VerkaufteView()
                     }
                 }
                 .onAppear { FotoZiel.shared.erreicht = true }
@@ -86,8 +115,19 @@ struct DepotView: View {
             .toolbar(.hidden, for: .navigationBar)
             .tint(stil.tinte)
         }
+        .onChange(of: buchungen.count, initial: true) { _, _ in
+            // Nur für Bildschirmfotos: `-shotAnkunft YES` lässt den Moment nach dem Speichern stehen.
+            guard Foto.schalter("shotAnkunft"), let neu = Depotblatt.bewegungen(positionen: positionen, buchungen: buchungen).first else { return }
+            streifen = Self.streifen([neu], namen: Depotblatt.namen(positionen, buchungen))
+        }
         .onChange(of: verdeckt) { _, zu in
-            if zu { vorher = positionen.isEmpty || beispiel ? nil : jetzigerStand } else { ankommen() }
+            if zu {
+                beendeAnkunft()
+                bekannt = Set(buchungen.map(\.persistentModelID))
+                vorher = positionen.isEmpty || beispiel ? nil : jetzigerStand
+            } else {
+                ankommen()
+            }
         }
     }
 
@@ -99,7 +139,10 @@ struct DepotView: View {
         case "auswertung", "kosten": await gehe(.auswertung)
         case "position", "positionswert": await gehe(.position)
         case "belege", "belegzeile": await gehe(.belege)
+        case "angaben": await gehe(.angaben)
+        case "verkaufte": await gehe(.verkaufte)
         case "summe": herkunft = .summe(positionen)
+        case "steuer": herkunft = steuer.herkunft
         default: break
         }
         FotoZiel.shared.wartet = false
@@ -120,9 +163,9 @@ struct DepotView: View {
         Button {
             betraegeAus.toggle()
         } label: {
-            Image(systemName: betraegeAus ? "eye.slash" : "eye")
-                .font(.system(size: 20))
-                .foregroundStyle(stil.tinte)
+            Augenform(zu: betraegeAus)
+                .stroke(stil.tinte, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+                .frame(width: 24, height: 24)
                 .frame(width: 44, height: 44, alignment: .trailing)
                 .contentShape(Rectangle())
         }
@@ -140,10 +183,9 @@ struct DepotView: View {
                 .font(stil.textStark)
                 .foregroundStyle(stil.akzent)
                 .frame(minHeight: 44)
+                .contentShape(Rectangle())
                 .accessibilityIdentifier("removeDemo")
         }
-        .padding(.horizontal, 12).padding(.vertical, 4)
-        .papier()
     }
 
     @ViewBuilder
@@ -153,7 +195,7 @@ struct DepotView: View {
             fehlendeKaeufe
             offeneReihenfolge
         }
-        .padding(.bottom, beispiel || !Rechner.fehlendeKaeufe(buchungsDaten).isEmpty || !offeneTage.isEmpty ? 16 : 0)
+        .padding(.bottom, !Rechner.fehlendeKaeufe(buchungsDaten).isEmpty || !offeneTage.isEmpty ? 16 : beispiel ? 8 : 0)
     }
 
     private var offeneTage: [Rechner.OffeneReihenfolge] {
@@ -166,26 +208,133 @@ struct DepotView: View {
         Stand(wert: Rechner.depotwert(daten), belege: Self.quellen(positionen: positionen, buchungen: buchungen).belege)
     }
 
-    /// Ein Blatt gleitet unter das Depotblatt, dann zählen Zahl und Anzahl um, und der Marker zieht sich einmal neu.
+    /// Was auf dem Streifen steht. `nil`, wenn nichts dazukam.
+    static func streifen(_ neu: [Buchung], namen: [String: String]) -> Streifen? {
+        guard let erste = neu.first else { return nil }
+        guard neu.count == 1 else {
+            let text = Anzahl.text(neu.count, "count.slips")
+            return Streifen(links: text, rechts: nil, ansage: text)
+        }
+        let name = namen[erste.isin.uppercased()] ?? (erste.name.isEmpty ? erste.art.titel : Kurzname.teile(erste.name).name)
+        let rechts: String
+        switch erste.art {
+        case .kauf: rechts = Stueckzahl.text(erste.stueck, vorzeichen: "+ ")
+        case .verkauf: rechts = Stueckzahl.text(erste.stueck, vorzeichen: "− ")
+        case .kapitalmassnahme: rechts = T("field.pieces.after") + " " + erste.stueck.eingabe
+        case .ausschuettung, .gebuehr, .steuer: rechts = Depotblatt.ausmachend(erste).geld
+        }
+        return Streifen(links: name, rechts: rechts, ansage: name + ", " + rechts)
+    }
+
+    /// Der neue Beleg gleitet über das Depotblatt, das Band führt von ihm unter die Summe, dabei zählt sie um. Nach drei Sekunden
+    /// verschwindet er im Stapel. „Bewegung reduzieren“: Streifen und Band stehen drei Sekunden still da.
     private func ankommen() {
-        guard let alt = vorher else { return }
-        guard jetzigerStand.belege > alt.belege, !ruhig else {
-            withAnimation(ruhig ? .easeOut(duration: 0.2) : nil) { vorher = nil }
-            return
-        }
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(450))
-            angekommen = false
-            gleitet = true
-            try? await Task.sleep(for: .milliseconds(30))
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { angekommen = true }
-            try? await Task.sleep(for: .milliseconds(400))
+        guard let alt = bekannt else { return }
+        bekannt = nil
+        ankunft = Task { @MainActor in
+            func warte(_ ms: Int) async -> Bool {
+                try? await Task.sleep(for: .milliseconds(ms))
+                return !Task.isCancelled
+            }
+            guard await warte(450) else { return }
+            // Frisch gelesen: Die Listen dieser Ansicht kennen den eben gespeicherten Beleg hier vielleicht noch nicht.
+            let alle = (try? context.fetch(FetchDescriptor<Buchung>())) ?? [], bestand = (try? context.fetch(FetchDescriptor<Position>())) ?? []
+            let neu = alle.filter { !alt.contains($0.persistentModelID) && !$0.beispiel }
+            guard !bestand.isEmpty, let zettel = Self.streifen(neu, namen: Depotblatt.namen(bestand, alle)) else {
+                vorher = nil
+                return
+            }
+            UIAccessibility.post(notification: .announcement, argument: zettel.ansage + ", " + T("depot.value.title") + " " + Rechner.depotwert(bestand.map(\.daten)).geld)
+            bandDa = true
+            if ruhig {
+                bandZug = 1
+                vorher = nil
+                streifen = zettel
+                guard await warte(3000) else { return }
+                withAnimation(.easeOut(duration: 0.2)) { streifen = nil }
+                return
+            }
+            bandZug = 0
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { streifen = zettel }
+            guard await warte(350) else { return }
             Haptics.tap()
-            gleitet = false
-            zug = 0
-            withAnimation(.easeOut(duration: 0.35)) { vorher = nil }
-            withAnimation(.easeOut(duration: 0.45)) { zug = 1 }
+            withAnimation(.easeInOut(duration: 0.6)) {
+                bandZug = 1
+                vorher = nil
+            }
+            guard await warte(3600) else { return }
+            withAnimation(.easeOut(duration: 0.2)) { bandDa = false }
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { streifen = nil }
         }
+    }
+
+    /// Tippen, Rollen oder erneutes Erfassen: sofort zurück zum gewohnten Blatt.
+    private func beendeAnkunft() {
+        guard !Foto.schalter("shotAnkunft") else { return }
+        ankunft?.cancel()
+        ankunft = nil
+        guard streifen != nil || vorher != nil else { return }
+        withAnimation(.easeOut(duration: 0.2)) {
+            vorher = nil
+            streifen = nil
+        }
+    }
+
+    /// Der neue Beleg, 38 schmaler als das Depotblatt: Rechts läuft das Band vorbei.
+    private func streifenBlatt(_ s: Streifen) -> some View {
+        HStack(spacing: 12) {
+            Text(s.links.festeStriche).font(stil.zeile).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if let rechts = s.rechts { Text(rechts).font(stil.zeileStark).monospacedDigit().fixedSize() }
+        }
+        .foregroundStyle(stil.tinte)
+        .anchorPreference(key: Depotanker.self, value: .bounds) { [.zeile: $0] }
+        .padding(.horizontal, 17)
+        .padding(.vertical, 8)
+        .frame(minHeight: 46)
+        // Ergänzen, nicht ersetzen: Sonst ginge die Lage der Zeile darin verloren.
+        .transformAnchorPreference(key: Depotanker.self, value: .bounds) { $0[.streifen] = $1 }
+        .padding(.trailing, schriftgroesse.isAccessibilitySize ? 0 : 38)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Hinter den Texten, von hinten nach vorn: Flächen, Band, Ränder. Bei größter Schrift Marker auf beiden Stellen statt des Bands.
+    @ViewBuilder
+    private func belegweg(_ anker: [Depotstelle: Anchor<CGRect>], _ geo: GeometryProxy) -> some View {
+        let form = RoundedRectangle(cornerRadius: stil.radiusPapier, style: .continuous)
+        let blaetter = [Depotstelle.streifen, .blatt].compactMap { stelle in anker[stelle].map { geo[$0] } }
+        ZStack(alignment: .topLeading) {
+            ForEach(Array(blaetter.enumerated()), id: \.offset) { _, r in
+                form.fill(stil.papier).frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
+            }
+            if bandDa, let zeile = anker[.zeile], let zahl = anker[.zahl], let blatt = anker[.blatt] {
+                if schriftgroesse.isAccessibilitySize {
+                    strich(Markerlage.strich(geo[zeile]))
+                    let z = geo[zahl], r = Markerlage.rahmen(zeile: z.height, breite: z.width)
+                    strich(r.offsetBy(dx: z.minX, dy: z.minY))
+                } else {
+                    let band = Self.band(zeile: geo[zeile], zahl: geo[zahl], rand: geo[blatt].maxX)
+                    band.fill(stil.markeBand)
+                        .mask { BandWeg(band: band).trim(from: 0, to: bandZug).stroke(style: StrokeStyle(lineWidth: max(30, geo[zeile].height + 12), lineJoin: .miter)) }
+                }
+            }
+            ForEach(Array(blaetter.enumerated()), id: \.offset) { _, r in
+                form.strokeBorder(stil.papierRand, lineWidth: 1).frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
+            }
+        }
+    }
+
+    private func strich(_ r: CGRect) -> some View {
+        Markerstrich().fill(stil.markeBand).frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
+    }
+
+    /// Vom Streifen hinunter in das Blatt und unter die Summe; die Außenkante liegt 6 innerhalb des Blattrands.
+    static func band(zeile: CGRect, zahl: CGRect, rand: CGFloat) -> Belegband {
+        let oben = Markerlage.strich(zeile), unten = Markerlage.rahmen(zeile: zahl.height, breite: zahl.width)
+        let aussen = Double(rand) - 6
+        return Belegband(oben: (Double(oben.minY), Double(oben.maxY)), senkrecht: (aussen - 14, aussen),
+                         unten: (Double(zahl.minY + unten.minY), Double(zahl.minY + unten.maxY)),
+                         links: Double(oben.minX), linksUnten: Double(zahl.minX + unten.minX))
     }
 
     // MARK: Blatt und Stapel
@@ -193,20 +342,10 @@ struct DepotView: View {
     private var stapel: some View {
         let belege = vorher?.belege ?? jetzigerStand.belege
         return VStack(spacing: 0) {
-            depotblatt.zIndex(1)
+            depotblatt
             Blattkanten(belege: belege)
                 .contentShape(Rectangle().inset(by: -4))
                 .onTapGesture { weg = .belege }
-        }
-        .background(alignment: .bottom) {
-            if gleitet {
-                RoundedRectangle(cornerRadius: stil.radiusPapier, style: .continuous).fill(stil.papier)
-                    .overlay(RoundedRectangle(cornerRadius: stil.radiusPapier, style: .continuous).strokeBorder(stil.papierRand, lineWidth: 1))
-                    .frame(height: 120)
-                    .offset(y: angekommen ? 0 : 180)
-                    .opacity(angekommen ? 1 : 0)
-                    .accessibilityHidden(true)
-            }
         }
     }
 
@@ -218,17 +357,19 @@ struct DepotView: View {
             // Ein Balken mit nur einem Teil sagt nichts.
             if sortiert.count > 1 {
                 DepotBand(teile: Self.teile(sortiert.map(\.wert)), hoehe: gross ? 12 : 8)
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, 17)
                     .padding(.top, 16)
                     .padding(.bottom, 8)
             } else {
-                Linie().padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 4)
+                Linie().padding(.horizontal, 17).padding(.top, 15).padding(.bottom, 3)
             }
             positionsListe(sortiert)
         }
-        .padding(.top, 16)
-        .padding(.bottom, 4)
-        .papier()
+        .padding(.top, 18)
+        .padding(.bottom, 7)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // Fläche und Rand zeichnet `belegweg`: Dazwischen läuft nach dem Speichern das Band.
+        .transformAnchorPreference(key: Depotanker.self, value: .bounds) { $0[.blatt] = $1 }
     }
 
     /// Stand, Zahl und Unterschied sind eine Taste: Sie öffnet den Rechenweg.
@@ -241,16 +382,17 @@ struct DepotView: View {
                 if let stand {
                     Text(stand.stand)
                         .font(stil.zeile).monospacedDigit().foregroundStyle(stil.gedaempft).nebenbei()
-                        .padding(.bottom, 4)
                 }
                 Text(wert.geld)
-                    .font(stil.depotwert)
-                    .monospacedDigit()
+                    .font(betraegeAus ? stil.depotwertPunkte : stil.depotwert)
                     .foregroundStyle(stil.tinte)
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
                     .contentTransition(.numericText(value: wert))
-                    .markerStreifen(da: Self.strichGehtMit || herkunft?.markiert == nil, zug: zug, quelle: "depotwert", in: raum)
+                    .markerStreifen(da: streifen == nil && (Self.strichGehtMit || herkunft?.markiert == nil), quelle: "depotwert", in: raum)
+                    .anchorPreference(key: Depotanker.self, value: .bounds) { [.zahl: $0] }
+                    // Rechts über der Summe bleibt Platz für das Band.
+                    .padding(.trailing, 9)
                 if let unterschied {
                     Text(unterschied)
                         .font(stil.zeileStark).monospacedDigit().foregroundStyle(stil.akzent)
@@ -260,7 +402,7 @@ struct DepotView: View {
                         .padding(.top, 6)
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 17)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
@@ -283,13 +425,16 @@ struct DepotView: View {
         let gesamt = Rechner.depotwert(daten)
         let rest = max(0, sortiert.count - Self.hoechstens)
         let sichtbar = alleOffen ? sortiert : Array(sortiert.prefix(Self.hoechstens))
+        let zeilen: [(name: String, betrag: String)] = sichtbar.map { (name: namen[$0.isin.uppercased()] ?? $0.name, betrag: Self.zeilenWert($0, einzige: sortiert.count == 1)) }
+        // Passt irgendwo ein Wort nicht neben den Betrag, stehen in allen Zeilen die Beträge unter den Namen.
+        let unter = PositionsZeile.untereinander(zeilen, breite: Geraet.breite - 2 * stil.rand, mitStrich: sortiert.count > 1, massstab: massstab)
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(sichtbar.enumerated()), id: \.element.persistentModelID) { rang, position in
                 NavigationLink {
                     PositionView(position: position)
                 } label: {
-                    PositionsZeile(name: namen[position.isin.uppercased()] ?? position.name, betrag: Self.zeilenWert(position, einzige: sortiert.count == 1),
-                                   prozent: gesamt > 0 ? position.wert * 100 / gesamt : 0, farbe: sortiert.count > 1 ? Self.farbe(rang) : nil)
+                    PositionsZeile(name: zeilen[rang].name, betrag: zeilen[rang].betrag, prozent: gesamt > 0 ? position.wert * 100 / gesamt : 0,
+                                   farbe: sortiert.count > 1 ? Self.farbe(rang) : nil, betragUnten: unter)
                 }
                 .buttonStyle(.plain)
             }
@@ -299,10 +444,10 @@ struct DepotView: View {
                         Bandstrich(farbe: stil.bandRest)
                         Text(Anzahl.text(rest, "depot.more")).font(stil.textStark).foregroundStyle(stil.akzent)
                         Spacer(minLength: 0)
-                        Pfeil(nach: "chevron.down", farbe: stil.akzent)
+                        Pfeil(nach: .unten, farbe: stil.akzent)
                     }
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 44)
+                    .padding(.horizontal, 17)
+                    .frame(minHeight: 46)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -331,20 +476,20 @@ struct DepotView: View {
     private var zeilen: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button { weg = .belege } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: 8) {
                     Text(quellenText).font(stil.reiheStark).foregroundStyle(stil.akzent)
                         .contentTransition(.numericText())
                         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
-                    Pfeil(farbe: stil.akzent)
+                    Pfeil()
                 }
-                .frame(minHeight: 48)
+                .frame(minHeight: 52)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("slips.hint"))
             .accessibilityIdentifier("belege")
-            .padding(.top, 4)
+            .padding(.top, 7)
             // Mit einer einzigen Position gibt es nichts zu verteilen; Gebühren und Steuern aus Plus bleiben erreichbar.
             if positionen.count > 1 || mitPlus {
                 NavigationLink { AuswertungView() } label: { DepotZeile(titel: T("depot.analysis.link")) }.buttonStyle(.plain)
@@ -355,7 +500,7 @@ struct DepotView: View {
                 Button(T("depot.next"), action: onErfassen)
                     .buttonStyle(HauptTaste())
                     .accessibilityIdentifier("naechsterBeleg")
-                    .padding(.top, 28)
+                    .padding(.top, 26)
             }
         }
     }
@@ -364,14 +509,18 @@ struct DepotView: View {
     @ViewBuilder
     private var steuerZeile: some View {
         if Self.zeigtSteuer(land) {
-            let steuer = SteuerErklaerung(freibetrag: Rechner.freibetrag(land: land, gemeinsam: gemeinsam, buchungen: buchungsDaten, jahr: jahr),
-                                          jahr: jahr, bis: SteuerErklaerung.erfasstBis(buchungen, jahr: jahr, jetzt: jetzt, land: land), freistellung: freistellung)
+            let steuer = self.steuer
             Button { if mitPlus { herkunft = steuer.herkunft } else { Kasse.shared.offen = true } } label: {
                 DepotZeile(titel: steuer.titel, wert: mitPlus ? steuer.wert : T("depot.plus"), leise: true, hinweis: mitPlus ? T("depot.explain") : "")
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("steuer")
         }
+    }
+
+    private var steuer: SteuerErklaerung {
+        SteuerErklaerung(freibetrag: Rechner.freibetrag(land: land, gemeinsam: gemeinsam, buchungen: buchungsDaten, jahr: jahr),
+                         jahr: jahr, bis: SteuerErklaerung.erfasstBis(buchungen, jahr: jahr, jetzt: jetzt, land: land), freistellung: freistellung)
     }
 
     static func zeigtSteuer(_ land: Steuerland) -> Bool { land == .de }
@@ -440,21 +589,17 @@ struct DepotView: View {
 
     private var anordnung: AnyLayout {
         schriftgroesse.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-                                           : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+                                           : AnyLayout(HStackLayout(alignment: .center, spacing: 8))
     }
 
     private var leer: some View {
         VStack(alignment: .leading, spacing: 0) {
             LeererBeleg()
-            Text(T("depot.empty.line"))
-                .font(Stil.schrift(.sora, .regular, 22, .title2))
-                .foregroundStyle(stil.tinte)
-                .nebenbei()
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 32)
+            Titel(T("depot.empty.line"), rang: .abschnitt)
+                .padding(.top, Geraet.klein ? 24 : 32)
             Button(T("depot.empty.capture"), action: onErfassen)
                 .buttonStyle(HauptTaste())
-                .padding(.top, 24)
+                .padding(.top, Geraet.klein ? 16 : 24)
             Button { DemoDaten.insert(into: context) } label: {
                 Text(T("depot.empty.demo")).font(stil.reiheStark).foregroundStyle(stil.akzent)
                     .frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
@@ -462,6 +607,16 @@ struct DepotView: View {
             .buttonStyle(.plain)
             .padding(.top, 8)
         }
+    }
+}
+
+/// Stellen auf dem Depot, an denen Papier und Band liegen.
+private enum Depotstelle: Hashable { case streifen, zeile, blatt, zahl }
+
+private struct Depotanker: PreferenceKey {
+    static let defaultValue: [Depotstelle: Anchor<CGRect>] = [:]
+    static func reduce(value: inout [Depotstelle: Anchor<CGRect>], nextValue: () -> [Depotstelle: Anchor<CGRect>]) {
+        value.merge(nextValue()) { $1 }
     }
 }
 
@@ -485,6 +640,13 @@ enum Kurzname {
         return worte.isEmpty ? (name, nil) : (worte.joined(separator: " "), klasse)
     }
 
+    /// Der volle Name zum Anzeigen: Umgebrochen wird vor „UCITS ETF (Dist)“, nie mitten darin und nie in „All-World“.
+    static func voll(_ name: String) -> String {
+        let kurz = teile(name).name
+        guard let zusatz = zusatz(name), name == kurz + " " + zusatz else { return name.festeStriche }
+        return kurz.festeStriche + " " + zusatz.zusammen
+    }
+
     /// Was der kurze Name weglässt, z. B. „UCITS ETF (Dist)“; `nil`, wenn nichts fehlt.
     static func zusatz(_ name: String) -> String? {
         let kurz = teile(name)
@@ -495,6 +657,27 @@ enum Kurzname {
         }
         let zusatz = [ucits, kurz.klasse.map { "(" + $0 + ")" }].compactMap { $0 }.joined(separator: " ")
         return zusatz.isEmpty ? nil : zusatz
+    }
+}
+
+/// Auge in dünnem Strich wie die Zeichen der Leiste; durchgestrichen, solange Beträge verborgen sind. Feld 24, bündig am rechten Rand.
+struct Augenform: Shape {
+    let zu: Bool
+
+    func path(in r: CGRect) -> Path {
+        let s = r.width / 24
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: r.minX + x * s, y: r.minY + y * s) }
+        var p = Path()
+        p.move(to: pt(2.1, 12))
+        p.addCurve(to: pt(22.9, 12), control1: pt(6.5, 3.6), control2: pt(18.5, 3.6))
+        p.addCurve(to: pt(2.1, 12), control1: pt(18.5, 20.4), control2: pt(6.5, 20.4))
+        p.closeSubpath()
+        p.addEllipse(in: CGRect(x: r.minX + 9.4 * s, y: r.minY + 8.9 * s, width: 6.2 * s, height: 6.2 * s))
+        if zu {
+            p.move(to: pt(4.5, 20.5))
+            p.addLine(to: pt(20.5, 3.5))
+        }
+        return p
     }
 }
 
@@ -509,7 +692,8 @@ struct Bandstrich: View {
     }
 }
 
-/// Eine Position auf dem Depotblatt: Strich in der Farbe des Balkens, kurzer Name und Wert. VoiceOver nennt den Anteil dazu.
+/// Eine Position auf dem Depotblatt: Strich in der Farbe des Balkens, kurzer Name, Wert und der Pfeil zur Position. VoiceOver nennt den Anteil
+/// dazu.
 struct PositionsZeile: View {
     let name: String
     /// Fertig geschrieben, damit „Beträge ausblenden“ sofort wirkt.
@@ -518,33 +702,68 @@ struct PositionsZeile: View {
     let prozent: Double
     /// `nil` bei nur einer Position: Dann gibt es keinen Balken.
     var farbe: Color? = nil
+    /// Betrag unter dem Namen statt daneben (große Beträge auf schmalen iPhones).
+    var betragUnten = false
     @Environment(\.dynamicTypeSize) private var schriftgroesse
+
+    /// Auf sehr schmalen iPhones rückt der Pfeil näher, damit der Name in zwei Zeilen passt. `breite`: die des Blatts.
+    static func pfeilAbstand(_ breite: CGFloat) -> CGFloat { breite < 330 ? 4 : 8 }
+
+    /// `true`, sobald in einer Zeile ein einzelnes Wort des Namens nicht neben den Betrag passt oder der Name dort mehr als zwei Zeilen
+    /// bräuchte. `massstab`: Vergrößerung der Schrift.
+    static func untereinander(_ zeilen: [(name: String, betrag: String)], breite: CGFloat, mitStrich: Bool, massstab: CGFloat = 1) -> Bool {
+        let text = Stil.uiSchrift(.figtree, .regular, 16 * massstab), stark = Stil.uiSchrift(.figtree, .semibold, 16 * massstab)
+        func weite(_ t: String, _ s: UIFont) -> CGFloat { (t as NSString).size(withAttributes: [.font: s]).width }
+        // Ränder, Strich, Lücke, Abstand zum Pfeil und Pfeil.
+        let fest: CGFloat = 34 + (mitStrich ? 14 : 0) + 8 + pfeilAbstand(breite) + 12
+        return zeilen.contains { zeile in
+            // In der Zeile sind alle Ziffern gleich breit.
+            let ziffern = String(zeile.betrag.map { $0.isNumber ? "0" : $0 })
+            let frei = breite - fest - weite(ziffern, stark)
+            let luecke = weite(" ", text)
+            var reihen = 1
+            var belegt: CGFloat = 0
+            for wort in zeile.name.split(separator: " ") {
+                let lang = weite(String(wort), text)
+                if lang > frei { return true }
+                if belegt > 0, belegt + luecke + lang > frei {
+                    reihen += 1
+                    belegt = lang
+                } else {
+                    belegt += (belegt > 0 ? luecke : 0) + lang
+                }
+            }
+            return reihen > 2
+        }
+    }
 
     var body: some View {
         // Bei großer Schrift steht der Betrag unter dem Namen, beide auf derselben Kante neben dem Strich.
-        HStack(alignment: .top, spacing: Bandstrich.abstand) {
-            if let farbe { Bandstrich(farbe: farbe).padding(.top, 1) }
-            FlexZeile(abstand: 0) {
-                Text(name)
-                    .font(stil.text)
-                    .foregroundStyle(stil.tinte)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(schriftgroesse.isAccessibilitySize ? nil : 2)
-                FlexLuecke()
-                Text(betrag)
-                    .font(stil.textStark)
-                    .monospacedDigit()
-                    .foregroundStyle(stil.tinte)
-                    .fixedSize()
+        let gross = schriftgroesse.isAccessibilitySize
+        HStack(spacing: Self.pfeilAbstand(Geraet.breite - 2 * stil.rand)) {
+            HStack(alignment: gross ? .top : .center, spacing: Bandstrich.abstand) {
+                if let farbe { Bandstrich(farbe: farbe).padding(.top, gross ? 1 : 0) }
+                if betragUnten || gross {
+                    VStack(alignment: .leading, spacing: 2) { nameText; betragText }.frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    HStack(spacing: 0) { nameText; Spacer(minLength: 8); betragText }
+                }
             }
+            Pfeil()
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, schriftgroesse.isAccessibilitySize ? 8 : 6)
-        .frame(minHeight: 44)
+        .padding(.horizontal, 17)
+        .padding(.vertical, gross ? 8 : 4)
+        .frame(minHeight: 46)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([name, betrag, T("position.share", prozent.prozent)].joined(separator: ", "))
     }
+
+    private var nameText: some View {
+        Text(name.festeStriche).font(stil.text).foregroundStyle(stil.tinte).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var betragText: some View { Text(betrag).font(stil.textStark).monospacedDigit().foregroundStyle(stil.tinte).fixedSize() }
 }
 
 /// Der eine Balken des Depotblatts: je Position ein Abschnitt, so breit wie sein wahrer Anteil. Ein Bild, nicht antippbar, stumm.
@@ -594,7 +813,7 @@ struct DepotZeile: View {
     var body: some View {
         VStack(spacing: 0) {
             Linie()
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 // Die Lücke hat selbst 8: Mehr Abstand ließe „Freistellungsauftrag“ auf dem kleinen iPhone umbrechen.
                 FlexZeile(ausrichtung: .center, abstand: 0) {
                     Text(titel).foregroundStyle(stil.tinte).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
@@ -644,6 +863,19 @@ struct SteuerErklaerung {
         freibetrag.land == .de ? T("depot.order.of", freibetrag.verbraucht.geldGanz, grenze.geldGanz) : freibetrag.einbehalten.geld
     }
 
+    /// Deutschland: die Rechnung vom Auftrag bis zu dem, was noch frei ist, Zeile für Zeile.
+    private var rechnung: Herkunft {
+        func minus(_ betrag: Double) -> String { BetraegeAusblenden.aktiv ? betrag.geld : "− " + betrag.geld }
+        var zeilen = [Herkunft.Zeile(links: titel, rechts: grenze.geld),
+                      Herkunft.Zeile(links: T("allowance.payouts", String(jahr)), rechts: minus(freibetrag.ausAusschuettungen))]
+        if freibetrag.ausVerkaeufen > 0 { zeilen.append(Herkunft.Zeile(links: T("allowance.sales", String(jahr)), rechts: minus(freibetrag.ausVerkaeufen))) }
+        zeilen.append(Herkunft.Zeile(links: T("allowance.free"), rechts: max(0, grenze - freibetrag.verbraucht).geld))
+        let ueber = mitAuftrag && freibetrag.verbraucht > freistellung ? T("allowance.order.over", freistellung.geld) + "\n\n" : ""
+        return Herkunft(zeilen: zeilen, titel: titel, kopf: zeitraum, markiert: zeilen.count - 1, fuss: ueber + T("allowance.note.de"), summenlinie: zeilen.count - 1)
+    }
+
+    private var zeitraum: String { T("depot.period", String(jahr), bis.local(date: .numeric, time: .omitted)) }
+
     private var teile: String? {
         freibetrag.ausVerkaeufen > 0 ? T("allowance.split", freibetrag.ausAusschuettungen.geld, freibetrag.ausVerkaeufen.geld) : nil
     }
@@ -651,11 +883,7 @@ struct SteuerErklaerung {
     var herkunft: Herkunft {
         var saetze: [String] = []
         switch freibetrag.land {
-        case .de:
-            let rest = max(0, grenze - freibetrag.verbraucht)
-            saetze.append(mitAuftrag ? T("depot.order.left", rest.geld) : T("allowance.left", rest.geld))
-            if mitAuftrag, freibetrag.verbraucht > freistellung { saetze.append(T("allowance.order.over", freistellung.geld)) }
-            if let teile { saetze.append(teile) }
+        case .de: return rechnung
         case .at:
             saetze.append(T("allowance.at.text", freibetrag.verbraucht.geld))
             if let teile { saetze.append(teile) }
@@ -664,9 +892,8 @@ struct SteuerErklaerung {
             }
         case .ch: saetze.append(T("allowance.ch.text", freibetrag.verbraucht.geld))
         }
-        saetze.append(T(freibetrag.land == .de ? "allowance.note.de" : "allowance.note"))
-        return Herkunft(titel: titel, kopf: wert + "\n" + T("depot.period", String(jahr), bis.local(date: .abbreviated, time: .omitted)),
-                        fuss: saetze.joined(separator: "\n\n"))
+        saetze.append(T("allowance.note"))
+        return Herkunft(titel: titel, kopf: wert + "\n" + zeitraum, fuss: saetze.joined(separator: "\n\n"))
     }
 }
 
@@ -685,8 +912,15 @@ struct PlusHinweis: View {
                 .font(stil.text)
                 .foregroundStyle(stil.gedaempft)
                 .fixedSize(horizontal: false, vertical: true)
-            Button(T("plus.show"), action: aktion)
-                .buttonStyle(NebenTaste())
+            Button(action: aktion) {
+                HStack(spacing: 8) {
+                    Text(T("plus.show")).font(stil.textStark).foregroundStyle(stil.akzent)
+                    Pfeil(farbe: stil.akzent)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

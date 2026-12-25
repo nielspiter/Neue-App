@@ -675,21 +675,28 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(r.height, 14, accuracy: 0.6)
         XCTAssertLessThan(r.height, 44 * 0.73 / 2)
         XCTAssertEqual(r.maxY, 44 * 0.97 + 1, accuracy: 0.01)
-        XCTAssertEqual(r.width, 210, accuracy: 0.01)
+        XCTAssertEqual(r.width, 212, accuracy: 0.01, "je Seite 6 länger als die Zahl")
     }
 
     /// Das Band ist eine einzige Form: durchgehend von „Kurswert“ um die Blätter bis unter die Zahl.
     func testBandHasNoGap() {
-        let band = Belegband().path(in: CGRect(x: 0, y: 0, width: 353, height: 230))
-        for x in stride(from: 14.0, through: 328, by: 6) { XCTAssertTrue(band.contains(CGPoint(x: x, y: 64)), "oben \(x)") }
-        for y in stride(from: 80.0, through: 188, by: 6) { XCTAssertTrue(band.contains(CGPoint(x: 346, y: y)), "rechts \(y)") }
-        for x in stride(from: 14.0, through: 340, by: 6) { XCTAssertTrue(band.contains(CGPoint(x: x, y: 200)), "unten \(x)") }
-        XCTAssertFalse(band.contains(CGPoint(x: 100, y: 120)))
-        XCTAssertEqual(band.boundingRect.maxX, 353, accuracy: 0.01)
-        XCTAssertEqual(band.boundingRect.maxY, 207, accuracy: 0.01)
-        // Hinter „Kurswert“ so hoch wie die ganze Zeile: kein Strich durch die Schrift.
-        XCTAssertTrue(band.contains(CGPoint(x: 100, y: 54)))
-        XCTAssertTrue(band.contains(CGPoint(x: 100, y: 74)))
+        for mass in [BelegWirdDepot.Mass.voll, .kurz] {
+            let form = mass.band, band = form.path(in: CGRect(x: 0, y: 0, width: 353, height: mass.hoehe))
+            let oben = (form.oben.0 + form.oben.1) / 2, unten = (form.unten.0 + form.unten.1) / 2
+            for x in stride(from: 15.0, through: 336, by: 6) { XCTAssertTrue(band.contains(CGPoint(x: x, y: oben)), "oben \(x)") }
+            for y in stride(from: form.oben.1 + 8, through: form.unten.0 - 8, by: 5) { XCTAssertTrue(band.contains(CGPoint(x: 346, y: y)), "rechts \(y)") }
+            for x in stride(from: 15.0, through: 336, by: 6) { XCTAssertTrue(band.contains(CGPoint(x: x, y: unten)), "unten \(x)") }
+            XCTAssertFalse(band.contains(CGPoint(x: 100, y: (oben + unten) / 2)))
+            XCTAssertEqual(band.boundingRect.maxX, 353, accuracy: 0.01)
+            XCTAssertEqual(band.boundingRect.maxY, form.unten.1, accuracy: 0.01)
+            // Hinter „Kurswert“ so hoch wie die ganze Zeile: kein Strich durch die Schrift.
+            XCTAssertEqual(form.oben.1 - form.oben.0, 24, accuracy: 0.01)
+            XCTAssertTrue(band.contains(CGPoint(x: 100, y: form.oben.0 + 1)))
+            XCTAssertTrue(band.contains(CGPoint(x: 100, y: form.oben.1 - 1)))
+            XCTAssertGreaterThan(form.oben.0, 0)
+            XCTAssertLessThan(form.oben.1, Double(mass.beleg), "die Zeile liegt auf dem Beleg")
+            XCTAssertLessThan(form.unten.1, Double(mass.hoehe), "die Zahl liegt auf dem Depotblatt")
+        }
     }
 
     func testSlipsAreGroupedByYear() throws {
@@ -1122,16 +1129,18 @@ final class RundeSiebenTests: XCTestCase {
 
     // D5: Der Weg läuft neben den Zeilen und verdeckt keinen Betrag.
     func testPathRunsBesideTheRows() {
-        let start = CGRect(x: 300, y: 100, width: 53, height: 18), summe = CGRect(x: 0, y: 400, width: 331, height: 21)
-        let form = Bandform(start: start, summe: summe).path(in: .zero)
-        XCTAssertTrue(form.contains(CGPoint(x: 320, y: 109)))
+        // Die Liste endet 26 vor dem Rand der Seite, „85 Stück“ noch einmal 10 davor.
+        let rand: CGFloat = 353, liste = rand - Bandform.platz
+        let start = CGRect(x: liste - 10 - 53, y: 100, width: 53, height: 18), summe = CGRect(x: 0, y: 400, width: liste - 20, height: 21)
+        let form = Bandform(start: start, summe: summe, rand: rand).path(in: .zero)
+        XCTAssertTrue(form.contains(CGPoint(x: start.midX, y: 109)))
         XCTAssertTrue(form.contains(CGPoint(x: 100, y: 410)))
         for y in stride(from: 130.0, through: 380, by: 10) {
-            XCTAssertTrue(form.contains(CGPoint(x: 363, y: y)), "\(y)")
-            XCTAssertFalse(form.contains(CGPoint(x: 353, y: y)), "\(y): Zeile verdeckt")
+            XCTAssertTrue(form.contains(CGPoint(x: rand - 7, y: y)), "\(y)")
+            XCTAssertFalse(form.contains(CGPoint(x: liste, y: y)), "\(y): Zeile verdeckt")
         }
-        XCTAssertLessThanOrEqual(form.boundingRect.maxX, 353 + stil.rand, "nicht aus dem Bild")
-        XCTAssertEqual(Bandform.strich(start).height, 22, accuracy: 0.01)
+        XCTAssertLessThanOrEqual(form.boundingRect.maxX, rand + 0.01, "nicht über den Rand der Seite")
+        XCTAssertEqual(Markerlage.strich(start).height, 24, accuracy: 0.01)
     }
 
     // B6: Derselbe Verkauf nennt überall denselben Betrag.
@@ -1149,7 +1158,7 @@ final class RundeSiebenTests: XCTestCase {
     // D2: Der Marker einer kleinen Zeile deckt sie ganz, seine schräge Kante schneidet keinen Buchstaben.
     func testRowMarkerCoversTheWholeLine() {
         let hoehe = 18 + 2 * Markerlage.zeile.height
-        XCTAssertEqual(hoehe, 22)
+        XCTAssertEqual(hoehe, 24)
         XCTAssertLessThan(2 * hoehe * Markerstrich.neigung, Markerlage.zeile.width + 1)
     }
 }

@@ -16,11 +16,10 @@
 "plan.tax.at" = "Oostenrijk: overzicht van de ingehouden belasting op vermogensinkomsten (KESt).";
 "plan.tax.ch" = "Zwitserland: overzicht van de ingehouden Zwitserse bronbelasting.";
 "plan.start" = "Naar de portefeuille";
-"depot.empty.capture" = "Nota invoeren";
+"depot.empty.capture" = "Afschrift invoeren";
 "depot.empty.demo" = "Voorbeeldportefeuille bekijken";
 "plus.show" = "Plus bekijken";
 "allowance.title" = "Vrijstelling %@";
-"allowance.left" = "Nog beschikbaar: %@";
 "allowance.order.over" = "De vastgelegde opbrengsten zijn hoger dan de vrijstelling (%@). De bank kan belasting inhouden.";
 "allowance.at.text" = "Vastgelegde opbrengsten dit jaar: %@. Voor veel beleggingsinkomsten geldt 27,5 %% KESt.";
 "allowance.ch.text" = "Vastgelegde opbrengsten dit jaar: %@. Onder bepaalde voorwaarden is volledige terugbetaling mogelijk.";
@@ -39,8 +38,8 @@
 "common.unknown" = "Niet opgegeven";
 "payouts.tax" = "Belasting ingehouden";
 "payouts.none" = "Dit jaar nog geen uitkering ingevoerd.";
-"payouts.locked.title" = "Kalender met Plus";
-"payouts.locked.text" = "Plus toont uw uitkeringen per maand.";
+"payouts.locked.title" = "Kerncijfers met Plus";
+"payouts.locked.text" = "Plus toont uw laatste 12 maanden, het maandgemiddelde en de verhouding tot de aankoop.";
 "payouts.year.prev" = "Vorig jaar";
 "payouts.year.next" = "Volgend jaar";
 "glossary.intro" = "Begrippen uit uw documenten, kort uitgelegd.";
@@ -76,7 +75,6 @@
 "booking.payout" = "Uitkering";
 "booking.fee" = "Kosten";
 "booking.tax" = "Belasting";
-"booking.fees.taxes" = "Kosten %@ · Belasting %@";
 "sector.broad" = "Meerdere sectoren";
 "sector.finance" = "Financiën";
 "sector.insurance" = "Verzekeringen";
@@ -88,7 +86,6 @@
 "sector.other" = "Overig";
 "position.pieces" = "%@ stuks";
 "position.cost" = "Aankoopwaarde";
-"position.edit" = "Gegevens";
 "position.edit.footer" = "Als u de koers wijzigt, krijgt die de datum van vandaag. Vul daarom een actuele koers in. Landcode: bijvoorbeeld DE of US.";
 "position.price" = "Koers per stuk";
 "position.type" = "Soort";
@@ -104,8 +101,8 @@
 "capture.pdf" = "Pdf of afbeelding uit Bestanden";
 "capture.manual" = "Met de hand invoeren";
 "capture.reading" = "Document wordt gelezen …";
-"capture.failed" = "Op dit document was te weinig leesbaar. Probeer een scherpere foto of voer het met de hand in. Belego leest afrekeningen in het Duits.";
-"capture.tip3" = "De tekst wordt op deze iPhone gelezen. Alleen de regels met uw bedragen worden bewaard, niet naam, adres of IBAN.";
+"capture.failed" = "De foto was slecht leesbaar. Maak een scherpere of voer met de hand in.";
+"capture.tip3" = "Voor afschriften in het Duits. Het lezen gebeurt op deze iPhone. Alleen de regels met uw cijfers worden bewaard, niet uw naam, adres of IBAN.";
 "capture.discard" = "Weggooien";
 "field.kind" = "Transactie";
 "field.date" = "Datum";
@@ -122,7 +119,7 @@
 "common.close" = "Sluiten";
 "common.done" = "Gereed";
 "paywall.headline" = "Belego Plus";
-"paywall.sub" = "Onbeperkt documenten lezen, met kosten, belastingen en uitkeringen in één overzicht.";
+"paywall.sub" = "Elk afschrift, alle kosten en belasting.";
 "paywall.b.positions" = "Posities";
 "profile.section.depot" = "Portefeuille en belasting";
 "profile.country" = "Fiscale woonplaats";
@@ -151,7 +148,6 @@
 "lock.reason" = "Belego ontgrendelen";
 "lock.title" = "Belego is vergrendeld";
 "lock.unlock" = "Ontgrendel";
-"profile.lock.footer" = "Bij openen vraagt de app om Face ID, Touch ID of uw toegangscode. Handig als anderen uw iPhone vasthouden.";
 "amounts.hide" = "Bedragen verbergen";
 "amounts.show" = "Bedragen tonen";
 "payouts.figures" = "Kerncijfers";
@@ -212,7 +208,6 @@
 "depot.value.title" = "Waarde van de portefeuille";
 "depot.analysis.link" = "Analyse";
 "depot.period" = "%@ · volgens uw stukken tot %@";
-"depot.order.left" = "%@ van het vrijstellingsverzoek nog ongebruikt";
 "depot.fees.title" = "Direct betaalde kosten";
 "depot.fees.period" = "Transactiekosten en overige kosten van de laatste 12 maanden, volgens uw nota’s";
 "position.what.title" = "Wat is dit?";
@@ -243,7 +238,7 @@
 "demo.remove" = "Verwijderen";
 "field.withholding" = "Bronbelasting (buitenland)";
 "payouts.possible.note" = "Gestreept: mogelijke betaling op basis van vorig jaar. Een aanname, geen toezegging.";
-"plan.start.first" = "Eerste afrekening toevoegen";
+"plan.start.first" = "Eerste afschrift invoeren";
 "position.booking.edit" = "Transactie corrigeren";
 "position.bookings.footer" = "Tik om te corrigeren, veeg naar links om te verwijderen. De positie wordt daarna herberekend.";
 
@@ -256,10 +251,8 @@
 "pay.trial.note" = "%d dagen gratis proberen";
 "pay.period.year" = "jaar";
 "pay.period.month" = "maand";
-"pay.fine.trial" = "%1$d dagen gratis. Eerste afschrijving op %2$@: %3$@ per %4$@. Wordt automatisch verlengd. Op elk moment opzegbaar, uiterlijk 24 uur voor het einde.";
-"pay.fine.plain" = "%1$@ per %2$@. Wordt automatisch verlengd en kan op elk moment in Instellingen worden opgezegd.";
-"pay.reminder" = "We herinneren u op dag %d met een melding voordat de gratis proefperiode afloopt.";
-"pay.reminder.ask" = "Als u meldingen toestaat, herinneren we u op dag %d voordat de gratis proefperiode afloopt.";
+"pay.reminder" = "Op dag %d sturen wij u een herinnering.";
+"pay.reminder.ask" = "Op dag %d herinneren wij u, als u meldingen toestaat.";
 "pay.unavailable" = "De abonnementen konden nu niet worden geladen. Controleer uw internetverbinding.";
 "pay.retry" = "Opnieuw proberen";
 "pay.dev" = "Testtoegang ontgrendelen (alleen TestFlight)";
@@ -274,8 +267,8 @@
 "pay.restore" = "Herstellen";
 "pay.terms" = "Voorwaarden";
 "pay.privacy" = "Privacy";
-"pay.line.trial" = "Eerste afschrijving %1$@: %2$@ per %3$@";
-"pay.line" = "%1$@ per %2$@, op elk moment opzegbaar";
+"pay.line.trial" = "Eerste afschrijving %1$@: %2$@, daarna jaarlijks.";
+"pay.line" = "%1$@ per %2$@, wordt automatisch verlengd.";
 "onb.price.trial" = "Gratis te gebruiken. Plus is optioneel: %1$d dagen gratis, daarna %2$@ per %3$@.";
 "onb.price" = "Gratis te gebruiken. Plus is optioneel: %1$@ per %2$@.";
 "onb.price.none" = "Gratis te gebruiken. Plus is optioneel.";
@@ -348,15 +341,14 @@
 "cluster.single" = "%@ is %@ van uw portefeuille.";
 "depot.fees.short" = "Orderkosten, 12 maanden";
 "capture.head" = "Afschrift laten lezen";
-"capture.line" = "Leest afrekeningen in het Duits (Duitsland, Oostenrijk, Zwitserland). U controleert elk getal voor het bewaren.";
+"capture.line" = "U controleert elk getal voor het opslaan.";
 "capture.camera" = "Afschrift fotograferen";
 "capture.free.left" = "Nog %@ gratis";
-"capture.free.none" = "Gratis scans opgebruikt";
+"capture.free.none" = "3 van 3 gratis afschriften gebruikt";
 "paywall.unlimited" = "geen limiet";
 "paywall.b.documents" = "Afschriften lezen";
 "paywall.b.taxes" = "Belasting en kosten";
-"paywall.b.extra" = "Kalender en CSV-export";
-"paywall.free" = "Handmatig invoeren (tot 10 posities) en Begrippen zijn altijd gratis.";
+"paywall.b.extra" = "Kerncijfers en CSV-export";
 "plan.depot" = "Uw portefeuille";
 "plan.line" = "U bevestigt elk getal.";
 "glossary.more" = "Meer begrippen";
@@ -368,7 +360,7 @@
 "count.payouts.few" = "%@ uitkeringen";
 "count.payouts.many" = "%@ uitkeringen";
 "profile.exemption" = "Vrijstelling (Duitsland)";
-"glossary.own.from" = "Uit uw nota ‘%@’ · %@";
+"glossary.own.from" = "Uit uw afschrift ‘%@’ · %@";
 "pay.notification" = "Uw gratis proefperiode loopt over twee dagen af. Wilt u niet doorgaan, zeg dan uiterlijk 24 uur voor het einde op: in Belego onder ‘Ik’, ‘Abonnement beheren of opzeggen’.";
 
 /* Runde 7 */
@@ -381,7 +373,7 @@
 "field.sum" = "Bedrag";
 "field.taxcredit" = "Belasting is teruggestort";
 "position.result.title" = "Wat is ervan geworden?";
-"depot.next" = "Volgende afrekening invoeren";
+"depot.next" = "Volgend afschrift invoeren";
 "q.welcome.answer" = "Uw bank rekent dit voor het uitvoeren van de aankoop.";
 "allowance.at.credit" = "Ingehouden volgens uw documenten: %1$@. Daarvan teruggestort door verliesverrekening: %2$@.";
 "allowance.note.de" = "Schatting op basis van vastgelegde uitkeringen, winsten en verliezen. De gedeeltelijke vrijstelling voor fondsen (30% bij aandelenfondsen) en het fictieve fondsinkomen (Vorabpauschale) zijn niet meegerekend. Geen belastingadvies.";
@@ -409,8 +401,27 @@
 "field.date.pay" = "Betaaldag";
 "check.math.entered" = "Aantal × koers = %@, ingevuld is %@.";
 "check.sum.off" = "Met kosten en belastingen is dat %1$@, het afschrift noemt %2$@. Controleer dit.";
-"check.date.other" = "Dit is de valutadatum of een andere datum op het afschrift. Controleer de handelsdag.";
+"check.date.other" = "Dit is de valutadatum of een andere dag. Controleer dit.";
 "position.paid.sum" = "betaald, met %@ kosten";
 "position.paid.only" = "betaald";
 "depot.order.of" = "%1$@ van %2$@";
 "profile.tax.note" = "Welke belastingregels gelden";
+
+/* Runde 10, Entwurf H2 */
+"profile.lock.sub" = "Met Face ID, Touch ID of toegangscode";
+"land.de.sub" = "Vrijstelling en vrijstellingsopdracht";
+"land.at.sub" = "Ingehouden belasting (KESt)";
+"land.ch.sub" = "Ingehouden voorheffing";
+"paywall.b.hand" = "Handinvoer, begrippen";
+"pay.cancel" = "Opzegbaar tot 24 uur voor de verlenging.";
+"allowance.free" = "Nog vrij";
+"allowance.payouts" = "Uitkeringen %@";
+"allowance.sales" = "Verkoopwinst %@";
+"capture.tap" = "Tik op een getal om het te wijzigen.";
+"capture.withplus" = "Verder lezen met Plus";
+"capture.gratis" = "gratis";
+"booking.incl" = "incl. %@ kosten";
+"analysis.locked.example" = "Voorbeeld, niet uw cijfers";
+"common.example" = "Voorbeeld";
+"payouts.figures.same" = "Tot nu toe is niets ingehouden, daarom is het gelijk aan netto.";
+"payouts.figures.differ" = "Netto is wat er na belasting en kosten binnenkwam.";

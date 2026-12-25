@@ -49,11 +49,11 @@ struct WissenView: View {
                     suchfeld
                     if suche.isEmpty, let beispiel = eigenesBeispiel {
                         beispielKarte(beispiel)
-                            .padding(.top, 24)
+                            .padding(.top, 28)
                     }
                     Marke(suche.isEmpty && eigenesBeispiel != nil ? T("glossary.more") : T("glossary.intro"))
                         .padding(.top, stil.abstandAbschnitt)
-                        .padding(.bottom, 4)
+                        .padding(.bottom, 10)
                     if gefiltert.isEmpty {
                         Text(T("glossary.none"))
                             .font(stil.text)
@@ -66,9 +66,10 @@ struct WissenView: View {
                 }
                 .textGrenze()
                 .padding(.horizontal, stil.rand)
-                .padding(.top, 12)
+                .padding(.top, 8)
                 .padding(.bottom, 24)
             }
+            .fotoUnten()
             }
             .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
             .grundFlaeche()
@@ -86,7 +87,7 @@ struct WissenView: View {
                 .foregroundStyle(stil.tinte)
                 .autocorrectionDisabled()
         }
-        .frame(minHeight: 48)
+        .frame(minHeight: 40)
         .overlay(alignment: .bottom) { Linie(farbe: stil.papierRand) }
     }
 
@@ -101,7 +102,7 @@ struct WissenView: View {
                         .foregroundStyle(stil.tinte)
                         .multilineTextAlignment(.leading)
                     Spacer()
-                    Pfeil(nach: offen.contains(begriff.id) ? "chevron.up" : "chevron.down")
+                    Pfeil(nach: offen.contains(begriff.id) ? .oben : .unten)
                 }
                 .contentShape(Rectangle())
             }
@@ -164,6 +165,10 @@ struct WissenView: View {
         return nil
     }
 
+    private func zeige(_ b: Beispiel) {
+        if let buchung = b.buchung { herkunft = .von(buchung, wert: b.betrag, feld: .gebuehren) }
+    }
+
     private func beispielKarte(_ b: Beispiel) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(b.herkunft)
@@ -172,28 +177,14 @@ struct WissenView: View {
                 .foregroundStyle(stil.gedaempft)
                 .fixedSize(horizontal: false, vertical: true)
                 .nebenbei()
-            VStack(spacing: 0) {
-                ForEach(Array(b.zeilen.enumerated()), id: \.offset) { i, zeile in
-                    PapierZeile(links: zeile.links, rechts: zeile.rechts, markiert: i == b.markiert, blass: i != b.markiert)
-                }
-            }
-            .padding(.vertical, 8)
-            .papier()
-            .herkunftAntippbar { if let buchung = b.buchung { herkunft = .von(buchung, wert: b.betrag, feld: .gebuehren) } }
-            .disabled(b.buchung == nil)
-            .padding(.top, 12)
-            Text(b.frage)
-                .font(stil.kopf)
-                .foregroundStyle(stil.tinte)
-                .fixedSize(horizontal: false, vertical: true)
-                .nebenbei()
-                .padding(.top, 24)
-                .accessibilityAddTraits(.isHeader)
+            // Wie auf der Begrüßung führt das Band vom eigenen Beleg zur Frage.
+            BelegFrage(zeilen: b.zeilen, markiert: b.markiert, frage: b.frage, tippen: b.buchung == nil ? nil : { zeige(b) })
+            .padding(.top, 11)
             Text(b.erklaerung)
                 .font(stil.reihe)
                 .foregroundStyle(stil.tinte)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
+                .padding(.top, 12)
             if let rechnung = b.rechnung {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T("glossary.own.ter.example")).font(stil.notiz).foregroundStyle(stil.gedaempft).nebenbei()

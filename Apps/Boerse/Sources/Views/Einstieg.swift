@@ -20,33 +20,30 @@ struct Einstieg: View {
             if seite == 0 || seite > fragen.count { begruessung } else { frage(fragen[seite - 1]) }
         }
         .background(s.grund.ignoresSafeArea())
+        .fotoBreite()
     }
 
     private var begruessung: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("q.welcome.title"))
-                    .font(s.titelGross)
-                    .foregroundStyle(s.tinte)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
+                Titel(T("q.welcome.title"))
                 Text(T("q.welcome.line"))
                     .font(s.text)
                     .foregroundStyle(s.leise)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
                 // Belego zeigt sofort, was es kann: Das Band führt vom Betrag auf dem Beleg zur Frage, darunter steht die Antwort.
-                MusterBeleg().padding(.top, Geraet.klein || schriftgroesse.isAccessibilitySize ? 16 : 28)
+                MusterBeleg().padding(.top, Geraet.klein ? 22 : schriftgroesse.isAccessibilitySize ? 16 : 32)
                 Text(T("q.welcome.answer"))
                     .font(s.text)
                     .foregroundStyle(s.tinte)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
+                    .padding(.top, 12)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .textGrenze()
             .padding(.horizontal, 20)
-            .padding(.top, Geraet.klein ? 8 : schriftgroesse.isAccessibilitySize ? 16 : 32)
+            .padding(.top, Geraet.klein ? 12 : 24)
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
@@ -57,21 +54,11 @@ struct Einstieg: View {
                     .foregroundStyle(s.leise)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                Button(action: weiter) {
-                    Text(T("q.finish"))
-                        .font(s.textStark)
-                        .foregroundStyle(s.aufAkzent)
-                        .frame(maxWidth: .infinity, minHeight: schriftgroesse.isAccessibilitySize ? 84 : 58)
-                        .background(s.akzent, in: RoundedRectangle(cornerRadius: s.knopfRadius, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("einstiegWeiter")
+                Button(T("q.finish"), action: weiter)
+                    .buttonStyle(HauptTaste())
+                    .accessibilityIdentifier("einstiegWeiter")
             }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-            .background(s.grund.ignoresSafeArea(edges: .bottom))
-            .overlay(alignment: .top) { if schriftgroesse.isAccessibilitySize { Rectangle().fill(s.linie).frame(height: 1) } }
+            .seitenFuss(linie: schriftgroesse.isAccessibilitySize)
         }
     }
 
@@ -84,27 +71,23 @@ struct Einstieg: View {
     @ViewBuilder
     private func frage(_ frage: OnboardingQuestion) -> some View {
         HStack {
-            Button { seite -= 1 } label: {
-                Image(systemName: "chevron.left").font(.system(size: 18, weight: .medium)).foregroundStyle(s.tinte).frame(width: 44, height: 44)
-            }
-            .accessibilityLabel(T("pay.back"))
+            Rundknopf(symbol: "chevron.left", ansage: T("pay.back")) { seite -= 1 }
             Spacer()
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 16)
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(frage.title)
-                    .font(s.titel)
-                    .foregroundStyle(s.tinte)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 8) {
+                Titel(frage.title)
                 if let zusatz = frage.subtitle {
                     Text(zusatz).font(s.text).foregroundStyle(s.leise).fixedSize(horizontal: false, vertical: true)
                 }
                 if case .choice(let optionen) = frage.kind {
                     VStack(spacing: 0) {
+                        Linie()
                         ForEach(optionen) { option in
-                            Button { waehle(option.id, frage.id) } label: { zeile(option.title, an: antworten[frage.id] == option.id) }
+                            Button { waehle(option.id, frage.id) } label: {
+                                zeile(option.title, unter: T(frage.id + "." + option.id + ".sub"), an: antworten[frage.id] == option.id)
+                            }
                                 .buttonStyle(.plain)
                                 .accessibilityAddTraits(antworten[frage.id] == option.id ? .isSelected : [])
                         }
@@ -113,22 +96,28 @@ struct Einstieg: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .textGrenze()
             .padding(.horizontal, 20)
             .padding(.top, 8)
         }
     }
 
-    private func zeile(_ titel: String, an: Bool) -> some View {
+    /// Antwort mit einem Satz, was dort gezeigt wird.
+    private func zeile(_ titel: String, unter: String, an: Bool) -> some View {
         VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                Text(titel).font(s.text).foregroundStyle(s.tinte).multilineTextAlignment(.leading)
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(titel).font(s.text).foregroundStyle(s.tinte)
+                    Text(unter).font(s.klein).foregroundStyle(s.leise).nebenbei()
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
-                Image(systemName: an ? "checkmark" : "chevron.right").font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(an ? s.akzent : s.leise)
+                if an { Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(s.akzent) } else { Pfeil() }
             }
             .padding(.vertical, 8)
-            .frame(minHeight: 56)
-            Rectangle().fill(s.linie).frame(height: 1)
+            .frame(minHeight: 71)
+            Linie()
         }
         .contentShape(Rectangle())
     }
@@ -175,6 +164,8 @@ struct AppWurzel<Danach: View>: View {
                 danach()
             }
         }
+        // Nur für Bildschirmfotos: `-shotOpen gesperrt` zeigt das Sperrbild, `-shotBreite` einen schmalen Bildschirm.
+        .overlay { if Foto.ziel == "gesperrt" { SperrAnsicht() } }
         .fullScreenCover(isPresented: $kasse.offen) {
             Bezahlseite { kasse.offen = false }
                 .environment(core)

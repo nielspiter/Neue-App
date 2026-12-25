@@ -11,6 +11,9 @@ struct GeteilteDatei: Equatable {
         guard let bild = UIImage(data: daten) else { return .leer }
         return await DokumentLeser.lies(aus: [bild])
     }
+
+    /// Was im Lesemoment zu sehen ist.
+    func vorschau() -> UIImage? { Leseblick.ersteSeite(daten, istPDF: istPDF) }
 }
 
 /// Dateien, die nie liegen bleiben dürfen: iOS legt für jeden geteilten Beleg eine vollständige Kopie in den Eingangsordner der App

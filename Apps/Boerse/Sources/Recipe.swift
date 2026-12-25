@@ -78,11 +78,14 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "doc.viewfinder", text: T("paywall.b.documents"), freeValue: String(gratisDokumente), premiumValue: T("paywall.unlimited")),
             PaywallBenefit(systemImage: "list.bullet", text: T("paywall.b.positions"), freeValue: String(gratisPositionen), premiumValue: T("paywall.unlimited")),
             PaywallBenefit(systemImage: "eurosign", text: T("paywall.b.taxes")),
-            PaywallBenefit(systemImage: "calendar", text: T("paywall.b.extra"))
+            PaywallBenefit(systemImage: "calendar", text: T("paywall.b.extra")),
+            PaywallBenefit(systemImage: "pencil", text: T("paywall.b.hand"), freeValue: haken)
         ],
-        symbol: "doc.text.magnifyingglass",
-        freeNote: T("paywall.free")
+        symbol: "doc.text.magnifyingglass"
     ) }
+
+    /// Steht in der Tabelle für „enthalten“ und wird dort als Haken gezeichnet.
+    static let haken = "✓"
 
     /// Die eine Frage nach der Begrüßung; alles Weitere erklärt die App dort, wo es gebraucht wird.
     static var fragen: [OnboardingQuestion] {
@@ -109,7 +112,8 @@ enum AppRecipe {
 enum Zugang {
     @MainActor
     static func plus(_ core: CoreServices) -> Bool {
-        core.purchases.hasAccess || UserDefaults.standard.bool(forKey: "seedDemo")
+        if Foto.schalter("shotOhnePlus") { return false }
+        return core.purchases.hasAccess || UserDefaults.standard.bool(forKey: "seedDemo")
     }
 
     /// Das Beispieldepot zeigt, was Plus kann; mit dem ersten eigenen Beleg endet das.

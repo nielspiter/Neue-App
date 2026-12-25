@@ -20,7 +20,6 @@
 "depot.empty.demo" = "Ver cartera de ejemplo";
 "plus.show" = "Ver Plus";
 "allowance.title" = "Importe exento %@";
-"allowance.left" = "Disponible: %@";
 "allowance.order.over" = "Los rendimientos registrados superan el importe exento (%@). Puede aplicarse una retención.";
 "allowance.at.text" = "Rendimientos registrados este año: %@. Muchos rendimientos de inversiones están sujetos a una KESt del 27,5 %%.";
 "allowance.ch.text" = "Rendimientos registrados este año: %@. Si se cumplen los requisitos, es posible obtener un reembolso íntegro.";
@@ -39,8 +38,8 @@
 "common.unknown" = "Sin indicar";
 "payouts.tax" = "Impuesto retenido";
 "payouts.none" = "Aún no hay distribuciones registradas este año.";
-"payouts.locked.title" = "Calendario con Plus";
-"payouts.locked.text" = "Plus muestra sus distribuciones mes a mes.";
+"payouts.locked.title" = "Cifras clave con Plus";
+"payouts.locked.text" = "Plus muestra sus últimos 12 meses, la media mensual y la relación con lo pagado.";
 "payouts.year.prev" = "Año anterior";
 "payouts.year.next" = "Año siguiente";
 "glossary.intro" = "Términos de sus documentos, explicados brevemente.";
@@ -76,7 +75,6 @@
 "booking.payout" = "Distribución";
 "booking.fee" = "Comisión";
 "booking.tax" = "Impuesto";
-"booking.fees.taxes" = "Comisiones %@ · Impuestos %@";
 "sector.broad" = "Varios sectores";
 "sector.finance" = "Finanzas";
 "sector.insurance" = "Seguros";
@@ -88,7 +86,6 @@
 "sector.other" = "Otros";
 "position.pieces" = "%@ títulos";
 "position.cost" = "Coste de adquisición";
-"position.edit" = "Datos";
 "position.edit.footer" = "Si cambia la cotización, se fecha con el día de hoy. Por eso, introduzca una cotización actual. Código de país: DE o US, por ejemplo.";
 "position.price" = "Cotización por título";
 "position.type" = "Tipo";
@@ -104,8 +101,8 @@
 "capture.pdf" = "PDF o imagen de Archivos";
 "capture.manual" = "Introducir a mano";
 "capture.reading" = "Leyendo documento …";
-"capture.failed" = "No se pudo leer lo suficiente en este documento. Pruebe con una foto más nítida o introdúzcalo a mano. Belego lee documentos en alemán.";
-"capture.tip3" = "El texto se lee en este iPhone. Solo se guardan las líneas con sus cifras, no el nombre, la dirección ni el IBAN.";
+"capture.failed" = "La foto no se leía bien. Hágala más nítida o introduzca los datos a mano.";
+"capture.tip3" = "Para extractos en alemán. La lectura se hace en este iPhone. Solo se guardan las líneas con sus cifras, no su nombre, dirección ni IBAN.";
 "capture.discard" = "Descartar";
 "field.kind" = "Movimiento";
 "field.date" = "Fecha";
@@ -122,7 +119,7 @@
 "common.close" = "Cerrar";
 "common.done" = "Listo";
 "paywall.headline" = "Belego Plus";
-"paywall.sub" = "Lea documentos sin límite y vea costes, impuestos y distribuciones de un vistazo.";
+"paywall.sub" = "Cada extracto, todos los costes e impuestos.";
 "paywall.b.positions" = "Posiciones";
 "profile.section.depot" = "Cartera e impuestos";
 "profile.country" = "Residencia fiscal";
@@ -151,7 +148,6 @@
 "lock.reason" = "Desbloquear Belego";
 "lock.title" = "Belego está bloqueada";
 "lock.unlock" = "Desbloquear";
-"profile.lock.footer" = "Al abrirla, la app pide Face ID, Touch ID o su código. Útil cuando otras personas tienen su iPhone.";
 "amounts.hide" = "Ocultar importes";
 "amounts.show" = "Mostrar importes";
 "payouts.figures" = "Cifras";
@@ -212,7 +208,6 @@
 "depot.value.title" = "Valor de la cartera";
 "depot.analysis.link" = "Análisis";
 "depot.period" = "%@ · según sus justificantes hasta el %@";
-"depot.order.left" = "%@ de la solicitud de exención aún sin usar";
 "depot.fees.title" = "Comisiones pagadas directamente";
 "depot.fees.period" = "Comisiones y gastos de los últimos 12 meses, según sus liquidaciones";
 "position.what.title" = "¿Qué es esto?";
@@ -256,10 +251,8 @@
 "pay.trial.note" = "Prueba gratuita de %d días";
 "pay.period.year" = "año";
 "pay.period.month" = "mes";
-"pay.fine.trial" = "%1$d días gratis. Primer cargo el %2$@: %3$@ al %4$@. Se renueva automáticamente. Puede cancelar en cualquier momento, como mínimo 24 horas antes de que termine.";
-"pay.fine.plain" = "%1$@ al %2$@. Se renueva automáticamente; puede cancelar en cualquier momento en Ajustes.";
-"pay.reminder" = "Le avisaremos el día %d con una notificación, antes de que termine la prueba gratuita.";
-"pay.reminder.ask" = "Si permite las notificaciones, le avisaremos el día %d, antes de que termine la prueba gratuita.";
+"pay.reminder" = "Le enviamos un aviso el día %d.";
+"pay.reminder.ask" = "Le avisamos el día %d si permite las notificaciones.";
 "pay.unavailable" = "No se pudieron cargar las suscripciones. Compruebe su conexión a internet.";
 "pay.retry" = "Intentar de nuevo";
 "pay.dev" = "Activar acceso de prueba (solo TestFlight)";
@@ -274,8 +267,8 @@
 "pay.restore" = "Restaurar";
 "pay.terms" = "Condiciones";
 "pay.privacy" = "Privacidad";
-"pay.line.trial" = "Primer cargo %1$@: %2$@ al %3$@";
-"pay.line" = "%1$@ al %2$@, cancelable en cualquier momento";
+"pay.line.trial" = "Primer cargo %1$@: %2$@, después cada año.";
+"pay.line" = "%1$@ al %2$@, se renueva automáticamente.";
 "onb.price.trial" = "Uso gratuito. Plus es opcional: %1$d días gratis y después %2$@ al %3$@.";
 "onb.price" = "Uso gratuito. Plus es opcional: %1$@ al %2$@.";
 "onb.price.none" = "Uso gratuito. Plus es opcional.";
@@ -348,15 +341,14 @@
 "cluster.single" = "%@ supone el %@ de su cartera.";
 "depot.fees.short" = "Comisiones, 12 meses";
 "capture.head" = "Leer un justificante";
-"capture.line" = "Lee documentos en alemán (Alemania, Austria, Suiza). Usted comprueba cada cifra antes de guardar.";
+"capture.line" = "Usted revisa cada cifra antes de guardar.";
 "capture.camera" = "Fotografiar justificante";
 "capture.free.left" = "Gratis: %@ más";
-"capture.free.none" = "Lecturas gratuitas agotadas";
+"capture.free.none" = "3 de 3 extractos gratuitos usados";
 "paywall.unlimited" = "sin límite";
 "paywall.b.documents" = "Lectura de justificantes";
 "paywall.b.taxes" = "Impuestos y costes";
-"paywall.b.extra" = "Calendario y exportación CSV";
-"paywall.free" = "La entrada manual (hasta 10 posiciones) y el glosario son siempre gratis.";
+"paywall.b.extra" = "Cifras clave y exportación CSV";
 "plan.depot" = "Su cartera";
 "plan.line" = "Usted confirma cada cifra.";
 "glossary.more" = "Más términos";
@@ -409,8 +401,27 @@
 "field.date.pay" = "Fecha de pago";
 "check.math.entered" = "Títulos × precio = %@, el importe introducido es %@.";
 "check.sum.off" = "Con comisiones e impuestos resultan %1$@, el justificante indica %2$@. Revíselo.";
-"check.date.other" = "Es la fecha valor u otra fecha del justificante. Revise la fecha de operación.";
+"check.date.other" = "Es la fecha valor u otro día. Compruébelo.";
 "position.paid.sum" = "pagado, con %@ de comisiones";
 "position.paid.only" = "pagado";
 "depot.order.of" = "%1$@ de %2$@";
 "profile.tax.note" = "Qué se aplica fiscalmente";
+
+/* Runde 10, Entwurf H2 */
+"profile.lock.sub" = "Con Face ID, Touch ID o código";
+"land.de.sub" = "Mínimo exento y orden de exención";
+"land.at.sub" = "Impuesto retenido (KESt)";
+"land.ch.sub" = "Impuesto anticipado retenido";
+"paywall.b.hand" = "Introducir a mano, glosario";
+"pay.cancel" = "Cancelable hasta 24 horas antes de renovarse.";
+"allowance.free" = "Aún libre";
+"allowance.payouts" = "Repartos %@";
+"allowance.sales" = "Ganancias de ventas %@";
+"capture.tap" = "Toque una cifra para cambiarla.";
+"capture.withplus" = "Seguir leyendo con Plus";
+"capture.gratis" = "gratis";
+"booking.incl" = "incl. %@ de gastos";
+"analysis.locked.example" = "Ejemplo, no sus cifras";
+"common.example" = "Ejemplo";
+"payouts.figures.same" = "Hasta ahora no se ha descontado nada; por eso coincide con el neto.";
+"payouts.figures.differ" = "El neto es lo que llegó tras impuestos y gastos.";

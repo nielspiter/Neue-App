@@ -70,7 +70,9 @@ struct Stil {
     /// „optional“ in einem leeren Feld (über 5:1 auf Weiß).
     var freiwillig: Color = Stil.farbe(0x5F6F75, 0x9AABB0)
     /// Leeres Formular: Wörter ohne Werte, nur Zier.
-    var leerWort: Color = Stil.farbe(0x7C8994, 0x7E9096)
+    var leerWort: Color = Stil.farbe(0x5A6970, 0xA3B5BA)
+    /// Pfeil am Ende einer Zeile.
+    var pfeil: Color = Stil.farbe(0x5B6B70, 0x8FA1A6)
     /// Papier: Fläche der Blätter und ihr Rand, zugleich die Linie über jedem Beleg einer Liste.
     var papier: Color = Stil.farbe(0xFFFFFF, 0x171D21)
     var papierRand: Color = Stil.farbe(0xB5CDD3, 0x45545A)
@@ -85,10 +87,12 @@ struct Stil {
     var gesamtwert: Font = Stil.schrift(.sora, .light, 32, .largeTitle)
     /// Depotwert auf dem Start: die größte Zahl der App.
     var depotwert: Font = Stil.schrift(.sora, .light, 44, .largeTitle)
+    /// Dieselbe Größe für verborgene Beträge: In Sora sind die Punkte Quadrate, in Figtree rund.
+    var depotwertPunkte: Font = Stil.schrift(.figtree, .regular, 44, .largeTitle)
     /// Betrag im Kopfsatz (etwas kräftiger als der Satz).
     var gesamtwertStark: Font = Stil.schrift(.sora, .semibold, 32, .largeTitle)
     /// Titel einer Ansicht.
-    var titel: Font = Stil.schrift(.sora, .semibold, 26, .title)
+    var titel: Font = Stil.schrift(.sora, .semibold, 28, .title)
     /// Überschrift einer Unterseite oder eines Blatts.
     var kopf: Font = Stil.schrift(.sora, .semibold, 22, .title2)
     /// Überschrift eines Abschnitts.
@@ -117,7 +121,7 @@ struct Stil {
     var radiusKarte: CGFloat = 26
     var radiusKlein: CGFloat = 12
     var radiusZiffer: CGFloat = 8
-    var radiusTaste: CGFloat = 26
+    var radiusTaste: CGFloat = 28
     var radiusPapier: CGFloat = 2
 
     // MARK: Linienstärken
@@ -225,11 +229,11 @@ struct Stil {
         }
     }()
 
-    /// Navigationsleiste in Sora: großer Titel normal, kleiner Titel halbfett.
+    /// Navigationsleiste: großer Titel in Sora, kleiner Titel in Figtree halbfett.
     static func richteLeisteEin() {
         let leiste = UINavigationBar.appearance()
         leiste.largeTitleTextAttributes = [.font: uiSchrift(.sora, .regular, 30)]
-        leiste.titleTextAttributes = [.font: uiSchrift(.sora, .semibold, 17)]
+        leiste.titleTextAttributes = [.font: uiSchrift(.figtree, .semibold, 17)]
     }
 }
 
@@ -286,11 +290,7 @@ struct SeitenKopf<Zusatz: View>: View {
 
     var body: some View {
         HStack(alignment: .center) {
-            Text(titel)
-                .font(stil.titel)
-                .foregroundStyle(stil.tinte)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .accessibilityAddTraits(.isHeader)
+            Titel(titel)
             Spacer(minLength: 8)
             zusatz
         }
@@ -303,18 +303,101 @@ extension SeitenKopf where Zusatz == EmptyView {
     init(_ titel: String) { self.init(titel) { EmptyView() } }
 }
 
-/// Kleine Hinweis-Pille, z. B. „Stand 30.11.2026 · Depotauszug“.
-struct StandPille: View {
+/// Überschrift in Sora halbfett. Bricht sie um, sind beide Zeilen etwa gleich lang: nie ein einzelnes Wort in der letzten.
+struct Titel: View {
+    enum Rang { case seite, abschnitt }
+
     let text: String
-    var symbol = "doc.text"
+    let rang: Rang
+
+    init(_ text: String, rang: Rang = .seite) {
+        self.text = text
+        self.rang = rang
+    }
 
     var body: some View {
-        Label(text, systemImage: symbol)
-            .font(stil.notiz)
-            .foregroundStyle(stil.gedaempft)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(stil.karte, in: Capsule())
+        Ausgleich {
+            Text(text)
+                .font(rang == .seite ? stil.titel : stil.kopf)
+                .tracking(rang == .seite ? -0.28 : 0)
+                .lineSpacing(0)
+                .foregroundStyle(stil.tinte)
+        }
+        .nebenbei()
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Setzt einen umbrechenden Text so schmal, wie die Zahl der Zeilen gleich bleibt.
+struct Ausgleich: Layout {
+    /// Kleinste Breite, bei der `hoehe` nicht über die der vollen Breite wächst. Rein, damit sie sich prüfen lässt.
+    static func schmalste(voll: CGFloat, hoehe: (CGFloat) -> CGFloat) -> CGFloat {
+        let ziel = hoehe(voll) + 0.5
+        var unten = voll / 2, oben = voll
+        if hoehe(unten) <= ziel { return unten }
+        for _ in 0..<9 {
+            let mitte = (unten + oben) / 2
+            if hoehe(mitte) <= ziel { oben = mitte } else { unten = mitte }
+        }
+        return oben.rounded(.up)
+    }
+
+    private func breite(_ text: LayoutSubview, _ angebot: CGFloat?) -> CGFloat? {
+        guard let angebot, angebot.isFinite, angebot > 0 else { return nil }
+        let eine = text.sizeThatFits(.unspecified)
+        if eine.width <= angebot { return nil }
+        return min(angebot, Self.schmalste(voll: angebot) { text.sizeThatFits(ProposedViewSize(width: $0, height: nil)).height })
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let text = subviews.first else { return .zero }
+        guard let b = breite(text, proposal.width) else { return text.sizeThatFits(.unspecified) }
+        return text.sizeThatFits(ProposedViewSize(width: b, height: nil))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let text = subviews.first else { return }
+        let b = breite(text, proposal.width)
+        text.place(at: bounds.origin, anchor: .topLeading, proposal: b.map { ProposedViewSize(width: $0, height: nil) } ?? .unspecified)
+    }
+
+    /// Die Grundlinie des Texts bleibt die Grundlinie der Überschrift („Stimmt das so?   Dokument 2 von 3“).
+    func explicitAlignment(of guide: VerticalAlignment, in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGFloat? {
+        guard let text = subviews.first, guide == .firstTextBaseline || guide == .lastTextBaseline else { return nil }
+        let b = breite(text, proposal.width)
+        return bounds.minY + text.dimensions(in: b.map { ProposedViewSize(width: $0, height: nil) } ?? .unspecified)[guide]
+    }
+}
+
+/// Runder Knopf oben links, wo es keine Leiste gibt (Bezahlseite, Fragebogen); sonst setzt iOS ihn selbst.
+struct Rundknopf: View {
+    let symbol: String
+    let ansage: String
+    let aktion: () -> Void
+
+    var body: some View {
+        Button(action: aktion) {
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(stil.tinte)
+                .frame(width: 44, height: 44)
+                .rundglas()
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(ansage)
+    }
+}
+
+/// Schließen in der Leiste eines Vollbilds oder Blatts: ein Kreuz statt des Worts.
+struct SchliessenKnopf: View {
+    var ansage = T("common.close")
+    let aktion: () -> Void
+
+    var body: some View {
+        Button(action: aktion) { Image(systemName: "xmark").font(.system(size: 15, weight: .medium)).foregroundStyle(stil.tinte) }
+            .tint(stil.tinte)
+            .accessibilityLabel(ansage)
     }
 }
 
@@ -336,8 +419,8 @@ struct HauptTaste: ButtonStyle {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.vertical, 8)
                 .padding(.horizontal, stil.rand)
-                .frame(maxWidth: .infinity, minHeight: schriftgroesse.isAccessibilitySize ? 84 : 58)
-                .background(aktiv ? stil.taste : stil.linie, in: RoundedRectangle(cornerRadius: stil.radiusTaste, style: .continuous))
+                .frame(maxWidth: .infinity, minHeight: schriftgroesse.isAccessibilitySize ? 84 : 56)
+                .background(aktiv ? stil.taste : stil.linie, in: Capsule())
                 .opacity(gedrueckt ? 0.8 : 1)
         }
     }
@@ -364,7 +447,7 @@ struct Markerstrich: Shape {
     static let neigung = CGFloat(tan(8 * Double.pi / 180))
 
     func path(in rect: CGRect) -> Path {
-        let s = min(rect.height * Self.neigung, rect.width / 2)
+        let s = min(rect.height * Self.neigung, rect.width / 2, 5)
         var p = Path()
         p.addLines([CGPoint(x: rect.minX + s, y: rect.minY), CGPoint(x: rect.maxX, y: rect.minY),
                     CGPoint(x: rect.maxX - s, y: rect.maxY), CGPoint(x: rect.minX, y: rect.maxY)])
@@ -374,11 +457,18 @@ struct Markerstrich: Shape {
 }
 
 /// Lage des Markers hinter einer einzeiligen Zahl in Sora (Zeile 1,26 der Schriftgröße, Ziffern 0,73, unter der Grundlinie 0,29):
-/// 45 % der Ziffern hoch, Unterkante 1 unter der Grundlinie, je Seite 5 länger als der Text.
+/// 45 % der Ziffern hoch, Unterkante 1 unter der Grundlinie, je Seite 6 länger als der Text.
 enum Markerlage {
-    static let ueberstand: CGFloat = 5
-    /// Zeilen in kleiner Schrift sind ganz hinterlegt: je Seite 6, oben und unten 2 mehr als der Text, also rund 22 hoch.
-    static let zeile = CGSize(width: 6, height: 2)
+    static let ueberstand: CGFloat = 6
+    /// Zeilen in kleiner Schrift sind ganz hinterlegt: je Seite 6, oben und unten 3 mehr als der Text, also 24 hoch.
+    static let zeile = CGSize(width: 6, height: 3)
+    static let hoehe: CGFloat = 24
+
+    /// Marker hinter einer Zeile: einzeilig immer 24 hoch, bricht sie um, so hoch wie ihr Text und 6 mehr.
+    static func strich(_ r: CGRect) -> CGRect {
+        let hoehe = r.height < Self.hoehe ? Self.hoehe : r.height + 2 * zeile.height
+        return CGRect(x: r.minX - zeile.width, y: r.midY - hoehe / 2, width: r.width + 2 * zeile.width, height: hoehe)
+    }
 
     static func rahmen(zeile hoehe: CGFloat, breite: CGFloat) -> CGRect {
         let schrift = hoehe / 1.26, dicke = schrift * 0.73 * 0.45, unten = hoehe - schrift * 0.29 + 1
@@ -415,7 +505,36 @@ extension View {
     }
 
     /// Text wächst bis höchstens 36 pt, damit auch bei größter Schrift ganze Zeilen aufs iPhone passen.
-    func textGrenze() -> some View { dynamicTypeSize(...DynamicTypeSize.accessibility2) }
+    func textGrenze() -> some View { lineSpacing(2).dynamicTypeSize(...DynamicTypeSize.accessibility2) }
+
+    /// Fester Fuß einer Seite: feine Linie, 12 Abstand, Inhalt; unten der Rand von iOS, auf Geräten ohne diesen Rand 12.
+    func seitenFuss(linie: Bool = true) -> some View {
+        frame(maxWidth: .infinity)
+            .padding(.horizontal, stil.rand)
+            .padding(.top, 12)
+            .padding(.bottom, Geraet.klein ? 12 : 0)
+            // Wie auf der Bezahlseite: Der Fuß wächst nur so weit, dass über ihm Platz zum Lesen bleibt.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .background(stil.grund.ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) { if linie { Linie() } }
+    }
+
+    /// Glaskreis ab iOS 26, davor ein Kreis in der Grundfarbe mit weichem Schatten.
+    @ViewBuilder func rundglas() -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            glassEffect(.regular.interactive(), in: .circle)
+        } else {
+            rundflaeche()
+        }
+        #else
+        rundflaeche()
+        #endif
+    }
+
+    private func rundflaeche() -> some View {
+        background { Circle().fill(stil.grund).shadow(color: .black.opacity(0.1), radius: 16, x: 0, y: 4) }
+    }
 
     /// Nebenangaben (Stand, Datum, Zusatz) wachsen bis höchstens 28 pt.
     func nebenbei() -> some View { dynamicTypeSize(...DynamicTypeSize.accessibility1) }
@@ -457,14 +576,37 @@ struct Blattkanten: View {
     }
 }
 
-/// Pfeil am Ende einer Zeile, rund 60 % der Schrift.
+/// Pfeil am Ende einer Zeile: 6 breit und 10 hoch, die Spitze liegt genau am rechten Rand. `nach`: rechts, unten oder oben.
 struct Pfeil: View {
-    var nach = "chevron.right"
-    var farbe: Color = stil.gedaempft
-    @ScaledMetric(relativeTo: .body) private var groesse: CGFloat = 12
+    enum Richtung { case rechts, unten, oben }
+
+    var nach: Richtung = .rechts
+    var farbe: Color = stil.pfeil
+    @ScaledMetric(relativeTo: .body) private var mass: CGFloat = 12
 
     var body: some View {
-        Image(systemName: nach).font(.system(size: groesse, weight: .semibold)).foregroundStyle(farbe).accessibilityHidden(true)
+        Winkel(nach: nach)
+            .stroke(farbe, style: StrokeStyle(lineWidth: 1.6 * mass / 12, lineCap: .round, lineJoin: .round))
+            .frame(width: mass, height: mass)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Der Winkel des Pfeils im Feld 12 x 12, samt Strich rechtsbündig.
+struct Winkel: Shape {
+    let nach: Pfeil.Richtung
+
+    func path(in r: CGRect) -> Path {
+        let s = r.width / 12
+        let punkte: [(CGFloat, CGFloat)]
+        switch nach {
+        case .rechts: punkte = [(6.8, 1.8), (11.2, 6), (6.8, 10.2)]
+        case .unten: punkte = [(2.8, 3.8), (7, 8.2), (11.2, 3.8)]
+        case .oben: punkte = [(2.8, 8.2), (7, 3.8), (11.2, 8.2)]
+        }
+        var p = Path()
+        p.addLines(punkte.map { CGPoint(x: r.minX + $0.0 * s, y: r.minY + $0.1 * s) })
+        return p
     }
 }
 
@@ -482,10 +624,10 @@ struct BelegListenZeile: View {
     var body: some View {
         VStack(spacing: 0) {
             Linie(farbe: stil.papierRand)
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 FlexZeile(ausrichtung: .center) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(titel).font(stil.reihe).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(titel.festeStriche).font(stil.reihe).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
                         Text(zusatz).font(stil.notiz).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true).nebenbei()
                     }
                     FlexLuecke()
@@ -496,7 +638,7 @@ struct BelegListenZeile: View {
             .monospacedDigit()
             .multilineTextAlignment(.leading)
             .padding(.vertical, 5)
-            .frame(minHeight: 51)
+            .frame(minHeight: 52)
         }
         .contentShape(Rectangle())
     }
@@ -506,13 +648,15 @@ struct BelegListenZeile: View {
 struct FlexZeile<Inhalt: View>: View {
     var ausrichtung: VerticalAlignment = .firstTextBaseline
     var abstand: CGFloat = 12
+    /// Untereinander nur so breit wie der Text: Dann liegt ein Marker dahinter genau auf ihm und nicht auf der ganzen Zeile.
+    var knapp = false
     @ViewBuilder let inhalt: () -> Inhalt
     @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     var body: some View {
         let anordnung = schriftgroesse.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                                                            : AnyLayout(HStackLayout(alignment: ausrichtung, spacing: abstand))
-        anordnung(inhalt).frame(maxWidth: .infinity, alignment: .leading)
+        anordnung(inhalt).frame(maxWidth: knapp && schriftgroesse.isAccessibilitySize ? nil : .infinity, alignment: .leading)
     }
 }
 

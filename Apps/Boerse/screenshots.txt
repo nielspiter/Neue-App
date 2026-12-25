@@ -5,31 +5,53 @@
 2-startplan -shotStage 1
 2c-leer -shotStage 2 -startTab depot
 3a-ein-beleg -shotStage 2 -seedOne YES
+3a-ein-beleg-nach-speichern -shotStage 2 -seedOne YES -shotAnkunft YES
 3-depot -shotStage 2 -seedDemo YES
+3-depot-nach-speichern -shotStage 2 -seedDemo YES -shotAnkunft YES
+3-depot-verborgen -shotStage 2 -seedDemo YES -hideAmounts YES
+3-depot-beispiel -shotStage 2 -seedBeispiel YES
+3-depot-freistellung -shotStage 2 -seedDemo YES -shotOpen steuer
+3-depot-freistellung-verkauf -shotStage 2 -seedDemo YES -seedSale YES -shotOpen steuer
 3f-belege -shotStage 2 -seedDemo YES -shotOpen belege
 3b-belegzeile -shotStage 2 -seedDemo YES -shotOpen belegzeile
 3c-depotwert -shotStage 2 -seedDemo YES -shotOpen summe
 3e-position -shotStage 2 -seedDemo YES -shotOpen position
 3e-position-teilverkauf -shotStage 2 -seedDemo YES -seedSale YES -shotOpen position
+3e-angaben -shotStage 2 -seedDemo YES -shotOpen angaben
+3g-verkaufte -shotStage 2 -seedDemo YES -seedSale YES -shotOpen verkaufte
 3d-auswertung -shotStage 2 -seedDemo YES -shotOpen auswertung
+3d-auswertung-anbieter -shotStage 2 -seedDemo YES -shotOpen auswertung -shotAnbieter YES
+3d-auswertung-ohne-plus -shotStage 2 -seedDemo YES -shotOpen auswertung -shotOhnePlus YES
 4-erfassen -shotStage 2 -shotOpen erfassen
+4-erfassen-liest -shotStage 2 -shotOpen erfassen-liest
+4-erfassen-ohne-rest -shotStage 2 -shotOpen erfassen -shotOhneRest YES
+4-erfassen-unlesbar -shotStage 2 -shotOpen erfassen-unlesbar
 4b-pruefen -shotStage 2 -shotOpen pruefen
 4b-pruefen-kurs -shotStage 2 -shotOpen pruefen -shotFeld kurs
-4b-pruefen-summe -shotStage 2 -shotOpen pruefen-summe -shotFeld gebuehren
+4b-pruefen-summe -shotStage 2 -shotOpen pruefen-zwei-gebuehren -shotFeld gebuehren
 4b-pruefen-datum -shotStage 2 -shotOpen pruefen-summe -shotFeld datum
 4c-pruefen-unsicher -shotStage 2 -shotOpen pruefen-unsicher
+4c-pruefen-gebuehr-offen -shotStage 2 -shotOpen pruefen-gebuehr-fehlt
+4c-pruefen-steuer-offen -shotStage 2 -shotOpen pruefen-steuer
 4d-von-hand -shotStage 2 -shotOpen hand
 4d-von-hand-weitere -shotStage 2 -shotOpen hand -shotMore YES
+4d-von-hand-voll -shotStage 2 -shotOpen hand-voll
 4e-steuergutschrift -shotStage 2 -shotOpen gutschrift -shotFeld steuern -depot.land at
 5-ausschuettungen -shotStage 2 -seedDemo YES -startTab ausschuettungen
+5-ausschuettungen-unten -shotStage 2 -seedDemo YES -startTab ausschuettungen -shotUnten YES
+5-ausschuettungen-ohne-plus -shotStage 2 -seedDemo YES -startTab ausschuettungen -shotUnten YES -shotOhnePlus YES
+5-ausschuettungen-oesterreich -shotStage 2 -seedDemo YES -startTab ausschuettungen -depot.land at
 6-wissen -shotStage 2 -seedDemo YES -startTab wissen
 7-ich -shotStage 2 -seedDemo YES -startTab ich
+7-ich-unten -shotStage 2 -seedDemo YES -startTab ich -shotUnten YES
+7-gesperrt -shotStage 2 -seedDemo YES -shotOpen gesperrt
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+8-bezahlseite-monatlich -shotStage 2 -seedDemo YES -showPaywall YES -shotMonat YES
 3-depot-oesterreich -shotStage 2 -seedDemo YES -depot.land at
 3d-auswertung-oesterreich -shotStage 2 -seedDemo YES -depot.land at -shotOpen auswertung
 3-depot-schweiz -shotStage 2 -seedDemo YES -depot.land ch
 3b-belegzeile-verkauf -shotStage 2 -seedDemo YES -seedSale YES -shotOpen belegzeile
-3b-ertragszeile -shotStage 2 -seedDemo YES -startTab ausschuettungen -shotOpen ertragszeile -depot.land at
+3b-ertragszeile -shotStage 2 -seedDemo YES -startTab ausschuettungen -shotOpen ertragszeile
 3d-auswertung-rechnung -shotStage 2 -seedDemo YES -shotOpen kosten
 3e-position-wert -shotStage 2 -seedDemo YES -shotOpen positionswert
 4b-ganzer-beleg -shotStage 2 -shotOpen pruefen-ganz
@@ -38,35 +60,83 @@
 4c-pruefen-zwei-summen -shotStage 2 -shotOpen pruefen-zwei-summen -shotFeld gebuehren
 4d-rueckfrage-zahl -shotStage 2 -shotOpen hand-frage -app.language en
 9-en-depot -shotStage 2 -seedDemo YES -app.language en
-9-fr-depot -shotStage 2 -seedDemo YES -app.language fr
-9-pl-depot -shotStage 2 -seedDemo YES -app.language pl
-9-pl-erfassen -shotStage 2 -seedDemo YES -shotOpen erfassen -app.language pl
 9-en-begruessung -shotStage 0 -app.language en
 9-en-pruefen -shotStage 2 -shotOpen pruefen -app.language en
+9-en-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language en
+9-fr-begruessung -shotStage 0 -app.language fr
+9-fr-fragebogen -shotStage 0 -shotQuestion 1 -app.language fr
+9-fr-startplan -shotStage 1 -app.language fr
+9-fr-depot -shotStage 2 -seedDemo YES -app.language fr
+9-fr-erfassen-ohne-rest -shotStage 2 -shotOpen erfassen -shotOhneRest YES -app.language fr
+9-fr-pruefen-nachfrage -shotStage 2 -shotOpen pruefen-nachfrage -app.language fr
+9-fr-pruefen-gebuehr-offen -shotStage 2 -shotOpen pruefen-gebuehr-fehlt -app.language fr
 9-fr-position -shotStage 2 -seedDemo YES -shotOpen position -app.language fr
+9-fr-auswertung -shotStage 2 -seedDemo YES -shotOpen auswertung -app.language fr
+9-fr-ich -shotStage 2 -seedDemo YES -startTab ich -app.language fr
+9-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
+9-nl-startplan -shotStage 1 -app.language nl
+9-nl-depot-nach-speichern -shotStage 2 -seedDemo YES -shotAnkunft YES -app.language nl
+9-nl-pruefen-gebuehr-offen -shotStage 2 -shotOpen pruefen-gebuehr-fehlt -app.language nl
+9-nl-pruefen-unsicher -shotStage 2 -shotOpen pruefen-unsicher -app.language nl
+9-nl-ertraege-unten -shotStage 2 -seedDemo YES -startTab ausschuettungen -shotUnten YES -app.language nl
+9-nl-wissen -shotStage 2 -seedDemo YES -startTab wissen -app.language nl
+9-nl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language nl
+9-pl-depot -shotStage 2 -seedDemo YES -app.language pl
+9-pl-erfassen -shotStage 2 -seedDemo YES -shotOpen erfassen -app.language pl
 9-pl-ich -shotStage 2 -seedDemo YES -startTab ich -app.language pl
-7-ich-franzoesisch -shotStage 2 -seedDemo YES -startTab ich -app.language fr
+9-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
+10-begruessung-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-startplan-groesste-schrift -shotStage 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-leer-groesste-schrift -shotStage 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-ein-beleg-groesste-schrift -shotStage 2 -seedOne YES -shotAnkunft YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-depot-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-position-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen position -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-pruefen-groesste-schrift -shotStage 2 -shotOpen pruefen-unsicher -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-begruessung-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-pruefen-sicher-groesste-schrift -shotStage 2 -shotOpen pruefen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-pruefen-gebuehr-groesste-schrift -shotStage 2 -shotOpen pruefen-gebuehr-fehlt -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-ertraege-groesste-schrift -shotStage 2 -seedDemo YES -startTab ausschuettungen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-depotwert-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen summe -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab ich -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-ich-pl-groesste-schrift -shotStage 2 -seedDemo YES -startTab ich -app.language pl -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
+1-begruessung-dunkel -shotStage 0
+2-startplan-dunkel -shotStage 1
 3-depot-dunkel -shotStage 2 -seedDemo YES
+3-depot-nach-speichern-dunkel -shotStage 2 -seedDemo YES -shotAnkunft YES
 3b-belegzeile-dunkel -shotStage 2 -seedDemo YES -shotOpen belegzeile
 3c-depotwert-dunkel -shotStage 2 -seedDemo YES -shotOpen summe
+3d-auswertung-ohne-plus-dunkel -shotStage 2 -seedDemo YES -shotOpen auswertung -shotOhnePlus YES
 3e-position-dunkel -shotStage 2 -seedDemo YES -shotOpen position
-2-startplan-dunkel -shotStage 1
+4-erfassen-liest-dunkel -shotStage 2 -shotOpen erfassen-liest
 4b-pruefen-dunkel -shotStage 2 -shotOpen pruefen
+4c-pruefen-unsicher-dunkel -shotStage 2 -shotOpen pruefen-unsicher
+5-ausschuettungen-dunkel -shotStage 2 -seedDemo YES -startTab ausschuettungen
+7-ich-dunkel -shotStage 2 -seedDemo YES -startTab ich
+8-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 light
-# Kleines iPhone (375 × 667)
+# Kleines iPhone (375 × 667), mit -shotBreite 320 so schmal wie das kleinste, das es gibt
 klein
-11-depot -shotStage 2 -seedDemo YES
 11-begruessung -shotStage 0
-11-pruefen -shotStage 2 -shotOpen pruefen
-11-position -shotStage 2 -seedDemo YES -shotOpen position
 11-startplan -shotStage 1
+11-depot -shotStage 2 -seedDemo YES
+11-erfassen -shotStage 2 -shotOpen erfassen
+11-pruefen -shotStage 2 -shotOpen pruefen
+11-pruefen-unsicher -shotStage 2 -shotOpen pruefen-unsicher
+11-position -shotStage 2 -seedDemo YES -shotOpen position
+11-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+12-320-begruessung -shotStage 0 -shotBreite 320
+12-320-startplan -shotStage 1 -shotBreite 320
+12-320-leer -shotStage 2 -shotBreite 320
+12-320-depot-nach-speichern -shotStage 2 -seedDemo YES -shotAnkunft YES -shotBreite 320
+12-320-depot-schweiz -shotStage 2 -seedDemo YES -depot.land ch -shotBreite 320
+12-320-erfassen-liest -shotStage 2 -shotOpen erfassen-liest -shotBreite 320
+12-320-erfassen-ohne-rest -shotStage 2 -shotOpen erfassen -shotOhneRest YES -shotBreite 320
+12-320-pruefen -shotStage 2 -shotOpen pruefen -shotBreite 320
+12-320-pruefen-unsicher -shotStage 2 -shotOpen pruefen-unsicher -shotBreite 320
+12-320-pruefen-gebuehr-offen -shotStage 2 -shotOpen pruefen-gebuehr-fehlt -shotBreite 320
+12-320-position -shotStage 2 -seedDemo YES -shotOpen position -shotBreite 320
+12-320-auswertung -shotStage 2 -seedDemo YES -shotOpen auswertung -shotBreite 320
+12-320-wissen -shotStage 2 -seedDemo YES -startTab wissen -shotBreite 320
+12-320-ich -shotStage 2 -seedDemo YES -startTab ich -shotBreite 320
+12-320-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotBreite 320

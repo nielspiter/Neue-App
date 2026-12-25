@@ -20,7 +20,6 @@
 "depot.empty.demo" = "View sample portfolio";
 "plus.show" = "View Plus";
 "allowance.title" = "Tax allowance %@";
-"allowance.left" = "Remaining: %@";
 "allowance.order.over" = "Recorded income exceeds your exemption amount (%@). Tax may be withheld.";
 "allowance.at.text" = "Recorded income this year: %@. Many types of investment income are subject to 27.5%% KESt.";
 "allowance.ch.text" = "Recorded income this year: %@. A full refund may be possible if the conditions are met.";
@@ -39,8 +38,8 @@
 "common.unknown" = "Not given";
 "payouts.tax" = "Tax withheld";
 "payouts.none" = "No payout added for this year yet.";
-"payouts.locked.title" = "Calendar with Plus";
-"payouts.locked.text" = "Plus shows your payouts for each month of the year.";
+"payouts.locked.title" = "Key figures with Plus";
+"payouts.locked.text" = "Plus shows your last 12 months, the monthly average and the ratio to what you paid.";
 "payouts.year.prev" = "Previous year";
 "payouts.year.next" = "Next year";
 "glossary.intro" = "Terms from your documents, briefly explained.";
@@ -76,7 +75,6 @@
 "booking.payout" = "Payout";
 "booking.fee" = "Fee";
 "booking.tax" = "Tax";
-"booking.fees.taxes" = "Fees %@ · Taxes %@";
 "sector.broad" = "Multiple sectors";
 "sector.finance" = "Finance";
 "sector.insurance" = "Insurance";
@@ -88,7 +86,6 @@
 "sector.other" = "Other";
 "position.pieces" = "%@ units";
 "position.cost" = "Cost basis";
-"position.edit" = "Details";
 "position.edit.footer" = "If you change the price, it is dated today. So please enter a current price. Country as a code, e.g. DE or US.";
 "position.price" = "Price per unit";
 "position.type" = "Type";
@@ -104,8 +101,8 @@
 "capture.pdf" = "PDF or image from Files";
 "capture.manual" = "Enter by hand";
 "capture.reading" = "Reading document …";
-"capture.failed" = "Belego could not read enough information. Try a clearer photo or enter the details manually. It reads statements in German.";
-"capture.tip3" = "Text recognition runs on this iPhone. Only the lines with your figures are saved, not your name, address or IBAN.";
+"capture.failed" = "The photo was hard to read. Please take a sharper one or enter it by hand.";
+"capture.tip3" = "For slips in German. Reading happens on this iPhone. Only the lines with your figures are saved, not your name, address or IBAN.";
 "capture.discard" = "Discard";
 "field.kind" = "Transaction";
 "field.date" = "Date";
@@ -122,7 +119,7 @@
 "common.close" = "Close";
 "common.done" = "Done";
 "paywall.headline" = "Belego Plus";
-"paywall.sub" = "Read unlimited documents and see costs, taxes and payouts at a glance.";
+"paywall.sub" = "Every slip, all costs and taxes.";
 "paywall.b.positions" = "Holdings";
 "profile.section.depot" = "Portfolio and taxes";
 "profile.country" = "Tax country";
@@ -151,7 +148,6 @@
 "lock.reason" = "Unlock Belego";
 "lock.title" = "Belego is locked";
 "lock.unlock" = "Unlock";
-"profile.lock.footer" = "When opened, the app asks for Face ID, Touch ID or your passcode. Helpful when others hold your iPhone.";
 "amounts.hide" = "Hide amounts";
 "amounts.show" = "Show amounts";
 "payouts.figures" = "Figures";
@@ -212,7 +208,6 @@
 "depot.value.title" = "Portfolio value";
 "depot.analysis.link" = "Analysis";
 "depot.period" = "%@ · according to your records up to %@";
-"depot.order.left" = "%@ of the exemption request still unused";
 "depot.fees.title" = "Fees paid directly";
 "depot.fees.period" = "Order fees and charges over the last 12 months, according to your trade confirmations";
 "position.what.title" = "What is this?";
@@ -256,10 +251,8 @@
 "pay.trial.note" = "%d-day free trial";
 "pay.period.year" = "year";
 "pay.period.month" = "month";
-"pay.fine.trial" = "%1$d days free. First charge on %2$@: %3$@ per %4$@. Renews automatically. Cancel anytime, at least 24 hours before it ends.";
-"pay.fine.plain" = "%1$@ per %2$@. Renews automatically, cancel anytime in Settings.";
-"pay.reminder" = "We will remind you on day %d with a notification before the free trial ends.";
-"pay.reminder.ask" = "If you allow notifications, we will remind you on day %d before the free trial ends.";
+"pay.reminder" = "We send you a reminder on day %d.";
+"pay.reminder.ask" = "We remind you on day %d if you allow notifications.";
 "pay.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
 "pay.retry" = "Try again";
 "pay.dev" = "Unlock test access (TestFlight only)";
@@ -274,8 +267,8 @@
 "pay.restore" = "Restore";
 "pay.terms" = "Terms";
 "pay.privacy" = "Privacy";
-"pay.line.trial" = "First charge %1$@: %2$@ per %3$@";
-"pay.line" = "%1$@ per %2$@, cancel anytime";
+"pay.line.trial" = "First charge %1$@: %2$@, then yearly.";
+"pay.line" = "%1$@ per %2$@, renews automatically.";
 "onb.price.trial" = "Free to use. Plus is optional: %1$d days free, then %2$@ per %3$@.";
 "onb.price" = "Free to use. Plus is optional: %1$@ per %2$@.";
 "onb.price.none" = "Free to use. Plus is optional.";
@@ -348,15 +341,14 @@
 "cluster.single" = "%@ makes up %@ of your portfolio.";
 "depot.fees.short" = "Order fees, 12 months";
 "capture.head" = "Have a slip read";
-"capture.line" = "Reads statements in German (Germany, Austria, Switzerland). You check every figure before it is saved.";
+"capture.line" = "You check every number before saving.";
 "capture.camera" = "Photograph slip";
 "capture.free.left" = "Free: %@ left";
-"capture.free.none" = "Free scans used up";
+"capture.free.none" = "3 of 3 free slips used";
 "paywall.unlimited" = "no limit";
 "paywall.b.documents" = "Reading slips";
 "paywall.b.taxes" = "Taxes and costs";
-"paywall.b.extra" = "Calendar and CSV export";
-"paywall.free" = "Manual entry (up to 10 holdings) and the glossary are always free.";
+"paywall.b.extra" = "Key figures and CSV export";
 "plan.depot" = "Your portfolio";
 "plan.line" = "You confirm every figure.";
 "glossary.more" = "More terms";
@@ -409,8 +401,27 @@
 "field.date.pay" = "Payment date";
 "check.math.entered" = "Units × price = %@, but %@ is entered.";
 "check.sum.off" = "With fees and taxes this comes to %1$@, the slip says %2$@. Please check.";
-"check.date.other" = "This is the value date or another date on the slip. Please check the trade date.";
+"check.date.other" = "This is the value date or another day. Please check.";
 "position.paid.sum" = "paid, with %@ in fees";
 "position.paid.only" = "paid";
 "depot.order.of" = "%1$@ of %2$@";
 "profile.tax.note" = "Which tax rules apply";
+
+/* Runde 10, Entwurf H2 */
+"profile.lock.sub" = "With Face ID, Touch ID or passcode";
+"land.de.sub" = "Saver’s allowance and exemption order";
+"land.at.sub" = "Capital gains tax withheld (KESt)";
+"land.ch.sub" = "Withholding tax deducted";
+"paywall.b.hand" = "Enter by hand, glossary";
+"pay.cancel" = "Cancel up to 24 hours before it renews.";
+"allowance.free" = "Still free";
+"allowance.payouts" = "Payouts %@";
+"allowance.sales" = "Gains from sales %@";
+"capture.tap" = "Tap a number to change it.";
+"capture.withplus" = "Keep reading with Plus";
+"capture.gratis" = "free";
+"booking.incl" = "incl. %@ fees";
+"analysis.locked.example" = "Example, not your figures";
+"common.example" = "Example";
+"payouts.figures.same" = "Nothing has been deducted so far, so it equals the net amount.";
+"payouts.figures.differ" = "The net amount is what arrived after taxes and fees.";

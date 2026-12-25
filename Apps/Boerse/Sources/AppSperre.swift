@@ -82,19 +82,34 @@ final class SperrStand {
 /// Was man sieht, solange die App gesperrt ist.
 struct SperrAnsicht: View {
     var body: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "lock")
-                .font(.system(size: 40, weight: .regular))
-                .foregroundStyle(stil.tinte)
-            Text(T("lock.title"))
-                .font(stil.text)
-                .foregroundStyle(stil.tinte)
+        VStack(spacing: 28) {
+            zettel
+            Titel(T("lock.title"), rang: .abschnitt).multilineTextAlignment(.center)
+        }
+        .padding(.horizontal, stil.rand)
+        .padding(.top, 40)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             Button(T("lock.unlock")) { Task { await SperrStand.shared.entsperren() } }
                 .buttonStyle(HauptTaste())
-                .frame(maxWidth: 260)
+                .frame(maxWidth: 640)
+                .seitenFuss(linie: false)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(stil.grund.ignoresSafeArea())
+    }
+
+    /// Ein Beleg ohne eine einzige Zahl: drei Zeilen als Striche, auf der mittleren der Marker.
+    private var zettel: some View {
+        VStack(spacing: 8) {
+            Capsule().fill(stil.linie).frame(height: 8)
+            Markerstrich().fill(stil.markeZeile).frame(height: Markerlage.hoehe).padding(.horizontal, -Markerlage.zeile.width)
+            Capsule().fill(stil.linie).frame(height: 8)
+        }
+        .padding(.horizontal, 21)
+        .frame(width: 200, height: 102)
+        .background(stil.papier, in: RoundedRectangle(cornerRadius: stil.radiusPapier, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: stil.radiusPapier, style: .continuous).strokeBorder(stil.papierRand, lineWidth: 1))
+        .accessibilityHidden(true)
     }
 }
 

@@ -23,6 +23,8 @@ struct EntwurfFormular: View {
     /// `-shotMore YES` öffnet „Weitere Angaben“ nur für ein Bildschirmfoto.
     @State private var mehrOffen = Foto.an && UserDefaults.standard.bool(forKey: "shotMore")
     @State private var datumOffen = false
+    /// Kleines iPhone: Der Name steht als erste Zeile ohne Beschriftung; angetippt wird er zum Feld.
+    @State private var nameOffen = false
     /// Zuletzt angetippte Zeile: Auf ihr liegt der Marker, auch wenn die Tastatur zu ist.
     /// `-shotFeld kurs` wählt für ein Bildschirmfoto eine andere.
     @State private var zuletzt = Foto.an ? UserDefaults.standard.string(forKey: "shotFeld").flatMap(PruefFeld.init(rawValue:)) : nil
@@ -39,18 +41,28 @@ struct EntwurfFormular: View {
         if vonHand { return fokus ?? (datumOffen ? PruefFeld.datum : entwurf.fehlend.first ?? zuletzt ?? PruefFeld.isin) }
         return zuletzt ?? entwurf.offenePruefung.first ?? .betrag
     }
-    /// So viel Platz lassen beide Blätter rechts für das Band.
-    private var platz: CGFloat { mitBeleg && !gross ? Prueflage.platz : 0 }
-    /// Das Band steht nur, wenn der Leser die Stelle kennt, der Wert noch der gelesene ist und die Zeile im Blatt steht.
+    /// Das Band steht nur, wenn es auf dem Beleg eine eindeutige Stelle zu diesem Feld gibt und die Zeile im Blatt steht.
     private var mitBand: Bool {
-        platz > 0 && !entwurf.belegStellen(gewaehlt).isEmpty && entwurf.wieGelesen(gewaehlt)
+        mitBeleg && !gross && !entwurf.bandStellen(gewaehlt).isEmpty && !(kurzerName && gewaehlt == .name)
             && (entwurf.unsichereFelder + entwurf.hauptfelder).contains(gewaehlt)
     }
-    /// Der Marker liegt nur auf Gelesenem oder Eingetragenem, von Hand auf dem Feld, das gerade dran ist.
+    /// So viel Platz lassen beide Blätter rechts für das Band. Ohne Band nehmen sie die volle Breite ein.
+    private var platz: CGFloat { mitBand ? Prueflage.platz : 0 }
+    /// Der Marker liegt auf dem gewählten Feld: beim Beleg immer, von Hand auf dem, das gerade dran ist.
     private func markiert(_ feld: PruefFeld) -> Bool {
-        guard feld == gewaehlt else { return false }
-        return vonHand || (mitBeleg && !entwurf.istLeer(feld)) || (korrektur && zuletzt != nil)
+        feld == gewaehlt && (vonHand || mitBeleg || (korrektur && zuletzt != nil))
     }
+    /// Auf dem kleinen iPhone stehen Name, Tag, Stück, Kurs, Kurswert und Gebühren ohne Rollen da: Zeilen 38 statt 44 hoch.
+    private var eng: Bool { Geraet.klein && mitBeleg && !gross }
+    private var kurzerName: Bool { eng && !nameOffen && !entwurf.istLeer(.name) }
+    /// Solange etwas offen ist, rücken die übrigen Zeilen etwas zusammen, damit die Rechnung nicht auf der Linie des Fußes sitzt.
+    private var zeilenHoehe: CGFloat { eng ? 38 : mitBeleg && !entwurf.offenePruefung.isEmpty ? 40 : 44 }
+    /// So weit ragt die Tippfläche über die Zeile hinaus, damit sie trotzdem 44 hoch ist.
+    private var ueberhang: CGFloat { (44 - zeilenHoehe) / 2 }
+    /// Fünf Zeilen des Belegs; vier, solange ein Feld offen ist, zu dem es dort keine Zeile gibt.
+    private var belegHoehe: CGFloat { eng ? 95 : !mitBand && !entwurf.offenePruefung.isEmpty ? 122 : 149 }
+    /// In der gewählten Zeile zeigt ein Stift, dass man die Zahl ändern kann. Leere Felder haben stattdessen ihre Aufforderung.
+    private func mitStift(_ feld: PruefFeld) -> Bool { entwurf.quelle == .dokument && feld == gewaehlt && !entwurf.istLeer(feld) }
     /// Speichern erst, wenn alle Pflichtangaben da sind und jedes unsichere Feld einzeln bestätigt ist.
     private var darfSpeichern: Bool { entwurf.kannSpeichern && entwurf.offenePruefung.isEmpty }
 
@@ -68,6 +80,8 @@ struct EntwurfFormular: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { if fokus == nil { fuss } }
         .onChange(of: fokus) { alt, neu in
             if let alt { entwurf.bearbeite(alt, an: false) }
+            // Auch ein anfangs leerer Name bleibt ein Feld, solange die Tastatur darauf steht.
+            nameOffen = neu == .name
             if let neu {
                 entwurf.bearbeite(neu, an: true)
                 zuletzt = neu
@@ -84,17 +98,26 @@ struct EntwurfFormular: View {
     // MARK: Kopf und Beleg
 
     private var kopf: some View {
-        let zeile = [fortschritt, entwurf.quelle == .dokument && !entwurf.istLeer(.art) ? entwurf.art.titel : nil].compactMap { $0 }.joined(separator: "\u{00A0}· ")
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(korrektur ? T("position.booking.edit") : entwurf.quelle == .dokument ? T("capture.right") : T("capture.manual"))
-                .font(stil.titel).foregroundStyle(stil.tinte).nebenbei()
-                .accessibilityAddTraits(.isHeader)
-            if !zeile.isEmpty { Text(zeile).font(stil.zeile).foregroundStyle(stil.gedaempft).nebenbei() }
+        let titel = Titel(korrektur ? T("position.booking.edit") : entwurf.quelle == .dokument ? T("capture.right") : T("capture.manual"))
+        return VStack(alignment: .leading, spacing: 2) {
+            if let fortschritt {
+                let schritt = Text(fortschritt).font(stil.zeile).monospacedDigit().foregroundStyle(stil.gedaempft).nebenbei()
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 0) { titel.fixedSize(); Spacer(minLength: 12); schritt.fixedSize() }
+                    VStack(alignment: .leading, spacing: 2) { titel; schritt }
+                }
+            } else {
+                titel
+            }
+            if entwurf.quelle == .dokument {
+                Text((entwurf.istLeer(.art) ? "" : entwurf.art.titel + "\u{00A0}· ") + T("capture.tap"))
+                    .font(stil.zeile).foregroundStyle(stil.gedaempft).nebenbei()
+            }
             if let bestaetigung { Text(bestaetigung).font(stil.zeile).foregroundStyle(stil.gedaempft).nebenbei() }
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, mitBeleg ? 8 : 16)
+        .padding(.bottom, mitBeleg ? 4 : 16)
     }
 
     /// Bleibt beim Rollen oben stehen, damit Beleg und Zahlen zugleich zu sehen sind; bei sehr großer Schrift rollt er mit, stark vergrößert.
@@ -103,9 +126,11 @@ struct EntwurfFormular: View {
         if mitBeleg, gross {
             BelegAusschnitt(entwurf: entwurf, feld: gewaehlt, hoehe: 112, gross: true).padding(.bottom, 12)
         } else if mitBeleg {
-            BelegAusschnitt(entwurf: entwurf, feld: gewaehlt, hoehe: Geraet.klein ? 104 : 140, mitBand: mitBand)
+            BelegAusschnitt(entwurf: entwurf, feld: gewaehlt, hoehe: belegHoehe, mitBand: mitBand)
                 .padding(.trailing, platz)
-                .padding(.vertical, 8)
+                .padding(.top, eng ? 4 : 8)
+                .padding(.bottom, eng ? 4 : 8)
+                .animation(ruhig ? nil : .easeInOut(duration: 0.3), value: platz)
                 .background(stil.grund.padding(.horizontal, -stil.rand))
         }
     }
@@ -114,32 +139,53 @@ struct EntwurfFormular: View {
 
     private var inhalt: some View {
         VStack(alignment: .leading, spacing: 0) {
-            blatt.padding(.trailing, platz).padding(.top, mitBeleg ? 8 : 0)
+            blatt.padding(.trailing, platz).padding(.top, mitBeleg ? (eng ? 4 : 8) : 0)
+                .animation(ruhig ? nil : .easeInOut(duration: 0.3), value: platz)
             pruefungen
-            weitere.padding(.top, 4)
+            weitere.padding(.top, 6)
             nebenwege
         }
     }
 
     private var blatt: some View {
         VStack(spacing: 0) {
+            if kurzerName { nameKurz }
             ForEach(entwurf.unsichereFelder, id: \.self) { feldZeile($0) }
-            if !entwurf.unsichereFelder.isEmpty { Linie().padding(.horizontal, 16).padding(.vertical, 6) }
-            ForEach(entwurf.hauptfelder, id: \.self) { feldZeile($0) }
+            if !entwurf.unsichereFelder.isEmpty { Linie().padding(.horizontal, Prueflage.textrand).padding(.vertical, 6) }
+            ForEach(entwurf.hauptfelder.filter { $0 != .name || !kurzerName }, id: \.self) { feldZeile($0) }
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 9)
         .modifier(Markiert(feld: PruefFeld.allCases.first { markiert($0) }, band: mitBand, gross: gross, ruhig: ruhig))
+    }
+
+    private var nameKurz: some View {
+        Button { oeffne(.name) } label: {
+            Text(Kurzname.teile(entwurf.name).name.festeStriche)
+                .font(stil.zeileStark).foregroundStyle(stil.tinte).lineLimit(1)
+                .frame(maxWidth: .infinity, minHeight: zeilenHoehe, alignment: .leading)
+                .contentShape(Rectangle().inset(by: -ueberhang))
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, Prueflage.textrand)
+        .accessibilityLabel(entwurf.titel(.name) + ": " + entwurf.name)
+    }
+
+    private func oeffne(_ feld: PruefFeld) {
+        guard feld == .name, !nameOffen, !entwurf.istLeer(.name) else { return fokus = feld }
+        nameOffen = true
+        // Erst muss das Feld dastehen, dann bekommt es die Tastatur.
+        Task { @MainActor in fokus = .name }
     }
 
     private func feldZeile(_ feld: PruefFeld) -> some View {
         let offen = entwurf.offenePruefung.contains(feld), leer = entwurf.istLeer(feld)
         return VStack(alignment: .leading, spacing: 0) {
-            eingabe(feld, minHoehe: offen && leer ? 52 : 44)
+            eingabe(feld, minHoehe: offen && leer && !eng ? 52 : zeilenHoehe)
             if feld == .datum, datumOffen { kalender }
             if !entwurf.deutungen(feld).isEmpty { deutung(feld) }
             if offen { if leer { nichtErkannt(feld) } else { bestaetigen(feld) } }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Prueflage.textrand)
     }
 
     /// Unter einem offenen Feld ohne Wert: ein Satz, warum es leer ist, bei Gebühren und Steuern „Keine Gebühren“ oder „Keine Steuern“ und beim Kurs das Ergebnis aus Kurswert
@@ -149,27 +195,40 @@ struct EntwurfFormular: View {
         let ohneKurs = feld.istGeld && entwurf.fremdwaehrung != nil && entwurf.umrechnung == nil
         let grund = Text(T(ohneKurs ? "open.norate" : "open.unread"))
             .font(stil.notiz).foregroundStyle(stil.pruefen)
-            .fixedSize(horizontal: false, vertical: true)
         if entwurf.kannEntfallen(feld) {
-            FlexZeile(ausrichtung: .center) {
-                grund
-                FlexLuecke()
-                keine(feld)
-            }
-            .padding(.top, -10)
+            nebenOderUnter(grund, keine(feld)).padding(.top, gross ? 0 : -10)
         } else {
-            grund.padding(.top, -6).padding(.bottom, 8)
+            grund.fixedSize(horizontal: false, vertical: true).padding(.top, eng ? -4 : -6).padding(.bottom, 8)
         }
         if let vorschlag = entwurf.vorschlag(feld) { uebernehmen(feld, vorschlag.rechnung, vorschlag.wert) }
     }
 
+    /// Satz links, Taste rechts. Passt der Satz daneben nicht in eine Zeile, steht die Taste darunter, statt ihn umzubrechen.
+    @ViewBuilder
+    private func nebenOderUnter(_ satz: Text, _ taste: some View, darunter: HorizontalAlignment = .trailing) -> some View {
+        if gross {
+            VStack(alignment: .leading, spacing: 0) { satz.fixedSize(horizontal: false, vertical: true); taste }
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 0) { satz.fixedSize(); Spacer(minLength: 12); taste.fixedSize() }
+                VStack(alignment: .leading, spacing: 0) {
+                    satz.fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                    taste.frame(maxWidth: .infinity, alignment: Alignment(horizontal: darunter, vertical: .center))
+                }
+            }
+        }
+    }
+
     /// Gebühren und Steuern dürfen fehlen: Die Taste trägt 0 ein.
     private func keine(_ feld: PruefFeld) -> some View {
-        kurzTaste(feld == .gebuehren ? T("open.none.fees") : T("open.none.taxes")) {
+        let wort = T(feld == .gebuehren ? "open.none.fees" : "open.none.taxes")
+        return kurzTaste(wort) {
             fokus = nil
             entwurf.keine(feld)
             zuletzt = entwurf.offenePruefung.first ?? feld
         }
+        .accessibilityLabel(entwurf.titel(feld) + ": " + wort)
         .accessibilityIdentifier("keine-" + feld.rawValue)
     }
 
@@ -221,22 +280,15 @@ struct EntwurfFormular: View {
 
     /// Unter einer unsicheren Zeile mit Wert: was zu tun ist, rechts die Bestätigung.
     private func bestaetigen(_ feld: PruefFeld) -> some View {
-        FlexZeile(ausrichtung: .center) {
-            Text(feld == .datum && entwurf.tagIstNebentag ? T("check.date.other") : T("check.named", entwurf.titel(feld)))
-                .font(stil.zeile).foregroundStyle(stil.pruefen)
-                .fixedSize(horizontal: false, vertical: true)
-            FlexLuecke()
-            Button {
-                entwurf.bestaetigt.insert(feld)
-                zuletzt = entwurf.offenePruefung.first ?? feld
-            } label: {
-                Text(T("confirm.ok")).font(stil.zeileStark).foregroundStyle(stil.akzent).fixedSize()
-                    .frame(minHeight: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(entwurf.titel(feld) + ": " + T("confirm.ok"))
+        let satz = Text(feld == .datum && entwurf.tagIstNebentag ? T("check.date.other") : T("check.named", entwurf.titel(feld)))
+            .font(stil.zeile).foregroundStyle(stil.pruefen)
+        let taste = kurzTaste(T("confirm.ok")) {
+            entwurf.bestaetigt.insert(feld)
+            zuletzt = entwurf.offenePruefung.first ?? feld
         }
-        .padding(.bottom, 4)
+        return nebenOderUnter(satz, taste.accessibilityLabel(entwurf.titel(feld) + ": " + T("confirm.ok")), darunter: .leading)
+            .padding(.top, gross ? 0 : -9)
+            .padding(.bottom, 4)
     }
 
     @ViewBuilder
@@ -253,10 +305,10 @@ struct EntwurfFormular: View {
     private func tippflaeche(_ inhalt: some View, _ feld: PruefFeld, _ minHoehe: CGFloat) -> some View {
         inhalt
             .anchorPreference(key: Zeilenanker.self, value: .bounds) { [feld: $0] }
-            .padding(.vertical, 5)
-            .frame(minHeight: minHoehe)
-            .contentShape(Rectangle())
-            .onTapGesture { fokus = feld }
+            .padding(.vertical, 2)
+            .frame(maxWidth: .infinity, minHeight: minHoehe, alignment: .leading)
+            .contentShape(Rectangle().inset(by: -ueberhang))
+            .onTapGesture { oeffne(feld) }
     }
 
     private func beschriftung(_ text: String) -> some View {
@@ -282,27 +334,30 @@ struct EntwurfFormular: View {
         Text(aufforderung(feld)).foregroundStyle(noetig(feld) ? stil.akzent : stil.freiwillig)
     }
 
-    private func feldSchrift(_ feld: PruefFeld) -> Font { !entwurf.istLeer(feld) ? stil.zahl : noetig(feld) ? stil.reiheStark : stil.reihe }
+    private func feldSchrift(_ feld: PruefFeld) -> Font { !entwurf.istLeer(feld) ? stil.zahl : noetig(feld) ? stil.zahl : stil.text }
 
     /// Zahl oder Kennung: Das Feld ist so breit wie sein Inhalt, damit das Währungszeichen direkt daneben steht; antippbar ist die ganze Zeile.
     private func textFeld(_ feld: PruefFeld) -> some View {
         // Mit Wert ohne Platzhalter: Das Feld richtete seine Breite sonst nach dem längeren von beiden, und das Währungszeichen stünde abseits.
         let titel = entwurf.titel(feld), leer = entwurf.text(feld).isEmpty
         let zeichen = feld.istGeld && !leer ? Waehrungszeichen() : nil
-        return FlexZeile(ausrichtung: .firstTextBaseline) {
+        return FlexZeile(ausrichtung: .firstTextBaseline, knapp: true) {
             beschriftung(titel)
             FlexLuecke()
-            HStack(alignment: .firstTextBaseline, spacing: zeichen?.abstand ?? 0) {
-                if let zeichen, zeichen.vorn { Text(zeichen.text).accessibilityHidden(true) }
-                TextField(titel, text: bindung(feld), prompt: leer ? platzhalter(feld) : Text(verbatim: ""))
-                    .keyboardType(feld == .isin ? .asciiCapable : .decimalPad)
-                    .textInputAutocapitalization(feld == .isin ? .characters : .never)
-                    .autocorrectionDisabled()
-                    .multilineTextAlignment(gross ? .leading : .trailing)
-                    .focused($fokus, equals: feld)
-                    .fixedSize()
-                    .accessibilityLabel(zeichen.map { titel + ", " + $0.text } ?? titel)
-                if let zeichen, !zeichen.vorn { Text(zeichen.text).accessibilityHidden(true) }
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                stift(feld)
+                HStack(alignment: .firstTextBaseline, spacing: zeichen?.abstand ?? 0) {
+                    if let zeichen, zeichen.vorn { Text(zeichen.text).accessibilityHidden(true) }
+                    TextField(titel, text: bindung(feld), prompt: leer ? platzhalter(feld) : Text(verbatim: ""))
+                        .keyboardType(feld == .isin ? .asciiCapable : .decimalPad)
+                        .textInputAutocapitalization(feld == .isin ? .characters : .never)
+                        .autocorrectionDisabled()
+                        .multilineTextAlignment(gross ? .leading : .trailing)
+                        .focused($fokus, equals: feld)
+                        .fixedSize()
+                        .accessibilityLabel(zeichen.map { titel + ", " + $0.text } ?? titel)
+                    if let zeichen, !zeichen.vorn { Text(zeichen.text).accessibilityHidden(true) }
+                }
             }
             .font(feldSchrift(feld))
             .monospacedDigit()
@@ -310,29 +365,55 @@ struct EntwurfFormular: View {
         }
     }
 
+    /// Links vom Wert, damit die Spalte der Zahlen bündig bleibt.
+    @ViewBuilder
+    private func stift(_ feld: PruefFeld) -> some View {
+        if mitStift(feld) {
+            let mass: CGFloat = gross ? 26 : 16
+            Stiftform().stroke(stil.akzent, style: StrokeStyle(lineWidth: mass * 0.095, lineCap: .round, lineJoin: .round))
+                .frame(width: mass, height: mass)
+                // Sitzt mittig zu den Ziffern statt auf ihrer Grundlinie.
+                .alignmentGuide(.firstTextBaseline) { $0[.bottom] - mass * 0.17 }
+                .accessibilityHidden(true)
+        }
+    }
+
     /// Der Name darf umbrechen; die Eingabetaste schließt die Tastatur, statt eine neue Zeile zu beginnen.
     private var namensFeld: some View {
-        // Oben ausgerichtet: Ein leeres mehrzeiliges Feld hat keine brauchbare Grundlinie.
-        FlexZeile(ausrichtung: .top, abstand: 4) {
-            beschriftung(entwurf.titel(.name)).padding(.top, 1)
+        // Mittig ausgerichtet: Ein leeres mehrzeiliges Feld hat keine brauchbare Grundlinie.
+        FlexZeile(ausrichtung: .center, abstand: 4, knapp: true) {
+            beschriftung(entwurf.titel(.name))
             FlexLuecke()
-            TextField(T("field.name"), text: Binding(get: { entwurf.name }, set: { neu in
-                if neu.contains("\n") { fokus = nil }
-                entwurf.setze(.name, neu.replacingOccurrences(of: "\n", with: ""))
-            }), prompt: platzhalter(.name), axis: .vertical)
-                .lineLimit(1...4)
-                .autocorrectionDisabled()
-                .multilineTextAlignment(gross ? .leading : .trailing)
-                .focused($fokus, equals: .name)
-                .font(feldSchrift(.name))
-                .foregroundStyle(stil.tinte)
+            HStack(spacing: 8) {
+                stift(.name)
+                if !nameOffen, !entwurf.istLeer(.name) {
+                    // Solange niemand tippt, steht der Name gut umgebrochen da; ein Tipp macht ihn zum Feld.
+                    Text(Kurzname.voll(entwurf.name)).font(stil.zahl).foregroundStyle(stil.tinte)
+                        .multilineTextAlignment(gross ? .leading : .trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityLabel(entwurf.titel(.name) + ", " + entwurf.name)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction { oeffne(.name) }
+                } else {
+                TextField(T("field.name"), text: Binding(get: { entwurf.name }, set: { neu in
+                    if neu.contains("\n") { fokus = nil }
+                    entwurf.setze(.name, neu.replacingOccurrences(of: "\n", with: ""))
+                }), prompt: platzhalter(.name), axis: .vertical)
+                    .lineLimit(1...4)
+                    .autocorrectionDisabled()
+                    .multilineTextAlignment(gross ? .leading : .trailing)
+                    .focused($fokus, equals: .name)
+                    .font(feldSchrift(.name))
+                    .foregroundStyle(stil.tinte)
+                }
+            }
         }
     }
 
     /// Eine Auswahl gilt als Bestätigung, wie beim Tippen in ein Feld. War die Art nicht zu lesen, ist noch nichts ausgewählt.
     private var artWahl: some View {
         let offen = entwurf.istLeer(.art)
-        return menue(T("field.kind"), offen ? T("open.kind") : entwurf.art.titel, stark: offen) {
+        return menue(T("field.kind"), offen ? T("open.kind") : entwurf.art.titel) {
             Picker(T("field.kind"), selection: Binding<BuchungsArt?>(get: { entwurf.istLeer(.art) ? nil : entwurf.art }, set: { neu in
                 guard let neu else { return }
                 entwurf.waehle(art: neu)
@@ -351,7 +432,7 @@ struct EntwurfFormular: View {
         }
     }
 
-    private func menue<Wahl: View>(_ titel: String, _ wert: String, stark: Bool = false, @ViewBuilder _ wahl: () -> Wahl) -> some View {
+    private func menue<Wahl: View>(_ titel: String, _ wert: String, @ViewBuilder _ wahl: () -> Wahl) -> some View {
         // Vorab bauen: `FlexZeile` hebt ihren Inhalt auf, die übergebene Funktion darf das nicht.
         let auswahl = wahl()
         return FlexZeile(ausrichtung: .center) {
@@ -359,7 +440,7 @@ struct EntwurfFormular: View {
             FlexLuecke()
             Menu { auswahl } label: {
                 HStack(spacing: 6) {
-                    Text(wert).font(stark ? stil.reiheStark : stil.zahl).multilineTextAlignment(.leading)
+                    Text(wert).font(stil.zahl).multilineTextAlignment(.leading)
                     Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold))
                 }
                 .foregroundStyle(stil.akzent)
@@ -377,19 +458,22 @@ struct EntwurfFormular: View {
             zuletzt = .datum
             withAnimation(ruhig ? nil : .easeInOut(duration: 0.2)) { datumOffen.toggle() }
         } label: {
-            FlexZeile(ausrichtung: .firstTextBaseline) {
+            FlexZeile(ausrichtung: .firstTextBaseline, knapp: true) {
                 beschriftung(entwurf.titel(.datum))
                 FlexLuecke()
                 if let datum = entwurf.datum {
-                    Text(datum.local(date: .numeric, time: .omitted)).font(stil.zahl).monospacedDigit().foregroundStyle(stil.tinte)
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        stift(.datum)
+                        Text(datum.local(date: .numeric, time: .omitted)).font(stil.zahl).monospacedDigit().foregroundStyle(stil.tinte)
+                    }
                 } else {
-                    Text(T(mitBeleg ? "open.date" : "open.pick")).font(stil.reiheStark).foregroundStyle(stil.akzent)
+                    Text(T(mitBeleg ? "open.date" : "open.pick")).font(stil.zahl).foregroundStyle(stil.akzent)
                 }
             }
             .anchorPreference(key: Zeilenanker.self, value: .bounds) { [.datum: $0] }
-            .padding(.vertical, 5)
-            .frame(minHeight: minHoehe)
-            .contentShape(Rectangle())
+            .padding(.vertical, 2)
+            .frame(maxWidth: .infinity, minHeight: minHoehe, alignment: .leading)
+            .contentShape(Rectangle().inset(by: -ueberhang))
         }
         .buttonStyle(.plain)
     }
@@ -420,19 +504,23 @@ struct EntwurfFormular: View {
         if let probe = entwurf.rechenprobe {
             Text(probe.text)
                 .font(probe.passt ? stil.abschnitt : stil.zeile)
-                .monospacedDigit()
                 .foregroundStyle(probe.passt ? stil.tinte : stil.pruefen)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 14)
+                .padding(.top, eng ? 10 : 15)
                 .accessibilityLabel(T("check.math.title") + ": " + probe.text)
         }
-        if let a = entwurf.abgleich, !a.passt { hinweis(T("check.sum.off", a.gerechnet.geldImmer, a.beleg.geldImmer), pruefen: true) }
+        // Fehlen die Gebühren noch, steht der Unterschied schon als Vorschlag im Blatt.
+        if let a = entwurf.abgleich, !a.passt, !gebuehrVorgeschlagen { hinweis(T("check.sum.off", a.gerechnet.geldImmer, a.beleg.geldImmer), pruefen: true) }
         if entwurf.art == .kapitalmassnahme { hinweis(T("capture.corporate.footer")) }
         if let fremd = entwurf.fremdwaehrung {
             hinweis(entwurf.umrechnung.map { T("capture.foreign.converted", fremd, $0.eingabe, Steuerland.aktuell.waehrung) }
                     ?? T("capture.foreign.missing", fremd, Steuerland.aktuell.waehrung), pruefen: entwurf.umrechnung == nil)
             if entwurf.umrechnungUnsicher { hinweis(T("capture.foreign.doubt"), pruefen: true) }
         }
+    }
+
+    private var gebuehrVorgeschlagen: Bool {
+        entwurf.offenePruefung.contains(.gebuehren) && entwurf.istLeer(.gebuehren) && entwurf.vorschlag(.gebuehren) != nil
     }
 
     private func hinweis(_ text: String, pruefen: Bool = false) -> some View {
@@ -442,24 +530,49 @@ struct EntwurfFormular: View {
 
     private var weitere: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Button { withAnimation(ruhig ? nil : .easeInOut(duration: 0.2)) { mehrOffen.toggle() } } label: {
-                HStack(spacing: 8) {
-                    Text(T("capture.further")).font(stil.reiheStark).foregroundStyle(stil.akzent).multilineTextAlignment(.leading)
-                    Spacer(minLength: 0)
-                    Pfeil(nach: mehrOffen ? "chevron.up" : "chevron.down", farbe: stil.akzent).padding(.trailing, platz)
+            // „Weitere Angaben“ und „Verwerfen“ in einer Zeile; nur wenn beide Wörter zu lang sind, untereinander.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 0) {
+                    weitereTaste.fixedSize()
+                    Spacer(minLength: 16)
+                    if verwerfbar { verwerfen.fixedSize() }
                 }
-                .frame(minHeight: 48)
-                .contentShape(Rectangle())
+                VStack(alignment: .leading, spacing: 0) {
+                    weitereTaste
+                    if verwerfbar { verwerfen }
+                }
             }
-            .buttonStyle(.plain)
+            .padding(.trailing, platz)
             if mehrOffen { weitereZeilen }
         }
+    }
+
+    private var weitereTaste: some View {
+        Button { withAnimation(ruhig ? nil : .easeInOut(duration: 0.2)) { mehrOffen.toggle() } } label: {
+            HStack(spacing: 8) {
+                Text(T("capture.further")).font(stil.reiheStark).foregroundStyle(stil.akzent).multilineTextAlignment(.leading)
+                Pfeil(nach: mehrOffen ? .oben : .unten, farbe: stil.akzent)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var verwerfbar: Bool { !korrektur && entwurf.begonnen }
+
+    private var verwerfen: some View {
+        Button(action: onVerwerfen) {
+            Text(nochOffen > 0 ? T("capture.skip") : T("capture.discard")).font(stil.reihe).foregroundStyle(stil.minus).multilineTextAlignment(.leading)
+                .frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private var weitereZeilen: some View {
         VStack(spacing: 0) {
             ForEach(entwurf.weitereFelder, id: \.self) { feldZeile($0) }
-            papierWahl.frame(minHeight: 44).padding(.horizontal, 16)
+            papierWahl.frame(minHeight: 44).padding(.horizontal, Prueflage.textrand)
             if entwurf.kannGutschriftSein {
                 FlexZeile(ausrichtung: .center) {
                     beschriftung(T("field.taxcredit"))
@@ -467,7 +580,7 @@ struct EntwurfFormular: View {
                     Toggle(T("field.taxcredit"), isOn: $entwurf.steuerGutgeschrieben).labelsHidden().tint(stil.akzent)
                 }
                 .frame(minHeight: 44)
-                .padding(.horizontal, 16)
+                .padding(.horizontal, Prueflage.textrand)
             }
             // Eine Uhrzeit gibt es erst zu einem Tag.
             if let datum = entwurf.datum { uhrzeit(datum) }
@@ -487,29 +600,18 @@ struct EntwurfFormular: View {
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .frame(minHeight: 44)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Prueflage.textrand)
     }
 
     @ViewBuilder
     private var nebenwege: some View {
-        if !korrektur {
-            VStack(alignment: .leading, spacing: 0) {
-                if entwurf.quelle == .hand, darfSpeichern {
-                    nebenweg(T("capture.save.next"), stil.akzent) { onSpeichern(entwurf, true) }
-                }
-                if entwurf.begonnen {
-                    nebenweg(nochOffen > 0 ? T("capture.skip") : T("capture.discard"), stil.minus, aktion: onVerwerfen)
-                }
+        if vonHand, darfSpeichern {
+            Button { onSpeichern(entwurf, true) } label: {
+                Text(T("capture.save.next")).font(stil.reihe).foregroundStyle(stil.akzent).multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
         }
-    }
-
-    private func nebenweg(_ titel: String, _ farbe: Color, aktion: @escaping () -> Void) -> some View {
-        Button(action: aktion) {
-            Text(titel).font(stil.reihe).foregroundStyle(farbe).multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 
     /// Fester Fuß: „Speichern“ ist nie erst nach dem Rollen zu sehen. Solange es nicht geht, steht darüber, was fehlt.
@@ -524,11 +626,25 @@ struct EntwurfFormular: View {
                 .disabled(!darfSpeichern)
                 .accessibilityIdentifier("speichern")
         }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, stil.rand)
-        .padding(.vertical, 10)
-        .background(stil.grund.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Linie() }
+        .seitenFuss()
+    }
+}
+
+/// Stift in dünnem Strich, Feld 16.
+struct Stiftform: Shape {
+    func path(in r: CGRect) -> Path {
+        let s = r.width / 16
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: r.minX + x * s, y: r.minY + y * s) }
+        var p = Path()
+        p.move(to: pt(2.2, 13.8))
+        p.addLine(to: pt(3, 10.4))
+        p.addLine(to: pt(10.3, 3.1))
+        p.addQuadCurve(to: pt(12.9, 5.7), control: pt(12.9, 2.1))
+        p.addLine(to: pt(5.6, 13))
+        p.closeSubpath()
+        p.move(to: pt(8.9, 4.5))
+        p.addLine(to: pt(11.5, 7.1))
+        return p
     }
 }
 
@@ -547,7 +663,7 @@ private struct Markiert: ViewModifier {
             .backgroundPreferenceValue(Zeilenanker.self) { anker in
                 GeometryReader { geo in
                     if let feld, let ort = anker[feld] {
-                        zeichne(strich(geo[ort], feld), rand: geo.size.width)
+                        zeichne(strich(geo[ort], feld), rand: geo.size.width).transition(.identity)
                     }
                 }
                 .allowsHitTesting(false)
@@ -559,15 +675,16 @@ private struct Markiert: ViewModifier {
     /// Der Marker reicht je Seite etwas über den Text. Die Auswahl der Art ist wegen ihrer Tippfläche höher als ihr Text.
     private func strich(_ r: CGRect, _ feld: PruefFeld) -> CGRect {
         let text = feld == .art && !gross ? r.insetBy(dx: 0, dy: max(0, (r.height - 20) / 2)) : r
-        return text.insetBy(dx: -Markerlage.zeile.width, dy: -Markerlage.zeile.height)
+        return Markerlage.strich(text)
     }
 
     private func zeichne(_ r: CGRect, rand: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
             if band {
-                BandAnkunft(zeile: r, rand: rand).fill(stil.markeBand)
+                // Ohne Übergang: Beides steht sofort da und blendet nicht erst ein.
+                BandAnkunft(zeile: r, rand: rand).fill(stil.markeBand).transition(.identity)
             } else {
-                Markerstrich().fill(stil.markeZeile).frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY)
+                Markerstrich().fill(stil.markeZeile).frame(width: r.width, height: r.height).offset(x: r.minX, y: r.minY).transition(.identity)
             }
         }
         .animation(ruhig ? nil : .easeInOut(duration: 0.3), value: r)

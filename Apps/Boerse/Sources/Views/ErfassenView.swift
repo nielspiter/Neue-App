@@ -18,7 +18,13 @@ struct ErfassenView: View {
     @Query private var positionen: [Position]
     @State private var entwurf: Entwurf?
     @State private var liest = false
+    /// Der Beleg, der gerade gelesen wird, nur im Speicher; `nil`, bis er geladen ist.
+    @State private var blick: Leseblick.Blick?
+    /// Zählt die Belege eines Durchgangs, damit der Marker bei jedem oben beginnt.
+    @State private var leseNummer = 0
     @State private var hinweis: String?
+    /// Rot steht nur da, wenn wirklich etwas nicht zu lesen war, nicht für das aufgebrauchte Kontingent.
+    @State private var hinweisIstFehler = true
     @State private var zeigeKamera = false
     @State private var zeigeDatei = false
     @State private var fotoAuswahl: [PhotosPickerItem] = []
@@ -56,7 +62,7 @@ struct ErfassenView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close"), action: onClose)
+                    SchliessenKnopf(aktion: onClose)
                 }
             }
         }
@@ -64,7 +70,7 @@ struct ErfassenView: View {
             DokumentKamera { bilder in
                 zeigeKamera = false
                 guard !bilder.isEmpty else { return }
-                lies([{ await DokumentLeser.lies(aus: bilder) }])
+                lies([Quelle(vorschau: { bilder.first }, lies: { await DokumentLeser.lies(aus: bilder) })])
             }
             .ignoresSafeArea()
         }
@@ -75,16 +81,13 @@ struct ErfassenView: View {
             guard !neu.isEmpty else { return }
             fotoAuswahl = []
             lies(neu.map { item in
-                { () async -> DokumentLeser.GelesenesDokument in
-                    guard let daten = try? await item.loadTransferable(type: Data.self), let bild = UIImage(data: daten) else { return .leer }
-                    return await DokumentLeser.lies(aus: [bild])
-                }
+                Quelle(laden: { (try? await item.loadTransferable(type: Data.self)).map { GeteilteDatei(daten: $0, istPDF: false) } })
             })
         }
         .task {
             fotoEntwurf()
             FotoZiel.shared.wartet = false
-            if let geteilt, pruefeZugang() { lies([{ await geteilt.lies() }]) }
+            if let geteilt, pruefeZugang() { lies([Quelle(laden: { geteilt })]) }
         }
         .alert(T("capture.duplicate.title"), isPresented: Binding(get: { dublette != nil }, set: { if !$0 { dublette = nil } }),
                presenting: dublette) { fall in
@@ -118,6 +121,16 @@ struct ErfassenView: View {
     private func fotoEntwurf() {
         guard Foto.an, let ziel = UserDefaults.standard.string(forKey: "shotOpen") else { return }
         switch ziel {
+        case "erfassen-liest":
+            let foto = Beispielbeleg.schiefesFoto()
+            blick = Leseblick.blick(foto.bild, zeilen: foto.zeilen)
+            liest = true
+        case "erfassen-unlesbar": hinweis = T("capture.failed")
+        case "pruefen-steuer": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.steuerOffenText))
+        case "pruefen-zwei-gebuehren":
+            entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.zweiGebuehrenText))
+            nummer = 2
+            gesamt = 3
         case "pruefen": entwurf = macheEntwurf(aus: Beispielbeleg.seite())
         case "pruefen-unsicher": entwurf = macheEntwurf(aus: Beispielbeleg.seite(verwischt: ["Schlusstag", "Kurs"]))
         case "pruefen-summe": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.zweiGebuehrenText))
@@ -126,11 +139,23 @@ struct ErfassenView: View {
             // Der Beleg nennt nur die Valuta, und die Gebühr ist verwischt.
             let tag = Beispielbeleg.datum.formatted(Date.FormatStyle(date: .numeric, time: .omitted).locale(Locale(identifier: "de_DE")))
             entwurf = macheEntwurf(aus: Beispielbeleg.seite(verwischt: ["Ordergebühr"], ersetze: ["Schlusstag " + tag: "Valuta 20.11.2026"]))
+        // Die Gebühr fehlt auf dem Beleg ganz, nur die Summe verrät sie.
+        case "pruefen-gebuehr-fehlt":
+            entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(Beispielbeleg.text.replacingOccurrences(of: "\nOrdergebühr EUR 1,50", with: "")))
         // Der Beleg nennt eine Provision ohne lesbare Zahl und keinen ausmachenden Betrag.
         case "pruefen-keine": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.ohneSummeText))
         case "pruefen-zwei-summen": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.zweiSummenText))
         case "pruefen-ganz": entwurf = macheEntwurf(aus: Beispielbeleg.seite())
         case "hand": entwurf = Entwurf(quelle: .hand)
+        case "hand-voll":
+            var e = Entwurf(quelle: .hand)
+            e.setze(.isin, Beispielbeleg.isin)
+            e.waehle(datum: Beispielbeleg.datum)
+            e.setze(.stueck, Beispielbeleg.stueck.eingabe)
+            e.setze(.kurs, Beispielbeleg.kurs.feld())
+            e.setze(.gebuehren, Beispielbeleg.gebuehr.feld())
+            e.setze(.name, Beispielbeleg.name)
+            entwurf = e
         case "hand-frage":
             var e = Entwurf(quelle: .hand)
             e.setze(.isin, Beispielbeleg.isin)
@@ -151,72 +176,92 @@ struct ErfassenView: View {
     private var auswahl: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("capture.head")).font(stil.titel).foregroundStyle(stil.tinte).nebenbei().accessibilityAddTraits(.isHeader)
-                Text(T("capture.line")).font(stil.reihe).foregroundStyle(stil.gedaempft).padding(.top, 4)
-                if let hinweis {
-                    Text(hinweis)
-                        .font(stil.text)
-                        .foregroundStyle(stil.minus)
-                        .padding(.top, 12)
-                }
-                Group {
-                    if liest { leseAnzeige } else { SucherBild() }
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.top, 20)
+                Titel(T("capture.head"))
+                Text(T("capture.line")).font(stil.reihe).foregroundStyle(stil.gedaempft).padding(.top, Geraet.klein ? 4 : 7)
+                if liest { leseAnzeige } else { wege }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .textGrenze()
+            .padding(.horizontal, stil.rand)
+            .padding(.bottom, 24)
+        }
+    }
+
+    /// Hauptweg, Rest an Gratis-Belegen und die anderen Wege. Ohne Rest steht vorn, was weiter gratis geht, und jede Zeile sagt, was sie kostet.
+    @ViewBuilder
+    private var wege: some View {
+        if let hinweis {
+            Text(hinweis)
+                .font(stil.text)
+                .foregroundStyle(hinweisIstFehler ? stil.minus : stil.tinte)
+                .padding(.top, 12)
+        } else {
+            SucherBild().frame(maxWidth: .infinity).padding(.top, Geraet.klein ? 12 : 24)
+        }
+        Group {
+            if dokumenteFrei {
                 hauptweg {
                     HStack(spacing: 10) {
                         if kamera { Image(systemName: "camera").font(.system(size: 19, weight: .medium)).accessibilityHidden(true) }
                         Text(kamera ? T("capture.camera") : T("capture.photos"))
                     }
                 }
-                .buttonStyle(HauptTaste())
-                .padding(.top, 28)
-                if !Zugang.plus(core) {
-                    Text(dokumenteFrei ? T("capture.free.left", Anzahl.text(core.gate.freeScansLeft, "count.slips")) : T("capture.free.none"))
-                        .font(stil.notiz)
-                        .foregroundStyle(stil.gedaempft)
-                        .nebenbei()
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 8)
-                }
-                VStack(spacing: 0) {
-                    if kamera { fotoWahl { wegInhalt(T("capture.photos")) }.buttonStyle(.plain) }
-                    wegZeile(T("capture.pdf")) { if pruefeZugang() { zeigeDatei = true } }
-                    wegZeile(T("capture.manual")) {
-                        hinweis = nil
-                        bestaetigung = nil
-                        warteschlange = []
-                        nummer = 1
-                        gesamt = 1
-                        entwurf = Entwurf(quelle: .hand)
-                    }
-                    Linie()
-                }
-                .padding(.top, 20)
-                Text(T("capture.tip3"))
-                    .font(stil.notiz)
-                    .foregroundStyle(stil.gedaempft)
-                    .nebenbei()
-                    .padding(.top, 16)
+            } else {
+                Button(T("capture.withplus")) { zeigePaywall = true }.accessibilityIdentifier("mitPlus")
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .textGrenze()
-            .disabled(liest)
-            .padding(.horizontal, stil.rand)
-            .padding(.bottom, 24)
         }
+        .buttonStyle(HauptTaste())
+        .padding(.top, Geraet.klein ? 12 : 28)
+        if !Zugang.plus(core) {
+            Text(dokumenteFrei ? T("capture.free.left", Anzahl.text(core.gate.freeScansLeft, "count.slips")) : T("capture.free.none"))
+                .font(stil.notiz)
+                .foregroundStyle(stil.gedaempft)
+                .multilineTextAlignment(.center)
+                .nebenbei()
+                .frame(maxWidth: .infinity)
+                .padding(.top, 9)
+        }
+        VStack(spacing: 0) {
+            if !dokumenteFrei { vonHand }
+            if kamera || !dokumenteFrei { fotoWahl { wegInhalt(T("capture.photos")) }.buttonStyle(.plain) }
+            wegZeile(T("capture.pdf")) { if pruefeZugang() { zeigeDatei = true } }
+            if dokumenteFrei { vonHand }
+            Linie()
+        }
+        .padding(.top, Geraet.klein ? 12 : 20)
+        Text(T("capture.tip3"))
+            .font(stil.notiz)
+            .foregroundStyle(stil.gedaempft)
+            .nebenbei()
+            .padding(.top, 18)
+    }
+
+    private var vonHand: some View {
+        Button {
+            hinweis = nil
+            bestaetigung = nil
+            warteschlange = []
+            nummer = 1
+            gesamt = 1
+            entwurf = Entwurf(quelle: .hand)
+        } label: {
+            wegInhalt(T("capture.manual"), zusatz: dokumenteFrei ? nil : T("capture.gratis"))
+        }
+        .buttonStyle(.plain)
     }
 
     /// Auf dem iPhone die Kamera; im Simulator gibt es keine, nur die Bildschirmfotos zeigen den Weg des echten Geräts.
     private var kamera: Bool { VNDocumentCameraViewController.isSupported || Foto.an }
 
     private var leseAnzeige: some View {
-        VStack(spacing: 16) {
-            ProgressView()
-            Text(T("capture.reading")).font(stil.abschnitt).foregroundStyle(stil.tinte).multilineTextAlignment(.center)
+        VStack(spacing: 0) {
+            // Genau dort, wo eben noch das Suchbild stand.
+            LeseBild(blick: blick).id(leseNummer).massstabKlein().padding(.top, Geraet.klein ? 12 : 24)
+            Text(T("capture.reading")).font(stil.abschnitt).foregroundStyle(stil.tinte).padding(.top, 24)
+            Text(T("capture.tip3")).font(stil.notiz).foregroundStyle(stil.gedaempft).nebenbei().padding(.top, 12).padding(.horizontal, 18)
         }
-        .frame(maxWidth: .infinity, minHeight: 200)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
     }
 
@@ -243,13 +288,18 @@ struct ErfassenView: View {
         Button(action: aktion) { wegInhalt(titel) }.buttonStyle(.plain)
     }
 
-    private func wegInhalt(_ titel: String) -> some View {
-        VStack(spacing: 0) {
+    /// `zusatz`: was der Weg kostet; ohne Gratis-Rest steht es an jeder Zeile.
+    private func wegInhalt(_ titel: String, zusatz: String? = nil) -> some View {
+        let kostet = zusatz ?? (dokumenteFrei ? nil : T("depot.plus"))
+        return VStack(spacing: 0) {
             Linie()
-            HStack(spacing: 14) {
-                Text(titel).font(stil.reihe).foregroundStyle(stil.tinte).multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
+            HStack(spacing: 8) {
+                FlexZeile(ausrichtung: .center, abstand: 0) {
+                    Text(titel).font(stil.reihe).foregroundStyle(stil.tinte).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    FlexLuecke()
+                    if let kostet { Text(kostet).font(stil.zeile).foregroundStyle(stil.gedaempft).fixedSize() }
+                }
                 Pfeil()
             }
             .frame(minHeight: 51)
@@ -257,7 +307,7 @@ struct ErfassenView: View {
         .contentShape(Rectangle())
     }
 
-    private var dokumenteFrei: Bool { core.gate.canScan }
+    private var dokumenteFrei: Bool { core.gate.canScan && !Foto.schalter("shotOhneRest") }
 
     /// Ohne Plus und ohne freie Dokumente: Bezahlseite statt Lesen.
     private func pruefeZugang() -> Bool {
@@ -268,26 +318,48 @@ struct ErfassenView: View {
 
     // MARK: Lesen
 
+    /// Ein Dokument: was davon im Lesemoment zu sehen ist und wie es gelesen wird.
+    private struct Quelle {
+        let vorschau: () async -> UIImage?
+        let lies: () async -> DokumentLeser.GelesenesDokument
+
+        init(vorschau: @escaping () async -> UIImage?, lies: @escaping () async -> DokumentLeser.GelesenesDokument) {
+            self.vorschau = vorschau
+            self.lies = lies
+        }
+
+        /// Eine Datei, die erst noch geladen wird; geladen wird sie nur einmal.
+        init(laden: @escaping () async -> GeteilteDatei?) {
+            let ablage = Ablage()
+            vorschau = {
+                ablage.datei = await laden()
+                return ablage.datei?.vorschau()
+            }
+            lies = { await ablage.datei?.lies() ?? .leer }
+        }
+
+        private final class Ablage { var datei: GeteilteDatei? }
+    }
+
     /// Jede Datei ist ein eigenes Dokument (PDF mit allen Seiten oder ein Bild).
     private func liesDateien(_ urls: [URL]) {
         lies(urls.map { url in
-            { () async -> DokumentLeser.GelesenesDokument in
+            Quelle(laden: {
                 let zugriff = url.startAccessingSecurityScopedResource()
                 defer { if zugriff { url.stopAccessingSecurityScopedResource() } }
-                if url.pathExtension.lowercased() == "pdf" {
-                    return await DokumentLeser.lies(ausPDF: url)
-                }
-                guard let daten = try? Data(contentsOf: url), let bild = UIImage(data: daten) else { return .leer }
-                return await DokumentLeser.lies(aus: [bild])
-            }
+                guard let daten = try? Data(contentsOf: url) else { return nil }
+                return GeteilteDatei(daten: daten, istPDF: url.pathExtension.lowercased() == "pdf")
+            })
         })
     }
 
     /// Liest alle gewählten Dokumente nacheinander; die erkannten kommen in eine Reihe zum Prüfen.
-    private func lies(_ quellen: [() async -> DokumentLeser.GelesenesDokument]) {
+    private func lies(_ quellen: [Quelle]) {
         hinweis = nil
         bestaetigung = nil
+        blick = nil
         liest = true
+        UIAccessibility.post(notification: .announcement, argument: T("capture.reading"))
         Task { @MainActor in
             var erkannte: [Entwurf] = []
             var unlesbar = 0
@@ -296,7 +368,17 @@ struct ErfassenView: View {
             var lueckenhaft = 0
             for quelle in quellen {
                 guard core.gate.canScan else { ohneZugang += 1; continue }
-                let gelesen = await quelle()
+                // Bis das Bild da ist, liegt ein weißes Blatt im Rahmen. Das Lesen wartet nicht auf den Zuschnitt.
+                blick = nil
+                leseNummer += 1
+                let nummer = leseNummer
+                if let bild = await quelle.vorschau() {
+                    Task { @MainActor in
+                        let fertig = await Leseblick.blick(bild)
+                        if liest, leseNummer == nummer { withAnimation(.easeOut(duration: 0.2)) { blick = fertig } }
+                    }
+                }
+                let gelesen = await quelle.lies()
                 if DokumentLeser.istAuszug(gelesen.text) {
                     auszuege += 1
                     continue
@@ -311,6 +393,7 @@ struct ErfassenView: View {
                 erkannte.append(macheEntwurf(aus: gelesen))
             }
             liest = false
+            blick = nil
             var meldungen: [String] = []
             if unlesbar > 0 {
                 meldungen.append(quellen.count == 1 ? T("capture.failed") : T("capture.failed.some", String(unlesbar)))
@@ -319,6 +402,7 @@ struct ErfassenView: View {
             if auszuege > 0 { meldungen.append(T("capture.statement")) }
             if ohneZugang > 0 { meldungen.append(T("capture.limit.some", String(ohneZugang))) }
             guard !erkannte.isEmpty else {
+                hinweisIstFehler = unlesbar > 0 || lueckenhaft > 0
                 hinweis = meldungen.isEmpty ? nil : meldungen.joined(separator: "\n")
                 if ohneZugang > 0 { zeigePaywall = true }
                 return
@@ -405,21 +489,38 @@ struct ErfassenView: View {
 
 /// Vier Sucherecken, darin ein leicht schräg liegender Beleg. Nur ein Bild: nicht antippbar und stumm.
 struct SucherBild: View {
+    static let breite: CGFloat = 305, hoehe: CGFloat = 196
+
     var body: some View {
         VStack(spacing: 0) {
             PapierZeile(links: T("field.pieces"), rechts: Beispielbeleg.stueck.eingabe, blass: true)
             PapierZeile(links: T("field.price"), rechts: Beispielbeleg.kurs.geldImmer, blass: true)
             PapierZeile(links: T("field.amount"), rechts: Beispielbeleg.kurswert.geldImmer, markiert: true)
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, 10)
         .papier()
         .frame(width: 241)
         .rotationEffect(.degrees(-3))
-        .frame(width: 305, height: 200)
+        .frame(width: Self.breite, height: Self.hoehe)
+        .overlay(alignment: .bottom) { BeispielWort().padding(.bottom, 4) }
         .overlay { Sucherecken().stroke(stil.akzent, style: StrokeStyle(lineWidth: 3, lineCap: .round)).padding(1.5) }
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .dynamicTypeSize(.large)
+        .massstabKlein()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// „Beispiel“ an jedem gezeigten Beleg, der nicht der eigene ist.
+struct BeispielWort: View {
+    var body: some View { Text(T("common.example")).font(stil.notiz).foregroundStyle(stil.gedaempft).lineLimit(1).fixedSize() }
+}
+
+extension View {
+    /// Der Eckrahmen beim Erfassen: auf niedrigen iPhones auf 72 % verkleinert, damit der Hauptknopf ohne Rollen zu sehen ist.
+    func massstabKlein() -> some View {
+        let m: CGFloat = Geraet.klein ? 0.72 : 1
+        return scaleEffect(m).frame(width: SucherBild.breite * m, height: SucherBild.hoehe * m)
     }
 }
 
@@ -679,7 +780,7 @@ struct Entwurf {
     }
 
     /// „Keine Gebühren“, „Keine Steuern“: Auf dem Beleg steht keine Gebühr oder Steuer. Eingetragen wird 0. Steht dort eine in fremder Währung ohne Kurs, geht das nicht.
-    func kannEntfallen(_ feld: PruefFeld) -> Bool { (feld == .gebuehren || feld == .steuern) && erkannt?.ohneKurs.contains(feld) != true }
+    func kannEntfallen(_ feld: PruefFeld) -> Bool { [.gebuehren, .steuern, .quellensteuer].contains(feld) && erkannt?.ohneKurs.contains(feld) != true }
 
     mutating func keine(_ feld: PruefFeld) {
         guard kannEntfallen(feld) else { return }
@@ -935,7 +1036,15 @@ struct Entwurf {
         }
     }
 
-    /// Nur für die Lage des Ausschnitts, nie für den Marker: die Zeile, in der ein nicht gelesener Wert stehen müsste, wenn es genau eine gibt.
+    /// Woher das Band zum gewählten Feld kommt: die Zeilen, aus denen der Wert gelesen wurde, oder bei einem offenen, leeren Feld die Zeile, die es
+    /// beschriftet und deren Wert nicht zu lesen war. Leer, wenn es keine eindeutige Stelle gibt: Dann verbindet kein Band.
+    func bandStellen(_ feld: PruefFeld) -> [DokumentLeser.GeleseneZeile] {
+        if wieGelesen(feld), !belegStellen(feld).isEmpty { return belegStellen(feld) }
+        guard istLeer(feld), offenePruefung.contains(feld) else { return [] }
+        return beschrifteteZeile(feld).map { [$0] } ?? []
+    }
+
+    /// Für die Lage des Ausschnitts und für den Marker eines offenen, leeren Felds: die Zeile, in der ein nicht gelesener Wert stehen müsste, wenn es genau eine gibt.
     func beschrifteteZeile(_ feld: PruefFeld) -> DokumentLeser.GeleseneZeile? {
         let wort: String
         switch feld {
@@ -944,6 +1053,7 @@ struct Entwurf {
         case .kurs: wort = "(?:ausführungs)?kurs\\b"
         case .betrag: wort = art == .ausschuettung ? "brutto" : "kurswert"
         case .gebuehren: wort = "provision|\\w*gebühr|\\w*entgelt"
+        case .steuern: wort = "(?:kapitalertrags?steuer|kest|kapest)\\b"
         case .isin: wort = "isin"
         default: return nil
         }

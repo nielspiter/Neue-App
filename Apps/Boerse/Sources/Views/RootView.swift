@@ -23,6 +23,7 @@ struct RootView: View {
             Leiste(wahl: $tab) { zeigeErfassen = true }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
+        .fotoBreite()
         .opacity(FotoZiel.shared.wartet ? 0 : 1)
         .onOpenURL { url in
             guard url.isFileURL else { return }
@@ -44,6 +45,7 @@ struct RootView: View {
             ErfassenView(geteilt: geteilt, onClose: { zeigeErfassen = false })
                 .environment(core)
                 .environment(\.theme, AppRecipe.theme)
+                .fotoBreite()
         }
         .onAppear(perform: vorbereiten)
         .task {
@@ -73,6 +75,10 @@ struct RootView: View {
             Self.didSeed = true
             DemoDaten.insert(into: context, heute: Foto.heute ?? .now, alsBeispiel: false)
             if Foto.an, defaults.bool(forKey: "seedSale") { DemoDaten.teilverkauf(in: context, heute: Foto.heute ?? .now) }
+        }
+        if Foto.schalter("seedBeispiel"), !Self.didSeed {
+            Self.didSeed = true
+            DemoDaten.insert(into: context, heute: Foto.heute ?? .now)
         }
         if Foto.an, defaults.bool(forKey: "seedOne"), !Self.didSeed {
             Self.didSeed = true
@@ -114,17 +120,19 @@ struct Leiste: View {
             reiter(.depot)
             reiter(.ertraege)
             Button(action: onErfassen) {
-                Leistenzeichen.Erfassen()
-                    .stroke(style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
-                    .foregroundStyle(stil.aufTaste)
-                    .frame(width: 25, height: 25)
-                    .frame(width: 54, height: 46)
-                    .background(stil.taste, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .contentShape(Rectangle())
+                eintrag(T("tab.capture"), fett: true) {
+                    Leistenzeichen.Erfassen()
+                        .stroke(style: StrokeStyle(lineWidth: 1.9, lineCap: .round, lineJoin: .round))
+                        .foregroundStyle(stil.aufTaste)
+                        .frame(width: 22, height: 22)
+                        .frame(width: 48, height: 32)
+                        .background(stil.taste, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+                .foregroundStyle(stil.akzent)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("tab.capture"))
+            .accessibilityShowsLargeContentViewer { Text(T("tab.capture")) }
             .accessibilityIdentifier("erfassen")
             reiter(.wissen)
             reiter(.ich)
@@ -137,19 +145,26 @@ struct Leiste: View {
         .overlay(alignment: .top) { Linie() }
     }
 
+    /// Alle fünf gleich gebaut, damit die Namen auf einer Linie stehen: Zeichenfeld 32 hoch, 3 Abstand, Name in 14.
+    private func eintrag<Zeichen: View>(_ name: String, fett: Bool, @ViewBuilder _ zeichen: () -> Zeichen) -> some View {
+        VStack(spacing: 3) {
+            zeichen().frame(height: 32)
+            // Feste Größe wie in Apples Leisten; langes Drücken zeigt den Reiter groß.
+            Text(name).font(.custom(fett ? "Figtree-SemiBold" : "Figtree-Regular", fixedSize: 11)).lineLimit(1).fixedSize().frame(height: 14)
+        }
+        .frame(maxWidth: .infinity, minHeight: Self.hoehe)
+        .contentShape(Rectangle())
+    }
+
     private func reiter(_ r: Reiter) -> some View {
         let an = wahl == r
         return Button { wahl = r } label: {
-            VStack(spacing: 4) {
+            eintrag(r.titel, fett: an) {
                 Leistenzeichen(reiter: r)
                     .stroke(style: StrokeStyle(lineWidth: an ? 2.1 : 1.6, lineCap: .round, lineJoin: .round))
                     .frame(width: 24, height: 24)
-                // Feste Größe wie in Apples Leisten; langes Drücken zeigt den Reiter groß.
-                Text(r.titel).font(.custom(an ? "Figtree-SemiBold" : "Figtree-Regular", fixedSize: 11)).lineLimit(1).fixedSize()
             }
             .foregroundStyle(an ? stil.tinte : stil.gedaempft)
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(r.titel)

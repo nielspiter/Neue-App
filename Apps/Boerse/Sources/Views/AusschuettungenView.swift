@@ -38,9 +38,9 @@ struct AusschuettungenView: View {
                     kopf(daten)
                     JahresSaeulen(werte: daten.monate.map { $0.reduce(0) { $0 + Rechner.netto($1) } }, moeglich: moeglich,
                                   namen: (0..<12).map { monatsName($0, kurz: true) })
-                        .padding(.top, 16)
+                        .padding(.top, 20)
                     annahmen
-                    gutschriften(daten, namen: namen).padding(.top, 16)
+                    gutschriften(daten, namen: namen).padding(.top, 18)
                     if Zugang.plus(core, positionen) {
                         kennzahlen
                     } else {
@@ -59,9 +59,10 @@ struct AusschuettungenView: View {
                 .textGrenze()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, stil.rand)
-                .padding(.top, 12)
+                .padding(.top, 11)
                 .padding(.bottom, 24)
             }
+            .fotoUnten()
             }
             .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
             .task {
@@ -129,8 +130,7 @@ struct AusschuettungenView: View {
         let brutto = abs(daten.brutto - daten.netto) > 0.004 ? T("payouts.gross", daten.brutto.geld) : nil
         return VStack(alignment: .leading, spacing: 4) {
             Text(daten.netto.geld)
-                .font(stil.depotwert)
-                .monospacedDigit()
+                .font(betraegeAus ? stil.depotwertPunkte : stil.depotwert)
                 .foregroundStyle(stil.tinte)
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
@@ -178,29 +178,45 @@ struct AusschuettungenView: View {
         let k = Rechner.ausschuettungsKennzahlen(buchungen.map(\.daten), positionen: positionen.map(\.daten), stichtag: jetzt)
         if k.letzte12 > 0 {
             VStack(alignment: .leading, spacing: 0) {
-                Marke(T("payouts.figures")).padding(.bottom, 4)
+                Marke(T("payouts.figures")).padding(.bottom, 10)
                 kennzahl(T("payouts.last12"), k.letzte12.geld)
                 kennzahl(T("payouts.permonth"), k.proMonat.geld)
                 if let quote = k.aufEinstand { kennzahl(T("payouts.yoc"), quote.prozent) }
-                Text(T("payouts.figures.note"))
+                Linie()
+                // Oben steht netto, hier brutto: ein Satz sagt, warum beides gleich oder verschieden ist.
+                Text(T("payouts.figures.note") + " " + T(ohneAbzug ? "payouts.figures.same" : "payouts.figures.differ"))
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
                     .fixedSize(horizontal: false, vertical: true)
                     .nebenbei()
-                    .padding(.top, 6)
+                    .padding(.top, 12)
             }
-            .padding(.top, 24)
+            .padding(.top, 36)
         }
     }
 
+    /// Wurde von keiner Gutschrift der letzten zwölf Monate etwas abgezogen?
+    private var ohneAbzug: Bool {
+        Self.ohneAbzug(buchungen.map(\.daten), stichtag: jetzt)
+    }
+
+    static func ohneAbzug(_ buchungen: [BuchungsDaten], stichtag: Date, calendar: Calendar = .current) -> Bool {
+        let beginn = calendar.date(byAdding: .month, value: -12, to: stichtag) ?? stichtag
+        return buchungen.filter { $0.art == .ausschuettung && $0.datum > beginn && $0.datum <= stichtag }.allSatisfy { abs(Rechner.netto($0) - $0.betrag) < 0.005 }
+    }
+
     private func kennzahl(_ titel: String, _ wert: String) -> some View {
-        let reihe = schriftgroesse.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
-        return reihe {
-            Text(titel).font(stil.text).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
-            if !schriftgroesse.isAccessibilitySize { Spacer(minLength: 12) }
-            Text(wert).font(stil.textStark).monospacedDigit().foregroundStyle(stil.tinte)
+        let reihe = schriftgroesse.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .center))
+        return VStack(spacing: 0) {
+            Linie()
+            reihe {
+                Text(titel).font(stil.reihe).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
+                if !schriftgroesse.isAccessibilitySize { Spacer(minLength: 12) }
+                Text(wert).font(stil.reiheStark).monospacedDigit().foregroundStyle(stil.tinte).fixedSize()
+            }
+            .padding(.vertical, 5)
+            .frame(maxWidth: .infinity, minHeight: 51, alignment: .leading)
         }
-        .padding(.vertical, 8)
         .accessibilityElement(children: .combine)
     }
 
@@ -287,26 +303,31 @@ struct GutschriftZeile: View {
             // Der Pfeil wie in jeder anderen Belegliste: Ein Tipp öffnet den Beleg.
             Group {
                 if schriftgroesse.isAccessibilitySize {
-                    // Neben dem Tag, damit Name und Betrag die ganze Breite behalten.
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 8) { tagText; Spacer(minLength: 0); Pfeil() }
-                        nameText
-                        betragText
+                    HStack(spacing: 8) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            tagText
+                            nameText
+                            betragText
+                        }
+                        Spacer(minLength: 0)
+                        Pfeil()
                     }
                 } else {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        tagText.frame(width: tagBreite, alignment: .leading)
-                        nameText
-                        Spacer(minLength: 8)
-                        betragText
-                        Pfeil().padding(.leading, 2)
+                    HStack(spacing: 8) {
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            tagText.frame(width: tagBreite, alignment: .leading)
+                            nameText
+                            Spacer(minLength: 8)
+                            betragText
+                        }
+                        Pfeil()
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .monospacedDigit()
-            .padding(.vertical, 5)
-            .frame(minHeight: 47)
+            .padding(.vertical, 3)
+            .frame(minHeight: 45)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -315,7 +336,7 @@ struct GutschriftZeile: View {
     private var tagText: some View { Text(tag).font(stil.zeile).foregroundStyle(stil.gedaempft).nebenbei() }
 
     private var nameText: some View {
-        Text(name).font(stil.reihe).foregroundStyle(stil.tinte).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+        Text(name.festeStriche).font(stil.reihe).foregroundStyle(stil.tinte).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
     }
 
     private var betragText: some View { Text(betrag).font(stil.reiheStark).foregroundStyle(stil.tinte).fixedSize() }
