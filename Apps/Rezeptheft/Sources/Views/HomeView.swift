@@ -3,7 +3,7 @@ import SwiftData
 import UIKit
 import PhotoCore
 
-/// Start: oben die Woche als Regal (ein Glas je Tag), darunter das Rezept von heute groß mit beschriftetem Glas,
+/// Start: oben die Woche in sieben Zeichen, darunter das Rezept von heute aufgeschnitten (oder sein Foto),
 /// „Jetzt kochen“ und eine Zeile zum Einkauf der Woche.
 struct HomeView: View {
     @Environment(AppNav.self) private var nav
@@ -15,6 +15,7 @@ struct HomeView: View {
     @Query private var listedRecipes: [ShoppingRecipe]
     @State private var cooking: CookTarget?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Link in der Zwischenablage (nur nachgesehen, nicht gelesen: keine Einfüge-Abfrage von iOS).
     @State private var clipboardHasLink = false
     /// Stand der Zwischenablage, dessen Link schon angeboten und genutzt oder weggeklickt wurde.
@@ -54,20 +55,14 @@ struct HomeView: View {
             .min { (Self.mealOrder.firstIndex(of: $0.mealKind) ?? 9) < (Self.mealOrder.firstIndex(of: $1.mealKind) ?? 9) }
     }
 
-    /// Offene, zusammengezählte Zeilen der Einkaufsliste dieser Woche.
-    private var openLines: [ShoppingLine] {
+    /// Zeilen der Einkaufsliste dieser Woche mit ihrem Stand.
+    private var shoppingRows: [ShoppingProgress.Row] {
         ShoppingBuilder.week(weekStart, entries: entries, recipes: recipes, staples: staples, listed: listedRecipes, checks: checks)
-            .filter { $0.state == .open }.map(\.line)
-    }
-
-    private var openExtras: [ShoppingExtra] { extras.filter { !$0.checked } }
-
-    private var openShoppingCount: Int {
-        openLines.count + openExtras.count
     }
 
     var body: some View {
-        NavigationStack {
+        let rows = shoppingRows
+        return NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     header
@@ -75,9 +70,10 @@ struct HomeView: View {
                     if recipes.isEmpty {
                         empty
                     } else {
-                        WeekShelf(days: shelfDays) { _ in openPlan() }
-                        todaySection
-                        shoppingLine
+                        WochenZeile(days: weekDays) { _ in openPlan() }
+                        todaySection(rows)
+                            .padding(.top, 6)
+                        shoppingLine(rows.filter { $0.state == .open }.count + extras.filter { !$0.checked }.count)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -185,7 +181,7 @@ struct HomeView: View {
 
     // MARK: Woche
 
-    private var shelfDays: [WeekShelf.Day] {
+    private var weekDays: [WochenZeile.Day] {
         let ids = byID
         let week = weekEntries
         return Week.days(from: weekStart).map { day in
@@ -200,8 +196,8 @@ struct HomeView: View {
                 isToday ? T("home.day.today") : "",
                 titles.isEmpty ? T("home.day.free") : titles.joined(separator: ", ")
             ].filter { !$0.isEmpty }.joined(separator: ", ")
-            let jars = planned.map { WeekShelf.Jar(id: $0.id, recipe: $0.recipeID.flatMap { ids[$0] }) }
-            return WeekShelf.Day(id: day, isToday: isToday, jars: jars, spoken: spoken)
+            let list = planned.map { WochenZeile.Entry(id: $0.id, recipe: $0.recipeID.flatMap { ids[$0] }) }
+            return WochenZeile.Day(id: day, isToday: isToday, entries: list, spoken: spoken)
         }
     }
 
@@ -209,40 +205,59 @@ struct HomeView: View {
 
     // MARK: Leer
 
+    /// Ein beschriftetes Beispiel zeigt, was aus einem Rezept wird; darunter der erste Schritt.
     private var empty: some View {
-        EmptyShelf(title: T("home.empty.title"), text: T("home.empty.text")) {
+        VStack(alignment: .leading, spacing: 0) {
+            BeispielBild(ratio: stageRatio)
+            FittedTitle(T("home.empty.title"))
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 26)
+            Text(T("home.empty.text"))
+                .font(Typo.body())
+                .foregroundStyle(Palette.sub)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
             Button(T("home.empty.button")) { nav.showAdd = true }
                 .buttonStyle(FilledButtonStyle())
+                .padding(.top, 22)
         }
-        .padding(.top, 28)
+        .padding(.top, 12)
     }
+
+    /// Höhe der Auslage im Verhältnis zur Breite; bei sehr großer Schrift flacher, damit Titel und Knopf im Bild bleiben.
+    private var stageRatio: CGFloat { typeSize.isAccessibilitySize ? 0.32 : 0.66 }
 
     // MARK: Heute
 
     /// Ohne Plan für heute: das zuletzt gespeicherte Rezept, mit Link zum Plan.
     @ViewBuilder
-    private var todaySection: some View {
+    private func todaySection(_ rows: [ShoppingProgress.Row]) -> some View {
         if let pair = today {
-            todayHero(recipe: pair.1, servings: pair.0.servings, kicker: T("home.today.stamp", pair.0.mealKind.title), planLink: false)
+            todayHero(recipe: pair.1, servings: pair.0.servings, kicker: T("home.today.stamp", pair.0.mealKind.title),
+                      planLink: false, missing: ShoppingProgress.missing(rows, for: pair.1.title, before: plannedUntilToday))
         } else if let free = todayFree {
             freeToday(free)
         } else if let latest = recipes.first {
-            todayHero(recipe: latest, servings: latest.servings, kicker: T("home.today.latest"), planLink: true)
+            todayHero(recipe: latest, servings: latest.servings, kicker: T("home.today.latest"), planLink: true, missing: 0)
         }
     }
 
-    /// Heute nur ein freier Eintrag („Reste“): Text groß, daneben das leere Glas.
+    /// Rezepte, die diese Woche bis heute geplant sind (ihre Zutaten werden zuerst gebraucht).
+    private var plannedUntilToday: Set<String> {
+        let ids = byID
+        let last = DayKey.string(nav.now)
+        return Set(weekEntries.filter { $0.key <= last }.compactMap { $0.recipeID.flatMap { ids[$0]?.title } })
+    }
+
+    /// Heute nur ein freier Eintrag („Reste“): Teller und Text groß.
     private func freeToday(_ entry: PlanEntry) -> some View {
         VStack(alignment: .leading, spacing: 0) {
+            Teller(width: 210)
+                .padding(.vertical, 12)
             Kicker(T("home.today.stamp", entry.mealKind.title))
-            Text(entry.text)
-                .titleStyle()
+            FittedTitle(entry.text)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 2)
-            JarView(layers: [], width: 150, look: .open)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 18)
-            ShelfBoard(bleed: 20)
             Button(T("shop.empty.button")) { openPlan() }
                 .buttonStyle(SoftButtonStyle())
                 .padding(.top, 18)
@@ -250,19 +265,23 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func todayHero(recipe: SavedRecipe, servings: Int, kicker: String, planLink: Bool) -> some View {
+    private func todayHero(recipe: SavedRecipe, servings: Int, kicker: String, planLink: Bool, missing: Int) -> some View {
         VStack(alignment: .leading, spacing: 0) {
+            RezeptBuehne(recipe: recipe, servings: servings, ratio: stageRatio)
             Kicker(kicker)
-            FittedTitle(recipe.title, size: 36)
+                .padding(.top, 22)
+            FittedTitle(recipe.title)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 2)
-            Text(metaLine(recipe: recipe, servings: servings))
-                .font(Typo.note())
-                .foregroundStyle(Palette.sub)
-                .lineLimit(2)
-                .padding(.top, 4)
-            RecipeStage(recipe: recipe)
-                .padding(.top, 14)
+            if missing > 0 {
+                missingLine(missing)
+            } else {
+                Text(metaLine(recipe: recipe, servings: servings))
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
+            }
             Button {
                 Haptics.tap()
                 cooking = CookTarget(recipe: recipe, servings: servings)
@@ -271,7 +290,7 @@ struct HomeView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            .buttonStyle(FilledButtonStyle())
+            .buttonStyle(FilledButtonStyle(height: typeSize.isAccessibilitySize ? Look.bigButton : Look.buttonHeight))
             .padding(.top, 18)
             Adaptive(spacing: 0) {
                 NavigationLink {
@@ -287,6 +306,29 @@ struct HomeView: View {
             }
             .padding(.top, 4)
         }
+    }
+
+    /// „Es fehlen noch 3 Zutaten ›“ statt der Zeit: führt zum Einkauf.
+    private func missingLine(_ count: Int) -> some View {
+        Button { openShopping() } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(TN("home.missing", count))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Image(systemName: "chevron.right").font(.system(.footnote, design: .default, weight: .semibold))
+            }
+            .font(Typo.bodyBold())
+            .foregroundStyle(Palette.ink)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func openShopping() {
+        Haptics.tick()
+        nav.weekStart = weekStart
+        nav.tab = .shopping
     }
 
     private func textLink(_ text: String) -> some View {
@@ -312,15 +354,10 @@ struct HomeView: View {
     // MARK: Einkauf der Woche
 
     /// Eine Zeile: „Einkauf der Woche“, rechts „14 offen ›“.
-    private var shoppingLine: some View {
-        let count = openShoppingCount
-        return VStack(spacing: 0) {
+    private func shoppingLine(_ count: Int) -> some View {
+        VStack(spacing: 0) {
             Hairline()
-            Button {
-                Haptics.tick()
-                nav.weekStart = weekStart
-                nav.tab = .shopping
-            } label: {
+            Button { openShopping() } label: {
                 Adaptive(spacing: 8) {
                     Text(T("home.shop.title"))
                         .font(Typo.rowTitle())

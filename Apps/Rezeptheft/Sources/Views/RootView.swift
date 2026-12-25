@@ -25,7 +25,7 @@ struct RootView: View {
             TabItem(id: .home, title: T("tab.home"), symbol: "house"),
             TabItem(id: .cookbooks, title: T("tab.cookbooks"), symbol: "book.closed"),
             TabItem(id: .plan, title: T("tab.plan"), symbol: "calendar"),
-            TabItem(id: .shopping, title: T("tab.shopping"), symbol: "bag")
+            TabItem(id: .shopping, title: T("tab.shopping"), symbol: "cart")
         ]
     }
 
@@ -75,8 +75,8 @@ struct RootView: View {
         (try? context.fetch(FetchDescriptor<SavedRecipe>()))?.first { $0.id == id }
     }
 
-    /// Menüleiste: vier Reiter (aktiv: dunkel und halbfett), rechts „+ Rezept“. Passt es nicht (große Schrift), teilen sich
-    /// die Reiter die Breite und der Knopf zeigt nur das Plus.
+    /// Menüleiste: vier Reiter (aktiv: dunkel und halbfett), rechts „+ Rezept“. Wächst wie die Leiste von iOS nicht mit der
+    /// Schrift; langes Drücken zeigt den Reiter groß. Passt es nicht (lange Wörter), zeigt der Knopf nur das Plus.
     private var bar: some View {
         VStack(spacing: 0) {
             Hairline()
@@ -91,13 +91,13 @@ struct RootView: View {
                     plusButton(compact: true)
                 }
             }
-            .padding(.leading, 6)
-            .padding(.trailing, 12)
+            .padding(.leading, 8)
+            .padding(.trailing, 20)
             .padding(.top, 6)
             .padding(.bottom, 2)
         }
-        .background(Palette.card.ignoresSafeArea(edges: .bottom))
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .background(Palette.bg.ignoresSafeArea(edges: .bottom))
+        .dynamicTypeSize(.large)
     }
 
     private func tabButton(_ item: TabItem, stretch: Bool) -> some View {
@@ -109,7 +109,7 @@ struct RootView: View {
             VStack(spacing: 3) {
                 Image(systemName: on && item.id != .plan ? item.symbol + ".fill" : item.symbol)
                     .font(.system(size: 20, weight: on ? .semibold : .regular))
-                    .frame(width: 52, height: 28)
+                    .frame(width: 50, height: 28)
                 Text(item.title)
                     .font(Typo.tab(active: on))
                     .lineLimit(1)
@@ -122,6 +122,7 @@ struct RootView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(item.title)
+        .accessibilityShowsLargeContentViewer { Label(item.title, systemImage: item.symbol) }
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
@@ -144,17 +145,24 @@ struct RootView: View {
             }
             .padding(.horizontal, compact ? 12 : 16)
             .frame(minWidth: 44, minHeight: 44)
-            .background(Capsule().fill(Palette.card))
+            .background(Capsule().fill(Palette.bg))
             .overlay(Capsule().strokeBorder(Palette.line2, lineWidth: Look.line))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(T("add.title"))
+        .accessibilityLabel(T("add.sheet.title"))
+        .accessibilityShowsLargeContentViewer { Label(T("tab.add"), systemImage: "plus") }
     }
 
-    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab plan`).
+    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab plan`), nie in der ausgelieferten App.
     private func seedForScreenshots() {
+        #if DEBUG
         let defaults = UserDefaults.standard
+        if !Self.didSeed {
+            Self.didSeed = true
+            if defaults.bool(forKey: "seedEmpty") { DemoData.wipe(context) }
+            if defaults.bool(forKey: "seedDemo") { DemoData.seed(into: context) }
+        }
         if let start = defaults.string(forKey: "startTab") {
             if start == "add" {
                 nav.showAdd = true
@@ -162,11 +170,6 @@ struct RootView: View {
                 nav.tab = tab
             }
         }
-        if defaults.bool(forKey: "seedDemo"), !Self.didSeed {
-            Self.didSeed = true
-            DemoData.seed(into: context)
-        }
-        #if DEBUG
         if let name = defaults.string(forKey: "shotOpen") { shot = ShotScreen(rawValue: name) }
         if defaults.bool(forKey: "showPaywall") { nav.showPlus = true }
         #endif
@@ -175,7 +178,7 @@ struct RootView: View {
 
 /// Einzelne Seiten für automatische Bildschirmfotos (`-shotOpen recipe`), siehe `screenshots.txt`.
 enum ShotScreen: String, Identifiable {
-    case recipe, plain, cook, timer, review, link, profile, toList, planSheet, store, emptyBook, meals, finished
+    case recipe, steps, plain, cook, timer, review, link, profile, toList, planSheet, store, emptyBook, meals, finished
 
     var id: String { rawValue }
 }
@@ -198,14 +201,15 @@ struct ShotView: View {
     private func content(_ recipe: SavedRecipe) -> some View {
         switch screen {
         case .recipe: NavigationStack { RecipeDetailView(recipe: recipe) }
+        case .steps: NavigationStack { RecipeDetailView(recipe: recipe, showSteps: true) }
         case .plain: NavigationStack { RecipeDetailView(recipe: recipes.first { $0.origin == "text" } ?? recipe) }
         case .cook: CookModeView(recipe: recipe, servings: 4, startStep: 2)
         case .finished: CookModeView(recipe: recipe, servings: 4, finished: true)
         case .timer:
             CookModeView(recipe: recipe, servings: 4, startStep: 2)
                 .onAppear {
-                    if CookTimers.shared.items.isEmpty, let time = StepTimes.find(in: recipe.steps.joined(separator: " ")).first {
-                        CookTimers.shared.start(time, recipe: recipe, servings: 4, notify: false)
+                    if CookTimers.shared.items.isEmpty, recipe.steps.count > 2, let time = StepTimes.find(in: recipe.steps[2]).first {
+                        CookTimers.shared.start(time, recipe: recipe, servings: 4, notify: false, elapsed: 5 * 60)
                     }
                 }
         case .review:
@@ -224,16 +228,34 @@ struct ShotView: View {
     }
 }
 
-/// Beispieldaten für Bildschirmfotos (fünf Rezepte mit echten Zutaten, Plan dieser Woche, Kochbücher, Vorrat).
-/// Alles hängt am heutigen Tag: heute Risotto, gestern gekocht das Ofengemüse, morgen Shakshuka, übermorgen „Reste“.
+/// Beispieldaten für Bildschirmfotos (fünf Rezepte mit echten Zutaten, Plan dieser Woche, Kochbücher, Vorrat, halb erledigter
+/// Einkauf). Alles hängt am heutigen Tag: gestern gekocht das Ofengemüse, heute Risotto, morgen Shakshuka, übermorgen „Reste“.
+/// Nur in Testbauten; ersetzt dort vorhandene Daten, damit jedes Bild gleich beginnt.
 enum DemoData {
     /// Platz in der Woche, `offset` Tage von heute; läuft am Rand der Woche um.
     static func slot(today: Int, offset: Int, count: Int = 7) -> Int { ((today + offset) % count + count) % count }
 
     @MainActor
+    static func wipe(_ context: ModelContext) {
+        func clear<Item: PersistentModel>(_ type: Item.Type) {
+            for item in (try? context.fetch(FetchDescriptor<Item>())) ?? [] { context.delete(item) }
+        }
+        clear(PlanEntry.self)
+        clear(ShoppingCheck.self)
+        clear(ShoppingExtra.self)
+        clear(ShoppingRecipe.self)
+        clear(PantryStaple.self)
+        clear(SavedRecipe.self)
+        clear(Cookbook.self)
+        CookTimers.shared.stopAll()
+        UserDefaults.standard.removeObject(forKey: CookProgress.key)
+        try? context.save()
+    }
+
+    @MainActor
     static func seed(into context: ModelContext) {
-        let existing = (try? context.fetch(FetchDescriptor<SavedRecipe>())) ?? []
-        guard existing.isEmpty else { return }
+        wipe(context)
+        UserDefaults.standard.set(4, forKey: Prefs.householdKey)
 
         let sunday = Cookbook(name: T("demo.book.sunday"), symbol: "sun.max", sortIndex: 0)
         let quick = Cookbook(name: T("demo.book.quick"), symbol: "flame", sortIndex: 1)
@@ -251,6 +273,7 @@ enum DemoData {
             d.minutes = minutes
             d.origin = origin
             d.sourceName = source
+            d.sourceURL = origin == "web" ? source.map { "https://" + $0 } : nil
             d.ingredients = lines("demo.\(key).ing")
             d.steps = lines("demo.\(key).steps")
             let created = Calendar.current.date(byAdding: .day, value: -daysAgo, to: CoreClock.now) ?? CoreClock.now
@@ -261,34 +284,40 @@ enum DemoData {
 
         let veg = recipe("veg", servings: 2, minutes: 35, origin: "manual", source: nil, books: [quick.id, sunday.id], daysAgo: 6)
         let apple = recipe("apple", servings: 12, minutes: 60, origin: "photo", source: nil, books: [sunday.id, baking.id], daysAgo: 3)
-        let risotto = recipe("risotto", servings: 4, minutes: 40, origin: "web", source: "kochtagebuch.de", books: [sunday.id, quick.id], daysAgo: 1)
-        let shakshuka = recipe("shakshuka", servings: 2, minutes: 25, origin: "social", source: "instagram.com", books: [quick.id], daysAgo: 0)
+        let shakshuka = recipe("shakshuka", servings: 2, minutes: 25, origin: "social", source: "instagram.com", books: [quick.id], daysAgo: 1)
+        let risotto = recipe("risotto", servings: 4, minutes: 40, origin: "web", source: "kochtagebuch.de", books: [sunday.id, quick.id], daysAgo: 0)
         veg.notes = T("demo.veg.note")
         apple.person = T("demo.apple.person")
-        // Eingefügter Text ohne Foto und ohne Quelle.
+        // Eingefügter Text ohne Foto, ohne Quelle, ohne Dauer und ohne Kochbuch.
         var pasted = RecipeReader.parseText(T("demo.review.text"))
         pasted.origin = "text"
+        pasted.minutes = nil
         let earlier = Calendar.current.date(byAdding: .day, value: -9, to: CoreClock.now) ?? CoreClock.now
-        context.insert(SavedRecipe(draft: pasted, cookbookIDs: [quick.id], now: earlier))
+        context.insert(SavedRecipe(draft: pasted, cookbookIDs: [], now: earlier))
 
-        let days = Week.days(from: Week.start(of: CoreClock.now))
+        let week = Week.start(of: CoreClock.now)
+        let days = Week.days(from: week)
         let today = days.firstIndex { Calendar.current.isDate($0, inSameDayAs: CoreClock.now) } ?? 0
-        let household = Prefs.household
-        let plan: [(Int, Meal, SavedRecipe)] = [(-1, .dinner, veg), (0, .dinner, risotto), (1, .dinner, shakshuka), (3, .lunch, apple)]
-        for (offset, meal, r) in plan {
+        var plan: [PlanEntry] = []
+        for (offset, meal, r) in [(-4, Meal.lunch, apple), (-1, Meal.dinner, veg), (0, Meal.dinner, risotto), (1, Meal.dinner, shakshuka)] {
             let index = slot(today: today, offset: offset)
             guard index < days.count else { continue }
-            context.insert(PlanEntry(day: days[index], meal: meal, recipeID: r.id, servings: meal == .lunch ? 12 : max(4, household)))
+            plan.append(PlanEntry(day: days[index], meal: meal, recipeID: r.id, servings: meal == .lunch ? 12 : 4))
             if offset < 0, index < today { r.lastCookedAt = days[index].addingTimeInterval(19 * 3600) }
         }
         let free = slot(today: today, offset: 2)
         if free < days.count {
-            context.insert(PlanEntry(day: days[free], meal: .dinner, recipeID: nil, servings: household, text: T("demo.plan.free")))
+            plan.append(PlanEntry(day: days[free], meal: .dinner, recipeID: nil, servings: 4, text: T("demo.plan.free")))
         }
+        plan.forEach { context.insert($0) }
 
-        for name in [T("demo.staple.salt"), T("demo.staple.pepper"), T("demo.staple.oil")] {
-            context.insert(PantryStaple(name: name))
-        }
+        let staples = [T("demo.staple.salt"), T("demo.staple.pepper"), T("demo.staple.oil")].map { PantryStaple(name: $0) }
+        staples.forEach { context.insert($0) }
+
+        // Eingekauft ist alles außer dem, was erst für die Shakshuka gebraucht wird.
+        let bought = ShoppingBuilder.lines(entries: plan.filter { $0.recipeID != shakshuka.id }, recipes: [veg, apple, risotto],
+                                           staples: Set(staples.map(\.key)))
+        for line in bought { context.insert(ShoppingCheck(line: line, weekStart: week)) }
         try? context.save()
     }
 }

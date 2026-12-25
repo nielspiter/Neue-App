@@ -34,6 +34,11 @@ final class CookTimers {
             return max(0, Int(end.timeIntervalSince(now).rounded(.up)))
         }
 
+        /// Anteil der Zeit, der noch bleibt (0…1, für den Ring).
+        func share(at now: Date) -> Double {
+            min(1, max(0, Double(remaining(at: now)) / Double(max(1, total))))
+        }
+
         func isFinished(at now: Date) -> Bool { end != nil && remaining(at: now) == 0 }
 
         var notificationID: String { "cook.timer." + id.uuidString }
@@ -84,10 +89,12 @@ final class CookTimers {
         return list.filter { item in item.end.map { now.timeIntervalSince($0) < 3600 } ?? true }
     }
 
-    func start(_ time: StepTime, recipe: SavedRecipe, servings: Int, notify: Bool = true) {
+    /// `elapsed`: schon vergangene Sekunden (nur Bildschirmfotos).
+    func start(_ time: StepTime, recipe: SavedRecipe, servings: Int, notify: Bool = true, elapsed: Int = 0) {
         now = Date()
+        let left = max(0, time.seconds - elapsed)
         let item = Item(label: time.text, recipeID: recipe.id, recipeTitle: recipe.title, servings: servings,
-                        end: now.addingTimeInterval(TimeInterval(time.seconds)), paused: time.seconds, total: max(1, time.seconds))
+                        end: now.addingTimeInterval(TimeInterval(left)), paused: left, total: max(1, time.seconds))
         items.append(item)
         save()
         startLoop()

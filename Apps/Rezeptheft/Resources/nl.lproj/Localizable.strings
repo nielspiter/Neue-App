@@ -72,8 +72,8 @@
 "paywall.free" = "Zonder abonnement blijven weekplanning, boodschappenlijst, kookmodus en zelf geschreven recepten onbeperkt.";
 
 /* Vragenlijst */
-"q.welcome.title" = "Je recepten, goed zichtbaar op de plank";
-"q.welcome.sub" = "Elke pot is een recept, elke laag een ingrediënt.";
+"q.welcome.title" = "Je recepten in één oogopslag";
+"q.welcome.sub" = "Elke vorm is een ingrediënt, elk aantal klopt.";
 "q.household.title" = "Voor hoeveel personen kook je meestal?";
 "q.household.1" = "Voor mezelf";
 "q.household.2" = "Met z’n tweeën";
@@ -105,10 +105,9 @@
 "common.done" = "Gereed";
 "common.edit" = "Wijzig";
 "common.minutes" = "%d min";
-"common.plus" = "Plus";
 "common.save" = "Bewaar";
 "common.servings" = "%d porties";
-"ready.title" = "Je plank staat klaar";
+"ready.title" = "Alles staat klaar";
 "ready.sub" = "Elk recept dat je plant, vult een dag. Je hebt geen account nodig.";
 "ready.fast.title" = "De snelste manier";
 "ready.fast.text" = "Tik in Safari op Deel → Kopieer. Tik dan hier op plus → Plak link.";
@@ -116,7 +115,7 @@
 "home.today.none" = "Vandaag plannen";
 "home.empty.title" = "Bewaar je eerste recept";
 "home.empty.text" = "Plak een link, plak tekst of schrijf het zelf. Plan daarna je week en krijg je boodschappenlijst.";
-"home.empty.button" = "Bewaar recept";
+"home.empty.button" = "Recept toevoegen";
 "add.title" = "Bewaar recept";
 "add.link" = "Plak link";
 "add.link.sub" = "Website. Instagram, TikTok en YouTube als het recept daar uitgeschreven staat.";
@@ -143,7 +142,6 @@
 "review.steps.add" = "Voer stappen in";
 "review.edit.ingredients.hint" = "Eén regel per ingrediënt, bijv. “200 g bloem”.";
 "review.edit.steps.hint" = "Eén regel per stap.";
-"review.minutes.none" = "– min";
 "review.minutes.less" = "5 minuten minder";
 "review.minutes.more" = "5 minuten meer";
 "review.book" = "Kookboek";
@@ -249,19 +247,18 @@
 "settings.language" = "Taal";
 "settings.language.system" = "Zoals de iPhone";
 "settings.units" = "Eenheden";
-"settings.household" = "Huishouden: %d personen";
 "settings.meals" = "Maaltijden in de planning";
 "settings.meals.value" = "%d per dag";
 "settings.meals.footer" = "Je kiest uit deze maaltijden als je plant. Er blijft er minstens één aan.";
 "settings.staples.value" = "%d ingrediënten";
-"settings.aisles" = "Volgorde van afdelingen";
+"settings.aisles" = "Eigen volgorde van afdelingen";
 "settings.aisles.standard" = "Standaard";
 "settings.aisles.own" = "Eigen";
 "settings.aisles.footer" = "Sleep de afdelingen in de volgorde van je supermarkt.";
 "settings.aisles.reset" = "Herstel standaard";
 "demo.book.quick" = "Snel & warm";
 "demo.book.baking" = "Bakken";
-"demo.book.sunday" = "Zondag";
+"demo.book.sunday" = "Zondagseten";
 "demo.staple.salt" = "Zout";
 "demo.staple.pepper" = "Peper";
 "demo.staple.oil" = "Olijfolie";
@@ -292,7 +289,6 @@
 "stamp.manual" = "Zelf";
 "detail.servings.label" = "Porties";
 "detail.ingredients.for" = "Ingrediënten · voor %d";
-"detail.steps.head" = "Bereiding · %d stappen";
 "cook.after" = "Daarna";
 "plan.week.title" = "Week %d";
 "shop.sort.a11y" = "Ordenen: %@";
@@ -369,11 +365,6 @@
 "add.group.words" = "In eigen woorden";
 "add.onlyPlus" = "alleen met Plus";
 "add.oneImport" = "1 import";
-"review.ask.one" = "1 vraag";
-"review.ask.many" = "%d vragen";
-"review.col.amount" = "Hoev.";
-"review.col.unit" = "Eenheid";
-"review.col.name" = "Ingrediënt";
 "review.noAmount" = "geen vaste hoeveelheid · wordt zo overgenomen";
 "detail.units" = "Eenheden";
 "cook.forStep" = "Voor deze stap";
@@ -383,7 +374,6 @@
 
 /* Runde 2: CookTab, Speise-Zeichnungen, Einkauf mit Verzweigung, Rückfragen mit Antwortknöpfen. */
 "home.today.latest" = "Laatst bewaard";
-"books.all.count" = "Alle recepten · %d";
 "books.count" = "%d recepten";
 "review.ask.size.can" = "Hoeveel zit er in het blik?";
 "review.ask.size.jar" = "Hoeveel zit er in de pot?";
@@ -415,8 +405,6 @@
 "cook.timer.silent" = "Meldingen staan uit. Je hoort het geluid alleen als CookTab open is.";
 "cook.textAmounts" = "Hoeveelheden in de tekst gelden voor %d porties.";
 "cook.textAmounts.one" = "Hoeveelheden in de tekst gelden voor %d portie.";
-"count.items" = "%d items";
-"count.items.one" = "%d item";
 "plan.entry.edit" = "%@ wijzigen";
 "profile.plus.noPrice" = "Bekijk prijs en looptijd";
 "profile.restore.ok" = "CookTab Plus is weer actief.";
@@ -426,7 +414,7 @@
 "review.line.delete" = "Wis regel";
 "review.servings.unknown" = "In het recept stond geen aantal porties. Controleer het, want CookTab rekent hiermee alle hoeveelheden om.";
 "shop.aisle.move" = "Naar ander schap";
-"shop.had" = "%@ al gehaald";
+"shop.had" = "%1$@ van %2$@ gehaald";
 "shop.hidden" = "%d afgevinkte items verborgen";
 "shop.hidden.one" = "%d afgevinkt item verborgen";
 "shop.hidden.show" = "Toon weer";
@@ -439,30 +427,28 @@
 "common.servings.one" = "%d portie";
 "detail.ingredients.for.one" = "Ingrediënten · voor %d";
 "detail.steps.count.one" = "%d stap";
-"detail.steps.head.one" = "Bereiding · %d stap";
 "plan.meals.count.one" = "%d maaltijd";
 "plan.meals.recipes.one" = "uit %d recept";
 "review.more.lines.one" = "+ %d ander ingrediënt";
-"settings.household.one" = "Huishouden: %d persoon";
 "settings.staples.value.one" = "%d ingrediënt";
 "share.servings.one" = "Voor %d portie";
 "shop.listed.skipped.one" = "%d weggelaten";
 "tolist.add.one" = "%d ingrediënt op de lijst";
 
-/* Bildwelt Schichtglas: Regal, Kochansicht, Bezahlseite, Familienrezepte */
+/* Kochansicht, Bezahlseite, Familienrezepte */
 "home.shop.nothing" = "niets nodig";
 "plan.entry.cooked" = "Gekookt";
 "cook.finished.title" = "Eet smakelijk!";
 "cook.finished.text" = "‘%@’ is gekookt.";
 "cook.finished.note" = "Notitie voor de volgende keer";
-"shop.progress" = "%1$d te kopen, %2$d in de kar";
+"shop.progress" = "%1$d te kopen, %2$d gehaald";
 "review.person" = "Van wie?";
 "review.person.placeholder" = "bijv. oma";
 "detail.from" = "van %@";
 "demo.apple.person" = "oma Leen";
 "demo.plan.free" = "Restjes";
 "books.loose" = "Zonder kookboek";
-"books.none.text" = "Bewaar een recept, dan staat hier de eerste pot.";
+"books.none.text" = "Bewaar een recept, dan staat het hier.";
 "books.empty.text" = "Open een recept en kies dit kookboek onder ‘…’.";
 "profile.kitchen" = "Keuken";
 "profile.count.books" = "%d kookboeken";
@@ -470,8 +456,38 @@
 "profile.count.weeks" = "%d weken gepland";
 "profile.count.weeks.one" = "%d week gepland";
 "plus.headline" = "Plaats voor al je recepten";
-"plus.b.imports" = "Zoveel recepten uit links en tekst als je wilt";
-"plus.b.photo" = "Kookboekpagina’s en screenshots inlezen";
-"plus.b.aisles" = "Boodschappen op volgorde van de paden in je supermarkt";
+"plus.b.imports" = "Zoveel recepten importeren als je wilt";
+"plus.b.photo" = "Kookboekpagina’s fotograferen en inlezen";
+"plus.b.aisles" = "Boodschappen in je eigen volgorde";
 "plus.perMonth" = "%@ per maand";
 "plus.example" = "Voorbeelden";
+
+/* Bildwelt Aufgeschnitten: fehlende Zutaten, Kochfortschritt, Timer, Fotos, Rückfragen */
+"home.example" = "Voorbeeld: %@";
+"home.missing" = "Er ontbreken nog %d ingrediënten";
+"home.missing.one" = "Er ontbreekt nog %d ingrediënt";
+"plan.day.none" = "Niets gepland";
+"plan.day.add" = "Gerecht plannen";
+"detail.amountFor" = "Hoeveelheid voor";
+"cook.included" = "%1$d van %2$d ingrediënten zitten erin";
+"cook.included.one" = "1 van %d ingrediënten zit erin";
+"cook.timer.of" = "van %@";
+"cook.timer.plusOne" = "+1 min";
+"unit.l.long" = "liter";
+"unit.l.long.pl" = "liter";
+"shop.still" = "Nog %@";
+"photo.add" = "Foto toevoegen";
+"photo.change" = "Foto wijzigen";
+"photo.remove" = "Foto verwijderen";
+"review.minutes.ask" = "Duur?";
+"review.ask.go" = "%d vragen beantwoorden";
+"review.ask.go.one" = "Vraag beantwoorden";
+"settings.household.title" = "Huishouden";
+"settings.people" = "%d personen";
+"settings.people.one" = "%d persoon";
+"settings.withPlus" = "Met Plus";
+"profile.plus.trial" = "%1$d dagen gratis, daarna %2$@ per jaar";
+"plus.trialDays" = "%d dagen gratis";
+"plus.trialDays.one" = "%d dag gratis";
+"plus.noTrial" = "zonder gratis dagen";
+"plus.free" = "Gratis: %d imports per week, plan en boodschappen onbeperkt";

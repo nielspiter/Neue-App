@@ -22,9 +22,9 @@ struct PlusPlan: Identifiable {
     }
 }
 
-/// Bezahlseite von CookTab: das eigene Regal mit einem freien Platz. Eigene Seite statt der des Kerns; Käufe laufen weiter
-/// über `core.purchases`. Groß steht nur der Betrag, den Apple abbucht. Gratis-Tage, erste Abbuchung und Kündigung stehen
-/// genau einmal, unter dem Knopf. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
+/// Bezahlseite von CookTab: die eigenen Rezepte als Zeichen, dahinter freie Plätze. Eigene Seite statt der des Kerns; Käufe laufen weiter
+/// über `core.purchases`. Groß steht nur der Betrag, den Apple abbucht. Erste Abbuchung, Verlängerung und Kündigung stehen
+/// unter dem Knopf, bei sehr großer Schrift direkt unter den Preisen. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
 struct PlusView: View {
     let onClose: () -> Void
     @Environment(CoreServices.self) private var core
@@ -56,15 +56,17 @@ struct PlusView: View {
         let selected = plans.first { $0.id == selectedID } ?? plans.first
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                shelf
-                Text(T("plus.headline"))
-                    .titleStyle()
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 20)
-                benefits
-                    .padding(.top, 14)
-                offers(plans, selected: selected)
-                    .padding(.top, 22)
+                if typeSize.isAccessibilitySize {
+                    headline
+                    offers(plans, selected: selected).padding(.top, 18)
+                    fine(selected).padding(.top, 14)
+                    benefits.padding(.top, 24)
+                } else {
+                    signs
+                    headline.padding(.top, 24)
+                    benefits.padding(.top, 12)
+                    offers(plans, selected: selected).padding(.top, 20)
+                }
                 if let reminder = reminderLine(selected) {
                     Text(reminder)
                         .font(Typo.small())
@@ -73,7 +75,7 @@ struct PlusView: View {
                         .padding(.top, 10)
                 }
                 if scrollsAll {
-                    fine(selected).padding(.top, 18)
+                    if !typeSize.isAccessibilitySize { fine(selected).padding(.top, 18) }
                     links.padding(.top, 4)
                 }
             }
@@ -104,29 +106,37 @@ struct PlusView: View {
         }
     }
 
-    // MARK: Regal
+    private var headline: some View {
+        FittedTitle(T("plus.headline"))
+            .accessibilityAddTraits(.isHeader)
+    }
 
-    /// Die drei neuesten eigenen Rezepte und ein freier Platz. Wer noch keine drei hat, sieht beschriftete Beispiele.
-    private var shelf: some View {
-        let own = Array(recipes.prefix(3))
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .bottom, spacing: 12) {
-                if own.count == 3 {
-                    ForEach(own) { RecipeJar(recipe: $0, width: 82) }
-                } else {
-                    ForEach(["risotto", "shakshuka", "apple"], id: \.self) { key in
-                        JarView(layers: SampleJars.layers(key), seed: DishArt.stableHash(key), width: 82)
+    // MARK: Plätze
+
+    /// Acht Plätze: höchstens fünf eigene Rezepte, der Rest Punkte. Ohne eigene Rezepte drei beschriftete Beispiele.
+    private var signs: some View {
+        let own = Array(recipes.prefix(5))
+        let examples = own.isEmpty ? ["risotto", "shakshuka", "apple"] : []
+        return VStack(alignment: .leading, spacing: 10) {
+            ForEach(0..<2, id: \.self) { row in
+                HStack(spacing: 0) {
+                    ForEach(0..<4, id: \.self) { column in
+                        let index = row * 4 + column
+                        if column > 0 { Spacer(minLength: 6) }
+                        if index < own.count {
+                            RezeptBild(recipe: own[index], width: 72)
+                        } else if index < examples.count {
+                            Zeichen(Beispiele.zutaten(examples[index]), width: 72)
+                        } else {
+                            Zeichen(width: 72)
+                        }
                     }
                 }
-                JarView.empty(width: 62)
             }
-            .frame(maxWidth: .infinity)
-            ShelfBoard(bleed: 20)
-            if own.count < 3 {
+            if own.isEmpty {
                 Text(T("plus.example"))
                     .font(Typo.small())
                     .foregroundStyle(Palette.sub)
-                    .padding(.top, 8)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -141,6 +151,10 @@ struct PlusView: View {
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            Text(T("plus.free", ImportAllowance.freePerWeek))
+                .font(Typo.note())
+                .foregroundStyle(Palette.sub)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -171,21 +185,28 @@ struct PlusView: View {
             VStack(spacing: 0) {
                 ForEach(plans) { plan in
                     if plan.id != plans.first?.id { Hairline(color: Palette.line2) }
-                    offerRow(plan, on: plan.id == selected?.id)
+                    offerRow(plan, on: plan.id == selected?.id, detail: detail(plan, among: plans))
                 }
             }
             .overlay(RoundedRectangle(cornerRadius: Look.radius, style: .continuous).strokeBorder(Palette.line2, lineWidth: Look.line))
         }
     }
 
-    private func offerRow(_ plan: PlusPlan, on: Bool) -> some View {
+    /// „7 Tage gratis“, „ohne Gratis-Tage“ oder der Jahrespreis auf den Monat gerechnet.
+    private func detail(_ plan: PlusPlan, among plans: [PlusPlan]) -> String? {
+        if plan.trialDays > 0 { return TN("plus.trialDays", plan.trialDays) }
+        if plans.contains(where: { $0.trialDays > 0 }) { return T("plus.noTrial") }
+        return plan.perMonth.map { T("plus.perMonth", $0) }
+    }
+
+    private func offerRow(_ plan: PlusPlan, on: Bool, detail: String?) -> some View {
         Button {
             Haptics.tick()
             selectedID = plan.id
         } label: {
             HStack(alignment: .center, spacing: 14) {
                 ZStack {
-                    Circle().strokeBorder(on ? Palette.ink : Palette.checkLine, lineWidth: on ? 7 : Look.checkBorder)
+                    Circle().strokeBorder(on ? Palette.ink : Palette.checkLine, lineWidth: on ? 7 : Look.border)
                 }
                 .frame(width: 24, height: 24)
                 .accessibilityHidden(true)
@@ -193,15 +214,15 @@ struct PlusView: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(kern(plan.isYearly ? "plan.yearly" : "plan.monthly"))
                             .font(Typo.rowTitle())
-                        if let perMonth = plan.perMonth {
-                            Text(T("plus.perMonth", perMonth))
+                        if let detail {
+                            Text(detail)
                                 .font(Typo.note().monospacedDigit())
                                 .foregroundStyle(Palette.sub)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     Text(plan.price)
-                        .font(Typo.quantity())
+                        .font(.system(.title2, design: .default, weight: .regular).monospacedDigit())
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
@@ -252,15 +273,15 @@ struct PlusView: View {
     @ViewBuilder
     private func fine(_ plan: PlusPlan?) -> some View {
         if let plan {
-            VStack(spacing: 2) {
+            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .center, spacing: 2) {
                 if showsSamples { Text(kern("paywall.fine.sample")) }
                 Text(fineText(plan))
             }
             .font(Typo.small())
             .foregroundStyle(Palette.sub)
-            .multilineTextAlignment(.center)
+            .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .center)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: typeSize.isAccessibilitySize ? .leading : .center)
         }
     }
 
@@ -283,12 +304,17 @@ struct PlusView: View {
         }
     }
 
+    @ViewBuilder
     private var links: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 14) { linkButtons }
-            VStack(spacing: 0) { linkButtons }
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 0) { linkButtons }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 14) { linkButtons }
+                VStack(spacing: 0) { linkButtons }
+            }
+            .frame(maxWidth: .infinity)
         }
-        .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder
@@ -297,19 +323,40 @@ struct PlusView: View {
             guard !restoring else { return }
             Task { await restore() }
         }
-        link(kern("paywall.terms")) { openURL(core.config.legal.terms) }
-        link(kern("paywall.privacy")) { openURL(core.config.legal.privacy) }
+        link(kern("paywall.terms"), leaves: true) { openURL(core.config.legal.terms) }
+        link(kern("paywall.privacy"), leaves: true) { openURL(core.config.legal.privacy) }
     }
 
-    private func link(_ title: String, action: @escaping () -> Void) -> some View {
+    /// Klein nebeneinander; bei sehr großer Schrift eine volle Zeile, ↗ führt aus der App.
+    @ViewBuilder
+    private func link(_ title: String, leaves: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
-                .font(.system(.caption, design: .default, weight: .medium))
-                .foregroundStyle(Palette.sub)
-                .lineLimit(1)
-                .fixedSize()
-                .frame(minWidth: 44, minHeight: 40)
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 0) {
+                    Hairline()
+                    HStack(spacing: 8) {
+                        Text(title)
+                            .font(Typo.body())
+                            .multilineTextAlignment(.leading)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        if leaves { Image(systemName: "arrow.up.right").font(.system(size: 18, weight: .semibold)) }
+                    }
+                    .foregroundStyle(Palette.ink)
+                    .padding(.vertical, 8)
+                    .frame(minHeight: 58)
+                }
                 .contentShape(Rectangle())
+            } else {
+                Text(title)
+                    .font(.system(.caption, design: .default, weight: .medium))
+                    .foregroundStyle(Palette.sub)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
         }
         .buttonStyle(.plain)
     }

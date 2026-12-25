@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Kurze Seite nach dem Fragebogen: das leere Wochenregal und der schnellste Weg, das erste Glas zu füllen.
+/// Kurze Seite nach dem Fragebogen: die noch freie Woche und der schnellste Weg zum ersten Rezept.
 struct ReadyView: View {
     let onContinue: () -> Void
     @State private var tapped = false
@@ -17,19 +17,18 @@ struct ReadyView: View {
         }
     }
 
-    private var week: [WeekShelf.Day] {
+    private var week: [WochenZeile.Day] {
         Week.days(from: Week.start(of: CoreClock.now)).map { day in
-            WeekShelf.Day(id: day, isToday: Calendar.current.isDate(day, inSameDayAs: CoreClock.now))
+            WochenZeile.Day(id: day, isToday: Calendar.current.isDate(day, inSameDayAs: CoreClock.now))
         }
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                WeekShelf(days: week)
+                WochenZeile(days: week)
                     .accessibilityHidden(true)
-                Text(T("ready.title"))
-                    .titleStyle()
+                FittedTitle(T("ready.title"))
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 44)
                 Text(T("ready.sub"))

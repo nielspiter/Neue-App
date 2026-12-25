@@ -13,10 +13,10 @@ planen und daraus eine Einkaufsliste bekommen, die gleiche Zutaten zusammenzähl
 | Proxy-ID | keine (keine KI-Auswertung, nichts verlässt das Gerät) |
 | Abos | `rezeptheft.premium.yearly` 35,99 € (7 Tage Test), `rezeptheft.premium.monthly` 5,49 € (kein Wochenabo) |
 | Gratis | 5 Importe pro Woche (nur gelungene zählen); von Hand schreiben, Kochbücher, Plan, Einkaufsliste, Kochmodus unbegrenzt |
-| Plus | unbegrenzte Importe, Foto/Kochbuch-Seite und Bildschirmfoto lesen, Widget (später), eigene Gänge-Reihenfolge |
-| Aufbau | Bildwelt „Schichtglas“ (`Sources/Logic/JarLayers.swift`, `Sources/Views/JarView.swift`): Jedes Rezept ist ein Glas, dessen Schichten seine echten Zutaten sind. Die Woche ist ein Regal mit sieben Plätzen, jedes Kochbuch ein Brett, beim Kochen füllt sich das Glas. Eigene Fotos stehen als Bild auf dem Brett. Schmale Systemschrift für Titel, Mengen und Kochschritte. |
-| Farben | Ruhiger Grund `#F6F7F9`, Schrift fast schwarz; bunt sind nur die Zutaten. Safran `#F59614` nur für heute, Timer und Rückfragen (nie als Schriftfarbe); dunkel eigene Werte |
-| Schrift | iOS-Systemschrift, Mengen mit gleich breiten Ziffern |
+| Plus | unbegrenzte Importe, Foto/Kochbuch-Seite und Bildschirmfoto lesen, Widget (später), eigene Gang-Reihenfolge (nach Gang ordnen ist gratis) |
+| Aufbau | Bildwelt „Aufgeschnitten“ (`Sources/Logic/Auslage.swift`, `Sources/Views/ZutatView.swift`, Zeichnungen aus `tools/formen.py`): Jede Zutat ist eine flache, aufgeschnittene Form in echter Stückzahl; groß ist, was dem Gericht den Namen gibt. Eine Regel überall: Punkt = noch frei oder noch nicht dabei, Form = da (Woche, Kochfortschritt, Einkauf, freie Plätze). In Listen steht je Rezept eine große Hauptzutat mit zwei kleinen. Ein eigenes Foto (Mediathek, nur auf dem iPhone) ersetzt die Zeichnung. |
+| Farben | Weißer Grund, Schrift fast schwarz; bunt sind nur die Zutaten. Safran `#F59614` nur für den Strich unter dem heutigen Tag und den Timer-Ring; dunkel eigene Werte |
+| Schrift | iOS-Systemschrift in normaler Breite, Titel halbfett, große Mengen leicht mit gleich breiten Ziffern |
 | Bereiche | Start · Kochbücher · Plan · Einkauf · „+ Rezept“; Profil oben rechts |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Auswahl im Profil („Wie das iPhone“ + 8) |
 
@@ -39,7 +39,7 @@ planen und daraus eine Einkaufsliste bekommen, die gleiche Zutaten zusammenzähl
 
 ## Datenblatt
 Gespeichert nur auf dem iPhone. An uns oder eine KI geht **nichts**. Beim Import eines Links lädt das iPhone nur diese eine
-Webseite und ihr Rezeptbild (wie ein Browser). Texterkennung mit Apple Vision auf dem Gerät. Timer-Mitteilungen plant das iPhone selbst (kein Server). Käufe über Apple.
+Webseite und ihr Rezeptbild (wie ein Browser). Texterkennung mit Apple Vision auf dem Gerät. Eigene Rezeptfotos wählt der Nutzer aus der Mediathek (ohne Freigabe der ganzen Mediathek); sie werden verkleinert im Rezept gespeichert. Timer-Mitteilungen plant das iPhone selbst (kein Server). Käufe über Apple.
 Datenschutz-Angabe im App Store: „Keine Daten erfasst“.
 
 ## Offene Punkte (Niels)

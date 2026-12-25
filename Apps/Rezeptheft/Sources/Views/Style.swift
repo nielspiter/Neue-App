@@ -2,61 +2,56 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Schriften, Formen und wiederkehrende Bausteine. Überschriften, Mengen und Kochschritte in der schmalen Systemschrift:
-// So passen lange Rezeptnamen, und in der Küche ist die Schrift größer. Bildwelt „Schichtglas“: Views/JarView.swift.
-// Farben: `Palette` in Recipe.swift. Werte: entwuerfe/v3/theme-werte.md. Nur iOS-Systemschrift (SF Pro), SF Symbols.
+// Schriften, Formen und wiederkehrende Bausteine. Alles in SF Pro (normale Breite), Mengen groß und leicht.
+// Bildwelt „Aufgeschnitten“: Views/ZutatView.swift. Farben: `Palette` in Recipe.swift.
 
 /// Schrift-Rangordnung über die Text-Stile von iOS: alles wächst mit der eingestellten Schriftgröße (Dynamic Type).
 enum Typo {
-    /// Seitentitel („Diese Woche“, „Kochbücher“).
-    static func screenTitle() -> Font { .system(.largeTitle, design: .default, weight: .bold).width(.condensed) }
-    /// Rezeptname groß („Zitronenrisotto“).
-    static func dishTitle() -> Font { .system(.title, design: .default, weight: .bold).width(.condensed) }
-    /// Abschnitt („Zutaten“, „Montag, 14. Dezember“).
-    static func section() -> Font { .system(.title2, design: .default, weight: .bold).width(.condensed) }
+    /// Abschnitt („Zutaten“, „Obst & Gemüse“).
+    static func section() -> Font { .system(.title2, design: .default, weight: .semibold) }
     /// Zeilentitel („Einkauf“, Rezeptname in Listen).
     static func rowTitle() -> Font { .system(.headline, design: .default, weight: .semibold) }
     /// Lesetext.
     static func body() -> Font { .system(.body, design: .default, weight: .regular) }
     /// Lesetext hervorgehoben.
     static func bodyBold() -> Font { .system(.body, design: .default, weight: .semibold) }
-    /// Mengen in Listen: gleich breite Ziffern, fett.
-    static func amount() -> Font { .system(.title3, design: .default, weight: .semibold).width(.condensed).monospacedDigit() }
-    /// Mengen groß und leicht (Einkauf, „Für diesen Schritt“).
-    static func quantity() -> Font { .system(.title2, design: .default, weight: .semibold).width(.condensed).monospacedDigit() }
+    /// Mengen in Listen: gleich breite Ziffern, halbfett.
+    static func amount() -> Font { .system(.body, design: .default, weight: .semibold).monospacedDigit() }
     /// Nebentext (Farbe `Palette.sub`).
-    static func note() -> Font { .system(.subheadline, design: .default, weight: .regular) }
-    /// Kleintext („Instagram · 25 Min“).
-    static func small() -> Font { .system(.footnote, design: .default, weight: .regular) }
-    /// Kleine Hervorhebung (Pillen, Spaltenköpfe).
-    static func label() -> Font { .system(.footnote, design: .default, weight: .medium) }
+    static func note() -> Font { .system(.callout, design: .default, weight: .regular) }
+    /// Kleintext („2 von 4 besorgt“).
+    static func small() -> Font { .system(.subheadline, design: .default, weight: .regular) }
+    /// Kleine Hervorhebung (Spaltenköpfe).
+    static func label() -> Font { .system(.subheadline, design: .default, weight: .medium) }
     /// Knopf.
     static func button() -> Font { .system(.headline, design: .default, weight: .semibold) }
     /// Beschriftung der Menüleiste (aktiver Reiter halbfett).
     static func tab(active: Bool) -> Font { .system(.caption2, design: .default, weight: active ? .semibold : .medium) }
 
-    /// Laufweite der schmalen Titel.
-    static let titleTracking: CGFloat = -0.2
+    /// Laufweite der großen Titel (Anteil der Schriftgröße, bei 34 pt −0,7).
+    static let titleTracking: CGFloat = -0.02
 }
 
 /// Formwerte: weiche Rundungen, feine Linien, Kapseln.
 enum Look {
-    /// Karten.
+    /// Karten, Kacheln, Fotos.
     static let radius: CGFloat = 20
-    /// Kleine Flächen (Aufklapp-Flächen, Felder, Bilder).
+    /// Rückfrage.
+    static let askRadius: CGFloat = 18
+    /// Kleine Flächen (Felder).
     static let smallRadius: CGFloat = 14
     /// Feine Linie.
     static let line: CGFloat = 1
-    /// Rand von Abhakfeldern, Zweitknöpfen, Tageringen.
+    /// Rand von Abhakfeldern und Timer-Knopf.
     static let border: CGFloat = 1.6
     /// Runder Symbol-Knopf.
     static let icon: CGFloat = 44
-    /// Abhakfeld (34 × 34, Radius 11, Rand 1,8 pt).
-    static let check: CGFloat = 34
-    static let checkBorder: CGFloat = 1.8
-    /// Hauptknopf und kleiner Knopf.
+    /// Abhakfeld (32 × 32, Radius 10).
+    static let check: CGFloat = 32
+    static let checkRadius: CGFloat = 10
+    /// Hauptknopf, großer Knopf für die Küche und den Laden.
     static let buttonHeight: CGFloat = 56
-    static let smallButton: CGFloat = 44
+    static let bigButton: CGFloat = 72
 }
 
 /// Feine Trennlinie (1 pt, `Palette.line`).
@@ -87,7 +82,7 @@ extension View {
                 .strokeBorder(Palette.line2, lineWidth: Look.line))
     }
 
-    /// Bildschirmgrund (kühles Hellgrau / echtes Dunkel).
+    /// Bildschirmgrund (Weiß / echtes Dunkel).
     func screenBg() -> some View {
         background(Palette.bg.ignoresSafeArea())
     }
@@ -96,8 +91,8 @@ extension View {
     func softFooter(_ color: Color = Palette.bg) -> some View {
         background(alignment: .top) {
             LinearGradient(colors: [color.opacity(0), color], startPoint: .top, endPoint: .bottom)
-                .frame(height: 24)
-                .offset(y: -24)
+                .frame(height: 10)
+                .offset(y: -10)
                 .allowsHitTesting(false)
         }
         .background(color.ignoresSafeArea(edges: .bottom))
@@ -113,17 +108,16 @@ extension View {
         }
     }
 
-    /// Seiten- und Rezepttitel mit leicht enger Laufweite.
-    func titleStyle(_ font: Font = Typo.screenTitle()) -> some View {
+    /// Überschrift eines Abschnitts oder einer leeren Seite.
+    func titleStyle(_ font: Font = Typo.section()) -> some View {
         self
             .font(font)
-            .tracking(Typo.titleTracking)
             .foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
 
-/// Mengen-Spalte (78 pt) mit Text daneben. Bei sehr großer Schrift steht die Menge darüber, damit nichts gequetscht wird.
+/// Mengen-Spalte (76 pt) mit Text daneben. Bei sehr großer Schrift steht die Menge darüber, damit nichts gequetscht wird.
 struct AmountColumn<Content: View>: View {
     let amount: String
     var font: Font = Typo.amount()
@@ -145,11 +139,35 @@ struct AmountColumn<Content: View>: View {
                     .font(font)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .frame(width: 78, alignment: .leading)
+                    .frame(width: 76, alignment: .leading)
                 content()
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+    }
+}
+
+/// Zutat in einer Liste: Form, Menge, Name (Rezeptseite, Prüfen, Zutatenliste beim Kochen).
+struct ZutatZeile: View {
+    let line: IngredientLine
+    /// Zeile, aus der die Form bestimmt wird (vor dem Umrechnen der Maße).
+    var source: IngredientLine?
+    var faded = false
+    var iconSize: CGFloat = 32
+
+    var body: some View {
+        let origin = source ?? line
+        HStack(alignment: .center, spacing: 12) {
+            ZutatIcon(origin.name.isEmpty ? origin.raw : origin.name, unit: origin.unit, size: iconSize, faded: faded)
+            AmountColumn(amount: IngredientFormat.amount(line)) {
+                Text(IngredientFormat.name(line))
+                    .font(Typo.body())
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .foregroundStyle(faded ? Palette.sub : Palette.ink)
+        .strikethrough(faded, color: Palette.sub)
     }
 }
 
@@ -187,39 +205,50 @@ struct Kicker: View {
     }
 }
 
-/// Große Zahl („35“, „14“, „42“), wächst mit der Schriftgröße (an `.largeTitle` gemessen).
+/// Große Zahl („35“, „14“, „42“), leicht gezeichnet; wächst mit der Schriftgröße (an `.largeTitle` gemessen).
 struct BigNumber: View {
     let text: String
-    var color: Color = Palette.ink
-    @ScaledMetric private var size: CGFloat
+    var limit: CGFloat
+    var weight: Font.Weight
+    @ScaledMetric private var scaled: CGFloat
 
-    init(_ text: String, size: CGFloat = 52, color: Color = Palette.ink) {
+    init(_ text: String, size: CGFloat = 52, limit: CGFloat = .infinity, weight: Font.Weight = .light) {
         self.text = text
-        self.color = color
-        _size = ScaledMetric(wrappedValue: size, relativeTo: .largeTitle)
+        self.limit = limit
+        self.weight = weight
+        _scaled = ScaledMetric(wrappedValue: size, relativeTo: .largeTitle)
     }
 
     var body: some View {
+        let size = min(scaled, limit)
         Text(text)
-            .font(.system(size: size, weight: .bold).width(.condensed).monospacedDigit())
-            .foregroundStyle(color)
+            .font(.system(size: size, weight: weight).monospacedDigit())
+            .tracking(-size * 0.03)
+            .foregroundStyle(Palette.ink)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
     }
 }
 
-/// Großer Rezeptname neben einer angeschnittenen Zeichnung (Start, Rezeptkopf): höchstens drei Zeilen. Ist ein einzelnes
+/// Großer Titel (Seiten, Rezeptnamen): höchstens drei Zeilen. Ist ein einzelnes
 /// Wort zu breit für die Spalte (lange Wörter wie „Zitronenrisotto“), wird die Schrift stufenweise kleiner, statt das Wort
 /// mitten zu brechen; zuletzt verkleinert `minimumScaleFactor` noch etwas. Wächst mit der Schriftgröße (`.largeTitle`).
 struct FittedTitle: View {
     let text: String
     var lines: Int = 3
-    @ScaledMetric private var size: CGFloat
+    var weight: Font.Weight = .semibold
+    /// Obergrenze, über die auch die größte Systemschrift nicht hinausgeht.
+    var limit: CGFloat = .infinity
+    @ScaledMetric private var scaled: CGFloat
 
-    init(_ text: String, size: CGFloat = 34, lines: Int = 3) {
+    private var size: CGFloat { min(scaled, limit) }
+
+    init(_ text: String, size: CGFloat = 34, lines: Int = 3, weight: Font.Weight = .semibold, limit: CGFloat = .infinity) {
+        self.limit = limit
         self.text = text
         self.lines = lines
-        _size = ScaledMetric(wrappedValue: size, relativeTo: .largeTitle)
+        self.weight = weight
+        _scaled = ScaledMetric(wrappedValue: size, relativeTo: .largeTitle)
     }
 
     var body: some View {
@@ -229,19 +258,20 @@ struct FittedTitle: View {
             step(1.0, word: word)
             step(0.88, word: word)
             step(0.76, word: word)
-            title(0.66)
+            step(0.66, word: word)
+            title(0.56)
         }
     }
 
     private func font(_ scale: CGFloat) -> Font {
-        .system(size: size * scale, weight: .bold).width(.condensed)
+        .system(size: size * scale, weight: weight)
     }
 
     /// Der Titel selbst; meldet als Wunschbreite 0, damit nur das längste Wort über die Stufe entscheidet.
     private func title(_ scale: CGFloat) -> some View {
         Text(text)
             .font(font(scale))
-            .tracking(Typo.titleTracking)
+            .tracking(size * scale * Typo.titleTracking)
             .foregroundStyle(Palette.ink)
             .lineLimit(lines)
             .minimumScaleFactor(0.8)
@@ -254,7 +284,7 @@ struct FittedTitle: View {
         ZStack(alignment: .topLeading) {
             Text(word)
                 .font(font(scale))
-                .tracking(Typo.titleTracking)
+                .tracking(size * scale * Typo.titleTracking)
                 .lineLimit(1)
                 .fixedSize()
                 .hidden()
@@ -270,26 +300,14 @@ struct FittedTitle: View {
     }
 }
 
-/// Wortmarke „CookTab“ mit dem kleinen Glas.
+/// Wortmarke „CookTab“.
 struct Wordmark: View {
-    /// Drei Schichten wie im App-Zeichen: Tomate, Zitrone, Kräuter.
-    private static let mark: [JarLayer] = [
-        JarLayer(id: 0, name: "", tone: LayerTone(hex: 0xDB4B34, texture: .smooth), share: 0.36, firstStep: 0),
-        JarLayer(id: 1, name: "", tone: LayerTone(hex: 0xF4CB37, texture: .smooth), share: 0.34, firstStep: 0),
-        JarLayer(id: 2, name: "", tone: LayerTone(hex: 0x3F8A4A, texture: .smooth), share: 0.3, firstStep: 0)
-    ]
-
     var body: some View {
-        HStack(spacing: 7) {
-            JarView(layers: Self.mark, width: 20)
-            Text(verbatim: "CookTab")
-                .font(.system(.title3, design: .default, weight: .bold))
-                .tracking(-0.6)
-                .foregroundStyle(Palette.ink)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "CookTab"))
-        .accessibilityAddTraits(.isHeader)
+        Text(verbatim: "CookTab")
+            .font(.system(.title3, design: .default, weight: .semibold))
+            .tracking(-0.4)
+            .foregroundStyle(Palette.ink)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -376,14 +394,13 @@ struct RoundIcon: View {
     }
 }
 
-/// Zeile einer Rezeptliste: Glas (oder Foto), Titel, Herkunft, Minuten.
+/// Zeile einer Rezeptliste: Zeichen (oder Foto), Titel, Herkunft, Minuten.
 struct RecipeRow: View {
     let recipe: SavedRecipe
 
     var body: some View {
         HStack(spacing: 12) {
-            RecipeJar(recipe: recipe, width: 40)
-                .frame(width: 44)
+            RezeptBild(recipe: recipe, width: 56)
             VStack(alignment: .leading, spacing: 2) {
                 Text(recipe.title)
                     .font(Typo.rowTitle())

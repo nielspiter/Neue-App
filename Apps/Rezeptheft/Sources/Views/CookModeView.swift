@@ -4,7 +4,7 @@ import UIKit
 import PhotoCore
 
 /// Kochansicht, aus zwei Metern lesbar: Der Schritt so groß, wie sein Text es zulässt, große Mengen, große Uhr und ein
-/// Knopf für den Ellbogen. Oben füllt sich das Glas mit jeder Zutat, die schon im Topf ist; am Ende steht es voll da.
+/// Knopf für den Ellbogen. Oben hat jede Zutat einen Platz: Punkt, bis sie an der Reihe war, dann ihre Form; am Ende liegt alles da.
 /// Mehrere Timer zugleich, siehe `CookTimers`. Wischen geht weiterhin.
 struct CookModeView: View {
     let recipe: SavedRecipe
@@ -20,8 +20,7 @@ struct CookModeView: View {
     @State private var timers = CookTimers.shared
     /// Fertig gekocht: die Abschluss-Seite.
     @State private var finished: Bool
-    /// Vergrößerung durch die eingestellte Schriftgröße (100 = normal).
-    @ScaledMetric(relativeTo: .title) private var unit: CGFloat = 100
+    @State private var pickPhoto = false
 
     /// `startStep`: gleich bei diesem Schritt öffnen (ab 0), sonst beim gemerkten.
     init(recipe: SavedRecipe, servings: Int, units: UnitSystem = Prefs.units, startStep: Int? = nil, finished: Bool = false) {
@@ -71,7 +70,7 @@ struct CookModeView: View {
     private var cookPage: some View {
         VStack(spacing: 0) {
             topBar
-            if !timers.items.isEmpty { timerList }
+            slots
             if showIngredients { ingredientPanel }
             if let resumedAt, resumedAt == step { resumeNote(resumedAt) }
             TabView(selection: $step) {
@@ -87,41 +86,87 @@ struct CookModeView: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .animation(.easeInOut(duration: 0.25), value: step)
+            if !timers.items.isEmpty { timerList }
             bottomBar
         }
     }
 
     // MARK: Kopf
 
-    /// Schließen, „3 / 5“, das Glas mit allem, was bis hierher im Topf ist, und die Zutatenliste.
+    /// Schließen, „Schritt 3 von 5“ und die Zutatenliste.
     private var topBar: some View {
-        let layers = recipe.jarLayers
-        return HStack(alignment: .center, spacing: 8) {
+        HStack(alignment: .center, spacing: 8) {
             RoundIconButton(symbol: "xmark", label: T("cook.exit")) {
                 dismiss()
             }
             .accessibilityValue(recipe.title)
-            Spacer(minLength: 0)
-            Text(verbatim: "\(step + 1) / \(steps.count)")
-                .font(.system(.title, design: .default, weight: .bold).width(.condensed).monospacedDigit())
+            Text(T("cook.step", step + 1, steps.count))
+                .font(.system(.title3, design: .default, weight: .semibold).monospacedDigit())
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .accessibilityLabel(T("cook.step", step + 1, steps.count))
+                .frame(maxWidth: .infinity)
                 .accessibilityAddTraits(.isHeader)
-            JarView(layers: layers, seed: recipe.jarSeed, width: 46, look: .open, level: JarLayers.filled(layers, through: step))
-                .animation(.easeInOut(duration: 0.7), value: step)
-            Spacer(minLength: 0)
             RoundIconButton(symbol: showIngredients ? "chevron.up" : "list.bullet", label: T("detail.ingredients")) {
                 Haptics.tick()
                 withAnimation(.easeInOut(duration: 0.2)) { showIngredients.toggle() }
             }
             .accessibilityAddTraits(showIngredients ? .isSelected : [])
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 10)
         .padding(.top, 4)
-        .padding(.bottom, 8)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    /// Je Zutat ein Platz: Punkt, solange sie noch nicht vorkam, sonst ihre Form. Ab neun Zutaten zwei Reihen.
+    @ViewBuilder
+    private var slots: some View {
+        let list = recipe.zutaten
+        if !list.isEmpty {
+            let perRow = list.count <= 8 ? list.count : (list.count + 1) / 2
+            let size: CGFloat = list.count <= 8 ? 34 : 26
+            VStack(alignment: .leading, spacing: 6) {
+                VStack(spacing: 4) {
+                    slotRow(Array(list.prefix(perRow)), perRow: perRow, size: size)
+                    if list.count > perRow { slotRow(Array(list.dropFirst(perRow)), perRow: perRow, size: size) }
+                }
+                .animation(.spring(duration: 0.35), value: step)
+                .accessibilityHidden(true)
+                Text(includedText(Zutaten.included(list, through: step), of: list.count))
+                    .font(Typo.small())
+                    .foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 4)
+        }
+    }
+
+    private func slotRow(_ list: [RezeptZutat], perRow: Int, size: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            ForEach(0..<perRow, id: \.self) { index in
+                if index > 0 { Spacer(minLength: 2) }
+                Group {
+                    if index < list.count {
+                        if list[index].firstStep <= step {
+                            ZutatBild(form: list[index].form).transition(.opacity)
+                        } else {
+                            FreiPunkt(size: 7)
+                        }
+                    } else {
+                        Color.clear
+                    }
+                }
+                .frame(maxWidth: size)
+                .frame(height: size)
+            }
+        }
+    }
+
+    private func includedText(_ count: Int, of total: Int) -> String {
+        count == 1 ? T("cook.included.one", total) : T("cook.included", count, total)
     }
 
     /// „Bei Schritt 3 weitergemacht · Von vorn“ (nur direkt nach dem Öffnen).
@@ -159,49 +204,50 @@ struct CookModeView: View {
         }
     }
 
-    /// Alle laufenden Timer in einer Karte. Sind es mehr als zwei, rollt die Liste, damit der Schritt sichtbar bleibt.
+    /// Alle laufenden Timer, fest über „Weiter“. Ab drei Timern rollt die Liste, damit der Schritt sichtbar bleibt.
     private var timerList: some View {
         let rows = VStack(spacing: 0) {
-            ForEach(timers.items) { item in
-                if item.id != timers.items.first?.id { Hairline().padding(.vertical, 8) }
-                timerRow(item)
-            }
+            ForEach(timers.items) { item in timerRow(item) }
         }
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: 4) {
+            Hairline().padding(.trailing, 20)
             if timers.items.count > 2 {
                 ScrollView { rows }
-                    .frame(height: 176)
+                    .frame(height: 150)
             } else {
                 rows
             }
             if timers.silent {
                 Text(T("cook.timer.silent"))
                     .font(Typo.small())
-                    .foregroundStyle(Palette.onTint)
+                    .foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.trailing, 20)
             }
         }
         .padding(.leading, 20)
-        .padding(.trailing, 12)
-        .padding(.vertical, 8)
-        .background(Palette.tint)
+        .padding(.bottom, 4)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .transition(.move(edge: .top).combined(with: .opacity))
+        .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
-    /// Ein Timer: Restzeit so groß, dass man sie vom Tisch aus liest, Anhalten/Weiter, +1 Min, Beenden. Gehört er zu einem anderen Rezept, steht dessen Name dabei.
+    /// Ein Timer: Ring mit dem Rest, Restzeit groß und leicht, „von 18 Minuten“, Anhalten, „+1 Min“, Beenden.
+    /// Gehört er zu einem anderen Rezept, steht dessen Name dabei.
     private func timerRow(_ item: CookTimers.Item) -> some View {
         let left = item.remaining(at: timers.now)
         let finished = item.isFinished(at: timers.now)
-        let label = item.recipeID == recipe.id ? item.label : item.recipeTitle
-        return HStack(alignment: .center, spacing: 8) {
+        let label = item.recipeID == recipe.id ? T("cook.timer.of", StepTimes.spoken(item.total)) : item.recipeTitle
+        let single = timers.items.count == 1
+        return HStack(alignment: .center, spacing: 0) {
+            ring(item.share(at: timers.now), size: single ? 56 : 40, line: single ? 5 : 4)
+                .padding(.trailing, 12)
             VStack(alignment: .leading, spacing: 0) {
                 Text(finished ? T("cook.timer.done") : StepTimes.clock(left))
-                    .font(.system(size: finished ? 30 : 46, weight: .bold).width(.condensed).monospacedDigit())
-                    .foregroundStyle(Palette.onTint)
+                    .font(.system(size: finished ? 22 : (single ? 40 : 30), weight: finished ? .semibold : .light).monospacedDigit())
+                    .foregroundStyle(Palette.ink)
                 Text(label)
                     .font(Typo.small())
-                    .foregroundStyle(Palette.onTint)
+                    .foregroundStyle(Palette.sub)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -209,29 +255,50 @@ struct CookModeView: View {
             .accessibilityLabel(finished ? T("cook.timer.done") + ", " + label : T("cook.timer.left", label, StepTimes.clock(left)))
             Spacer(minLength: 4)
             if !finished {
-                timerButton(symbol: item.end == nil ? "play.fill" : "pause.fill",
-                            label: item.end == nil ? T("cook.timer.resume") : T("cook.timer.pause")) {
+                timerButton(label: item.end == nil ? T("cook.timer.resume") : T("cook.timer.pause")) {
+                    Image(systemName: item.end == nil ? "play.fill" : "pause.fill")
+                } action: {
                     Haptics.tick()
                     timers.toggle(item.id)
                 }
             }
-            timerButton(symbol: "goforward.60", label: T("cook.timer.plus")) {
+            timerButton(label: T("cook.timer.plus")) {
+                Text(T("cook.timer.plusOne")).font(Typo.bodyBold()).fixedSize()
+            } action: {
                 Haptics.tick()
                 timers.addMinute(item.id)
             }
-            timerButton(symbol: finished ? "checkmark" : "xmark", label: T("cook.timer.stop")) {
+            timerButton(label: T("cook.timer.stop")) {
+                Image(systemName: finished ? "checkmark" : "stop.fill")
+            } action: {
                 Haptics.tick()
                 withAnimation(.easeInOut(duration: 0.2)) { timers.stop(item.id) }
             }
         }
+        .padding(.trailing, 8)
+        .padding(.vertical, single ? 6 : 2)
     }
 
-    private func timerButton(symbol: String, label: String, action: @escaping () -> Void) -> some View {
+    private func ring(_ share: Double, size: CGFloat, line: CGFloat) -> some View {
+        ZStack {
+            Circle().stroke(Palette.line, lineWidth: line)
+            Circle()
+                .trim(from: 0, to: share)
+                .stroke(Palette.accent, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+        }
+        .padding(line / 2)
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+
+    private func timerButton<Icon: View>(label: String, @ViewBuilder icon: () -> Icon, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 21, weight: .semibold))
-                .foregroundStyle(Palette.onTint)
-                .frame(width: 48, height: 56)
+            icon()
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(Palette.ink)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                .frame(minWidth: 48, minHeight: 56)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -245,32 +312,27 @@ struct CookModeView: View {
         switch text.count {
         case ...45: return 54
         case ...85: return 46
-        case ...140: return 39
+        case ...140: return 40
         case ...220: return 33
         default: return 28
         }
     }
 
-    /// Schritttext sehr groß, darunter die Zutaten dieses Schritts mit Farbe und Menge, dann die Uhr.
+    /// Schritttext sehr groß, darunter die Zutaten dieses Schritts mit Form und Menge, dann der Timer.
     private func stepPage(_ index: Int) -> some View {
         let used = ingredients(inStep: index)
-        let times = StepTimes.find(in: steps[index])
+        let running = Set(timers.items.filter { $0.recipeID == recipe.id }.map(\.label))
+        let times = StepTimes.find(in: steps[index]).filter { !running.contains($0.text) }
         let otherAmounts = servings != recipe.servings && StepAmounts.contains(steps[index])
-        // Bei sehr großer Systemschrift wächst der Text mit, aber nicht über das hinaus, was ein Wort noch in die Zeile bringt.
-        let size = min(Self.stepSize(steps[index]) * unit / 100, 64)
+        let base = Self.stepSize(steps[index])
         return VStack(alignment: .leading, spacing: 26) {
-            Text(steps[index])
-                .font(.system(size: size, weight: .semibold).width(.condensed))
-                .foregroundStyle(Palette.ink)
-                .lineSpacing(2)
-                .fixedSize(horizontal: false, vertical: true)
+            // Bei sehr großer Systemschrift wächst der Text mit, aber nur so weit, dass das längste Wort noch in die Zeile passt.
+            FittedTitle(steps[index], size: base, lines: 99, limit: max(base, 52))
             if !used.isEmpty {
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: used.count > 3 ? 8 : 14) {
                     ForEach(Array(used.enumerated()), id: \.offset) { _, line in
-                        Hairline(color: Palette.line2)
-                        useRow(line)
+                        useRow(line, count: used.count)
                     }
-                    Hairline(color: Palette.line2)
                 }
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(T("cook.forStep"))
@@ -283,6 +345,7 @@ struct CookModeView: View {
             }
             if !times.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
+                    // Läuft der Timer schon, steht er unten; der Startknopf ist dann überflüssig.
                     ForEach(Array(times.enumerated()), id: \.offset) { _, time in
                         timerStart(time)
                     }
@@ -292,26 +355,22 @@ struct CookModeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Zutat dieses Schritts: Farbe der Schicht, Menge groß, Name.
-    private func useRow(_ line: IngredientLine) -> some View {
-        let amount = IngredientFormat.amount(line)
-        return HStack(alignment: .center, spacing: 14) {
-            LayerChip(line.name)
-            Adaptive(spacing: 10, alignment: .firstTextBaseline) {
-                if !amount.isEmpty {
-                    Text(amount)
-                        .font(.system(.title, design: .default, weight: .bold).width(.condensed).monospacedDigit())
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                }
+    /// Zutat dieses Schritts: Form, Menge groß und leicht, Name. Je weniger Zutaten, desto größer.
+    private func useRow(_ line: IngredientLine, count: Int) -> some View {
+        let amount = IngredientFormat.bigAmount(line)
+        let picture: CGFloat = count == 1 ? 92 : (count <= 3 ? 64 : 40)
+        let number: CGFloat = count == 1 ? 50 : (count <= 3 ? 34 : 24)
+        return Adaptive(spacing: count > 3 ? 12 : 18) {
+            ZutatIcon(line.name.isEmpty ? line.raw : line.name, unit: line.unit, size: picture)
+            VStack(alignment: .leading, spacing: 0) {
+                if !amount.isEmpty { BigNumber(amount, size: number, limit: max(number, 56), weight: .regular) }
                 Text(IngredientFormat.name(line))
-                    .font(.system(.title2, design: .default, weight: .regular).width(.condensed))
+                    .font(amount.isEmpty ? Typo.section() : .system(.title3, design: .default, weight: .regular))
+                    .foregroundStyle(amount.isEmpty ? Palette.ink : Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 0)
         }
-        .foregroundStyle(Palette.ink)
-        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
@@ -331,9 +390,9 @@ struct CookModeView: View {
             .foregroundStyle(Palette.ink)
             .padding(.horizontal, 18)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 64)
-            .overlay(RoundedRectangle(cornerRadius: Look.radius, style: .continuous).strokeBorder(Palette.ink, lineWidth: Look.border))
-            .contentShape(Rectangle())
+            .frame(maxWidth: .infinity, minHeight: Look.buttonHeight)
+            .overlay(Capsule().strokeBorder(Palette.ink, lineWidth: Look.border))
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("cook.timer.approx"))
@@ -346,15 +405,7 @@ struct CookModeView: View {
                     .padding(.bottom, 6)
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                     Hairline()
-                    HStack(alignment: .center, spacing: 12) {
-                        AmountColumn(amount: IngredientFormat.amount(line)) {
-                            Text(IngredientFormat.name(line))
-                                .font(Typo.body())
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        LayerChip(line.name)
-                    }
-                    .foregroundStyle(Palette.ink)
+                    ZutatZeile(line: line)
                     .padding(.vertical, 8)
                 }
             }
@@ -362,12 +413,12 @@ struct CookModeView: View {
             .padding(.vertical, 12)
         }
         .frame(maxHeight: 300)
-        .background(Palette.card)
+        .background(Palette.bg)
         .overlay(alignment: .bottom) { Hairline(color: Palette.line2) }
         .transition(.move(edge: .top).combined(with: .opacity))
     }
 
-    /// Unten: Zurück und der große Knopf „Weiter“ (80 pt). Letzter Schritt: „Fertig gekocht“.
+    /// Unten: Zurück und der große Knopf „Weiter“ (72 pt). Letzter Schritt: „Fertig gekocht“.
     private var bottomBar: some View {
         HStack(spacing: 10) {
             Button {
@@ -377,7 +428,7 @@ struct CookModeView: View {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 24, weight: .semibold))
                     .foregroundStyle(step == 0 ? Palette.disabledInk : Palette.ink)
-                    .frame(width: 68, height: 80)
+                    .frame(width: 56, height: Look.bigButton)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -389,11 +440,11 @@ struct CookModeView: View {
                 if isLast { finish() } else { step += 1 }
             } label: {
                 Text(isLast ? T("cook.done") : T("cook.next"))
-                    .font(.system(.title, design: .default, weight: .bold).width(.condensed))
+                    .font(.system(.title2, design: .default, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
-            .buttonStyle(FilledButtonStyle(height: 80))
+            .buttonStyle(FilledButtonStyle(height: Look.bigButton))
             .accessibilityHint(!isLast && step + 1 < steps.count ? T("cook.after") + ": " + steps[step + 1] : "")
         }
         .padding(.leading, 8)
@@ -416,39 +467,30 @@ struct CookModeView: View {
 
     // MARK: Fertig
 
-    /// Das Glas ist voll: „Guten Appetit!“, dazu eine Zeile für das nächste Mal.
+    /// Alle Zutaten liegen da, in der Reihenfolge des Kochens: „Guten Appetit!“, dazu Notiz und Foto fürs nächste Mal.
     private var finishPage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Group {
-                    if let data = recipe.imageData, let image = UIImage(data: data) {
-                        PhotoStage(image: image, height: 280)
-                    } else {
-                        JarView(layers: recipe.jarLayers, seed: recipe.jarSeed, width: typeSize.isAccessibilitySize ? 150 : 220)
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                ShelfBoard(bleed: 20)
-                Text(T("cook.finished.title"))
-                    .font(.system(size: min(46 * unit / 100, 60), weight: .bold).width(.condensed))
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+                RezeptBuehne(recipe: recipe, servings: servings, ratio: typeSize.isAccessibilitySize ? 0.5 : 1.05,
+                             minColumns: 4, entrance: true)
+                FittedTitle(T("cook.finished.title"), size: 44, limit: 60)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 24)
                 Text(T("cook.finished.text", recipe.title))
-                    .font(.system(.title3, design: .default, weight: .regular))
+                    .font(Typo.body())
                     .foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
                 noteField
-                    .padding(.top, 28)
+                    .padding(.top, 24)
             }
             .padding(.horizontal, 20)
-            .padding(.top, 36)
+            .padding(.top, 24)
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
         .clearStatusBar()
+        .fotoWahl(for: recipe, isPresented: $pickPhoto)
         .safeAreaInset(edge: .bottom) {
             Button(T("common.done")) {
                 try? context.save()
@@ -461,12 +503,39 @@ struct CookModeView: View {
         }
     }
 
+    /// „Foto hinzufügen“: das fertige Gericht ersetzt überall die gezeichneten Zutaten.
+    @ViewBuilder
+    private var photoButton: some View {
+        let label = HStack(spacing: 6) {
+            Image(systemName: "photo")
+            Text(recipe.imageData == nil ? T("photo.add") : T("photo.change"))
+                .multilineTextAlignment(.leading)
+        }
+        .font(Typo.bodyBold())
+        .foregroundStyle(Palette.ink)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+        if recipe.imageData == nil {
+            Button { pickPhoto = true } label: { label }
+                .buttonStyle(.plain)
+        } else {
+            Menu {
+                FotoMenuItems(recipe: recipe) { pickPhoto = true }
+            } label: { label }
+        }
+    }
+
     private var noteField: some View {
         @Bindable var bound = recipe
         return VStack(alignment: .leading, spacing: 8) {
-            Text(T("cook.finished.note"))
-                .font(Typo.rowTitle())
-                .foregroundStyle(Palette.ink)
+            Adaptive(spacing: 8) {
+                Text(T("cook.finished.note"))
+                    .font(Typo.rowTitle())
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                photoButton
+            }
             TextField(T("detail.note.placeholder"), text: $bound.notes, axis: .vertical)
                 .font(Typo.body())
                 .lineLimit(2...6)

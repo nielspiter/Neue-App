@@ -72,8 +72,8 @@
 "paywall.free" = "Sem subscrição, o plano semanal, a lista de compras, o modo cozinha e as receitas escritas à mão continuam ilimitados.";
 
 /* Questionário */
-"q.welcome.title" = "As receitas, à vista na prateleira";
-"q.welcome.sub" = "Cada frasco é uma receita, cada camada um ingrediente.";
+"q.welcome.title" = "As suas receitas num relance";
+"q.welcome.sub" = "Cada forma é um ingrediente, cada número está certo.";
 "q.household.title" = "Para quantas pessoas cozinha normalmente?";
 "q.household.1" = "Só para mim";
 "q.household.2" = "Para dois";
@@ -105,10 +105,9 @@
 "common.done" = "Concluído";
 "common.edit" = "Editar";
 "common.minutes" = "%d min";
-"common.plus" = "Plus";
 "common.save" = "Guardar";
 "common.servings" = "%d doses";
-"ready.title" = "A prateleira está pronta";
+"ready.title" = "Tudo pronto";
 "ready.sub" = "Cada receita planeada enche um dia. Não precisa de conta.";
 "ready.fast.title" = "O caminho mais rápido";
 "ready.fast.text" = "No Safari, toque em Partilhar → Copiar. Depois, aqui, toque em mais → Colar link.";
@@ -116,7 +115,7 @@
 "home.today.none" = "Planear hoje";
 "home.empty.title" = "Guarde a primeira receita";
 "home.empty.text" = "Cole um link, cole texto ou escreva-a à mão. Depois, planeie a semana e receba a lista de compras.";
-"home.empty.button" = "Guardar receita";
+"home.empty.button" = "Adicionar receita";
 "add.title" = "Guardar receita";
 "add.link" = "Colar link";
 "add.link.sub" = "Site. Instagram, TikTok e YouTube se a receita estiver lá escrita.";
@@ -143,7 +142,6 @@
 "review.steps.add" = "Inserir passos";
 "review.edit.ingredients.hint" = "Uma linha por ingrediente, p. ex. «200 g de farinha».";
 "review.edit.steps.hint" = "Uma linha por passo.";
-"review.minutes.none" = "– min";
 "review.minutes.less" = "Menos 5 minutos";
 "review.minutes.more" = "Mais 5 minutos";
 "review.book" = "Livro";
@@ -249,19 +247,18 @@
 "settings.language" = "Idioma";
 "settings.language.system" = "Igual ao iPhone";
 "settings.units" = "Unidades";
-"settings.household" = "Agregado: %d pessoas";
 "settings.meals" = "Refeições no plano";
 "settings.meals.value" = "%d por dia";
 "settings.meals.footer" = "Pode escolher entre estas refeições ao planear. Pelo menos uma fica ativa.";
 "settings.staples.value" = "%d ingredientes";
-"settings.aisles" = "Ordem das secções";
+"settings.aisles" = "Ordem própria das secções";
 "settings.aisles.standard" = "Padrão";
 "settings.aisles.own" = "Personalizada";
 "settings.aisles.footer" = "Arraste as secções para a ordem do supermercado habitual.";
 "settings.aisles.reset" = "Repor padrão";
 "demo.book.quick" = "Rápido e quentinho";
 "demo.book.baking" = "Bolos";
-"demo.book.sunday" = "Domingo";
+"demo.book.sunday" = "Almoço de domingo";
 "demo.staple.salt" = "Sal";
 "demo.staple.pepper" = "Pimenta";
 "demo.staple.oil" = "Azeite";
@@ -292,7 +289,6 @@
 "stamp.manual" = "À mão";
 "detail.servings.label" = "Doses";
 "detail.ingredients.for" = "Ingredientes · para %d";
-"detail.steps.head" = "Preparação · %d passos";
 "cook.after" = "A seguir";
 "plan.week.title" = "Semana %d";
 "shop.sort.a11y" = "Ordenar: %@";
@@ -369,11 +365,6 @@
 "add.group.words" = "Com as suas palavras";
 "add.onlyPlus" = "só com Plus";
 "add.oneImport" = "1 importação";
-"review.ask.one" = "1 pergunta";
-"review.ask.many" = "%d perguntas";
-"review.col.amount" = "Qtd.";
-"review.col.unit" = "Unidade";
-"review.col.name" = "Ingrediente";
 "review.noAmount" = "sem quantidade fixa · fica assim";
 "detail.units" = "Unidades";
 "cook.forStep" = "Para este passo";
@@ -383,7 +374,6 @@
 
 /* Runde 2: CookTab, Speise-Zeichnungen, Einkauf mit Verzweigung, Rückfragen mit Antwortknöpfen. */
 "home.today.latest" = "Guardada recentemente";
-"books.all.count" = "Todas as receitas · %d";
 "books.count" = "%d receitas";
 "review.ask.size.can" = "Quanto tem a lata?";
 "review.ask.size.jar" = "Quanto tem o frasco?";
@@ -415,8 +405,6 @@
 "cook.timer.silent" = "As notificações estão desligadas. O som só toca com a CookTab aberta.";
 "cook.textAmounts" = "As quantidades no texto são para %d doses.";
 "cook.textAmounts.one" = "As quantidades no texto são para %d dose.";
-"count.items" = "%d artigos";
-"count.items.one" = "%d artigo";
 "plan.entry.edit" = "Alterar %@";
 "profile.plus.noPrice" = "Ver preço e duração";
 "profile.restore.ok" = "O CookTab Plus está novamente ativo.";
@@ -426,7 +414,7 @@
 "review.line.delete" = "Apagar linha";
 "review.servings.unknown" = "A receita não indica as doses. Verifique-as: a CookTab usa-as para calcular as quantidades.";
 "shop.aisle.move" = "Mudar de corredor";
-"shop.had" = "já comprado: %@";
+"shop.had" = "%1$@ de %2$@ comprados";
 "shop.hidden" = "%d artigos feitos ocultos";
 "shop.hidden.one" = "%d artigo feito oculto";
 "shop.hidden.show" = "Mostrar de novo";
@@ -439,30 +427,28 @@
 "common.servings.one" = "%d dose";
 "detail.ingredients.for.one" = "Ingredientes · para %d";
 "detail.steps.count.one" = "%d passo";
-"detail.steps.head.one" = "Preparação · %d passo";
 "plan.meals.count.one" = "%d refeição";
 "plan.meals.recipes.one" = "de %d receita";
 "review.more.lines.one" = "+ %d outro ingrediente";
-"settings.household.one" = "Agregado: %d pessoa";
 "settings.staples.value.one" = "%d ingrediente";
 "share.servings.one" = "Para %d dose";
 "shop.listed.skipped.one" = "%d retirado";
 "tolist.add.one" = "Adicionar %d ingrediente à lista";
 
-/* Bildwelt Schichtglas: Regal, Kochansicht, Bezahlseite, Familienrezepte */
+/* Kochansicht, Bezahlseite, Familienrezepte */
 "home.shop.nothing" = "nada por comprar";
 "plan.entry.cooked" = "Cozinhado";
 "cook.finished.title" = "Bom apetite!";
 "cook.finished.text" = "«%@» já está na mesa.";
 "cook.finished.note" = "Nota para a próxima vez";
-"shop.progress" = "%1$d por comprar, %2$d no carrinho";
+"shop.progress" = "%1$d por comprar, %2$d comprados";
 "review.person" = "De quem?";
 "review.person.placeholder" = "p. ex. avó";
 "detail.from" = "de %@";
 "demo.apple.person" = "avó Lena";
 "demo.plan.free" = "Sobras";
 "books.loose" = "Sem livro";
-"books.none.text" = "Guarde uma receita e aqui aparece o primeiro frasco.";
+"books.none.text" = "Guarde uma receita e ela aparece aqui.";
 "books.empty.text" = "Abra uma receita e escolha este livro em «…».";
 "profile.kitchen" = "Cozinha";
 "profile.count.books" = "%d livros";
@@ -470,8 +456,38 @@
 "profile.count.weeks" = "%d semanas planeadas";
 "profile.count.weeks.one" = "%d semana planeada";
 "plus.headline" = "Espaço para todas as receitas";
-"plus.b.imports" = "Todas as receitas que quiser a partir de links e textos";
-"plus.b.photo" = "Ler páginas de livros e capturas de ecrã";
-"plus.b.aisles" = "Ordenar as compras pelos corredores do seu supermercado";
+"plus.b.imports" = "Importar todas as receitas que quiser";
+"plus.b.photo" = "Fotografar e ler páginas de livros";
+"plus.b.aisles" = "Compras na sua ordem de secções";
 "plus.perMonth" = "%@ por mês";
 "plus.example" = "Exemplos";
+
+/* Bildwelt Aufgeschnitten: fehlende Zutaten, Kochfortschritt, Timer, Fotos, Rückfragen */
+"home.example" = "Exemplo: %@";
+"home.missing" = "Ainda faltam %d ingredientes";
+"home.missing.one" = "Ainda falta %d ingrediente";
+"plan.day.none" = "Nada planeado";
+"plan.day.add" = "Planear um prato";
+"detail.amountFor" = "Quantidades para";
+"cook.included" = "%1$d de %2$d ingredientes já usados";
+"cook.included.one" = "1 de %d ingredientes já usado";
+"cook.timer.of" = "de %@";
+"cook.timer.plusOne" = "+1 min";
+"unit.l.long" = "litro";
+"unit.l.long.pl" = "litros";
+"shop.still" = "Faltam %@";
+"photo.add" = "Adicionar foto";
+"photo.change" = "Mudar foto";
+"photo.remove" = "Remover foto";
+"review.minutes.ask" = "Tempo?";
+"review.ask.go" = "Responder a %d perguntas";
+"review.ask.go.one" = "Responder à pergunta";
+"settings.household.title" = "Agregado";
+"settings.people" = "%d pessoas";
+"settings.people.one" = "%d pessoa";
+"settings.withPlus" = "Com o Plus";
+"profile.plus.trial" = "%1$d dias grátis, depois %2$@ por ano";
+"plus.trialDays" = "%d dias grátis";
+"plus.trialDays.one" = "%d dia grátis";
+"plus.noTrial" = "sem dias grátis";
+"plus.free" = "Grátis: %d importações por semana, plano e compras sem limite";

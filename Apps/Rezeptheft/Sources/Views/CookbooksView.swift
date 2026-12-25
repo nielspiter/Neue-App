@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Kochbücher als Regal: je Buch ein Brett, darauf seine Rezepte als Gläser (oder Fotos) zum Durchschieben.
-/// Suche über Titel und Zutaten; „…“ am Brett zum Umbenennen und Löschen.
+/// Kochbücher: je Buch die drei neuesten Rezepte als Kacheln mit Zeichen oder Foto, der Name öffnet das ganze Buch.
+/// Suche über Titel und Zutaten; „…“ neben dem Namen zum Umbenennen und Löschen.
 struct CookbooksView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppNav.self) private var nav
@@ -30,14 +30,14 @@ struct CookbooksView: View {
                 if searching {
                     found
                 } else if recipes.isEmpty && cookbooks.isEmpty {
-                    EmptyShelf(title: T("books.none"), text: T("books.none.text")) {
+                    LeereSeite(form: .ei, title: T("books.none"), text: T("books.none.text")) {
                         Button(T("home.empty.button")) { nav.showAdd = true }
                             .buttonStyle(FilledButtonStyle())
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 24)
                 } else {
-                    shelves
+                    overview
                 }
             }
             .screenBg()
@@ -100,16 +100,19 @@ struct CookbooksView: View {
         .padding(.horizontal, 20)
     }
 
-    /// „Alle Rezepte · 42“, je Kochbuch ein Brett, zuletzt das Brett mit den neuesten Rezepten.
-    private var shelves: some View {
+    /// „Alle Rezepte  42 ›“, je Kochbuch eine Reihe Kacheln, zuletzt Rezepte ohne Buch.
+    private var overview: some View {
         VStack(alignment: .leading, spacing: 30) {
             NavigationLink {
                 RecipeListView(bookID: nil, title: T("books.all"))
             } label: {
                 HStack(spacing: 8) {
-                    Text(T("books.all.count", recipes.count))
+                    Text(T("books.all"))
                         .font(Typo.rowTitle())
                     Spacer(minLength: 0)
+                    Text(verbatim: "\(recipes.count)")
+                        .font(Typo.body().monospacedDigit())
+                        .foregroundStyle(Palette.sub)
                     Image(systemName: "chevron.right")
                         .font(.system(.footnote, design: .default, weight: .semibold))
                         .foregroundStyle(Palette.sub)
@@ -119,52 +122,55 @@ struct CookbooksView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, 20)
             ForEach(cookbooks) { book in
-                bookShelf(book)
+                bookSection(book)
             }
             let loose = recipes.filter { recipe in !cookbooks.contains { recipe.cookbookIDs.contains($0.id) } }
             if !loose.isEmpty {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 10) {
                     Text(T("books.loose"))
-                        .font(Typo.section())
-                        .foregroundStyle(Palette.ink)
+                        .titleStyle()
                         .accessibilityAddTraits(.isHeader)
-                        .padding(.horizontal, 20)
-                    row(Array(loose.prefix(12)))
+                    // Diese Rezepte haben kein eigenes Buch zum Öffnen: Hier stehen alle.
+                    ForEach(Array(stride(from: 0, to: loose.count, by: 3)), id: \.self) { start in
+                        row(Array(loose[start..<min(start + 3, loose.count)]))
+                    }
                 }
             }
             Text(T("books.footer"))
                 .font(Typo.small())
                 .foregroundStyle(Palette.sub)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 20)
         }
+        .padding(.horizontal, 20)
+        .padding(.top, 4)
         .padding(.bottom, 28)
     }
 
-    /// Ein Kochbuch: Name (öffnet das ganze Buch), „…“ und das Brett mit den neuesten Rezepten.
-    private func bookShelf(_ book: Cookbook) -> some View {
+    /// Ein Kochbuch: „Sonntagsessen 3 ›“ (öffnet das ganze Buch), „…“ und die drei neuesten Rezepte.
+    private func bookSection(_ book: Cookbook) -> some View {
         let list = recipes.filter { $0.cookbookIDs.contains(book.id) }
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .center, spacing: 0) {
                 NavigationLink {
                     RecipeListView(bookID: book.id, title: book.name)
                 } label: {
-                    VStack(alignment: .leading, spacing: 1) {
+                    HStack(alignment: .firstTextBaseline, spacing: 7) {
                         Text(book.name)
-                            .font(Typo.section())
-                            .foregroundStyle(Palette.ink)
+                            .titleStyle()
                             .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(TN("books.count", list.count))
-                            .font(Typo.small())
+                        Text(verbatim: "\(list.count)")
+                            .font(Typo.note().monospacedDigit())
+                            .foregroundStyle(Palette.sub)
+                        Image(systemName: "chevron.right")
+                            .font(.system(.footnote, design: .default, weight: .semibold))
                             .foregroundStyle(Palette.sub)
                     }
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(book.name + ", " + TN("books.count", list.count))
                 Menu {
                     Button {
                         nameText = book.name
@@ -183,64 +189,72 @@ struct CookbooksView: View {
                 .accessibilityLabel(T("detail.menu") + ", " + book.name)
                 .padding(.trailing, -10)
             }
-            .padding(.horizontal, 20)
-            row(Array(list.prefix(12)))
+            row(Array(list.prefix(3)))
         }
     }
 
-    /// Gläser auf dem Brett, darunter die Namen. Ein leeres Buch zeigt einen freien Platz.
+    /// Bis zu drei Kacheln nebeneinander; bei sehr großer Schrift Zeilen. Ein leeres Buch zeigt einen freien Platz.
+    @ViewBuilder
     private func row(_ list: [SavedRecipe]) -> some View {
-        let width: CGFloat = 82
-        let column: CGFloat = typeSize.isAccessibilitySize ? 190 : 104
-        return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .jarBase, spacing: 10) {
-                if list.isEmpty {
-                    VStack(alignment: .leading, spacing: 5) {
-                        JarView.empty(width: width)
-                            .alignmentGuide(.jarBase) { $0[.bottom] }
-                        Text(T("books.empty"))
-                            .font(Typo.small())
-                            .foregroundStyle(Palette.sub)
-                            .padding(.top, 8)
-                    }
-                }
+        if list.isEmpty {
+            HStack(spacing: 12) {
+                Zeichen(width: 56)
+                Text(T("books.empty"))
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(minHeight: 56)
+        } else if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 0) {
                 ForEach(list) { recipe in
-                    NavigationLink {
-                        RecipeDetailView(recipe: recipe)
-                    } label: {
-                        VStack(alignment: .leading, spacing: 0) {
-                            RecipeJar(recipe: recipe, width: width)
-                                .alignmentGuide(.jarBase) { $0[.bottom] }
-                            Text(recipe.title)
-                                .font(Typo.note().weight(.medium))
-                                .foregroundStyle(Palette.ink)
-                                .lineLimit(2)
-                                .minimumScaleFactor(0.85)
-                                .multilineTextAlignment(.leading)
-                                .padding(.top, 13)
-                            if !recipe.person.isEmpty {
-                                Text(T("detail.from", recipe.person))
-                                    .font(Typo.small())
-                                    .foregroundStyle(Palette.sub)
-                                    .lineLimit(1)
-                            }
-                        }
-                        .frame(width: column, alignment: .leading)
-                        .contentShape(Rectangle())
+                    NavigationLink { RecipeDetailView(recipe: recipe) } label: {
+                        RecipeRow(recipe: recipe)
+                            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 20)
-            .background(alignment: Alignment(horizontal: .leading, vertical: .jarBase)) {
-                // Das Brett reicht über den ganzen Bildschirm, auch bei wenigen Gläsern.
-                ShelfBoard(bleed: 0)
-                    .frame(width: 4000)
-                    .offset(x: -1000)
-                    .alignmentGuide(.jarBase) { $0[.top] }
+        } else {
+            HStack(alignment: .top, spacing: 12) {
+                ForEach(0..<3, id: \.self) { index in
+                    if index < list.count {
+                        NavigationLink { RecipeDetailView(recipe: list[index]) } label: { tile(list[index]) }
+                            .buttonStyle(.plain)
+                    } else {
+                        Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
+                    }
+                }
             }
         }
-        .scrollClipDisabled()
+    }
+
+    /// Kachel: Zeichen auf ruhiger Fläche (oder das Foto randvoll), darunter Minuten und Titel.
+    private func tile(_ recipe: SavedRecipe) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Group {
+                if let photo = recipe.photo {
+                    FotoBild(image: photo)
+                } else {
+                    RoundedRectangle(cornerRadius: Look.radius, style: .continuous)
+                        .fill(Palette.tile)
+                        .overlay { Zeichen(recipe.zutaten, width: 88) }
+                }
+            }
+            .frame(height: 110)
+            Text(recipe.minutes.map { T("common.minutes", $0) } ?? " ")
+                .font(Typo.small().monospacedDigit())
+                .foregroundStyle(Palette.sub)
+                .lineLimit(1)
+                .padding(.top, 8)
+            FittedTitle(recipe.title, size: 16, lines: 2)
+                .multilineTextAlignment(.leading)
+                .padding(.top, 1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 
     private func createBook() {
@@ -272,15 +286,6 @@ struct CookbooksView: View {
     }
 }
 
-private extension VerticalAlignment {
-    /// Unterkante der Gläser = Oberkante des Bretts.
-    struct JarBase: AlignmentID {
-        static func defaultValue(in context: ViewDimensions) -> CGFloat { context[.bottom] }
-    }
-
-    static let jarBase = VerticalAlignment(JarBase.self)
-}
-
 /// Rezepte eines Kochbuchs (oder alle), durchsuchbar.
 struct RecipeListView: View {
     let bookID: UUID?
@@ -305,7 +310,7 @@ struct RecipeListView: View {
         List {
             if items.isEmpty {
                 if query.isEmpty {
-                    EmptyShelf(title: T("books.empty"), text: T("books.empty.text")) {
+                    LeereSeite(form: .ei, title: T("books.empty"), text: T("books.empty.text")) {
                         Button(T("home.empty.button")) { nav.showAdd = true }
                             .buttonStyle(FilledButtonStyle())
                     }

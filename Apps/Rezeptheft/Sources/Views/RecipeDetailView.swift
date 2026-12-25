@@ -3,8 +3,8 @@ import SwiftData
 import UIKit
 import PhotoCore
 
-/// Rezeptseite: links Titel, Herkunft und Zeit, rechts das Glas (oder das eigene Foto) auf dem Brett. Darunter die Zutaten
-/// mit der Farbe ihrer Schicht und Mengen für die gewählte Portionenzahl, Zubereitung und Notiz; unten Planen · Jetzt kochen.
+/// Rezeptseite: Titel, Zeit und Herkunft, darunter flach die aufgeschnittenen Zutaten (oder das eigene Foto). Ein Umschalter
+/// zeigt Zutaten (mit Mengen für die gewählte Portionenzahl) oder die Schritte; unten fest Planen · Jetzt kochen.
 struct RecipeDetailView: View {
     @Bindable var recipe: SavedRecipe
     @Environment(\.modelContext) private var context
@@ -28,11 +28,15 @@ struct RecipeDetailView: View {
     @State private var deleted = false
     @State private var saveFailed = false
     @State private var showToList = false
+    @State private var pickPhoto = false
+    /// Umschalter: Zutaten oder Schritte.
+    @State private var showSteps: Bool
     /// Abgehakte Zutaten (nur solange die Seite offen ist, nicht gespeichert).
     @State private var ticked: Set<Int> = []
 
     /// `servings`: Portionen aus dem Plan; sonst die des Rezepts.
-    init(recipe: SavedRecipe, servings: Int? = nil) {
+    init(recipe: SavedRecipe, servings: Int? = nil, showSteps: Bool = false) {
+        _showSteps = State(initialValue: showSteps)
         _recipe = Bindable(wrappedValue: recipe)
         _servings = State(initialValue: max(1, servings ?? recipe.servings))
     }
@@ -53,14 +57,20 @@ struct RecipeDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: 0) {
                 header
-                VStack(alignment: .leading, spacing: 4) {
-                    ingredients
+                RezeptBuehne(recipe: recipe, servings: servings, ratio: recipe.imageData == nil ? 0.37 : 0.66, minColumns: 4)
+                    .padding(.top, 14)
+                switcher
+                    .padding(.top, 18)
+                if showSteps {
+                    steps.padding(.top, 14)
+                } else {
+                    ingredients.padding(.top, 6)
                     toListButton
                 }
-                steps
                 note
+                    .padding(.top, 28)
             }
             .padding(.horizontal, 20)
             .padding(.top, 4)
@@ -79,6 +89,7 @@ struct RecipeDetailView: View {
             }
         }
         .safeAreaInset(edge: .bottom) { actionBar }
+        .fotoWahl(for: recipe, isPresented: $pickPhoto)
         .sheet(isPresented: $showToList) {
             AddToShoppingSheet(recipe: recipe, servings: servings, preSkipped: ticked)
                 .presentationDetents([.large])
@@ -122,42 +133,10 @@ struct RecipeDetailView: View {
             .contentShape(Rectangle())
     }
 
-    /// Kopf: Titel links, Glas rechts auf dem Brett; ein eigenes Foto steht über die ganze Breite.
-    @ViewBuilder
+    /// Kopf: Titel, „von Oma“, Zeit und Kochbuch, Quelle.
     private var header: some View {
-        if let data = recipe.imageData, let image = UIImage(data: data) {
-            VStack(alignment: .leading, spacing: 0) {
-                PhotoStage(image: image, height: 260)
-                ShelfBoard(bleed: 20)
-                headerText.padding(.top, 16)
-            }
-        } else {
-            VStack(spacing: 0) {
-                if typeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 12) {
-                        headerText
-                        jar
-                    }
-                } else {
-                    HStack(alignment: .bottom, spacing: 14) {
-                        headerText
-                            .padding(.bottom, 14)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        jar
-                    }
-                }
-                ShelfBoard(bleed: 20)
-            }
-        }
-    }
-
-    private var jar: some View {
-        JarView(layers: recipe.jarLayers, seed: recipe.jarSeed, width: 146)
-    }
-
-    private var headerText: some View {
         VStack(alignment: .leading, spacing: 4) {
-            FittedTitle(recipe.title, size: 36, lines: 4)
+            FittedTitle(recipe.title, lines: 4)
                 .accessibilityAddTraits(.isHeader)
             if !recipe.person.isEmpty {
                 Text(T("detail.from", recipe.person))
@@ -165,14 +144,64 @@ struct RecipeDetailView: View {
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if !metaLine.isEmpty {
-                Text(metaLine)
-                    .font(Typo.note())
-                    .foregroundStyle(Palette.sub)
-                    .lineLimit(3)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 5) {
+                    if !metaLine.isEmpty {
+                        metaText.lineLimit(1).fixedSize()
+                        if hasSource { Text(verbatim: "·").font(Typo.note()).foregroundStyle(Palette.sub) }
+                    }
+                    sourceLink.fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    if !metaLine.isEmpty { metaText.fixedSize(horizontal: false, vertical: true) }
+                    sourceLink
+                }
             }
-            sourceLink
         }
+    }
+
+    private var metaText: some View {
+        Text(metaLine)
+            .font(Typo.note())
+            .foregroundStyle(Palette.sub)
+    }
+
+    /// Steht neben der Zeit noch eine Quelle?
+    private var hasSource: Bool { sourceURL != nil || recipe.person.isEmpty }
+
+    private var sourceURL: URL? {
+        guard let raw = recipe.sourceURL, let url = URL(string: raw), url.scheme?.hasPrefix("http") == true else { return nil }
+        return url
+    }
+
+    /// „Zutaten | 5 Schritte“.
+    private var switcher: some View {
+        Adaptive(spacing: 4) {
+            switchButton(T("detail.ingredients"), steps: false)
+            switchButton(TN("detail.steps.count", recipe.steps.count), steps: true)
+        }
+        .padding(4)
+        .softFill(Palette.soft, radius: Look.smallRadius)
+    }
+
+    private func switchButton(_ title: String, steps: Bool) -> some View {
+        let on = showSteps == steps
+        return Button {
+            Haptics.tick()
+            showSteps = steps
+        } label: {
+            Text(title)
+                .font(on ? Typo.bodyBold() : Typo.body())
+                .foregroundStyle(on ? Palette.ink : Palette.subOnSoft)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, 10)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(on ? Palette.bg : Color.clear))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     /// „35 Min · Schnell & warm“.
@@ -191,7 +220,7 @@ struct RecipeDetailView: View {
     /// Quelle als Textlink („🔗 kuechenliebe.de“); ohne Link die kurze Herkunft.
     @ViewBuilder
     private var sourceLink: some View {
-        if let raw = recipe.sourceURL, let url = URL(string: raw), url.scheme?.hasPrefix("http") == true {
+        if let url = sourceURL {
             Button {
                 openURL(url)
             } label: {
@@ -215,7 +244,7 @@ struct RecipeDetailView: View {
         }
     }
 
-    /// Portionen „− 2 Portionen +“ neben „Zutaten“ (große Tasten für die Küche).
+    /// „Menge für  − 4 Portionen +“ (große Tasten für die Küche).
     private var servingsControl: some View {
         HStack(spacing: 0) {
             RoundIconButton(symbol: "minus", label: T("detail.servings.less")) {
@@ -235,18 +264,18 @@ struct RecipeDetailView: View {
     }
 
     private var ingredients: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let sources = recipe.parsedIngredients
+        return VStack(alignment: .leading, spacing: 0) {
             Adaptive(spacing: 8) {
-                Text(T("detail.ingredients"))
-                    .font(Typo.section())
-                    .foregroundStyle(Palette.ink)
+                Text(T("detail.amountFor"))
+                    .font(Typo.body())
+                    .foregroundStyle(Palette.sub)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .accessibilityAddTraits(.isHeader)
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
                 servingsControl
             }
-            .padding(.bottom, 6)
+            .frame(minHeight: 48)
             if lines.isEmpty {
                 Hairline()
                 Text(T("detail.ingredients.none"))
@@ -256,31 +285,22 @@ struct RecipeDetailView: View {
             }
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                 Hairline()
-                ingredientRow(index, line: line)
+                ingredientRow(index, line: line, source: index < sources.count ? sources[index] : nil)
             }
         }
     }
 
-    /// Zutat antippen = abhaken (durchgestrichen); nur für diesen Besuch der Seite. Menge links, rechts die Farbe der Schicht im Glas.
-    private func ingredientRow(_ index: Int, line: IngredientLine) -> some View {
+    /// Zutat antippen = abhaken (durchgestrichen); nur für diesen Besuch der Seite. links die Form, dann Menge und Name.
+    private func ingredientRow(_ index: Int, line: IngredientLine, source: IngredientLine?) -> some View {
         let done = ticked.contains(index)
         return Button {
             Haptics.tick()
             if done { ticked.remove(index) } else { ticked.insert(index) }
         } label: {
-            HStack(alignment: .center, spacing: 12) {
-                AmountColumn(amount: IngredientFormat.amount(line)) {
-                    Text(IngredientFormat.name(line))
-                        .font(Typo.body())
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                LayerChip(line.name, faded: done)
-            }
-            .foregroundStyle(done ? Palette.sub : Palette.ink)
-            .strikethrough(done, color: Palette.sub)
-            .padding(.vertical, 12)
-            .contentShape(Rectangle())
+            ZutatZeile(line: line, source: source, faded: done)
+                .padding(.vertical, 7)
+                .frame(minHeight: 47)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -316,16 +336,6 @@ struct RecipeDetailView: View {
 
     private var steps: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Adaptive(spacing: 8, alignment: .firstTextBaseline) {
-                Text(T("detail.steps"))
-                    .font(Typo.section())
-                    .foregroundStyle(Palette.ink)
-                    .accessibilityAddTraits(.isHeader)
-                if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
-                Text(TN("detail.steps.count", recipe.steps.count))
-                    .font(Typo.note())
-                    .foregroundStyle(Palette.sub)
-            }
             if servings != recipe.servings, recipe.steps.contains(where: { StepAmounts.contains($0) }) {
                 Text(TN("cook.textAmounts", recipe.servings))
                     .font(Typo.note())
@@ -335,7 +345,7 @@ struct RecipeDetailView: View {
             ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text("\(index + 1)")
-                        .font(Typo.quantity())
+                        .font(Typo.section().monospacedDigit())
                         .foregroundStyle(Palette.ink)
                         .frame(minWidth: 24, alignment: .leading)
                     Text(StepHighlight.attributed(step))
@@ -409,6 +419,7 @@ struct RecipeDetailView: View {
             } label: {
                 Label(T("detail.menu.books"), systemImage: "book.closed")
             }
+            FotoMenuItems(recipe: recipe) { pickPhoto = true }
             Button(role: .destructive) {
                 confirmDelete = true
             } label: {
@@ -477,9 +488,9 @@ struct PlanRecipeSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     HStack(alignment: .center, spacing: 14) {
-                        RecipeJar(recipe: recipe, width: 52)
+                        RezeptBild(recipe: recipe, width: 72)
                         Text(recipe.title)
-                            .titleStyle(Typo.dishTitle())
+                            .titleStyle()
                     }
                     Kicker(T("plan.pick.day"))
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -494,13 +505,13 @@ struct PlanRecipeSheet: View {
                                         Text(d.formatted(.dateTime.weekday(.abbreviated).locale(AppLanguage.locale)))
                                             .font(Typo.small())
                                         Text(d.formatted(.dateTime.day().locale(AppLanguage.locale)))
-                                            .font(.system(.title2, design: .default, weight: on ? .bold : .medium).width(.condensed).monospacedDigit())
+                                            .font(.system(.title3, design: .default, weight: on ? .semibold : .regular).monospacedDigit())
                                     }
                                     .foregroundStyle(Palette.ink)
                                     .padding(.horizontal, 6)
                                     .frame(minWidth: 52, minHeight: 64)
                                     .background(RoundedRectangle(cornerRadius: Look.smallRadius, style: .continuous)
-                                        .fill(Palette.card))
+                                        .fill(Palette.bg))
                                     .overlay(RoundedRectangle(cornerRadius: Look.smallRadius, style: .continuous)
                                         .strokeBorder(on ? Palette.ink : Palette.line2, lineWidth: on ? 2 : Look.line))
                                 }

@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Wochenplan: das Datum der Woche als einziger großer Text, darunter die Tage untereinander. Jede Mahlzeit steht mit ihrem
-/// Glas da, freie Tage laden mit „+ Einplanen“ ein, Gekochtes bekommt einen Haken. Unten fest der Weg zum Einkauf.
+/// Zeichen da, freie Tage sind ganz tippbar („Gericht planen“ mit Plus), Gekochtes bekommt einen Haken. Unten der Weg zum Einkauf.
 struct PlanView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppNav.self) private var nav
@@ -12,6 +12,7 @@ struct PlanView: View {
     @Query private var staples: [PantryStaple]
     @Query private var checks: [ShoppingCheck]
     @Query private var listedRecipes: [ShoppingRecipe]
+    @Query private var extras: [ShoppingExtra]
     @State private var addingDay: AddTarget?
     /// Eintrag, der gerade verschoben oder angepasst wird.
     @State private var editing: PlanEntry?
@@ -45,14 +46,13 @@ struct PlanView: View {
         return Set(weekEntries.compactMap(\.recipeID).filter { ids[$0] != nil }).count
     }
 
-    /// Einkauf dieser Woche wie auf der Einkaufsliste: offene Posten (aus Plan und „Zur Einkaufsliste“) und Zahl der Rezepte.
-    private var shopSummary: (open: Int, recipes: Int) {
-        let ids = Set(recipes.map(\.id))
-        let listed = ShoppingBuilder.extras(listedRecipes, weekStart: nav.weekStart).filter { ids.contains($0.recipeID) }
-        let open = ShoppingBuilder.week(nav.weekStart, entries: entries, recipes: recipes, staples: staples,
-                                        listed: listedRecipes, checks: checks).filter { $0.state == .open }.count
-        let recipeIDs = Set(weekEntries.compactMap(\.recipeID).filter { ids.contains($0) } + listed.map(\.recipeID))
-        return (open: open, recipes: recipeIDs.count)
+    /// Einkauf dieser Woche wie auf der Einkaufsliste: offene und besorgte Posten; `nil`, wenn aus dem Plan nichts zu kaufen ist.
+    private var shopSummary: (open: Int, done: Int)? {
+        let rows = ShoppingBuilder.week(nav.weekStart, entries: entries, recipes: recipes, staples: staples,
+                                        listed: listedRecipes, checks: checks)
+        guard !rows.isEmpty else { return nil }
+        return (open: rows.filter { $0.state == .open }.count + extras.filter { !$0.checked }.count,
+                done: rows.filter { $0.state == .checked }.count + extras.filter(\.checked).count)
     }
 
     var body: some View {
@@ -88,9 +88,7 @@ struct PlanView: View {
             .clearStatusBar()
             .screenBg()
             .safeAreaInset(edge: .bottom) {
-                if summary.recipes > 0 {
-                    shoppingBar(open: summary.open, recipes: summary.recipes)
-                }
+                if let summary { shoppingBar(open: summary.open, done: summary.done) }
             }
             .navigationTitle(T("tab.plan"))
             .toolbar(.hidden, for: .navigationBar)
@@ -129,10 +127,7 @@ struct PlanView: View {
                 .accessibilityLabel(T("plan.share"))
                 .padding(.trailing, -10)
             }
-            Text(WeekLabel.range(nav.weekStart))
-                .titleStyle()
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
+            FittedTitle(WeekLabel.range(nav.weekStart))
                 .accessibilityAddTraits(.isHeader)
             if let mealsLine {
                 Text(mealsLine)
@@ -154,9 +149,9 @@ struct PlanView: View {
         return count > 1 ? line + " " + T("plan.meals.recipes", count) : line
     }
 
-    /// Fest über der Menüleiste: „Einkauf · 14 Posten aus 4 Rezepten ›“.
-    private func shoppingBar(open: Int, recipes: Int) -> some View {
-        let detail = open == 0 ? T("plan.shop.done") : TN("count.items", open) + " " + TN("plan.meals.recipes", recipes)
+    /// Fest über der Menüleiste: „Einkauf · 8 offen, 15 besorgt ›“.
+    private func shoppingBar(open: Int, done: Int) -> some View {
+        let detail = open == 0 ? T("plan.shop.done") : T("shop.progress", open, done)
         return Button {
             Haptics.tap()
             nav.tab = .shopping
@@ -168,7 +163,7 @@ struct PlanView: View {
                         .foregroundStyle(Palette.ink)
                     Text(detail)
                         .font(Typo.small())
-                        .foregroundStyle(Palette.sub)
+                        .foregroundStyle(Palette.subOnSoft)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -195,7 +190,7 @@ struct PlanView: View {
         .softFooter()
     }
 
-    /// Ein Tag: links Kürzel und Datum (heute mit Safran-Strich), rechts die Mahlzeiten oder „+ Einplanen“.
+    /// Ein Tag: links Kürzel und Datum (heute mit Safran-Strich), rechts die Mahlzeiten oder „Gericht planen“ mit Plus.
     private func dayRow(_ day: Date) -> some View {
         let isToday = nav.isToday(day)
         let list = entries(on: day)
@@ -207,12 +202,12 @@ struct PlanView: View {
                 addingDay = AddTarget(day: day)
             } label: {
                 VStack(spacing: 0) {
-                    Text(WeekShelf.short(day))
-                        .font(Typo.small().weight(isToday ? .bold : .regular))
+                    Text(WochenZeile.short(day))
+                        .font(Typo.small().weight(isToday ? .semibold : .regular))
                         .foregroundStyle(isToday ? Palette.ink : Palette.sub)
                     Text(day.formatted(.dateTime.day().locale(AppLanguage.locale)))
-                        .font(.system(.title2, design: .default, weight: isToday ? .bold : .medium).width(.condensed).monospacedDigit())
-                        .foregroundStyle(Palette.ink)
+                        .font(.system(.title3, design: .default, weight: isToday ? .semibold : .regular).monospacedDigit())
+                        .foregroundStyle(list.isEmpty && isPast(day) ? Palette.sub : Palette.ink)
                     Capsule()
                         .fill(isToday ? Palette.accent : Color.clear)
                         .frame(width: 20, height: 3)
@@ -236,8 +231,10 @@ struct PlanView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .padding(.vertical, list.isEmpty ? 5 : 10)
+        .padding(.vertical, list.isEmpty ? 0 : 8)
     }
+
+    private func isPast(_ day: Date) -> Bool { DayKey.string(day) < DayKey.string(nav.now) }
 
     /// Schon gekocht? Nur, wenn der Kochmodus an genau diesem Tag zu Ende ging.
     private func isCooked(_ recipe: SavedRecipe?, on day: Date) -> Bool {
@@ -245,7 +242,7 @@ struct PlanView: View {
         return calendar.isDate(cooked, inSameDayAs: day)
     }
 
-    /// Mahlzeit: Glas (freier Eintrag wie „Reste“: leeres, offenes Glas), Name und „Abend · 35 Min · 2 Port.“.
+    /// Mahlzeit: Zeichen oder Foto (freier Eintrag wie „Reste“: Teller), Name und „Abend · 35 Min · 2 Port.“.
     /// „…“ öffnet Verschieben, Portionen, Entfernen.
     @ViewBuilder
     private func entryRow(_ entry: PlanEntry, day: Date) -> some View {
@@ -253,9 +250,9 @@ struct PlanView: View {
         let row = HStack(alignment: .center, spacing: 12) {
             Group {
                 if let recipe {
-                    RecipeJar(recipe: recipe, width: 42)
+                    RezeptBild(recipe: recipe, width: 56)
                 } else {
-                    JarView(layers: [], width: 42, look: .open)
+                    Teller(width: 56)
                 }
             }
             VStack(alignment: .leading, spacing: 2) {
@@ -264,19 +261,10 @@ struct PlanView: View {
                     .foregroundStyle(Palette.ink)
                     .lineLimit(3)
                     .multilineTextAlignment(.leading)
-                Text(entryMeta(entry, recipe: recipe))
+                meta(entry, recipe: recipe, cooked: isCooked(recipe, on: day))
                     .font(Typo.small())
-                    .foregroundStyle(Palette.sub)
-                    .lineLimit(2)
                     .multilineTextAlignment(.leading)
-                if isCooked(recipe, on: day) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "checkmark").font(.system(.caption2, design: .default, weight: .bold))
-                        Text(T("plan.entry.cooked"))
-                    }
-                    .font(Typo.label())
-                    .foregroundStyle(Palette.ink)
-                }
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
@@ -314,34 +302,45 @@ struct PlanView: View {
         return entry.text.isEmpty ? T("plan.entry.missing") : entry.text
     }
 
-    /// „Abend · 35 Min · 2 Port.“ (freier Eintrag: nur die Mahlzeit).
-    private func entryMeta(_ entry: PlanEntry, recipe: SavedRecipe?) -> String {
+    /// „Abend · 35 Min · 2 Port.“ (freier Eintrag: nur die Mahlzeit). Gekocht: Haken vorn, dafür ohne Minuten.
+    private func meta(_ entry: PlanEntry, recipe: SavedRecipe?, cooked: Bool) -> Text {
         var parts: [String] = [entry.mealKind.title]
-        guard let recipe else { return parts[0] }
-        if let m = recipe.minutes { parts.append(T("common.minutes", m)) }
-        parts.append(T("plan.entry.servings", entry.servings))
-        return parts.joined(separator: " · ")
+        if let recipe {
+            if !cooked, let m = recipe.minutes { parts.append(T("common.minutes", m)) }
+            parts.append(T("plan.entry.servings", entry.servings))
+        }
+        let line = Text(parts.joined(separator: " · ")).foregroundColor(Palette.sub)
+        guard cooked else { return line }
+        let mark = Text(Image(systemName: "checkmark")).fontWeight(.semibold) + Text(verbatim: " ")
+            + Text(T("plan.entry.cooked")).fontWeight(.medium)
+        return mark.foregroundColor(Palette.ink) + Text(verbatim: " · ").foregroundColor(Palette.sub) + line
     }
 
-    /// Freier Tag: leicht „+ Einplanen“ (keine Karte, kein Rahmen).
+    /// Freier Tag: die ganze Zeile öffnet das Einplanen, rechts ein Plus. Vergangene Tage sagen ruhig „Nichts geplant“.
     private func addButton(day: Date, dayName: String) -> some View {
-        Button {
+        let past = isPast(day)
+        return Button {
             Haptics.tap()
             addingDay = AddTarget(day: day)
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: "plus")
-                    .font(.system(size: 15, weight: .regular))
-                Text(T("plan.pick.add"))
+                Text(past ? T("plan.day.none") : T("plan.day.add"))
                     .font(Typo.body())
+                    .foregroundStyle(past ? Palette.sub : Palette.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
+                Image(systemName: "plus")
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(past ? Palette.sub : Palette.ink)
+                    .frame(width: 44, height: 44)
+                    .padding(.trailing, -12)
             }
-            .foregroundStyle(Palette.sub)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(T("plan.add.a11y", dayName))
+        .accessibilityLabel(T("plan.add.a11y", dayName) + (past ? ", " + T("plan.day.none") : ""))
     }
 
     private var planText: String {
@@ -396,7 +395,7 @@ struct PlanEntrySheet: View {
                         Stepper(value: $servings, in: 1...50) { Text(TN("common.servings", servings)) }
                     }
                 }
-                .listRowBackground(Palette.card)
+                .listRowBackground(Palette.tile)
                 Section {
                     Button(role: .destructive) {
                         guard !done else { return }
@@ -409,7 +408,7 @@ struct PlanEntrySheet: View {
                         Label(T("plan.entry.remove"), systemImage: "trash")
                     }
                 }
-                .listRowBackground(Palette.card)
+                .listRowBackground(Palette.tile)
             }
             .scrollContentBackground(.hidden)
             .screenBg()
@@ -472,7 +471,7 @@ struct PlanAddSheet: View {
                             .fontWeight(.semibold)
                     }
                 }
-                .listRowBackground(Palette.card)
+                .listRowBackground(Palette.tile)
                 Section(T("plan.add.recipes")) {
                     if results.isEmpty {
                         Text(recipes.isEmpty ? T("plan.add.norecipes") : T("books.search.none"))
@@ -488,7 +487,7 @@ struct PlanAddSheet: View {
                         .disabled(saved)
                     }
                 }
-                .listRowBackground(Palette.card)
+                .listRowBackground(Palette.tile)
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)

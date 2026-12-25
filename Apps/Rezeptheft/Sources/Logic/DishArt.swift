@@ -2,8 +2,8 @@ import Foundation
 
 /// Gezeichnete Gerichte (Bildwelt Runde 2, entwuerfe/v3/theme-werte.md §7): eine feste Bibliothek flacher Draufsicht-Motive.
 /// Hier nur die reine Zuordnung (Titel/Zutaten → Motiv, Farbvariante, Zufallswert für die „von Hand“-Ränder).
-/// Seit 25.12.2026 zeigt die App je Rezept ein Schichtglas aus den echten Zutaten (Logic/JarLayers.swift, Views/JarView.swift);
-/// das Motiv bleibt als gespeichertes Merkmal des Rezepts erhalten. `fold`, `matches`, `stableHash` und `SplitMix64` nutzt auch das Glas.
+/// Seit 25.12.2026 zeigt die App je Rezept seine echten Zutaten (Logic/Auslage.swift, Views/ZutatView.swift);
+/// das Motiv bleibt als gespeichertes Merkmal des Rezepts erhalten. `fold`, `matches`, `stableHash` und `SplitMix64` nutzt auch die Zuordnung der Zutaten.
 enum DishMotif: String, CaseIterable, Sendable {
     /// Pfanne mit Eiern in Tomatensauce (Shakshuka, Omelett, Rührei).
     case skillet

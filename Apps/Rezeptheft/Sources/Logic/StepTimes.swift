@@ -103,6 +103,12 @@ enum StepTimes {
         return sawAny ? total : nil
     }
 
+    /// Dauer in Worten: „18 Minuten“, „1 Stunde, 30 Minuten“.
+    static func spoken(_ seconds: Int) -> String {
+        let style = Duration.UnitsFormatStyle(allowedUnits: [.hours, .minutes, .seconds], width: .wide)
+        return Duration.seconds(seconds).formatted(style.locale(AppLanguage.locale))
+    }
+
     /// Anzeige der Restzeit: „4:05“ bzw. „1:02:30“.
     static func clock(_ seconds: Int) -> String {
         let s = max(0, seconds)

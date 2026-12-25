@@ -119,6 +119,12 @@ enum IngredientFormat {
         amount(UnitSystem.convert(IngredientLine(quantity: quantity, unit: unit, name: "", raw: "", confident: true), to: units))
     }
 
+    /// Menge zum Lesen aus der Entfernung: „1 Liter“ statt „1 l“ (die Eins und das kleine L sehen gleich aus).
+    static func bigAmount(_ line: IngredientLine) -> String {
+        guard line.unit == .l, let q = line.quantity else { return amount(line) }
+        return Quantity.format(q) + " " + T(q > 1 ? "unit.l.long.pl" : "unit.l.long")
+    }
+
     static func name(_ line: IngredientLine) -> String {
         line.quantity == nil && !line.confident ? line.raw : line.name
     }
@@ -217,7 +223,7 @@ enum RecipeSort: String, CaseIterable, Identifiable {
     }
 }
 
-/// Knopf „Ordnen“ in der Navigationsleiste : zeigt die aktuelle Ordnung, Menü zur Wahl.
+/// Knopf „Ordnen“ in der Navigationsleiste: zeigt die aktuelle Ordnung, Menü zur Wahl.
 struct RecipeSortMenu: View {
     @Binding var raw: String
     let recipes: [SavedRecipe]
@@ -309,7 +315,7 @@ struct CookbookPicker: View {
                 } footer: {
                     Text(T("books.picker.footer"))
                 }
-                .listRowBackground(Palette.card)
+                .listRowBackground(Palette.tile)
             }
             .scrollContentBackground(.hidden)
             .screenBg()
@@ -453,7 +459,7 @@ struct TimerStrip: View {
                         Haptics.tick()
                         timers.stop(item.id)
                     } label: {
-                        Image(systemName: finished ? "checkmark" : "xmark")
+                        Image(systemName: finished ? "checkmark" : "stop.fill")
                             .font(.system(size: 15, weight: .semibold))
                             .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
@@ -461,12 +467,12 @@ struct TimerStrip: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("cook.timer.stop"))
                 }
-                .foregroundStyle(Palette.onTint)
+                .foregroundStyle(Palette.ink)
                 .padding(.leading, 20)
                 .padding(.trailing, 8)
             }
         }
-        .background(Palette.tint)
+        .background(Palette.soft)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }

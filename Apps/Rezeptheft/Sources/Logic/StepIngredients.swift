@@ -3,7 +3,7 @@ import Foundation
 /// Ordnet einem Kochschritt die Zutaten zu, die darin vorkommen („Eier unterrühren“ → „2 Eier“).
 enum StepIngredients {
     /// Wörter, die allein keine Zutat benennen: Zubereitung, Farbe, Größe, Verpackung, Bindewörter (alle ohne Akzente).
-    private static let fillers: Set<String> = [
+    static let fillers: Set<String> = [
         "aus", "der", "die", "das", "dem", "den", "mit", "und", "von", "vom", "oder", "fur", "zum", "dose", "dosen", "glas", "pack", "packung",
         "frisch", "frische", "frischer", "frisches", "rote", "roter", "rotes", "rot", "grune", "gruner", "grunes", "gelbe", "gelber", "weisse",
         "weisser", "grosse", "grosser", "grosses", "kleine", "kleiner", "kleines", "fein", "feine", "gehackt", "gehackte", "gerieben", "geriebener",

@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import Rezeptheft
 
@@ -731,6 +732,8 @@ final class CountTextTests: XCTestCase {
     func testOneAndMany() {
         XCTAssertNotEqual(TN("books.count", 1), TN("books.count", 2))
         XCTAssertFalse(TN("books.count", 1).contains("books."))
+        XCTAssertTrue(TN("books.count", 1).contains("1"))
+        XCTAssertFalse(TN("books.count", 1).contains("%"))
         XCTAssertTrue(TN("common.servings", 3).contains("3"))
     }
 
@@ -741,38 +744,152 @@ final class CountTextTests: XCTestCase {
     }
 }
 
-/// Das Schichtglas: Farben, Reihenfolge und Füllstand kommen aus den echten Zutaten.
-final class JarLayersTests: XCTestCase {
-    private func layers(_ ingredients: [String], _ steps: [String]) -> [JarLayer] {
-        JarLayers.make(ingredients: ingredients.map(IngredientParser.parse), steps: steps)
+/// Bildwelt „Aufgeschnitten“: Form, Stückzahl, Größe und Reihenfolge kommen aus den echten Zutaten.
+final class AuslageTests: XCTestCase {
+    private func make(_ title: String, _ ingredients: [String], _ steps: [String] = []) -> [RezeptZutat] {
+        Zutaten.make(title: title, ingredients: ingredients.map(IngredientParser.parse), steps: steps)
     }
 
-    func testSameColorInEveryLanguage() {
-        let red = JarLayers.tone(for: "Tomaten")
-        for name in ["tomatoes", "tomates", "pomodori", "tomaten", "pomidory"] {
-            XCTAssertEqual(JarLayers.tone(for: name), red, name)
+    private func demo(_ key: String, _ language: String) throws -> [RezeptZutat] {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+        let bundle = try XCTUnwrap(Bundle(path: path))
+        func text(_ part: String) -> String { bundle.localizedString(forKey: "demo.\(key).\(part)", value: nil, table: nil) }
+        func list(_ part: String) -> [String] { text(part).components(separatedBy: "|").map { $0.trimmingCharacters(in: .whitespaces) } }
+        return make(text("title"), list("ing"), list("steps"))
+    }
+
+    private let risotto = ["320 g Risottoreis", "1 Zwiebel, fein gewürfelt", "2 Zitronen, Saft und Schale", "1 l Gemüsebrühe, heiß",
+                           "120 ml Weißwein", "60 g Parmesan, gerieben", "40 g Butter"]
+
+    func testSameFormInEveryLanguage() {
+        for name in ["Tomaten", "tomatoes", "tomates", "pomodori", "tomaten", "pomidory", "Kirschtomaten"] {
+            XCTAssertEqual(Zutaten.form(for: name), .tomate, name)
+        }
+        for name in ["Knoblauchzehen", "garlic", "gousses d’ail", "dientes de ajo", "aglio", "alho", "knoflook", "czosnku"] {
+            XCTAssertEqual(Zutaten.form(for: name), .knoblauch, name)
         }
     }
 
-    func testOilIsNotAnOlive() {
-        XCTAssertNotEqual(JarLayers.tone(for: "Olivenöl"), JarLayers.tone(for: "schwarze Oliven"))
-        XCTAssertNotEqual(JarLayers.tone(for: "Paprikapulver"), JarLayers.tone(for: "rote Paprika"))
+    func testSimilarWordsStayApart() {
+        XCTAssertEqual(Zutaten.form(for: "Olivenöl"), .oel)
+        XCTAssertEqual(Zutaten.form(for: "oliwy z oliwek"), .oel)
+        XCTAssertEqual(Zutaten.form(for: "schwarze Oliven"), .olive)
+        XCTAssertEqual(Zutaten.form(for: "Paprikapulver"), .paprikapulver)
+        XCTAssertEqual(Zutaten.form(for: "rote Paprika"), .paprika)
+        XCTAssertEqual(Zutaten.form(for: "rote Zwiebeln"), .zwiebelRot)
+        // „1 tsp paprika“ ist das Pulver.
+        XCTAssertEqual(Zutaten.form(for: "paprika", unit: .tsp), .paprikapulver)
+        XCTAssertEqual(Zutaten.form(for: "paprika", unit: nil), .paprika)
     }
 
-    /// Unten liegt, was zuerst in den Topf kommt; mit jedem Schritt steigt der Füllstand.
-    func testOrderAndLevelFollowTheSteps() {
-        let jar = layers(["320 g Reis", "1 Zwiebel", "40 g Butter"], ["Zwiebel dünsten.", "Reis zugeben.", "Butter unterrühren."])
-        XCTAssertEqual(jar.map(\.id), [1, 0, 2])
-        XCTAssertEqual((0..<3).map { JarLayers.filled(jar, through: $0) }, [1, 2, 3])
-        XCTAssertEqual(jar.reduce(0) { $0 + $1.share }, 1, accuracy: 0.0001)
+    func testDemoFormsAgreeInEveryLanguage() throws {
+        for key in ["risotto", "shakshuka", "veg", "apple"] {
+            let german = try demo(key, "de").map(\.form)
+            for language in AppLanguage.codes {
+                XCTAssertEqual(try demo(key, language).map(\.form), german, key + " " + language)
+            }
+        }
     }
 
-    func testManyIngredientsKeepTheLargest() {
-        let many = (1...14).map { "\($0 * 10) g Zutat \($0)" }
-        let jar = layers(many, [])
-        XCTAssertEqual(jar.count, JarLayers.maximum)
-        XCTAssertFalse(jar.contains { $0.id == 0 })
-        XCTAssertTrue(layers([], []).isEmpty)
+    /// Jedes Beispielrezept hat sein eigenes Zeichen, auch das erste Bild unterscheidet sich.
+    func testSignsAreDifferent() throws {
+        for language in AppLanguage.codes {
+            let signs = try ["risotto", "shakshuka", "veg", "apple"].map { Zutaten.zeichen(try demo($0, language)) }
+            XCTAssertEqual(Set(signs.compactMap(\.first)).count, signs.count, language)
+            XCTAssertTrue(signs.allSatisfy { $0.count == 3 }, language)
+            XCTAssertEqual(signs.compactMap(\.first), [.zitrone, .tomate, .feta, .apfel], language)
+        }
+        XCTAssertEqual(Zutaten.zeichen(make("Zitronen-Risotto", risotto)).first, .zitrone)
+        XCTAssertTrue(Zutaten.zeichen([]).isEmpty)
+    }
+
+    func testPiecesMatchTheRecipe() {
+        let list = make("Zitronen-Risotto", risotto)
+        let once = Zutaten.teile(list)
+        XCTAssertEqual(once.count, 8)
+        XCTAssertEqual(once.filter { $0.form == .zitrone }.map(\.big), [true, true])
+        XCTAssertEqual(once.filter(\.big).count, 2)
+        XCTAssertEqual(Zutaten.teile(list, factor: 2).filter { $0.form == .zitrone }.count, 4)
+        XCTAssertEqual(Set(once.map(\.id)).count, once.count)
+    }
+
+    /// Mit jedem Schritt kommen Zutaten dazu; am Ende sind alle dabei.
+    func testIngredientsFollowTheSteps() {
+        let list = make("", ["320 g Reis", "1 Zwiebel", "40 g Butter"], ["Zwiebel dünsten.", "Reis zugeben.", "Butter unterrühren."])
+        XCTAssertEqual(list.map(\.firstStep), [1, 0, 2])
+        XCTAssertEqual((0..<3).map { Zutaten.included(list, through: $0) }, [1, 2, 3])
+    }
+
+    func testLayoutFillsTheWidthWithoutOverlap() {
+        let width: CGFloat = 353
+        for bigs in 0...2 {
+            for count in max(1, bigs)...20 {
+                let placed = Zutaten.place((0..<count).map { $0 < bigs }, width: width, maxHeight: width * 0.66, minColumns: 5)
+                XCTAssertEqual(placed.rects.count, count)
+                XCTAssertLessThanOrEqual(placed.height, width * 0.66 + 0.5)
+                for (index, rect) in placed.rects.enumerated() {
+                    XCTAssertGreaterThan(rect.width, 0)
+                    XCTAssertGreaterThanOrEqual(rect.minX, -0.5)
+                    XCTAssertLessThanOrEqual(rect.maxX, width + 0.5, "\(bigs) von \(count)")
+                    XCTAssertLessThanOrEqual(rect.maxY, placed.height + 0.5)
+                    for other in placed.rects.dropFirst(index + 1) {
+                        let cut = rect.insetBy(dx: 0.5, dy: 0.5).intersection(other.insetBy(dx: 0.5, dy: 0.5))
+                        XCTAssertTrue(cut.isNull || cut.isEmpty, "\(bigs) von \(count)")
+                    }
+                }
+            }
+        }
+    }
+
+    /// Jede Zeichnung lässt sich lesen und bleibt in ihrem Feld.
+    func testEveryDrawingIsReadable() {
+        for form in ZutatForm.allCases {
+            XCTAssertFalse(form.parts.isEmpty, form.rawValue)
+            for part in form.parts {
+                let box = ZutatPfad.path(part.path).boundingRect
+                XCTAssertFalse(box.isNull || (box.width == 0 && box.height == 0), form.rawValue)
+                XCTAssertTrue(CGRect(x: -6, y: -6, width: 112, height: 112).contains(box), "\(form.rawValue) \(box)")
+            }
+        }
+    }
+}
+
+final class MissingTests: XCTestCase {
+    private func row(_ parts: [(String, Double)], had: Double?, state: ShoppingProgress.Row.State = .open) -> ShoppingProgress.Row {
+        let line = ShoppingLine(id: UUID().uuidString, name: "Zwiebel", quantity: parts.map(\.1).reduce(0, +), unit: nil,
+                                recipes: parts.map(\.0), unmerged: [], aisle: .produce,
+                                parts: parts.map { ShoppingPart(recipe: $0.0, quantity: $0.1) })
+        return ShoppingProgress.Row(line: line, full: line, state: state, had: had)
+    }
+
+    /// Eine von drei Zwiebeln ist da: Für das Risotto (1) reicht das, für die Shakshuka (2) morgen nicht.
+    func testOnlyCountsWhatThisRecipeStillNeeds() {
+        let rows = [row([("Risotto", 1), ("Shakshuka", 2)], had: 1), row([("Risotto", 1)], had: nil, state: .checked), row([("Shakshuka", 4)], had: nil)]
+        XCTAssertEqual(ShoppingProgress.missing(rows, for: "Risotto"), 0)
+        XCTAssertEqual(ShoppingProgress.missing(rows, for: "Shakshuka"), 2)
+        // War die Zwiebel für ein früheres Gericht gedacht, fehlt sie heute.
+        XCTAssertEqual(ShoppingProgress.missing([row([("Suppe", 1), ("Risotto", 1)], had: 1)], for: "Risotto", before: ["Suppe"]), 1)
+        XCTAssertEqual(ShoppingProgress.missing([row([("Risotto", 2)], had: nil)], for: "Risotto"), 1)
+    }
+}
+
+final class PhotoTests: XCTestCase {
+    /// Eigene Fotos werden verkleinert abgelegt; ein kaputtes Bild wird abgelehnt.
+    func testPhotoIsShrunk() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let large = UIGraphicsImageRenderer(size: CGSize(width: 2400, height: 1600), format: format).image { context in
+            UIColor.orange.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 2400, height: 1600))
+        }
+        let data = try XCTUnwrap(RezeptFoto.prepared(try XCTUnwrap(large.pngData())))
+        let image = try XCTUnwrap(UIImage(data: data))
+        XCTAssertEqual(max(image.size.width, image.size.height), 1200, accuracy: 1)
+        XCTAssertNil(RezeptFoto.prepared(Data([1, 2, 3])))
+        let recipe = SavedRecipe(draft: RecipeDraft())
+        XCTAssertNil(recipe.photo)
+        recipe.imageData = data
+        XCTAssertNotNil(recipe.photo)
     }
 }
 

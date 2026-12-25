@@ -3,8 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Einkaufsliste: aus dem Plan der gewählten Woche berechnet, gleiche Zutaten zusammengezählt, nach Gang oder Rezept.
-/// Alles, was man im Gehen braucht, liegt unten am Daumen: „Eintrag“, „Im Laden“, und jede Zeile ist ganz tippbar. Oben
-/// zeigt ein Band in den Farben der Zutaten, wie viel schon im Wagen liegt. „Im Laden“: eine Zutat riesig, Knöpfe unten fest.
+/// Oben zeigt eine Reihe, was schon besorgt ist (Form) und was noch fehlt (Punkt); jede Zeile ist ganz tippbar.
+/// Unten am Daumen „Im Laden“: eine Zutat riesig in echter Stückzahl, Knöpfe unten fest.
 struct ShoppingView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppNav.self) private var nav
@@ -60,8 +60,19 @@ struct ShoppingView: View {
         /// Teilmengen je Rezept (für die Verzweigung).
         var parts: [ShoppingPart] = []
         var unit: MeasureUnit?
-        /// Schon besorgte Menge, wenn nur noch ein Rest fehlt („2 schon besorgt“).
+        /// Schon besorgte Menge, wenn nur noch ein Rest fehlt („2 von 4 besorgt“).
         var had: String?
+        /// Stückzahl („4 Zwiebeln“), nil bei Mengen.
+        var pieces: Int?
+
+        /// „Noch 2“, wenn ein Teil schon besorgt ist, sonst „2“.
+        var need: String {
+            if amount.isEmpty || withoutAmount { return "" }
+            return had == nil ? amount : T("shop.still", amount)
+        }
+
+        @MainActor
+        var form: ZutatForm { ZutatCache.form(name, unit: unit) }
 
         /// Berechnete Zeile ohne Menge („etwas Feta nach Geschmack“): eigener Abschnitt „Ohne feste Menge“.
         var withoutAmount: Bool {
@@ -95,18 +106,30 @@ struct ShoppingView: View {
             var item = Item(id: "line:" + line.id, source: .line(row), amount: IngredientFormat.amount(line.quantity, line.unit),
                             name: line.name, recipes: line.recipes, unmerged: line.unmerged, aisle: line.aisle,
                             checked: row.state == .checked, parts: line.parts, unit: line.unit)
-            item.had = row.had.map { IngredientFormat.amount($0, line.unit) }
+            item.had = row.had.map {
+                T("shop.had", IngredientFormat.amount($0, line.unit), IngredientFormat.amount(row.full.quantity, row.full.unit))
+            }
+            item.pieces = Self.pieces(line.quantity, line.unit)
             return item
         }
         result += extras.map { extra in
             // „2 Zitronen“ steht wie die übrigen Zeilen: Menge links, Name daneben.
             let parsed = IngredientParser.parse(extra.text)
             let split = parsed.quantity != nil && parsed.name != parsed.raw
-            return Item(id: "extra:" + extra.id.uuidString, source: .extra(extra),
-                        amount: split ? IngredientFormat.amount(parsed.quantity, parsed.unit) : "", name: split ? parsed.name : extra.text,
-                        recipes: [], unmerged: [], aisle: Aisle(rawValue: extra.aisle) ?? .other, checked: extra.checked)
+            var item = Item(id: "extra:" + extra.id.uuidString, source: .extra(extra),
+                            amount: split ? IngredientFormat.amount(parsed.quantity, parsed.unit) : "", name: split ? parsed.name : extra.text,
+                            recipes: [], unmerged: [], aisle: Aisle(rawValue: extra.aisle) ?? .other, checked: extra.checked)
+            if split {
+                item.unit = parsed.unit
+                item.pieces = Self.pieces(parsed.quantity, parsed.unit)
+            }
+            return item
         }
         return result
+    }
+
+    private static func pieces(_ quantity: Double?, _ unit: MeasureUnit?) -> Int? {
+        Zutaten.pieces(quantity, unit).map { max(1, Int(min($0, 99).rounded(.up))) }
     }
 
     var body: some View {
@@ -124,6 +147,7 @@ struct ShoppingView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 12) {
                             header(open: open, done: done, share: shareBody)
+                            toolLine(sortable: !open.isEmpty)
                             if all.isEmpty && hidden == 0 {
                                 emptyState
                             } else {
@@ -142,7 +166,7 @@ struct ShoppingView: View {
             .clearStatusBar()
             .screenBg()
             .safeAreaInset(edge: .bottom) {
-                if !inStore { thumbBar(open: open, all: all) }
+                if !inStore, undo != nil || !open.isEmpty { thumbBar(open: open, all: all) }
             }
             .navigationTitle(T("tab.shopping"))
             .toolbar(.hidden, for: .navigationBar)
@@ -153,7 +177,7 @@ struct ShoppingView: View {
         }
     }
 
-    /// Kopf: Woche mit ‹ › und Teilen, Titel, darunter das Farbband mit „9 offen, 6 besorgt“.
+    /// Kopf: Woche mit ‹ › und Teilen, Titel, „8 offen, 15 besorgt“ und die Reihe dazu.
     private func header(open: [Item], done: [Item], share: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 0) {
@@ -179,60 +203,79 @@ struct ShoppingView: View {
                     .padding(.trailing, -10)
                 }
             }
-            Text(T("tab.shopping"))
-                .titleStyle()
+            FittedTitle(T("tab.shopping"))
                 .accessibilityAddTraits(.isHeader)
             if !open.isEmpty || !done.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
-                    CartBand(names: done.map(\.name) + open.map(\.name), done: done.count)
-                    Text(T("shop.progress", open.count, done.count))
-                        .font(Typo.note().monospacedDigit())
-                        .foregroundStyle(Palette.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.top, 12)
-                .accessibilityElement(children: .combine)
+                Text(T("shop.progress", open.count, done.count))
+                    .font(Typo.note().monospacedDigit())
+                    .foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
+                FortschrittZeile(forms: (done + open).map { $0.form }, done: done.count)
+                    .padding(.top, 12)
             }
         }
     }
 
+    /// „+ Eintrag“ links, die Ordnung („nach Gang“) rechts.
+    private func toolLine(sortable: Bool) -> some View {
+        let byRecipe = grouping == Grouping.recipe.rawValue
+        let current = byRecipe ? T("shop.byRecipe") : T("shop.byAisle")
+        return Adaptive(spacing: 8) {
+            Button { showAdd = true } label: {
+                toolLabel(T("shop.add"), symbol: "plus", leading: true)
+            }
+            .buttonStyle(.plain)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+            if sortable {
+                Button {
+                    Haptics.tick()
+                    grouping = byRecipe ? Grouping.aisle.rawValue : Grouping.recipe.rawValue
+                } label: {
+                    toolLabel(current, symbol: "arrow.up.arrow.down", leading: false)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("shop.sort.a11y", current))
+            }
+        }
+        .padding(.bottom, -12)
+    }
+
+    private func toolLabel(_ title: String, symbol: String, leading: Bool) -> some View {
+        HStack(spacing: 6) {
+            if leading { Image(systemName: symbol) }
+            Text(title).lineLimit(1).minimumScaleFactor(0.8)
+            if !leading { Image(systemName: symbol).font(.system(.footnote, design: .default, weight: .semibold)) }
+        }
+        .font(Typo.bodyBold())
+        .foregroundStyle(Palette.ink)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+    }
+
     private var emptyState: some View {
-        EmptyShelf(title: T("shop.empty.title"), text: T("shop.empty.text")) {
+        LeereSeite(form: .tomate, title: T("shop.empty.title"), text: T("shop.empty.text")) {
             Button(T("shop.empty.button")) { nav.tab = .plan }
-                .buttonStyle(SoftButtonStyle())
+                .buttonStyle(FilledButtonStyle())
         }
         .padding(.top, 20)
     }
 
-    /// Am Daumen: „Eintrag“ und „Im Laden“; direkt nach dem Abhaken steht darüber „Rückgängig“.
+    /// Am Daumen: „Im Laden“; direkt nach dem Abhaken steht darüber „Rückgängig“.
     private func thumbBar(open: [Item], all: [Item]) -> some View {
         VStack(spacing: 8) {
             if let undo { undoBar(undo, all: all) }
-            HStack(spacing: 10) {
+            if !open.isEmpty {
                 Button {
-                    showAdd = true
+                    Haptics.tap()
+                    withAnimation(.easeInOut(duration: 0.2)) { inStore = true }
                 } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "plus")
-                        Text(T("shop.add"))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
-                    .frame(maxWidth: open.isEmpty ? .infinity : nil)
+                    Text(T("shop.store"))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
-                .buttonStyle(SoftButtonStyle())
-                if !open.isEmpty {
-                    Button {
-                        Haptics.tap()
-                        withAnimation(.easeInOut(duration: 0.2)) { inStore = true }
-                    } label: {
-                        Text(T("shop.store"))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
-                    .buttonStyle(FilledButtonStyle())
-                    .accessibilityHint(T("shop.store.hint"))
-                }
+                .buttonStyle(FilledButtonStyle())
+                .accessibilityHint(T("shop.store.hint"))
             }
         }
         .padding(.horizontal, 20)
@@ -258,33 +301,16 @@ struct ShoppingView: View {
         .buttonStyle(.plain)
     }
 
-    /// Ordnung („nach Gang“), Gang-Abschnitte, „Ohne feste Menge“, Erledigtes am Ende.
+    /// Gang-Abschnitte, „Ohne feste Menge“, Erledigtes am Ende.
     private func receipt(open: [Item], done: [Item]) -> some View {
-        let byRecipe = grouping == Grouping.recipe.rawValue
-        let current = byRecipe ? T("shop.byRecipe") : T("shop.byAisle")
         let counted = open.filter { !$0.withoutAmount }
         let vague = open.filter(\.withoutAmount)
         return VStack(alignment: .leading, spacing: 0) {
             if open.isEmpty {
-                allDone(done)
-            } else {
-                Button {
-                    Haptics.tick()
-                    grouping = byRecipe ? Grouping.aisle.rawValue : Grouping.recipe.rawValue
-                } label: {
-                    HStack(spacing: 5) {
-                        Text(current)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                        Image(systemName: "arrow.up.arrow.down").font(.system(.caption, design: .default, weight: .semibold))
-                    }
-                    .font(Typo.note().weight(.semibold))
-                    .foregroundStyle(Palette.ink)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("shop.sort.a11y", current))
+                Text(T("shop.allDone"))
+                    .titleStyle()
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 20)
             }
             groups(counted)
             if !vague.isEmpty { group(title: T("shop.noAmount"), vague) }
@@ -292,23 +318,10 @@ struct ShoppingView: View {
         }
     }
 
-    /// Alles besorgt: das Glas aus allen Zutaten der Woche steht voll auf dem Brett.
-    private func allDone(_ done: [Item]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            JarView(layers: Self.jar(done), seed: 11, width: 150, look: done.isEmpty ? .open : .full)
-                .frame(maxWidth: .infinity)
-            ShelfBoard(bleed: 20)
-            Text(T("shop.allDone"))
-                .titleStyle(Typo.dishTitle())
-                .padding(.top, 18)
-        }
-        .padding(.top, 16)
-        .padding(.bottom, 8)
-    }
-
-    /// Ein Glas aus Einkaufsposten.
-    private static func jar(_ items: [Item]) -> [JarLayer] {
-        JarCache.layers(ingredients: items.prefix(9).map { $0.amount.isEmpty ? $0.name : $0.amount + " " + $0.name }, steps: [])
+    /// Alles Besorgte aufgeschnitten nebeneinander (Seite „Im Laden“, wenn nichts mehr offen ist).
+    private func cart(_ items: [Item]) -> some View {
+        let lines = items.prefix(16).map { $0.amount.isEmpty ? $0.name : $0.amount + " " + $0.name }
+        return Auslage(ZutatCache.zutaten(title: "", ingredients: lines, steps: []), ratio: 1, minColumns: 5, entrance: true)
     }
 
     @ViewBuilder
@@ -339,7 +352,7 @@ struct ShoppingView: View {
         return titles.filter { $0 != mine } + (seen.contains(mine) ? [mine] : [])
     }
 
-    /// Abschnitt-Überschrift („Obst & Gemüse“): schmal und fett.
+    /// Abschnitt-Überschrift („Obst & Gemüse“).
     private func groupHeader(_ title: String) -> some View {
         Text(title)
             .font(Typo.section())
@@ -361,38 +374,33 @@ struct ShoppingView: View {
         }
     }
 
-    /// Zeile: Menge und Zutat als Einheit, rechts das Abhakfeld (34 pt); die ganze Zeile ist tippbar. Darunter kompakt die Herkunft:
-    /// ein Rezept als Name, mehrere als „2 Rezepte ⌄“ (aufgeklappt mit Teilmengen). Ohne Menge steht der Originaltext darunter.
+    /// Zeile: Form, „**Noch 2** rote Paprika“, darunter „2 von 4 besorgt · 2 Rezepte ⌄“, rechts das Abhakfeld. Die ganze Zeile
+    /// hakt ab, nur „2 Rezepte ⌄“ klappt die Teilmengen auf.
     private func row(_ item: Item) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button {
-                toggle(item)
-            } label: {
-                HStack(alignment: .center, spacing: 12) {
-                    LayerChip(item.name, faded: item.checked)
-                    LineAmount(amount: item.withoutAmount ? "" : item.amount) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(item.name)
-                                .font(.system(.body, design: .default, weight: .medium))
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                            if !item.checked { hints(item) }
-                        }
-                    }
-                    CheckBox(checked: item.checked)
+        HStack(alignment: .center, spacing: 12) {
+            ZutatIcon(form: item.form, faded: item.checked)
+            VStack(alignment: .leading, spacing: 1) {
+                rowTitle(item)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .strikethrough(item.checked, color: Palette.sub)
+                    .foregroundStyle(item.checked ? Palette.sub : Palette.ink)
+                if !item.checked {
+                    hints(item)
+                    if opened.contains(item.id), showsBranch(item) { origin(item).padding(.top, 2) }
                 }
-                .foregroundStyle(item.checked ? Palette.sub : Palette.ink)
-                .strikethrough(item.checked, color: Palette.sub)
-                .padding(.top, 10)
-                .padding(.bottom, showsBranch(item) ? 2 : 10)
-                .frame(minHeight: 56)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(item.checked ? .isSelected : [])
-            if showsBranch(item) { branch(item) }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            CheckBox(checked: item.checked)
         }
+        .padding(.vertical, 6)
+        .frame(minHeight: 54)
+        .contentShape(Rectangle())
+        .onTapGesture { toggle(item) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken(item))
+        .accessibilityAddTraits(item.checked ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { toggle(item) }
         .contextMenu {
             switch item.source {
             case .line(let row):
@@ -424,6 +432,21 @@ struct ShoppingView: View {
         }
     }
 
+    private func rowTitle(_ item: Item) -> Text {
+        let name = Text(item.name).font(Typo.body())
+        guard !item.need.isEmpty else { return name }
+        return Text(item.need).font(Typo.amount()) + Text(verbatim: " ") + name
+    }
+
+    /// Für VoiceOver: Menge, Zutat, Stand und alle Rezepte mit ihren Teilmengen.
+    private func spoken(_ item: Item) -> String {
+        var parts = [item.need.isEmpty ? item.name : item.need + " " + item.name]
+        if let had = item.had { parts.append(had) }
+        parts += item.unmerged
+        parts += originLines(item)
+        return parts.joined(separator: ", ")
+    }
+
     /// „Anderer Gang“: Zutat von Hand zuordnen (gilt auch für spätere Listen).
     private func aisleMenu(_ item: Item, move: @escaping (Aisle) -> Void) -> some View {
         Menu {
@@ -445,16 +468,24 @@ struct ShoppingView: View {
         aisleChange += 1
     }
 
-    /// Kleine Zeilen unter dem Namen: schon Besorgtes, Unklares, Herkunft aus einem Rezept.
+    /// Kleine Zeilen unter dem Namen: Unklares, schon Besorgtes und Herkunft.
     @ViewBuilder
     private func hints(_ item: Item) -> some View {
-        Group {
-            if let had = item.had { Text(T("shop.had", had)) }
+        VStack(alignment: .leading, spacing: 1) {
             if !item.unmerged.isEmpty {
                 Text(item.withoutAmount ? item.unmerged.map { "„" + $0 + "“" }.joined(separator: " · ")
                      : T("shop.check", item.unmerged.joined(separator: ", ")))
             }
-            if showsOrigin(item), item.recipes.count == 1 { Text(item.recipes[0]) }
+            Adaptive(spacing: 5) {
+                if let had = item.had {
+                    Text(showsOrigin(item) && !typeSize.isAccessibilitySize ? had + " ·" : had)
+                }
+                if showsBranch(item) {
+                    branchButton(item)
+                } else if showsOrigin(item) {
+                    Text(item.recipes[0])
+                }
+            }
         }
         .font(Typo.small())
         .foregroundStyle(Palette.sub)
@@ -464,36 +495,25 @@ struct ShoppingView: View {
 
     private func showsBranch(_ item: Item) -> Bool { showsOrigin(item) && item.recipes.count > 1 }
 
-    /// „2 Rezepte ⌄“, aufgeklappt mit den Teilmengen.
-    private func branch(_ item: Item) -> some View {
+    /// „2 Rezepte ⌄“: klappt die Teilmengen auf.
+    private func branchButton(_ item: Item) -> some View {
         let open = opened.contains(item.id)
-        return VStack(alignment: .leading, spacing: 4) {
-            Button {
-                Haptics.tick()
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    if open { opened.remove(item.id) } else { opened.insert(item.id) }
-                }
-            } label: {
-                HStack(spacing: 4) {
-                    Text(TN("books.count", item.recipes.count))
-                    Image(systemName: open ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .semibold))
-                }
-                .font(Typo.small())
-                .foregroundStyle(Palette.sub)
-                .frame(minHeight: 44, alignment: .top)
-                .padding(.trailing, 24)
-                .contentShape(Rectangle())
+        return Button {
+            Haptics.tick()
+            withAnimation(.easeInOut(duration: 0.2)) {
+                if open { opened.remove(item.id) } else { opened.insert(item.id) }
             }
-            .buttonStyle(.plain)
-            .accessibilityValue(item.recipes.joined(separator: ", "))
-            if open {
-                origin(item)
-                    .padding(.top, -20)
-                    .padding(.bottom, 12)
+        } label: {
+            HStack(spacing: 4) {
+                Text(TN("books.count", item.recipes.count))
+                Image(systemName: open ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .semibold))
             }
+            // Größere Tippfläche, ohne die Zeile höher zu machen.
+            .padding(EdgeInsets(top: 10, leading: 4, bottom: 14, trailing: 28))
+            .contentShape(Rectangle())
+            .padding(EdgeInsets(top: -10, leading: -4, bottom: -14, trailing: -28))
         }
-        .padding(.leading, typeSize.isAccessibilitySize ? 0 : 42)
-        .padding(.bottom, open ? 0 : -14)
+        .buttonStyle(.plain)
     }
 
     /// Herkunft zeigen: nach Gang immer, nach Rezept nur bei mehreren Rezepten; nie bei Erledigtem.
@@ -502,18 +522,22 @@ struct ShoppingView: View {
     }
 
     /// Teilmengen je Rezept: „2 Stück · Ofengemüse“.
-    private func origin(_ item: Item) -> some View {
+    private func originLines(_ item: Item) -> [String] {
         let parts = item.parts.isEmpty ? item.recipes.map { ShoppingPart(recipe: $0, quantity: nil) } : item.parts
-        return VStack(alignment: .leading, spacing: 3) {
-            ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
-                let amount = IngredientFormat.amount(part.quantity, item.unit)
-                Text(amount.isEmpty ? part.recipe : amount + " · " + part.recipe)
-                    .fixedSize(horizontal: false, vertical: true)
+        return parts.map { part in
+            let amount = IngredientFormat.amount(part.quantity, item.unit)
+            return amount.isEmpty ? part.recipe : amount + " · " + part.recipe
+        }
+    }
+
+    private func origin(_ item: Item) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            ForEach(Array(originLines(item).enumerated()), id: \.offset) { _, line in
+                Text(line).fixedSize(horizontal: false, vertical: true)
             }
         }
         .font(Typo.small())
         .foregroundStyle(Palette.sub)
-        .accessibilityElement(children: .combine)
     }
 
     private func doneSection(_ done: [Item]) -> some View {
@@ -652,20 +676,16 @@ struct ShoppingView: View {
                     }
                 }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                CartBand(names: done.map(\.name) + queue.map(\.name), done: done.count)
+                FortschrittZeile(forms: (done + queue).map { $0.form }, done: done.count)
                     .padding(.top, 8)
                 if let current = queue.first {
                     storeItem(current)
-                        .padding(.top, 36)
-                    let next = Array(queue.dropFirst().prefix(3))
-                    if !next.isEmpty { storeNext(next).padding(.top, 40) }
+                        .padding(.top, 32)
+                    if queue.count > 1 { storeNext(queue[1]).padding(.top, 24) }
                 } else {
-                    JarView(layers: Self.jar(done), seed: 11, width: 210)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 48)
-                    ShelfBoard(bleed: 20)
-                    Text(T("shop.allDone"))
-                        .titleStyle()
+                    cart(done)
+                        .padding(.top, 32)
+                    FittedTitle(T("shop.allDone"))
                         .accessibilityAddTraits(.isHeader)
                         .padding(.top, 24)
                 }
@@ -682,23 +702,20 @@ struct ShoppingView: View {
         withAnimation(.easeInOut(duration: 0.2)) { inStore = false }
     }
 
-    /// Eine Zutat, auf Armlänge lesbar.
+    /// Eine Zutat, auf Armlänge lesbar: Bild in echter Stückzahl, Menge riesig, Name, Gang.
     private func storeItem(_ item: Item) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 10) {
-                LayerChip(item.name)
-                Text(item.withoutAmount ? T("shop.noAmount") : item.aisle.title)
-                    .font(Typo.body())
-                    .foregroundStyle(Palette.sub)
-                    .fixedSize(horizontal: false, vertical: true)
+            StueckBild(form: item.form, pieces: item.pieces, height: typeSize.isAccessibilitySize ? 120 : 176)
+            if !item.need.isEmpty {
+                // Die leichten Ziffern haben links Luft: optisch an die Kante des Namens rücken.
+                BigNumber(item.need, size: 84, limit: 110)
+                    .padding(.leading, -5)
+                    .padding(.top, 18)
             }
-            if !item.amount.isEmpty {
-                BigNumber(item.amount, size: 76)
-                    .padding(.top, 14)
-            }
-            FittedTitle(item.name, size: item.amount.isEmpty ? 60 : 48)
-                .padding(.top, item.amount.isEmpty ? 14 : 0)
+            FittedTitle(item.name, size: item.need.isEmpty ? 54 : 40, limit: 72)
+                .padding(.top, item.need.isEmpty ? 18 : 0)
             VStack(alignment: .leading, spacing: 2) {
+                Text([item.withoutAmount ? T("shop.noAmount") : item.aisle.title, item.had].compactMap { $0 }.joined(separator: " · "))
                 if !item.unmerged.isEmpty {
                     Text(item.unmerged.map { "„" + $0 + "“" }.joined(separator: " · "))
                 }
@@ -709,32 +726,32 @@ struct ShoppingView: View {
             .font(Typo.body())
             .foregroundStyle(Palette.sub)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 12)
+            .padding(.top, 10)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
-    private func storeNext(_ next: [Item]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Kicker(T("cook.after"))
-                .padding(.bottom, 6)
-            ForEach(next) { item in
-                Hairline()
-                HStack(spacing: 12) {
-                    LayerChip(item.name)
-                    Text(item.amount.isEmpty ? item.name : item.amount + " " + item.name)
-                        .font(Typo.body())
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .foregroundStyle(Palette.ink)
-                .padding(.vertical, 10)
-                .accessibilityElement(children: .combine)
+    /// „Danach: 2 Zwiebeln“.
+    private func storeNext(_ item: Item) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Hairline()
+            HStack(spacing: 12) {
+                Text(T("cook.after"))
+                    .foregroundStyle(Palette.sub)
+                    .lineLimit(1)
+                    .fixedSize()
+                ZutatIcon(form: item.form)
+                rowTitle(item)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .font(Typo.body())
         }
+        .accessibilityElement(children: .combine)
     }
 
-    /// Fest am Daumen: „Später“, „Im Wagen“ (92 pt), direkt nach dem Abhaken „Rückgängig“.
+    /// Fest am Daumen: „Später“, „Im Wagen“ (72 pt), direkt nach dem Abhaken „Rückgängig“.
     @ViewBuilder
     private func storeBar(_ queue: [Item], all: [Item]) -> some View {
         VStack(spacing: 4) {
@@ -746,11 +763,11 @@ struct ShoppingView: View {
                     toggle(current)
                 } label: {
                     Text(T("shop.store.inCart"))
-                        .font(.system(.title, design: .default, weight: .bold).width(.condensed))
+                        .font(.system(.title2, design: .default, weight: .semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
-                .buttonStyle(FilledButtonStyle(height: 92))
+                .buttonStyle(FilledButtonStyle(height: Look.bigButton))
                 .accessibilityHint(current.name)
                 if queue.count > 1 {
                     // Nicht gefunden oder anderer Gang: ans Ende stellen, nicht abhaken.
@@ -899,60 +916,6 @@ struct ShoppingView: View {
     }
 }
 
-/// Fortschritt des Einkaufs in den Farben der Zutaten: Besorgtes voll, Offenes blass.
-struct CartBand: View {
-    let names: [String]
-    let done: Int
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        let dark = scheme == .dark
-        let tones = names.map { JarCache.tone($0) }
-        let done = self.done
-        let shape = RoundedRectangle(cornerRadius: 7, style: .continuous)
-        Canvas { context, size in
-            guard !tones.isEmpty else { return }
-            let step = size.width / CGFloat(tones.count)
-            for (index, tone) in tones.enumerated() {
-                var part = context
-                part.translateBy(x: CGFloat(index) * step, y: 0)
-                part.opacity = index < done ? 1 : 0.16
-                let area = CGRect(x: 0, y: 0, width: max(1, step - 1.5), height: size.height)
-                part.clip(to: Path(area))
-                JarPainter.chip(tone, dark: dark, in: &part, size: area.size)
-            }
-        }
-        .frame(height: 18)
-        .clipShape(shape)
-        .overlay(shape.strokeBorder(Palette.glassEdge, lineWidth: 1))
-        .accessibilityHidden(true)
-    }
-}
-
-/// Menge und Zutat dicht beieinander: Menge fett über dem Namen bei sehr großer Schrift, sonst davor.
-struct LineAmount<Content: View>: View {
-    let amount: String
-    @ViewBuilder let content: () -> Content
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        if typeSize.isAccessibilitySize {
-            AmountColumn(amount: amount, content: content)
-        } else {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                if !amount.isEmpty {
-                    Text(amount)
-                        .font(Typo.amount())
-                        .lineLimit(1)
-                        .fixedSize()
-                }
-                content()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-}
-
 /// Eigene Einträge: mehrere Zeilen auf einmal (je Zeile ein Eintrag).
 struct ShoppingAddSheet: View {
     @Environment(\.modelContext) private var context
@@ -1026,7 +989,7 @@ struct StaplesEditor: View {
             } footer: {
                 Text(T("staples.footer"))
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Palette.tile)
             Section {
                 if staples.isEmpty {
                     Text(T("shop.staples.none")).foregroundStyle(Palette.sub)
@@ -1040,7 +1003,7 @@ struct StaplesEditor: View {
                     try? context.save()
                 }
             }
-            .listRowBackground(Palette.card)
+            .listRowBackground(Palette.tile)
         }
         .scrollContentBackground(.hidden)
         .screenBg()

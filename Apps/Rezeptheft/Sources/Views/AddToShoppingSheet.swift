@@ -2,16 +2,16 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Abhakfeld im Grundstil (34 × 34, Radius 11): Rand 1,8 pt mit 3:1-Kontrast; abgehakt dunkel gefüllt.
+/// Abhakfeld im Grundstil (32 × 32, Radius 10): Rand mit 3:1-Kontrast; abgehakt dunkel gefüllt.
 struct CheckBox: View {
     let checked: Bool
     var size: CGFloat = Look.check
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: size * Look.checkRadius / Look.check, style: .continuous)
         ZStack {
-            shape.fill(checked ? Palette.ink : Palette.card)
-            shape.strokeBorder(checked ? Color.clear : Palette.checkLine, lineWidth: Look.checkBorder)
+            shape.fill(checked ? Palette.ink : Palette.bg)
+            shape.strokeBorder(checked ? Color.clear : Palette.checkLine, lineWidth: Look.border)
             if checked {
                 Image(systemName: "checkmark")
                     .font(.system(size: size * 0.42, weight: .semibold))
@@ -89,10 +89,10 @@ struct AddToShoppingSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     HStack(alignment: .center, spacing: 16) {
-                        RecipeJar(recipe: recipe, width: 58)
+                        RezeptBild(recipe: recipe, width: 72)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(recipe.title)
-                                .titleStyle(Typo.dishTitle())
+                                .titleStyle()
                                 .accessibilityAddTraits(.isHeader)
                             Text(T("tolist.week", WeekLabel.range(weekStart)))
                                 .font(Typo.note())
@@ -103,11 +103,11 @@ struct AddToShoppingSheet: View {
                     if planned {
                         Text(T("tolist.planned"))
                             .font(Typo.note())
-                            .foregroundStyle(Palette.onTint)
+                            .foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(14)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .softFill(Palette.tint)
+                            .softFill(Palette.tile)
                     }
                     servingsRow
                     ingredientCard
@@ -168,7 +168,7 @@ struct AddToShoppingSheet: View {
                 if servings > 1 { servings -= 1; Haptics.tick() }
             }
             Text("\(servings)")
-                .font(Typo.quantity())
+                .font(Typo.section().monospacedDigit())
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
                 .frame(minWidth: 36)
@@ -211,7 +211,7 @@ struct AddToShoppingSheet: View {
             if off.contains(index) { off.remove(index) } else { off.insert(index) }
         } label: {
             HStack(alignment: .center, spacing: 12) {
-                LayerChip(line.name, faded: !on)
+                ZutatIcon(line.name.isEmpty ? line.raw : line.name, unit: line.unit, faded: !on)
                 VStack(alignment: .leading, spacing: 2) {
                     let amount = IngredientFormat.amount(line)
                     if !amount.isEmpty {
@@ -231,7 +231,7 @@ struct AddToShoppingSheet: View {
                     }
                 }
                 Spacer(minLength: 0)
-                CheckBox(checked: on, size: 30)
+                CheckBox(checked: on)
             }
             .foregroundStyle(on ? Palette.ink : Palette.sub)
             .padding(.vertical, 8)

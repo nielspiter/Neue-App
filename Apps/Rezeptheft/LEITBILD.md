@@ -123,3 +123,8 @@ beim Speichern, Aufbau der Rezeptseite, Plan-Ansicht (Liste oder Raster), Bezahl
    das iPhone selbst lesen; Fotos und Bildschirmfotos liest die Texterkennung von Apple auf dem Gerät. Nur Videos ohne Text
    bräuchten eine KI-Auswertung (Daten verlassen das Handy → nur mit Ja des Inhabers, siehe Soll).
 4. Bezahlseite ehrlich: Gratis-Grenze klar, Probezeit nicht erzwingen, kein Wochenabo.
+
+## 7. Eigenes Aussehen (Stand 25.12.2026)
+Vom Leitbild bleiben nur die Abläufe. Statt Food-Fotos aus dem Netz zeigt CookTab jedes Rezept als seine eigenen Zutaten,
+aufgeschnitten und in echter Stückzahl (Bildwelt „Aufgeschnitten“, Einzelheiten in `APP.md`). Dieselben Formen zeigen, was
+schon im Topf und was schon besorgt ist. Wer will, legt ein eigenes Foto ins Rezept.

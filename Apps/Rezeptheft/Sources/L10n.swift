@@ -76,8 +76,8 @@ func T(_ key: String, _ args: CVarArg...) -> String {
 /// Die polnischen Texte nennen die Zahl hinter einem Doppelpunkt („Porcje: 5“) und brauchen keine weiteren Formen.
 func TN(_ key: String, _ count: Int) -> String {
     if count == 1 {
-        let one = T(key + ".one")
-        if one != key + ".one" { return one }
+        let one = key + ".one"
+        if T(one) != one { return T(one, count) }
     }
     return T(key, count)
 }

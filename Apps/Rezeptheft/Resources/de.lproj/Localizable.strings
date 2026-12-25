@@ -72,8 +72,8 @@
 "paywall.free" = "Ohne Abo bleiben Wochenplan, Einkaufsliste, Kochmodus und selbst geschriebene Rezepte unbegrenzt.";
 
 /* Fragebogen */
-"q.welcome.title" = "Ihre Rezepte, gut sichtbar im Regal";
-"q.welcome.sub" = "Jedes Glas ist ein Rezept, jede Schicht eine Zutat.";
+"q.welcome.title" = "Ihre Rezepte auf einen Blick";
+"q.welcome.sub" = "Jede Form ist eine Zutat, jede Zahl stimmt.";
 "q.household.title" = "Für wie viele Personen kochen Sie meistens?";
 "q.household.1" = "Für mich";
 "q.household.2" = "Zu zweit";
@@ -105,10 +105,9 @@
 "common.done" = "Fertig";
 "common.edit" = "Bearbeiten";
 "common.minutes" = "%d Min";
-"common.plus" = "Plus";
 "common.save" = "Speichern";
 "common.servings" = "%d Portionen";
-"ready.title" = "Ihr Regal steht";
+"ready.title" = "Alles bereit";
 "ready.sub" = "Mit jedem Rezept, das Sie einplanen, füllt sich ein Tag. Ein Konto brauchen Sie nicht.";
 "ready.fast.title" = "Der schnellste Weg";
 "ready.fast.text" = "In Safari auf Teilen → Kopieren. Dann hier auf Plus → Link einfügen.";
@@ -116,7 +115,7 @@
 "home.today.none" = "Für heute planen";
 "home.empty.title" = "Speichern Sie Ihr erstes Rezept";
 "home.empty.text" = "Link einfügen, Text einfügen oder selbst schreiben. Danach planen Sie die Woche und bekommen die Einkaufsliste.";
-"home.empty.button" = "Rezept speichern";
+"home.empty.button" = "Rezept hinzufügen";
 "add.title" = "Rezept speichern";
 "add.link" = "Link einfügen";
 "add.link.sub" = "Webseite. Instagram, TikTok und YouTube, wenn das Rezept dort als Text steht.";
@@ -143,7 +142,6 @@
 "review.steps.add" = "Schritte eintragen";
 "review.edit.ingredients.hint" = "Eine Zeile je Zutat, z. B. „200 g Mehl“.";
 "review.edit.steps.hint" = "Eine Zeile je Schritt.";
-"review.minutes.none" = "– Min";
 "review.minutes.less" = "5 Minuten weniger";
 "review.minutes.more" = "5 Minuten mehr";
 "review.book" = "Kochbuch";
@@ -249,19 +247,18 @@
 "settings.language" = "Sprache";
 "settings.language.system" = "Wie das iPhone";
 "settings.units" = "Einheiten";
-"settings.household" = "Haushalt: %d Personen";
 "settings.meals" = "Mahlzeiten im Plan";
 "settings.meals.value" = "%d am Tag";
 "settings.meals.footer" = "Diese Mahlzeiten stehen beim Einplanen zur Wahl. Mindestens eine bleibt an.";
 "settings.staples.value" = "%d Zutaten";
-"settings.aisles" = "Gänge-Reihenfolge";
+"settings.aisles" = "Eigene Gang-Reihenfolge";
 "settings.aisles.standard" = "Standard";
 "settings.aisles.own" = "Eigene";
 "settings.aisles.footer" = "Ziehen Sie die Gänge in die Reihenfolge Ihres Supermarkts.";
 "settings.aisles.reset" = "Standard wiederherstellen";
 "demo.book.quick" = "Schnell & warm";
 "demo.book.baking" = "Backen";
-"demo.book.sunday" = "Sonntag";
+"demo.book.sunday" = "Sonntagsessen";
 "demo.staple.salt" = "Salz";
 "demo.staple.pepper" = "Pfeffer";
 "demo.staple.oil" = "Olivenöl";
@@ -292,7 +289,6 @@
 "stamp.manual" = "Von Hand";
 "detail.servings.label" = "Portionen";
 "detail.ingredients.for" = "Zutaten · für %d";
-"detail.steps.head" = "Zubereitung · %d Schritte";
 "cook.after" = "Danach";
 "plan.week.title" = "KW %d";
 "shop.sort.a11y" = "Ordnen: %@";
@@ -369,11 +365,6 @@
 "add.group.words" = "Mit eigenen Worten";
 "add.onlyPlus" = "nur mit Plus";
 "add.oneImport" = "1 Import";
-"review.ask.one" = "1 Rückfrage";
-"review.ask.many" = "%d Rückfragen";
-"review.col.amount" = "Menge";
-"review.col.unit" = "Einheit";
-"review.col.name" = "Zutat";
 "review.noAmount" = "ohne feste Menge · wird so übernommen";
 "detail.units" = "Einheiten";
 "cook.forStep" = "Für diesen Schritt";
@@ -383,7 +374,6 @@
 
 /* Runde 2: CookTab, Speise-Zeichnungen, Einkauf mit Verzweigung, Rückfragen mit Antwortknöpfen. */
 "home.today.latest" = "Zuletzt gespeichert";
-"books.all.count" = "Alle Rezepte · %d";
 "books.count" = "%d Rezepte";
 "review.ask.size.can" = "Wie viel enthält die Dose?";
 "review.ask.size.jar" = "Wie viel enthält das Glas?";
@@ -415,8 +405,6 @@
 "cook.timer.silent" = "Mitteilungen sind aus. Der Ton kommt nur, solange CookTab offen ist.";
 "cook.textAmounts" = "Mengen im Text gelten für %d Portionen.";
 "cook.textAmounts.one" = "Mengen im Text gelten für %d Portion.";
-"count.items" = "%d Posten";
-"count.items.one" = "%d Posten";
 "plan.entry.edit" = "%@ ändern";
 "profile.plus.noPrice" = "Mit Preis und Laufzeit ansehen";
 "profile.restore.ok" = "CookTab Plus ist wieder aktiv.";
@@ -426,7 +414,7 @@
 "review.line.delete" = "Zeile löschen";
 "review.servings.unknown" = "Im Rezept stand keine Portionenzahl. Bitte prüfen Sie sie, danach rechnet CookTab alle Mengen um.";
 "shop.aisle.move" = "In anderen Gang legen";
-"shop.had" = "%@ schon besorgt";
+"shop.had" = "%1$@ von %2$@ besorgt";
 "shop.hidden" = "%d erledigte Posten ausgeblendet";
 "shop.hidden.one" = "%d erledigter Posten ausgeblendet";
 "shop.hidden.show" = "Wieder zeigen";
@@ -439,30 +427,28 @@
 "common.servings.one" = "%d Portion";
 "detail.ingredients.for.one" = "Zutaten · für %d";
 "detail.steps.count.one" = "%d Schritt";
-"detail.steps.head.one" = "Zubereitung · %d Schritt";
 "plan.meals.count.one" = "%d Mahlzeit";
 "plan.meals.recipes.one" = "aus %d Rezept";
 "review.more.lines.one" = "+ %d weitere Zutat";
-"settings.household.one" = "Haushalt: %d Person";
 "settings.staples.value.one" = "%d Zutat";
 "share.servings.one" = "Für %d Portion";
 "shop.listed.skipped.one" = "%d abgewählt";
 "tolist.add.one" = "%d Zutat auf die Liste";
 
-/* Bildwelt Schichtglas: Regal, Kochansicht, Bezahlseite, Familienrezepte */
+/* Kochansicht, Bezahlseite, Familienrezepte */
 "home.shop.nothing" = "nichts offen";
 "plan.entry.cooked" = "Gekocht";
 "cook.finished.title" = "Guten Appetit!";
 "cook.finished.text" = "„%@“ ist gekocht.";
 "cook.finished.note" = "Notiz fürs nächste Mal";
-"shop.progress" = "%1$d offen, %2$d im Wagen";
+"shop.progress" = "%1$d offen, %2$d besorgt";
 "review.person" = "Von wem?";
 "review.person.placeholder" = "z. B. Oma";
 "detail.from" = "von %@";
 "demo.apple.person" = "Oma Lene";
 "demo.plan.free" = "Reste";
 "books.loose" = "Ohne Kochbuch";
-"books.none.text" = "Speichern Sie ein Rezept, dann steht hier das erste Glas.";
+"books.none.text" = "Speichern Sie ein Rezept, dann steht es hier.";
 "books.empty.text" = "Öffnen Sie ein Rezept und wählen Sie unter „…“ dieses Kochbuch.";
 "profile.kitchen" = "Küche";
 "profile.count.books" = "%d Kochbücher";
@@ -470,8 +456,38 @@
 "profile.count.weeks" = "%d Wochen geplant";
 "profile.count.weeks.one" = "%d Woche geplant";
 "plus.headline" = "Platz für alle Ihre Rezepte";
-"plus.b.imports" = "Beliebig viele Rezepte aus Links und Texten holen";
-"plus.b.photo" = "Kochbuch-Seiten und Bildschirmfotos einlesen";
-"plus.b.aisles" = "Den Einkauf nach den Gängen Ihres Supermarkts ordnen";
+"plus.b.imports" = "Beliebig viele Rezepte importieren";
+"plus.b.photo" = "Kochbuch-Seiten fotografieren und einlesen";
+"plus.b.aisles" = "Einkauf in eigener Gang-Reihenfolge";
 "plus.perMonth" = "%@ im Monat";
 "plus.example" = "Beispiele";
+
+/* Bildwelt Aufgeschnitten: fehlende Zutaten, Kochfortschritt, Timer, Fotos, Rückfragen */
+"home.example" = "Beispiel: %@";
+"home.missing" = "Es fehlen noch %d Zutaten";
+"home.missing.one" = "Es fehlt noch %d Zutat";
+"plan.day.none" = "Nichts geplant";
+"plan.day.add" = "Gericht planen";
+"detail.amountFor" = "Menge für";
+"cook.included" = "%1$d von %2$d Zutaten sind dabei";
+"cook.included.one" = "1 von %d Zutaten ist dabei";
+"cook.timer.of" = "von %@";
+"cook.timer.plusOne" = "+1 Min";
+"unit.l.long" = "Liter";
+"unit.l.long.pl" = "Liter";
+"shop.still" = "Noch %@";
+"photo.add" = "Foto hinzufügen";
+"photo.change" = "Foto ändern";
+"photo.remove" = "Foto entfernen";
+"review.minutes.ask" = "Dauer?";
+"review.ask.go" = "%d Rückfragen beantworten";
+"review.ask.go.one" = "Rückfrage beantworten";
+"settings.household.title" = "Haushalt";
+"settings.people" = "%d Personen";
+"settings.people.one" = "%d Person";
+"settings.withPlus" = "Mit Plus";
+"profile.plus.trial" = "%1$d Tage gratis, dann %2$@ im Jahr";
+"plus.trialDays" = "%d Tage gratis";
+"plus.trialDays.one" = "%d Tag gratis";
+"plus.noTrial" = "ohne Gratis-Tage";
+"plus.free" = "Gratis: %d Importe pro Woche, Plan und Einkauf unbegrenzt";

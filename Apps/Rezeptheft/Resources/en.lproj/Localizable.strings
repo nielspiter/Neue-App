@@ -72,8 +72,8 @@
 "paywall.free" = "Without a subscription, the weekly plan, shopping list, cook mode and recipes you write yourself stay unlimited.";
 
 /* Onboarding */
-"q.welcome.title" = "Your recipes, on a shelf you can see";
-"q.welcome.sub" = "Every jar is a recipe, every layer an ingredient.";
+"q.welcome.title" = "Your recipes at a glance";
+"q.welcome.sub" = "Every shape is an ingredient, every number is right.";
 "q.household.title" = "How many people do you usually cook for?";
 "q.household.1" = "Just me";
 "q.household.2" = "Two of us";
@@ -105,10 +105,9 @@
 "common.done" = "Done";
 "common.edit" = "Edit";
 "common.minutes" = "%d min";
-"common.plus" = "Plus";
 "common.save" = "Save";
 "common.servings" = "%d servings";
-"ready.title" = "Your shelf is ready";
+"ready.title" = "All set";
 "ready.sub" = "Each recipe you plan fills a day. You don’t need an account.";
 "ready.fast.title" = "The fastest way";
 "ready.fast.text" = "In Safari tap Share → Copy. Then here tap plus → Paste link.";
@@ -116,7 +115,7 @@
 "home.today.none" = "Plan today";
 "home.empty.title" = "Save your first recipe";
 "home.empty.text" = "Paste a link, paste text or write it yourself. Then plan your week and get your shopping list.";
-"home.empty.button" = "Save a recipe";
+"home.empty.button" = "Add a recipe";
 "add.title" = "Save a recipe";
 "add.link" = "Paste link";
 "add.link.sub" = "Website. Instagram, TikTok and YouTube if the recipe is written there.";
@@ -143,7 +142,6 @@
 "review.steps.add" = "Add steps";
 "review.edit.ingredients.hint" = "One line per ingredient, e.g. “200 g flour”.";
 "review.edit.steps.hint" = "One line per step.";
-"review.minutes.none" = "– min";
 "review.minutes.less" = "5 minutes less";
 "review.minutes.more" = "5 minutes more";
 "review.book" = "Cookbook";
@@ -249,19 +247,18 @@
 "settings.language" = "Language";
 "settings.language.system" = "Same as iPhone";
 "settings.units" = "Units";
-"settings.household" = "Household: %d people";
 "settings.meals" = "Meals in the plan";
 "settings.meals.value" = "%d a day";
 "settings.meals.footer" = "You can choose from these meals when planning. At least one stays on.";
 "settings.staples.value" = "%d ingredients";
-"settings.aisles" = "Aisle order";
+"settings.aisles" = "Your own aisle order";
 "settings.aisles.standard" = "Default";
 "settings.aisles.own" = "Custom";
 "settings.aisles.footer" = "Drag the aisles into the order of your supermarket.";
 "settings.aisles.reset" = "Restore default";
 "demo.book.quick" = "Quick & warm";
 "demo.book.baking" = "Baking";
-"demo.book.sunday" = "Sunday";
+"demo.book.sunday" = "Sunday lunch";
 "demo.staple.salt" = "Salt";
 "demo.staple.pepper" = "Pepper";
 "demo.staple.oil" = "Olive oil";
@@ -292,7 +289,6 @@
 "stamp.manual" = "By hand";
 "detail.servings.label" = "Servings";
 "detail.ingredients.for" = "Ingredients · for %d";
-"detail.steps.head" = "Method · %d steps";
 "cook.after" = "Next up";
 "plan.week.title" = "Week %d";
 "shop.sort.a11y" = "Sort: %@";
@@ -369,11 +365,6 @@
 "add.group.words" = "In your own words";
 "add.onlyPlus" = "Plus only";
 "add.oneImport" = "1 import";
-"review.ask.one" = "1 question";
-"review.ask.many" = "%d questions";
-"review.col.amount" = "Qty";
-"review.col.unit" = "Unit";
-"review.col.name" = "Ingredient";
 "review.noAmount" = "no fixed amount · kept as written";
 "detail.units" = "Units";
 "cook.forStep" = "For this step";
@@ -383,7 +374,6 @@
 
 /* Runde 2: CookTab, Speise-Zeichnungen, Einkauf mit Verzweigung, Rückfragen mit Antwortknöpfen. */
 "home.today.latest" = "Recently saved";
-"books.all.count" = "All recipes · %d";
 "books.count" = "%d recipes";
 "review.ask.size.can" = "How much is in the can?";
 "review.ask.size.jar" = "How much is in the jar?";
@@ -415,8 +405,6 @@
 "cook.timer.silent" = "Notifications are off. The sound only plays while CookTab is open.";
 "cook.textAmounts" = "Amounts in the text are for %d servings.";
 "cook.textAmounts.one" = "Amounts in the text are for %d serving.";
-"count.items" = "%d items";
-"count.items.one" = "%d item";
 "plan.entry.edit" = "Edit %@";
 "profile.plus.noPrice" = "See price and term";
 "profile.restore.ok" = "CookTab Plus is active again.";
@@ -426,7 +414,7 @@
 "review.line.delete" = "Delete line";
 "review.servings.unknown" = "The recipe didn’t say how many it serves. Please check, as CookTab scales all amounts from this.";
 "shop.aisle.move" = "Move to another aisle";
-"shop.had" = "%@ already bought";
+"shop.had" = "%1$@ of %2$@ bought";
 "shop.hidden" = "%d done items hidden";
 "shop.hidden.one" = "%d done item hidden";
 "shop.hidden.show" = "Show again";
@@ -439,30 +427,28 @@
 "common.servings.one" = "%d serving";
 "detail.ingredients.for.one" = "Ingredients · for %d";
 "detail.steps.count.one" = "%d step";
-"detail.steps.head.one" = "Method · %d step";
 "plan.meals.count.one" = "%d meal";
 "plan.meals.recipes.one" = "from %d recipe";
 "review.more.lines.one" = "+ %d more ingredient";
-"settings.household.one" = "Household: %d person";
 "settings.staples.value.one" = "%d ingredient";
 "share.servings.one" = "Serves %d";
 "shop.listed.skipped.one" = "%d left out";
 "tolist.add.one" = "Add %d ingredient to the list";
 
-/* Bildwelt Schichtglas: Regal, Kochansicht, Bezahlseite, Familienrezepte */
+/* Kochansicht, Bezahlseite, Familienrezepte */
 "home.shop.nothing" = "nothing to buy";
 "plan.entry.cooked" = "Cooked";
 "cook.finished.title" = "Enjoy your meal!";
 "cook.finished.text" = "“%@” is cooked.";
 "cook.finished.note" = "Note for next time";
-"shop.progress" = "%1$d to buy, %2$d in the cart";
+"shop.progress" = "%1$d to buy, %2$d bought";
 "review.person" = "Whose recipe?";
 "review.person.placeholder" = "e.g. Grandma";
 "detail.from" = "from %@";
 "demo.apple.person" = "Grandma Lena";
 "demo.plan.free" = "Leftovers";
 "books.loose" = "Not in a cookbook";
-"books.none.text" = "Save a recipe and the first jar appears here.";
+"books.none.text" = "Save a recipe and it appears here.";
 "books.empty.text" = "Open a recipe and choose this cookbook under “…”.";
 "profile.kitchen" = "Kitchen";
 "profile.count.books" = "%d cookbooks";
@@ -470,8 +456,38 @@
 "profile.count.weeks" = "%d weeks planned";
 "profile.count.weeks.one" = "%d week planned";
 "plus.headline" = "Room for all your recipes";
-"plus.b.imports" = "Bring in as many recipes from links and text as you like";
-"plus.b.photo" = "Read cookbook pages and screenshots";
-"plus.b.aisles" = "Sort shopping by the aisles of your supermarket";
+"plus.b.imports" = "Import as many recipes as you like";
+"plus.b.photo" = "Photograph and read cookbook pages";
+"plus.b.aisles" = "Shopping in your own aisle order";
 "plus.perMonth" = "%@ a month";
 "plus.example" = "Examples";
+
+/* Bildwelt Aufgeschnitten: fehlende Zutaten, Kochfortschritt, Timer, Fotos, Rückfragen */
+"home.example" = "Example: %@";
+"home.missing" = "%d ingredients still missing";
+"home.missing.one" = "%d ingredient still missing";
+"plan.day.none" = "Nothing planned";
+"plan.day.add" = "Plan a dish";
+"detail.amountFor" = "Amounts for";
+"cook.included" = "%1$d of %2$d ingredients are in";
+"cook.included.one" = "1 of %d ingredients is in";
+"cook.timer.of" = "of %@";
+"cook.timer.plusOne" = "+1 min";
+"unit.l.long" = "litre";
+"unit.l.long.pl" = "litres";
+"shop.still" = "%@ more";
+"photo.add" = "Add photo";
+"photo.change" = "Change photo";
+"photo.remove" = "Remove photo";
+"review.minutes.ask" = "Time?";
+"review.ask.go" = "Answer %d questions";
+"review.ask.go.one" = "Answer the question";
+"settings.household.title" = "Household";
+"settings.people" = "%d people";
+"settings.people.one" = "%d person";
+"settings.withPlus" = "With Plus";
+"profile.plus.trial" = "%1$d days free, then %2$@ a year";
+"plus.trialDays" = "%d days free";
+"plus.trialDays.one" = "%d day free";
+"plus.noTrial" = "no free days";
+"plus.free" = "Free: %d imports a week, unlimited plan and shopping list";

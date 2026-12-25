@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen.
 /// Aufbau-Variante laut `SOLL.md` §10 (dock · segments · tiles · mittig · planThenMain · calm · rings · rounded · stepper ·
-/// outlined · capsule/solid · grouped). Farben und Schriften: `Palette`, `Typo`, `Look`; Bildwelt „Schichtglas“ in Views/JarView.swift.
+/// outlined · capsule/solid · grouped). Farben und Schriften: `Palette`, `Typo`, `Look`; Bildwelt „Aufgeschnitten“ in Views/ZutatView.swift.
 enum AppRecipe {
     /// Keine KI, kein Proxy-Rezept: die Kennung dient nur dem Kern (Speicher-Schlüssel, Bezahlseite).
     static let appID = "rezeptheft"
@@ -145,41 +145,42 @@ enum Prefs {
     }
 }
 
-/// Farben, hell und dunkel: ruhiger Grund, damit die Schichten in den Gläsern die einzige bunte Stelle sind.
+/// Farben, hell und dunkel: weißer Grund, damit die Zutaten die einzige bunte Stelle sind.
 /// Ein anderer Grundstil braucht nur neue Werte hier sowie in `Typo` und `Look` (Sources/Views/Style.swift).
 enum Palette {
-    /// Bildschirmgrund: kühles Hellgrau / echtes Dunkel.
-    static let bg = dynamic(0xF6F7F9, 0x0B0B0F)
-    /// Karten, Blätter, Menüleiste.
+    /// Bildschirmgrund: Weiß / echtes Dunkel.
+    static let bg = dynamic(0xFFFFFF, 0x0B0B0F)
+    /// Eingabefelder, Menüleiste.
     static let card = dynamic(0xFFFFFF, 0x16171C)
+    /// Kacheln, Rückfrage, Listenzeilen der Blätter.
+    static let tile = dynamic(0xF6F7F9, 0x16171C)
     /// Text, abgehakte Felder.
     static let ink = dynamic(0x111318, 0xF2F3F5)
     /// Nebentext.
     static let sub = dynamic(0x5F6672, 0x9CA3AF)
+    /// Nebentext auf `soft`.
+    static let subOnSoft = dynamic(0x565D69, 0xA6ADB8)
     /// Trennlinien 1 pt.
     static let line = dynamic(0xECEDF0, 0x26272E)
-    /// Ränder von Abhakfeldern, Zweitknöpfen, Tageringen.
+    /// Ränder von Feldern und Zweitknöpfen.
     static let line2 = dynamic(0xD9DCE1, 0x34363F)
-    /// Rand der Abhakfelder (3:1 zum Grund).
-    static let checkLine = dynamic(0xA9AEB8, 0x6B7080)
-    /// Zweitknopf-Fläche, Aufklapp-Flächen, Portionen-Leiste.
+    /// Rand der Abhakfelder und Auswahlkreise (3:1 zum Grund).
+    static let checkLine = dynamic(0x8D939F, 0x6B7080)
+    /// Zweitknopf-Fläche, Suche, Portionen-Leiste.
     static let soft = dynamic(0xEEF0F3, 0x1F2027)
-    /// Safran: heutiger Tag, Punkte geplanter Mahlzeiten, Fortschritt, Timer, Portionenzahl, Abhaken. Nie als Schriftfarbe.
+    /// Punkt: noch frei oder noch nicht dabei.
+    static let dot = dynamic(0xC3C9D2, 0x4A4E59)
+    /// Safran, nur für den Strich unter dem heutigen Tag und den Timer-Ring. Nie Schrift, nie Fläche.
     static let accent = dynamic(0xF59614, 0xFFAD3D)
-    /// Schrift auf Safran (nie Weiß).
-    static let onAccent = dynamic(0x111318, 0x111318)
-    /// Safran-Tönung: Pillen („aus 2 Rezepten“, „1 Rückfrage“), aktiver Reiter, Rückfrage-Feld.
-    static let tint = dynamic(0xFFF2DC, 0x3A2A10)
-    static let onTint = dynamic(0x111318, 0xFFE3B8)
     /// Hauptknopf (schwarze Kapsel, im Dunkelmodus hell).
     static let primary = dynamic(0x111318, 0xF2F3F5)
     static let onPrimary = dynamic(0xFFFFFF, 0x0B0B0F)
     /// Schrift auf gesperrten Knöpfen: ruhig, aber lesbar (über 4,5:1 auf `soft`).
     static let disabledInk = dynamic(0x5B626E, 0xA6ADB8)
-    /// Regalbrett, Glasrand und Deckel (Bildwelt „Schichtglas“, Views/JarView.swift).
-    static let board = dynamic(0xC9D0D8, 0x3A3E48)
-    static let glassEdge = dynamic(0xB3BDC9, 0x5F6672)
-    static let lid = dynamic(0x2B2F38, 0xC9CED6)
+    /// Teller mit Besteck (freier Eintrag, Views/ZutatView.swift).
+    static let plate = dynamic(0xD5DAE2, 0x5A6070)
+    static let plateInner = dynamic(0xF1F3F6, 0x2E3039)
+    static let cutlery = dynamic(0xAEB6C2, 0x8B919D)
     /// Selten: echte Fehler (Einlesen fehlgeschlagen).
     static let error = dynamic(0xD92D45, 0xFF6B7D)
     /// Selten: gespeichert.

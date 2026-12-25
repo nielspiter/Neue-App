@@ -74,8 +74,7 @@ struct AddRecipeSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .center, spacing: 12) {
-                    Text(T("add.sheet.title"))
-                        .titleStyle()
+                    FittedTitle(T("add.sheet.title"), size: 28)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
                     RoundIconButton(symbol: "xmark", label: T("common.close")) { nav.showAdd = false }
@@ -332,7 +331,7 @@ struct AddRecipeSheet: View {
         ZStack {
             Palette.bg.opacity(0.92).ignoresSafeArea()
             VStack(spacing: 14) {
-                JarView(layers: [], width: 96, look: .open)
+                Zeichen(width: 96)
                 ProgressView().tint(Palette.ink)
                 Text(T("add.reading"))
                     .font(Typo.section())
