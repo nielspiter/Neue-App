@@ -49,3 +49,7 @@ Alle „muss“-Punkte beider Prüfer eingearbeitet, siehe letzter Abschnitt in 
 - **05:** Das Tagesmaß des Blocks läuft unter „Heute“ weiter, jeder Tag hat seinen Strich.
 - **04, 17:** Zahlungsziel als liegendes Band; Gemessenes mit seiner Wand in Limette. **18a:** je Kunde ein Streifen mit den Tagen. **18:** Auftrag als kräftiges Band, bezahlt in Limette.
 - **09, 10, 13:** „Zahlung erfassen“ in Worten, keine Tagesstriche, weiche Ränder oben und unten.
+
+## Vierte Runde (gilt vor allem oben; vorher: `arbeit/vor_vierte/`)
+- **18a, 18b:** eine Linie „Heute“ durch alle offenen Kunden, links Verzug, rechts Restzeit, über 20 Tage durchtrennt; die Arbeit unter dem Namen; Gruppe „Noch abzurechnen“.
+- **04:** Positionen in einer aufklappbaren Zeile. **11:** ein Tag, der nicht ins Maß passt, ist durchtrennt.
