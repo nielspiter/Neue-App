@@ -83,7 +83,25 @@ struct RootView: View {
         }
     }
 
+    /// Vor dem ersten Foto fragt Briefklar auf der eigenen Seite, unter denselben Bedingungen wie der Kern.
+    private var asksConsent: Bool {
+        let defaults = UserDefaults.standard
+        if defaults.bool(forKey: "shotScan") && !defaults.bool(forKey: "shotConsent") { return false }
+        if defaults.string(forKey: "shotCamera") == "denied" || defaults.bool(forKey: "shotCameraPreview") { return false }
+        return !core.hasAIConsent && core.gate.canScan
+    }
+
+    @ViewBuilder
     private var scanFlow: some View {
+        if asksConsent {
+            ConsentPage(onAgree: { withAnimation { core.giveAIConsent() } }, onDecline: { showScan = false })
+                .transition(.opacity)
+        } else {
+            photoFlow
+        }
+    }
+
+    private var photoFlow: some View {
         ScanFlowView<LetterAnalysis, AnyView>(
             config: AppRecipe.scanConfig(onPDF: {
                 importAfterScan = true

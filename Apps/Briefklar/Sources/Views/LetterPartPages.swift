@@ -75,7 +75,7 @@ struct LetterPartView: View {
         return SubPage(title: deadline.kind == "objection" ? T("row.disagree") : Letters.deadlineKindLabel(deadline.kind).sentenceStart, onBack: onBack) {
             OtherDeadline(deadline: deadline, plan: item.rule(for: deadline, in: analysis), isFound: isFound(index + 1), hasPhoto: hasPhoto)
             if item.receivedAt == nil, item.receiptDeadline(in: analysis) != nil, item.rule(for: deadline, in: analysis).asksForReceipt {
-                PostRow(title: T("row.estimated"), detail: T("receipt.title"), strong: true) { onOpen(.part(.receipt)) }.padding(.top, 20)
+                PostRow(title: T("receipt.title"), detail: T("row.estimated.sub"), strong: true) { onOpen(.part(.receipt)) }.padding(.top, 20)
             }
             if deadline.kind == "objection" {
                 PostRow(title: T("move.reply"), detail: T("template.objection")) { onOpen(.part(.reply)) }

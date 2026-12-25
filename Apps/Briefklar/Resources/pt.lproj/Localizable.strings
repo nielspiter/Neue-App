@@ -11,7 +11,7 @@
 "q.welcome.sub" = "O Briefklar marca a frase com o prazo e explica o resto com palavras simples.";
 "q.welcome.b4" = "A foto só é enviada para a explicação e não a guardamos. As suas cartas ficam neste iPhone.";
 "q.language.title" = "Em que língua devemos explicar?";
-"q.language.sub" = "A resposta ao remetente é sempre na língua da carta. Pode mudar no perfil.";
+"q.language.sub" = "Há mais línguas no perfil. As respostas são escritas na língua da carta.";
 "q.country.title" = "De onde vêm as suas cartas?";
 "q.country.sub" = "Prazos, regras e centros de apoio variam consoante o país.";
 "q.finish" = "Fotografar a primeira carta";
@@ -44,7 +44,7 @@
 "pdf.long.title" = "PDF longo";
 "pdf.long.body" = "São explicadas as primeiras %d páginas. Páginas de fora: %d. Verifique se têm um prazo.";
 "pdf.long.ok" = "Continuar";
-"redact.own.hint" = "A data de nascimento e os números de seguro estão tapados onde os encontrámos. Nome e morada continuam visíveis. Passe o dedo sobre o que não deve ser enviado. Toque numa barra para a remover.";
+"redact.own.hint" = "A data de nascimento e os números de seguro estão tapados onde os encontrámos. Passe o dedo sobre o resto que não deve ser enviado, por exemplo nome e morada.";
 "result.none.title" = "Isto não parece uma carta";
 "result.none.body" = "Não reconhecemos nenhuma carta. Tente com mais luz e a página inteira.";
 "result.none.free" = "Esta foto não conta como análise.";
@@ -72,7 +72,7 @@
 "quote.notFound" = "Não encontrámos esta frase com certeza na foto. Compare-a com a sua carta.";
 "deadline.none.title" = "Sem prazo";
 "deadline.none.body" = "Não encontrámos nenhum prazo. Leia mesmo assim a carta toda, também o verso. Na dúvida, pergunte ao remetente.";
-"deadline.none.short" = "Sem prazo";
+"deadline.none.short" = "sem prazo";
 "deadline.unclear.short" = "Verificar o prazo";
 "deadline.notFound.body" = "A carta parece indicar um prazo, mas a frase não era legível. Leia-a, sobretudo a parte sobre recursos.";
 "deadline.noPeriod.body" = "A carta pede algo sem indicar um dia fixo, ou não era legível. Leia a frase e pergunte em caso de dúvida.";
@@ -362,10 +362,8 @@
 "row.deadline.none" = "Indicar um prazo";
 "row.deadline.sub" = "Texto exato, cálculo, lembrete";
 "row.deadline.denied" = "Sem lembrete: notificações desligadas";
-"row.reply.sub" = "Modelos de carta prontos";
 "row.photo" = "Ver a carta";
-"row.estimated" = "Prazo estimado: verificar o dia de chegada";
-"row.estimated.sub" = "Disso depende o dia %@.";
+"row.estimated.sub" = "O prazo é estimado até verificar o dia.";
 "row.receipt.other" = "Disso depende outro prazo.";
 "row.received" = "Chegou em %@";
 "row.unsure" = "Prazo estimado: verificar na carta";
@@ -374,7 +372,6 @@
 "row.disagree.write" = "Não concorda? Escrever um recurso";
 "row.objection" = "%@ %@";
 "row.objection.same" = "%@ também %@";
-"ask.sub" = "A sua pergunta sobre esta carta";
 "receipt.title.post4" = "A carta chegou mais tarde?";
 "receipt.legend.arrived" = "Chegou em %@";
 "receipt.legend.today" = "Hoje";
@@ -403,3 +400,6 @@
 "paywall.terms.today" = "%@, primeira cobrança hoje. Renova-se automaticamente. Cancelável até 24 horas antes do fim.";
 "paywall.reminder" = "Lembrete no dia %ld.";
 "paywall.reminder.ask" = "Lembrete no dia %ld se permitir notificações.";
+"help.when.now" = "de imediato";
+"help.when.before" = "antes do prazo";
+"help.when.until" = "dentro do prazo";

@@ -11,7 +11,7 @@
 "q.welcome.sub" = "Briefklar evidenzia la frase con la scadenza e spiega il resto con parole semplici.";
 "q.welcome.b4" = "La foto viene inviata solo per la spiegazione e non la salviamo. Le tue lettere restano su questo iPhone.";
 "q.language.title" = "In quale lingua vuoi la spiegazione?";
-"q.language.sub" = "La risposta al mittente è sempre nella lingua della lettera. Puoi cambiarlo nel profilo.";
+"q.language.sub" = "Altre lingue sono nel profilo. Le risposte sono nella lingua della lettera.";
 "q.country.title" = "Da dove arrivano le tue lettere?";
 "q.country.sub" = "Scadenze, regole e centri di consulenza cambiano da paese a paese.";
 "q.finish" = "Fotografa la prima lettera";
@@ -44,7 +44,7 @@
 "pdf.long.title" = "PDF lungo";
 "pdf.long.body" = "Vengono spiegate le prime %d pagine. Pagine escluse: %d. Controlla se contengono una scadenza.";
 "pdf.long.ok" = "Continua";
-"redact.own.hint" = "Data di nascita e numeri assicurativi sono coperti dove li abbiamo trovati. Nome e indirizzo restano visibili. Passa il dito su ciò che non va inviato. Tocca una barra per toglierla.";
+"redact.own.hint" = "Data di nascita e numeri di assicurazione sono coperti dove li abbiamo trovati. Passa il dito su ciò che non deve essere inviato, per esempio nome e indirizzo.";
 "result.none.title" = "Non sembra una lettera";
 "result.none.body" = "Nessuna lettera riconosciuta. Riprova con più luce e la pagina intera.";
 "result.none.free" = "Questa foto non conta come analisi.";
@@ -72,7 +72,7 @@
 "quote.notFound" = "Non abbiamo trovato con certezza questa frase nella foto. Confrontala con la tua lettera.";
 "deadline.none.title" = "Nessuna scadenza";
 "deadline.none.body" = "Nessuna scadenza trovata. Leggi comunque tutta la lettera, anche il retro. In caso di dubbio chiedi al mittente.";
-"deadline.none.short" = "Senza scadenza";
+"deadline.none.short" = "senza scadenza";
 "deadline.unclear.short" = "Scadenza da verificare";
 "deadline.notFound.body" = "La lettera sembra indicare una scadenza, ma la frase non era leggibile. Rileggila tu, soprattutto la parte sui ricorsi.";
 "deadline.noPeriod.body" = "La lettera chiede qualcosa senza un giorno preciso, o non era leggibile. Leggi la frase e chiedi in caso di dubbio.";
@@ -362,10 +362,8 @@
 "row.deadline.none" = "Inserire una scadenza";
 "row.deadline.sub" = "Testo esatto, calcolo, promemoria";
 "row.deadline.denied" = "Nessun promemoria: notifiche disattivate";
-"row.reply.sub" = "Modelli di lettera pronti";
 "row.photo" = "Vedi la lettera";
-"row.estimated" = "Scadenza stimata: controlla il giorno di arrivo";
-"row.estimated.sub" = "Da questo dipende il %@.";
+"row.estimated.sub" = "La scadenza è stimata finché non controlli il giorno.";
 "row.receipt.other" = "Da questo dipende un’altra scadenza.";
 "row.received" = "Arrivata il %@";
 "row.unsure" = "Scadenza stimata: verifica sulla lettera";
@@ -374,7 +372,6 @@
 "row.disagree.write" = "Non sei d’accordo? Scrivi un ricorso";
 "row.objection" = "%@ %@";
 "row.objection.same" = "%@ anche %@";
-"ask.sub" = "La tua domanda su questa lettera";
 "receipt.title.post4" = "La lettera è arrivata più tardi?";
 "receipt.legend.arrived" = "Arrivata il %@";
 "receipt.legend.today" = "Oggi";
@@ -403,3 +400,6 @@
 "paywall.terms.today" = "%@, primo addebito oggi. Si rinnova automaticamente. Annullabile fino a 24 ore prima della scadenza.";
 "paywall.reminder" = "Promemoria al giorno %ld.";
 "paywall.reminder.ask" = "Promemoria al giorno %ld se consenti le notifiche.";
+"help.when.now" = "subito";
+"help.when.before" = "prima della scadenza";
+"help.when.until" = "entro la scadenza";

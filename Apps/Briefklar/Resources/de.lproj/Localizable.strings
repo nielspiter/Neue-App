@@ -11,7 +11,7 @@
 "q.welcome.sub" = "Briefklar markiert den Satz mit der Frist und erklärt den Rest in einfachen Worten.";
 "q.welcome.b4" = "Das Foto wird nur zur Erklärung übertragen und von uns nicht gespeichert; deine Briefe bleiben auf diesem iPhone.";
 "q.language.title" = "In welcher Sprache sollen wir erklären?";
-"q.language.sub" = "Die Antwort an den Absender schreiben wir immer in der Sprache des Briefs. Du kannst das im Profil ändern.";
+"q.language.sub" = "Weitere Sprachen stehen im Profil. Antworten schreiben wir in der Sprache des Briefs.";
 "q.country.title" = "Woher kommen deine Briefe?";
 "q.country.sub" = "Fristen, Regeln und Beratungsstellen sind je nach Land verschieden.";
 "q.finish" = "Ersten Brief fotografieren";
@@ -44,7 +44,7 @@
 "pdf.long.title" = "Langes PDF";
 "pdf.long.body" = "Erklärt werden die ersten %d Seiten. Nicht dabei: %d. Prüfe, ob dort eine Frist steht.";
 "pdf.long.ok" = "Weiter";
-"redact.own.hint" = "Geburtsdatum und Versicherungsnummern sind überdeckt, wo wir sie gefunden haben. Name und Adresse bleiben sichtbar. Zieh mit dem Finger über alles, was nicht hinaus soll. Tippe einen Balken an, um ihn zu entfernen.";
+"redact.own.hint" = "Geburtsdatum und Versicherungsnummern sind überdeckt, wo wir sie gefunden haben. Zieh mit dem Finger über alles, was sonst nicht hinaus soll, zum Beispiel Name und Adresse.";
 "result.none.title" = "Das sieht nicht nach einem Brief aus";
 "result.none.body" = "Wir konnten keinen Brief oder Bescheid erkennen. Versuche es mit mehr Licht und der ganzen Seite im Bild.";
 "result.none.free" = "Dieses Foto zählt nicht als Analyse.";
@@ -72,7 +72,7 @@
 "quote.notFound" = "Diese Stelle haben wir auf dem Foto nicht sicher gefunden. Vergleiche den Wortlaut mit deinem Brief.";
 "deadline.none.title" = "Keine Frist";
 "deadline.none.body" = "Keine Frist gefunden. Lies den Brief trotzdem ganz, auch die Rückseite. Im Zweifel beim Absender nachfragen.";
-"deadline.none.short" = "Ohne Frist";
+"deadline.none.short" = "ohne Frist";
 "deadline.unclear.short" = "Frist am Brief prüfen";
 "deadline.notFound.body" = "Der Brief scheint eine Frist zu nennen, die Stelle war aber nicht lesbar. Lies den Brief selbst, besonders die Hinweise zum Einspruch.";
 "deadline.noPeriod.body" = "Der Brief verlangt etwas, nennt aber keinen festen Tag, oder er war nicht sicher lesbar. Lies die Stelle und frag im Zweifel nach.";
@@ -362,10 +362,8 @@
 "row.deadline.none" = "Frist eintragen";
 "row.deadline.sub" = "Wortlaut, Rechnung, Erinnerung";
 "row.deadline.denied" = "Keine Erinnerung: Mitteilungen sind aus";
-"row.reply.sub" = "Feste Vorlagen als Brief";
 "row.photo" = "Brief ansehen";
-"row.estimated" = "Frist geschätzt: Ankunftstag prüfen";
-"row.estimated.sub" = "Davon hängt der %@ ab.";
+"row.estimated.sub" = "Die Frist ist geschätzt, bis du den Tag prüfst.";
 "row.receipt.other" = "Davon hängt eine weitere Frist ab.";
 "row.received" = "Angekommen am %@";
 "row.unsure" = "Frist geschätzt: am Brief prüfen";
@@ -374,7 +372,6 @@
 "row.disagree.write" = "Nicht einverstanden? Einspruch schreiben";
 "row.objection" = "%@ %@";
 "row.objection.same" = "%@ auch %@";
-"ask.sub" = "Eigene Frage zu diesem Brief";
 "receipt.title.post4" = "Kam der Brief später an?";
 "receipt.legend.arrived" = "Angekommen %@";
 "receipt.legend.today" = "Heute";
@@ -403,3 +400,6 @@
 "paywall.terms.today" = "%@, erste Abbuchung heute. Verlängert sich automatisch. Kündbar bis 24 Stunden vor Ablauf.";
 "paywall.reminder" = "Erinnerung an Tag %ld.";
 "paywall.reminder.ask" = "Erinnerung an Tag %ld, wenn du Mitteilungen erlaubst.";
+"help.when.now" = "sofort";
+"help.when.before" = "vor der Frist";
+"help.when.until" = "bis zur Frist";

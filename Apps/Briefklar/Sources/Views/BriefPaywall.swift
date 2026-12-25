@@ -86,6 +86,9 @@ struct BriefPaywall: View {
             .padding(.vertical, 8)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if isLarge, selected != nil { FootBar { buyButton } }
+        }
         .coversStatusBar()
         .background(Palette.surface.ignoresSafeArea())
         .task {
@@ -102,7 +105,7 @@ struct BriefPaywall: View {
 
     @ViewBuilder
     private var page: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: 20) {
             title(27)
             Spacer(minLength: 0)
             closeButton
@@ -113,31 +116,47 @@ struct BriefPaywall: View {
         sentence(T("paywall.free")).foregroundStyle(Palette.soft).padding(.top, 16)
         buyButton.padding(.top, 18)
         finePrint.padding(.top, 14)
-        HStack(spacing: 8) {
-            restoreLink
-            Spacer(minLength: 0)
-            termsLink
-            Spacer(minLength: 0)
-            privacyLink
-        }
-        .padding(.top, 10)
+        links.padding(.top, 10)
     }
 
-    /// Größte Schrift: Preise und Knopf zuerst, das Beispiel darunter.
+    /// Alle drei Links immer gleich groß: die größte Schrift, mit der sie nebeneinander passen.
+    private var links: some View {
+        ViewThatFits(in: .horizontal) {
+            linkRow(14)
+            linkRow(13)
+            linkRow(12)
+            VStack(alignment: .leading, spacing: 0) {
+                restoreLink()
+                termsLink()
+                privacyLink()
+            }
+        }
+    }
+
+    private func linkRow(_ size: CGFloat) -> some View {
+        HStack(spacing: 8) {
+            restoreLink(size)
+            Spacer(minLength: 0)
+            termsLink(size)
+            Spacer(minLength: 0)
+            privacyLink(size)
+        }
+    }
+
+    /// Größte Schrift: Nutzen und Preise zuerst, der Knopf liegt fest unten, das Beispiel folgt.
     @ViewBuilder
     private var largePage: some View {
         closeButton
         title(20).padding(.top, 8)
         plans.padding(.top, 10)
-        buyButton.padding(.top, 16)
         finePrint.padding(.top, 14)
         sentence(T("paywall.sub")).foregroundStyle(Palette.ink).padding(.top, 24)
         sentence(T("paywall.free")).foregroundStyle(Palette.soft).padding(.top, 12)
         PaywallExample().padding(.top, 24)
         VStack(alignment: .leading, spacing: 0) {
-            restoreLink
-            termsLink
-            privacyLink
+            restoreLink()
+            termsLink()
+            privacyLink()
         }
         .padding(.top, 16)
     }
@@ -286,18 +305,17 @@ struct BriefPaywall: View {
         }
     }
 
-    private var restoreLink: some View { link(CoreText.current("paywall.restore")) { restore() } }
-    private var termsLink: some View { link(CoreText.current("paywall.terms")) { openURL(core.config.legal.terms) } }
-    private var privacyLink: some View { link(CoreText.current("paywall.privacy")) { openURL(core.config.legal.privacy) } }
+    private func restoreLink(_ size: CGFloat = 14) -> some View { link(CoreText.current("paywall.restore"), size) { restore() } }
+    private func termsLink(_ size: CGFloat = 14) -> some View { link(CoreText.current("paywall.terms"), size) { openURL(core.config.legal.terms) } }
+    private func privacyLink(_ size: CGFloat = 14) -> some View { link(CoreText.current("paywall.privacy"), size) { openURL(core.config.legal.privacy) } }
 
-    private func link(_ title: String, action: @escaping () -> Void) -> some View {
+    private func link(_ title: String, _ size: CGFloat, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.post(size: 14, like: .footnote))
+                .font(.post(size: size, like: .footnote))
                 .underline()
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -373,23 +391,14 @@ extension View {
 
 /// Beispiel über den Preisen: der Satz aus dem Beispielbrief und der Strich zum Datum. Immer als geschätztes Beispiel beschriftet.
 private struct PaywallExample: View {
-    private static let quote = ["Die Abschlusszahlung ist innerhalb", "eines Monats zu entrichten."]
+    private static let quote = SampleSentence.lines
     @State private var width: CGFloat = 393
     @State private var dateText = PaywallExample.sampleDate()
 
-    /// Dieselbe Rechnung wie im Beispielbrief, damit hier kein erfundenes Datum steht.
-    private static func sampleDate() -> String {
-        guard let demo = ScreenshotSupport.demoAnalysis(), let day = DeadlineRules.plan(for: demo, receivedAt: nil, country: "DE").date else { return "" }
-        return T("hero.by", day.dayMonth)
-    }
+    private static func sampleDate() -> String { SampleSentence.day().map { T("hero.by", $0.dayMonth) } ?? "" }
 
     private var turn: MarkerPath.Turn {
         MarkerPath.Turn(startX: 15, y1: 42, turnX: width - 73, y2: 126, endX: -Post.margin, width1: 25, width2: 56)
-    }
-
-    private static func textWidth(_ text: String) -> CGFloat {
-        let font = UIFont(name: "Helvetica", size: 18) ?? .systemFont(ofSize: 18)
-        return ceil((text as NSString).size(withAttributes: [.font: font]).width)
     }
 
     var body: some View {
@@ -403,7 +412,7 @@ private struct PaywallExample: View {
 
     private var drawing: some View {
         ZStack(alignment: .topLeading) {
-            MarkerPath.line(from: 12, to: Post.margin + Self.textWidth(Self.quote[0]) + 17, midY: 14, width: 25, seed: 2).fill(Palette.marker)
+            MarkerPath.line(from: 12, to: Post.margin + SampleSentence.width(Self.quote[0]) + 17, midY: 14, width: 25, seed: 2).fill(Palette.marker)
             turn.path().fill(Palette.marker)
             ForEach(Self.quote.indices, id: \.self) { index in
                 Text(verbatim: Self.quote[index])

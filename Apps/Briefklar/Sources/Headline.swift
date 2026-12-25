@@ -15,7 +15,7 @@ struct Headline: Equatable {
         guard let due = item.nextDue(now: now) else {
             what = Self.sentence(item.title.sentenceStart)
             note = "\(item.sender), \(item.isUnclear ? T("deadline.unclear.short") : T("deadline.none.short"))"
-            if item.sender.isEmpty { note = item.isUnclear ? T("deadline.unclear.short") : T("deadline.none.short") }
+            if item.sender.isEmpty { note = (item.isUnclear ? T("deadline.unclear.short") : T("deadline.none.short")).sentenceStart }
             return
         }
         when = Self.when(due, now: now, short: short)

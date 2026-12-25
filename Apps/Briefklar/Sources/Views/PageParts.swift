@@ -108,7 +108,14 @@ struct FootBar<Content: View>: View {
             .padding(.horizontal, Post.margin)
             .padding(.vertical, 10)
             .background(Palette.surface, ignoresSafeAreaEdges: .bottom)
-            .overlay(alignment: .top) { Rule() }
+            // Rollender Text läuft weich unter den Knopf, statt mitten in der Zeile abgeschnitten zu werden.
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [Palette.surface.opacity(0), Palette.surface], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 32)
+                    .offset(y: -32)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
     }
 }
 

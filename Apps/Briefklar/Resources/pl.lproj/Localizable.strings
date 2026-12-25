@@ -11,7 +11,7 @@
 "q.welcome.sub" = "Briefklar zaznacza zdanie z terminem i wyjaśnia resztę prostymi słowami.";
 "q.welcome.b4" = "Zdjęcie wysyłamy tylko do wyjaśnienia i nie zapisujemy go. Twoje pisma zostają na tym iPhonie.";
 "q.language.title" = "W jakim języku wyjaśniać?";
-"q.language.sub" = "Odpowiedź do nadawcy piszemy zawsze w języku pisma. Możesz to zmienić w profilu.";
+"q.language.sub" = "Więcej języków jest w profilu. Odpowiedzi piszemy w języku pisma.";
 "q.country.title" = "Skąd są Twoje pisma?";
 "q.country.sub" = "Terminy, przepisy i poradnie zależą od kraju.";
 "q.finish" = "Sfotografuj pierwsze pismo";
@@ -44,7 +44,7 @@
 "pdf.long.title" = "Długi PDF";
 "pdf.long.body" = "Wyjaśnimy pierwsze %d strony. Pominięte: %d. Sprawdź, czy nie ma tam terminu.";
 "pdf.long.ok" = "Dalej";
-"redact.own.hint" = "Data urodzenia i numery ubezpieczenia są zakryte tam, gdzie je znaleźliśmy. Nazwisko i adres są widoczne. Przeciągnij palcem po tym, co ma nie zostać wysłane. Stuknij pasek, aby go usunąć.";
+"redact.own.hint" = "Data urodzenia i numery ubezpieczenia są zakryte tam, gdzie je znaleźliśmy. Przeciągnij palcem po innych danych, które nie mają zostać wysłane, np. nazwisku i adresie.";
 "result.none.title" = "To nie wygląda na pismo";
 "result.none.body" = "Nie rozpoznaliśmy pisma. Spróbuj przy lepszym świetle i z całą stroną.";
 "result.none.free" = "To zdjęcie nie jest liczone.";
@@ -72,7 +72,7 @@
 "quote.notFound" = "Nie znaleźliśmy na pewno tego zdania na zdjęciu. Porównaj je ze swoim pismem.";
 "deadline.none.title" = "Brak terminu";
 "deadline.none.body" = "Nie znaleziono terminu. Mimo to przeczytaj całe pismo, także odwrót. W razie wątpliwości zapytaj nadawcę.";
-"deadline.none.short" = "Bez terminu";
+"deadline.none.short" = "bez terminu";
 "deadline.unclear.short" = "Sprawdź termin";
 "deadline.notFound.body" = "Pismo zdaje się podawać termin, ale zdania nie dało się odczytać. Przeczytaj je samodzielnie, zwłaszcza część o odwołaniu.";
 "deadline.noPeriod.body" = "Pismo czegoś wymaga, ale nie podaje konkretnego dnia lub był on nieczytelny. Przeczytaj zdanie i w razie wątpliwości zapytaj.";
@@ -362,10 +362,8 @@
 "row.deadline.none" = "Wpisz termin";
 "row.deadline.sub" = "Treść, obliczenie, przypomnienie";
 "row.deadline.denied" = "Bez przypomnienia: powiadomienia wyłączone";
-"row.reply.sub" = "Gotowe wzory pism";
 "row.photo" = "Zobacz pismo";
-"row.estimated" = "Termin szacowany: sprawdź dzień doręczenia";
-"row.estimated.sub" = "Od tego zależy termin %@.";
+"row.estimated.sub" = "Termin jest szacowany, dopóki nie sprawdzisz dnia.";
 "row.receipt.other" = "Od tego zależy inny termin.";
 "row.received" = "Doręczono %@";
 "row.unsure" = "Termin szacowany: sprawdź w piśmie";
@@ -374,7 +372,6 @@
 "row.disagree.write" = "Nie zgadzasz się? Napisz odwołanie";
 "row.objection" = "%@ %@";
 "row.objection.same" = "%@ też %@";
-"ask.sub" = "Własne pytanie o to pismo";
 "receipt.title.post4" = "Pismo przyszło później?";
 "receipt.legend.arrived" = "Doręczono %@";
 "receipt.legend.today" = "Dziś";
@@ -403,3 +400,6 @@
 "paywall.terms.today" = "%@, pierwsza opłata dzisiaj. Odnawia się automatycznie. Rezygnacja do 24 godzin przed końcem.";
 "paywall.reminder" = "Przypomnienie w dniu %ld.";
 "paywall.reminder.ask" = "Przypomnienie w dniu %ld, jeśli zezwolisz na powiadomienia.";
+"help.when.now" = "od razu";
+"help.when.before" = "przed terminem";
+"help.when.until" = "w terminie";

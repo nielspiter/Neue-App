@@ -14,7 +14,7 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 | Abos | `briefklar.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `briefklar.premium.monthly` (5,99 €) (kein Wochenabo, Messlatte A4) |
 | Gratis | 3 Briefe |
 | Aufbau | Leiste mit Zeichen und Wort, in der Mitte „Foto“ als dunkle Pille; Begrüßung, zwei Fragen, direkt zur Kamera; eigene Bezahlseite (`BriefPaywall`); offene Seiten ohne Kästen, nur 1-Punkt-Linien; ein dunkler Hauptknopf je Seite |
-| Farben | Weiß, Tinte `#14171C`, Nebentext `#5A616B`, Fläche `#F3F4F6`; dunkel `#0E1013`, `#F4F5F7`, `#A6ADB8`, `#1D2026`. Markergelb `#FFE94A` heißt nur „bis wann“, immer als Strich, nie für Knöpfe, Reiter oder Abzeichen |
+| Farben | Weiß, Tinte `#14171C`, Nebentext `#5A616B`, Fläche `#F3F4F6`; dunkel `#0E1013`, `#F4F5F7`, `#A6ADB8`, `#1D2026`. Markergelb `#FFE94A` heißt nur „bis wann“, immer als Strich, nie für Knöpfe, Reiter oder Abzeichen. Auf Nebenseiten: Profil zeigt den Beispielsatz in der Sprache der Erklärung, Hilfe sagt „sofort / vor der Frist / bis zur Frist“, die leere Liste eine Beispielzeile (`Views/SampleViews.swift`) |
 | Schrift | Overpass Regular und Bold (freie Lizenz OFL, liegt in `Resources/Fonts`); Wortlaut aus Briefen in Helvetica, damit man sieht, wer spricht |
 | Markenzeichen | Ein Strich mit dem Textmarker: Er beginnt auf dem Fristsatz im Foto, läuft um die Kurve und kommt als „Bis 24. Dezember“ wieder an (`Views/Marker.swift`) |
 | Sprachen | de en fr es it pt nl pl, im Profil umstellbar (`briefklar.language`) |
@@ -57,6 +57,7 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 - Antwortentwürfe erfinden keine Begründungen; bei Widersprüchen nur allgemein („Begründung reiche ich nach“).
 
 ## Datenschutz
+- Zustimmung vor dem ersten Foto: eigene Seite `ConsentPage`, Wortlaut unverändert aus dem Kern (`consent.*`), gleiche Bedingungen wie im Kern.
 - Briefe, Seitenfotos, Fristen und Notizen liegen nur auf dem iPhone (SwiftData). Zur Auswertung werden die Fotos einmal
   über den Proxy an die KI geschickt und nirgends gespeichert. Datenschutzseite: `docs/briefklar/privacy.html`.
 

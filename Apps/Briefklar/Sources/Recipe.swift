@@ -119,7 +119,7 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "language", title: T("q.language.title"), subtitle: T("q.language.sub"),
-                kind: .choice(Letters.languageOptions.map { option in
+                kind: .choice(Letters.firstLanguageOptions.map { option in
                     OnboardingOption(option.id, title: Letters.languageTitle(option.id),
                                      subtitle: option.id == "simple_german" ? T("lang.simple.sub") : nil)
                 })

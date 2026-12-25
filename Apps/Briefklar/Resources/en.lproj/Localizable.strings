@@ -11,7 +11,7 @@
 "q.welcome.sub" = "Briefklar marks the sentence with the deadline and explains the rest in plain words.";
 "q.welcome.b4" = "The photo is only sent for the explanation and not stored by us; your letters stay on this iPhone.";
 "q.language.title" = "Which language should we explain in?";
-"q.language.sub" = "We always write the reply to the sender in the language of the letter. You can change this in your profile.";
+"q.language.sub" = "More languages are in your profile. We write replies in the language of the letter.";
 "q.country.title" = "Where do your letters come from?";
 "q.country.sub" = "Deadlines, rules and advice centres differ by country.";
 "q.finish" = "Photograph your first letter";
@@ -44,7 +44,7 @@
 "pdf.long.title" = "Long PDF";
 "pdf.long.body" = "The first %d pages will be explained. Left out: %d. Check whether they contain a deadline.";
 "pdf.long.ok" = "Continue";
-"redact.own.hint" = "Date of birth and insurance numbers are covered where we found them. Name and address stay visible. Drag your finger over anything that should not be sent. Tap a bar to remove it.";
+"redact.own.hint" = "Date of birth and insurance numbers are covered where we found them. Swipe over anything else that should not be sent, such as name and address.";
 "result.none.title" = "This does not look like a letter";
 "result.none.body" = "We could not find a letter or notice. Try again with more light and the whole page in view.";
 "result.none.free" = "This photo does not count as an analysis.";
@@ -72,7 +72,7 @@
 "quote.notFound" = "We could not reliably find this sentence in the photo. Compare the wording with your letter.";
 "deadline.none.title" = "No deadline";
 "deadline.none.body" = "No deadline found. Still read the whole letter, including the back. If unsure, ask the sender.";
-"deadline.none.short" = "No deadline";
+"deadline.none.short" = "no deadline";
 "deadline.unclear.short" = "Check deadline in letter";
 "deadline.notFound.body" = "The letter seems to set a deadline, but the sentence was not readable. Read the letter yourself, especially the part on how to object.";
 "deadline.noPeriod.body" = "The letter asks for something but names no fixed day, or it was not clearly readable. Read the sentence and ask the sender if unsure.";
@@ -362,10 +362,8 @@
 "row.deadline.none" = "Enter a deadline";
 "row.deadline.sub" = "Wording, calculation, reminder";
 "row.deadline.denied" = "No reminder: notifications are off";
-"row.reply.sub" = "Fixed templates as a letter";
 "row.photo" = "View the letter";
-"row.estimated" = "Deadline estimated: check arrival day";
-"row.estimated.sub" = "%@ depends on it.";
+"row.estimated.sub" = "The deadline is estimated until you check the day.";
 "row.receipt.other" = "Another deadline depends on it.";
 "row.received" = "Arrived on %@";
 "row.unsure" = "Deadline estimated: check the letter";
@@ -374,7 +372,6 @@
 "row.disagree.write" = "Do you disagree? Write an objection";
 "row.objection" = "%@ %@";
 "row.objection.same" = "%@ also %@";
-"ask.sub" = "Your own question about this letter";
 "receipt.title.post4" = "Did the letter arrive later?";
 "receipt.legend.arrived" = "Arrived %@";
 "receipt.legend.today" = "Today";
@@ -403,3 +400,6 @@
 "paywall.terms.today" = "%@, first charge today. Renews automatically. Cancel up to 24 hours before it ends.";
 "paywall.reminder" = "Reminder on day %ld.";
 "paywall.reminder.ask" = "Reminder on day %ld if you allow notifications.";
+"help.when.now" = "right away";
+"help.when.before" = "before the deadline";
+"help.when.until" = "by the deadline";

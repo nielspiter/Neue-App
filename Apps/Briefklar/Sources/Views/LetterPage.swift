@@ -107,9 +107,9 @@ struct LetterPage<Extra: View, Foot: View>: View {
 
     @ViewBuilder
     private var hero: some View {
-        if linksSentence, let cutout {
+        if !isLarge, linksSentence, let cutout {
             LetterHero(cutout: cutout, dateText: dateText) { showPages = true }
-        } else if linksSentence, isSearching {
+        } else if !isLarge, linksSentence, isSearching {
             // Platz für den Ausschnitt, damit nichts springt.
             Color.clear.frame(height: 252)
         } else {
@@ -124,7 +124,8 @@ struct LetterPage<Extra: View, Foot: View>: View {
                         .marked()
                         .accessibilityAddTraits(.isHeader)
                 }
-                if !item.deadlineManual, !analysis.deadline.quote.isEmpty {
+                // Bei großer Schrift zuerst Frist, Handlung und Knopf; der Wortlaut steht lesbar auf der Seite „Frist“.
+                if !item.deadlineManual, !analysis.deadline.quote.isEmpty, !isLarge || day == nil {
                     QuoteText(quote: analysis.deadline.quote, isFound: mainSpot != nil, hasPhoto: !images.isEmpty)
                 }
             }
@@ -191,10 +192,10 @@ struct LetterPage<Extra: View, Foot: View>: View {
             if !analysis.amounts.isEmpty || !analysis.references.isEmpty {
                 PostRow(title: T("result.facts"), detail: factsDetail) { onOpen(.part(.facts)) }
             }
-            PostRow(title: T("reply.title"), detail: item.draft != nil ? T("reply.saved") : analysis.reply.needed ? T("reply.draft") : T("row.reply.sub")) {
+            PostRow(title: T("reply.title"), detail: item.draft != nil ? T("reply.saved") : analysis.reply.needed ? T("reply.draft") : "") {
                 onOpen(.part(.reply))
             }
-            if showsAsk { PostRow(title: T("ask.title"), detail: T("ask.sub")) { onOpen(.part(.ask)) } }
+            if showsAsk { PostRow(title: T("ask.title")) { onOpen(.part(.ask)) } }
             if !images.isEmpty { PostRow(title: T("row.photo"), detail: letterLine) { showPages = true } }
             Rule()
         }
@@ -206,8 +207,8 @@ struct LetterPage<Extra: View, Foot: View>: View {
         if let receipt = item.receiptDeadline(in: analysis) {
             if item.receivedAt == nil {
                 let isMain = receipt == analysis.deadline
-                PostRow(title: isMain ? T("row.estimated") : T("receipt.title"),
-                        detail: isMain ? T("row.estimated.sub", day?.dayMonth ?? "") : T("row.receipt.other"), strong: true) { onOpen(.part(.receipt)) }
+                PostRow(title: T("receipt.title"),
+                        detail: isMain ? T("row.estimated.sub") : T("row.receipt.other"), strong: true) { onOpen(.part(.receipt)) }
             } else {
                 PostRow(title: T("row.received", (item.receivedAt ?? .now).dayMonth), detail: T("receipt.done")) { onOpen(.part(.receipt)) }
             }
@@ -233,7 +234,9 @@ struct LetterPage<Extra: View, Foot: View>: View {
         } else {
             line = by.sentenceStart
         }
-        return plan.isEstimated ? T("deadline.estimated.short", line) : line
+        // Gleicher Tag wie oben: Dass er geschätzt ist, sagt schon die erste Zeile.
+        let isSaidAbove = isSame && item.deadlineIsOpen && !item.isClosed
+        return plan.isEstimated && !isSaidAbove ? T("deadline.estimated.short", line) : line
     }
 
     private var deadlineDetail: String {

@@ -11,7 +11,7 @@
 "q.welcome.sub" = "Briefklar markeert de zin met de termijn en legt de rest eenvoudig uit.";
 "q.welcome.b4" = "De foto wordt alleen voor de uitleg verstuurd en niet door ons bewaard. Je brieven blijven op deze iPhone.";
 "q.language.title" = "In welke taal leggen we uit?";
-"q.language.sub" = "Het antwoord aan de afzender schrijven we altijd in de taal van de brief. Je kunt dit in je profiel wijzigen.";
+"q.language.sub" = "Meer talen staan in je profiel. Antwoorden schrijven we in de taal van de brief.";
 "q.country.title" = "Waar komen je brieven vandaan?";
 "q.country.sub" = "Termijnen, regels en adviespunten verschillen per land.";
 "q.finish" = "Eerste brief fotograferen";
@@ -44,7 +44,7 @@
 "pdf.long.title" = "Lange PDF";
 "pdf.long.body" = "De eerste %d pagina’s worden uitgelegd. Niet meegenomen: %d. Kijk of daar een termijn in staat.";
 "pdf.long.ok" = "Doorgaan";
-"redact.own.hint" = "Geboortedatum en verzekeringsnummers zijn afgedekt waar we ze vonden. Naam en adres blijven zichtbaar. Veeg over alles wat niet verstuurd mag worden. Tik op een balk om hem te verwijderen.";
+"redact.own.hint" = "Geboortedatum en verzekeringsnummers zijn afgedekt waar we ze vonden. Veeg over alles wat verder niet verstuurd mag worden, zoals naam en adres.";
 "result.none.title" = "Dit lijkt geen brief";
 "result.none.body" = "We herkennen geen brief. Probeer het met meer licht en de hele pagina in beeld.";
 "result.none.free" = "Deze foto telt niet mee.";
@@ -72,7 +72,7 @@
 "quote.notFound" = "We hebben deze zin niet zeker op de foto gevonden. Vergelijk hem met je brief.";
 "deadline.none.title" = "Geen termijn";
 "deadline.none.body" = "Geen termijn gevonden. Lees toch de hele brief, ook de achterkant. Vraag het bij twijfel aan de afzender.";
-"deadline.none.short" = "Zonder termijn";
+"deadline.none.short" = "zonder termijn";
 "deadline.unclear.short" = "Termijn controleren";
 "deadline.notFound.body" = "De brief lijkt een termijn te noemen, maar de zin was niet leesbaar. Lees de brief zelf, vooral het deel over bezwaar.";
 "deadline.noPeriod.body" = "De brief vraagt iets, maar noemt geen vaste dag, of die was niet goed leesbaar. Lees de zin en vraag het bij twijfel na.";
@@ -362,10 +362,8 @@
 "row.deadline.none" = "Termijn invullen";
 "row.deadline.sub" = "Letterlijke tekst, berekening, herinnering";
 "row.deadline.denied" = "Geen herinnering: meldingen staan uit";
-"row.reply.sub" = "Vaste voorbeeldbrieven";
 "row.photo" = "Brief bekijken";
-"row.estimated" = "Termijn geschat: controleer de aankomstdag";
-"row.estimated.sub" = "Daar hangt %@ van af.";
+"row.estimated.sub" = "De termijn is geschat tot je de dag controleert.";
 "row.receipt.other" = "Daar hangt nog een termijn van af.";
 "row.received" = "Aangekomen op %@";
 "row.unsure" = "Termijn geschat: controleer in de brief";
@@ -374,7 +372,6 @@
 "row.disagree.write" = "Niet mee eens? Bezwaar schrijven";
 "row.objection" = "%@ %@";
 "row.objection.same" = "%@ ook %@";
-"ask.sub" = "Je eigen vraag over deze brief";
 "receipt.title.post4" = "Kwam de brief later aan?";
 "receipt.legend.arrived" = "Aangekomen %@";
 "receipt.legend.today" = "Vandaag";
@@ -403,3 +400,6 @@
 "paywall.terms.today" = "%@, eerste afschrijving vandaag. Wordt automatisch verlengd. Opzegbaar tot 24 uur voor het einde.";
 "paywall.reminder" = "Herinnering op dag %ld.";
 "paywall.reminder.ask" = "Herinnering op dag %ld als je meldingen toestaat.";
+"help.when.now" = "meteen";
+"help.when.before" = "vóór de termijn";
+"help.when.until" = "binnen de termijn";

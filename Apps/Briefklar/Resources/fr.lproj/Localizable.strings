@@ -11,7 +11,7 @@
 "q.welcome.sub" = "Briefklar marque la phrase avec le délai et explique le reste simplement.";
 "q.welcome.b4" = "La photo est envoyée uniquement pour l’explication et nous ne l’enregistrons pas. Vos courriers restent sur cet iPhone.";
 "q.language.title" = "Dans quelle langue expliquer ?";
-"q.language.sub" = "La réponse à l’expéditeur est toujours écrite dans la langue du courrier. Modifiable dans le profil.";
+"q.language.sub" = "D’autres langues sont dans le profil. Les réponses sont écrites dans la langue du courrier.";
 "q.country.title" = "D’où viennent vos courriers ?";
 "q.country.sub" = "Les délais, les règles et les centres de conseil varient selon le pays.";
 "q.finish" = "Photographier un courrier";
@@ -44,7 +44,7 @@
 "pdf.long.title" = "PDF long";
 "pdf.long.body" = "Les %d premières pages seront expliquées. Pages laissées de côté : %d. Vérifiez si elles contiennent un délai.";
 "pdf.long.ok" = "Continuer";
-"redact.own.hint" = "La date de naissance et les numéros d’assuré sont masqués là où nous les avons trouvés. Le nom et l’adresse restent visibles. Passez le doigt sur ce qui ne doit pas partir. Touchez une barre pour l’enlever.";
+"redact.own.hint" = "La date de naissance et les numéros d’assurance sont masqués là où nous les avons trouvés. Glissez le doigt sur le reste à cacher, par exemple nom et adresse.";
 "result.none.title" = "Cela ne ressemble pas à un courrier";
 "result.none.body" = "Aucun courrier reconnu. Réessayez avec plus de lumière et la page entière.";
 "result.none.free" = "Cette photo n’est pas décomptée.";
@@ -72,7 +72,7 @@
 "quote.notFound" = "Nous n’avons pas trouvé cette phrase avec certitude sur la photo. Comparez-la avec votre courrier.";
 "deadline.none.title" = "Aucun délai";
 "deadline.none.body" = "Aucun délai trouvé. Lisez quand même tout le courrier, y compris le verso. En cas de doute, demandez à l’expéditeur.";
-"deadline.none.short" = "Sans délai";
+"deadline.none.short" = "sans délai";
 "deadline.unclear.short" = "Délai à vérifier";
 "deadline.notFound.body" = "Le courrier semble fixer un délai, mais la phrase était illisible. Relisez-le vous-même, surtout la partie sur les recours.";
 "deadline.noPeriod.body" = "Le courrier demande quelque chose sans date précise, ou la date était illisible. Lisez la phrase et demandez en cas de doute.";
@@ -362,10 +362,8 @@
 "row.deadline.none" = "Saisir un délai";
 "row.deadline.sub" = "Texte exact, calcul, rappel";
 "row.deadline.denied" = "Pas de rappel : notifications désactivées";
-"row.reply.sub" = "Modèles de lettre prêts";
 "row.photo" = "Voir le courrier";
-"row.estimated" = "Délai estimé : vérifier le jour d’arrivée";
-"row.estimated.sub" = "La date du %@ en dépend.";
+"row.estimated.sub" = "Le délai est estimé tant que le jour n’est pas vérifié.";
 "row.receipt.other" = "Un autre délai en dépend.";
 "row.received" = "Arrivé le %@";
 "row.unsure" = "Délai estimé : vérifier sur le courrier";
@@ -374,7 +372,6 @@
 "row.disagree.write" = "Pas d’accord ? Écrire un recours";
 "row.objection" = "%@ %@";
 "row.objection.same" = "%@ aussi %@";
-"ask.sub" = "Votre question sur ce courrier";
 "receipt.title.post4" = "Le courrier est-il arrivé plus tard ?";
 "receipt.legend.arrived" = "Arrivé le %@";
 "receipt.legend.today" = "Aujourd’hui";
@@ -403,3 +400,6 @@
 "paywall.terms.today" = "%@, premier paiement aujourd'hui. Renouvellement automatique. Résiliable jusqu'à 24 heures avant la fin.";
 "paywall.reminder" = "Rappel au jour %ld.";
 "paywall.reminder.ask" = "Rappel au jour %ld si vous autorisez les notifications.";
+"help.when.now" = "tout de suite";
+"help.when.before" = "avant l’échéance";
+"help.when.until" = "dans le délai";

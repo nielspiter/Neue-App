@@ -18,8 +18,9 @@ struct ProfileScreen: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    PageTitle(T("tab.profile")).padding(.bottom, 14)
-                    row(T("profile.language"), Letters.languageTitle(language), isFirst: true) { path = [.language] }
+                    PageTitle(T("tab.profile")).padding(.bottom, 10)
+                    ExplainSample(language: language).padding(.bottom, 20)
+                    row(T("profile.language"), Letters.languageTitle(language)) { path = [.language] }
                     row(T("profile.country"), T("country.\(country)")) { path = [.country] }
                     row(T("profile.applanguage"), appLanguageName) { path = [.appLanguage] }
                     VStack(alignment: .leading, spacing: 0) {

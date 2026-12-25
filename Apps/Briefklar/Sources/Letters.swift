@@ -195,6 +195,9 @@ enum Letters {
         LanguageOption(id: "German", title: "Deutsch")
     ]
 
+    /// Am Start stehen nur die ersten acht, damit die Liste auf eine Seite passt; alle anderen stehen im Profil.
+    static var firstLanguageOptions: [LanguageOption] { Array(languageOptions.prefix(8)) }
+
     static func languageTitle(_ id: String) -> String {
         switch id {
         case "app": return T("lang.app")

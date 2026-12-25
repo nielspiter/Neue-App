@@ -27,7 +27,7 @@ struct LettersView: View {
             VStack(alignment: .leading, spacing: 0) {
                 header
                 if cases.isEmpty {
-                    EmptyText(title: T("letters.empty.title"), message: T("letters.empty.body"))
+                    EmptyText(title: T("letters.empty.title"), message: T("letters.empty.body"), showsSample: true)
                 } else if open.isEmpty, done.isEmpty {
                     EmptyText(title: T("letters.search.empty"), message: T("letters.search.empty.body"))
                 } else {
@@ -147,12 +147,15 @@ struct PageTitle: View {
 struct EmptyText: View {
     let title: String
     let message: String
+    /// Darunter eine Beispielzeile: So liegt ein Brief hier mit seiner Frist.
+    var showsSample = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 Text(title).font(.post(size: 24, strong: true, like: .title2)).foregroundStyle(Palette.ink)
                 Text(message).font(.post(size: 17)).foregroundStyle(Palette.ink).lineSpacing(3)
+                if showsSample { SampleRow().padding(.top, 18) }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -164,13 +167,14 @@ struct EmptyText: View {
 
 /// Hilfe: eine Liste. Was tun, wenn …, darunter die Beratungsstellen im eigenen Land.
 struct HelpView: View {
-    private var situations: [(title: String, text: String)] {
+    /// `when`: bis wann man handeln sollte, wie es in der Antwort darunter steht. Ohne Frist kein Marker.
+    private var situations: [(title: String, text: String, when: String?)] {
         [
-            (T("help.s.missed"), T("help.s.missed.body")),
-            (T("help.s.cantpay"), T("help.s.cantpay.body")),
-            (T("help.s.disagree"), T("help.s.disagree.body")),
-            (T("help.s.unclear"), T("help.s.unclear.body")),
-            (T("help.s.scam"), T("help.s.scam.body"))
+            (T("help.s.missed"), T("help.s.missed.body"), T("help.when.now")),
+            (T("help.s.cantpay"), T("help.s.cantpay.body"), T("help.when.before")),
+            (T("help.s.disagree"), T("help.s.disagree.body"), T("help.when.until")),
+            (T("help.s.unclear"), T("help.s.unclear.body"), nil),
+            (T("help.s.scam"), T("help.s.scam.body"), nil)
         ]
     }
 
@@ -189,7 +193,7 @@ struct HelpView: View {
                     PageTitle(T("tab.help")).padding(.bottom, 14)
                     heading(T("help.situations"))
                     ForEach(Array(situations.enumerated()), id: \.offset) { _, item in
-                        SituationRow(title: item.title, text: item.text)
+                        SituationRow(title: item.title, text: item.text, when: item.when)
                     }
                     heading(T("help.centers", countryName)).padding(.top, 28)
                     ForEach(AdviceCenters.all(country: Letters.country)) { AdviceRow(center: $0) }
@@ -221,6 +225,8 @@ struct HelpView: View {
 struct SituationRow: View {
     let title: String
     let text: String
+    /// „vor der Frist“, gelb wie jede Frist.
+    var when: String?
     @State private var isOpen = false
 
     var body: some View {
@@ -229,7 +235,14 @@ struct SituationRow: View {
                 withAnimation(.easeInOut(duration: 0.2)) { isOpen.toggle() }
             } label: {
                 HStack(spacing: 12) {
-                    Text(title).font(.post(.body)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+                    VStack(alignment: .leading, spacing: 8) {
+                        if let when {
+                            Text(when).font(.post(size: 16, strong: true)).lineLimit(1).minimumScaleFactor(0.7)
+                                .marked(tail: 14, extra: 3, seed: CGFloat(when.count % 5) + 1)
+                        }
+                        Text(title).font(.post(.body)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+                    }
+                    .padding(.vertical, when == nil ? 0 : 12)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.down")
                         .font(.system(size: 15, weight: .medium))

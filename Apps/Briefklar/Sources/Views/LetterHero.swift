@@ -47,7 +47,7 @@ struct LetterHero: View {
                 .foregroundStyle(Palette.markerInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-                .frame(width: max(width - Post.margin - 34, 1), height: bandHeight, alignment: .leading)
+                .frame(width: max(width - Post.margin - 48, 1), height: bandHeight, alignment: .leading)
                 .offset(x: Post.margin, y: dateY - bandHeight / 2)
                 .accessibilityAddTraits(.isHeader)
             Button(action: onOpenPages) {

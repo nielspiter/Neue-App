@@ -11,7 +11,7 @@
 "q.welcome.sub" = "Briefklar marca la frase con el plazo y explica el resto con palabras sencillas.";
 "q.welcome.b4" = "La foto solo se envía para la explicación y no la guardamos. Tus cartas se quedan en este iPhone.";
 "q.language.title" = "¿En qué idioma te lo explicamos?";
-"q.language.sub" = "La respuesta al remitente siempre va en el idioma de la carta. Puedes cambiarlo en el perfil.";
+"q.language.sub" = "Hay más idiomas en el perfil. Las respuestas van en el idioma de la carta.";
 "q.country.title" = "¿De dónde vienen tus cartas?";
 "q.country.sub" = "Los plazos, las normas y los centros de ayuda cambian según el país.";
 "q.finish" = "Fotografiar la primera carta";
@@ -44,7 +44,7 @@
 "pdf.long.title" = "PDF largo";
 "pdf.long.body" = "Se explican las primeras %d páginas. Páginas que faltan: %d. Comprueba si hay un plazo en ellas.";
 "pdf.long.ok" = "Continuar";
-"redact.own.hint" = "La fecha de nacimiento y los números de seguro están tapados donde los hemos encontrado. Nombre y dirección siguen visibles. Pasa el dedo sobre lo que no deba enviarse. Toca una barra para quitarla.";
+"redact.own.hint" = "La fecha de nacimiento y los números de seguro están tapados donde los encontramos. Desliza el dedo sobre lo demás que no deba enviarse, por ejemplo nombre y dirección.";
 "result.none.title" = "Esto no parece una carta";
 "result.none.body" = "No hemos reconocido ninguna carta. Prueba con más luz y la página entera.";
 "result.none.free" = "Esta foto no cuenta como análisis.";
@@ -72,7 +72,7 @@
 "quote.notFound" = "No hemos encontrado esta frase con seguridad en la foto. Compárala con tu carta.";
 "deadline.none.title" = "Sin plazo";
 "deadline.none.body" = "No hemos encontrado ningún plazo. Lee aun así toda la carta, también el reverso. Si dudas, pregunta al remitente.";
-"deadline.none.short" = "Sin plazo";
+"deadline.none.short" = "sin plazo";
 "deadline.unclear.short" = "Revisar el plazo";
 "deadline.notFound.body" = "La carta parece fijar un plazo, pero la frase no se podía leer. Léela tú mismo, sobre todo la parte sobre recursos.";
 "deadline.noPeriod.body" = "La carta pide algo sin indicar un día fijo, o no se leía bien. Lee la frase y pregunta si dudas.";
@@ -362,10 +362,8 @@
 "row.deadline.none" = "Añadir un plazo";
 "row.deadline.sub" = "Texto exacto, cálculo, recordatorio";
 "row.deadline.denied" = "Sin recordatorio: notificaciones desactivadas";
-"row.reply.sub" = "Plantillas de carta fijas";
 "row.photo" = "Ver la carta";
-"row.estimated" = "Plazo estimado: revisa el día de llegada";
-"row.estimated.sub" = "De eso depende el %@.";
+"row.estimated.sub" = "El plazo es estimado hasta que revises el día.";
 "row.receipt.other" = "De ello depende otro plazo.";
 "row.received" = "Llegó el %@";
 "row.unsure" = "Plazo estimado: compruébalo en la carta";
@@ -374,7 +372,6 @@
 "row.disagree.write" = "¿No estás de acuerdo? Escribir un recurso";
 "row.objection" = "%@ %@";
 "row.objection.same" = "%@ también %@";
-"ask.sub" = "Tu pregunta sobre esta carta";
 "receipt.title.post4" = "¿Llegó la carta más tarde?";
 "receipt.legend.arrived" = "Llegó el %@";
 "receipt.legend.today" = "Hoy";
@@ -403,3 +400,6 @@
 "paywall.terms.today" = "%@, primer cobro hoy. Se renueva automáticamente. Cancelable hasta 24 horas antes del final.";
 "paywall.reminder" = "Aviso el día %ld.";
 "paywall.reminder.ask" = "Aviso el día %ld si permites las notificaciones.";
+"help.when.now" = "enseguida";
+"help.when.before" = "antes del plazo";
+"help.when.until" = "dentro del plazo";
