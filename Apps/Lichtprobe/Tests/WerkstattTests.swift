@@ -37,19 +37,24 @@ final class WerkstattTests: XCTestCase {
         XCTAssertEqual(1.0.stufe, "1")
         XCTAssertEqual(1.5.stufe, "1½")
         XCTAssertEqual(2.0.stufe, "2")
+        XCTAssertEqual(0.75.stufe, "¾")
+        XCTAssertEqual(2.25.stufe, "2¼")
+        XCTAssertEqual(0.0.stufe, "0")
     }
 
-    func testProbestreifenHatFuenfStufenUmDenVorschlag() {
+    func testProbestreifenHatFuenfStufenBisZumDoppelten() {
         let befunde = [Befund(art: .dunkel, wert: 1.5)]
         let k = Korrektur.vorschlag(fuer: befunde)
-        let stufen = Korrektur.probestreifen(k, art: .dunkel)
-        XCTAssertEqual(stufen.map(\.belichtung), [0.5, 1.0, 1.5, 2.0, 2.5])
+        let stufen = Korrektur.probestreifen(.dunkel, vorschlag: k.belichtung)
+        XCTAssertEqual(stufen.map(\.belichtung), [0, 0.75, 1.5, 2.25, 3])
     }
 
     /// Die Beispielfotos zeigen wirklich, wofür sie auf den Bildschirmfotos stehen: gemessen, nicht vorgegeben.
     func testBeispielfotosHabenIhrenBefund() {
         func arten(_ name: String) -> [BefundArt] { BefundRegeln.befunde(aus: Bildwerk.labor.messen(Bildwerk.beispiel(name))).map(\.art) }
         XCTAssertEqual(Set(arten("kueste")), [.horizont, .dunkel])
+        XCTAssertEqual(Set(arten(AppRecipe.beispielFoto)), [.horizont, .dunkel], "Start und „Mit Beispielfoto ausprobieren“")
+        XCTAssertEqual(arten("regenbogen").filter { !$0.istFarbe }, [.hell])
         XCTAssertEqual(arten("brandung"), [.horizont])
         XCTAssertEqual(arten("hell"), [.hell])
         XCTAssertEqual(arten("kuehl"), [.zuBlau])
@@ -60,7 +65,10 @@ final class WerkstattTests: XCTestCase {
         let dunkel = Befund(art: .dunkel, wert: 1), schief = Befund(art: .horizont, wert: 2.4)
         XCTAssertTrue(BefundText.gerichtet(dunkel, Korrektur(belichtung: 1)))
         XCTAssertFalse(BefundText.gerichtet(dunkel, Korrektur(belichtung: 0)))
-        XCTAssertNotEqual(BefundText.ergebnis(dunkel, korrektur: Korrektur()), BefundText.erledigt(dunkel))
+        XCTAssertEqual(BefundText.ergebnisSatz([dunkel], korrektur: Korrektur()), T("jetzt.original"))
+        XCTAssertEqual(BefundText.ergebnisSatz([schief, dunkel], korrektur: Korrektur(drehungGrad: -2.4, belichtung: 1)), T("jetzt.dunkel.horizont"))
+        XCTAssertEqual(BefundText.ergebnisSatz([schief, dunkel], korrektur: Korrektur(belichtung: 1)), T("jetzt.dunkel"), "nichts über den Horizont behaupten")
+        XCTAssertEqual(BefundText.ergebnisSatz([], korrektur: Korrektur(belichtung: 1)), T("jetzt.anders"))
         XCTAssertTrue(BefundText.gerichtet(schief, Korrektur(drehungGrad: -2.4)))
         XCTAssertFalse(BefundText.gerichtet(schief, Korrektur(drehungGrad: 1)), "noch schiefer gedreht ist nicht „gerade gerichtet“")
     }
@@ -98,13 +106,13 @@ final class WerkstattTests: XCTestCase {
         XCTAssertLessThan(abo.sampleYearlyPrice / 12, abo.sampleMonthlyPrice)
     }
 
-    func testErsparnisIstNachgerechnet() {
-        XCTAssertEqual(Tarif.ersparnis(jahr: 24.99, monat: 3.99), 47, "24,99 statt 47,88: 47,8 %, abgerundet")
-        XCTAssertEqual(Tarif.ersparnis(jahr: 30, monat: 5), 50)
-        XCTAssertNil(Tarif.ersparnis(jahr: 48, monat: 4), "gleich teuer")
-        XCTAssertNil(Tarif.ersparnis(jahr: 60, monat: 4))
-        XCTAssertNil(Tarif.ersparnis(jahr: 10, monat: 0))
-        XCTAssertEqual(Tarif.beispiele(AppRecipe.config.subscriptions).map(\.art), [.jahr, .immer, .monat])
+    /// Drei gleiche Zeilen, der Knopf nennt die Wahl.
+    func testDreiTarifeUndIhrKnopf() {
+        let tarife = Tarif.beispiele(AppRecipe.config.subscriptions)
+        XCTAssertEqual(tarife.map(\.art), [.monat, .jahr, .immer])
+        XCTAssertEqual(tarife.map(\.knopf), [T("voll.knopf.monat"), T("voll.knopf.jahr"), T("voll.knopf.immer")])
+        XCTAssertEqual(Set(tarife.map(\.zusatz)).count, 3)
+        XCTAssertEqual(Tarif(art: .jahr, preis: "1 €", testTage: 7).knopf, TZahl("voll.knopf.test", 7))
     }
 
     func testKleingedrucktesNenntBetragUndTag() {
@@ -151,7 +159,66 @@ final class WerkstattTests: XCTestCase {
         let gruppen = Serie.gruppen(serie.bilder)
         XCTAssertEqual(gruppen.map(\.zahl).reduce(0, +), serie.bilder.count)
         XCTAssertEqual(gruppen.first { $0.lage == .gut }?.zahl, 2)
-        XCTAssertTrue(serie.stand.contains(T("serie.stand.gut", 2)), serie.stand)
+        XCTAssertTrue(serie.kopfZeile.contains(TZahl("serie.fotos", 6)), serie.kopfZeile)
+        XCTAssertTrue(serie.kopfZeile.hasPrefix(T("tag.heute")), serie.kopfZeile)
+    }
+
+    /// Die Serie auf den Bildschirmfotos ist gemessen: 3 brauchen einen Blick, 5 sind gerichtet, 4 waren schon gut.
+    @MainActor
+    func testBeispielSerieGehtAuf() async {
+        let serie = Serie()
+        await serie.beispiele()
+        let zahlen = Dictionary(uniqueKeysWithValues: Serie.gruppen(serie.bilder).map { ($0.lage, $0.zahl) })
+        XCTAssertEqual(zahlen, [.ansehen: 3, .gerichtet: 5, .gut: 4], "\(serie.bilder.map(\.arten))")
+    }
+
+    // MARK: Archiv, Tage, Mehrzahl, Maße
+
+    func testArchivMerktDieKorrektur() {
+        let k = Korrektur(drehungGrad: -2.4, belichtung: 2)
+        let eintrag = Abzug(vorher: Data(), nachher: Data(), punkte: ["horizont", "dunkel"], korrektur: k)
+        XCTAssertEqual(eintrag.korrektur, k)
+        XCTAssertEqual(eintrag.arten, [.horizont, .dunkel])
+        XCTAssertNil(Abzug(vorher: Data(), nachher: Data(), punkte: []).korrektur, "alte Einträge haben keine")
+    }
+
+    func testTage() {
+        func tag(_ n: Int) -> String { BefundText.tag(datum(n), heute: datum(24)) }
+        XCTAssertEqual(tag(24), T("tag.heute"))
+        XCTAssertEqual(tag(23), T("tag.gestern"))
+        XCTAssertEqual(tag(21).lowercased(), datum(21).local(.dateTime.weekday(.wide)).lowercased())
+        XCTAssertTrue(tag(2).contains("2"), tag(2))
+    }
+
+    func testMehrzahl() {
+        XCTAssertEqual([0, 1, 2, 5].map { Mehrzahl.form($0, "de") }, ["viele", "eins", "viele", "viele"])
+        XCTAssertEqual([0, 1, 2].map { Mehrzahl.form($0, "fr") }, ["eins", "eins", "viele"])
+        XCTAssertEqual([1, 2, 4, 5, 12, 22, 25].map { Mehrzahl.form($0, "pl") }, ["eins", "wenige", "wenige", "viele", "viele", "wenige", "viele"])
+        for form in ["eins", "wenige", "viele"] { XCTAssertNotEqual(T("start.rest.\(form)"), "start.rest.\(form)") }
+    }
+
+    /// Das geprüfte Foto steht ganz da, nie beschnitten; das Querformat unter der Uhr.
+    func testFotoStehtGanzAufDerSeite() {
+        let hoch = CGSize(width: 900, height: 1200), quer = CGSize(width: 1200, height: 800), schmal = CGSize(width: 600, height: 1300)
+        XCTAssertTrue(FotoMass.randlos(hoch))
+        XCTAssertFalse(FotoMass.randlos(quer))
+        XCTAssertEqual(FotoMass.flaeche(hoch, breite: 393, hoechstens: 530).height, 524, accuracy: 0.5)
+        XCTAssertEqual(FotoMass.flaeche(quer, breite: 393, hoechstens: 530).height, 262, accuracy: 0.5)
+        let platz = FotoMass.flaeche(schmal, breite: 393, hoechstens: 530), r = FotoMass.eingepasst(schmal, in: platz)
+        XCTAssertLessThanOrEqual(r.height, platz.height + 0.5)
+        XCTAssertGreaterThanOrEqual(r.minX, 0)
+        XCTAssertEqual(r.width / r.height, 600.0 / 1300.0, accuracy: 0.001)
+    }
+
+    /// Die Horizontlinie lässt Lücken, wo der Horizont verdeckt ist, und endet an der Trennlinie.
+    func testHorizontLinie() {
+        var sichtbar = Array(repeating: true, count: 10)
+        sichtbar[4] = false
+        let h = Horizont(grad: 2.4, lage: 0.6, abschnitte: sichtbar), rahmen = CGRect(x: 0, y: 0, width: 400, height: 500)
+        XCTAssertEqual(HorizontLinie.stuecke(h, rahmen: rahmen, von: 0, bis: 400), [0...160, 200...400])
+        XCTAssertEqual(HorizontLinie.stuecke(h, rahmen: rahmen, von: 0, bis: 100), [0...100])
+        XCTAssertEqual(HorizontLinie.geradeLage(Horizont(grad: 0, lage: 0.6, abschnitte: sichtbar), seiten: rahmen.size), 0.6, accuracy: 0.001)
+        XCTAssertGreaterThan(HorizontLinie.geradeLage(h, seiten: rahmen.size), 0.6, "rückt beim Drehen etwas von der Mitte weg")
     }
 
     func testDeutlichSchiefesFotoWirdNichtUngesehenGedreht() {

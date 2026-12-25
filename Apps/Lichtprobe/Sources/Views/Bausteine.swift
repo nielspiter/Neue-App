@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Titel einer Seite: überall gleiche Höhe, gleicher Rand, gleiche Schrift. Darunter wahlweise eine graue Zeile, rechts ein Knopf.
+/// Titel eines Reiters: überall gleiche Höhe, gleicher Rand, gleiche Schrift. Darunter wahlweise eine graue Zeile, rechts ein Knopf.
 struct SeitenKopf<Rechts: View>: View {
     let titel: String
     var zeile: String?
@@ -9,26 +9,24 @@ struct SeitenKopf<Rechts: View>: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 1) {
                 Text(titel)
-                    .font(Schrift.titel)
+                    .schrift(.reiter)
                     .foregroundStyle(Farbe.tinte)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .accessibilityAddTraits(.isHeader)
                 if let zeile {
                     Text(zeile)
-                        .font(Schrift.klein)
+                        .schrift(.text)
                         .foregroundStyle(Farbe.leise)
                         .fixedSize(horizontal: false, vertical: true)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 }
             }
             Spacer(minLength: 8)
             rechts()
         }
-        .padding(.top, 12)
+        .padding(.top, 5)
     }
 }
 
@@ -38,82 +36,119 @@ extension SeitenKopf where Rechts == EmptyView {
     }
 }
 
-/// Ein Foto in voller Breite. Hochformat füllt nur eine fast quadratische Fläche und steht dann mittig, damit Befund und Knopf
-/// ohne Scrollen zu sehen sind.
-struct FotoFlaeche: View {
-    let bild: UIImage
-    /// Kleinstes Verhältnis Breite zu Höhe der Fläche.
-    var mindestens: CGFloat = 0.95
-    /// Was zu sehen ist: „Original“, „Gerichtet“ oder die gewählte Stufe.
-    var marke: String?
-    /// Kleiner Hinweis unten im Foto.
-    var hinweis: String?
-    @Environment(\.dynamicTypeSize) private var schrift
-
-    var body: some View {
-        Color.clear
-            .aspectRatio(max(mindestens, bild.size.width / max(1, bild.size.height)), contentMode: .fit)
-            // Sehr große Schrift: Das Foto macht Platz, damit der Befund ohne Rollen zu lesen ist.
-            .frame(maxHeight: schrift.isAccessibilitySize ? 180 : nil)
-            .frame(maxWidth: .infinity)
-            .overlay {
-                Image(uiImage: bild)
-                    .resizable()
-                    .scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    // Feine Kante, damit helle Fotos auf Weiß nicht ausfransen.
-                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.primary.opacity(0.1), lineWidth: 0.5))
-                    .overlay(alignment: .topLeading) { if let marke { FotoMarke(text: marke) } }
-                    .overlay(alignment: .bottom) { if let hinweis, !schrift.isAccessibilitySize { FotoMarke(text: hinweis) } }
-            }
-            .contentShape(Rectangle())
-    }
-}
-
-/// Kleine Beschriftung im Foto, weiß auf dunkel.
-struct FotoMarke: View {
+/// Großer Satz einer Seite.
+struct Satz: View {
     let text: String
+    init(_ text: String) { self.text = text }
 
     var body: some View {
         Text(text)
-            .font(.footnote.weight(.medium))
+            .schrift(.befund)
+            .foregroundStyle(Farbe.tinte)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Text unter dem großen Satz.
+struct Beitext: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .schrift(.text)
+            .foregroundStyle(Farbe.leise)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Kleine Beschriftung im Foto, weiß auf dunkel. Im schmalen Streifen kleiner und dichter.
+struct FotoMarke: View {
+    let text: String
+    var schmal = false
+
+    var body: some View {
+        Text(text)
+            .schrift(schmal ? .streifenMarke : .marke)
             .foregroundStyle(.white)
             .lineLimit(1)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(Color.black.opacity(0.6), in: Capsule())
-            .padding(10)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, schmal ? 6 : 11)
+            .padding(.vertical, schmal ? 4 : 5)
+            .background(Farbe.dunkelImFoto.opacity(schmal ? 0.74 : 0.62), in: Capsule())
             .accessibilityHidden(true)
     }
 }
 
-/// Pfeil am Ende einer antippbaren Zeile. Wächst mit der Schrift.
-struct Pfeil: View {
-    var body: some View {
-        Image(systemName: "chevron.right")
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(Farbe.leise)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-            .accessibilityHidden(true)
-    }
-}
-
-/// Punkt mit Satz, für Ergebnis-Zeilen.
-struct PunktZeile: View {
-    let farbe: Color
-    let text: String
+/// Runder Knopf oben im Foto (Zurück, Schließen), 44 groß. Auf weißem Grund hell statt dunkel.
+struct RundKnopf: View {
+    let symbol: String
+    let name: String
+    var aufFoto = true
+    let aktion: () -> Void
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Circle().fill(farbe).frame(width: 8, height: 8)
-                .alignmentGuide(.firstTextBaseline) { d in d[VerticalAlignment.center] + 5 }
-            Text(text)
-                .font(Schrift.text)
-                .foregroundStyle(Farbe.tinte)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
+        Button(action: aktion) {
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(aufFoto ? Color.white : Farbe.tinte)
+                .frame(width: 44, height: 44)
+                .background(aufFoto ? Farbe.dunkelImFoto.opacity(0.5) : Farbe.flaeche, in: Circle())
+                .contentShape(Circle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(name)
+    }
+}
+
+/// Pfeil am Ende einer antippbaren Zeile. Wächst mit der Schrift; schräg, wenn die Zeile aus der App hinausführt.
+struct Pfeil: View {
+    var hinaus = false
+
+    var body: some View {
+        Image(systemName: hinaus ? "arrow.up.right" : "chevron.right")
+            .schrift(.feinStark)
+            .foregroundStyle(Farbe.leise)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Zwei Wörter unter einem Foto bei sehr großer Schrift: Im Foto würden sie das Motiv verdecken.
+struct WortPaar: View {
+    let links: String
+    let rechts: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(links).schrift(.wort).foregroundStyle(Farbe.leise)
+            Spacer(minLength: 8)
+            Text(rechts).schrift(.marke).foregroundStyle(Farbe.akzent)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Zeichen für den Horizont: blasse Waagrechte, darüber die schiefe Linie.
+struct HorizontZeichen: View {
+    var body: some View {
+        Canvas { zeichnung, g in
+            let s = StrokeStyle(lineWidth: 2, lineCap: .round)
+            var gerade = Path()
+            gerade.move(to: CGPoint(x: g.width * 0.08, y: g.height * 0.5))
+            gerade.addLine(to: CGPoint(x: g.width * 0.92, y: g.height * 0.5))
+            zeichnung.stroke(gerade, with: .color(Farbe.akzent.opacity(0.3)), style: s)
+            var schief = Path()
+            schief.move(to: CGPoint(x: g.width * 0.1, y: g.height * 0.68))
+            schief.addLine(to: CGPoint(x: g.width * 0.9, y: g.height * 0.32))
+            zeichnung.stroke(schief, with: .color(Farbe.akzent), style: s)
+        }
+        .frame(width: 26, height: 22)
+        .accessibilityHidden(true)
     }
 }
 

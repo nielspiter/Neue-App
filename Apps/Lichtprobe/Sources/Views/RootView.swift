@@ -4,9 +4,10 @@ import PhotosUI
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Vier Reiter: Licht · Serien · Archiv · Profil. „Foto prüfen“ steht nur auf dem Start, nicht noch einmal in der Leiste.
+/// Vier Reiter: Prüfen · Serien · Archiv · Profil. „Foto prüfen“ steht nur auf dem Start, nicht noch einmal in der Leiste.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
+    @Environment(\.modelContext) private var context
     @Bindable var pruefung: Pruefung
     let serie: Serie
     @Binding var tab: String
@@ -29,7 +30,7 @@ struct RootView: View {
             SerieView(serie: serie)
                 .tabItem { Label(T("tab.serien"), systemImage: "square.stack") }
                 .tag("serien")
-            ArchivView()
+            ArchivView(onWaehlen: fotoWaehlen)
                 .tabItem { Label(T("tab.archiv"), systemImage: "archivebox") }
                 .tag("archiv")
             ProfileScreen()
@@ -71,14 +72,18 @@ struct RootView: View {
         core.notePositiveMoment()
     }
 
-    /// Nach dem Fragebogen direkt zur Auswahl; für Bildschirmfotos (`-seedDemo YES`, `-startTab serien`, `-shotLadefehler YES`) Beispiele.
+    /// Nach dem Einstieg direkt zur Auswahl; für Bildschirmfotos (`-seedDemo YES`, `-startTab serien`, `-shotLadefehler YES`) Beispiele.
     private func vorbereiten() {
         let defaults = UserDefaults.standard
-        if let start = defaults.string(forKey: "startTab"), !gestartet { tab = start }
+        let ziel = gestartet ? tab : defaults.string(forKey: "startTab") ?? tab
+        tab = ziel
+        #if DEBUG
+        if !gestartet { beispielStand(defaults) }
+        #endif
         gestartet = true
-        if defaults.bool(forKey: "seedDemo"), !pruefung.hatFoto {
+        if defaults.bool(forKey: "seedDemo"), !pruefung.hatFoto, ziel == "licht" {
             // `-beispielFoto <Name>`: anderes mitgeliefertes Foto; `-beispielWeich 5`: künstlich unscharf.
-            var foto = Bildwerk.beispiel(defaults.string(forKey: "beispielFoto") ?? "kueste")
+            var foto = Bildwerk.beispiel(defaults.string(forKey: "beispielFoto") ?? AppRecipe.beispielFoto)
             let weich = defaults.double(forKey: "beispielWeich")
             if weich > 0 { foto = foto.clampedToExtent().applyingGaussianBlur(sigma: weich).cropped(to: foto.extent) }
             Task { await pruefung.beispielLaden(foto) }
@@ -94,4 +99,53 @@ struct RootView: View {
             if defaults.object(forKey: "shotStage") == nil, !pruefung.hatFoto { fotoWaehlen() }
         }
     }
+
+    #if DEBUG
+    /// Nur für Bildschirmfotos (`-shotStage`): Jeder Lauf beginnt mit leerem Archiv und ganzer Woche, egal was vorher war.
+    /// `-seedArchiv YES`: vier Einträge und drei verbrauchte Gratis-Fotos, passend zueinander.
+    private func beispielStand(_ d: UserDefaults) {
+        guard d.object(forKey: "shotStage") != nil else { return }
+        try? context.delete(model: Abzug.self)
+        kontingent.setze(verbraucht: 0)
+        guard d.bool(forKey: "seedArchiv") else { return }
+        kontingent.setze(verbraucht: 3)
+        Task { @MainActor in
+            let eintraege = await Task.detached(priority: .userInitiated) { BeispielArchiv.rechnen() }.value
+            for e in eintraege {
+                let tag = Calendar.current.date(byAdding: .day, value: -e.tage, to: .now) ?? .now
+                context.insert(Abzug(datum: tag, vorher: e.vorher, nachher: e.nachher, punkte: e.punkte, korrektur: e.korrektur))
+            }
+            try? await Task.sleep(for: .seconds(2))
+            Bildwerk.fotoBereit()
+        }
+    }
+    #endif
 }
+
+#if DEBUG
+/// Vier gerichtete Beispielfotos für das Archiv auf Bildschirmfotos. Gemessen und gerichtet wie echte Fotos.
+enum BeispielArchiv {
+    struct Eintrag: Sendable {
+        let tage: Int
+        let vorher: Data
+        let nachher: Data
+        let punkte: [String]
+        let korrektur: Korrektur
+    }
+
+    static let liste: [(name: String, licht: Double, tage: Int)] = [
+        (name: "garten", licht: -2, tage: 0), (name: "brandung", licht: 0, tage: 1),
+        (name: "regenbogen", licht: 0, tage: 3), (name: "orangen", licht: -2, tage: 14)
+    ]
+
+    static func rechnen() -> [Eintrag] {
+        liste.compactMap { b in
+            let bild = Bildwerk.beispiel(b.name, licht: b.licht, kante: 1000)
+            let befunde = BefundRegeln.befunde(aus: Bildwerk.labor.messen(bild)).filter { !$0.art.istFarbe }
+            let k = Korrektur.vorschlag(fuer: befunde, mitFarbe: false)
+            guard let vor = Bildwerk.jpeg(bild, qualitaet: 0.85), let nach = Bildwerk.jpeg(Bildwerk.labor.anwenden(k, auf: bild), qualitaet: 0.85) else { return nil }
+            return Eintrag(tage: b.tage, vorher: vor, nachher: nach, punkte: befunde.map(\.art.rawValue), korrektur: k)
+        }
+    }
+}
+#endif

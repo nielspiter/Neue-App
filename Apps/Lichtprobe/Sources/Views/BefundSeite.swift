@@ -1,0 +1,363 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Das geprüfte Foto: erst der Befund mit Original gegen Vorschlag, nach dem Richten das Ergebnis. Eigene Seite ohne Menüleiste.
+struct BefundSeite: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(\.modelContext) private var context
+    @Environment(\.accessibilityReduceMotion) private var ruhig
+    @Environment(\.dynamicTypeSize) private var schrift
+    @Bindable var pruefung: Pruefung
+    let onWaehlen: () -> Void
+
+    @State private var kante: CGFloat = 0.5
+    /// Linien, Griff und Marken sind ausgeblendet (nach dem Richten).
+    @State private var still = false
+    @State private var zeigeOriginal = false
+    @State private var streifen: BefundArt?
+    @State private var teilen: TeilenZiel?
+    @State private var bereitetVor = false
+    @State private var rechnet = false
+    @State private var meldung: String?
+
+    private var arten: [BefundArt] { pruefung.befunde.map(\.art) }
+    private var fertig: Bool { pruefung.gerichtet != nil }
+    /// So viele Punkte richtet der Hauptknopf (Farbe zählt nicht, sie ist Geschmack).
+    private var richtbar: Int { pruefung.befunde.filter { $0.reparierbar && !$0.art.istFarbe }.count }
+
+    var body: some View {
+        Group {
+            if let art = streifen, let vorschau = pruefung.vorschau {
+                StreifenSeite(vorschau: vorschau, befunde: pruefung.befunde, punkte: punkte, mitGesicht: pruefung.messung?.gesicht != nil,
+                              korrektur: pruefung.korrektur, art: art, abbrechen: { streifen = nil }) { k in
+                    streifen = nil
+                    richten(k)
+                }
+            } else {
+                seite
+            }
+        }
+        .sheet(item: $teilen) { TeilenBlatt(datei: $0.datei).presentationDetents([.medium, .large]) }
+        .onAppear { if fertig { still = true; kante = 0 } }
+        .task { bildschirmfotoSchalter() }
+    }
+
+    private var seite: some View {
+        FotoSeite(bild: pruefung.vorschauBild?.size ?? CGSize(width: 3, height: 4), obenHell: FotoMass.obenHell(pruefung.vorschauBild),
+                  zurueck: zurueck, markeOben: markeOben, luftig: zeilen.count <= 1) { _ in
+            foto
+        } inhalt: {
+            VStack(alignment: .leading, spacing: 0) {
+                if schrift.isAccessibilitySize && vergleicht {
+                    WortPaar(links: T("streifen.original"), rechts: T("streifen.mitte")).padding(.top, -8).padding(.bottom, 10)
+                }
+                if fertig { ergebnis } else { befund }
+            }
+        } fuss: {
+            if fertig { ergebnisFuss } else { befundFuss }
+        }
+    }
+
+    // MARK: Foto
+
+    /// Gibt es überhaupt einen Vorschlag zu vergleichen?
+    private var vergleicht: Bool { !fertig && pruefung.vorschlagBild != nil }
+
+    @ViewBuilder
+    private var foto: some View {
+        if let original = pruefung.vorschauBild {
+            VergleichFoto(original: original, vorschlag: pruefung.gerichtet ?? pruefung.vorschlagBild ?? original, kante: $kante,
+                          horizont: arten.contains(.horizont) ? pruefung.messung?.horizont : nil,
+                          gesicht: arten.contains(.gesichtImSchatten) ? pruefung.messung?.gesicht?.rahmen : nil,
+                          ruhig: still || pruefung.vorschlagBild == nil,
+                          beschreibung: T(fertig ? "ergebnis.bild" : "streifen.original"))
+                .overlay {
+                    // Erst nach dem Richten: Vorher gehört jeder Finger der Linie.
+                    if fertig {
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .onLongPressGesture(minimumDuration: 0.05, maximumDistance: 40, perform: {}, onPressingChanged: halten)
+                            .accessibilityHidden(true)
+                    }
+                }
+        }
+    }
+
+    private var markeOben: String? {
+        guard fertig, pruefung.korrektur != Korrektur() else { return nil }
+        return T(zeigeOriginal ? "streifen.original" : "ergebnis.halten")
+    }
+
+    /// Solange der Finger liegt, steht das Original da.
+    private func halten(_ an: Bool) {
+        guard fertig, still else { return }
+        zeigeOriginal = an
+        kante = an ? 1 : 0
+    }
+
+    private func zurueck() {
+        if fertig && !pruefung.gesichert {
+            meldung = nil
+            pruefung.zumBefund()
+            withAnimation(ruhig ? nil : .easeInOut(duration: 0.3)) {
+                still = false
+                kante = 0.5
+            }
+        } else {
+            pruefung.schliessen()
+        }
+    }
+
+    // MARK: Befund
+
+    private var zeilen: [Befund] { pruefung.befunde }
+
+    @ViewBuilder
+    private var befund: some View {
+        Satz(BefundText.satz(arten))
+        if let text = beitext { Beitext(text).padding(.top, 6) }
+        VStack(spacing: 0) {
+            ForEach(Array(zeilen.enumerated()), id: \.element.id) { i, b in
+                if i > 0 { Haarlinie() }
+                BefundZeile(befund: b) { streifen = b.art }
+            }
+        }
+        .padding(.top, 6)
+    }
+
+    /// Nur, wenn darunter Platz ist: Bei mehreren Punkten sprechen die Zeilen für sich.
+    private var beitext: String? {
+        if zeilen.isEmpty { return pruefung.messung.map(BefundText.unauffaellig) }
+        guard zeilen.count == 1 else { return nil }
+        if arten == [.horizont] { return T("befund.rand") }
+        return zeilen[0].art.istFarbe ? T("befund.geschmack") : nil
+    }
+
+    @ViewBuilder
+    private var befundFuss: some View {
+        if richtbar > 0 {
+            HauptKnopf(titel: T(richtbar == 1 ? "befund.richten" : richtbar == 2 ? "befund.beides" : "befund.alles"), aktiv: !rechnet) { allesRichten() }
+        } else if let farbe = pruefung.befunde.first(where: \.reparierbar) {
+            // Nur ein Farbton: Geschmackssache, also nicht „richten“, sondern ansehen.
+            HauptKnopf(titel: T("befund.farbeAnsehen")) { streifen = farbe.art }
+        } else {
+            VStack(spacing: 6) {
+                NebenKnopf(titel: T("befund.anderes"), farbe: Farbe.akzent, aktion: onWaehlen)
+                if pruefung.befunde.isEmpty { Verweis(titel: T("befund.selbst")) { streifen = .dunkel } }
+            }
+        }
+    }
+
+    /// „Richten“ nimmt den Vorschlag. Farbe bleibt, wie sie ist, nie ungefragt.
+    private func allesRichten() { richten(Korrektur.vorschlag(fuer: pruefung.befunde, mitFarbe: false)) }
+
+    /// Richtet das Foto und legt einen Archiv-Eintrag an. Die Linie läuft dabei nach links hinaus.
+    private func richten(_ k: Korrektur) {
+        guard !rechnet else { return }
+        pruefung.korrektur = k
+        pruefung.gesichert = false
+        rechnet = true
+        meldung = nil
+        Task { @MainActor in
+            let zeit = pruefung.zeit
+            await pruefung.richten()
+            rechnet = false
+            guard pruefung.zeit == zeit else { return }
+            withAnimation(ruhig ? nil : .easeInOut(duration: 0.5)) {
+                kante = 0
+                still = true
+            }
+            await archivieren(zeit)
+            Bildwerk.fotoBereit()
+        }
+    }
+
+    /// Eine nachgestellte Fassung ersetzt den Eintrag desselben Fotos. Unverändertes kommt nicht ins Archiv.
+    private func archivieren(_ zeit: Date?) async {
+        guard !pruefung.istBeispiel else { return }
+        let neu = pruefung.korrektur == Korrektur() ? nil : await pruefung.abzug()
+        guard pruefung.zeit == zeit else { return }
+        if let alt = pruefung.eintrag, alt.modelContext != nil { context.delete(alt) }
+        if let neu { context.insert(neu) }
+        pruefung.eintrag = neu
+    }
+
+    // MARK: Ergebnis
+
+    @ViewBuilder
+    private var ergebnis: some View {
+        Satz(pruefung.gesichert ? T("ergebnis.gesichert") : BefundText.ergebnisSatz(pruefung.befunde, korrektur: pruefung.korrektur))
+        Beitext(meldung ?? hinweis).padding(.top, 8)
+    }
+
+    /// Vor dem Sichern: Es wird eine Kopie, und was diese Kopie nicht mehr kann.
+    private var hinweis: String {
+        ([T("ergebnis.original")] + pruefung.verluste.map { T("verlust.\($0.rawValue)") }).joined(separator: " ")
+    }
+
+    private var ergebnisFuss: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 12) {
+                if pruefung.gesichert {
+                    HauptKnopf(titel: T("ergebnis.naechstes")) { onWaehlen() }
+                } else {
+                    HauptKnopf(titel: T("ergebnis.sichern"), aktiv: !rechnet) { sichern() }
+                }
+                teilenKnopf
+            }
+            Verweis(titel: T(arten.contains(.horizont) && arten.contains(pruefung.lichtArt) ? "ergebnis.aendern.beides" : "ergebnis.aendern")) {
+                streifen = punkte.first ?? .dunkel
+            }
+        }
+    }
+
+    /// Umschalter der Streifen: die gefundenen Punkte. Nach dem Richten lässt sich die Helligkeit auch ohne Befund ändern.
+    private var punkte: [BefundArt] {
+        var liste = pruefung.befunde.filter(\.reparierbar).map(\.art)
+        // Licht zuerst, Farbe zuletzt.
+        liste.sort { Self.reihe($0) < Self.reihe($1) }
+        if fertig || liste.isEmpty, !liste.contains(pruefung.lichtArt) { liste.insert(.dunkel, at: 0) }
+        return liste
+    }
+
+    private static func reihe(_ art: BefundArt) -> Int {
+        switch art {
+        case .dunkel, .hell: return 0
+        case .gesichtImSchatten: return 1
+        case .horizont: return 2
+        case .zuBlau, .zuWarm: return 3
+        case .unscharf: return 4
+        }
+    }
+
+    /// Die Datei zum Teilen entsteht erst beim Tippen (volle Größe, ohne Aufnahmeort) und wird danach gelöscht.
+    private var teilenKnopf: some View {
+        Button {
+            bereitetVor = true
+            Task { @MainActor in
+                if let url = await pruefung.teilDatei() { teilen = TeilenZiel(datei: url) } else { meldung = T("ergebnis.fehler") }
+                bereitetVor = false
+            }
+        } label: {
+            Group {
+                if bereitetVor {
+                    ProgressView()
+                } else {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 21, weight: .regular))
+                        .foregroundStyle(Farbe.akzent)
+                        .offset(y: -1)
+                }
+            }
+            .frame(width: 54, height: 54)
+            .overlay(Circle().strokeBorder(Farbe.feld, lineWidth: 1.5))
+            .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(bereitetVor || rechnet)
+        .accessibilityLabel(T("ergebnis.teilen"))
+        .accessibilityHint(T("ergebnis.teilen.ohneOrt"))
+    }
+
+    private func sichern() {
+        rechnet = true
+        meldung = nil
+        Task { @MainActor in
+            defer { rechnet = false }
+            let zeit = pruefung.zeit
+            guard let datei = await pruefung.datei() else { meldung = T("ergebnis.fehler"); return }
+            let ausgang = await Bildwerk.inFotosSichern(datei)
+            guard pruefung.zeit == zeit else { return }
+            switch ausgang {
+            case .gesichert:
+                pruefung.gesichert = true
+                Haptics.success()
+                core.notePositiveMoment()
+            case .keinRecht: meldung = T("ergebnis.keinRecht")
+            case .fehler: meldung = T("ergebnis.fehler")
+            }
+        }
+    }
+
+    /// Nur für Bildschirmfotos (`-seedDemo YES`): `-openStreifen YES`, `-openStreifenArt horizont` oder `-shotRichten YES`.
+    private func bildschirmfotoSchalter() {
+        let d = UserDefaults.standard
+        guard d.bool(forKey: "seedDemo"), !fertig else { return }
+        if d.bool(forKey: "openStreifen") {
+            streifen = punkte.first
+        } else if let art = d.string(forKey: "openStreifenArt").flatMap(BefundArt.init(rawValue:)) {
+            streifen = art
+        } else if d.bool(forKey: "shotRichten") {
+            allesRichten()
+        } else {
+            Bildwerk.fotoBereit()
+        }
+    }
+}
+
+extension Pruefung {
+    /// Der Licht-Befund (auch „Person im Schatten“), sonst die Helligkeit.
+    var lichtArt: BefundArt { befunde.first { [.dunkel, .hell, .gesichtImSchatten].contains($0.art) }?.art ?? .dunkel }
+}
+
+/// Eine Zeile: was Gradino tut und um wie viel. Tipp öffnet die Streifen dieser Sache.
+struct BefundZeile: View {
+    let befund: Befund
+    let aktion: () -> Void
+    @Environment(\.dynamicTypeSize) private var schrift
+
+    var body: some View {
+        if befund.reparierbar {
+            Button(action: aktion) { zeile.contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .accessibilityHint(T("befund.hinweis"))
+        } else {
+            zeile.accessibilityElement(children: .combine)
+        }
+    }
+
+    private var gross: Bool { schrift.isAccessibilitySize }
+
+    private var zeile: some View {
+        HStack(spacing: 14) {
+            if !gross { zeichen.frame(width: 28) }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(BefundText.handlung(befund.art))
+                    .schrift(.text)
+                    .foregroundStyle(Farbe.tinte)
+                    .fixedSize(horizontal: false, vertical: true)
+                if gross { wert }
+                if let grenze = BefundText.grenze(befund) {
+                    Text(grenze).schrift(.neben).foregroundStyle(Farbe.leise).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 8)
+            if !gross { wert }
+            if befund.reparierbar { Pfeil() }
+        }
+        .padding(.vertical, gross ? 10 : 6)
+        .frame(minHeight: 52)
+    }
+
+    @ViewBuilder
+    private var wert: some View {
+        let text = BefundText.wert(befund)
+        if !text.isEmpty {
+            Text(text).schrift(befund.art.istFarbe ? .text : .wert).monospacedDigit()
+                .foregroundStyle(befund.art.istFarbe ? Farbe.akzent : Farbe.tinte)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+    }
+
+    @ViewBuilder
+    private var zeichen: some View {
+        switch befund.art {
+        case .dunkel, .hell, .gesichtImSchatten: FuenfBalken(hoehe: 20)
+        case .horizont: HorizontZeichen()
+        case .zuBlau, .zuWarm: Image(systemName: "thermometer.medium").font(.system(size: 19)).foregroundStyle(Farbe.akzent)
+        case .unscharf: Image(systemName: "camera").font(.system(size: 18)).foregroundStyle(Farbe.akzent)
+        }
+    }
+}

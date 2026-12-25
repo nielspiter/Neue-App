@@ -1,12 +1,12 @@
 # Lichtprobe
 
 Foto/Video-Befund und Ein-Tipp-Reparatur auf dem Gerät. Projekt-id: fotobearbeitung. Leitbild: CapCut. Zweig: claude/fotobearbeitung-leitbild.
-Aufbau-Variante: eigene (Probestreifen-Editor, kein Analyse-Moment mit Server). Steckbrief: SOLL.md.
+Aufbau-Variante: eigene (Foto randlos, Vergleichslinie und fünf Streifen, kein Analyse-Moment mit Server). Steckbrief: SOLL.md.
 
-## Bau (Stand 14.12.2026, Teil 2)
+## Bau (Stand 25.12.2026)
 - Rahmen: `project.yml` (XcodeGen, Bundle com.nielspiter.lichtprobe), `Config/Base.xcconfig`, `Sources/LichtprobeApp.swift` (Rahmen `Wurzel`), `Sources/Recipe.swift`.
-- Grundstil zentral: `Sources/Farbmischkopf.swift` (Farben, drei Schriftstufen, Knöpfe). Name zentral: `AppRecipe.displayName`.
-- Aufbau (25.12.): vier Reiter Licht · Serien · Archiv · Profil ohne Mittelknopf (`RootView`), eigener Einstieg (`Einstieg.swift`: Foto in fünf Streifen, ein Satz, ein Knopf) und eigene Bezahlseite (`VollSeite.swift`: Jahr und Für immer groß, Monat schlicht); Kauf und Freischaltung weiter über `Purchases` des Kerns. Markenzeichen: `FuenfBalken.swift`.
-- Bildschirme: `LichtView` (Befund-Zettel mit Fettstift-Markierungen und Mini-Probestreifen), `ProbestreifenView` (5 Stufen), `SerieView` (Filmstreifen, bis 50), `ArchivView` (Vorher/Nachher-Kante), `ProfileScreen` (Sprache, Abo, Daten).
-- Logik: `Befund.swift` (Messung, Regeln, Korrektur), `Werkstatt.swift` (Wochenkontingent 5 gratis, Laden/Richten/Sichern als Kopie, Archiv-Modell `Abzug`).
-- Tests: `BefundTests`, `WerkstattTests`. Texte: 8 Sprachen in `Resources/<sprache>.lproj`.
+- Grundstil zentral: `Sources/Farbmischkopf.swift` (Farben, Schriftstufen, Knöpfe, fester Fuß). Name zentral: `AppRecipe.displayName`.
+- Aufbau (Entwurf 25.12.): vier Reiter Prüfen · Serien · Archiv · Profil (`RootView`), Rahmen `Wurzel`. Jede Foto-Seite nutzt `FotoSeite` (Foto oben über die ganze Breite, ein Satz, Zeilen, fester Hauptknopf).
+- Seiten: `StartSeite` (Foto in fünf Streifen vom Fehler zum Ergebnis), `BefundSeite` (`VergleichFoto` mit Zieh-Linie, danach dieselbe Seite als Ergebnis), `StreifenSeite` (je Sache fünf Fassungen: 1 = Original, 3 = Vorschlag, 5 = doppelt), `SerieView` (ansehen / gerichtet / schon gut), `ArchivView`, `ProfileScreen`, `VollSeite` (drei gleiche Tarife; Kauf über `Purchases` des Kerns). Markenzeichen: `FuenfBalken`.
+- Logik: `Befund.swift` (Messung, Regeln, Korrektur), `BefundText.swift` (alle Sätze zum Befund), `Werkstatt.swift` (Wochenkontingent 5 gratis, Laden/Richten/Sichern als Kopie, Archiv-Modell `Abzug`).
+- Tests: `BefundTests`, `WerkstattTests`, `WirkungTests`. Texte: 8 Sprachen, Mehrzahl über `TZahl` (`.eins/.wenige/.viele`).

@@ -72,3 +72,16 @@ extension Date {
         formatted(Date.FormatStyle(date: date, time: time).locale(AppSprache.locale))
     }
 }
+
+/// Text mit Zahl in der richtigen Form: `<key>.eins`, `.wenige` (nur Polnisch: 2–4, 22–24 …) oder `.viele`. `%d` = die Zahl.
+func TZahl(_ key: String, _ zahl: Int) -> String {
+    T("\(key).\(Mehrzahl.form(zahl, AppSprache.code))", zahl)
+}
+
+enum Mehrzahl {
+    static func form(_ n: Int, _ sprache: String) -> String {
+        if n == 1 || (n == 0 && sprache == "fr") { return "eins" }
+        if sprache == "pl", (2...4).contains(n % 10), !(12...14).contains(n % 100) { return "wenige" }
+        return "viele"
+    }
+}

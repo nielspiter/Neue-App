@@ -3,12 +3,13 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// Profil: Abo, Sprache, Datenschutz, Hilfe. Eigene Seite statt `CoreSettingsView`, weil dessen Datenschutz-Teil
+/// Profil: oben die Gratis-Fotos der Woche als fünf Felder, dann Daten und App. Eigene Seite statt `CoreSettingsView`, weil dessen Datenschutz-Teil
 /// eine Foto-Übertragung an einen KI-Dienst beschreibt, die es in Gradino nicht gibt.
 struct ProfileScreen: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var schrift
     @AppStorage(AppSprache.key) private var language = ""
     @Query private var abzuege: [Abzug]
     @State private var showManage = false
@@ -20,18 +21,17 @@ struct ProfileScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     SeitenKopf(titel: T("tab.profil"))
-                    abo
-                    app
+                    voll.padding(.top, 21)
                     daten
-                    hilfe
+                    app
                     Text(T("profil.version", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""))
-                        .font(.footnote)
+                        .schrift(.fein)
                         .foregroundStyle(Farbe.leise)
                         .padding(.top, 16)
                         .id("ende")
                 }
-                .padding(.horizontal, 18)
-                .padding(.bottom, 40)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
             }
             .deckendeUhr()
             .task {
@@ -41,7 +41,7 @@ struct ProfileScreen: View {
                 if d.bool(forKey: "shotLoeschfrage") { confirmDelete = true }
             }
         }
-        .laborGrund()
+        .grund()
         .manageSubscriptionsSheet(isPresented: $showManage)
         .alert(T("profil.archivLoeschen.titel"), isPresented: $confirmDelete) {
             Button(T("profil.archivLoeschen"), role: .destructive) {
@@ -56,110 +56,112 @@ struct ProfileScreen: View {
 
     // MARK: Abschnitte
 
-    private var abo: some View {
-        abschnitt("profil.abschnitt.abo") {
+    private var voll: some View {
+        VStack(alignment: .leading, spacing: 0) {
             if core.purchases.hasAccess {
-                text(T("profil.voll.aktiv"))
-                Haarlinie()
+                kopf(T("profil.voll.aktiv"))
+                Beitext(T("profil.voll.text"))
                 zeile("profil.abo.verwalten") { showManage = true }
             } else {
-                text(T("profil.gratis", WochenKontingent(defaults: .standard).uebrig(), AppRecipe.gratisProWoche))
-                Haarlinie()
-                zeile("profil.voll.ansehen", Farbe.cyan) { core.isPaywallPresented = true }
+                let rest = WochenKontingent(defaults: .standard).uebrig()
+                felder(rest)
+                kopf(TZahl("profil.rest", rest)).padding(.top, 16)
+                Beitext(T(rest == AppRecipe.gratisProWoche ? "profil.woche.neu" : "profil.montag", AppRecipe.gratisProWoche))
+                zeile("profil.voll.ansehen", Farbe.akzent) { core.isPaywallPresented = true }
             }
             Haarlinie()
-            zeile("profil.wiederherstellen") {
-                Task {
-                    restoreMessage = AppRecipe.wiederhergestellt(await core.purchases.restorePurchases())
-                }
+            zeile("profil.wiederherstellen", ende: .keins) {
+                Task { restoreMessage = AppRecipe.wiederhergestellt(await core.purchases.restorePurchases()) }
             }
-            if let restoreMessage { text(restoreMessage, Farbe.leise) }
+            if let restoreMessage { Text(restoreMessage).schrift(.neben).foregroundStyle(Farbe.leise).fixedSize(horizontal: false, vertical: true) }
         }
     }
 
-    private var app: some View {
-        abschnitt("profil.abschnitt.app") {
-            HStack {
-                Text(T("profil.sprache")).font(Schrift.text).foregroundStyle(Farbe.tinte)
-                Spacer(minLength: 8)
-                Picker(T("profil.sprache"), selection: $language) {
-                    Text(T("profil.sprache.iphone")).tag("")
-                    ForEach(AppSprache.supported, id: \.self) { code in
-                        Text(AppSprache.nativeName(code)).tag(code)
-                    }
-                }
-                .labelsHidden()
-                .tint(Farbe.leise)
+    /// Fünf Felder für fünf Gratis-Fotos der Woche: verbraucht grau, offen in Akzent.
+    private func felder(_ rest: Int) -> some View {
+        HStack(spacing: 4) {
+            ForEach(0..<AppRecipe.gratisProWoche, id: \.self) { i in
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(i < AppRecipe.gratisProWoche - rest ? Farbe.feld : Farbe.akzent)
+                    .frame(height: 40)
             }
-            .frame(minHeight: 50)
         }
+        .accessibilityHidden(true)
     }
 
     private var daten: some View {
-        abschnitt("profil.abschnitt.daten") {
-            Text(T("profil.daten.text"))
-                .font(Schrift.klein)
-                .foregroundStyle(Farbe.leise)
+        VStack(alignment: .leading, spacing: 0) {
+            kopf(T("profil.abschnitt.daten")).padding(.bottom, 4)
+            Text(T("profil.daten.text")).schrift(.neben).foregroundStyle(Farbe.leise)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 10)
-            Haarlinie()
-            zeile("profil.datenschutz") { openURL(core.config.legal.privacy) }
+                .padding(.bottom, 4)
+            zeile("profil.datenschutz", ende: .hinaus) { openURL(core.config.legal.privacy) }
             // Ohne Einträge gibt es nichts zu löschen, dann fehlt die Zeile.
             if !abzuege.isEmpty || UserDefaults.standard.bool(forKey: "shotLoeschfrage") {
                 Haarlinie()
-                zeile("profil.archivLoeschen", .red, pfeil: false) { confirmDelete = true }
+                zeile("profil.archivLoeschen", Farbe.loeschen, ende: .keins) { confirmDelete = true }
             }
         }
+        .padding(.top, 22)
     }
 
-    private var hilfe: some View {
-        abschnitt("profil.abschnitt.hilfe") {
+    private var app: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            kopf(T("profil.abschnitt.app")).padding(.bottom, 4)
+            sprache
             if let support = core.config.legal.support {
-                zeile("profil.hilfe") { openURL(support) }
                 Haarlinie()
+                zeile("profil.hilfe", ende: .hinaus) { openURL(support) }
             }
-            zeile("profil.bedingungen") { openURL(core.config.legal.terms) }
+            Haarlinie()
+            zeile("profil.bedingungen", ende: .hinaus) { openURL(core.config.legal.terms) }
             Haarlinie()
             zeile("profil.fragebogen") { core.resetOnboarding() }
         }
+        .padding(.top, 22)
+    }
+
+    private var sprache: some View {
+        Menu {
+            Picker(T("profil.sprache"), selection: $language) {
+                Text(T("profil.sprache.iphone")).tag("")
+                ForEach(AppSprache.supported, id: \.self) { code in Text(AppSprache.nativeName(code)).tag(code) }
+            }
+        } label: {
+            zeilenText("profil.sprache", Farbe.tinte, wert: language.isEmpty ? T("profil.sprache.iphone") : AppSprache.nativeName(language), ende: .pfeil)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 
     // MARK: Bausteine
 
-    private func abschnitt(_ key: String, @ViewBuilder inhalt: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(T(key))
-                .font(.system(.subheadline, weight: .semibold))
-                .foregroundStyle(Farbe.leise)
-                .padding(.bottom, 4)
-                .accessibilityAddTraits(.isHeader)
-            inhalt()
-        }
-        .padding(.top, 24)
-    }
+    private enum Ende { case pfeil, hinaus, keins }
 
-    private func text(_ inhalt: String, _ farbe: Color = Farbe.tinte) -> some View {
-        Text(inhalt)
-            .font(Schrift.text)
-            .foregroundStyle(farbe)
+    private func kopf(_ text: String) -> some View {
+        Text(text).schrift(.abschnitt).foregroundStyle(Farbe.tinte)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 
-    private func zeile(_ key: String, _ farbe: Color = Farbe.tinte, pfeil: Bool = true, aktion: @escaping () -> Void) -> some View {
-        Button(action: aktion) {
-            HStack(spacing: 8) {
-                Text(T(key))
-                    .font(Schrift.text)
-                    .foregroundStyle(farbe)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                if pfeil { Pfeil() }
+    private func zeile(_ key: String, _ farbe: Color = Farbe.tinte, ende: Ende = .pfeil, aktion: @escaping () -> Void) -> some View {
+        Button(action: aktion) { zeilenText(key, farbe, wert: nil, ende: ende) }.buttonStyle(.plain)
+    }
+
+    private func zeilenText(_ key: String, _ farbe: Color, wert: String?, ende: Ende) -> some View {
+        let gross = schrift.isAccessibilitySize
+        return HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T(key)).schrift(.text).foregroundStyle(farbe).fixedSize(horizontal: false, vertical: true)
+                if gross, let wert { Text(wert).schrift(.neben).foregroundStyle(Farbe.leise) }
             }
-            .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
-            .contentShape(Rectangle())
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 8)
+            if !gross, let wert { Text(wert).schrift(.text).foregroundStyle(Farbe.leise).lineLimit(1).minimumScaleFactor(0.7) }
+            if ende != .keins { Pfeil(hinaus: ende == .hinaus) }
         }
-        .buttonStyle(.plain)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+        .contentShape(Rectangle())
     }
 }

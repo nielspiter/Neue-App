@@ -10,8 +10,6 @@ struct Tarif: Identifiable {
     let preis: String
     /// Nur beim Jahr: auf einen Monat umgerechnet, zum Vergleichen.
     var jeMonat: String?
-    /// Nur beim Jahr: Ersparnis gegenüber zwölf Monaten, in ganzen Prozent.
-    var ersparnis: Int?
     var testTage = 0
     var produkt: Product?
     var id: Art { art }
@@ -20,20 +18,25 @@ struct Tarif: Identifiable {
     /// „24,99 € pro Jahr“, „49,99 € einmalig“.
     var zeile: String { T("voll.\(art.rawValue).preis", preis) }
 
-    /// Ganze Prozent, abgerundet; nil, wenn das Jahr nicht wirklich billiger ist.
-    static func ersparnis(jahr: Decimal, monat: Decimal) -> Int? {
-        guard monat > 0, jahr > 0 else { return nil }
-        let anteil = 1 - NSDecimalNumber(decimal: jahr / (monat * 12)).doubleValue
-        let prozent = Int((anteil * 100 + 0.0001).rounded(.down))
-        return prozent >= 1 ? prozent : nil
+    /// Was unter dem Namen steht: umgerechneter Preis, Gratis-Tage oder die Bindung.
+    var zusatz: String {
+        if testTage > 0 { return TZahl("voll.test", testTage) }
+        switch art {
+        case .monat: return T("voll.monat.zusatz")
+        case .jahr: return jeMonat.map { T("voll.jeMonat", $0) } ?? T("voll.monat.zusatz")
+        case .immer: return T("voll.immer.zusatz")
+        }
     }
+
+    /// Der Hauptknopf nennt die Wahl.
+    var knopf: String { testTage > 0 ? TZahl("voll.knopf.test", testTage) : T("voll.knopf.\(art.rawValue)") }
 
     /// Der eine Satz unter dem Knopf: Betrag, Verlängerung, Kündigung; mit Gratis-Tagen auch der Tag der ersten Abbuchung.
     func kleingedrucktes(heute: Date = CoreClock.now) -> String {
         if art == .immer { return T("voll.fein.immer", preis) }
         guard testTage > 0 else { return T("voll.fein.abo", zeile) }
         let tag = Calendar.current.date(byAdding: .day, value: testTage, to: heute) ?? heute
-        return T("voll.fein.test", testTage, tag.local(date: .long, time: .omitted), zeile)
+        return T("voll.fein.test", tag.local(date: .long, time: .omitted), zeile)
     }
 
     /// Nur für automatische Bildschirmfotos: Der Simulator bekommt von Apple keine Preise.
@@ -49,121 +52,178 @@ struct Tarif: Identifiable {
     static func alle(_ kaeufe: Purchases) -> [Tarif] {
         if zeigtBeispiele { return beispiele(kaeufe.config) }
         var liste: [Tarif] = []
-        if let jahr = kaeufe.yearly {
-            var tarif = Tarif(art: .jahr, preis: jahr.displayPrice, testTage: kaeufe.trialDays(for: jahr), produkt: jahr)
-            tarif.jeMonat = (jahr.price / 12).formatted(jahr.priceFormatStyle)
-            if let monat = kaeufe.monthly { tarif.ersparnis = ersparnis(jahr: jahr.price, monat: monat.price) }
-            liste.append(tarif)
-        }
-        if let immer = kaeufe.lifetime { liste.append(Tarif(art: .immer, preis: immer.displayPrice, produkt: immer)) }
         if let monat = kaeufe.monthly {
             liste.append(Tarif(art: .monat, preis: monat.displayPrice, testTage: kaeufe.trialDays(for: monat), produkt: monat))
         }
+        if let jahr = kaeufe.yearly {
+            var tarif = Tarif(art: .jahr, preis: jahr.displayPrice, testTage: kaeufe.trialDays(for: jahr), produkt: jahr)
+            tarif.jeMonat = (jahr.price / 12).formatted(jahr.priceFormatStyle)
+            liste.append(tarif)
+        }
+        if let immer = kaeufe.lifetime { liste.append(Tarif(art: .immer, preis: immer.displayPrice, produkt: immer)) }
         return liste
     }
 
     static func beispiele(_ c: SubscriptionConfig) -> [Tarif] {
         func geld(_ betrag: Double) -> String { betrag.formatted(.currency(code: "EUR").locale(AppSprache.locale)) }
-        let jahr = Tarif(art: .jahr, preis: geld(c.sampleYearlyPrice), jeMonat: geld(c.sampleYearlyPrice / 12),
-                         ersparnis: ersparnis(jahr: Decimal(c.sampleYearlyPrice), monat: Decimal(c.sampleMonthlyPrice)))
-        return [jahr, Tarif(art: .immer, preis: geld(AppRecipe.beispielFuerImmer)), Tarif(art: .monat, preis: geld(c.sampleMonthlyPrice))]
+        return [Tarif(art: .monat, preis: geld(c.sampleMonthlyPrice)),
+                Tarif(art: .jahr, preis: geld(c.sampleYearlyPrice), jeMonat: geld(c.sampleYearlyPrice / 12)),
+                Tarif(art: .immer, preis: geld(AppRecipe.beispielFuerImmer))]
     }
 }
 
-/// Bezahlseite: oben das zuletzt geprüfte Foto des Nutzers (sonst ein Beispiel) in fünf Streifen bis an den Rand,
-/// darunter das Fünf-Balken-Zeichen, zwei Vorteile, was gratis bleibt, und die Wahl. Jahr und „Für immer“ sind gleich groß,
-/// der Monat steht schlicht darunter. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
+/// Fünf Fotos nebeneinander, oben vorher, unten nachher. Vorn steht das eigene gerichtete Foto, wenn es eines gibt; der Rest sind Beispiele.
+struct VorherNachherFuenf: View {
+    var eigenes: Bildwerk.Paar?
+    var linienAb: CGFloat = 58
+    var marken = true
+    @State private var beispiele: [Bildwerk.Paar] = []
+
+    /// Name, künstliche Belichtung und waagrechter Ausschnitt (0 = links, 1 = rechts).
+    private static let liste: [(name: String, licht: Double, lage: CGFloat)] = [
+        (name: "berge", licht: -2, lage: 0.5), (name: "stadt", licht: -2.2, lage: 0.46), (name: "wiese", licht: -2, lage: 0.08),
+        (name: "garten", licht: -2, lage: 0.38), (name: "kueste", licht: 0, lage: 0.84)
+    ]
+
+    private var paare: [Bildwerk.Paar] {
+        guard let eigenes, !beispiele.isEmpty else { return beispiele }
+        return [eigenes] + beispiele.dropFirst()
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let feld = geo.size.width / 5, halb = geo.size.height / 2
+            ZStack(alignment: .topLeading) {
+                Farbe.flaeche
+                ForEach(Array(paare.enumerated()), id: \.offset) { i, paar in
+                    stueck(paar.vorher, i, feld, halb).offset(x: CGFloat(i) * feld)
+                    stueck(paar.nachher, i, feld, halb).offset(x: CGFloat(i) * feld, y: halb)
+                }
+                StreifenLinien(ab: linienAb).fill(Color.white)
+                Rectangle().fill(.white).frame(height: 2).offset(y: halb - 1)
+                if marken {
+                    marke("ergebnis.vorher", feld, halb)
+                    marke("ergebnis.nachher", feld, 2 * halb)
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+            .clipped()
+        }
+        .task {
+            guard beispiele.isEmpty else { return }
+            let liste = Self.liste
+            beispiele = await Task.detached(priority: .userInitiated) {
+                liste.compactMap { Bildwerk.beispielPaar($0.name, licht: $0.licht, kante: 600) }
+            }.value
+        }
+        .accessibilityElement()
+        .accessibilityLabel(T("vergleich.name"))
+    }
+
+    private func stueck(_ bild: UIImage, _ i: Int, _ feld: CGFloat, _ hoehe: CGFloat) -> some View {
+        let g = CGSize(width: feld + 0.5, height: hoehe), r = FotoMass.gefuellt(bild.size, in: g)
+        let lage = eigenes != nil && i == 0 ? 0.5 : Self.liste[min(i, 4)].lage
+        return Image(uiImage: bild).resizable()
+            .frame(width: r.width, height: r.height)
+            .offset(x: (g.width - r.width) * lage, y: r.minY)
+            .frame(width: g.width, height: g.height, alignment: .topLeading)
+            .clipped()
+    }
+
+    private func marke(_ key: String, _ feld: CGFloat, _ unterkante: CGFloat) -> some View {
+        VStack {
+            Spacer(minLength: 0)
+            FotoMarke(text: T(key).lowercased(with: AppSprache.locale), schmal: true)
+        }
+        .frame(width: max(0, feld - 6), height: max(0, unterkante - 8))
+        .offset(x: 3)
+    }
+}
+
+/// Bezahlseite: oben fünf Fotos vorher und nachher, darunter drei gleiche Zeilen mit Preis; das Jahr ist vorgewählt.
+/// Der Knopf nennt die Wahl, darunter stehen Betrag, Verlängerung und Kündigung. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
 struct VollSeite: View {
-    let eigenes: CIImage?
+    let eigenes: Bildwerk.Paar?
     let schliessen: () -> Void
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var schrift
-    @State private var bilder: [UIImage] = []
     @State private var wahl: Tarif.Art = .jahr
     @State private var kauft = false
     @State private var meldung: String?
+    @State private var streifen: [UIImage] = []
 
     private var kaeufe: Purchases { core.purchases }
     private var tarife: [Tarif] { Tarif.alle(kaeufe) }
     private var gewaehlt: Tarif? { tarife.first { $0.art == wahl } ?? tarife.first }
+    private var gross: Bool { schrift.isAccessibilitySize }
     /// Ab großer Schrift bleibt unten nur der Knopf fest, alles andere rollt mit.
     private var allesRollt: Bool { schrift >= .xxLarge }
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    FuenfFelder(bilder: bilder)
-                        .frame(height: schrift.isAccessibilitySize ? 170 : 280)
-                        .background(Farbe.flaeche)
-                    VStack(alignment: .leading, spacing: 18) {
-                        HStack(spacing: 14) {
-                            FuenfBalken(hoehe: 34)
-                            Text(T("paywall.headline"))
-                                .font(Schrift.titel)
-                                .foregroundStyle(Farbe.tinte)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.6)
-                                .accessibilityAddTraits(.isHeader)
-                        }
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(T("paywall.b.befund")).font(.body.weight(.semibold)).foregroundStyle(Farbe.tinte)
-                            Text(T("paywall.b.serie")).font(.body.weight(.semibold)).foregroundStyle(Farbe.tinte)
-                            Text(T("paywall.free")).font(Schrift.klein).foregroundStyle(Farbe.leise)
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
-                        auswahl
-                        if allesRollt { fein }
+        GeometryReader { geo in
+            let oben = geo.safeAreaInsets.top, ganz = geo.size.height + oben + geo.safeAreaInsets.bottom
+            ZStack(alignment: .top) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        bild.frame(height: gross ? oben + 52 : ganz * 0.343)
+                        inhalt.padding(.horizontal, 20).padding(.top, gross ? 12 : 20).padding(.bottom, 24)
                     }
-                    .padding(.horizontal, 18)
-                    .padding(.top, 20)
-                    .padding(.bottom, 28)
                 }
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .fuss {
-                VStack(spacing: 8) {
-                    kaufKnopf
-                    if !allesRollt { fein }
+                .scrollBounceBehavior(.basedOnSize)
+                .fuss(unten: allesRollt ? 8 : 0) {
+                    VStack(spacing: 0) {
+                        kaufKnopf
+                        if !allesRollt { fein.padding(.top, 10) }
+                    }
                 }
+                .ignoresSafeArea(edges: .top)
+                HStack {
+                    Spacer()
+                    RundKnopf(symbol: "xmark", name: T("allgemein.schliessen"), aktion: schliessen)
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 2)
             }
-            // Das Foto reicht bis unter die Uhr. Rollt der Text bei großer Schrift, bleibt die Uhr frei.
-            .ignoresSafeArea(edges: allesRollt ? [] : .top)
-            .overlay(alignment: .top) {
-                if allesRollt { Color.clear.frame(height: 1).background(Farbe.grund, ignoresSafeAreaEdges: .top) }
-            }
-            kreuz
+            .uhr(hell: true)
         }
-        .laborGrund()
+        .grund()
+        .accessibilityAction(.escape) { schliessen() }
         .task { await kaeufe.loadProducts() }
-        .task {
-            guard bilder.isEmpty else { return }
-            if let eigenes {
-                bilder = await FuenfFelder.belichtungen(eigenes, kraeftig: true)
-            } else {
-                bilder = await FuenfFelder.belichtungen("brandung", kraeftig: true)
-            }
-        }
+        .task(id: gross) { await streifenRechnen() }
         .onChange(of: kaeufe.hasAccess) { _, voll in if voll { schliessen() } }
         .alert(meldung ?? "", isPresented: Binding(get: { meldung != nil }, set: { if !$0 { meldung = nil } })) {
             Button(T("allgemein.ok"), role: .cancel) {}
         }
     }
 
-    private var kreuz: some View {
-        Button(action: schliessen) {
-            Image(systemName: "xmark")
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 34, height: 34)
-                .background(Color.black.opacity(0.55), in: Circle())
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+    /// Sehr große Schrift: nur ein schmales Band mit einem Motiv in fünf Streifen, damit alle Preise auf das erste Bild passen.
+    @ViewBuilder
+    private var bild: some View {
+        if gross { FotoStreifen(bilder: streifen, ausschnitt: 0.84) } else { VorherNachherFuenf(eigenes: eigenes) }
+    }
+
+    private func streifenRechnen() async {
+        guard gross, streifen.isEmpty else { return }
+        streifen = await Task.detached(priority: .userInitiated) { () -> [UIImage] in
+            let foto = Bildwerk.beispiel(AppRecipe.beispielFoto)
+            let k = Korrektur.vorschlag(fuer: BefundRegeln.befunde(aus: Bildwerk.labor.messen(foto)), mitFarbe: false)
+            return Bildwerk.fassungen((0..<5).map { k.anteil(Double($0) / 4) }, von: foto, kante: 900)
+        }.value
+    }
+
+    private var inhalt: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("voll.titel"))
+                .schrift(gross ? .abschnitt : .befund)
+                .foregroundStyle(Farbe.tinte)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if !gross { Beitext(T("voll.text")).padding(.top, 6) }
+            auswahl.padding(.top, gross ? 4 : 12)
+            if allesRollt { fein.padding(.top, 12) }
+            if gross { Beitext(T("voll.text")).padding(.top, 16) }
         }
-        .buttonStyle(.plain)
-        .padding(.leading, 12)
-        .accessibilityLabel(T("allgemein.schliessen"))
     }
 
     // MARK: Wahl
@@ -175,76 +235,22 @@ struct VollSeite: View {
                 if kaeufe.isLoading {
                     ProgressView().frame(maxWidth: .infinity, minHeight: 80)
                 } else {
-                    Text(T("voll.keinePreise")).font(Schrift.text).foregroundStyle(Farbe.tinte)
+                    Text(T("voll.keinePreise")).schrift(.text).foregroundStyle(Farbe.tinte)
                         .fixedSize(horizontal: false, vertical: true)
-                    verweis(T("lade.erneut")) { Task { await kaeufe.reloadProducts() } }
+                    Verweis(titel: T("lade.erneut")) { Task { await kaeufe.reloadProducts() } }
                     if kaeufe.canUseDeveloperUnlock {
-                        verweis(T("voll.testzugang")) { kaeufe.setDeveloperUnlock(true) }
+                        Verweis(titel: T("voll.testzugang")) { kaeufe.setDeveloperUnlock(true) }
                     }
                 }
             }
         } else {
-            VStack(alignment: .leading, spacing: 4) {
-                let grosse = tarife.filter { $0.art != .monat }
-                let anordnung = schrift.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
-                anordnung { ForEach(grosse) { feld($0) } }
-                    .fixedSize(horizontal: false, vertical: true)
-                if let monat = tarife.first(where: { $0.art == .monat }) { monatsZeile(monat) }
-            }
-        }
-    }
-
-    private func feld(_ t: Tarif) -> some View {
-        let an = gewaehlt?.art == t.art
-        return Button { nimm(t) } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(t.name).font(Schrift.klein).foregroundStyle(an ? Farbe.cyan : Farbe.leise)
-                Text(t.preis)
-                    .font(.system(.title2, design: .rounded, weight: .semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(Farbe.tinte)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                Text(zusatz(t)).font(.footnote).foregroundStyle(Farbe.leise)
-                if let prozent = t.ersparnis {
-                    Text(T("voll.ersparnis", prozent)).font(.footnote.weight(.semibold)).foregroundStyle(Farbe.cyan)
+            VStack(spacing: 0) {
+                ForEach(Array(tarife.enumerated()), id: \.element.id) { i, t in
+                    if i > 0 { Haarlinie() }
+                    PreisZeile(tarif: t, an: gewaehlt?.art == t.art) { nimm(t) }
                 }
             }
-            .multilineTextAlignment(.leading)
-            .padding(14)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(an ? Farbe.ton : Farbe.flaeche, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(an ? Farbe.cyan : Color.clear, lineWidth: 2)
-            }
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(an ? [.isButton, .isSelected] : .isButton)
-    }
-
-    private func zusatz(_ t: Tarif) -> String {
-        if t.art == .immer { return T("voll.immer.zusatz") }
-        return t.jeMonat.map { T("voll.jeMonat", $0) } ?? ""
-    }
-
-    private func monatsZeile(_ t: Tarif) -> some View {
-        let an = gewaehlt?.art == t.art
-        return Button { nimm(t) } label: {
-            HStack(spacing: 8) {
-                Text(T("voll.monat.oder", t.zeile))
-                    .font(.callout.weight(an ? .semibold : .regular))
-                    .foregroundStyle(an ? Farbe.cyan : Farbe.tinte)
-                    .fixedSize(horizontal: false, vertical: true)
-                if an { Image(systemName: "checkmark").font(.callout.weight(.semibold)).foregroundStyle(Farbe.cyan) }
-            }
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(an ? [.isButton, .isSelected] : .isButton)
     }
 
     private func nimm(_ t: Tarif) {
@@ -254,49 +260,48 @@ struct VollSeite: View {
 
     // MARK: Kauf
 
-    private var knopfText: String {
-        guard let gewaehlt else { return T("voll.knopf") }
-        return gewaehlt.testTage > 0 ? T("voll.knopf.test", gewaehlt.testTage) : T("voll.knopf")
-    }
-
     @ViewBuilder
     private var kaufKnopf: some View {
         if kauft {
             ProgressView().frame(maxWidth: .infinity, minHeight: 54)
         } else {
-            HauptKnopf(titel: knopfText, aktiv: gewaehlt != nil) { Task { await kaufen() } }
+            HauptKnopf(titel: gross ? T("voll.knopf") : gewaehlt?.knopf ?? T("voll.knopf"), aktiv: gewaehlt != nil) { Task { await kaufen() } }
         }
     }
 
     private var fein: some View {
-        VStack(spacing: 0) {
+        VStack(alignment: allesRollt ? .leading : .center, spacing: 0) {
             if let gewaehlt {
                 Text(gewaehlt.kleingedrucktes())
-                    .font(.caption)
+                    .schrift(.fein)
                     .foregroundStyle(Farbe.leise)
-                    .multilineTextAlignment(.center)
+                    .multilineTextAlignment(allesRollt ? .leading : .center)
                     .fixedSize(horizontal: false, vertical: true)
-                if Tarif.zeigtBeispiele { Text(T("voll.beispiel")).font(.caption2).foregroundStyle(Farbe.leise) }
+                if Tarif.zeigtBeispiele { Text(T("voll.beispiel")).font(.system(size: 11)).foregroundStyle(Farbe.leise).padding(.top, 2) }
             }
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 20) { verweise }
-                VStack(spacing: 0) { verweise }
+                HStack(spacing: 0) {
+                    verweis("kern.wiederherstellen") { Task { await wiederherstellen() } }
+                    Spacer(minLength: 14)
+                    verweis("kern.bedingungen") { openURL(core.config.legal.terms) }
+                    Spacer(minLength: 14)
+                    verweis("kern.datenschutz") { openURL(core.config.legal.privacy) }
+                }
+                VStack(alignment: allesRollt ? .leading : .center, spacing: 0) {
+                    verweis("kern.wiederherstellen") { Task { await wiederherstellen() } }
+                    verweis("kern.bedingungen") { openURL(core.config.legal.terms) }
+                    verweis("kern.datenschutz") { openURL(core.config.legal.privacy) }
+                }
             }
+            .padding(.horizontal, allesRollt ? 0 : 8)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: allesRollt ? .leading : .center)
     }
 
-    @ViewBuilder
-    private var verweise: some View {
-        verweis(T("kern.wiederherstellen")) { Task { await wiederherstellen() } }
-        verweis(T("kern.bedingungen")) { openURL(core.config.legal.terms) }
-        verweis(T("kern.datenschutz")) { openURL(core.config.legal.privacy) }
-    }
-
-    private func verweis(_ titel: String, aktion: @escaping () -> Void) -> some View {
+    private func verweis(_ key: String, aktion: @escaping () -> Void) -> some View {
         Button(action: aktion) {
-            Text(titel)
-                .font(.caption.weight(.medium))
+            Text(T(key))
+                .schrift(.feinStark)
                 .foregroundStyle(Farbe.leise)
                 .lineLimit(1)
                 .fixedSize()
@@ -325,5 +330,58 @@ struct VollSeite: View {
 
     private func wiederherstellen() async {
         meldung = AppRecipe.wiederhergestellt(await kaeufe.restorePurchases())
+    }
+}
+
+/// Eine Preiszeile: Wahlkreis, Name mit Zusatz, Preis rechts. Bei sehr großer Schrift steht der Preis unter dem Namen.
+struct PreisZeile: View {
+    let tarif: Tarif
+    let an: Bool
+    let aktion: () -> Void
+    @Environment(\.dynamicTypeSize) private var schrift
+
+    private var gross: Bool { schrift.isAccessibilitySize }
+
+    var body: some View {
+        Button(action: aktion) {
+            HStack(spacing: gross ? 14 : 12) {
+                kreis
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(tarif.name).schrift(.textStark).foregroundStyle(Farbe.tinte).lineLimit(1).minimumScaleFactor(0.6)
+                    if gross {
+                        preis
+                    } else {
+                        Text(tarif.zusatz).schrift(.neben).foregroundStyle(Farbe.leise).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 8)
+                if !gross { preis }
+            }
+            .padding(.vertical, gross ? 10 : 8)
+            .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(an ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private var preis: some View {
+        Text(tarif.preis).schrift(.preis).monospacedDigit().foregroundStyle(Farbe.tinte).lineLimit(1).minimumScaleFactor(0.6)
+    }
+
+    private var kreis: some View {
+        let mass: CGFloat = gross ? 38 : 24
+        return ZStack {
+            if an {
+                Circle().fill(Farbe.akzent)
+                Image(systemName: "checkmark").font(.system(size: mass * 0.5, weight: .bold)).foregroundStyle(Farbe.aufAkzent)
+            } else {
+                Circle().strokeBorder(Farbe.leise, lineWidth: 1.5)
+            }
+        }
+        .frame(width: mass, height: mass)
+        .accessibilityHidden(true)
     }
 }

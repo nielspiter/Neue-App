@@ -1,65 +1,106 @@
 import SwiftUI
 import SwiftData
-import CoreImage.CIFilterBuiltins
+import PhotoCore
 
-/// Archiv: gerichtete Bilder mit Vorher/Nachher-Kante, neueste oben. Nur auf diesem Gerät gespeichert.
+/// Archiv: jedes gerichtete Foto davor und danach, neueste oben. Nur auf diesem Gerät gespeichert.
+/// Die Spalten „Vorher“ und „Nachher“ bleiben beim Rollen stehen.
 struct ArchivView: View {
+    let onWaehlen: () -> Void
     @Environment(\.modelContext) private var context
-    @State private var offen: Abzug?
     @Environment(\.dynamicTypeSize) private var schrift
+    @State private var offen: Abzug?
+    @State private var paar: Bildwerk.Paar?
     @Query(sort: \Abzug.datum, order: .reverse) private var abzuege: [Abzug]
+
+    private var gross: Bool { schrift.isAccessibilitySize }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SeitenKopf(titel: T("archiv.titel"), zeile: nil)
-                .padding(.horizontal, 18)
-                .padding(.bottom, 6)
+            SeitenKopf(titel: T("archiv.titel")).padding(.horizontal, 20)
+            if !gross { spalten.padding(.horizontal, 20).padding(.top, 11).padding(.bottom, 12) }
             if abzuege.isEmpty { leer } else { liste }
         }
-        .laborGrund()
-        .task { await beispielArchiv() }
-        .sheet(item: $offen) { abzug in
-            ArchivAnsicht(abzug: abzug, punkte: punkteText(abzug)) {
+        .frame(maxHeight: .infinity, alignment: .top)
+        .grund()
+        .fullScreenCover(item: $offen) { abzug in
+            ArchivAnsicht(abzug: abzug, schliessen: { offen = nil }) {
                 offen = nil
-                // Erst löschen, wenn das Blatt zu ist: Es zeigt den Eintrag noch, während es verschwindet.
+                // Erst löschen, wenn die Seite zu ist: Sie zeigt den Eintrag noch, während sie verschwindet.
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(600))
                     context.delete(abzug)
                 }
             }
         }
+        .task(id: abzuege.count) {
+            // Nur für Bildschirmfotos (`-shotArchivOffen YES`).
+            if UserDefaults.standard.bool(forKey: "shotArchivOffen"), abzuege.count > 3 { offen = abzuege.dropFirst().first }
+        }
     }
 
-    /// Noch nichts gerichtet: fünf leere Felder, die auf ihr erstes Foto warten.
+    private var spalten: some View {
+        HStack(spacing: 3) {
+            Text(T("ergebnis.vorher")).frame(maxWidth: .infinity, alignment: .leading)
+            Text(T("ergebnis.nachher")).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .schrift(.neben)
+        .foregroundStyle(Farbe.leise)
+        .accessibilityHidden(true)
+    }
+
+    // MARK: Noch nichts gerichtet
+
     private var leer: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                HStack(spacing: 2) {
-                    ForEach(0..<5, id: \.self) { i in
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .fill(Farbe.cyan.opacity(FuenfBalken.deckkraft[i] * 0.35))
-                    }
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 3) {
+                    beispielHaelfte(paar?.vorher)
+                    beispielHaelfte(paar?.nachher)
                 }
-                .frame(height: schrift.isAccessibilitySize ? 160 : 260)
-                .accessibilityHidden(true)
-                Text(T("archiv.leer")).font(Schrift.kopf).foregroundStyle(Farbe.tinte)
-                    .fixedSize(horizontal: false, vertical: true)
+                .frame(height: gross ? 180 : 265)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay(alignment: .bottomLeading) { FotoMarke(text: T("archiv.beispiel")).padding(12) }
+                .accessibilityElement()
+                .accessibilityLabel(T("archiv.beispiel"))
+                Satz(T("archiv.leer")).padding(.top, 26)
+                Beitext(T("archiv.leer.text")).padding(.top, 8)
+                Verweis(titel: T("scan.button"), stark: true, aktion: onWaehlen).padding(.top, 8)
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 10)
-            .padding(.bottom, 32)
+            .padding(.horizontal, 20)
+            .padding(.top, gross ? 12 : 0)
+            .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .task {
+            guard paar == nil else { return }
+            paar = await Task.detached(priority: .userInitiated) { Bildwerk.beispielPaar("kueste", licht: 0, kante: 1000) }.value
+        }
     }
+
+    /// Rechter Teil des Küstenfotos, dort steht die Kuh.
+    private func beispielHaelfte(_ bild: UIImage?) -> some View {
+        GeometryReader { geo in
+            if let bild {
+                let r = FotoMass.gefuellt(bild.size, in: geo.size)
+                Image(uiImage: bild).resizable()
+                    .frame(width: r.width, height: r.height)
+                    .offset(x: (geo.size.width - r.width) * 0.82, y: r.minY)
+            }
+        }
+        .background(Farbe.flaeche)
+        .clipped()
+    }
+
+    // MARK: Liste
 
     private var liste: some View {
         List {
             ForEach(abzuege) { abzug in
-                Button { offen = abzug } label: { zeile(abzug) }
+                Button { offen = abzug } label: { ArchivZeile(abzug: abzug) }
                     .buttonStyle(.plain)
                     .listRowBackground(Farbe.grund)
-                    .listRowInsets(EdgeInsets(top: 6, leading: 18, bottom: 6, trailing: 18))
-                    .listRowSeparatorTint(Farbe.linie)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 22, trailing: 20))
+                    .listRowSeparator(.hidden)
             }
             .onDelete { indizes in
                 for i in indizes { context.delete(abzuege[i]) }
@@ -67,137 +108,106 @@ struct ArchivView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .contentMargins(.top, 0, for: .scrollContent)
         .contentMargins(.bottom, 24, for: .scrollContent)
     }
+}
 
-    /// Nur für Bildschirmfotos (`-seedDemo YES -startTab archiv`): drei Einträge aus gemeinfreien Beispielfotos.
-    private func beispielArchiv() async {
-        guard UserDefaults.standard.bool(forKey: "seedDemo"), abzuege.isEmpty else { return }
-        let paare = await Task.detached(priority: .userInitiated) {
-            let liste: [(name: String, licht: Double)] = [("brandung", 0), ("berge", -2), ("wiese", -2)]
-            return liste.compactMap { b -> (vor: Data, nach: Data, punkte: [String])? in
-                var bild = Bildwerk.verkleinert(Bildwerk.beispiel(b.name), kante: 800)
-                if b.licht != 0 {
-                    let f = CIFilter.exposureAdjust()
-                    f.inputImage = bild
-                    f.ev = Float(b.licht)
-                    bild = f.outputImage ?? bild
+/// Ein Eintrag: Befund und Tag, darunter das Bildpaar.
+struct ArchivZeile: View {
+    let abzug: Abzug
+    @Environment(\.dynamicTypeSize) private var schrift
+
+    var body: some View {
+        let vorher = UIImage(data: abzug.vorher), nachher = UIImage(data: abzug.nachher)
+        VStack(alignment: .leading, spacing: 8) {
+            if schrift.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 2) { titel; tag }
+                bild(vorher, 220).overlay(alignment: .bottomLeading) { FotoMarke(text: T("ergebnis.vorher")).padding(10) }
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                bild(nachher, 220).overlay(alignment: .bottomLeading) { FotoMarke(text: T("ergebnis.nachher")).padding(10) }
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    titel
+                    Spacer(minLength: 8)
+                    tag
                 }
-                let befunde = BefundRegeln.befunde(aus: Bildwerk.labor.messen(bild))
-                let k = Korrektur.vorschlag(fuer: befunde, mitFarbe: false)
-                guard let vor = Bildwerk.jpeg(bild, qualitaet: 0.8),
-                      let nach = Bildwerk.jpeg(Bildwerk.labor.anwenden(k, auf: bild), qualitaet: 0.8) else { return nil }
-                return (vor: vor, nach: nach, punkte: befunde.map(\.art.rawValue))
+                HStack(spacing: 3) {
+                    bild(vorher, 131)
+                    bild(nachher, 131)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
-        }.value
-        for (paar, tage) in zip(paare, [0.0, 1.1, 3.2]) {
-            context.insert(Abzug(datum: .now.addingTimeInterval(-tage * 86_400), vorher: paar.vor, nachher: paar.nach, punkte: paar.punkte))
         }
-        if UserDefaults.standard.bool(forKey: "shotArchivOffen") {
-            try? await Task.sleep(for: .milliseconds(300))
-            offen = abzuege.first
-            try? await Task.sleep(for: .seconds(1))
-        }
-        Bildwerk.fotoBereit()
-    }
-
-    private func zeile(_ abzug: Abzug) -> some View {
-        let anordnung = schrift.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 14))
-        return anordnung {
-            VorherNachher(vorher: UIImage(data: abzug.vorher), nachher: UIImage(data: abzug.nachher))
-                .frame(width: 112, height: 80)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(abzug.datum.local(date: .abbreviated, time: .shortened))
-                    .font(Schrift.wert)
-                    .foregroundStyle(Farbe.tinte)
-                Text(punkteText(abzug))
-                    .font(Schrift.klein)
-                    .foregroundStyle(Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.vertical, 6)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    private func punkteText(_ abzug: Abzug) -> String {
-        let arten = abzug.punkte.compactMap(BefundArt.init(rawValue:))
-        if arten.isEmpty { return T("befund.keiner") }
-        return arten.map(BefundText.titel).joined(separator: " · ")
+    private var titel: some View {
+        Text(BefundText.archivTitel(abzug.arten)).schrift(.textStark).foregroundStyle(Farbe.tinte).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var tag: some View {
+        Text(BefundText.tag(abzug.datum)).schrift(.neben).foregroundStyle(Farbe.leise).lineLimit(1).minimumScaleFactor(0.7)
+    }
+
+    private func bild(_ b: UIImage?, _ hoehe: CGFloat) -> some View {
+        Farbe.flaeche
+            .frame(maxWidth: .infinity)
+            .frame(height: hoehe)
+            .overlay { if let b { Image(uiImage: b).resizable().scaledToFill() } }
+            .clipped()
+            .accessibilityHidden(true)
     }
 }
 
-/// Ein Archiv-Eintrag groß: Kante ziehen vergleicht Vorher und Nachher. Das Blatt ist nur so hoch wie sein Inhalt.
+/// Ein Archiv-Eintrag groß: Die Linie ziehen vergleicht davor und danach. Teilen und Löschen unten.
 struct ArchivAnsicht: View {
-    @Environment(\.dismiss) private var dismiss
     let abzug: Abzug
-    let punkte: String
+    let schliessen: () -> Void
     let loeschen: () -> Void
     @State private var kante: CGFloat = 0.5
     @State private var fragt = false
     @State private var teilen: TeilenZiel?
-    @State private var hoehe: CGFloat = 520
+    @State private var vorher: UIImage?
+    @State private var nachher: UIImage?
+    @Environment(\.dynamicTypeSize) private var schrift
 
     var body: some View {
-        let vorher = UIImage(data: abzug.vorher), nachher = UIImage(data: abzug.nachher)
-        let groesse = nachher?.size ?? CGSize(width: 4, height: 3)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Text(abzug.datum.local(date: .abbreviated, time: .shortened)).etikett()
-                    Spacer()
-                    Button(T("streifen.fertig")) { dismiss() }
-                        .font(Schrift.etikett)
-                        .foregroundStyle(Farbe.cyan)
-                        .frame(minHeight: 44)
-                }
-                Color.clear
-                    .aspectRatio(max(0.9, groesse.width / max(1, groesse.height)), contentMode: .fit)
-                    .overlay {
-                        GeometryReader { geo in
-                            VorherNachher(vorher: vorher, nachher: nachher, kante: kante)
-                                .gesture(DragGesture(minimumDistance: 0).onChanged { wert in
-                                    kante = min(1, max(0, wert.location.x / max(1, geo.size.width)))
-                                })
-                        }
-                        .aspectRatio(groesse.width / max(1, groesse.height), contentMode: .fit)
-                    }
-                HStack {
-                    Text(T("ergebnis.vorher"))
-                    Spacer()
-                    Text(T("ergebnis.nachher"))
-                }
-                .font(.footnote)
-                .foregroundStyle(Farbe.leise)
-                Text(punkte).font(Schrift.text).foregroundStyle(Farbe.tinte)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(T("archiv.klein")).font(.footnote).foregroundStyle(Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-                Haarlinie()
-                HStack {
-                    knopf(T("ergebnis.teilen"), "square.and.arrow.up", Farbe.cyan) {
-                        if let url = Bildwerk.teilDatei(abzug.nachher, endung: "jpg") { teilen = TeilenZiel(datei: url) }
-                    }
-                    Spacer()
-                    knopf(T("archiv.loeschen"), "trash", .red) { fragt = true }
-                }
+        FotoSeite(bild: vorher?.size ?? CGSize(width: 4, height: 3), obenHell: FotoMass.obenHell(vorher), zurueck: schliessen, luftig: true) { _ in
+            if let vorher, let nachher {
+                VergleichFoto(original: vorher, vorschlag: nachher, kante: $kante,
+                              marken: (links: T("ergebnis.vorher"), rechts: T("ergebnis.nachher")))
+            } else {
+                Farbe.flaeche
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 12)
-            .padding(.bottom, 8)
-            .background {
-                GeometryReader { geo in
-                    Color.clear
-                        .onAppear { hoehe = geo.size.height }
-                        .onChange(of: geo.size.height) { _, neu in hoehe = neu }
+        } inhalt: {
+            VStack(alignment: .leading, spacing: 0) {
+                if schrift.isAccessibilitySize {
+                    WortPaar(links: T("ergebnis.vorher"), rechts: T("ergebnis.nachher")).padding(.top, -8).padding(.bottom, 10)
                 }
+                Satz(BefundText.archivTitel(abzug.arten))
+                Beitext(abzug.datum.local(date: .long, time: .shortened)).padding(.top, 6)
+                Text(T("archiv.klein")).schrift(.neben).foregroundStyle(Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+            }
+        } fuss: {
+            VStack(spacing: 6) {
+                HauptKnopf(titel: T("ergebnis.teilen")) {
+                    if let url = Bildwerk.teilDatei(abzug.nachher, endung: "jpg") { teilen = TeilenZiel(datei: url) }
+                }
+                Button { fragt = true } label: {
+                    Text(T("archiv.loeschen")).schrift(.text).foregroundStyle(Farbe.loeschen)
+                        .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .laborGrund()
-        .presentationDetents([.height(hoehe)])
+        .onAppear {
+            vorher = UIImage(data: abzug.vorher)
+            nachher = UIImage(data: abzug.nachher)
+        }
         .sheet(item: $teilen) { TeilenBlatt(datei: $0.datei).presentationDetents([.medium, .large]) }
         .alert(T("archiv.loeschen.frage"), isPresented: $fragt) {
             Button(T("archiv.loeschen"), role: .destructive, action: loeschen)
@@ -205,42 +215,5 @@ struct ArchivAnsicht: View {
         } message: {
             Text(T("archiv.loeschen.text"))
         }
-    }
-
-    private func knopf(_ titel: String, _ symbol: String, _ farbe: Color, aktion: @escaping () -> Void) -> some View {
-        Button(action: aktion) {
-            Label(titel, systemImage: symbol)
-                .font(Schrift.text)
-                .foregroundStyle(farbe)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-/// Vorher links, Nachher rechts, mit senkrechter Kante in Cyan.
-struct VorherNachher: View {
-    let vorher: UIImage?
-    let nachher: UIImage?
-    /// Lage der Kante, 0 = nur Nachher, 1 = nur Vorher.
-    var kante: CGFloat = 0.5
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                if let nachher {
-                    Image(uiImage: nachher).resizable().scaledToFill().frame(width: geo.size.width, height: geo.size.height).clipped()
-                }
-                if let vorher {
-                    Image(uiImage: vorher).resizable().scaledToFill().frame(width: geo.size.width, height: geo.size.height).clipped()
-                        .mask(alignment: .leading) { Rectangle().frame(width: geo.size.width * kante) }
-                }
-                Rectangle().fill(Farbe.cyan).frame(width: 2).offset(x: geo.size.width * kante - 1)
-            }
-            .contentShape(Rectangle())
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .accessibilityHidden(true)
     }
 }

@@ -1,0 +1,217 @@
+import SwiftUI
+import UIKit
+import PhotoCore
+
+/// Original und Vorschlag übereinander, geteilt durch eine ziehbare Linie. Links steht das Original, rechts der Vorschlag.
+/// Die schiefe Horizontlinie links und die waagrechte rechts enden immer an der Kante.
+struct VergleichFoto: View {
+    let original: UIImage
+    let vorschlag: UIImage
+    /// Lage der Linie, 0 = nur Vorschlag, 1 = nur Original.
+    @Binding var kante: CGFloat
+    /// Nur, wenn der Horizont ein Befund ist.
+    var horizont: Horizont?
+    /// Nur, wenn das Gesicht im Schatten liegt (0…1, Ursprung unten links).
+    var gesicht: CGRect?
+    /// Gerichtet: keine Linien, kein Griff, keine Marken mehr.
+    var ruhig = false
+    /// Reicht das Foto bis unter die Uhr? Dann beginnt die Linie erst darunter.
+    var unterUhr = true
+    var marken: (links: String, rechts: String) = (links: T("streifen.original"), rechts: T("streifen.mitte"))
+    /// Zum Vorlesen, wenn es nichts zu vergleichen gibt.
+    var beschreibung = T("streifen.original")
+
+    @Environment(\.dynamicTypeSize) private var schrift
+
+    static let bereich: ClosedRange<CGFloat> = 0.08...0.92
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let rahmen = FotoMass.eingepasst(original.size, in: geo.size)
+            let x = kante * w
+            ZStack(alignment: .topLeading) {
+                bild(original, geo.size)
+                bild(vorschlag, geo.size)
+                    .mask(alignment: .trailing) { Rectangle().frame(width: max(0, w - x)) }
+                zeichnungen(rahmen, geo.size)
+                Rectangle()
+                    .fill(.white)
+                    .frame(width: 2, height: max(0, h - obenFrei))
+                    .offset(x: x - 1, y: obenFrei)
+                    .opacity(ruhig ? 0 : 1)
+                if !grosseSchrift {
+                    marke(marken.links, platz: x, .bottomLeading, geo.size)
+                    marke(marken.rechts, platz: w - x, .bottomTrailing, geo.size)
+                }
+                Griff()
+                    .gesture(ziehen(w))
+                    .position(x: x, y: griffHoehe(rahmen, h))
+                    .opacity(ruhig ? 0 : 1)
+            }
+            .frame(width: w, height: h, alignment: .topLeading)
+            .clipped()
+            .contentShape(Rectangle())
+            // Neben dem Rollen der Seite; nur waagrechtes Ziehen bewegt die Linie.
+            .simultaneousGesture(ziehen(w, nurQuer: true))
+        }
+        .coordinateSpace(name: "vergleich")
+        .accessibilityElement()
+        .accessibilityLabel(ruhig ? beschreibung : T("vergleich.name"))
+        .accessibilityValue(ruhig ? "" : "\(marken.links) \(Int((kante * 100).rounded())) %")
+        .accessibilityAdjustableAction { richtung in
+            guard !ruhig else { return }
+            setze(kante + (richtung == .increment ? 0.1 : -0.1))
+        }
+    }
+
+    private var grosseSchrift: Bool { schrift.isAccessibilitySize }
+    private var obenFrei: CGFloat { unterUhr && FotoMass.randlos(original.size) ? 58 : 0 }
+
+    private func bild(_ b: UIImage, _ groesse: CGSize) -> some View {
+        Farbe.rahmen
+            .overlay { Image(uiImage: b).resizable().scaledToFit() }
+            .frame(width: groesse.width, height: groesse.height)
+    }
+
+    private func setze(_ neu: CGFloat) { kante = min(Self.bereich.upperBound, max(Self.bereich.lowerBound, neu)) }
+
+    private func ziehen(_ w: CGFloat, nurQuer: Bool = false) -> some Gesture {
+        DragGesture(minimumDistance: 6, coordinateSpace: .named("vergleich")).onChanged { wert in
+            guard !ruhig, w > 0, !nurQuer || abs(wert.translation.width) > abs(wert.translation.height) else { return }
+            setze(wert.location.x / w)
+        }
+    }
+
+    /// Hoch oben im Hochformat, unten im Querformat, nie auf Horizont oder Gesicht.
+    private func griffHoehe(_ r: CGRect, _ h: CGFloat) -> CGFloat {
+        let quer = !FotoMass.randlos(original.size)
+        let plaetze: [CGFloat] = quer ? [0.68, 0.36, 0.85, 0.2] : [0.36, 0.72, 0.24, 0.85]
+        let frei = plaetze.first { anteil in
+            let y = anteil * h
+            if let horizont, abs(y - r.minY - CGFloat(horizont.lage) * r.height) < 34 { return false }
+            if let gesicht {
+                let oben = r.minY + (1 - gesicht.maxY) * r.height, unten = r.minY + (1 - gesicht.minY) * r.height
+                if y > oben - 34, y < unten + 34 { return false }
+            }
+            return true
+        }
+        return (frei ?? plaetze[0]) * h
+    }
+
+    // MARK: Marken
+
+    /// Wird die eigene Seite schmaler als die Marke und 24 Punkte, verschwindet die Marke.
+    private func marke(_ text: String, platz: CGFloat, _ ecke: Alignment, _ groesse: CGSize) -> some View {
+        FotoMarke(text: text)
+            .padding(12)
+            .frame(width: groesse.width, height: groesse.height, alignment: ecke)
+            .opacity(ruhig || platz < Self.markenBreite(text) + 24 ? 0 : 1)
+            .allowsHitTesting(false)
+    }
+
+    static func markenBreite(_ text: String) -> CGFloat {
+        let schrift = UIFontMetrics(forTextStyle: .subheadline).scaledFont(for: .systemFont(ofSize: 15, weight: .semibold), maximumPointSize: 23)
+        return (text as NSString).size(withAttributes: [.font: schrift]).width.rounded(.up) + 22
+    }
+
+    // MARK: Linien
+
+    private func zeichnungen(_ r: CGRect, _ groesse: CGSize) -> some View {
+        let x = kante * groesse.width
+        return ZStack(alignment: .topLeading) {
+            if let horizont {
+                HorizontLinie(horizont: horizont, rahmen: r, von: 0, bis: x - 4, gerade: false)
+                    .stroke(Color.white, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                HorizontLinie(horizont: horizont, rahmen: r, von: x + 4, bis: groesse.width, gerade: true)
+                    .stroke(Color.white, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            }
+            if let g = gesicht {
+                Ellipse()
+                    .stroke(Color.white, lineWidth: 2)
+                    .frame(width: g.width * r.width * 1.25, height: g.height * r.height * 1.35)
+                    .position(x: r.minX + g.midX * r.width, y: r.minY + (1 - g.midY) * r.height)
+                    .frame(width: groesse.width, height: groesse.height)
+                    .mask(alignment: .leading) { Rectangle().frame(width: max(0, x - 4)) }
+            }
+        }
+        .shadow(color: .black.opacity(0.5), radius: 1.5)
+        .opacity(ruhig ? 0 : 1)
+        .allowsHitTesting(false)
+    }
+}
+
+/// Der Horizont als Linie zwischen zwei Stellen, nur dort, wo er wirklich zu sehen ist (vor Personen und Dingen bleibt eine Lücke).
+struct HorizontLinie: Shape {
+    let horizont: Horizont
+    let rahmen: CGRect
+    let von: CGFloat
+    let bis: CGFloat
+    /// Nach dem Drehen: waagrecht, auf der Höhe, auf der er dann liegt.
+    let gerade: Bool
+
+    func path(in _: CGRect) -> Path {
+        Path { p in
+            for stueck in Self.stuecke(horizont, rahmen: rahmen, von: von, bis: bis) {
+                p.move(to: CGPoint(x: stueck.lowerBound, y: hoehe(stueck.lowerBound)))
+                p.addLine(to: CGPoint(x: stueck.upperBound, y: hoehe(stueck.upperBound)))
+            }
+        }
+    }
+
+    private func hoehe(_ x: CGFloat) -> CGFloat {
+        if gerade { return rahmen.minY + Self.geradeLage(horizont, seiten: rahmen.size) * rahmen.height }
+        let steigung = CGFloat(tan(horizont.grad * Double.pi / 180))
+        return rahmen.minY + CGFloat(horizont.lage) * rahmen.height - (x - rahmen.midX) * steigung
+    }
+
+    /// Zusammenhängende sichtbare Stücke, beschnitten auf `von…bis`.
+    nonisolated static func stuecke(_ h: Horizont, rahmen: CGRect, von: CGFloat, bis: CGFloat) -> [ClosedRange<CGFloat>] {
+        let feld = rahmen.width / CGFloat(max(1, h.abschnitte.count))
+        var liste: [ClosedRange<CGFloat>] = []
+        var i = 0
+        while i < h.abschnitte.count {
+            guard h.abschnitte[i] else { i += 1; continue }
+            var j = i
+            while j < h.abschnitte.count, h.abschnitte[j] { j += 1 }
+            let a = max(von, rahmen.minX + CGFloat(i) * feld), b = min(bis, rahmen.minX + CGFloat(j) * feld)
+            if b - a > 2 { liste.append(a...b) }
+            i = j
+        }
+        return liste
+    }
+
+    /// Höhe der Linie nach dem Drehen (0 = oben). Beim Geraderichten wird das Foto um die Mitte gedreht und so weit vergrößert,
+    /// dass keine leeren Ecken bleiben; der Horizont rückt dabei etwas von der Mitte weg.
+    nonisolated static func geradeLage(_ h: Horizont, seiten: CGSize) -> CGFloat {
+        guard seiten.width > 0, seiten.height > 0 else { return CGFloat(h.lage) }
+        let t = abs(h.grad) * Double.pi / 180
+        let quer = Double(seiten.width / seiten.height)
+        let groesser = max(cos(t) + sin(t) / quer, cos(t) + quer * sin(t))
+        return CGFloat(0.5 + (h.lage - 0.5) * cos(t) * groesser)
+    }
+}
+
+/// Griff auf der Linie: Pfeil, die fünf Balken der App, Pfeil.
+struct Griff: View {
+    var body: some View {
+        HStack(spacing: 3) {
+            pfeil("chevron.left")
+            ForEach(0..<5, id: \.self) { i in
+                RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+                    .fill(Farbe.griffBalken[i])
+                    .frame(width: 4, height: 20)
+            }
+            pfeil("chevron.right")
+        }
+        .frame(width: 76, height: 44)
+        .background(Color.white, in: Capsule())
+        .shadow(color: .black.opacity(0.25), radius: 5, y: 2)
+        .contentShape(Capsule())
+        .accessibilityHidden(true)
+    }
+
+    private func pfeil(_ name: String) -> some View {
+        Image(systemName: name).font(.system(size: 11, weight: .bold)).foregroundStyle(Farbe.griff)
+    }
+}

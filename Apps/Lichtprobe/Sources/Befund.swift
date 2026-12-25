@@ -126,22 +126,57 @@ struct Korrektur: Equatable, Codable, Sendable {
         return k
     }
 
-    /// Fünf Stufen für den Probestreifen um den Vorschlag einer Art: −1, −½, Vorschlag, +½, +1 (in Stufen der Art).
-    static func probestreifen(_ basis: Korrektur, art: BefundArt) -> [Korrektur] {
-        [-1, -0.5, 0, 0.5, 1].map { basis.verschoben(art, um: $0) }
+    /// Fünf Stufen für die Streifen einer Sache. Streifen 1 = Original, 3 = Vorschlag, 5 = doppelt so viel.
+    /// Ohne Vorschlag (0) liegt das Original in der Mitte, daneben je eine halbe und eine ganze Stufe.
+    static func stufenWerte(_ art: BefundArt, vorschlag v: Double) -> [Double] {
+        if v == 0 { return [-1, -0.5, 0, 0.5, 1].map { $0 * einheit(art) } }
+        return [0, 0.5, 1, 1.5, 2].map { begrenzt(art, $0 * v) }
     }
 
-    /// Dieselbe Korrektur, bei einer Art um `s` Stufen verändert (Grad, Blenden, 12 Prozent Blau/Rot).
-    func verschoben(_ art: BefundArt, um s: Double) -> Korrektur {
-        var k = self
+    /// Die fünf Fassungen dazu. Jede ändert nur diese eine Sache, darum ist Streifen 1 wirklich das Original.
+    static func probestreifen(_ art: BefundArt, vorschlag v: Double) -> [Korrektur] {
+        stufenWerte(art, vorschlag: v).map { Korrektur().mit(art, $0) }
+    }
+
+    /// Ein ganzer Schritt: 1 Blende, 1 Grad, 12 Prozent Blau/Rot.
+    static func einheit(_ art: BefundArt) -> Double { art.istFarbe ? 12 : 1 }
+
+    static func begrenzt(_ art: BefundArt, _ wert: Double) -> Double {
         switch art {
-        case .horizont: k.drehungGrad += s
-        case .dunkel, .hell: k.belichtung += s
-        case .gesichtImSchatten: k.schatten = min(2.5, max(0, schatten + s))
-        case .zuBlau, .zuWarm: k.waerme = min(60, max(-40, waerme + s * 12))
+        case .gesichtImSchatten: return min(2.5, max(0, wert))
+        case .zuBlau, .zuWarm: return min(60, max(-40, wert))
+        case .horizont, .dunkel, .hell, .unscharf: return wert
+        }
+    }
+
+    /// Wert dieser Sache in der Korrektur (Grad, Blenden, Prozent).
+    func wert(_ art: BefundArt) -> Double {
+        switch art {
+        case .horizont: return drehungGrad
+        case .dunkel, .hell: return belichtung
+        case .gesichtImSchatten: return schatten
+        case .zuBlau, .zuWarm: return waerme
+        case .unscharf: return 0
+        }
+    }
+
+    /// Dieselbe Korrektur mit einem anderen Wert für diese eine Sache.
+    func mit(_ art: BefundArt, _ wert: Double) -> Korrektur {
+        var k = self
+        let w = Self.begrenzt(art, wert)
+        switch art {
+        case .horizont: k.drehungGrad = w
+        case .dunkel, .hell: k.belichtung = w
+        case .gesichtImSchatten: k.schatten = w
+        case .zuBlau, .zuWarm: k.waerme = w
         case .unscharf: break
         }
         return k
+    }
+
+    /// Ein Teil der Korrektur (0 = Original, 1 = ganz), für die Streifen vom Fehler zum Ergebnis.
+    func anteil(_ t: Double) -> Korrektur {
+        Korrektur(drehungGrad: drehungGrad * t, belichtung: belichtung * t, schatten: schatten * t, waerme: waerme * t)
     }
 }
 

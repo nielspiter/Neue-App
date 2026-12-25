@@ -57,30 +57,88 @@ final class BefundTests: XCTestCase {
     func testAusgebranntWirdGenannt() throws {
         let b = try XCTUnwrap(BefundRegeln.befunde(aus: m(licht: hell)).first)
         XCTAssertTrue(b.ausgebrannt, "20 % reines Weiß")
-        XCTAssertEqual(BefundText.erledigt(b), T("fertig.ausgebrannt"))
+        XCTAssertEqual(BefundText.ergebnisSatz([b], korrektur: Korrektur(belichtung: -2)), T("jetzt.ausgebrannt"))
         XCTAssertEqual(BefundText.grenze(b), T("befund.ausgebrannt"))
         var farbig = hell
         farbig.farbverlust = 0.45
         let nurFarbe = try XCTUnwrap(BefundRegeln.befunde(aus: m(licht: farbig)).first)
         XCTAssertFalse(nurFarbe.ausgebrannt, "5 % reines Weiß")
         XCTAssertNil(BefundText.grenze(nurFarbe))
-        XCTAssertNotEqual(BefundText.erledigt(nurFarbe), T("fertig.ausgebrannt"))
+        XCTAssertEqual(BefundText.ergebnisSatz([nurFarbe], korrektur: Korrektur(belichtung: -2)), T("jetzt.hell"))
     }
 
     func testSchattenStreifenBleibtBegrenzt() {
-        let streifen = Korrektur.probestreifen(Korrektur(schatten: 1.5), art: .gesichtImSchatten)
-        XCTAssertEqual(streifen.map(\.schatten), [0.5, 1, 1.5, 2, 2.5])
-        XCTAssertEqual(Korrektur(schatten: 2.5).verschoben(.gesichtImSchatten, um: 1).schatten, 2.5)
+        let streifen = Korrektur.probestreifen(.gesichtImSchatten, vorschlag: 1.5)
+        XCTAssertEqual(streifen.map(\.schatten), [0, 0.75, 1.5, 2.25, 2.5])
+        XCTAssertEqual(Korrektur().mit(.gesichtImSchatten, 4).schatten, 2.5)
+        XCTAssertEqual(Korrektur().mit(.gesichtImSchatten, -1).schatten, 0)
     }
 
     /// Jeder Streifen trägt die Einheit seiner Sache.
     func testStreifenHabenEineEinheit() {
-        XCTAssertEqual(BefundText.streifen(3), "+½")
-        XCTAssertEqual(BefundText.streifen(0, art: .horizont), "−1°")
-        XCTAssertEqual(BefundText.streifen(4, art: .zuBlau), "+12\u{00A0}%")
-        XCTAssertEqual(BefundText.gewaehlt(3), T("wert.stufe", "+½"))
-        XCTAssertEqual(BefundText.gewaehlt(1, art: .horizont), "−½°")
-        XCTAssertEqual(BefundText.gewaehlt(2, mitte: "Original"), "Original")
+        XCTAssertEqual((0..<5).map { BefundText.streifen($0, art: .dunkel, vorschlag: 2) }, [T("streifen.original"), "+1", T("streifen.mitte"), "+3", "+4"])
+        XCTAssertEqual(BefundText.streifen(1, art: .hell, vorschlag: -1), "−½")
+        XCTAssertEqual(BefundText.streifen(1, art: .horizont, vorschlag: -2.4), T("wert.grad", 1.2.oneDecimal))
+        XCTAssertEqual(BefundText.streifen(4, art: .zuBlau, vorschlag: 20), "+40\u{00A0}%")
+        XCTAssertEqual(BefundText.gewaehlt(1, art: .dunkel, vorschlag: 1), T("wert.stufe", "+½"))
+        XCTAssertEqual(BefundText.gewaehlt(4, art: .dunkel, vorschlag: 1), T("wert.stufen", "+2"))
+        XCTAssertEqual(BefundText.gewaehlt(0, art: .dunkel, vorschlag: 1), T("streifen.original"))
+    }
+
+    /// Streifen 1 ist das Original, 3 der Vorschlag, 5 das Doppelte. Ohne Vorschlag liegt das Original in der Mitte.
+    func testStreifenBeginnenBeimOriginal() {
+        for art in BefundArt.allCases where art != .unscharf {
+            let streifen = Korrektur.probestreifen(art, vorschlag: 1)
+            XCTAssertEqual(streifen.count, 5)
+            XCTAssertEqual(streifen[0], Korrektur(), "\(art)")
+            XCTAssertEqual(streifen[2].wert(art), 1, "\(art)")
+            XCTAssertEqual(streifen[4].wert(art), 2, "\(art)")
+            XCTAssertEqual(Korrektur.probestreifen(art, vorschlag: 0)[2], Korrektur(), "\(art)")
+        }
+        XCTAssertEqual(BefundText.streifen(2, art: .dunkel, vorschlag: 0), T("streifen.original"))
+        XCTAssertEqual(BefundText.streifen(3, art: .dunkel, vorschlag: 0), "+½")
+    }
+
+    /// Eine Sache einzustellen lässt die anderen in Ruhe.
+    func testEinzelneSacheAendern() {
+        let k = Korrektur(drehungGrad: -2.4, belichtung: 2)
+        XCTAssertEqual(k.mit(.dunkel, 1), Korrektur(drehungGrad: -2.4, belichtung: 1))
+        XCTAssertEqual(k.anteil(0), Korrektur(drehungGrad: 0, belichtung: 0))
+        XCTAssertEqual(k.anteil(0.5).belichtung, 1)
+        XCTAssertEqual(k.anteil(1), k)
+        let befunde = [Befund(art: .horizont, wert: 2.4), Befund(art: .hell, wert: 1.5)]
+        XCTAssertEqual(StreifenSeite.vorschlag(.hell, befunde), -1.5)
+        XCTAssertEqual(StreifenSeite.vorschlag(.horizont, befunde), -2.4)
+        XCTAssertEqual(StreifenSeite.vorschlag(.zuBlau, befunde), 0)
+        XCTAssertEqual(StreifenSeite.stelle(-1.5, .hell, -1.5), 2)
+        XCTAssertEqual(StreifenSeite.stelle(0, .hell, -1.5), 0)
+        XCTAssertNil(StreifenSeite.stelle(-0.4, .hell, -1.5), "Zwischenstufe")
+    }
+
+    /// Je Kombination ein fertiger Satz, in allen Sprachen vorhanden.
+    func testJederBefundHatSeinenSatz() {
+        let vorher = UserDefaults.standard.string(forKey: AppSprache.key)
+        defer { UserDefaults.standard.set(vorher, forKey: AppSprache.key) }
+        let lichter: [BefundArt] = [.dunkel, .hell, .gesichtImSchatten]
+        for sprache in AppSprache.supported {
+            UserDefaults.standard.set(sprache, forKey: AppSprache.key)
+            var saetze = [BefundText.satz([]), BefundText.satz([.horizont]), BefundText.satz([.unscharf]), BefundText.satz([.zuBlau]), BefundText.satz([.zuWarm])]
+            for licht in lichter { saetze += [BefundText.satz([licht]), BefundText.satz([.horizont, licht])] }
+            XCTAssertEqual(Set(saetze).count, saetze.count, sprache)
+            let schief = Befund(art: .horizont, wert: 2)
+            for licht in lichter {
+                let b = Befund(art: licht, wert: 1), k = Korrektur.vorschlag(fuer: [schief, b])
+                saetze += [BefundText.ergebnisSatz([b], korrektur: k), BefundText.ergebnisSatz([schief, b], korrektur: k), T("frage.\(licht.rawValue)"), T("punkt.\(licht.rawValue)")]
+            }
+            saetze += BefundArt.allCases.flatMap { [BefundText.handlung($0), BefundText.titel($0)] }
+            let fehlt = saetze.filter { satz in satz.isEmpty || ["satz.", "jetzt.", "handlung.", "befund.", "frage.", "punkt."].contains { satz.hasPrefix($0) } }
+            XCTAssertEqual(fehlt, [], sprache)
+        }
+    }
+
+    func testArchivNenntDenHorizontKurz() {
+        XCTAssertEqual(BefundText.archivTitel([.horizont]), T("befund.horizont"))
+        XCTAssertEqual(BefundText.archivTitel([.horizont, .dunkel]), T("satz.dunkel.horizont"))
     }
 
     func testGesichtImSchattenNurBeiGegenlicht() {
@@ -107,9 +165,9 @@ final class BefundTests: XCTestCase {
         XCTAssertEqual(k.drehungGrad, -2.4, accuracy: 0.001)
         XCTAssertEqual(k.belichtung, 2)
         XCTAssertEqual(k.waerme, 20, accuracy: 0.001)
-        let streifen = Korrektur.probestreifen(k, art: .dunkel)
-        XCTAssertEqual(streifen.map(\.belichtung), [1, 1.5, 2, 2.5, 3])
-        XCTAssertEqual(streifen[2], k, "Mitte = Vorschlag")
+        let streifen = Korrektur.probestreifen(.dunkel, vorschlag: k.belichtung)
+        XCTAssertEqual(streifen.map(\.belichtung), [0, 1, 2, 3, 4])
+        XCTAssertEqual(streifen[2], Korrektur(belichtung: 2), "Mitte = Vorschlag, sonst nichts verändert")
     }
 
     func testAllesRichtenLaesstFarbstich() {

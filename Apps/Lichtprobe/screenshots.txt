@@ -1,30 +1,32 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26 Fotos.
-# Alle Befunde sind auf dem Foto wirklich gemessen; künstlich verschlechterte Fotos: docs/beispielfotos-lizenzen.md.
-# Weitere Schalter: -shotSerieGross, -shotArchivOffen, -shotProfilUnten, -shotLoeschfrage, -shotLadefehler (jeweils YES).
-1-einstieg -shotStage 0
-2-start -shotStage 2
-3-befund-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-3b-zu-hell-ergebnis -shotStage 2 -seedDemo YES -beispielFoto hell -shotScan YES
-3c-gesicht-schatten-ergebnis -shotStage 2 -seedDemo YES -beispielFoto gegenlicht -shotScan YES
-3d-fassung-getippt-ergebnis -shotStage 2 -seedDemo YES -beispielFoto gegenlicht -shotStufe 3 -shotScan YES
-3e-unscharf-ergebnis -shotStage 2 -seedDemo YES -beispielFoto katze -beispielWeich 5 -shotScan YES
-4-probestreifen-ergebnis -shotStage 2 -seedDemo YES -beispielFoto gegenlicht -openStreifen YES -shotScan YES
-4b-probestreifen-farbe-ergebnis -shotStage 2 -seedDemo YES -beispielFoto kuehl -openStreifenArt zuBlau -shotScan YES
-5-gerichtet-ergebnis -shotStage 2 -seedDemo YES -shotRichten YES -shotScan YES
-5b-gesicht-gerichtet-ergebnis -shotStage 2 -seedDemo YES -beispielFoto gegenlicht -shotRichten YES -shotScan YES
-6-serie-ergebnis -shotStage 2 -seedDemo YES -startTab serien -core.devUnlock YES -shotScan YES
-6b-serie-gesperrt -shotStage 2 -startTab serien
-7-archiv-ergebnis -shotStage 2 -seedDemo YES -startTab archiv -shotScan YES
-8-profil -shotStage 2 -startTab profil
-9-bezahlseite -shotStage 2 -showPaywall YES
-9b-bezahlseite-nach-sprachwechsel -shotStage 2 -seedDemo YES -beispielFoto gegenlicht -showPaywall YES -shotSprache fr -shotScan YES
-10-befund-groesste-schrift-ergebnis -shotStage 2 -seedDemo YES -beispielFoto gegenlicht -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotScan YES
-10b-bezahlseite-groesste-schrift -shotStage 2 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10c-start-groesste-schrift -shotStage 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-12-start-pl -shotStage 2 -app.language pl
-12b-bezahlseite-pl -shotStage 2 -showPaywall YES -app.language pl
+# Nummern 01 bis 16 entsprechen den Entwurfsbildern. Alle Befunde sind auf dem Foto wirklich gemessen;
+# künstlich verschlechterte Fotos: docs/beispielfotos-lizenzen.md. Leere Zustände zuerst.
+# Weitere Schalter: -shotArchivOffen, -shotProfilUnten, -shotLoeschfrage, -shotLadefehler (jeweils YES), -shotStufe 3.
+light
+07-archiv-leer -shotStage 2 -startTab archiv
+01-start -shotStage 2
+02-befund-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+03-streifen-ergebnis -shotStage 2 -seedDemo YES -openStreifen YES -shotScan YES
+04-gerichtet-ergebnis -shotStage 2 -seedDemo YES -shotRichten YES -shotScan YES
+05-befund-quer-ergebnis -shotStage 2 -seedDemo YES -beispielFoto brandung -shotScan YES
+05b-gesicht-schatten-ergebnis -shotStage 2 -seedDemo YES -beispielFoto gegenlicht -shotScan YES
+05c-unscharf-ergebnis -shotStage 2 -seedDemo YES -beispielFoto katze -beispielWeich 5 -shotScan YES
+05d-alles-gut-ergebnis -shotStage 2 -seedDemo YES -beispielFoto see -shotScan YES
+06-archiv-ergebnis -shotStage 2 -seedArchiv YES -startTab archiv -shotScan YES
+08-profil-ergebnis -shotStage 2 -seedArchiv YES -startTab profil -shotScan YES
+09-bezahlseite -shotStage 2 -showPaywall YES
+10-serie-ergebnis -shotStage 2 -seedDemo YES -startTab serien -core.devUnlock YES -shotScan YES
+10b-serie-gesperrt -shotStage 2 -startTab serien
+11-serie-ansehen-ergebnis -shotStage 2 -seedDemo YES -startTab serien -core.devUnlock YES -shotSerieGross YES -shotScan YES
+14-gross-start -shotStage 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+15-gross-befund-ergebnis -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotScan YES
+15b-gross-serie-ergebnis -shotStage 2 -seedDemo YES -startTab serien -core.devUnlock YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotScan YES
+16-gross-bezahlseite -shotStage 2 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-bezahlseite-fr -shotStage 2 -showPaywall YES -app.language fr
+17b-streifen-fr-ergebnis -shotStage 2 -seedDemo YES -beispielFoto gegenlicht -openStreifen YES -app.language fr -shotScan YES
+18-gerichtet-pl-ergebnis -shotStage 2 -seedDemo YES -shotRichten YES -app.language pl -shotScan YES
+18b-bezahlseite-pl -shotStage 2 -showPaywall YES -app.language pl
 dark
-11-befund-dunkel-ergebnis -shotStage 2 -seedDemo YES -beispielFoto gegenlicht -shotScan YES
-11b-serie-dunkel-ergebnis -shotStage 2 -seedDemo YES -startTab serien -core.devUnlock YES -shotScan YES
-11c-bezahlseite-dunkel -shotStage 2 -showPaywall YES
-11d-start-dunkel -shotStage 2
+12-start-dunkel-ergebnis -shotStage 2 -seedArchiv YES -shotScan YES
+13-befund-dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+13b-serie-dunkel-ergebnis -shotStage 2 -seedDemo YES -startTab serien -core.devUnlock YES -shotScan YES

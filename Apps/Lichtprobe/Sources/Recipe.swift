@@ -16,9 +16,9 @@ enum AppRecipe {
     }()
 
     private static let baseTheme = Theme(
-        accent: Farbe.knopf,
-        accentSecondary: Farbe.cyan,
-        onAccent: Farbe.aufKnopf,
+        accent: Farbe.akzent,
+        accentSecondary: Farbe.akzent,
+        onAccent: Farbe.aufAkzent,
         fontDesign: .default,
         cornerRadius: 20,
         scanSymbol: "viewfinder",
@@ -113,6 +113,8 @@ enum AppRecipe {
 
     /// Befunde pro Woche ohne Voll (SOLL.md Abschnitt 3).
     static let gratisProWoche = 5
+    /// Beispielfoto auf dem Start und beim Ausprobieren: Hochformat, 2 Stufen zu dunkel, 2,4° schief.
+    static let beispielFoto = "kueste-hoch"
     /// Höchstzahl Fotos einer Serie.
     static let serieMax = 50
 }

@@ -18,13 +18,19 @@ final class Abzug {
     @Attribute(.externalStorage) var nachher: Data
     /// Befund-Arten (rawValue von `BefundArt`), in der Reihenfolge der Liste.
     var punkte: [String]
+    /// Was gerichtet wurde (`Korrektur` als JSON), damit der Start das Foto in fünf Streifen zeigen kann. Fehlt bei alten Einträgen.
+    var korrekturDaten: Data?
 
-    init(datum: Date = .now, vorher: Data, nachher: Data, punkte: [String]) {
+    init(datum: Date = .now, vorher: Data, nachher: Data, punkte: [String], korrektur: Korrektur? = nil) {
         self.datum = datum
         self.vorher = vorher
         self.nachher = nachher
         self.punkte = punkte
+        self.korrekturDaten = korrektur.flatMap { try? JSONEncoder().encode($0) }
     }
+
+    var korrektur: Korrektur? { korrekturDaten.flatMap { try? JSONDecoder().decode(Korrektur.self, from: $0) } }
+    var arten: [BefundArt] { punkte.compactMap(BefundArt.init(rawValue:)) }
 }
 
 /// Gratis-Befunde pro Kalenderwoche (SOLL.md Abschnitt 3). Reine Logik, damit sie getestet werden kann.
@@ -52,96 +58,11 @@ struct WochenKontingent {
         defaults.set(wocheID(jetzt), forKey: Self.wocheKey)
         defaults.set(n, forKey: Self.zahlKey)
     }
-}
 
-/// Texte zu einem Befund, knapp wie ein Laborant.
-enum BefundText {
-    static func titel(_ art: BefundArt) -> String { T("befund.\(art.rawValue)") }
-
-    static func wert(_ b: Befund) -> String {
-        switch b.art {
-        case .horizont: return T("wert.grad", abs(b.wert).oneDecimal)
-        case .dunkel, .hell, .gesichtImSchatten: return blenden(b.wert)
-        case .zuBlau: return T("wert.waermer")
-        case .zuWarm: return T("wert.kuehler")
-        case .unscharf: return T("wert.unscharf")
-        }
-    }
-
-    /// Kleine Zeile unter dem Befund, wenn die Reparatur Grenzen hat.
-    static func grenze(_ b: Befund) -> String? {
-        if !b.reparierbar { return T("befund.nichtReparierbar") }
-        return b.ausgebrannt ? T("befund.ausgebrannt") : nil
-    }
-
-    /// „½ Stufe“, „1 Stufe“, „1½ Stufen“.
-    static func blenden(_ wert: Double) -> String { T(wert <= 1 ? "wert.stufe" : "wert.stufen", wert.stufe) }
-
-    /// Zeile im Ergebnis, z. B. „Horizont 2,4° gekippt – gerade gerichtet.“ Ehrlich „gelassen“, wenn die gewählte Stufe
-    /// den Punkt gar nicht verändert hat.
-    static func ergebnis(_ b: Befund, korrektur k: Korrektur) -> String {
-        if b.reparierbar && !gerichtet(b, k) {
-            return T(b.art.istFarbe ? "fertig.farbeGelassen" : "fertig.gelassen", titel(b.art))
-        }
-        return erledigt(b)
-    }
-
-    /// Hat die Korrektur diesen Punkt in die richtige Richtung verändert?
-    static func gerichtet(_ b: Befund, _ k: Korrektur) -> Bool {
-        switch b.art {
-        // „Gerade“ nur, wenn von der Neigung höchstens ein halbes Grad bleibt; wer bewusst schief dreht, bekommt kein „gerade gerichtet“.
-        case .horizont: return k.drehungGrad != 0 && abs(b.wert + k.drehungGrad) <= 0.5
-        case .dunkel: return k.belichtung > 0
-        case .hell: return k.belichtung < 0
-        case .gesichtImSchatten: return k.schatten > 0
-        case .zuBlau: return k.waerme > 0
-        case .zuWarm: return k.waerme < 0
-        case .unscharf: return false
-        }
-    }
-
-    static func erledigt(_ b: Befund) -> String {
-        switch b.art {
-        case .horizont: return T("fertig.horizont", abs(b.wert).oneDecimal)
-        case .dunkel: return T("fertig.dunkel", blenden(b.wert))
-        case .hell: return b.ausgebrannt ? T("fertig.ausgebrannt") : T("fertig.hell", blenden(b.wert))
-        case .gesichtImSchatten: return T("fertig.gesicht", blenden(b.wert))
-        case .zuBlau: return T("fertig.zuBlau")
-        case .zuWarm: return T("fertig.zuWarm")
-        case .unscharf: return T("fertig.unscharf")
-        }
-    }
-
-    /// Beschriftung der fünf Streifen in der Einheit der Sache: Stufen beim Licht, Grad beim Horizont, Prozent bei der Farbe.
-    /// Die Mitte trägt ein Wort: Eine „0“ sähe nach „unverändert“ aus, dort steht aber der Vorschlag.
-    static func streifen(_ i: Int, art: BefundArt = .dunkel, mitte: String = T("streifen.mitte")) -> String {
-        if i == 2 { return mitte }
-        if art.istFarbe { return ["−12\u{00A0}%", "−6\u{00A0}%", "", "+6\u{00A0}%", "+12\u{00A0}%"][i] }
-        return ["−1", "−½", "", "+½", "+1"][i] + (art == .horizont ? "°" : "")
-    }
-
-    /// Der gewählte Streifen als Satzteil, beim Licht mit dem Wort „Stufe“.
-    static func gewaehlt(_ i: Int, art: BefundArt = .dunkel, mitte: String = T("streifen.mitte")) -> String {
-        let text = streifen(i, art: art, mitte: mitte)
-        return i == 2 || art.istFarbe || art == .horizont ? text : T("wert.stufe", text)
-    }
-
-    /// Satz unter „Nichts zu richten“: nennt nur, was wirklich gemessen wurde, und sagt offen, was nicht.
-    static func unauffaellig(_ m: Messung) -> String {
-        let offen = BefundRegeln.nichtBeurteilt(m)
-        func namen(_ liste: [BefundRegeln.Pruefpunkt]) -> String { liste.map { T("messung.\($0.rawValue)") }.joined(separator: ", ") }
-        let gut = T("befund.keiner.text", namen(BefundRegeln.Pruefpunkt.allCases.filter { !offen.contains($0) }))
-        return offen.isEmpty ? gut : gut + " " + T("befund.keiner.offen", namen(offen))
-    }
-}
-
-extension Double {
-    /// Blendenstufen mit Halben als Bruch, z. B. „1½“.
-    var stufe: String {
-        let ganz = Int(self.rounded(.down))
-        let halb = self - Double(ganz) >= 0.25
-        if ganz == 0 { return halb ? "½" : "0" }
-        return halb ? "\(ganz)½" : "\(ganz)"
+    /// Nur für Bildschirmfotos: ein fester Stand.
+    func setze(verbraucht n: Int, _ jetzt: Date = .now) {
+        defaults.set(wocheID(jetzt), forKey: Self.wocheKey)
+        defaults.set(n, forKey: Self.zahlKey)
     }
 }
 
@@ -429,6 +350,34 @@ enum Bildwerk {
         return CIImage(color: .gray).cropped(to: CGRect(x: 0, y: 0, width: 1200, height: 900))
     }
 
+    /// Beispielfoto, auf Wunsch absichtlich `licht` Blenden dunkler oder heller und `weich` unscharf gemacht.
+    static func beispiel(_ name: String, licht: Double, weich: Double = 0, kante: CGFloat) -> CIImage {
+        var bild = verkleinert(beispiel(name), kante: kante)
+        let rand = bild.extent
+        if licht != 0 {
+            let f = CIFilter.exposureAdjust()
+            f.inputImage = bild
+            f.ev = Float(licht)
+            // Zwischendurch fest rechnen: So sind Werte über Weiß wirklich verloren, wie im echten Foto.
+            bild = ui(f.outputImage ?? bild).flatMap { CIImage(image: $0) } ?? bild
+        }
+        if weich > 0 { bild = bild.clampedToExtent().applyingGaussianBlur(sigma: weich).cropped(to: rand) }
+        return bild
+    }
+
+    /// Ein Beispielfoto vorher und nachher, gemessen und gerichtet mit den Regeln der App.
+    static func beispielPaar(_ name: String, licht: Double, kante: CGFloat = 640) -> Paar? {
+        let bild = beispiel(name, licht: licht, kante: kante)
+        let k = Korrektur.vorschlag(fuer: BefundRegeln.befunde(aus: labor.messen(bild)), mitFarbe: false)
+        guard let vor = ui(bild), let nach = ui(labor.anwenden(k, auf: bild)) else { return nil }
+        return Paar(vorher: vor, nachher: nach)
+    }
+
+    struct Paar: Sendable {
+        let vorher: UIImage
+        let nachher: UIImage
+    }
+
     /// Nur für Bildschirmfotos (`-shotScan YES`): Kennzeichen „Ergebnis steht“, auf das `scripts/screenshots.sh` wartet.
     static func fotoBereit() {
         guard UserDefaults.standard.bool(forKey: "shotScan") else { return }
@@ -455,7 +404,12 @@ final class Pruefung {
     var messung: Messung?
     var befunde: [Befund] = []
     var korrektur = Korrektur()
+    /// Der Vorschlag ohne Farbe als Bild, für den Vergleich vor dem Richten.
+    var vorschlagBild: UIImage?
     var gerichtet: UIImage?
+    var gesichert = false
+    /// Archiv-Eintrag dieses Fotos. Nachgestellte Fassungen ersetzen ihn, statt ihn zu verdoppeln.
+    var eintrag: Abzug?
     var zeit: Date?
     var arbeitet = false
     /// Das Foto ließ sich nicht laden oder lesen (z. B. nur in iCloud und kein Internet).
@@ -490,14 +444,17 @@ final class Pruefung {
         lauf += 1
         arbeitet = true
         ladefehler = false
-        await pruefen(foto ?? Bildwerk.beispiel(), quelle: nil, istLive: false, beispiel: true, dieser: lauf)
+        await pruefen(foto ?? Bildwerk.beispiel(AppRecipe.beispielFoto), quelle: nil, istLive: false, beispiel: true, dieser: lauf)
     }
 
     @discardableResult
     private func pruefen(_ bild: CIImage, quelle: Data?, istLive: Bool, beispiel: Bool, dieser: Int) async -> Bool {
-        let (klein, anzeige, m, weg) = await Task.detached(priority: .userInitiated) {
+        let (klein, anzeige, m, weg, besser) = await Task.detached(priority: .userInitiated) {
             let klein = Bildwerk.verkleinert(bild, kante: 1400)
-            return (klein, Bildwerk.ui(klein), Bildwerk.labor.messen(bild), Bildwerk.verluste(quelle, istLive: istLive))
+            let m = Bildwerk.labor.messen(bild)
+            let k = Korrektur.vorschlag(fuer: BefundRegeln.befunde(aus: m), mitFarbe: false)
+            let besser = k == Korrektur() ? nil : Bildwerk.ui(Bildwerk.labor.anwenden(k, auf: klein))
+            return (klein, Bildwerk.ui(klein), m, Bildwerk.verluste(quelle, istLive: istLive), besser)
         }.value
         guard dieser == lauf else { return false }
         arbeitet = false
@@ -510,11 +467,41 @@ final class Pruefung {
         messung = m
         befunde = BefundRegeln.befunde(aus: m)
         korrektur = Korrektur.vorschlag(fuer: befunde, mitFarbe: false)
+        vorschlagBild = besser
         gerichtet = nil
+        gesichert = false
+        eintrag = nil
         fertigeDatei = nil
         verluste = weg
         zeit = .now
         return true
+    }
+
+    /// Zurück zum Start.
+    func schliessen() {
+        lauf += 1
+        arbeitet = false
+        original = nil
+        quelle = nil
+        vorschau = nil
+        vorschauBild = nil
+        vorschlagBild = nil
+        messung = nil
+        befunde = []
+        korrektur = Korrektur()
+        gerichtet = nil
+        gesichert = false
+        eintrag = nil
+        fertigeDatei = nil
+        verluste = []
+        zeit = nil
+    }
+
+    /// Zurück vom Ergebnis zum Befund, wieder mit dem Vorschlag.
+    func zumBefund() {
+        gerichtet = nil
+        gesichert = false
+        korrektur = Korrektur.vorschlag(fuer: befunde, mitFarbe: false)
     }
 
     /// Wendet die aktuelle Korrektur auf die Vorschau an.
@@ -552,6 +539,6 @@ final class Pruefung {
             return (Bildwerk.jpeg(klein, qualitaet: 0.8), Bildwerk.jpeg(Bildwerk.labor.anwenden(k, auf: klein), qualitaet: 0.8))
         }.value
         guard let vor, let nach else { return nil }
-        return Abzug(vorher: vor, nachher: nach, punkte: befunde.map(\.art.rawValue))
+        return Abzug(vorher: vor, nachher: nach, punkte: befunde.map(\.art.rawValue), korrektur: k)
     }
 }

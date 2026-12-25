@@ -1,88 +1,169 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 
-/// Markenzeichen „lebender Probestreifen“: ein Foto, senkrecht in fünf Stufen geteilt. Mit dem Finger darüberziehen
-/// wählt die Stufe (rastet spürbar ein), beim Loslassen füllt sie das ganze Bild. Derselbe Baustein auf Start und beim Bearbeiten.
-struct LebenderStreifen: View {
-    @Environment(\.accessibilityReduceMotion) private var ruhig
+/// Markenzeichen: ein Motiv, senkrecht in fünf gleich breite Felder geteilt, von falsch nach richtig. Ohne Lücke, mit feinen weißen Linien.
+/// Reine Anzeige (Start, Bezahlseite). Zum Auswählen: `StreifenWahl`.
+struct FotoStreifen: View {
     let bilder: [UIImage]
-    @Binding var gewaehlt: Int
-    /// Die gewählte Stufe füllt das ganze Bild.
-    @Binding var gefuellt: Bool
-    /// nil = so hoch, wie Platz ist.
-    var hoehe: CGFloat? = 300
-    var art: BefundArt = .dunkel
-    var mitte = T("streifen.mitte")
+    /// Die Trennlinien beginnen erst unter der Uhr.
+    var linienAb: CGFloat = 58
+    /// Senkrechte Lage des Ausschnitts, 0.5 = Mitte, 1 = unten.
+    var ausschnitt: CGFloat = 0.5
 
-    private static let abstand: CGFloat = 2
+    @Environment(\.accessibilityReduceMotion) private var ruhig
+    @State private var sichtbar = 0
 
     var body: some View {
-        VStack(spacing: 8) {
-            GeometryReader { geo in flaeche(geo.size) }
-                .frame(height: hoehe)
-                .frame(minHeight: 160)
-                .accessibilityElement()
-                .accessibilityLabel(T("streifen.name"))
-                .accessibilityValue(BefundText.gewaehlt(gewaehlt, art: art, mitte: mitte))
-                .accessibilityAdjustableAction { richtung in
-                    waehle(gewaehlt + (richtung == .increment ? 1 : -1))
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height, feld = w / 5
+            ZStack(alignment: .topLeading) {
+                Farbe.rahmen
+                ForEach(0..<min(5, bilder.count), id: \.self) { i in
+                    let r = FotoMass.gefuellt(bilder[i].size, in: geo.size)
+                    Image(uiImage: bilder[i])
+                        .resizable()
+                        .frame(width: r.width, height: r.height)
+                        .offset(x: r.minX, y: (h - r.height) * ausschnitt)
+                        .frame(width: w, height: h, alignment: .topLeading)
+                        .mask(alignment: .leading) { Rectangle().frame(width: feld + 0.5).offset(x: CGFloat(i) * feld) }
+                        .opacity(i < sichtbar ? 1 : 0)
                 }
-            StufenWerte(gewaehlt: gewaehlt, art: art, mitte: mitte) { waehle($0) }
+                StreifenLinien(ab: linienAb).fill(Color.white)
+            }
+            .frame(width: w, height: h, alignment: .topLeading)
+            .clipped()
+        }
+        .task(id: bilder.count) { await einblenden() }
+        .accessibilityHidden(true)
+    }
+
+    /// Von links nach rechts, je 0,12 Sekunden. Mit „Bewegung reduzieren“ sofort.
+    private func einblenden() async {
+        guard bilder.count == 5, sichtbar < 5 else { return }
+        if ruhig { sichtbar = 5; return }
+        for i in 1...5 {
+            withAnimation(.easeOut(duration: 0.12)) { sichtbar = i }
+            try? await Task.sleep(for: .milliseconds(120))
+            if Task.isCancelled { sichtbar = 5; return }
+        }
+    }
+}
+
+/// Vier senkrechte Linien zwischen fünf Feldern.
+struct StreifenLinien: Shape {
+    var ab: CGFloat = 0
+
+    func path(in r: CGRect) -> Path {
+        Path { p in
+            guard r.height > ab else { return }
+            for i in 1...4 { p.addRect(CGRect(x: r.width * CGFloat(i) / 5 - 1, y: ab, width: 2, height: r.height - ab)) }
+        }
+    }
+}
+
+/// Fünf Streifen des geprüften Fotos zum Auswählen. Tipp auf einen Streifen: Das ganze Foto steht in dieser Fassung da;
+/// noch ein Tipp zeigt wieder alle fünf. Mit dem Finger darüberziehen wählt ebenfalls.
+struct StreifenWahl: View {
+    let bilder: [UIImage]
+    /// nil = eine eigene Zwischenstufe aus dem Schieber.
+    @Binding var gewaehlt: Int?
+    /// Die gewählte Fassung füllt das ganze Bild.
+    @Binding var gefuellt: Bool
+    /// Fassung aus dem Schieber, liegt dann über allem.
+    var eigene: UIImage?
+    var art: BefundArt
+    var vorschlag: Double
+
+    @Environment(\.accessibilityReduceMotion) private var ruhig
+    private static let laenger: CGFloat = 14
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .topLeading) {
+                if bilder.count == 5 {
+                    ForEach(0..<5, id: \.self) { streifen($0, geo.size) }
+                    linien(geo.size)
+                    if let eigene, gewaehlt == nil { ganzesFoto(eigene, geo.size).zIndex(3) }
+                } else {
+                    Farbe.flaeche.overlay { ProgressView() }
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+            .clipped()
+            .contentShape(Rectangle())
+            .onTapGesture(coordinateSpace: .local) { tippen($0.x, geo.size.width) }
+            .simultaneousGesture(DragGesture(minimumDistance: 14).onChanged { ziehen($0, geo.size.width) })
+        }
+        .accessibilityElement()
+        .accessibilityLabel(T("streifen.name"))
+        .accessibilityValue(gewaehlt.map { BefundText.gewaehlt($0, art: art, vorschlag: vorschlag) } ?? T("streifen.eigene"))
+        .accessibilityAdjustableAction { richtung in
+            waehle((gewaehlt ?? 2) + (richtung == .increment ? 1 : -1))
+            setzeGefuellt(true)
         }
     }
 
-    private func flaeche(_ groesse: CGSize) -> some View {
-        let w = groesse.width, h = groesse.height
-        let feld = max(1, (w - 4 * Self.abstand) / 5)
+    private var ganz: Bool { gefuellt && gewaehlt != nil }
+
+    private func ganzesFoto(_ b: UIImage, _ g: CGSize) -> some View {
+        Farbe.rahmen
+            .overlay { Image(uiImage: b).resizable().scaledToFit() }
+            .frame(width: g.width, height: g.height)
+    }
+
+    private func streifen(_ i: Int, _ g: CGSize) -> some View {
+        let feld = g.width / 5, dieser = i == gewaehlt, voll = ganz && dieser
+        return ganzesFoto(bilder[i], g)
+            .mask(alignment: .topLeading) {
+                Rectangle()
+                    .frame(width: voll ? g.width : feld + 0.5, height: dieser ? g.height : g.height - Self.laenger)
+                    .offset(x: voll ? 0 : CGFloat(i) * feld)
+            }
+            .zIndex(dieser ? 1 : 0)
+    }
+
+    /// Trennlinien und der Balken unter dem gewählten Feld.
+    private func linien(_ g: CGSize) -> some View {
+        let randlos = bilder.first.map { FotoMass.randlos($0.size) } ?? true
         return ZStack(alignment: .topLeading) {
-            if bilder.count < 5 {
-                RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Farbe.flaeche)
-                    .overlay { ProgressView() }
-            } else {
-                ForEach(0..<5, id: \.self) { i in
-                    let ganz = gefuellt && i == gewaehlt
-                    Image(uiImage: bilder[i])
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: w, height: h)
-                        .clipped()
-                        .mask(alignment: .topLeading) {
-                            RoundedRectangle(cornerRadius: ganz ? 20 : 6, style: .continuous)
-                                .frame(width: ganz ? w : feld, height: h)
-                                .offset(x: ganz ? 0 : CGFloat(i) * (feld + Self.abstand))
-                        }
-                        .zIndex(i == gewaehlt ? 1 : 0)
-                }
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .strokeBorder(Farbe.cyan, lineWidth: 2)
-                    .frame(width: feld, height: h)
-                    .offset(x: CGFloat(gewaehlt) * (feld + Self.abstand))
-                    .opacity(gefuellt ? 0 : 1)
-                    .zIndex(2)
+            StreifenLinien(ab: randlos ? 58 : 0).fill(Color.white).frame(height: g.height - Self.laenger)
+            if let gewaehlt {
+                Rectangle().fill(Farbe.akzent)
+                    .frame(width: g.width / 5, height: 6)
+                    .offset(x: CGFloat(gewaehlt) * g.width / 5, y: g.height - 6)
             }
         }
-        .frame(width: w, height: h, alignment: .topLeading)
-        .contentShape(Rectangle())
-        .gesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { wert in
-                    guard bilder.count == 5 else { return }
-                    setzeGefuellt(false)
-                    let i = min(4, max(0, Int(wert.location.x / max(1, w / 5))))
-                    if i != gewaehlt {
-                        gewaehlt = i
-                        Haptics.tick()
-                    }
-                }
-                .onEnded { _ in if bilder.count == 5 { setzeGefuellt(true) } }
-        )
+        .opacity(ganz ? 0 : 1)
+        .allowsHitTesting(false)
+        .zIndex(2)
     }
+
+    private func tippen(_ x: CGFloat, _ breite: CGFloat) {
+        guard bilder.count == 5 else { return }
+        if gefuellt || gewaehlt == nil {
+            if gewaehlt == nil { gewaehlt = feld(x, breite) }
+            setzeGefuellt(false)
+        } else {
+            waehle(feld(x, breite))
+            setzeGefuellt(true)
+        }
+    }
+
+    private func ziehen(_ wert: DragGesture.Value, _ breite: CGFloat) {
+        // Senkrechtes Wischen gehört dem Rollen der Seite.
+        guard bilder.count == 5, abs(wert.translation.width) > abs(wert.translation.height) else { return }
+        setzeGefuellt(false)
+        waehle(feld(wert.location.x, breite))
+    }
+
+    private func feld(_ x: CGFloat, _ breite: CGFloat) -> Int { min(4, max(0, Int(x / max(1, breite / 5)))) }
 
     private func waehle(_ i: Int) {
         let neu = min(4, max(0, i))
-        if neu != gewaehlt { Haptics.tick() }
+        guard neu != gewaehlt, bilder.count == 5 else { return }
+        Haptics.tick()
         gewaehlt = neu
-        setzeGefuellt(true)
     }
 
     private func setzeGefuellt(_ wert: Bool) {
@@ -91,66 +172,25 @@ struct LebenderStreifen: View {
     }
 }
 
-/// Die fünf Werte unter einem Streifen. Kein Text liegt auf dem Foto.
-struct StufenWerte: View {
-    /// nil = noch keiner gewählt.
+/// Die fünf Wörter unter den Streifen: Original, Vorschlag und dazwischen die echten Werte.
+struct StreifenWorte: View {
     let gewaehlt: Int?
-    var art: BefundArt = .dunkel
-    var mitte = T("streifen.mitte")
-    let aktion: (Int) -> Void
+    let art: BefundArt
+    let vorschlag: Double
 
     var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 0) {
             ForEach(0..<5, id: \.self) { i in
-                Button { aktion(i) } label: {
-                    Text(BefundText.streifen(i, art: art, mitte: mitte))
-                        .font(.system(.footnote, design: .rounded, weight: i == gewaehlt ? .semibold : .regular))
-                        .foregroundStyle(i == gewaehlt ? Farbe.cyan : Farbe.leise)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility1) // fünf Werte nebeneinander, sonst bricht das Wort ab
-                        .frame(maxWidth: .infinity, minHeight: 28)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(BefundText.gewaehlt(i, art: art, mitte: mitte))
-                .accessibilityAddTraits(i == gewaehlt ? .isSelected : [])
+                Text(BefundText.streifen(i, art: art, vorschlag: vorschlag))
+                    .schrift(i == gewaehlt ? .nebenStark : .neben)
+                    .foregroundStyle(i == gewaehlt ? Farbe.akzent : Farbe.leise)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .padding(.horizontal, 2)
+                    .frame(maxWidth: .infinity)
             }
         }
-    }
-}
-
-/// Fünf kleine Streifen in eigener Reihe unter dem Foto. Ein Tipp zeigt diese Fassung sofort groß darüber.
-struct StreifenReihe: View {
-    let bilder: [UIImage]
-    /// Umrandet ist nur, was darüber gerade groß zu sehen ist; nil = keiner davon.
-    let gewaehlt: Int?
-    let mitte: String
-    var hoehe: CGFloat = 64
-    let aktion: (Int) -> Void
-
-    var body: some View {
-        VStack(spacing: 2) {
-            HStack(spacing: 2) {
-                ForEach(0..<5, id: \.self) { i in
-                    Button { aktion(i) } label: {
-                        Farbe.flaeche
-                            .frame(maxWidth: .infinity, minHeight: hoehe, maxHeight: hoehe)
-                            .overlay {
-                                if i < bilder.count { Image(uiImage: bilder[i]).resizable().scaledToFill() }
-                            }
-                            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                    .strokeBorder(i == gewaehlt ? Farbe.cyan : .clear, lineWidth: 2)
-                            }
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHidden(true)
-                }
-            }
-            StufenWerte(gewaehlt: gewaehlt, mitte: mitte, aktion: aktion)
-        }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge) // fünf Wörter nebeneinander, sonst werden sie unlesbar gequetscht
+        .accessibilityHidden(true)
     }
 }

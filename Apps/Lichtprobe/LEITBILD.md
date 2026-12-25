@@ -49,7 +49,8 @@ CapCut Pro: Monat ca. 7,99–9,99 $, Jahr ca. 62,99 $ (Appark 01/2026, App-Store
 
 CapCut ist ein Schnittprogramm für soziale Netzwerke. Wir bauen **keinen** zweiten Video-Schnitt, sondern eine **Bild-Befund- und Reparatur-App auf dem Gerät**:
 Foto oder kurzes Video rein → die App sagt, was am Bild nicht stimmt (schief, zu dunkel, Gesicht im Schatten, Farbstich, unruhig) und repariert es mit einem Tipp,
-mit dem Probestreifen (5 Stufen nebeneinander) statt Regler-Raten. Alles auf dem Gerät, kein Hochladen, kein Wasserzeichen. Siehe SOLL.md.
+mit fünf Streifen (Original bis doppelter Vorschlag nebeneinander) statt Regler-Raten. Alles auf dem Gerät, kein Hochladen, kein Wasserzeichen. Siehe SOLL.md.
+Seit 25.12.2026 trägt das Foto die Seite: randlos, mit einer Linie zum Ziehen zwischen Original und Vorschlag; darunter ein Satz und ein Knopf.
 
 ## Quellen (geöffnet bzw. Suchergebnis, 14.12.2026)
 

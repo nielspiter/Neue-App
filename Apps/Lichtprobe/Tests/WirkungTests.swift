@@ -603,9 +603,25 @@ final class WirkungTests: XCTestCase {
         let ergebnis = await p.datei()
         let datei = try XCTUnwrap(ergebnis)
         let bild = try XCTUnwrap(CIImage(data: datei.daten))
-        XCTAssertEqual(bild.extent.size, Bildwerk.beispiel().extent.size)
-        XCTAssertGreaterThan(LichtMass(labor.raster(bild)).median, LichtMass(labor.raster(Bildwerk.beispiel())).median * 2)
+        let vorlage = Bildwerk.beispiel(AppRecipe.beispielFoto)
+        XCTAssertEqual(bild.extent.size, vorlage.extent.size)
+        XCTAssertGreaterThan(LichtMass(labor.raster(bild)).median, LichtMass(labor.raster(vorlage)).median * 2)
         let eintrag = await p.abzug()
-        XCTAssertNotNil(eintrag)
+        XCTAssertEqual(eintrag?.korrektur, p.korrektur)
+        p.zumBefund()
+        XCTAssertNil(p.gerichtet)
+        XCTAssertTrue(p.hatFoto)
+        p.schliessen()
+        XCTAssertFalse(p.hatFoto)
+        XCTAssertTrue(p.befunde.isEmpty)
+    }
+
+    /// Die mitgelieferten Beispiele, die absichtlich abgedunkelt gezeigt werden, melden genau das.
+    func testAbgedunkelteBeispiele() {
+        for name in ["orangen", "garten", "wiese", "berge"] {
+            let bild = Bildwerk.beispiel(name, licht: -2, kante: 1000)
+            XCTAssertTrue(arten(bild).contains(.dunkel), name)
+            XCTAssertFalse(arten(bild).contains(.horizont), name)
+        }
     }
 }

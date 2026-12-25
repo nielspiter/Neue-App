@@ -11,12 +11,15 @@ Quelle „GB82“: https://github.com/gianni-rosato/gb82-image-set, CC0 1.0.
 | Datei | Vorlage | Lizenz | verändert |
 | --- | --- | --- | --- |
 | beispiel-kueste.jpg | imazen-26 Nr. 11411 | Public Domain | 2 Blenden dunkler gemacht; die Schieflage (2,5°) ist echt |
-| begruessung.jpg (seit 25.12. nicht mehr gezeigt) | dieselbe | Public Domain | links wie oben, rechts mit den Formeln der App gerichtet (+2 Stufen, 2,5°) |
+| beispiel-kueste-hoch.jpg | dieselbe | Public Domain | Ausschnitt im Hochformat aus beispiel-kueste.jpg |
 | beispiel-brandung.jpg | imazen-26 Nr. 11402 | Public Domain | nein; die Schieflage (4,3°) ist echt |
 | beispiel-hell.jpg | imazen-26 Nr. 11498 | Public Domain | 2 Blenden heller gemacht |
 | beispiel-kuehl.jpg | imazen-26 Nr. 11488 | Public Domain | nein |
 | beispiel-garten.jpg | imazen-26 Nr. 11520 | Public Domain | nein |
 | beispiel-see.jpg | imazen-26 Nr. 11414 | Public Domain | nein |
+| beispiel-regenbogen.jpg | imazen-26 Nr. 11409 | Public Domain | 1 Blende heller gemacht |
+| beispiel-orangen.jpg | imazen-26 Nr. 11473 | Public Domain | nein |
+| beispiel-rose.jpg | imazen-26 Nr. 11430 | Public Domain | nein |
 | beispiel-gegenlicht.jpg | GB82 „girl“ vor GB82 „reflect“ | CC0 | Montage: Person dunkler gemacht, Himmel dahinter weichgezeichnet |
 | beispiel-berge.jpg | Haarbild/demo-haar-lang.jpg | CC0 | nein |
 | beispiel-stadt.jpg | Haarbild/demo-haar-blond.jpg | CC0 | nein |
@@ -25,9 +28,10 @@ Quelle „GB82“: https://github.com/gianni-rosato/gb82-image-set, CC0 1.0.
 | beispiel-wiese.jpg | Entdeckerfuchs/demo-pusteblume.jpg | CC0 | nein |
 | beispiel-kaefer.jpg | Entdeckerfuchs/demo-kaefer.jpg | CC0 | nein |
 | beispiel-fruehstueck.jpg | Bauchgefuehl/demo-fruehstueck.jpg | CC0 | nein |
-| beispiel-uhr.jpg | Fundwert/demo-uhr.jpg | CC0 | nein |
-| beispiel-jeans.jpg | Stilfaden/demo-jeans-hell.jpg | CC0 | nein |
 | beispiel-strick.jpg | Stilfaden/demo-strickpullover-creme.jpg | CC0 | nein |
+
+In der App rechnet Gradino einige davon zum Zeigen dunkler (−2 oder −2,2 Blenden: garten, orangen, wiese, stadt, berge, strick) oder unscharf (katze, fruehstueck).
+Das geschieht nur für Bildschirmfotos und für die fünf Vorher/Nachher-Paare auf der Bezahlseite; dort steht kein Foto eines Nutzers.
 
 ## Nur im Testpaket (`Tests/Pruefsatz`, nicht in der App)
 
