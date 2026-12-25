@@ -4,7 +4,7 @@ import Charts
 import PhotoCore
 
 /// Reiter „Ich“: in einem Satz, was insgesamt bewegt wurde, die drei besten Gewichte auf ihrer Stange und der Weg zu allen Übungen,
-/// darunter der Fortschritt in Bildern und ruhige Zeilen für die Einstellungen. Premium steht als letzte Zeile.
+/// darunter die Woche (Ziel und bewegtes Gewicht) und ruhige Zeilen für Kalender, Körpermaße, Technik und Einstellungen. Premium steht als letzte Zeile.
 struct MeScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(CoreServices.self) private var core
@@ -42,7 +42,8 @@ struct MeScreen: View {
                     bests.padding(.top, 20)
                     lifts.padding(.top, 10)
                     results.padding(.top, 28)
-                    options.padding(.top, 28)
+                    Hairline()
+                    options
                     Text(Features.aiPhotoCheck ? T("me.footer") : T("me.footer.video"))
                         .font(Brand.font(.footnote))
                         .foregroundStyle(Brand.muted)
@@ -145,6 +146,16 @@ struct MeScreen: View {
         let month = Date.now.formatted(.dateTime.month(.wide).locale(AppLanguage.locale)).firstUppercased
         return VStack(alignment: .leading, spacing: 0) {
             SectionTitle(T("me.group.progress"))
+            Menu {
+                Picker(T("me.goal.change"), selection: Binding(get: { goal }, set: { setGoal($0) })) {
+                    ForEach(1...7, id: \.self) { value in
+                        Text(T("me.goal.option", value)).tag(value)
+                    }
+                }
+            } label: {
+                goalRow
+            }
+            Hairline()
             NavigationLink { StatsScreen() } label: {
                 if workouts.isEmpty {
                     RegisterRow(title: T("me.stats"))
@@ -153,26 +164,17 @@ struct MeScreen: View {
                 }
             }
             Hairline()
-            if typeSize.isAccessibilitySize {
-                NavigationLink { MeasuresScreen() } label: { RegisterRow(title: T("me.measures.short"), value: weightText) }
-                Hairline()
-                NavigationLink { CalendarScreen() } label: { RegisterRow(title: T("me.calendar"), value: month) }
-                Hairline()
-                Menu { techniqueChoices } label: { RegisterRow(title: T("me.technique"), value: hints) }
-            } else {
-                // Drei Bilder nebeneinander wie die Bestwerte oben: die Trainingstage des Monats, der Körper, die Haltung.
-                HStack(alignment: .top, spacing: 12) {
-                    NavigationLink { CalendarScreen() } label: {
-                        PictureTile(title: T("me.calendar"), value: month) { MonthDots(trained: Set(workouts.map(\.start))) }
-                    }
-                    NavigationLink { MeasuresScreen() } label: {
-                        PictureTile(title: T("me.measures.short"), value: weightText) { Image("figur-stand").resizable().interpolation(.high).scaledToFit() }
-                    }
-                    Menu { techniqueChoices } label: {
-                        PictureTile(title: T("me.technique"), value: hints) { BodyFigureView(figure: .standard(.squat), showsFloor: false) }
-                    }
-                }
-                .padding(.top, 18)
+            // Drei ruhige Zeilen, jede mit ihrem kleinen Bild: die Trainingstage des Monats, der Körper, die Haltung.
+            NavigationLink { CalendarScreen() } label: {
+                PictureRow(title: T("me.calendar"), value: month) { MonthDots(trained: Set(workouts.map(\.start))) }
+            }
+            Hairline()
+            NavigationLink { MeasuresScreen() } label: {
+                PictureRow(title: T("me.measures.short"), value: weightText) { Image("figur-stand").resizable().interpolation(.high).scaledToFit() }
+            }
+            Hairline()
+            Menu { techniqueChoices } label: {
+                PictureRow(title: T("me.technique"), value: hints) { BodyFigureView(figure: .standard(.squat), showsFloor: false) }
             }
         }
         .buttonStyle(.plain)
@@ -186,17 +188,6 @@ struct MeScreen: View {
 
     private var options: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionTitle(T("me.group.setup"))
-            Menu {
-                Picker(T("me.goal.change"), selection: Binding(get: { goal }, set: { setGoal($0) })) {
-                    ForEach(1...7, id: \.self) { value in
-                        Text(T("me.goal.option", value)).tag(value)
-                    }
-                }
-            } label: {
-                goalRow
-            }
-            Hairline()
             Button { sheet = .settings } label: { RegisterRow(title: T("me.settings")) }
             if !core.purchases.hasAccess {
                 Hairline()
@@ -330,28 +321,23 @@ struct LiftTile: View {
     }
 }
 
-/// Bild, darunter Name und Wert; drei davon stehen auf „Ich“ nebeneinander.
-struct PictureTile<Picture: View>: View {
+/// Zeile mit kleinem Bild davor; bei sehr großer Schrift nur die Zeile.
+struct PictureRow<Picture: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let title: String
     let value: String
     @ViewBuilder let picture: () -> Picture
 
     var body: some View {
-        VStack(spacing: 0) {
-            picture()
-                .frame(height: 92)
-                .frame(maxWidth: .infinity)
-                .accessibilityHidden(true)
-            Text(title.softHyphens)
-                .font(Brand.font(.body))
-                .foregroundStyle(Brand.ink)
-                .padding(.top, 8)
-            if !value.isEmpty {
-                Text(value).font(Brand.font(.subheadline)).foregroundStyle(Brand.muted)
+        HStack(spacing: 14) {
+            if !typeSize.isAccessibilitySize {
+                picture()
+                    .frame(width: 44, height: 44)
+                    .accessibilityHidden(true)
             }
+            RegisterRow(title: title, value: value)
         }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity, alignment: .top)
+        .padding(.vertical, typeSize.isAccessibilitySize ? 0 : 4)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

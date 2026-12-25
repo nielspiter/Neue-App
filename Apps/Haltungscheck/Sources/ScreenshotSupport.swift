@@ -39,7 +39,7 @@ enum ScreenshotSupport {
         let all = (try? context.fetch(FetchDescriptor<TechniqueCheck>())) ?? []
         // Schon vorhanden (z. B. aus den Video-Beispieldaten von `seedIfRequested`): nichts doppelt anlegen.
         guard !all.contains(where: { $0.source == VideoHonesty.videoSource && Calendar.current.isDateInToday($0.date) }) else { return }
-        context.insert(demoVideoCheck(.squat, date: .now, angles: [(.knee, 110), (.hip, 95), (.trunkLean, 40)], hits: (2, 3)))
+        context.insert(demoVideoCheck(.squat, date: .now, angles: [(.knee, 110), (.hip, 90), (.trunkLean, 40)], hits: (2, 3)))
         try? context.save()
     }
 
@@ -108,7 +108,7 @@ enum ScreenshotSupport {
         if !Features.aiPhotoCheck {
             let videoEntries: [(exercise: Exercise, days: Int, angles: [(Joint, Double)], inside: Int, total: Int)] = [
                 (.squat, -13, [(.knee, 125), (.hip, 110), (.trunkLean, 40)], 1, 3),
-                (.squat, -6, [(.knee, 110), (.hip, 95), (.trunkLean, 40)], 2, 3)
+                (.squat, -6, [(.knee, 110), (.hip, 90), (.trunkLean, 40)], 2, 3)
             ]
             for entry in videoEntries {
                 let date = calendar.date(byAdding: .day, value: entry.days, to: .now) ?? .now
@@ -196,7 +196,7 @@ enum DemoArt {
     static func image(figure: BodyFigure, showsFloor: Bool = true) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         // Fertige Bilder sind fein genug für ein großes Foto; gezeichnete reichen einfach.
-        format.scale = figure.camera == nil ? 1 : 2
+        format.scale = figure.joints == nil ? 1 : 2
         return UIGraphicsImageRenderer(size: size, format: format).image { context in
             let cg = context.cgContext
             UIColor(Brand.calm).setFill()
@@ -208,7 +208,7 @@ enum DemoArt {
             let isDark = UITraitCollection.current.userInterfaceStyle == .dark
             let plate = (isDark ? LoadColors.dark : LoadColors.light).plate
             let frame = figure.frame(in: area)
-            if figure.camera != nil, let name = figure.art,
+            if figure.joints != nil, let name = figure.art,
                let art = UIImage(named: name, in: nil, compatibleWith: UITraitCollection(userInterfaceStyle: isDark ? .dark : .light)) {
                 art.draw(in: figure.artRect(frame))
                 return

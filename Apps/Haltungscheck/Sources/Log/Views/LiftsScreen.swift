@@ -104,7 +104,7 @@ struct LiftsListScreen: View {
     }
 }
 
-/// Eine Muskelgruppe der Tafel: der Ausschnitt des Körpers, an dem der Muskel sitzt, er selbst in Blau (Katalog `Figuren`, aus `tools/figuren`).
+/// Eine Muskelgruppe der Tafel: der Ausschnitt des Körpers, an dem der Muskel sitzt, er selbst in Blau (Katalog `Figuren`).
 /// Ausdauer hat keinen einzelnen Muskel und zeigt die Uhr.
 struct MuscleTile: View {
     @Environment(\.colorScheme) private var scheme

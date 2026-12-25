@@ -2,10 +2,10 @@ import SwiftUI
 import PhotoCore
 
 /// Mensch von der Seite: Aufbau-Hilfe, Beispielbild, „Nur Figur“ und Bewegungsbild der Übung (Start und Ende).
-/// Feste Haltungen zeigt `BodyFigureView` als fertiges Bild (`art`, gerendert aus denselben Gelenken mit `tools/figuren`);
-/// wo Winkel gemessen werden, zeichnet `parts` die Figur aus den Gelenken. Nur das feste Beispiel (`example`) ist auch dort ein fertiges Bild.
+/// Feste Haltungen zeigt `BodyFigureView` als fertiges Bild (`art`: immer derselbe Mann, mit KI erzeugt, zugeschnitten mit `tools/figuren`);
+/// nur Zwischenstände mit frei gewählten Winkeln zeichnet `parts` aus den Gelenken.
 /// Maße als Anteil der Körpergröße (Unterschenkel 0,246, Oberschenkel 0,245, Rumpf 0,288), x nach vorn, y nach oben,
-/// der Boden liegt bei 0. Alle Haltungen sind am gerenderten Bild geprüft; die Hände liegen an der Stange. Jedes Gelenk liegt in
+/// der Boden liegt bei 0. Diese Maße legen Rahmen und Größe jedes Bildes fest; die Hände liegen an der Stange. Jedes Gelenk liegt in
 /// der Mitte seines Glieds, damit das Skelett darüber genau passt.
 struct BodyFigure: Equatable {
     struct Point: Equatable {
@@ -70,26 +70,35 @@ struct BodyFigure: Equatable {
     var muscle: MuscleGroup?
     /// Name des fertigen Bildes im Katalog; leer bei Haltungen mit frei gewählten Winkeln.
     var art: String?
-    /// Blick, aus dem das fertige Bild gerendert ist, wenn Linien genau darauf liegen sollen (Beispiel im Technik-Check).
-    var camera: Camera?
+    /// Wo die Gelenke im fertigen Bild liegen (0 bis 1, oben links beginnend), am Bild selbst ausgemessen.
+    /// Mit ihnen zeigen Beispiel und Technik-Check das Bild, und jede Linie liegt genau auf dem Körper.
+    var joints: BodyPose?
 
-    /// Drehung und Neigung der Kamera in Grad und wie weit die vorderen Gelenke vor der Körpermitte liegen, wie in `tools/figuren/figuren.py`.
-    struct Camera: Equatable {
-        var yaw: Double
-        var pitch: Double
-        var ankle: CGFloat = 0.066
-        var knee: CGFloat = 0.060
-        var hip: CGFloat = 0.052
-        var shoulder: CGFloat = 0.100
-        var elbow: CGFloat = 0.150
-        var wrist: CGFloat = 0.165
+    /// Ausgemessene Gelenke der Bilder im Technik-Check. Wer ein Bild tauscht, misst sie neu (`tools/figuren/figuren.py gelenke`).
+    private static let measured: [String: BodyPose] = [
+        "figur-example-squat": spots((0.730, 0.211), (0.527, 0.306), (0.379, 0.427), (0.418, 0.309),
+                                     (0.231, 0.544), (0.466, 0.670), (0.344, 0.917)),
+        "figur-example-squat-start": spots((0.630, 0.130), (0.560, 0.250), (0.430, 0.380), (0.380, 0.270),
+                                           (0.480, 0.530), (0.495, 0.705), (0.465, 0.920)),
+        "figur-check-squat": spots((0.660, 0.170), (0.495, 0.305), (0.400, 0.450), (0.380, 0.310),
+                                   (0.270, 0.585), (0.595, 0.675), (0.395, 0.910)),
+        "figur-check-deadlift": spots((0.690, 0.150), (0.505, 0.270), (0.455, 0.500), (0.405, 0.720),
+                                      (0.240, 0.425), (0.445, 0.610), (0.340, 0.905)),
+        "figur-check-lunge": spots((0.560, 0.150), (0.470, 0.320), (0.460, 0.500), (0.485, 0.660),
+                                   (0.490, 0.620), (0.730, 0.650), (0.725, 0.905)),
+        "figur-check-overhead_press": spots((0.570, 0.290), (0.395, 0.370), (0.400, 0.265), (0.405, 0.165),
+                                            (0.420, 0.610), (0.430, 0.760), (0.390, 0.935)),
+        "figur-check-plank": spots((0.770, 0.380), (0.640, 0.450), (0.645, 0.920), (0.750, 0.940),
+                                   (0.430, 0.520), (0.270, 0.610), (0.135, 0.670)),
+        "figur-check-pushup": spots((0.770, 0.450), (0.640, 0.500), (0.515, 0.450), (0.525, 0.880),
+                                    (0.425, 0.530), (0.270, 0.570), (0.135, 0.620))
+    ]
 
-        /// Wo ein Punkt, der `depth` vor der Körpermitte liegt, im Bild zu sehen ist.
-        func seen(_ p: Point, _ depth: CGFloat) -> Point {
-            let y = CGFloat(yaw * .pi / 180)
-            let t = CGFloat(pitch * .pi / 180)
-            return Point(x: p.x * cos(y) - depth * sin(y), y: p.y * cos(t) - (p.x * sin(y) + depth * cos(y)) * sin(t))
-        }
+    private static func spots(_ head: (Double, Double), _ shoulder: (Double, Double), _ elbow: (Double, Double), _ wrist: (Double, Double),
+                              _ hip: (Double, Double), _ knee: (Double, Double), _ ankle: (Double, Double)) -> BodyPose {
+        func spot(_ p: (Double, Double)) -> PosePoint { PosePoint(x: p.0, y: p.1) }
+        return BodyPose(head: spot(head), shoulder: spot(shoulder), elbow: spot(elbow), wrist: spot(wrist),
+                        hip: spot(hip), knee: spot(knee), ankle: spot(ankle))
     }
 
     // MARK: Haltungen
@@ -126,20 +135,24 @@ struct BodyFigure: Equatable {
                           load: .barbell, grip: bar)
     }
 
-    /// Beispiel im Technik-Check: eine etwas zu hohe Kniebeuge und ihr Stand davor als fertige Bilder. Im Raum ist das Knie 108,6° gebeugt;
-    /// so schräg gesehen misst man im Bild genau 110°. Gemessen wird immer das Bild (`pose`), wie bei einem echten Video.
+    /// Beispiel im Technik-Check: eine etwas zu hohe Kniebeuge und ihr Stand davor als fertige Bilder. Gemessen wird immer das Bild
+    /// (`pose`), wie bei einem echten Video: Das Knie ist darin 110° gebeugt.
     static func example(start: Bool = false) -> BodyFigure {
         var figure = start ? squat(kneeAngle: 174, shank: 86, trunk: 84) : squat(kneeAngle: 108.6)
-        figure.art = start ? "figur-example-squat-start" : "figur-example-squat"
-        figure.camera = Camera(yaw: 12, pitch: 3)
+        figure.show(start ? "figur-example-squat-start" : "figur-example-squat")
         return figure
     }
 
     /// Die Haltung, die der Technik-Check prüft.
     static func standard(_ exercise: Exercise) -> BodyFigure {
         var figure = checked(exercise)
-        figure.art = "figur-check-" + exercise.rawValue
+        figure.show("figur-check-" + exercise.rawValue)
         return figure
+    }
+
+    private mutating func show(_ name: String) {
+        art = name
+        joints = Self.measured[name]
     }
 
     private static func checked(_ exercise: Exercise) -> BodyFigure {
@@ -328,7 +341,7 @@ struct BodyFigure: Equatable {
     }
 
     /// Wo das fertige Bild liegt: Es zeigt ringsum etwas mehr als `bounds`, weil Scheibe und Hände schräg gesehen darüber hinausragen.
-    /// Dieselben Zugaben stehen in `tools/figuren/figuren.py`.
+    /// Dazu passen die Ausschnitte `RAHMEN` in `tools/figuren/figuren.py`.
     func artRect(_ frame: Frame) -> CGRect {
         let box = bounds
         let corner = frame.point(Point(x: box.minX - 0.10, y: box.maxY + 0.05))
@@ -342,11 +355,14 @@ struct BodyFigure: Equatable {
             let q = fitted.point(p)
             return PosePoint(x: Double(q.x / size.width), y: Double(q.y / size.height))
         }
-        if let camera {
-            return BodyPose(head: spot(camera.seen(head, 0)), shoulder: spot(camera.seen(shoulder, camera.shoulder)),
-                            elbow: spot(camera.seen(elbow, camera.elbow)), wrist: spot(camera.seen(wrist, camera.wrist)),
-                            hip: spot(camera.seen(hip, camera.hip)), knee: spot(camera.seen(knee, camera.knee)),
-                            ankle: spot(camera.seen(ankle, camera.ankle)))
+        if let joints {
+            let place = artRect(fitted)
+            func seen(_ p: PosePoint?) -> PosePoint? {
+                p.map { PosePoint(x: (Double(place.minX) + $0.x * Double(place.width)) / Double(size.width),
+                                  y: (Double(place.minY) + $0.y * Double(place.height)) / Double(size.height)) }
+            }
+            return BodyPose(head: seen(joints.head), shoulder: seen(joints.shoulder), elbow: seen(joints.elbow), wrist: seen(joints.wrist),
+                            hip: seen(joints.hip), knee: seen(joints.knee), ankle: seen(joints.ankle))
         }
         return BodyPose(head: spot(head), shoulder: spot(shoulder), elbow: spot(elbow), wrist: spot(wrist),
                         hip: spot(hip), knee: spot(knee), ankle: spot(ankle))

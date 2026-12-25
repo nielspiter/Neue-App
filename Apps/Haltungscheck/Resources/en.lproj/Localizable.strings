@@ -883,7 +883,6 @@
 "workout.alldone.d" = "Finish the workout or add another exercise.";
 "workout.open.q.one" = "One set not ticked";
 "me.group.progress" = "Your progress";
-"me.group.setup" = "Goal and settings";
 
 /* Meisterentwurf: eine Hantel in echt */
 "common.today" = "Today";

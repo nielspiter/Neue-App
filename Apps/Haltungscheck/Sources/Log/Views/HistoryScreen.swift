@@ -203,8 +203,8 @@ struct WeekRow: View {
 }
 
 /// Zeile im Verlauf: Name und Tag, darunter die ersten zwei Übungen, wie sie an dem Tag dran waren, dann die Namen der übrigen.
-/// Immer dieselbe Auswahl, damit zwei gleiche Trainingstage gleich aussehen. Ein Bild trägt nur das neueste
-/// Training: das neue Bestgewicht, sonst die erste Übung. Ältere sind ruhiger Text, ein Bestgewicht dort steht kräftiger.
+/// Immer dieselbe Auswahl, damit zwei gleiche Trainingstage gleich aussehen. Jedes Training zeigt
+/// seine Beladung: das neue Bestgewicht, sonst die erste Übung. Beim neuesten ist das Bild größer; ein Bestgewicht steht überall kräftiger.
 struct TimelineRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Spalten für Gewicht und Zuwachs; sie wachsen mit der Schrift.
@@ -247,7 +247,7 @@ struct TimelineRow: View {
         let isLarge = typeSize >= .xxLarge
         let entries = workout.entries
         let record = Self.pictured(lifted)
-        let picture = isLatest && !isLarge ? record ?? lifted.first : nil
+        let picture = !isLarge ? record ?? lifted.first : nil
         VStack(alignment: .leading, spacing: 0) {
             if let picture {
                 HStack(spacing: 12) {
@@ -259,7 +259,7 @@ struct TimelineRow: View {
                     // Neben dem Titel, damit die Gewichte darunter in derselben Spalte stehen wie bei jedem anderen Training.
                     // Neue Scheiben orange wie überall, damit dasselbe Gewicht auf jeder Seite gleich beladen aussieht.
                     LiftImage(lift: lift(picture), kg: picture.kg, previous: picture.before, place: .row)
-                        .frame(width: 88, height: 88)
+                        .frame(width: isLatest ? 88 : 64, height: isLatest ? 88 : 64)
                 }
             } else {
                 heading

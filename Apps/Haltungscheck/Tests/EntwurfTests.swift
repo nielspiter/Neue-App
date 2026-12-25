@@ -177,16 +177,26 @@ final class EntwurfTests: XCTestCase {
         let pose = DemoArt.pose(.example())
         let measured = AngleMath.measure(pose, aspect: DemoArt.aspect)
         XCTAssertEqual(try XCTUnwrap(measured[.knee]), 110, accuracy: 0.5)
-        XCTAssertEqual(try XCTUnwrap(measured[.hip]), 96.5, accuracy: 0.5)
-        // Ausgabe von `tools/figuren/figuren.py gelenke example-squat`.
-        let camera = try XCTUnwrap(BodyFigure.example().camera)
-        let knee = camera.seen(BodyFigure.example().knee, camera.knee)
-        XCTAssertEqual(knee.x, 0.0892, accuracy: 0.0005)
-        XCTAssertEqual(knee.y, 0.2584, accuracy: 0.0005)
-        let shoulder = camera.seen(BodyFigure.example().shoulder, camera.shoulder)
-        XCTAssertEqual(shoulder.x, 0.0884, accuracy: 0.0005)
-        XCTAssertEqual(shoulder.y, 0.6453, accuracy: 0.0005)
-        for figure in [BodyFigure.example(), BodyFigure.example(start: true)] {
+        XCTAssertEqual(try XCTUnwrap(measured[.hip]), 88.4, accuracy: 0.5)
+        XCTAssertEqual(try XCTUnwrap(measured[.trunkLean]), 40, accuracy: 0.5)
+        // Am Bild ausgemessen: Knie und Schulter als Anteil des fertigen Bildes. Die Punkte müssen auch nach dem Einpassen dort liegen.
+        let example = BodyFigure.example()
+        let area = CGRect(x: 0, y: 0, width: 300, height: 300)
+        let place = example.artRect(example.frame(in: area))
+        let placed = example.pose(in: area, of: area.size)
+        let knee = try XCTUnwrap(placed.knee)
+        XCTAssertEqual((CGFloat(knee.x) * 300 - place.minX) / place.width, 0.466, accuracy: 0.0005)
+        XCTAssertEqual((CGFloat(knee.y) * 300 - place.minY) / place.height, 0.670, accuracy: 0.0005)
+        let shoulder = try XCTUnwrap(placed.shoulder)
+        XCTAssertEqual((CGFloat(shoulder.x) * 300 - place.minX) / place.width, 0.527, accuracy: 0.0005)
+        XCTAssertEqual((CGFloat(shoulder.y) * 300 - place.minY) / place.height, 0.306, accuracy: 0.0005)
+        // Dasselbe gilt für jedes Bild im Technik-Check: Gelenke liegen im Bild, das Bild ist nicht verzerrt.
+        for figure in [example, BodyFigure.example(start: true)] + Exercise.allCases.map({ BodyFigure.standard($0) }) {
+            let joints = try XCTUnwrap(figure.joints)
+            for joint in [joints.head, joints.shoulder, joints.elbow, joints.wrist, joints.hip, joints.knee, joints.ankle] {
+                let joint = try XCTUnwrap(joint)
+                XCTAssertTrue((0...1).contains(joint.x) && (0...1).contains(joint.y))
+            }
             let name = try XCTUnwrap(figure.art)
             let image = try XCTUnwrap(UIImage(named: name), name)
             let place = figure.artRect(figure.frame(in: CGRect(x: 0, y: 0, width: 300, height: 300)))
