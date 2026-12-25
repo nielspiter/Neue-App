@@ -38,6 +38,10 @@ struct DecksView: View {
     }
 
     var body: some View {
+        GeometryReader { stack(bottom: $0.safeAreaInsets.bottom) }
+    }
+
+    private func stack(bottom: CGFloat) -> some View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
@@ -70,7 +74,7 @@ struct DecksView: View {
             .bogenHintergrund()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { id in
-                if let deck = decks.first(where: { $0.id == id }) { DeckDetailView(deck: deck) }
+                if let deck = decks.first(where: { $0.id == id }) { DeckDetailView(deck: deck).modifier(AboveTabBar(outer: bottom)) }
             }
             .sheet(item: $selected) { card in
                 CardDetailSheet(card: card) { delete(card) }

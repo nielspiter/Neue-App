@@ -277,8 +277,10 @@ struct LearnView: View {
                 // Größte Schrift: Die Knöpfe bleiben nebeneinander, sonst verdecken sie die Antwort.
                 if !isLarge { Text(T("learn.howwell")).font(.subheadline).foregroundStyle(Palette.muted) }
                 HStack(spacing: 8) { answerButtons(card) }
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            // Drei Knöpfe nebeneinander: So groß, dass jedes Wort ganz und überall gleich groß dasteht.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         }
     }
 
@@ -293,9 +295,10 @@ struct LearnView: View {
         Button { answer(value, card) } label: {
             VStack(spacing: 1) {
                 Text(title).lineLimit(1).minimumScaleFactor(0.7)
-                Text(nextText(value, card)).font(.footnote).fontWeight(.regular).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.7)
+                Text(nextText(value, card)).font(.footnote).fontWeight(.regular).foregroundStyle(Palette.muted)
+                    .lineLimit(isLarge ? 2 : 1).minimumScaleFactor(0.7)
             }
-            .frame(minHeight: 46)
+            .frame(minHeight: 46, maxHeight: isLarge ? .infinity : nil)
         }
         .buttonStyle(.pill)
     }

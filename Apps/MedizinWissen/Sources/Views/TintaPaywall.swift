@@ -85,6 +85,16 @@ struct TintaPaywall: View {
             .padding(.vertical, 8)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if isLarge, selected != nil {
+                buyButton
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .padding(.horizontal, Palette.margin)
+                    .padding(.vertical, 10)
+                    .background(Palette.paper, ignoresSafeAreaEdges: .bottom)
+                    .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+            }
+        }
         .topCover()
         .bogenHintergrund()
         .task {
@@ -123,13 +133,12 @@ struct TintaPaywall: View {
         .padding(.top, 2)
     }
 
-    /// Größte Schrift: Preise und Knopf zuerst, das Bild darunter.
+    /// Größte Schrift: Preise zuerst, das Bild darunter; der Knopf steht fest unten.
     @ViewBuilder
     private var largePage: some View {
         closeButton
         PageTitle(T("paywall.headline"), size: 26).padding(.top, 8)
         plans.padding(.top, 10)
-        buyButton.padding(.top, 16)
         finePrint.padding(.top, 14)
         promises.padding(.top, 20)
         ExamplePages().frame(height: 226).padding(.top, 20)

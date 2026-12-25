@@ -32,6 +32,10 @@ struct ProfileScreen: View {
     private var examLeft: Int? { hasExam ? Repetition.daysLeft(until: exam) : nil }
 
     var body: some View {
+        GeometryReader { stack(bottom: $0.safeAreaInsets.bottom) }
+    }
+
+    private func stack(bottom: CGFloat) -> some View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -64,7 +68,7 @@ struct ProfileScreen: View {
             .topCover()
             .bogenHintergrund()
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: Page.self) { page in destination(page) }
+            .navigationDestination(for: Page.self) { page in destination(page).modifier(AboveTabBar(outer: bottom)) }
             .onChange(of: hasExam) { _, _ in saveExam() }
             .onChange(of: exam) { _, _ in saveExam() }
             .sheet(isPresented: $showPlan) { PlanView(isReview: true, onContinue: { showPlan = false }) }

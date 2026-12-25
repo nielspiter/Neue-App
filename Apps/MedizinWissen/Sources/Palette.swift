@@ -202,3 +202,17 @@ extension View {
         }
     }
 }
+
+/// Seiten in einem `NavigationStack` erfahren die Höhe der Tableiste nicht. `outer` ist der untere Rand außerhalb des Stapels;
+/// was innen fehlt, wird hier frei gehalten, sonst liegt der untere Knopf hinter der Leiste.
+struct AboveTabBar: ViewModifier {
+    let outer: CGFloat
+
+    func body(content: Content) -> some View {
+        GeometryReader { proxy in
+            content.safeAreaInset(edge: .bottom, spacing: 0) {
+                Color.clear.frame(height: max(0, outer - proxy.safeAreaInsets.bottom)).allowsHitTesting(false)
+            }
+        }
+    }
+}
