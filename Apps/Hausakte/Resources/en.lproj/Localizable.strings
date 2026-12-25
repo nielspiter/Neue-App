@@ -318,7 +318,6 @@
 "deadlines.allRemind.one" = "You will be reminded of this deadline.";
 "deadlines.allRemind.few" = "You will be reminded of all %d.";
 "deadlines.someRemind" = "You will be reminded of %d of %d.";
-"doc.folder" = "Folder: %@";
 "doc.showText" = "Show text";
 "doc.showOriginal" = "Show original";
 "doc.openOriginal" = "Open original";
@@ -366,7 +365,6 @@
 "name.title" = "Is this the sender’s name?";
 "name.compare" = "Please compare it with the document.";
 "name.mixup" = "The document may say “%@” instead of “%@”.";
-"name.first" = "Please choose the name first.";
 "name.write" = "Spell it differently";
 "name.skip" = "Continue without a name";
 "name.use" = "Use this name";

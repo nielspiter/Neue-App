@@ -65,6 +65,10 @@ struct FilingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var draft: FilingDraft?
     @State private var preview: UIImage?
+    /// So hoch ist die Vorschau; endet zwischen zwei Zeilen.
+    @State private var previewHeight: CGFloat?
+    /// Steht die Fundstelle schon in der Klammer?
+    @State private var proof: Proof = .searching
     /// Texterkennung läuft noch; Ablegen geht trotzdem (die Erkennung läuft dann im Hintergrund weiter).
     @State private var recognizing = true
     /// Felder, die der Nutzer selbst geändert hat; die Erkennung überschreibt sie nicht.
@@ -78,29 +82,36 @@ struct FilingView: View {
     /// Schon abgelegt: Ein zweiter Tipp, während sich die Seite schließt, legt das Papier nicht doppelt ab.
     @State private var isFiled = false
 
+    private enum Proof { case searching, found, missing }
+
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    /// Höhe des Papiers. Sein Platz (mit `FoundLayout.slack`) steht von Anfang an fest: Wird aus dem Lesen das Ergebnis, springt nichts.
+    private static let paperHeight: CGFloat = 282
+    private static let rowHeight: CGFloat = 46
+
+    /// Bis die PDF da ist, dieselbe Seite mit leeren Angaben.
+    private var blankDraft: FilingDraft {
+        FilingDraft.make(pageTexts: [], pdf: Data(), pageCount: source.pageCount, hint: folderHint, expected: expected)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             bar
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if let draft {
-                        if let question {
-                            NameQuestionView(question: question, pdf: draft.pdf, onAnswer: answer).transition(.opacity)
-                        } else {
-                            form(draft).transition(.opacity)
-                        }
+                    if let draft, let question {
+                        NameQuestionView(question: question, pdf: draft.pdf, preview: preview, onAnswer: answer).transition(.opacity)
                     } else {
-                        ReadingSheet(image: preview, pageCount: source.pageCount)
+                        form(draft ?? blankDraft).allowsHitTesting(draft != nil).transition(.opacity)
+                        if isLarge { fileButton.padding(.top, 24) }
                     }
-                    if isLarge, draft != nil { fileButton.padding(.top, 24) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 20)
+                .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 12)
             }
         }
-        .bottomButton(isPinned: !isLarge && draft != nil) { fileButton }
+        .bottomButton(isPinned: !isLarge && question == nil) { fileButton }
         .background(Palette.paper.ignoresSafeArea())
         .task { await process() }
         .task { await nav.refreshReminders() }
@@ -140,35 +151,20 @@ struct FilingView: View {
         .background(Palette.paper)
     }
 
-    /// Solange die Namensfrage offen ist, gesperrt, mit dem Grund darüber.
+    /// Fehlt, solange die Namensfrage offen ist: Dann sind die Antworten der nächste Schritt.
     private var fileButton: some View {
-        VStack(spacing: 8) {
-            if question != nil {
-                Text(T("name.first")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Button(T("filing.file"), action: file)
-                .buttonStyle(.slab)
-                .disabled(question != nil || isFiled)
-                .accessibilityIdentifier("fileButton")
-        }
+        Button(T("filing.file"), action: file)
+            .buttonStyle(.slab)
+            .disabled(isFiled)
+            .accessibilityIdentifier("fileButton")
     }
 
     // MARK: Vorschlag
 
     @ViewBuilder private func form(_ d: FilingDraft) -> some View {
         paper(d)
-        if recognizing {
-            Text(T("filing.reading", count: source.pageCount)).font(Typo.text(17, .medium)).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 18)
-            Text(T("filing.recognizing")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 2)
-        }
-        deadlineBlock(d).padding(.top, d.deadline == nil && recognizing ? 0 : 18)
-        rows(d).padding(.top, 12)
+        deadlineBlock(d).padding(.top, 14)
+        rows(d).padding(.top, 8)
         if [.idCard, .passport, .driverLicense].contains(d.kind) { note(T("filing.idNote")) }
         // Einmal beim ersten Papier: wo es liegt.
         if store.docs.isEmpty { note(T("filing.storedHere")) }
@@ -180,34 +176,49 @@ struct FilingView: View {
             .padding(.top, 14)
     }
 
+    /// Oben immer derselbe Platz: erst das Papier, über das die leere Klammer gleitet, dann dasselbe Papier, an der Fundstelle geöffnet.
     @ViewBuilder private func paper(_ d: FilingDraft) -> some View {
-        if let dl = d.deadline, let quote = dl.quote {
-            FoundLine(source: .draft(d.pdf), quote: quote, page: dl.page ?? 1, frame: .top(292), width: Typo.contentWidth)
-        } else if recognizing {
-            ReadingSheet(image: preview, pageCount: nil)
-        } else if let preview, !isLarge {
-            PageTop(image: preview, height: 292)
+        let quote = d.deadline?.quote
+        if isLarge {
+            if let quote { QuoteText(text: quote) } else if recognizing { QuoteText(text: T("filing.reading", count: source.pageCount)) }
+        } else {
+            ZStack(alignment: .top) {
+                if let quote, proof == .missing {
+                    // Im Bild nicht zu finden: die Stelle als Text unter dem Papier.
+                    VStack(spacing: 14) {
+                        if let preview { PageTop(image: preview, height: 210) }
+                        QuoteText(text: quote)
+                    }
+                } else {
+                    if quote == nil || proof != .found {
+                        ReadingSheet(image: preview, height: previewHeight ?? Self.paperHeight, isReading: recognizing || quote != nil)
+                            .transition(.opacity)
+                    }
+                    if let quote {
+                        FoundLine(source: .draft(d.pdf), quote: quote, page: d.deadline?.page ?? 1, frame: .top(Self.paperHeight),
+                                  width: Typo.contentWidth, onLocated: located)
+                            .opacity(proof == .found ? 1 : 0)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: Self.paperHeight + FoundLayout.slack, alignment: .top)
         }
     }
 
-    /// Die eine große Zahl: das gefundene Datum mit seinem Rechenweg. Ein Tipp ändert es.
+    private func located(_ isThere: Bool) {
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { proof = isThere ? .found : .missing }
+    }
+
+    /// Die eine große Zahl: das gefundene Datum mit seinem Rechenweg. Ein Tipp ändert es. Während des Lesens steht an derselben Stelle
+    /// der Stand, gleich hoch.
     @ViewBuilder private func deadlineBlock(_ d: FilingDraft) -> some View {
         if let dl = d.deadline {
             let isUnsure = dl.certainty == .likely
             VStack(alignment: .leading, spacing: 0) {
                 Button { editDeadline = true } label: {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(dl.kind.label.capitalizedFirst).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
-                        BigText(text: dl.date.shortDate, size: 54, limit: 62, color: isUnsure ? Palette.warn : Palette.ink)
-                            .padding(.top, 4)
-                        if let reckoning = dl.reckoning?.text {
-                            Text(reckoning).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .padding(.top, 7)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
+                    DateSlot(label: dl.kind.label.capitalizedFirst, date: dl.date.shortDate, note: dl.reckoning?.text ?? "",
+                             color: isUnsure ? Palette.warn : Palette.ink)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .combine)
@@ -221,25 +232,41 @@ struct FilingView: View {
                     .padding(.top, 10)
                 }
             }
-        } else if touched.contains("deadline") || !(d.kind.expectsDeadline || d.kind == .other) {
-            if !recognizing {
-                VStack(alignment: .leading, spacing: 10) {
-                    if touched.contains("deadline") {
-                        Text(T("deadline.noneSet")).font(Typo.text(17)).foregroundStyle(Palette.quiet)
-                    }
-                    Button(T("deadline.add")) { editDeadline = true }.buttonStyle(.pill)
-                }
+        } else if recognizing, !touched.contains("deadline") {
+            // Bei sehr großer Schrift steht der Satz schon oben in der Klammer.
+            DateSlot(label: isLarge ? T("filing.deadline") : T("filing.reading", count: source.pageCount), date: nil, note: T("filing.recognizing"))
+                .accessibilityElement(children: .combine)
+        } else {
+            ZStack(alignment: .leading) {
+                if !isLarge { DateSlot(label: " ", date: nil, note: "").hidden() }
+                noDeadline(d)
             }
-        } else if !recognizing {
+        }
+    }
+
+    @ViewBuilder private func noDeadline(_ d: FilingDraft) -> some View {
+        if touched.contains("deadline") || !(d.kind.expectsDeadline || d.kind == .other) {
+            VStack(alignment: .leading, spacing: 10) {
+                if touched.contains("deadline") {
+                    Text(T("deadline.noneSet")).font(Typo.text(17)).foregroundStyle(Palette.quiet)
+                }
+                Button(T("deadline.add")) { editDeadline = true }.buttonStyle(.pill)
+            }
+        } else {
             MissingDeadline(onEnter: { editDeadline = true }, onNone: { touched.insert("deadline") })
         }
     }
 
     // MARK: Zeilen
 
+    /// Was die Erkennung noch füllt, ist bis dahin offen; die Zeile steht schon.
     private func rows(_ d: FilingDraft) -> some View {
-        VStack(spacing: 0) {
-            Button { editTitle = true } label: { ValueRow(title: d.title.isEmpty ? d.kind.title : d.title) }
+        let isOpen = recognizing && d.kind == .other
+        let title = isOpen && !touched.contains("title") ? "…" : d.title.isEmpty ? d.kind.title : d.title
+        let folder = isOpen && !touched.contains("folder") ? "…" : d.folder.title
+        let person = recognizing && !touched.contains("person") ? "…" : store.person(d.personID)?.name ?? T("person.household")
+        return VStack(spacing: 0) {
+            Button { editTitle = true } label: { ValueRow(title: title, minHeight: Self.rowHeight) }
                 .accessibilityHint(T("filing.editTitle"))
                 .accessibilityIdentifier("filingTitle")
             Menu {
@@ -247,13 +274,18 @@ struct FilingView: View {
                     Button(folder.title) { draft?.folder = folder; draft?.folderCertainty = .manual; touched.insert("folder") }
                 }
             } label: {
-                ValueRow(label: T("filing.folder"), value: d.folder.title, hint: d.folderCertainty == .likely && !recognizing ? T("certainty.check") : nil)
+                ValueRow(label: T("filing.folder"), value: folder, hint: d.folderCertainty == .likely && !recognizing ? T("certainty.check") : nil,
+                         minHeight: Self.rowHeight)
             }
             Menu {
                 Button(T("person.household")) { setPerson(nil) }
                 ForEach(store.people) { p in Button(p.name) { setPerson(p.id) } }
-            } label: { ValueRow(label: T("filing.person"), value: store.person(d.personID)?.name ?? T("person.household")) }
-            if let dl = d.deadline { remindRow(dl) }
+            } label: { ValueRow(label: T("filing.person"), value: person, minHeight: Self.rowHeight) }
+            if let dl = d.deadline {
+                remindRow(dl)
+            } else if recognizing, !touched.contains("deadline") {
+                ValueRow(label: T("filing.remind"), value: "…", minHeight: Self.rowHeight).accessibilityHidden(true)
+            }
             Hairline()
         }
         .buttonStyle(.plain)
@@ -263,7 +295,7 @@ struct FilingView: View {
         if nav.reminders == .off || nav.reminders == .denied {
             ReminderLine(text: "")
                 .padding(.vertical, 8)
-                .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: Self.rowHeight, alignment: .leading)
                 .overlay(alignment: .top) { Hairline() }
         } else {
             Menu {
@@ -272,7 +304,8 @@ struct FilingView: View {
                 }
                 Button(T("remind.off").capitalizedFirst) { draft?.deadline?.remind = false }
             } label: {
-                ValueRow(label: T("filing.remind"), value: remindValue(d), hint: d.remind && nav.reminders == .notAsked ? T("remind.asks") : nil)
+                ValueRow(label: T("filing.remind"), value: remindValue(d), hint: d.remind && nav.reminders == .notAsked ? T("remind.asks") : nil,
+                         minHeight: Self.rowHeight)
             }
         }
     }
@@ -328,7 +361,13 @@ struct FilingView: View {
     private func process() async {
         guard draft == nil else { return }
         let source = self.source
-        preview = await Task.detached(priority: .userInitiated) { source.previews().first }.value
+        let limit = Self.paperHeight, width = Typo.contentWidth
+        let first = await Task.detached(priority: .userInitiated) { () -> (image: UIImage, height: CGFloat)? in
+            guard let image = source.previews().first else { return nil }
+            return (image: image, height: PageTop.settled(image, height: limit, width: width))
+        }.value
+        previewHeight = first?.height
+        preview = first?.image
         let pdf = await Task.detached(priority: .userInitiated) { source.pdfData() }.value
         guard draft == nil else { return }
         let count = source.pageCount
@@ -350,17 +389,21 @@ struct FilingView: View {
         }
         if !touched.contains("deadline") { d.deadline = fresh.deadline }
         if !touched.contains("person") { d.personID = FilingDraft.person(in: whole, people: store.people) }
+        var ask: NameQuestion?
         titleParts = Classifier.titleParts(text: whole, kind: d.kind, unsure: reading.unsure)
         if !touched.contains("title") {
             d.title = titleParts.prefix(2).joined(separator: ", ")
             if d.title.isEmpty { d.title = fresh.title }
             if let name = Classifier.unsureIssuer(in: whole, unsure: reading.unsure) {
-                question = NameQuestion(read: name, other: NameReadings.other(for: name, others: reading.others),
-                                        page: (reading.texts.firstIndex { $0.contains(name) } ?? 0) + 1)
+                ask = NameQuestion(read: name, other: NameReadings.other(for: name, others: reading.others),
+                                   page: (reading.texts.firstIndex { $0.contains(name) } ?? 0) + 1)
             }
         }
-        draft = d
-        recognizing = false
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
+            question = ask
+            draft = d
+            recognizing = false
+        }
     }
 
     private func file() {
@@ -400,10 +443,39 @@ struct FilingView: View {
     }
 }
 
+/// Label, großes Datum und eine Zeile dazu. Ohne Datum derselbe Platz mit einem leeren Feld, damit beim Ergebnis nichts rückt.
+struct DateSlot: View {
+    let label: String
+    let date: String?
+    let note: String
+    var color: Color = Palette.ink
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(label).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            BigText(text: date ?? AppClock.now.shortDate, size: 54, limit: 62, color: color)
+                .opacity(date == nil ? 0 : 1)
+                .accessibilityHidden(date == nil)
+                .overlay(alignment: .leading) {
+                    if date == nil { RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Palette.surface).padding(.vertical, 7) }
+                }
+                .padding(.top, 4)
+            Text(note.isEmpty ? " " : note).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityHidden(note.isEmpty)
+                .padding(.top, 7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 /// Oberer Teil der ersten Seite, endet zwischen zwei Zeilen.
 struct PageTop: View {
     let image: UIImage
     let height: CGFloat
+    /// Die Höhe ist schon gemessen (`settled`).
+    var isSettled = false
     @State private var shown: CGFloat?
 
     var body: some View {
@@ -415,49 +487,54 @@ struct PageTop: View {
             .paperSheet(14)
             .accessibilityHidden(true)
             .task {
-                let scale = width / SheetGeometry.width
+                guard !isSettled else { return }
                 let picture = image, limit = height
-                shown = await Task.detached(priority: .userInitiated) { () -> CGFloat in
-                    let blank = QuoteLocator.blankRows(picture)
-                    let sheet = SheetGeometry(height: CGFloat(blank.count), line: .zero, blank: blank)
-                    return sheet.airy(limit / scale, within: 30) * scale
-                }.value
+                shown = await Task.detached(priority: .userInitiated) { PageTop.settled(picture, height: limit, width: width) }.value
             }
+    }
+
+    /// Höhe nahe `height`, bei der die Kante zwischen zwei Zeilen liegt. Rechnet am Bild, nicht auf dem Hauptfaden aufrufen.
+    nonisolated static func settled(_ image: UIImage, height: CGFloat, width: CGFloat) -> CGFloat {
+        let scale = width / SheetGeometry.width
+        let blank = QuoteLocator.blankRows(image)
+        let sheet = SheetGeometry(height: CGFloat(blank.count), line: .zero, blank: blank)
+        return sheet.airy(height / scale, within: 30) * scale
     }
 }
 
-/// Während des Lesens: das Papier sofort, darüber gleitet die leere Klammer langsam nach unten.
+/// Das Papier auf der Ablegen-Seite, solange noch keine Fundstelle zu sehen ist. Beim Lesen gleitet die leere Klammer darüber.
 struct ReadingSheet: View {
     let image: UIImage?
-    /// Mit Seitenzahl steht der Satz dazu darunter.
-    let pageCount: Int?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isDown = false
-    private let height: CGFloat = 292
+    let height: CGFloat
+    let isReading: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Group {
-                if let image {
-                    PageTop(image: image, height: height).frame(height: height, alignment: .top)
-                } else {
-                    Color.white.frame(height: height).paperSheet(14)
-                }
-            }
-            .overlay(alignment: .top) {
-                Color.clear.frame(width: Typo.contentWidth + 16, height: 34)
-                    .lensCard(ground: .clear, hasShadow: false)
-                    .offset(y: isDown ? height - 60 : 24)
-            }
-            .accessibilityHidden(true)
-            if let pageCount {
-                Text(T("filing.reading", count: pageCount)).font(Typo.text(17, .medium)).foregroundStyle(Palette.ink)
+        Group {
+            if let image {
+                PageTop(image: image, height: height, isSettled: true)
+            } else {
+                Color.white.frame(width: Typo.contentWidth, height: height).paperSheet(14)
             }
         }
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) { isDown = true }
-        }
+        .overlay(alignment: .top) { if isReading { GlidingLens(height: height) } }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Die leere Klammer sucht: langsam nach unten und zurück.
+private struct GlidingLens: View {
+    let height: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isDown = false
+
+    var body: some View {
+        Color.clear.frame(width: Typo.contentWidth + 16, height: 34)
+            .lensCard(ground: .clear, hasShadow: false)
+            .offset(y: isDown ? height - 60 : 24)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) { isDown = true }
+            }
     }
 }
 
@@ -473,6 +550,7 @@ struct NameQuestion: Equatable {
 struct NameQuestionView: View {
     let question: NameQuestion
     let pdf: Data
+    let preview: UIImage?
     /// `nil` = ohne Namen ablegen.
     let onAnswer: (String?) -> Void
 
@@ -501,7 +579,7 @@ struct NameQuestionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             FoundLine(source: .draft(pdf), quote: question.read, page: question.page, frame: .top(214), width: Typo.contentWidth,
-                      readings: readings, minLens: 60, keepsImage: true)
+                      readings: readings, minLens: 60, keepsImage: true, waiting: preview)
                 .padding(.top, 8)
             Text(T("name.title")).font(Typo.fitting(T("name.title"), 28, .semibold, .title, inset: 40)).tracking(-0.4)
                 .foregroundStyle(Palette.ink)

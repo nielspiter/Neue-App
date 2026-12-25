@@ -93,6 +93,9 @@ final class DocStore {
     /// Papiere, deren Frist nicht erkannt wurde und eingetragen werden sollte.
     var missingDeadlines: [Doc] { index.docs.filter(\.missingDeadline) }
 
+    /// Fristen, die noch kommen, samt den Papieren, denen eine fehlt. Dieselbe Zahl auf Start („Alle 6“) und in „Fristen“ („5 von 6“).
+    func deadlineCount(from now: Date = AppClock.now) -> Int { upcoming(from: now).count + missingDeadlines.count }
+
     /// Suche im Titel und im erkannten Text (SOLL.md P4). Groß/klein und Akzente egal.
     func search(_ query: String) -> [Doc] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -369,6 +372,51 @@ final class DocStore {
         if !FileManager.default.fileExists(atPath: root.path) {
             try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         }
+    }
+}
+
+/// Wo das Gesuchte in einer Zeile steht. Vergleicht wie die Suche selbst (`TextFold`): „lodz“ trifft „Łódź“.
+enum SearchMark {
+    struct Piece: Equatable {
+        var text: String
+        var isHit: Bool
+    }
+
+    /// Die Zeile in Stücken, das Gesuchte einzeln.
+    static func pieces(_ text: String, query: String) -> [Piece] {
+        let letters = Array(text), hits = marks(letters, query: query)
+        var out: [Piece] = []
+        for (i, letter) in letters.enumerated() {
+            let isHit = hits.contains(i)
+            if out.last?.isHit == isHit { out[out.count - 1].text.append(letter) } else { out.append(Piece(text: String(letter), isHit: isHit)) }
+        }
+        return out
+    }
+
+    /// Lange Zeilen beginnen kurz vor dem Treffer, am Anfang eines Worts, damit er in einer Zeile zu sehen ist.
+    static func excerpt(_ line: String, query: String, room: Int = 38, lead: Int = 14) -> String {
+        let letters = Array(line)
+        guard letters.count > room, let hit = marks(letters, query: query).min(), hit > lead else { return line }
+        let before = hit - lead
+        let start = letters[before..<hit].firstIndex(of: " ").map { $0 + 1 } ?? hit
+        return "…\u{00A0}" + String(letters[start...])
+    }
+
+    private static func marks(_ letters: [Character], query: String) -> Set<Int> {
+        var folded: [Character] = [], owner: [Int] = []
+        for (i, letter) in letters.enumerated() {
+            for part in TextFold.fold(String(letter)) {
+                folded.append(part)
+                owner.append(i)
+            }
+        }
+        var out = Set<Int>()
+        for word in TextFold.fold(query).split(whereSeparator: { $0.isWhitespace }).map(Array.init) where word.count <= folded.count {
+            for at in 0...(folded.count - word.count) where folded[at..<(at + word.count)].elementsEqual(word) {
+                out.formUnion(owner[at..<(at + word.count)])
+            }
+        }
+        return out
     }
 }
 

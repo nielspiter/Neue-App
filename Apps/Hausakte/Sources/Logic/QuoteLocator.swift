@@ -76,6 +76,12 @@ struct SheetGeometry: Equatable, Sendable {
         return best.map { CGFloat($0.row) } ?? y
     }
 
+    /// Letzte leere Zeile in diesem Bereich; gibt es keine, sein Anfang.
+    func lastBlank(from: CGFloat, through: CGFloat) -> CGFloat {
+        guard through > from else { return from }
+        return (Int(from)...Int(through)).last { blank.indices.contains($0) && blank[$0] }.map { max(from, CGFloat($0)) } ?? from
+    }
+
     /// Leere Zeilen auf beiden Seiten, höchstens zwölf.
     private func clearance(_ row: Int) -> Int {
         var air = 0

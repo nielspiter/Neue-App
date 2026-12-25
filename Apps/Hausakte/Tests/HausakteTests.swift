@@ -1615,6 +1615,45 @@ final class DeviceReviewTests: XCTestCase {
         XCTAssertEqual(DeadlinesView.remindSentence(active: 3, dated: 5, missing: 0), T("deadlines.someRemind", 3, 5))
     }
 
+    /// Start und „Fristen“ zählen gleich: kommende Fristen und die, die fehlen.
+    func testDeadlineCountMatchesBothPages() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("akte-test-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = DocStore(root: root), now = AppClock.demo
+        DemoData.seed(into: store, now: now, isOverdue: false)
+        XCTAssertEqual(store.upcoming(from: now).count, 5)
+        XCTAssertEqual(store.missingDeadlines.count, 1)
+        XCTAssertEqual(store.deadlineCount(from: now), 6)
+    }
+
+    func testSearchMarksOnlyTheWord() {
+        XCTAssertEqual(SearchMark.pieces("Jana Berger, Haus", query: "berger"),
+                       [.init(text: "Jana ", isHit: false), .init(text: "Berger", isHit: true), .init(text: ", Haus", isHit: false)])
+        XCTAssertEqual(SearchMark.pieces("Große Straße", query: "strasse").last, .init(text: "Straße", isHit: true), "wie die Suche selbst")
+        XCTAssertEqual(SearchMark.pieces("Miete", query: "Berger"), [.init(text: "Miete", isHit: false)])
+        XCTAssertEqual(SearchMark.pieces("", query: "a"), [])
+        XCTAssertEqual(SearchMark.pieces("Miete", query: "  "), [.init(text: "Miete", isHit: false)])
+
+        XCTAssertEqual(SearchMark.excerpt("Mieter: Jana Berger", query: "berger"), "Mieter: Jana Berger", "kurze Zeilen bleiben ganz")
+        let long = "Versicherungsnehmer und Beitragszahler Tobias Berger, Musterstadt"
+        let cut = SearchMark.excerpt(long, query: "berger")
+        XCTAssertEqual(cut, "…\u{00A0}Tobias Berger, Musterstadt")
+        XCTAssertTrue(SearchMark.pieces(cut, query: "berger").contains(.init(text: "Berger", isHit: true)))
+    }
+
+    /// Die Ablegen-Seite hält festen Platz frei: Kein Papier darf höher werden, wo auch immer die Fundstelle steht.
+    func testFoundPaperNeverOutgrowsItsPlace() {
+        let blank = (0..<842).map { $0 % 27 >= 14 }
+        for row in 1...29 {
+            let sheet = SheetGeometry(height: 842, line: CGRect(x: 60, y: CGFloat(row * 27), width: 300, height: 14), blank: blank)
+            for rows in 1...3 {
+                let l = FoundLayout.make(sheet, line: CGSize(width: 1000, height: 50 * rows), rows: rows, frame: .top(282), width: 353)
+                XCTAssertLessThanOrEqual(l.height, 282 + FoundLayout.slack + 1, "Zeile \(row), \(rows) Zeilen")
+                XCTAssertGreaterThanOrEqual(l.to, l.cutBottom)
+            }
+        }
+    }
+
     /// „6 6 Seiten“: Ein Schlüssel in `.stringsdict` überstimmt denselben in `.strings`. Keiner darf in beiden stehen.
     func testNoKeyLivesInBothTables() throws {
         for code in AppLang.codes {

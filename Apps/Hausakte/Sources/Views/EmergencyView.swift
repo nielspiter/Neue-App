@@ -7,8 +7,7 @@ struct SharedFile: Identifiable {
     let url: URL
 }
 
-/// „Notfallmappe“: oben groß das Titelblatt, wie es im PDF aussieht, darunter die Seiten dahinter als Reihe zum Durchblättern, dann in
-/// Zeilen, was fehlt und die Kontakte. Gratis ist die Mappe für die Familie, das steht neben dem Titelblatt; mit „Voll“ folgt die Frage,
+/// „Notfallmappe“: oben groß das Titelblatt, wie es im PDF aussieht, daneben die Seiten dahinter zum Durchblättern, dann in Zeilen, was fehlt und die Kontakte. Gratis ist die Mappe für die Familie, das steht unter dem Titelblatt; mit „Voll“ folgt die Frage,
 /// für wen sie ist. Geteilt wird erst, wenn der Nutzer das PDF erstellt und selbst wählt, wohin.
 struct EmergencyView: View {
     enum Choice: Hashable {
@@ -101,68 +100,70 @@ struct EmergencyView: View {
                 pageCount(plan)
             }
         } else {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .top, spacing: 18) {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .top, spacing: 14) {
                     BinderCover(title: T("emergency.pdf.titlePlain"), household: household, plan: plan, width: coverWidth)
-                    VStack(alignment: .leading, spacing: 0) {
-                        recipient
-                        Spacer(minLength: 10)
-                        pageCount(plan)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: coverWidth * Paper.ratio, alignment: .topLeading)
+                    pages
                 }
-                pages
+                VStack(alignment: .leading, spacing: 4) {
+                    recipient
+                    pageCount(plan)
+                }
             }
         }
     }
 
-    private var coverWidth: CGFloat { min(184, (Typo.contentWidth * 0.52).rounded()) }
+    /// So breit, dass daneben zwei Spalten ganze Seiten Platz haben und eine dritte am Rand hervorschaut.
+    private var coverWidth: CGFloat { (Typo.contentWidth * 0.465).rounded() }
 
     /// Ohne „Voll“ gibt es nichts auszuwählen: Dann steht hier, für wen die Mappe ist und was hineinkommt.
     @ViewBuilder private var recipient: some View {
         if !hasFull {
             let family = option(.family)
             VStack(alignment: .leading, spacing: 4) {
-                Text(family.title).font(Typo.fitting(family.title, 19, .semibold, .title3, inset: textInset)).foregroundStyle(Palette.ink)
+                Text(family.title).font(Typo.fitting(family.title, 19, .semibold, .title3, inset: 40)).foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
-                Text(family.detail).font(Typo.fitting(family.detail, 15, .regular, .subheadline, inset: textInset)).foregroundStyle(Palette.sub)
+                Text(family.detail).font(Typo.fitting(family.detail, 15, .regular, .subheadline, inset: 40)).foregroundStyle(Palette.sub)
             }
             .fixedSize(horizontal: false, vertical: true)
         }
     }
-
-    /// Was neben dem Titelblatt schon belegt ist.
-    private var textInset: CGFloat { isLarge ? 40 : coverWidth + 58 }
 
     private func pageCount(_ plan: EmergencyBinder.Plan) -> some View {
         Text("\(plan.totalPages)\u{00A0}" + T("emergency.pages", count: plan.totalPages)).font(Typo.text(17, .medium)).foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Was hinter dem Titelblatt kommt, zum Durchblättern; ein Tipp öffnet das Papier. Weitere Seiten desselben Papiers als „+2“.
+    /// Was hinter dem Titelblatt kommt, daneben in zwei Reihen und zusammen so hoch wie dieses; zum Durchblättern bis an den Rand. Ein Tipp
+    /// öffnet das Papier. Weitere Seiten desselben Papiers als „+2“.
     private var pages: some View {
         let contacts = store.index.contacts
+        let docs = sections.flatMap(\.docs)
+        let rowCount = docs.count + (contacts.isEmpty ? 0 : 1) > 1 ? 2 : 1
+        let whole = coverWidth * Paper.ratio, gap: CGFloat = 12
+        let height = rowCount == 2 ? (whole - gap) / 2 : whole * 0.7
+        let width = height / Paper.ratio
         return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                ForEach(sections.flatMap(\.docs)) { doc in
+            LazyHGrid(rows: Array(repeating: GridItem(.fixed(height), spacing: gap), count: rowCount), alignment: .top, spacing: 10) {
+                ForEach(docs) { doc in
                     Button { nav.openDoc = doc } label: {
-                        pageStack(rest: doc.pageCount - 1) { PageMini(url: store.pdfURL(for: doc), width: 56, radius: 3) }
+                        pageStack(rest: doc.pageCount - 1) { PageMini(url: store.pdfURL(for: doc), width: width, radius: 4) }
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(doc.title)
                 }
                 if !contacts.isEmpty {
                     Button { editContacts = true } label: {
-                        pageStack(rest: EmergencyBinder.contactPages(contacts).count - 1) { ContactMini(contacts: contacts, width: 56) }
+                        pageStack(rest: EmergencyBinder.contactPages(contacts).count - 1) { ContactMini(contacts: contacts, width: width) }
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("emergency.pdf.contacts"))
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.leading, 2).padding(.trailing, 20)
         }
-        .scrollClipDisabled()
-        .padding(.horizontal, -20)
+        .frame(height: rowCount == 2 ? whole : height)
+        .padding(.trailing, -20)
     }
 
     private func pageStack<Page: View>(rest: Int, @ViewBuilder _ page: () -> Page) -> some View {

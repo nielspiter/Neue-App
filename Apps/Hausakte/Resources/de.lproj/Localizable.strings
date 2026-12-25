@@ -318,7 +318,6 @@
 "deadlines.allRemind.one" = "Zu dieser Frist kommt eine Erinnerung.";
 "deadlines.allRemind.few" = "Zu allen %d kommt eine Erinnerung.";
 "deadlines.someRemind" = "Zu %d von %d kommt eine Erinnerung.";
-"doc.folder" = "Mappe %@";
 "doc.showText" = "Text anzeigen";
 "doc.showOriginal" = "Original anzeigen";
 "doc.openOriginal" = "Original öffnen";
@@ -366,7 +365,6 @@
 "name.title" = "Heißt der Absender so?";
 "name.compare" = "Bitte mit dem Papier vergleichen.";
 "name.mixup" = "Im Papier kann „%@“ statt „%@“ stehen.";
-"name.first" = "Bitte zuerst den Namen wählen.";
 "name.write" = "Anders schreiben";
 "name.skip" = "Ohne Namen weiter";
 "name.use" = "Übernehmen";

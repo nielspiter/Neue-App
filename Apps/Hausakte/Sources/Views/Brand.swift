@@ -259,12 +259,13 @@ enum SVGPath {
 struct ScreenHeader<Trailing: View>: View {
     let title: String
     var meta = ""
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .center, spacing: 8) {
-                Text(title).font(Typo.fitting(title, 32, .semibold, .largeTitle, inset: Trailing.self == EmptyView.self ? 40 : 110))
+                Text(title).font(Typo.fitting(title, 32, .semibold, .largeTitle, inset: Trailing.self == EmptyView.self ? 40 : typeSize.isAccessibilitySize ? 110 : 200))
                     .tracking(-0.5)
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -412,6 +413,29 @@ struct RoundLabel: View {
     }
 }
 
+/// „Importieren“ im Kopf der Akte: Zeichen und Wort in einer Pille; bei sehr großer Schrift nur das Zeichen, dort ist neben dem Titel
+/// kein Platz.
+struct ImportLabel: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            RoundLabel(glyph: .importing)
+        } else {
+            HStack(spacing: 7) {
+                GlyphView(glyph: .importing, size: 17, weight: 2)
+                Text(T("import.title")).font(Typo.capped(15, limit: 19, .semibold, .subheadline)).lineLimit(1).fixedSize()
+            }
+            .foregroundStyle(Palette.ink)
+            .padding(.horizontal, 15)
+            .frame(height: 44)
+            .background(Palette.card, in: Capsule())
+            .overlay(Capsule().strokeBorder(Palette.hair, lineWidth: 1))
+            .contentShape(Capsule())
+        }
+    }
+}
+
 /// Leiser Textknopf über die ganze Breite.
 struct QuietLabel: View {
     let title: String
@@ -543,6 +567,15 @@ extension View {
     /// Tippfläche von mindestens 44 pt für kleine Textknöpfe, ohne dass die Zeile höher wird.
     func tapArea() -> some View {
         padding(12).contentShape(Rectangle()).padding(-12)
+    }
+
+    /// Meldet die Höhe dieser Ansicht, auch wenn sie sich ändert.
+    func readHeight(_ action: @escaping (CGFloat) -> Void) -> some View {
+        background {
+            GeometryReader { geo in
+                Color.clear.onChange(of: geo.size.height, initial: true) { _, height in action(height) }
+            }
+        }
     }
 
     /// Beim Scrollen läuft nichts unter Uhrzeit und Akku hindurch.

@@ -69,7 +69,7 @@ struct ArchiveView: View {
             Button { nav.request = .photos } label: { Label(T("import.photos"), systemImage: "photo") }
             Button { nav.request = .files } label: { Label(T("import.files"), systemImage: "folder") }
         } label: {
-            RoundLabel(glyph: .importing)
+            ImportLabel()
         }
         .accessibilityLabel(T("import.title"))
         .accessibilityIdentifier("importButton")
@@ -104,25 +104,20 @@ struct ArchiveView: View {
     @ViewBuilder private var overview: some View {
         let upcoming = store.upcoming(from: nav.today)
         let overdue = store.overdue(from: nav.today)
+        let count = store.deadlineCount(from: nav.today)
         if !overdue.isEmpty { overdueRow(overdue.count) }
         if let next = upcoming.first {
-            nextHead(upcoming.count).padding(.top, isLarge ? 18 : overdue.isEmpty ? 32 : 16)
+            nextHead(count).padding(.top, isLarge ? 18 : overdue.isEmpty ? 32 : 16)
             NextDeadline(doc: next, today: nav.today) { editing = next }.padding(.top, 8)
-            if isLarge, upcoming.count > 1 { allRow(upcoming.count).padding(.top, 14) }
+            if isLarge, count > 1 { allRow(count).padding(.top, 14) }
         } else {
             Text(overdue.isEmpty && store.doneDeadlines.isEmpty ? T("archive.noDeadlines") : T("deadlines.noneUpcoming"))
                 .font(Typo.text(16)).foregroundStyle(Palette.quiet)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 28)
         }
-        let missing = store.missingDeadlines
-        ForEach(missing.prefix(2)) { doc in
-            MissingDeadlineRow(doc: doc) { editing = doc }
-                .overlay(alignment: .top) { Hairline() }
-                .padding(.top, doc.id == missing.first?.id ? 18 : 0)
-        }
-        if !missing.isEmpty { Hairline() }
-        folderList.padding(.top, 26)
+        // Eine fehlende Frist steht einmal hier, rot in ihrer Mappe; eingetragen wird sie auf dem Papier oder oben in „Fristen“.
+        folderList.padding(.top, isLarge ? 26 : 34)
         recentList
     }
 
@@ -152,8 +147,6 @@ struct ArchiveView: View {
                 Chevron()
             }
             .frame(minHeight: 64)
-            .overlay(alignment: .top) { Hairline() }
-            .overlay(alignment: .bottom) { Hairline() }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -180,10 +173,9 @@ struct ArchiveView: View {
         let complete = Folder.allCases.filter { store.state(of: $0).isComplete }.count
         return VStack(alignment: .leading, spacing: 0) {
             SectionLabel(title: T("archive.folders"), detail: T("archive.complete", complete, Folder.allCases.count))
-            ForEach(Array(store.foldersByNeed.enumerated()), id: \.element.id) { i, folder in
-                NavigationLink(value: folder) { FolderRow(folder: folder) }
-                    .buttonStyle(.plain)
-                    .overlay(alignment: .top) { if i > 0 { Hairline() } }
+                .padding(.bottom, 4)
+            ForEach(store.foldersByNeed) { folder in
+                NavigationLink(value: folder) { FolderRow(folder: folder) }.buttonStyle(.plain)
             }
         }
     }
@@ -192,9 +184,8 @@ struct ArchiveView: View {
         let recent = Array(store.docs.sorted { $0.created > $1.created }.prefix(isLarge ? 3 : 2))
         SectionLabel(title: T("archive.recent")).padding(.top, 26)
         if isLarge {
-            ForEach(Array(recent.enumerated()), id: \.element.id) { i, doc in
+            ForEach(recent) { doc in
                 Button { nav.openDoc = doc } label: { RecentRow(doc: doc) }.buttonStyle(.plain)
-                    .overlay(alignment: .top) { if i > 0 { Hairline() } }
             }
         } else {
             // Zwei Spalten wie in der Mappe: In drei müssten lange Namen kleiner werden als ihre Nachbarn.
@@ -250,11 +241,9 @@ struct FirstPaper: View {
                 QuietLabel(title: T("archive.empty.import"))
             }
             .padding(.top, 2)
-            SectionLabel(title: T("archive.folders")).padding(.top, 20)
-            ForEach(Array(Folder.allCases.enumerated()), id: \.element.id) { i, folder in
-                NavigationLink(value: folder) { FolderRow(folder: folder) }
-                    .buttonStyle(.plain)
-                    .overlay(alignment: .top) { if i > 0 { Hairline() } }
+            SectionLabel(title: T("archive.folders")).padding(.top, 20).padding(.bottom, 4)
+            ForEach(Folder.allCases) { folder in
+                NavigationLink(value: folder) { FolderRow(folder: folder) }.buttonStyle(.plain)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -408,90 +397,54 @@ struct SearchResults: View {
 
     var body: some View {
         let hits = store.search(query)
-        // Nur was zu sehen ist, sucht seinen Ausschnitt.
+        // Nur was zu sehen ist, lädt seine Seite.
         LazyVStack(alignment: .leading, spacing: 0) {
-            SectionLabel(title: T("search.results", count: hits.count)).padding(.top, 24).padding(.bottom, 4)
+            SectionLabel(title: T("search.results", count: hits.count)).padding(.top, 24).padding(.bottom, 6)
             if hits.isEmpty {
                 Text(T("search.none")).font(Typo.text(16)).foregroundStyle(Palette.quiet)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
             }
-            ForEach(Array(hits.enumerated()), id: \.element.id) { i, doc in
-                Button { nav.openDoc = doc } label: { row(doc) }
-                    .buttonStyle(.plain)
-                    .overlay(alignment: .top) { if i > 0 { Hairline() } }
+            ForEach(hits) { doc in
+                Button { nav.openDoc = doc } label: { row(doc) }.buttonStyle(.plain)
             }
         }
     }
 
-    /// Titel, Mappe und Person in einer Zeile, darunter die gefundene Zeile aus dem Papier in der Klammer.
+    /// Kleine Seite, Titel, Mappe mit Person und die gefundene Zeile. Violett ist nur das gesuchte Wort; steht es allein im Titel, dort.
     private func row(_ doc: Doc) -> some View {
         let isLarge = typeSize.isAccessibilitySize
-        let person = store.person(doc.personID)?.name
-        let place = [doc.folder.title, person].compactMap { $0 }.joined(separator: ", ")
-        return VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(doc.title).font(Typo.fitting(doc.title, 17, .medium, inset: 40)).foregroundStyle(Palette.ink)
+        let place = [doc.folder.title, store.person(doc.personID)?.name].compactMap { $0 }.joined(separator: ", ")
+        let line = store.hit(in: doc, for: query)?.line
+        let titleFont = Typo.fitting(doc.title, 17, .medium, inset: isLarge ? 40 : 94)
+        return HStack(spacing: 14) {
+            if !isLarge { PageMini(url: store.pdfURL(for: doc), width: 40) }
+            VStack(alignment: .leading, spacing: 1) {
+                if line == nil {
+                    marked(doc.title, titleFont, titleFont, Palette.ink)
+                } else {
+                    Text(doc.title).font(titleFont).foregroundStyle(Palette.ink)
+                }
                 Text(place).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                if let line {
+                    marked(isLarge ? line : SearchMark.excerpt(line, query: query), Typo.text(15, .regular, .subheadline),
+                           Typo.text(15, .semibold, .subheadline), Palette.ink)
+                        .lineLimit(isLarge ? 3 : 1)
+                        .accessibilityLabel(T("found.spoken", line))
+                }
             }
             .fixedSize(horizontal: false, vertical: true)
-            if let hit = store.hit(in: doc, for: query) {
-                if isLarge { QuoteText(text: hit.line) } else { HitLine(url: store.pdfURL(for: doc), hit: hit) }
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 16)
+        .padding(.vertical, isLarge ? 16 : 9)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
-}
 
-/// Die gefundene Zeile als Ausschnitt des echten Papiers in der Klammer. Bis er da ist, oder wenn er sich nicht finden lässt, steht
-/// dort der gelesene Text.
-private struct HitLine: View {
-    let url: URL
-    let hit: DocStore.SearchHit
-    @State private var picture: UIImage?
-
-    private var room: CGFloat { Typo.contentWidth - 36 }
-
-    var body: some View {
-        Group {
-            if let picture {
-                let size = fitted(picture.size)
-                Image(uiImage: picture).resizable().interpolation(.high)
-                    .frame(width: size.width, height: size.height)
-                    .blendMode(.multiply)
-            } else {
-                Text(hit.line).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Color.black.opacity(0.8))
-                    .lineLimit(2)
-            }
+    private func marked(_ text: String, _ font: Font, _ hitFont: Font, _ color: Color) -> Text {
+        SearchMark.pieces(text, query: query).reduce(Text("")) { out, piece in
+            out + Text(piece.text).font(piece.isHit ? hitFont : font).foregroundColor(piece.isHit ? Palette.mark : color)
         }
-        .padding(.horizontal, 18).padding(.vertical, 10)
-        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-        .lensCard(hasShadow: false)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("found.spoken", hit.line))
-        .task(id: "\(url.lastPathComponent)|\(hit.page)|\(hit.line)") { await load() }
-    }
-
-    /// So breit wie möglich, aber höchstens rund 24 Punkt Schrift und nie größer als die Zeile breit ist.
-    private func fitted(_ size: CGSize) -> CGSize {
-        let ratio = size.width / max(size.height, 1)
-        let height = min(28, room / max(ratio, 0.01))
-        return CGSize(width: height * ratio, height: height)
-    }
-
-    private func load() async {
-        picture = nil
-        // Während jemand tippt, nicht jede Zwischenstufe suchen.
-        try? await Task.sleep(for: .milliseconds(250))
-        guard !Task.isCancelled else { return }
-        let found = await QuoteLocator.find(.file(url), quote: hit.line, page: hit.page)
-        // Über mehrere Zeilen verteilt oder sehr lang wäre die Schrift im Ausschnitt kleiner als der Text. Beschriftung und Wert auf
-        // einer Höhe zählen als zwei Stücke, sind aber eine Zeile.
-        guard !Task.isCancelled, let found, found.rows == 1 || found.sheet.line.height < 20, fitted(found.line.size).height >= 12 else { return }
-        picture = found.line
     }
 }

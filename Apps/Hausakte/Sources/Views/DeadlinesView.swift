@@ -136,7 +136,7 @@ struct DeadlinesView: View {
     }
 }
 
-/// Ein Papier, auf dem keine Frist erkannt wurde: eintragen oder (langes Drücken) „Hat keine Frist“. Gleich auf Start und in „Fristen“.
+/// Ein Papier, auf dem keine Frist erkannt wurde: eintragen oder (langes Drücken) „Hat keine Frist“.
 struct MissingDeadlineRow: View {
     let doc: Doc
     let onEnter: () -> Void

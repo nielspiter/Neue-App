@@ -9,7 +9,7 @@ final class LockGuard {
     static let shared = LockGuard()
 
     private(set) var isLocked = false
-    /// Geöffnet: Die Klammer auf dem Sperrbild fährt auseinander, danach verschwindet es.
+    /// Geöffnet: Das Blatt auf dem Sperrbild hebt sich ab, danach verschwindet es.
     private(set) var isOpening = false
     @ObservationIgnored private(set) var window: UIWindow?
     @ObservationIgnored private var asking = false

@@ -318,7 +318,6 @@
 "deadlines.allRemind.one" = "Vai receber um lembrete deste prazo.";
 "deadlines.allRemind.few" = "Vai receber um lembrete dos %d.";
 "deadlines.someRemind" = "Vai receber um lembrete de %d de %d.";
-"doc.folder" = "Pasta: %@";
 "doc.showText" = "Ver o texto";
 "doc.showOriginal" = "Ver o original";
 "doc.openOriginal" = "Abrir o original";
@@ -366,7 +365,6 @@
 "name.title" = "O remetente chama-se assim?";
 "name.compare" = "Compare com o documento.";
 "name.mixup" = "No documento pode estar «%@» em vez de «%@».";
-"name.first" = "Escolha primeiro o nome.";
 "name.write" = "Escrever de outra forma";
 "name.skip" = "Continuar sem nome";
 "name.use" = "Usar este nome";

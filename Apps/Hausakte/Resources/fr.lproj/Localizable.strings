@@ -318,7 +318,6 @@
 "deadlines.allRemind.one" = "Un rappel est prévu pour cette échéance.";
 "deadlines.allRemind.few" = "Un rappel est prévu pour les %d.";
 "deadlines.someRemind" = "Un rappel est prévu pour %d sur %d.";
-"doc.folder" = "Dossier : %@";
 "doc.showText" = "Voir le texte";
 "doc.showOriginal" = "Voir l’original";
 "doc.openOriginal" = "Ouvrir l’original";
@@ -366,7 +365,6 @@
 "name.title" = "Est-ce le nom de l’expéditeur ?";
 "name.compare" = "Veuillez comparer avec le document.";
 "name.mixup" = "Le document peut contenir « %@ » au lieu de « %@ ».";
-"name.first" = "Choisissez d’abord le nom.";
 "name.write" = "Écrire autrement";
 "name.skip" = "Continuer sans nom";
 "name.use" = "Garder ce nom";

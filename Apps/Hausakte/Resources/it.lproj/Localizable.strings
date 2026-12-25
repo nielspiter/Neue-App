@@ -318,7 +318,6 @@
 "deadlines.allRemind.one" = "Riceverà un promemoria per questa scadenza.";
 "deadlines.allRemind.few" = "Riceverà un promemoria per tutte e %d.";
 "deadlines.someRemind" = "Riceverà un promemoria per %d su %d.";
-"doc.folder" = "Cartella: %@";
 "doc.showText" = "Mostra testo";
 "doc.showOriginal" = "Mostra originale";
 "doc.openOriginal" = "Apri originale";
@@ -366,7 +365,6 @@
 "name.title" = "Il mittente si chiama così?";
 "name.compare" = "Confrontare con il documento.";
 "name.mixup" = "Nel documento potrebbe esserci «%@» invece di «%@».";
-"name.first" = "Scegliere prima il nome.";
 "name.write" = "Scrivi diversamente";
 "name.skip" = "Continua senza nome";
 "name.use" = "Usa questo nome";

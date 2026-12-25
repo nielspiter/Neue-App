@@ -19,6 +19,10 @@ struct DocumentView: View {
     @State private var newTitle = ""
     @State private var reading = false
     @State private var showPDF = false
+    /// Gemessen: der sichtbare Raum über dem Hauptknopf, der Titel und der Block mit der Frist.
+    @State private var room: CGFloat = 0
+    @State private var headHeight: CGFloat = 0
+    @State private var blockHeight: CGFloat = 0
 
     private var doc: Doc? { store.docs.first { $0.id == docID } }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -103,21 +107,20 @@ struct DocumentView: View {
                 Text(doc.title).font(Typo.title(for: doc.title)).tracking(-0.5).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                Text(T("doc.folder", doc.folder.title)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 3)
+                    .readHeight { headHeight = $0 }
                 if isLarge { textToggle.padding(.top, 14) }
                 Group {
                     if showText { textPages(doc) } else { original(doc) }
                 }
-                .padding(.top, 18)
-                deadlineBlock(doc).padding(.top, 22)
+                .padding(.top, 14)
+                deadlineBlock(doc).readHeight { blockHeight = $0 }.padding(.top, 18)
                 if isLarge { mainButton(doc).padding(.top, 24) }
                 details(doc).padding(.top, 26)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 24)
         }
+        .readHeight { room = $0 }
         .bottomButton(isPinned: !isLarge) { mainButton(doc) }
     }
 
@@ -127,9 +130,9 @@ struct DocumentView: View {
             VStack(spacing: 10) {
                 if let d = doc.deadline, let quote = d.quote {
                     FoundLine(source: .file(store.pdfURL(for: doc)), quote: quote, page: d.page ?? 1,
-                              frame: .page(lens: Typo.contentWidth), width: pageWidth)
+                              frame: .page(lens: Typo.contentWidth), width: pageWidth(doc))
                 } else {
-                    PageMini(url: store.pdfURL(for: doc), width: pageWidth, radius: 6)
+                    PageMini(url: store.pdfURL(for: doc), width: pageWidth(doc), radius: 6)
                 }
                 if doc.pageCount > 1 {
                     Text(T("doc.pages", count: doc.pageCount)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
@@ -144,7 +147,16 @@ struct DocumentView: View {
         .accessibilityIdentifier("openOriginal")
     }
 
-    private var pageWidth: CGFloat { (Typo.contentWidth * 246 / 353).rounded() }
+    /// So groß, dass die Frist mit Rechenweg und Erinnerung darunter ganz über dem Hauptknopf steht. Reicht der Platz dafür nicht
+    /// (kleine iPhones, große Schrift), bleibt die Seite groß und alles rollt.
+    private func pageWidth(_ doc: Doc) -> CGFloat {
+        let widest = (Typo.contentWidth * 246 / 353).rounded()
+        guard !isLarge, room > 0, headHeight > 0, blockHeight > 0 else { return widest }
+        // Abstände der Seite, unten 20 Luft, dazu der Platz für die Klammer und die Seitenzahl.
+        let other = 4 + headHeight + 14 + 18 + blockHeight + 20 + (doc.deadline?.quote == nil ? 0 : 64) + (doc.pageCount > 1 ? 30 : 0)
+        let fit = ((room - other) / Paper.ratio).rounded(.down)
+        return fit < 176 ? widest : min(fit, widest)
+    }
 
     /// Was als Nächstes zu tun ist.
     @ViewBuilder private func mainButton(_ doc: Doc) -> some View {
@@ -356,19 +368,22 @@ struct ValueRow: View {
     var isLink = true
     /// Kleiner Hinweis unter dem Wert.
     var hint: String?
+    var minHeight: CGFloat = 50
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(label: String, value: String, hint: String? = nil, isLink: Bool = true) {
+    init(label: String, value: String, hint: String? = nil, isLink: Bool = true, minHeight: CGFloat = 50) {
         self.label = label
         self.value = value
         self.hint = hint
         self.isLink = isLink
+        self.minHeight = minHeight
     }
 
-    init(title: String, color: Color = Palette.ink, isLink: Bool = true) {
+    init(title: String, color: Color = Palette.ink, isLink: Bool = true, minHeight: CGFloat = 50) {
         value = title
         self.color = color
         self.isLink = isLink
+        self.minHeight = minHeight
     }
 
     var body: some View {
@@ -389,7 +404,7 @@ struct ValueRow: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.vertical, isLarge ? 14 : 8)
-        .frame(maxWidth: .infinity, minHeight: 50)
+        .frame(maxWidth: .infinity, minHeight: minHeight)
         .overlay(alignment: .top) { Hairline() }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

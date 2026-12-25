@@ -318,7 +318,6 @@
 "deadlines.allRemind.one" = "Przyjdzie przypomnienie o tym terminie.";
 "deadlines.allRemind.few" = "Przypomnienia przyjdą o wszystkich terminach: %d.";
 "deadlines.someRemind" = "Przypomnienia przyjdą o %d z %d terminów.";
-"doc.folder" = "Teczka: %@";
 "doc.showText" = "Pokaż tekst";
 "doc.showOriginal" = "Pokaż oryginał";
 "doc.openOriginal" = "Otwórz oryginał";
@@ -366,7 +365,6 @@
 "name.title" = "Czy tak nazywa się nadawca?";
 "name.compare" = "Proszę porównać z dokumentem.";
 "name.mixup" = "W dokumencie może być „%@” zamiast „%@”.";
-"name.first" = "Proszę najpierw wybrać nazwę.";
 "name.write" = "Wpisz inaczej";
 "name.skip" = "Dalej bez nazwy";
 "name.use" = "Użyj tej nazwy";

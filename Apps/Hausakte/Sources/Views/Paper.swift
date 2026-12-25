@@ -114,6 +114,10 @@ struct FoundLayout: Equatable {
         case page(lens: CGFloat)
     }
 
+    /// So viel darf ein Papier mit `.top` höher werden, damit der Briefkopf ganz bleibt. Mehr nie: Die Ablegen-Seite hält genau
+    /// diesen Platz von Anfang an frei.
+    static let slack: CGFloat = 28
+
     var scale: CGFloat
     var from: CGFloat
     var to: CGFloat
@@ -148,11 +152,14 @@ struct FoundLayout: Equatable {
             from = sheet.airy(max(0, sheet.line.minY - 56))
             to = sheet.airy(min(sheet.height, sheet.cutBottom + 26))
         case .top(let limit):
-            let free = max(0, limit - lens.height - 2 * air) / max(scale, 0.01)
+            let taken = lens.height + 2 * air
+            let free = max(0, limit - taken) / max(scale, 0.01), most = max(0, limit + slack - taken) / max(scale, 0.01)
             from = sheet.airy(max(0, sheet.cutTop - max(0, free - 27)))
             // Fast oben: dann gleich vom Blattrand an, sonst klebt das Firmenzeichen an der Kante.
-            if from < 60 { from = 0 }
+            if from < 60, sheet.cutTop + 12 <= most { from = 0 }
             to = sheet.airy(min(sheet.height, sheet.cutBottom + max(12, free - (sheet.cutTop - from))))
+            let last = sheet.cutBottom + max(0, most - (sheet.cutTop - from))
+            if to > last { to = sheet.lastBlank(from: sheet.cutBottom, through: last) }
         }
         return FoundLayout(scale: scale, from: min(from, sheet.cutTop), to: max(to, sheet.cutBottom), cutTop: sheet.cutTop, cutBottom: sheet.cutBottom,
                            lens: lens, air: air, line: line)
@@ -173,6 +180,10 @@ struct FoundLine: View {
     var minLens: CGFloat = 48
     /// Auch bei sehr großer Schrift das Bild zeigen, dann nur die Klammer ohne Seite.
     var keepsImage = false
+    /// Das Papier, solange die Stelle gesucht wird; ohne Angabe ein leeres Blatt.
+    var waiting: UIImage?
+    /// Meldet, ob die Stelle im Bild liegt, unmittelbar bevor sie erscheint.
+    var onLocated: ((Bool) -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -189,6 +200,8 @@ struct FoundLine: View {
                 fallback
             } else if let found {
                 if isLarge { lensOnly(found) } else { split(found) }
+            } else if let waiting, !isLarge {
+                PageTop(image: waiting, height: waitingHeight).frame(height: waitingHeight, alignment: .top)
             } else {
                 Color.white.frame(width: width, height: waitingHeight).paperSheet(sheetRadius)
             }
@@ -202,24 +215,31 @@ struct FoundLine: View {
         if case .page = frame, !isLarge, case .file(let url) = source {
             VStack(spacing: 14) {
                 PageMini(url: url, width: width, radius: sheetRadius)
-                if width > 200 { QuoteText(text: quote) }
+                if !isSmall { QuoteText(text: quote) }
             }
         } else {
             QuoteText(text: quote)
         }
     }
 
+    /// In der Mappe: kleine Seite mit kleiner Klammer.
+    private var isSmall: Bool {
+        if case .page(let lens) = frame { return lens < 240 }
+        return false
+    }
+
     private var sheetRadius: CGFloat {
-        if case .page = frame { return width < 200 ? 5 : 6 }
+        if case .page = frame { return isSmall ? 5 : 6 }
         return 14
     }
 
     /// Solange die Stelle gesucht wird, steht schon ein leeres Blatt in etwa dieser Höhe da.
     private var waitingHeight: CGFloat {
+        if isLarge { return 72 }
         switch frame {
         case .tight: return 118
         case .top(let limit): return limit
-        case .page: return width * Paper.ratio + (width < 200 ? 24 : 58)
+        case .page: return width * Paper.ratio + (isSmall ? 24 : 62)
         }
     }
 
@@ -283,6 +303,7 @@ struct FoundLine: View {
             }.value
         }
         guard !Task.isCancelled else { return }
+        onLocated?(hit != nil)
         mark = letters
         found = hit
         missing = hit == nil

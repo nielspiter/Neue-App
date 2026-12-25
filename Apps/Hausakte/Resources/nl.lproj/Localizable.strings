@@ -318,7 +318,6 @@
 "deadlines.allRemind.one" = "Voor deze termijn krijgt u een herinnering.";
 "deadlines.allRemind.few" = "Voor alle %d krijgt u een herinnering.";
 "deadlines.someRemind" = "Voor %d van de %d krijgt u een herinnering.";
-"doc.folder" = "Map: %@";
 "doc.showText" = "Tekst tonen";
 "doc.showOriginal" = "Origineel tonen";
 "doc.openOriginal" = "Origineel openen";
@@ -366,7 +365,6 @@
 "name.title" = "Heet de afzender zo?";
 "name.compare" = "Vergelijk het met het document.";
 "name.mixup" = "In het document kan ‘%@’ staan in plaats van ‘%@’.";
-"name.first" = "Kies eerst de naam.";
 "name.write" = "Anders schrijven";
 "name.skip" = "Verder zonder naam";
 "name.use" = "Deze naam gebruiken";

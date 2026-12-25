@@ -376,7 +376,8 @@ private struct Notices: ViewModifier {
     }
 }
 
-/// Sperrbildschirm: nur die geschlossene Klammer mit dem Schloss. Zeigt nichts aus der Akte. Beim Entsperren öffnet sie sich.
+/// Sperrbildschirm: ein leeres Blatt mit Schloss, ohne Klammer, denn die steht nur um Gefundenes. Zeigt nichts aus der Akte. Beim
+/// Entsperren hebt sich das Blatt ab.
 struct LockView: View {
     let onUnlock: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -392,24 +393,18 @@ struct LockView: View {
     var body: some View {
         GeometryReader { geo in
             VStack(spacing: 0) {
-                Spacer(minLength: 0).frame(height: geo.size.height * 0.34)
-                HStack(spacing: 12) {
-                    Image(systemName: "lock").font(.system(size: typeSize.isAccessibilitySize ? 32 : 24, weight: .medium))
-                        .foregroundStyle(Palette.mark)
-                        .accessibilityHidden(true)
-                    Text(T("lock.title")).font(Typo.fitting(T("lock.title"), 23, .semibold, .title2, inset: 130))
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                }
-                .padding(.horizontal, 24).padding(.vertical, 14)
-                .frame(maxWidth: .infinity, minHeight: 76)
-                .lensCard(closed: !LockGuard.shared.isOpening, ground: Palette.card)
-                .animation(.easeOut(duration: 0.24), value: LockGuard.shared.isOpening)
+                Spacer(minLength: 0).frame(height: geo.size.height * (typeSize.isAccessibilitySize ? 0.08 : 0.2))
+                blankSheet
+                Text(T("lock.title")).font(Typo.fitting(T("lock.title"), 24, .semibold, .title2, inset: 40)).tracking(-0.3)
+                    .foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 30)
                 Text(T("lock.local")).font(Typo.text(16)).foregroundStyle(Palette.quiet)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 22)
+                    .padding(.top, 8)
                 Spacer(minLength: 20)
                 Button(unlockTitle, action: onUnlock).buttonStyle(.slab).padding(.bottom, 4)
             }
@@ -418,6 +413,20 @@ struct LockView: View {
         }
         .background(Palette.paper.ignoresSafeArea())
         .dynamicTypeSize(...Typo.largest)
+    }
+
+    private var blankSheet: some View {
+        let isOpening = LockGuard.shared.isOpening
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        return Image(systemName: "lock").font(.system(size: 34, weight: .regular)).foregroundStyle(Palette.ink)
+            .frame(width: 148, height: (148 * Paper.ratio).rounded())
+            .background(Palette.card, in: shape)
+            .overlay(shape.strokeBorder(Palette.hair, lineWidth: 1))
+            .shadow(color: .black.opacity(0.06), radius: 7, y: 4)
+            .offset(y: isOpening ? -28 : 0)
+            .opacity(isOpening ? 0 : 1)
+            .animation(.easeOut(duration: 0.24), value: isOpening)
+            .accessibilityHidden(true)
     }
 }
 
