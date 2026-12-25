@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start: was die Sammlung nach belegten Preisen wert ist, die drei wertvollsten Karten, genau ein nächster Schritt und die
-/// letzten Stücke.
+/// Start: die besten Karten groß im Messrahmen zum Blättern, darüber der Wert der Sammlung, darunter genau ein nächster
+/// Schritt und die letzten Stücke.
 struct StartView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
@@ -11,27 +11,30 @@ struct StartView: View {
     @Query(sort: \CollectedCoin.createdAt, order: .reverse) private var coins: [CollectedCoin]
     @State private var refreshing = false
     @State private var showLookup = false
+    @State private var frontID: UUID?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     let onScan: () -> Void
-    let onOpenCollection: () -> Void
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 20) {
                     if cards.isEmpty && coins.isEmpty {
-                        empty
+                        empty.padding(.horizontal, 20)
                     } else {
-                        hero
-                        if !fanCards.isEmpty { fan }
-                        nextStep
-                        recent
+                        hero.padding(.horizontal, 20)
+                        if !showCards.isEmpty { showcase }
+                        VStack(alignment: .leading, spacing: 20) {
+                            nextStep
+                            recent
+                        }
+                        .padding(.horizontal, 20)
                     }
-                    freeLine
+                    freeLine.padding(.horizontal, 20)
                 }
                 .foregroundStyle(KWStyle.fg)
-                .padding(.horizontal, 20)
-                .padding(.top, 24)
+                .padding(.top, 16)
                 .padding(.bottom, 24)
             }
             .kwScreen()
@@ -45,17 +48,20 @@ struct StartView: View {
 
     private var hero: some View {
         let summary = Valuation.summary(of: Valuation.pieces(cards, coins))
+        let stacked = typeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
         return VStack(alignment: .leading, spacing: 4) {
-            Text(T("start.value"))
-                .font(KWStyle.body(16, relativeTo: .body))
-                .foregroundStyle(KWStyle.mute)
-            Text(summary.pricedCount > 0 ? valueText(summary.value, currency: summary.currency) : T("start.noPrice"))
-                .font(summary.pricedCount > 0 ? KWStyle.number(64) : KWStyle.head(34, relativeTo: .largeTitle))
-                .lineLimit(summary.pricedCount > 0 ? 1 : 2)
-                .minimumScaleFactor(0.5)
-            Text(T("start.priced", summary.pricedCount, summary.pieceCount))
-                .font(KWStyle.body(16, relativeTo: .body))
-                .foregroundStyle(KWStyle.mute)
+            layout {
+                Text(summary.pricedCount > 0 ? valueText(summary.value, currency: summary.currency) : T("start.noPrice"))
+                    .font(summary.pricedCount > 0 ? KWStyle.number(42) : KWStyle.head(28, relativeTo: .title))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                if !stacked { Spacer(minLength: 0) }
+                Text(T("start.priced", summary.pricedCount, summary.pieceCount))
+                    .font(KWStyle.body(15, relativeTo: .subheadline))
+                    .foregroundStyle(KWStyle.mute)
+                    .multilineTextAlignment(stacked ? .leading : .trailing)
+            }
             if summary.foreignCount > 0 {
                 Text(TN("value.foreign", summary.foreignCount))
                     .font(KWStyle.body(14, relativeTo: .subheadline))
@@ -66,33 +72,57 @@ struct StartView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Die drei wertvollsten Karten, ohne Preise die drei neuesten.
-    private var fanCards: [CollectedCard] {
-        let top = Valuation.topCards(cards)
-        return top.isEmpty ? Array(cards.prefix(3)) : top
+    // MARK: Die besten Karten
+
+    /// Die fünf wertvollsten Karten, ohne Preise die fünf neuesten.
+    private var showCards: [CollectedCard] {
+        let top = Valuation.topCards(cards, limit: 5)
+        return top.isEmpty ? Array(cards.prefix(5)) : top
     }
 
-    private var fan: some View {
-        let shown = fanCards
-        return Button(action: onOpenCollection) {
-            ZStack {
-                ForEach(Array(shown.enumerated()).reversed(), id: \.element.id) { index, card in
-                    // Die erste liegt vorn in der Mitte, die anderen links und rechts dahinter.
-                    let side: Double = index == 0 ? 0 : (index == 1 ? -1 : 1)
-                    CardThumb(data: card.photo, name: card.name, width: 180 * cardAspect)
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 180 * cardAspect * 0.05, style: .continuous).strokeBorder(KWStyle.bg, lineWidth: 1.5)
+    private var showcase: some View {
+        let shown = showCards
+        let front = shown.first { $0.id == frontID } ?? shown[0]
+        let width: CGFloat = typeSize.isAccessibilitySize ? 150 : 226
+        let page = width + 28
+        return VStack(spacing: 10) {
+            GeometryReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: 0) {
+                        ForEach(shown) { card in
+                            NavigationLink { CardDetailView(card: card) } label: { HeroCard(card: card, width: width, isFront: card.id == front.id) }
+                                .buttonStyle(.plain)
+                                .frame(width: page)
+                                .scrollTransition(.interactive, axis: .horizontal) { content, phase in
+                                    content.scaleEffect(1 - abs(phase.value) * 0.2)
+                                }
                         }
-                        .rotationEffect(.degrees(side * 9), anchor: .bottom)
-                        .offset(x: side * 82, y: side == 0 ? 0 : 8)
+                    }
+                    .scrollTargetLayout()
                 }
+                .scrollTargetBehavior(.viewAligned)
+                .scrollPosition(id: $frontID)
+                .safeAreaPadding(.horizontal, max((proxy.size.width - page) / 2, 0))
             }
+            .frame(height: width / cardAspect + 28)
+            VStack(spacing: 3) {
+                Text(front.name).font(KWStyle.head(21, relativeTo: .title3))
+                Text(caption(front)).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
-            .frame(height: 204)
-            .contentShape(Rectangle())
+            .padding(.horizontal, 20)
+            .accessibilityElement(children: .combine)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(T("start.openCollection"))
+    }
+
+    /// Preis und Zustand der vorderen Karte.
+    private func caption(_ card: CollectedCard) -> String {
+        let basis = card.priceBasis
+        let price = basis.isProven ? Valuation.priceText(basis, currency: card.currencyCode)
+            : T(basis == .open ? "price.open.title" : "price.unknown.title")
+        return [price, card.analysis?.condition.title ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     // MARK: Nächster Schritt
@@ -131,24 +161,27 @@ struct StartView: View {
     }
 
     private func step(_ title: String, _ detail: String, isBusy: Bool = false) -> some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
-                Text(detail).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+        VStack(spacing: 0) {
+            KWHairline()
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
+                    Text(detail).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if isBusy {
+                    ProgressView()
+                } else {
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(KWStyle.mute).accessibilityHidden(true)
+                }
             }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            if isBusy {
-                ProgressView()
-            } else {
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(KWStyle.mute).accessibilityHidden(true)
-            }
+            .padding(.vertical, 14)
+            KWHairline()
         }
         .foregroundStyle(KWStyle.fg)
-        .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .kwCard()
         .contentShape(Rectangle())
     }
 
@@ -187,13 +220,12 @@ struct StartView: View {
         VStack(alignment: .leading, spacing: 20) {
             Text(T("start.empty.title")).font(KWStyle.head(32, relativeTo: .largeTitle)).accessibilityAddTraits(.isHeader)
             Text(T("start.empty")).font(KWStyle.body(17, relativeTo: .body)).foregroundStyle(KWStyle.mute)
-            HStack(spacing: 10) {
-                ForEach(0..<3, id: \.self) { _ in
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .strokeBorder(KWStyle.pocket, lineWidth: 1.5)
-                        .aspectRatio(cardAspect, contentMode: .fit)
-                }
+            MeasureFrame {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(KWStyle.soft)
+                    .frame(width: typeSize.isAccessibilitySize ? 110 : 178, height: (typeSize.isAccessibilitySize ? 110 : 178) / cardAspect)
             }
+            .frame(maxWidth: .infinity)
             .accessibilityHidden(true)
             Button(T("start.scan"), action: onScan).buttonStyle(.kwFilled)
             Button(T("lookup.button")) { showLookup = true }.buttonStyle(.kwOutline)
@@ -211,5 +243,21 @@ struct StartView: View {
                 .frame(maxWidth: .infinity)
                 .multilineTextAlignment(.center)
         }
+    }
+}
+
+/// Große Karte auf dem Start; nur die vordere steckt im Messrahmen.
+private struct HeroCard: View {
+    let card: CollectedCard
+    let width: CGFloat
+    let isFront: Bool
+    @State private var image: UIImage?
+
+    var body: some View {
+        MeasureFrame(corners: card.analysis?.condition.corners, guides: card.centering, isQuiet: !isFront) {
+            CardFace(image: image ?? card.photo.flatMap { UIImage(data: $0) }, name: card.name, width: width)
+        }
+        .contentShape(Rectangle())
+        .task(id: card.id) { image = card.largePhoto.flatMap { UIImage(data: $0) } }
     }
 }

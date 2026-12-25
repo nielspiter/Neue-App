@@ -52,6 +52,9 @@ public struct PaywallContent: Sendable {
     /// Schild am Jahresabo mit dem umgerechneten Monatspreis in Zahlen, z. B. „%@ im Monat“ (Betrag aus StoreKit).
     /// `nil` = „Günstiger pro Monat“ wie bisher. Beides nur, wenn das Jahresabo pro Monat wirklich günstiger ist.
     public var monthlyPriceFormat: String?
+    /// Knappe Fassung des ruhigen Aufbaus: Abbuchungstag und Kündigung stehen nur einmal, direkt unter dem Kaufknopf;
+    /// die übrigen Sätze ohne Symbole. Standard: aus.
+    public var isBrief = false
 
     public init(headline: String, subheadline: String? = nil, benefits: [PaywallBenefit], symbol: String = "sparkles", freeNote: String? = nil) {
         self.headline = headline
@@ -191,7 +194,7 @@ public struct PaywallView: View {
                         calmTop
                         plans(sideBySide: false)
                         calmFacts
-                        calmBenefits
+                        if !content.benefits.isEmpty { calmBenefits }
                     }
                 }
                 .padding(.horizontal, 22)
@@ -334,7 +337,27 @@ public struct PaywallView: View {
     }
 
     /// Die zwei Sätze, die Vertrauen schaffen: wann zum ersten Mal abgebucht wird und was gratis bleibt.
-    private var calmFacts: some View {
+    @ViewBuilder private var calmFacts: some View {
+        if content.isBrief { briefFacts } else { fullFacts }
+    }
+
+    /// Nur, was unter dem Kaufknopf noch nicht steht: was gratis bleibt und die Erinnerung vor Testende.
+    private var briefFacts: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let freeNote = content.freeNote { briefFact(freeNote) }
+            if let reminderText { briefFact(reminderText) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func briefFact(_ text: String) -> some View {
+        Text(text)
+            .font(theme.font(.subheadline))
+            .foregroundStyle(Color.readableSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var fullFacts: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let selected, selected.trialDays > 0, !selected.isOneTime {
                 calmFact("calendar", L("paywall.calm.charge", selected.trialDays, CoreText.longDate(chargeDay(for: selected))))

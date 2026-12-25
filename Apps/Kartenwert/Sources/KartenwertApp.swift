@@ -34,6 +34,8 @@ struct KartenwertApp: App {
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.onboardingHero, AnyView(WelcomeHero()))
+            .environment(\.paywallHero, AnyView(PaywallHero()))
             .onChange(of: languageRaw) { _, _ in
                 CoreText.apply(language: AppLang.choice(), overrides: AppRecipe.coreTexts)
                 core.paywall = AppRecipe.paywall

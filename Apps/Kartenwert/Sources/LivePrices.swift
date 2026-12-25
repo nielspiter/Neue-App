@@ -14,6 +14,15 @@ struct LiveQuote: Equatable {
     var link: URL? = nil
     /// Stand des Preises laut Quelle; `nil`, wenn die Quelle keinen nennt.
     var asOf: Date? = nil
+    /// Niedrigster und höchster Durchschnitt derselben Quelle; `nil`, wenn sie nur einen Wert nennt.
+    var low: Double? = nil
+    var high: Double? = nil
+
+    /// Spanne zum Anzeigen, nur wenn sie von der Quelle stammt und wirklich etwas auseinanderliegt.
+    var range: ClosedRange<Double>? {
+        guard let low, let high, low > 0, high > low, valueText(low, currency: currency) != valueText(high, currency: currency) else { return nil }
+        return low...high
+    }
 
     /// „TCGdex, Stand 24. Dez. 2026“ oder, ohne Stand der Quelle, „Scryfall, abgerufen am 24. Dez. 2026“.
     var stamp: String {
@@ -70,13 +79,15 @@ enum LivePrices {
             return nil
         }
         guard let found, found.value > 0 else { return nil }
-        return LiveQuote(trend: found.value, currency: "EUR", source: source, fetchedAt: .now, link: found.link, asOf: found.asOf)
+        return LiveQuote(trend: found.value, currency: "EUR", source: source, fetchedAt: .now, link: found.link, asOf: found.asOf, low: found.low, high: found.high)
     }
 
     struct Found: Equatable {
         var value: Double
         var link: URL?
         var asOf: Date?
+        var low: Double?
+        var high: Double?
     }
 
     // MARK: Abfragen
@@ -247,6 +258,7 @@ enum LivePrices {
         if has("firstEdition") { return nil }
         let main = number(market["trend"]), second = number(market["trend-holo"])
         let value: Double?
+        var suffix = ""
         switch finish {
         case .normal:
             value = main
@@ -255,9 +267,13 @@ enum LivePrices {
             value = has("holo") && !has("normal") ? main : nil
         case .reverse:
             value = has("reverse") && !(has("holo") && has("normal")) ? second : nil
+            suffix = "-holo"
         }
         guard let value else { return nil }
-        return Found(value: value, link: link, asOf: isoDate(market["updated"] as? String))
+        // Die Spanne kommt ganz aus der Datenbank: Durchschnitt von gestern, der letzten 7 und der letzten 30 Tage.
+        let averages = ["avg1", "avg7", "avg30"].compactMap { number(market[$0 + suffix]) }
+        let all = averages.count >= 2 ? averages + [value] : []
+        return Found(value: value, link: link, asOf: isoDate(market["updated"] as? String), low: all.min(), high: all.max())
     }
 
     static func parseTCGdex(_ data: Data, finish: CardFinish, isFirstEdition: Bool = false) -> Found? {

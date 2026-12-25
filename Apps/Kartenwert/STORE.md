@@ -4,7 +4,8 @@ Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel und 
 Grundlage: Code dieses Zweigs und das Datenblatt in `APP.md`. Ersetzt die Fassung vom 14.12.2026, die noch Preisspannen der KI versprach.
 
 Regeln für diese Texte:
-- Ein Preis hat immer eine Quelle und ein Datum, sonst heißt es „Preis unbekannt“. Keine geschätzten Beträge, keine Spannen,
+- Ein Preis hat immer eine Quelle und ein Datum, sonst heißt es „Preis unbekannt“. Keine geschätzten Beträge, keine geschätzten Spannen
+  (eine Spanne steht nur da, wenn die Quelle mehrere Durchschnitte nennt),
   keine Trefferquote, keine Nutzerzahlen, keine Sterne.
 - Keine Echtheitsprüfung, keine sichere Grading-Note, keine Kauf- oder Anlageempfehlung.
 - Spielnamen und eBay nur als Sachangabe in der Beschreibung, nie in Name, Untertitel, Stichwörtern oder Bildern.

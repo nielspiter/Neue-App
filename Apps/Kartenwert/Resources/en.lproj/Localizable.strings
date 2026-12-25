@@ -59,6 +59,15 @@
 "bundle.unknown.one" = "The price of 1 card is unknown. Check real sales first.";
 "bundle.unknown.other" = "The price of %d cards is unknown. Check real sales first.";
 
+/* center */
+"center.again" = "Measure again";
+"center.help" = "Drag the lines to the edge of the picture. Perfectly centred would be 50 : 50.";
+"center.leftRight" = "left to right";
+"center.measure" = "Measure centring yourself";
+"center.none" = "Estimated from the photo. With four lines you can measure it exactly.";
+"center.result" = "Measured by you: %1$@ left to right, %2$@ top to bottom.";
+"center.topBottom" = "top to bottom";
+
 /* choose */
 "choose.back" = "Back";
 "choose.check" = "Is this your edition?";
@@ -82,7 +91,7 @@
 
 /* coin */
 "coin.choose.navTitle" = "Check coin";
-"coin.delete.confirm" = "Really remove this coin?";
+"coin.delete.confirm" = "Really remove “%@”?";
 "coin.discard.title" = "This coin is not in your collection yet.";
 "coin.fix.country" = "Country";
 "coin.fix.mint" = "Mint mark";
@@ -158,6 +167,9 @@
 "csv.variant" = "Variant";
 
 /* demo */
+"demo.coin.country" = "Germany";
+"demo.coin.wear" = "Slightly worn at the highest points.";
+"demo.flaw" = "Small light spot on the bottom left corner";
 "demo.source" = "Sample database";
 
 /* detail */
@@ -165,7 +177,7 @@
 "detail.broken.body" = "The saved data is damaged. Remove the entry and photograph the piece again.";
 "detail.broken.title" = "Entry cannot be read";
 "detail.delete" = "Remove from collection";
-"detail.delete.confirm" = "Really remove this card?";
+"detail.delete.confirm" = "Really remove “%@”?";
 "detail.favorite" = "Mark as favourite";
 "detail.forTrade" = "Mark for sale";
 "detail.gain" = "%@ more than you paid";
@@ -178,6 +190,9 @@
 "detail.total.one" = "%1$d piece: %2$@";
 "detail.total.other" = "%1$d pieces together: %2$@";
 "detail.unfavorite" = "Remove from favourites";
+
+/* example */
+"example.tag" = "Example with invented cards";
 
 /* fix */
 "fix.button" = "Something wrong? Edit details";
@@ -241,6 +256,21 @@
 "history.notYet" = "The line appears once there are prices from two months.";
 "history.title" = "Market prices over time";
 "history.value" = "Value";
+
+/* inspect */
+"inspect.corner.bl" = "Bottom left corner";
+"inspect.corner.br" = "Bottom right corner";
+"inspect.corner.tl" = "Top left corner";
+"inspect.corner.tr" = "Top right corner";
+"inspect.corners" = "Look for light spots and rounded tips.";
+"inspect.edge.bottom" = "bottom";
+"inspect.edge.left" = "left";
+"inspect.edge.right" = "right";
+"inspect.edge.top" = "top";
+"inspect.edges" = "Light spots along the edge are wear.";
+"inspect.notCut" = "The card’s border was not clear in this photo. On a dark, plain surface the close-up works.";
+"inspect.score" = "%1$@: %2$d out of 10";
+"inspect.surface" = "Enlarge the card with two fingers. Fine scratches are easier to see under a lamp.";
 
 /* kind */
 "kind.coin" = "Coin";
@@ -309,13 +339,10 @@
 "own.label" = "My price per card";
 
 /* paywall */
-"paywall.b.binder" = "Binder pages with the missing numbers";
-"paywall.b.export" = "Collection as a spreadsheet";
-"paywall.b.live" = "Market prices with source and date";
-"paywall.b.scans" = "Identify cards and coins from a photo";
 "paywall.free" = "Collection, market prices and spreadsheet stay free without a subscription.";
-"paywall.headline" = "Photograph the whole collection";
-"paywall.sub" = "As many cards and coins as you like.";
+"paywall.headline" = "Go through the whole box";
+"paywall.perMonth" = "%@ a month";
+"paywall.sub" = "Identify as many cards and coins by photo as you like.";
 
 /* pile */
 "pile.hint" = "To add them, photograph each one on its own.";
@@ -328,6 +355,7 @@
 "price.open.detail" = "A price appears once the edition is certain.";
 "price.open.title" = "Edition still open";
 "price.own.detail" = "Entered by you on %@";
+"price.range.note" = "Market price %@. The range shows the averages of yesterday, 7 and 30 days.";
 "price.unknown.coin" = "There is no free price database for coins.";
 "price.unknown.database" = "We found no market price for exactly this edition.";
 "price.unknown.detail" = "There is no free price database for this card.";
@@ -360,15 +388,8 @@
 "q.goal.title" = "What's your plan?";
 "q.goal.value" = "Know the value";
 "q.goal.value.sub" = "Track my collection";
-"q.welcome.l1" = "The exact edition";
-"q.welcome.l1.detail" = "Set, number and finish, because the price depends on them.";
-"q.welcome.l2" = "Prices only with a source";
-"q.welcome.l2.detail" = "If we do not know one, it says “unknown”, and you see real sales.";
-"q.welcome.l3" = "Your binder, gaps included";
-"q.welcome.l3.detail" = "You see at once which numbers you still need.";
-"q.welcome.privacy" = "Your collection is saved only on your iPhone. To identify a piece, the photo goes to the AI service. For market prices, only details about the card go to free card databases.";
 "q.welcome.sub" = "Photograph trading cards and coins and put them in your binder.";
-"q.welcome.title" = "Which card is this, and what is it worth?";
+"q.welcome.title" = "Which card is it, and how well preserved?";
 
 /* quote */
 "quote.asOf" = "%1$@, as of %2$@";
@@ -414,6 +435,7 @@
 "road.fifty.d" = "That fills at least six binder pages.";
 "road.first" = "First card in your binder";
 "road.first.d" = "Photograph a card and add it.";
+"road.next" = "Next: %@";
 "road.protect" = "Protect your best card";
 "road.protect.d" = "Set sleeve, toploader or graded for one card.";
 "road.ten" = "10 different cards";
@@ -424,7 +446,6 @@
 "road.value500.d" = "Time to think about grading your best cards.";
 
 /* scan */
-"scan.button" = "Photograph a card";
 "scan.describe" = "Optional: language, edition or anything special (e.g. “1st edition, German”)";
 "scan.extra.back" = "Back";
 "scan.extra.back.hint" = "The back shows edges and corners especially well.";
@@ -455,11 +476,9 @@
 "start.free.one" = "%d free identification left";
 "start.free.other" = "%d free identifications left";
 "start.noPrice" = "No price yet";
-"start.openCollection" = "Open collection";
 "start.priced" = "%1$d of %2$d with a price";
 "start.recent" = "Recently identified";
 "start.scan" = "Photograph a card or coin";
-"start.value" = "Your collection";
 
 /* storage */
 "storage.binder" = "Binder";
@@ -483,6 +502,8 @@
 "tier.valuable.tip" = "Worth selling on its own. Keep it well protected until then.";
 
 /* value */
+"value.badge.done" = "Achieved";
+"value.badge.open" = "Still open";
 "value.badges" = "Badges";
 "value.badges.count" = "%1$d of %2$d";
 "value.byGame" = "Value by type";
@@ -491,6 +512,5 @@
 "value.foreign.few" = "%d pieces in another currency are not included.";
 "value.foreign.one" = "%d piece in another currency is not included.";
 "value.foreign.other" = "%d pieces in another currency are not included.";
-"value.roadmap" = "Your collection’s path";
 "value.sources" = "%1$d from databases, %2$d entered by you";
 "value.trade.title" = "Marked for sale";

@@ -37,7 +37,7 @@ struct CoinDetailView: View {
                 .accessibilityLabel(T("detail.more"))
             }
         }
-        .confirmationDialog(T("coin.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+        .confirmationDialog(T("coin.delete.confirm", coin.name), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("detail.delete"), role: .destructive) {
                 dismiss()
                 onDeleted()
@@ -57,7 +57,7 @@ struct CoinDetailView: View {
     private func content(_ analysis: CoinAnalysis) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                CoinPicture(data: coin.photo, size: 200).frame(maxWidth: .infinity)
+                CoinPicture(data: coin.photo, size: 200).coinRing().frame(maxWidth: .infinity)
                 CoinHeading(analysis: analysis)
                 if coin.identityConfirmed {
                     PriceBlock(basis: coin.priceBasis, currency: coin.currencyCode, quantity: coin.quantity,

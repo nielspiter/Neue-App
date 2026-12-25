@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Eine Karte der Sammlung: Bild, Ausgabe, Preis, dann eigenes Exemplar, Zustand und Grading.
+/// Eine Karte der Sammlung: unter der Lupe, Ausgabe, Preis, dann eigenes Exemplar und Grading.
 struct CardDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -12,6 +12,7 @@ struct CardDetailView: View {
     var onDeleted: () -> Void = {}
 
     @State private var loadingLive = false
+    @State private var image: UIImage?
     @State private var confirmDelete = false
     @State private var showListing = false
     @State private var showEdit = false
@@ -53,7 +54,7 @@ struct CardDetailView: View {
                 .accessibilityLabel(T("detail.more"))
             }
         }
-        .confirmationDialog(T("detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+        .confirmationDialog(T("detail.delete.confirm", card.name), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("detail.delete"), role: .destructive) {
                 dismiss()
                 onDeleted()
@@ -72,6 +73,7 @@ struct CardDetailView: View {
             }
         }
         .task {
+            image = (card.largePhoto ?? card.photo).flatMap { UIImage(data: $0) }
             if Valuation.isStale(card.marketTriedAt ?? card.marketCheckedAt) { await refresh() }
         }
     }
@@ -79,8 +81,15 @@ struct CardDetailView: View {
     private func content(_ analysis: CardAnalysis) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                CardThumb(data: card.photo, name: card.name, width: 200)
-                    .frame(maxWidth: .infinity)
+                if card.identityConfirmed {
+                    InspectionStage(image: image, name: card.name, isCut: card.largePhoto != nil, condition: analysis.condition,
+                                    guides: card.centering, width: 208, explains: true) { measured in
+                        card.centering = measured
+                        save()
+                    }
+                } else {
+                    CardFace(image: image, name: card.name, width: 170).frame(maxWidth: .infinity)
+                }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(card.name).font(KWStyle.head(26, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
                     Text(([card.gameKind.title] + [analysis.card.line]).filter { !$0.isEmpty }.joined(separator: " · "))
@@ -110,28 +119,16 @@ struct CardDetailView: View {
                    soldURL: Valuation.soldItemsURL(analysis),
                    caveat: Valuation.marketCaveat(card: analysis.card, condition: analysis.condition),
                    unknownText: UnknownPrice.text(analysis), alsoMarket: card.liveQuote)
-        KWPanel {
-            VStack(alignment: .leading, spacing: 6) {
-                AmountField(label: T("own.label"), currency: card.currencyCode, value: card.ownPrice) { value in
-                    card.setOwnPrice(value)
-                    save()
-                }
-                Text(T("own.hint")).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
         if let tier = Valuation.tier(of: card.priceBasis) {
             Text(tier.tip)
                 .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        Button(T("listing.button")) { showListing = true }.buttonStyle(.kwFilled)
+        Button(T("listing.button")) { showListing = true }.buttonStyle(.kwOutline)
 
         KWSectionTitle(T("detail.mine"))
         KWPanel { myCopy }
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity) }
-        KWSectionTitle(T("result.condition"))
-        ConditionSection(condition: analysis.condition)
         if card.storage != "graded" {
             KWSectionTitle(T("grading.title"))
             GradingSection(card: card, analysis: analysis, onChange: save)
@@ -143,6 +140,15 @@ struct CardDetailView: View {
         VStack(alignment: .leading, spacing: 12) {
             Stepper(value: Binding(get: { card.quantity }, set: { card.quantity = $0; save() }), in: 1...999) {
                 Text(T("result.quantity", card.quantity)).monospacedDigit()
+            }
+            KWHairline()
+            VStack(alignment: .leading, spacing: 6) {
+                AmountField(label: T("own.label"), currency: card.currencyCode, value: card.ownPrice) { value in
+                    card.setOwnPrice(value)
+                    save()
+                }
+                Text(T("own.hint")).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             KWHairline()
             AmountField(label: T("detail.paid"), currency: card.currencyCode, value: card.purchasePrice) { value in

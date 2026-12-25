@@ -16,8 +16,7 @@ struct ValueView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     if cards.isEmpty && coins.isEmpty {
-                        EmptyStateView(systemImage: "chart.bar", title: T("value.empty.title"),
-                                       message: T("value.empty.body"), actionTitle: T("start.scan"), action: onScan)
+                        empty
                     } else {
                         totals
                         if cards.contains(where: { $0.liveQuote != nil }) {
@@ -29,16 +28,7 @@ struct ValueView: View {
                         if cards.contains(where: \.priceBasis.isProven) { byGame }
                         saleList
                     }
-                    if !cards.isEmpty {
-                        VStack(alignment: .leading, spacing: 14) {
-                            KWSectionTitle(T("value.roadmap"))
-                            RoadmapView(steps: roadmapSteps)
-                        }
-                    }
-                    VStack(alignment: .leading, spacing: 14) {
-                        KWSectionTitle(T("value.badges"), trailing: T("value.badges.count", badges.unlocked.count, badges.all.count))
-                        BadgeGrid(store: badges)
-                    }
+                    if !(cards.isEmpty && coins.isEmpty) { milestones }
                 }
                 .foregroundStyle(KWStyle.fg)
                 .padding(.horizontal, 20)
@@ -48,6 +38,32 @@ struct ValueView: View {
             .navigationTitle(T("tab.value"))
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showBundle) { BundleListingSheet(cards: cards) }
+        }
+    }
+
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            Text(T("value.empty.title")).font(KWStyle.head(28, relativeTo: .title)).accessibilityAddTraits(.isHeader)
+            Text(T("value.empty.body")).font(KWStyle.body(17, relativeTo: .body)).foregroundStyle(KWStyle.mute)
+            SetRuler(owned: [], total: 0).padding(.vertical, 28)
+            Button(T("start.scan"), action: onScan).buttonStyle(.kwFilled)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Abzeichen als Karten: geschaffte liegen in der Tasche, offene sind noch leer. Darüber der nächste Schritt.
+    private var milestones: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            KWSectionTitle(T("value.badges"), trailing: T("value.badges.count", badges.unlocked.count, badges.all.count))
+            if !cards.isEmpty, let next = Valuation.milestones(cards).first(where: { !$0.reached }) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("road.next", T("road.\(next.id)"))).font(KWStyle.body(16, weight: .semibold, relativeTo: .headline))
+                    Text(T("road.\(next.id).d")).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+            }
+            MilestoneShelf(store: badges)
         }
     }
 
@@ -134,22 +150,48 @@ struct ValueView: View {
             }
         }
     }
+}
 
-    private var roadmapSteps: [RoadmapStep] {
-        let milestones = Valuation.milestones(cards)
-        let firstOpen = milestones.firstIndex { !$0.reached }
-        return milestones.enumerated().map { index, milestone in
-            let state: RoadmapStep.Status = milestone.reached ? .done : (index == firstOpen ? .current : .upcoming)
-            let action: (() -> Void)? = state == .current && ["first", "ten", "fifty"].contains(milestone.id) ? onScan : nil
-            return RoadmapStep(
-                id: milestone.id,
-                title: T("road.\(milestone.id)"),
-                detail: T("road.\(milestone.id).d"),
-                state: state,
-                actionTitle: action == nil ? nil : T("scan.button"),
-                action: action
-            )
+/// Reihe von Abzeichen in Kartenform, ohne Symbole.
+struct MilestoneShelf: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let store: BadgeStore
+
+    var body: some View {
+        // Geschaffte zuerst.
+        let ordered = store.all.filter { store.isUnlocked($0.id) } + store.all.filter { !store.isUnlocked($0.id) }
+        let large = typeSize.isAccessibilitySize
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: large ? 260 : 104), spacing: 10, alignment: .top)], spacing: 10) {
+            ForEach(ordered) { badge in slip(badge, isDone: store.isUnlocked(badge.id), large: large) }
         }
+    }
+
+    private func slip(_ badge: Badge, isDone: Bool, large: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        return VStack(alignment: .leading, spacing: 4) {
+            Spacer(minLength: 0)
+            Text(badge.title)
+                .font(KWStyle.body(14, weight: .semibold, relativeTo: .subheadline))
+                .foregroundStyle(isDone ? KWStyle.fg : KWStyle.mute)
+            Text(badge.detail)
+                .font(KWStyle.body(11, relativeTo: .caption2))
+                .foregroundStyle(KWStyle.mute)
+        }
+        .multilineTextAlignment(.leading)
+        .minimumScaleFactor(0.8)
+        .padding(12)
+        .frame(maxWidth: .infinity, minHeight: large ? 0 : 148, alignment: .bottomLeading)
+        .background {
+            if isDone {
+                shape.fill(KWStyle.card)
+                shape.strokeBorder(KWStyle.pocket, lineWidth: 0.5)
+                RoundedRectangle(cornerRadius: 3, style: .continuous).strokeBorder(KWStyle.ac, lineWidth: 1).padding(5)
+            } else {
+                PocketCorners().stroke(KWStyle.tick, style: StrokeStyle(lineWidth: 1.5, lineCap: .round)).padding(1)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(isDone ? T("value.badge.done") : T("value.badge.open"))
     }
 }
 
@@ -188,11 +230,7 @@ struct ProfileScreen: View {
                     Text(T("profile.gradingCost.footer"))
                 }
                 Section {
-                    Text(T("profile.sources.body")).font(.footnote).foregroundStyle(KWStyle.mute)
-                } header: {
-                    Text(T("profile.sources")).textCase(nil)
-                } footer: {
-                    Text(T("profile.independent"))
+                    NavigationLink { SourcesPage() } label: { Text(T("profile.sources")) }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -219,6 +257,24 @@ struct ProfileScreen: View {
         badges.reset()
         gradingCost = Valuation.gradingCost
         languageRaw = ""
+    }
+}
+
+/// Woher die Preise kommen und was dafür übertragen wird.
+struct SourcesPage: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text(T("profile.sources.body")).font(KWStyle.body(16, relativeTo: .body)).foregroundStyle(KWStyle.fg)
+                Text(T("profile.independent")).font(KWStyle.body(14, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(20)
+        }
+        .kwScreen()
+        .navigationTitle(T("profile.sources"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

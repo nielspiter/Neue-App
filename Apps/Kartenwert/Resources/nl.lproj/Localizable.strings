@@ -59,6 +59,15 @@
 "bundle.unknown.one" = "Van 1 kaart is de prijs onbekend. Bekijk eerst echte verkopen.";
 "bundle.unknown.other" = "Van %d kaarten is de prijs onbekend. Bekijk eerst echte verkopen.";
 
+/* center */
+"center.again" = "Opnieuw meten";
+"center.help" = "Sleep de lijnen naar de rand van de afbeelding. Precies gecentreerd is 50 : 50.";
+"center.leftRight" = "links tegen rechts";
+"center.measure" = "Centrering zelf meten";
+"center.none" = "Geschat op basis van de foto. Met vier lijnen meet je het precies na.";
+"center.result" = "Door jou gemeten: %1$@ links tegen rechts, %2$@ boven tegen onder.";
+"center.topBottom" = "boven tegen onder";
+
 /* choose */
 "choose.back" = "Terug";
 "choose.check" = "Is dit jouw editie?";
@@ -82,7 +91,7 @@
 
 /* coin */
 "coin.choose.navTitle" = "Munt controleren";
-"coin.delete.confirm" = "Deze munt echt verwijderen?";
+"coin.delete.confirm" = "“%@” echt verwijderen?";
 "coin.discard.title" = "Deze munt zit nog niet in je verzameling.";
 "coin.fix.country" = "Land";
 "coin.fix.mint" = "Muntteken";
@@ -158,6 +167,9 @@
 "csv.variant" = "Variant";
 
 /* demo */
+"demo.coin.country" = "Duitsland";
+"demo.coin.wear" = "Licht gesleten op de hoogste punten.";
+"demo.flaw" = "Klein licht plekje op de hoek linksonder";
 "demo.source" = "Voorbeelddatabase";
 
 /* detail */
@@ -165,7 +177,7 @@
 "detail.broken.body" = "De bewaarde gegevens zijn beschadigd. Verwijder het item en fotografeer het opnieuw.";
 "detail.broken.title" = "Item niet leesbaar";
 "detail.delete" = "Uit verzameling verwijderen";
-"detail.delete.confirm" = "Deze kaart echt verwijderen?";
+"detail.delete.confirm" = "“%@” echt verwijderen?";
 "detail.favorite" = "Als favoriet markeren";
 "detail.forTrade" = "Markeren om te verkopen";
 "detail.gain" = "%@ meer dan betaald";
@@ -178,6 +190,9 @@
 "detail.total.one" = "%1$d stuk: %2$@";
 "detail.total.other" = "%1$d stuks samen: %2$@";
 "detail.unfavorite" = "Uit favorieten verwijderen";
+
+/* example */
+"example.tag" = "Voorbeeld met verzonnen kaarten";
 
 /* fix */
 "fix.button" = "Klopt er iets niet? Wijzigen";
@@ -241,6 +256,21 @@
 "history.notYet" = "De lijn verschijnt zodra er prijzen van twee maanden zijn.";
 "history.title" = "Marktprijzen door de tijd";
 "history.value" = "Waarde";
+
+/* inspect */
+"inspect.corner.bl" = "Hoek linksonder";
+"inspect.corner.br" = "Hoek rechtsonder";
+"inspect.corner.tl" = "Hoek linksboven";
+"inspect.corner.tr" = "Hoek rechtsboven";
+"inspect.corners" = "Let op lichte puntjes en ronde hoeken.";
+"inspect.edge.bottom" = "onder";
+"inspect.edge.left" = "links";
+"inspect.edge.right" = "rechts";
+"inspect.edge.top" = "boven";
+"inspect.edges" = "Lichte plekken langs de rand zijn slijtage.";
+"inspect.notCut" = "De rand van de kaart was op deze foto niet duidelijk. Op een donkere, rustige ondergrond werkt de close-up.";
+"inspect.score" = "%1$@: %2$d van 10";
+"inspect.surface" = "Vergroot de kaart met twee vingers. Fijne krasjes zie je beter onder een lamp.";
 
 /* kind */
 "kind.coin" = "Munt";
@@ -309,13 +339,10 @@
 "own.label" = "Mijn prijs per kaart";
 
 /* paywall */
-"paywall.b.binder" = "Mappagina’s met de ontbrekende nummers";
-"paywall.b.export" = "Verzameling als tabel";
-"paywall.b.live" = "Marktprijzen met bron en datum";
-"paywall.b.scans" = "Kaarten en munten herkennen via foto";
 "paywall.free" = "Verzameling, marktprijzen en tabel blijven gratis zonder abonnement.";
-"paywall.headline" = "Fotografeer je hele verzameling";
-"paywall.sub" = "Zoveel kaarten en munten als je wilt.";
+"paywall.headline" = "De hele doos nalopen";
+"paywall.perMonth" = "%@ per maand";
+"paywall.sub" = "Herken zoveel kaarten en munten per foto als je wilt.";
 
 /* pile */
 "pile.hint" = "Fotografeer ze één voor één om ze toe te voegen.";
@@ -328,6 +355,7 @@
 "price.open.detail" = "Een prijs komt er pas als de editie vaststaat.";
 "price.open.title" = "Editie nog open";
 "price.own.detail" = "Door jou ingevuld op %@";
+"price.range.note" = "Marktprijs %@. De marge toont de gemiddelden van gisteren, 7 en 30 dagen.";
 "price.unknown.coin" = "Voor munten is er geen vrije prijsdatabase.";
 "price.unknown.database" = "We vonden geen marktprijs voor precies deze editie.";
 "price.unknown.detail" = "Voor deze kaart is er geen vrije prijsdatabase.";
@@ -360,15 +388,8 @@
 "q.goal.title" = "Wat ben je van plan?";
 "q.goal.value" = "De waarde weten";
 "q.goal.value.sub" = "Mijn collectie bijhouden";
-"q.welcome.l1" = "De precieze editie";
-"q.welcome.l1.detail" = "Set, nummer en uitvoering, want daar hangt de prijs van af.";
-"q.welcome.l2" = "Prijzen alleen met bron";
-"q.welcome.l2.detail" = "Weten we het niet, dan staat er ‘onbekend’ en zie je echte verkopen.";
-"q.welcome.l3" = "Je map, met de gaten";
-"q.welcome.l3.detail" = "Je ziet meteen welke nummers je nog mist.";
-"q.welcome.privacy" = "Je verzameling wordt alleen op je iPhone opgeslagen. Voor het herkennen gaat de foto naar de AI-dienst. Voor marktprijzen gaan alleen gegevens over de kaart naar vrije kaartdatabases.";
 "q.welcome.sub" = "Fotografeer verzamelkaarten en munten en stop ze in je map.";
-"q.welcome.title" = "Welke kaart is dit, en wat is ze waard?";
+"q.welcome.title" = "Welke kaart is het, en hoe goed is hij bewaard?";
 
 /* quote */
 "quote.asOf" = "%1$@, stand %2$@";
@@ -414,6 +435,7 @@
 "road.fifty.d" = "Daarmee vul je minstens zes mappagina’s.";
 "road.first" = "Eerste kaart in je map";
 "road.first.d" = "Fotografeer een kaart en voeg hem toe.";
+"road.next" = "Volgende: %@";
 "road.protect" = "Bescherm je beste kaart";
 "road.protect.d" = "Kies bij een kaart sleeve, toploader of gegradeerd.";
 "road.ten" = "10 verschillende kaarten";
@@ -424,7 +446,6 @@
 "road.value500.d" = "Tijd om na te denken over het graden van je beste kaarten.";
 
 /* scan */
-"scan.button" = "Kaart fotograferen";
 "scan.describe" = "Optioneel: taal, editie of iets bijzonders (bijv. ‘1st edition, Duits’)";
 "scan.extra.back" = "Achterkant";
 "scan.extra.back.hint" = "De achterkant laat randen en hoeken extra goed zien.";
@@ -455,11 +476,9 @@
 "start.free.one" = "Nog %d gratis herkenning";
 "start.free.other" = "Nog %d gratis herkenningen";
 "start.noPrice" = "Nog geen prijs";
-"start.openCollection" = "Verzameling openen";
 "start.priced" = "%1$d van %2$d met prijs";
 "start.recent" = "Onlangs herkend";
 "start.scan" = "Kaart of munt fotograferen";
-"start.value" = "Je verzameling";
 
 /* storage */
 "storage.binder" = "Map";
@@ -483,6 +502,8 @@
 "tier.valuable.tip" = "Los verkopen loont hier. Bescherm haar tot die tijd goed.";
 
 /* value */
+"value.badge.done" = "Behaald";
+"value.badge.open" = "Nog open";
 "value.badges" = "Badges";
 "value.badges.count" = "%1$d van %2$d";
 "value.byGame" = "Waarde per soort";
@@ -491,6 +512,5 @@
 "value.foreign.few" = "%d stuks in een andere valuta tellen niet mee.";
 "value.foreign.one" = "%d stuk in een andere valuta telt niet mee.";
 "value.foreign.other" = "%d stuks in een andere valuta tellen niet mee.";
-"value.roadmap" = "De weg van je verzameling";
 "value.sources" = "%1$d uit databases, %2$d door jou ingevuld";
 "value.trade.title" = "Te koop gemarkeerd";

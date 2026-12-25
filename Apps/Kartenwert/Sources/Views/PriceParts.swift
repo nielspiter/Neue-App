@@ -28,7 +28,13 @@ struct PriceBlock: View {
                 }
                 .frame(minHeight: 58)
             } else if let unit = basis.unit {
-                number(valueText(unit, currency: currency))
+                if case .market(_, let quote) = basis, let range = quote.range {
+                    number(rangeText(range, currency: currency))
+                    PriceBand(low: range.lowerBound, high: range.upperBound, now: unit)
+                    note(T("price.range.note", valueText(unit, currency: currency)))
+                } else {
+                    number(valueText(unit, currency: currency))
+                }
                 stamp
                 if quantity > 1 {
                     note(TN("detail.total", quantity, quantity, valueText(unit * Double(quantity), currency: currency)))
@@ -51,7 +57,7 @@ struct PriceBlock: View {
 
     private func number(_ text: String) -> some View {
         Text(text)
-            .font(KWStyle.number(48))
+            .font(KWStyle.number(40))
             .foregroundStyle(KWStyle.fg)
             .minimumScaleFactor(0.5)
             .lineLimit(1)
@@ -103,36 +109,6 @@ struct SoldItemsLink: View {
     }
 }
 
-/// Zustand: Stufe, was sie heißt, Teilnoten, sichtbare Mängel.
-struct ConditionSection: View {
-    let condition: CardCondition
-
-    var body: some View {
-        KWPanel {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(condition.title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
-                Text(T("grade.\(condition.safeGrade).help"))
-                    .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
-                ForEach(condition.parts) { part in
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(T("cond.\(part.key)"))
-                        Spacer(minLength: 8)
-                        Text(T("cond.score", part.value)).monospacedDigit().foregroundStyle(KWStyle.mute)
-                    }
-                    .font(KWStyle.body(15, relativeTo: .subheadline))
-                    .accessibilityElement(children: .combine)
-                }
-                ForEach(Array(condition.flaws.enumerated()), id: \.offset) { _, flaw in
-                    Text(flaw).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.warn)
-                }
-                Text(T("cond.photoNote")).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        .foregroundStyle(KWStyle.fg)
-    }
-}
-
 /// Hinweis, wenn etwas an der Echtheit auffällt.
 struct AuthenticityNote: View {
     let authenticity: Authenticity
@@ -140,7 +116,7 @@ struct AuthenticityNote: View {
     var body: some View {
         KWPanel {
             VStack(alignment: .leading, spacing: 6) {
-                Label(T("result.authenticity"), systemImage: "exclamationmark.shield")
+                Text(T("result.authenticity"))
                     .font(KWStyle.body(16, weight: .semibold, relativeTo: .headline))
                     .foregroundStyle(KWStyle.warn)
                 Text(authenticity.note.isEmpty ? T("result.authenticity.body") : authenticity.note)

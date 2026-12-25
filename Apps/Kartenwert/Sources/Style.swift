@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Grundstil von Valtago: ruhiger, kühler Grund, darauf die Karten als das Bunteste im Bild. Systemschrift, Zahlen rund,
+/// Grundstil von Valtago: ruhiger, kühler Grund, darauf die Karten als das Bunteste im Bild. Systemschrift, große Zahlen und Messwerte breit,
 /// fast schwarze Knöpfe, ein Blau nur für Auswahl, Links und die Verlaufslinie. Keine Farbverläufe auf Flächen.
 /// Alle Farben, Schriften und Maße stehen nur hier und in `AppRecipe.theme`.
 enum KWStyle {
@@ -38,6 +38,8 @@ enum KWStyle {
     static let soft = dynamic(0xEEF1F5, 0x23252C)
     /// Linie der Ordnertaschen.
     static let pocket = dynamic(0xDDE3EA, 0x343843)
+    /// Teilstriche der Lineale und die Winkel leerer Taschen.
+    static let tick = dynamic(0xB4BECA, 0x4A5060)
     /// Gesperrter Knopf: deutlich blasser, die Schrift bleibt lesbar.
     static let off = dynamic(0xDDE3EA, 0x2A2C33)
     static let onOff = dynamic(0x4A5360, 0xB4BAC4)
@@ -49,17 +51,22 @@ enum KWStyle {
     static let radius: CGFloat = 20
     static let hairline: CGFloat = 1
 
-    // MARK: Schriften (Systemschrift SF Pro / SF Pro Rounded)
+    // MARK: Schriften (Systemschrift SF Pro, Zahlen SF Pro Expanded)
 
-    /// Titel: halbfett, rund. Ab 36 pt eine große Zahl.
+    /// Titel: halbfett. Ab 36 pt eine große Zahl.
     static func head(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
         if size >= 36 { return number(size, relativeTo: style) }
-        return .system(size: scaled(size, style), weight: .semibold, design: .rounded)
+        return .system(size: scaled(size, style), weight: .semibold)
     }
 
     /// Große Wertzahl. Sie ist schon groß und wächst darum nur um höchstens 30 %.
     static func number(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
-        Font.system(size: min(scaled(size, style), size * 1.3), weight: .medium, design: .rounded).monospacedDigit()
+        Font.system(size: min(scaled(size, style), size * 1.3), weight: .semibold).width(.expanded).monospacedDigit()
+    }
+
+    /// Messwerte und Noten: dieselbe breite Ziffernform wie der Preis.
+    static func figure(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
+        Font.system(size: scaled(size, style), weight: .semibold).width(.expanded).monospacedDigit()
     }
 
     /// Preise in Listen und Zeilen.

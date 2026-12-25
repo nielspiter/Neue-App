@@ -1,89 +1,33 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-# Eigene Schalter: -startTab start|binder|value|profile, -shotSheet listing|bundle|detail|coin|lookup, -shotUnsure YES, -shotEdit YES.
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26 Fotos.
+# Eigene Schalter: -startTab start|binder|value|profile, -shotSheet listing|bundle|detail|coin|lookup, -shotUnsure YES, -shotEdit YES,
+# -shotInspect centering|corners|edges|surface (Prüfpunkt offen), -shotMeasure YES (Zentrierung messen).
+# Die Store-Fotos der übrigen Sprachen stehen in store/screenshots-sprachen.txt.
 1-begruessung -shotStage 0
-1-fragebogen-auswahl -shotStage 0 -shotQuestion 1
-1-fragebogen-ziel -shotStage 0 -shotQuestion 2
 2-start-leer -shotStage 2 -startTab start
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 2-start -shotStage 2 -seedDemo YES -startTab start
 3-ordner -shotStage 2 -seedDemo YES -startTab binder -kartenwert.binderLayout pages
 3-liste -shotStage 2 -seedDemo YES -startTab binder -kartenwert.binderLayout list
 3-muenzen -shotStage 2 -seedDemo YES -startTab binder -kartenwert.binderLayout coins
 3-karte -shotStage 2 -seedDemo YES -shotSheet detail
-3-muenze -shotStage 2 -seedDemo YES -shotSheet coin
+3-karte-ecken -shotStage 2 -seedDemo YES -shotSheet detail -shotInspect corners
+3-karte-messen -shotStage 2 -seedDemo YES -shotSheet detail -shotInspect centering -shotMeasure YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind card
 4-ergebnis-ausgabe -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind card -shotUnsure YES
-4-ergebnis-aendern -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind card -shotEdit YES
-4-ergebnis-muenze -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind coin -qaPhoto demo-coin
 5-wert -shotStage 2 -seedDemo YES -startTab value
 6-profil -shotStage 2 -seedDemo YES -startTab profile
-6-preis-nachsehen -shotStage 2 -seedDemo YES -shotSheet lookup
 6-einzel-inserat -shotStage 2 -seedDemo YES -shotSheet listing
-6-paket-inserat -shotStage 2 -seedDemo YES -shotSheet bundle
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 # Größte Schrift
 9-gross-start -shotStage 2 -seedDemo YES -startTab start -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-gross-ordner -shotStage 2 -seedDemo YES -startTab binder -kartenwert.binderLayout pages -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-gross-liste -shotStage 2 -seedDemo YES -startTab binder -kartenwert.binderLayout list -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-gross-karte -shotStage 2 -seedDemo YES -shotSheet detail -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind card -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-gross-ergebnis-ausgabe -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind card -shotUnsure YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-gross-ergebnis-muenze -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind coin -qaPhoto demo-coin -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-gross-wert -shotStage 2 -seedDemo YES -startTab value -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-gross-profil -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-gross-einzel-inserat -shotStage 2 -seedDemo YES -shotSheet listing -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-# Zwei Fremdsprachen mit langen Wörtern: Französisch und Polnisch
-10-fr-ordner -shotStage 2 -seedDemo YES -startTab binder -kartenwert.binderLayout pages -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr
+# Drei Fremdsprachen
+10-en-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind card -AppleLanguages (en) -AppleLocale en_GB -kartenwert.language en
 10-fr-karte -shotStage 2 -seedDemo YES -shotSheet detail -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr
-10-fr-ergebnis-ausgabe -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind card -shotUnsure YES -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr
-10-fr-profil -shotStage 2 -seedDemo YES -startTab profile -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr
-10-fr-einzel-inserat -shotStage 2 -seedDemo YES -shotSheet listing -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr
-10-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr
-10-pl-ordner -shotStage 2 -seedDemo YES -startTab binder -kartenwert.binderLayout pages -AppleLanguages (pl) -AppleLocale pl_PL -kartenwert.language pl
-10-pl-karte -shotStage 2 -seedDemo YES -shotSheet detail -AppleLanguages (pl) -AppleLocale pl_PL -kartenwert.language pl
-10-pl-ergebnis-ausgabe -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind card -shotUnsure YES -AppleLanguages (pl) -AppleLocale pl_PL -kartenwert.language pl
-10-pl-profil -shotStage 2 -seedDemo YES -startTab profile -AppleLanguages (pl) -AppleLocale pl_PL -kartenwert.language pl
-10-pl-einzel-inserat -shotStage 2 -seedDemo YES -shotSheet listing -AppleLanguages (pl) -AppleLocale pl_PL -kartenwert.language pl
 10-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL -kartenwert.language pl
-# Store-Bildschirmfotos je Sprache: Auswahl „L-“. Sprache der App über -kartenwert.language, Kern über -AppleLanguages.
-L-en-1-start -shotStage 2 -seedDemo YES -startTab start -AppleLanguages (en) -AppleLocale en_GB -kartenwert.language en
-L-en-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (en) -AppleLocale en_GB -kartenwert.language en
-L-en-3-muenze -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind coin -AppleLanguages (en) -AppleLocale en_GB -kartenwert.language en -qaPhoto demo-coin
-L-en-4-wert -shotStage 2 -seedDemo YES -startTab value -AppleLanguages (en) -AppleLocale en_GB -kartenwert.language en
-L-fr-1-start -shotStage 2 -seedDemo YES -startTab start -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr
-L-fr-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr
-L-fr-3-muenze -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind coin -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr -qaPhoto demo-coin
-L-fr-4-wert -shotStage 2 -seedDemo YES -startTab value -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr
-L-es-1-start -shotStage 2 -seedDemo YES -startTab start -AppleLanguages (es) -AppleLocale es_ES -kartenwert.language es
-L-es-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (es) -AppleLocale es_ES -kartenwert.language es
-L-es-3-muenze -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind coin -AppleLanguages (es) -AppleLocale es_ES -kartenwert.language es -qaPhoto demo-coin
-L-es-4-wert -shotStage 2 -seedDemo YES -startTab value -AppleLanguages (es) -AppleLocale es_ES -kartenwert.language es
-L-it-1-start -shotStage 2 -seedDemo YES -startTab start -AppleLanguages (it) -AppleLocale it_IT -kartenwert.language it
-L-it-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (it) -AppleLocale it_IT -kartenwert.language it
-L-it-3-muenze -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind coin -AppleLanguages (it) -AppleLocale it_IT -kartenwert.language it -qaPhoto demo-coin
-L-it-4-wert -shotStage 2 -seedDemo YES -startTab value -AppleLanguages (it) -AppleLocale it_IT -kartenwert.language it
-L-pt-1-start -shotStage 2 -seedDemo YES -startTab start -AppleLanguages (pt) -AppleLocale pt_PT -kartenwert.language pt
-L-pt-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (pt) -AppleLocale pt_PT -kartenwert.language pt
-L-pt-3-muenze -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind coin -AppleLanguages (pt) -AppleLocale pt_PT -kartenwert.language pt -qaPhoto demo-coin
-L-pt-4-wert -shotStage 2 -seedDemo YES -startTab value -AppleLanguages (pt) -AppleLocale pt_PT -kartenwert.language pt
-L-nl-1-start -shotStage 2 -seedDemo YES -startTab start -AppleLanguages (nl) -AppleLocale nl_NL -kartenwert.language nl
-L-nl-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (nl) -AppleLocale nl_NL -kartenwert.language nl
-L-nl-3-muenze -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind coin -AppleLanguages (nl) -AppleLocale nl_NL -kartenwert.language nl -qaPhoto demo-coin
-L-nl-4-wert -shotStage 2 -seedDemo YES -startTab value -AppleLanguages (nl) -AppleLocale nl_NL -kartenwert.language nl
-L-pl-1-start -shotStage 2 -seedDemo YES -startTab start -AppleLanguages (pl) -AppleLocale pl_PL -kartenwert.language pl
-L-pl-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (pl) -AppleLocale pl_PL -kartenwert.language pl
-L-pl-3-muenze -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind coin -AppleLanguages (pl) -AppleLocale pl_PL -kartenwert.language pl -qaPhoto demo-coin
-L-pl-4-wert -shotStage 2 -seedDemo YES -startTab value -AppleLanguages (pl) -AppleLocale pl_PL -kartenwert.language pl
 dark
-8-begruessung-dunkel -shotStage 0
 8-start-dunkel -shotStage 2 -seedDemo YES -startTab start
 8-ordner-dunkel -shotStage 2 -seedDemo YES -startTab binder -kartenwert.binderLayout pages
-8-liste-dunkel -shotStage 2 -seedDemo YES -startTab binder -kartenwert.binderLayout list
-8-karte-dunkel -shotStage 2 -seedDemo YES -shotSheet detail
-8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind card
-8-ergebnis-ausgabe-dunkel -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind card -shotUnsure YES
-8-ergebnis-muenze-dunkel -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind coin -qaPhoto demo-coin
-8-wert-dunkel -shotStage 2 -seedDemo YES -startTab value
-8-profil-dunkel -shotStage 2 -seedDemo YES -startTab profile
+8-karte-dunkel -shotStage 2 -seedDemo YES -shotSheet detail -shotInspect edges
 8-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

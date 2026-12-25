@@ -59,6 +59,15 @@
 "bundle.unknown.one" = "Bei 1 Karte ist der Preis unbekannt. Sieh dir vorher echte Verkäufe an.";
 "bundle.unknown.other" = "Bei %d Karten ist der Preis unbekannt. Sieh dir vorher echte Verkäufe an.";
 
+/* center */
+"center.again" = "Neu messen";
+"center.help" = "Zieh die Linien auf den Rand des Bildes. Genau mittig wäre 50 : 50.";
+"center.leftRight" = "links zu rechts";
+"center.measure" = "Zentrierung selbst messen";
+"center.none" = "Nach Foto geschätzt. Mit vier Linien misst du es genau nach.";
+"center.result" = "Von dir gemessen: %1$@ links zu rechts, %2$@ oben zu unten.";
+"center.topBottom" = "oben zu unten";
+
 /* choose */
 "choose.back" = "Zurück";
 "choose.check" = "Passt diese Ausgabe?";
@@ -82,7 +91,7 @@
 
 /* coin */
 "coin.choose.navTitle" = "Münze prüfen";
-"coin.delete.confirm" = "Diese Münze wirklich entfernen?";
+"coin.delete.confirm" = "„%@“ wirklich entfernen?";
 "coin.discard.title" = "Diese Münze ist noch nicht abgelegt.";
 "coin.fix.country" = "Land";
 "coin.fix.mint" = "Prägezeichen";
@@ -158,6 +167,9 @@
 "csv.variant" = "Variante";
 
 /* demo */
+"demo.coin.country" = "Deutschland";
+"demo.coin.wear" = "Leicht abgegriffen an den höchsten Stellen.";
+"demo.flaw" = "Kleine helle Stelle an der Ecke unten links";
 "demo.source" = "Beispiel-Datenbank";
 
 /* detail */
@@ -165,7 +177,7 @@
 "detail.broken.body" = "Die gespeicherten Daten sind beschädigt. Entferne den Eintrag und fotografiere das Stück neu.";
 "detail.broken.title" = "Eintrag nicht lesbar";
 "detail.delete" = "Aus der Sammlung entfernen";
-"detail.delete.confirm" = "Diese Karte wirklich entfernen?";
+"detail.delete.confirm" = "„%@“ wirklich entfernen?";
 "detail.favorite" = "Als Lieblingskarte markieren";
 "detail.forTrade" = "Zum Verkaufen vormerken";
 "detail.gain" = "%@ mehr als bezahlt";
@@ -178,6 +190,9 @@
 "detail.total.one" = "%1$d Stück: %2$@";
 "detail.total.other" = "%1$d Stück zusammen: %2$@";
 "detail.unfavorite" = "Nicht mehr Lieblingskarte";
+
+/* example */
+"example.tag" = "Beispiel mit erfundenen Karten";
 
 /* fix */
 "fix.button" = "Stimmt etwas nicht? Angaben ändern";
@@ -241,6 +256,21 @@
 "history.notYet" = "Die Linie erscheint, sobald es Preise aus zwei Monaten gibt.";
 "history.title" = "Marktpreise über die Zeit";
 "history.value" = "Wert";
+
+/* inspect */
+"inspect.corner.bl" = "Ecke unten links";
+"inspect.corner.br" = "Ecke unten rechts";
+"inspect.corner.tl" = "Ecke oben links";
+"inspect.corner.tr" = "Ecke oben rechts";
+"inspect.corners" = "Achte auf helle Punkte und runde Spitzen.";
+"inspect.edge.bottom" = "unten";
+"inspect.edge.left" = "links";
+"inspect.edge.right" = "rechts";
+"inspect.edge.top" = "oben";
+"inspect.edges" = "Helle Stellen entlang der Kante sind Abrieb.";
+"inspect.notCut" = "Der Kartenrand war auf diesem Foto nicht klar zu sehen. Auf dunklem, ruhigem Untergrund klappt die Nahansicht.";
+"inspect.score" = "%1$@: %2$d von 10";
+"inspect.surface" = "Zieh die Karte mit zwei Fingern groß. Feine Kratzer siehst du besser unter einer Lampe.";
 
 /* kind */
 "kind.coin" = "Münze";
@@ -309,13 +339,10 @@
 "own.label" = "Mein Preis je Karte";
 
 /* paywall */
-"paywall.b.binder" = "Ordnerseiten mit den fehlenden Nummern";
-"paywall.b.export" = "Sammlung als Tabelle";
-"paywall.b.live" = "Marktpreise mit Quelle und Datum";
-"paywall.b.scans" = "Karten und Münzen per Foto bestimmen";
 "paywall.free" = "Sammlung, Marktpreise und Tabelle bleiben ohne Abo frei.";
-"paywall.headline" = "Die ganze Sammlung fotografieren";
-"paywall.sub" = "So viele Karten und Münzen, wie du willst.";
+"paywall.headline" = "Den ganzen Karton durchsehen";
+"paywall.perMonth" = "%@ im Monat";
+"paywall.sub" = "Unbegrenzt Karten und Münzen per Foto bestimmen.";
 
 /* pile */
 "pile.hint" = "Zum Ablegen jede einzeln fotografieren.";
@@ -328,6 +355,7 @@
 "price.open.detail" = "Einen Preis gibt es erst, wenn die Ausgabe feststeht.";
 "price.open.title" = "Ausgabe noch offen";
 "price.own.detail" = "Von dir eingetragen am %@";
+"price.range.note" = "Marktpreis %@. Die Spanne zeigt die Durchschnitte von gestern, 7 und 30 Tagen.";
 "price.unknown.coin" = "Für Münzen gibt es keine freie Preis-Datenbank.";
 "price.unknown.database" = "Zu genau dieser Ausgabe haben wir keinen Marktpreis gefunden.";
 "price.unknown.detail" = "Für diese Karte gibt es keine freie Preis-Datenbank.";
@@ -360,15 +388,8 @@
 "q.goal.title" = "Was hast du vor?";
 "q.goal.value" = "Wert kennen";
 "q.goal.value.sub" = "Sammlung erfassen";
-"q.welcome.l1" = "Die genaue Ausgabe";
-"q.welcome.l1.detail" = "Set, Nummer und Ausführung, denn davon hängt der Preis ab.";
-"q.welcome.l2" = "Preise nur mit Quelle";
-"q.welcome.l2.detail" = "Kennen wir keinen, steht da „unbekannt“, und du siehst echte Verkäufe.";
-"q.welcome.l3" = "Dein Ordner mit Lücken";
-"q.welcome.l3.detail" = "Du siehst sofort, welche Nummern dir noch fehlen.";
-"q.welcome.privacy" = "Deine Sammlung wird nur auf deinem iPhone gespeichert. Zum Bestimmen geht das Foto an den KI-Dienst. Für Marktpreise gehen nur Angaben zur Karte an freie Karten-Datenbanken.";
 "q.welcome.sub" = "Fotografiere Sammelkarten und Münzen und leg sie in deinen Ordner.";
-"q.welcome.title" = "Welche Karte ist das, und was ist sie wert?";
+"q.welcome.title" = "Welche Karte ist das, und wie gut ist sie erhalten?";
 
 /* quote */
 "quote.asOf" = "%1$@, Stand %2$@";
@@ -414,6 +435,7 @@
 "road.fifty.d" = "Damit füllst du mindestens sechs Ordnerseiten.";
 "road.first" = "Erste Karte im Ordner";
 "road.first.d" = "Fotografiere eine Karte und leg sie ab.";
+"road.next" = "Als Nächstes: %@";
 "road.protect" = "Beste Karte schützen";
 "road.protect.d" = "Stell bei einer Karte Hülle, Toploader oder Gegradet ein.";
 "road.ten" = "10 verschiedene Karten";
@@ -424,7 +446,6 @@
 "road.value500.d" = "Zeit, bei den besten Karten über Grading nachzudenken.";
 
 /* scan */
-"scan.button" = "Karte fotografieren";
 "scan.describe" = "Optional: Sprache, Edition oder Besonderheit (z. B. „1. Edition, deutsch“)";
 "scan.extra.back" = "Rückseite";
 "scan.extra.back.hint" = "Die Rückseite zeigt Kanten und Ecken besonders gut.";
@@ -455,11 +476,9 @@
 "start.free.one" = "Noch %d Bestimmung gratis";
 "start.free.other" = "Noch %d Bestimmungen gratis";
 "start.noPrice" = "Noch kein Preis";
-"start.openCollection" = "Sammlung öffnen";
 "start.priced" = "%1$d von %2$d mit Preis";
 "start.recent" = "Zuletzt bestimmt";
 "start.scan" = "Karte oder Münze fotografieren";
-"start.value" = "Deine Sammlung";
 
 /* storage */
 "storage.binder" = "Ordner";
@@ -483,6 +502,8 @@
 "tier.valuable.tip" = "Einzeln verkaufen lohnt sich hier. Bis dahin gut schützen.";
 
 /* value */
+"value.badge.done" = "Geschafft";
+"value.badge.open" = "Noch offen";
 "value.badges" = "Abzeichen";
 "value.badges.count" = "%1$d von %2$d";
 "value.byGame" = "Wert nach Art";
@@ -491,6 +512,5 @@
 "value.foreign.few" = "%d Stück in anderer Währung zählen nicht mit.";
 "value.foreign.one" = "%d Stück in anderer Währung zählt nicht mit.";
 "value.foreign.other" = "%d Stück in anderer Währung zählen nicht mit.";
-"value.roadmap" = "Der Weg deiner Sammlung";
 "value.sources" = "%1$d aus Datenbanken, %2$d von dir eingetragen";
 "value.trade.title" = "Zum Verkaufen vorgemerkt";

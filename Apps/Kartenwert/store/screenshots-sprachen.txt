@@ -1,0 +1,29 @@
+# Store-Bildschirmfotos je Sprache. Für einen Store-Lauf unten in ../screenshots.txt vor „dark“ einfügen und mit der Auswahl „L-“ starten.
+L-en-1-start -shotStage 2 -seedDemo YES -startTab start -AppleLanguages (en) -AppleLocale en_GB -kartenwert.language en
+L-en-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (en) -AppleLocale en_GB -kartenwert.language en
+L-en-3-muenze -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind coin -AppleLanguages (en) -AppleLocale en_GB -kartenwert.language en -qaPhoto demo-coin
+L-en-4-wert -shotStage 2 -seedDemo YES -startTab value -AppleLanguages (en) -AppleLocale en_GB -kartenwert.language en
+L-fr-1-start -shotStage 2 -seedDemo YES -startTab start -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr
+L-fr-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr
+L-fr-3-muenze -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind coin -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr -qaPhoto demo-coin
+L-fr-4-wert -shotStage 2 -seedDemo YES -startTab value -AppleLanguages (fr) -AppleLocale fr_FR -kartenwert.language fr
+L-es-1-start -shotStage 2 -seedDemo YES -startTab start -AppleLanguages (es) -AppleLocale es_ES -kartenwert.language es
+L-es-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (es) -AppleLocale es_ES -kartenwert.language es
+L-es-3-muenze -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind coin -AppleLanguages (es) -AppleLocale es_ES -kartenwert.language es -qaPhoto demo-coin
+L-es-4-wert -shotStage 2 -seedDemo YES -startTab value -AppleLanguages (es) -AppleLocale es_ES -kartenwert.language es
+L-it-1-start -shotStage 2 -seedDemo YES -startTab start -AppleLanguages (it) -AppleLocale it_IT -kartenwert.language it
+L-it-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (it) -AppleLocale it_IT -kartenwert.language it
+L-it-3-muenze -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind coin -AppleLanguages (it) -AppleLocale it_IT -kartenwert.language it -qaPhoto demo-coin
+L-it-4-wert -shotStage 2 -seedDemo YES -startTab value -AppleLanguages (it) -AppleLocale it_IT -kartenwert.language it
+L-pt-1-start -shotStage 2 -seedDemo YES -startTab start -AppleLanguages (pt) -AppleLocale pt_PT -kartenwert.language pt
+L-pt-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (pt) -AppleLocale pt_PT -kartenwert.language pt
+L-pt-3-muenze -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind coin -AppleLanguages (pt) -AppleLocale pt_PT -kartenwert.language pt -qaPhoto demo-coin
+L-pt-4-wert -shotStage 2 -seedDemo YES -startTab value -AppleLanguages (pt) -AppleLocale pt_PT -kartenwert.language pt
+L-nl-1-start -shotStage 2 -seedDemo YES -startTab start -AppleLanguages (nl) -AppleLocale nl_NL -kartenwert.language nl
+L-nl-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (nl) -AppleLocale nl_NL -kartenwert.language nl
+L-nl-3-muenze -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind coin -AppleLanguages (nl) -AppleLocale nl_NL -kartenwert.language nl -qaPhoto demo-coin
+L-nl-4-wert -shotStage 2 -seedDemo YES -startTab value -AppleLanguages (nl) -AppleLocale nl_NL -kartenwert.language nl
+L-pl-1-start -shotStage 2 -seedDemo YES -startTab start -AppleLanguages (pl) -AppleLocale pl_PL -kartenwert.language pl
+L-pl-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (pl) -AppleLocale pl_PL -kartenwert.language pl
+L-pl-3-muenze -shotStage 2 -seedDemo YES -shotScan YES -kartenwert.kind coin -AppleLanguages (pl) -AppleLocale pl_PL -kartenwert.language pl -qaPhoto demo-coin
+L-pl-4-wert -shotStage 2 -seedDemo YES -startTab value -AppleLanguages (pl) -AppleLocale pl_PL -kartenwert.language pl

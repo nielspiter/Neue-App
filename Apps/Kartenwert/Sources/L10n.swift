@@ -105,9 +105,20 @@ func valueText(_ value: Double, currency: String = "EUR") -> String {
     return money(value, currency: currency, cents: hasCents && abs(value) < 100)
 }
 
+/// „91 – 102 €“: das Währungszeichen steht nur einmal, wenn es hinten steht. Bricht nicht um.
+func rangeText(_ range: ClosedRange<Double>, currency: String = "EUR") -> String {
+    var low = valueText(range.lowerBound, currency: currency)
+    let high = valueText(range.upperBound, currency: currency)
+    if low.first?.isNumber == true {
+        while let last = low.last, !last.isNumber { low.removeLast() }
+    }
+    return low + "\u{00A0}–\u{00A0}" + high
+}
+
 /// Datum in der Sprache der App, z. B. „24. Dez. 2026“.
 func dateText(_ date: Date) -> String {
-    date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale))
+    // Geschützte Leerzeichen: „24. Dez. 2026“ bricht nicht mitten im Datum um.
+    date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
 }
 
 /// Beträge in Eingabefeldern: Anzeigen und Lesen passen immer zusammen, ohne Tausenderpunkt. Früher wurde „1.250“

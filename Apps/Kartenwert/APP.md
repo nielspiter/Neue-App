@@ -15,11 +15,13 @@ Verkaufen oder Grading lohnt.
 | Gratis | 5 Auswertungen insgesamt; Sammlung, Marktpreise, „Preis ohne Foto nachsehen“ und Tabelle immer |
 | Aufbau | Eigene Leiste mit vier Reitern (Start, Sammlung, Wert, Profil) und Kamera-Knopf in der Mitte, Begrüßung auf drei Seiten, direkt zur Kamera, ruhige Bezahlseite |
 | Aussehen | Grund `#F7F9FC`, Knöpfe `#14181F`, Auswahl und Links `#4B5BE0`, Systemschrift, keine Verläufe. Die Kartenbilder sind das Bunte |
-| Markenzeichen | Ordnerseite mit 3 × 3 Taschen: fehlende Nummern als leere Tasche, Holo-Karten glänzen beim Kippen des iPhones |
+| Markenzeichen | Der **Messrahmen**: vier Winkel um die Karte (je besser die Ecken, desto länger), oben und links ein Lineal mit blauer Marke für die gemessene Zentrierung. Er kehrt in Begrüßung, Start, Ergebnis, Karte, Ordnertaschen, Kamera-Knopf und Bezahlseite wieder. Dazu die Ordnerseite mit 3 × 3 Taschen: fehlende Nummern als leere Tasche, Holo-Karten glänzen beim Kippen des iPhones |
 
 ## Preisregel (Kern der App)
 1. **Marktpreis:** genau die Zahl der Datenbank, mit Quelle, Datum und Link. Nur für Magic (Scryfall), Pokémon (TCGdex) und
    Yu-Gi-Oh! (YGOPRODeck), nur in Euro und nur, wenn Name, Nummer, Set und Ausführung zusammenpassen. Im Zweifel kein Preis.
+   Nennt die Datenbank mehrere Durchschnitte (TCGdex: gestern, 7 und 30 Tage), steht dort die Spanne daraus und der Marktpreis darin.
+   Nennt sie nur einen Wert, steht nur dieser da; die App rechnet nie selbst eine Spanne.
 2. **Eigener Preis:** vom Nutzer eingetragen, mit Datum. Er geht vor.
 3. Sonst **„Preis unbekannt“**. Ist die Ausgabe nicht bestätigt: „offen“.
 
@@ -30,6 +32,8 @@ Stücke einen Preis haben. Fremde Währungen werden nicht umgerechnet und nicht 
 ## Eigener Nutzen
 - **Ausgabe klären:** Bei unsicherer Erkennung eine Frage nach einem sichtbaren Merkmal (Ja, Nein, Weiß nicht) oder eine Liste mit den
   aufgedruckten Nummern. Alles lässt sich von Hand ändern.
+- **Karte unter der Lupe:** Ecken und Kanten des eigenen Fotos stark vergrößert; die Zentrierung misst der Nutzer mit vier Linien selbst
+  (z. B. 56 : 44). Gemessen wird nur auf dem iPhone.
 - **Ordner:** je Set nach Nummern, neun Taschen je Seite, Lücken sichtbar; dazu Liste mit Suche und ein Münztablett.
 - **Wert:** Summe, Verlauf je Monat aus derselben Quelle, Wert je Art, Verkaufsliste, Sammler-Weg, Abzeichen.
 - **Lohnt sich Grading?** Gerechnet aus dem Preis der Karte, dem selbst gefundenen Preis mit Note und den eigenen Kosten.
@@ -41,7 +45,7 @@ Stücke einen Preis haben. Fremde Währungen werden nicht umgerechnet und nicht 
 | --- | --- | --- | --- |
 | **Kartenwert** | Welche Ausgabe ist diese Karte oder Münze, und was fehlt mir noch? | Set und Nummer, Ordnerseiten mit Lücken, Marktpreis je Ausgabe mit Link, Grading | keine Kleidung, keine Antiquitäten, kein Hausrat |
 | Wiederwert | Wie verkaufe ich dieses gebrauchte Teil? | Kleidung und Schuhe, geprüftes Inserat je Plattform, Versand, Einnahmen | Kartenwert hat keinen Verkaufs-Fahrplan, keine Gebühren und keinen Versand |
-| Fundwert | Was ist dieses alte Stück, und aus welcher Zeit? | Antiquitäten und Kunst, Datierung, Merkmale prüfen, Gutachter-Mappe, Wertspanne | Kartenwert schätzt nie eine Spanne und kennt nur Seriendrucke und Münzen |
+| Fundwert | Was ist dieses alte Stück, und aus welcher Zeit? | Antiquitäten und Kunst, Datierung, Merkmale prüfen, Gutachter-Mappe, Wertspanne | Kartenwert zeigt eine Spanne nur, wenn die Preisquelle sie hergibt, datiert nichts und kennt nur Seriendrucke und Münzen |
 | Habgut | Was gehört alles zu meinem Hausrat? | Räume, Neuwert, Belege, Versicherungssumme, Schadensliste | Kartenwert hat keine Räume, keinen Neuwert und keine Versicherung |
 
 ## Besonderheiten

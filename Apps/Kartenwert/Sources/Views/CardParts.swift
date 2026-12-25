@@ -22,6 +22,7 @@ struct CardThumb: View {
         }
         .frame(width: width, height: width / cardAspect)
         .clipShape(RoundedRectangle(cornerRadius: max(width * 0.05, 3), style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: max(width * 0.05, 3), style: .continuous).strokeBorder(KWStyle.pocket, lineWidth: 0.5) }
         .accessibilityHidden(true)
     }
 }
@@ -38,7 +39,7 @@ struct CardPlaceholder: View {
                 .strokeBorder(KWStyle.pocket, lineWidth: 1)
                 .padding(width * 0.06)
             Text(width >= 80 ? name : String(name.prefix(1)))
-                .font(.system(size: max(width * 0.11, 12), weight: .medium, design: .rounded))
+                .font(.system(size: max(width * 0.11, 12), weight: .medium))
                 .foregroundStyle(KWStyle.mute)
                 .multilineTextAlignment(.center)
                 .lineLimit(4)
@@ -222,5 +223,26 @@ struct CoinPicture: View {
         .clipShape(Circle())
         .overlay { Circle().strokeBorder(KWStyle.pocket, lineWidth: 1) }
         .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// Messring um eine Münze, das runde Gegenstück zum Messrahmen der Karten.
+    func coinRing() -> some View {
+        padding(16).background {
+            Canvas { context, size in
+                let center = CGPoint(x: size.width / 2, y: size.height / 2)
+                let outer = min(size.width, size.height) / 2 - 1
+                var ticks = Path()
+                for index in 0..<72 {
+                    let angle = CGFloat(index) * 5 * .pi / 180
+                    let inner = outer - (index % 9 == 0 ? 9 : 4)
+                    ticks.move(to: CGPoint(x: center.x + cos(angle) * inner, y: center.y + sin(angle) * inner))
+                    ticks.addLine(to: CGPoint(x: center.x + cos(angle) * outer, y: center.y + sin(angle) * outer))
+                }
+                context.stroke(ticks, with: .color(KWStyle.tick), style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
+            }
+            .accessibilityHidden(true)
+        }
     }
 }

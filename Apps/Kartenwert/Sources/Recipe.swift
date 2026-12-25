@@ -5,11 +5,11 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "cards"
 
-    /// Alle Farben und Maße kommen aus `KWStyle` (`Style.swift`). Der Akzent ist einfarbig, ohne Verlauf.
+    /// Alle Farben und Maße kommen aus `KWStyle` (`Style.swift`). Hauptknöpfe sind überall fast schwarz.
     static let theme = Theme(
-        accent: KWStyle.ac,
-        accentSecondary: KWStyle.ac,
-        onAccent: KWStyle.onAc,
+        accent: KWStyle.fg,
+        accentSecondary: KWStyle.fg,
+        onAccent: KWStyle.onFg,
         fontDesign: .default,
         cornerRadius: KWStyle.radius,
         scanSymbol: "viewfinder",
@@ -21,8 +21,8 @@ enum AppRecipe {
         layout: LayoutVariants(
             shell: .quiet,
             onboardingProgress: .counter,
-            onboardingOptions: .tiles,
-            onboardingCentered: true,
+            onboardingOptions: .rows,
+            onboardingCentered: false,
             entry: .straightToScan,
             paywall: .calm,
             discovery: .beam,
@@ -31,6 +31,15 @@ enum AppRecipe {
             profile: .list
         )
     )
+
+    /// Kamera und Auswertung haben einen schwarzen Grund: Dort trägt der Akzent die Knöpfe, nicht die dunkle Schriftfarbe.
+    static var scanTheme: Theme {
+        var copy = theme
+        copy.accent = KWStyle.ac
+        copy.accentSecondary = KWStyle.ac
+        copy.onAccent = KWStyle.onAc
+        return copy
+    }
 
     /// Lieblingskarten und „Grading lohnt sich“.
     static let gold = KWStyle.gold
@@ -63,18 +72,17 @@ enum AppRecipe {
     }
 
     static var paywall: PaywallContent {
-        PaywallContent(
+        var content = PaywallContent(
             headline: T("paywall.headline"),
             subheadline: T("paywall.sub"),
-            benefits: [
-                PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.scans"), freeValue: "5×", premiumValue: "∞"),
-                PaywallBenefit(systemImage: "book.closed", text: T("paywall.b.binder"), freeValue: "✓"),
-                PaywallBenefit(systemImage: "link", text: T("paywall.b.live"), freeValue: "✓"),
-                PaywallBenefit(systemImage: "tablecells", text: T("paywall.b.export"), freeValue: "✓")
-            ],
-            symbol: "camera.viewfinder",
+            // Das Abo bringt genau eine Sache, sie steht in der Überschrift. Alles andere ist frei und steht im Satz darunter.
+            benefits: [],
+            symbol: "",
             freeNote: T("paywall.free")
         )
+        content.monthlyPriceFormat = T("paywall.perMonth")
+        content.isBrief = true
+        return content
     }
 
     /// Kamera für Karten. `alternateEntry`: Wechsel zur Münze.
@@ -143,27 +151,24 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .showcase(imageName: "demo-scan.jpg", lines: [
-                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.detail"), systemImage: "checkmark.seal.fill"),
-                    ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.detail"), systemImage: "link"),
-                    ShowcaseLine(T("q.welcome.l3"), detail: T("q.welcome.l3.detail"), systemImage: "square.grid.3x3.fill")
-                ], footnote: T("q.welcome.privacy"))
+                // Das Bild kommt aus `WelcomeHero` (über `onboardingHero`): ein Ergebnis statt Versprechen.
+                kind: .info(systemImage: "", bullets: [])
             ),
             OnboardingQuestion(
                 id: "collects", title: T("q.collects.title"), subtitle: T("q.collects.sub"),
                 kind: .multiChoice([
-                    OnboardingOption("game cards", title: T("q.collects.game"), systemImage: "sparkles"),
-                    OnboardingOption("sports cards", title: T("q.collects.sports"), systemImage: "sportscourt.fill"),
-                    OnboardingOption("vintage cards", title: T("q.collects.vintage"), systemImage: "clock.arrow.circlepath"),
-                    OnboardingOption("mixed", title: T("q.collects.mixed"), systemImage: "square.stack.3d.up.fill")
+                    OnboardingOption("game cards", title: T("q.collects.game")),
+                    OnboardingOption("sports cards", title: T("q.collects.sports")),
+                    OnboardingOption("vintage cards", title: T("q.collects.vintage")),
+                    OnboardingOption("mixed", title: T("q.collects.mixed"))
                 ])
             ),
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"), subtitle: T("q.goal.sub"),
                 kind: .choice([
-                    OnboardingOption("value", title: T("q.goal.value"), subtitle: T("q.goal.value.sub"), systemImage: "chart.pie.fill"),
-                    OnboardingOption("sell", title: T("q.goal.sell"), subtitle: T("q.goal.sell.sub"), systemImage: "arrow.left.arrow.right"),
-                    OnboardingOption("grade", title: T("q.goal.grade"), subtitle: T("q.goal.grade.sub"), systemImage: "checkmark.seal.fill")
+                    OnboardingOption("value", title: T("q.goal.value"), subtitle: T("q.goal.value.sub")),
+                    OnboardingOption("sell", title: T("q.goal.sell"), subtitle: T("q.goal.sell.sub")),
+                    OnboardingOption("grade", title: T("q.goal.grade"), subtitle: T("q.goal.grade.sub"))
                 ])
             )
         ]

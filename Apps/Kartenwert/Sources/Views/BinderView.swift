@@ -281,6 +281,11 @@ struct BinderBook: View {
                 VStack(alignment: .leading, spacing: 14) {
                     header(sheets: sheets, index: index)
                     book(sheets, byID: byID, pocket: pocket)
+                    if sheets.count > 1 {
+                        Text(T("binder.page", index + 1, sheets.count))
+                            .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).monospacedDigit()
+                            .frame(maxWidth: .infinity)
+                    }
                 }
                 .padding(.bottom, 12)
             }
@@ -297,19 +302,37 @@ struct BinderBook: View {
 
     @ViewBuilder
     private func header(sheets: [BinderSheet], index: Int) -> some View {
-        let summary = Valuation.summary(of: cards)
-        let value = summary.pricedCount > 0 ? valueText(summary.value, currency: summary.currency) : T("start.noPrice")
-        VStack(alignment: .leading, spacing: 6) {
-            line(Text(value).font(KWStyle.head(30, relativeTo: .title)),
-                 Text(T("binder.page", index + 1, sheets.count)).font(KWStyle.body(15, relativeTo: .subheadline)))
-            if sheets.indices.contains(index) {
-                let sheet = sheets[index]
-                line(Text(sheet.set.isEmpty ? T("binder.noSet") : sheet.set).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline)),
+        if sheets.indices.contains(index) {
+            let sheet = sheets[index]
+            VStack(alignment: .leading, spacing: 6) {
+                line(Text(sheet.set.isEmpty ? T("binder.noSet") : sheet.set).font(KWStyle.head(28, relativeTo: .title)),
                      Text(progress(sheet)).font(KWStyle.body(15, relativeTo: .subheadline)))
+                if let total = sheet.total { SetRuler(owned: owned(sheet), total: total, page: pageRange(sheet)) }
             }
+            .padding(.horizontal, 20)
+            .padding(.top, 6)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 6)
+    }
+
+    /// Eigene Nummern des Sets.
+    private func owned(_ sheet: BinderSheet) -> [Int] {
+        let set = sheet.set.lowercased()
+        let same = cards.filter { $0.game == sheet.game && $0.setName.trimmingCharacters(in: .whitespaces).lowercased() == set }
+        return Array(Set(same.compactMap { BinderPages.printed($0.number)?.value })).sorted()
+    }
+
+    /// Nummern der offenen Seite, aus der ersten Tasche mit Nummer.
+    private func pageRange(_ sheet: BinderSheet) -> ClosedRange<Int>? {
+        for (slot, pocket) in sheet.pockets.enumerated() {
+            var number: Int?
+            switch pocket {
+            case .missing(let text): number = Int(text)
+            case .card(let id): number = cards.first { $0.id == id }.flatMap { BinderPages.printed($0.number)?.value }
+            case .free: number = nil
+            }
+            if let number, number > slot { return (number - slot)...(number - slot + BinderPages.perPage - 1) }
+        }
+        return nil
     }
 
     private func line(_ left: Text, _ right: Text) -> some View {
@@ -361,10 +384,7 @@ struct BinderBook: View {
                 PocketFrame()
             }
         case .missing(let number):
-            PocketFrame()
-                .overlay {
-                    Text(number).font(.system(size: max(width * 0.16, 12), weight: .medium, design: .rounded)).monospacedDigit().foregroundStyle(KWStyle.mute)
-                }
+            PocketFrame(number: number, width: width)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("binder.missing", number))
         case .free:
@@ -392,10 +412,39 @@ struct PocketGrid<Pocket: View>: View {
     }
 }
 
-/// Leere Ordnertasche.
+/// Leere Ordnertasche: nur die vier Winkel, in der Mitte die fehlende Nummer.
 struct PocketFrame: View {
+    var number: String?
+    var width: CGFloat = 100
+
     var body: some View {
-        RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(KWStyle.pocket, lineWidth: 1.5)
+        PocketCorners()
+            .stroke(KWStyle.tick, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+            .padding(1)
+            .overlay {
+                if let number {
+                    Text(number)
+                        .font(.system(size: max(width * 0.17, 12), weight: .medium)).monospacedDigit()
+                        .foregroundStyle(KWStyle.mute)
+                }
+            }
+    }
+}
+
+struct PocketCorners: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let arm = rect.width * 0.17, bend = rect.width * 0.05
+        let corners: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [
+            (rect.minX, rect.minY, 1, 1), (rect.maxX, rect.minY, -1, 1), (rect.minX, rect.maxY, 1, -1), (rect.maxX, rect.maxY, -1, -1)
+        ]
+        for (x, y, dx, dy) in corners {
+            path.move(to: CGPoint(x: x, y: y + dy * arm))
+            path.addLine(to: CGPoint(x: x, y: y + dy * bend))
+            path.addQuadCurve(to: CGPoint(x: x + dx * bend, y: y), control: CGPoint(x: x, y: y))
+            path.addLine(to: CGPoint(x: x + dx * arm, y: y))
+        }
+        return path
     }
 }
 
@@ -414,7 +463,7 @@ struct FilledPocket: View {
             .overlay(alignment: .bottomTrailing) {
                 if card.quantity > 1 {
                     Text(verbatim: "×\(card.quantity)")
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(KWStyle.fg)
                         .padding(.horizontal, 7).padding(.vertical, 3)
                         .background(KWStyle.card, in: Capsule())

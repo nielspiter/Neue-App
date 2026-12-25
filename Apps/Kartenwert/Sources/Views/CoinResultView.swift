@@ -25,7 +25,7 @@ struct CoinResultView: View {
         self.isDemo = isDemo
         self.onRetake = onRetake
         self.onDone = onDone
-        _analysis = State(initialValue: analysis)
+        _analysis = State(initialValue: isDemo ? ScreenshotSupport.localized(analysis) : analysis)
         _confirmed = State(initialValue: Confidence(analysis.identificationConfidence) != .low && !ScreenshotSupport.showsChoice)
     }
 
@@ -94,9 +94,10 @@ struct CoinResultView: View {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
-                    .frame(width: confirmed ? 240 : 150, height: confirmed ? 240 : 150)
+                    .frame(width: confirmed ? 210 : 150, height: confirmed ? 210 : 150)
                     .clipShape(Circle())
                     .overlay { Circle().strokeBorder(KWStyle.pocket, lineWidth: 1) }
+                    .coinRing()
                     .frame(maxWidth: .infinity)
                     .accessibilityLabel(T("choose.photo"))
                 if confirmed {

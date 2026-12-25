@@ -59,6 +59,15 @@
 "bundle.unknown.one" = "El precio de 1 carta es desconocido. Mira antes ventas reales.";
 "bundle.unknown.other" = "El precio de %d cartas es desconocido. Mira antes ventas reales.";
 
+/* center */
+"center.again" = "Medir otra vez";
+"center.help" = "Arrastra las líneas hasta el borde de la imagen. Centrada del todo sería 50 : 50.";
+"center.leftRight" = "izquierda / derecha";
+"center.measure" = "Medir el centrado";
+"center.none" = "Estimado por la foto. Con cuatro líneas lo mides con precisión.";
+"center.result" = "Medido por ti: %1$@ izquierda / derecha, %2$@ arriba / abajo.";
+"center.topBottom" = "arriba / abajo";
+
 /* choose */
 "choose.back" = "Atrás";
 "choose.check" = "¿Es tu edición?";
@@ -82,7 +91,7 @@
 
 /* coin */
 "coin.choose.navTitle" = "Comprobar moneda";
-"coin.delete.confirm" = "¿Quitar esta moneda?";
+"coin.delete.confirm" = "¿Quitar «%@» de verdad?";
 "coin.discard.title" = "Esta moneda aún no está en tu colección.";
 "coin.fix.country" = "País";
 "coin.fix.mint" = "Marca de ceca";
@@ -158,6 +167,9 @@
 "csv.variant" = "Variante";
 
 /* demo */
+"demo.coin.country" = "Alemania";
+"demo.coin.wear" = "Ligeramente gastada en los puntos más altos.";
+"demo.flaw" = "Pequeña marca clara en la esquina inferior izquierda";
 "demo.source" = "Base de datos de ejemplo";
 
 /* detail */
@@ -165,7 +177,7 @@
 "detail.broken.body" = "Los datos guardados están dañados. Quita la entrada y vuelve a fotografiar la pieza.";
 "detail.broken.title" = "Entrada ilegible";
 "detail.delete" = "Quitar de la colección";
-"detail.delete.confirm" = "¿Seguro que quieres quitar esta carta?";
+"detail.delete.confirm" = "¿Quitar «%@» de verdad?";
 "detail.favorite" = "Marcar como favorita";
 "detail.forTrade" = "Marcar para vender";
 "detail.gain" = "%@ más de lo pagado";
@@ -178,6 +190,9 @@
 "detail.total.one" = "%1$d unidad: %2$@";
 "detail.total.other" = "%1$d unidades juntas: %2$@";
 "detail.unfavorite" = "Quitar de favoritas";
+
+/* example */
+"example.tag" = "Ejemplo con cartas inventadas";
 
 /* fix */
 "fix.button" = "¿Algo no cuadra? Editar";
@@ -241,6 +256,21 @@
 "history.notYet" = "La línea aparece cuando hay precios de dos meses.";
 "history.title" = "Precios de mercado en el tiempo";
 "history.value" = "Valor";
+
+/* inspect */
+"inspect.corner.bl" = "Esquina inferior izquierda";
+"inspect.corner.br" = "Esquina inferior derecha";
+"inspect.corner.tl" = "Esquina superior izquierda";
+"inspect.corner.tr" = "Esquina superior derecha";
+"inspect.corners" = "Busca puntos claros y puntas redondeadas.";
+"inspect.edge.bottom" = "abajo";
+"inspect.edge.left" = "izquierda";
+"inspect.edge.right" = "derecha";
+"inspect.edge.top" = "arriba";
+"inspect.edges" = "Las zonas claras a lo largo del borde son desgaste.";
+"inspect.notCut" = "El borde de la carta no se veía claro en esta foto. Sobre un fondo oscuro y liso funciona la vista de cerca.";
+"inspect.score" = "%1$@: %2$d de 10";
+"inspect.surface" = "Amplía la carta con dos dedos. Los arañazos finos se ven mejor bajo una lámpara.";
 
 /* kind */
 "kind.coin" = "Moneda";
@@ -309,13 +339,10 @@
 "own.label" = "Mi precio por carta";
 
 /* paywall */
-"paywall.b.binder" = "Páginas de carpeta con los números que faltan";
-"paywall.b.export" = "Colección en una tabla";
-"paywall.b.live" = "Precios de mercado con fuente y fecha";
-"paywall.b.scans" = "Identificar cartas y monedas con una foto";
 "paywall.free" = "La colección, los precios de mercado y la tabla siguen siendo gratis sin suscripción.";
-"paywall.headline" = "Fotografía toda la colección";
-"paywall.sub" = "Todas las cartas y monedas que quieras.";
+"paywall.headline" = "Revisa la caja entera";
+"paywall.perMonth" = "%@ al mes";
+"paywall.sub" = "Identifica por foto todas las cartas y monedas que quieras.";
 
 /* pile */
 "pile.hint" = "Para añadirlas, fotografíalas una a una.";
@@ -328,6 +355,7 @@
 "price.open.detail" = "Habrá un precio cuando la edición sea segura.";
 "price.open.title" = "Edición por confirmar";
 "price.own.detail" = "Introducido por ti el %@";
+"price.range.note" = "Precio de mercado: %@. El rango muestra las medias de ayer, 7 y 30 días.";
 "price.unknown.coin" = "No hay una base de precios libre para monedas.";
 "price.unknown.database" = "No encontramos un precio de mercado para esta edición exacta.";
 "price.unknown.detail" = "No hay una base de precios libre para esta carta.";
@@ -360,15 +388,8 @@
 "q.goal.title" = "¿Qué planes tienes?";
 "q.goal.value" = "Saber el valor";
 "q.goal.value.sub" = "Controlar mi colección";
-"q.welcome.l1" = "La edición exacta";
-"q.welcome.l1.detail" = "Expansión, número y acabado, porque de eso depende el precio.";
-"q.welcome.l2" = "Precios solo con fuente";
-"q.welcome.l2.detail" = "Si no lo sabemos, pone «desconocido» y ves ventas reales.";
-"q.welcome.l3" = "Tu carpeta, con sus huecos";
-"q.welcome.l3.detail" = "Ves enseguida qué números te faltan.";
-"q.welcome.privacy" = "Tu colección se guarda solo en tu iPhone. Para identificar, la foto va al servicio de IA. Para los precios de mercado, solo los datos de la carta van a bases de datos libres.";
 "q.welcome.sub" = "Fotografía cartas y monedas y guárdalas en tu carpeta.";
-"q.welcome.title" = "¿Qué carta es y cuánto vale?";
+"q.welcome.title" = "¿Qué carta es y en qué estado está?";
 
 /* quote */
 "quote.asOf" = "%1$@, a fecha de %2$@";
@@ -414,6 +435,7 @@
 "road.fifty.d" = "Con eso llenas al menos seis páginas de la carpeta.";
 "road.first" = "Primera carta en tu carpeta";
 "road.first.d" = "Fotografía una carta y añádela.";
+"road.next" = "Lo siguiente: %@";
 "road.protect" = "Protege tu mejor carta";
 "road.protect.d" = "Elige funda, toploader o gradeada para una carta.";
 "road.ten" = "10 cartas distintas";
@@ -424,7 +446,6 @@
 "road.value500.d" = "Es momento de pensar en gradear tus mejores cartas.";
 
 /* scan */
-"scan.button" = "Fotografiar una carta";
 "scan.describe" = "Opcional: idioma, edición o algo especial (p. ej. «1.ª edición, español»)";
 "scan.extra.back" = "Reverso";
 "scan.extra.back.hint" = "El reverso muestra muy bien los bordes y las esquinas.";
@@ -455,11 +476,9 @@
 "start.free.one" = "Queda %d identificación gratis";
 "start.free.other" = "Quedan %d identificaciones gratis";
 "start.noPrice" = "Aún sin precio";
-"start.openCollection" = "Abrir la colección";
 "start.priced" = "%1$d de %2$d con precio";
 "start.recent" = "Identificados hace poco";
 "start.scan" = "Fotografiar carta o moneda";
-"start.value" = "Tu colección";
 
 /* storage */
 "storage.binder" = "Carpeta";
@@ -483,6 +502,8 @@
 "tier.valuable.tip" = "Aquí compensa venderla suelta. Hasta entonces, protégela bien.";
 
 /* value */
+"value.badge.done" = "Conseguido";
+"value.badge.open" = "Pendiente";
 "value.badges" = "Insignias";
 "value.badges.count" = "%1$d de %2$d";
 "value.byGame" = "Valor por tipo";
@@ -491,6 +512,5 @@
 "value.foreign.few" = "%d piezas en otra moneda no se cuentan.";
 "value.foreign.one" = "%d pieza en otra moneda no se cuenta.";
 "value.foreign.other" = "%d piezas en otra moneda no se cuentan.";
-"value.roadmap" = "El camino de tu colección";
 "value.sources" = "%1$d de bases de datos, %2$d introducidos por ti";
 "value.trade.title" = "Para vender";

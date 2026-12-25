@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis nach dem Foto: die Karte groß, direkt darunter der Preis mit Quelle oder „Preis unbekannt“. Alles Weitere
-/// (Zustand, Grading, Verkaufen) steht in der abgelegten Karte.
+/// Ergebnis nach dem Foto: die Karte im Messrahmen mit ihren vier Prüfpunkten, darunter Name und Preis mit Quelle oder „Preis
+/// unbekannt“. Nach dem Ablegen rutscht sie sichtbar in ihre Tasche.
 struct CardResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
@@ -21,6 +21,8 @@ struct CardResultView: View {
     @State private var triedAt: Date?
     @State private var isLoading = false
     @State private var cutout: UIImage?
+    @State private var guides: CenteringGuides?
+    @Query private var allCards: [CollectedCard]
     @State private var saved: CollectedCard?
     @State private var showDetail = false
     @State private var showEdit = false
@@ -31,7 +33,7 @@ struct CardResultView: View {
         self.isDemo = isDemo
         self.onRetake = onRetake
         self.onDone = onDone
-        _analysis = State(initialValue: analysis)
+        _analysis = State(initialValue: isDemo ? ScreenshotSupport.localized(analysis) : analysis)
         _confirmed = State(initialValue: Confidence(analysis.identificationConfidence) != .low && !ScreenshotSupport.showsChoice)
     }
 
@@ -77,6 +79,11 @@ struct CardResultView: View {
         }
         .task {
             cutout = await CardCutout.cut(image)
+            if ScreenshotSupport.isShotScan {
+                // Bildschirmfotos zeigen immer dieselbe Beispielkarte, auch wenn der Simulator keine Kanten findet.
+                cutout = ScreenshotSupport.photo("sample-1").flatMap { UIImage(data: $0) } ?? cutout
+                guides = ScreenshotSupport.demoGuides
+            }
             if ScreenshotSupport.showsCorrection { showEdit = true }
         }
         .task(id: LookupKey(card: analysis.card, confirmed: confirmed)) { await loadLive() }
@@ -105,19 +112,27 @@ struct CardResultView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                CardPicture(image: picture, width: confirmed ? 220 : 150)
-                    .frame(maxWidth: .infinity)
-                if confirmed {
+                if let saved {
+                    FiledMoment(card: saved, cards: allCards.contains { $0.id == saved.id } ? allCards : allCards + [saved])
+                    PriceLine(basis: saved.priceBasis, currency: saved.currencyCode)
+                } else if confirmed {
+                    InspectionStage(image: picture, name: analysis.card.name, isCut: cutout != nil, condition: analysis.condition,
+                                    guides: guides, width: 186) { guides = $0 }
+                    heading
                     PriceBlock(basis: basis, currency: currency, quantity: quantity, isLoading: isLoading,
                                soldURL: Valuation.soldItemsURL(analysis),
                                caveat: Valuation.marketCaveat(card: analysis.card, condition: analysis.condition),
                                unknownText: UnknownPrice.text(analysis))
+                    Stepper(value: $quantity, in: 1...99) {
+                        Text(T("result.quantity", quantity)).font(KWStyle.body(16, relativeTo: .body)).monospacedDigit()
+                    }
                     facts
                 } else {
+                    CardFace(image: picture, name: analysis.card.name, width: 150).frame(maxWidth: .infinity)
                     Text(analysis.card.name).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
                     EditionPicker(options: EditionOption.cards(analysis, onConfirm: { confirm(nil) }, onChoose: { confirm($0) })) { showEdit = true }
                 }
-                if isDemo {
+                if isDemo, saved == nil {
                     Text(T("result.demo")).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                 }
             }
@@ -131,25 +146,27 @@ struct CardResultView: View {
         }
     }
 
-    @ViewBuilder
-    private var facts: some View {
+    private var heading: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(analysis.card.name).font(KWStyle.head(24, relativeTo: .title2)).accessibilityAddTraits(.isHeader)
             Text(analysis.card.line).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
             Text(T("result.conditionLine", analysis.condition.title))
                 .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
-            if saved == nil {
-                Button { showEdit = true } label: {
-                    Text(T("fix.button"))
-                        .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
-                        .foregroundStyle(KWStyle.ac)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private var facts: some View {
+        Button { showEdit = true } label: {
+            Text(T("fix.button"))
+                .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+                .foregroundStyle(KWStyle.ac)
+                .multilineTextAlignment(.leading)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity) }
         let others = Valuation.otherCards(analysis)
         if !others.isEmpty {
@@ -171,13 +188,8 @@ struct CardResultView: View {
     private var actionBar: some View {
         VStack(spacing: 10) {
             if saved == nil {
-                Stepper(value: $quantity, in: 1...99) {
-                    Text(T("result.quantity", quantity)).font(KWStyle.body(16, relativeTo: .body)).monospacedDigit()
-                }
                 Button(T("result.add")) { save() }.buttonStyle(.kwFilled)
             } else {
-                Label(T("result.added"), systemImage: "checkmark")
-                    .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
                 KWButtonPair {
                     Button(T("result.open")) { showDetail = true }.buttonStyle(.kwOutline)
                 } second: {
@@ -233,6 +245,8 @@ struct CardResultView: View {
         let card = CollectedCard(analysis: analysis, photo: ImagePrep.thumbnailJPEG(picture))
         card.quantity = quantity
         card.identityConfirmed = confirmed
+        card.largePhoto = cutout.flatMap { ImagePrep.resized($0, maxSide: 1_400).jpegData(compressionQuality: 0.8) }
+        card.centering = guides
         if let live, confirmed { card.apply(live) } else { card.marketTriedAt = triedAt }
         context.insert(card)
         try? context.save()
@@ -242,20 +256,22 @@ struct CardResultView: View {
     }
 }
 
-/// Karte in voller Größe im Ergebnis.
-struct CardPicture: View {
-    let image: UIImage
-    let width: CGFloat
+/// Preis in einer Zeile, mit Herkunft.
+struct PriceLine: View {
+    let basis: Valuation.PriceBasis
+    let currency: String
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: width * 0.05, style: .continuous)
-        Image(uiImage: image)
-            .resizable()
-            .scaledToFill()
-            .frame(width: width, height: width / cardAspect)
-            .clipShape(shape)
-            .overlay { shape.strokeBorder(KWStyle.pocket, lineWidth: 1) }
-            .accessibilityLabel(T("choose.photo"))
+        VStack(spacing: 2) {
+            Text(basis.isProven ? Valuation.priceText(basis, currency: currency) : T("price.unknown.title"))
+                .font(KWStyle.figure(22, relativeTo: .title3))
+            if !basis.stamp.isEmpty {
+                Text(basis.stamp).font(KWStyle.body(14, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 }
 

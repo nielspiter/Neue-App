@@ -260,6 +260,13 @@ final class CollectedCard {
     var marketTriedAt: Date?
     /// Beleg-Link zum Marktpreis (Kartenseite bei der Quelle).
     var marketLink: String = ""
+    /// Niedrigster und höchster Durchschnitt derselben Quelle (0 = die Quelle nennt nur einen Wert).
+    var marketLow: Double = 0
+    var marketHigh: Double = 0
+    /// Ausgeschnittenes Foto in höherer Auflösung für die Nahansicht; `nil`, wenn die Ränder nicht sicher erkannt waren.
+    @Attribute(.externalStorage) var largePhoto: Data?
+    /// Selbst gemessene Zentrierung (JSON aus `CenteringGuides`).
+    var centeringData: Data?
     /// Zur Verkaufsliste hinzugefügt.
     var forTrade: Bool = false
     /// Erkennung bestätigt. Bei unsicherer Erkennung `false`, bis der Nutzer die Karte bestätigt oder eine andere wählt:
@@ -292,6 +299,8 @@ final class CollectedCard {
 
     func apply(_ quote: LiveQuote) {
         marketPrice = quote.trend
+        marketLow = quote.low ?? 0
+        marketHigh = quote.high ?? 0
         marketCurrency = quote.currency
         marketSource = quote.source
         marketCheckedAt = quote.fetchedAt
@@ -299,6 +308,11 @@ final class CollectedCard {
         marketAsOf = quote.asOf
         marketLink = quote.link?.absoluteString ?? ""
         priceHistory = PricePoint.merge(priceHistory, with: quote)
+    }
+
+    var centering: CenteringGuides? {
+        get { centeringData.flatMap { try? JSONDecoder().decode(CenteringGuides.self, from: $0) } }
+        set { centeringData = newValue.flatMap { try? JSONEncoder().encode($0) } }
     }
 
     /// Marktpreise je Monat (höchstens einer pro Monat, der neueste zählt).
@@ -322,6 +336,8 @@ final class CollectedCard {
         } ?? false
         if old?.name != changed.card.name || !sameEdition {
             marketPrice = 0
+            marketLow = 0
+            marketHigh = 0
             marketSource = ""
             marketLink = ""
             marketCheckedAt = nil
@@ -358,7 +374,8 @@ final class CollectedCard {
     var liveQuote: LiveQuote? {
         guard marketPrice > 0, let marketCheckedAt else { return nil }
         return LiveQuote(trend: marketPrice, currency: marketCurrency, source: marketSource, fetchedAt: marketCheckedAt,
-                         link: LivePrices.safeLink(marketLink), asOf: marketAsOf)
+                         link: LivePrices.safeLink(marketLink), asOf: marketAsOf,
+                         low: marketLow > 0 ? marketLow : nil, high: marketHigh > 0 ? marketHigh : nil)
     }
 }
 
