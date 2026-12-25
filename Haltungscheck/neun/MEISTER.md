@@ -6,15 +6,16 @@ Leitidee, Akzent #BE450F und Schrift bleiben. Orange heißt nur: so viel mehr al
 | 01 Einstieg | Setfolio zeigt, was heute auf die Stange kommt. | Hantelende |
 | 02 / 08 Training hell, dunkel | Heute 70 kg, 5 mehr als letztes Mal, je Seite 2,5 mehr. | Hantelende mit 70 |
 | 03 Satz | Je Seite 20 + 2,5 + 2,5, dann 8 Wiederholungen eintragen. | 70 |
-| 04 Pause | Noch 1:12, danach Satz 2. | Scheibe von vorn, ihr Rand läuft ab |
+| 04 Pause | Noch 1:12, danach Satz 2. | 1:12, darunter füllt sich die Hantel |
 | 05 Geschafft | So schwer war deine Kniebeuge noch nie. | +5 kg |
 | 06 Verlauf | Noch ein Training diese Woche. | Wochentage |
-| 07 Bezahlseite | Drei sind gratis, das ist die vierte. | 4, Beine und Gesäß |
+| 07 Bezahlseite | Drei Routinen gratis, mit Abo beliebig viele. | Hantel, 3 voll, 3 Umriss |
 | 09 Training, größte Schrift | wie 02 | 70 |
 | 10 Satz, größte Schrift | 70 kg, 8 Wiederholungen, eintragen. | beide Zahlen |
 
 Entscheidungen
 - „5 kg mehr“ bleibt, denn das zählt am Ende. Die Scheibe bekommt einen eigenen Satz. 01 sagt „Heute neu“ statt „Heute dazu“, das stimmt auch beim Tausch.
+- Runde 4 (BAUPLAN.md) ersetzt die Entscheidungen zu 04 und 07.
 - 04: Ein Prüfer wollte die beladene Stange unter dem Ring. Stattdessen ist der Ring selbst eine Scheibe: ein Bild weniger, und die Seite gehört zur App. Kein Orange, die Pause steigert nichts.
 - 05: Orange Scheibe ohne Zahl, sonst stünden zwei Fünfer mit verschiedener Bedeutung übereinander. Der Satz darunter klärt es. Rechts schaut die orange Scheibe hinter der großen hervor.
 - 03: Gewählte Wiederholung dunkel gefüllt wie die Wochentage. Preise behalten Rand und dunklen Haken, sonst stünden zwei dunkle Flächen über dem Hauptknopf. „Andere Zahl“ ist reiner Text wie „Andere Routine“. „Bei 65 kg bleiben“ behält die Fläche: Ohne sie läse es sich wie eine Anweisung.

@@ -1,3 +1,10 @@
+# Runde 4, Ursachen (geht allem darunter vor; umgesetzt)
+- 11/12: Rot #D92D20 / #FF6B5E nur für „daneben“: Glied 6 breit, fehlender Winkel 22 %, Punkt und Wert. Ziel gestrichelt in Tinte.
+- 07: Hantel mit drei vollen und drei umrandeten Scheiben, darunter „3 Routinen gratis“ und „Mit Abo beliebig viele“, ein Satz statt Liste und Beispiel.
+- 04/14: Zeit 168 optisch mittig, darunter füllt sich die Hantel des nächsten Satzes. Die Scheibe mit Ring entfällt.
+- 13/16: Zahl = Summe des Zeitraums („bewegt in 4 Wochen“). Wochen als Scheibenstapel, „Eine Scheibe sind 1.000 kg“. Nicht-Gewicht und Jahr: Balken.
+- Frage: Punktreihe entfällt. 17: oranger Ring an beiden Kurzhantelköpfen außen. „Noch nicht steigern“ steht jetzt hinter dem Grund.
+
 # Runde 3, Ursachen (geht allem darunter vor; umgesetzt)
 - Orange = genau der Zuwachs. Die Scheiben vom letzten Mal bleiben dunkel, dazu kommt je Seite eine orange, die so viel wiegt wie der Zuwachs (65 auf 70: 20 + 2,5 + **2,5**). Nie eine getauschte Scheibe. Technik-Check, Pause und Sperrbildschirm ohne Orange.
 - 03: Übung, Hantel, Gewicht, Wiederholungen, Knopf. Neben der Hantel nur „Je Seite 20 + 2,5 + 2,5 kg“. Wiederholungen 64 mit − und +, Tippen öffnet die Tastatur; fünf Kapseln, „Andere Zahl“, „2,5 kg mehr“ und „Stange 20 kg“ entfallen.
