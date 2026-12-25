@@ -224,7 +224,7 @@ struct ProfileView: View {
     }
 
     /// Auswahl als Menü, der Wert rechts an der Kante.
-    private func choice<Auswahl: View>(_ title: String, @ViewBuilder menu: () -> Auswahl) -> some View {
+    private func choice<Auswahl: View>(_ title: String, @ViewBuilder menu: @escaping () -> Auswahl) -> some View {
         Adaptive(spacing: 4) {
             Text(title)
                 .foregroundStyle(Palette.ink)
