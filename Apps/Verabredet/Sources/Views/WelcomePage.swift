@@ -30,6 +30,7 @@ struct WelcomePage: View {
             }
             .scrollForScreenshots()
             .ignoresSafeArea(.container, edges: .top)
+            .modifier(ClearPictureTop())
             if !big { BottomArea(line: false) { foot } }
         }
         .paperBackground()

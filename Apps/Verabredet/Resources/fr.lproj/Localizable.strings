@@ -99,7 +99,7 @@
 "common.understood" = "Compris";
 "confirm.yes.back" = "Y réfléchir encore";
 "confirm.yes.many" = "%d autres personnes recevront alors un refus. Ce choix est définitif.";
-"confirm.yes.one" = "%@ recevra alors un refus. Ce choix est définitif.";
+"confirm.yes.named" = "%@ recevra alors un refus. Ce choix est définitif.";
 "confirm.yes.title" = "Y aller avec %@ ?";
 "consent.agree.advice" = "D’accord, avoir un conseil";
 "consent.agree.verify" = "D’accord, vérifier";

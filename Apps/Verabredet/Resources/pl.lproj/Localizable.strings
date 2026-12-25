@@ -99,7 +99,7 @@
 "common.understood" = "Rozumiem";
 "confirm.yes.back" = "Jeszcze pomyślę";
 "confirm.yes.many" = "Pozostałe osoby (%d) dostaną wtedy odmowę. Tego nie da się cofnąć.";
-"confirm.yes.one" = "%@ dostanie wtedy odmowę. Tego nie da się cofnąć.";
+"confirm.yes.named" = "%@ dostanie wtedy odmowę. Tego nie da się cofnąć.";
 "confirm.yes.title" = "Wybierasz: %@?";
 "consent.agree.advice" = "Zgadzam się, pokaż poradę";
 "consent.agree.verify" = "Zgadzam się, sprawdź";

@@ -87,7 +87,7 @@ struct PlanDetailView: View {
             .scrollForScreenshots()
             // Das Bild reicht bis hinter Uhr und Batterie; bei sehr großer Schrift gibt es keins.
             .ignoresSafeArea(.container, edges: isLarge ? [] : .top)
-            .modifier(ReadableStatusBar(light: isLarge ? .day : .of(plan.start)))
+            .modifier(ClearPictureTop())
             if writes, !isLarge, let owner {
                 BottomArea { sendBlock(plan, owner: owner) }
             }
@@ -239,13 +239,25 @@ struct PlanDetailView: View {
     }
 
     /// Satzanfänge, solange das Feld leer ist: Ein Tipp schreibt den Anfang und setzt den Cursor dahinter.
+    @ViewBuilder
     private var starters: some View {
-        ChipRow {
-            ForEach(isLarge ? ApplicationText.starterKeys : ApplicationText.shortStarterKeys, id: \.self) { key in
-                Chip(title: T(key) + " …") {
-                    text = T(key) + " "
-                    focused = true
-                }
+        if isLarge {
+            VStack(alignment: .leading, spacing: 10) { starterChips(ApplicationText.starterKeys) }
+        } else {
+            // Immer eine Zeile: In langen Sprachen wischt man seitlich, der Text darüber behält seinen Platz.
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) { starterChips(ApplicationText.shortStarterKeys) }.fixedSize()
+            }
+            .contentMargins(.horizontal, Palette.margin, for: .scrollContent)
+            .padding(.horizontal, -Palette.margin)
+        }
+    }
+
+    private func starterChips(_ keys: [String]) -> some View {
+        ForEach(keys, id: \.self) { key in
+            Chip(title: T(key) + " …") {
+                text = T(key) + " "
+                focused = true
             }
         }
     }

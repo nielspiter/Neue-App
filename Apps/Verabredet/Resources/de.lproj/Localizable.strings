@@ -99,7 +99,7 @@
 "common.understood" = "Verstanden";
 "confirm.yes.back" = "Noch überlegen";
 "confirm.yes.many" = "%d andere bekommen dann eine Absage. Das lässt sich nicht zurücknehmen.";
-"confirm.yes.one" = "%@ bekommt dann eine Absage. Das lässt sich nicht zurücknehmen.";
+"confirm.yes.named" = "%@ bekommt dann eine Absage. Das lässt sich nicht zurücknehmen.";
 "confirm.yes.title" = "Mit %@ gehen?";
 "consent.agree.advice" = "Einverstanden, Rat holen";
 "consent.agree.verify" = "Einverstanden und prüfen";
@@ -496,7 +496,7 @@
 "verify.title" = "Echtheit prüfen";
 "week.empty.body" = "Schlagen Sie selbst ein Treffen vor: was, wann, welcher Stadtteil.";
 "week.empty.title" = "Gerade keine Pläne in %@";
-"week.join" = "Anfragen";
+"week.join" = "Anfrage senden";
 "week.mine.none" = "Noch keine Anfrage";
 "week.samples" = "Beispiele, keine echten Personen";
 "week.samples.hint" = "Erklärt die zwei Kreise und die Beispiele";

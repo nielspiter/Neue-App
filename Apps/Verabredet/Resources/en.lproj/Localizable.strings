@@ -99,7 +99,7 @@
 "common.understood" = "Got it";
 "confirm.yes.back" = "Think it over";
 "confirm.yes.many" = "%d others will then get a no. This can’t be undone.";
-"confirm.yes.one" = "%@ will then get a no. This can’t be undone.";
+"confirm.yes.named" = "%@ will then get a no. This can’t be undone.";
 "confirm.yes.title" = "Go with %@?";
 "consent.agree.advice" = "Agree and get advice";
 "consent.agree.verify" = "Agree and check";

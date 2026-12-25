@@ -458,7 +458,7 @@ private struct NothingFits: View {
         let count = dating.weekPlans(now: nav.now, cityID: city.id, filtered: false).filter { $0.status == .open }.count
         VStack(alignment: .leading, spacing: 0) {
             if !besideAgreed {
-                DuoCircles(left: .me, right: .nobody, state: .free, size: 120, spoken: false)
+                DuoCircles(left: .me, right: .nobody, state: .free, size: 96, spoken: false)
                     .padding(.bottom, 26)
             }
             Txt(T(besideAgreed ? "filter.empty.other" : "filter.empty.title"), besideAgreed ? .heading : .title)

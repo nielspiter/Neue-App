@@ -37,12 +37,17 @@ struct BleedPicture: View {
     /// Beide Dinge gefüllt. Eigener Wert, damit das Bild bei der Zusage weich wechseln kann.
     var full = false
     var spoken = true
+    @Environment(\.colorScheme) private var scheme
+
+    /// Im hellen Aussehen sind Uhr und Batterie schwarz: Hinter ihnen steht abends die Dämmerung statt der Nacht, so reicht jedes Bild
+    /// bis an den oberen Rand.
+    private var sky: DayLight { light == .night && scheme == .light ? .dusk : light }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             ZStack {
-                PlaceScene(motif: motif, light: light, crop: crop)
-                PlaceScene(motif: motif, light: light, crop: crop, full: true).opacity(full ? 1 : 0)
+                PlaceScene(motif: motif, light: sky, crop: crop)
+                PlaceScene(motif: motif, light: sky, crop: crop, full: true).opacity(full ? 1 : 0)
             }
             .frame(height: height)
             DuoCircles(left: left, right: right, state: state, size: circle, spoken: spoken)
@@ -54,19 +59,10 @@ struct BleedPicture: View {
     }
 }
 
-/// Nachts ist der Himmel dunkel: Im hellen Aussehen wären Uhr und Batterie darauf nicht zu lesen. Dann beginnt das Bild erst darunter.
-struct ReadableStatusBar: ViewModifier {
-    @Environment(\.colorScheme) private var scheme
-    let light: DayLight
-
+/// Das Bild steht scharf bis zum Rand: iOS 26 legt sonst einen Schleier unter die Uhr.
+struct ClearPictureTop: ViewModifier {
     func body(content: Content) -> some View {
-        content.overlay(alignment: .top) {
-            if light == .night, scheme == .light {
-                Color.clear.frame(height: 1).background(Palette.paper, ignoresSafeAreaEdges: .top)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-        }
+        if #available(iOS 26.0, *) { content.scrollEdgeEffectHidden(true, for: .top) } else { content }
     }
 }
 

@@ -99,7 +99,7 @@
 "common.understood" = "Begrepen";
 "confirm.yes.back" = "Nog even nadenken";
 "confirm.yes.many" = "%d anderen krijgen dan een nee. Dat kun je niet terugdraaien.";
-"confirm.yes.one" = "%@ krijgt dan een nee. Dat kun je niet terugdraaien.";
+"confirm.yes.named" = "%@ krijgt dan een nee. Dat kun je niet terugdraaien.";
 "confirm.yes.title" = "Met %@ gaan?";
 "consent.agree.advice" = "Akkoord, geef advies";
 "consent.agree.verify" = "Akkoord en checken";

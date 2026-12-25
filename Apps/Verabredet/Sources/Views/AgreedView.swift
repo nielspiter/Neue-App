@@ -52,7 +52,7 @@ struct AgreedView: View {
             }
             .scrollForScreenshots()
             .ignoresSafeArea(.container, edges: .top)
-            .modifier(ReadableStatusBar(light: .of(meeting.start)))
+            .modifier(ClearPictureTop())
             BottomArea(line: false) { foot(meeting) }
         }
         .overlay(alignment: .topTrailing) {

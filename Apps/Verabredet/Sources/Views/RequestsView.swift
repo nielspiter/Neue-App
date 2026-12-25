@@ -304,7 +304,7 @@ struct ConfirmYes: View {
 
         /// „Lukas bekommt dann eine Absage. Das lässt sich nicht zurücknehmen.“
         var text: String {
-            others.count == 1 ? T("confirm.yes.one", others[0]) : T("confirm.yes.many", others.count)
+            others.count == 1 ? T("confirm.yes.named", others[0]) : T("confirm.yes.many", others.count)
         }
     }
 

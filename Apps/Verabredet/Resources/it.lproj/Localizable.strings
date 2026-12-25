@@ -99,7 +99,7 @@
 "common.understood" = "Ho capito";
 "confirm.yes.back" = "Ci penso ancora";
 "confirm.yes.many" = "Altre %d persone riceveranno allora un no. Non si può annullare.";
-"confirm.yes.one" = "%@ riceverà allora un no. Non si può annullare.";
+"confirm.yes.named" = "%@ riceverà allora un no. Non si può annullare.";
 "confirm.yes.title" = "Andare con %@?";
 "consent.agree.advice" = "Accetta e vedi il consiglio";
 "consent.agree.verify" = "Accetta e verifica";
