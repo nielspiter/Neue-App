@@ -187,6 +187,20 @@ enum FindCategory: String, CaseIterable, Identifiable {
         case .toys: return "puzzlepiece.fill"
         }
     }
+    /// Umrisse möglicher Funde für die leere Kammer: So sieht auch ein Kind, das nicht liest, was hineingehört.
+    var outlines: [String] {
+        switch self {
+        case .animals: return ["ladybug", "fish", "hare"]
+        case .plants: return ["leaf", "tree", "camera.macro"]
+        case .vehicles: return ["car.side", "bicycle", "airplane"]
+        case .nature: return ["mountain.2", "cloud", "drop"]
+        case .home: return ["chair.lounge", "lamp.table", "cup.and.saucer"]
+        case .food: return ["carrot", "birthday.cake", "popcorn"]
+        case .tech: return ["headphones", "clock", "desktopcomputer"]
+        case .buildings: return ["house", "building.2", "building.columns"]
+        case .toys: return ["teddybear", "soccerball", "paintpalette"]
+        }
+    }
     /// Feste Farbe des gezeichneten Stickers.
     var stickerColor: UIColor {
         switch self {

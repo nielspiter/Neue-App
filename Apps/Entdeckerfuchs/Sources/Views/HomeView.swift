@@ -88,7 +88,8 @@ struct HomeView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 20)
                     .padding(.bottom, 24)
-                    BurrowScene(finds: others(than: solution), solution: solution, asleep: asleep, width: width, k: 0.9)
+                    // Niedriger als sonst, damit die Funde über dem festen Knopf liegen.
+                    BurrowScene(finds: others(than: solution), solution: solution, asleep: asleep, width: width, k: 0.7, bigFinds: true)
                     Color.earth.frame(height: 28)
                 }
                 .background(Color.burrowSky)
@@ -129,6 +130,8 @@ struct BurrowScene: View {
     let asleep: Bool
     let width: CGFloat
     let k: CGFloat
+    /// Sehr große Schrift: Für „Zuletzt gefunden“ in lesbarer Größe ist neben dem Fuchs kein Platz, dafür sind die Funde größer.
+    var bigFinds = false
 
     private var hill: Hill { Hill(left: 142, top: 102, right: 128, peak: 0.618).scaled(k) }
     private var entrance: CGFloat { width * 0.618 }
@@ -159,20 +162,23 @@ struct BurrowScene: View {
     }
 
     private var chamberContent: some View {
-        VStack(alignment: .leading, spacing: 8 * k) {
-            Text(finds.isEmpty ? T("home.empty") : T("home.recent"))
-                .font(.fox(.callout, .heavy))
-                .foregroundStyle(Color.foxInk)
-                .lineLimit(2)
-                .minimumScaleFactor(0.6)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .padding(.leading, 6)
-                .frame(maxWidth: .infinity, maxHeight: 44 * k, alignment: .leading)
+        let caption = !bigFinds || finds.isEmpty
+        return VStack(alignment: .leading, spacing: 8 * k) {
+            if caption {
+                Text(finds.isEmpty ? T("home.empty") : T("home.recent"))
+                    .font(.fox(.callout, .heavy))
+                    .foregroundStyle(Color.foxInk)
+                    .lineLimit(bigFinds ? 3 : 2)
+                    .minimumScaleFactor(0.6)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .padding(.leading, 6)
+                    .frame(maxWidth: .infinity, maxHeight: bigFinds ? 110 * k : 44 * k, alignment: .leading)
+            }
             HStack(spacing: 6) {
                 ForEach(finds) { find in
-                    FindSticker(find: find, size: 64 * k)
+                    FindSticker(find: find, size: bigFinds ? 72 : 64 * k)
                         .accessibilityElement()
-                        .accessibilityLabel(find.name)
+                        .accessibilityLabel(caption ? find.name : T("home.recent") + ": " + find.name)
                 }
             }
         }

@@ -221,7 +221,7 @@ struct Rooms: View {
     }
 }
 
-/// Eine Kammer: Thema, darunter die Funde mit Namen. Leer wartet sie, in der ersten leeren schläft der Fuchs.
+/// Eine Kammer: Thema, darunter die Funde mit Namen. Leer zeigt sie blasse Umrisse, in der ersten leeren schläft der Fuchs.
 struct Room: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let theme: FindCategory
@@ -251,16 +251,14 @@ struct Room: View {
         .padding(.top, 22)
         .padding(.bottom, 18)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .frame(minHeight: finds.isEmpty && !hasFox ? 110 : 168)
+        .frame(minHeight: finds.isEmpty && !hasFox ? 116 : 168)
         .chamber(seed: seed)
     }
 
     @ViewBuilder private var empty: some View {
-        if hasFox {
-            FoxView(pose: .curl, width: 128).padding(.top, 6)
-        } else {
-            Color.clear.frame(height: 20)
-        }
+        if hasFox { FoxView(pose: .curl, width: 128).padding(.top, 6) }
+        OutlineRow(theme: theme, size: isWide ? 40 : 30)
+            .padding(.top, hasFox ? 2 : 8)
     }
 
     /// Je Reihe bis zu drei Funde (schmale Kammer: zwei).
@@ -321,6 +319,28 @@ struct Room: View {
             }
             .padding(.horizontal, 24)
         }
+    }
+}
+
+/// Leere Plätze einer Kammer: blasse Umrisse von Dingen, die hierher passen. Kein Ersatz für ein Foto, deshalb nur zarte Linien.
+struct OutlineRow: View {
+    let theme: FindCategory
+    var size: CGFloat = 30
+
+    var body: some View {
+        HStack(alignment: .center, spacing: size * 0.45) {
+            ForEach(Array(theme.outlines.enumerated()), id: \.element) { index, symbol in
+                Image(systemName: symbol)
+                    .resizable()
+                    .scaledToFit()
+                    .fontWeight(.light)
+                    .foregroundStyle(Color.stone)
+                    .frame(width: size, height: size)
+                    .rotationEffect(.degrees(StickerMaker.tilt(seed: index + 1)))
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
     }
 }
 

@@ -16,7 +16,7 @@ enum DemoData {
         result(for: language).flatMap { try? JSONDecoder().decode(FindAnalysis.self, from: $0) }?.cleaned
     }
 
-    /// Echtes, gemeinfreies Foto (Herkunft: Resources/DemoPhotos/LIZENZEN.md).
+    /// Echtes, frei nutzbares Foto (Herkunft: Resources/DemoPhotos/LIZENZEN.md).
     static func photo(_ name: String) -> UIImage? {
         Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:))
     }

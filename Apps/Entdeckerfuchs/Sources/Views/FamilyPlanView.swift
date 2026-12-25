@@ -147,7 +147,7 @@ struct FamilyPlanView: View {
     /// Der Fuchs läuft los, vor ihm liegt mehr als ein Fund. Bei großer Schrift bleibt nur die Graslinie, damit der Preis zu sehen ist.
     @ViewBuilder private func scene(big: Bool, k: CGFloat) -> some View {
         if big {
-            HillStage(height: 60) { EmptyView() }
+            HillStage(height: 48) { EmptyView() }
         } else {
             HillStage(height: 40 + 102 * k, tufts: [0.05, 0.13, 0.29, 0.95]) {
                 HStack(alignment: .bottom, spacing: 0) {
@@ -177,6 +177,7 @@ struct FamilyPlanView: View {
             Text(T("paywall.inside", AppRecipe.freePerDay))
                 .font(.fox(.headline, .heavy))
                 .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             if let offer = selected {
                 Text(finePrint(offer))
                     .font(.fox(.footnote, .semibold))
@@ -244,7 +245,8 @@ struct FamilyPlanView: View {
                         }
                         planNote(offer.note)
                     }
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    // Beide Preise und „Ohne Abo“ sollen ohne Rollen zusammen zu sehen sein.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 } else {
                     HStack(spacing: 12) {
                         mark(active)

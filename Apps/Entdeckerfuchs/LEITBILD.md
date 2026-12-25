@@ -30,7 +30,7 @@ reduzieren“ nur weiches Überblenden.
 **Verbote**
 - Kein weißer Rand um Funde: sauber ausgeschnitten, weicher Schatten, nachts ein leiser Schein. Angeschnitten, zerfallen oder ausgefranst?
   Dann das Foto in einer runden Öffnung, nie ein schlechter Ausschnitt.
-- Nur Funde sind Fotos, nur der Fuchs und seine Welt sind gezeichnet. Keine Bildzeichen anstelle von Fotos.
+- Nur Funde sind Fotos, nur der Fuchs und seine Welt sind gezeichnet. Keine Bildzeichen anstelle von Fotos. Ausnahme: Leere Kammern zeigen blasse Umrisse möglicher Funde.
 - Keine Farbverläufe auf Knöpfen oder als Schmuck, keine zweite Aktionsfarbe, keine grünen Flächen.
 - Keine Wörter wie „Album“ oder „Sticker“: Es heißt Fund, Bau und Kammer.
 - Kein Preis, bevor ein Erwachsener die Sperre gelöst hat. Kein Zeitdruck, keine Serien, die verfallen.

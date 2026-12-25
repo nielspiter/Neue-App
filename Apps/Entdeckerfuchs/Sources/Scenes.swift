@@ -146,11 +146,14 @@ struct TunnelShape: Shape {
         return path
     }
 
-    var shading: LinearGradient {
-        let first: Color = mouthTop ? .room : .tunnel
+    /// In der Kammer läuft der Gang weich aus, damit seine Kante dort nicht zu sehen ist. `height`: Höhe des ganzen Felds.
+    func shading(height: CGFloat) -> LinearGradient {
+        let unit: CGFloat = Self.overlap / max(height, 1)
+        let start: CGFloat = min(0.1, unit * 0.3), full: CGFloat = min(0.45, unit * 1.15)
+        let clear = Color.tunnel.opacity(0)
         return LinearGradient(stops: [
-            .init(color: first, location: 0), .init(color: .tunnel, location: mouthTop ? 0.35 : 0.5),
-            .init(color: .tunnel, location: mouthTop ? 0.65 : 0.5), .init(color: .room, location: 1)
+            .init(color: mouthTop ? clear : .tunnel, location: start), .init(color: .tunnel, location: full),
+            .init(color: .tunnel, location: 1 - full), .init(color: clear, location: 1 - start)
         ], startPoint: .top, endPoint: .bottom)
     }
 }
@@ -181,7 +184,7 @@ struct Tunnel: View {
     var body: some View {
         let field = width + 48 + 2 * abs(lean)
         let shape = TunnelShape(from: field / 2 + lean, to: field / 2, width: width, mouthTop: mouthTop)
-        shape.fill(shape.shading)
+        shape.fill(shape.shading(height: gap + 2 * TunnelShape.overlap))
             .frame(width: field, height: gap + 2 * TunnelShape.overlap)
             .accessibilityHidden(true)
             .allowsHitTesting(false)

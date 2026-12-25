@@ -69,14 +69,15 @@ struct QuizView: View {
         let find = finds.first { $0.name == item.findName }
         return GeometryReader { proxy in
             // Auf kleinen iPhones wird die Kammer niedriger, damit alle drei Antworten zu sehen sind.
-            let room = min(262, max(140, proxy.size.height - 408))
+            let room = min(262, max(140, proxy.size.height - 424))
             VStack(spacing: 0) {
                 BurrowPage(header: { head }, content: {
                     VStack(spacing: 16) {
                         chamber(find, height: room)
                         VStack(alignment: .leading, spacing: 12) {
                             ask(item)
-                            AnswerArea(options: item.options, correct: item.correct, language: item.language, pick: pick) { choice in
+                            AnswerArea(options: item.options, correct: item.correct, language: item.language, pick: pick,
+                                       prize: find.map { StickerCache.image(for: $0) }) { choice in
                                 answer(item, choice: choice)
                             }
                         }
@@ -220,7 +221,8 @@ struct QuizView: View {
     }
 }
 
-/// Antworten: drei Farbfelder nebeneinander, wenn alle Antworten Farben sind, sonst breite Knöpfe.
+/// Antworten: drei Farbfelder nebeneinander, wenn alle Antworten Farben sind, sonst kleine Kammern untereinander, durch Gänge verbunden.
+/// Nach der Antwort liegt der Fund in der richtigen Kammer.
 /// Falsch ist nicht schlimm: Die richtige Antwort bekommt den Haken.
 struct AnswerArea: View {
     let options: [String]
@@ -229,6 +231,8 @@ struct AnswerArea: View {
     let pick: Int?
     /// In einer hellen Kammer brauchen die Knöpfe eine eigene Farbe.
     var inRoom = false
+    /// Der Fund, um den es geht.
+    var prize: UIImage?
     let onPick: (Int) -> Void
 
     var body: some View {
@@ -240,12 +244,24 @@ struct AnswerArea: View {
             }
             .frame(maxWidth: .infinity)
         } else {
-            VStack(spacing: 12) {
+            VStack(spacing: inRoom ? 12 : Self.gap) {
                 ForEach(options.indices, id: \.self) { index in
                     button(index) { wide(options[index], index: index) }
+                        .overlay { if !inRoom, index > 0 { tunnel(index) } }
                 }
             }
         }
+    }
+
+    private static let gap: CGFloat = 18
+
+    /// Kurzer Gang von der Kammer darüber, abwechselnd links und rechts.
+    private func tunnel(_ index: Int) -> some View {
+        GeometryReader { place in
+            Tunnel(width: 32, gap: Self.gap + 4)
+                .position(x: place.size.width * (index.isMultiple(of: 2) ? 0.76 : 0.24), y: -Self.gap / 2 + 1)
+        }
+        .allowsHitTesting(false)
     }
 
     private func button(_ index: Int, @ViewBuilder label: () -> some View) -> some View {
@@ -297,14 +313,21 @@ struct AnswerArea: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
+            if pick != nil, index == correct, let prize { StickerImage(image: prize, size: 42, tilt: 4).transition(.scale) }
             if let mark = mark(index) { Image(systemName: mark).font(.fox(.title3, .heavy)) }
         }
         .foregroundStyle(Color.foxInk)
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, minHeight: 58)
-        .background(inRoom ? Color.foxSky : Color.room, in: RoundedRectangle(cornerRadius: 29, style: .continuous))
         .opacity(isFaded(index) ? 0.45 : 1)
+        .background {
+            if inRoom {
+                RoundedRectangle(cornerRadius: 29, style: .continuous).fill(Color.foxSky).opacity(isFaded(index) ? 0.45 : 1)
+            } else {
+                ChamberBackground(seed: 5 + index)
+            }
+        }
         .contentShape(Rectangle())
     }
 
