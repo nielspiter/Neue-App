@@ -246,14 +246,14 @@
 "badge.treasure" = "Schatzfund";
 "badge.treasure.d" = "Ein Stück mit über 500 € geschätztem Wert.";
 "profile.independent" = "Estimaro ist unabhängig und nicht mit Auktionshäusern, Händlern oder Marktplätzen verbunden. Alle Werte sind Schätzungen, keine Gutachten.";
-"sample.1" = "Deckelvase im Stil des 18. Jahrhunderts, Porzellan mit Gold";
-"sample.1.p" = "um 1870 bis 1900";
+"sample.1" = "Keramikvase mit Blattrelief, blaugrau glasiert";
+"sample.1.p" = "um 1950 bis 1970";
 "sample.2" = "Bistrostuhl mit Rohrgeflecht";
-"sample.2.p" = "um 1970";
+"sample.2.p" = "um 1920";
 "sample.3" = "Jugendstil-Leuchter aus Silber, Paar";
 "sample.3.p" = "um 1905";
-"sample.4" = "Taschenuhr mit Sprungdeckel und Kette (Quarzwerk)";
-"sample.4.p" = "nach 1970";
+"sample.4" = "Offene Taschenuhr aus Silber, kleine Sekunde";
+"sample.4.p" = "um 1900 bis 1920";
 "sample.5" = "Radierung, Hafenansicht, signiert";
 "sample.5.p" = "um 1920";
 "sample.6" = "Teddybär mit Knopf im Ohr";
@@ -641,7 +641,7 @@
 "mw.scan.tip.3" = "Nichts davor stellen, Türen geschlossen";
 "mw.scan.title" = "Möbelstück fotografieren";
 "mw.seed.cabinet" = "Eichen-Vertiko";
-"mw.seed.chair" = "Bistrostuhl im Bugholz-Stil, Metall mit Geflecht-Sitz";
+"mw.seed.chair" = "Bistrostuhl aus Bugholz mit Geflecht-Sitz";
 "mw.seed.lamp" = "Tischlampe aus Messing";
 "mw.seed.table" = "Couchtisch aus Teak";
 "mw.step.again" = "Neu fotografieren";
@@ -726,7 +726,7 @@
 "ask.s.history" = "Erzähl mir mehr über Stil und Herkunft.";
 "ask.s.appraiser" = "Was soll ich einen Gutachter fragen?";
 "verdict.below" = "Unter der Schätzung";
-"sample.answer" = "Bei bemaltem Porzellan reicht lauwarmes Wasser mit einem Tropfen Spülmittel und ein weicher Pinsel. Nicht in die Spülmaschine: Hitze und Lauge greifen Glasur und Goldrand an. Den kleinen Abplatzer am Deckelrand nicht selbst kleben, das mindert den Wert mehr als der Schaden. Zum Aufbewahren nicht stapeln und vor direkter Sonne schützen.";
+"sample.answer" = "Bei glasierter Keramik reicht lauwarmes Wasser mit einem Tropfen Spülmittel und ein weiches Tuch. Nicht in die Spülmaschine: Hitze und Lauge greifen die matte Glasur an. Die kleine Abplatzung am Rand nicht selbst kleben oder übermalen, das mindert den Wert mehr als der Schaden. Zum Aufbewahren nicht stapeln und nicht am Rand anheben.";
 "home.mode.furniture.short" = "Behalten, herrichten oder verkaufen?";
 "next.first.hint" = "Tipp unten rechts auf „Stück einschätzen“.";
 "row.unclear" = "Wert unklar";
@@ -1074,7 +1074,7 @@
 "flea.sign" = "am Stand";
 "flea.retake" = "Neues Foto machen";
 "sample.word" = "Beispiel";
-"sample.1.k" = "Deckelvase";
+"sample.1.k" = "Keramikvase";
 "sample.2.k" = "Bistrostuhl";
 "sample.4.k" = "Taschenuhr";
 "cam.free" = "gratis";

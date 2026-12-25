@@ -2,42 +2,42 @@
   "is_furniture": true,
   "photo_quality": "good",
   "piece": {
-    "title": "Sedia da bistrot in stile legno curvato, metallo con seduta intrecciata",
+    "title": "Sedia da bistrot in legno curvato con seduta intrecciata",
     "kind": "Sedia",
     "maker": "",
     "designer": "",
     "model": "",
-    "era": "intorno al 1970",
-    "decade_from": 1965,
-    "decade_to": 1980,
+    "era": "intorno al 1920",
+    "decade_from": 1900,
+    "decade_to": 1930,
     "era_confidence": "medium",
-    "era_reason": "il tubo di metallo saldato e i tappi di plastica alle gambe corrispondono a questo periodo",
+    "era_reason": "archi di legno curvato, tinta scura e seduta intrecciata corrispondono a quell'epoca",
     "style": "Legno curvato",
     "style_confidence": "high",
     "origin": "sconosciuta",
     "materials": [
-      "Tubo di metallo laccato",
+      "Legno curvato, tinto scuro",
       "Paglia di Vienna"
     ]
   },
   "attribution": "in_the_style_of",
   "attribution_confidence": "medium",
-  "attribution_reason": "La forma segue le sedie in legno curvato dei caffè viennesi, ma la struttura è in metallo e non si vede alcun timbro.",
+  "attribution_reason": "La forma segue le sedie in legno curvato dei caffè viennesi, ma non si vede alcun timbro né etichetta.",
   "clues": [
     {
-      "clue": "Giunto saldato tra schienale e anello della seduta",
+      "clue": "Schienale da un unico tondino di legno curvato",
       "place": "joints",
-      "points_to": "prodotta in serie, non è legno curvato antico",
+      "points_to": "vero legno curvato",
       "strength": "strong"
     },
     {
-      "clue": "Tappi di plastica alle gambe",
-      "place": "underside",
-      "points_to": "piuttosto dopo il 1960",
+      "clue": "Anello di legno tra le gambe",
+      "place": "joints",
+      "points_to": "costruzione tipica, stabile",
       "strength": "medium"
     },
     {
-      "clue": "Anello della seduta visto dall’alto, nessuna etichetta visibile",
+      "clue": "Anello della seduta visto dall'alto, nessuna etichetta visibile",
       "place": "overall",
       "points_to": "mobile di serie, produttore sconosciuto",
       "strength": "medium"
@@ -55,19 +55,19 @@
       "why": "Lì si trova spesso l’etichetta o il timbro del produttore."
     },
     {
-      "check": "Avvicinare una calamita alla struttura",
-      "why": "Così si vede con certezza se è acciaio e non legno laccato."
+      "check": "Fotografare le giunture sotto la seduta",
+      "why": "Viti e fori antichi aiutano a circoscrivere l'età."
     }
   ],
   "condition": {
     "grade": "worn",
     "issues": [
-      "Lacca consumata sulle gambe",
-      "Intreccio leggermente ingiallito",
-      "Un tappo della gamba consumato"
+      "Tinta consumata su gambe e schienale",
+      "Piccoli graffi su tutta la struttura",
+      "Paglia più chiara al centro"
     ],
     "original_finish": "intact",
-    "summary": "Usata con segni evidenti, ma stabile; l’intreccio è integro."
+    "summary": "Usata con segni evidenti; nella foto non si vedono rotture, la paglia è intera."
   },
   "value": {
     "as_is": {
@@ -99,7 +99,7 @@
   "value_reason": "Le sedie da bistrot singole senza produttore si vendono tra privati di solito a 60–150 euro, a seconda dello stato.",
   "work": [
     {
-      "task": "Pulire la struttura e ritoccare la lacca",
+      "task": "Pulire la struttura e ritoccare i graffi con mordente",
       "level": "refresh",
       "diy_cost_low": 15,
       "diy_cost_high": 30,
@@ -168,22 +168,22 @@
   "best_channel": "kleinanzeigen",
   "transport": "pickup_only",
   "listing": {
-    "title": "Sedia da bistrot in stile legno curvato, nera, seduta intrecciata",
-    "description": "Sedia da bistrot in stile legno curvato, probabilmente intorno al 1970. Struttura in metallo laccato nero, seduta rotonda intrecciata. Segni d’uso: lacca consumata sulle gambe, intreccio leggermente ingiallito, un tappo della gamba consumato. Stabile, l’intreccio è integro.",
+    "title": "Sedia da bistrot in legno curvato, marrone scuro, seduta in paglia di Vienna",
+    "description": "Sedia da bistrot in legno curvato, probabilmente intorno al 1920. Struttura tinta marrone scuro, seduta rotonda in paglia di Vienna. Segni d'uso: tinta consumata su gambe e schienale, piccoli graffi, paglia più chiara al centro. La paglia è intera. Nessun timbro trovato.",
     "keywords": [
       "Sedia da bistrot",
       "Caffè",
       "Legno curvato",
       "Paglia di Vienna",
-      "Anni 70"
+      "Antico"
     ]
   },
-  "search_query": "sedia bistrot metallo paglia di Vienna",
+  "search_query": "sedia bistrot legno curvato paglia di Vienna",
   "appraiser_advised": false,
   "note": "",
   "wood": {
-    "name": "Niente legno nella struttura, seduta in rattan",
+    "name": "Probabilmente faggio, seduta in rattan",
     "confidence": "medium",
-    "reason": "La struttura ha una lucentezza uniforme e non mostra venature; l’intreccio chiaro a esagoni è tipico del rattan."
+    "reason": "Dove la tinta è consumata si vede la venatura, e le sedie in legno curvato sono per lo più di faggio; l'intreccio chiaro a ottagoni è tipico del rattan."
   }
 }

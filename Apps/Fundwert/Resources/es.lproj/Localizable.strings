@@ -246,14 +246,14 @@
 "badge.treasure" = "Tesoro";
 "badge.treasure.d" = "Un objeto con un valor estimado de más de 500.";
 "profile.independent" = "Estimaro es independiente y no está vinculado a casas de subastas, anticuarios ni mercados. Todos los valores son estimaciones, no tasaciones oficiales.";
-"sample.1" = "Jarrón con tapa al estilo del siglo XVIII, porcelana con dorados";
-"sample.1.p" = "hacia 1870 a 1900";
+"sample.1" = "Jarrón de cerámica con relieve de hojas, esmalte gris azulado";
+"sample.1.p" = "hacia 1950 a 1970";
 "sample.2" = "Silla de bistró con rejilla";
-"sample.2.p" = "hacia 1970";
+"sample.2.p" = "hacia 1920";
 "sample.3" = "Candelabros de plata modernistas, pareja";
 "sample.3.p" = "hacia 1905";
-"sample.4" = "Reloj de bolsillo de saboneta con cadena (mecanismo de cuarzo)";
-"sample.4.p" = "después de 1970";
+"sample.4" = "Reloj de bolsillo de plata, esfera abierta, segundero pequeño";
+"sample.4.p" = "hacia 1900 a 1920";
 "sample.5" = "Aguafuerte, vista de un puerto, firmado";
 "sample.5.p" = "hacia 1920";
 "sample.6" = "Osito de peluche con botón en la oreja";
@@ -641,7 +641,7 @@
 "mw.scan.tip.3" = "Nada por delante, puertas cerradas";
 "mw.scan.title" = "Fotografía tu mueble";
 "mw.seed.cabinet" = "Armario de roble";
-"mw.seed.chair" = "Silla de bistró al estilo de madera curvada, metal con asiento trenzado";
+"mw.seed.chair" = "Silla de bistró de madera curvada con asiento trenzado";
 "mw.seed.lamp" = "Lámpara de mesa de latón";
 "mw.seed.table" = "Mesa de centro de teca";
 "mw.step.again" = "Vuelve a fotografiarlo";
@@ -726,7 +726,7 @@
 "ask.s.history" = "Cuéntame más sobre el estilo y el origen.";
 "ask.s.appraiser" = "¿Qué debo preguntarle a un tasador?";
 "verdict.below" = "Por debajo de la estimación";
-"sample.answer" = "Para porcelana pintada basta agua tibia con una gota de lavavajillas y un cepillo suave. No en el lavavajillas: el calor y el detergente atacan el esmalte y el dorado. No pegues por tu cuenta el pequeño desconchón del borde de la tapa, eso resta más valor que el daño. No la apiles y mantenla lejos del sol directo.";
+"sample.answer" = "Para cerámica esmaltada basta agua tibia con una gota de lavavajillas y un paño suave. No en el lavavajillas: el calor y el detergente atacan el esmalte mate. No pegues ni pintes por tu cuenta el pequeño desconchón del borde, eso resta más valor que el daño. No lo apiles ni lo levantes por el borde.";
 "home.mode.furniture.short" = "¿Conservar, restaurar o vender?";
 "next.first.hint" = "Pulsa «Valorar un objeto» abajo a la derecha.";
 "row.unclear" = "Valor incierto";
@@ -1074,7 +1074,7 @@
 "flea.sign" = "en el puesto";
 "flea.retake" = "Hacer otra foto";
 "sample.word" = "Ejemplo";
-"sample.1.k" = "Jarrón con tapa";
+"sample.1.k" = "Jarrón de cerámica";
 "sample.2.k" = "Silla de bistró";
 "sample.4.k" = "Reloj de bolsillo";
 "cam.free" = "gratis";

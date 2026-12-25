@@ -198,13 +198,13 @@ enum ScreenshotSupport {
         return url.flatMap { try? Data(contentsOf: $0) }
     }
 
-    /// Freies Beispielfoto (gemeinfrei, Herkunft in Resources/DemoPhotos/LIZENZEN.md).
+    /// Beispielbild (Herkunft in Resources/DemoPhotos/LIZENZEN.md).
     static func demoPhoto(_ name: String) -> Data? {
         demoData(name, "jpg")
     }
 
     /// Stand der Beispiele: Ändert sich an ihnen etwas, werden alte Beispiele beim nächsten Bild ersetzt.
-    private static let seedVersion = "2"
+    private static let seedVersion = "3"
 
     /// Nur im Foto-Modus: Der Simulator behält die Daten zwischen den Bildern. Passen Sprache, Aufteilung oder Stand nicht mehr, werden die
     /// Beispiele gelöscht und neu angelegt (sonst zeigen z. B. französische Bilder deutsche Stücke).
@@ -232,7 +232,7 @@ enum ScreenshotSupport {
               let url = FundLanguage.resource("DemoPiece", "json"),
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(FurnitureAppraisal.self, from: data) else { return }
-        // Nur Stücke mit echtem freiem Foto (keine leeren Flächen in Bildschirmfotos).
+        // Nur Stücke mit Beispielbild (keine leeren Flächen in Bildschirmfotos).
         var chair = demo
         chair.piece.title = T("mw.seed.chair")
         let second = Piece(analysis: chair, photo: demoPhoto("demo-stuhl"), photoCount: 1)
@@ -321,13 +321,13 @@ private struct Sample {
     var paid: Double = 0
     var checked: Int = 0
     var decision: FindDecision? = nil
-    /// Freies Beispielfoto aus Resources/DemoPhotos (nur Demo und Bildschirmfotos), siehe LIZENZEN.md dort.
+    /// Beispielbild aus Resources/DemoPhotos (nur Demo und Bildschirmfotos), siehe LIZENZEN.md dort.
     var photo: String? = nil
 
-    /// Nur Stücke mit echtem freiem Foto (keine Farbflächen in Bildschirmfotos).
+    /// Nur Stücke mit Beispielbild (keine Farbflächen in Bildschirmfotos).
     static let all: [Sample] = [
-        Sample(title: T("sample.1"), short: T("sample.1.k"), category: "porcelain_ceramics", period: T("sample.1.p"), from: 1870, to: 1900, low: 150, typical: 250, high: 400, checked: 3, photo: "demo-vase"),
-        Sample(title: T("sample.2"), short: T("sample.2.k"), category: "furniture", period: T("sample.2.p"), from: 1965, to: 1980, low: 60, typical: 90, high: 150, checked: 1, photo: "demo-stuhl"),
-        Sample(title: T("sample.4"), short: T("sample.4.k"), category: "clock_watch", period: T("sample.4.p"), from: 1970, to: 1990, low: 15, typical: 25, high: 40, asking: 15, paid: 15, photo: "demo-uhr")
+        Sample(title: T("sample.1"), short: T("sample.1.k"), category: "porcelain_ceramics", period: T("sample.1.p"), from: 1950, to: 1970, low: 150, typical: 250, high: 400, checked: 3, photo: "demo-vase"),
+        Sample(title: T("sample.2"), short: T("sample.2.k"), category: "furniture", period: T("sample.2.p"), from: 1900, to: 1930, low: 60, typical: 90, high: 150, checked: 1, photo: "demo-stuhl"),
+        Sample(title: T("sample.4"), short: T("sample.4.k"), category: "clock_watch", period: T("sample.4.p"), from: 1900, to: 1920, low: 60, typical: 90, high: 140, asking: 40, paid: 40, photo: "demo-uhr")
     ]
 }

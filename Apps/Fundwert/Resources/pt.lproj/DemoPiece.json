@@ -2,38 +2,38 @@
   "is_furniture": true,
   "photo_quality": "good",
   "piece": {
-    "title": "Cadeira de bistrô em estilo madeira curvada, metal com assento entrançado",
+    "title": "Cadeira de bistrô de madeira curvada com assento entrançado",
     "kind": "Cadeira",
     "maker": "",
     "designer": "",
     "model": "",
-    "era": "por volta de 1970",
-    "decade_from": 1965,
-    "decade_to": 1980,
+    "era": "por volta de 1920",
+    "decade_from": 1900,
+    "decade_to": 1930,
     "era_confidence": "medium",
-    "era_reason": "o tubo de metal soldado e as pontas de plástico nas pernas condizem com esta época",
+    "era_reason": "os arcos de madeira curvada, a tinta escura e o assento entrançado condizem com essa época",
     "style": "Madeira curvada",
     "style_confidence": "high",
     "origin": "desconhecida",
     "materials": [
-      "Tubo de metal lacado",
+      "Madeira curvada, tingida de escuro",
       "Palhinha"
     ]
   },
   "attribution": "in_the_style_of",
   "attribution_confidence": "medium",
-  "attribution_reason": "A forma segue as cadeiras de madeira curvada dos cafés vienenses, mas a estrutura é de metal e não se vê nenhum carimbo.",
+  "attribution_reason": "A forma segue as cadeiras de madeira curvada dos cafés vienenses, mas não se vê nenhum carimbo nem etiqueta.",
   "clues": [
     {
-      "clue": "União soldada entre o encosto e o aro do assento",
+      "clue": "Encosto de uma só vara de madeira curvada",
       "place": "joints",
-      "points_to": "fabrico em série, não é madeira curvada antiga",
+      "points_to": "madeira curvada autêntica",
       "strength": "strong"
     },
     {
-      "clue": "Pontas de plástico nas pernas",
-      "place": "underside",
-      "points_to": "mais provavelmente depois de 1960",
+      "clue": "Aro de madeira entre as pernas",
+      "place": "joints",
+      "points_to": "construção típica, estável",
       "strength": "medium"
     },
     {
@@ -55,19 +55,19 @@
       "why": "É aí que está muitas vezes a etiqueta ou o carimbo do fabricante."
     },
     {
-      "check": "Encostar um íman à estrutura",
-      "why": "Assim vê-se com certeza se é aço e não madeira lacada."
+      "check": "Fotografar as uniões por baixo do assento",
+      "why": "Parafusos e furos antigos ajudam a delimitar a idade."
     }
   ],
   "condition": {
     "grade": "worn",
     "issues": [
-      "Laca gasta nas pernas",
-      "Palhinha ligeiramente amarelada",
-      "Uma ponta da perna gasta"
+      "Tinta gasta nas pernas e no encosto",
+      "Pequenos riscos em toda a estrutura",
+      "Palhinha mais clara no centro"
     ],
     "original_finish": "intact",
-    "summary": "Usada, com marcas claras, mas firme; a palhinha está inteira."
+    "summary": "Usada, com marcas claras; na foto não se veem quebras, a palhinha está inteira."
   },
   "value": {
     "as_is": {
@@ -99,7 +99,7 @@
   "value_reason": "Cadeiras de bistrô avulsas sem fabricante vendem-se entre particulares normalmente por 60 a 150 euros, conforme o estado.",
   "work": [
     {
-      "task": "Limpar a estrutura e retocar a laca",
+      "task": "Limpar a estrutura e retocar os riscos com velatura",
       "level": "refresh",
       "diy_cost_low": 15,
       "diy_cost_high": 30,
@@ -168,22 +168,22 @@
   "best_channel": "kleinanzeigen",
   "transport": "pickup_only",
   "listing": {
-    "title": "Cadeira de bistrô estilo madeira curvada, preta, assento de palhinha",
-    "description": "Cadeira de bistrô em estilo madeira curvada, provavelmente por volta de 1970. Estrutura de metal lacado a preto, assento redondo de palhinha. Marcas de uso: laca gasta nas pernas, palhinha ligeiramente amarelada, uma ponta da perna gasta. Firme, a palhinha está inteira.",
+    "title": "Cadeira de bistrô de madeira curvada, castanho-escura, assento de palhinha",
+    "description": "Cadeira de bistrô de madeira curvada, provavelmente de cerca de 1920. Estrutura tingida de castanho-escuro, assento redondo de palhinha. Sinais de uso: tinta gasta nas pernas e no encosto, pequenos riscos, palhinha mais clara no centro. A palhinha está inteira. Nenhum carimbo encontrado.",
     "keywords": [
       "Cadeira de bistrô",
       "Café",
       "Madeira curvada",
       "Palhinha",
-      "Anos 70"
+      "Antiga"
     ]
   },
-  "search_query": "cadeira bistrô metal palhinha",
+  "search_query": "cadeira bistrô madeira curvada palhinha",
   "appraiser_advised": false,
   "note": "",
   "wood": {
-    "name": "Sem madeira na estrutura, assento de rotim",
+    "name": "Provavelmente faia, assento de rotim",
     "confidence": "medium",
-    "reason": "A estrutura brilha de forma uniforme e não mostra veio; o entrançado claro com padrão hexagonal é típico do rotim."
+    "reason": "Onde a tinta está gasta vê-se o veio, e as cadeiras de madeira curvada são quase sempre de faia; o entrançado claro com octógonos é típico do rotim."
   }
 }

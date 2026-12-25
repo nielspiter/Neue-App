@@ -246,14 +246,14 @@
 "badge.treasure" = "Schat";
 "badge.treasure.d" = "Een voorwerp met een geschatte waarde boven 500.";
 "profile.independent" = "Estimaro is onafhankelijk en niet verbonden aan veilinghuizen, handelaren of marktplaatsen. Alle waarden zijn schattingen, geen taxaties.";
-"sample.1" = "Dekselvaas in stijl van de 18e eeuw, porselein met vergulding";
-"sample.1.p" = "rond 1870 tot 1900";
+"sample.1" = "Keramische vaas met bladreliëf, blauwgrijs geglazuurd";
+"sample.1.p" = "rond 1950 tot 1970";
 "sample.2" = "Bistrostoel met rieten zitting";
-"sample.2.p" = "rond 1970";
+"sample.2.p" = "rond 1920";
 "sample.3" = "Art-nouveau zilveren kandelaars, paar";
 "sample.3.p" = "rond 1905";
-"sample.4" = "Savonnette zakhorloge met ketting (quartzwerk)";
-"sample.4.p" = "na 1970";
+"sample.4" = "Open zilveren zakhorloge, kleine seconde";
+"sample.4.p" = "rond 1900 tot 1920";
 "sample.5" = "Ets, havengezicht, gesigneerd";
 "sample.5.p" = "rond 1920";
 "sample.6" = "Teddybeer met knoop in het oor";
@@ -641,7 +641,7 @@
 "mw.scan.tip.3" = "Niets ervoor, deuren dicht";
 "mw.scan.title" = "Fotografeer je meubel";
 "mw.seed.cabinet" = "Eikenhouten kast";
-"mw.seed.chair" = "Bistrostoel in gebogen-houtstijl, metaal met gevlochten zitting";
+"mw.seed.chair" = "Bistrostoel van gebogen hout met gevlochten zitting";
 "mw.seed.lamp" = "Messing tafellamp";
 "mw.seed.table" = "Teakhouten salontafel";
 "mw.step.again" = "Fotografeer het opnieuw";
@@ -726,7 +726,7 @@
 "ask.s.history" = "Vertel me meer over de stijl en herkomst.";
 "ask.s.appraiser" = "Wat moet ik een taxateur vragen?";
 "verdict.below" = "Onder de schatting";
-"sample.answer" = "Bij beschilderd porselein volstaan lauw water met een druppel afwasmiddel en een zacht borsteltje. Niet in de vaatwasser: hitte en afwasmiddel tasten glazuur en vergulding aan. Lijm de kleine schilfer aan de dekselrand niet zelf; dat verlaagt de waarde meer dan de schade. Stapel het niet en houd het uit de volle zon.";
+"sample.answer" = "Bij geglazuurd keramiek volstaan lauw water met een druppel afwasmiddel en een zachte doek. Niet in de vaatwasser: hitte en afwasmiddel tasten het matte glazuur aan. Lijm of verf de kleine schilfer aan de rand niet zelf; dat verlaagt de waarde meer dan de schade. Stapel de vaas niet en til hem niet aan de rand op.";
 "home.mode.furniture.short" = "Houden, restaureren of verkopen?";
 "next.first.hint" = "Tik rechtsonder op „Voorwerp beoordelen”.";
 "row.unclear" = "Waarde onduidelijk";
@@ -1074,7 +1074,7 @@
 "flea.sign" = "bij de kraam";
 "flea.retake" = "Nieuwe foto maken";
 "sample.word" = "Voorbeeld";
-"sample.1.k" = "Dekselvaas";
+"sample.1.k" = "Keramische vaas";
 "sample.2.k" = "Bistrostoel";
 "sample.4.k" = "Zakhorloge";
 "cam.free" = "gratis";

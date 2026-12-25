@@ -2,42 +2,42 @@
   "is_furniture": true,
   "photo_quality": "good",
   "piece": {
-    "title": "Krzesło bistro w stylu gięcia drewna, metal z plecionym siedziskiem",
+    "title": "Krzesło bistro z giętego drewna z plecionym siedziskiem",
     "kind": "Krzesło",
     "maker": "",
     "designer": "",
     "model": "",
-    "era": "około 1970",
-    "decade_from": 1965,
-    "decade_to": 1980,
+    "era": "około 1920",
+    "decade_from": 1900,
+    "decade_to": 1930,
     "era_confidence": "medium",
-    "era_reason": "spawana rura metalowa i plastikowe nakładki na nogach pasują do tego okresu",
+    "era_reason": "gięte drewniane łuki, ciemna bejca i plecione siedzisko pasują do tego okresu",
     "style": "Gięte drewno",
     "style_confidence": "high",
     "origin": "nieznane",
     "materials": [
-      "Lakierowana rura metalowa",
-      "Plecionka"
+      "Gięte drewno, bejcowane na ciemno",
+      "Plecionka rattanowa"
     ]
   },
   "attribution": "in_the_style_of",
   "attribution_confidence": "medium",
-  "attribution_reason": "Kształt nawiązuje do krzeseł z giętego drewna z wiedeńskich kawiarni, ale stelaż jest metalowy i nie widać żadnego stempla.",
+  "attribution_reason": "Kształt nawiązuje do giętych krzeseł z wiedeńskich kawiarni, ale nie widać stempla ani etykiety.",
   "clues": [
     {
-      "clue": "Spawane połączenie oparcia z obręczą siedziska",
+      "clue": "Oparcie z jednego giętego pręta drewna",
       "place": "joints",
-      "points_to": "produkcja seryjna, nie stare gięte drewno",
+      "points_to": "prawdziwe drewno gięte",
       "strength": "strong"
     },
     {
-      "clue": "Plastikowe nakładki na nogach",
-      "place": "underside",
-      "points_to": "raczej po 1960 roku",
+      "clue": "Drewniany pierścień między nogami",
+      "place": "joints",
+      "points_to": "typowa, stabilna konstrukcja",
       "strength": "medium"
     },
     {
-      "clue": "Obręcz siedziska z góry, etykiety nie widać",
+      "clue": "Rama siedziska z góry, bez widocznej etykiety",
       "place": "overall",
       "points_to": "mebel seryjny, producent nieznany",
       "strength": "medium"
@@ -45,7 +45,7 @@
     {
       "clue": "Podwójny łuk w oparciu",
       "place": "overall",
-      "points_to": "typowy dla krzeseł kawiarnianych",
+      "points_to": "typowe dla krzeseł kawiarnianych",
       "strength": "weak"
     }
   ],
@@ -55,19 +55,19 @@
       "why": "Tam często jest etykieta lub stempel producenta."
     },
     {
-      "check": "Przyłóż magnes do stelaża",
-      "why": "To pokaże na pewno, czy to stal, a nie lakierowane drewno."
+      "check": "Sfotografuj połączenia pod siedziskiem",
+      "why": "Stare śruby i otwory pomagają określić wiek."
     }
   ],
   "condition": {
     "grade": "worn",
     "issues": [
-      "Lakier na nogach przetarty",
-      "Plecionka lekko pożółkła",
-      "Jedna nakładka nogi zużyta"
+      "Bejca starta na nogach i oparciu",
+      "Drobne rysy na całej ramie",
+      "Plecionka jaśniejsza na środku"
     ],
     "original_finish": "intact",
-    "summary": "Używane, z wyraźnymi śladami, ale stabilne; plecionka jest cała."
+    "summary": "Używane, z wyraźnymi śladami; na zdjęciu nie widać pęknięć, plecionka jest cała."
   },
   "value": {
     "as_is": {
@@ -99,7 +99,7 @@
   "value_reason": "Pojedyncze krzesła bistro bez producenta sprzedają się prywatnie zwykle za 60 do 150 euro, zależnie od stanu.",
   "work": [
     {
-      "task": "Wyczyść stelaż i uzupełnij lakier",
+      "task": "Oczyść ramę i zabejcuj rysy",
       "level": "refresh",
       "diy_cost_low": 15,
       "diy_cost_high": 30,
@@ -168,22 +168,22 @@
   "best_channel": "kleinanzeigen",
   "transport": "pickup_only",
   "listing": {
-    "title": "Krzesło bistro w stylu giętego drewna, czarne, plecione siedzisko",
-    "description": "Krzesło bistro w stylu giętego drewna, prawdopodobnie około 1970. Stelaż z metalu lakierowanego na czarno, okrągłe plecione siedzisko. Ślady używania: przetarty lakier na nogach, plecionka lekko pożółkła, jedna nakładka nogi zużyta. Stabilne, plecionka jest cała.",
+    "title": "Krzesło bistro z giętego drewna, ciemnobrązowe, plecione siedzisko",
+    "description": "Krzesło bistro z giętego drewna, prawdopodobnie około 1920. Rama bejcowana na ciemny brąz, okrągłe siedzisko z plecionki. Ślady używania: bejca starta na nogach i oparciu, drobne rysy, plecionka jaśniejsza na środku. Plecionka jest cała. Stempla nie znaleziono.",
     "keywords": [
       "Krzesło bistro",
       "Kawiarnia",
       "Gięte drewno",
       "Plecionka",
-      "Lata 70."
+      "Antyk"
     ]
   },
-  "search_query": "krzesło bistro metal plecionka",
+  "search_query": "krzesło bistro gięte drewno plecionka",
   "appraiser_advised": false,
   "note": "",
   "wood": {
-    "name": "Brak drewna w stelażu, siedzisko z rattanu",
+    "name": "Prawdopodobnie buk, siedzisko z rattanu",
     "confidence": "medium",
-    "reason": "Stelaż równomiernie błyszczy i nie ma słojów; jasna plecionka w sześciokąty jest typowa dla rattanu."
+    "reason": "W miejscach startej bejcy widać słoje, a krzesła gięte są zwykle z buku; jasna plecionka z wzorem ośmiokątów jest typowa dla rattanu."
   }
 }

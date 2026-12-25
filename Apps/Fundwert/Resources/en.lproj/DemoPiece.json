@@ -2,38 +2,38 @@
   "is_furniture": true,
   "photo_quality": "good",
   "piece": {
-    "title": "Bistro chair in bentwood style, metal with woven seat",
+    "title": "Bentwood bistro chair with woven seat",
     "kind": "Chair",
     "maker": "",
     "designer": "",
     "model": "",
-    "era": "around 1970",
-    "decade_from": 1965,
-    "decade_to": 1980,
+    "era": "around 1920",
+    "decade_from": 1900,
+    "decade_to": 1930,
     "era_confidence": "medium",
-    "era_reason": "welded metal tube and plastic caps on the legs fit this period",
+    "era_reason": "bent wooden arches, dark stain and woven seat fit this period",
     "style": "Bentwood",
     "style_confidence": "high",
     "origin": "unknown",
     "materials": [
-      "Painted metal tube",
+      "Bent wood, stained dark",
       "Woven cane"
     ]
   },
   "attribution": "in_the_style_of",
   "attribution_confidence": "medium",
-  "attribution_reason": "The shape follows the bentwood chairs of Viennese coffee houses, but the frame is metal and no stamp is visible.",
+  "attribution_reason": "The shape follows the bentwood chairs of Viennese coffee houses, but no stamp or label is visible.",
   "clues": [
     {
-      "clue": "Welded joint between backrest and seat ring",
+      "clue": "Backrest made from one bent wooden rod",
       "place": "joints",
-      "points_to": "mass-produced, not old bentwood",
+      "points_to": "genuine bentwood",
       "strength": "strong"
     },
     {
-      "clue": "Plastic caps on the legs",
-      "place": "underside",
-      "points_to": "rather after 1960",
+      "clue": "Wooden ring between the legs",
+      "place": "joints",
+      "points_to": "typical construction, sturdy",
       "strength": "medium"
     },
     {
@@ -55,19 +55,19 @@
       "why": "The maker's label or stamp is often found there."
     },
     {
-      "check": "Hold a magnet to the frame",
-      "why": "This shows for certain whether it is steel and not painted wood."
+      "check": "Photograph the joints under the seat",
+      "why": "Old screws and drill holes help narrow down the age."
     }
   ],
   "condition": {
     "grade": "worn",
     "issues": [
-      "Paint rubbed on the legs",
-      "Cane slightly yellowed",
-      "One foot cap worn"
+      "Stain rubbed on legs and backrest",
+      "Small scratches all over the frame",
+      "Cane lighter in the middle"
     ],
     "original_finish": "intact",
-    "summary": "Used with clear marks, but sturdy; the cane is intact."
+    "summary": "Used with clear marks; no breaks are visible in the photo, the cane is intact."
   },
   "value": {
     "as_is": {
@@ -99,7 +99,7 @@
   "value_reason": "Single bistro chairs without a maker usually sell privately for 60 to 150 euros, depending on condition.",
   "work": [
     {
-      "task": "Clean the frame and touch up the paint",
+      "task": "Clean the frame and re-stain the scratches",
       "level": "refresh",
       "diy_cost_low": 15,
       "diy_cost_high": 30,
@@ -168,22 +168,22 @@
   "best_channel": "kleinanzeigen",
   "transport": "pickup_only",
   "listing": {
-    "title": "Bistro chair in bentwood style, black, cane seat",
-    "description": "Bistro chair in bentwood style, probably around 1970. Black painted metal frame, round seat of woven cane. Signs of use: paint rubbed on the legs, cane slightly yellowed, one foot cap worn. Sturdy, the cane is intact.",
+    "title": "Bentwood bistro chair, dark brown, cane seat",
+    "description": "Bentwood bistro chair, probably around 1920. Dark brown stained frame, round seat of woven cane. Signs of use: stain rubbed on legs and backrest, small scratches, cane lighter in the middle. The cane is intact. No stamp found.",
     "keywords": [
       "Bistro chair",
       "Coffee house",
-      "Bentwood style",
+      "Bentwood",
       "Cane",
-      "70s"
+      "Antique"
     ]
   },
-  "search_query": "bistro chair metal cane",
+  "search_query": "bentwood bistro chair cane",
   "appraiser_advised": false,
   "note": "",
   "wood": {
-    "name": "No wood in the frame, rattan seat",
+    "name": "Probably beech, rattan seat",
     "confidence": "medium",
-    "reason": "The frame has an even shine and shows no grain; the light weave with its hexagon pattern is typical of rattan."
+    "reason": "Wood grain shows where the stain is rubbed, and bentwood chairs are mostly beech; the light weave with its octagon pattern is typical of rattan."
   }
 }

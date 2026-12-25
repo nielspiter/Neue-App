@@ -246,14 +246,14 @@
 "badge.treasure" = "Tesouro";
 "badge.treasure.d" = "Um objeto com valor estimado acima de 500.";
 "profile.independent" = "O Estimaro é independente e não está ligado a casas de leilões, comerciantes ou plataformas. Todos os valores são estimativas, não avaliações periciais.";
-"sample.1" = "Vaso com tampa em estilo do século XVIII, porcelana com douramentos";
-"sample.1.p" = "por volta de 1870 a 1900";
+"sample.1" = "Vaso de cerâmica com relevo de folhas, vidrado cinza-azulado";
+"sample.1.p" = "por volta de 1950 a 1970";
 "sample.2" = "Cadeira de bistrô com palhinha";
-"sample.2.p" = "por volta de 1970";
+"sample.2.p" = "por volta de 1920";
 "sample.3" = "Castiçais de prata Arte Nova, par";
 "sample.3.p" = "por volta de 1905";
-"sample.4" = "Relógio de bolso de caixa fechada com corrente (movimento de quartzo)";
-"sample.4.p" = "depois de 1970";
+"sample.4" = "Relógio de bolso de prata, mostrador aberto, pequenos segundos";
+"sample.4.p" = "por volta de 1900 a 1920";
 "sample.5" = "Água-forte, vista do porto, assinada";
 "sample.5.p" = "por volta de 1920";
 "sample.6" = "Ursinho de peluche com botão na orelha";
@@ -641,7 +641,7 @@
 "mw.scan.tip.3" = "Nada à frente, portas fechadas";
 "mw.scan.title" = "Fotografa o teu móvel";
 "mw.seed.cabinet" = "Armário de carvalho";
-"mw.seed.chair" = "Cadeira de bistrô em estilo madeira curvada, metal com assento entrançado";
+"mw.seed.chair" = "Cadeira de bistrô de madeira curvada com assento entrançado";
 "mw.seed.lamp" = "Candeeiro de mesa em latão";
 "mw.seed.table" = "Mesa de centro em teca";
 "mw.step.again" = "Fotografa-o de novo";
@@ -726,7 +726,7 @@
 "ask.s.history" = "Diz-me mais sobre o estilo e a origem.";
 "ask.s.appraiser" = "O que devo perguntar a um avaliador?";
 "verdict.below" = "Abaixo da estimativa";
-"sample.answer" = "Para porcelana pintada bastam água morna com uma gota de detergente da loiça e uma escova macia. Não vai à máquina de lavar loiça: o calor e o detergente atacam o vidrado e a douradura. Não coles por tua conta a pequena lasca na borda da tampa, isso reduz o valor mais do que o dano. Não a empilhes e mantém-na longe da luz direta do sol.";
+"sample.answer" = "Para cerâmica vidrada bastam água morna com uma gota de detergente da loiça e um pano macio. Não vai à máquina de lavar loiça: o calor e o detergente atacam o vidrado mate. Não coles nem pintes por tua conta a pequena lasca na borda, isso reduz o valor mais do que o dano. Não o empilhes nem o levantes pela borda.";
 "home.mode.furniture.short" = "Guardar, restaurar ou vender?";
 "next.first.hint" = "Toca em «Avaliar um objeto» em baixo, à direita.";
 "row.unclear" = "Valor incerto";
@@ -1074,7 +1074,7 @@
 "flea.sign" = "na banca";
 "flea.retake" = "Tirar outra foto";
 "sample.word" = "Exemplo";
-"sample.1.k" = "Vaso com tampa";
+"sample.1.k" = "Vaso de cerâmica";
 "sample.2.k" = "Cadeira de bistrô";
 "sample.4.k" = "Relógio de bolso";
 "cam.free" = "grátis";

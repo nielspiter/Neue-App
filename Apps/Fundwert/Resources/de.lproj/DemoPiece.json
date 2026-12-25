@@ -2,38 +2,38 @@
   "is_furniture": true,
   "photo_quality": "good",
   "piece": {
-    "title": "Bistrostuhl im Bugholz-Stil, Metall mit Geflecht-Sitz",
+    "title": "Bistrostuhl aus Bugholz mit Geflecht-Sitz",
     "kind": "Stuhl",
     "maker": "",
     "designer": "",
     "model": "",
-    "era": "um 1970",
-    "decade_from": 1965,
-    "decade_to": 1980,
+    "era": "um 1920",
+    "decade_from": 1900,
+    "decade_to": 1930,
     "era_confidence": "medium",
-    "era_reason": "geschweißtes Metallrohr und Kunststoffkappen an den Beinen passen zu dieser Zeit",
+    "era_reason": "gebogene Holzbögen, dunkle Beize und geflochtener Sitz passen zu dieser Zeit",
     "style": "Bugholz",
     "style_confidence": "high",
     "origin": "unbekannt",
     "materials": [
-      "Lackiertes Metallrohr",
+      "Gebogenes Holz, dunkel gebeizt",
       "Rohrgeflecht"
     ]
   },
   "attribution": "in_the_style_of",
   "attribution_confidence": "medium",
-  "attribution_reason": "Die Form folgt den Bugholz-Stühlen der Wiener Kaffeehäuser, aber das Gestell ist aus Metall und kein Stempel ist zu sehen.",
+  "attribution_reason": "Die Form folgt den Bugholz-Stühlen der Wiener Kaffeehäuser, aber ein Stempel oder Etikett ist nicht zu sehen.",
   "clues": [
     {
-      "clue": "Geschweißte Verbindung zwischen Lehne und Sitzring",
+      "clue": "Lehne aus einem gebogenen Holzstab",
       "place": "joints",
-      "points_to": "in Serie gefertigt, kein altes Bugholz",
+      "points_to": "echtes Bugholz",
       "strength": "strong"
     },
     {
-      "clue": "Kunststoffkappen an den Beinen",
-      "place": "underside",
-      "points_to": "eher nach 1960",
+      "clue": "Holzring zwischen den Beinen",
+      "place": "joints",
+      "points_to": "typische Bauweise, stabil",
       "strength": "medium"
     },
     {
@@ -55,19 +55,19 @@
       "why": "Dort sitzen oft Etikett oder Prägung des Herstellers."
     },
     {
-      "check": "Magnet an das Gestell halten",
-      "why": "So zeigt sich sicher, ob es Stahl ist und kein lackiertes Holz."
+      "check": "Verbindungen unter dem Sitz fotografieren",
+      "why": "Alte Schrauben und Bohrungen helfen, das Alter einzugrenzen."
     }
   ],
   "condition": {
     "grade": "worn",
     "issues": [
-      "Lack an den Beinen berieben",
-      "Geflecht leicht vergilbt",
-      "Eine Fußkappe abgenutzt"
+      "Beize an Beinen und Lehne berieben",
+      "Kleine Kratzer am ganzen Gestell",
+      "Geflecht in der Mitte heller"
     ],
     "original_finish": "intact",
-    "summary": "Gebraucht mit deutlichen Spuren, aber stabil; das Geflecht ist ganz."
+    "summary": "Gebraucht mit deutlichen Spuren; auf dem Foto sind keine Brüche zu sehen, das Geflecht ist ganz."
   },
   "value": {
     "as_is": {
@@ -99,7 +99,7 @@
   "value_reason": "Einzelne Bistrostühle ohne Hersteller bringen privat meist 60 bis 150 Euro, je nach Zustand.",
   "work": [
     {
-      "task": "Gestell reinigen und Lack ausbessern",
+      "task": "Gestell reinigen und Kratzer nachbeizen",
       "level": "refresh",
       "diy_cost_low": 15,
       "diy_cost_high": 30,
@@ -168,22 +168,22 @@
   "best_channel": "kleinanzeigen",
   "transport": "pickup_only",
   "listing": {
-    "title": "Bistrostuhl im Bugholz-Stil, schwarz, Geflecht-Sitz",
-    "description": "Bistrostuhl im Bugholz-Stil, vermutlich um 1970. Schwarz lackiertes Metallgestell, runder Sitz aus Rohrgeflecht. Gebrauchsspuren: Lack an den Beinen berieben, Geflecht leicht vergilbt, eine Fußkappe abgenutzt. Stabil, das Geflecht ist ganz.",
+    "title": "Bistrostuhl aus Bugholz, dunkelbraun, Geflecht-Sitz",
+    "description": "Bistrostuhl aus Bugholz, vermutlich um 1920. Dunkelbraun gebeiztes Gestell, runder Sitz aus Rohrgeflecht. Gebrauchsspuren: Beize an Beinen und Lehne berieben, kleine Kratzer, Geflecht in der Mitte heller. Das Geflecht ist ganz. Kein Stempel gefunden.",
     "keywords": [
       "Bistrostuhl",
       "Kaffeehaus",
-      "Bugholz-Stil",
+      "Bugholz",
       "Geflecht",
-      "70er"
+      "antik"
     ]
   },
-  "search_query": "Bistrostuhl Metall Geflecht",
+  "search_query": "Bistrostuhl Bugholz Geflecht",
   "appraiser_advised": false,
   "note": "",
   "wood": {
-    "name": "Kein Holz im Gestell, Sitz aus Rattan",
+    "name": "Vermutlich Buche, Sitz aus Rattan",
     "confidence": "medium",
-    "reason": "Das Gestell glänzt gleichmäßig und zeigt keine Maserung; das helle Geflecht mit Sechseck-Muster ist typisch für Rattan."
+    "reason": "An den beriebenen Stellen ist Holzmaserung zu sehen, und Bugholz-Stühle sind meist aus Buche; das helle Geflecht mit Achteck-Muster ist typisch für Rattan."
   }
 }

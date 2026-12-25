@@ -27,7 +27,7 @@ final class FundwertTests: XCTestCase {
         XCTAssertEqual(analysis.checklist.count, 4)
         XCTAssertEqual(analysis.checklist.first?.place, "Unterseite des Fußes, unter der Glasur oder aufgemalt")
         XCTAssertEqual(analysis.marks.count, 0, "Vorderansicht: keine Marke sichtbar, also keine erfunden")
-        XCTAssertEqual(analysis.period.midYear, 1885)
+        XCTAssertEqual(analysis.period.midYear, 1960)
         XCTAssertEqual(analysis.condition.level, 3)
     }
 
@@ -91,7 +91,9 @@ final class FundwertTests: XCTestCase {
         old.period = Period(label: "um 1830", yearFrom: 1825, yearTo: 1840, confidence: "medium")
         var undated = try demo()
         undated.period = Period(label: "", yearFrom: 0, yearTo: 0, confidence: "low")
-        let finds = [try makeFind(), try makeFind(undated), try makeFind(old)]
+        var late = try demo()
+        late.period = Period(label: "um 1870 bis 1900", yearFrom: 1870, yearTo: 1900, confidence: "medium")
+        let finds = [try makeFind(late), try makeFind(undated), try makeFind(old)]
         let eras = Valuation.eras(of: finds)
         XCTAssertEqual(eras.map(\.century), [19, 0])
         XCTAssertEqual(eras.first?.finds.first?.analysis?.period.yearFrom, 1825)
@@ -120,7 +122,7 @@ final class FundwertTests: XCTestCase {
         find.checked = ["maker_mark"]
         find.notes = "Von Oma geerbt"
         let text = Valuation.dossier(for: find)
-        XCTAssertTrue(text.contains("Deckelvase"))
+        XCTAssertTrue(text.contains("Keramikvase"))
         XCTAssertTrue(text.contains("Von Oma geerbt"))
         XCTAssertTrue(text.contains(find.analysis!.checklist[0].title))
         XCTAssertTrue(text.contains(Money.range(find.analysis!.value)))

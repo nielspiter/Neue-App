@@ -246,14 +246,14 @@
 "badge.treasure" = "Skarb";
 "badge.treasure.d" = "Przedmiot o szacowanej wartości powyżej 500.";
 "profile.independent" = "Estimaro jest niezależny i nie jest powiązany z domami aukcyjnymi, antykwariuszami ani platformami handlowymi. Wszystkie wartości to szacunki, nie wyceny.";
-"sample.1" = "Waza z pokrywką w stylu XVIII wieku, porcelana ze złoceniami";
-"sample.1.p" = "około 1870 do 1900";
+"sample.1" = "Wazon ceramiczny z reliefem liści, szkliwo szaroniebieskie";
+"sample.1.p" = "około 1950 do 1970";
 "sample.2" = "Krzesło bistro z plecionką";
-"sample.2.p" = "około 1970";
+"sample.2.p" = "około 1920";
 "sample.3" = "Secesyjne srebrne świeczniki, para";
 "sample.3.p" = "około 1905";
-"sample.4" = "Zegarek kieszonkowy z dekielkiem i łańcuszkiem (mechanizm kwarcowy)";
-"sample.4.p" = "po 1970";
+"sample.4" = "Otwarty srebrny zegarek kieszonkowy, mały sekundnik";
+"sample.4.p" = "około 1900 do 1920";
 "sample.5" = "Akwaforta, widok portu, sygnowana";
 "sample.5.p" = "około 1920";
 "sample.6" = "Miś pluszowy z guzikiem w uchu";
@@ -641,7 +641,7 @@
 "mw.scan.tip.3" = "Nic przed meblem, drzwi zamknięte";
 "mw.scan.title" = "Sfotografuj swój mebel";
 "mw.seed.cabinet" = "Szafka dębowa";
-"mw.seed.chair" = "Krzesło bistro w stylu gięcia drewna, metal z plecionym siedziskiem";
+"mw.seed.chair" = "Krzesło bistro z giętego drewna z plecionym siedziskiem";
 "mw.seed.lamp" = "Mosiężna lampa stołowa";
 "mw.seed.table" = "Tekowy stolik kawowy";
 "mw.step.again" = "Sfotografuj jeszcze raz";
@@ -726,7 +726,7 @@
 "ask.s.history" = "Opowiedz mi więcej o stylu i pochodzeniu.";
 "ask.s.appraiser" = "O co zapytać rzeczoznawcę?";
 "verdict.below" = "Poniżej szacunku";
-"sample.answer" = "Przy malowanej porcelanie wystarczy letnia woda z kroplą płynu do naczyń i miękka szczoteczka. Nie do zmywarki: gorąco i detergent niszczą glazurę i złocenia. Małego odprysku na brzegu pokrywki nie klej samodzielnie, bo obniży to wartość bardziej niż samo uszkodzenie. Nie stawiaj jednego na drugim i trzymaj z dala od pełnego słońca.";
+"sample.answer" = "Przy szkliwionej ceramice wystarczy letnia woda z kroplą płynu do naczyń i miękka ściereczka. Nie do zmywarki: gorąco i detergent niszczą matowe szkliwo. Małego odprysku na brzegu nie klej i nie zamalowuj samodzielnie, bo obniży to wartość bardziej niż samo uszkodzenie. Nie stawiaj jednego na drugim i nie podnoś za brzeg.";
 "home.mode.furniture.short" = "Zatrzymać, odnowić czy sprzedać?";
 "next.first.hint" = "Dotknij „Oceń przedmiot” w prawym dolnym rogu.";
 "row.unclear" = "Wartość niejasna";
@@ -1074,7 +1074,7 @@
 "flea.sign" = "na stoisku";
 "flea.retake" = "Zrób nowe zdjęcie";
 "sample.word" = "Przykład";
-"sample.1.k" = "Wazon z pokrywą";
+"sample.1.k" = "Wazon ceramiczny";
 "sample.2.k" = "Krzesło bistro";
 "sample.4.k" = "Zegarek kieszonkowy";
 "cam.free" = "za darmo";

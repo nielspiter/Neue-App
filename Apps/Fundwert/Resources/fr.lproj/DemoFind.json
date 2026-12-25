@@ -1,24 +1,24 @@
 {
   "is_antique_or_art": true,
   "object": {
-    "title": "Vase couvert dans le style du XVIIIe siècle, porcelaine",
+    "title": "Vase en céramique à relief de feuilles, émail gris-bleu",
     "category": "porcelain_ceramics",
-    "material": "Porcelaine, peinture sur couverte avec dorure",
+    "material": "Céramique, émail mat gris-bleu",
     "maker": "",
-    "style": "Style Louis XVI",
+    "style": "Milieu du XXe siècle",
     "origin": ""
   },
   "period": {
-    "label": "vers 1870 à 1900",
-    "year_from": 1870,
-    "year_to": 1900,
+    "label": "vers 1950 à 1970",
+    "year_from": 1950,
+    "year_to": 1970,
     "confidence": "medium"
   },
   "reproduction_risk": "medium",
   "authenticity_signals": [
-    "La peinture du médaillon semble faite à la main, coups de pinceau fins",
-    "Dorure du pied légèrement frottée, cohérente avec l'usage",
-    "Sans marque sous la base, impossible de savoir s'il s'agit d'une production de manufacture ou d'une reproduction plus tardive"
+    "Le relief et l'émail semblent travaillés à la main, avec de petites irrégularités",
+    "Fines rayures et points de fer dans l'émail, en accord avec l'usage",
+    "Sans marque sous la base, impossible de dire s'il s'agit d'un travail d'atelier ou d'une céramique décorative plus récente"
   ],
   "marks": [],
   "checklist": [
@@ -26,37 +26,37 @@
       "id": "maker_mark",
       "title": "Photographier la marque sous la base",
       "where": "Dessous du pied, sous la glaçure ou peinte",
-      "why": "Seule la marque montre s'il s'agit d'une production de manufacture ou d'une reproduction plus tardive. Cela change beaucoup la valeur.",
+      "why": "Seule la marque montre s'il s'agit d'un atelier connu ou d'une céramique décorative plus récente. Cela change beaucoup la valeur.",
       "status": "not_visible"
     },
     {
       "id": "hallmark",
-      "title": "Chercher un numéro en creux ou une marque de peintre",
-      "where": "Base à côté de la marque, estampé ou peint en petit",
-      "why": "Les numéros et signes aident à situer l'atelier et la décennie.",
+      "title": "Chercher un signe incisé ou un numéro de modèle",
+      "where": "Base, à côté de la marque, incisé ou estampé",
+      "why": "Les numéros et les signes aident à cerner l'atelier et la décennie.",
       "status": "not_visible"
     },
     {
       "id": "damage",
-      "title": "Vérifier les éclats sur le bord du couvercle et les anses",
-      "where": "Bord du couvercle, anses ajourées, bord du pied",
-      "why": "De petits éclats ou des restaurations réduisent souvent la valeur d'un tiers.",
-      "status": "not_visible"
+      "title": "Vérifier si le bord a d'autres dégâts",
+      "where": "Tout le bord : passe le doigt et tourne-le à contre-jour",
+      "why": "De fines fissures peuvent se trouver près du petit éclat. Elles font nettement baisser la valeur.",
+      "status": "found"
     },
     {
       "id": "wear",
-      "title": "Vérifier l'usure du talon et de la dorure",
-      "where": "Bord inférieur et arêtes dorées",
-      "why": "Une usure régulière indique l'ancienneté, des arêtes dorées nettes plutôt une pièce récente.",
+      "title": "Vérifier l'usure du talon",
+      "where": "Bord inférieur, partie non émaillée",
+      "why": "Une usure régulière parle pour l'âge, un bord clair et net plutôt pour une pièce récente.",
       "status": "found"
     }
   ],
   "condition": {
     "grade": "good",
     "damages": [
-      "Légère usure de la dorure au pied"
+      "Petit éclat au bord supérieur"
     ],
-    "summary": "Bien conservé, couleurs vives, traces d'usage cohérentes avec l'âge."
+    "summary": "Bien conservé, à part un petit éclat au bord et de fines rayures."
   },
   "value": {
     "low": 150,
@@ -66,30 +66,30 @@
   },
   "appraisal": {
     "recommended": false,
-    "reason": "Sans marque, une production de manufacture ne peut pas être prouvée. Si la base porte une ancienne marque de manufacture, une maison de ventes aux enchères vaut le détour.",
+    "reason": "Sans marque, aucun atelier ne peut être prouvé. Si la base porte un signe connu, une maison de ventes vaut la peine.",
     "expert": "auction_house"
   },
   "selling": {
     "best_channel": "online_auction",
-    "note": "Les vases de ce type trouvent preneur aux enchères en ligne, nettement plus avec une marque lisible."
+    "note": "Ce type de céramique d'atelier trouve preneur aux enchères en ligne, nettement plus avec une marque lisible."
   },
   "care_tips": [
-    "Ne le mets pas au lave-vaisselle, cela abîme la peinture et l'or.",
-    "Ne colle et ne redore rien toi-même : cela fait baisser la valeur plus que le dommage."
+    "Nettoyer à l'eau tiède avec un chiffon doux, pas de lave-vaisselle.",
+    "Ne recolle pas et ne repeins pas l'éclat toi-même : cela fait plus baisser la valeur que le dégât."
   ],
-  "search_query": "vase couvert porcelaine peinture putti turquoise or",
+  "search_query": "vase céramique gris bleu relief feuilles années 50 60",
   "note": "",
   "identification": {
     "confidence": "medium",
-    "reason": "Fond bleu turquoise, cadre doré autour d'une scène peinte avec putti et anses ajourées. Ces vases ont souvent été reproduits au XIXe siècle et aucune marque n'est visible, donc seulement probable."
+    "reason": "Émail mat gris-bleu, feuilles en relief et talon non émaillé. Beaucoup d'ateliers travaillaient ainsi au milieu du XXe siècle ; aucune marque n'est visible, c'est donc seulement probable."
   },
   "value_confidence": "medium",
-  "value_basis": "Vase décoratif dans le style du XVIIIe siècle sans marque visible, bien conservé ; d'après les ventes aux enchères et entre particuliers typiques en Allemagne.",
+  "value_basis": "Vase du milieu du siècle sans marque visible, petit éclat au bord ; d'après des ventes habituelles aux enchères et entre particuliers en Allemagne.",
   "dealer_price": {
     "low": 400,
     "high": 800
   },
-  "period_reason": "La forme, le fond intense et la manière de peindre correspondent aux nombreuses reproductions de l'historicisme vers 1870 à 1900.",
+  "period_reason": "La forme, l'émail mat et le relief simple correspondent à la céramique des années 1950 et 1960.",
   "value_by_condition": {
     "very_good": {
       "low": 300,
@@ -106,20 +106,20 @@
   },
   "alternatives": [
     {
-      "title": "Production de manufacture du XVIIIe siècle",
-      "why": "Le fond, la peinture et la dorure sont très fins ; seule une ancienne marque sous la base pourrait l'appuyer."
+      "title": "Travail d'un atelier de céramique connu",
+      "why": "Le relief et l'émail sont soignés ; seule une marque sous la base pourrait l'appuyer."
     },
     {
-      "title": "Vase décoratif moderne dans un style ancien",
-      "why": "Ces formes sont encore copiées aujourd'hui ; des arêtes dorées nettes iraient dans ce sens."
+      "title": "Vase décoratif moderne de style ancien",
+      "why": "Ces formes se font encore aujourd'hui ; un talon sans usure irait dans ce sens."
     }
   ],
   "rarity": "uncommon",
   "damage_spots": [
     {
-      "label": "Légère usure de la dorure au pied",
-      "x": 0.42,
-      "y": 0.9
+      "label": "Petit éclat au bord supérieur",
+      "x": 0.572,
+      "y": 0.16
     }
   ]
 }

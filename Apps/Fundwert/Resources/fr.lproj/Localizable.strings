@@ -246,14 +246,14 @@
 "badge.treasure" = "Trésor";
 "badge.treasure.d" = "Un objet d'une valeur estimée de plus de 500.";
 "profile.independent" = "Estimaro est indépendant et n'est lié à aucune maison de ventes, aucun antiquaire ni aucune place de marché. Toutes les valeurs sont des estimations, pas des expertises.";
-"sample.1" = "Vase à couvercle de style XVIIIe siècle, porcelaine dorée";
-"sample.1.p" = "vers 1870 à 1900";
+"sample.1" = "Vase en céramique à relief de feuilles, émail gris-bleu";
+"sample.1.p" = "vers 1950 à 1970";
 "sample.2" = "Chaise bistrot, assise cannée";
-"sample.2.p" = "vers 1970";
+"sample.2.p" = "vers 1920";
 "sample.3" = "Chandeliers Art nouveau en argent, la paire";
 "sample.3.p" = "vers 1905";
-"sample.4" = "Montre de poche à savonnette avec chaîne (mouvement à quartz)";
-"sample.4.p" = "après 1970";
+"sample.4" = "Montre de poche en argent, cadran ouvert, petite seconde";
+"sample.4.p" = "vers 1900 à 1920";
 "sample.5" = "Eau-forte, vue d'un port, signée";
 "sample.5.p" = "vers 1920";
 "sample.6" = "Ours en peluche avec bouton à l'oreille";
@@ -641,7 +641,7 @@
 "mw.scan.tip.3" = "Rien devant, portes fermées";
 "mw.scan.title" = "Photographie ton meuble";
 "mw.seed.cabinet" = "Buffet en chêne";
-"mw.seed.chair" = "Chaise de bistrot façon bois courbé, métal avec assise tressée";
+"mw.seed.chair" = "Chaise de bistrot en bois courbé avec assise tressée";
 "mw.seed.lamp" = "Lampe de table en laiton";
 "mw.seed.table" = "Table basse en teck";
 "mw.step.again" = "Photographie-le de nouveau";
@@ -726,7 +726,7 @@
 "ask.s.history" = "Dis-m'en plus sur le style et l'origine.";
 "ask.s.appraiser" = "Que dois-je demander à un expert ?";
 "verdict.below" = "Sous l'estimation";
-"sample.answer" = "Pour une porcelaine peinte, de l'eau tiède avec une goutte de liquide vaisselle et une brosse douce suffisent. Pas au lave-vaisselle : la chaleur et le détergent attaquent la glaçure et la dorure. Ne recolle pas toi-même le petit éclat sur le bord du couvercle, cela réduit davantage la valeur que le dégât. Ne l'empile pas et garde-la à l'abri du soleil direct.";
+"sample.answer" = "Pour une céramique émaillée, de l'eau tiède avec une goutte de liquide vaisselle et un chiffon doux suffisent. Pas au lave-vaisselle : la chaleur et le détergent attaquent l'émail mat. Ne recolle pas et ne repeins pas toi-même le petit éclat du bord, cela réduit davantage la valeur que le dégât. Ne l'empile pas et ne le soulève pas par le bord.";
 "home.mode.furniture.short" = "Garder, restaurer ou vendre ?";
 "next.first.hint" = "Touche « Estimer un objet » en bas à droite.";
 "row.unclear" = "Valeur incertaine";
@@ -1074,7 +1074,7 @@
 "flea.sign" = "au stand";
 "flea.retake" = "Prendre une autre photo";
 "sample.word" = "Exemple";
-"sample.1.k" = "Vase couvert";
+"sample.1.k" = "Vase en céramique";
 "sample.2.k" = "Chaise bistrot";
 "sample.4.k" = "Montre de poche";
 "cam.free" = "gratuit";

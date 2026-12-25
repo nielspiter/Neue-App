@@ -2,48 +2,48 @@
   "is_furniture": true,
   "photo_quality": "good",
   "piece": {
-    "title": "Chaise de bistrot façon bois courbé, métal avec assise tressée",
+    "title": "Chaise de bistrot en bois courbé avec assise tressée",
     "kind": "Chaise",
     "maker": "",
     "designer": "",
     "model": "",
-    "era": "vers 1970",
-    "decade_from": 1965,
-    "decade_to": 1980,
+    "era": "vers 1920",
+    "decade_from": 1900,
+    "decade_to": 1930,
     "era_confidence": "medium",
-    "era_reason": "le tube métallique soudé et les embouts en plastique des pieds correspondent à cette époque",
+    "era_reason": "les arcs en bois courbé, la teinte foncée et l'assise tressée correspondent à cette époque",
     "style": "Bois courbé",
     "style_confidence": "high",
     "origin": "inconnue",
     "materials": [
-      "Tube métallique laqué",
+      "Bois courbé, teinté foncé",
       "Cannage"
     ]
   },
   "attribution": "in_the_style_of",
   "attribution_confidence": "medium",
-  "attribution_reason": "La forme suit les chaises en bois courbé des cafés viennois, mais la structure est en métal et aucun cachet n’est visible.",
+  "attribution_reason": "La forme suit les chaises en bois courbé des cafés viennois, mais aucun tampon ni étiquette n'est visible.",
   "clues": [
     {
-      "clue": "Assemblage soudé entre le dossier et le cercle d’assise",
+      "clue": "Dossier fait d'une seule tige de bois courbé",
       "place": "joints",
-      "points_to": "fabrication en série, pas du bois courbé ancien",
+      "points_to": "vrai bois courbé",
       "strength": "strong"
     },
     {
-      "clue": "Embouts en plastique aux pieds",
-      "place": "underside",
-      "points_to": "plutôt après 1960",
+      "clue": "Cercle de bois entre les pieds",
+      "place": "joints",
+      "points_to": "construction typique, stable",
       "strength": "medium"
     },
     {
-      "clue": "Cercle d’assise vu de dessus, aucune étiquette visible",
+      "clue": "Ceinture de l'assise vue du dessus, aucune étiquette visible",
       "place": "overall",
       "points_to": "meuble de série, fabricant inconnu",
       "strength": "medium"
     },
     {
-      "clue": "Double arc du dossier",
+      "clue": "Double arc dans le dossier",
       "place": "overall",
       "points_to": "typique des chaises de café",
       "strength": "weak"
@@ -55,19 +55,19 @@
       "why": "L’étiquette ou le cachet du fabricant s’y trouve souvent."
     },
     {
-      "check": "Approcher un aimant de la structure",
-      "why": "On voit ainsi avec certitude si c’est de l’acier et non du bois laqué."
+      "check": "Photographier les assemblages sous l'assise",
+      "why": "Les vis et perçages anciens aident à préciser l'âge."
     }
   ],
   "condition": {
     "grade": "worn",
     "issues": [
-      "Laque frottée sur les pieds",
-      "Cannage légèrement jauni",
-      "Un embout de pied usé"
+      "Teinte usée sur les pieds et le dossier",
+      "Petites rayures sur toute la structure",
+      "Cannage plus clair au milieu"
     ],
     "original_finish": "intact",
-    "summary": "Traces d’usage nettes, mais solide ; le cannage est intact."
+    "summary": "Usagée avec des traces nettes ; aucune cassure n'est visible sur la photo, le cannage est entier."
   },
   "value": {
     "as_is": {
@@ -99,7 +99,7 @@
   "value_reason": "Les chaises de bistrot seules, sans fabricant, se vendent entre particuliers en général 60 à 150 euros, selon l’état.",
   "work": [
     {
-      "task": "Nettoyer la structure et retoucher la laque",
+      "task": "Nettoyer la structure et reteinter les rayures",
       "level": "refresh",
       "diy_cost_low": 15,
       "diy_cost_high": 30,
@@ -168,22 +168,22 @@
   "best_channel": "kleinanzeigen",
   "transport": "pickup_only",
   "listing": {
-    "title": "Chaise de bistrot façon bois courbé, noire, assise cannée",
-    "description": "Chaise de bistrot façon bois courbé, probablement vers 1970. Structure en métal laqué noir, assise ronde cannée. Traces d’usage : laque frottée sur les pieds, cannage légèrement jauni, un embout de pied usé. Solide, le cannage est intact.",
+    "title": "Chaise de bistrot en bois courbé, brun foncé, assise cannée",
+    "description": "Chaise de bistrot en bois courbé, probablement vers 1920. Structure teintée brun foncé, assise ronde cannée. Traces d'usage : teinte usée sur les pieds et le dossier, petites rayures, cannage plus clair au milieu. Le cannage est entier. Aucun tampon trouvé.",
     "keywords": [
       "Chaise bistrot",
       "Café",
       "Bois courbé",
       "Cannage",
-      "Années 70"
+      "Ancien"
     ]
   },
-  "search_query": "chaise bistrot métal cannage",
+  "search_query": "chaise bistrot bois courbé cannage",
   "appraiser_advised": false,
   "note": "",
   "wood": {
-    "name": "Pas de bois dans la structure, assise en rotin",
+    "name": "Probablement du hêtre, assise en rotin",
     "confidence": "medium",
-    "reason": "La structure brille uniformément et ne montre aucune veine ; le tressage clair à motif hexagonal est typique du rotin."
+    "reason": "Le veinage apparaît là où la teinte est usée, et les chaises en bois courbé sont le plus souvent en hêtre ; le tressage clair à motif d'octogones est typique du rotin."
   }
 }

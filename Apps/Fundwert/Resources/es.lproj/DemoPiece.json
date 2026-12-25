@@ -2,38 +2,38 @@
   "is_furniture": true,
   "photo_quality": "good",
   "piece": {
-    "title": "Silla de bistró al estilo de madera curvada, metal con asiento trenzado",
+    "title": "Silla de bistró de madera curvada con asiento trenzado",
     "kind": "Silla",
     "maker": "",
     "designer": "",
     "model": "",
-    "era": "hacia 1970",
-    "decade_from": 1965,
-    "decade_to": 1980,
+    "era": "hacia 1920",
+    "decade_from": 1900,
+    "decade_to": 1930,
     "era_confidence": "medium",
-    "era_reason": "el tubo de metal soldado y las tapas de plástico en las patas encajan con esa época",
+    "era_reason": "los arcos de madera curvada, el tinte oscuro y el asiento trenzado encajan con esa época",
     "style": "Madera curvada",
     "style_confidence": "high",
     "origin": "desconocido",
     "materials": [
-      "Tubo de metal lacado",
-      "Rejilla trenzada"
+      "Madera curvada, teñida oscura",
+      "Rejilla de caña"
     ]
   },
   "attribution": "in_the_style_of",
   "attribution_confidence": "medium",
-  "attribution_reason": "La forma sigue las sillas de madera curvada de los cafés vieneses, pero la estructura es de metal y no se ve ningún sello.",
+  "attribution_reason": "La forma sigue las sillas de madera curvada de los cafés vieneses, pero no se ve ningún sello ni etiqueta.",
   "clues": [
     {
-      "clue": "Unión soldada entre el respaldo y el aro del asiento",
+      "clue": "Respaldo de una sola vara de madera curvada",
       "place": "joints",
-      "points_to": "fabricada en serie, no es madera curvada antigua",
+      "points_to": "madera curvada auténtica",
       "strength": "strong"
     },
     {
-      "clue": "Tapas de plástico en las patas",
-      "place": "underside",
-      "points_to": "más bien después de 1960",
+      "clue": "Aro de madera entre las patas",
+      "place": "joints",
+      "points_to": "construcción típica, estable",
       "strength": "medium"
     },
     {
@@ -55,19 +55,19 @@
       "why": "Allí suele estar la etiqueta o el sello del fabricante."
     },
     {
-      "check": "Acercar un imán a la estructura",
-      "why": "Así se ve con seguridad si es acero y no madera lacada."
+      "check": "Fotografiar las uniones bajo el asiento",
+      "why": "Los tornillos y agujeros antiguos ayudan a acotar la edad."
     }
   ],
   "condition": {
     "grade": "worn",
     "issues": [
-      "Laca rozada en las patas",
-      "Rejilla algo amarillenta",
-      "Una tapa de pata gastada"
+      "Tinte gastado en patas y respaldo",
+      "Pequeños arañazos en toda la estructura",
+      "Rejilla más clara en el centro"
     ],
     "original_finish": "intact",
-    "summary": "Usada con señales claras, pero firme; la rejilla está entera."
+    "summary": "Usada, con señales claras; en la foto no se ven roturas y la rejilla está entera."
   },
   "value": {
     "as_is": {
@@ -99,7 +99,7 @@
   "value_reason": "Las sillas de bistró sueltas sin fabricante suelen venderse entre particulares por 60 a 150 euros, según el estado.",
   "work": [
     {
-      "task": "Limpiar la estructura y retocar la laca",
+      "task": "Limpiar la estructura y teñir los arañazos",
       "level": "refresh",
       "diy_cost_low": 15,
       "diy_cost_high": 30,
@@ -168,22 +168,22 @@
   "best_channel": "kleinanzeigen",
   "transport": "pickup_only",
   "listing": {
-    "title": "Silla de bistró estilo madera curvada, negra, asiento de rejilla",
-    "description": "Silla de bistró al estilo de madera curvada, probablemente hacia 1970. Estructura de metal lacado en negro, asiento redondo de rejilla. Señales de uso: laca rozada en las patas, rejilla algo amarillenta, una tapa de pata gastada. Firme, la rejilla está entera.",
+    "title": "Silla de bistró de madera curvada, marrón oscuro, asiento de rejilla",
+    "description": "Silla de bistró de madera curvada, probablemente de hacia 1920. Estructura teñida de marrón oscuro, asiento redondo de rejilla. Señales de uso: tinte gastado en patas y respaldo, pequeños arañazos, rejilla más clara en el centro. La rejilla está entera. No se ha encontrado sello.",
     "keywords": [
       "Silla de bistró",
       "Café",
       "Madera curvada",
       "Rejilla",
-      "Años 70"
+      "Antigua"
     ]
   },
-  "search_query": "silla bistró metal rejilla",
+  "search_query": "silla bistró madera curvada rejilla",
   "appraiser_advised": false,
   "note": "",
   "wood": {
-    "name": "Sin madera en la estructura, asiento de ratán",
+    "name": "Probablemente haya, asiento de ratán",
     "confidence": "medium",
-    "reason": "La estructura brilla de forma uniforme y no muestra veta; el trenzado claro con dibujo hexagonal es típico del ratán."
+    "reason": "Donde el tinte está gastado se ve la veta, y las sillas de madera curvada suelen ser de haya; el trenzado claro con dibujo de octógonos es típico del ratán."
   }
 }

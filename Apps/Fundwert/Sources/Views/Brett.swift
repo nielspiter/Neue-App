@@ -270,7 +270,7 @@ extension Stueckwert {
     }
 }
 
-/// Die drei Beispielstücke (freie Fotos, Herkunft in Resources/DemoPhotos/LIZENZEN.md). Immer als Beispiel beschriftet, nie als eigene Funde.
+/// Die drei Beispielstücke (Beispielbilder, Herkunft in Resources/DemoPhotos/LIZENZEN.md). Immer als Beispiel beschriftet, nie als eigene Funde.
 enum Beispielstueck: String, CaseIterable {
     case uhr, stuhl, vase
 
@@ -300,7 +300,7 @@ enum Beispielstueck: String, CaseIterable {
         switch self {
         case .vase: return PriceEstimate(low: 150, typical: 250, high: 400, currency: "EUR")
         case .stuhl: return PriceEstimate(low: 60, typical: 90, high: 150, currency: "EUR")
-        case .uhr: return PriceEstimate(low: 15, typical: 25, high: 40, currency: "EUR")
+        case .uhr: return PriceEstimate(low: 60, typical: 90, high: 140, currency: "EUR")
         }
     }
 
@@ -309,8 +309,13 @@ enum Beispielstueck: String, CaseIterable {
     var frei: FreiesFoto? {
         if let found = Self.geladen[self] { return found }
         guard let data = ScreenshotSupport.demoData("frei-\(rawValue)", "png"), let image = UIImage(data: data)?.cgImage else { return nil }
-        let kasten = self == .vase ? CGRect(x: 0.2573, y: 0.1406, width: 0.4885, height: 0.7813) : CGRect(x: 0, y: 0, width: 1, height: 1)
-        let made = Freisteller.fertig(image, box: kasten)
+        let kasten = self == .vase ? CGRect(x: 0.2725, y: 0.125, width: 0.4542, height: 0.75) : CGRect(x: 0, y: 0, width: 1, height: 1)
+        var made = Freisteller.fertig(image, box: kasten)
+        // Von vorn liegen die hinteren Stuhlbeine dicht neben den vorderen, im Umriss sind sie keine eigenen Füße: am Bild gemessen.
+        if self == .stuhl {
+            made.fuesse = [Fuss(x: 0.082, y: 1, breite: 0.066), Fuss(x: 0.162, y: 0.862, breite: 0.05),
+                           Fuss(x: 0.833, y: 0.862, breite: 0.05), Fuss(x: 0.922, y: 1, breite: 0.066)]
+        }
         Self.geladen[self] = made
         return made
     }

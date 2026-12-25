@@ -1,24 +1,24 @@
 {
   "is_antique_or_art": true,
   "object": {
-    "title": "Waza z pokrywą w stylu XVIII wieku, porcelana",
+    "title": "Wazon ceramiczny z reliefem liści, szkliwo szaroniebieskie",
     "category": "porcelain_ceramics",
-    "material": "Porcelana, malowanie na szkliwie ze złoceniem",
+    "material": "Ceramika, matowe szkliwo szaroniebieskie",
     "maker": "",
-    "style": "Styl Ludwika XVI",
+    "style": "Połowa XX wieku",
     "origin": ""
   },
   "period": {
-    "label": "około 1870 do 1900",
-    "year_from": 1870,
-    "year_to": 1900,
+    "label": "około 1950 do 1970",
+    "year_from": 1950,
+    "year_to": 1970,
     "confidence": "medium"
   },
   "reproduction_risk": "medium",
   "authenticity_signals": [
-    "Malowidło w polu obrazowym wygląda na malowane ręcznie, cienkie pociągnięcia pędzla",
-    "Złocenie na stopie lekko otarte, pasuje do użytkowania",
-    "Bez znaku na spodzie nie da się ustalić, czy to wyrób manufaktury, czy późniejsze naśladownictwo"
+    "Relief i szkliwo wyglądają na ręczną pracę, z drobnymi nierównościami",
+    "Drobne rysy i kropki żelaza w szkliwie, pasują do używania",
+    "Bez sygnatury na spodzie nie da się ustalić, czy to praca warsztatu, czy późniejsza ceramika dekoracyjna"
   ],
   "marks": [],
   "checklist": [
@@ -26,37 +26,37 @@
       "id": "maker_mark",
       "title": "Sfotografuj znak na spodzie",
       "where": "Spód stopy, pod szkliwem lub malowany",
-      "why": "Dopiero znak pokazuje, czy to wyrób manufaktury, czy późniejsze naśladownictwo. To mocno zmienia wartość.",
+      "why": "Dopiero sygnatura pokaże, czy to znany warsztat, czy późniejsza ceramika dekoracyjna. To mocno zmienia wartość.",
       "status": "not_visible"
     },
     {
       "id": "hallmark",
-      "title": "Poszukaj wytłoczonego numeru lub znaku malarza",
-      "where": "Spód obok znaku, wytłoczony lub małe malowanie",
+      "title": "Poszukaj wyrytego znaku lub numeru modelu",
+      "where": "Spód obok sygnatury, wyryty lub odciśnięty",
       "why": "Numery i znaki pomagają zawęzić warsztat i dekadę.",
       "status": "not_visible"
     },
     {
       "id": "damage",
-      "title": "Sprawdź brzeg pokrywy i uchwyty pod kątem odprysków",
-      "where": "Brzeg pokrywy, ażurowe uchwyty, brzeg stopy",
-      "why": "Małe odpryski lub renowacje często obniżają wartość o jedną trzecią.",
-      "status": "not_visible"
+      "title": "Sprawdź, czy brzeg ma inne uszkodzenia",
+      "where": "Cały brzeg: przesuń palcem i obejrzyj pod światło",
+      "why": "Obok małego odprysku mogą być cienkie pęknięcia. Wyraźnie obniżają wartość.",
+      "status": "found"
     },
     {
       "id": "wear",
-      "title": "Sprawdź otarcia na stopie i złoceniu",
-      "where": "Dolny brzeg i złocone krawędzie",
-      "why": "Równomierne otarcia świadczą o wieku, ostre złocone krawędzie raczej o nowszym wyrobie.",
+      "title": "Sprawdź starcie pierścienia podstawy",
+      "where": "Dolny brzeg, miejsce bez szkliwa",
+      "why": "Równe starcie świadczy o wieku, ostry jasny brzeg raczej o nowszym wyrobie.",
       "status": "found"
     }
   ],
   "condition": {
     "grade": "good",
     "damages": [
-      "Lekkie otarcie złocenia na stopie"
+      "Mały odprysk na górnym brzegu"
     ],
-    "summary": "Dobrze zachowana, kolory intensywne, ślady użytkowania pasujące do wieku."
+    "summary": "Dobrze zachowany, poza małym odpryskiem na brzegu i drobnymi rysami."
   },
   "value": {
     "low": 150,
@@ -66,30 +66,30 @@
   },
   "appraisal": {
     "recommended": false,
-    "reason": "Bez znaku nie da się udowodnić wyrobu manufaktury. Jeśli spód pokazuje starą markę manufaktury, warto zajrzeć do domu aukcyjnego.",
+    "reason": "Bez sygnatury nie da się potwierdzić warsztatu. Jeśli na spodzie jest znany znak, warto iść do domu aukcyjnego.",
     "expert": "auction_house"
   },
   "selling": {
     "best_channel": "online_auction",
-    "note": "Wazy tego rodzaju znajdują nabywców na aukcjach internetowych, z czytelnym znakiem wyraźnie więcej."
+    "note": "Taka ceramika studyjna znajduje kupców na aukcjach internetowych, z czytelną sygnaturą za wyraźnie więcej."
   },
   "care_tips": [
-    "Nie wkładaj do zmywarki, to niszczy malowanie i złoto.",
-    "Niczego nie klej ani nie złoć sam: to obniża wartość bardziej niż uszkodzenie."
+    "Czyść letnią wodą i miękką ściereczką, nie wkładaj do zmywarki.",
+    "Nie klej ani nie zamalowuj odprysku samodzielnie: to obniża wartość bardziej niż uszkodzenie."
   ],
-  "search_query": "porcelana waza z pokrywą malowidło putta turkus złoto",
+  "search_query": "wazon ceramiczny szaroniebieski relief liście lata 50 60",
   "note": "",
   "identification": {
     "confidence": "medium",
-    "reason": "Turkusowoniebieskie tło, złota ramka wokół malowanej sceny z puttami i ażurowe uchwyty. Takie wazy często naśladowano w XIX wieku, a znaku nie widać, dlatego tylko prawdopodobne."
+    "reason": "Matowe szaroniebieskie szkliwo, liście w reliefie i nieszkliwiony pierścień podstawy. Tak pracowało wiele warsztatów w połowie XX wieku; sygnatury nie widać, dlatego to tylko prawdopodobne."
   },
   "value_confidence": "medium",
-  "value_basis": "Waza dekoracyjna w stylu XVIII wieku bez widocznego znaku, dobrze zachowana; na podstawie typowych sprzedaży aukcyjnych i prywatnych w Niemczech.",
+  "value_basis": "Wazon z połowy wieku bez widocznej sygnatury, mały odprysk na brzegu; na podstawie typowych sprzedaży aukcyjnych i prywatnych w Niemczech.",
   "dealer_price": {
     "low": 400,
     "high": 800
   },
-  "period_reason": "Forma, intensywne tło i sposób malowania pasują do licznych naśladownictw historyzmu około 1870 do 1900.",
+  "period_reason": "Kształt, matowe szkliwo i prosty relief pasują do ceramiki lat 50. i 60. XX wieku.",
   "value_by_condition": {
     "very_good": {
       "low": 300,
@@ -106,20 +106,20 @@
   },
   "alternatives": [
     {
-      "title": "Wyrób manufaktury z XVIII wieku",
-      "why": "Tło, malowanie i złocenie są bardzo cienkie i staranne; poprzeć to może tylko stary znak na spodzie."
+      "title": "Praca znanego warsztatu ceramicznego",
+      "why": "Relief i szkliwo są staranne; może to potwierdzić tylko sygnatura na spodzie."
     },
     {
-      "title": "Nowoczesna waza dekoracyjna w dawnym stylu",
-      "why": "Takie formy kopiuje się do dziś; przemawiałyby za tym ostre złocone krawędzie."
+      "title": "Nowoczesny wazon dekoracyjny w dawnym stylu",
+      "why": "Takie kształty powstają do dziś; pierścień bez starcia by na to wskazywał."
     }
   ],
   "rarity": "uncommon",
   "damage_spots": [
     {
-      "label": "Lekkie otarcie złocenia na stopie",
-      "x": 0.42,
-      "y": 0.9
+      "label": "Mały odprysk na górnym brzegu",
+      "x": 0.572,
+      "y": 0.16
     }
   ]
 }

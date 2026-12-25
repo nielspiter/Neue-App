@@ -246,14 +246,14 @@
 "badge.treasure" = "Treasure";
 "badge.treasure.d" = "An object with an estimated value over 500.";
 "profile.independent" = "Estimaro is independent and not affiliated with auction houses, dealers or marketplaces. All values are estimates, not appraisals.";
-"sample.1" = "Lidded vase in 18th-century style, porcelain with gilding";
-"sample.1.p" = "around 1870 to 1900";
+"sample.1" = "Ceramic vase with leaf relief, blue-grey glaze";
+"sample.1.p" = "around 1950 to 1970";
 "sample.2" = "Bistro chair with cane seat";
-"sample.2.p" = "around 1970";
+"sample.2.p" = "around 1920";
 "sample.3" = "Art Nouveau silver candlesticks, pair";
 "sample.3.p" = "around 1905";
-"sample.4" = "Hunter-case pocket watch with chain (quartz movement)";
-"sample.4.p" = "after 1970";
+"sample.4" = "Open-face silver pocket watch, small seconds";
+"sample.4.p" = "around 1900 to 1920";
 "sample.5" = "Etching, harbour view, signed";
 "sample.5.p" = "around 1920";
 "sample.6" = "Teddy bear with button in ear";
@@ -641,7 +641,7 @@
 "mw.scan.tip.3" = "Nothing in front of it, doors closed";
 "mw.scan.title" = "Photograph your furniture";
 "mw.seed.cabinet" = "Oak cabinet";
-"mw.seed.chair" = "Bistro chair in bentwood style, metal with woven seat";
+"mw.seed.chair" = "Bentwood bistro chair with woven seat";
 "mw.seed.lamp" = "Brass table lamp";
 "mw.seed.table" = "Teak coffee table";
 "mw.step.again" = "Photograph it again";
@@ -726,7 +726,7 @@
 "ask.s.history" = "Tell me more about the style and origin.";
 "ask.s.appraiser" = "What should I ask an appraiser?";
 "verdict.below" = "Below the estimate";
-"sample.answer" = "For painted porcelain, lukewarm water with a drop of washing-up liquid and a soft brush is enough. Not in the dishwasher: heat and detergent attack the glaze and gilding. Do not glue the small chip on the lid rim yourself, that lowers the value more than the damage. Do not stack it, and keep it out of direct sunlight.";
+"sample.answer" = "For glazed ceramic, lukewarm water with a drop of washing-up liquid and a soft cloth is enough. Not in the dishwasher: heat and detergent attack the matt glaze. Do not glue or paint over the small chip on the rim yourself, that lowers the value more than the damage. Do not stack it, and do not lift it by the rim.";
 "home.mode.furniture.short" = "Keep, restore or sell?";
 "next.first.hint" = "Tap “Assess an object” at the bottom right.";
 "row.unclear" = "Value unclear";
@@ -1074,7 +1074,7 @@
 "flea.sign" = "at the stall";
 "flea.retake" = "Take a new photo";
 "sample.word" = "Example";
-"sample.1.k" = "Lidded vase";
+"sample.1.k" = "Ceramic vase";
 "sample.2.k" = "Bistro chair";
 "sample.4.k" = "Pocket watch";
 "cam.free" = "free";

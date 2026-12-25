@@ -1,24 +1,24 @@
 {
   "is_antique_or_art": true,
   "object": {
-    "title": "Jarrón con tapa al estilo del siglo XVIII, porcelana",
+    "title": "Jarrón de cerámica con relieve de hojas, esmalte gris azulado",
     "category": "porcelain_ceramics",
-    "material": "Porcelana, pintura sobre esmalte con dorado",
+    "material": "Cerámica, esmalte mate gris azulado",
     "maker": "",
-    "style": "Estilo Luis XVI",
+    "style": "Mediados del siglo XX",
     "origin": ""
   },
   "period": {
-    "label": "hacia 1870 a 1900",
-    "year_from": 1870,
-    "year_to": 1900,
+    "label": "hacia 1950 a 1970",
+    "year_from": 1950,
+    "year_to": 1970,
     "confidence": "medium"
   },
   "reproduction_risk": "medium",
   "authenticity_signals": [
-    "La pintura del medallón parece hecha a mano, pinceladas finas",
-    "Dorado del pie ligeramente rozado, acorde con el uso",
-    "Sin marca en la base no se puede aclarar si es obra de manufactura o una reproducción posterior"
+    "El relieve y el esmalte parecen hechos a mano, con pequeñas irregularidades",
+    "Arañazos finos y puntos de hierro en el esmalte, acordes con el uso",
+    "Sin marca en la base no se puede saber si es obra de taller o cerámica decorativa posterior"
   ],
   "marks": [],
   "checklist": [
@@ -26,37 +26,37 @@
       "id": "maker_mark",
       "title": "Fotografiar la marca de la base",
       "where": "Parte inferior del pie, bajo el esmalte o pintada",
-      "why": "Solo la marca muestra si es obra de manufactura o una reproducción posterior. Eso cambia mucho el valor.",
+      "why": "Solo la marca muestra si es un taller conocido o cerámica decorativa posterior. Eso cambia mucho el valor.",
       "status": "not_visible"
     },
     {
       "id": "hallmark",
-      "title": "Buscar un número en relieve o una marca de pintor",
-      "where": "Base junto a la marca, estampado o pintado en pequeño",
+      "title": "Buscar un signo inciso o un número de modelo",
+      "where": "Base, junto a la marca, inciso o impreso",
       "why": "Los números y signos ayudan a acotar el taller y la década.",
       "status": "not_visible"
     },
     {
       "id": "damage",
-      "title": "Revisar astillas en el borde de la tapa y las asas",
-      "where": "Borde de la tapa, asas caladas, borde del pie",
-      "why": "Pequeñas astillas o restauraciones suelen reducir el valor en un tercio.",
-      "status": "not_visible"
+      "title": "Revisar si el borde tiene más daños",
+      "where": "Todo el borde: pásale el dedo y gíralo a contraluz",
+      "why": "Junto al pequeño desconchón puede haber grietas finas. Bajan claramente el valor.",
+      "status": "found"
     },
     {
       "id": "wear",
-      "title": "Revisar el desgaste del pie y del dorado",
-      "where": "Borde inferior y cantos dorados",
-      "why": "Un desgaste uniforme indica antigüedad; cantos dorados nítidos, más bien una pieza reciente.",
+      "title": "Revisar el desgaste del pie",
+      "where": "Borde inferior, zona sin esmaltar",
+      "why": "Un desgaste uniforme indica antigüedad; un borde claro y vivo, más bien una pieza reciente.",
       "status": "found"
     }
   ],
   "condition": {
     "grade": "good",
     "damages": [
-      "Ligero desgaste del dorado en el pie"
+      "Pequeño desconchón en el borde superior"
     ],
-    "summary": "Bien conservado, colores intensos, huellas de uso acordes con su edad."
+    "summary": "Bien conservado salvo un pequeño desconchón en el borde y arañazos finos."
   },
   "value": {
     "low": 150,
@@ -66,30 +66,30 @@
   },
   "appraisal": {
     "recommended": false,
-    "reason": "Sin marca no se puede demostrar que sea obra de manufactura. Si la base muestra una marca antigua de manufactura, merece la pena acudir a una casa de subastas.",
+    "reason": "Sin marca no se puede demostrar ningún taller. Si la base muestra un signo conocido, vale la pena una casa de subastas.",
     "expert": "auction_house"
   },
   "selling": {
     "best_channel": "online_auction",
-    "note": "Los jarrones de este tipo encuentran comprador en subastas online, bastante más con una marca legible."
+    "note": "La cerámica de estudio de este tipo encuentra compradores en subastas en línea, bastante más con una marca legible."
   },
   "care_tips": [
-    "No lo metas en el lavavajillas, daña la pintura y el oro.",
-    "No pegues ni redores nada tú mismo: eso baja el valor más que el daño."
+    "Limpiar con agua tibia y un paño suave, no meter en el lavavajillas.",
+    "No pegues ni pintes el desconchón por tu cuenta: eso baja el valor más que el daño."
   ],
-  "search_query": "jarrón porcelana con tapa pintura de angelotes turquesa oro",
+  "search_query": "jarrón cerámica gris azulado relieve hojas años 50 60",
   "note": "",
   "identification": {
     "confidence": "medium",
-    "reason": "Fondo azul turquesa, marco dorado alrededor de una escena pintada con angelotes y asas caladas. Estos jarrones se reprodujeron a menudo en el siglo XIX y no se ve ninguna marca, por eso solo es probable."
+    "reason": "Esmalte mate gris azulado, hojas en relieve y un pie sin esmaltar. Así trabajaban muchos talleres a mediados del siglo XX; no se ve ninguna marca, por eso es solo probable."
   },
   "value_confidence": "medium",
-  "value_basis": "Jarrón decorativo al estilo del siglo XVIII sin marca visible, bien conservado; según ventas típicas en subastas y entre particulares en Alemania.",
+  "value_basis": "Jarrón de mediados de siglo sin marca visible, pequeño desconchón en el borde; según ventas habituales en subastas y entre particulares en Alemania.",
   "dealer_price": {
     "low": 400,
     "high": 800
   },
-  "period_reason": "La forma, el fondo intenso y el modo de pintar encajan con las muchas reproducciones del historicismo hacia 1870 a 1900.",
+  "period_reason": "La forma, el esmalte mate y el relieve sencillo encajan con la cerámica de los años 50 y 60.",
   "value_by_condition": {
     "very_good": {
       "low": 300,
@@ -106,20 +106,20 @@
   },
   "alternatives": [
     {
-      "title": "Obra de manufactura del siglo XVIII",
-      "why": "El fondo, la pintura y el dorado son muy finos; solo una marca antigua en la base podría respaldarlo."
+      "title": "Obra de un taller de cerámica conocido",
+      "why": "El relieve y el esmalte son cuidados; solo una marca en la base podría respaldarlo."
     },
     {
-      "title": "Jarrón decorativo moderno en estilo antiguo",
-      "why": "Estas formas se siguen copiando hoy; cantos dorados nítidos apuntarían a ello."
+      "title": "Jarrón decorativo moderno de estilo antiguo",
+      "why": "Estas formas se siguen haciendo hoy; un pie sin desgaste apuntaría a ello."
     }
   ],
   "rarity": "uncommon",
   "damage_spots": [
     {
-      "label": "Ligero desgaste del dorado en el pie",
-      "x": 0.42,
-      "y": 0.9
+      "label": "Pequeño desconchón en el borde superior",
+      "x": 0.572,
+      "y": 0.16
     }
   ]
 }

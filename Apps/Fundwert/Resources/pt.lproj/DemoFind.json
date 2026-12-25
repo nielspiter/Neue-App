@@ -1,24 +1,24 @@
 {
   "is_antique_or_art": true,
   "object": {
-    "title": "Jarra com tampa ao estilo do século XVIII, porcelana",
+    "title": "Vaso de cerâmica com relevo de folhas, vidrado cinza-azulado",
     "category": "porcelain_ceramics",
-    "material": "Porcelana, pintura sobre vidrado com dourado",
+    "material": "Cerâmica, vidrado mate cinza-azulado",
     "maker": "",
-    "style": "Estilo Luís XVI",
+    "style": "Meados do século XX",
     "origin": ""
   },
   "period": {
-    "label": "por volta de 1870 a 1900",
-    "year_from": 1870,
-    "year_to": 1900,
+    "label": "por volta de 1950 a 1970",
+    "year_from": 1950,
+    "year_to": 1970,
     "confidence": "medium"
   },
   "reproduction_risk": "medium",
   "authenticity_signals": [
-    "A pintura no medalhão parece feita à mão, pinceladas finas",
-    "Dourado do pé ligeiramente roçado, compatível com o uso",
-    "Sem marca na base, não é possível esclarecer se é obra de manufatura ou uma reprodução posterior"
+    "O relevo e o vidrado parecem feitos à mão, com pequenas irregularidades",
+    "Riscos finos e pontos de ferro no vidrado, de acordo com o uso",
+    "Sem marca na base não se pode saber se é trabalho de oficina ou cerâmica decorativa posterior"
   ],
   "marks": [],
   "checklist": [
@@ -26,37 +26,37 @@
       "id": "maker_mark",
       "title": "Fotografar a marca na base",
       "where": "Parte inferior do pé, sob o vidrado ou pintada",
-      "why": "Só a marca mostra se é obra de manufatura ou uma reprodução posterior. Isso altera muito o valor.",
+      "why": "Só a marca mostra se é uma oficina conhecida ou cerâmica decorativa posterior. Isso muda muito o valor.",
       "status": "not_visible"
     },
     {
       "id": "hallmark",
-      "title": "Procurar um número em relevo ou uma marca de pintor",
-      "where": "Base junto à marca, em relevo ou pintado em pequeno",
+      "title": "Procurar um sinal inciso ou um número de modelo",
+      "where": "Base, ao lado da marca, inciso ou impresso",
       "why": "Números e sinais ajudam a delimitar a oficina e a década.",
       "status": "not_visible"
     },
     {
       "id": "damage",
-      "title": "Verificar lascas na borda da tampa e nas asas",
-      "where": "Borda da tampa, asas vazadas, borda do pé",
-      "why": "Pequenas lascas ou restauros reduzem muitas vezes o valor em um terço.",
-      "status": "not_visible"
+      "title": "Verificar se a borda tem mais danos",
+      "where": "Toda a borda: passa o dedo e vira-a contra a luz",
+      "why": "Junto à pequena lasca pode haver fissuras finas. Baixam claramente o valor.",
+      "status": "found"
     },
     {
       "id": "wear",
-      "title": "Verificar o desgaste do pé e do dourado",
-      "where": "Borda inferior e rebordos dourados",
-      "why": "Um desgaste uniforme indica idade; rebordos dourados nítidos, antes uma peça recente.",
+      "title": "Verificar o desgaste do anel da base",
+      "where": "Borda inferior, zona sem vidrado",
+      "why": "Um desgaste uniforme indica idade; uma borda clara e viva, antes uma peça mais recente.",
       "status": "found"
     }
   ],
   "condition": {
     "grade": "good",
     "damages": [
-      "Ligeiro desgaste do dourado no pé"
+      "Pequena lasca na borda superior"
     ],
-    "summary": "Bem conservada, cores fortes, marcas de uso compatíveis com a idade."
+    "summary": "Bem conservado, salvo uma pequena lasca na borda e riscos finos."
   },
   "value": {
     "low": 150,
@@ -66,30 +66,30 @@
   },
   "appraisal": {
     "recommended": false,
-    "reason": "Sem marca, não é possível comprovar obra de manufatura. Se a base mostrar uma marca antiga de manufatura, vale a pena procurar uma casa de leilões.",
+    "reason": "Sem marca não se pode provar nenhuma oficina. Se a base mostrar um sinal conhecido, vale a pena uma leiloeira.",
     "expert": "auction_house"
   },
   "selling": {
     "best_channel": "online_auction",
-    "note": "Jarras deste tipo encontram compradores em leilões online, bastante mais com uma marca legível."
+    "note": "Cerâmica de estúdio deste tipo encontra compradores em leilões online, bem mais com uma marca legível."
   },
   "care_tips": [
-    "Não a ponhas na máquina de lavar loiça, danifica a pintura e o ouro.",
-    "Não colas nem redoures nada tu próprio: isso reduz o valor mais do que o dano."
+    "Limpar com água morna e um pano macio, não pôr na máquina de lavar loiça.",
+    "Não coles nem pintes a lasca por tua conta: isso baixa o valor mais do que o dano."
   ],
-  "search_query": "jarra porcelana com tampa pintura de anjinhos turquesa ouro",
+  "search_query": "vaso cerâmica cinza azulado relevo folhas anos 50 60",
   "note": "",
   "identification": {
     "confidence": "medium",
-    "reason": "Fundo azul-turquesa, moldura dourada em volta de uma cena pintada com anjinhos e asas vazadas. Jarras assim foram muitas vezes reproduzidas no século XIX e não se vê nenhuma marca, por isso é apenas provável."
+    "reason": "Vidrado mate cinza-azulado, folhas em relevo e anel da base sem vidrado. Assim trabalhavam muitas oficinas em meados do século XX; não se vê nenhuma marca, por isso é apenas provável."
   },
   "value_confidence": "medium",
-  "value_basis": "Jarra decorativa ao estilo do século XVIII sem marca visível, bem conservada; com base em vendas típicas em leilões e entre particulares na Alemanha.",
+  "value_basis": "Vaso de meados do século sem marca visível, pequena lasca na borda; com base em vendas típicas em leilão e entre particulares na Alemanha.",
   "dealer_price": {
     "low": 400,
     "high": 800
   },
-  "period_reason": "A forma, o fundo intenso e o modo de pintar combinam com as muitas reproduções do historicismo por volta de 1870 a 1900.",
+  "period_reason": "A forma, o vidrado mate e o relevo simples condizem com a cerâmica dos anos 1950 e 1960.",
   "value_by_condition": {
     "very_good": {
       "low": 300,
@@ -106,20 +106,20 @@
   },
   "alternatives": [
     {
-      "title": "Obra de manufatura do século XVIII",
-      "why": "Fundo, pintura e dourado são muito finos; só uma marca antiga na base poderia sustentá-lo."
+      "title": "Trabalho de uma oficina de cerâmica conhecida",
+      "why": "O relevo e o vidrado são cuidados; só uma marca na base o poderia apoiar."
     },
     {
-      "title": "Jarra decorativa moderna em estilo antigo",
-      "why": "Formas assim ainda são copiadas hoje; rebordos dourados nítidos apontariam nesse sentido."
+      "title": "Vaso decorativo moderno em estilo antigo",
+      "why": "Formas assim ainda se fazem hoje; um anel da base sem desgaste apontaria para isso."
     }
   ],
   "rarity": "uncommon",
   "damage_spots": [
     {
-      "label": "Ligeiro desgaste do dourado no pé",
-      "x": 0.42,
-      "y": 0.9
+      "label": "Pequena lasca na borda superior",
+      "x": 0.572,
+      "y": 0.16
     }
   ]
 }

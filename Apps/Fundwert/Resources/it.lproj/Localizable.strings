@@ -246,14 +246,14 @@
 "badge.treasure" = "Tesoro";
 "badge.treasure.d" = "Un oggetto con valore stimato oltre 500.";
 "profile.independent" = "Estimaro è indipendente e non è affiliata a case d’asta, commercianti o piattaforme. Tutti i valori sono stime, non perizie.";
-"sample.1" = "Vaso con coperchio in stile Settecento, porcellana con dorature";
-"sample.1.p" = "intorno al 1870–1900";
+"sample.1" = "Vaso in ceramica con foglie in rilievo, smalto grigio-azzurro";
+"sample.1.p" = "intorno al 1950–1970";
 "sample.2" = "Sedia da bistrot con paglia di Vienna";
-"sample.2.p" = "intorno al 1970";
+"sample.2.p" = "intorno al 1920";
 "sample.3" = "Candelieri in argento Art Nouveau, coppia";
 "sample.3.p" = "intorno al 1905";
-"sample.4" = "Orologio da tasca a cassa chiusa con catena (movimento al quarzo)";
-"sample.4.p" = "dopo il 1970";
+"sample.4" = "Orologio da tasca in argento, cassa aperta, piccoli secondi";
+"sample.4.p" = "intorno al 1900–1920";
 "sample.5" = "Acquaforte, veduta del porto, firmata";
 "sample.5.p" = "intorno al 1920";
 "sample.6" = "Orsacchiotto con bottone all’orecchio";
@@ -641,7 +641,7 @@
 "mw.scan.tip.3" = "Niente davanti, ante chiuse";
 "mw.scan.title" = "Fotografa il tuo mobile";
 "mw.seed.cabinet" = "Armadio in rovere";
-"mw.seed.chair" = "Sedia da bistrot in stile legno curvato, metallo con seduta intrecciata";
+"mw.seed.chair" = "Sedia da bistrot in legno curvato con seduta intrecciata";
 "mw.seed.lamp" = "Lampada da tavolo in ottone";
 "mw.seed.table" = "Tavolino in teak";
 "mw.step.again" = "Fotografalo di nuovo";
@@ -726,7 +726,7 @@
 "ask.s.history" = "Dimmi di più su stile e origine.";
 "ask.s.appraiser" = "Cosa dovrei chiedere a un perito?";
 "verdict.below" = "Sotto la stima";
-"sample.answer" = "Per la porcellana dipinta bastano acqua tiepida con una goccia di detersivo per piatti e uno spazzolino morbido. Non in lavastoviglie: calore e detersivo intaccano smalto e doratura. Non incollare per conto tuo la piccola scheggiatura sul bordo del coperchio: riduce il valore più del danno stesso. Non impilarlo e tienilo al riparo dalla luce diretta del sole.";
+"sample.answer" = "Per la ceramica smaltata bastano acqua tiepida con una goccia di detersivo per piatti e un panno morbido. Non in lavastoviglie: calore e detersivo intaccano lo smalto opaco. Non incollare né ritoccare per conto tuo la piccola scheggiatura sul bordo: riduce il valore più del danno stesso. Non impilarlo e non sollevarlo dal bordo.";
 "home.mode.furniture.short" = "Tenere, restaurare o vendere?";
 "next.first.hint" = "Tocca «Valuta un oggetto» in basso a destra.";
 "row.unclear" = "Valore incerto";
@@ -1074,7 +1074,7 @@
 "flea.sign" = "al banco";
 "flea.retake" = "Scatta un'altra foto";
 "sample.word" = "Esempio";
-"sample.1.k" = "Vaso con coperchio";
+"sample.1.k" = "Vaso in ceramica";
 "sample.2.k" = "Sedia da bistrot";
 "sample.4.k" = "Orologio da tasca";
 "cam.free" = "gratis";

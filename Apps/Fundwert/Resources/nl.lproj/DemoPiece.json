@@ -2,42 +2,42 @@
   "is_furniture": true,
   "photo_quality": "good",
   "piece": {
-    "title": "Bistrostoel in gebogen-houtstijl, metaal met gevlochten zitting",
+    "title": "Bistrostoel van gebogen hout met gevlochten zitting",
     "kind": "Stoel",
     "maker": "",
     "designer": "",
     "model": "",
-    "era": "rond 1970",
-    "decade_from": 1965,
-    "decade_to": 1980,
+    "era": "rond 1920",
+    "decade_from": 1900,
+    "decade_to": 1930,
     "era_confidence": "medium",
-    "era_reason": "gelaste metalen buis en kunststof doppen onder de poten passen bij deze tijd",
+    "era_reason": "gebogen houten bogen, donkere beits en een gevlochten zitting passen bij deze tijd",
     "style": "Gebogen hout",
     "style_confidence": "high",
     "origin": "onbekend",
     "materials": [
-      "Gelakte metalen buis",
-      "Vlechtwerk"
+      "Gebogen hout, donker gebeitst",
+      "Rietvlechtwerk"
     ]
   },
   "attribution": "in_the_style_of",
   "attribution_confidence": "medium",
-  "attribution_reason": "De vorm volgt de stoelen van gebogen hout uit Weense koffiehuizen, maar het frame is van metaal en er is geen stempel te zien.",
+  "attribution_reason": "De vorm volgt de stoelen van gebogen hout uit de Weense koffiehuizen, maar er is geen stempel of etiket te zien.",
   "clues": [
     {
-      "clue": "Gelaste verbinding tussen rugleuning en zitring",
+      "clue": "Rugleuning uit één gebogen houten staaf",
       "place": "joints",
-      "points_to": "in serie gemaakt, geen oud gebogen hout",
+      "points_to": "echt gebogen hout",
       "strength": "strong"
     },
     {
-      "clue": "Kunststof doppen onder de poten",
-      "place": "underside",
-      "points_to": "eerder na 1960",
+      "clue": "Houten ring tussen de poten",
+      "place": "joints",
+      "points_to": "typische bouw, stevig",
       "strength": "medium"
     },
     {
-      "clue": "Zitring van boven, geen etiket zichtbaar",
+      "clue": "Zitring van boven gezien, geen etiket zichtbaar",
       "place": "overall",
       "points_to": "seriemeubel, maker onbekend",
       "strength": "medium"
@@ -55,19 +55,19 @@
       "why": "Daar zit vaak het etiket of stempel van de maker."
     },
     {
-      "check": "Een magneet tegen het frame houden",
-      "why": "Zo zie je zeker of het staal is en geen gelakt hout."
+      "check": "Fotografeer de verbindingen onder de zitting",
+      "why": "Oude schroeven en boorgaten helpen de leeftijd te bepalen."
     }
   ],
   "condition": {
     "grade": "worn",
     "issues": [
-      "Lak op de poten afgesleten",
-      "Vlechtwerk licht vergeeld",
-      "Eén pootdop versleten"
+      "Beits afgesleten op poten en leuning",
+      "Kleine krasjes over het hele frame",
+      "Vlechtwerk lichter in het midden"
     ],
     "original_finish": "intact",
-    "summary": "Gebruikt met duidelijke sporen, maar stevig; het vlechtwerk is heel."
+    "summary": "Gebruikt met duidelijke sporen; op de foto zijn geen breuken te zien, het vlechtwerk is heel."
   },
   "value": {
     "as_is": {
@@ -99,7 +99,7 @@
   "value_reason": "Losse bistrostoelen zonder maker brengen particulier meestal 60 tot 150 euro op, afhankelijk van de staat.",
   "work": [
     {
-      "task": "Frame schoonmaken en lak bijwerken",
+      "task": "Frame reinigen en krassen bijbeitsen",
       "level": "refresh",
       "diy_cost_low": 15,
       "diy_cost_high": 30,
@@ -168,22 +168,22 @@
   "best_channel": "kleinanzeigen",
   "transport": "pickup_only",
   "listing": {
-    "title": "Bistrostoel in gebogen-houtstijl, zwart, gevlochten zitting",
-    "description": "Bistrostoel in gebogen-houtstijl, waarschijnlijk rond 1970. Zwart gelakt metalen frame, ronde gevlochten zitting. Gebruikssporen: lak op de poten afgesleten, vlechtwerk licht vergeeld, één pootdop versleten. Stevig, het vlechtwerk is heel.",
+    "title": "Bistrostoel van gebogen hout, donkerbruin, rieten zitting",
+    "description": "Bistrostoel van gebogen hout, vermoedelijk rond 1920. Donkerbruin gebeitst frame, ronde zitting van rietvlechtwerk. Gebruikssporen: beits afgesleten op poten en leuning, kleine krasjes, vlechtwerk lichter in het midden. Het vlechtwerk is heel. Geen stempel gevonden.",
     "keywords": [
       "Bistrostoel",
       "Koffiehuis",
       "Gebogen hout",
       "Vlechtwerk",
-      "Jaren 70"
+      "Antiek"
     ]
   },
-  "search_query": "bistrostoel metaal vlechtwerk",
+  "search_query": "bistrostoel gebogen hout rieten zitting",
   "appraiser_advised": false,
   "note": "",
   "wood": {
-    "name": "Geen hout in het frame, zitting van rotan",
+    "name": "Vermoedelijk beuken, zitting van rotan",
     "confidence": "medium",
-    "reason": "Het frame glanst gelijkmatig en toont geen nerf; het lichte vlechtwerk met zeshoekpatroon is typisch voor rotan."
+    "reason": "Waar de beits is afgesleten zie je de houtnerf, en stoelen van gebogen hout zijn meestal van beuken; het lichte vlechtwerk met achthoeken is typisch voor rotan."
   }
 }

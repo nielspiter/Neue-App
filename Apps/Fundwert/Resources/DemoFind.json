@@ -1,24 +1,24 @@
 {
   "is_antique_or_art": true,
   "object": {
-    "title": "Deckelvase im Stil des 18. Jahrhunderts, Porzellan",
+    "title": "Keramikvase mit Blattrelief, blaugrau glasiert",
     "category": "porcelain_ceramics",
-    "material": "Porzellan, Aufglasurmalerei mit Gold",
+    "material": "Keramik, matte blaugraue Glasur",
     "maker": "",
-    "style": "Louis-seize-Stil",
+    "style": "Mitte des 20. Jahrhunderts",
     "origin": ""
   },
   "period": {
-    "label": "um 1870 bis 1900",
-    "year_from": 1870,
-    "year_to": 1900,
+    "label": "um 1950 bis 1970",
+    "year_from": 1950,
+    "year_to": 1970,
     "confidence": "medium"
   },
   "reproduction_risk": "medium",
   "authenticity_signals": [
-    "Malerei im Bildfeld wirkt von Hand gemalt, feine Pinselstriche",
-    "Vergoldung am Fuß leicht berieben, passt zu Gebrauch",
-    "Ohne Marke auf dem Boden nicht zu klären, ob Manufakturarbeit oder spätere Nachschöpfung"
+    "Relief und Glasur wirken von Hand gearbeitet, kleine Unregelmäßigkeiten",
+    "Feine Kratzer und Eisenpunkte in der Glasur, passt zu Gebrauch",
+    "Ohne Marke auf dem Boden nicht zu klären, ob Werkstattarbeit oder spätere Dekorware"
   ],
   "marks": [],
   "checklist": [
@@ -26,37 +26,37 @@
       "id": "maker_mark",
       "title": "Marke auf dem Boden fotografieren",
       "where": "Unterseite des Fußes, unter der Glasur oder aufgemalt",
-      "why": "Erst die Marke zeigt, ob es eine Manufakturarbeit oder eine spätere Nachschöpfung ist. Das ändert den Wert stark.",
+      "why": "Erst die Marke zeigt, ob es eine bekannte Werkstatt oder spätere Dekorware ist. Das ändert den Wert stark.",
       "status": "not_visible"
     },
     {
       "id": "hallmark",
-      "title": "Pressnummer oder Malerzeichen suchen",
-      "where": "Boden neben der Marke, eingeprägt oder klein gemalt",
+      "title": "Ritzzeichen oder Modellnummer suchen",
+      "where": "Boden neben der Marke, eingeritzt oder eingeprägt",
       "why": "Nummern und Zeichen grenzen Werkstatt und Jahrzehnt ein.",
       "status": "not_visible"
     },
     {
       "id": "damage",
-      "title": "Deckelrand und Henkel auf Chips prüfen",
-      "where": "Deckelrand, durchbrochene Henkel, Fußrand",
-      "why": "Kleine Chips oder Restaurierungen senken den Wert oft um ein Drittel.",
-      "status": "not_visible"
+      "title": "Rand auf weitere Schäden prüfen",
+      "where": "Rand rundum, mit dem Finger abfahren und gegen das Licht drehen",
+      "why": "Neben der kleinen Abplatzung können feine Risse sitzen. Sie senken den Wert deutlich.",
+      "status": "found"
     },
     {
       "id": "wear",
-      "title": "Abrieb am Standring und an der Vergoldung prüfen",
-      "where": "Unterer Rand und Goldkanten",
-      "why": "Gleichmäßiger Abrieb spricht für Alter, scharfe Goldkanten eher für neuere Ware.",
+      "title": "Abrieb am Standring prüfen",
+      "where": "Unterer Rand, unglasierte Stelle",
+      "why": "Gleichmäßiger Abrieb spricht für Alter, ein scharfer heller Rand eher für neuere Ware.",
       "status": "found"
     }
   ],
   "condition": {
     "grade": "good",
     "damages": [
-      "Leichter Abrieb der Vergoldung am Fuß"
+      "Kleine Abplatzung am oberen Rand"
     ],
-    "summary": "Gut erhalten, Farben kräftig, Gebrauchsspuren passend zum Alter."
+    "summary": "Gut erhalten bis auf eine kleine Abplatzung am Rand und feine Kratzer."
   },
   "value": {
     "low": 150,
@@ -66,30 +66,30 @@
   },
   "appraisal": {
     "recommended": false,
-    "reason": "Ohne Marke ist eine Manufakturarbeit nicht zu belegen. Zeigt der Boden eine alte Manufakturmarke, lohnt ein Auktionshaus.",
+    "reason": "Ohne Marke ist keine Werkstatt zu belegen. Zeigt der Boden ein bekanntes Zeichen, lohnt ein Auktionshaus.",
     "expert": "auction_house"
   },
   "selling": {
     "best_channel": "online_auction",
-    "note": "Vasen dieser Art finden in Online-Auktionen Käufer, mit lesbarer Marke deutlich mehr."
+    "note": "Studiokeramik dieser Art findet in Online-Auktionen Käufer, mit lesbarer Marke deutlich mehr."
   },
   "care_tips": [
-    "Nicht in die Spülmaschine geben, das greift Malerei und Gold an.",
-    "Nichts selbst kleben oder nachvergolden: das senkt den Wert mehr als der Schaden."
+    "Mit lauwarmem Wasser und weichem Tuch reinigen, nicht in die Spülmaschine geben.",
+    "Die Abplatzung nicht selbst kleben oder übermalen: das senkt den Wert mehr als der Schaden."
   ],
-  "search_query": "Porzellan Deckelvase Puttenmalerei türkis Gold",
+  "search_query": "Keramikvase blaugrau Blattrelief 50er 60er",
   "note": "",
   "identification": {
     "confidence": "medium",
-    "reason": "Türkisblauer Fond, Goldrahmen um ein gemaltes Puttenbild und durchbrochene Henkel. Solche Vasen wurden im 19. Jahrhundert oft nachgeschaffen, eine Marke ist nicht zu sehen, deshalb nur wahrscheinlich."
+    "reason": "Matte blaugraue Glasur, Blattformen im Relief und ein unglasierter Standring. So arbeiteten viele Werkstätten um die Mitte des 20. Jahrhunderts, eine Marke ist nicht zu sehen, deshalb nur wahrscheinlich."
   },
   "value_confidence": "medium",
-  "value_basis": "Dekorvase im Stil des 18. Jahrhunderts ohne sichtbare Marke, gut erhalten; nach typischen Auktions- und Privatverkäufen in Deutschland.",
+  "value_basis": "Vase der Jahrhundertmitte ohne sichtbare Marke, kleine Abplatzung am Rand; nach typischen Auktions- und Privatverkäufen in Deutschland.",
   "dealer_price": {
     "low": 400,
     "high": 800
   },
-  "period_reason": "Form, kräftiger Fond und Malweise passen zu Nachschöpfungen des Historismus.",
+  "period_reason": "Form, matte Glasur und schlichtes Relief passen zu Keramik der 1950er- und 1960er-Jahre.",
   "value_by_condition": {
     "very_good": {
       "low": 300,
@@ -106,20 +106,20 @@
   },
   "alternatives": [
     {
-      "title": "Manufakturarbeit des 18. Jahrhunderts",
-      "why": "Fond, Malerei und Vergoldung sind sehr fein; das kann nur eine alte Marke auf dem Boden stützen."
+      "title": "Arbeit einer bekannten Studiokeramik-Werkstatt",
+      "why": "Relief und Glasur sind sorgfältig; das kann nur eine Marke auf dem Boden stützen."
     },
     {
       "title": "Moderne Dekorvase in altem Stil",
-      "why": "Solche Formen werden bis heute nachgemacht; scharfe Goldkanten sprächen dafür."
+      "why": "Solche Formen werden bis heute gemacht; ein Standring ohne Abrieb spräche dafür."
     }
   ],
   "rarity": "uncommon",
   "damage_spots": [
     {
-      "label": "Leichter Abrieb der Vergoldung am Fuß",
-      "x": 0.42,
-      "y": 0.9
+      "label": "Kleine Abplatzung am oberen Rand",
+      "x": 0.572,
+      "y": 0.16
     }
   ]
 }

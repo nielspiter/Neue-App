@@ -1,24 +1,24 @@
 {
   "is_antique_or_art": true,
   "object": {
-    "title": "Vaso con coperchio in stile Settecento, porcellana",
+    "title": "Vaso in ceramica con foglie in rilievo, smalto grigio-azzurro",
     "category": "porcelain_ceramics",
-    "material": "Porcellana, pittura a smalto con dorature",
+    "material": "Ceramica, smalto opaco grigio-azzurro",
     "maker": "",
-    "style": "Stile Luigi XVI",
+    "style": "Metà del Novecento",
     "origin": ""
   },
   "period": {
-    "label": "intorno al 1870-1900",
-    "year_from": 1870,
-    "year_to": 1900,
+    "label": "intorno al 1950–1970",
+    "year_from": 1950,
+    "year_to": 1970,
     "confidence": "medium"
   },
   "reproduction_risk": "medium",
   "authenticity_signals": [
-    "La pittura nel medaglione sembra dipinta a mano, pennellate sottili",
-    "Doratura del piede leggermente sfregata, coerente con l'uso",
-    "Senza marchio sul fondo non si può chiarire se sia un lavoro di manifattura o una riproduzione successiva"
+    "Rilievo e smalto sembrano lavorati a mano, con piccole irregolarità",
+    "Graffi sottili e puntini di ferro nello smalto, coerenti con l'uso",
+    "Senza un marchio sulla base non si può stabilire se sia un lavoro di bottega o ceramica decorativa successiva"
   ],
   "marks": [],
   "checklist": [
@@ -26,37 +26,37 @@
       "id": "maker_mark",
       "title": "Fotografare il marchio sul fondo",
       "where": "Parte inferiore del piede, sotto la vernice o dipinto",
-      "why": "Solo il marchio mostra se si tratta di un lavoro di manifattura o di una riproduzione successiva. Questo cambia molto il valore.",
+      "why": "Solo il marchio mostra se è una bottega nota o ceramica decorativa successiva. Questo cambia molto il valore.",
       "status": "not_visible"
     },
     {
       "id": "hallmark",
-      "title": "Cercare un numero impresso o un segno del pittore",
-      "where": "Fondo accanto al marchio, impresso o dipinto in piccolo",
-      "why": "Numeri e segni aiutano a restringere laboratorio e decennio.",
+      "title": "Cercare un segno inciso o un numero di modello",
+      "where": "Base, accanto al marchio, inciso o impresso",
+      "why": "Numeri e segni aiutano a circoscrivere bottega e decennio.",
       "status": "not_visible"
     },
     {
       "id": "damage",
-      "title": "Controllare sbeccature sul bordo del coperchio e sulle anse",
-      "where": "Bordo del coperchio, anse traforate, bordo del piede",
-      "why": "Piccole sbeccature o restauri spesso riducono il valore di un terzo.",
-      "status": "not_visible"
+      "title": "Controllare se il bordo ha altri danni",
+      "where": "Tutto il bordo: passaci il dito e giralo controluce",
+      "why": "Accanto alla piccola scheggiatura possono esserci crepe sottili. Abbassano sensibilmente il valore.",
+      "status": "found"
     },
     {
       "id": "wear",
-      "title": "Controllare l'usura dell'anello di base e della doratura",
-      "where": "Bordo inferiore e spigoli dorati",
-      "why": "Un'usura uniforme indica l'età, spigoli dorati netti piuttosto un pezzo recente.",
+      "title": "Controllare l'usura dell'anello di base",
+      "where": "Bordo inferiore, zona non smaltata",
+      "why": "Un'usura uniforme indica età, un bordo chiaro e netto piuttosto un pezzo recente.",
       "status": "found"
     }
   ],
   "condition": {
     "grade": "good",
     "damages": [
-      "Leggera usura della doratura sul piede"
+      "Piccola scheggiatura sul bordo superiore"
     ],
-    "summary": "Ben conservato, colori intensi, segni d'uso adatti all'età."
+    "summary": "Ben conservato, a parte una piccola scheggiatura sul bordo e graffi sottili."
   },
   "value": {
     "low": 150,
@@ -66,30 +66,30 @@
   },
   "appraisal": {
     "recommended": false,
-    "reason": "Senza marchio un lavoro di manifattura non è dimostrabile. Se il fondo mostra un marchio antico di manifattura, vale la pena rivolgersi a una casa d'aste.",
+    "reason": "Senza marchio non si può provare nessuna bottega. Se la base mostra un segno noto, vale la pena una casa d'aste.",
     "expert": "auction_house"
   },
   "selling": {
     "best_channel": "online_auction",
-    "note": "I vasi di questo tipo trovano acquirenti nelle aste online, molto di più con un marchio leggibile."
+    "note": "La ceramica d'autore di questo tipo trova acquirenti nelle aste online, molto di più con un marchio leggibile."
   },
   "care_tips": [
-    "Non metterlo in lavastoviglie, rovina la pittura e l'oro.",
-    "Non incollare né ridorare nulla da solo: questo abbassa il valore più del danno."
+    "Pulire con acqua tiepida e un panno morbido, non mettere in lavastoviglie.",
+    "Non incollare né ritoccare la scheggiatura per conto tuo: abbassa il valore più del danno."
   ],
-  "search_query": "vaso porcellana con coperchio pittura putti turchese oro",
+  "search_query": "vaso ceramica grigio azzurro foglie rilievo anni 50 60",
   "note": "",
   "identification": {
     "confidence": "medium",
-    "reason": "Fondo azzurro turchese, cornice dorata intorno a una scena dipinta con putti e anse traforate. Vasi simili furono spesso riprodotti nell'Ottocento e non si vede alcun marchio, perciò è solo probabile."
+    "reason": "Smalto opaco grigio-azzurro, foglie in rilievo e anello di base non smaltato. Così lavoravano molte botteghe a metà del Novecento; non si vede alcun marchio, quindi è solo probabile."
   },
   "value_confidence": "medium",
-  "value_basis": "Vaso decorativo in stile Settecento senza marchio visibile, ben conservato; in base a vendite tipiche in asta e tra privati in Germania.",
+  "value_basis": "Vaso di metà Novecento senza marchio visibile, piccola scheggiatura sul bordo; in base a tipiche vendite all'asta e tra privati in Germania.",
   "dealer_price": {
     "low": 400,
     "high": 800
   },
-  "period_reason": "Forma, fondo intenso e modo di dipingere corrispondono alle molte riproduzioni dello storicismo intorno al 1870-1900.",
+  "period_reason": "Forma, smalto opaco e rilievo semplice corrispondono alla ceramica degli anni Cinquanta e Sessanta.",
   "value_by_condition": {
     "very_good": {
       "low": 300,
@@ -106,20 +106,20 @@
   },
   "alternatives": [
     {
-      "title": "Lavoro di manifattura del Settecento",
-      "why": "Fondo, pittura e doratura sono molto fini; solo un marchio antico sul fondo potrebbe confermarlo."
+      "title": "Opera di una nota bottega di ceramica",
+      "why": "Rilievo e smalto sono curati; solo un marchio sulla base potrebbe confermarlo."
     },
     {
       "title": "Vaso decorativo moderno in stile antico",
-      "why": "Forme simili vengono copiate ancora oggi; spigoli dorati netti lo suggerirebbero."
+      "why": "Forme così si fanno ancora oggi; un anello di base senza usura lo farebbe pensare."
     }
   ],
   "rarity": "uncommon",
   "damage_spots": [
     {
-      "label": "Leggera usura della doratura sul piede",
-      "x": 0.42,
-      "y": 0.9
+      "label": "Piccola scheggiatura sul bordo superiore",
+      "x": 0.572,
+      "y": 0.16
     }
   ]
 }

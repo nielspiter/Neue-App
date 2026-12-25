@@ -1,24 +1,24 @@
 {
   "is_antique_or_art": true,
   "object": {
-    "title": "Lidded vase in 18th-century style, porcelain",
+    "title": "Ceramic vase with leaf relief, blue-grey glaze",
     "category": "porcelain_ceramics",
-    "material": "Porcelain, overglaze painting with gilding",
+    "material": "Ceramic, matt blue-grey glaze",
     "maker": "",
-    "style": "Louis XVI style",
+    "style": "Mid-20th century",
     "origin": ""
   },
   "period": {
-    "label": "around 1870 to 1900",
-    "year_from": 1870,
-    "year_to": 1900,
+    "label": "around 1950 to 1970",
+    "year_from": 1950,
+    "year_to": 1970,
     "confidence": "medium"
   },
   "reproduction_risk": "medium",
   "authenticity_signals": [
-    "Painting in the picture panel looks hand-painted, fine brushstrokes",
-    "Gilding on the foot slightly rubbed, consistent with use",
-    "Without a mark on the base, it cannot be determined whether it is manufactory work or a later reproduction"
+    "Relief and glaze look worked by hand, with small irregularities",
+    "Fine scratches and iron specks in the glaze, consistent with use",
+    "Without a mark on the base, it cannot be determined whether it is workshop work or later decorative ware"
   ],
   "marks": [],
   "checklist": [
@@ -26,37 +26,37 @@
       "id": "maker_mark",
       "title": "Photograph the mark on the base",
       "where": "Underside of the foot, under the glaze or painted on",
-      "why": "Only the mark shows whether it is manufactory work or a later reproduction. That changes the value a lot.",
+      "why": "Only the mark shows whether it is a known workshop or later decorative ware. That changes the value a lot.",
       "status": "not_visible"
     },
     {
       "id": "hallmark",
-      "title": "Look for an impressed number or painter's mark",
-      "where": "Base next to the mark, impressed or small and painted",
-      "why": "Numbers and marks help narrow down the workshop and the decade.",
+      "title": "Look for an incised sign or model number",
+      "where": "Base next to the mark, incised or impressed",
+      "why": "Numbers and signs help narrow down the workshop and the decade.",
       "status": "not_visible"
     },
     {
       "id": "damage",
-      "title": "Check the lid rim and handles for chips",
-      "where": "Lid rim, openwork handles, foot rim",
-      "why": "Small chips or restorations often reduce the value by a third.",
-      "status": "not_visible"
+      "title": "Check the rim for further damage",
+      "where": "All around the rim, feel it with a finger and turn it against the light",
+      "why": "Fine cracks can sit next to the small chip. They lower the value noticeably.",
+      "status": "found"
     },
     {
       "id": "wear",
-      "title": "Check the foot ring and the gilding for wear",
-      "where": "Lower rim and gilded edges",
-      "why": "Even wear points to age, sharp gilded edges rather to newer ware.",
+      "title": "Check the foot ring for wear",
+      "where": "Lower rim, unglazed area",
+      "why": "Even wear points to age, a sharp pale edge rather to newer ware.",
       "status": "found"
     }
   ],
   "condition": {
     "grade": "good",
     "damages": [
-      "Slight wear of the gilding on the foot"
+      "Small chip on the upper rim"
     ],
-    "summary": "Well preserved, colors strong, signs of use fitting for its age."
+    "summary": "Well preserved apart from a small chip on the rim and fine scratches."
   },
   "value": {
     "low": 150,
@@ -66,30 +66,30 @@
   },
   "appraisal": {
     "recommended": false,
-    "reason": "Without a mark, manufactory work cannot be proven. If the base shows an old manufactory mark, an auction house is worth a try.",
+    "reason": "Without a mark, no workshop can be proven. If the base shows a known sign, an auction house is worth a try.",
     "expert": "auction_house"
   },
   "selling": {
     "best_channel": "online_auction",
-    "note": "Vases like this find buyers in online auctions, considerably more with a legible mark."
+    "note": "Studio pottery like this finds buyers in online auctions, considerably more with a legible mark."
   },
   "care_tips": [
-    "Do not put it in the dishwasher, it damages the painting and the gold.",
-    "Do not glue or re-gild anything yourself: that lowers the value more than the damage does."
+    "Clean with lukewarm water and a soft cloth, do not put it in the dishwasher.",
+    "Do not glue or paint over the chip yourself: that lowers the value more than the damage does."
   ],
-  "search_query": "porcelain lidded vase cherub painting turquoise gold",
+  "search_query": "ceramic vase blue grey leaf relief mid century",
   "note": "",
   "identification": {
     "confidence": "medium",
-    "reason": "Turquoise-blue ground, gold frame around a painted cherub scene and openwork handles. Vases like this were often reproduced in the 19th century, and no mark is visible, so this is only probable."
+    "reason": "Matt blue-grey glaze, leaf shapes in relief and an unglazed foot ring. Many workshops worked like this around the middle of the 20th century, and no mark is visible, so this is only probable."
   },
   "value_confidence": "medium",
-  "value_basis": "Decorative vase in 18th-century style without a visible mark, well preserved; based on typical auction and private sales in Germany.",
+  "value_basis": "Mid-century vase without a visible mark, small chip on the rim; based on typical auction and private sales in Germany.",
   "dealer_price": {
     "low": 400,
     "high": 800
   },
-  "period_reason": "Shape, strong ground color and painting style fit the many reproductions of the Historicism period around 1870 to 1900.",
+  "period_reason": "Shape, matt glaze and plain relief fit ceramics of the 1950s and 1960s.",
   "value_by_condition": {
     "very_good": {
       "low": 300,
@@ -106,20 +106,20 @@
   },
   "alternatives": [
     {
-      "title": "Manufactory work of the 18th century",
-      "why": "Ground, painting and gilding are very fine; only an old mark on the base could support that."
+      "title": "Work of a known studio pottery",
+      "why": "Relief and glaze are careful work; only a mark on the base could support that."
     },
     {
       "title": "Modern decorative vase in an old style",
-      "why": "Shapes like this are still copied today; sharp gilded edges would point that way."
+      "why": "Shapes like this are still made today; a foot ring without wear would point that way."
     }
   ],
   "rarity": "uncommon",
   "damage_spots": [
     {
-      "label": "Slight wear of the gilding on the foot",
-      "x": 0.42,
-      "y": 0.9
+      "label": "Small chip on the upper rim",
+      "x": 0.572,
+      "y": 0.16
     }
   ]
 }
