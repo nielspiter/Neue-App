@@ -10,7 +10,7 @@
  "regions": [
   {
    "region": "shoulders",
-   "score": 6,
+   "score": 3.5,
    "comment": "Strong at the front, more room at the side."
   },
   {
@@ -30,7 +30,7 @@
   },
   {
    "region": "core",
-   "score": 5,
+   "score": 3.5,
    "comment": "Stable, a little less at the sides."
   },
   {
@@ -52,8 +52,8 @@
    "region": "shoulders",
    "why": "The side of the shoulder has the most room to grow.",
    "exercises": [
-    "Overhead press",
-    "Lateral raise"
+    "Lateral raise",
+    "Overhead press"
    ]
   },
   {

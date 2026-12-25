@@ -10,7 +10,7 @@
  "regions": [
   {
    "region": "shoulders",
-   "score": 6,
+   "score": 3.5,
    "comment": "Fuertes por delante, con margen a los lados."
   },
   {
@@ -30,7 +30,7 @@
   },
   {
    "region": "core",
-   "score": 5,
+   "score": 3.5,
    "comment": "Estable, algo menos a los lados."
   },
   {
@@ -52,8 +52,8 @@
    "region": "shoulders",
    "why": "El lateral del hombro tiene más margen.",
    "exercises": [
-    "Press militar",
-    "Elevaciones laterales"
+    "Elevaciones laterales",
+    "Press militar"
    ]
   },
   {

@@ -1,0 +1,207 @@
+import CoreGraphics
+import Foundation
+
+/// Der blaue Spalt: die Fläche zwischen der ersten und der neuesten Körperlinie. Gerechnet wird nur dort, wo gemessen
+/// wurde: außen an der Schulter und an der Seite des Rumpfs. Anders gehaltene Unterarme oder Hände zählen nie als Veränderung.
+/// Alle Punkte in Körper-Maßen (`BodyOutline.inBody`): 0 = Körpermitte bzw. Scheitel, 1 = Fußsohle.
+enum LineGap {
+    enum Direction: Int { case narrower = -1, same = 0, wider = 1 }
+
+    /// Welche Stelle sich messbar verändert hat und in welche Richtung.
+    struct Sides: Equatable {
+        var shoulders = Direction.same
+        var waist = Direction.same
+
+        init(shoulders: Direction = .same, waist: Direction = .same) {
+            self.shoulders = shoulders
+            self.waist = waist
+        }
+
+        /// Unter 2 % oder bei ungleichen Aufnahmen bleibt alles `.same`, also ohne Blau.
+        init(_ comparison: OutlineComparison) {
+            func direction(_ change: OutlineComparison.Change?) -> Direction {
+                guard let change, !change.isSame else { return .same }
+                return change.percent > 0 ? .wider : .narrower
+            }
+            shoulders = direction(comparison.shoulders)
+            waist = direction(comparison.waist)
+        }
+
+        var isEmpty: Bool { shoulders == .same && waist == .same }
+    }
+
+    enum Part {
+        case shoulders, waist
+
+        /// Höhe am Körper, in der die Kante verfolgt wird.
+        var rows: ClosedRange<Double> { self == .shoulders ? 0.16...0.34 : 0.26...0.52 }
+    }
+
+    /// Abstand zweier Zeilen in Körperhöhen.
+    static let step = 0.005
+    /// So weit liegen zwei Aufnahmen desselben Körpers nie auseinander: Dann wurde der Arm statt des Rumpfs getroffen.
+    private static let implausible: CGFloat = 0.03
+
+    /// Kante an einer Körperseite von oben nach unten: außen an der Schulter, innen am Rumpf.
+    static func edge(_ points: [CGPoint], part: Part, right: Bool, rows: ClosedRange<Double>? = nil) -> [CGPoint?] {
+        let range = rows ?? part.rows
+        let count = Int(((range.upperBound - range.lowerBound) / step).rounded()) + 1
+        return crossings(points, from: range.lowerBound, count: count).enumerated().map { index, found in
+            let side = found.filter { right ? $0 > 0 : $0 < 0 }.map(abs)
+            guard let distance = part == .shoulders ? side.max() : side.min() else { return nil }
+            return CGPoint(x: right ? distance : -distance, y: CGFloat(range.lowerBound + Double(index) * step))
+        }
+    }
+
+    /// Kante auf einer einzelnen Höhe.
+    static func edge(_ points: [CGPoint], part: Part, right: Bool, at height: Double) -> CGPoint? {
+        edge(points, part: part, right: right, rows: height...height).first ?? nil
+    }
+
+    /// Alle Schnittpunkte der geschlossenen Linie mit `count` waagerechten Zeilen, je Zeile ungeordnet.
+    static func crossings(_ points: [CGPoint], from first: Double, count: Int) -> [[CGFloat]] {
+        var result = [[CGFloat]](repeating: [], count: max(count, 0))
+        guard points.count > 2 else { return result }
+        for index in points.indices {
+            let a = points[index], b = points[(index + 1) % points.count]
+            guard a.y != b.y else { continue }
+            let low = min(a.y, b.y), high = max(a.y, b.y)
+            var row = max(0, Int(((Double(low) - first) / step).rounded(.down)))
+            while row < count {
+                let y = CGFloat(first + Double(row) * step)
+                if y >= high { break }
+                if y >= low { result[row].append(a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y)) }
+                row += 1
+            }
+        }
+        return result
+    }
+
+    /// Flächen zwischen alter und neuer Kante. Zeilen, die gegen die gemessene Richtung laufen, bleiben leer.
+    static func pieces(from old: [CGPoint], to new: [CGPoint], sides: Sides) -> [[CGPoint]] {
+        guard old.count > 2, new.count > 2 else { return [] }
+        var result: [[CGPoint]] = []
+        for (part, direction) in [(Part.shoulders, sides.shoulders), (Part.waist, sides.waist)] where direction != .same {
+            for right in [false, true] {
+                let piece = between(edge(old, part: part, right: right), edge(new, part: part, right: right), direction: direction)
+                if piece.count > 5 { result.append(piece) }
+            }
+        }
+        return result
+    }
+
+    private static func between(_ old: [CGPoint?], _ new: [CGPoint?], direction: Direction) -> [CGPoint] {
+        var before: [CGPoint] = [], after: [CGPoint] = []
+        let last = min(old.count, new.count) - 1
+        for index in 0..<max(last + 1, 0) {
+            guard let a = old[index], let b = new[index] else { continue }
+            let change = abs(b.x) - abs(a.x)
+            let fits = change * CGFloat(direction.rawValue) > 0 && abs(change) < implausible
+            // An beiden Enden läuft die Fläche aus, statt quer abgeschnitten zu sein.
+            let ease = min(1, CGFloat(min(index, last - index)) / 6)
+            before.append(a)
+            after.append(CGPoint(x: fits ? a.x + (b.x - a.x) * ease : a.x, y: a.y))
+        }
+        return before + after.reversed()
+    }
+}
+
+/// Die neueste Körperlinie und der Abstand zum ersten Foto. Überall in der App dieselbe Rechnung.
+struct LineStory {
+    let newest: [CGPoint]
+    /// Leer, wenn es nur ein Foto gibt oder die Aufnahmen nicht zusammenpassen.
+    let first: [CGPoint]
+    let since: Date?
+    /// `nil`, solange es nur ein Foto gibt.
+    let comparison: OutlineComparison?
+    let sides: LineGap.Sides
+
+    init(newest: BodyOutline, first: (date: Date, outline: BodyOutline?)?) {
+        self.newest = newest.points.map(newest.inBody)
+        since = first?.date
+        let measured = first.map { OutlineComparison(before: $0.outline, after: newest) }
+        comparison = measured
+        sides = measured.map(LineGap.Sides.init) ?? LineGap.Sides()
+        if let old = first?.outline, measured?.isComparable == true {
+            self.first = old.points.map(old.inBody)
+        } else {
+            self.first = []
+        }
+    }
+
+    /// - Parameter checkIns: ältester zuerst. `nil`, wenn es noch keine brauchbare Linie gibt.
+    init?(_ checkIns: [CheckIn]) {
+        guard let last = checkIns.last(where: { $0.outline?.isCutOff == false }), let newest = last.outline else { return nil }
+        guard let start = checkIns.first(where: { $0.outline?.isCutOff == false }), start.id != last.id else {
+            self.init(newest: newest, first: nil)
+            return
+        }
+        self.init(newest: newest, first: (date: start.date, outline: start.outline))
+    }
+
+    var showsGap: Bool { !sides.isEmpty }
+}
+
+/// Zeitachse im Verlauf: Jedes Foto steht maßstäblich auf seinem Datum, dazu ausgelassene Termine und der nächste geplante.
+struct HistoryAxis {
+    enum Kind: Equatable {
+        /// Nummer des Eintrags in der übergebenen Liste.
+        case entry(Int)
+        case missed, planned
+    }
+
+    struct Stop: Identifiable {
+        let date: Date
+        let kind: Kind
+        var x: CGFloat = 0
+        /// Bei dichten Terminen steht nur an einem Teil ein Datum; die Punkte bleiben alle.
+        var isLabelled = false
+        var id: String { "\(kind)\(date.timeIntervalSince1970)" }
+    }
+
+    static let perDay: CGFloat = 4.86
+    static let lead: CGFloat = 74
+    static let trail: CGFloat = 47
+    static let labelGap: CGFloat = 67
+
+    let stops: [Stop]
+    let width: CGFloat
+
+    /// - Parameters:
+    ///   - entries: Daten der Einträge, ältester zuerst.
+    ///   - checkIns: Daten aller Fotos (für ausgelassene Termine). Leer = nur die Einträge zeigen.
+    init(entries: [Date], checkIns: [Date] = [], plan: BodyPlan? = nil, now: Date = .now, calendar: Calendar = .current) {
+        var all = entries.enumerated().map { Stop(date: $1, kind: .entry($0)) }
+        if let plan, let last = checkIns.max(), let first = checkIns.min() {
+            for (date, done) in zip(plan.checkInDates, plan.doneDates(checkIns: checkIns, calendar: calendar)) where !done && date > first && date < last {
+                all.append(Stop(date: date, kind: .missed))
+            }
+            let next = plan.nextCheckIn(after: last)
+            if next > now { all.append(Stop(date: next, kind: .planned)) }
+        }
+        all.sort { $0.date < $1.date }
+        guard let start = all.first?.date, let end = all.last?.date else {
+            stops = []
+            width = 0
+            return
+        }
+        func days(_ date: Date) -> CGFloat {
+            CGFloat(calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: date)).day ?? 0)
+        }
+        // Eingelesene Fotos können Jahre zurückliegen: Dann wird der Maßstab kleiner, statt endlos zu rollen.
+        let scale = min(Self.perDay, 3000 / max(days(end), 1))
+        for index in all.indices { all[index].x = Self.lead + days(all[index].date) * scale }
+        // Beschriftet wird vom neuesten Foto rückwärts, danach die Termine ohne Foto, wo noch Platz ist.
+        var taken: [CGFloat] = []
+        func label(_ index: Int) {
+            guard taken.allSatisfy({ abs($0 - all[index].x) >= Self.labelGap }) else { return }
+            all[index].isLabelled = true
+            taken.append(all[index].x)
+        }
+        for index in all.indices.reversed() where all[index].kind != .missed && all[index].kind != .planned { label(index) }
+        for index in all.indices where all[index].kind == .planned { label(index) }
+        for index in all.indices where all[index].kind == .missed { label(index) }
+        stops = all
+        width = (all.last?.x ?? 0) + Self.trail
+    }
+}

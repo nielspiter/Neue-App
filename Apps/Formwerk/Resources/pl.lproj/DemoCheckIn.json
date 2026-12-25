@@ -10,7 +10,7 @@
  "regions": [
   {
    "region": "shoulders",
-   "score": 6,
+   "score": 3.5,
    "comment": "Mocne z przodu, z boku jest zapas."
   },
   {
@@ -30,7 +30,7 @@
   },
   {
    "region": "core",
-   "score": 5,
+   "score": 3.5,
    "comment": "Stabilny, nieco słabiej po bokach."
   },
   {
@@ -52,8 +52,8 @@
    "region": "shoulders",
    "why": "Boczna część barku ma największy potencjał.",
    "exercises": [
-    "Wyciskanie nad głowę",
-    "Unoszenie bokiem"
+    "Unoszenie bokiem",
+    "Wyciskanie nad głowę"
    ]
   },
   {

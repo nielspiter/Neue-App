@@ -27,7 +27,6 @@ struct CheckInFlow: View {
             } else {
                 CheckInCamera(
                     images: $images,
-                    references: AppRecipe.referenceImages(from: previous),
                     lastOutline: previous?.outline,
                     check: outlineReady ? ShotCheck(outline: outline, last: previous?.outline) : nil,
                     isSaving: isSaving,

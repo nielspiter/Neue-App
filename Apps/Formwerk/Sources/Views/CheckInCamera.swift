@@ -2,18 +2,15 @@ import PhotosUI
 import SwiftUI
 import PhotoCore
 
-/// Aufnahme eines Check-ins: letztes Foto durchscheinend, Selbstauslöser, vorn, Seite, Rücken.
+/// Aufnahme eines Check-ins: die letzte Körperlinie hell im Kamerabild, Selbstauslöser, vorn, Seite, Rücken.
 /// Danach entscheidet der Nutzer: auswerten lassen oder ohne KI speichern.
 struct CheckInCamera: View {
-    @Environment(\.theme) private var theme
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @Environment(CoreServices.self) private var core
 
     @Binding var images: [UIImage]
-    /// Fotos des letzten Check-ins (vorn, Seite, Rücken).
-    let references: [UIImage]
-    /// Körperlinie des letzten Check-ins, als Schablone über dem Kamerabild.
+    /// Körperlinie des letzten Check-ins, als Schablone über dem Kamerabild. Nur für das Foto von vorn.
     let lastOutline: BodyOutline?
     /// Prüfung des ersten Fotos; `nil`, solange sie läuft.
     let check: ShotCheck?
@@ -34,7 +31,7 @@ struct CheckInCamera: View {
     private var timer: SelfTimer { SelfTimer(rawValue: timerSeconds) ?? .long }
     /// Nach dem ersten Foto steht die Übersicht; „Seite“ und „Rücken“ öffnen die Kamera noch einmal.
     private var showsReview: Bool { !images.isEmpty && !isShooting }
-    private var ghost: UIImage? { references.indices.contains(images.count) ? references[images.count] : nil }
+    private var template: BodyOutline? { images.isEmpty ? lastOutline : nil }
     private var isLive: Bool { camera.status == .ready || ScreenshotSupport.showsCamera }
 
     var body: some View {
@@ -77,23 +74,31 @@ struct CheckInCamera: View {
     }
 
     private var topBar: some View {
-        ZStack {
-            Text(showsReview ? T("camera.review") : title(images.count))
-                .font(.wide(.headline))
+        HStack(alignment: .top, spacing: 12) {
+            Text(headline)
+                .font(.title.weight(.semibold))
+                .tracking(-0.4)
                 .foregroundStyle(Ink.text)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .padding(.horizontal, 56)
-            HStack {
-                Button(action: close) {
-                    Image(systemName: "xmark").font(.body.weight(.semibold)).foregroundStyle(Ink.text).frame(width: 44, height: 44)
-                }
-                .accessibilityLabel(T("common.close"))
-                Spacer()
-            }
+                .lineLimit(3)
+                .minimumScaleFactor(0.6)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            Spacer(minLength: 0)
+            CloseButton(action: close)
         }
-        .padding(.horizontal, 8)
-        .frame(minHeight: 48)
+        .padding(.horizontal, FormLayout.margin)
+        .padding(.top, 9)
+        .padding(.bottom, 16)
+    }
+
+    private var headline: String {
+        if showsReview { return T("camera.review") }
+        switch images.count {
+        case 0: return template != nil && showsGhost ? T("camera.title.line") : T("camera.title.first")
+        case 1: return T("camera.title.side")
+        default: return T("camera.title.back")
+        }
     }
 
     private func close() {
@@ -133,75 +138,73 @@ struct CheckInCamera: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(3)
                 .minimumScaleFactor(0.8)
-                .padding(.horizontal, 24)
+                .padding(.horizontal, FormLayout.margin)
             Picker(T("camera.timer"), selection: $timerSeconds) {
                 ForEach(SelfTimer.allCases) { Text($0.title).tag($0.rawValue) }
             }
             .pickerStyle(.segmented)
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 48)
             .disabled(countdown != nil)
             controls
-            Text(T("camera.private"))
-                .font(.caption)
-                .foregroundStyle(Ink.sub)
-                .multilineTextAlignment(.center)
-                .lineLimit(3)
-                .minimumScaleFactor(0.8)
-                .padding(.horizontal, 24)
         }
         .padding(.bottom, 8)
     }
 
-    /// Bildausschnitt genau im Format des Fotos (3:4), damit das letzte Foto passend darüber liegt.
+    /// Bildausschnitt genau im Format des Fotos (3:4), damit die letzte Linie passend darüber liegt.
     private var finder: some View {
         Color.black
             .aspectRatio(3 / 4, contentMode: .fit)
             .overlay { live }
             .overlay {
-                if showsGhost, let ghost, isLive {
+                if showsGhost, let template, isLive {
                     ZStack {
-                        Image(uiImage: ghost).resizable().scaledToFill().opacity(0.3)
-                        if images.isEmpty, let lastOutline {
-                            PhotoLine(outline: lastOutline, aspect: ghost.size.width / max(ghost.size.height, 1))
-                                .stroke(.white, style: StrokeStyle(lineWidth: 2.2, lineJoin: .round))
-                        }
+                        // Außen abgedunkelt: Man sieht aus drei Metern, wo man stehen soll.
+                        PhotoLine(outline: template, aspect: CGFloat(template.aspect), isOutside: true)
+                            .fill(.black.opacity(countdown == nil ? 0.52 : 0.2), style: FillStyle(eoFill: true))
+                        PhotoLine(outline: template, aspect: CGFloat(template.aspect))
+                            .stroke(.white, style: StrokeStyle(lineWidth: 3, lineJoin: .round))
                     }
-                        .scaleEffect(x: camera.isFront ? -1 : 1)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
+                    .scaleEffect(x: camera.isFront ? -1 : 1)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
                 }
             }
             .overlay {
                 if let countdown {
                     Text("\(countdown)")
-                        .font(.system(size: 150, weight: .medium).width(.expanded))
+                        .font(.system(size: 150, weight: .medium))
                         .monospacedDigit()
                         .foregroundStyle(.white)
                         .shadow(color: .black.opacity(0.5), radius: 12)
                         .contentTransition(.numericText())
                 }
             }
-            .overlay(alignment: .bottom) {
-                if ghost != nil, isLive {
-                    Button(showsGhost ? T("camera.ghost.hide") : T("camera.ghost.show")) { showsGhost.toggle() }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .padding(.horizontal, 16)
-                        .frame(minHeight: 44)
-                        .background(.black.opacity(0.55), in: Capsule())
-                        .padding(12)
+            .overlay(alignment: .topTrailing) {
+                if template != nil, isLive, countdown == nil {
+                    Button { showsGhost.toggle() } label: {
+                        Text(showsGhost ? T("camera.ghost.hide") : T("camera.ghost.show"))
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 36)
+                            .background(.black.opacity(0.6), in: Capsule())
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(8)
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .padding(.horizontal, 16)
     }
 
     @ViewBuilder
     private var live: some View {
         if ScreenshotSupport.showsCamera {
-            Image(uiImage: ScreenshotSupport.livePicture).resizable().scaledToFill()
+            Image(uiImage: ScreenshotSupport.room).resizable().scaledToFill()
         } else {
             switch camera.status {
             case .ready:
@@ -229,31 +232,39 @@ struct CheckInCamera: View {
     }
 
     private var controls: some View {
-        HStack {
-            PhotosPicker(selection: $picked, matching: .images) {
-                Image(systemName: "photo").font(.title3).foregroundStyle(Ink.text).frame(width: 56, height: 56)
-            }
-            .accessibilityLabel(T("camera.library"))
-            Spacer()
+        HStack(spacing: 0) {
+            PhotosPicker(selection: $picked, matching: .images) { control("photo", T("camera.library.short")) }
+                .accessibilityLabel(T("camera.library"))
+            Spacer(minLength: 8)
             shutter
-            Spacer()
-            Button { camera.switchCamera() } label: {
-                Image(systemName: "arrow.triangle.2.circlepath").font(.title3).foregroundStyle(Ink.text).frame(width: 56, height: 56)
-            }
-            .disabled(!isLive || countdown != nil)
-            .accessibilityLabel(T("camera.switch"))
+            Spacer(minLength: 8)
+            Button { camera.switchCamera() } label: { control("arrow.triangle.2.circlepath", T("camera.switch.short")) }
+                .disabled(!isLive || countdown != nil)
+                .accessibilityLabel(T("camera.switch"))
         }
-        .padding(.horizontal, 28)
+        .buttonStyle(.plain)
+        .padding(.horizontal, 20)
+    }
+
+    private func control(_ symbol: String, _ title: String) -> some View {
+        VStack(spacing: 6) {
+            Image(systemName: symbol).font(.system(size: 21, weight: .regular)).frame(height: 26)
+            Text(title).font(.footnote).lineLimit(1).minimumScaleFactor(0.7).dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        }
+        .foregroundStyle(Ink.text)
+        .frame(width: 92)
+        .frame(minHeight: 56)
+        .contentShape(Rectangle())
     }
 
     private var shutter: some View {
         Button(action: pressShutter) {
             ZStack {
-                Circle().strokeBorder(theme.accent, lineWidth: 4)
+                Circle().strokeBorder(Ink.text, lineWidth: 4)
                 if countdown == nil {
-                    Circle().fill(theme.accent).padding(8)
+                    Circle().fill(Ink.text).padding(9)
                 } else {
-                    RoundedRectangle(cornerRadius: 6).fill(theme.accent).frame(width: 28, height: 28)
+                    RoundedRectangle(cornerRadius: 6).fill(Ink.text).frame(width: 28, height: 28)
                 }
             }
             .frame(width: 76, height: 76)
@@ -315,12 +326,13 @@ struct CheckInCamera: View {
                     if images.count < 3 { addShot }
                 }
                 checkResult
+                Text(T("camera.private")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
                 Button(T("camera.analyze"), action: onAnalyze)
                     .buttonStyle(.formMain)
                     .disabled(isSaving)
                 if !core.purchases.hasAccess {
                     Text(core.gate.canScan ? T("camera.free", core.gate.freeScansLeft) : T("camera.free.none"))
-                        .font(.footnote).foregroundStyle(Ink.sub)
+                        .font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
                 }
                 Hairline()
                 VStack(alignment: .leading, spacing: 4) {
@@ -334,7 +346,8 @@ struct CheckInCamera: View {
                     Button(T("camera.again"), action: startOver).buttonStyle(.formQuiet)
                 }
             }
-            .padding(20)
+            .padding(.horizontal, FormLayout.margin)
+            .padding(.bottom, 24)
         }
     }
 
@@ -365,7 +378,7 @@ struct CheckInCamera: View {
             Color.clear
                 .aspectRatio(3 / 4, contentMode: .fit)
                 .overlay { Image(uiImage: images[index]).resizable().scaledToFill() }
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .accessibilityHidden(true)
             Text(title(index)).font(.footnote).foregroundStyle(Ink.sub).lineLimit(1).minimumScaleFactor(0.7)
         }
@@ -379,11 +392,11 @@ struct CheckInCamera: View {
             startCamera()
         } label: {
             VStack(alignment: .leading, spacing: 6) {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .strokeBorder(Ink.lineOld, style: StrokeStyle(lineWidth: 1.5, dash: [5, 5]))
                     .aspectRatio(3 / 4, contentMode: .fit)
-                    .overlay { Image(systemName: "plus").font(.title2).foregroundStyle(theme.accent) }
-                Text(title(images.count)).font(.footnote).foregroundStyle(theme.accent).lineLimit(1).minimumScaleFactor(0.7)
+                    .overlay { Image(systemName: "plus").font(.title2).foregroundStyle(Ink.text) }
+                Text(title(images.count)).font(.footnote).foregroundStyle(Ink.text).lineLimit(1).minimumScaleFactor(0.7)
             }
             .frame(maxWidth: 150)
         }

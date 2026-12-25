@@ -1,25 +1,25 @@
 import SwiftUI
 import SwiftData
-import Charts
 import PhotoCore
 
-/// Fortschritt: ein Verlauf (Körperfett-Spanne, Muskelgruppe in Stufen, Gewicht, Taille), 12-Wochen-Plan, Abzeichen.
+/// Verlauf: jedes Foto als Körperseite auf seinem Datum, der blaue Spalt wächst mit. Dazu Körperfett, Muskeln, Gewicht und Maßband,
+/// alle Fotos als Liste, der 12-Wochen-Plan und die Abzeichen.
 struct ProgressScreen: View {
     enum Metric: String, CaseIterable, Identifiable {
-        case bodyFat, level, weight, waist
+        case shoulders, waistLine, bodyFat, level, weight, waistTape
         var id: String { rawValue }
+
+        /// Aus der Körperlinie gemessen.
+        var part: LineGap.Part? {
+            switch self {
+            case .shoulders: return .shoulders
+            case .waistLine: return .waist
+            default: return nil
+            }
+        }
     }
 
-    /// Ein Punkt im Verlauf; `low`/`high` nur bei Spannen.
-    struct Point: Identifiable {
-        let id = UUID()
-        let date: Date
-        let value: Double
-        var low: Double?
-        var high: Double?
-    }
-
-    @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \CheckIn.date) private var checkIns: [CheckIn]
@@ -32,97 +32,174 @@ struct ProgressScreen: View {
     @State private var metric: Metric?
     @State private var region = BodyRegion.shoulders
     @State private var showMeasure = false
+    @State private var showImport = false
     @State private var showsAllBadges = false
 
     private var plan: BodyPlan? { planStore.plan }
-    /// „Zahlen ausblenden“: kein Körperfett, kein Gewicht, kein Maßband.
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// „Zahlen ausblenden“: kein Körperfett, kein Gewicht, kein Maß.
     private var hidesNumbers: Bool { plan?.hideBodyFat ?? false }
-    private var metrics: [Metric] { hidesNumbers ? [.level] : Metric.allCases }
+    private var metrics: [Metric] { hidesNumbers ? [.shoulders, .level] : Metric.allCases }
     private var current: Metric {
         if let metric, metrics.contains(metric) { return metric }
-        return hidesNumbers ? .level : .bodyFat
+        if checkIns.isEmpty, !hidesNumbers { return .weight }
+        return .shoulders
     }
 
     var body: some View {
-        FormPage(title: T("tab.progress")) {
-            Text(T("progress.sentence", checkIns.count, workouts.count))
-                .font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
-            if let plan { planBlock(plan) }
-            chartBlock
-            if !hidesNumbers {
-                Button(T("measure.open")) { showMeasure = true }.buttonStyle(.formText)
+        let lines = HistoryLines(checkIns)
+        return NavigationStack {
+            FormPage(title: headline(lines)) {
+                if checkIns.isEmpty, measures.isEmpty {
+                    empty
+                } else {
+                    history(lines)
+                    if !checkIns.isEmpty { list }
+                }
+                if isLarge { measureButton }
+                photosBlock
+                if let plan { planBlock(plan) }
+                Text(T("progress.sentence", checkIns.count, workouts.count))
+                    .font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+                badgeBlock
             }
-            badgeBlock
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !isLarge {
+                    measureButton.padding(.horizontal, FormLayout.margin).padding(.vertical, 12).background(Ink.ground)
+                }
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: UUID.self) { id in
+                if let checkIn = checkIns.first(where: { $0.id == id }) { CheckInDetailView(checkIn: checkIn) }
+            }
+            .sheet(isPresented: $showMeasure) { MeasureSheet() }
+            .sheet(isPresented: $showImport) { ImportPhotosView() }
         }
-        .sheet(isPresented: $showMeasure) { MeasureSheet() }
     }
 
-    // MARK: Verlauf
+    /// Eine Zahl steht nur bei den Schultern in der Überschrift, nie bei Taille, Gewicht oder Körperfett.
+    private func headline(_ lines: HistoryLines) -> String {
+        guard current == .shoulders, !hidesNumbers, let change = lines.latest?.shoulders else { return T("hist.title") }
+        if change.isSame { return T("hist.shoulders.same") }
+        return change.percent > 0 ? T("hist.shoulders.wider", change.percent) : T("hist.shoulders.narrower", -change.percent)
+    }
+
+    @ViewBuilder
+    private var measureButton: some View {
+        if !hidesNumbers {
+            Button(T("measure.open")) { showMeasure = true }.buttonStyle(.formSoft)
+        }
+    }
+
+    // MARK: Leer
+
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            GeometryReader { geo in
+                TemplateFigure(place: FigurePlace(height: 620, axisX: geo.size.width / 2, crownY: -40))
+            }
+            .frame(height: 230)
+            .fadesOut(top: 20, bottom: 60)
+            Text(T("progress.empty")).font(.body).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+            Button(T("home.photo.take"), action: onCheckIn).buttonStyle(.formMain)
+        }
+    }
+
+    // MARK: Zeitachse
 
     private func title(_ metric: Metric) -> String {
         switch metric {
+        case .shoulders: return T("measure.shoulders")
+        case .waistLine: return T("measure.waist")
         case .bodyFat: return T("progress.metric.bf")
         case .level: return T("progress.metric.level")
         case .weight: return T("measure.weight")
-        case .waist: return T("measure.waist.tape")
+        case .waistTape: return T("measure.waist.tape")
         }
     }
 
-    private var unit: String {
+    private func entries(_ lines: HistoryLines) -> [HistoryChart.Entry] {
         switch current {
-        case .bodyFat: return T("progress.unit.bf")
-        case .level: return region.title
-        case .weight: return "kg"
-        case .waist: return "cm"
-        }
-    }
-
-    private var points: [Point] {
-        switch current {
+        case .shoulders: return lines.entries(.shoulders, hidesNumbers: hidesNumbers)
+        case .waistLine: return lines.entries(.waist, hidesNumbers: hidesNumbers)
         case .bodyFat:
             return checkIns.filter { $0.bfHigh > 0 }.map { checkIn in
                 let shown = checkIn.bodyFat.shown
-                return Point(date: checkIn.date, value: shown.mid, low: shown.low, high: shown.high)
+                return HistoryChart.Entry(date: checkIn.date, label: shown.text, mark: .range(shown.low, shown.high))
             }
         case .level:
             return checkIns.compactMap { checkIn in
-                checkIn.score(for: region.rawValue).map { Point(date: checkIn.date, value: Double(RegionLevel(score: $0).rawValue)) }
+                checkIn.score(for: region.rawValue).map { score in
+                    let level = RegionLevel(score: score)
+                    return HistoryChart.Entry(date: checkIn.date, label: level.title, mark: .point(Double(level.rawValue)))
+                }
             }
         case .weight:
-            return CheckInMath.weights(checkIns: checkIns, measures: measures).map { Point(date: $0.date, value: $0.kg) }
-        case .waist:
-            return measures.filter { $0.waistCm > 0 }.map { Point(date: $0.date, value: $0.waistCm) }
+            return CheckInMath.weights(checkIns: checkIns, measures: measures).map { entry in
+                HistoryChart.Entry(date: entry.date, label: entry.kg.oneDecimal + "\u{00A0}kg", mark: .point(entry.kg))
+            }
+        case .waistTape:
+            return measures.filter { $0.waistCm > 0 }.map { entry in
+                HistoryChart.Entry(date: entry.date, label: entry.waistCm.oneDecimal + "\u{00A0}cm", mark: .point(entry.waistCm))
+            }
         }
     }
 
-    private var chartBlock: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Hairline()
-            HStack {
-                if metrics.count > 1 { menu } else { Text(title(current)).font(.wide(.title3)).foregroundStyle(Ink.text) }
-                Spacer(minLength: 8)
-                if current == .level { regionMenu }
-            }
-            if points.isEmpty {
+    @ViewBuilder
+    private func history(_ lines: HistoryLines) -> some View {
+        let shown = entries(lines)
+        VStack(alignment: .leading, spacing: 16) {
+            if shown.isEmpty {
                 Text(emptyText).font(.body).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
-                if checkIns.isEmpty, current == .bodyFat || current == .level {
-                    Button(T("home.first.cta"), action: onCheckIn).buttonStyle(.formMain)
-                }
             } else {
-                Text(unit).font(.footnote).foregroundStyle(Ink.sub)
-                chart.frame(height: 220)
+                HistoryChart(entries: shown, axis: axis(shown), domain: current == .level ? 0.6...3.4 : nil, firstEdge: lines.firstEdge(current.part))
+                    .padding(.horizontal, -FormLayout.margin)
+                    .id("\(current.rawValue)\(region.rawValue)")
+            }
+            controls
+            if let caption, !shown.isEmpty {
                 Text(caption).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
-    private var menu: some View {
+    private func axis(_ entries: [HistoryChart.Entry]) -> HistoryAxis {
+        // Gewicht und Maßband haben keine Foto-Termine.
+        let hasDates = current != .weight && current != .waistTape
+        return HistoryAxis(entries: entries.map(\.date), checkIns: hasDates ? checkIns.map(\.date) : [], plan: plan, now: now)
+    }
+
+    @ViewBuilder
+    private var controls: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                metricMenu
+                if current == .level { regionMenu }
+                Spacer(minLength: 8)
+                weekText.lineLimit(1)
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                metricMenu
+                if current == .level { regionMenu }
+                weekText
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var weekText: some View {
+        if let plan, !plan.isOver(now: now) {
+            Text(T("week.of", min(plan.week(now: now), BodyPlan.blockWeeks), BodyPlan.blockWeeks)).font(.subheadline).foregroundStyle(Ink.sub)
+        }
+    }
+
+    private var metricMenu: some View {
         Menu {
             Picker(T("progress.metric"), selection: Binding(get: { current }, set: { metric = $0 })) {
                 ForEach(metrics) { Text(title($0)).tag($0) }
             }
         } label: {
-            menuLabel(title(current), font: .wide(.title3))
+            menuLabel(title(current))
         }
         .accessibilityLabel(T("progress.metric") + ": " + title(current))
     }
@@ -133,98 +210,60 @@ struct ProgressScreen: View {
                 ForEach(BodyRegion.allCases, id: \.self) { Text($0.title).tag($0) }
             }
         } label: {
-            menuLabel(region.title, font: .subheadline.weight(.semibold))
+            menuLabel(region.title)
         }
         .accessibilityLabel(T("progress.region") + ": " + region.title)
     }
 
-    private func menuLabel(_ text: String, font: Font) -> some View {
+    private func menuLabel(_ text: String) -> some View {
         HStack(spacing: 6) {
-            Text(text).font(font).lineLimit(1).minimumScaleFactor(0.6)
-            Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold))
+            Text(text).lineLimit(1).minimumScaleFactor(0.7)
+            Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold))
         }
+        .font(.subheadline.weight(.semibold))
         .foregroundStyle(Ink.text)
+        .padding(.horizontal, 16)
         .frame(minHeight: 44)
+        .background(Ink.soft, in: Capsule())
     }
 
     private var emptyText: String {
         switch current {
-        case .bodyFat, .level: return checkIns.isEmpty ? T("progress.empty") : T("progress.empty.ai")
-        case .weight, .waist: return T("progress.empty.measure")
+        case .shoulders, .waistLine: return T("progress.empty")
+        case .bodyFat, .level: return T("progress.empty.ai")
+        case .weight, .waistTape: return T("progress.empty.measure")
         }
     }
 
-    private var caption: String {
+    private var caption: String? {
         switch current {
+        case .shoulders: return nil
+        case .waistLine: return T("measure.note")
         case .bodyFat: return T("progress.caption.bf")
         case .level: return T("progress.caption.level")
-        case .weight, .waist: return T("progress.caption.measure")
+        case .weight, .waistTape: return T("progress.caption.measure")
         }
     }
 
-    /// Genau drei Daten auf der Achse: Anfang, Mitte, letzter Eintrag.
-    private var axisDates: [Date] {
-        guard let first = points.first?.date, let last = points.last?.date else { return [] }
-        guard last.timeIntervalSince(first) > 6 * 86_400 else { return [last] }
-        return [first, first.addingTimeInterval(last.timeIntervalSince(first) / 2), last]
-    }
+    // MARK: Alle Fotos
 
-    private var chart: some View {
-        let newest = points.last?.id
-        return Chart(points) { point in
-            if let low = point.low, let high = point.high {
-                // Nur die Spanne, keine Linie durch die Mitte: Einen genauen Wert gibt es nicht.
-                BarMark(x: .value("x", point.date), yStart: .value("low", low), yEnd: .value("high", high), width: .fixed(12))
-                    .foregroundStyle(point.id == newest ? theme.accent : Ink.line(1, of: 3))
-                    .cornerRadius(2)
-            } else {
-                LineMark(x: .value("x", point.date), y: .value("y", point.value))
-                    .foregroundStyle(theme.accent)
-                    .lineStyle(StrokeStyle(lineWidth: 2))
-                PointMark(x: .value("x", point.date), y: .value("y", point.value))
-                    .foregroundStyle(theme.accent)
-                    .symbolSize(point.id == newest ? 90 : 30)
+    private var list: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(checkIns.reversed()) { checkIn in
+                NavigationLink(value: checkIn.id) { CheckInRow(checkIn: checkIn, hideNumbers: hidesNumbers, now: now) }
+                    .buttonStyle(.plain)
+                Hairline()
             }
         }
-        .chartXScale(range: .plotDimension(padding: 10))
-        .chartYScale(domain: yDomain)
-        .chartXAxis {
-            AxisMarks(values: axisDates) { value in
-                AxisValueLabel(anchor: anchor(value.index, of: value.count), collisionResolution: .disabled) {
-                    Text(value.as(Date.self)?.shortDay ?? "").font(.caption).foregroundStyle(Ink.sub)
-                }
-            }
-        }
-        .chartYAxis {
-            if current == .level {
-                AxisMarks(position: .leading, values: [1.0, 2.0, 3.0]) { value in
-                    AxisGridLine().foregroundStyle(Ink.hair)
-                    AxisValueLabel {
-                        Text(RegionLevel(rawValue: Int(value.as(Double.self) ?? 1))?.title ?? "").font(.caption).foregroundStyle(Ink.sub)
-                    }
-                }
-            } else {
-                AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { value in
-                    AxisGridLine().foregroundStyle(Ink.hair)
-                    AxisValueLabel {
-                        Text(value.as(Double.self)?.whole ?? "").font(.caption).foregroundStyle(Ink.sub)
-                    }
-                }
-            }
-        }
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
-    private func anchor(_ index: Int, of count: Int) -> UnitPoint {
-        if count == 1 || index == count - 1 { return .topTrailing }
-        return index == 0 ? .topLeading : .top
-    }
-
-    private var yDomain: ClosedRange<Double> {
-        if current == .level { return 0.7...3.3 }
-        let lows = points.map { $0.low ?? $0.value }, highs = points.map { $0.high ?? $0.value }
-        let low = lows.min() ?? 0, high = highs.max() ?? 1
-        return (low - 2).rounded(.down)...(high + 2).rounded(.up)
+    private var photosBlock: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Button(T("import.open")) { showImport = true }.buttonStyle(.formText)
+            Text(T("import.open.d")).font(.footnote).foregroundStyle(Ink.sub)
+            Text(T("compare.private")).font(.footnote).foregroundStyle(Ink.sub).padding(.top, 10)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Plan
@@ -278,11 +317,278 @@ struct ProgressScreen: View {
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             if let date {
-                Text(date.shortDay).font(.subheadline.weight(.semibold)).foregroundStyle(theme.accent)
+                Text(date.shortDay).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.text)
             }
         }
         .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
         .accessibilityValue(date == nil ? T("badge.open") : "")
+    }
+}
+
+/// Alle Körperlinien im Vergleich zur ersten brauchbaren.
+struct HistoryLines {
+    struct Line {
+        let date: Date
+        /// `nil` = keine brauchbare Linie auf diesem Foto.
+        let story: LineStory?
+        let isStart: Bool
+    }
+
+    let lines: [Line]
+    private let start: LineStory?
+
+    /// - Parameter checkIns: ältester zuerst.
+    init(_ checkIns: [CheckIn]) {
+        let outlines = checkIns.map { checkIn in checkIn.outline.flatMap { $0.isCutOff ? nil : $0 } }
+        let first = outlines.firstIndex { $0 != nil }
+        lines = checkIns.indices.map { index in
+            guard let outline = outlines[index] else { return Line(date: checkIns[index].date, story: nil, isStart: false) }
+            guard let first, first != index else { return Line(date: checkIns[index].date, story: LineStory(newest: outline, first: nil), isStart: true) }
+            let story = LineStory(newest: outline, first: (date: checkIns[first].date, outline: outlines[first]))
+            return Line(date: checkIns[index].date, story: story, isStart: false)
+        }
+        start = lines.first { $0.isStart }?.story
+    }
+
+    /// Neueste Linie gegen die erste; `nil`, solange es nur eine gibt oder die Aufnahmen nicht zusammenpassen.
+    var latest: OutlineComparison? { lines.last { $0.story != nil }?.story?.comparison }
+
+    /// Halbe Breite der ersten Linie: Alle Bögen stehen so zu ihrem Punkt, dass man die Veränderung sieht.
+    func firstEdge(_ part: LineGap.Part?) -> CGFloat {
+        guard let part, let start else { return 0 }
+        return LineGap.edge(start.newest, part: part, right: true, at: part == .shoulders ? 0.215 : 0.378)?.x ?? 0
+    }
+
+    func entries(_ part: LineGap.Part, hidesNumbers: Bool) -> [HistoryChart.Entry] {
+        lines.map { line in
+            guard let story = line.story else { return HistoryChart.Entry(date: line.date, label: "–", mark: .none) }
+            let direction = part == .shoulders ? story.sides.shoulders : story.sides.waist
+            let change = part == .shoulders ? story.comparison?.shoulders : story.comparison?.waist
+            let label: String
+            if line.isStart { label = T("hist.start") } else if hidesNumbers { label = "" } else { label = change?.text ?? "–" }
+            return HistoryChart.Entry(date: line.date, label: label, mark: .edge(part, new: story.newest, old: direction == .same ? [] : story.first),
+                                      isChanged: direction != .same && !hidesNumbers)
+        }
+    }
+}
+
+/// Zeitachse mit echten Abständen: ausgelassene Termine bleiben als offener Kreis stehen, der nächste ist schon eingetragen.
+struct HistoryChart: View {
+    enum Mark {
+        /// Körperseite; `old` leer = ohne Vergleich.
+        case edge(LineGap.Part, new: [CGPoint], old: [CGPoint])
+        case range(Double, Double)
+        case point(Double)
+        case none
+    }
+
+    struct Entry {
+        let date: Date
+        let label: String
+        let mark: Mark
+        /// Messbar verändert: Der Wert steht in Blau.
+        var isChanged = false
+    }
+
+    let entries: [Entry]
+    let axis: HistoryAxis
+    /// Fester Wertebereich; `nil` = aus den Einträgen.
+    var domain: ClosedRange<Double>?
+    let firstEdge: CGFloat
+
+    private static let axisY: CGFloat = 292
+    private static let bodyHeight: CGFloat = 1480
+    /// Oberer Rand der gezeichneten Kante.
+    private static let topY: CGFloat = 38
+
+    var body: some View {
+        GeometryReader { geo in
+            ScrollView(.horizontal, showsIndicators: false) {
+                ZStack(alignment: .topLeading) {
+                    drawing
+                    Path { path in
+                        path.move(to: CGPoint(x: FormLayout.margin, y: Self.axisY))
+                        path.addLine(to: CGPoint(x: max(axis.width, geo.size.width) - FormLayout.margin, y: Self.axisY))
+                    }
+                    .stroke(Ink.hair, lineWidth: 1.5)
+                    ForEach(axis.stops) { stop in
+                        dot(stop).position(x: stop.x, y: Self.axisY)
+                        if stop.isLabelled { label(stop).position(x: stop.x, y: Self.axisY + 32) }
+                    }
+                }
+                .frame(width: max(axis.width, geo.size.width), height: Self.height, alignment: .topLeading)
+            }
+            .defaultScrollAnchor(.trailing)
+        }
+        .frame(height: Self.height)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .contain)
+    }
+
+    private static let height: CGFloat = 348
+
+    // MARK: Punkte und Daten
+
+    private func isPhoto(_ stop: HistoryAxis.Stop) -> Bool {
+        if case .entry = stop.kind { return true }
+        return false
+    }
+
+    @ViewBuilder
+    private func dot(_ stop: HistoryAxis.Stop) -> some View {
+        switch stop.kind {
+        case .entry:
+            Circle().fill(Ink.text).frame(width: 9, height: 9)
+        case .missed:
+            Circle().strokeBorder(Ink.lineOld, lineWidth: 1.6).background(Ink.ground, in: Circle()).frame(width: 9.6, height: 9.6)
+        case .planned:
+            Circle().strokeBorder(Ink.text, lineWidth: 1.8).background(Ink.ground, in: Circle()).frame(width: 9.8, height: 9.8)
+        }
+    }
+
+    private func value(_ stop: HistoryAxis.Stop) -> String {
+        switch stop.kind {
+        case .entry(let index): return entries.indices.contains(index) ? entries[index].label : ""
+        case .missed: return T("hist.missed")
+        case .planned: return T("hist.planned")
+        }
+    }
+
+    private func isChanged(_ stop: HistoryAxis.Stop) -> Bool {
+        if case .entry(let index) = stop.kind, entries.indices.contains(index) { return entries[index].isChanged }
+        return false
+    }
+
+    private func label(_ stop: HistoryAxis.Stop) -> some View {
+        VStack(spacing: 0) {
+            Text(stop.date.shortDay).fontWeight(.semibold).foregroundStyle(isPhoto(stop) ? Ink.text : Ink.sub)
+            Text(value(stop))
+                .fontWeight(isChanged(stop) ? .semibold : .regular)
+                .foregroundStyle(isChanged(stop) ? Ink.gapText : isPhoto(stop) ? Ink.text : Ink.sub)
+        }
+        .font(.footnote)
+        .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.65)
+        .frame(width: HistoryAxis.labelGap)
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Zeichnung
+
+    private struct Placed: Identifiable {
+        let id: Int
+        let x: CGFloat
+        let mark: Mark
+    }
+
+    private var placed: [Placed] {
+        axis.stops.compactMap { stop in
+            guard case .entry(let index) = stop.kind, entries.indices.contains(index) else { return nil }
+            return Placed(id: index, x: stop.x, mark: entries[index].mark)
+        }
+    }
+
+    private var drawing: some View {
+        let marks = placed
+        return ZStack(alignment: .topLeading) {
+            // Erst alle Flächen, dann alle Linien: So deckt bei dichten Terminen keine Fläche eine Linie zu.
+            ForEach(marks) { item in fill(item) }
+            valueLine(marks)
+            ForEach(marks) { item in line(item) }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func place(_ part: LineGap.Part, x: CGFloat) -> FigurePlace {
+        let top: CGFloat = part == .shoulders ? 0.17 : 0.29
+        return FigurePlace(height: Self.bodyHeight, axisX: x - (firstEdge + 0.005) * Self.bodyHeight, crownY: Self.topY - top * Self.bodyHeight)
+    }
+
+    /// Kante von der Schulterkuppe abwärts; der flache Ansatz zum Hals bleibt weg.
+    private func edge(_ points: [CGPoint], _ part: LineGap.Part) -> [CGPoint] {
+        let rows: ClosedRange<Double> = part == .shoulders ? 0.17...0.335 : 0.29...0.455
+        let found = LineGap.edge(points, part: part, right: true, rows: rows).compactMap { $0 }
+        return part == .shoulders ? Array(found.drop(while: { $0.x < firstEdge * 0.78 })) : found
+    }
+
+    @ViewBuilder
+    private func fill(_ item: Placed) -> some View {
+        if case .edge(let part, let new, _) = item.mark {
+            let spot = place(part, x: item.x)
+            let points = edge(new, part).map(spot.point)
+            if let first = points.first, let last = points.last, let far = points.map(\.x).max(), let near = points.map(\.x).min() {
+                let left = part == .shoulders ? first.x : near - 44
+                Path { path in
+                    path.addPath(SmoothLine.open(points))
+                    path.addLine(to: CGPoint(x: left, y: last.y))
+                    path.addLine(to: CGPoint(x: left, y: first.y))
+                    path.closeSubpath()
+                }
+                .fill(LinearGradient(colors: [Ink.body.opacity(0), Ink.bodyDeep], startPoint: UnitPoint(x: left / drawingWidth, y: 0),
+                                     endPoint: UnitPoint(x: (far - 12) / drawingWidth, y: 0)))
+                .frame(width: drawingWidth, height: Self.height)
+            }
+        }
+    }
+
+    private var drawingWidth: CGFloat { max(axis.width, 1) }
+
+    @ViewBuilder
+    private func line(_ item: Placed) -> some View {
+        switch item.mark {
+        case .edge(let part, let new, let old):
+            let spot = place(part, x: item.x)
+            let newest = edge(new, part), oldest = edge(old, part)
+            if !oldest.isEmpty {
+                SmoothLine.between(oldest.map(spot.point), newest.map(spot.point)).fill(Ink.gap)
+                SmoothLine.open(oldest.map(spot.point)).stroke(Ink.lineOld, lineWidth: 1.4)
+            }
+            SmoothLine.open(newest.map(spot.point)).stroke(Ink.text, style: StrokeStyle(lineWidth: 2.8, lineCap: .round, lineJoin: .round))
+        case .range(let low, let high):
+            // Nur die Spanne, keine Linie durch die Mitte: Einen genauen Wert gibt es nicht.
+            let top = y(high), bottom = y(low)
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(item.id == entries.count - 1 ? Ink.text : Ink.lineOld)
+                .frame(width: 14, height: max(bottom - top, 14))
+                .position(x: item.x, y: (top + bottom) / 2)
+        case .point(let value):
+            Circle().fill(Ink.text).frame(width: 11, height: 11).position(x: item.x, y: y(value))
+        case .none:
+            EmptyView()
+        }
+    }
+
+    /// Verbindet einzelne Werte (Gewicht, Maßband, Stufen).
+    private func valueLine(_ marks: [Placed]) -> some View {
+        Path { path in
+            let points = marks.compactMap { item -> CGPoint? in
+                guard case .point(let value) = item.mark else { return nil }
+                return CGPoint(x: item.x, y: y(value))
+            }
+            if points.count > 1 { path.addLines(points) }
+        }
+        .stroke(Ink.lineOld, lineWidth: 2)
+    }
+
+    private var values: ClosedRange<Double> {
+        if let domain { return domain }
+        var all: [Double] = []
+        for entry in entries {
+            switch entry.mark {
+            case .range(let low, let high): all += [low, high]
+            case .point(let value): all.append(value)
+            case .edge, .none: break
+            }
+        }
+        guard let low = all.min(), let high = all.max() else { return 0...1 }
+        return (low - 2)...(high + 2)
+    }
+
+    private func y(_ value: Double) -> CGFloat {
+        let range = values
+        let share = (value - range.lowerBound) / (range.upperBound - range.lowerBound)
+        return Self.axisY - 24 - CGFloat(share) * (Self.axisY - 24 - Self.topY)
     }
 }

@@ -33,10 +33,62 @@ final class RevisionTests: XCTestCase {
         XCTAssertEqual(next.weightKg, p.weightKg)
     }
 
-    func testPaywallNamesNoPastDate() throws {
-        let p = plan()
-        XCTAssertEqual(AppRecipe.paywall(plan: p, now: try day(100)).headline, T("paywall.headline"))
-        XCTAssertNotEqual(AppRecipe.paywall(plan: p, now: try day(10)).headline, T("paywall.headline"))
+    // MARK: Bezahlseite
+
+    func testTermsNameDayAndPrice() throws {
+        let yearly = PlanLine(id: "y", isYearly: true, price: "39,99 €", perMonth: "3,33 €", trialDays: 7)
+        XCTAssertTrue(yearly.terms(now: start).contains(try day(7).fullDay))
+        XCTAssertTrue(yearly.terms(now: start).contains(T("pay.perYear", "39,99 €")))
+        // Ohne Gratis-Tage wird heute abgebucht, ein späterer Tag darf nicht dastehen.
+        let monthly = PlanLine(id: "m", isYearly: false, price: "9,99 €", perMonth: nil, trialDays: 0)
+        XCTAssertEqual(monthly.terms(now: start), T("pay.terms.today", T("pay.perMonth", "9,99 €")))
+    }
+
+    func testDrawnExampleClaimsNoChange() {
+        let example = PaywallExample.make(checkIns: [], hidesNumbers: false)
+        XCTAssertEqual(example.title, T("pay.drawn"))
+        XCTAssertEqual(example.labels.map(\.region), ["shoulders", "core", "legs"])
+        XCTAssertTrue(example.labels.allSatisfy { $0.change == nil })
+    }
+
+    func testExampleLabelsNeverOverlap() {
+        XCTAssertEqual(PaywallExample.rows([60, 140, 244], gap: 72, bottom: 244), [60, 140, 244])
+        XCTAssertEqual(PaywallExample.rows([60, 84, 100], gap: 72, bottom: 244), [60, 132, 204])
+        XCTAssertEqual(PaywallExample.rows([140, 244, 244], gap: 72, bottom: 244), [100, 172, 244])
+        XCTAssertEqual(PaywallExample.rows([], gap: 72, bottom: 244), [])
+    }
+
+    // MARK: Verlauf und Woche
+
+    func testHistoryShowsMissedAndPlannedDates() throws {
+        let p = plan(["rhythm": "2"])
+        let dates = [start, try day(14), try day(42)]
+        let axis = HistoryAxis(entries: dates, checkIns: dates, plan: p, now: try day(44))
+        XCTAssertEqual(axis.stops.map(\.kind), [.entry(0), .entry(1), .missed, .entry(2), .planned])
+        XCTAssertTrue(axis.stops.allSatisfy(\.isLabelled))
+        // Gleiche Abstände in Tagen sind gleiche Abstände auf dem Bildschirm.
+        XCTAssertEqual(axis.stops[2].x - axis.stops[1].x, axis.stops[4].x - axis.stops[3].x, accuracy: 0.01)
+        XCTAssertEqual(axis.width, 393, accuracy: 1)
+        // Liegt der nächste Termin schon zurück, steht kein geplanter da.
+        XCTAssertFalse(HistoryAxis(entries: dates, checkIns: dates, plan: p, now: try day(70)).stops.contains { $0.kind == .planned })
+        XCTAssertTrue(HistoryAxis(entries: []).stops.isEmpty)
+    }
+
+    func testCrowdedHistoryKeepsTheNewestDate() throws {
+        let dates = try (0..<6).map { try day($0 * 7) }
+        let axis = HistoryAxis(entries: dates)
+        XCTAssertEqual(axis.stops.count, 6)
+        XCTAssertEqual(axis.stops.last?.isLabelled, true)
+        let labelled = axis.stops.filter(\.isLabelled).map(\.x)
+        for (a, b) in zip(labelled, labelled.dropFirst()) { XCTAssertGreaterThanOrEqual(b - a, HistoryAxis.labelGap) }
+        // Zehn Jahre alte Fotos machen die Achse nicht endlos.
+        XCTAssertLessThan(HistoryAxis(entries: [start, try day(3650)]).width, 3200)
+    }
+
+    func testTrainingRings() {
+        XCTAssertEqual(TrainingRings.count(done: 2, goal: 4), 4)
+        XCTAssertEqual(TrainingRings.count(done: 5, goal: 4), 5)
+        XCTAssertEqual(TrainingRings.count(done: 7, goal: 4), 0)
     }
 
     func testAgeGrowsWithTheYears() throws {

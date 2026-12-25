@@ -10,7 +10,7 @@
  "regions": [
   {
    "region": "shoulders",
-   "score": 6,
+   "score": 3.5,
    "comment": "Fortes à frente, com mais margem de lado."
   },
   {
@@ -30,7 +30,7 @@
   },
   {
    "region": "core",
-   "score": 5,
+   "score": 3.5,
    "comment": "Estável, um pouco menos dos lados."
   },
   {
@@ -52,8 +52,8 @@
    "region": "shoulders",
    "why": "A parte lateral do ombro tem mais margem.",
    "exercises": [
-    "Press militar",
-    "Elevações laterais"
+    "Elevações laterais",
+    "Press militar"
    ]
   },
   {

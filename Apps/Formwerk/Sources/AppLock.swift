@@ -85,7 +85,7 @@ struct PrivacyShield: ViewModifier {
         ZStack {
             Ink.ground.ignoresSafeArea()
             VStack(spacing: 20) {
-                Text("Formwerk").font(.wide(.title2, .semibold)).foregroundStyle(Ink.text)
+                Text("Formwerk").font(.title2.weight(.semibold)).foregroundStyle(Ink.text)
                 if lock.isLocked, scenePhase == .active {
                     Button(T("lock.open")) { Task { await lock.unlock() } }
                         .buttonStyle(.formMain)

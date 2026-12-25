@@ -3,7 +3,6 @@ import PhotoCore
 
 /// Maßband von 5 bis 40 % mit der geschätzten Spanne. Bewusst ohne empfohlene Bereiche.
 struct BodyFatScale: View {
-    @Environment(\.theme) private var theme
     let range: BodyFatRange
     private static let marks = Array(5...40)
 
@@ -12,7 +11,7 @@ struct BodyFatScale: View {
             let step = (geo.size.width - 20) / CGFloat(Self.marks.count - 1)
             ZStack(alignment: .topLeading) {
                 ticks(step, inRange: false).stroke(Ink.lineOld, lineWidth: 1.2)
-                ticks(step, inRange: true).stroke(theme.accent, lineWidth: 2.6)
+                ticks(step, inRange: true).stroke(Ink.text, lineWidth: 2.6)
                 ForEach([10, 20, 30, 40], id: \.self) { mark in
                     Text(verbatim: "\(mark)")
                         .font(.caption)
@@ -127,14 +126,13 @@ struct CareNote: View {
     }
 }
 
-/// Die 12 Wochen als Maßband: je Woche eine Marke, Foto-Termine länger, der vergangene Teil in der Aktionsfarbe.
+/// Die 12 Wochen als Maßband: je Woche eine Marke, Foto-Termine länger, der vergangene Teil kräftig.
 struct WeekTape: View {
-    @Environment(\.theme) private var theme
     let plan: BodyPlan
     /// Je Termin, ob es einen Check-in gibt.
     let done: [Bool]
     let now: Date
-    /// Anteil der Breite, in dem keine Marken stehen (auf der Startseite stehen dort die Füße der Figur).
+    /// Anteil der Breite, in dem keine Marken stehen (auf der Plan-Seite stehen dort die Füße der Figur).
     var gap: ClosedRange<CGFloat>?
     var showsDates = false
 
@@ -150,11 +148,11 @@ struct WeekTape: View {
                 ZStack(alignment: .topLeading) {
                     base(width, from: share, to: 1).stroke(Ink.lineOld, lineWidth: 1.2)
                     marks(width, past: false).stroke(Ink.lineOld, style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
-                    base(width, from: 0, to: share).stroke(theme.accent, lineWidth: 2.4)
-                    marks(width, past: true).stroke(theme.accent, style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
+                    base(width, from: 0, to: share).stroke(Ink.text, lineWidth: 2.4)
+                    marks(width, past: true).stroke(Ink.text, style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
                     if showsDates {
                         ForEach(done.indices.filter { done[$0] }, id: \.self) { index in
-                            Circle().fill(theme.accent).frame(width: 9, height: 9)
+                            Circle().fill(Ink.text).frame(width: 9, height: 9)
                                 .position(x: width * CGFloat(min(index * step, BodyPlan.blockWeeks)) / CGFloat(BodyPlan.blockWeeks), y: 5)
                         }
                     }
@@ -196,35 +194,29 @@ struct WeekTape: View {
     }
 }
 
-/// Strichliste der Trainingswoche: erledigte Einheiten als kräftige Striche, offene dünn.
-struct TallyMarks: View {
-    @Environment(\.theme) private var theme
+/// Einheiten der Trainingswoche als Kreise: erledigte gefüllt mit Haken, offene als Ring. Mehr als fünf nennt nur der Text.
+struct TrainingRings: View {
     let done: Int
     let goal: Int
 
-    private var total: Int { min(max(done, goal), 14) }
+    static func count(done: Int, goal: Int) -> Int {
+        let total = max(done, goal)
+        return total <= 5 ? total : 0
+    }
 
     var body: some View {
-        HStack(spacing: 11) {
-            ForEach(0..<total, id: \.self) { index in
-                stroke(index)
-                    .stroke(index < done ? theme.accent : Ink.sub, style: StrokeStyle(lineWidth: index < done ? 4.5 : 1.4, lineCap: .round))
-                    .frame(width: 6, height: 32)
-                    // Nach je fünf Strichen eine Lücke, wie auf Papier.
-                    .padding(.leading, index > 0 && index % 5 == 0 ? 8 : 0)
+        HStack(spacing: 8) {
+            ForEach(0..<Self.count(done: done, goal: goal), id: \.self) { index in
+                if index < done {
+                    Circle().fill(Ink.text)
+                        .overlay { Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Ink.onText) }
+                        .frame(width: 28, height: 28)
+                } else {
+                    Circle().strokeBorder(Ink.lineOld, lineWidth: 1.8).frame(width: 28, height: 28)
+                }
             }
         }
         .accessibilityHidden(true)
-    }
-
-    /// Von Hand gesetzt: Jeder Strich steht ein wenig anders.
-    private func stroke(_ index: Int) -> Path {
-        let lean: [CGFloat] = [2.5, -0.5, 1.5, -1.5, 3]
-        let drop: [CGFloat] = [1, 0, 3, 1.5, 0]
-        var path = Path()
-        path.move(to: CGPoint(x: 3 - lean[index % 5] / 2, y: 31 - drop[index % 5]))
-        path.addLine(to: CGPoint(x: 3 + lean[index % 5] / 2, y: 2 + drop[(index + 2) % 5]))
-        return path
     }
 }
 
@@ -273,7 +265,6 @@ struct NumberField: View {
 
 /// So steht das iPhone beim ersten Foto: angelehnt, zwei bis drei Meter Abstand, ganzer Körper im Bild.
 struct SetupSketch: View {
-    @Environment(\.theme) private var theme
 
     var body: some View {
         GeometryReader { geo in
@@ -295,11 +286,11 @@ struct SetupSketch: View {
                     .rotationEffect(.degrees(-8))
                     .position(x: phone.x + 4, y: phone.y - 90)
                 LineShape(points: ExampleBody.curve())
-                    .stroke(theme.accent, style: StrokeStyle(lineWidth: 2.6, lineJoin: .round))
+                    .stroke(Ink.text, style: StrokeStyle(lineWidth: 2.6, lineJoin: .round))
                     .frame(width: person.width, height: person.height)
                     .position(x: person.midX, y: person.midY)
                 Text(T("setup.distance"))
-                    .font(.wide(.subheadline)).foregroundStyle(Ink.text)
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Ink.text)
                     .position(x: (phone.x + person.minX) / 2 + 14, y: floor - 16)
             }
         }
@@ -328,29 +319,5 @@ struct SetupSketch: View {
             path.addLine(to: CGPoint(x: x, y: phone.y))
         }
         return path
-    }
-}
-
-/// Kopf der Bezahlseite: die gezeichnete Beispiel-Linie groß angeschnitten, nie der Körper des Nutzers.
-struct PaywallLines: View {
-    @Environment(\.theme) private var theme
-    private static let old = ExampleBody.curve(.init(waist: 0.016, arms: 0.022))
-    private static let middle = ExampleBody.curve(.init(shoulders: 0.003, waist: 0.008, arms: -0.010))
-    private static let new = ExampleBody.curve(.init(shoulders: 0.0045))
-
-    var body: some View {
-        ZStack {
-            LineShape(points: Self.old).stroke(Ink.line(0, of: 3), lineWidth: 1.2)
-            LineShape(points: Self.middle).stroke(Ink.line(2, of: 3), lineWidth: 1.6)
-            LineShape(points: Self.new).stroke(theme.accent, style: StrokeStyle(lineWidth: 3, lineJoin: .round))
-        }
-        .frame(height: 560)
-        .frame(maxWidth: .infinity)
-        // Vom Hals bis zur Hüfte: Es geht um die Linie, nicht um ein Gesicht.
-        .offset(y: -64)
-        .frame(height: 210, alignment: .top)
-        .clipped()
-        .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12), .init(color: .black, location: 0.72), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
-        .padding(.top, -28)
     }
 }

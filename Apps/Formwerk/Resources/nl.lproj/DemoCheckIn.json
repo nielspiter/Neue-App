@@ -10,7 +10,7 @@
  "regions": [
   {
    "region": "shoulders",
-   "score": 6,
+   "score": 3.5,
    "comment": "Voor sterk, aan de zijkant meer ruimte."
   },
   {
@@ -30,7 +30,7 @@
   },
   {
    "region": "core",
-   "score": 5,
+   "score": 3.5,
    "comment": "Stabiel, opzij iets minder."
   },
   {
@@ -52,8 +52,8 @@
    "region": "shoulders",
    "why": "De zijkant van de schouder heeft de meeste ruimte.",
    "exercises": [
-    "Schouderdrukken",
-    "Zijwaarts heffen"
+    "Zijwaarts heffen",
+    "Schouderdrukken"
    ]
   },
   {

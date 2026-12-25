@@ -108,11 +108,14 @@ final class FeatureTests: XCTestCase {
 
     func testSamplePricesMatchFreeScans() {
         XCTAssertEqual(AppRecipe.config.freeScans, AppRecipe.freeScans)
-        XCTAssertEqual(AppRecipe.paywall(plan: nil).freeNote, T("paywall.free", AppRecipe.freeScans))
+        XCTAssertEqual(AppRecipe.paywall.freeNote, T("pay.free"))
         XCTAssertEqual(AppRecipe.badges.count, Set(AppRecipe.badges.map(\.id)).count)
     }
 
-    func testWelcomePictureExists() {
-        XCTAssertNotNil(UIImage(named: "WelcomeLines"))
+    func testFirstPageStandsOutsideOfTheQuestionnaire() {
+        // Die erste Seite gehört der App (`WelcomeView`); der Fragebogen beginnt mit dem Ziel.
+        XCTAssertEqual(AppRecipe.questions.first?.id, "goal")
+        XCTAssertEqual(AppRecipe.questions.count, Set(AppRecipe.questions.map(\.id)).count)
+        XCTAssertEqual(ExampleBody.curve(.init(waist: 0.0055)).count, ExampleBody.curve(.init(shoulders: 0.0045)).count)
     }
 }

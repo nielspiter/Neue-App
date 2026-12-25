@@ -3,7 +3,6 @@ import PhotoCore
 
 /// „Dein 12-Wochen-Plan“: Ziel, Termine als Zeitstrahl, Training, Schwerpunkt. Kein künstliches Warten.
 struct PlanRevealView: View {
-    @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
@@ -27,12 +26,12 @@ struct PlanRevealView: View {
     private func reveal(_ plan: BodyPlan) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text(T("plan.title")).font(.wide(.title)).foregroundStyle(Ink.text).accessibilityAddTraits(.isHeader)
+                PageTitle(T("plan.title"))
                 Text(T("plan.subtitle", plan.effectiveGoal.title, plan.blockEnd.longDay)).font(.body).foregroundStyle(Ink.sub)
                 // Die Beispiel-Linie steht auf dem ersten Tag des Maßbands: Hier beginnt es.
                 VStack(alignment: .leading, spacing: 0) {
                     LineShape(points: ExampleBody.curve())
-                        .stroke(theme.accent, style: StrokeStyle(lineWidth: 2.4, lineJoin: .round))
+                        .stroke(Ink.text, style: StrokeStyle(lineWidth: 2.4, lineJoin: .round))
                         .frame(width: 92, height: 200)
                         .padding(.leading, -8)
                         .padding(.bottom, -ContourShape.inset - WeekTape.baseline)
@@ -61,7 +60,7 @@ struct PlanRevealView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: 640, alignment: .leading)
-            .padding(.horizontal, 20)
+            .padding(.horizontal, FormLayout.margin)
             .padding(.top, 28)
             .padding(.bottom, 24)
             .frame(maxWidth: .infinity)
@@ -105,7 +104,7 @@ struct PlanRevealView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, FormLayout.margin)
             .padding(.bottom, 8)
         }
         .background(Ink.ground)

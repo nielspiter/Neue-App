@@ -10,7 +10,7 @@
  "regions": [
   {
    "region": "shoulders",
-   "score": 6,
+   "score": 3.5,
    "comment": "Forti davanti, più margine di lato."
   },
   {
@@ -30,7 +30,7 @@
   },
   {
    "region": "core",
-   "score": 5,
+   "score": 3.5,
    "comment": "Stabile, un po' meno ai lati."
   },
   {
@@ -52,8 +52,8 @@
    "region": "shoulders",
    "why": "La parte laterale della spalla ha più margine.",
    "exercises": [
-    "Lento avanti",
-    "Alzate laterali"
+    "Alzate laterali",
+    "Lento avanti"
    ]
   },
   {

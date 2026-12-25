@@ -10,7 +10,7 @@
  "regions": [
   {
    "region": "shoulders",
-   "score": 6,
+   "score": 3.5,
    "comment": "Solides devant, plus de marge sur le côté."
   },
   {
@@ -30,7 +30,7 @@
   },
   {
    "region": "core",
-   "score": 5,
+   "score": 3.5,
    "comment": "Stable, un peu moins sur les côtés."
   },
   {
@@ -52,8 +52,8 @@
    "region": "shoulders",
    "why": "Le côté de l'épaule a la plus grande marge.",
    "exercises": [
-    "Développé militaire",
-    "Élévations latérales"
+    "Élévations latérales",
+    "Développé militaire"
    ]
   },
   {

@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis eines Check-ins: Foto mit Körperlinie, Spanne groß, dann Muskelgruppen, Schwerpunkte und Speichern.
+/// Ergebnis eines Check-ins: die Schulter nah herangeholt, die Veränderung steht im Körper. Darunter Taille, Körperfett und
+/// was als Nächstes dran ist; Übungen, Muskelgruppen, Gewicht und Erinnerung klappen auf.
 struct CheckInResultView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanStore.self) private var planStore
@@ -33,6 +33,9 @@ struct CheckInResultView: View {
     @State private var saved = false
     @State private var saveFailed = false
     @State private var showCorrection = false
+    /// Das eigene Foto statt der Linie zeigen.
+    @State private var showsPhoto = false
+    @State private var showsDetails = false
     @AppStorage(CheckInReminder.storageKey) private var remindNext = false
     /// Die Frage nach der Erinnerung nur zeigen, solange sie noch aus ist (beim ersten Speichern anbieten).
     @State private var offerReminder = !CheckInReminder.isOn
@@ -41,6 +44,11 @@ struct CheckInResultView: View {
     private var hideNumbers: Bool { plan?.hideBodyFat ?? false }
     /// Letzter Check-in mit Auswertung: Nur damit lässt sich eine Stufe vergleichen.
     private var previous: CheckIn? { checkIns.first { $0.analysisData != nil && $0.date < openedAt } }
+    /// Erstes Foto mit brauchbarer Linie: Damit wird überall in der App verglichen.
+    private var start: CheckIn? { checkIns.last { $0.date < openedAt && $0.outline?.isCutOff == false } }
+    private var story: LineStory? {
+        outline.map { line in LineStory(newest: line, first: start.map { (date: $0.date, outline: $0.outline) }) }
+    }
     /// Eine Entwicklung nennt die App nur, wenn beide Fotos gleich aufgenommen sind.
     private var isComparable: Bool { outlineReady && CheckInMath.areComparable(previous?.outline, outline) }
     private var weightIsWrong: Bool {
@@ -95,7 +103,7 @@ struct CheckInResultView: View {
                     .frame(width: 150, height: 200)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .accessibilityHidden(true)
-                Text(issueTitle).font(.wide(.title2)).foregroundStyle(Ink.text)
+                Text(issueTitle).font(.title2.weight(.semibold)).foregroundStyle(Ink.text)
                 Text(analysis.issue == "looks_underage" ? T("issue.looks_underage.d") : T("issue.generic.d"))
                     .font(.body).foregroundStyle(Ink.sub)
                 if !analysis.note.isEmpty {
@@ -134,92 +142,247 @@ struct CheckInResultView: View {
 
     private var content: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                header
-                hero
-                if !hideNumbers { BodyFatScale(range: analysis.bodyFat) }
-                if needsCare { CareNote(text: T("care.result")) }
-                if !analysis.summary.isEmpty {
-                    Text(analysis.summary).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 0) {
+                hero(story)
+                VStack(alignment: .leading, spacing: 0) {
+                    // Der Hinweis auf Hilfe steht vor allen Werten.
+                    if needsCare { CareNote(text: T("care.result")).padding(.vertical, 12) }
+                    facts(story)
+                    if showsDetails { details }
+                    footnotes.padding(.top, 14)
                 }
-                regions
-                focusBlock
-                options
-                footnotes
+                .padding(.horizontal, FormLayout.margin)
             }
-            .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
         .coversStatusBar()
-        .safeAreaInset(edge: .bottom) { actions }
+        .safeAreaInset(edge: .bottom, spacing: 0) { actions }
     }
 
-    private var header: some View {
-        HStack {
-            Text(T("result.title")).font(.wide(.title2)).foregroundStyle(Ink.text).accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            Button { if saved { onDone() } else { confirmDiscard = true } } label: {
-                Image(systemName: "xmark").font(.body.weight(.semibold)).foregroundStyle(Ink.text).frame(width: 44, height: 44)
+    // MARK: Schulter und große Zahl
+
+    @ViewBuilder
+    private func hero(_ story: LineStory?) -> some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 16) {
+                headline(story)
+                photoTile
             }
-            .accessibilityLabel(T("common.close"))
+            .padding(.horizontal, FormLayout.margin)
+            .padding(.top, 9)
+            if showsPhoto { photos } else { shoulder(story).frame(height: 220).fadesOut(top: 30, bottom: 60) }
+        } else {
+            ZStack(alignment: .topLeading) {
+                if showsPhoto {
+                    photos.padding(.top, 9)
+                } else {
+                    shoulder(story).fadesOut(top: 44, bottom: 90)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Spacer(minLength: 0)
+                        headline(story)
+                    }
+                    .frame(maxWidth: 250, alignment: .leading)
+                    .padding(.leading, FormLayout.margin)
+                    .padding(.bottom, 44)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: 432)
+            .overlay(alignment: .topTrailing) {
+                photoTile.padding(.trailing, FormLayout.margin).padding(.top, 9)
+            }
         }
-        .padding(.top, 8)
+    }
+
+    /// Rechte Schulter, weit über den Bildschirm hinaus vergrößert.
+    @ViewBuilder
+    private func shoulder(_ story: LineStory?) -> some View {
+        let place = FigurePlace(height: 2480, axisX: -14, crownY: -330)
+        if let story {
+            GrowingGap(id: "\(openedAt.timeIntervalSince1970)", storageKey: "formwerk.shown.result") { part in
+                GapFigure(first: story.first, newest: story.newest, sides: story.sides, place: place, lineWidth: 3.4, oldWidth: 1.6, part: part)
+            }
+        } else if outlineReady {
+            TemplateFigure(place: place)
+        } else {
+            Color.clear
+        }
     }
 
     @ViewBuilder
-    private var hero: some View {
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 16) {
-                photo
-                figures
-            }
-        } else {
-            HStack(alignment: .top, spacing: 18) {
-                photo
-                figures
-            }
-        }
-    }
-
-    private var photo: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            PhotoWithContour(image: images[0], outline: outline).frame(width: 172, height: 229)
-            if images.count > 1 {
-                HStack(spacing: 8) {
-                    ForEach(images.indices.dropFirst(), id: \.self) { index in
-                        Image(uiImage: images[index]).resizable().scaledToFill()
-                            .frame(width: 82, height: 108)
-                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .accessibilityLabel(index == 1 ? T("photo.side") : T("photo.back"))
+    private func headline(_ story: LineStory?) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !outlineReady {
+                ProgressView()
+            } else if let story {
+                if !hideNumbers, let change = story.comparison?.shoulders {
+                    BigFigure(change.text, size: change.isSame ? 64 : 92, weight: .light)
+                        .accessibilityLabel(T("measure.shoulders") + " " + change.text)
+                }
+                Text(sentence(story))
+                    .font(.title3.weight(.semibold)).foregroundStyle(Ink.text)
+                    .frame(maxWidth: textWidth(210), alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+                if story.showsGap, let since = story.since {
+                    Text(T("gap.since", since.dayWithYearIfOld()))
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Ink.gapText)
+                        .frame(maxWidth: textWidth(190), alignment: .leading)
+                        .padding(.top, 12)
+                }
+                if let comparison = story.comparison, !comparison.isComparable {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(comparison.issues.prefix(2), id: \.self) { issue in
+                            Text(issue.hint).font(.subheadline).foregroundStyle(Ink.sub)
+                        }
                     }
+                    .frame(maxWidth: textWidth(210), alignment: .leading)
+                    .padding(.top, 8)
                 }
-            }
-            if outlineReady, outline == nil {
-                Text(T("result.noLine")).font(.caption).foregroundStyle(Ink.sub).frame(width: 172, alignment: .leading)
-            }
-        }
-    }
-
-    private var figures: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if hideNumbers {
-                // Ohne Körperfett-Zahl: Stärken in Worten statt einer Note für den Körper.
-                Text(T("result.strengths.title")).font(.subheadline).foregroundStyle(Ink.sub)
-                Text(strongest.isEmpty ? T("result.strengths.none") : strongest)
-                    .font(.wide(.title3)).foregroundStyle(Ink.text)
             } else {
-                Text(T("result.bodyFat")).font(.subheadline).foregroundStyle(Ink.sub)
-                BigFigure(analysis.bodyFat.text, size: 40)
-                Text(confidenceText).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.text)
-                Text(T("result.why")).font(.footnote).foregroundStyle(Ink.sub)
-                if let change {
-                    Text(change).font(.footnote.weight(.semibold)).foregroundStyle(Ink.text)
-                }
+                Text(T("result.noLine")).font(.title3.weight(.semibold)).foregroundStyle(Ink.text).frame(maxWidth: textWidth(230), alignment: .leading)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Neben der Figur bleibt der Text schmal; bei größter Schrift steht er darüber und nutzt die ganze Breite.
+    private func textWidth(_ width: CGFloat) -> CGFloat { typeSize.isAccessibilitySize ? .infinity : width }
+
+    /// Nur die Schultern stehen als Überschrift da, nie Taille oder Körperfett.
+    private func sentence(_ story: LineStory) -> String {
+        guard let comparison = story.comparison else { return T("result.line.first") }
+        guard !hideNumbers, let change = comparison.shoulders else { return T("result.line.new") }
+        if change.isSame { return T("result.shoulders.same") }
+        return change.percent > 0 ? T("result.shoulders.wider") : T("result.shoulders.narrower")
+    }
+
+    /// Das gerade gemachte Foto; Antippen wechselt zwischen Foto und Linie.
+    private var photoTile: some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.25)) { showsPhoto.toggle() }
+        } label: {
+            VStack(spacing: 4) {
+                Group {
+                    if showsPhoto, let outline {
+                        ContourShape(outline: outline).stroke(Ink.text, style: StrokeStyle(lineWidth: 1.4, lineJoin: .round))
+                            .padding(6)
+                            .frame(width: 72, height: 96)
+                            .background(Ink.soft)
+                    } else {
+                        Image(uiImage: images[0]).resizable().scaledToFill().frame(width: 72, height: 96)
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                Text(showsPhoto ? T("compare.mode.line") : T("home.photo")).font(.footnote).foregroundStyle(Ink.sub)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            }
+            .frame(width: 72)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(showsPhoto ? T("result.show.line") : T("result.show.photo"))
+    }
+
+    private var photos: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                PhotoWithContour(image: images[0], outline: outline).frame(width: 262, height: 349)
+                ForEach(images.indices.dropFirst(), id: \.self) { index in
+                    Image(uiImage: images[index]).resizable().scaledToFill()
+                        .frame(width: 262, height: 349)
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .accessibilityLabel(index == 1 ? T("photo.side") : T("photo.back"))
+                }
+            }
+            .padding(.horizontal, FormLayout.margin)
+        }
+    }
+
+    // MARK: Werte
+
+    @ViewBuilder
+    private func facts(_ story: LineStory?) -> some View {
+        if !hideNumbers, let waist = story?.comparison?.waist {
+            fact(T("measure.waist"), Text(waist.text).fontWeight(.semibold))
+            Hairline()
+        }
+        if hideNumbers {
+            // Ohne Körperfett-Zahl: Stärken in Worten statt einer Note für den Körper.
+            fact(T("result.strengths.title"), Text(strongest.isEmpty ? T("result.strengths.none") : strongest).fontWeight(.semibold))
+        } else {
+            fact(T("progress.metric.bf"), bodyFat(story))
+        }
+        Hairline()
+        if !analysis.focus.isEmpty {
+            let names = analysis.focus.prefix(2).map { BodyRegion.title(for: $0.region) }.joined(separator: ", ")
+            fact(T("result.next"), Text(names).fontWeight(.semibold))
+            Hairline()
+        }
+        Button { withAnimation(.easeInOut(duration: 0.2)) { showsDetails.toggle() } } label: {
+            HStack {
+                Text(T("result.details")).multilineTextAlignment(.leading)
+                Spacer(minLength: 12)
+                Image(systemName: "chevron.down").font(.system(size: 14, weight: .semibold)).foregroundStyle(Ink.sub)
+                    .rotationEffect(.degrees(showsDetails ? 180 : 0))
+                    .accessibilityHidden(true)
+            }
+            .font(.body)
+            .foregroundStyle(Ink.text)
+            .frame(minHeight: 46)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(showsDetails ? T("a11y.open") : T("a11y.closed"))
+    }
+
+    /// „19–23 % → 16–20 %“. Den alten Wert nennt die App nur, wenn beide Fotos gleich aufgenommen sind.
+    private func bodyFat(_ story: LineStory?) -> Text {
+        let now = Text(analysis.bodyFat.text).fontWeight(.semibold)
+        guard story?.comparison?.isComparable == true, let start, start.bfHigh > 0 else { return now }
+        return Text(start.bodyFat.text + " → ").foregroundColor(Ink.sub) + now
+    }
+
+    private func fact(_ title: String, _ value: Text) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                Text(title).lineLimit(1)
+                Spacer(minLength: 0)
+                value.lineLimit(1)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).foregroundStyle(Ink.sub)
+                value
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 8)
+        }
+        .font(.body)
+        .foregroundStyle(Ink.text)
+        .frame(minHeight: 46)
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Übungen und alle Muskeln
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            focusBlock
+            regions
+            if !analysis.summary.isEmpty {
+                Text(analysis.summary).font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+            }
+            if !hideNumbers {
+                VStack(alignment: .leading, spacing: 10) {
+                    BodyFatScale(range: analysis.bodyFat)
+                    Text(T("result.why")).font(.footnote).foregroundStyle(Ink.sub)
+                    if let change { Text(change).font(.footnote.weight(.semibold)).foregroundStyle(Ink.text) }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            options
+        }
+        .padding(.top, 8)
     }
 
     private var strongest: String {
@@ -262,8 +425,10 @@ struct CheckInResultView: View {
     @ViewBuilder
     private var focusBlock: some View {
         if !analysis.focus.isEmpty {
-            FormHeading(needsCare ? T("result.focus.care") : T("result.focus"))
-            ForEach(analysis.focus.prefix(3)) { FocusLine(focus: $0) }
+            VStack(alignment: .leading, spacing: 14) {
+                FormHeading(needsCare ? T("result.focus.care") : T("result.focus"))
+                ForEach(analysis.focus.prefix(3)) { FocusLine(focus: $0) }
+            }
         }
     }
 
@@ -281,7 +446,7 @@ struct CheckInResultView: View {
             }
         }
         .foregroundStyle(Ink.text)
-        .tint(theme.accent)
+        .toggleStyle(.form)
     }
 
     private var lastWeight: Double { checkIns.first { $0.weightKg > 0 }?.weightKg ?? plan?.weightKg ?? 75 }
@@ -289,27 +454,36 @@ struct CheckInResultView: View {
     private var footnotes: some View {
         VStack(alignment: .leading, spacing: 8) {
             if isDemo { Text(T("result.demo")).font(.footnote.weight(.semibold)).foregroundStyle(Ink.text) }
-            Text(T("result.estimate")).font(.footnote).foregroundStyle(Ink.sub)
+            Text(footnote).font(.footnote).foregroundStyle(Ink.sub)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// Was die Zahlen genau macht und was nicht.
+    private var footnote: String {
+        var parts: [String] = []
+        if !hideNumbers, story?.comparison?.isComparable == true { parts.append(T("result.width.note")) }
+        if !hideNumbers { parts.append(T("result.bf.note", confidenceText.lowercasedFirst)) }
+        parts.append(T("result.estimate"))
+        return parts.joined(separator: " ")
+    }
+
     private var actions: some View {
-        VStack(spacing: 0) {
-            Hairline()
-            VStack(spacing: 2) {
-                Button(saved ? T("result.saved") : T("result.save")) { Task { await save() } }
-                    .buttonStyle(.formMain)
-                    .disabled(saved || isSaving || weightIsWrong)
-                if !saved {
-                    Button(T("result.discard")) { confirmDiscard = true }.buttonStyle(.formQuiet)
-                }
+        HStack(spacing: 10) {
+            if !saved {
+                Button(T("result.discard")) { confirmDiscard = true }
+                    .buttonStyle(.formSoft)
+                    .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 10)
+            Button(saved ? T("result.saved") : T("result.save")) { Task { await save() } }
+                .buttonStyle(.formMain)
+                .disabled(saved || isSaving || weightIsWrong)
         }
+        .padding(.horizontal, FormLayout.margin)
+        .padding(.top, 10)
+        .padding(.bottom, 8)
         .background(Ink.ground)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private func save() async {

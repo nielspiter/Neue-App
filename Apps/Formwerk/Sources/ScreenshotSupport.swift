@@ -22,6 +22,8 @@ enum ScreenshotSupport {
 
     /// Neutrale Fläche statt eines Körperfotos, dazu die passende Linie.
     private static let today = ExampleBody.Variation(shoulders: 0.0045)
+    /// Leerer Raum anstelle des Kamerabilds.
+    static let room: UIImage = ExampleBody.room()
     static let livePicture: UIImage = ExampleBody.picture(today)
     static let liveOutline: BodyOutline? = BodyOutline.trace(ExampleBody.mask(variation: today))
 
@@ -53,11 +55,13 @@ enum ScreenshotSupport {
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         let existing = (try? context.fetchCount(FetchDescriptor<CheckIn>())) ?? 0
-        // Die Beispieltexte liegen im Verlauf: Bei einer anderen Sprache neu anlegen.
-        let seeded = UserDefaults.standard.string(forKey: "formwerk.seedLanguage")
-        guard existing == 0 || seeded != FormLanguage.effective else { return }
-        if existing > 0 { CheckInStore.deleteEverything(in: context) }
-        UserDefaults.standard.set(FormLanguage.effective, forKey: "formwerk.seedLanguage")
+        // Die Beispieltexte liegen im Verlauf: Bei einer anderen Sprache, einer neuen Fassung der Beispiele oder an einem
+        // anderen Tag neu anlegen, statt alte Einträge stehen zu lassen.
+        let mark = "v2 \(FormLanguage.effective) \(Calendar.current.startOfDay(for: .now).timeIntervalSince1970)"
+        let seeded = UserDefaults.standard.string(forKey: "formwerk.seed")
+        guard existing != 3 || seeded != mark else { return }
+        CheckInStore.deleteEverything(in: context)
+        UserDefaults.standard.set(mark, forKey: "formwerk.seed")
         let calendar = Calendar.current
         let start = calendar.date(byAdding: .day, value: -44, to: .now) ?? .now
         let year = calendar.component(.year, from: .now) - 29
@@ -69,28 +73,31 @@ enum ScreenshotSupport {
             ]),
             now: start
         )
-        // Drei Check-ins mit sichtbarer, realistischer Entwicklung.
-        let steps: [(days: Int, low: Double, high: Double, shoulders: Double, chest: Double, arms: Double, core: Double, legs: Double, line: ExampleBody.Variation, weight: Double)] = [
-            (-44, 19, 23, 5, 6, 5, 4, 6, .init(waist: 0.0055, arms: 0.008), 84.2),
-            (-30, 18, 22, 5.5, 6, 5.5, 4.5, 6, .init(shoulders: 0.002, waist: 0.003, arms: -0.004, lean: 0.3), 83.0),
-            (-2, 16, 20, 6.5, 6.5, 6, 5.5, 6.5, today, 81.1)
+        // Drei Fotos wie im Entwurf: Schultern erst gleich, dann +3 %, Taille −6 %. Das zweite ohne KI gespeichert.
+        struct Step {
+            let days: Int
+            let line: ExampleBody.Variation
+            let weight: Double
+            var low = 0.0, high = 0.0
+            /// Schultern, Brust, Arme, Rumpf, Beine. Leer = ohne KI.
+            var scores: [Double] = []
+        }
+        let steps = [
+            Step(days: -44, line: .init(waist: 0.0055), weight: 84.2, low: 19, high: 23, scores: [2.5, 5, 4.5, 2.5, 6.5]),
+            Step(days: -30, line: .init(shoulders: 0.002, waist: 0.003), weight: 0),
+            Step(days: -2, line: today, weight: 81.1, low: 16, high: 20, scores: [3.5, 6.5, 6, 3.5, 7.5])
         ]
         for step in steps {
-            let analysis = PhysiqueAnalysis(
+            let regions = zip(["shoulders", "chest", "arms", "core", "legs"], step.scores).map { RegionRating(region: $0, score: $1, comment: "") }
+            let analysis = regions.isEmpty ? nil : PhysiqueAnalysis(
                 usable: true, issue: "none",
                 bodyFat: BodyFatRange(low: step.low, high: step.high),
                 confidence: "medium",
                 summary: T("demo.summary"),
-                regions: [
-                    RegionRating(region: "shoulders", score: step.shoulders, comment: ""),
-                    RegionRating(region: "chest", score: step.chest, comment: ""),
-                    RegionRating(region: "arms", score: step.arms, comment: ""),
-                    RegionRating(region: "core", score: step.core, comment: ""),
-                    RegionRating(region: "legs", score: step.legs, comment: "")
-                ],
+                regions: regions,
                 strengths: [T("demo.strength")],
                 focus: [
-                    FocusArea(region: "shoulders", why: T("demo.focus.shoulders"), exercises: [T("demo.ex.press"), T("demo.ex.lateral")]),
+                    FocusArea(region: "shoulders", why: T("demo.focus.shoulders"), exercises: [T("demo.ex.lateral"), T("demo.ex.press")]),
                     FocusArea(region: "core", why: T("demo.focus.core"), exercises: [T("demo.ex.plank"), T("demo.ex.legraise")])
                 ],
                 posture: "", changeVsPrevious: "",

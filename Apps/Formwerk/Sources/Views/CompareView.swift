@@ -16,7 +16,6 @@ struct CompareView: View {
         }
     }
 
-    @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \CheckIn.date) private var checkIns: [CheckIn]
@@ -40,35 +39,42 @@ struct CompareView: View {
         return (checkIns[min(one, two)], checkIns[max(one, two)])
     }
     private var hideNumbers: Bool { planStore.plan?.hideBodyFat ?? false }
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
-        NavigationStack {
-            FormPage(title: T("tab.compare")) {
+        GeometryReader { geo in
+            FormPage(title: nil) {
                 if let ends {
-                    comparison(ends.before, ends.after)
+                    comparison(ends.before, ends.after, height: geo.size.height)
                 } else {
                     empty
                 }
-                if !checkIns.isEmpty { list }
             }
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: UUID.self) { id in
-                if let checkIn = checkIns.first(where: { $0.id == id }) { CheckInDetailView(checkIn: checkIn) }
-            }
-            .sheet(isPresented: $showImport) { ImportPhotosView() }
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if ends != nil, !isLarge {
+                shareButton.padding(.horizontal, FormLayout.margin).padding(.vertical, 12).background(Ink.ground)
+            }
+        }
+        .sheet(isPresented: $showImport) { ImportPhotosView() }
     }
 
     // MARK: Leer
 
     private var empty: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            ContourStack(outlines: checkIns.compactMap(\.outline)).frame(height: 240).frame(maxWidth: .infinity)
-            Text(T("compare.empty.title")).font(.wide(.title2)).foregroundStyle(Ink.text)
+        let story = LineStory(checkIns)
+        return VStack(alignment: .leading, spacing: 16) {
+            PageTitle(T("compare.empty.title"))
+            GeometryReader { geo in
+                let place = FigurePlace(height: 620, axisX: geo.size.width / 2, crownY: 6)
+                if let story { GapFigure(newest: story.newest, place: place) } else { TemplateFigure(place: place) }
+            }
+            .frame(height: 270)
+            .fadesOut(bottom: 70)
             Text(checkIns.isEmpty ? T("compare.empty.none") : T("compare.empty.one")).font(.body).foregroundStyle(Ink.sub)
             Button(T("import.open")) { showImport = true }.buttonStyle(.formMain)
             Text(T("import.open.d")).font(.footnote).foregroundStyle(Ink.sub)
-            if checkIns.isEmpty { Button(T("home.first.cta"), action: onCheckIn).buttonStyle(.formText) }
+            if checkIns.isEmpty { Button(T("home.photo.take"), action: onCheckIn).buttonStyle(.formText) }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -76,29 +82,47 @@ struct CompareView: View {
     // MARK: Vergleich
 
     @ViewBuilder
-    private func comparison(_ before: CheckIn, _ after: CheckIn) -> some View {
+    private func comparison(_ before: CheckIn, _ after: CheckIn, height: CGFloat) -> some View {
         let measured = OutlineComparison(before: before.outline, after: after.outline)
+        let entries = lines(before, after)
+        let hasTimeline = mode == .line && bothUsable(before, after) && entries.count >= 2
         Picker(T("compare.mode"), selection: $mode) {
             ForEach(Mode.allCases) { Text($0.title).tag($0) }
         }
         .pickerStyle(.segmented)
         VStack(alignment: .leading, spacing: 8) {
-            viewer(before, after, measured)
-            pickers(before, after)
+            if hasTimeline {
+                LineTimeline(entries: entries, comparison: measured, showsNumbers: !hideNumbers,
+                             // Figur, Zeitleiste und Satz passen zusammen auf eine Bildschirmhöhe.
+                             figureHeight: min(max(height - 178, 300), 560)) { index in
+                    dateMenu(isBefore: index == 0, before, after)
+                }
+                .id("\(before.id)\(after.id)")
+            } else {
+                viewer(before, after)
+            }
+            // Wählbar ist jedes Foto; auf der Zeitleiste stecken die Menüs in den beiden Daten.
+            if !hasTimeline || isLarge { pickers(before, after) }
             if mode == .line { notes(measured) }
         }
+        if isLarge { shareButton }
         changes(before, after, measured)
             .task(id: "\(before.id)\(after.id)\(mode.rawValue)") { renderShare(before, after) }
+    }
+
+    @ViewBuilder
+    private var shareButton: some View {
         if let shareImage {
-            ShareLink(item: shareImage, preview: SharePreview(T("compare.share"), image: shareImage)) {
-                Text(T("compare.share")).font(.body.weight(.semibold)).foregroundStyle(theme.accent).frame(minHeight: 44)
-            }
+            ShareLink(item: shareImage, preview: SharePreview(T("compare.share"), image: shareImage)) { Text(T("compare.share")) }
+                .buttonStyle(.formSoft)
+        } else {
+            Button(T("compare.share")) {}.buttonStyle(.formSoft).disabled(true)
         }
     }
 
     @ViewBuilder
     private func pickers(_ before: CheckIn, _ after: CheckIn) -> some View {
-        if typeSize.isAccessibilitySize {
+        if isLarge {
             VStack(alignment: .leading, spacing: 8) {
                 picker(title: T("compare.before"), current: before, other: after, isBefore: true)
                 picker(title: T("compare.after"), current: after, other: before, isBefore: false)
@@ -112,17 +136,11 @@ struct CompareView: View {
         }
     }
 
-    /// Den Check-in der anderen Seite noch einmal zu wählen ergäbe keinen Vergleich, deshalb fehlt er in der Liste.
     private func picker(title: String, current: CheckIn, other: CheckIn, isBefore: Bool) -> some View {
         Menu {
-            ForEach(checkIns.filter { $0.id != other.id }) { checkIn in
-                Button(checkIn.date.fullDay) {
-                    beforeID = isBefore ? checkIn.id : other.id
-                    afterID = isBefore ? other.id : checkIn.id
-                }
-            }
+            choices(other: other, isBefore: isBefore)
         } label: {
-            VStack(alignment: isBefore || typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
+            VStack(alignment: isBefore || isLarge ? .leading : .trailing, spacing: 0) {
                 Text(title).font(.footnote).foregroundStyle(Ink.sub)
                 HStack(spacing: 4) {
                     Text(current.date.shortDay).font(.body.weight(.semibold))
@@ -137,30 +155,74 @@ struct CompareView: View {
         .accessibilityLabel("\(title): \(current.date.fullDay)")
     }
 
+    /// Den Check-in der anderen Seite noch einmal zu wählen ergäbe keinen Vergleich, deshalb fehlt er in der Liste.
+    private func choices(other: CheckIn, isBefore: Bool) -> some View {
+        ForEach(checkIns.filter { $0.id != other.id }) { checkIn in
+            Button(checkIn.date.fullDay) {
+                beforeID = isBefore ? checkIn.id : other.id
+                afterID = isBefore ? other.id : checkIn.id
+            }
+        }
+    }
+
+    /// Datum am Anfang und am Ende der Zeitleiste; ab drei Fotos lässt sich dort ein anderes wählen.
     @ViewBuilder
-    private func viewer(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison) -> some View {
+    private func dateMenu(isBefore: Bool, _ before: CheckIn, _ after: CheckIn) -> some View {
+        let current = isBefore ? before : after
+        if checkIns.count > 2, !isLarge {
+            Menu {
+                choices(other: isBefore ? after : before, isBefore: isBefore)
+            } label: {
+                HStack(spacing: 4) {
+                    Text(current.date.shortDay)
+                    Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).accessibilityHidden(true)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel((isBefore ? T("compare.before") : T("compare.after")) + ": " + current.date.fullDay)
+        } else {
+            Text(current.date.shortDay).frame(minHeight: 44)
+        }
+    }
+
+    @ViewBuilder
+    private func viewer(_ before: CheckIn, _ after: CheckIn) -> some View {
         switch mode {
         case .line:
-            let entries = lines(before, after)
-            if bothUsable(before, after), entries.count >= 2 {
-                LineTimeline(entries: entries, comparison: measured, showsNumbers: !hideNumbers)
-                    .id("\(before.id)\(after.id)")
-            } else {
-                // Fehlt eine der beiden Linien, steht keine hervor: Sie wäre nicht die von „Nachher“.
-                ContourStack(outlines: entries.map(\.outline), highlightsNewest: false).frame(height: 300)
+            // Mindestens eine Linie fehlt: Was da ist, steht grau da, denn es ist kein Vergleich.
+            GeometryReader { geo in
+                let place = FigurePlace(height: geo.size.height - 8, axisX: geo.size.width / 2, crownY: 4)
+                if let line = (after.outline ?? before.outline) {
+                    GapFigure(newest: line.points.map(line.inBody), place: place, lineWidth: 1.8, lineColor: Ink.lineOld)
+                } else {
+                    TemplateFigure(place: place)
+                }
             }
+            .frame(height: 300)
         case .slider:
-            slider(before, after).frame(height: 430)
+            slider(before, after).aspectRatio(AlignedPhoto.aspect, contentMode: .fit)
         case .pair:
-            HStack(spacing: 4) {
-                AlignedPhoto(image: PhotoCache.shared.image(for: before), outline: before.outline)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                AlignedPhoto(image: PhotoCache.shared.image(for: after), outline: after.outline)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            HStack(spacing: 6) {
+                photo(before)
+                photo(after).overlay { photoLine(before, after) }
             }
-            .frame(height: 340)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(before.date.fullDay), \(after.date.fullDay)")
+        }
+    }
+
+    private func photo(_ checkIn: CheckIn) -> some View {
+        AlignedPhoto(image: PhotoCache.shared.image(for: checkIn), outline: checkIn.outline)
+            .aspectRatio(0.56, contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    /// Neue Linie und blauer Spalt über dem neueren Foto.
+    @ViewBuilder
+    private func photoLine(_ before: CheckIn, _ after: CheckIn) -> some View {
+        if bothUsable(before, after), let newest = after.outline {
+            AlignedLine(story: LineStory(newest: newest, first: (date: before.date, outline: before.outline)))
         }
     }
 
@@ -170,11 +232,13 @@ struct CompareView: View {
     }
 
     /// Vorher, alles dazwischen und Nachher, älteste zuerst. Angeschnittene Körper liegen nicht sauber übereinander.
-    private func lines(_ before: CheckIn, _ after: CheckIn) -> [LineTimeline.Entry] {
+    private func lines(_ before: CheckIn, _ after: CheckIn) -> [TimelineEntry] {
         checkIns
             .filter { $0.date >= before.date && $0.date <= after.date }
-            .compactMap { checkIn in checkIn.outline.map { LineTimeline.Entry(date: checkIn.date, outline: $0) } }
-            .filter { !$0.outline.isCutOff }
+            .compactMap { checkIn in
+                guard let outline = checkIn.outline, !outline.isCutOff else { return nil }
+                return TimelineEntry(date: checkIn.date, points: outline.points.map(outline.inBody))
+            }
     }
 
     private func slider(_ before: CheckIn, _ after: CheckIn) -> some View {
@@ -182,17 +246,17 @@ struct CompareView: View {
             let width = geo.size.width
             ZStack(alignment: .leading) {
                 AlignedPhoto(image: PhotoCache.shared.image(for: after), outline: after.outline)
+                    .overlay { photoLine(before, after) }
                 AlignedPhoto(image: PhotoCache.shared.image(for: before), outline: before.outline)
                     .mask(alignment: .leading) { Rectangle().frame(width: width * split) }
                 Rectangle().fill(.white).frame(width: 2).offset(x: width * split - 1)
-                Circle().fill(.white).frame(width: 32, height: 32)
+                Circle().fill(.white).frame(width: 36, height: 36)
                     .overlay {
-                        Image(systemName: "arrow.left.and.right").font(.caption.weight(.bold)).foregroundStyle(theme.accent)
+                        Image(systemName: "arrow.left.and.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Color(hex: 0x0E1116))
                     }
-                    .environment(\.colorScheme, .light)
-                    .offset(x: width * split - 16)
+                    .offset(x: width * split - 18)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .contentShape(Rectangle())
             // Waagerecht ziehen verschiebt, senkrecht scrollt die Seite weiter.
             .gesture(DragGesture(minimumDistance: 8).onChanged { value in
@@ -211,20 +275,19 @@ struct CompareView: View {
         }
     }
 
+    /// Lassen sich die Fotos nicht messen, steht hier der Grund.
+    @ViewBuilder
     private func notes(_ measured: OutlineComparison) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if measured.isComparable {
-                Text(hideNumbers ? T("compare.track.hint") : T("compare.track.hint") + " " + T("measure.note"))
-                    .font(.footnote).foregroundStyle(Ink.sub)
-            } else {
+        if !measured.isComparable {
+            VStack(alignment: .leading, spacing: 6) {
                 Text(T("align.title")).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.text)
                 ForEach(measured.issues, id: \.self) { issue in
                     Text(issue.hint).font(.footnote).foregroundStyle(Ink.sub)
                 }
                 Button(T("compare.toPair")) { mode = .pair }.buttonStyle(.formText)
             }
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Was sich verändert hat
@@ -260,7 +323,8 @@ struct CompareView: View {
                 .font(.subheadline)
                 .foregroundStyle(Ink.text)
             }
-            Text(T("compare.hint")).font(.footnote).foregroundStyle(Ink.sub)
+            Text(hideNumbers || !measured.isComparable ? T("compare.hint") : T("measure.note") + " " + T("compare.hint"))
+                .font(.footnote).foregroundStyle(Ink.sub)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -300,24 +364,7 @@ struct CompareView: View {
         return (rounded > 0 ? "+" : "−") + abs(rounded).oneDecimal
     }
 
-    // MARK: Liste
-
-    private var list: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            FormHeading(T("compare.all"), trailing: "\(checkIns.count)").padding(.bottom, 8)
-            ForEach(checkIns.reversed()) { checkIn in
-                Hairline()
-                NavigationLink(value: checkIn.id) { CheckInRow(checkIn: checkIn, hideNumbers: hideNumbers) }
-                    .buttonStyle(.plain)
-            }
-            Hairline()
-            if checkIns.count >= 2 {
-                Button(T("import.open")) { showImport = true }.buttonStyle(.formText).padding(.top, 8)
-                Text(T("import.open.d")).font(.footnote).foregroundStyle(Ink.sub)
-            }
-            Text(T("compare.private")).font(.footnote).foregroundStyle(Ink.sub).padding(.top, 12)
-        }
-    }
+    // MARK: Teilen
 
     private func renderShare(_ before: CheckIn, _ after: CheckIn) {
         guard before.id != after.id else {
@@ -328,36 +375,237 @@ struct CompareView: View {
             before: PhotoCache.shared.image(for: before), after: PhotoCache.shared.image(for: after),
             beforeOutline: before.outline, afterOutline: after.outline,
             beforeDate: before.date.shortDay, afterDate: after.date.shortDay,
-            showsLines: mode == .line, accent: theme.accent
+            showsLines: mode == .line, since: T("compare.since", before.date.dayWithYearIfOld())
         )
         shareImage = ShareImage.render(card).map { Image(uiImage: $0) }
     }
 }
 
-/// Zeile eines Check-ins in der Liste.
+/// Zeile eines Check-ins in der Liste: Datum links, Ergebnis rechts.
 struct CheckInRow: View {
     let checkIn: CheckIn
     let hideNumbers: Bool
+    let now: Date
 
     var body: some View {
-        HStack(spacing: 14) {
-            ContourThumb(outline: checkIn.outline)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(checkIn.date.fullDay).font(.body.weight(.medium)).foregroundStyle(Ink.text)
-                Text(detail).font(.subheadline).foregroundStyle(Ink.sub)
+        HStack(spacing: 12) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    day.lineLimit(1)
+                    Spacer(minLength: 0)
+                    result.lineLimit(1)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    day
+                    result
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Spacer(minLength: 8)
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Ink.sub).accessibilityHidden(true)
+            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.sub).accessibilityHidden(true)
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 6)
+        .frame(minHeight: 50)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private var day: some View {
+        Text(checkIn.date.dayWithYearIfOld(now: now)).font(.body).foregroundStyle(Ink.text)
+    }
+
+    private var result: some View {
+        Text(detail).font(.subheadline).foregroundStyle(Ink.sub)
     }
 
     private var detail: String {
         guard checkIn.analysisData != nil else { return T("compare.withoutAI") }
         if !hideNumbers, checkIn.bfHigh > 0 { return T("compare.row.bf", checkIn.bodyFat.text) }
         return T("compare.row.done")
+    }
+}
+
+/// Eine brauchbare Linie auf der Zeitleiste, Punkte in Körper-Maßen.
+struct TimelineEntry {
+    let date: Date
+    let points: [CGPoint]
+}
+
+/// Oberkörper groß, darunter die Zeitleiste: Am Punkt ziehen, und die Linie wandert vom ersten zum letzten Foto.
+struct LineTimeline<DateLabel: View>: View {
+    /// Älteste zuerst, mindestens zwei.
+    let entries: [TimelineEntry]
+    let comparison: OutlineComparison
+    let showsNumbers: Bool
+    let figureHeight: CGFloat
+    /// Beschriftung am Anfang (0) und am Ende (letzte Nummer).
+    @ViewBuilder let dateLabel: (Int) -> DateLabel
+
+    /// 0 = Vorher, 1 = Nachher.
+    @State private var position: Double = ScreenshotSupport.timeline ?? 1
+
+    private var isAtEnd: Bool { position > 0.995 }
+
+    var body: some View {
+        let stops = LineMorph.stops(entries.map(\.date))
+        let place = LineMorph.segment(at: position, stops: stops)
+        let nearest = LineMorph.nearest(to: position, stops: stops)
+        return VStack(spacing: 6) {
+            figure(place)
+            track(stops, nearest: nearest)
+            sentence(place)
+                .font(.subheadline)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+        }
+        .onChange(of: nearest) { _, _ in Haptics.tick() }
+    }
+
+    // MARK: Figur
+
+    private func figure(_ spot: (index: Int, part: Double)) -> some View {
+        GeometryReader { geo in
+            // Kopf bis Hüfte; auf schmalen Flächen kleiner, damit beide Arme zu sehen sind.
+            let height = min((figureHeight - 6) / 0.5364, geo.size.width / 0.392)
+            let place = FigurePlace(height: height, axisX: geo.size.width / 2, crownY: 6)
+            let line = LineMorph.blend(entries[spot.index].points, entries[spot.index + 1].points, part: CGFloat(spot.part))
+            let sides = LineGap.Sides(comparison)
+            ZStack(alignment: .topLeading) {
+                GapFigure(first: entries[0].points, newest: line, sides: sides, showsFirst: true, place: place, lineWidth: 2.2)
+                    .fadesOut(bottom: 60)
+                if isAtEnd, showsNumbers, comparison.isComparable, let newest = entries.last?.points {
+                    if let change = comparison.shoulders { measure(newest, .shoulders, at: 0.215, change.text, T("measure.shoulders"), place) }
+                    if let change = comparison.waist { measure(newest, .waist, at: 0.375, change.text, T("measure.waist"), place) }
+                }
+            }
+        }
+        .frame(height: figureHeight)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(T("contour.a11y", entries.count))
+    }
+
+    /// Gestrichelte Maßlinie quer durch den Körper, der Wert in der Mitte.
+    @ViewBuilder
+    private func measure(_ points: [CGPoint], _ part: LineGap.Part, at height: Double, _ text: String, _ title: String, _ place: FigurePlace) -> some View {
+        if let left = LineGap.edge(points, part: part, right: false, at: height).map(place.point),
+           let right = LineGap.edge(points, part: part, right: true, at: height).map(place.point) {
+            let middle = place.axisX
+            Path { path in
+                if left.x + 4 < middle - 46 {
+                    path.move(to: CGPoint(x: left.x + 4, y: left.y))
+                    path.addLine(to: CGPoint(x: middle - 46, y: left.y))
+                }
+                if right.x - 4 > middle + 46 {
+                    path.move(to: CGPoint(x: middle + 46, y: right.y))
+                    path.addLine(to: CGPoint(x: right.x - 4, y: right.y))
+                }
+            }
+            .stroke(Ink.sub, style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
+            .accessibilityHidden(true)
+            VStack(spacing: 0) {
+                Text(title).font(.subheadline).foregroundStyle(Ink.sub)
+                Text(text).font(.title2.weight(.semibold)).monospacedDigit().foregroundStyle(Ink.text)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(width: 92)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .accessibilityElement(children: .combine)
+            .position(x: middle, y: left.y + 2)
+        }
+    }
+
+    // MARK: Zeitleiste
+
+    private func track(_ stops: [Double], nearest: Int) -> some View {
+        VStack(spacing: 0) {
+            GeometryReader { geo in
+                let inset: CGFloat = 14
+                let width = max(geo.size.width - inset * 2, 1)
+                ZStack {
+                    Path { path in
+                        path.move(to: CGPoint(x: inset, y: 22))
+                        path.addLine(to: CGPoint(x: inset + width, y: 22))
+                    }
+                    .stroke(Ink.lineOld, lineWidth: 2)
+                    ForEach(stops.indices, id: \.self) { index in
+                        Circle().strokeBorder(Ink.text, lineWidth: 2).background(Ink.ground, in: Circle())
+                            .frame(width: 12, height: 12)
+                            .position(x: inset + width * CGFloat(stops[index]), y: 22)
+                    }
+                    Circle().fill(Ink.text)
+                        .frame(width: 28, height: 28)
+                        .position(x: inset + width * CGFloat(position), y: 22)
+                }
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in position = min(max(Double((value.location.x - inset) / width), 0), 1) }
+                        .onEnded { _ in
+                            let target = LineMorph.nearest(to: position, stops: stops)
+                            withAnimation(.snappy) { position = stops[target] }
+                        }
+                )
+            }
+            .frame(height: 44)
+            .accessibilityElement()
+            .accessibilityLabel(T("compare.track"))
+            .accessibilityValue(entries[nearest].date.longDay)
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: position = stops[min(nearest + 1, stops.count - 1)]
+                case .decrement: position = stops[max(nearest - 1, 0)]
+                @unknown default: break
+                }
+            }
+            dates(stops, nearest: nearest)
+        }
+    }
+
+    /// Datum an beiden Enden, dazwischen dort, wo Platz ist.
+    private func dates(_ stops: [Double], nearest: Int) -> some View {
+        HStack(spacing: 0) {
+            dateLabel(0).fontWeight(nearest == 0 ? .semibold : .regular)
+            Spacer(minLength: 0)
+            dateLabel(entries.count - 1).fontWeight(nearest == entries.count - 1 ? .semibold : .regular)
+        }
+        .overlay {
+            GeometryReader { geo in
+                let width = max(geo.size.width - 28, 1)
+                ForEach(roomy(stops, width: width), id: \.self) { index in
+                    Text(entries[index].date.shortDay)
+                        .fontWeight(nearest == index ? .semibold : .regular)
+                        .fixedSize()
+                        .position(x: 14 + width * CGFloat(stops[index]), y: geo.size.height / 2)
+                }
+            }
+            .allowsHitTesting(false)
+        }
+        .font(.subheadline)
+        .foregroundStyle(Ink.text)
+        .dynamicTypeSize(...DynamicTypeSize.large)
+        .padding(.top, -6)
+    }
+
+    /// Termine dazwischen, deren Datum weder die Enden noch ein anderes berührt.
+    private func roomy(_ stops: [Double], width: CGFloat) -> [Int] {
+        var taken: [CGFloat] = [28, width - 28]
+        var result: [Int] = []
+        for index in stops.indices.dropFirst().dropLast() {
+            let x = width * CGFloat(stops[index])
+            guard taken.allSatisfy({ abs($0 - x) >= 78 }) else { continue }
+            taken.append(x)
+            result.append(index)
+        }
+        return result
+    }
+
+    /// Zwischen zwei Terminen ist die Linie gerechnet, und das steht auch da.
+    private func sentence(_ spot: (index: Int, part: Double)) -> Text {
+        if spot.part > 0.02, spot.part < 0.98 { return Text(T("compare.between")).foregroundColor(Ink.sub) }
+        let hint = Text(T("compare.drag")).foregroundColor(Ink.sub)
+        guard !LineGap.Sides(comparison).isEmpty else { return hint }
+        return Text(T("compare.since", entries[0].date.dayWithYearIfOld())).fontWeight(.semibold).foregroundColor(Ink.gapText) + Text(" ") + hint
     }
 }
 
@@ -389,7 +637,8 @@ struct CheckInDetailView: View {
                     .frame(minHeight: 44)
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(20)
+            .padding(.horizontal, FormLayout.margin)
+            .padding(.vertical, 16)
         }
         .background(Ink.ground.ignoresSafeArea())
         .navigationTitle(checkIn.date.fullDay)
@@ -412,7 +661,7 @@ struct CheckInDetailView: View {
                 ForEach(extras.indices, id: \.self) { index in
                     Image(uiImage: extras[index]).resizable().scaledToFill()
                         .frame(width: 150, height: 200)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .accessibilityHidden(true)
                 }
             }
@@ -464,43 +713,52 @@ struct CompareShareCard: View {
     let beforeDate: String
     let afterDate: String
     let showsLines: Bool
-    let accent: Color
+    /// Satz zur blauen Fläche; steht nur da, wenn es eine gibt.
+    let since: String
+
+    private var story: LineStory? {
+        afterOutline.map { newest in LineStory(newest: newest, first: (date: .now, outline: beforeOutline)) }
+    }
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 14) {
             if showsLines {
-                ZStack {
-                    if let beforeOutline { ContourShape(outline: beforeOutline).stroke(Color(hex: 0x8B94A6), lineWidth: 1.5) }
-                    if let afterOutline { ContourShape(outline: afterOutline).stroke(accent, lineWidth: 3) }
+                GeometryReader { geo in
+                    let place = FigurePlace(height: geo.size.height - 8, axisX: geo.size.width / 2, crownY: 4)
+                    if let story {
+                        GapFigure(first: beforeOutline.map { line in line.points.map(line.inBody) } ?? [], newest: story.newest, sides: story.sides,
+                                  showsFirst: true, place: place, lineWidth: 2.4)
+                    }
                 }
-                .frame(width: 320, height: 440)
+                .frame(width: 320, height: 420)
                 HStack {
-                    Text(beforeDate).foregroundStyle(Color(hex: 0x4B5262))
+                    Text(beforeDate).foregroundStyle(Color(hex: 0x5A6170))
                     Spacer()
-                    Text(afterDate).foregroundStyle(accent)
+                    Text(afterDate)
                 }
+                if story?.showsGap == true { Text(since).foregroundStyle(Color(hex: 0x3D3DF5)) }
             } else {
                 HStack(spacing: 8) {
                     photo(before, beforeOutline)
                     photo(after, afterOutline)
                 }
-                .frame(height: 440)
+                .frame(height: 300)
                 HStack {
                     Text(beforeDate).frame(maxWidth: .infinity)
                     Text(afterDate).frame(maxWidth: .infinity)
                 }
             }
-            Text(verbatim: "Formwerk").font(.system(size: 13, weight: .semibold).width(.expanded)).foregroundStyle(Color(hex: 0x4B5262))
+            Text(verbatim: "Formwerk").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color(hex: 0x5A6170))
         }
         .font(.system(size: 15, weight: .semibold))
         .foregroundStyle(Color(hex: 0x0E1116))
         .padding(20)
         .frame(width: 360, height: 560)
-        .background(Color(hex: 0xF5F7FA))
+        .background(.white)
         .environment(\.colorScheme, .light)
     }
 
     private func photo(_ image: UIImage?, _ outline: BodyOutline?) -> some View {
-        AlignedPhoto(image: image, outline: outline).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        AlignedPhoto(image: image, outline: outline).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }

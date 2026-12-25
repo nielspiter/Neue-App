@@ -80,7 +80,7 @@ final class OutlineTests: XCTestCase {
         XCTAssertTrue(line.armsAreFree)
         XCTAssertEqual(line.tilt, 0, accuracy: 0.6)
         let shoulders = try XCTUnwrap(line.shoulders), waist = try XCTUnwrap(line.waist)
-        XCTAssertEqual(shoulders.width / line.bodyHeight, 0.263, accuracy: 0.005)
+        XCTAssertEqual(shoulders.width / line.bodyHeight, 0.266, accuracy: 0.005)
         XCTAssertEqual(waist.width / line.bodyHeight, 0.171, accuracy: 0.004)
     }
 
@@ -149,11 +149,83 @@ final class OutlineTests: XCTestCase {
         }
         let size = CGSize(width: 200, height: 300)
         for line in [near, far] {
-            let frame = AlignedPhoto.frame(for: line, in: size)
-            // Scheitel und Fußsohle stehen bei jedem Foto an derselben Stelle.
-            XCTAssertEqual(frame.minY + CGFloat(line.top) * frame.height, 15, accuracy: 0.5)
-            XCTAssertEqual(frame.minY + CGFloat(line.bottom) * frame.height, 285, accuracy: 0.5)
+            let frame = AlignedPhoto.frame(for: line, in: size), place = AlignedPhoto.place(in: size)
+            // Scheitel, Fußsohle und Körpermitte stehen bei jedem Foto an derselben Stelle, genau unter der gezeichneten Linie.
+            XCTAssertEqual(frame.minY + CGFloat(line.top) * frame.height, place.crownY, accuracy: 0.5)
+            XCTAssertEqual(frame.minY + CGFloat(line.bottom) * frame.height, place.crownY + place.height, accuracy: 0.5)
+            XCTAssertEqual(frame.minX + CGFloat(line.axis) * frame.height, 100, accuracy: 0.5)
         }
+    }
+
+    func testSoftEdgesGiveFinerPoints() {
+        // Rand bei x = 50 halb grau: Der Körper endet zwischen zwei Bildpunkten, nicht auf einem.
+        var mask = rectangleMask(x: 20..<50, y: 40..<60)
+        for row in 40..<60 { mask.pixels[row * 100 + 50] = 100 }
+        let refined = mask.refined([CGPoint(x: 49.5, y: 50.5)])
+        XCTAssertGreaterThan(refined[0].x, 49.6)
+        XCTAssertLessThan(refined[0].x, 50.5)
+        XCTAssertEqual(refined[0].y, 50.5, accuracy: 0.001)
+    }
+
+    // MARK: Der blaue Spalt
+
+    private func makeStory(_ first: ExampleBody.Variation, _ newest: ExampleBody.Variation, scale: Double = 0.86) throws -> LineStory {
+        LineStory(newest: try outline(newest), first: (date: Date(timeIntervalSince1970: 0), outline: try outline(first, scale: scale)))
+    }
+
+    private func gap(_ story: LineStory) -> [[CGPoint]] {
+        LineGap.pieces(from: story.first, to: story.newest, sides: story.sides)
+    }
+
+    func testMeasuredChangeIsBlueOnBothSides() throws {
+        let story = try makeStory(.init(waist: 0.0055), .init(shoulders: 0.0045))
+        XCTAssertEqual(story.sides, LineGap.Sides(shoulders: .wider, waist: .narrower))
+        XCTAssertTrue(story.showsGap)
+        // Schulter links und rechts, Taille links und rechts.
+        XCTAssertEqual(gap(story).count, 4)
+        // Die neue Schulter liegt außen, die neue Taille innen.
+        let old = try XCTUnwrap(LineGap.edge(story.first, part: .shoulders, right: true, at: 0.215))
+        let new = try XCTUnwrap(LineGap.edge(story.newest, part: .shoulders, right: true, at: 0.215))
+        XCTAssertGreaterThan(new.x, old.x)
+        let oldWaist = try XCTUnwrap(LineGap.edge(story.first, part: .waist, right: false, at: 0.378))
+        let newWaist = try XCTUnwrap(LineGap.edge(story.newest, part: .waist, right: false, at: 0.378))
+        XCTAssertGreaterThan(newWaist.x, oldWaist.x)
+    }
+
+    func testSmallChangeStaysWithoutBlue() throws {
+        let story = try makeStory(.init(), .init(shoulders: 0.001, waist: 0.0006))
+        XCTAssertFalse(story.showsGap)
+        XCTAssertTrue(gap(story).isEmpty)
+    }
+
+    func testMovedArmsAreNoChange() throws {
+        let story = try makeStory(.init(), .init(arms: 0.02))
+        XCTAssertFalse(story.showsGap)
+        XCTAssertTrue(gap(story).isEmpty)
+    }
+
+    func testUnequalPhotosShowNoFirstLine() throws {
+        let story = try makeStory(.init(waist: 0.0055), .init(shoulders: 0.0045), scale: 0.6)
+        XCTAssertTrue(story.first.isEmpty)
+        XCTAssertFalse(story.showsGap)
+        XCTAssertNil(story.comparison?.shoulders)
+    }
+
+    func testEveryPhotoIsComparedWithTheFirst() throws {
+        func checkIn(_ day: Double, _ line: BodyOutline?) -> CheckIn {
+            CheckIn(date: Date(timeIntervalSince1970: day * 86_400), outline: line, analysis: nil)
+        }
+        let cut = try outline(scale: 1.1)
+        let list = [checkIn(0, cut), checkIn(1, try outline(.init(waist: 0.0055))), checkIn(15, nil), checkIn(43, try outline(.init(shoulders: 0.0045)))]
+        let story = try XCTUnwrap(LineStory(list))
+        // Das abgeschnittene erste Foto zählt nicht als Anfang.
+        XCTAssertEqual(story.since, list[1].date)
+        XCTAssertTrue(story.showsGap)
+        XCTAssertNil(LineStory([checkIn(0, nil)]))
+        let lines = HistoryLines(list).lines
+        XCTAssertEqual(lines.map(\.isStart), [false, true, false, false])
+        XCTAssertNil(lines[0].story)
+        XCTAssertEqual(HistoryLines(list).latest?.shoulders?.percent, 3)
     }
 
     func testOutlineSurvivesStorage() throws {

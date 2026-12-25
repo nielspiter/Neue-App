@@ -9,6 +9,9 @@ struct FormwerkApp: App {
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
     @State private var lock = AppLock()
     @AppStorage(FormLanguage.key) private var language = ""
+    /// Stand des Einstiegs im Kern: 0 = Fragebogen.
+    @AppStorage("core.stage") private var stage = 0
+    @AppStorage(WelcomeView.key) private var welcomed = false
     private let container: ModelContainer
     private let isPersistent: Bool
 
@@ -22,7 +25,7 @@ struct FormwerkApp: App {
         PhotoVault.tidyAnswerCache()
         FormLanguage.applyToCore()
         _planStore = State(initialValue: store)
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall(plan: store.plan),
+        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall,
                                                  demoResult: AppRecipe.demoResult))
     }
 
@@ -30,32 +33,31 @@ struct FormwerkApp: App {
         WindowGroup {
             root
                 .onChange(of: language) { _, _ in
-                    core.paywall = AppRecipe.paywall(plan: planStore.plan)
+                    core.paywall = AppRecipe.paywall
                     badges = BadgeStore(badges: AppRecipe.badges)
                 }
         }
         .modelContainer(container)
     }
 
+    /// Erste Seite vor dem Fragebogen. Bildschirmfotos einzelner Fragen (`-shotQuestion 3`) springen darüber hinweg.
+    private var showsWelcome: Bool {
+        stage == 0 && !welcomed && UserDefaults.standard.integer(forKey: "shotQuestion") == 0
+    }
+
     private var root: some View {
         // Vor dem Zeichnen: Auch Bezahlseite, Zustimmung und Hilfe sprechen die gewählte Sprache.
         let _ = language
         FormLanguage.applyToCore()
-        return CoreRoot(
-            questions: AppRecipe.questions,
-            finishTitle: T("q.finish"),
-            onAnswers: { answers in
-                let plan = BodyPlan.make(from: answers)
-                planStore.plan = plan
-                core.paywall = AppRecipe.paywall(plan: plan)
-            },
-            plan: { _, next in
-                PlanRevealView(onContinue: next)
-            },
-            main: {
-                RootView(isPersistent: isPersistent)
+        return Group {
+            if showsWelcome {
+                WelcomeView { withAnimation(.easeInOut) { welcomed = true } }
+            } else {
+                flow
             }
-        )
+        }
+        // Fragebogen neu begonnen oder alles gelöscht: Die erste Seite kommt wieder.
+        .onChange(of: stage) { _, now in if now == 0 { welcomed = false } }
         // Nach „Alle Daten löschen“ beginnt auch der Fragebogen wieder leer.
         .id(planStore.resets)
         .environment(core)
@@ -64,9 +66,27 @@ struct FormwerkApp: App {
         .environment(\.theme, AppRecipe.theme)
         .environment(\.locale, FormLanguage.locale)
         .environment(\.onboardingHero, AnyView(SetupSketch()))
-        .environment(\.paywallHero, AnyView(PaywallLines()))
+        .environment(\.paywallPage, { close in AnyView(FormPaywall(onClose: close)) })
         .privacyShield()
         .environment(lock)
-        .tint(AppRecipe.theme.accent)
+        .tint(Ink.text)
+        // Bis gut zur doppelten Größe; darüber zerfielen auch kurze Wörter in Stücke.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+    }
+
+    private var flow: some View {
+        CoreRoot(
+            questions: AppRecipe.questions,
+            finishTitle: T("q.finish"),
+            onAnswers: { answers in
+                planStore.plan = BodyPlan.make(from: answers)
+            },
+            plan: { _, next in
+                PlanRevealView(onContinue: next)
+            },
+            main: {
+                RootView(isPersistent: isPersistent)
+            }
+        )
     }
 }

@@ -1,41 +1,54 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-# Fotos mit Auswertung kommen zuletzt. Statt Körperfotos steht eine gezeichnete, neutrale Fläche im Bild. Leere Seiten zuerst: Ab „2-plan“ liegen Beispieldaten im Verlauf.
-1-willkommen -shotStage 0 -shotQuestion 0
-1b-koerperbild -shotStage 0 -shotQuestion 10
-1c-erstes-foto -shotStage 0 -shotQuestion 12
-3b-start-leer -shotStage 2 -startTab home
-5c-vergleich-leer -shotStage 2 -startTab compare
-2-plan -shotStage 1 -seedDemo YES
-3-start -shotStage 2 -seedDemo YES -startTab home
-3c-start-gross -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-5-vergleich -shotStage 2 -seedDemo YES -startTab compare
-5e-vergleich-zeitleiste -shotStage 2 -seedDemo YES -startTab compare -shotTimeline 0.15
-5f-vergleich-gross -shotStage 2 -seedDemo YES -startTab compare -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-5g-vergleich-fotos -shotStage 2 -seedDemo YES -startTab compare -shotCompare pair
-5b-vergleich-schieber -shotStage 2 -seedDemo YES -startTab compare -shotCompare slider
-5d-vergleich-unten -shotStage 2 -seedDemo YES -startTab compare -shotScrollEnd YES
-6-fortschritt -shotStage 2 -seedDemo YES -startTab progress
-6b-fortschritt-unten -shotStage 2 -seedDemo YES -startTab progress -shotScrollEnd YES
-7-profil -shotStage 2 -seedDemo YES -startTab profile
-7b-profil-unten -shotStage 2 -seedDemo YES -startTab profile -shotScrollEnd YES
-7c-profil-gross -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-8b-bezahlseite-pl -shotStage 2 -seedDemo YES -showPaywall YES -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-9a-start-pl -shotStage 2 -seedDemo YES -startTab home -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-9b-start-fr -shotStage 2 -seedDemo YES -startTab home -formwerk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-9c-vergleich-nl -shotStage 2 -seedDemo YES -startTab compare -formwerk.language nl -AppleLanguages (nl) -AppleLocale nl_NL
-dark
-9-start-dunkel -shotStage 2 -seedDemo YES -startTab home
-9d-vergleich-dunkel -shotStage 2 -seedDemo YES -startTab compare
-9e-fortschritt-dunkel -shotStage 2 -seedDemo YES -startTab progress
-9f-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+# Leere Seiten zuerst; ab „1c-plan“ liegen Beispieldaten im Verlauf. Die Zeilen 01 bis 10 heißen wie die Bilder des Entwurfs.
+# Statt Körperfotos steht eine gezeichnete, neutrale Fläche im Bild.
 light
-3d-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES
-3f-foto-pruefung -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES
-3e-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-4b-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-4c-ergebnis-pl -shotStage 2 -seedDemo YES -shotScan YES -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+01-einstieg -shotStage 0
+01b-einstieg-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+01c-einstieg-pl -shotStage 0 -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+1a-koerperbild -shotStage 0 -shotQuestion 9
+1b-erstes-foto -shotStage 0 -shotQuestion 11
+2a-start-leer -shotStage 2 -startTab home
+5a-verlauf-leer -shotStage 2 -startTab progress
+9a-vergleich-leer -shotStage 2 -startTab compare
+1c-plan -shotStage 1 -seedDemo YES
+02-start -shotStage 2 -seedDemo YES -startTab home
+2b-start-fr -shotStage 2 -seedDemo YES -startTab home -formwerk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+2c-start-pl -shotStage 2 -seedDemo YES -startTab home -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+07-start-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+05-verlauf -shotStage 2 -seedDemo YES -startTab progress
+5b-verlauf-unten -shotStage 2 -seedDemo YES -startTab progress -shotScrollEnd YES
+5c-verlauf-fr -shotStage 2 -seedDemo YES -startTab progress -formwerk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+5d-verlauf-groesste-schrift -shotStage 2 -seedDemo YES -startTab progress -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+09-vergleich -shotStage 2 -seedDemo YES -startTab compare
+9b-vergleich-dazwischen -shotStage 2 -seedDemo YES -startTab compare -shotTimeline 0.15
+9c-vergleich-schieber -shotStage 2 -seedDemo YES -startTab compare -shotCompare slider
+9d-vergleich-fotos -shotStage 2 -seedDemo YES -startTab compare -shotCompare pair
+9e-vergleich-unten -shotStage 2 -seedDemo YES -startTab compare -shotScrollEnd YES
+9f-vergleich-groesste-schrift -shotStage 2 -seedDemo YES -startTab compare -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-ich -shotStage 2 -seedDemo YES -startTab profile
+10b-ich-unten -shotStage 2 -seedDemo YES -startTab profile -shotScrollEnd YES
+10c-ich-pl -shotStage 2 -seedDemo YES -startTab profile -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+10d-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+6b-bezahlseite-fr -shotStage 2 -seedDemo YES -showPaywall YES -formwerk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+6c-bezahlseite-pl -shotStage 2 -seedDemo YES -showPaywall YES -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+6d-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-4d-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+08-start-dunkel -shotStage 2 -seedDemo YES -startTab home
+5e-verlauf-dunkel -shotStage 2 -seedDemo YES -startTab progress
+9g-vergleich-dunkel -shotStage 2 -seedDemo YES -startTab compare
+10e-ich-dunkel -shotStage 2 -seedDemo YES -startTab profile
+6e-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+light
+03-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES
+3b-kamera-pl -shotStage 2 -seedDemo YES -shotCameraPreview YES -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+3c-kamera-groesste-schrift -shotStage 2 -seedDemo YES -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+3d-foto-pruefung -shotStage 2 -seedDemo YES -shotCameraPreview YES -shotReview YES
+3e-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+4b-ergebnis-fr -shotStage 2 -seedDemo YES -shotScan YES -formwerk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+4c-ergebnis-pl -shotStage 2 -seedDemo YES -shotScan YES -formwerk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+4d-ergebnis-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+4e-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
 light

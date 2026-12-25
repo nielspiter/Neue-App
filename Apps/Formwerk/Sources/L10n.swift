@@ -70,6 +70,11 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: FormLanguage.locale, arguments: args)
 }
 
+extension String {
+    /// Für ein Wort, das mitten im Satz steht.
+    var lowercasedFirst: String { prefix(1).lowercased(with: FormLanguage.locale) + dropFirst() }
+}
+
 extension Double {
     /// Ganze Zahl in der gewählten Sprache.
     var whole: String { formatted(.number.precision(.fractionLength(0)).locale(FormLanguage.locale)) }
@@ -84,8 +89,8 @@ extension Date {
     var shortDay: String { formatted(Date.FormatStyle(locale: FormLanguage.locale).day().month(.abbreviated)) }
     /// „8. Januar“
     var longDay: String { formatted(Date.FormatStyle(locale: FormLanguage.locale).day().month(.wide)) }
-    /// „8. Januar“ ohne Umbruch zwischen Tag und Monat, für Überschriften.
-    var longDayTogether: String { longDay.replacingOccurrences(of: " ", with: "\u{00A0}") }
+    /// „8. Januar“; liegt der Tag fast ein Jahr zurück, steht das Jahr dabei.
+    func dayWithYearIfOld(now: Date = .now) -> String { now.timeIntervalSince(self) > 300 * 86_400 ? fullDay : longDay }
     /// „Freitag, 8. Januar“
     var weekdayDay: String { formatted(Date.FormatStyle(locale: FormLanguage.locale).weekday(.wide).day().month(.wide)) }
     /// „8. Januar 2027“

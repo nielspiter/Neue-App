@@ -16,64 +16,74 @@ enum ExampleBody {
         var lean: Double = 0
     }
 
-    private static let rightSide: [Double] = [
-        0.004, 0, 0.022, 0.003, 0.037, 0.014, 0.044, 0.033, 0.0445, 0.052, 0.0475, 0.056, 0.049, 0.066, 0.0455, 0.078,
-        0.0425, 0.082, 0.04, 0.097, 0.034, 0.112, 0.0335, 0.128, 0.036, 0.142, 0.052, 0.154, 0.08, 0.164, 0.106, 0.173,
-        0.124, 0.187, 0.134, 0.208, 0.139, 0.236, 0.141, 0.268, 0.147, 0.3, 0.151, 0.328, 0.158, 0.352, 0.168, 0.384,
-        0.175, 0.418, 0.18, 0.448, 0.183, 0.466, 0.192, 0.482, 0.197, 0.503, 0.196, 0.526, 0.19, 0.543, 0.183, 0.545,
-        0.18, 0.532, 0.176, 0.518, 0.17, 0.508, 0.168, 0.494, 0.169, 0.474, 0.165, 0.452, 0.155, 0.42, 0.143, 0.39,
-        0.134, 0.362, 0.127, 0.334, 0.121, 0.304, 0.114, 0.274, 0.109, 0.25, 0.1055, 0.243, 0.1035, 0.256, 0.101, 0.284,
-        0.096, 0.316, 0.089, 0.346, 0.085, 0.372, 0.086, 0.398, 0.0925, 0.43, 0.099, 0.462, 0.104, 0.498, 0.106, 0.54,
-        0.104, 0.585, 0.099, 0.63, 0.092, 0.672, 0.085, 0.706, 0.083, 0.732, 0.0865, 0.76, 0.09, 0.792, 0.087, 0.83,
-        0.078, 0.872, 0.069, 0.912, 0.066, 0.94, 0.071, 0.96, 0.084, 0.978, 0.089, 0.99, 0.08, 0.998, 0.06, 0.999,
-        0.047, 0.991, 0.043, 0.972, 0.044, 0.945, 0.043, 0.91, 0.041, 0.872, 0.04, 0.83, 0.043, 0.792, 0.043, 0.756,
-        0.04, 0.724, 0.035, 0.69, 0.028, 0.645, 0.019, 0.598, 0.01, 0.562, 0.002, 0.543
+    /// Außenseite rechts: Scheitel, Hals, Schulter, Hand, zurück bis in die Achsel.
+    private static let outer: [Double] = [
+        0.004, 0, 0.022, 0.003, 0.036, 0.013, 0.0435, 0.031, 0.0445, 0.05, 0.0475, 0.056, 0.0485, 0.066,
+        0.0455, 0.07594, 0.04238, 0.08594, 0.03903, 0.09763, 0.03606, 0.11138, 0.034, 0.126, 0.0385, 0.138, 0.052, 0.1485,
+        0.071, 0.156, 0.092, 0.162, 0.11, 0.1695, 0.1235, 0.181, 0.1318, 0.196, 0.1365, 0.214, 0.1382, 0.233,
+        0.1378, 0.252, 0.13899, 0.27275, 0.14133, 0.294, 0.14466, 0.31512, 0.14848, 0.33537, 0.15301, 0.3555, 0.15836, 0.37712,
+        0.16366, 0.40075, 0.16809, 0.425, 0.17222, 0.44738, 0.17741, 0.46613, 0.184, 0.482, 0.1895, 0.5, 0.19, 0.522,
+        0.1855, 0.54, 0.179, 0.545, 0.1755, 0.534, 0.173, 0.52, 0.1665, 0.51, 0.1625, 0.497, 0.1625, 0.478,
+        0.15713, 0.45206, 0.14944, 0.424, 0.13987, 0.39481, 0.13037, 0.36613, 0.12206, 0.33813, 0.115, 0.31088, 0.10894, 0.28487,
+        0.1035, 0.26, 0.1005, 0.247
+    ]
+    /// Ab hier liegt die Innenseite des Arms (Punkt-Nummer in `outer`).
+    private static let innerArm = 42
+
+    /// Rumpf und Bein rechts: Achsel, Taille, Hüfte, Fuß, Schritt.
+    private static let inner: [Double] = [
+        0.0985, 0.2495, 0.0985, 0.262, 0.09709, 0.28281, 0.09474, 0.3045, 0.09136, 0.32706, 0.08783, 0.34994, 0.08547, 0.37269,
+        0.08536, 0.39538, 0.08776, 0.41856, 0.09184, 0.443, 0.09631, 0.46925, 0.1005, 0.497, 0.1025, 0.53, 0.1022, 0.565,
+        0.0992, 0.605, 0.0938, 0.648, 0.0878, 0.688, 0.0838, 0.718, 0.0832, 0.742, 0.0862, 0.768, 0.0885, 0.798,
+        0.086, 0.834, 0.0785, 0.874, 0.07, 0.912, 0.0668, 0.94, 0.072, 0.962, 0.085, 0.98, 0.089, 0.991,
+        0.08, 0.999, 0.06, 1, 0.047, 0.992, 0.043, 0.972, 0.044, 0.945, 0.043, 0.91, 0.0405, 0.872,
+        0.0395, 0.832, 0.0425, 0.795, 0.0425, 0.757, 0.0395, 0.724, 0.0345, 0.69, 0.0275, 0.645, 0.0185, 0.6,
+        0.0105, 0.568, 0.002, 0.55
     ]
 
-    private static let leftSide: [Double] = [
-        -0.006, 0.556, -0.01, 0.6, -0.015, 0.65, -0.018, 0.694, -0.019, 0.728, -0.017, 0.758, -0.02, 0.794, -0.022, 0.832,
-        -0.019, 0.876, -0.015, 0.916, -0.013, 0.948, -0.012, 0.974, -0.017, 0.992, -0.031, 1, -0.05, 0.998, -0.057, 0.988,
-        -0.053, 0.972, -0.043, 0.954, -0.04, 0.934, -0.045, 0.9, -0.056, 0.858, -0.066, 0.818, -0.069, 0.784, -0.065, 0.752,
-        -0.063, 0.728, -0.068, 0.7, -0.08, 0.66, -0.092, 0.612, -0.1, 0.566, -0.104, 0.52, -0.102, 0.48, -0.096, 0.446,
-        -0.089, 0.414, -0.086, 0.386, -0.088, 0.358, -0.094, 0.328, -0.1, 0.296, -0.104, 0.264, -0.1065, 0.248, -0.111, 0.254,
-        -0.117, 0.28, -0.124, 0.312, -0.13, 0.342, -0.138, 0.372, -0.149, 0.402, -0.16, 0.434, -0.168, 0.462, -0.17, 0.482,
-        -0.169, 0.5, -0.173, 0.512, -0.178, 0.524, -0.182, 0.54, -0.189, 0.55, -0.196, 0.544, -0.201, 0.524, -0.2, 0.5,
-        -0.193, 0.48, -0.185, 0.462, -0.181, 0.44, -0.176, 0.408, -0.168, 0.374, -0.158, 0.346, -0.152, 0.322, -0.147, 0.294,
-        -0.142, 0.264, -0.14, 0.234, -0.135, 0.208, -0.125, 0.189, -0.107, 0.176, -0.081, 0.167, -0.052, 0.156, -0.036, 0.143,
-        -0.0335, 0.129, -0.033, 0.112, -0.038, 0.097, -0.0405, 0.082, -0.044, 0.078, -0.0475, 0.066, -0.046, 0.056, -0.043, 0.052,
-        -0.0425, 0.033, -0.035, 0.014, -0.018, 0.003
-    ]
-
-    /// Stützpunkte der Linie, im Uhrzeigersinn ab dem Scheitel.
+    /// Stützpunkte der Linie, im Uhrzeigersinn ab dem Scheitel. Die linke Seite ist das Spiegelbild mit kleinen
+    /// Abweichungen: Kein Körper ist genau gleich.
     static func anchors(_ variation: Variation = Variation()) -> [CGPoint] {
-        let flat = rightSide + leftSide
+        let right = side(variation)
+        let left: [CGPoint] = right.reversed().map { point in
+            let y = Double(point.y)
+            let wider: Double = y > 0.3 && Double(point.x) > 0.107 ? 0.008 * (y - 0.3) : 0
+            let lower: Double = y > 0.14 && y < 0.3 ? 0.0015 : 0
+            return CGPoint(x: -(Double(point.x) + wider), y: y * 0.9985 + lower)
+        }
         let angle: Double = variation.lean * Double.pi / 180
         let cosine: Double = cos(angle), sine: Double = sin(angle)
-        var result: [CGPoint] = []
-        for index in stride(from: 0, to: flat.count, by: 2) {
-            let y: Double = flat[index + 1]
-            let x: Double = shifted(flat[index], y, variation)
-            let fromMiddle: Double = y - 0.5
+        return (right + left).map { point in
+            let x = Double(point.x)
+            let fromMiddle: Double = Double(point.y) - 0.5
             let turnedX: Double = x * cosine - fromMiddle * sine
             let turnedY: Double = x * sine + fromMiddle * cosine
-            result.append(CGPoint(x: turnedX, y: turnedY + 0.5))
+            return CGPoint(x: turnedX, y: turnedY + 0.5)
         }
-        return result
     }
 
-    private static func shifted(_ x: Double, _ y: Double, _ variation: Variation) -> Double {
-        guard y > 0.1, y < 0.56 else { return x }
-        let side: Double = x > 0 ? 1 : -1
-        let distance = abs(x)
-        let isTorso = y < 0.24 || distance < 0.107
-        if y < 0.24 {
-            return distance > 0.05 ? x + side * variation.shoulders * min(1, (distance - 0.05) / 0.06) : x
+    /// Rechte Hälfte. Schulter und Taille ändern sich weich um ihre Mitte herum, alles andere bleibt gleich.
+    private static func side(_ variation: Variation) -> [CGPoint] {
+        var points: [CGPoint] = []
+        for index in 0..<(outer.count / 2) {
+            var x = outer[index * 2]
+            let y = outer[index * 2 + 1]
+            if index < innerArm, x > 0.05, y > 0.145, y < 0.36 {
+                x += variation.shoulders * bump(y, middle: 0.215, above: 0.03, below: 0.06) * min(1, (x - 0.05) / 0.05)
+            }
+            if y > 0.24, x > 0.1 { x += variation.arms * (y - 0.24) / 0.3 }
+            points.append(CGPoint(x: x, y: y))
         }
-        if !isTorso {
-            return x + side * (variation.shoulders + variation.arms * (y - 0.24) / 0.3)
+        for index in 0..<(inner.count / 2) {
+            let y = inner[index * 2 + 1]
+            let change: Double = y < 0.54 ? variation.waist * bump(y, middle: 0.378, above: 0.062, below: 0.055) : 0
+            points.append(CGPoint(x: inner[index * 2] + change, y: y))
         }
-        let bell = exp(-pow((y - 0.385) / 0.065, 2))
-        return x + side * (variation.shoulders * max(0, 1 - (y - 0.24) / 0.08) + variation.waist * bell)
+        return points
+    }
+
+    private static func bump(_ y: Double, middle: Double, above: Double, below: Double) -> Double {
+        exp(-pow((y - middle) / (y < middle ? above : below), 2))
     }
 
     /// Weiche, geschlossene Kurve durch alle Stützpunkte (Catmull-Rom), in Körperhöhen.
@@ -140,17 +150,37 @@ enum ExampleBody {
     /// Linie, die im leeren Zustand gestrichelt steht („Hier entsteht deine Linie“).
     static let template: BodyOutline? = BodyOutline.trace(mask())
 
-    /// Neutrales Beispiel-Bild statt eines Körperfotos: Fläche in Grau auf hellem Grau, kein Gesicht, kein echter Mensch.
+    /// Neutrales Beispiel-Bild statt eines Körperfotos: graue Fläche in einem leeren Raum, kein Gesicht, kein echter Mensch.
     static func picture(_ variation: Variation = Variation(), size: CGSize = CGSize(width: 900, height: 1200), scale: Double = 0.86, center: Double = 0.5) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
         return UIGraphicsImageRenderer(size: size, format: format).image { context in
-            UIColor(red: 0.86, green: 0.88, blue: 0.91, alpha: 1).setFill()
-            context.fill(CGRect(origin: .zero, size: size))
+            drawRoom(in: context, size: size)
             UIColor(red: 0.62, green: 0.66, blue: 0.73, alpha: 1).setFill()
             context.cgContext.addPath(path(in: size, variation: variation, scale: scale, center: center))
             context.cgContext.fillPath()
         }
+    }
+
+    /// Derselbe Raum ohne Figur: steht in Bildschirmfotos anstelle des Kamerabilds.
+    static func room(size: CGSize = CGSize(width: 900, height: 1200)) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        return UIGraphicsImageRenderer(size: size, format: format).image { drawRoom(in: $0, size: size) }
+    }
+
+    /// Wand mit Türrahmen, Fußleiste, Boden.
+    private static func drawRoom(in context: UIGraphicsImageRendererContext, size: CGSize) {
+        func fill(_ red: CGFloat, _ green: CGFloat, _ blue: CGFloat, _ rect: CGRect) {
+            UIColor(red: red, green: green, blue: blue, alpha: 1).setFill()
+            context.fill(CGRect(x: rect.minX * size.width, y: rect.minY * size.height, width: rect.width * size.width, height: rect.height * size.height))
+        }
+        fill(0.88, 0.89, 0.92, CGRect(x: 0, y: 0, width: 1, height: 1))
+        fill(0.76, 0.78, 0.83, CGRect(x: 0, y: 0, width: 0.103, height: 0.548))
+        fill(0.94, 0.95, 0.96, CGRect(x: 0, y: 0, width: 0.095, height: 0.542))
+        fill(0.96, 0.96, 0.97, CGRect(x: 0, y: 0.717, width: 1, height: 0.017))
+        fill(0.68, 0.71, 0.77, CGRect(x: 0, y: 0.734, width: 1, height: 0.266))
     }
 }

@@ -12,20 +12,25 @@
 | Abos | `formwerk.premium.yearly` (Vorschlag 39,99 €, 7 Tage gratis), `formwerk.premium.monthly` (9,99 €), kein Wochenabo |
 | Gratis | 2 KI-Auswertungen; ohne Grenze: Fotos ohne KI speichern, ältere Fotos einlesen, Vergleich, Körperlinie, Export |
 | Aufbau | eigene flache Menüleiste mit 4 Plätzen, Knopf für die Kamera im Inhalt, „Plan, dann App“ |
-| Farben | Grund `#F5F7FA`, Schrift `#0E1116`, eine Aktionsfarbe `#3D3DF5` (dunkel aufgehellt), keine Verläufe, keine Karten |
-| Bildmotiv | Körperlinie auf einem Maßband: 12 Wochen, Körperfett-Spanne und Zeitleiste sind Maßbänder, die Trainingswoche ist eine Strichliste |
-| Symbol | `icon_motif.py` zeichnet App-Symbol und Willkommensbild aus derselben Linie wie `ExampleBody.swift` |
+| Farben | Weiß und Schwarz `#0E1116`, Knöpfe schwarz (dunkel hell). Blau `#3D3DF5` (dunkel `#7C7CFF`) nur für den Spalt zwischen erster und neuester Linie, nie für Knöpfe |
+| Bildmotiv | Eine große Körperlinie je Seite, der blaue Spalt zeigt die Veränderung seit dem ersten Foto. Einzelheiten: `LEITBILD.md` |
+| Symbol | `icon_motif.py` zeichnet das App-Symbol. Alle Beispiel-Figuren in der App zeichnet `ExampleBody.swift` |
 
 ## Eigener Nutzen
 - **Körperlinie:** Außenlinie des Körpers, auf dem iPhone mit Apples Personen-Erkennung (Vision) berechnet (`Outline.swift`,
   `OutlineVision.swift`). Alle Check-ins liegen gleich groß übereinander.
 - **Maße nur bei gleicher Aufnahme:** Schultern und Taille in Prozent zur Körperhöhe. Weichen Haltung, Neigung, Abstand
   oder Armhaltung ab, nennt die App den Grund und zeigt keine Zahl. Unter 2 % gilt als gleich.
+- **Blauer Spalt:** überall dieselbe Rechnung (`LineGap`, `LineStory`): neueste gegen erste brauchbare Linie. Blau steht nur an Schulter
+  und Rumpfseite, nur in der gemessenen Richtung und nie bei „gleich“ oder ungleichen Aufnahmen. Bewegte Arme zählen nicht.
+- **Verlauf mit echten Abständen:** jedes Foto auf seinem Datum, ausgelassene Termine als offener Kreis, der nächste ist eingetragen
+  (`HistoryAxis`). Umschaltbar auf Taille, Körperfett, Muskeln, Gewicht und Maßband.
 - **Zeitleiste im Vergleich:** Am Punkt ziehen, und die Linie wandert von Foto zu Foto. Zwischenstände sind als gerechnet
   beschriftet, nach dem Loslassen rastet der Punkt am nächsten Foto ein (`LineMorph`, `LineTimeline`).
 - **Prüfung gleich nach der Aufnahme:** Passt das Foto zum letzten? Sonst steht der Grund da, solange das iPhone noch
   aufgebaut ist (`ShotCheck`, nur auf dem iPhone).
-- **Eigene Kamera:** letztes Foto durchscheinend mit seiner Körperlinie als Schablone, Selbstauslöser 3 oder 10 Sekunden mit Lampen-Blinken.
+- **Eigene Kamera:** die letzte Körperlinie hell im abgedunkelten Bild als Schablone (ausblendbar), Selbstauslöser 3 oder 10 Sekunden mit
+  Lampen-Blinken.
 - **Ältere Fotos einlesen** mit dem Aufnahmedatum aus dem Bild, ohne KI und gratis.
 - Vergleich als Linie, mit Schieber oder zwei Fotos; Fotos werden automatisch auf gleiche Größe gebracht.
 - Gewicht und Taille (Maßband) von Hand, Training abhaken und zurücknehmen, 12-Wochen-Termine,
@@ -33,7 +38,7 @@
 
 ## Schutz
 - Fotos liegen als Dateien im App-Ordner `CheckInFotos` (Dateischutz „vollständig“: gesperrt, solange das iPhone gesperrt
-  ist), nicht in der Mediathek und nicht in der iPhone-Sicherung (Schalter im Profil). Datenbank im gesperrten Ordner `Verlauf`.
+  ist), nicht in der Mediathek und nicht in der iPhone-Sicherung (Schalter unter „Ich“). Datenbank im gesperrten Ordner `Verlauf`.
 - App-Umschalter zeigt nie ein Foto; freiwillige Sperre mit Face ID oder Code.
 - Löschen entfernt Eintrag, Fotodateien, Zwischenspeicher der KI-Antworten und Zwischendateien.
 - Alterstor: Der Kern fragt nur das Jahr. Die App verlangt 19 Kalenderjahre, damit niemand noch 17 ist. Die KI lehnt Fotos
@@ -49,11 +54,15 @@
 - Check-in nach weniger als 3 Tagen: freundliche Rückfrage.
 
 ## Braucht Inhaber
-- **Foto mit Rechten:** Beispiele sind gezeichnete, neutrale Flächen (`ExampleBody.swift`), kein echter Mensch. Für den
-  App Store wäre ein echtes Foto mit schriftlicher Freigabe besser.
 - Name und Anschrift in `docs/formwerk/privacy.html`.
 - Altersfreigabe 18+ in App Store Connect; Datenschutz-Angaben: Fotos und Gesundheit (Größe, Gewicht), nicht mit der Person verknüpft.
 - Rechtliche Prüfung der Einwilligung (Körperfotos, DSGVO Art. 9) und Markenrecherche zum Namen.
+
+## Fotos vor dem Store
+In der App stecken keine Fotos. Alle Figuren und der Raum in den Bildschirmfotos sind gezeichnet und so beschriftet. Für den Store fehlen:
+- leerer, heller Raum mit freier Wand, vom angelehnten iPhone aus aufgenommen (Kamera-Seite)
+- dieselbe erwachsene Person (30 oder älter) zweimal von vorn, 6 bis 12 Wochen Abstand, eng anliegende Sportkleidung, mit schriftlicher
+  Freigabe (Ergebnis und Vergleich)
 
 ## Datenblatt: was das iPhone verlässt
 

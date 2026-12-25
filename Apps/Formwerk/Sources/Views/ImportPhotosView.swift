@@ -13,7 +13,6 @@ struct ImportPhotosView: View {
         let dateFromPhoto: Bool
     }
 
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.modelContext) private var context
@@ -45,7 +44,8 @@ struct ImportPhotosView: View {
                 }
                 .disabled(isWorking)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(20)
+                .padding(.horizontal, FormLayout.margin)
+                .padding(.vertical, 16)
             }
             .background(Ink.ground.ignoresSafeArea())
             .navigationTitle(T("import.title"))
@@ -54,7 +54,7 @@ struct ImportPhotosView: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
             }
         }
-        .tint(theme.accent)
+        .tint(Ink.text)
         .onChange(of: picked) { _, new in
             guard !new.isEmpty else { return }
             picked = []
@@ -153,7 +153,6 @@ struct ImportPhotosView: View {
 
 /// Gewicht oder Taillenmaß von Hand eintragen, ohne Foto.
 struct MeasureSheet: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
@@ -206,7 +205,7 @@ struct MeasureSheet: View {
                 }
             }
         }
-        .tint(theme.accent)
+        .tint(Ink.text)
         .privacyShield()
     }
 

@@ -10,7 +10,7 @@
  "regions": [
   {
    "region": "shoulders",
-   "score": 6,
+   "score": 3.5,
    "comment": "Vorn kräftig, seitlich noch Luft nach oben."
   },
   {
@@ -30,7 +30,7 @@
   },
   {
    "region": "core",
-   "score": 5,
+   "score": 3.5,
    "comment": "Stabil, seitlich noch wenig Zug."
   },
   {
@@ -52,8 +52,8 @@
    "region": "shoulders",
    "why": "Die seitliche Schulter hat noch am meisten Potenzial.",
    "exercises": [
-    "Schulterdrücken",
-    "Seitheben"
+    "Seitheben",
+    "Schulterdrücken"
    ]
   },
   {

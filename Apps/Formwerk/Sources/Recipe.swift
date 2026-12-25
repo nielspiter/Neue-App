@@ -5,10 +5,11 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "physique"
 
-    /// Ruhiger, technischer Auftritt: kühles Hellgrau, eine Aktionsfarbe, keine Verläufe.
+    /// Ruhiger Auftritt in Schwarz und Weiß. Blau gehört nur dem Spalt zwischen den Linien und nie einem Knopf.
     static let theme: Theme = {
         var theme = Theme.premium(
-            accent: Color(hex: 0x3D3DF5),
+            accent: Ink.text,
+            onAccent: Ink.onText,
             scanSymbol: "camera",
             layout: LayoutVariants(
                 shell: .quiet,
@@ -26,6 +27,7 @@ enum AppRecipe {
             )
         )
         theme.cornerRadius = 20
+        theme.buttonShape = .capsule
         theme.page = Ink.ground
         return theme
     }()
@@ -81,22 +83,10 @@ enum AppRecipe {
         ]
     }
 
-    static func paywall(plan: BodyPlan?, now: Date = .now) -> PaywallContent {
-        // Ein Datum nennt die Überschrift nur, solange der Plan noch läuft.
-        let running = plan.flatMap { $0.isOver(now: now) ? nil : $0 }
-        var content = PaywallContent(
-            headline: running.map { T("paywall.headline.plan", $0.blockEnd.longDayTogether) } ?? T("paywall.headline"),
-            subheadline: T("paywall.sub"),
-            benefits: [
-                PaywallBenefit(systemImage: "camera", text: T("paywall.b.checkins")),
-                PaywallBenefit(systemImage: "list.bullet", text: T("paywall.b.levels")),
-                PaywallBenefit(systemImage: "dumbbell", text: T("paywall.b.focus"))
-            ],
-            symbol: "camera",
-            freeNote: T("paywall.free", freeScans)
-        )
-        content.monthlyPriceFormat = T("paywall.permonth")
-        return content
+    /// Inhalt für den Kern; gezeigt wird die eigene Bezahlseite der App (`FormPaywall`).
+    static var paywall: PaywallContent {
+        PaywallContent(headline: T("pay.title"), benefits: [PaywallBenefit(systemImage: "camera", text: T("pay.all"))],
+                       symbol: "camera", freeNote: T("pay.free"))
     }
 
     /// Auswertung der schon aufgenommenen Fotos. Aufgenommen wird mit der eigenen Kamera der App (`CheckInCamera`).
@@ -110,15 +100,8 @@ enum AppRecipe {
                 ExtraShot(title: T("photo.back"), hint: T("camera.hint.back"))
             ],
             consentNote: T("consent.note"),
-            // Letzte Check-in-Fotos durchscheinend in der Kamera. Bleibt auf dem Gerät.
-            referenceImages: referenceImages(from: previous),
             context: { analysisContext(plan: plan, previous: previous) }
         )
-    }
-
-    static func referenceImages(from previous: CheckIn?) -> [UIImage] {
-        guard let previous, let front = PhotoCache.shared.image(for: previous) else { return [] }
-        return [front] + previous.extraPhotoData.compactMap { UIImage(data: $0) }
     }
 
     /// Angaben für die KI. Keine Namen, nur das, was die Schätzung verbessert.
@@ -153,17 +136,6 @@ enum AppRecipe {
 
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .showcase(
-                    imageName: "WelcomeLines",
-                    lines: [
-                        ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.d"), systemImage: "checkmark"),
-                        ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.d"), systemImage: "checkmark")
-                    ],
-                    footnote: T("q.welcome.foot")
-                )
-            ),
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"),
                 kind: .choice([

@@ -6,32 +6,198 @@ struct ContourShape: Shape {
     let outline: BodyOutline
 
     func path(in rect: CGRect) -> Path {
-        var path = Path()
-        guard outline.points.count > 2 else { return path }
-        path.addLines(outline.points.map { Self.place(outline.inBody($0), in: rect) })
-        path.closeSubpath()
-        return path
+        LineShape(points: outline.points.map(outline.inBody)).path(in: rect)
     }
 
     /// Rand oben und unten, damit die dicke Linie nicht angeschnitten wird.
     static let inset: CGFloat = 4
-
-    static func place(_ point: CGPoint, in rect: CGRect) -> CGPoint {
-        let height = rect.height - inset * 2
-        return CGPoint(x: rect.midX + point.x * height, y: rect.minY + inset + point.y * height)
-    }
 }
 
-/// Linie aus Punkten in Körper-Maßen (Beispiel-Linie, Zwischenstand auf der Zeitleiste).
+/// Ganze Linie aus Punkten in Körper-Maßen, eingepasst in die Fläche.
 struct LineShape: Shape {
     let points: [CGPoint]
 
     func path(in rect: CGRect) -> Path {
+        let place = FigurePlace(height: rect.height - ContourShape.inset * 2, axisX: rect.midX, crownY: rect.minY + ContourShape.inset)
+        return SmoothLine.closed(points.map(place.point))
+    }
+}
+
+/// Wo und wie groß eine Körperlinie steht. Die Figur darf weit über die Fläche hinausragen: So wird die Linie nah herangeholt.
+struct FigurePlace: Equatable {
+    /// Körperhöhe in Punkten.
+    var height: CGFloat
+    /// Körpermitte.
+    var axisX: CGFloat
+    /// Scheitel.
+    var crownY: CGFloat
+
+    func point(_ body: CGPoint) -> CGPoint {
+        CGPoint(x: axisX + body.x * height, y: crownY + body.y * height)
+    }
+}
+
+/// Weiche Kurven durch Punkte (Catmull-Rom): Auch stark vergrößert hat die Linie keine Ecken.
+enum SmoothLine {
+    static func closed(_ points: [CGPoint]) -> Path {
+        guard points.count > 2 else { return Path() }
         var path = Path()
-        guard points.count > 2 else { return path }
-        path.addLines(points.map { ContourShape.place($0, in: rect) })
+        path.move(to: points[0])
+        let count = points.count
+        for index in 0..<count {
+            add(to: &path, points[(index + count - 1) % count], points[index], points[(index + 1) % count], points[(index + 2) % count])
+        }
         path.closeSubpath()
         return path
+    }
+
+    static func open(_ points: [CGPoint]) -> Path {
+        guard points.count > 1 else { return Path() }
+        var path = Path()
+        path.move(to: points[0])
+        let last = points.count - 1
+        for index in 0..<last {
+            add(to: &path, points[max(index - 1, 0)], points[index], points[index + 1], points[min(index + 2, last)])
+        }
+        return path
+    }
+
+    /// Fläche zwischen zwei offenen Kurven.
+    static func between(_ first: [CGPoint], _ second: [CGPoint]) -> Path {
+        guard first.count > 1, second.count > 1 else { return Path() }
+        var path = Path()
+        path.addLines(first + second.reversed())
+        path.closeSubpath()
+        return path
+    }
+
+    private static func add(to path: inout Path, _ a: CGPoint, _ b: CGPoint, _ c: CGPoint, _ d: CGPoint) {
+        let one = CGPoint(x: b.x + (c.x - a.x) / 6, y: b.y + (c.y - a.y) / 6)
+        let two = CGPoint(x: c.x - (d.x - b.x) / 6, y: c.y - (d.y - b.y) / 6)
+        path.addCurve(to: c, control1: one, control2: two)
+    }
+}
+
+/// Körperlinie auf dem Weg von `from` (0) nach `to` (1).
+private struct FigureShape: Shape {
+    var from: [CGPoint] = []
+    let to: [CGPoint]
+    let place: FigurePlace
+    var part: CGFloat = 1
+
+    var animatableData: CGFloat {
+        get { part }
+        set { part = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        SmoothLine.closed(LineMorph.blend(from, to, part: part).map(place.point))
+    }
+}
+
+/// Der Spalt zwischen der ersten Linie und ihrem Stand auf dem Weg zur neuesten.
+private struct GapShape: Shape {
+    let from: [CGPoint]
+    let to: [CGPoint]
+    let sides: LineGap.Sides
+    let place: FigurePlace
+    var part: CGFloat = 1
+
+    var animatableData: CGFloat {
+        get { part }
+        set { part = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        for piece in LineGap.pieces(from: from, to: LineMorph.blend(from, to, part: part), sides: sides) {
+            path.addLines(piece.map(place.point))
+            path.closeSubpath()
+        }
+        return path
+    }
+}
+
+/// Markenzeichen: Körperfläche, blauer Spalt, erste Linie grau, neueste Linie schwarz.
+struct GapFigure: View {
+    /// Leer = nur eine Linie, kein Vergleich.
+    var first: [CGPoint] = []
+    let newest: [CGPoint]
+    var sides = LineGap.Sides()
+    /// Die erste Linie auch dann zeigen, wenn sich nichts messbar verändert hat.
+    var showsFirst = false
+    let place: FigurePlace
+    var lineWidth: CGFloat = 2.6
+    var oldWidth: CGFloat = 1.4
+    var lineColor: Color = Ink.text
+    var gapColor: Color = Ink.gap
+    /// Über einem Foto bleibt der Körper frei.
+    var fillsBody = true
+    /// 0 = Stand des ersten Fotos, 1 = neuester Stand.
+    var part: CGFloat = 1
+
+    var body: some View {
+        ZStack {
+            if fillsBody { FigureShape(from: first, to: newest, place: place, part: part).fill(Ink.body) }
+            if !first.isEmpty, showsFirst || !sides.isEmpty {
+                GapShape(from: first, to: newest, sides: sides, place: place, part: part).fill(gapColor)
+                FigureShape(to: first, place: place).stroke(Ink.lineOld, style: StrokeStyle(lineWidth: oldWidth, lineJoin: .round))
+            }
+            FigureShape(from: first, to: newest, place: place, part: part)
+                .stroke(lineColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Gestrichelte Vorlage, solange es noch kein eigenes Foto gibt.
+struct TemplateFigure: View {
+    let place: FigurePlace
+
+    var body: some View {
+        FigureShape(to: ExampleBody.curve(), place: place)
+            .stroke(Ink.lineOld, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [6, 8]))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// Zeichnung oben und unten weich auslaufen lassen und an der Fläche abschneiden.
+    func fadesOut(top: CGFloat = 0, bottom: CGFloat = 0) -> some View {
+        mask {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: top)
+                Rectangle().fill(.black)
+                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: bottom)
+            }
+        }
+    }
+}
+
+/// Die Linie wächst beim ersten Ansehen einmal vom ersten zum neuesten Stand, danach steht das Endbild.
+struct GrowingGap<Content: View>: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Kennung des neuesten Fotos; je Kennung läuft die Bewegung einmal.
+    let id: String
+    let storageKey: String
+    @ViewBuilder let content: (CGFloat) -> Content
+    @State private var part: CGFloat = 0
+
+    private var wasShown: Bool { reduceMotion || UserDefaults.standard.string(forKey: storageKey) == id }
+
+    var body: some View {
+        content(wasShown ? 1 : part)
+            .task(id: id) {
+                guard !wasShown else { return }
+                part = 0
+                try? await Task.sleep(nanoseconds: 250_000_000)
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeInOut(duration: 0.9)) { part = 1 }
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                UserDefaults.standard.set(id, forKey: storageKey)
+            }
     }
 }
 
@@ -40,128 +206,44 @@ struct PhotoLine: Shape {
     let outline: BodyOutline
     /// Breite durch Höhe des Fotos.
     let aspect: CGFloat
+    /// Alles außerhalb der Linie statt der Linie selbst (zum Abdunkeln, mit `FillStyle(eoFill: true)` füllen).
+    var isOutside = false
 
     func path(in rect: CGRect) -> Path {
-        var path = Path()
-        guard outline.points.count > 2 else { return path }
+        guard outline.points.count > 2 else { return Path() }
         let height = max(rect.height, rect.width / max(aspect, 0.01))
         let left = rect.minX + (rect.width - height * aspect) / 2
         let top = rect.minY + (rect.height - height) / 2
-        path.addLines(outline.points.map { CGPoint(x: left + $0.x * height, y: top + $0.y * height) })
-        path.closeSubpath()
+        var path = isOutside ? Path(rect) : Path()
+        path.addPath(SmoothLine.closed(outline.points.map { CGPoint(x: left + $0.x * height, y: top + $0.y * height) }))
         return path
     }
 }
 
-/// Markenzeichen: alle Körperlinien übereinander. Älteste dünn und hell, heute kräftig in der Aktionsfarbe.
-struct ContourStack: View {
-    @Environment(\.theme) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Älteste zuerst.
-    let outlines: [BodyOutline]
-    var draws = true
-    /// `false`: Keine Linie steht hervor (die Aufnahmen lassen sich nicht vergleichen).
-    var highlightsNewest = true
-    @State private var shown: CGFloat = 0
-
-    var body: some View {
-        ZStack {
-            if outlines.isEmpty {
-                if let template = ExampleBody.template {
-                    ContourShape(outline: template)
-                        .stroke(Ink.lineOld, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [5, 6]))
-                }
-            } else {
-                ForEach(outlines.indices, id: \.self) { index in
-                    line(index)
-                }
-            }
-        }
-        .onAppear {
-            if reduceMotion || !draws { shown = 1 } else { withAnimation(.easeInOut(duration: 1.1)) { shown = 1 } }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(outlines.isEmpty ? T("contour.a11y.empty") : T("contour.a11y", outlines.count))
-    }
-
-    @ViewBuilder
-    private func line(_ index: Int) -> some View {
-        let isNewest = highlightsNewest && index == outlines.count - 1
-        if isNewest {
-            ContourShape(outline: outlines[index])
-                .trim(from: 0, to: shown)
-                .stroke(theme.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-        } else {
-            ContourShape(outline: outlines[index])
-                .stroke(Ink.line(index, of: highlightsNewest ? outlines.count - 1 : outlines.count), style: StrokeStyle(lineWidth: index == 0 ? 1 : 1.4, lineJoin: .round))
-        }
-    }
-}
-
-/// Maßlinien an Schultern und Taille mit der Veränderung. Nur zeigen, wenn beide Fotos gleich ausgerichtet sind.
-struct ContourMeasures: View {
-    let outline: BodyOutline
-    let comparison: OutlineComparison
-
-    var body: some View {
-        GeometryReader { geo in
-            let rect = CGRect(origin: .zero, size: geo.size)
-            if let span = outline.shoulders, let change = comparison.shoulders {
-                measure(span, change, title: T("measure.shoulders"), in: rect)
-            }
-            if let span = outline.waist, let change = comparison.waist {
-                measure(span, change, title: T("measure.waist"), in: rect)
-            }
-        }
-        .dynamicTypeSize(...DynamicTypeSize.large)
-        .accessibilityHidden(true)
-    }
-
-    private func measure(_ span: BodyOutline.Span, _ change: OutlineComparison.Change, title: String, in rect: CGRect) -> some View {
-        let left = ContourShape.place(outline.inBody(CGPoint(x: span.left, y: span.y)), in: rect)
-        let right = ContourShape.place(outline.inBody(CGPoint(x: span.right, y: span.y)), in: rect)
-        // Die Beschriftung steht rechts neben den Händen, die Maßlinie läuft dorthin aus.
-        let labelX = min(rect.midX + rect.height * 0.215, rect.maxX - 74)
-        return ZStack(alignment: .topLeading) {
-            Path { path in
-                path.move(to: left)
-                path.addLine(to: right)
-                for end in [left, right] {
-                    path.move(to: CGPoint(x: end.x, y: end.y - 5))
-                    path.addLine(to: CGPoint(x: end.x, y: end.y + 5))
-                }
-            }
-            .stroke(Ink.text, lineWidth: 1)
-            Path { path in
-                path.move(to: right)
-                path.addLine(to: CGPoint(x: labelX - 4, y: right.y))
-            }
-            .stroke(Ink.sub, style: StrokeStyle(lineWidth: 0.8, dash: [2, 3]))
-            VStack(alignment: .leading, spacing: 0) {
-                Text(title).font(.caption).foregroundStyle(Ink.sub)
-                Text(change.text).font(.wide(.subheadline, .semibold)).monospacedDigit().foregroundStyle(Ink.text)
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .frame(width: max(rect.maxX - labelX, 40), alignment: .leading)
-            .position(x: labelX + max(rect.maxX - labelX, 40) / 2, y: right.y)
-        }
-    }
-}
-
-/// Foto, so verschoben und vergrößert, dass der Körper immer gleich groß an derselben Stelle steht.
+/// Foto, so verschoben und vergrößert, dass Schultern bis Hüfte immer gleich groß an derselben Stelle stehen.
 /// Ohne Linie (Körper nicht gefunden) füllt das Foto die Fläche.
 struct AlignedPhoto: View {
     let image: UIImage?
     let outline: BodyOutline?
 
-    static let bodyShare: CGFloat = 0.9
+    /// Ausschnitt in Körperhöhen: 0,12 bis 0,56 hoch und so breit, dass beide Arme hineinpassen.
+    static let top: CGFloat = 0.12
+    static let tall: CGFloat = 0.44
+    static let wide: CGFloat = 0.36
+    static let aspect: CGFloat = wide / tall
 
-    /// Rahmen des ganzen Fotos in einer Fläche der Größe `size`.
+    /// Lage der Körperlinie in einer Fläche der Größe `size`.
+    static func place(in size: CGSize) -> FigurePlace {
+        let height = min(size.height / tall, size.width / wide)
+        return FigurePlace(height: height, axisX: size.width / 2, crownY: size.height / 2 - (top + tall / 2) * height)
+    }
+
+    /// Rahmen des ganzen Fotos in dieser Fläche.
     static func frame(for outline: BodyOutline, in size: CGSize) -> CGRect {
-        let height = size.height * bodyShare / CGFloat(max(outline.bodyHeight, 0.05))
-        let top = size.height * (1 - bodyShare) / 2 - CGFloat(outline.top) * height
-        return CGRect(x: size.width / 2 - CGFloat(outline.axis) * height, y: top, width: height * CGFloat(outline.aspect), height: height)
+        let place = Self.place(in: size)
+        let height = place.height / CGFloat(max(outline.bodyHeight, 0.05))
+        return CGRect(x: place.axisX - CGFloat(outline.axis) * height, y: place.crownY - CGFloat(outline.top) * height,
+                      width: height * CGFloat(outline.aspect), height: height)
     }
 
     var body: some View {
@@ -187,9 +269,21 @@ struct AlignedPhoto: View {
     }
 }
 
-/// Foto mit der gefundenen Körperlinie darüber (Ergebnis-Seite).
+/// Neue Linie und Spalt genau über einem `AlignedPhoto` des neuesten Fotos.
+struct AlignedLine: View {
+    let story: LineStory
+
+    var body: some View {
+        GeometryReader { geo in
+            GapFigure(first: story.first, newest: story.newest, sides: story.sides, place: AlignedPhoto.place(in: geo.size),
+                      lineWidth: 2, oldWidth: 1, lineColor: .white, gapColor: Color(hex: 0x3D3DF5), fillsBody: false)
+        }
+        .clipped()
+    }
+}
+
+/// Foto mit der gefundenen Körperlinie darüber.
 struct PhotoWithContour: View {
-    @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let image: UIImage
     let outline: BodyOutline?
@@ -203,7 +297,7 @@ struct PhotoWithContour: View {
                 if let outline {
                     PhotoLine(outline: outline, aspect: image.size.width / max(image.size.height, 1))
                     .trim(from: 0, to: shown)
-                    .stroke(theme.accent, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .stroke(.white, style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
                     .onAppear {
                         if reduceMotion { shown = 1 } else { withAnimation(.easeInOut(duration: 1.2)) { shown = 1 } }
                     }
@@ -213,131 +307,5 @@ struct PhotoWithContour: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityHidden(true)
-    }
-}
-
-/// Kleines Bild eines Check-ins in Listen: die gezeichnete Linie statt des Körperfotos. So liegt beim Blättern
-/// kein Körperfoto offen. Ohne Linie steht ein leerer Rahmen da.
-struct ContourThumb: View {
-    let outline: BodyOutline?
-
-    var body: some View {
-        Group {
-            if let outline {
-                ContourShape(outline: outline).stroke(Ink.text, style: StrokeStyle(lineWidth: 1.4, lineJoin: .round))
-            } else {
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .strokeBorder(Ink.lineOld, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                    .padding(6)
-            }
-        }
-        .frame(width: 44, height: 72)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Alle Linien zwischen Vorher und Nachher mit Zeitleiste darunter: Am Punkt ziehen, und die Linie wandert von Foto zu Foto.
-struct LineTimeline: View {
-    struct Entry: Equatable {
-        let date: Date
-        let outline: BodyOutline
-    }
-
-    @Environment(\.theme) private var theme
-    /// Nur brauchbare Linien, älteste zuerst, mindestens zwei.
-    let entries: [Entry]
-    let comparison: OutlineComparison
-    let showsNumbers: Bool
-
-    /// 0 = Vorher, 1 = Nachher.
-    @State private var position: Double = ScreenshotSupport.timeline ?? 1
-
-    private var stops: [Double] { LineMorph.stops(entries.map(\.date)) }
-    private var isAtEnd: Bool { position > 0.995 }
-
-    var body: some View {
-        let stops = self.stops
-        let place = LineMorph.segment(at: position, stops: stops)
-        let nearest = LineMorph.nearest(to: position, stops: stops)
-        return VStack(alignment: .leading, spacing: 4) {
-            figure(place)
-            track(stops, nearest: nearest)
-        }
-        .onChange(of: nearest) { _, _ in Haptics.tick() }
-    }
-
-    private func figure(_ place: (index: Int, part: Double)) -> some View {
-        ZStack {
-            ForEach(entries.indices.dropLast(), id: \.self) { index in
-                ContourShape(outline: entries[index].outline)
-                    .stroke(Ink.line(index, of: entries.count - 1), style: StrokeStyle(lineWidth: index == 0 ? 1 : 1.4, lineJoin: .round))
-            }
-            if !isAtEnd, let last = entries.last {
-                ContourShape(outline: last.outline)
-                    .stroke(Ink.lineOld, style: StrokeStyle(lineWidth: 1, lineJoin: .round))
-            }
-            LineShape(points: LineMorph.points(from: entries[place.index].outline, to: entries[place.index + 1].outline, part: place.part))
-                .stroke(theme.accent, style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
-            if isAtEnd, showsNumbers, comparison.isComparable, let last = entries.last {
-                ContourMeasures(outline: last.outline, comparison: comparison)
-            }
-        }
-        .frame(height: 430)
-        .overlay(alignment: .topLeading) {
-            Text(caption(place)).font(.footnote).foregroundStyle(Ink.sub).lineLimit(2).frame(maxWidth: 110, alignment: .leading)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("contour.a11y", entries.count))
-    }
-
-    /// Nur an einem Termin steht ein Datum. Dazwischen ist die Linie gerechnet, und das steht auch da.
-    private func caption(_ place: (index: Int, part: Double)) -> String {
-        if place.part < 0.02 { return entries[place.index].date.longDay }
-        if place.part > 0.98 { return entries[place.index + 1].date.longDay }
-        return T("compare.between")
-    }
-
-    private func track(_ stops: [Double], nearest: Int) -> some View {
-        GeometryReader { geo in
-            let inset: CGFloat = 13
-            let width = max(geo.size.width - inset * 2, 1)
-            let knob = inset + width * CGFloat(position)
-            ZStack {
-                Path { path in
-                    path.move(to: CGPoint(x: inset, y: 22))
-                    path.addLine(to: CGPoint(x: inset + width, y: 22))
-                    for stop in stops {
-                        let x = inset + width * CGFloat(stop)
-                        path.move(to: CGPoint(x: x, y: 13))
-                        path.addLine(to: CGPoint(x: x, y: 31))
-                    }
-                }
-                .stroke(Ink.sub, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
-                Circle().fill(theme.accent)
-                    .overlay { Circle().strokeBorder(Ink.ground, lineWidth: 3) }
-                    .frame(width: 30, height: 30)
-                    .position(x: knob, y: 22)
-            }
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { value in position = min(max(Double((value.location.x - inset) / width), 0), 1) }
-                    .onEnded { _ in
-                        let target = LineMorph.nearest(to: position, stops: stops)
-                        withAnimation(.snappy) { position = stops[target] }
-                    }
-            )
-        }
-        .frame(height: 44)
-        .accessibilityElement()
-        .accessibilityLabel(T("compare.track"))
-        .accessibilityValue(entries[nearest].date.longDay)
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: position = stops[min(nearest + 1, stops.count - 1)]
-            case .decrement: position = stops[max(nearest - 1, 0)]
-            @unknown default: break
-            }
-        }
     }
 }

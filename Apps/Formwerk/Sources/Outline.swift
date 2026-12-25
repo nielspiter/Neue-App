@@ -122,6 +122,30 @@ struct BodyMask {
     }
 }
 
+extension BodyMask {
+    /// Randpunkte genauer als ein Bildpunkt: Die weichen Graustufen am Rand sagen, wo zwischen zwei Bildpunkten der
+    /// Körper endet. Ohne das wäre die nah herangeholte Linie eine Treppe.
+    func refined(_ points: [CGPoint]) -> [CGPoint] {
+        func grey(_ x: Int, _ y: Int) -> Double {
+            guard x >= 0, y >= 0, x < width, y < height else { return 0 }
+            return Double(pixels[y * width + x])
+        }
+        return points.map { point in
+            let x = Int(point.x), y = Int(point.y)
+            let own = grey(x, y), limit = Double(Self.threshold)
+            let across = grey(x + 1, y) - grey(x - 1, y), down = grey(x, y + 1) - grey(x, y - 1)
+            // Nach außen heißt dorthin, wo es dunkler wird, in der steileren der beiden Richtungen (wie in `runs`).
+            let isSideways = abs(across) >= abs(down)
+            let stepX = isSideways ? (across > 0 ? -1 : 1) : 0
+            let stepY = isSideways ? 0 : (down > 0 ? -1 : 1)
+            let next = grey(x + stepX, y + stepY)
+            guard own >= limit, next < limit else { return point }
+            let outward: Double = (own - limit) / max(own - next, 1)
+            return CGPoint(x: Double(point.x) + Double(stepX) * outward, y: Double(point.y) + Double(stepY) * outward)
+        }
+    }
+}
+
 /// Außenlinie eines Körpers aus einem Check-in-Foto. Alle Längen in Bildhöhen (0 bis 1), damit sie zum Foto passen.
 struct BodyOutline: Codable, Equatable {
     /// Waagerechte Strecke am Körper (Schultern oder Taille).
@@ -214,7 +238,7 @@ struct BodyOutline: Codable, Equatable {
         let lean = slope(from: head, to: hip)
         let free = waistRows > 0 && Double(freeRows) >= Double(waistRows) * 0.8
 
-        let line = resampled(smoothed(raw, radius: max(1, Int(size / 260))), count: pointCount)
+        let line = resampled(smoothed(body.refined(raw), radius: max(1, Int(size / 260))), count: pointCount)
             .map { CGPoint(x: rounded(Double($0.x) * toX), y: rounded(Double($0.y) * toY)) }
         return BodyOutline(
             points: line, aspect: body.aspect,
@@ -355,10 +379,13 @@ struct ShotCheck: Equatable {
 enum LineMorph {
     /// Punkte in Körper-Maßen (wie `BodyOutline.inBody`), `part` 0 = ganz `from`, 1 = ganz `to`.
     static func points(from: BodyOutline, to: BodyOutline, part: Double) -> [CGPoint] {
-        let old = from.points.map { from.inBody($0) }
-        let new = to.points.map { to.inBody($0) }
+        blend(from.points.map(from.inBody), to.points.map(to.inBody), part: CGFloat(part))
+    }
+
+    static func blend(_ old: [CGPoint], _ new: [CGPoint], part: CGFloat) -> [CGPoint] {
+        guard part < 1, !old.isEmpty else { return new }
         guard old.count == new.count else { return part < 0.5 ? old : new }
-        let share = CGFloat(min(max(part, 0), 1))
+        let share = max(part, 0)
         return zip(old, new).map { a, b in
             CGPoint(x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share)
         }
@@ -396,7 +423,7 @@ struct OutlineComparison: Equatable {
         var isSame: Bool { percent == 0 }
         var text: String {
             if isSame { return T("measure.same") }
-            return (percent > 0 ? "+" : "−") + "\(abs(percent)) %"
+            return (percent > 0 ? "+" : "−") + "\(abs(percent))\u{00A0}%"
         }
     }
 

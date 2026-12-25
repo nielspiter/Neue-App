@@ -18,17 +18,17 @@ struct RootView: View {
             }
         }
 
+        /// Nur für die große Anzeige beim Gedrückthalten; in der Leiste stehen die eigenen Zeichen (`TabGlyph`).
         var symbol: String {
             switch self {
-            case .home: return "calendar"
-            case .compare: return "rectangle.split.2x1"
-            case .progress: return "chart.xyaxis.line"
+            case .home: return "house"
+            case .compare: return "arrow.left.and.right"
+            case .progress: return "chart.bar"
             case .profile: return "person"
             }
         }
     }
 
-    @Environment(\.theme) private var theme
     @Environment(\.scenePhase) private var scenePhase
     @Environment(CoreServices.self) private var core
     @Environment(PlanStore.self) private var planStore
@@ -60,7 +60,6 @@ struct RootView: View {
                 today = .now
                 Task { await refreshReminders() }
             }
-            .onChange(of: planStore.plan) { _, plan in core.paywall = AppRecipe.paywall(plan: plan) }
             .onChange(of: language) { _, _ in Task { await refreshReminders() } }
             .task {
                 ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
@@ -77,7 +76,7 @@ struct RootView: View {
                 Text(T("store.failed"))
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Ink.text)
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, FormLayout.margin)
                     .padding(.vertical, 8)
             }
             // Nach einem Sprachwechsel zeichnen sich Seite und Menüleiste neu.
@@ -120,11 +119,13 @@ struct RootView: View {
             HStack(spacing: 0) {
                 ForEach(Tab.allCases) { item in
                     Button { tab = item } label: {
-                        VStack(spacing: 3) {
-                            Image(systemName: item.symbol).font(.system(size: 20, weight: .medium)).frame(height: 24)
-                            Text(item.title).font(.system(size: 11, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8)
+                        VStack(spacing: 2) {
+                            TabGlyph(tab: item)
+                                .stroke(style: StrokeStyle(lineWidth: item == tab ? 2.2 : 1.8, lineCap: .round, lineJoin: .round))
+                                .frame(width: 24, height: 24)
+                            Text(item.title).font(.system(size: 11, weight: item == tab ? .semibold : .medium)).lineLimit(1).minimumScaleFactor(0.8)
                         }
-                        .foregroundStyle(item == tab ? theme.accent : Ink.sub)
+                        .foregroundStyle(item == tab ? Ink.text : Ink.sub)
                         .frame(maxWidth: .infinity, minHeight: 50)
                         .contentShape(Rectangle())
                     }
@@ -153,5 +154,48 @@ struct RootView: View {
     private func refreshReminders() async {
         await CheckInReminder.reschedule(plan: planStore.plan, last: checkIns.first?.date, asks: false)
         await TrainingReminder.reschedule(plan: planStore.plan, asks: false)
+    }
+}
+
+/// Die vier Zeichen der Leiste aus einer Hand: Haus, zwei Körperseiten, wachsende Striche, Person.
+struct TabGlyph: Shape {
+    let tab: RootView.Tab
+
+    func path(in rect: CGRect) -> Path {
+        // Gezeichnet auf einem Feld von 22 × 22.
+        let unit = min(rect.width, rect.height) / 22
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * unit, y: rect.minY + y * unit) }
+        var path = Path()
+        switch tab {
+        case .home:
+            path.move(to: p(3.5, 10))
+            path.addLine(to: p(11, 3.8))
+            path.addLine(to: p(18.5, 10))
+            path.addLine(to: p(18.5, 17.2))
+            path.addQuadCurve(to: p(17.2, 18.5), control: p(18.5, 18.5))
+            path.addLine(to: p(4.8, 18.5))
+            path.addQuadCurve(to: p(3.5, 17.2), control: p(3.5, 18.5))
+            path.closeSubpath()
+        case .compare:
+            path.move(to: p(8.6, 3))
+            path.addCurve(to: p(5, 11), control1: p(8.8, 6), control2: p(5, 6.6))
+            path.addCurve(to: p(7.4, 19), control1: p(5, 15.4), control2: p(7.6, 15.6))
+            path.move(to: p(13.4, 3))
+            path.addCurve(to: p(17, 11), control1: p(13.2, 6), control2: p(17, 6.6))
+            path.addCurve(to: p(14.6, 19), control1: p(17, 15.4), control2: p(14.4, 15.6))
+        case .progress:
+            path.move(to: p(3, 17.5))
+            path.addLine(to: p(19, 17.5))
+            for (x, top) in [(5.0, 14.5), (9.0, 11.5), (13.0, 9.0), (17.0, 5.0)] as [(CGFloat, CGFloat)] {
+                path.move(to: p(x, 17.5))
+                path.addLine(to: p(x, top))
+            }
+        case .profile:
+            path.addEllipse(in: CGRect(origin: p(7.4, 3.6), size: CGSize(width: 7.2 * unit, height: 7.2 * unit)))
+            path.move(to: p(3.8, 18.8))
+            path.addCurve(to: p(11, 12.8), control1: p(4.4, 14.8), control2: p(7.2, 12.8))
+            path.addCurve(to: p(18.2, 18.8), control1: p(14.8, 12.8), control2: p(17.6, 14.8))
+        }
+        return path
     }
 }
