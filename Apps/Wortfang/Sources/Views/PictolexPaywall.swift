@@ -123,7 +123,7 @@ struct PictolexPaywall: View {
     private func foto(breite: CGFloat, oben: CGFloat) -> some View {
         let knopf = CGRect(x: breite - Stil.rand - 44, y: max(oben - 1, 20), width: 44, height: 44)
         return BeispielFoto(szene: "abendessen",
-                            zustand: ["candeliere": .wort, "bicchiere": .wort, "burro": .wort, "cucchiaio": .wort, "succo": .punkt],
+                            zustand: ["candeliere": .wort, "bicchiere": .wort, "burro": .wort, "cucchiaio": .wort],
                             ausschnitt: .mitte(CGPoint(x: 0.5, y: 0.36), zoom: 1), schrift: Schildschrift.groesse(schriftgroesse),
                             sperre: [knopf, CGRect(x: 0, y: 0, width: breite, height: oben)])
             .overlay(alignment: .topTrailing) {
@@ -250,7 +250,7 @@ struct PictolexPaywall: View {
     // MARK: Kleingedrucktes
 
     private var kleingedrucktes: some View {
-        VStack(alignment: .leading, spacing: gross ? 10 : 0) {
+        VStack(alignment: .leading, spacing: gross ? 10 : 4) {
             if let angebot = wahl {
                 Text(angebot.bedingungen(now: CoreClock.now))
                 if let hinweis = erinnerung(angebot) { Text(hinweis) }

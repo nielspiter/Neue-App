@@ -168,6 +168,8 @@ struct WortTaste: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.semibold))
+            // Noch größer bräche ein kurzer Knopf in zwei Zeilen um.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .foregroundStyle(aktiv ? Stil.aufTinte : Stil.gesperrt)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
@@ -183,6 +185,8 @@ struct WortRandTaste: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.semibold))
+            // Noch größer bräche ein kurzer Knopf in zwei Zeilen um.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .foregroundStyle(Stil.tinte)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16)

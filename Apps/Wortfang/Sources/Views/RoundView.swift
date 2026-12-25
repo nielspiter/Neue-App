@@ -401,6 +401,8 @@ struct AufgabenGeruest<Oben: View, Unten: View>: View {
 
     private func hoehe(_ seite: CGFloat) -> CGFloat {
         if gross && !schriftgroesse.isAccessibilitySize { return max(seite - 316, 220) }
+        // Mit Tastatur bleibt wenig Höhe: Das Foto gibt nach, damit „Prüfen“ ganz zu sehen ist.
+        if seite < 480 && !schriftgroesse.isAccessibilitySize { return 112 }
         return min(max(seite * 0.34, 190), 240)
     }
 

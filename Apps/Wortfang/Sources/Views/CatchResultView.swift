@@ -25,6 +25,8 @@ struct CatchResultView: View {
     @State private var editing: CaughtWord?
     /// Rückfrage, bevor das Ergebnis verworfen wird: Es hat ein Gratis-Foto gekostet.
     @State private var fragtNach = false
+    /// Zweizeilige Titel nehmen dem Foto Platz, nicht den Antworten darunter.
+    @State private var kopfHoehe: CGFloat = 77
 
     private static let listenAnker = "liste"
 
@@ -55,7 +57,8 @@ struct CatchResultView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         kopf.padding(.horizontal, Stil.rand).padding(.top, 1).padding(.bottom, 12)
-                        foto.frame(height: gross ? 300 : max(geo.size.height - 256, 240))
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { kopfHoehe = $0 }
+                        foto.frame(height: gross ? 300 : max(geo.size.height - 179 - kopfHoehe, 240))
                         klaerung(leser).padding(.horizontal, Stil.rand).padding(.top, 16)
                         if gross { sichern.padding(.horizontal, Stil.rand).padding(.top, 16) }
                         rest.padding(.horizontal, Stil.rand).padding(.top, 28).id(Self.listenAnker)
@@ -112,7 +115,10 @@ struct CatchResultView: View {
             let zustand: SchildZustand = offen ? .unsicher : (gross && word.id != gezeigt?.id ? .punkt : .wort)
             return Schild(id: word.id, text: word.display.gesetzt, lage: lage, umfang: Dingmass.groesse(word.w, word.h), zustand: zustand)
         }
-        return SzenenFoto(bild: image, schilder: teile, schrift: Schildschrift.groesse(schriftgroesse), ansage: title) { id in
+        // Das Wort, nach dem gefragt wird, muss im Bild sein, auch wenn für das Foto wenig Höhe bleibt.
+        let gefragt = vorschlaege.first { $0.brauchtPruefung(sprache: sprache) }?.lage
+        return SzenenFoto(bild: image, schilder: teile, ausschnitt: gefragt.map(Ausschnitt.mitSicht) ?? .ganz,
+                          schrift: Schildschrift.groesse(schriftgroesse), ansage: title) { id in
             fokus = id
             if let word = words.first(where: { $0.id == id }) { Aussprache.shared.sprich(word.display, sprache: sprache) }
         }

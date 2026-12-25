@@ -121,7 +121,7 @@ struct TodayView: View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 0) {
                 ForEach(runde) { szene in
-                    if szene.id != runde.first?.id { Spacer(minLength: 12) }
+                    if szene.id != runde.first?.id { Spacer(minLength: 8) }
                     reiter(szene, aktiv: szene.id == vorn?.id, stand: stand).fixedSize()
                 }
                 if runde.count < 3 { Spacer(minLength: 0) }
@@ -138,7 +138,7 @@ struct TodayView: View {
 
     private func reiter(_ szene: SceneEntry, aktiv: Bool, stand: Tagesstand) -> some View {
         Button { waehle(szene) } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 SzenenMiniatur(bild: store.bild(for: szene), seite: 42)
                     .padding(4)
                     .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).strokeBorder(aktiv ? Stil.tinte : Color.clear, lineWidth: 2))

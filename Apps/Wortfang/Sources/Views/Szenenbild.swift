@@ -207,12 +207,22 @@ enum Ausschnitt: Equatable {
     case mitte(CGPoint, zoom: CGFloat)
     /// Nah am Ding (Runde, aufgeklapptes Wort).
     case ding(CGPoint, CGSize)
+    /// Mittig und nur so weit nach oben oder unten geschoben, dass dieser Punkt im Bild bleibt.
+    case mitSicht(CGPoint)
 
     static let ganz = Ausschnitt.mitte(CGPoint(x: 0.5, y: 0.5), zoom: 1)
 
     func feld(bild: CGSize, rahmen: CGSize) -> CGRect {
         switch self {
         case .mitte(let punkt, let zoom): return Bildfeld.feld(bild: bild, rahmen: rahmen, mitte: punkt, zoom: zoom)
+        case .mitSicht(let punkt):
+            var feld = Bildfeld.feld(bild: bild, rahmen: rahmen, mitte: CGPoint(x: 0.5, y: 0.5), zoom: 1)
+            let hoehe = feld.minY + punkt.y * feld.height
+            let rand: CGFloat = 12
+            if hoehe > rahmen.height - rand { feld.origin.y -= hoehe - (rahmen.height - rand) }
+            if hoehe < rand { feld.origin.y += rand - hoehe }
+            feld.origin.y = min(max(feld.origin.y, rahmen.height - feld.height), 0)
+            return feld
         case .ding(let lage, let umfang): return Bildfeld.feld(bild: bild, rahmen: rahmen, auf: lage, umfang: umfang)
         }
     }
