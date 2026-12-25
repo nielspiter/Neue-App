@@ -2,14 +2,16 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Farben“: der Fächer, alle zwölf Farben mit Namen, Farben zum Meiden, gemerkte Teile, Nachbartyp,
-/// Schmuck, Make-up und Haar in Kurzform und der Farbpass zum Teilen.
+/// „Farben“: zwölf liegende Bänder mit Namen, an denen die gemerkten Teile liegen, Farben zum Meiden, Nachbartyp,
+/// Schmuck, Make-up und Haar in Kurzform und die Palette zum Teilen.
 struct PaletteView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \TypeReading.date, order: .reverse) private var readings: [TypeReading]
     @Query(sort: \CheckedItem.date, order: .reverse) private var items: [CheckedItem]
     @AppStorage(FavoriteColors.key) private var favorites = ""
+    @ScaledMetric(relativeTo: .subheadline) private var labelSize: CGFloat = 15
     @State private var shown: NamedColor?
     @State private var payload: SharePayload?
     let onScan: () -> Void
@@ -27,26 +29,28 @@ struct PaletteView: View {
     private func content(_ type: SeasonType) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Ink.gap) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(type.title).heroText()
+                VStack(alignment: .leading, spacing: 14) {
+                    title(type)
+                    bands(type)
+                }
+                avoid(type)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(type.title).sectionText()
                     Text(type.season.rules).bodyText(Ink.quiet)
                 }
-                grid(type)
-                avoid(type)
                 checkedItems(type)
                 if let other = ColorInsights.latestAnalysis(readings)?.runnerUpType, other != type {
                     compare(type, other)
                 }
                 style(type)
-                Button(T("palette.pass.share")) { share(type) }.buttonStyle(InkButtonStyle())
             }
             .padding(.horizontal, Ink.margin)
-            .padding(.top, 20)
+            .padding(.top, 3)
             .padding(.bottom, Ink.gap)
         }
         .clockGuard()
         .inkGround()
-        .fullScreenCover(item: $shown) { ColorShowView(colors: type.palette, start: $0) }
+        .fullScreenCover(item: $shown) { ColorShowView(colors: type.railOrder, start: $0) }
         .sheet(item: $payload) { payload in
             ShareSheet(items: payload.items) { completed in
                 if completed { Achievements.mark(Achievements.sharedKey, context: context, badges: badges) }
@@ -56,21 +60,132 @@ struct PaletteView: View {
         }
     }
 
-    private func grid(_ type: SeasonType) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 3), spacing: 18) {
-            ForEach(FavoriteColors.sorted(type.palette, stored: favorites)) { color in
-                NamedSwatch(color: color) { shown = color }
-            }
+    private func title(_ type: SeasonType) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(T("tab.palette")).heroText().lineLimit(1)
+            Spacer(minLength: 12)
+            Button(T("palette.share")) { share(type) }.linkText().dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
-    private func avoid(_ type: SeasonType) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(T("palette.avoid")).sectionText()
-            AvoidStrips(colors: type.avoid, height: 64, showsNames: true)
-            Text(T("palette.avoid.sub")).bodyText(Ink.quiet)
+    // MARK: Bänder mit Teilen
+
+    private static let row: CGFloat = 40
+    private static let bandWidth: CGFloat = 188
+    private static let photoLeft: CGFloat = 208
+    private static let photoSize = CGSize(width: 76, height: 62)
+    private static let photoGap: CGFloat = 8
+
+    @ViewBuilder
+    private func bands(_ type: SeasonType) -> some View {
+        if typeSize.isAccessibilitySize {
+            BandList(colors: type.railOrder, favorites: favorites) { shown = $0 }
+        } else {
+            pinnedBands(type).edgeToEdge()
         }
+    }
+
+    /// Jedes Teil liegt an seiner Farbe: passt = das Band reicht auf das Foto, knapp daneben = dazwischen bleibt eine Lücke.
+    private func pinnedBands(_ type: SeasonType) -> some View {
+        let colors = type.railOrder
+        let total = Self.row * CGFloat(colors.count)
+        let newest = PinnedItems.newestPerColor(items, type: type)
+        let rows = PinLayout.fitting(newest.map(\.strip), rowHeight: Self.row, photo: Self.photoSize.height, gap: Self.photoGap, total: total)
+        let tops = PinLayout.tops(rows: rows, rowHeight: Self.row, photo: Self.photoSize.height, gap: Self.photoGap, total: total)
+        let pins = rows.compactMap { row in newest.first { $0.strip == row } }
+        let touching = Set(pins.filter { $0.verdict.stage == .near }.map(\.strip))
+        return ZStack(alignment: .topLeading) {
+            ForEach(Array(zip(pins, tops)), id: \.0.id) { pin, top in
+                pinned(pin).offset(x: Self.photoLeft, y: top)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(colors.enumerated()), id: \.offset) { index, color in
+                    band(color, isLong: touching.contains(index)).zIndex(touching.contains(index) ? 1 : 0)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: total, alignment: .topLeading)
+    }
+
+    private func band(_ color: NamedColor, isLong: Bool) -> some View {
+        let isFavorite = FavoriteColors.contains(color, in: favorites)
+        return Button {
+            Haptics.tick()
+            shown = color
+        } label: {
+            ColorBand(color: color, isFavorite: isFavorite)
+                .frame(width: isLong ? Self.photoLeft + 16 : Self.bandWidth, height: Self.row)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement()
+        .accessibilityLabel(isFavorite ? "\(color.name), \(T("favorite.on"))" : color.name)
+        .accessibilityHint(T("swatch.hint"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { shown = color }
+    }
+
+    private func pinned(_ pin: PinnedItem) -> some View {
+        let text = pin.verdict.stage == .near ? T("items.fit") : T("items.near", pin.verdict.nearest.name)
+        let width: CGFloat = 78
+        return HStack(spacing: 10) {
+            ItemPhoto(item: pin.item).frame(width: Self.photoSize.width, height: Self.photoSize.height)
+            Text(text)
+                .font(Face.fixed(Face.size(min(labelSize, 19), fitting: text, in: width, weight: .regular)))
+                .foregroundStyle(Ink.text)
+                .lineLimit(3)
+                .minimumScaleFactor(0.7)
+                .frame(width: width, height: Self.photoSize.height, alignment: .leading)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(ColorMath.word(pin.item.color)), \(pin.item.date.dayMonth), \(text)")
+    }
+
+    // MARK: Farben zum Meiden
+
+    private func avoid(_ type: SeasonType) -> some View {
+        let near = PinnedItems.nearAvoided(items, type: type)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(T("palette.avoid")).bodyText(weight: .medium).accessibilityAddTraits(.isHeader)
+            if let near, !typeSize.isAccessibilitySize {
+                avoidWithItem(type, near: near)
+            } else {
+                AvoidStrips(colors: type.avoid)
+                if let near { Text(T("items.avoid", near.color.name)).bodyText(weight: .medium) }
+                Text(T("palette.avoid.sub")).quietText()
+            }
+        }
+    }
+
+    /// Das neueste Teil nah an einer Meide-Farbe hängt an deren Streifen; der Text steht auf der freien Seite.
+    private func avoidWithItem(_ type: SeasonType, near: (item: CheckedItem, color: NamedColor, index: Int)) -> some View {
+        let isLeft = near.index < type.avoid.count / 2
+        return VStack(alignment: .leading, spacing: 0) {
+            AvoidStrips(colors: type.avoid, dropped: near.index).zIndex(1)
+            HStack(alignment: .top, spacing: AvoidStrips.gap) {
+                ForEach(0..<near.index, id: \.self) { _ in Color.clear.frame(maxWidth: .infinity).frame(height: 1) }
+                ItemPhoto(item: near.item).frame(maxWidth: .infinity).frame(height: 58)
+                    .accessibilityElement()
+                    .accessibilityLabel(ColorMath.word(near.item.color))
+                ForEach((near.index + 1)..<max(type.avoid.count, near.index + 1), id: \.self) { _ in
+                    Color.clear.frame(maxWidth: .infinity).frame(height: 1)
+                }
+            }
+            .padding(.top, -10)
+            .overlay(alignment: isLeft ? .topTrailing : .topLeading) {
+                GeometryReader { proxy in
+                    let step = (proxy.size.width + AvoidStrips.gap) / CGFloat(max(type.avoid.count, 1))
+                    let free = CGFloat(isLeft ? type.avoid.count - near.index - 1 : near.index) * step - 10
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(T("items.avoid", near.color.name)).font(Face.font(15, .medium, relativeTo: .subheadline)).foregroundStyle(Ink.text)
+                        Text(T("palette.avoid.sub")).quietText()
+                    }
+                    .minimumScaleFactor(0.7)
+                    .frame(width: max(0, free), height: 72, alignment: .topLeading)
+                    .offset(x: isLeft ? proxy.size.width - free : 0, y: -6)
+                }
+            }
+        }
+        .padding(.bottom, 8)
     }
 
     private func checkedItems(_ type: SeasonType) -> some View {
@@ -92,7 +207,7 @@ struct PaletteView: View {
             HStack(alignment: .top, spacing: 16) {
                 ForEach([type, other]) { item in
                     VStack(spacing: 6) {
-                        ColorFan(colors: item.palette, opens: false)
+                        StripRail(colors: item.railOrder, height: 110, showsNames: false)
                         Text(item.title).quietText(14).multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity)
@@ -115,8 +230,8 @@ struct PaletteView: View {
     }
 
     private func share(_ type: SeasonType) {
-        let card = ColorPassCard(type: type, status: ColorInsights.status(readings))
-        guard let image = ShareImage.render(card, width: 380) else { return }
+        let card = ColorPassCard(type: type, status: ColorInsights.shortStatus(readings))
+        guard let image = ShareImage.render(card, width: 393) else { return }
         payload = SharePayload(items: [image])
     }
 }

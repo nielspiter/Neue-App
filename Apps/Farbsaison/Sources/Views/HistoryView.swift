@@ -67,7 +67,7 @@ struct HistoryView: View {
 
     private func row(_ reading: TypeReading, current: SeasonType) -> some View {
         HStack(spacing: 14) {
-            ColorFan(colors: reading.detected.palette, opens: false).frame(width: 64).accessibilityHidden(true)
+            StripRail(colors: reading.detected.railOrder, height: 44, showsNames: false).frame(width: 84).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(reading.detected.title).bodyText(weight: .semibold)
                 Text(detail(reading, current: current)).quietText(14)

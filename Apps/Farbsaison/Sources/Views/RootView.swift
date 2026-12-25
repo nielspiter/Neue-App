@@ -24,6 +24,10 @@ struct SeasonRoot: View {
 
     private var showsWelcome: Bool { !welcomed && UserDefaults.standard.integer(forKey: "shotQuestion") == 0 }
 
+    private var ownPaywall: PaywallPageBuilder {
+        { onClose in AnyView(SeasonPaywall(onClose: onClose).environment(\.locale, SeasonLanguage.locale).tint(Ink.text)) }
+    }
+
     var body: some View {
         @Bindable var core = core
         Group {
@@ -50,6 +54,8 @@ struct SeasonRoot: View {
         .tint(Ink.text)
         .environment(\.theme, core.config.theme)
         .environment(\.locale, SeasonLanguage.locale)
+        // Auch vor einem Selfie ohne freie Auswertung zeigt der Kern die Bezahlseite der App.
+        .environment(\.paywallPage, ownPaywall)
         .onChange(of: stage) { _, new in
             // „Begrüßung neu starten“ und „Alle Daten löschen“ beginnen wieder ganz vorn.
             if new == 0 {
@@ -67,37 +73,46 @@ struct SeasonRoot: View {
     }
 }
 
-/// Begrüßung: der Fächer, eine Frage, ein Satz, ein Knopf.
+/// Begrüßung: die zwölf Farbtypen als Streifen in vier Jahreszeiten, eine Frage, ein Satz, ein Knopf.
 struct WelcomeView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let onStart: () -> Void
 
     var body: some View {
+        GeometryReader { proxy in
+            page(rail: typeSize.isAccessibilitySize ? 140 : min(404, max(150, proxy.size.height - 355)))
+        }
+        .inkGround()
+    }
+
+    private func page(rail: CGFloat) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                CoverFan(colors: SeasonType.overview)
-                Text(T("intro.title")).heroText(44)
+            VStack(alignment: .leading, spacing: 12) {
+                SeasonRails(height: rail).edgeToEdge()
+                Text(T("intro.title")).heroText().padding(.top, 22)
                 Text(T("intro.sub")).bodyText(Ink.quiet)
             }
             .padding(.horizontal, Ink.margin)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
+            .padding(.bottom, 16)
         }
         .scrollBounceBehavior(.basedOnSize)
         .clockGuard()
-        .inkGround()
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 10) {
+            VStack(spacing: 12) {
                 Button(T("intro.start"), action: onStart).buttonStyle(InkButtonStyle())
-                Text(T("intro.free")).quietText(14).multilineTextAlignment(.center)
+                Text(T("intro.free")).quietText().multilineTextAlignment(.center)
             }
             .padding(.horizontal, Ink.margin)
-            .padding(.vertical, 12)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
+            .frame(maxWidth: .infinity)
             .background(Ink.ground.ignoresSafeArea())
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
     }
 }
 
-/// Hauptbereich mit vier Textreitern; Kamera nur über Knöpfe im Inhalt.
+/// Hauptbereich mit vier Reitern; Kamera nur über Knöpfe im Inhalt.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -142,8 +157,12 @@ struct RootView: View {
                 showLightCheck = false
             }
         }
-        .sheet(isPresented: $showCheck) {
-            if let type = readings.first?.type { ColorCheckView(type: type) }
+        .fullScreenCover(isPresented: $showCheck) {
+            if let type = readings.first?.type {
+                ColorCheckView(type: type)
+                    .environment(\.locale, SeasonLanguage.locale)
+                    .tint(Ink.text)
+            }
         }
         .fullScreenCover(isPresented: $showTest) {
             DrapeTestView(currentType: readings.first?.type, photoData: readings.lazy.compactMap(\.photo).first,
@@ -222,7 +241,34 @@ extension SeasonType {
     }
 }
 
-/// Menüleiste nur aus Wörtern; der offene Reiter trägt einen Strich in einer Farbe der eigenen Palette.
+extension SeasonTab {
+    /// Zeichen über dem Wort; „Typ“ trägt die Streifen der App (`RailGlyph`).
+    var symbol: String? {
+        switch self {
+        case .type: return nil
+        case .palette: return "paintpalette"
+        case .drape: return "person.bust"
+        case .profile: return "person.crop.circle"
+        }
+    }
+}
+
+/// Vier hängende Streifen, einer länger: Zeichen des Reiters „Typ“.
+struct RailGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        for index in 0..<4 {
+            let x = rect.minX + rect.width * (0.125 + 0.25 * CGFloat(index))
+            path.move(to: CGPoint(x: x, y: rect.minY))
+            path.addLine(to: CGPoint(x: x, y: index == 1 ? rect.maxY : rect.minY + rect.height * 0.66))
+        }
+        return path
+    }
+}
+
+/// Menüleiste: Zeichen und Wort; am offenen Reiter hängt ein Streifenende in einer Farbe der eigenen Palette.
 struct TextTabBar: View {
     @Binding var selection: SeasonTab
     let marker: NamedColor?
@@ -235,20 +281,10 @@ struct TextTabBar: View {
                     if !isOn { Haptics.tick() }
                     selection = tab
                 } label: {
-                    Text(tab.title)
-                        .font(Face.fixed(16, isOn ? .semibold : .regular))
-                        .foregroundStyle(isOn ? Ink.text : Ink.quiet)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                        .frame(maxWidth: .infinity, minHeight: 50)
-                        .overlay(alignment: .top) {
-                            if isOn {
-                                Rectangle().fill(marker.map { Color(hex: $0.hex) } ?? Ink.text).frame(width: 34, height: 4)
-                            }
-                        }
-                        .contentShape(Rectangle())
+                    label(tab, isOn: isOn)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(tab.title)
                 .accessibilityAddTraits(isOn ? [.isSelected] : [])
                 .accessibilityShowsLargeContentViewer { Text(tab.title) }
             }
@@ -256,6 +292,34 @@ struct TextTabBar: View {
         .padding(.horizontal, 8)
         .background(Ink.ground.ignoresSafeArea())
         .overlay(alignment: .top) { Rectangle().fill(Ink.line).frame(height: 0.5) }
+    }
+
+    private func label(_ tab: SeasonTab, isOn: Bool) -> some View {
+        VStack(spacing: 2) {
+            glyph(tab, isOn: isOn).frame(width: 26, height: 24)
+            Text(tab.title)
+                .font(Face.fixed(13, isOn ? .semibold : .regular))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+        .foregroundStyle(isOn ? Ink.text : Ink.quiet)
+        .padding(.top, 11)
+        .frame(maxWidth: .infinity, minHeight: 54, alignment: .top)
+        .overlay(alignment: .top) {
+            if isOn { SwatchFace(color: marker?.hex ?? 0x6F86A6, teeth: 6, isWoven: false).frame(width: 34, height: 9) }
+        }
+        .contentShape(Rectangle())
+    }
+
+    @ViewBuilder
+    private func glyph(_ tab: SeasonTab, isOn: Bool) -> some View {
+        if let symbol = tab.symbol {
+            Image(systemName: symbol).font(.system(size: 19, weight: isOn ? .semibold : .regular))
+        } else {
+            RailGlyph()
+                .stroke(style: StrokeStyle(lineWidth: isOn ? 2.2 : 1.6, lineCap: .round, lineJoin: .round))
+                .frame(width: 18, height: 18)
+        }
     }
 }
 
@@ -268,40 +332,67 @@ enum ScreenshotSupport {
     static var opensTest: Bool { UserDefaults.standard.string(forKey: "shotTest") != nil }
     static var isShot: Bool { UserDefaults.standard.string(forKey: "shotStage") != nil }
 
-    /// Für das Bildschirmfoto der Kleidungsprüfung: mitgeliefertes, gemeinfreies Foto eines grünen Pullovers.
+    /// Für das Bildschirmfoto der Kleidungsprüfung: mitgeliefertes, gemeinfreies Foto eines Jeansbeins (QUELLEN.md).
     static var checkPhoto: UIImage? {
-        guard UserDefaults.standard.string(forKey: "shotCheck") == "photo",
-              let url = Bundle.main.url(forResource: "beispiel-pullover", withExtension: "jpg") else { return nil }
-        return UIImage(contentsOfFile: url.path)
+        guard UserDefaults.standard.string(forKey: "shotCheck") == "photo" else { return nil }
+        return picture("beispiel-pruefen")
     }
 
+    /// Gemessene Stelle auf `checkPhoto`.
+    static let checkSpot = CGPoint(x: 0.42, y: 0.45)
+
+    private static func picture(_ name: String) -> UIImage? {
+        Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) }
+    }
+
+    private static var didSeed = false
+
+    /// Beispieldaten ersetzen alles, was von einem früheren Bildschirmfoto noch da ist.
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
-        guard UserDefaults.standard.bool(forKey: "seedDemo"),
-              ((try? context.fetchCount(FetchDescriptor<TypeReading>())) ?? 0) == 0 else { return }
-        // Ein Selfie bestätigt den Typ, eines bei Kunstlicht wich ab und wurde festgehalten.
-        // Das Beispiel-Ergebnis ist dann das zweite bestätigende Selfie: überall „Sicherheit mittel“.
-        let samples: [(String, String, Int)] = [("soft_summer", "good", 6), ("soft_autumn", "ok", 2)]
+        guard UserDefaults.standard.bool(forKey: "seedDemo"), isShot, !didSeed else { return }
+        didSeed = true
+        ((try? context.fetch(FetchDescriptor<TypeReading>())) ?? []).forEach { context.delete($0) }
+        ((try? context.fetch(FetchDescriptor<CheckedItem>())) ?? []).forEach { context.delete($0) }
+        SelfHints(hair: .ash, dyed: .natural).store()
+        seedReadings(context)
+        seedItems(context)
+        try? context.save()
+        Achievements.evaluate(context: context, badges: badges)
+        badges.justUnlocked = nil
+    }
+
+    private static func day(_ back: Int) -> Date {
+        Calendar.current.date(byAdding: .day, value: -back, to: .now) ?? .now
+    }
+
+    /// Zwei Tage bestätigen den Typ, einer dazwischen wich ab und änderte nichts: überall „An 2 Tagen bestätigt“.
+    private static func seedReadings(_ context: ModelContext) {
+        let samples: [(type: String, light: String, back: Int)] = [("soft_summer", "good", 6), ("soft_autumn", "ok", 2), ("soft_summer", "good", 0)]
         var previous: SeasonType?
         for (index, sample) in samples.enumerated() {
             var analysis = ColorAnalysis.example
-            analysis.subtype = sample.0
-            analysis.lighting = sample.1
-            if sample.0 == "soft_autumn" { analysis.runnerUp = "soft_summer" }
+            analysis.subtype = sample.type
+            analysis.lighting = sample.light
+            if sample.type == "soft_autumn" { analysis.runnerUp = "soft_summer" }
             let reading = TypeReading(analysis: analysis, photoHash: "seed-\(index)", imageHash: "seed-\(index)")
-            reading.date = Calendar.current.date(byAdding: .day, value: -sample.2, to: .now) ?? .now
+            reading.date = day(sample.back)
             if let locked = ColorInsights.lockedChoice(previous: previous, detected: reading.detected) {
                 reading.chosenRaw = locked.rawValue
             }
             previous = reading.type
             context.insert(reading)
         }
-        for (index, color) in [UInt32(0x6E87A5), 0x9FB0A0, 0xD97B1E].enumerated() {
-            let item = CheckedItem(color: color, thumbnail: nil)
-            item.date = Calendar.current.date(byAdding: .day, value: -index, to: .now) ?? .now
+    }
+
+    /// Farben mit der Messung der App aus den Beispielfotos gelesen.
+    private static func seedItems(_ context: ModelContext) {
+        let samples: [(color: UInt32, photo: String, back: Int)] = [
+            (0x60829E, "beispiel-jeans", 0), (0xE8EAF6, "beispiel-bluse", 3), (0x5E5959, "beispiel-hose", 4), (0x000000, "beispiel-kleid", 5)
+        ]
+        for sample in samples {
+            let item = CheckedItem(color: sample.color, thumbnail: picture(sample.photo)?.jpegData(compressionQuality: 0.85))
+            item.date = day(sample.back)
             context.insert(item)
         }
-        try? context.save()
-        Achievements.evaluate(context: context, badges: badges)
-        badges.justUnlocked = nil
     }
 }

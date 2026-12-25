@@ -87,9 +87,9 @@ enum ImageTools {
         }
     }
 
-    /// Kleines quadratisches Vorschaubild um eine Stelle herum (ohne Ort und Kameradaten, weil neu gezeichnet).
+    /// Kleines quadratisches Vorschaubild eng um eine Stelle herum, damit kein zweites Teil mit im Bild ist (ohne Ort und Kameradaten, weil neu gezeichnet).
     static func thumbnail(_ image: CGImage, around point: CGPoint) -> Data? {
-        let side = CGFloat(min(image.width, image.height)) * 0.6
+        let side = CGFloat(min(image.width, image.height)) * 0.35
         var area = CGRect(x: point.x - side / 2, y: point.y - side / 2, width: side, height: side)
         area.origin.x = min(max(0, area.origin.x), CGFloat(image.width) - side)
         area.origin.y = min(max(0, area.origin.y), CGFloat(image.height) - side)

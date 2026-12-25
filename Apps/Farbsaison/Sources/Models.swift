@@ -359,16 +359,23 @@ enum ColorInsights {
         guard let current = readings.first else { return T("status.none") }
         if isOnlyChosen(readings) { return T("status.manual") }
         let count = confirmations(readings, for: current.type)
-        let level = (currentCertainty(readings) ?? .low).title
-        return count >= 2 ? T("status.confirmed", count, level) : T("status.open", level)
+        let level = currentCertainty(readings) ?? .low
+        if needsOneMoreDay(readings) { return T("line.confirmed", count) + ". " + T("reading.next.sure") }
+        return count >= 2 ? T("status.confirmed", count, level.title) : T("status.open", level.title)
     }
 
-    /// Kurzform für die Zeile unter dem Namen: „Bestätigt · Sicherheit mittel“.
+    /// Bestätigt, aber die Sicherheit ist noch nicht hoch: Der dritte passende Tag macht sie hoch (`certainty`).
+    static func needsOneMoreDay(_ readings: [TypeReading]) -> Bool {
+        guard let current = readings.first else { return false }
+        return confirmations(readings, for: current.type) == 2 && (currentCertainty(readings) ?? .low) < .high
+    }
+
+    /// Kurzform für die Zeile unter dem Namen: „An 2 Tagen bestätigt“. Die Sicherheit steht nur im ganzen Satz (`status`).
     static func shortStatus(_ readings: [TypeReading]) -> String {
         guard let current = readings.first else { return T("status.none") }
         if isOnlyChosen(readings) { return T("palette.manual") }
-        let level = T("line.certainty", (currentCertainty(readings) ?? .low).title)
-        return (confirmations(readings, for: current.type) >= 2 ? T("line.confirmed") : T("line.open")) + " · " + level
+        let count = confirmations(readings, for: current.type)
+        return count >= 2 ? T("line.confirmed", count) : T("line.open")
     }
 
     /// Verlauf als Tabelle zum Teilen (Semikolon getrennt, ohne Fotos).

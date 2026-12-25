@@ -1,0 +1,24 @@
+# Leitbild Farbsaison
+
+**Leitidee: Der Streifen liegt auf dem Stoff.** Zwölf Stoffstreifen hängen nebeneinander, die eigene Palette. Passt ein
+Teil, wird sein Streifen länger und liegt auf dem Foto.
+
+**Eine Bedeutung je Zeichen**
+- Streifen = eine Farbe; auf Begrüßung, „Ich“ und Bezahlseite steht er für einen Farbtyp.
+- Verlängerter Streifen auf dem Foto = passt. Lücke dazwischen = knapp daneben. Kein breiter Streifen = weit weg.
+- Kreis im Foto = gemessene Stelle. Graues Feld „Noch offen“ = ein weiteres Selfie.
+- Streifenende in der Menüleiste = offener Reiter.
+
+**Farbe:** Sie kommt nur aus den Paletten. Bedienung schwarz auf weiß (dunkel umgekehrt): Grund `#FFFFFF`, Fläche
+`#F4F5F7`, Schrift `#16161A`, Nebentext `#5B6070`, Linie `#E3E5E9`. Das Gewebe darf den Farbton nicht verschieben.
+
+**Schrift:** Bricolage Grotesque. Titel 40, Name im Ergebnis bis 54, Text 17, Nebentext 15, kleinste Größe 13.
+
+**Bewegung:** Streifen rollen nacheinander herab, der passende fällt auf den Stoff. Bei „Bewegung reduzieren“ keine Bewegung.
+
+**Verbote**
+- Kein Fächer, keine Niete, keine Preisschilder aus Stoff.
+- Keine bunten Knöpfe, keine Farbflächen ohne Bedeutung, keine Verläufe.
+- Kein von KI erzeugtes Gesicht; der gezeichnete Umriss „Beispiel“ steht nur im Bildschirmfoto, bis ein Porträt da ist; keine Kleiderfotos ohne belegte Lizenz.
+- Kein Urteil, das nicht gerechnet ist; „hoch“ nur nach genug Tagen, „Stil-Methode, keine Messung“ bleibt stehen.
+- Kein Streifen verdeckt absichtlich die gemessene Stelle; kein Name wird mitten im Wort geteilt.

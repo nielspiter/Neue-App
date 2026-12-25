@@ -197,6 +197,11 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertEqual(ColorMath.roughWord(0x808080), T("cw.grey"))
         XCTAssertEqual(ColorMath.roughWord(0x2060D0), T("cw.blue"))
         XCTAssertEqual(ColorMath.roughWord(0xD02020), T("cw.red"))
+        // Dunkelgrüne Wolle ist nicht grau; echtes Grau und Schwarz bleiben es.
+        XCTAssertEqual(ColorMath.roughWord(0x343D32), T("cw.dark", T("cw.green")))
+        XCTAssertEqual(ColorMath.roughWord(0x5E5959), T("cw.grey"))
+        XCTAssertEqual(ColorMath.roughWord(0x333333), T("cw.grey"))
+        XCTAssertEqual(ColorMath.roughWord(0x15151A), T("cw.black"))
         // Liegt die Farbe sehr nahe an einer Palettenfarbe, gilt deren Name; sonst das grobe Farbwort.
         XCTAssertEqual(ColorMath.word(0xFFFFFF), T("c.white"))
         XCTAssertEqual(ColorMath.word(0x2060D0), T("c.cobalt"))
@@ -405,7 +410,7 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertEqual(ColorInsights.scale("neutral"), 0.5)
     }
 
-    // MARK: Berichtigen, Fächer, Tücher, Löschen, Sprachen
+    // MARK: Berichtigen, Leiste, Tücher, Löschen, Sprachen
 
     @MainActor
     func testCorrectedPictureReplacesOldEntry() throws {
@@ -424,18 +429,165 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertTrue(reading.differs)
     }
 
-    func testFanGeometry() {
-        let angles = (0..<12).map { FanGeometry.angle($0, of: 12) }
-        XCTAssertEqual(try XCTUnwrap(angles.first), -60, accuracy: 0.001)
-        XCTAssertEqual(try XCTUnwrap(angles.last), 60, accuracy: 0.001)
-        XCTAssertEqual(angles, angles.sorted())
-        XCTAssertEqual(FanGeometry.angle(0, of: 1), 0)
-        // Der äußerste Streifen passt samt Ecke in die angegebene Fläche.
-        let radians = CGFloat.pi / 3
-        let corner: CGFloat = 196 * CGFloat(sin(Double(radians))) + 23 * CGFloat(cos(Double(radians)))
-        XCTAssertLessThanOrEqual(2 * corner, FanGeometry.size.width)
+    func testRailFillsWidth() {
+        let plain = RailLayout(count: 12, width: 393).frames
+        XCTAssertEqual(plain.count, 12)
+        XCTAssertEqual(plain[0].lowerBound, 0)
+        XCTAssertEqual(plain[11].upperBound, 393, accuracy: 0.01)
+        XCTAssertEqual(plain[3].upperBound - plain[3].lowerBound, 32.75, accuracy: 0.01)
+        let wide = RailLayout(count: 12, width: 393, wide: 7, wideWidth: 72).frames
+        XCTAssertEqual(wide[7].upperBound - wide[7].lowerBound, 72, accuracy: 0.01)
+        XCTAssertEqual(wide[11].upperBound, 393, accuracy: 0.01)
+        XCTAssertTrue(RailLayout(count: 0, width: 393).frames.isEmpty)
         XCTAssertEqual(SeasonType.overview.count, 12)
         XCTAssertEqual(Set(SeasonType.overview.map(\.hex)).count, 12)
+    }
+
+    /// Die Leiste zeigt genau die Farben der Palette, nur anders geordnet, und jede Jahreszeit drei Kurznamen.
+    func testRailOrderKeepsPalette() {
+        for type in SeasonType.allCases {
+            XCTAssertEqual(type.railOrder.count, 12, type.rawValue)
+            XCTAssertEqual(Set(type.railOrder), Set(type.palette), type.rawValue)
+        }
+        XCTAssertEqual(SeasonType.softSummer.railOrder.map(\.key).prefix(3), ["mist", "pearlrose", "oldrose"])
+        for season in Season.allCases {
+            XCTAssertEqual(season.words.count, 3)
+            for word in season.words { XCTAssertNotEqual(word.name, "c.\(word.key)") }
+        }
+    }
+
+    func testPinnedPhotosNeverOverlap() {
+        // Beispiel aus dem Entwurf: Nebelweiß, Schiefer und Taubenblau (Nachbarn).
+        let tops = PinLayout.tops(rows: [0, 6, 7], rowHeight: 40, photo: 62, gap: 8, total: 480)
+        XCTAssertEqual(tops, [0, 214, 284])
+        XCTAssertEqual(PinLayout.tops(rows: [11], rowHeight: 40, photo: 62, gap: 8, total: 480), [418])
+        XCTAssertTrue(PinLayout.tops(rows: [], rowHeight: 40, photo: 62, gap: 8, total: 480).isEmpty)
+        let rows = PinLayout.fitting(Array(0..<12), rowHeight: 40, photo: 62, gap: 8, total: 480)
+        XCTAssertGreaterThanOrEqual(rows.count, 4)
+        let places = PinLayout.tops(rows: rows, rowHeight: 40, photo: 62, gap: 8, total: 480)
+        for (first, second) in zip(places, places.dropFirst()) { XCTAssertGreaterThanOrEqual(second - first, 69.9) }
+        XCTAssertGreaterThanOrEqual(places.first ?? -1, 0)
+        XCTAssertLessThanOrEqual((places.last ?? 999) + 62, 480.1)
+        // Das wichtigste Teil (zuerst genannt) ist immer dabei.
+        XCTAssertEqual(PinLayout.fitting([5, 6, 7, 8], rowHeight: 40, photo: 62, gap: 8, total: 480).contains(5), true)
+    }
+
+    /// Die gemessene Stelle bleibt neben dem Streifen sichtbar, und das Foto füllt die Fläche weiter ganz.
+    func testMeasuredSpotStaysBesideStrip() {
+        let view = CGSize(width: 393, height: 425)
+        let strip: ClosedRange<CGFloat> = 204...276
+        for x in stride(from: CGFloat(0.05), through: 0.95, by: 0.1) {
+            for y in [CGFloat(0.05), 0.5, 0.95] {
+                let place = CGPoint(x: x, y: y)
+                let layout = CheckLayout(image: CGSize(width: 1050, height: 1400), view: view, spot: place, strip: strip)
+                XCTAssertLessThanOrEqual(layout.imageFrame.minX, 0.01)
+                XCTAssertLessThanOrEqual(layout.imageFrame.minY, 0.01)
+                XCTAssertGreaterThanOrEqual(layout.imageFrame.maxX, view.width - 0.01)
+                XCTAssertGreaterThanOrEqual(layout.imageFrame.maxY, view.height - 0.01)
+                XCTAssertFalse(strip.contains(layout.spot.x), "\(x)/\(y)")
+                let back = layout.place(at: layout.spot)
+                XCTAssertEqual(back.x, x, accuracy: 0.001)
+                XCTAssertEqual(back.y, y, accuracy: 0.001)
+            }
+        }
+        // Ohne Streifen und außerhalb davon bleibt das Foto, wie es ist.
+        let free = CheckLayout(image: CGSize(width: 500, height: 579), view: view, spot: CGPoint(x: 0.42, y: 0.45), strip: strip)
+        XCTAssertEqual(free.imageFrame.width, 393, accuracy: 0.01)
+        XCTAssertEqual(CheckLayout(image: .zero, view: view, spot: .zero, strip: nil).imageFrame.size, view)
+    }
+
+    @MainActor
+    func testItemsHangAtTheirColour() throws {
+        let container = try ModelContainer(for: TypeReading.self, CheckedItem.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        // Jeans, Bluse, Stoffhose, schwarzes Kleid und ein zweites, älteres taubenblaues Teil.
+        let items = [UInt32(0x60829E), 0xE8EAF6, 0x5E5959, 0x000000, 0x6F86A6].map { CheckedItem(color: $0, thumbnail: nil) }
+        items.forEach { container.mainContext.insert($0) }
+        let type = SeasonType.softSummer
+        XCTAssertEqual(PinnedItems.fitting(items, type: type).count, 3)
+        let pair = PinnedItems.pair(items, type: type)
+        XCTAssertEqual(pair.map(\.verdict.nearest.key), ["mist", "dove"])
+        XCTAssertTrue(pair[1].item === items[0], "Das neueste Teil je Farbe")
+        let newest = PinnedItems.newestPerColor(items, type: type)
+        XCTAssertEqual(newest.map(\.verdict.nearest.key), ["dove", "mist", "slate"])
+        XCTAssertEqual(newest.last?.verdict.stage, .medium)
+        XCTAssertEqual(PinnedItems.nearAvoided(items, type: type)?.color.key, "black")
+        XCTAssertEqual(PinnedItems.nearAvoided(items, type: type)?.index, 3)
+        XCTAssertNil(PinnedItems.nearAvoided([items[0]], type: type))
+        XCTAssertTrue(PinnedItems.pair([], type: type).isEmpty)
+        // Liegen beide Teile in derselben Hälfte, hängt nur das neueste.
+        XCTAssertEqual(PinnedItems.pair([items[0], CheckedItem(color: 0x9CAF9F, thumbnail: nil)], type: type).count, 1)
+    }
+
+    /// Zwei bestätigte Tage: Ein Satz sagt, was für „hoch“ fehlt; „mittel“ steht nicht neben „bestätigt“.
+    @MainActor
+    func testTwoDaysSayWhatIsMissing() throws {
+        let container = try ModelContainer(for: TypeReading.self, CheckedItem.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        var other = try demo()
+        other.subtype = SeasonType.softAutumn.rawValue
+        var readings: [TypeReading] = []
+        for (index, back) in [0, 2, 6].enumerated() {
+            let reading = TypeReading(analysis: index == 1 ? other : try demo(), photoHash: "\(index)")
+            reading.date = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -back, to: .now))
+            if index == 1 { reading.chosenRaw = SeasonType.softSummer.rawValue }
+            container.mainContext.insert(reading)
+            readings.append(reading)
+        }
+        XCTAssertTrue(ColorInsights.needsOneMoreDay(readings))
+        XCTAssertEqual(ColorInsights.shortStatus(readings), T("line.confirmed", 2))
+        XCTAssertEqual(ColorInsights.status(readings), T("line.confirmed", 2) + ". " + T("reading.next.sure"))
+        let days = DayStrips.days(from: readings)
+        XCTAssertEqual(days.map(\.differs), [false, true, false])
+        XCTAssertEqual(days.map(\.type), [.softSummer, .softAutumn, .softSummer])
+        XCTAssertEqual(days.map(\.date), days.map(\.date).sorted())
+        // Ein dritter passender Tag macht die Sicherheit hoch.
+        let third = TypeReading(analysis: try demo(), photoHash: "neu")
+        third.date = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: 1, to: .now))
+        container.mainContext.insert(third)
+        XCTAssertFalse(ColorInsights.needsOneMoreDay([third] + readings))
+        XCTAssertEqual(ColorInsights.status([third] + readings), T("status.confirmed", 3, Certainty.high.title))
+        XCTAssertEqual(DayStrips.days(from: [third] + readings).count, 3)
+        XCTAssertTrue(DayStrips.days(from: [TypeReading(manual: .softSummer)]).isEmpty)
+        XCTAssertFalse(ColorInsights.needsOneMoreDay([]))
+    }
+
+    /// Lange Wörter werden kleiner statt mitten geteilt.
+    func testLongWordsShrink() throws {
+        let long = "Mitternachtsblau"
+        let size = Face.size(15, fitting: long, in: 78, weight: .regular)
+        XCTAssertLessThan(size, 15)
+        let font = try XCTUnwrap(UIFont(name: Face.regular, size: size))
+        XCTAssertLessThanOrEqual((long as NSString).size(withAttributes: [.font: font]).width, 78)
+        XCTAssertEqual(Face.size(15, fitting: "zu dir", in: 78), 15)
+    }
+
+    /// Das Vorschaubild zeigt nur die nahe Umgebung der gemessenen Stelle.
+    func testThumbnailIsTight() throws {
+        let image = picture(width: 400, height: 400) { context in
+            uiColor(0xFF0000).setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 400, height: 400))
+            uiColor(0x0000FF).setFill()
+            context.fill(CGRect(x: 120, y: 120, width: 160, height: 160))
+        }
+        let data = try XCTUnwrap(ImageTools.thumbnail(try XCTUnwrap(image.cgImage), around: CGPoint(x: 200, y: 200)))
+        let small = try XCTUnwrap(UIImage(data: data)?.cgImage)
+        XCTAssertEqual(small.width, 140)
+        let corner = try XCTUnwrap(ColorMath.sample(small, at: CGPoint(x: 8, y: 8)))
+        XCTAssertLessThan(ColorMath.distance(corner.color, 0x0000FF), 6)
+    }
+
+    /// Die mitgelieferten Beispielfotos ergeben mit der echten Messung das gezeigte Urteil.
+    func testSamplePhotosMatchTheirColours() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "beispiel-pruefen", withExtension: "jpg"))
+        let image = ImageTools.upright(try XCTUnwrap(UIImage(contentsOfFile: url.path)), maxSide: 1400)
+        let cg = try XCTUnwrap(image.cgImage)
+        let spot = CGPoint(x: 0.42 * CGFloat(cg.width), y: 0.45 * CGFloat(cg.height))
+        let verdict = ColorVerdict(try XCTUnwrap(ColorMath.sample(cg, at: spot)).color, for: .softSummer)
+        XCTAssertEqual(verdict.nearest.key, "dove")
+        XCTAssertEqual(verdict.stage, .near)
+        for name in ["jeans", "bluse", "hose", "kleid"] {
+            XCTAssertNotNil(Bundle.main.url(forResource: "beispiel-\(name)", withExtension: "jpg"), name)
+        }
+        XCTAssertNotNil(UIImage(named: "stoff"))
     }
 
     func testDrapeSitsUnderChin() {
@@ -504,7 +656,7 @@ final class FarbsaisonTests: XCTestCase {
         }
         var keys: [String] = []
         for type in SeasonType.allCases {
-            keys.append(contentsOf: ["type.\(type.rawValue)", "type.\(type.rawValue).short", "c.\(type.rawValue)"])
+            keys.append(contentsOf: ["type.\(type.rawValue)", "type.\(type.rawValue).short", "c.\(type.rawValue)", "c.\(type.rawValue).word"])
             for color in type.palette + type.avoid { keys.append("c.\(color.key)") }
         }
         for season in Season.allCases {
@@ -542,27 +694,6 @@ final class FarbsaisonTests: XCTestCase {
 
     // MARK: Musterbuch, Tücher-Test, Löschen, Sprache
 
-    func testCornerFanFillsWidthAndKeepsStripsVisible() {
-        let pose = FanPose.corner
-        XCTAssertEqual(pose.angle(0, of: 12), -3, accuracy: 0.001)
-        XCTAssertEqual(pose.angle(11, of: 12), 87, accuracy: 0.001)
-        let reach = pose.strip.height - pose.inset
-        for index in 0..<12 {
-            let angle = pose.angle(index, of: 12) * .pi / 180
-            let tipX = Double(pose.pivot.x) + sin(angle) * Double(reach)
-            let tipY = Double(pose.pivot.y) - cos(angle) * Double(reach)
-            XCTAssertGreaterThan(tipX, 0)
-            XCTAssertLessThan(tipX, Double(pose.size.width))
-            XCTAssertGreaterThan(tipY, 0)
-            XCTAssertLessThan(tipY, Double(pose.size.height))
-        }
-        // Zwischen zwei Streifen bleiben außen mindestens 40 Punkte zum Antippen.
-        XCTAssertGreaterThan(Double(reach) * (90.0 / 11) * .pi / 180, 40)
-        // Der halb geöffnete Fächer rechnet wie bisher.
-        XCTAssertEqual(FanPose.half.angle(0, of: 12), FanGeometry.angle(0, of: 12), accuracy: 0.001)
-        XCTAssertEqual(FanPose.half.angle(11, of: 12), FanGeometry.angle(11, of: 12), accuracy: 0.001)
-    }
-
     func testSwatchStaysInItsFrame() {
         let rect = CGRect(x: 0, y: 0, width: 50, height: 100)
         let box = SwatchShape().path(in: rect).boundingRect
@@ -570,6 +701,9 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertEqual(box.maxX, 50, accuracy: 0.5)
         XCTAssertEqual(box.minY, 0, accuracy: 0.5)
         XCTAssertEqual(box.maxY, 100, accuracy: 0.5)
+        let band = SwatchShape(cut: .trailing).path(in: CGRect(x: 0, y: 0, width: 188, height: 40)).boundingRect
+        XCTAssertEqual(band.maxX, 188, accuracy: 0.5)
+        XCTAssertEqual(band.height, 40, accuracy: 0.5)
     }
 
     /// Ein Paar darf sich nur in der gefragten Eigenschaft deutlich unterscheiden, sonst misst der Test etwas anderes.

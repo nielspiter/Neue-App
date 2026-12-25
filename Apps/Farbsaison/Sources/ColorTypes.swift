@@ -53,14 +53,14 @@ enum SeasonType: String, CaseIterable, Identifiable, Codable {
         }
     }
 
-    /// Je Typ eine typische Farbe: der Fächer auf der Begrüßung und vor dem ersten Selfie.
+    /// Je Typ eine typische Farbe, für Beispiele vor dem ersten Selfie.
     static var overview: [NamedColor] {
         allCases.map { type in
             NamedColor(type.rawValue, type.signature)
         }
     }
 
-    private var signature: UInt32 {
+    var signature: UInt32 {
         switch self {
         case .lightSpring: return 0xFFCBA4
         case .warmSpring: return 0xFF9A3C
@@ -152,6 +152,29 @@ enum SeasonType: String, CaseIterable, Identifiable, Codable {
                 NamedColor("emerald", 0x00A470), NamedColor("royal", 0x0A52D6), NamedColor("ink", 0x1C1F5C), NamedColor("violet", 0x7A1FE0),
                 NamedColor("magenta", 0xD500A8), NamedColor("pink", 0xFF1F8F), NamedColor("ruby", 0xD9104A), NamedColor("black", 0x0A0A0C)
             ]
+        }
+    }
+
+    /// Dieselben zwölf Farben nach Farbton geordnet: So hängen die Streifen in der ganzen App.
+    var railOrder: [NamedColor] {
+        let colors = palette
+        return railKeys.split(separator: " ").compactMap { key in colors.first { $0.key == key } }
+    }
+
+    private var railKeys: String {
+        switch self {
+        case .lightSpring: return "ivory butter honey apricot peach coral periwinkle sky aqua mint apple pebble"
+        case .warmSpring: return "cream camel cognac tomato salmon coral mandarin sun may grass turquoise aquablue"
+        case .brightSpring: return "warmwhite pink poppy coral orange sun jade turquoise cyan cobalt violet navy"
+        case .lightSummer: return "pearl rose oldrose raspberry lilac lavender dove sky powder seagreen mint silver"
+        case .coolSummer: return "pearl rose raspberry plum mauve lavender cornflower navy steel bluegreen slate iceblue"
+        case .softSummer: return "mist pearlrose oldrose grape mauve stone slate dove smokeblue eucalyptus greygreen sage"
+        case .softAutumn: return "cream sand camel mustard salmon terracotta hazel cocoa olive moss sage petrol"
+        case .warmAutumn: return "vanilla camel mustard pumpkin terracotta rust brick chestnut chocolate moss olive petrol"
+        case .deepAutumn: return "champagne amber bronze copper chili bordeaux aubergine mahogany espresso darkolive forest darkpetrol"
+        case .deepWinter: return "white icerose fuchsia carmine burgundy aubergine midnight royal petrol fir anthracite black"
+        case .coolWinter: return "white iceblue silver emerald bluegreen cobalt royal violet fuchsia cherry navy black"
+        case .brightWinter: return "white iceviolet lemon emerald turquoise royal violet magenta pink ruby ink black"
         }
     }
 
@@ -332,7 +355,9 @@ enum ColorMath {
         let maxV = max(r, g, b), minV = min(r, g, b)
         let delta = maxV - minV
         let light = (maxV + minV) / 2
-        if delta < 0.08 {
+        // Sehr dunkle Farben haben kleine RGB-Abstände, auch wenn das Auge einen Ton sieht: dort entscheidet die Buntheit in Lab.
+        let isTintedDark = light > 0.1 && light < 0.35 && lab(value).chroma >= 6
+        if delta < 0.08, !isTintedDark {
             if light < 0.15 { return T("cw.black") }
             if light > 0.9 { return T("cw.white") }
             return T("cw.grey")

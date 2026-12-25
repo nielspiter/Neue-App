@@ -39,6 +39,7 @@ struct DrapeTestView: View {
                 onFinish(newPhoto)
                 dismiss()
             }
+            .padding(.trailing, 14)
         }
         .photoSource(picker: $showPicker, camera: $showCamera, front: true) { use($0) }
         .task {
@@ -64,8 +65,8 @@ struct DrapeTestView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .top, spacing: 8) {
-                    SwatchFace(color: DrapeTest.pairs[3].minus, teeth: 15).frame(height: 230)
-                    SwatchFace(color: DrapeTest.pairs[3].plus, teeth: 15).frame(height: 200)
+                    SwatchFace(color: DrapeTest.pairs[3].minus).frame(height: 230)
+                    SwatchFace(color: DrapeTest.pairs[3].plus).frame(height: 200)
                 }
                 .accessibilityHidden(true)
                 Text(T("test.title")).heroText().padding(.top, 12)
@@ -166,7 +167,7 @@ struct DrapeTestView: View {
         HStack(alignment: .bottom, spacing: 8) {
             ForEach(0..<2, id: \.self) { index in
                 Button { turn(to: index) } label: {
-                    SwatchFace(color: pair.cloths[index], teeth: 17)
+                    SwatchFace(color: pair.cloths[index])
                         .frame(height: index == shown ? 92 : 72)
                         .frame(maxWidth: .infinity)
                         .contentShape(Rectangle())
@@ -230,7 +231,7 @@ struct DrapeTestView: View {
 
     private func fans(_ types: [SeasonType]) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            ForEach(types) { ColorFan(colors: $0.palette) }
+            ForEach(types) { StripRail(colors: $0.railOrder, height: 200, showsNames: types.count == 1, rolls: true) }
         }
         .frame(maxWidth: 460)
         .frame(maxWidth: .infinity)

@@ -15,12 +15,9 @@ struct PlanView: View {
                     Text(T("plan.guess.\(guess.rawValue)")).heroText(38)
                     Text(T("plan.guess.note")).bodyText(Ink.quiet)
                 }
-                HStack(alignment: .bottom, spacing: 6) {
-                    ForEach(Array(samples.enumerated()), id: \.offset) { index, color in
-                        SwatchFace(color: color.hex).frame(height: index % 2 == 0 ? 150 : 128)
-                    }
-                }
-                .accessibilityHidden(true)
+                StripRail(colors: samples, height: 160, showsNames: false, rolls: true)
+                    .edgeToEdge()
+                    .accessibilityHidden(true)
                 ForEach(1...3, id: \.self) { step in
                     TextBlock(title: "\(step). \(T("plan.step.\(step)"))", text: T("plan.step.\(step).d"))
                 }

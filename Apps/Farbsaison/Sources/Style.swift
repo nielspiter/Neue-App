@@ -53,6 +53,17 @@ enum Face {
         .custom(name(weight), fixedSize: size)
     }
 
+    /// Größe, bei der das längste Wort noch in `width` passt: Wörter werden kleiner statt mitten geteilt.
+    static func size(_ size: CGFloat, fitting text: String, in width: CGFloat, weight: Font.Weight = .semibold) -> CGFloat {
+        guard width > 0, let font = UIFont(name: name(weight), size: size) else { return size }
+        let attributes: [NSAttributedString.Key: Any] = [.font: font]
+        var widest: CGFloat = 0
+        for word in text.split(whereSeparator: { $0 == " " }) {
+            widest = max(widest, (String(word) as NSString).size(withAttributes: attributes).width)
+        }
+        return widest > width ? size * width / widest * 0.98 : size
+    }
+
     /// Titel in Apples Navigationsleiste in derselben Schrift.
     @MainActor static func applyToNavigationBar() {
         let bar = UINavigationBar.appearance()
@@ -63,7 +74,7 @@ enum Face {
 
 extension View {
     /// Name des Farbtyps und Seitentitel.
-    func heroText(_ size: CGFloat = 42) -> some View {
+    func heroText(_ size: CGFloat = 40) -> some View {
         font(Face.font(size, .semibold, relativeTo: .largeTitle))
             .tracking(size * -0.02)
             .foregroundStyle(Ink.text)
@@ -119,7 +130,7 @@ struct InkButtonStyle: ButtonStyle {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
-            .frame(maxWidth: .infinity, minHeight: 54)
+            .frame(maxWidth: .infinity, minHeight: 56)
             .background(isEnabled ? Ink.text : Ink.second, in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
@@ -142,6 +153,8 @@ struct QuietButtonStyle: ButtonStyle {
 
 /// Unten festgehaltener Knopf auf dem Grund der Seite; der Inhalt scrollt darunter weg und wird nicht verdeckt.
 struct BottomBar<Content: View>: View {
+    /// Feine Linie oben, wenn Inhalt sichtbar darunter weiterläuft.
+    var showsLine = true
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -152,6 +165,6 @@ struct BottomBar<Content: View>: View {
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
             .background(Ink.ground.ignoresSafeArea())
-            .overlay(alignment: .top) { Rectangle().fill(Ink.line).frame(height: 0.5) }
+            .overlay(alignment: .top) { if showsLine { Rectangle().fill(Ink.line).frame(height: 0.5) } }
     }
 }

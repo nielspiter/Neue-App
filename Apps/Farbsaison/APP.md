@@ -14,9 +14,9 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 | Proxy-ID | `colortype` (`proxy/src/recipes/colortype.ts`) |
 | Abos | `farbsaison.premium.yearly` (10,99 €, etwa 10 % unter Dressika 12,49 $/Jahr; 7 Tage gratis), `farbsaison.premium.monthly` (2,99 €); kein Wochenabo, kein Einmalkauf (Vorgabe des Inhabers) |
 | Gratis | 3 Selfie-Auswertungen; Typ, Palette, Tücher-Probe, Verlauf und Farbpass bleiben immer frei; abgelehnte Fotos zählen nicht |
-| Aufbau | Eigene Hülle: vier Textreiter ohne Symbole, Kamera nur als Knopf im Inhalt; Begrüßung → Fragebogen (Kern) → erste Richtung → App; eigene Bezahlseite, eigene Seite „Ich“ |
-| Menü | Typ · Farben · Tücher · Ich (Verlauf, gemerkte Teile, Sprache und Abo unter „Ich“) |
-| Markenzeichen | Musterbuch: Stoffstreifen mit Zickzackrand und Gewebe, unten links vernietet (`Views/ColorFan.swift`), Tuch mit Falten (`Views/ClothView.swift`), Preise als hängende Stoffmuster; vier Streifen im App-Symbol (`icon_motif.py`) |
+| Aufbau | Eigene Hülle: vier Reiter mit Zeichen und Wort, Kamera nur als Knopf im Inhalt; Begrüßung → Fragebogen (Kern) → erste Richtung → App; eigene Bezahlseite, eigene Seite „Ich“ |
+| Menü | Typ · Farben · Anprobe · Ich (Verlauf, gemerkte Teile, Sprache und Abo unter „Ich“) |
+| Markenzeichen | Zwölf hängende Stoffstreifen mit Zickzackrand (`Views/StripRail.swift`); der passende wird länger und liegt auf dem Foto. Tuch mit Falten (`Views/ClothView.swift`), vier Streifen im App-Symbol (`icon_motif.py`). Regeln: `LEITBILD.md` |
 | Schrift | Bricolage Grotesque (OFL, `Resources/Fonts`), auch auf den Seiten des Kerns |
 | Farben | Bedienung farblos (Weiß, `#F4F5F7`, Schrift `#16161A`, Linie `#E3E5E9`); Farbe nur aus den Paletten |
 | Sprachen | de, en, fr, es, it, pt, nl, pl; in der App wählbar |
@@ -29,16 +29,17 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 - **Verlässlich:** Dasselbe Foto ergibt dasselbe Ergebnis und zählt nie doppelt, auch nicht nach berichtigten Angaben.
   Ein abweichendes Selfie ändert den Typ nicht von selbst.
 - **Berichtigen:** „Haar oder Augen stimmen nicht?“ wertet dasselbe Selfie neu aus, ohne ein Gratis-Selfie zu verbrauchen.
-- **Tücher:** Das eigene Foto groß, das Tuch sitzt unter dem Kinn (Vision, nur auf dem iPhone). Eigene Farben,
-  Nachbartyp und Meide-Farben; zwei Farben nebeneinander. Das Foto wird nie übertragen.
+- **Anprobe:** Das eigene Foto groß, das Tuch sitzt unter dem Kinn (Vision, nur auf dem iPhone). Eigene Farben,
+  Nachbartyp und Meide-Farben; zwei Farben nebeneinander; gemerkte Farben stehen vorn. Das Foto wird nie übertragen.
 - **Tücher-Test:** neun Paare Tücher unter dem eigenen Gesicht, je Paar unterscheidet sich nur Wärme, Helligkeit oder
   Leuchtkraft. Der Mensch entscheidet, die App zählt (`DrapeTest.swift`). Ergibt einen oder zwei Farbtypen oder ehrlich
   „kein klares Ergebnis“. Ohne KI, ohne Netz: So kommt man auch zu einem Farbtyp, ohne ein Selfie zu senden.
 - **Kleidung prüfen:** Foto oder Bild aus dem Online-Shop, das iPhone misst die Farbe an der Stelle und rechnet den
   Abstand zur Palette (CIEDE2000): „passt“, „knapp daneben“, „weit weg“, dazu worin sie sich unterscheidet. Muster
-  werden gemeldet, Ladenlicht lässt sich an einer weißen Stelle ausgleichen, Teile lassen sich merken. Ohne KI.
+  werden gemeldet, Ladenlicht lässt sich an einer weißen Stelle ausgleichen, Teile lassen sich merken und
+  hängen danach auf „Typ“ und „Farben“ an ihrem Streifen. Ohne KI.
 - **Feste Paletten:** zwölf benannte Farben und vier Meide-Farben je Typ; Farbe bildschirmfüllend und hell zeigen;
-  Farbfächer als Bild teilen. Schmuck, Make-up und Haar als kurze feste Hinweise.
+  Palette als Bild teilen. Schmuck, Make-up und Haar als kurze feste Hinweise.
 - **Verlauf** mit Licht-Angabe, als Tabelle teilbar; Erinnerung an das zweite Selfie (nur „geplant“, wenn iOS sie vorgemerkt hat).
 - Farbtypen sind eine Stil-Methode, keine Messung; das steht auf Start, Ergebnis und unter „Ich“.
 
@@ -46,7 +47,7 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 - **Gesicht nur für die Analyse:** Das Selfie wird nicht gespeichert, nur das Ergebnis; Ausnahme nur auf
   ausdrücklichen Wunsch für die Tücher-Probe, dann nur lokal. Die KI-Anweisung verbietet Identifizierung und jede
   Aussage zu Alter, Herkunft, Aussehen oder Körper, und sie nennt keine Prozentwerte.
-- Kein Foto eines Menschen in der App: Ohne eigenes Foto zeigt „Tücher“ nur ein gestricheltes Oval. Bildquellen: `QUELLEN.md`.
+- Kein Porträt in der App: Ohne eigenes Foto zeigt die Anprobe nur ein gestricheltes Oval. Bildquellen: `QUELLEN.md`.
 - Bewusst nicht gebaut: Live-Tücher im Kamerabild, Anprobe von Make-up und Haar, Kaufraster.
 
 ## Datenblatt (alles, was das Gerät verlässt)
@@ -73,8 +74,13 @@ Prüfung am gebauten Stand (kein Aufruf vor Zustimmung oder nach Ablehnung, kein
 - **Haarbild** verfolgt Dichte und Ansatz der Haare über Wochen. Farbsaison nutzt die Haarfarbe nur als Hinweis zum Typ.
 - Farbsaison beantwortet eine Frage: welche Farben zum Gesicht passen, mit eigenem Test, Tüchern und Farbmessung auf dem iPhone.
 
+## Fotos vor dem Store (Inhaber)
+- **Porträt mit Veröffentlichungsrecht** für Anprobe, Ergebnis und Tücher-Test: frontal, Tageslicht vom Fenster, ohne Filter,
+  kaum Make-up, weißes oder graues Oberteil, Hals und Schultern frei, ruhige hellgraue Wand, Gesicht etwa 45 % der Höhe,
+  mindestens 2000 × 2600 px, passend zu Sanfter Sommer. Bis dahin steht im Bildschirmfoto ein Platzhalter „Beispiel“.
+- **Zwei eigene Kleiderfotos** in Salbei und Altrosa: Jeans und Bluse stammen jetzt aus demselben Bild.
+
 ## Offene Punkte
-- Porträtfoto mit Rechten für „Tücher“ (Store-Bilder und Beispiel), braucht den Inhaber.
 - KI-Rezept `colortype.ts` ist geändert und muss veröffentlicht werden.
 - Das Abo bringt nur unbegrenzte Selfies; alles andere ist frei. Ob das zum Bezahlen reicht, entscheidet der Inhaber.
 - Name im App Store und Marke prüfen (Niels).

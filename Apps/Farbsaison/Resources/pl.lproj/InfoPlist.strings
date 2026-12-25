@@ -1,3 +1,3 @@
 "CFBundleDisplayName" = "Farbsaison";
 "NSCameraUsageDescription" = "Farbsaison używa aparatu do selfie, zdjęcia do chust i pomiaru kolorów ubrań.";
-"NSPhotoLibraryAddUsageDescription" = "Farbsaison zapisze wachlarz kolorów w Twoich zdjęciach, jeśli wybierzesz to przy udostępnianiu.";
+"NSPhotoLibraryAddUsageDescription" = "Farbsaison zapisze paletę w Twoich zdjęciach, jeśli wybierzesz to przy udostępnianiu.";

@@ -39,7 +39,7 @@ enum DrapePhoto {
     }
 }
 
-/// Seite ohne Farbtyp: Fächer, ein Satz, ein Knopf.
+/// Seite ohne Farbtyp: alle zwölf Typen als Streifen, ein Satz, ein Knopf.
 struct StartScreen: View {
     let title: String
     let text: String
@@ -49,14 +49,13 @@ struct StartScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                CoverFan(colors: SeasonType.overview)
+                SeasonRails(height: 240).edgeToEdge().padding(.bottom, 8)
                 Text(title).heroText()
                 Text(text).bodyText(Ink.quiet)
                 Button(T("welcome.start"), action: onScan).buttonStyle(InkButtonStyle()).padding(.top, 8)
                 Button(T("test.entry.new"), action: onTest).linkText().frame(maxWidth: .infinity)
             }
             .padding(.horizontal, Ink.margin)
-            .padding(.top, 8)
             .padding(.bottom, Ink.gap)
         }
         .clockGuard()
@@ -72,6 +71,8 @@ struct DrapeView: View {
 
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
+    /// Gemerkte Farben stehen bei der Anprobe vorn.
+    @AppStorage(FavoriteColors.key) private var favorites = ""
     let type: SeasonType
     let neighbour: SeasonType?
     let photoData: Data?
@@ -91,8 +92,8 @@ struct DrapeView: View {
     private var sets: [Choice] { neighbour == nil ? [.own, .avoid] : [.own, .neighbour, .avoid] }
     private var colors: [NamedColor] {
         switch choice {
-        case .own: return type.palette
-        case .neighbour: return neighbour?.palette ?? type.palette
+        case .own: return FavoriteColors.sorted(type.railOrder, stored: favorites)
+        case .neighbour: return neighbour?.railOrder ?? type.railOrder
         case .avoid: return type.avoid
         }
     }
@@ -261,11 +262,12 @@ struct DrapeView: View {
 
     private var strips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .bottom, spacing: 8) {
+            HStack(alignment: .top, spacing: 0) {
                 ForEach(colors) { color in
                     SwatchFace(color: color.hex)
-                        .frame(width: 50, height: color == current ? 100 : 80)
-                        .frame(height: 100, alignment: .bottom)
+                        .clothShadow()
+                        .frame(width: 50, height: color == current ? 100 : 76)
+                        .frame(height: 104, alignment: .top)
                         .contentShape(Rectangle())
                         .onTapGesture { choose(color) }
                         .accessibilityElement()

@@ -7,6 +7,8 @@ import PhotoCore
 struct ColorCheckView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \CheckedItem.date, order: .reverse) private var items: [CheckedItem]
     let type: SeasonType
 
@@ -29,29 +31,32 @@ struct ColorCheckView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if let image, let color {
-                    checked(image, color: color)
-                } else {
-                    start
-                }
-            }
-            .inkGround()
-            .navigationTitle(T("check.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { dismiss() }
-                }
+        VStack(spacing: 0) {
+            bar
+            if let image, let color {
+                GeometryReader { proxy in checked(image, color: color, size: proxy.size) }
+            } else {
+                start
             }
         }
-        .tint(Ink.text)
+        .inkGround()
         .photoSource(picker: $showPicker, camera: $showCamera) { show($0) }
-        .fullScreenCover(item: $shown) { ColorShowView(colors: type.palette, start: $0) }
+        .fullScreenCover(item: $shown) { ColorShowView(colors: type.railOrder, start: $0) }
         .onAppear {
-            if image == nil, let demo = ScreenshotSupport.checkPhoto { show(demo) }
+            if image == nil, let demo = ScreenshotSupport.checkPhoto { show(demo, at: ScreenshotSupport.checkSpot) }
         }
+    }
+
+    /// Schließen links, neues Foto rechts.
+    private var bar: some View {
+        HStack {
+            CloseButton(disc: Ink.second) { dismiss() }
+            Spacer(minLength: 12)
+            if image != nil { Button(T("check.other")) { restart() }.linkText() }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.horizontal, Ink.margin)
+        .padding(.bottom, 12)
     }
 
     // MARK: Ohne Foto
@@ -59,14 +64,8 @@ struct ColorCheckView: View {
     private var start: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .top, spacing: 6) {
-                    ForEach(Array(type.palette.prefix(6).enumerated()), id: \.offset) { index, color in
-                        SwatchFace(color: color.hex).frame(height: index % 2 == 0 ? 120 : 100)
-                    }
-                }
-                .accessibilityHidden(true)
-                .padding(.top, 16)
-                Text(T("check.empty.title")).heroText(38).padding(.top, 8)
+                StripRail(colors: type.railOrder, height: 150, rolls: true) { shown = $0 }.edgeToEdge()
+                Text(T("check.empty.title")).heroText().padding(.top, 12)
                 Text(T("check.sub")).bodyText(Ink.quiet)
                 if LocalCamera.isAvailable {
                     Button(T("check.camera")) { showCamera = true }.buttonStyle(InkButtonStyle()).padding(.top, 8)
@@ -87,93 +86,106 @@ struct ColorCheckView: View {
 
     // MARK: Mit Foto
 
-    private func checked(_ image: UIImage, color: UInt32) -> some View {
+    private func checked(_ image: UIImage, color: UInt32, size: CGSize) -> some View {
         let verdict = ColorVerdict(color, for: type)
         return ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                photo(image, color: color)
-                VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 0) {
+                stage(image, verdict: verdict, size: CGSize(width: size.width, height: min(455, max(260, size.height - 218))))
+                VStack(alignment: .leading, spacing: 8) {
                     if picksWhite {
                         Text(whiteFailed ? T("check.white.failed") : T("check.white.tap")).bodyText(weight: .medium)
+                    } else {
+                        Text(verdict.stage.title).heroText(34)
+                        findings(verdict)
+                        Text(T("check.spot")).bodyText(Ink.quiet)
                     }
-                    comparison(verdict)
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(verdict.stage.title).heroText(32)
-                        if let text = verdict.differenceText { Text(text).bodyText() }
-                        if let avoid = verdict.avoid { Text(T("check.avoid", avoid.name)).bodyText() }
-                        if verdict.stage != .near { Text(T("check.away")).bodyText(Ink.quiet) }
-                        if sample?.isMixed == true { Text(T("check.pattern")).bodyText(Ink.quiet) }
-                    }
-                    VStack(alignment: .leading, spacing: 0) {
-                        Button(white == nil ? T("check.white") : T("check.white.off")) { toggleWhite() }.linkText()
-                        Button(T("check.other")) { restart() }.linkText()
-                    }
+                    Button(white == nil ? T("check.white") : T("check.white.off")) { toggleWhite() }.linkText()
                     Text(T("check.light")).quietText(13)
                 }
                 .padding(.horizontal, Ink.margin)
+                .padding(.top, 20)
             }
-            .padding(.bottom, Ink.gap)
+            .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            BottomBar {
+            BottomBar(showsLine: verdict.stage != .near || typeSize > .large) {
                 Button(saved ? T("check.saved") : T("check.save")) { save(image, color: color) }
                     .buttonStyle(InkButtonStyle())
                     .disabled(saved)
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
     }
 
-    private func photo(_ image: UIImage, color: UInt32) -> some View {
-        let ratio = image.size.width / max(image.size.height, 1)
-        return GeometryReader { proxy in
+    /// Worin sich die Farbe unterscheidet und was das heißt.
+    @ViewBuilder
+    private func findings(_ verdict: ColorVerdict) -> some View {
+        if verdict.stage != .near { Text(verdict.differenceText ?? T("check.yours", verdict.nearest.name)).bodyText() }
+        if let avoid = verdict.avoid { Text(T("check.avoid", avoid.name)).bodyText() }
+        if verdict.stage != .near { Text(T("check.away")).bodyText(Ink.quiet) }
+        if sample?.isMixed == true { Text(T("check.pattern")).bodyText() }
+    }
+
+    /// Das Foto unter der eigenen Leiste. Passt die Farbe, liegt ihr Streifen neben dem Messkreis auf dem Stoff.
+    private func stage(_ image: UIImage, verdict: ColorVerdict, size: CGSize) -> some View {
+        let colors = type.railOrder
+        let index = verdict.stage == .far ? nil : colors.firstIndex(of: verdict.nearest)
+        let frames = RailLayout(count: colors.count, width: size.width, wide: index, wideWidth: Self.stripWidth).frames
+        let strip = index.flatMap { frames.indices.contains($0) ? frames[$0] : nil }
+        let area = CGSize(width: size.width, height: size.height - Self.photoTop)
+        let layout = CheckLayout(image: image.size, view: area, spot: spot, strip: strip)
+        return ZStack(alignment: .topLeading) {
+            photo(image, layout: layout, area: area, color: verdict.color).offset(y: Self.photoTop)
+            StripRail(colors: colors, height: Self.railHeight, drops: drops(index, verdict: verdict, layout: layout, height: size.height),
+                      wide: index, wideWidth: Self.stripWidth, showsNames: index != nil) { shown = $0 }
+        }
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
+        .clipped()
+        .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.8), value: spot)
+        .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.8), value: verdict.nearest)
+    }
+
+    private static let stripWidth: CGFloat = 72
+    private static let railHeight: CGFloat = 40
+    /// Das Foto beginnt knapp unter der Oberkante der Leiste, damit unter den Zacken keine Lücke bleibt.
+    private static let photoTop: CGFloat = 30
+
+    /// Passt: bis über die Mitte des Fotos. Knapp daneben: Der Streifen endet über dem Kreis und erreicht den Stoff nicht.
+    private func drops(_ index: Int?, verdict: ColorVerdict, layout: CheckLayout, height: CGFloat) -> [Int: CGFloat] {
+        guard let index else { return [:] }
+        if verdict.stage == .near { return [index: min(300, height * 0.66)] }
+        return [index: min(300, max(120, layout.spot.y + Self.photoTop - 39))]
+    }
+
+    private func photo(_ image: UIImage, layout: CheckLayout, area: CGSize, color: UInt32) -> some View {
+        ZStack(alignment: .topLeading) {
             Image(uiImage: image)
                 .resizable()
-                .frame(width: proxy.size.width, height: proxy.size.height)
-                .overlay {
-                    Circle()
-                        .fill(Color(hex: color))
-                        .frame(width: 40, height: 40)
-                        .overlay { Circle().strokeBorder(.white, lineWidth: 3) }
-                        .shadow(color: .black.opacity(0.45), radius: 3)
-                        .position(x: spot.x * proxy.size.width, y: spot.y * proxy.size.height)
-                }
-                .contentShape(Rectangle())
-                .onTapGesture { location in
-                    tapped(CGPoint(x: location.x / max(proxy.size.width, 1), y: location.y / max(proxy.size.height, 1)))
-                }
+                .frame(width: layout.imageFrame.width, height: layout.imageFrame.height)
+                .offset(x: layout.imageFrame.minX, y: layout.imageFrame.minY)
+            Circle()
+                .stroke(.white, lineWidth: 3)
+                .frame(width: 30, height: 30)
+                .shadow(color: .black.opacity(0.5), radius: 2, y: 1)
+                .offset(x: layout.spot.x - 15, y: layout.spot.y - 15)
         }
-        .aspectRatio(ratio, contentMode: .fit)
-        .frame(maxHeight: 380)
-        .frame(maxWidth: .infinity)
-        .background(Ink.second)
+        .frame(width: area.width, height: area.height, alignment: .topLeading)
+        .clipped()
+        .contentShape(Rectangle())
+        .onTapGesture { location in tapped(layout.place(at: location)) }
         .accessibilityElement()
         .accessibilityLabel(T("check.a11y"))
-    }
-
-    /// Gemessene und nächste eigene Farbe stoßen aneinander: So sieht man den Unterschied sofort.
-    private func comparison(_ verdict: ColorVerdict) -> some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 0) {
-                SwatchFace(color: verdict.color, teeth: 17, isWoven: false)
-                SwatchFace(color: verdict.nearest.hex, teeth: 17, isWoven: false).onTapGesture { shown = verdict.nearest }
-            }
-            .frame(height: 104)
-            HStack(alignment: .top) {
-                Text(T("check.measured", ColorMath.word(verdict.color))).quietText(14)
-                Spacer(minLength: 12)
-                Text(T("check.yours", verdict.nearest.name)).quietText(14).multilineTextAlignment(.trailing)
-            }
-        }
-        .accessibilityElement(children: .combine)
+        .accessibilityValue(T("check.measured", ColorMath.word(color)))
     }
 
     // MARK: Messen
 
-    private func show(_ loaded: UIImage) {
+    private func show(_ loaded: UIImage, at place: CGPoint = CGPoint(x: 0.5, y: 0.5)) {
         image = ImageTools.upright(loaded, maxSide: 1400)
-        spot = CGPoint(x: 0.5, y: 0.5)
+        spot = place
         white = nil
         picksWhite = false
+        whiteFailed = false
         measure()
     }
 
@@ -241,13 +253,7 @@ struct CheckedRow: View {
     var body: some View {
         let verdict = ColorVerdict(item.color, for: type)
         HStack(spacing: 14) {
-            HStack(spacing: 0) {
-                if let data = item.thumbnail, let image = UIImage(data: data) {
-                    Image(uiImage: image).resizable().scaledToFill().frame(width: 56, height: 56).clipped()
-                }
-                Color(hex: item.color).frame(width: 18, height: 56)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            ItemPhoto(item: item).frame(width: 74, height: 56)
             VStack(alignment: .leading, spacing: 2) {
                 Text(ColorMath.word(item.color)).bodyText(weight: .medium)
                 Text(verdict.stage.title).quietText(14)

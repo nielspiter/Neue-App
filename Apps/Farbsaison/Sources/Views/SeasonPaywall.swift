@@ -3,8 +3,8 @@ import StoreKit
 import SwiftData
 import PhotoCore
 
-/// Bezahlseite: Überschrift, ein Satz und die Preise auf zwei Stoffmustern an einer Stange, ein Knopf. Preise kommen immer von Apple;
-/// ohne Antwort stehen keine da. Gratis-Tage werden nur genannt, wenn Apple sie diesem Nutzer wirklich gibt.
+/// Bezahlseite: die eigenen Selfie-Tage und der noch offene, ein Satz, zwei Preiszeilen, ein Knopf, direkt darunter die Bedingungen.
+/// Preise kommen immer von Apple; ohne Antwort stehen keine da. Gratis-Tage werden nur genannt, wenn Apple sie diesem Nutzer wirklich gibt.
 struct SeasonPaywall: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
@@ -22,6 +22,8 @@ struct SeasonPaywall: View {
         let trialDays: Int
         var title: String { isYearly ? T("paywall.year") : T("paywall.month") }
         var period: String { isYearly ? T("paywall.period.year") : T("paywall.period.month") }
+        /// „pro Jahr“
+        var per: String { isYearly ? T("paywall.per.year") : T("paywall.per.month") }
     }
 
     private enum Notice: Identifiable {
@@ -82,25 +84,17 @@ struct SeasonPaywall: View {
 
     private var selected: Offer? { offers.first { $0.id == selectedID } ?? offers.first }
 
+    private var days: [DayStrips.Day] { DayStrips.days(from: readings) }
+    /// Zwei Tage bestätigt: Genau ein weiterer macht die Sicherheit hoch.
+    private var needsOneMoreDay: Bool { ColorInsights.needsOneMoreDay(readings) }
+    /// Ein offener Platz nur, solange weitere Selfies die Sicherheit wirklich noch heben.
+    private var showsOpenDay: Bool { (ColorInsights.currentCertainty(readings) ?? .low) < .high }
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(T("paywall.headline")).heroText(44).padding(.trailing, 40)
-                    Text(T("paywall.sub")).bodyText(Ink.quiet)
-                }
-                .padding(.top, 48)
-                .padding(.bottom, 6)
-                plans
-            }
-            .padding(.horizontal, Ink.margin)
-            .padding(.bottom, 16)
+        GeometryReader { proxy in
+            page(height: proxy.size.height)
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .clockGuard()
         .inkGround()
-        .overlay(alignment: .topTrailing) { CloseButton(action: onClose) }
-        .safeAreaInset(edge: .bottom, spacing: 0) { footer }
         .task {
             await core.purchases.loadProducts()
             promise = await Reminders.promise()
@@ -117,6 +111,59 @@ struct SeasonPaywall: View {
         } message: { Text($0.message) }
     }
 
+    private func page(height: CGFloat) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top, spacing: 12) {
+                    Text(T("paywall.headline")).heroText().padding(.top, 3)
+                    Spacer(minLength: 0)
+                    CloseButton(disc: Ink.second, action: onClose)
+                }
+                if typeSize.isAccessibilitySize {
+                    // Bei sehr großer Schrift zuerst Preis und Knopf.
+                    purchase.padding(.top, 16)
+                    reasons(height: 150).padding(.top, 28)
+                } else {
+                    reasons(height: min(178, max(112, height - 580))).padding(.top, 20)
+                    Rectangle().fill(Ink.line).frame(height: 0.5).padding(.top, 16)
+                    purchase.padding(.top, 4)
+                }
+            }
+            .padding(.horizontal, Ink.margin)
+            .padding(.bottom, 16)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .clockGuard()
+    }
+
+    /// Wozu weitere Selfies gut sind, an den eigenen Tagen gezeigt.
+    private func reasons(height: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 18) {
+            if days.isEmpty {
+                StripRail(colors: SeasonType.overview, height: height, showsNames: false).edgeToEdge()
+            } else {
+                DayStrips(days: days, showsOpen: showsOpenDay, height: height)
+            }
+            Text(needsOneMoreDay ? T("paywall.example") : T("paywall.sub")).bodyText()
+        }
+    }
+
+    private var purchase: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            plans
+            if let offer = selected {
+                buyButton(offer).padding(.top, 14)
+                Text(terms(offer))
+                    .quietText(13)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 12)
+            }
+            links.frame(maxWidth: .infinity).padding(.top, 8)
+        }
+    }
+
     @ViewBuilder
     private var plans: some View {
         if offers.isEmpty {
@@ -125,73 +172,41 @@ struct SeasonPaywall: View {
                     Text(coreText("paywall.unavailable")).bodyText()
                     Button(coreText("common.retry")) { Task { await core.purchases.reloadProducts() } }.linkText()
                 }
+                .padding(.top, 12)
             } else {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 120)
             }
         } else {
-            VStack(spacing: 0) {
-                // Die Stange, an der die Muster hängen.
-                Rectangle().fill(Ink.text).frame(height: 2)
-                if typeSize >= .xxxLarge {
-                    VStack(spacing: 10) { ForEach(offers) { swatch($0, hangs: false) } }.padding(.top, 10)
-                } else {
-                    HStack(alignment: .top, spacing: 10) { ForEach(offers) { swatch($0, hangs: true) } }
-                }
-            }
-            .animation(.spring(response: 0.3, dampingFraction: 0.8), value: selected?.id)
-            if isSample { Text(coreText("paywall.fine.sample")).quietText(13) }
+            VStack(spacing: 0) { ForEach(offers) { row($0) } }
+            if isSample { Text(coreText("paywall.fine.sample")).quietText(13).padding(.top, 4) }
         }
     }
 
-    /// Zwei Farben aus der eigenen Palette: die dunkelste für das Jahr, eine helle für den Monat.
-    private var cloths: (yearly: UInt32, monthly: UInt32) {
-        let palette = (readings.first?.type ?? .softSummer).palette.map(\.hex)
-        let byLight = palette.sorted { ColorMath.lab($0).l < ColorMath.lab($1).l }
-        let dark = byLight.first { ColorMath.lab($0).l > 22 } ?? byLight[0]
-        // Nicht die allerhellste: Ein fast weißes Muster verschwindet auf Weiß.
-        let light = byLight.last { ColorMath.lab($0).l < 88 } ?? byLight[byLight.count - 1]
-        return (dark, light)
-    }
-
-    /// Ein Preis als Stoffmuster mit Öse. Das gewählte hängt tiefer und trägt den Haken.
-    private func swatch(_ offer: Offer, hangs: Bool) -> some View {
+    /// Eine Preiszeile: Auswahlpunkt, Laufzeit, Preis. Bei sehr großer Schrift steht der Preis darunter.
+    private func row(_ offer: Offer) -> some View {
         let isOn = offer.id == selected?.id
-        let cloth = offer.isYearly ? cloths.yearly : cloths.monthly
         return Button {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                if hangs {
-                    Circle().fill(Ink.ground).frame(width: 13, height: 13)
-                        .frame(maxWidth: .infinity)
-                        .padding(.bottom, 18)
+            HStack(alignment: .top, spacing: 14) {
+                Circle()
+                    .strokeBorder(isOn ? Ink.text : Ink.quiet, lineWidth: isOn ? 8 : 1.3)
+                    .frame(width: 26, height: 26)
+                    .padding(.top, 6)
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 2) {
+                        term(offer)
+                        price(offer, alignment: .leading)
+                    }
+                    Spacer(minLength: 0)
+                } else {
+                    term(offer)
+                    Spacer(minLength: 8)
+                    price(offer, alignment: .trailing)
                 }
-                Text(offer.title).font(Face.font(17, .medium))
-                Text(offer.price)
-                    .font(Face.font(34, .semibold, relativeTo: .title))
-                    .tracking(-0.8)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.55)
-                Text(offer.perMonth.map { T("paywall.permonth", $0) } ?? T("paywall.everymonth"))
-                    .font(Face.font(15, relativeTo: .subheadline))
-                if offer.trialDays > 0 {
-                    Text(T("paywall.trial", offer.trialDays)).font(Face.font(15, relativeTo: .subheadline))
-                }
-                Label(T("paywall.selected"), systemImage: "checkmark")
-                    .font(Face.font(15, .semibold, relativeTo: .subheadline))
-                    .padding(.top, 12)
-                    .opacity(isOn ? 1 : 0)
-                    .accessibilityHidden(true)
             }
-            .multilineTextAlignment(.leading)
-            .foregroundStyle(Ink.on(cloth))
-            .padding(.horizontal, 16)
-            .padding(.top, 14)
-            .padding(.bottom, 26)
-            .frame(maxWidth: .infinity, minHeight: hangs ? (isOn ? 268 : 240) : 120, alignment: .topLeading)
-            // Der Zickzackrand hängt unten.
-            .background { SwatchFace(color: cloth, teeth: hangs ? 17 : 34).scaleEffect(y: -1) }
+            .padding(.vertical, 9)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -199,26 +214,41 @@ struct SeasonPaywall: View {
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 
-    private var footer: some View {
-        BottomBar {
-            if let offer = selected {
-                Button { buy(offer) } label: {
-                    if isBuying {
-                        ProgressView().tint(Ink.onText)
-                    } else {
-                        Text(offer.trialDays > 0 ? coreText("paywall.cta.trial", offer.trialDays) : coreText("paywall.cta.start"))
-                    }
-                }
-                .buttonStyle(InkButtonStyle())
-                .disabled(isBuying)
-                Text(terms(offer))
-                    .quietText(13)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+    private func term(_ offer: Offer) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(offer.title).bodyText(weight: .semibold)
+            if offer.trialDays > 0 {
+                Text(T("paywall.trial", offer.trialDays)).quietText()
+            } else if offers.contains(where: { $0.trialDays > 0 }) {
+                Text(T("paywall.notrial")).quietText()
             }
-            links
         }
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .multilineTextAlignment(.leading)
+    }
+
+    private func price(_ offer: Offer, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Text(offer.price).font(Face.font(22, .semibold, relativeTo: .title3)).tracking(-0.3).foregroundStyle(Ink.text)
+                Text(offer.per).bodyText()
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            if let perMonth = offer.perMonth { Text(T("paywall.permonth", perMonth)).quietText() }
+        }
+    }
+
+    private func buyButton(_ offer: Offer) -> some View {
+        Button { buy(offer) } label: {
+            if isBuying {
+                ProgressView().tint(Ink.onText)
+            } else {
+                Text(offer.trialDays > 0 ? coreText("paywall.cta.trial", offer.trialDays) : coreText("paywall.cta.start"))
+            }
+        }
+        .buttonStyle(InkButtonStyle())
+        .disabled(isBuying)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
     private func terms(_ offer: Offer) -> String {
@@ -238,7 +268,7 @@ struct SeasonPaywall: View {
     /// Drei Verweise in einer Zeile; bei großer Schrift untereinander.
     private var links: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 18) { linkButtons }
+            HStack(spacing: 0) { linkButtons }
             VStack(spacing: 0) { linkButtons }
         }
     }
@@ -259,7 +289,14 @@ struct SeasonPaywall: View {
 
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).quietText(13).lineLimit(1).fixedSize().frame(minHeight: 36).contentShape(Rectangle())
+            Text(title)
+                .font(Face.font(13, .medium, relativeTo: .subheadline))
+                .foregroundStyle(Ink.text)
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, 4)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
         }
     }
 

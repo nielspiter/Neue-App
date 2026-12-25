@@ -4,42 +4,6 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Eine Farbe als Fläche mit Namen darunter; antippen zeigt sie bildschirmfüllend.
-struct NamedSwatch: View {
-    @AppStorage(FavoriteColors.key) private var favorites = ""
-    let color: NamedColor
-    var height: CGFloat = 88
-    let onTap: () -> Void
-
-    var body: some View {
-        let isFavorite = FavoriteColors.contains(color, in: favorites)
-        Button {
-            Haptics.tick()
-            onTap()
-        } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                SwatchFace(color: color.hex, teeth: 13)
-                    .frame(height: height)
-                    .overlay(alignment: .topTrailing) {
-                        if isFavorite {
-                            Image(systemName: "heart.fill")
-                                .font(.footnote)
-                                .foregroundStyle(Ink.on(color.hex))
-                                .padding(8)
-                        }
-                    }
-                Text(color.name).quietText(14).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.leading)
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement()
-        .accessibilityLabel(isFavorite ? "\(color.name), \(T("favorite.on"))" : color.name)
-        .accessibilityHint(T("swatch.hint"))
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction(.default, onTap)
-    }
-}
-
 /// Merkmal in einer Zeile: Name, Wert und ein Punkt auf einer feinen Linie zwischen zwei Polen.
 struct TraitScale: View {
     let title: String
@@ -110,46 +74,37 @@ struct LightCheckSheet: View {
             .padding(.bottom, 24)
         }
         .inkGround()
-        .overlay(alignment: .topTrailing) { CloseButton { dismiss() }.padding(.top, 8) }
+        .overlay(alignment: .topTrailing) { CloseButton(disc: Ink.second) { dismiss() }.padding(.top, 12).padding(.trailing, Ink.margin) }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomBar { Button(T("light.start"), action: onStart).buttonStyle(InkButtonStyle()) }
         }
     }
 }
 
-/// Teilbild: derselbe Fächer, Name, Stand und die Farben zum Meiden auf Weiß.
+/// Teilbild: dieselbe Leiste mit Namen, Farbtyp, Stand und die Farben zum Meiden auf Weiß.
 struct ColorPassCard: View {
     let type: SeasonType
-    /// Stand des Typs (bestätigt oder nicht), immer aus `ColorInsights.status`.
+    /// Stand des Typs (bestätigt oder nicht), immer aus `ColorInsights.shortStatus`.
     let status: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ColorFan(colors: type.palette, opens: false)
-                .frame(width: 344, height: 344 * FanGeometry.size.height / FanGeometry.size.width)
-            Text(type.title)
-                .font(Face.fixed(34, .semibold))
-                .tracking(-0.5)
-                .minimumScaleFactor(0.6)
-                .lineLimit(1)
-                .padding(.top, 20)
-            Text(status).font(Face.fixed(13)).foregroundStyle(Color(hex: 0x5B6070)).padding(.top, 6)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .topLeading), count: 3), alignment: .leading, spacing: 6) {
-                ForEach(type.palette) { color in
-                    HStack(spacing: 6) {
-                        SwatchFace(color: color.hex, teeth: 3, isWoven: false).frame(width: 12, height: 20)
-                        Text(color.name).font(Face.fixed(11)).lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                }
+            StripRail(colors: type.railOrder, height: 300)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(type.title)
+                    .font(Face.fixed(38, .semibold))
+                    .tracking(-0.8)
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+                Text(status).font(Face.fixed(15)).foregroundStyle(Color(hex: 0x5B6070)).padding(.top, 4)
+                Text(T("pass.avoid")).font(Face.fixed(15, .medium)).padding(.top, 22)
+                AvoidStrips(colors: type.avoid).padding(.top, 8)
+                Text("Farbsaison").font(Face.fixed(13, .semibold)).padding(.top, 22)
             }
-            .padding(.top, 18)
-            Text(T("pass.avoid")).font(Face.fixed(13, .medium)).padding(.top, 20)
-            AvoidStrips(colors: type.avoid, height: 34).padding(.top, 8)
-            Text("Farbsaison").font(Face.fixed(13, .semibold)).padding(.top, 22)
+            .padding(18)
         }
         .foregroundStyle(Color(hex: 0x16161A))
-        .padding(18)
-        .frame(width: 380)
+        .frame(width: 393)
         .background(Color.white)
         .environment(\.colorScheme, .light)
         .environment(\.dynamicTypeSize, .large)

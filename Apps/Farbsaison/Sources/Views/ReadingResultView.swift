@@ -3,12 +3,13 @@ import SwiftData
 import PhotoCore
 import UserNotifications
 
-/// Ergebnis des Selfies: der eigene Fächer schlägt auf, darunter Name, Stand, Begründung und die Farben zum Meiden.
+/// Ergebnis des Selfies: Die eigenen Streifen rollen herab, darunter Name und Selfie, Begründung und Stand.
 /// Ein Knopf führt zur Palette. Wer scrollt, findet Merkmale, Nachbartyp, Berichtigen und Datenschutz.
 struct ReadingResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \TypeReading.date, order: .reverse) private var readings: [TypeReading]
 
     let image: UIImage
@@ -43,7 +44,9 @@ struct ReadingResultView: View {
             }
         }
         .inkGround()
-        .overlay(alignment: .topTrailing) { CloseButton { onDone(nil) } }
+        .overlay(alignment: .topTrailing) {
+            CloseButton(tint: Color(hex: 0x16161A), disc: .white) { onDone(nil) }.padding(.top, 8).padding(.trailing, 14)
+        }
         .onAppear(perform: save)
         .sheet(isPresented: $showCorrection) {
             HintCorrectionSheet(onReanalyse: onReanalyse)
@@ -68,9 +71,13 @@ struct ReadingResultView: View {
     }
 
     private var content: some View {
+        GeometryReader { proxy in page(size: proxy.size) }
+    }
+
+    private func page(size: CGSize) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Ink.gap) {
-                top
+                top(size: size)
                 stability
                 if result.lighting == "ok" {
                     TextBlock(title: T("lighting.ok"), text: [T("reading.light.ok"), result.lightingIssue].filter { !$0.isEmpty }.joined(separator: " "))
@@ -87,27 +94,71 @@ struct ReadingResultView: View {
                 }
             }
             .padding(.horizontal, Ink.margin)
-            .padding(.top, 8)
             .padding(.bottom, Ink.gap)
         }
         .clockGuard()
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            BottomBar { Button(T("reading.done")) { onDone(.palette) }.buttonStyle(InkButtonStyle()) }
+            BottomBar(showsLine: typeSize.isAccessibilitySize) { Button(T("reading.done")) { onDone(.palette) }.buttonStyle(InkButtonStyle()) }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
     }
 
-    private var top: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            InteractiveFan(colors: type.palette, topInset: 48).id(type)
-            Text(type.title).heroText(44)
+    private var reason: String { SeasonType.localized(result.why.isEmpty ? type.short : result.why) }
+    /// Oben stehen höchstens drei Zeilen; der ganze Text folgt dann unter „Was dafür spricht“.
+    private var isLongReason: Bool { reason.count > 105 && !typeSize.isAccessibilitySize }
+
+    private func top(size: CGSize) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            StripRail(colors: type.railOrder, height: min(270, max(150, size.height - 440)), clearsCorner: true, rolls: true).id(type).edgeToEdge()
+            name(width: size.width - 2 * Ink.margin).padding(.top, 22)
             // Ohne eingerichtete Auswertung muss das Beispiel sofort als Beispiel erkennbar sein.
-            if isDemo && !ScreenshotSupport.isShot { Text(T("reading.demo")).bodyText(weight: .medium) }
-            Text(SeasonType.localized(result.why.isEmpty ? type.short : result.why)).bodyText()
-            StatusLine(readings: readings)
-            AvoidStrips(colors: type.avoid, height: 52).padding(.top, 8)
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(T("palette.avoid"))
+            if isDemo && !ScreenshotSupport.isShot { Text(T("reading.demo")).bodyText(weight: .medium).padding(.top, 14) }
+            Text(reason).bodyText().lineLimit(typeSize.isAccessibilitySize ? nil : 3).padding(.top, 20)
+            Text(ColorInsights.status(readings)).bodyText(Ink.quiet).padding(.top, 14)
         }
+    }
+
+    /// Name des Farbtyps, je Wort eine Zeile, daneben das eigene Selfie; bei sehr großer Schrift untereinander.
+    @ViewBuilder
+    private func name(width: CGFloat) -> some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(type.title).heroText()
+                selfie
+            }
+        } else {
+            let room = width - Self.selfieSize.width - 14
+            let size = Face.size(54, fitting: type.title, in: room)
+            HStack(alignment: .center, spacing: 14) {
+                Text(type.title)
+                    .font(Face.fixed(size, .semibold))
+                    .tracking(size * -0.03)
+                    .foregroundStyle(Ink.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(width: max(0, room), alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+                selfie
+            }
+        }
+    }
+
+    private static let selfieSize = CGSize(width: 120, height: 150)
+
+    /// Das eben gemachte Selfie, nur zum Ansehen: Gespeichert wird es dadurch nicht.
+    private var selfie: some View {
+        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        return Group {
+            if isDemo && ScreenshotSupport.isShot {
+                SamplePortrait()
+            } else {
+                Color.clear.overlay { Image(uiImage: image).resizable().scaledToFill() }
+            }
+        }
+        .frame(width: Self.selfieSize.width, height: Self.selfieSize.height)
+        .clipShape(shape)
+        .overlay { shape.strokeBorder(Ink.text.opacity(0.16), lineWidth: 0.5) }
+        .accessibilityElement()
+        .accessibilityLabel(T("reading.selfie"))
     }
 
     // MARK: Bestätigt, abweichend oder erstes Selfie
@@ -119,9 +170,8 @@ struct ReadingResultView: View {
         } else if let previousType, let detected = result.type {
             if detected == previousType {
                 let count = ColorInsights.confirmations(readings, for: type)
-                if count >= 2 {
-                    TextBlock(title: T("reading.confirmed", count), text: T("reading.confirmed.sub"))
-                } else {
+                // Ab zwei Tagen steht der Stand schon oben.
+                if count < 2 {
                     TextBlock(title: T("reading.sameday"), text: T("reading.sameday.sub"))
                 }
             } else {
@@ -153,6 +203,7 @@ struct ReadingResultView: View {
                 Text(T("reading.traits")).sectionText()
                 Text(T("reading.traits.sub")).quietText()
             }
+            if isLongReason { Text(reason).bodyText() }
             TraitScale(title: T("trait.undertone"), left: T("trait.cool"), right: T("trait.warm"),
                        position: ColorInsights.scale(result.undertone), value: T("undertone.\(result.undertone)"))
             TraitScale(title: T("trait.contrast"), left: T("trait.low"), right: T("trait.high"),
@@ -250,6 +301,24 @@ struct ReadingResultView: View {
         let all = (try? context.fetch(FetchDescriptor<TypeReading>())) ?? []
         if ColorInsights.confirmations(all, for: type) >= 2 { ConfirmReminder.cancel() }
         Achievements.evaluate(context: context, badges: badges)
+    }
+}
+
+/// Platzhalter für Bildschirmfotos: ein gezeichneter Kopf ohne Gesicht, sichtbar als „Beispiel“ benannt.
+/// Nutzer sehen hier immer ihr eigenes Selfie.
+private struct SamplePortrait: View {
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Color(hex: 0xDDE1E6)
+            UnevenRoundedRectangle(topLeadingRadius: 37, bottomLeadingRadius: 6, bottomTrailingRadius: 6, topTrailingRadius: 37)
+                .fill(Color(hex: 0x9A958F))
+                .frame(width: 74, height: 86)
+                .offset(y: -42)
+            Rectangle().fill(Color(hex: 0xD3C4BE)).frame(width: 20, height: 30).offset(y: -34)
+            Ellipse().fill(Color(hex: 0xF6F7F8)).frame(width: 124, height: 92).offset(y: 50)
+            Ellipse().fill(Color(hex: 0xE2D4CE)).frame(width: 44, height: 58).offset(y: -52)
+            Text(T("common.example")).font(Face.fixed(13, .medium)).foregroundStyle(Color(hex: 0x5B6070)).padding(.bottom, 7)
+        }
     }
 }
 

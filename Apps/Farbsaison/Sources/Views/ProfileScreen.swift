@@ -3,7 +3,7 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// „Ich“: Farbtyp, Verlauf, gemerkte Teile, eigene Angaben, Sprache, Abo, Datenschutz und Hilfe.
+/// „Ich“: die letzten Selfie-Tage, Verlauf, gemerkte Teile, eigene Angaben, Sprache, Abo, Datenschutz und Hilfe.
 /// Eigene Seite statt der des Kerns, damit alles in der gewählten Sprache steht und nur nennt, was es hier gibt.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
@@ -27,9 +27,9 @@ struct ProfileScreen: View {
         NavigationStack {
             ScrollViewReader { proxy in
                 List {
-                    typeSection
+                    headSection
                     recordSection
-                    hintSection
+                    typeSection
                     Section { LanguagePicker() }
                     subscriptionSection
                     privacySection
@@ -42,7 +42,9 @@ struct ProfileScreen: View {
                 .environment(\.defaultMinListRowHeight, 48)
                 .task { await scrollForShot(proxy) }
             }
+            .clockGuard()
             .navigationTitle(T("tab.profile"))
+            .toolbar(.hidden, for: .navigationBar)
             .background(Ink.ground)
             .onChange(of: hints) { _, new in new.store() }
         }
@@ -60,6 +62,22 @@ struct ProfileScreen: View {
     }
 
     // MARK: Farbtyp
+
+    /// Seitentitel, die letzten drei Selfies und was sie für den Farbtyp bedeuten.
+    private var headSection: some View {
+        let days = DayStrips.days(from: readings)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(T("tab.profile")).heroText()
+            if let type = readings.first?.type, !days.isEmpty {
+                DayStrips(days: days, height: 168).padding(.top, 20)
+                Text(T("profile.days", type.title)).bodyText().padding(.top, 14)
+            }
+        }
+        .padding(.bottom, 8)
+        .listRowInsets(EdgeInsets(top: 3, leading: Ink.margin, bottom: 0, trailing: Ink.margin))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+    }
 
     private var typeSection: some View {
         Section {
@@ -93,16 +111,7 @@ struct ProfileScreen: View {
             if let type = readings.first?.type {
                 NavigationLink { CheckedItemsView(type: type) } label: { row(T("items.title"), "\(items.count)") }
             }
-        }
-    }
-
-    private var hintSection: some View {
-        Section {
-            HintPickers(hints: $hints)
-        } header: {
-            header(T("profile.section.hints"))
-        } footer: {
-            Text(T("profile.hints.footer")).quietText(13)
+            NavigationLink { HintsView(hints: $hints) } label: { row(T("profile.section.hints"), hints.hair?.title ?? T("profile.unset")) }
         }
     }
 
@@ -242,6 +251,25 @@ struct ProfileScreen: View {
             try? await Task.sleep(nanoseconds: 350_000_000)
             proxy.scrollTo(target == "subscription" ? Self.subscriptionID : Self.bottomID, anchor: target == "subscription" ? .top : .bottom)
         }
+    }
+}
+
+/// Unterseite „Deine Angaben“: Naturhaarfarbe, gefärbt, Augen, Sonne, Adern.
+private struct HintsView: View {
+    @Binding var hints: SelfHints
+
+    var body: some View {
+        List {
+            Section {
+                HintPickers(hints: $hints)
+            } footer: {
+                Text(T("profile.hints.footer")).quietText(13)
+            }
+        }
+        .listStyle(.plain)
+        .font(Face.font(17))
+        .navigationTitle(T("profile.section.hints"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

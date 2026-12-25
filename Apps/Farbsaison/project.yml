@@ -38,7 +38,7 @@ targets:
         UIAppFonts: [BricolageGrotesque-Regular.ttf, BricolageGrotesque-Medium.ttf, BricolageGrotesque-SemiBold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Farbsaison nutzt die Kamera für dein Selfie, für das Foto der Tücher und um Farben von Kleidung zu messen."
-        NSPhotoLibraryAddUsageDescription: "Farbsaison sichert deinen Farbfächer als Bild in deinen Fotos, wenn du das beim Teilen auswählst."
+        NSPhotoLibraryAddUsageDescription: "Farbsaison sichert deine Palette als Bild in deinen Fotos, wenn du das beim Teilen auswählst."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
