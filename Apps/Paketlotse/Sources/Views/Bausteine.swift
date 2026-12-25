@@ -213,8 +213,7 @@ struct FristText: View {
     @Environment(\.dynamicTypeSize) private var stufe
 
     var body: some View {
-        // Bei sehr großer Schrift darf jede Lücke umbrechen, sonst passt „jusqu’au jeu. 31 déc.“ in keine Zeile.
-        let z = stufe.isAccessibilitySize ? zeile : zeile.gebunden
+        let z = stufe.isAccessibilitySize ? zeile.untereinander : zeile.gebunden
         let vorn = Text(z.stark).fontWeight(.semibold).foregroundStyle(LageText.farbe(z.ton))
         let ganz: Text = vorn + Text(z.rest).foregroundStyle(Palette.neben)
         ganz.schrift(.neben)
