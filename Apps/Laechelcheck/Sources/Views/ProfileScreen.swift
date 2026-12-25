@@ -20,7 +20,6 @@ struct ProfileScreen: View {
     @AppStorage(WhiteningPlan.methodKey) private var methodRaw = WhiteningMethod.none.rawValue
     @AppStorage(BrushLog.remindersKey) private var brushReminders = false
     @State private var isBrushDenied = false
-    @State private var confirmDelete = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -97,8 +96,6 @@ struct ProfileScreen: View {
         }
         Rule()
         row(T("me.settings"), value: nil) { path.append(.settings) }
-        Rule()
-        deleteRow
     }
 
     private var premiumText: String {
@@ -125,19 +122,6 @@ struct ProfileScreen: View {
         }
         .padding(.vertical, 6)
         .frame(minHeight: 52)
-    }
-
-    private var deleteRow: some View {
-        Button { confirmDelete = true } label: { label(CoreText.current("settings.delete"), value: nil, symbol: nil) }
-            .buttonStyle(.plain)
-            .confirmationDialog(CoreText.current("settings.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button(CoreText.current("settings.delete.confirm"), role: .destructive) {
-                    deleteAll()
-                    core.resetOnboarding()
-                }
-            } message: {
-                Text(CoreText.current("settings.delete.message"))
-            }
     }
 
     private func row(_ title: String, value: String?, action: @escaping () -> Void) -> some View {

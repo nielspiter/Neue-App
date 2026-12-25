@@ -284,6 +284,14 @@ final class LaechelcheckTests: XCTestCase {
     }
 
     /// Beispielpreise der Bildschirmfotos sind die geplanten Preise.
+    /// Viele Fotos: das erste und die letzten vier bleiben sichtbar, ausgeblendet werden nie weniger als zwei.
+    func testLongHistoryIsFolded() {
+        XCTAssertEqual(HistoryView.hidden(of: 0), 0)
+        XCTAssertEqual(HistoryView.hidden(of: 6), 0)
+        XCTAssertEqual(HistoryView.hidden(of: 7), 2)
+        XCTAssertEqual(HistoryView.hidden(of: 30), 25)
+    }
+
     func testSamplePricesMatchPlan() {
         let config = AppRecipe.config.subscriptions
         XCTAssertEqual(config.sampleYearlyPrice, 19.99)

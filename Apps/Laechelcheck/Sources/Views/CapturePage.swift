@@ -59,9 +59,10 @@ struct CapturePage: View {
 
     private var controls: some View {
         VStack(spacing: 0) {
-            Text(T("capture.task")).font(.title3.weight(.semibold))
-            Text(context.loadFailed ? T("capture.loadFailed") : T("capture.light"))
-                .font(.body).foregroundStyle(context.loadFailed ? Smile.lamp : Smile.mute).padding(.top, 2)
+            Text(T("capture.task")).font(.title3.weight(.semibold)).lineLimit(3)
+            if context.loadFailed {
+                Text(T("capture.loadFailed")).font(.body).foregroundStyle(Smile.lamp).padding(.top, 2)
+            }
             shutterRow.padding(.top, 14)
             if let more = context.wantsMoreShots { closeUp(more).padding(.top, 2) }
             privacy.padding(.top, 6)

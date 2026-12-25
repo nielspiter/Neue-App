@@ -167,17 +167,15 @@ struct PillStyle: ButtonStyle {
 struct RoundButton: View {
     let symbol: String
     let label: String
-    /// Auf einem Foto: weiß mit dunklem Zeichen, hell wie dunkel gleich.
-    var onPhoto = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(onPhoto ? Smile.paperInk : Smile.ink)
+                .foregroundStyle(Smile.ink)
                 .frame(width: 44, height: 44)
-                .background(onPhoto ? Color.white : Smile.soft, in: Circle())
+                .background(Smile.soft, in: Circle())
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

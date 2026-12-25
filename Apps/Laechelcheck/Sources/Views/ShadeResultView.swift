@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis: das neue Foto über dem ersten vergleichbaren, darunter in Worten, was sich verändert hat und ob das am Licht
+/// Ergebnis: oben in Worten, was sich verändert hat, darunter das frühere Foto und das neue, dann, ob es am Licht
 /// liegen kann. Zählt das Foto nicht, sagt die Seite genau das und bietet ein neues am Fenster an.
 struct ShadeResultView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -63,8 +63,12 @@ struct ShadeResultView: View {
     }
 
     var body: some View {
-        PhotoTopPage {
-            photos
+        PhotoTopPage(isPhoto: false) {
+            VStack(alignment: .leading, spacing: 16) {
+                headline
+                if isLarge { actions.padding(.horizontal, Smile.margin) }
+                photos
+            }
         } content: {
             VStack(alignment: .leading, spacing: 20) {
                 answer
@@ -74,9 +78,9 @@ struct ShadeResultView: View {
             .padding(.top, 20)
             .padding(.bottom, 28)
         }
-        .overlay(alignment: .topLeading) {
-            RoundButton(symbol: "xmark", label: T("common.close"), onPhoto: true) { onDone(savedID != nil) }
-                .padding(.leading, Smile.margin)
+        .overlay(alignment: .topTrailing) {
+            RoundButton(symbol: "xmark", label: T("common.close")) { onDone(savedID != nil) }
+                .padding(.trailing, Smile.margin)
                 .padding(.top, 8)
         }
         .bottomActions(isShown: !isLarge) { actions }
@@ -94,28 +98,32 @@ struct ShadeResultView: View {
 
     // MARK: Fotos
 
+    /// Aussage neben dem Schließen-Knopf; bei größter Schrift darunter, damit lange Wörter ganz bleiben.
+    private var headline: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            TitleText(story.title).padding(.trailing, isLarge ? 0 : 56)
+            Text(story.detail).font(.body).foregroundStyle(Smile.mute).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Smile.margin)
+        .padding(.top, isLarge ? 60 : 10)
+        .opacity(isShown ? 1 : 0)
+    }
+
+    /// Wie überall: zuerst das frühere Foto, darunter das neue, beide gleich groß.
     private var photos: some View {
-        VStack(alignment: .leading, spacing: isLarge ? 10 : 0) {
-            SmileStrip(picture: picture, height: first == nil ? 320 : 232, label: isLarge ? nil : T("result.today"),
-                       anchorY: 0.6, labelY: 0.69)
-                // Oben liegt der Schließen-Knopf, deshalb steht „Heute“ bei größter Schrift unten im Foto.
-                .overlay(alignment: .bottomLeading) {
-                    if isLarge {
-                        Text(T("result.today"))
-                            .font(.title3.weight(.semibold))
-                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                            .foregroundStyle(Smile.paperInk)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 4)
-                            .background(.white, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                            .padding(12)
-                    }
+        let before = isMisleading ? last : first
+        return VStack(alignment: .leading, spacing: isLarge ? 18 : 0) {
+            if let before { CheckStrip(check: before, height: 150) }
+            VStack(alignment: .leading, spacing: 6) {
+                if isLarge {
+                    Text(T("result.today")).font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
+                        .padding(.horizontal, Smile.margin)
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T("result.photo.a11y"))
-            if let below = isMisleading ? last : first {
-                CheckStrip(check: below, height: 122)
+                SmileStrip(picture: picture, height: before == nil ? 240 : 150, label: isLarge ? nil : T("result.today"))
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("result.photo.a11y"))
         }
     }
 
@@ -123,9 +131,6 @@ struct ShadeResultView: View {
 
     @ViewBuilder
     private var answer: some View {
-        TitleBlock(title: story.title, detail: story.detail)
-            .opacity(isShown ? 1 : 0)
-            .offset(y: isShown || reduceMotion ? 0 : 12)
         if analysis.checkWithDentist.suggested { dentist }
         if isMisleading {
             Fact(title: T("poor.notCounted"), detail: T("poor.why"), tone: Smile.lamp)
@@ -140,7 +145,6 @@ struct ShadeResultView: View {
             Fact(title: T("result.comparability.\(comparability.rawValue)"), detail: SmileStory.conditions(conditions, light: light))
         }
         Text(T("result.short")).font(.footnote).foregroundStyle(Smile.mute).fixedSize(horizontal: false, vertical: true)
-        if isLarge { actions }
     }
 
     private var dentist: some View {
@@ -163,26 +167,35 @@ struct ShadeResultView: View {
                 ForEach(Array(tips.enumerated()), id: \.offset) { _, tip in paragraph(tip) }
             }
         }
-        if WhiteningPlan.method != .none {
-            PageSection(T("result.whitening")) {
-                Fact(title: WhiteningPlan.method.title, detail: WhiteningPlan.method.expectation)
-                small(T("whitening.restorations"))
-            }
+        ConfidenceBadge(analysis.trustLevel, style: .dots)
+        DisclosureGroup {
+            details.padding(.top, 8)
+        } label: {
+            Text(T("result.more")).font(.body.weight(.semibold)).foregroundStyle(Smile.ink).frame(minHeight: 44)
         }
-        PageSection(T("result.conditions")) {
-            if isMisleading { paragraph(T("poor.range", range.lowerBound, range.upperBound)) }
-            if conditions.paper, let light {
-                Fact(title: T("cond.cast.\(light.cast.rawValue)"), detail: T("cond.cast.d"))
-            }
-            if !analysis.photo.tip.isEmpty { paragraph(analysis.photo.tip) }
-            ConfidenceBadge(analysis.trustLevel, style: .dots)
-            small(T("source.trend"))
-        }
+        .tint(Smile.mute)
         if scan.canReanalyze {
             Button(T("result.correct")) { showCorrection = true }.buttonStyle(PillStyle(.soft))
         }
         if scan.isDemo { DemoPill() }
         MedicalDisclaimer(text: T("result.disclaimer"))
+    }
+
+    /// Einen Tipp tiefer: Messung am Blatt, Tipp zur Aufnahme und die Erwartung an die laufende Aufhellung.
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if isMisleading { paragraph(T("poor.range", range.lowerBound, range.upperBound)) }
+            if conditions.paper, let light {
+                Fact(title: T("cond.cast.\(light.cast.rawValue)"), detail: T("cond.cast.d"))
+            }
+            if !analysis.photo.tip.isEmpty { paragraph(analysis.photo.tip) }
+            if WhiteningPlan.method != .none {
+                Fact(title: WhiteningPlan.method.title, detail: WhiteningPlan.method.expectation)
+                small(T("whitening.restorations"))
+            }
+            small(T("source.trend"))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var observations: some View {

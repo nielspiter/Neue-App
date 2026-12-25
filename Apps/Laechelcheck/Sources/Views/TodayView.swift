@@ -44,17 +44,15 @@ private struct ComparisonToday: View {
         ZStack(alignment: .top) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(Day.full(.now)).font(.subheadline).foregroundStyle(Smile.mute)
-                        TitleBlock(title: story.title, detail: story.detail)
-                    }
-                    .padding(.horizontal, Smile.margin)
-                    .padding(.top, 10)
+                    TitleBlock(title: story.title, detail: story.detail)
+                        .padding(.horizontal, Smile.margin)
+                        .padding(.top, 14)
                     if isLarge { photoButton.padding(.horizontal, Smile.margin).padding(.top, 18) }
                     VStack(spacing: isLarge ? 18 : 0) {
                         ForEach(shown) { check in
                             CheckStrip(check: check, height: 182, note: check.countsInTrend ? nil : T("history.notCounted"))
                         }
+                        if let waiting { waiting }
                     }
                     .padding(.top, 16)
                     VStack(alignment: .leading, spacing: 14) {
@@ -75,6 +73,13 @@ private struct ComparisonToday: View {
         }
         .background(Smile.page.ignoresSafeArea())
         .bottomActions(isShown: !isLarge) { photoButton }
+    }
+
+    /// Solange erst ein Foto zählt, wartet darunter der Platz für das zweite.
+    private var waiting: SheetStrip<SheetText>? {
+        guard comparable.count == 1 else { return nil }
+        let day = nextPhoto.flatMap { $0 > .now ? Day.short($0) : nil } ?? T("tab.today")
+        return SheetStrip(label: day, height: 150, title: T("sheet.second.title"), detail: T("sheet.second.detail"))
     }
 
     private var photoButton: some View {

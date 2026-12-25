@@ -1,36 +1,15 @@
 import SwiftUI
 import PhotoCore
 
-/// „Dein Lächel-Plan“ nach dem Fragebogen: vier Schritte als Zeitstrahl, passend zu den Antworten.
+/// Plan nach dem Fragebogen: die ersten beiden Fotos als leere Streifen mit ihrem Datum, dazwischen, was man einträgt.
 struct PlanView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let answers: OnboardingAnswers
     let onContinue: () -> Void
 
-    private var whitening: Bool {
-        let value = answers["whitening"] ?? "none"
-        return value != "none" || answers["goal"] == "whitening"
-    }
-
-    private var steps: [RoadmapStep] {
-        let rhythm = whitening ? T("plan.rhythm.weekly") : T("plan.rhythm.monthly")
-        var list = [
-            RoadmapStep(id: "first", title: T("plan.first.title"), detail: T("plan.first.detail"), state: .current,
-                        systemImage: "doc.fill"),
-            RoadmapStep(id: "rhythm", title: T("plan.rhythm.title", rhythm), detail: T("plan.rhythm.detail"), state: .upcoming,
-                        systemImage: "calendar"),
-            RoadmapStep(id: "diary", title: T("plan.diary.title"), detail: diaryDetail, state: .upcoming,
-                        systemImage: "cup.and.saucer.fill")
-        ]
-        list.append(RoadmapStep(id: "dentist", title: T("plan.dentist.title"), detail: dentistDetail, state: .upcoming,
-                                systemImage: "cross.case.fill"))
-        return list
-    }
-
-    private var diaryDetail: String {
-        let habits = answers.list("habits").compactMap { StainKind(rawValue: $0)?.title }
-        return habits.isEmpty ? T("plan.diary.none") : T("plan.diary.detail", habits.joined(separator: ", "))
-    }
+    /// Der Takt steht schon fest, wenn der Plan erscheint (`onAnswers` in `EntryView`).
+    private var second: Date { PhotoRhythm.nextPhoto(after: .now) ?? .now }
+    private var habits: [StainKind] { answers.list("habits").compactMap { StainKind(rawValue: $0) } }
 
     private var dentistDetail: String {
         switch answers["dentist"] {
@@ -41,19 +20,44 @@ struct PlanView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                TitleBlock(title: T("plan.title"), detail: T("plan.sub"))
-                if typeSize.isAccessibilitySize { button }
-                RoadmapView(steps: steps)
-                Text(T("plan.honest")).font(.footnote).foregroundStyle(Smile.mute)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 20) {
+                TitleText(T("plan.compare.title", Day.long(second))).padding(.horizontal, Smile.margin)
+                if typeSize.isAccessibilitySize { button.padding(.horizontal, Smile.margin) }
+                strips
+                VStack(alignment: .leading, spacing: 20) {
+                    Fact(title: T("plan.dentist.title"), detail: dentistDetail)
+                    Text(T("plan.honest")).font(.footnote).foregroundStyle(Smile.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, Smile.margin)
             }
-            .padding(.horizontal, Smile.margin)
-            .padding(.top, 24)
-            .padding(.bottom, 24)
+            .padding(.vertical, 24)
         }
         .background(Smile.page.ignoresSafeArea())
         .bottomActions(isShown: !typeSize.isAccessibilitySize) { button }
+    }
+
+    private var strips: some View {
+        VStack(spacing: 0) {
+            SheetStrip(label: T("tab.today"), height: 104, title: T("sheet.first.title"), detail: T("sheet.first.detail"))
+            SheetStrip(label: T("plan.until"), height: 104) { diary }
+            SheetStrip(label: Day.short(second), height: 104, title: T("sheet.second.title"), detail: T("sheet.second.detail"))
+            Rule()
+        }
+    }
+
+    /// Die angegebenen Getränke als Punkte in ihren Tagebuch-Farben.
+    @ViewBuilder
+    private var diary: some View {
+        if !habits.isEmpty {
+            HStack(spacing: 6) {
+                ForEach(habits) { kind in Circle().fill(kind.color).frame(width: 20, height: 20) }
+            }
+            .padding(.bottom, 4)
+            .accessibilityHidden(true)
+        }
+        Text(habits.isEmpty ? T("plan.diary.none") : T("plan.diary.detail", ProfileScreen.habitsText(answers)))
+            .font(.subheadline).foregroundStyle(Smile.mute)
     }
 
     private var button: some View {

@@ -266,6 +266,89 @@ struct CheckStrip: View {
     }
 }
 
+/// Platz für ein Foto, das noch kommt: links das weiße Blatt mit dem Datum, rechts, wo sonst das Lächeln ist, was zu tun ist.
+struct SheetStrip<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let label: String
+    let height: CGFloat
+    let content: Content
+
+    init(label: String, height: CGFloat, @ViewBuilder content: () -> Content) {
+        self.label = label
+        self.height = height
+        self.content = content()
+    }
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Rule()
+            if isLarge { stacked } else { sideBySide }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var sideBySide: some View {
+        HStack(spacing: 0) {
+            Text(label).font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
+                .lineLimit(2).minimumScaleFactor(0.7)
+                .frame(width: 104, alignment: .leading)
+                .padding(.leading, Smile.margin)
+            details.padding(.leading, 28)
+        }
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
+        .background { PhotoSpace().fill(Smile.soft) }
+    }
+
+    private var stacked: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label).font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
+            details
+        }
+        .padding(.vertical, 16)
+        .padding(.leading, Smile.margin)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 2) { content }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.trailing, Smile.margin)
+    }
+}
+
+extension SheetStrip where Content == SheetText {
+    init(label: String, height: CGFloat, title: String, detail: String) {
+        self.init(label: label, height: height) { SheetText(title: title, detail: detail) }
+    }
+}
+
+struct SheetText: View {
+    let title: String
+    let detail: String
+
+    var body: some View {
+        Text(title).font(.body.weight(.semibold)).foregroundStyle(Smile.ink)
+        Text(detail).font(.subheadline).foregroundStyle(Smile.mute)
+    }
+}
+
+/// Fläche rechts vom Blatt, mit der leicht schrägen Kante, die das Blatt auch im Foto hat.
+private struct PhotoSpace: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + 138, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX + 126, y: rect.maxY))
+        path.closeSubpath()
+        return path
+    }
+}
+
 /// Zwei Beispielstreifen untereinander (Einstieg und Bezahlseite).
 struct SamplePair: View {
     let top: Sample

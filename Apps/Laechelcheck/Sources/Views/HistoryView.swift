@@ -7,13 +7,20 @@ enum HistoryRoute: Hashable {
     case photo(UUID)
 }
 
-/// Verlauf: alle Fotos als Streifen untereinander, neueste oben, daneben die geschätzte Spanne.
+/// Verlauf: alle Fotos als Streifen untereinander, das früheste oben (wie überall in der App), daneben die geschätzte Spanne.
 struct HistoryView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.modelContext) private var context
     @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
     @Binding var path: [HistoryRoute]
     let onScan: () -> Void
+    @State private var showsAll = false
+
+    private var oldestFirst: [SmileCheck] { checks.reversed() }
+    /// Bei vielen Fotos bleiben das erste und die letzten vier sichtbar, damit das neueste nicht weit unten liegt.
+    private var hiddenCount: Int { showsAll ? 0 : Self.hidden(of: checks.count) }
+
+    nonisolated static func hidden(of count: Int) -> Int { count > 6 ? count - 5 : 0 }
 
     private var comparable: [SmileCheck] { TrendSet.comparable(checks) }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -48,9 +55,15 @@ struct HistoryView: View {
                     .padding(.top, 14)
                     .padding(.bottom, 14)
                     LazyVStack(alignment: .leading, spacing: isLarge ? 24 : 0) {
-                        ForEach(checks) { check in row(check) }
+                        if hiddenCount > 0 {
+                            ForEach(oldestFirst.prefix(1)) { check in row(check) }
+                            moreButton
+                            ForEach(oldestFirst.suffix(4)) { check in row(check) }
+                        } else {
+                            ForEach(oldestFirst) { check in row(check) }
+                        }
                     }
-                    if !checks.isEmpty {
+                    if checks.isEmpty { emptyStrips } else {
                         Text(T("history.delete.hint")).font(.footnote).foregroundStyle(Smile.mute)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(Smile.margin)
@@ -61,6 +74,26 @@ struct HistoryView: View {
         }
         .background(Smile.page.ignoresSafeArea())
         .bottomActions(isShown: !isLarge) { buttons }
+    }
+
+    /// Noch leer: die Plätze für die ersten beiden Fotos mit ihrem Datum.
+    private var emptyStrips: some View {
+        VStack(spacing: 0) {
+            SheetStrip(label: T("tab.today"), height: 150, title: T("sheet.first.title"), detail: T("sheet.first.detail"))
+            SheetStrip(label: Day.short(PhotoRhythm.nextPhoto(after: .now) ?? .now), height: 150,
+                       title: T("sheet.second.title"), detail: T("sheet.second.detail"))
+            Rule()
+        }
+    }
+
+    private var moreButton: some View {
+        Button { showsAll = true } label: {
+            Text(T("history.between", hiddenCount)).font(.subheadline.weight(.semibold)).foregroundStyle(Smile.accent)
+                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                .padding(.horizontal, Smile.margin)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private var title: String {

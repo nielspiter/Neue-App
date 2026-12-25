@@ -133,16 +133,22 @@ struct PaywallPage: View {
         .padding(.horizontal, Smile.margin)
     }
 
-    /// Größte Schrift: Preise und Knopf zuerst, die Fotos darunter.
+    /// Größte Schrift: ein Satz Nutzen, Preise und Knopf im ersten Bild, der Rest darunter.
     @ViewBuilder
     private var largePage: some View {
         VStack(alignment: .leading, spacing: 0) {
-            closeButton
-            plans.padding(.top, 6)
+            HStack(alignment: .top, spacing: 12) {
+                Text(T("paywall.headline")).font(.system(size: 34, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                closeButton
+            }
+            // Zwei Abos mit vollem Preis und der Knopf müssen zusammen auf eine Seite passen.
+            plans.padding(.top, 6).dynamicTypeSize(...DynamicTypeSize.accessibility2)
             buyButton.padding(.top, 14)
             finePrint.padding(.top, 14)
-            TitleText(T("paywall.headline")).padding(.top, 24)
-            offerText(isLarge: true).padding(.top, 12)
+            offerText(isLarge: true).padding(.top, 24)
         }
         .padding(.horizontal, Smile.margin)
         example.padding(.top, 20)
