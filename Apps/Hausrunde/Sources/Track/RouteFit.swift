@@ -30,13 +30,15 @@ enum RouteFit: String, Codable {
         }
     }
 
-    /// Warum ein solcher Lauf nicht als Bestzeit zählt; nil bei der ganzen Runde.
-    var why: String? {
+    /// Warum ein solcher Lauf nicht als Bestzeit zählt, mit der Strecke, die fehlt oder dazukam; nil bei der ganzen Runde. Unter 0,1 km sagte die
+    /// Zahl nichts, dann heißt es nur „andere Strecke“.
+    func why(distance: Double, usual: Double) -> String? {
+        let short = usual - distance, least = 0.095 * Units.unitMeters
         switch self {
         case .whole: return nil
-        case .shorter: return T("sum.notcounted")
-        case .longer: return T("sum.notcounted.long")
-        case .other: return T("sum.notcounted.other")
+        case .shorter where short >= least: return T("sum.not.shorter", Units.distance(short), Units.distanceUnit)
+        case .longer where -short >= least: return T("sum.not.longer", Units.distance(-short), Units.distanceUnit)
+        default: return T("sum.not.other")
         }
     }
 

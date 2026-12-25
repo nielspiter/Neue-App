@@ -54,7 +54,6 @@
 "rec.short" = "Te kort om op te slaan. Weggooien?";
 "rec.discard" = "Weggooien";
 "sum.ascent" = "%d m klimmen";
-"sum.today" = "nu";
 "sum.gap" = "Verschil";
 "sum.best" = "Beste";
 "sum.noSplits" = "Nog geen volledig stuk.";
@@ -105,7 +104,7 @@
 "me.terms" = "Voorwaarden";
 "me.support" = "Hulp";
 "me.notMedical" = "Geen medisch hulpmiddel. Waarden zijn schattingen uit GPS-gegevens.";
-"paywall.headline" = "Sneller dan\nje laatste keer";
+"paywall.headline" = "Sneller dan\nje beste tijd";
 "paywall.sub" = "Plus laat live zien of je voor of achter je beste tijd ligt op je ronde.";
 "paywall.b.record" = "Opnemen, geschiedenis, export";
 "paywall.b.routes" = "Thuisrondes met beste tijd";
@@ -115,13 +114,13 @@
 "paywall.free" = "Zonder abonnement blijf je alles opnemen en houd je al je activiteiten.";
 "q.welcome.title" = "Jouw rondes. Jouw tijden.";
 "q.welcome.sub" = "Het privé loop- en fietslogboek voor de routes vanaf je voordeur.";
-"q.welcome.b1" = "Doe een route twee keer en hij wordt een thuisronde – met beste tijd.";
+"q.welcome.b1" = "Elke loop legt een ring om je ronde. De groene is je beste tijd.";
 "q.welcome.b2" = "Je meet je alleen met jezelf. Geen feed, geen ranglijsten.";
 "q.welcome.b3" = "Geen account. Je activiteiten staan op je iPhone.";
 "q.sport.title" = "Wat doe je meestal?";
 "q.sport.both" = "Allebei";
 "q.goal.title" = "Hoeveel per week?";
-"q.goal.sub" = "De weekband laat zien hoe ver je bent. Altijd te wijzigen.";
+"q.goal.sub" = "‘Vandaag’ laat zien hoe ver je bent. Altijd te wijzigen.";
 "q.goal.n" = "%d km per week";
 "q.finish" = "Verder";
 "plan.title" = "Zo ontstaan thuisrondes";
@@ -132,7 +131,7 @@
 "plan.s3" = "Twee keer hetzelfde = thuisronde";
 "plan.s3.d" = "De app vergelijkt de routes op de iPhone.";
 "plan.s4" = "Tegen jezelf op je best";
-"plan.s4.d" = "Onderweg zie je of je voorligt.";
+"plan.s4.d" = "Onderweg zie je of je voorligt – met Plus.";
 "plan.private" = "Geen account nodig. Activiteiten worden alleen op deze iPhone bewaard.";
 "plan.go" = "Aan de slag";
 "share.image" = "Delen als afbeelding";
@@ -146,7 +145,7 @@
 "live.behind" = "achter je record";
 "live.ahead" = "voor op je record";
 "me.live" = "Op het toegangsscherm";
-"me.live.detail" = "Tijd, afstand en verschil met je record zolang je onderweg bent";
+"me.live.detail" = "Tijd en afstand zolang je onderweg bent, met Plus ook het verschil met je beste tijd";
 
 /* Apple Health */
 "me.health.detail" = "Je sessies daar opslaan en hardlooprondes van je Apple Watch overnemen";
@@ -252,8 +251,8 @@
 "sum.long" = "met omweg";
 "sum.other" = "andere route";
 "sum.reversed" = "Andersom gedaan: alleen de totale tijd wordt vergeleken.";
-"split.km" = "kilometer %d";
-"split.mi" = "mijl %d";
+"split.km" = "kilometer %d";
+"split.mi" = "mijl %d";
 "split.rest" = "laatste %1$@ %2$@";
 "sum.say.third" = "Een derde daarvan verlies je op %@.";
 "sum.say.half" = "De helft daarvan verlies je op %@.";
@@ -283,20 +282,28 @@
 "trial.push" = "Je gratis proefperiode eindigt op %1$@. Niet doorgaan? Zeg uiterlijk 24 uur ervoor op in Lapio onder ‘%2$@’, ‘%3$@’.";
 "paywall.short" = "Live verschil, vergelijking per stuk, jaaroverzicht";
 "plus.then" = "daarna %@";
-"today.rings.outer" = "Groen is je beste tijd. Buitenste ring is je laatste: rood langzamer, groen sneller.";
+"today.rings.outer" = "Groen is je beste tijd. De buitenste ring is je laatste.";
 "me.delete.keeps" = "Ook de bestanden om te delen worden verwijderd. Je instellingen blijven. Activiteiten in Apple Gezondheid blijven daar; die verwijder je zelf. Lapio onthoudt alleen hun kenmerken, zodat ze niet terugkomen.";
 "sum.newbest" = "Nieuwe beste tijd";
 "sum.ring" = "Ring %1$d op %2$@";
 "sum.ring.round" = "Ring %1$d op %2$@";
-"sum.notcounted" = "Telt niet als beste tijd: het was niet de hele ronde.";
-"sum.own.set" = "Dit was de hele ronde";
+"sum.own.set" = "Toch als hele ronde tellen";
 "sum.own" = "Hele ronde, volgens jou";
 "sum.own.undo" = "Ongedaan maken";
-"sum.notcounted.long" = "Telt niet als beste tijd: er zat een omweg bij.";
-"sum.notcounted.other" = "Telt niet als beste tijd: een deel van de route liep ergens anders.";
 "sum.short.pauses" = "Volgens de gps ontbreekt ongeveer %d m uit pauzes. Telt toch als hele ronde.";
 "sum.short.turn" = "Volgens de gps ongeveer %d m te vroeg omgekeerd. Telt toch als hele ronde.";
 "sum.unknownpause" = "Inclusief %@ pauze. Apple Gezondheid vermeldt niet waar.";
 "sum.save.failed" = "Nog niet opgeslagen. Misschien is de opslag van je iPhone vol. Maak wat ruimte vrij en probeer het opnieuw.";
 "sum.save.again" = "Opnieuw opslaan";
 "today.rings.own" = "De beste tijd geldt volgens jou.";
+
+/* Oberfläche H2, 25.12.2026 */
+"rec.of" = "van %1$@ %2$@";
+"unit.pace.long.km" = "min/km";
+"unit.pace.long.mi" = "min/mi";
+"sum.before" = "eerder %@";
+"sum.not.shorter" = "%1$@ %2$@ korter dan anders, telt niet als beste tijd.";
+"sum.not.longer" = "%1$@ %2$@ langer dan anders, telt niet als beste tijd.";
+"sum.not.other" = "Andere route dan anders, telt niet als beste tijd.";
+"rec.autoResume" = "Gaat verder zodra je beweegt.";
+"sum.this" = "deze keer";

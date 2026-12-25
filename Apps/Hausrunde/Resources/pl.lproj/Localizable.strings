@@ -54,7 +54,6 @@
 "rec.short" = "Za krótko, by zapisać. Odrzucić?";
 "rec.discard" = "Odrzuć";
 "sum.ascent" = "%d m podejść";
-"sum.today" = "dziś";
 "sum.gap" = "Różnica";
 "sum.best" = "Rekord";
 "sum.noSplits" = "Brak pełnego odcinka.";
@@ -105,7 +104,7 @@
 "me.terms" = "Warunki";
 "me.support" = "Pomoc";
 "me.notMedical" = "To nie wyrób medyczny. Wartości to szacunki z GPS.";
-"paywall.headline" = "Szybciej niż\nostatnim razem";
+"paywall.headline" = "Szybciej niż\nTwój rekord";
 "paywall.sub" = "Plus pokazuje na żywo, czy jesteś przed czy za swoim rekordem na pętli.";
 "paywall.b.record" = "Zapis, historia, eksport";
 "paywall.b.routes" = "Pętle z rekordem";
@@ -115,13 +114,13 @@
 "paywall.free" = "Bez subskrypcji nadal nagrywasz wszystko i zachowujesz treningi.";
 "q.welcome.title" = "Twoje pętle. Twoje czasy.";
 "q.welcome.sub" = "Prywatny dziennik biegów i jazdy na trasach spod domu.";
-"q.welcome.b1" = "Pokonaj trasę dwa razy, a stanie się pętlą z rekordem.";
+"q.welcome.b1" = "Każdy bieg dodaje pierścień wokół Twojej pętli. Zielony to Twój rekord.";
 "q.welcome.b2" = "Rywalizujesz tylko ze sobą. Bez feedu i rankingów.";
 "q.welcome.b3" = "Bez konta. Treningi są zapisane na Twoim iPhonie.";
 "q.sport.title" = "Co robisz najczęściej?";
 "q.sport.both" = "Oba";
 "q.goal.title" = "Ile na tydzień?";
-"q.goal.sub" = "Pasek tygodnia pokazuje postęp. Zmienisz go w każdej chwili.";
+"q.goal.sub" = "„Dziś” pokazuje postęp. Zmienisz go w każdej chwili.";
 "q.goal.n" = "%d km na tydzień";
 "q.finish" = "Dalej";
 "plan.title" = "Tak powstają pętle";
@@ -132,7 +131,7 @@
 "plan.s3" = "Dwa razy to samo = pętla";
 "plan.s3.d" = "Aplikacja porównuje trasy na iPhonie.";
 "plan.s4" = "Z sobą z dnia rekordu";
-"plan.s4.d" = "Po drodze widzisz, czy prowadzisz.";
+"plan.s4.d" = "Po drodze widzisz, czy prowadzisz – z Plus.";
 "plan.private" = "Konto nie jest potrzebne. Treningi zapisują się tylko na tym iPhonie.";
 "plan.go" = "Ruszamy";
 "share.image" = "Udostępnij jako obraz";
@@ -143,10 +142,10 @@
 /* Sperrbildschirm-Anzeige (Live-Aktivität) */
 "live.paused" = "Pauza";
 "live.autoPaused" = "Autopauza";
-"live.behind" = "za twoim rekordem";
-"live.ahead" = "przed twoim rekordem";
+"live.behind" = "za Twoim rekordem";
+"live.ahead" = "przed Twoim rekordem";
 "me.live" = "Na ekranie blokady";
-"me.live.detail" = "Czas, dystans i różnica do rekordu, dopóki jesteś w trasie";
+"me.live.detail" = "Czas i dystans, dopóki jesteś w trasie, z Plus także różnica do rekordu";
 
 /* Apple Health */
 "me.health.detail" = "Zapisuj tam treningi i przenoś biegi z Apple Watch";
@@ -176,8 +175,8 @@
 "core.paywall.error.title" = "Zakup nie został zakończony";
 "core.paywall.col.free" = "Za darmo";
 "core.paywall.col.premium" = "Plus";
-"core.paywall.trialNote" = "Przypomnimy ci powiadomieniem w dniu %d, zanim skończy się darmowy okres próbny.";
-"core.paywall.trialNote.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy ci w dniu %d, zanim skończy się darmowy okres próbny.";
+"core.paywall.trialNote" = "Przypomnimy Ci powiadomieniem w dniu %d, zanim skończy się darmowy okres próbny.";
+"core.paywall.trialNote.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy Ci w dniu %d, zanim skończy się darmowy okres próbny.";
 "core.paywall.pending.title" = "Zakup czeka na zatwierdzenie";
 "core.paywall.pending.message" = "Gdy zakup zostanie zatwierdzony, Plus włączy się automatycznie.";
 "core.paywall.restore.none.title" = "Nie znaleziono aktywnej subskrypcji";
@@ -190,15 +189,15 @@
 "core.trial.today.title" = "Dziś";
 "core.trial.today.detail" = "Wszystko odblokowane, bez ograniczeń.";
 "core.trial.reminder.title" = "Dzień %d";
-"core.trial.reminder.detail" = "Wyślemy ci powiadomienie, gdy okres próbny będzie się kończył.";
-"core.trial.reminder.detail.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy ci, że okres próbny się kończy.";
+"core.trial.reminder.detail" = "Wyślemy Ci powiadomienie, gdy okres próbny będzie się kończył.";
+"core.trial.reminder.detail.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy Ci, że okres próbny się kończy.";
 "core.trial.start.title" = "Dzień %d";
 "core.trial.start.detail" = "Zaczyna się subskrypcja. Anulowanie wcześniej nic nie kosztuje.";
 
 /* Funktionsprüfung 21.12.2026 */
-"rec.behindYou" = "za twoim najlepszym czasem";
-"rec.aheadYou" = "przed twoim najlepszym czasem";
-"rec.even" = "równo z twoim najlepszym czasem";
+"rec.behindYou" = "za Twoim rekordem";
+"rec.aheadYou" = "przed Twoim rekordem";
+"rec.even" = "równo z Twoim rekordem";
 "loc.title" = "Brak dokładnej lokalizacji";
 "loc.denied" = "Lapio nie ma dostępu do lokalizacji. Bez niej nie ma trasy, więc zegar nie rusza.";
 "loc.reduced" = "„Dokładna lokalizacja” jest wyłączona dla Lapio. Nie da się tak zmierzyć trasy, więc zegar nie rusza.";
@@ -207,7 +206,7 @@
 "draft.body" = "%1$@ · %2$@ · %3$@. Lapio zamknięto przed zapisaniem. Wszystko nadal jest.";
 "draft.resume" = "Kontynuuj";
 "me.health.failed" = "Nie udało się połączyć z Apple Zdrowie. Spróbuj później.";
-"today.best" = "Najlepszy czas %@";
+"today.best" = "Rekord %@";
 "today.start.run" = "Rozpocznij bieg";
 "today.start.ride" = "Rozpocznij jazdę";
 "today.start.walk" = "Rozpocznij spacer";
@@ -246,14 +245,14 @@
 "today.first.run" = "Przebiegnij trasę dwa razy, a stanie się Twoją pętlą.";
 "today.first.ride" = "Przejedź trasę dwa razy, a stanie się Twoją pętlą.";
 "core.trial.notification" = "Twój bezpłatny okres próbny wkrótce się kończy. Jeśli nie chcesz kontynuować, anuluj najpóźniej 24 godziny przed końcem: Ustawienia iPhone’a, Twoje imię i nazwisko, Subskrypcje.";
-"routes.footer" = "Trasa staje się domową pętlą, gdy pokonasz ją dwa razy. Różnica na żywo do rekordu jest w Plus. Do najlepszego czasu liczy się tylko cała pętla, nigdy skrót.";
+"routes.footer" = "Trasa staje się domową pętlą, gdy pokonasz ją dwa razy. Różnica na żywo do rekordu jest w Plus. Do rekordu liczy się tylko cała pętla, nigdy skrót.";
 "routes.last.long" = "ostatnio z objazdem";
 "routes.last.other" = "ostatnio inna trasa";
 "sum.long" = "z objazdem";
 "sum.other" = "inna trasa";
 "sum.reversed" = "W przeciwnym kierunku: porównujemy tylko łączny czas.";
-"split.km" = "kilometr %d";
-"split.mi" = "mila %d";
+"split.km" = "kilometr %d";
+"split.mi" = "mila %d";
 "split.rest" = "ostatnie %1$@ %2$@";
 "sum.say.third" = "Jedna trzecia straty to %@.";
 "sum.say.half" = "Połowa straty to %@.";
@@ -270,7 +269,7 @@
 "today.rings" = "%1$@, pierścienie: %2$d.";
 "today.rings.one" = "%@, pierścienie: 1.";
 "today.rings.last" = "%1$@, w tym jako pierścienie: %2$d.";
-"today.rings.green" = "Zielony to Twój najlepszy czas.";
+"today.rings.green" = "Zielony to Twój rekord.";
 "offer.title" = "Czy to Twoja nowa pętla?";
 "offer.length" = "%1$d × %2$@ zamiast %3$@.";
 "offer.other" = "%d × inna trasa tej samej długości.";
@@ -283,20 +282,28 @@
 "trial.push" = "Twój bezpłatny okres próbny kończy się %1$@. Nie chcesz kontynuować? Zrezygnuj najpóźniej 24 godziny wcześniej w Lapio: „%2$@”, „%3$@”.";
 "paywall.short" = "Różnica na żywo, porównanie odcinków, bilans";
 "plus.then" = "potem %@";
-"today.rings.outer" = "Zielony to Twój najlepszy czas. Na zewnątrz ostatni trening: czerwony wolniej, zielony szybciej.";
+"today.rings.outer" = "Zielony to Twój rekord. Na zewnątrz ostatni trening.";
 "me.delete.keeps" = "Usuwane są też pliki do udostępniania. Ustawienia zostają. Treningi zapisane w Apple Zdrowie zostają tam; usuń je samodzielnie. Lapio pamięta tylko ich identyfikatory, żeby nie wróciły.";
 "sum.newbest" = "Nowy rekord";
 "sum.ring" = "Pierścień %1$d: %2$@";
 "sum.ring.round" = "Pierścień %1$d: %2$@";
-"sum.notcounted" = "Nie liczy się jako rekord, bo to nie była cała pętla.";
-"sum.own.set" = "To była cała pętla";
+"sum.own.set" = "Mimo to zalicz jako całą pętlę";
 "sum.own" = "Cała pętla, według Ciebie";
 "sum.own.undo" = "Cofnij";
-"sum.notcounted.long" = "Nie liczy się jako rekord, bo po drodze był objazd.";
-"sum.notcounted.other" = "Nie liczy się jako rekord, bo część trasy prowadziła inaczej.";
 "sum.short.pauses" = "Według GPS brakuje około %d m z przerw. Mimo to liczy się jako cała pętla.";
 "sum.short.turn" = "Według GPS zawrócono około %d m za wcześnie. Mimo to liczy się jako cała pętla.";
 "sum.unknownpause" = "Zawiera %@ przerwy. Apple Zdrowie nie podaje, gdzie była.";
 "sum.save.failed" = "Jeszcze nie zapisano. Pamięć iPhone’a może być pełna. Zwolnij trochę miejsca i spróbuj ponownie.";
 "sum.save.again" = "Zapisz ponownie";
-"today.rings.own" = "Najlepszy czas liczy się według Ciebie.";
+"today.rings.own" = "Rekord liczy się według Ciebie.";
+
+/* Oberfläche H2, 25.12.2026 */
+"rec.of" = "z %1$@ %2$@";
+"unit.pace.long.km" = "min/km";
+"unit.pace.long.mi" = "min/mi";
+"sum.before" = "poprzednio %@";
+"sum.not.shorter" = "%1$@ %2$@ krócej niż zwykle, nie liczy się jako rekord.";
+"sum.not.longer" = "%1$@ %2$@ dłużej niż zwykle, nie liczy się jako rekord.";
+"sum.not.other" = "Inna trasa niż zwykle, nie liczy się jako rekord.";
+"rec.autoResume" = "Wznowi, gdy ruszysz.";
+"sum.this" = "tym razem";

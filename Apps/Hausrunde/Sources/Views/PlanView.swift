@@ -7,14 +7,13 @@ struct PlanView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                Text(T("plan.title")).font(S.head(30)).foregroundStyle(S.ink)
-                    .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 16) {
+                PageTitle(T("plan.title"))
                 VStack(spacing: 0) {
                     ForEach(1..<5) { step in
                         if step > 1 { Rectangle().fill(S.hair).frame(height: 1) }
                         HStack(alignment: .firstTextBaseline, spacing: 12) {
-                            Text(verbatim: "\(step)").font(S.light(34)).foregroundStyle(S.ink).monospacedDigit()
+                            Text(verbatim: "\(step)").font(S.light(36)).foregroundStyle(S.ink).monospacedDigit()
                                 .frame(minWidth: 28, alignment: .leading)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(T("plan.s\(step)")).font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
@@ -29,7 +28,7 @@ struct PlanView: View {
                 }
                 Text(T("plan.private")).font(S.text(14)).foregroundStyle(S.sub)
             }
-            .padding(16)
+            .padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 16)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Button {

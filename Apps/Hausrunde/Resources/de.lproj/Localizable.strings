@@ -54,7 +54,6 @@
 "rec.short" = "Zu kurz zum Speichern. Verwerfen?";
 "rec.discard" = "Verwerfen";
 "sum.ascent" = "%d m Anstieg";
-"sum.today" = "heute";
 "sum.gap" = "Abstand";
 "sum.best" = "Bestzeit";
 "sum.noSplits" = "Noch kein ganzer Abschnitt.";
@@ -105,7 +104,7 @@
 "me.terms" = "Nutzungsbedingungen";
 "me.support" = "Hilfe";
 "me.notMedical" = "Kein Medizinprodukt. Werte sind Schätzungen aus GPS-Daten.";
-"paywall.headline" = "Schneller als\ndein letztes Mal";
+"paywall.headline" = "Schneller als\ndeine Bestzeit";
 "paywall.sub" = "Plus zeigt dir live, ob du auf deiner Runde vor oder hinter deiner Bestzeit liegst.";
 "paywall.b.record" = "Aufzeichnen, Verlauf, Export";
 "paywall.b.routes" = "Hausrunden mit Bestzeit";
@@ -115,13 +114,13 @@
 "paywall.free" = "Ohne Abo zeichnest du weiter alles auf und behältst alle Einheiten.";
 "q.welcome.title" = "Deine Runden. Deine Zeiten.";
 "q.welcome.sub" = "Das private Lauf- und Rad-Tagebuch für die Strecken ab deiner Haustür.";
-"q.welcome.b1" = "Läufst du eine Strecke zweimal, wird sie zur Hausrunde – mit Bestzeit.";
+"q.welcome.b1" = "Jeder Lauf legt einen Ring um deine Runde. Der grüne ist deine Bestzeit.";
 "q.welcome.b2" = "Du misst dich nur mit dir selbst. Kein Feed, keine Ranglisten.";
 "q.welcome.b3" = "Kein Konto. Deine Einheiten liegen auf deinem iPhone.";
 "q.sport.title" = "Was machst du meistens?";
 "q.sport.both" = "Beides";
 "q.goal.title" = "Wie viel pro Woche?";
-"q.goal.sub" = "Das Wochenband zeigt, wie weit du bist. Jederzeit änderbar.";
+"q.goal.sub" = "„Heute“ zeigt dir, wie weit du bist. Jederzeit änderbar.";
 "q.goal.n" = "%d km pro Woche";
 "q.finish" = "Weiter";
 "plan.title" = "So entstehen Hausrunden";
@@ -132,7 +131,7 @@
 "plan.s3" = "Zweimal gleich = Hausrunde";
 "plan.s3.d" = "Die App vergleicht die Strecken auf dem iPhone.";
 "plan.s4" = "Gegen dein Bestzeit-Ich";
-"plan.s4.d" = "Unterwegs siehst du, ob du vorn liegst.";
+"plan.s4.d" = "Unterwegs siehst du, ob du vorn liegst – mit Plus.";
 "plan.private" = "Kein Konto nötig. Die Einheiten werden nur auf diesem iPhone gespeichert.";
 "plan.go" = "Los geht’s";
 "share.image" = "Als Bild teilen";
@@ -146,7 +145,7 @@
 "live.behind" = "hinter Bestzeit-Ich";
 "live.ahead" = "vor Bestzeit-Ich";
 "me.live" = "Auf dem Sperrbildschirm";
-"me.live.detail" = "Zeit, Strecke und Abstand zur Bestzeit, solange du unterwegs bist";
+"me.live.detail" = "Zeit und Strecke, solange du unterwegs bist, mit Plus auch der Abstand zur Bestzeit";
 
 /* Apple Health */
 "me.health.detail" = "Einheiten dorthin schreiben und Läufe der Apple Watch übernehmen";
@@ -252,8 +251,8 @@
 "sum.long" = "mit Umweg";
 "sum.other" = "andere Strecke";
 "sum.reversed" = "Andersherum unterwegs: Verglichen wird nur die Gesamtzeit.";
-"split.km" = "Kilometer %d";
-"split.mi" = "Meile %d";
+"split.km" = "Kilometer %d";
+"split.mi" = "Meile %d";
 "split.rest" = "letzte %1$@ %2$@";
 "sum.say.third" = "Ein Drittel davon verlierst du auf %@.";
 "sum.say.half" = "Die Hälfte davon verlierst du auf %@.";
@@ -283,20 +282,28 @@
 "trial.push" = "Dein Gratis-Test endet am %1$@. Nicht weitermachen? Kündige spätestens 24 Stunden vorher in Lapio unter „%2$@“, „%3$@“.";
 "paywall.short" = "Live-Abstand, Abschnittsvergleich, Bilanz";
 "plus.then" = "danach %@";
-"today.rings.outer" = "Grün ist deine Bestzeit. Außen dein letzter Lauf: rot langsamer, grün schneller.";
+"today.rings.outer" = "Grün ist deine Bestzeit. Außen dein letzter Lauf.";
 "me.delete.keeps" = "Gelöscht werden auch die Dateien zum Teilen. Deine Einstellungen bleiben. In Apple Health bleiben gespeicherte Trainings, dort löschst du sie selbst. Lapio merkt sich nur ihre Kennungen, damit sie nicht zurückkommen.";
 "sum.newbest" = "Neue Bestzeit";
 "sum.ring" = "Ring %1$d · %2$@";
 "sum.ring.round" = "Ring %1$d auf der %2$@";
-"sum.notcounted" = "Zählt nicht als Bestzeit, weil es nicht die ganze Runde war.";
-"sum.own.set" = "Das war die ganze Runde";
+"sum.own.set" = "Doch als ganze Runde werten";
 "sum.own" = "Ganze Runde, nach deiner Angabe";
 "sum.own.undo" = "Angabe zurücknehmen";
-"sum.notcounted.long" = "Zählt nicht als Bestzeit, weil ein Umweg dabei war.";
-"sum.notcounted.other" = "Zählt nicht als Bestzeit, weil ein Teil der Strecke woanders lag.";
 "sum.short.pauses" = "Laut GPS fehlen rund %d m Weg aus Pausen. Zählt trotzdem als ganze Runde.";
 "sum.short.turn" = "Laut GPS rund %d m vor der Wende umgedreht. Zählt trotzdem als ganze Runde.";
 "sum.unknownpause" = "Einschließlich %@ Pause. Apple Health nennt nicht, wo sie war.";
 "sum.save.failed" = "Noch nicht gespeichert. Vielleicht ist der Speicher des iPhones voll. Mach etwas Platz frei und versuch es noch einmal.";
 "sum.save.again" = "Noch einmal speichern";
 "today.rings.own" = "Die Bestzeit gilt nach deiner Angabe.";
+
+/* Oberfläche H2, 25.12.2026 */
+"rec.of" = "von %1$@ %2$@";
+"unit.pace.long.km" = "min/km";
+"unit.pace.long.mi" = "min/mi";
+"sum.before" = "vorher %@";
+"sum.not.shorter" = "%1$@ %2$@ kürzer als sonst, zählt nicht als Bestzeit.";
+"sum.not.longer" = "%1$@ %2$@ länger als sonst, zählt nicht als Bestzeit.";
+"sum.not.other" = "Andere Strecke als sonst, zählt nicht als Bestzeit.";
+"rec.autoResume" = "Geht weiter, sobald du losläufst.";
+"sum.this" = "dieses Mal";

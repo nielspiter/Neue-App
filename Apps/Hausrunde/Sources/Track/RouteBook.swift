@@ -122,24 +122,42 @@ enum RouteBook {
         }
     }
 
-    /// Abschnitte heute gegen Bestzeit: je Abschnitt (Dauer heute, Dauer Bestzeit). Letzter Teilabschnitt eingeschlossen; er wird
+    /// Abschnitte heute gegen Bestzeit: je Abschnitt (Dauer heute, Dauer Bestzeit) in ganzen Sekunden. Letzter Teilabschnitt eingeschlossen; er wird
     /// immer mit der Bestzeit auf derselben Strecke verglichen (400 m gegen 400 m, nicht gegen einen ganzen Kilometer).
-    static func compareSplits(today: [GeoPoint], best: [GeoPoint], every meters: Double) -> [(today: TimeInterval, best: TimeInterval?)] {
+    ///
+    /// Gerundet wird die Zwischenzeit, nicht der einzelne Abschnitt: So ergeben die Zeilen zusammen genau die Zeit, die groß darüber steht.
+    /// `totals`: die Gesamtzeiten zweier ganzer Läufe. Dann endet auch die Bestzeit genau am Ziel. Misst das GPS beide verschieden lang, verteilt sich der
+    /// Unterschied über den Weg, statt ganz im letzten Stück zu stecken.
+    static func compareSplits(today: [GeoPoint], best: [GeoPoint], every meters: Double,
+                              totals: (today: TimeInterval, best: TimeInterval)? = nil) -> [(today: TimeInterval, best: TimeInterval?)] {
         let a = splitsWithRest(today, every: meters)
-        let whole = RouteMath.splits(today, every: meters).count
-        let rest = RouteMath.length(today) - Double(whole) * meters
+        guard !a.isEmpty else { return [] }
+        let whole = RouteMath.splits(today, every: meters).count, length = RouteMath.length(today)
+        let rest = length - Double(whole) * meters
+        // Zwischenzeit am Ende jedes Abschnitts.
+        var marks: [TimeInterval] = [], sum = 0.0
+        for split in a {
+            sum += split
+            marks.append(sum.rounded())
+        }
+        if let totals { marks[marks.count - 1] = totals.today.rounded() }
+
         // Strecke bis zu jedem Punkt der Bestzeit, nur einmal gerechnet (die Auswertung zeichnet beim Ziehen laufend neu).
         var reached = [0.0]
         reached.reserveCapacity(best.count)
         for i in best.indices.dropFirst() { reached.append(reached[i - 1] + best[i - 1].step(to: best[i])) }
-        let total = reached[reached.count - 1]
+        let total = reached[reached.count - 1], start = best.first?.time ?? 0
+        let scale = totals != nil && length > 0 && total > 0 ? total / length : 1
         return a.indices.map { i in
-            let from = Double(i) * meters, wanted = i < whole ? meters : rest
+            let mine = marks[i] - (i == 0 ? 0 : marks[i - 1])
+            let from = Double(i) * meters * scale, wanted = (i < whole ? meters : rest) * scale
             // Die Bestzeit-Spur kann durch das GPS etwas früher enden: dann auf die volle Teilstrecke gerechnet.
             let covered = min(wanted, total - from)
-            guard wanted > 1, covered >= wanted * 0.5 else { return (today: a[i], best: nil) }
-            let spent = time(at: from + covered, in: best, reached: reached) - time(at: from, in: best, reached: reached)
-            return (today: a[i], best: spent / covered * wanted)
+            guard wanted > 1, covered >= wanted * 0.5 else { return (today: mine, best: nil) }
+            let begin = time(at: from, in: best, reached: reached) - start
+            var end = begin + (time(at: from + covered, in: best, reached: reached) - start - begin) / covered * wanted
+            if let totals, i == a.count - 1 { end = totals.best }
+            return (today: mine, best: end.rounded() - begin.rounded())
         }
     }
 

@@ -9,7 +9,7 @@ struct HistoryView: View {
     @Environment(CoreServices.self) private var core
     @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
     @Query(sort: \HomeRoute.created) private var routes: [HomeRoute]
-    @State private var scope = "week"
+    @State private var scope = DemoData.shot("shotScope") ?? "week"
     @State private var open: Activity?
     @State private var showsPlus = false
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -23,33 +23,27 @@ struct HistoryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("history.title")).font(S.head(30)).foregroundStyle(S.ink)
-                        .accessibilityAddTraits(.isHeader)
+                VStack(alignment: .leading, spacing: 0) {
+                    PageTitle(T("history.title"))
                     if let first = activities.last {
                         Text(T("history.summary", activities.count,
                                first.start.formatted(.dateTime.month(.wide).year().locale(LanguageChoice.locale))))
-                            .font(S.text(14)).foregroundStyle(S.sub)
+                            .font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 SegmentRow(items: [("week", T("history.week")), ("month", T("history.month")), ("year", T("history.year"))],
                            selection: $scope)
                 if activities.isEmpty {
-                    Bib(holes: false) { Text(T("history.empty")).font(S.text(15)).foregroundStyle(S.sub) }
+                    Text(T("history.empty")).font(S.text(17)).foregroundStyle(S.ink).fixedSize(horizontal: false, vertical: true).padding(.vertical, 6)
                 } else if scope == "week" {
                     weeks
-                } else if core.purchases.hasAccess || DemoData.requested {
+                } else if core.comparesBest {
                     periods(scope == "month" ? .month : .year)
                 } else {
-                    Button { showsPlus = true } label: {
-                        Bib(header: T("plus.title"), holes: false) {
-                            Text(T("history.plusTeaser")).font(S.text(15)).foregroundStyle(S.ink).multilineTextAlignment(.leading)
-                        }
-                    }
-                    .buttonStyle(.plain)
+                    PlusRow(text: T("history.plusTeaser")) { showsPlus = true }
                 }
             }
-            .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 24)
+            .padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 24)
         }
         .hrScreen()
         .fullScreenCover(isPresented: $showsPlus) { PlusView() }
@@ -62,9 +56,12 @@ struct HistoryView: View {
             }
             try? await Task.sleep(for: .seconds(1))
             let runs = activities.filter { $0.routeID == DemoData.lakeID }
+            if UserDefaults.standard.bool(forKey: "shotClaim") { runs.first?.ownWhole = true }
             switch UserDefaults.standard.string(forKey: "shotOpen") {
             case "saved": open = runs.first
             case "best": open = runs.min { $0.moving < $1.moving }
+            // Der Weg von A nach B.
+            case "way": open = activities.first { $0.routeID == DemoData.commuteID }
             default: break
             }
         }
@@ -117,11 +114,11 @@ struct HistoryView: View {
             ForEach(weekStarts, id: \.self) { start in
                 let items = activities.filter { cal.isDate($0.start, equalTo: start, toGranularity: .weekOfYear) }
                 VStack(alignment: .leading, spacing: 0) {
-                    SectionLabel(text: weekTitle(start), trailing: items.count == 1 ? T("history.units.one") : T("history.units", items.count))
+                    SectionLabel(text: weekTitle(start), trailing: items.count == 1 ? T("history.units.one") : T("history.units", items.count), isStrong: true)
                         .padding(.bottom, 6)
                     ForEach(items) { a in
+                        Hairline()
                         row(a)
-                        Rectangle().fill(S.hair).frame(height: 1)
                     }
                 }
             }
@@ -167,25 +164,24 @@ struct HistoryView: View {
                     Text(a.start.formatted(.dateTime.weekday(.abbreviated).locale(LanguageChoice.locale)))
                         .font(S.text(13)).foregroundStyle(S.sub)
                     Text(a.start.formatted(.dateTime.day().locale(LanguageChoice.locale)))
-                        .font(S.num(22)).foregroundStyle(S.ink)
+                        .font(S.num(22)).foregroundStyle(S.ink).hrLine(22, 26)
                 }
-                .frame(width: large ? nil : 40)
-                VStack(alignment: .leading, spacing: 1) {
+                .frame(width: large ? nil : 34)
+                VStack(alignment: .leading, spacing: 0) {
                     Text(routes.first { $0.id == a.routeID }?.name ?? T("history.free"))
                         .font(S.text(16, weight: .semibold)).foregroundStyle(S.ink).lineLimit(large ? 2 : 1)
                     Text("\(a.sport.title) · \(a.source.title)").font(S.text(13)).foregroundStyle(S.sub)
                 }
                 if !large { Spacer() }
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
-                    Text(Units.distance(a.distance)).font(S.num(20)).foregroundStyle(S.ink)
-                    Text(Units.distanceUnit).font(S.text(13)).foregroundStyle(S.sub)
+                    Text("\(Units.distance(a.distance)) \(Units.distanceUnit)").font(S.num(17)).foregroundStyle(S.ink)
                 }
-                Text(RouteMath.durationText(a.moving)).font(S.num(17, bold: false)).foregroundStyle(S.sub)
-                    .frame(minWidth: 52, alignment: .trailing)
+                Text(RouteMath.durationText(a.moving)).font(S.num(17, bold: false)).foregroundStyle(S.ink)
+                    .frame(minWidth: large ? nil : 48, alignment: large ? .leading : .trailing)
             }
             .monospacedDigit()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 9)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 63, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -201,27 +197,25 @@ struct HistoryView: View {
             ForEach(keys, id: \.self) { k in
                 let items = groups[k] ?? []
                 let total = items.reduce(0) { $0 + $1.distance }
-                VStack(alignment: .leading, spacing: 6) {
+                if k != keys.first { Hairline() }
+                VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(unit == .month ? k.formatted(.dateTime.month(.wide).year().locale(LanguageChoice.locale))
                                             : k.formatted(.dateTime.year().locale(LanguageChoice.locale)))
-                            .font(S.text(16, weight: .semibold)).foregroundStyle(S.ink)
+                            .font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
                         Spacer()
                         Text("\(Units.distance(total)) \(Units.distanceUnit)").font(S.num(20)).foregroundStyle(S.ink).monospacedDigit()
                     }
                     GeometryReader { geo in
-                        Capsule().fill(S.ac.opacity(0.7)).frame(width: geo.size.width * total / max(maxKm, 1), height: 6)
+                        Capsule().fill(S.ink).frame(width: max(8, geo.size.width * total / max(maxKm, 1)), height: 8)
                     }
                     .frame(height: 8)
                     Text(T(items.count == 1 ? "history.periodLine.one" : "history.periodLine", items.count, RouteMath.durationText(items.reduce(0) { $0 + $1.moving }),
                            items.filter { $0.routeID != nil }.count))
-                        .font(S.text(13)).foregroundStyle(S.sub)
+                        .font(S.text(14)).foregroundStyle(S.sub)
                 }
-                .padding(12)
-                Rectangle().fill(S.hair).frame(height: 1)
+                .padding(.top, k == keys.first ? 4 : 16).padding(.bottom, 18)
             }
         }
-        .background(S.card)
-        .hrCardEdge()
     }
 }

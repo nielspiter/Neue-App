@@ -227,9 +227,15 @@ final class Runde8Tests: XCTestCase {
     // MARK: U3: Der Grund
 
     func testJedeWertungNenntIhrenGrund() {
-        XCTAssertNil(RouteFit.whole.why)
-        let reasons = [RouteFit.shorter, .longer, .other].compactMap(\.why)
+        XCTAssertNil(RouteFit.whole.why(distance: 4500, usual: 5000))
+        let shorter = RouteFit.shorter.why(distance: 6900, usual: 7400), longer = RouteFit.longer.why(distance: 7900, usual: 7400)
+        let other = RouteFit.other.why(distance: 7400, usual: 7400)
+        let reasons = [shorter, longer, other].compactMap { $0 }
         XCTAssertEqual(Set(reasons).count, 3)
+        XCTAssertEqual(shorter, T("sum.not.shorter", Units.distance(500), Units.distanceUnit))
+        // „0,0 km kürzer“ sagt nichts, und eine längere Strecke heißt nie kürzer.
+        XCTAssertEqual(RouteFit.shorter.why(distance: 7350, usual: 7400), other)
+        XCTAssertEqual(RouteFit.shorter.why(distance: 7600, usual: 7400), other)
         XCTAssertTrue(reasons.allSatisfy { !$0.hasPrefix("sum.") })
     }
 

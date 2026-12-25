@@ -54,7 +54,6 @@
 "rec.short" = "Troppo breve per salvarlo. Scartare?";
 "rec.discard" = "Scarta";
 "sum.ascent" = "%d m dislivello";
-"sum.today" = "oggi";
 "sum.gap" = "Distacco";
 "sum.best" = "Record";
 "sum.noSplits" = "Ancora nessun parziale completo.";
@@ -105,7 +104,7 @@
 "me.terms" = "Termini";
 "me.support" = "Assistenza";
 "me.notMedical" = "Non è un dispositivo medico. I valori sono stime dal GPS.";
-"paywall.headline" = "Più veloce\ndell’ultima volta";
+"paywall.headline" = "Più veloce\ndel tuo record";
 "paywall.sub" = "Plus ti mostra in diretta se sei davanti o dietro il tuo record sul tuo giro.";
 "paywall.b.record" = "Registrazione, storico, esportazione";
 "paywall.b.routes" = "Giri con record";
@@ -115,13 +114,13 @@
 "paywall.free" = "Senza abbonamento continui a registrare tutto e tieni tutte le uscite.";
 "q.welcome.title" = "I tuoi giri. I tuoi tempi.";
 "q.welcome.sub" = "Il diario privato di corsa e bici per i percorsi da casa tua.";
-"q.welcome.b1" = "Fai un percorso due volte e diventa un giro di casa con record.";
+"q.welcome.b1" = "Ogni corsa aggiunge un anello al tuo giro. Quello verde è il tuo record.";
 "q.welcome.b2" = "Ti misuri solo con te stesso. Niente feed, niente classifiche.";
 "q.welcome.b3" = "Nessun account. Le uscite sono salvate sul tuo iPhone.";
 "q.sport.title" = "Cosa fai più spesso?";
 "q.sport.both" = "Entrambi";
 "q.goal.title" = "Quanto a settimana?";
-"q.goal.sub" = "La banda della settimana mostra a che punto sei. Modificabile quando vuoi.";
+"q.goal.sub" = "«Oggi» mostra a che punto sei. Modificabile quando vuoi.";
 "q.goal.n" = "%d km a settimana";
 "q.finish" = "Continua";
 "plan.title" = "Come nascono i giri di casa";
@@ -132,7 +131,7 @@
 "plan.s3" = "Due volte uguale = giro di casa";
 "plan.s3.d" = "L’app confronta i percorsi sull’iPhone.";
 "plan.s4" = "Contro te stesso al record";
-"plan.s4.d" = "Lungo il percorso vedi se sei davanti.";
+"plan.s4.d" = "Lungo il percorso vedi se sei davanti – con Plus.";
 "plan.private" = "Nessun account. Le uscite si salvano solo su questo iPhone.";
 "plan.go" = "Andiamo";
 "share.image" = "Condividi come immagine";
@@ -146,7 +145,7 @@
 "live.behind" = "dietro il tuo record";
 "live.ahead" = "davanti al tuo record";
 "me.live" = "Sulla schermata di blocco";
-"me.live.detail" = "Tempo, distanza e distacco dal tuo record mentre sei in giro";
+"me.live.detail" = "Tempo e distanza mentre sei in giro, con Plus anche il distacco dal record";
 
 /* Apple Health */
 "me.health.detail" = "Salvare lì le tue sessioni e importare le corse dell’Apple Watch";
@@ -196,9 +195,9 @@
 "core.trial.start.detail" = "Inizia l’abbonamento. Disdire prima non costa nulla.";
 
 /* Funktionsprüfung 21.12.2026 */
-"rec.behindYou" = "dietro al tuo miglior tempo";
-"rec.aheadYou" = "davanti al tuo miglior tempo";
-"rec.even" = "alla pari con il tuo miglior tempo";
+"rec.behindYou" = "dietro il tuo record";
+"rec.aheadYou" = "davanti al tuo record";
+"rec.even" = "alla pari con il tuo record";
 "loc.title" = "Nessuna posizione esatta";
 "loc.denied" = "Lapio non può usare la tua posizione. Senza non c’è percorso, quindi il tempo non parte.";
 "loc.reduced" = "«Posizione esatta» è disattivata per Lapio. Così non si può misurare il percorso, quindi il tempo non parte.";
@@ -207,7 +206,7 @@
 "draft.body" = "%1$@ · %2$@ · %3$@. Lapio è stata chiusa prima del salvataggio. C’è ancora tutto.";
 "draft.resume" = "Continua";
 "me.health.failed" = "Impossibile collegarsi ad Apple Salute. Riprova più tardi.";
-"today.best" = "Miglior tempo %@";
+"today.best" = "Record %@";
 "today.start.run" = "Inizia la corsa";
 "today.start.ride" = "Inizia il giro in bici";
 "today.start.walk" = "Inizia la camminata";
@@ -252,8 +251,8 @@
 "sum.long" = "con deviazione";
 "sum.other" = "altro percorso";
 "sum.reversed" = "Fatto al contrario: si confronta solo il tempo totale.";
-"split.km" = "chilometro %d";
-"split.mi" = "miglio %d";
+"split.km" = "chilometro %d";
+"split.mi" = "miglio %d";
 "split.rest" = "%1$@ %2$@ alla fine";
 "sum.say.third" = "Un terzo lo perdi al %@.";
 "sum.say.half" = "La metà la perdi al %@.";
@@ -270,7 +269,7 @@
 "today.rings" = "%1$@, %2$d anelli.";
 "today.rings.one" = "%@, 1 anello.";
 "today.rings.last" = "%1$@, %2$d come anelli.";
-"today.rings.green" = "Il verde è il tuo miglior tempo.";
+"today.rings.green" = "Il verde è il tuo record.";
 "offer.title" = "È questo il tuo nuovo giro?";
 "offer.length" = "%1$d volte %2$@ invece di %3$@.";
 "offer.other" = "%d volte su un altro percorso, lungo uguale.";
@@ -283,20 +282,28 @@
 "trial.push" = "La prova gratuita finisce il %1$@. Non vuoi continuare? Disdici almeno 24 ore prima in Lapio, in «%2$@», «%3$@».";
 "paywall.short" = "Distacco in diretta, confronto per tratto, bilancio";
 "plus.then" = "poi %@";
-"today.rings.outer" = "Il verde è il tuo miglior tempo. Fuori, l’ultima uscita: rosso più lento, verde più veloce.";
+"today.rings.outer" = "Il verde è il tuo record. Fuori, l’ultima uscita.";
 "me.delete.keeps" = "Vengono eliminati anche i file per la condivisione. Le impostazioni restano. Gli allenamenti salvati in Apple Salute restano lì: eliminali tu. Lapio ricorda solo i loro codici, così non tornano.";
 "sum.newbest" = "Nuovo record";
 "sum.ring" = "Anello %1$d su %2$@";
 "sum.ring.round" = "Anello %1$d su %2$@";
-"sum.notcounted" = "Non conta come record: non era il giro intero.";
-"sum.own.set" = "Era il giro intero";
+"sum.own.set" = "Conta comunque come giro intero";
 "sum.own" = "Giro intero, secondo te";
 "sum.own.undo" = "Annulla indicazione";
-"sum.notcounted.long" = "Non conta come record: c’è stata una deviazione.";
-"sum.notcounted.other" = "Non conta come record: una parte del percorso era altrove.";
 "sum.short.pauses" = "Secondo il GPS mancano circa %d m percorsi in pausa. Conta comunque come giro intero.";
 "sum.short.turn" = "Secondo il GPS sei tornato indietro circa %d m prima. Conta comunque come giro intero.";
 "sum.unknownpause" = "Comprende %@ di pausa. Apple Salute non indica dove.";
 "sum.save.failed" = "Non ancora salvato. Forse la memoria dell’iPhone è piena. Libera un po’ di spazio e riprova.";
 "sum.save.again" = "Salva di nuovo";
-"today.rings.own" = "Il miglior tempo vale secondo te.";
+"today.rings.own" = "Il record vale secondo te.";
+
+/* Oberfläche H2, 25.12.2026 */
+"rec.of" = "su %1$@ %2$@";
+"unit.pace.long.km" = "min/km";
+"unit.pace.long.mi" = "min/mi";
+"sum.before" = "prima %@";
+"sum.not.shorter" = "%1$@ %2$@ in meno del solito, non conta come record.";
+"sum.not.longer" = "%1$@ %2$@ in più del solito, non conta come record.";
+"sum.not.other" = "Percorso diverso dal solito, non conta come record.";
+"rec.autoResume" = "Riprende quando riparti.";
+"sum.this" = "questa volta";

@@ -26,17 +26,17 @@ struct MeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(T("tab.me")).font(S.head(30)).foregroundStyle(S.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    goalBib
+                VStack(alignment: .leading, spacing: 0) {
+                    PageTitle(T("tab.me"))
+                    weekGoal.padding(.top, 10).padding(.bottom, 24)
                     settings
-                    plusBib
-                    account
-                    legal
+                    plus.padding(.top, 42)
+                    account.padding(.top, 24)
+                    legal.padding(.top, 16)
                 }
-                .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 24)
+                .padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 24)
             }
+            .defaultScrollAnchor(DemoData.shot("shotBottom") == nil ? .top : .bottom)
             .hrScreen()
             .manageSubscriptionsSheet(isPresented: $showManage)
             .fullScreenCover(isPresented: $showsPlus) { PlusView() }
@@ -48,15 +48,19 @@ struct MeView: View {
         }
     }
 
-    private var goalBib: some View {
-        Bib(header: T("me.goal")) {
-            HStack {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(goal.formatted(.number.precision(.fractionLength(0)))).font(S.num(54)).foregroundStyle(S.ink).monospacedDigit()
-                    Text(Units.distanceUnit).font(S.text(16)).foregroundStyle(S.sub)
+    private var large: Bool { size.isAccessibilitySize }
+
+    private var weekGoal: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("me.goal")).font(S.text(17, weight: .medium)).foregroundStyle(S.ink).accessibilityAddTraits(.isHeader)
+            HStack(spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(goal.formatted(.number.precision(.fractionLength(0)))).font(S.num(60)).foregroundStyle(S.ink).monospacedDigit().hrLine(60, 72)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    Text(Units.distanceUnit).font(S.text(17)).foregroundStyle(S.sub)
                 }
                 .accessibilityElement(children: .combine)
-                Spacer()
+                Spacer(minLength: 0)
                 stepButton("minus", T("me.goal.less")) { goal = max(5, goal - 5) }
                 stepButton("plus", T("me.goal.more")) { goal = min(300, goal + 5) }
             }
@@ -68,9 +72,10 @@ struct MeView: View {
             action()
             Haptics.tick()
         } label: {
-            Image(systemName: symbol).font(.system(size: 20, weight: .bold)).foregroundStyle(S.ink)
-                .frame(width: 44, height: 44)
-                .background(Circle().fill(S.bg))
+            Image(systemName: symbol).font(.system(size: large ? 24 : 18, weight: .semibold)).foregroundStyle(S.ink)
+                .frame(width: large ? 56 : 44, height: large ? 56 : 44)
+                .background(Circle().fill(S.tint))
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -78,43 +83,38 @@ struct MeView: View {
 
     private var settings: some View {
         VStack(spacing: 0) {
+            Hairline()
             row(T("me.units")) {
                 SegmentRow(items: [("km", T("unit.km")), ("mi", T("unit.mi"))],
                            selection: Binding(get: { miles ? "mi" : "km" }, set: { miles = $0 == "mi" }), stacks: false)
-                    .frame(width: size.isAccessibilitySize ? nil : 130)
+                    .frame(width: large ? nil : 124)
             }
-            line
-            row(T("me.language")) { LanguagePicker().tint(S.ink) }
-            line
+            Hairline()
+            row(T("me.language")) { LanguagePicker() }
+            Hairline()
             Toggle(isOn: $live) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(T("me.live")).font(S.text(16, weight: .medium)).foregroundStyle(S.ink)
-                    Text(T("me.live.detail")).font(S.text(13)).foregroundStyle(S.sub)
-                }
+                words(T("me.live"), T("me.live.detail"))
             }
-            .tint(S.ink)
-            .padding(.horizontal, 14).padding(.vertical, 10).frame(minHeight: 52)
+            .toggleStyle(InkToggleStyle())
+            .padding(.vertical, 9).frame(minHeight: 60)
             .onChange(of: live) { _, on in if !on { LiveRun.end() } }
-            line
+            Hairline()
             NavigationLink { BestsView() } label: {
                 rowContent(T("me.bests"), detail: bestsLine)
             }
             .buttonStyle(.plain)
             if !activities.isEmpty, let url = Export.csv(activities, routes: routes) {
-                line
+                Hairline()
                 ShareLink(item: url) { rowContent(T("me.export"), detail: T("me.export.detail")) }
                     .buttonStyle(.plain)
             }
-            line
             if HealthLink.isAvailable {
+                Hairline()
                 Toggle(isOn: $health) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(T("me.health")).font(S.text(16, weight: .medium)).foregroundStyle(S.ink)
-                        Text(healthNote ?? T("me.health.detail")).font(S.text(13)).foregroundStyle(S.sub)
-                    }
+                    words(T("me.health"), healthNote ?? T("me.health.detail"))
                 }
-                .tint(S.ink)
-                .padding(.horizontal, 14).padding(.vertical, 10).frame(minHeight: 52)
+                .toggleStyle(InkToggleStyle())
+                .padding(.vertical, 9).frame(minHeight: 60)
                 .onChange(of: health) { _, on in
                     guard on else { return }
                     healthNote = nil
@@ -129,37 +129,37 @@ struct MeView: View {
                     }
                 }
             }
+            Hairline()
         }
-        .background(S.card)
-        .hrCardEdge()
     }
 
-    private var line: some View { Rectangle().fill(S.hair).frame(height: 1) }
+    private func words(_ title: String, _ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: Hyphens.soft(title)).font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
+            Text(detail).font(S.text(14)).foregroundStyle(S.sub).multilineTextAlignment(.leading)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
 
     private func row<C: View>(_ title: String, @ViewBuilder control: () -> C) -> some View {
         // Bei sehr großer Schrift steht die Auswahl unter dem Namen.
-        let large = size.isAccessibilitySize
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
         return layout {
-            Text(title).font(S.text(16, weight: .medium)).foregroundStyle(S.ink)
+            Text(title).font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
             if !large { Spacer() }
-            // Apples Auswahl schneidet lange Wörter in den größten Stufen ab.
-            control().dynamicTypeSize(...DynamicTypeSize.accessibility2).fixedSize(horizontal: false, vertical: true)
+            control().dynamicTypeSize(...DynamicTypeSize.accessibility3).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 14).padding(.vertical, large ? 10 : 0).frame(minHeight: 52)
+        .padding(.vertical, large ? 12 : 6).frame(minHeight: 56)
     }
 
-    private func rowContent(_ title: String, detail: String, chevron: Bool = true) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(S.text(16, weight: .medium)).foregroundStyle(S.ink)
-                Text(detail).font(S.text(13)).foregroundStyle(S.sub).multilineTextAlignment(.leading)
-            }
-            Spacer()
-            if chevron { Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(S.sub) }
+    private func rowContent(_ title: String, detail: String) -> some View {
+        HStack(spacing: 14) {
+            words(title, detail)
+            Spacer(minLength: 0)
+            Chevron()
         }
-        .padding(.horizontal, 14).padding(.vertical, 10).frame(minHeight: 52)
+        .padding(.vertical, 9).frame(minHeight: 60)
         .contentShape(Rectangle())
     }
 
@@ -169,25 +169,26 @@ struct MeView: View {
         return bests.map { "\(BestsView.label($0.meters)) \(RouteMath.durationText($0.time))" }.joined(separator: " · ")
     }
 
-    private var plusBib: some View {
-        Bib(header: core.purchases.hasAccess ? T("me.plus.active") : T("plus.title"), headerColor: S.ac) {
-            VStack(alignment: .leading, spacing: 10) {
-                PlusLines()
-                if !core.purchases.hasAccess {
-                    FlowLayout(spacing: 18) {
-                        // Nur echte Preise aus dem App Store; solange sie fehlen, steht hier keiner.
-                        if let year = core.purchases.yearly?.displayPrice ?? samplePrice(core.config.subscriptions.sampleYearlyPrice) {
-                            price(year, T("me.plus.year"))
-                        }
-                        if let month = core.purchases.monthly?.displayPrice ?? samplePrice(core.config.subscriptions.sampleMonthlyPrice) {
-                            price(month, T("me.plus.month"))
-                        }
+    private var plus: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(core.purchases.hasAccess ? T("me.plus.active") : T("plus.title")).font(S.head(22)).foregroundStyle(S.ink).accessibilityAddTraits(.isHeader)
+                .padding(.bottom, 2)
+            PlusLines()
+            if !core.purchases.hasAccess {
+                WrapLayout(spacing: 22) {
+                    // Nur echte Preise aus dem App Store; solange sie fehlen, steht hier keiner.
+                    if let year = core.purchases.yearly?.displayPrice ?? samplePrice(core.config.subscriptions.sampleYearlyPrice) {
+                        price(year, T("me.plus.year"))
                     }
-                    Button { showsPlus = true } label: { Text(trialDays > 0 ? T("plus.try", trialDays) : T("plus.buy")) }
-                        .buttonStyle(StartButtonStyle())
+                    if let month = core.purchases.monthly?.displayPrice ?? samplePrice(core.config.subscriptions.sampleMonthlyPrice) {
+                        price(month, T("me.plus.month"))
+                    }
                 }
-                Text(T("me.plus.fair")).font(S.text(13)).foregroundStyle(S.sub)
+                .padding(.vertical, 12)
+                Button { showsPlus = true } label: { Text(trialDays > 0 ? T("plus.try", trialDays) : T("plus.buy")) }
+                    .buttonStyle(StartButtonStyle())
             }
+            Text(T("me.plus.fair")).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
         }
     }
 
@@ -207,37 +208,51 @@ struct MeView: View {
 
     private func price(_ value: String, _ per: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
-            Text(value).font(S.num(28, bold: false)).foregroundStyle(S.ink)
-            Text(per).font(S.text(13)).foregroundStyle(S.sub)
+            Text(value).font(S.num(26, bold: false)).foregroundStyle(S.ink).hrLine(26, 34)
+            Text(per).font(S.text(14)).foregroundStyle(S.sub)
         }
     }
 
     private var account: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Button(T("me.manage")) { showManage = true }
-            Button(T("me.restore")) {
+        VStack(alignment: .leading, spacing: 0) {
+            accountRow(T("me.manage")) { showManage = true }
+            accountRow(T("me.restore")) {
                 Task { restoreNote = await core.purchases.restore() ? T("me.restore.ok") : T("me.restore.none") }
             }
-            if let restoreNote { Text(restoreNote).font(S.text(13)).foregroundStyle(S.sub) }
-            Button(T("me.delete"), role: .destructive) { confirmDelete = true }
+            if let restoreNote { Text(restoreNote).font(S.text(14)).foregroundStyle(S.sub).padding(.bottom, 12) }
+            accountRow(T("me.delete"), color: S.warn) { confirmDelete = true }
+            Hairline()
         }
-        .font(S.text(15, weight: .medium))
-        .tint(S.ink)
+    }
+
+    private func accountRow(_ title: String, color: Color = S.ink, action: @escaping () -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Hairline()
+            Button(action: action) {
+                Text(title).font(S.text(17, weight: .medium)).foregroundStyle(color).multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, minHeight: 49, alignment: .leading).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     private var legal: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T("me.privacy.body")).font(S.text(13)).foregroundStyle(S.sub)
-            FlowLayout(spacing: 16) {
-                Button(T("me.privacy.link")) { openURL(core.config.legal.privacy) }
-                Button(T("me.terms")) { openURL(core.config.legal.terms) }
-                if let support = core.config.legal.support { Button(T("me.support")) { openURL(support) } }
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("me.privacy.body")).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
+            WrapLayout(spacing: 18, lineSpacing: 0) {
+                link(T("me.privacy.link")) { openURL(core.config.legal.privacy) }
+                link(T("me.terms")) { openURL(core.config.legal.terms) }
+                if let support = core.config.legal.support { link(T("me.support")) { openURL(support) } }
             }
-            .font(S.text(13, weight: .medium))
-            .tint(S.ink)
-            Text(T("me.notMedical")).font(S.text(13)).foregroundStyle(S.sub)
+            Text(T("me.notMedical")).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.top, 6)
+    }
+
+    private func link(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(S.text(14, weight: .medium)).foregroundStyle(S.ink).frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -251,26 +266,38 @@ struct BestsView: View {
     }
 
     var body: some View {
-        List {
-            ForEach([Sport.run, Sport.ride]) { sport in
-                let bests = Library.personalBests(activities, sport: sport)
-                Section(sport.title) {
-                    if bests.isEmpty {
-                        Text(T("me.bests.none")).foregroundStyle(S.sub)
-                    }
-                    ForEach(0..<bests.count, id: \.self) { i in
-                        let b = bests[i]
-                        HStack {
-                            Text(Self.label(b.meters)).font(S.text(16, weight: .medium))
-                            Spacer()
-                            Text(RouteMath.durationText(b.time)).font(S.num(20)).monospacedDigit()
-                        }
-                    }
-                }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(T("me.bests"))
+                ForEach([Sport.run, Sport.ride]) { sport in section(sport) }
             }
+            .padding(.horizontal, 16).padding(.bottom, 24)
         }
-        .scrollContentBackground(.hidden)
         .hrScreen()
-        .navigationTitle(T("me.bests"))
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.hidden, for: .navigationBar)
+    }
+
+    private func section(_ sport: Sport) -> some View {
+        let bests = Library.personalBests(activities, sport: sport)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(sport.title).font(S.head(22)).foregroundStyle(S.ink).accessibilityAddTraits(.isHeader).padding(.top, 20).padding(.bottom, 6)
+            if bests.isEmpty {
+                Hairline()
+                Text(T("me.bests.none")).font(S.text(17)).foregroundStyle(S.sub).padding(.vertical, 14)
+            }
+            ForEach(0..<bests.count, id: \.self) { i in
+                Hairline()
+                HStack {
+                    Text(Self.label(bests[i].meters)).font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
+                    Spacer(minLength: 8)
+                    Text(RouteMath.durationText(bests[i].time)).font(S.num(20)).foregroundStyle(S.ink).monospacedDigit()
+                }
+                .frame(minHeight: 55)
+                .accessibilityElement(children: .combine)
+            }
+            Hairline()
+        }
     }
 }

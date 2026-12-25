@@ -428,7 +428,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     // MARK: Beispiel für Bildschirmfotos
 
     /// Zeigt einen erfundenen Zwischenstand (nur `-shotOpen record` in der CI).
-    func showDemo(target: RouteTarget, sofar: [GeoPoint]) {
+    func showDemo(target: RouteTarget, sofar: [GeoPoint], phase shown: Phase = .running) {
         sport = .run
         self.target = target
         recognizedLive = true
@@ -440,6 +440,6 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         resumedAt = nil
         gpsQuality = 3
         isDemo = true
-        phase = .running
+        phase = shown
     }
 }

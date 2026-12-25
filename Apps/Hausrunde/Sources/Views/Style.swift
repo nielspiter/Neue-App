@@ -2,10 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Zentrale Stil-Werte. Grundstil „Reflex“ (Entwürfe v2, 15.12., Platz 1 Claude-Blindprüfung; Projektstandard 23:25):
-/// weißer Grund, hellgraue Flächen, Schwarz als Hauptfarbe (Knöpfe, aktuelle Woche), Neon-Reflexgelb NUR als Fläche für das
-/// „Bestzeit-Ich“ (Geisterpunkt mit schwarzem Ring) – nie als Schrift. Große leichte Zahlen in Jost Light. Vorher: „Leicht“ (#2F5BFF).
-/// Die Abläufe und Aufbauten aus Platz 1 bleiben; ein Stilwechsel passiert nur hier.
+/// Zentrale Stil-Werte (Entwurf H2): weißer Grund ohne Karten, Zeilen mit Haarlinien, Schwarz als Hauptfarbe, große leichte Zahlen in Jost.
+/// Reflexgrün (`flag`) heißt in der ganzen App nur Bestzeit: ihr Ring, ihr Punkt, die Lupe. „Schneller“ ist das dunkle Grün `ahead`.
 enum S {
     private static func dyn(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -16,38 +14,39 @@ enum S {
     }
 
     static let bg = dyn(0xFFFFFF, 0x0B0B0F)
-    static let card = dyn(0xF6F7F9, 0x16171C)
     static let ink = dyn(0x111318, 0xF2F4F7)
-    static let sub = dyn(0x656C79, 0xA3AAB6)
-    /// Feine Linie um Flächen.
-    static let edge = dyn(0xECEDF0, 0x2A2D34)
-    static let hair = dyn(0xECEDF0, 0x2A2D34)
+    static let sub = dyn(0x5F6673, 0xA3AAB6)
+    /// Haarlinie zwischen Zeilen.
+    static let hair = dyn(0xE8EBEF, 0x2A2D34)
     static let ac = dyn(0x111318, 0xF2F4F7)
     static let onAc = dyn(0xFFFFFF, 0x0B0B0F)
-    /// Reflexgelb: nur „Bestzeit-Ich“ (Fläche, nie Schrift).
+    /// Reflexgrün: nur Bestzeit (Fläche und Linie, nie Schrift).
     static let flag = dyn(0xB8E600, 0xC8F031)
     static let warn = dyn(0xC9372F, 0xFF6B70)
     static let ok = dyn(0x0F7F63, 0x3DD9A6)
-    /// Hinter bzw. vor der eigenen Bestzeit (als Schrift mindestens 4,5:1, auch auf den hellgrauen Flächen).
+    /// Hinter bzw. vor der eigenen Bestzeit (als Schrift mindestens 4,5:1, auch auf der leisen Fläche).
     static let behind = dyn(0xC9372F, 0xFF6B70)
-    static let ahead = dyn(0x3E7D00, 0xA6E22E)
+    static let ahead = dyn(0x3E7D00, 0x4FD58A)
     /// Noch nicht gelaufener Teil der Runde.
     static let track = dyn(0xD9DFE4, 0x3A3E47)
-    /// Gestrichelte Runde, die es noch nicht gibt.
-    static let dash = dyn(0xC9CED6, 0x4A4F5A)
-    /// Feiner Ring je Lauf um die Runde (`GrowthRings`).
-    static let ring = dyn(0xC3CBD3, 0x4A515C)
-    /// Kontur um Reflexgelb, damit „schneller“ auf Weiß nicht verschwindet (dunkel unnötig).
+    /// Punkte und Striche einer Runde, die es noch nicht gibt oder die nicht ganz gelaufen wurde.
+    static let dash = dyn(0xB9C0C9, 0x5A616D)
+    /// Feiner Ring je Lauf um die Runde (`RingDrawing`).
+    static let ring = dyn(0xAEB7C1, 0x5A626E)
+    /// Ältere Läufe, innen zu einem dichten Kern zusammengewachsen.
+    static let core = dyn(0xB9C2CB, 0x4A515C)
+    /// Kante um Reflexgrün, damit es auf Weiß nicht verschwindet (dunkel unnötig).
     static let flagEdge = dyn(0x5E7300, 0xC8F031)
     /// Vergangene Wochen im Wochenbild.
     static let past = dyn(0xAEB7C0, 0x5A6270)
-    /// Kilometerzahlen an der Runde.
-    static let number = dyn(0x4B5260, 0xA3AAB6)
-    /// Sehr helle Akzent-Tönung für Flächen.
-    static let tint = dyn(0xE9EBEF, 0x25272E)
+    /// Leise Fläche: Kapseln, Auswahl, zweiter Knopf.
+    static let tint = dyn(0xEEF1F4, 0x22242B)
+    /// Schieber der Auswahl.
+    static let slider = dyn(0xFFFFFF, 0x3A3E47)
+    /// Schalter aus.
+    static let off = dyn(0xC9CED6, 0x3A3E47)
 
     static let radius: CGFloat = 20
-    static let rule: CGFloat = 1
 
     // Schrift: Jost (moderne Grotesk, OFL). Große Zahlen leicht, Text normal bis halbfett.
     static func num(_ size: CGFloat, bold: Bool = true) -> Font {
@@ -92,11 +91,32 @@ extension View {
             }
     }
 
-    /// Weiche Fläche: gerundet, feine Linie, leichter Schatten.
-    func hrCardEdge() -> some View {
-        clipShape(RoundedRectangle(cornerRadius: S.radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: S.radius, style: .continuous).strokeBorder(S.edge, lineWidth: 0.75))
-            .shadow(color: Color.black.opacity(0.04), radius: 12, x: 0, y: 4)
+    /// Jost bringt viel Luft über und unter der Zeile mit. `line`: Zeilenhöhe des Entwurfs für eine Zeile dieser Schriftgröße.
+    func hrLine(_ size: CGFloat, _ line: CGFloat) -> some View { modifier(LineBox(size: size, line: line)) }
+}
+
+private struct LineBox: ViewModifier {
+    @ScaledMetric private var cut: CGFloat
+
+    init(size: CGFloat, line: CGFloat) {
+        _cut = ScaledMetric(wrappedValue: (line - size * 1.445) / 2, relativeTo: size >= 28 ? .largeTitle : .body)
+    }
+
+    func body(content: Content) -> some View { content.padding(.vertical, cut) }
+}
+
+/// Haarlinie zwischen Zeilen.
+struct Hairline: View {
+    var body: some View { Rectangle().fill(S.hair).frame(height: 1).accessibilityHidden(true) }
+}
+
+/// Seitentitel.
+struct PageTitle: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).font(S.head(30)).foregroundStyle(S.ink).hrLine(30, 40).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -104,6 +124,7 @@ extension View {
 struct SectionLabel: View {
     let text: String
     var trailing: String?
+    var isStrong = false
     @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
@@ -111,46 +132,111 @@ struct SectionLabel: View {
         let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
                                               : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
         layout {
-            Text(text).font(S.label).foregroundStyle(S.sub)
+            Text(text).font(isStrong ? S.text(14, weight: .medium) : S.label).foregroundStyle(isStrong ? S.ink : S.sub)
             if !size.isAccessibilitySize { Spacer() }
-            if let trailing { Text(trailing).font(S.text(13)).foregroundStyle(S.sub) }
+            if let trailing { Text(trailing).font(S.text(isStrong ? 14 : 13)).foregroundStyle(S.sub) }
         }
         .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Weiße Fläche mit optionaler kleiner Überschrift in Akzentfarbe (früher „Startnummer“).
-struct Bib<Content: View>: View {
-    var header: String?
-    var headerColor: Color = S.ac
-    var holes = false
-    @ViewBuilder var content: Content
+/// Hinweis auf Plus als Zeile: öffnet die Bezahlseite.
+struct PlusRow: View {
+    let text: String
+    let action: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if let header {
-                Text(header)
-                    .font(S.text(14, weight: .medium))
-                    .foregroundStyle(headerColor)
+        Button(action: action) {
+            VStack(spacing: 0) {
+                Hairline()
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("plus.title")).font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
+                        Text(text).font(S.text(15)).foregroundStyle(S.sub).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    Chevron()
+                }
+                .padding(.vertical, 14)
+                Hairline()
             }
-            content
+            .contentShape(Rectangle())
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(S.card)
-        .hrCardEdge()
+        .buttonStyle(.plain)
     }
 }
 
-/// Früher Nadellöcher; im leichten Stil leer (bleibt, damit ältere Aufrufe gelten).
-struct PinHoles: View {
-    var body: some View { EmptyView() }
+/// Pfeil am Ende einer Zeile, bündig mit dem rechten Rand.
+struct Chevron: View {
+    var body: some View { Image(systemName: "chevron.right").font(.system(size: 15, weight: .semibold)).foregroundStyle(S.ink).accessibilityHidden(true) }
+}
+
+/// Umbruch mit eigenem Abstand zwischen den Zeilen (der Baustein des Kerns nimmt für beides denselben).
+struct WrapLayout: Layout {
+    var spacing: CGFloat = 14
+    var lineSpacing: CGFloat = 2
+
+    private func rows(_ width: CGFloat, _ subviews: Subviews) -> [(items: [Int], height: CGFloat)] {
+        var out: [(items: [Int], height: CGFloat)] = [], x: CGFloat = 0
+        for i in subviews.indices {
+            let size = subviews[i].sizeThatFits(ProposedViewSize(width: width, height: nil))
+            if out.isEmpty || x + spacing + size.width > width {
+                out.append((items: [i], height: size.height))
+                x = size.width
+            } else {
+                out[out.count - 1].items.append(i)
+                out[out.count - 1].height = max(out[out.count - 1].height, size.height)
+                x += spacing + size.width
+            }
+        }
+        return out
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 360, all = rows(width, subviews)
+        let height = all.reduce(CGFloat(0)) { $0 + $1.height } + lineSpacing * CGFloat(max(0, all.count - 1))
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for row in rows(bounds.width, subviews) {
+            var x = bounds.minX
+            for i in row.items {
+                let size = subviews[i].sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
+                subviews[i].place(at: CGPoint(x: x, y: y + row.height - size.height), proposal: ProposedViewSize(size))
+                x += size.width + spacing
+            }
+            y += row.height + lineSpacing
+        }
+    }
+}
+
+/// Schalter mit dunklem Knopf auf hellem Grund im Dunkeln; für VoiceOver ein gewöhnlicher Schalter.
+struct InkToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.15)) { configuration.isOn.toggle() }
+            Haptics.tick()
+        } label: {
+            HStack(spacing: 14) {
+                configuration.label.frame(maxWidth: .infinity, alignment: .leading)
+                Capsule().fill(configuration.isOn ? S.ink : S.off).frame(width: 51, height: 31)
+                    .overlay(alignment: configuration.isOn ? .trailing : .leading) {
+                        Circle().fill(configuration.isOn ? S.onAc : Color.white).frame(width: 27, height: 27).padding(2)
+                    }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityRepresentation { Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch) }
+    }
 }
 
 /// Haupt-Knopf: Akzent, weich gerundet.
 struct StartButtonStyle: ButtonStyle {
     var color: Color = S.ac
-    var height: CGFloat = 54
+    var height: CGFloat = 56
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(S.text(17, weight: .medium))
@@ -164,16 +250,21 @@ struct StartButtonStyle: ButtonStyle {
     }
 }
 
-/// Zweiter Knopf: weiße Fläche mit feiner Linie.
+/// Zweiter Knopf: Kapsel auf der leisen Fläche.
 struct OutlineButtonStyle: ButtonStyle {
+    /// Nur so breit wie der Text.
+    var hugs = false
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(S.text(16, weight: .medium))
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             .foregroundStyle(S.ink)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .background(S.card.opacity(configuration.isPressed ? 0.6 : 1))
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(S.edge, lineWidth: 1))
+            .padding(.horizontal, hugs ? 20 : 10).padding(.vertical, 6)
+            .frame(maxWidth: hugs ? nil : .infinity, minHeight: 44)
+            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(S.tint.opacity(configuration.isPressed ? 0.6 : 1)))
+            .contentShape(Rectangle())
     }
 }
 
@@ -201,7 +292,7 @@ struct SegmentRow: View {
         } label: {
             HStack(spacing: 10) {
                 Text(items.first { $0.id == selection }?.title ?? "").font(S.text(16, weight: .medium)).lineLimit(1)
-                Image(systemName: "chevron.down").font(.system(size: 22, weight: .semibold))
+                Image(systemName: "chevron.down").font(.system(size: 20, weight: .semibold))
             }
             .foregroundStyle(S.ink)
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
@@ -235,18 +326,18 @@ struct SegmentRow: View {
     }
 
     private var capsule: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 0) {
             ForEach(items, id: \.id) { item in
                 Button { choose(item.id) } label: {
                     Text(item.title)
-                        .font(S.text(14, weight: .medium))
-                        .lineLimit(1)
+                        .font(S.text(15, weight: .medium))
+                        .lineLimit(1).minimumScaleFactor(0.8)
                         .padding(.horizontal, 6)
                         .foregroundStyle(selection == item.id ? S.ink : S.sub)
                         .frame(maxWidth: .infinity, minHeight: 34)
                         .background(
-                            Capsule().fill(selection == item.id ? S.card : Color.clear)
-                                .shadow(color: Color.black.opacity(selection == item.id ? 0.06 : 0), radius: 4, y: 1)
+                            Capsule().fill(selection == item.id ? S.slider : Color.clear)
+                                .shadow(color: Color(red: 0.07, green: 0.075, blue: 0.094).opacity(selection == item.id ? 0.1 : 0), radius: 4, y: 1)
                         )
                 }
                 .buttonStyle(.plain)
@@ -254,6 +345,6 @@ struct SegmentRow: View {
             }
         }
         .padding(3)
-        .background(Capsule().fill(S.edge.opacity(0.7)))
+        .background(Capsule().fill(S.tint))
     }
 }

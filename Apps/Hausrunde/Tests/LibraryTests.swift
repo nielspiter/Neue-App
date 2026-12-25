@@ -36,8 +36,8 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(RouteVerdict.of(-3), .even)
         XCTAssertEqual(RouteVerdict.of(4), .slower)
         XCTAssertEqual(RouteVerdict.of(nil), .even)
-        // Je größer der Abstand, desto dicker; „schneller“ und „langsamer“ unterscheidet ohne Farbe die dunkle Kante.
-        XCTAssertEqual([0, 3, -3, 4, 9, -9, 10, 24, -12].map { RouteVerdict.width($0) }, [3, 3, 3, 4, 4, 4, 7, 7, 7])
+        // Je größer der Abstand, desto dicker; „schneller“ ist hohl und braucht deshalb mehr Breite.
+        XCTAssertEqual([0, 3, -3, 4, 9, -9, 10, 24, -12].map { RouteVerdict.width($0) }, [3, 3, 3, 4.5, 4.5, 6, 7.5, 7.5, 7.5])
         XCTAssertEqual(RouteVerdict.width(nil), 3)
         XCTAssertEqual(RouteResult.weakest([3, -9, 4, nil]), 2, "der langsamste, nicht der auffälligste")
         XCTAssertEqual(RouteResult.weakest([1, -9, -3]), 1, "keiner langsamer: der schnellste")
@@ -107,48 +107,12 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(SummaryView.splitName(4, points: track(5000, secPerKm: 310)), "\(Units.distanceUnit) 5")
     }
 
-    /// Ringe: einer je Lauf, höchstens zwölf, und genau einer für die Bestzeit, auch wenn sie lange her ist.
-    func testRingeJeLauf() {
-        let runs = (0..<15).map { _ in UUID() }
-        XCTAssertEqual(GrowthRings.rings(runs: Array(runs.prefix(2)), best: runs[0]), [true, false])
-        XCTAssertEqual(GrowthRings.rings(runs: Array(runs.prefix(6)), best: runs[4]), [false, false, false, false, true, false])
-        XCTAssertEqual(GrowthRings.rings(runs: runs, best: runs[14]), Array(repeating: false, count: 11) + [true])
-        XCTAssertEqual(GrowthRings.rings(runs: runs, best: runs[1]), [true] + Array(repeating: false, count: 11))
-        XCTAssertEqual(GrowthRings.rings(runs: [], best: nil), [])
-        XCTAssertEqual(GrowthRings.rings(runs: runs, best: nil).count, 12)
-    }
-
-    /// Die Zeit am grünen Ring passt bei jeder Streckenform ganz ins Bild und berührt keinen Ring.
-    func testZeitAmGruenenRing() throws {
-        let shapes = [DemoData.timed(DemoData.loop(center: (47.99, 7.86), meters: 7400, wobble: 0.22, seed: 1), secPerKm: 312),
-                      DemoData.timed(DemoData.loop(center: (47.982, 7.878), meters: 5100, wobble: 0.35, seed: 2), secPerKm: 327),
-                      DemoData.timed(DemoData.line(from: (47.995, 7.842), to: (48.040, 7.930), meters: 11_200), secPerKm: 143)]
-        for (width, height) in [(361.0, 206.0), (343, 206), (288, 206), (288, 180)] {
-            // 42 × 22 pt in der normalen, 58 × 26 pt in einer großen Schriftstufe.
-            for text in [CGSize(width: 42, height: 22), CGSize(width: 58, height: 26)] {
-                for points in shapes {
-                    for rings in [[true], [false, true, false, false, false, false], Array(repeating: false, count: 11) + [true]] {
-                        let size = CGSize(width: width, height: height), outer = GrowthRings.radius(rings.count - 1) + 1
-                        let layout = GrowthRings.layout(points, rings: rings, text: text, in: size)
-                        let place = try XCTUnwrap(RouteGlyph.projector(points, in: size, inset: layout.inset))
-                        let box = try XCTUnwrap(layout.tag, "\(size) \(text) \(rings.count)").box
-                        XCTAssertTrue(CGRect(origin: .zero, size: size).contains(box))
-                        for p in points.map(place) {
-                            XCTAssertGreaterThan(hypot(max(box.minX - p.x, 0, p.x - box.maxX), max(box.minY - p.y, 0, p.y - box.maxY)), outer)
-                        }
-                    }
-                }
-            }
-        }
-        XCTAssertNil(GrowthRings.tag(line: [.zero], rings: [false], text: .zero, in: CGSize(width: 100, height: 100)))
-    }
-
     func testSatzErklaertDieRinge() {
         let six = TodayView.ringText(.run, runs: 6, hasBest: true)
         XCTAssertTrue(six.contains("6") && six.contains(T("today.rings.green")), six)
         XCTAssertFalse(TodayView.ringText(.run, runs: 1, hasBest: false).contains(T("today.rings.green")))
         let many = TodayView.ringText(.ride, runs: 20, hasBest: true)
-        XCTAssertTrue(many.contains("20") && many.contains("12"), many)
+        XCTAssertTrue(many.contains("20") && many.contains("8"), many)
     }
 
     /// Der Satz nennt den Abschnitt der Lupe und einen Bruch nur, wenn er stimmt.
@@ -183,7 +147,7 @@ final class LibraryTests: XCTestCase {
 
     /// Die Lupe verdeckt die Runde nicht und bleibt im Bild, auch an einer geraden Strecke.
     func testLupeLiegtNebenDerLinie() throws {
-        let size = CGSize(width: 361, height: 280), r: CGFloat = 58
+        let size = CGSize(width: 361, height: 280), r: CGFloat = 56
         let lake = DemoData.timed(DemoData.loop(center: (47.99, 7.86), meters: 7400, wobble: 0.22, seed: 1), secPerKm: 312)
         let way = DemoData.timed(DemoData.line(from: (47.995, 7.842), to: (48.040, 7.930), meters: 11_200), secPerKm: 143)
         for pts in [lake, way] {
@@ -297,42 +261,9 @@ final class LibraryTests: XCTestCase {
 
     // MARK: Runde 6
 
-    /// Beide Wörter an den Ringen passen ins Bild, berühren weder einander noch einen Ring; das zum letzten Lauf steht rechts unter der Bestzeit.
-    func testZuletztAmRing() throws {
-        let shapes = [DemoData.timed(DemoData.loop(center: (47.99, 7.86), meters: 7400, wobble: 0.22, seed: 1), secPerKm: 312),
-                      DemoData.timed(DemoData.loop(center: (47.982, 7.878), meters: 5100, wobble: 0.35, seed: 2), secPerKm: 327),
-                      DemoData.timed(DemoData.line(from: (47.995, 7.842), to: (48.040, 7.930), meters: 11_200), secPerKm: 143)]
-        for width in [343.0, 361] {
-            for (kind, points) in shapes.enumerated() {
-                for count in [6, 9, 12] {
-                    let size = CGSize(width: width, height: 214), rings = [true] + Array(repeating: false, count: count - 1)
-                    let layout = GrowthRings.layout(points, rings: rings, text: CGSize(width: 42, height: 22), note: CGSize(width: 90, height: 19), in: size)
-                    let best = try XCTUnwrap(layout.tag).box, last = try XCTUnwrap(layout.note).box
-                    XCTAssertFalse(best.insetBy(dx: -4, dy: -4).intersects(last))
-                    XCTAssertGreaterThan(last.midX, width / 2)
-                    XCTAssertGreaterThan(last.minY, best.maxY)
-                    // Runden: untere Hälfte. Der gerade Weg endet rechts oben, dort steht das Wort neben dem Ziel.
-                    if kind < 2 { XCTAssertGreaterThan(last.midY, 107) }
-                    let place = try XCTUnwrap(RouteGlyph.projector(points, in: size, inset: layout.inset))
-                    for box in [best, last] {
-                        XCTAssertTrue(CGRect(origin: .zero, size: size).contains(box))
-                        for p in points.map(place) {
-                            XCTAssertGreaterThan(hypot(max(box.minX - p.x, 0, p.x - box.maxX), max(box.minY - p.y, 0, p.y - box.maxY)),
-                                                 GrowthRings.radius(count - 1, of: count) + 1)
-                        }
-                    }
-                }
-            }
-        }
-        // Grüner und äußerster Ring berühren sich nicht.
-        XCTAssertGreaterThanOrEqual(GrowthRings.radius(5, of: 6) - GrowthRings.radius(4, of: 6), 1.75 + 1.75 + 1)
-        XCTAssertEqual(GrowthRings.parts([.even, .even, .slower, .slower, .faster]), [0...2, 2...4])
-        XCTAssertTrue(TodayView.ringText(.run, runs: 6, hasBest: true, colored: true).contains(T("today.rings.outer")))
-    }
-
     /// Bezahlseite: Das Bild hängt nur an der Höhe, die Lupe liegt ganz in der Runde und lässt die Linie rundum frei.
     func testBildDerBezahlseiteStehtInJederSpracheGleich() throws {
-        for height in [96.0, 150] as [CGFloat] {
+        for height in [100.0, 154] as [CGFloat] {
             let size = CGSize(width: PlusPicture.width(height), height: height), lens = PlusPicture.lens(height)
             let place = try XCTUnwrap(RouteGlyph.projector(RouteGlyph.sample, in: size, inset: 7))
             let middle = CGPoint(x: size.width / 2, y: size.height / 2)
@@ -342,9 +273,9 @@ final class LibraryTests: XCTestCase {
             }
             let nearest = away.min() ?? 0
             XCTAssertGreaterThan(nearest, lens + 2.5 + 1, "\(height): Linie und Lupe berühren sich")
-            // Kreuz 44 pt, 8 pt Luft, Bild, und für die Wörter bleiben auch auf dem kleinsten iPhone 60 pt.
-            let words: CGFloat = height > 100 ? 80 : 60, room: CGFloat = height > 100 ? 361 : 288
-            XCTAssertLessThanOrEqual(size.width + 68 + words, room)
+            // Kreuz 44 pt, Bild, 16 pt Luft, und für die Wörter bleiben auch auf dem kleinsten iPhone 60 pt.
+            let words: CGFloat = height > 120 ? 80 : 60, room: CGFloat = height > 120 ? 361 : 288
+            XCTAssertLessThanOrEqual(size.width + 60 + words, room)
         }
         XCTAssertTrue(PlusView.isShort(647))
         XCTAssertFalse(PlusView.isShort(759))

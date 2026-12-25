@@ -22,7 +22,7 @@ struct StartFragen: View {
         VStack(spacing: 0) {
             header
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: short ? 10 : 18) {
                     switch page {
                     case 0: welcome
                     case 1: sport
@@ -30,7 +30,7 @@ struct StartFragen: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(16)
+                .padding(.horizontal, 16).padding(.top, short ? 4 : 12).padding(.bottom, 12)
             }
             .id(page)
             if page == 0 {
@@ -58,12 +58,12 @@ struct StartFragen: View {
                 .frame(maxWidth: .infinity)
             Color.clear.frame(width: 44, height: 44)
         }
-        .padding(.horizontal, 6)
+        .padding(.horizontal, 3)
     }
 
     private func title(_ text: String, _ sub: String? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(text).font(S.head(30)).foregroundStyle(S.ink).accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 4) {
+            PageTitle(text)
             if let sub { Text(sub).font(S.text(17)).foregroundStyle(S.sub) }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -72,15 +72,18 @@ struct StartFragen: View {
     // MARK: Seiten
 
     @ViewBuilder private var welcome: some View {
-        title(T("q.welcome.title"), T("q.welcome.sub"))
-        RouteGlyph(points: RouteGlyph.sample, lineWidth: 4).frame(maxWidth: .infinity).frame(height: short ? 110 : 190)
-            .padding(.bottom, short ? 4 : 0)
+        title(T("q.welcome.title").replacingOccurrences(of: ". ", with: ".\n"), T("q.welcome.sub"))
+        // Fünf Läufe, der vierte war der schnellste. Der erste Satz darunter sagt, was die Ringe heißen.
+        GeometryReader { geo in
+            RingLoader(plan: RingPlan(id: "muster", count: 5, best: 3, style: .welcome), size: geo.size, shape: { RouteGlyph.sample }) { RingDrawing(picture: $0) }
+        }
+        .frame(height: short ? 140 : 226)
         VStack(alignment: .leading, spacing: 0) {
             ForEach(1..<4) { i in
                 if i > 1 { line }
                 Text(T("q.welcome.b\(i)")).font(S.text(17)).foregroundStyle(S.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, i == 1 && short ? 0 : (short ? 10 : 14)).padding(.bottom, short ? 10 : 14)
+                    .padding(.top, i == 1 ? 0 : (short ? 8 : 11)).padding(.bottom, short ? 8 : 11)
             }
         }
     }
@@ -103,8 +106,8 @@ struct StartFragen: View {
                 if km > 10 { line }
                 row(chosen: answers["goal"] == "\(km)", label: T("q.goal.n", km)) {
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
-                        Text(verbatim: "\(km)").font(S.light(34)).foregroundStyle(S.ink).monospacedDigit()
-                        Text(T("unit.km")).font(S.text(15)).foregroundStyle(S.sub)
+                        Text(verbatim: "\(km)").font(S.light(36)).foregroundStyle(S.ink).monospacedDigit()
+                        Text(T("unit.km")).font(S.text(17)).foregroundStyle(S.sub)
                     }
                 } action: { answer("goal", "\(km)") }
             }
@@ -117,7 +120,7 @@ struct StartFragen: View {
 
     private var line: some View { Rectangle().fill(S.hair).frame(height: 1) }
 
-    private func choice(_ text: String) -> some View { Text(text).font(S.light(34)).foregroundStyle(S.ink) }
+    private func choice(_ text: String) -> some View { Text(text).font(S.light(36)).foregroundStyle(S.ink) }
 
     private func row<Content: View>(chosen: Bool, label: String, @ViewBuilder content: () -> Content, action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -125,9 +128,9 @@ struct StartFragen: View {
                 content()
                 Spacer(minLength: 8)
                 Image(systemName: chosen ? "checkmark" : "chevron.right")
-                    .font(.system(size: 15, weight: .semibold)).foregroundStyle(chosen ? S.ink : S.sub)
+                    .font(.system(size: 15, weight: .semibold)).foregroundStyle(S.ink)
             }
-            .frame(minHeight: 76)
+            .frame(minHeight: short ? 66 : 76)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

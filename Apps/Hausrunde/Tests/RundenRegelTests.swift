@@ -469,7 +469,7 @@ final class RundenRegelTests: XCTestCase {
         XCTAssertEqual(ring.note, T("routes.last", "+25 s"))
         func verdict(_ meters: Double) -> RouteVerdict { ring.verdicts[Int(meters / 25)] }
         XCTAssertEqual([500, 1500, 2500, 3500, 4500].map { verdict($0) }, [.even, .even, .slower, .faster, .even])
-        XCTAssertEqual(GrowthRings.parts(ring.verdicts).count, 4)
+        XCTAssertEqual(RingPicture.pieces(along: ring.verdicts.map { _ in CGPoint.zero }, verdicts: ring.verdicts).count, 4)
         let spoken = try XCTUnwrap(TodayView.spokenRing(ring))
         // Genau diese Kilometer, kein Nachbar.
         let unit = Units.distanceUnit

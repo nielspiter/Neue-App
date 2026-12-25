@@ -1,0 +1,356 @@
+import SwiftUI
+import UIKit
+import PhotoCore
+
+/// Was gezeichnet wird, ohne die Strecke selbst: Daran erkennt `RingStore`, ob das Bild schon gerechnet ist.
+struct RingPlan: Equatable {
+    /// Runde und Stand ihrer Strecke.
+    var id: String
+    var count: Int
+    /// Platz der Bestzeit, 0 = ältester Lauf.
+    var best: Int?
+    var style: RingStyle
+    var verdicts: [RouteVerdict] = []
+    var reversed = false
+
+    init(id: String, count: Int, best: Int?, style: RingStyle, verdicts: [RouteVerdict] = [], reversed: Bool = false) {
+        self.id = id; self.count = count; self.best = best; self.style = style; self.verdicts = verdicts; self.reversed = reversed
+    }
+
+    /// `runs`: neueste zuerst, wie überall.
+    @MainActor init(route: HomeRoute, runs: [Activity], best: Activity?, style: RingStyle) {
+        self.init(id: Self.id(of: route), count: runs.count, best: runs.firstIndex { $0.id == best?.id }.map { runs.count - 1 - $0 }, style: style)
+    }
+
+    @MainActor static func id(of route: HomeRoute) -> String { "\(route.id.uuidString) \(route.length) \(route.shapeData?.count ?? 0)" }
+
+    func key(_ size: CGSize) -> String {
+        let place = best.map { String($0) } ?? "-"
+        let look = "\(style.gap) \(style.round) \(style.margin) \(style.leads)"
+        return "\(id) \(count) \(place) \(look) \(Int(size.width))x\(Int(size.height)) \(verdicts.hashValue) \(reversed)"
+    }
+}
+
+/// Gerechnete Ringe, einmal je Runde und Größe: „Heute“ zeichnet öfter neu, als ein Lauf dazukommt, und die Liste rollt.
+@MainActor enum RingStore {
+    private static var kept: [String: RingPicture] = [:]
+    private static var order: [String] = []
+    private static let most = 80
+
+    static func picture(_ key: String) -> RingPicture? { kept[key] }
+
+    static func load(_ key: String, plan: RingPlan, size: CGSize, shape: [GeoPoint]) async -> RingPicture {
+        if let known = kept[key] { return known }
+        let made: RingPicture
+        if DemoData.requested {
+            // Bildschirmfotos warten nicht auf ein zweites Bild.
+            made = make(plan, size, shape)
+        } else {
+            made = await Task.detached(priority: .userInitiated) { make(plan, size, shape) }.value
+        }
+        keep(made, for: key)
+        return made
+    }
+
+    nonisolated private static func make(_ plan: RingPlan, _ size: CGSize, _ shape: [GeoPoint]) -> RingPicture {
+        RingPicture.make(shape: shape, size: size, count: plan.count, best: plan.best, style: plan.style, verdicts: plan.verdicts, reversed: plan.reversed)
+    }
+
+    private static func keep(_ picture: RingPicture, for key: String) {
+        if kept[key] == nil { order.append(key) }
+        kept[key] = picture
+        while order.count > most { kept[order.removeFirst()] = nil }
+    }
+}
+
+/// Holt das gerechnete Bild. Bis es da ist, steht nur die Strecke da.
+struct RingLoader<Content: View>: View {
+    let plan: RingPlan
+    let size: CGSize
+    let shape: () -> [GeoPoint]
+    @ViewBuilder let content: (RingPicture) -> Content
+    @State private var made: RingPicture?
+
+    var body: some View {
+        let key = plan.key(size)
+        ZStack {
+            Color.clear
+            if let picture = RingStore.picture(key) ?? made { content(picture) }
+        }
+        .task(id: key) {
+            guard size.width > 40, size.height > 40, RingStore.picture(key) == nil else { return }
+            let points = shape()
+            if made == nil {
+                made = RingPicture.make(shape: points, size: size, count: plan.count, best: plan.best, style: plan.style, ringsToo: false)
+            }
+            let ready = await RingStore.load(key, plan: plan, size: size, shape: points)
+            guard !Task.isCancelled else { return }
+            made = ready
+        }
+    }
+}
+
+/// Ein Wort rechts neben den Ringen mit einem Strich zu seinem Ring: „Bestzeit“ über „39:43“, „zuletzt“ über „+36 s“.
+struct RingWord: Equatable {
+    var title: String
+    var value: String
+    var isSlower = false
+    /// Gehört zum grünen Ring, sonst zum äußersten.
+    var isBest: Bool
+
+    @MainActor static func words(best: Activity?, last: Activity?, on route: HomeRoute, bestOnly: Bool = false) -> [RingWord] {
+        var out: [RingWord] = []
+        if let best { out.append(RingWord(title: T("routes.best"), value: RouteMath.durationText(best.moving), isBest: true)) }
+        guard !bestOnly, let last, last.id != best?.id else { return out }
+        let title = T("routes.last", "").trimmingCharacters(in: .whitespaces)
+        let fit = Library.fit(last, on: route)
+        if fit == .whole, let best {
+            let gap = RouteMath.shownGap(last.moving, best.moving)
+            out.append(RingWord(title: title, value: Units.gap(gap), isSlower: gap > 0, isBest: false))
+        } else if let note = Self.note(fit) {
+            out.append(RingWord(title: title, value: note, isBest: false))
+        }
+        return out
+    }
+
+    /// „zuletzt kürzer“ ohne das erste Wort, das schon darüber steht.
+    static func note(_ fit: RouteFit) -> String? {
+        let key: String
+        switch fit {
+        case .whole: return nil
+        case .shorter: key = "routes.last.short"
+        case .longer: key = "routes.last.long"
+        case .other: key = "routes.last.other"
+        }
+        let parts = T(key).split(separator: " ", maxSplits: 1)
+        return parts.last.map { String($0) }
+    }
+
+    /// Höhen der Werte (Mitte): die Bestzeit bei 30 % der Bildhöhe, zuletzt bei 76 %, beide innerhalb der Ringe und nie übereinander.
+    static func heights(count: Int, height: CGFloat, block: CGFloat, top: CGFloat, bottom: CGFloat) -> [CGFloat] {
+        guard count > 1 else { return [max(top + 14, min(height * 0.3, (top + bottom) / 2), block * 0.72)] }
+        let first = max(top + 14, height * 0.3, block * 0.8), second = min(bottom - 14, height * 0.76)
+        guard second - first < block + 8 else { return [first, second] }
+        let middle = (first + second) / 2 + 6
+        return [middle - block / 2 - 4, middle + block / 2 + 4]
+    }
+}
+
+/// Zeichnet die Strecke mit ihren Ringen und den Wörtern daneben.
+struct RingDrawing: View, Animatable {
+    let picture: RingPicture
+    /// 0…1: Wie weit der neueste Ring schon herum ist.
+    var grow = 1.0
+    var words: [RingWord] = []
+    /// Linke Kante der Wörter und ihre Schriftgrößen.
+    var wordsAt: CGFloat = 0
+    var titleSize: CGFloat = 14
+    var valueSizes: [CGFloat] = []
+
+    var animatableData: Double {
+        get { grow }
+        set { grow = newValue }
+    }
+
+    var body: some View {
+        Canvas { ctx, size in
+            var ctx = ctx
+            let light = ctx.environment.colorScheme == .light
+            if !picture.style.leads { ctx.translateBy(x: (size.width - picture.size.width) / 2, y: (size.height - picture.size.height) / 2) }
+            rings(ctx, light: light)
+            track(ctx)
+            stems(ctx)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func closed(_ points: [CGPoint]) -> Path {
+        var path = Path()
+        path.addLines(points)
+        path.closeSubpath()
+        return path
+    }
+
+    private func rings(_ ctx: GraphicsContext, light: Bool) {
+        let style = picture.style
+        if !picture.core.isEmpty {
+            var core = Path()
+            for edge in picture.core { core.addPath(closed(edge)) }
+            ctx.fill(core, with: .color(S.core), style: FillStyle(eoFill: true))
+        }
+        for ring in picture.rings {
+            let whole = closed(ring.points)
+            // Der neueste Ring läuft einmal um die Runde.
+            let path = ring.isNewest && grow < 1 ? whole.trimmedPath(from: 0, to: max(0.001, grow)) : whole
+            if ring.isBest {
+                let width = ring.isNewest ? style.newestBest : style.best
+                if style.hasEdge, light { ctx.stroke(path, with: .color(S.flagEdge), style: Self.round(width + 1)) }
+                ctx.stroke(path, with: .color(S.flag), style: Self.round(width))
+            } else if ring.isNewest, !picture.parts.isEmpty, picture.isOpen {
+                // Offene Strecke: Die Farben liegen auf der Linie selbst. Der Ring heißt nur „dieses Mal“, also nicht schwarz wie „gleich“.
+                ctx.stroke(path, with: .color(S.sub), style: Self.round(1.5))
+            } else if ring.isNewest, !picture.parts.isEmpty {
+                var own = ctx
+                if grow < 1 { own.clip(to: path.strokedPath(StrokeStyle(lineWidth: 12, lineCap: .butt, lineJoin: .round))) }
+                for part in picture.parts { own.stroke(part, even: style.newest ?? 1) }
+            } else if ring.isNewest, let width = style.newest {
+                ctx.stroke(path, with: .color(S.ink), style: Self.round(width))
+            } else {
+                ctx.stroke(path, with: .color(S.ring), style: Self.round(style.ring))
+            }
+        }
+    }
+
+    private func track(_ ctx: GraphicsContext) {
+        guard picture.line.count > 1 else { return }
+        if picture.isOpen, !picture.parts.isEmpty {
+            // Gleich zuerst: Die dicken Stücke liegen darüber.
+            for part in picture.parts where part.verdict == .even { ctx.stroke(part, even: 3.5) }
+            for part in picture.parts where part.verdict != .even { ctx.stroke(part, even: 3.5) }
+        } else {
+            var path = Path()
+            for (i, p) in picture.line.enumerated() {
+                if i == 0 || picture.breaks.contains(i) { path.move(to: p) } else { path.addLine(to: p) }
+            }
+            ctx.stroke(path, with: .color(S.ink), style: Self.round(picture.style.line))
+        }
+        if picture.style.hasStart, let start = picture.line.first { ctx.dot(start, radius: 6, color: S.ink) }
+    }
+
+    private func stems(_ ctx: GraphicsContext) {
+        let points = picture.rings.flatMap(\.points)
+        guard !words.isEmpty, let top = points.map(\.y).min(), let bottom = points.map(\.y).max(), let outer = picture.rings.last else { return }
+        let large = titleSize > 18, block: CGFloat = large ? 53 : 41
+        let heights = RingWord.heights(count: words.count, height: picture.size.height, block: block, top: top, bottom: bottom)
+        for (i, word) in words.enumerated() where i < valueSizes.count {
+            // Das Wort zum letzten Lauf kommt, wenn sein Ring herum ist.
+            if !word.isBest, grow < 1 { continue }
+            let y = heights[i]
+            let ring = word.isBest ? (picture.rings.first { $0.isBest } ?? outer) : outer
+            if let x = RingPicture.rightmost(of: ring.points, at: y) {
+                var stem = Path()
+                stem.move(to: CGPoint(x: x, y: y))
+                stem.addLine(to: CGPoint(x: wordsAt - 6, y: y))
+                ctx.stroke(stem, with: .color(S.ink), style: Self.round(1.5))
+                ctx.fill(Path(ellipseIn: CGRect(x: x - 3, y: y - 3, width: 6, height: 6)), with: .color(S.ink))
+            }
+            let title = Text(verbatim: word.title).font(.custom("Jost-Medium", fixedSize: titleSize)).foregroundStyle(S.sub)
+            let value = Text(verbatim: word.value).font(.custom("Jost-SemiBold", fixedSize: valueSizes[i])).foregroundStyle(word.isSlower ? S.behind : S.ink)
+            ctx.draw(title, at: CGPoint(x: wordsAt, y: y - (large ? 26 : 20.5)), anchor: .leading)
+            ctx.draw(value, at: CGPoint(x: wordsAt, y: y), anchor: .leading)
+        }
+    }
+
+    static func round(_ width: CGFloat) -> StrokeStyle { StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round) }
+}
+
+extension GraphicsContext {
+    /// Punkt mit einem Rand in Grundfarbe.
+    func dot(_ p: CGPoint, radius r: CGFloat, color: Color, rim: CGFloat = 2.5) {
+        let wide = r + rim
+        fill(Path(ellipseIn: CGRect(x: p.x - wide, y: p.y - wide, width: 2 * wide, height: 2 * wide)), with: .color(S.bg))
+        fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)), with: .color(color))
+    }
+
+    /// Die Form sagt dasselbe wie die Farbe: gleich = dünn schwarz, langsamer = dick und voll, schneller = zwei dünne Linien.
+    func stroke(_ path: Path, verdict: RouteVerdict, width: CGFloat, opacity: Double = 1, cap: CGLineCap = .butt) {
+        let style = StrokeStyle(lineWidth: width, lineCap: cap, lineJoin: .round)
+        stroke(path, with: .color(verdict.color.opacity(opacity)), style: style)
+        if verdict == .faster {
+            stroke(path, with: .color(S.bg), style: StrokeStyle(lineWidth: max(0, width - 3.4), lineCap: cap, lineJoin: .round))
+        }
+    }
+
+    func stroke(_ part: RingPicture.Part, even: CGFloat) {
+        var path = Path()
+        path.addLines(part.points)
+        if part.isLoop { path.closeSubpath() }
+        stroke(path, verdict: part.verdict, width: part.verdict == .even ? even : 6.5)
+    }
+}
+
+/// „Heute“ und „Eine Runde“: Ringe links, die Wörter rechts am Rand. Kommt ein Lauf dazu, läuft sein Ring in 0,8 s einmal um die Runde.
+struct RouteRings: View {
+    let route: HomeRoute
+    /// Neueste zuerst.
+    let runs: [Activity]
+    let best: Activity?
+    @State private var grow = 1.0
+    @Environment(\.accessibilityReduceMotion) private var still
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .subheadline) private var titleSize = 14.0
+    @ScaledMetric(relativeTo: .body) private var valueSize = 18.0
+
+    var body: some View {
+        // Sehr große Schrift: Das Wort zum letzten Lauf steht unter dem Namen.
+        let words = RingWord.words(best: best, last: runs.first, on: route, bestOnly: typeSize.isAccessibilitySize)
+        let title = min(CGFloat(titleSize), 20), value = min(CGFloat(valueSize), 22)
+        // Lange Wörter („por otro camino“) schrumpfen, sonst bliebe für die Ringe zu wenig.
+        let sizes = words.map { word in min(value, max(13, value * 124 / max(TextWidth.of(word.value, "Jost-SemiBold", value), 1))) }
+        let wide = zip(words, sizes).map { word, size in
+            max(TextWidth.of(word.title, "Jost-Medium", title), TextWidth.of(word.value, "Jost-SemiBold", size))
+        }
+        let column = (wide.max() ?? 0).rounded(.up)
+        GeometryReader { geo in
+            let room = words.isEmpty ? geo.size.width : geo.size.width - column - 34
+            let size = CGSize(width: min(room, 300), height: geo.size.height)
+            RingLoader(plan: RingPlan(route: route, runs: runs, best: best, style: .today), size: size, shape: { route.shape }) { picture in
+                RingDrawing(picture: picture, grow: grow, words: words, wordsAt: geo.size.width - column, titleSize: title, valueSizes: sizes)
+            }
+        }
+        .onChange(of: runs.count) { old, new in
+            guard new > old, !still else { return }
+            grow = 0
+            Task {
+                // Erst wenn die Auswertung nach dem Speichern weg ist.
+                try? await Task.sleep(for: .seconds(0.5))
+                withAnimation(.easeInOut(duration: 0.8)) { grow = 1 }
+            }
+        }
+    }
+}
+
+/// Eine Runde in der Liste: klein, ohne Startpunkt. Je mehr Läufe, desto mehr Ringe.
+struct RingThumb: View {
+    let route: HomeRoute
+    let runs: [Activity]
+    let best: Activity?
+    let size: CGSize
+    @State private var grow = 1.0
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    var body: some View {
+        RingLoader(plan: RingPlan(route: route, runs: runs, best: best, style: .list), size: size, shape: { route.shape }) { RingDrawing(picture: $0, grow: grow) }
+            .frame(width: size.width, height: size.height)
+            .task(id: runs.count) {
+                guard RingSeen.isNew(route.id, count: runs.count), !still else { return }
+                grow = 0
+                try? await Task.sleep(for: .seconds(0.3))
+                withAnimation(.easeInOut(duration: 0.8)) { grow = 1 }
+            }
+    }
+}
+
+/// Wie viele Läufe die Liste je Runde schon gezeigt hat: Der neue Ring läuft dort nur beim ersten Öffnen nach einem neuen Lauf. Gilt bis zum Beenden der App.
+@MainActor enum RingSeen {
+    private static var counts: [UUID: Int] = [:]
+
+    /// Stand beim Öffnen der App; schon Bekanntes bleibt.
+    static func begin(_ all: [(id: UUID, count: Int)]) {
+        for one in all where counts[one.id] == nil { counts[one.id] = one.count }
+    }
+
+    static func isNew(_ id: UUID, count: Int) -> Bool {
+        defer { counts[id] = count }
+        guard let known = counts[id] else { return false }
+        return count > known
+    }
+}
+
+/// Breite eines Worts in einer festen Schriftgröße.
+enum TextWidth {
+    static func of(_ text: String, _ font: String, _ size: CGFloat) -> CGFloat {
+        let font = UIFont(name: font, size: size) ?? .systemFont(ofSize: size)
+        return (text as NSString).size(withAttributes: [.font: font]).width
+    }
+}

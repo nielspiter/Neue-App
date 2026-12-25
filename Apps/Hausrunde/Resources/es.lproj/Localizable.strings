@@ -54,7 +54,6 @@
 "rec.short" = "Demasiado corto para guardar. ¿Descartar?";
 "rec.discard" = "Descartar";
 "sum.ascent" = "%d m desnivel";
-"sum.today" = "hoy";
 "sum.gap" = "Dif.";
 "sum.best" = "Mejor";
 "sum.noSplits" = "Aún no hay un parcial completo.";
@@ -105,7 +104,7 @@
 "me.terms" = "Condiciones";
 "me.support" = "Ayuda";
 "me.notMedical" = "No es un producto sanitario. Los valores son estimaciones a partir del GPS.";
-"paywall.headline" = "Más rápido que\nla última vez";
+"paywall.headline" = "Más rápido que\ntu mejor tiempo";
 "paywall.sub" = "Plus te muestra en directo si vas por delante o por detrás de tu mejor tiempo en tu ruta.";
 "paywall.b.record" = "Grabar, historial, exportar";
 "paywall.b.routes" = "Rutas con mejor tiempo";
@@ -115,13 +114,13 @@
 "paywall.free" = "Sin suscripción sigues grabando todo y conservas todas tus salidas.";
 "q.welcome.title" = "Tus rutas. Tus tiempos.";
 "q.welcome.sub" = "El diario privado de carrera y bici para tus recorridos desde casa.";
-"q.welcome.b1" = "Haz un recorrido dos veces y será una ruta de casa con mejor tiempo.";
+"q.welcome.b1" = "Cada carrera añade un anillo a tu ruta. El verde es tu mejor tiempo.";
 "q.welcome.b2" = "Solo compites contigo. Sin feed ni clasificaciones.";
 "q.welcome.b3" = "Sin cuenta. Tus salidas se guardan en tu iPhone.";
 "q.sport.title" = "¿Qué haces más?";
 "q.sport.both" = "Ambos";
 "q.goal.title" = "¿Cuánto por semana?";
-"q.goal.sub" = "La banda semanal muestra cuánto llevas. Cámbialo cuando quieras.";
+"q.goal.sub" = "«Hoy» muestra cuánto llevas. Cámbialo cuando quieras.";
 "q.goal.n" = "%d km por semana";
 "q.finish" = "Continuar";
 "plan.title" = "Así nacen las rutas de casa";
@@ -132,7 +131,7 @@
 "plan.s3" = "Dos veces igual = ruta de casa";
 "plan.s3.d" = "La app compara los recorridos en el iPhone.";
 "plan.s4" = "Contra tu mejor versión";
-"plan.s4.d" = "Por el camino ves si vas por delante.";
+"plan.s4.d" = "Por el camino ves si vas por delante – con Plus.";
 "plan.private" = "No necesitas cuenta. Las salidas se guardan solo en este iPhone.";
 "plan.go" = "Vamos";
 "share.image" = "Compartir como imagen";
@@ -146,7 +145,7 @@
 "live.behind" = "por detrás de tu mejor marca";
 "live.ahead" = "por delante de tu mejor marca";
 "me.live" = "En la pantalla bloqueada";
-"me.live.detail" = "Tiempo, distancia y diferencia con tu mejor marca mientras estás fuera";
+"me.live.detail" = "Tiempo y distancia mientras estás fuera, con Plus también la diferencia con tu mejor tiempo";
 
 /* Apple Health */
 "me.health.detail" = "Guardar ahí tus sesiones y traer las carreras del Apple Watch";
@@ -252,8 +251,8 @@
 "sum.long" = "con rodeo";
 "sum.other" = "otro camino";
 "sum.reversed" = "En sentido contrario: solo se compara el tiempo total.";
-"split.km" = "kilómetro %d";
-"split.mi" = "milla %d";
+"split.km" = "kilómetro %d";
+"split.mi" = "milla %d";
 "split.rest" = "%1$@ %2$@ al final";
 "sum.say.third" = "Un tercio lo pierdes en el %@.";
 "sum.say.half" = "La mitad la pierdes en el %@.";
@@ -283,20 +282,28 @@
 "trial.push" = "Tu prueba gratuita termina el %1$@. ¿No quieres seguir? Cancela al menos 24 horas antes en Lapio, en «%2$@», «%3$@».";
 "paywall.short" = "Diferencia en directo, comparación por tramos, balance";
 "plus.then" = "después %@";
-"today.rings.outer" = "El verde es tu mejor tiempo. Fuera, tu última salida: rojo más lento, verde más rápido.";
+"today.rings.outer" = "El verde es tu mejor tiempo. Fuera, tu última salida.";
 "me.delete.keeps" = "También se eliminan los archivos para compartir. Tus ajustes se quedan. Los entrenos guardados en Apple Salud siguen allí; elimínalos tú mismo. Lapio solo recuerda sus identificadores para que no vuelvan.";
 "sum.newbest" = "Nuevo mejor tiempo";
 "sum.ring" = "Anillo %1$d en %2$@";
 "sum.ring.round" = "Anillo %1$d en %2$@";
-"sum.notcounted" = "No cuenta como mejor tiempo: no fue la vuelta completa.";
-"sum.own.set" = "Fue la vuelta completa";
+"sum.own.set" = "Contarla igualmente como vuelta completa";
 "sum.own" = "Vuelta completa, según tú";
 "sum.own.undo" = "Deshacer";
-"sum.notcounted.long" = "No cuenta como mejor tiempo: hubo un desvío.";
-"sum.notcounted.other" = "No cuenta como mejor tiempo: parte del recorrido fue por otro sitio.";
 "sum.short.pauses" = "Según el GPS faltan unos %d m recorridos en pausa. Aun así cuenta como vuelta completa.";
 "sum.short.turn" = "Según el GPS diste la vuelta unos %d m antes. Aun así cuenta como vuelta completa.";
 "sum.unknownpause" = "Incluye %@ de pausa. Apple Salud no indica dónde fue.";
 "sum.save.failed" = "Aún no se ha guardado. Puede que el almacenamiento del iPhone esté lleno. Libera espacio e inténtalo de nuevo.";
 "sum.save.again" = "Guardar de nuevo";
 "today.rings.own" = "El mejor tiempo vale según tú.";
+
+/* Oberfläche H2, 25.12.2026 */
+"rec.of" = "de %1$@ %2$@";
+"unit.pace.long.km" = "min/km";
+"unit.pace.long.mi" = "min/mi";
+"sum.before" = "antes %@";
+"sum.not.shorter" = "%1$@ %2$@ menos de lo habitual, no cuenta como mejor tiempo.";
+"sum.not.longer" = "%1$@ %2$@ más de lo habitual, no cuenta como mejor tiempo.";
+"sum.not.other" = "Recorrido distinto del habitual, no cuenta como mejor tiempo.";
+"rec.autoResume" = "Sigue cuando te mueves.";
+"sum.this" = "esta vez";

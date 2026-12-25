@@ -16,38 +16,56 @@ struct RoutesView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("routes.title")).font(S.head(30)).foregroundStyle(S.ink)
-                            .accessibilityAddTraits(.isHeader)
-                        if !size.isAccessibilitySize {
-                            Text(T("routes.summary", routes.count, activities.filter { $0.routeID != nil }.count))
-                                .font(S.text(14)).foregroundStyle(S.sub)
-                        }
+                VStack(alignment: .leading, spacing: 0) {
+                    PageTitle(T("routes.title"))
+                    if !size.isAccessibilitySize {
+                        Text(T("routes.summary", routes.count, activities.filter { $0.routeID != nil }.count))
+                            .font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
                     }
                     SegmentRow(items: [("all", T("routes.all")), ("run", T("sport.run")), ("ride", T("sport.ride"))], selection: $filter, menu: true)
+                        .padding(.top, 14)
                     if shown.isEmpty {
-                        Bib(holes: false) {
-                            Text(T("routes.empty")).font(S.text(15)).foregroundStyle(S.sub)
-                        }
+                        Text(T("routes.empty")).font(S.text(17)).foregroundStyle(S.ink).fixedSize(horizontal: false, vertical: true).padding(.vertical, 20)
+                        Hairline()
+                    } else if !size.isAccessibilitySize {
+                        // Was die große Zeit bedeutet, steht einmal über der Spalte.
+                        Text(T("routes.best")).font(S.text(13)).foregroundStyle(S.sub).frame(maxWidth: .infinity, alignment: .trailing)
+                            .padding(.top, 14).padding(.bottom, -20).accessibilityHidden(true)
                     }
-                    VStack(spacing: 0) {
-                        ForEach(shown) { route in
-                            row(route)
-                            Rectangle().fill(S.hair).frame(height: 1)
-                        }
+                    ForEach(shown) { route in
+                        row(route)
+                        Hairline()
                     }
-                    Text(T("routes.footer")).font(S.text(13)).foregroundStyle(S.sub)
+                    Text(T("routes.footer")).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
                 }
-                .padding(.horizontal, 16).padding(.vertical, 12)
+                .padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 16)
             }
             .hrScreen()
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .navigationDestination(for: UUID.self) { id in
                 if let route = routes.first(where: { $0.id == id }) { RouteDetailView(route: route, onStart: onStart) }
             }
         }
+        #if DEBUG
+        .task {
+            // Belegbild „Eine Runde“.
+            guard UserDefaults.standard.string(forKey: "shotOpen") == "route" else { return }
+            try? await Task.sleep(for: .seconds(1))
+            path = [DemoData.lakeID]
+        }
+        #endif
+    }
+
+    @State private var path: [UUID] = []
+    @State private var width: CGFloat = 0
+    private var isNarrow: Bool { width > 0 && width < 350 }
+
+    /// Alle Zeiten der Liste gleich groß: Ist eine über einer Stunde, werden alle etwas kleiner, damit für die Namen Platz bleibt.
+    private var timeSize: CGFloat {
+        if isNarrow { return 26 }
+        return shown.contains { (Library.best(of: $0, in: activities)?.moving ?? 0) >= 3600 } ? 26 : 30
     }
 
     private func row(_ route: HomeRoute) -> some View {
@@ -55,19 +73,22 @@ struct RoutesView: View {
         let best = Library.best(of: route, in: activities)
         let last = runs.first
         let large = size.isAccessibilitySize
-        let shape = RouteGlyph(points: route.shape, lineWidth: 3, showsStart: false)
-        let name = VStack(alignment: .leading, spacing: 2) {
-            Text(route.name).font(S.text(20, weight: .semibold)).foregroundStyle(S.ink)
-                .lineLimit(2).multilineTextAlignment(.leading)
+        let picture = large ? CGSize(width: 150, height: 120) : (isNarrow ? CGSize(width: 80, height: 72) : CGSize(width: 88, height: 80))
+        let name = VStack(alignment: .leading, spacing: 0) {
+            // Alle Namen gleich groß, höchstens zwei Zeilen; ganz steht er in der Runde.
+            Text(verbatim: Hyphens.soft(route.name)).font(large ? S.head(28) : S.text(17, weight: .medium)).foregroundStyle(S.ink)
+                .lineLimit(large ? 3 : 2).multilineTextAlignment(.leading)
             Text("\(Units.distance(route.length)) \(Units.distanceUnit) · \(runs.count)×")
-                .font(S.text(13)).foregroundStyle(S.sub)
+                .font(S.text(14)).foregroundStyle(S.sub)
         }
         let time = VStack(alignment: large ? .leading : .trailing, spacing: 0) {
+            if large { Text(T("routes.best")).font(S.text(14)).foregroundStyle(S.sub).padding(.top, 8) }
             Text(best.map { RouteMath.durationText($0.moving) } ?? "–")
-                .font(S.light(32)).foregroundStyle(S.ink).monospacedDigit()
+                .font(S.light(timeSize)).foregroundStyle(S.ink).monospacedDigit().hrLine(30, 38)
                 .lineLimit(1).fixedSize()
             if let last {
                 Text(Library.lastText(last, best: best, on: route)).font(S.text(13)).foregroundStyle(S.sub).monospacedDigit()
+                    .lineLimit(large ? nil : 1).minimumScaleFactor(0.85)
             }
         }
         return NavigationLink(value: route.id) {
@@ -75,19 +96,19 @@ struct RoutesView: View {
                 if large {
                     // Bei sehr großer Schrift alles untereinander, bündig am linken Rand.
                     VStack(alignment: .leading, spacing: 6) {
-                        shape.frame(width: 64, height: 64)
+                        RingThumb(route: route, runs: runs, best: best, size: picture)
                         name
                         time
                     }
-                    .padding(.vertical, 14)
+                    .padding(.vertical, 16)
                 } else {
-                    HStack(spacing: 16) {
-                        shape.frame(width: 72, height: 72)
-                        name
-                        Spacer(minLength: 0)
-                        time
+                    HStack(spacing: isNarrow ? 10 : 14) {
+                        RingThumb(route: route, runs: runs, best: best, size: picture)
+                        name.frame(maxWidth: .infinity, alignment: .leading).layoutPriority(1)
+                        time.fixedSize(horizontal: true, vertical: false)
                     }
-                    .frame(minHeight: 104)
+                    .padding(.vertical, 8)
+                    .frame(minHeight: isNarrow ? 104 : 116)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -98,83 +119,135 @@ struct RoutesView: View {
     }
 }
 
+/// Trennt sehr lange Wörter nach den Regeln der gewählten Sprache, statt die Schrift zu verkleinern („Rheinufer-promenade“).
+enum Hyphens {
+    static func soft(_ text: String, from length: Int = 14) -> String {
+        text.split(separator: " ", omittingEmptySubsequences: false).map { word in
+            word.count >= length && !word.contains("-") ? soft(word: String(word)) : String(word)
+        }
+        .joined(separator: " ")
+    }
+
+    private static func soft(word: String) -> String {
+        let locale = NSLocale(localeIdentifier: LanguageChoice.effective) as CFLocale
+        guard CFStringIsHyphenationAvailableForLocale(locale) else { return word }
+        let text = word as NSString
+        var out = word, before = text.length
+        while before > 3 {
+            let at = CFStringGetHyphenationLocationBeforeIndex(text as CFString, before, CFRange(location: 0, length: text.length), 0, locale, nil)
+            guard at != kCFNotFound, at > 2, at < before else { break }
+            // Von hinten nach vorn: Die Stellen davor verschieben sich nicht.
+            if text.length - at > 2 { out = (out as NSString).replacingCharacters(in: NSRange(location: at, length: 0), with: "\u{00AD}") }
+            before = at
+        }
+        return out
+    }
+}
+
 /// Eine Hausrunde: alle Einheiten, umbenennen, auflösen.
 struct RouteDetailView: View {
     @Bindable var route: HomeRoute
     let onStart: (Sport, HomeRoute?) -> Void
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @Environment(CoreServices.self) private var core
-    @State private var memo = RingMemo()
+    @Environment(\.dynamicTypeSize) private var size
     @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
     @State private var open: Activity?
     @State private var confirmRemove = false
-
-    /// Wie auf „Heute“: Farben am letzten Ring gehören zu Plus.
-    private var compares: Bool { core.purchases.hasAccess || DemoData.requested }
-
-    private func ringText(_ runs: [Activity], best: Activity?) -> String {
-        let ring = memo.ring(route, last: runs.first, best: best, compares: compares)
-        return TodayView.ringText(route.sport, runs: runs.count, hasBest: best != nil, colored: ring.verdicts.contains { $0 != .even },
-                                  claimed: best.map { Library.isClaimed($0, on: route) } ?? false)
-    }
+    @State private var renames = false
+    @State private var newName = ""
 
     var body: some View {
         let runs = Library.runs(of: route, in: activities)
         let best = Library.best(of: route, in: activities)
-        List {
-            Section {
-                VStack(spacing: 14) {
-                    GrowingRoute(route: route, activities: activities, compares: compares).frame(maxWidth: .infinity).frame(height: 200)
-                    if !runs.isEmpty {
-                        Text(ringText(runs, best: best)).font(S.text(15)).foregroundStyle(S.sub)
-                            .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+        let large = size.isAccessibilitySize
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    PageTitle(route.name).frame(maxWidth: .infinity, alignment: .leading)
+                    Button {
+                        newName = route.name
+                        renames = true
+                    } label: {
+                        Image(systemName: "pencil").font(.system(size: 20, weight: .medium)).foregroundStyle(S.ink)
+                            .frame(width: 44, height: 44).contentShape(Rectangle())
                     }
-                    Button { onStart(route.sport, route) } label: { Text(T("today.start.\(route.sport.rawValue)")) }
-                        .buttonStyle(StartButtonStyle(height: 56))
+                    .buttonStyle(.plain)
+                    .padding(.trailing, -11).padding(.vertical, -6)
+                    .accessibilityLabel(T("route.name"))
                 }
-                .padding(.vertical, 8)
-            }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
-            Section {
-                TextField(T("route.name"), text: $route.name)
-                    .font(S.text(17, weight: .semibold))
-            } header: { Text(T("route.name")) }
-            Section {
+                Text(TodayView.facts(route, count: runs.count)).font(S.text(16)).foregroundStyle(S.sub)
+                RouteRings(route: route, runs: runs, best: best).id(route.id)
+                    .frame(height: 206)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(TodayView.spoken(route.sport, route, runs: runs, best: best))
+                    .padding(.top, 10).padding(.bottom, 14)
+                Button { onStart(route.sport, route) } label: { Text(T("today.start.\(route.sport.rawValue)")) }
+                    .buttonStyle(StartButtonStyle())
+                    .padding(.bottom, 12)
                 ForEach(runs) { a in
-                    Button { open = a } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text(a.start.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageChoice.locale)))
-                                    .font(S.text(15)).foregroundStyle(S.ink)
-                                // Warum eine schnelle Zeit nicht die Bestzeit ist, steht dabei.
-                                if let why = a.ownWhole == true ? T("sum.own") : Library.fit(a, on: route).word { Text(why).font(S.text(13)).foregroundStyle(S.sub) }
-                            }
-                            Spacer()
-                            if a.id == best?.id {
-                                Text(T("routes.best")).font(S.text(13, weight: .semibold)).foregroundStyle(S.ink)
-                                    .padding(.horizontal, 8).padding(.vertical, 2).background(Capsule().fill(S.flag))
-                            }
-                            Text(RouteMath.durationText(a.moving)).font(S.num(18)).foregroundStyle(S.ink).monospacedDigit()
-                        }
-                    }
+                    Hairline()
+                    row(a, isBest: a.id == best?.id, large: large)
                 }
-            } header: { Text(T("route.runs", runs.count)) }
-            Section {
-                Button(T("route.remove"), role: .destructive) { confirmRemove = true }
-            } footer: { Text(T("route.remove.footer")) }
+                Hairline()
+                Button { confirmRemove = true } label: {
+                    Text(T("route.remove")).font(S.text(17, weight: .medium)).foregroundStyle(S.warn)
+                        .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 14)
+                Text(T("route.remove.footer")).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 16).padding(.bottom, 24)
         }
-        .scrollContentBackground(.hidden)
         .hrScreen()
-        .navigationTitle(route.name)
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .tint(S.ink)
         .sheet(item: $open) { a in SummaryView(mode: .saved(a)) { open = nil } }
+        .alert(T("route.name"), isPresented: $renames) {
+            TextField(T("route.name"), text: $newName)
+            Button(T("sum.save")) {
+                let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !name.isEmpty else { return }
+                route.name = name
+                try? context.save()
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        }
         .confirmationDialog(T("route.remove"), isPresented: $confirmRemove, titleVisibility: .visible) {
             Button(T("route.remove"), role: .destructive) {
                 Library.remove(route, context: context)
                 dismiss()
             }
         }
+    }
+
+    private func row(_ a: Activity, isBest: Bool, large: Bool) -> some View {
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 14))
+        return Button { open = a } label: {
+            layout {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(a.start.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageChoice.locale)))
+                        .font(S.text(17)).foregroundStyle(S.ink)
+                    // Warum eine schnelle Zeit nicht die Bestzeit ist, steht dabei.
+                    if let why = a.ownWhole == true ? T("sum.own") : Library.fit(a, on: route).word { Text(why).font(S.text(13)).foregroundStyle(S.sub) }
+                }
+                if !large { Spacer(minLength: 0) }
+                if isBest {
+                    HStack(spacing: 7) {
+                        Circle().fill(S.flag).frame(width: 9, height: 9).background { Circle().fill(S.flagEdge).padding(-1) }
+                        Text(T("routes.best")).font(S.text(14, weight: .medium)).foregroundStyle(S.ink)
+                    }
+                }
+                Text(RouteMath.durationText(a.moving)).font(S.num(18)).foregroundStyle(S.ink).monospacedDigit()
+            }
+            .padding(.vertical, 4)
+            .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
     }
 }

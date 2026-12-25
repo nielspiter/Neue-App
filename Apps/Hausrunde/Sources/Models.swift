@@ -167,6 +167,8 @@ enum Units {
         return v.formatted(.number.precision(.fractionLength(1)).locale(LanguageChoice.locale))
     }
     static var paceUnit: String { Prefs.miles ? T("unit.pace.mi") : T("unit.pace.km") }
+    /// Unter der Zahl beim Aufzeichnen: „min/km“.
+    static var paceUnitLong: String { Prefs.miles ? T("unit.pace.long.mi") : T("unit.pace.long.km") }
     static var speedUnit: String { Prefs.miles ? T("unit.speed.mi") : T("unit.speed.km") }
 
     /// Dauer einer Pause in Worten: „40 s“, ab einer Minute „2 min“.
@@ -178,6 +180,12 @@ enum Units {
     static func gapPlain(_ seconds: TimeInterval) -> String {
         let a = abs(Int(seconds.rounded()))
         return a >= 60 ? String(format: "%d:%02d", a / 60, a % 60) : "\(a) s"
+    }
+
+    /// Dieselbe Zahl und ihre Einheit getrennt, weil das „s“ kleiner daneben steht; ab einer Minute ohne Einheit.
+    static func gapParts(_ seconds: TimeInterval) -> (value: String, unit: String?) {
+        let a = abs(Int(seconds.rounded()))
+        return a >= 60 ? (value: gapPlain(seconds), unit: nil) : (value: "\(a)", unit: "s")
     }
 
     /// Abstand zur Bestzeit mit Vorzeichen („+12 s“, „−8 s“, „+1:05“).

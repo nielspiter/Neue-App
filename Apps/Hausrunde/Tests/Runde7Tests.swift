@@ -339,26 +339,20 @@ final class Runde7Tests: XCTestCase {
         }
         XCTAssertEqual(name("Seerunde"), T("sum.ring.round", 6, "Seerunde"))
         XCTAssertEqual(name("Arbeitsweg"), T("sum.ring", 6, "Arbeitsweg"))
+        // „auf der Große Seerunde“ wäre falsches Deutsch.
+        for other in ["Große Seerunde", "Runde am See", "Rundenweg"] { XCTAssertEqual(name(other), T("sum.ring", 6, other)) }
         XCTAssertTrue(name("Seerunde").contains("6") && name("Seerunde").contains("Seerunde"))
     }
 
     // MARK: D2, D4: kleines iPhone
 
-    /// In der niedrigen Zeichnung bleibt von der Runde etwas übrig, und auf „Heute“ haben beide Wörter Platz.
-    func testRingeAufDemKleinenIPhone() throws {
-        let points = RouteBook.shape(of: DemoData.timed(DemoData.loop(center: (47.99, 7.86), meters: 7400, wobble: 0.22, seed: 1), secPerKm: 312))
-        let nine = [true] + Array(repeating: false, count: 8)
-        let low = GrowthRings.layout(points, rings: nine, text: CGSize(width: 42, height: 22), in: CGSize(width: 343, height: 120))
-        XCTAssertGreaterThan(120 - 2 * low.inset, 45)
-        XCTAssertNotNil(low.tag)
-        for (width, height) in [(343.0, 190.0), (361, 202)] {
-            let size = CGSize(width: width, height: height)
-            let layout = GrowthRings.layout(points, rings: Array(nine.prefix(6)), text: CGSize(width: 42, height: 22), note: CGSize(width: 90, height: 19), in: size)
-            let best = try XCTUnwrap(layout.tag).box, last = try XCTUnwrap(layout.note).box
-            XCTAssertFalse(best.intersects(last))
-        }
+    /// In der niedrigen Zeichnung bleibt von der Runde etwas übrig, auch mit neun Läufen und der Frage darunter.
+    func testRingeAufDemKleinenIPhone() {
+        XCTAssertGreaterThan(132 - 2 * RingLayout.inset(count: 9, style: .today), 45)
+        XCTAssertGreaterThan(188 - 2 * RingLayout.inset(count: 60, style: .today), 80)
+        XCTAssertGreaterThan(72 - 2 * RingLayout.inset(count: 60, style: .list), 18)
         XCTAssertEqual(RouteResult.lensRadius(196), 46)
-        XCTAssertEqual(RouteResult.lensRadius(320), 58)
+        XCTAssertEqual(RouteResult.lensRadius(320), 56)
     }
 
     /// Die Frage nennt den Namen nur, wenn sie nicht zur Runde gehört, die groß darüber steht.

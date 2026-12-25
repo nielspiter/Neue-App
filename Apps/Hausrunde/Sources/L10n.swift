@@ -65,14 +65,28 @@ extension Date {
     }
 }
 
-/// Zeile „Sprache“ im Profil: Wie das iPhone + 8 Sprachen, sofort wirksam.
+/// Auswahl „Sprache“ im Profil: Wie das iPhone + 8 Sprachen, sofort wirksam. In der Hausschrift, bündig mit den anderen Zeilen.
 struct LanguagePicker: View {
     @AppStorage(LanguageChoice.storageKey) private var code = ""
 
+    private var chosen: String { code.isEmpty ? T("me.language.system") : LanguageChoice.ownName(code) }
+
     var body: some View {
-        Picker(T("me.language"), selection: $code) {
-            Text(T("me.language.system")).tag("")
-            ForEach(LanguageChoice.codes, id: \.self) { Text(LanguageChoice.ownName($0)).tag($0) }
+        Menu {
+            Picker(T("me.language"), selection: $code) {
+                Text(T("me.language.system")).tag("")
+                ForEach(LanguageChoice.codes, id: \.self) { Text(LanguageChoice.ownName($0)).tag($0) }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Text(chosen).font(S.text(17)).multilineTextAlignment(.leading)
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .semibold))
+            }
+            .foregroundStyle(S.sub)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
+        .accessibilityLabel(T("me.language"))
+        .accessibilityValue(chosen)
     }
 }

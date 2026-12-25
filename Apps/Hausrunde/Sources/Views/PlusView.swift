@@ -6,12 +6,12 @@ import PhotoCore
 /// Kreuz zum Schließen hat seine eigene Fläche links davon, und rund um die Lupe bleibt die Strecke sichtbar.
 struct PlusPicture: View {
     let height: CGFloat
-    static func lens(_ height: CGFloat) -> CGFloat { height > 100 ? 44 : 26 }
+    static func lens(_ height: CGFloat) -> CGFloat { height > 120 ? 46 : 28 }
     static func width(_ height: CGFloat) -> CGFloat { (height * 1.42).rounded() }
 
     var body: some View {
         HStack(spacing: 16) {
-            RouteRace(shape: RouteGlyph.sample, mine: 4520, best: 4550, fixedLens: Self.lens(height))
+            RouteRace(shape: RouteGlyph.sample, mine: 4520, best: 4550, lens: Self.lens(height), isFixed: true)
                 .frame(width: Self.width(height), height: height)
             VStack(alignment: .leading, spacing: 6) {
                 name(T("rec.legend.you"), S.ink)
@@ -26,7 +26,7 @@ struct PlusPicture: View {
     private func name(_ word: String, _ color: Color) -> some View {
         HStack(spacing: 6) {
             Circle().fill(color).frame(width: 10, height: 10)
-            Text(word).font(S.fixed(13, medium: true)).foregroundStyle(S.ink).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            Text(word).font(S.fixed(14, medium: true)).foregroundStyle(S.ink).lineLimit(2).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -39,7 +39,7 @@ struct PlusView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var size
-    @State private var yearly = true
+    @State private var yearly = DemoData.shot("shotMonthly") == nil
     @State private var isBusy = false
     @State private var note: String?
     @State private var promise: Reminders.Promise = .ifAllowed
@@ -101,8 +101,8 @@ struct PlusView: View {
 
     private var content: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: short ? 8 : 16) {
-                HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: short ? 6 : 14) {
+                HStack(alignment: .top, spacing: 0) {
                     Button { dismiss() } label: {
                         Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(S.ink)
                             .frame(width: 44, height: 44, alignment: .leading)
@@ -110,7 +110,7 @@ struct PlusView: View {
                     }
                     .accessibilityLabel(T("plus.close"))
                     // Größte Schrift: gleich zum Preis, das Bild entfällt.
-                    if !large { PlusPicture(height: short ? 96 : 150).padding(.top, 8) }
+                    if !large { PlusPicture(height: short ? 100 : 154).padding(.top, 8) }
                 }
                 VStack(alignment: .leading, spacing: short ? 4 : 8) {
                     headline
@@ -141,9 +141,9 @@ struct PlusView: View {
 
     /// Zwei Zeilen; auf dem kleinen iPhone 26 pt mit 30 pt Zeilenabstand (Jost bringt von sich aus viel Luft mit).
     private var headline: some View {
-        VStack(alignment: .leading, spacing: short && !large ? -7 : 0) {
+        VStack(alignment: .leading, spacing: short && !large ? -5 : 0) {
             ForEach(Array(T("paywall.headline").components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
-                Text(line).font(S.head(short && !large ? 26 : 30)).foregroundStyle(S.ink)
+                Text(line).font(S.head(short && !large ? 26 : 30)).foregroundStyle(S.ink).hrLine(short && !large ? 26 : 30, short && !large ? 37 : 40)
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -152,7 +152,7 @@ struct PlusView: View {
     }
 
     private var free: some View {
-        Text(T("paywall.free")).font(S.text(short && !large ? 13 : 14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
+        Text(T("paywall.free")).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder private var offers: some View {
@@ -186,13 +186,13 @@ struct PlusView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(S.text(18, weight: .medium)).foregroundStyle(S.ink)
                     if size.isAccessibilitySize { price }
-                    if let note { Text(note).font(S.text(13)).foregroundStyle(S.sub) }
+                    if let note { Text(note).font(S.text(14)).foregroundStyle(S.sub) }
                 }
                 Spacer(minLength: 8)
                 if !size.isAccessibilitySize { price }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-            .frame(minHeight: short ? 52 : 62)
+            .frame(minHeight: short ? 56 : 66)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

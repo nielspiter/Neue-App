@@ -60,7 +60,7 @@ struct ShareCard: View {
             }
             .font(S.text(19, weight: .medium)).foregroundStyle(Color(white: 0.07))
             HStack(spacing: 8) {
-                Circle().fill(S.flag).overlay(Circle().strokeBorder(Color(white: 0.07), lineWidth: 2)).frame(width: 14, height: 14)
+                Circle().fill(Color(white: 0.07)).frame(width: 12, height: 12)
                 Text(T("share.mark")).font(S.text(14, weight: .medium)).foregroundStyle(Color(white: 0.42))
             }
         }

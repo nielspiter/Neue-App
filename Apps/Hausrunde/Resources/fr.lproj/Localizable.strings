@@ -54,7 +54,6 @@
 "rec.short" = "Trop court pour être enregistré. Supprimer ?";
 "rec.discard" = "Supprimer";
 "sum.ascent" = "%d m D+";
-"sum.today" = "auj.";
 "sum.gap" = "Écart";
 "sum.best" = "Record";
 "sum.noSplits" = "Pas encore de tronçon complet.";
@@ -70,7 +69,7 @@
 "history.week" = "Semaine";
 "history.month" = "Mois";
 "history.year" = "Année";
-"history.empty" = "Rien d’enregistré. Lance ta première course dans « Aujourd’hui ».";
+"history.empty" = "Rien d’enregistré. Lancez votre première course dans « Aujourd’hui ».";
 "history.plusTeaser" = "Les bilans mensuels et annuels font partie de Plus : distance, temps et boucles par mois et par an. La semaine reste gratuite.";
 "history.kw" = "S%d";
 "history.kwRange" = "Semaine %1$d · %2$@ – %3$@";
@@ -105,7 +104,7 @@
 "me.terms" = "Conditions";
 "me.support" = "Aide";
 "me.notMedical" = "Pas un dispositif médical. Valeurs estimées à partir du GPS.";
-"paywall.headline" = "Plus rapide que\nla dernière fois";
+"paywall.headline" = "Plus rapide que\nvotre record";
 "paywall.sub" = "Plus vous montre en direct si vous êtes devant ou derrière votre record sur votre boucle.";
 "paywall.b.record" = "Enregistrement, historique, export";
 "paywall.b.routes" = "Boucles avec record";
@@ -115,13 +114,13 @@
 "paywall.free" = "Sans abonnement, vous enregistrez tout et gardez toutes vos sorties.";
 "q.welcome.title" = "Vos boucles. Vos temps.";
 "q.welcome.sub" = "Le carnet privé de course et de vélo pour vos parcours depuis chez vous.";
-"q.welcome.b1" = "Faites un parcours deux fois : il devient une boucle avec record.";
+"q.welcome.b1" = "Chaque course ajoute un anneau à votre boucle. Le vert est votre record.";
 "q.welcome.b2" = "Vous ne vous mesurez qu’à vous-même. Ni fil, ni classement.";
 "q.welcome.b3" = "Pas de compte. Vos sorties sont enregistrées sur votre iPhone.";
 "q.sport.title" = "Que faites-vous le plus ?";
 "q.sport.both" = "Les deux";
 "q.goal.title" = "Combien par semaine ?";
-"q.goal.sub" = "La bande de la semaine montre où vous en êtes. Modifiable à tout moment.";
+"q.goal.sub" = "« Aujourd’hui » montre où vous en êtes. Modifiable à tout moment.";
 "q.goal.n" = "%d km par semaine";
 "q.finish" = "Continuer";
 "plan.title" = "Comment naissent les boucles";
@@ -132,7 +131,7 @@
 "plan.s3" = "Deux fois pareil = boucle";
 "plan.s3.d" = "L’app compare les parcours sur l’iPhone.";
 "plan.s4" = "Contre vous au record";
-"plan.s4.d" = "En route, vous voyez si vous êtes devant.";
+"plan.s4.d" = "En route, vous voyez si vous êtes devant – avec Plus.";
 "plan.private" = "Aucun compte requis. Les sorties sont enregistrées seulement sur cet iPhone.";
 "plan.go" = "C’est parti";
 "share.image" = "Partager en image";
@@ -146,10 +145,10 @@
 "live.behind" = "derrière votre record";
 "live.ahead" = "devant votre record";
 "me.live" = "Sur l’écran verrouillé";
-"me.live.detail" = "Temps, distance et écart avec votre record pendant ta sortie";
+"me.live.detail" = "Temps et distance pendant votre sortie, avec Plus aussi l’écart au record";
 
 /* Apple Health */
-"me.health.detail" = "Y enregistrer tes sorties et reprendre les courses de l’Apple Watch";
+"me.health.detail" = "Y enregistrer vos sorties et reprendre les courses de l’Apple Watch";
 "me.health.imported" = "%d sorties reprises de Santé";
 "source.health" = "Apple Santé";
 
@@ -172,12 +171,12 @@
 "core.paywall.restore" = "Restaurer les achats";
 "core.paywall.terms" = "Conditions";
 "core.paywall.privacy" = "Confidentialité";
-"core.paywall.unavailable" = "Impossible de charger les abonnements pour le moment. Vérifie ta connexion Internet.";
+"core.paywall.unavailable" = "Impossible de charger les abonnements pour le moment. Vérifiez votre connexion Internet.";
 "core.paywall.error.title" = "Achat non finalisé";
 "core.paywall.col.free" = "Gratuit";
 "core.paywall.col.premium" = "Plus";
-"core.paywall.trialNote" = "Nous te rappelons le jour %d par une notification avant la fin de l’essai gratuit.";
-"core.paywall.trialNote.ask" = "Si tu autorises les notifications, nous te rappelons le jour %d avant la fin de l’essai gratuit.";
+"core.paywall.trialNote" = "Nous vous rappelons le jour %d par une notification avant la fin de l’essai gratuit.";
+"core.paywall.trialNote.ask" = "Si vous autorisez les notifications, nous vous rappelons le jour %d avant la fin de l’essai gratuit.";
 "core.paywall.pending.title" = "Achat en attente d’approbation";
 "core.paywall.pending.message" = "Dès que l’achat est approuvé, Plus s’active automatiquement.";
 "core.paywall.restore.none.title" = "Aucun abonnement actif trouvé";
@@ -190,8 +189,8 @@
 "core.trial.today.title" = "Aujourd’hui";
 "core.trial.today.detail" = "Tout est débloqué, sans limite.";
 "core.trial.reminder.title" = "Jour %d";
-"core.trial.reminder.detail" = "Nous t’envoyons une notification quand l’essai touche à sa fin.";
-"core.trial.reminder.detail.ask" = "Si tu autorises les notifications, nous te rappelons que l’essai touche à sa fin.";
+"core.trial.reminder.detail" = "Nous vous envoyons une notification quand l’essai touche à sa fin.";
+"core.trial.reminder.detail.ask" = "Si vous autorisez les notifications, nous vous rappelons que l’essai touche à sa fin.";
 "core.trial.start.title" = "Jour %d";
 "core.trial.start.detail" = "L’abonnement commence. Résilier avant ne coûte rien.";
 
@@ -235,7 +234,7 @@
 "routes.last.best" = "record au dernier";
 "history.units.one" = "1 séance";
 "history.periodLine.one" = "%1$d séance · temps %2$@ · %3$d sur boucles";
-"loc.lost" = "L’accès à la position a été retiré. La séance est en pause et enregistrée. Après l’autorisation, touche « Reprendre ».";
+"loc.lost" = "L’accès à la position a été retiré. La séance est en pause et enregistrée. Après l’autorisation, touchez « Reprendre ».";
 "core.onboarding.price.nofree" = "L’enregistrement est gratuit. Plus coûte %1$@ par %2$@, résiliable à tout moment.";
 "core.onboarding.price.nofree.trial" = "L’enregistrement est gratuit. Plus : %3$d jours d’essai gratuit, puis %1$@ par %2$@, résiliable à tout moment.";
 "sum.short" = "boucle plus courte";
@@ -252,8 +251,8 @@
 "sum.long" = "avec détour";
 "sum.other" = "autre parcours";
 "sum.reversed" = "Fait dans l’autre sens : seul le temps total est comparé.";
-"split.km" = "kilomètre %d";
-"split.mi" = "mile %d";
+"split.km" = "kilomètre %d";
+"split.mi" = "mile %d";
 "split.rest" = "%1$@ %2$@ à la fin";
 "sum.say.third" = "Un tiers se perd au %@.";
 "sum.say.half" = "La moitié se perd au %@.";
@@ -270,33 +269,41 @@
 "today.rings" = "%1$@, %2$d anneaux.";
 "today.rings.one" = "%@, 1 anneau.";
 "today.rings.last" = "%1$@, dont %2$d en anneaux.";
-"today.rings.green" = "Le vert est ton record.";
-"offer.title" = "Est-ce ta nouvelle boucle ?";
+"today.rings.green" = "Le vert est votre record.";
+"offer.title" = "Est-ce votre nouvelle boucle ?";
 "offer.length" = "%1$d fois %2$@ au lieu de %3$@.";
 "offer.other" = "%d fois un autre parcours, de même longueur.";
 "offer.keeps" = "L’ancien record reste.";
 "offer.yes" = "Oui, boucle à part";
 "offer.no" = "Non, exception";
 "plus.fine.trial" = "Premier débit le %1$@ : %2$@. Résiliable jusqu’à 24 heures avant sous « %3$@ », « %4$@ ».";
-"plus.remind" = "Nous te le rappelons par notification le %@.";
-"plus.remind.ask" = "Autorise les notifications et nous te le rappelons le %@.";
-"trial.push" = "Ton essai gratuit se termine le %1$@. Tu ne continues pas ? Résilie au moins 24 heures avant dans Lapio sous « %2$@ », « %3$@ ».";
+"plus.remind" = "Nous vous le rappelons par notification le %@.";
+"plus.remind.ask" = "Autorisez les notifications : rappel le %@.";
+"trial.push" = "Votre essai gratuit se termine le %1$@. Vous ne continuez pas ? Résiliez au moins 24 heures avant dans Lapio sous « %2$@ », « %3$@ ».";
 "paywall.short" = "Écart en direct, comparaison par segment, bilan";
 "plus.then" = "puis %@";
-"today.rings.outer" = "Le vert est ton record. À l’extérieur, ta dernière sortie : rouge plus lent, vert plus rapide.";
+"today.rings.outer" = "Le vert est votre record. À l’extérieur, votre dernière sortie.";
 "me.delete.keeps" = "Les fichiers de partage sont aussi supprimés. Vos réglages restent. Les entraînements enregistrés dans Apple Santé y restent ; supprimez-les là-bas. Lapio garde seulement leurs identifiants pour qu’ils ne reviennent pas.";
 "sum.newbest" = "Nouveau record";
 "sum.ring" = "Anneau %1$d sur %2$@";
 "sum.ring.round" = "Anneau %1$d sur %2$@";
-"sum.notcounted" = "Ne compte pas comme record : ce n’était pas toute la boucle.";
-"sum.own.set" = "C’était toute la boucle";
-"sum.own" = "Boucle entière, d’après toi";
+"sum.own.set" = "Compter quand même comme boucle entière";
+"sum.own" = "Boucle entière, d’après vous";
 "sum.own.undo" = "Annuler cette indication";
-"sum.notcounted.long" = "Ne compte pas comme record : il y avait un détour.";
-"sum.notcounted.other" = "Ne compte pas comme record : une partie du parcours passait ailleurs.";
 "sum.short.pauses" = "D’après le GPS, il manque environ %d m parcourus pendant les pauses. Compte quand même comme boucle entière.";
 "sum.short.turn" = "D’après le GPS, demi-tour fait environ %d m trop tôt. Compte quand même comme boucle entière.";
 "sum.unknownpause" = "Comprend %@ de pause. Apple Santé n’indique pas où.";
 "sum.save.failed" = "Pas encore enregistré. Le stockage de l’iPhone est peut-être plein. Libérez un peu d’espace et réessayez.";
 "sum.save.again" = "Enregistrer à nouveau";
-"today.rings.own" = "Le record vaut d’après toi.";
+"today.rings.own" = "Le record vaut d’après vous.";
+
+/* Oberfläche H2, 25.12.2026 */
+"rec.of" = "sur %1$@ %2$@";
+"unit.pace.long.km" = "min/km";
+"unit.pace.long.mi" = "min/mi";
+"sum.before" = "avant %@";
+"sum.not.shorter" = "%1$@ %2$@ de moins que d’habitude, ne compte pas comme record.";
+"sum.not.longer" = "%1$@ %2$@ de plus que d’habitude, ne compte pas comme record.";
+"sum.not.other" = "Autre parcours que d’habitude, ne compte pas comme record.";
+"rec.autoResume" = "Reprend dès que vous repartez.";
+"sum.this" = "cette fois";

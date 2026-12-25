@@ -3,7 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Auswertung „Die Runde ist die Auswertung“: Gesamtzeit groß, Abstand zur Bestzeit, die Runde je Kilometer gefärbt,
-/// Zahlen je Kilometer und Höhenprofil eingeklappt, „Speichern“ fest unten. Auch für gespeicherte Einheiten (ohne Speichern-Knopf).
+/// Zahlen je Kilometer und Höhenprofil eingeklappt, „Speichern“ fest unten. Gespeicherte Einheiten haben denselben Fuß mit „Fertig“.
+/// War der Lauf nicht die ganze Runde, steht ein Satz mit dem Grund da, und die Zeichnung zeigt, welches Stück fehlt.
 struct SummaryView: View {
     enum Mode {
         case new(Recording)
@@ -35,7 +36,6 @@ struct SummaryView: View {
     }
 
     private var mode: Mode { stored.map { .saved($0) } ?? given }
-    private var celebrates: Bool { fresh || stored != nil }
 
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -49,9 +49,6 @@ struct SummaryView: View {
     /// `-shotSplits` nur für Bildschirmfotos.
     @State private var showsAll = UserDefaults.standard.bool(forKey: "shotSplits")
     @State private var showsPlus = false
-    /// Breite der Zeitspalten, wächst mit der Schrift (höchstens so weit wie die Tafel).
-    @ScaledMetric(relativeTo: .title2) private var scaledColumn: CGFloat = 56
-    private var column: CGFloat { min(scaledColumn, 84) }
 
     private var sport: Sport {
         switch mode {
@@ -98,6 +95,9 @@ struct SummaryView: View {
         var rows: [(today: TimeInterval, best: TimeInterval?)] = []
         /// Die Runde dieser gespeicherten Einheit und ihr Ring.
         var ring: NewRing?
+        /// Länge und Form der Runde, nur wenn der Lauf nicht die ganze war.
+        var usual = 0.0
+        var whole: [GeoPoint] = []
         var gaps: [TimeInterval?] { rows.map { row in row.best.map { RouteMath.shownGap(row.today, $0) } } }
     }
 
@@ -127,6 +127,8 @@ struct SummaryView: View {
             if let hit = Library.match(points: pts, distance: r.distance, sport: r.sport, preferred: r.target?.id, routes: routes) {
                 look.name = hit.route.name
                 look.fit = hit.fit
+                look.usual = hit.route.length
+                look.whole = hit.route.shape
                 if hit.fit == .whole { look.shortfall = RouteShortfall.of(points: pts, shape: hit.route.shape) }
                 look.target = r.target?.id == hit.route.id ? r.target
                     : Library.target(for: hit.route, activities: activities.filter { $0.start != r.start })
@@ -141,22 +143,36 @@ struct SummaryView: View {
             if let route = routes.first(where: { $0.id == a.routeID }) {
                 look.name = route.name
                 look.fit = Library.fit(a, on: route)
+                look.usual = route.length
+                look.whole = route.shape
                 if Library.measured(a, on: route) == .whole { look.shortfall = RouteShortfall.of(points: pts, shape: route.shape) }
-                // Die schnellste andere ganze Runde. nil: Es gibt (noch) keine andere.
-                look.target = Library.target(for: route, activities: activities, without: a.id)
-                let other = Library.best(of: route, in: activities, without: a.id)
+                // Ist dieser Lauf die Bestzeit, zählt der Stand vor ihm: verglichen wird mit dem schnellsten früheren ganzen Lauf. Sonst mit der Bestzeit.
+                let holds = Library.best(of: route, in: activities + (activities.contains { $0.id == a.id } ? [] : [a]))?.id == a.id
+                let others = holds ? activities.filter { $0.start < a.start } : activities
+                look.target = Library.target(for: route, activities: others, without: a.id)
+                let other = Library.best(of: route, in: others, without: a.id)
                 claimed = Library.measured(a, on: route) != .whole || other.map { Library.measured($0, on: route) != .whole } ?? false
                 look.ring = NewRing.make(a, on: route, activities: activities, compares: compares)
             }
         }
+        if look.target?.bestIsClaimed == true { claimed = true }
         if UserDefaults.standard.bool(forKey: "shotFailed") { look.shortfall = .pauses(40) }
         let best = compares ? look.target?.best ?? [] : []
         let way = best.isEmpty ? RouteMatcher.Direction.same : RouteMatcher.direction(pts, best)
         look.reversed = way == .reversed
+        if look.fit != nil, look.fit != .whole, let shape = look.whole.isEmpty ? look.target?.shape : look.whole {
+            look.whole = shape
+            if look.usual == 0 { look.usual = look.target?.length ?? 0 }
+        } else {
+            look.whole = []
+        }
         // Andere Reihenfolge, etwa eine Acht mit vertauschten Schleifen: Kein Kilometer liegt, wo er bei der Bestzeit lag.
         let mixed = way == nil && look.fit == .whole
         look.index = RouteBook.splitIndex(pts, every: Units.unitMeters)
-        look.rows = RouteBook.compareSplits(today: pts, best: look.reversed || mixed ? [] : best, every: Units.unitMeters)
+        // Nur zwei ganze Läufe in derselben Richtung enden am selben Ort: Dann ergeben die Zeilen genau die beiden Gesamtzeiten.
+        let even = look.fit == .whole && !claimed && way == .same
+        let totals = even ? look.target.map { (today: moving, best: $0.bestTime) } : nil
+        look.rows = RouteBook.compareSplits(today: pts, best: look.reversed || mixed ? [] : best, every: Units.unitMeters, totals: totals)
         if let target = look.target, compares {
             if look.fit == .whole { look.gap = RouteMath.shownGap(moving, target.bestTime) }
             if look.fit != .whole || claimed, !look.reversed, !best.isEmpty {
@@ -170,13 +186,13 @@ struct SummaryView: View {
 
     @State private var viewport: CGFloat = 0
     @State private var content: CGFloat = 0
-    /// Höhe der Runde: füllt den Platz, der über „Speichern“ frei ist. Auf dem kleinen iPhone bleibt sie so niedrig, dass Farberklärung und
+    /// Platz der Runde: füllt die Höhe, der über „Speichern“ frei ist. Auf dem kleinen iPhone bleibt sie so niedrig, dass Farberklärung und
     /// „Alle Kilometer“ darunter zu sehen sind.
     @State private var mapHeight: CGFloat = 340
 
     private func fitMap() {
         guard !showsAll, viewport > 0, content > 0, !typeSize.isAccessibilitySize else { return }
-        let wanted = min(480, max(ringed ? 150 : 180, (mapHeight + viewport - content).rounded()))
+        let wanted = min(700, max(ringed ? 150 : 180, (mapHeight + viewport - content).rounded()))
         if abs(wanted - mapHeight) > 1 { mapHeight = wanted }
     }
 
@@ -191,27 +207,24 @@ struct SummaryView: View {
 
     private func pageBody(_ look: Look, _ target: RouteTarget?) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 0) {
                 header(look)
                 if typeSize.isAccessibilitySize {
                     // Zuerst das Ergebnis in Worten, dann die Runde und die Zahlen, zuletzt, was die Farben heißen.
-                    saying(look).dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                    result(look)
-                    claim(look)
-                    numbers(look)
-                    if showsLegend(look) { RouteLegend() }
+                    words(look).dynamicTypeSize(...DynamicTypeSize.accessibility3).padding(.top, 6)
+                    result(look).padding(.top, 12)
+                    numbers(look).padding(.top, 12)
+                    legend(look).padding(.top, 12)
                 } else {
-                    VStack(alignment: .leading, spacing: 8) {
-                        numbers(look)
-                        saying(look)
-                        claim(look)
-                    }
+                    numbers(look).padding(.top, 4)
+                    words(look)
                     result(look)
+                    legend(look).padding(.top, 4)
                 }
-                if target != nil, !compares { plusTeaser }
-                allSplits(look)
+                if look.target != nil, !compares { PlusRow(text: T("sum.plusTeaser")) { showsPlus = true }.padding(.top, 12) }
+                allSplits(look).padding(.top, 6)
             }
-            .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 12)
+            .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 4)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                 content = height
                 fitMap()
@@ -223,7 +236,7 @@ struct SummaryView: View {
         }
         .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "shotSplits") ? .bottom : .top)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if case .new(let r) = mode { saveButton(r) } else if celebrates { doneButton }
+            if case .new(let r) = mode { saveButton(r) } else { doneButton }
         }
         .hrScreen()
         .task(id: isNew) { makeFiles(look) }
@@ -234,7 +247,7 @@ struct SummaryView: View {
     private func header(_ look: Look) -> some View {
         // Bei sehr großer Schrift stehen die Symbole in einer eigenen Zeile über dem Namen.
         let top = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
-        return VStack(alignment: .leading, spacing: 4) {
+        return VStack(alignment: .leading, spacing: 0) {
             top {
                 if typeSize.isAccessibilitySize { icons }
                 title(look.name ?? sport.title).frame(maxWidth: .infinity, alignment: .leading)
@@ -244,34 +257,60 @@ struct SummaryView: View {
             let line = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
                                                     : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
             line {
-                Text(RouteMath.durationText(moving)).font(S.num(64)).foregroundStyle(S.ink).monospacedDigit()
-                    .minimumScaleFactor(0.6).lineLimit(1)
+                Text(RouteMath.durationText(moving)).font(S.num(isNarrow ? 56 : 64)).foregroundStyle(S.ink).monospacedDigit()
+                    .minimumScaleFactor(0.6).lineLimit(1).hrLine(64, 76)
                 if look.target != nil, compares, let d = look.gap {
                     // Größte Schrift: feste 40 pt, damit darunter noch die Runde ins Bild passt.
                     Text(Units.gap(d)).font(typeSize.isAccessibilitySize ? S.fixed(40, medium: true) : S.num(30))
                         .foregroundStyle(d > 0 ? S.behind : (d < 0 ? S.ahead : S.ink)).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.6)
-                } else if let word = look.fit?.word {
-                    // Nicht die ganze Runde: Die Gesamtzeit lässt sich nicht mit der Bestzeit vergleichen. Das steht auch ohne Plus da.
-                    Text(word).font(S.text(17, weight: .medium)).foregroundStyle(S.sub)
                 }
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { wide = $0 }
     }
 
-    /// Warum dieser Lauf nicht als Bestzeit zählt, und der Weg, es zu ändern. Eine eigene Angabe steht als solche da und lässt sich zurücknehmen.
-    @ViewBuilder private func claim(_ look: Look) -> some View {
-        if case .saved(let a) = mode, look.ring != nil {
-            if a.ownWhole == true {
-                claimRow(T("sum.own"), T("sum.own.undo")) { claim(a, false) }
-            } else if let why = look.fit?.why {
-                claimRow(why, T("sum.own.set")) { claim(a, true) }
+    /// Anzeige „Größerer Text“ (320 pt).
+    @State private var wide: CGFloat = 0
+    private var isNarrow: Bool { wide > 0 && wide < 320 }
+
+    /// Was zur Zahl zu sagen ist: neue Bestzeit, warum ein Lauf nicht zählt, und der eine Satz zur Lupe.
+    @ViewBuilder private func words(_ look: Look) -> some View {
+        if case .saved(let a) = mode, look.ring != nil, a.ownWhole == true {
+            // Eine eigene Angabe steht als solche da und lässt sich zurücknehmen.
+            if look.ring?.isBest == true { newBest.padding(.top, 12) }
+            plain(T("sum.own")).padding(.top, look.ring?.isBest == true ? 0 : 8)
+            if look.ring?.isBest != true {
+                if look.reversed { remark(T("sum.reversed")) } else if let sentence = sentence(look) { strong(sentence) }
             }
-        } else if let why = look.fit?.why {
-            remark(why)
+            Button(T("sum.own.undo")) { claim(a, false) }.buttonStyle(OutlineButtonStyle(hugs: true)).padding(.top, 12)
+        } else if let why = look.fit?.why(distance: distance, usual: look.usual) {
+            strong(why).padding(.top, 14)
+            if case .saved(let a) = mode, look.ring != nil {
+                Button(T("sum.own.set")) { claim(a, true) }.buttonStyle(OutlineButtonStyle(hugs: true)).padding(.top, 12)
+            }
+        } else if look.ring?.isBest == true {
+            newBest.padding(.top, 12)
+            if look.reversed { remark(T("sum.reversed")) } else if let sentence = sentence(look) { plain(sentence) }
+        } else if look.reversed {
+            remark(T("sum.reversed")).padding(.top, 8)
+        } else if let sentence = sentence(look) {
+            strong(sentence).padding(.top, 8)
         }
-        if let short = look.shortfall { remark(short.text) }
-        if let pause = unknownPause { remark(T("sum.unknownpause", Units.pause(pause))) }
+        if let short = look.shortfall { remark(short.text).padding(.top, 4) }
+        if let pause = unknownPause { remark(T("sum.unknownpause", Units.pause(pause))).padding(.top, 4) }
+    }
+
+    private var newBest: some View {
+        Text(T("sum.newbest")).font(S.head(22)).foregroundStyle(S.ink).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+    }
+
+    private func strong(_ text: String) -> some View {
+        Text(text).font(S.text(17, weight: .medium)).foregroundStyle(S.ink).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func plain(_ text: String) -> some View {
+        Text(text).font(S.text(17)).foregroundStyle(S.ink).fixedSize(horizontal: false, vertical: true)
     }
 
     private func remark(_ text: String) -> some View {
@@ -284,51 +323,52 @@ struct SummaryView: View {
         return nil
     }
 
-    private func claimRow(_ text: String, _ action: String, run: @escaping () -> Void) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(text).font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
-            Button(action: run) {
-                Text(action).font(S.text(15, weight: .medium)).underline().foregroundStyle(S.ink).multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(minHeight: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
     private func claim(_ activity: Activity, _ whole: Bool) {
         Library.setOwnWhole(activity, whole, context: context)
         Haptics.tick()
     }
 
-    private func showsLegend(_ look: Look) -> Bool {
-        ringed && look.ring != nil ? look.ring?.last.isCompared == true && look.ring?.isBest == false : hasColors(look)
+    private var showsRing: Bool { ringed && isWhole }
+    /// Nur ganze Läufe legen sich als Ring in Farben um die Runde.
+    private var isWhole: Bool { look.fit == .whole }
+
+    /// Die Farberklärung nennt genau die Linien, die im Bild sind. Bei neuer Bestzeit gibt es nur einen farbigen Ring, und der Titel nennt ihn.
+    @ViewBuilder private func legend(_ look: Look) -> some View {
+        if showsRing, let ring = look.ring {
+            if ring.last.isCompared {
+                RouteLegend(showsBest: true, showsRun: ring.isOpen)
+            } else if !ring.isBest, ring.rings.contains(true) {
+                RouteLegend(showsBest: true, showsVerdicts: false)
+            }
+        } else if hasColors(look) {
+            // Nicht die ganze Runde: Farben gibt es erst beim Berühren. Der Platz bleibt frei, damit die Linie dabei nicht unter dem Finger springt.
+            let hidden = !look.whole.isEmpty && selected == nil
+            RouteLegend().opacity(hidden ? 0 : 1).accessibilityHidden(hidden)
+        }
     }
 
     private func hasColors(_ look: Look) -> Bool { points.count > 2 && look.gaps.contains { $0 != nil } }
 
     /// Strecke, Tempo, Anstieg und Bestzeit; bei sehr großer Schrift untereinander.
     private func numbers(_ look: Look) -> some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(FlowLayout(spacing: 14))
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(WrapLayout())
         return layout {
             Text("\(Units.distance(distance)) \(Units.distanceUnit)")
             Text(sport.showsSpeed ? "\(Units.speed(seconds: moving, meters: distance)) \(Units.speedUnit)"
                                   : "\(Units.pace(seconds: moving, meters: distance)) \(Units.paceUnit)")
             Text(T("sum.ascent", Int(RouteBook.ascent(points).rounded())))
             // Womit verglichen wird, steht dabei: Sonst bliebe „+35 s“ ohne Bezug.
-            if let target = look.target, compares { Text(T("today.best", RouteMath.durationText(target.bestTime))).foregroundStyle(S.sub) }
+            // Wer schneller war, liest die Zeit davor: Sie ist jetzt nicht mehr die Bestzeit.
+            if let target = look.target, compares, let gap = look.gap {
+                Text(T(gap < 0 ? "sum.before" : "today.best", RouteMath.durationText(target.bestTime))).foregroundStyle(S.sub)
+            }
         }
         .font(S.text(15, weight: .medium)).foregroundStyle(S.ink)
     }
 
     /// Der eine Satz, der die Lupe erklärt.
-    @ViewBuilder private func saying(_ look: Look) -> some View {
-        if look.reversed {
-            Text(T("sum.reversed")).font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
-        } else if let sentence = Self.sentence(gaps: look.gaps, total: look.gap, whole: RouteMath.splits(points, every: Units.unitMeters).count,
-                                               rest: Self.restLabel(points)) {
-            Text(sentence).font(S.text(17, weight: .medium)).foregroundStyle(S.ink).fixedSize(horizontal: false, vertical: true)
-        }
+    private func sentence(_ look: Look) -> String? {
+        Self.sentence(gaps: look.gaps, total: look.gap, whole: RouteMath.splits(points, every: Units.unitMeters).count, rest: Self.restLabel(points))
     }
 
     /// „Zwei Drittel davon verlierst du auf Kilometer 6.“ Nur aus Messwerten, über denselben Abschnitt wie die Lupe.
@@ -348,8 +388,17 @@ struct SummaryView: View {
 
     private func title(_ name: String) -> some View {
         let day = start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(LanguageChoice.locale))
-        return Text(verbatim: name + " · " + day).fixedSize(horizontal: false, vertical: true)
-        .font(typeSize.isAccessibilitySize ? S.fixed(28, medium: true) : S.text(15, weight: .semibold)).foregroundStyle(S.sub)
+        let font = typeSize.isAccessibilitySize ? S.fixed(28, medium: true) : S.text(15, weight: .semibold)
+        // Passt es nicht in eine Zeile, steht das Datum darunter, ohne Punkt.
+        return ViewThatFits(in: .horizontal) {
+            Text(verbatim: name + " · " + day).lineLimit(1)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: name).lineLimit(2)
+                Text(verbatim: day).lineLimit(1)
+            }
+        }
+        .font(font).foregroundStyle(S.sub)
+        .accessibilityElement(children: .combine)
     }
 
     /// Teilen, Löschen und bei gespeicherten Einheiten Schließen: kleine Symbole, damit unten nur ein Knopf steht.
@@ -388,44 +437,51 @@ struct SummaryView: View {
     }
 
     /// Vergleich mit der Bestzeit ist frei (Plus oder Beispieldaten).
-    private var compares: Bool { core.purchases.hasAccess || DemoData.requested }
+    private var compares: Bool { core.comparesBest }
 
     /// Die Runde selbst zeigt, wo Zeit gewonnen oder verloren ging. Finger auf der Linie = dieser Kilometer.
     @ViewBuilder private func result(_ look: Look) -> some View {
-        if ringed, let ring = look.ring { newRing(ring, look) } else { kilometers(look) }
+        if showsRing, let ring = look.ring { newRing(ring, look) } else { kilometers(look) }
+    }
+
+    /// Die Zeichnung steht mittig in dem Platz, der zwischen Zahlen und Fuß frei bleibt.
+    private func stage<Drawing: View>(most: CGFloat, @ViewBuilder _ drawing: (CGFloat) -> Drawing) -> some View {
+        let room = typeSize.isAccessibilitySize ? 250 : mapHeight
+        return drawing(min(most, room - (typeSize.isAccessibilitySize ? 0 : 16))).frame(maxWidth: .infinity).frame(height: room)
     }
 
     /// Der Lauf als neuer Ring um die Runde. Während er wächst, schrumpft die Zeichnung der Kilometer in die Mitte und verschwindet.
     private func newRing(_ ring: NewRing, _ look: Look) -> some View {
         let name = Self.ringName(ring)
-        return VStack(alignment: .leading, spacing: 8) {
-            ZStack {
-                if stored != nil {
-                    RouteResult(points: points, index: look.index, gaps: look.gaps, showsNumbers: false)
-                        .scaleEffect(1 - 0.22 * away).opacity(1 - away)
+        return VStack(alignment: .leading, spacing: 0) {
+            stage(most: 300) { height in
+                ZStack {
+                    if stored != nil, away < 1 {
+                        RouteResult(points: points, index: look.index, gaps: look.gaps, showsNumbers: false)
+                            .scaleEffect(1 - 0.22 * away).opacity(1 - away)
+                    }
+                    GeometryReader { geo in
+                        RingLoader(plan: ring.plan, size: geo.size, shape: { ring.shape }) { RingDrawing(picture: $0, grow: grow) }
+                    }
+                    .opacity(away)
                 }
-                GrowthRings(points: ring.shape, rings: ring.rings, last: ring.last, grow: grow, bold: true).opacity(away)
+                .frame(height: height)
             }
-            .frame(height: typeSize.isAccessibilitySize ? 180 : mapHeight)
-            .padding(.horizontal, -16)
             .contentShape(Rectangle())
             .onTapGesture { ringed = false }
-            VStack(alignment: .leading, spacing: 0) {
-                Text(ring.isBest ? T("sum.newbest") : name).font(S.head(22)).foregroundStyle(S.ink).fixedSize(horizontal: false, vertical: true)
-                if ring.isBest { Text(name).font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true) }
-            }
-            if !typeSize.isAccessibilitySize, showsLegend(look) { RouteLegend() }
+            Text(name).font(ring.isBest ? S.text(17, weight: .medium) : S.head(22)).foregroundStyle(S.ink).fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([ring.isBest ? T("sum.newbest") : nil, name, TodayView.spokenRing(ring.last)].compactMap { $0 }.joined(separator: ". "))
+        .accessibilityLabel([name, TodayView.spokenRing(ring.last)].compactMap { $0 }.joined(separator: ". "))
         .accessibilityHint(T(Prefs.miles ? "sum.all.mi" : "sum.all.km"))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { ringed = false }
     }
 
-    /// „Ring 6 auf der Seerunde“. Im Deutschen nur bei Namen mit „Runde“, sonst stimmte der Artikel nicht („Ring 5 · Arbeitsweg“).
+    /// „Ring 6 auf der Seerunde“. Im Deutschen nur bei einem Wort auf „…runde“, sonst stimmte die Beugung nicht („Ring 5 · Arbeitsweg“).
     static func ringName(_ ring: NewRing) -> String {
-        T(ring.name.lowercased().contains("runde") ? "sum.ring.round" : "sum.ring", ring.number, ring.name)
+        let fits = !ring.name.contains(" ") && ring.name.lowercased().hasSuffix("runde")
+        return T(fits ? "sum.ring.round" : "sum.ring", ring.number, ring.name)
     }
 
     @ViewBuilder private func kilometers(_ look: Look) -> some View {
@@ -433,22 +489,20 @@ struct SummaryView: View {
             let pts = points, index = look.index, rows = look.rows, gaps = look.gaps
             let shown = selected ?? RouteResult.highlight(gaps, total: look.gap)
             // Größte Schrift: Die Lupe verdeckte die kleine Runde. Dort nennt der Satz die Stelle, die Lupe kommt erst beim Antippen.
-            let marked = typeSize.isAccessibilitySize ? selected : shown
-            VStack(alignment: .leading, spacing: 8) {
+            // War es nicht die ganze Runde, kommen Farben und Lupe auch erst beim Berühren.
+            let marked = typeSize.isAccessibilitySize || !look.whole.isEmpty ? selected : shown
+            stage(most: 330) { height in
                 GeometryReader { geo in
-                    RouteResult(points: pts, index: index, gaps: gaps, selected: selected, lens: marked.flatMap { lens($0, rows: rows) })
+                    RouteResult(points: pts, index: index, gaps: gaps, whole: look.whole, selected: selected, lens: marked.flatMap { lens($0, rows: rows) })
                         .contentShape(Rectangle())
                         // Erst waagrecht ziehen oder tippen: Senkrecht scrollt die Seite weiter.
-                        .onTapGesture { select(RouteResult.hit($0, points: pts, index: index, size: geo.size), of: rows.count) }
+                        .onTapGesture { select(RouteResult.hit($0, points: pts, whole: look.whole, index: index, size: geo.size), of: rows.count) }
                         .gesture(DragGesture(minimumDistance: 12).onChanged { drag in
                             guard abs(drag.translation.width) > abs(drag.translation.height) || selected != nil else { return }
-                            select(RouteResult.hit(drag.location, points: pts, index: index, size: geo.size), of: rows.count)
+                            select(RouteResult.hit(drag.location, points: pts, whole: look.whole, index: index, size: geo.size), of: rows.count)
                         })
                 }
-                .frame(height: typeSize.isAccessibilitySize ? 180 : mapHeight)
-                // Bis an die Bildschirmränder: So ist die Runde ein Zehntel größer.
-                .padding(.horizontal, -16)
-                if !typeSize.isAccessibilitySize, hasColors(look) { RouteLegend() }
+                .frame(height: height)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("sum.shape.a11y"))
@@ -494,12 +548,12 @@ struct SummaryView: View {
     /// Die Zahlen zu jedem Kilometer, erst auf Wunsch.
     @ViewBuilder private func allSplits(_ look: Look) -> some View {
         DisclosureGroup(isExpanded: $showsAll) {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 16) {
                 if look.target != nil, compares { splitTable(look.rows) } else { plainSplits }
                 elevation
                 if shareURL != nil { Text(verbatim: T("share.image") + ": " + T("share.zone")).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true) }
             }
-            .padding(.top, 10)
+            .padding(.top, 4).padding(.bottom, 12)
         } label: {
             Text(T(Prefs.miles ? "sum.all.mi" : "sum.all.km")).font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
                 .frame(minHeight: 44)
@@ -507,48 +561,42 @@ struct SummaryView: View {
         .tint(S.ink)
     }
 
-    /// Tafel: Abschnitt · heute · Abstand · Bestzeit.
+    /// Tafel: Abschnitt · Du · Abstand · Bestzeit, ohne Karte, bündig mit den Rändern.
     private func splitTable(_ rows: [(today: TimeInterval, best: TimeInterval?)]) -> some View {
         let whole = RouteMath.splits(points, every: Units.unitMeters).count
         return VStack(spacing: 0) {
-            HStack {
-                Text(Units.distanceUnit).frame(width: column * 0.65, alignment: .leading)
-                Text(T("sum.today")).frame(width: column, alignment: .trailing)
-                Text(T("sum.gap")).frame(maxWidth: .infinity)
-                Text(T("sum.best")).frame(width: column, alignment: .trailing)
+            HStack(spacing: 4) {
+                Text(Units.distanceUnit).frame(width: 44, alignment: .leading)
+                ForEach(["rec.legend.you", "sum.gap", "sum.best"], id: \.self) { Text(T($0)).frame(maxWidth: .infinity, alignment: .trailing) }
             }
-            .font(S.text(13, weight: .semibold)).foregroundStyle(S.sub)
-            .padding(.horizontal, 12).padding(.vertical, 8)
+            .font(S.text(13, weight: .medium)).foregroundStyle(S.sub)
+            .frame(minHeight: 26)
             ForEach(0..<rows.count, id: \.self) { i in
-                Rectangle().fill(S.hair).frame(height: 1)
-                HStack {
-                    Text(i < whole ? "\(i + 1)" : Self.restLabel(points))
-                        .font(S.num(17, bold: false)).frame(width: column * 0.65, alignment: .leading)
-                    Text(RouteMath.durationText(rows[i].today)).font(S.num(17)).frame(width: column, alignment: .trailing)
-                    gapCell(rows[i].best.map { RouteMath.shownGap(rows[i].today, $0) }).frame(maxWidth: .infinity)
+                Hairline()
+                HStack(spacing: 4) {
+                    Text(i < whole ? "\(i + 1)" : Self.restLabel(points)).font(S.num(17, bold: false)).frame(width: 44, alignment: .leading)
+                    Text(RouteMath.durationText(rows[i].today)).font(S.num(17)).frame(maxWidth: .infinity, alignment: .trailing)
+                    gapCell(rows[i].best.map { RouteMath.shownGap(rows[i].today, $0) }).frame(maxWidth: .infinity, alignment: .trailing)
                     Text(rows[i].best.map { RouteMath.durationText($0) } ?? "–").font(S.num(17, bold: false))
-                        .foregroundStyle(S.sub).frame(width: column, alignment: .trailing)
+                        .foregroundStyle(S.sub).frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 .foregroundStyle(S.ink).monospacedDigit()
-                .padding(.horizontal, 12).padding(.vertical, 7)
+                .frame(minHeight: 39)
                 .accessibilityElement(children: .combine)
             }
+            Hairline()
         }
         .lineLimit(1).minimumScaleFactor(0.7)
         // Vier Spalten nebeneinander: mehr als die erste Bedienhilfen-Stufe passt nicht auf die Breite.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .background(S.card)
-        .hrCardEdge()
     }
 
-    /// Abstand in denselben Farben wie die Runde: Rot als Schrift, Grün als Punkt davor (grüne Schrift wäre auf Weiß nicht lesbar).
+    /// Abstand in denselben Farben wie die Runde; vor „schneller“ steht ein hohler Punkt, wie die hohle Linie.
     private func gapCell(_ gap: TimeInterval?) -> some View {
         let verdict = RouteVerdict.of(gap)
-        return HStack(spacing: 6) {
-            if verdict == .faster {
-                Circle().fill(S.flag).overlay(Circle().strokeBorder(S.flagEdge, lineWidth: 1)).frame(width: 8, height: 8)
-            }
-            Text(gap.map { Units.gap($0) } ?? "–").font(S.num(17)).foregroundStyle(verdict == .slower ? S.behind : S.ink)
+        return HStack(spacing: 7) {
+            if verdict == .faster { Circle().strokeBorder(S.ahead, lineWidth: 2.2).frame(width: 10, height: 10) }
+            Text(gap.map { Units.gap($0) } ?? "–").font(S.num(17)).foregroundStyle(verdict.color)
         }
     }
 
@@ -564,15 +612,6 @@ struct SummaryView: View {
         }
     }
 
-    private var plusTeaser: some View {
-        Button { showsPlus = true } label: {
-            Bib(header: T("plus.title"), holes: false) {
-                Text(T("sum.plusTeaser")).font(S.text(15)).foregroundStyle(S.ink).multilineTextAlignment(.leading)
-            }
-        }
-        .buttonStyle(.plain)
-    }
-
     @MainActor private func makeFiles(_ look: Look) {
         if case .saved(let a) = mode { gpxURL = Export.gpx(a) }
         guard shareURL == nil, points.count > 2 else { return }
@@ -586,8 +625,12 @@ struct SummaryView: View {
         return Group {
             if profile.count > 2 {
                 VStack(alignment: .leading, spacing: 6) {
-                    SectionLabel(text: T("sum.elevation"))
-                    ElevationView(profile: profile).frame(height: 70)
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(T("sum.elevation")).font(S.text(15, weight: .medium)).foregroundStyle(S.ink).accessibilityAddTraits(.isHeader)
+                        Spacer(minLength: 8)
+                        Text(T("sum.ascent", Int(RouteBook.ascent(points).rounded()))).font(S.text(15)).foregroundStyle(S.sub)
+                    }
+                    ElevationView(profile: profile).frame(height: 64)
                 }
             }
         }
@@ -604,14 +647,14 @@ struct SummaryView: View {
             Button { save(recording) } label: { Text(T(failed ? "sum.save.again" : "sum.save")) }
                 .buttonStyle(StartButtonStyle(height: 56))
         }
-        .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 8)
+        .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 8)
         .hrFadeAbove()
     }
 
     private var doneButton: some View {
         Button { onDone() } label: { Text(T("common.done")) }
             .buttonStyle(StartButtonStyle(height: 56))
-            .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 8)
+            .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 8)
             .hrFadeAbove()
     }
 
@@ -642,14 +685,16 @@ struct SummaryView: View {
             onDone()
             return
         }
-        grow = still ? 1 : 0
-        away = still ? 1 : 0
+        // Nicht die ganze Runde: Die Zeichnung bleibt und zeigt, was fehlt.
+        let turns = Library.fit(activity, on: route) == .whole
+        grow = still || !turns ? 1 : 0
+        away = still || !turns ? 1 : 0
         selected = nil
         showsAll = false
         stored = activity
-        ringed = true
+        ringed = turns
         AccessibilityNotification.Announcement([ring.isBest ? T("sum.newbest") : nil, Self.ringName(ring)].compactMap { $0 }.joined(separator: ". ")).post()
-        guard !still else { return }
+        guard !still, turns else { return }
         Task {
             // Einen Moment, damit die Ringe einmal ohne den neuen gezeichnet sind.
             try? await Task.sleep(for: .seconds(0.05))
@@ -676,27 +721,43 @@ struct SummaryView: View {
     }
 }
 
-/// Der Ring, den eine gespeicherte Einheit um ihre Runde legt.
+/// Der Ring, den eine gespeicherte Einheit um ihre Runde gelegt hat. Es gilt der Stand von damals: Spätere Läufe zählen nicht mit.
 struct NewRing {
     var name: String
     var shape: [GeoPoint]
-    /// Wie viele Einheiten diese Runde jetzt hat.
+    /// Der wievielte Lauf dieser Runde es war.
     var number: Int
+    /// Ein Eintrag je Ring von innen (ältester) nach außen (diese Einheit); true = Bestzeit.
     var rings: [Bool]
     var last: LastRing
-    /// Schneller als alle anderen ganzen Läufe dieser Runde.
+    /// Die Bestzeit, und es gab davor schon eine.
     var isBest: Bool
+    /// Runde und Stand ihrer Strecke, für `RingStore`.
+    var id = ""
 
-    /// Die Einheit liegt immer außen, auch wenn sie nicht die neueste ist (eine nachträglich gespeicherte).
+    /// Von A nach B: Die Farben liegen auf der Strecke, nicht auf dem Ring.
+    var isOpen: Bool {
+        guard let a = shape.first, let b = shape.last else { return false }
+        return a.distance(to: b) > RouteMatcher.endpointTolerance
+    }
+
+    @MainActor var plan: RingPlan {
+        RingPlan(id: id, count: rings.count, best: rings.firstIndex(of: true), style: .saved, verdicts: last.verdicts, reversed: last.reversed)
+    }
+
+    /// Die Einheit liegt immer außen. Ist die Bestzeit erst später gelaufen, liegt ihr Ring trotzdem mit im Bild: Die Farben vergleichen mit ihr.
     @MainActor static func make(_ activity: Activity, on route: HomeRoute, activities: [Activity], compares: Bool) -> NewRing? {
         let others = Library.runs(of: route, in: activities).filter { $0.id != activity.id }
-        let all = others + [activity], best = Library.best(of: route, in: all)
+        let earlier = Array(others.filter { $0.start < activity.start }.reversed())
+        let best = Library.best(of: route, in: others + [activity])
+        var shown = earlier
+        if let best, best.id != activity.id, !earlier.contains(where: { $0.id == best.id }) { shown.append(best) }
         var last = LastRing.make(route: route, last: activity, best: best, compares: compares)
         // Zeit und Abstand stehen groß über der Zeichnung.
         last.note = nil
-        let isBest = best?.id == activity.id && Library.best(of: route, in: others) != nil
-        return NewRing(name: route.name, shape: route.shape, number: all.count,
-                       rings: GrowthRings.rings(runs: others.reversed().map(\.id) + [activity.id], best: best?.id), last: last, isBest: isBest)
+        let isBest = best?.id == activity.id && Library.best(of: route, in: earlier) != nil
+        return NewRing(name: route.name, shape: route.shape, number: earlier.count + 1,
+                       rings: (shown + [activity]).map { $0.id == best?.id }, last: last, isBest: isBest, id: RingPlan.id(of: route))
     }
 }
 
@@ -708,7 +769,7 @@ struct FlowRow: View {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 Text(item).font(S.num(16, bold: false)).foregroundStyle(S.ink).monospacedDigit()
                     .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(Capsule().fill(S.card)).overlay(Capsule().strokeBorder(S.edge, lineWidth: 1))
+                    .background(Capsule().fill(S.tint))
             }
         }
     }

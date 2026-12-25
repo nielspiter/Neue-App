@@ -6,9 +6,21 @@ import SwiftData
 enum DemoData {
     static var requested: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
 
+    /// Vergleich frei wie mit Plus. `-shotFree YES` zeigt die Fassung ohne Plus.
+    static var unlocked: Bool { requested && shot("shotFree") == nil }
+
+    /// Startargument für ein Bildschirmfoto; in der App aus dem App Store immer nil.
+    nonisolated static func shot(_ key: String) -> String? {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: key)
+        #else
+        return nil
+        #endif
+    }
+
     /// Bildschirmfoto „gerade gespeichert“: Die Einheit öffnet sich mit ihrem neuen Ring.
     static var showsNewRing: Bool {
-        requested && !UserDefaults.standard.bool(forKey: "shotOffer") && ["saved", "best"].contains(UserDefaults.standard.string(forKey: "shotOpen") ?? "")
+        requested && ["saved", "best", "way"].contains(UserDefaults.standard.string(forKey: "shotOpen") ?? "")
     }
 
     static let lakeID = UUID(uuidString: "6B1E6F0A-0000-4000-8000-000000000001")!
@@ -64,7 +76,7 @@ enum DemoData {
     static func showOffer(context: ModelContext) {
         context.autosaveEnabled = false
         guard let lake = ((try? context.fetch(FetchDescriptor<HomeRoute>())) ?? []).first(where: { $0.id == lakeID }) else { return }
-        let short = loop(center: (47.990, 7.860), meters: 6900, wobble: 0.22, seed: 1)
+        let short = shortcut(loop(center: (47.990, 7.860), meters: 7400, wobble: 0.22, seed: 1), saving: 500)
         for (d, pace) in [(-1, 316.0), (-3, 319), (-5, 322)] as [(Int, Double)] {
             let pts = timed(short, secPerKm: pace)
             let run = Activity(start: day(d, 18), sport: .run, distance: RouteMath.length(pts), moving: pts.last?.time ?? 0,
@@ -75,13 +87,55 @@ enum DemoData {
         lake.offer = 6900
     }
 
-    /// Ziel und Zwischenstand für das Bildschirmfoto der Aufzeichnung (+12 s nach 4,62 km).
+    /// Dieselbe Runde mit einer Abkürzung quer hinüber: So viele Meter fehlen.
+    static func shortcut(_ shape: [(Double, Double, Double)], saving meters: Double) -> [(Double, Double, Double)] {
+        let pts = shape.map { GeoPoint(lat: $0.0, lon: $0.1) }
+        var reached = [0.0]
+        for i in 1..<pts.count { reached.append(reached[i - 1] + pts[i - 1].distance(to: pts[i])) }
+        var best: (from: Int, to: Int, around: Double)?
+        for a in stride(from: 20, to: pts.count - 60, by: 4) {
+            for b in stride(from: a + 10, to: pts.count - 20, by: 4) {
+                let around = reached[b] - reached[a]
+                guard around - pts[a].distance(to: pts[b]) >= meters else { continue }
+                if around < best?.around ?? .infinity { best = (from: a, to: b, around: around) }
+                break
+            }
+        }
+        guard let best else { return shape }
+        let a = shape[best.from], b = shape[best.to], steps = max(2, Int(pts[best.from].distance(to: pts[best.to]) / 10))
+        let across: [(Double, Double, Double)] = (1..<steps).map { k in
+            let f = Double(k) / Double(steps)
+            return (a.0 + (b.0 - a.0) * f, a.1 + (b.1 - a.1) * f, a.2 + (b.2 - a.2) * f)
+        }
+        return Array(shape[...best.from]) + across + Array(shape[best.to...])
+    }
+
+    /// Bildschirmfotos schwieriger Fälle, nur für diesen Start (nichts wird gespeichert): sehr viele Läufe und lange Namen.
+    static func showExtremes(context: ModelContext) {
+        guard shot("shotMany") != nil || shot("shotNames") != nil else { return }
+        context.autosaveEnabled = false
+        let routes = (try? context.fetch(FetchDescriptor<HomeRoute>())) ?? []
+        if shot("shotMany") != nil {
+            let lake = loop(center: (47.990, 7.860), meters: 7400, wobble: 0.22, seed: 1)
+            for i in 0..<54 { add(context, lake, start: day(-44 - 7 * i, 9), sport: .run, secPerKm: 328 + Double(i % 9), route: lakeID) }
+            let hill = loop(center: (47.982, 7.878), meters: 5100, wobble: 0.35, seed: 2)
+            for i in 0..<11 { add(context, hill, start: day(-40 - 7 * i, 7), sport: .run, secPerKm: 338 + Double(i % 5), route: hillID) }
+        }
+        if shot("shotNames") != nil {
+            routes.first { $0.id == lakeID }?.name = "Große Seerunde über den Kirchberg und zurück"
+            routes.first { $0.id == commuteID }?.name = "Rheinuferpromenade"
+            routes.first { $0.id == hillID }?.name = "Kirchberg-Schleife am Abend"
+        }
+    }
+
+    /// Ziel und Zwischenstand für das Bildschirmfoto der Aufzeichnung (+10 s nach 4,6 km, mit `-shotRecord` auch davor oder weit dahinter).
     static func recordingSnapshot(context: ModelContext) -> (RouteTarget, [GeoPoint])? {
         let routes = (try? context.fetch(FetchDescriptor<HomeRoute>())) ?? []
         let all = (try? context.fetch(FetchDescriptor<Activity>())) ?? []
         guard let lake = routes.first(where: { $0.id == lakeID }), let target = Library.target(for: lake, activities: all) else { return nil }
-        let path = timed(loop(center: (47.990, 7.860), meters: 7400, wobble: 0.22, seed: 1), secPerKm: 312.6)
-        let sofar = Array(path.prefix { $0.time <= 1443 })
+        let slower = shot("shotRecord") == "vorn" ? -2.3 : (shot("shotRecord") == "weit" ? 160 : 2.3)
+        let path = timed(loop(center: (47.990, 7.860), meters: 7400, wobble: 0.22, seed: 1), secPerKm: 310.3 + slower)
+        let sofar = Array(path.prefix { $0.time <= (310.3 + slower) * 4.62 })
         return (target, sofar)
     }
 

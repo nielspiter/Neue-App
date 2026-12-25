@@ -32,8 +32,27 @@ struct HausrundeApp: App {
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, LanguageChoice.locale)
             .id(language)
+            .modifier(ShotWidth())
             .onChange(of: language) { _, _ in core.paywall = AppRecipe.paywall }
         }
         .modelContainer(for: [Activity.self, HomeRoute.self])
+    }
+}
+
+/// Bildschirmfotos in der Anzeige „Größerer Text“ (`-shotWidth 320`): Das Fenster der App wird so schmal, auf jedem Simulator.
+struct ShotWidth: ViewModifier {
+    func body(content: Content) -> some View {
+        #if DEBUG
+        content.onAppear {
+            guard let width = DemoData.shot("shotWidth").flatMap(Double.init) else { return }
+            DispatchQueue.main.async {
+                for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+                    for window in scene.windows { window.frame = CGRect(x: 0, y: 0, width: width, height: 693) }
+                }
+            }
+        }
+        #else
+        content
+        #endif
     }
 }

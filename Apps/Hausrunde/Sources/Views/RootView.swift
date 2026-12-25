@@ -134,12 +134,13 @@ struct RootView: View {
         }
         DemoData.seedIfRequested(context: context)
         if UserDefaults.standard.bool(forKey: "shotOffer") { DemoData.showOffer(context: context) }
+        DemoData.showExtremes(context: context)
         if !DemoData.requested { Task { await Library.upgrade(context: context) } }
         if let start = UserDefaults.standard.string(forKey: "startTab") { tab = start }
         switch UserDefaults.standard.string(forKey: "shotOpen") {
         case "record":
             if let snap = DemoData.recordingSnapshot(context: context) {
-                recorder.showDemo(target: snap.0, sofar: snap.1)
+                recorder.showDemo(target: snap.0, sofar: snap.1, phase: DemoData.shot("shotRecord") == "pause" ? .autoPaused : .running)
                 showRecord = true
             }
         case "plus":
