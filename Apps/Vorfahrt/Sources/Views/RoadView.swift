@@ -136,24 +136,24 @@ struct RoadForm: Equatable, Sendable {
         return RoadForm(track: track, first: 0.085, last: 0.765, height: 430, width: 88, place: .middle, numberY: 112)
     }()
 
-    /// Niedriger, für sehr große Schrift.
+    /// Flach, für sehr große Schrift: Der Zähler steht dort über der Straße, darum braucht sie keinen Platz für die Zahl.
     static let large: RoadForm = {
-        let track = RoadTrack(start: CGPoint(x: -60, y: 300), [
-            .line(CGPoint(x: 226, y: 300)),
-            .arc(CGPoint(x: 226, y: 186), 114, 90, -90),
-            .line(CGPoint(x: -60, y: 72))
+        let track = RoadTrack(start: CGPoint(x: -60, y: 150), [
+            .line(CGPoint(x: 40, y: 150)),
+            .curve(CGPoint(x: 180, y: 150), CGPoint(x: 190, y: 58), CGPoint(x: 330, y: 58)),
+            .line(CGPoint(x: 460, y: 58))
         ])
-        return RoadForm(track: track, first: 0.1, last: 0.865, height: 350, width: 84, place: .left, numberY: 120)
+        return RoadForm(track: track, first: 0.17, last: 0.755, height: 200, width: 84, place: .left, numberY: 0)
     }()
 
     /// Ausschnitt auf der ersten Seite.
-    static let welcome = RoadForm(track: RoadTrack(start: CGPoint(x: -120, y: 338), [.line(CGPoint(x: 520, y: 218))]),
-                                  first: 0.04, last: 0.98, height: 470, width: 206, place: .left, numberY: 0)
+    static let welcome = RoadForm(track: RoadTrack(start: CGPoint(x: -120, y: 318), [.line(CGPoint(x: 520, y: 198))]),
+                                  first: 0.04, last: 0.98, height: 404, width: 206, place: .left, numberY: 0)
 
     /// Ziellinie am Ende einer Etappe.
-    static let goal = RoadForm(track: RoadTrack(start: CGPoint(x: -120, y: 292), [
-        .curve(CGPoint(x: 60, y: 292), CGPoint(x: 190, y: 190), CGPoint(x: 520, y: 168))
-    ]), first: 0.02, last: 0.52, height: 380, width: 176, place: .left, numberY: 0)
+    static let goal = RoadForm(track: RoadTrack(start: CGPoint(x: -120, y: 247), [
+        .curve(CGPoint(x: 60, y: 247), CGPoint(x: 190, y: 145), CGPoint(x: 520, y: 123))
+    ]), first: 0.02, last: 0.52, height: 325, width: 150, place: .left, numberY: 0)
 }
 
 /// Das Markenzeichen: die Etappe als Straße. Eine Markierung = eine Frage, das gelbe Auto fährt rechts und steht hinter der
@@ -357,7 +357,7 @@ struct RoadStrip: View {
     }
 }
 
-/// Die Etappe von heute: Straße mit der Zahl der beantworteten Fragen darin.
+/// Die Etappe von heute: Straße mit der Zahl der beantworteten Fragen darin; bei sehr großer Schrift steht der Zähler darüber.
 struct StageRoad: View {
     /// Aussage statt der Zahl, z. B. „Etappe geschafft“.
     var statement: String?
@@ -372,16 +372,26 @@ struct StageRoad: View {
         let marks = p.total == 0 ? 15 : p.total
         let done = p.total == 0 ? marks : p.done
         let form = big ? RoadForm.large : RoadForm.of(stage: stage)
-        RoadView(form: form, marks: marks, done: Double(done), label: statement ?? T("road.stage.a11y", stage, p.done, p.total))
-            .overlay {
-                GeometryReader { geo in
-                    numbers(done: p.done, total: p.total, form: form)
-                        .padding(.horizontal, 24)
-                        .frame(width: geo.size.width, alignment: alignment(form))
-                        .offset(y: form.numberY * geo.size.width / RoadForm.designWidth)
-                }
-                .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 12) {
+            if big {
+                Text(statement ?? T("today.count", p.done, p.total)).font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .padding(.horizontal, 24).accessibilityHidden(true)
             }
+            RoadView(form: form, marks: marks, done: Double(done), label: statement ?? T("road.stage.a11y", stage, p.done, p.total))
+                .overlay {
+                    if !big {
+                        GeometryReader { geo in
+                            numbers(done: p.done, total: p.total, form: form)
+                                .padding(.horizontal, 24)
+                                .frame(width: geo.size.width, alignment: alignment(form))
+                                .offset(y: form.numberY * geo.size.width / RoadForm.designWidth)
+                        }
+                        .accessibilityHidden(true)
+                    }
+                }
+        }
     }
 
     private func alignment(_ form: RoadForm) -> Alignment {
@@ -397,14 +407,14 @@ struct StageRoad: View {
                     .minimumScaleFactor(0.6).lineLimit(3)
             } else {
                 Text(verbatim: "\(done)").font(AppFont.number(80)).tracking(-3.2).foregroundStyle(Palette.ink).lineLimit(1)
-                Text(T(big ? "today.ofShort" : "today.of", total)).font(AppFont.text(17)).foregroundStyle(Palette.muted)
+                Text(T("today.of", total)).font(AppFont.text(17)).foregroundStyle(Palette.muted)
                     .lineLimit(2).minimumScaleFactor(0.7).padding(.top, -12)
             }
         }
         .multilineTextAlignment(text)
-        .frame(maxWidth: big ? 210 : 165, alignment: alignment(form))
+        .frame(maxWidth: 165, alignment: alignment(form))
         // Der Platz in der Kurve ist begrenzt; darum wächst die Zahl hier nur bis zu dieser Stufe.
-        .dynamicTypeSize(...(big ? DynamicTypeSize.accessibility1 : DynamicTypeSize.xLarge))
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 }
 
@@ -430,7 +440,7 @@ struct FreeLane: View {
             if ends { ctx.fill(Path(CGRect(x: end - 9, y: 5, width: 7, height: h - 10)), with: .color(.white)) }
             CarArt.draw(ctx, at: CGPoint(x: ends ? 252 : 352, y: h * 0.717), angle: 0, scale: 0.6)
         }
-        .frame(height: 60)
+        .frame(height: 52)
         .accessibilityHidden(true)
     }
 }
@@ -466,7 +476,7 @@ struct WelcomeView: View {
                 }
             }
             .ignoresSafeArea(edges: .top)
-            LaneButton(title: T("quiz.next"), action: onContinue).padding(.horizontal, 24).padding(.vertical, 10).softFooter()
+            LaneButton(title: T("quiz.next"), action: onContinue).padding(.horizontal, 24).padding(.vertical, 10).fixedFooter()
         }
         .asphalt()
     }

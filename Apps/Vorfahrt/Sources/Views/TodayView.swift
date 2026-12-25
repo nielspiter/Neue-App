@@ -20,7 +20,7 @@ struct TodayView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header.padding(.horizontal, 24)
-                StageRoad(statement: statement(remaining: remaining, blocked: blocked)).padding(.top, big ? 0 : -6)
+                StageRoad(statement: statement(remaining: remaining, blocked: blocked)).padding(.top, big ? 6 : -6)
                 VStack(alignment: .leading, spacing: 0) {
                     if blocked || remaining == 0 { ending(blocked: blocked).padding(.bottom, 18) }
                     button(remaining: remaining, done: progress.done, blocked: blocked)
@@ -86,16 +86,20 @@ struct TodayView: View {
     /// Jeden Tag ein anderes Zeichen: erst raten, dann antippen.
     private func signOfTheDay(_ s: SignInfo) -> some View {
         Button { detail = s } label: {
-            HStack(spacing: big ? 22 : 18) {
-                SignView(number: s.number, size: big ? 92 : 64)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(T("today.sign")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
-                    Text(T(big ? "today.signAskShort" : "today.signAsk")).font(AppFont.text(17, weight: .semibold)).foregroundStyle(Palette.ink)
+            // Sehr große Schrift: Zeichen über dem Text, sonst zerbricht „bedeutet“.
+            let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 18))
+            layout {
+                SignView(number: s.number, size: big ? 84 : 64)
+                HStack(spacing: 0) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(T("today.sign")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
+                        Text(T("today.signAsk")).font(AppFont.text(17, weight: .semibold)).foregroundStyle(Palette.ink)
+                    }
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    Spacer(minLength: 8)
+                    Chevron()
                 }
-                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                Spacer(minLength: 8)
-                Chevron()
             }
             .padding(.vertical, 16).contentShape(Rectangle())
         }
@@ -136,65 +140,6 @@ struct TodayView: View {
         if !due.isEmpty { return (T("today.practiceDue", min(20, due.count)), Array(due.shuffled().prefix(20))) }
         let unseen = store.newQuestions
         return unseen.isEmpty ? nil : (T("today.practiceNew", min(20, unseen.count)), Array(unseen.shuffled().prefix(20)))
-    }
-}
-
-/// Woraus die heutige Etappe besteht: zuerst Wiederholungen, dann neue Fragen nach Thema. Steht im Plan.
-struct LegParts: View {
-    @Environment(LearningStore.self) private var store
-
-    private struct Part: Identifiable {
-        let id: String
-        let title: String
-        let detail: String
-        let count: Int
-    }
-
-    var body: some View {
-        let parts = self.parts()
-        VStack(spacing: 0) {
-            ForEach(Array(parts.enumerated()), id: \.element.id) { i, p in
-                partRow(p, first: i == 0)
-                if i < parts.count - 1 { StopLine() }
-            }
-        }
-    }
-
-    /// Restliche Fragen der Etappe: zuerst Wiederholungen, dann neue nach Thema (die zwei größten einzeln, Rest gemischt).
-    private func parts() -> [Part] {
-        let list = store.todayQuestions()
-        let due = Set(store.dueQuestions().map(\.id))
-        let review = list.filter { due.contains($0.id) }
-        var out: [Part] = []
-        if !review.isEmpty {
-            out.append(Part(id: "review", title: T("today.review"), detail: T("today.reviewSub", review.count), count: review.count))
-        }
-        let groups = Dictionary(grouping: list.filter { !due.contains($0.id) }, by: \.topic)
-            .sorted { $0.value.count == $1.value.count ? $0.key.rawValue < $1.key.rawValue : $0.value.count > $1.value.count }
-        for (t, qs) in groups.prefix(2) {
-            out.append(Part(id: t.rawValue, title: T("today.newTopic", T(t.titleKey)), detail: T("today.newSub", qs.count), count: qs.count))
-        }
-        let rest = groups.dropFirst(2).reduce(0) { $0 + $1.value.count }
-        if rest > 0 {
-            out.append(Part(id: "mixed", title: T("today.newMixed"), detail: T("today.newSub", rest), count: rest))
-        }
-        return out
-    }
-
-    private func partRow(_ p: Part, first: Bool) -> some View {
-        HStack(alignment: .center, spacing: 14) {
-            Circle().fill(first ? Palette.marker : .clear)
-                .overlay(Circle().stroke(first ? Palette.ink.opacity(0.35) : Palette.outline, lineWidth: 1.5))
-                .frame(width: 10, height: 10).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(p.title).font(AppFont.text(17)).foregroundStyle(Palette.ink)
-                Text(p.detail).font(AppFont.small).foregroundStyle(Palette.muted)
-            }
-            Spacer(minLength: 8)
-            Text("\(p.count)").font(AppFont.number(26, relativeTo: .title2)).foregroundStyle(Palette.ink)
-        }
-        .padding(.vertical, 15)
-        .accessibilityElement(children: .combine)
     }
 }
 

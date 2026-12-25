@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Prüfung: ein Satz, wie sicher man ist, mit der Spanne darunter, dann die letzten drei Übungsprüfungen als Fahrspuren und der
-/// Start. Rechenweg, Regeln und deren Stand stehen hinter „So rechnen wir“.
+/// Prüfung: ein Satz, was jetzt zu üben ist (oder dass es gut aussieht), dann die letzten drei Übungsprüfungen als Fahrspuren und der
+/// Start. Bestehens-Chance, Rechenweg, Regeln und deren Stand stehen hinter „So rechnen wir“.
 struct ExamHomeView: View {
     @Environment(LearningStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -57,6 +57,7 @@ struct ExamHomeView: View {
         var lines: [String] = []
         if !store.data.exams.isEmpty {
             let r = store.readiness
+            lines.append(T("exam.chance", r.low, r.high))
             lines.append(T("exam.basis", r.answers) + " " + T("today.certainty", T("certainty.\(r.confidence)")) + ".")
             lines.append(T("today.estimateNote"))
         }
@@ -76,15 +77,16 @@ struct ExamHomeView: View {
     private var readiness: some View {
         let empty = store.data.exams.isEmpty
         let r = store.readiness
+        let level = Readiness.level(low: r.low, high: r.high)
+        let levelText = T("exam.level.\(level.rawValue)")
+        // Reicht es noch nicht, ist die nützlichste Aussage, womit man anfängt; das Urteil steht klein darunter.
+        let first: String? = empty || level == .good ? nil : store.mostShaky.map { T("exam.first", T($0.titleKey)) }
+        let detail: String? = empty ? T("today.noEstimateText") : first == nil ? nil : levelText
         return VStack(alignment: .leading, spacing: 0) {
-            Text(empty ? T("today.noEstimate") : T("exam.level.\(Readiness.level(low: r.low, high: r.high).rawValue)"))
+            Text(empty ? T("today.noEstimate") : first ?? levelText)
                 .font(AppFont.number(38)).tracking(-0.95).foregroundStyle(Palette.ink)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            Text(empty ? T("today.noEstimateText") : T("exam.chance", r.low, r.high))
-                .font(AppFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 12)
-            if !empty, let topic = store.mostShaky {
-                Text(T("exam.shaky", T(topic.titleKey))).font(AppFont.body).foregroundStyle(Palette.muted).padding(.top, 4)
-            }
+            if let detail { Text(detail).font(AppFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 12) }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -314,7 +316,7 @@ struct ExamRunView: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         .padding(.horizontal, 24).padding(.vertical, 10)
-        .softFooter()
+        .fixedFooter()
     }
 
     private var overview: some View {
@@ -393,11 +395,11 @@ struct ExamResultView: View {
         let isLatest = store.data.exams.last?.id == record.id
         VStack(spacing: 0) {
             HStack { IconButton(symbol: "xmark", label: T("common.close"), action: onDone); Spacer(minLength: 0) }
-                .padding(.horizontal, 12).padding(.top, 6)
+                .padding(.horizontal, 12).padding(.top, 2)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(T("result.kicker", record.date.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))))
+                        Text(T("result.kicker", RoadText.glued(record.date.formatted(.dateTime.day().month(.wide).locale(AppLang.locale)))))
                             .font(AppFont.body).foregroundStyle(Palette.muted)
                         Text(record.passed ? T("result.passed") : T("result.failed"))
                             .font(AppFont.number(52)).tracking(-1.5).foregroundStyle(Palette.ink)
@@ -439,7 +441,7 @@ struct ExamResultView: View {
             }
         }
         .padding(.horizontal, 24).padding(.vertical, 10)
-        .softFooter()
+        .fixedFooter()
     }
 
     @ViewBuilder private func details(_ wrong: [Question], isLatest: Bool) -> some View {

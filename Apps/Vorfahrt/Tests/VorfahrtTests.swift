@@ -508,6 +508,30 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertEqual(DayGrid.weeks(done: [day(-30)], today: noon, exam: day(200), calendar: cal)[0].days[4], .today)
     }
 
+    /// Reicht das Bild in den nächsten Monat, steht dessen Name da, auch wenn er schon in der zweiten Woche beginnt.
+    @MainActor func testDayGridNamesEveryMonth() throws {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = Calendar.current.timeZone
+        let christmas = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 25, hour: 12)))
+        let weeks = DayGrid.weeks(done: [], today: christmas, exam: day(14, from: christmas), calendar: cal)
+        let list = DayGrid.monthColumns(weeks, calendar: cal)
+        XCTAssertEqual(list.map { $0.column }, [0, 1])
+        XCTAssertEqual(list.map { cal.component(.month, from: $0.date) }, [12, 1])
+        XCTAssertTrue(DayGrid.needsShortMonths([0, 1]))
+        XCTAssertFalse(DayGrid.needsShortMonths([0, 4]))
+        XCTAssertTrue(DayGrid.needsShortMonths([0, 3, 7]))
+    }
+
+    /// Trennstellen ändern nur den Umbruch, nie den Text.
+    func testSoftHyphensKeepText() {
+        for q in bank("de") {
+            for a in q.answers {
+                XCTAssertEqual(Hyphens.soft(a.text, language: "de").replacingOccurrences(of: "\u{00AD}", with: ""), a.text)
+            }
+        }
+        XCTAssertEqual(Hyphens.soft("Bei Rot", language: "de"), "Bei Rot")
+    }
+
     @MainActor func testWelcomeOnlyOnce() {
         XCTAssertTrue(WelcomeView.isNeeded(seen: false, shotStage: nil))
         XCTAssertFalse(WelcomeView.isNeeded(seen: true, shotStage: nil))

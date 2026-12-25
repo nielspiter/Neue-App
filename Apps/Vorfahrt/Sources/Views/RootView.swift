@@ -86,7 +86,7 @@ struct RootView: View {
         .overlay(alignment: .top) {
             VStack(spacing: 0) {
                 Color.clear.frame(height: 1).background(Palette.bg, ignoresSafeAreaEdges: .top)
-                SoftEdge(toTop: true)
+                SoftEdge()
             }
             .opacity(nav.fullPage ? 0 : 1)
             .allowsHitTesting(false)
@@ -262,23 +262,23 @@ struct LegDoneView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    RoadView(form: .goal, marks: 5, done: 5, showsFinish: legDone, finishGap: 0.45, carAt: position, carScale: 1.6)
+                    RoadView(form: .goal, marks: 5, done: 5, showsFinish: legDone, finishGap: 0.45, carAt: position, carScale: 1.36)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(legDone ? T("done.leg", store.road(now: session.started).stage) : T("done.round"))
-                            .font(AppFont.number(44)).tracking(-1.3).foregroundStyle(Palette.ink)
-                            .frame(maxWidth: 320, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                            .font(AppFont.number(36)).tracking(-1).foregroundStyle(Palette.ink)
+                            .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
                             .dynamicTypeSize(...DynamicTypeSize.accessibility2).minimumScaleFactor(0.7)
                             .accessibilityAddTraits(.isHeader)
                         Text(scoreLine).font(AppFont.text(17)).foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
-                        mistakes.padding(.top, 26)
+                        mistakes.padding(.top, 20)
                     }
-                    .padding(.horizontal, 24).padding(.top, 4).padding(.bottom, 36)
+                    .padding(.horizontal, 24).padding(.top, 4).padding(.bottom, 20)
                 }
             }
             .ignoresSafeArea(edges: .top)
             LaneButton(title: T("common.done"), systemImage: "checkmark", action: onDone)
-                .padding(.horizontal, 24).padding(.vertical, 10).softFooter()
+                .padding(.horizontal, 24).padding(.vertical, 10).fixedFooter()
         }
         .sheet(item: $review) { q in QuestionReview(question: q) { review = nil } }
         .onAppear {
@@ -303,11 +303,12 @@ struct LegDoneView: View {
             ForEach(wrong) { q in
                 Button { review = q } label: {
                     HStack(spacing: 14) {
-                        Text(q.text).font(AppFont.body).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
+                        Text(q.text).font(AppFont.body).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Chevron()
                     }
-                    .padding(.vertical, 7).frame(minHeight: 60).contentShape(Rectangle())
+                    .padding(.vertical, 9).frame(minHeight: 52).contentShape(Rectangle())
                 }
                 .buttonStyle(QuietPress())
                 StopLine()

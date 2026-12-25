@@ -56,11 +56,12 @@ struct PaywallPage: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 12).padding(.top, 2)
+            if big { StopLine() }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if big { largeContent } else { content }
                 }
-                .padding(.bottom, 24)
+                .padding(.top, big ? 12 : 0).padding(.bottom, big ? 24 : 10)
             }
             .shotScroll()
             footer
@@ -78,19 +79,19 @@ struct PaywallPage: View {
         }
         .padding(.horizontal, 24)
         Text(T("paywall.lane.free", FreeLimits.legQuestions)).font(AppFont.body).foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24).padding(.top, 18)
-        FreeLane(ends: true).padding(.top, 8)
+            .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24).padding(.top, 14)
+        FreeLane(ends: true).padding(.top, 6)
         Text(T("paywall.lane.full")).font(AppFont.bodyBold).foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24).padding(.top, 24)
-        FreeLane(ends: false).padding(.top, 8)
+            .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24).padding(.top, 16)
+        FreeLane(ends: false).padding(.top, 6)
         VStack(alignment: .leading, spacing: 0) {
             Text(T("paywall.freeOnly")).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
                 .frame(maxWidth: .infinity, alignment: .trailing).accessibilityHidden(true)
             benefit(T("paywall.b.exams"), T("paywall.day", FreeLimits.examsPerDay), spoken: T("paywall.free.day", FreeLimits.examsPerDay))
             benefit(T("paywall.b.photos"), T("paywall.total", FreeLimits.signPhotos), spoken: T("paywall.free.total", FreeLimits.signPhotos))
-            priceLine.padding(.top, 24)
+            priceLine.padding(.top, 14)
         }
-        .padding(.horizontal, 24).padding(.top, 20)
+        .padding(.horizontal, 24).padding(.top, 14)
     }
 
     /// Sehr große Schrift: Der Preis steht gleich unter dem Titel, alles untereinander, die Straßen entfallen.
@@ -138,7 +139,7 @@ struct PaywallPage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(free).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted).lineLimit(1).fixedSize()
             }
-            .padding(.vertical, 10).frame(minHeight: 46)
+            .padding(.vertical, 8).frame(minHeight: 44)
             StopLine()
         }
         .accessibilityElement(children: .ignore)
@@ -161,7 +162,7 @@ struct PaywallPage: View {
             if !big { links }
         }
         .padding(.horizontal, 24).padding(.top, 10).padding(.bottom, 4)
-        .softFooter()
+        .fixedFooter()
     }
 
     private var links: some View {

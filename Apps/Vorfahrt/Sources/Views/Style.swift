@@ -81,15 +81,11 @@ struct StopLine: View {
     var body: some View { Rectangle().fill(Palette.line).frame(height: 1).accessibilityHidden(true) }
 }
 
-/// Weicher Übergang vom Inhalt zur Seitenfarbe.
+/// Weicher Übergang unter der Uhr.
 struct SoftEdge: View {
-    static let height: CGFloat = 32
-    static let topHeight: CGFloat = 10
-    /// true = deckend oben (unter der Uhr), false = deckend unten (über einem Fuß).
-    let toTop: Bool
     var body: some View {
-        LinearGradient(colors: [Palette.bg, Palette.bg.opacity(0)], startPoint: toTop ? .top : .bottom, endPoint: toTop ? .bottom : .top)
-            .frame(height: toTop ? Self.topHeight : Self.height).allowsHitTesting(false).accessibilityHidden(true)
+        LinearGradient(colors: [Palette.bg, Palette.bg.opacity(0)], startPoint: .top, endPoint: .bottom)
+            .frame(height: 10).allowsHitTesting(false).accessibilityHidden(true)
     }
 }
 
@@ -193,9 +189,9 @@ extension View {
     /// Grundfarbe über den ganzen Bildschirm.
     func asphalt() -> some View { background(Palette.bg.ignoresSafeArea()) }
 
-    /// Fester Fuß unter einer Liste: Der Inhalt läuft darüber weich aus, statt hart abgeschnitten zu werden.
-    func softFooter() -> some View {
+    /// Fester Fuß unter einer Seite: deckend, mit klarer Haarlinie wie die Menüleiste. Kein Verlauf, sonst wirkt Text darüber blass.
+    func fixedFooter() -> some View {
         background(Palette.bg.ignoresSafeArea(edges: .bottom))
-            .overlay(alignment: .top) { SoftEdge(toTop: false).offset(y: -SoftEdge.height) }
+            .overlay(alignment: .top) { StopLine() }
     }
 }

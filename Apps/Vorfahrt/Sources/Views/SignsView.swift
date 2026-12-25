@@ -91,13 +91,13 @@ struct SignsView: View {
                     }
                 }
                 .padding(.top, 2)
-                groups.padding(.top, 14)
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: columns), alignment: .leading, spacing: 22) {
+                groups.padding(.top, 8)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: columns), alignment: .leading, spacing: 16) {
                     ForEach(all.filter { group == nil || $0.group == group }) { s in tile(s) }
                 }
-                .padding(.top, 24)
+                .padding(.top, 18)
                 Text(T("signs.gallery.note", all.count)).font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 28)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
             }
             .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 32)
         }
@@ -147,8 +147,8 @@ struct SignsView: View {
 
     private func tile(_ s: SignInfo) -> some View {
         Button { detail = s } label: {
-            VStack(spacing: 12) {
-                SignView(number: s.number, size: 82)
+            VStack(spacing: 10) {
+                SignView(number: s.number, size: 76)
                 // Drei schmale Spalten: Lange Wörter bekommen Trennstellen.
                 Text(SignCatalog.hyphenated(s.name)).font(AppFont.small).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
@@ -224,7 +224,7 @@ struct SignsView: View {
             }
         }
         .padding(.horizontal, 24).padding(.vertical, 10)
-        .softFooter()
+        .fixedFooter()
     }
 
     @ViewBuilder private func recognized(_ s: SignResult.Sign, note: String) -> some View {

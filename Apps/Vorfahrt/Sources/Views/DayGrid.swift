@@ -74,11 +74,13 @@ struct DayGrid: View {
         ctx.stroke(Path(r), with: .color(Palette.ink), lineWidth: 0.8)
     }
 
-    /// Monatsname unter der ersten Woche eines Monats, mit genug Abstand zum vorigen.
+    /// Jeder Monat, den das Bild zeigt, bekommt seinen Namen; stehen zwei zu dicht beieinander, alle kurz („Dez.“, „Jan.“).
     private func months(_ weeks: [Week]) -> some View {
-        GeometryReader { geo in
-            ForEach(Array(Self.monthColumns(weeks).enumerated()), id: \.offset) { _, item in
-                Text(item.date.formatted(.dateTime.month(.wide).locale(AppLang.locale)))
+        let list = Self.monthColumns(weeks)
+        let style: Date.FormatStyle = .dateTime.month(Self.needsShortMonths(list.map { $0.column }) ? .abbreviated : .wide).locale(AppLang.locale)
+        return GeometryReader { geo in
+            ForEach(Array(list.enumerated()), id: \.offset) { _, item in
+                Text(item.date.formatted(style))
                     .font(AppFont.text(14, relativeTo: .footnote)).foregroundStyle(Palette.muted).fixedSize()
                     .offset(x: geo.size.width / CGFloat(Self.maxWeeks) * CGFloat(item.column))
             }
@@ -87,17 +89,20 @@ struct DayGrid: View {
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
+    /// Erste Spalte: Monat des ersten Tages; danach jede Spalte, in der ein neuer Monat beginnt. Leere Plätze zählen nicht.
     static func monthColumns(_ weeks: [Week], calendar: Calendar = .current) -> [(column: Int, date: Date)] {
         var out: [(column: Int, date: Date)] = []
         for (i, w) in weeks.enumerated() {
-            // Zählt der Sonntag: In dieser Woche beginnt der Monat oder läuft schon.
-            guard let d = calendar.date(byAdding: .day, value: 6, to: w.monday) else { continue }
-            if let last = out.last {
-                if calendar.isDate(last.date, equalTo: d, toGranularity: .month) || i - last.column < 3 { continue }
-            }
-            if i > maxWeeks - 2 { continue }
-            out.append((i, d))
+            let place = i == 0 ? w.days.firstIndex { $0 != nil } : w.days.lastIndex { $0 != nil }
+            guard let place, let d = calendar.date(byAdding: .day, value: place, to: w.monday) else { continue }
+            if let last = out.last, calendar.isDate(last.date, equalTo: d, toGranularity: .month) { continue }
+            out.append((column: i, date: d))
         }
         return out
+    }
+
+    /// Ein ausgeschriebener Monat braucht zwei Spalten.
+    static func needsShortMonths(_ columns: [Int]) -> Bool {
+        zip(columns, columns.dropFirst()).contains { $1 - $0 < 2 } || (columns.last ?? 0) > maxWeeks - 2
     }
 }

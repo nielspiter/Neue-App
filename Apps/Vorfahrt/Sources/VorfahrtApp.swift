@@ -68,8 +68,7 @@ struct VorfahrtApp: App {
     }
 }
 
-/// Nach dem Fragebogen: wie viele Fragen heute, alle Tage bis zur Prüfung, wie weit man damit kommt (mit Wahl für mehr am Tag)
-/// und woraus die erste Etappe besteht.
+/// Nach dem Fragebogen: wie viele Fragen heute, alle Tage bis zur Prüfung, wie weit man damit kommt (mit Wahl für mehr am Tag).
 struct FirstPlanView: View {
     let onContinue: () -> Void
     @Environment(LearningStore.self) private var store
@@ -95,7 +94,6 @@ struct FirstPlanView: View {
                         .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
                     DayGrid().padding(.top, 22)
                     if !choices.isEmpty { pace.padding(.top, 26) }
-                    LegParts().padding(.top, 18)
                     if let limit = store.practiceLimit {
                         Text(T("plan.free", limit)).font(AppFont.small).foregroundStyle(Palette.muted)
                             .fixedSize(horizontal: false, vertical: true).padding(.top, 18)
@@ -105,7 +103,7 @@ struct FirstPlanView: View {
                 }
                 .padding(.horizontal, 24).padding(.bottom, 28)
             }
-            LaneButton(title: T("plan.go"), action: onContinue).padding(.horizontal, 24).padding(.vertical, 12).softFooter()
+            LaneButton(title: T("plan.go"), action: onContinue).padding(.horizontal, 24).padding(.vertical, 12).fixedFooter()
         }
         .asphalt()
     }
@@ -138,6 +136,6 @@ struct FirstPlanView: View {
     /// Sagt nur dann „alle Fragen“, wenn der Plan das bis zur Prüfung wirklich schafft.
     private var planLine: String {
         let total = store.bank.count, seen = store.seenAtExam(perDay: perDay)
-        return seen >= total ? T("plan.all", perDay, total) : T("plan.some", perDay, seen)
+        return seen >= total ? T("plan.all", perDay, total) : T("plan.some", perDay, seen, total)
     }
 }

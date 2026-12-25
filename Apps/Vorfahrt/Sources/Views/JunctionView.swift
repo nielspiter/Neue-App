@@ -14,12 +14,15 @@ struct JunctionView: View {
 
     enum Car: Hashable { case own, fromRight, fromLeft, oncoming }
 
-    var height: CGFloat { switch size { case .normal: 240; case .checked: 204; case .large: 200 } }
+    var height: CGFloat { switch size { case .normal: 240; case .checked: 180; case .large: 200 } }
     private var half: CGFloat { switch size { case .normal: 46; case .checked: 42; case .large: 36 } }
     private var carScale: CGFloat { switch size { case .normal: 1.02; case .checked: 0.92; case .large: 0.78 } }
     /// Näher an die Kreuzung, damit kein Auto am Rand abgeschnitten ist.
     private var closer: CGFloat { switch size { case .normal: 0; case .checked: 6; case .large: 7 } }
     private var middle: CGFloat { switch size { case .normal: 113; case .checked: 100; case .large: 100 } }
+
+    /// Nach dem Prüfen das ganze Bild etwas kleiner: Frage und Antworten sollen darunter ganz zu lesen sein.
+    private var zoom: CGFloat { size == .checked ? 0.88 : 1 }
 
     /// Wer steht wo und biegt links ab?
     static func cars(_ s: JunctionScene) -> [(car: Car, turnsLeft: Bool)] {
@@ -59,7 +62,10 @@ struct JunctionView: View {
     }
 
     var body: some View {
-        Canvas { ctx, size in
+        Canvas { base, full in
+            var ctx = base
+            ctx.scaleBy(x: zoom, y: zoom)
+            let size = CGSize(width: full.width / zoom, height: full.height / zoom)
             let c = CGPoint(x: size.width / 2, y: middle)
             ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.ground))
             ctx.fill(street(c, size), with: .color(Palette.asphalt))

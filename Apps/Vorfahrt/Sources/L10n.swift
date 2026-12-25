@@ -110,3 +110,27 @@ extension Double {
     /// Eine Nachkommastelle, z. B. "72,5".
     var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AppLang.locale)) }
 }
+
+/// Weiche Trennstellen für lange Wörter bei sehr großer Schrift. Ohne sie bricht iOS „entgegenkommt“ vor dem letzten Buchstaben um.
+enum Hyphens {
+    static func soft(_ text: String, language: String) -> String {
+        let locale = Locale(identifier: language) as CFLocale
+        guard CFStringIsHyphenationAvailableForLocale(locale) else { return text }
+        return text.components(separatedBy: " ").map { word($0, locale) }.joined(separator: " ")
+    }
+
+    private static func word(_ w: String, _ locale: CFLocale) -> String {
+        let length = (w as NSString).length
+        guard length >= 10 else { return w }
+        let out = NSMutableString(string: w)
+        var end = length - 2
+        // Von hinten nach vorn: So bleiben die Stellen davor gültig.
+        while end > 3 {
+            let at = CFStringGetHyphenationLocationBeforeIndex(w as CFString, end, CFRange(location: 0, length: length), 0, locale, nil)
+            guard at >= 3, at < end else { break }
+            out.insert("\u{00AD}", at: at)
+            end = at
+        }
+        return out as String
+    }
+}

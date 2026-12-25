@@ -40,6 +40,7 @@
 "exam.basis.one" = "Calculated from %ld of your answers.";
 "exam.chance" = "Chance of passing about %ld to %ld\U00A0%%";
 "exam.failedShort" = "failed";
+"exam.first" = "Practise first: %@";
 "exam.fiveRule" = "Two wrong 5-point questions always mean: not passed (German FeV, Annex 7).";
 "exam.freeUsed" = "You’ve used today’s free exam. There’s a new one tomorrow.";
 "exam.history" = "Past exams";
@@ -64,7 +65,6 @@
 "exam.quit.title" = "Leave the exam?";
 "exam.resume" = "Continue the exam you started";
 "exam.rules" = "%ld\U00A0questions, at most %ld\U00A0error points (German FeV, Annex 7).";
-"exam.shaky" = "Most shaky questions: %@";
 "exam.stand" = "As of December 2026. New scoring rules are planned from July 2027. Ask your driving school what applies to your date.";
 "exam.start" = "Start practice exam";
 "exam.state.answered" = "answered";
@@ -151,7 +151,7 @@
 "plan.kicker" = "Your plan";
 "plan.noDate" = "Without a date we plan for 4 weeks. Tap “change” to add it.";
 "plan.perDay" = "Questions a day";
-"plan.some" = "With %ld\U00A0questions a day you’ll cover %ld\U00A0questions before your exam.";
+"plan.some" = "With %ld\U00A0questions a day you’ll get to know %ld of %ld\U00A0questions before your exam. Repeats count towards the daily number.";
 "plan.title" = "Today: %ld\U00A0questions.";
 "plan.title.one" = "Today: %ld\U00A0question.";
 "q.finish" = "Let’s go";
@@ -182,6 +182,7 @@
 "quiz.quit.title" = "End this round?";
 "quiz.quit.yes" = "End";
 "quiz.right" = "Correct.";
+"quiz.rule" = "The rule behind it";
 "quiz.scene.a11y" = "Junction from above: your car is yellow and comes from below.";
 "quiz.several" = "More than one answer possible.";
 "quiz.state.missed" = "Missed: this one belongs too";
@@ -282,6 +283,7 @@
 "tab.today" = "Today";
 "tab.topics" = "Topics";
 "today.certainty" = "Certainty: %@";
+"today.count" = "%ld of %ld\U00A0questions";
 "today.days" = "%ld\U00A0days until your exam";
 "today.days.one" = "%ld\U00A0day until your exam";
 "today.daysAbout" = "About %ld\U00A0days until your exam";
@@ -296,24 +298,15 @@
 "today.go" = "Start stage";
 "today.legDone" = "Stage done";
 "today.limitDone" = "Done for today";
-"today.newMixed" = "New: mixed";
-"today.newSub" = "%ld\U00A0questions for the first time";
-"today.newSub.one" = "%ld\U00A0question for the first time";
-"today.newTopic" = "New: %@";
 "today.noDate" = "No exam date yet";
 "today.noEstimate" = "No estimate yet";
 "today.noEstimateText" = "Your first practice exam shows where you stand.";
 "today.of" = "of %ld\U00A0questions";
-"today.ofShort" = "of %ld";
 "today.practiceDue" = "Practise due ones (%ld)";
 "today.practiceNew" = "Practise new ones (%ld)";
 "today.resume" = "Keep going";
-"today.review" = "Review";
-"today.reviewSub" = "%ld\U00A0questions are due again today";
-"today.reviewSub.one" = "%ld\U00A0question is due again today";
 "today.sign" = "Sign of the day";
 "today.signAsk" = "What does it mean?";
-"today.signAskShort" = "Meaning?";
 "today.unseenText" = "Never seen yet: %ld. Carry on if you like.";
 "topic.behaviour" = "Behaviour in traffic";
 "topic.danger" = "Hazard awareness";
