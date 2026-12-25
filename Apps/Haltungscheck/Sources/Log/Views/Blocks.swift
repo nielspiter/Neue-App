@@ -15,7 +15,7 @@ struct MainButtonStyle: ButtonStyle {
             .foregroundStyle(isEnabled ? Brand.onInk : Brand.muted)
             .multilineTextAlignment(.center)
             .padding(.vertical, 8)
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 58)
             .background(isEnabled ? Brand.ink : Brand.surface2, in: RoundedRectangle(cornerRadius: 36, style: .continuous))
             .contentShape(Rectangle())
@@ -61,20 +61,35 @@ struct NumberUnit: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: points * 0.07) {
-            Text(value)
-                .font(isClock ? Brand.bigFixed(points).monospacedDigit() : Brand.bigFixed(points))
-                .kerning(-0.03 * points)
-                .foregroundStyle(color)
-                .contentTransition(.numericText())
+            if isClock, let last = value.last {
+                // Die letzte Ziffer rückt an die vorige heran (eine schmale 1 risse sonst ein Loch: „0:5 1“), der Platz bleibt gleich breit.
+                clock(value).hidden().overlay(alignment: .leading) {
+                    (Text(String(value.dropLast())).font(Brand.bigFixed(points).monospacedDigit()) + Text(String(last)).font(Brand.bigFixed(points)))
+                        .kerning(-0.03 * points)
+                        .foregroundStyle(color)
+                        .contentTransition(.numericText())
+                }
+            } else {
+                clock(value)
+            }
             if !unit.isEmpty {
                 Text(unit)
                     .font(Brand.bigFixed(max(points * 0.36, 13)))
-                    .foregroundStyle(Brand.muted)
+                    // Orange heißt „mehr als letztes Mal“; dann gehört die Einheit dazu.
+                    .foregroundStyle(color == Brand.accent ? color : Brand.muted)
             }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.45)
         .accessibilityElement(children: .combine)
+    }
+
+    private func clock(_ value: String) -> some View {
+        Text(value)
+            .font(isClock ? Brand.bigFixed(points).monospacedDigit() : Brand.bigFixed(points))
+            .kerning(-0.03 * points)
+            .foregroundStyle(color)
+            .contentTransition(.numericText())
     }
 }
 
@@ -89,6 +104,8 @@ struct PageTitle: View {
             .font(Brand.heading(.largeTitle))
             .kerning(-0.6)
             .foregroundStyle(Brand.ink)
+            // Ohne Sprachregel trennt iOS nur an den eigenen Stellen: „Schulter-drücken“, nie „Schulterdrü-cken“.
+            .typesettingLanguage(Locale.Language(identifier: "und"))
             .fixedSize(horizontal: false, vertical: true)
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .accessibilityAddTraits(.isHeader)
@@ -139,7 +156,7 @@ struct RowArrow: View {
     }
 }
 
-/// Runder Kopfknopf (Zurück, Schließen, Mehr) auf heller Fläche, 44 groß. In der ganzen App dieselbe Form.
+/// Runder Kopfknopf (Zurück, Schließen, Mehr), 44 groß, auf derselben hellen Fläche wie die übrigen Nebenknöpfe.
 struct HeadIcon: View {
     let symbol: String
 

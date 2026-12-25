@@ -788,7 +788,7 @@
 "paywall.row.year" = "Jährlich";
 "paywall.row.month" = "Monatlich";
 "paywall.row.permonth" = "%@ im Monat";
-"welcome.title" = "Mehr Gewicht, wenn du so weit bist";
+"welcome.title" = "Mehr Gewicht, wenn du so weit bist";
 "welcome.sub" = "Setfolio merkt sich jeden Satz und zeigt dir, was heute auf die Stange kommt.";
 "welcome.start" = "Los geht’s";
 "welcome.free" = "Ohne Konto. Dein Tagebuch bleibt auf dem iPhone.";
@@ -892,6 +892,8 @@
 "paywall.next.other" = "Und als nächste zum Beispiel";
 "paywall.next.more" = "%@ und mehr";
 "paywall.place.free" = "Noch frei";
+"paywall.bar.free" = "%d sind gratis";
+"paywall.bar.more" = "Weitere mit dem Abo";
 "paywall.row.notrial" = "ohne Probezeit";
 "set.log" = "Satz eintragen";
 "set.log.short" = "Eintragen";

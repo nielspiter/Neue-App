@@ -111,7 +111,7 @@ struct MeScreen: View {
                 .padding(.horizontal, -20)
         } else if typeSize.isAccessibilitySize {
             // Der Name gehört sichtbar zu seiner Zahl darüber: innen eng, zwischen den Übungen weit.
-            VStack(alignment: .leading, spacing: 40) {
+            VStack(alignment: .leading, spacing: 24) {
                 ForEach(shown) { LiftTile(item: $0, custom: custom, size: 36, alignment: .leading) }
             }
         } else {
@@ -251,11 +251,16 @@ struct LiftTile: View {
     var body: some View {
         let lift = LiftLibrary.lift(item.liftID, custom: custom)
         let unit = WeightUnit.current
+        let number = NumberUnit(value: unit.number(item.kg ?? 0), unit: unit.symbol, size: size, cap: 72)
+        let image = LiftImage(lift: lift, kg: item.kg, previous: item.before, place: .step).frame(width: 104, height: 74)
         VStack(alignment: alignment, spacing: 0) {
-            NumberUnit(value: unit.number(item.kg ?? 0), unit: unit.symbol, size: size, cap: 72)
-            LiftImage(lift: lift, kg: item.kg, previous: item.before, place: .step)
-                .frame(width: 104, height: 74)
-                .padding(.top, 6)
+            if alignment == .leading {
+                // Größte Schrift: Zahl und Bild nebeneinander, sonst füllt eine Übung die halbe Seite.
+                HStack(spacing: 8) { number; Spacer(minLength: 0); image }
+            } else {
+                number
+                image.padding(.top, 6)
+            }
             Text(lift.name.softHyphens)
                 .font(size > 34 ? Brand.font(.body, weight: .medium) : Brand.font(.subheadline))
                 .foregroundStyle(Brand.ink)

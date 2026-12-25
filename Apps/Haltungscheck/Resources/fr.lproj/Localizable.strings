@@ -550,9 +550,9 @@
 "feeling.3" = "Moyen";
 "feeling.4" = "Facile";
 "feeling.5" = "Très facile";
-"starter.full_a" = "Full body A";
+"starter.full_a" = "Corps entier A";
 "starter.full_a.d" = "Trois exercices de base à la barre plus une planche. Deux fois par semaine, en alternance avec B.";
-"starter.full_b" = "Full body B";
+"starter.full_b" = "Corps entier B";
 "starter.full_b.d" = "Soulevé de terre, développé militaire, tirage vertical et fentes. En alternance avec A.";
 "starter.home" = "À la maison, sans matériel";
 "starter.home.d" = "Squats, pompes, ponts fessiers et planches au poids du corps.";
@@ -892,6 +892,8 @@
 "paywall.next.other" = "Et ensuite, par exemple";
 "paywall.next.more" = "%@ et plus";
 "paywall.place.free" = "Encore libre";
+"paywall.bar.free" = "%d sont gratuites";
+"paywall.bar.more" = "D’autres avec l’abonnement";
 "paywall.row.notrial" = "sans essai gratuit";
 "set.log" = "Noter la série";
 "set.log.short" = "Noter";

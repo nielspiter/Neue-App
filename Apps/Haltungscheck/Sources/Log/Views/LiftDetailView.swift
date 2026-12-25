@@ -195,7 +195,21 @@ struct LiftDetailView: View {
                     .foregroundStyle(marksLast && index == points.count - 1 ? Brand.accent : Brand.ink)
                     .symbolSize(marksLast && index == points.count - 1 ? 110 : 40)
             }
-            .chartYScale(domain: .automatic(includesZero: false))
+            // Die Zahlen stehen links, rechts bleibt Luft für den letzten, größeren Punkt.
+            .chartYScale(domain: .automatic(includesZero: false), range: .plotDimension(padding: 8))
+            .chartXScale(range: .plotDimension(padding: 10))
+            .chartYAxis {
+                AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { _ in
+                    AxisGridLine().foregroundStyle(Brand.line)
+                    AxisValueLabel().font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
+                }
+            }
+            .chartXAxis {
+                AxisMarks(values: .automatic(desiredCount: 3)) { _ in
+                    AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(AppLanguage.locale))
+                        .font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
+                }
+            }
             .frame(height: 180)
             .accessibilityLabel(T("liftpage.chart.a11y", points.count))
         }

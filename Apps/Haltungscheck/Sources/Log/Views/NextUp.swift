@@ -180,12 +180,19 @@ struct LoadValue: View {
                     .font(Brand.font(.body, weight: .medium))
                     .foregroundStyle(Brand.accent)
             }
-            Text(value)
-                .font(Brand.number(.title3))
-                .foregroundStyle(Brand.ink)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(parts.number).font(Brand.big(24)).foregroundStyle(Brand.ink)
+                if !parts.unit.isEmpty { Text(parts.unit).font(Brand.font(.callout)).foregroundStyle(Brand.muted) }
+            }
         }
         .lineLimit(1)
         .fixedSize()
+    }
+
+    /// „55 kg“ in Zahl und Einheit; ohne geschütztes Leerzeichen bleibt alles zusammen.
+    private var parts: (number: String, unit: String) {
+        guard let gap = value.lastIndex(of: "\u{00A0}") else { return (value, "") }
+        return (String(value[..<gap]), String(value[value.index(after: gap)...]))
     }
 }
 

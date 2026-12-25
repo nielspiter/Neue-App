@@ -550,9 +550,9 @@
 "feeling.3" = "Gemiddeld";
 "feeling.4" = "Licht";
 "feeling.5" = "Heel licht";
-"starter.full_a" = "Full body A";
+"starter.full_a" = "Hele lichaam A";
 "starter.full_a.d" = "Drie basisoefeningen met de barbell plus een plank. Twee keer per week, afwisselend met B.";
-"starter.full_b" = "Full body B";
+"starter.full_b" = "Hele lichaam B";
 "starter.full_b.d" = "Deadlift, overhead press, lat pulldown en lunges. Afwisselen met A.";
 "starter.home" = "Thuis, zonder materiaal";
 "starter.home.d" = "Squats, push-ups, glute bridges en planks met je lichaamsgewicht.";
@@ -892,6 +892,8 @@
 "paywall.next.other" = "En daarna bijvoorbeeld";
 "paywall.next.more" = "%@ en meer";
 "paywall.place.free" = "Nog vrij";
+"paywall.bar.free" = "%d zijn gratis";
+"paywall.bar.more" = "Meer met het abonnement";
 "paywall.row.notrial" = "zonder proefperiode";
 "set.log" = "Set noteren";
 "set.log.short" = "Noteren";

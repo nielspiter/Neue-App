@@ -157,6 +157,9 @@ final class LoadBarTests: XCTestCase {
         XCTAssertEqual(three.places.compactMap { $0?.name }, StarterPlan.all.prefix(3).map(\.title))
         XCTAssertEqual(three.next?.id, "lower", "der nächste Plan mit der Langhantel")
         XCTAssertTrue(three.isFourth)
+        XCTAssertEqual(three.more.count, 3, "drei umrandete Scheiben")
+        XCTAssertEqual(three.more.first?.id, three.next?.id)
+        XCTAssertTrue(Set(three.more.map(\.id)).isDisjoint(with: StarterPlan.all.prefix(3).map(\.id)))
 
         let many = SetPaywall.Shelf(own: StarterPlan.all.map(routine))
         XCTAssertEqual(many.places.count, 3)

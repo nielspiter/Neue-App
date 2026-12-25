@@ -3,7 +3,8 @@ import StoreKit
 import SwiftData
 import PhotoCore
 
-/// Bezahlseite: die eigenen Routinen als Zeilen und darunter eine weitere, die mit dem Abo dazukäme.
+/// Bezahlseite: eine Stange mit einer Scheibe je Routine. Gefüllt sind die drei, die gratis sind, nur umrandet die, die mit dem Abo
+/// dazukämen. Bei größter Schrift stehen die Routinen stattdessen als Zeilen da.
 /// Zwei Preise, ein Knopf, ein Satz zu Abbuchung und Kündigung. Preise und Probetage kommen immer von Apple; ohne Antwort
 /// stehen keine da. Orange kommt hier nicht vor, denn es heißt überall „mehr als letztes Mal“.
 struct SetPaywall: View {
@@ -93,6 +94,8 @@ struct SetPaywall: View {
         let count: Int
         /// Erster Einsteiger-Plan, den es noch nicht gibt, möglichst einer mit der Langhantel.
         let next: StarterPlan?
+        /// Drei Pläne, die es noch nicht gibt, `next` zuerst: die umrandeten Scheiben.
+        let more: [StarterPlan]
 
         init(own: [Routine], free: Int = FreeLimits.routines) {
             let shown = own.prefix(free).map { Optional($0) }
@@ -100,7 +103,9 @@ struct SetPaywall: View {
             count = own.count
             let names = Set(own.map(\.name))
             let open = StarterPlan.all.filter { !names.contains($0.title) }
-            next = open.first { $0.barbellLift != nil } ?? open.first
+            let first = open.first { $0.barbellLift != nil } ?? open.first
+            next = first
+            more = Array(([first].compactMap { $0 } + open.filter { $0.id != first?.id }).prefix(3))
         }
 
         /// „Und als vierte zum Beispiel“ stimmt nur, solange die gratis Plätze noch reichen.
@@ -115,10 +120,11 @@ struct SetPaywall: View {
                 // Alles auf einer Seite. Passt es nicht, wird erst das Beispiel kleiner; reicht auch das nicht, rollt der obere
                 // Teil, und Preise und Knopf bleiben unten stehen.
                 ViewThatFits(in: .vertical) {
-                    column(image: 146)
-                    column(image: 104)
+                    column(image: 176)
+                    column(image: 148)
+                    column(image: 124)
                     ScrollView {
-                        intro(image: 104).padding(.bottom, 16)
+                        intro(image: 124).padding(.bottom, 16)
                     }
                     .safeAreaInset(edge: .bottom, spacing: 0) { offer.thumbPanel() }
                 }
@@ -152,10 +158,10 @@ struct SetPaywall: View {
     private func intro(image: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             title
-            shelf(image: image).padding(.top, 14)
+            RoutineBar(shelf: Shelf(own: routines), height: image).padding(.top, 18)
             explanation
                 .padding(.horizontal, 20)
-                .padding(.top, 14)
+                .padding(.top, 16)
         }
     }
 
@@ -166,12 +172,12 @@ struct SetPaywall: View {
         }
     }
 
-    /// Größte Schrift: Titel, was gratis bleibt, Preis und Knopf; die Routinen folgen darunter.
+    /// Größte Schrift: Titel, Preis und Knopf, danach was gratis bleibt und die Routinen.
     private var largeColumn: some View {
         VStack(alignment: .leading, spacing: 20) {
             title
-            explanation.padding(.horizontal, 20)
             offer.padding(.horizontal, 20)
+            explanation.padding(.horizontal, 20)
             shelf(image: 146)
         }
         .padding(.bottom, 20)
@@ -260,9 +266,11 @@ struct SetPaywall: View {
     }
 
     private var explanation: some View {
-        Text([core.paywall.freeNote, core.paywall.subheadline].compactMap { $0 }.joined(separator: " "))
+        Text([core.paywall.freeNote, core.paywall.subheadline].compactMap { $0 }.joined(separator: " ").softHyphens)
             .font(Brand.font(.body))
             .foregroundStyle(Brand.muted)
+            // Darüber passt „Gewichtsvorschläge“ in keine Zeile mehr und bräche mitten im Wort.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -461,6 +469,76 @@ struct SetPaywall: View {
                 notice = .failed(error.localizedDescription)
             }
         }
+    }
+}
+
+/// Eine Scheibe je Routine auf einer Stange. Gefüllt: gratis, mit den eigenen Namen. Umrandet: kämen mit dem Abo dazu, als Beispiel
+/// die Einsteiger-Pläne, die es noch nicht gibt. Darunter steht zu jeder Gruppe, was gilt.
+struct RoutineBar: View {
+    @Environment(\.colorScheme) private var scheme
+    let shelf: SetPaywall.Shelf
+    let height: CGFloat
+
+    var body: some View {
+        let own = shelf.places.map { $0?.name ?? T("paywall.place.free") }
+        let more = (0..<3).map { $0 < shelf.more.count ? shelf.more[$0].title : "" }
+        HStack(alignment: .top, spacing: 7) {
+            group(own, isFilled: true, caption: T("paywall.bar.free", shelf.places.count))
+            group(more, isFilled: false, caption: T("paywall.bar.more"))
+        }
+        .padding(.leading, 34)
+        .padding(.trailing, 20)
+        .background(alignment: .top) {
+            // Stange von Rand zu Rand, links der Bund vor der ersten Scheibe.
+            ZStack(alignment: .leading) {
+                Rectangle().fill(LinearGradient(gradient: LoadColors.steel, startPoint: .top, endPoint: .bottom)).frame(height: 12)
+                RoundedRectangle(cornerRadius: 3).fill(LinearGradient(gradient: LoadColors.steel, startPoint: .top, endPoint: .bottom))
+                    .frame(width: 10, height: 40)
+                    .padding(.leading, 20)
+            }
+            .frame(height: height)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("paywall.bar.free", shelf.places.count) + ": " + own.joined(separator: ", ") + ". "
+                            + T("paywall.bar.more") + ": " + more.filter { !$0.isEmpty }.joined(separator: ", "))
+    }
+
+    private func group(_ names: [String], isFilled: Bool, caption: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 7) {
+                ForEach(Array(names.enumerated()), id: \.offset) { _, name in plate(name, isFilled: isFilled) }
+            }
+            .frame(height: height)
+            Text(caption)
+                .font(Brand.font(.body, weight: .medium))
+                .foregroundStyle(Brand.ink)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func plate(_ name: String, isFilled: Bool) -> some View {
+        let tone = LoadColors.of(scheme).plate
+        let shape = RoundedRectangle(cornerRadius: 11, style: .continuous)
+        return GeometryReader { geo in
+            // Der Name läuft an der Scheibe hoch.
+            Text(name)
+                .font(Brand.font(.body, weight: .medium))
+                .foregroundStyle(isFilled ? (scheme == .dark ? tone.number : Color.white) : Brand.ink)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
+                .frame(width: max(geo.size.height - 20, 10), height: max(geo.size.width - 6, 10))
+                .rotationEffect(.degrees(-90))
+                .frame(width: geo.size.width, height: geo.size.height)
+        }
+        .background {
+            if isFilled { shape.fill(LinearGradient(gradient: tone.sides, startPoint: .top, endPoint: .bottom)) } else { shape.fill(Brand.page) }
+        }
+        .overlay { if !isFilled { shape.strokeBorder(Brand.ink, lineWidth: 2) } }
     }
 }
 

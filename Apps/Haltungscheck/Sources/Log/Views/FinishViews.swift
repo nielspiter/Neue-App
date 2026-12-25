@@ -350,6 +350,9 @@ struct WorkoutSummaryView: View {
         } else {
             ViewThatFits(in: .vertical) {
                 page(facts, image: 236)
+                page(facts, image: 222)
+                page(facts, image: 208)
+                page(facts, image: 194)
                 page(facts, image: 180)
                 page(facts, image: 130)
                 ScrollView { content(facts, image: 180).padding(.bottom, 20) }

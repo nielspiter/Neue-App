@@ -49,6 +49,7 @@ struct HistoryScreen: View {
                 if !workouts.isEmpty {
                     StreakBand(workouts: workouts, goal: goal)
                         .padding(.top, 18)
+                        .padding(.bottom, 10)
                     ForEach(HistoryMonth.group(workouts)) { month in
                         if !month.isCurrent {
                             SectionTitle(month.title)
@@ -215,8 +216,9 @@ struct TimelineRow: View {
     static func picked(_ lifted: [LiftLoad.Lifted]) -> [LiftLoad.Lifted] { Array(lifted.prefix(shown)) }
 
     /// „1 weitere Übung“, „2 weitere Übungen“; nichts, wenn alle dastehen.
-    static func rest(_ lifted: [LiftLoad.Lifted]) -> String? {
-        let open = lifted.count - shown
+    /// `done`: alle Übungen des Trainings, auch solche ohne Gewicht, die oben nicht stehen können.
+    static func rest(_ lifted: [LiftLoad.Lifted], done: Int = 0) -> String? {
+        let open = max(lifted.count, done) - min(lifted.count, shown)
         guard open > 0 else { return nil }
         return open == 1 ? T("history.more.one") : T("history.more", open)
     }
@@ -234,7 +236,7 @@ struct TimelineRow: View {
                     }
                 }
                 .padding(.top, 7)
-                if let rest = Self.rest(lifted) {
+                if let rest = Self.rest(lifted, done: Set(workout.entries.map(\.liftID)).filter { !LogMath.doneSets(of: $0, in: workout.entries).isEmpty }.count) {
                     Text(rest)
                         .font(Brand.font(.subheadline))
                         .foregroundStyle(Brand.muted)
@@ -251,6 +253,12 @@ struct TimelineRow: View {
         .padding(.vertical, 16)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    /// Der Name ohne sein letztes Wort; ein einzelnes Wort bleibt ganz.
+    static func shorter(_ name: String) -> String {
+        let words = name.split(separator: " ")
+        return words.count > 1 ? words.dropLast().joined(separator: " ") : name
     }
 
     private var date: String {
@@ -291,11 +299,14 @@ struct TimelineRow: View {
 
     private func line(_ item: LiftLoad.Lifted, entries: [LoggedExercise]) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(lift(item).name)
-                .foregroundStyle(Brand.muted)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            // Alle Namen gleich groß. Ein zu langer verliert erst sein letztes Wort („Schulterdrücken stehend“), dann wird er gekürzt.
+            ViewThatFits(in: .horizontal) {
+                Text(lift(item).name).lineLimit(1).fixedSize()
+                Text(Self.shorter(lift(item).name)).lineLimit(1).fixedSize()
+                Text(lift(item).name).lineLimit(1)
+            }
+            .foregroundStyle(Brand.muted)
+            .frame(maxWidth: .infinity, alignment: .leading)
             Text(WorkoutLifts.value(item, entries: entries, measure: lift(item).measure))
                 .foregroundStyle(Brand.ink)
                 .fixedSize()

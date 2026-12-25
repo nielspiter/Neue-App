@@ -252,9 +252,11 @@ struct ActiveWorkoutView: View {
         }
         .screenBackground()
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            // Bei sehr großer Schrift rollt der Knopf mit, damit er nichts verdeckt.
             if !typeSize.isAccessibilitySize {
                 actions(current, focus: focus, step: step).thumbPanel(hasLine: isScrolled)
+            } else if let focus, let step {
+                // Bei sehr großer Schrift rollt alles mit bis auf den einen Knopf, den man nach jedem Satz braucht.
+                doneButton(focus, step: step).thumbPanel()
             }
         }
     }
@@ -384,7 +386,7 @@ struct ActiveWorkoutView: View {
                 adviceButton(entry, step: step)
                     .padding(.top, 6)
                 if isLarge {
-                    actions(current, focus: entry, step: step)
+                    repsPicker(entry, step: step)
                         .padding(.horizontal, 20)
                         .padding(.top, 16)
                     SetLoad(ready: step.ready, lift: step.lift, previousKg: step.before?.kg, onPlates: { platesFor = entry })
@@ -422,7 +424,6 @@ struct ActiveWorkoutView: View {
         VStack(alignment: .leading, spacing: 2) {
             PageTitle(lift.name.softHyphens)
             Group {
-                if typeSize.isAccessibilitySize { Text(position(entry)).foregroundStyle(Brand.ink) }
                 if let step { Text(step.caption) }
                 if isInSuperset(entry) { Text(T("superset.chip")) }
                 if !entry.note.isEmpty { Text(entry.note) }
@@ -468,15 +469,8 @@ struct ActiveWorkoutView: View {
     private func actions(_ current: ActiveWorkout, focus: LoggedExercise?, step: CurrentStep?) -> some View {
         if let entry = focus, let step {
             VStack(spacing: 0) {
-                if showsWeight(entry, step: step) {
-                    RepsPicker(set: step.set, ready: step.ready, lift: step.lift, target: entry.targetReps,
-                               onChange: { session.update($0, in: entry.id) })
-                        .id(step.set.id)
-                        .padding(.bottom, 18)
-                }
-                Button(doneTitle(step)) { complete(step.ready, in: entry.id) }
-                    .buttonStyle(MainButtonStyle())
-                    .disabled((step.ready.reps ?? 0) <= 0)
+                repsPicker(entry, step: step)
+                doneButton(entry, step: step)
             }
         } else if let entry = focus {
             VStack(spacing: 10) {
@@ -498,6 +492,22 @@ struct ActiveWorkoutView: View {
             Button(T("workout.finish")) { finishTapped() }
                 .buttonStyle(MainButtonStyle())
         }
+    }
+
+    @ViewBuilder
+    private func repsPicker(_ entry: LoggedExercise, step: CurrentStep) -> some View {
+        if showsWeight(entry, step: step) {
+            RepsPicker(set: step.set, ready: step.ready, lift: step.lift, target: entry.targetReps,
+                       onChange: { session.update($0, in: entry.id) })
+                .id(step.set.id)
+                .padding(.bottom, 18)
+        }
+    }
+
+    private func doneButton(_ entry: LoggedExercise, step: CurrentStep) -> some View {
+        Button(doneTitle(step)) { complete(step.ready, in: entry.id) }
+            .buttonStyle(MainButtonStyle())
+            .disabled((step.ready.reps ?? 0) <= 0)
     }
 
     private func doneTitle(_ step: CurrentStep) -> String {

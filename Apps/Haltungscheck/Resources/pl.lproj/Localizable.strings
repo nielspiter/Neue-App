@@ -892,6 +892,8 @@
 "paywall.next.other" = "A jako następna na przykład";
 "paywall.next.more" = "%@ i inne";
 "paywall.place.free" = "Jeszcze wolne";
+"paywall.bar.free" = "%d są darmowe";
+"paywall.bar.more" = "Więcej w subskrypcji";
 "paywall.row.notrial" = "bez okresu próbnego";
 "set.log" = "Zapisz serię";
 "set.log.short" = "Zapisz";
