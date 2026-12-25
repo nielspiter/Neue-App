@@ -189,7 +189,7 @@ struct FolderRow: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 1)
             if !folder.conversations.isEmpty {
-                ShortBands(conversations: folder.conversations, full: full, limit: 6).padding(.top, 12)
+                ShortBands(conversations: folder.conversations, full: full, limit: 6, lane: 13).padding(.top, 12)
             }
         }
         .padding(.top, 16).padding(.bottom, 18)

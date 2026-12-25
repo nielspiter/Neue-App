@@ -1208,12 +1208,14 @@ struct PlayerBand: View {
 
     private typealias P = AppRecipe.Palette
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Ganz am Anfang drängte sich der Zeiger mit dem ersten Stück und seinem Fähnchen; „00:00“ sagt dort schon alles.
+    private var isResting: Bool { dragged == nil && !player.isPlaying && player.currentTime < 0.5 }
 
     var body: some View {
         let time = dragged ?? player.currentTime
         VStack(spacing: 0) {
             GeometryReader { geo in
-                ConversationBand(band: band, pointer: time, hits: spots, separatesOthers: true, ground: P.card)
+                ConversationBand(band: band, pointer: isResting ? nil : time, hits: spots, separatesOthers: true, ground: P.card)
                     .contentShape(Rectangle().inset(by: -8))
                     .gesture(DragGesture(minimumDistance: 0)
                         .onChanged { dragged = target($0, width: geo.size.width) }

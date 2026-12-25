@@ -3,7 +3,7 @@
 "tab.folders" = "Mappen";
 "tab.record" = "Opnemen";
 "tab.search" = "Zoeken";
-"tab.me" = "Ik";
+"tab.me" = "Profiel";
 "common.add" = "Toevoegen";
 "common.cancel" = "Annuleren";
 "common.more" = "Meer";
@@ -28,7 +28,7 @@
 "rec.resume" = "Verder";
 "rec.stop" = "Stop";
 "rec.waiting" = "Begin gewoon te praten. De tekst verschijnt hier.";
-"rec.noTranscript" = "Uw iPhone kan deze taal niet zonder internet uitschrijven. Het geluid wordt wel opgenomen. Een andere taal kiest u onder Ik.";
+"rec.noTranscript" = "Uw iPhone kan deze taal niet zonder internet uitschrijven. Het geluid wordt wel opgenomen. Een andere taal kiest u onder Profiel.";
 "rec.error.mic" = "Zonder toegang tot de microfoon kan Fonotinta niet opnemen. Sta dit toe in Instellingen.";
 "rec.error.start" = "De opname kon niet worden gestart. Probeer het opnieuw.";
 "transcript.tab.text" = "Transcript";
@@ -95,7 +95,7 @@
 "search.places.one" = "1 plek in 1 gesprek";
 "search.none" = "Niets gevonden.";
 "search.hint" = "Doorzoekt alle transcripten op deze iPhone.";
-"me.title" = "Ik";
+"me.title" = "Profiel";
 "me.appLanguage" = "Taal van de app";
 "me.appLanguage.system" = "Zoals de iPhone";
 "me.language" = "Herkenningstaal";
@@ -192,7 +192,7 @@
 "transcript.redo.go" = "Opnieuw schrijven";
 "transcript.redo.working" = "Transcript wordt gemaakt: %d%%";
 "transcript.redo.nothing" = "In de opname is geen spraak herkend. Het bestaande transcript blijft staan.";
-"transcript.redo.unsupported" = "Uw iPhone kan de taal van dit gesprek nog niet zonder internet uitschrijven. Onder Ik › Herkenningstaal ziet u hoe u die downloadt.";
+"transcript.redo.unsupported" = "Uw iPhone kan de taal van dit gesprek nog niet zonder internet uitschrijven. Onder Profiel › Herkenningstaal ziet u hoe u die downloadt.";
 "transcript.redo.failed" = "Het transcript kon niet worden gemaakt. Het bestaande blijft staan. Probeer het opnieuw.";
 "summary.again" = "Opnieuw samenvatten";
 "summary.working.share" = "Bezig met samenvatten: %d%%";
@@ -204,7 +204,7 @@
 "me.language.load" = "Taalpakket van Apple downloaden";
 "me.language.loading" = "Wordt gedownload …";
 "me.language.loadFailed" = "Het downloaden is niet gelukt. Controleer de internetverbinding.";
-"demo.fill" = "Ja, precies.|Goed, dat noteer ik.|Ik begrijp het.|In orde.|En daarna?";
+"demo.fill" = "Ja, precies.|Dat is goed om te weten.|Sinds wanneer is dat zo?|Ongeveer sinds de zomer.|En hoe vaak komt dat voor?|Zo’n twee keer per week.|Dan bekijken we dat beter.|Dat klinkt verstandig.|Hebt u verder nog vragen?|Op dit moment niet.|Ik leg het graag nog eens uit.|Ja, dat zou fijn zijn.|Het duurt maar een paar minuten.|Daar maak ik tijd voor.";
 "transcript.copy" = "Kopieer";
 /* Lücken, Rettung, Bezahlseite und Einstieg (22.12.2026, zweiter Durchgang) */
 "common.retry" = "Opnieuw proberen";
@@ -265,8 +265,8 @@
 "plus.cta.trial" = "%d dagen gratis proberen";
 "plus.fine" = "%@. Wordt automatisch verlengd tot u opzegt. Opzeggen kan altijd bij Apple.";
 "plus.fine.trial" = "Eerste afschrijving op %1$@: %2$@. Wordt jaarlijks verlengd. Opzegbaar bij Apple tot 24 uur ervoor.";
-"plus.reminder" = "We herinneren u op dag %d, voordat de gratis dagen aflopen.";
-"plus.reminder.ask" = "Als u meldingen toestaat, herinneren we u op dag %d, voordat de gratis dagen aflopen.";
+"plus.reminder" = "We herinneren u op %@, voordat de gratis dagen aflopen.";
+"plus.reminder.ask" = "Als u meldingen toestaat, herinneren we u op %@, voordat de gratis dagen aflopen.";
 "plus.reminder.body" = "Uw gratis dagen lopen bijna af. Als u niets doet, begint het abonnement. Opzeggen kan bij Apple.";
 "plus.noPrices" = "De prijzen kunnen nu niet worden geladen. Controleer uw internetverbinding.";
 "plus.pending" = "De aankoop wacht op goedkeuring. Daarna is Fonotinta Plus meteen actief.";
@@ -317,8 +317,12 @@
 "rec.halt.saved" = "Tot %@ is alles bewaard.";
 "rec.halt.stop" = "Stoppen en bewaren";
 "rec.halt.resume" = "Verder opnemen";
-"speaker.open.one" = "Nog 1 alinea zonder naam";
-"speaker.open" = "Nog %d alinea’s zonder naam";
+"speaker.progress" = "%1$d van %2$d alinea’s met naam";
+"speaker.swipe" = "Meerdere tegelijk: veeg over de strook.";
+"speaker.selected" = "Gekozen alinea’s: %d";
+"speaker.done" = "Benoemde alinea’s: %d";
+"speaker.undo" = "Ongedaan maken";
+"speaker.alternate" = "Vanaf hier om de beurt";
 "speaker.next" = "Daarna";
 "speaker.rest.one" = "Ook voor de alinea erna";
 "speaker.rest" = "Ook voor de %d alinea’s erna";
@@ -340,8 +344,6 @@
 "me.datasheet.open" = "Gegevensblad bekijken";
 "plus.s.talks" = "Onbeperkt gesprekken in plaats van %d per week";
 "plus.s.folders" = "Onbeperkt mappen, pdf en ondertitels";
-"plus.s.summary" = "Samenvatting met taken";
-"plus.s.summary.needs" = "Met Apple Intelligence, vanaf iOS 26";
-"plus.sample" = "Voorbeeld";
+"plus.s.summary" = "Samenvatting met taken (met Apple Intelligence, vanaf iOS 26)";
 "plus.noTrial" = "zonder gratis dagen";
 "plus.fine.trial.monthly" = "Eerste afschrijving op %1$@: %2$@. Wordt maandelijks verlengd. Opzegbaar bij Apple tot 24 uur ervoor.";

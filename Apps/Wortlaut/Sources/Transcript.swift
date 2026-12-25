@@ -68,6 +68,46 @@ enum SpeakerScope: Equatable {
         }
     }
 
+    /// Alle Namen in der Reihenfolge ihres Auftretens.
+    static func names(in segments: [Segment]) -> [String] {
+        var result: [String] = []
+        for case let name? in segments.map(\.speaker) where !name.isEmpty && !result.contains(name) { result.append(name) }
+        return result
+    }
+
+    /// Gibt den Absätzen ohne Namen ab `id` abwechselnd die beiden bekannten Namen, beginnend mit dem, der davor nicht sprach.
+    /// Schon vergebene Namen bleiben. `nil`, wenn es nicht genau zwei Personen gibt oder davor niemand benannt ist.
+    static func alternating(from id: UUID, in segments: [Segment]) -> [Segment]? {
+        let names = Self.names(in: segments)
+        guard names.count == 2, let index = segments.firstIndex(where: { $0.id == id }), (segments[index].speaker ?? "").isEmpty,
+              var last = segments[..<index].last(where: { !($0.speaker ?? "").isEmpty })?.speaker else { return nil }
+        var result = segments
+        for i in index..<result.count {
+            if let name = result[i].speaker, !name.isEmpty { last = name; continue }
+            last = last == names[0] ? names[1] : names[0]
+            result[i].speaker = last
+        }
+        return result
+    }
+
+    /// Absätze, über die gewischt wurde. Sind darunter welche ohne Namen, gelten nur diese; vergebene Namen bleiben dann stehen.
+    static func touched(from: Double, to: Double, in segments: [Segment]) -> [UUID] {
+        let start = min(from, to), end = max(from, to)
+        let inside = segments.filter { $0.end > start && $0.start < end }
+        let open = inside.filter { ($0.speaker ?? "").isEmpty }
+        return (open.isEmpty ? inside : open).map(\.id)
+    }
+
+    static func assign(_ name: String, to ids: [UUID], in segments: [Segment]) -> [Segment] {
+        let chosen = Set(ids)
+        return segments.map { segment in
+            guard chosen.contains(segment.id) else { return segment }
+            var named = segment
+            named.speaker = name
+            return named
+        }
+    }
+
     static func assign(_ name: String?, to id: UUID, scope: SpeakerScope, in segments: [Segment]) -> [Segment] {
         guard let index = segments.firstIndex(where: { $0.id == id }) else { return segments }
         var result = segments

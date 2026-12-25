@@ -63,9 +63,7 @@ struct RecordingTrack: View, Animatable {
             let x = min(size.width - 10, max(0, size.width * layout.position(of: mark)))
             let isNew = index == band.marks.count - 1
             let lift = isNew && !reduceMotion ? CGFloat(1 - drop) * -16 : 0
-            var flag = context
-            flag.opacity = isNew ? drop : 1
-            flag.fill(ConversationBand.flag(x: x, foot: axis + lift, top: 6 + lift), with: .color(P.ink))
+            context.fill(ConversationBand.flag(x: x, foot: axis + lift, top: 6 + lift), with: .color(P.ink))
         }
         if mode == .halted {
             dash(in: context, from: min(dot + 4, size.width - 20), to: min(dot + 48, size.width))

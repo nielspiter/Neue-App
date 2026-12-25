@@ -3,7 +3,7 @@
 "tab.folders" = "Folders";
 "tab.record" = "Record";
 "tab.search" = "Search";
-"tab.me" = "Me";
+"tab.me" = "Profile";
 "common.add" = "Add";
 "common.cancel" = "Cancel";
 "common.more" = "More";
@@ -28,7 +28,7 @@
 "rec.resume" = "Resume";
 "rec.stop" = "Stop";
 "rec.waiting" = "Just start talking. The text appears here.";
-"rec.noTranscript" = "Your iPhone can’t transcribe this language offline. Audio is still recorded. Choose another language under Me.";
+"rec.noTranscript" = "Your iPhone can’t transcribe this language offline. Audio is still recorded. Choose another language under Profile.";
 "rec.error.mic" = "Fonotinta needs microphone access to record. Please allow it in Settings.";
 "rec.error.start" = "The recording couldn’t start. Please try again.";
 "transcript.tab.text" = "Transcript";
@@ -95,7 +95,7 @@
 "search.places.one" = "1 place in 1 conversation";
 "search.none" = "Nothing found.";
 "search.hint" = "Searches every transcript on this iPhone.";
-"me.title" = "Me";
+"me.title" = "Profile";
 "me.appLanguage" = "App language";
 "me.appLanguage.system" = "Same as iPhone";
 "me.language" = "Recognition language";
@@ -192,7 +192,7 @@
 "transcript.redo.go" = "Write again";
 "transcript.redo.working" = "Creating transcript: %d%%";
 "transcript.redo.nothing" = "No speech was recognised in the recording. The existing transcript is kept.";
-"transcript.redo.unsupported" = "Your iPhone can’t transcribe this conversation’s language offline yet. See Me › Recognition language for how to download it.";
+"transcript.redo.unsupported" = "Your iPhone can’t transcribe this conversation’s language offline yet. See Profile › Recognition language for how to download it.";
 "transcript.redo.failed" = "The transcript couldn’t be created. The existing one is kept. Please try again.";
 "summary.again" = "Summarise again";
 "summary.working.share" = "Summarising: %d%%";
@@ -204,7 +204,7 @@
 "me.language.load" = "Download language from Apple";
 "me.language.loading" = "Downloading language …";
 "me.language.loadFailed" = "The download didn’t work. Please check your internet connection.";
-"demo.fill" = "Yes, exactly.|Good, I’ll make a note.|I see.|All right.|And what happens after that?";
+"demo.fill" = "Yes, exactly.|That’s good to know.|How long has it been like this?|Since the summer, roughly.|And how often does that happen?|About twice a week.|Then let’s take a closer look.|That sounds sensible.|Any other questions about it?|Not right now.|I’m happy to explain it again.|Yes, that would be nice.|It only takes a few minutes.|I’ll make time for that.";
 "transcript.copy" = "Copy";
 /* Lücken, Rettung, Bezahlseite und Einstieg (22.12.2026, zweiter Durchgang) */
 "common.retry" = "Try again";
@@ -265,8 +265,8 @@
 "plus.cta.trial" = "Try free for %d days";
 "plus.fine" = "%@. Renews automatically until you cancel. Cancel anytime with Apple.";
 "plus.fine.trial" = "First charge on %1$@: %2$@. Renews yearly. Cancel with Apple up to 24 hours before.";
-"plus.reminder" = "We’ll send a reminder on day %d, before the free days end.";
-"plus.reminder.ask" = "If you allow notifications, we’ll remind you on day %d, before the free days end.";
+"plus.reminder" = "We’ll send a reminder on %@, before the free days end.";
+"plus.reminder.ask" = "If you allow notifications, we’ll remind you on %@, before the free days end.";
 "plus.reminder.body" = "Your free days end soon. If you do nothing, the subscription starts. You can cancel with Apple.";
 "plus.noPrices" = "Prices can’t be loaded right now. Please check your internet connection.";
 "plus.pending" = "The purchase is waiting for approval. Fonotinta Plus is active right after that.";
@@ -317,8 +317,12 @@
 "rec.halt.saved" = "Everything up to %@ is saved.";
 "rec.halt.stop" = "Stop and save";
 "rec.halt.resume" = "Keep recording";
-"speaker.open.one" = "1 paragraph still open";
-"speaker.open" = "%d paragraphs still open";
+"speaker.progress" = "%1$d of %2$d paragraphs named";
+"speaker.swipe" = "Several at once: swipe across the strip.";
+"speaker.selected" = "Paragraphs selected: %d";
+"speaker.done" = "Paragraphs named: %d";
+"speaker.undo" = "Undo";
+"speaker.alternate" = "Take turns from here";
 "speaker.next" = "Up next";
 "speaker.rest.one" = "Also for the paragraph after it";
 "speaker.rest" = "Also for the %d paragraphs after it";
@@ -340,8 +344,6 @@
 "me.datasheet.open" = "View data sheet";
 "plus.s.talks" = "Unlimited conversations, not %d a week";
 "plus.s.folders" = "Unlimited folders, PDF and subtitles";
-"plus.s.summary" = "Summary with to-dos";
-"plus.s.summary.needs" = "With Apple Intelligence, iOS 26 or later";
-"plus.sample" = "Example";
+"plus.s.summary" = "Summary with to-dos (with Apple Intelligence, iOS 26 or later)";
 "plus.noTrial" = "no free days";
 "plus.fine.trial.monthly" = "First charge on %1$@: %2$@. Renews monthly. Cancel with Apple up to 24 hours before.";

@@ -26,10 +26,10 @@ Ton und Text werden von der App nie übertragen.
 - Markenzeichen: **Gesprächsstreifen** (`Band`, `BandLayout`, `ConversationBand`): oben die anderen, unten „Ich“, ohne Namen grau
   in der Mitte; dritte und weitere Personen im zweiten Ton. Immer aus den echten Absätzen berechnet. Fähnchen = markiert,
   gestrichelte Lücke = kein Ton. In der Abschrift zugleich Abspielleiste, in der Suche mit voll gefärbten Fundstellen auf blassem Rest, in Ordnern
-  und unter Ich als kurze Streifen (Länge = Dauer). Bei der Aufnahme läuft er als graue Spur mit Faden zum Text (`RecordingTrack`).
-- Schutz: Blatt „Sind alle einverstanden?“ mit Satz zum Vorlesen vor jeder Aufnahme (ab Werk an, unter Ich abschaltbar, vor der
+  und unter Profil als kurze Streifen (Länge = Dauer). Bei der Aufnahme läuft er als graue Spur mit Faden zum Text (`RecordingTrack`).
+- Schutz: Blatt „Sind alle einverstanden?“ mit Satz zum Vorlesen vor jeder Aufnahme (ab Werk an, unter Profil abschaltbar, vor der
   allerersten immer), dazu während der ganzen Aufnahme die Zeile „Alle sind einverstanden“ (ist die Frage abgeschaltet: als Frage).
-- Datenblatt (in der App unter Ich): gespeichert Ton, Text, Ordner, Einstellungen; übertragen: nichts.
+- Datenblatt (in der App unter Profil): gespeichert Ton, Text, Ordner, Einstellungen; übertragen: nichts.
 - Datenschutz/Hilfe: `docs/wortlaut/privacy.html`, `docs/wortlaut/support.html` (Name/Anschrift/E-Mail fehlen noch).
 - Bildschirmfotos: `screenshots.txt`, 01 bis 20 heißen wie die Bilder des Entwurfs. Beispiele: `-seedDemo YES` (ersetzt immer alles
   Frühere), leer: `-seedEmpty YES`, fester Tag: `-shotDay 2026-12-17`; dazu `-startTab`, `-openFirst`, `-openNumber`, `-shotTime`,

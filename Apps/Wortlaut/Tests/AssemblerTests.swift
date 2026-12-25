@@ -110,6 +110,32 @@ final class AssemblerTests: XCTestCase {
         XCTAssertEqual(SpeakerScope.others(of: segments[2].id, scope: .one, in: segments), 0)
     }
 
+    // Zwei Personen: ab einer Stelle im Wechsel; vergebene Namen bleiben und geben den Takt vor.
+    func testAlternatingNames() throws {
+        func list(_ names: [String?]) -> [Segment] {
+            names.enumerated().map { Segment(start: Double($0.offset), end: Double($0.offset) + 1, text: "a", speaker: $0.element) }
+        }
+        let two = list(["A", "B", nil, nil, "A", nil, nil])
+        XCTAssertEqual(SpeakerScope.alternating(from: two[2].id, in: two)?.map(\.speaker), ["A", "B", "A", "B", "A", "B", "A"])
+        XCTAssertEqual(SpeakerScope.alternating(from: two[5].id, in: two)?.map(\.speaker), ["A", "B", nil, nil, "A", "B", "A"])
+        XCTAssertNil(SpeakerScope.alternating(from: two[1].id, in: two), "Der Absatz hat schon einen Namen")
+        let one = list(["A", nil, nil]), three = list(["A", "B", "C", nil]), late = list([nil, "A", "B"])
+        XCTAssertNil(SpeakerScope.alternating(from: one[1].id, in: one))
+        XCTAssertNil(SpeakerScope.alternating(from: three[3].id, in: three))
+        XCTAssertNil(SpeakerScope.alternating(from: late[0].id, in: late), "Davor spricht niemand mit Namen")
+    }
+
+    // Wischen über den Streifen: Schon benannte Absätze werden nicht nebenbei überschrieben.
+    func testSwipedParagraphs() {
+        let segments = [Segment(start: 0, end: 10, text: "a", speaker: "A"), Segment(start: 11, end: 20, text: "b"),
+                        Segment(start: 21, end: 30, text: "c"), Segment(start: 31, end: 40, text: "d", speaker: "B")]
+        let ids = SpeakerScope.touched(from: 25, to: 5, in: segments)
+        XCTAssertEqual(ids, [segments[1].id, segments[2].id])
+        XCTAssertEqual(SpeakerScope.assign("C", to: ids, in: segments).map(\.speaker), ["A", "C", "C", "B"])
+        XCTAssertEqual(SpeakerScope.touched(from: 32, to: 39, in: segments), [segments[3].id], "Nur Benannte: eine Korrektur")
+        XCTAssertTrue(SpeakerScope.touched(from: 50, to: 60, in: segments).isEmpty)
+    }
+
     // P8: Untertitel höchstens 84 Zeichen und 7 Sekunden, ohne Textverlust.
     func testSubtitlesAreShort() {
         let sentence = "Wir treffen uns am Donnerstag um neun Uhr im großen Saal und gehen die Liste gemeinsam durch."

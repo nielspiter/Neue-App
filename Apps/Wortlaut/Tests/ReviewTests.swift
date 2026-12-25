@@ -146,12 +146,18 @@ final class ReviewTests: XCTestCase {
         XCTAssertNil(PlusPlan.reminderDay(trialDays: 0))
         let now = Date(timeIntervalSince1970: 1_798_138_800)
         XCTAssertEqual(try XCTUnwrap(PlusPlan.reminderDate(trialDays: 7, from: now)).timeIntervalSince(now), 5 * 86_400)
+        // Satz und Band nennen denselben Kalendertag, zwei Tage vor der Abbuchung.
+        let date = try XCTUnwrap(PlusPlan.reminderDate(trialDays: 7, from: now))
+        XCTAssertEqual(date, PlusPlan.chargeDay(after: 5, from: now))
+        XCTAssertEqual(Calendar.current.dateComponents([.day], from: date, to: PlusPlan.chargeDay(after: 7, from: now)).day, 2)
+        let day = String(Calendar.current.component(.day, from: date))
         for code in AppLanguageChoice.codes {
             use(code)
+            XCTAssertTrue(PlusPlan.shortDay(after: 5, from: now).contains(day), code)
             for promise in [Reminders.Promise.sure, .ifAllowed] {
-                let text = try XCTUnwrap(PlusPlan.reminderText(trialDays: 7, promise: promise))
-                XCTAssertTrue(text.contains("5"), "\(code): \(text)")
-                XCTAssertFalse(text.contains("6"), "\(code): \(text)")
+                let text = try XCTUnwrap(PlusPlan.reminderText(trialDays: 7, promise: promise, today: now))
+                XCTAssertTrue(text.contains(day), "\(code): \(text)")
+                XCTAssertFalse(text.contains("%"), "\(code): \(text)")
             }
             XCTAssertNil(PlusPlan.reminderText(trialDays: 7, promise: .none))
         }

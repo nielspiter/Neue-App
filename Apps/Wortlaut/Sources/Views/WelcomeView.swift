@@ -13,8 +13,8 @@ struct WelcomeView: View {
     /// `-shotQuestion 1` nur für Bildschirmfotos.
     @State private var step = min(2, max(0, UserDefaults.standard.integer(forKey: "shotQuestion")))
     @State private var use = "other"
-    @State private var filled: Double = 0
-    @State private var showsLabels = false
+    /// Die Punkte pulsieren kurz. Nur Zugabe: Streifen, Fäden und Wörter stehen ohne jede Bewegung da.
+    @State private var pulse = false
     @State private var isAsking = false
 
     private typealias P = AppRecipe.Palette
@@ -104,11 +104,11 @@ struct WelcomeView: View {
     /// Freier Raum über und unter dem Streifen für Fäden und Wörter.
     private static let stripMargin: CGFloat = 36
 
-    /// Der Streifen füllt sich, wie er später bei jeder Aufnahme entsteht; danach erscheinen Fäden und Wörter dazu.
+    /// Aus Ton wird Text: je ein Punkt im Streifen, von dort läuft die Linie in den Satz. Alles steht sofort da und hängt an
+    /// keiner Bewegung; auf dem Gerät blieb der Streifen früher leer, weil er erst nach einer Animation sichtbar wurde.
     private var sampleStrip: some View {
         let band = ConversationBand.sample
         return ConversationBand(band: band, lane: Self.lane)
-            .mask(alignment: .leading) { GeometryReader { geo in Rectangle().frame(width: geo.size.width * filled) } }
             .padding(.vertical, Self.stripMargin)
             .overlay {
                 GeometryReader { geo in
@@ -117,35 +117,48 @@ struct WelcomeView: View {
                         if !typeSize.isAccessibilitySize { sampleLabels(width: geo.size.width, band: band) }
                     }
                 }
-                .opacity(showsLabels ? 1 : 0)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("home.sample"))
-            .task {
-                guard filled < 1 else { return }
-                if reduceMotion { filled = 1; showsLabels = true; return }
-                withAnimation(.easeInOut(duration: 1.8).delay(0.2)) { filled = 1 }
-                try? await Task.sleep(for: .seconds(2))
-                withAnimation(.easeOut(duration: 0.3)) { showsLabels = true }
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 0.7).repeatCount(5, autoreverses: true)) { pulse = true }
             }
     }
 
-    /// Vom ersten Satz senkrecht in sein Stück, vom Stück „Ich“ im Bogen zum zweiten Satz, wie der Faden der Aufnahme.
+    /// Oben läuft die Linie vom ersten Satz im Bogen in sein Stück, unten vom Stück „Ich“ im Bogen zum zweiten Satz.
     @ViewBuilder
     private func sampleThreads(size: CGSize, band: Band) -> some View {
+        let layout = BandLayout(band)
         let top = Self.stripMargin + ConversationBand.flagHeight
-        Rectangle().fill(ConversationBand.color(.first)).frame(width: 3, height: top + 6)
-        Path { path in
-            let x = size.width * BandLayout(band).position(of: 7.5)
-            let from = top + Self.lane * 2 - 4, turn = size.height - Self.stripMargin / 2, arc: CGFloat = 14
-            path.move(to: CGPoint(x: x, y: from))
-            path.addLine(to: CGPoint(x: x, y: turn - arc))
-            path.addQuadCurve(to: CGPoint(x: x - arc, y: turn), control: CGPoint(x: x, y: turn))
-            path.addLine(to: CGPoint(x: 1.5 + arc, y: turn))
-            path.addQuadCurve(to: CGPoint(x: 1.5, y: turn + arc), control: CGPoint(x: 1.5, y: turn))
-            path.addLine(to: CGPoint(x: 1.5, y: size.height))
-        }
-        .stroke(ConversationBand.color(.me), style: StrokeStyle(lineWidth: 3, lineJoin: .round))
+        let first = CGPoint(x: size.width * layout.position(of: 3), y: top + Self.lane / 2)
+        let me = CGPoint(x: size.width * layout.position(of: 7.5), y: top + Self.lane * 1.5 + 2)
+        sampleThread(from: first, turn: Self.stripMargin / 2, end: 0).stroke(ConversationBand.color(.first), style: Self.threadStyle)
+        sampleThread(from: me, turn: size.height - Self.stripMargin / 2, end: size.height).stroke(ConversationBand.color(.me), style: Self.threadStyle)
+        sampleDot(at: first)
+        sampleDot(at: me)
+    }
+
+    private static let threadStyle = StrokeStyle(lineWidth: 3, lineJoin: .round)
+
+    /// Senkrecht aus dem Punkt, bei `turn` nach links bis an den Rand, dort senkrecht bis `end`.
+    private func sampleThread(from dot: CGPoint, turn: CGFloat, end: CGFloat) -> Path {
+        let left: CGFloat = 1.5, arc: CGFloat = 14
+        let way: CGFloat = end > dot.y ? 1 : -1
+        var path = Path()
+        path.move(to: dot)
+        path.addLine(to: CGPoint(x: dot.x, y: turn - way * arc))
+        path.addQuadCurve(to: CGPoint(x: dot.x - arc, y: turn), control: CGPoint(x: dot.x, y: turn))
+        path.addLine(to: CGPoint(x: left + arc, y: turn))
+        path.addQuadCurve(to: CGPoint(x: left, y: turn + way * arc), control: CGPoint(x: left, y: turn))
+        path.addLine(to: CGPoint(x: left, y: end))
+        return path
+    }
+
+    private func sampleDot(at place: CGPoint) -> some View {
+        Circle().fill(P.paper).frame(width: 10, height: 10)
+            .scaleEffect(pulse ? 1.3 : 1)
+            .position(place)
     }
 
     /// Was das Fähnchen und was der Zwischenraum bedeutet. Wer spricht, steht an den Sätzen.

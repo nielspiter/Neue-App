@@ -3,8 +3,9 @@ import PhotoCore
 
 /// „Wer spricht?“: ein Absatz nach dem anderen. Oben der Streifen mit der Stelle, der Satz zum Anhören und die nächsten Absätze,
 /// unten die Namen.
-/// Ein Tipp auf einen Namen vergibt ihn und springt weiter. Danach steht einmal das Angebot da, denselben Namen auch für die
-/// übrigen Absätze zu nehmen. (Die App erkennt Stimmen nicht selbst; das sagt der Einstieg.)
+/// Ein Tipp auf einen Namen vergibt ihn und springt weiter. Drei Abkürzungen: nach dem ersten Namen einmal derselbe für alle
+/// übrigen Absätze, bei zwei Personen ab hier abwechselnd, und wer über den Streifen wischt, benennt mehrere auf einmal. Danach
+/// steht „Rückgängig“ da. (Die App erkennt Stimmen nicht selbst; das sagt der Einstieg.)
 struct SpeakerPicker: View {
     let band: Band
     let player: Player
@@ -21,6 +22,12 @@ struct SpeakerPicker: View {
     /// Nach dem ersten Namen: derselbe auch für die übrigen Absätze. Kommt nur einmal.
     @State private var offer: Offer?
     @State private var hadOffer = false
+    /// Mit dem Finger über den Streifen gewählte Absätze; der nächste Name gilt für alle.
+    @State private var selection: [UUID] = []
+    /// Solange der Finger wischt, ändert sich die Höhe der Seite nicht, sonst bräche die Geste ab.
+    @GestureState private var isSelecting = false
+    /// So viele Absätze wurden gerade auf einmal benannt.
+    @State private var bulk: Int?
     /// Der Nutzer geht mit den Pfeilen durch die Absätze: Nach einem Namen geht es weiter, statt das Blatt zu schließen.
     @State private var isBrowsing = false
     @State private var asksName = false
@@ -34,6 +41,16 @@ struct SpeakerPicker: View {
     private struct Offer {
         let name: String
         let text: String
+        /// Alle Absätze, wenn man es annimmt.
+        let segments: [Segment]
+        /// Alle Absätze eines schon benannten Sprechers bekommen den neuen Namen.
+        let isRenaming: Bool
+    }
+
+    private struct Alternation {
+        /// Wer beginnt.
+        let first: String
+        let second: String
         /// Alle Absätze, wenn man es annimmt.
         let segments: [Segment]
     }
@@ -105,10 +122,10 @@ struct SpeakerPicker: View {
         if let current {
             VStack(alignment: .leading, spacing: 0) {
                 steps
-                ConversationBand(band: liveBand, pointer: current.start, lane: 12, showsFlags: false, separatesOthers: true)
-                    .padding(.top, 10)
-                quote(current).padding(.top, 24)
-                if isNamed, offer == nil { removeButton.padding(.top, 14) }
+                strip(pointer: current.start).padding(.top, 10)
+                if segments.count > 1 { stripNote.padding(.top, 8) }
+                quote(current).padding(.top, 22)
+                if isNamed, offer == nil, bulk == nil, selection.isEmpty || isSelecting { removeButton.padding(.top, 14) }
                 let next = Array(unnamed(after: index, in: segments).prefix(upcoming))
                 if !next.isEmpty { preview(next).padding(.top, 26) }
             }
@@ -120,7 +137,11 @@ struct SpeakerPicker: View {
     /// Unten in Daumennähe: das Angebot und die Namen.
     private var choices: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if let offer { offerButton(offer) }
+            if let bulk {
+                undoRow(bulk)
+            } else if selection.isEmpty || isSelecting {
+                if let offer { offerButton(offer) } else if let alternation { alternateButton(alternation) }
+            }
             names
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -134,7 +155,10 @@ struct SpeakerPicker: View {
             ForEach(next) { segment in
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(TimeText.clock(segment.start)).font(.subheadline).monospacedDigit()
-                    Text(segment.text).font(.body).lineLimit(1)
+                    // Ganze Wörter: Der Platz reicht für zwei Zeilen, `ViewThatFits` zeigt sonst einen Absatz weniger.
+                    Text(TranscriptSearch.opening(segment.text, limit: 64)).font(.body)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .foregroundStyle(P.muted)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -152,6 +176,51 @@ struct SpeakerPicker: View {
         var result = band
         result.spans = Band.spans(of: segments)
         return result
+    }
+
+    /// Der Streifen zum Wischen: Gewählte Stücke behalten ihre volle Farbe, die übrigen treten zurück.
+    private func strip(pointer: Double) -> some View {
+        let band = liveBand
+        let hits = segments.filter { selection.contains($0.id) }.map(\.start)
+        return GeometryReader { geo in
+            ConversationBand(band: band, pointer: pointer, hits: hits, lane: 12, showsFlags: false, separatesOthers: true)
+                .contentShape(Rectangle().inset(by: -8))
+                .gesture(DragGesture(minimumDistance: 12)
+                    .updating($isSelecting) { _, isOn, _ in isOn = true }
+                    .onChanged { select($0, width: geo.size.width) }
+                    .onEnded { _ in
+                        guard let first = selection.first else { return }
+                        bulk = nil
+                        show(first)
+                    })
+        }
+        .frame(height: 34)
+        .disabled(chosen != nil)
+    }
+
+    /// Eine Zeile unter dem Streifen: was man hier tun kann oder wie viele Absätze gewählt sind. Immer gleich hoch.
+    private var stripNote: some View {
+        Text(T("speaker.swipe")).foregroundStyle(P.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .opacity(selection.isEmpty ? 1 : 0)
+            // Wischen geht mit VoiceOver nicht; dort bleiben die Knöpfe.
+            .accessibilityHidden(true)
+            .overlay(alignment: .topLeading) {
+                if !selection.isEmpty {
+                    Text(T("speaker.selected", selection.count)).fontWeight(.semibold).monospacedDigit().foregroundStyle(P.ink)
+                }
+            }
+            .font(.footnote)
+            .quietText()
+    }
+
+    private func select(_ value: DragGesture.Value, width: CGFloat) {
+        guard width > 0, chosen == nil else { return }
+        let layout = BandLayout(liveBand)
+        let touched = SpeakerScope.touched(from: layout.time(at: Double(value.startLocation.x / width)),
+                                           to: layout.time(at: Double(value.location.x / width)), in: segments)
+        if touched != selection { selection = touched }
     }
 
     private var header: some View {
@@ -216,7 +285,7 @@ struct SpeakerPicker: View {
         return ChipLayout(spacing: 10) {
             ForEach(known, id: \.self) { name in
                 chip(Speaker.display(name), voice: Speaker.isMe(name) ? .me : voices[name] ?? .first,
-                     isSelected: (chosen ?? current?.speaker) == name) { pick(name) }
+                     isSelected: (chosen ?? (selection.isEmpty ? current?.speaker : nil)) == name) { pick(name) }
             }
             chip(T("speaker.new"), voice: nil, isSelected: false) { newName = ""; asksName = true }
         }
@@ -271,6 +340,66 @@ struct SpeakerPicker: View {
         .accessibilityIdentifier("speaker.offer")
     }
 
+    /// Bei genau zwei Personen: die übrigen Absätze im Wechsel, beginnend mit dem, der eben nicht sprach.
+    private var alternation: Alternation? {
+        // Während ein Name kurz gefüllt steht, gilt schon der nächste Absatz; so bleibt die Zeile ruhig stehen.
+        guard let start = isNamed ? nextUnnamed(after: index, in: segments) : current?.id,
+              let changed = SpeakerScope.alternating(from: start, in: segments), changedCount(changed) > 1,
+              let first = changed.first(where: { $0.id == start })?.speaker,
+              let second = SpeakerScope.names(in: changed).first(where: { $0 != first }) else { return nil }
+        return Alternation(first: first, second: second, segments: changed)
+    }
+
+    /// „Ich, Dr. Brandt, Ich …“ und darunter „Ab hier abwechselnd“.
+    private func alternateButton(_ alternation: Alternation) -> some View {
+        let first = alternation.first, second = alternation.second
+        let voices = Band.voices(in: alternation.segments)
+        let order = [first, second, first].map(Speaker.display).joined(separator: ", ") + " …"
+        return Button { nameMany(alternation.segments) } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(order).font(.subheadline.weight(.semibold)).foregroundStyle(P.ink)
+                Text(T("speaker.alternate")).font(.body).foregroundStyle(P.brick)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 6)
+            .padding(.leading, 15)
+            .overlay(alignment: .leading) {
+                VStack(spacing: 2) {
+                    ForEach(0..<4, id: \.self) { piece in
+                        RoundedRectangle(cornerRadius: 1.5).fill(ConversationBand.color(voices[piece % 2 == 0 ? first : second] ?? .first))
+                    }
+                }
+                .frame(width: 3).padding(.vertical, 6)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(chosen != nil)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("speaker.alternate")
+    }
+
+    /// Nach einem Schritt für viele Absätze: wie viele es waren, und zurück mit einem Tipp.
+    private func undoRow(_ count: Int) -> some View {
+        Button(action: undo) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("speaker.done", count)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(P.ink)
+                Text(T("speaker.undo")).font(.body).foregroundStyle(P.brick)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(chosen != nil)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("speaker.undo")
+    }
+
     private var removeButton: some View {
         Button(action: removeName) {
             Text(T("speaker.remove")).font(.body).foregroundStyle(P.danger)
@@ -283,17 +412,14 @@ struct SpeakerPicker: View {
 
     // MARK: Weiter und zurück
 
-    /// Eine Zeile: „Noch 30 Absätze offen“, zurück, weiter.
+    /// Eine Zeile: „18 von 48 Absätzen benannt“, zurück, weiter.
     private var steps: some View {
         HStack(spacing: 4) {
-            let open = segments.filter { ($0.speaker ?? "").isEmpty }.count
-            if open > 0 {
-                Text(open == 1 ? T("speaker.open.one") : T("speaker.open", open))
-                    .font(.subheadline).foregroundStyle(P.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text(T("speaker.progress", segments.filter { !($0.speaker ?? "").isEmpty }.count, segments.count))
+                .font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            arrow("chevron.left", T("q.back"), isOn: !history.isEmpty || index > 0, action: back)
+            arrow("chevron.left", T("q.back"), isOn: !selection.isEmpty || !history.isEmpty || index > 0, action: back)
             arrow("chevron.right", T("speaker.skip"), isOn: nextUnnamed(after: index, in: segments) != nil, action: skip)
         }
         .quietText()
@@ -314,6 +440,7 @@ struct SpeakerPicker: View {
 
     /// Vergibt den Namen für diesen Absatz, zeigt ihn kurz gefüllt und geht weiter.
     private func pick(_ name: String) {
+        guard selection.isEmpty else { nameSelection(name); return }
         guard let current, chosen == nil else { return }
         let wasNamed = isNamed
         guard current.speaker != name else { return }
@@ -332,21 +459,56 @@ struct SpeakerPicker: View {
         }
     }
 
+    /// Vergibt den Namen für alle Absätze, über die gewischt wurde.
+    private func nameSelection(_ name: String) {
+        guard chosen == nil else { return }
+        let changed = SpeakerScope.assign(name, to: selection, in: segments)
+        selection = []
+        guard changedCount(changed) > 0 else { return }
+        chosen = name
+        nameMany(changed)
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(0.35))
+            chosen = nil
+        }
+    }
+
+    /// Ein Schritt für viele Absätze. Das Blatt bleibt offen, damit „Rückgängig“ zu sehen ist, auch wenn alles benannt ist.
+    private func nameMany(_ changed: [Segment]) {
+        let count = changedCount(changed)
+        offer = nil
+        apply(changed)
+        bulk = count
+        if let next = nextUnnamed(after: index, in: changed) { show(next) }
+    }
+
+    private func changedCount(_ changed: [Segment]) -> Int {
+        zip(segments, changed).filter { $0.speaker != $1.speaker }.count
+    }
+
     /// Das Angebot nach dem ersten Namen: alle Absätze dieses Sprechers (Umbenennung) oder alle danach ohne Namen.
     private func makeOffer(_ name: String, for segment: Segment, wasNamed: Bool) -> Offer? {
         guard !hadOffer else { return nil }
+        // Sind es zwei Personen, hilft der Wechsel mehr als ein Name für alle (`alternation`).
+        let known = Set(SpeakerScope.names(in: segments) + [name])
+        if !wasNamed, known.count == 2 { return nil }
         let count = SpeakerScope.others(of: segment.id, scope: wasNamed ? .sameName : .unnamedAfter, in: segments)
         guard count > 0 else { return nil }
         let text = wasNamed ? T("speaker.everywhere") : count == 1 ? T("speaker.rest.one") : T("speaker.rest", count)
         return Offer(name: name, text: text,
-                     segments: SpeakerScope.assign(name, to: segment.id, scope: wasNamed ? .sameName : .unnamedAfter, in: segments))
+                     segments: SpeakerScope.assign(name, to: segment.id, scope: wasNamed ? .sameName : .unnamedAfter, in: segments),
+                     isRenaming: wasNamed)
     }
 
     private func accept(_ accepted: Offer) {
-        let wasCorrection = isNamed
         offer = nil
-        apply(accepted.segments)
-        if !wasCorrection || isBrowsing, let next = nextUnnamed(after: index, in: accepted.segments) { show(next) } else { dismiss() }
+        // Eine Umbenennung für alle Absätze des Sprechers ist fertig; sonst geht es mit „Rückgängig“ weiter.
+        if accepted.isRenaming, !isBrowsing {
+            apply(accepted.segments)
+            dismiss()
+        } else {
+            nameMany(accepted.segments)
+        }
     }
 
     private func removeName() {
@@ -356,6 +518,7 @@ struct SpeakerPicker: View {
 
     private func apply(_ changed: [Segment]) {
         history.append(Step(segments: segments, id: currentID))
+        bulk = nil
         Haptics.tick()
         player.pause()
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { segments = changed }
@@ -367,11 +530,14 @@ struct SpeakerPicker: View {
         history.append(Step(segments: segments, id: currentID))
         isBrowsing = true
         offer = nil
+        bulk = nil
+        selection = []
         show(next)
     }
 
     /// Nimmt den letzten Schritt zurück; gibt es keinen, geht es einen Absatz zurück.
     private func back() {
+        guard selection.isEmpty else { selection = []; return }
         guard history.isEmpty else { undo(); return }
         guard index > 0 else { return }
         isBrowsing = true
@@ -388,6 +554,8 @@ struct SpeakerPicker: View {
         guard let step = history.popLast() else { return }
         // Ein zurückgenommener Name darf noch einmal angeboten werden.
         offer = nil
+        bulk = nil
+        selection = []
         hadOffer = false
         let hasChanged = step.segments != segments
         player.pause()
